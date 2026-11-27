@@ -10,5 +10,6 @@
     STATIC_ASSERT((unsigned long)&((type *)0)->field == (off), off_##type##_##field)
 
 #define ARRAY_COUNT(arr) (sizeof(arr) / sizeof((arr)[0]))
+#define ABS(x) ((x) >= 0 ? (x) : -(x))
 
 #endif

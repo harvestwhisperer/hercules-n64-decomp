@@ -15,8 +15,9 @@ Toolchains (SN kits installed by tools/setup/setup_sn.sh):
   kmc    KMC GCC 2.7.2 cc1 -> KMC as 2.6                    (folder in $KMC_DIR)
   egcs   egcs 1.1.1 cc1 -> GNU as                           (cc1 in $EGCS_CC1)
 SN assembler paths (--as):
-  asn64   the kit's real asn64.exe -> psyq-obj-parser (ground truth; asm-only TUs)
-  modern  tools/modern-asn64/modern-asn64.py emulation -> GNU as (what a build with INCLUDE_ASM must use)
+  modern  tools/modern-asn64/modern-asn64.py emulation -> GNU as (default; what the build uses)
+  asn64   the kit's real asn64.exe -> psyq-obj-parser (Psy-Q 2.56 is not the game's exact
+          assembler: it splits `s.d` into two swc1 where the ROM has sdc1)
 
 Pass flags with `--opt=...` (argparse rejects `-O -O1`), e.g. `--opt="-O2 -g"`.
 Exit status: 0 if every function matches, 1 otherwise.
@@ -63,9 +64,12 @@ def must(cmd: list[str], what: str) -> subprocess.CompletedProcess:
 
 
 def preprocess(src: Path, ver: str, out: Path) -> None:
-    must(["cpp", "-P", "-undef", "-nostdinc", "-D__GNUC__=2", "-Dmips", "-D__mips__", "-D_LANGUAGE_C",
-          "-D_MIPS_SZINT=32", "-D_MIPS_SZLONG=32", f"-D{VERSION_MACRO[ver]}",
-          f"-I{ROOT/'atlas/include'}", f"-I{ROOT/'include'}", str(src), "-o", str(out)], "cpp")
+    # same flags as the Makefile's CPPFLAGS
+    must(["cpp", "-P", "-undef", "-nostdinc", "-D__GNUC__=2", "-D__OPTIMIZE__", "-Dmips", "-D__mips__",
+          "-D__mips", "-D_MIPS_SZINT=32", "-D_MIPS_SZLONG=32", "-D_LANGUAGE_C", "-D_MIPSEB",
+          "-D__CHAR_UNSIGNED__", f"-D{VERSION_MACRO[ver]}", "-DBUILD_VERSION=VERSION_I", "-DF3DEX_GBI_2",
+          f"-I{ROOT/'include'}", f"-I{ROOT/'atlas/include'}", f"-I{ROOT/'ultralib/include'}",
+          str(src), "-o", str(out)], "cpp")
 
 
 def compile_obj(tc: str, asm: str, opt: list[str], i_file: Path, tmp: Path) -> Path:
@@ -161,7 +165,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("-v", "--version", default="us", choices=list(BASEROMS))
     ap.add_argument("-t", "--toolchain", default="sn272", choices=[*SN_KITS, "kmc", "egcs"])
-    ap.add_argument("--as", dest="asm", default="asn64", choices=["asn64", "modern"],
+    ap.add_argument("--as", dest="asm", default="modern", choices=["asn64", "modern"],
                     help="SN assembler path (ignored for kmc/egcs)")
     ap.add_argument("-O", "--opt", default=None, help="optimization/codegen flags (default -O2)")
     ap.add_argument("--show", action="store_true", help="print side-by-side even on match")

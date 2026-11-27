@@ -119,7 +119,17 @@ Tools: `tools/tu_scan.py` (per-gap evidence, `research/tu/<block>_text.tsv`),
 ## 5. Decompilation and atlas building
 
 m2c baseline per function (`python3 <m2c>/m2c.py -t mips-gcc-c`), structs/prototypes/globals
-into `atlas/include` and `atlas/symbols.csv`, version differences as `#if` blocks.
+into `atlas/include` and `atlas/symbols.csv`, version differences as `#if` blocks. SDK types come
+from the `ultralib` submodule (headers only); a TU's exported prototypes and globals go in
+`atlas/include/<tu>.h` (e.g. `atlas/include/src/game/memory.h`).
+
+- [x] `src/game/memory` in C (4 functions, all matching; `.data`/`.bss` still generated)
+- [x] `src/game/matrix` in C: 5 of 6 functions match; `func_80017A50` differs only in float
+  register allocation (C under `NON_MATCHING`, asm built). Model matrices are F3DEX2 `gSPMatrix`
+  loads from `Mtx[0x140][2]` (index, frame buffer)
+- [x] `src/game/string` in C: all 23 helpers match (several loops are `goto` loops: the
+  original's loops were not rotated by GCC's loop optimizer). `src/game/sprintf` in C under
+  `NON_MATCHING` (asm built); its `va_arg` is in `include/stdarg.h`
 
 ## 6. Humanized C
 

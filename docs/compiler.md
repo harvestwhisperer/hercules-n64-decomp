@@ -84,8 +84,10 @@ The `.exe` files run under `wibo`.
 
 `cpp` → `wibo cc1n64.exe -quiet -O2 -G0` → `modern-asn64.py mips-linux-gnu-as -EB -march=vr4300 -G0`.
 The real asn64 cannot read splat's GNU-syntax `INCLUDE_ASM` bodies, so mixed C/asm TUs must
-go through `modern-asn64.py` (paperboy-n64 does the same). Use the real asn64 path in
-`compare_func.py --as asn64` as ground truth when the two disagree.
+go through `modern-asn64.py` (paperboy-n64 does the same). `compare_func.py` uses the same path by
+default; `--as asn64` runs the real Psy-Q ASN64 2.56, which is close but not the game's exact
+assembler: it splits `s.d $f20` (a callee-saved FP register pair) into two `swc1`, while the ROM
+has one `sdc1`, as GNU as emits (`src/game/matrix`).
 
 **asn64 expansions added to `modern-asn64.py`**: an indexed load from a symbol (`lw $4,sym($2)`)
 is built in `$at` (`lui $at,%hi(sym); addu $at,$at,$2; lw $4,%lo(sym)($at)`); GNU as would use
