@@ -14,9 +14,6 @@
 /asm/
 /assets/
 /expected/
-/include/macro.inc
-/include/labels.inc
-/include/include_asm.h
 /config/*/undefined_funcs_auto.txt
 /config/*/undefined_syms_auto.txt
 /research/splat/*.log

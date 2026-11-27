@@ -72,7 +72,7 @@ Reproduce with `tools/version_map.py pal` (`research/version_map/us_pal.tsv`) an
 `tools/rsc.py diff us pal`.
 
 - PAL-only: `func_pal_8002A08C` (prints "This game is not designed / for use on this system.",
-  a region-lockout screen) and `func_pal_8002A0F8`. Both are appended to the end of `game/tu_27F10`
+  a region-lockout screen) and `func_pal_8002A0F8`. Both are appended to the end of `src/game/tu_27F10`
   (no padding before the first; it is not 16-aligned), so PAL adds code to an existing TU.
 - Changed (22): boot path `func_80018850`, `func_800188EC`, `func_80018A34`, `func_80018ADC`;
   `func_8000AA30`, `func_800269B8`, `func_800289F0`, `func_8003A580`, `func_8003A6F4`,

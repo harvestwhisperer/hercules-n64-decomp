@@ -1,0 +1,3 @@
+#include "common.h"
+
+INCLUDE_ASM("lib/libultra/src/audio/filter", alFilterNew);

@@ -6,6 +6,8 @@
 #   make clean / distclean
 #
 # One codebase builds every version; VERSION selects config/<ver>/ and the -DVERSION_* macro.
+# C: src/ (game) and lib/<lib>/src/ (libraries), shared by all versions; INCLUDE_ASM pulls
+# asm/<ver>/nonmatchings/<tu>/<func>.s.
 
 VERSION ?= us
 VERSIONS := us p1999 p2000 pal
@@ -15,6 +17,10 @@ BASEROM_p1999 := prototype-1999.z64
 BASEROM_p2000 := prototype-2000.z64
 BASEROM_pal   := baserom-pal.z64
 BASEROM := $(BASEROM_$(VERSION))
+VERSION_DEFINE_us    := VERSION_US
+VERSION_DEFINE_p1999 := VERSION_P1999
+VERSION_DEFINE_p2000 := VERSION_P2000
+VERSION_DEFINE_pal   := VERSION_PAL
 ifeq ($(BASEROM),)
 $(error Unknown VERSION '$(VERSION)'; expected one of: $(VERSIONS))
 endif
@@ -43,7 +49,16 @@ ASFLAGS := -G0 -EB -march=vr4300 -mabi=32 -mips3 -Iinclude -I.
 LDFLAGS := -T $(LD_SCRIPT) -T config/n64_fixed_syms.ld -T $(CONFIG)/undefined_syms_auto.txt -T $(CONFIG)/undefined_funcs_auto.txt \
            -Map $(LD_MAP) --no-check-sections
 
-# C compilation (SN ccn64 2.7.2 + asn64) is not wired yet; see docs/compiler.md.
+# C: SN cc1n64 (GCC 2.7.2 Build 0001) -O2 -G0; asn64 syntax via modern-asn64 + GNU as (docs/compiler.md)
+CPP     := $(CROSS)cpp
+SN_DIR  := tools/sn
+CC1     := wibo $(SN_DIR)/gcc-2.7.2-sn0001/cc1n64.exe
+ASN64   := $(PYTHON) $(SN_DIR)/modern-asn64.py
+CPPFLAGS := -nostdinc -undef -P -D__GNUC__=2 -D__OPTIMIZE__ -Dmips -D__mips__ -D__mips \
+            -D_MIPS_SZINT=32 -D_MIPS_SZLONG=32 -D_LANGUAGE_C -D_MIPSEB -D__CHAR_UNSIGNED__ \
+            -D$(VERSION_DEFINE_$(VERSION)) -Iinclude -Iatlas/include
+CFLAGS  := -quiet -G0 -O2
+C_ASFLAGS := -EB -march=vr4300 -mtune=vr4300 -G0 -I. -Iinclude
 
 # ---------------------------------------------------------------- sources
 # Every object the splat-generated linker script links (asm, bins in any subdirectory).
@@ -61,6 +76,14 @@ split:
 
 $(LD_SCRIPT):
 	@echo "Missing $(LD_SCRIPT); run 'make split VERSION=$(VERSION)' first" && false
+
+.SECONDEXPANSION:
+# C file -> preprocessed -> cc1n64 asm -> object; also rebuilt when its INCLUDE_ASM'd asm changes.
+$(BUILD_DIR)/%.o: %.c $$(wildcard $(ASM_DIR)/nonmatchings/$$*/*.s)
+	@mkdir -p $(dir $@)
+	$(CPP) $(CPPFLAGS) -MMD -MP -MT $@ -MF $(@:.o=.d) -o $(@:.o=.i) $<
+	$(CC1) $(CFLAGS) $(@:.o=.i) -o $(@:.o=.cc.s)
+	$(ASN64) $(AS) $(@:.o=.cc.s) $(C_ASFLAGS) -o $@
 
 $(BUILD_DIR)/%.o: %.s
 	@mkdir -p $(dir $@)
@@ -87,6 +110,9 @@ atlas:
 
 lint:
 	$(PYTHON) tools/atlas/atlas.py lint
+	$(PYTHON) tools/gen_c.py --check
+
+-include $(shell find $(BUILD_DIR) -name '*.d' 2>/dev/null)
 
 clean:
 	rm -rf $(BUILD_DIR)

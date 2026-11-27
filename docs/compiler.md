@@ -34,7 +34,7 @@ tools/compare_func.py -t sn272 research/compiler/probe_nonleaf.c func_800266F0 f
   stack restore; only 14 of those 233 are in game code (the rest are libultra). egcs and SN 2.8.1
   put the stack restore in the slot.
 - **libsn**: `func_80008090` (`x = getSR(); setSR(x & ~1); return x & 1;`, first function of
-  `game/tu_08C90`) is SN host-I/O code; how much of
+  `src/game/tu_08C90`) is SN host-I/O code; how much of
   that TU is libsn is not settled.
 - `-G0`: only 3 `$gp`-relative accesses in all of game text.
 - Source paths in strings: `D:/Dev/Hercules/MEMORY.c`, `MATRIX.c`, `RESOURCE.c` (Windows-hosted build).

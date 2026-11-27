@@ -59,10 +59,14 @@ Columns: `name,kind,us,p1999,p2000,pal,size,tu,status,notes`
 
 Columns: `tu,category,us,p1999,p2000,pal,status,notes`
 
-- **tu** — path-like id; becomes the source/asm path (`game/memory` → `src/game/memory.c`).
-  Use the original file name when known (e.g. `__FILE__` strings `MEMORY.c`, `MATRIX.c`,
-  `RESOURCE.c` → `memory`, `matrix`, `resource`; zlib → `lib/zlib/inflate`); otherwise
-  `<area>/tu_<us .text rom offset, 5 hex digits>` (`game/tu_08C90`, `lib/libmus/tu_910B0`).
+- **tu** — the TU's source path from the repo root, without extension; it is also the splat
+  subsegment name in every config. `src/...` = game code, `lib/<lib>/src/...` = libraries
+  (libultra in ultralib's directories: `lib/libultra/src/io/pimgr`). The file is `<tu>.c` for `c`
+  subsegments and `<tu>.s` for `hasm` (hand-written asm, committed); generated `asm` TUs have no
+  source yet. Use the original file name when known (`__FILE__` strings `MEMORY.c`, `MATRIX.c`,
+  `RESOURCE.c` → `src/game/memory`, …; zlib → `lib/zlib/src/inflate`); otherwise
+  `<dir>/tu_<us .text rom offset, 5 hex digits>` (`src/game/tu_08C90`, `lib/libmus/src/tu_910B0`).
+  Rename only with `atlas.py tu-rename OLD NEW` (moves the source, rewrites configs/docs).
 - **us / p1999 / p2000 / pal** — `.text` ROM range `START-END` (hex). Blank = TU absent in that version.
   Must agree with the splat configs: `atlas.py tus [--fix]`, also enforced by `atlas.py lint`.
 - **status** — `coarse` (block not yet split into TUs), `candidate` (boundaries/identity

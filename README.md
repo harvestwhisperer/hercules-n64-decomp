@@ -3,7 +3,8 @@
 A research decompilation of *Hercules: The Legendary Journeys* for the Nintendo 64, covering
 the US and European releases and two prototype builds from one codebase.
 
-**Status:** all four versions rebuild byte-identically from disassembly. No C yet.
+**Status:** all four versions rebuild byte-identically from one shared source tree: C files of
+`INCLUDE_ASM` stubs (no decompiled functions yet) plus hand-written `.s`.
 See `docs/roadmap.md`.
 
 | Version | ROM file (not included) | sha1 |
@@ -25,7 +26,10 @@ tools/setup/setup_sn.sh          # SN Systems toolchains (see the script for sou
 make all-versions                # split + build + verify every version
 ```
 
-Single version: `make split VERSION=us && make VERSION=us` (`us`, `pal`, `p1999`, `p2000`).
+Single version: `make split VERSION=us && make -j VERSION=us` (`us`, `pal`, `p1999`, `p2000`).
+
+Layout: game code in `src/`, libraries in `lib/<lib>/src/` (libultra, libmus, zlib, gcc);
+`asm/<version>/` is generated per version and pulled in by `INCLUDE_ASM`.
 
 ## Documentation
 

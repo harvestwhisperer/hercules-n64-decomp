@@ -7,6 +7,7 @@
     atlas.py rename OLD NEW "why"    rename in symbols.csv, journal it, rewrite src/include/docs
     atlas.py reconcile               re-apply every journaled rename to the tree (idempotent)
     atlas.py tus [--fix]             check tus.csv .text ranges against every splat config (--fix fills blanks)
+    atlas.py tu-rename OLD NEW       rename a TU id (= its source path) everywhere; or: tu-rename --map FILE
 
 See atlas/README.md for the protocol.
 """
@@ -34,7 +35,7 @@ TU_FIELDS = ["tu", "category", *VERSIONS, "status", "notes"]
 CODE_TYPES = {"asm", "c", "hasm", "textbin"}
 
 # Trees that rename/reconcile rewrite. asm/ and build/ are regenerated, never edited.
-REWRITE_DIRS = ["src", "atlas/include", "include", "docs", "research"]
+REWRITE_DIRS = ["src", "lib", "atlas/include", "include", "docs", "research"]
 REWRITE_EXT = {".c", ".h", ".inc", ".md", ".txt", ".s"}
 
 WORD = r"(?<![A-Za-z0-9_]){}(?![A-Za-z0-9_])"
@@ -296,6 +297,62 @@ def cmd_tus(fix: bool) -> int:
     return 1 if problems else 0
 
 
+# ------------------------------------------------------------------------- tu-rename
+TU_PATH = r"(?<![\w/.]){}(?![\w/])"
+
+
+def cmd_tu_rename(pairs: list[tuple[str, str]]) -> int:
+    """Rename TU ids in tus.csv, the atlas tu column, every splat config, TU specs and docs.
+    A TU id is its source path without extension, so existing source files are moved too."""
+    tus = read_csv(TUS, TU_FIELDS)
+    have = {r["tu"] for r in tus}
+    for old, new in pairs:
+        if old not in have:
+            print(f"error: {old} not in tus.csv")
+            return 1
+        if new in have:
+            print(f"error: {new} already in tus.csv")
+            return 1
+    m = dict(pairs)
+    for r in tus:
+        r["tu"] = m.get(r["tu"], r["tu"])
+    write_csv(TUS, TU_FIELDS, tus)
+    rows = read_csv(SYMBOLS, SYM_FIELDS)
+    for r in rows:
+        r["tu"] = m.get(r["tu"], r["tu"])
+    write_csv(SYMBOLS, SYM_FIELDS, rows)
+    files = [*sorted((ROOT / "config").glob("*/splat.*.yaml")), *sorted((ROOT / "research/tu").glob("*.spec")),
+             *sorted((ROOT / "docs").glob("*.md")), ATLAS / "README.md", ROOT / "CLAUDE.md", ROOT / "README.md"]
+    changed = 0
+    for p in files:
+        if not p.exists():
+            continue
+        text = p.read_text()
+        new_text = text
+        for old, new in pairs:
+            if p.suffix == ".yaml":
+                # subsegment entries only (`- [0x..., type, <tu>]`), never segment names
+                new_text = new_text.replace(f", {old}]", f", {new}]")
+            elif p.suffix == ".md" and "/" not in old:
+                # a bare word like `entry` is also prose: only touch it as code
+                new_text = new_text.replace(f"`{old}`", f"`{new}`")
+            else:
+                new_text = re.sub(TU_PATH.format(re.escape(old)), new, new_text)
+        if new_text != text:
+            p.write_text(new_text)
+            changed += 1
+    moved = 0
+    for old, new in pairs:
+        for ext in (".c", ".s"):
+            src = ROOT / f"{old}{ext}"
+            if src.exists():
+                (ROOT / f"{new}{ext}").parent.mkdir(parents=True, exist_ok=True)
+                src.rename(ROOT / f"{new}{ext}")
+                moved += 1
+    print(f"tu-rename: {len(pairs)} TU(s); {changed} file(s) rewritten, {moved} source file(s) moved")
+    return 0
+
+
 def main(argv: list[str]) -> int:
     if len(argv) < 2:
         print(__doc__)
@@ -313,6 +370,11 @@ def main(argv: list[str]) -> int:
         return cmd_reconcile()
     if cmd == "tus":
         return cmd_tus("--fix" in argv)
+    if cmd == "tu-rename" and len(argv) == 4 and argv[2] == "--map":
+        pairs = [tuple(ln.split("\t")[:2]) for ln in Path(argv[3]).read_text().splitlines() if ln.strip()]
+        return cmd_tu_rename(pairs)
+    if cmd == "tu-rename" and len(argv) == 4:
+        return cmd_tu_rename([(argv[2], argv[3])])
     print(__doc__)
     return 2
 

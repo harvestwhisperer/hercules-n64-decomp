@@ -30,17 +30,23 @@ readable C, then byte-matching C. Every step keeps all four versions building by
 - [ ] cart addresses in the songs table (`D_800B4A54`) still resolve to per-version
   `D_B0…` auto symbols; tie them to the audio segments' ROM symbols
 
-## 3. Matching build — asm-only done
+## 3. Matching build — done
 
 - [x] `make all-versions`: disassembly + bins rebuild all four ROMs byte-identically (PAL added)
-- [ ] wire C: `cc1n64 → modern-asn64 → as`, `INCLUDE_ASM`, per-version `-DVERSION_*`
-- [ ] convert `asm` subsegments to `c` with `INCLUDE_ASM` once TUs are cut
+- [x] C wired: `cpp → cc1n64 → modern-asn64 → as`, versioned `INCLUDE_ASM`, `-DVERSION_*`
+- [x] every compiled TU is a C file of `INCLUDE_ASM` stubs (`tools/gen_c.py`): 203 in `src/`
+  and `lib/*/src/`; 20 hand-written TUs are committed `hasm` sources (`boot/entry.s`, the libsn
+  run `src/game/tu_09BD0.s`, 18 libultra `.s`)
+- [ ] `lib/libultra/src/os/exceptasm` stays generated `asm`: its jump tables sit in the merged
+  `.rodata` and name version-specific labels; becomes `hasm` once its `.rodata` is cut with it
 
 ## 4. TU boundaries — in progress
 
 Tools: `tools/tu_scan.py` (per-gap evidence, `research/tu/<block>_text.tsv`), `tools/tu_split.py`
 (apply a spec to every config, `research/tu/*.spec`), `tools/tu_owner.py` (`.rodata`/`.data` owners).
 
+- [x] hand-written run split off `src/game/tu_08C90` at `func_80008FD0` (compiled and hand-written
+  code cannot share an object): `game` is now 48 TUs
 - [x] first cut: `game` → 47 TUs (44 padding starts, 2 from `.rodata` object padding:
   `func_80047230`, `func_80083E90`); `lib/libmus` block → 1 stray object, 6 libmus objects and
   9 zlib files. All 47 cuts agree with `.rodata` (no label shared by two game TUs, order kept).
@@ -50,11 +56,11 @@ Tools: `tools/tu_scan.py` (per-gap evidence, `research/tu/<block>_text.tsv`), `t
   test in all versions (`research/tu/game_text.tsv` verdict `open`); 725 starts are impossible
   (not 16-aligned in some version). Known: one of `func_80018580`/`func_80018850` and one of
   `func_80025C50`/`func_80025D30` starts a TU (`.rodata` padding between their constants);
-  `MATRIX.c` (users `func_8001724C`…) is inside `game/tu_13540`, `RESOURCE.c` (`func_8001AF54`)
-  inside `game/tu_1B7A0`. Needs semantic review per TU.
+  `MATRIX.c` (users `func_8001724C`…) is inside `src/game/tu_13540`, `RESOURCE.c` (`func_8001AF54`)
+  inside `src/game/tu_1B7A0`. Needs semantic review per TU.
 - [ ] `.bss`: separate per-TU statics (TU order) from common globals; use statics as a third
   ordering test
-- [ ] split `lib/libmus/tu_8DA90` (107 functions); confirm zlib by compiling 1.0.8 with cc1n64
+- [ ] split `lib/libmus/src/tu_8DA90` (107 functions); confirm zlib by compiling 1.0.8 with cc1n64
 - Evidence, strongest first:
   - inter-object padding: zero words after a function's last `jr $ra` slot up to a 16-byte
     boundary (43 in us `.text`; the linker zero-fills, verified in all versions). A pad is a

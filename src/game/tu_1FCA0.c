@@ -1,0 +1,53 @@
+#include "common.h"
+
+INCLUDE_ASM("src/game/tu_1FCA0", func_8001F0A0);
+
+INCLUDE_ASM("src/game/tu_1FCA0", func_8001F188);
+
+INCLUDE_ASM("src/game/tu_1FCA0", func_8001F1D4);
+
+INCLUDE_ASM("src/game/tu_1FCA0", func_8001F21C);
+
+INCLUDE_ASM("src/game/tu_1FCA0", func_8001F254);
+
+INCLUDE_ASM("src/game/tu_1FCA0", func_8001F28C);
+
+INCLUDE_ASM("src/game/tu_1FCA0", func_8001F2C4);
+
+INCLUDE_ASM("src/game/tu_1FCA0", func_8001F304);
+
+INCLUDE_ASM("src/game/tu_1FCA0", func_8001F374);
+
+INCLUDE_ASM("src/game/tu_1FCA0", func_8001F3E4);
+
+INCLUDE_ASM("src/game/tu_1FCA0", func_8001F3FC);
+
+INCLUDE_ASM("src/game/tu_1FCA0", func_8001F7F0);
+
+INCLUDE_ASM("src/game/tu_1FCA0", func_8001F8BC);
+
+INCLUDE_ASM("src/game/tu_1FCA0", func_8001FB88);
+
+INCLUDE_ASM("src/game/tu_1FCA0", func_8001FF08);
+
+INCLUDE_ASM("src/game/tu_1FCA0", func_800205C8);
+
+INCLUDE_ASM("src/game/tu_1FCA0", func_800205F0);
+
+INCLUDE_ASM("src/game/tu_1FCA0", func_80020638);
+
+INCLUDE_ASM("src/game/tu_1FCA0", func_80020680);
+
+INCLUDE_ASM("src/game/tu_1FCA0", func_800206C8);
+
+INCLUDE_ASM("src/game/tu_1FCA0", func_80020B0C);
+
+INCLUDE_ASM("src/game/tu_1FCA0", func_80020FD0);
+
+INCLUDE_ASM("src/game/tu_1FCA0", func_80021470);
+
+INCLUDE_ASM("src/game/tu_1FCA0", func_80021B0C);
+
+INCLUDE_ASM("src/game/tu_1FCA0", func_800221C4);
+
+INCLUDE_ASM("src/game/tu_1FCA0", func_80022C5C);
