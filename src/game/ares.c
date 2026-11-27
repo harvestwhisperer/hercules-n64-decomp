@@ -4,6 +4,12 @@ INCLUDE_ASM("src/game/ares", func_8004B750);
 
 INCLUDE_ASM("src/game/ares", func_8004B7D8);
 
+INCLUDE_RODATA("src/game/ares", D_80003280);
+
+INCLUDE_RODATA("src/game/ares", D_8000328C);
+
+INCLUDE_RODATA("src/game/ares", D_80003298);
+
 INCLUDE_ASM("src/game/ares", func_8004B80C);
 
 INCLUDE_ASM("src/game/ares", func_8004BC6C);

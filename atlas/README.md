@@ -43,7 +43,10 @@ Columns: `name,kind,us,p1999,p2000,pal,size,tu,status,notes`
 - **size** — optional hex (`0x40`); emitted as splat `size:`.
 - **tu** — id from `tus.csv`. Functions: the TU whose range holds them. `.rodata`: the TU that
   references it (certain). `.data`: inferred owner (object order + references,
-  `tools/tu_owner.py`); blank where unknown.
+  `tools/tu_owner.py`); blank where unknown (the label then belongs to the TU of the label
+  before it). This column decides the per-TU `.rodata`/`.data` pieces in the configs
+  (`tools/sect_split.py`), which also adds `D_<vram>` rows for object starts that lie before an
+  object's first referenced label.
 - **status** — `lib` (library, name from SDK/source), `named` (descriptive name backed by direct
   evidence: the function's own message, a file-name string, library source), `tentative` (name from
   behaviour, an SDK pattern or another project; revisit when better evidence

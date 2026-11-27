@@ -22,7 +22,23 @@ INCLUDE_ASM("src/game/tu_0A450", func_8000A6B4);
 
 INCLUDE_ASM("src/game/tu_0A450", func_8000A724);
 
+INCLUDE_RODATA("src/game/tu_0A450", D_80000594);
+
+INCLUDE_RODATA("src/game/tu_0A450", D_800005C8);
+
+INCLUDE_RODATA("src/game/tu_0A450", D_800005CC);
+
+INCLUDE_RODATA("src/game/tu_0A450", D_800005D0);
+
+INCLUDE_RODATA("src/game/tu_0A450", D_800005D4);
+
+INCLUDE_RODATA("src/game/tu_0A450", D_800005D8);
+
 INCLUDE_ASM("src/game/tu_0A450", func_8000A8E8);
+
+INCLUDE_RODATA("src/game/tu_0A450", D_800005E0);
+
+INCLUDE_RODATA("src/game/tu_0A450", D_800005E4);
 
 INCLUDE_ASM("src/game/tu_0A450", func_8000AA30);
 
@@ -117,6 +133,8 @@ INCLUDE_ASM("src/game/tu_0A450", func_8000F40C);
 INCLUDE_ASM("src/game/tu_0A450", func_8000F6D0);
 
 INCLUDE_ASM("src/game/tu_0A450", func_8000F72C);
+
+INCLUDE_RODATA("src/game/tu_0A450", D_80000978);
 
 INCLUDE_ASM("src/game/tu_0A450", func_8000F908);
 

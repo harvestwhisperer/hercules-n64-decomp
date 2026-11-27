@@ -6,6 +6,24 @@ INCLUDE_ASM("src/game/npc", func_80058980);
 
 INCLUDE_ASM("src/game/npc", func_80058AD8);
 
+INCLUDE_RODATA("src/game/npc", D_80003F84);
+
+INCLUDE_RODATA("src/game/npc", D_80003F90);
+
+INCLUDE_RODATA("src/game/npc", D_80003F9C);
+
+INCLUDE_RODATA("src/game/npc", D_80003FA8);
+
+INCLUDE_RODATA("src/game/npc", D_80003FB4);
+
+INCLUDE_RODATA("src/game/npc", D_80003FC0);
+
+INCLUDE_RODATA("src/game/npc", D_80003FCC);
+
+INCLUDE_RODATA("src/game/npc", D_80003FD8);
+
+INCLUDE_RODATA("src/game/npc", D_80003FE4);
+
 INCLUDE_ASM("src/game/npc", func_80058B94);
 
 INCLUDE_ASM("src/game/npc", func_80058F10);

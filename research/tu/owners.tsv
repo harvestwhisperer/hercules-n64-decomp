@@ -1131,6 +1131,7 @@ us_vram	name	section	tu	basis	referenced_by
 80004C34	D_80004C34	rodata	src/game/quat	ref	src/game/quat
 80004C38	D_80004C38	rodata	src/game/quat	ref	src/game/quat
 80004C40	D_80004C40	rodata	src/game/quat	ref	src/game/quat
+80004CC0	D_80004CC0	rodata	src/game/dialog	edge	
 80004CC4	D_80004CC4	rodata	src/game/dialog	ref	src/game/dialog
 80004CCC	D_80004CCC	rodata	src/game/dialog	ref	src/game/dialog
 80004CE8	D_80004CE8	rodata	src/game/dialog	ref	src/game/dialog
@@ -1320,6 +1321,7 @@ us_vram	name	section	tu	basis	referenced_by
 800056C8	D_800056C8	rodata	src/game/tu_66C50	ref	src/game/tu_66C50
 800056CC	D_800056CC	rodata	src/game/tu_66C50	ref	src/game/tu_66C50
 800056D0	D_800056D0	rodata	src/game/tu_66C50	ref	src/game/tu_66C50
+80005760	D_80005760	rodata	src/game/tu_6BA50	edge	
 8000576C	D_8000576C	rodata	src/game/tu_6BA50	ref	src/game/tu_6BA50
 80005770	D_80005770	rodata	src/game/tu_6BA50	ref	src/game/tu_6BA50
 80005774	D_80005774	rodata	src/game/tu_6BA50	ref	src/game/tu_6BA50
@@ -1499,6 +1501,7 @@ us_vram	name	section	tu	basis	referenced_by
 800063B4	D_800063B4	rodata	src/game/tu_6BA50	ref	src/game/tu_6BA50
 800063B8	D_800063B8	rodata	src/game/tu_6BA50	ref	src/game/tu_6BA50
 800063BC	D_800063BC	rodata	src/game/tu_6BA50	ref	src/game/tu_6BA50
+80006400	D_80006400	rodata	src/game/tu_72FD0	edge	
 8000640C	D_8000640C	rodata	src/game/tu_72FD0	ref	src/game/tu_72FD0
 80006410	D_80006410	rodata	src/game/tu_72FD0	ref	src/game/tu_72FD0
 80006414	D_80006414	rodata	src/game/tu_72FD0	ref	src/game/tu_72FD0
@@ -1896,8 +1899,10 @@ us_vram	name	section	tu	basis	referenced_by
 800079B4	D_800079B4	rodata	lib/zlib/src/inftrees	ref	lib/zlib/src/inftrees
 800079E0	D_800079E0	rodata	lib/zlib/src/inffast	ref	lib/zlib/src/inffast
 800079F8	D_800079F8	rodata	lib/zlib/src/inffast	ref	lib/zlib/src/inffast
+80007AA0	D_80007AA0	rodata	lib/zlib/src/zutil	edge	
 80007AA4	D_80007AA4	rodata	lib/zlib/src/zutil	ref	lib/zlib/src/zutil
 80007AB0	D_80007AB0	rodata	lib/libultra/src/gu/cosf	conflict	lib/gcc/src/libgcc
+80007BB0	D_80007BB0	rodata	lib/libultra/src/gu/cosf	inside	
 80007BB8	D_80007BB8	rodata	lib/libultra/src/gu/cosf	ref	lib/libultra/src/gu/cosf
 80007BC0	D_80007BC0	rodata	lib/libultra/src/gu/cosf	ref	lib/libultra/src/gu/cosf
 80007BC8	D_80007BC8	rodata	lib/libultra/src/gu/cosf	ref	lib/libultra/src/gu/cosf
@@ -1925,6 +1930,7 @@ us_vram	name	section	tu	basis	referenced_by
 80007C88	D_80007C88	rodata	lib/libultra/src/gu/perspective	ref	lib/libultra/src/gu/perspective
 80007C90	D_80007C90	rodata	lib/libultra/src/gu/perspective	ref	lib/libultra/src/gu/perspective
 80007C98	D_80007C98	rodata	lib/libultra/src/gu/perspective	ref	lib/libultra/src/gu/perspective
+80007CA0	D_80007CA0	rodata	lib/libultra/src/gu/sinf	edge	
 80007CA8	D_80007CA8	rodata	lib/libultra/src/gu/sinf	ref	lib/libultra/src/gu/sinf
 80007CB0	D_80007CB0	rodata	lib/libultra/src/gu/sinf	ref	lib/libultra/src/gu/sinf
 80007CB8	D_80007CB8	rodata	lib/libultra/src/gu/sinf	ref	lib/libultra/src/gu/sinf
@@ -1935,7 +1941,7 @@ us_vram	name	section	tu	basis	referenced_by
 80007CE0	D_80007CE0	rodata	lib/libultra/src/gu/sinf	ref	lib/libultra/src/gu/sinf
 80007CE8	D_80007CE8	rodata	lib/libultra/src/gu/sinf	ref	lib/libultra/src/gu/sinf
 80007CF0	D_80007CF0	rodata	lib/libultra/src/gu/sinf	ref	lib/libultra/src/gu/sinf
-80007D00	D_80007D00	rodata	lib/libultra/src/os/exceptasm	ref	lib/libultra/src/os/exceptasm
+80007D00	D_80007D00	rodata	lib/libultra/src/os/exceptasm	ref	lib/libultra/src/os/exceptasm lib/libultra/src/os/setintmask
 80007D80	D_80007D80	rodata	lib/libultra/src/os/exceptasm	ref	lib/libultra/src/os/exceptasm
 80007DA0	jtbl_80007DA0	rodata	lib/libultra/src/os/exceptasm	ref	lib/libultra/src/os/exceptasm
 80007DC4	D_80007DC4	rodata	lib/libultra/src/os/exceptasm	ref	lib/libultra/src/os/exceptasm
@@ -1998,9 +2004,11 @@ us_vram	name	section	tu	basis	referenced_by
 800A86BC	D_800A86BC	data	src/game/tu_0A450	ref	src/game/tu_0A450
 800A86C0	D_800A86C0	data	src/game/memory	ref	src/game/memory
 800A86E0	D_800A86E0	data	src/game/tu_11E80	conflict	src/game/tu_17620
+800A86F0	D_800A86F0	data	src/game/tu_11E80	inside	
 800A86F8	D_800A86F8	data	src/game/tu_11E80	ref	src/game/tu_11E80
 800A86FC	D_800A86FC	data	src/game/tu_11E80	ref	src/game/tu_11E80
 800A8700	D_800A8700	data	src/game/tu_11E80	ref	src/game/tu_11E80
+800A8790	D_800A8790	data	src/game/tu_17620	edge	
 800A8798	D_800A8798	data	src/game/tu_17620	ref	src/game/tu_17620
 800A879C	D_800A879C	data	src/game/tu_17620	ref	src/game/tu_17620
 800A87D0	D_800A87D0	data	src/game/tu_17620	ref	src/game/tu_17620
@@ -2022,6 +2030,7 @@ us_vram	name	section	tu	basis	referenced_by
 800A88B8	D_800A88B8	data	src/game/tu_18AA0	conflict	src/game/tu_17620
 800A8D48	D_800A8D48	data	src/game/tu_18AA0	edge	
 800A8DD0	D_800A8DD0	data	src/game/tu_19450	edge	
+800A8E50	D_800A8E50	data	src/game/tu_19450	inside	
 800A8E58	D_800A8E58	data	src/game/tu_19450	inside	
 800A8F58	D_800A8F58	data	src/game/tu_19450	inside	
 800A8FC8	D_800A8FC8	data	src/game/tu_19450	inside	
@@ -2092,6 +2101,7 @@ us_vram	name	section	tu	basis	referenced_by
 800A95D0	D_800A95D0	data	src/game/resource	conflict	src/game/tu_27150
 800A95D1	D_800A95D1	data	src/game/resource	conflict	src/game/tu_27150
 800A95D2	D_800A95D2	data	src/game/resource	conflict	src/game/tu_27150
+800AC6F0	D_800AC6F0	data	src/game/resource	inside	
 800AC6F8	D_800AC6F8	data	src/game/resource	ref	src/game/resource
 800AC704	D_800AC704	data	src/game/resource	ref	src/game/resource
 800ADEB8	D_800ADEB8	data	src/game/resource	ref	src/game/resource
@@ -2104,6 +2114,7 @@ us_vram	name	section	tu	basis	referenced_by
 800ADFE0	D_800ADFE0	data	src/game/tu_1D580	ref	src/game/tu_1D580
 800ADFE4	D_800ADFE4	data	src/game/tu_1D580	ref	src/game/tu_1D580
 800ADFF0	D_800ADFF0	data	src/game/tu_1DB90	ref	src/game/tu_1DB90
+800AE000	D_800AE000	data	src/game/tu_1DEA0	edge	
 800AE004	D_800AE004	data	src/game/tu_1DEA0	ref	src/game/tu_1DEA0
 800AE014	D_800AE014	data	src/game/tu_1DEA0	ref	src/game/tu_1DEA0
 800AE024	D_800AE024	data	src/game/tu_1DEA0	ref	src/game/save src/game/tu_1DEA0
@@ -2142,6 +2153,7 @@ us_vram	name	section	tu	basis	referenced_by
 800B43EA	D_800B43EA	data	src/game/tu_1FCA0	ref	src/game/tu_1FCA0
 800B43EC	D_800B43EC	data	src/game/tu_1FCA0	ref	src/game/tu_1FCA0
 800B43F0	D_800B43F0	data	src/game/tu_1FCA0	ref	src/game/tu_1FCA0
+800B4400	D_800B4400	data	src/game/tu_23C40	edge	
 800B4408	D_800B4408	data	src/game/tu_23C40	ref	src/game/tu_23C40
 800B442C	D_800B442C	data	src/game/tu_23C40	ref	src/game/tu_23C40
 800B4430	D_800B4430	data	src/game/tu_23C40	ref	src/game/tu_23C40
@@ -2329,6 +2341,7 @@ us_vram	name	section	tu	basis	referenced_by
 800B7808	D_800B7808	data	src/game/tu_72FD0	ref	src/game/tu_72FD0
 800B780C	D_800B780C	data	src/game/tu_72FD0	ref	src/game/tu_72FD0
 800B7810	D_800B7810	data	src/game/pause	edge	
+800B7A50	D_800B7A50	data	src/game/pause	inside	
 800B7A58	D_800B7A58	data	src/game/pause	ref	src/game/pause
 800B7CA0	D_800B7CA0	data	src/game/pause	ref	src/game/pause
 800B7EE8	D_800B7EE8	data	src/game/pause	ref	src/game/pause
@@ -2348,6 +2361,7 @@ us_vram	name	section	tu	basis	referenced_by
 800B95E0	D_800B95E0	data	lib/libmus/src/tu_8DA90	conflict	lib/libmus/src/tu_91FE0
 800BA0B0	D_800BA0B0	data	lib/libmus/src/tu_8DA90	ref	lib/libmus/src/tu_8DA90
 800BA170	D_800BA170	data	lib/libmus/src/tu_910B0	edge	
+800BA1D0	D_800BA1D0	data	lib/libmus/src/tu_910B0	inside	
 800BA1D8	D_800BA1D8	data	lib/libmus/src/tu_910B0	ref	lib/libmus/src/tu_910B0
 800BA260	D_800BA260	data	lib/libmus/src/tu_910B0	inside	
 800BA288	D_800BA288	data	lib/libmus/src/tu_910B0	inside	
@@ -2371,7 +2385,7 @@ us_vram	name	section	tu	basis	referenced_by
 800BAC64	D_800BAC64	data	lib/libultra/src/os/initialize	ref	lib/libultra/src/os/initialize
 800BAC68	D_800BAC68	data	lib/libultra/src/os/initialize	ref	lib/libultra/src/io/aisetfreq lib/libultra/src/os/initialize
 800BAC6C	D_800BAC6C	data	lib/libultra/src/os/initialize	conflict	lib/libultra/src/os/exceptasm
-800BAC70	D_800BAC70	data	lib/libultra/src/debug/kdebugserver	conflict	lib/libultra/src/io/leointerrupt lib/libultra/src/os/exceptasm lib/libultra/src/os/resetglobalintmask lib/libultra/src/os/setglobalintmask
+800BAC70	D_800BAC70	data	lib/libultra/src/debug/kdebugserver	conflict	lib/libultra/src/io/leointerrupt lib/libultra/src/os/exceptasm lib/libultra/src/os/resetglobalintmask lib/libultra/src/os/setglobalintmask lib/libultra/src/os/setintmask
 800BAC80	D_800BAC80	data	lib/libultra/src/debug/kdebugserver	ref	lib/libultra/src/debug/kdebugserver
 800BAC90	D_800BAC90	data	lib/libultra/src/os/setthreadpri	conflict	lib/libultra/src/os/createmesgqueue
 800BAC98	D_800BAC98	data	lib/libultra/src/os/setthreadpri	ref	lib/libultra/src/io/leointerrupt lib/libultra/src/os/exceptasm lib/libultra/src/os/setthreadpri lib/libultra/src/os/startthread lib/libultra/src/os/timerintr lib/libultra/src/os/yieldthread
@@ -2431,6 +2445,7 @@ us_vram	name	section	tu	basis	referenced_by
 800BBEB0	D_800BBEB0	data	lib/libultra/src/io/piacs	ref	lib/libultra/src/io/piacs lib/libultra/src/io/pimgr
 800BBEC0	D_800BBEC0	data	lib/libultra/src/rmon/rmoncmds	ref	lib/libultra/src/rmon/rmoncmds
 800BBFA0	D_800BBFA0	data	lib/libultra/src/rmon/rmonmain	ref	lib/libultra/src/rmon/rmonmain
+800BBFB0	D_800BBFB0	data	lib/libultra/src/sched/sched	edge	
 800BBFB4	D_800BBFB4	data	lib/libultra/src/sched/sched	ref	lib/libultra/src/sched/sched
 800BBFB8	D_800BBFB8	data	lib/libultra/src/sched/sched	ref	lib/libultra/src/sched/sched
 800BBFBC	D_800BBFBC	data	lib/libultra/src/sched/sched	ref	lib/libultra/src/sched/sched

@@ -1,5 +1,7 @@
 #include "common.h"
 
+INCLUDE_RODATA("src/game/minotaur", D_80002F90);
+
 INCLUDE_ASM("src/game/minotaur", func_80047230);
 
 INCLUDE_ASM("src/game/minotaur", func_80047418);

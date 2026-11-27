@@ -37,8 +37,8 @@ readable C, then byte-matching C. Every step keeps all four versions building by
 - [x] every compiled TU is a C file of `INCLUDE_ASM` stubs (`tools/gen_c.py`): 203 in `src/`
   and `lib/*/src/`; 20 hand-written TUs are committed `hasm` sources (`boot/entry.s`, the libsn
   run `lib/libsn/src/tu_09BD0.s`, 18 libultra `.s`)
-- [ ] `lib/libultra/src/os/exceptasm` stays generated `asm`: its jump tables sit in the merged
-  `.rodata` and name version-specific labels; becomes `hasm` once its `.rodata` is cut with it
+- [x] `lib/libultra/src/os/exceptasm` is `hasm` too: one committed `.s` with its `.text`,
+  `.rodata` (jump tables to local labels) and `.data`
 
 ## 4. TU boundaries — in progress
 
@@ -84,7 +84,12 @@ Tools: `tools/tu_scan.py` (per-gap evidence, `research/tu/<block>_text.tsv`),
   - `__FILE__` strings (`MEMORY.c`, `MATRIX.c`, `RESOURCE.c`) and debug-string families;
   - call locality and `static`-looking helpers (called only from neighbours);
   - final pass: semantic review of each TU to find the remaining pad-less splits
-- [ ] cut merged `.rodata`/`.data` per TU (`.rodata` subsegments, `subalign: 4` on `main`)
+- [x] `.rodata`/`.data` cut per TU in every config (`tools/sect_split.py`, from the atlas `tu`
+  column): 78 `.rodata` and 68 `.data` pieces. C TUs use `.rodata` with
+  `migrate_rodata_to_functions` (each function's constants travel with its `INCLUDE_ASM`; the
+  rest are `INCLUDE_RODATA` stubs placed by `tools/gen_c.py`); `hasm` TUs `.rodata`/`.data`;
+  other `.data` stays generated asm (`data`) until written in C. 15 object starts before the
+  first referenced label got atlas rows (notes "object start ...")
 - [ ] per-ucode split of RSP text/data
 - [ ] record TUs added/dropped/moved per version in `atlas/tus.csv`
 

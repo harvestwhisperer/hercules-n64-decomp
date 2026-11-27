@@ -149,8 +149,10 @@ vram	symbol	section	strings	functions	files
 80004F54	D_80004F54	rodata	dialogif inventory idx out of range:%d\n	func_80065268	nonmatchings/src/game/dialog/func_80065268.s
 80005134	D_80005134	rodata	DLOBJ_%s_%d	func_800680BC	nonmatchings/src/game/tu_66C50/func_800680BC.s
 8000524C	D_8000524C	rodata	Camera index: %d referes to invalid path.\n	func_80069738	nonmatchings/src/game/tu_66C50/func_80069738.s
+80005760	D_80005760	rodata	RC_FOREST		
 80005A0C	D_80005A0C	rodata	DLOBJ_%s_%d	func_8006DAAC	nonmatchings/src/game/tu_6BA50/func_8006DAAC.s
 80005B04	D_80005B04	rodata	Camera index: %d referes to invalid path.\n	func_8006F320	nonmatchings/src/game/tu_6BA50/func_8006F320.s
+80006400	D_80006400	rodata	DLHIND_SAVE		
 8000646C	D_8000646C	rodata	DLOBJ_%s_%d	func_800730A8	nonmatchings/src/game/tu_72FD0/func_800730A8.s
 800064DC	D_800064DC	rodata	Camera index: %d referes to invalid path.\n	func_800744D8	nonmatchings/src/game/tu_72FD0/func_800744D8.s
 800068EC	D_800068EC	rodata	%d / %d	func_80077908	nonmatchings/src/game/pause/func_80077908.s
@@ -180,7 +182,8 @@ vram	symbol	section	strings	functions	files
 80007998	D_80007998	rodata	incomplete distance tree	func_80094418	nonmatchings/lib/zlib/src/inftrees/func_80094418.s
 800079B4	D_800079B4	rodata	empty distance tree with lengths	func_80094418	nonmatchings/lib/zlib/src/inftrees/func_80094418.s
 800079E0	D_800079E0	rodata	invalid distance code	func_80094A40	nonmatchings/lib/zlib/src/inffast/func_80094A40.s
-800079F8	D_800079F8	rodata	invalid literal/length code | incompatible version | buffer error | insufficient memory | data error | stream error | file error | stream end | need dictionary	func_80094A40	nonmatchings/lib/zlib/src/inffast/func_80094A40.s
+800079F8	D_800079F8	rodata	invalid literal/length code | incompatible version | buffer error | insufficient memory | data error | stream error | file error | stream end	func_80094A40	nonmatchings/lib/zlib/src/inffast/func_80094A40.s
+80007AA0	D_80007AA0	rodata	ary		
 80007AA4	D_80007AA4	rodata	1.0.8	func_80094DE0	nonmatchings/lib/zlib/src/zutil/func_80094DE0.s
 800AE050	D_800AE050	data	" 0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ!\""#'*+,-./:=?@"	func_8001E1D8	nonmatchings/src/game/tu_1DEA0/func_8001E1D8.s
 800B5144	D_800B5144	data	Da	ModifyCamera	nonmatchings/src/game/camera/ModifyCamera.s

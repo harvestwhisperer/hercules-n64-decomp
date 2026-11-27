@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""Cut the merged .rodata and .data of the main segment into per-TU subsegments, in every config.
+
+    tools/sect_split.py [--check]
+
+A label's TU is its atlas `tu` (set by tools/tu_owner.py); labels without one (unreferenced, or
+present only in some versions) take the TU of the label before them. In each version, labels in
+address order must form one contiguous run per TU. A run starts at its first label, moved down to
+the 16-byte boundary when that label is not aligned (objects start 16-aligned; the bytes before
+the first referenced label are the object's unreferenced data).
+
+Subsegment types: `.rodata` for a TU that is a C file (splat migrates each function's .rodata
+into its INCLUDE_ASM file, so the C object carries it); `.rodata`/`.data` for a `hasm` TU (its
+committed .s holds every section); otherwise `rodata` (generated asm), and `data` until a TU's
+.data is written in C. Every existing rodata/.rodata/data/.data line
+of the main segment is replaced, so the tool can be re-run after owners change.
+
+A run start moved down to a boundary has no label of its own; splat would name it per version.
+The tool adds an atlas row for it (`D_<us vram>`, addresses of every version, the run's TU) and
+regenerates symbol_addrs.txt.
+"""
+from __future__ import annotations
+
+import argparse
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools/atlas"))
+import atlas  # noqa: E402
+
+VRAM_OFF = 0x7FFFF400
+LINE = re.compile(r"^(\s*)- \[0x([0-9A-Fa-f]+), (\.?rodata|\.?data), ([^\]]+)\]\s*$")
+CODE = re.compile(r"^\s*- \[0x[0-9A-Fa-f]+, (c|hasm|asm), ([^\]]+)\]")
+
+
+def runs(rows: list[dict], kind: str, ver: str) -> list[tuple[int, str, bool]]:
+    labs = sorted((int(r[ver], 16), r["tu"]) for r in rows if r["kind"] == kind and r[ver])
+    out: list[tuple[int, str]] = []
+    seen: set[str] = set()
+    cur = None
+    for a, tu in labs:
+        tu = tu or cur
+        if tu is None:
+            sys.exit(f"{ver} {kind}: first label 0x{a:08X} has no TU")
+        if tu != cur:
+            if tu in seen:
+                sys.exit(f"{ver} {kind}: {tu} not contiguous (again at 0x{a:08X})")
+            seen.add(tu)
+            start = a & ~15
+            if out and start <= out[-1][0]:
+                sys.exit(f"{ver} {kind}: {tu} at 0x{a:08X} cannot start 16-aligned after {out[-1][1]}")
+            out.append((start, tu, start != a))
+            cur = tu
+    return out
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--check", action="store_true", help="report differences, write nothing")
+    a = ap.parse_args()
+
+    rows = atlas.read_csv(atlas.SYMBOLS, atlas.SYM_FIELDS)
+    status = 0
+    # labels for run starts that fall before the run's first label
+    added = 0
+    for kind in ("rodata", "data"):
+        starts = {v: {tu: (s, moved) for s, tu, moved in runs(rows, kind, v)} for v in atlas.VERSIONS}
+        for tu, (s, moved) in starts["us"].items():
+            if not moved:
+                continue
+            addr = {v: starts[v][tu][0] for v in atlas.VERSIONS if tu in starts[v]}
+            taken = any(r[v] and int(r[v], 16) == x for r in rows for v, x in addr.items())
+            if taken:
+                continue
+            row = {k: "" for k in atlas.SYM_FIELDS}
+            row.update(name=f"D_{s:08X}", kind=kind, tu=tu, status="auto",
+                       notes="object start before the first referenced label",
+                       **{v: f"{x:08X}" for v, x in addr.items()})
+            if a.check:
+                print(f"missing atlas row {row['name']} ({kind} start of {tu})")
+                status = 1
+            else:
+                rows.append(row)
+                added += 1
+    if added:
+        atlas.write_csv(atlas.SYMBOLS, atlas.SYM_FIELDS, sorted(rows, key=atlas.sort_key))
+        atlas.cmd_gen()
+        print(f"atlas: {added} object-start label(s) added")
+    for ver in atlas.VERSIONS:
+        cfg = ROOT / "config" / ver / f"splat.{ver}.yaml"
+        lines = cfg.read_text().splitlines()
+        c_tus = {m[2] for l in lines if (m := CODE.match(l)) and m[1] == "c"}
+        hasm_tus = {m[2] for l in lines if (m := CODE.match(l)) and m[1] == "hasm"}
+        new_text: list[str] = []
+        pending = {}
+        for kind in ("rodata", "data"):
+            idx = [i for i, l in enumerate(lines) if (m := LINE.match(l)) and m[3].lstrip(".") == kind]
+            if not idx:
+                sys.exit(f"{cfg}: no {kind} subsegment")
+            indent = LINE.match(lines[idx[0]])[1]
+            first = int(LINE.match(lines[idx[0]])[2], 16)
+            rs = runs(rows, kind, ver)
+            if rs[0][0] - VRAM_OFF != first:
+                sys.exit(f"{ver} {kind}: first run at 0x{rs[0][0] - VRAM_OFF:X}, config at 0x{first:X}")
+            out = []
+            for start, tu, _ in rs:
+                if tu in hasm_tus:
+                    typ = "." + kind  # the committed .s holds all its sections
+                elif kind == "rodata" and tu in c_tus:
+                    typ = ".rodata"
+                else:
+                    typ = kind
+                out.append(f"{indent}- [0x{start - VRAM_OFF:X}, {typ}, {tu}]")
+            pending[kind] = (idx, out)
+        # replace from the bottom so indices stay valid
+        for kind in sorted(pending, key=lambda k: -pending[k][0][0]):
+            idx, out = pending[kind]
+            if idx != list(range(idx[0], idx[-1] + 1)):
+                sys.exit(f"{cfg}: {kind} lines are not consecutive")
+            lines[idx[0]:idx[-1] + 1] = out
+        new_text = "\n".join(lines) + "\n"
+        if new_text != cfg.read_text():
+            if a.check:
+                print(f"{cfg.relative_to(ROOT)}: out of date")
+                status = 1
+            else:
+                cfg.write_text(new_text)
+                print(f"{cfg.relative_to(ROOT)}: rodata {len(pending['rodata'][1])}, data {len(pending['data'][1])} pieces")
+    return status
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,5 +1,11 @@
 #include "common.h"
 
+INCLUDE_RODATA("src/game/tu_4A0E0", D_800030D0);
+
+INCLUDE_RODATA("src/game/tu_4A0E0", D_800030DC);
+
+INCLUDE_RODATA("src/game/tu_4A0E0", D_800030E8);
+
 INCLUDE_ASM("src/game/tu_4A0E0", func_800494E0);
 
 INCLUDE_ASM("src/game/tu_4A0E0", func_80049714);

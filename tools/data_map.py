@@ -5,7 +5,7 @@
     tools/data_map.py [--ref us] [other ...] --apply    also fill atlas/symbols.csv
 
 Needs fresh `make split` asm and a linked ELF (`make`) for every version involved: data labels
-come from asm/<ver>/data/main.{rodata,data,bss}.s, symbol addresses from build/<ver>/*.elf.
+come from the per-TU dumps asm/<ver>/data/**/*.{rodata,data}.s and asm/<ver>/data/main.bss.s, symbol addresses from build/<ver>/*.elf.
 
 Evidence, strongest first:
   code      a function pair from the atlas (both addresses known) references the two labels at
@@ -42,6 +42,9 @@ INSN = re.compile(r"/\* [0-9A-F]+ ([0-9A-F]{8}) [0-9A-F]{8} \*/\s+(\S+)\s*(.*)$"
 REF = re.compile(r"%(?:hi|lo)\(([A-Za-z_][\w]*)(?: ([+-]) (0x[0-9A-Fa-f]+|\d+))?\)")
 DLABEL = re.compile(r"^dlabel (\w+)")
 DLINE = re.compile(r"/\* (?:[0-9A-F]+ )?([0-9A-F]{8})(?: [0-9A-F]+)? \*/\s+\.(\w+)\s*(.*)$")
+HASM_FUNC = re.compile(r"^[0-9a-f]+ <([\w.]+)>:$")
+HASM_INSN = re.compile(r"^\s+[0-9a-f]+:\t(\S+)")
+HASM_RELOC = re.compile(r"R_MIPS_(?:HI16|LO16)\t([\w.]+)(?:(\+)(0x[0-9a-f]+))?$")
 WORDREF = re.compile(r"^([A-Za-z_.][\w.]*)(?: ([+-]) (0x[0-9A-Fa-f]+|\d+))?$")
 
 
@@ -61,15 +64,22 @@ class Version:
         if not elf.exists():
             sys.exit(f"{elf.relative_to(ROOT)} missing; run `make VERSION={ver}`")
         self.sym: dict[str, int] = {}
+        self.sym_type: dict[str, str] = {}
         for ln in subprocess.run(["mips-linux-gnu-nm", str(elf)], capture_output=True, text=True,
                                  check=True).stdout.splitlines():
             p = ln.split()
             if len(p) == 3:
                 self.sym[p[2]] = int(p[0], 16)
+                self.sym_type[p[2]] = p[1]
         self.labels: list[Label] = []
         self.sect: dict[str, tuple[int, int]] = {}
+        data_dir = ROOT / "asm" / ver / "data"
         for kind, fn in SECTIONS.items():
-            self._parse_data(kind, ROOT / "asm" / ver / "data" / fn)
+            files = [data_dir / fn] if kind == "bss" else sorted(data_dir.rglob(f"*.{kind}.s"))
+            if not files or not files[0].exists():
+                sys.exit(f"asm/{ver}/data has no {kind} dumps; run `make split VERSION={ver}`")
+            for f in files:
+                self._parse_data(kind, f)
         self.labels.sort(key=lambda l: l.vram)
         self.starts = [l.vram for l in self.labels]
         self.by_vram = {l.vram: l for l in self.labels}
@@ -118,7 +128,7 @@ class Version:
     def _parse_funcs(self) -> dict[int, list[tuple[str, int | None]]]:
         out: dict[int, list] = {}
         for s in sorted((ROOT / "asm" / self.ver).rglob("*.s")):
-            if s.parent.name == "data":
+            if "data" in s.relative_to(ROOT / "asm" / self.ver).parts[:1]:
                 continue
             cur = None
             for ln in s.read_text(errors="replace").splitlines():
@@ -140,6 +150,31 @@ class Version:
                     start = int(m[1], 16)
                 r = REF.search(m[3])
                 cur.append((m[2], self._resolve(r[1], r[2], r[3]) if r else None))
+        out.update(self._parse_hasm())
+        return out
+
+    def _parse_hasm(self) -> dict[int, list[tuple[str, int | None]]]:
+        """Functions of hand-written TUs (committed .s, no address comments): read the built
+        objects; %hi/%lo references come from their relocations."""
+        out: dict[int, list] = {}
+        cfg = (ROOT / "config" / self.ver / f"splat.{self.ver}.yaml").read_text()
+        for tu in re.findall(r"- \[0x[0-9A-Fa-f]+, hasm, ([^\]]+)\]", cfg):
+            obj = ROOT / "build" / self.ver / f"{tu}.o"
+            if not obj.exists():
+                sys.exit(f"{obj.relative_to(ROOT)} missing; run `make VERSION={self.ver}`")
+            dump = subprocess.run(["mips-linux-gnu-objdump", "-dr", "--no-show-raw-insn", str(obj)],
+                                  capture_output=True, text=True, check=True).stdout
+            cur = None
+            for ln in dump.splitlines():
+                if m := HASM_FUNC.match(ln):
+                    if self.sym_type.get(m[1]) in ("T", "t"):  # other labels continue the function
+                        cur = out.setdefault(self.sym[m[1]], [])
+                elif cur is None:
+                    continue
+                elif m := HASM_INSN.match(ln):
+                    cur.append((m[1], None))
+                elif (m := HASM_RELOC.search(ln)) and cur and cur[-1][1] is None:
+                    cur[-1] = (cur[-1][0], self._resolve(m[1], m[2] and "+", m[3]))
         return out
 
     def label_of(self, addr: int | None) -> Label | None:

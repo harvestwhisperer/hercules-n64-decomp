@@ -44,6 +44,10 @@ INCLUDE_ASM("src/game/resource", func_8001B038);
 
 INCLUDE_ASM("src/game/resource", func_8001B068);
 
+INCLUDE_RODATA("src/game/resource", D_800012C0);
+
+INCLUDE_RODATA("src/game/resource", D_800012E0);
+
 INCLUDE_ASM("src/game/resource", func_8001B4E4);
 
 INCLUDE_ASM("src/game/resource", func_8001B5A4);

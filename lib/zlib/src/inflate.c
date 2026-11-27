@@ -15,3 +15,5 @@ INCLUDE_ASM("lib/zlib/src/inflate", func_800921A4);
 INCLUDE_ASM("lib/zlib/src/inflate", func_80092270);
 
 INCLUDE_ASM("lib/zlib/src/inflate", func_800923A4);
+
+INCLUDE_RODATA("lib/zlib/src/inflate", D_80007578);

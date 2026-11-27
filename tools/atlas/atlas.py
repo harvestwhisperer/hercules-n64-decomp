@@ -266,7 +266,7 @@ def cmd_reconcile() -> int:
 
 
 # ------------------------------------------------------------------------------ tus
-SUBSEG = re.compile(r"^\s+- \[0x([0-9A-Fa-f]+),\s*(\w+)(?:,\s*([\w/.]+))?")
+SUBSEG = re.compile(r"^\s+- \[0x([0-9A-Fa-f]+),\s*(\.?\w+)(?:,\s*([\w/.]+))?")
 
 
 def config_text_ranges(ver: str) -> dict[str, str]:

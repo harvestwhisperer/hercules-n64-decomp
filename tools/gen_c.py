@@ -1,12 +1,18 @@
 #!/usr/bin/env python3
-"""Create the C file of every `c` TU with INCLUDE_ASM stubs, shared by all versions.
+"""Write the C file of every `c` TU as INCLUDE_ASM / INCLUDE_RODATA stubs, shared by all versions.
 
-    tools/gen_c.py            create missing C files (never overwrites)
-    tools/gen_c.py --check    report C files whose INCLUDE_ASM list disagrees with the atlas
+    tools/gen_c.py            create missing C files and rewrite files that are still pure stubs
+    tools/gen_c.py --check    report C files that disagree with the atlas and the split asm
 
-A TU's functions come from atlas/symbols.csv (`tu` column), in ROM order. Functions missing from
-some versions are wrapped in `#if defined(VERSION_...)`. The folder argument is the TU id;
-include/include_asm.h adds `asm/<version>/nonmatchings/`.
+Needs `make split` for every version (it reads asm/<ver>/nonmatchings/).
+
+A TU's functions come from atlas/symbols.csv (`tu` column), in ROM order. Splat migrates each
+function's .rodata into the function's asm file; .rodata it cannot migrate (shared by several
+functions, or unreferenced) is a file of its own in the TU's nonmatchings folder and gets an
+INCLUDE_RODATA stub, placed before the first function whose migrated .rodata lies above it (the
+C object's .rodata is emitted in include order). Items missing from some versions are wrapped in
+`#if defined(VERSION_...)`. A file that holds anything besides stubs (real C) is never rewritten;
+--check then only verifies that every function and .rodata symbol is still covered.
 """
 from __future__ import annotations
 
@@ -20,6 +26,8 @@ sys.path.insert(0, str(ROOT / "tools/atlas"))
 import atlas  # noqa: E402
 
 MACRO = {"us": "VERSION_US", "pal": "VERSION_PAL", "p1999": "VERSION_P1999", "p2000": "VERSION_P2000"}
+STUB_LINE = re.compile(r'^\s*(#include "common.h"|INCLUDE_(ASM|RODATA)\("[^"]+", \w+\);|#if .*|#endif|)\s*$')
+ADDR = re.compile(r"/\* [0-9A-F]+ ([0-9A-F]{8}) ")
 
 
 def c_tus() -> list[str]:
@@ -33,46 +41,78 @@ def c_tus() -> list[str]:
     return out
 
 
-def ordered_funcs(rows: list[dict], tu: str) -> list[dict]:
-    """Merge each version's address order into one sequence."""
-    fs = [r for r in rows if r["kind"] == "func" and r["tu"] == tu]
-    seq: list[dict] = []
-    for ver in atlas.VERSIONS:
-        vs = sorted((r for r in fs if r[ver]), key=lambda r: int(r[ver], 16))
-        prev = None
-        for r in vs:
-            if r not in seq:
-                seq.insert(seq.index(prev) + 1 if prev is not None else 0, r)
-            prev = r
-        # order of functions shared with earlier versions must agree
-        shared = [r for r in seq if r[ver]]
-        if shared != vs:
-            sys.exit(f"{tu}: function order differs in {ver}")
+def rodata_of(path: Path) -> int | None:
+    """Address of the first .rodata item in an asm file (None if it has none)."""
+    in_ro = False
+    for ln in path.read_text(errors="replace").splitlines():
+        if ln.startswith(".section"):
+            in_ro = ln.split()[1].startswith(".rodata")
+        elif in_ro and (m := ADDR.search(ln)):
+            return int(m[1], 16)
+    return None
+
+
+def version_items(tu: str, ver: str, funcs: list[str]) -> list[tuple[str, str]] | None:
+    """This version's include sequence [(kind, name)], or None when the asm is missing."""
+    d = ROOT / "asm" / ver / "nonmatchings" / tu
+    if not d.is_dir():
+        return None
+    fro = {f: rodata_of(d / f"{f}.s") for f in funcs if (d / f"{f}.s").exists()}
+    loose = sorted((rodata_of(p), p.stem) for p in d.glob("*.s")
+                   if p.stem not in fro and not re.search(r"^glabel ", p.read_text(errors="replace"), re.M))
+    seq: list[tuple[str, str]] = []
+    li = 0
+    last = -1
+    for f in funcs:
+        r = fro.get(f)
+        if r is not None:
+            if r < last:
+                sys.exit(f"{tu} ({ver}): .rodata of {f} lies below an earlier function's")
+            while li < len(loose) and loose[li][0] < r:
+                seq.append(("RODATA", loose[li][1]))
+                li += 1
+            last = r
+        seq.append(("ASM", f))
+    seq += [("RODATA", n) for _, n in loose[li:]]
     return seq
 
 
-def guard(r: dict, tu_vers: list[str]) -> str | None:
-    have = [v for v in tu_vers if r[v]]
+def merge(seqs: dict[str, list]) -> list:
+    """Merge each version's order into one sequence (shared items must agree on order)."""
+    out: list = []
+    for ver, vs in seqs.items():
+        prev = None
+        for it in vs:
+            if it not in out:
+                out.insert(out.index(prev) + 1 if prev is not None else 0, it)
+            prev = it
+        shared = [it for it in out if it in vs]
+        if shared != vs:
+            sys.exit(f"order differs in {ver}: {[x for x, y in zip(shared, vs) if x != y][:2]}")
+    return out
+
+
+def guard(have: list[str], tu_vers: list[str]) -> str | None:
     if len(have) == len(tu_vers):
         return None
-    lack = [v for v in tu_vers if not r[v]]
+    lack = [v for v in tu_vers if v not in have]
     if len(have) <= len(lack):
         return " || ".join(f"defined({MACRO[v]})" for v in have)
     return " && ".join(f"!defined({MACRO[v]})" for v in lack)
 
 
-def render(tu: str, funcs: list[dict], tu_vers: list[str]) -> str:
+def render(tu: str, items: list, have: dict, tu_vers: list[str]) -> str:
     lines = ['#include "common.h"', ""]
     cur = None
-    for r in funcs:
-        g = guard(r, tu_vers)
+    for it in items:
+        g = guard(have[it], tu_vers)
         if g != cur:
             if cur is not None:
                 lines.append("#endif")
             if g is not None:
                 lines.append(f"#if {g}")
             cur = g
-        lines.append(f'INCLUDE_ASM("{tu}", {r["name"]});')
+        lines.append(f'INCLUDE_{it[0]}("{tu}", {it[1]});')
         lines.append("")
     if cur is not None:
         if lines[-1] == "":
@@ -89,42 +129,48 @@ def main() -> int:
 
     rows = atlas.read_csv(atlas.SYMBOLS, atlas.SYM_FIELDS)
     tus = {r["tu"]: r for r in atlas.read_csv(atlas.TUS, atlas.TU_FIELDS)}
-    created = problems = 0
+    written = problems = 0
     for tu in c_tus():
-        funcs = ordered_funcs(rows, tu)
-        if not funcs:
+        tu_vers = [v for v in atlas.VERSIONS if tus[tu][v]]
+        fs = [r for r in rows if r["kind"] == "func" and r["tu"] == tu]
+        seqs = {}
+        for v in tu_vers:
+            funcs = [r["name"] for r in sorted((r for r in fs if r[v]), key=lambda r: int(r[v], 16))]
+            s = version_items(tu, v, funcs)
+            if s is None:
+                sys.exit(f"asm/{v}/nonmatchings/{tu} missing: run `make split VERSION={v}`")
+            seqs[v] = s
+        items = merge(seqs)
+        if not items:
             print(f"{tu}: no functions in the atlas")
             problems += 1
             continue
-        tu_vers = [v for v in atlas.VERSIONS if tus[tu][v]]
+        have = {it: [v for v in tu_vers if it in seqs[v]] for it in items}
+        text = render(tu, items, have, tu_vers)
         path = ROOT / f"{tu}.c"
+        old = path.read_text() if path.exists() else None
+        stub_only = old is not None and all(STUB_LINE.match(l) for l in old.splitlines())
         if a.check:
-            if not path.exists():
-                print(f"{tu}: missing {path.relative_to(ROOT)}")
+            if old is None:
+                print(f"{tu}: missing {tu}.c")
                 problems += 1
-                continue
-            text = path.read_text()
-            stubs = re.findall(r'INCLUDE_ASM\("([^"]+)", (\w+)\)', text)
-            defined = set(re.findall(r"^\s*(?:static\s+)?[\w\s\*]+?\b(\w+)\s*\([^;]*\)\s*\{", text, re.M))
-            for folder, name in stubs:
-                if folder != tu:
-                    print(f"{path.relative_to(ROOT)}: INCLUDE_ASM folder {folder} != {tu}")
+            elif stub_only:
+                if old != text:
+                    print(f"{tu}.c: stubs out of date (run tools/gen_c.py)")
                     problems += 1
-            names = {n for _, n in stubs} | defined
-            for r in funcs:
-                if r["name"] not in names:
-                    print(f"{path.relative_to(ROOT)}: {r['name']} neither INCLUDE_ASM'd nor defined")
-                    problems += 1
+            else:
+                stubs = set(re.findall(r'INCLUDE_(?:ASM|RODATA)\("[^"]+", (\w+)\)', old))
+                defined = set(re.findall(r"^\s*(?:static\s+)?[\w\s\*]+?\b(\w+)\s*\([^;]*\)\s*\{", old, re.M))
+                for kind, name in items:
+                    if name not in stubs and name not in defined and not (kind == "RODATA" and name in old):
+                        print(f"{tu}.c: {name} neither included nor defined")
+                        problems += 1
             continue
-        if path.exists():
-            continue
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(render(tu, funcs, tu_vers))
-        created += 1
-    if a.check:
-        print(f"gen_c: {problems} problem(s)")
-    else:
-        print(f"gen_c: {created} file(s) created")
+        if old is None or (stub_only and old != text):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text)
+            written += 1
+    print(f"gen_c: {problems} problem(s)" if a.check else f"gen_c: {written} file(s) written")
     return 1 if problems else 0
 
 

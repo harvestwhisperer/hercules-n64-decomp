@@ -20,12 +20,13 @@ IPL3 copies ROM `0x1000–0x101000` to `0x80000400`, so the whole main segment i
 ## Main segment (`0x80000440`)
 
 The SN linker merged each section class across all objects in link order:
-all `.rodata`, then all `.text`, then all `.data`, then `.bss`.
+all `.rodata`, then all `.text`, then all `.data`, then `.bss`. The configs cut `.rodata` and
+`.data` per TU as well (`tools/sect_split.py`); `.bss` is still one piece.
 
 | Range (us) | Section | Contents | p2000 |
 |---|---|---|---|
 | `0x1040–0x8C90` | `.rodata` | game TUs, libmus, zlib, libgcc, libultra (owners: `research/tu/owners.tsv`) | `0x1040–0x8CA0` |
-| `0x8C90–0x86CD0` | `.text` | game: 47 TUs `game/*` (step 4; more pad-less splits expected) | `0x8CA0–0x86E10` |
+| `0x8C90–0x86CD0` | `.text` | libsn (`lib/libsn/*`), then the game: 60 TUs `src/game/*` | `0x8CA0–0x86E10` |
 | `0x86CD0–0x86DA0` | `.text` | rspboot | +0x140 |
 | `0x86DA0–0x8DA70` | `.text` | RSP microcode text (ends with a `0xBEEF` marker word) | +0x140 |
 | `0x8DA70–0x95A60` | `.text` | `src/tu_8DA70` (1 function), libmus objects `lib/libmus/*` (command table at `.data` `0xBACB0`), then zlib 1.0.8 `lib/zlib/*` from `0x924B0` | +0x140 |

@@ -67,21 +67,27 @@ root, untracked.
 - Research tools: `tools/version_map.py <ver> [--apply]` (cross-version function mapping into the
   atlas), `tools/data_map.py [--apply]` (same for data/rodata/bss labels; run after functions are
   mapped and all versions are built), `tools/tu_scan.py` / `tools/tu_evidence.py` /
-  `tools/tu_split.py` / `tools/tu_owner.py` (TU boundary evidence, per-function review sheets,
-  applying cuts, data owners), `tools/string_xref.py` (string → function), `tools/rsc.py index|extract|diff` (resource archive).
+  `tools/tu_split.py` / `tools/tu_owner.py` / `tools/sect_split.py` (TU boundary evidence,
+  per-function review sheets, applying cuts, data owners, per-TU `.rodata`/`.data` pieces), `tools/string_xref.py` (string → function), `tools/rsc.py index|extract|diff` (resource archive).
 - Splat disassembles with its `GCC` preset on purpose (SN64 preset emits asn64-only syntax).
 - `vram = rom + 0x7FFFF400` for the whole main segment in every version (no overlays).
 - Sections are merged per class across objects: all `.rodata`, then `.text`, `.data`, `.bss`.
   A TU therefore appears as separate pieces in each section, in the same object order
-  (library objects are the known exception; see `docs/rom_layout.md`).
+  (library objects are the known exception; see `docs/rom_layout.md`). The configs cut
+  `.rodata`/`.data` per TU from the atlas `tu` column: after changing owners or TU cuts run
+  `tools/tu_owner.py --apply && tools/sect_split.py`, then `tools/gen_c.py` after a split.
 
 ## Working on a TU
 
 1. `make split VERSION=<ver>` for fresh asm (symbols come from the atlas). Each `c` TU's
    functions are `INCLUDE_ASM("<tu>", func)` stubs that pull `asm/<ver>/nonmatchings/<tu>/func.s`;
    new TU files come from `tools/gen_c.py` (version-only functions get `#if`), never from splat.
-   Replace a stub with C in place. Hand-written objects are `hasm` TUs with a committed `<tu>.s`
-   (no address comments, labels instead of literal addresses, so every version assembles it).
+   Each function's `.rodata` sits in its asm file (`migrate_rodata_to_functions`); `.rodata`
+   shared or unreferenced gets an `INCLUDE_RODATA` stub at its place in the file. Replace a stub
+   with C in place. Hand-written objects are `hasm` TUs with a committed `<tu>.s` holding all
+   their sections (no address comments, labels instead of literal addresses, so every version
+   assembles it). A TU's `.data` stays a generated `data` piece until it is written in C; then
+   switch that config line to `.data`.
 2. Boundaries: confirm in `atlas/tus.csv` for every version where the TU exists; keep all
    splat configs using the same subsegment name for the same TU. `atlas.py tus` checks
    `tus.csv` against the configs (lint runs it too). Object order can differ per version

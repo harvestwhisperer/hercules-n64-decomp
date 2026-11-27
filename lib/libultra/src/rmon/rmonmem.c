@@ -21,3 +21,7 @@ INCLUDE_ASM("lib/libultra/src/rmon/rmonmem", __rmonGetExeName);
 INCLUDE_ASM("lib/libultra/src/rmon/rmonmem", __rmonGetRegionCount);
 
 INCLUDE_ASM("lib/libultra/src/rmon/rmonmem", __rmonGetRegions);
+
+INCLUDE_RODATA("lib/libultra/src/rmon/rmonmem", D_80008060);
+
+INCLUDE_RODATA("lib/libultra/src/rmon/rmonmem", D_80008068);

@@ -14,7 +14,9 @@ label that is not 16-aligned costs 0.5 (objects start 16-aligned; a reference ou
   inside     unreferenced, with the same TU on both sides
   edge       unreferenced, between two different TUs (owner uncertain)
   conflict   referenced, but not by the assigned TU (cross-TU use, or a wrong cut)
---apply writes the TU into atlas/symbols.csv for `ref` and `inside` labels and clears it for the rest.
+--apply writes the TU into atlas/symbols.csv for `ref` and `inside` labels. An `edge` label keeps
+an existing TU if it is one of its two neighbours (object starts set by tools/sect_split.py);
+other labels are cleared.
 """
 from __future__ import annotations
 
@@ -96,7 +98,8 @@ def main() -> int:
                     next_t = own[i + 1] if i + 1 < len(own) else None
                     basis = "inside" if prev_t == t == next_t else "edge"
                 c[basis] += 1
-                result[lab.vram] = (t, basis)
+                nb = {own[i - 1] if i else None, own[i + 1] if i + 1 < len(own) else None, t}
+                result[lab.vram] = (t, basis, nb)
                 w.writerow([f"{lab.vram:08X}", lab.name, kind, t, basis, " ".join(sorted(us[i]))])
             print(f"{kind}: {len(labs)} labels -> " + ", ".join(f"{k} {v}" for k, v in sorted(c.items())))
     print(f"wrote {out.relative_to(ROOT)}")
@@ -105,8 +108,13 @@ def main() -> int:
         n = 0
         for r in rows:
             if r["kind"] in ("rodata", "data") and r["us"]:
-                t, basis = result.get(int(r["us"], 16), ("", ""))
-                new = t if basis in ("ref", "inside") else ""
+                t, basis, nb = result.get(int(r["us"], 16), ("", "", set()))
+                if basis in ("ref", "inside"):
+                    new = t
+                elif basis == "edge" and r["tu"] in nb:
+                    new = r["tu"]
+                else:
+                    new = ""
                 if r["tu"] != new:
                     r["tu"] = new
                     n += 1

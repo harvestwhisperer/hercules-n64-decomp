@@ -4,6 +4,8 @@ INCLUDE_ASM("src/game/tu_13540", func_80012940);
 
 INCLUDE_ASM("src/game/tu_13540", func_80012A78);
 
+INCLUDE_RODATA("src/game/tu_13540", D_80000E20);
+
 INCLUDE_ASM("src/game/tu_13540", func_80012AB8);
 
 INCLUDE_ASM("src/game/tu_13540", func_80012CE0);

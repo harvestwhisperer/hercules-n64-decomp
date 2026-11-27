@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cross-reference strings in splat's .rodata/.data output with the functions that use them.
+"""Cross-reference strings in splat's per-TU .rodata/.data dumps with the functions that use them.
 
     tools/string_xref.py [-v us]      -> research/strings/<ver>_string_xref.tsv
 
@@ -36,7 +36,9 @@ def main() -> int:
     section: dict[str, str] = {}
     for sect in ("rodata", "data"):
         cur = None
-        for ln in (base / f"data/main.{sect}.s").read_text(errors="replace").splitlines():
+        lines = [ln for f in sorted((base / "data").rglob(f"*.{sect}.s"))
+                 for ln in f.read_text(errors="replace").splitlines()]
+        for ln in lines:
             m = DLABEL.match(ln)
             if m:
                 cur = m.group(1)
