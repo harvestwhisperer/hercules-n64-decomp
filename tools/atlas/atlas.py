@@ -27,7 +27,7 @@ HEADERS = ATLAS / "include"
 
 VERSIONS = ["us", "p1999", "p2000", "pal"]
 SYM_FIELDS = ["name", "kind", *VERSIONS, "size", "tu", "status", "notes"]
-KINDS = {"func", "data", "rodata", "bss"}
+KINDS = {"func", "data", "rodata", "bss", "const"}
 STATUSES = {"lib", "named", "auto"}
 REN_FIELDS = ["date", "old", "new", "reason"]
 TU_FIELDS = ["tu", "category", *VERSIONS, "status", "notes"]
@@ -79,6 +79,8 @@ def cmd_gen() -> int:
             attrs = []
             if r["kind"] == "func":
                 attrs.append("type:func")
+            elif r["kind"] == "const":
+                attrs.append("ignore:true")
             size = r["size"]
             if size:
                 attrs.append(f"size:{size}")

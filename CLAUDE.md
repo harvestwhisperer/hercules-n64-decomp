@@ -59,7 +59,8 @@ root, untracked.
   `INCLUDE_ASM` must assemble via `tools/sn/modern-asn64.py` + GNU as.
 - Check C against the ROM: `tools/compare_func.py [-v us] file.c func...` (default `-t sn272`).
 - Research tools: `tools/version_map.py <ver> [--apply]` (cross-version function mapping into the
-  atlas), `tools/string_xref.py` (string → function), `tools/rsc.py index|extract|diff` (resource archive).
+  atlas), `tools/data_map.py [--apply]` (same for data/rodata/bss labels; run after functions are
+  mapped and all versions are built), `tools/string_xref.py` (string → function), `tools/rsc.py index|extract|diff` (resource archive).
 - Splat disassembles with its `GCC` preset on purpose (SN64 preset emits asn64-only syntax).
 - `vram = rom + 0x7FFFF400` for the whole main segment in every version (no overlays).
 - Sections are merged per class across objects: all `.rodata`, then `.text`, `.data`, `.bss`.

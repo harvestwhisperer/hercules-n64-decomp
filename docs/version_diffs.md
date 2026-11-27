@@ -1,7 +1,10 @@
 # Version differences
 
-Function-level comparison from `tools/version_map.py` (reports in `research/version_map/`).
-Names are atlas names (retail-based placeholders until identified).
+Function-level comparison from `tools/version_map.py`, data symbols from `tools/data_map.py`
+(reports in `research/version_map/`). Names are atlas names (retail-based placeholders until
+identified); every function and data label carries the same name in all four versions, so
+`diff` of two versions' `asm/<ver>/game.s` (with the address comments stripped) shows only real
+differences.
 
 ## Summary
 
@@ -52,8 +55,11 @@ carries `audio/p1999_extra` (nine further banks, 12.7 MB).
   tail: p2000 sets fields `0x24`, `0x84`, `0x16C` (a function pointer) and a global, where retail
   calls two functions and clears `0x48` and a global.
 
-These four account for the +0x130 `.text` growth of p2000 (the +0x10 `.rodata` growth is not yet
-attributed).
+These four account for the +0x130 `.text` growth of p2000. The +0x10 `.rodata` growth: the three
+flag-block functions each pool one extra float (`7600.0`, `D_p2000_80005124`, `D_p2000_800059FC`,
+`D_p2000_80006468`), and object alignment pads the rest (8 zero bytes before the unreferenced
+`DLHIND_*` strings at us `0x800063C0`). p2000-only data word `D_p2000_800B7950` (`6`) belongs to
+`func_80076550`.
 
 ## Not a code difference
 
@@ -74,6 +80,11 @@ Reproduce with `tools/version_map.py pal` (`research/version_map/us_pal.tsv`) an
   Not yet characterized.
 - Immediates only (57): not yet characterized (resource IDs differ after the archive changes).
 - Link order: libultra `spsetpc.o` sits before `sptask.o` (us: after `spsetstat.o`).
+- Data: PAL-only strings `D_pal_800018EC`/`D_pal_80001908` (lockout message), jump tables and
+  floats of the changed `0x80076CC8` cluster (`jtbl_pal_800068E8`…), bss `D_pal_800BD5E0`,
+  `D_pal_800BD5E4`, `D_pal_800BE008`, `D_pal_80178CA0` (0x21C0 bytes). Section shifts: `.rodata`
+  +0 → +0x30 (from us `0x800018F0`, the lockout strings) → +0x80; `.data` +0x620; `.bss` +0x620,
+  +0x628 between us `0x800BCFC0` and `0x800C81C0`.
 - Resource archive: 2,165 resources vs 2,197; 1,977 identical in order, 108 replaced,
   9 removed (several with type heads `0xx6c02`), 1 inserted.
 - Audio: the four banks and 18 sequences are byte-identical, at −0xE220.

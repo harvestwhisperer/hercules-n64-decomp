@@ -18,13 +18,17 @@ readable C, then byte-matching C. Every step keeps all four versions building by
 
 - [x] version relationships and chronology hypothesis (`docs/versions.md`)
 - [x] resource archive format and per-version counts
-- [x] cross-version function mapping into `atlas/symbols.csv` (`tools/version_map.py`): 1505 functions
-  in every version, none added/dropped; differences in `docs/version_diffs.md`
+- [x] cross-version function mapping into `atlas/symbols.csv` (`tools/version_map.py`): 1480
+  functions in every version, 2 PAL-only; differences in `docs/version_diffs.md`
 - [x] string → function inventory (`tools/string_xref.py`, `research/strings/`)
 - [x] resource archive format, size field, terminator, cross-version diff (`tools/rsc.py`)
 - [x] audio: four libmus banks + 18 sequences located from code/data, split per piece
 - [ ] decode resource types (`MOJO`, `01030000`, …) and `bankN_tbl`; identify p1999's extra banks
-- [ ] map `.data`/`.rodata` symbols across versions (data names are still per-version)
+- [x] map `.rodata`/`.data`/`.bss` labels across versions (`tools/data_map.py`): all 3,707 us
+  labels named once in the atlas; 3,701–3,707 paired per version, version-only labels tagged
+  (`D_pal_…`); every data label in every version now comes from the atlas
+- [ ] cart addresses in the songs table (`D_800B4A54`) still resolve to per-version
+  `D_B0…` auto symbols; tie them to the audio segments' ROM symbols
 
 ## 3. Matching build — asm-only done
 
@@ -44,6 +48,8 @@ readable C, then byte-matching C. Every step keeps all four versions building by
     changes by a non-multiple of 16; p2000's +0xBC/+0xC0 deltas and PAL's many deltas);
   - `.rodata` ownership: merged `.rodata` is in object order, so the first `.rodata` symbol a
     function references orders TUs (splat "may belong to" hints, `tools/string_xref.py`);
+    steps in the per-version `.rodata` delta (`research/version_map/data_us_*.tsv`) mark
+    object-alignment padding, e.g. 8 zero bytes in p2000 before the `DLHIND_*` strings;
   - `__FILE__` strings (`MEMORY.c`, `MATRIX.c`, `RESOURCE.c`) and debug-string families;
   - call locality and `static`-looking helpers (called only from neighbours);
   - final pass: semantic review of each TU to find the remaining pad-less splits

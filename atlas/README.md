@@ -12,6 +12,9 @@ it; nothing else defines these things.
 | `renames.csv` | append-only journal of every rename (`date,old,new,reason`) | `atlas.py rename` only |
 | `include/` | the only place structs/unions/enums/typedefs and non-static prototypes are defined | hand |
 
+Rows are seeded by `tools/version_map.py --apply` (functions) and `tools/data_map.py --apply`
+(data labels); both only add rows and fill blank addresses.
+
 Generated from the atlas (never edit): `config/<ver>/symbol_addrs.txt` (`atlas.py gen`, also run
 by `make split`).
 
@@ -30,7 +33,9 @@ tools/atlas/atlas.py reconcile              re-apply all journaled renames (fixe
 Columns: `name,kind,us,p1999,p2000,pal,size,tu,status,notes`
 
 - **name** — unique across the whole project. One row per function/global *across versions*.
-- **kind** — `func`, `data`, `rodata`, `bss`.
+- **kind** — `func`, `data`, `rodata`, `bss`, or `const`: an address that code builds with
+  `%hi/%lo` but uses as a plain number (e.g. a cache-loop bound). `gen` emits it with
+  `ignore:true`, so splat never makes a label there. Name: `addr_<vram>`.
 - **us / p1999 / p2000 / pal** — vram in hex without `0x`; blank = absent in that version (dropped or added).
 - **size** — optional hex (`0x40`); emitted as splat `size:`.
 - **tu** — id from `tus.csv`.
@@ -42,7 +47,8 @@ Columns: `name,kind,us,p1999,p2000,pal,size,tu,status,notes`
 
 - A function/global present in us: `func_<us vram>` / `D_<us vram>`, used for **all** versions
   (the p1999/p2000 columns carry their own addresses).
-- Present only in another version: `func_pal_<vram>`, `func_p2000_<vram>`, `D_p1999_<vram>`. The version tag prevents
+- Jump tables: `jtbl_<us vram>`.
+- Present only in another version: `func_pal_<vram>`, `func_p2000_<vram>`, `D_p1999_<vram>`, `jtbl_pal_<vram>`. The version tag prevents
   collisions with a different us symbol at the same address.
 - Never derive a descriptive name from a guess. Prefer the placeholder to a plausible-but-unproven
   name; record partial evidence in `notes`.
