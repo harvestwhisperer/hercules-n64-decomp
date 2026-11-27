@@ -1,0 +1,8 @@
+# src/game/tu_46700  us 46700-47630  6 functions
+# cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
+START | func_80045B00 | 80045B00 | 0x1C0 | - | - | tu_5EF90:1 | func_80045E60 | tu_17620 tu_1B7A0 tu_3E260 tu_7A8B0 | 3 | -
+open ro ALIGN us | func_80045CC0 | 80045CC0 | 0x1A0 | - | func_80045E60 | - | - | random tu_24270 tu_2ABE0 tu_3E260 tu_63E70 | 3 | DLHIND_MNEM_DEFEATED
+open ro ok | func_80045E60 | 80045E60 | 0x950 | - | func_80045B00 func_800468E4 | - | func_80045CC0 func_800468FC | random sqrtf tu_0A450 tu_13540 tu_17620 tu_18AA0 tu_19450 tu_1C7E0 tu_24270 tu_272F0 tu_304C0 tu_3E260 tu_7A8B0 | 21 | -
+open ro ALIGN us | func_800467B0 | 800467B0 | 0x134 | - | - | tu_0A450:1 | - | random tu_24270 tu_3E260 | 1 | -
+no | func_800468E4 | 800468E4 | 0x18 | - | - | tu_0A450:1 | func_80045E60 | - | 0 | -
+no | func_800468FC | 800468FC | 0x134 | - | func_80045E60 | - | - | tu_0A450 tu_18AA0 tu_1C7E0 tu_24270 tu_26510 tu_2E080 | 0 | -

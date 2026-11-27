@@ -1,0 +1,38 @@
+# src/game/tu_27F10  us 27F10-2ABE0  38 functions  (not in us: func_pal_8002A08C, func_pal_8002A0F8)
+# cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
+START | func_80027310 | 80027310 | 0x30 | - | func_8002736C func_80027494 func_80027508 func_80027700 func_800279EC func_80027C10 func_80027CE4 func_80027DCC func_80027E80 func_80028504 func_80028870 func_800288EC func_800289F0 func_80028B00 func_80028C48 | - | - | - | 0 | -
+open ro ok | func_80027340 | 80027340 | 0x2C | - | func_800289F0 func_80028B00 | - | - | tu_1FCA0 | 0 | -
+no | func_8002736C | 8002736C | 0x128 | - | - | data:D_800B4BEC:1 | func_80027310 func_80028CF0 | tu_1B7A0 tu_1DEA0 tu_1FCA0 | 0 | -
+no | func_80027494 | 80027494 | 0x74 | - | - | data:D_800B4BEC:1 | func_80027310 func_800292C8 | tu_24270 | 0 | -
+no | func_80027508 | 80027508 | 0xA4 | - | - | data:D_800B4BEC:1 | func_80027310 func_800275AC func_800287BC func_80029174 | tu_1DEA0 tu_24270 | 0 | -
+no | func_800275AC | 800275AC | 0x154 | - | func_80027508 | - | func_8002882C func_80029284 | tu_1B7A0 tu_1FCA0 | 0 | -
+open ro ok | func_80027700 | 80027700 | 0x2EC | - | - | data:D_800B4BEC:1 | func_80027310 func_800287BC func_80029E08 | tu_1B7A0 tu_1DEA0 tu_1F3B0 tu_24270 | 0 | -
+no | func_800279EC | 800279EC | 0xA4 | - | - | data:D_800B4BEC:1 | func_80027310 func_80027A90 func_800287BC func_80029174 | tu_24270 | 0 | -
+open ro ok | func_80027A90 | 80027A90 | 0x180 | - | func_800279EC | - | func_8002882C func_80029284 | tu_1B7A0 tu_1FCA0 | 0 | -
+open ro ok | func_80027C10 | 80027C10 | 0xD4 | - | - | data:D_800B4BEC:1 | func_80027310 func_80027F30 func_800287BC func_80029174 | tu_1DEA0 tu_24270 | 0 | -
+no | func_80027CE4 | 80027CE4 | 0xE8 | - | - | data:D_800B4BEC:1 | func_80027310 func_80028144 func_800287BC func_80029174 | tu_1DEA0 tu_24270 | 0 | -
+no | func_80027DCC | 80027DCC | 0xB4 | - | - | data:D_800B4BEC:1 | func_80027310 func_800282A4 func_800287BC func_80029174 | tu_24270 | 0 | -
+open ro ok | func_80027E80 | 80027E80 | 0xB0 | - | - | data:D_800B4BEC:1 | func_80027310 func_800283D4 func_800287BC func_80029174 | tu_1DEA0 tu_24270 | 0 | -
+open ro ok | func_80027F30 | 80027F30 | 0x214 | - | func_80027C10 | - | func_8002882C func_80029284 | tu_1B7A0 tu_1FCA0 | 0 | -
+no | func_80028144 | 80028144 | 0x160 | - | func_80027CE4 | - | func_8002882C func_80029284 | tu_1B7A0 tu_1FCA0 | 0 | -
+no | func_800282A4 | 800282A4 | 0x130 | - | func_80027DCC | - | func_8002882C func_80029284 | tu_1B7A0 tu_1FCA0 | 0 | -
+no | func_800283D4 | 800283D4 | 0x130 | - | func_80027E80 | - | func_8002882C func_80029284 | tu_1B7A0 tu_1FCA0 | 0 | -
+no | func_80028504 | 80028504 | 0xC8 | - | - | data:D_800B4BEC:1 | func_80027310 func_800285CC func_800287BC func_80029174 | tu_24270 | 0 | -
+no | func_800285CC | 800285CC | 0x1F0 | - | func_80028504 | - | func_8002882C func_80029284 | tu_1B7A0 tu_1FCA0 | 0 | -
+no | func_800287BC | 800287BC | 0x70 | - | func_80027508 func_80027700 func_800279EC func_80027C10 func_80027CE4 func_80027DCC func_80027E80 func_80028504 func_80028870 | - | - | tu_1B7A0 tu_1FCA0 | 0 | -
+no | func_8002882C | 8002882C | 0x44 | - | func_800275AC func_80027A90 func_80027F30 func_80028144 func_800282A4 func_800283D4 func_800285CC func_80028CF0 func_80028E68 func_80029080 func_800292C8 func_800294A8 | tu_36210:2 tu_63E70:1 | - | - | 0 | -
+open ro ok | func_80028870 | 80028870 | 0x7C | - | - | data:D_800B4BEC:1 | func_80027310 func_800287BC func_800294A8 | tu_24270 | 0 | -
+no | func_800288EC | 800288EC | 0xC8 | - | - | data:D_800B4BEC:1 | func_80027310 | tu_19450 tu_1C7E0 tu_24270 | 0 | -
+no | func_800289B4 | 800289B4 | 0x3C | - | - | data:D_800B4BEC:1 | - | tu_0A450 tu_18AA0 | 0 | -
+open ro ok | func_800289F0 | 800289F0 | 0x110 | - | - | data:D_800B4BEC:1 | func_80027310 func_80027340 func_80028E68 | tu_18AA0 tu_1B7A0 tu_24270 tu_26510 | 0 | -
+no | func_80028B00 | 80028B00 | 0x148 | - | - | data:D_800B4BEC:1 | func_80027310 func_80027340 func_80029080 | tu_18AA0 tu_1B7A0 tu_26510 tu_27750 | 0 | -
+no | func_80028C48 | 80028C48 | 0xA8 | - | - | tu_272F0:1 | func_80027310 | tu_18AA0 tu_1F3B0 | 0 | -
+no | func_80028CF0 | 80028CF0 | 0x178 | - | func_8002736C | - | func_8002882C | tu_1B7A0 tu_1FCA0 | 0 | -
+no | func_80028E68 | 80028E68 | 0x218 | - | func_800289F0 | - | func_8002882C | tu_1B7A0 tu_1FCA0 | 0 | -
+no | func_80029080 | 80029080 | 0xF4 | - | func_80028B00 | - | func_8002882C | tu_1B7A0 tu_1FCA0 | 0 | -
+no | func_80029174 | 80029174 | 0x110 | - | func_80027508 func_800279EC func_80027C10 func_80027CE4 func_80027DCC func_80027E80 func_80028504 func_800294A8 | - | - | tu_24270 tu_26510 | 0 | -
+no | func_80029284 | 80029284 | 0x44 | - | func_800275AC func_80027A90 func_80027F30 func_80028144 func_800282A4 func_800283D4 func_800285CC func_800292C8 func_800294A8 | - | - | tu_1FCA0 | 0 | -
+no | func_800292C8 | 800292C8 | 0x1E0 | - | func_80027494 | - | func_8002882C func_80029284 | tu_1B7A0 tu_1FCA0 | 0 | -
+no | func_800294A8 | 800294A8 | 0x4E8 | - | func_80028870 | - | func_8002882C func_80029174 func_80029284 | tu_1B7A0 tu_1DEA0 tu_1F3B0 tu_1FCA0 tu_24270 | 1 | ********
+no | func_80029990 | 80029990 | 0x478 | - | - | tu_1DEA0:1 tu_36210:1 | - | tu_1DEA0 | 3 | hercdatafile44
+no | func_80029E08 | 80029E08 | 0x1D8 | - | func_80027700 | - | - | tu_1DEA0 tu_1F3B0 | 1 | -

@@ -1,0 +1,3 @@
+# src/game/tu_27150  us 27150-272F0  1 functions
+# cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
+START | func_80026550 | 80026550 | 0x1A0 | - | - | tu_13540:1 tu_36210:1 | - | - | 0 | -

@@ -1,0 +1,28 @@
+# src/game/tu_19450  us 19450-1B7A0  26 functions
+# cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
+START | func_80018850 | 80018850 | 0x9C | - | - | - | func_800188EC | createthread initialize pirawread startthread | 0 | -
+no | func_800188EC | 800188EC | 0x100 | - | func_80018850 | - | func_80018A34 func_80018ADC | createmesgqueue createthread pimgr seteventmesg setthreadpri startthread | 0 | -
+no | func_800189EC | 800189EC | 0x48 | - | func_80018A34 | - | - | - | 0 | -
+no | func_80018A34 | 80018A34 | 0xA8 | - | func_800188EC | - | func_800189EC | recvmesg tu_1DEA0 tu_24270 viblack visetyscale | 1 | -
+no | func_80018ADC | 80018ADC | 0x1BC | - | func_800188EC | - | func_80018C98 func_80019B0C func_80019B2C func_8001A414 func_8001A9F0 func_8001AA30 func_8001AA58 | createmesgqueue tu_1B7A0 tu_1DB90 tu_1DEA0 tu_24270 tu_26130 tu_272F0 tu_79F10 tu_7A5D0 viblack visetspecial | 2 | CODE TOO BIG
+no | func_80018C98 | 80018C98 | 0x2E8 | - | func_80018ADC | - | func_80018F80 func_80019684 func_80019910 func_8001AB4C | tu_0A450 tu_18AA0 tu_1C7E0 tu_1DEA0 tu_24270 tu_2ABE0 tu_36210 | 4 | -
+open ro ALIGN us | func_80018F80 | 80018F80 | 0x13C | - | func_80018C98 | - | func_800190BC func_8001A414 | tu_1DEA0 | 2 | bad mempak command id:%d\n
+no | func_800190BC | 800190BC | 0x4DC | - | func_80018F80 | - | - | tu_0A450 tu_18AA0 tu_27750 | 1 | -
+no | func_80019598 | 80019598 | 0xEC | - | - | tu_36210:1 | - | tu_0A450 tu_27750 | 0 | -
+no | func_80019684 | 80019684 | 0x28C | - | func_80018C98 | - | - | tu_0A450 tu_27750 tu_2ABE0 | 0 | -
+open ro ok | func_80019910 | 80019910 | 0x1FC | - | func_80018C98 | - | func_80019B2C func_8001A0F8 func_8001A23C func_8001A340 | tu_272F0 | 6 | -
+no | func_80019B0C | 80019B0C | 0x20 | - | func_80018ADC func_8001A414 func_8001A9F0 | tu_0A450:1 tu_27F10:1 tu_36210:2 | - | - | 0 | -
+no | func_80019B2C | 80019B2C | 0x5CC | - | func_80018ADC func_80019910 func_8001A414 | - | - | memory tu_1C7E0 virtualtophysical | 0 | -
+no | func_8001A0F8 | 8001A0F8 | 0x144 | - | func_80019910 func_8001A414 | - | func_8001A340 | tu_27750 tu_7A5D0 writebackdcacheall | 0 | -
+no | func_8001A23C | 8001A23C | 0x104 | - | func_80019910 func_8001A414 | - | - | perspective | 1 | -
+open ro ALIGN us | func_8001A340 | 8001A340 | 0xBC | - | func_80019910 func_8001A0F8 | - | - | dp gettime | 0 | -
+no | func_8001A3FC | 8001A3FC | 0x18 | - | func_8001A414 | memory:1 tu_13540:4 tu_18AA0:1 tu_1FCA0:1 tu_3E260:2 tu_63690:2 | - | - | 0 | -
+no | func_8001A414 | 8001A414 | 0x238 | - | func_80018ADC func_80018F80 | matrix:4 memory:2 tu_0A450:2 tu_13540:2 tu_18AA0:2 tu_1B7A0:5 tu_1D580:4 tu_1DB90:1 tu_1DEA0:2 tu_1FCA0:1 tu_2ABE0:3 tu_304C0:1 tu_36210:4 tu_3E260:4 tu_42CF0:1 tu_56610:1 tu_5CF90:3 tu_5EF90:2 tu_63E70:7 tu_66C50:1 tu_6BA50:1 tu_72FD0:1 tu_7A8B0:3 | func_80019B0C func_80019B2C func_8001A0F8 func_8001A23C func_8001A3FC | tu_1F3B0 tu_1FCA0 tu_272F0 tu_27750 | 1 | \n\n%s\n\n
+no | func_8001A64C | 8001A64C | 0x32C | - | - | tu_13540:1 | - | lookathil lookatref perspective | 2 | -
+no | func_8001A978 | 8001A978 | 0x78 | - | - | tu_17620:1 | - | - | 0 | -
+open ro ok | func_8001A9F0 | 8001A9F0 | 0x40 | - | func_80018ADC | - | func_80019B0C | tu_18AA0 tu_1B7A0 | 0 | -
+open ro ok | func_8001AA30 | 8001AA30 | 0x28 | - | func_80018ADC | - | - | tu_1B7A0 tu_272F0 | 0 | -
+no | func_8001AA58 | 8001AA58 | 0x68 | - | func_80018ADC | - | - | visetmode visetspecial | 0 | -
+open ro ok | func_8001AAC0 | 8001AAC0 | 0x8C | - | - | tu_0A450:1 tu_46700:1 tu_4A0E0:2 tu_7A8B0:1 | - | tu_1C7E0 tu_26130 | 0 | -
+no | func_8001AB4C | 8001AB4C | 0x38 | - | func_80018C98 | - | - | - | 0 | -
+no | func_8001AB84 | 8001AB84 | 0x1C | - | - | tu_66C50:1 tu_6BA50:1 | - | - | 0 | -

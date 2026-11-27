@@ -1,0 +1,27 @@
+# src/game/tu_4C350  us 4C350-525B0  25 functions
+# cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
+START | func_8004B750 | 8004B750 | 0x88 | - | func_8004B80C | tu_304C0:3 | func_8004F9DC | tu_13540 tu_3E260 | 0 | -
+no | func_8004B7D8 | 8004B7D8 | 0x34 | - | - | tu_304C0:2 | - | tu_3E260 | 0 | -
+no | func_8004B80C | 8004B80C | 0x460 | - | func_800511C4 | tu_5EF90:1 | func_8004B750 func_8004BF44 func_8004DA10 func_8004F9DC | tu_0A450 tu_17620 tu_18AA0 tu_3E260 | 10 | -
+no | func_8004BC6C | 8004BC6C | 0x2D8 | - | func_8004D368 func_8004DA10 func_8004E72C func_80050934 | - | func_800514CC | random tu_1C7E0 tu_24270 tu_304C0 tu_3E260 tu_63E70 | 1 | DLSTR06_ARES_DEFEATED
+no | func_8004BF44 | 8004BF44 | 0x94 | - | func_8004B80C | - | - | - | 1 | -
+no | func_8004BFD8 | 8004BFD8 | 0x5D0 | - | func_8004D82C func_8004DA10 | - | - | sqrtf tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 12 | -
+no | func_8004C5A8 | 8004C5A8 | 0x980 | - | func_8004DA10 | - | func_8004FE40 | random tu_0A450 tu_1C7E0 tu_24270 tu_26510 tu_304C0 tu_3E260 | 24 | -
+no | func_8004CF28 | 8004CF28 | 0x250 | - | func_8004D178 func_8004D368 func_8004E72C | - | - | random tu_24270 | 1 | -
+no | func_8004D178 | 8004D178 | 0x1F0 | - | func_8004E72C | - | func_8004CF28 func_8004DA10 func_80050C44 func_800511C4 | random tu_0A450 tu_3E260 tu_7A8B0 | 3 | -
+no | func_8004D368 | 8004D368 | 0x4C4 | - | func_8004E72C func_80050934 | tu_304C0:1 | func_8004BC6C func_8004CF28 func_8004DA10 func_80050C44 func_800511C4 | random tu_0A450 tu_1C7E0 tu_24270 tu_26510 tu_2E080 tu_304C0 tu_3E260 | 4 | -
+no | func_8004D82C | 8004D82C | 0x1E4 | - | func_8004DA10 | - | func_8004BFD8 | tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 5 | -
+open ro ALIGN us | func_8004DA10 | 8004DA10 | 0xD1C | - | func_8004B80C func_8004D178 func_8004D368 func_8004F9DC func_800511C4 | tu_304C0:3 | func_8004BC6C func_8004BFD8 func_8004C5A8 func_8004D82C func_80050528 func_80050A0C func_80050C44 | random tu_0A450 tu_1C7E0 tu_24270 tu_2E080 tu_304C0 tu_3E260 | 27 | -
+no | func_8004E72C | 8004E72C | 0x12B0 | - | - | tu_304C0:1 tu_56610:1 tu_66C50:1 tu_6BA50:1 tu_72FD0:2 | func_8004BC6C func_8004CF28 func_8004D178 func_8004D368 func_8004F9DC func_8004FCC8 func_80050934 func_80050C44 func_800511C4 func_800514CC | random tu_24270 tu_26510 tu_26930 tu_304C0 tu_3E260 tu_7A8B0 | 34 | -
+no | func_8004F9DC | 8004F9DC | 0x2EC | - | func_8004B750 func_8004B80C func_8004E72C | tu_0A450:1 tu_66C50:1 tu_6BA50:2 tu_7A8B0:1 | func_8004DA10 func_80050A0C func_8005154C func_8005175C | tu_0A450 tu_304C0 tu_3E260 tu_66480 | 0 | -
+no | func_8004FCC8 | 8004FCC8 | 0x178 | - | func_8004E72C | - | func_80050934 func_800511C4 | random tu_24270 tu_7A8B0 | 1 | -
+open ro ALIGN us | func_8004FE40 | 8004FE40 | 0x6E8 | - | func_8004C5A8 | - | - | random tu_1C7E0 tu_24270 tu_3E260 | 13 | -
+no | func_80050528 | 80050528 | 0x234 | - | func_8004DA10 | - | - | random tu_0A450 tu_26510 tu_304C0 tu_3E260 | 9 | -
+no | func_8005075C | 8005075C | 0x1D8 | - | - | tu_6BA50:1 | func_80050934 func_80050C44 func_800511C4 func_800514CC | random tu_26510 tu_304C0 tu_3E260 | 0 | -
+no | func_80050934 | 80050934 | 0xD8 | - | func_8004E72C func_8004FCC8 func_8005075C | - | func_8004BC6C func_8004D368 | random tu_1C7E0 tu_304C0 tu_3E260 | 0 | -
+no | func_80050A0C | 80050A0C | 0x238 | - | func_8004DA10 func_8004F9DC | - | - | tu_24270 | 17 | -
+no | func_80050C44 | 80050C44 | 0x580 | - | func_8004D178 func_8004D368 func_8004DA10 func_8004E72C func_8005075C | tu_304C0:3 | func_800511C4 | tu_24270 tu_304C0 tu_3E260 tu_5EF90 | 1 | -
+no | func_800511C4 | 800511C4 | 0x308 | - | func_8004D178 func_8004D368 func_8004E72C func_8004FCC8 func_8005075C func_80050C44 | tu_304C0:3 | func_8004B80C func_8004DA10 | tu_0A450 tu_1C7E0 tu_24270 tu_26510 tu_2E080 tu_304C0 tu_3E260 | 0 | -
+no | func_800514CC | 800514CC | 0x80 | - | func_8004BC6C func_8004E72C func_8005075C | - | - | - | 0 | -
+no | func_8005154C | 8005154C | 0x210 | - | func_8004F9DC | tu_5EF90:1 | - | tu_1B7A0 | 0 | -
+no | func_8005175C | 8005175C | 0x254 | - | func_8004F9DC | tu_5EF90:1 | - | tu_1B7A0 | 0 | -

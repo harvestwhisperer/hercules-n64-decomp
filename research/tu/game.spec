@@ -6,7 +6,7 @@ src/game/tu_09BD0 func_80008FD0 candidate hand-written run (libsn exception/host
 src/game/tu_0A450 func_80009850 candidate pad
 src/game/memory func_80011070 candidate pad MEMORY.c __FILE__ string (func_800110C4)
 src/game/tu_11E80 func_80011280 candidate pad
-src/game/tu_13540 func_80012940 candidate pad holds MATRIX.c __FILE__ users (func_8001724C...)
+src/game/tu_13540 func_80012940 candidate pad holds MATRIX.c __FILE__ users (func_80017128...)
 src/game/tu_18AA0 func_80017EA0 candidate pad
 src/game/tu_1B7A0 func_8001ABA0 candidate pad holds RESOURCE.c __FILE__ user (func_8001AF54)
 src/game/tu_1D580 func_8001C980 candidate pad

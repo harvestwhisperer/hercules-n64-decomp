@@ -1,0 +1,4 @@
+# src/game/tu_23C40  us 23C40-24080  2 functions
+# cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
+START | func_80023040 | 80023040 | 0xF8 | - | - | tu_272F0:1 | func_80023138 | - | 0 | -
+no | func_80023138 | 80023138 | 0x348 | - | func_80023040 | tu_13540:12 tu_1FCA0:11 tu_25AE0:1 tu_3E260:3 tu_7A8B0:3 | - | - | 0 | -

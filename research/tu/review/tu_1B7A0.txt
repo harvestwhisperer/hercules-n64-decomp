@@ -1,0 +1,29 @@
+# src/game/tu_1B7A0  us 1B7A0-1C7E0  27 functions
+# cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
+START | func_8001ABA0 | 8001ABA0 | 0x40 | - | - | tu_19450:1 | - | tu_1F3B0 | 0 | -
+open ro ok | func_8001ABE0 | 8001ABE0 | 0x2C | - | - | tu_0A450:2 tu_36210:1 tu_46700:1 tu_5EF90:2 tu_66C50:2 tu_6BA50:2 tu_72FD0:2 | func_8001B828 | - | 0 | -
+no | func_8001AC0C | 8001AC0C | 0x58 | - | - | tu_0A450:2 tu_36210:1 tu_4C350:2 tu_5EF90:2 tu_66C50:2 tu_6BA50:2 tu_72FD0:2 | func_8001AEE4 | - | 0 | -
+no | func_8001AC64 | 8001AC64 | 0x30 | - | - | tu_3E260:7 | func_8001AF54 | - | 0 | -
+no | func_8001AC94 | 8001AC94 | 0x60 | - | func_8001AEE4 | - | - | tu_1D580 tu_1DB90 | 0 | -
+no | func_8001ACF4 | 8001ACF4 | 0x40 | - | - | tu_1DB90:1 | - | - | 0 | -
+no | func_8001AD34 | 8001AD34 | 0x58 | - | - | tu_0A450:2 tu_36210:2 tu_63E70:1 | - | tu_1D580 | 0 | -
+no | func_8001AD8C | 8001AD8C | 0x10 | - | - | tu_0A450:6 tu_19450:1 tu_27F10:3 tu_36210:3 tu_63E70:2 tu_66C50:2 tu_6BA50:2 tu_72FD0:2 tu_77150:3 tu_7A8B0:6 | - | - | 0 | -
+no | func_8001AD9C | 8001AD9C | 0x10 | - | - | tu_0A450:1 tu_63E70:2 tu_7A8B0:6 | - | - | 0 | -
+no | func_8001ADAC | 8001ADAC | 0x88 | - | - | tu_0A450:5 tu_63E70:2 tu_66C50:1 tu_6BA50:1 tu_72FD0:1 tu_77150:6 tu_7A8B0:4 | - | tu_1D580 | 0 | -
+no | func_8001AE34 | 8001AE34 | 0x6C | - | - | tu_19450:1 | - | tu_1D580 | 0 | -
+open ro ok | func_8001AEA0 | 8001AEA0 | 0x44 | - | - | memory:1 | - | - | 0 | -
+no | func_8001AEE4 | 8001AEE4 | 0x50 | - | func_8001AC0C func_8001B068 func_8001B828 | tu_0A450:4 tu_27750:3 tu_27F10:2 tu_36210:6 tu_5EF90:2 tu_63E70:4 tu_6BA50:1 tu_72FD0:1 tu_77150:3 tu_7A8B0:15 | func_8001AC94 | - | 0 | -
+no | func_8001AF34 | 8001AF34 | 0x20 | - | func_8001B068 func_8001B828 | - | - | - | 0 | -
+no | func_8001AF54 | 8001AF54 | 0x6C | - | func_8001AC64 func_8001B038 func_8001BB70 | tu_0A450:7 tu_13540:2 tu_1FCA0:4 tu_27F10:15 tu_36210:7 tu_3E260:4 tu_42CF0:1 tu_5EF90:1 tu_63E70:4 tu_6BA50:1 tu_72FD0:1 tu_77150:6 tu_7A8B0:4 | - | tu_19450 | 2 | NULL guid(%d) %s %d || D:/Dev/Hercules/RESOURCE.c
+open ro ok | func_8001AFC0 | 8001AFC0 | 0x20 | - | func_8001BB70 | - | - | - | 0 | -
+open ro ok | func_8001AFE0 | 8001AFE0 | 0x18 | - | - | tu_11E80:1 | - | - | 0 | -
+no | func_8001AFF8 | 8001AFF8 | 0x18 | - | - | tu_0A450:1 tu_272F0:1 tu_3E260:1 | - | - | 0 | -
+open ro ok | func_8001B010 | 8001B010 | 0x8 | - | - | tu_0A450:1 | - | - | 0 | -
+no | func_8001B018 | 8001B018 | 0x20 | - | - | tu_0A450:2 tu_36210:3 tu_5EF90:2 tu_6BA50:1 tu_7A8B0:8 | func_8001B828 | - | 0 | -
+no | func_8001B038 | 8001B038 | 0x30 | - | - | tu_11E80:3 | func_8001AF54 | - | 0 | -
+no | func_8001B068 | 8001B068 | 0x47C | - | - | tu_0A450:2 tu_46700:1 tu_5EF90:1 | func_8001AEE4 func_8001AF34 | tu_19450 tu_1D580 tu_1DB90 tu_1F3B0 tu_3E260 tu_5CF90 | 2 | -
+no | func_8001B4E4 | 8001B4E4 | 0xC0 | - | - | tu_5EF90:1 | - | tu_19450 | 1 | Sector out of range:%d\n
+no | func_8001B5A4 | 8001B5A4 | 0x284 | - | - | tu_5EF90:1 | - | tu_19450 tu_1D580 tu_1DB90 | 2 | wrong rsp vers. Need:%d Is:%d\n || Sector[%d] pt %d not found!\n
+no | func_8001B828 | 8001B828 | 0x348 | - | func_8001ABE0 func_8001B018 | - | func_8001AEE4 func_8001AF34 | tu_19450 tu_1D580 tu_1DB90 tu_3E260 | 2 | -
+open ro ok | func_8001BB70 | 8001BB70 | 0x4C | - | - | tu_5EF90:1 | func_8001AF54 func_8001AFC0 | - | 0 | -
+no | func_8001BBBC | 8001BBBC | 0x24 | - | - | tu_3E260:2 | - | - | 0 | -

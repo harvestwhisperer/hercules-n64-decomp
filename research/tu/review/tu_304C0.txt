@@ -1,0 +1,71 @@
+# src/game/tu_304C0  us 304C0-36210  69 functions
+# cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
+START | func_8002F8C0 | 8002F8C0 | 0xCC | - | func_800310FC func_80031238 func_80031380 func_80031474 func_80031AB0 func_80032FB8 func_80033938 func_80033A1C func_800349A0 | tu_0A450:4 tu_3E260:1 tu_46700:1 tu_47630:1 tu_47E30:2 tu_4A0E0:3 tu_4C350:3 tu_525B0:2 tu_54760:2 tu_56610:9 tu_593F0:11 tu_66480:1 tu_66C50:2 tu_6BA50:3 tu_72FD0:4 tu_7A8B0:2 tu_84A90:2 tu_85C10:2 | - | sqrtf | 0 | -
+no | func_8002F98C | 8002F98C | 0x64 | - | - | tu_593F0:1 tu_66480:1 | - | sqrtf | 0 | -
+open ro ok | func_8002F9F0 | 8002F9F0 | 0x78 | - | func_80034D7C | tu_66480:1 | - | sqrtf | 0 | -
+no | func_8002FA68 | 8002FA68 | 0x6C | - | - | tu_0A450:3 tu_1FCA0:1 tu_26510:1 tu_2ABE0:2 tu_56610:2 tu_66C50:1 tu_6BA50:1 tu_72FD0:1 tu_7A8B0:7 | - | sqrtf | 0 | -
+no | func_8002FAD4 | 8002FAD4 | 0x108 | - | func_80031AB0 func_80033938 func_800349A0 | tu_47E30:1 tu_4A0E0:1 tu_4C350:1 tu_525B0:1 tu_54760:1 tu_56610:1 tu_593F0:2 tu_84A90:1 tu_85C10:1 | func_8003541C | tu_0A450 tu_2E080 | 0 | -
+no | func_8002FBDC | 8002FBDC | 0x50 | - | - | tu_36210:1 tu_5EF90:1 | - | tu_63160 | 2 | -
+no | func_8002FC2C | 8002FC2C | 0x60 | - | - | tu_5EF90:1 | func_80035330 | - | 3 | -
+no | func_8002FC8C | 8002FC8C | 0x720 | - | func_80030824 | - | func_8003541C | tu_0A450 tu_18AA0 tu_1C7E0 tu_24270 tu_2E080 tu_3E260 tu_7A8B0 | 15 | -
+no | func_800303AC | 800303AC | 0xBC | - | - | tu_46700:1 tu_6BA50:1 | func_80030824 | tu_3E260 tu_4C350 | 2 | -
+no | func_80030468 | 80030468 | 0x120 | - | func_80030588 | tu_6BA50:1 | func_80034908 | tu_13540 tu_18AA0 tu_3E260 tu_47E30 tu_4A0E0 tu_4C350 tu_525B0 tu_56610 | 1 | -
+no | func_80030588 | 80030588 | 0xF4 | - | func_80030824 | tu_6BA50:4 | func_80030468 func_800347F4 | tu_24270 | 0 | -
+no | func_8003067C | 8003067C | 0x1A8 | - | - | tu_6BA50:1 | func_80031770 | tu_13540 tu_3E260 tu_4C350 | 2 | -
+no | func_80030824 | 80030824 | 0x6CC | - | func_800303AC | - | func_8002FC8C func_80030588 func_80030F68 func_80031AB0 func_8003541C func_8003547C func_80035550 | tu_18AA0 tu_26510 tu_2E080 tu_3E260 tu_47E30 tu_4C350 tu_525B0 tu_56610 tu_593F0 | 2 | -
+open ro ALIGN us | func_80030EF0 | 80030EF0 | 0x78 | - | - | tu_72FD0:1 | - | tu_1C7E0 tu_26510 | 0 | -
+no | func_80030F68 | 80030F68 | 0x134 | - | func_80030824 func_800311B4 func_80031238 func_8003382C func_80034248 | tu_0A450:1 tu_47630:1 tu_47E30:1 tu_4A0E0:2 tu_4C350:3 tu_525B0:2 tu_54760:2 tu_56610:1 tu_593F0:1 tu_66480:1 tu_66C50:2 tu_6BA50:2 tu_72FD0:3 tu_7A8B0:8 | - | tu_1C7E0 tu_26510 tu_2E080 | 0 | -
+no | func_8003109C | 8003109C | 0x60 | - | func_80033DE4 | tu_4C350:1 tu_525B0:1 | - | tu_1C7E0 tu_26510 | 0 | -
+no | func_800310FC | 800310FC | 0xB8 | - | - | tu_47E30:1 tu_4A0E0:1 tu_4C350:1 tu_525B0:2 tu_54760:1 tu_84A90:1 tu_85C10:1 | func_8002F8C0 | tu_1C7E0 tu_26510 | 0 | -
+no | func_800311B4 | 800311B4 | 0x84 | - | - | tu_4A0E0:1 tu_66480:1 tu_66C50:1 tu_6BA50:2 tu_72FD0:1 | func_80030F68 | - | 0 | -
+no | func_80031238 | 80031238 | 0x148 | - | - | tu_66C50:3 tu_6BA50:4 | func_8002F8C0 func_80030F68 | tu_18AA0 | 0 | -
+open ro ALIGN us | func_80031380 | 80031380 | 0xF4 | - | - | tu_56610:1 tu_66C50:1 tu_6BA50:1 tu_72FD0:1 | func_8002F8C0 | tu_18AA0 tu_2E080 | 0 | -
+no | func_80031474 | 80031474 | 0x1B0 | - | - | tu_72FD0:1 | func_8002F8C0 func_80031624 | tu_18AA0 | 0 | -
+no | func_80031624 | 80031624 | 0xFC | - | func_80031474 | - | func_80031720 | - | 0 | -
+open ro ALIGN us | func_80031720 | 80031720 | 0x50 | - | func_80031624 | - | - | - | 0 | -
+open ro ALIGN us | func_80031770 | 80031770 | 0x154 | - | func_8003067C func_80031AB0 func_8003249C func_8003266C func_80033A1C func_800349A0 func_8003541C | tu_0A450:3 tu_47E30:2 tu_4A0E0:1 tu_4C350:2 tu_525B0:1 tu_54760:1 tu_56610:2 tu_593F0:1 tu_66C50:3 tu_6BA50:3 tu_72FD0:2 tu_7A8B0:1 tu_84A90:1 tu_85C10:1 | - | tu_26130 | 1 | -
+no | func_800318C4 | 800318C4 | 0xF0 | - | - | tu_47E30:1 tu_4C350:1 tu_525B0:1 tu_56610:1 tu_5EF90:1 | func_800319B4 | tu_17620 tu_1C7E0 tu_272F0 | 1 | -
+no | func_800319B4 | 800319B4 | 0xFC | - | func_800318C4 | - | func_80034248 | tu_18AA0 | 0 | -
+open ro ok | func_80031AB0 | 80031AB0 | 0x494 | - | func_80030824 func_80033DE4 | tu_47E30:1 tu_4A0E0:1 tu_4C350:1 tu_525B0:1 tu_54760:3 tu_56610:1 tu_84A90:2 tu_85C10:1 | func_8002F8C0 func_8002FAD4 func_80031770 | tu_18AA0 tu_26930 tu_47E30 tu_4A0E0 tu_4C350 tu_525B0 tu_54760 tu_56610 tu_593F0 tu_84A90 tu_85C10 | 2 | -
+no | func_80031F44 | 80031F44 | 0x6C | - | func_80031FB0 | tu_46700:1 tu_47630:1 tu_4A0E0:1 tu_4C350:5 tu_525B0:2 tu_54760:2 tu_593F0:4 tu_63E70:1 tu_66C50:3 tu_6BA50:4 tu_72FD0:1 tu_84A90:2 tu_85C10:1 | - | tu_1C7E0 tu_26510 | 0 | -
+open ro ok | func_80031FB0 | 80031FB0 | 0x1D4 | - | func_8003249C func_80035278 | tu_5EF90:2 tu_6BA50:1 tu_7A8B0:1 | func_80031F44 func_80032B9C | tu_5EF90 | 0 | -
+no | func_80032184 | 80032184 | 0x120 | - | func_8003249C | - | func_800322A4 | tu_17620 tu_3E260 | 1 | -
+no | func_800322A4 | 800322A4 | 0x140 | - | func_80032184 | - | - | tu_24270 tu_3E260 | 2 | -
+no | func_800323E4 | 800323E4 | 0xB8 | - | func_8003249C func_8003266C | - | func_80032E68 func_80033B34 | - | 0 | -
+no | func_8003249C | 8003249C | 0x1D0 | - | func_80035278 | tu_56610:1 tu_66C50:1 tu_6BA50:2 tu_72FD0:1 | func_80031770 func_80031FB0 func_80032184 func_800323E4 | random tu_18AA0 tu_24270 | 0 | -
+no | func_8003266C | 8003266C | 0x18C | - | - | tu_66C50:1 tu_6BA50:1 tu_72FD0:1 | func_80031770 func_800323E4 func_8003382C | tu_24270 tu_36210 | 0 | -
+no | func_800327F8 | 800327F8 | 0x168 | - | func_80033DE4 | tu_4C350:1 tu_525B0:1 tu_56610:4 | - | tu_19450 | 1 | ObjectisInSector(): Couldn't find sector id:%d\n
+open ro ALIGN us | func_80032960 | 80032960 | 0x158 | - | func_80033DE4 | tu_47E30:3 tu_4C350:5 tu_525B0:4 tu_54760:3 | - | - | 0 | -
+no | func_80032AB8 | 80032AB8 | 0xE4 | - | func_80032B9C | - | - | - | 0 | -
+no | func_80032B9C | 80032B9C | 0x108 | - | func_80031FB0 | tu_5EF90:1 tu_66C50:1 tu_6BA50:1 tu_72FD0:1 | func_80032AB8 | - | 0 | -
+no | func_80032CA4 | 80032CA4 | 0x124 | - | func_80032DC8 | - | - | tu_0A450 tu_2E080 | 4 | -
+no | func_80032DC8 | 80032DC8 | 0xA0 | - | func_80032E68 | - | func_80032CA4 | tu_0A450 tu_18AA0 | 0 | -
+no | func_80032E68 | 80032E68 | 0x150 | - | func_800323E4 | tu_0A450:1 tu_47E30:1 tu_4C350:1 tu_525B0:1 tu_54760:1 tu_56610:1 tu_85C10:1 | func_80032DC8 | random tu_17620 tu_24270 tu_272F0 | 2 | -
+no | func_80032FB8 | 80032FB8 | 0x874 | - | - | tu_66C50:1 tu_6BA50:1 tu_72FD0:1 | func_8002F8C0 | random tu_24080 tu_24270 tu_26930 tu_63E70 | 13 | %d Dinars || +100 Health || +200 Health || +300 Health || +450 Health || Silver Key || DLKEY || Earth Potion || Fire Potion || Lightning Potion || Ice Potion
+no | func_8003382C | 8003382C | 0x94 | - | func_8003266C func_800349A0 | tu_47E30:1 tu_4A0E0:1 tu_4C350:1 tu_525B0:1 tu_54760:1 tu_56610:1 tu_593F0:1 tu_84A90:1 tu_85C10:1 | func_80030F68 | - | 0 | -
+open ro ok | func_800338C0 | 800338C0 | 0x4C | - | - | tu_4C350:1 tu_525B0:1 tu_54760:1 tu_84A90:1 tu_85C10:1 | - | - | 0 | -
+no | func_8003390C | 8003390C | 0x2C | - | func_80034158 func_80034EFC | tu_4C350:8 tu_525B0:5 tu_54760:5 tu_84A90:2 tu_85C10:2 | - | - | 0 | -
+no | func_80033938 | 80033938 | 0xE4 | - | - | tu_66C50:1 tu_6BA50:1 tu_72FD0:1 | func_8002F8C0 func_8002FAD4 | tu_26930 | 0 | -
+no | func_80033A1C | 80033A1C | 0x118 | - | - | tu_66C50:1 tu_6BA50:1 tu_72FD0:1 | func_8002F8C0 func_80031770 | tu_26930 | 0 | -
+no | func_80033B34 | 80033B34 | 0x144 | - | func_800323E4 | - | func_80033C78 | tu_17620 tu_24270 tu_3E260 | 1 | -
+no | func_80033C78 | 80033C78 | 0x58 | - | func_80033B34 | - | - | tu_3E260 | 0 | -
+open ro ALIGN us | func_80033CD0 | 80033CD0 | 0xA4 | - | func_80033D74 | - | - | tu_26510 tu_2E080 | 0 | -
+no | func_80033D74 | 80033D74 | 0x70 | - | - | tu_46700:1 tu_47E30:1 tu_4A0E0:1 tu_4C350:2 tu_525B0:1 tu_54760:1 tu_56610:1 tu_593F0:7 tu_66C50:1 tu_6BA50:1 tu_72FD0:1 tu_84A90:1 tu_85C10:1 | func_80033CD0 | - | 0 | -
+no | func_80033DE4 | 80033DE4 | 0x374 | - | - | tu_4C350:1 | func_8003109C func_80031AB0 func_800327F8 func_80032960 func_8003541C | tu_0A450 tu_1C7E0 tu_26510 tu_2E080 tu_3E260 | 0 | -
+no | func_80034158 | 80034158 | 0xF0 | - | - | tu_6BA50:1 | func_8003390C func_80034248 | tu_3E260 tu_4C350 | 0 | -
+no | func_80034248 | 80034248 | 0x3BC | - | func_800319B4 func_80034158 | - | func_80030F68 func_800347F4 func_8003547C func_80035550 | tu_13540 tu_18AA0 tu_26510 tu_3E260 tu_47E30 tu_4C350 tu_525B0 tu_593F0 | 0 | -
+no | func_80034604 | 80034604 | 0x1D0 | - | - | tu_6BA50:1 | func_800347D4 | random tu_18AA0 tu_1C7E0 tu_24270 tu_3E260 tu_7A8B0 | 1 | -
+no | func_800347D4 | 800347D4 | 0x20 | - | func_80034604 | tu_6BA50:4 | - | - | 0 | -
+no | func_800347F4 | 800347F4 | 0x114 | - | func_80030588 func_80034248 | - | func_8003541C | tu_0A450 tu_1C7E0 tu_2E080 | 0 | -
+no | func_80034908 | 80034908 | 0x98 | - | func_80030468 | - | - | tu_0A450 tu_18AA0 tu_26510 tu_2E080 | 1 | -
+open ro ok | func_800349A0 | 800349A0 | 0x334 | - | - | tu_66C50:1 tu_6BA50:1 tu_72FD0:1 | func_8002F8C0 func_8002FAD4 func_80031770 func_8003382C | tu_18AA0 tu_26930 tu_7A8B0 | 1 | -
+no | func_80034CD4 | 80034CD4 | 0xA8 | - | - | tu_47E30:1 tu_54760:2 tu_56610:2 tu_66C50:1 tu_6BA50:1 tu_72FD0:1 tu_85C10:1 | - | tu_24270 | 0 | -
+no | func_80034D7C | 80034D7C | 0x180 | - | - | tu_593F0:1 tu_85C10:1 | func_8002F9F0 | sqrtf tu_1C7E0 tu_26510 | 0 | -
+no | func_80034EFC | 80034EFC | 0x34 | - | - | tu_6BA50:1 | func_8003390C func_80034F4C | - | 0 | -
+open ro ok | func_80034F30 | 80034F30 | 0x1C | - | - | tu_6BA50:1 | func_80035278 | - | 0 | -
+no | func_80034F4C | 80034F4C | 0x32C | - | func_80034EFC | tu_47E30:1 tu_4A0E0:2 tu_525B0:1 tu_54760:1 tu_84A90:1 tu_85C10:1 | - | random tu_1C7E0 tu_47E30 tu_4A0E0 tu_525B0 tu_54760 tu_56610 tu_84A90 tu_85C10 | 1 | -
+no | func_80035278 | 80035278 | 0xB8 | - | func_80034F30 | - | func_80031FB0 func_8003249C | random tu_1C7E0 | 0 | -
+open ro ALIGN us | func_80035330 | 80035330 | 0xEC | - | func_8002FC2C | - | - | tu_0A450 tu_18AA0 tu_24270 tu_3E260 | 0 | -
+no | func_8003541C | 8003541C | 0x60 | - | func_8002FAD4 func_8002FC8C func_80030824 func_80033DE4 func_800347F4 | tu_47E30:1 tu_4C350:2 tu_525B0:2 tu_54760:2 | func_80031770 | tu_0A450 | 0 | -
+no | func_8003547C | 8003547C | 0xD4 | - | func_80030824 func_80034248 | tu_4C350:2 tu_525B0:3 tu_56610:2 tu_66C50:1 tu_6BA50:1 | - | tu_1C7E0 tu_2E080 | 1 | -
+open ro ALIGN us | func_80035550 | 80035550 | 0xC0 | - | func_80030824 func_80034248 | tu_4C350:2 tu_525B0:3 tu_56610:2 tu_66C50:2 tu_6BA50:2 | - | tu_1C7E0 tu_2E080 | 1 | -

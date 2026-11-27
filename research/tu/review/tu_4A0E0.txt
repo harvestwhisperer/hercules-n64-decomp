@@ -1,0 +1,14 @@
+# src/game/tu_4A0E0  us 4A0E0-4C350  12 functions
+# cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
+START | func_800494E0 | 800494E0 | 0x234 | - | - | tu_5EF90:1 | func_8004A324 | tu_17620 tu_3E260 tu_66480 | 8 | DLCYKE_AWAKEN
+no | func_80049714 | 80049714 | 0x30C | - | func_8004A324 func_8004ACFC | - | func_8004A324 | tu_0A450 tu_19450 tu_24270 tu_26510 tu_2E080 tu_304C0 tu_3E260 tu_63E70 | 8 | DLCYKE_DEFEATED
+open ro ok | func_80049A20 | 80049A20 | 0x3B8 | - | func_8004A008 func_8004A324 | - | - | sqrtf tu_1C7E0 tu_26510 tu_3E260 | 0 | -
+no | func_80049DD8 | 80049DD8 | 0x230 | - | func_8004A324 | - | - | random tu_1C7E0 tu_24270 tu_26510 tu_3E260 | 0 | -
+no | func_8004A008 | 8004A008 | 0x184 | - | func_8004A324 | - | func_80049A20 | tu_1C7E0 tu_26510 tu_3E260 | 0 | -
+no | func_8004A18C | 8004A18C | 0x124 | - | func_8004A2B0 func_8004A8D4 func_8004ACFC | - | - | random tu_24270 | 0 | -
+open ro ok | func_8004A2B0 | 8004A2B0 | 0x74 | - | func_8004AC14 func_8004ACFC | - | func_8004A18C func_8004A324 | tu_3E260 | 0 | -
+no | func_8004A324 | 8004A324 | 0x5B0 | - | func_800494E0 func_80049714 func_8004A2B0 func_8004A8D4 func_8004ACFC | tu_304C0:2 | func_80049714 func_80049A20 func_80049DD8 func_8004A008 func_8004B55C | tu_0A450 tu_24270 tu_2E080 tu_304C0 tu_3E260 | 7 | -
+no | func_8004A8D4 | 8004A8D4 | 0x340 | - | func_8004ACFC | - | func_8004A18C func_8004A324 | tu_0A450 tu_1C7E0 tu_24270 tu_26510 tu_2E080 tu_3E260 tu_7A8B0 | 8 | -
+no | func_8004AC14 | 8004AC14 | 0xE8 | - | func_8004ACFC | - | func_8004A2B0 | random tu_24270 tu_304C0 tu_7A8B0 | 1 | -
+no | func_8004ACFC | 8004ACFC | 0x860 | - | - | tu_304C0:2 tu_56610:1 tu_66C50:1 tu_6BA50:2 tu_72FD0:2 | func_80049714 func_8004A18C func_8004A2B0 func_8004A324 func_8004A8D4 func_8004AC14 | tu_19450 tu_26510 tu_26930 tu_304C0 tu_3E260 | 11 | -
+no | func_8004B55C | 8004B55C | 0x1F4 | - | func_8004A324 | - | - | tu_24270 | 7 | -

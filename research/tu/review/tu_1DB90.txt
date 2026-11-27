@@ -1,0 +1,8 @@
+# src/game/tu_1DB90  us 1DB90-1DEA0  6 functions
+# cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
+START | func_8001CF90 | 8001CF90 | 0x40 | - | func_8001CFF0 | - | - | - | 0 | -
+open ro ok | func_8001CFD0 | 8001CFD0 | 0x20 | - | - | - | - | - | 0 | -
+open ro ok | func_8001CFF0 | 8001CFF0 | 0x12C | - | func_8001D190 func_8001D264 | tu_19450:1 | func_8001CF90 | pigetstat pirawread tu_19450 tu_1D580 tu_24270 | 1 | (%d):Too many files in .RSC num=%d max set=%d\n
+no | func_8001D11C | 8001D11C | 0x74 | - | - | - | - | pirawread | 0 | -
+open ro ok | func_8001D190 | 8001D190 | 0xD4 | - | - | tu_1B7A0:4 | func_8001CFF0 | pigetstat tu_1B7A0 tu_1D580 tu_24270 uncompr | 0 | -
+no | func_8001D264 | 8001D264 | 0x3C | - | - | tu_1B7A0:4 | func_8001CFF0 | - | 0 | -

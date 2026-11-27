@@ -1,0 +1,25 @@
+# src/game/tu_1F3B0  us 1F3B0-1FCA0  23 functions
+# cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
+START | func_8001E7B0 | 8001E7B0 | 0x34 | - | - | tu_63E70:2 | - | - | 0 | -
+no | func_8001E7E4 | 8001E7E4 | 0x20 | - | - | tu_0A450:1 tu_19450:1 tu_24080:1 tu_63E70:3 tu_66480:1 | - | - | 0 | -
+no | func_8001E804 | 8001E804 | 0x38 | - | - | infblock:2 infutil:1 tu_19450:1 tu_24080:1 tu_42CF0:1 tu_63E70:1 | - | - | 0 | -
+no | func_8001E83C | 8001E83C | 0x2C | - | - | tu_1DEA0:1 tu_63E70:1 | - | - | 0 | -
+no | func_8001E868 | 8001E868 | 0x84 | - | - | tu_1B7A0:1 tu_24080:1 | - | - | 0 | -
+no | func_8001E8EC | 8001E8EC | 0x30 | - | - | tu_0A450:1 tu_13540:1 tu_18AA0:1 tu_1B7A0:1 tu_1D580:1 tu_1DEA0:2 tu_272F0:2 tu_27F10:4 tu_36210:2 tu_42CF0:1 tu_63E70:1 tu_7A8B0:5 | - | - | 0 | -
+no | func_8001E91C | 8001E91C | 0x20 | - | - | tu_66480:1 | - | - | 0 | -
+no | func_8001E93C | 8001E93C | 0x30 | - | - | tu_0A450:1 tu_63E70:3 | - | - | 0 | -
+no | func_8001E96C | 8001E96C | 0x34 | - | - | tu_63E70:1 | - | - | 0 | -
+open ro ok | func_8001E9A0 | 8001E9A0 | 0xA0 | - | - | - | func_8001EE54 | - | 0 | -
+open ro ok | func_8001EA40 | 8001EA40 | 0xB8 | - | - | - | func_8001EE54 | - | 0 | -
+no | func_8001EAF8 | 8001EAF8 | 0x44 | - | - | tu_63E70:1 | - | - | 0 | -
+no | func_8001EB3C | 8001EB3C | 0x134 | - | - | tu_19450:1 tu_24080:1 | - | - | 0 | -
+open ro ok | func_8001EC70 | 8001EC70 | 0x19C | - | - | - | - | tu_26510 | 0 | -
+no | func_8001EE0C | 8001EE0C | 0x10 | - | - | - | - | - | 0 | -
+no | func_8001EE1C | 8001EE1C | 0x28 | - | - | - | - | - | 0 | -
+no | func_8001EE44 | 8001EE44 | 0x10 | - | func_8001EEF4 func_8001EF7C | - | - | - | 0 | -
+no | func_8001EE54 | 8001EE54 | 0x20 | - | func_8001E9A0 func_8001EA40 | - | - | - | 0 | -
+no | func_8001EE74 | 8001EE74 | 0x20 | - | - | - | - | - | 0 | -
+no | func_8001EE94 | 8001EE94 | 0x30 | - | - | - | - | - | 0 | -
+no | func_8001EEC4 | 8001EEC4 | 0x30 | - | - | tu_0A450:1 tu_66C50:1 tu_6BA50:1 tu_72FD0:1 | - | - | 0 | -
+no | func_8001EEF4 | 8001EEF4 | 0x88 | - | - | - | func_8001EE44 | - | 0 | -
+no | func_8001EF7C | 8001EF7C | 0x124 | - | - | - | func_8001EE44 | - | 3 | -

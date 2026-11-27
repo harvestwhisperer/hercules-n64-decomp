@@ -1,0 +1,10 @@
+# src/game/tu_85C10  us 85C10-86CD0  8 functions
+# cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
+START | func_80085010 | 80085010 | 0x154 | - | - | tu_5EF90:1 | func_800853DC | tu_17620 tu_3E260 | 3 | -
+no | func_80085164 | 80085164 | 0x20C | - | func_800853DC func_80085A8C | - | - | tu_0A450 tu_24270 tu_26510 tu_2E080 tu_304C0 tu_3E260 | 2 | -
+open ro ALIGN us | func_80085370 | 80085370 | 0x6C | - | func_800853DC | - | - | tu_1C7E0 | 0 | -
+no | func_800853DC | 800853DC | 0x4D8 | - | func_80085010 func_8008596C | tu_304C0:1 | func_80085164 func_80085370 func_80085ED8 | random tu_0A450 tu_24270 tu_304C0 tu_3E260 | 1 | -
+no | func_800858B4 | 800858B4 | 0xB8 | - | func_8008596C func_80085A8C | - | - | random tu_24270 | 0 | -
+no | func_8008596C | 8008596C | 0x120 | - | func_80085A8C | - | func_800853DC func_800858B4 | random tu_24270 tu_3E260 tu_7A8B0 | 1 | -
+no | func_80085A8C | 80085A8C | 0x44C | - | - | tu_304C0:2 tu_56610:1 tu_66C50:1 tu_6BA50:2 tu_72FD0:2 | func_80085164 func_800858B4 func_8008596C | random tu_24270 tu_26930 tu_304C0 tu_7A8B0 | 1 | -
+no | func_80085ED8 | 80085ED8 | 0x1F8 | - | func_800853DC | tu_47630:1 | - | tu_24270 | 10 | -

@@ -1,0 +1,17 @@
+# src/game/tu_18AA0  us 18AA0-19450  15 functions
+# cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
+START | func_80017EA0 | 80017EA0 | 0x8 | - | func_8001813C func_80018678 | tu_0A450:17 tu_19450:1 tu_24270:1 tu_27F10:2 tu_2ABE0:1 tu_304C0:11 tu_36210:11 tu_46700:2 tu_4C350:1 tu_56610:1 tu_593F0:2 tu_5EF90:4 tu_63160:1 tu_63E70:2 tu_66C50:2 tu_6BA50:5 tu_72FD0:1 tu_77150:3 tu_7A8B0:13 | - | - | 0 | -
+no | func_80017EA8 | 80017EA8 | 0x2C | - | - | tu_304C0:1 tu_5CF90:1 tu_66C50:1 tu_6BA50:1 tu_72FD0:1 | - | - | 0 | -
+no | func_80017ED4 | 80017ED4 | 0x2C | - | - | tu_304C0:1 tu_5CF90:1 tu_66C50:1 tu_6BA50:1 tu_72FD0:1 | - | - | 0 | -
+open ro ok | func_80017F00 | 80017F00 | 0x50 | - | - | tu_19450:1 | - | - | 0 | -
+open ro ok | func_80017F50 | 80017F50 | 0x100 | - | func_8001813C | - | - | tu_19450 | 2 | last object used.\n || find_hole:no more OBJECTS\n
+open ro ok | func_80018050 | 80018050 | 0xEC | - | - | - | - | tu_19450 | 1 | find_hole_after:no more OBJECTS\n
+no | func_8001813C | 8001813C | 0x108 | - | - | tu_0A450:5 tu_24270:1 tu_272F0:2 tu_27F10:3 tu_3E260:1 | func_80017EA0 func_80017F50 func_80018678 | tu_1F3B0 | 1 | -
+no | func_80018244 | 80018244 | 0x1B8 | - | - | tu_19450:1 | - | tu_42CF0 | 0 | -
+no | func_800183FC | 800183FC | 0x10C | - | - | tu_19450:1 | - | - | 0 | -
+no | func_80018508 | 80018508 | 0x78 | - | - | tu_0A450:1 tu_27F10:2 | - | - | 0 | -
+open ro ok | func_80018580 | 80018580 | 0x8C | - | - | tu_36210:1 | - | - | 0 | -
+no | func_8001860C | 8001860C | 0x6C | - | - | tu_19450:1 | - | - | 0 | -
+no | func_80018678 | 80018678 | 0x44 | - | func_8001813C | tu_0A450:2 tu_19450:1 tu_24270:1 tu_3E260:1 tu_56610:1 tu_7A8B0:1 | func_80017EA0 | - | 0 | -
+no | func_800186BC | 800186BC | 0x6C | - | - | tu_0A450:1 tu_2ABE0:1 | - | - | 0 | -
+no | func_80018728 | 80018728 | 0x128 | - | - | tu_304C0:3 tu_72FD0:1 | - | - | 0 | -

@@ -1,0 +1,3 @@
+# src/game/tu_63160  us 63160-63690  1 functions
+# cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
+START | func_80062560 | 80062560 | 0x530 | - | - | tu_304C0:1 tu_36210:1 | - | random tu_0A450 tu_18AA0 tu_1C7E0 tu_24270 tu_26510 tu_26930 tu_2E080 | 9 | -

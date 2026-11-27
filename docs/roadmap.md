@@ -42,7 +42,8 @@ readable C, then byte-matching C. Every step keeps all four versions building by
 
 ## 4. TU boundaries — in progress
 
-Tools: `tools/tu_scan.py` (per-gap evidence, `research/tu/<block>_text.tsv`), `tools/tu_split.py`
+Tools: `tools/tu_scan.py` (per-gap evidence, `research/tu/<block>_text.tsv`),
+`tools/tu_evidence.py` (per-function review sheets, `research/tu/review/`), `tools/tu_split.py`
 (apply a spec to every config, `research/tu/*.spec`), `tools/tu_owner.py` (`.rodata`/`.data` owners).
 
 - [x] hand-written run split off `src/game/tu_08C90` at `func_80008FD0` (compiled and hand-written
@@ -52,12 +53,17 @@ Tools: `tools/tu_scan.py` (per-gap evidence, `research/tu/<block>_text.tsv`), `t
   9 zlib files. All 47 cuts agree with `.rodata` (no label shared by two game TUs, order kept).
 - [x] `.rodata`/`.data` owner per label recorded in the atlas `tu` column (`.rodata` certain;
   `.data` inferred, see `research/tu/owners.tsv`)
-- [ ] remaining pad-less splits. Of 223 16-aligned, unpadded starts, 149 survive the `.rodata`
-  test in all versions (`research/tu/game_text.tsv` verdict `open`); 725 starts are impossible
-  (not 16-aligned in some version). Known: one of `func_80018580`/`func_80018850` and one of
-  `func_80025C50`/`func_80025D30` starts a TU (`.rodata` padding between their constants);
-  `MATRIX.c` (users `func_8001724C`…) is inside `src/game/tu_13540`, `RESOURCE.c` (`func_8001AF54`)
-  inside `src/game/tu_1B7A0`. Needs semantic review per TU.
+- [x] semantic review of the 48 game TUs (`research/tu/review/batch_*.md`, per-function sheets
+  from `tools/tu_evidence.py`): 12 more cuts in 9 TUs → `game` is 60 TUs
+  (`research/tu/review.spec`). `MATRIX.c` is now `src/game/matrix`. Of the two `.rodata`-forced
+  pairs, `func_80018850` (boot) and `func_80025D30` (vector math) start TUs.
+  Medium confidence: `src/game/tu_17620` (render state), `src/game/tu_27EE0` (zlib yield
+  hook), and the exact start of `src/game/tu_304C0` (`func_8002F8C0`, or `func_8002F9F0`).
+  New evidence used: `.data` object padding (a lone word, then zeros to a 16-aligned start)
+  and `.bss` gaps before a 16-aligned static; jump tables within one object are only
+  8-aligned, so a 4-byte `.rodata` pad is no boundary but an 8-byte one is.
+- [ ] `src/game/tu_08C90` is SN libsn C (host I/O, debug monitor, `PC*` file calls): move it
+  and `src/game/tu_09BD0` to `lib/libsn`?
 - [ ] `.bss`: separate per-TU statics (TU order) from common globals; use statics as a third
   ordering test
 - [ ] split `lib/libmus/src/tu_8DA90` (107 functions); confirm zlib by compiling 1.0.8 with cc1n64

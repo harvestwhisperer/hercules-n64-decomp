@@ -1,0 +1,301 @@
+# Batch E: TU cut review
+
+TUs: tu_42CF0, tu_46700, tu_47630, tu_47E30, tu_4A0E0, tu_525B0, tu_54760, tu_56610, tu_5E9E0, tu_5EF90.
+
+Result: 3 cuts (tu_4A0E0 at func_8004B750; tu_56610 at func_800587F0 and func_8005C390). All other
+`ro ok` candidates are rejected.
+
+## Tool issue (affects every batch)
+
+`tools/tu_evidence.py` `ro_feasible` compares the 16-aligned boundary with the **start** of the
+earlier part's last .rodata label, not its end. So a later part whose first label is not
+16-aligned can still get "ro ok". Example: `func_800621A0` (tu_5EF90) is marked `ro ok`, but its
+`jtbl_80004AB8` follows `jtbl_800049E0` (actor_spawn, 53 entries + one zero word of 8-byte
+padding) directly, at `0x80004AB8`, which is not 16-aligned (us/p1999/p2000; pal `0x80004AE8`).
+A safer test: the later part's lowest label is 16-aligned and is at or above the end of the
+earlier part's highest label (label end = next dlabel).
+
+Two alignment facts that help with judging cuts:
+- Inside one object, jump tables are padded to 8 (`.align 3`; the zero word at `0x80004AB4`). So
+  a 4-byte .rodata pad before an 8-aligned label is not evidence of a boundary. An 8-byte pad
+  (as before tu_47E30 at `0x80002F88`) is.
+- Static .bss pieces in the TU-ordered region also start 16-aligned per object, one piece per
+  object here: `80146550` tu_46700, `80146560` tu_47E30, `80146570` Ares, `80146580` tu_56610 AI,
+  `801465A0` tu_56610 NPC.
+
+---
+
+## src/game/ska
+
+1. SKA skeletal animation: loads and checks a SKA ("SKA is version %d.%02d - expecting version",
+   "SKA has %d nodes - parser has %d nodes", ska_load), sets up and frees the animation
+   player's per-node arrays (ska_anim_init / ska_anim_free), blends (func_800423AC), evaluates
+   keyframes (func_80042F40), builds node matrices (func_800449F8: sinf/cosf/mtxutil) and draws
+   (func_80044E80, called from tu_18AA0, uses tu_56610 collision-subset code). Static .bss
+   `80146180-8014619F`; .data `D_800B5AC0/AC8/AF8`.
+
+2. Spec:
+   ```
+   src/game/ska ska_error candidate SKA animation (SKA version/node strings)
+   ```
+
+3. Rejected:
+   - ska_anim_init (`ro ok`): ska_error would end up alone in its own object. It is a
+     variadic stub (stores a0-a3, calls fatal_error) whose only caller is ska_load. It
+     belongs to the SKA file as a static error helper. Confidence high.
+   - ska_anim_free (`ro ok`): 0x3C free function that undoes ska_anim_init (frees `unk20`). It
+     cannot be split from its init. High.
+   - func_80042F40 and func_80044E80 (`ro ok`): **ruled out by .data**. `D_800B5AC0`
+     (ska_load, 8 bytes), `D_800B5AC8` (func_800449F8, a 3x4 identity matrix) and
+     `D_800B5AF8` (func_80044E80) sit inside one 16-byte-aligned run. AC8 and AF8 are not
+     16-aligned, so these three functions share an object. High.
+
+4. Names (suggestions): TU `src/game/ska` (strings); ska_load `ska_parse` or `ska_load`
+   (checks version and node count, then calls the func_8004263C parser); ska_error
+   `ska_error` (variadic stub that forwards to fatal_error); ska_anim_init `ska_anim_init`,
+   ska_anim_free `ska_anim_free` (paired alloc/free of the 0xE4*nodes block). The last two are
+   behaviour-based, medium.
+
+## src/game/tu_46700
+
+1. A boss/enemy actor: init func_80045B00 (spawned by tu_5EF90 actor_spawn), state machine
+   func_80045E60, "defeated" helper func_80045CC0 (string `DLHIND_MNEM_DEFEATED`), two entry
+   points called from tu_0A450. Static .bss `D_80146550`.
+
+2. Spec:
+   ```
+   src/game/tu_46700 func_80045B00 candidate actor (DLHIND_MNEM_DEFEATED)
+   ```
+
+3. Rejected: func_80045E60 (`ro ok`). func_80045CC0, the static "defeated" helper before it,
+   is called only by func_80045E60. func_80045B00 also calls func_80045E60. High.
+
+4. Names: possibly `hind` (dialog key prefix DLHIND). Low, identity not confirmed.
+
+## src/game/braxis
+
+1. Boss actor Braxis: init func_80046A30 (tu_5EF90), "defeated" helper func_80046BB0
+   (`DLSTR04_BRAXIS_DEFEATED`), state machine func_80046E48, entry func_80046D30 (tu_72FD0).
+
+2. Spec:
+   ```
+   src/game/braxis func_80046A30 candidate Braxis actor (DLSTR04_BRAXIS_DEFEATED)
+   ```
+
+3. Rejected: func_80046D30 (`ro ok`). Static helper func_80046BB0 (before the cut) is called
+   only from func_80046D30/func_80046E48 (after it), and init func_80046A30 calls
+   func_80046E48. High.
+
+4. Names: TU `braxis` (string), medium.
+
+## src/game/minotaur
+
+1. Minotaur actor (`DLMINO_ASTRLAIR`, `DLMINO_GIGALAIR`, `DLMINO_LABRINTH` in func_80047418):
+   init func_80047230, AI func_80048264, update func_80048A4C (called from tu_2E080, tu_56610,
+   tu_66C50, tu_6BA50 and tu_72FD0, the common actor-update caller set). .data
+   `D_800B5B00-0F`, .bss `D_80146560`. The existing start is good: .rodata has an 8-byte zero pad
+   at `0x80002F88` (more than 8-alignment needs) in all versions.
+
+2. Spec:
+   ```
+   src/game/minotaur func_80047230 candidate Minotaur actor (DLMINO_* strings)
+   ```
+
+3. Rejected:
+   - func_80047ED0 and func_80047FE0 (`ro ok`): .data `D_800B5B00` (func_80047418) and
+     `D_800B5B04/06` (func_80048094) are in one 16-byte block, so func_80047418..func_80048094
+     share an object. Also func_80047DD8 is a static helper called only by these two
+     functions. High.
+   - func_80049340 (`ro ok`): last function, called only by func_80048A4C, so it is a static
+     helper. High.
+
+4. Names: TU `minotaur` (strings), medium.
+
+## src/game/tu_4A0E0 → 2 TUs
+
+1. Two boss actors, each with the standard layout (init called from tu_5EF90 actor_spawn,
+   then helpers, then an update called by the common actor-update caller set):
+   - func_800494E0..func_8004B55C: **Cyclops?** (`DLCYKE_AWAKEN`, `DLCYKE_DEFEATED`), update
+     func_8004ACFC, .data `D_800B5B10`.
+   - func_8004B750..func_8005175C: **Ares** (`DLSTR06_ARES_DEFEATED` in func_8004BC6C), init
+     func_8004B80C, update func_8004E72C, .data `D_800B5B20`, static .bss
+     `D_80146570/74`.
+
+2. Spec:
+   ```
+   src/game/tu_4A0E0 func_800494E0 candidate actor DLCYKE (Cyclops?)
+   src/game/ares func_8004B750 candidate Ares actor (DLSTR06_ARES_DEFEATED)
+   ```
+
+3. Cut at func_8004B750: **high**.
+   - Calls: no call in either direction between the two groups. Each group has its own init
+     (both called from tu_5EF90) and its own update (both called from tu_2E080, tu_56610,
+     tu_66C50, tu_6BA50, tu_72FD0), so they are two parallel copies of the actor layout.
+   - Strings and dialog keys differ (DLCYKE_* vs DLSTR06_ARES_*).
+   - .data: Cyclops `D_800B5B10` (16 bytes), then Ares `D_800B5B20`, which starts 16-aligned.
+     .bss: only Ares has statics (`80146570`, its own 16-aligned piece).
+   - .rodata: Cyclops ends with `D_80003278` (to `0x3280` with a zero word at `0x327C`). Ares
+     starts at `D_80003280`, 16-aligned in all four versions (pal `0x800032B0`).
+
+   Rejected:
+   - func_80049A20 (`ro ok`): func_80049714 (before) and func_8004A324 (after) call each
+     other, and init func_800494E0 calls func_8004A324. High.
+   - func_8004A2B0 (`ro ok`): static func_8004A18C (before) is called only from func_8004A2B0,
+     func_8004A8D4 and func_8004ACFC (all after). High.
+
+4. Names: `ares` for tu_4C350 (string), medium. `cyclops` for tu_4A0E0 is a guess from "CYKE";
+   low, keep `tu_4A0E0` unless the game script confirms it.
+
+## src/game/tu_525B0
+
+1. Enemy actor that steals money ("5 Dinars stolen!" in func_80052ADC): init func_800519B0,
+   AI func_80052ADC, update func_800531D0 (common caller set). Shares the common global
+   `D_80151F3C` with Ares.
+
+2. Spec:
+   ```
+   src/game/tu_525B0 func_800519B0 candidate thief actor ("5 Dinars stolen!")
+   ```
+
+3. Rejected: func_80051C00 and func_800520E0 (`ro ok`). Static func_80051B48 (before both) is
+   called only from func_80052678, func_80052ADC and func_800531D0 (all after), and init
+   func_800519B0 calls func_80052ADC. High.
+
+4. Names: possibly `thief`, from the string. Low-medium.
+
+## src/game/tu_54760
+
+1. Enemy actor, no strings: init func_80053B60, AI func_80054D70, update func_80055308
+   (common caller set).
+
+2. Spec:
+   ```
+   src/game/tu_54760 func_80053B60 candidate actor (no strings)
+   ```
+
+3. Rejected: func_80054D70 (`ro ok`). Init func_80053B60 calls func_80054D70. Static
+   func_80053CEC is called by func_80054D70/func_80055308, and func_80053F14 by
+   func_80054B8C/func_80054D70, so both sides are tied. High.
+
+## src/game/tu_56610 → 3 TUs
+
+1. Three unrelated blocks:
+   - func_80055A10..func_80058634: AI-state-machine actor ("Unknown AI state:%d\n" in
+     func_800568DC). Init func_8005676C; update func_80057144 (common caller set). Distance
+     classes come from func_80055A10/func_80055A50 (thresholds 1000/1700/5000/6000 in static
+     .bss `D_80146580-90`). func_80057D04 is a type switch into every actor's update.
+   - func_800587F0..func_8005C128: town NPCs. Init per NPC, all spawned by tu_5EF90:
+     `DLSALMO_SHOPPING`, Chiron (.data `D_800B5B40` -> `DLCHER_DIALOG`, `DLCHER_ALPSIUS`),
+     `DLAPHRO_FIRSTCONTACT`, `DLSCRIB_FIRST`/`DLSCRIB_SAVE`, `DLCAT_START`, `DLLG_START`,
+     `DLMAYOR_START`, `DLHEPH_START`, `DLBAKER_START`, `DLZEUS_START`, `DLFARMR_START`.
+     Shared talk helper func_8005ABD0; NPC update func_80059F54; proximity check by NPC type
+     func_800587F0.
+   - func_8005C390..func_8005D9CC: geometry/collision ("Subset buffer overflow",
+     "intersections array overflow!", "RSP decode error"). Called from tu_2E080, tu_42CF0
+     (SKA) and tu_1B7A0.
+
+2. Spec:
+   ```
+   src/game/tu_56610 func_80055A10 candidate AI state-machine actor ("Unknown AI state")
+   src/game/npc func_800587F0 candidate town NPCs (DLSALMO/DLCHER/DLMAYOR/... strings)
+   src/game/geometry func_8005C390 candidate geometry/collision (subset/intersections/RSP decode)
+   ```
+
+3. Cut at **func_8005C390: high**.
+   - Different subsystem: no AI or NPC calls, its own error strings.
+   - No calls between it and the NPC block. Its callers are tu_2E080, tu_42CF0 and tu_1B7A0.
+   - .data `D_800B5C60` (func_8005C390/func_8005C9F8) is 16-aligned after the NPC .data
+     (`D_800B5C4C/50`).
+   - .rodata `D_80004170` is 16-aligned in all versions (pal `0x800041A0`).
+   - Static .bss is far from the NPC block's (`8014E3B0..`, `8014FFB0..`).
+
+   Cut at **func_800587F0: high** (between the AI block and the NPC block).
+   - .bss: the AI block's statics `D_80146580..D_80146593` (func_80055A10/A50/E18/56464) are
+     followed by 12 bytes of padding, and the NPC statics start at `D_801465A0`
+     (func_80059A50, func_80058B94, func_80059048). That is a new 16-aligned piece between two
+     4-byte variables, the same per-object pattern as tu_46700/tu_47E30/Ares just before. So an
+     object boundary lies between func_80056464 and func_80058B94. Only func_800587F0 and
+     func_80058980 are `ro ok` there.
+   - .rodata picks func_800587F0 over func_80058980. The strings `DLCHER_ALPSIUS` (`0x3EF0`)
+     and `DLCHER_DIALOG` (`0x3F00`) are pointed to only by .data `D_800B5B40`, which only
+     func_80058B94 (Chiron init) uses. They come **before** func_800587F0's `jtbl_80003F10` and
+     func_80058980's `DLSALMO_SHOPPING`. This is a file-scope initialized table, emitted where
+     it is declared. It sits at the head of the object's .rodata (`0x3EF0`, 16-aligned), so
+     the object starts with func_800587F0. A cut at func_80058980 would put Chiron's strings
+     in the previous object's .rodata.
+   - func_800587F0 switches on NPC type ids (0x27..0x3C). It shares the global
+     `D_801507BC` only with NPC functions func_8005A9A0 and func_8005ABD0. It has no tie to the
+     AI block.
+   - Calls: the only call between the two blocks is func_80057D04 → func_80059F54, which is
+     non-static (also called from tu_2E080, tu_66C50, tu_6BA50, tu_72FD0).
+
+   Rejected:
+   - func_80055A50 (`ro ok`): shares the static .bss thresholds `D_80146580-90` with
+     func_80055A10 (writer). Also static: only callers are func_80055B04..func_80056348. High.
+   - func_80055C60 (`ro ok`): static func_80055A50 (before) is called from both sides. High.
+   - func_80058980 (`ro ok`): see above. The DLCHER .rodata/.data ties func_800587F0 to
+     func_80058B94. func_80058980 is an ordinary NPC init like the others, using the same
+     per-NPC global pair pattern (`D_800BCAxx` / `D_80145Fxx`). High.
+   - func_80059A50 (`ro ok`): static helper func_8005ABD0 is called from both sides
+     (func_80059494/595FC/597B4 vs func_8005A9A0/5B41C/...). func_80058F10 (before) calls
+     func_8005B264 (after). func_80059A50's .bss (`801465A0-B8`, `801466A0`) brackets
+     func_80058B94's (`801465C0-658`). High.
+   - func_8005A9A0 (`ro ok`): .data `D_800B5C40/48` (func_80059A50) and `D_800B5C4C/50`
+     (func_8005B264) share a 16-byte block, and func_8005ABD0 ties both sides. High.
+
+   Oddity: func_80059A50 reads `D_800B6088` (owners.tsv "conflict"). It is in tu_63E70's .data
+   at `D_800B6040`+0x48, almost certainly a field of that global struct, not NPC data. Suggest
+   folding it into `D_800B6040` rather than treating it as a label of its own.
+
+4. Names: tu_593F0 `npc` or `townfolk` (dialog-key strings). tu_5CF90 `collision` or `geometry`
+   (overflow strings; no `__FILE__` found). func_800568DC `ai_state_update` (string).
+   func_80055A10 `ai_range_init`, func_80055A50 `ai_range_class` (behaviour). func_8005ABD0 is
+   the shared NPC talk/start-dialog helper (behaviour; no name proposed). All low-medium.
+
+## src/game/tu_5E9E0
+
+1. Small f32 4x4 matrix helpers: mtxf_rotate_x builds a rotation about X (rows
+   `[1 0 0 0][0 c s 0][0 -s c 0][0 0 0 1]`), mtxf_rotate_y a rotation about Y,
+   mtxf_mul multiplies `res = a*b` (guMtxCatF semantics), mtxf_premul does `m = a*m`
+   through it, and mtxf_get_translation copies the translation row into a vec3.
+
+2. Spec:
+   ```
+   src/game/tu_5E9E0 mtxf_rotate_x candidate f32 matrix helpers
+   ```
+
+3. Rejected: mtxf_premul (`ro ok`). It is the same small matrix-utility family (ordinary
+   gcc code, each function has its own 1.0f constant). Nothing separates the rotation builders
+   from the multiply. Medium.
+
+4. Names: mtxf_rotate_x `mtxf_rotate_x`, mtxf_rotate_y `mtxf_rotate_y`, mtxf_mul
+   `mtxf_mul` (only caller mtxf_premul, likely static), mtxf_premul `mtxf_premul`,
+   mtxf_get_translation `mtxf_get_translation`. Medium (clear behaviour).
+
+## src/game/mojo
+
+1. MOJO level/object loader. func_8005F0C4 (called from tu_0A450) walks level objects ("Too
+   many warpin points.  Max %d.", "Too many GENOBJ cameras:%d", "Too many shadows. Max %d").
+   func_8005E980 decodes MOJO entries ("Undefined type in mojo!"). Three switches on actor type
+   (< 0x35): actor_type_load loads per-type assets once (flag array `D_8014FFE0`), actor_spawn
+   spawns by type (calls every actor/NPC init in tu_46700..tu_56610, tu_84A90, tu_85C10), and
+   func_800621A0 sets per-type fields.
+
+2. Spec:
+   ```
+   src/game/mojo func_8005E390 candidate MOJO level loader + actor type tables
+   ```
+
+3. Rejected:
+   - func_800621A0 (`ro ok`, **false positive**): its `jtbl_80004AB8` is not 16-aligned in
+     any version and directly follows actor_spawn's jump table plus an 8-alignment pad. It
+     cannot start an object. Certain.
+   - actor_spawn (`ro ok`): .rodata-feasible (`jtbl_800049E0` at `0x49E0`), but the only
+     evidence is purpose. actor_type_load (`no`, cannot start a TU) is the same kind of
+     type-switch as actor_spawn/func_800621A0, and func_800621A0 must stay with
+     actor_spawn. A cut would split that type-switch group. No .data/.bss supports it.
+     Low; recommend no cut.
+
+4. Names: TU `mojo` or `level_load` ("mojo" string, MOJO resources). actor_spawn
+   `actor_spawn` (type switch calling every actor init), actor_type_load `actor_type_load`
+   (load-once per type). Medium-low.

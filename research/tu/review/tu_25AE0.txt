@@ -1,0 +1,3 @@
+# src/game/tu_25AE0  us 25AE0-26130  1 functions
+# cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
+START | func_80024EE0 | 80024EE0 | 0x650 | - | - | tu_13540:1 | - | tu_23C40 | 0 | -

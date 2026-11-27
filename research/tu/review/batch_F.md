@@ -1,0 +1,282 @@
+# TU cut review — batch F
+
+TUs: tu_63160, tu_63690, tu_63E70, tu_66480, tu_66C50, tu_6BA50, tu_72FD0, tu_77150, tu_79F10,
+tu_7A5D0, tu_7A8B0, tu_84A90, tu_85C10. Evidence: `research/tu/review/<tu>.txt`, m2c on
+`asm/us/nonmatchings/src/game/<tu>/`, `research/tu/owners.tsv`, `asm/us/data/main.data.s`.
+Opcode-sequence similarity (difflib ratio on mnemonics) was used to match "template" functions
+across the three level modules and the two actor modules.
+
+**Result: no new cuts in this batch.** Every `open ro ok` candidate is rejected. Each TU is one
+object as it stands.
+
+---
+
+## src/game/tu_63160
+
+Purpose: one actor update/AI routine (0x530; uses `guRandom`, the player pointer `D_800BD2D0`, the
+current level `D_800BCC58` with a special case for level 0x12, and the three actor slots
+`D_80151EF0/8/C`). Called from tu_2E080 (x2). No candidates.
+
+```
+src/game/tu_63160 func_80062560 candidate pad; single actor-update function
+```
+
+## src/game/quat
+
+Purpose: quaternion math. Euler→quaternion, quaternion→4x4 matrix, quaternion multiply, a static
+`arccos`, and slerp. All entry points are called only from tu_2ABE0. No candidates (80062D10 is
+`ro ALIGN us`, the rest `no`).
+
+```
+src/game/quat eulertoquat candidate pad; quaternion math (eulertoquat/arccos strings)
+```
+
+Names (suggestions):
+- `eulertoquat` → `eulertoquat`: string `bad eulertoquat() type\n` in its default case; it
+  builds a quaternion from three angles with sinf/cosf and a rotation-order argument.
+- `arccos` → `arccos`: string `arccos parm out of range!\n`; clamps to [-1,1] and
+  returns atan(sqrt(1-x²)/x). It is static, called only by quatslerp.
+- `quattomatrix` (quat→matrix: 2q·q products, writes m[3][3]=1), `quatmul` (Hamilton
+  product a*b→c), `quatslerp` (slerp: dot<0 negation, clamped t, calls arccos/sinf). The
+  behaviour is clear, but the original names are unknown. Use `quattomatrix`/`quatmul`/`quatslerp`
+  only if the coordinator accepts names derived from behaviour in eulertoquat's naming style.
+- TU file name: `src/game/quat` would be reasonable (behaviour only, no `__FILE__`).
+
+## src/game/dialog
+
+Purpose: dialog/conversation system. Dialog table `D_800B6038` (0x5B entries, stride 0x18,
+filled by func_80063270 from a resource). Its .data run 800B5D10–800B68B2 is used only by this TU.
+Strings: `Unknown dialog prefix`, `ChainDialog() idx out of range`,
+`Unknown DisplayDialog state`, `Currdialog out of range`, `dialogif …`, `%CURRINV`/`%CURRNAME`
+token expansion, `Too many choices`. Every non-start function is `no`. No candidates.
+
+```
+src/game/dialog func_80063270 candidate pad; dialog system (ChainDialog/DisplayDialog strings)
+```
+
+Names (suggestions; each error string names its function):
+- `ChainDialog` → `ChainDialog` (`ChainDialog() idx out of range:%d\n`).
+- `DisplayDialog` → `DisplayDialog` (`Unknown DisplayDialog state:%d\n`; the DisplayDialog state
+  machine that calls the big runner func_8006396C).
+- TU file name: `src/game/dialog` (behaviour + strings; no `__FILE__`).
+
+## src/game/tu_66480
+
+Purpose: level event-trigger list. `func_80065D98` appends a trigger (type, params, object,
+callback) to the array at `D_80151878` (stride 0x3C, count `D_80151800`). It is called from 7 TUs,
+including all three level modules. `func_80065880` polls triggers by type (distance to the player,
+`D_8014606C` button/interaction flag, …). `func_80065E6C` resets level globals (called from tu_0A450).
+No candidates.
+
+```
+src/game/tu_66480 func_80065880 candidate pad; level trigger list (add/poll/reset)
+```
+
+## src/game/tu_66C50, src/game/tu_6BA50, src/game/tu_72FD0 — three level modules from one template
+
+These three TUs are per-level "stage" modules with the same function layout. All three have the
+`DLOBJ_%s_%d` and `Camera index: %d referes to invalid path.\n` strings. Each starts with a
+resource-load function (`func_8001ABE0(level, archive)`): tu_66C50 loads levels 3/4, tu_6BA50
+levels 1/2, tu_72FD0 level 5. tu_0A450's `func_80009F54`/`func_8000C1B4` dispatch to the three
+init functions side by side. Matched functions (opcode similarity in parentheses):
+
+| role | tu_66C50 | tu_6BA50 | tu_72FD0 |
+|---|---|---|---|
+| resource load (called by tu_2E080) | 80066364 | 8006AE50 (0.88) | 800723D0 (0.75) |
+| init (tu_0A450 x2) | 800660EC (`no`) | **8006AEC0** (0.58) | 8007242C (0.72) |
+| spawn pair → shared helper | 800663F4 (`no`) / 800665D4 / 800667B8 | **8006B460** (0.80) / 8006B5F0 / 8006B780 (1.00) | **80072640** (0.76) / 800727D4 / 80072964 (1.00) |
+| entry pair → main + table fn | 800668BC / 80066B1C | 8006B884 / 8006B9EC | 80072A68 / 80072BBC |
+| first static of main | 80066D74 (`no`) | 8006BB44 (`no`, 0.59) | **80072D10** (0.80) |
+| main per-frame (DLOBJ) | 800680BC | 8006DAAC | 800730A8 |
+| camera path | 80069738 | 8006F320 (1.00) | 800744D8 (0.99) |
+| level-specific statics | **80069990** | 8006F578, 80070424, 8007059C, 80070848 (`no`) | **80074730**, 80075270 |
+| callback used by tu_0A450/56610/7A8B0 | **8006A440** | 8007155C (0.82, `no`) | 8007584C (0.74, `no`) |
+| small tu_0A450 hook | **8006A520** | 80071684 (`no`, 0.60) | **80075940** (0.67) |
+| camera/target helper (tu_0A450 x4) | **8006A5E0** | 80071720 (`no`, 0.98) | **800759A0** (1.00) |
+| table helper of the entry pair | 8006A7E8 | 8007193C | 80075BA8 |
+| (72FD0 only, called by tu_2ABE0) | – | – | 80075DE8 |
+| last helper (own .data pair) | 8006AB78 | 800720E8 (0.98) | 800761D8 (0.72) |
+
+Each `ro ok` candidate (bold) is the counterpart of a function that cannot start a TU (`no`) in at
+least one of the other two modules. Each module's .data block also starts 16-aligned exactly at
+its TU (800B68C0, 800B69D0, 800B6B00) and is used only by that TU. Reading: three objects, one per
+level module, no internal cuts.
+
+### src/game/tu_66C50
+
+Level module for levels 3/4.
+
+```
+src/game/tu_66C50 func_80066050 candidate pad; level module (levels 3/4), same template as tu_6BA50/tu_72FD0
+```
+
+Rejected:
+- `func_80069990`: static of main func_800680BC (its only caller). It calls 8006A440 next, and its
+  6BA50 counterpart 8006F578 is `no`. High confidence it is not a cut.
+- `func_8006A440`: only in-TU caller is 80069990, just before it. The 6BA50 counterpart 8007155C
+  is `no`. Not a cut.
+- `func_8006A520`: counterpart 80071684 is `no`. Not a cut.
+- `func_8006A5E0`: it calls main 800680BC, is called by 80069738 and 8006A7E8 on both sides, and
+  its counterpart 80071720 is `no`. Not a cut.
+
+### src/game/tu_6BA50
+
+Level module for levels 1/2.
+
+```
+src/game/tu_6BA50 func_8006AE50 candidate pad; level module (levels 1/2), same template as tu_66C50/tu_72FD0
+```
+
+Rejected:
+- `func_8006AEC0`: init. Its 66C50 counterpart 800660EC is `no`, and the load/init pair stays
+  together in all three modules. Not a cut.
+- `func_8006B460`: spawn pair. Its 66C50 counterpart 800663F4 is `no`. Not a cut.
+
+### src/game/tu_72FD0
+
+Level module for level 5. It also has `func_80075DE8`, called by tu_2ABE0, with a big float
+table at `D_800B6C0C`.
+
+```
+src/game/tu_72FD0 func_800723D0 candidate pad; level module (level 5), same template as tu_66C50/tu_6BA50
+```
+
+Rejected:
+- `func_80072640`: its counterparts 800663F4 (`no`) and 8006B460 (0.76/0.80) mean no cut.
+- `func_80072D10`: called only by main func_800730A8, so it is a static of main. Counterparts
+  80066D74 and 8006BB44 are `no`. Not a cut.
+- `func_80074730`: called only by 800730A8, so it is a static of main. Level-specific statics sit
+  at this position in every module. Not a cut.
+- `func_80075940`, `func_800759A0`: counterparts 80071684 and 80071720 are `no`. 800759A0 calls
+  main and is called by 800744D8 and 80075BA8 on both sides. Not a cut.
+
+Name for the template (suggestion only): these could become `src/game/level_<name>` once the
+level ids 1–5 are tied to level names (the pause-menu Level Select table in tu_77150 lists them).
+
+## src/game/pause
+
+Purpose: pause menu. Its .data (unlabelled, starting at 800B7810) holds menu entries with labels
+and handler pointers: `PAUSED`, `Level Select 1/2/3`, `Inventory` → func_80076F10, `Map` →
+func_80076CC8, `Vital Statistics` → func_8007711C, plus three debug level-select tables
+`D_800B7A58`/`D_800B7CA0`/`D_800B7EE8` (`Farm`, `Forest Path`, …, `Room 25`) whose entries
+all point to func_8007767C. Every non-start function is `no`. No candidates.
+
+```
+src/game/pause func_80076550 candidate pad; pause menu (PAUSED / Level Select / Inventory / Map / Vital Statistics)
+```
+
+Odd: in us `D_800B780C` is a single word of tu_72FD0 (read and written by func_800761D8), but the
+splat label runs 800B780C–800B7A58 and swallows the start of tu_77150's menu table at
+**800B7810**. That address is 16-aligned and is the right .data start for tu_77150. A data label
+`D_800B7810` (owner tu_77150) should be added so that `D_800B780C` is 4 bytes. The same likely
+applies in the other versions: check with `data_map.py`.
+
+Names (suggestions): `func_8007770C`/`func_80077740`/`func_80077774` open Level Select 1/2/3
+(each a 0x34 wrapper around func_800777A8, stored next to those labels). func_8007767C is the
+level-select item handler. TU file name `src/game/pause` or `src/game/pausemenu` (based on strings).
+
+## src/game/sched
+
+Purpose: the game's own RCP/VI scheduler (separate from libultra `sched` at A8070). It is
+derived from the SGI demo `sched.c` design: VI/SP/DP event messages 666/667/668 (0x29A–0x29C) and
+PRE-NMI 669 (0x29D), a client list guarded by `osSetIntMask`, and `osViSetMode(&D_800BB040[mode])`
+(D_800BB040 is the VI mode table, 0x50 per entry). It runs three threads: event dispatch
+(80079510), audio/SP task (800796F0, uses yield), and gfx task + swap (80079830). One struct
+(fields up to +0x678). Its .data `D_800B8130` (retrace counter) is this TU's only .data.
+
+```
+src/game/sched scCreate candidate pad; game scheduler (3 threads, client list, 666-669 msgs)
+```
+
+Rejected (all `ro ok`; this TU has no rodata, so .rodata gives no evidence and the judgment rests
+on calls and the shared struct):
+- `scGetTaskQ`: a 2-line getter (`return sc+4`) paired with func_80079508 (`sc+0x3C`), which is
+  `no`. Not a cut.
+- `func_80079510`, `func_800796F0`, `func_80079830`: thread entry points whose only reference is
+  scCreate (osCreateThread). They are statics of the create function. Not cuts.
+- `scAddClient`/`func_800796A0`: add-client and broadcast-to-clients on the same `+0x668` list as
+  scRemoveClient (`no`). Not cuts.
+
+Names (suggestions; behaviour equals SGI `sched.c`, but the code is a modified copy, so mark
+them `named` with a note rather than `lib`): scAddClient ≈ `osScAddClient` (same body),
+scRemoveClient ≈ `osScRemoveClient` (same body), scGetTaskQ ≈ `osScGetCmdQ`, scCreate ≈
+create-scheduler. Using the SDK names would claim identity with sched.c. Safer: `scAddClient`,
+`scRemoveClient`, `scGetTaskQ`, `scCreate`. TU file: `src/game/sched` (behaviour only).
+
+## src/game/tu_7A5D0
+
+Purpose: graphics-task client of the tu_79F10 scheduler. func_80079A14 creates queue `D_80178668`,
+registers it with scAddClient and caches the task queue via func_80079508. func_80079B18 fills an
+OSTask (rspboot `D_800860D0..D_800861A0`, ucode pairs from the `D_800B8140` table, buffers
+`D_800F0A18`/`D_800F0E50`, framebuffer `D_800F1E70[D_800A9548]`) and sends it; with flag 0x40 it
+flips the framebuffer index. func_80079A88 waits for the done messages. Its .data
+`D_800B8140..D_800B814C` starts 16-aligned. No candidates.
+
+```
+src/game/tu_7A5D0 func_800799D0 candidate pad; gfx task submit (scheduler client)
+```
+
+## src/game/tu_7A8B0
+
+Purpose: special effects. Effect-object spawners that set an update callback at `+0x170`, with
+the callbacks next to their spawners. The `pgen`/`ptmgr` particle generator dispatches 9 generator
+types through func_8007E248 → func_8007E55C (strings `Unknown pgen type(a)/(b)`,
+`Unknown ptmgr state`), and func_8007E248 is called from 15 TUs. Ambient effects at
+func_800820A4 (`Invalid amb type:%d\n`). Small level hooks are at the end.
+
+```
+src/game/tu_7A8B0 func_80079CB0 candidate pad; effects: spawners + pgen/ptmgr particles + ambient
+```
+
+Rejected:
+- `func_8007BAD0`: update callback installed by func_8007B848 (`temp->unk170 = func_8007BAD0`),
+  its only reference, which sits just before it. Not a cut (high).
+- `func_8007DE30`: update callback of func_8007DF00 (its only reference, right after it, and
+  8007DF00 cannot start a TU). A cut here would also strand func_8007E11C, the callback installed
+  only by func_8007DA5C before the cut, and func_8007E1C0, a frame-advance helper also called by
+  8007D2B8/8007D66C/8007DBE4 before the cut. They share the effect-object layout (+0xFC pos,
+  +0x154 scale, +0x170/+0x174 callbacks) and the `D_800A9528` frame-time scaling. Not a cut (high).
+
+Evidence that this is one object even though its parts look different: the last function
+func_80083D6C (called from tu_0A450) is the only caller of both func_8007BC94 (early effects part)
+and func_800820A4 (ambient part), and func_80083C58 is the only caller of func_8007B798. The
+part boundaries 8007E248, 80081BA8 and 800820A4 are all `no` in .text anyway. Its .data
+800B8160–800B8194 starts 16-aligned.
+
+## src/game/tu_84A90 and src/game/tu_85C10 — two actor modules from one template
+
+Each is one actor type. A spawn function calls `func_8003F8D4(0x21|0x22, x, y, z)`, sets the
+type (0x10/0x11), stores the instance in `D_800BCABC`/`D_800BCAC0`, and installs an AI callback
+(80083FE0 / 800853DC). There is a damage/hit handler called from tu_2E080, tu_56610 and the three
+level modules (80084AF0 / 80085A8C), plus random-wander helpers (800845C8 ≈ 800858B4, 0.98).
+Spawn functions match at 0.97 (80083E90 vs 80085010). This parallel layout also supports the
+existing tu_84A90 start at 80083E90, which has no padding in any version (evidence `rodata`
+only). Neither TU has `ro ok` candidates.
+
+```
+src/game/tu_84A90 func_80083E90 candidate rodata; actor module (type 0x10, spawn id 0x21)
+```
+```
+src/game/tu_85C10 func_80085010 candidate pad; actor module (type 0x11, spawn id 0x22)
+```
+
+**Library check for tu_85C10** (last game TU before rspboot at 86CD0): **no library code.** All 8
+functions are gcc-compiled game code. They call game functions (tu_24270, tu_2E080, tu_3E260,
+tu_7A8B0 pgen) and `guRandom`, use the game actor struct layout (+0xFC pos, +0x170 callback,
++0xB4 hp), and are called from game TUs. The last function `func_80085ED8` (called by tu_47630 and
+800853DC) picks sound/effect parameters by actor kind (`switch (+0xA4)` over 0x23/0x2A/0x36 …)
+and calls `func_80023D48`. It ends with `jr ra` plus 8 bytes of padding before 86CD0. Nothing
+resembles libc, libsn or hand-written asm.
+
+---
+
+## Things for the coordinator
+
+1. No `tu_split.py` changes from batch F. Every candidate is rejected. Statuses can stay
+   `candidate`. The level-module and actor-module templates are good evidence for promoting
+   tu_66C50/tu_6BA50/tu_72FD0 and tu_84A90/tu_85C10 to `split`.
+2. Data label fix: add `D_800B7810` (tu_77150 pause-menu table). It is currently inside
+   `D_800B780C`, which is a 4-byte tu_72FD0 variable.
+3. Optional names (all suggestions, evidence above): `eulertoquat`, `arccos` (tu_63690);
+   `ChainDialog`, `DisplayDialog` (tu_63E70); scheduler names for tu_79F10 (decide between
+   SDK-style `osSc*` and local `sc*`). TU file names `quat`, `dialog`, `pause`, `sched`.

@@ -1,0 +1,23 @@
+# src/game/tu_2ABE0  us 2ABE0-2E080  21 functions
+# cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
+START | func_80029FE0 | 80029FE0 | 0x250 | - | - | data:D_800B4CD4:1 | - | tu_0A450 tu_13540 tu_1C7E0 tu_26510 tu_72FD0 | 4 | -
+open ro ok | func_8002A230 | 8002A230 | 0x170 | - | - | data:D_800B4CD4:1 | - | tu_0A450 tu_13540 tu_1C7E0 tu_26510 | 4 | -
+open ro ok | func_8002A3A0 | 8002A3A0 | 0xA0 | - | func_8002A440 | - | - | tu_1C7E0 tu_2E080 | 1 | -
+open ro ALIGN us | func_8002A440 | 8002A440 | 0xD98 | - | - | data:D_800B4C40:1 data:D_800B4C70:1 data:D_800B4CD4:1 data:D_800B4E28:1 data:D_800B4F0C:1 | func_8002A3A0 func_8002B1D8 func_8002B800 func_8002C4B4 | sqrtf tu_0A450 tu_13540 tu_19450 tu_1C7E0 tu_26510 tu_304C0 tu_5E9E0 tu_63690 | 7 | Unknown camera target obj99\n || Unknown camera target object!\n
+no | func_8002B1D8 | 8002B1D8 | 0x348 | - | func_8002A440 | - | func_8002B520 func_8002B800 | tu_0A450 tu_26510 | 3 | -
+open ro ALIGN us | func_8002B520 | 8002B520 | 0x2E0 | - | func_8002B1D8 func_8002C4B4 | - | - | sqrtf tu_1C7E0 tu_2E080 tu_5E9E0 | 2 | -
+open ro ok | func_8002B800 | 8002B800 | 0x570 | - | func_8002A440 func_8002B1D8 func_8002C6B4 func_8002D430 | tu_0A450:4 tu_19450:1 tu_36210:1 tu_46700:1 tu_47630:1 tu_63E70:2 tu_66C50:5 tu_6BA50:5 tu_72FD0:5 | - | tu_0A450 tu_18AA0 | 3 | -
+open ro ALIGN us | func_8002BD70 | 8002BD70 | 0x284 | - | - | data:D_800B4E28:1 | - | sqrtf tu_0A450 tu_13540 tu_1C7E0 | 2 | -
+no | func_8002BFF4 | 8002BFF4 | 0x1D4 | - | - | data:D_800B4F0C:1 | - | sqrtf tu_0A450 tu_13540 tu_1C7E0 | 1 | -
+no | func_8002C1C8 | 8002C1C8 | 0x2EC | - | - | data:D_800B4F0C:1 | - | sqrtf tu_0A450 tu_13540 tu_1C7E0 tu_26510 | 1 | -
+no | func_8002C4B4 | 8002C4B4 | 0x200 | - | func_8002A440 | - | func_8002B520 | cosf sinf | 6 | -
+no | func_8002C6B4 | 8002C6B4 | 0x474 | - | - | data:D_800B4E28:1 | func_8002B800 | sqrtf tu_0A450 tu_13540 tu_1C7E0 tu_304C0 | 9 | -
+no | func_8002CB28 | 8002CB28 | 0x230 | - | - | data:D_800B4E28:1 | - | sqrtf tu_0A450 tu_13540 tu_18AA0 tu_1C7E0 tu_2E080 | 1 | -
+no | func_8002CD58 | 8002CD58 | 0x34 | - | - | tu_72FD0:1 | - | - | 1 | -
+no | func_8002CD8C | 8002CD8C | 0x128 | - | func_8002CFDC | tu_0A450:1 tu_19450:1 | - | - | 0 | -
+no | func_8002CEB4 | 8002CEB4 | 0x128 | - | - | tu_0A450:1 tu_19450:2 | - | - | 0 | -
+no | func_8002CFDC | 8002CFDC | 0xF0 | - | - | tu_19450:1 | func_8002CD8C func_8002D0CC | - | 0 | -
+no | func_8002D0CC | 8002D0CC | 0xC0 | - | func_8002CFDC | tu_36210:2 | - | tu_0A450 tu_13540 | 0 | -
+no | func_8002D18C | 8002D18C | 0xA0 | - | - | tu_66C50:1 tu_6BA50:1 tu_72FD0:1 | func_8002D22C | tu_19450 | 1 | couldn't find sector.id:%d\n
+no | func_8002D22C | 8002D22C | 0x204 | - | func_8002D18C | tu_0A450:1 tu_66C50:1 tu_6BA50:1 tu_72FD0:1 | - | tu_19450 | 1 | ModifyCamera idx out of range:%d\n
+open ro ok | func_8002D430 | 8002D430 | 0x50 | - | - | tu_66C50:1 tu_6BA50:1 | func_8002B800 | - | 1 | -
