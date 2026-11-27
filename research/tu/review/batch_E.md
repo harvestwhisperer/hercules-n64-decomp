@@ -274,7 +274,7 @@ Two alignment facts that help with judging cuts:
 
 ## src/game/mojo
 
-1. MOJO level/object loader. func_8005F0C4 (called from tu_0A450) walks level objects ("Too
+1. MOJO level/object loader. Mojo_LoadLevel (called from tu_0A450) walks level objects ("Too
    many warpin points.  Max %d.", "Too many GENOBJ cameras:%d", "Too many shadows. Max %d").
    func_8005E980 decodes MOJO entries ("Undefined type in mojo!"). Three switches on actor type
    (< 0x35): actor_type_load loads per-type assets once (flag array `D_8014FFE0`), actor_spawn

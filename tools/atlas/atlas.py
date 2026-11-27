@@ -31,7 +31,7 @@ HEADERS = ATLAS / "include"
 
 VERSIONS = ["us", "p1999", "p2000", "pal"]
 SYM_FIELDS = ["name", "kind", *VERSIONS, "size", "tu", "scope", "status", "notes"]
-KINDS = {"func", "data", "rodata", "bss", "const"}
+KINDS = {"func", "text", "data", "rodata", "bss", "const"}
 SCOPES = {"", "static", "global"}
 STATUSES = {"lib", "named", "tentative", "auto"}
 REN_FIELDS = ["date", "old", "new", "reason"]
@@ -80,6 +80,7 @@ GEN_GROUPS = [  # (heading, test); a symbol goes in the first group that takes i
     (".bss: static", lambda r: r["kind"] == "bss" and r["scope"] == "static"),
     (".bss: common (global)", lambda r: r["kind"] == "bss" and r["scope"] == "global"),
     (".bss: static or common not known yet", lambda r: r["kind"] == "bss"),
+    ("RSP microcode (textbin labels)", lambda r: r["kind"] == "text"),
     ("constants (addresses code builds, not symbols)", lambda r: True),
 ]
 

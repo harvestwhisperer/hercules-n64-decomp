@@ -11,7 +11,8 @@ the first referenced label are the object's unreferenced data).
 
 Subsegment types: `.rodata` for a TU that is a C file (splat migrates each function's .rodata
 into its INCLUDE_ASM file, so the C object carries it); `.rodata`/`.data`/`.bss` for a `hasm` TU
-(its committed .s holds every section); otherwise `rodata` (generated asm), and `data`/`bss`
+(its committed .s holds every section); `databin` for a `textbin` TU (RSP microcode); otherwise
+`rodata` (generated asm), and `data`/`bss`
 until a TU's .data/.bss is written in C: a `.data`/`.bss` line already in the config for a C TU is
 kept. Every existing rodata/data/bss line of the main segment is replaced, so the tool can be
 re-run after owners change.
@@ -35,9 +36,9 @@ sys.path.insert(0, str(ROOT / "tools/atlas"))
 import atlas  # noqa: E402
 
 VRAM_OFF = 0x7FFFF400
-LINE = re.compile(r"^(\s*)- \[0x([0-9A-Fa-f]+), (\.?rodata|\.?data), ([^\]]+)\]\s*$")
+LINE = re.compile(r"^(\s*)- \[0x([0-9A-Fa-f]+), (\.?rodata|\.?data|databin), ([^\]]+)\]\s*$")
 BSS_LINE = re.compile(r"^(\s*)- \{ start: 0x([0-9A-Fa-f]+), type: (\.?bss), vram: 0x([0-9A-Fa-f]+), name: ([^ }]+) \}\s*$")
-CODE = re.compile(r"^\s*- \[0x[0-9A-Fa-f]+, (c|hasm|asm), ([^\]]+)\]")
+CODE = re.compile(r"^\s*- \[0x[0-9A-Fa-f]+, (c|hasm|asm|textbin), ([^\]]+)\]")
 
 
 BSS_LEAD = "main"  # .bss before the first owned label, if any
@@ -105,10 +106,11 @@ def main() -> int:
         lines = cfg.read_text().splitlines()
         c_tus = {m[2] for l in lines if (m := CODE.match(l)) and m[1] == "c"}
         hasm_tus = {m[2] for l in lines if (m := CODE.match(l)) and m[1] == "hasm"}
+        bin_tus = {m[2] for l in lines if (m := CODE.match(l)) and m[1] == "textbin"}
         new_text: list[str] = []
         pending = {}
         for kind in ("rodata", "data"):
-            idx = [i for i, l in enumerate(lines) if (m := LINE.match(l)) and m[3].lstrip(".") == kind]
+            idx = [i for i, l in enumerate(lines) if (m := LINE.match(l)) and m[3].lstrip(".").replace("databin", "data") == kind]
             if not idx:
                 sys.exit(f"{cfg}: no {kind} subsegment")
             indent = LINE.match(lines[idx[0]])[1]
@@ -119,7 +121,9 @@ def main() -> int:
             dotted = {m[4] for i in idx if (m := LINE.match(lines[i])) and m[3] == "." + kind}
             out = []
             for start, tu, _ in rs:
-                if tu in hasm_tus:
+                if tu in bin_tus:
+                    typ = kind + "bin"  # RSP microcode data, kept as a binary like its text
+                elif tu in hasm_tus:
                     typ = "." + kind  # the committed .s holds all its sections
                 elif tu in c_tus and (kind == "rodata" or tu in dotted):
                     typ = "." + kind  # .data once written in C

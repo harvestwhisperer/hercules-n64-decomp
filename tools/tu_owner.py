@@ -16,7 +16,8 @@ label that is not 16-aligned costs 0.5 (objects start 16-aligned; a reference ou
   conflict   referenced, but not by the assigned TU (cross-TU use, or a wrong cut)
 --apply writes the TU into atlas/symbols.csv for `ref` and `inside` labels. An `edge` label keeps
 an existing TU if it is one of its two neighbours (object starts set by tools/sect_split.py);
-other labels are cleared. Symbols with status `lib` keep their TU (known from library source).
+other labels are cleared. Symbols with status `lib` keep their TU (known from library source), and
+RSP microcode data keeps its `rsp/` TU (basis `rsp`; not part of the assignment).
 
 .bss: only the labels before the first `lib` row (game code, libsn, tu_8DA70; library .bss comes
 from tools/bss_lib.py), over the TUs linked before libmus; a hand-written TU whose .s has no .bss
@@ -89,6 +90,8 @@ def main() -> int:
     tus = [r for r in atlas.read_csv(atlas.TUS, atlas.TU_FIELDS) if r["us"]]
     order = [r["tu"] for r in sorted(tus, key=lambda r: int(r["us"].split("-")[0], 16))
              if r["category"] not in ("boot", "rsp")]
+    rsp_tus = {r["tu"] for r in tus if r["category"] == "rsp"}
+    rsp_owned = {int(r["us"], 16): r["tu"] for r in rows if r["tu"] in rsp_tus and r["us"]}
     V = data_map.Version("us")
 
     result = {}
@@ -104,7 +107,10 @@ def main() -> int:
                     lab = V.label_of(t)
                     if lab and lab.kind == kind and f in tu_of:
                         users[lab.vram].add(tu_of[f])
-            labs = [l for l in V.labels if l.kind == kind]
+            labs = [l for l in V.labels if l.kind == kind and l.vram not in rsp_owned]
+            lines = [[f"{l.vram:08X}", l.name, kind, rsp_owned[l.vram], "rsp",  # owner: microcode layout
+                      " ".join(sorted(users.get(l.vram, set())))]
+                     for l in V.labels if l.kind == kind and l.vram in rsp_owned]
             kind_order = order
             if kind == "bss":
                 lib_start = min(int(r["us"], 16) for r in rows if r["kind"] == "bss" and r["status"] == "lib" and r["us"])
@@ -124,7 +130,8 @@ def main() -> int:
                 c[basis] += 1
                 nb = {own[i - 1] if i else None, own[i + 1] if i + 1 < len(own) else None, t}
                 result[(kind, lab.vram)] = (t, basis, nb)
-                w.writerow([f"{lab.vram:08X}", lab.name, kind, t, basis, " ".join(sorted(us[i]))])
+                lines.append([f"{lab.vram:08X}", lab.name, kind, t, basis, " ".join(sorted(us[i]))])
+            w.writerows(sorted(lines, key=lambda ln: int(ln[0], 16)))
             if kind == "bss":  # used by two TUs, or by a TU other than its owner: not a static
                 for i, (lab, t) in enumerate(zip(labs, own)):
                     if len(us[i]) > 1 or us[i] - {t}:
@@ -139,8 +146,8 @@ def main() -> int:
                 if (r["kind"], int(r["us"], 16)) not in result:
                     continue  # library .bss (tools/bss_lib.py)
                 t, basis, nb = result[(r["kind"], int(r["us"], 16))]
-                if r["status"] == "lib" and r["tu"]:
-                    continue  # owner known from library source
+                if r["status"] == "lib" and r["tu"] or r["tu"] in rsp_tus:
+                    continue  # owner known from library source / the microcode layout
                 if basis in ("ref", "inside"):
                     new = t
                 elif basis == "edge" and r["tu"] in nb:

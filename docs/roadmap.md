@@ -23,7 +23,10 @@ readable C, then byte-matching C. Every step keeps all four versions building by
 - [x] string → function inventory (`tools/string_xref.py`, `research/strings/`)
 - [x] resource archive format, size field, terminator, cross-version diff (`tools/rsc.py`)
 - [x] audio: four libmus banks + 18 sequences located from code/data, split per piece
-- [ ] decode resource types (`MOJO`, `01030000`, …) and `bankN_tbl`; identify p1999's extra banks
+- [x] decode resource types (`docs/resources.md`, `tools/rsc.py types`): models, SKA animations,
+  MOJO levels, texture banks, dialog, images, TLUTs; `bankN_tbl` = libmus fx banks
+- [ ] p1999's extra banks: nine single-sample banks located and described, content and purpose
+  unknown (no code references); consumers of the `raw`/`strings` resources not traced
 - [x] map `.rodata`/`.data`/`.bss` labels across versions (`tools/data_map.py`): all 3,707 us
   labels named once in the atlas; 3,701–3,707 paired per version, version-only labels tagged
   (`D_pal_…`); every data label in every version now comes from the atlas
@@ -113,7 +116,8 @@ Tools: `tools/tu_scan.py` (per-gap evidence, `research/tu/<block>_text.tsv`),
   rest are `INCLUDE_RODATA` stubs placed by `tools/gen_c.py`); `hasm` TUs `.rodata`/`.data`;
   other `.data` stays generated asm (`data`) until written in C. 15 object starts before the
   first referenced label got atlas rows (notes "object start ...")
-- [ ] per-ucode split of RSP text/data
+- [x] per-ucode split of RSP text/data: six microcodes, `textbin` + `databin` each
+  (`docs/rom_layout.md`); `.data` owners of `rsp/` TUs are kept by `tu_owner.py`
 - [ ] record TUs added/dropped/moved per version in `atlas/tus.csv`
 
 ## 5. Decompilation and atlas building

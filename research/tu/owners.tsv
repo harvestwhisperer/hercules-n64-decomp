@@ -2358,8 +2358,12 @@ us_vram	name	section	tu	basis	referenced_by
 800B8186	D_800B8186	data	src/game/tu_7A8B0	ref	src/game/tu_7A8B0
 800B8187	D_800B8187	data	src/game/tu_7A8B0	ref	src/game/tu_7A8B0
 800B8194	D_800B8194	data	src/game/tu_7A8B0	ref	src/game/tu_7A8B0
-800B8DB0	D_800B8DB0	data	lib/libmus/src/player	edge	
-800B95E0	D_800B95E0	data	lib/libmus/src/player	conflict	lib/libmus/src/aud_thread
+800B81B0	gspF3DEX_fifoDataStart	data	rsp/gspF3DEX_fifo	rsp	
+800B89A0	gspF3DEX2_Rej_fifoDataStart	data	rsp/gspF3DEX2_Rej_fifo	rsp	
+800B8DB0	gspF3DEX2_fifoDataStart	data	rsp/gspF3DEX2_fifo	rsp	
+800B91D0	gspF3DLX2_Rej_fifoDataStart	data	rsp/gspF3DLX2_Rej_fifo	rsp	
+800B95E0	aspMainDataStart	data	rsp/aspMain	rsp	lib/libmus/src/aud_thread
+800B98B0	gspF3DLP_Rej_fifoDataStart	data	rsp/gspF3DLP_Rej_fifo	rsp	
 800BA0B0	jumptable	data	lib/libmus/src/player	ref	lib/libmus/src/player
 800BA170	SmallRoomParams	data	lib/libmus/src/player_fx	edge	
 800BA1D8	BigRoomParams	data	lib/libmus/src/player_fx	ref	lib/libmus/src/player_fx
@@ -2888,18 +2892,9 @@ us_vram	name	section	tu	basis	referenced_by
 800C81C4	D_800C81C4	bss	src/game/memory	ref	src/game/memory
 800C81C8	D_800C81C8	bss	src/game/memory	ref	src/game/memory src/game/tu_13540 src/game/tu_1FCA0
 800C81D0	D_800C81D0	bss	src/game/memory	conflict	src/game/tu_13540 src/game/tu_1FCA0
-800C81D2	D_800C81D2	bss	src/game/memory	conflict	src/game/tu_13540 src/game/tu_1FCA0
-800C81D4	D_800C81D4	bss	src/game/memory	conflict	src/game/tu_13540 src/game/tu_1FCA0
-800C81D8	D_800C81D8	bss	src/game/memory	conflict	src/game/tu_13540 src/game/tu_1FCA0
-800C81DA	D_800C81DA	bss	src/game/memory	conflict	src/game/tu_13540 src/game/tu_1FCA0
-800C81DC	D_800C81DC	bss	src/game/memory	conflict	src/game/tu_13540 src/game/tu_1FCA0
-800C81DD	D_800C81DD	bss	src/game/memory	conflict	src/game/tu_13540 src/game/tu_1FCA0
-800C81DE	D_800C81DE	bss	src/game/memory	conflict	src/game/tu_13540 src/game/tu_1FCA0
-800C81DF	D_800C81DF	bss	src/game/memory	conflict	src/game/tu_13540 src/game/tu_1FCA0
 800CC1D0	D_800CC1D0	bss	src/game/memory	ref	src/game/memory src/game/tu_19450
 800CC1D4	D_800CC1D4	bss	src/game/memory	ref	src/game/memory
 800CC1E0	D_800CC1E0	bss	src/game/memory	ref	src/game/memory src/game/tu_19450
-800CC1E4	D_800CC1E4	bss	src/game/memory	ref	src/game/memory
 800CC1E8	D_800CC1E8	bss	src/game/memory	ref	src/game/memory src/game/tu_13540 src/game/tu_1FCA0
 800CC1EC	D_800CC1EC	bss	src/game/memory	ref	src/game/memory
 800CC1F0	D_800CC1F0	bss	src/game/memory	ref	src/game/memory

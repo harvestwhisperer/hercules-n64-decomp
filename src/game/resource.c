@@ -2,9 +2,9 @@
 
 INCLUDE_ASM("src/game/resource", func_8001ABA0);
 
-INCLUDE_ASM("src/game/resource", func_8001ABE0);
+INCLUDE_ASM("src/game/resource", Resource_LoadModel);
 
-INCLUDE_ASM("src/game/resource", func_8001AC0C);
+INCLUDE_ASM("src/game/resource", Resource_LoadSka);
 
 INCLUDE_ASM("src/game/resource", func_8001AC64);
 
@@ -24,7 +24,7 @@ INCLUDE_ASM("src/game/resource", func_8001AE34);
 
 INCLUDE_ASM("src/game/resource", func_8001AEA0);
 
-INCLUDE_ASM("src/game/resource", func_8001AEE4);
+INCLUDE_ASM("src/game/resource", Resource_Load);
 
 INCLUDE_ASM("src/game/resource", func_8001AF34);
 
@@ -54,6 +54,6 @@ INCLUDE_ASM("src/game/resource", func_8001B5A4);
 
 INCLUDE_ASM("src/game/resource", func_8001B828);
 
-INCLUDE_ASM("src/game/resource", func_8001BB70);
+INCLUDE_ASM("src/game/resource", TexBank_Set);
 
-INCLUDE_ASM("src/game/resource", func_8001BBBC);
+INCLUDE_ASM("src/game/resource", TexBank_Get);

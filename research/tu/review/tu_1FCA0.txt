@@ -2,7 +2,7 @@
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | Text_SetFont | 8001F0A0 | 0xE8 | - | - | dialog:1 level:1 pause:3 save:12 tu_0A450:1 tu_19450:1 tu_272F0:1 | func_8001F304 | tu_19450 | 1 | Bad fontid:%d\n
 ? ro ok | Text_Puts | 8001F188 | 0x4C | - | - | dialog:1 level:2 save:1 tu_0A450:1 tu_19450:1 | - | - | 0 | -
-no | func_8001F1D4 | 8001F1D4 | 0x48 | - | func_8001F21C func_8001F254 func_8001F28C func_80020FD0 func_80021B0C | dialog:1 level:2 save:11 tu_13540:8 tu_3E260:2 | - | - | 0 | -
+no | func_8001F1D4 | 8001F1D4 | 0x48 | - | func_8001F21C func_8001F254 func_8001F28C DrawImageCI8 DrawImage | dialog:1 level:2 save:11 tu_13540:8 tu_3E260:2 | - | - | 0 | -
 no | func_8001F21C | 8001F21C | 0x38 | - | - | pause:1 save:2 | func_8001F1D4 | - | 0 | -
 no | func_8001F254 | 8001F254 | 0x38 | - | - | fade:1 | func_8001F1D4 | - | 0 | -
 no | func_8001F28C | 8001F28C | 0x38 | - | func_8001FB88 | pause:2 tu_0A450:1 tu_19450:1 | func_8001F1D4 | - | 0 | -
@@ -21,8 +21,8 @@ no | func_80020638 | 80020638 | 0x48 | - | - | level:1 | - | - | 0 | -
 open ro ok | func_80020680 | 80020680 | 0x48 | - | - | - | - | - | 0 | -
 no | func_800206C8 | 800206C8 | 0x444 | - | - | dialog:1 save:13 tu_0A450:1 | - | tu_17620 tu_23C40 | 0 | -
 no | func_80020B0C | 80020B0C | 0x4C4 | - | - | tu_0A450:1 | - | tu_17620 tu_23C40 | 2 | -
-open ro ALIGN us | func_80020FD0 | 80020FD0 | 0x4A0 | - | - | level:2 pause:3 | func_8001F1D4 | tu_17620 tu_23C40 | 0 | -
+open ro ALIGN us | DrawImageCI8 | 80020FD0 | 0x4A0 | - | - | level:2 pause:3 | func_8001F1D4 | tu_17620 tu_23C40 | 0 | -
 open ro ALIGN us | func_80021470 | 80021470 | 0x69C | - | - | dialog:1 tu_0A450:3 | - | tu_17620 tu_23C40 | 0 | -
-no | func_80021B0C | 80021B0C | 0x6B8 | - | - | level:1 pause:1 tu_0A450:1 | func_8001F1D4 | tu_17620 tu_23C40 | 0 | -
+no | DrawImage | 80021B0C | 0x6B8 | - | - | level:1 pause:1 tu_0A450:1 | func_8001F1D4 | tu_17620 tu_23C40 | 0 | -
 ? ro ALIGN us | Draw3DSpriteTex32x32x32Max | 800221C4 | 0xA98 | - | - | tu_7A8B0:6 | - | matrix memory resource tu_13540 tu_19450 tu_23C40 tu_304C0 vecmath | 4 | Draw3DSpriteTex32x32x32Max() no more vtxs. Used:
 no | func_80022C5C | 80022C5C | 0x3E4 | - | - | level:1 | - | tu_17620 tu_23C40 | 0 | -

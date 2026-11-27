@@ -8,7 +8,7 @@ INCLUDE_ASM("src/game/dialog", func_8006334C);
 
 INCLUDE_RODATA("src/game/dialog", D_80004CC0);
 
-INCLUDE_ASM("src/game/dialog", func_800633E4);
+INCLUDE_ASM("src/game/dialog", Dialog_LoadByName);
 
 INCLUDE_ASM("src/game/dialog", ChainDialog);
 
@@ -36,7 +36,7 @@ INCLUDE_ASM("src/game/dialog", func_80065268);
 
 INCLUDE_ASM("src/game/dialog", func_80065504);
 
-INCLUDE_ASM("src/game/dialog", func_80065604);
+INCLUDE_ASM("src/game/dialog", Dialog_Relocate);
 
 INCLUDE_ASM("src/game/dialog", func_800657D0);
 

@@ -76,7 +76,7 @@ src/game/tu_66480 func_80065880 candidate pad; level trigger list (add/poll/rese
 
 These three TUs are per-level "stage" modules with the same function layout. All three have the
 `DLOBJ_%s_%d` and `Camera index: %d referes to invalid path.\n` strings. Each starts with a
-resource-load function (`func_8001ABE0(level, archive)`): tu_66C50 loads levels 3/4, tu_6BA50
+resource-load function (`Resource_LoadModel(level, archive)`): tu_66C50 loads levels 3/4, tu_6BA50
 levels 1/2, tu_72FD0 level 5. tu_0A450's `func_80009F54`/`func_8000C1B4` dispatch to the three
 init functions side by side. Matched functions (opcode similarity in parentheses):
 

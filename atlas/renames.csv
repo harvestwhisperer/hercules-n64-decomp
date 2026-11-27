@@ -470,3 +470,15 @@ date,old,new,reason
 2026-11-26,D_80184FA1,cmdoutptr,library .bss: cmdoutptr in lib/libultra/src/rmon/rmonmain
 2026-11-26,D_80184FA4,state,library .bss: state in lib/libultra/src/rmon/rmonmain
 2026-11-26,D_80184FA8,inPointer,library .bss: inPointer in lib/libultra/src/rmon/rmonmain
+2026-11-27,D_800B8DB0,gspF3DEX2_fifoDataStart,"libultra F3DEX2 fifo data; string F3DEX fifo 2.06, paired with its text in the gfx task table"
+2026-11-27,D_800B95E0,aspMainDataStart,libultra audio ucode data; passed by libmus __MusIntThreadProcess with aspMainTextStart
+2026-11-27,func_8001AEE4,Resource_Load,loads an archive entry on demand (callers pass resource IDs; docs/resources.md)
+2026-11-27,func_8001ABE0,Resource_LoadModel,every constant-ID call site passes an RSP model entry
+2026-11-27,func_8001AC0C,Resource_LoadSka,every call site passes a SKA animation entry
+2026-11-27,func_8001BB70,TexBank_Set,"loads a texture bank entry (MOJO chunk 0x13, gLevelTable)"
+2026-11-27,func_8001BBBC,TexBank_Get,returns an entry of the current texture bank (model texture indices)
+2026-11-27,func_8005F0C4,Mojo_LoadLevel,"parses MOJO level chunks; spawns actors, loads models and textures"
+2026-11-27,func_800633E4,Dialog_LoadByName,looks up the dialog prefix (Unknown dialog prefix:%s) and loads base + language
+2026-11-27,func_80065604,Dialog_Relocate,relocates a loaded dialog resource
+2026-11-27,func_80020FD0,DrawImageCI8,draws CI8 texels with a 256-colour TLUT
+2026-11-27,func_80021B0C,DrawImage,"draws an image resource (16-byte header w, h, bpp)"

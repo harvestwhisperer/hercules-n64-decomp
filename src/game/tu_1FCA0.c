@@ -42,11 +42,11 @@ INCLUDE_ASM("src/game/tu_1FCA0", func_800206C8);
 
 INCLUDE_ASM("src/game/tu_1FCA0", func_80020B0C);
 
-INCLUDE_ASM("src/game/tu_1FCA0", func_80020FD0);
+INCLUDE_ASM("src/game/tu_1FCA0", DrawImageCI8);
 
 INCLUDE_ASM("src/game/tu_1FCA0", func_80021470);
 
-INCLUDE_ASM("src/game/tu_1FCA0", func_80021B0C);
+INCLUDE_ASM("src/game/tu_1FCA0", DrawImage);
 
 INCLUDE_ASM("src/game/tu_1FCA0", Draw3DSpriteTex32x32x32Max);
 

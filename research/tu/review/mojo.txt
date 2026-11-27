@@ -1,9 +1,9 @@
 # src/game/mojo  us 5EF90-63160  7 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
-START | func_8005E390 | 8005E390 | 0x36C | - | func_8005F0C4 | - | - | tu_13540 tu_17620 tu_18AA0 | 1 | -
-no | func_8005E6FC | 8005E6FC | 0x284 | - | func_8005F0C4 | level:1 | - | tu_18AA0 | 1 | -
-open ro ALIGN us | func_8005E980 | 8005E980 | 0x744 | - | func_8005F0C4 | - | - | audio level npc tu_0A450 tu_13540 tu_18AA0 tu_19450 tu_304C0 tu_3E260 tu_7A8B0 | 14 | Undefined type in mojo!\n
-no | func_8005F0C4 | 8005F0C4 | 0x1904 | - | - | tu_0A450:1 | actor_spawn actor_type_load func_8005E390 func_8005E6FC func_8005E980 func_800621A0 | audio level npc random resource tu_0A450 tu_13540 tu_17620 tu_18AA0 tu_19450 tu_272F0 tu_304C0 tu_3E260 tu_66480 tu_7A8B0 | 12 | Too many warpin points.  Max %d.\n || Too many GENOBJ cameras:%d\n || Too many shadows. Max %d\n
-? ro ALIGN us | actor_type_load | 800609C8 | 0x10F8 | - | func_8005F0C4 | level:2 | - | ares resource tu_3E260 | 3 | -
-? ro ok | actor_spawn | 80061AC0 | 0x6E0 | - | func_8005F0C4 | ares:1 level:1 tu_304C0:1 | - | ares braxis minotaur npc random tu_0A450 tu_46700 tu_4A0E0 tu_525B0 tu_54760 tu_56610 tu_84A90 tu_85C10 | 1 | -
-open ro ALIGN us | func_800621A0 | 800621A0 | 0x3C0 | - | func_8005F0C4 | ares:1 tu_304C0:1 | - | - | 1 | -
+START | func_8005E390 | 8005E390 | 0x36C | - | Mojo_LoadLevel | - | - | tu_13540 tu_17620 tu_18AA0 | 1 | -
+no | func_8005E6FC | 8005E6FC | 0x284 | - | Mojo_LoadLevel | level:1 | - | tu_18AA0 | 1 | -
+open ro ALIGN us | func_8005E980 | 8005E980 | 0x744 | - | Mojo_LoadLevel | - | - | audio level npc tu_0A450 tu_13540 tu_18AA0 tu_19450 tu_304C0 tu_3E260 tu_7A8B0 | 14 | Undefined type in mojo!\n
+no | Mojo_LoadLevel | 8005F0C4 | 0x1904 | - | - | tu_0A450:1 | actor_spawn actor_type_load func_8005E390 func_8005E6FC func_8005E980 func_800621A0 | audio level npc random resource tu_0A450 tu_13540 tu_17620 tu_18AA0 tu_19450 tu_272F0 tu_304C0 tu_3E260 tu_66480 tu_7A8B0 | 12 | Too many warpin points.  Max %d.\n || Too many GENOBJ cameras:%d\n || Too many shadows. Max %d\n
+? ro ALIGN us | actor_type_load | 800609C8 | 0x10F8 | - | Mojo_LoadLevel | level:2 | - | ares resource tu_3E260 | 3 | -
+? ro ok | actor_spawn | 80061AC0 | 0x6E0 | - | Mojo_LoadLevel | ares:1 level:1 tu_304C0:1 | - | ares braxis minotaur npc random tu_0A450 tu_46700 tu_4A0E0 tu_525B0 tu_54760 tu_56610 tu_84A90 tu_85C10 | 1 | -
+open ro ALIGN us | func_800621A0 | 800621A0 | 0x3C0 | - | Mojo_LoadLevel | ares:1 tu_304C0:1 | - | - | 1 | -

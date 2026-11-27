@@ -36,7 +36,8 @@ tools/atlas/atlas.py reconcile              re-apply all journaled renames (fixe
 Columns: `name,kind,us,p1999,p2000,pal,size,tu,scope,status,notes`
 
 - **name** — unique across the whole project. One row per function/global *across versions*.
-- **kind** — `func`, `data`, `rodata`, `bss`, or `const`: an address that code builds with
+- **kind** — `func`, `text` (a non-function label in `.text`: the start of an RSP microcode
+  `textbin`), `data`, `rodata`, `bss`, or `const`: an address that code builds with
   `%hi/%lo` but uses as a plain number (e.g. a cache-loop bound). `gen` emits it with
   `ignore:true`, so splat never makes a label there. Name: `addr_<vram>`.
 - **us / p1999 / p2000 / pal** — vram in hex without `0x`; blank = absent in that version (dropped or added).

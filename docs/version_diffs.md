@@ -22,7 +22,7 @@ libultra's `spsetpc` at a different position (see below).
 The same 16 functions load resource IDs that are 2 lower in both prototypes (e.g. `0x808` → `0x80A`),
 matching the two extra entries in the retail resource archive: `func_800099A8`, `func_8000CAC8`,
 `func_8000CBF8`, `func_8002736C`, `Level_SetupEnvironment`, `func_80037EA4`, `func_8003B684`,
-`FrontEnd_Init`, `func_8005F0C4`, `actor_type_load`, `func_8007711C`, `func_8007A19C`,
+`FrontEnd_Init`, `Mojo_LoadLevel`, `actor_type_load`, `func_8007711C`, `func_8007A19C`,
 `func_8007A510`, `func_8007CE1C`, `func_8007DA5C`, `func_8007DBE4`.
 
 ## Data (p1999, p2000 → us)
@@ -76,7 +76,7 @@ Reproduce with `tools/version_map.py pal` (`research/version_map/us_pal.tsv`) an
   (no padding before the first; it is not 16-aligned), so PAL adds code to an existing TU.
 - Changed (22): boot path `boot`, `idle`, `prenmi_proc`, `mainproc`;
   `func_8000AA30`, `func_800269B8`, `func_800289F0`, `FrontEnd_Update`, `func_8003A6F4`,
-  `func_8003B684`, `func_8005B134`, `func_800633E4`, `DisplayDialog`, `func_8006580C`,
+  `func_8003B684`, `func_8005B134`, `Dialog_LoadByName`, `DisplayDialog`, `func_8006580C`,
   `func_8006F578`; a cluster `func_80076CC8`–`func_80079A88` (7 functions, mostly larger in PAL).
   Not yet characterized.
 - Immediates only (57): not yet characterized (resource IDs differ after the archive changes).

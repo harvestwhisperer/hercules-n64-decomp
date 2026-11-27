@@ -1,0 +1,2196 @@
+index	size	type	name	detail
+0	E0	model	object #ALPSI10	flags=0 vtx=4 n08=23 nodes=0 tex=1
+1	E0	model	object #ALPSIU0	flags=0 vtx=4 n08=23 nodes=0 tex=1
+2	E0	model	object #ALPSIU1	flags=0 vtx=4 n08=23 nodes=0 tex=1
+3	E0	model	object #ALPSIU2	flags=0 vtx=4 n08=23 nodes=0 tex=1
+4	E0	model	object #ALPSIU3	flags=0 vtx=4 n08=23 nodes=0 tex=1
+5	E0	model	object #ALPSIU4	flags=0 vtx=4 n08=23 nodes=0 tex=1
+6	E0	model	object #ALPSIU5	flags=0 vtx=4 n08=23 nodes=0 tex=1
+7	E0	model	object #ALPSIU6	flags=0 vtx=4 n08=23 nodes=0 tex=1
+8	E0	model	object #ALPSIU7	flags=0 vtx=4 n08=23 nodes=0 tex=1
+9	E0	model	object #ALPSIU8	flags=0 vtx=4 n08=23 nodes=0 tex=1
+10	E0	model	object #ALPSIU9	flags=0 vtx=4 n08=23 nodes=0 tex=1
+11	E0	model	object #AMBBX20	flags=0 vtx=4 n08=23 nodes=0 tex=1
+12	E0	model	object #AMBBX21	flags=0 vtx=4 n08=23 nodes=0 tex=1
+13	E0	model	object #AMBBX22	flags=0 vtx=4 n08=23 nodes=0 tex=1
+14	E0	model	object #AMBBX23	flags=0 vtx=4 n08=23 nodes=0 tex=1
+15	E0	model	object #AMBBX24	flags=0 vtx=4 n08=23 nodes=0 tex=1
+16	E0	model	object #AMBBX25	flags=0 vtx=4 n08=23 nodes=0 tex=1
+17	E0	model	object #AMBBX26	flags=0 vtx=4 n08=23 nodes=0 tex=1
+18	E0	model	object #AMBBX27	flags=0 vtx=4 n08=23 nodes=0 tex=1
+19	E0	model	object #AMBBX28	flags=0 vtx=4 n08=23 nodes=0 tex=1
+20	E0	model	object #FOCBX10	flags=0 vtx=4 n08=23 nodes=0 tex=1
+21	E0	model	object #FOCBX11	flags=0 vtx=4 n08=23 nodes=0 tex=1
+22	F6	model	object #FOCBX12	flags=0 vtx=5 n08=24 nodes=0 tex=1
+23	10A	model	object #FOCBX13	flags=0 vtx=6 n08=24 nodes=0 tex=1
+24	E0	model	object #FOCBX14	flags=0 vtx=4 n08=23 nodes=0 tex=1
+25	E0	model	object #NESPA1	flags=0 vtx=4 n08=23 nodes=0 tex=1
+26	E0	model	object #NESPA10	flags=0 vtx=4 n08=23 nodes=0 tex=1
+27	E0	model	object #NESPA2	flags=0 vtx=4 n08=23 nodes=0 tex=1
+28	E0	model	object #NESPA3	flags=0 vtx=4 n08=23 nodes=0 tex=1
+29	E0	model	object #NESPA4	flags=0 vtx=4 n08=23 nodes=0 tex=1
+30	E0	model	object #NESPA5	flags=0 vtx=4 n08=23 nodes=0 tex=1
+31	E0	model	object #NESPA6	flags=0 vtx=4 n08=23 nodes=0 tex=1
+32	E0	model	object #NESPA7	flags=0 vtx=4 n08=23 nodes=0 tex=1
+33	E0	model	object #NESPA8	flags=0 vtx=4 n08=23 nodes=0 tex=1
+34	E0	model	object #NESPA9	flags=0 vtx=4 n08=23 nodes=0 tex=1
+35	E0	model	object #RDBBX20	flags=0 vtx=4 n08=23 nodes=0 tex=1
+36	E0	model	object #RDBBX21	flags=0 vtx=4 n08=23 nodes=0 tex=1
+37	10A	model	object #RDBBX22	flags=0 vtx=6 n08=24 nodes=0 tex=1
+38	E0	model	object #RDBBX23	flags=0 vtx=4 n08=23 nodes=0 tex=1
+39	E0	model	object #RDBBX24	flags=0 vtx=4 n08=23 nodes=0 tex=1
+40	E0	model	object #RUINS20	flags=0 vtx=4 n08=23 nodes=0 tex=1
+41	E0	model	object #RUINS21	flags=0 vtx=4 n08=23 nodes=0 tex=1
+42	E0	model	object #RUINS22	flags=0 vtx=4 n08=23 nodes=0 tex=1
+43	E0	model	object #RUINS23	flags=0 vtx=4 n08=23 nodes=0 tex=1
+44	E0	model	object #RUINS24	flags=0 vtx=4 n08=23 nodes=0 tex=1
+45	E0	model	object #RUINS25	flags=0 vtx=4 n08=23 nodes=0 tex=1
+46	E0	model	object #RUINS26	flags=0 vtx=4 n08=23 nodes=0 tex=1
+47	E0	model	object #RUINS27	flags=0 vtx=4 n08=23 nodes=0 tex=1
+48	E0	model	object #RUINS28	flags=0 vtx=4 n08=23 nodes=0 tex=1
+49	E0	model	object #RUINS29	flags=0 vtx=4 n08=23 nodes=0 tex=1
+50	E0	model	object #RUINS30	flags=0 vtx=4 n08=23 nodes=0 tex=1
+51	E0	model	object #RUINS31	flags=0 vtx=4 n08=23 nodes=0 tex=1
+52	E0	model	object #RUINS32	flags=0 vtx=4 n08=23 nodes=0 tex=1
+53	E0	model	object #RUINS33	flags=0 vtx=4 n08=23 nodes=0 tex=1
+54	E0	model	object #RUINS34	flags=0 vtx=4 n08=23 nodes=0 tex=1
+55	E0	model	object #RUINS35	flags=0 vtx=4 n08=23 nodes=0 tex=1
+56	E0	model	object #RUINS36	flags=0 vtx=4 n08=23 nodes=0 tex=1
+57	E0	model	object #RUINS37	flags=0 vtx=4 n08=23 nodes=0 tex=1
+58	E0	model	object #RUINS38	flags=0 vtx=4 n08=23 nodes=0 tex=1
+59	C0	model	object #SEBBX12	flags=0 vtx=4 n08=23 nodes=0 tex=1
+60	C0	model	object #SEBBX13	flags=0 vtx=4 n08=23 nodes=0 tex=1
+61	C0	model	object #SEBBX14	flags=0 vtx=4 n08=23 nodes=0 tex=1
+62	C0	model	object #SEBBX15	flags=0 vtx=4 n08=23 nodes=0 tex=1
+63	C0	model	object #SEBBX16	flags=0 vtx=4 n08=23 nodes=0 tex=1
+64	C0	model	object #SEBBX17	flags=0 vtx=4 n08=23 nodes=0 tex=1
+65	E0	model	object #TRBBX10	flags=0 vtx=4 n08=23 nodes=0 tex=1
+66	E0	model	object #TRBBX11	flags=0 vtx=4 n08=23 nodes=0 tex=1
+67	E0	model	object #TRBBX12	flags=0 vtx=4 n08=23 nodes=0 tex=1
+68	E0	model	object #TRBBX13	flags=0 vtx=4 n08=23 nodes=0 tex=1
+69	E0	model	object #TRBBX14	flags=0 vtx=4 n08=23 nodes=0 tex=1
+70	E0	model	object #TRBBX15	flags=0 vtx=4 n08=23 nodes=0 tex=1
+71	E0	model	object #TRBBX16	flags=0 vtx=4 n08=23 nodes=0 tex=1
+72	644	model	object $ALDETH	flags=0 vtx=8 n08=25 nodes=0 tex=1
+73	10A	model	object $BRAXIS0	flags=0 vtx=6 n08=24 nodes=0 tex=1
+74	10A	model	object $BRAXIS1	flags=0 vtx=6 n08=24 nodes=0 tex=1
+75	10A	model	object $BRAXIS2	flags=0 vtx=6 n08=24 nodes=0 tex=1
+76	10A	model	object $BRAXIS3	flags=0 vtx=6 n08=24 nodes=0 tex=1
+77	1FE	model	object $FORGE1	flags=0 vtx=17 n08=34 nodes=0 tex=1
+78	C0	model	object $GIDETH1	flags=0 vtx=4 n08=23 nodes=0 tex=1
+79	C0	model	object $GIDETH2	flags=0 vtx=4 n08=23 nodes=0 tex=1
+80	114	model	object $GLDETH	flags=0 vtx=8 n08=25 nodes=0 tex=1
+81	63E	model	object $GRDETH	flags=0 vtx=9 n08=26 nodes=0 tex=1
+82	5D0	model	object $GRHURT1	flags=0 vtx=4 n08=23 nodes=0 tex=1
+83	5D0	model	object $GRHURT2	flags=0 vtx=4 n08=23 nodes=0 tex=1
+84	5D0	model	object $GRHURT3	flags=0 vtx=4 n08=23 nodes=0 tex=1
+85	5D0	model	object $GRHURT4	flags=0 vtx=4 n08=23 nodes=0 tex=1
+86	C0	model	object $LBDETH1	flags=0 vtx=4 n08=23 nodes=0 tex=1
+87	19E	model	object $MNEMLAI	flags=0 vtx=13 n08=29 nodes=0 tex=1
+88	182	model	object $MNLAVA	flags=0 vtx=13 n08=28 nodes=0 tex=1
+89	14A	model	object $OLYMPU1	flags=0 vtx=9 n08=26 nodes=0 tex=1
+90	134	model	object $OLYMPU2	flags=0 vtx=8 n08=25 nodes=0 tex=1
+91	1F2	model	object $OLYMPU3	flags=0 vtx=17 n08=30 nodes=0 tex=1
+92	14A	model	object $OLYMPU4	flags=0 vtx=9 n08=26 nodes=0 tex=1
+93	188	model	object $OLYMPU5	flags=0 vtx=12 n08=27 nodes=0 tex=1
+94	216	model	object $OLYMPU6	flags=0 vtx=19 n08=30 nodes=0 tex=1
+95	188	model	object $OLYMPU7	flags=0 vtx=12 n08=27 nodes=0 tex=1
+96	14A	model	object $OLYMPU9	flags=0 vtx=9 n08=26 nodes=0 tex=1
+97	9C2	model	object $SMDETH	flags=0 vtx=77 n08=128 nodes=0 tex=1
+98	17E	model	object $SPDETH1	flags=0 vtx=13 n08=28 nodes=0 tex=1
+99	1A8	model	object $SPDETH2	flags=0 vtx=15 n08=29 nodes=0 tex=1
+100	114	model	object $SPDETH3	flags=0 vtx=8 n08=25 nodes=0 tex=1
+101	E0	model	object 'SMP0	flags=0 vtx=4 n08=23 nodes=0 tex=1
+102	E0	model	object 'SMP1	flags=0 vtx=4 n08=23 nodes=0 tex=1
+103	D56	model	object )ALCHAND	flags=0 vtx=108 n08=220 nodes=0 tex=4
+104	14CE	model	object )ALGONG0	flags=0 vtx=38 n08=138 nodes=0 tex=4
+105	14CE	model	object )ALGONG1	flags=0 vtx=38 n08=138 nodes=0 tex=4
+106	14CE	model	object )ALGONG2	flags=0 vtx=38 n08=138 nodes=0 tex=4
+107	622	model	object )ALMIR1	flags=0 vtx=32 n08=158 nodes=0 tex=4
+108	622	model	object )ALMIR2	flags=0 vtx=32 n08=158 nodes=0 tex=4
+109	708	model	object )ALPIT	flags=0 vtx=56 n08=146 nodes=0 tex=4
+110	6C8	model	object )ALSIGN	flags=0 vtx=38 n08=196 nodes=0 tex=6
+111	1326	model	object )ALTHRON	flags=0 vtx=180 n08=402 nodes=0 tex=13
+112	12F4	model	object )ALTRANS	flags=0 vtx=175 n08=395 nodes=0 tex=12
+113	1B70	model	object )ALTRNS1	flags=0 vtx=220 n08=437 nodes=0 tex=7
+114	DB4	model	object )ALTRNS2	flags=0 vtx=99 n08=256 nodes=0 tex=5
+115	6E2	model	object )AMTRNS1	flags=0 vtx=56 n08=143 nodes=0 tex=3
+116	172	model	object )AMTRNS2	flags=0 vtx=12 n08=28 nodes=0 tex=1
+117	E22	model	object )APWAG1	flags=0 vtx=107 n08=251 nodes=0 tex=5
+118	1F2C	model	object )CAVE	flags=0 vtx=311 n08=400 nodes=0 tex=7
+119	3EDE	model	object )CHEST	flags=5 vtx=50 n08=215 nodes=2 tex=7
+120	17C6	model	object )F-LADDR	flags=0 vtx=206 n08=343 nodes=0 tex=5
+121	786	model	object )FASIGN1	flags=0 vtx=68 n08=173 nodes=0 tex=6
+122	76A	model	object )FGSWD	flags=0 vtx=76 n08=162 nodes=0 tex=6
+123	1E48	model	object )FOTENT1	flags=0 vtx=29 n08=160 nodes=0 tex=5
+124	1E48	model	object )FOTENT2	flags=0 vtx=29 n08=160 nodes=0 tex=5
+125	418	model	object )FOTREE1	flags=0 vtx=25 n08=139 nodes=0 tex=5
+126	43A	model	object )FOTREE2	flags=0 vtx=25 n08=141 nodes=0 tex=5
+127	418	model	object )FOTREE3	flags=0 vtx=25 n08=139 nodes=0 tex=5
+128	366	model	object )FOVINE1	flags=0 vtx=32 n08=46 nodes=0 tex=1
+129	1EE	model	object )FOVINE2	flags=0 vtx=16 n08=34 nodes=0 tex=1
+130	A66	model	object )F[BRIG2	flags=0 vtx=99 n08=130 nodes=0 tex=2
+131	19E6	model	object )F_ATRNS	flags=0 vtx=251 n08=330 nodes=0 tex=5
+132	86E	model	object )F_DIRT2	flags=0 vtx=92 n08=112 nodes=0 tex=3
+133	508	model	object )F_DIRT5	flags=0 vtx=47 n08=96 nodes=0 tex=3
+134	3D7C	model	object )GIMAZ1	flags=0 vtx=529 n08=816 nodes=0 tex=9
+135	96E	model	object )GIMAZ2	flags=0 vtx=72 n08=194 nodes=0 tex=5
+136	64CC	model	object )GLROOM	flags=0 vtx=941 n08=1512 nodes=0 tex=30
+137	1CE	model	object )GRFACES	flags=0 vtx=16 n08=46 nodes=0 tex=2
+138	142	model	object )GSBLOCK	flags=0 vtx=10 n08=26 nodes=0 tex=1
+139	7FE	model	object )GSFNCE1	flags=0 vtx=56 n08=117 nodes=0 tex=1
+140	C5A	model	object )GSFNCE2	flags=0 vtx=96 n08=162 nodes=0 tex=1
+141	816	model	object )GSFNCE3	flags=0 vtx=62 n08=111 nodes=0 tex=1
+142	3A0	model	object )GSOUTR1	flags=0 vtx=30 n08=87 nodes=0 tex=3
+143	2E6	model	object )GSOUTR2	flags=0 vtx=25 n08=60 nodes=0 tex=2
+144	462	model	object )GSOUTR3	flags=0 vtx=39 n08=75 nodes=0 tex=2
+145	368	model	object )GSOUTR4	flags=0 vtx=30 n08=65 nodes=0 tex=2
+146	506	model	object )GSOUTR5	flags=0 vtx=45 n08=81 nodes=0 tex=2
+147	1CC	model	object )GSOUTR6	flags=0 vtx=15 n08=49 nodes=0 tex=2
+148	33C	model	object )GSOUTR7	flags=0 vtx=26 n08=83 nodes=0 tex=3
+149	3E6	model	object )GSTREE1	flags=0 vtx=24 n08=135 nodes=0 tex=5
+150	426	model	object )GSTREE2	flags=0 vtx=25 n08=139 nodes=0 tex=5
+151	3E6	model	object )GSTREE3	flags=0 vtx=24 n08=135 nodes=0 tex=5
+152	1DC6	model	object )LBSPIK1	flags=0 vtx=152 n08=299 nodes=0 tex=2
+153	1DC6	model	object )LBSPIK2	flags=0 vtx=152 n08=299 nodes=0 tex=2
+154	1DC6	model	object )LBSPIK3	flags=0 vtx=152 n08=299 nodes=0 tex=2
+155	CA	model	object )LBVENT1	flags=0 vtx=4 n08=24 nodes=0 tex=1
+156	CA	model	object )LBVENT2	flags=0 vtx=4 n08=24 nodes=0 tex=1
+157	CA	model	object )MNGATE	flags=0 vtx=4 n08=24 nodes=0 tex=1
+158	8F8	model	object )MNTOP	flags=0 vtx=61 n08=163 nodes=0 tex=3
+159	3F2	model	object )NSTRNS	flags=0 vtx=35 n08=89 nodes=0 tex=3
+160	6BC	model	object )OLTREE1	flags=0 vtx=52 n08=114 nodes=0 tex=2
+161	6BC	model	object )OLTREE2	flags=0 vtx=52 n08=114 nodes=0 tex=2
+162	13E	model	object )PTBLOK1	flags=0 vtx=10 n08=26 nodes=0 tex=1
+163	13E	model	object )PTBLOK2	flags=0 vtx=10 n08=26 nodes=0 tex=1
+164	FF4	model	object )PTBOAT1	flags=0 vtx=138 n08=341 nodes=0 tex=10
+165	27C	model	object )PTCHAN1	flags=0 vtx=14 n08=82 nodes=0 tex=3
+166	3CA	model	object )PTCHAN2	flags=0 vtx=26 n08=94 nodes=0 tex=3
+167	796	model	object )PTPALM1	flags=0 vtx=52 n08=195 nodes=0 tex=6
+168	348	model	object )PTROPES	flags=0 vtx=26 n08=83 nodes=0 tex=3
+169	8CE	model	object )R10ROOM	flags=0 vtx=72 n08=198 nodes=0 tex=6
+170	10BC	model	object )R11ROOM	flags=0 vtx=126 n08=388 nodes=0 tex=11
+171	8CE	model	object )R12ROOM	flags=0 vtx=72 n08=198 nodes=0 tex=6
+172	8CE	model	object )R13ROOM	flags=0 vtx=72 n08=198 nodes=0 tex=6
+173	8CE	model	object )R14ROOM	flags=0 vtx=72 n08=198 nodes=0 tex=6
+174	71AA	model	object )R18ROOM	flags=0 vtx=977 n08=1679 nodes=0 tex=26
+175	8CE	model	object )R20ROOM	flags=0 vtx=72 n08=198 nodes=0 tex=6
+176	8CE	model	object )R21ROOM	flags=0 vtx=72 n08=198 nodes=0 tex=6
+177	8CE	model	object )R22ROOM	flags=0 vtx=72 n08=198 nodes=0 tex=6
+178	8CE	model	object )R23ROOM	flags=0 vtx=72 n08=198 nodes=0 tex=6
+179	68A	model	object )R25ROOM	flags=0 vtx=56 n08=134 nodes=0 tex=4
+180	1F86	model	object )R2ROOM	flags=0 vtx=269 n08=652 nodes=0 tex=17
+181	582	model	object )R4ROOM	flags=0 vtx=38 n08=169 nodes=0 tex=6
+182	582	model	object )R5ROOM	flags=0 vtx=38 n08=169 nodes=0 tex=6
+183	582	model	object )R6ROOM	flags=0 vtx=38 n08=169 nodes=0 tex=6
+184	582	model	object )R7ROOM	flags=0 vtx=38 n08=169 nodes=0 tex=6
+185	8CE	model	object )R9ROOM	flags=0 vtx=72 n08=198 nodes=0 tex=6
+186	1498	model	object )RDTHRA5	flags=0 vtx=221 n08=249 nodes=0 tex=5
+187	404	model	object )RDTREE1	flags=0 vtx=26 n08=67 nodes=0 tex=1
+188	CF6	model	object )ROCKWAL	flags=0 vtx=74 n08=100 nodes=0 tex=2
+189	19B6	model	object )ROOM1	flags=0 vtx=239 n08=457 nodes=0 tex=11
+190	64A0	model	object )ROOM15	flags=0 vtx=882 n08=2050 nodes=0 tex=40
+191	7624	model	object )ROOM16	flags=0 vtx=969 n08=2330 nodes=0 tex=40
+192	6478	model	object )ROOM17	flags=0 vtx=805 n08=1780 nodes=0 tex=36
+193	7460	model	object )ROOM19	flags=0 vtx=933 n08=2340 nodes=0 tex=40
+194	4566	model	object )ROOM8	flags=0 vtx=568 n08=1220 nodes=0 tex=25
+195	9FA	model		flags=0 vtx=4 n08=24 nodes=0 tex=1
+196	9FA	model		flags=0 vtx=4 n08=24 nodes=0 tex=1
+197	9FA	model		flags=0 vtx=4 n08=24 nodes=0 tex=1
+198	9FA	model		flags=0 vtx=4 n08=24 nodes=0 tex=1
+199	5AA	model		flags=0 vtx=4 n08=24 nodes=0 tex=1
+200	5AA	model		flags=0 vtx=4 n08=24 nodes=0 tex=1
+201	5AA	model		flags=0 vtx=4 n08=24 nodes=0 tex=1
+202	5AA	model		flags=0 vtx=4 n08=24 nodes=0 tex=1
+203	8AA	model		flags=0 vtx=20 n08=68 nodes=0 tex=2
+204	8AA	model		flags=0 vtx=20 n08=68 nodes=0 tex=2
+205	906	model		flags=0 vtx=20 n08=76 nodes=0 tex=2
+206	290E	model		flags=0 vtx=60 n08=278 nodes=0 tex=7
+207	532	model	object )RUFENC1	flags=0 vtx=34 n08=116 nodes=0 tex=3
+208	A32	model	object )RUFENC2	flags=0 vtx=51 n08=187 nodes=0 tex=2
+209	95E	model	object )R[BRIG1	flags=0 vtx=56 n08=161 nodes=0 tex=2
+210	4DA	model	object )SMPTRE1	flags=0 vtx=40 n08=83 nodes=0 tex=2
+211	442	model	object )SMPTRE2	flags=0 vtx=32 n08=96 nodes=0 tex=3
+212	302	model	object )SMPTRE3	flags=0 vtx=24 n08=46 nodes=0 tex=1
+213	786	model	object )SSPALM1	flags=0 vtx=52 n08=195 nodes=0 tex=6
+214	29A	model	object )THFENC1	flags=0 vtx=18 n08=46 nodes=0 tex=1
+215	29A	model	object )THFENC2	flags=0 vtx=18 n08=46 nodes=0 tex=1
+216	29A	model	object )THFENC3	flags=0 vtx=18 n08=46 nodes=0 tex=1
+217	586	model	object )THMTBL5	flags=0 vtx=38 n08=136 nodes=0 tex=4
+218	586	model	object )THMTBL6	flags=0 vtx=38 n08=136 nodes=0 tex=4
+219	28C	model	object )THOBJ1	flags=0 vtx=16 n08=64 nodes=0 tex=2
+220	60E	model	object )THSIGN	flags=0 vtx=54 n08=124 nodes=0 tex=4
+221	40C	model	object )THTABL1	flags=0 vtx=21 n08=107 nodes=0 tex=3
+222	1BE2	model	object )THTBL04	flags=0 vtx=163 n08=500 nodes=0 tex=6
+223	586	model	object )THTBL07	flags=0 vtx=38 n08=136 nodes=0 tex=4
+224	586	model	object )THTBL08	flags=0 vtx=38 n08=136 nodes=0 tex=4
+225	E5A	model	object )THWAG2	flags=0 vtx=114 n08=248 nodes=0 tex=5
+226	E5A	model	object )THWAGN1	flags=0 vtx=114 n08=248 nodes=0 tex=5
+227	574	model	object )TRBOLDR	flags=0 vtx=51 n08=85 nodes=0 tex=2
+228	11E	model	object )TRCOLL	flags=0 vtx=8 n08=26 nodes=0 tex=1
+229	506	model	object )TRFENC1	flags=0 vtx=40 n08=121 nodes=0 tex=4
+230	91A	model	object )TRHOUS8	flags=0 vtx=77 n08=230 nodes=0 tex=8
+231	E4	model	object )TRRSID1	flags=0 vtx=5 n08=25 nodes=0 tex=1
+232	E4	model	object )TRRSID2	flags=0 vtx=5 n08=25 nodes=0 tex=1
+233	E4	model	object )TRRSID3	flags=0 vtx=5 n08=25 nodes=0 tex=1
+234	E4	model	object )TRRSID4	flags=0 vtx=5 n08=25 nodes=0 tex=1
+235	642	model	object )TRSIGN1	flags=0 vtx=54 n08=146 nodes=0 tex=5
+236	642	model	object )TRSIGN2	flags=0 vtx=54 n08=146 nodes=0 tex=5
+237	418	model	object )TRTREE1	flags=0 vtx=25 n08=139 nodes=0 tex=5
+238	BB2	model	object )TRWELL	flags=0 vtx=80 n08=284 nodes=0 tex=8
+239	2DE	model	object )T[BRIG1	flags=0 vtx=16 n08=87 nodes=0 tex=3
+240	436	model	object )T[BRIG2	flags=0 vtx=30 n08=133 nodes=0 tex=5
+241	404	model	object -A)TREE1	flags=0 vtx=26 n08=67 nodes=0 tex=1
+242	644	model	object -ALFIRE	flags=0 vtx=8 n08=25 nodes=0 tex=1
+243	47A	model	object -BRISLE2	flags=0 vtx=49 n08=47 nodes=0 tex=1
+244	CA	model	object -C)DVINE	flags=0 vtx=4 n08=24 nodes=0 tex=1
+245	186	model	object -C)LVINE	flags=0 vtx=10 n08=32 nodes=0 tex=1
+246	19A	model	object -F)PLNT1	flags=0 vtx=12 n08=32 nodes=0 tex=1
+247	5C0	model	object -F)TRM1	flags=0 vtx=49 n08=92 nodes=0 tex=2
+248	57A	model	object -F)TRM10	flags=0 vtx=42 n08=95 nodes=0 tex=2
+249	534	model	object -F)TRM2	flags=0 vtx=42 n08=89 nodes=0 tex=2
+250	C2A	model	object -F)TRM3	flags=0 vtx=114 n08=181 nodes=0 tex=4
+251	68E	model	object -F)TRM4	flags=0 vtx=61 n08=94 nodes=0 tex=2
+252	418	model	object -F)TRM5	flags=0 vtx=35 n08=74 nodes=0 tex=2
+253	7D2	model	object -F)TRM6	flags=0 vtx=79 n08=99 nodes=0 tex=2
+254	540	model	object -F)TRM7	flags=0 vtx=41 n08=91 nodes=0 tex=2
+255	8F4	model	object -F)TRM8	flags=0 vtx=77 n08=126 nodes=0 tex=2
+256	A1C	model	object -F)TRM9	flags=0 vtx=95 n08=144 nodes=0 tex=3
+257	56A	model	object -FARM01	flags=0 vtx=55 n08=78 nodes=0 tex=2
+258	A48	model	object -FARM02	flags=0 vtx=106 n08=155 nodes=0 tex=4
+259	486	model	object -FARM03	flags=0 vtx=49 n08=65 nodes=0 tex=2
+260	404	model	object -FARM04	flags=0 vtx=36 n08=71 nodes=0 tex=2
+261	46E	model	object -FOCAMP1	flags=0 vtx=40 n08=75 nodes=0 tex=2
+262	19A	model	object -G)PLNT1	flags=0 vtx=12 n08=32 nodes=0 tex=1
+263	3B12	model	object -G)SKEL	flags=0 vtx=673 n08=586 nodes=0 tex=8
+264	1AA	model	object -G)SPLNT	flags=0 vtx=12 n08=32 nodes=0 tex=1
+265	114	model	object -GLPLAVA	flags=0 vtx=8 n08=25 nodes=0 tex=1
+266	63E	model	object -GRLAVA	flags=0 vtx=9 n08=26 nodes=0 tex=1
+267	B04	model	object -GRLAVA1	flags=0 vtx=28 n08=106 nodes=0 tex=1
+268	B04	model	object -GRLAVA2	flags=0 vtx=28 n08=106 nodes=0 tex=1
+269	B04	model	object -GRLAVA3	flags=0 vtx=28 n08=106 nodes=0 tex=1
+270	B04	model	object -GRLAVA4	flags=0 vtx=28 n08=106 nodes=0 tex=1
+271	C0	model	object -LBLAVA3	flags=0 vtx=4 n08=23 nodes=0 tex=1
+272	19A	model	object -O)PLNT1	flags=0 vtx=12 n08=32 nodes=0 tex=1
+273	CC	model	object -OBJECT	flags=0 vtx=3 n08=23 nodes=0 tex=1
+274	226	model	object -OLBUSH1	flags=0 vtx=11 n08=45 nodes=0 tex=1
+275	A1E	model	object -OLNONC1	flags=0 vtx=94 n08=114 nodes=0 tex=1
+276	734	model	object -OLNONC2	flags=0 vtx=82 n08=65 nodes=0 tex=1
+277	5A0	model	object -OLNONC3	flags=0 vtx=52 n08=69 nodes=0 tex=1
+278	47A	model	object -OLNONC4	flags=0 vtx=49 n08=47 nodes=0 tex=1
+279	27A	model	object -OLNONC5	flags=0 vtx=18 n08=43 nodes=0 tex=1
+280	254	model	object -OLNONC6	flags=0 vtx=22 n08=35 nodes=0 tex=1
+281	168	model	object -OLNONC7	flags=0 vtx=10 n08=30 nodes=0 tex=1
+282	2A8	model	object -OLNONC8	flags=0 vtx=25 n08=38 nodes=0 tex=1
+283	30A	model	object -R)DLAD1	flags=0 vtx=20 n08=68 nodes=0 tex=2
+284	30A	model	object -R)DLAD2	flags=0 vtx=20 n08=68 nodes=0 tex=2
+285	1AA	model	object -R)DPLT1	flags=0 vtx=12 n08=32 nodes=0 tex=1
+286	28E	model	object -R)DTRM1	flags=0 vtx=18 n08=44 nodes=0 tex=1
+287	4AA	model	object -R)DTRM2	flags=0 vtx=36 n08=67 nodes=0 tex=1
+288	28E	model	object -R)DTRM3	flags=0 vtx=18 n08=44 nodes=0 tex=1
+289	2D0	model	object -R)DTRM4	flags=0 vtx=20 n08=47 nodes=0 tex=1
+290	1C8	model	object -R)DTRM5	flags=0 vtx=12 n08=35 nodes=0 tex=1
+291	24C	model	object -R)DTRM6	flags=0 vtx=16 n08=41 nodes=0 tex=1
+292	3E0	model	object -R)DTRM7	flags=0 vtx=30 n08=57 nodes=0 tex=1
+293	186	model	object -R)DTRM8	flags=0 vtx=10 n08=32 nodes=0 tex=1
+294	144	model	object -R)DTRM9	flags=0 vtx=8 n08=29 nodes=0 tex=1
+295	404	model	object -S)PINE2	flags=0 vtx=26 n08=67 nodes=0 tex=1
+296	4A6	model	object -SMPNON1	flags=0 vtx=30 n08=92 nodes=0 tex=2
+297	41A	model	object -SMPNON2	flags=0 vtx=30 n08=63 nodes=0 tex=1
+298	4C8	model	object -SMPNON3	flags=0 vtx=51 n08=52 nodes=0 tex=1
+299	174C	model	object -SMPNON4	flags=0 vtx=273 n08=175 nodes=0 tex=1
+300	652	model	object -SMPNON5	flags=0 vtx=59 n08=75 nodes=0 tex=1
+301	210	model	object -SMPNON6	flags=0 vtx=20 n08=31 nodes=0 tex=1
+302	6AC	model	object -SMPNON7	flags=0 vtx=76 n08=61 nodes=0 tex=1
+303	362	model	object -SMPNON8	flags=0 vtx=34 n08=43 nodes=0 tex=1
+304	19A	model	object -T)PLT1	flags=0 vtx=12 n08=32 nodes=0 tex=1
+305	512	model	object -TRAYCU1	flags=0 vtx=52 n08=74 nodes=0 tex=2
+306	764	model	object -TRAYCU2	flags=0 vtx=75 n08=113 nodes=0 tex=3
+307	750	model	object -TRAYCU3	flags=0 vtx=75 n08=111 nodes=0 tex=3
+308	856	model	object -TRAYCU4	flags=0 vtx=87 n08=118 nodes=0 tex=3
+309	A4E	model	object -TRGRAIN	flags=0 vtx=100 n08=111 nodes=0 tex=1
+310	1AE	model	object -TRPOLE1	flags=0 vtx=7 n08=58 nodes=0 tex=2
+311	E0	model	object @AMCAM0	flags=0 vtx=4 n08=23 nodes=0 tex=1
+312	E0	model	object @AMCAM1	flags=0 vtx=4 n08=23 nodes=0 tex=1
+313	E0	model	object @AMCAM2	flags=0 vtx=4 n08=23 nodes=0 tex=1
+314	E0	model	object @CACAM3	flags=0 vtx=4 n08=23 nodes=0 tex=1
+315	E0	model	object @CYCLOPS	flags=0 vtx=4 n08=23 nodes=0 tex=1
+316	C0	model	object @FACAM2	flags=0 vtx=4 n08=23 nodes=0 tex=1
+317	E0	model	object @FOCAM4	flags=0 vtx=4 n08=23 nodes=0 tex=1
+318	E0	model	object @FOCAM5	flags=0 vtx=4 n08=23 nodes=0 tex=1
+319	E0	model	object @FOCAM6	flags=0 vtx=4 n08=23 nodes=0 tex=1
+320	E0	model	object @GIGA0	flags=0 vtx=4 n08=23 nodes=0 tex=1
+321	E0	model	object @LABR4	flags=0 vtx=4 n08=23 nodes=0 tex=1
+322	E0	model	object @LABR5	flags=0 vtx=4 n08=23 nodes=0 tex=1
+323	E0	model	object @LABR6	flags=0 vtx=4 n08=23 nodes=0 tex=1
+324	114	model	object @NESCAM0	flags=0 vtx=8 n08=25 nodes=0 tex=1
+325	E0	model	object @OLCAM10	flags=0 vtx=4 n08=23 nodes=0 tex=1
+326	E0	model	object @OLCAM8	flags=0 vtx=4 n08=23 nodes=0 tex=1
+327	C0	model	object @PORTIC1	flags=0 vtx=4 n08=23 nodes=0 tex=1
+328	E0	model	object @RDTHRA0	flags=0 vtx=4 n08=23 nodes=0 tex=1
+329	E0	model	object @RM10_1	flags=0 vtx=4 n08=23 nodes=0 tex=1
+330	E0	model	object @RM11_1	flags=0 vtx=4 n08=23 nodes=0 tex=1
+331	E0	model	object @RM12_1	flags=0 vtx=4 n08=23 nodes=0 tex=1
+332	E0	model	object @RM13_1	flags=0 vtx=4 n08=23 nodes=0 tex=1
+333	E0	model	object @RM14_1	flags=0 vtx=4 n08=23 nodes=0 tex=1
+334	E0	model	object @RM15_1	flags=0 vtx=4 n08=23 nodes=0 tex=1
+335	E0	model	object @RM16_1	flags=0 vtx=4 n08=23 nodes=0 tex=1
+336	E0	model	object @RM17_1	flags=0 vtx=4 n08=23 nodes=0 tex=1
+337	E0	model	object @RM18_1	flags=0 vtx=4 n08=23 nodes=0 tex=1
+338	E0	model	object @RM19_1	flags=0 vtx=4 n08=23 nodes=0 tex=1
+339	E0	model	object @RM1_1	flags=0 vtx=4 n08=23 nodes=0 tex=1
+340	E0	model	object @RM20_1	flags=0 vtx=4 n08=23 nodes=0 tex=1
+341	E0	model	object @RM21_1	flags=0 vtx=4 n08=23 nodes=0 tex=1
+342	E0	model	object @RM22_1	flags=0 vtx=4 n08=23 nodes=0 tex=1
+343	E0	model	object @RM23_1	flags=0 vtx=4 n08=23 nodes=0 tex=1
+344	E0	model	object @RM25_1	flags=0 vtx=4 n08=23 nodes=0 tex=1
+345	E0	model	object @RM2_1	flags=0 vtx=4 n08=23 nodes=0 tex=1
+346	E0	model	object @RM3_1	flags=0 vtx=4 n08=23 nodes=0 tex=1
+347	E0	model	object @RM4_1	flags=0 vtx=4 n08=23 nodes=0 tex=1
+348	E0	model	object @RM5_1	flags=0 vtx=4 n08=23 nodes=0 tex=1
+349	E0	model	object @RM6_1	flags=0 vtx=4 n08=23 nodes=0 tex=1
+350	E0	model	object @RM7_1	flags=0 vtx=4 n08=23 nodes=0 tex=1
+351	E0	model	object @RM8_1	flags=0 vtx=4 n08=23 nodes=0 tex=1
+352	E0	model	object @RM9_1	flags=0 vtx=4 n08=23 nodes=0 tex=1
+353	E0	model		flags=0 vtx=4 n08=23 nodes=0 tex=1
+354	9B0	model		flags=0 vtx=4 n08=23 nodes=0 tex=1
+355	9B0	model		flags=0 vtx=4 n08=23 nodes=0 tex=1
+356	E0	model	object @SMP2	flags=0 vtx=4 n08=23 nodes=0 tex=1
+357	E0	model	object @SPCAM5	flags=0 vtx=4 n08=23 nodes=0 tex=1
+358	E0	model	object @SPCAM7	flags=0 vtx=4 n08=23 nodes=0 tex=1
+359	E0	model	object @TRCAM2	flags=0 vtx=4 n08=23 nodes=0 tex=1
+360	E0	model	object @TRCAM3	flags=0 vtx=4 n08=23 nodes=0 tex=1
+361	E0	model	object @TRCAM4	flags=0 vtx=4 n08=23 nodes=0 tex=1
+362	E0	model	object @TRCAM5	flags=0 vtx=4 n08=23 nodes=0 tex=1
+363	E0	model	object @TRCAM6	flags=0 vtx=4 n08=23 nodes=0 tex=1
+364	E0	model	object @TRCAM7	flags=0 vtx=4 n08=23 nodes=0 tex=1
+365	E0	model	object @TRCAM8	flags=0 vtx=4 n08=23 nodes=0 tex=1
+366	E0	model	object @TRCAM9	flags=0 vtx=4 n08=23 nodes=0 tex=1
+367	400	raw		headerless texels (by elimination)
+368	400	raw		headerless texels (by elimination)
+369	400	raw		headerless texels (by elimination)
+370	400	raw		headerless texels (by elimination)
+371	400	raw		headerless texels (by elimination)
+372	200	tlut		256 x rgba16 (by size)
+373	400	raw		headerless texels (by elimination)
+374	400	raw		headerless texels (by elimination)
+375	3C3	ska		n02=61 nodes=35
+376	2DA4	model	object ALAIR1	flags=0 vtx=421 n08=555 nodes=0 tex=6
+377	1294	model	object ALBEAMS	flags=0 vtx=154 n08=219 nodes=0 tex=1
+378	166	model	object ALGLAS1	flags=0 vtx=10 n08=30 nodes=0 tex=1
+379	760	model	object ALHOUSE1	flags=0 vtx=62 n08=161 nodes=0 tex=5
+380	1FB6	model	object ALHOUSE2	flags=0 vtx=293 n08=498 nodes=0 tex=11
+381	1588	model	object ALHOUSE3	flags=0 vtx=196 n08=332 nodes=0 tex=7
+382	1B4C	model	object ALHOUSE4	flags=0 vtx=255 n08=383 nodes=0 tex=7
+383	D04	model	object ALHOUSE5	flags=0 vtx=111 n08=256 nodes=0 tex=7
+384	8252	model	object ALLEVEL	flags=0 vtx=1252 n08=1725 nodes=0 tex=28
+385	ED0	mojo	level alpsius	
+386	EF00	texbank	level alpsius textures	count=41
+387	14F4	model	object ALPSIUS1	flags=0 vtx=188 n08=332 nodes=0 tex=7
+388	18D8	model	object ALPSIUS2	flags=0 vtx=241 n08=335 nodes=0 tex=6
+389	1C20	model	object ALPSIUS3	flags=0 vtx=250 n08=460 nodes=0 tex=10
+390	24DE	model	object ALPSIUS4	flags=0 vtx=344 n08=551 nodes=0 tex=10
+391	3B8	model	object ALTORCH	flags=0 vtx=24 n08=61 nodes=0 tex=1
+392	10A	model	object AM'DONT6	flags=0 vtx=6 n08=24 nodes=0 tex=1
+393	10A	model	object AM'DONT7	flags=0 vtx=6 n08=24 nodes=0 tex=1
+394	3652	model	object AMAZE2	flags=0 vtx=488 n08=673 nodes=0 tex=7
+395	49B2	model	object AMAZE3	flags=0 vtx=745 n08=858 nodes=0 tex=11
+396	36A0	model	object AMAZE4	flags=0 vtx=579 n08=657 nodes=0 tex=9
+397	814	model	object AMAZE5	flags=0 vtx=71 n08=166 nodes=0 tex=5
+398	2C56	model	object AMAZE6	flags=0 vtx=468 n08=502 nodes=0 tex=7
+399	238	model	object AMWATR1A	flags=0 vtx=17 n08=38 nodes=0 tex=1
+400	3D2	model	object AMWATR1B	flags=0 vtx=17 n08=73 nodes=0 tex=1
+401	25C	model	object AMWATR3A	flags=0 vtx=16 n08=41 nodes=0 tex=1
+402	3B8	model	object AMWATR3B	flags=0 vtx=16 n08=72 nodes=0 tex=1
+403	14E	model	object APCHN01	flags=0 vtx=8 n08=30 nodes=0 tex=1
+404	9FEE	model		flags=7 vtx=307 n08=752 nodes=35 tex=17
+405	300	model		flags=0 vtx=20 n08=67 nodes=0 tex=2
+406	2A4	model	object APSHOV01	flags=0 vtx=14 n08=87 nodes=0 tex=3
+407	2A4	model	object APSHOV02	flags=0 vtx=14 n08=87 nodes=0 tex=3
+408	2E6	model	object APSIGN01	flags=0 vtx=12 n08=77 nodes=0 tex=2
+409	E310	model		flags=7 vtx=403 n08=1003 nodes=23 tex=25
+410	6AC	mojo	level areslair	
+411	13938	texbank	level areslair textures	count=49
+412	200	tlut		256 x rgba16 (by size)
+413	100	raw		headerless texels (by elimination)
+414	100	raw		headerless texels (by elimination)
+415	598	mojo	level astrlair	
+416	8C68	texbank	level astrlair textures	count=24
+417	644	model		flags=0 vtx=8 n08=25 nodes=0 tex=1
+418	15C0	mojo	level astrmaze	
+419	6828	texbank	level astrmaze textures	count=17
+420	BA9	ska		n02=121 nodes=35
+421	6CF	ska		n02=38 nodes=35
+422	2B2	ska		n02=31 nodes=35
+423	D6BA	model		flags=7 vtx=316 n08=1005 nodes=17 tex=28
+424	9D2C	model		flags=7 vtx=160 n08=682 nodes=17 tex=21
+425	FA0	model	object BARREL	flags=0 vtx=15 n08=69 nodes=0 tex=2
+426	1842	model		flags=5 vtx=76 n08=137 nodes=13 tex=2
+427	48D	ska		n02=41 nodes=13
+428	633	ska		n02=28 nodes=17
+429	444	ska		n02=38 nodes=17
+430	312	ska		n02=61 nodes=17
+431	200	tlut		256 x rgba16 (by size)
+432	B40	raw		headerless texels (by elimination)
+433	200	tlut		256 x rgba16 (by size)
+434	B40	raw		headerless texels (by elimination)
+435	570	ska		n02=33 nodes=17
+436	435	ska		n02=23 nodes=17
+437	32B	ska		n02=21 nodes=17
+438	200	tlut		256 x rgba16 (by size)
+439	B40	raw		headerless texels (by elimination)
+440	200	tlut		256 x rgba16 (by size)
+441	B40	raw		headerless texels (by elimination)
+442	26E	ska		n02=21 nodes=17
+443	812	ska		n02=50 nodes=17
+444	755	ska		n02=45 nodes=17
+445	1B7	ska		n02=17 nodes=17
+446	14E	ska		n02=25 nodes=17
+447	610	model		flags=5 vtx=13 n08=53 nodes=9 tex=1
+448	E5	ska		n02=24 nodes=9
+449	200	tlut		256 x rgba16 (by size)
+450	B40	raw		headerless texels (by elimination)
+451	310	ska		n02=61 nodes=17
+452	22B	ska		n02=61 nodes=17
+453	1CC	ska		n02=13 nodes=17
+454	348	ska		n02=61 nodes=17
+455	723	ska		n02=121 nodes=17
+456	13380	raw		headerless texels (by elimination)
+457	14E2	model		flags=0 vtx=48 n08=59 nodes=0 tex=1
+458	1010	image		16x64 rgba32 n0C=16
+459	14E2	model		flags=0 vtx=48 n08=59 nodes=0 tex=1
+460	1010	image		16x64 rgba32 n0C=16
+461	1010	image		32x32 rgba32 n0C=32
+462	1010	image		32x32 rgba32 n0C=32
+463	216	ska		n02=25 nodes=17
+464	16522	model		flags=7 vtx=579 n08=1731 nodes=54 tex=26
+465	1E4	mojo	level braxlair	
+466	EE8	texbank	level braxlair textures	count=4
+467	35C	model	object BRISLE1	flags=0 vtx=32 n08=45 nodes=0 tex=1
+468	167C	model		flags=0 vtx=23 n08=90 nodes=0 tex=2
+469	2A6	model	object BRTELE1	flags=0 vtx=17 n08=64 nodes=0 tex=2
+470	39E	ska		n02=25 nodes=17
+471	39A	ska		n02=25 nodes=17
+472	200	tlut		256 x rgba16 (by size)
+473	B40	raw		headerless texels (by elimination)
+474	456	ska		n02=35 nodes=17
+475	1E5	ska		n02=21 nodes=17
+476	210	image		16x16 rgba16 n0C=16
+477	210	image		16x16 rgba16 n0C=16
+478	210	image		16x16 rgba16 n0C=16
+479	210	image		16x16 rgba16 n0C=16
+480	5EC	model		flags=0 vtx=8 n08=38 nodes=0 tex=1
+481	5EC	model	object BUTTNOUT	flags=0 vtx=8 n08=38 nodes=0 tex=1
+482	200	tlut		256 x rgba16 (by size)
+483	1000	raw		headerless texels (by elimination)
+484	A76	ska		n02=70 nodes=17
+485	4AF	ska		n02=61 nodes=17
+486	E16	ska		n02=25 nodes=54
+487	31A	ska		n02=17 nodes=54
+488	4E6	ska		n02=25 nodes=54
+489	DFA	ska		n02=36 nodes=54
+490	69E	ska		n02=17 nodes=54
+491	738	ska		n02=17 nodes=54
+492	738	ska		n02=17 nodes=54
+493	1047	ska		n02=49 nodes=54
+494	4CE	model	object CAMERA	flags=0 vtx=46 n08=57 nodes=0 tex=1
+495	165C	model		flags=7 vtx=102 n08=215 nodes=17 tex=3
+496	1B7	ska		n02=25 nodes=17
+497	384	ska		n02=25 nodes=17
+498	5B1	ska		n02=40 nodes=23
+499	698	mojo	level cave	
+500	59D0	texbank	level cave textures	count=12
+501	26C	model	object CAWATR1F	flags=0 vtx=16 n08=44 nodes=0 tex=1
+502	214	model	object CAWATR2A	flags=0 vtx=19 n08=33 nodes=0 tex=1
+503	3C6	model	object CAWATR2B	flags=0 vtx=19 n08=71 nodes=0 tex=1
+504	6DC	ska		n02=49 nodes=23
+505	905	ska		n02=57 nodes=23
+506	833	ska		n02=45 nodes=23
+507	265	ska		n02=13 nodes=23
+508	A01	ska		n02=60 nodes=23
+509	D80	ska		n02=100 nodes=23
+510	576	ska		n02=45 nodes=23
+511	25F	ska		n02=61 nodes=16
+512	19F	ska		n02=61 nodes=16
+513	3B3	ska		n02=121 nodes=16
+514	A694	model		flags=7 vtx=381 n08=912 nodes=33 tex=20
+515	3EDE	model		flags=5 vtx=50 n08=215 nodes=2 tex=7
+516	3EDE	model		flags=5 vtx=50 n08=215 nodes=2 tex=7
+517	95	ska		n02=60 nodes=2
+518	A1	ska		n02=60 nodes=2
+519	933	ska		n02=129 nodes=33
+520	59D	ska		n02=33 nodes=33
+521	200	tlut		256 x rgba16 (by size)
+522	2B58	raw		headerless texels (by elimination)
+523	2E1	ska		n02=31 nodes=23
+524	6BD	ska		n02=46 nodes=23
+525	173E	model	object CRATE	flags=0 vtx=8 n08=61 nodes=0 tex=2
+526	5F4	model	object CRCKWAL1	flags=0 vtx=8 n08=29 nodes=0 tex=1
+527	5F4	model	object CRCKWAL2	flags=0 vtx=8 n08=29 nodes=0 tex=1
+528	200	tlut		256 x rgba16 (by size)
+529	36C	strings		4Programming
+530	377	strings		4Programmation
+531	36D	strings		4Programmierung
+532	382	strings		4Programmazione
+533	364	strings		4Programmering
+534	36E	strings		4Programacin
+535	34F	strings		4Programming
+536	200	tlut		256 x rgba16 (by size)
+537	400	raw		headerless texels (by elimination)
+538	200	tlut		256 x rgba16 (by size)
+539	400	raw		headerless texels (by elimination)
+540	5CD	ska		n02=31 nodes=23
+541	218	ska		n02=41 nodes=23
+542	37F	ska		n02=61 nodes=23
+543	8E7	ska		n02=180 nodes=23
+544	1FC	ska		n02=31 nodes=23
+545	639	ska		n02=61 nodes=23
+546	3DD	ska		n02=31 nodes=23
+547	779	ska		n02=85 nodes=23
+548	31A	model	object CUBE	flags=0 vtx=8 n08=62 nodes=0 tex=2
+549	9E7	ska		n02=70 nodes=23
+550	575	ska		n02=45 nodes=23
+551	4DD	ska		n02=31 nodes=23
+552	C5F8	model		flags=7 vtx=393 n08=1064 nodes=23 tex=26
+553	E64	mojo	level cykelair	
+554	F14	mojo	level demo1	
+555	860	mojo	level demo2	
+556	78C	mojo	level demo3	
+557	22E	model		flags=0 vtx=10 n08=40 nodes=0 tex=1
+558	210	image		16x16 rgba16 n0C=16
+559	210	image		16x16 rgba16 n0C=16
+560	210	image		16x16 rgba16 n0C=16
+561	210	image		16x16 rgba16 n0C=16
+562	7A0	dialog	dialog DLAPHRO en	count=14 first=DLAPHRO_FIRSTCONTACT
+563	7F4	dialog	dialog DLAPHRO fr	count=14 first=DLAPHRO_FIRSTCONTACT
+564	7A0	dialog	dialog DLAPHRO de	count=14 first=DLAPHRO_FIRSTCONTACT
+565	79C	dialog	dialog DLAPHRO it	count=14 first=DLAPHRO_FIRSTCONTACT
+566	7D4	dialog	dialog DLAPHRO nl	count=14 first=DLAPHRO_FIRSTCONTACT
+567	798	dialog	dialog DLAPHRO es	count=14 first=DLAPHRO_FIRSTCONTACT
+568	8B4	dialog	dialog DLAPHRO en2	count=14 first=DLAPHRO_FIRSTCONTACT
+569	21C	dialog	dialog DLCAT en	count=4 first=DLCAT_START
+570	21C	dialog	dialog DLCAT fr	count=4 first=DLCAT_START
+571	210	dialog	dialog DLCAT de	count=4 first=DLCAT_START
+572	21C	dialog	dialog DLCAT it	count=4 first=DLCAT_START
+573	20C	dialog	dialog DLCAT nl	count=4 first=DLCAT_START
+574	218	dialog	dialog DLCAT es	count=4 first=DLCAT_START
+575	21C	dialog	dialog DLCAT en2	count=4 first=DLCAT_START
+576	22C0	dialog	dialog DLCHER en	count=38 first=DLCHER_START
+577	252C	dialog	dialog DLCHER fr	count=38 first=DLCHER_START
+578	24E8	dialog	dialog DLCHER de	count=38 first=DLCHER_START
+579	2354	dialog	dialog DLCHER it	count=38 first=DLCHER_START
+580	2344	dialog	dialog DLCHER nl	count=38 first=DLCHER_START
+581	2400	dialog	dialog DLCHER es	count=38 first=DLCHER_START
+582	1E54	dialog	dialog DLCHER en2	count=33 first=DLCHER_DIALOG
+583	5828	dialog	dialog DLCHEST en	count=183 first=DLCHEST_FARM_0
+584	5920	dialog	dialog DLCHEST fr	count=183 first=DLCHEST_FARM_0
+585	5A0C	dialog	dialog DLCHEST de	count=183 first=DLCHEST_FARM_0
+586	58E4	dialog	dialog DLCHEST it	count=183 first=DLCHEST_FARM_0
+587	5954	dialog	dialog DLCHEST nl	count=183 first=DLCHEST_FARM_0
+588	5758	dialog	dialog DLCHEST es	count=183 first=DLCHEST_FARM_0
+589	183C	dialog	dialog DLCHEST en2	count=49 first=DLCHEST_FARM_0
+590	914	dialog	dialog DLCYKE en	count=13 first=DLCYKE_AWAKEN
+591	964	dialog	dialog DLCYKE fr	count=13 first=DLCYKE_AWAKEN
+592	974	dialog	dialog DLCYKE de	count=13 first=DLCYKE_AWAKEN
+593	934	dialog	dialog DLCYKE it	count=13 first=DLCYKE_AWAKEN
+594	934	dialog	dialog DLCYKE nl	count=13 first=DLCYKE_AWAKEN
+595	93C	dialog	dialog DLCYKE es	count=13 first=DLCYKE_AWAKEN
+596	910	dialog	dialog DLCYKE en2	count=13 first=DLCYKE_AWAKEN
+597	674	dialog	dialog DLFARMR en	count=12 first=DLFARMR_START
+598	6A4	dialog	dialog DLFARMR fr	count=12 first=DLFARMR_START
+599	69C	dialog	dialog DLFARMR de	count=12 first=DLFARMR_START
+600	67C	dialog	dialog DLFARMR it	count=12 first=DLFARMR_START
+601	680	dialog	dialog DLFARMR nl	count=12 first=DLFARMR_START
+602	6B8	dialog	dialog DLFARMR es	count=12 first=DLFARMR_START
+603	784	dialog	dialog DLFARMR en2	count=12 first=DLFARMR_START
+604	434	dialog	dialog DLFORES en	count=9 first=DLFORES_SWITCH1
+605	434	dialog	dialog DLFORES fr	count=9 first=DLFORES_SWITCH1
+606	470	dialog	dialog DLFORES de	count=9 first=DLFORES_SWITCH1
+607	420	dialog	dialog DLFORES it	count=9 first=DLFORES_SWITCH1
+608	458	dialog	dialog DLFORES nl	count=9 first=DLFORES_SWITCH1
+609	420	dialog	dialog DLFORES es	count=9 first=DLFORES_SWITCH1
+610	4CC	dialog	dialog DLFORES en2	count=9 first=DLFORES_SWITCH1
+611	1950	dialog	dialog DLHEPH en	count=39 first=DLHEPH_START
+612	1A2C	dialog	dialog DLHEPH fr	count=39 first=DLHEPH_START
+613	1A5C	dialog	dialog DLHEPH de	count=39 first=DLHEPH_START
+614	19D8	dialog	dialog DLHEPH it	count=39 first=DLHEPH_START
+615	19D4	dialog	dialog DLHEPH nl	count=39 first=DLHEPH_START
+616	193C	dialog	dialog DLHEPH es	count=39 first=DLHEPH_START
+617	B7C	dialog	dialog DLHEPH en2	count=20 first=DLHEPH_START
+618	928	dialog	dialog DLHERC en	count=14 first=DLHERC_CAVE
+619	95C	dialog	dialog DLHERC fr	count=14 first=DLHERC_CAVE
+620	924	dialog	dialog DLHERC de	count=14 first=DLHERC_CAVE
+621	9B4	dialog	dialog DLHERC it	count=14 first=DLHERC_CAVE
+622	92C	dialog	dialog DLHERC nl	count=14 first=DLHERC_CAVE
+623	934	dialog	dialog DLHERC es	count=14 first=DLHERC_CAVE
+624	734	dialog	dialog DLHERC en2	count=11 first=DLHERC_CAVE
+625	91C	dialog	dialog DLHIND en	count=10 first=DLHIND_MNEMLAIR_READ
+626	9D0	dialog	dialog DLHIND fr	count=10 first=DLHIND_MNEMLAIR_READ
+627	9A4	dialog	dialog DLHIND de	count=10 first=DLHIND_MNEMLAIR_READ
+628	9AC	dialog	dialog DLHIND it	count=10 first=DLHIND_MNEMLAIR_READ
+629	930	dialog	dialog DLHIND nl	count=10 first=DLHIND_MNEMLAIR_READ
+630	95C	dialog	dialog DLHIND es	count=10 first=DLHIND_MNEMLAIR_READ
+631	3A0	dialog	dialog DLHIND en2	count=4 first=DLHIND_MNEMLAIR_READ
+632	C88	dialog	dialog DLIOLAS en	count=19 first=DLIOLAS_NOVINES
+633	CD4	dialog	dialog DLIOLAS fr	count=19 first=DLIOLAS_NOVINES
+634	CE4	dialog	dialog DLIOLAS de	count=19 first=DLIOLAS_NOVINES
+635	CD8	dialog	dialog DLIOLAS it	count=19 first=DLIOLAS_NOVINES
+636	C88	dialog	dialog DLIOLAS nl	count=19 first=DLIOLAS_NOVINES
+637	C68	dialog	dialog DLIOLAS es	count=19 first=DLIOLAS_NOVINES
+638	BDC	dialog	dialog DLIOLAS en2	count=19 first=DLIOLAS_NOVINES
+639	F0	dialog	dialog DLKEY en	count=2 first=DLKEY
+640	F8	dialog	dialog DLKEY fr	count=2 first=DLKEY
+641	100	dialog	dialog DLKEY de	count=2 first=DLKEY
+642	104	dialog	dialog DLKEY it	count=2 first=DLKEY
+643	100	dialog	dialog DLKEY nl	count=2 first=DLKEY
+644	F4	dialog	dialog DLKEY es	count=2 first=DLKEY
+645	F0	dialog	dialog DLKEY en2	count=2 first=DLKEY
+646	CE4	dialog	dialog DLLG en	count=24 first=DLLG_START
+647	D40	dialog	dialog DLLG fr	count=24 first=DLLG_START
+648	D50	dialog	dialog DLLG de	count=24 first=DLLG_START
+649	D24	dialog	dialog DLLG it	count=24 first=DLLG_START
+650	D04	dialog	dialog DLLG nl	count=24 first=DLLG_START
+651	D0C	dialog	dialog DLLG es	count=24 first=DLLG_START
+652	CA8	dialog	dialog DLLG en2	count=24 first=DLLG_START
+653	87C	dialog	dialog DLMAYOR en	count=15 first=DLMAYOR_START
+654	8D0	dialog	dialog DLMAYOR fr	count=15 first=DLMAYOR_START
+655	91C	dialog	dialog DLMAYOR de	count=15 first=DLMAYOR_START
+656	8CC	dialog	dialog DLMAYOR it	count=15 first=DLMAYOR_START
+657	8E4	dialog	dialog DLMAYOR nl	count=15 first=DLMAYOR_START
+658	8C8	dialog	dialog DLMAYOR es	count=15 first=DLMAYOR_START
+659	528	dialog	dialog DLMAYOR en2	count=8 first=DLMAYOR_START
+660	1E0	dialog	dialog DLMINO en	count=3 first=DLMINO_GIGALAIR
+661	1C4	dialog	dialog DLMINO fr	count=3 first=DLMINO_GIGALAIR
+662	1CC	dialog	dialog DLMINO de	count=3 first=DLMINO_GIGALAIR
+663	1D8	dialog	dialog DLMINO it	count=3 first=DLMINO_GIGALAIR
+664	1E4	dialog	dialog DLMINO nl	count=3 first=DLMINO_GIGALAIR
+665	1E0	dialog	dialog DLMINO es	count=3 first=DLMINO_GIGALAIR
+666	1D8	dialog	dialog DLMINO en2	count=3 first=DLMINO_GIGALAIR
+667	C2F8	dialog	dialog DLOBJ en	count=368 first=DLOBJ_NUL
+668	C6FC	dialog	dialog DLOBJ fr	count=368 first=DLOBJ_NUL
+669	C8B8	dialog	dialog DLOBJ de	count=368 first=DLOBJ_NUL
+670	C4F8	dialog	dialog DLOBJ it	count=368 first=DLOBJ_NUL
+671	C5A4	dialog	dialog DLOBJ nl	count=368 first=DLOBJ_NUL
+672	C430	dialog	dialog DLOBJ es	count=368 first=DLOBJ_NUL
+673	4A2C	dialog	dialog DLOBJ en2	count=131 first=DLOBJ_TRAYCUS_1
+674	5F8F	text_c		C enum source
+675	45CC	dialog	dialog DLROOM en	count=119 first=DLROOM_2_0
+676	4868	dialog	dialog DLROOM fr	count=119 first=DLROOM_2_0
+677	47F0	dialog	dialog DLROOM de	count=119 first=DLROOM_2_0
+678	46F8	dialog	dialog DLROOM it	count=119 first=DLROOM_2_0
+679	46EC	dialog	dialog DLROOM nl	count=119 first=DLROOM_2_0
+680	4720	dialog	dialog DLROOM es	count=119 first=DLROOM_2_0
+681	459C	dialog	dialog DLROOM en2	count=113 first=DLROOM_2_0
+682	110C	dialog	dialog DLSALMO en	count=26 first=DLSALMO_SHOPPING
+683	1160	dialog	dialog DLSALMO fr	count=26 first=DLSALMO_SHOPPING
+684	1118	dialog	dialog DLSALMO de	count=26 first=DLSALMO_SHOPPING
+685	1118	dialog	dialog DLSALMO it	count=26 first=DLSALMO_SHOPPING
+686	1100	dialog	dialog DLSALMO nl	count=26 first=DLSALMO_SHOPPING
+687	1140	dialog	dialog DLSALMO es	count=26 first=DLSALMO_SHOPPING
+688	C8C	dialog	dialog DLSALMO en2	count=20 first=DLSALMO_SHOPPING
+689	1800	dialog	dialog DLSCRIB en	count=31 first=DLSCRIB_FIRST
+690	18C4	dialog	dialog DLSCRIB fr	count=31 first=DLSCRIB_FIRST
+691	18DC	dialog	dialog DLSCRIB de	count=31 first=DLSCRIB_FIRST
+692	17F4	dialog	dialog DLSCRIB it	count=31 first=DLSCRIB_FIRST
+693	1894	dialog	dialog DLSCRIB nl	count=31 first=DLSCRIB_FIRST
+694	18D0	dialog	dialog DLSCRIB es	count=31 first=DLSCRIB_FIRST
+695	1800	dialog	dialog DLSCRIB en2	count=31 first=DLSCRIB_FIRST
+696	31C	dialog	dialog DLSTR00 en	count=4 first=DLSTR00_START
+697	334	dialog	dialog DLSTR00 fr	count=4 first=DLSTR00_START
+698	34C	dialog	dialog DLSTR00 de	count=4 first=DLSTR00_START
+699	324	dialog	dialog DLSTR00 it	count=4 first=DLSTR00_START
+700	2E8	dialog	dialog DLSTR00 nl	count=4 first=DLSTR00_START
+701	330	dialog	dialog DLSTR00 es	count=4 first=DLSTR00_START
+702	2B4	dialog	dialog DLSTR00 en2	count=4 first=DLSTR00_START
+703	2E4	dialog	dialog DLSTR01 en	count=5 first=DLSTR01_START
+704	300	dialog	dialog DLSTR01 fr	count=5 first=DLSTR01_START
+705	2F4	dialog	dialog DLSTR01 de	count=5 first=DLSTR01_START
+706	2F0	dialog	dialog DLSTR01 it	count=5 first=DLSTR01_START
+707	2F8	dialog	dialog DLSTR01 nl	count=5 first=DLSTR01_START
+708	31C	dialog	dialog DLSTR01 es	count=5 first=DLSTR01_START
+709	314	dialog	dialog DLSTR01 en2	count=5 first=DLSTR01_START
+710	250	dialog	dialog DLSTR02 en	count=4 first=DLSTR02_START
+711	244	dialog	dialog DLSTR02 fr	count=4 first=DLSTR02_START
+712	26C	dialog	dialog DLSTR02 de	count=4 first=DLSTR02_START
+713	24C	dialog	dialog DLSTR02 it	count=4 first=DLSTR02_START
+714	238	dialog	dialog DLSTR02 nl	count=4 first=DLSTR02_START
+715	258	dialog	dialog DLSTR02 es	count=4 first=DLSTR02_START
+716	274	dialog	dialog DLSTR02 en2	count=4 first=DLSTR02_START
+717	1F8	dialog	dialog DLSTR03 en	count=3 first=DLSTR03_START
+718	200	dialog	dialog DLSTR03 fr	count=3 first=DLSTR03_START
+719	1E0	dialog	dialog DLSTR03 de	count=3 first=DLSTR03_START
+720	1EC	dialog	dialog DLSTR03 it	count=3 first=DLSTR03_START
+721	1F8	dialog	dialog DLSTR03 nl	count=3 first=DLSTR03_START
+722	200	dialog	dialog DLSTR03 es	count=3 first=DLSTR03_START
+723	210	dialog	dialog DLSTR03 en2	count=3 first=DLSTR03_START
+724	238	dialog	dialog DLSTR04 en	count=4 first=DLSTR04_BRAXIS_DEFEATED
+725	228	dialog	dialog DLSTR04 fr	count=4 first=DLSTR04_BRAXIS_DEFEATED
+726	24C	dialog	dialog DLSTR04 de	count=4 first=DLSTR04_BRAXIS_DEFEATED
+727	240	dialog	dialog DLSTR04 it	count=4 first=DLSTR04_BRAXIS_DEFEATED
+728	250	dialog	dialog DLSTR04 nl	count=4 first=DLSTR04_BRAXIS_DEFEATED
+729	23C	dialog	dialog DLSTR04 es	count=4 first=DLSTR04_BRAXIS_DEFEATED
+730	24C	dialog	dialog DLSTR04 en2	count=4 first=DLSTR04_BRAXIS_DEFEATED
+731	2E8	dialog	dialog DLSTR05 en	count=4 first=DLSTR05_START
+732	300	dialog	dialog DLSTR05 fr	count=4 first=DLSTR05_START
+733	2F0	dialog	dialog DLSTR05 de	count=4 first=DLSTR05_START
+734	30C	dialog	dialog DLSTR05 it	count=4 first=DLSTR05_START
+735	2F4	dialog	dialog DLSTR05 nl	count=4 first=DLSTR05_START
+736	2F8	dialog	dialog DLSTR05 es	count=4 first=DLSTR05_START
+737	224	dialog	dialog DLSTR05 en2	count=3 first=DLSTR05_START
+738	17D8	dialog	dialog DLSTR06 en	count=54 first=DLSTR06_ARES_DEFEATED
+739	1818	dialog	dialog DLSTR06 fr	count=54 first=DLSTR06_ARES_DEFEATED
+740	1830	dialog	dialog DLSTR06 de	count=54 first=DLSTR06_ARES_DEFEATED
+741	1824	dialog	dialog DLSTR06 it	count=54 first=DLSTR06_ARES_DEFEATED
+742	17AC	dialog	dialog DLSTR06 nl	count=54 first=DLSTR06_ARES_DEFEATED
+743	1800	dialog	dialog DLSTR06 es	count=54 first=DLSTR06_ARES_DEFEATED
+744	A4C	dialog	dialog DLSTR06 en2	count=21 first=DLSTR06_ARES_DEFEATED
+745	9E4	dialog	dialog DLSTR07 en	count=13 first=DLSTR07_START
+746	A90	dialog	dialog DLSTR07 fr	count=13 first=DLSTR07_START
+747	AD4	dialog	dialog DLSTR07 de	count=13 first=DLSTR07_START
+748	A40	dialog	dialog DLSTR07 it	count=13 first=DLSTR07_START
+749	A90	dialog	dialog DLSTR07 nl	count=13 first=DLSTR07_START
+750	A4C	dialog	dialog DLSTR07 es	count=13 first=DLSTR07_START
+751	7BC	dialog	dialog DLSTR07 en2	count=7 first=DLSTR07_START
+752	3F6C	dialog	dialog DLVALPS en	count=116 first=I
+753	4148	dialog	dialog DLVALPS fr	count=116 first=I
+754	410C	dialog	dialog DLVALPS de	count=116 first=I
+755	402C	dialog	dialog DLVALPS it	count=116 first=I
+756	3F3C	dialog	dialog DLVALPS nl	count=116 first=I
+757	4008	dialog	dialog DLVALPS es	count=116 first=I
+758	3C5C	dialog	dialog DLVALPS en2	count=105 first=DLVALPS_IOLAUS
+759	3C8	dialog	dialog DLVGOS en	count=6 first=DLVGOS_1
+760	3C8	dialog	dialog DLVGOS fr	count=6 first=DLVGOS_1
+761	3C8	dialog	dialog DLVGOS de	count=6 first=DLVGOS_1
+762	3C8	dialog	dialog DLVGOS it	count=6 first=DLVGOS_1
+763	3C8	dialog	dialog DLVGOS nl	count=6 first=DLVGOS_1
+764	3C8	dialog	dialog DLVGOS es	count=6 first=DLVGOS_1
+765	3C8	dialog	dialog DLVGOS en2	count=6 first=DLVGOS_1
+766	3AA4	dialog	dialog DLVNESP en	count=109 first=NESPA_HERC
+767	3C44	dialog	dialog DLVNESP fr	count=109 first=NESPA_HERC
+768	3C94	dialog	dialog DLVNESP de	count=109 first=NESPA_HERC
+769	3B74	dialog	dialog DLVNESP it	count=109 first=NESPA_HERC
+770	3B70	dialog	dialog DLVNESP nl	count=109 first=NESPA_HERC
+771	3C14	dialog	dialog DLVNESP es	count=109 first=NESPA_HERC
+772	3584	dialog	dialog DLVNESP en2	count=96 first=DLVNESP_1
+773	3B8C	dialog	dialog DLVPORT en	count=106 first=DLVPORT_1
+774	3D88	dialog	dialog DLVPORT fr	count=106 first=DLVPORT_1
+775	3CE4	dialog	dialog DLVPORT de	count=106 first=DLVPORT_1
+776	3CA8	dialog	dialog DLVPORT it	count=106 first=DLVPORT_1
+777	3BAC	dialog	dialog DLVPORT nl	count=106 first=DLVPORT_1
+778	3BF0	dialog	dialog DLVPORT es	count=106 first=DLVPORT_1
+779	354C	dialog	dialog DLVPORT en2	count=89 first=DLVPORT_1
+780	5D8	dialog	dialog DLVTHRA en	count=9 first=DLVTHRA_1
+781	618	dialog	dialog DLVTHRA fr	count=9 first=DLVTHRA_1
+782	5F8	dialog	dialog DLVTHRA de	count=9 first=DLVTHRA_1
+783	5F4	dialog	dialog DLVTHRA it	count=9 first=DLVTHRA_1
+784	5E0	dialog	dialog DLVTHRA nl	count=9 first=DLVTHRA_1
+785	600	dialog	dialog DLVTHRA es	count=9 first=DLVTHRA_1
+786	648	dialog	dialog DLVTHRA en2	count=9 first=DLVTHRA_1
+787	3F94	dialog	dialog DLVTRAY en	count=113 first=DLVTRAY_0
+788	4178	dialog	dialog DLVTRAY fr	count=113 first=DLVTRAY_0
+789	419C	dialog	dialog DLVTRAY de	count=113 first=DLVTRAY_0
+790	4058	dialog	dialog DLVTRAY it	count=113 first=DLVTRAY_0
+791	4054	dialog	dialog DLVTRAY nl	count=113 first=DLVTRAY_0
+792	40D8	dialog	dialog DLVTRAY es	count=113 first=DLVTRAY_0
+793	4150	dialog	dialog DLVTRAY en2	count=106 first=DLVTRAY_0
+794	200	tlut		256 x rgba16 (by size)
+795	1000	raw		headerless texels (by elimination)
+796	CF6	model		flags=0 vtx=59 n08=134 nodes=0 tex=1
+797	1010	image		32x32 rgba32 n0C=32
+798	2BAC	model		flags=0 vtx=19 n08=153 nodes=0 tex=5
+799	6A2	model		flags=0 vtx=38 n08=65 nodes=0 tex=1
+800	1010	image		32x32 rgba32 n0C=32
+801	2C2C	model		flags=0 vtx=19 n08=153 nodes=0 tex=5
+802	200	tlut		256 x rgba16 (by size)
+803	C30	raw		headerless texels (by elimination)
+804	200	tlut		256 x rgba16 (by size)
+805	C30	raw		headerless texels (by elimination)
+806	200	tlut		256 x rgba16 (by size)
+807	C30	raw		headerless texels (by elimination)
+808	200	tlut		256 x rgba16 (by size)
+809	C30	raw		headerless texels (by elimination)
+810	200	tlut		256 x rgba16 (by size)
+811	C30	raw		headerless texels (by elimination)
+812	200	tlut		256 x rgba16 (by size)
+813	C30	raw		headerless texels (by elimination)
+814	200	tlut		256 x rgba16 (by size)
+815	C30	raw		headerless texels (by elimination)
+816	200	tlut		256 x rgba16 (by size)
+817	C30	raw		headerless texels (by elimination)
+818	200	tlut		256 x rgba16 (by size)
+819	C30	raw		headerless texels (by elimination)
+820	200	tlut		256 x rgba16 (by size)
+821	C30	raw		headerless texels (by elimination)
+822	200	tlut		256 x rgba16 (by size)
+823	C30	raw		headerless texels (by elimination)
+824	200	tlut		256 x rgba16 (by size)
+825	C30	raw		headerless texels (by elimination)
+826	200	tlut		256 x rgba16 (by size)
+827	C30	raw		headerless texels (by elimination)
+828	200	tlut		256 x rgba16 (by size)
+829	C30	raw		headerless texels (by elimination)
+830	200	tlut		256 x rgba16 (by size)
+831	C30	raw		headerless texels (by elimination)
+832	200	tlut		256 x rgba16 (by size)
+833	C30	raw		headerless texels (by elimination)
+834	200	tlut		256 x rgba16 (by size)
+835	C30	raw		headerless texels (by elimination)
+836	200	tlut		256 x rgba16 (by size)
+837	C30	raw		headerless texels (by elimination)
+838	200	tlut		256 x rgba16 (by size)
+839	C30	raw		headerless texels (by elimination)
+840	200	tlut		256 x rgba16 (by size)
+841	C30	raw		headerless texels (by elimination)
+842	200	tlut		256 x rgba16 (by size)
+843	C30	raw		headerless texels (by elimination)
+844	200	tlut		256 x rgba16 (by size)
+845	C30	raw		headerless texels (by elimination)
+846	200	tlut		256 x rgba16 (by size)
+847	C30	raw		headerless texels (by elimination)
+848	200	tlut		256 x rgba16 (by size)
+849	C30	raw		headerless texels (by elimination)
+850	200	tlut		256 x rgba16 (by size)
+851	C30	raw		headerless texels (by elimination)
+852	200	tlut		256 x rgba16 (by size)
+853	C30	raw		headerless texels (by elimination)
+854	4634	model	object FADUMMY	flags=0 vtx=31 n08=232 nodes=0 tex=6
+855	186	model	object FAFALLS	flags=0 vtx=10 n08=32 nodes=0 tex=1
+856	410	image		16x16 rgba32 n0C=16
+857	410	image		16x16 rgba32 n0C=16
+858	410	image		16x16 rgba32 n0C=16
+859	410	image		16x16 rgba32 n0C=16
+860	410	image		16x16 rgba32 n0C=16
+861	5A6	model		flags=0 vtx=62 n08=57 nodes=0 tex=1
+862	49E	model		flags=0 vtx=44 n08=57 nodes=0 tex=1
+863	1BC	model	object FAPONDA	flags=0 vtx=16 n08=29 nodes=0 tex=1
+864	316	model	object FAPONDB	flags=0 vtx=16 n08=59 nodes=0 tex=1
+865	1404	mojo	level farm	
+866	F7E8	texbank	level farm textures	count=39
+867	24B0	model	object FARM1	flags=0 vtx=379 n08=440 nodes=0 tex=7
+868	19DC	model	object FARM2	flags=0 vtx=268 n08=341 nodes=0 tex=7
+869	1C48	model	object FARM3	flags=0 vtx=308 n08=309 nodes=0 tex=5
+870	1E88	model	object FARM4	flags=0 vtx=315 n08=435 nodes=0 tex=10
+871	CF28	model		flags=7 vtx=200 n08=829 nodes=21 tex=24
+872	2918	model	object FA[WOOD	flags=0 vtx=351 n08=596 nodes=0 tex=9
+873	1710	model	object FA_DIRT	flags=0 vtx=254 n08=198 nodes=0 tex=1
+874	200	tlut		256 x rgba16 (by size)
+875	13380	raw		headerless texels (by elimination)
+876	532	model	object FGANVL01	flags=0 vtx=32 n08=117 nodes=0 tex=3
+877	532	model	object FGANVL02	flags=0 vtx=32 n08=117 nodes=0 tex=3
+878	532	model	object FGANVL03	flags=0 vtx=32 n08=117 nodes=0 tex=3
+879	37E	model	object FGBARREL	flags=0 vtx=20 n08=98 nodes=0 tex=3
+880	6E6	model	object FGBEAM	flags=0 vtx=40 n08=112 nodes=0 tex=1
+881	1804	model	object FGBEAMS	flags=0 vtx=160 n08=332 nodes=0 tex=1
+882	3F2	model	object FGBOX	flags=0 vtx=17 n08=110 nodes=0 tex=3
+883	3F2	model	object FGBOX03	flags=0 vtx=17 n08=110 nodes=0 tex=3
+884	37E	model	object FGBRRL07	flags=0 vtx=20 n08=98 nodes=0 tex=3
+885	65C	model	object FGDUMMY1	flags=0 vtx=31 n08=234 nodes=0 tex=6
+886	179	ska		n02=15 nodes=21
+887	316	model	object FGSHLD01	flags=0 vtx=27 n08=46 nodes=0 tex=1
+888	156	model	object FGSHLD02	flags=0 vtx=9 n08=30 nodes=0 tex=1
+889	156	model	object FGSHLD03	flags=0 vtx=9 n08=30 nodes=0 tex=1
+890	13A2	model	object FGSHLF1	flags=0 vtx=143 n08=274 nodes=0 tex=2
+891	13A2	model	object FGSHLF2	flags=0 vtx=143 n08=274 nodes=0 tex=2
+892	2EC	model	object FGTBLE01	flags=0 vtx=16 n08=72 nodes=0 tex=2
+893	2EC	model	object FGTBLE02	flags=0 vtx=16 n08=72 nodes=0 tex=2
+894	8CA	model	object FGTHRONE	flags=0 vtx=58 n08=197 nodes=0 tex=5
+895	6A4	model	object FGTRCH03	flags=0 vtx=31 n08=136 nodes=0 tex=2
+896	6A4	model	object FGTRCH04	flags=0 vtx=31 n08=136 nodes=0 tex=2
+897	6A4	model	object FGTRCH05	flags=0 vtx=31 n08=136 nodes=0 tex=2
+898	6A8	model	object FGTRCH06	flags=0 vtx=31 n08=138 nodes=0 tex=2
+899	6A8	model	object FGTRCH07	flags=0 vtx=31 n08=138 nodes=0 tex=2
+900	38E	model	object FGTRCH1	flags=0 vtx=17 n08=101 nodes=0 tex=3
+901	E1	ska		n02=15 nodes=21
+902	3530	image		100x34 rgba32 n0C=97
+903	3530	image		100x34 rgba32 n0C=97
+904	3530	image		100x34 rgba32 n0C=97
+905	200	tlut		256 x rgba16 (by size)
+906	1000	raw		headerless texels (by elimination)
+907	E0	model	object FIRE	flags=0 vtx=4 n08=23 nodes=0 tex=1
+908	410	image		16x16 rgba32 n0C=16
+909	410	image		16x16 rgba32 n0C=16
+910	410	image		16x16 rgba32 n0C=16
+911	410	image		16x16 rgba32 n0C=16
+912	410	image		16x16 rgba32 n0C=16
+913	410	image		16x16 rgba32 n0C=16
+914	410	image		16x16 rgba32 n0C=16
+915	410	image		16x16 rgba32 n0C=16
+916	1010	image		32x32 rgba32 n0C=32
+917	1010	image		32x32 rgba32 n0C=32
+918	1010	image		32x32 rgba32 n0C=32
+919	1010	image		32x32 rgba32 n0C=32
+920	1010	image		32x32 rgba32 n0C=32
+921	1010	image		32x32 rgba32 n0C=32
+922	1010	image		32x32 rgba32 n0C=32
+923	1010	image		32x32 rgba32 n0C=32
+924	110	image		8x8 rgba32 n0C=8
+925	110	image		8x8 rgba32 n0C=8
+926	110	image		8x8 rgba32 n0C=8
+927	110	image		8x8 rgba32 n0C=8
+928	110	image		8x8 rgba32 n0C=8
+929	110	image		8x8 rgba32 n0C=8
+930	35E	model		flags=0 vtx=24 n08=42 nodes=0 tex=1
+931	1010	image		32x32 rgba32 n0C=32
+932	E0	model		flags=0 vtx=4 n08=23 nodes=0 tex=1
+933	E0	model	object FO'DNT20	flags=0 vtx=4 n08=23 nodes=0 tex=1
+934	E0	model	object FO'DNT21	flags=0 vtx=4 n08=23 nodes=0 tex=1
+935	E0	model	object FO'DNT22	flags=0 vtx=4 n08=23 nodes=0 tex=1
+936	E0	model	object FO'DNT23	flags=0 vtx=4 n08=23 nodes=0 tex=1
+937	E0	model	object FO'DNT24	flags=0 vtx=4 n08=23 nodes=0 tex=1
+938	E0	model	object FO'DNT25	flags=0 vtx=4 n08=23 nodes=0 tex=1
+939	E0	model	object FO'DNT26	flags=0 vtx=4 n08=23 nodes=0 tex=1
+940	E0	model	object FO'DNT27	flags=0 vtx=4 n08=23 nodes=0 tex=1
+941	E0	model	object FO'DNT28	flags=0 vtx=4 n08=23 nodes=0 tex=1
+942	E0	model	object FO'DNT29	flags=0 vtx=4 n08=23 nodes=0 tex=1
+943	F48	model	object FODOR1LC	flags=0 vtx=8 n08=59 nodes=0 tex=2
+944	F48	model	object FODOR1LO	flags=0 vtx=8 n08=59 nodes=0 tex=2
+945	F48	model	object FODOR1RC	flags=0 vtx=8 n08=59 nodes=0 tex=2
+946	F48	model	object FODOR1RO	flags=0 vtx=8 n08=59 nodes=0 tex=2
+947	F48	model	object FODOR2LC	flags=0 vtx=8 n08=59 nodes=0 tex=2
+948	F48	model	object FODOR2LO	flags=0 vtx=8 n08=59 nodes=0 tex=2
+949	F48	model	object FODOR2RC	flags=0 vtx=8 n08=59 nodes=0 tex=2
+950	F48	model	object FODOR2RO	flags=0 vtx=8 n08=59 nodes=0 tex=2
+951	AA8	model	object FOKEYHOL	flags=0 vtx=8 n08=59 nodes=0 tex=2
+952	1852	model		flags=0 vtx=110 n08=133 nodes=0 tex=2
+953	23FC	mojo	level forest	
+954	FB98	texbank	level forest textures	count=45
+955	75A	model	object FOREST01	flags=0 vtx=73 n08=98 nodes=0 tex=2
+956	832	model	object FOREST02	flags=0 vtx=85 n08=101 nodes=0 tex=2
+957	D88	model	object FOREST03	flags=0 vtx=139 n08=166 nodes=0 tex=3
+958	EEC	model	object FOREST04	flags=0 vtx=144 n08=188 nodes=0 tex=3
+959	770	model	object FOREST05	flags=0 vtx=69 n08=105 nodes=0 tex=2
+960	EFE	model	object FOREST06	flags=0 vtx=153 n08=177 nodes=0 tex=3
+961	A26	model	object FOREST07	flags=0 vtx=103 n08=119 nodes=0 tex=2
+962	1192	model	object FOREST08	flags=0 vtx=175 n08=224 nodes=0 tex=4
+963	774	model	object FOREST09	flags=0 vtx=71 n08=103 nodes=0 tex=2
+964	F7E	model	object FOREST11	flags=0 vtx=126 n08=292 nodes=0 tex=7
+965	B30	mojo	level forge	
+966	ED38	texbank	level forge textures	count=38
+967	59CA	model	object FORGE01	flags=0 vtx=798 n08=1107 nodes=0 tex=8
+968	46A	model	object FOSIGN1	flags=0 vtx=46 n08=82 nodes=0 tex=3
+969	46A	model	object FOSIGN2	flags=0 vtx=46 n08=82 nodes=0 tex=3
+970	1230	model	object FOSTREE1	flags=0 vtx=160 n08=225 nodes=0 tex=2
+971	1230	model	object FOSTREE2	flags=0 vtx=160 n08=225 nodes=0 tex=2
+972	292	model	object FOSWMP1A	flags=0 vtx=25 n08=36 nodes=0 tex=1
+973	3BC	model	object FOSWMP2A	flags=0 vtx=39 n08=44 nodes=0 tex=1
+974	446	model	object FOSWMP3A	flags=0 vtx=46 n08=47 nodes=0 tex=1
+975	1DC	model	object FOSWTCBX	flags=0 vtx=12 n08=54 nodes=0 tex=2
+976	3D6	model	object FOWATR1F	flags=0 vtx=35 n08=53 nodes=0 tex=1
+977	1A2	model	object FOWATR2A	flags=0 vtx=15 n08=28 nodes=0 tex=1
+978	2BA	model	object FOWATR2B	flags=0 vtx=22 n08=43 nodes=0 tex=1
+979	282	model	object FOWATR3F	flags=0 vtx=18 n08=44 nodes=0 tex=1
+980	1E6	model	object FOWATR4A	flags=0 vtx=17 n08=32 nodes=0 tex=1
+981	564	model	object FOWATR4B	flags=0 vtx=39 n08=81 nodes=0 tex=1
+982	C34	model	object FO[WOOD	flags=0 vtx=116 n08=162 nodes=0 tex=3
+983	450	model	object FO_DIRT1	flags=0 vtx=46 n08=48 nodes=0 tex=1
+984	1FC	model	object FO_DIRT3	flags=0 vtx=19 n08=31 nodes=0 tex=1
+985	39E	model	object FO_DIRT4	flags=0 vtx=37 n08=45 nodes=0 tex=1
+986	210A	model		flags=7 vtx=52 n08=183 nodes=9 tex=3
+987	176	ska		n02=18 nodes=9
+988	2A7	ska		n02=30 nodes=21
+989	2E3	ska		n02=30 nodes=21
+990	5BE	ska		n02=33 nodes=31
+991	9C4	ska		n02=41 nodes=31
+992	A14	ska		n02=41 nodes=31
+993	464	ska		n02=37 nodes=31
+994	50	ska		n02=9 nodes=31
+995	949	ska		n02=45 nodes=31
+996	735	ska		n02=45 nodes=31
+997	5E4	ska		n02=33 nodes=31
+998	362	ska		n02=13 nodes=31
+999	31C	ska		n02=13 nodes=31
+1000	303	ska		n02=13 nodes=31
+1001	883	ska		n02=33 nodes=31
+1002	80C	ska		n02=33 nodes=31
+1003	252	ska		n02=17 nodes=31
+1004	23A	ska		n02=17 nodes=31
+1005	22C	ska		n02=17 nodes=31
+1006	28C	ska		n02=13 nodes=31
+1007	8E42	model		flags=7 vtx=267 n08=683 nodes=31 tex=15
+1008	8E42	model		flags=7 vtx=267 n08=683 nodes=31 tex=15
+1009	BED6	model		flags=7 vtx=438 n08=859 nodes=31 tex=18
+1010	70F	ska		n02=25 nodes=31
+1011	713	ska		n02=25 nodes=31
+1012	5F7	ska		n02=33 nodes=31
+1013	8FE	ska		n02=33 nodes=31
+1014	70F	ska		n02=25 nodes=31
+1015	4F8	ska		n02=65 nodes=31
+1016	32F	ska		n02=65 nodes=31
+1017	4B8	ska		n02=17 nodes=31
+1018	3FF	ska		n02=17 nodes=31
+1019	561	ska		n02=65 nodes=31
+1020	292	ska		n02=33 nodes=31
+1021	36E	ska		n02=33 nodes=31
+1022	8A3	ska		n02=65 nodes=31
+1023	52E	ska		n02=33 nodes=31
+1024	C57	ska		n02=89 nodes=31
+1025	4FF	ska		n02=33 nodes=31
+1026	4F6	ska		n02=33 nodes=31
+1027	4D4	ska		n02=33 nodes=31
+1028	494	ska		n02=33 nodes=31
+1029	58E	ska		n02=33 nodes=31
+1030	410	image		16x16 rgba32 n0C=16
+1031	410	image		16x16 rgba32 n0C=16
+1032	410	image		16x16 rgba32 n0C=16
+1033	410	image		16x16 rgba32 n0C=16
+1034	410	image		16x16 rgba32 n0C=16
+1035	3BA	ska		n02=17 nodes=23
+1036	439	ska		n02=17 nodes=23
+1037	43B	ska		n02=23 nodes=23
+1038	907	ska		n02=41 nodes=23
+1039	926	ska		n02=41 nodes=23
+1040	940	ska		n02=41 nodes=23
+1041	88F	ska		n02=41 nodes=23
+1042	3DF	ska		n02=37 nodes=23
+1043	6E4	model		flags=0 vtx=13 n08=49 nodes=0 tex=1
+1044	6A4	model		flags=0 vtx=13 n08=49 nodes=0 tex=1
+1045	704	model		flags=0 vtx=13 n08=49 nodes=0 tex=1
+1046	714	model		flags=0 vtx=13 n08=49 nodes=0 tex=1
+1047	875	ska		n02=45 nodes=23
+1048	65F	ska		n02=45 nodes=23
+1049	55F	ska		n02=33 nodes=23
+1050	31A	ska		n02=13 nodes=23
+1051	2C2	ska		n02=13 nodes=23
+1052	2B1	ska		n02=13 nodes=23
+1053	7D7	ska		n02=33 nodes=23
+1054	749	ska		n02=33 nodes=23
+1055	206	ska		n02=17 nodes=23
+1056	1E8	ska		n02=17 nodes=23
+1057	1E1	ska		n02=17 nodes=23
+1058	E0	model	object GI'DONT1	flags=0 vtx=4 n08=23 nodes=0 tex=1
+1059	E0	model	object GI'DONT2	flags=0 vtx=4 n08=23 nodes=0 tex=1
+1060	E0	model	object GI'DONT3	flags=0 vtx=4 n08=23 nodes=0 tex=1
+1061	494	mojo	level gigalair	
+1062	FC20	texbank	level gigalair textures	count=39
+1063	6D4	mojo	level gigamaze	
+1064	37B8	texbank	level gigamaze textures	count=10
+1065	6BA	ska		n02=33 nodes=23
+1066	234	ska		n02=13 nodes=23
+1067	114	model	object GL'DON1	flags=0 vtx=8 n08=25 nodes=0 tex=1
+1068	200	tlut		256 x rgba16 (by size)
+1069	26C0	raw		headerless texels (by elimination)
+1070	9A28	model		flags=7 vtx=296 n08=756 nodes=31 tex=18
+1071	B1F0	model		flags=7 vtx=455 n08=855 nodes=23 tex=19
+1072	76A6	model		flags=7 vtx=179 n08=661 nodes=23 tex=20
+1073	850C	model		flags=7 vtx=164 n08=583 nodes=23 tex=16
+1074	71A4	model		flags=7 vtx=165 n08=648 nodes=23 tex=19
+1075	6138	model		flags=7 vtx=160 n08=633 nodes=23 tex=18
+1076	E80	mojo	level gos	
+1077	1F130	texbank	level gos textures	count=70
+1078	1004	model	object GOSPDSTL	flags=0 vtx=22 n08=59 nodes=0 tex=2
+1079	57B	ska		n02=33 nodes=23
+1080	64F	ska		n02=33 nodes=23
+1081	682	ska		n02=25 nodes=23
+1082	6B2	ska		n02=25 nodes=23
+1083	5F8	model	object GRPLAT	flags=0 vtx=8 n08=39 nodes=0 tex=1
+1084	2BE2	model	object GRROOM	flags=0 vtx=439 n08=599 nodes=0 tex=12
+1085	172A	model	object GRSTATUE	flags=0 vtx=37 n08=115 nodes=0 tex=3
+1086	6F6	ska		n02=33 nodes=23
+1087	8C0	mojo	level gryplair	
+1088	6868	texbank	level gryplair textures	count=14
+1089	228	model	object GSBUSH1	flags=0 vtx=11 n08=46 nodes=0 tex=1
+1090	45E	model	object GSFNTWTR	flags=0 vtx=28 n08=76 nodes=0 tex=1
+1091	15EE	model	object GSLEVL1	flags=0 vtx=220 n08=314 nodes=0 tex=7
+1092	27E6	model	object GSLEVL2	flags=0 vtx=404 n08=572 nodes=0 tex=13
+1093	32F8	model	object GSLEVL3	flags=0 vtx=510 n08=646 nodes=0 tex=11
+1094	4070	model	object GSLEVL4	flags=0 vtx=658 n08=954 nodes=0 tex=22
+1095	2DA	model	object GSPDST01	flags=0 vtx=20 n08=66 nodes=0 tex=2
+1096	35C	model	object GSPILLR1	flags=0 vtx=20 n08=77 nodes=0 tex=2
+1097	32C	model	object GSPILLR2	flags=0 vtx=20 n08=73 nodes=0 tex=2
+1098	32C	model	object GSPILLR3	flags=0 vtx=20 n08=73 nodes=0 tex=2
+1099	160	model	object GSPILLR4	flags=0 vtx=10 n08=29 nodes=0 tex=1
+1100	160	model	object GSPILLR5	flags=0 vtx=10 n08=29 nodes=0 tex=1
+1101	160	model	object GSPILLR6	flags=0 vtx=10 n08=29 nodes=0 tex=1
+1102	190	model	object GSPILLR7	flags=0 vtx=10 n08=33 nodes=0 tex=1
+1103	FE	model	object GSPOOL01	flags=0 vtx=6 n08=26 nodes=0 tex=1
+1104	296	model	object GSPORT1	flags=0 vtx=17 n08=64 nodes=0 tex=2
+1105	CE2	model	object GSSTAT01	flags=0 vtx=83 n08=378 nodes=0 tex=12
+1106	CE2	model	object GSSTAT02	flags=0 vtx=83 n08=378 nodes=0 tex=12
+1107	CD6	model	object GSSTAT03	flags=0 vtx=80 n08=381 nodes=0 tex=12
+1108	5A4	model	object GSSTONE1	flags=0 vtx=48 n08=90 nodes=0 tex=2
+1109	41D	ska		n02=65 nodes=23
+1110	304	ska		n02=65 nodes=23
+1111	46A	ska		n02=65 nodes=23
+1112	396	ska		n02=17 nodes=23
+1113	1D1	ska		n02=33 nodes=23
+1114	350	ska		n02=33 nodes=23
+1115	430	ska		n02=33 nodes=23
+1116	77D	ska		n02=65 nodes=23
+1117	4A1	ska		n02=33 nodes=23
+1118	AB1	ska		n02=89 nodes=23
+1119	5D4	ska		n02=33 nodes=23
+1120	469	ska		n02=33 nodes=23
+1121	4C6	ska		n02=33 nodes=23
+1122	3CA	ska		n02=33 nodes=23
+1123	4E5	ska		n02=33 nodes=23
+1124	655	ska		n02=17 nodes=34
+1125	21EB	ska		n02=106 nodes=34
+1126	C45	ska		n02=31 nodes=34
+1127	70C	ska		n02=19 nodes=34
+1128	8E1	ska		n02=21 nodes=34
+1129	B75	ska		n02=31 nodes=34
+1130	543	ska		n02=20 nodes=34
+1131	360	ska		n02=16 nodes=34
+1132	660	ska		n02=31 nodes=34
+1133	6BF	ska		n02=21 nodes=34
+1134	6E9	ska		n02=41 nodes=34
+1135	AF66	model		flags=7 vtx=344 n08=834 nodes=34 tex=20
+1136	1388	model		flags=0 vtx=19 n08=65 nodes=0 tex=1
+1137	B7F	ska		n02=33 nodes=34
+1138	36A	ska		n02=17 nodes=34
+1139	6B9	ska		n02=33 nodes=34
+1140	3CB	ska		n02=65 nodes=34
+1141	62F	ska		n02=33 nodes=34
+1142	67C	ska		n02=33 nodes=34
+1143	67D	ska		n02=33 nodes=34
+1144	3D0	ska		n02=65 nodes=34
+1145	3FB	ska		n02=65 nodes=34
+1146	3CF	ska		n02=65 nodes=34
+1147	62F	ska		n02=33 nodes=34
+1148	66E	ska		n02=33 nodes=34
+1149	37E	ska		n02=17 nodes=34
+1150	2C5	ska		n02=65 nodes=34
+1151	4F9	ska		n02=33 nodes=34
+1152	5D4	ska		n02=17 nodes=34
+1153	30A	ska		n02=18 nodes=44
+1154	8D0	ska		n02=28 nodes=44
+1155	51E	ska		n02=61 nodes=44
+1156	446	ska		n02=16 nodes=44
+1157	932	ska		n02=33 nodes=44
+1158	9AF	ska		n02=34 nodes=44
+1159	F2A	ska		n02=97 nodes=34
+1160	87A	ska		n02=41 nodes=44
+1161	611	ska		n02=31 nodes=44
+1162	BD9	ska		n02=39 nodes=44
+1163	A4C	ska		n02=38 nodes=44
+1164	521	ska		n02=33 nodes=44
+1165	1DD	ska		n02=17 nodes=44
+1166	7CB	ska		n02=61 nodes=44
+1167	821	ska		n02=61 nodes=44
+1168	519	ska		n02=61 nodes=44
+1169	740	ska		n02=38 nodes=44
+1170	5F7	ska		n02=45 nodes=44
+1171	8BB	ska		n02=61 nodes=44
+1172	77C	ska		n02=61 nodes=44
+1173	810	ska		n02=61 nodes=44
+1174	12D0	image		100x12 rgba32 n0C=81
+1175	12D0	image		100x12 rgba32 n0C=81
+1176	200	tlut		256 x rgba16 (by size)
+1177	2900	raw		headerless texels (by elimination)
+1178	DB38	model		flags=7 vtx=371 n08=1096 nodes=34 tex=27
+1179	E89C	model		flags=7 vtx=377 n08=1065 nodes=34 tex=27
+1180	B50	image		24x30 rgba32 n0C=21
+1181	F0F2	model		flags=7 vtx=319 n08=1052 nodes=17 tex=28
+1182	599	ska		n02=91 nodes=17
+1183	25B	ska		n02=25 nodes=17
+1184	3C2	ska		n02=31 nodes=17
+1185	47B	ska		n02=61 nodes=17
+1186	340	ska		n02=61 nodes=17
+1187	253	ska		n02=25 nodes=17
+1188	49B	ska		n02=91 nodes=17
+1189	3A5	ska		n02=91 nodes=17
+1190	3D5	ska		n02=17 nodes=34
+1191	C55	ska		n02=45 nodes=34
+1192	90D	ska		n02=45 nodes=34
+1193	451	ska		n02=65 nodes=34
+1194	608	ska		n02=23 nodes=34
+1195	63A	ska		n02=23 nodes=34
+1196	BC8	ska		n02=33 nodes=34
+1197	B5B	ska		n02=33 nodes=34
+1198	193	ska		n02=5 nodes=34
+1199	549	ska		n02=25 nodes=34
+1200	777	ska		n02=25 nodes=34
+1201	61A	ska		n02=25 nodes=34
+1202	385	ska		n02=17 nodes=34
+1203	1B0	ska		n02=5 nodes=34
+1204	199	ska		n02=5 nodes=34
+1205	200	tlut		256 x rgba16 (by size)
+1206	2900	raw		headerless texels (by elimination)
+1207	D47C	model		flags=7 vtx=359 n08=954 nodes=44 tex=21
+1208	B50	image		24x30 rgba32 n0C=21
+1209	1010	image		32x32 rgba32 n0C=32
+1210	1010	image		32x32 rgba32 n0C=32
+1211	1010	image		32x32 rgba32 n0C=32
+1212	1010	image		32x32 rgba32 n0C=32
+1213	8BB	ska		n02=33 nodes=34
+1214	901	ska		n02=31 nodes=34
+1215	33C	ska		n02=13 nodes=34
+1216	78B	ska		n02=33 nodes=34
+1217	183B	ska		n02=129 nodes=34
+1218	733	ska		n02=33 nodes=34
+1219	A6	ska		n02=33 nodes=34
+1220	3CC	ska		n02=11 nodes=34
+1221	2A8	ska		n02=17 nodes=34
+1222	2EF	ska		n02=17 nodes=34
+1223	2C7	ska		n02=17 nodes=34
+1224	9BA	ska		n02=39 nodes=34
+1225	85F	ska		n02=25 nodes=34
+1226	B1B	ska		n02=61 nodes=34
+1227	A54	ska		n02=69 nodes=34
+1228	A16	ska		n02=65 nodes=34
+1229	1028	model		flags=0 vtx=14 n08=68 nodes=0 tex=2
+1230	4D5	ska		n02=13 nodes=34
+1231	75E	ska		n02=21 nodes=34
+1232	CDC	ska		n02=35 nodes=34
+1233	A6C	ska		n02=33 nodes=34
+1234	47C	ska		n02=65 nodes=34
+1235	57D	ska		n02=21 nodes=34
+1236	521	ska		n02=17 nodes=34
+1237	5BB	ska		n02=33 nodes=34
+1238	5B0	ska		n02=33 nodes=34
+1239	FBF	ska		n02=43 nodes=34
+1240	48E	ska		n02=65 nodes=34
+1241	C1D	ska		n02=31 nodes=34
+1242	A84	ska		n02=33 nodes=34
+1243	234E	model		flags=0 vtx=27 n08=82 nodes=0 tex=3
+1244	A47	ska		n02=57 nodes=34
+1245	AEE	ska		n02=57 nodes=34
+1246	AFE	ska		n02=57 nodes=34
+1247	2F7A	model		flags=5 vtx=71 n08=211 nodes=10 tex=5
+1248	52D	ska		n02=81 nodes=10
+1249	2D34	model		flags=0 vtx=71 n08=194 nodes=0 tex=5
+1250	50A	ska		n02=33 nodes=34
+1251	6D6	ska		n02=33 nodes=34
+1252	77C	ska		n02=33 nodes=34
+1253	94A	ska		n02=33 nodes=34
+1254	2A2	ska		n02=17 nodes=29
+1255	592	ska		n02=33 nodes=29
+1256	36B	ska		n02=65 nodes=29
+1257	5B2	ska		n02=33 nodes=29
+1258	56D	ska		n02=33 nodes=29
+1259	200	tlut		256 x rgba16 (by size)
+1260	1000	raw		headerless texels (by elimination)
+1261	1010	image		32x32 rgba32 n0C=32
+1262	2486	model		flags=0 vtx=22 n08=102 nodes=0 tex=2
+1263	916	model		flags=0 vtx=41 n08=118 nodes=0 tex=1
+1264	5B0	ska		n02=33 nodes=29
+1265	95	ska		n02=33 nodes=29
+1266	5E1	ska		n02=33 nodes=29
+1267	BEC	ska		n02=97 nodes=29
+1268	1A9	ska		n02=17 nodes=29
+1269	987	ska		n02=45 nodes=29
+1270	6F5	ska		n02=45 nodes=29
+1271	5D9	ska		n02=65 nodes=31
+1272	5C9	ska		n02=33 nodes=31
+1273	4DA	ska		n02=33 nodes=31
+1274	4D7	ska		n02=33 nodes=31
+1275	1DE	ska		n02=13 nodes=29
+1276	87A	ska		n02=33 nodes=29
+1277	824	ska		n02=33 nodes=29
+1278	8F3	ska		n02=57 nodes=29
+1279	F30	ska		n02=97 nodes=29
+1280	144C	ska		n02=137 nodes=29
+1281	E11	ska		n02=73 nodes=29
+1282	1E2E	ska		n02=197 nodes=29
+1283	662	ska		n02=33 nodes=29
+1284	5A2	ska		n02=65 nodes=29
+1285	695	ska		n02=33 nodes=29
+1286	5DF	ska		n02=31 nodes=29
+1287	126F	ska		n02=129 nodes=29
+1288	2D3	ska		n02=11 nodes=29
+1289	410	image		16x16 rgba32 n0C=16
+1290	410	image		16x16 rgba32 n0C=16
+1291	410	image		16x16 rgba32 n0C=16
+1292	410	image		16x16 rgba32 n0C=16
+1293	410	image		16x16 rgba32 n0C=16
+1294	410	image		16x16 rgba32 n0C=16
+1295	410	image		16x16 rgba32 n0C=16
+1296	410	image		16x16 rgba32 n0C=16
+1297	200	tlut		256 x rgba16 (by size)
+1298	880	raw		headerless texels (by elimination)
+1299	200	tlut		256 x rgba16 (by size)
+1300	880	raw		headerless texels (by elimination)
+1301	200	tlut		256 x rgba16 (by size)
+1302	880	raw		headerless texels (by elimination)
+1303	200	tlut		256 x rgba16 (by size)
+1304	880	raw		headerless texels (by elimination)
+1305	200	tlut		256 x rgba16 (by size)
+1306	400	raw		headerless texels (by elimination)
+1307	A72	model		flags=0 vtx=19 n08=80 nodes=0 tex=2
+1308	200	tlut		256 x rgba16 (by size)
+1309	400	raw		headerless texels (by elimination)
+1310	180C	model		flags=0 vtx=74 n08=91 nodes=0 tex=2
+1311	200	tlut		256 x rgba16 (by size)
+1312	400	raw		headerless texels (by elimination)
+1313	A8C	model		flags=0 vtx=17 n08=57 nodes=0 tex=2
+1314	200	tlut		256 x rgba16 (by size)
+1315	400	raw		headerless texels (by elimination)
+1316	11F2	model		flags=2 vtx=103 n08=159 nodes=0 tex=3
+1317	127E	model		flags=0 vtx=14 n08=90 nodes=0 tex=3
+1318	200	tlut		256 x rgba16 (by size)
+1319	400	raw		headerless texels (by elimination)
+1320	CA0	model		flags=0 vtx=28 n08=132 nodes=0 tex=3
+1321	326	model		flags=0 vtx=10 n08=30 nodes=0 tex=1
+1322	3E4	strings		World Map
+1323	450	strings		Carte du monde
+1324	4D1	strings		Weltkarte
+1325	4B3	strings		Mappa del mondo
+1326	47D	strings		Wereldkaart
+1327	493	strings		Mapa del mundo
+1328	3E4	strings		World Map
+1329	200	tlut		256 x rgba16 (by size)
+1330	400	raw		headerless texels (by elimination)
+1331	200	tlut		256 x rgba16 (by size)
+1332	400	raw		headerless texels (by elimination)
+1333	6D0	model		flags=0 vtx=13 n08=46 nodes=0 tex=1
+1334	200	tlut		256 x rgba16 (by size)
+1335	400	raw		headerless texels (by elimination)
+1336	700	model		flags=0 vtx=13 n08=46 nodes=0 tex=1
+1337	200	tlut		256 x rgba16 (by size)
+1338	400	raw		headerless texels (by elimination)
+1339	6A0	model		flags=0 vtx=13 n08=46 nodes=0 tex=1
+1340	200	tlut		256 x rgba16 (by size)
+1341	400	raw		headerless texels (by elimination)
+1342	6A0	model		flags=0 vtx=13 n08=46 nodes=0 tex=1
+1343	200	tlut		256 x rgba16 (by size)
+1344	400	raw		headerless texels (by elimination)
+1345	200	tlut		256 x rgba16 (by size)
+1346	400	raw		headerless texels (by elimination)
+1347	200	tlut		256 x rgba16 (by size)
+1348	400	raw		headerless texels (by elimination)
+1349	200	tlut		256 x rgba16 (by size)
+1350	400	raw		headerless texels (by elimination)
+1351	200	tlut		256 x rgba16 (by size)
+1352	400	raw		headerless texels (by elimination)
+1353	12B4	model		flags=0 vtx=21 n08=45 nodes=0 tex=1
+1354	200	tlut		256 x rgba16 (by size)
+1355	400	raw		headerless texels (by elimination)
+1356	B1C	model		flags=0 vtx=17 n08=37 nodes=0 tex=1
+1357	12B4	model		flags=0 vtx=21 n08=45 nodes=0 tex=1
+1358	200	tlut		256 x rgba16 (by size)
+1359	400	raw		headerless texels (by elimination)
+1360	200	tlut		256 x rgba16 (by size)
+1361	400	raw		headerless texels (by elimination)
+1362	200	tlut		256 x rgba16 (by size)
+1363	400	raw		headerless texels (by elimination)
+1364	B64	model		flags=0 vtx=21 n08=45 nodes=0 tex=1
+1365	200	tlut		256 x rgba16 (by size)
+1366	400	raw		headerless texels (by elimination)
+1367	1218	model		flags=0 vtx=15 n08=39 nodes=0 tex=1
+1368	200	tlut		256 x rgba16 (by size)
+1369	400	raw		headerless texels (by elimination)
+1370	1266	model		flags=0 vtx=18 n08=42 nodes=0 tex=1
+1371	200	tlut		256 x rgba16 (by size)
+1372	400	raw		headerless texels (by elimination)
+1373	200	tlut		256 x rgba16 (by size)
+1374	400	raw		headerless texels (by elimination)
+1375	856	model		flags=0 vtx=16 n08=71 nodes=0 tex=2
+1376	856	model		flags=0 vtx=16 n08=71 nodes=0 tex=2
+1377	9A6	model		flags=0 vtx=16 n08=71 nodes=0 tex=2
+1378	946	model		flags=0 vtx=16 n08=71 nodes=0 tex=2
+1379	976	model		flags=0 vtx=16 n08=71 nodes=0 tex=2
+1380	9A6	model		flags=0 vtx=16 n08=71 nodes=0 tex=2
+1381	200	tlut		256 x rgba16 (by size)
+1382	400	raw		headerless texels (by elimination)
+1383	11CA	model		flags=0 vtx=13 n08=35 nodes=0 tex=1
+1384	200	tlut		256 x rgba16 (by size)
+1385	12C00	raw		headerless texels (by elimination)
+1386	200	tlut		256 x rgba16 (by size)
+1387	400	raw		headerless texels (by elimination)
+1388	A3A	model		flags=0 vtx=12 n08=32 nodes=0 tex=1
+1389	200	tlut		256 x rgba16 (by size)
+1390	400	raw		headerless texels (by elimination)
+1391	706	model		flags=0 vtx=18 n08=38 nodes=0 tex=1
+1392	200	tlut		256 x rgba16 (by size)
+1393	400	raw		headerless texels (by elimination)
+1394	E84	model		flags=0 vtx=17 n08=95 nodes=0 tex=3
+1395	200	tlut		256 x rgba16 (by size)
+1396	400	raw		headerless texels (by elimination)
+1397	B52	model		flags=0 vtx=24 n08=124 nodes=0 tex=3
+1398	200	tlut		256 x rgba16 (by size)
+1399	400	raw		headerless texels (by elimination)
+1400	B62	model		flags=0 vtx=24 n08=124 nodes=0 tex=3
+1401	796	model		flags=0 vtx=24 n08=66 nodes=0 tex=2
+1402	786	model		flags=0 vtx=24 n08=66 nodes=0 tex=2
+1403	7D6	model		flags=0 vtx=24 n08=66 nodes=0 tex=2
+1404	806	model		flags=0 vtx=24 n08=66 nodes=0 tex=2
+1405	7D6	model		flags=0 vtx=24 n08=66 nodes=0 tex=2
+1406	886	model		flags=0 vtx=24 n08=66 nodes=0 tex=2
+1407	200	tlut		256 x rgba16 (by size)
+1408	100	raw		headerless texels (by elimination)
+1409	200	tlut		256 x rgba16 (by size)
+1410	100	raw		headerless texels (by elimination)
+1411	200	tlut		256 x rgba16 (by size)
+1412	100	raw		headerless texels (by elimination)
+1413	200	tlut		256 x rgba16 (by size)
+1414	100	raw		headerless texels (by elimination)
+1415	200	tlut		256 x rgba16 (by size)
+1416	100	raw		headerless texels (by elimination)
+1417	200	tlut		256 x rgba16 (by size)
+1418	100	raw		headerless texels (by elimination)
+1419	200	tlut		256 x rgba16 (by size)
+1420	400	raw		headerless texels (by elimination)
+1421	B22	model		flags=0 vtx=24 n08=124 nodes=0 tex=3
+1422	200	tlut		256 x rgba16 (by size)
+1423	400	raw		headerless texels (by elimination)
+1424	A82	model		flags=0 vtx=24 n08=124 nodes=0 tex=3
+1425	BEE	model		flags=0 vtx=22 n08=42 nodes=0 tex=1
+1426	172C	model		flags=0 vtx=84 n08=162 nodes=0 tex=3
+1427	200	tlut		256 x rgba16 (by size)
+1428	400	raw		headerless texels (by elimination)
+1429	84E	model		flags=0 vtx=32 n08=50 nodes=0 tex=1
+1430	200	tlut		256 x rgba16 (by size)
+1431	400	raw		headerless texels (by elimination)
+1432	666	model		flags=0 vtx=9 n08=30 nodes=0 tex=1
+1433	200	tlut		256 x rgba16 (by size)
+1434	400	raw		headerless texels (by elimination)
+1435	606	model		flags=0 vtx=9 n08=30 nodes=0 tex=1
+1436	200	tlut		256 x rgba16 (by size)
+1437	400	raw		headerless texels (by elimination)
+1438	BB8	model		flags=0 vtx=22 n08=43 nodes=0 tex=1
+1439	200	tlut		256 x rgba16 (by size)
+1440	400	raw		headerless texels (by elimination)
+1441	14DC	model		flags=0 vtx=19 n08=93 nodes=0 tex=3
+1442	200	tlut		256 x rgba16 (by size)
+1443	400	raw		headerless texels (by elimination)
+1444	1792	model		flags=0 vtx=13 n08=65 nodes=0 tex=2
+1445	200	tlut		256 x rgba16 (by size)
+1446	400	raw		headerless texels (by elimination)
+1447	1172	model		flags=0 vtx=13 n08=65 nodes=0 tex=2
+1448	B50	image		24x30 rgba32 n0C=21
+1449	200	tlut		256 x rgba16 (by size)
+1450	2900	raw		headerless texels (by elimination)
+1451	FB50	model		flags=7 vtx=346 n08=1087 nodes=29 tex=29
+1452	FB68	model		flags=7 vtx=346 n08=1089 nodes=29 tex=29
+1453	95D	ska		n02=41 nodes=29
+1454	75D	ska		n02=33 nodes=29
+1455	389	ska		n02=65 nodes=29
+1456	82B	ska		n02=33 nodes=29
+1457	248	ska		n02=33 nodes=29
+1458	49A	ska		n02=33 nodes=29
+1459	66A	ska		n02=33 nodes=29
+1460	CCC	model		flags=0 vtx=30 n08=72 nodes=0 tex=2
+1461	2088	mojo	level labrinth	
+1462	5E50	texbank	level labrinth textures	count=16
+1463	200	tlut		256 x rgba16 (by size)
+1464	13380	raw		headerless texels (by elimination)
+1465	5E6	model	object LBBLADEL	flags=0 vtx=10 n08=30 nodes=0 tex=1
+1466	5E6	model	object LBBLADER	flags=0 vtx=10 n08=30 nodes=0 tex=1
+1467	64E	model		flags=0 vtx=8 n08=41 nodes=0 tex=1
+1468	60E	model		flags=0 vtx=8 n08=41 nodes=0 tex=1
+1469	C0	model	object LBLAVA1	flags=0 vtx=4 n08=23 nodes=0 tex=1
+1470	C0	model	object LBLAVA2	flags=0 vtx=4 n08=23 nodes=0 tex=1
+1471	2D68	model	object LBRINTH1	flags=0 vtx=375 n08=645 nodes=0 tex=8
+1472	2666	model	object LBRINTH2	flags=0 vtx=279 n08=581 nodes=0 tex=6
+1473	4F0C	model	object LBRINTH3	flags=0 vtx=690 n08=959 nodes=0 tex=7
+1474	34F8	model	object LBRINTH4	flags=0 vtx=468 n08=671 nodes=0 tex=7
+1475	1AEE	model	object LBRINTH5	flags=0 vtx=224 n08=414 nodes=0 tex=7
+1476	3654	model	object LBRINTH6	flags=0 vtx=574 n08=528 nodes=0 tex=5
+1477	638	model	object LBSLABB	flags=0 vtx=8 n08=39 nodes=0 tex=1
+1478	62C	model	object LBSLABT	flags=0 vtx=8 n08=38 nodes=0 tex=1
+1479	10CE	model		flags=0 vtx=24 n08=83 nodes=0 tex=2
+1480	210	image		16x16 rgba16 n0C=16
+1481	210	image		16x16 rgba16 n0C=16
+1482	210	image		16x16 rgba16 n0C=16
+1483	210	image		16x16 rgba16 n0C=16
+1484	210	image		16x16 rgba16 n0C=16
+1485	210	image		16x16 rgba16 n0C=16
+1486	210	image		16x16 rgba16 n0C=16
+1487	210	image		16x16 rgba16 n0C=16
+1488	4030	image		228x18 rgba32 n0C=224
+1489	1000	raw		headerless texels (by elimination)
+1490	2D6	ska		n02=61 nodes=23
+1491	29D	ska		n02=61 nodes=23
+1492	7436	model		flags=7 vtx=149 n08=659 nodes=23 tex=15
+1493	398	ska		n02=61 nodes=23
+1494	597	ska		n02=122 nodes=23
+1495	200	tlut		256 x rgba16 (by size)
+1496	1000	raw		headerless texels (by elimination)
+1497	12BE	model		flags=0 vtx=40 n08=92 nodes=0 tex=2
+1498	9C8	model		flags=0 vtx=55 n08=65 nodes=0 tex=1
+1499	200	tlut		256 x rgba16 (by size)
+1500	126B0	raw		headerless texels (by elimination)
+1501	200	tlut		256 x rgba16 (by size)
+1502	880	raw		headerless texels (by elimination)
+1503	200	tlut		256 x rgba16 (by size)
+1504	880	raw		headerless texels (by elimination)
+1505	200	tlut		256 x rgba16 (by size)
+1506	880	raw		headerless texels (by elimination)
+1507	200	tlut		256 x rgba16 (by size)
+1508	880	raw		headerless texels (by elimination)
+1509	200	tlut		256 x rgba16 (by size)
+1510	880	raw		headerless texels (by elimination)
+1511	736	ska		n02=25 nodes=23
+1512	A52	ska		n02=45 nodes=23
+1513	A11	ska		n02=140 nodes=22
+1514	1FF	ska		n02=26 nodes=22
+1515	2B5	ska		n02=60 nodes=22
+1516	2A3	ska		n02=68 nodes=22
+1517	851	ska		n02=254 nodes=22
+1518	2B6	ska		n02=40 nodes=22
+1519	1EA	ska		n02=70 nodes=22
+1520	44E	ska		n02=135 nodes=22
+1521	BDD2	model		flags=7 vtx=216 n08=747 nodes=22 tex=19
+1522	336	ska		n02=60 nodes=22
+1523	44D	ska		n02=15 nodes=23
+1524	34D	ska		n02=13 nodes=23
+1525	7F4	ska		n02=33 nodes=23
+1526	291	ska		n02=37 nodes=23
+1527	200	tlut		256 x rgba16 (by size)
+1528	260	raw		headerless texels (by elimination)
+1529	200	tlut		256 x rgba16 (by size)
+1530	260	raw		headerless texels (by elimination)
+1531	200	tlut		256 x rgba16 (by size)
+1532	260	raw		headerless texels (by elimination)
+1533	200	tlut		256 x rgba16 (by size)
+1534	260	raw		headerless texels (by elimination)
+1535	200	tlut		256 x rgba16 (by size)
+1536	260	raw		headerless texels (by elimination)
+1537	200	tlut		256 x rgba16 (by size)
+1538	260	raw		headerless texels (by elimination)
+1539	200	tlut		256 x rgba16 (by size)
+1540	900	raw		headerless texels (by elimination)
+1541	200	tlut		256 x rgba16 (by size)
+1542	900	raw		headerless texels (by elimination)
+1543	504	ska		n02=33 nodes=23
+1544	3E3	ska		n02=25 nodes=23
+1545	3EA	ska		n02=25 nodes=23
+1546	C8C	ska		n02=49 nodes=23
+1547	294C	model		flags=0 vtx=19 n08=153 nodes=0 tex=5
+1548	C5E	model	object MILKCAN	flags=0 vtx=44 n08=112 nodes=0 tex=1
+1549	CC4	model		flags=5 vtx=44 n08=113 nodes=2 tex=1
+1550	16EA	model	object MILL1	flags=0 vtx=37 n08=92 nodes=0 tex=3
+1551	16EA	model	object MILL2	flags=0 vtx=37 n08=92 nodes=0 tex=3
+1552	B5E4	model		flags=7 vtx=546 n08=932 nodes=23 tex=21
+1553	A790	model		flags=7 vtx=450 n08=907 nodes=23 tex=19
+1554	F042	model		flags=7 vtx=470 n08=1138 nodes=23 tex=29
+1555	E0	model	object MIST	flags=0 vtx=4 n08=23 nodes=0 tex=1
+1556	A50	model	object MNDOOR1	flags=0 vtx=6 n08=49 nodes=0 tex=2
+1557	A5C	model	object MNDOOR2	flags=0 vtx=6 n08=50 nodes=0 tex=2
+1558	A76	model	object MNDOOR3	flags=0 vtx=6 n08=53 nodes=0 tex=2
+1559	A5C	model	object MNDOOR4	flags=0 vtx=6 n08=50 nodes=0 tex=2
+1560	F60	mojo	level mnemlair	
+1561	36EA	model	object MNEMLAIR	flags=0 vtx=516 n08=1008 nodes=0 tex=28
+1562	1AEB0	texbank	level mnemlair textures	count=44
+1563	EB0	model	object MNGLASS	flags=0 vtx=136 n08=161 nodes=0 tex=1
+1564	6BE	model	object MNGWATR1	flags=0 vtx=12 n08=31 nodes=0 tex=1
+1565	6B0	model	object MNGWATR2	flags=0 vtx=12 n08=29 nodes=0 tex=1
+1566	6AC	model	object MNGWATR3	flags=0 vtx=11 n08=30 nodes=0 tex=1
+1567	6AE	model	object MNGWATR4	flags=0 vtx=11 n08=31 nodes=0 tex=1
+1568	6B0	model	object MNGWATR5	flags=0 vtx=12 n08=29 nodes=0 tex=1
+1569	6B0	model	object MNGWATR6	flags=0 vtx=12 n08=29 nodes=0 tex=1
+1570	6AC	model	object MNGWATR7	flags=0 vtx=11 n08=30 nodes=0 tex=1
+1571	6B0	model	object MNGWATR8	flags=0 vtx=12 n08=29 nodes=0 tex=1
+1572	6B0	model	object MNGWATR9	flags=0 vtx=12 n08=29 nodes=0 tex=1
+1573	6B0	model	object MNGWATRA	flags=0 vtx=12 n08=29 nodes=0 tex=1
+1574	6AC	model	object MNGWATRB	flags=0 vtx=11 n08=30 nodes=0 tex=1
+1575	6B0	model	object MNGWATRC	flags=0 vtx=12 n08=29 nodes=0 tex=1
+1576	6B0	model	object MNGWATRD	flags=0 vtx=12 n08=29 nodes=0 tex=1
+1577	6B0	model	object MNGWATRE	flags=0 vtx=12 n08=29 nodes=0 tex=1
+1578	182	model		flags=0 vtx=13 n08=28 nodes=0 tex=1
+1579	9DD8	model	object MNPIPE	flags=0 vtx=1479 n08=1622 nodes=0 tex=4
+1580	1F8	model	object MNPLAQUE	flags=0 vtx=12 n08=55 nodes=0 tex=2
+1581	6C6	model	object MNSKY	flags=0 vtx=44 n08=173 nodes=0 tex=5
+1582	C5C	model	object MNSPOUT1	flags=0 vtx=23 n08=59 nodes=0 tex=2
+1583	C68	model	object MNSPOUT2	flags=0 vtx=23 n08=60 nodes=0 tex=2
+1584	C68	model	object MNSPOUT3	flags=0 vtx=23 n08=60 nodes=0 tex=2
+1585	C68	model	object MNSPOUT4	flags=0 vtx=23 n08=60 nodes=0 tex=2
+1586	E56	model	object MNTARGT1	flags=0 vtx=8 n08=63 nodes=0 tex=2
+1587	E56	model	object MNTARGT2	flags=0 vtx=8 n08=63 nodes=0 tex=2
+1588	E56	model	object MNTARGT3	flags=0 vtx=8 n08=63 nodes=0 tex=2
+1589	E56	model	object MNTARGT4	flags=0 vtx=8 n08=63 nodes=0 tex=2
+1590	E56	model	object MNTARGT5	flags=0 vtx=8 n08=63 nodes=0 tex=2
+1591	E56	model	object MNTARGT6	flags=0 vtx=8 n08=63 nodes=0 tex=2
+1592	E56	model	object MNTARGT7	flags=0 vtx=8 n08=63 nodes=0 tex=2
+1593	E56	model	object MNTARGT8	flags=0 vtx=8 n08=63 nodes=0 tex=2
+1594	136	model	object MNWATER1	flags=0 vtx=8 n08=28 nodes=0 tex=1
+1595	136	model	object MNWATER2	flags=0 vtx=8 n08=28 nodes=0 tex=1
+1596	136	model	object MNWATER3	flags=0 vtx=8 n08=28 nodes=0 tex=1
+1597	136	model	object MNWATER4	flags=0 vtx=8 n08=28 nodes=0 tex=1
+1598	136	model	object MNWATER5	flags=0 vtx=8 n08=28 nodes=0 tex=1
+1599	666	model	object MNWATER6	flags=0 vtx=8 n08=28 nodes=0 tex=1
+1600	2ADC	model		flags=0 vtx=19 n08=153 nodes=0 tex=5
+1601	A38E	model		flags=7 vtx=251 n08=812 nodes=31 tex=16
+1602	804	ska		n02=33 nodes=23
+1603	196	ska		n02=33 nodes=23
+1604	2DA	ska		n02=33 nodes=23
+1605	428	ska		n02=65 nodes=23
+1606	691	ska		n02=33 nodes=23
+1607	D9F	ska		n02=105 nodes=23
+1608	8074	model		flags=7 vtx=315 n08=708 nodes=23 tex=17
+1609	7E7A	model		flags=7 vtx=304 n08=690 nodes=23 tex=16
+1610	7F50	model		flags=7 vtx=337 n08=665 nodes=23 tex=15
+1611	9F42	model		flags=7 vtx=372 n08=735 nodes=23 tex=16
+1612	6FC	ska		n02=33 nodes=23
+1613	9024	model		flags=7 vtx=251 n08=749 nodes=31 tex=18
+1614	15B8	mojo	level nespa	
+1615	10188	texbank	level nespa textures	count=41
+1616	1A36	model	object NESPA1	flags=0 vtx=208 n08=573 nodes=0 tex=16
+1617	6E88	model	object NESPA2	flags=0 vtx=1098 n08=1512 nodes=0 tex=29
+1618	3AA0	model	object NESPA3	flags=0 vtx=547 n08=949 nodes=0 tex=22
+1619	4ADC	model		flags=0 vtx=19 n08=233 nodes=0 tex=9
+1620	35C	model	object NSCOLUMA	flags=0 vtx=20 n08=77 nodes=0 tex=2
+1621	3D8	model	object NSCOLUMB	flags=0 vtx=20 n08=104 nodes=0 tex=3
+1622	3D8	model	object NSCOLUMC	flags=0 vtx=20 n08=104 nodes=0 tex=3
+1623	35C	model	object NSCOLUMD	flags=0 vtx=20 n08=77 nodes=0 tex=2
+1624	35C	model	object NSCOLUME	flags=0 vtx=20 n08=77 nodes=0 tex=2
+1625	328	model	object NSCOLUMF	flags=0 vtx=16 n08=94 nodes=0 tex=3
+1626	9B0	model		flags=0 vtx=20 n08=67 nodes=0 tex=2
+1627	9B0	model		flags=0 vtx=20 n08=67 nodes=0 tex=2
+1628	302	model	object NSLAMP1	flags=0 vtx=15 n08=92 nodes=0 tex=3
+1629	302	model	object NSLAMP2	flags=0 vtx=15 n08=92 nodes=0 tex=3
+1630	302	model	object NSLAMP3	flags=0 vtx=15 n08=92 nodes=0 tex=3
+1631	302	model	object NSLAMP4	flags=0 vtx=15 n08=92 nodes=0 tex=3
+1632	302	model	object NSLAMP5	flags=0 vtx=15 n08=92 nodes=0 tex=3
+1633	916	model		flags=0 vtx=6 n08=28 nodes=0 tex=1
+1634	C0	model	object NSWATERA	flags=0 vtx=4 n08=23 nodes=0 tex=1
+1635	10A	model	object NSWATERB	flags=0 vtx=8 n08=24 nodes=0 tex=1
+1636	9BE	model	object OLARM1	flags=0 vtx=77 n08=212 nodes=0 tex=6
+1637	9BE	model	object OLARM2	flags=0 vtx=77 n08=212 nodes=0 tex=6
+1638	4186	model	object OLBLDG1	flags=0 vtx=663 n08=883 nodes=0 tex=18
+1639	3F20	model	object OLBLDG2	flags=0 vtx=558 n08=1189 nodes=0 tex=31
+1640	CE2	model	object OLBLDG3	flags=0 vtx=116 n08=229 nodes=0 tex=6
+1641	5FC	model	object OLBLOCK	flags=0 vtx=12 n08=34 nodes=0 tex=1
+1642	660	model	object OLCAVE	flags=0 vtx=44 n08=114 nodes=0 tex=2
+1643	69E	model	object OLFALLS1	flags=0 vtx=55 n08=89 nodes=0 tex=1
+1644	42E	model	object OLFALLS2	flags=0 vtx=24 n08=74 nodes=0 tex=1
+1645	11A0	model	object OLISLE1	flags=0 vtx=153 n08=341 nodes=0 tex=9
+1646	35C	model	object OLISLE2	flags=0 vtx=32 n08=45 nodes=0 tex=1
+1647	1524	model	object OLISLE3	flags=0 vtx=228 n08=270 nodes=0 tex=6
+1648	19E8	model	object OLISLE4	flags=0 vtx=251 n08=412 nodes=0 tex=10
+1649	FFE	model	object OLKEY1	flags=0 vtx=13 n08=67 nodes=0 tex=2
+1650	192	model	object OLLIGHT1	flags=0 vtx=10 n08=34 nodes=0 tex=1
+1651	31E6	model	object OLMAIN1	flags=0 vtx=473 n08=804 nodes=0 tex=19
+1652	1372	model	object OLMAIN2	flags=0 vtx=202 n08=265 nodes=0 tex=6
+1653	116E	model	object OLMAIN3	flags=0 vtx=166 n08=234 nodes=0 tex=4
+1654	2276	model	object OLMAIN4	flags=0 vtx=332 n08=563 nodes=0 tex=14
+1655	1030	model	object OLPED1	flags=0 vtx=22 n08=60 nodes=0 tex=2
+1656	101E	model	object OLPED2	flags=0 vtx=22 n08=59 nodes=0 tex=2
+1657	F44	model	object OLSTATU1	flags=0 vtx=121 n08=394 nodes=0 tex=13
+1658	CD6	model	object OLSTATU2	flags=0 vtx=80 n08=381 nodes=0 tex=12
+1659	CD6	model	object OLSTATU3	flags=0 vtx=80 n08=381 nodes=0 tex=12
+1660	3610	model	object OLSTATUE	flags=0 vtx=74 n08=243 nodes=0 tex=7
+1661	296	model	object OLTELE1	flags=0 vtx=17 n08=64 nodes=0 tex=2
+1662	296	model	object OLTELE3	flags=0 vtx=17 n08=64 nodes=0 tex=2
+1663	2DA	model	object OLTELE6	flags=0 vtx=20 n08=66 nodes=0 tex=2
+1664	151A	model	object OLWARP1	flags=0 vtx=36 n08=116 nodes=0 tex=4
+1665	50A	model	object OLWATER1	flags=0 vtx=36 n08=81 nodes=0 tex=1
+1666	14A	model	object OLWATER2	flags=0 vtx=8 n08=30 nodes=0 tex=1
+1667	2ADC	model		flags=0 vtx=19 n08=153 nodes=0 tex=5
+1668	1938	mojo	level olympus	
+1669	27AE8	texbank	level olympus textures	count=88
+1670	200	tlut		256 x rgba16 (by size)
+1671	13380	raw		headerless texels (by elimination)
+1672	3CC0	raw		headerless texels (by elimination)
+1673	210	image		4x32 rgba32 n0C=2
+1674	410	image		16x16 rgba32 n0C=16
+1675	200	tlut		256 x rgba16 (by size)
+1676	800	raw		headerless texels (by elimination)
+1677	1048	mojo	level porticus	
+1678	16D78	texbank	level porticus textures	count=61
+1679	C4E	model		flags=0 vtx=17 n08=50 nodes=0 tex=1
+1680	B1E	model		flags=0 vtx=17 n08=50 nodes=0 tex=1
+1681	B3E	model		flags=0 vtx=17 n08=50 nodes=0 tex=1
+1682	B5E	model		flags=0 vtx=17 n08=50 nodes=0 tex=1
+1683	3FE	model	object PTARCH01	flags=0 vtx=32 n08=91 nodes=0 tex=3
+1684	110	image		8x8 rgba32 n0C=8
+1685	90	image		8x8 rgba16 n0C=8
+1686	1380	model	object PTDOCK	flags=0 vtx=158 n08=273 nodes=0 tex=3
+1687	110	image		8x8 rgba32 n0C=8
+1688	22A	model	object PTFIRE1	flags=0 vtx=19 n08=50 nodes=0 tex=2
+1689	90	image		8x8 rgba16 n0C=8
+1690	6F0	model	object PTHUT1	flags=0 vtx=40 n08=165 nodes=0 tex=4
+1691	6F0	model	object PTHUT2	flags=0 vtx=40 n08=165 nodes=0 tex=4
+1692	410	image		16x16 rgba32 n0C=16
+1693	810	image		32x32 rgba16 n0C=32
+1694	810	image		32x32 rgba16 n0C=32
+1695	129E	model	object PTLEVL01	flags=0 vtx=159 n08=286 nodes=0 tex=5
+1696	145C	model	object PTLEVL02	flags=0 vtx=195 n08=227 nodes=0 tex=2
+1697	284	model	object PTLEVL03	flags=0 vtx=16 n08=46 nodes=0 tex=1
+1698	1DE	model	object PTLEVL04	flags=0 vtx=12 n08=37 nodes=0 tex=1
+1699	162A	model	object PTLEVL05	flags=0 vtx=217 n08=239 nodes=0 tex=2
+1700	CC4	model	object PTLEVL06	flags=0 vtx=126 n08=149 nodes=0 tex=2
+1701	2D4	model	object PTLEVL07	flags=0 vtx=21 n08=47 nodes=0 tex=1
+1702	278	model	object PTLEVL08	flags=0 vtx=16 n08=45 nodes=0 tex=1
+1703	3D0	model	object PTLEVL09	flags=0 vtx=26 n08=63 nodes=0 tex=1
+1704	CFA	model	object PTLEVL10	flags=0 vtx=125 n08=154 nodes=0 tex=2
+1705	410	image		16x16 rgba32 n0C=16
+1706	410	image		16x16 rgba32 n0C=16
+1707	3B8	model	object PTPDESTL	flags=0 vtx=32 n08=67 nodes=0 tex=2
+1708	699E	model	object PTPLNK2	flags=0 vtx=986 n08=1236 nodes=0 tex=12
+1709	BDA	model	object PTSCSTL	flags=0 vtx=101 n08=224 nodes=0 tex=6
+1710	1EB4	model	object PTSHIP	flags=0 vtx=275 n08=506 nodes=0 tex=11
+1711	1DC	model	object PTSIGHN	flags=0 vtx=8 n08=58 nodes=0 tex=2
+1712	410	image		16x16 rgba32 n0C=16
+1713	DF6	model	object PTTAVRN	flags=0 vtx=117 n08=301 nodes=0 tex=9
+1714	410	image		16x16 rgba32 n0C=16
+1715	410	image		16x16 rgba32 n0C=16
+1716	2B6	model	object PTWATR1A	flags=0 vtx=25 n08=38 nodes=0 tex=1
+1717	A26	model	object PTWATR1B	flags=0 vtx=25 n08=206 nodes=0 tex=1
+1718	28C	model	object PTWATR2A	flags=0 vtx=18 n08=43 nodes=0 tex=1
+1719	63E	model	object PTWATR2B	flags=0 vtx=18 n08=127 nodes=0 tex=1
+1720	1522	model		flags=0 vtx=22 n08=94 nodes=0 tex=3
+1721	676	model		flags=0 vtx=36 n08=63 nodes=0 tex=1
+1722	A8C	model		flags=0 vtx=17 n08=57 nodes=0 tex=2
+1723	22E	model		flags=0 vtx=10 n08=40 nodes=0 tex=1
+1724	110	image		8x8 rgba32 n0C=8
+1725	17F0	model		flags=0 vtx=71 n08=140 nodes=0 tex=3
+1726	200	tlut		256 x rgba16 (by size)
+1727	880	raw		headerless texels (by elimination)
+1728	200	tlut		256 x rgba16 (by size)
+1729	880	raw		headerless texels (by elimination)
+1730	200	tlut		256 x rgba16 (by size)
+1731	880	raw		headerless texels (by elimination)
+1732	200	tlut		256 x rgba16 (by size)
+1733	880	raw		headerless texels (by elimination)
+1734	1968	model		flags=0 vtx=48 n08=126 nodes=0 tex=3
+1735	E0	model	object RD'DON30	flags=0 vtx=4 n08=23 nodes=0 tex=1
+1736	E0	model	object RD'DON31	flags=0 vtx=4 n08=23 nodes=0 tex=1
+1737	E0	model	object RD'DON32	flags=0 vtx=4 n08=23 nodes=0 tex=1
+1738	E0	model	object RD'DON33	flags=0 vtx=4 n08=23 nodes=0 tex=1
+1739	E0	model	object RD'DON34	flags=0 vtx=4 n08=23 nodes=0 tex=1
+1740	E0	model	object RD'DON35	flags=0 vtx=4 n08=23 nodes=0 tex=1
+1741	366	model	object RD)LAD3	flags=0 vtx=20 n08=76 nodes=0 tex=2
+1742	F76	model		flags=0 vtx=8 n08=63 nodes=0 tex=2
+1743	F76	model	object RDLEVRUP	flags=0 vtx=8 n08=63 nodes=0 tex=2
+1744	5AC	model	object RDSIGN1	flags=0 vtx=28 n08=169 nodes=0 tex=5
+1745	FEC	model	object RDTHRAC1	flags=0 vtx=175 n08=170 nodes=0 tex=3
+1746	1EEA	model	object RDTHRAC2	flags=0 vtx=314 n08=373 nodes=0 tex=6
+1747	B22	model	object RDTHRAC3	flags=0 vtx=102 n08=193 nodes=0 tex=5
+1748	1710	model	object RDTHRAC4	flags=0 vtx=242 n08=241 nodes=0 tex=3
+1749	1D3C	model	object RDTHRAC6	flags=0 vtx=321 n08=273 nodes=0 tex=3
+1750	808	model	object RDTHRAC7	flags=0 vtx=62 n08=176 nodes=0 tex=5
+1751	7B8	model	object RDTHRAC8	flags=0 vtx=61 n08=171 nodes=0 tex=5
+1752	A56	model	object RDTHRAC9	flags=0 vtx=96 n08=182 nodes=0 tex=5
+1753	C30	model	object RDTHRACA	flags=0 vtx=99 n08=254 nodes=0 tex=7
+1754	15D0	mojo	level rdthrace	
+1755	C650	texbank	level rdthrace textures	count=31
+1756	104	model	object RDTREE2	flags=0 vtx=4 n08=30 nodes=0 tex=1
+1757	3AA	model	object RDWATR1F	flags=0 vtx=24 n08=61 nodes=0 tex=1
+1758	3CE	model	object RDWATR2A	flags=0 vtx=40 n08=43 nodes=0 tex=1
+1759	7FE	model	object RDWATR2B	flags=0 vtx=40 n08=136 nodes=0 tex=1
+1760	EB0	model	object RD[PLAT1	flags=0 vtx=96 n08=228 nodes=0 tex=2
+1761	4BA	model	object RD]ARCH1	flags=0 vtx=32 n08=90 nodes=0 tex=2
+1762	410	model	object RD]ARCH2	flags=0 vtx=27 n08=82 nodes=0 tex=2
+1763	70A	model	object RD_DIRT1	flags=0 vtx=77 n08=102 nodes=0 tex=3
+1764	55C	model	object RD_DIRT2	flags=0 vtx=59 n08=54 nodes=0 tex=1
+1765	12A	model	object RD_DIRT3	flags=0 vtx=9 n08=26 nodes=0 tex=1
+1766	26E	model	object RD_DIRT4	flags=0 vtx=23 n08=36 nodes=0 tex=1
+1767	2B2	model	object RD_DIRT5	flags=0 vtx=26 n08=38 nodes=0 tex=1
+1768	B7E	model		flags=0 vtx=18 n08=64 nodes=0 tex=1
+1769	BE4	model		flags=5 vtx=18 n08=65 nodes=2 tex=1
+1770	30D4	model		flags=5 vtx=236 n08=615 nodes=16 tex=1
+1771	747	ska		n02=71 nodes=16
+1772	1C30	model		flags=5 vtx=116 n08=328 nodes=14 tex=1
+1773	775	ska		n02=71 nodes=14
+1774	23C	mojo	level room1	
+1775	51A8	texbank	level room1 textures	count=11
+1776	21C	mojo	level room10	
+1777	2CF0	texbank	level room10 textures	count=6
+1778	330	mojo	level room11	
+1779	4410	texbank	level room11 textures	count=11
+1780	21C	mojo	level room12	
+1781	2CF0	texbank	level room12 textures	count=6
+1782	21C	mojo	level room13	
+1783	2CF0	texbank	level room13 textures	count=6
+1784	21C	mojo	level room14	
+1785	2CF0	texbank	level room14 textures	count=6
+1786	430	mojo	level room15	
+1787	F480	texbank	level room15 textures	count=40
+1788	330	mojo	level room16	
+1789	107E8	texbank	level room16 textures	count=40
+1790	43C	mojo	level room17	
+1791	F728	texbank	level room17 textures	count=36
+1792	440	mojo	level room18	
+1793	8788	texbank	level room18 textures	count=26
+1794	2E8	mojo	level room19	
+1795	107E8	texbank	level room19 textures	count=40
+1796	27C	mojo	level room2	
+1797	6580	texbank	level room2 textures	count=17
+1798	22C	mojo	level room20	
+1799	2CF0	texbank	level room20 textures	count=6
+1800	21C	mojo	level room21	
+1801	2CF0	texbank	level room21 textures	count=6
+1802	21C	mojo	level room22	
+1803	2CF0	texbank	level room22 textures	count=6
+1804	224	mojo	level room23	
+1805	2CF0	texbank	level room23 textures	count=6
+1806	1E8	mojo	level room24	
+1807	17AC	model	object ROOM24	flags=0 vtx=255 n08=241 nodes=0 tex=3
+1808	1630	texbank	level room24 textures	count=3
+1809	21C	mojo	level room25	
+1810	1440	texbank	level room25 textures	count=4
+1811	2C4	mojo	level room3	
+1812	C22	model	object ROOM3	flags=0 vtx=71 n08=379 nodes=0 tex=10
+1813	4028	texbank	level room3 textures	count=10
+1814	21C	mojo	level room4	
+1815	2970	texbank	level room4 textures	count=6
+1816	228	mojo	level room5	
+1817	2970	texbank	level room5 textures	count=6
+1818	234	mojo	level room6	
+1819	2970	texbank	level room6 textures	count=6
+1820	21C	mojo	level room7	
+1821	2970	texbank	level room7 textures	count=6
+1822	2E8	mojo	level room8	
+1823	9E70	texbank	level room8 textures	count=25
+1824	21C	mojo	level room9	
+1825	2CF0	texbank	level room9 textures	count=6
+1826	682	model		flags=0 vtx=46 n08=97 nodes=0 tex=1
+1827	BDE	model		flags=0 vtx=14 n08=60 nodes=0 tex=2
+1828	BDE	model		flags=0 vtx=14 n08=60 nodes=0 tex=2
+1829	BD2	model		flags=0 vtx=14 n08=59 nodes=0 tex=2
+1830	BD2	model		flags=0 vtx=14 n08=59 nodes=0 tex=2
+1831	F48	model		flags=0 vtx=8 n08=59 nodes=0 tex=2
+1832	F48	model		flags=0 vtx=8 n08=59 nodes=0 tex=2
+1833	F48	model		flags=0 vtx=8 n08=59 nodes=0 tex=2
+1834	F48	model		flags=0 vtx=8 n08=59 nodes=0 tex=2
+1835	F48	model		flags=0 vtx=8 n08=59 nodes=0 tex=2
+1836	F48	model		flags=0 vtx=8 n08=59 nodes=0 tex=2
+1837	F48	model		flags=0 vtx=8 n08=59 nodes=0 tex=2
+1838	F48	model		flags=0 vtx=8 n08=59 nodes=0 tex=2
+1839	E0	model	object RU'DON30	flags=0 vtx=4 n08=23 nodes=0 tex=1
+1840	E0	model	object RU'DON31	flags=0 vtx=4 n08=23 nodes=0 tex=1
+1841	DB2	model	object RUARCH1	flags=0 vtx=118 n08=228 nodes=0 tex=5
+1842	7AA	model	object RUARCH2	flags=0 vtx=62 n08=150 nodes=0 tex=4
+1843	35C	model	object RUCOLM1	flags=0 vtx=20 n08=77 nodes=0 tex=2
+1844	35C	model	object RUCOLM2	flags=0 vtx=20 n08=77 nodes=0 tex=2
+1845	35C	model	object RUCOLM3	flags=0 vtx=20 n08=77 nodes=0 tex=2
+1846	35C	model	object RUCOLM5	flags=0 vtx=20 n08=77 nodes=0 tex=2
+1847	D3E	model	object RUENTER	flags=0 vtx=126 n08=206 nodes=0 tex=5
+1848	C7C	mojo	level ruins	
+1849	D078	texbank	level ruins textures	count=37
+1850	A60	model		flags=0 vtx=4 n08=23 nodes=0 tex=1
+1851	2FA	model	object RUPATH1	flags=0 vtx=20 n08=84 nodes=0 tex=3
+1852	2D10	model	object RUPATH2	flags=0 vtx=456 n08=752 nodes=0 tex=21
+1853	1BA4	model	object RUPATH3	flags=0 vtx=278 n08=463 nodes=0 tex=13
+1854	89A	model	object RUPATH4	flags=0 vtx=60 n08=209 nodes=0 tex=6
+1855	1B56	model	object RUPATH5	flags=0 vtx=266 n08=421 nodes=0 tex=10
+1856	18BC	model	object RUPATH6	flags=0 vtx=242 n08=376 nodes=0 tex=9
+1857	280	model	object RUPATH7	flags=0 vtx=16 n08=63 nodes=0 tex=2
+1858	1A48	model	object RU_DIRT1	flags=0 vtx=298 n08=261 nodes=0 tex=4
+1859	DC1A	model		flags=7 vtx=199 n08=698 nodes=16 tex=19
+1860	1C9	ska		n02=61 nodes=16
+1861	3DC	ska		n02=61 nodes=16
+1862	3B2	ska		n02=61 nodes=16
+1863	5E8	ska		n02=121 nodes=16
+1864	F12	model		flags=0 vtx=12 n08=63 nodes=0 tex=2
+1865	61A	ska		n02=24 nodes=22
+1866	456	ska		n02=61 nodes=22
+1867	72E	ska		n02=31 nodes=22
+1868	6BC	ska		n02=26 nodes=22
+1869	695	ska		n02=24 nodes=22
+1870	207	ska		n02=31 nodes=22
+1871	62C	ska		n02=41 nodes=22
+1872	25D	ska		n02=61 nodes=22
+1873	305	ska		n02=61 nodes=22
+1874	45D	ska		n02=25 nodes=22
+1875	2C5	ska		n02=31 nodes=22
+1876	4E2	ska		n02=25 nodes=22
+1877	22F	ska		n02=25 nodes=22
+1878	8FB	ska		n02=40 nodes=22
+1879	8FB	ska		n02=40 nodes=22
+1880	7CB	ska		n02=70 nodes=22
+1881	424	ska		n02=31 nodes=22
+1882	D5CA	model		flags=7 vtx=268 n08=938 nodes=22 tex=26
+1883	200	tlut		256 x rgba16 (by size)
+1884	21C0	raw		headerless texels (by elimination)
+1885	200	tlut		256 x rgba16 (by size)
+1886	21C0	raw		headerless texels (by elimination)
+1887	200	tlut		256 x rgba16 (by size)
+1888	21C0	raw		headerless texels (by elimination)
+1889	200	tlut		256 x rgba16 (by size)
+1890	21C0	raw		headerless texels (by elimination)
+1891	200	tlut		256 x rgba16 (by size)
+1892	21C0	raw		headerless texels (by elimination)
+1893	200	tlut		256 x rgba16 (by size)
+1894	21C0	raw		headerless texels (by elimination)
+1895	200	tlut		256 x rgba16 (by size)
+1896	21C0	raw		headerless texels (by elimination)
+1897	99C0	raw		headerless texels (by elimination)
+1898	99C0	raw		headerless texels (by elimination)
+1899	99C0	raw		headerless texels (by elimination)
+1900	99C0	raw		headerless texels (by elimination)
+1901	99C0	raw		headerless texels (by elimination)
+1902	99C0	raw		headerless texels (by elimination)
+1903	99C0	raw		headerless texels (by elimination)
+1904	99C0	raw		headerless texels (by elimination)
+1905	99C0	raw		headerless texels (by elimination)
+1906	99C0	raw		headerless texels (by elimination)
+1907	99C0	raw		headerless texels (by elimination)
+1908	99C0	raw		headerless texels (by elimination)
+1909	99C0	raw		headerless texels (by elimination)
+1910	50	ska_le		n02=9 nodes=31 (little-endian)
+1911	99C0	raw		headerless texels (by elimination)
+1912	99C0	raw		headerless texels (by elimination)
+1913	99C0	raw		headerless texels (by elimination)
+1914	99C0	raw		headerless texels (by elimination)
+1915	99C0	raw		headerless texels (by elimination)
+1916	99C0	raw		headerless texels (by elimination)
+1917	99C0	raw		headerless texels (by elimination)
+1918	99C0	raw		headerless texels (by elimination)
+1919	99C0	raw		headerless texels (by elimination)
+1920	99C0	raw		headerless texels (by elimination)
+1921	99C0	raw		headerless texels (by elimination)
+1922	99C0	raw		headerless texels (by elimination)
+1923	99C0	raw		headerless texels (by elimination)
+1924	99C0	raw		headerless texels (by elimination)
+1925	99C0	raw		headerless texels (by elimination)
+1926	99C0	raw		headerless texels (by elimination)
+1927	99C0	raw		headerless texels (by elimination)
+1928	99C0	raw		headerless texels (by elimination)
+1929	99C0	raw		headerless texels (by elimination)
+1930	99C0	raw		headerless texels (by elimination)
+1931	99C0	raw		headerless texels (by elimination)
+1932	99C0	raw		headerless texels (by elimination)
+1933	99C0	raw		headerless texels (by elimination)
+1934	99C0	raw		headerless texels (by elimination)
+1935	99C0	raw		headerless texels (by elimination)
+1936	99C0	raw		headerless texels (by elimination)
+1937	49CA	model		flags=5 vtx=146 n08=422 nodes=16 tex=10
+1938	10D	ska		n02=31 nodes=16
+1939	70A	ska		n02=180 nodes=16
+1940	38C	ska		n02=91 nodes=16
+1941	CDEC	model		flags=7 vtx=217 n08=692 nodes=13 tex=20
+1942	C84	mojo	level seapath	
+1943	5F70	texbank	level seapath textures	count=16
+1944	200	tlut		256 x rgba16 (by size)
+1945	A20	raw		headerless texels (by elimination)
+1946	A20	raw		headerless texels (by elimination)
+1947	A20	raw		headerless texels (by elimination)
+1948	A20	raw		headerless texels (by elimination)
+1949	A20	raw		headerless texels (by elimination)
+1950	A20	raw		headerless texels (by elimination)
+1951	A20	raw		headerless texels (by elimination)
+1952	100	raw		headerless texels (by elimination)
+1953	487	ska		n02=45 nodes=13
+1954	4B4	strings		WARNING
+1955	59A	strings		MISE EN GARDE
+1956	5DB	strings		WARNUNG
+1957	58A	strings		ATTENZIONE
+1958	592	strings		WAARSCHUWING
+1959	5B4	strings		ADVERTENCIA
+1960	435	strings		WARNING
+1961	385	ska		n02=51 nodes=13
+1962	210	ska		n02=51 nodes=13
+1963	78F6	model		flags=7 vtx=285 n08=665 nodes=23 tex=18
+1964	25C	model	object SMBOLD2	flags=0 vtx=18 n08=42 nodes=0 tex=1
+1965	E04	mojo	level smpass	
+1966	F508	texbank	level smpass textures	count=38
+1967	25C	model	object SMPDOR02	flags=0 vtx=12 n08=48 nodes=0 tex=1
+1968	462	model	object SMPFIRE1	flags=0 vtx=40 n08=74 nodes=0 tex=2
+1969	104	model	object SMPINE1	flags=0 vtx=4 n08=30 nodes=0 tex=1
+1970	1554	model	object SMPLEV01	flags=0 vtx=190 n08=369 nodes=0 tex=9
+1971	E0A	model	object SMPLEV02	flags=0 vtx=112 n08=275 nodes=0 tex=7
+1972	972	model	object SMPLEV03	flags=0 vtx=72 n08=143 nodes=0 tex=2
+1973	133A	model	object SMPLEV04	flags=0 vtx=184 n08=216 nodes=0 tex=2
+1974	5EA8	model	object SMPLEV05	flags=0 vtx=1026 n08=830 nodes=0 tex=4
+1975	159A	model	object SMPLEV06	flags=0 vtx=224 n08=249 nodes=0 tex=4
+1976	1C90	model	object SMPLEV07	flags=0 vtx=267 n08=382 nodes=0 tex=6
+1977	1228	model	object SMPLEV08	flags=0 vtx=172 n08=207 nodes=0 tex=2
+1978	E2A	model	object SMPLEV09	flags=0 vtx=138 n08=197 nodes=0 tex=4
+1979	76A	model	object SMPLOG01	flags=0 vtx=32 n08=166 nodes=0 tex=3
+1980	96A	model	object SMPLOG1	flags=0 vtx=74 n08=155 nodes=0 tex=3
+1981	96A	model	object SMPLOG2	flags=0 vtx=74 n08=155 nodes=0 tex=3
+1982	41A	model	object SMPLOGS	flags=0 vtx=24 n08=88 nodes=0 tex=2
+1983	690	model	object SMPRCK1	flags=0 vtx=32 n08=147 nodes=0 tex=3
+1984	68C	model	object SM_BRIDG	flags=0 vtx=28 n08=136 nodes=0 tex=2
+1985	250	image		8x18 rgba32 n0C=8
+1986	6FD0	model		flags=7 vtx=237 n08=505 nodes=25 tex=6
+1987	7D06	model		flags=7 vtx=197 n08=638 nodes=23 tex=17
+1988	CC	model	object SOUND	flags=0 vtx=3 n08=23 nodes=0 tex=1
+1989	390	image		16x14 rgba32 n0C=14
+1990	390	image		16x14 rgba32 n0C=14
+1991	5C0	image		28x26 rgba16 n0C=26
+1992	390	image		16x14 rgba32 n0C=14
+1993	5300	raw		headerless texels (by elimination)
+1994	200	tlut		256 x rgba16 (by size)
+1995	506	model		flags=0 vtx=26 n08=70 nodes=0 tex=1
+1996	1010	image		32x32 rgba32 n0C=32
+1997	1010	image		32x32 rgba32 n0C=32
+1998	1010	image		32x32 rgba32 n0C=32
+1999	1010	image		32x32 rgba32 n0C=32
+2000	34A	model	object SPSTND3	flags=0 vtx=20 n08=75 nodes=0 tex=2
+2001	34A	model	object SPSTND4	flags=0 vtx=20 n08=75 nodes=0 tex=2
+2002	34A	model	object SPSTND5	flags=0 vtx=20 n08=75 nodes=0 tex=2
+2003	34A	model	object SPSTND6	flags=0 vtx=20 n08=75 nodes=0 tex=2
+2004	34A	model	object SPSTND7	flags=0 vtx=20 n08=75 nodes=0 tex=2
+2005	34A	model	object SPSTND8	flags=0 vtx=20 n08=75 nodes=0 tex=2
+2006	3D4	model	object SSARCH01	flags=0 vtx=32 n08=72 nodes=0 tex=2
+2007	3D4	model	object SSARCH02	flags=0 vtx=32 n08=72 nodes=0 tex=2
+2008	536	model	object SSBLCK02	flags=0 vtx=45 n08=85 nodes=0 tex=2
+2009	12E	model	object SSGROUND	flags=0 vtx=9 n08=26 nodes=0 tex=1
+2010	243E	model	object SSLEVL01	flags=0 vtx=340 n08=425 nodes=0 tex=4
+2011	132E	model	object SSLEVL02	flags=0 vtx=209 n08=186 nodes=0 tex=2
+2012	1C9A	model	object SSLEVL05	flags=0 vtx=286 n08=308 nodes=0 tex=3
+2013	6C4	model	object SSLEVL06	flags=0 vtx=58 n08=103 nodes=0 tex=2
+2014	41A	model	object SSLEVL07	flags=0 vtx=39 n08=69 nodes=0 tex=2
+2015	B02	model	object SSLEVL08	flags=0 vtx=102 n08=142 nodes=0 tex=2
+2016	C56	model	object SSLEVL09	flags=0 vtx=131 n08=134 nodes=0 tex=2
+2017	FD8	model	object SSLEVL10	flags=0 vtx=144 n08=210 nodes=0 tex=3
+2018	558	model	object SSLEVL11	flags=0 vtx=50 n08=82 nodes=0 tex=2
+2019	256	model	object SSLEVL12	flags=0 vtx=19 n08=38 nodes=0 tex=1
+2020	344	model	object SSLEVL13	flags=0 vtx=26 n08=51 nodes=0 tex=1
+2021	34C	model	object SSLEVL14	flags=0 vtx=30 n08=45 nodes=0 tex=1
+2022	1DA	model	object SSPLANK	flags=0 vtx=8 n08=42 nodes=0 tex=1
+2023	1E6	model	object SSWATER1	flags=0 vtx=9 n08=42 nodes=0 tex=1
+2024	12E	model	object SSWATER2	flags=0 vtx=9 n08=26 nodes=0 tex=1
+2025	1BA	model		flags=0 vtx=12 n08=32 nodes=0 tex=1
+2026	10F0	image		108x10 rgba32 n0C=102
+2027	200	tlut		256 x rgba16 (by size)
+2028	21C0	raw		headerless texels (by elimination)
+2029	21C0	raw		headerless texels (by elimination)
+2030	21C0	raw		headerless texels (by elimination)
+2031	21C0	raw		headerless texels (by elimination)
+2032	21C0	raw		headerless texels (by elimination)
+2033	21C0	raw		headerless texels (by elimination)
+2034	21C0	raw		headerless texels (by elimination)
+2035	2942	model		flags=5 vtx=145 n08=423 nodes=9 tex=2
+2036	3D5	ska		n02=71 nodes=9
+2037	6BA	model	object STONE1	flags=0 vtx=12 n08=32 nodes=0 tex=1
+2038	77A	model	object STONE2	flags=0 vtx=18 n08=41 nodes=0 tex=1
+2039	77C	model	object STONE3	flags=0 vtx=18 n08=42 nodes=0 tex=1
+2040	720	model		flags=5 vtx=12 n08=33 nodes=2 tex=1
+2041	7E0	model		flags=5 vtx=18 n08=42 nodes=2 tex=1
+2042	7E2	model		flags=5 vtx=18 n08=43 nodes=2 tex=1
+2043	1242	model		flags=5 vtx=80 n08=200 nodes=4 tex=2
+2044	14F	ska		n02=61 nodes=4
+2045	2924	model		flags=5 vtx=206 n08=503 nodes=11 tex=1
+2046	4C4	ska		n02=61 nodes=11
+2047	22A2	model		flags=5 vtx=175 n08=423 nodes=9 tex=2
+2048	3AD	ska		n02=71 nodes=9
+2049	276C	model		flags=0 vtx=19 n08=153 nodes=0 tex=5
+2050	1010	image		16x64 rgba32 n0C=16
+2051	1010	image		16x64 rgba32 n0C=16
+2052	E80	image		12x77 rgba32 n0C=11
+2053	716	model		flags=2 vtx=32 n08=30 nodes=0 tex=1
+2054	A4B4	model		flags=7 vtx=246 n08=538 nodes=25 tex=13
+2055	B896	model		flags=7 vtx=317 n08=992 nodes=21 tex=25
+2056	3C6	model		flags=2 vtx=19 n08=55 nodes=0 tex=1
+2057	3C6	model		flags=2 vtx=19 n08=55 nodes=0 tex=1
+2058	3C6	model		flags=2 vtx=19 n08=55 nodes=0 tex=1
+2059	3C6	model		flags=2 vtx=19 n08=55 nodes=0 tex=1
+2060	63E	model		flags=0 vtx=9 n08=26 nodes=0 tex=1
+2061	320	ska		n02=49 nodes=15
+2062	43F	ska		n02=49 nodes=15
+2063	1B1	ska		n02=25 nodes=15
+2064	CD	ska		n02=9 nodes=15
+2065	229E	model		flags=5 vtx=25 n08=200 nodes=15 tex=5
+2066	389	ska		n02=61 nodes=21
+2067	5FC	model	object THFOUNTN	flags=0 vtx=43 n08=139 nodes=0 tex=4
+2068	1FA	model	object THHAY02	flags=0 vtx=8 n08=62 nodes=0 tex=2
+2069	1FA	model	object THHAY03	flags=0 vtx=8 n08=62 nodes=0 tex=2
+2070	1FA	model	object THHAY04	flags=0 vtx=8 n08=62 nodes=0 tex=2
+2071	4CCA	model	object THHOUS09	flags=0 vtx=745 n08=974 nodes=0 tex=14
+2072	69B8	model	object THHOUS11	flags=0 vtx=1049 n08=1216 nodes=0 tex=14
+2073	12B8	model	object THHOUS14	flags=0 vtx=165 n08=264 nodes=0 tex=4
+2074	2D4A	model	object THHOUS15	flags=0 vtx=443 n08=639 nodes=0 tex=12
+2075	4458	model	object THHOUS19	flags=0 vtx=722 n08=819 nodes=0 tex=15
+2076	1EAC	model	object THLEVL1	flags=0 vtx=308 n08=458 nodes=0 tex=11
+2077	1AF8	model	object THLEVL2	flags=0 vtx=267 n08=415 nodes=0 tex=10
+2078	1938	model	object THLEVL3	flags=0 vtx=250 n08=396 nodes=0 tex=10
+2079	D40	model	object THLEVL4	flags=0 vtx=112 n08=262 nodes=0 tex=7
+2080	440	model	object THOBJ3	flags=0 vtx=24 n08=124 nodes=0 tex=4
+2081	F1C	mojo	level thrace	
+2082	16880	texbank	level thrace textures	count=59
+2083	7E6	model		flags=0 vtx=11 n08=43 nodes=0 tex=1
+2084	1B48	model		flags=0 vtx=16 n08=128 nodes=0 tex=4
+2085	3E8	model	object THSIGN1	flags=0 vtx=40 n08=78 nodes=0 tex=3
+2086	3E8	model	object THSIGN2	flags=0 vtx=40 n08=78 nodes=0 tex=3
+2087	3E8	model	object THSIGN3	flags=0 vtx=40 n08=78 nodes=0 tex=3
+2088	3E8	model	object THSIGN4	flags=0 vtx=40 n08=78 nodes=0 tex=3
+2089	3E8	model	object THSIGN5	flags=0 vtx=40 n08=78 nodes=0 tex=3
+2090	30EA	model	object THSTANDS	flags=0 vtx=341 n08=683 nodes=0 tex=3
+2091	F0C	model		flags=0 vtx=30 n08=72 nodes=0 tex=1
+2092	B26	model		flags=0 vtx=42 n08=99 nodes=0 tex=1
+2093	AEE	model		flags=0 vtx=46 n08=88 nodes=0 tex=1
+2094	114	model	object THWATR1A	flags=0 vtx=8 n08=25 nodes=0 tex=1
+2095	1B6	model	object THWATR1B	flags=0 vtx=8 n08=39 nodes=0 tex=1
+2096	8BE	model	object THWATRF	flags=0 vtx=56 n08=133 nodes=0 tex=1
+2097	271	ska		n02=61 nodes=21
+2098	FB96	model		flags=7 vtx=435 n08=910 nodes=29 tex=19
+2099	188E	ska		n02=151 nodes=29
+2100	C5B	ska		n02=81 nodes=29
+2101	1463	ska		n02=161 nodes=29
+2102	1629	ska		n02=162 nodes=29
+2103	B84	ska		n02=81 nodes=29
+2104	5C3	ska		n02=61 nodes=29
+2105	B55	ska		n02=81 nodes=27
+2106	120E	ska		n02=161 nodes=27
+2107	13AA	ska		n02=121 nodes=27
+2108	5AB2	model		flags=2 vtx=1030 n08=543 nodes=0 tex=1
+2109	30	mojo	level titlelev	
+2110	4	texbank	level titlelev textures	count=0
+2111	200	tlut		256 x rgba16 (by size)
+2112	13000	raw		headerless texels (by elimination)
+2113	BF1	ska		n02=81 nodes=29
+2114	2820	raw		headerless texels (by elimination)
+2115	1E40	mojo	level traycus	
+2116	1DB20	texbank	level traycus textures	count=72
+2117	F5C	model	object TRAYCUS2	flags=0 vtx=175 n08=142 nodes=0 tex=2
+2118	914	model	object TRAYCUS3	flags=0 vtx=93 n08=109 nodes=0 tex=2
+2119	189E	model	object TRAYCUS6	flags=0 vtx=256 n08=309 nodes=0 tex=6
+2120	BFE	model	object TRAYCUS8	flags=0 vtx=127 n08=163 nodes=0 tex=4
+2121	4AC	model		flags=0 vtx=43 n08=61 nodes=0 tex=1
+2122	1202	model	object TRCGATE0	flags=0 vtx=11 n08=80 nodes=0 tex=3
+2123	1202	model	object TRCGATE1	flags=0 vtx=11 n08=80 nodes=0 tex=3
+2124	1202	model	object TRCGATE2	flags=0 vtx=11 n08=80 nodes=0 tex=3
+2125	1202	model	object TRCGATE3	flags=0 vtx=11 n08=80 nodes=0 tex=3
+2126	35C	model	object TRCOLUM1	flags=0 vtx=20 n08=77 nodes=0 tex=2
+2127	9A2	model		flags=5 vtx=30 n08=73 nodes=2 tex=1
+2128	B8C	model		flags=5 vtx=42 n08=100 nodes=2 tex=1
+2129	B54	model		flags=5 vtx=46 n08=89 nodes=2 tex=1
+2130	8D0	model	object TRHOUS1	flags=0 vtx=84 n08=163 nodes=0 tex=5
+2131	5D8	model	object TRHOUS2	flags=0 vtx=52 n08=140 nodes=0 tex=5
+2132	6CC	model	object TRHOUS3	flags=0 vtx=52 n08=194 nodes=0 tex=7
+2133	5BA	model	object TRHOUS4	flags=0 vtx=43 n08=149 nodes=0 tex=5
+2134	692	model	object TRHOUS5	flags=0 vtx=55 n08=153 nodes=0 tex=5
+2135	BCC	model	object TRHOUS6	flags=0 vtx=113 n08=225 nodes=0 tex=7
+2136	784	model	object TRHOUS7	flags=0 vtx=63 n08=163 nodes=0 tex=5
+2137	3E8	model	object TRSIGN2	flags=0 vtx=40 n08=78 nodes=0 tex=3
+2138	212	model	object TRSLATS	flags=0 vtx=16 n08=54 nodes=0 tex=2
+2139	E74	model	object TRTAVERN	flags=0 vtx=136 n08=289 nodes=0 tex=9
+2140	12C	model	object TRWATR1F	flags=0 vtx=8 n08=27 nodes=0 tex=1
+2141	25C	model	object TRWATR2A	flags=0 vtx=19 n08=39 nodes=0 tex=1
+2142	40E	model	object TRWATR2B	flags=0 vtx=19 n08=77 nodes=0 tex=1
+2143	1FE	model	object TRWATR3A	flags=0 vtx=18 n08=32 nodes=0 tex=1
+2144	3F4	model	object TRWATR3B	flags=0 vtx=18 n08=76 nodes=0 tex=1
+2145	1660	model	object TRWHEEL	flags=0 vtx=26 n08=109 nodes=0 tex=3
+2146	124	model	object TR[HOUS8	flags=0 vtx=9 n08=25 nodes=0 tex=1
+2147	6FA	model	object TR[RAMP1	flags=0 vtx=42 n08=111 nodes=0 tex=1
+2148	1FA	model	object TR[RAMP2	flags=0 vtx=16 n08=52 nodes=0 tex=2
+2149	8BC	model	object TR]SHRIN	flags=0 vtx=64 n08=173 nodes=0 tex=4
+2150	10A	model	object TR_DIRT	flags=0 vtx=8 n08=24 nodes=0 tex=1
+2151	3B1	ska		n02=61 nodes=21
+2152	7F2	ska		n02=121 nodes=21
+2153	CC	model	object VINECLIM	flags=0 vtx=3 n08=23 nodes=0 tex=1
+2154	200	tlut		256 x rgba16 (by size)
+2155	12C00	raw		headerless texels (by elimination)
+2156	170	raw		headerless texels (by elimination)
+2157	CC	model	object WARP	flags=0 vtx=3 n08=23 nodes=0 tex=1
+2158	122E	model		flags=0 vtx=23 n08=28 nodes=0 tex=1
+2159	13BE	model		flags=0 vtx=40 n08=41 nodes=0 tex=1
+2160	122E	model		flags=0 vtx=23 n08=28 nodes=0 tex=1
+2161	1208	model		flags=0 vtx=21 n08=27 nodes=0 tex=1
+2162	7E6	model		flags=0 vtx=24 n08=62 nodes=0 tex=1
+2163	1010	image		32x32 rgba32 n0C=32
+2164	1010	image		32x32 rgba32 n0C=32
+2165	1010	image		32x32 rgba32 n0C=32
+2166	1010	image		32x32 rgba32 n0C=32
+2167	1010	image		32x32 rgba32 n0C=32
+2168	1010	image		32x32 rgba32 n0C=32
+2169	1010	image		32x32 rgba32 n0C=32
+2170	1010	image		32x32 rgba32 n0C=32
+2171	1010	image		32x32 rgba32 n0C=32
+2172	1010	image		32x32 rgba32 n0C=32
+2173	1010	image		32x32 rgba32 n0C=32
+2174	4DE	ska		n02=31 nodes=25
+2175	4BC	ska		n02=31 nodes=25
+2176	257	ska		n02=17 nodes=25
+2177	3BB	ska		n02=31 nodes=25
+2178	4AE	ska		n02=31 nodes=25
+2179	110	image		8x8 rgba32 n0C=8
+2180	398	ska		n02=55 nodes=25
+2181	284	ska		n02=31 nodes=25
+2182	705E	model		flags=7 vtx=243 n08=508 nodes=25 tex=7
+2183	32D	ska		n02=25 nodes=25
+2184	3FA	ska		n02=31 nodes=25
+2185	42E	ska		n02=31 nodes=25
+2186	408	ska		n02=31 nodes=25
+2187	910	model		flags=0 vtx=4 n08=23 nodes=0 tex=1
+2188	DCCC	model		flags=7 vtx=265 n08=965 nodes=36 tex=20
+2189	3CE	ska		n02=60 nodes=36
+2190	B46	ska		n02=121 nodes=36
+2191	2B6	model	object ~PTSWIM1	flags=0 vtx=25 n08=38 nodes=0 tex=1
+2192	FA	model	object ~PTSWIM2	flags=0 vtx=7 n08=24 nodes=0 tex=1
+2193	27A	model	object ~TRSWIM1	flags=0 vtx=25 n08=34 nodes=0 tex=1
+2194	114	model	object ~TRSWIM2	flags=0 vtx=8 n08=25 nodes=0 tex=1

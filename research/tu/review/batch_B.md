@@ -132,12 +132,12 @@ src/game/tu_1C7E0 sign candidate data pad; math helpers (sign, guRandom range, a
   at `sign`, which is itself math (`sign`) and is called from tu_63160/tu_72FD0.
 
 ### Rejected `ro ok` candidates
-- `func_8001ABE0`, `func_8001AEA0`, `func_8001AFC0`, `func_8001AFE0`, `func_8001B010`: all of
+- `Resource_LoadModel`, `func_8001AEA0`, `func_8001AFC0`, `func_8001AFE0`, `func_8001B010`: all of
   them use the same resource table `D_800FA8F0/F4/F8` or the slot tables `D_800F8BE0/D_800F9F50`
   as their neighbours. `func_8001ABA0` (the TU start) clears exactly the slot tables that
   `func_8001B828` uses. The `.data` order (`D_800AC6F8` used by AC0C, `D_800ADEB8/BC` used by
   AFE0/B038, `D_800ADEC0` used by ACF4/AD8C) also interleaves across these candidates.
-- `func_8001BB70`: sets `D_800F789C` from `rsc_get_data` and adds the size to `D_800F9590`.
+- `TexBank_Set`: sets `D_800F789C` from `rsc_get_data` and adds the size to `D_800F9590`.
   Those `.bss` items sit inside the slot-table run (`D_800F78A0`, `D_800F95A0` used by
   `func_8001B828`), so it belongs to the same object.
 - `func_8001C280`, `func_8001C2A0`, `func_8001C2C0`, `func_8001C3A0`, `func_8001C670`,
