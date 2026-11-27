@@ -81,7 +81,7 @@ s32 func_8001727C(f32 *pos, f32 rot[3][3], s32 arg2, f32 *scale) {
 }
 
 /* Fixed-point version for an object: rotation in Q15, scale 256 = 1.0, obj->mtx set. */
-s32 func_8001751C(Unk_8001751C *obj, s32 rot[3][3], s32 arg2) {
+s32 func_8001751C(Object *obj, s32 rot[3][3], s32 arg2) {
     s32 tmp[3][3];
     s32 scaled[3][3];
     s32 s[3];
@@ -114,7 +114,7 @@ s32 func_8001751C(Unk_8001751C *obj, s32 rot[3][3], s32 arg2) {
         m[2][2] = (rot[2][2] * s[2]) >> 8;
     }
     if (arg2) {
-        func_8001C42C(out, D_800BD370, m);
+        Mtx3i_Mul(out, D_800BD370, m);
     } else {
         out = m;
     }
@@ -176,7 +176,7 @@ s32 func_8001751C(Unk_8001751C *obj, s32 rot[3][3], s32 arg2) {
 
 #ifdef NON_MATCHING
 /* Float version of func_8001751C. Matches except for float register allocation. */
-s32 func_80017A50(Unk_8001751C *obj, f32 rot[3][3], s32 arg2) {
+s32 func_80017A50(Object *obj, f32 rot[3][3], s32 arg2) {
     f32 tmp[3][3];
     f32 mf[4][4];
     f32 (*m)[3];
@@ -241,7 +241,7 @@ void func_80017CFC(s16 *p, s32 rot[3][3], s32 arg2, f32 *pos) {
     t[1] = pos[1];
     t[2] = pos[2];
     if (arg2) {
-        func_8001C42C(out, D_800BD370, rot);
+        Mtx3i_Mul(out, D_800BD370, rot);
     } else {
         out = rot;
     }

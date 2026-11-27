@@ -5,7 +5,7 @@ void func_80011120(void);
 void func_80026718(void);
 void free(void *);
 void ska_anim_free(void *);
-void func_80018678(void *);
+void Obj_Free(void *);
 void func_8007CE1C(void *, int);
 
 void func_800266F0(void) {
@@ -17,7 +17,7 @@ void func_8003F884(char *obj) {
     free(*(void **)(obj + 0x188));
     ska_anim_free(*(void **)(obj + 0x178));
     free(*(void **)(obj + 0x178));
-    func_80018678(obj);
+    Obj_Free(obj);
 }
 
 void func_8007CFC8(void *arg0) {

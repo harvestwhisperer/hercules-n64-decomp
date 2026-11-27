@@ -8,18 +8,18 @@ src/game/tu_11E80,game,11E80-13540,11E80-13540,11E90-13550,11F20-135E0,candidate
 src/game/tu_13540,game,13540-17620,13540-17620,13550-17630,135E0-176C0,candidate,pad; Draw* routines
 src/game/tu_17620,game,17620-17D20,17620-17D20,17630-17D30,176C0-17DC0,candidate,semantic review (medium): render-state API with its own .data run
 src/game/matrix,game,17D20-18AA0,17D20-18AA0,17D30-18AB0,17DC0-18B40,candidate,MATRIX.c __FILE__ (func_80017128 func_8001727C func_8001751C func_80017A50); .rodata starts 16-aligned at D_80000F60
-src/game/tu_18AA0,game,18AA0-19450,18AA0-19450,18AB0-19460,18B40-194F0,candidate,pad; object pool (find_hole)
+src/game/object,game,18AA0-19450,18AA0-19450,18AB0-19460,18B40-194F0,candidate,"pad; object pool: 300 x 0x198 Object slots (find_hole, ""no more OBJECTS"")"
 src/game/tu_19450,game,19450-1B7A0,19450-1B7A0,19460-1B7B0,194F0-1B860,candidate,.rodata pad before 0x80001040 and .data pad before 0x800A88B0; boot/idle/main threads and main loop
 src/game/resource,game,1B7A0-1C7E0,1B7A0-1C7E0,1B7B0-1C7F0,1B860-1C8A0,candidate,name: __FILE__ D:/Dev/Hercules/RESOURCE.c in func_8001AF54; pad
-src/game/tu_1C7E0,game,1C7E0-1D580,1C7E0-1D580,1C7F0-1D590,1C8A0-1D640,candidate,".data pad before 0x800ADED0; math helpers, no calls to or from the resource code"
-src/game/tu_1D580,game,1D580-1DB90,1D580-1DB90,1D590-1DBA0,1D640-1DC50,candidate,pad
+src/game/tu_1C7E0,game,1C7E0-1D580,1C7E0-1D580,1C7F0-1D590,1C8A0-1D640,candidate,".data pad before 0x800ADED0; math helpers: guRandom wrappers, atanf/atan2f/tanf, fixed-point Mtx3i, integer atan"
+src/game/heap,game,1D580-1DB90,1D580-1DB90,1D590-1DBA0,1D640-1DC50,candidate,"pad; tentative: game heap, first-fit with tagged blocks (""OUT OF MEMORY !!!"")"
 src/game/tu_1DB90,game,1DB90-1DEA0,1DB90-1DEA0,1DBA0-1DEB0,1DC50-1DF60,candidate,pad; .RSC archive loader
 src/game/tu_1DEA0,game,1DEA0-1F3B0,1DEA0-1F3B0,1DEB0-1F3C0,1DF60-1F470,candidate,.data pad after D_800ADFF0 and .bss gap; controllers/rumble/Controller Pak
 src/game/string,game,1F3B0-1FCA0,1F3B0-1FCA0,1F3C0-1FCB0,1F470-1FD60,candidate,tentative: game-private string/ctype library; pad
 src/game/tu_1FCA0,game,1FCA0-23C40,1FCA0-23C40,1FCB0-23C50,1FD60-23D00,candidate,pad
 src/game/tu_23C40,game,23C40-24080,23C40-24080,23C50-24090,23D00-24140,candidate,pad
 src/game/sprintf,game,24080-24270,24080-24270,24090-24280,24140-24330,candidate,tentative: game-private sprintf; pad
-src/game/audio,game,24270-25AE0,24270-25AE0,24280-25AF0,24330-25BA0,candidate,tentative: audio thread and bank loading over libmus; pad
+src/game/audio,game,24270-25AE0,24270-25AE0,24280-25AF0,24330-25BA0,candidate,"tentative: audio command thread, songs, effect banks and sound emitters over libmus; pad"
 src/game/tu_25AE0,game,25AE0-26130,25AE0-26130,25AF0-26140,25BA0-261F0,candidate,pad
 src/game/tu_26130,game,26130-26510,26130-26510,26140-26520,261F0-265D0,candidate,pad
 src/game/tu_26510,game,26510-26930,26510-26930,26520-26940,265D0-269F0,candidate,pad
@@ -48,14 +48,14 @@ src/game/geometry,game,5CF90-5E9E0,5CF90-5E9E0,5CFA0-5E9F0,5D210-5EC60,candidate
 src/game/tu_5E9E0,game,5E9E0-5EF90,5E9E0-5EF90,5E9F0-5EFA0,5EC60-5F210,candidate,pad
 src/game/mojo,game,5EF90-63160,5EF90-63160,5EFA0-63170,5F210-633E0,candidate,tentative: MOJO level loader and actor-type switches (mojo string); pad
 src/game/tu_63160,game,63160-63690,63160-63690,63170-636A0,633E0-63910,candidate,pad
-src/game/quat,game,63690-63E70,63690-63E70,636A0-63E80,63910-640F0,candidate,"tentative: quaternion math (eulertoquat, arccos); pad"
+src/game/quat,game,63690-63E70,63690-63E70,636A0-63E80,63910-640F0,candidate,"tentative: quaternion math (eulertoquat, arccos; the rest follow Graphics Gems); pad"
 src/game/dialog,game,63E70-66480,63E70-66480,63E80-66490,640F0-66710,candidate,"tentative: dialog system (ChainDialog, DisplayDialog); pad"
 src/game/tu_66480,game,66480-66C50,66480-66C50,66490-66C60,66710-66EE0,candidate,pad
 src/game/tu_66C50,game,66C50-6BA50,66C50-6BA50,66C60-6BAB0,66EE0-6BCE0,candidate,pad
 src/game/tu_6BA50,game,6BA50-72FD0,6BA50-72FD0,6BAB0-73090,6BCE0-73290,candidate,pad
 src/game/tu_72FD0,game,72FD0-77150,72FD0-77150,73090-77260,73290-77410,candidate,pad
 src/game/pause,game,77150-79F10,77150-79F10,77260-7A050,77410-7A4E0,candidate,"tentative: pause menu (PAUSED, Level Select, Inventory, Map strings); pad"
-src/game/sched,game,79F10-7A5D0,79F10-7A5D0,7A050-7A710,7A4E0-7ABA0,candidate,"tentative: game scheduler, modified copy of SGI sched.c; pad"
+src/game/sched,game,79F10-7A5D0,79F10-7A5D0,7A050-7A710,7A4E0-7ABA0,candidate,tentative: game scheduler with NuSystem nusched.c structure and SGI sched.c client API/messages; the SGI scheduler itself is lib/libultra/src/sched/sched; pad
 src/game/tu_7A5D0,game,7A5D0-7A8B0,7A5D0-7A8B0,7A710-7A9F0,7ABA0-7AED0,candidate,pad
 src/game/tu_7A8B0,game,7A8B0-84A90,7A8B0-84A90,7A9F0-84BD0,7AED0-850B0,candidate,pad
 src/game/tu_84A90,game,84A90-85C10,84A90-85C10,84BD0-85D50,850B0-86230,candidate,rodata

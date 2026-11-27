@@ -3,7 +3,7 @@
 #include "src/game/resource.h"
 #include "src/game/tu_0A450.h"
 #include "src/game/tu_19450.h"
-#include "src/game/tu_1D580.h"
+#include "src/game/heap.h"
 
 extern s32 D_800A86C0;
 extern s32 D_800C81C0;

@@ -19,6 +19,19 @@ inline wherever a prototype is visible. Yet all 45 `sqrtf` calls are the builtin
 (`sqrt.s`, with a `sqrtf` call only for NaN), so the game mapped `sqrtf` to `__builtin_sqrtf`
 (`include/common.h`). The libraries (zlib, libmus) match with builtins on.
 
+**Matching patterns seen so far** (details in `research/decomp/*.md`):
+- many loops are not rotated: a test at the top and a `j` back is written `while (TRUE) { ...; if (...) break; ... }`
+  or with `goto`; only `bgtzl`-style loops come from a plain `while`/`for`;
+- an empty 8-byte stack frame comes from an unused `s32 unused[2]` local;
+- callers never zero-extend a returned 16-bit angle: such functions return `s32` (with a `(u16)`
+  cast inside), as if the callers saw no prototype or an `int` one;
+- declaration order of locals and the order of independent stores (e.g. struct field inits)
+  decide register allocation and delay-slot filling;
+- a constant written as one expression (`x * 3.1415927f / 32768.0f / 2.0f`) differs from the
+  same steps in separate statements;
+- cartridge addresses are `CART(<segment>_ROM_START)` from splat's segment symbols, and sizes use
+  the segment's own `_ROM_END` (one source for every version).
+
 `-O1` fails 5/6; `-O2`, `-O3` and `-O2 -g` all match. `-O2` is the baseline; `-O3` differs only
 where it would inline, so watch for that if a TU's small static functions are missing.
 

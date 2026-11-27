@@ -103,6 +103,8 @@ root, untracked.
 4. Types/prototypes discovered → `atlas/include`; symbols → `atlas/symbols.csv` with addresses for
    every version where the function exists (blank where absent).
 5. Implementation differences between versions → `#if` blocks + a line in `docs/version_diffs.md`.
+6. Evidence for what the TU and each function is (callers, strings, library calls, match status,
+   name proposals) → `research/decomp/<tu>.md`.
 
 ## Subagents and parallel sessions
 

@@ -73,11 +73,11 @@ segments:
       - [0x1890, .rodata, src/game/tu_11E80]
       - [0x1A20, .rodata, src/game/tu_13540]
       - [0x1B60, .rodata, src/game/matrix]
-      - [0x1BE0, .rodata, src/game/tu_18AA0]
+      - [0x1BE0, .rodata, src/game/object]
       - [0x1C40, .rodata, src/game/tu_19450]
       - [0x1E90, .rodata, src/game/resource]
       - [0x1F60, .rodata, src/game/tu_1C7E0]
-      - [0x2010, .rodata, src/game/tu_1D580]
+      - [0x2010, .rodata, src/game/heap]
       - [0x2090, .rodata, src/game/tu_1DB90]
       - [0x20C0, .rodata, src/game/tu_1DEA0]
       - [0x2100, .rodata, src/game/string]
@@ -110,7 +110,7 @@ segments:
       - [0x4E20, .rodata, src/game/mojo]
       - [0x5790, .rodata, src/game/tu_63160]
       - [0x57C0, .rodata, src/game/quat]
-      - [0x58C0, .rodata, src/game/dialog]
+      - [0x5850, .rodata, src/game/dialog]
       - [0x5BB0, .rodata, src/game/tu_66480]
       - [0x5BD0, .rodata, src/game/tu_66C50]
       - [0x6360, .rodata, src/game/tu_6BA50]
@@ -155,11 +155,11 @@ segments:
       - [0x13550, c, src/game/tu_13540]
       - [0x17630, c, src/game/tu_17620]
       - [0x17D30, c, src/game/matrix]
-      - [0x18AB0, c, src/game/tu_18AA0]
+      - [0x18AB0, c, src/game/object]
       - [0x19460, c, src/game/tu_19450]
       - [0x1B7B0, c, src/game/resource]
       - [0x1C7F0, c, src/game/tu_1C7E0]
-      - [0x1D590, c, src/game/tu_1D580]
+      - [0x1D590, c, src/game/heap]
       - [0x1DBA0, c, src/game/tu_1DB90]
       - [0x1DEB0, c, src/game/tu_1DEA0]
       - [0x1F3C0, c, src/game/string]
@@ -400,11 +400,11 @@ segments:
       - [0xA9400, data, src/game/memory]
       - [0xA9430, data, src/game/tu_11E80]
       - [0xA94D0, data, src/game/tu_17620]
-      - [0xA95D0, data, src/game/tu_18AA0]
-      - [0xA9B90, data, src/game/tu_19450]
+      - [0xA95D0, data, src/game/object]
+      - [0xA95F0, data, src/game/tu_19450]
       - [0xAD430, data, src/game/resource]
       - [0xAEC10, data, src/game/tu_1C7E0]
-      - [0xAED20, data, src/game/tu_1D580]
+      - [0xAED20, data, src/game/heap]
       - [0xAED30, data, src/game/tu_1DB90]
       - [0xAED40, data, src/game/tu_1DEA0]
       - [0xAEDD0, data, src/game/string]
@@ -474,10 +474,10 @@ segments:
       - { start: 0xBCD00, type: bss, vram: 0x800BCAB0, name: src/game/tu_0A450 }
       - { start: 0xBCD00, type: bss, vram: 0x800C8300, name: src/game/memory }
       - { start: 0xBCD00, type: bss, vram: 0x800CDAD0, name: src/game/tu_13540 }
-      - { start: 0xBCD00, type: bss, vram: 0x800CDD10, name: src/game/tu_18AA0 }
+      - { start: 0xBCD00, type: bss, vram: 0x800CDD10, name: src/game/object }
       - { start: 0xBCD00, type: bss, vram: 0x800EBB40, name: src/game/tu_19450 }
       - { start: 0xBCD00, type: bss, vram: 0x800F3050, name: src/game/resource }
-      - { start: 0xBCD00, type: bss, vram: 0x801012C0, name: src/game/tu_1D580 }
+      - { start: 0xBCD00, type: bss, vram: 0x801012C0, name: src/game/heap }
       - { start: 0xBCD00, type: bss, vram: 0x801012D0, name: src/game/tu_1DB90 }
       - { start: 0xBCD00, type: bss, vram: 0x801012E0, name: src/game/tu_1DEA0 }
       - { start: 0xBCD00, type: bss, vram: 0x80103A80, name: src/game/tu_1FCA0 }
@@ -503,7 +503,7 @@ segments:
       - { start: 0xBCD00, type: bss, vram: 0x801522B0, name: src/game/tu_6BA50 }
       - { start: 0xBCD00, type: bss, vram: 0x80152630, name: src/game/tu_72FD0 }
       - { start: 0xBCD00, type: bss, vram: 0x801526A0, name: src/game/pause }
-      - { start: 0xBCD00, type: bss, vram: 0x801546F0, name: src/game/sched }
+      - { start: 0xBCD00, type: bss, vram: 0x801526F0, name: src/game/sched }
       - { start: 0xBCD00, type: bss, vram: 0x801586F0, name: src/game/tu_7A5D0 }
       - { start: 0xBCD00, type: bss, vram: 0x8017A980, name: src/game/tu_7A8B0 }
       - { start: 0xBCD00, type: bss, vram: 0x8017AA30, name: src/tu_8DA70 }

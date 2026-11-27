@@ -179,10 +179,10 @@ level-select item handler. TU file name `src/game/pause` or `src/game/pausemenu`
 
 Purpose: the game's own RCP/VI scheduler (separate from libultra `sched` at A8070). It is
 derived from the SGI demo `sched.c` design: VI/SP/DP event messages 666/667/668 (0x29A–0x29C) and
-PRE-NMI 669 (0x29D), a client list guarded by `osSetIntMask`, and `osViSetMode(&D_800BB040[mode])`
-(D_800BB040 is the VI mode table, 0x50 per entry). It runs three threads: event dispatch
+PRE-NMI 669 (0x29D), a client list guarded by `osSetIntMask`, and `osViSetMode(&osViModeTable[mode])`
+(osViModeTable is the VI mode table, 0x50 per entry). It runs three threads: event dispatch
 (80079510), audio/SP task (800796F0, uses yield), and gfx task + swap (80079830). One struct
-(fields up to +0x678). Its .data `D_800B8130` (retrace counter) is this TU's only .data.
+(fields up to +0x678). Its .data `gScRetraceCount` (retrace counter) is this TU's only .data.
 
 ```
 src/game/sched scCreate candidate pad; game scheduler (3 threads, client list, 666-669 msgs)
@@ -190,23 +190,23 @@ src/game/sched scCreate candidate pad; game scheduler (3 threads, client list, 6
 
 Rejected (all `ro ok`; this TU has no rodata, so .rodata gives no evidence and the judgment rests
 on calls and the shared struct):
-- `scGetTaskQ`: a 2-line getter (`return sc+4`) paired with func_80079508 (`sc+0x3C`), which is
+- `scGetAudioTaskQ`: a 2-line getter (`return sc+4`) paired with scGetGfxTaskQ (`sc+0x3C`), which is
   `no`. Not a cut.
-- `func_80079510`, `func_800796F0`, `func_80079830`: thread entry points whose only reference is
+- `scEventThread`, `scAudioThread`, `scGfxThread`: thread entry points whose only reference is
   scCreate (osCreateThread). They are statics of the create function. Not cuts.
-- `scAddClient`/`func_800796A0`: add-client and broadcast-to-clients on the same `+0x668` list as
+- `scAddClient`/`scBroadcast`: add-client and broadcast-to-clients on the same `+0x668` list as
   scRemoveClient (`no`). Not cuts.
 
 Names (suggestions; behaviour equals SGI `sched.c`, but the code is a modified copy, so mark
 them `named` with a note rather than `lib`): scAddClient ≈ `osScAddClient` (same body),
-scRemoveClient ≈ `osScRemoveClient` (same body), scGetTaskQ ≈ `osScGetCmdQ`, scCreate ≈
+scRemoveClient ≈ `osScRemoveClient` (same body), scGetAudioTaskQ ≈ `osScGetCmdQ`, scCreate ≈
 create-scheduler. Using the SDK names would claim identity with sched.c. Safer: `scAddClient`,
-`scRemoveClient`, `scGetTaskQ`, `scCreate`. TU file: `src/game/sched` (behaviour only).
+`scRemoveClient`, `scGetAudioTaskQ`, `scCreate`. TU file: `src/game/sched` (behaviour only).
 
 ## src/game/tu_7A5D0
 
 Purpose: graphics-task client of the tu_79F10 scheduler. func_80079A14 creates queue `D_80178668`,
-registers it with scAddClient and caches the task queue via func_80079508. func_80079B18 fills an
+registers it with scAddClient and caches the task queue via scGetGfxTaskQ. func_80079B18 fills an
 OSTask (rspboot `D_800860D0..D_800861A0`, ucode pairs from the `D_800B8140` table, buffers
 `D_800F0A18`/`D_800F0E50`, framebuffer `D_800F1E70[D_800A9548]`) and sends it; with flag 0x40 it
 flips the framebuffer index. func_80079A88 waits for the done messages. Its .data
@@ -265,7 +265,7 @@ functions are gcc-compiled game code. They call game functions (tu_24270, tu_2E0
 tu_7A8B0 pgen) and `guRandom`, use the game actor struct layout (+0xFC pos, +0x170 callback,
 +0xB4 hp), and are called from game TUs. The last function `func_80085ED8` (called by tu_47630 and
 800853DC) picks sound/effect parameters by actor kind (`switch (+0xA4)` over 0x23/0x2A/0x36 …)
-and calls `func_80023D48`. It ends with `jr ra` plus 8 bytes of padding before 86CD0. Nothing
+and calls `Audio_PlaySfxAt`. It ends with `jr ra` plus 8 bytes of padding before 86CD0. Nothing
 resembles libc, libsn or hand-written asm.
 
 ---

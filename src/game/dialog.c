@@ -6,6 +6,8 @@ INCLUDE_ASM("src/game/dialog", func_800632EC);
 
 INCLUDE_ASM("src/game/dialog", Dialog_LoadFace);
 
+INCLUDE_RODATA("src/game/dialog", D_80004C50);
+
 INCLUDE_RODATA("src/game/dialog", D_80004CC0);
 
 INCLUDE_ASM("src/game/dialog", Dialog_LoadByName);

@@ -99,8 +99,8 @@ struct { u32 offset; u32 size; } entries[count];    // offset from archive start
 
 ## Audio (libmus)
 
-Bank cart addresses are built in code (`func_8002461C`, `func_8002474C`, `lui 0xB0xx/addiu`);
-the songs region is listed in `.data` (`D_800B4A54` in us: 18 `(cart start, cart end, 0)` triples).
+Bank cart addresses are built in code (`Audio_InitMusic`, `Audio_LoadFxBanks`, `lui 0xB0xx/addiu`);
+the songs region is listed in `.data` (`gSongTable` in us: 18 `(cart start, cart end, 0)` triples).
 Split per piece in the splat configs (`assets/<ver>/audio/`).
 
 | piece (us) | range | contents |
@@ -112,7 +112,7 @@ Split per piece in the splat configs (`assets/<ver>/audio/`).
 | seq_00–seq_17 | `0xFD5420–0xFFE460` | 18 contiguous blobs from the `.data` table (suspected songs) |
 
 `bankN_tbl` (banks 2–4) are libmus sound-effect banks (`fx_header_t`), initialised by
-`func_8002474C` with `MusFxBankInitialize` and attached to that bank's pointer table
+`Audio_LoadFxBanks` with `MusFxBankInitialize` and attached to that bank's pointer table
 (`docs/resources.md`).
 
 All 29 pieces are byte-identical in us, p1999 and p2000 (p1999 offsets −0x60, p2000 +0xE0).

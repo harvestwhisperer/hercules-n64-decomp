@@ -1,12 +1,12 @@
 # src/game/sched  us 79F10-7A5D0  10 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
-START | scCreate | 80079310 | 0x1F0 | - | - | tu_19450:1 | func_80079510 func_800796F0 func_80079830 | createmesgqueue createthread seteventmesg startthread viblack vimgr visetevent visetmode | 0 | -
-? ro ok | scGetTaskQ | 80079500 | 0x8 | - | - | audio:1 | - | - | 0 | -
-no | func_80079508 | 80079508 | 0x8 | - | - | tu_7A5D0:1 | - | - | 0 | -
-open ro ok | func_80079510 | 80079510 | 0xA0 | - | scCreate | - | func_800796A0 | recvmesg | 0 | -
-? ro ok | scAddClient | 800795B0 | 0x5C | - | func_80079938 | audio:1 tu_7A5D0:1 | - | setintmask | 0 | -
-? ro ok | scRemoveClient | 8007960C | 0x94 | - | func_80079938 | - | - | setintmask | 0 | -
-open ro ok | func_800796A0 | 800796A0 | 0x50 | - | func_80079510 | - | - | sendmesg | 0 | -
-open ro ok | func_800796F0 | 800796F0 | 0x140 | - | scCreate | - | - | recvmesg sendmesg sptask sptaskyield sptaskyielded writebackdcacheall | 0 | -
-open ro ok | func_80079830 | 80079830 | 0x108 | - | scCreate | - | func_80079938 | recvmesg sendmesg sptask viblack viswapbuf | 0 | -
-no | func_80079938 | 80079938 | 0x98 | - | func_80079830 | - | scAddClient scRemoveClient | recvmesg vigetcurrframebuf vigetnextframebuf | 0 | -
+START | scCreate | 80079310 | 0x1F0 | - | - | tu_19450:1 | scEventThread scAudioThread scGfxThread | createmesgqueue createthread seteventmesg startthread viblack vimgr visetevent visetmode | 0 | -
+? ro ok | scGetAudioTaskQ | 80079500 | 0x8 | - | - | audio:1 | - | - | 0 | -
+no | scGetGfxTaskQ | 80079508 | 0x8 | - | - | tu_7A5D0:1 | - | - | 0 | -
+open ro ok | scEventThread | 80079510 | 0xA0 | - | scCreate | - | scBroadcast | recvmesg | 0 | -
+? ro ok | scAddClient | 800795B0 | 0x5C | - | scWaitFramebuffer | audio:1 tu_7A5D0:1 | - | setintmask | 0 | -
+? ro ok | scRemoveClient | 8007960C | 0x94 | - | scWaitFramebuffer | - | - | setintmask | 0 | -
+open ro ok | scBroadcast | 800796A0 | 0x50 | - | scEventThread | - | - | sendmesg | 0 | -
+open ro ok | scAudioThread | 800796F0 | 0x140 | - | scCreate | - | - | recvmesg sendmesg sptask sptaskyield sptaskyielded writebackdcacheall | 0 | -
+open ro ok | scGfxThread | 80079830 | 0x108 | - | scCreate | - | scWaitFramebuffer | recvmesg sendmesg sptask viblack viswapbuf | 0 | -
+no | scWaitFramebuffer | 80079938 | 0x98 | - | scGfxThread | - | scAddClient scRemoveClient | recvmesg vigetcurrframebuf vigetnextframebuf | 0 | -

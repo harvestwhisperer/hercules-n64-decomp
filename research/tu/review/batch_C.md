@@ -74,29 +74,29 @@ src/game/sprintf sprintf candidate pad; sprintf
 **Purpose.** Audio driver over libmus. It contains:
 - the audio thread: create `80023670`, main loop `80023774` (calls 15 libmus functions in `tu_8DA90`)
 - the command queue: send `800236F4`
-- positional sound effects (`80023D48`, using sqrtf and func_8001C164 for pan)
+- positional sound effects (`80023D48`, using sqrtf and atan2s for pan)
 - an "ambient sound emitter" object (`80024340` spawns an object whose callbacks are `80023FE0`/`80024020`)
 - PI DMA (`800244D0`, also used by `tu_1DB90`)
-- sound/wave bank loading from cart (`800245A0`/`8002461C`/`8002474C`, songs table `D_800B4A54`)
-- libmus scheduler callbacks (`8002493C`/`800249A8`/`80024A0C` via `.data` table `D_800B4B2C`)
+- sound/wave bank loading from cart (`800245A0`/`8002461C`/`8002474C`, songs table `gSongTable`)
+- libmus scheduler callbacks (`8002493C`/`800249A8`/`80024A0C` via `.data` table `gMusSchedCallbacks`)
 - music/sfx volume fades (`80024AE0`…`80024CC4`)
-- per-sound parameter tables `D_800B4440`/`D_800B4688`/`D_800B48DC`, accessed through get/set `80024DF4`/`80024E68`
+- per-sound parameter tables `gSfxVolumes0`/`gSfxVolumes1`/`gSfxVolumes2`, accessed through get/set `80024DF4`/`80024E68`
 
 ```
 src/game/audio Audio_Init candidate pad; audio thread/driver over libmus; no cut
 ```
 
 **Cuts.** None.
-- `func_80024340`: reject (high). It stores `&func_80023FE0` and `&func_80024020` as object callbacks. Those two have no
+- `SoundEmitter_Create`: reject (high). It stores `&SoundEmitter_Remove` and `&SoundEmitter_Update` as object callbacks. Those two have no
   other reference anywhere, so they are static callbacks of this file.
-- `func_800243E0`, `PiDmaRead`, `func_800245A0`: reject (high).
+- `func_800243E0`, `PiDmaRead`, `Audio_LoadSong`: reject (high).
   - `800245A0`, `8002461C` and `8002474C` are called only from the thread main `80023774`, which is itself only reachable from `80023670`.
-  - .data order also forbids these cuts. `D_800B4B38` (used only by `80023774`) lies after `D_800B4A54`…`D_800B4B2C` (used by
+  - .data order also forbids these cuts. `D_800B4B38` (used only by `80023774`) lies after `gSongTable`…`gMusSchedCallbacks` (used by
     `800245A0`/`8002461C`), so `80023774` cannot be in an earlier object than the bank loaders.
-- `func_80024AE0`, `func_80024D80`: reject (medium).
-  - `80024DF4`/`80024E68` at the TU end are get/set accessors for `D_800B4440`/`D_800B4688`/`D_800B48DC`, which are the first .data of
+- `Audio_FadeOut`, `Audio_RestoreSfxVolumeNow`: reject (medium).
+  - `80024DF4`/`80024E68` at the TU end are get/set accessors for `gSfxVolumes0`/`gSfxVolumes1`/`gSfxVolumes2`, which are the first .data of
     the TU and are also used by `80023774`/`80023D48`/`80024020`.
-  - `80024DA8` shares `.bss` `D_80103A80..88`, referenced only in this TU, with `80023774`.
+  - `80024DA8` shares `.bss` `gSongHandle..88`, referenced only in this TU, with `80023774`.
   - Same subsystem: every function is a wrapper around the `800236F4` command queue.
 
 ## src/game/tu_25AE0 (us 25AE0-26130)
@@ -149,7 +149,7 @@ src/game/vecmath Mtx3_RotateX candidate rodata (0x80001834-0x8000183F zero pad b
   No 8-byte item explains the pad, so an object starts at rodata 0x80001840. `80025C50` has no .rodata, so either
   candidate fits this constraint alone.
 - **Angle units and callees.** `80025C50` works in the integer binary-angle system: it calls `tu_1B7A0`
-  `func_8001C164` (atan2 → `& 0xFFFF`), like `80025910`/`80025988`/`80025AB4`. From `80025D30` on, the code is pure float math
+  `atan2s` (atan2 → `& 0xFFFF`), like `80025910`/`80025988`/`80025AB4`. From `80025D30` on, the code is pure float math
   with cosf/sinf in radians and never calls `tu_1B7A0`.
 - **Callers.** `80025D30`/`DC0`/`E50`/`EE0`/`FD0`/`80026064` share one consumer profile: `tu_13540`, which holds the MATRIX.c users, and exactly one call
   each from `tu_1FCA0`'s 3D sprite drawer. `80025C50` is called only by `tu_7A8B0`.
@@ -186,7 +186,7 @@ Rejected `func_80026940` (low-medium). It is the partial-reset helper called by 
 
 **Purpose.** A screen fade/transition state machine. The parts are:
 - the state is `.data` `gFadeState` (0…8)
-- start-fade request: `80026B50`, using resources 0x68B/0x68C, the music fade `func_80024AE0` and sfx 0x85
+- start-fade request: `80026B50`, using resources 0x68B/0x68C, the music fade `Audio_FadeOut` and sfx 0x85
 - reset: `80026DB8`, `80026EE4`
 - full-screen fill-rect overlay: `80026E10`
 - per-frame update: `80026EFC` with helper `800271D4` (cosf/sinf)

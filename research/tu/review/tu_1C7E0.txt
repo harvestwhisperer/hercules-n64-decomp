@@ -1,24 +1,24 @@
 # src/game/tu_1C7E0  us 1C7E0-1D580  22 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | sign | 8001BBE0 | 0x14 | - | - | tu_63160:1 tu_72FD0:1 | - | - | 0 | -
-no | func_8001BBF4 | 8001BBF4 | 0xB4 | - | - | ares:7 braxis:1 minotaur:2 npc:4 tu_0A450:1 tu_13540:1 tu_19450:2 tu_1FCA0:1 tu_304C0:4 tu_46700:1 tu_4A0E0:2 tu_525B0:2 tu_54760:1 tu_56610:4 tu_66C50:1 tu_6BA50:2 tu_7A8B0:19 tu_84A90:2 tu_85C10:1 | - | random | 0 | -
-no | func_8001BCA8 | 8001BCA8 | 0x20 | - | - | level:2 tu_7A8B0:4 | - | random | 0 | -
-no | func_8001BCC8 | 8001BCC8 | 0x338 | - | atan2f | quat:1 | - | sqrtf | 30 | -
-? ro ALIGN us | atan2f | 8001C000 | 0x164 | - | func_8001C164 | - | func_8001BCC8 | - | 3 | -
-no | func_8001C164 | 8001C164 | 0x44 | - | - | ares:4 audio:2 camera:7 minotaur:4 npc:6 tu_0A450:1 tu_26510:1 tu_304C0:7 tu_46700:1 tu_4A0E0:3 tu_525B0:3 tu_54760:3 tu_56610:8 tu_66C50:1 tu_6BA50:1 tu_72FD0:3 tu_7A8B0:2 | atan2f | - | 1 | -
-? ro ok | abs | 8001C1A8 | 0x14 | - | func_8001C808 | - | - | - | 0 | -
+no | RandRange | 8001BBF4 | 0xB4 | - | - | ares:7 braxis:1 minotaur:2 npc:4 tu_0A450:1 tu_13540:1 tu_19450:2 tu_1FCA0:1 tu_304C0:4 tu_46700:1 tu_4A0E0:2 tu_525B0:2 tu_54760:1 tu_56610:4 tu_66C50:1 tu_6BA50:2 tu_7A8B0:19 tu_84A90:2 tu_85C10:1 | - | random | 0 | -
+no | Rand | 8001BCA8 | 0x20 | - | - | level:2 tu_7A8B0:4 | - | random | 0 | -
+no | atanf | 8001BCC8 | 0x338 | - | atan2f | quat:1 | - | sqrtf | 30 | -
+? ro ALIGN us | atan2f | 8001C000 | 0x164 | - | atan2s | - | atanf | - | 3 | -
+no | atan2s | 8001C164 | 0x44 | - | - | ares:4 audio:2 camera:7 minotaur:4 npc:6 tu_0A450:1 tu_26510:1 tu_304C0:7 tu_46700:1 tu_4A0E0:3 tu_525B0:3 tu_54760:3 tu_56610:8 tu_66C50:1 tu_6BA50:1 tu_72FD0:3 tu_7A8B0:2 | atan2f | - | 1 | -
+? ro ok | abs | 8001C1A8 | 0x14 | - | iatan2 | - | - | - | 0 | -
 ? ro ok | tanf | 8001C1BC | 0x38 | - | - | tu_19450:1 | - | cosf sinf | 0 | -
-no | func_8001C1F4 | 8001C1F4 | 0x8C | - | - | tu_13540:6 tu_3E260:1 | func_8001C42C func_8001C69C func_8001C6C0 | - | 0 | -
+no | Mtx3i_RotateX | 8001C1F4 | 0x8C | - | - | tu_13540:6 tu_3E260:1 | Mtx3i_Mul func_8001C69C func_8001C6C0 | - | 0 | -
 open ro ok | func_8001C280 | 8001C280 | 0x20 | - | - | camera:1 | - | - | 0 | -
 open ro ok | func_8001C2A0 | 8001C2A0 | 0x20 | - | - | camera:1 | - | - | 0 | -
-open ro ok | func_8001C2C0 | 8001C2C0 | 0x54 | - | - | tu_0A450:2 | - | sqrtf | 0 | -
-no | func_8001C314 | 8001C314 | 0x8C | - | - | tu_13540:7 tu_3E260:1 | func_8001C42C func_8001C69C func_8001C6C0 | - | 0 | -
-open ro ok | func_8001C3A0 | 8001C3A0 | 0x8C | - | - | tu_13540:6 tu_3E260:1 | func_8001C42C func_8001C69C func_8001C6C0 | - | 0 | -
-no | func_8001C42C | 8001C42C | 0x244 | - | func_8001C1F4 func_8001C314 func_8001C3A0 | matrix:2 | - | - | 0 | -
-open ro ok | func_8001C670 | 8001C670 | 0x2C | - | - | tu_13540:7 tu_3E260:1 | - | - | 0 | -
-no | func_8001C69C | 8001C69C | 0x24 | - | func_8001C1F4 func_8001C314 func_8001C3A0 | pause:1 | - | sins | 0 | -
-open ro ok | func_8001C6C0 | 8001C6C0 | 0x24 | - | func_8001C1F4 func_8001C314 func_8001C3A0 | - | - | coss | 0 | -
+open ro ok | isqrt | 8001C2C0 | 0x54 | - | - | tu_0A450:2 | - | sqrtf | 0 | -
+no | Mtx3i_RotateY | 8001C314 | 0x8C | - | - | tu_13540:7 tu_3E260:1 | Mtx3i_Mul func_8001C69C func_8001C6C0 | - | 0 | -
+open ro ok | Mtx3i_RotateZ | 8001C3A0 | 0x8C | - | - | tu_13540:6 tu_3E260:1 | Mtx3i_Mul func_8001C69C func_8001C6C0 | - | 0 | -
+no | Mtx3i_Mul | 8001C42C | 0x244 | - | Mtx3i_RotateX Mtx3i_RotateY Mtx3i_RotateZ | matrix:2 | - | - | 0 | -
+open ro ok | Mtx3i_Identity | 8001C670 | 0x2C | - | - | tu_13540:7 tu_3E260:1 | - | - | 0 | -
+no | func_8001C69C | 8001C69C | 0x24 | - | Mtx3i_RotateX Mtx3i_RotateY Mtx3i_RotateZ | pause:1 | - | sins | 0 | -
+open ro ok | func_8001C6C0 | 8001C6C0 | 0x24 | - | Mtx3i_RotateX Mtx3i_RotateY Mtx3i_RotateZ | - | - | coss | 0 | -
 no | func_8001C6E4 | 8001C6E4 | 0x40 | - | - | ares:4 braxis:2 camera:2 minotaur:3 npc:6 pause:1 save:1 tu_0A450:2 tu_13540:3 tu_26510:1 tu_304C0:7 tu_46700:1 tu_4A0E0:3 tu_525B0:4 tu_54760:5 tu_56610:7 tu_63160:1 tu_66C50:2 tu_6BA50:2 tu_72FD0:1 tu_7A8B0:5 tu_84A90:2 | - | coss | 0 | -
 no | func_8001C724 | 8001C724 | 0x40 | - | - | ares:4 audio:2 braxis:2 camera:2 minotaur:3 npc:6 tu_0A450:2 tu_13540:2 tu_26510:1 tu_304C0:7 tu_46700:1 tu_4A0E0:3 tu_525B0:4 tu_54760:5 tu_56610:7 tu_63160:1 tu_66C50:2 tu_6BA50:2 tu_72FD0:1 tu_7A8B0:5 tu_84A90:2 | - | sins | 0 | -
-no | func_8001C764 | 8001C764 | 0xA4 | - | func_8001C808 | - | - | - | 0 | -
-no | func_8001C808 | 8001C808 | 0x178 | - | - | tu_0A450:1 tu_66C50:1 tu_6BA50:1 tu_72FD0:1 | abs func_8001C764 | - | 0 | -
+no | iatan | 8001C764 | 0xA4 | - | iatan2 | - | - | - | 0 | -
+no | iatan2 | 8001C808 | 0x178 | - | - | tu_0A450:1 tu_66C50:1 tu_6BA50:1 tu_72FD0:1 | abs iatan | - | 0 | -

@@ -1,0 +1,296 @@
+#include "common.h"
+#include "src/game/pause.h"
+#include "src/game/ska.h"
+#include "src/game/string.h"
+#include "src/game/tu_0A450.h"
+#include "src/game/object.h"
+#include "src/game/tu_19450.h"
+
+extern Object *sObjPoolLimit; /* last slot: in-use limit */
+extern Object *sObjPoolLast; /* last slot: high-water cap */
+extern Object *D_800CDBD0;
+extern Object *D_800EB9F8;
+extern Object *D_800C7ED8[];
+
+/* Default object callback: does nothing. */
+void Obj_NoOp(Object *obj) {
+}
+
+/* Start of the object range to scan: the pool, or D_800CDBD0 for -1. */
+Object *Obj_First(s32 arg0) {
+    if (arg0 == -1) {
+        return D_800CDBD0;
+    } else {
+        return gObjPoolStart;
+    }
+}
+
+/* End of the object range to scan: the pool's high-water mark, or D_800EB9F8 for -1. */
+Object *Obj_End(s32 arg0) {
+    if (arg0 == -1) {
+        return D_800EB9F8;
+    } else {
+        return gObjPoolEnd;
+    }
+}
+
+/* Frees every slot and empties the pool. */
+void Obj_ResetPool(void) {
+    Object *obj;
+
+    for (obj = gObjPoolStart; obj <= gObjPoolEnd; obj++) {
+        obj->type = 0;
+    }
+    gObjCount = 0;
+    gObjPoolEnd = gObjPoolStart;
+}
+
+/* Returns the first free slot, raising the high-water mark when the slot lies at or past it. */
+Object *find_hole(void) {
+    Object *obj;
+    Object *end = gObjPoolEnd;
+
+    for (obj = gObjPoolStart; obj <= end; obj++) {
+        if (obj->type == 0) {
+            break;
+        }
+    }
+    if (obj >= gObjPoolEnd) {
+        gObjPoolEnd = obj + 1;
+        if (gObjPoolEnd > sObjPoolLast) {
+            gObjPoolEnd = sObjPoolLast;
+            gObjCount--;
+            func_8001A3FC("last object used.\n");
+        }
+        gObjPoolEnd->type = 0;
+    }
+    if (gObjPoolEnd >= sObjPoolLimit) {
+        fatal_error("find_hole:no more OBJECTS\n");
+    }
+    gObjCount++;
+    return obj;
+}
+
+/* Returns the first free slot from `start` on, as find_hole does. */
+Object *find_hole_after(Object *start) {
+    Object *obj;
+    Object *end = gObjPoolEnd;
+
+    for (obj = start; obj <= end; obj++) {
+        if (obj->type == 0) {
+            break;
+        }
+    }
+    if (obj >= gObjPoolEnd) {
+        gObjPoolEnd = obj + 1;
+        if (gObjPoolEnd > sObjPoolLast) {
+            gObjPoolEnd = sObjPoolLast;
+            gObjCount--;
+        }
+        gObjPoolEnd->type = 0;
+    }
+    if (gObjPoolEnd >= sObjPoolLimit) {
+        fatal_error("find_hole_after:no more OBJECTS\n");
+    }
+    gObjCount++;
+    return obj;
+}
+
+/* Creates an object of `type` at (x, y, z) in a free slot, with no-op callbacks. */
+#ifdef NON_MATCHING
+/* The ROM stores update twice (0x170, 0x16C, 0x16C); here the second store is dropped and the
+ * stores are scheduled differently. */
+Object *Obj_Create(s32 type, s32 x, s32 y, s32 z) {
+    Object *obj = find_hole();
+
+    memset((char *)obj, 0, sizeof(Object));
+    obj->type = type;
+    obj->unk_10 = type;
+    obj->unk_FC[0] = x;
+    obj->unk_FC[1] = y;
+    obj->unk_FC[2] = z;
+    obj->destroy = Obj_Free;
+    obj->unk_194 = 0x100;
+    obj->priority = 2;
+    obj->unk_B0 = 0xFFFF;
+    obj->unk_170 = Obj_NoOp;
+    obj->update = Obj_NoOp;
+    obj->update = Obj_NoOp;
+    obj->unk_C0 = 0;
+    obj->unk_D0 = 0;
+    obj->unk_D4 = 0;
+    obj->unk_B8 = 0;
+    obj->unk_D8 = -1;
+    obj->unk_190 = 0;
+    obj->unk_DC = 0;
+    obj->unk_E0 = 0;
+    obj->scale[0] = 256.0f;
+    obj->scale[1] = 256.0f;
+    obj->scale[2] = 256.0f;
+    return obj;
+}
+#else
+INCLUDE_ASM("src/game/object", Obj_Create);
+#endif
+
+/* Runs every object's update in priority order 0..15 (type 9 not while paused), then
+ * func_80044E80 for D_800BD2D0 and the D_800C7ED8 list. */
+void Obj_UpdateAll(void) {
+    Object *obj;
+    s32 prio;
+    s32 i;
+
+    for (prio = 0; prio < 16; prio++) {
+        for (obj = gObjPoolStart; obj < gObjPoolEnd; obj++) {
+            if (obj->type != 0 && obj->priority == prio) {
+                if (obj->type != 9 || D_801525A0 == 0) {
+                    obj->update(obj);
+                }
+            }
+        }
+    }
+    if (D_801525A0 == 0 && D_800BCCD0 == 0) {
+        if (D_800BD2D0 != NULL && D_800BD2D0->type != 0 && D_800BD2D0->unk_B4 > 0 &&
+            D_800BD2D0->unk_18 == 0xFF) {
+            func_80044E80(D_800BD2D0->unk_FC, D_800BD2D0->unk_130, 0);
+        }
+        if (D_800BCCD0 == 0 && D_800BDE10 == 0) {
+            for (i = 0; i < D_800BD2E4; i++) {
+                obj = D_800C7ED8[i];
+                if (obj->type != 0 && obj->unk_B4 > 0 && obj->unk_18 > 0x40) {
+                    func_80044E80(obj->unk_FC, obj->unk_130, 0);
+                }
+            }
+        }
+    }
+    D_800BD2E4 = 0;
+}
+
+/* Runs every object's unk_170 callback and its timers; while paused, only type 8's callback. */
+void func_800183FC(void) {
+    Object *obj;
+
+    if (D_801525A0 != 0) {
+        for (obj = gObjPoolStart; obj < gObjPoolEnd; obj++) {
+            if (obj->type == 8) {
+                obj->unk_170(obj);
+            }
+        }
+    } else {
+        for (obj = gObjPoolStart; obj < gObjPoolEnd; obj++) {
+            if (obj->type != 0) {
+                obj->unk_170(obj);
+                if (obj->unk_DC != 0) {
+                    obj->unk_DC--;
+                }
+                if (obj->unk_BC != 0 && obj->unk_CC >= 3) {
+                    obj->unk_BC = 0;
+                }
+                obj->unk_CC++;
+            }
+        }
+    }
+}
+
+/* Destroys every object of `type`. */
+void Obj_DestroyType(s32 type) {
+    Object *obj;
+
+    for (obj = gObjPoolStart; obj < gObjPoolEnd; obj++) {
+        if (obj->type == type) {
+            obj->destroy(obj);
+            obj->type = 0;
+        }
+    }
+}
+
+/* Destroys every slot whose type lies outside lo..hi. */
+void Obj_DestroyOutsideRange(s32 lo, s32 hi) {
+    Object *obj;
+
+    for (obj = gObjPoolStart; obj < gObjPoolEnd; obj++) {
+        if (obj->type < lo || obj->type > hi) {
+            obj->destroy(obj);
+        }
+    }
+}
+
+/* Destroys every object. */
+void Obj_DestroyAll(void) {
+    Object *obj;
+
+    for (obj = gObjPoolStart; obj < gObjPoolEnd; obj++) {
+        if (obj->type != 0) {
+            obj->destroy(obj);
+            obj->type = 0;
+        }
+    }
+}
+
+/* Default destroy: resets the callbacks and frees the slot. */
+void Obj_Free(Object *obj) {
+    if (obj->type != 0) {
+        obj->update = Obj_NoOp;
+        obj->unk_170 = Obj_NoOp;
+        obj->destroy = Obj_Free;
+        gObjCount--;
+    }
+    obj->type = 0;
+}
+
+/* Next object after `prev` (from the start if NULL) of `type`, or any slot for 999999. */
+Object *Obj_FindType(s32 type, Object *prev) {
+    Object *obj;
+
+    if (prev == NULL) {
+        prev = gObjPoolStart;
+    } else {
+        prev++;
+    }
+    for (obj = prev; obj < gObjPoolEnd; obj++) {
+        if (obj->type == type || type == 999999) {
+            return obj;
+        }
+    }
+    return NULL;
+}
+
+/* Next object after `prev` (from the start if NULL) with lo <= type < hi (any type if
+ * either is 999999). Types 0x14..0x20 also need unk_18 > 0 and unk_4E < 2; with `flag`,
+ * types 0x1F..0x23 are skipped. */
+#ifdef NON_MATCHING
+/* The ROM repeats the type tests in each branch, and its loop pointer for unk_18/unk_4E is
+ * obj + 0x4C. */
+Object *Obj_FindTypeRange(s32 lo, s32 hi, Object *prev, s32 flag) {
+    Object *obj;
+    s32 count;
+
+    if (prev == NULL) {
+        prev = gObjPoolStart;
+    } else {
+        prev++;
+    }
+    for (obj = prev; obj < gObjPoolEnd; obj++) {
+        if ((obj->type < lo || obj->type >= hi) && lo != 999999 && hi != 999999) {
+            continue;
+        }
+        if (flag && obj->type >= 0x1F) {
+            if (obj->type < 0x24) {
+                continue;
+            }
+        }
+        if (obj->type < 0x14 || obj->type > 0x20) {
+            return obj;
+        }
+        if (obj->unk_18 > 0) {
+            count = obj->unk_4C.h[1];
+            if (count < 2) {
+                return obj;
+            }
+        }
+    }
+    return NULL;
+}
+#else
+INCLUDE_ASM("src/game/object", Obj_FindTypeRange);
+#endif

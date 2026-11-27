@@ -1,17 +1,17 @@
-# src/game/tu_18AA0  us 18AA0-19450  15 functions
+# src/game/object  us 18AA0-19450  15 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
-START | func_80017EA0 | 80017EA0 | 0x8 | - | func_8001813C func_80018678 | ares:1 audio:1 camera:1 dialog:2 level:11 mojo:4 npc:2 pause:3 save:2 tu_0A450:17 tu_19450:1 tu_304C0:11 tu_46700:2 tu_56610:1 tu_63160:1 tu_66C50:2 tu_6BA50:5 tu_72FD0:1 tu_7A8B0:13 | - | - | 0 | -
-no | func_80017EA8 | 80017EA8 | 0x2C | - | - | geometry:1 tu_304C0:1 tu_66C50:1 tu_6BA50:1 tu_72FD0:1 | - | - | 0 | -
-no | func_80017ED4 | 80017ED4 | 0x2C | - | - | geometry:1 tu_304C0:1 tu_66C50:1 tu_6BA50:1 tu_72FD0:1 | - | - | 0 | -
-open ro ok | func_80017F00 | 80017F00 | 0x50 | - | - | tu_19450:1 | - | - | 0 | -
-? ro ok | find_hole | 80017F50 | 0x100 | - | func_8001813C | - | - | tu_19450 | 2 | last object used.\n || find_hole:no more OBJECTS\n
+START | Obj_NoOp | 80017EA0 | 0x8 | - | Obj_Create Obj_Free | ares:1 audio:1 camera:1 dialog:2 level:11 mojo:4 npc:2 pause:3 save:2 tu_0A450:17 tu_19450:1 tu_304C0:11 tu_46700:2 tu_56610:1 tu_63160:1 tu_66C50:2 tu_6BA50:5 tu_72FD0:1 tu_7A8B0:13 | - | - | 0 | -
+no | Obj_First | 80017EA8 | 0x2C | - | - | geometry:1 tu_304C0:1 tu_66C50:1 tu_6BA50:1 tu_72FD0:1 | - | - | 0 | -
+no | Obj_End | 80017ED4 | 0x2C | - | - | geometry:1 tu_304C0:1 tu_66C50:1 tu_6BA50:1 tu_72FD0:1 | - | - | 0 | -
+open ro ok | Obj_ResetPool | 80017F00 | 0x50 | - | - | tu_19450:1 | - | - | 0 | -
+? ro ok | find_hole | 80017F50 | 0x100 | - | Obj_Create | - | - | tu_19450 | 2 | last object used.\n || find_hole:no more OBJECTS\n
 ? ro ok | find_hole_after | 80018050 | 0xEC | - | - | - | - | tu_19450 | 1 | find_hole_after:no more OBJECTS\n
-no | func_8001813C | 8001813C | 0x108 | - | - | audio:1 save:3 tu_0A450:5 tu_272F0:2 tu_3E260:1 | find_hole func_80017EA0 func_80018678 | string | 1 | -
-no | func_80018244 | 80018244 | 0x1B8 | - | - | tu_19450:1 | - | ska | 0 | -
+no | Obj_Create | 8001813C | 0x108 | - | - | audio:1 save:3 tu_0A450:5 tu_272F0:2 tu_3E260:1 | find_hole Obj_NoOp Obj_Free | string | 1 | -
+no | Obj_UpdateAll | 80018244 | 0x1B8 | - | - | tu_19450:1 | - | ska | 0 | -
 no | func_800183FC | 800183FC | 0x10C | - | - | tu_19450:1 | - | - | 0 | -
-no | func_80018508 | 80018508 | 0x78 | - | - | save:2 tu_0A450:1 | - | - | 0 | -
-open ro ok | func_80018580 | 80018580 | 0x8C | - | - | level:1 | - | - | 0 | -
-no | func_8001860C | 8001860C | 0x6C | - | - | tu_19450:1 | - | - | 0 | -
-no | func_80018678 | 80018678 | 0x44 | - | func_8001813C | audio:1 tu_0A450:2 tu_19450:1 tu_3E260:1 tu_56610:1 tu_7A8B0:1 | func_80017EA0 | - | 0 | -
-no | func_800186BC | 800186BC | 0x6C | - | - | camera:1 tu_0A450:1 | - | - | 0 | -
-no | func_80018728 | 80018728 | 0x128 | - | - | tu_304C0:3 tu_72FD0:1 | - | - | 0 | -
+no | Obj_DestroyType | 80018508 | 0x78 | - | - | save:2 tu_0A450:1 | - | - | 0 | -
+open ro ok | Obj_DestroyOutsideRange | 80018580 | 0x8C | - | - | level:1 | - | - | 0 | -
+no | Obj_DestroyAll | 8001860C | 0x6C | - | - | tu_19450:1 | - | - | 0 | -
+no | Obj_Free | 80018678 | 0x44 | - | Obj_Create | audio:1 tu_0A450:2 tu_19450:1 tu_3E260:1 tu_56610:1 tu_7A8B0:1 | Obj_NoOp | - | 0 | -
+no | Obj_FindType | 800186BC | 0x6C | - | - | camera:1 tu_0A450:1 | - | - | 0 | -
+no | Obj_FindTypeRange | 80018728 | 0x128 | - | - | tu_304C0:3 tu_72FD0:1 | - | - | 0 | -

@@ -3,8 +3,8 @@
 src/game/tu_13540 func_80012940 candidate pad; Draw* routines
 src/game/tu_17620 func_80016A20 candidate semantic review (medium): render-state API with its own .data run
 src/game/matrix func_80017120 candidate MATRIX.c __FILE__ (func_80017128 func_8001727C func_8001751C func_80017A50); .rodata starts 16-aligned at D_80000F60
-# block src/game/tu_18AA0
-src/game/tu_18AA0 func_80017EA0 candidate pad; object pool (find_hole)
+# block src/game/object
+src/game/object func_80017EA0 candidate pad; object pool (find_hole)
 src/game/tu_19450 func_80018850 candidate .rodata pad before 0x80001040 and .data pad before 0x800A88B0; boot/idle/main threads and main loop
 # block src/game/resource
 src/game/resource func_8001ABA0 candidate pad; RESOURCE.c __FILE__ user (func_8001AF54)

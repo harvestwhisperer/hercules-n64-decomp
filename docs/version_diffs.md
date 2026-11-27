@@ -27,7 +27,7 @@ matching the two extra entries in the retail resource archive: `func_800099A8`, 
 
 ## Data (p1999, p2000 → us)
 
-- Songs table (`D_800B4A54` in us): 18 cart-address pairs that follow the audio region's ROM
+- Songs table (`gSongTable` in us): 18 cart-address pairs that follow the audio region's ROM
   position (us = p1999 + 0x60).
 - Level table near `D_800B54C6`: big-endian `u16` resource IDs ≥ 2006 bumped by 2.
 

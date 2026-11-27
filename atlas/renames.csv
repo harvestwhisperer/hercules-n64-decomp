@@ -496,3 +496,96 @@ date,old,new,reason
 2026-11-27,D_800BCE88,gIconTable,"icon table: [k] CI8 resource ID, [k+1] its TLUT"
 2026-11-27,D_800B6038,gItemTable,"91 items x 0x18: name, icon index"
 2026-11-27,D_800B4BDC,gSystemStrings,system-message string table (rsc 1954 + language)
+2026-11-27,scGetTaskQ,scGetAudioTaskQ,returns the queue the audio thread reads (NuSystem nuScGetAudioMQ)
+2026-11-27,func_80079508,scGetGfxTaskQ,returns the queue the graphics thread reads; tu_7A5D0 sends graphics tasks to it
+2026-11-27,func_80079510,scEventThread,thread entry: VI event loop that broadcasts to clients (nuScEventHandler)
+2026-11-27,func_800796A0,scBroadcast,sends one message to every client (nuScEventBroadcast)
+2026-11-27,func_800796F0,scAudioThread,thread entry running audio tasks (nuScExecuteAudio)
+2026-11-27,func_80079830,scGfxThread,thread entry running graphics tasks (nuScExecuteGraphics)
+2026-11-27,func_80079938,scWaitFramebuffer,waits while the task's framebuffer is on screen (nuScWaitTaskReady)
+2026-11-27,D_800B8130,gScRetraceCount,incremented on every scheduler event
+2026-11-27,D_800F0390,gSched,"the one Sched; mainproc creates it, audio registers with it"
+2026-11-27,D_800BB040,osViModeTable,"libultra VI mode table (42 x 0x50 in vimgr/vitbl data), indexed by VI mode"
+2026-11-27,func_8001BCC8,atanf,"arctangent series; atan2f calls it with y/x, arccos with sqrt(1-x^2)/x"
+2026-11-27,func_8001BBF4,RandRange,guRandom() % (hi-lo) + lo with the bounds sorted
+2026-11-27,func_8001BCA8,Rand,guRandom wrapper
+2026-11-27,func_8001C164,atan2s,atan2f scaled to a 16-bit angle (0x10000 = full turn)
+2026-11-27,func_8001C1F4,Mtx3i_RotateX,fixed-point twin of Mtx3_RotateX
+2026-11-27,func_8001C314,Mtx3i_RotateY,fixed-point twin of Mtx3_RotateY
+2026-11-27,func_8001C3A0,Mtx3i_RotateZ,fixed-point twin of Mtx3_RotateZ
+2026-11-27,func_8001C42C,Mtx3i_Mul,fixed-point 3x3 product with >>15
+2026-11-27,func_8001C670,Mtx3i_Identity,0x7FFF on the diagonal
+2026-11-27,func_8001C2C0,isqrt,(s32)sqrtf(x)
+2026-11-27,func_8001C764,iatan,"integer arctangent: binary search in the tangent table, 16-bit angle"
+2026-11-27,func_8001C808,iatan2,"integer atan2 in 16-bit angle units, via iatan"
+2026-11-27,D_800ADED0,sPi,"3.1415925f, used by the float trig in this TU only"
+2026-11-27,D_800ADED4,sTanTable,tan(i*pi/256)*0x8000 for i = 0..64
+2026-11-27,func_8001C9E4,Heap_GetFreeTotal,sums the sizes of free blocks
+2026-11-27,func_8001CA34,Heap_GetLargestFree,returns the largest free block
+2026-11-27,func_8001CB74,Heap_Alloc,"first-fit allocation; ""OUT OF MEMORY !!!""; malloc and calloc wrap it"
+2026-11-27,func_8001CCA0,Heap_Init,builds the first free block and the end marker
+2026-11-27,func_8001CD20,Heap_Reserve,marks a fixed address range as allocated
+2026-11-27,func_8001CD9C,Heap_FreeTag,frees every block with the given tag
+2026-11-27,func_8001CE24,Heap_Coalesce,merges adjacent free blocks; called by free
+2026-11-27,func_8001CE8C,Heap_Shrink,"""OLD LENGTH TOO SMALL""; frees the tail of a block"
+2026-11-27,func_8001CF20,Heap_Check,walks the blocks; -1 if the end marker is wrong
+2026-11-27,D_800ADFE0,sHeapInitialized,set on the first allocation after Heap_Init
+2026-11-27,D_800ADFE4,sHeapBytesUsed,allocated-byte counter
+2026-11-27,D_80101180,sHeapEnd,heap end address
+2026-11-27,D_80101184,sHeapBytesFree,free-byte counter
+2026-11-27,D_80101188,sHeapStart,first block header
+2026-11-27,D_800ADEC0,gAllocTag,tag stored in each new heap block; Heap_FreeTag frees by it
+2026-11-27,func_80017EA0,Obj_NoOp,empty default update callbacks of a new object
+2026-11-27,func_80017EA8,Obj_First,returns the pool start for iteration
+2026-11-27,func_80017ED4,Obj_End,returns the pool high-water mark
+2026-11-27,func_80017F00,Obj_ResetPool,"clears the slots, count and mark"
+2026-11-27,func_8001813C,Obj_Create,"find_hole, clear, defaults"
+2026-11-27,func_80018244,Obj_UpdateAll,calls each object's update callback by priority every frame
+2026-11-27,func_80018508,Obj_DestroyType,destroys every object of a type
+2026-11-27,func_80018580,Obj_DestroyOutsideRange,"destroys objects whose type is outside [lo, hi]"
+2026-11-27,func_8001860C,Obj_DestroyAll,destroys every object
+2026-11-27,func_80018678,Obj_Free,default destroy callback; frees the slot
+2026-11-27,func_800186BC,Obj_FindType,next object of a type after prev
+2026-11-27,func_80018728,Obj_FindTypeRange,"next object with a type in [lo, hi] after prev"
+2026-11-27,D_800CDBD8,sObjPool,300 Object slots of 0x198 bytes
+2026-11-27,D_800A8898,gObjPoolStart,first pool slot
+2026-11-27,D_800A889C,gObjPoolEnd,one past the last slot ever used (high-water mark)
+2026-11-27,D_800A8894,gObjCount,objects in use
+2026-11-27,D_800A8890,sObjPoolLimit,last pool slot; find_hole fails there
+2026-11-27,D_800A88A0,sObjPoolLast,"mark at which ""last object used."" is printed"
+2026-11-27,func_80023D48,Audio_PlaySfxAt,positional one-shot effect via MusStartEffect2
+2026-11-27,func_80023FE0,SoundEmitter_Remove,"destroy callback: stops the effect, frees the object"
+2026-11-27,func_80024020,SoundEmitter_Update,"per-frame: distance volume/pan, repeat timing"
+2026-11-27,func_80024340,SoundEmitter_Create,Obj_Create(0x5B) with the emitter callbacks
+2026-11-27,func_800245A0,Audio_LoadSong,DMAs a song from the songs table
+2026-11-27,func_8002461C,Audio_InitMusic,"MusInitialize with the music bank, sizes the songs"
+2026-11-27,func_8002474C,Audio_LoadFxBanks,loads ROM banks 2-4 as libmus effect banks
+2026-11-27,func_8002493C,Audio_SchedInstall,libmus scheduler install callback (scAddClient)
+2026-11-27,func_800249A8,Audio_SchedWaitFrame,libmus scheduler waitframe callback
+2026-11-27,func_80024A0C,Audio_SchedDoTask,libmus scheduler dotask callback (audio ScTask)
+2026-11-27,func_80024AE0,Audio_FadeOut,fades music and effects
+2026-11-27,func_80024B8C,Audio_SetMusicFade,sets the music fade target
+2026-11-27,func_80024BDC,Audio_UpdateMusicFade,steps the music fade
+2026-11-27,func_80024C74,Audio_SetSfxFade,sets the effects fade target
+2026-11-27,func_80024CC4,Audio_UpdateSfxFade,steps the effects fade
+2026-11-27,func_80024D5C,Audio_MuteSfxNow,effects volume 0 immediately (prenmi_proc)
+2026-11-27,func_80024D80,Audio_RestoreSfxVolumeNow,restores the effects volume immediately
+2026-11-27,func_80024DA8,Audio_StopSongNow,stops the song immediately (prenmi_proc)
+2026-11-27,func_80024DF4,Audio_GetSfxVolume,reads an effect's volume from the bank tables
+2026-11-27,func_80024E68,Audio_SetSfxVolume,writes an effect's volume to the bank tables
+2026-11-27,D_800B4440,gSfxVolumes0,effect volumes of fx bank 0 (0x92 entries)
+2026-11-27,D_800B4688,gSfxVolumes1,effect volumes of fx bank 1 (0x95 entries)
+2026-11-27,D_800B48DC,gSfxVolumes2,effect volumes of fx bank 2 (0x5E entries)
+2026-11-27,D_800B4A54,gSongTable,"18 songs: cartridge start/end, size"
+2026-11-27,D_800B4B2C,gMusSchedCallbacks,"musSched {install, waitframe, dotask} passed to MusSetScheduler"
+2026-11-27,D_80103A80,gSongHandle,libmus handle of the playing song
+2026-11-27,D_80103A84,gCurSong,"index of the loaded song, -1 = none"
+2026-11-27,D_80103A88,gSongTempo,tempo of the playing song
+2026-11-27,D_80103A90,gAudioThread,OSThread of the audio command thread
+2026-11-27,D_8013BEF0,gAudioCmdQueue,message queue of the audio thread
+2026-11-27,D_80104440,gAudioCmdRing,16 audio commands posted by Audio_SendCmd
+2026-11-27,D_8011BED0,gAudioHeap,0x20020-byte libmus heap
+2026-11-27,D_80117628,gSongBuffer,song data buffer
+2026-11-27,D_8013BF08,gMusicPtrBank,pointer bank of the music bank
+2026-11-27,src/game/tu_1D580,src/game/heap,"the TU is the game heap allocator (first-fit, tagged blocks; ""OUT OF MEMORY !!!"")"
+2026-11-27,src/game/tu_18AA0,src/game/object,"the TU is the game object pool (""find_hole:no more OBJECTS"")"

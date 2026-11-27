@@ -1,27 +1,27 @@
 # src/game/audio  us 24270-25AE0  25 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | Audio_Init | 80023670 | 0x84 | - | - | tu_19450:1 | Audio_ThreadMain | createmesgqueue createthread startthread | 0 | -
-? ro ok | Audio_SendCmd | 800236F4 | 0x80 | - | func_80023D48 func_80023FE0 func_80024020 func_800243E0 func_80024B8C func_80024BDC func_80024C74 func_80024CC4 | level:4 minotaur:1 pause:2 save:1 tu_0A450:2 tu_46700:1 tu_4A0E0:1 | - | sendmesg | 0 | -
-? ro ok | Audio_ThreadMain | 80023774 | 0x5D4 | - | Audio_Init | - | func_800245A0 func_8002461C func_8002474C | random recvmesg tu_26510 tu_8DA90 | 1 | -
-no | func_80023D48 | 80023D48 | 0x298 | - | - | ares:11 braxis:3 dialog:1 fade:1 level:13 minotaur:9 npc:6 pause:1 save:14 tu_0A450:8 tu_304C0:11 tu_46700:4 tu_4A0E0:7 tu_525B0:5 tu_54760:7 tu_56610:7 tu_63160:1 tu_66C50:6 tu_6BA50:10 tu_72FD0:4 tu_7A8B0:5 tu_84A90:4 tu_85C10:6 | Audio_SendCmd | sqrtf tu_1C7E0 | 2 | -
-open ro ALIGN us | func_80023FE0 | 80023FE0 | 0x40 | - | func_80024340 | - | Audio_SendCmd | tu_18AA0 | 0 | -
-open ro ALIGN us | func_80024020 | 80024020 | 0x320 | - | func_80024340 | - | Audio_SendCmd | random sqrtf tu_1C7E0 | 2 | -
-open ro ok | func_80024340 | 80024340 | 0xA0 | - | - | level:2 mojo:2 npc:1 tu_0A450:1 tu_46700:1 tu_7A8B0:2 | func_80023FE0 func_80024020 | tu_18AA0 | 0 | -
+? ro ok | Audio_SendCmd | 800236F4 | 0x80 | - | Audio_PlaySfxAt SoundEmitter_Remove SoundEmitter_Update func_800243E0 Audio_SetMusicFade Audio_UpdateMusicFade Audio_SetSfxFade Audio_UpdateSfxFade | level:4 minotaur:1 pause:2 save:1 tu_0A450:2 tu_46700:1 tu_4A0E0:1 | - | sendmesg | 0 | -
+? ro ok | Audio_ThreadMain | 80023774 | 0x5D4 | - | Audio_Init | - | Audio_LoadSong Audio_InitMusic Audio_LoadFxBanks | random recvmesg tu_26510 tu_8DA90 | 1 | -
+no | Audio_PlaySfxAt | 80023D48 | 0x298 | - | - | ares:11 braxis:3 dialog:1 fade:1 level:13 minotaur:9 npc:6 pause:1 save:14 tu_0A450:8 tu_304C0:11 tu_46700:4 tu_4A0E0:7 tu_525B0:5 tu_54760:7 tu_56610:7 tu_63160:1 tu_66C50:6 tu_6BA50:10 tu_72FD0:4 tu_7A8B0:5 tu_84A90:4 tu_85C10:6 | Audio_SendCmd | sqrtf tu_1C7E0 | 2 | -
+open ro ALIGN us | SoundEmitter_Remove | 80023FE0 | 0x40 | - | SoundEmitter_Create | - | Audio_SendCmd | tu_18AA0 | 0 | -
+open ro ALIGN us | SoundEmitter_Update | 80024020 | 0x320 | - | SoundEmitter_Create | - | Audio_SendCmd | random sqrtf tu_1C7E0 | 2 | -
+open ro ok | SoundEmitter_Create | 80024340 | 0xA0 | - | - | level:2 mojo:2 npc:1 tu_0A450:1 tu_46700:1 tu_7A8B0:2 | SoundEmitter_Remove SoundEmitter_Update | tu_18AA0 | 0 | -
 open ro ok | func_800243E0 | 800243E0 | 0xF0 | - | - | minotaur:1 tu_0A450:1 tu_46700:1 tu_4A0E0:1 | Audio_SendCmd | - | 1 | -
-? ro ok | PiDmaRead | 800244D0 | 0xD0 | - | func_800245A0 func_8002461C func_8002474C | tu_1DB90:2 | - | invaldcache pidma recvmesg | 0 | -
-open ro ok | func_800245A0 | 800245A0 | 0x7C | - | Audio_ThreadMain | - | PiDmaRead | pigetstat | 0 | -
-no | func_8002461C | 8002461C | 0x130 | - | Audio_ThreadMain | - | PiDmaRead | pigetstat tu_8DA90 | 0 | -
-no | func_8002474C | 8002474C | 0x1F0 | - | Audio_ThreadMain | - | PiDmaRead | pigetstat tu_8DA90 | 0 | -
-no | func_8002493C | 8002493C | 0x6C | - | - | data:D_800B4B2C:1 | - | createmesgqueue sched | 0 | -
-no | func_800249A8 | 800249A8 | 0x64 | - | - | data:D_800B4B2C:1 | - | recvmesg | 0 | -
-no | func_80024A0C | 80024A0C | 0xD4 | - | - | data:D_800B4B2C:1 | - | recvmesg sched sendmesg | 0 | -
-open ro ok | func_80024AE0 | 80024AE0 | 0xAC | - | - | fade:1 | func_80024B8C func_80024C74 | - | 0 | -
-no | func_80024B8C | 80024B8C | 0x50 | - | func_80024AE0 | fade:1 level:5 minotaur:1 tu_0A450:1 tu_4A0E0:1 tu_66C50:2 tu_6BA50:1 tu_72FD0:2 | Audio_SendCmd func_80024BDC | - | 0 | -
-no | func_80024BDC | 80024BDC | 0x98 | - | func_80024B8C | tu_19450:1 | Audio_SendCmd | - | 0 | -
-no | func_80024C74 | 80024C74 | 0x50 | - | func_80024AE0 | level:4 tu_0A450:1 tu_66C50:1 tu_6BA50:1 tu_72FD0:1 | Audio_SendCmd func_80024CC4 | - | 0 | -
-no | func_80024CC4 | 80024CC4 | 0x98 | - | func_80024C74 | tu_19450:1 | Audio_SendCmd | - | 0 | -
-no | func_80024D5C | 80024D5C | 0x24 | - | - | tu_0A450:1 tu_19450:1 | - | tu_8DA90 | 0 | -
-open ro ok | func_80024D80 | 80024D80 | 0x28 | - | - | tu_0A450:1 | - | tu_8DA90 | 0 | -
-no | func_80024DA8 | 80024DA8 | 0x4C | - | - | tu_19450:1 | - | tu_8DA90 | 0 | -
-no | func_80024DF4 | 80024DF4 | 0x74 | - | - | level:5 | - | - | 0 | -
-no | func_80024E68 | 80024E68 | 0x78 | - | - | level:5 | - | - | 0 | -
+? ro ok | PiDmaRead | 800244D0 | 0xD0 | - | Audio_LoadSong Audio_InitMusic Audio_LoadFxBanks | tu_1DB90:2 | - | invaldcache pidma recvmesg | 0 | -
+open ro ok | Audio_LoadSong | 800245A0 | 0x7C | - | Audio_ThreadMain | - | PiDmaRead | pigetstat | 0 | -
+no | Audio_InitMusic | 8002461C | 0x130 | - | Audio_ThreadMain | - | PiDmaRead | pigetstat tu_8DA90 | 0 | -
+no | Audio_LoadFxBanks | 8002474C | 0x1F0 | - | Audio_ThreadMain | - | PiDmaRead | pigetstat tu_8DA90 | 0 | -
+no | Audio_SchedInstall | 8002493C | 0x6C | - | - | data:gMusSchedCallbacks:1 | - | createmesgqueue sched | 0 | -
+no | Audio_SchedWaitFrame | 800249A8 | 0x64 | - | - | data:gMusSchedCallbacks:1 | - | recvmesg | 0 | -
+no | Audio_SchedDoTask | 80024A0C | 0xD4 | - | - | data:gMusSchedCallbacks:1 | - | recvmesg sched sendmesg | 0 | -
+open ro ok | Audio_FadeOut | 80024AE0 | 0xAC | - | - | fade:1 | Audio_SetMusicFade Audio_SetSfxFade | - | 0 | -
+no | Audio_SetMusicFade | 80024B8C | 0x50 | - | Audio_FadeOut | fade:1 level:5 minotaur:1 tu_0A450:1 tu_4A0E0:1 tu_66C50:2 tu_6BA50:1 tu_72FD0:2 | Audio_SendCmd Audio_UpdateMusicFade | - | 0 | -
+no | Audio_UpdateMusicFade | 80024BDC | 0x98 | - | Audio_SetMusicFade | tu_19450:1 | Audio_SendCmd | - | 0 | -
+no | Audio_SetSfxFade | 80024C74 | 0x50 | - | Audio_FadeOut | level:4 tu_0A450:1 tu_66C50:1 tu_6BA50:1 tu_72FD0:1 | Audio_SendCmd Audio_UpdateSfxFade | - | 0 | -
+no | Audio_UpdateSfxFade | 80024CC4 | 0x98 | - | Audio_SetSfxFade | tu_19450:1 | Audio_SendCmd | - | 0 | -
+no | Audio_MuteSfxNow | 80024D5C | 0x24 | - | - | tu_0A450:1 tu_19450:1 | - | tu_8DA90 | 0 | -
+open ro ok | Audio_RestoreSfxVolumeNow | 80024D80 | 0x28 | - | - | tu_0A450:1 | - | tu_8DA90 | 0 | -
+no | Audio_StopSongNow | 80024DA8 | 0x4C | - | - | tu_19450:1 | - | tu_8DA90 | 0 | -
+no | Audio_GetSfxVolume | 80024DF4 | 0x74 | - | - | level:5 | - | - | 0 | -
+no | Audio_SetSfxVolume | 80024E68 | 0x78 | - | - | level:5 | - | - | 0 | -

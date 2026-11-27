@@ -7,9 +7,9 @@ src/game/tu_0A450 func_80009850 candidate pad
 src/game/memory func_80011070 candidate pad MEMORY.c __FILE__ string (func_800110C4)
 src/game/tu_11E80 func_80011280 candidate pad
 src/game/tu_13540 func_80012940 candidate pad holds MATRIX.c __FILE__ users (func_80017128...)
-src/game/tu_18AA0 func_80017EA0 candidate pad
+src/game/object func_80017EA0 candidate pad
 src/game/resource func_8001ABA0 candidate pad holds RESOURCE.c __FILE__ user (func_8001AF54)
-src/game/tu_1D580 func_8001C980 candidate pad
+src/game/heap func_8001C980 candidate pad
 src/game/tu_1DB90 func_8001CF90 candidate pad
 src/game/string func_8001E7B0 candidate pad
 src/game/tu_1FCA0 func_8001F0A0 candidate pad

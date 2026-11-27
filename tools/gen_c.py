@@ -168,7 +168,7 @@ def main() -> int:
                     problems += 1
             else:
                 stubs = set(re.findall(r'INCLUDE_(?:ASM|RODATA)\("[^"]+", (\w+)\)', old))
-                defined = set(re.findall(r"^\s*(?:static\s+)?[\w\s\*]+?\b(\w+)\s*\([^;]*\)\s*\{", old, re.M))
+                defined = set(re.findall(r"^\s*(?:static\s+)?[\w\s\*]+?\b(\w+)\s*\([^;{}]*\)\s*\{", old, re.M))
                 for kind, name in items:
                     if name not in stubs and name not in defined and not (kind == "RODATA" and name in old):
                         print(f"{tu}.c: {name} neither included nor defined")

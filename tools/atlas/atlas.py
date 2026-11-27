@@ -346,7 +346,8 @@ TU_PATH = r"(?<![\w/.]){}(?![\w/])"
 def cmd_tu_rename(items: list[tuple[str, str, str]]) -> int:
     """Rename TU ids in tus.csv, the atlas tu column, every splat config, TU specs and docs, and
     journal them. A TU id is its source path without extension, so existing source files are
-    moved and path references in src/, lib/, docs/ and research/ (INCLUDE_ASM folders) rewritten."""
+    moved (with the TU's atlas header and research/decomp notes) and path references in src/, lib/,
+    docs/ and research/ (INCLUDE_ASM folders) rewritten."""
     pairs = [(o, n) for o, n, _ in items]
     tus = read_csv(TUS, TU_FIELDS)
     have = {r["tu"] for r in tus}
@@ -375,8 +376,10 @@ def cmd_tu_rename(items: list[tuple[str, str, str]]) -> int:
         new_text = text
         for old, new in pairs:
             if p.suffix == ".yaml":
-                # subsegment entries only (`- [0x..., type, <tu>]`), never segment names
+                # subsegment entries only (`- [0x..., type, <tu>]` or `{ ..., name: <tu> }`),
+                # never segment names
                 new_text = new_text.replace(f", {old}]", f", {new}]")
+                new_text = new_text.replace(f"name: {old} }}", f"name: {new} }}")
             elif p.suffix == ".md" and "/" not in old:
                 # a bare word like `entry` is also prose: only touch it as code
                 new_text = new_text.replace(f"`{old}`", f"`{new}`")
@@ -387,12 +390,18 @@ def cmd_tu_rename(items: list[tuple[str, str, str]]) -> int:
             changed += 1
     moved = 0
     for old, new in pairs:
-        for ext in (".c", ".s"):
-            src = ROOT / f"{old}{ext}"
+        # the TU's source, its atlas header and its decomp notes
+        for src, dst in ((ROOT / f"{old}.c", ROOT / f"{new}.c"), (ROOT / f"{old}.s", ROOT / f"{new}.s"),
+                         (ATLAS / "include" / f"{old}.h", ATLAS / "include" / f"{new}.h"),
+                         (ROOT / "research/decomp" / f"{Path(old).name}.md",
+                          ROOT / "research/decomp" / f"{Path(new).name}.md")):
             if src.exists():
-                (ROOT / f"{new}{ext}").parent.mkdir(parents=True, exist_ok=True)
-                src.rename(ROOT / f"{new}{ext}")
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                src.rename(dst)
                 moved += 1
+                if dst.suffix == ".h":
+                    guard = lambda tu: re.sub(r"\W", "_", tu).upper() + "_H"
+                    dst.write_text(dst.read_text().replace(guard(old), guard(new)))
     changed += rewrite_tree([(o, n) for o, n in pairs if "/" in o])
     journal(items)
     print(f"tu-rename: {len(pairs)} TU(s); {changed} file(s) rewritten, {moved} source file(s) moved")

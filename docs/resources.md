@@ -256,11 +256,11 @@ NUL-separated string tables, one entry per language (`base + D_800BDE58`; 7 in u
 ## Audio banks (outside the archive)
 
 - `bank1` is the libmus music bank (`ptr_bank_t` "N64 PtrTablesV2" + "N64 WaveTables"), given to
-  `MusInitialize` by `func_8002461C`.
+  `MusInitialize` by `Audio_InitMusic`.
 - `bank2_tbl`…`bank4_tbl` are libmus sound-effect banks (`fx_header_t`, `player.h`):
   `number_of_components`, `number_of_effects`, `num_waves` (0x92/0x95/0x5E, repeated), `flags`,
   `ptr_addr` = 0, `wave_table` (offset), then `fx_t effects[]` = `{fxdata offset, priority 100}`.
-  `func_8002474C` loads each with its pointer bank: `MusPtrBankInitialize`,
+  `Audio_LoadFxBanks` loads each with its pointer bank: `MusPtrBankInitialize`,
   `MusFxBankInitialize`, `MusFxBankSetPtrBank`.
 - p1999 `audio/p1999_extra` (`0xFFE400–0x1C1A720`): `0xFF` up to `0x10E0000`, then audio that no
   p1999 code addresses (no `lui 0xB0FF–0xB1C2`) and that appears nowhere else in any version.

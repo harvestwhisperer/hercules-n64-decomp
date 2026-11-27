@@ -33,7 +33,7 @@ readable C, then byte-matching C. Every step keeps all four versions building by
 - [x] map `.rodata`/`.data`/`.bss` labels across versions (`tools/data_map.py`): all 3,707 us
   labels named once in the atlas; 3,701–3,707 paired per version, version-only labels tagged
   (`D_pal_…`); every data label in every version now comes from the atlas
-- [ ] cart addresses in the songs table (`D_800B4A54`) still resolve to per-version
+- [ ] cart addresses in the songs table (`gSongTable`) still resolve to per-version
   `D_B0…` auto symbols; tie them to the audio segments' ROM symbols
 
 ## 3. Matching build — done
@@ -139,6 +139,20 @@ from the `ultralib` submodule (headers only); a TU's exported prototypes and glo
   `NON_MATCHING` (asm built); its `va_arg` is in `include/stdarg.h`
 - [x] `src/game/vecmath` in C: all 16 match. It showed the game is built with `-fno-builtin`
   and `sqrtf` → `__builtin_sqrtf` (`docs/compiler.md`)
+- [x] first parallel decomp pass, six TUs, readable C for every function (evidence per TU in
+  `research/decomp/<tu>.md`); 82 of 89 functions match, the other 7 are C under `NON_MATCHING`:
+  - `src/game/sched` 10/10: the game's scheduler, NuSystem `nusched.c` structure with SGI
+    `sched.c`'s client API and messages (`types/sched.h`); its `.bss` is the three 0x2000 thread stacks
+  - `src/game/quat` 5/5: quaternions (`eulertoquat`, `quatslerp`, ...), called by the camera only
+  - `src/game/tu_1C7E0` 20/22: random numbers, `atanf`/`atan2f`/`tanf`, integer `atan`, fixed-point
+    `Mtx3i_*`
+  - `src/game/heap` 10/12: first-fit heap over `main_BSS_END..0x803FFFF0` with tagged blocks
+  - `src/game/object` 13/15: the object pool, 300 `Object`s of 0x198 bytes (`types/object.h`)
+  - `src/game/audio` 24/25: audio command thread, songs, effect banks and sound emitters over libmus
+    (`types/libmus.h`, `atlas/include/lib/libmus/src/player.h`)
+- [ ] open from that pass: what lives in the heap's permanently reserved `0x801B5000..0x80296000`;
+  `D_80184FB0` in `mainproc` is `main_BSS_END`; the audio thread's stack inside `D_80103A90`
+  (thread 0x1B0 + stack 0x800) has no label
 
 ## 6. Humanized C
 
