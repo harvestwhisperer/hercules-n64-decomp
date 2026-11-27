@@ -84,6 +84,38 @@ def config_pieces(tu: str) -> dict[str, int]:
     return out
 
 
+def build(lib: str, src_dir: Path, includes: list[Path], out: Path, patch: bool = True) -> dict[str, Path]:
+    """Compile the library's objects like the game into `out`; returns {object: .o path}."""
+    cfg = LIBS[lib]
+    src = out / "src"
+    shutil.copytree(src_dir, src)
+    for p in src.iterdir():  # some SDK files have CRLF line endings
+        if p.suffix in (".c", ".h"):
+            p.chmod(0o644)
+            p.write_bytes(p.read_bytes().replace(b"\r\n", b"\n"))
+    if patch:
+        subprocess.run(["patch", "-s", "-p1", "-d", str(src), "-i", str(cfg["patch"])], check=True)
+    objs = {}
+    for o in cfg["objects"]:
+        i, s, obj = out / f"{o}.i", out / f"{o}.s", out / f"{o}.o"
+        subprocess.run([*CPP, f"-I{src}", f"-I{src.parent}", *[f"-I{d}" for d in includes],
+                        str(src / f"{o}.c"), "-o", str(i)], check=True)
+        subprocess.run(["wibo", str(ROOT / "tools/sn/gcc-2.7.2-sn0001/cc1n64.exe"), "-quiet", "-G0",
+                        "-O2", str(i), "-o", str(s)], check=True, stderr=subprocess.DEVNULL)
+        subprocess.run([sys.executable, str(ROOT / "tools/modern-asn64/modern-asn64.py"), "mips-linux-gnu-as",
+                        str(s), "-EB", "-march=vr4300", "-mtune=vr4300", "-G0", "-o", str(obj)], check=True)
+        objs[o] = obj
+    return objs
+
+
+def source_args(lib: str, src: Path | None, include: list[Path] | None) -> tuple[Path, list[Path]]:
+    cfg = LIBS[lib]
+    src_dir = src or cfg["src"]
+    if not src_dir.is_dir():
+        sys.exit(f"{src_dir} missing (see tools/src_check.py --help for where to get the source)")
+    return src_dir, include or cfg["include"]
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("lib", choices=sorted(LIBS))
@@ -92,32 +124,14 @@ def main() -> int:
     ap.add_argument("--no-patch", action="store_true")
     a = ap.parse_args()
     cfg = LIBS[a.lib]
-    src_dir = a.src or cfg["src"]
-    includes = a.include or cfg["include"]
-    if not src_dir.is_dir():
-        sys.exit(f"{src_dir} missing (see --help for where to get the source)")
+    src_dir, includes = source_args(a.lib, a.src, a.include)
 
     rom = (ROOT / "baserom.z64").read_bytes()
     tus = {r["tu"]: r for r in csv.DictReader((ROOT / "atlas/tus.csv").open())}
     total = 0
     with tempfile.TemporaryDirectory() as tmp:
         t = Path(tmp)
-        src = t / "src"
-        shutil.copytree(src_dir, src)
-        for p in src.iterdir():  # some SDK files have CRLF line endings
-            if p.suffix in (".c", ".h"):
-                p.chmod(0o644)
-                p.write_bytes(p.read_bytes().replace(b"\r\n", b"\n"))
-        if not a.no_patch:
-            subprocess.run(["patch", "-s", "-p1", "-d", str(src), "-i", str(cfg["patch"])], check=True)
-        for o in cfg["objects"]:
-            i, s, obj = t / f"{o}.i", t / f"{o}.s", t / f"{o}.o"
-            subprocess.run([*CPP, f"-I{src}", f"-I{src.parent}", *[f"-I{d}" for d in includes],
-                            str(src / f"{o}.c"), "-o", str(i)], check=True)
-            subprocess.run(["wibo", str(ROOT / "tools/sn/gcc-2.7.2-sn0001/cc1n64.exe"), "-quiet", "-G0",
-                            "-O2", str(i), "-o", str(s)], check=True, stderr=subprocess.DEVNULL)
-            subprocess.run([sys.executable, str(ROOT / "tools/modern-asn64/modern-asn64.py"), "mips-linux-gnu-as",
-                            str(s), "-EB", "-march=vr4300", "-mtune=vr4300", "-G0", "-o", str(obj)], check=True)
+        for o, obj in build(a.lib, src_dir, includes, t, not a.no_patch).items():
             subprocess.run(["mips-linux-gnu-objcopy", "-O", "binary", "-j", ".text", str(obj), str(t / "text")],
                            check=True)
             text = (t / "text").read_bytes()

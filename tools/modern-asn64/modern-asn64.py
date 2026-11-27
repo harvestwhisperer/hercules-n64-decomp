@@ -341,11 +341,10 @@ with open(input_filename, mode="r") as input_file:
 
     if len(comm_symbols) > 0 or len(lcomm_symbols) > 0:
         preprocessed.append("\t.section\t.bss\n")
-    for (symbol, size) in lcomm_symbols:
+    for (symbol, size) in lcomm_symbols:  # statics stay local to the object
         if int(size) > 4:
             preprocessed.append("\t.align 3\n")
         preprocessed.append(
-            f"\t.globl {symbol}\n"
             f"{symbol}:\n"
             f"\t.space {size}\n"
         )

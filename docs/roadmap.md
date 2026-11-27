@@ -66,8 +66,16 @@ Tools: `tools/tu_scan.py` (per-gap evidence, `research/tu/<block>_text.tsv`),
   (hand-written) (`docs/compiler.md`)
 - [x] names from the review applied through the journal: 23 TU ids (one from `RESOURCE.c`, the
   rest `tentative`), 140 symbols (16 `named` from their own messages, the rest `tentative`)
-- [ ] `.bss`: separate per-TU statics (TU order) from common globals; use statics as a third
-  ordering test
+- [x] `.bss` layout understood: per object, statics then the commons it declares first, in object
+  order (`docs/rom_layout.md`); `modern-asn64` emits the same per-object layout
+- [x] library `.bss` named from the objects (`tools/bss_lib.py`): 118 symbols (libmus 46, zlib 5,
+  libultra 67), status `lib`, with sizes and TUs, identical offsets in all versions. 21 libultra
+  commons stay unplaced (references cannot tell them apart): timerintr's `__osBaseTimer`,
+  `__osTimerCounter` and profiler commons, initrdb's `__osRdb_IP6_Data/Size/Ct`, readhost's two,
+  motor's four buffers, controller's unreferenced `__osEepromTimer`
+- [ ] `.bss` cut per TU (`.bss` for C TUs, generated `bss` pieces otherwise); then libmus/zlib C
+- [ ] game `.bss` owners: statics and first-declared commons per TU (same monotone assignment as
+  `.data`)
 - [x] libmus: `tu_8DA90` is all of `player.o`; the run after it is `player_fx`, `aud_dma` +
   `aud_sched` (one more cut, at `__MusIntSchedInit`), `aud_thread`, `aud_samples`, `lib_memory`
   (`docs/compiler.md`). `.data` owners fixed from the archive (`player_fx` from `0x800BA170`,

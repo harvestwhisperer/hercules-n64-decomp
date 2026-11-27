@@ -93,6 +93,12 @@ indexes a global array needs it. `multu` gets the same treatment as `mult` (HI/L
 after `mfhi`/`mflo`, no `multu` in a delay slot): found in zlib `adler32` (`% 65521` by
 reciprocal multiply).
 
+**`.bss`**: cc1n64 emits a global without initializer as `.comm` and a static as `.lcomm`.
+`modern-asn64.py` turns both into the object's `.bss`: the statics in order (local symbols), then
+the commons, each 8-aligned when larger than 4 bytes. That is the ROM's layout per object (libmus:
+all seven objects' `.bss` fit exactly), so a C TU can take its `.bss` from its own object. A common
+declared in several C files would be defined in each; declare it `extern` outside its owner.
+
 `tools/src_check.py libmus|zlib` compiles a library's original source plus our patch with this
 pipeline and compares every object with the ROM; a new asn64 difference shows up there first.
 

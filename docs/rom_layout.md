@@ -21,7 +21,7 @@ IPL3 copies ROM `0x1000–0x101000` to `0x80000400`, so the whole main segment i
 
 The SN linker merged each section class across all objects in link order:
 all `.rodata`, then all `.text`, then all `.data`, then `.bss`. The configs cut `.rodata` and
-`.data` per TU as well (`tools/sect_split.py`); `.bss` is still one piece.
+`.data` per TU as well (`tools/sect_split.py`); `.bss` is still one generated piece.
 
 | Range (us) | Section | Contents | p2000 |
 |---|---|---|---|
@@ -44,10 +44,14 @@ Notes:
   (except two libultra pairs), and game `.rodata` follows the game TU order exactly.
 - `.data` is in object order but shared across TUs, so owners are inferred (monotone assignment
   agreeing with references; `tools/tu_owner.py`, basis per label in `research/tu/owners.tsv`).
-- `.bss`: per-TU `static` variables are in TU order; common (tentative) globals are placed
-  elsewhere, not in TU order. Observed: references from a single TU run in TU order from
-  `0x80101180` (game pieces) and through libmus/libultra to the end; shared globals cluster at
-  `0x800BC9E4–0x800C81C0`. The static/common split is not pinned down yet.
+- `.bss` is in object order like the other classes: each object's statics (`.lcomm`), then the
+  commons (`.comm`, tentative/uninitialized globals) it is the first object to declare. The SN
+  linker orders an object's commons its own way, but they stay inside that object's region, so
+  every common has a definite owner. Game code follows the same rule: `tu_0A450`, the first game
+  object, carries the bulk of the shared globals (`0x800BC970–0x800C81C0`), then the other game
+  objects' statics and commons follow in TU order, then `tu_8DA70`, libmus, zlib and libultra.
+  Library `.bss` is placed and named from the library objects (`tools/bss_lib.py`); the configs
+  still have one generated `.bss` piece.
 - Code references to ucode: `0x86CD0`/`0x86DA0` (rspboot start/end) from game code; a ucode
   descriptor at `.data` `0xB8D40` points to text `0x89360` / data `0xB99B0`. Per-ucode
   boundaries inside `0x86DA0–0x8DA70` are not cut yet.

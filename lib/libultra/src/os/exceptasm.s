@@ -75,8 +75,8 @@ endlabel __osExceptionPreamble
 nonmatching __osException, 0x928
 
 glabel __osException
-    lui        $k0, %hi(D_8017BCE0)
-    addiu      $k0, $k0, %lo(D_8017BCE0)
+    lui        $k0, %hi(__osThreadSave)
+    addiu      $k0, $k0, %lo(__osThreadSave)
     sd         $at, 0x20($k0)
     mfc0       $k1, $12
     sw         $k1, 0x118($k0)
@@ -88,8 +88,8 @@ glabel __osException
     sd         $t2, 0x68($k0)
     sw         $zero, 0x18($k0)
     mfc0       $t0, $13
-    lui        $t2, %hi(D_8017BCC0)
-    lw         $t2, %lo(D_8017BCC0)($t2)
+    lui        $t2, %hi(__kmc_pt_mode)
+    lw         $t2, %lo(__kmc_pt_mode)($t2)
     bnez       $t2, .L80097418
     nop
     andi       $t1, $t0, 0x7C
@@ -240,8 +240,8 @@ glabel __osException
     lui        $at, %hi(D_800BAC54)
     sw         $t2, %lo(D_800BAC54)($at)
     sd         $t3, 0x70($k0)
-    lui        $t3, %hi(D_8017FEB0)
-    lw         $t3, %lo(D_8017FEB0)($t3)
+    lui        $t3, %hi(__osRdb_DbgRead_Buf)
+    lw         $t3, %lo(__osRdb_DbgRead_Buf)($t3)
     bne        $zero, $t3, .L800972E0
     nop
     b          .L800973EC
@@ -265,8 +265,8 @@ glabel __osException
     sb         $t0, 0x0($t3)
     addi       $t3, $t3, 0x1
   .L80097324:
-    lui        $at, %hi(D_8017FEB0)
-    sw         $t3, %lo(D_8017FEB0)($at)
+    lui        $at, %hi(__osRdb_DbgRead_Buf)
+    sw         $t3, %lo(__osRdb_DbgRead_Buf)($at)
     ld         $t3, 0x70($k0)
     lui        $t2, %hi(D_800BAC54)
     lw         $t2, %lo(D_800BAC54)($t2)
@@ -297,8 +297,8 @@ glabel __osException
     sw         $t2, %lo(D_8017BFB0)($at)
     lui        $t0, %hi(D_8017BFBC)
     lw         $t0, %lo(D_8017BFBC)($t0)
-    lui        $t1, %hi(D_8017BFB4)
-    lw         $t1, %lo(D_8017BFB4)($t1)
+    lui        $t1, %hi(__osRdb_IP6_CurSend)
+    lw         $t1, %lo(__osRdb_IP6_CurSend)($t1)
     sll        $t2, $t1, 2
     add        $t0, $t2, $t0
     lw         $t2, 0x0($t0)
@@ -310,8 +310,8 @@ glabel __osException
     nop
     addiu      $t1, $zero, 0x0
   .L800973CC:
-    lui        $at, %hi(D_8017BFB4)
-    sw         $t1, %lo(D_8017BFB4)($at)
+    lui        $at, %hi(__osRdb_IP6_CurSend)
+    sw         $t1, %lo(__osRdb_IP6_CurSend)($at)
   .L800973D4:
     mfc0       $t0, $13
     andi       $t0, $t0, 0x2000
@@ -510,8 +510,8 @@ glabel __osException
     addiu      $a0, $zero, 0x10
     addiu      $at, $zero, -0x801
     and        $s0, $s0, $at
-    lui        $sp, %hi(D_8017EE60)
-    addiu      $sp, $sp, %lo(D_8017EE60)
+    lui        $sp, %hi(leoDiskStack)
+    addiu      $sp, $sp, %lo(leoDiskStack)
     addiu      $sp, $sp, 0xFF0
     addiu      $t2, $zero, 0x4
     lui        $at, %hi(D_800BAC40)
@@ -715,8 +715,8 @@ nonmatching send_mesg, 0xBC
 
 glabel send_mesg
     addu       $s2, $ra, $zero
-    lui        $t2, %hi(D_8017BE90)
-    addiu      $t2, $t2, %lo(D_8017BE90)
+    lui        $t2, %hi(__osEventStateTab)
+    addiu      $t2, $t2, %lo(__osEventStateTab)
     addu       $t2, $t2, $a0
     lw         $t1, 0x0($t2)
     beqz       $t1, .L80097A40
