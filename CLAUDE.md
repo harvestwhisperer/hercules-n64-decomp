@@ -70,13 +70,13 @@ root, untracked.
   mapped and all versions are built), `tools/tu_scan.py` / `tools/tu_evidence.py` /
   `tools/tu_split.py` / `tools/tu_owner.py` / `tools/sect_split.py` (TU boundary evidence,
   per-function review sheets, applying cuts, data owners, per-TU `.rodata`/`.data` pieces), `tools/string_xref.py` (string → function), `tools/src_check.py` (library
-  source + patch vs ROM), `tools/bss_lib.py` (library `.bss` names from the objects), `tools/rsc.py index|extract|diff` (resource archive).
+  source + patch vs ROM), `tools/bss_lib.py` (library `.bss` names, owners and scope from the objects), `tools/rsc.py index|extract|diff` (resource archive).
 - Splat disassembles with its `GCC` preset on purpose (SN64 preset emits asn64-only syntax).
 - `vram = rom + 0x7FFFF400` for the whole main segment in every version (no overlays).
 - Sections are merged per class across objects: all `.rodata`, then `.text`, `.data`, `.bss`.
   A TU therefore appears as separate pieces in each section, in the same object order
   (library objects are the known exception; see `docs/rom_layout.md`). The configs cut
-  `.rodata`/`.data` per TU from the atlas `tu` column: after changing owners or TU cuts run
+  `.rodata`/`.data`/`.bss` per TU from the atlas `tu` column (game `.bss` is one piece until owned): after changing owners or TU cuts run
   `tools/tu_owner.py --apply && tools/sect_split.py`, then `tools/gen_c.py` after a split.
 
 ## Working on a TU
@@ -88,8 +88,8 @@ root, untracked.
    shared or unreferenced gets an `INCLUDE_RODATA` stub at its place in the file. Replace a stub
    with C in place. Hand-written objects are `hasm` TUs with a committed `<tu>.s` holding all
    their sections (no address comments, labels instead of literal addresses, so every version
-   assembles it). A TU's `.data` stays a generated `data` piece until it is written in C; then
-   switch that config line to `.data`.
+   assembles it). A TU's `.data`/`.bss` stays a generated `data`/`bss` piece until it is written in
+   C; then switch that config line to `.data`/`.bss` (`sect_split.py` keeps it).
 2. Boundaries: confirm in `atlas/tus.csv` for every version where the TU exists; keep all
    splat configs using the same subsegment name for the same TU. `atlas.py tus` checks
    `tus.csv` against the configs (lint runs it too). Object order can differ per version

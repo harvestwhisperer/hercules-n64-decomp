@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cut the merged .rodata and .data of the main segment into per-TU subsegments, in every config.
+"""Cut the merged .rodata, .data and .bss of the main segment into per-TU subsegments, in every config.
 
     tools/sect_split.py [--check]
 
@@ -10,10 +10,14 @@ the 16-byte boundary when that label is not aligned (objects start 16-aligned; t
 the first referenced label are the object's unreferenced data).
 
 Subsegment types: `.rodata` for a TU that is a C file (splat migrates each function's .rodata
-into its INCLUDE_ASM file, so the C object carries it); `.rodata`/`.data` for a `hasm` TU (its
-committed .s holds every section); otherwise `rodata` (generated asm), and `data` until a TU's
-.data is written in C. Every existing rodata/.rodata/data/.data line
-of the main segment is replaced, so the tool can be re-run after owners change.
+into its INCLUDE_ASM file, so the C object carries it); `.rodata`/`.data`/`.bss` for a `hasm` TU
+(its committed .s holds every section); otherwise `rodata` (generated asm), and `data`/`bss`
+until a TU's .data/.bss is written in C: a `.data`/`.bss` line already in the config for a C TU is
+kept. Every existing rodata/data/bss line of the main segment is replaced, so the tool can be
+re-run after owners change.
+
+.bss: owners are known for library objects only (tools/bss_lib.py), so the labels before the
+first owned one (game code, libsn, tu_8DA70) stay one leading piece named `main`.
 
 A run start moved down to a boundary has no label of its own; splat would name it per version.
 The tool adds an atlas row for it (`D_<us vram>`, addresses of every version, the run's TU) and
@@ -32,14 +36,21 @@ import atlas  # noqa: E402
 
 VRAM_OFF = 0x7FFFF400
 LINE = re.compile(r"^(\s*)- \[0x([0-9A-Fa-f]+), (\.?rodata|\.?data), ([^\]]+)\]\s*$")
+BSS_LINE = re.compile(r"^(\s*)- \{ start: 0x([0-9A-Fa-f]+), type: (\.?bss), vram: 0x([0-9A-Fa-f]+), name: ([^ }]+) \}\s*$")
 CODE = re.compile(r"^\s*- \[0x[0-9A-Fa-f]+, (c|hasm|asm), ([^\]]+)\]")
+
+
+BSS_LEAD = "main"  # .bss before the first owned label (game code: owners not assigned yet)
 
 
 def runs(rows: list[dict], kind: str, ver: str) -> list[tuple[int, str, bool]]:
     labs = sorted((int(r[ver], 16), r["tu"]) for r in rows if r["kind"] == kind and r[ver])
     out: list[tuple[int, str]] = []
     seen: set[str] = set()
-    cur = None
+    cur = BSS_LEAD if kind == "bss" else None
+    if kind == "bss":
+        out.append((labs[0][0], BSS_LEAD, False))
+        seen.add(BSS_LEAD)
     for a, tu in labs:
         tu = tu or cur
         if tu is None:
@@ -65,7 +76,7 @@ def main() -> int:
     status = 0
     # labels for run starts that fall before the run's first label
     added = 0
-    for kind in ("rodata", "data"):
+    for kind in ("rodata", "data", "bss"):
         starts = {v: {tu: (s, moved) for s, tu, moved in runs(rows, kind, v)} for v in atlas.VERSIONS}
         for tu, (s, moved) in starts["us"].items():
             if not moved:
@@ -104,16 +115,28 @@ def main() -> int:
             rs = runs(rows, kind, ver)
             if rs[0][0] - VRAM_OFF != first:
                 sys.exit(f"{ver} {kind}: first run at 0x{rs[0][0] - VRAM_OFF:X}, config at 0x{first:X}")
+            dotted = {m[4] for i in idx if (m := LINE.match(lines[i])) and m[3] == "." + kind}
             out = []
             for start, tu, _ in rs:
                 if tu in hasm_tus:
                     typ = "." + kind  # the committed .s holds all its sections
-                elif kind == "rodata" and tu in c_tus:
-                    typ = ".rodata"
+                elif tu in c_tus and (kind == "rodata" or tu in dotted):
+                    typ = "." + kind  # .data once written in C
                 else:
                     typ = kind
                 out.append(f"{indent}- [0x{start - VRAM_OFF:X}, {typ}, {tu}]")
             pending[kind] = (idx, out)
+        idx = [i for i, l in enumerate(lines) if BSS_LINE.match(l)]
+        if not idx:
+            sys.exit(f"{cfg}: no bss subsegment")
+        m0 = BSS_LINE.match(lines[idx[0]])
+        indent, rom = m0[1], m0[2]
+        dotted = {m[5] for i in idx if (m := BSS_LINE.match(lines[i])) and m[3] == ".bss"}
+        out = []
+        for start, tu, _ in runs(rows, "bss", ver):
+            typ = ".bss" if tu in hasm_tus or (tu in c_tus and tu in dotted) else "bss"
+            out.append(f"{indent}- {{ start: 0x{rom}, type: {typ}, vram: 0x{start:08X}, name: {tu} }}")
+        pending["bss"] = (idx, out)
         # replace from the bottom so indices stay valid
         for kind in sorted(pending, key=lambda k: -pending[k][0][0]):
             idx, out = pending[kind]
@@ -127,7 +150,8 @@ def main() -> int:
                 status = 1
             else:
                 cfg.write_text(new_text)
-                print(f"{cfg.relative_to(ROOT)}: rodata {len(pending['rodata'][1])}, data {len(pending['data'][1])} pieces")
+                print(f"{cfg.relative_to(ROOT)}: rodata {len(pending['rodata'][1])}, data {len(pending['data'][1])}, "
+                      f"bss {len(pending['bss'][1])} pieces")
     return status
 
 

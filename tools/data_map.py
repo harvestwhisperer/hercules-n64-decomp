@@ -5,7 +5,7 @@
     tools/data_map.py [--ref us] [other ...] --apply    also fill atlas/symbols.csv
 
 Needs fresh `make split` asm and a linked ELF (`make`) for every version involved: data labels
-come from the per-TU dumps asm/<ver>/data/**/*.{rodata,data}.s and asm/<ver>/data/main.bss.s, symbol addresses from build/<ver>/*.elf.
+come from the per-TU dumps asm/<ver>/data/**/*.{rodata,data,bss}.s, symbol addresses from build/<ver>/*.elf.
 
 Evidence, strongest first:
   code      a function pair from the atlas (both addresses known) references the two labels at
@@ -75,7 +75,7 @@ class Version:
         self.sect: dict[str, tuple[int, int]] = {}
         data_dir = ROOT / "asm" / ver / "data"
         for kind, fn in SECTIONS.items():
-            files = [data_dir / fn] if kind == "bss" else sorted(data_dir.rglob(f"*.{kind}.s"))
+            files = sorted(data_dir.rglob(f"*.{kind}.s"))
             if not files or not files[0].exists():
                 sys.exit(f"asm/{ver}/data has no {kind} dumps; run `make split VERSION={ver}`")
             for f in files:

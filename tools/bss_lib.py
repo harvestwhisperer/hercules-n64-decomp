@@ -16,12 +16,14 @@ start of one of its symbols, then the most inside one, then the fewest of its ow
 it (first from the object's own code only; objects still ambiguous then also count references to
 their globals from the other library objects that mention them). It must be unique. libultra
 commons are then matched to the labels left (solve_commons); commons the references cannot tell
-apart stay unplaced.
+apart stay unplaced. A span still unexplained that one object's unplaced commons fill exactly
+(from its 16-aligned start) is that object's: a single common is placed there, several only give
+the span's labels their owner (plus an object-start row).
 
 Report: research/tu/bss_lib.tsv (one line per placed symbol, every version). --apply then, in the
 atlas: the label at a symbol's start is renamed to the library name (journaled, status lib); a
 symbol without a label gets a new row; labels inside a symbol (member accesses) are deleted, so the
-asm refers to `sym + offset`; size and tu are set. Function-local statics (`retrace.4`) and
+asm refers to `sym + offset`; size, tu and scope (static/global, from the symbol's binding) are set. Function-local statics (`retrace.4`) and
 statics whose name another library object also uses are prefixed with the object name.
 """
 from __future__ import annotations
@@ -52,6 +54,7 @@ class Sym:
     off: int
     size: int
     common: bool
+    glob: bool = False  # global binding (a common, or a global defined in .bss)
 
 
 @dataclass
@@ -82,7 +85,7 @@ def read_obj(tu: str, path: Path) -> Obj:
         if f[4] == "GLOBAL":
             o.mentions.add(name)
         if ndx in bss:
-            o.syms.append(Sym(name, val, size, False))
+            o.syms.append(Sym(name, val, size, False, f[4] == "GLOBAL"))
         elif ndx == "COM":
             o.commons.append((name, size, val))  # COM: value is the alignment
     o.syms.sort(key=lambda s: s.off)
@@ -192,6 +195,38 @@ def solve_commons(objs, users, lib_refs, labels, spans, start, end, ver) -> dict
     return {(n, commons[n][0]): L for n, L in fixed.items()}
 
 
+def fill_regions(objs, commons_placed, labels, lib_refs, users, spans, start, end):
+    """Spans no placed symbol explains, each given to the one object whose unplaced commons fill
+    it exactly from its 16-aligned start. Returns [(tu, start, end, names)]."""
+    sizes, owner = {}, {}
+    for o in objs:
+        for n, size, al in o.commons:
+            sizes.setdefault(n, size)
+            owner.setdefault(n, o.tu)
+    covered = sorted(spans + [(a, a + sizes[n]) for (n, _), a in commons_placed.items()])
+    holes, cur = [], start
+    for a, b in covered:
+        if a > cur:
+            holes.append((cur, a))
+        cur = max(cur, b)
+    if cur < end:
+        holes.append((cur, end))
+    left = collections.defaultdict(list)
+    for n, tu in owner.items():
+        if not any(n == m for m, _ in commons_placed):
+            left[tu].append(n)
+    out = []
+    for x, y in holes:
+        x16 = (x + 15) & ~15
+        fits = [tu for tu, ns in left.items()
+                if x16 + sum(sizes[n] for n in ns) == y
+                and all(lib_refs.get(m, set()) <= set().union(*(users[n] for n in ns))
+                        for m in labels if x <= m < y)]
+        if len(fits) == 1:
+            out.append((fits[0], x16, y, left[fits[0]]))
+    return out
+
+
 def cover(labels, opts, commons, lib_refs, ver) -> dict[str, int]:
     """Placements shared by all cheapest covers of one gap's labels (see solve_commons)."""
     best = [(len(labels) + 1, 0), []]  # cost (uncovered referenced labels, -bytes), solutions
@@ -243,6 +278,7 @@ def main() -> int:
         for n in o.mentions:
             users[n].add(o.tu)
     place: dict[tuple[str, str], dict[str, int]] = collections.defaultdict(dict)  # (tu, sym) -> ver -> addr
+    regions: dict[str, dict[str, tuple[int, int]]] = collections.defaultdict(dict)  # tu -> ver -> span
     problems = 0
     for ver in atlas.VERSIONS:
         V = data_map.Version(ver)
@@ -286,8 +322,14 @@ def main() -> int:
         end = V.sym.get("main_BSS_END", labels[-1] + 0x10)
         # atlas labels (not splat's padding labels) and referenced addresses (also inside named symbols)
         points = sorted({int(r[ver], 16) for r in rows if r["kind"] == "bss" and r[ver]} | set(lib_refs))
-        for (name, tu), addr in solve_commons(objs, users, lib_refs, points, spans, start, end, ver).items():
+        placed = solve_commons(objs, users, lib_refs, points, spans, start, end, ver)
+        for (name, tu), addr in placed.items():
             place[(tu, name)][ver] = addr
+        for tu, x, y, names in fill_regions(objs, placed, points, lib_refs, users, spans, start, end):
+            if len(names) == 1:  # one common fills its object's region
+                place[(tu, names[0])][ver] = x
+            else:  # several, in an unknown order: the region's owner only
+                regions[tu][ver] = (x, y)
 
     # names: function statics and duplicates get the object prefix
     count = collections.Counter(s.name.split(".")[0] for o in objs for s in o.syms if "." in s.name or
@@ -299,34 +341,36 @@ def main() -> int:
     syms = {}
     for o in objs:
         for sy in o.syms:
-            syms[(o.tu, sy.name)] = (sy.size, False)
+            syms[(o.tu, sy.name)] = (sy.size, "global" if sy.glob else "static")
     for o in objs:
         for n, size, _ in o.commons:
-            syms.setdefault((o.tu, n), (size, True))
+            syms.setdefault((o.tu, n), (size, "global"))
     with out.open("w", newline="") as fh:
         w = csv.writer(fh, delimiter="\t", lineterminator="\n")
-        w.writerow(["name", "source_name", "tu", "size", "common", *atlas.VERSIONS, "label", "inner_labels"])
+        w.writerow(["name", "source_name", "tu", "size", "scope", *atlas.VERSIONS, "label", "inner_labels"])
         for (tu, sname), addr in sorted(place.items(), key=lambda kv: kv[1].get("us", 0)):
             if "us" not in addr:
                 continue
-            size, common = syms[(tu, sname)]
+            size, scope = syms[(tu, sname)]
             base = sname.split(".")[0]
             local = "." in sname or count[base] > 1
             name = f"{tu.rsplit('/', 1)[1]}_{base}" if local else base
             us = addr["us"]
             lab = by_us.get(us)
             inner = [r for v, r in by_us.items() if us < v < us + size]
-            plan.append((tu, size, sname, name, addr, lab, inner))
-            w.writerow([name, sname, tu, f"0x{size:X}", "y" if common else "",
+            plan.append((tu, size, scope, sname, name, addr, lab, inner))
+            w.writerow([name, sname, tu, f"0x{size:X}", scope,
                         *[f"{addr[v]:08X}" if v in addr else "" for v in atlas.VERSIONS],
                         lab["name"] if lab else "", " ".join(r["name"] for r in inner)])
+    for tu, span in regions.items():
+        print(f"region {tu}: " + " ".join(f"{v} {x:08X}-{y:08X}" for v, (x, y) in span.items()))
     print(f"wrote {out.relative_to(ROOT)}: {len(plan)} symbols in {len(objs)} objects; {problems} problem(s)")
 
     if not a.apply:
         return 1 if problems else 0
     renames, n_new, n_del = [], 0, 0
     drop = set()
-    for tu, size, sname, name, addr, lab, inner in plan:
+    for tu, size, scope, sname, name, addr, lab, inner in plan:
         for r in inner:
             drop.add(r["name"])
         if lab:
@@ -350,13 +394,27 @@ def main() -> int:
         m.write_text("\n".join(renames) + "\n")
         subprocess.run([sys.executable, str(ROOT / "tools/atlas/atlas.py"), "rename", "--map", str(m)], check=True)
     rows = atlas.read_csv(atlas.SYMBOLS, atlas.SYM_FIELDS)
-    info = {name: (tu, size) for tu, size, sname, name, *_ in plan}
+    info = {name: (tu, size, scope) for tu, size, scope, sname, name, *_ in plan}
     for r in rows:
         if r["name"] in info:
-            tu, size = info[r["name"]]
-            r["size"], r["tu"], r["status"] = f"0x{size:X}", tu, "lib"
-    atlas.write_csv(atlas.SYMBOLS, atlas.SYM_FIELDS, rows)
-    print(f"atlas: {len(renames)} renamed, {n_new} added, {n_del} inner label(s) deleted")
+            tu, size, scope = info[r["name"]]
+            r["size"], r["tu"], r["scope"], r["status"] = f"0x{size:X}", tu, scope, "lib"
+    n_reg = 0
+    for tu, span in regions.items():
+        if "us" not in span:
+            continue
+        for r in rows:
+            if r["kind"] == "bss" and r["us"] and span["us"][0] <= int(r["us"], 16) < span["us"][1] and r["tu"] != tu:
+                r["tu"] = tu
+                n_reg += 1
+        if not any(r["kind"] == "bss" and r["us"] and int(r["us"], 16) == span["us"][0] for r in rows):
+            rows.append({"name": f"D_{span['us'][0]:08X}", "kind": "bss", "tu": tu, "status": "auto",
+                         "notes": "object start; commons in unknown order",
+                         **{v: f"{span[v][0]:08X}" if v in span else "" for v in atlas.VERSIONS}})
+            n_new += 1
+    atlas.write_csv(atlas.SYMBOLS, atlas.SYM_FIELDS, sorted(rows, key=atlas.sort_key))
+    print(f"atlas: {len(renames)} renamed, {n_new} added, {n_del} inner label(s) deleted, "
+          f"{n_reg} label(s) given a region owner")
     return 0
 
 

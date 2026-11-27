@@ -459,6 +459,37 @@ segments:
       - [0xBCBA0, data, lib/libultra/src/rmon/rmonmain]
       - [0xBCBB0, data, lib/libultra/src/sched/sched]
       - { start: 0xBCBC0, type: bss, vram: 0x800BBFC0, name: main }
+      - { start: 0xBCBC0, type: bss, vram: 0x8017A900, name: lib/libmus/src/player }
+      - { start: 0xBCBC0, type: bss, vram: 0x8017A970, name: lib/libmus/src/player_fx }
+      - { start: 0xBCBC0, type: bss, vram: 0x8017A9A0, name: lib/libmus/src/aud_dma }
+      - { start: 0xBCBC0, type: bss, vram: 0x8017A9E0, name: lib/libmus/src/aud_sched }
+      - { start: 0xBCBC0, type: bss, vram: 0x8017A9F0, name: lib/libmus/src/aud_thread }
+      - { start: 0xBCBC0, type: bss, vram: 0x8017AC00, name: lib/libmus/src/aud_samples }
+      - { start: 0xBCBC0, type: bss, vram: 0x8017AC10, name: lib/libmus/src/lib_memory }
+      - { start: 0xBCBC0, type: bss, vram: 0x8017AC20, name: lib/zlib/src/inftrees }
+      - { start: 0xBCBC0, type: bss, vram: 0x8017BCC0, name: lib/libultra/src/os/initialize }
+      - { start: 0xBCBC0, type: bss, vram: 0x8017BCD0, name: lib/libultra/src/debug/kdebugserver }
+      - { start: 0xBCBC0, type: bss, vram: 0x8017BE90, name: lib/libultra/src/os/seteventmesg }
+      - { start: 0xBCBC0, type: bss, vram: 0x8017BF50, name: lib/libultra/src/os/timerintr }
+      - { start: 0xBCBC0, type: bss, vram: 0x8017BFB0, name: lib/libultra/src/os/initrdb }
+      - { start: 0xBCBC0, type: bss, vram: 0x8017BFD0, name: lib/libultra/src/host/readhost }
+      - { start: 0xBCBC0, type: bss, vram: 0x8017C000, name: lib/libultra/src/io/sptask }
+      - { start: 0xBCBC0, type: bss, vram: 0x8017C040, name: lib/libultra/src/io/vimgr }
+      - { start: 0xBCBC0, type: bss, vram: 0x8017D260, name: lib/libultra/src/io/siacs }
+      - { start: 0xBCBC0, type: bss, vram: 0x8017D290, name: lib/libultra/src/io/controller }
+      - { start: 0xBCBC0, type: bss, vram: 0x8017D320, name: lib/libultra/src/io/pfsisplug }
+      - { start: 0xBCBC0, type: bss, vram: 0x8017D360, name: lib/libultra/src/io/motor }
+      - { start: 0xBCBC0, type: bss, vram: 0x8017D5A0, name: lib/libultra/src/io/pimgr }
+      - { start: 0xBCBC0, type: bss, vram: 0x8017ED60, name: lib/libultra/src/io/cartrominit }
+      - { start: 0xBCBC0, type: bss, vram: 0x8017EDE0, name: lib/libultra/src/io/leodiskinit }
+      - { start: 0xBCBC0, type: bss, vram: 0x8017EE60, name: lib/libultra/src/io/leointerrupt }
+      - { start: 0xBCBC0, type: bss, vram: 0x8017FE60, name: lib/libultra/src/io/piacs }
+      - { start: 0xBCBC0, type: bss, vram: 0x8017FE90, name: lib/libultra/src/rmon/rmonsio }
+      - { start: 0xBCBC0, type: bss, vram: 0x801806C0, name: lib/libultra/src/rmon/rmonbrk }
+      - { start: 0xBCBC0, type: bss, vram: 0x801807E0, name: lib/libultra/src/rmon/rmonmem }
+      - { start: 0xBCBC0, type: bss, vram: 0x801808E0, name: lib/libultra/src/rmon/rmonmisc }
+      - { start: 0xBCBC0, type: bss, vram: 0x80184B10, name: lib/libultra/src/rmon/rmonregs }
+      - { start: 0xBCBC0, type: bss, vram: 0x80184B30, name: lib/libultra/src/rmon/rmonmain }
 
   # Little-endian resource archive: u32 count, u32 count, then count x (u32 offset, u32 size); zlib entries
   - name: rsc

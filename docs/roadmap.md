@@ -68,12 +68,14 @@ Tools: `tools/tu_scan.py` (per-gap evidence, `research/tu/<block>_text.tsv`),
   rest `tentative`), 140 symbols (16 `named` from their own messages, the rest `tentative`)
 - [x] `.bss` layout understood: per object, statics then the commons it declares first, in object
   order (`docs/rom_layout.md`); `modern-asn64` emits the same per-object layout
-- [x] library `.bss` named from the objects (`tools/bss_lib.py`): 118 symbols (libmus 46, zlib 5,
-  libultra 67), status `lib`, with sizes and TUs, identical offsets in all versions. 21 libultra
-  commons stay unplaced (references cannot tell them apart): timerintr's `__osBaseTimer`,
-  `__osTimerCounter` and profiler commons, initrdb's `__osRdb_IP6_Data/Size/Ct`, readhost's two,
-  motor's four buffers, controller's unreferenced `__osEepromTimer`
-- [ ] `.bss` cut per TU (`.bss` for C TUs, generated `bss` pieces otherwise); then libmus/zlib C
+- [x] library `.bss` named from the objects (`tools/bss_lib.py`): 119 symbols (libmus 46, zlib 5,
+  libultra 68), status `lib`, with size, TU and scope, identical offsets in all versions. 15 of
+  41 libultra commons stay unplaced because references cannot tell them apart (timerintr's
+  `__osBaseTimer`, `__osTimerCounter` and four profiler commons, initrdb's `__osRdb_IP6_Data/Size/Ct`,
+  readhost's two, motor's four buffers); their objects' regions are still known
+- [x] `.bss` cut per TU for the libraries (`tools/sect_split.py`): 31 library pieces after one
+  leading `main` piece (game code, libsn, `tu_8DA70`); generated `bss` until a TU's C defines it
+- [ ] libmus/zlib as real C (switch their pieces to `.bss`/`.data`)
 - [ ] game `.bss` owners: statics and first-declared commons per TU (same monotone assignment as
   `.data`)
 - [x] libmus: `tu_8DA90` is all of `player.o`; the run after it is `player_fx`, `aud_dma` +

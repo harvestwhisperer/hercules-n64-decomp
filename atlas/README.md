@@ -33,7 +33,7 @@ tools/atlas/atlas.py reconcile              re-apply all journaled renames (fixe
 
 ## `symbols.csv`
 
-Columns: `name,kind,us,p1999,p2000,pal,size,tu,status,notes`
+Columns: `name,kind,us,p1999,p2000,pal,size,tu,scope,status,notes`
 
 - **name** — unique across the whole project. One row per function/global *across versions*.
 - **kind** — `func`, `data`, `rodata`, `bss`, or `const`: an address that code builds with
@@ -47,6 +47,9 @@ Columns: `name,kind,us,p1999,p2000,pal,size,tu,status,notes`
   before it). This column decides the per-TU `.rodata`/`.data` pieces in the configs
   (`tools/sect_split.py`), which also adds `D_<vram>` rows for object starts that lie before an
   object's first referenced label.
+- **scope** — `static` (file-local) or `global`; blank until known. A global in `.bss` is a common
+  (tentative definition): it lies in the `.bss` of the first object that declares it. `gen` groups
+  `.bss` in `symbol_addrs.txt` by it.
 - **status** — `lib` (library, name from SDK/source), `named` (descriptive name backed by direct
   evidence: the function's own message, a file-name string, library source), `tentative` (name from
   behaviour, an SDK pattern or another project; revisit when better evidence

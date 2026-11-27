@@ -1,119 +1,120 @@
-name	source_name	tu	size	common	us	p1999	p2000	pal	label	inner_labels
-plr_player	plr_player	lib/libmus/src/player	0x14		8017A900	8017A900	8017AA40	8017AF20	plr_player	
-max_channels	max_channels	lib/libmus/src/player	0x4		8017A914	8017A914	8017AA54	8017AF34	max_channels	
-mus_voices	mus_voices	lib/libmus/src/player	0x4		8017A918	8017A918	8017AA58	8017AF38	mus_voices	
-mus_channels	mus_channels	lib/libmus/src/player	0x4		8017A91C	8017A91C	8017AA5C	8017AF3C	mus_channels	
-mus_channels2	mus_channels2	lib/libmus/src/player	0x4		8017A920	8017A920	8017AA60	8017AF40	mus_channels2	
-mus_vsyncs_per_second	mus_vsyncs_per_second	lib/libmus/src/player	0x4		8017A924	8017A924	8017AA64	8017AF44	mus_vsyncs_per_second	
-mus_next_frame_time	mus_next_frame_time	lib/libmus/src/player	0x4		8017A928	8017A928	8017AA68	8017AF48	mus_next_frame_time	
-mus_master_volume_effects	mus_master_volume_effects	lib/libmus/src/player	0x2		8017A92C	8017A92C	8017AA6C	8017AF4C	mus_master_volume_effects	
-mus_master_volume_songs	mus_master_volume_songs	lib/libmus/src/player	0x2		8017A92E	8017A92E	8017AA6E	8017AF4E	mus_master_volume_songs	
-mus_current_handle	mus_current_handle	lib/libmus/src/player	0x4		8017A930	8017A930	8017AA70	8017AF50	mus_current_handle	
-mus_random_seed	mus_random_seed	lib/libmus/src/player	0x4		8017A934	8017A934	8017AA74	8017AF54	mus_random_seed	
-mus_init_bank	mus_init_bank	lib/libmus/src/player	0x4		8017A938	8017A938	8017AA78	8017AF58	mus_init_bank	
-mus_default_bank	mus_default_bank	lib/libmus/src/player	0x4		8017A93C	8017A93C	8017AA7C	8017AF5C	mus_default_bank	
-mus_songfxchange_flag	mus_songfxchange_flag	lib/libmus/src/player	0x4		8017A940	8017A940	8017AA80	8017AF60	mus_songfxchange_flag	
-mus_last_fxtype	mus_last_fxtype	lib/libmus/src/player	0x4		8017A944	8017A944	8017AA84	8017AF64	mus_last_fxtype	
-libmus_fxheader_current	libmus_fxheader_current	lib/libmus/src/player	0x4		8017A948	8017A948	8017AA88	8017AF68	libmus_fxheader_current	
-libmus_fxheader_single	libmus_fxheader_single	lib/libmus/src/player	0x4		8017A94C	8017A94C	8017AA8C	8017AF6C	libmus_fxheader_single	
-marker_callback	marker_callback	lib/libmus/src/player	0x4		8017A950	8017A950	8017AA90	8017AF70	marker_callback	
-fifo_start	fifo_start	lib/libmus/src/player	0x4		8017A954	8017A954	8017AA94	8017AF74	fifo_start	
-fifo_current	fifo_current	lib/libmus/src/player	0x4		8017A958	8017A958	8017AA98	8017AF78	fifo_current	
-fifo_limit	fifo_limit	lib/libmus/src/player	0x4		8017A95C	8017A95C	8017AA9C	8017AF7C	fifo_limit	
-fifo_addr	fifo_addr	lib/libmus/src/player	0x4		8017A960	8017A960	8017AAA0	8017AF80	fifo_addr	
-__muscontrol_flag	__muscontrol_flag	lib/libmus/src/player	0x4		8017A964	8017A964	8017AAA4	8017AF84	__muscontrol_flag	
-gReverbFx	gReverbFx	lib/libmus/src/player_fx	0x28		8017A970	8017A970	8017AAB0	8017AF90	gReverbFx	
-dma_buffer_head	dma_buffer_head	lib/libmus/src/aud_dma	0x4		8017A9A0	8017A9A0	8017AAE0	8017AFC0	dma_buffer_head	
-dma_buffer_free	dma_buffer_free	lib/libmus/src/aud_dma	0x4		8017A9A4	8017A9A4	8017AAE4	8017AFC4	dma_buffer_free	
-dma_buffer_list	dma_buffer_list	lib/libmus/src/aud_dma	0x4		8017A9A8	8017A9A8	8017AAE8	8017AFC8	dma_buffer_list	
-audio_IO_mess_buf	audio_IO_mess_buf	lib/libmus/src/aud_dma	0x4		8017A9AC	8017A9AC	8017AAEC	8017AFCC	audio_IO_mess_buf	
-audio_mess_buf	audio_mess_buf	lib/libmus/src/aud_dma	0x4		8017A9B0	8017A9B0	8017AAF0	8017AFD0	audio_mess_buf	
-audio_dma_size	audio_dma_size	lib/libmus/src/aud_dma	0x4		8017A9B4	8017A9B4	8017AAF4	8017AFD4	audio_dma_size	
-audio_dma_count	audio_dma_count	lib/libmus/src/aud_dma	0x4		8017A9B8	8017A9B8	8017AAF8	8017AFD8	audio_dma_count	
-audDMAMessageQ	audDMAMessageQ	lib/libmus/src/aud_dma	0x18		8017A9C0	8017A9C0	8017AB00	8017AFE0	audDMAMessageQ	
-cartrom_handle	cartrom_handle	lib/libmus/src/aud_dma	0x4		8017A9D8	8017A9D8	8017AB18	8017AFF8	cartrom_handle	
-diskrom_handle	diskrom_handle	lib/libmus/src/aud_dma	0x4		8017A9DC	8017A9DC	8017AB1C	8017AFFC	diskrom_handle	
-audio_sched	audio_sched	lib/libmus/src/aud_sched	0x4		8017A9E0	8017A9E0	8017AB20	8017B000	audio_sched	
-sched_mem	sched_mem	lib/libmus/src/aud_sched	0x4		8017A9E4	8017A9E4	8017AB24	8017B004	sched_mem	
-aud_thread_thread	thread.2	lib/libmus/src/aud_thread	0x1B0		8017A9F0	8017A9F0	8017AB30	8017B010	aud_thread_thread	
-aud_thread_stack_addr	stack_addr.3	lib/libmus/src/aud_thread	0x4		8017ABA0	8017ABA0	8017ACE0	8017B1C0	aud_thread_stack_addr	
-audio_tasks	audio_tasks	lib/libmus/src/aud_thread	0x4		8017ABA4	8017ABA4	8017ACE4	8017B1C4	audio_tasks	
-audio_command_list	audio_command_list	lib/libmus/src/aud_thread	0x4		8017ABA8	8017ABA8	8017ACE8	8017B1C8	audio_command_list	
-__libmus_alglobals	__libmus_alglobals	lib/libmus/src/aud_thread	0x4C		8017ABB0	8017ABB0	8017ACF0	8017B1D0	__libmus_alglobals	
-frame_samples	frame_samples	lib/libmus/src/aud_samples	0x4		8017AC00	8017AC00	8017AD40	8017B220	frame_samples	
-frame_samples_min	frame_samples_min	lib/libmus/src/aud_samples	0x4		8017AC04	8017AC04	8017AD44	8017B224	frame_samples_min	
-frame_samples_max	frame_samples_max	lib/libmus/src/aud_samples	0x4		8017AC08	8017AC08	8017AD48	8017B228	frame_samples_max	
-extra_samples	extra_samples	lib/libmus/src/aud_samples	0x4		8017AC0C	8017AC0C	8017AD4C	8017B22C	extra_samples	
-audio_heap	audio_heap	lib/libmus/src/lib_memory	0x10		8017AC10	8017AC10	8017AD50	8017B230	audio_heap	
-fixed_mem	fixed_mem	lib/zlib/src/inftrees	0x1090		8017AC20	8017AC20	8017AD60	8017B240	fixed_mem	
-fixed_bl	fixed_bl	lib/zlib/src/inftrees	0x4		8017BCB0	8017BCB0	8017BDF0	8017C2D0	fixed_bl	
-fixed_bd	fixed_bd	lib/zlib/src/inftrees	0x4		8017BCB4	8017BCB4	8017BDF4	8017C2D4	fixed_bd	
-fixed_tl	fixed_tl	lib/zlib/src/inftrees	0x4		8017BCB8	8017BCB8	8017BDF8	8017C2D8	fixed_tl	
-fixed_td	fixed_td	lib/zlib/src/inftrees	0x4		8017BCBC	8017BCBC	8017BDFC	8017C2DC	fixed_td	
-__kmc_pt_mode	__kmc_pt_mode	lib/libultra/src/os/initialize	0x4	y	8017BCC0	8017BCC0	8017BE00	8017C2E0	__kmc_pt_mode	
-buffer	buffer	lib/libultra/src/debug/kdebugserver	0xC		8017BCD0	8017BCD0	8017BE10	8017C2F0	buffer	
-__osThreadSave	__osThreadSave	lib/libultra/src/debug/kdebugserver	0x1B0	y	8017BCE0	8017BCE0	8017BE20	8017C300	__osThreadSave	
-__osEventStateTab	__osEventStateTab	lib/libultra/src/os/seteventmesg	0xB8	y	8017BE90	8017BE90	8017BFD0	8017C4B0	__osEventStateTab	
-__osBaseCounter	__osBaseCounter	lib/libultra/src/os/timerintr	0x4	y	8017BF50	8017BF50	8017C090	8017C570	__osBaseCounter	
-__osViIntrCount	__osViIntrCount	lib/libultra/src/os/timerintr	0x4	y	8017BF54	8017BF54	8017C094	8017C574	__osViIntrCount	
-__osCurrentTime	__osCurrentTime	lib/libultra/src/os/timerintr	0x8	y	8017BF60	8017BF60	8017C0A0	8017C580	__osCurrentTime	
-__osRdb_IP6_CurSend	__osRdb_IP6_CurSend	lib/libultra/src/os/initrdb	0x4	y	8017BFB4	8017BFB4	8017C0F4	8017C5D4	__osRdb_IP6_CurSend	
-__osRdb_IP6_CurWrite	__osRdb_IP6_CurWrite	lib/libultra/src/os/initrdb	0x4	y	8017BFB8	8017BFB8	8017C0F8	8017C5D8	__osRdb_IP6_CurWrite	
-readHostMesgQueue	readHostMesgQueue	lib/libultra/src/host/readhost	0x18		8017BFD0	8017BFD0	8017C110	8017C5F0	readHostMesgQueue	
-readHostMesgBuf	readHostMesgBuf	lib/libultra/src/host/readhost	0x4		8017BFE8	8017BFE8	8017C128	8017C608	readHostMesgBuf	
-tmp_task	tmp_task	lib/libultra/src/io/sptask	0x40		8017C000	8017C000	8017C140	8017C620	tmp_task	
-vimgr_retrace	retrace.4	lib/libultra/src/io/vimgr	0x2		8017C040	8017C040	8017C180	8017C660	vimgr_retrace	
-viThread	viThread	lib/libultra/src/io/vimgr	0x1B0		8017C048	8017C048	8017C188	8017C668	viThread	
-viThreadStack	viThreadStack	lib/libultra/src/io/vimgr	0x1000		8017C200	8017C200	8017C340	8017C820	viThreadStack	
-viEventQueue	viEventQueue	lib/libultra/src/io/vimgr	0x18		8017D200	8017D200	8017D340	8017D820	viEventQueue	
-viEventBuf	viEventBuf	lib/libultra/src/io/vimgr	0x14		8017D218	8017D218	8017D358	8017D838	viEventBuf	
-viRetraceMsg	viRetraceMsg	lib/libultra/src/io/vimgr	0x18		8017D230	8017D230	8017D370	8017D850	viRetraceMsg	
-viCounterMsg	viCounterMsg	lib/libultra/src/io/vimgr	0x18		8017D248	8017D248	8017D388	8017D868	viCounterMsg	
-siAccessBuf	siAccessBuf	lib/libultra/src/io/siacs	0x4		8017D260	8017D260	8017D3A0	8017D880	siAccessBuf	
-__osSiAccessQueue	__osSiAccessQueue	lib/libultra/src/io/siacs	0x18	y	8017D270	8017D270	8017D3B0	8017D890	__osSiAccessQueue	
-__osEepromTimerQ	__osEepromTimerQ	lib/libultra/src/io/controller	0x18	y	8017D2B0	8017D2B0	8017D3F0	8017D8D0	__osEepromTimerQ	
-__osEepromTimerMsg	__osEepromTimerMsg	lib/libultra/src/io/controller	0x4	y	8017D2C8	8017D2C8	8017D408	8017D8E8	__osEepromTimerMsg	
-__osMaxControllers	__osMaxControllers	lib/libultra/src/io/controller	0x1	y	8017D2CC	8017D2CC	8017D40C	8017D8EC	__osMaxControllers	
-__osContPifRam	__osContPifRam	lib/libultra/src/io/controller	0x40	y	8017D2D0	8017D2D0	8017D410	8017D8F0	__osContPifRam	
-__osContLastCmd	__osContLastCmd	lib/libultra/src/io/controller	0x1	y	8017D310	8017D310	8017D450	8017D930	__osContLastCmd	
-__osPfsPifRam	__osPfsPifRam	lib/libultra/src/io/pfsisplug	0x40	y	8017D320	8017D320	8017D460	8017D940	__osPfsPifRam	
-piThread	piThread	lib/libultra/src/io/pimgr	0x1B0		8017D5A0	8017D5A0	8017D6E0	8017DBC0	piThread	
-piThreadStack	piThreadStack	lib/libultra/src/io/pimgr	0x1000		8017D750	8017D750	8017D890	8017DD70	piThreadStack	
-ramromThread	ramromThread	lib/libultra/src/io/pimgr	0x1B0		8017E750	8017E750	8017E890	8017ED70	ramromThread	
-ramromThreadStack	ramromThreadStack	lib/libultra/src/io/pimgr	0x400		8017E900	8017E900	8017EA40	8017EF20	ramromThreadStack	
-getRamromQ	getRamromQ	lib/libultra/src/io/pimgr	0x18		8017ED00	8017ED00	8017EE40	8017F320	getRamromQ	
-getRamromBuf	getRamromBuf	lib/libultra/src/io/pimgr	0x4		8017ED18	8017ED18	8017EE58	8017F338	getRamromBuf	
-freeRamromQ	freeRamromQ	lib/libultra/src/io/pimgr	0x18		8017ED20	8017ED20	8017EE60	8017F340	freeRamromQ	
-freeRamromBuf	freeRamromBuf	lib/libultra/src/io/pimgr	0x4		8017ED38	8017ED38	8017EE78	8017F358	freeRamromBuf	
-piEventQueue	piEventQueue	lib/libultra/src/io/pimgr	0x18		8017ED40	8017ED40	8017EE80	8017F360	piEventQueue	
-piEventBuf	piEventBuf	lib/libultra/src/io/pimgr	0x4		8017ED58	8017ED58	8017EE98	8017F378	piEventBuf	
-CartRomHandle	CartRomHandle	lib/libultra/src/io/cartrominit	0x74	y	8017ED60	8017ED60	8017EEA0	8017F380	CartRomHandle	
-LeoDiskHandle	LeoDiskHandle	lib/libultra/src/io/leodiskinit	0x74	y	8017EDE0	8017EDE0	8017EF20	8017F400	LeoDiskHandle	
-__osDiskHandle	__osDiskHandle	lib/libultra/src/io/leodiskinit	0x4	y	8017EE54	8017EE54	8017EF94	8017F474	__osDiskHandle	
-leoDiskStack	leoDiskStack	lib/libultra/src/io/leointerrupt	0x1000	y	8017EE60	8017EE60	8017EFA0	8017F480	leoDiskStack	
-piAccessBuf	piAccessBuf	lib/libultra/src/io/piacs	0x4		8017FE60	8017FE60	8017FFA0	80180480	piAccessBuf	
-__osPiAccessQueue	__osPiAccessQueue	lib/libultra/src/io/piacs	0x18	y	8017FE70	8017FE70	8017FFB0	80180490	__osPiAccessQueue	
-IOmq	IOmq	lib/libultra/src/rmon/rmonsio	0x18		8017FE90	8017FE90	8017FFD0	801804B0	IOmq	
-IOmsgs	IOmsgs	lib/libultra/src/rmon/rmonsio	0x4		8017FEA8	8017FEA8	8017FFE8	801804C8	IOmsgs	
-__osRdb_DbgRead_Buf	__osRdb_DbgRead_Buf	lib/libultra/src/rmon/rmonsio	0x4	y	8017FEB0	8017FEB0	8017FFF0	801804D0	__osRdb_DbgRead_Buf	
-rmonRdbReadBuf	rmonRdbReadBuf	lib/libultra/src/rmon/rmonsio	0x800	y	8017FEB8	8017FEB8	8017FFF8	801804D8	rmonRdbReadBuf	
-breakpoints	breakpoints	lib/libultra/src/rmon/rmonbrk	0x80		801806C0	801806C0	80180800	80180CE0	breakpoints	
-altBreak	altBreak	lib/libultra/src/rmon/rmonbrk	0x8		80180740	80180740	80180880	80180D60	altBreak	
-RCPbreakpoints	RCPbreakpoints	lib/libultra/src/rmon/rmonbrk	0x80		80180748	80180748	80180888	80180D68	RCPbreakpoints	
-__rmonRcpAtBreak	__rmonRcpAtBreak	lib/libultra/src/rmon/rmonbrk	0x1	y	801807D0	801807D0	80180910	80180DF0	__rmonRcpAtBreak	
-__rmonUtilityBuffer	__rmonUtilityBuffer	lib/libultra/src/rmon/rmonmem	0x100	y	801807E0	801807E0	80180920	80180E00	__rmonUtilityBuffer	
-rmonIOThread	rmonIOThread	lib/libultra/src/rmon/rmonmisc	0x1B0		801808E0	801808E0	80180A20	80180F00	rmonIOThread	
-rmonMsgs	rmonMsgs	lib/libultra/src/rmon/rmonmisc	0x20		80180A90	80180A90	80180BD0	801810B0	rmonMsgs	
-rmonIOStack	rmonIOStack	lib/libultra/src/rmon/rmonmisc	0x4000		80180AB0	80180AB0	80180BF0	801810D0	rmonIOStack	
-rmonPiMsgs	rmonPiMsgs	lib/libultra/src/rmon/rmonmisc	0x20		80184AB0	80184AB0	80184BF0	801850D0	rmonPiMsgs	
-rmonPiMQ	rmonPiMQ	lib/libultra/src/rmon/rmonmisc	0x18		80184AD0	80184AD0	80184C10	801850F0	rmonPiMQ	
-__rmonMQ	__rmonMQ	lib/libultra/src/rmon/rmonmisc	0x18	y	80184AF0	80184AF0	80184C30	80185110	__rmonMQ	
-RCPpc	RCPpc	lib/libultra/src/rmon/rmonregs	0x4		80184B10	80184B10	80184C50	80185130	RCPpc	
-oldIMEMvalue	oldIMEMvalue	lib/libultra/src/rmon/rmonregs	0x4		80184B14	80184B14	80184C54	80185134	oldIMEMvalue	
-DMEMbuffer	DMEMbuffer	lib/libultra/src/rmon/rmonregs	0x10		80184B18	80184B18	80184C58	80185138	DMEMbuffer	
-somethingToDo	somethingToDo	lib/libultra/src/rmon/rmonmain	0x4		80184B30	80184B30	80184C70	80185150	somethingToDo	
-inbuffer	inbuffer	lib/libultra/src/rmon/rmonmain	0x460		80184B40	80184B40	80184C80	80185160	inbuffer	
-cmdinptr	cmdinptr	lib/libultra/src/rmon/rmonmain	0x1		80184FA0	80184FA0	801850E0	801855C0	cmdinptr	
-cmdoutptr	cmdoutptr	lib/libultra/src/rmon/rmonmain	0x1		80184FA1	80184FA1	801850E1	801855C1	cmdoutptr	
-state	state	lib/libultra/src/rmon/rmonmain	0x4		80184FA4	80184FA4	801850E4	801855C4	state	
-inPointer	inPointer	lib/libultra/src/rmon/rmonmain	0x4		80184FA8	80184FA8	801850E8	801855C8	inPointer	
+name	source_name	tu	size	scope	us	p1999	p2000	pal	label	inner_labels
+plr_player	plr_player	lib/libmus/src/player	0x14	static	8017A900	8017A900	8017AA40	8017AF20	plr_player	
+max_channels	max_channels	lib/libmus/src/player	0x4	static	8017A914	8017A914	8017AA54	8017AF34	max_channels	
+mus_voices	mus_voices	lib/libmus/src/player	0x4	static	8017A918	8017A918	8017AA58	8017AF38	mus_voices	
+mus_channels	mus_channels	lib/libmus/src/player	0x4	static	8017A91C	8017A91C	8017AA5C	8017AF3C	mus_channels	
+mus_channels2	mus_channels2	lib/libmus/src/player	0x4	static	8017A920	8017A920	8017AA60	8017AF40	mus_channels2	
+mus_vsyncs_per_second	mus_vsyncs_per_second	lib/libmus/src/player	0x4	static	8017A924	8017A924	8017AA64	8017AF44	mus_vsyncs_per_second	
+mus_next_frame_time	mus_next_frame_time	lib/libmus/src/player	0x4	static	8017A928	8017A928	8017AA68	8017AF48	mus_next_frame_time	
+mus_master_volume_effects	mus_master_volume_effects	lib/libmus/src/player	0x2	static	8017A92C	8017A92C	8017AA6C	8017AF4C	mus_master_volume_effects	
+mus_master_volume_songs	mus_master_volume_songs	lib/libmus/src/player	0x2	static	8017A92E	8017A92E	8017AA6E	8017AF4E	mus_master_volume_songs	
+mus_current_handle	mus_current_handle	lib/libmus/src/player	0x4	static	8017A930	8017A930	8017AA70	8017AF50	mus_current_handle	
+mus_random_seed	mus_random_seed	lib/libmus/src/player	0x4	static	8017A934	8017A934	8017AA74	8017AF54	mus_random_seed	
+mus_init_bank	mus_init_bank	lib/libmus/src/player	0x4	static	8017A938	8017A938	8017AA78	8017AF58	mus_init_bank	
+mus_default_bank	mus_default_bank	lib/libmus/src/player	0x4	static	8017A93C	8017A93C	8017AA7C	8017AF5C	mus_default_bank	
+mus_songfxchange_flag	mus_songfxchange_flag	lib/libmus/src/player	0x4	static	8017A940	8017A940	8017AA80	8017AF60	mus_songfxchange_flag	
+mus_last_fxtype	mus_last_fxtype	lib/libmus/src/player	0x4	static	8017A944	8017A944	8017AA84	8017AF64	mus_last_fxtype	
+libmus_fxheader_current	libmus_fxheader_current	lib/libmus/src/player	0x4	static	8017A948	8017A948	8017AA88	8017AF68	libmus_fxheader_current	
+libmus_fxheader_single	libmus_fxheader_single	lib/libmus/src/player	0x4	static	8017A94C	8017A94C	8017AA8C	8017AF6C	libmus_fxheader_single	
+marker_callback	marker_callback	lib/libmus/src/player	0x4	static	8017A950	8017A950	8017AA90	8017AF70	marker_callback	
+fifo_start	fifo_start	lib/libmus/src/player	0x4	static	8017A954	8017A954	8017AA94	8017AF74	fifo_start	
+fifo_current	fifo_current	lib/libmus/src/player	0x4	static	8017A958	8017A958	8017AA98	8017AF78	fifo_current	
+fifo_limit	fifo_limit	lib/libmus/src/player	0x4	static	8017A95C	8017A95C	8017AA9C	8017AF7C	fifo_limit	
+fifo_addr	fifo_addr	lib/libmus/src/player	0x4	static	8017A960	8017A960	8017AAA0	8017AF80	fifo_addr	
+__muscontrol_flag	__muscontrol_flag	lib/libmus/src/player	0x4	global	8017A964	8017A964	8017AAA4	8017AF84	__muscontrol_flag	
+gReverbFx	gReverbFx	lib/libmus/src/player_fx	0x28	global	8017A970	8017A970	8017AAB0	8017AF90	gReverbFx	
+dma_buffer_head	dma_buffer_head	lib/libmus/src/aud_dma	0x4	static	8017A9A0	8017A9A0	8017AAE0	8017AFC0	dma_buffer_head	
+dma_buffer_free	dma_buffer_free	lib/libmus/src/aud_dma	0x4	static	8017A9A4	8017A9A4	8017AAE4	8017AFC4	dma_buffer_free	
+dma_buffer_list	dma_buffer_list	lib/libmus/src/aud_dma	0x4	static	8017A9A8	8017A9A8	8017AAE8	8017AFC8	dma_buffer_list	
+audio_IO_mess_buf	audio_IO_mess_buf	lib/libmus/src/aud_dma	0x4	static	8017A9AC	8017A9AC	8017AAEC	8017AFCC	audio_IO_mess_buf	
+audio_mess_buf	audio_mess_buf	lib/libmus/src/aud_dma	0x4	static	8017A9B0	8017A9B0	8017AAF0	8017AFD0	audio_mess_buf	
+audio_dma_size	audio_dma_size	lib/libmus/src/aud_dma	0x4	static	8017A9B4	8017A9B4	8017AAF4	8017AFD4	audio_dma_size	
+audio_dma_count	audio_dma_count	lib/libmus/src/aud_dma	0x4	static	8017A9B8	8017A9B8	8017AAF8	8017AFD8	audio_dma_count	
+audDMAMessageQ	audDMAMessageQ	lib/libmus/src/aud_dma	0x18	static	8017A9C0	8017A9C0	8017AB00	8017AFE0	audDMAMessageQ	
+cartrom_handle	cartrom_handle	lib/libmus/src/aud_dma	0x4	static	8017A9D8	8017A9D8	8017AB18	8017AFF8	cartrom_handle	
+diskrom_handle	diskrom_handle	lib/libmus/src/aud_dma	0x4	global	8017A9DC	8017A9DC	8017AB1C	8017AFFC	diskrom_handle	
+audio_sched	audio_sched	lib/libmus/src/aud_sched	0x4	static	8017A9E0	8017A9E0	8017AB20	8017B000	audio_sched	
+sched_mem	sched_mem	lib/libmus/src/aud_sched	0x4	static	8017A9E4	8017A9E4	8017AB24	8017B004	sched_mem	
+aud_thread_thread	thread.2	lib/libmus/src/aud_thread	0x1B0	static	8017A9F0	8017A9F0	8017AB30	8017B010	aud_thread_thread	
+aud_thread_stack_addr	stack_addr.3	lib/libmus/src/aud_thread	0x4	static	8017ABA0	8017ABA0	8017ACE0	8017B1C0	aud_thread_stack_addr	
+audio_tasks	audio_tasks	lib/libmus/src/aud_thread	0x4	static	8017ABA4	8017ABA4	8017ACE4	8017B1C4	audio_tasks	
+audio_command_list	audio_command_list	lib/libmus/src/aud_thread	0x4	static	8017ABA8	8017ABA8	8017ACE8	8017B1C8	audio_command_list	
+__libmus_alglobals	__libmus_alglobals	lib/libmus/src/aud_thread	0x4C	global	8017ABB0	8017ABB0	8017ACF0	8017B1D0	__libmus_alglobals	
+frame_samples	frame_samples	lib/libmus/src/aud_samples	0x4	static	8017AC00	8017AC00	8017AD40	8017B220	frame_samples	
+frame_samples_min	frame_samples_min	lib/libmus/src/aud_samples	0x4	static	8017AC04	8017AC04	8017AD44	8017B224	frame_samples_min	
+frame_samples_max	frame_samples_max	lib/libmus/src/aud_samples	0x4	static	8017AC08	8017AC08	8017AD48	8017B228	frame_samples_max	
+extra_samples	extra_samples	lib/libmus/src/aud_samples	0x4	static	8017AC0C	8017AC0C	8017AD4C	8017B22C	extra_samples	
+audio_heap	audio_heap	lib/libmus/src/lib_memory	0x10	static	8017AC10	8017AC10	8017AD50	8017B230	audio_heap	
+fixed_mem	fixed_mem	lib/zlib/src/inftrees	0x1090	static	8017AC20	8017AC20	8017AD60	8017B240	fixed_mem	
+fixed_bl	fixed_bl	lib/zlib/src/inftrees	0x4	static	8017BCB0	8017BCB0	8017BDF0	8017C2D0	fixed_bl	
+fixed_bd	fixed_bd	lib/zlib/src/inftrees	0x4	static	8017BCB4	8017BCB4	8017BDF4	8017C2D4	fixed_bd	
+fixed_tl	fixed_tl	lib/zlib/src/inftrees	0x4	static	8017BCB8	8017BCB8	8017BDF8	8017C2D8	fixed_tl	
+fixed_td	fixed_td	lib/zlib/src/inftrees	0x4	static	8017BCBC	8017BCBC	8017BDFC	8017C2DC	fixed_td	
+__kmc_pt_mode	__kmc_pt_mode	lib/libultra/src/os/initialize	0x4	global	8017BCC0	8017BCC0	8017BE00	8017C2E0	__kmc_pt_mode	
+buffer	buffer	lib/libultra/src/debug/kdebugserver	0xC	static	8017BCD0	8017BCD0	8017BE10	8017C2F0	buffer	
+__osThreadSave	__osThreadSave	lib/libultra/src/debug/kdebugserver	0x1B0	global	8017BCE0	8017BCE0	8017BE20	8017C300	__osThreadSave	
+__osEventStateTab	__osEventStateTab	lib/libultra/src/os/seteventmesg	0xB8	global	8017BE90	8017BE90	8017BFD0	8017C4B0	__osEventStateTab	
+__osBaseCounter	__osBaseCounter	lib/libultra/src/os/timerintr	0x4	global	8017BF50	8017BF50	8017C090	8017C570	__osBaseCounter	
+__osViIntrCount	__osViIntrCount	lib/libultra/src/os/timerintr	0x4	global	8017BF54	8017BF54	8017C094	8017C574	__osViIntrCount	
+__osCurrentTime	__osCurrentTime	lib/libultra/src/os/timerintr	0x8	global	8017BF60	8017BF60	8017C0A0	8017C580	__osCurrentTime	
+__osRdb_IP6_CurSend	__osRdb_IP6_CurSend	lib/libultra/src/os/initrdb	0x4	global	8017BFB4	8017BFB4	8017C0F4	8017C5D4	__osRdb_IP6_CurSend	
+__osRdb_IP6_CurWrite	__osRdb_IP6_CurWrite	lib/libultra/src/os/initrdb	0x4	global	8017BFB8	8017BFB8	8017C0F8	8017C5D8	__osRdb_IP6_CurWrite	
+readHostMesgQueue	readHostMesgQueue	lib/libultra/src/host/readhost	0x18	static	8017BFD0	8017BFD0	8017C110	8017C5F0	readHostMesgQueue	
+readHostMesgBuf	readHostMesgBuf	lib/libultra/src/host/readhost	0x4	static	8017BFE8	8017BFE8	8017C128	8017C608	readHostMesgBuf	
+tmp_task	tmp_task	lib/libultra/src/io/sptask	0x40	static	8017C000	8017C000	8017C140	8017C620	tmp_task	
+vimgr_retrace	retrace.4	lib/libultra/src/io/vimgr	0x2	static	8017C040	8017C040	8017C180	8017C660	vimgr_retrace	
+viThread	viThread	lib/libultra/src/io/vimgr	0x1B0	static	8017C048	8017C048	8017C188	8017C668	viThread	
+viThreadStack	viThreadStack	lib/libultra/src/io/vimgr	0x1000	static	8017C200	8017C200	8017C340	8017C820	viThreadStack	
+viEventQueue	viEventQueue	lib/libultra/src/io/vimgr	0x18	static	8017D200	8017D200	8017D340	8017D820	viEventQueue	
+viEventBuf	viEventBuf	lib/libultra/src/io/vimgr	0x14	static	8017D218	8017D218	8017D358	8017D838	viEventBuf	
+viRetraceMsg	viRetraceMsg	lib/libultra/src/io/vimgr	0x18	static	8017D230	8017D230	8017D370	8017D850	viRetraceMsg	
+viCounterMsg	viCounterMsg	lib/libultra/src/io/vimgr	0x18	static	8017D248	8017D248	8017D388	8017D868	viCounterMsg	
+siAccessBuf	siAccessBuf	lib/libultra/src/io/siacs	0x4	static	8017D260	8017D260	8017D3A0	8017D880	siAccessBuf	
+__osSiAccessQueue	__osSiAccessQueue	lib/libultra/src/io/siacs	0x18	global	8017D270	8017D270	8017D3B0	8017D890	__osSiAccessQueue	
+__osEepromTimer	__osEepromTimer	lib/libultra/src/io/controller	0x20	global	8017D290	8017D290	8017D3D0	8017D8B0	__osEepromTimer	
+__osEepromTimerQ	__osEepromTimerQ	lib/libultra/src/io/controller	0x18	global	8017D2B0	8017D2B0	8017D3F0	8017D8D0	__osEepromTimerQ	
+__osEepromTimerMsg	__osEepromTimerMsg	lib/libultra/src/io/controller	0x4	global	8017D2C8	8017D2C8	8017D408	8017D8E8	__osEepromTimerMsg	
+__osMaxControllers	__osMaxControllers	lib/libultra/src/io/controller	0x1	global	8017D2CC	8017D2CC	8017D40C	8017D8EC	__osMaxControllers	
+__osContPifRam	__osContPifRam	lib/libultra/src/io/controller	0x40	global	8017D2D0	8017D2D0	8017D410	8017D8F0	__osContPifRam	
+__osContLastCmd	__osContLastCmd	lib/libultra/src/io/controller	0x1	global	8017D310	8017D310	8017D450	8017D930	__osContLastCmd	
+__osPfsPifRam	__osPfsPifRam	lib/libultra/src/io/pfsisplug	0x40	global	8017D320	8017D320	8017D460	8017D940	__osPfsPifRam	
+piThread	piThread	lib/libultra/src/io/pimgr	0x1B0	static	8017D5A0	8017D5A0	8017D6E0	8017DBC0	piThread	
+piThreadStack	piThreadStack	lib/libultra/src/io/pimgr	0x1000	static	8017D750	8017D750	8017D890	8017DD70	piThreadStack	
+ramromThread	ramromThread	lib/libultra/src/io/pimgr	0x1B0	static	8017E750	8017E750	8017E890	8017ED70	ramromThread	
+ramromThreadStack	ramromThreadStack	lib/libultra/src/io/pimgr	0x400	static	8017E900	8017E900	8017EA40	8017EF20	ramromThreadStack	
+getRamromQ	getRamromQ	lib/libultra/src/io/pimgr	0x18	static	8017ED00	8017ED00	8017EE40	8017F320	getRamromQ	
+getRamromBuf	getRamromBuf	lib/libultra/src/io/pimgr	0x4	static	8017ED18	8017ED18	8017EE58	8017F338	getRamromBuf	
+freeRamromQ	freeRamromQ	lib/libultra/src/io/pimgr	0x18	static	8017ED20	8017ED20	8017EE60	8017F340	freeRamromQ	
+freeRamromBuf	freeRamromBuf	lib/libultra/src/io/pimgr	0x4	static	8017ED38	8017ED38	8017EE78	8017F358	freeRamromBuf	
+piEventQueue	piEventQueue	lib/libultra/src/io/pimgr	0x18	static	8017ED40	8017ED40	8017EE80	8017F360	piEventQueue	
+piEventBuf	piEventBuf	lib/libultra/src/io/pimgr	0x4	static	8017ED58	8017ED58	8017EE98	8017F378	piEventBuf	
+CartRomHandle	CartRomHandle	lib/libultra/src/io/cartrominit	0x74	global	8017ED60	8017ED60	8017EEA0	8017F380	CartRomHandle	
+LeoDiskHandle	LeoDiskHandle	lib/libultra/src/io/leodiskinit	0x74	global	8017EDE0	8017EDE0	8017EF20	8017F400	LeoDiskHandle	
+__osDiskHandle	__osDiskHandle	lib/libultra/src/io/leodiskinit	0x4	global	8017EE54	8017EE54	8017EF94	8017F474	__osDiskHandle	
+leoDiskStack	leoDiskStack	lib/libultra/src/io/leointerrupt	0x1000	global	8017EE60	8017EE60	8017EFA0	8017F480	leoDiskStack	
+piAccessBuf	piAccessBuf	lib/libultra/src/io/piacs	0x4	static	8017FE60	8017FE60	8017FFA0	80180480	piAccessBuf	
+__osPiAccessQueue	__osPiAccessQueue	lib/libultra/src/io/piacs	0x18	global	8017FE70	8017FE70	8017FFB0	80180490	__osPiAccessQueue	
+IOmq	IOmq	lib/libultra/src/rmon/rmonsio	0x18	static	8017FE90	8017FE90	8017FFD0	801804B0	IOmq	
+IOmsgs	IOmsgs	lib/libultra/src/rmon/rmonsio	0x4	static	8017FEA8	8017FEA8	8017FFE8	801804C8	IOmsgs	
+__osRdb_DbgRead_Buf	__osRdb_DbgRead_Buf	lib/libultra/src/rmon/rmonsio	0x4	global	8017FEB0	8017FEB0	8017FFF0	801804D0	__osRdb_DbgRead_Buf	
+rmonRdbReadBuf	rmonRdbReadBuf	lib/libultra/src/rmon/rmonsio	0x800	global	8017FEB8	8017FEB8	8017FFF8	801804D8	rmonRdbReadBuf	
+breakpoints	breakpoints	lib/libultra/src/rmon/rmonbrk	0x80	static	801806C0	801806C0	80180800	80180CE0	breakpoints	
+altBreak	altBreak	lib/libultra/src/rmon/rmonbrk	0x8	static	80180740	80180740	80180880	80180D60	altBreak	
+RCPbreakpoints	RCPbreakpoints	lib/libultra/src/rmon/rmonbrk	0x80	static	80180748	80180748	80180888	80180D68	RCPbreakpoints	
+__rmonRcpAtBreak	__rmonRcpAtBreak	lib/libultra/src/rmon/rmonbrk	0x1	global	801807D0	801807D0	80180910	80180DF0	__rmonRcpAtBreak	
+__rmonUtilityBuffer	__rmonUtilityBuffer	lib/libultra/src/rmon/rmonmem	0x100	global	801807E0	801807E0	80180920	80180E00	__rmonUtilityBuffer	
+rmonIOThread	rmonIOThread	lib/libultra/src/rmon/rmonmisc	0x1B0	static	801808E0	801808E0	80180A20	80180F00	rmonIOThread	
+rmonMsgs	rmonMsgs	lib/libultra/src/rmon/rmonmisc	0x20	static	80180A90	80180A90	80180BD0	801810B0	rmonMsgs	
+rmonIOStack	rmonIOStack	lib/libultra/src/rmon/rmonmisc	0x4000	static	80180AB0	80180AB0	80180BF0	801810D0	rmonIOStack	
+rmonPiMsgs	rmonPiMsgs	lib/libultra/src/rmon/rmonmisc	0x20	static	80184AB0	80184AB0	80184BF0	801850D0	rmonPiMsgs	
+rmonPiMQ	rmonPiMQ	lib/libultra/src/rmon/rmonmisc	0x18	static	80184AD0	80184AD0	80184C10	801850F0	rmonPiMQ	
+__rmonMQ	__rmonMQ	lib/libultra/src/rmon/rmonmisc	0x18	global	80184AF0	80184AF0	80184C30	80185110	__rmonMQ	
+RCPpc	RCPpc	lib/libultra/src/rmon/rmonregs	0x4	static	80184B10	80184B10	80184C50	80185130	RCPpc	
+oldIMEMvalue	oldIMEMvalue	lib/libultra/src/rmon/rmonregs	0x4	static	80184B14	80184B14	80184C54	80185134	oldIMEMvalue	
+DMEMbuffer	DMEMbuffer	lib/libultra/src/rmon/rmonregs	0x10	static	80184B18	80184B18	80184C58	80185138	DMEMbuffer	
+somethingToDo	somethingToDo	lib/libultra/src/rmon/rmonmain	0x4	static	80184B30	80184B30	80184C70	80185150	somethingToDo	
+inbuffer	inbuffer	lib/libultra/src/rmon/rmonmain	0x460	static	80184B40	80184B40	80184C80	80185160	inbuffer	
+cmdinptr	cmdinptr	lib/libultra/src/rmon/rmonmain	0x1	static	80184FA0	80184FA0	801850E0	801855C0	cmdinptr	
+cmdoutptr	cmdoutptr	lib/libultra/src/rmon/rmonmain	0x1	static	80184FA1	80184FA1	801850E1	801855C1	cmdoutptr	
+state	state	lib/libultra/src/rmon/rmonmain	0x4	static	80184FA4	80184FA4	801850E4	801855C4	state	
+inPointer	inPointer	lib/libultra/src/rmon/rmonmain	0x4	static	80184FA8	80184FA8	801850E8	801855C8	inPointer	
