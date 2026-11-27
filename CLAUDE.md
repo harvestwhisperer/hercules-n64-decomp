@@ -89,7 +89,8 @@ root, untracked.
    new TU files come from `tools/gen_c.py` (version-only functions get `#if`), never from splat.
    Each function's `.rodata` sits in its asm file (`migrate_rodata_to_functions`); `.rodata`
    shared or unreferenced gets an `INCLUDE_RODATA` stub at its place in the file. Replace a stub
-   with C in place. Hand-written objects are `hasm` TUs with a committed `<tu>.s` holding all
+   with C in place; `tools/gen_c.py --typed SYM [--type T]` writes a `.rodata` stub as a typed,
+   ROM-checked definition (type from the atlas `extern`, or `--type` for file-local data). Hand-written objects are `hasm` TUs with a committed `<tu>.s` holding all
    their sections (no address comments, labels instead of literal addresses, so every version
    assembles it). A TU's `.data`/`.bss` stays a generated `data`/`bss` piece until it is written in
    C; then switch that config line to `.data`/`.bss` (`sect_split.py` keeps it).

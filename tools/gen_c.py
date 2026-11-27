@@ -15,6 +15,13 @@ C object's .rodata is emitted in include order). Items missing from some version
 `#if defined(VERSION_...)`. A file that holds anything besides stubs (real C) is never rewritten;
 --check then only verifies that every function and .rodata symbol is still covered. A file with
 no INCLUDE_ASM/INCLUDE_RODATA left is complete and skipped (the ROM match checks it).
+
+    tools/gen_c.py --typed SYM [--type TYPE] [--dry-run]
+
+replaces SYM's INCLUDE_RODATA stub with a typed C definition (tools/typed_rodata.py): the type from
+SYM's `extern` in atlas/include, or --type for file-local data (`f32[3]`, `char[]`, `Unk_X[4]`);
+values from every version's ROM, checked by compiling. Data used outside its TU must be declared
+`extern const` in the atlas first; file-local data becomes `static`.
 """
 from __future__ import annotations
 
@@ -130,7 +137,13 @@ def render(tu: str, items: list, have: dict, tu_vers: list[str]) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--typed", metavar="SYM", help="replace SYM's INCLUDE_RODATA stub with typed C")
+    ap.add_argument("--type", help="C type of SYM when the atlas has no extern for it, e.g. f32[3]")
+    ap.add_argument("--dry-run", action="store_true", help="with --typed: print and verify, write nothing")
     a = ap.parse_args()
+    if a.typed:
+        import typed_rodata
+        return typed_rodata.typed(a.typed, a.type, a.dry_run)
 
     rows = atlas.read_csv(atlas.SYMBOLS, atlas.SYM_FIELDS)
     tus = {r["tu"]: r for r in atlas.read_csv(atlas.TUS, atlas.TU_FIELDS)}

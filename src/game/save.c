@@ -72,7 +72,7 @@ INCLUDE_ASM("src/game/save", func_80029990);
 
 INCLUDE_ASM("src/game/save", func_80029E08);
 
-INCLUDE_RODATA("src/game/save", D_800018CC);
+static const char D_800018CC[] = "HERCULES";
 
 INCLUDE_RODATA("src/game/save", jtbl_800018D8);
 
