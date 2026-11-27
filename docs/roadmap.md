@@ -72,8 +72,11 @@ Tools: `tools/tu_scan.py` (per-gap evidence, `research/tu/<block>_text.tsv`),
   `aud_sched` (one more cut, at `__MusIntSchedInit`), `aud_thread`, `aud_samples`, `lib_memory`
   (`docs/compiler.md`). `.data` owners fixed from the archive (`player_fx` from `0x800BA170`,
   `aud_sched` has its own piece)
-- [ ] confirm zlib by compiling 1.0.8 with cc1n64; identify `src/tu_8DA70` (one unreferenced
-  function before libmus)
+- [x] libmus source reproduced: 3.14 minus three dated changes compiles to all seven objects
+  (`research/libmus/`); the C can replace the stubs once `.bss` per TU and the `modern-asn64`
+  indexed-load expansion (`docs/compiler.md`) are handled
+- [ ] confirm zlib by compiling 1.0.8 with cc1n64 (same method as libmus); identify
+  `src/tu_8DA70` (one unreferenced function before libmus)
 - Evidence, strongest first:
   - inter-object padding: zero words after a function's last `jr $ra` slot up to a 16-byte
     boundary (43 in us `.text`; the linker zero-fills, verified in all versions). A pad is a
