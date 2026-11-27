@@ -1,9 +1,70 @@
 tu,category,us,p1999,p2000,pal,status,notes
 entry,boot,1000-1040,1000-1040,1000-1040,1000-1040,split,hasm entry stub
-game,game,8C90-86CD0,8C90-86CD0,8CA0-86E10,8D10-872F0,coarse,all game .text plus SN libsn (host I/O) and zlib 1.0.8 inflate; TU split pending
+game/tu_08C90,game,8C90-A450,8C90-A450,8CA0-A460,8D10-A4D0,candidate,start
+game/tu_0A450,game,A450-11C70,A450-11C70,A460-11C80,A4D0-11D10,candidate,pad
+game/memory,game,11C70-11E80,11C70-11E80,11C80-11E90,11D10-11F20,candidate,pad MEMORY.c __FILE__ string (func_800110C4)
+game/tu_11E80,game,11E80-13540,11E80-13540,11E90-13550,11F20-135E0,candidate,pad
+game/tu_13540,game,13540-18AA0,13540-18AA0,13550-18AB0,135E0-18B40,candidate,pad holds MATRIX.c __FILE__ users (func_8001724C...)
+game/tu_18AA0,game,18AA0-1B7A0,18AA0-1B7A0,18AB0-1B7B0,18B40-1B860,candidate,pad
+game/tu_1B7A0,game,1B7A0-1D580,1B7A0-1D580,1B7B0-1D590,1B860-1D640,candidate,pad holds RESOURCE.c __FILE__ user (func_8001AF54)
+game/tu_1D580,game,1D580-1DB90,1D580-1DB90,1D590-1DBA0,1D640-1DC50,candidate,pad
+game/tu_1DB90,game,1DB90-1F3B0,1DB90-1F3B0,1DBA0-1F3C0,1DC50-1F470,candidate,pad
+game/tu_1F3B0,game,1F3B0-1FCA0,1F3B0-1FCA0,1F3C0-1FCB0,1F470-1FD60,candidate,pad
+game/tu_1FCA0,game,1FCA0-23C40,1FCA0-23C40,1FCB0-23C50,1FD60-23D00,candidate,pad
+game/tu_23C40,game,23C40-24080,23C40-24080,23C50-24090,23D00-24140,candidate,pad
+game/tu_24080,game,24080-24270,24080-24270,24090-24280,24140-24330,candidate,pad
+game/tu_24270,game,24270-25AE0,24270-25AE0,24280-25AF0,24330-25BA0,candidate,pad
+game/tu_25AE0,game,25AE0-26130,25AE0-26130,25AF0-26140,25BA0-261F0,candidate,pad
+game/tu_26130,game,26130-26510,26130-26510,26140-26520,261F0-265D0,candidate,pad
+game/tu_26510,game,26510-27150,26510-27150,26520-27160,265D0-27210,candidate,pad
+game/tu_27150,game,27150-272F0,27150-272F0,27160-27300,27210-273B0,candidate,pad
+game/tu_272F0,game,272F0-27750,272F0-27750,27300-27760,273B0-27810,candidate,pad
+game/tu_27750,game,27750-27F10,27750-27F10,27760-27F20,27810-27FD0,candidate,pad
+game/tu_27F10,game,27F10-2ABE0,27F10-2ABE0,27F20-2ABF0,27FD0-2AD60,candidate,pad pal appends func_pal_8002A08C/8002A0F8 at its end
+game/tu_2ABE0,game,2ABE0-2E080,2ABE0-2E080,2ABF0-2E090,2AD60-2E200,candidate,pad
+game/tu_2E080,game,2E080-3E260,2E080-3E260,2E090-3E270,2E200-3E4E0,candidate,pad
+game/tu_3E260,game,3E260-42CF0,3E260-42CF0,3E270-42D00,3E4E0-42F70,candidate,pad
+game/tu_42CF0,game,42CF0-46700,42CF0-46700,42D00-46710,42F70-46980,candidate,pad
+game/tu_46700,game,46700-47630,46700-47630,46710-47640,46980-478B0,candidate,pad
+game/tu_47630,game,47630-47E30,47630-47E30,47640-47E40,478B0-480B0,candidate,pad
+game/tu_47E30,game,47E30-4A0E0,47E30-4A0E0,47E40-4A0F0,480B0-4A360,candidate,rodata
+game/tu_4A0E0,game,4A0E0-525B0,4A0E0-525B0,4A0F0-525C0,4A360-52830,candidate,pad
+game/tu_525B0,game,525B0-54760,525B0-54760,525C0-54770,52830-549E0,candidate,pad
+game/tu_54760,game,54760-56610,54760-56610,54770-56620,549E0-56890,candidate,pad
+game/tu_56610,game,56610-5E9E0,56610-5E9E0,56620-5E9F0,56890-5EC60,candidate,pad
+game/tu_5E9E0,game,5E9E0-5EF90,5E9E0-5EF90,5E9F0-5EFA0,5EC60-5F210,candidate,pad
+game/tu_5EF90,game,5EF90-63160,5EF90-63160,5EFA0-63170,5F210-633E0,candidate,pad
+game/tu_63160,game,63160-63690,63160-63690,63170-636A0,633E0-63910,candidate,pad
+game/tu_63690,game,63690-63E70,63690-63E70,636A0-63E80,63910-640F0,candidate,pad
+game/tu_63E70,game,63E70-66480,63E70-66480,63E80-66490,640F0-66710,candidate,pad
+game/tu_66480,game,66480-66C50,66480-66C50,66490-66C60,66710-66EE0,candidate,pad
+game/tu_66C50,game,66C50-6BA50,66C50-6BA50,66C60-6BAB0,66EE0-6BCE0,candidate,pad
+game/tu_6BA50,game,6BA50-72FD0,6BA50-72FD0,6BAB0-73090,6BCE0-73290,candidate,pad
+game/tu_72FD0,game,72FD0-77150,72FD0-77150,73090-77260,73290-77410,candidate,pad
+game/tu_77150,game,77150-79F10,77150-79F10,77260-7A050,77410-7A4E0,candidate,pad
+game/tu_79F10,game,79F10-7A5D0,79F10-7A5D0,7A050-7A710,7A4E0-7ABA0,candidate,pad
+game/tu_7A5D0,game,7A5D0-7A8B0,7A5D0-7A8B0,7A710-7A9F0,7ABA0-7AED0,candidate,pad
+game/tu_7A8B0,game,7A8B0-84A90,7A8B0-84A90,7A9F0-84BD0,7AED0-850B0,candidate,pad
+game/tu_84A90,game,84A90-85C10,84A90-85C10,84BD0-85D50,850B0-86230,candidate,rodata
+game/tu_85C10,game,85C10-86CD0,85C10-86CD0,85D50-86E10,86230-872F0,candidate,pad
 rsp/rspboot,rsp,86CD0-86DA0,86CD0-86DA0,86E10-86EE0,872F0-873C0,split,rspboot text (0xD0)
 rsp/ucode_text,rsp,86DA0-8DA70,86DA0-8DA70,86EE0-8DBB0,873C0-8E090,coarse,F3DEX/F3DLX/F3DLP fifo 2.06 + audio ucode text; per-ucode split pending
-lib/libmus,lib,8DA70-95A60,8DA70-95A60,8DBB0-95BA0,8E090-96080,coarse,"libmus player (command table .data 0xBACB0, 45 entries; Fstop/Fwave confirmed) plus synthesizer code (alSynNew-like); SN-compiled"
+lib/tu_8DA70,lib,8DA70-8DA90,8DA70-8DA90,8DBB0-8DBD0,8E090-8E0B0,candidate,"start; one unreferenced function, no callers"
+lib/libmus/tu_8DA90,lib,8DA90-910B0,8DA90-910B0,8DBD0-911F0,8E0B0-916D0,coarse,pad; libmus command handlers (Fstop/Fwave) and player; holds more objects
+lib/libmus/tu_910B0,lib,910B0-919B0,910B0-919B0,911F0-91AF0,916D0-91FD0,candidate,pad; called only from libmus
+lib/libmus/tu_919B0,lib,919B0-91FE0,919B0-91FE0,91AF0-92120,91FD0-92600,candidate,pad; called only from libmus
+lib/libmus/tu_91FE0,lib,91FE0-922A0,91FE0-922A0,92120-923E0,92600-928C0,candidate,pad; called only from libmus
+lib/libmus/tu_922A0,lib,922A0-92360,922A0-92360,923E0-924A0,928C0-92980,candidate,pad; called only from libmus
+lib/libmus/tu_92360,lib,92360-924B0,92360-924B0,924A0-925F0,92980-92AD0,candidate,pad; called only from libmus
+lib/zlib/uncompr,lib,924B0-92560,924B0-92560,925F0-926A0,92AD0-92B80,lib,"pad; uncompress(): inflateInit_ with ""1.0.8"", inflate, inflateEnd x2"
+lib/zlib/inflate,lib,92560-92FF0,92560-92FF0,926A0-93130,92B80-93610,lib,"inflate() error strings; called by uncompress (inflateInit_, inflate, inflateEnd)"
+lib/zlib/adler32,lib,92FF0-931E0,92FF0-931E0,93130-93320,93610-93800,lib,pad; NMAX 5552
+lib/zlib/infblock,lib,931E0-94090,931E0-94090,93320-941D0,93800-946B0,lib,pad; inflate_blocks strings
+lib/zlib/infcodes,lib,94090-94950,94090-94950,941D0-94A90,946B0-94F70,lib,pad; inflate_codes strings
+lib/zlib/inftrees,lib,94950-954A0,94950-954A0,94A90-955E0,94F70-95AC0,lib,huft_build then inflate_trees_bits/dynamic strings
+lib/zlib/infutil,lib,954A0-95640,954A0-95640,955E0-95780,95AC0-95C60,lib,pad; inflate_flush (no strings)
+lib/zlib/inffast,lib,95640-959E0,95640-959E0,95780-95B20,95C60-96000,lib,inflate_fast strings
+lib/zlib/zutil,lib,959E0-95A60,959E0-95A60,95B20-95BA0,96000-96080,lib,"pad; zlibVersion returns ""1.0.8"", then zError/zcalloc/zcfree"
 lib/ultra/sqrtf,lib,95A60-95A70,95A60-95A70,95BA0-95BB0,96080-96090,lib,libgultra 2.0I
 lib/ultra/cosf,lib,95A70-95BC0,95A70-95BC0,95BB0-95D00,96090-961E0,lib,libgultra 2.0I
 lib/ultra/coss,lib,95BC0-95BF0,95BC0-95BF0,95D00-95D30,961E0-96210,lib,libgultra 2.0I

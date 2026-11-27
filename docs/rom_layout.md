@@ -24,11 +24,11 @@ all `.rodata`, then all `.text`, then all `.data`, then `.bss`.
 
 | Range (us) | Section | Contents | p2000 |
 |---|---|---|---|
-| `0x1040–0x8C90` | `.rodata` | game TUs; zlib, libmus?, libgcc `__clz_tab`, libultra at the end | `0x1040–0x8CA0` |
-| `0x8C90–0x86CD0` | `.text` | game, SN libsn (host I/O, first TU), zlib inflate | `0x8CA0–0x86E10` |
+| `0x1040–0x8C90` | `.rodata` | game TUs, libmus, zlib, libgcc, libultra (owners: `research/tu/owners.tsv`) | `0x1040–0x8CA0` |
+| `0x8C90–0x86CD0` | `.text` | game: 47 TUs `game/*` (step 4; more pad-less splits expected) | `0x8CA0–0x86E10` |
 | `0x86CD0–0x86DA0` | `.text` | rspboot | +0x140 |
 | `0x86DA0–0x8DA70` | `.text` | RSP microcode text (ends with a `0xBEEF` marker word) | +0x140 |
-| `0x8DA70–0x95A60` | `.text` | libmus player + synthesizer code (command table at `.data` `0xBACB0`) | +0x140 |
+| `0x8DA70–0x95A60` | `.text` | `lib/tu_8DA70` (1 function), libmus objects `lib/libmus/*` (command table at `.data` `0xBACB0`), then zlib 1.0.8 `lib/zlib/*` from `0x924B0` | +0x140 |
 | `0x95A60–0xA8BF0` | `.text` | libgultra 2.0I, 157 objects, all identified (see `atlas/tus.csv`) | +0x140 |
 | `0xA8BF0–0xA9230` | `.text` | libgcc (`__udivdi3` etc.) | +0x140 |
 | `0xA9230–0xBCBC0` | `.data` | rmon/libultra data first; ucode data and strings ("F3DEX fifo 2.06", "F3DLX.Rej", "F3DLP.Rej") at the end | +0x140 |
@@ -36,13 +36,21 @@ all `.rodata`, then all `.text`, then all `.data`, then `.bss`.
 
 Notes:
 
-- Library `.rodata` order (libmus → libgcc → libultra) differs from library `.text` order
-  (libmus → libultra → libgcc); relevant when cutting rodata per TU.
+- Each class is in object order, but the order can differ per class: libgcc's `.rodata` comes
+  before libultra's, its `.text` after. Every object's `.text`, `.rodata` and `.data` piece
+  starts 16-aligned.
+- `.rodata` is file-local: all 1,976 code-referenced game/lib labels are used by one TU only
+  (except two libultra pairs), and game `.rodata` follows the game TU order exactly.
+- `.data` is in object order but shared across TUs, so owners are inferred (monotone assignment
+  agreeing with references; `tools/tu_owner.py`, basis per label in `research/tu/owners.tsv`).
+- `.bss`: per-TU `static` variables are in TU order; common (tentative) globals are placed
+  elsewhere, not in TU order. Observed: references from a single TU run in TU order from
+  `0x80101180` (game pieces) and through libmus/libultra to the end; shared globals cluster at
+  `0x800BC9E4–0x800C81C0`. The static/common split is not pinned down yet.
 - Code references to ucode: `0x86CD0`/`0x86DA0` (rspboot start/end) from game code; a ucode
   descriptor at `.data` `0xB8D40` points to text `0x89360` / data `0xB99B0`. Per-ucode
   boundaries inside `0x86DA0–0x8DA70` are not cut yet.
-- Inter-object padding observed so far is zero-filled (e.g. before rspboot, between libultra
-  objects); step 4 checks this across game TUs.
+- Inter-object padding is zero-filled everywhere (all four versions).
 
 ## Resource archive (`rsc`, us `0xBCBC0–0x77EE54`)
 

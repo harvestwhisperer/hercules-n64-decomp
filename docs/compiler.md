@@ -33,8 +33,9 @@ tools/compare_func.py -t sn272 research/compiler/probe_nonleaf.c func_800266F0 f
 - **Not egcs-era SN**: across all `.text`, 1,069 `jr $ra` delay slots are `nop` and 233 hold the
   stack restore; only 14 of those 233 are in game code (the rest are libultra). egcs and SN 2.8.1
   put the stack restore in the slot.
-- **libsn**: the first TU (`func_80008090`: `x = getSR(); setSR(x & ~1); return x & 1;`) is SN's
-  host-I/O library.
+- **libsn**: `func_80008090` (`x = getSR(); setSR(x & ~1); return x & 1;`, first function of
+  `game/tu_08C90`) is SN host-I/O code; how much of
+  that TU is libsn is not settled.
 - `-G0`: only 3 `$gp`-relative accesses in all of game text.
 - Source paths in strings: `D:/Dev/Hercules/MEMORY.c`, `MATRIX.c`, `RESOURCE.c` (Windows-hosted build).
 
@@ -44,8 +45,9 @@ tools/compare_func.py -t sn272 research/compiler/probe_nonleaf.c func_800266F0 f
   objects agree on 2.0I `libgultra.a`; the outlier is the tail of 2.0I `mtxcatf.o`).
   rmon/kdebugserver are linked in.
 - **libgcc** 64-bit division helpers at the end of `.text`.
-- **zlib 1.0.8** inflate (string `inflate 1.0.8 Copyright 1995-1998 Mark Adler`).
-- **libmus** suspected for `lib/unk_8DA70` (audio banks are "N64 PtrTablesV2"); unconfirmed.
+- **zlib 1.0.8** inflate side (string `inflate 1.0.8 Copyright 1995-1998 Mark Adler`), linked after
+  libmus: `uncompr`, `inflate`, `adler32`, `infblock`, `infcodes`, `inftrees`, `infutil`, `inffast`, `zutil`.
+- **libmus** (`lib/libmus/*`): command table holds `Fstop`/`Fwave`; banks are "N64 PtrTablesV2".
 
 ## Toolchain files
 

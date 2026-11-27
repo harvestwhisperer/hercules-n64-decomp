@@ -38,7 +38,9 @@ Columns: `name,kind,us,p1999,p2000,pal,size,tu,status,notes`
   `ignore:true`, so splat never makes a label there. Name: `addr_<vram>`.
 - **us / p1999 / p2000 / pal** — vram in hex without `0x`; blank = absent in that version (dropped or added).
 - **size** — optional hex (`0x40`); emitted as splat `size:`.
-- **tu** — id from `tus.csv`.
+- **tu** — id from `tus.csv`. Functions: the TU whose range holds them. `.rodata`: the TU that
+  references it (certain). `.data`: inferred owner (object order + references,
+  `tools/tu_owner.py`); blank where unknown.
 - **status** — `lib` (library, name from SDK/source), `named` (descriptive name backed by evidence),
   `auto` (placeholder, mapped but not understood).
 - **notes** — one short phrase of evidence or purpose. No prose; longer research goes in `docs/`.
@@ -59,7 +61,8 @@ Columns: `tu,category,us,p1999,p2000,pal,status,notes`
 
 - **tu** — path-like id; becomes the source/asm path (`game/memory` → `src/game/memory.c`).
   Use the original file name when known (e.g. `__FILE__` strings `MEMORY.c`, `MATRIX.c`,
-  `RESOURCE.c` → `memory`, `matrix`, `resource`); otherwise `game/tu_<us text rom offset>`.
+  `RESOURCE.c` → `memory`, `matrix`, `resource`; zlib → `lib/zlib/inflate`); otherwise
+  `<area>/tu_<us .text rom offset, 5 hex digits>` (`game/tu_08C90`, `lib/libmus/tu_910B0`).
 - **us / p1999 / p2000 / pal** — `.text` ROM range `START-END` (hex). Blank = TU absent in that version.
   Must agree with the splat configs: `atlas.py tus [--fix]`, also enforced by `atlas.py lint`.
 - **status** — `coarse` (block not yet split into TUs), `candidate` (boundaries/identity
