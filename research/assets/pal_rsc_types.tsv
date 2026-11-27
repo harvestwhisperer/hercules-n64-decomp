@@ -368,14 +368,14 @@ index	size	type	name	detail
 366	E0	model	object @TRCAM7	flags=0 vtx=4 n08=23 nodes=0 tex=1
 367	E0	model	object @TRCAM8	flags=0 vtx=4 n08=23 nodes=0 tex=1
 368	E0	model	object @TRCAM9	flags=0 vtx=4 n08=23 nodes=0 tex=1
-369	400	raw		headerless texels (by elimination)
-370	400	raw		headerless texels (by elimination)
-371	400	raw		headerless texels (by elimination)
-372	400	raw		headerless texels (by elimination)
-373	400	raw		headerless texels (by elimination)
+369	400	ci8		32x32 item/HUD icon
+370	400	ci8		32x32 item/HUD icon
+371	400	ci8		32x32 item/HUD icon
+372	400	ci8		32x32 item/HUD icon
+373	400	ci8		32x32 item/HUD icon
 374	200	tlut		256 x rgba16 (by size)
-375	400	raw		headerless texels (by elimination)
-376	400	raw		headerless texels (by elimination)
+375	400	ci8		32x32 item/HUD icon
+376	400	ci8		32x32 item/HUD icon
 377	3C3	ska		n02=61 nodes=35
 378	2DA4	model	object ALAIR1	flags=0 vtx=421 n08=555 nodes=0 tex=6
 379	1294	model	object ALBEAMS	flags=0 vtx=154 n08=219 nodes=0 tex=1
@@ -414,8 +414,8 @@ index	size	type	name	detail
 412	6AC	mojo	level areslair	
 413	13938	texbank	level areslair textures	count=49
 414	200	tlut		256 x rgba16 (by size)
-415	100	raw		headerless texels (by elimination)
-416	100	raw		headerless texels (by elimination)
+415	100	ci8		16x16 pause icon
+416	100	ci8		16x16 pause icon
 417	598	mojo	level astrlair	
 418	8C68	texbank	level astrlair textures	count=24
 419	644	model		flags=0 vtx=8 n08=25 nodes=0 tex=1
@@ -433,16 +433,16 @@ index	size	type	name	detail
 431	444	ska		n02=38 nodes=17
 432	312	ska		n02=61 nodes=17
 433	200	tlut		256 x rgba16 (by size)
-434	F00	raw		headerless texels (by elimination)
+434	F00	ci8		128x30 front-end menu, pal only
 435	200	tlut		256 x rgba16 (by size)
-436	B40	raw		headerless texels (by elimination)
+436	B40	ci8		96x30 front-end menu
 437	570	ska		n02=33 nodes=17
 438	435	ska		n02=23 nodes=17
 439	32B	ska		n02=21 nodes=17
 440	200	tlut		256 x rgba16 (by size)
-441	B40	raw		headerless texels (by elimination)
+441	B40	ci8		96x30 front-end menu
 442	200	tlut		256 x rgba16 (by size)
-443	B40	raw		headerless texels (by elimination)
+443	B40	ci8		96x30 front-end menu
 444	26E	ska		n02=21 nodes=17
 445	812	ska		n02=50 nodes=17
 446	755	ska		n02=45 nodes=17
@@ -451,13 +451,13 @@ index	size	type	name	detail
 449	610	model		flags=5 vtx=13 n08=53 nodes=9 tex=1
 450	E5	ska		n02=24 nodes=9
 451	200	tlut		256 x rgba16 (by size)
-452	B40	raw		headerless texels (by elimination)
+452	B40	ci8		96x30 front-end menu
 453	310	ska		n02=61 nodes=17
 454	22B	ska		n02=61 nodes=17
 455	1CC	ska		n02=13 nodes=17
 456	348	ska		n02=61 nodes=17
 457	723	ska		n02=121 nodes=17
-458	13380	raw		headerless texels (by elimination)
+458	13380	ci8	story picture 0	328x240 background
 459	14E2	model		flags=0 vtx=48 n08=59 nodes=0 tex=1
 460	1010	image		16x64 rgba32 n0C=16
 461	14E2	model		flags=0 vtx=48 n08=59 nodes=0 tex=1
@@ -474,7 +474,7 @@ index	size	type	name	detail
 472	39E	ska		n02=25 nodes=17
 473	39A	ska		n02=25 nodes=17
 474	200	tlut		256 x rgba16 (by size)
-475	B40	raw		headerless texels (by elimination)
+475	B40	ci8		96x30 front-end menu
 476	456	ska		n02=35 nodes=17
 477	1E5	ska		n02=21 nodes=17
 478	210	image		16x16 rgba16 n0C=16
@@ -484,7 +484,7 @@ index	size	type	name	detail
 482	5EC	model		flags=0 vtx=8 n08=38 nodes=0 tex=1
 483	5EC	model	object BUTTNOUT	flags=0 vtx=8 n08=38 nodes=0 tex=1
 484	200	tlut		256 x rgba16 (by size)
-485	1000	raw		headerless texels (by elimination)
+485	1000	ci8		64x64 HUD
 486	A76	ska		n02=70 nodes=17
 487	4AF	ska		n02=61 nodes=17
 488	E16	ska		n02=25 nodes=54
@@ -523,7 +523,7 @@ index	size	type	name	detail
 521	933	ska		n02=129 nodes=33
 522	59D	ska		n02=33 nodes=33
 523	200	tlut		256 x rgba16 (by size)
-524	2B58	raw		headerless texels (by elimination)
+524	2B58	ci8		152x73 front-end
 525	2E1	ska		n02=31 nodes=23
 526	6BD	ska		n02=46 nodes=23
 527	173E	model	object CRATE	flags=0 vtx=8 n08=61 nodes=0 tex=2
@@ -537,9 +537,9 @@ index	size	type	name	detail
 535	356	strings		4Programmering
 536	35B	strings		4Programacin
 537	200	tlut		256 x rgba16 (by size)
-538	400	raw		headerless texels (by elimination)
+538	400	ci8		32x32 item/HUD icon
 539	200	tlut		256 x rgba16 (by size)
-540	400	raw		headerless texels (by elimination)
+540	400	ci8		32x32 item/HUD icon
 541	5CD	ska		n02=31 nodes=23
 542	218	ska		n02=41 nodes=23
 543	37F	ska		n02=61 nodes=23
@@ -762,7 +762,7 @@ index	size	type	name	detail
 760	4050	dialog	dialog DLVTRAY nl	count=113 first=DLVTRAY_0
 761	40D4	dialog	dialog DLVTRAY es	count=113 first=DLVTRAY_0
 762	200	tlut		256 x rgba16 (by size)
-763	1000	raw		headerless texels (by elimination)
+763	1000	ci8		64x64 HUD
 764	CF6	model		flags=0 vtx=59 n08=134 nodes=0 tex=1
 765	1010	image		32x32 rgba32 n0C=32
 766	CF6	model		flags=0 vtx=59 n08=134 nodes=0 tex=1
@@ -771,58 +771,58 @@ index	size	type	name	detail
 769	6A2	model		flags=0 vtx=38 n08=65 nodes=0 tex=1
 770	1010	image		32x32 rgba32 n0C=32
 771	2C2C	model		flags=0 vtx=19 n08=153 nodes=0 tex=5
-772	200	tlut		256 x rgba16 (by size)
-773	C30	raw		headerless texels (by elimination)
-774	200	tlut		256 x rgba16 (by size)
-775	C30	raw		headerless texels (by elimination)
-776	200	tlut		256 x rgba16 (by size)
-777	C30	raw		headerless texels (by elimination)
-778	200	tlut		256 x rgba16 (by size)
-779	C30	raw		headerless texels (by elimination)
-780	200	tlut		256 x rgba16 (by size)
-781	C30	raw		headerless texels (by elimination)
-782	200	tlut		256 x rgba16 (by size)
-783	C30	raw		headerless texels (by elimination)
-784	200	tlut		256 x rgba16 (by size)
-785	C30	raw		headerless texels (by elimination)
-786	200	tlut		256 x rgba16 (by size)
-787	C30	raw		headerless texels (by elimination)
-788	200	tlut		256 x rgba16 (by size)
-789	C30	raw		headerless texels (by elimination)
-790	200	tlut		256 x rgba16 (by size)
-791	C30	raw		headerless texels (by elimination)
-792	200	tlut		256 x rgba16 (by size)
-793	C30	raw		headerless texels (by elimination)
-794	200	tlut		256 x rgba16 (by size)
-795	C30	raw		headerless texels (by elimination)
-796	200	tlut		256 x rgba16 (by size)
-797	C30	raw		headerless texels (by elimination)
-798	200	tlut		256 x rgba16 (by size)
-799	C30	raw		headerless texels (by elimination)
-800	200	tlut		256 x rgba16 (by size)
-801	C30	raw		headerless texels (by elimination)
-802	200	tlut		256 x rgba16 (by size)
-803	C30	raw		headerless texels (by elimination)
-804	200	tlut		256 x rgba16 (by size)
-805	C30	raw		headerless texels (by elimination)
-806	200	tlut		256 x rgba16 (by size)
-807	C30	raw		headerless texels (by elimination)
-808	200	tlut		256 x rgba16 (by size)
-809	C30	raw		headerless texels (by elimination)
-810	200	tlut		256 x rgba16 (by size)
-811	C30	raw		headerless texels (by elimination)
-812	200	tlut		256 x rgba16 (by size)
-813	C30	raw		headerless texels (by elimination)
-814	200	tlut		256 x rgba16 (by size)
-815	C30	raw		headerless texels (by elimination)
-816	200	tlut		256 x rgba16 (by size)
-817	C30	raw		headerless texels (by elimination)
-818	200	tlut		256 x rgba16 (by size)
-819	C30	raw		headerless texels (by elimination)
-820	200	tlut		256 x rgba16 (by size)
-821	C30	raw		headerless texels (by elimination)
-822	200	tlut		256 x rgba16 (by size)
-823	C30	raw		headerless texels (by elimination)
+772	200	tlut	face 12 tlut	256 x rgba16 (by size)
+773	C30	ci8	face 12	48x65 dialog face
+774	200	tlut	face 22 tlut	256 x rgba16 (by size)
+775	C30	ci8	face 22	48x65 dialog face
+776	200	tlut	face 23 tlut	256 x rgba16 (by size)
+777	C30	ci8	face 23	48x65 dialog face
+778	200	tlut	face 1 tlut	256 x rgba16 (by size)
+779	C30	ci8	face 1	48x65 dialog face
+780	200	tlut	face 13 tlut	256 x rgba16 (by size)
+781	C30	ci8	face 13	48x65 dialog face
+782	200	tlut	face 27 tlut	256 x rgba16 (by size)
+783	C30	ci8	face 27	48x65 dialog face
+784	200	tlut	face 4 tlut	256 x rgba16 (by size)
+785	C30	ci8	face 4	48x65 dialog face
+786	200	tlut	face 3 tlut	256 x rgba16 (by size)
+787	C30	ci8	face 3	48x65 dialog face
+788	200	tlut	face 21 tlut	256 x rgba16 (by size)
+789	C30	ci8	face 21	48x65 dialog face
+790	200	tlut	face 0 tlut	256 x rgba16 (by size)
+791	C30	ci8	face 0	48x65 dialog face
+792	200	tlut	face 15 tlut	256 x rgba16 (by size)
+793	C30	ci8	face 15	48x65 dialog face
+794	200	tlut	face 2 tlut	256 x rgba16 (by size)
+795	C30	ci8	face 2	48x65 dialog face
+796	200	tlut	face 24 tlut	256 x rgba16 (by size)
+797	C30	ci8	face 24	48x65 dialog face
+798	200	tlut	face 20 tlut	256 x rgba16 (by size)
+799	C30	ci8	face 20	48x65 dialog face
+800	200	tlut	face 14 tlut	256 x rgba16 (by size)
+801	C30	ci8	face 14	48x65 dialog face
+802	200	tlut	face 25 tlut	256 x rgba16 (by size)
+803	C30	ci8	face 25	48x65 dialog face
+804	200	tlut	face 6 tlut	256 x rgba16 (by size)
+805	C30	ci8	face 6	48x65 dialog face
+806	200	tlut	face 8 tlut	256 x rgba16 (by size)
+807	C30	ci8	face 8	48x65 dialog face
+808	200	tlut	face 9 tlut	256 x rgba16 (by size)
+809	C30	ci8	face 9	48x65 dialog face
+810	200	tlut	face 10 tlut	256 x rgba16 (by size)
+811	C30	ci8	face 10	48x65 dialog face
+812	200	tlut	face 11 tlut	256 x rgba16 (by size)
+813	C30	ci8	face 11	48x65 dialog face
+814	200	tlut	face 7 tlut	256 x rgba16 (by size)
+815	C30	ci8	face 7	48x65 dialog face
+816	200	tlut	face 17 tlut	256 x rgba16 (by size)
+817	C30	ci8	face 17	48x65 dialog face
+818	200	tlut	face 16 tlut	256 x rgba16 (by size)
+819	C30	ci8	face 16	48x65 dialog face
+820	200	tlut	face 5 tlut	256 x rgba16 (by size)
+821	C30	ci8	face 5	48x65 dialog face
+822	200	tlut	face 26 tlut	256 x rgba16 (by size)
+823	C30	ci8	face 26	48x65 dialog face
 824	4634	model	object FADUMMY	flags=0 vtx=31 n08=232 nodes=0 tex=6
 825	186	model	object FAFALLS	flags=0 vtx=10 n08=32 nodes=0 tex=1
 826	410	image		16x16 rgba32 n0C=16
@@ -844,7 +844,7 @@ index	size	type	name	detail
 842	28C2	model	object FA[WOOD	flags=0 vtx=350 n08=591 nodes=0 tex=9
 843	1710	model	object FA_DIRT	flags=0 vtx=254 n08=198 nodes=0 tex=1
 844	200	tlut		256 x rgba16 (by size)
-845	13380	raw		headerless texels (by elimination)
+845	13380	ci8		328x240 background
 846	532	model	object FGANVL01	flags=0 vtx=32 n08=117 nodes=0 tex=3
 847	532	model	object FGANVL02	flags=0 vtx=32 n08=117 nodes=0 tex=3
 848	532	model	object FGANVL03	flags=0 vtx=32 n08=117 nodes=0 tex=3
@@ -875,7 +875,7 @@ index	size	type	name	detail
 873	3530	image		100x34 rgba32 n0C=97
 874	3530	image		100x34 rgba32 n0C=97
 875	200	tlut		256 x rgba16 (by size)
-876	1000	raw		headerless texels (by elimination)
+876	1000	ci8		64x64 HUD
 877	E0	model	object FIRE	flags=0 vtx=4 n08=23 nodes=0 tex=1
 878	410	image		16x16 rgba32 n0C=16
 879	410	image		16x16 rgba32 n0C=16
@@ -1038,7 +1038,7 @@ index	size	type	name	detail
 1036	234	ska		n02=13 nodes=23
 1037	114	model	object GL'DON1	flags=0 vtx=8 n08=25 nodes=0 tex=1
 1038	200	tlut		256 x rgba16 (by size)
-1039	26C0	raw		headerless texels (by elimination)
+1039	26C0	ci8		320x31 HUD bar
 1040	9A28	model		flags=7 vtx=296 n08=756 nodes=31 tex=18
 1041	B1F0	model		flags=7 vtx=455 n08=855 nodes=23 tex=19
 1042	76A6	model		flags=7 vtx=179 n08=661 nodes=23 tex=20
@@ -1146,7 +1146,7 @@ index	size	type	name	detail
 1144	12D0	image		100x12 rgba32 n0C=81
 1145	12D0	image		100x12 rgba32 n0C=81
 1146	200	tlut		256 x rgba16 (by size)
-1147	2900	raw		headerless texels (by elimination)
+1147	2900	ci8		128x82 pause
 1148	DB38	model		flags=7 vtx=371 n08=1096 nodes=34 tex=27
 1149	E89C	model		flags=7 vtx=377 n08=1065 nodes=34 tex=27
 1150	B50	image		24x30 rgba32 n0C=21
@@ -1175,7 +1175,7 @@ index	size	type	name	detail
 1173	1B0	ska		n02=5 nodes=34
 1174	199	ska		n02=5 nodes=34
 1175	200	tlut		256 x rgba16 (by size)
-1176	2900	raw		headerless texels (by elimination)
+1176	2900	ci8		128x82 pause
 1177	D47C	model		flags=7 vtx=359 n08=954 nodes=44 tex=21
 1178	B50	image		24x30 rgba32 n0C=21
 1179	1010	image		32x32 rgba32 n0C=32
@@ -1229,7 +1229,7 @@ index	size	type	name	detail
 1227	5B2	ska		n02=33 nodes=29
 1228	56D	ska		n02=33 nodes=29
 1229	200	tlut		256 x rgba16 (by size)
-1230	1000	raw		headerless texels (by elimination)
+1230	1000	ci8		64x64 HUD
 1231	1010	image		32x32 rgba32 n0C=32
 1232	2486	model		flags=0 vtx=22 n08=102 nodes=0 tex=2
 1233	916	model		flags=0 vtx=41 n08=118 nodes=0 tex=1
@@ -1267,28 +1267,28 @@ index	size	type	name	detail
 1265	410	image		16x16 rgba32 n0C=16
 1266	410	image		16x16 rgba32 n0C=16
 1267	200	tlut		256 x rgba16 (by size)
-1268	880	raw		headerless texels (by elimination)
+1268	880	ci8		128x17 pause title, pal only
 1269	200	tlut		256 x rgba16 (by size)
-1270	880	raw		headerless texels (by elimination)
+1270	880	ci8		128x17 pause title, pal only
 1271	200	tlut		256 x rgba16 (by size)
-1272	880	raw		headerless texels (by elimination)
+1272	880	ci8		128x17 pause title, pal only
 1273	200	tlut		256 x rgba16 (by size)
-1274	880	raw		headerless texels (by elimination)
+1274	880	ci8		128x17 pause title, pal only
 1275	200	tlut		256 x rgba16 (by size)
-1276	400	raw		headerless texels (by elimination)
+1276	400	ci8		32x32 item/HUD icon
 1277	A72	model		flags=0 vtx=19 n08=80 nodes=0 tex=2
 1278	200	tlut		256 x rgba16 (by size)
-1279	400	raw		headerless texels (by elimination)
+1279	400	ci8		32x32 item/HUD icon
 1280	180C	model		flags=0 vtx=74 n08=91 nodes=0 tex=2
 1281	200	tlut		256 x rgba16 (by size)
-1282	400	raw		headerless texels (by elimination)
+1282	400	ci8		32x32 item/HUD icon
 1283	A8C	model		flags=0 vtx=17 n08=57 nodes=0 tex=2
 1284	200	tlut		256 x rgba16 (by size)
-1285	400	raw		headerless texels (by elimination)
+1285	400	ci8		32x32 item/HUD icon
 1286	11F2	model		flags=2 vtx=103 n08=159 nodes=0 tex=3
 1287	127E	model		flags=0 vtx=14 n08=90 nodes=0 tex=3
 1288	200	tlut		256 x rgba16 (by size)
-1289	400	raw		headerless texels (by elimination)
+1289	400	ci8		32x32 item/HUD icon
 1290	CA0	model		flags=0 vtx=28 n08=132 nodes=0 tex=3
 1291	326	model		flags=0 vtx=10 n08=30 nodes=0 tex=1
 1292	3E4	strings		World Map
@@ -1298,51 +1298,51 @@ index	size	type	name	detail
 1296	47D	strings		Wereldkaart
 1297	493	strings		Mapa del mundo
 1298	200	tlut		256 x rgba16 (by size)
-1299	400	raw		headerless texels (by elimination)
+1299	400	ci8		32x32 item/HUD icon
 1300	200	tlut		256 x rgba16 (by size)
-1301	400	raw		headerless texels (by elimination)
+1301	400	ci8		32x32 item/HUD icon
 1302	6D0	model		flags=0 vtx=13 n08=46 nodes=0 tex=1
 1303	200	tlut		256 x rgba16 (by size)
-1304	400	raw		headerless texels (by elimination)
+1304	400	ci8		32x32 item/HUD icon
 1305	700	model		flags=0 vtx=13 n08=46 nodes=0 tex=1
 1306	200	tlut		256 x rgba16 (by size)
-1307	400	raw		headerless texels (by elimination)
+1307	400	ci8		32x32 item/HUD icon
 1308	6A0	model		flags=0 vtx=13 n08=46 nodes=0 tex=1
 1309	200	tlut		256 x rgba16 (by size)
-1310	400	raw		headerless texels (by elimination)
+1310	400	ci8		32x32 item/HUD icon
 1311	6A0	model		flags=0 vtx=13 n08=46 nodes=0 tex=1
 1312	200	tlut		256 x rgba16 (by size)
-1313	400	raw		headerless texels (by elimination)
+1313	400	ci8		32x32 item/HUD icon
 1314	200	tlut		256 x rgba16 (by size)
-1315	400	raw		headerless texels (by elimination)
+1315	400	ci8		32x32 item/HUD icon
 1316	200	tlut		256 x rgba16 (by size)
-1317	400	raw		headerless texels (by elimination)
+1317	400	ci8		32x32 item/HUD icon
 1318	200	tlut		256 x rgba16 (by size)
-1319	400	raw		headerless texels (by elimination)
+1319	400	ci8		32x32 item/HUD icon
 1320	200	tlut		256 x rgba16 (by size)
-1321	400	raw		headerless texels (by elimination)
+1321	400	ci8		32x32 item/HUD icon
 1322	12B4	model		flags=0 vtx=21 n08=45 nodes=0 tex=1
 1323	200	tlut		256 x rgba16 (by size)
-1324	400	raw		headerless texels (by elimination)
+1324	400	ci8		32x32 item/HUD icon
 1325	B1C	model		flags=0 vtx=17 n08=37 nodes=0 tex=1
 1326	12B4	model		flags=0 vtx=21 n08=45 nodes=0 tex=1
 1327	200	tlut		256 x rgba16 (by size)
-1328	400	raw		headerless texels (by elimination)
+1328	400	ci8		32x32 item/HUD icon
 1329	200	tlut		256 x rgba16 (by size)
-1330	400	raw		headerless texels (by elimination)
+1330	400	ci8		32x32 item/HUD icon
 1331	200	tlut		256 x rgba16 (by size)
-1332	400	raw		headerless texels (by elimination)
+1332	400	ci8		32x32 item/HUD icon
 1333	B64	model		flags=0 vtx=21 n08=45 nodes=0 tex=1
 1334	200	tlut		256 x rgba16 (by size)
-1335	400	raw		headerless texels (by elimination)
+1335	400	ci8		32x32 item/HUD icon
 1336	1218	model		flags=0 vtx=15 n08=39 nodes=0 tex=1
 1337	200	tlut		256 x rgba16 (by size)
-1338	400	raw		headerless texels (by elimination)
+1338	400	ci8		32x32 item/HUD icon
 1339	1266	model		flags=0 vtx=18 n08=42 nodes=0 tex=1
 1340	200	tlut		256 x rgba16 (by size)
-1341	400	raw		headerless texels (by elimination)
+1341	400	ci8		32x32 item/HUD icon
 1342	200	tlut		256 x rgba16 (by size)
-1343	400	raw		headerless texels (by elimination)
+1343	400	ci8		32x32 item/HUD icon
 1344	856	model		flags=0 vtx=16 n08=71 nodes=0 tex=2
 1345	856	model		flags=0 vtx=16 n08=71 nodes=0 tex=2
 1346	9A6	model		flags=0 vtx=16 n08=71 nodes=0 tex=2
@@ -1350,24 +1350,24 @@ index	size	type	name	detail
 1348	976	model		flags=0 vtx=16 n08=71 nodes=0 tex=2
 1349	9A6	model		flags=0 vtx=16 n08=71 nodes=0 tex=2
 1350	200	tlut		256 x rgba16 (by size)
-1351	400	raw		headerless texels (by elimination)
+1351	400	ci8		32x32 item/HUD icon
 1352	11CA	model		flags=0 vtx=13 n08=35 nodes=0 tex=1
 1353	200	tlut		256 x rgba16 (by size)
-1354	12C00	raw		headerless texels (by elimination)
+1354	12C00	ci8		320x240 pause background
 1355	200	tlut		256 x rgba16 (by size)
-1356	400	raw		headerless texels (by elimination)
+1356	400	ci8		32x32 item/HUD icon
 1357	A3A	model		flags=0 vtx=12 n08=32 nodes=0 tex=1
 1358	200	tlut		256 x rgba16 (by size)
-1359	400	raw		headerless texels (by elimination)
+1359	400	ci8		32x32 item/HUD icon
 1360	706	model		flags=0 vtx=18 n08=38 nodes=0 tex=1
 1361	200	tlut		256 x rgba16 (by size)
-1362	400	raw		headerless texels (by elimination)
+1362	400	ci8		32x32 item/HUD icon
 1363	E84	model		flags=0 vtx=17 n08=95 nodes=0 tex=3
 1364	200	tlut		256 x rgba16 (by size)
-1365	400	raw		headerless texels (by elimination)
+1365	400	ci8		32x32 item/HUD icon
 1366	B52	model		flags=0 vtx=24 n08=124 nodes=0 tex=3
 1367	200	tlut		256 x rgba16 (by size)
-1368	400	raw		headerless texels (by elimination)
+1368	400	ci8		32x32 item/HUD icon
 1369	B62	model		flags=0 vtx=24 n08=124 nodes=0 tex=3
 1370	796	model		flags=0 vtx=24 n08=66 nodes=0 tex=2
 1371	786	model		flags=0 vtx=24 n08=66 nodes=0 tex=2
@@ -1376,49 +1376,49 @@ index	size	type	name	detail
 1374	7D6	model		flags=0 vtx=24 n08=66 nodes=0 tex=2
 1375	886	model		flags=0 vtx=24 n08=66 nodes=0 tex=2
 1376	200	tlut		256 x rgba16 (by size)
-1377	100	raw		headerless texels (by elimination)
+1377	100	ci8		16x16 pause icon
 1378	200	tlut		256 x rgba16 (by size)
-1379	100	raw		headerless texels (by elimination)
+1379	100	ci8		16x16 pause icon
 1380	200	tlut		256 x rgba16 (by size)
-1381	100	raw		headerless texels (by elimination)
+1381	100	ci8		16x16 pause icon
 1382	200	tlut		256 x rgba16 (by size)
-1383	100	raw		headerless texels (by elimination)
+1383	100	ci8		16x16 pause icon
 1384	200	tlut		256 x rgba16 (by size)
-1385	100	raw		headerless texels (by elimination)
+1385	100	ci8		16x16 pause icon
 1386	200	tlut		256 x rgba16 (by size)
-1387	100	raw		headerless texels (by elimination)
+1387	100	ci8		16x16 pause icon
 1388	200	tlut		256 x rgba16 (by size)
-1389	400	raw		headerless texels (by elimination)
+1389	400	ci8		32x32 item/HUD icon
 1390	B22	model		flags=0 vtx=24 n08=124 nodes=0 tex=3
 1391	200	tlut		256 x rgba16 (by size)
-1392	400	raw		headerless texels (by elimination)
+1392	400	ci8		32x32 item/HUD icon
 1393	A82	model		flags=0 vtx=24 n08=124 nodes=0 tex=3
 1394	BEE	model		flags=0 vtx=22 n08=42 nodes=0 tex=1
 1395	172C	model		flags=0 vtx=84 n08=162 nodes=0 tex=3
 1396	200	tlut		256 x rgba16 (by size)
-1397	400	raw		headerless texels (by elimination)
+1397	400	ci8		32x32 item/HUD icon
 1398	84E	model		flags=0 vtx=32 n08=50 nodes=0 tex=1
 1399	200	tlut		256 x rgba16 (by size)
-1400	400	raw		headerless texels (by elimination)
+1400	400	ci8		32x32 item/HUD icon
 1401	666	model		flags=0 vtx=9 n08=30 nodes=0 tex=1
 1402	200	tlut		256 x rgba16 (by size)
-1403	400	raw		headerless texels (by elimination)
+1403	400	ci8		32x32 item/HUD icon
 1404	606	model		flags=0 vtx=9 n08=30 nodes=0 tex=1
 1405	200	tlut		256 x rgba16 (by size)
-1406	400	raw		headerless texels (by elimination)
+1406	400	ci8		32x32 item/HUD icon
 1407	BB8	model		flags=0 vtx=22 n08=43 nodes=0 tex=1
 1408	200	tlut		256 x rgba16 (by size)
-1409	400	raw		headerless texels (by elimination)
+1409	400	ci8		32x32 item/HUD icon
 1410	14DC	model		flags=0 vtx=19 n08=93 nodes=0 tex=3
 1411	200	tlut		256 x rgba16 (by size)
-1412	400	raw		headerless texels (by elimination)
+1412	400	ci8		32x32 item/HUD icon
 1413	1792	model		flags=0 vtx=13 n08=65 nodes=0 tex=2
 1414	200	tlut		256 x rgba16 (by size)
-1415	400	raw		headerless texels (by elimination)
+1415	400	ci8		32x32 item/HUD icon
 1416	1172	model		flags=0 vtx=13 n08=65 nodes=0 tex=2
 1417	B50	image		24x30 rgba32 n0C=21
 1418	200	tlut		256 x rgba16 (by size)
-1419	2900	raw		headerless texels (by elimination)
+1419	2900	ci8		128x82 pause
 1420	FB50	model		flags=7 vtx=346 n08=1087 nodes=29 tex=29
 1421	FB68	model		flags=7 vtx=346 n08=1089 nodes=29 tex=29
 1422	95D	ska		n02=41 nodes=29
@@ -1432,7 +1432,7 @@ index	size	type	name	detail
 1430	2088	mojo	level labrinth	
 1431	5E50	texbank	level labrinth textures	count=16
 1432	200	tlut		256 x rgba16 (by size)
-1433	13380	raw		headerless texels (by elimination)
+1433	13380	ci8		328x240 background
 1434	5E6	model	object LBBLADEL	flags=0 vtx=10 n08=30 nodes=0 tex=1
 1435	5E6	model	object LBBLADER	flags=0 vtx=10 n08=30 nodes=0 tex=1
 1436	64E	model		flags=0 vtx=8 n08=41 nodes=0 tex=1
@@ -1457,28 +1457,28 @@ index	size	type	name	detail
 1455	210	image		16x16 rgba16 n0C=16
 1456	210	image		16x16 rgba16 n0C=16
 1457	4030	image		228x18 rgba32 n0C=224
-1458	1000	raw		headerless texels (by elimination)
+1458	1000	i8		64x64 (func_8001FB88)
 1459	2D6	ska		n02=61 nodes=23
 1460	29D	ska		n02=61 nodes=23
 1461	7436	model		flags=7 vtx=149 n08=659 nodes=23 tex=15
 1462	398	ska		n02=61 nodes=23
 1463	597	ska		n02=122 nodes=23
 1464	200	tlut		256 x rgba16 (by size)
-1465	1000	raw		headerless texels (by elimination)
+1465	1000	ci8		64x64 HUD
 1466	12BE	model		flags=0 vtx=40 n08=92 nodes=0 tex=2
 1467	9C8	model		flags=0 vtx=55 n08=65 nodes=0 tex=1
 1468	200	tlut		256 x rgba16 (by size)
-1469	126B0	raw		headerless texels (by elimination)
+1469	126B0	ci8		328x230 pause background
 1470	200	tlut		256 x rgba16 (by size)
-1471	880	raw		headerless texels (by elimination)
+1471	880	ci8		128x17 pause title, pal only
 1472	200	tlut		256 x rgba16 (by size)
-1473	880	raw		headerless texels (by elimination)
+1473	880	ci8		128x17 pause title, pal only
 1474	200	tlut		256 x rgba16 (by size)
-1475	880	raw		headerless texels (by elimination)
+1475	880	ci8		128x17 pause title, pal only
 1476	200	tlut		256 x rgba16 (by size)
-1477	880	raw		headerless texels (by elimination)
+1477	880	ci8		128x17 pause title, pal only
 1478	200	tlut		256 x rgba16 (by size)
-1479	880	raw		headerless texels (by elimination)
+1479	880	ci8		128x17 pause title, pal only
 1480	736	ska		n02=25 nodes=23
 1481	A52	ska		n02=45 nodes=23
 1482	A11	ska		n02=140 nodes=22
@@ -1496,21 +1496,21 @@ index	size	type	name	detail
 1494	7F4	ska		n02=33 nodes=23
 1495	291	ska		n02=37 nodes=23
 1496	200	tlut		256 x rgba16 (by size)
-1497	260	raw		headerless texels (by elimination)
+1497	260	ci8		32x19 pause icon
 1498	200	tlut		256 x rgba16 (by size)
-1499	260	raw		headerless texels (by elimination)
+1499	260	ci8		32x19 pause icon
 1500	200	tlut		256 x rgba16 (by size)
-1501	260	raw		headerless texels (by elimination)
+1501	260	ci8		32x19 pause icon
 1502	200	tlut		256 x rgba16 (by size)
-1503	260	raw		headerless texels (by elimination)
+1503	260	ci8		32x19 pause icon
 1504	200	tlut		256 x rgba16 (by size)
-1505	260	raw		headerless texels (by elimination)
+1505	260	ci8		32x19 pause icon
 1506	200	tlut		256 x rgba16 (by size)
-1507	260	raw		headerless texels (by elimination)
+1507	260	ci8		32x19 pause icon
 1508	200	tlut		256 x rgba16 (by size)
-1509	900	raw		headerless texels (by elimination)
+1509	900	ci8		64x36 pause tab
 1510	200	tlut		256 x rgba16 (by size)
-1511	900	raw		headerless texels (by elimination)
+1511	900	ci8		64x36 pause tab
 1512	504	ska		n02=33 nodes=23
 1513	3E3	ska		n02=25 nodes=23
 1514	3EA	ska		n02=25 nodes=23
@@ -1639,12 +1639,12 @@ index	size	type	name	detail
 1637	1938	mojo	level olympus	
 1638	27AE8	texbank	level olympus textures	count=88
 1639	200	tlut		256 x rgba16 (by size)
-1640	13380	raw		headerless texels (by elimination)
-1641	3CC0	raw		headerless texels (by elimination)
+1640	13380	ci8		328x240 background
+1641	3CC0	ci8		96x162 save menu
 1642	210	image		4x32 rgba32 n0C=2
 1643	410	image		16x16 rgba32 n0C=16
 1644	200	tlut		256 x rgba16 (by size)
-1645	800	raw		headerless texels (by elimination)
+1645	800	ci8		64x32 fade dissolve pattern
 1646	1048	mojo	level porticus	
 1647	16D78	texbank	level porticus textures	count=61
 1648	C4E	model		flags=0 vtx=17 n08=50 nodes=0 tex=1
@@ -1695,13 +1695,13 @@ index	size	type	name	detail
 1693	110	image		8x8 rgba32 n0C=8
 1694	17F0	model		flags=0 vtx=71 n08=140 nodes=0 tex=3
 1695	200	tlut		256 x rgba16 (by size)
-1696	880	raw		headerless texels (by elimination)
+1696	880	ci8		128x17 pause title, pal only
 1697	200	tlut		256 x rgba16 (by size)
-1698	880	raw		headerless texels (by elimination)
+1698	880	ci8		128x17 pause title, pal only
 1699	200	tlut		256 x rgba16 (by size)
-1700	880	raw		headerless texels (by elimination)
+1700	880	ci8		128x17 pause title, pal only
 1701	200	tlut		256 x rgba16 (by size)
-1702	880	raw		headerless texels (by elimination)
+1702	880	ci8		128x17 pause title, pal only
 1703	1968	model		flags=0 vtx=48 n08=126 nodes=0 tex=3
 1704	E0	model	object RD'DON30	flags=0 vtx=4 n08=23 nodes=0 tex=1
 1705	E0	model	object RD'DON31	flags=0 vtx=4 n08=23 nodes=0 tex=1
@@ -1852,59 +1852,59 @@ index	size	type	name	detail
 1850	424	ska		n02=31 nodes=22
 1851	D5CA	model		flags=7 vtx=268 n08=938 nodes=22 tex=26
 1852	200	tlut		256 x rgba16 (by size)
-1853	21C0	raw		headerless texels (by elimination)
+1853	21C0	ci8		96x90 save slot picture
 1854	200	tlut		256 x rgba16 (by size)
-1855	21C0	raw		headerless texels (by elimination)
+1855	21C0	ci8		96x90 save slot picture
 1856	200	tlut		256 x rgba16 (by size)
-1857	21C0	raw		headerless texels (by elimination)
+1857	21C0	ci8		96x90 save slot picture
 1858	200	tlut		256 x rgba16 (by size)
-1859	21C0	raw		headerless texels (by elimination)
+1859	21C0	ci8		96x90 save slot picture
 1860	200	tlut		256 x rgba16 (by size)
-1861	21C0	raw		headerless texels (by elimination)
+1861	21C0	ci8		96x90 save slot picture
 1862	200	tlut		256 x rgba16 (by size)
-1863	21C0	raw		headerless texels (by elimination)
+1863	21C0	ci8		96x90 save slot picture
 1864	200	tlut		256 x rgba16 (by size)
-1865	21C0	raw		headerless texels (by elimination)
-1866	99C0	raw		headerless texels (by elimination)
-1867	99C0	raw		headerless texels (by elimination)
-1868	99C0	raw		headerless texels (by elimination)
-1869	99C0	raw		headerless texels (by elimination)
-1870	99C0	raw		headerless texels (by elimination)
-1871	99C0	raw		headerless texels (by elimination)
-1872	99C0	raw		headerless texels (by elimination)
-1873	99C0	raw		headerless texels (by elimination)
-1874	99C0	raw		headerless texels (by elimination)
-1875	99C0	raw		headerless texels (by elimination)
-1876	99C0	raw		headerless texels (by elimination)
-1877	99C0	raw		headerless texels (by elimination)
-1878	99C0	raw		headerless texels (by elimination)
-1879	50	ska_le		n02=9 nodes=31 (little-endian)
-1880	99C0	raw		headerless texels (by elimination)
-1881	99C0	raw		headerless texels (by elimination)
-1882	99C0	raw		headerless texels (by elimination)
-1883	99C0	raw		headerless texels (by elimination)
-1884	99C0	raw		headerless texels (by elimination)
-1885	99C0	raw		headerless texels (by elimination)
-1886	99C0	raw		headerless texels (by elimination)
-1887	99C0	raw		headerless texels (by elimination)
-1888	99C0	raw		headerless texels (by elimination)
-1889	99C0	raw		headerless texels (by elimination)
-1890	99C0	raw		headerless texels (by elimination)
-1891	99C0	raw		headerless texels (by elimination)
-1892	99C0	raw		headerless texels (by elimination)
-1893	99C0	raw		headerless texels (by elimination)
-1894	99C0	raw		headerless texels (by elimination)
-1895	99C0	raw		headerless texels (by elimination)
-1896	99C0	raw		headerless texels (by elimination)
-1897	99C0	raw		headerless texels (by elimination)
-1898	99C0	raw		headerless texels (by elimination)
-1899	99C0	raw		headerless texels (by elimination)
-1900	99C0	raw		headerless texels (by elimination)
-1901	99C0	raw		headerless texels (by elimination)
-1902	99C0	raw		headerless texels (by elimination)
-1903	99C0	raw		headerless texels (by elimination)
-1904	99C0	raw		headerless texels (by elimination)
-1905	99C0	raw		headerless texels (by elimination)
+1865	21C0	ci8		96x90 save slot picture
+1866	99C0	ci8	story picture 1	328x120 story picture
+1867	99C0	ci8	story picture 2	328x120 story picture
+1868	99C0	ci8	story picture 3	328x120 story picture
+1869	99C0	ci8	story picture 4	328x120 story picture
+1870	99C0	ci8	story picture 5	328x120 story picture
+1871	99C0	ci8	story picture 6	328x120 story picture
+1872	99C0	ci8	story picture 7	328x120 story picture
+1873	99C0	ci8	story picture 8	328x120 story picture
+1874	99C0	ci8	story picture 9	328x120 story picture
+1875	99C0	ci8	story picture 10	328x120 story picture
+1876	99C0	ci8	story picture 11	328x120 story picture
+1877	99C0	ci8	story picture 12	328x120 story picture
+1878	99C0	ci8	story picture 13	328x120 story picture
+1879	50	ska_le	story picture 14	n02=9 nodes=31 (little-endian)
+1880	99C0	ci8	story picture 15	328x120 story picture
+1881	99C0	ci8	story picture 16	328x120 story picture
+1882	99C0	ci8	story picture 17	328x120 story picture
+1883	99C0	ci8	story picture 18	328x120 story picture
+1884	99C0	ci8	story picture 19	328x120 story picture
+1885	99C0	ci8	story picture 20	328x120 story picture
+1886	99C0	ci8	story picture 21	328x120 story picture
+1887	99C0	ci8	story picture 22	328x120 story picture
+1888	99C0	ci8	story picture 23	328x120 story picture
+1889	99C0	ci8	story picture 24	328x120 story picture
+1890	99C0	ci8	story picture 25	328x120 story picture
+1891	99C0	ci8	story picture 26	328x120 story picture
+1892	99C0	ci8	story picture 27	328x120 story picture
+1893	99C0	ci8	story picture 28	328x120 story picture
+1894	99C0	ci8	story picture 29	328x120 story picture
+1895	99C0	ci8	story picture 30	328x120 story picture
+1896	99C0	ci8	story picture 31	328x120 story picture
+1897	99C0	ci8	story picture 32	328x120 story picture
+1898	99C0	ci8	story picture 33	328x120 story picture
+1899	99C0	ci8	story picture 34	328x120 story picture
+1900	99C0	ci8	story picture 35	328x120 story picture
+1901	99C0	ci8	story picture 36	328x120 story picture
+1902	99C0	ci8	story picture 37	328x120 story picture
+1903	99C0	ci8	story picture 38	328x120 story picture
+1904	99C0	ci8	story picture 39	328x120 story picture
+1905	99C0	ci8	story picture 40	328x120 story picture
 1906	49CA	model		flags=5 vtx=146 n08=422 nodes=16 tex=10
 1907	10D	ska		n02=31 nodes=16
 1908	70A	ska		n02=180 nodes=16
@@ -1913,14 +1913,14 @@ index	size	type	name	detail
 1911	CD4	mojo	level seapath	
 1912	5F70	texbank	level seapath textures	count=16
 1913	200	tlut		256 x rgba16 (by size)
-1914	A20	raw		headerless texels (by elimination)
-1915	A20	raw		headerless texels (by elimination)
-1916	A20	raw		headerless texels (by elimination)
-1917	A20	raw		headerless texels (by elimination)
-1918	A20	raw		headerless texels (by elimination)
-1919	A20	raw		headerless texels (by elimination)
-1920	A20	raw		headerless texels (by elimination)
-1921	100	raw		headerless texels (by elimination)
+1914	A20	ci8		144x18 file select title
+1915	A20	ci8		144x18 file select title
+1916	A20	ci8		144x18 file select title
+1917	A20	ci8		144x18 file select title
+1918	A20	ci8		144x18 file select title
+1919	A20	ci8		144x18 file select title
+1920	A20	ci8		144x18 file select title
+1921	100	i8		16x16 (func_80044E80)
 1922	487	ska		n02=45 nodes=13
 1923	4D0	strings		WARNING
 1924	5C1	strings		MISE EN GARDE
@@ -1960,7 +1960,7 @@ index	size	type	name	detail
 1958	390	image		16x14 rgba32 n0C=14
 1959	5C0	image		28x26 rgba16 n0C=26
 1960	390	image		16x14 rgba32 n0C=14
-1961	5300	raw		headerless texels (by elimination)
+1961	5300	ci8		256x83 dialog box
 1962	200	tlut		256 x rgba16 (by size)
 1963	506	model		flags=0 vtx=26 n08=70 nodes=0 tex=1
 1964	1010	image		32x32 rgba32 n0C=32
@@ -1997,13 +1997,13 @@ index	size	type	name	detail
 1995	1BA	model		flags=0 vtx=12 n08=32 nodes=0 tex=1
 1996	10F0	image		108x10 rgba32 n0C=102
 1997	200	tlut		256 x rgba16 (by size)
-1998	21C0	raw		headerless texels (by elimination)
-1999	21C0	raw		headerless texels (by elimination)
-2000	21C0	raw		headerless texels (by elimination)
-2001	21C0	raw		headerless texels (by elimination)
-2002	21C0	raw		headerless texels (by elimination)
-2003	21C0	raw		headerless texels (by elimination)
-2004	21C0	raw		headerless texels (by elimination)
+1998	21C0	ci8		96x90 save slot picture
+1999	21C0	ci8		96x90 save slot picture
+2000	21C0	ci8		96x90 save slot picture
+2001	21C0	ci8		96x90 save slot picture
+2002	21C0	ci8		96x90 save slot picture
+2003	21C0	ci8		96x90 save slot picture
+2004	21C0	ci8		96x90 save slot picture
 2005	2942	model		flags=5 vtx=145 n08=423 nodes=9 tex=2
 2006	3D5	ska		n02=71 nodes=9
 2007	6BA	model	object STONE1	flags=0 vtx=12 n08=32 nodes=0 tex=1
@@ -2081,9 +2081,9 @@ index	size	type	name	detail
 2079	30	mojo	level titlelev	
 2080	4	texbank	level titlelev textures	count=0
 2081	200	tlut		256 x rgba16 (by size)
-2082	13000	raw		headerless texels (by elimination)
+2082	13000	ci8		512x152 scrolling title panorama
 2083	BF1	ska		n02=81 nodes=29
-2084	2820	raw		headerless texels (by elimination)
+2084	2820	ci8		96x107 save menu
 2085	1E48	mojo	level traycus	
 2086	1DB20	texbank	level traycus textures	count=72
 2087	F5C	model	object TRAYCUS2	flags=0 vtx=175 n08=142 nodes=0 tex=2
@@ -2124,8 +2124,8 @@ index	size	type	name	detail
 2122	7F2	ska		n02=121 nodes=21
 2123	CC	model	object VINECLIM	flags=0 vtx=3 n08=23 nodes=0 tex=1
 2124	200	tlut		256 x rgba16 (by size)
-2125	12C00	raw		headerless texels (by elimination)
-2126	170	raw		headerless texels (by elimination)
+2125	12C00	ci8		320x240 pause background
+2126	170	tab_le		little-endian: magic 0x1234, version 1, GUID, 16-byte records (unreferenced)
 2127	CC	model	object WARP	flags=0 vtx=3 n08=23 nodes=0 tex=1
 2128	122E	model		flags=0 vtx=23 n08=28 nodes=0 tex=1
 2129	13BE	model		flags=0 vtx=40 n08=41 nodes=0 tex=1

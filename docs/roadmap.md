@@ -24,9 +24,10 @@ readable C, then byte-matching C. Every step keeps all four versions building by
 - [x] resource archive format, size field, terminator, cross-version diff (`tools/rsc.py`)
 - [x] audio: four libmus banks + 18 sequences located from code/data, split per piece
 - [x] decode resource types (`docs/resources.md`, `tools/rsc.py types`): models, SKA animations,
-  MOJO levels, texture banks, dialog, images, TLUTs; `bankN_tbl` = libmus fx banks
+  MOJO levels, texture banks, dialog, images, TLUTs; `bankN_tbl` = libmus fx banks; headerless
+  CI8/I8 images with dimensions and consumers, `strings` consumers
 - [ ] p1999's extra banks: nine single-sample banks located and described, content and purpose
-  unknown (no code references); consumers of the `raw`/`strings` resources not traced
+  unknown (no code references)
 - [x] map `.rodata`/`.data`/`.bss` labels across versions (`tools/data_map.py`): all 3,707 us
   labels named once in the atlas; 3,701–3,707 paired per version, version-only labels tagged
   (`D_pal_…`); every data label in every version now comes from the atlas
