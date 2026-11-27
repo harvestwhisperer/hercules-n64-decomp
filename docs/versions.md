@@ -5,16 +5,18 @@
 | `us` | `baserom.z64` | `5c3c4345be505763fc51a9e3713f5787e4044646` | US retail (`NHCE`), 16 MB |
 | `p1999` | `prototype-1999.z64` | `be4b9ea4c81b1555d1099fb4815409e56d09368e` | prototype dump labelled 1999, 32 MB |
 | `p2000` | `prototype-2000.z64` | `f00eca97139ba1df4b1ca97c69e2cd5c6960f4a3` | prototype dump labelled 2000, 24 MB; header name/ID blank |
+| `pal` | `baserom-pal.z64` | `d2e26f4aecf488f87e1ab36395280385b060d229` | Europe retail (`NHCP`), 16 MB |
 
 The year labels come from the dump file names; no build date strings exist in any ROM.
 
 ## How they relate
 
-| | code (1505 functions) | resource archive | audio (4 shared banks) |
+| | code (1480 functions in us) | resource archive | audio (4 shared banks) |
 |---|---|---|---|
 | p2000 | +4 functions with extra code (+0x130 `.text`), +0x10 `.rodata` | 2,195 resources, identical to p1999 | identical |
 | p1999 | identical to us except 16 resource-ID immediates | 2,195 resources | identical, plus ~12 MB of extra banks |
 | us | — | 2,197: two inserted at 2006–2007, IDs ≥ 2006 renumbered, 5 edited | identical |
+| pal | 2 functions added, 22 changed, 57 immediates-only; `spsetpc` linked earlier | 2,165: 1,977 identical in order, 108 replaced, 9 removed, 1 inserted | identical (−0xE220) |
 
 **p1999 vs us** — same main-segment layout to the byte; no function added, dropped or changed
 except 16 that load resource IDs ≥ 2006 (2 lower in p1999). `.rodata` is identical; `.data`
@@ -32,6 +34,13 @@ The resource archive and audio banks are byte-identical to p1999's. Header name/
 as retail's), p1999 carries nine more `N64 PtrTablesV2` banks up to `0x1C1A720`. Neither p2000 nor
 retail has them, so they don't fit a simple timeline; possibly content dropped for the 16 MB
 retail cart.
+
+**pal vs us** — European release built from the retail code base: `.rodata` +0x80 and
+`.text` +0x620 by the end of game code; everything after is shifted by exactly +0x620. Two
+PAL-only functions, one of which prints "This game is not designed / for use on this system."
+(region lockout); changes in the boot path starting at `func_80018850` (the entry stub's C
+entry) and in 20 more game functions. Library code is identical except that `spsetpc` is
+linked before `sptask` instead of after `spsetstat` — link order can differ between builds.
 
 **Working chronology hypothesis: p2000 → p1999 → us.** Code was removed between p2000 and
 p1999 (p1999 = retail code), and resources were added between p1999 and retail (p2000 = p1999

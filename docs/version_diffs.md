@@ -7,10 +7,12 @@ Names are atlas names (retail-based placeholders until identified).
 
 | | functions | identical | immediates only | changed | added / dropped |
 |---|---|---|---|---|---|
-| p1999 vs us | 1505 / 1505 | 1489 | 16 | 0 | 0 / 0 |
-| p2000 vs us | 1505 / 1505 | 1484 | 17 | 4 | 0 / 0 |
+| p1999 vs us | 1480 / 1480 | 1464 | 16 | 0 | 0 / 0 |
+| p2000 vs us | 1480 / 1480 | 1459 | 17 | 4 | 0 / 0 |
+| pal vs us | 1480 / 1482 | 1400 | 57 | 22 | 2 / 0 (+1 moved) |
 
-No function or TU was added or dropped between any two versions; the function order is identical.
+The prototypes add or drop nothing and keep the same order. PAL adds two functions and links
+libultra's `spsetpc` at a different position (see below).
 
 ## Resource IDs (p1999, p2000 → us)
 
@@ -57,3 +59,21 @@ attributed).
 
 - `func_8000913C` (libsn, hand-written asm) embeds a jump table in `.text`; its absolute entries
   differ only by the +0x10 layout shift.
+
+## PAL (pal vs us)
+
+Reproduce with `tools/version_map.py pal` (`research/version_map/us_pal.tsv`) and
+`tools/rsc.py diff us pal`.
+
+- PAL-only: `func_pal_8002A08C` (prints "This game is not designed / for use on this system.",
+  a region-lockout screen) and `func_pal_8002A0F8`.
+- Changed (22): boot path `func_80018850`, `func_800188EC`, `func_80018A34`, `func_80018ADC`;
+  `func_8000AA30`, `func_800269B8`, `func_800289F0`, `func_8003A580`, `func_8003A6F4`,
+  `func_8003B684`, `func_8005B134`, `func_800633E4`, `func_80063688`, `func_8006580C`,
+  `func_8006F578`; a cluster `func_80076CC8`–`func_80079A88` (7 functions, mostly larger in PAL).
+  Not yet characterized.
+- Immediates only (57): not yet characterized (resource IDs differ after the archive changes).
+- Link order: libultra `spsetpc.o` sits before `sptask.o` (us: after `spsetstat.o`).
+- Resource archive: 2,165 resources vs 2,197; 1,977 identical in order, 108 replaced,
+  9 removed (several with type heads `0xx6c02`), 1 inserted.
+- Audio: the four banks and 18 sequences are byte-identical, at −0xE220.

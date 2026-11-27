@@ -6,6 +6,7 @@
     atlas.py show <name|0xADDR>      print atlas rows matching a name or address (any version)
     atlas.py rename OLD NEW "why"    rename in symbols.csv, journal it, rewrite src/include/docs
     atlas.py reconcile               re-apply every journaled rename to the tree (idempotent)
+    atlas.py tus [--fix]             check tus.csv .text ranges against every splat config (--fix fills blanks)
 
 See atlas/README.md for the protocol.
 """
@@ -24,11 +25,13 @@ TUS = ATLAS / "tus.csv"
 RENAMES = ATLAS / "renames.csv"
 HEADERS = ATLAS / "include"
 
-VERSIONS = ["us", "p1999", "p2000"]
+VERSIONS = ["us", "p1999", "p2000", "pal"]
 SYM_FIELDS = ["name", "kind", *VERSIONS, "size", "tu", "status", "notes"]
 KINDS = {"func", "data", "rodata", "bss"}
 STATUSES = {"lib", "named", "auto"}
 REN_FIELDS = ["date", "old", "new", "reason"]
+TU_FIELDS = ["tu", "category", *VERSIONS, "status", "notes"]
+CODE_TYPES = {"asm", "c", "hasm", "textbin"}
 
 # Trees that rename/reconcile rewrite. asm/ and build/ are regenerated, never edited.
 REWRITE_DIRS = ["src", "atlas/include", "include", "docs", "research"]
@@ -149,6 +152,19 @@ def cmd_lint() -> int:
         if have != n:
             errs.append(f"{p.relative_to(ROOT)} stale ({have} vs {n} atlas rows; run atlas.py gen)")
 
+    # TU registry must agree with the splat configs.
+    for ver in VERSIONS:
+        cfg = config_text_ranges(ver)
+        for r in read_csv(TUS, TU_FIELDS):
+            if r[ver] and r["tu"] in cfg and r[ver] != cfg[r["tu"]]:
+                errs.append(f"tus.csv: {r['tu']} {ver} {r[ver]} != config {cfg[r['tu']]} (atlas.py tus)")
+            elif r["tu"] in cfg and not r[ver]:
+                errs.append(f"tus.csv: {r['tu']} {ver} blank but config has {cfg[r['tu']]} (atlas.py tus --fix)")
+        known = {r["tu"] for r in read_csv(TUS, TU_FIELDS)}
+        for tu in cfg:
+            if tu not in known:
+                errs.append(f"tus.csv: config/{ver} TU {tu} missing from tus.csv")
+
     for w in warns:
         print("warn:", w)
     for e in errs:
@@ -229,6 +245,55 @@ def cmd_reconcile() -> int:
     return 0
 
 
+# ------------------------------------------------------------------------------ tus
+SUBSEG = re.compile(r"^\s+- \[0x([0-9A-Fa-f]+),\s*(\w+)(?:,\s*([\w/.]+))?")
+
+
+def config_text_ranges(ver: str) -> dict[str, str]:
+    """TU id -> 'START-END' (.text ROM range) from config/<ver>/splat.<ver>.yaml code subsegments."""
+    subs = []
+    for ln in (ROOT / "config" / ver / f"splat.{ver}.yaml").read_text().splitlines():
+        m = SUBSEG.match(ln)
+        if m:
+            subs.append((int(m.group(1), 16), m.group(2), m.group(3)))
+    out = {}
+    for i, (start, typ, name) in enumerate(subs):
+        if typ in CODE_TYPES and name and i + 1 < len(subs):
+            out[name] = f"{start:X}-{subs[i + 1][0]:X}"
+    return out
+
+
+def cmd_tus(fix: bool) -> int:
+    rows = read_csv(TUS, TU_FIELDS)
+    by_tu = {r["tu"]: r for r in rows}
+    problems = filled = 0
+    for ver in VERSIONS:
+        cfg = config_text_ranges(ver)
+        for tu, rng in cfg.items():
+            r = by_tu.get(tu)
+            if r is None:
+                print(f"{ver}: {tu} ({rng}) in config but not in tus.csv")
+                problems += 1
+            elif not r[ver]:
+                if fix:
+                    r[ver] = rng
+                    filled += 1
+                else:
+                    print(f"{ver}: {tu} blank in tus.csv; config says {rng}")
+                    problems += 1
+            elif r[ver] != rng:
+                print(f"{ver}: {tu} tus.csv {r[ver]} != config {rng}")
+                problems += 1
+        for r in rows:
+            if r[ver] and r["tu"] not in cfg:
+                print(f"{ver}: {r['tu']} has range {r[ver]} in tus.csv but no code subsegment in config")
+                problems += 1
+    if fix:
+        write_csv(TUS, TU_FIELDS, rows)
+    print(f"tus: {problems} problem(s){f', {filled} range(s) filled' if fix else ''}")
+    return 1 if problems else 0
+
+
 def main(argv: list[str]) -> int:
     if len(argv) < 2:
         print(__doc__)
@@ -244,6 +309,8 @@ def main(argv: list[str]) -> int:
         return cmd_rename(argv[2], argv[3], argv[4])
     if cmd == "reconcile":
         return cmd_reconcile()
+    if cmd == "tus":
+        return cmd_tus("--fix" in argv)
     print(__doc__)
     return 2
 

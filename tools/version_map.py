@@ -16,11 +16,15 @@ Matching, in order:
        same      masked bytes identical
        imm       same instructions, only immediates differ (e.g. resource IDs)
        changed   instruction sequence differs (similarity given)
+       moved     identical masked bytes but out of order relative to neighbours (link-order change)
      unpaired functions are reported as only-in-<ref> / only-in-<other>.
 
 --apply adds a row (status auto, placeholder name per atlas/README.md) for every function not yet
 in the atlas, and fills addresses for paired functions. Existing names and other columns are kept;
 an existing, different address in <other>'s column is reported and left alone.
+--paired-only (with --apply) records only pairs classified same/imm and adds no rows for unpaired
+functions. Use it for a first pass on a newly added version: regenerate symbols, re-split, re-run,
+so both versions are split at the same function starts before unpaired functions are believed.
 """
 from __future__ import annotations
 
@@ -164,7 +168,16 @@ def match(ref: list[Func], oth: list[Func], min_ratio: float) -> list[tuple[Func
             result += [(None, b, "only-other", 0.0) for b in ob]
         if i1 < len(ref):
             result.append((ref[i1], oth[j1], "same", 1.0))
-    return result
+    # out-of-order pass: leftovers with identical masked bytes moved relative to their neighbours
+    lo_ref = {i: r for i, r in enumerate(result) if r[2] == "only-ref"}
+    lo_oth = {r[1].key(): i for i, r in enumerate(result) if r[2] == "only-other"}
+    drop = set()
+    for i, (a, _, _, _) in lo_ref.items():
+        j = lo_oth.pop(a.key(), None)
+        if j is not None:
+            result[i] = (a, result[j][1], "moved", 1.0)
+            drop.add(j)
+    return [r for k, r in enumerate(result) if k not in drop]
 
 
 def classify(a: Func, b: Func) -> str:
@@ -179,11 +192,13 @@ def placeholder(f: Func, ref: str) -> str:
     return f"func_{f.vram:08X}" if f.ver == ref or ref == "us" and f.ver == "us" else f"func_{f.ver}_{f.vram:08X}"
 
 
-def apply(rows_map, ref: str, other: str) -> None:
+def apply(rows_map, ref: str, other: str, paired_only: bool = False) -> None:
     rows = atlas.read_csv(atlas.SYMBOLS, atlas.SYM_FIELDS)
     by_addr = {(v, int(r[v], 16)): r for r in rows for v in atlas.VERSIONS if r[v]}
     added = filled = conflicts = 0
     for a, b, kind, _ in rows_map:
+        if paired_only and kind not in ("same", "imm", "moved"):
+            continue
         ra = by_addr.get((ref, a.vram)) if a else None
         rb = by_addr.get((other, b.vram)) if b else None
         if a and b:
@@ -227,6 +242,7 @@ def main() -> int:
     ap.add_argument("--ref", default="us", choices=atlas.VERSIONS)
     ap.add_argument("--min-ratio", type=float, default=0.6)
     ap.add_argument("--apply", action="store_true")
+    ap.add_argument("--paired-only", action="store_true")
     a = ap.parse_args()
 
     ref, oth = parse_asm(a.ref), parse_asm(a.other)
@@ -252,7 +268,7 @@ def main() -> int:
     print("address deltas (count):", ", ".join(f"{d:+#x}:{n}" for d, n in sorted(deltas.items())))
     print(f"wrote {out.relative_to(ROOT)}")
     if a.apply:
-        apply(res, a.ref, a.other)
+        apply(res, a.ref, a.other, a.paired_only)
     return 0
 
 

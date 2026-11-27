@@ -1,0 +1,190 @@
+vram	symbol	section	strings	functions	files
+80000534	D_80000534	rodata	Unknown player type:%d\n	func_80009F54	game.s
+80000594	D_80000594	rodata	_gamefile_ size:%d  Must add (%d) bytes to pad[]\n		
+800005E8	D_800005E8	rodata	Time Left: 	func_8000AA30	game.s
+800006A4	D_800006A4	rodata	Unknown player idx free:%d\n	func_8000C1B4	game.s
+800006C0	D_800006C0	rodata	Unknown player idx set:%d\n	func_8000C1B4	game.s
+800008C4	D_800008C4	rodata	DLROOM_%d_%d	func_8000E5E8	game.s
+800008D4	D_800008D4	rodata	DLV%s_%d	func_8000E5E8	game.s
+800008E0	D_800008E0	rodata	DLCHEST_%s_%d	func_8000E5E8	game.s
+80000BF0	D_80000BF0	rodata	!!!!! WARNING !!!!!  USING TOO MANY VERTICIES\n	func_80011070	game.s
+80000C20	D_80000C20	rodata	Dynamic Vertex stack overrun stack=%d max=%d %s %d\n	func_800110C4	game.s
+80000C54	D_80000C54	rodata	D:/Dev/Hercules/MEMORY.c	func_800110C4	game.s
+80000C70	D_80000C70	rodata	rot_num overflow: %d\n	func_800111A8	game.s
+80000E5C	D_80000E5C	rodata	DrawTrailEffect() no more vtxs. Used:(%d)\n	func_800138C4	game.s
+80000EB8	D_80000EB8	rodata	DrawScreenGourQuad() no more vtxs. Used:(%d)\n	func_80015630	game.s
+80000EE8	D_80000EE8	rodata	Draw3DSprite() no more vtxs. Used:(%d)\n	func_80015B9C	game.s
+80000F2C	D_80000F2C	rodata	DrawGourBall() no more vtxs. Used:(%d)\n	func_800164B8	game.s
+80000FE0	D_80000FE0	rodata	last object used.\n	func_80017F50	game.s
+80000FF4	D_80000FF4	rodata	find_hole:no more OBJECTS\n	func_80017F50	game.s
+80001010	D_80001010	rodata	find_hole_after:no more OBJECTS\n	func_80018050	game.s
+80001044	D_80001044	rodata	CODE TOO BIG	func_80018ADC	game.s
+80001074	D_80001074	rodata	bad mempak command id:%d\n	func_80018F80	game.s
+80001274	D_80001274	rodata	\n\n%s\n\n	func_8001A414	game.s
+80001290	D_80001290	rodata	NULL guid(%d) %s %d	func_8001AF54	game.s
+800012A4	D_800012A4	rodata	D:/Dev/Hercules/RESOURCE.c	func_8001AF54	game.s
+80001304	D_80001304	rodata	Sector out of range:%d\n	func_8001B4E4	game.s
+8000131C	D_8000131C	rodata	wrong rsp vers. Need:%d Is:%d\n	func_8001B5A4	game.s
+8000133C	D_8000133C	rodata	Sector[%d] pt %d not found!\n	func_8001B5A4	game.s
+80001410	D_80001410	rodata	unaligned calloc !!!	func_8001CA90	game.s
+80001428	D_80001428	rodata	zero calloc !!!	func_8001CA90	game.s
+80001438	D_80001438	rodata	unaligned malloc !!!	func_8001CB14	game.s
+80001450	D_80001450	rodata	zero malloc !!!	func_8001CB14	game.s
+80001460	D_80001460	rodata	OUT OF MEMORY !!!	func_8001CB74	game.s
+80001474	D_80001474	rodata	OLD LENGTH TOO SMALL	func_8001CE8C	game.s
+80001490	D_80001490	rodata	(%d):Too many files in .RSC num=%d max set=%d\n	func_8001CFF0	game.s
+800014C4	D_800014C4	rodata	file exists	func_8001DC44	game.s
+800014D0	D_800014D0	rodata	HERCULES	func_8001DF84	game.s
+800014DC	D_800014DC	rodata	Bad KillPak command:%d\n	func_8001E6CC	game.s
+80001510	D_80001510	rodata	Bad fontid:%d\n	func_8001F0A0	game.s
+80001528	D_80001528	rodata	Draw3DSpriteTex32x32x32Max() no more vtxs. Used:(%d)\n	func_800221C4	game.s
+800018B0	D_800018B0	rodata	********	func_800294A8	game.s
+800018BC	D_800018BC	rodata	hercdatafile44	func_80029990	game.s
+800018EC	D_800018EC	rodata	This game is not designed	func_pal_8002A08C	game.s
+80001908	D_80001908	rodata	for use on this system.	func_pal_8002A08C	game.s
+80001944	D_80001944	rodata	Unknown camera target obj99\n	func_8002A440	game.s
+80001964	D_80001964	rodata	Unknown camera target object!\n	func_8002A440	game.s
+80001AC0	D_80001AC0	rodata	couldn't find sector.id:%d\n	func_8002D18C	game.s
+80001ADC	D_80001ADC	rodata	ModifyCamera idx out of range:%d\n	func_8002D22C	game.s
+80001F6C	D_80001F6C	rodata	ObjectisInSector(): Couldn't find sector id:%d\n	func_800327F8	game.s
+80001FBC	D_80001FBC	rodata	%d Dinars	func_80032FB8	game.s
+80001FD4	D_80001FD4	rodata	+100 Health	func_80032FB8	game.s
+80001FE0	D_80001FE0	rodata	+200 Health	func_80032FB8	game.s
+80001FF0	D_80001FF0	rodata	 Health	func_800090EC	game.s
+80001FF8	D_80001FF8	rodata	+450 Health	func_80032FB8	game.s
+80002004	D_80002004	rodata	Silver Key	func_80032FB8	game.s
+80002010	D_80002010	rodata	DLKEY	func_80032FB8	game.s
+80002018	D_80002018	rodata	Earth Potion	func_80032FB8	game.s
+80002028	D_80002028	rodata	Fire Potion	func_80032FB8	game.s
+80002034	D_80002034	rodata	Lightning Potion	func_80032FB8	game.s
+80002048	D_80002048	rodata	Ice Potion	func_80032FB8	game.s
+8000232C	D_8000232C	rodata	DLCHER_START	func_80037714	game.s
+8000233C	D_8000233C	rodata	DLCHER_GRAB	func_80037714	game.s
+80002348	D_80002348	rodata	DLCHER_METER	func_80037714	game.s
+80002358	D_80002358	rodata	DLCHER_DROP_ROCK	func_80037714	game.s
+8000236C	D_8000236C	rodata	DLCHER_SMALL_ROCK	func_80037714	game.s
+80002380	D_80002380	rodata	DLCHER_LIFT	func_80037714	game.s
+8000238C	D_8000238C	rodata	DLCHER_THROW	func_80037714	game.s
+8000239C	D_8000239C	rodata	DLCHER_ROCKS_DONE	func_80037714	game.s
+800023B0	D_800023B0	rodata	DLCHER_KICK	func_80037714	game.s
+800023BC	D_800023BC	rodata	DLCHER_LADDER	func_80037714	game.s
+800023CC	D_800023CC	rodata	DLCHER_POINT5	func_80037714	game.s
+800023DC	D_800023DC	rodata	DLCHER_POINT6	func_80037714	game.s
+800023EC	D_800023EC	rodata	DLCHER_DUMMY1	func_80037714	game.s
+800023FC	D_800023FC	rodata	DLCHER_DUMMY2	func_80037714	game.s
+8000240C	D_8000240C	rodata	DLCHER_DUMMY_GRAB	func_80037714	game.s
+80002420	D_80002420	rodata	DLCHER_DUMMY_THROW	func_80037714	game.s
+80002434	D_80002434	rodata	DLCHER_DUMMY_THROW_DONE	func_80037714	game.s
+8000244C	D_8000244C	rodata	DLCHER_POINT8	func_80037714	game.s
+8000245C	D_8000245C	rodata	DLCHER_SUCCEED	func_80037714	game.s
+8000246C	D_8000246C	rodata	DLCHER_FAIL	func_80037714	game.s
+800024BC	D_800024BC	rodata	DLFORES_SWITCH1	func_80038520	game.s
+800024CC	D_800024CC	rodata	DLFORES_SWITCH2	func_80038520	game.s
+800024DC	D_800024DC	rodata	DLHIND_MNEMLAIR_READ	func_800388F4	game.s
+8000258C	D_8000258C	rodata	Unknown FE state:%d\n	func_8003A580	game.s
+80002630	D_80002630	rodata	unknown level (%d) in gamefile[%d]\n	func_8003B684	game.s
+800026E0	D_800026E0	rodata	unknown demo state:%d\n	func_8003C820	game.s
+8000270C	D_8000270C	rodata	DLSTR07_START | DLSTR06_START | DLSTR05_START | DLSTR04_START | DLSTR03_START | DLSTR02_START | DLSTR01_START | DLSTR00_START		
+80002798	D_80002798	rodata	Bad story command:%d\n	func_8003D298	game.s
+800027D0	D_800027D0	rodata	below 0x%x	func_8003D660	game.s
+800027DC	D_800027DC	rodata	above 0x%x	func_8003D660	game.s
+800027E8	D_800027E8	rodata	Too many shadows. Max %d\n	func_8003D700	game.s
+80002B6C	D_80002B6C	rodata	BAD RSP COMMAND2	func_80040184	game.s
+80002B9C	D_80002B9C	rodata	version=%x\n | flags=%d\n | #vtxs=%d\n | #dls=%d\n | #textures=%d\n | #nodes=%d\n		
+80002BE8	D_80002BE8	rodata	VTXLOAD num=%d from=%d\n	func_800411C0	game.s
+80002C00	D_80002C00	rodata	MDUV index=%d val=%d,%d\n	func_800411C0	game.s
+80002C1C	D_80002C1C	rodata	TRI %d,%d,%d\n	func_800411C0	game.s
+80002C2C	D_80002C2C	rodata	TLOD %d %d 0x%x\n	func_800411C0	game.s
+80002C40	D_80002C40	rodata	BAD RSP COMMAND3	func_800411C0	game.s
+80002C98	D_80002C98	rodata	SKA is version %d.%02d - expecting version %d.%02d	func_80042438	game.s
+80002CCC	D_80002CCC	rodata	SKA has %d nodes - parser has %d nodes	func_80042438	game.s
+80002EEC	D_80002EEC	rodata	DLHIND_MNEM_DEFEATED	func_80045CC0	game.s
+80002F8C	D_80002F8C	rodata	DLSTR04_BRAXIS_DEFEATED	func_80046BB0	game.s
+80002FDC	D_80002FDC	rodata	DLMINO_ASTRLAIR	func_80047418	game.s
+80002FEC	D_80002FEC	rodata	DLMINO_GIGALAIR	func_80047418	game.s
+80002FFC	D_80002FFC	rodata	DLMINO_LABRINTH	func_80047418	game.s
+8000311C	D_8000311C	rodata	DLCYKE_AWAKEN	func_800494E0	game.s
+8000313C	D_8000313C	rodata	DLCYKE_DEFEATED	func_80049714	game.s
+80003330	D_80003330	rodata	DLSTR06_ARES_DEFEATED	func_8004BC6C	game.s
+80003CA8	D_80003CA8	rodata	5 Dinars stolen!	func_80052ADC	game.s
+80003E18	D_80003E18	rodata	Unknown AI state:%d\n	func_800568DC	game.s
+80003F98	D_80003F98	rodata	DLSALMO_SHOPPING	func_80058980	game.s
+8000403C	D_8000403C	rodata	DLAPHRO_FIRSTCONTACT	func_80059494	game.s
+8000405C	D_8000405C	rodata	DLSCRIB_FIRST	func_800595FC	game.s
+8000406C	D_8000406C	rodata	DLSCRIB_SAVE	func_800595FC	game.s
+8000408C	D_8000408C	rodata	DLCAT_START	func_800598F0	game.s
+800040DC	D_800040DC	rodata	DLLG_START	func_8005A724	game.s
+800040F0	D_800040F0	rodata	DLMAYOR_START	func_8005A9A0	game.s
+80004120	D_80004120	rodata	DLHEPH_START	func_8005B134	game.s
+80004138	D_80004138	rodata	DLBAKER_START	func_8005B41C	game.s
+80004150	D_80004150	rodata	DLZEUS_START	func_8005B584	game.s
+80004168	D_80004168	rodata	DLFARMR_START	func_8005B6EC	game.s
+800041A0	D_800041A0	rodata	Subset buffer overflow	func_8005C390	game.s
+800041C0	D_800041C0	rodata	RSP decode error	func_8005C804	game.s
+800041F4	D_800041F4	rodata	intersections array overflow!	func_8005C9F8	game.s
+80004288	D_80004288	rodata	Undefined type in mojo!\n	func_8005E980	game.s
+8000442C	D_8000442C	rodata	Too many warpin points.  Max %d.\n	func_8005F0C4	game.s
+80004450	D_80004450	rodata	Too many GENOBJ cameras:%d\n	func_8005F0C4	game.s
+8000446C	D_8000446C	rodata	Too many shadows. Max %d\n	func_8005F0C4	game.s
+80004BF0	D_80004BF0	rodata	bad eulertoquat() type\n	func_80062A90	game.s
+80004C24	D_80004C24	rodata	arccos parm out of range!\n	func_80062F84	game.s
+80004CF4	D_80004CF4	rodata	POOPY	func_800633E4	game.s
+80004CFC	D_80004CFC	rodata	Unknown dialog prefix:%s\n	func_800633E4	game.s
+80004D18	D_80004D18	rodata	Unknown dialog:%s\n	func_800633E4	game.s
+80004D2C	D_80004D2C	rodata	ChainDialog() idx out of range:%d\n	func_80063604	game.s
+80004D50	D_80004D50	rodata	Unknown DisplayDialog state:%d\n	func_80063688	game.s
+80004D70	D_80004D70	rodata	Currdialog out of range:%d  max:%d\n	func_8006396C	game.s
+80004D94	D_80004D94	rodata	dialogtrigger1 out of range:%d\n	func_8006396C	game.s
+80004DB4	D_80004DB4	rodata	dialoginventory1 out of range:%d\n	func_8006396C	game.s
+80004DD8	D_80004DD8	rodata	Uknown player->vid for face:(%d)\n	func_8006396C	game.s
+80004E60	D_80004E60	rodata	%CURRINV	func_80064DDC	game.s
+80004E6C	D_80004E6C	rodata	%CURRNAME	func_80064DDC	game.s
+80004E78	D_80004E78	rodata	Bad token:(%s)\n	func_80064DDC	game.s
+80004E88	D_80004E88	rodata	Bad dialog string:%s\n	func_80064DDC	game.s
+80004EA0	D_80004EA0	rodata	Must shorten text:%s\n	func_80064DDC	game.s
+80004EB8	D_80004EB8	rodata	Too many choices:%s\n	func_80065138	game.s
+80004ED0	D_80004ED0	rodata	dialogif trigger out of range:%d\n	func_80065268	game.s
+80004EF4	D_80004EF4	rodata	dialogif inventory out of range:%d\n	func_80065268	game.s
+80004F18	D_80004F18	rodata	Unknown dialogif itemtype:%d\n	func_80065268	game.s
+80004F38	D_80004F38	rodata	dialogif operation out of range:%d\n	func_80065268	game.s
+80004F5C	D_80004F5C	rodata	dialogif trigger idx out of range:%d\n	func_80065268	game.s
+80004F84	D_80004F84	rodata	dialogif inventory idx out of range:%d\n	func_80065268	game.s
+80005164	D_80005164	rodata	DLOBJ_%s_%d	func_800680BC	game.s
+8000527C	D_8000527C	rodata	Camera index: %d referes to invalid path.\n	func_80069738	game.s
+80005A3C	D_80005A3C	rodata	DLOBJ_%s_%d	func_8006DAAC	game.s
+80005B34	D_80005B34	rodata	Camera index: %d referes to invalid path.\n	func_8006F320	game.s
+8000649C	D_8000649C	rodata	DLOBJ_%s_%d	func_800730A8	game.s
+8000650C	D_8000650C	rodata	Camera index: %d referes to invalid path.\n	func_800744D8	game.s
+80006964	D_80006964	rodata	%d / %d	func_80077908	game.s
+8000696C	D_8000696C	rodata	%d	func_80077908	game.s
+80006D9C	D_80006D9C	rodata	Unknown pgen type(a):(%d)\n	func_8007E248	game.s
+80006EFC	D_80006EFC	rodata	Unknown pgen type(b):(%d)\n	func_8007E55C	game.s
+80006F18	D_80006F18	rodata	Unknown ptmgr state:(%d)\n	func_8007E55C	game.s
+800071D4	D_800071D4	rodata	Invalid amb type:%d\n	func_800820A4	game.s
+80007540	D_80007540	rodata	1.0.8	func_800918B0	lib/libmus.s
+80007550	D_80007550	rodata	unknown compression method	func_80091BB4	lib/libmus.s
+8000756C	D_8000756C	rodata	invalid window size	func_80091BB4	lib/libmus.s
+80007580	D_80007580	rodata	incorrect header check	func_80091BB4	lib/libmus.s
+80007598	D_80007598	rodata	need dictionary	func_80091BB4	lib/libmus.s
+800075A8	D_800075A8	rodata	incorrect data check	func_80091BB4	lib/libmus.s
+8000764C	D_8000764C	rodata	invalid block type	func_8009276C	lib/libmus.s
+80007660	D_80007660	rodata	invalid stored block lengths	func_8009276C	lib/libmus.s
+80007680	D_80007680	rodata	too many length or distance symbols	func_8009276C	lib/libmus.s
+800076A4	D_800076A4	rodata	invalid bit length repeat	func_8009276C	lib/libmus.s
+800076F0	D_800076F0	rodata	invalid literal/length code	func_8009350C	lib/libmus.s
+8000770C	D_8000770C	rodata	invalid distance code	func_8009350C	lib/libmus.s
+80007750	D_80007750	rodata	 inflate 1.0.8 Copyright 1995-1998 Mark Adler 		
+80007968	D_80007968	rodata	oversubscribed dynamic bit lengths tree	func_80094368	lib/libmus.s
+80007990	D_80007990	rodata	incomplete dynamic bit lengths tree	func_80094368	lib/libmus.s
+800079B4	D_800079B4	rodata	oversubscribed literal/length tree	func_80094418	lib/libmus.s
+800079D8	D_800079D8	rodata	incomplete literal/length tree	func_80094418	lib/libmus.s
+800079F8	D_800079F8	rodata	oversubscribed distance tree	func_80094418	lib/libmus.s
+80007A18	D_80007A18	rodata	incomplete distance tree	func_80094418	lib/libmus.s
+80007A34	D_80007A34	rodata	empty distance tree with lengths	func_80094418	lib/libmus.s
+80007A60	D_80007A60	rodata	invalid distance code	func_80094A40	lib/libmus.s
+80007A78	D_80007A78	rodata	invalid literal/length code | incompatible version | buffer error | insufficient memory | data error | stream error | file error | stream end | need dictionary	func_80094A40	lib/libmus.s
+80007B24	D_80007B24	rodata	1.0.8	func_80094DE0	lib/libmus.s
+800AE670	D_800AE670	data	" 0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ!\""#'*+,-./:=?@"	func_8001E1D8	game.s
+800B5764	D_800B5764	data	Da	func_8002D22C	game.s
+800B5AC4	D_800B5AC4	data	farm	func_8000E5E8,func_800680BC,func_8006DAAC,func_800730A8	game.s
+800B6338	D_800B6338	data	DLIOLAS	func_800633E4	game.s

@@ -1,7 +1,7 @@
 # Roadmap
 
 Priorities: clean structure first (TU boundaries, code purpose, asset identification), then
-readable C, then byte-matching C. Every step keeps all three versions building byte-identical.
+readable C, then byte-matching C. Every step keeps all four versions building byte-identical.
 
 ## 1. Splat, library detection, compiler — done
 
@@ -28,14 +28,25 @@ readable C, then byte-matching C. Every step keeps all three versions building b
 
 ## 3. Matching build — asm-only done
 
-- [x] `make all-versions`: disassembly + bins rebuild all three ROMs byte-identically
+- [x] `make all-versions`: disassembly + bins rebuild all four ROMs byte-identically (PAL added)
 - [ ] wire C: `cc1n64 → modern-asn64 → as`, `INCLUDE_ASM`, per-version `-DVERSION_*`
 - [ ] convert `asm` subsegments to `c` with `INCLUDE_ASM` once TUs are cut
 
 ## 4. TU boundaries — next
 
-- [ ] cut `game` into TUs using inter-object padding (zero fill so far), rodata ownership
-  (splat "may belong to" hints), function call locality, and `__FILE__` strings
+- [ ] cut `game` into TUs. Evidence, strongest first:
+  - inter-object padding: zero words after a function's last `jr $ra` slot up to a 16-byte
+    boundary (43 in us `.text`; the linker zero-fills, verified in all versions). A pad is a
+    sure boundary, but **no pad proves nothing**: a TU can end exactly on a 16-byte boundary
+    (254 functions in us do), so padding finds only a subset of the splits;
+  - cross-version spacing: two functions whose relative distance differs between versions
+    must have an object boundary between them (padding appears/disappears when a TU's size
+    changes by a non-multiple of 16; p2000's +0xBC/+0xC0 deltas and PAL's many deltas);
+  - `.rodata` ownership: merged `.rodata` is in object order, so the first `.rodata` symbol a
+    function references orders TUs (splat "may belong to" hints, `tools/string_xref.py`);
+  - `__FILE__` strings (`MEMORY.c`, `MATRIX.c`, `RESOURCE.c`) and debug-string families;
+  - call locality and `static`-looking helpers (called only from neighbours);
+  - final pass: semantic review of each TU to find the remaining pad-less splits
 - [ ] cut merged `.rodata`/`.data` per TU (`.rodata` subsegments, `subalign: 4` on `main`)
 - [ ] per-ucode split of RSP text/data
 - [ ] record TUs added/dropped/moved per version in `atlas/tus.csv`

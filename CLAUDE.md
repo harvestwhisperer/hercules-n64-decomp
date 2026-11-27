@@ -1,7 +1,7 @@
 # Hercules: The Legendary Journeys (N64) — research decompilation
 
-One codebase reconstructs three builds: `us` (retail), `p1999`, `p2000` (prototypes; see
-`docs/versions.md`). Priorities, in order: clean TU boundaries, code purpose, asset
+One codebase reconstructs four builds: `us` (US retail), `pal` (Europe retail), `p1999`, `p2000`
+(prototypes; see `docs/versions.md`). Priorities, in order: clean TU boundaries, code purpose, asset
 identification; then readable C; then byte-matching C. Roadmap and status: `docs/roadmap.md`.
 
 ## Where things live
@@ -23,16 +23,17 @@ identification; then readable C; then byte-matching C. Roadmap and status: `docs
 ```
 pip install --user -r tools/requirements.txt   # splat 0.50.1 etc. (Debian: add --break-system-packages)
 tools/setup/setup_sn.sh                         # SN toolchains into tools/sn/ (gitignored)
-make split VERSION=us && make VERSION=us        # also p1999, p2000
-make all-versions                               # split + build + verify all three
+make split VERSION=us && make VERSION=us        # also p1999, p2000, pal
+make all-versions                               # split + build + verify all four
 ```
 
-ROMs (`baserom.z64`, `prototype-1999.z64`, `prototype-2000.z64`) sit in the repo root, untracked.
+ROMs (`baserom.z64`, `baserom-pal.z64`, `prototype-1999.z64`, `prototype-2000.z64`) sit in the repo
+root, untracked.
 `make` ends with `OK ... matches` or a list of differing ranges.
 
 ## Hard rules
 
-1. **All three versions must still match** after any change to configs, asm handling, or
+1. **All four versions must still match** after any change to configs, asm handling, or
    linking: run `make all-versions` before committing.
 2. **The atlas is the only place** for struct/union/enum/typedef bodies, non-static prototypes,
    symbol names and addresses. Read `atlas/README.md` before naming or declaring anything; look
@@ -42,7 +43,7 @@ ROMs (`baserom.z64`, `prototype-1999.z64`, `prototype-2000.z64`) sit in the repo
    behaviour). Otherwise keep `func_<us vram>` / `D_<us vram>`; prototype-only symbols are
    `func_p2000_<vram>` / `D_p1999_<vram>`.
 5. **Never edit generated files** (table above). Change the input and regenerate.
-6. **Version differences** use exactly one of `VERSION_US`, `VERSION_P1999`, `VERSION_P2000`
+6. **Version differences** use exactly one of `VERSION_US`, `VERSION_PAL`, `VERSION_P1999`, `VERSION_P2000`
    (passed as `-D`): `#if defined(VERSION_P2000) ... #else ... #endif`. No `<`/`>` ordering of
    versions until the chronology in `docs/versions.md` is confirmed.
 7. **Function order in a C file = ROM order.** `static` helpers created during a rewrite go just
@@ -68,8 +69,10 @@ ROMs (`baserom.z64`, `prototype-1999.z64`, `prototype-2000.z64`) sit in the repo
 ## Working on a TU
 
 1. `make split VERSION=<ver>` for fresh asm (symbols come from the atlas).
-2. Boundaries: confirm in `atlas/tus.csv` for every version where the TU exists; keep the three
-   splat configs using the same subsegment name for the same TU.
+2. Boundaries: confirm in `atlas/tus.csv` for every version where the TU exists; keep all
+   splat configs using the same subsegment name for the same TU. `atlas.py tus` checks
+   `tus.csv` against the configs (lint runs it too). Object order can differ per version
+   (PAL links libultra `spsetpc` earlier), so never assume one version's order for another.
 3. m2c baseline: `python3 <m2c>/m2c.py -t mips-gcc-c --context <ctx.c> -f <func> <file.s>`.
    m2c output is a starting point (it can miss returns, types, args): get it compiling before
    humanizing, and re-check with `compare_func.py` as you rewrite.

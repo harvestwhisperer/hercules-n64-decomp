@@ -27,11 +27,11 @@ tools/atlas/atlas.py reconcile              re-apply all journaled renames (fixe
 
 ## `symbols.csv`
 
-Columns: `name,kind,us,p1999,p2000,size,tu,status,notes`
+Columns: `name,kind,us,p1999,p2000,pal,size,tu,status,notes`
 
 - **name** — unique across the whole project. One row per function/global *across versions*.
 - **kind** — `func`, `data`, `rodata`, `bss`.
-- **us / p1999 / p2000** — vram in hex without `0x`; blank = absent in that version (dropped or added).
+- **us / p1999 / p2000 / pal** — vram in hex without `0x`; blank = absent in that version (dropped or added).
 - **size** — optional hex (`0x40`); emitted as splat `size:`.
 - **tu** — id from `tus.csv`.
 - **status** — `lib` (library, name from SDK/source), `named` (descriptive name backed by evidence),
@@ -42,19 +42,20 @@ Columns: `name,kind,us,p1999,p2000,size,tu,status,notes`
 
 - A function/global present in us: `func_<us vram>` / `D_<us vram>`, used for **all** versions
   (the p1999/p2000 columns carry their own addresses).
-- Present only in a prototype: `func_p2000_<vram>` / `D_p1999_<vram>`. The version tag prevents
+- Present only in another version: `func_pal_<vram>`, `func_p2000_<vram>`, `D_p1999_<vram>`. The version tag prevents
   collisions with a different us symbol at the same address.
 - Never derive a descriptive name from a guess. Prefer the placeholder to a plausible-but-unproven
   name; record partial evidence in `notes`.
 
 ## `tus.csv`
 
-Columns: `tu,category,us,p1999,p2000,status,notes`
+Columns: `tu,category,us,p1999,p2000,pal,status,notes`
 
 - **tu** — path-like id; becomes the source/asm path (`game/memory` → `src/game/memory.c`).
   Use the original file name when known (e.g. `__FILE__` strings `MEMORY.c`, `MATRIX.c`,
   `RESOURCE.c` → `memory`, `matrix`, `resource`); otherwise `game/tu_<us text rom offset>`.
-- **us / p1999 / p2000** — `.text` ROM range `START-END` (hex). Blank = TU absent in that version.
+- **us / p1999 / p2000 / pal** — `.text` ROM range `START-END` (hex). Blank = TU absent in that version.
+  Must agree with the splat configs: `atlas.py tus [--fix]`, also enforced by `atlas.py lint`.
 - **status** — `coarse` (block not yet split into TUs), `candidate` (boundaries/identity
   unconfirmed), `split` (boundaries confirmed), `lib` (identified library object).
 
@@ -81,7 +82,9 @@ Conventions:
 2. Renames go through `atlas.py rename`, never by hand, so the journal stays complete.
 3. Struct layout changes are made in the one header that defines the struct; then fix users in
    the same change.
-4. Run `atlas.py lint` and `make all-versions` (all three versions must still match).
+4. Run `atlas.py lint` and `make all-versions` (all versions must still match).
+5. A row proven not to be a symbol (e.g. a local branch label in hand-written asm, a padding
+   "function") is deleted outright, not renamed; say why in the commit message.
 
 ## Parallel sessions and subagents
 

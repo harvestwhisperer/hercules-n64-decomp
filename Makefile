@@ -1,18 +1,19 @@
 # Hercules: The Legendary Journeys (N64) decompilation
 #
-#   make split   [VERSION=us|p1999|p2000]   regenerate asm/ + assets/ with splat
-#   make         [VERSION=...]              build and verify against the original ROM
+#   make split   [VERSION=us|p1999|p2000|pal]   regenerate asm/ + assets/ with splat
+#   make         [VERSION=...]                  build and verify against the original ROM
 #   make all-versions                       split + build + verify every version
 #   make clean / distclean
 #
 # One codebase builds every version; VERSION selects config/<ver>/ and the -DVERSION_* macro.
 
 VERSION ?= us
-VERSIONS := us p1999 p2000
+VERSIONS := us p1999 p2000 pal
 
 BASEROM_us    := baserom.z64
 BASEROM_p1999 := prototype-1999.z64
 BASEROM_p2000 := prototype-2000.z64
+BASEROM_pal   := baserom-pal.z64
 BASEROM := $(BASEROM_$(VERSION))
 ifeq ($(BASEROM),)
 $(error Unknown VERSION '$(VERSION)'; expected one of: $(VERSIONS))

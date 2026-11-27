@@ -35,3 +35,14 @@ versions:
       elf: build/p2000/hercules.p2000.elf
       asm: asm/p2000
       nonmatchings: asm/p2000
+  - name: pal
+    fullname: Europe
+    sha1: d2e26f4aecf488f87e1ab36395280385b060d229
+    paths:
+      target: baserom-pal.z64
+      build_dir: build/pal
+      map: build/pal/hercules.pal.map
+      compiled_target: build/pal/hercules.pal.z64
+      elf: build/pal/hercules.pal.elf
+      asm: asm/pal
+      nonmatchings: asm/pal

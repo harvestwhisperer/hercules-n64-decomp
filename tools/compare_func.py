@@ -37,8 +37,8 @@ import rabbitizer
 ROOT = Path(__file__).resolve().parents[1]
 HOME = Path.home()
 VRAM_TO_ROM = 0x7FFFF400  # main segment: rom = vram - 0x7FFFF400 (all versions)
-BASEROMS = {"us": "baserom.z64", "p1999": "prototype-1999.z64", "p2000": "prototype-2000.z64"}
-VERSION_MACRO = {"us": "VERSION_US", "p1999": "VERSION_P1999", "p2000": "VERSION_P2000"}
+BASEROMS = {"us": "baserom.z64", "p1999": "prototype-1999.z64", "p2000": "prototype-2000.z64", "pal": "baserom-pal.z64"}
+VERSION_MACRO = {"us": "VERSION_US", "p1999": "VERSION_P1999", "p2000": "VERSION_P2000", "pal": "VERSION_PAL"}
 
 SN_KITS = {"sn272": ROOT / "tools/sn/gcc-2.7.2-sn0001", "sn281": ROOT / "tools/sn/gcc-2.8.1-sn"}
 SN_PARSER = ROOT / "tools/sn/psyq-obj-parser"

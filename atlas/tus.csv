@@ -1,165 +1,165 @@
-tu,category,us,p1999,p2000,status,notes
-entry,boot,1000-1040,1000-1040,1000-1040,split,hasm entry stub
-game,game,8C90-86CD0,8C90-86CD0,8CA0-86E10,coarse,all game .text plus SN libsn (host I/O) and zlib 1.0.8 inflate; TU split pending
-rsp/rspboot,rsp,86CD0-86DA0,86CD0-86DA0,86E10-86EE0,split,rspboot text (0xD0)
-rsp/ucode_text,rsp,86DA0-8DA70,86DA0-8DA70,86EE0-8DBB0,coarse,F3DEX/F3DLX/F3DLP fifo 2.06 + audio ucode text; per-ucode split pending
-lib/libmus,lib,8DA70-95A60,8DA70-95A60,8DBB0-95BA0,coarse,"libmus player (command table .data 0xBACB0, 45 entries; Fstop/Fwave confirmed) plus synthesizer code (alSynNew-like); SN-compiled"
-lib/ultra/sqrtf,lib,95A60-95A70,95A60-95A70,95BA0-95BB0,lib,libgultra 2.0I
-lib/ultra/cosf,lib,95A70-95BC0,95A70-95BC0,95BB0-95D00,lib,libgultra 2.0I
-lib/ultra/coss,lib,95BC0-95BF0,95BC0-95BF0,95D00-95D30,lib,libgultra 2.0I
-lib/ultra/lookatref,lib,95BF0-961E0,95BF0-961E0,95D30-96320,lib,libgultra 2.0I
-lib/ultra/lookathil,lib,961E0-96C40,961E0-96C40,96320-96D80,lib,libgultra 2.0I
-lib/ultra/mtxutil,lib,96C40-96EC0,96C40-96EC0,96D80-97000,lib,libgultra 2.0I
-lib/ultra/mtxcatl,lib,96EC0-96FC0,96EC0-96FC0,97000-97100,lib,libgultra 2.0I
-lib/ultra/mtxcatf,lib,96FC0-97150,96FC0-97150,97100-97290,lib,libgultra 2.0I
-lib/ultra/perspective,lib,97150-974D0,97150-974D0,97290-97610,lib,libgultra 2.0I
-lib/ultra/scale,lib,974D0-975B0,974D0-975B0,97610-976F0,lib,libgultra 2.0I
-lib/ultra/sinf,lib,975B0-97750,975B0-97750,976F0-97890,lib,libgultra 2.0I
-lib/ultra/sins,lib,97750-977B0,97750-977B0,97890-978F0,lib,libgultra 2.0I
-lib/ultra/translate,lib,977B0-97880,977B0-97880,978F0-979C0,lib,libgultra 2.0I
-lib/ultra/random,lib,97880-978B0,97880-978B0,979C0-979F0,lib,libgultra 2.0I
-lib/ultra/invaldcache,lib,978B0-979C0,978B0-979C0,979F0-97B00,lib,libgultra 2.0I; includes 0x60 zero padding before setintmask
-lib/ultra/setintmask,lib,979C0-97A60,979C0-97A60,97B00-97BA0,lib,libgultra 2.0I
-lib/ultra/writebackdcacheall,lib,97A60-97A90,97A60-97A90,97BA0-97BD0,lib,libgultra 2.0I
-lib/ultra/createmesgqueue,lib,97A90-97AC0,97A90-97AC0,97BD0-97C00,lib,libgultra 2.0I
-lib/ultra/createthread,lib,97AC0-97B90,97AC0-97B90,97C00-97CD0,lib,libgultra 2.0I
-lib/ultra/exceptasm,lib,97B90-98970,97B90-98970,97CD0-98AB0,lib,libgultra 2.0I
-lib/ultra/interrupt,lib,98970-989B0,98970-989B0,98AB0-98AF0,lib,libgultra 2.0I
-lib/ultra/destroythread,lib,989B0-98A80,989B0-98A80,98AF0-98BC0,lib,libgultra 2.0I
-lib/ultra/gettime,lib,98A80-98B10,98A80-98B10,98BC0-98C50,lib,libgultra 2.0I
-lib/ultra/getcount,lib,98B10-98B20,98B10-98B20,98C50-98C60,lib,libgultra 2.0I
-lib/ultra/initialize,lib,98B20-98E50,98B20-98E50,98C60-98F90,lib,libgultra 2.0I
-lib/ultra/getsr,lib,98E50-98E60,98E50-98E60,98F90-98FA0,lib,libgultra 2.0I
-lib/ultra/invalicache,lib,98E60-98EE0,98E60-98EE0,98FA0-99020,lib,libgultra 2.0I
-lib/ultra/setfpccsr,lib,98EE0-98EF0,98EE0-98EF0,99020-99030,lib,libgultra 2.0I
-lib/ultra/setsr,lib,98EF0-98F00,98EF0-98F00,99030-99040,lib,libgultra 2.0I
-lib/ultra/writebackdcache,lib,98F00-98F80,98F00-98F80,99040-990C0,lib,libgultra 2.0I
-lib/ultra/maptlbrdb,lib,98F80-98FE0,98F80-98FE0,990C0-99120,lib,libgultra 2.0I
-lib/ultra/kdebugserver,lib,98FE0-992A0,98FE0-992A0,99120-993E0,lib,libgultra 2.0I
-lib/ultra/getcause,lib,992A0-992B0,992A0-992B0,993E0-993F0,lib,libgultra 2.0I
-lib/ultra/recvmesg,lib,992B0-993E0,992B0-993E0,993F0-99520,lib,libgultra 2.0I
-lib/ultra/sendmesg,lib,993E0-99510,993E0-99510,99520-99650,lib,libgultra 2.0I
-lib/ultra/seteventmesg,lib,99510-99570,99510-99570,99650-996B0,lib,libgultra 2.0I
-lib/ultra/setthreadpri,lib,99570-99640,99570-99640,996B0-99780,lib,libgultra 2.0I
-lib/ultra/settimer,lib,99640-996E0,99640-996E0,99780-99820,lib,libgultra 2.0I
-lib/ultra/startthread,lib,996E0-99800,996E0-99800,99820-99940,lib,libgultra 2.0I
-lib/ultra/thread,lib,99800-99840,99800-99840,99940-99980,lib,libgultra 2.0I
-lib/ultra/timerintr,lib,99840-99BE0,99840-99BE0,99980-99D20,lib,libgultra 2.0I
-lib/ultra/setcompare,lib,99BE0-99BF0,99BE0-99BF0,99D20-99D30,lib,libgultra 2.0I
-lib/ultra/virtualtophysical,lib,99BF0-99C50,99BF0-99C50,99D30-99D90,lib,libgultra 2.0I
-lib/ultra/probetlb,lib,99C50-99D10,99C50-99D10,99D90-99E50,lib,libgultra 2.0I
-lib/ultra/yieldthread,lib,99D10-99D60,99D10-99D60,99E50-99EA0,lib,libgultra 2.0I
-lib/ultra/initrdb,lib,99D60-99DE0,99D60-99DE0,99EA0-99F20,lib,libgultra 2.0I
-lib/ultra/rdbsend,lib,99DE0-9A000,99DE0-9A000,99F20-9A140,lib,libgultra 2.0I
-lib/ultra/readhost,lib,9A000-9A0D0,9A000-9A0D0,9A140-9A210,lib,libgultra 2.0I
-lib/ultra/drvrnew,lib,9A0D0-9A900,9A0D0-9A900,9A210-9AA40,lib,libgultra 2.0I
-lib/ultra/load,lib,9A900-9B410,9A900-9B410,9AA40-9B550,lib,libgultra 2.0I
-lib/ultra/auxbus,lib,9B410-9B520,9B410-9B520,9B550-9B660,lib,libgultra 2.0I
-lib/ultra/env,lib,9B520-9C1D0,9B520-9C1D0,9B660-9C310,lib,libgultra 2.0I
-lib/ultra/filter,lib,9C1D0-9C1F0,9C1D0-9C1F0,9C310-9C330,lib,libgultra 2.0I
-lib/ultra/mainbus,lib,9C1F0-9C360,9C1F0-9C360,9C330-9C4A0,lib,libgultra 2.0I
-lib/ultra/resample,lib,9C360-9C610,9C360-9C610,9C4A0-9C750,lib,libgultra 2.0I
-lib/ultra/reverb,lib,9C610-9D1B0,9C610-9D1B0,9C750-9D2F0,lib,libgultra 2.0I
-lib/ultra/save,lib,9D1B0-9D280,9D1B0-9D280,9D2F0-9D3C0,lib,libgultra 2.0I
-lib/ultra/sl,lib,9D280-9D330,9D280-9D330,9D3C0-9D470,lib,libgultra 2.0I
-lib/ultra/heapinit,lib,9D330-9D370,9D330-9D370,9D470-9D4B0,lib,libgultra 2.0I
-lib/ultra/heapalloc,lib,9D370-9D3C0,9D370-9D3C0,9D4B0-9D500,lib,libgultra 2.0I
-lib/ultra/copy,lib,9D3C0-9D400,9D3C0-9D400,9D500-9D540,lib,libgultra 2.0I
-lib/ultra/synthesizer,lib,9D400-9DA40,9D400-9DA40,9D540-9DB80,lib,libgultra 2.0I
-lib/ultra/syndelete,lib,9DA40-9DA50,9DA40-9DA50,9DB80-9DB90,lib,libgultra 2.0I
-lib/ultra/synaddplayer,lib,9DA50-9DAA0,9DA50-9DAA0,9DB90-9DBE0,lib,libgultra 2.0I
-lib/ultra/synallocvoice,lib,9DAA0-9DC80,9DAA0-9DC80,9DBE0-9DDC0,lib,libgultra 2.0I
-lib/ultra/synstopvoice,lib,9DC80-9DD00,9DC80-9DD00,9DDC0-9DE40,lib,libgultra 2.0I
-lib/ultra/synstartvoice,lib,9DD00-9DDA0,9DD00-9DDA0,9DE40-9DEE0,lib,libgultra 2.0I
-lib/ultra/synsetpitch,lib,9DDA0-9DE30,9DDA0-9DE30,9DEE0-9DF70,lib,libgultra 2.0I
-lib/ultra/synsetvol,lib,9DE30-9DEF0,9DE30-9DEF0,9DF70-9E030,lib,libgultra 2.0I
-lib/ultra/synsetfxmix,lib,9DEF0-9DF80,9DEF0-9DF80,9E030-9E0C0,lib,libgultra 2.0I
-lib/ultra/synsetpan,lib,9DF80-9E010,9DF80-9E010,9E0C0-9E150,lib,libgultra 2.0I
-lib/ultra/synallocfx,lib,9E010-9E0B0,9E010-9E0B0,9E150-9E1F0,lib,libgultra 2.0I
-lib/ultra/aigetlen,lib,9E0B0-9E0C0,9E0B0-9E0C0,9E1F0-9E200,lib,libgultra 2.0I
-lib/ultra/aigetstat,lib,9E0C0-9E0D0,9E0C0-9E0D0,9E200-9E210,lib,libgultra 2.0I
-lib/ultra/aisetfreq,lib,9E0D0-9E200,9E0D0-9E200,9E210-9E340,lib,libgultra 2.0I
-lib/ultra/aisetnextbuf,lib,9E200-9E2A0,9E200-9E2A0,9E340-9E3E0,lib,libgultra 2.0I
-lib/ultra/ai,lib,9E2A0-9E2C0,9E2A0-9E2C0,9E3E0-9E400,lib,libgultra 2.0I
-lib/ultra/sptask,lib,9E2C0-9E500,9E2C0-9E500,9E400-9E640,lib,libgultra 2.0I
-lib/ultra/sp,lib,9E500-9E520,9E500-9E520,9E640-9E660,lib,libgultra 2.0I
-lib/ultra/spsetstat,lib,9E520-9E530,9E520-9E530,9E660-9E670,lib,libgultra 2.0I
-lib/ultra/spsetpc,lib,9E530-9E560,9E530-9E560,9E670-9E6A0,lib,libgultra 2.0I
-lib/ultra/sprawdma,lib,9E560-9E5F0,9E560-9E5F0,9E6A0-9E730,lib,libgultra 2.0I
-lib/ultra/sptaskyield,lib,9E5F0-9E610,9E5F0-9E610,9E730-9E750,lib,libgultra 2.0I
-lib/ultra/sptaskyielded,lib,9E610-9E660,9E610-9E660,9E750-9E7A0,lib,libgultra 2.0I
-lib/ultra/spgetstat,lib,9E660-9E670,9E660-9E670,9E7A0-9E7B0,lib,libgultra 2.0I
-lib/ultra/vigetcurrframebuf,lib,9E670-9E6B0,9E670-9E6B0,9E7B0-9E7F0,lib,libgultra 2.0I; identical-code candidate resolved: reads __osViCurr->framep (D_800BB010)
-lib/ultra/vi,lib,9E6B0-9E7C0,9E6B0-9E7C0,9E7F0-9E900,lib,libgultra 2.0I
-lib/ultra/vigetnextframebuf,lib,9E7C0-9E800,9E7C0-9E800,9E900-9E940,lib,libgultra 2.0I; identical-code candidate resolved: reads __osViNext->framep (D_800BB014)
-lib/ultra/vimgr,lib,9E800-9EB30,9E800-9EB30,9E940-9EC70,lib,libgultra 2.0I
-lib/ultra/getthreadpri,lib,9EB30-9EB50,9EB30-9EB50,9EC70-9EC90,lib,libgultra 2.0I
-lib/ultra/vigetcurrcontext,lib,9EB50-9EB60,9EB50-9EB60,9EC90-9ECA0,lib,libgultra 2.0I; identical-code candidate resolved: returns __osViCurr
-lib/ultra/visetevent,lib,9EB60-9EBC0,9EB60-9EBC0,9ECA0-9ED00,lib,libgultra 2.0I
-lib/ultra/visetmode,lib,9EBC0-9EC10,9EBC0-9EC10,9ED00-9ED50,lib,libgultra 2.0I
-lib/ultra/visetspecial,lib,9EC10-9ED80,9EC10-9ED80,9ED50-9EEC0,lib,libgultra 2.0I
-lib/ultra/visetyscale,lib,9ED80-9EDD0,9ED80-9EDD0,9EEC0-9EF10,lib,libgultra 2.0I
-lib/ultra/viswapbuf,lib,9EDD0-9EE20,9EDD0-9EE20,9EF10-9EF60,lib,libgultra 2.0I
-lib/ultra/viswapcontext,lib,9EE20-9F110,9EE20-9F110,9EF60-9F250,lib,libgultra 2.0I
-lib/ultra/viblack,lib,9F110-9F170,9F110-9F170,9F250-9F2B0,lib,libgultra 2.0I
-lib/ultra/sirawread,lib,9F170-9F1C0,9F170-9F1C0,9F2B0-9F300,lib,libgultra 2.0I; identical-code candidate resolved: calls __osSiDeviceBusy
-lib/ultra/si,lib,9F1C0-9F1E0,9F1C0-9F1E0,9F300-9F320,lib,libgultra 2.0I
-lib/ultra/sirawwrite,lib,9F1E0-9F230,9F1E0-9F230,9F320-9F370,lib,libgultra 2.0I; identical-code candidate resolved: calls __osSiDeviceBusy
-lib/ultra/contreaddata,lib,9F230-9F410,9F230-9F410,9F370-9F550,lib,libgultra 2.0I
-lib/ultra/sirawdma,lib,9F410-9F4B0,9F410-9F4B0,9F550-9F5F0,lib,libgultra 2.0I
-lib/ultra/siacs,lib,9F4B0-9F5A0,9F4B0-9F5A0,9F5F0-9F6E0,lib,libgultra 2.0I; identical-code candidate resolved: getter called by controller/pak code
-lib/ultra/controller,lib,9F5A0-9F8B0,9F5A0-9F8B0,9F6E0-9F9F0,lib,libgultra 2.0I
-lib/ultra/pfschecker,lib,9F8B0-9FFC0,9F8B0-9FFC0,9F9F0-A0100,lib,libgultra 2.0I
-lib/ultra/contramread,lib,9FFC0-A0390,9FFC0-A0390,A0100-A04D0,lib,libgultra 2.0I
-lib/ultra/crc,lib,A0390-A0440,A0390-A0440,A04D0-A0580,lib,libgultra 2.0I
-lib/ultra/contramwrite,lib,A0440-A0800,A0440-A0800,A0580-A0940,lib,libgultra 2.0I
-lib/ultra/contpfs,lib,A0800-A1290,A0800-A1290,A0940-A13D0,lib,libgultra 2.0I
-lib/ultra/pfsallocatefile,lib,A1290-A1880,A1290-A1880,A13D0-A19C0,lib,libgultra 2.0I
-lib/ultra/pfsdeletefile,lib,A1880-A1D20,A1880-A1D20,A19C0-A1E60,lib,libgultra 2.0I
-lib/ultra/pfsreadwritefile,lib,A1D20-A2150,A1D20-A2150,A1E60-A2290,lib,libgultra 2.0I
-lib/ultra/pfsfilestate,lib,A2150-A2390,A2150-A2390,A2290-A24D0,lib,libgultra 2.0I
-lib/ultra/pfssearchfile,lib,A2390-A2520,A2390-A2520,A24D0-A2660,lib,libgultra 2.0I
-lib/ultra/pfsisplug,lib,A2520-A2800,A2520-A2800,A2660-A2940,lib,libgultra 2.0I
-lib/ultra/pfsfreeblocks,lib,A2800-A2910,A2800-A2910,A2940-A2A50,lib,libgultra 2.0I
-lib/ultra/pfsnumfiles,lib,A2910-A2A10,A2910-A2A10,A2A50-A2B50,lib,libgultra 2.0I
-lib/ultra/pfsinitpak,lib,A2A10-A2BE0,A2A10-A2BE0,A2B50-A2D20,lib,libgultra 2.0I
-lib/ultra/pfsgetstatus,lib,A2BE0-A2DD0,A2BE0-A2DD0,A2D20-A2F10,lib,libgultra 2.0I
-lib/ultra/motor,lib,A2DD0-A3620,A2DD0-A3620,A2F10-A3760,lib,libgultra 2.0I
-lib/ultra/pigetstat,lib,A3620-A3630,A3620-A3630,A3760-A3770,lib,libgultra 2.0I
-lib/ultra/pirawread,lib,A3630-A3680,A3630-A3680,A3770-A37C0,lib,libgultra 2.0I
-lib/ultra/pimgr,lib,A3680-A3930,A3680-A3930,A37C0-A3A70,lib,libgultra 2.0I
-lib/ultra/pirawdma,lib,A3930-A3A00,A3930-A3A00,A3A70-A3B40,lib,libgultra 2.0I
-lib/ultra/epirawdma,lib,A3A00-A3BD0,A3A00-A3BD0,A3B40-A3D10,lib,libgultra 2.0I
-lib/ultra/epidma,lib,A3BD0-A3C70,A3BD0-A3C70,A3D10-A3DB0,lib,libgultra 2.0I
-lib/ultra/jammesg,lib,A3C70-A3DB0,A3C70-A3DB0,A3DB0-A3EF0,lib,libgultra 2.0I
-lib/ultra/pigetcmdq,lib,A3DB0-A3DD0,A3DB0-A3DD0,A3EF0-A3F10,lib,libgultra 2.0I
-lib/ultra/cartrominit,lib,A3DD0-A3EB0,A3DD0-A3EB0,A3F10-A3FF0,lib,libgultra 2.0I
-lib/ultra/leodiskinit,lib,A3EB0-A3FB0,A3EB0-A3FB0,A3FF0-A40F0,lib,libgultra 2.0I
-lib/ultra/leointerrupt,lib,A3FB0-A4640,A3FB0-A4640,A40F0-A4780,lib,libgultra 2.0I
-lib/ultra/devmgr,lib,A4640-A4A00,A4640-A4A00,A4780-A4B40,lib,libgultra 2.0I
-lib/ultra/resetglobalintmask,lib,A4A00-A4A50,A4A00-A4A50,A4B40-A4B90,lib,libgultra 2.0I
-lib/ultra/setglobalintmask,lib,A4A50-A4A90,A4A50-A4A90,A4B90-A4BD0,lib,libgultra 2.0I
-lib/ultra/epirawread,lib,A4A90-A4BD0,A4A90-A4BD0,A4BD0-A4D10,lib,libgultra 2.0I
-lib/ultra/heapcheck,lib,A4BD0-A4BE0,A4BD0-A4BE0,A4D10-A4D20,lib,libgultra 2.0I
-lib/ultra/epirawwrite,lib,A4BE0-A4D30,A4BE0-A4D30,A4D20-A4E70,lib,libgultra 2.0I
-lib/ultra/piacs,lib,A4D30-A4E20,A4D30-A4E20,A4E70-A4F60,lib,libgultra 2.0I; identical-code candidate resolved: getter called by pimgr
-lib/ultra/pidma,lib,A4E20-A4ED0,A4E20-A4ED0,A4F60-A5010,lib,libgultra 2.0I
-lib/ultra/rmonsio,lib,A4ED0-A5080,A4ED0-A5080,A5010-A51C0,lib,libgultra 2.0I
-lib/ultra/rmoncmds,lib,A5080-A5110,A5080-A5110,A51C0-A5250,lib,libgultra 2.0I
-lib/ultra/rmonbrk,lib,A5110-A5AB0,A5110-A5AB0,A5250-A5BF0,lib,libgultra 2.0I
-lib/ultra/getactivequeue,lib,A5AB0-A5AC0,A5AB0-A5AC0,A5BF0-A5C00,lib,libgultra 2.0I; identical-code candidate resolved: returns thread.o __osActiveQueue (D_800BAC9C)
-lib/ultra/rmonmem,lib,A5AC0-A6230,A5AC0-A6230,A5C00-A6370,lib,libgultra 2.0I
-lib/ultra/sprawread,lib,A6230-A6280,A6230-A6280,A6370-A63C0,lib,libgultra 2.0I; calls __osSpDeviceBusy
-lib/ultra/sprawwrite,lib,A6280-A62D0,A6280-A62D0,A63C0-A6410,lib,libgultra 2.0I; calls __osSpDeviceBusy
-lib/ultra/rmonmisc,lib,A62D0-A6420,A62D0-A6420,A6410-A6560,lib,libgultra 2.0I
-lib/ultra/rmonregs,lib,A6420-A6EE0,A6420-A6EE0,A6560-A7020,lib,libgultra 2.0I
-lib/ultra/rmonrcp,lib,A6EE0-A6F80,A6EE0-A6F80,A7020-A70C0,lib,libgultra 2.0I
-lib/ultra/rmontask,lib,A6F80-A7850,A6F80-A7850,A70C0-A7990,lib,libgultra 2.0I
-lib/ultra/stopthread,lib,A7850-A7910,A7850-A7910,A7990-A7A50,lib,libgultra 2.0I
-lib/ultra/rmonmain,lib,A7910-A7CB0,A7910-A7CB0,A7A50-A7DF0,lib,libgultra 2.0I
-lib/ultra/bcopy,lib,A7CB0-A7FD0,A7CB0-A7FD0,A7DF0-A8110,lib,libgultra 2.0I
-lib/ultra/bzero,lib,A7FD0-A8070,A7FD0-A8070,A8110-A81B0,lib,libgultra 2.0I
-lib/ultra/sched,lib,A8070-A8B10,A8070-A8B10,A81B0-A8C50,lib,libgultra 2.0I
-lib/ultra/dpsetnextbuf,lib,A8B10-A8BB0,A8B10-A8BB0,A8C50-A8CF0,lib,libgultra 2.0I
-lib/ultra/dp,lib,A8BB0-A8BF0,A8BB0-A8BF0,A8CF0-A8D30,lib,libgultra 2.0I
-lib/libgcc,lib,A8BF0-A9230,A8BF0-A9230,A8D30-A9370,lib,libgcc 64-bit div/mod helpers
+tu,category,us,p1999,p2000,pal,status,notes
+entry,boot,1000-1040,1000-1040,1000-1040,1000-1040,split,hasm entry stub
+game,game,8C90-86CD0,8C90-86CD0,8CA0-86E10,8D10-872F0,coarse,all game .text plus SN libsn (host I/O) and zlib 1.0.8 inflate; TU split pending
+rsp/rspboot,rsp,86CD0-86DA0,86CD0-86DA0,86E10-86EE0,872F0-873C0,split,rspboot text (0xD0)
+rsp/ucode_text,rsp,86DA0-8DA70,86DA0-8DA70,86EE0-8DBB0,873C0-8E090,coarse,F3DEX/F3DLX/F3DLP fifo 2.06 + audio ucode text; per-ucode split pending
+lib/libmus,lib,8DA70-95A60,8DA70-95A60,8DBB0-95BA0,8E090-96080,coarse,"libmus player (command table .data 0xBACB0, 45 entries; Fstop/Fwave confirmed) plus synthesizer code (alSynNew-like); SN-compiled"
+lib/ultra/sqrtf,lib,95A60-95A70,95A60-95A70,95BA0-95BB0,96080-96090,lib,libgultra 2.0I
+lib/ultra/cosf,lib,95A70-95BC0,95A70-95BC0,95BB0-95D00,96090-961E0,lib,libgultra 2.0I
+lib/ultra/coss,lib,95BC0-95BF0,95BC0-95BF0,95D00-95D30,961E0-96210,lib,libgultra 2.0I
+lib/ultra/lookatref,lib,95BF0-961E0,95BF0-961E0,95D30-96320,96210-96800,lib,libgultra 2.0I
+lib/ultra/lookathil,lib,961E0-96C40,961E0-96C40,96320-96D80,96800-97260,lib,libgultra 2.0I
+lib/ultra/mtxutil,lib,96C40-96EC0,96C40-96EC0,96D80-97000,97260-974E0,lib,libgultra 2.0I
+lib/ultra/mtxcatl,lib,96EC0-96FC0,96EC0-96FC0,97000-97100,974E0-975E0,lib,libgultra 2.0I
+lib/ultra/mtxcatf,lib,96FC0-97150,96FC0-97150,97100-97290,975E0-97770,lib,libgultra 2.0I
+lib/ultra/perspective,lib,97150-974D0,97150-974D0,97290-97610,97770-97AF0,lib,libgultra 2.0I
+lib/ultra/scale,lib,974D0-975B0,974D0-975B0,97610-976F0,97AF0-97BD0,lib,libgultra 2.0I
+lib/ultra/sinf,lib,975B0-97750,975B0-97750,976F0-97890,97BD0-97D70,lib,libgultra 2.0I
+lib/ultra/sins,lib,97750-977B0,97750-977B0,97890-978F0,97D70-97DD0,lib,libgultra 2.0I
+lib/ultra/translate,lib,977B0-97880,977B0-97880,978F0-979C0,97DD0-97EA0,lib,libgultra 2.0I
+lib/ultra/random,lib,97880-978B0,97880-978B0,979C0-979F0,97EA0-97ED0,lib,libgultra 2.0I
+lib/ultra/invaldcache,lib,978B0-979C0,978B0-979C0,979F0-97B00,97ED0-97FE0,lib,libgultra 2.0I; includes 0x60 zero padding before setintmask
+lib/ultra/setintmask,lib,979C0-97A60,979C0-97A60,97B00-97BA0,97FE0-98080,lib,libgultra 2.0I
+lib/ultra/writebackdcacheall,lib,97A60-97A90,97A60-97A90,97BA0-97BD0,98080-980B0,lib,libgultra 2.0I
+lib/ultra/createmesgqueue,lib,97A90-97AC0,97A90-97AC0,97BD0-97C00,980B0-980E0,lib,libgultra 2.0I
+lib/ultra/createthread,lib,97AC0-97B90,97AC0-97B90,97C00-97CD0,980E0-981B0,lib,libgultra 2.0I
+lib/ultra/exceptasm,lib,97B90-98970,97B90-98970,97CD0-98AB0,981B0-98F90,lib,libgultra 2.0I
+lib/ultra/interrupt,lib,98970-989B0,98970-989B0,98AB0-98AF0,98F90-98FD0,lib,libgultra 2.0I
+lib/ultra/destroythread,lib,989B0-98A80,989B0-98A80,98AF0-98BC0,98FD0-990A0,lib,libgultra 2.0I
+lib/ultra/gettime,lib,98A80-98B10,98A80-98B10,98BC0-98C50,990A0-99130,lib,libgultra 2.0I
+lib/ultra/getcount,lib,98B10-98B20,98B10-98B20,98C50-98C60,99130-99140,lib,libgultra 2.0I
+lib/ultra/initialize,lib,98B20-98E50,98B20-98E50,98C60-98F90,99140-99470,lib,libgultra 2.0I
+lib/ultra/getsr,lib,98E50-98E60,98E50-98E60,98F90-98FA0,99470-99480,lib,libgultra 2.0I
+lib/ultra/invalicache,lib,98E60-98EE0,98E60-98EE0,98FA0-99020,99480-99500,lib,libgultra 2.0I
+lib/ultra/setfpccsr,lib,98EE0-98EF0,98EE0-98EF0,99020-99030,99500-99510,lib,libgultra 2.0I
+lib/ultra/setsr,lib,98EF0-98F00,98EF0-98F00,99030-99040,99510-99520,lib,libgultra 2.0I
+lib/ultra/writebackdcache,lib,98F00-98F80,98F00-98F80,99040-990C0,99520-995A0,lib,libgultra 2.0I
+lib/ultra/maptlbrdb,lib,98F80-98FE0,98F80-98FE0,990C0-99120,995A0-99600,lib,libgultra 2.0I
+lib/ultra/kdebugserver,lib,98FE0-992A0,98FE0-992A0,99120-993E0,99600-998C0,lib,libgultra 2.0I
+lib/ultra/getcause,lib,992A0-992B0,992A0-992B0,993E0-993F0,998C0-998D0,lib,libgultra 2.0I
+lib/ultra/recvmesg,lib,992B0-993E0,992B0-993E0,993F0-99520,998D0-99A00,lib,libgultra 2.0I
+lib/ultra/sendmesg,lib,993E0-99510,993E0-99510,99520-99650,99A00-99B30,lib,libgultra 2.0I
+lib/ultra/seteventmesg,lib,99510-99570,99510-99570,99650-996B0,99B30-99B90,lib,libgultra 2.0I
+lib/ultra/setthreadpri,lib,99570-99640,99570-99640,996B0-99780,99B90-99C60,lib,libgultra 2.0I
+lib/ultra/settimer,lib,99640-996E0,99640-996E0,99780-99820,99C60-99D00,lib,libgultra 2.0I
+lib/ultra/startthread,lib,996E0-99800,996E0-99800,99820-99940,99D00-99E20,lib,libgultra 2.0I
+lib/ultra/thread,lib,99800-99840,99800-99840,99940-99980,99E20-99E60,lib,libgultra 2.0I
+lib/ultra/timerintr,lib,99840-99BE0,99840-99BE0,99980-99D20,99E60-9A200,lib,libgultra 2.0I
+lib/ultra/setcompare,lib,99BE0-99BF0,99BE0-99BF0,99D20-99D30,9A200-9A210,lib,libgultra 2.0I
+lib/ultra/virtualtophysical,lib,99BF0-99C50,99BF0-99C50,99D30-99D90,9A210-9A270,lib,libgultra 2.0I
+lib/ultra/probetlb,lib,99C50-99D10,99C50-99D10,99D90-99E50,9A270-9A330,lib,libgultra 2.0I
+lib/ultra/yieldthread,lib,99D10-99D60,99D10-99D60,99E50-99EA0,9A330-9A380,lib,libgultra 2.0I
+lib/ultra/initrdb,lib,99D60-99DE0,99D60-99DE0,99EA0-99F20,9A380-9A400,lib,libgultra 2.0I
+lib/ultra/rdbsend,lib,99DE0-9A000,99DE0-9A000,99F20-9A140,9A400-9A620,lib,libgultra 2.0I
+lib/ultra/readhost,lib,9A000-9A0D0,9A000-9A0D0,9A140-9A210,9A620-9A6F0,lib,libgultra 2.0I
+lib/ultra/drvrnew,lib,9A0D0-9A900,9A0D0-9A900,9A210-9AA40,9A6F0-9AF20,lib,libgultra 2.0I
+lib/ultra/load,lib,9A900-9B410,9A900-9B410,9AA40-9B550,9AF20-9BA30,lib,libgultra 2.0I
+lib/ultra/auxbus,lib,9B410-9B520,9B410-9B520,9B550-9B660,9BA30-9BB40,lib,libgultra 2.0I
+lib/ultra/env,lib,9B520-9C1D0,9B520-9C1D0,9B660-9C310,9BB40-9C7F0,lib,libgultra 2.0I
+lib/ultra/filter,lib,9C1D0-9C1F0,9C1D0-9C1F0,9C310-9C330,9C7F0-9C810,lib,libgultra 2.0I
+lib/ultra/mainbus,lib,9C1F0-9C360,9C1F0-9C360,9C330-9C4A0,9C810-9C980,lib,libgultra 2.0I
+lib/ultra/resample,lib,9C360-9C610,9C360-9C610,9C4A0-9C750,9C980-9CC30,lib,libgultra 2.0I
+lib/ultra/reverb,lib,9C610-9D1B0,9C610-9D1B0,9C750-9D2F0,9CC30-9D7D0,lib,libgultra 2.0I
+lib/ultra/save,lib,9D1B0-9D280,9D1B0-9D280,9D2F0-9D3C0,9D7D0-9D8A0,lib,libgultra 2.0I
+lib/ultra/sl,lib,9D280-9D330,9D280-9D330,9D3C0-9D470,9D8A0-9D950,lib,libgultra 2.0I
+lib/ultra/heapinit,lib,9D330-9D370,9D330-9D370,9D470-9D4B0,9D950-9D990,lib,libgultra 2.0I
+lib/ultra/heapalloc,lib,9D370-9D3C0,9D370-9D3C0,9D4B0-9D500,9D990-9D9E0,lib,libgultra 2.0I
+lib/ultra/copy,lib,9D3C0-9D400,9D3C0-9D400,9D500-9D540,9D9E0-9DA20,lib,libgultra 2.0I
+lib/ultra/synthesizer,lib,9D400-9DA40,9D400-9DA40,9D540-9DB80,9DA20-9E060,lib,libgultra 2.0I
+lib/ultra/syndelete,lib,9DA40-9DA50,9DA40-9DA50,9DB80-9DB90,9E060-9E070,lib,libgultra 2.0I
+lib/ultra/synaddplayer,lib,9DA50-9DAA0,9DA50-9DAA0,9DB90-9DBE0,9E070-9E0C0,lib,libgultra 2.0I
+lib/ultra/synallocvoice,lib,9DAA0-9DC80,9DAA0-9DC80,9DBE0-9DDC0,9E0C0-9E2A0,lib,libgultra 2.0I
+lib/ultra/synstopvoice,lib,9DC80-9DD00,9DC80-9DD00,9DDC0-9DE40,9E2A0-9E320,lib,libgultra 2.0I
+lib/ultra/synstartvoice,lib,9DD00-9DDA0,9DD00-9DDA0,9DE40-9DEE0,9E320-9E3C0,lib,libgultra 2.0I
+lib/ultra/synsetpitch,lib,9DDA0-9DE30,9DDA0-9DE30,9DEE0-9DF70,9E3C0-9E450,lib,libgultra 2.0I
+lib/ultra/synsetvol,lib,9DE30-9DEF0,9DE30-9DEF0,9DF70-9E030,9E450-9E510,lib,libgultra 2.0I
+lib/ultra/synsetfxmix,lib,9DEF0-9DF80,9DEF0-9DF80,9E030-9E0C0,9E510-9E5A0,lib,libgultra 2.0I
+lib/ultra/synsetpan,lib,9DF80-9E010,9DF80-9E010,9E0C0-9E150,9E5A0-9E630,lib,libgultra 2.0I
+lib/ultra/synallocfx,lib,9E010-9E0B0,9E010-9E0B0,9E150-9E1F0,9E630-9E6D0,lib,libgultra 2.0I
+lib/ultra/aigetlen,lib,9E0B0-9E0C0,9E0B0-9E0C0,9E1F0-9E200,9E6D0-9E6E0,lib,libgultra 2.0I
+lib/ultra/aigetstat,lib,9E0C0-9E0D0,9E0C0-9E0D0,9E200-9E210,9E6E0-9E6F0,lib,libgultra 2.0I
+lib/ultra/aisetfreq,lib,9E0D0-9E200,9E0D0-9E200,9E210-9E340,9E6F0-9E820,lib,libgultra 2.0I
+lib/ultra/aisetnextbuf,lib,9E200-9E2A0,9E200-9E2A0,9E340-9E3E0,9E820-9E8C0,lib,libgultra 2.0I
+lib/ultra/ai,lib,9E2A0-9E2C0,9E2A0-9E2C0,9E3E0-9E400,9E8C0-9E8E0,lib,libgultra 2.0I
+lib/ultra/sptask,lib,9E2C0-9E500,9E2C0-9E500,9E400-9E640,9E910-9EB50,lib,libgultra 2.0I
+lib/ultra/sp,lib,9E500-9E520,9E500-9E520,9E640-9E660,9EB50-9EB70,lib,libgultra 2.0I
+lib/ultra/spsetstat,lib,9E520-9E530,9E520-9E530,9E660-9E670,9EB70-9EB80,lib,libgultra 2.0I
+lib/ultra/spsetpc,lib,9E530-9E560,9E530-9E560,9E670-9E6A0,9E8E0-9E910,lib,libgultra 2.0I
+lib/ultra/sprawdma,lib,9E560-9E5F0,9E560-9E5F0,9E6A0-9E730,9EB80-9EC10,lib,libgultra 2.0I
+lib/ultra/sptaskyield,lib,9E5F0-9E610,9E5F0-9E610,9E730-9E750,9EC10-9EC30,lib,libgultra 2.0I
+lib/ultra/sptaskyielded,lib,9E610-9E660,9E610-9E660,9E750-9E7A0,9EC30-9EC80,lib,libgultra 2.0I
+lib/ultra/spgetstat,lib,9E660-9E670,9E660-9E670,9E7A0-9E7B0,9EC80-9EC90,lib,libgultra 2.0I
+lib/ultra/vigetcurrframebuf,lib,9E670-9E6B0,9E670-9E6B0,9E7B0-9E7F0,9EC90-9ECD0,lib,libgultra 2.0I; identical-code candidate resolved: reads __osViCurr->framep (D_800BB010)
+lib/ultra/vi,lib,9E6B0-9E7C0,9E6B0-9E7C0,9E7F0-9E900,9ECD0-9EDE0,lib,libgultra 2.0I
+lib/ultra/vigetnextframebuf,lib,9E7C0-9E800,9E7C0-9E800,9E900-9E940,9EDE0-9EE20,lib,libgultra 2.0I; identical-code candidate resolved: reads __osViNext->framep (D_800BB014)
+lib/ultra/vimgr,lib,9E800-9EB30,9E800-9EB30,9E940-9EC70,9EE20-9F150,lib,libgultra 2.0I
+lib/ultra/getthreadpri,lib,9EB30-9EB50,9EB30-9EB50,9EC70-9EC90,9F150-9F170,lib,libgultra 2.0I
+lib/ultra/vigetcurrcontext,lib,9EB50-9EB60,9EB50-9EB60,9EC90-9ECA0,9F170-9F180,lib,libgultra 2.0I; identical-code candidate resolved: returns __osViCurr
+lib/ultra/visetevent,lib,9EB60-9EBC0,9EB60-9EBC0,9ECA0-9ED00,9F180-9F1E0,lib,libgultra 2.0I
+lib/ultra/visetmode,lib,9EBC0-9EC10,9EBC0-9EC10,9ED00-9ED50,9F1E0-9F230,lib,libgultra 2.0I
+lib/ultra/visetspecial,lib,9EC10-9ED80,9EC10-9ED80,9ED50-9EEC0,9F230-9F3A0,lib,libgultra 2.0I
+lib/ultra/visetyscale,lib,9ED80-9EDD0,9ED80-9EDD0,9EEC0-9EF10,9F3A0-9F3F0,lib,libgultra 2.0I
+lib/ultra/viswapbuf,lib,9EDD0-9EE20,9EDD0-9EE20,9EF10-9EF60,9F3F0-9F440,lib,libgultra 2.0I
+lib/ultra/viswapcontext,lib,9EE20-9F110,9EE20-9F110,9EF60-9F250,9F440-9F730,lib,libgultra 2.0I
+lib/ultra/viblack,lib,9F110-9F170,9F110-9F170,9F250-9F2B0,9F730-9F790,lib,libgultra 2.0I
+lib/ultra/sirawread,lib,9F170-9F1C0,9F170-9F1C0,9F2B0-9F300,9F790-9F7E0,lib,libgultra 2.0I; identical-code candidate resolved: calls __osSiDeviceBusy
+lib/ultra/si,lib,9F1C0-9F1E0,9F1C0-9F1E0,9F300-9F320,9F7E0-9F800,lib,libgultra 2.0I
+lib/ultra/sirawwrite,lib,9F1E0-9F230,9F1E0-9F230,9F320-9F370,9F800-9F850,lib,libgultra 2.0I; identical-code candidate resolved: calls __osSiDeviceBusy
+lib/ultra/contreaddata,lib,9F230-9F410,9F230-9F410,9F370-9F550,9F850-9FA30,lib,libgultra 2.0I
+lib/ultra/sirawdma,lib,9F410-9F4B0,9F410-9F4B0,9F550-9F5F0,9FA30-9FAD0,lib,libgultra 2.0I
+lib/ultra/siacs,lib,9F4B0-9F5A0,9F4B0-9F5A0,9F5F0-9F6E0,9FAD0-9FBC0,lib,libgultra 2.0I; identical-code candidate resolved: getter called by controller/pak code
+lib/ultra/controller,lib,9F5A0-9F8B0,9F5A0-9F8B0,9F6E0-9F9F0,9FBC0-9FED0,lib,libgultra 2.0I
+lib/ultra/pfschecker,lib,9F8B0-9FFC0,9F8B0-9FFC0,9F9F0-A0100,9FED0-A05E0,lib,libgultra 2.0I
+lib/ultra/contramread,lib,9FFC0-A0390,9FFC0-A0390,A0100-A04D0,A05E0-A09B0,lib,libgultra 2.0I
+lib/ultra/crc,lib,A0390-A0440,A0390-A0440,A04D0-A0580,A09B0-A0A60,lib,libgultra 2.0I
+lib/ultra/contramwrite,lib,A0440-A0800,A0440-A0800,A0580-A0940,A0A60-A0E20,lib,libgultra 2.0I
+lib/ultra/contpfs,lib,A0800-A1290,A0800-A1290,A0940-A13D0,A0E20-A18B0,lib,libgultra 2.0I
+lib/ultra/pfsallocatefile,lib,A1290-A1880,A1290-A1880,A13D0-A19C0,A18B0-A1EA0,lib,libgultra 2.0I
+lib/ultra/pfsdeletefile,lib,A1880-A1D20,A1880-A1D20,A19C0-A1E60,A1EA0-A2340,lib,libgultra 2.0I
+lib/ultra/pfsreadwritefile,lib,A1D20-A2150,A1D20-A2150,A1E60-A2290,A2340-A2770,lib,libgultra 2.0I
+lib/ultra/pfsfilestate,lib,A2150-A2390,A2150-A2390,A2290-A24D0,A2770-A29B0,lib,libgultra 2.0I
+lib/ultra/pfssearchfile,lib,A2390-A2520,A2390-A2520,A24D0-A2660,A29B0-A2B40,lib,libgultra 2.0I
+lib/ultra/pfsisplug,lib,A2520-A2800,A2520-A2800,A2660-A2940,A2B40-A2E20,lib,libgultra 2.0I
+lib/ultra/pfsfreeblocks,lib,A2800-A2910,A2800-A2910,A2940-A2A50,A2E20-A2F30,lib,libgultra 2.0I
+lib/ultra/pfsnumfiles,lib,A2910-A2A10,A2910-A2A10,A2A50-A2B50,A2F30-A3030,lib,libgultra 2.0I
+lib/ultra/pfsinitpak,lib,A2A10-A2BE0,A2A10-A2BE0,A2B50-A2D20,A3030-A3200,lib,libgultra 2.0I
+lib/ultra/pfsgetstatus,lib,A2BE0-A2DD0,A2BE0-A2DD0,A2D20-A2F10,A3200-A33F0,lib,libgultra 2.0I
+lib/ultra/motor,lib,A2DD0-A3620,A2DD0-A3620,A2F10-A3760,A33F0-A3C40,lib,libgultra 2.0I
+lib/ultra/pigetstat,lib,A3620-A3630,A3620-A3630,A3760-A3770,A3C40-A3C50,lib,libgultra 2.0I
+lib/ultra/pirawread,lib,A3630-A3680,A3630-A3680,A3770-A37C0,A3C50-A3CA0,lib,libgultra 2.0I
+lib/ultra/pimgr,lib,A3680-A3930,A3680-A3930,A37C0-A3A70,A3CA0-A3F50,lib,libgultra 2.0I
+lib/ultra/pirawdma,lib,A3930-A3A00,A3930-A3A00,A3A70-A3B40,A3F50-A4020,lib,libgultra 2.0I
+lib/ultra/epirawdma,lib,A3A00-A3BD0,A3A00-A3BD0,A3B40-A3D10,A4020-A41F0,lib,libgultra 2.0I
+lib/ultra/epidma,lib,A3BD0-A3C70,A3BD0-A3C70,A3D10-A3DB0,A41F0-A4290,lib,libgultra 2.0I
+lib/ultra/jammesg,lib,A3C70-A3DB0,A3C70-A3DB0,A3DB0-A3EF0,A4290-A43D0,lib,libgultra 2.0I
+lib/ultra/pigetcmdq,lib,A3DB0-A3DD0,A3DB0-A3DD0,A3EF0-A3F10,A43D0-A43F0,lib,libgultra 2.0I
+lib/ultra/cartrominit,lib,A3DD0-A3EB0,A3DD0-A3EB0,A3F10-A3FF0,A43F0-A44D0,lib,libgultra 2.0I
+lib/ultra/leodiskinit,lib,A3EB0-A3FB0,A3EB0-A3FB0,A3FF0-A40F0,A44D0-A45D0,lib,libgultra 2.0I
+lib/ultra/leointerrupt,lib,A3FB0-A4640,A3FB0-A4640,A40F0-A4780,A45D0-A4C60,lib,libgultra 2.0I
+lib/ultra/devmgr,lib,A4640-A4A00,A4640-A4A00,A4780-A4B40,A4C60-A5020,lib,libgultra 2.0I
+lib/ultra/resetglobalintmask,lib,A4A00-A4A50,A4A00-A4A50,A4B40-A4B90,A5020-A5070,lib,libgultra 2.0I
+lib/ultra/setglobalintmask,lib,A4A50-A4A90,A4A50-A4A90,A4B90-A4BD0,A5070-A50B0,lib,libgultra 2.0I
+lib/ultra/epirawread,lib,A4A90-A4BD0,A4A90-A4BD0,A4BD0-A4D10,A50B0-A51F0,lib,libgultra 2.0I
+lib/ultra/heapcheck,lib,A4BD0-A4BE0,A4BD0-A4BE0,A4D10-A4D20,A51F0-A5200,lib,libgultra 2.0I
+lib/ultra/epirawwrite,lib,A4BE0-A4D30,A4BE0-A4D30,A4D20-A4E70,A5200-A5350,lib,libgultra 2.0I
+lib/ultra/piacs,lib,A4D30-A4E20,A4D30-A4E20,A4E70-A4F60,A5350-A5440,lib,libgultra 2.0I; identical-code candidate resolved: getter called by pimgr
+lib/ultra/pidma,lib,A4E20-A4ED0,A4E20-A4ED0,A4F60-A5010,A5440-A54F0,lib,libgultra 2.0I
+lib/ultra/rmonsio,lib,A4ED0-A5080,A4ED0-A5080,A5010-A51C0,A54F0-A56A0,lib,libgultra 2.0I
+lib/ultra/rmoncmds,lib,A5080-A5110,A5080-A5110,A51C0-A5250,A56A0-A5730,lib,libgultra 2.0I
+lib/ultra/rmonbrk,lib,A5110-A5AB0,A5110-A5AB0,A5250-A5BF0,A5730-A60D0,lib,libgultra 2.0I
+lib/ultra/getactivequeue,lib,A5AB0-A5AC0,A5AB0-A5AC0,A5BF0-A5C00,A60D0-A60E0,lib,libgultra 2.0I; identical-code candidate resolved: returns thread.o __osActiveQueue (D_800BAC9C)
+lib/ultra/rmonmem,lib,A5AC0-A6230,A5AC0-A6230,A5C00-A6370,A60E0-A6850,lib,libgultra 2.0I
+lib/ultra/sprawread,lib,A6230-A6280,A6230-A6280,A6370-A63C0,A6850-A68A0,lib,libgultra 2.0I; calls __osSpDeviceBusy
+lib/ultra/sprawwrite,lib,A6280-A62D0,A6280-A62D0,A63C0-A6410,A68A0-A68F0,lib,libgultra 2.0I; calls __osSpDeviceBusy
+lib/ultra/rmonmisc,lib,A62D0-A6420,A62D0-A6420,A6410-A6560,A68F0-A6A40,lib,libgultra 2.0I
+lib/ultra/rmonregs,lib,A6420-A6EE0,A6420-A6EE0,A6560-A7020,A6A40-A7500,lib,libgultra 2.0I
+lib/ultra/rmonrcp,lib,A6EE0-A6F80,A6EE0-A6F80,A7020-A70C0,A7500-A75A0,lib,libgultra 2.0I
+lib/ultra/rmontask,lib,A6F80-A7850,A6F80-A7850,A70C0-A7990,A75A0-A7E70,lib,libgultra 2.0I
+lib/ultra/stopthread,lib,A7850-A7910,A7850-A7910,A7990-A7A50,A7E70-A7F30,lib,libgultra 2.0I
+lib/ultra/rmonmain,lib,A7910-A7CB0,A7910-A7CB0,A7A50-A7DF0,A7F30-A82D0,lib,libgultra 2.0I
+lib/ultra/bcopy,lib,A7CB0-A7FD0,A7CB0-A7FD0,A7DF0-A8110,A82D0-A85F0,lib,libgultra 2.0I
+lib/ultra/bzero,lib,A7FD0-A8070,A7FD0-A8070,A8110-A81B0,A85F0-A8690,lib,libgultra 2.0I
+lib/ultra/sched,lib,A8070-A8B10,A8070-A8B10,A81B0-A8C50,A8690-A9130,lib,libgultra 2.0I
+lib/ultra/dpsetnextbuf,lib,A8B10-A8BB0,A8B10-A8BB0,A8C50-A8CF0,A9130-A91D0,lib,libgultra 2.0I
+lib/ultra/dp,lib,A8BB0-A8BF0,A8BB0-A8BF0,A8CF0-A8D30,A91D0-A9210,lib,libgultra 2.0I
+lib/libgcc,lib,A8BF0-A9230,A8BF0-A9230,A8D30-A9370,A9210-A9850,lib,libgcc 64-bit div/mod helpers
