@@ -13,7 +13,7 @@ identification; then readable C; then byte-matching C. Roadmap and status: `docs
 | `config/<ver>/symbol_addrs.txt` | generated from the atlas | **no** (`atlas.py gen`) |
 | `config/n64_fixed_syms.ld` | hardware regs / libultra fixed addresses | rarely |
 | `src/` | game code: one `.c` (or hand-written `.s`) per TU, shared by all versions | yes |
-| `lib/<lib>/src/` | library code (libultra, libmus, zlib, gcc), same rules | yes |
+| `lib/<lib>/src/` | library code (libultra, libmus, zlib, gcc), same rules; `lib/zlib` is the vendored, patched source | yes |
 | `boot/entry.s` | SN startup stub (toolchain boilerplate, hand-written source) | rarely |
 | `include/` | build headers: `include_asm.h` (versioned `INCLUDE_ASM`), `common.h`, `macro.inc` | rarely |
 | `docs/` | compiler, ROM layout, versions, roadmap, version diffs | yes |

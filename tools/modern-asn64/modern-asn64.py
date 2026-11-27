@@ -153,8 +153,8 @@ with open(input_filename, mode="r") as input_file:
                 # Modern gas doesn't understand these directives, so get rid of them
                 line = ""
             elif directive == "rdata":
-                # Modern gas doesn't understand these directives, so get rid of them
-                line = "\t.section .rdata\n"
+                # asn64's read-only data; GNU as only allocates it under the name .rodata
+                line = "\t.section .rodata\n"
             # elif directive == "word":
             #     # SN's cc1 uses $ for label references but . for the actual label names, so fix them up
             #     if tokens[1][0] == "$":
@@ -186,7 +186,7 @@ with open(input_filename, mode="r") as input_file:
                 operands = [s.strip() for s in tokens[1].split(",")]
                 if operands[0][1] == "f": # Only expand for float register targets
                     line = (
-                        "\t.section .rdata\n"
+                        "\t.section .rodata\n"
                         f"{float_sym_name}:\n"
                         "\t.align 2\n"
                         f"\t.float {operands[1]}\n"
@@ -202,7 +202,7 @@ with open(input_filename, mode="r") as input_file:
                 operands = [s.strip() for s in tokens[1].split(",")]
                 if operands[0][1] == "f": # Only expand for float register targets
                     line = (
-                        "\t.section .rdata\n"
+                        "\t.section .rodata\n"
                         f"{double_sym_name}:\n"
                         "\t.align 3\n"
                         f"\t.double {operands[1]}\n"

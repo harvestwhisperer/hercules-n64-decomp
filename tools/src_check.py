@@ -15,7 +15,7 @@ Sources (not in this repo):
           headers from external/ultralib/include
   zlib    zlib 1.0.8 (https://zlib.net/fossils/zlib-1.0.8.tar.gz, sha256
           a2a6982e7564f7caccd5584fc36d58ea1f1225087fde4940506883ee648e4d9e), unpacked; default
-          ~/src/zlib-1.0.8. research/zlib/include has the few libc headers it needs.
+          ~/src/zlib-1.0.8 (the patched copy is lib/zlib/src). lib/zlib/include has the libc headers it needs.
 Patches: research/<lib>/hercules-vs-*.patch (what Hercules changed in the source).
 """
 from __future__ import annotations
@@ -42,7 +42,7 @@ LIBS = {
     "zlib": dict(
         objects=["uncompr", "inflate", "adler32", "infblock", "infcodes", "inftrees", "infutil", "inffast", "zutil"],
         src=HOME / "src/zlib-1.0.8",
-        include=[ROOT / "research/zlib/include"],
+        include=[ROOT / "lib/zlib/include"],
         patch=ROOT / "research/zlib/hercules-vs-1.0.8.patch",
         tu="lib/zlib/src/"),
 }

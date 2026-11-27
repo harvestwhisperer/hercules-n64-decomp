@@ -58,6 +58,8 @@ CPPFLAGS := -nostdinc -undef -P -D__GNUC__=2 -D__OPTIMIZE__ -Dmips -D__mips__ -D
             -D_MIPS_SZINT=32 -D_MIPS_SZLONG=32 -D_LANGUAGE_C -D_MIPSEB -D__CHAR_UNSIGNED__ \
             -D$(VERSION_DEFINE_$(VERSION)) -Iinclude -Iatlas/include
 CFLAGS  := -quiet -G0 -O2
+# zlib is its own 1.0.8 source; lib/zlib/include has the few libc headers it includes
+$(BUILD_DIR)/lib/zlib/src/%.o: CPPFLAGS += -Ilib/zlib/include
 C_ASFLAGS := -EB -march=vr4300 -mtune=vr4300 -G0 -I. -Iinclude
 
 # ---------------------------------------------------------------- sources

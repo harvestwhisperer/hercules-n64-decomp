@@ -13,7 +13,8 @@ functions, or unreferenced) is a file of its own in the TU's nonmatchings folder
 INCLUDE_RODATA stub, placed before the first function whose migrated .rodata lies above it (the
 C object's .rodata is emitted in include order). Items missing from some versions are wrapped in
 `#if defined(VERSION_...)`. A file that holds anything besides stubs (real C) is never rewritten;
---check then only verifies that every function and .rodata symbol is still covered.
+--check then only verifies that every function and .rodata symbol is still covered. A file with
+no INCLUDE_ASM/INCLUDE_RODATA left is complete and skipped (the ROM match checks it).
 """
 from __future__ import annotations
 
@@ -135,6 +136,9 @@ def main() -> int:
     tus = {r["tu"]: r for r in atlas.read_csv(atlas.TUS, atlas.TU_FIELDS)}
     written = problems = 0
     for tu in c_tus():
+        path = ROOT / f"{tu}.c"
+        if path.exists() and not re.search(r"\bINCLUDE_(ASM|RODATA)\(", path.read_text()):
+            continue  # complete C (no stubs left): the build's ROM match checks it
         tu_vers = [v for v in atlas.VERSIONS if tus[tu][v]]
         fs = [r for r in rows if r["kind"] == "func" and r["tu"] == tu]
         seqs = {}

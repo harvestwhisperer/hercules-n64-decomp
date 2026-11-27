@@ -75,7 +75,9 @@ Tools: `tools/tu_scan.py` (per-gap evidence, `research/tu/<block>_text.tsv`),
   readhost's two, motor's four buffers); their objects' regions are still known
 - [x] `.bss` cut per TU for the libraries (`tools/sect_split.py`): 31 library pieces after one
   leading `main` piece (game code, libsn, `tu_8DA70`); generated `bss` until a TU's C defines it
-- [ ] libmus/zlib as real C (switch their pieces to `.bss`/`.data`)
+- [x] zlib as real C: `lib/zlib/src` is the patched 1.0.8 source; its `.rodata`/`.data`/`.bss`
+  come from the objects (first real C in the build)
+- [ ] libmus as real C (source not vendored yet)
 - [ ] game `.bss` owners: statics and first-declared commons per TU (same monotone assignment as
   `.data`)
 - [x] libmus: `tu_8DA90` is all of `player.o`; the run after it is `player_fx`, `aud_dma` +

@@ -53,6 +53,7 @@ tools/compare_func.py -t sn272 research/compiler/probe_nonleaf.c func_800266F0 f
   state loops of `inflate`, `inflate_blocks` and `inflate_codes`, before each `inflate_trees_*`
   / `inflate_codes_free` call in `inflate_blocks`, and per new sub-table in `huft_build`; it
   yields the thread while a flag is set, so decompression does not starve other threads.
+  `lib/zlib/src` is that source (patched; `lib/zlib/README.md`), built as real C.
 - **libmus** (`lib/libmus/*`): seven objects in the order of libmus 3.14's `libgmus.a`: `player`, `player_fx`, `aud_dma`, `aud_sched`, `aud_thread`,
   `aud_samples`, `lib_memory`; all 135 functions named from it (status `lib`). Banks are
   "N64 PtrTablesV2". The `F*` names are confirmed by the command `jumptable` (45 slots, same
@@ -98,6 +99,9 @@ reciprocal multiply).
 the commons, each 8-aligned when larger than 4 bytes. That is the ROM's layout per object (libmus:
 all seven objects' `.bss` fit exactly), so a C TU can take its `.bss` from its own object. A common
 declared in several C files would be defined in each; declare it `extern` outside its owner.
+
+cc1n64's `.rdata` (read-only data, including pooled float constants) is emitted as `.rodata`:
+GNU as allocates only that name.
 
 `tools/src_check.py libmus|zlib` compiles a library's original source plus our patch with this
 pipeline and compares every object with the ROM; a new asn64 difference shows up there first.

@@ -432,9 +432,9 @@ segments:
       - [0xBAEB0, data, lib/libmus/src/player_fx]
       - [0xBB0C0, data, lib/libmus/src/aud_sched]
       - [0xBB0D0, data, lib/libmus/src/aud_thread]
-      - [0xBB0E0, data, lib/zlib/src/inftrees]
-      - [0xBB0F0, data, lib/zlib/src/infutil]
-      - [0xBB140, data, lib/zlib/src/zutil]
+      - [0xBB0E0, .data, lib/zlib/src/inftrees]
+      - [0xBB0F0, .data, lib/zlib/src/infutil]
+      - [0xBB140, .data, lib/zlib/src/zutil]
       - [0xBB170, data, lib/libultra/src/gu/sins]
       - [0xBB970, data, lib/libultra/src/gu/random]
       - [0xBB980, .data, lib/libultra/src/os/exceptasm]
@@ -467,7 +467,7 @@ segments:
       - { start: 0xBCD00, type: bss, vram: 0x8017AB30, name: lib/libmus/src/aud_thread }
       - { start: 0xBCD00, type: bss, vram: 0x8017AD40, name: lib/libmus/src/aud_samples }
       - { start: 0xBCD00, type: bss, vram: 0x8017AD50, name: lib/libmus/src/lib_memory }
-      - { start: 0xBCD00, type: bss, vram: 0x8017AD60, name: lib/zlib/src/inftrees }
+      - { start: 0xBCD00, type: .bss, vram: 0x8017AD60, name: lib/zlib/src/inftrees }
       - { start: 0xBCD00, type: bss, vram: 0x8017BE00, name: lib/libultra/src/os/initialize }
       - { start: 0xBCD00, type: bss, vram: 0x8017BE10, name: lib/libultra/src/debug/kdebugserver }
       - { start: 0xBCD00, type: bss, vram: 0x8017BFD0, name: lib/libultra/src/os/seteventmesg }
