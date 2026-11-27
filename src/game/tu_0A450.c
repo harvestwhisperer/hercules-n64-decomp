@@ -152,4 +152,4 @@ INCLUDE_ASM("src/game/tu_0A450", func_80010AB8);
 
 INCLUDE_ASM("src/game/tu_0A450", func_80010AC0);
 
-INCLUDE_ASM("src/game/tu_0A450", func_80010CEC);
+INCLUDE_ASM("src/game/tu_0A450", Item_LoadIcon);

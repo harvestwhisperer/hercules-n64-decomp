@@ -44,7 +44,7 @@ Evidence (all from the emitted F3DEX2 words; decoded with ultralib's `gbi.h`):
   list at `0x800A8D0C`).
 - Callers: `RenderState_Pack` from ~100 sites in ~25 TUs (npc, level, mojo, actors…; the result is
   stored for later `RenderState_Set` calls); `RenderState_Set`, `RenderState_SetPrimDepth` and `RenderState_ClearPrimDepth`
-  from the draw code in `src/game/tu_13540` (`func_80012A78`, `func_80015A28`) and
+  from the draw code in `src/game/tu_13540` (`Obj_SetDrawState`, `DrawScreenRect`) and
   `src/game/tu_1FCA0` (`DrawImage`, `DrawImageCI8`, `DrawGourBall`, `DrawScreenGourQuad`,
   `DrawScrollingPanorama`, `DrawTrailEffect`, `func_8001F3FC`, …).
 

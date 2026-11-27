@@ -1,9 +1,9 @@
 # src/game/collision  us 2E080-304C0  7 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
-START | func_8002D480 | 8002D480 | 0x14 | - | func_8002D5B4 func_8002EAF8 | - | - | - | 0 | -
-no | func_8002D494 | 8002D494 | 0x58 | - | func_8002D5B4 func_8002EAF8 | - | - | - | 0 | -
-no | func_8002D4EC | 8002D4EC | 0xC8 | - | func_8002D5B4 | - | - | - | 0 | -
-no | func_8002D5B4 | 8002D5B4 | 0xBB8 | - | - | ares:3 minotaur:1 npc:5 tu_0A450:1 tu_304C0:7 tu_46700:1 tu_4A0E0:3 tu_525B0:2 tu_54760:3 tu_56610:3 tu_63160:1 tu_66C50:4 tu_6BA50:5 tu_72FD0:4 tu_84A90:2 tu_85C10:1 | func_8002D480 func_8002D494 func_8002D4EC func_8002EAF8 | geometry vecmath | 24 | -
-no | func_8002E16C | 8002E16C | 0x5F4 | - | - | camera:3 tu_304C0:5 | - | geometry vecmath | 2 | -
-open ro ok | func_8002E760 | 8002E760 | 0x398 | - | - | tu_0A450:1 | - | - | 3 | -
-no | func_8002EAF8 | 8002EAF8 | 0xDC8 | - | func_8002D5B4 | - | func_8002D480 func_8002D494 | geometry sqrtf tu_13540 vecmath | 15 | -
+START | SwapF32 | 8002D480 | 0x14 | - | Obj_MoveAndLand Obj_CollideWalls | - | - | - | 0 | -
+no | Box_Translate | 8002D494 | 0x58 | - | Obj_MoveAndLand Obj_CollideWalls | - | - | - | 0 | -
+no | Box_Union | 8002D4EC | 0xC8 | - | Obj_MoveAndLand | - | - | - | 0 | -
+no | Obj_MoveAndLand | 8002D5B4 | 0xBB8 | - | - | ares:3 minotaur:1 npc:5 tu_0A450:1 tu_304C0:7 tu_46700:1 tu_4A0E0:3 tu_525B0:2 tu_54760:3 tu_56610:3 tu_63160:1 tu_66C50:4 tu_6BA50:5 tu_72FD0:4 tu_84A90:2 tu_85C10:1 | SwapF32 Box_Translate Box_Union Obj_CollideWalls | geometry vecmath | 24 | -
+no | Collision_SegmentBlocked | 8002E16C | 0x5F4 | - | - | camera:3 tu_304C0:5 | - | geometry vecmath | 2 | -
+open ro ok | Obj_PushOutOfBox | 8002E760 | 0x398 | - | - | tu_0A450:1 | - | - | 3 | -
+no | Obj_CollideWalls | 8002EAF8 | 0xDC8 | - | Obj_MoveAndLand | - | SwapF32 Box_Translate | geometry sqrtf tu_13540 vecmath | 15 | -

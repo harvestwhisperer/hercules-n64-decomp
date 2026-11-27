@@ -41,7 +41,7 @@ the swoop starts); while `D_800BCCD0` is set it only hovers.
 | Function | What | Callers | Status | Proposed name |
 |---|---|---|---|---|
 | `Harpy_Create` | create at (x, y, z) (above); state `Harpy_Update`, animation 0x23 | `actor_spawn` (type 35) | NON_MATCHING: scheduling of the first stores, as `Witch_Create` / `Braxis_Create` | `Harpy_Create` (tentative) |
-| `Harpy_Defeated` | defeated: death sound once, count in `D_800BDD5C[unk_34]`; sub-state `unk_8C` 0 death animation, 1 fall at -600 until `func_8002D5B4(obj, 1)` reports the floor (or `D_800BDA00`), set y to floor + 75 and `func_80034CD4(obj, 0x4D / D_800BDA00->unk_D8 / D_800BCCCC)`; 2 lying animation, fade `unk_18` by 6, then `func_80032E68` and destroy | `Harpy_Update`, `Harpy_Contact` (also as `unk_170`) | matching | `Harpy_Defeated` (tentative) |
+| `Harpy_Defeated` | defeated: death sound once, count in `D_800BDD5C[unk_34]`; sub-state `unk_8C` 0 death animation, 1 fall at -600 until `Obj_MoveAndLand(obj, 1)` reports the floor (or `gFloorObject`), set y to floor + 75 and `func_80034CD4(obj, 0x4D / gFloorObject->unk_D8 / D_800BCCCC)`; 2 lying animation, fade `unk_18` by 6, then `func_80032E68` and destroy | `Harpy_Update`, `Harpy_Contact` (also as `unk_170`) | matching | `Harpy_Defeated` (tentative) |
 | `Harpy_PickWanderPoint` | wander point: home + `RandRange(-1000, 1000)` per axis into `unk_78/7C/80` | `Harpy_Update` | matching | `Harpy_PickWanderPoint` (tentative) |
 | `Harpy_Update` | main state machine (above); `func_80033D74(obj, dist, 5800)` → `func_8003390C` unless `unk_D4`; dist at least 5900 when the player is dead | `unk_170` (from `Harpy_Create`, `Harpy_Hurt`, `tu_304C0/func_80034F4C`) | matching | `Harpy_Update` (tentative) |
 | `func_800858B4` | impact sound by player character type, range 6000 | `Harpy_Hurt`, `Harpy_Contact` | matching | — |
@@ -66,7 +66,7 @@ the swoop starts); while `D_800BCCD0` is set it only hovers.
 ## Proposed atlas changes
 
 - See `tu_84A90.md` for the `Object` pad split (`unk_58`, `unk_80`, `unk_84`), the added
-  prototypes and the two return-type changes (`func_8002D5B4`, `func_8003F9E4` → `s32`), both
+  prototypes and the two return-type changes (`Obj_MoveAndLand`, `func_8003F9E4` → `s32`), both
   needed here.
 - `Object.unk_D8`: two halfword flags of `Obj_PlayAnimCycleSfx` (`u32` use; -1 = uninitialised);
   `Object.unk_D4`: swoop request; `Object.unk_88`: swoop frame count (comment says "sound

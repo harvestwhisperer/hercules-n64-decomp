@@ -22,8 +22,8 @@ src/game/zlib_hook func_800272E0 candidate semantic review (medium): zlib yield 
 src/game/collision func_8002D480 candidate pad; world collision
 src/game/tu_304C0 func_8002F8C0 candidate .rodata zero word at 0x80001BDC (cut is here or at func_8002F9F0); distance helpers and object interaction
 src/game/level func_80035610 candidate .data pad after D_800B5480; level table/setup/scripts/front end/demo/story
-# block src/game/tu_4A0E0
-src/game/tu_4A0E0 func_800494E0 candidate pad; boss actor (DLCYKE_* dialog)
+# block src/game/cyclops
+src/game/cyclops func_800494E0 candidate pad; boss actor (DLCYKE_* dialog)
 src/game/ares func_8004B750 candidate .rodata D_80003280 and .data D_800B5B20 16-aligned; Ares boss actor
 # block src/game/tu_56610
 src/game/tu_56610 func_80055A10 candidate pad; AI actor

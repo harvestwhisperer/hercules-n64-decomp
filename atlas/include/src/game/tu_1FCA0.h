@@ -19,6 +19,8 @@ s32 func_8001FF08(s32 imageId, s32 tlutId, s32 arg2, s32 arg3, s32 cmd);
 void func_800205C8(u16 *tlut);
 void func_800205F0(u16 *tlut, s32 idx);
 void func_800206C8(void *texels, void *tlut, s32 x, s32 y, s32 depth, s32 firstRow, s32 rows, s32 width, s32 height);
+void DrawImageCI8(void *texels, void *tlut, s32 x, s32 y, s32 depth, s32 firstRow, s32 rows, s32 width, s32 height, u8 *color);
 void func_80021470(void *image, s32 x, s32 y, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
+void DrawImage(void *image, s32 x, s32 y, s32 arg3, s32 arg4, s32 arg5, s32 arg6, u8 *color);
 
 #endif

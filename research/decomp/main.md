@@ -65,7 +65,7 @@ TUs, `func_8001A64C` from tu_13540, `func_80019598` from level; the frame functi
 | 800189EC | `func_800189EC` | writes `D_800F1E9C..A8` back into PAL LPN1 vStart/yScale | prenmi_proc | matching | `ViMode_RestorePal` (tentative) |
 | 80018A34 | `prenmi_proc` | on PRE_NMI: stop audio, restore VI mode, yscale 1, black | thread | matching (all 4) | keep |
 | 80018ADC | `mainproc` | init + main loop (above) | thread | matching us/p1999/p2000; PAL `INCLUDE_ASM` (NON_MATCHING C) | keep |
-| 80018C98 | `Game_Update` | one game frame: camera mode button (`gContPressed[0] & 1`) cycles `D_800BCCE4->unk_28`, perspective scale `D_800BCCF0 = 120/tan(fov)`, pending camera/mempak/story/dialog commands, area change, objects, frame end | mainproc | matching | `Game_Update` (tentative) |
+| 80018C98 | `Game_Update` | one game frame: camera mode button (`gContPressed[0] & 1`) cycles `gCamera->unk_28`, perspective scale `D_800BCCF0 = 120/tan(fov)`, pending camera/mempak/story/dialog commands, area change, objects, frame end | mainproc | matching | `Game_Update` (tentative) |
 | 80018F80 | `Mempak_RunCommand` | mempak command dispatcher | Game_Update | matching | `Mempak_RunCommand` (named: own error string) |
 | 800190BC | `Checkpoint_Restore` | restores checkpoint `gSaveFile[D_800C8190]`, fades in | Mempak_RunCommand | matching | `Checkpoint_Restore` (tentative) |
 | 80019598 | `func_80019598` | loads area (state from `.unk_B8` if set), fades in | level | matching | `Area_Load` (tentative) |

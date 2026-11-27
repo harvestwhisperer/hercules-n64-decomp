@@ -119,7 +119,7 @@ Then MATRIX.c (matrix pool `D_800BDEA8`, count rot_num `rot_num`, max 0x140).
 Correction to the brief/roadmap: the MATRIX.c users are `func_80017128`, `func_8001727C`, `func_8001751C` and `func_80017A50`; there is no `func_8001724C`. All four pass "MAX NUMBER OF ROT_MATS EXCCEDED %d MAX=%d %s %d" (`D_80000F60`) and "D:/Dev/Hercules/MATRIX.c" (`D_80000F94`), with `__LINE__` 0x93, 0xCC, …, 0x1AB (monotonic). `string_xref.tsv` misses `D_80000F94` because splat emitted it as `.word`.
 
 ```
-src/game/tu_13540 func_80012940 candidate pad; Draw* primitives (DrawTrailEffect, DrawScreenGourQuad, Draw3DSprite, DrawGourBall)
+src/game/tu_13540 Obj_InViewRange candidate pad; Draw* primitives (DrawTrailEffect, DrawScreenGourQuad, Draw3DSprite, DrawGourBall)
 src/game/renderstate RenderState_Apply candidate render-state setup; own .data run gCombineModes-D_800A8876 used only by 16A20/16B58
 src/game/matrix func_80017120 candidate MATRIX.c __FILE__ (func_80017128..80017A50); rodata starts 16-aligned at D_80000F60
 ```

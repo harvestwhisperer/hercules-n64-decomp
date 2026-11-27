@@ -24,7 +24,7 @@ Object fields used (offsets in `Object`):
 `unk_8` heading; `unk_14` = `RenderState_Pack(1,1,0,3,0,0,1,0)`; `unk_18` 0xFF at creation,
 decremented by 3 per frame while dying, destroyed at <= 0 (fade/visibility; the child object's
 `unk_18` is set 0xFF while attacking and 0 otherwise); `priority` 8; `unk_28` cleared (the camera
-object `D_800BCCE4` keeps its mode there: `func_8002B800` returns early when `unk_28 == mode`, so
+object `gCamera` keeps its mode there: `Camera_SetMode` returns early when `unk_28 == mode`, so
 Braxis writes -1 to force the change); `unk_68` attack object (its own `unk_68 = 3` stops it);
 `unk_6C`/`unk_70` spawn x/z; `unk_74` state; `unk_78` turn target heading; `unk_7C` turn frames
 left; `unk_90` child object (from `func_80081F48(NULL, NULL, 16, 3.0f)`: type 0x47, `unk_5C =`
@@ -38,7 +38,7 @@ animation change; > 6.0 gates the attack: animation time); `unk_138` spawn y; `u
 | Function | What | Callers | Status | Proposed name |
 |---|---|---|---|---|
 | `Braxis_Create` | create Braxis at (x, y, z), state 3, update `Braxis_Update`, child effect object; returns it | `actor_spawn` (stored in `gBoss`) | NON_MATCHING: `0xFF` is kept in `$s4` across the calls in the ROM (x/z also swap `$s1`/`$s2`); C gives it `$s3` after y dies | `Braxis_Create` (tentative) |
-| `Braxis_Defeated` | defeated: stop the attack object, death animation + sfx 0x3E, destroy the child; fall (`vel[1]` -300 during anim 0x3C, else -900 and fade by 3); at fade end destroy self, `D_800BCCF4 = 45.0f`, camera mode 2 (`func_8002B800(D_800BCCE4, 2, 1)`), start `DLSTR04_BRAXIS_DEFEATED` if the player lives | `Braxis_Hurt`, `Braxis_Update`, itself (as `unk_170`) | matching | `Braxis_Defeated` (tentative) |
+| `Braxis_Defeated` | defeated: stop the attack object, death animation + sfx 0x3E, destroy the child; fall (`vel[1]` -300 during anim 0x3C, else -900 and fade by 3); at fade end destroy self, `gCameraFov = 45.0f`, camera mode 2 (`Camera_SetMode(gCamera, 2, 1)`), start `DLSTR04_BRAXIS_DEFEATED` if the player lives | `Braxis_Hurt`, `Braxis_Update`, itself (as `unk_170`) | matching | `Braxis_Defeated` (tentative) |
 | `Braxis_Hurt` | hurt: (only when no attack object is out) hurt animation 0x3B, random cry 0x43..0x45, hide the child; slides forward at speed 0x60E; back to `Braxis_Update` when the animation ends (`func_8003FA90`); dies if health <= 0 | none found (no `jal`, no pointer in code or data; possibly unused) | matching | `Braxis_Hurt` (tentative) |
 | `Braxis_Update` | main state: moves forward at 0xC1C along the heading. State 1: turn to the player (`func_80031F44`); dist < 1000 → state 2 + growl; dist < 10000 → attack animation and, once `unk_124 > 6`, spawn the attack object (`func_8007E248(7,0,0,250,6,0, Braxis, player, 3600, 36, player->unk_12C - 100, &D_800C81AC, 48)`) and show the child; else walk. State 2: idle, `Obj_PlayAnimCycleSfx`; dist > 16000 → random turn state 3 (heading - 0x4000) or 4 (+0x4000) for 120..240 frames. States 3/4: turn (see below) until `func_80030F68(obj, player, 0x2000, 0)` (facing the player) → state 1 | set as `unk_170` by `Braxis_Create`, `Braxis_Hurt` | matching | `Braxis_Update` (tentative) |
 
@@ -68,8 +68,8 @@ is never read. Looks like an original bug; kept as is.
   the owner `Object *` in the child; `unk_68` holds an `Object *` here and a command (3 = stop)
   in the attack object. The C casts. A union or `Object *` member would read better.
 - `unk_18`: comment "fade/visibility, 0xFF = full" (decremented to 0 while dying).
-- New `D_` types: `D_800BCCE4` is the camera `Object *`; `gBoss` `Object *`;
-  `D_800C81AC` `s32` (matrix index from `rot_num`); `D_800BCCF4` `f32`.
+- New `D_` types: `gCamera` is the camera `Object *`; `gBoss` `Object *`;
+  `D_800C81AC` `s32` (matrix index from `rot_num`); `gCameraFov` `f32`.
 
 ## Toolchain / matching notes
 

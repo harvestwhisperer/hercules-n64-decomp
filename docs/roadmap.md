@@ -181,6 +181,26 @@ from the `ultralib` submodule (headers only); a TU's exported prototypes and glo
   `func_8002FAD4` with three of its four arguments (no prototype in their original source);
   the resource TU's model tables (`D_800F8240`, `D_800F6F00`, `D_800F95B0`, ...) deserve typed
   declarations in `resource.h` (`src/game/geometry` casts)
+- [x] fourth pass, six workers, 8 TUs, 136 functions: 92 match in every version, 44 are C under
+  `NON_MATCHING`:
+  - `src/game/pause` 19/20: pause screens (Vital Statistics, Inventory, Map), the "PAUSED" debug
+    menu and its level-select pages (opened only by p2000); PAL's localized titles
+  - `src/game/camera` 19/21: camera modes (`gCameraModes`), follow camera, `ModifyCamera` presets,
+    checkpoint copies; `src/game/collision` 6/7: floor landing, wall sliding, segment test
+  - `src/game/tu_13540` 13/20: object draw callbacks, immediate-mode draw helpers
+  - enemies: `src/game/cyclops` 8/12 (boss), `src/game/thief` 8/11, `tu_54760` 7/10 (unnamed
+    four-legged enemy)
+  - `src/game/npc` 12/35: town NPCs and their dialog triggers; its 17 creators differ only in
+    where the int → float conversions are scheduled among the field stores
+  - `modern-asn64.py`: hazard `nop` between a compare and its `bc1*` across a label
+- [ ] open from that pass: the creators' conversion scheduling (npc, thief, `tu_54760`, witch,
+  harpy, Braxis) while `Minotaur_Create` matches; arrays the atlas splits into labels
+  (`gIconTable`, `gSceneLights`, `gFloorNormal`, `gWallNormal`, `gMessageColor`,
+  `gInventoryPage`, ...; element rows carry a note) until auto labels get a version prefix (below);
+  `func_8002F98C`/`func_8002F9F0` take floats, which needs `Trigger.unk_14`..`unk_1C` as `f32`;
+  npc's `.rodata` starts at us `0x80003EF0` (two "DLCHER_" strings now in `tu_56610`'s
+  `D_80003EE8`); draw callbacks stored in `Object.update` return `s32`; `func_8001A64C` is called
+  with three arguments by `Camera_SetViewRotation`
 - [ ] splat names its automatic labels from each version's own address, so a deleted row or a new
   size can make a version's auto label collide with an atlas name from another version (seen in
   p2000 and PAL); keep such rows until splat's auto names get a version prefix

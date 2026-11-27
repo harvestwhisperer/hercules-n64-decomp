@@ -242,12 +242,12 @@ The table `sSaveMenuStates` also points into both halves. So `80027340`, `800277
 ## src/game/camera (us 2ABE0-2E080)
 
 **Purpose.** The camera system. It has:
-- camera mode handlers, kept in `.data` tables `D_800B4C40`/`D_800B4C70`/`D_800B4CD4`/`D_800B4E28`/`D_800B4F0C`
+- camera mode handlers, kept in `.data` tables `gCameraModes`/`D_800B4C70`/`D_800B4CD4`/`D_800B4E28`/`D_800B4F0C`
 - free/stick cameras `80029FE0`/`8002A230` (stick `gContStickX`/`gContStickY`)
 - the main follow camera `8002A440` ("Unknown camera target object!")
 - set camera mode `8002B800` (global, 20+ external callers)
 - ModifyCamera by sector id (`8002D18C`/`8002D22C`, "couldn't find sector.id:%d", "ModifyCamera idx out of range:%d")
-- shared FOV/scale global `D_800BCCF4`
+- shared FOV/scale global `gCameraFov`
 
 ```
 src/game/camera func_80029FE0 candidate pad; camera system; no cut
@@ -256,11 +256,11 @@ src/game/camera func_80029FE0 candidate pad; camera system; no cut
 **Cuts.** None.
 - `func_8002A230`, `func_8002A3A0`: reject (medium-high). `80029FE0`/`8002A230` have no references other than the mode table
   `D_800B4CD4`. That table is in this TU's .data and used by `8002D22C`, which marks them as static mode callbacks of the same file.
-  They also write the same camera globals (`D_800BD2D0` fields, `D_800BCCF4`, `D_800C8170`, `D_800BDA34`) as the rest. The
+  They also write the same camera globals (`D_800BD2D0` fields, `gCameraFov`, `D_800C8170`, `D_800BDA34`) as the rest. The
   16-aligned `D_80001900`/`D_80001910` arise only because there are exactly four floats per function.
-- `func_8002B800`: reject (high). `8002C4B4`, which has no external callers, is called from `8002A440` (before the cut). `8002B520`, which has no external callers,
+- `Camera_SetMode`: reject (high). `8002C4B4`, which has no external callers, is called from `8002A440` (before the cut). `8002B520`, which has no external callers,
   is called from `8002B1D8` (before) and `8002C4B4` (after).
-- `func_8002D430`: reject (medium). It is a two-line "reset camera to mode 2" wrapper. It sets `D_800BCCF4` like the mode handlers
+- `func_8002D430`: reject (medium). It is a two-line "reset camera to mode 2" wrapper. It sets `gCameraFov` like the mode handlers
   and calls `8002B800`. `D_80001AD0` is 16-aligned only because the preceding string ends there.
 
 ---

@@ -60,14 +60,17 @@ typedef struct Object {
     /* 0x0BC */ s32 unk_BC;        /* cleared once unk_CC reaches 3 */
     /* 0x0C0 */ s32 unk_C0;
     /* 0x0C4 */ s32 unk_C4;
-    /* 0x0C8 */ u8 pad_C8[0x4];
+    /* 0x0C8 */ s32 unk_C8;
     /* 0x0CC */ s32 unk_CC;        /* frames since creation */
     /* 0x0D0 */ s32 unk_D0;
     /* 0x0D4 */ s32 unk_D4;
     /* 0x0D8 */ s32 unk_D8;
     /* 0x0DC */ s32 unk_DC;        /* countdown, one per frame */
     /* 0x0E0 */ s32 unk_E0;
-    /* 0x0E4 */ u8 pad_E4[0x18];
+    /* 0x0E4 */ s32 unk_E4;        /* camera mode 0: player position x, set by Camera_SetMode */
+    /* 0x0E8 */ s32 unk_E8;        /* camera mode 0: player position y */
+    /* 0x0EC */ s32 unk_EC;        /* camera mode 0: player position z */
+    /* 0x0F0 */ u8 pad_F0[0xC];
     /* 0x0FC */ f32 unk_FC[3];     /* world position (set at creation; sound distance, shadow) */
     /* 0x108 */ f32 vel[3];        /* per 100 ticks; added to unk_FC by Obj_ApplyVelocity */
     /* 0x114 */ f32 accel[3];      /* per 100 ticks; added to vel by Obj_ApplyAccel */
@@ -76,12 +79,12 @@ typedef struct Object {
     /* 0x128 */ f32 unk_128;
     /* 0x12C */ f32 unk_12C;
     /* 0x130 */ f32 unk_130;
-    /* 0x134 */ u8 pad_134[0x4];
+    /* 0x134 */ f32 unk_134;       /* surface y of the unk_C0 == -1 object found below (Obj_MoveAndLand) */
     /* 0x138 */ f32 unk_138;
-    /* 0x13C */ u8 pad_13C[0xC];
+    /* 0x13C */ f32 unk_13C[3];    /* normal of the floor stood on (Obj_MoveAndLand) */
     /* 0x148 */ f32 pos[3];
     /* 0x154 */ f32 scale[3];      /* 256 = 1.0 */
-    /* 0x160 */ u8 pad_160[0xC];
+    /* 0x160 */ f32 unk_160[3];    /* position before this frame's movement (Obj_MoveAndLand) */
     /* 0x16C */ void (*update)(struct Object *obj);  /* per frame, by priority */
     /* 0x170 */ void (*unk_170)(struct Object *obj); /* per frame, before the updates */
     /* 0x174 */ void (*destroy)(struct Object *obj); /* default Obj_Free frees the slot */

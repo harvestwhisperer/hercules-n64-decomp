@@ -27,7 +27,7 @@ for a number of ticks.
   Otherwise, pulsed: when the phase countdown `D_800B4B98` reaches 0, toggles the motor and reloads
   the countdown with the off/on time; continuous: starts the motor if it is not running.
 - Callers: `Rumble_Init` from `mainproc` (tu_19450); `Rumble_SendCmd` from 12 functions
-  (`Dialog_LoadByName`, pause `func_80076550`, tu_0A450 `func_80009F54`/`func_80010938`, tu_19450
+  (`Dialog_LoadByName`, pause `Pause_Update`, tu_0A450 `func_80009F54`/`func_80010938`, tu_19450
   `ScreenShake`, tu_304C0 `func_80031770`, tu_66C50 `func_800680BC`, tu_6BA50
   `func_8006BD88`/`func_8006DAAC`, tu_72FD0 `func_800730A8`/`func_80074730`, tu_7A8B0 `func_80081BA8`).
 - Data owned: `.data` `D_800B4B40..D_800B4BA4` (state, strength tables); the piece also holds

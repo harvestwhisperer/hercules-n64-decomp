@@ -1,89 +1,1588 @@
 #include "common.h"
+#include "src/game/audio.h"
+#include "src/game/collision.h"
+#include "src/game/dialog.h"
+#include "src/game/npc.h"
+#include "src/game/object.h"
+#include "src/game/renderstate.h"
+#include "src/game/tu_0A450.h"
+#include "src/game/tu_1C7E0.h"
+#include "src/game/tu_26510.h"
+#include "src/game/tu_272F0.h"
+#include "src/game/tu_304C0.h"
+#include "src/game/tu_3E260.h"
+#include "src/game/tu_66480.h"
+#include "src/game/tu_7A8B0.h"
+#include "src/game/vecmath.h"
 
-INCLUDE_ASM("src/game/npc", func_800587F0);
+/* Town NPCs and animals. Each is created in its model slot (func_8003F8D4), kept in
+ * D_800BCA38[model] and, when dialogs point the camera at it, in D_80145F70; most add a
+ * proximity trigger (Trigger_Add kind 6) that starts their dialog and keep its range at
+ * unk_54. */
 
-INCLUDE_ASM("src/game/npc", func_80058980);
+extern Object *D_800BCA38[];  /* object of each model slot */
+extern Object *D_80145F70[];  /* dialog camera targets */
+extern char *gChironDialogs[64];  /* Chiron's trigger dialog, by area */
+extern s32 D_800B5C40[3];     /* where the cat runs to (x, y, z) */
+extern s32 D_800B5C4C;        /* first footstep of the cycle played */
+extern s32 D_800B5C50;        /* second footstep of the cycle played */
+extern s32 D_801465A0[3];     /* cat home position (x, y, z) */
+extern s32 D_801465B0[3];     /* cat home to target (x, y unused, z) */
+extern Unk_801465C0 gChironPaths[2];
+extern s32 D_801466A0;        /* cat home heading */
+extern s32 D_80151818;        /* trigger indices and counters of the knock-over groups */
+extern s32 D_8015181C;
+extern s32 D_8015186C;
+extern s32 D_80151870;
+extern s32 D_80151874;
+extern s32 D_80151E68;
+extern s32 D_80151E70;
+extern s32 D_80151EE8;
+extern s32 D_80151F00;
 
-INCLUDE_ASM("src/game/npc", func_80058AD8);
+/* Keeps `other` out of `npc`: when within the NPC's box (x, z, then y) and radius, pushes it
+ * out to the radius.
+ * NON_MATCHING: abs temporaries get $v1 instead of $v0. */
+#ifdef NON_MATCHING
+void Npc_PushOut(Object *npc, Object *other) {
+    s32 rangeX;
+    s32 rangeY;
+    s32 rangeZ;
+    s32 radius;
+    s32 d;
+    s32 dist;
 
+    switch (npc->type) {
+        case 0x32:
+            if (npc->unk_7C != 0 && gDialogVars.unk_CC == 0) {
+                rangeX = 270;
+                rangeY = 500;
+                rangeZ = 270;
+                radius = 270;
+                break;
+            }
+            /* fallthrough */
+        case 0x27:
+        case 0x29:
+        case 0x2A:
+        case 0x2B:
+        case 0x2C:
+        case 0x2D:
+        case 0x2F:
+        case 0x30:
+        case 0x33:
+        case 0x34:
+        case 0x35:
+        case 0x36:
+        case 0x37:
+            rangeX = 100;
+            rangeY = 500;
+            rangeZ = 100;
+            radius = 100;
+            break;
+        case 0x3B:
+            rangeX = 50;
+            rangeY = 50;
+            rangeZ = 50;
+            radius = 50;
+            break;
+        case 0x3C:
+            rangeX = 75;
+            rangeY = 75;
+            rangeZ = 75;
+            radius = 75;
+            break;
+        case 0x31:
+            rangeX = 150;
+            rangeY = 500;
+            rangeZ = 150;
+            radius = 150;
+            break;
+        default:
+            rangeX = 200;
+            rangeY = 500;
+            rangeZ = 200;
+            radius = 200;
+            break;
+    }
+    d = other->unk_FC[0] - npc->unk_FC[0];
+    if (d < 0) {
+        d = -d;
+    }
+    if (d > rangeX) {
+        return;
+    }
+    d = other->unk_FC[2] - npc->unk_FC[2];
+    if (d < 0) {
+        d = -d;
+    }
+    if (d > rangeZ) {
+        return;
+    }
+    d = other->unk_FC[1] - npc->unk_FC[1];
+    if (d < 0) {
+        d = -d;
+    }
+    if (d > rangeY) {
+        return;
+    }
+    dist = func_8002F8C0(other, npc, 0, 0);
+    if (dist <= radius) {
+        func_8002FAD4(other, npc, radius, dist);
+    }
+}
+#else
+INCLUDE_ASM("src/game/npc", Npc_PushOut);
+#endif
+
+/* Creates Salmoneus (model 0x28, type 0x29) at (x, y, z); trigger "DLSALMO_SHOPPING".
+ * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
+#ifdef NON_MATCHING
+Object *Salmoneus_Create(s32 x, s32 y, s32 z) {
+    Object *obj = func_8003F8D4(0x28, x, y, z);
+
+    D_800BCA38[0x28] = obj;
+    D_80145F70[3] = obj;
+    obj->priority = 2;
+    obj->unk_FC[0] = x;
+    obj->unk_18 = 0xFF;
+    obj->unk_2C = 200;
+    obj->unk_FC[1] = y;
+    obj->unk_FC[2] = z;
+    obj->unk_138 = y;
+    obj->unk_28 = 0;
+    obj->unk_170 = Salmoneus_Update;
+    obj->unk_14 = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
+    obj->unk_B4 = obj->unk_B8 = 1;
+    obj->type = 0x29;
+    obj->scale[0] = 16.0f;
+    obj->scale[1] = 16.0f;
+    obj->scale[2] = 16.0f;
+    obj->unk_130 = 150.0f;
+    func_8003FCD4(obj, 0x137, 0x100);
+    obj->unk_6C = Trigger_Add(obj, 6, 1, 400, 1, "DLSALMO_SHOPPING", NULL);
+    return obj;
+}
+#else
+INCLUDE_ASM("src/game/npc", Salmoneus_Create);
+#endif
+
+/* Salmoneus: idle animation, facing the player. */
+void Salmoneus_Update(Object *obj) {
+    if (func_80033D74(obj, func_8002F8C0(obj, D_800BD2D0, 1, 1), 2200) == 0) {
+        func_8000B6C8(obj);
+        gTriggers[obj->unk_6C].range = obj->unk_54;
+        func_80031F44(obj, D_800BD2D0, 6);
+        if (obj->unk_A0 == 1) {
+            obj->unk_A0 = 0;
+        } else {
+            func_8003F9E4(obj);
+            func_8003FCD4(obj, 0x137, 0x100);
+        }
+    }
+}
+
+#ifdef NON_MATCHING
+/* Chiron's two walking paths. */
+static const Vec3f sChironPath1[5] = {
+    { -1633.0f, 0.0f, -995.0f },
+    { -782.0f, 0.0f, -372.0f },
+    { 199.0f, 0.0f, 123.0f },
+    { -176.0f, 0.0f, 759.0f },
+    { -340.0f, 0.0f, 280.0f },
+};
+static const Vec3f sChironPath2[4] = {
+    { -1012.0f, 0.0f, 1537.0f },
+    { -2724.0f, 0.0f, 2418.0f },
+    { -2922.0f, 0.0f, 4071.0f },
+    { -2826.0f, 0.0f, 3098.0f },
+};
+#else
 INCLUDE_RODATA("src/game/npc", D_80003F84);
-
 INCLUDE_RODATA("src/game/npc", D_80003F90);
-
 INCLUDE_RODATA("src/game/npc", D_80003F9C);
-
 INCLUDE_RODATA("src/game/npc", D_80003FA8);
-
 INCLUDE_RODATA("src/game/npc", D_80003FB4);
-
 INCLUDE_RODATA("src/game/npc", D_80003FC0);
-
 INCLUDE_RODATA("src/game/npc", D_80003FCC);
-
 INCLUDE_RODATA("src/game/npc", D_80003FD8);
-
 INCLUDE_RODATA("src/game/npc", D_80003FE4);
+#endif
 
-INCLUDE_ASM("src/game/npc", func_80058B94);
+/* Creates Chiron (model 0x27, type 0x28) at (x, y, z), home (unk_60, unk_3C); his trigger's
+ * dialog depends on the area (gChironDialogs). Sets up his two paths (dialog variable 0).
+ * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
+#ifdef NON_MATCHING
+Object *Chiron_Create(s32 x, s32 y, s32 z) {
+    Object *obj = func_8003F8D4(0x27, x, y, z);
 
-INCLUDE_ASM("src/game/npc", func_80058F10);
+    D_800BCA38[0x27] = obj;
+    D_80145F70[2] = obj;
+    obj->priority = 2;
+    obj->unk_FC[0] = x;
+    obj->unk_18 = 0xFF;
+    obj->unk_2C = 1000;
+    obj->unk_80 = -1;
+    obj->unk_60 = x;
+    obj->unk_FC[1] = y;
+    obj->unk_3C = z;
+    obj->unk_FC[2] = z;
+    obj->unk_138 = y;
+    obj->unk_48 = 0;
+    obj->unk_44 = 0;
+    obj->unk_34 = 0;
+    obj->unk_4C.w = 0;
+    obj->unk_68 = 0;
+    obj->unk_28 = 0;
+    obj->unk_A0 = 0;
+    obj->unk_170 = Chiron_Update;
+    obj->unk_14 = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
+    obj->unk_B4 = obj->unk_B8 = 400;
+    obj->type = 0x28;
+    obj->update = ModelActor_Draw;
+    obj->scale[0] = 17.0f;
+    obj->scale[1] = 17.0f;
+    obj->scale[2] = 17.0f;
+    func_8003FCD4(obj, 0x135, 0x100);
+    obj->unk_6C = Trigger_Add(obj, 6, 1, 400, 1, gChironDialogs[D_800BCC58], NULL);
+    gChironPaths[0].count = 5;
+    gChironPaths[0].pts[0] = sChironPath1[0];
+    gChironPaths[0].pts[1] = sChironPath1[1];
+    gChironPaths[0].pts[2] = sChironPath1[2];
+    gChironPaths[0].pts[3] = sChironPath1[3];
+    gChironPaths[0].pts[4] = sChironPath1[4];
+    gChironPaths[1].count = 4;
+    gChironPaths[1].pts[0] = sChironPath2[0];
+    gChironPaths[1].pts[1] = sChironPath2[1];
+    gChironPaths[1].pts[2] = sChironPath2[2];
+    gChironPaths[1].pts[3] = sChironPath2[3];
+    gDialogVars.unk_0 = 0;
+    if (gDialogVars.unk_D0 != 0) {
+        gDialogVars.unk_4 = 4;
+        obj->unk_FC[0] = -2826.0f;
+        obj->unk_FC[1] = 67.0f;
+        obj->unk_FC[2] = 3098.0f;
+    }
+    obj->unk_128 = 150.0f;
+    obj->unk_12C = 350.0f;
+    obj->unk_130 = 200.0f;
+    return obj;
+}
+#else
+INCLUDE_ASM("src/game/npc", Chiron_Create);
+#endif
 
-INCLUDE_ASM("src/game/npc", func_80059048);
+/* Chiron: walks the path selected by dialog variable 0 (> 0), wanders around home (< 0) or
+ * stands facing the player (0); plays his steps for the ground below him. */
+void Chiron_Update(Object *obj) {
+    if (func_80033D74(obj, func_8002F8C0(obj, D_800BD2D0, 1, 1), 2200) == 0) {
+        func_8000B6C8(obj);
+        gTriggers[obj->unk_6C].range = obj->unk_54;
+        if (obj->unk_A0 == 1) {
+            func_80031F44(obj, D_800BD2D0, 6);
+            obj->unk_A0 = 0;
+        } else if (gDialogVars.unk_0 > 0) {
+            Chiron_WalkPath(obj);
+        } else if (gDialogVars.unk_0 < 0) {
+            Chiron_Wander(obj, obj->unk_40, obj->unk_60, obj->unk_3C);
+        } else {
+            func_80031F44(obj, D_800BD2D0, 4);
+            func_8003FCD4(obj, 0x135, 0x100);
+            func_8003F9E4(obj);
+        }
+        if (gFloorObject != NULL) {
+            Npc_Footsteps(obj, gFloorObject->unk_D8);
+        } else {
+            Npc_Footsteps(obj, D_800BCCCC);
+        }
+    }
+}
 
-INCLUDE_ASM("src/game/npc", func_80059234);
+/* Chiron walks to point unk_68 of the path in dialog variable 0; after its last point clears
+ * the variable and advances dialog variable 1. */
+void Chiron_WalkPath(Object *obj) {
+    s32 path = gDialogVars.unk_0 - 1;
+    f32 dx = obj->unk_FC[0] - (s32)gChironPaths[path].pts[obj->unk_68].x;
+    f32 dz = obj->unk_FC[2] - (s32)gChironPaths[path].pts[obj->unk_68].z;
 
-INCLUDE_ASM("src/game/npc", func_80059494);
+    if ((s32)sqrtf(dx * dx + dz * dz) < 100) {
+        obj->unk_68++;
+        if (obj->unk_68 >= gChironPaths[path].count) {
+            obj->unk_68 = 0;
+            gDialogVars.unk_0 = 0;
+            gDialogVars.unk_4++;
+            return;
+        }
+    }
+    obj->unk_8 = AngleApproach(((atan2s(dx, dz) & 0xFFFF) + 0x8000) & 0xFFFF, obj->unk_8 & 0xFFFF, 4);
+    func_8003FCD4(obj, 0x136, 0x140);
+    func_8003F9E4(obj);
+    obj->vel[0] = func_8001C724(128, obj->unk_8) * 8;
+    obj->vel[2] = func_8001C6E4(128, obj->unk_8) * 8;
+    Obj_ApplyVelocity(obj);
+    gFloorY = obj->unk_138;
+    Obj_MoveAndLand(obj, 1);
+    obj->unk_FC[1] = obj->unk_138 = gFloorY;
+}
 
-INCLUDE_ASM("src/game/npc", func_800595FC);
+/* Chiron wanders around (homeX, homeZ): walks with random turns, heads home when farther than
+ * `radius`. unk_44 = walk timer << 16 | turn timer, unk_48 low half = heading.
+ * NON_MATCHING: walk timer and heading swap $s2/$s3. */
+#ifdef NON_MATCHING
+void Chiron_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
+    s32 walkTimer;
+    s32 turnTimer;
+    s32 hi48;
+    s32 heading;
+    f32 dx;
+    f32 dz;
+    s32 dist;
 
+    heading = obj->unk_48 & 0xFFFF;
+    walkTimer = (u32)obj->unk_44 >> 16;
+    turnTimer = obj->unk_44 & 0xFFFF;
+    hi48 = (u32)obj->unk_48 >> 16;
+    if (walkTimer > 0) {
+        walkTimer--;
+        if (obj->unk_A4 == 0x136) {
+            dx = obj->unk_FC[0] - homeX;
+            dz = obj->unk_FC[2] - homeZ;
+            dist = sqrtf(dx * dx + dz * dz);
+            if (turnTimer != 0) {
+                turnTimer--;
+                obj->unk_8 = AngleApproach((heading + 0x8000) & 0xFFFF, obj->unk_8 & 0xFFFF, 15);
+            } else if (dist > radius) {
+                turnTimer = RandRange(190, 400);
+                heading = atan2s(dx, dz) & 0xFFFF;
+                obj->unk_8 = AngleApproach((heading + 0x8000) & 0xFFFF, obj->unk_8 & 0xFFFF, 10);
+            } else {
+                turnTimer = RandRange(70, 190);
+                heading = (obj->unk_8 + RandRange(0, 0xFFFF)) & 0xFFFF;
+                obj->unk_8 = AngleApproach((heading + 0x8000) & 0xFFFF, obj->unk_8 & 0xFFFF, 15);
+            }
+            obj->vel[0] = func_8001C724(120, obj->unk_8) * 2;
+            obj->vel[2] = func_8001C6E4(120, obj->unk_8) * 2;
+            Obj_ApplyVelocity(obj);
+            gFloorY = obj->unk_138;
+            Obj_MoveAndLand(obj, 1);
+            obj->unk_FC[1] = obj->unk_138 = gFloorY;
+        }
+    } else {
+        if (RandRange(1, 6) >= 4) {
+            func_8003FCD4(obj, 0x136, 0xA0);
+        } else {
+            func_8003FCD4(obj, 0x135, 0x100);
+            turnTimer = 0;
+        }
+        walkTimer = RandRange(20, 70);
+    }
+    obj->unk_48 = (hi48 << 16) | heading;
+    obj->unk_44 = (walkTimer << 16) | turnTimer;
+    func_8003F9E4(obj);
+}
+#else
+INCLUDE_ASM("src/game/npc", Chiron_Wander);
+#endif
+
+/* Creates Aphrodite (model 0x29, type 0x2B) at (x, y, z); trigger "DLAPHRO_FIRSTCONTACT".
+ * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
+#ifdef NON_MATCHING
+Object *Aphrodite_Create(s32 x, s32 y, s32 z) {
+    Object *obj = func_8003F8D4(0x29, x, y, z);
+
+    D_800BCA38[0x29] = obj;
+    D_80145F70[4] = obj;
+    obj->priority = 2;
+    obj->unk_FC[0] = x;
+    obj->unk_18 = 0xFF;
+    obj->unk_80 = -1;
+    obj->unk_2C = 200;
+    obj->unk_FC[1] = y;
+    obj->unk_FC[2] = z;
+    obj->unk_138 = y;
+    obj->unk_28 = 0;
+    obj->unk_170 = Npc_Update;
+    obj->unk_14 = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
+    obj->type = 0x2B;
+    obj->unk_B4 = obj->unk_B8 = 1;
+    obj->unk_90 = 0x58;
+    obj->scale[0] = 16.0f;
+    obj->scale[1] = 16.0f;
+    obj->scale[2] = 16.0f;
+    obj->unk_130 = 125.0f;
+    func_8003FCD4(obj, 0x58, 0x100);
+    obj->unk_6C = Trigger_Add(obj, 6, 1, 400, 1, "DLAPHRO_FIRSTCONTACT", NULL);
+    return obj;
+}
+#else
+INCLUDE_ASM("src/game/npc", Aphrodite_Create);
+#endif
+
+/* Creates the scribe (model 0x2A, type 0x2C) at (x, y, z), hidden in area 0x31; trigger
+ * "DLSCRIB_FIRST" in area 0x3B, else "DLSCRIB_SAVE".
+ * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
+#ifdef NON_MATCHING
+Object *Scribe_Create(s32 x, s32 y, s32 z) {
+    Object *obj = func_8003F8D4(0x2A, x, y, z);
+
+    D_800BCA38[0x2A] = obj;
+    D_80145F70[5] = obj;
+    if (D_800BCC58 == 0x31) {
+        obj->unk_78 = 0;
+        obj->unk_18 = 0;
+        obj->priority = 14;
+    } else {
+        obj->unk_78 = 1;
+        obj->unk_18 = 0xFF;
+        obj->priority = 2;
+    }
+    obj->unk_FC[0] = x;
+    obj->unk_80 = -1;
+    obj->unk_2C = 200;
+    obj->unk_FC[1] = y;
+    obj->unk_FC[2] = z;
+    obj->unk_138 = y;
+    obj->unk_28 = 0;
+    obj->unk_170 = Npc_Update;
+    obj->unk_14 = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
+    obj->type = 0x2C;
+    obj->unk_B4 = obj->unk_B8 = 1;
+    obj->unk_90 = 0x5C;
+    obj->scale[0] = 16.0f;
+    obj->scale[1] = 16.0f;
+    obj->scale[2] = 16.0f;
+    obj->unk_130 = 125.0f;
+    func_8003FCD4(obj, 0x5C, 0x100);
+    if (D_800BCC58 == 0x3B) {
+        obj->unk_6C = Trigger_Add(obj, 6, 1, 400, 1, "DLSCRIB_FIRST", NULL);
+    } else {
+        obj->unk_6C = Trigger_Add(obj, 6, 1, 400, 1, "DLSCRIB_SAVE", NULL);
+    }
+    return obj;
+}
+#else
+INCLUDE_ASM("src/game/npc", Scribe_Create);
+#endif
+
+/* Creates an NPC (model 0x2B, type 0x2D) at (x, y, z), without a trigger.
+ * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
+#ifdef NON_MATCHING
+Object *func_800597B4(s32 x, s32 y, s32 z) {
+    Object *obj = func_8003F8D4(0x2B, x, y, z);
+
+    D_800BCA38[0x2B] = obj;
+    D_80145F70[6] = obj;
+    obj->priority = 2;
+    obj->unk_FC[0] = x;
+    obj->unk_18 = 0xFF;
+    obj->unk_80 = -1;
+    obj->unk_2C = 200;
+    obj->unk_FC[1] = y;
+    obj->unk_FC[2] = z;
+    obj->unk_138 = y;
+    obj->unk_28 = 0;
+    obj->unk_170 = Npc_Update;
+    obj->unk_14 = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
+    obj->type = 0x2D;
+    obj->unk_B4 = obj->unk_B8 = 1;
+    obj->unk_90 = 0x55;
+    obj->scale[0] = 16.0f;
+    obj->scale[1] = 16.0f;
+    obj->scale[2] = 16.0f;
+    obj->unk_130 = 130.0f;
+    func_8003FCD4(obj, 0x55, 0x100);
+    return obj;
+}
+#else
 INCLUDE_ASM("src/game/npc", func_800597B4);
+#endif
 
-INCLUDE_ASM("src/game/npc", func_800598F0);
+/* Creates the cat (model 0x2C, type 0x2E) at (x, y, z); trigger kind 3 "DLCAT_START".
+ * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
+#ifdef NON_MATCHING
+Object *Cat_Create(s32 x, s32 y, s32 z) {
+    Object *obj = func_8003F8D4(0x2C, x, y, z);
 
-INCLUDE_ASM("src/game/npc", func_80059A50);
+    D_800BCA38[0x2C] = obj;
+    D_80145F70[7] = obj;
+    obj->priority = 2;
+    obj->unk_FC[0] = x;
+    obj->unk_18 = 0xFF;
+    obj->unk_80 = -1;
+    obj->unk_FC[1] = y;
+    obj->unk_FC[2] = z;
+    obj->unk_138 = y;
+    obj->unk_28 = 0;
+    obj->unk_170 = Cat_Update;
+    obj->unk_58 = 0;
+    obj->unk_14 = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
+    obj->type = 0x2E;
+    obj->unk_B4 = obj->unk_B8 = 1;
+    obj->scale[0] = 16.0f;
+    obj->scale[1] = 16.0f;
+    obj->scale[2] = 16.0f;
+    obj->unk_130 = 100.0f;
+    obj->unk_6C = Trigger_Add(obj, 3, 0, 300, 0, "DLCAT_START", NULL);
+    obj->unk_7C = 0;
+    func_8003FCD4(obj, 0x53, 0x100);
+    return obj;
+}
+#else
+INCLUDE_ASM("src/game/npc", Cat_Create);
+#endif
 
+/* The cat (state unk_58): 0 sits at home; when the player comes near it runs to D_800B5C40
+ * (1), waits there until the player is far (2), runs home (3; back to 1 if the player comes
+ * near). With dialog variable 0x17 set it stays (5) until the player comes near, then clears
+ * variable 0x18 (6). Once item 4 is owned it is parked out of the way.
+ * NON_MATCHING: stack frame 0x10 smaller, register allocation. */
+#ifdef NON_MATCHING
+void Cat_Update(Object *obj) {
+    u32 state = obj->unk_58;
+
+    func_8003F9E4(obj);
+    if (gItems[4][0] != 0) {
+        obj->update = Obj_NoOp;
+        obj->unk_FC[1] = 0.0f;
+        obj->unk_FC[0] = -10078.0f;
+        obj->unk_FC[2] = 2919.0f;
+        return;
+    }
+    if (obj->unk_7C == 0) {
+        obj->unk_7C = 1;
+        D_801465A0[0] = obj->unk_FC[0];
+        D_801465A0[1] = obj->unk_FC[1];
+        D_801465A0[2] = obj->unk_FC[2];
+    }
+    if (obj->unk_DC == 0) {
+        Audio_PlaySfxAt(0x30, 0, 4000.0f, obj->unk_FC, 0);
+        obj->unk_DC = RandRange(40, 90);
+    }
+    switch (state) {
+        case 0:
+            if (func_8002F8C0(obj, D_800BD2D0, 0, 1) < 500) {
+                if (gDialogVars.unk_5C == 0) {
+                    D_801465A0[0] = obj->unk_FC[0];
+                    D_801465A0[1] = obj->unk_FC[1];
+                    D_801466A0 = obj->unk_8;
+                    D_801465B0[0] = D_800B5C40[0] - D_801465A0[0];
+                    D_801465A0[2] = obj->unk_FC[2];
+                    D_801465B0[2] = D_800B5C40[2] - D_801465A0[2];
+                    state = 1;
+                    obj->unk_8 = atan2s(D_801465B0[0], D_801465B0[2]);
+                    func_8003FCD4(obj, 0x54, 0x200);
+                    obj->unk_58 = state;
+                    return;
+                }
+                gTriggers[obj->unk_6C].done = 0;
+                state = 5;
+            }
+            break;
+        case 1:
+            gTriggers[obj->unk_6C].done = 0;
+            obj->vel[0] = func_8001C724(1100, obj->unk_8);
+            obj->vel[1] = 0.0f;
+            obj->vel[2] = func_8001C6E4(1100, obj->unk_8);
+            Obj_ApplyVelocity(obj);
+            if (func_8002F98C(obj, D_800B5C40[0], D_800B5C40[2]) < 100) {
+                func_8003FCD4(obj, 0x53, 0x100);
+                state = 2;
+            }
+            break;
+        case 2:
+            obj->unk_8 = atan2s(D_800BD2D0->unk_FC[0] - obj->unk_FC[0], D_800BD2D0->unk_FC[2] - obj->unk_FC[2]);
+            if (func_8002F8C0(obj, D_800BD2D0, 0, 1) > 2500) {
+                state = 3;
+                obj->unk_8 = atan2s(-D_801465B0[0], -D_801465B0[2]);
+                func_8003FCD4(obj, 0x54, 0x200);
+                obj->unk_58 = state;
+                return;
+            }
+            break;
+        case 3:
+            obj->vel[0] = func_8001C724(1100, obj->unk_8);
+            obj->vel[1] = 0.0f;
+            obj->vel[2] = func_8001C6E4(1100, obj->unk_8);
+            Obj_ApplyVelocity(obj);
+            if (func_8002F8C0(obj, D_800BD2D0, 0, 1) < 500) {
+                state = 1;
+                obj->unk_8 = atan2s(D_801465B0[0], D_801465B0[2]);
+            } else if (func_8002F98C(obj, D_801465A0[0], D_801465A0[2]) < 100) {
+                state = 0;
+                obj->unk_FC[0] = D_801465A0[0];
+                obj->unk_FC[1] = D_801465A0[1];
+                obj->unk_FC[2] = D_801465A0[2];
+                obj->unk_8 = D_801466A0;
+                func_8003FCD4(obj, 0x53, 0x100);
+                obj->unk_58 = state;
+                return;
+            }
+            break;
+        case 4:
+            break;
+        case 5:
+            if (func_8002F8C0(obj, D_800BD2D0, 0, 1) < 300) {
+                gDialogVars.unk_60 = 0;
+                state = 6;
+            }
+            break;
+        case 6:
+            break;
+    }
+    obj->unk_58 = state;
+}
+#else
+INCLUDE_ASM("src/game/npc", Cat_Update);
+#endif
+
+/* Sets up a townsperson object (type 0x1E).
+ * NON_MATCHING: field stores are scheduled in another order. */
+#ifdef NON_MATCHING
+void func_80059EBC(Object *obj) {
+    obj->type = 0x1E;
+    obj->unk_C0 = 1;
+    obj->priority = 2;
+    obj->unk_18 = 0xFF;
+    obj->unk_38 = 50;
+    obj->unk_50 = 0;
+    obj->unk_4C.w = 0;
+    obj->unk_AC = NULL;
+    obj->unk_B4 = obj->unk_B8 = 100;
+    obj->unk_2C = 100;
+    obj->unk_48 = 0;
+    obj->unk_44 = 0;
+    obj->unk_34 = 0;
+    obj->unk_4C.w = 0;
+    obj->unk_58 = 0;
+    obj->unk_60 = 0;
+    obj->unk_28 = 0;
+    obj->unk_AC = &D_800BDD40;
+    obj->unk_138 = 1.0f;
+    obj->unk_128 = 120.0f;
+    obj->unk_12C = 300.0f;
+    obj->unk_130 = 120.0f;
+}
+#else
 INCLUDE_ASM("src/game/npc", func_80059EBC);
+#endif
 
-INCLUDE_ASM("src/game/npc", func_80059F54);
+/* An attack by `attacker` (NULL: the player) on townsperson `obj`: pushes the attacker out of
+ * a 150-unit radius; with `damage`, a hit within `range` (x, y, z) and `maxDist` that lands
+ * from the front (func_8003382C, `angle`) sets unk_88 = `arg5`, plays the hit sound and, if
+ * it hurts (func_80031770), knocks the townsperson over (Townsperson_KnockOver). Returns whether it
+ * was hit.
+ * NON_MATCHING: block layout of the early returns, register allocation. */
+#ifdef NON_MATCHING
+s32 Townsperson_Hit(Object *obj, Object *attacker, s32 *range, s32 maxDist, s32 damage, s32 arg5,
+                  s32 arg6, s32 angle) {
+    s32 push = TRUE;
+    s32 hit = FALSE;
+    s32 radiusX;
+    s32 radiusY;
+    s32 radiusZ;
+    Object *source;
+    f32 d;
+    s32 dist;
+    s32 diff;
 
-INCLUDE_ASM("src/game/npc", func_8005A2D0);
+    if ((obj->unk_4C.w & 0xFFFF) > 0) {
+        return FALSE;
+    }
+    if (obj->unk_B4 <= 0) {
+        return FALSE;
+    }
+    source = attacker;
+    if (attacker != NULL) {
+        radiusX = 150;
+        radiusZ = 150;
+        radiusY = 500;
+        d = source->unk_FC[0] - obj->unk_FC[0];
+        if (fabsf(d) > radiusX) {
+            if (!damage || fabsf(d) > range[0]) {
+                return FALSE;
+            }
+            push = FALSE;
+        }
+        d = attacker->unk_FC[2] - obj->unk_FC[2];
+        if (fabsf(d) > radiusZ) {
+            if (!damage || fabsf(d) > range[2]) {
+                return hit;
+            }
+            push = FALSE;
+        }
+        d = attacker->unk_FC[1] - obj->unk_FC[1];
+        if (fabsf(d) > radiusY) {
+            if (!damage || fabsf(d) > range[1]) {
+                return hit;
+            }
+            push = FALSE;
+        }
+        dist = func_8002F8C0(attacker, obj, 0, 0);
+        if (dist > radiusX) {
+            if (!damage || dist > maxDist) {
+                return hit;
+            }
+            push = FALSE;
+        }
+        if (push) {
+            func_8002FAD4(attacker, obj, radiusX, dist);
+        }
+    } else {
+        source = D_800BD2D0;
+    }
+    if (obj->unk_6C == 0x5E && gTriggers[D_80151818].done == 0) {
+        return hit;
+    }
+    if (!damage) {
+        return hit;
+    }
+    if (obj->unk_170 != Townsperson_KnockOver && func_8003382C(attacker, obj, angle, 0x8000)) {
+        obj->unk_28 = 0xC4;
+        obj->unk_88 = arg5;
+        if (obj->unk_DC == 0) {
+            obj->unk_DC = 4;
+            Audio_PlaySfxAt(0x78, 0, 4000.0f, obj->unk_FC, 0);
+        }
+        if (func_80031770(attacker, obj, damage) && (obj->unk_60 == -5 || obj->unk_60 == 0)) {
+            diff = WrapAngleS16(source->unk_8 - obj->unk_8);
+            if (diff < 0) {
+                diff = -diff;
+            }
+            diff = 0x4000 - diff;
+            if (diff < 0) {
+                diff = -diff;
+            }
+            obj->unk_68 = diff >> 11;
+            if (func_80030F68(obj, source, 0x8000, 0)) {
+                obj->unk_60 = -2;
+                obj->unk_50 = (obj->unk_8 + 0x8000) & 0xFFFF;
+            } else {
+                obj->unk_60 = -1;
+                obj->unk_50 = obj->unk_8;
+            }
+            Townsperson_KnockOver(obj);
+        }
+        hit |= TRUE;
+    }
+    return hit;
+}
+#else
+INCLUDE_ASM("src/game/npc", Townsperson_Hit);
+#endif
 
-INCLUDE_ASM("src/game/npc", func_8005A5C4);
+/* Knocked over (state unk_60): slides along unk_50 for unk_68 frames while tipping unk_4 to
+ * +-0x4000 (-1 backwards, -2 forwards), finishes tipping (-3, -4), then (-6) counts towards
+ * the triggers of groups 0x5F/0x5E (unk_6C) and fades out (Obj_FadeOut). */
+void Townsperson_KnockOver(Object *obj) {
+    s32 boost = 0;
 
+    if (obj->unk_170 != Townsperson_KnockOver) {
+        obj->unk_170 = Townsperson_KnockOver;
+    }
+    func_8000B6C8(obj);
+    if (obj->unk_60 == -1 || obj->unk_60 == -2) {
+        if (D_800BD2D0->unk_A4 == 0x14F) {
+            boost = 700;
+        }
+        obj->unk_68--;
+        obj->vel[0] = func_8001C724(boost + 1000, obj->unk_50);
+        obj->vel[2] = func_8001C6E4(boost + 1000, obj->unk_50);
+        Obj_ApplyVelocity(obj);
+        gFloorY = obj->unk_138;
+        Obj_MoveAndLand(obj, 0);
+        obj->unk_FC[1] = obj->unk_138 = gFloorY;
+        if (obj->unk_60 == -1) {
+            obj->unk_4 += 0x700;
+            if (obj->unk_4 > 0x4000) {
+                obj->unk_4 = 0x4000;
+            }
+        } else {
+            obj->unk_4 -= 0x700;
+            if (obj->unk_4 < -0x4000) {
+                obj->unk_4 = -0x4000;
+            }
+        }
+        if (obj->unk_68 <= 0) {
+            if (obj->unk_60 == -1) {
+                obj->unk_60 = -3;
+            } else {
+                obj->unk_60 = -4;
+            }
+        }
+    } else if (obj->unk_60 == -3 || obj->unk_60 == -4) {
+        if (obj->unk_60 == -3) {
+            obj->unk_4 += 0x700;
+            if (obj->unk_4 > 0x4000) {
+                obj->unk_4 = 0x4000;
+            }
+        } else {
+            obj->unk_4 -= 0x700;
+            if (obj->unk_4 < -0x4000) {
+                obj->unk_4 = -0x4000;
+            }
+        }
+        if (obj->unk_4 <= -0x4000 || obj->unk_4 >= 0x4000) {
+            obj->unk_60 = -6;
+        }
+    } else if (obj->unk_60 == -6) {
+        if (obj->unk_6C == 0x5F) {
+            if (++D_80151E68 >= D_80151870 && gTriggers[D_80151EE8].unk_C == 0) {
+                gTriggers[D_80151EE8].unk_C = 1;
+            }
+        } else if (obj->unk_6C == 0x5E) {
+            if (++D_80151E70 >= D_80151874 && D_80151F00 >= 0 && gTriggers[D_8015186C].done == 0
+                && gTriggers[D_8015181C].done == 0) {
+                gTriggers[D_8015186C].unk_C = 1;
+            }
+        }
+        Obj_FadeOut(obj);
+        obj->unk_170 = Obj_FadeOut;
+    }
+}
+
+/* Fades the object out, then frees it. */
+void Obj_FadeOut(Object *obj) {
+    obj->unk_C0 = 0;
+    obj->priority = 8;
+    obj->unk_18 -= 6;
+    if (obj->unk_18 <= 0) {
+        obj->unk_18 = 1;
+        obj->destroy(obj);
+    }
+}
+
+/* Creates an NPC (model 0x2D, type 0x2F) at (x, y, z), without behaviour or trigger.
+ * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
+#ifdef NON_MATCHING
+Object *func_8005A608(s32 x, s32 y, s32 z) {
+    Object *obj = func_8003F8D4(0x2D, x, y, z);
+
+    D_800BCA38[0x2D] = obj;
+    obj->priority = 2;
+    obj->unk_FC[0] = x;
+    obj->unk_18 = 0xFF;
+    obj->unk_80 = -1;
+    obj->unk_2C = 200;
+    obj->unk_FC[1] = y;
+    obj->unk_FC[2] = z;
+    obj->unk_138 = y;
+    obj->unk_28 = 0;
+    obj->unk_170 = Obj_NoOp;
+    obj->unk_14 = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
+    obj->unk_B4 = obj->unk_B8 = 1;
+    obj->type = 0x2F;
+    obj->scale[0] = 16.0f;
+    obj->scale[1] = 16.0f;
+    obj->scale[2] = 16.0f;
+    obj->unk_130 = 125.0f;
+    return obj;
+}
+#else
 INCLUDE_ASM("src/game/npc", func_8005A608);
+#endif
 
+/* Creates an NPC (model 0x2E, type 0x30) at (x, y, z); trigger "DLLG_START".
+ * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
+#ifdef NON_MATCHING
+Object *func_8005A724(s32 x, s32 y, s32 z) {
+    Object *obj = func_8003F8D4(0x2E, x, y, z);
+
+    D_800BCA38[0x2E] = obj;
+    D_80145F70[9] = obj;
+    obj->priority = 2;
+    obj->unk_FC[0] = x;
+    obj->unk_18 = 0xFF;
+    obj->unk_80 = -1;
+    obj->unk_2C = 200;
+    obj->unk_FC[1] = y;
+    obj->unk_FC[2] = z;
+    obj->unk_138 = y;
+    obj->unk_28 = 0;
+    obj->unk_170 = func_8005A884;
+    obj->unk_14 = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
+    obj->unk_B4 = obj->unk_B8 = 1;
+    obj->type = 0x30;
+    obj->scale[0] = 16.0f;
+    obj->scale[1] = 16.0f;
+    obj->scale[2] = 16.0f;
+    obj->unk_130 = 110.0f;
+    func_8003FCD4(obj, 0x4F, 0x100);
+    obj->unk_6C = Trigger_Add(obj, 6, 1, 400, 1, "DLLG_START", NULL);
+    return obj;
+}
+#else
 INCLUDE_ASM("src/game/npc", func_8005A724);
+#endif
 
-INCLUDE_ASM("src/game/npc", func_8005A884);
+/* The "DLLG" NPC: animation 0x52 with an occasional sound 0x1D while dialog variable 0x18 is
+ * 0, else animation 0x4F. */
+void func_8005A884(Object *obj) {
+    if (func_80033D74(obj, func_8002F8C0(obj, D_800BD2D0, 1, 1), 2200) == 0) {
+        func_8000B6C8(obj);
+        gTriggers[obj->unk_6C].range = obj->unk_54;
+        func_80031F44(obj, D_800BD2D0, 6);
+        if (obj->unk_A0 == 1) {
+            obj->unk_A0 = 0;
+            return;
+        }
+        func_8003F9E4(obj);
+        if (gDialogVars.unk_60 == 0) {
+            func_8003FCD4(obj, 0x52, 0x100);
+            if (obj->unk_DC == 0 && !(guRandom() & 3)) {
+                Audio_PlaySfxAt(0x1D, 1, 4000.0f, obj->unk_FC, 0);
+                obj->unk_DC = RandRange(120, 220);
+            }
+        } else {
+            func_8003FCD4(obj, 0x4F, 0x100);
+        }
+    }
+}
 
-INCLUDE_ASM("src/game/npc", func_8005A9A0);
+/* Creates the mayor (model 0x2F, type 0x32) at (x, y, z); trigger "DLMAYOR_START". While
+ * dialog variable 0x33 is 0 he has a glow (unk_7C), a light (unk_88) and a sound (unk_190).
+ * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
+#ifdef NON_MATCHING
+Object *Mayor_Create(s32 x, s32 y, s32 z) {
+    Object *obj = func_8003F8D4(0x2F, x, y, z);
+    f32 fx = x;
+    f32 fy = y;
+    f32 fz = z;
+    Object *child;
+    Object *sound;
+    u8 color[3];
 
-INCLUDE_ASM("src/game/npc", func_8005ABD0);
+    D_800BCA38[0x2F] = obj;
+    D_80145F70[0xD] = obj;
+    obj->priority = 2;
+    obj->unk_18 = 0xFF;
+    obj->unk_80 = -1;
+    obj->unk_2C = 200;
+    obj->unk_FC[0] = fx;
+    obj->unk_FC[1] = fy;
+    obj->unk_FC[2] = fz;
+    obj->unk_138 = fy;
+    obj->unk_28 = 0;
+    obj->unk_170 = Npc_Update;
+    obj->unk_14 = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
+    obj->type = 0x32;
+    obj->unk_B4 = obj->unk_B8 = 1;
+    obj->unk_90 = 0x46;
+    obj->scale[0] = 16.0f;
+    obj->scale[1] = 16.0f;
+    obj->scale[2] = 16.0f;
+    obj->unk_130 = 125.0f;
+    func_8003FCD4(obj, 0x46, 0x100);
+    obj->unk_6C = Trigger_Add(obj, 6, 1, 400, 1, "DLMAYOR_START", NULL);
+    if (gDialogVars.unk_CC == 0) {
+        child = func_80083B1C(0x70);
+        child->unk_FC[0] = fx;
+        child->unk_FC[1] = y + 20;
+        child->unk_FC[2] = fz;
+        obj->unk_7C = (s32)child;
+        color[0] = 0;
+        color[1] = 0;
+        color[2] = 0xFF;
+        color[0] = 0xFF;
+        child = func_80081F48(NULL, color, 16, 16.0f);
+        child->unk_FC[0] = fx;
+        child->unk_FC[1] = y + 100;
+        child->unk_FC[2] = fz;
+        obj->unk_88 = (s32)child;
+        sound = SoundEmitter_Create(0x87, 1, 0);
+        obj->unk_190 = (s32)sound;
+        sound->unk_FC[0] = fx;
+        sound->unk_FC[1] = fy;
+        sound->unk_FC[2] = fz;
+    } else {
+        obj->unk_7C = 0;
+        obj->unk_190 = 0;
+    }
+    return obj;
+}
+#else
+INCLUDE_ASM("src/game/npc", Mayor_Create);
+#endif
 
-INCLUDE_ASM("src/game/npc", func_8005AD7C);
+/* Shared update of the talking NPCs: adds the trigger of dialog D_800C7FA8[unk_48] once
+ * (unk_8C = -1); the mayor's glow and light fade out once dialog variable 0x33 is 1; faces
+ * the player (except in area 0x31) and loops animation unk_90. */
+void Npc_Update(Object *obj) {
+    Object *child;
+    Object *light;
 
-INCLUDE_ASM("src/game/npc", func_8005AEE4);
+    if (obj->unk_8C == -1) {
+        obj->unk_8C = Trigger_Add(obj, 6, 1, 400, 1, D_800C7FA8[obj->unk_48], NULL);
+    }
+    if (obj->unk_10 == 0x2F && obj->unk_7C != 0 && gDialogVars.unk_CC == 1) {
+        if (obj->unk_190 != 0) {
+            child = (Object *)obj->unk_190;
+            child->destroy(child);
+            obj->unk_190 = 0;
+            Audio_PlaySfxAt(0x86, 1, 4000.0f, obj->unk_FC, 0);
+        }
+        light = (Object *)obj->unk_7C;
+        light->unk_18 -= 12;
+        if (light->unk_18 < 0) {
+            light->unk_18 = 0;
+        }
+        light = (Object *)obj->unk_88;
+        light->unk_18 -= 12;
+        if (light->unk_18 < 0) {
+            light->unk_18 = 0;
+        }
+    }
+    if (D_800BCC58 != 0x31) {
+        if (func_80033D74(obj, func_8002F8C0(obj, D_800BD2D0, 1, 1), 2200) != 0) {
+            return;
+        }
+        func_80031F44(obj, D_800BD2D0, 6);
+    }
+    func_8000B6C8(obj);
+    gTriggers[obj->unk_6C].range = obj->unk_54;
+    if (obj->unk_A0 == 1) {
+        obj->unk_A0 = 0;
+    } else if (obj->unk_90 != 0) {
+        func_8003FCD4(obj, obj->unk_90, 0x100);
+        func_8003F9E4(obj);
+    }
+}
 
-INCLUDE_ASM("src/game/npc", func_8005B134);
+/* Creates Hephaestus (model 0x30, type 0x33) at (x, y, z); his trigger calls Hephaestus_Talk.
+ * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
+#ifdef NON_MATCHING
+Object *Hephaestus_Create(s32 x, s32 y, s32 z) {
+    Object *obj = func_8003F8D4(0x30, x, y, z);
 
-INCLUDE_ASM("src/game/npc", func_8005B264);
+    D_800BCA38[0x30] = obj;
+    D_80145F70[0x12] = obj;
+    obj->priority = 2;
+    obj->unk_FC[0] = x;
+    obj->unk_FC[1] = y;
+    obj->unk_18 = 0xFF;
+    obj->unk_80 = -1;
+    obj->unk_2C = 200;
+    obj->unk_FC[2] = z;
+    obj->unk_88 = -100000;
+    obj->unk_28 = 0;
+    obj->unk_170 = Hephaestus_Update;
+    obj->unk_130 = 125.0f;
+    obj->unk_14 = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
+    obj->unk_B4 = obj->unk_B8 = 1;
+    obj->type = 0x33;
+    obj->scale[0] = 16.0f;
+    obj->scale[1] = 16.0f;
+    obj->scale[2] = 16.0f;
+    func_8003FCD4(obj, 0x44, 0x100);
+    obj->unk_6C = Trigger_Add(obj, 6, 1, 400, 0, NULL, Hephaestus_Talk);
+    return obj;
+}
+#else
+INCLUDE_ASM("src/game/npc", Hephaestus_Create);
+#endif
 
-INCLUDE_ASM("src/game/npc", func_8005B41C);
+/* Hephaestus at work: keeps his heading (unk_88, the first one), strikes (animation 0x44,
+ * hammer sound in frames 14..17) or pauses (0x43, 0x45); idle (0x42) while a dialog runs. */
+void Hephaestus_Update(Object *obj) {
+    if (obj->unk_88 == -100000) {
+        obj->unk_88 = obj->unk_8;
+    }
+    if (func_80033D74(obj, func_8002F8C0(obj, D_800BD2D0, 1, 1), 2200) == 0) {
+        gTriggers[obj->unk_6C].range = obj->unk_54;
+        switch (obj->unk_A4) {
+            case 0x43:
+                obj->unk_8 = AngleApproach(obj->unk_88, obj->unk_8, 6);
+                break;
+            case 0x44:
+                obj->unk_8 = AngleApproach(obj->unk_88, obj->unk_8, 6);
+                if (obj->unk_DC == 0 && !(obj->unk_124 < 14.0) && obj->unk_124 < 17.0) {
+                    Audio_PlaySfxAt(guRandom() % 2 + 0x24, 0, 3000.0f, obj->unk_FC, 0);
+                    obj->unk_DC = 3;
+                }
+                break;
+        }
+        if (obj->unk_A0 == 1) {
+            obj->unk_A0 = 0;
+            return;
+        }
+        if (D_800BCCD0 != 0) {
+            func_8003F9E4(obj);
+            func_8003FCD4(obj, 0x42, 0x100);
+            return;
+        }
+        if (func_8003FA90(obj) != 0) {
+            switch (obj->unk_A4) {
+                case 0x44:
+                    if (guRandom() % 3 == 0) {
+                        func_8003FE34(obj, 0x45, 0x100);
+                    } else {
+                        func_8003FE34(obj, 0x44, 0x100);
+                    }
+                    break;
+                case 0x43:
+                case 0x45:
+                    func_8003FE34(obj, 0x44, 0x100);
+                    break;
+                default:
+                    func_8003FCD4(obj, 0x43, 0x100);
+                    obj->unk_8 = AngleApproach(obj->unk_88, obj->unk_8, 6);
+                    break;
+            }
+        }
+    }
+}
 
-INCLUDE_ASM("src/game/npc", func_8005B584);
+/* Hephaestus' trigger: once a dialog may start, stops the player and turns to him with
+ * animation 0x40, then starts "DLHEPH_START" (frees the player if it does not start). */
+void Hephaestus_Talk(Object *obj) {
+    f32 dx;
+    f32 dz;
 
-INCLUDE_ASM("src/game/npc", func_8005B6EC);
+    if (obj->unk_170 != Hephaestus_Talk) {
+#if defined(VERSION_PAL)
+        if (!Dialog_CanStart(0)) {
+#else
+        if (!Dialog_CanStart()) {
+#endif
+            return;
+        }
+        obj->unk_170 = Hephaestus_Talk;
+        func_8000E3A4(D_800BD2D0);
+        func_8003FCD4(obj, 0x40, 0x100);
+    }
+    dx = obj->unk_FC[0] - D_800BD2D0->unk_FC[0];
+    dz = obj->unk_FC[2] - D_800BD2D0->unk_FC[2];
+    obj->unk_8 = AngleApproach(((atan2s(dx, dz) & 0xFFFF) + 0xC000) & 0xFFFF, obj->unk_8, 6);
+    if (func_8003FA90(obj) != 0) {
+        obj->unk_8 = AngleApproach(((atan2s(dx, dz) & 0xFFFF) + 0xC000) & 0xFFFF, obj->unk_8, 1);
+        obj->unk_170 = Hephaestus_Update;
+        if (Dialog_LoadByName("DLHEPH_START") == 0) {
+            func_8000E2E8(D_800BD2D0);
+        }
+    }
+}
 
+/* Footsteps of a walking object (animation 0x136): step sound `fx` once per cycle inside
+ * frames 8..24 and `fx + 1` once outside them; `fx` comes from the ground type `ground`
+ * (-1: D_800BCCCC). */
+void Npc_Footsteps(Object *obj, s32 ground) {
+    f32 start;
+    f32 end;
+    s32 bank = 0;
+    s32 fx = ground;
+
+    if (fx == -1) {
+        fx = D_800BCCCC;
+    }
+    switch (fx) {
+        case 0x41:
+            fx = 0x69;
+            break;
+        case 0x8B:
+            fx = 0x6F;
+            break;
+        case 0x3D:
+            fx = 0x67;
+            break;
+        case 0x47:
+            fx = 0x6B;
+            break;
+        case 0x4B:
+            fx = 0x6D;
+            break;
+    }
+    start = 0.0f;
+    if (obj->unk_A4 == 0x136) {
+        start = 8.0f;
+        end = 24.0f;
+    }
+    if (fx == 0x8B) {
+        bank = 1;
+    }
+    if (start > 0.0f) {
+        if (start <= obj->unk_124 && obj->unk_124 < end && D_800B5C4C == 0) {
+            D_800B5C4C = 1;
+            D_800B5C50 = 0;
+            Audio_PlaySfxAt(fx, bank, 5000.0f, obj->unk_FC, 0);
+        }
+        if ((end <= obj->unk_124 || obj->unk_124 < start) && D_800B5C50 == 0) {
+            D_800B5C4C = 0;
+            D_800B5C50 = 1;
+            Audio_PlaySfxAt(fx + 1, bank, 5000.0f, obj->unk_FC, 0);
+        }
+    }
+}
+
+/* Creates the baker (model 0x31, type 0x34) at (x, y, z); trigger "DLBAKER_START".
+ * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
+#ifdef NON_MATCHING
+Object *Baker_Create(s32 x, s32 y, s32 z) {
+    Object *obj = func_8003F8D4(0x31, x, y, z);
+
+    D_800BCA38[0x31] = obj;
+    D_80145F70[0xE] = obj;
+    obj->priority = 2;
+    obj->unk_FC[0] = x;
+    obj->unk_18 = 0xFF;
+    obj->unk_80 = -1;
+    obj->unk_2C = 200;
+    obj->unk_FC[1] = y;
+    obj->unk_FC[2] = z;
+    obj->unk_138 = y;
+    obj->unk_28 = 0;
+    obj->unk_170 = Npc_Update;
+    obj->unk_14 = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
+    obj->type = 0x34;
+    obj->unk_B4 = obj->unk_B8 = 1;
+    obj->unk_90 = 0x1A;
+    obj->scale[0] = 16.0f;
+    obj->scale[1] = 16.0f;
+    obj->scale[2] = 16.0f;
+    obj->unk_130 = 125.0f;
+    func_8003FCD4(obj, 0x1A, 0x100);
+    obj->unk_6C = Trigger_Add(obj, 6, 1, 400, 1, "DLBAKER_START", NULL);
+    return obj;
+}
+#else
+INCLUDE_ASM("src/game/npc", Baker_Create);
+#endif
+
+/* Creates Zeus (model 0x35, type 0x35) at (x, y, z); trigger "DLZEUS_START".
+ * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
+#ifdef NON_MATCHING
+Object *Zeus_Create(s32 x, s32 y, s32 z) {
+    Object *obj = func_8003F8D4(0x35, x, y, z);
+
+    D_800BCA38[0x35] = obj;
+    D_80145F70[0xF] = obj;
+    obj->priority = 2;
+    obj->unk_FC[0] = x;
+    obj->unk_18 = 0xFF;
+    obj->unk_80 = -1;
+    obj->unk_2C = 200;
+    obj->unk_FC[1] = y;
+    obj->unk_FC[2] = z;
+    obj->unk_138 = y;
+    obj->unk_28 = 0;
+    obj->unk_170 = Npc_Update;
+    obj->unk_14 = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
+    obj->type = 0x35;
+    obj->unk_B4 = obj->unk_B8 = 1;
+    obj->unk_90 = 0x18;
+    obj->scale[0] = 16.0f;
+    obj->scale[1] = 16.0f;
+    obj->scale[2] = 16.0f;
+    obj->unk_130 = 125.0f;
+    func_8003FCD4(obj, 0x18, 0x100);
+    obj->unk_6C = Trigger_Add(obj, 6, 1, 400, 1, "DLZEUS_START", NULL);
+    return obj;
+}
+#else
+INCLUDE_ASM("src/game/npc", Zeus_Create);
+#endif
+
+/* Creates the farmer (model 0x36, type 0x36) at (x, y, z); trigger "DLFARMR_START".
+ * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
+#ifdef NON_MATCHING
+Object *Farmer_Create(s32 x, s32 y, s32 z) {
+    Object *obj = func_8003F8D4(0x36, x, y, z);
+
+    D_800BCA38[0x36] = obj;
+    D_80145F70[0x10] = obj;
+    obj->priority = 2;
+    obj->unk_FC[0] = x;
+    obj->unk_18 = 0xFF;
+    obj->unk_80 = -1;
+    obj->unk_2C = 200;
+    obj->unk_FC[1] = y;
+    obj->unk_FC[2] = z;
+    obj->unk_138 = y;
+    obj->unk_28 = 0;
+    obj->unk_170 = Npc_Update;
+    obj->unk_14 = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
+    obj->type = 0x36;
+    obj->unk_B4 = obj->unk_B8 = 1;
+    obj->unk_90 = 0x10;
+    obj->scale[0] = 16.0f;
+    obj->scale[1] = 16.0f;
+    obj->scale[2] = 16.0f;
+    obj->unk_130 = 125.0f;
+    func_8003FCD4(obj, 0x10, 0x100);
+    obj->unk_6C = Trigger_Add(obj, 6, 1, 400, 1, "DLFARMR_START", NULL);
+    return obj;
+}
+#else
+INCLUDE_ASM("src/game/npc", Farmer_Create);
+#endif
+
+/* Creates an NPC (model 0x37, type 0x37) at (x, y, z); its trigger is added on its first
+ * update (unk_8C = -1, dialog D_800C7FA8[unk_48]).
+ * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
+#ifdef NON_MATCHING
+Object *func_8005B854(s32 x, s32 y, s32 z) {
+    Object *obj = func_8003F8D4(0x37, x, y, z);
+
+    D_800BCA38[0x37] = obj;
+    D_80145F70[0x11] = obj;
+    obj->priority = 2;
+    obj->unk_FC[0] = x;
+    obj->unk_18 = 0xFF;
+    obj->unk_80 = -1;
+    obj->unk_8C = -1;
+    obj->unk_2C = 200;
+    obj->unk_FC[1] = y;
+    obj->unk_FC[2] = z;
+    obj->unk_138 = y;
+    obj->unk_28 = 0;
+    obj->unk_170 = Npc_Update;
+    obj->unk_14 = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
+    obj->type = 0x37;
+    obj->unk_B4 = obj->unk_B8 = 1;
+    obj->unk_90 = 0x14;
+    obj->scale[0] = 16.0f;
+    obj->scale[1] = 16.0f;
+    obj->scale[2] = 16.0f;
+    obj->unk_130 = 125.0f;
+    func_8003FCD4(obj, 0x14, 0x100);
+    return obj;
+}
+#else
 INCLUDE_ASM("src/game/npc", func_8005B854);
+#endif
 
+/* Creates a roaming animal (model 0x33, type 0x3D) at (x, y, z); it walks between its start
+ * (unk_50, unk_70, unk_58) and three points set by its spawner (unk_2C, unk_38, unk_44).
+ * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
+#ifdef NON_MATCHING
+Object *func_8005B994(s32 x, s32 y, s32 z) {
+    Object *obj = func_8003F8D4(0x33, x, y, z);
+
+    D_800BCA38[0x33] = obj;
+    obj->priority = 2;
+    obj->unk_FC[0] = x;
+    obj->unk_18 = 0xFF;
+    obj->unk_80 = -1;
+    obj->unk_50 = x;
+    obj->unk_2C = 200;
+    obj->unk_70 = y;
+    obj->unk_FC[1] = y;
+    obj->unk_58 = z;
+    obj->unk_FC[2] = z;
+    obj->unk_138 = y;
+    obj->unk_28 = 0;
+    obj->unk_5C = 1;
+    obj->unk_60 = 0;
+    obj->unk_170 = func_8005BACC;
+    obj->unk_14 = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
+    obj->unk_B4 = obj->unk_B8 = 1;
+    obj->type = 0x3D;
+    obj->unk_130 = 0.0f;
+    obj->scale[0] = 16.0f;
+    obj->scale[1] = 16.0f;
+    obj->scale[2] = 16.0f;
+    func_8003FCD4(obj, 0x1F, 0x100);
+    return obj;
+}
+#else
 INCLUDE_ASM("src/game/npc", func_8005B994);
+#endif
 
+/* Roaming animal: on arrival (unk_5C) picks one of the other three points (unk_60 = index),
+ * copies it to unk_64..unk_6C and walks there (func_80034D7C).
+ * NON_MATCHING: one temporary of the `% 4` in $a1 instead of $v0. */
+#ifdef NON_MATCHING
+void func_8005BACC(Object *obj) {
+    s32 next;
+
+    func_8002F8C0(obj, D_800BD2D0, 1, 1);
+    func_8000B6C8(obj);
+    if (obj->unk_5C == 1) {
+        next = (obj->unk_60 + guRandom() % 3 + 1) % 4;
+        switch (next) {
+            case 0:
+                obj->unk_5C = 0;
+                obj->unk_60 = 0;
+                obj->unk_64 = obj->unk_50;
+                obj->unk_68 = obj->unk_70;
+                obj->unk_6C = obj->unk_58;
+                break;
+            case 1:
+                obj->unk_5C = 0;
+                obj->unk_60 = next;
+                obj->unk_64 = obj->unk_2C;
+                obj->unk_68 = obj->unk_30;
+                obj->unk_6C = obj->unk_34;
+                break;
+            case 2:
+                obj->unk_5C = 0;
+                obj->unk_60 = next;
+                obj->unk_64 = obj->unk_38;
+                obj->unk_68 = obj->unk_3C;
+                obj->unk_6C = obj->unk_40;
+                break;
+            case 3:
+                obj->unk_5C = 0;
+                obj->unk_60 = next;
+                obj->unk_64 = obj->unk_44;
+                obj->unk_68 = obj->unk_48;
+                obj->unk_6C = obj->unk_4C.w;
+                break;
+        }
+    }
+    if (func_8003FA90(obj) != 0 && !(guRandom() & 1)) {
+        func_8003FE34(obj, 0x1F, 0x100);
+    }
+    if (func_80034D7C(obj, obj->unk_64, obj->unk_68, obj->unk_6C, 600, 900, 24)) {
+        obj->unk_5C = 1;
+    }
+}
+#else
 INCLUDE_ASM("src/game/npc", func_8005BACC);
+#endif
 
+/* Creates a hopping animal (model 0x32, type 0x3B) at (x, y, z), home (unk_58, unk_5C, unk_60).
+ * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
+#ifdef NON_MATCHING
+Object *func_8005BC8C(s32 x, s32 y, s32 z) {
+    Object *obj = func_8003F8D4(0x32, x, y, z);
+
+    D_800BCA38[0x32] = obj;
+    obj->priority = 2;
+    obj->unk_FC[0] = x;
+    obj->unk_18 = 0xFF;
+    obj->unk_80 = -1;
+    obj->unk_2C = 200;
+    obj->unk_58 = x;
+    obj->unk_5C = y;
+    obj->unk_FC[1] = y;
+    obj->unk_60 = z;
+    obj->unk_FC[2] = z;
+    obj->unk_138 = y;
+    obj->unk_7C = 0;
+    obj->unk_28 = 0;
+    obj->unk_170 = func_8005BDD0;
+    obj->unk_14 = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
+    obj->unk_B4 = obj->unk_B8 = 1;
+    obj->type = 0x3B;
+    obj->unk_130 = 0.0f;
+    obj->scale[0] = 16.0f;
+    obj->scale[1] = 16.0f;
+    obj->scale[2] = 16.0f;
+    obj->unk_128 = 50.0f;
+    obj->unk_12C = 50.0f;
+    func_8003FCD4(obj, 0x1E, 0x100);
+    return obj;
+}
+#else
 INCLUDE_ASM("src/game/npc", func_8005BC8C);
+#endif
 
-INCLUDE_ASM("src/game/npc", func_8005BDD0);
+/* Hopping animal: moves while a hop runs; after a hop, hops again sometimes (1 in 60) or
+ * always with the player within 300: away from the player when near, back home when farther
+ * than 1000 from it, else in a random direction. */
+void func_8005BDD0(Object *obj) {
+    s32 dist = func_8002F8C0(obj, D_800BD2D0, 1, 1);
+    s32 done;
+    f32 dx;
+    f32 dz;
 
+    if (func_80033D74(obj, dist, 2200) == 0) {
+        func_8000B6C8(obj);
+        done = func_8003FA90(obj);
+        if (done == 1 && obj->unk_7C == 0) {
+            obj->vel[0] = func_8001C724(1100, obj->unk_8);
+            obj->vel[2] = func_8001C6E4(1100, obj->unk_8);
+            Obj_ApplyVelocity(obj);
+            gFloorY = obj->unk_138;
+            Obj_MoveAndLand(obj, 1);
+            obj->unk_FC[1] = obj->unk_138 = gFloorY;
+        }
+        obj->unk_7C = done;
+        if (done != 0 && (guRandom() % 60 == 0 || dist < 300)) {
+            func_8003FE34(obj, 0x1E, 0x100);
+            if (dist < 300) {
+                obj->unk_8 = atan2s(obj->unk_FC[0] - D_800BD2D0->unk_FC[0], obj->unk_FC[2] - D_800BD2D0->unk_FC[2]) & 0xFFFF;
+            } else {
+                dx = obj->unk_FC[0] - obj->unk_58;
+                dz = obj->unk_FC[2] - obj->unk_60;
+                if ((s32)sqrtf(dx * dx + dz * dz) > 1000.0f) {
+                    obj->unk_8 = (atan2s(dx, dz) + 0x8000) & 0xFFFF;
+                } else {
+                    obj->unk_8 = guRandom() % 65535;
+                }
+            }
+        }
+    }
+}
+
+/* Creates a small animal in model slot 0x34 (type 0x3C) at (x, y, z), home (unk_58, unk_5C,
+ * unk_60).
+ * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
+#ifdef NON_MATCHING
+Object *func_8005C028(s32 x, s32 y, s32 z) {
+    Object *obj = func_80026748(0x34);
+
+    obj->priority = 2;
+    obj->unk_FC[0] = x;
+    obj->unk_18 = 0xFF;
+    obj->unk_2C = 200;
+    obj->unk_58 = x;
+    obj->unk_5C = y;
+    obj->unk_FC[1] = y;
+    obj->unk_60 = z;
+    obj->unk_FC[2] = z;
+    obj->unk_138 = y;
+    obj->unk_28 = 0;
+    obj->unk_170 = func_8005C128;
+    obj->unk_14 = RenderState_Pack(1, 1, 2, 3, 0, 0, 1, 0);
+    obj->unk_B4 = obj->unk_B8 = 1;
+    obj->type = 0x3C;
+    obj->unk_130 = 0.0f;
+    obj->unk_128 = 50.0f;
+    obj->unk_12C = 50.0f;
+    return obj;
+}
+#else
 INCLUDE_ASM("src/game/npc", func_8005C028);
+#endif
 
-INCLUDE_ASM("src/game/npc", func_8005C128);
+/* Small animal: runs home when farther than 600 from it, away from the player within 300,
+ * else every 20..60 frames picks a random heading and walks (1 in 3) or stands. */
+void func_8005C128(Object *obj) {
+    s32 dist = func_8002F8C0(obj, D_800BD2D0, 1, 1);
+    f32 dx;
+    f32 dz;
+
+    if (func_80033D74(obj, dist, 2200) == 0) {
+        func_8000B6C8(obj);
+        if (obj->unk_64 != 0) {
+            obj->unk_64--;
+        }
+        dx = obj->unk_FC[0] - obj->unk_58;
+        dz = obj->unk_FC[2] - obj->unk_60;
+        if ((s32)sqrtf(dx * dx + dz * dz) > 600.0f) {
+            obj->unk_68 = 1;
+            obj->unk_6C = atan2s(dx, dz);
+        } else if (dist < 300) {
+            obj->unk_64 = 0;
+            obj->unk_68 = 1;
+            obj->unk_6C = (atan2s(obj->unk_FC[0] - D_800BD2D0->unk_FC[0], obj->unk_FC[2] - D_800BD2D0->unk_FC[2]) + 0x8000) & 0xFFFF;
+        } else if (obj->unk_64 == 0) {
+            obj->unk_64 = RandRange(20, 60);
+            obj->unk_6C = guRandom() % 65535;
+            if (guRandom() % 3 == 0) {
+                obj->unk_68 = 1;
+            } else {
+                obj->unk_68 = 0;
+            }
+        }
+        obj->unk_8 = AngleApproach(obj->unk_6C, obj->unk_8, 16);
+        if (obj->unk_68 != 0) {
+            obj->vel[0] = func_8001C724(370, (obj->unk_8 + 0x8000) & 0xFFFF);
+            obj->vel[2] = func_8001C6E4(370, (obj->unk_8 + 0x8000) & 0xFFFF);
+            Obj_ApplyVelocity(obj);
+            gFloorY = obj->unk_138;
+            Obj_MoveAndLand(obj, 1);
+            obj->unk_FC[1] = obj->unk_138 = gFloorY;
+        }
+    }
+}

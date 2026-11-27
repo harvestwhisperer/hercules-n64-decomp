@@ -30,8 +30,8 @@ src/game/ska func_800420F0 candidate pad
 src/game/mnem func_80045B00 candidate pad
 src/game/braxis func_80046A30 candidate pad
 src/game/minotaur func_80047230 candidate rodata
-src/game/tu_4A0E0 func_800494E0 candidate pad
-src/game/tu_525B0 func_800519B0 candidate pad
+src/game/cyclops func_800494E0 candidate pad
+src/game/thief func_800519B0 candidate pad
 src/game/tu_54760 func_80053B60 candidate pad
 src/game/tu_56610 func_80055A10 candidate pad
 src/game/mtxf func_8005DDE0 candidate pad

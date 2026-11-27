@@ -2,7 +2,7 @@
 
 ## Summary
 
-Five quaternion routines, all called from `func_8002A440` (`src/game/camera`), which turns two
+Five quaternion routines, all called from `Camera_UpdateFollow` (`src/game/camera`), which turns two
 pairs of binary angles into quaternions, slerps each pair, multiplies the results and converts the
 product to a 4x4 float matrix (`eulertoquat` x4, `quatslerp` x2, `quatmul`, `quattomatrix`).
 
@@ -26,11 +26,11 @@ Evidence:
 
 | Function | What it does | Callers | Status | Proposed name |
 |---|---|---|---|---|
-| `eulertoquat` (80062A90) | Quaternion from three binary angles; `order` 0/1/2 selects one of three rotation orders (sign patterns), anything else prints the error. | `func_8002A440` | matching | — (already `named`) |
-| `quattomatrix` (80062D10) | Unit quaternion to `f32[4][4]` rotation matrix (row-major as stored, last row/column 0 0 0 1). | `func_8002A440` | matching | — (keep, tentative) |
-| `quatmul` (80062E34) | Hamilton product `out = a * b` (w = a.w b.w - a.v.b.v; v = a.w b.v + b.w a.v + a.v x b.v), via three local 3-vectors. | `func_8002A440` | matching | — (keep, tentative) |
+| `eulertoquat` (80062A90) | Quaternion from three binary angles; `order` 0/1/2 selects one of three rotation orders (sign patterns), anything else prints the error. | `Camera_UpdateFollow` | matching | — (already `named`) |
+| `quattomatrix` (80062D10) | Unit quaternion to `f32[4][4]` rotation matrix (row-major as stored, last row/column 0 0 0 1). | `Camera_UpdateFollow` | matching | — (keep, tentative) |
+| `quatmul` (80062E34) | Hamilton product `out = a * b` (w = a.w b.w - a.v.b.v; v = a.w b.v + b.w a.v + a.v x b.v), via three local 3-vectors. | `Camera_UpdateFollow` | matching | — (keep, tentative) |
 | `arccos` (80062F84) | `atan(sqrt(1 - x*x) / x)` with range check, exact cases for 1 and -1; wrong by pi for x < 0 (only called with x >= 0). | `quatslerp` | matching | — (already `named`) |
-| `quatslerp` (80063064) | Slerp a->b at t (clamped to [0, 1]) along the shorter arc; linear blend when 1 - cos < 0.0001. | `func_8002A440` | matching | — (keep, tentative) |
+| `quatslerp` (80063064) | Slerp a->b at t (clamped to [0, 1]) along the shorter arc; linear blend when 1 - cos < 0.0001. | `Camera_UpdateFollow` | matching | — (keep, tentative) |
 
 Callees outside the TU: `sinf`, `cosf` (libultra), `DebugPrintf` (printf-style debug print),
 `atanf` (`src/game/tu_1C7E0`).

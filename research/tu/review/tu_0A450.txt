@@ -12,7 +12,7 @@ open ro ok | func_8000A570 | 8000A570 | 0x144 | - | func_8000AA30 | pause:1 | - 
 no | func_8000A6B4 | 8000A6B4 | 0x70 | - | - | level:1 | - | tu_18AA0 | 0 | -
 no | func_8000A724 | 8000A724 | 0x1C4 | - | func_8000AA30 | - | - | resource tu_13540 tu_1FCA0 | 3 | -
 no | func_8000A8E8 | 8000A8E8 | 0x148 | - | func_8000AA30 | - | - | resource tu_13540 tu_1FCA0 | 3 | -
-open ro ok | func_8000AA30 | 8000AA30 | 0xC54 | - | func_8000B684 | - | func_8000A570 func_8000A724 func_8000A8E8 func_80010CEC | resource sprintf tu_13540 tu_1FCA0 | 5 | Time Left: 
+open ro ok | func_8000AA30 | 8000AA30 | 0xC54 | - | func_8000B684 | - | func_8000A570 func_8000A724 func_8000A8E8 Item_LoadIcon | resource sprintf tu_13540 tu_1FCA0 | 5 | Time Left: 
 no | func_8000B684 | 8000B684 | 0x44 | - | func_8000A418 | - | func_8000AA30 | tu_18AA0 | 0 | -
 no | func_8000B6C8 | 8000B6C8 | 0x34 | - | func_8000FFB4 | ares:6 braxis:2 camera:9 minotaur:3 npc:8 tu_304C0:5 tu_3E260:1 tu_46700:2 tu_4A0E0:2 tu_525B0:2 tu_54760:3 tu_56610:3 tu_63160:1 tu_66C50:5 tu_6BA50:6 tu_72FD0:4 tu_7A8B0:2 tu_84A90:2 tu_85C10:2 | - | - | 0 | -
 no | func_8000B6FC | 8000B6FC | 0x34 | - | - | ares:1 camera:1 tu_304C0:1 tu_525B0:1 tu_56610:4 tu_63160:1 | - | - | 0 | -
@@ -67,4 +67,4 @@ no | func_80010800 | 80010800 | 0x138 | - | - | tu_46700:1 | - | audio tu_304C0 
 no | func_80010938 | 80010938 | 0x180 | - | - | tu_66C50:1 tu_6BA50:1 tu_72FD0:1 | func_80009850 func_80009F54 func_8000CAC8 | audio dialog resource tu_19450 tu_1D580 tu_1FCA0 tu_26130 tu_272F0 | 1 | -
 no | func_80010AB8 | 80010AB8 | 0x8 | - | - | - | - | - | 0 | -
 no | func_80010AC0 | 80010AC0 | 0x22C | - | - | tu_19450:2 | func_8000E2E8 | camera tu_66C50 tu_6BA50 tu_72FD0 | 1 | -
-no | func_80010CEC | 80010CEC | 0x384 | - | func_8000AA30 | pause:1 | - | resource tu_1FCA0 | 1 | -
+no | Item_LoadIcon | 80010CEC | 0x384 | - | func_8000AA30 | pause:1 | - | resource tu_1FCA0 | 1 | -

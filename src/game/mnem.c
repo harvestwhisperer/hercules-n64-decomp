@@ -103,9 +103,9 @@ void Mnem_Defeated(Object *obj) {
         }
     }
     if (func_8003FA90(obj) == 1) {
-        D_800BCCF4 = 45.0f;
-        D_800BCCE4->unk_28 = -1;
-        func_8002B800(D_800BCCE4, 2, 1);
+        gCameraFov = 45.0f;
+        gCamera->unk_28 = -1;
+        Camera_SetMode(gCamera, 2, 1);
         obj->destroy(obj);
         if (D_800BD2D0->unk_B4 > 0) {
             Dialog_LoadByName("DLHIND_MNEM_DEFEATED");
@@ -247,7 +247,7 @@ void Mnem_Update(Object *obj) {
                 rock = (Object *)obj->unk_4C.w;
                 rock->unk_4C.w = 2;
                 rock->update = func_80014044;
-                func_80012D58(obj, rock->unk_FC, 0, D_800BD460);
+                Obj_GetMtxWorldPos(obj, rock->unk_FC, 0, D_800BD460);
                 d[0] = D_800BD2D0->unk_FC[0] - rock->unk_FC[0];
                 d[1] = D_800BD2D0->unk_FC[1] - 100.0f - rock->unk_FC[1];
                 d[2] = D_800BD2D0->unk_FC[2] - rock->unk_FC[2];
@@ -354,9 +354,9 @@ void Mnem_RockUpdate(Object *obj) {
     obj->vel[1] = func_8001C724(obj->unk_50, obj->unk_4);
     obj->vel[2] = func_8001C6E4(obj->unk_50, obj->unk_8);
     Obj_ApplyVelocity(obj);
-    D_800BCC84 = obj->unk_138;
-    hit = func_8002D5B4(obj, 0);
-    obj->unk_138 = D_800BCC84;
+    gFloorY = obj->unk_138;
+    hit = Obj_MoveAndLand(obj, 0);
+    obj->unk_138 = gFloorY;
     func_80010800(obj, D_800BD2D0);
     if (hit) {
         Audio_PlaySfxAt(0x10, 2, 7000.0f, obj->unk_FC, 0);
@@ -364,7 +364,7 @@ void Mnem_RockUpdate(Object *obj) {
         obj->unk_6C = 0;
         obj->update = Obj_NoOp;
         obj->unk_170 = Obj_NoOp;
-        obj->unk_FC[1] = D_800BCC84;
+        obj->unk_FC[1] = gFloorY;
         obj->destroy(obj);
         obj = (Object *)obj->unk_88;
         obj->destroy(obj);

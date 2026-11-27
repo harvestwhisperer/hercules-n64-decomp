@@ -59,6 +59,25 @@ inline wherever a prototype is visible. Yet all 45 `sqrtf` calls are the builtin
 - `angle = atan2s(...) & 0xFFFF;` as its own statement before using `angle + 0x8000`;
 - a 15-byte `lw lw lw lh lb` copy is `__builtin_memcpy(dst, "hercdatafile44", 15)` with a
   4-aligned destination (game code is `-fno-builtin`, so the original named the builtin).
+- a `switch` whose cases 1–4 share the `default` body still lists them as case labels, or the
+  jump table disappears;
+- a global stored as an array element (`gIconTable[13] = 0`, `X[0] = obj`) keeps its place among
+  stores through pointers; as a scalar it is scheduled differently;
+- code repeated in every branch (a shared "moved → sfx" tail, a ground snap) is merged by the
+  compiler into the ROM's single tail: write it in each branch;
+- choosing between two calls from two tests: `if (c ? !f() : g()) call(A); else call(B);`
+  (`x = c ? a : b` compiles to set-on-condition instructions);
+- operand order picks the saved registers: `limit > f()` and `f() < limit` allocate
+  `$s0`/`$s1` differently;
+- a clamp is `x < 0 ? 0 : (x > 255 ? 255 : x)`, not an `if`/`else if` chain;
+- `a = obj->unk_8; a *= 3.1415927f / 32768.0;` gives the ROM's float → double → float angle
+  scaling;
+- unused locals (`Vec3f`, `char unused[32]`) reproduce gaps in the ROM's stack frame.
+- `ABS(x)` (`x >= 0 ? x : -x`) is the `bgez; move; subu` abs; `if (d < 0) d = -d` gives `bltzl`;
+- `x == -1 || x == -2` compiles to the ROM's unsigned range test; `(w & 0xFFFF) > 0` to
+  `lhu` + `bgtz`;
+- an argument that differs per branch around one call is two calls in the source; a parameter
+  copied into a local (`fx = ground`) can fix the prologue order.
 - `compare_func.py` adds `-fno-builtin` only for files under `src/`: scratch copies elsewhere need
   `--opt="-O2 -fno-builtin"`.
 
@@ -149,6 +168,10 @@ the destination register. Found in libmus `ChangeCustomEffect` (`EffectList[type
 indexes a global array needs it. `multu` gets the same treatment as `mult` (HI/LO hazard `nop`s
 after `mfhi`/`mflo`, no `multu` in a delay slot): found in zlib `adler32` (`% 65521` by
 reciprocal multiply).
+
+When cc1n64 puts a label between a float compare and its `bc1*` (no `#nop` comment, the branch
+opening a `.set noreorder` block), asn64 still emits the hazard `nop` before the branch, after
+the label; `modern-asn64.py` does the same (`Obj_CollideWalls`).
 
 **`.bss`**: cc1n64 emits a global without initializer as `.comm` and a static as `.lcomm`.
 `modern-asn64.py` turns both into the object's `.bss`: the statics in order (local symbols), then

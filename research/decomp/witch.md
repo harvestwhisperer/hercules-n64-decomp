@@ -33,11 +33,11 @@ Object fields used: `unk_58` damage taken recently (`+= damage` per hit, -2 per 
 >= 60 the hit makes it retreat for `RandRange(30, 90)` frames, stored in `unk_74`), `unk_60`
 frames to the next attack while the player is within 320, `unk_7C` hurt sub-state, `unk_DC`
 attack-sound countdown, `unk_34` index into the counter array `D_800BDD5C` (incremented once
-on defeat), `unk_138` floor height passed through `D_800BCC84` to `func_8002D5B4`.
+on defeat), `unk_138` floor height passed through `gFloorY` to `Obj_MoveAndLand`.
 After each move it clamps `unk_FC[1]` between `unk_68 - unk_12C` and `unk_68` and calls
 `func_8000B75C` when clamping.
 
-Floor tint: after `func_8002D5B4`, if `D_800BDCE0` (an `Object *` set by the collision code
+Floor tint: after `Obj_MoveAndLand`, if `D_800BDCE0` (an `Object *` set by the collision code
 from the `gGeomSubset` list) is set, its `unk_48`/`unk_4C`/`unk_50` are used as an RGB colour
 (0,0,0 → white) for `func_8007DA5C(obj, rgb)` every other frame. The same block appears three
 times (written out each time; the ROM has three copies).
@@ -82,7 +82,7 @@ or (1-5) `D_800BCCD0 != 0` suppresses only the hit sound and effect, not the hit
   `tu_3E260.h` `func_8003FD98`, `func_8003FE34` (same `(obj, anim, speed)` shape as
   `func_8003FCD4`); `tu_0A450.h` `func_8000B75C`; `tu_7A8B0.h` `func_8007DA5C(obj, u8 *rgb)`.
 - Existing prototypes changed (return value used by `tu_85C10`, both return in `$v0` in their
-  asm): `collision.h` `func_8002D5B4` `void` → `s32` (nonzero when it landed on the floor);
+  asm): `collision.h` `Obj_MoveAndLand` `void` → `s32` (nonzero when it landed on the floor);
   `tu_3E260.h` `func_8003F9E4` `void` → `s32` (same kind of flag as `func_8003FA90`).
 - `func_8007E248`: type 6 (hit effect) passes a position pointer as `arg1`, 11 as `owner` and a
   height (`unk_12C - 50`, truncated) as `target`; the C casts. The prototype's `owner`/`target`

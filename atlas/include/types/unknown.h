@@ -104,13 +104,37 @@ SIZE_ASSERT(Unk_800B8140, 0x8);
 /* Camera table entry (src/game/camera .data): per-frame function of the object D_800BDB38. */
 typedef struct Unk_800B4C40 {
     /* 0x00 */ void (*unk_0)(struct Object *obj);
-    /* 0x04 */ u8 pad_4[0x30];
+    /* 0x04 */ s32 unk_4;      /* >= 0: the camera follows the player object (type 13) */
+    /* 0x08 */ s32 unk_8;      /* copied to the camera's unk_30 */
+    /* 0x0C */ s32 unk_C;      /* copied to the camera's unk_34 */
+    /* 0x10 */ s32 unk_10;     /* copied to the camera's unk_38 */
+    /* 0x14 */ s32 unk_14[4];  /* distances, copied to D_80145FC0..D_80145FCC */
+    /* 0x24 */ s32 unk_24;     /* copied to the camera's unk_40 (16-bit angle) */
+    /* 0x28 */ s32 unk_28;     /* copied to the camera's unk_44 (16-bit angle) */
+    /* 0x2C */ s32 unk_2C;     /* copied to the camera's unk_48 */
+    /* 0x30 */ s32 unk_30;     /* copied to the camera's unk_60 */
 } Unk_800B4C40;
 SIZE_ASSERT(Unk_800B4C40, 0x34);
+/* Camera preset (src/game/camera .data, 10 entries), applied to the camera table by ModifyCamera. */
+typedef struct Unk_800B507C {
+    /* 0x00 */ s16 unk_0[4];   /* distances (camera table unk_14) */
+    /* 0x08 */ s16 unk_8;      /* camera table unk_24 */
+    /* 0x0A */ s16 unk_A;      /* camera table unk_28 */
+    /* 0x0C */ s16 unk_C;      /* camera table entry 2's unk_2C */
+    /* 0x0E */ s16 unk_E;      /* camera table unk_30 */
+    /* 0x10 */ s16 unk_10;     /* D_800B505C */
+    /* 0x12 */ s16 unk_12;     /* D_800B5060 */
+} Unk_800B507C;
+SIZE_ASSERT(Unk_800B507C, 0x14);
 /* Game progress state (src/game/dialog .bss), saved in and restored from a checkpoint. The
  * atlas labels D_801506F4..D_80150858 are its fields. */
 typedef struct Unk_801506F0 {
-    /* 0x000 */ u8 pad_0[0x68];
+    /* 0x000 */ s32 unk_0;      /* Chiron's path (1, 2), 0 = stand, < 0 = wander */
+    /* 0x004 */ s32 unk_4;      /* D_801506F4: advanced when Chiron ends a path */
+    /* 0x008 */ u8 pad_8[0x54];
+    /* 0x05C */ s32 unk_5C;     /* D_8015074C: the cat stays put when set */
+    /* 0x060 */ s32 unk_60;     /* D_80150750: cleared when the player reaches the cat */
+    /* 0x064 */ u8 pad_64[0x4];
     /* 0x068 */ s32 unk_68;     /* D_80150758 */
     /* 0x06C */ s32 unk_6C;
     /* 0x070 */ u8 pad_70[0x1C];
@@ -129,7 +153,9 @@ typedef struct Unk_801506F0 {
     /* 0x0C0 */ s32 unk_C0;     /* D_801507B0: area to change to; -1 = none */
     /* 0x0C4 */ u8 pad_C4[0x4];
     /* 0x0C8 */ s32 unk_C8;     /* D_801507B8: current item (%CURRINV in dialog text) */
-    /* 0x0CC */ u8 pad_CC[0xC];
+    /* 0x0CC */ s32 unk_CC;     /* D_801507BC: the mayor's glow fades at 1 (absent when set at creation) */
+    /* 0x0D0 */ s32 unk_D0;     /* D_801507C0: Chiron starts at (-2826, 67, 3098) */
+    /* 0x0D4 */ u8 pad_D4[0x4];
     /* 0x0D8 */ s32 unk_D8;
     /* 0x0DC */ u8 pad_DC[0x94];
 } Unk_801506F0;
@@ -184,6 +210,20 @@ typedef struct Vec3f {
     /* 0x8 */ f32 z;
 } Vec3f;
 SIZE_ASSERT(Vec3f, 0xC);
+
+/* Axis-aligned box (src/game/collision Box_Translate, Box_Union). */
+typedef struct Unk_8002D4EC {
+    /* 0x00 */ Vec3f min;
+    /* 0x0C */ Vec3f max;
+} Unk_8002D4EC;
+SIZE_ASSERT(Unk_8002D4EC, 0x18);
+
+/* Walking path (src/game/npc gChironPaths[2], Chiron's paths, set by Chiron_Create). */
+typedef struct Unk_801465C0 {
+    /* 0x00 */ s32 count;
+    /* 0x04 */ Vec3f pts[9];
+} Unk_801465C0;
+SIZE_ASSERT(Unk_801465C0, 0x70);
 
 /* Collision triangle (src/game/geometry, built by Geom_InitTri; D_800F6F00 buffers). */
 typedef struct Unk_800F6F00 {
@@ -254,7 +294,7 @@ SIZE_ASSERT(DialogAnim, 0xA);
 typedef struct DialogCam {
     /* 0x0 */ s16 obj;
     /* 0x2 */ s16 obj2;   /* camera unk_80, if 0..18 */
-    /* 0x4 */ s16 mode;   /* func_8002B800 mode; negated once applied */
+    /* 0x4 */ s16 mode;   /* Camera_SetMode mode; negated once applied */
 } DialogCam;
 SIZE_ASSERT(DialogCam, 0x6);
 
@@ -313,5 +353,18 @@ typedef struct DialogLine {
     /* 0x50 */ s16 x;
 } DialogLine;
 SIZE_ASSERT(DialogLine, 0x52);
+
+/* Debug menu: title and up to 20 entries (src/game/pause: gPauseMenu "PAUSED", the level selects
+ * gLevelSelect1, gLevelSelect2, gLevelSelect3), drawn by PauseMenu_Draw. */
+typedef struct Unk_800B7810 {
+    /* 0x000 */ s32 count;
+    /* 0x004 */ char title[0x14];
+    /* 0x018 */ struct {
+        /* 0x00 */ char name[0x14];
+        /* 0x14 */ s32 arg;                          /* level selects: area */
+        /* 0x18 */ void (*func)(struct Object *obj); /* run on A */
+    } items[20];
+} Unk_800B7810;
+SIZE_ASSERT(Unk_800B7810, 0x248);
 
 #endif

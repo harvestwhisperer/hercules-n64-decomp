@@ -41,7 +41,7 @@ Evidence:
 | `atan2s` | `(u16)(atan2f(y, x) * 65536 / (2 pi))`: atan2 as 16-bit angle | 57 game functions | matching | `atan2s` (tentative; sins/coss-style angle) |
 | `abs` | integer absolute value | `iatan2` | matching | (keep) |
 | `tanf` | `sinf(x) / cosf(x)` | `Game_Update` | matching | (keep) |
-| `Mtx3i_RotateX` | `out = in * Rx(angle)`, 1.15 fixed point | `Draw3DSprite`, `ModelActor_Draw`, `func_80012AB8`, `func_800143B4`, `func_80014FF4`, `func_80015190`, `func_80015450` | matching | `Mtx3i_RotateX` (tentative) |
+| `Mtx3i_RotateX` | `out = in * Rx(angle)`, 1.15 fixed point | `Draw3DSprite`, `ModelActor_Draw`, `func_80012AB8`, `func_800143B4`, `Camera_SetViewRotation`, `func_80015190`, `func_80015450` | matching | `Mtx3i_RotateX` (tentative) |
 | `func_8001C280` | `x >> shift`, rounding toward +inf (`x > 0 ? -(-x >> s) : x >> s`) | `func_80029FE0` | matching | — |
 | `func_8001C2A0` | `x >> shift`, rounding toward zero (like division by 2^s) | `func_8002A230` | matching | — |
 | `isqrt` | `(s32)sqrtf(x)`, negative x treated as 0x7FFFFFFF | `func_80009850`, `func_8000FFB4` | matching | `isqrt` (tentative) |
@@ -49,7 +49,7 @@ Evidence:
 | `Mtx3i_RotateZ` | `out = in * Rz(angle)` | as `Mtx3i_RotateX` | matching | `Mtx3i_RotateZ` (tentative) |
 | `Mtx3i_Mul` | `out = a * b`, each element `>> 15` | `func_8001751C`, `func_80017CFC` (`matrix.c`), the three rotations | matching | `Mtx3i_Mul` (tentative) |
 | `Mtx3i_Identity` | 1.15 identity (0x7FFF diagonal), stored column by column | same 8 drawing functions | matching | `Mtx3i_Identity` (tentative) |
-| `func_8001C69C` | `return sins(angle);` (as int) | `func_80078EF4`, rotations | matching | — |
+| `func_8001C69C` | `return sins(angle);` (as int) | `Inventory_DrawCursor`, rotations | matching | — |
 | `func_8001C6C0` | `return coss(angle);` (as int) | rotations only | matching | — |
 | `func_8001C6E4` | `(v * coss(angle)) >> 15` | 65 game functions | matching | `MulCos` (tentative) |
 | `func_8001C724` | `(v * sins(angle)) >> 15` | 64 game functions | matching | `MulSin` (tentative) |

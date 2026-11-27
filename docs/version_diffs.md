@@ -22,7 +22,7 @@ libultra's `spsetpc` at a different position (see below).
 The same 16 functions load resource IDs that are 2 lower in both prototypes (e.g. `0x808` → `0x80A`),
 matching the two extra entries in the retail resource archive: `func_800099A8`, `func_8000CAC8`,
 `func_8000CBF8`, `NoController_State`, `Level_SetupEnvironment`, `func_80037EA4`, `func_8003B684`,
-`FrontEnd_Init`, `Mojo_LoadLevel`, `actor_type_load`, `func_8007711C`, `func_8007A19C`,
+`FrontEnd_Init`, `Mojo_LoadLevel`, `actor_type_load`, `Pause_OpenStats`, `func_8007A19C`,
 `func_8007A510`, `func_8007CE1C`, `func_8007DA5C`, `func_8007DBE4`.
 
 ## Data (p1999, p2000 → us)
@@ -51,15 +51,17 @@ carries `audio/p1999_extra` (nine further banks, 12.7 MB).
   test bit `0x20` of a global flag word, clear it and set a global mode variable to 2; later, when
   that mode is 2, store a different float into field `0x10C` of the object. Retail stores one
   constant unconditionally.
-- `func_80076550` (+12 insns): an extra bit-`0x20` test feeding the state switch, and a different
-  tail: p2000 sets fields `0x24`, `0x84`, `0x16C` (a function pointer) and a global, where retail
-  calls two functions and clears `0x48` and a global.
+- `Pause_Update` (+12 insns): START (or L in area 0x2C, then without the player-state check)
+  opens the debug menu "PAUSED" `gPauseMenu` as screen 1 (`priority` 13, `unk_84` = the table,
+  `unk_48` = 0, `update` = `PauseMenu_Draw`); retail opens Vital Statistics (`Pause_OpenStats`) and
+  also calls `Rumble_StopNow(0)` and clears `unk_48` and `D_80152564`. Retail never opens the
+  debug menu or its three level-select pages.
 
 These four account for the +0x130 `.text` growth of p2000. The +0x10 `.rodata` growth: the three
 flag-block functions each pool one extra float (`7600.0`, `D_p2000_80005124`, `D_p2000_800059FC`,
 `D_p2000_80006468`), and object alignment pads the rest (8 zero bytes before the unreferenced
-`DLHIND_*` strings at us `0x800063C0`). p2000's `func_80076550` reads the first word (`6`) of
-the pause-menu table `D_800B7810` directly; retail does not.
+`DLHIND_*` strings at us `0x800063C0`). p2000's `Pause_Update` reads the first word (`6`) of
+the pause-menu table `gPauseMenu` directly; retail does not.
 
 ## Not a code difference
 
@@ -76,9 +78,15 @@ Reproduce with `tools/version_map.py pal` (`research/version_map/us_pal.tsv`) an
   (no padding before the first; it is not 16-aligned), so PAL adds code to an existing TU.
 - Changed (22): boot path `boot`, `idle`, `prenmi_proc`, `mainproc`;
   `func_8000AA30`, `func_800269B8`, `Legal_State`, `FrontEnd_Update`, `func_8003A6F4`,
-  `func_8003B684`, `func_8005B134`, `Dialog_LoadByName`, `DisplayDialog`, `Dialog_CanStart`,
-  `func_8006F578`; a cluster `func_80076CC8`–`Gfx_WaitFrame` (7 functions, mostly larger in PAL).
+  `func_8003B684`, `Hephaestus_Talk`, `Dialog_LoadByName`, `DisplayDialog`, `Dialog_CanStart`,
+  `func_8006F578`; a cluster `Pause_OpenMap`–`Gfx_WaitFrame` (7 functions, mostly larger in PAL).
   Characterized so far (written as `#if defined(VERSION_PAL)` in C):
+  - Pause screens `Pause_OpenMap` (Map), `Pause_OpenInventory` (Inventory), `Pause_OpenStats` (Vital
+    Statistics): besides renumbered resources, each loads a localized 128×17 CI8 title (by
+    `gLanguage` 1–5, none for 0) into `gIconTable[78..79]`, which moves every later icon slot
+    up by 2; their screen updates `Pause_DrawInventory`, `Pause_DrawStats`, `Pause_DrawMap` draw it at
+    (95, 16) when `gLanguage != 0` (map: (99, 206)). `Pause_Close` (immediates only) allocates
+    0x208B0 bytes for the screen's pictures (us 0x1D9C0).
   - `boot` drops the 16-word read of cart `0xFFB000` and instead calls the delay loop
     `func_80009850` five times before `osInitialize`; idle thread priority 10 (us 0).
   - `idle` creates the pre-NMI thread first (priority 127, us 125), then the PI manager and the
@@ -99,7 +107,7 @@ Reproduce with `tools/version_map.py pal` (`research/version_map/us_pal.tsv`) an
     clears the fog colour and, on a non-PAL TV, shows `RegionLockout_Draw` forever (the region check
     us does in `mainproc`).
   - `Dialog_CanStart(s32 delay)` takes a frame delay subtracted from the time since the last
-    dialog (`Dialog_LoadByName` and `func_8005B134` pass 0, the PAL-only call in `func_8000AA30`
+    dialog (`Dialog_LoadByName` and `Hephaestus_Talk` pass 0, the PAL-only call in `func_8000AA30`
     passes -2); us has no argument. `Dialog_LoadByName` sets and `DisplayDialog` clears
     `D_pal_800BE008`.
 - Immediates only (57): mostly resource IDs that moved with the archive changes. Characterized:

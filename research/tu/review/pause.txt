@@ -1,22 +1,22 @@
 # src/game/pause  us 77150-79F10  20 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
-START | func_80076550 | 80076550 | 0x6F8 | - | - | tu_0A450:1 | func_80076E6C func_8007711C | audio tu_18AA0 tu_1DEA0 tu_26130 tu_26510 tu_66C50 tu_6BA50 tu_72FD0 | 2 | -
-no | func_80076C48 | 80076C48 | 0x80 | - | func_80077908 func_800784D4 func_80078994 | - | - | audio tu_0A450 tu_18AA0 tu_1D580 | 0 | -
-no | func_80076CC8 | 80076CC8 | 0x1A4 | - | func_80077908 func_80078994 | data:D_800B7810:1 | func_800784D4 | resource tu_0A450 tu_1D580 tu_1FCA0 | 2 | -
-no | func_80076E6C | 80076E6C | 0xA4 | - | func_80076550 func_80076F10 | - | - | - | 0 | -
-no | func_80076F10 | 80076F10 | 0x20C | - | func_80077908 func_800784D4 | data:D_800B7810:1 | func_80076E6C func_80078994 | resource tu_0A450 tu_1D580 tu_1FCA0 | 1 | -
-no | func_8007711C | 8007711C | 0x560 | - | func_80076550 func_800784D4 func_80078994 | data:D_800B7810:1 | func_80077908 | resource tu_0A450 tu_1D580 tu_1FCA0 | 2 | -
-no | func_8007767C | 8007767C | 0x90 | - | - | data:D_800B7A58:1 data:D_800B7CA0:1 data:D_800B7EE8:1 | - | tu_0A450 tu_18AA0 | 0 | -
-no | func_8007770C | 8007770C | 0x34 | - | - | data:D_800B7810:1 | func_800777A8 | - | 0 | -
-no | func_80077740 | 80077740 | 0x34 | - | - | data:D_800B7810:1 | func_800777A8 | - | 0 | -
-no | func_80077774 | 80077774 | 0x34 | - | - | data:D_800B7810:1 | func_800777A8 | - | 0 | -
-no | func_800777A8 | 800777A8 | 0x138 | - | func_8007770C func_80077740 func_80077774 | - | - | tu_1FCA0 | 0 | -
-no | func_800778E0 | 800778E0 | 0x28 | - | func_80077908 | - | - | resource tu_0A450 | 0 | -
-no | func_80077908 | 80077908 | 0xBA4 | - | func_8007711C | - | func_80076C48 func_80076CC8 func_80076F10 func_800778E0 | resource sprintf tu_0A450 tu_13540 tu_1FCA0 | 3 | %d / %d || %d
-no | func_800784AC | 800784AC | 0x28 | - | func_800784D4 | - | - | resource tu_0A450 | 0 | -
-no | func_800784D4 | 800784D4 | 0x3B8 | - | func_80076CC8 | - | func_80076C48 func_80076F10 func_8007711C func_800784AC | resource tu_13540 tu_1C7E0 tu_1FCA0 | 2 | -
-no | func_8007888C | 8007888C | 0x28 | - | func_80078994 | - | - | resource tu_0A450 | 0 | -
-no | func_800788B4 | 800788B4 | 0xE0 | - | func_80078994 | - | - | - | 1 | -
-no | func_80078994 | 80078994 | 0x560 | - | func_80076F10 | - | func_80076C48 func_80076CC8 func_8007711C func_8007888C func_800788B4 func_80078EF4 func_800791F0 | resource tu_13540 tu_1FCA0 | 1 | -
-no | func_80078EF4 | 80078EF4 | 0x2FC | - | func_80078994 | - | - | tu_13540 tu_1C7E0 | 0 | -
-no | func_800791F0 | 800791F0 | 0x120 | - | func_80078994 | - | - | tu_13540 | 0 | -
+START | Pause_Update | 80076550 | 0x6F8 | - | - | tu_0A450:1 | Inventory_FillPage Pause_OpenStats | audio tu_18AA0 tu_1DEA0 tu_26130 tu_26510 tu_66C50 tu_6BA50 tu_72FD0 | 2 | -
+no | Pause_Close | 80076C48 | 0x80 | - | Pause_DrawStats Pause_DrawMap Pause_DrawInventory | - | - | audio tu_0A450 tu_18AA0 tu_1D580 | 0 | -
+no | Pause_OpenMap | 80076CC8 | 0x1A4 | - | Pause_DrawStats Pause_DrawInventory | data:gPauseMenu:1 | Pause_DrawMap | resource tu_0A450 tu_1D580 tu_1FCA0 | 2 | -
+no | Inventory_FillPage | 80076E6C | 0xA4 | - | Pause_Update Pause_OpenInventory | - | - | - | 0 | -
+no | Pause_OpenInventory | 80076F10 | 0x20C | - | Pause_DrawStats Pause_DrawMap | data:gPauseMenu:1 | Inventory_FillPage Pause_DrawInventory | resource tu_0A450 tu_1D580 tu_1FCA0 | 1 | -
+no | Pause_OpenStats | 8007711C | 0x560 | - | Pause_Update Pause_DrawMap Pause_DrawInventory | data:gPauseMenu:1 | Pause_DrawStats | resource tu_0A450 tu_1D580 tu_1FCA0 | 2 | -
+no | LevelSelect_Go | 8007767C | 0x90 | - | - | data:gLevelSelect1:1 data:gLevelSelect2:1 data:gLevelSelect3:1 | - | tu_0A450 tu_18AA0 | 0 | -
+no | Pause_LevelSelect1 | 8007770C | 0x34 | - | - | data:gPauseMenu:1 | PauseMenu_Draw | - | 0 | -
+no | Pause_LevelSelect2 | 80077740 | 0x34 | - | - | data:gPauseMenu:1 | PauseMenu_Draw | - | 0 | -
+no | Pause_LevelSelect3 | 80077774 | 0x34 | - | - | data:gPauseMenu:1 | PauseMenu_Draw | - | 0 | -
+no | PauseMenu_Draw | 800777A8 | 0x138 | - | Pause_LevelSelect1 Pause_LevelSelect2 Pause_LevelSelect3 | - | - | tu_1FCA0 | 0 | -
+no | func_800778E0 | 800778E0 | 0x28 | - | Pause_DrawStats | - | - | resource tu_0A450 | 0 | -
+no | Pause_DrawStats | 80077908 | 0xBA4 | - | Pause_OpenStats | - | Pause_Close Pause_OpenMap Pause_OpenInventory func_800778E0 | resource sprintf tu_0A450 tu_13540 tu_1FCA0 | 3 | %d / %d || %d
+no | func_800784AC | 800784AC | 0x28 | - | Pause_DrawMap | - | - | resource tu_0A450 | 0 | -
+no | Pause_DrawMap | 800784D4 | 0x3B8 | - | Pause_OpenMap | - | Pause_Close Pause_OpenInventory Pause_OpenStats func_800784AC | resource tu_13540 tu_1C7E0 tu_1FCA0 | 2 | -
+no | func_8007888C | 8007888C | 0x28 | - | Pause_DrawInventory | - | - | resource tu_0A450 | 0 | -
+no | Inventory_SlotPos | 800788B4 | 0xE0 | - | Pause_DrawInventory | - | - | - | 1 | -
+no | Pause_DrawInventory | 80078994 | 0x560 | - | Pause_OpenInventory | - | Pause_Close Pause_OpenMap Pause_OpenStats func_8007888C Inventory_SlotPos Inventory_DrawCursor Inventory_DrawCurrentMark | resource tu_13540 tu_1FCA0 | 1 | -
+no | Inventory_DrawCursor | 80078EF4 | 0x2FC | - | Pause_DrawInventory | - | - | tu_13540 tu_1C7E0 | 0 | -
+no | Inventory_DrawCurrentMark | 800791F0 | 0x120 | - | Pause_DrawInventory | - | - | tu_13540 | 0 | -

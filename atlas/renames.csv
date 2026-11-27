@@ -863,3 +863,109 @@ date,old,new,reason
 2026-11-27,src/game/tu_46700,src/game/mnem,boss whose death starts dialog DLHIND_MNEM_DEFEATED
 2026-11-27,src/game/tu_27EE0,src/game/zlib_hook,only function is the zlib yield hook
 2026-11-27,src/game/tu_1DEA0,src/game/cont,"controllers, SI lock, rumble motor thread, Controller Pak file I/O (osCont*/osPfs*/osMotor* calls)"
+2026-11-27,func_80076550,Pause_Update,START handling and pause screen state machine (gPauseScreen)
+2026-11-27,func_80076C48,Pause_Close,resume path shared by every pause screen
+2026-11-27,func_80076CC8,Pause_OpenMap,"""Map"" entry of gPauseMenu"
+2026-11-27,func_80076F10,Pause_OpenInventory,"""Inventory"" entry of gPauseMenu"
+2026-11-27,func_8007711C,Pause_OpenStats,"""Vital Statistics"" entry of gPauseMenu"
+2026-11-27,func_8007770C,Pause_LevelSelect1,"""Level Select 1"" entry of gPauseMenu"
+2026-11-27,func_80077740,Pause_LevelSelect2,"""Level Select 2"" entry of gPauseMenu"
+2026-11-27,func_80077774,Pause_LevelSelect3,"""Level Select 3"" entry of gPauseMenu"
+2026-11-27,func_8007767C,LevelSelect_Go,entry function of the level select tables
+2026-11-27,func_800777A8,PauseMenu_Draw,draws title and entries of a pause menu table
+2026-11-27,func_80077908,Pause_DrawStats,update of the Vital Statistics screen
+2026-11-27,func_800784D4,Pause_DrawMap,update of the map screen
+2026-11-27,func_80078994,Pause_DrawInventory,update of the inventory screen
+2026-11-27,func_80076E6C,Inventory_FillPage,fills gInventoryPage with the listed items
+2026-11-27,func_800788B4,Inventory_SlotPos,12 fixed inventory slot positions
+2026-11-27,func_80078EF4,Inventory_DrawCursor,frame at the inventory cursor slot
+2026-11-27,func_800791F0,Inventory_DrawCurrentMark,frame on the current item
+2026-11-27,func_80010CEC,Item_LoadIcon,"(slot, item): loads the item's icon pair into gIconTable[slot]"
+2026-11-27,D_800B7810,gPauseMenu,"menu table titled ""PAUSED"""
+2026-11-27,D_800B7A58,gLevelSelect1,"menu table titled ""LEVEL SELECT 1"""
+2026-11-27,D_800B7CA0,gLevelSelect2,"menu table titled ""LEVEL SELECT 2"""
+2026-11-27,D_800B7EE8,gLevelSelect3,"menu table titled ""LEVEL SELECT 3"""
+2026-11-27,D_801525A0,gPauseScreen,"pause screen shown (0 none, 1-4 menus, 5 inventory, 6 map, 7 stats)"
+2026-11-27,D_80152570,gInventoryPage,item numbers of the shown inventory page
+2026-11-27,D_80152560,gPauseSavedFov,D_800BCCF4 saved while paused
+2026-11-27,func_800519B0,Thief_Create,"actor_spawn id 8, model slot 0x13"
+2026-11-27,func_80051B48,Thief_Defeated,"kill count, fade out, destroy"
+2026-11-27,func_80051C00,Thief_Wander,same as Minotaur_Wander
+2026-11-27,func_800520E0,Thief_Approach,picks run / lunge / attack / steal
+2026-11-27,func_80052568,Thief_Hurt,"hurt animation, back to the main state"
+2026-11-27,func_80052678,Thief_KnockedDown,"slide, fall, get up, daze"
+2026-11-27,func_80052954,Thief_TurnToPlayer,same as Minotaur_TurnToPlayer
+2026-11-27,func_80052ADC,Thief_Update,main per-frame state
+2026-11-27,func_800531D0,Thief_Contact,contact handler
+2026-11-27,func_80053970,Thief_Footsteps,same as Minotaur_Footsteps
+2026-11-27,D_800BD438,gMessageText,"""%d Dinars"" / ""5 Dinars stolen!"" written there"
+2026-11-27,D_800BD2F0,gMessageColor,"R, G, B written with the message text"
+2026-11-27,D_800BDD1C,gMessageTimer,45 frames written with the message text
+2026-11-27,func_8002D480,SwapF32,swaps *a and *b
+2026-11-27,func_8002D494,Box_Translate,"adds (x, y, z) to a box's min and max"
+2026-11-27,func_8002D4EC,Box_Union,componentwise min/max of two boxes
+2026-11-27,func_8002D5B4,Obj_MoveAndLand,casts down for the floor and lands the object
+2026-11-27,func_8002E16C,Collision_SegmentBlocked,"segment against solid triangles, returns a hit flag"
+2026-11-27,func_8002E760,Obj_PushOutOfBox,pushes an object out of a model's bounding box
+2026-11-27,func_8002EAF8,Obj_CollideWalls,"triangles with normal y < 0.8, slides the velocity"
+2026-11-27,D_800C7EC8,gFloorNormal,"floor triangle normal, copied to Object.unk_13C"
+2026-11-27,D_800BCC98,gWallNormal,negated wall normal
+2026-11-27,D_800BCC84,gFloorY,floor height in/out of Obj_MoveAndLand
+2026-11-27,D_800BCCEC,gWallObject,owner of the wall triangle hit
+2026-11-27,D_800BDA00,gFloorObject,owner of the floor triangle stood on
+2026-11-27,D_80146050,sSegmentHit,hit point of Collision_SegmentBlocked
+2026-11-27,func_800494E0,Cyclops_Create,spawned as actor 1 into gBoss; same layout as Minotaur_Create
+2026-11-27,func_80049714,Cyclops_Defeated,same as Minotaur_Defeated
+2026-11-27,func_80049A20,Cyclops_Wander,same as Minotaur_Wander
+2026-11-27,func_80049DD8,Cyclops_Fight,same as the minotaur's fight state
+2026-11-27,func_8004A008,Cyclops_TurnToPlayer,same as Minotaur_TurnToPlayer
+2026-11-27,func_8004A18C,Cyclops_PlayHitSounds,same as the minotaur's hit sounds
+2026-11-27,func_8004A2B0,Cyclops_Hurt,same as the minotaur's hurt state
+2026-11-27,func_8004A324,Cyclops_Update,main per-frame state
+2026-11-27,func_8004A8D4,Cyclops_KnockedDown,"slide, fall and get up, as Thief_KnockedDown"
+2026-11-27,func_8004AC14,Cyclops_TryBlock,same as the minotaur's block test
+2026-11-27,func_8004ACFC,Cyclops_Collide,same as Minotaur_Collide plus one argument
+2026-11-27,func_8004B55C,Cyclops_Footsteps,same as Minotaur_Footsteps
+2026-11-27,func_80012940,Obj_InViewRange,range test on every world and view axis
+2026-11-27,func_80012A78,Obj_SetDrawState,TexState_Set + RenderState_Set(obj->unk_14)
+2026-11-27,func_80012D58,Obj_GetMtxWorldPos,"guMtxL2F, translation, turned by heading"
+2026-11-27,func_80014524,SceneLights_Save,copies gSceneLights[0..2] and [6..8]
+2026-11-27,func_80014FF4,Camera_SetViewRotation,writes the view rotation globals; called by every camera mode
+2026-11-27,func_80015A28,DrawScreenRect,"gDPFillRectangle, sibling of DrawScreenGourQuad"
+2026-11-27,D_800BC9C0,gViewRotInv,inverse of the float view rotation D_800BDA68
+2026-11-27,func_8002B800,Camera_SetMode,sets the camera mode unk_28 and its unk_170 from gCameraModes; ~30 callers pass gCamera
+2026-11-27,func_8002A440,Camera_UpdateFollow,default per-frame function of the camera mode table (follow/orbit)
+2026-11-27,func_8002CD8C,Camera_Save,copies the camera to the checkpoint copies kept in the save file
+2026-11-27,func_8002CEB4,Camera_Restore,copies the camera back from the checkpoint copies
+2026-11-27,func_8002D18C,Camera_SetSectorPreset,looks up a sector id and calls ModifyCamera with its preset
+2026-11-27,D_800B4C40,gCameraModes,"per-mode table, 20 entries; entry 0 is the per-frame function"
+2026-11-27,D_800B507C,gCameraPresets,ModifyCamera presets 0-9
+2026-11-27,D_800BCCE4,gCamera,the camera object
+2026-11-27,D_800BCCF4,gCameraFov,field of view in degrees
+2026-11-27,func_80058980,Salmoneus_Create,trigger dialog DLSALMO_SHOPPING
+2026-11-27,func_80058AD8,Salmoneus_Update,per-frame function set by Salmoneus_Create
+2026-11-27,func_80058B94,Chiron_Create,trigger dialog from gChironDialogs (DLCHER_*)
+2026-11-27,func_80058F10,Chiron_Update,per-frame function set by Chiron_Create
+2026-11-27,func_80059048,Chiron_WalkPath,walks the points of gChironPaths
+2026-11-27,func_80059234,Chiron_Wander,same pattern as Minotaur_Wander
+2026-11-27,func_80059494,Aphrodite_Create,trigger dialog DLAPHRO_FIRSTCONTACT
+2026-11-27,func_800595FC,Scribe_Create,trigger dialogs DLSCRIB_FIRST / DLSCRIB_SAVE
+2026-11-27,func_800598F0,Cat_Create,trigger dialog DLCAT_START
+2026-11-27,func_80059A50,Cat_Update,per-frame function set by Cat_Create
+2026-11-27,func_8005A9A0,Mayor_Create,trigger dialog DLMAYOR_START
+2026-11-27,func_8005AD7C,Hephaestus_Create,creates the object whose trigger starts DLHEPH_START
+2026-11-27,func_8005AEE4,Hephaestus_Update,per-frame function set by Hephaestus_Create
+2026-11-27,func_8005B134,Hephaestus_Talk,trigger callback starting DLHEPH_START
+2026-11-27,func_8005B41C,Baker_Create,trigger dialog DLBAKER_START
+2026-11-27,func_8005B584,Zeus_Create,trigger dialog DLZEUS_START
+2026-11-27,func_8005B6EC,Farmer_Create,trigger dialog DLFARMR_START
+2026-11-27,func_8005ABD0,Npc_Update,shared per-frame function of 8 NPCs
+2026-11-27,func_800587F0,Npc_PushOut,pushes the player out of an NPC's box
+2026-11-27,func_80059F54,Townsperson_Hit,"hit sound, then knocks the townsperson over"
+2026-11-27,func_8005A2D0,Townsperson_KnockOver,tips unk_4 to +-0x4000
+2026-11-27,func_8005A5C4,Obj_FadeOut,"unk_18 -= 6 per frame, then destroys the object"
+2026-11-27,func_8005B264,Npc_Footsteps,step sounds at animation frames 8 and 24
+2026-11-27,D_800B5B40,gChironDialogs,Chiron's trigger dialog name by area (DLCHER_*)
+2026-11-27,D_801465C0,gChironPaths,Chiron's walking paths (Unk_801465C0[2])
+2026-11-27,src/game/tu_525B0,src/game/thief,"thief enemy: ""5 Dinars stolen!"", takes 5 dinars from gItems[1][0]"
+2026-11-27,src/game/tu_4A0E0,src/game/cyclops,"Cyclops boss: DLCYKE_* dialog, cykelair level, @CYCLOPS model, spawned into gBoss"

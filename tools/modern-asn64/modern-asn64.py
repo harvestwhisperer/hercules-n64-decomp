@@ -98,6 +98,8 @@ with open(input_filename, mode="r") as input_file:
     prev_instruction_index: int = 0
     last_file_directive: int = -1
     local_symbols: Set[str] = set()
+    # A cop1 compare whose hazard nop has not been emitted yet
+    compare_pending: bool = False
 
     for line_index, line in enumerate(input_lines):
         tokens: List[str] = get_line_tokens(line)
@@ -106,6 +108,7 @@ with open(input_filename, mode="r") as input_file:
             prev_instruction_tokens: List[str] = get_line_tokens(input_lines[prev_instruction_index])
             if prev_instruction_tokens[0] in compare_mnemonics:
                 line = "\tnop\n"
+                compare_pending = False
         if len(tokens) == 0:
             preprocessed.append(line)
             continue
@@ -165,6 +168,11 @@ with open(input_filename, mode="r") as input_file:
             pass
         else: # Macros or instructions
             is_instruction = True
+            # asn64 also separates a compare from its bc1* when cc1 put a label between them
+            # (no #nop), even when the branch starts a noreorder block
+            if identifier in cop1_branch_mnemonics and compare_pending:
+                line = "\tnop\n" + line
+            compare_pending = identifier in compare_mnemonics
             if identifier in branch_mnemonics:
                 is_branch = True
                 if is_reorder:

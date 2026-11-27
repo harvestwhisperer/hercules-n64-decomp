@@ -6,8 +6,8 @@
 /* Controller 0 input, updated by Cont_Read once per frame. */
 extern s32 gContHeld;          /* buttons held */
 extern s32 gContPressed[4];       /* buttons pressed this frame ([0]: controller 0) */
-extern s32 gContStickX;          /* stick x */
-extern s32 gContStickY;          /* stick y */
+extern s32 gContStickX[4];       /* stick x ([0]: controller 0) */
+extern s32 gContStickY[4];       /* stick y ([0]: controller 0) */
 
 /* Controller Pak of port 0: osPfsFileState result and state of each of the 16 notes. */
 extern s32 gPakNoteErr[16];

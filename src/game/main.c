@@ -265,7 +265,7 @@ void mainproc(void *arg) {
     if ((u8 *)ZBUFFER < main_BSS_END) {
         fatal_error("CODE TOO BIG");
     }
-    D_800BCCF4 = 45.0f;
+    gCameraFov = 45.0f;
     Rsc_LoadIndex();
     func_800266F0();
     func_800269B8();
@@ -288,16 +288,16 @@ void Game_Update(void) {
     s32 type;
     s32 mode;
 
-    if (D_800BCCD0 == 0 && D_800BDDD0 == 0 && (gContPressed[0] & 1) && D_801525A0 == 0 &&
+    if (D_800BCCD0 == 0 && D_800BDDD0 == 0 && (gContPressed[0] & 1) && gPauseScreen == 0 &&
         D_800BCC58 != 0x2C && D_800BCC58 != 0x31) {
         type = D_800BD2D0->unk_10;
-        mode = D_800BCCE4->unk_28 + 1;
+        mode = gCamera->unk_28 + 1;
         if (type == 5) {
             D_800BDA34 = 0;
             D_800C8170 = -0x2000;
-            if (IN_RANGE(D_800BCCE4->unk_28, 1, 5)) {
+            if (IN_RANGE(gCamera->unk_28, 1, 5)) {
                 if (mode >= 5) {
-                    D_800BCCF4 = 45.0f;
+                    gCameraFov = 45.0f;
                     mode = 2;
                 }
             } else {
@@ -310,9 +310,9 @@ void Game_Update(void) {
             if ((type == 1 || type == 2) && D_800BD2D0->unk_3C != 0) {
                 mode = 666;
             }
-            if (mode != 666 && IN_RANGE(D_800BCCE4->unk_28, 1, 4)) {
+            if (mode != 666 && IN_RANGE(gCamera->unk_28, 1, 4)) {
                 if (mode >= 4) {
-                    D_800BCCF4 = 45.0f;
+                    gCameraFov = 45.0f;
                     mode = 2;
                 }
             } else {
@@ -320,11 +320,11 @@ void Game_Update(void) {
             }
         }
         if (mode != 666) {
-            D_800BCCE4->unk_28 = -1;
-            func_8002B800(D_800BCCE4, mode, 0);
+            gCamera->unk_28 = -1;
+            Camera_SetMode(gCamera, mode, 0);
         }
     }
-    D_800BCCF0 = 120.0f / tanf(D_800BCCF4 * (f64)3.1415927f / 180.0);
+    D_800BCCF0 = 120.0f / tanf(gCameraFov * (f64)3.1415927f / 180.0);
     D_800BDD28 = 0;
     if (gDialogVars.unk_8C >= 0) {
         func_8002CFDC(gDialogVars.unk_8C);
@@ -332,7 +332,7 @@ void Game_Update(void) {
     }
     if (gDialogVars.unk_90) {
         gDialogVars.unk_90 = FALSE;
-        func_8002CEB4();
+        Camera_Restore();
     }
     if (gDialogVars.unk_9C) {
         Mempak_RunCommand(gDialogVars.unk_9C);
@@ -444,7 +444,7 @@ void Checkpoint_Restore(void) {
     D_800BDB38 = *&gSaveFile[slot].unk_320;
     D_800BDB38.unk_2C = (s32)D_800BD2D0;
     D_800BDB38.update = Obj_NoOp;
-    D_800BDB38.unk_170 = D_800B4C40[D_800BDB38.unk_28].unk_0;
+    D_800BDB38.unk_170 = gCameraModes[D_800BDB38.unk_28].unk_0;
     D_800BDB38.destroy = Obj_Free;
     D_800C8194 = gSaveFile[slot].unk_4B8;
     D_800BDDB8[0] = gSaveFile[slot].unk_4BC[0];
@@ -508,8 +508,8 @@ void func_80019684(s32 area) {
         case 1:
             if (gFadeState == 2 || gFadeState == 7) {
                 if (AREA_IN_RANGES(area)) {
-                    D_800BCCE4->type = 7;
-                    func_8002CD8C();
+                    gCamera->type = 7;
+                    Camera_Save();
                 } else if (AREA_IN_RANGES(D_800BCC58)) {
                     resetCamera = TRUE;
                 }
@@ -521,7 +521,7 @@ void func_80019684(s32 area) {
                     func_80009F54(area, 1);
                 }
                 if (resetCamera) {
-                    func_8002CEB4();
+                    Camera_Restore();
                 }
                 if (AREA_IN_RANGES(area)) {
                     gFadeState = 7;
@@ -671,7 +671,7 @@ void Gfx_EndFrame(void) {
 void func_8001A23C(Unk_800F1A98 *m) {
     s32 unused[10];
 
-    guPerspective(&m->persp[gFramebufferIndex], &D_800F0E24, D_800BCCF4, -4.0f / 3.0f, D_800BCCB0, D_800C8178,
+    guPerspective(&m->persp[gFramebufferIndex], &D_800F0E24, gCameraFov, -4.0f / 3.0f, D_800BCCB0, D_800C8178,
                   1.0f);
     gSPPerspNormalize(gDisplayListHead++, D_800F0E24);
     gSPMatrix(gDisplayListHead++, OS_K0_TO_PHYSICAL(&m->persp[gFramebufferIndex]),
@@ -784,7 +784,7 @@ void func_8001A64C(void) {
     lx = D_800A9598[gFramebufferIndex].l.dir[0];
     ly = D_800A9598[gFramebufferIndex].l.dir[1];
     lz = D_800A9598[gFramebufferIndex].l.dir[2];
-    guPerspective(&D_800F1E78->persp[gFramebufferIndex], &D_800F0E24, D_800BCCF4, -4.0f / 3.0f, D_800BCCB0,
+    guPerspective(&D_800F1E78->persp[gFramebufferIndex], &D_800F0E24, gCameraFov, -4.0f / 3.0f, D_800BCCB0,
                   D_800C8178, 1.0f);
     guLookAtHilite(&D_800F1E78->view[gFramebufferIndex], &D_800F1E78->lookAt[gFramebufferIndex],
                    &D_800F1E78->hilite[gFramebufferIndex], 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 100.0f, 0.0f, 1.0f, 0.0f,

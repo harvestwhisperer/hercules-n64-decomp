@@ -51,14 +51,14 @@ functions installed in `Object.unk_170`, plus the update of the rocks it throws.
 - `Unk_801506F0`: `pad_94` split into `s32 unk_94` (`D_80150784`, counter that wakes this boss)
   + `pad_98[4]` (done; the layout is unchanged).
 - Prototype fixes (done; both return a value that this TU uses): `func_8003F9E4` `void` → `s32`
-  (1 when the looping animation wraps, like `func_8003FA90`), `func_8002D5B4` `void` → `s32`
+  (1 when the looping animation wraps, like `func_8003FA90`), `Obj_MoveAndLand` `void` → `s32`
   (non-zero on collision).
 - New prototypes: `func_8003FD98`, `func_8003FE34` (tu_3E260, `(Object *, s32 anim, s32 speed)`),
-  `func_800303AC`, `func_80033D74` (tu_304C0), `func_80012D58`, `func_80014044` (tu_13540),
+  `func_800303AC`, `func_80033D74` (tu_304C0), `Obj_GetMtxWorldPos`, `func_80014044` (tu_13540),
   `func_80010800` (tu_0A450). Signatures are from these call sites only.
 - `D_800BCA38`: `Object *[]` indexed by model slot (written here); no owner in the atlas.
 - `D_800BD460`, `D_800BDAC0`, `D_800BDD54`: passed by address as effect parameters
-  (`D_800BD460`'s first word is also passed by value to `func_80012D58`); declared `s32` here.
+  (`D_800BD460`'s first word is also passed by value to `Obj_GetMtxWorldPos`); declared `s32` here.
 
 ## Version differences
 

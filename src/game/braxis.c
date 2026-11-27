@@ -96,9 +96,9 @@ void Braxis_Defeated(Object *obj) {
     if (obj->unk_18 <= 0) {
         obj->unk_18 = 1;
         obj->destroy(obj);
-        D_800BCCF4 = 45.0f;
-        D_800BCCE4->unk_28 = -1;
-        func_8002B800(D_800BCCE4, 2, 1);
+        gCameraFov = 45.0f;
+        gCamera->unk_28 = -1;
+        Camera_SetMode(gCamera, 2, 1);
         if (D_800BD2D0->unk_B4 > 0) {
             Dialog_LoadByName("DLSTR04_BRAXIS_DEFEATED");
         }

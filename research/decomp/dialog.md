@@ -34,7 +34,7 @@ table terminator `POOPY`.
   its `next` and its variable/item changes at once; draws the box (256x83 image + TLUT loaded once
   per `unk_4 + 28` into `D_800BDDC4`, tag 11) and the face (left at x 52 / text x 184, or right at
   x 225 / text x 136; face 28 = the player's, by `D_800BD2D0->unk_10`: 1-2 → 0, 3-4 → 2, 5 → 15);
-  does the first camera cut (`D_80145F70[obj]`, `func_8002B800`); on a dialog change chains to it;
+  does the first camera cut (`D_80145F70[obj]`, `Camera_SetMode`); on a dialog change chains to it;
   else stops the player (`func_8000E3A4`), plays the sound once, runs the animations
   (`D_800BCA38[obj]`, `func_8003FCD4`/`func_8003FA90`/`func_8003FE34`), then either
   - shows the current page, typed out one character per frame (`gDialogTypeLine` line, `gDialogTypeChars`
@@ -81,7 +81,7 @@ table terminator `POOPY`.
 | `Dialog_Rearm` | re-arm a dialog's one-shot parts | `Dialog_Update` | matching | `Dialog_Rearm` (tentative) |
 | `Dialog_Relocate` | offsets → addresses in a dialog file | `Dialog_LoadByName` | matching | keep |
 | `Items_Reset` | reset item counts | `level/func_8003B684`, `tu_0A450/func_8000A418`, `tu_0A450/func_80010938` | matching | `Items_Reset` (tentative) |
-| `Dialog_CanStart` | whether a dialog may start | `Dialog_LoadByName`, `npc/func_8005B134` (PAL also `tu_0A450/func_8000AA30` with -2) | matching (us, PAL) | `Dialog_CanStart` (tentative) |
+| `Dialog_CanStart` | whether a dialog may start | `Dialog_LoadByName`, `npc/Hephaestus_Talk` (PAL also `tu_0A450/func_8000AA30` with -2) | matching (us, PAL) | `Dialog_CanStart` (tentative) |
 
 Totals: 15 functions, 13 matching, 2 NON_MATCHING. p1999/p2000 are identical to us.
 
@@ -127,7 +127,7 @@ Quirks kept as in the ROM:
 - New types (added, `types/unknown.h`): `DialogPrefix`, `DialogOp`, `DialogCond`, `DialogAnim`,
   `DialogCam`, `DialogChoice`, `Dialog`, `DialogFile`, `DialogLine` (names from the strings;
   tentative). Split pads: `Unk_801506F0.unk_C8` (current item), `Object.unk_80` (camera second
-  object, `func_8002B800` mode 10), `Object.unk_A0` (set while a dialog animates it).
+  object, `Camera_SetMode` mode 10), `Object.unk_A0` (set while a dialog animates it).
 - `Unk_801506F0` is the dialog variable array: `s32[0x5C]` (dialog code indexes all of it). Suggest
   a union with `s32 vars[0x5C]` (dialog.c uses `((s32 *)&gDialogVars)[i]` meanwhile).
 - `func_800267EC` (`tu_272F0`) returns the object: `Object *func_800267EC(void) { return
@@ -153,7 +153,7 @@ Quirks kept as in the ROM:
 ## Version differences (line for `docs/version_diffs.md`)
 
 - PAL: `Dialog_CanStart(s32 delay)` subtracts a frame delay from the time since the last dialog
-  (`Dialog_LoadByName` and `npc/func_8005B134` pass 0, PAL-only call in `func_8000AA30` passes -2);
+  (`Dialog_LoadByName` and `npc/Hephaestus_Talk` pass 0, PAL-only call in `func_8000AA30` passes -2);
   `Dialog_LoadByName` sets and `DisplayDialog` clears `D_pal_800BE008`; dialog UI resources
   0x7C5–0x7CA → 0x7A5–0x7AA (`Dialog_LoadByName`, `Dialog_Update`); item names 1322 → 1292
   (`Items_LoadNames`).

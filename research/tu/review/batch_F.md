@@ -156,23 +156,23 @@ level ids 1–5 are tied to level names (the pause-menu Level Select table in tu
 ## src/game/pause
 
 Purpose: pause menu. Its .data (unlabelled, starting at 800B7810) holds menu entries with labels
-and handler pointers: `PAUSED`, `Level Select 1/2/3`, `Inventory` → func_80076F10, `Map` →
-func_80076CC8, `Vital Statistics` → func_8007711C, plus three debug level-select tables
-`D_800B7A58`/`D_800B7CA0`/`D_800B7EE8` (`Farm`, `Forest Path`, …, `Room 25`) whose entries
-all point to func_8007767C. Every non-start function is `no`. No candidates.
+and handler pointers: `PAUSED`, `Level Select 1/2/3`, `Inventory` → Pause_OpenInventory, `Map` →
+Pause_OpenMap, `Vital Statistics` → Pause_OpenStats, plus three debug level-select tables
+`gLevelSelect1`/`gLevelSelect2`/`gLevelSelect3` (`Farm`, `Forest Path`, …, `Room 25`) whose entries
+all point to LevelSelect_Go. Every non-start function is `no`. No candidates.
 
 ```
-src/game/pause func_80076550 candidate pad; pause menu (PAUSED / Level Select / Inventory / Map / Vital Statistics)
+src/game/pause Pause_Update candidate pad; pause menu (PAUSED / Level Select / Inventory / Map / Vital Statistics)
 ```
 
 Odd: in us `D_800B780C` is a single word of tu_72FD0 (read and written by func_800761D8), but the
 splat label runs 800B780C–800B7A58 and swallows the start of tu_77150's menu table at
 **800B7810**. That address is 16-aligned and is the right .data start for tu_77150. A data label
-`D_800B7810` (owner tu_77150) should be added so that `D_800B780C` is 4 bytes. The same likely
+`gPauseMenu` (owner tu_77150) should be added so that `D_800B780C` is 4 bytes. The same likely
 applies in the other versions: check with `data_map.py`.
 
-Names (suggestions): `func_8007770C`/`func_80077740`/`func_80077774` open Level Select 1/2/3
-(each a 0x34 wrapper around func_800777A8, stored next to those labels). func_8007767C is the
+Names (suggestions): `Pause_LevelSelect1`/`Pause_LevelSelect2`/`Pause_LevelSelect3` open Level Select 1/2/3
+(each a 0x34 wrapper around PauseMenu_Draw, stored next to those labels). LevelSelect_Go is the
 level-select item handler. TU file name `src/game/pause` or `src/game/pausemenu` (based on strings).
 
 ## src/game/sched
@@ -275,7 +275,7 @@ resembles libc, libsn or hand-written asm.
 1. No `tu_split.py` changes from batch F. Every candidate is rejected. Statuses can stay
    `candidate`. The level-module and actor-module templates are good evidence for promoting
    tu_66C50/tu_6BA50/tu_72FD0 and tu_84A90/tu_85C10 to `split`.
-2. Data label fix: add `D_800B7810` (tu_77150 pause-menu table). It is currently inside
+2. Data label fix: add `gPauseMenu` (tu_77150 pause-menu table). It is currently inside
    `D_800B780C`, which is a 4-byte tu_72FD0 variable.
 3. Optional names (all suggestions, evidence above): `eulertoquat`, `arccos` (tu_63690);
    `ChainDialog`, `DisplayDialog` (tu_63E70); scheduler names for tu_79F10 (decide between

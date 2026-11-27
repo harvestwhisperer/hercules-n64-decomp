@@ -26,7 +26,7 @@ The trailing zero word of `jtbl_80002780`, before `0x800027A0`, is likewise unex
   - the front end ("Unknown FE state"), the demo ("unknown demo state") and story ("Bad story command") state machines.
 
 ```
-src/game/collision func_8002D480 candidate world collision (AABB helpers + sweep tests)
+src/game/collision SwapF32 candidate world collision (AABB helpers + sweep tests)
 src/game/tu_304C0 func_8002F8C0 candidate rodata pad at 0x80001BDC; distance helpers + object interaction
 src/game/level Level_SetupEnvironment candidate data pad after s16 D_800B5480; level table/setup/scripts/FE/demo/story
 ```
@@ -35,7 +35,7 @@ src/game/level Level_SetupEnvironment candidate data pad after s16 D_800B5480; l
 
 There is high confidence that a cut lies at `8002F8C0` or `8002F9F0`, and medium confidence that it is exactly `8002F8C0`.
 
-- **Rodata.** `D_80001BD8` (float 50, last constant of `func_8002EAF8`) is followed by a zero word at `0x80001BDC`. The next label, `D_80001BE0`, is a plain float (`PushBlock_Init`), so no 8-byte alignment explains the zero word. It can only be the 16-byte pad at the end of an object's `.rodata`. The functions between `EAF8` and `FBDC` (`8002F8C0`…`8002FAD4`) have no rodata, so the new object starts at one of the two `ro ok` points in that run: `8002F8C0` or `8002F9F0`.
+- **Rodata.** `D_80001BD8` (float 50, last constant of `Obj_CollideWalls`) is followed by a zero word at `0x80001BDC`. The next label, `D_80001BE0`, is a plain float (`PushBlock_Init`), so no 8-byte alignment explains the zero word. It can only be the 16-byte pad at the end of an object's `.rodata`. The functions between `EAF8` and `FBDC` (`8002F8C0`…`8002FAD4`) have no rodata, so the new object starts at one of the two `ro ok` points in that run: `8002F8C0` or `8002F9F0`.
 - **Call graph.** The static-like helpers `8002D480`/`8002D494`/`8002D4EC` (swap floats, offset AABB, union AABB) are called only by `8002D5B4`/`8002EAF8`. Group A calls nothing after the cut. Group B reaches A only through `8002D5B4` and `8002E16C`, which are public: they have 30+ and 3 external callers.
 - **Content.** Group A works on boxes/vectors against world geometry, through `tu_26510`'s vector API. From `8002F8C0` on, the code works on object structs: position at `+0xFC/+0x100/+0x104`, callbacks at `+0x16C/+0x170`.
 - **Why `8002F8C0` over `8002F9F0`.** `8002F8C0` (obj–obj distance, caches it in `+0xB0`), `8002F98C` (obj–point 2D), `8002F9F0` (obj–point 3D) and `8002FA68` (point–point 3D) form one family of `sqrtf` distance helpers. A cut at `8002F9F0` would split the family.
@@ -81,7 +81,7 @@ There is high confidence that a cut lies at `8002F8C0` or `8002F9F0`, and medium
 
 **Other notes.**
 - `func_8003D4CC`/`func_8003D5F8` at the end of the level module are level helpers (kill flagged objects, spawn replacement). `8003D4CC` is public (`tu_5EF90`, `tu_63E70`).
-- `func_8002E760` (collision, called by `tu_0A450`) reads the triangle arrays `D_800F2F10`/`D_800F4BE8`, which `tu_3E260`'s DL interpreters fill. That is consistent with group A being collision.
+- `Obj_PushOutOfBox` (collision, called by `tu_0A450`) reads the triangle arrays `D_800F2F10`/`D_800F4BE8`, which `tu_3E260`'s DL interpreters fill. That is consistent with group A being collision.
 
 ## src/game/tu_3E260 (us 3E260-42CF0)
 

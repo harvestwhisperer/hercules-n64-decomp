@@ -55,7 +55,6 @@ extern s32 D_800BDDC4;              /* dialog box loaded for this unk_4 + 28; -1
 extern s32 D_800BDE08;
 extern s32 gLanguage;              /* language */
 extern Object *gDialogObj;          /* dialog object (Dialog_CreateObject) */
-extern s32 gContStickY;              /* stick y */
 extern Object *D_80145F70[];
 #if defined(VERSION_PAL)
 extern s32 D_pal_800BE008;
@@ -240,23 +239,23 @@ void Dialog_End(void) {
         gDialogVars.unk_68 = D_800BCCB8;
     }
     if (gDialogObj->unk_34 != 0) {
-        D_800BCCE4->unk_2C = gDialogObj->unk_34;
+        gCamera->unk_2C = gDialogObj->unk_34;
     }
     if (gDialogVars.unk_B4 == 0 && !changed) {
         func_8000E2E8(D_800BD2D0);
     }
-    if (D_800BCCE4->unk_28 == 13) {
+    if (gCamera->unk_28 == 13) {
         D_800BDB20 = 1;
     } else {
         D_800BD2D0->unk_18 = 0xFF;
     }
     if (D_800BCCA4 != NULL) {
         D_800BDD20 = D_800BD2D0;
-        D_800BCCE4->unk_2C = (s32)D_800BD2D0;
-        D_800BCCE4->unk_80 = (s32)D_800BCCA4;
-        func_8002B800(D_800BCCE4, 10, 0);
+        gCamera->unk_2C = (s32)D_800BD2D0;
+        gCamera->unk_80 = (s32)D_800BCCA4;
+        Camera_SetMode(gCamera, 10, 0);
     } else if (gDialogObj->unk_38 != 0) {
-        func_8002B800(D_800BCCE4, gDialogObj->unk_38, 1);
+        Camera_SetMode(gCamera, gDialogObj->unk_38, 1);
     }
     gDialogObj->unk_34 = 0;
     gDialogObj->unk_38 = 0;
@@ -292,7 +291,7 @@ void Dialog_Update(Object *obj) {
     if (D_800BCC78 != 0) {
         return;
     }
-    D_800BCCF4 = 45.0f;
+    gCameraFov = 45.0f;
     Text_SetFont(0);
     start = cur = obj->unk_30;
     if (gDialogFile->count - 1 < cur) {
@@ -411,24 +410,24 @@ void Dialog_Update(Object *obj) {
                 continue;
             }
             gDialogObj->unk_38 = 2;
-            gDialogObj->unk_34 = D_800BCCE4->unk_2C;
+            gDialogObj->unk_34 = gCamera->unk_2C;
             target = D_80145F70[cams[i].obj];
             if (target->type != 0x33) {
                 func_80031F44(target, D_800BD2D0, 1);
             }
-            D_800BCCE4->unk_80 = 0;
+            gCamera->unk_80 = 0;
             if (IN_RANGE(cams[i].obj2, 0, 19)) {
-                D_800BCCE4->unk_80 = (s32)D_80145F70[cams[i].obj2];
+                gCamera->unk_80 = (s32)D_80145F70[cams[i].obj2];
             }
             if (cams->mode == 13) {
                 D_800BD2D0->unk_18 = 0;
             }
             if (cams->mode == 10) {
-                D_800BCCE4->unk_34 = 0x226;
+                gCamera->unk_34 = 0x226;
             }
-            D_800BCCE4->unk_2C = (s32)target;
-            D_800BCCE4->unk_28 = -1;
-            func_8002B800(D_800BCCE4, cams->mode, 1);
+            gCamera->unk_2C = (s32)target;
+            gCamera->unk_28 = -1;
+            Camera_SetMode(gCamera, cams->mode, 1);
             cams[i].mode = -cams[i].mode;
         }
     }
@@ -567,12 +566,12 @@ void Dialog_Update(Object *obj) {
         func_80021470(rsc_get_data(D_800BCF24), 153, 208, 0, 0, 0, 0);
         if (Obj_TickTimer(obj)) {
             obj->unk_20 = 0;
-            if (gContStickY >= 31 || (gContPressed[0] & 0x800)) {
+            if (gContStickY[0] >= 31 || (gContPressed[0] & 0x800)) {
                 if (--dlg->choice < 0) {
                     dlg->choice = 0;
                 }
                 obj->unk_20 = 18;
-            } else if (gContStickY < -30 || (gContPressed[0] & 0x400)) {
+            } else if (gContStickY[0] < -30 || (gContPressed[0] & 0x400)) {
                 if (++dlg->choice >= dlg->numChoices) {
                     dlg->choice = dlg->numChoices - 1;
                 }

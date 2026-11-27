@@ -60,7 +60,7 @@ void func_80026718(void) {
 Object *func_80026748(s32 slot) {
     Object *obj = Obj_Create(1, 0, 0, 0);
 
-    obj->update = func_80012AB8;
+    obj->update = (void (*)(Object *))func_80012AB8;
     obj->unk_8 = 0;
     obj->unk_A4 = -1;
     obj->unk_17C = ModelSlot_GetDL(slot);

@@ -5,7 +5,7 @@ lib/libsn/src/tu_09BD0,lib,9BD0-A450,9BD0-A450,9BE0-A460,9C50-A4D0,lib,SN libsn 
 src/game/tu_0A450,game,A450-11C70,A450-11C70,A460-11C80,A4D0-11D10,candidate,pad
 src/game/memory,game,11C70-11E80,11C70-11E80,11C80-11E90,11D10-11F20,candidate,pad MEMORY.c __FILE__ string (func_800110C4)
 src/game/tu_11E80,game,11E80-13540,11E80-13540,11E90-13550,11F20-135E0,candidate,pad
-src/game/tu_13540,game,13540-17620,13540-17620,13550-17630,135E0-176C0,candidate,pad; Draw* routines
+src/game/tu_13540,game,13540-17620,13540-17620,13550-17630,135E0-176C0,candidate,pad; object draw callbacks and immediate-mode draw helpers
 src/game/renderstate,game,17620-17D20,17620-17D20,17630-17D30,176C0-17DC0,candidate,"semantic review (medium): tentative: render-state API, packed mode word to GBI state, with its own .data tables"
 src/game/matrix,game,17D20-18AA0,17D20-18AA0,17D30-18AB0,17DC0-18B40,candidate,MATRIX.c __FILE__ (func_80017128 func_8001727C func_8001751C func_80017A50); .rodata starts 16-aligned at D_80000F60
 src/game/object,game,18AA0-19450,18AA0-19450,18AB0-19460,18B40-194F0,candidate,"pad; object pool: 300 x 0x198 Object slots (find_hole, ""no more OBJECTS"")"
@@ -38,10 +38,10 @@ src/game/ska,game,42CF0-46700,42CF0-46700,42D00-46710,42F70-46980,candidate,tent
 src/game/mnem,game,46700-47630,46700-47630,46710-47640,46980-478B0,candidate,pad
 src/game/braxis,game,47630-47E30,47630-47E30,47640-47E40,478B0-480B0,candidate,tentative: Braxis boss (DLSTR04_BRAXIS_DEFEATED); pad
 src/game/minotaur,game,47E30-4A0E0,47E30-4A0E0,47E40-4A0F0,480B0-4A360,candidate,tentative: Minotaur actor (strings); rodata
-src/game/tu_4A0E0,game,4A0E0-4C350,4A0E0-4C350,4A0F0-4C360,4A360-4C5D0,candidate,pad; boss actor (DLCYKE_* dialog)
+src/game/cyclops,game,4A0E0-4C350,4A0E0-4C350,4A0F0-4C360,4A360-4C5D0,candidate,"pad; Cyclops boss actor (DLCYKE_* dialog, @CYCLOPS model)"
 src/game/ares,game,4C350-525B0,4C350-525B0,4C360-525C0,4C5D0-52830,candidate,tentative: Ares boss actor (DLSTR06_ARES_DEFEATED); .rodata D_80003280 and .data D_800B5B20 16-aligned
-src/game/tu_525B0,game,525B0-54760,525B0-54760,525C0-54770,52830-549E0,candidate,pad
-src/game/tu_54760,game,54760-56610,54760-56610,54770-56620,549E0-56890,candidate,pad
+src/game/thief,game,525B0-54760,525B0-54760,525C0-54770,52830-549E0,candidate,"pad; thief enemy (""5 Dinars stolen!"")"
+src/game/tu_54760,game,54760-56610,54760-56610,54770-56620,549E0-56890,candidate,pad; four-legged leaping enemy (models 2184/2056/1986)
 src/game/tu_56610,game,56610-593F0,56610-593F0,56620-59400,56890-59670,candidate,pad; AI actor
 src/game/npc,game,593F0-5CF90,593F0-5CF90,59400-5CFA0,59670-5D210,candidate,"tentative: town NPCs (dialog keys, Chiron); .bss pad before 0x801465A0; NPCs (Chiron dialog)"
 src/game/geometry,game,5CF90-5E9E0,5CF90-5E9E0,5CFA0-5E9F0,5D210-5EC60,candidate,"tentative: geometry/intersection buffers (Subset buffer overflow, intersections array overflow); .rodata D_80004170 and .data D_800B5C60 16-aligned; geometry/collision buffers"

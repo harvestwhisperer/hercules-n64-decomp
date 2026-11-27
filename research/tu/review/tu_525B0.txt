@@ -1,13 +1,13 @@
-# src/game/tu_525B0  us 525B0-54760  11 functions
+# src/game/thief  us 525B0-54760  11 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
-START | func_800519B0 | 800519B0 | 0x198 | - | - | mojo:1 | func_80052ADC | tu_17620 tu_3E260 | 4 | -
-no | func_80051B48 | 80051B48 | 0xB8 | - | func_80052678 func_80052ADC func_800531D0 | - | - | tu_304C0 tu_3E260 | 0 | -
-open ro ok | func_80051C00 | 80051C00 | 0x4E0 | - | func_80052954 func_80052ADC | - | - | sqrtf tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 0 | -
-open ro ok | func_800520E0 | 800520E0 | 0x3DC | - | func_80052ADC | - | - | audio random tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 0 | -
-no | func_800524BC | 800524BC | 0xAC | - | func_80052568 func_80052678 func_800531D0 | - | - | audio random | 0 | -
-no | func_80052568 | 80052568 | 0x110 | - | func_800531D0 | - | func_800524BC func_80052ADC | tu_3E260 tu_7A8B0 | 1 | -
-no | func_80052678 | 80052678 | 0x2DC | - | func_800531D0 | tu_304C0:1 | func_80051B48 func_800524BC func_80052ADC | collision tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 1 | -
-no | func_80052954 | 80052954 | 0x188 | - | func_80052ADC | - | func_80051C00 | tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 0 | -
-no | func_80052ADC | 80052ADC | 0x6F4 | - | func_800519B0 func_80052568 func_80052678 | tu_304C0:4 | func_80051B48 func_80051C00 func_800520E0 func_80052954 func_80053970 | audio collision random tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 3 | 5 Dinars stolen!
-open ro ALIGN us | func_800531D0 | 800531D0 | 0x7A0 | - | - | tu_304C0:2 tu_56610:1 tu_66C50:1 tu_6BA50:2 tu_72FD0:2 | func_80051B48 func_800524BC func_80052568 func_80052678 | audio random tu_26510 tu_304C0 tu_3E260 tu_7A8B0 vecmath | 8 | -
-open ro ALIGN us | func_80053970 | 80053970 | 0x1F0 | - | func_80052ADC | - | - | audio | 6 | -
+START | Thief_Create | 800519B0 | 0x198 | - | - | mojo:1 | Thief_Update | tu_17620 tu_3E260 | 4 | -
+no | Thief_Defeated | 80051B48 | 0xB8 | - | Thief_KnockedDown Thief_Update Thief_Contact | - | - | tu_304C0 tu_3E260 | 0 | -
+open ro ok | Thief_Wander | 80051C00 | 0x4E0 | - | Thief_TurnToPlayer Thief_Update | - | - | sqrtf tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 0 | -
+open ro ok | Thief_Approach | 800520E0 | 0x3DC | - | Thief_Update | - | - | audio random tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 0 | -
+no | func_800524BC | 800524BC | 0xAC | - | Thief_Hurt Thief_KnockedDown Thief_Contact | - | - | audio random | 0 | -
+no | Thief_Hurt | 80052568 | 0x110 | - | Thief_Contact | - | func_800524BC Thief_Update | tu_3E260 tu_7A8B0 | 1 | -
+no | Thief_KnockedDown | 80052678 | 0x2DC | - | Thief_Contact | tu_304C0:1 | Thief_Defeated func_800524BC Thief_Update | collision tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 1 | -
+no | Thief_TurnToPlayer | 80052954 | 0x188 | - | Thief_Update | - | Thief_Wander | tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 0 | -
+no | Thief_Update | 80052ADC | 0x6F4 | - | Thief_Create Thief_Hurt Thief_KnockedDown | tu_304C0:4 | Thief_Defeated Thief_Wander Thief_Approach Thief_TurnToPlayer Thief_Footsteps | audio collision random tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 3 | 5 Dinars stolen!
+open ro ALIGN us | Thief_Contact | 800531D0 | 0x7A0 | - | - | tu_304C0:2 tu_56610:1 tu_66C50:1 tu_6BA50:2 tu_72FD0:2 | Thief_Defeated func_800524BC Thief_Hurt Thief_KnockedDown | audio random tu_26510 tu_304C0 tu_3E260 tu_7A8B0 vecmath | 8 | -
+open ro ALIGN us | Thief_Footsteps | 80053970 | 0x1F0 | - | Thief_Update | - | - | audio | 6 | -

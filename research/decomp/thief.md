@@ -1,0 +1,135 @@
+# src/game/thief — decompilation notes
+
+## Summary
+
+A thief enemy (object type 0x19, model slot 0x13): create function, the per-frame state callbacks
+installed in `Object.unk_170` (main, hurt, knocked down, defeated), wander / approach / turn
+helpers, its collision handler and footsteps. Same layout as the Minotaur TU (`minotaur.c`):
+the wander, turn-to-player, footsteps and contact functions are near copies with other numbers.
+
+Evidence:
+- String `"5 Dinars stolen!"` (`.rodata` 0x80003C78), copied with a 17-byte `__builtin_memcpy`
+  into the on-screen message buffer `gMessageText` by `Thief_Update` when the steal animation
+  (0x114) reaches the player, together with `gItems[1][0] -= 5` (clamped at 0), message colour
+  `gMessageColor[] = {0xFF, 0x30, 0x30}` and message time `gMessageTimer = 45`. `tu_304C0/func_80032FB8`
+  writes the same three globals with `sprintf(gMessageText, "%d Dinars", ...)` when dinars are
+  picked up and adds to the same word, so `gItems[1][0]` (`D_800B6040`) is the dinar count and
+  `gMessageText`/`gMessageColor`/`gMessageTimer` are the pickup message. Both also update the effect
+  object `D_800BCCE8` (`unk_7C += 5`, `unk_80` = 0x5B on pickup, 0x85 on theft, position = player).
+- The steal is skipped when the player is protected (`unk_84` for player types 1-2, `unk_70` for
+  the others), and never tried in area 0x2D (`D_800BCC58`).
+- `mojo/actor_spawn` actor id 8 (`jtbl_800049E0[8]`) calls `Thief_Create(x, y, z)`;
+  `actor_type_load` case 8 loads model resource 424 (0x1A8) into slot 0x13 and the skas
+  0x1E5, 0x1BE, 0x1AD, 0x1D6, 0x1AC, 0x1E4, 0x1B5, 0x1BA, 0x1AE, 0x1DB, 0x1B3, 0x1B4, 0x1BB, 0x1BC,
+  0x1CF, 0x1D7, 0x1DA, 0x1BD into animation slots 0x104..0x115 (the animations this TU uses).
+  Model 424 is a biped (`Bip01` rig, 17 nodes) with 21 textures named `ba*` (`baface`,
+  `bachest`, `balegbk`, `babootsd`, ...) and `iohair`; "ba" may stand for "bandit" (unconfirmed).
+- In area 0x2D the thief's aggro range is 20000 instead of 2000 and each one killed increments
+  `D_80151F3C`, which the Ares TU (`ares/func_80050C44`) resets and compares with 4 (waves of
+  four), and `ares/func_8004BC6C` increments the same way: the Ares arena spawns thieves as
+  minions.
+- `tu_304C0` installs `Thief_Update` as `unk_170` (`func_80034248`, `func_80034F4C`), calls and
+  installs `Thief_KnockedDown` (`func_80034248`), and the attack code calls `Thief_Contact` directly
+  (`func_80031AB0`, `func_80034F4C`, `tu_56610/func_80057D04`, `tu_66C50/func_80069990`,
+  `tu_6BA50/func_8006F578`, `tu_6BA50/func_80070848` x2, `tu_72FD0/func_80074730`).
+- No `.data`/`.bss`; all `.rodata` belongs to single functions.
+
+Creation: `func_8003F8D4(0x13, x, y, z)`, priority 2, `unk_18` 0xFF, health `unk_B4 = unk_B8 = 1`,
+scale 16, sizes `unk_128/12C/130 = 200/300/120`, `RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0)`,
+`unk_AC = &D_800BDD40`, `unk_80 = unk_84 = -1`, animation 0x105 via `func_8003FE34`.
+
+Animations: 0x104 walk (speed 0x11E), 0x105 stand, 0x106 attack (0x180, hits at times 23..32,
+swing sound 0x33 at 18..21), 0x107 run (800), 0x108 lunge (`func_8003FD98`, moves at 700, hits
+at 17..23), 0x109 after the player died, 0x10A/0x10D knocked back / forward (slide at 1200, 1700
+while the player plays animation 0x14F), 0x10B hurt, 0x10C dazed, 0x10E/0x10F fall (chosen with
+`func_80030F68`/`func_8003547C`/`func_80035550`), 0x110/0x111 get up, 0x112 turn, 0x113 flee
+(runs at 800, fades out with `unk_18 = unk_60`), 0x114 steal.
+
+Sounds (`Audio_PlaySfxAt`): bank 1 fx 0..3 (random) when it first engages the player (`unk_9C`)
+and when it starts a steal; bank 0 0x33 swing; bank 0 0x72/0x73 when its attack hits; hit sound
+by player type (0x72/0x73 bank 0 for types 1-2, 0x7E..0x81 bank 1 for 3-4) when it is hurt;
+footsteps `sfx`/`sfx + 1` (from `gFloorObject->unk_D8` or `D_800BCCCC`; bank 1 for 0x8B), range 3000.
+
+Object fields: `unk_6C`/`unk_3C` home x/z; `unk_40` wander radius; `unk_80` sector to stay in
+(-1: none; `ObjectisInSector`); `unk_64` aggro range; `unk_44` = walk timer << 16 | turn timer;
+`unk_48` low half wander direction; `unk_74` = state timer << 16 | state (1/2 turning, 3
+approaching, 4 wandering); `unk_7C` low half direction to the player; `unk_58` damage taken
+(decays by 2), or knock-down sub-state -1..-5; `unk_38` damage that knocks it down; `unk_50`
+slide direction; `unk_68` slide / daze frames; `unk_70` skip the daze; `unk_60` attack cooldown,
+then fade counter while fleeing; `unk_9C` engaged; `unk_D4` forces the approach; `unk_DC` hit
+cooldown; `unk_D8` footstep flags; `unk_34` index into the counters `D_800BDD5C`.
+
+## Functions
+
+| Function | What | Callers | Status | Proposed name |
+|---|---|---|---|---|
+| `Thief_Create` | create at (x, y, z) (above); state `Thief_Update` | `actor_spawn` (id 8) | NON_MATCHING: scheduling of the first stores (as `Witch_Create`, `Harpy_Create`) | `Thief_Create` (tentative) |
+| `Thief_Defeated` | defeated: when the animation ends count in `D_800BDD5C[unk_34]`, priority 8, fade by 6; at 0 `func_80032E68`, destroy, `D_80151F3C++` in area 0x2D | `Thief_Update`, `Thief_KnockedDown`, `Thief_Contact` (also as `unk_170`) | matching | `Thief_Defeated` (tentative) |
+| `Thief_Wander` | wander around (homeX, homeZ) within radius: walk 0x104 at 110*2 with random turns, head home when outside the radius or out of sector `unk_80` (`func_8003109C` cone test, `func_8000B6FC` undo); faces the player while within `unk_64` and `player->unk_44 > 30` | `Thief_Update`, `Thief_TurnToPlayer` | matching | `Thief_Wander` (tentative) |
+| `Thief_Approach` | approach the player at `dist`: beyond 800 run (0x107) at 800 when `func_800338C0`; 230..800 run or (1/37) lunge 0x108; within 230 attack 0x106 or (1/7, not area 0x2D) steal 0x114; faces the player (0x112) while `player->unk_C4 >= 0xA80` | `Thief_Update` | NON_MATCHING: `anim = 0x107` lands in the call's delay slot instead of the branch's | `Thief_Approach` (tentative) |
+| `func_800524BC` | hit sound by player type (1-2: 0x72/0x73 bank 0; 3-4: 0x7E..0x81 bank 1) | `Thief_Hurt`, `Thief_KnockedDown`, `Thief_Contact` | matching | — |
+| `Thief_Hurt` | hurt: 0x10B, hit sound, hit effect (`func_8007E248(6, ...)`); back to `Thief_Update` (state 3) when it ends | `Thief_Contact` (also as `unk_170`) | matching | `Thief_Hurt` (tentative) |
+| `Thief_KnockedDown` | knocked down: sub-states -1/-2 slide along `unk_50` for `unk_68` frames then fall (-3), get up (-4) or die (`Thief_Defeated`), dazed 70 frames (-5, `func_800318C4`) unless `unk_70`; then back to `Thief_Update` | `Thief_Contact`, `tu_304C0/func_80034248` (also as `unk_170`) | matching | `Thief_KnockedDown` (tentative) |
+| `Thief_TurnToPlayer` | player out of reach: turn to the player (state 2 for 40 frames, then 1), else wander (state 4) | `Thief_Update` | matching | `Thief_TurnToPlayer` (tentative) |
+| `Thief_Update` | main state (above): death fall, lunge / attack / steal follow-up, flee and vanish, then wander / approach / turn, floor (`Obj_MoveAndLand`), collisions (`func_80031AB0`), footsteps | `unk_170` (from create, hurt, knock-down; `tu_304C0/func_80034248`, `func_80034F4C`) | matching | `Thief_Update` (tentative) |
+| `Thief_Contact` | contact with `other` (NULL: the player), `(obj, other, s32 range[3], maxDist, damage, arg5, pushOther, arg7)`: lunge/attack hits (damage 30/20), size limits 200/500/200 and distance 200 → `func_8002FAD4`; when hit (not while knocked down except dazed): `unk_28 = 0xC4`, dies, is knocked down (`unk_58 >= unk_38`; slide frames from the angle between the two headings) or hurt. Returns bit 0 hit taken, bit 1 hit dealt | 9 call sites listed above | NON_MATCHING: register allocation (ROM keeps `canHit`/`pushOther` on the stack, as `Witch_Contact`) | `Thief_Contact` (tentative) |
+| `Thief_Footsteps` | footsteps: `sfx` and `sfx + 1` at the two step times of 0x104 (12/27), 0x107/0x113 (1/13), 0x112 (2/14); `unk_D8` flags | `Thief_Update` | matching | `Thief_Footsteps` (tentative) |
+
+## Proposed renames
+
+| old | new | status | evidence |
+|---|---|---|---|
+| TU `src/game/thief` | `src/game/thief` | tentative | `"5 Dinars stolen!"`; takes 5 from the dinar count `gItems[1][0]` |
+| `Thief_Create` | `Thief_Create` | tentative | `actor_spawn` id 8 create call, model slot 0x13 |
+| `Thief_Defeated` | `Thief_Defeated` | tentative | health <= 0 state, kill count, fade and destroy |
+| `Thief_Wander` | `Thief_Wander` | tentative | as `Minotaur_Wander` |
+| `Thief_Approach` | `Thief_Approach` | tentative | run / lunge / attack / steal selection |
+| `Thief_Hurt` | `Thief_Hurt` | tentative | hurt animation, back to the main state |
+| `Thief_KnockedDown` | `Thief_KnockedDown` | tentative | slide, fall, get up, daze sub-states |
+| `Thief_TurnToPlayer` | `Thief_TurnToPlayer` | tentative | as `Minotaur_TurnToPlayer` |
+| `Thief_Update` | `Thief_Update` | tentative | main per-frame state |
+| `Thief_Contact` | `Thief_Contact` | tentative | contact/hit handler called by the attack code |
+| `Thief_Footsteps` | `Thief_Footsteps` | tentative | as `Minotaur_Footsteps` |
+| `D_800B6040` | (alias of `gItems[1][0]`) | — | used here as `gItems[1][0]`; label could be dropped or noted as the dinar count |
+| `gMessageText` | `gMessageText` | tentative | `"%d Dinars"` / `"5 Dinars stolen!"` written there |
+| `gMessageColor` | `gMessageColor` | tentative | R, G, B written together with the text |
+| `gMessageTimer` | `gMessageTimer` | tentative | 45 frames written together with the text |
+
+## Proposed atlas changes
+
+- `D_800B6040` is `gItems[1][0]` (`gItems` at 0x800B6028, 0x18-byte rows): the dinar count.
+  This TU writes it as `gItems[1][0]` (the ROM keeps the address in a register as for an array
+  element); the label stays for `tu_304C0` / `tu_0A450` asm.
+- Declared in `tu_0A450.h` (new, no previous declaration): `Object *D_800BCCE8`,
+  `char gMessageText[]`, `s32 gMessageColor[3]`, `s32 gMessageTimer`. `gMessageColor` is declared as an
+  array covering `D_800BD2F4`/`D_800BD2F8` (size 0xC): the ROM orders the colour stores after the
+  `memcpy` into `gMessageText`, which gcc only does when they are array (in-struct) accesses. If
+  accepted, give `gMessageColor` size 0xC and drop or alias the `D_800BD2F4`/`D_800BD2F8` rows.
+- Prototypes added: `tu_304C0.h` `func_8003109C(f32 x, f32 z, s32 angle, f32 targetX, f32 targetZ,
+  s32 range)` (true when the direction to the target is within `range / 2` of `angle`),
+  `ObjectisInSector(Object *, s32 sector)`, `func_8003547C(Object *)`, `func_80035550(Object *)`.
+- `D_800BDD5C`: used as `s32 []` indexed by `unk_34`, as in witch/harpy (still declared
+  `extern s32` "effects volume" in `audio.c`/`save.c`; unresolved, declared locally here).
+- `D_80151F3C`: thief kills in area 0x2D (Ares waves); declared locally.
+- `Object` fields used here are all existing named/`unk_` fields; no layout change needed.
+
+## Toolchain / matching notes
+
+- `(cond) ? !f() : g()` as an `if` condition reproduces the ROM's fall-animation choice
+  (`func_8003547C` / `func_80035550` with a shared 0x10E call); `anim = f() ? a : b` becomes
+  a store-flag sequence instead.
+- The knock-down sub-states are an `if`/`else if` chain whose first test is
+  `unk_58 == -1 || unk_58 == -2` (folded to `(u32)(x + 2) < 2`), not a `switch`.
+- The steal test is cross-jumped in the ROM (`beqz unk_84` straight to the steal code, `j` out):
+  written as `if (types 1-2) { if (!unk_84) goto steal; } else if (!unk_70) { steal: ... }`.
+- `limit > f()` (limit first) puts `unk_64 + 100` in the register that then holds `dist`, as the
+  ROM does; `f() < limit` swaps `$s0`/`$s1` for the whole function.
+- Per-branch `gFloorY = obj->unk_138; Obj_MoveAndLand(obj, 1|0);` (as in `Minotaur_Update`)
+  rather than one call with a flag variable.
+- `Thief_TurnToPlayer`: reading all six halves (`unk_7C`, `unk_44`, `unk_74`) at the top keeps the
+  high halves in `$s3`/`$s4` as in the ROM.
+- `Thief_Approach`: with `anim = 0x107` before `if (func_800338C0(obj))` everything matches except
+  that the constant fills the call's delay slot (ROM: the branch's). Inside the `if` (either order
+  with `speed`) the scheduler moves it next to `atan2s`.
+- `Thief_Create`: best order (priority, `unk_18`, x, y, ...) leaves 8 instructions scheduled
+  differently.

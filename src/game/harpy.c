@@ -84,16 +84,16 @@ void Harpy_Defeated(Object *obj) {
             obj->vel[0] = obj->vel[2] = 0.0f;
             obj->vel[1] = -600.0f;
             Obj_ApplyVelocity(obj);
-            D_800BCC84 = obj->unk_138;
-            done = func_8002D5B4(obj, 1);
-            obj->unk_138 = D_800BCC84;
-            if (done || D_800BDA00 != NULL) {
+            gFloorY = obj->unk_138;
+            done = Obj_MoveAndLand(obj, 1);
+            obj->unk_138 = gFloorY;
+            if (done || gFloorObject != NULL) {
                 obj->unk_8C = 2;
-                obj->unk_FC[1] = D_800BCC84 + 75.0f;
+                obj->unk_FC[1] = gFloorY + 75.0f;
                 if (D_800BDCE0 != NULL) {
                     func_80034CD4(obj, 0x4D);
-                } else if (D_800BDA00 != NULL) {
-                    func_80034CD4(obj, D_800BDA00->unk_D8);
+                } else if (gFloorObject != NULL) {
+                    func_80034CD4(obj, gFloorObject->unk_D8);
                 } else {
                     func_80034CD4(obj, D_800BCCCC);
                 }

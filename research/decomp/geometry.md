@@ -37,8 +37,8 @@ objects near a segment into a "subset" buffer, and intersects a segment with tha
   stale from an earlier triangle). Flags: 1 keep only the nearest hit (smallest `t`, stored in
   `gGeomHits[0]`; the count still counts every hit), 2 set triangle flag 0x8000 and count it in
   `gGeomMarkedCount`, 4 floors only, 8 no floors, 0x10 two-sided.
-- Callers into the TU: `Geom_GatherSubset` from src/game/collision (`func_8002D5B4`, `func_8002E16C`,
-  `func_8002EAF8`, which then read `gGeomSubset`/`gGeomSubsetCount` themselves) and src/game/ska
+- Callers into the TU: `Geom_GatherSubset` from src/game/collision (`Obj_MoveAndLand`, `Collision_SegmentBlocked`,
+  `Obj_CollideWalls`, which then read `gGeomSubset`/`gGeomSubsetCount` themselves) and src/game/ska
   `func_80044E80`; always with a third argument 1, which is unused. `Geom_CastDown` from
   `func_80044E80` (the object shadow, see object.md), which reads the hit's world y
   (`D_8014E3CC` = `gGeomHits[0].pos.y`). `Geom_BuildModelTris` from `func_8001B068`.
@@ -53,7 +53,7 @@ objects near a segment into a "subset" buffer, and intersects a segment with tha
 
 | Function | What | Callers | Status | Proposed name |
 |---|---|---|---|---|
-| `Geom_GatherSubset` | gather subset triangles of solid objects near segment a-b; keep its box | collision `func_8002D5B4`, `func_8002E16C`, `func_8002EAF8`; ska `func_80044E80` | matching | `Geom_GatherSubset` (tentative) |
+| `Geom_GatherSubset` | gather subset triangles of solid objects near segment a-b; keep its box | collision `Obj_MoveAndLand`, `Collision_SegmentBlocked`, `Obj_CollideWalls`; ska `func_80044E80` | matching | `Geom_GatherSubset` (tentative) |
 | `Geom_CastDown` | segment from pos 100000 units straight down, Geom_IntersectSegment | ska `func_80044E80` | matching | `Geom_CastDown` (tentative) |
 | `Geom_BuildModelTris` | decode a model's command stream into collision triangles + bounds | resource `func_8001B068` | NON_MATCHING: command loop layout (ROM jumps to a bottom test; ours tests at the top) | `Geom_BuildModelTris` (tentative) |
 | `Geom_IntersectSegment` | segment-triangle intersection over the subset, hit records | `Geom_CastDown` | matching | `Geom_IntersectSegment` (tentative) |

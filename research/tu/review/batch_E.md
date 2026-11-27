@@ -2,7 +2,7 @@
 
 TUs: tu_42CF0, tu_46700, tu_47630, tu_47E30, tu_4A0E0, tu_525B0, tu_54760, tu_56610, tu_5E9E0, tu_5EF90.
 
-Result: 3 cuts (tu_4A0E0 at func_8004B750; tu_56610 at func_800587F0 and Geom_GatherSubset). All other
+Result: 3 cuts (tu_4A0E0 at func_8004B750; tu_56610 at Npc_PushOut and Geom_GatherSubset). All other
 `ro ok` candidates are rejected.
 
 ## Tool issue (affects every batch)
@@ -111,19 +111,19 @@ Two alignment facts that help with judging cuts:
 
 4. Names: TU `minotaur` (strings), medium.
 
-## src/game/tu_4A0E0 → 2 TUs
+## src/game/cyclops → 2 TUs
 
 1. Two boss actors, each with the standard layout (init called from tu_5EF90 actor_spawn,
    then helpers, then an update called by the common actor-update caller set):
-   - func_800494E0..func_8004B55C: **Cyclops?** (`DLCYKE_AWAKEN`, `DLCYKE_DEFEATED`), update
-     func_8004ACFC, .data `D_800B5B10`.
+   - Cyclops_Create..Cyclops_Footsteps: **Cyclops?** (`DLCYKE_AWAKEN`, `DLCYKE_DEFEATED`), update
+     Cyclops_Collide, .data `D_800B5B10`.
    - func_8004B750..func_8005175C: **Ares** (`DLSTR06_ARES_DEFEATED` in func_8004BC6C), init
      func_8004B80C, update func_8004E72C, .data `D_800B5B20`, static .bss
      `D_80146570/74`.
 
 2. Spec:
    ```
-   src/game/tu_4A0E0 func_800494E0 candidate actor DLCYKE (Cyclops?)
+   src/game/cyclops Cyclops_Create candidate actor DLCYKE (Cyclops?)
    src/game/ares func_8004B750 candidate Ares actor (DLSTR06_ARES_DEFEATED)
    ```
 
@@ -138,28 +138,28 @@ Two alignment facts that help with judging cuts:
      starts at `D_80003280`, 16-aligned in all four versions (pal `0x800032B0`).
 
    Rejected:
-   - func_80049A20 (`ro ok`): func_80049714 (before) and func_8004A324 (after) call each
-     other, and init func_800494E0 calls func_8004A324. High.
-   - func_8004A2B0 (`ro ok`): static func_8004A18C (before) is called only from func_8004A2B0,
-     func_8004A8D4 and func_8004ACFC (all after). High.
+   - Cyclops_Wander (`ro ok`): Cyclops_Defeated (before) and Cyclops_Update (after) call each
+     other, and init Cyclops_Create calls Cyclops_Update. High.
+   - Cyclops_Hurt (`ro ok`): static Cyclops_PlayHitSounds (before) is called only from Cyclops_Hurt,
+     Cyclops_KnockedDown and Cyclops_Collide (all after). High.
 
 4. Names: `ares` for tu_4C350 (string), medium. `cyclops` for tu_4A0E0 is a guess from "CYKE";
    low, keep `tu_4A0E0` unless the game script confirms it.
 
-## src/game/tu_525B0
+## src/game/thief
 
-1. Enemy actor that steals money ("5 Dinars stolen!" in func_80052ADC): init func_800519B0,
-   AI func_80052ADC, update func_800531D0 (common caller set). Shares the common global
+1. Enemy actor that steals money ("5 Dinars stolen!" in Thief_Update): init Thief_Create,
+   AI Thief_Update, update Thief_Contact (common caller set). Shares the common global
    `D_80151F3C` with Ares.
 
 2. Spec:
    ```
-   src/game/tu_525B0 func_800519B0 candidate thief actor ("5 Dinars stolen!")
+   src/game/thief Thief_Create candidate thief actor ("5 Dinars stolen!")
    ```
 
-3. Rejected: func_80051C00 and func_800520E0 (`ro ok`). Static func_80051B48 (before both) is
-   called only from func_80052678, func_80052ADC and func_800531D0 (all after), and init
-   func_800519B0 calls func_80052ADC. High.
+3. Rejected: Thief_Wander and Thief_Approach (`ro ok`). Static Thief_Defeated (before both) is
+   called only from Thief_KnockedDown, Thief_Update and Thief_Contact (all after), and init
+   Thief_Create calls Thief_Update. High.
 
 4. Names: possibly `thief`, from the string. Low-medium.
 
@@ -184,12 +184,12 @@ Two alignment facts that help with judging cuts:
      func_800568DC). Init func_8005676C; update func_80057144 (common caller set). Distance
      classes come from func_80055A10/func_80055A50 (thresholds 1000/1700/5000/6000 in static
      .bss `D_80146580-90`). func_80057D04 is a type switch into every actor's update.
-   - func_800587F0..func_8005C128: town NPCs. Init per NPC, all spawned by tu_5EF90:
-     `DLSALMO_SHOPPING`, Chiron (.data `D_800B5B40` -> `DLCHER_DIALOG`, `DLCHER_ALPSIUS`),
+   - Npc_PushOut..func_8005C128: town NPCs. Init per NPC, all spawned by tu_5EF90:
+     `DLSALMO_SHOPPING`, Chiron (.data `gChironDialogs` -> `DLCHER_DIALOG`, `DLCHER_ALPSIUS`),
      `DLAPHRO_FIRSTCONTACT`, `DLSCRIB_FIRST`/`DLSCRIB_SAVE`, `DLCAT_START`, `DLLG_START`,
      `DLMAYOR_START`, `DLHEPH_START`, `DLBAKER_START`, `DLZEUS_START`, `DLFARMR_START`.
-     Shared talk helper func_8005ABD0; NPC update func_80059F54; proximity check by NPC type
-     func_800587F0.
+     Shared talk helper Npc_Update; NPC update Townsperson_Hit; proximity check by NPC type
+     Npc_PushOut.
    - Geom_GatherSubset..Geom_InitTri: geometry/collision ("Subset buffer overflow",
      "intersections array overflow!", "RSP decode error"). Called from tu_2E080, tu_42CF0
      (SKA) and tu_1B7A0.
@@ -197,7 +197,7 @@ Two alignment facts that help with judging cuts:
 2. Spec:
    ```
    src/game/tu_56610 func_80055A10 candidate AI state-machine actor ("Unknown AI state")
-   src/game/npc func_800587F0 candidate town NPCs (DLSALMO/DLCHER/DLMAYOR/... strings)
+   src/game/npc Npc_PushOut candidate town NPCs (DLSALMO/DLCHER/DLMAYOR/... strings)
    src/game/geometry Geom_GatherSubset candidate geometry/collision (subset/intersections/RSP decode)
    ```
 
@@ -209,47 +209,47 @@ Two alignment facts that help with judging cuts:
    - .rodata `D_80004170` is 16-aligned in all versions (pal `0x800041A0`).
    - Static .bss is far from the NPC block's (`8014E3B0..`, `8014FFB0..`).
 
-   Cut at **func_800587F0: high** (between the AI block and the NPC block).
+   Cut at **Npc_PushOut: high** (between the AI block and the NPC block).
    - .bss: the AI block's statics `D_80146580..D_80146593` (func_80055A10/A50/E18/56464) are
      followed by 12 bytes of padding, and the NPC statics start at `D_801465A0`
-     (func_80059A50, func_80058B94, func_80059048). That is a new 16-aligned piece between two
+     (Cat_Update, Chiron_Create, Chiron_WalkPath). That is a new 16-aligned piece between two
      4-byte variables, the same per-object pattern as tu_46700/tu_47E30/Ares just before. So an
-     object boundary lies between func_80056464 and func_80058B94. Only func_800587F0 and
-     func_80058980 are `ro ok` there.
-   - .rodata picks func_800587F0 over func_80058980. The strings `DLCHER_ALPSIUS` (`0x3EF0`)
-     and `DLCHER_DIALOG` (`0x3F00`) are pointed to only by .data `D_800B5B40`, which only
-     func_80058B94 (Chiron init) uses. They come **before** func_800587F0's `jtbl_80003F10` and
-     func_80058980's `DLSALMO_SHOPPING`. This is a file-scope initialized table, emitted where
+     object boundary lies between func_80056464 and Chiron_Create. Only Npc_PushOut and
+     Salmoneus_Create are `ro ok` there.
+   - .rodata picks Npc_PushOut over Salmoneus_Create. The strings `DLCHER_ALPSIUS` (`0x3EF0`)
+     and `DLCHER_DIALOG` (`0x3F00`) are pointed to only by .data `gChironDialogs`, which only
+     Chiron_Create (Chiron init) uses. They come **before** Npc_PushOut's `jtbl_80003F10` and
+     Salmoneus_Create's `DLSALMO_SHOPPING`. This is a file-scope initialized table, emitted where
      it is declared. It sits at the head of the object's .rodata (`0x3EF0`, 16-aligned), so
-     the object starts with func_800587F0. A cut at func_80058980 would put Chiron's strings
+     the object starts with Npc_PushOut. A cut at Salmoneus_Create would put Chiron's strings
      in the previous object's .rodata.
-   - func_800587F0 switches on NPC type ids (0x27..0x3C). It shares the global
-     `D_801507BC` only with NPC functions func_8005A9A0 and func_8005ABD0. It has no tie to the
+   - Npc_PushOut switches on NPC type ids (0x27..0x3C). It shares the global
+     `D_801507BC` only with NPC functions Mayor_Create and Npc_Update. It has no tie to the
      AI block.
-   - Calls: the only call between the two blocks is func_80057D04 → func_80059F54, which is
+   - Calls: the only call between the two blocks is func_80057D04 → Townsperson_Hit, which is
      non-static (also called from tu_2E080, tu_66C50, tu_6BA50, tu_72FD0).
 
    Rejected:
    - func_80055A50 (`ro ok`): shares the static .bss thresholds `D_80146580-90` with
      func_80055A10 (writer). Also static: only callers are func_80055B04..func_80056348. High.
    - func_80055C60 (`ro ok`): static func_80055A50 (before) is called from both sides. High.
-   - func_80058980 (`ro ok`): see above. The DLCHER .rodata/.data ties func_800587F0 to
-     func_80058B94. func_80058980 is an ordinary NPC init like the others, using the same
+   - Salmoneus_Create (`ro ok`): see above. The DLCHER .rodata/.data ties Npc_PushOut to
+     Chiron_Create. Salmoneus_Create is an ordinary NPC init like the others, using the same
      per-NPC global pair pattern (`D_800BCAxx` / `D_80145Fxx`). High.
-   - func_80059A50 (`ro ok`): static helper func_8005ABD0 is called from both sides
-     (func_80059494/595FC/597B4 vs func_8005A9A0/5B41C/...). func_80058F10 (before) calls
-     func_8005B264 (after). func_80059A50's .bss (`801465A0-B8`, `801466A0`) brackets
-     func_80058B94's (`801465C0-658`). High.
-   - func_8005A9A0 (`ro ok`): .data `D_800B5C40/48` (func_80059A50) and `D_800B5C4C/50`
-     (func_8005B264) share a 16-byte block, and func_8005ABD0 ties both sides. High.
+   - Cat_Update (`ro ok`): static helper Npc_Update is called from both sides
+     (Aphrodite_Create/595FC/597B4 vs Mayor_Create/5B41C/...). Chiron_Update (before) calls
+     Npc_Footsteps (after). Cat_Update's .bss (`801465A0-B8`, `801466A0`) brackets
+     Chiron_Create's (`801465C0-658`). High.
+   - Mayor_Create (`ro ok`): .data `D_800B5C40/48` (Cat_Update) and `D_800B5C4C/50`
+     (Npc_Footsteps) share a 16-byte block, and Npc_Update ties both sides. High.
 
-   Oddity: func_80059A50 reads `D_800B6088` (owners.tsv "conflict"). It is in tu_63E70's .data
+   Oddity: Cat_Update reads `D_800B6088` (owners.tsv "conflict"). It is in tu_63E70's .data
    at `D_800B6040`+0x48, almost certainly a field of that global struct, not NPC data. Suggest
    folding it into `D_800B6040` rather than treating it as a label of its own.
 
 4. Names: tu_593F0 `npc` or `townfolk` (dialog-key strings). tu_5CF90 `collision` or `geometry`
    (overflow strings; no `__FILE__` found). func_800568DC `ai_state_update` (string).
-   func_80055A10 `ai_range_init`, func_80055A50 `ai_range_class` (behaviour). func_8005ABD0 is
+   func_80055A10 `ai_range_init`, func_80055A50 `ai_range_class` (behaviour). Npc_Update is
    the shared NPC talk/start-dialog helper (behaviour; no name proposed). All low-medium.
 
 ## src/game/mtxf

@@ -1,0 +1,86 @@
+# src/game/cyclops — Cyclops boss actor (object type 0x16)
+
+## Summary
+
+A boss actor laid out exactly like src/game/minotaur (create, defeated, wander, fight,
+turn-to-player, hit sounds, hurt, main state, knock-back, block, collide, footsteps), mostly the
+same code with other animations, sizes and sounds. Evidence for "Cyclops":
+
+- Strings `"DLCYKE_AWAKEN"` (trigger dialog set up by `Cyclops_Create`) and `"DLCYKE_DEFEATED"`
+  (`Cyclops_Defeated`); the resource archive has a `DLCYKE` dialog file (13 entries, first
+  `DLCYKE_AWAKEN`), a mojo level `cykelair` and a model `object @CYCLOPS`
+  (research/assets/*_rsc_types.tsv) — "CYKE" = Cyclops, lair = cykelair. The model slot 0xD
+  created here is not yet tied to `@CYCLOPS` by code.
+- `mojo/actor_spawn` creates it for actor id 1 and stores it in `gBoss` (as Minotaur/Braxis).
+- Battle song 8 (`Audio_SendCmd(4, 0); Audio_SendCmd(3, 8)`), area song restored by
+  `func_800243E0(D_800BCC58)` when defeated.
+- Unlike the Minotaur it is not destroyed when beaten: `Cyclops_Defeated` plays the fall (0xA9),
+  then on its end `DLCYKE_DEFEATED`, health restored, back to the main state. It starts asleep
+  (0xB1) until the player (with `D_800BDD44` set, within `unk_54`, facing it,
+  `func_800311B4`) wakes it; it then talks (`unk_5C` 2: `func_80031F44`, sets
+  `gTriggers[unk_6C].unk_C`) and its behaviour follows `D_8015075C` (dialog `.bss`, set to 3 by
+  `Cyclops_Defeated`): 0 stands, 1 `func_80031F44(obj, player, 8)`, 2 fights, 3 plays 0xB5.
+- Create: model 0xD, `unk_B4 = unk_B8 = 1` (health 1), scale 16, sizes `unk_128/12C/130 = 175/700/400`,
+  `RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0)`, home `unk_60`/`unk_70`/`unk_138`, priority 2.
+  Also stored in `D_800BCA6C` and `D_80145F90` (camera `.bss`), both written as array
+  elements (`[0]`) to match the scheduling.
+- Three unused local arrays in the create function (`s32[3] {0,0,1}`, `s32[3] {0,0,300}`,
+  `u8[4] {0xFA,0,0,0}` from `.rodata` `D_800030D0`/`DC`/`E8`, then rewritten) are the
+  Minotaur's trail-effect arguments left in place without the trail call.
+
+Animations (`func_8003FCD4`/`func_8003FD98`): 0xA5 walk, 0xA6 stand, 0xA7 attack (hit frames
+5–16), 0xA8 run (moves at 1000), 0xA9 defeated fall (hits 26–51), 0xAA celebrate when the player
+dies, 0xAB hurt, 0xAC knocked back, 0xAD face the player, 0xAE fall, 0xAF/0xB2 wake up, 0xB1
+asleep, 0xB3 get up / stomp (hits 31–70, screen shake), 0xB5/0xB6 after defeat, 0xB7 attack
+(hits 21–31), 0xB8 block / counter (hits 36–44).
+
+Data owned: `.data` `D_800B5B10` (16 zero bytes; `[0]` = result of `func_8003FA90` in the
+defeated state, written only); `.rodata` 0x800030D0..0x8000327F (local-array initializers,
+strings, float constants, jump tables `jtbl_80003140` (main state) and `jtbl_800031C8` (still in
+`Cyclops_Collide`'s asm)).
+
+## Functions
+
+| Function | What | Callers | Status | Proposed name |
+|---|---|---|---|---|
+| `Cyclops_Create` | create at (x, y, z), trigger DLCYKE_AWAKEN, returns obj | `actor_spawn` (actor 1, → `gBoss`) | matching | `Cyclops_Create` (tentative) |
+| `Cyclops_Defeated` | defeated: fall back 0xA9 (slide back frames 17–35, thud 0x36, shake 38–47), area song; 0xB6 + `func_8000E3A4(player)` when `D_800BDD44` and in range; 0xB5; then DLCYKE_DEFEATED, health restored, back to main | `Cyclops_Update`, `Cyclops_Collide`, itself (`unk_170`) | matching | `Cyclops_Defeated` (tentative) |
+| `Cyclops_Wander` | wander around home within radius (walk 230 ×2), face the player when close | `Cyclops_Update`, `Cyclops_TurnToPlayer` | NON_MATCHING: `$s` register swaps (walkTimer/facing, homeX/state) | `Cyclops_Wander` (tentative) |
+| `Cyclops_Fight` | fight: run beyond 550, attack 0xA7 (player `unk_C4 < 0x800`) or 0xB7 (`< 0x3800`) unless recovering `unk_78`, else face (sound 0xA) | `Cyclops_Update` | NON_MATCHING: 4 insns, float load registers in the run branch | `Cyclops_Fight` (tentative) |
+| `Cyclops_TurnToPlayer` | turn to the player (state 2, 40 frames), else back to wandering (state 4) | `Cyclops_Update` | matching | `Cyclops_TurnToPlayer` (tentative) |
+| `Cyclops_PlayHitSounds` | hit sounds: player cry by type, 1/3 Cyclops grunt 7–9 | `Cyclops_Hurt`, `Cyclops_KnockedDown`, `Cyclops_Collide` | matching | `Cyclops_PlayHitSounds` (tentative) |
+| `Cyclops_Hurt` | hurt 0xAB, back to main when done | `Cyclops_TryBlock`(compared), `Cyclops_Collide` | matching | `Cyclops_Hurt` (tentative) |
+| `Cyclops_Update` | main state (see summary) | `Cyclops_Create` / `Cyclops_Defeated` / `Cyclops_Hurt` / `Cyclops_KnockedDown` / `Cyclops_Collide` (as `unk_170`); tu_304C0 `func_80030468`, `func_80034F4C` | matching | `Cyclops_Update` (tentative) |
+| `Cyclops_KnockedDown` | knocked back: slide 1200 (+500 while player anim 0x14F) along `unk_50` for `unk_68` frames, fall 0xAE, get up 0xB3 (effect `func_80083C58(0x6C)` at its position) | `Cyclops_Collide` | matching | `Cyclops_KnockedBack` (tentative) |
+| `Cyclops_TryBlock` | block check: 0xB8 ignores, blocks while player `unk_C4 < 0xB00` (effect `func_8007D724`, sound 0x86/0x87) | `Cyclops_Collide` | matching | `Cyclops_TryBlock` (tentative) |
+| `Cyclops_Collide` | collide with `other` (9 args; same role as `Minotaur_Collide` plus `knockDown`, `arg8` angle for `func_8003382C`) | tu_304C0 `func_80031AB0`, `func_80034F4C`; `func_80057D04`, `func_80069990`, `func_8006F578`, `func_80070848`, `func_80074730`, `func_80075270` | NON_MATCHING: readable logic, ROM layout not reproduced (0x730 vs 0x860) | `Cyclops_Collide` (tentative) |
+| `Cyclops_Footsteps` | footsteps (0xA8, 0xAD; 0xB1 sfx 0x10/0x11 bank 1; 0xA5 has no first step frame, so silent — original bug) | `Cyclops_Update` (sfx 0x3C when on a floor object) | NON_MATCHING: obj/fx `$s0`/`$s1` swap | `Cyclops_Footsteps` (tentative) |
+
+## Proposed renames
+
+| old | new | status | evidence |
+|---|---|---|---|
+| TU `src/game/cyclops` | `src/game/cyclops` | tentative | DLCYKE_* strings, `cykelair` level, `@CYCLOPS` model |
+| functions above | `Cyclops_*` as in the table | tentative | structure identical to minotaur.c |
+| `D_800B5B10` | — | | written only |
+
+## Proposed atlas changes
+
+- `D_800BCA6C`, `D_80145F90`: written as `Object *` array elements here (`extern Object *X[]`,
+  file-local); their owners (tu_0A450 / camera) should say what they are.
+- `Cyclops_Collide` takes 9 arguments (`Minotaur_Collide`'s 8 plus `arg8`, passed to
+  `func_8003382C`); prototype in the new `tu_4A0E0.h`.
+- `func_80083C58` (tu_7A8B0) returns an `Object *` (an effect; position written at `unk_FC`);
+  prototype `Object *func_80083C58(s32 arg0)` added to `tu_7A8B0.h`.
+- `D_800B5B10` could be `s32[4]`.
+
+## Toolchain / matching notes
+
+- The create function only matched once its two global stores were array elements
+  (`MEM_IN_STRUCT` scheduling) and the field stores followed `Minotaur_Create`'s order.
+- `Cyclops_Update`: the ground snap (`gFloorY = unk_138; Obj_MoveAndLand(obj, 1); ...`) is
+  written in every branch; gcc cross-jumps the copies into the ROM's shape. The distance uses
+  `func_8002F8C0(player, obj, 1, 1)` while the player is alive and `(obj, player)` otherwise.
+- `Cyclops_KnockedDown`: an if/else chain with `unk_58 >= -2 && unk_58 < 0` (folded into the ROM's
+  unsigned range test); a `switch` gives a different tree.
+- `Cyclops_Hurt` needs the `done` temporary (store of `unk_68` after the call).

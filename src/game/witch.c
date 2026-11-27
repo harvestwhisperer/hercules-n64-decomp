@@ -91,9 +91,9 @@ void Witch_Update(Object *obj) {
         obj->vel[0] = func_8001C724(320, obj->unk_8);
         obj->vel[2] = func_8001C6E4(320, obj->unk_8);
         Obj_ApplyVelocity(obj);
-        D_800BCC84 = obj->unk_138;
-        func_8002D5B4(obj, 0);
-        obj->unk_138 = D_800BCC84;
+        gFloorY = obj->unk_138;
+        Obj_MoveAndLand(obj, 0);
+        obj->unk_138 = gFloorY;
         if (D_800BDCE0 != NULL) {
             color[0] = D_800BDCE0->unk_48;
             color[1] = D_800BDCE0->unk_4C.w;
@@ -165,9 +165,9 @@ void Witch_Update(Object *obj) {
             obj->vel[0] = func_8001C724(600, obj->unk_8);
             obj->vel[2] = func_8001C6E4(600, obj->unk_8);
             Obj_ApplyVelocity(obj);
-            D_800BCC84 = obj->unk_138;
-            func_8002D5B4(obj, 0);
-            obj->unk_138 = D_800BCC84;
+            gFloorY = obj->unk_138;
+            Obj_MoveAndLand(obj, 0);
+            obj->unk_138 = gFloorY;
             if (D_800BDCE0 != NULL) {
                 color[0] = D_800BDCE0->unk_48;
                 color[1] = D_800BDCE0->unk_4C.w;
@@ -239,9 +239,9 @@ void Witch_Hurt(Object *obj) {
                 obj->vel[0] = func_8001C724(700, (obj->unk_8 + 0x8000) & 0xFFFF);
                 obj->vel[2] = func_8001C6E4(700, (obj->unk_8 + 0x8000) & 0xFFFF);
                 Obj_ApplyVelocity(obj);
-                D_800BCC84 = obj->unk_138;
-                func_8002D5B4(obj, 0);
-                obj->unk_138 = D_800BCC84;
+                gFloorY = obj->unk_138;
+                Obj_MoveAndLand(obj, 0);
+                obj->unk_138 = gFloorY;
                 if (D_800BDCE0 != NULL) {
                     color[0] = D_800BDCE0->unk_48;
                     color[1] = D_800BDCE0->unk_4C.w;

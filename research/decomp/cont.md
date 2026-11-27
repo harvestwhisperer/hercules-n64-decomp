@@ -56,7 +56,7 @@ Pak (save file) functions behind the mempak commands of `Mempak_RunCommand` (src
 | `Rumble_MotorThread` | motor thread: start/stop command per port | `Cont_Init` (thread entry) | matching | `Rumble_MotorThread` (tentative) |
 | `Rumble_MotorOn` | post motor start; periodic rumble pak re-probe, mempak command 101 when missing | `Rumble_ThreadMain` | matching | (keep) |
 | `Rumble_MotorOff` | post motor stop | `Rumble_ThreadMain`, D7B4, D99C, E718 | matching | (keep) |
-| `Rumble_StopNow` | `osMotorInit` + `osMotorStop` directly | `prenmi_proc`, tu_0A450 `func_80009F54`, pause `func_80076550` | matching | `Rumble_StopNow` (tentative) |
+| `Rumble_StopNow` | `osMotorInit` + `osMotorStop` directly | `prenmi_proc`, tu_0A450 `func_80009F54`, pause `Pause_Update` | matching | `Rumble_StopNow` (tentative) |
 | `Cont_Read` | read controllers, update controller-0 globals; returns connected bits | `Game_Update` | matching | `Cont_Read` (tentative) |
 | `Cont_Init` | SI queue + event, motor queue/thread, `osContInit`, `osPfsIsPlug`, identify pak | `mainproc` | matching | `Cont_Init` (tentative) |
 | `Pak_Identify` | identify the pak in port 0: 0 none, 1 Controller Pak, 2 rumble pak, 3 damaged | D6D4, save `PakCheck_State`/`NoteMenu_Draw`, level `func_8003B684` | matching | `Pak_Identify` (tentative) |

@@ -23,7 +23,7 @@ Evidence:
   | `sObjPoolLast` | `&D_800EB860` (slot 299) | cap for the high-water mark ("last object used") |
 - Slot free ⇔ `type == 0`. Type 999999 (0xF423F) is a wildcard in the searches.
 - Callbacks per object: +0x16C update (by priority), +0x170 per-frame callback (runs before the
-  updates; while paused, `D_801525A0 != 0`, only for type 8), +0x174 destroy (default
+  updates; while paused, `gPauseScreen != 0`, only for type 8), +0x174 destroy (default
   `Obj_Free`, which frees the slot). Default for +0x16C/+0x170 is the empty `Obj_NoOp`.
 - Main loop `Game_Update` (tu_19450) calls `func_800183FC` then `Obj_UpdateAll` each frame; the
   reset path `func_8001A9F0` calls `Obj_DestroyAll` then `Obj_ResetPool`.

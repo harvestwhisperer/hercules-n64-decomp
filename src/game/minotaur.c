@@ -436,16 +436,16 @@ void Minotaur_Update(Object *obj) {
                 if (func_80032960(obj, 4)) {
                     func_8000B730(obj);
                 }
-                D_800BCC84 = obj->unk_138;
-                func_8002D5B4(obj, 0);
-                obj->unk_FC[1] = obj->unk_138 = D_800BCC84;
+                gFloorY = obj->unk_138;
+                Obj_MoveAndLand(obj, 0);
+                obj->unk_FC[1] = obj->unk_138 = gFloorY;
                 func_8003541C(obj);
                 func_80031AB0(obj, 150, 300, 150, 150, 0);
                 if (obj->unk_124 >= 17.0f && obj->unk_124 < 20.0f) {
                     if (D_800BDCE0 != 0) {
                         func_80034CD4(obj, 0x4D);
-                    } else if (D_800BDA00 != NULL) {
-                        func_80034CD4(obj, D_800BDA00->unk_D8);
+                    } else if (gFloorObject != NULL) {
+                        func_80034CD4(obj, gFloorObject->unk_D8);
                     } else {
                         func_80034CD4(obj, D_800BCCCC);
                     }
@@ -489,13 +489,13 @@ void Minotaur_Update(Object *obj) {
         if (func_80032960(obj, 4)) {
             func_8000B730(obj);
         }
-        D_800BCC84 = obj->unk_138;
-        func_8002D5B4(obj, 0);
-        obj->unk_FC[1] = obj->unk_138 = D_800BCC84;
+        gFloorY = obj->unk_138;
+        Obj_MoveAndLand(obj, 0);
+        obj->unk_FC[1] = obj->unk_138 = gFloorY;
         func_8003541C(obj);
         func_80031AB0(obj, 200, 500, 200, 200, 0);
-        if (D_800BDA00 != NULL) {
-            Minotaur_Footsteps(obj, D_800BDA00->unk_D8);
+        if (gFloorObject != NULL) {
+            Minotaur_Footsteps(obj, gFloorObject->unk_D8);
         } else {
             Minotaur_Footsteps(obj, D_800BCCCC);
         }
@@ -517,8 +517,8 @@ void Minotaur_Update(Object *obj) {
     }
     if (dist > 5000) {
         Minotaur_Wander(obj, obj->unk_40, obj->unk_6C, obj->unk_70);
-        D_800BCC84 = obj->unk_138;
-        func_8002D5B4(obj, 1);
+        gFloorY = obj->unk_138;
+        Obj_MoveAndLand(obj, 1);
     } else {
         if (func_80030F68(obj, D_800BD2D0, 0x5000, 1)) {
             if (obj->unk_9C == 0) {
@@ -532,18 +532,18 @@ void Minotaur_Update(Object *obj) {
         } else {
             Minotaur_TurnToPlayer(obj);
         }
-        D_800BCC84 = obj->unk_138;
-        func_8002D5B4(obj, 0);
+        gFloorY = obj->unk_138;
+        Obj_MoveAndLand(obj, 0);
     }
-    obj->unk_FC[1] = obj->unk_138 = D_800BCC84;
+    obj->unk_FC[1] = obj->unk_138 = gFloorY;
     func_8003541C(obj);
-    if (D_800BCCEC != 0) {
+    if (gWallObject != 0) {
         obj->unk_44 &= 0xFFFF0000;
     }
     func_80031AB0(obj, 150, 300, 150, 150, 0);
-    if (D_800BDA00 != NULL) {
-        Minotaur_Footsteps(obj, D_800BDA00->unk_D8);
-        if (D_800BDA00->unk_8C == -999) {
+    if (gFloorObject != NULL) {
+        Minotaur_Footsteps(obj, gFloorObject->unk_D8);
+        if (gFloorObject->unk_8C == -999) {
             obj->unk_48 = 0;
             if (D_800BD2D0->unk_B4 > 0) {
                 func_80031770(NULL, obj, 99999);

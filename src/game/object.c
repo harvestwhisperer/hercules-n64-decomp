@@ -143,13 +143,13 @@ void Obj_UpdateAll(void) {
     for (prio = 0; prio < 16; prio++) {
         for (obj = gObjPoolStart; obj < gObjPoolEnd; obj++) {
             if (obj->type != 0 && obj->priority == prio) {
-                if (obj->type != 9 || D_801525A0 == 0) {
+                if (obj->type != 9 || gPauseScreen == 0) {
                     obj->update(obj);
                 }
             }
         }
     }
-    if (D_801525A0 == 0 && D_800BCCD0 == 0) {
+    if (gPauseScreen == 0 && D_800BCCD0 == 0) {
         if (D_800BD2D0 != NULL && D_800BD2D0->type != 0 && D_800BD2D0->unk_B4 > 0 &&
             D_800BD2D0->unk_18 == 0xFF) {
             func_80044E80(D_800BD2D0->unk_FC, D_800BD2D0->unk_130, 0);
@@ -170,7 +170,7 @@ void Obj_UpdateAll(void) {
 void func_800183FC(void) {
     Object *obj;
 
-    if (D_801525A0 != 0) {
+    if (gPauseScreen != 0) {
         for (obj = gObjPoolStart; obj < gObjPoolEnd; obj++) {
             if (obj->type == 8) {
                 obj->unk_170(obj);

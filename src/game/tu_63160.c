@@ -94,18 +94,18 @@ void PushBlock_Update(Object *obj) {
 
     if (obj->vel[0] != 0.0f || obj->vel[2] != 0.0f) {
         obj->unk_C0 = 0;
-        D_800BCC84 = obj->unk_138;
-        func_8002D5B4(obj, 0);
+        gFloorY = obj->unk_138;
+        Obj_MoveAndLand(obj, 0);
         if (D_800BCC58 == 0x12 && (obj == D_80151EF0 || obj == D_80151EF8 || obj == D_80151EFC) &&
             obj->unk_98 < obj->unk_FC[1]) {
             func_8000B6FC(obj);
         }
-        obj->unk_138 = D_800BCC84;
-        if (obj->unk_FC[1] < D_800BCC84) {
-            obj->unk_FC[1] = D_800BCC84;
+        obj->unk_138 = gFloorY;
+        if (obj->unk_FC[1] < gFloorY) {
+            obj->unk_FC[1] = gFloorY;
         }
         obj->unk_C0 = 1;
-        if (D_800BCCEC != 0) {
+        if (gWallObject != 0) {
             obj->accel[0] = 0.0f;
             obj->accel[1] = 0.0f;
             obj->accel[2] = 0.0f;
@@ -113,7 +113,7 @@ void PushBlock_Update(Object *obj) {
             obj->vel[1] = 0.0f;
             obj->vel[2] = 0.0f;
         }
-        if (D_800BDA00 != NULL && D_800BDA00->unk_8C == -999) {
+        if (gFloorObject != NULL && gFloorObject->unk_8C == -999) {
             obj->unk_170 = Obj_NoOp;
             obj->update = Obj_NoOp;
             obj->destroy(obj);
@@ -122,8 +122,8 @@ void PushBlock_Update(Object *obj) {
         /* Came to rest: drop onto the floor. */
         obj->unk_34 = 0;
         obj->unk_C0 = 0;
-        D_800BCC84 = obj->unk_138;
-        func_8002D5B4(obj, 0);
+        gFloorY = obj->unk_138;
+        Obj_MoveAndLand(obj, 0);
         obj->unk_C0 = 1;
         obj->accel[0] = 0.0f;
         obj->accel[1] = 0.0f;
@@ -131,7 +131,7 @@ void PushBlock_Update(Object *obj) {
         obj->vel[0] = 0.0f;
         obj->vel[1] = 0.0f;
         obj->vel[2] = 0.0f;
-        obj->unk_138 = D_800BCC84;
-        obj->unk_FC[1] = D_800BCC84;
+        obj->unk_138 = gFloorY;
+        obj->unk_FC[1] = gFloorY;
     }
 }

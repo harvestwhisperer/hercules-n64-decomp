@@ -153,8 +153,8 @@ u8 Cont_Read(s32 port) {
         buttons = D_80103928[0].button;
         prev = &D_801033B0;
         gContHeld = buttons;
-        gContStickX = D_80103928[0].stick_x;
-        gContStickY = D_80103928[0].stick_y;
+        gContStickX[0] = D_80103928[0].stick_x;
+        gContStickY[0] = D_80103928[0].stick_y;
         gContPressed[0] = (buttons ^ *prev) & buttons;
         *prev = buttons;
     }

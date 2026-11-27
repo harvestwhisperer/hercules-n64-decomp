@@ -87,9 +87,9 @@ void WorldToScreen(f32 *pos, s32 *out) {
     f32 view[3];
     f32 scale;
 
-    rel[0] = pos[0] - D_800BCCE4->unk_FC[0];
-    rel[1] = pos[1] - D_800BCCE4->unk_FC[1];
-    rel[2] = pos[2] - D_800BCCE4->unk_FC[2];
+    rel[0] = pos[0] - gCamera->unk_FC[0];
+    rel[1] = pos[1] - gCamera->unk_FC[1];
+    rel[2] = pos[2] - gCamera->unk_FC[2];
     Mtx3_MulVec(view, D_800BDA68, rel);
     if (view[2] == 0.0f) {
         view[2] = 0.001f;

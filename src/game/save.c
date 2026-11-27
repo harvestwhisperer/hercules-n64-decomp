@@ -103,8 +103,6 @@ extern s32 D_800AE028;
 extern s32 D_800AE040;          /* free bytes on the Controller Pak */
 extern s32 gContHeld;          /* buttons held */
 extern s32 gPakNoteErr[16];      /* per note: 0 = in use */
-extern s32 gContStickX;          /* stick x */
-extern s32 gContStickY;          /* stick y */
 extern OSPfsState gPakNotes[16];
 
 #if defined(VERSION_PAL)
@@ -658,16 +656,16 @@ void DevScreen_Draw(Object *obj) {
 /* Moves the menu cursor over `count` items with the stick or the D-pad (wrapping); the first
  * move is immediate, then one every 25 ticks while held. */
 void Menu_MoveCursor(Object *obj, s32 count) {
-    if (ABS(gContStickX) < 20 && ABS(gContStickY) < 20) {
+    if (ABS(gContStickX[0]) < 20 && ABS(gContStickY[0]) < 20) {
         obj->unk_20 = 0;
     }
     if (Obj_TickTimer(obj)) {
         obj->unk_20 = 0;
-        if ((gContPressed[0] & U_JPAD) || gContStickY > 30) {
+        if ((gContPressed[0] & U_JPAD) || gContStickY[0] > 30) {
             if (--obj->cursor < 0) {
                 obj->cursor = count - 1;
             }
-        } else if ((gContPressed[0] & D_JPAD) || gContStickY < -30) {
+        } else if ((gContPressed[0] & D_JPAD) || gContStickY[0] < -30) {
             if (++obj->cursor >= count) {
                 obj->cursor = 0;
             }

@@ -157,14 +157,14 @@ the draw calls' `width`/`height` arguments and match every size exactly (us IDs)
 | size | W×H | IDs | drawn by / use |
 |---|---|---|---|
 | `0x13380` | 328×240 | 456, 875, 1464, 1671 | `FrontEnd_Init`/`func_8003A6F4`, `StoryPicture_Draw`, save screens: full-screen backgrounds |
-| `0x12C00` | 320×240 | 1385, 2157 | pause screens (`func_80077908`, `func_80078994`) |
-| `0x126B0` | 328×230 | 1500 | pause screen `func_800784D4` |
+| `0x12C00` | 320×240 | 1385, 2157 | pause screens (`Pause_DrawStats`, `Pause_DrawInventory`) |
+| `0x126B0` | 328×230 | 1500 | pause screen `Pause_DrawMap` |
 | `0x13000` | 512×152 | 2114 | `DrawScrollingPanorama`: title panorama, 38 strips of 4 rows, texels from +0x10, S scrolled by 2 per frame (`D_800B43EC`) |
 | `0x99C0` | 328×120 | 1897–1936 | story pictures (below) |
 | `0x5300` | 256×83 | 1993 | dialog box (`Dialog_Update`) |
 | `0x3CC0`, `0x2820` | 96×162, 96×107 | 1672, 2116 | save menus (`DevScreen_Draw`, `Legal_Draw`) |
 | `0x2B58` | 152×73 | 522 | front end (`func_8003A6F4`) |
-| `0x2900` | 128×82 | 1177, 1206, 1450 | pause (`func_80077908`) |
+| `0x2900` | 128×82 | 1177, 1206, 1450 | pause (`Pause_DrawStats`) |
 | `0x26C0` | 320×31 | 1069 | HUD bar (`func_8000AA30`) |
 | `0x21C0` | 96×90 | 1884–1896 (even), 2030–2036 | save slot pictures: one per level (`func_8003B684` switch on the slot's level), `2030 + language` for an empty slot ("Start A New Game"); TLUTs 1883… and 2029 |
 | `0x1000` | 64×64 | 483, 795, 906, 1260, 1496 | HUD, top right (`func_8000AA30`) |
@@ -180,8 +180,8 @@ the draw calls' `width`/`height` arguments and match every size exactly (us IDs)
 | `0x100` | 16×16 | 413, 414, 1408–1418 (even) | pause icons |
 
 Icons (high): `gIconTable` is an icon table of resource IDs, `[k]` the image and `[k + 1]` its
-TLUT. `func_80010CEC(k)` loads item icons (immediate IDs in a switch), `func_8000CAC8` and
-`func_8007711C` the rest; the pause screens draw `gIconTable[icon]` with `gIconTable[icon + 1]` at
+TLUT. `Item_LoadIcon(k)` loads item icons (immediate IDs in a switch), `func_8000CAC8` and
+`Pause_OpenStats` the rest; the pause screens draw `gIconTable[icon]` with `gIconTable[icon + 1]` at
 32×32, 32×19 or 16×16. The item table `gItemTable` (91 × 0x18 bytes) holds the name pointer at +0
 and the icon index at +4. Indices 15–21 (us 367–374 without 372) share TLUT 372 at index 22 and
 are drawn 32×32 by `func_8000AA30` as `gIconTable[D_800BD2D0->unk34]`. us 1330 and 1399 are
@@ -204,8 +204,8 @@ Dialog faces (high): `gDialogFaceIds`/`gDialogFaceTlutIds` are 30 face/TLUT ID p
 at x = 52 or 225, y = 143. The index comes from a switch on the speaker that fails with
 `Uknown player->vid for face:(%d)`. `DisplayDialog` frees them.
 
-Localized pause titles (high, from PAL code): PAL `func_80076F10`, `func_80076CC8` and
-`func_8007711C` pick a 128×17 title by `gLanguage` (none for English, whose title is part of the
+Localized pause titles (high, from PAL code): PAL `Pause_OpenInventory`, `Pause_OpenMap` and
+`Pause_OpenStats` pick a 128×17 title by `gLanguage` (none for English, whose title is part of the
 background) into `D_pal_800BD5E0`/`D_pal_800BD5E4`; the pause draw functions draw it at
 (95, 16) or (99, 206). Content: "INVENTAIRE", "INHALT", "INVENTARIO" (it and es),
 "Inventarisboek"; "CARTE", "KARTE", "PROGRAMMA", "PLATTEGROND", "MAPA"; "PROFIL" (fr and de),
