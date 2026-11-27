@@ -3866,7 +3866,7 @@ D_800B8185,data,800B8185,800B8185,800B82C5,800B87A5,,src/game/tu_7A8B0,,auto,
 D_800B8186,data,800B8186,800B8186,800B82C6,800B87A6,,src/game/tu_7A8B0,,auto,
 D_800B8187,data,800B8187,800B8187,800B82C7,800B87A7,,src/game/tu_7A8B0,,auto,
 D_800B8194,data,800B8194,800B8194,800B82D4,800B87B4,,src/game/tu_7A8B0,,auto,
-gspF3DEX_fifoDataStart,data,800B81B0,800B81B0,800B82F0,800B87D0,,rsp/gspF3DEX_fifo,,tentative,string F3DEX 1.23; F3DEX vs F3DEX_NoN unresolved
+gspF3DEX_fifoDataStart,data,800B81B0,800B81B0,800B82F0,800B87D0,,rsp/gspF3DEX_fifo,,lib,string F3DEX 1.23 without .NoN; fifo (clears DPC xbus)
 gspF3DEX2_Rej_fifoDataStart,data,800B89A0,800B89A0,800B8AE0,800B8FC0,,rsp/gspF3DEX2_Rej_fifo,,lib,string F3DEX.Rej fifo 2.06
 gspF3DEX2_fifoDataStart,data,800B8DB0,800B8DB0,800B8EF0,800B93D0,,rsp/gspF3DEX2_fifo,,lib,gspF3DEX2_fifoDataStart (string F3DEX fifo 2.06; gfx task table D_800B8140)
 gspF3DLX2_Rej_fifoDataStart,data,800B91D0,800B91D0,800B9310,800B97F0,,rsp/gspF3DLX2_Rej_fifo,,lib,string F3DLX.Rej fifo 2.06

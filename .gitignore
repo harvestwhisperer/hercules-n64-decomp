@@ -19,7 +19,7 @@
 /research/splat/*.log
 
 # Proprietary toolchain binaries (SN ccn64/asn64 etc.); fetched/copied by setup
-/tools/sn/
+/tools/sn
 
 # Python / editor noise
 __pycache__/

@@ -59,6 +59,8 @@ CPPFLAGS := -nostdinc -undef -P -D__GNUC__=2 -D__OPTIMIZE__ -Dmips -D__mips__ -D
             -D$(VERSION_DEFINE_$(VERSION)) -DBUILD_VERSION=VERSION_I -DF3DEX_GBI_2 -Iinclude -Iatlas/include \
             -Iultralib/include
 CFLAGS  := -quiet -G0 -O2
+# game code: no builtins (fabsf is always called, never abs.s); sqrtf -> __builtin_sqrtf in common.h
+$(BUILD_DIR)/src/%.o: CFLAGS += -fno-builtin
 # zlib is its own 1.0.8 source; lib/zlib/include has the few libc headers it includes
 $(BUILD_DIR)/lib/zlib/src/%.o: CPPFLAGS += -Ilib/zlib/include
 C_ASFLAGS := -EB -march=vr4300 -mtune=vr4300 -G0 -I. -Iinclude

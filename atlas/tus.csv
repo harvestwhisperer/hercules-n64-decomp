@@ -61,7 +61,7 @@ src/game/tu_7A8B0,game,7A8B0-84A90,7A8B0-84A90,7A9F0-84BD0,7AED0-850B0,candidate
 src/game/tu_84A90,game,84A90-85C10,84A90-85C10,84BD0-85D50,850B0-86230,candidate,rodata
 src/game/tu_85C10,game,85C10-86CD0,85C10-86CD0,85D50-86E10,86230-872F0,candidate,pad
 rsp/rspboot,rsp,86CD0-86DA0,86CD0-86DA0,86E10-86EE0,872F0-873C0,split,rspboot text (0xD0)
-rsp/gspF3DEX_fifo,rsp,86DA0-881D0,86DA0-881D0,86EE0-88310,873C0-887F0,candidate,"tentative: data string F3DEX 1.23 (gspF3DEX_fifo or _NoN_fifo); text 0x1430 from its overlay table; unreferenced"
+rsp/gspF3DEX_fifo,rsp,86DA0-881D0,86DA0-881D0,86EE0-88310,873C0-887F0,lib,"data string F3DEX 1.23 (no .NoN tag); clears DPC xbus (fifo, not xbus); text 0x1430 from its overlay table; unreferenced"
 rsp/gspF3DEX2_Rej_fifo,rsp,881D0-89360,881D0-89360,88310-894A0,887F0-89980,lib,"data string F3DEX.Rej fifo 2.06; unreferenced"
 rsp/gspF3DEX2_fifo,rsp,89360-8A6F0,89360-8A6F0,894A0-8A830,89980-8AD10,lib,"data string F3DEX fifo 2.06; text/data pair in the gfx task table D_800B8140"
 rsp/gspF3DLX2_Rej_fifo,rsp,8A6F0-8B880,8A6F0-8B880,8A830-8B9C0,8AD10-8BEA0,lib,"data string F3DLX.Rej fifo 2.06; unreferenced"

@@ -25,8 +25,11 @@ readable C, then byte-matching C. Every step keeps all four versions building by
 - [x] audio: four libmus banks + 18 sequences located from code/data, split per piece
 - [x] decode resource types (`docs/resources.md`, `tools/rsc.py types`): models, SKA animations,
   MOJO levels, texture banks, dialog, images, TLUTs; `bankN_tbl` = libmus fx banks
-- [ ] p1999's extra banks: nine single-sample banks located and described, content and purpose
-  unknown (no code references); consumers of the `raw`/`strings` resources not traced
+- [x] p1999's extra audio decoded: six endlessly looping ~1.5-minute samples (streamed music, by
+  shape), two shorter cues, a 0.5 s sound, and one headerless ~61 s stream; no code references
+  (`docs/resources.md`)
+- [ ] consumers of the `raw`/`strings` resources not traced
+- [x] F3DEX 1.23 microcode is `gspF3DEX_fifo` (no `.NoN` tag; clears DPC xbus)
 - [x] map `.rodata`/`.data`/`.bss` labels across versions (`tools/data_map.py`): all 3,707 us
   labels named once in the atlas; 3,701–3,707 paired per version, version-only labels tagged
   (`D_pal_…`); every data label in every version now comes from the atlas
@@ -134,6 +137,8 @@ from the `ultralib` submodule (headers only); a TU's exported prototypes and glo
 - [x] `src/game/string` in C: all 23 helpers match (several loops are `goto` loops: the
   original's loops were not rotated by GCC's loop optimizer). `src/game/sprintf` in C under
   `NON_MATCHING` (asm built); its `va_arg` is in `include/stdarg.h`
+- [x] `src/game/vecmath` in C: all 16 match. It showed the game is built with `-fno-builtin`
+  and `sqrtf` → `__builtin_sqrtf` (`docs/compiler.md`)
 
 ## 6. Humanized C
 

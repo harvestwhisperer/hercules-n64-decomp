@@ -167,7 +167,7 @@ def main() -> int:
     ap.add_argument("-t", "--toolchain", default="sn272", choices=[*SN_KITS, "kmc", "egcs"])
     ap.add_argument("--as", dest="asm", default="modern", choices=["asn64", "modern"],
                     help="SN assembler path (ignored for kmc/egcs)")
-    ap.add_argument("-O", "--opt", default=None, help="optimization/codegen flags (default -O2)")
+    ap.add_argument("-O", "--opt", default=None, help="optimization/codegen flags (default -O2; -O2 -fno-builtin for src/)")
     ap.add_argument("--show", action="store_true", help="print side-by-side even on match")
     ap.add_argument("--keep", action="store_true", help="keep temp dir and print its path")
     ap.add_argument("c_file", type=Path)
@@ -180,6 +180,8 @@ def main() -> int:
     rom_syms = nm_sizes(elf)
     rom = (ROOT / BASEROMS[a.version]).read_bytes()
     opt = (a.opt or DEFAULT_OPT).split()
+    if a.opt is None and a.c_file.resolve().is_relative_to(ROOT / "src"):
+        opt.append("-fno-builtin")  # as the Makefile builds game code
 
     (ROOT / "build/compare").mkdir(parents=True, exist_ok=True)
     tmp = Path(tempfile.mkdtemp(prefix="cmpfn_", dir=ROOT / "build/compare"))

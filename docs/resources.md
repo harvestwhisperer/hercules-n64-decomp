@@ -172,9 +172,30 @@ NUL-separated string tables, one entry per language like `dialog`: the credits
   `ptr_addr` = 0, `wave_table` (offset), then `fx_t effects[]` = `{fxdata offset, priority 100}`.
   `func_8002474C` loads each with its pointer bank: `MusPtrBankInitialize`,
   `MusFxBankInitialize`, `MusFxBankSetPtrBank`.
-- p1999 `audio/p1999_extra` (`0xFFE400–0x1C1A720`): `0xFF` up to `0x10E0000`, then (from
-  `0x11998A0`) nine single-instrument banks, each a "N64 WaveTables" holding one ADPCM sample
-  (lengths `0x1854`–`0x135EE5`, mostly ~1.1–1.2 MB) next to its "N64 PtrTablesV2" (count 1).
-  Data before `0x11998A0` is unstructured. No p1999 code builds a cart address in this range
-  (no `lui 0xB0FF–0xB1C2`), and none of it matches data elsewhere in the ROM or archive. Long
-  single samples suggest streamed music or speech; content unidentified.
+- p1999 `audio/p1999_extra` (`0xFFE400–0x1C1A720`): `0xFF` up to `0x10E0000`, then audio that no
+  p1999 code addresses (no `lui 0xB0FF–0xB1C2`) and that appears nowhere else in any version.
+  The `0xFF` run ending exactly at `0x10E0000` suggests the data beyond it was left over
+  from an earlier, larger image (inferred).
+  - `0x10E0000–0x119986B`: headerless VADPCM (a valid frame header every 9 bytes, one phase
+    throughout), ~61 s at 22.05 kHz. Its bank header is missing, so it decodes only with a
+    borrowed codebook. A small unparsed table follows it, up to the first "N64 WaveTables".
+  - From `0x11998A0`: nine single-sample banks, each an "N64 WaveTables" block followed by its
+    "N64 PtrTablesV2" (count 1, order-2 codebook with 4 predictors):
+
+    | bank (PtrTables) | sample | length @22.05 kHz | loop | character |
+    |---|---|---|---|---|
+    | `0x12BC340` | `0x122A81` | 96.0 s | whole sample, forever | continuous (music) |
+    | `0x13E9AB0` | `0x12D5DB` | 99.5 s | whole sample, forever | continuous (music) |
+    | `0x13E9C30` | `0x12281D` | 95.9 s | whole sample, forever | continuous (music) |
+    | `0x150C5E0` | `0x135EE5` | 102.4 s | whole sample, forever | continuous (music) |
+    | `0x165EBA0` | `0x1C52A` | 9.4 s | none | gaps (jingle or speech) |
+    | `0x165ECF0` | `0x1244A9` | 96.5 s | whole sample, forever | continuous (music) |
+    | `0x180EC50` | `0x8B90E` | 46.1 s | none; basenote 12 | gaps (jingle or speech) |
+    | `0x191EB60` | `0x10FDA3` | 89.8 s | whole sample, forever | continuous (music) |
+    | `0x191ECE0` | `0x1854` | 0.5 s | none | short sound |
+
+    "Loop forever" is loop start 16, end = last sample, count `0xFFFFFFFF`. Six ~1.5-minute
+    endless loops are the shape of streamed background music, i.e. an abandoned approach to
+    music beside the sequenced bank1 (inferred: the playback rate is not known, so 22.05 kHz is
+    an assumption). `tools/rsc.py` does not extract them; decoded with hm64-decomp's VADPCM decoder
+    (`tools/libhm64/audio/wavetable`).

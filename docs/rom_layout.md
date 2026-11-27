@@ -61,7 +61,7 @@ Notes:
   | TU (`rsp/…`) | text (us) | data (us) | identified by |
   |---|---|---|---|
   | `rspboot` | `0x86CD0–0x86DA0` | – | `rspbootTextStart/End` (libmus `aud_sched`, game task setup) |
-  | `gspF3DEX_fifo` | `0x86DA0–0x881D0` | `0xB8DB0–0xB95A0` | data string "F3DEX 1.23"; F3DEX or F3DEX_NoN unresolved |
+  | `gspF3DEX_fifo` | `0x86DA0–0x881D0` | `0xB8DB0–0xB95A0` | data string "F3DEX 1.23": no `.NoN` tag (NoN builds carry one, as `.Rej` builds do), and the code writes 1 (clear XBUS) to `DPC_STATUS`, so RDP output goes through DRAM: the plain fifo build, the only non-NoN F3DEX 1.x in libultra 2.0I |
   | `gspF3DEX2_Rej_fifo` | `0x881D0–0x89360` | `0xB95A0–0xB99B0` | "F3DEX.Rej fifo 2.06" |
   | `gspF3DEX2_fifo` | `0x89360–0x8A6F0` | `0xB99B0–0xB9DD0` | "F3DEX fifo 2.06"; the game's gfx task table (`.data` `0xB8D40`) |
   | `gspF3DLX2_Rej_fifo` | `0x8A6F0–0x8B880` | `0xB9DD0–0xBA1E0` | "F3DLX.Rej fifo 2.06" |

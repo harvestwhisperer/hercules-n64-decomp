@@ -13,6 +13,12 @@ shifted; probe once cross-version function mapping exists).
 | KMC GCC 2.7.2 + KMC as 2.6 | 1/3 (`li.s` → `lui/mtc1`) | 0/3 |
 | egcs 1.1.1 + GNU as | 0/3 | 0/3 |
 
+**Game code is built with `-fno-builtin`**: 33 functions outside `src/game/vecmath` call the
+game's own `fabsf` (`jal`), and no game code has `abs.s`, which GCC's builtin `fabsf` would
+inline wherever a prototype is visible. Yet all 45 `sqrtf` calls are the builtin's expansion
+(`sqrt.s`, with a `sqrtf` call only for NaN), so the game mapped `sqrtf` to `__builtin_sqrtf`
+(`include/common.h`). The libraries (zlib, libmus) match with builtins on.
+
 `-O1` fails 5/6; `-O2`, `-O3` and `-O2 -g` all match. `-O2` is the baseline; `-O3` differs only
 where it would inline, so watch for that if a TU's small static functions are missing.
 
