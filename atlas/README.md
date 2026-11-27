@@ -1,0 +1,97 @@
+# Atlas
+
+The atlas is the **single source of truth** for everything shared across TUs and versions:
+symbol names and addresses, TU boundaries, struct/enum/typedef definitions, and function
+prototypes. Code in `src/`, the splat symbol files, and every session or subagent read from
+it; nothing else defines these things.
+
+| File | Holds | Edited by |
+|---|---|---|
+| `symbols.csv` | every named or mapped function/global, with its address in each version | hand (rows) / `atlas.py rename` (names) |
+| `tus.csv` | every translation unit and its ROM `.text` range in each version | hand |
+| `renames.csv` | append-only journal of every rename (`date,old,new,reason`) | `atlas.py rename` only |
+| `include/` | the only place structs/unions/enums/typedefs and non-static prototypes are defined | hand |
+
+Generated from the atlas (never edit): `config/<ver>/symbol_addrs.txt` (`atlas.py gen`, also run
+by `make split`).
+
+## Tool
+
+```
+tools/atlas/atlas.py show <name|0xADDR>     look up before naming or declaring anything
+tools/atlas/atlas.py gen                    regenerate config/<ver>/symbol_addrs.txt
+tools/atlas/atlas.py lint                   must pass before committing
+tools/atlas/atlas.py rename OLD NEW "why"   rename + journal + rewrite src/ include/ atlas/include/ docs/ research/
+tools/atlas/atlas.py reconcile              re-apply all journaled renames (fixes stale references after merges)
+```
+
+## `symbols.csv`
+
+Columns: `name,kind,us,p1999,p2000,size,tu,status,notes`
+
+- **name** — unique across the whole project. One row per function/global *across versions*.
+- **kind** — `func`, `data`, `rodata`, `bss`.
+- **us / p1999 / p2000** — vram in hex without `0x`; blank = absent in that version (dropped or added).
+- **size** — optional hex (`0x40`); emitted as splat `size:`.
+- **tu** — id from `tus.csv`.
+- **status** — `lib` (library, name from SDK/source), `named` (descriptive name backed by evidence),
+  `auto` (placeholder, mapped but not understood).
+- **notes** — one short phrase of evidence or purpose. No prose; longer research goes in `docs/`.
+
+### Placeholder names
+
+- A function/global present in us: `func_<us vram>` / `D_<us vram>`, used for **all** versions
+  (the p1999/p2000 columns carry their own addresses).
+- Present only in a prototype: `func_p2000_<vram>` / `D_p1999_<vram>`. The version tag prevents
+  collisions with a different us symbol at the same address.
+- Never derive a descriptive name from a guess. Prefer the placeholder to a plausible-but-unproven
+  name; record partial evidence in `notes`.
+
+## `tus.csv`
+
+Columns: `tu,category,us,p1999,p2000,status,notes`
+
+- **tu** — path-like id; becomes the source/asm path (`game/memory` → `src/game/memory.c`).
+  Use the original file name when known (e.g. `__FILE__` strings `MEMORY.c`, `MATRIX.c`,
+  `RESOURCE.c` → `memory`, `matrix`, `resource`); otherwise `game/tu_<us text rom offset>`.
+- **us / p1999 / p2000** — `.text` ROM range `START-END` (hex). Blank = TU absent in that version.
+- **status** — `coarse` (block not yet split into TUs), `candidate` (boundaries/identity
+  unconfirmed), `split` (boundaries confirmed), `lib` (identified library object).
+
+## `include/`
+
+- `include/types/<topic>.h` — struct/union/enum/typedef definitions, grouped by subsystem.
+- `include/<tu>.h` — prototypes of a TU's non-static functions and its exported globals.
+- `macros.h` — `SIZE_ASSERT`, `OFFSET_ASSERT`, `ARRAY_COUNT`.
+
+Conventions:
+
+- Unknown fields: `unk_<hex offset>`; unknown gaps: `u8 pad_<hex offset>[n]`.
+- Every struct whose size is known gets `SIZE_ASSERT(Type, 0xNN);` right after it.
+- Unnamed struct types: `Unk_<us vram of a representative global or function>`.
+- Differences between versions: `#if defined(VERSION_P2000)` around the differing members, the
+  same as in `src/` (see CLAUDE.md). A layout change across versions is still one definition.
+- `src/` files may hold `static` functions and file-local data, but no struct/union/enum bodies
+  and no `extern` prototypes (`atlas.py lint` enforces this).
+
+## Changing the atlas
+
+1. Look first: `atlas.py show`, and grep `atlas/include` for the type. Extend an existing
+   definition instead of creating a parallel one.
+2. Renames go through `atlas.py rename`, never by hand, so the journal stays complete.
+3. Struct layout changes are made in the one header that defines the struct; then fix users in
+   the same change.
+4. Run `atlas.py lint` and `make all-versions` (all three versions must still match).
+
+## Parallel sessions and subagents
+
+- Anyone may read the atlas at any time and must use it rather than inventing local definitions.
+- Workers (subagents, parallel sessions) may **add** rows and headers for symbols/types nobody
+  has defined yet, and append evidence to `notes`.
+- **Renames and changes to an existing struct layout** are made by one session at a time (the
+  coordinating session, or a worker explicitly given ownership of that type/TU). Workers that
+  need such a change report it (old → new, evidence) instead of making it.
+- After merging work from several workers: `atlas.py reconcile`, `atlas.py gen`,
+  `atlas.py lint`, `make all-versions`. Reconcile rewrites any reference to a journaled old name.
+- Conflicting evidence about a name or type is resolved before either version lands; record
+  the unresolved question in `notes` and keep the placeholder name meanwhile.

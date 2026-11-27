@@ -1,0 +1,71 @@
+# Compiler identification
+
+**Result: SN Systems `cc1n64` "GNU C 2.7.2.SN32.3.7 Build 0001", `-O2 -G0`, assembled by SN `asn64`.**
+Confirmed on retail US game code; p1999 code is byte-identical apart from asset IDs, so the
+same toolchain applies there. p2000 has not been probed separately yet (its functions are
+shifted; probe once cross-version function mapping exists).
+
+| Toolchain | Leaf float probes (3) | Non-leaf probes (3) |
+|---|---|---|
+| **SN 2.7.2 Build 0001 + Psy-Q ASN64 2.56** | 3/3 | 3/3 |
+| SN 2.7.2 Build 0001 + `modern-asn64.py` → GNU as | 3/3 | 3/3 |
+| SN 2.8.1 BUILD 4.0.0010 + SN ASN64 2.78 | 2/3 (`mtc1` scheduled first) | 0/3 (fills `jr $ra` slot) |
+| KMC GCC 2.7.2 + KMC as 2.6 | 1/3 (`li.s` → `lui/mtc1`) | 0/3 |
+| egcs 1.1.1 + GNU as | 0/3 | 0/3 |
+
+`-O1` fails 5/6; `-O2`, `-O3` and `-O2 -g` all match. `-O2` is the baseline; `-O3` differs only
+where it would inline, so watch for that if a TU's small static functions are missing.
+
+Reproduce (after `tools/setup/setup_sn.sh` and `make VERSION=us`):
+
+```
+tools/compare_func.py -t sn272 research/compiler/probe_float.c   func_80025EE0 func_8002631C func_8002641C
+tools/compare_func.py -t sn272 research/compiler/probe_nonleaf.c func_800266F0 func_8003F884 func_8007CFC8
+```
+
+## Evidence from the ROM before probing
+
+- **GCC-family codegen**: moves are `addu rd, rs, $zero` (9,739 in game text, zero `or` moves);
+  branch-likely used; `break 6`/`break 7` division traps.
+- **Assembler is asn64, not GNU as**: 1,012 float constants whose low 16 bits are zero (`1.0f`,
+  `100.0f`, …) are loaded with `lui $at / lwc1 %lo` from per-TU `.rodata`; there are no `lui/mtc1`
+  float materializations. GNU as expands `li.s` inline; asn64 pools it into `.rodata`.
+- **Not egcs-era SN**: across all `.text`, 1,069 `jr $ra` delay slots are `nop` and 233 hold the
+  stack restore; only 14 of those 233 are in game code (the rest are libultra). egcs and SN 2.8.1
+  put the stack restore in the slot.
+- **libsn**: the first TU (`func_80008090`: `x = getSR(); setSR(x & ~1); return x & 1;`) is SN's
+  host-I/O library.
+- `-G0`: only 3 `$gp`-relative accesses in all of game text.
+- Source paths in strings: `D:/Dev/Hercules/MEMORY.c`, `MATRIX.c`, `RESOURCE.c` (Windows-hosted build).
+
+## Libraries (not compiled by us)
+
+- **libgultra 2.0I** — the GCC-built libultra (`ultra64 identify --align 4 --min-size 8`; 148/149
+  objects agree on 2.0I `libgultra.a`; the outlier is the tail of 2.0I `mtxcatf.o`).
+  rmon/kdebugserver are linked in.
+- **libgcc** 64-bit division helpers at the end of `.text`.
+- **zlib 1.0.8** inflate (string `inflate 1.0.8 Copyright 1995-1998 Mark Adler`).
+- **libmus** suspected for `lib/unk_8DA70` (audio banks are "N64 PtrTablesV2"); unconfirmed.
+
+## Toolchain files
+
+`tools/setup/setup_sn.sh` installs (gitignored) into `tools/sn/`:
+
+| Path | Contents |
+|---|---|
+| `gcc-2.7.2-sn0001/` | `cc1n64.exe` 2.7.2.SN32.3.7 Build 0001, `asn64.exe` (Psy-Q ASN64 2.56) |
+| `gcc-2.8.1-sn/` | `cc1n64.exe` 2.8.1 SN32 BUILD 4.0.0010, `asn64.exe` (SN ASN64 2.78); comparison only |
+| `psyq-obj-parser` | SN object → ELF, for the real-asn64 path |
+| `modern-asn64.py` | asn64 emulator in front of GNU as (from paperboy-n64; license alongside) |
+
+The `.exe` files run under `wibo`.
+
+## Build pipeline for C (step 7, not wired yet)
+
+`cpp` → `wibo cc1n64.exe -quiet -O2 -G0` → `modern-asn64.py mips-linux-gnu-as -EB -march=vr4300 -G0`.
+The real asn64 cannot read splat's GNU-syntax `INCLUDE_ASM` bodies, so mixed C/asm TUs must
+go through `modern-asn64.py` (paperboy-n64 does the same). Use the real asn64 path in
+`compare_func.py --as asn64` as ground truth when the two disagree.
+
+Splat disassembles with its `GCC` preset, not `SN64`: the SN64 preset emits asn64 syntax
+(numeric registers, two-operand `div`) that GNU as silently expands differently.
