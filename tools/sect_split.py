@@ -16,8 +16,8 @@ until a TU's .data/.bss is written in C: a `.data`/`.bss` line already in the co
 kept. Every existing rodata/data/bss line of the main segment is replaced, so the tool can be
 re-run after owners change.
 
-.bss: owners are known for library objects only (tools/bss_lib.py), so the labels before the
-first owned one (game code, libsn, tu_8DA70) stay one leading piece named `main`.
+.bss owners come from tools/bss_lib.py (libraries) and tools/tu_owner.py (game code, libsn,
+tu_8DA70); labels before the first owned one, if any, form a leading piece named `main`.
 
 A run start moved down to a boundary has no label of its own; splat would name it per version.
 The tool adds an atlas row for it (`D_<us vram>`, addresses of every version, the run's TU) and
@@ -40,15 +40,16 @@ BSS_LINE = re.compile(r"^(\s*)- \{ start: 0x([0-9A-Fa-f]+), type: (\.?bss), vram
 CODE = re.compile(r"^\s*- \[0x[0-9A-Fa-f]+, (c|hasm|asm), ([^\]]+)\]")
 
 
-BSS_LEAD = "main"  # .bss before the first owned label (game code: owners not assigned yet)
+BSS_LEAD = "main"  # .bss before the first owned label, if any
 
 
 def runs(rows: list[dict], kind: str, ver: str) -> list[tuple[int, str, bool]]:
     labs = sorted((int(r[ver], 16), r["tu"]) for r in rows if r["kind"] == kind and r[ver])
     out: list[tuple[int, str]] = []
     seen: set[str] = set()
-    cur = BSS_LEAD if kind == "bss" else None
-    if kind == "bss":
+    cur = None
+    if kind == "bss" and not labs[0][1]:
+        cur = BSS_LEAD
         out.append((labs[0][0], BSS_LEAD, False))
         seen.add(BSS_LEAD)
     for a, tu in labs:

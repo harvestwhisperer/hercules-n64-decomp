@@ -21,8 +21,7 @@ IPL3 copies ROM `0x1000–0x101000` to `0x80000400`, so the whole main segment i
 
 The SN linker merged each section class across all objects in link order:
 all `.rodata`, then all `.text`, then all `.data`, then `.bss`. The configs cut `.rodata` and
-`.data` per TU as well (`tools/sect_split.py`), and `.bss` for library objects; game `.bss` is still
-one leading piece (`main`) until its owners are assigned.
+`.data` per TU as well (`tools/sect_split.py`), and `.bss`.
 
 | Range (us) | Section | Contents | p2000 |
 |---|---|---|---|
@@ -51,8 +50,10 @@ Notes:
   every common has a definite owner. Game code follows the same rule: `tu_0A450`, the first game
   object, carries the bulk of the shared globals (`0x800BC970–0x800C81C0`), then the other game
   objects' statics and commons follow in TU order, then `tu_8DA70`, libmus, zlib and libultra.
-  Library `.bss` is placed and named from the library objects (`tools/bss_lib.py`) and cut per
-  object; game `.bss` (with libsn and `tu_8DA70`) is still one leading piece.
+  Library `.bss` is placed and named from the library objects (`tools/bss_lib.py`); game `.bss`
+  owners come from the same in-order assignment as `.data` (`tools/tu_owner.py`). The boot `$sp`
+  (`0x800F3ED0`) points into a `resource` array: the boot code borrows game `.bss` as its stack.
+  libsn's stack and save area are commons of `host_io` (its hand-written `.s` has no `.bss`).
 - Code references to ucode: `0x86CD0`/`0x86DA0` (rspboot start/end) from game code; a ucode
   descriptor at `.data` `0xB8D40` points to text `0x89360` / data `0xB99B0`. Per-ucode
   boundaries inside `0x86DA0–0x8DA70` are not cut yet.

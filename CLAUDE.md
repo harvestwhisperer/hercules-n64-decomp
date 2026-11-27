@@ -76,7 +76,7 @@ root, untracked.
 - Sections are merged per class across objects: all `.rodata`, then `.text`, `.data`, `.bss`.
   A TU therefore appears as separate pieces in each section, in the same object order
   (library objects are the known exception; see `docs/rom_layout.md`). The configs cut
-  `.rodata`/`.data`/`.bss` per TU from the atlas `tu` column (game `.bss` is one piece until owned): after changing owners or TU cuts run
+  `.rodata`/`.data`/`.bss` per TU from the atlas `tu` column: after changing owners or TU cuts run
   `tools/tu_owner.py --apply && tools/sect_split.py`, then `tools/gen_c.py` after a split.
 
 ## Working on a TU

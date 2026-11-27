@@ -73,13 +73,14 @@ Tools: `tools/tu_scan.py` (per-gap evidence, `research/tu/<block>_text.tsv`),
   41 libultra commons stay unplaced because references cannot tell them apart (timerintr's
   `__osBaseTimer`, `__osTimerCounter` and four profiler commons, initrdb's `__osRdb_IP6_Data/Size/Ct`,
   readhost's two, motor's four buffers); their objects' regions are still known
-- [x] `.bss` cut per TU for the libraries (`tools/sect_split.py`): 31 library pieces after one
-  leading `main` piece (game code, libsn, `tu_8DA70`); generated `bss` until a TU's C defines it
+- [x] `.bss` cut per TU (`tools/sect_split.py`): 68 pieces, generated `bss` until a TU's C
+  defines it
 - [x] zlib as real C: `lib/zlib/src` is the patched 1.0.8 source; its `.rodata`/`.data`/`.bss`
   come from the objects (first real C in the build)
 - [ ] libmus as real C (source not vendored yet)
-- [ ] game `.bss` owners: statics and first-declared commons per TU (same monotone assignment as
-  `.data`)
+- [x] game `.bss` owners (`tools/tu_owner.py`): every label owned, 37 game/libsn pieces; scope
+  `global` where certain (used by two TUs, or by a TU other than its owner): 657 game labels; the
+  other 426 stay blank (static, or a common only its owner uses)
 - [x] libmus: `tu_8DA90` is all of `player.o`; the run after it is `player_fx`, `aud_dma` +
   `aud_sched` (one more cut, at `__MusIntSchedInit`), `aud_thread`, `aud_samples`, `lib_memory`
   (`docs/compiler.md`). `.data` owners fixed from the archive (`player_fx` from `0x800BA170`,

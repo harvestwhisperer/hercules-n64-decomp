@@ -2449,3 +2449,1067 @@ us_vram	name	section	tu	basis	referenced_by
 800BBFB4	D_800BBFB4	data	lib/libultra/src/sched/sched	ref	lib/libultra/src/sched/sched
 800BBFB8	D_800BBFB8	data	lib/libultra/src/sched/sched	ref	lib/libultra/src/sched/sched
 800BBFBC	D_800BBFBC	data	lib/libultra/src/sched/sched	ref	lib/libultra/src/sched/sched
+800BBFC0	D_800BBFC0	bss	lib/libsn/src/host_io	ref	boot/entry lib/libsn/src/host_io
+800BBFD0	D_800BBFD0	bss	lib/libsn/src/host_io	conflict	lib/libsn/src/tu_09BD0
+800BC148	D_800BC148	bss	lib/libsn/src/host_io	ref	lib/libsn/src/host_io
+800BC2F0	D_800BC2F0	bss	lib/libsn/src/host_io	ref	lib/libsn/src/host_io
+800BC2F2	D_800BC2F2	bss	lib/libsn/src/host_io	ref	lib/libsn/src/host_io
+800BC308	D_800BC308	bss	lib/libsn/src/host_io	conflict	lib/libsn/src/tu_09BD0
+800BC950	D_800BC950	bss	src/game/tu_0A450	conflict	lib/libsn/src/tu_09BD0
+800BC970	D_800BC970	bss	src/game/tu_0A450	ref	src/game/tu_0A450
+800BC974	D_800BC974	bss	src/game/tu_0A450	ref	src/game/tu_0A450
+800BC980	D_800BC980	bss	src/game/tu_0A450	ref	src/game/tu_0A450
+800BC984	D_800BC984	bss	src/game/tu_0A450	ref	src/game/tu_0A450
+800BC988	D_800BC988	bss	src/game/tu_0A450	ref	src/game/tu_0A450
+800BC990	D_800BC990	bss	src/game/tu_0A450	ref	src/game/tu_0A450
+800BC994	D_800BC994	bss	src/game/tu_0A450	ref	src/game/tu_0A450
+800BC998	D_800BC998	bss	src/game/tu_0A450	ref	src/game/tu_0A450
+800BC99C	D_800BC99C	bss	src/game/tu_0A450	ref	src/game/tu_0A450
+800BC9A0	D_800BC9A0	bss	src/game/tu_0A450	ref	src/game/tu_0A450
+800BC9A4	D_800BC9A4	bss	src/game/tu_0A450	ref	src/game/tu_0A450
+800BC9A8	D_800BC9A8	bss	src/game/tu_0A450	ref	src/game/tu_0A450
+800BC9AC	D_800BC9AC	bss	src/game/tu_0A450	ref	src/game/tu_0A450
+800BC9B0	D_800BC9B0	bss	src/game/tu_0A450	ref	src/game/tu_0A450
+800BC9C0	D_800BC9C0	bss	src/game/tu_0A450	conflict	src/game/tu_13540
+800BC9E4	D_800BC9E4	bss	src/game/tu_0A450	conflict	src/game/camera src/game/tu_66C50 src/game/tu_6BA50 src/game/tu_72FD0
+800BC9E8	D_800BC9E8	bss	src/game/tu_0A450	conflict	src/game/tu_304C0 src/game/tu_3E260
+800BCA30	D_800BCA30	bss	src/game/tu_0A450	conflict	src/game/save src/game/tu_272F0
+800BCA34	D_800BCA34	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_66C50 src/game/tu_6BA50 src/game/tu_72FD0
+800BCA38	D_800BCA38	bss	src/game/tu_0A450	conflict	src/game/ares src/game/dialog src/game/tu_46700 src/game/tu_66C50 src/game/tu_6BA50 src/game/tu_72FD0
+800BCA4C	D_800BCA4C	bss	src/game/tu_0A450	conflict	src/game/tu_72FD0
+800BCA6C	D_800BCA6C	bss	src/game/tu_0A450	conflict	src/game/tu_4A0E0
+800BCABC	D_800BCABC	bss	src/game/tu_0A450	conflict	src/game/tu_84A90
+800BCAC0	D_800BCAC0	bss	src/game/tu_0A450	conflict	src/game/tu_85C10
+800BCAD0	D_800BCAD0	bss	src/game/tu_0A450	conflict	src/game/tu_56610
+800BCAD4	D_800BCAD4	bss	src/game/tu_0A450	conflict	src/game/npc
+800BCAD8	D_800BCAD8	bss	src/game/tu_0A450	conflict	src/game/npc
+800BCADC	D_800BCADC	bss	src/game/tu_0A450	conflict	src/game/npc
+800BCAE0	D_800BCAE0	bss	src/game/tu_0A450	conflict	src/game/npc
+800BCAE4	D_800BCAE4	bss	src/game/tu_0A450	conflict	src/game/npc
+800BCAE8	D_800BCAE8	bss	src/game/tu_0A450	conflict	src/game/npc
+800BCAEC	D_800BCAEC	bss	src/game/tu_0A450	conflict	src/game/npc
+800BCAF0	D_800BCAF0	bss	src/game/tu_0A450	conflict	src/game/npc
+800BCAF4	D_800BCAF4	bss	src/game/tu_0A450	conflict	src/game/npc
+800BCAF8	D_800BCAF8	bss	src/game/tu_0A450	conflict	src/game/npc
+800BCAFC	D_800BCAFC	bss	src/game/tu_0A450	conflict	src/game/npc
+800BCB00	D_800BCB00	bss	src/game/tu_0A450	conflict	src/game/npc
+800BCB04	D_800BCB04	bss	src/game/tu_0A450	conflict	src/game/npc
+800BCB0C	D_800BCB0C	bss	src/game/tu_0A450	conflict	src/game/npc
+800BCB10	D_800BCB10	bss	src/game/tu_0A450	conflict	src/game/npc
+800BCB14	D_800BCB14	bss	src/game/tu_0A450	conflict	src/game/npc
+800BCC54	D_800BCC54	bss	src/game/tu_0A450	conflict	src/game/tu_3E260
+800BCC58	D_800BCC58	bss	src/game/tu_0A450	ref	src/game/ares src/game/camera src/game/level src/game/minotaur src/game/mojo src/game/npc src/game/pause src/game/save src/game/tu_0A450 src/game/tu_19450 src/game/tu_272F0 src/game/tu_304C0 src/game/tu_46700 src/game/tu_4A0E0 src/game/tu_525B0 src/game/tu_63160 src/game/tu_66C50 src/game/tu_6BA50 src/game/tu_72FD0 src/game/tu_7A8B0
+800BCC60	D_800BCC60	bss	src/game/tu_0A450	conflict	src/game/level src/game/tu_6BA50 src/game/tu_7A8B0
+800BCC74	D_800BCC74	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_6BA50
+800BCC78	D_800BCC78	bss	src/game/tu_0A450	conflict	src/game/dialog src/game/level src/game/tu_19450 src/game/tu_272F0
+800BCC7C	D_800BCC7C	bss	src/game/tu_0A450	conflict	src/game/tu_72FD0
+800BCC80	D_800BCC80	bss	src/game/tu_0A450	conflict	src/game/tu_3E260
+800BCC84	D_800BCC84	bss	src/game/tu_0A450	ref	src/game/ares src/game/collision src/game/minotaur src/game/npc src/game/tu_0A450 src/game/tu_304C0 src/game/tu_46700 src/game/tu_4A0E0 src/game/tu_525B0 src/game/tu_54760 src/game/tu_56610 src/game/tu_63160 src/game/tu_66C50 src/game/tu_6BA50 src/game/tu_72FD0 src/game/tu_84A90 src/game/tu_85C10
+800BCC88	D_800BCC88	bss	src/game/tu_0A450	conflict	src/game/tu_272F0
+800BCC8C	D_800BCC8C	bss	src/game/tu_0A450	ref	src/game/level src/game/mojo src/game/tu_0A450
+800BCC90	D_800BCC90	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_6BA50 src/game/tu_72FD0
+800BCC98	D_800BCC98	bss	src/game/tu_0A450	ref	src/game/collision src/game/tu_0A450
+800BCC9C	D_800BCC9C	bss	src/game/tu_0A450	ref	src/game/collision src/game/tu_0A450
+800BCCA0	D_800BCCA0	bss	src/game/tu_0A450	ref	src/game/collision src/game/tu_0A450
+800BCCA4	D_800BCCA4	bss	src/game/tu_0A450	ref	src/game/dialog src/game/tu_0A450 src/game/tu_66C50 src/game/tu_6BA50 src/game/tu_72FD0
+800BCCA8	D_800BCCA8	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_72FD0
+800BCCAC	D_800BCCAC	bss	src/game/tu_0A450	ref	src/game/mojo src/game/tu_0A450
+800BCCB0	D_800BCCB0	bss	src/game/tu_0A450	conflict	src/game/camera src/game/tu_19450 src/game/tu_272F0
+800BCCB4	D_800BCCB4	bss	src/game/tu_0A450	ref	src/game/mojo src/game/tu_0A450
+800BCCB8	D_800BCCB8	bss	src/game/tu_0A450	ref	src/game/dialog src/game/level src/game/tu_0A450 src/game/tu_19450
+800BCCC0	D_800BCCC0	bss	src/game/tu_0A450	conflict	src/game/level src/game/tu_19450
+800BCCC4	D_800BCCC4	bss	src/game/tu_0A450	conflict	src/game/tu_19450
+800BCCC8	D_800BCCC8	bss	src/game/tu_0A450	conflict	src/game/tu_19450
+800BCCCC	D_800BCCCC	bss	src/game/tu_0A450	conflict	src/game/ares src/game/level src/game/minotaur src/game/npc src/game/tu_4A0E0 src/game/tu_525B0 src/game/tu_54760 src/game/tu_56610 src/game/tu_66C50 src/game/tu_6BA50 src/game/tu_72FD0 src/game/tu_85C10
+800BCCD0	D_800BCCD0	bss	src/game/tu_0A450	ref	src/game/ares src/game/camera src/game/dialog src/game/level src/game/minotaur src/game/npc src/game/pause src/game/tu_0A450 src/game/tu_18AA0 src/game/tu_19450 src/game/tu_272F0 src/game/tu_525B0 src/game/tu_54760 src/game/tu_56610 src/game/tu_66C50 src/game/tu_84A90 src/game/tu_85C10
+800BCCD8	D_800BCCD8	bss	src/game/tu_0A450	conflict	src/game/level src/game/tu_19450
+800BCCDC	D_800BCCDC	bss	src/game/tu_0A450	conflict	src/game/tu_19450
+800BCCE0	D_800BCCE0	bss	src/game/tu_0A450	conflict	src/game/tu_19450
+800BCCE4	D_800BCCE4	bss	src/game/tu_0A450	ref	src/game/braxis src/game/camera src/game/dialog src/game/level src/game/tu_0A450 src/game/tu_13540 src/game/tu_19450 src/game/tu_1FCA0 src/game/tu_26510 src/game/tu_304C0 src/game/tu_3E260 src/game/tu_46700 src/game/tu_56610 src/game/tu_66C50 src/game/tu_6BA50 src/game/tu_72FD0 src/game/tu_7A8B0
+800BCCE8	D_800BCCE8	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_304C0 src/game/tu_525B0
+800BCCEC	D_800BCCEC	bss	src/game/tu_0A450	conflict	src/game/ares src/game/collision src/game/minotaur src/game/tu_304C0 src/game/tu_4A0E0 src/game/tu_525B0 src/game/tu_54760 src/game/tu_56610 src/game/tu_63160 src/game/tu_66C50 src/game/tu_6BA50 src/game/tu_72FD0
+800BCCF0	D_800BCCF0	bss	src/game/tu_0A450	conflict	src/game/tu_19450 src/game/tu_26510 src/game/tu_272F0 src/game/tu_72FD0
+800BCCF4	D_800BCCF4	bss	src/game/tu_0A450	ref	src/game/braxis src/game/camera src/game/dialog src/game/pause src/game/tu_0A450 src/game/tu_19450 src/game/tu_46700 src/game/tu_56610
+800BCD04	D_800BCD04	bss	src/game/tu_0A450	conflict	src/game/tu_3E260 src/game/tu_7A8B0
+800BCD08	D_800BCD08	bss	src/game/tu_0A450	ref	src/game/mojo src/game/tu_0A450
+800BCE88	D_800BCE88	bss	src/game/tu_0A450	ref	src/game/pause src/game/tu_0A450 src/game/tu_7A8B0
+800BCE8C	D_800BCE8C	bss	src/game/tu_0A450	ref	src/game/pause src/game/tu_0A450
+800BCE90	D_800BCE90	bss	src/game/tu_0A450	ref	src/game/tu_0A450
+800BCE94	D_800BCE94	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_6BA50
+800BCE98	D_800BCE98	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_6BA50
+800BCE9C	D_800BCE9C	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_6BA50
+800BCEA0	D_800BCEA0	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_6BA50
+800BCEA4	D_800BCEA4	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_6BA50
+800BCEA8	D_800BCEA8	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_6BA50
+800BCEAC	D_800BCEAC	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_6BA50
+800BCEB0	D_800BCEB0	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_6BA50
+800BCEB4	D_800BCEB4	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_6BA50
+800BCEB8	D_800BCEB8	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_6BA50
+800BCEBC	D_800BCEBC	bss	src/game/tu_0A450	ref	src/game/dialog src/game/pause src/game/tu_0A450
+800BCEC0	D_800BCEC0	bss	src/game/tu_0A450	ref	src/game/tu_0A450
+800BCEC4	D_800BCEC4	bss	src/game/tu_0A450	ref	src/game/tu_0A450
+800BCEC8	D_800BCEC8	bss	src/game/tu_0A450	ref	src/game/tu_0A450
+800BCECC	D_800BCECC	bss	src/game/tu_0A450	ref	src/game/tu_0A450
+800BCED0	D_800BCED0	bss	src/game/tu_0A450	ref	src/game/tu_0A450
+800BCED4	D_800BCED4	bss	src/game/tu_0A450	ref	src/game/tu_0A450
+800BCED8	D_800BCED8	bss	src/game/tu_0A450	ref	src/game/tu_0A450
+800BCEDC	D_800BCEDC	bss	src/game/tu_0A450	ref	src/game/tu_0A450
+800BCEE0	D_800BCEE0	bss	src/game/tu_0A450	ref	src/game/tu_0A450
+800BCEE4	D_800BCEE4	bss	src/game/tu_0A450	ref	src/game/tu_0A450
+800BCEE8	D_800BCEE8	bss	src/game/tu_0A450	ref	src/game/tu_0A450
+800BCEEC	D_800BCEEC	bss	src/game/tu_0A450	ref	src/game/tu_0A450
+800BCEF0	D_800BCEF0	bss	src/game/tu_0A450	ref	src/game/tu_0A450
+800BCEF4	D_800BCEF4	bss	src/game/tu_0A450	ref	src/game/ska src/game/tu_0A450
+800BCF04	D_800BCF04	bss	src/game/tu_0A450	conflict	src/game/dialog
+800BCF10	D_800BCF10	bss	src/game/tu_0A450	conflict	src/game/dialog
+800BCF1C	D_800BCF1C	bss	src/game/tu_0A450	conflict	src/game/dialog
+800BCF20	D_800BCF20	bss	src/game/tu_0A450	conflict	src/game/dialog
+800BCF24	D_800BCF24	bss	src/game/tu_0A450	conflict	src/game/dialog
+800BCF2C	D_800BCF2C	bss	src/game/tu_0A450	conflict	src/game/pause
+800BCF30	D_800BCF30	bss	src/game/tu_0A450	conflict	src/game/pause
+800BCF34	D_800BCF34	bss	src/game/tu_0A450	conflict	src/game/pause
+800BCF38	D_800BCF38	bss	src/game/tu_0A450	conflict	src/game/pause
+800BCF3C	D_800BCF3C	bss	src/game/tu_0A450	conflict	src/game/pause
+800BCF40	D_800BCF40	bss	src/game/tu_0A450	conflict	src/game/pause
+800BCF44	D_800BCF44	bss	src/game/tu_0A450	conflict	src/game/pause
+800BCF48	D_800BCF48	bss	src/game/tu_0A450	conflict	src/game/pause
+800BCF4C	D_800BCF4C	bss	src/game/tu_0A450	conflict	src/game/pause
+800BCF50	D_800BCF50	bss	src/game/tu_0A450	conflict	src/game/pause
+800BCF54	D_800BCF54	bss	src/game/tu_0A450	conflict	src/game/pause
+800BCF58	D_800BCF58	bss	src/game/tu_0A450	conflict	src/game/pause
+800BCF5C	D_800BCF5C	bss	src/game/tu_0A450	conflict	src/game/pause
+800BCF60	D_800BCF60	bss	src/game/tu_0A450	conflict	src/game/pause
+800BCF64	D_800BCF64	bss	src/game/tu_0A450	conflict	src/game/pause
+800BCF68	D_800BCF68	bss	src/game/tu_0A450	conflict	src/game/pause
+800BCF6C	D_800BCF6C	bss	src/game/tu_0A450	conflict	src/game/pause
+800BCF70	D_800BCF70	bss	src/game/tu_0A450	conflict	src/game/pause
+800BCF74	D_800BCF74	bss	src/game/tu_0A450	conflict	src/game/pause
+800BCF78	D_800BCF78	bss	src/game/tu_0A450	conflict	src/game/pause
+800BCF7C	D_800BCF7C	bss	src/game/tu_0A450	conflict	src/game/pause
+800BCF80	D_800BCF80	bss	src/game/tu_0A450	conflict	src/game/pause
+800BCF84	D_800BCF84	bss	src/game/tu_0A450	conflict	src/game/pause
+800BCF88	D_800BCF88	bss	src/game/tu_0A450	conflict	src/game/pause
+800BCF8C	D_800BCF8C	bss	src/game/tu_0A450	conflict	src/game/pause
+800BCF90	D_800BCF90	bss	src/game/tu_0A450	conflict	src/game/pause
+800BCF94	D_800BCF94	bss	src/game/tu_0A450	conflict	src/game/pause
+800BCF98	D_800BCF98	bss	src/game/tu_0A450	conflict	src/game/pause
+800BCF9C	D_800BCF9C	bss	src/game/tu_0A450	conflict	src/game/pause
+800BCFA0	D_800BCFA0	bss	src/game/tu_0A450	conflict	src/game/pause
+800BCFA4	D_800BCFA4	bss	src/game/tu_0A450	conflict	src/game/pause
+800BCFA8	D_800BCFA8	bss	src/game/tu_0A450	conflict	src/game/pause
+800BCFAC	D_800BCFAC	bss	src/game/tu_0A450	conflict	src/game/pause
+800BCFB0	D_800BCFB0	bss	src/game/tu_0A450	conflict	src/game/pause
+800BCFB4	D_800BCFB4	bss	src/game/tu_0A450	conflict	src/game/pause
+800BCFB8	D_800BCFB8	bss	src/game/tu_0A450	conflict	src/game/pause
+800BCFBC	D_800BCFBC	bss	src/game/tu_0A450	conflict	src/game/pause
+800BCFC0	D_800BCFC0	bss	src/game/tu_0A450	conflict	src/game/pause
+800BCFC4	D_800BCFC4	bss	src/game/tu_0A450	conflict	src/game/pause
+800BCFC8	D_800BCFC8	bss	src/game/tu_0A450	conflict	src/game/pause
+800BCFCC	D_800BCFCC	bss	src/game/tu_0A450	conflict	src/game/pause
+800BCFD0	D_800BCFD0	bss	src/game/tu_0A450	ref	src/game/tu_0A450
+800BCFD4	D_800BCFD4	bss	src/game/tu_0A450	ref	src/game/tu_0A450
+800BCFD8	D_800BCFD8	bss	src/game/tu_0A450	conflict	src/game/pause
+800BCFDC	D_800BCFDC	bss	src/game/tu_0A450	conflict	src/game/pause
+800BD0D8	D_800BD0D8	bss	src/game/tu_0A450	conflict	src/game/pause
+800BD0DC	D_800BD0DC	bss	src/game/tu_0A450	conflict	src/game/pause
+800BD208	D_800BD208	bss	src/game/tu_0A450	conflict	src/game/pause
+800BD20C	D_800BD20C	bss	src/game/tu_0A450	conflict	src/game/pause
+800BD210	D_800BD210	bss	src/game/tu_0A450	conflict	src/game/pause
+800BD214	D_800BD214	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_72FD0
+800BD218	D_800BD218	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_72FD0
+800BD21C	D_800BD21C	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_72FD0
+800BD220	D_800BD220	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_72FD0
+800BD224	D_800BD224	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_72FD0
+800BD228	D_800BD228	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_72FD0
+800BD22C	D_800BD22C	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_7A8B0
+800BD230	D_800BD230	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_7A8B0
+800BD234	D_800BD234	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_7A8B0
+800BD238	D_800BD238	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_7A8B0
+800BD23C	D_800BD23C	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_7A8B0
+800BD240	D_800BD240	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_7A8B0
+800BD244	D_800BD244	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_7A8B0
+800BD248	D_800BD248	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_7A8B0
+800BD24C	D_800BD24C	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_7A8B0
+800BD250	D_800BD250	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_7A8B0
+800BD254	D_800BD254	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_7A8B0
+800BD258	D_800BD258	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_7A8B0
+800BD25C	D_800BD25C	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_7A8B0
+800BD260	D_800BD260	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_7A8B0
+800BD264	D_800BD264	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_7A8B0
+800BD268	D_800BD268	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_7A8B0
+800BD26C	D_800BD26C	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_7A8B0
+800BD270	D_800BD270	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_7A8B0
+800BD274	D_800BD274	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_7A8B0
+800BD278	D_800BD278	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_7A8B0
+800BD27C	D_800BD27C	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_7A8B0
+800BD280	D_800BD280	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_7A8B0
+800BD284	D_800BD284	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_7A8B0
+800BD288	D_800BD288	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_7A8B0
+800BD28C	D_800BD28C	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_7A8B0
+800BD290	D_800BD290	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_7A8B0
+800BD294	D_800BD294	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_7A8B0
+800BD298	D_800BD298	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_7A8B0
+800BD29C	D_800BD29C	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_7A8B0
+800BD2A0	D_800BD2A0	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_7A8B0
+800BD2A4	D_800BD2A4	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_7A8B0
+800BD2A8	D_800BD2A8	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_7A8B0
+800BD2AC	D_800BD2AC	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_7A8B0
+800BD2B0	D_800BD2B0	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_7A8B0
+800BD2B4	D_800BD2B4	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_7A8B0
+800BD2B8	D_800BD2B8	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_7A8B0
+800BD2BC	D_800BD2BC	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_7A8B0
+800BD2C0	D_800BD2C0	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_7A8B0
+800BD2C4	D_800BD2C4	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_7A8B0
+800BD2C8	D_800BD2C8	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_7A8B0
+800BD2CC	D_800BD2CC	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_7A8B0
+800BD2D0	D_800BD2D0	bss	src/game/tu_0A450	ref	src/game/ares src/game/braxis src/game/camera src/game/collision src/game/dialog src/game/level src/game/minotaur src/game/mojo src/game/npc src/game/pause src/game/save src/game/tu_0A450 src/game/tu_13540 src/game/tu_18AA0 src/game/tu_19450 src/game/tu_304C0 src/game/tu_3E260 src/game/tu_46700 src/game/tu_4A0E0 src/game/tu_525B0 src/game/tu_54760 src/game/tu_56610 src/game/tu_63160 src/game/tu_66480 src/game/tu_66C50 src/game/tu_6BA50 src/game/tu_72FD0 src/game/tu_7A8B0 src/game/tu_84A90 src/game/tu_85C10
+800BD2D4	D_800BD2D4	bss	src/game/tu_0A450	conflict	src/game/tu_272F0 src/game/tu_66C50 src/game/tu_6BA50 src/game/tu_72FD0 src/game/tu_7A8B0
+800BD2D8	D_800BD2D8	bss	src/game/tu_0A450	ref	src/game/ares src/game/mojo src/game/tu_0A450
+800BD2DC	D_800BD2DC	bss	src/game/tu_0A450	conflict	src/game/level src/game/tu_272F0
+800BD2E0	D_800BD2E0	bss	src/game/tu_0A450	conflict	src/game/camera src/game/save src/game/tu_19450
+800BD2E4	D_800BD2E4	bss	src/game/tu_0A450	ref	src/game/mojo src/game/tu_0A450 src/game/tu_13540 src/game/tu_18AA0 src/game/tu_3E260
+800BD2E8	D_800BD2E8	bss	src/game/tu_0A450	conflict	src/game/tu_3E260 src/game/tu_66C50
+800BD2EC	D_800BD2EC	bss	src/game/tu_0A450	ref	src/game/mojo src/game/tu_0A450
+800BD2F0	D_800BD2F0	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_304C0 src/game/tu_525B0
+800BD2F4	D_800BD2F4	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_304C0 src/game/tu_525B0
+800BD2F8	D_800BD2F8	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_304C0 src/game/tu_525B0
+800BD300	D_800BD300	bss	src/game/tu_0A450	conflict	src/game/tu_3E260
+800BD344	D_800BD344	bss	src/game/tu_0A450	ref	src/game/camera src/game/mojo src/game/resource src/game/tu_0A450 src/game/tu_304C0
+800BD348	D_800BD348	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_304C0 src/game/tu_56610 src/game/tu_72FD0
+800BD350	D_800BD350	bss	src/game/tu_0A450	ref	src/game/audio src/game/tu_0A450
+800BD354	D_800BD354	bss	src/game/tu_0A450	conflict	src/game/tu_3E260
+800BD358	D_800BD358	bss	src/game/tu_0A450	conflict	src/game/tu_13540 src/game/tu_7A8B0
+800BD35C	D_800BD35C	bss	src/game/tu_0A450	conflict	src/game/tu_13540 src/game/tu_7A8B0
+800BD360	D_800BD360	bss	src/game/tu_0A450	conflict	src/game/tu_13540 src/game/tu_7A8B0
+800BD364	D_800BD364	bss	src/game/tu_0A450	ref	src/game/mojo src/game/tu_0A450
+800BD368	D_800BD368	bss	src/game/tu_0A450	conflict	src/game/tu_3E260
+800BD36C	D_800BD36C	bss	src/game/tu_0A450	ref	src/game/audio src/game/tu_0A450
+800BD370	D_800BD370	bss	src/game/tu_0A450	conflict	src/game/matrix src/game/tu_13540
+800BD398	D_800BD398	bss	src/game/tu_0A450	ref	src/game/level src/game/save src/game/tu_0A450
+800BD39C	D_800BD39C	bss	src/game/tu_0A450	conflict	src/game/level src/game/save
+800BD3A0	D_800BD3A0	bss	src/game/tu_0A450	conflict	src/game/level
+800BD3A4	D_800BD3A4	bss	src/game/tu_0A450	conflict	src/game/level
+800BD3A8	D_800BD3A8	bss	src/game/tu_0A450	conflict	src/game/level
+800BD3AC	D_800BD3AC	bss	src/game/tu_0A450	conflict	src/game/level
+800BD3B0	D_800BD3B0	bss	src/game/tu_0A450	conflict	src/game/level
+800BD3B4	D_800BD3B4	bss	src/game/tu_0A450	conflict	src/game/level
+800BD3B8	D_800BD3B8	bss	src/game/tu_0A450	conflict	src/game/level
+800BD3C4	D_800BD3C4	bss	src/game/tu_0A450	conflict	src/game/level
+800BD3D0	D_800BD3D0	bss	src/game/tu_0A450	conflict	src/game/level
+800BD3D4	D_800BD3D4	bss	src/game/tu_0A450	conflict	src/game/level
+800BD3D8	D_800BD3D8	bss	src/game/tu_0A450	conflict	src/game/level
+800BD3DC	D_800BD3DC	bss	src/game/tu_0A450	conflict	src/game/level
+800BD3E0	D_800BD3E0	bss	src/game/tu_0A450	conflict	src/game/level
+800BD3E4	D_800BD3E4	bss	src/game/tu_0A450	conflict	src/game/level
+800BD3E8	D_800BD3E8	bss	src/game/tu_0A450	conflict	src/game/level src/game/save
+800BD3EC	D_800BD3EC	bss	src/game/tu_0A450	conflict	src/game/save
+800BD3F0	D_800BD3F0	bss	src/game/tu_0A450	conflict	src/game/level src/game/save
+800BD3F4	D_800BD3F4	bss	src/game/tu_0A450	conflict	src/game/save
+800BD3F8	D_800BD3F8	bss	src/game/tu_0A450	conflict	src/game/level
+800BD3FC	D_800BD3FC	bss	src/game/tu_0A450	conflict	src/game/level
+800BD400	D_800BD400	bss	src/game/tu_0A450	conflict	src/game/level
+800BD404	D_800BD404	bss	src/game/tu_0A450	conflict	src/game/level
+800BD408	D_800BD408	bss	src/game/tu_0A450	conflict	src/game/level
+800BD40C	D_800BD40C	bss	src/game/tu_0A450	conflict	src/game/level
+800BD410	D_800BD410	bss	src/game/tu_0A450	conflict	src/game/level
+800BD414	D_800BD414	bss	src/game/tu_0A450	conflict	src/game/level
+800BD418	D_800BD418	bss	src/game/tu_0A450	conflict	src/game/level
+800BD41C	D_800BD41C	bss	src/game/tu_0A450	conflict	src/game/level
+800BD420	D_800BD420	bss	src/game/tu_0A450	conflict	src/game/level
+800BD424	D_800BD424	bss	src/game/tu_0A450	conflict	src/game/level
+800BD428	D_800BD428	bss	src/game/tu_0A450	conflict	src/game/level
+800BD42C	D_800BD42C	bss	src/game/tu_0A450	conflict	src/game/level
+800BD430	D_800BD430	bss	src/game/tu_0A450	conflict	src/game/level
+800BD434	D_800BD434	bss	src/game/tu_0A450	conflict	src/game/level
+800BD438	D_800BD438	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_304C0 src/game/tu_525B0
+800BD450	D_800BD450	bss	src/game/tu_0A450	ref	src/game/save src/game/tu_0A450 src/game/tu_19450 src/game/tu_272F0
+800BD454	D_800BD454	bss	src/game/tu_0A450	ref	src/game/save src/game/tu_0A450 src/game/tu_19450 src/game/tu_272F0
+800BD458	D_800BD458	bss	src/game/tu_0A450	ref	src/game/save src/game/tu_0A450 src/game/tu_19450 src/game/tu_272F0
+800BD45C	D_800BD45C	bss	src/game/tu_0A450	conflict	src/game/dialog src/game/level src/game/tu_272F0
+800BD460	D_800BD460	bss	src/game/tu_0A450	conflict	src/game/tu_3E260 src/game/tu_46700
+800BD464	D_800BD464	bss	src/game/tu_0A450	conflict	src/game/audio src/game/fade src/game/level src/game/minotaur src/game/save src/game/tu_4A0E0 src/game/tu_66C50 src/game/tu_6BA50 src/game/tu_72FD0
+800BD468	D_800BD468	bss	src/game/tu_0A450	ref	src/game/mojo src/game/tu_0A450
+800BD470	D_800BD470	bss	src/game/tu_0A450	conflict	src/game/level src/game/tu_19450
+800BD474	D_800BD474	bss	src/game/tu_0A450	conflict	src/game/level src/game/tu_19450
+800BD478	D_800BD478	bss	src/game/tu_0A450	conflict	src/game/level src/game/tu_19450
+800BD680	D_800BD680	bss	src/game/tu_0A450	conflict	src/game/tu_7A8B0
+800BD688	D_800BD688	bss	src/game/tu_0A450	conflict	src/game/level src/game/tu_13540
+800BD68C	D_800BD68C	bss	src/game/tu_0A450	conflict	src/game/level src/game/tu_13540
+800BD690	D_800BD690	bss	src/game/tu_0A450	conflict	src/game/level src/game/tu_13540
+800BD694	D_800BD694	bss	src/game/tu_0A450	conflict	src/game/level
+800BD698	D_800BD698	bss	src/game/tu_0A450	conflict	src/game/level
+800BD69C	D_800BD69C	bss	src/game/tu_0A450	conflict	src/game/level
+800BD6A0	D_800BD6A0	bss	src/game/tu_0A450	conflict	src/game/level src/game/tu_13540
+800BD6A4	D_800BD6A4	bss	src/game/tu_0A450	conflict	src/game/level src/game/tu_13540
+800BD6A8	D_800BD6A8	bss	src/game/tu_0A450	conflict	src/game/level src/game/tu_13540
+800BD6AC	D_800BD6AC	bss	src/game/tu_0A450	conflict	src/game/level
+800BD6B0	D_800BD6B0	bss	src/game/tu_0A450	conflict	src/game/level
+800BD6B4	D_800BD6B4	bss	src/game/tu_0A450	conflict	src/game/level
+800BD6B8	D_800BD6B8	bss	src/game/tu_0A450	conflict	src/game/level
+800BD6BC	D_800BD6BC	bss	src/game/tu_0A450	conflict	src/game/level
+800BD6C0	D_800BD6C0	bss	src/game/tu_0A450	conflict	src/game/level
+800BD6C8	D_800BD6C8	bss	src/game/tu_0A450	ref	src/game/camera src/game/resource src/game/tu_0A450 src/game/tu_304C0 src/game/tu_66C50 src/game/tu_6BA50 src/game/tu_72FD0
+800BD6CC	D_800BD6CC	bss	src/game/tu_0A450	conflict	src/game/resource
+800BD6D0	D_800BD6D0	bss	src/game/tu_0A450	conflict	src/game/resource src/game/tu_304C0 src/game/tu_66C50 src/game/tu_6BA50 src/game/tu_72FD0
+800BD6D4	D_800BD6D4	bss	src/game/tu_0A450	conflict	src/game/resource src/game/tu_66C50 src/game/tu_6BA50 src/game/tu_72FD0
+800BD6D8	D_800BD6D8	bss	src/game/tu_0A450	conflict	src/game/camera src/game/resource
+800BD6DC	D_800BD6DC	bss	src/game/tu_0A450	conflict	src/game/resource
+800BD9C8	D_800BD9C8	bss	src/game/tu_0A450	conflict	src/game/tu_66C50 src/game/tu_6BA50 src/game/tu_72FD0
+800BD9CC	D_800BD9CC	bss	src/game/tu_0A450	conflict	src/game/level src/game/tu_6BA50
+800BD9D4	D_800BD9D4	bss	src/game/tu_0A450	conflict	src/game/camera src/game/collision
+800BD9D8	D_800BD9D8	bss	src/game/tu_0A450	conflict	src/game/tu_272F0 src/game/tu_7A8B0
+800BD9DC	D_800BD9DC	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_3E260 src/game/tu_66C50 src/game/tu_6BA50 src/game/tu_72FD0
+800BD9E8	D_800BD9E8	bss	src/game/tu_0A450	conflict	src/game/tu_66C50 src/game/tu_6BA50 src/game/tu_72FD0
+800BDA00	D_800BDA00	bss	src/game/tu_0A450	ref	src/game/ares src/game/collision src/game/minotaur src/game/npc src/game/tu_0A450 src/game/tu_304C0 src/game/tu_4A0E0 src/game/tu_525B0 src/game/tu_54760 src/game/tu_56610 src/game/tu_63160 src/game/tu_66C50 src/game/tu_6BA50 src/game/tu_72FD0 src/game/tu_85C10
+800BDA04	D_800BDA04	bss	src/game/tu_0A450	conflict	src/game/tu_72FD0
+800BDA08	D_800BDA08	bss	src/game/tu_0A450	conflict	src/game/level src/game/tu_6BA50 src/game/tu_7A8B0
+800BDA0C	D_800BDA0C	bss	src/game/tu_0A450	conflict	src/game/camera src/game/tu_272F0
+800BDA10	D_800BDA10	bss	src/game/tu_0A450	conflict	src/game/collision src/game/tu_66C50 src/game/tu_6BA50 src/game/tu_72FD0
+800BDA14	D_800BDA14	bss	src/game/tu_0A450	conflict	src/game/camera src/game/save src/game/tu_19450
+800BDA18	rot_num	bss	src/game/tu_0A450	conflict	src/game/matrix src/game/memory src/game/tu_3E260
+800BDA1C	D_800BDA1C	bss	src/game/tu_0A450	ref	src/game/audio src/game/level src/game/save src/game/tu_0A450 src/game/tu_66C50 src/game/tu_72FD0
+800BDA20	D_800BDA20	bss	src/game/tu_0A450	conflict	src/game/tu_1FCA0 src/game/tu_272F0
+800BDA28	D_800BDA28	bss	src/game/tu_0A450	conflict	src/game/tu_66C50
+800BDA2C	D_800BDA2C	bss	src/game/tu_0A450	conflict	src/game/audio src/game/tu_19450 src/game/tu_272F0
+800BDA30	D_800BDA30	bss	src/game/tu_0A450	ref	src/game/pause src/game/tu_0A450
+800BDA34	D_800BDA34	bss	src/game/tu_0A450	ref	src/game/camera src/game/tu_0A450 src/game/tu_19450 src/game/tu_56610 src/game/tu_72FD0
+800BDA38	D_800BDA38	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_3E260
+800BDA3C	D_800BDA3C	bss	src/game/tu_0A450	ref	src/game/tu_0A450
+800BDA40	D_800BDA40	bss	src/game/tu_0A450	ref	src/game/tu_0A450
+800BDA44	D_800BDA44	bss	src/game/tu_0A450	ref	src/game/tu_0A450
+800BDA48	D_800BDA48	bss	src/game/tu_0A450	ref	src/game/tu_0A450
+800BDA4C	D_800BDA4C	bss	src/game/tu_0A450	ref	src/game/tu_0A450
+800BDA50	D_800BDA50	bss	src/game/tu_0A450	ref	src/game/tu_0A450
+800BDA54	D_800BDA54	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_304C0 src/game/tu_6BA50
+800BDA58	D_800BDA58	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_304C0 src/game/tu_6BA50
+800BDA5C	D_800BDA5C	bss	src/game/tu_0A450	ref	src/game/tu_0A450
+800BDA60	D_800BDA60	bss	src/game/tu_0A450	ref	src/game/tu_0A450
+800BDA68	D_800BDA68	bss	src/game/tu_0A450	conflict	src/game/matrix src/game/tu_13540 src/game/tu_1FCA0 src/game/tu_26510 src/game/tu_3E260 src/game/tu_72FD0 src/game/tu_7A8B0
+800BDA8C	D_800BDA8C	bss	src/game/tu_0A450	conflict	src/game/camera src/game/save src/game/tu_19450
+800BDA90	D_800BDA90	bss	src/game/tu_0A450	conflict	src/game/tu_7A8B0
+800BDA94	D_800BDA94	bss	src/game/tu_0A450	conflict	src/game/tu_56610
+800BDA98	D_800BDA98	bss	src/game/tu_0A450	ref	src/game/level src/game/tu_0A450
+800BDA9C	D_800BDA9C	bss	src/game/tu_0A450	conflict	src/game/level
+800BDAC0	D_800BDAC0	bss	src/game/tu_0A450	conflict	src/game/tu_3E260 src/game/tu_46700
+800BDAC4	D_800BDAC4	bss	src/game/tu_0A450	conflict	src/game/tu_66C50 src/game/tu_6BA50 src/game/tu_72FD0
+800BDAC8	D_800BDAC8	bss	src/game/tu_0A450	ref	src/game/braxis src/game/camera src/game/level src/game/mojo src/game/tu_0A450 src/game/tu_46700 src/game/tu_56610 src/game/tu_72FD0 src/game/tu_7A8B0
+800BDAD0	D_800BDAD0	bss	src/game/tu_0A450	ref	src/game/mojo src/game/tu_0A450
+800BDB20	D_800BDB20	bss	src/game/tu_0A450	conflict	src/game/camera src/game/dialog src/game/tu_272F0
+800BDB24	D_800BDB24	bss	src/game/tu_0A450	conflict	src/game/fade src/game/level src/game/tu_272F0 src/game/tu_66C50 src/game/tu_6BA50 src/game/tu_72FD0
+800BDB28	D_800BDB28	bss	src/game/tu_0A450	conflict	src/game/tu_3E260
+800BDB2C	D_800BDB2C	bss	src/game/tu_0A450	ref	src/game/camera src/game/collision src/game/tu_0A450 src/game/tu_3E260 src/game/tu_66C50 src/game/tu_6BA50 src/game/tu_72FD0
+800BDB30	D_800BDB30	bss	src/game/tu_0A450	ref	src/game/level src/game/mojo src/game/tu_0A450
+800BDB38	D_800BDB38	bss	src/game/tu_0A450	conflict	src/game/camera src/game/save src/game/tu_19450
+800BDB60	D_800BDB60	bss	src/game/tu_0A450	conflict	src/game/tu_19450
+800BDB64	D_800BDB64	bss	src/game/tu_0A450	conflict	src/game/tu_19450
+800BDCA4	D_800BDCA4	bss	src/game/tu_0A450	conflict	src/game/tu_19450
+800BDCA8	D_800BDCA8	bss	src/game/tu_0A450	conflict	src/game/tu_19450
+800BDCAC	D_800BDCAC	bss	src/game/tu_0A450	conflict	src/game/tu_19450
+800BDCD8	D_800BDCD8	bss	src/game/tu_0A450	conflict	src/game/camera src/game/save src/game/tu_19450
+800BDCDC	D_800BDCDC	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_7A8B0
+800BDCE0	D_800BDCE0	bss	src/game/tu_0A450	conflict	src/game/collision src/game/minotaur src/game/tu_304C0 src/game/tu_66C50 src/game/tu_6BA50 src/game/tu_72FD0 src/game/tu_84A90 src/game/tu_85C10
+800BDCE4	D_800BDCE4	bss	src/game/tu_0A450	conflict	src/game/ares src/game/tu_3E260
+800BDCE8	D_800BDCE8	bss	src/game/tu_0A450	conflict	src/game/minotaur src/game/tu_3E260
+800BDCF0	D_800BDCF0	bss	src/game/tu_0A450	conflict	src/game/level src/game/mojo
+800BDD18	D_800BDD18	bss	src/game/tu_0A450	ref	src/game/ares src/game/tu_0A450
+800BDD1C	D_800BDD1C	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_304C0 src/game/tu_525B0
+800BDD20	D_800BDD20	bss	src/game/tu_0A450	ref	src/game/dialog src/game/tu_0A450 src/game/tu_66C50 src/game/tu_6BA50 src/game/tu_72FD0
+800BDD28	D_800BDD28	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_19450 src/game/tu_72FD0
+800BDD30	D_800BDD30	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_72FD0
+800BDD40	D_800BDD40	bss	src/game/tu_0A450	conflict	src/game/ares src/game/minotaur src/game/npc src/game/tu_304C0 src/game/tu_3E260 src/game/tu_4A0E0 src/game/tu_525B0 src/game/tu_56610
+800BDD44	D_800BDD44	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_4A0E0 src/game/tu_66C50 src/game/tu_6BA50 src/game/tu_72FD0
+800BDD48	D_800BDD48	bss	src/game/tu_0A450	conflict	src/game/level
+800BDD4C	D_800BDD4C	bss	src/game/tu_0A450	conflict	src/game/tu_19450
+800BDD50	D_800BDD50	bss	src/game/tu_0A450	ref	src/game/camera src/game/tu_0A450
+800BDD54	D_800BDD54	bss	src/game/tu_0A450	conflict	src/game/tu_3E260 src/game/tu_46700
+800BDD58	D_800BDD58	bss	src/game/tu_0A450	conflict	src/game/mojo src/game/tu_272F0 src/game/tu_56610
+800BDD5C	D_800BDD5C	bss	src/game/tu_0A450	conflict	src/game/ares src/game/audio src/game/level src/game/save src/game/tu_304C0 src/game/tu_525B0 src/game/tu_54760 src/game/tu_56610 src/game/tu_84A90 src/game/tu_85C10
+800BDD7C	D_800BDD7C	bss	src/game/tu_0A450	ref	src/game/tu_0A450
+800BDDB0	D_800BDDB0	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_19450 src/game/tu_272F0
+800BDDB8	D_800BDDB8	bss	src/game/tu_0A450	conflict	src/game/camera src/game/save src/game/tu_19450
+800BDDBC	D_800BDDBC	bss	src/game/tu_0A450	conflict	src/game/camera src/game/save src/game/tu_19450
+800BDDC0	D_800BDDC0	bss	src/game/tu_0A450	conflict	src/game/camera src/game/save src/game/tu_19450
+800BDDC4	D_800BDDC4	bss	src/game/tu_0A450	conflict	src/game/dialog src/game/tu_272F0
+800BDDC8	D_800BDDC8	bss	src/game/tu_0A450	ref	src/game/dialog src/game/tu_0A450 src/game/tu_19450 src/game/tu_272F0
+800BDDCC	D_800BDDCC	bss	src/game/tu_0A450	conflict	src/game/camera src/game/save src/game/tu_19450
+800BDDD0	D_800BDDD0	bss	src/game/tu_0A450	ref	src/game/camera src/game/fade src/game/level src/game/pause src/game/tu_0A450 src/game/tu_19450 src/game/tu_272F0 src/game/tu_66C50 src/game/tu_6BA50 src/game/tu_72FD0
+800BDDD4	D_800BDDD4	bss	src/game/tu_0A450	conflict	src/game/camera src/game/save src/game/tu_19450
+800BDDD8	D_800BDDD8	bss	src/game/tu_0A450	conflict	src/game/camera src/game/save src/game/tu_19450
+800BDDDC	D_800BDDDC	bss	src/game/tu_0A450	conflict	src/game/camera src/game/save src/game/tu_19450
+800BDE08	D_800BDE08	bss	src/game/tu_0A450	ref	src/game/dialog src/game/level src/game/pause src/game/tu_0A450 src/game/tu_13540 src/game/tu_19450 src/game/tu_1DEA0 src/game/tu_272F0 src/game/tu_304C0 src/game/tu_3E260 src/game/tu_56610 src/game/tu_66C50 src/game/tu_6BA50 src/game/tu_72FD0 src/game/tu_7A8B0 src/game/tu_84A90
+800BDE0C	D_800BDE0C	bss	src/game/tu_0A450	conflict	src/game/level src/game/tu_272F0
+800BDE0F	D_800BDE0F	bss	src/game/tu_0A450	conflict	src/game/tu_272F0
+800BDE10	D_800BDE10	bss	src/game/tu_0A450	ref	src/game/pause src/game/tu_0A450 src/game/tu_18AA0
+800BDE14	D_800BDE14	bss	src/game/tu_0A450	conflict	src/game/level src/game/tu_272F0
+800BDE17	D_800BDE17	bss	src/game/tu_0A450	conflict	src/game/tu_272F0
+800BDE28	D_800BDE28	bss	src/game/tu_0A450	ref	src/game/camera src/game/mojo src/game/tu_0A450 src/game/tu_66C50 src/game/tu_6BA50 src/game/tu_72FD0
+800BDE50	D_800BDE50	bss	src/game/tu_0A450	conflict	src/game/collision src/game/tu_66C50 src/game/tu_6BA50 src/game/tu_72FD0
+800BDE54	D_800BDE54	bss	src/game/tu_0A450	ref	src/game/mojo src/game/tu_0A450 src/game/tu_272F0
+800BDE58	D_800BDE58	bss	src/game/tu_0A450	conflict	src/game/dialog src/game/level src/game/save src/game/tu_272F0
+800BDE5C	D_800BDE5C	bss	src/game/tu_0A450	conflict	src/game/level src/game/tu_272F0
+800BDE5F	D_800BDE5F	bss	src/game/tu_0A450	conflict	src/game/tu_272F0
+800BDE60	D_800BDE60	bss	src/game/tu_0A450	conflict	src/game/level src/game/tu_7A8B0
+800BDE9C	D_800BDE9C	bss	src/game/tu_0A450	conflict	src/game/level src/game/tu_19450 src/game/tu_272F0
+800BDEA0	D_800BDEA0	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_272F0 src/game/tu_72FD0
+800BDEA4	D_800BDEA4	bss	src/game/tu_0A450	ref	src/game/camera src/game/mojo src/game/tu_0A450 src/game/tu_66C50 src/game/tu_6BA50 src/game/tu_72FD0
+800BDEA8	D_800BDEA8	bss	src/game/tu_0A450	conflict	src/game/matrix src/game/tu_13540 src/game/tu_3E260
+800C7EA8	D_800C7EA8	bss	src/game/tu_0A450	ref	src/game/tu_0A450
+800C7EAC	D_800C7EAC	bss	src/game/tu_0A450	ref	src/game/tu_0A450
+800C7EB0	D_800C7EB0	bss	src/game/tu_0A450	ref	src/game/tu_0A450
+800C7EB4	D_800C7EB4	bss	src/game/tu_0A450	conflict	src/game/camera src/game/save src/game/tu_19450
+800C7EB8	D_800C7EB8	bss	src/game/tu_0A450	ref	src/game/tu_0A450
+800C7EBC	D_800C7EBC	bss	src/game/tu_0A450	ref	src/game/tu_0A450
+800C7EC0	D_800C7EC0	bss	src/game/tu_0A450	ref	src/game/tu_0A450
+800C7EC8	D_800C7EC8	bss	src/game/tu_0A450	ref	src/game/collision src/game/tu_0A450 src/game/tu_66C50 src/game/tu_6BA50
+800C7ECC	D_800C7ECC	bss	src/game/tu_0A450	ref	src/game/collision src/game/tu_0A450 src/game/tu_66C50 src/game/tu_6BA50
+800C7ED0	D_800C7ED0	bss	src/game/tu_0A450	ref	src/game/collision src/game/tu_0A450 src/game/tu_66C50 src/game/tu_6BA50
+800C7ED8	D_800C7ED8	bss	src/game/tu_0A450	conflict	src/game/mojo src/game/tu_13540 src/game/tu_18AA0 src/game/tu_3E260
+800C7FA0	D_800C7FA0	bss	src/game/tu_0A450	ref	src/game/audio src/game/level src/game/save src/game/tu_0A450 src/game/tu_66C50 src/game/tu_6BA50 src/game/tu_72FD0
+800C7FA8	D_800C7FA8	bss	src/game/tu_0A450	ref	src/game/ares src/game/npc src/game/tu_0A450
+800C8128	D_800C8128	bss	src/game/tu_0A450	conflict	src/game/audio src/game/tu_19450
+800C8130	D_800C8130	bss	src/game/tu_0A450	conflict	src/game/tu_3E260
+800C8170	D_800C8170	bss	src/game/tu_0A450	conflict	src/game/camera src/game/tu_19450 src/game/tu_56610 src/game/tu_72FD0
+800C8174	D_800C8174	bss	src/game/tu_0A450	ref	src/game/camera src/game/tu_0A450 src/game/tu_272F0
+800C8178	D_800C8178	bss	src/game/tu_0A450	conflict	src/game/level src/game/tu_19450 src/game/tu_272F0
+800C817C	D_800C817C	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_66C50 src/game/tu_6BA50 src/game/tu_72FD0
+800C8180	D_800C8180	bss	src/game/tu_0A450	conflict	src/game/tu_7A8B0
+800C8184	D_800C8184	bss	src/game/tu_0A450	conflict	src/game/tu_7A8B0
+800C8188	D_800C8188	bss	src/game/tu_0A450	conflict	src/game/tu_7A8B0
+800C818C	D_800C818C	bss	src/game/tu_0A450	ref	src/game/ares src/game/minotaur src/game/tu_0A450 src/game/tu_304C0 src/game/tu_3E260 src/game/tu_4A0E0 src/game/tu_525B0 src/game/tu_54760 src/game/tu_56610 src/game/tu_66C50 src/game/tu_6BA50 src/game/tu_72FD0 src/game/tu_7A8B0 src/game/tu_84A90 src/game/tu_85C10
+800C8190	D_800C8190	bss	src/game/tu_0A450	conflict	src/game/level src/game/tu_13540 src/game/tu_19450 src/game/tu_1DEA0 src/game/tu_272F0
+800C8194	D_800C8194	bss	src/game/tu_0A450	conflict	src/game/camera src/game/save src/game/tu_19450
+800C8198	D_800C8198	bss	src/game/tu_0A450	conflict	src/game/tu_3E260
+800C81A0	D_800C81A0	bss	src/game/tu_0A450	conflict	src/game/tu_272F0 src/game/tu_7A8B0
+800C81A4	D_800C81A4	bss	src/game/tu_0A450	conflict	src/game/tu_272F0 src/game/tu_7A8B0
+800C81A8	D_800C81A8	bss	src/game/tu_0A450	conflict	src/game/tu_272F0 src/game/tu_7A8B0
+800C81AC	D_800C81AC	bss	src/game/tu_0A450	conflict	src/game/braxis src/game/tu_3E260
+800C81B0	D_800C81B0	bss	src/game/tu_0A450	ref	src/game/dialog src/game/tu_0A450
+800C81C0	D_800C81C0	bss	src/game/memory	ref	src/game/memory
+800C81C4	D_800C81C4	bss	src/game/memory	ref	src/game/memory
+800C81C8	D_800C81C8	bss	src/game/memory	ref	src/game/memory src/game/tu_13540 src/game/tu_1FCA0
+800C81D0	D_800C81D0	bss	src/game/memory	conflict	src/game/tu_13540 src/game/tu_1FCA0
+800C81D2	D_800C81D2	bss	src/game/memory	conflict	src/game/tu_13540 src/game/tu_1FCA0
+800C81D4	D_800C81D4	bss	src/game/memory	conflict	src/game/tu_13540 src/game/tu_1FCA0
+800C81D8	D_800C81D8	bss	src/game/memory	conflict	src/game/tu_13540 src/game/tu_1FCA0
+800C81DA	D_800C81DA	bss	src/game/memory	conflict	src/game/tu_13540 src/game/tu_1FCA0
+800C81DC	D_800C81DC	bss	src/game/memory	conflict	src/game/tu_13540 src/game/tu_1FCA0
+800C81DD	D_800C81DD	bss	src/game/memory	conflict	src/game/tu_13540 src/game/tu_1FCA0
+800C81DE	D_800C81DE	bss	src/game/memory	conflict	src/game/tu_13540 src/game/tu_1FCA0
+800C81DF	D_800C81DF	bss	src/game/memory	conflict	src/game/tu_13540 src/game/tu_1FCA0
+800CC1D0	D_800CC1D0	bss	src/game/memory	ref	src/game/memory src/game/tu_19450
+800CC1D4	D_800CC1D4	bss	src/game/memory	ref	src/game/memory
+800CC1E0	D_800CC1E0	bss	src/game/memory	ref	src/game/memory src/game/tu_19450
+800CC1E4	D_800CC1E4	bss	src/game/memory	ref	src/game/memory
+800CC1E8	D_800CC1E8	bss	src/game/memory	ref	src/game/memory src/game/tu_13540 src/game/tu_1FCA0
+800CC1EC	D_800CC1EC	bss	src/game/memory	ref	src/game/memory
+800CC1F0	D_800CC1F0	bss	src/game/memory	ref	src/game/memory
+800CC1F4	D_800CC1F4	bss	src/game/memory	ref	src/game/memory
+800CCB70	D_800CCB70	bss	src/game/memory	ref	src/game/memory
+800CCB74	D_800CCB74	bss	src/game/memory	ref	src/game/memory
+800CCB78	D_800CCB78	bss	src/game/memory	ref	src/game/memory
+800CD990	D_800CD990	bss	src/game/tu_13540	ref	src/game/tu_13540
+800CD994	D_800CD994	bss	src/game/tu_13540	ref	src/game/tu_13540
+800CD998	D_800CD998	bss	src/game/tu_13540	ref	src/game/tu_13540
+800CD9A8	D_800CD9A8	bss	src/game/tu_13540	ref	src/game/tu_13540
+800CD9A9	D_800CD9A9	bss	src/game/tu_13540	ref	src/game/tu_13540
+800CD9AA	D_800CD9AA	bss	src/game/tu_13540	ref	src/game/tu_13540
+800CD9AC	D_800CD9AC	bss	src/game/tu_13540	ref	src/game/tu_13540
+800CD9AD	D_800CD9AD	bss	src/game/tu_13540	ref	src/game/tu_13540
+800CD9AE	D_800CD9AE	bss	src/game/tu_13540	ref	src/game/tu_13540
+800CD9B0	D_800CD9B0	bss	src/game/tu_13540	ref	src/game/tu_13540
+800CD9B4	D_800CD9B4	bss	src/game/tu_13540	ref	src/game/tu_13540
+800CD9B8	D_800CD9B8	bss	src/game/tu_13540	ref	src/game/tu_13540
+800CDBD0	D_800CDBD0	bss	src/game/tu_18AA0	ref	src/game/tu_18AA0
+800CDBD8	D_800CDBD8	bss	src/game/tu_18AA0	inside	
+800EB860	D_800EB860	bss	src/game/tu_18AA0	inside	
+800EB9F8	D_800EB9F8	bss	src/game/tu_18AA0	ref	src/game/tu_18AA0
+800EBA00	D_800EBA00	bss	src/game/tu_19450	ref	src/game/tu_19450
+800ECBB0	D_800ECBB0	bss	src/game/tu_19450	ref	src/game/tu_19450
+800EED60	D_800EED60	bss	src/game/tu_19450	ref	src/game/tu_19450
+800EED80	D_800EED80	bss	src/game/tu_19450	ref	src/game/tu_19450
+800EEDA0	D_800EEDA0	bss	src/game/tu_19450	ref	src/game/tu_19450
+800EF350	D_800EF350	bss	src/game/tu_19450	ref	src/game/tu_19450
+800EF368	D_800EF368	bss	src/game/tu_19450	ref	src/game/tu_19450
+800F0388	D_800F0388	bss	src/game/tu_19450	ref	src/game/tu_19450
+800F0390	D_800F0390	bss	src/game/tu_19450	ref	src/game/audio src/game/tu_19450
+800F0A10	D_800F0A10	bss	src/game/tu_19450	ref	src/game/tu_19450
+800F0A18	D_800F0A18	bss	src/game/tu_19450	conflict	src/game/tu_7A5D0
+800F0E18	D_800F0E18	bss	src/game/tu_19450	ref	src/game/tu_19450
+800F0E1C	D_800F0E1C	bss	src/game/tu_19450	ref	src/game/tu_19450
+800F0E20	D_800F0E20	bss	src/game/tu_19450	ref	src/game/tu_19450
+800F0E24	D_800F0E24	bss	src/game/tu_19450	ref	src/game/tu_19450
+800F0E28	D_800F0E28	bss	src/game/tu_19450	ref	src/game/tu_19450
+800F0E30	D_800F0E30	bss	src/game/tu_19450	ref	src/game/audio src/game/tu_19450
+800F0E48	D_800F0E48	bss	src/game/tu_19450	ref	src/game/tu_19450
+800F0E4C	D_800F0E4C	bss	src/game/tu_19450	ref	src/game/tu_19450
+800F0E50	D_800F0E50	bss	src/game/tu_19450	conflict	src/game/tu_7A5D0
+800F1A80	D_800F1A80	bss	src/game/tu_19450	ref	src/game/fade src/game/matrix src/game/ska src/game/tu_13540 src/game/tu_17620 src/game/tu_19450 src/game/tu_1FCA0 src/game/tu_23C40 src/game/tu_25AE0 src/game/tu_272F0 src/game/tu_3E260 src/game/tu_7A8B0
+800F1A98	D_800F1A98	bss	src/game/tu_19450	ref	src/game/tu_19450
+800F1D78	D_800F1D78	bss	src/game/tu_19450	ref	src/game/tu_19450
+800F1D84	D_800F1D84	bss	src/game/tu_19450	ref	src/game/tu_19450
+800F1D90	D_800F1D90	bss	src/game/tu_19450	ref	src/game/tu_19450
+800F1DB8	D_800F1DB8	bss	src/game/tu_19450	ref	src/game/tu_19450
+800F1DC0	D_800F1DC0	bss	src/game/tu_19450	ref	src/game/tu_19450
+800F1E70	D_800F1E70	bss	src/game/tu_19450	ref	src/game/tu_19450 src/game/tu_7A5D0
+800F1E74	D_800F1E74	bss	src/game/tu_19450	ref	src/game/tu_19450
+800F1E78	D_800F1E78	bss	src/game/tu_19450	ref	src/game/tu_19450
+800F1E80	D_800F1E80	bss	src/game/tu_19450	ref	src/game/tu_19450
+800F1E90	D_800F1E90	bss	src/game/tu_19450	ref	src/game/tu_19450
+800F1E94	D_800F1E94	bss	src/game/tu_19450	ref	src/game/tu_19450
+800F1E98	D_800F1E98	bss	src/game/tu_19450	ref	src/game/tu_19450
+800F1E9C	D_800F1E9C	bss	src/game/tu_19450	ref	src/game/tu_19450
+800F1EA0	D_800F1EA0	bss	src/game/tu_19450	ref	src/game/tu_19450
+800F1EA4	D_800F1EA4	bss	src/game/tu_19450	ref	src/game/tu_19450
+800F1EA8	D_800F1EA8	bss	src/game/tu_19450	ref	src/game/tu_19450
+800F1EAC	D_800F1EAC	bss	src/game/tu_19450	ref	src/game/tu_19450
+800F1EB0	D_800F1EB0	bss	src/game/tu_19450	ref	src/game/tu_19450
+800F1EB4	D_800F1EB4	bss	src/game/tu_19450	ref	src/game/tu_19450
+800F1EB8	D_800F1EB8	bss	src/game/tu_19450	ref	src/game/tu_19450
+800F1EC0	D_800F1EC0	bss	src/game/tu_19450	ref	src/game/tu_19450
+800F1EC4	D_800F1EC4	bss	src/game/tu_19450	ref	src/game/tu_19450
+800F1EC8	D_800F1EC8	bss	src/game/tu_19450	ref	src/game/tu_19450
+800F2EE8	D_800F2EE8	bss	src/game/tu_19450	ref	src/game/tu_19450
+800F2EEC	D_800F2EEC	bss	src/game/tu_19450	ref	src/game/tu_19450 src/game/tu_27150
+800F2F10	D_800F2F10	bss	src/game/resource	ref	src/game/collision src/game/geometry src/game/resource src/game/tu_0A450 src/game/tu_3E260
+800F2F14	D_800F2F14	bss	src/game/resource	ref	src/game/collision src/game/resource src/game/tu_3E260
+800F2F18	D_800F2F18	bss	src/game/resource	ref	src/game/collision src/game/geometry src/game/resource src/game/tu_0A450 src/game/tu_3E260
+800F3ED0	D_800F3ED0	bss	src/game/resource	conflict	boot/entry
+800F4BE8	D_800F4BE8	bss	src/game/resource	ref	src/game/collision src/game/geometry src/game/resource src/game/tu_0A450 src/game/tu_3E260
+800F4BEC	D_800F4BEC	bss	src/game/resource	ref	src/game/collision src/game/resource src/game/tu_0A450 src/game/tu_3E260
+800F4BF0	D_800F4BF0	bss	src/game/resource	ref	src/game/collision src/game/geometry src/game/resource src/game/tu_0A450 src/game/tu_3E260
+800F6F00	D_800F6F00	bss	src/game/resource	ref	src/game/collision src/game/geometry src/game/resource src/game/ska
+800F789C	D_800F789C	bss	src/game/resource	ref	src/game/resource
+800F78A0	D_800F78A0	bss	src/game/resource	ref	src/game/geometry src/game/resource src/game/tu_3E260
+800F8240	D_800F8240	bss	src/game/resource	ref	src/game/geometry src/game/resource
+800F8BE0	D_800F8BE0	bss	src/game/resource	ref	src/game/resource
+800F9590	D_800F9590	bss	src/game/resource	ref	src/game/resource
+800F95A0	D_800F95A0	bss	src/game/resource	ref	src/game/resource
+800F95A4	D_800F95A4	bss	src/game/resource	conflict	src/game/tu_3E260
+800F95B0	D_800F95B0	bss	src/game/resource	ref	src/game/collision src/game/geometry src/game/resource src/game/ska src/game/tu_3E260
+800F9F50	D_800F9F50	bss	src/game/resource	ref	src/game/resource src/game/tu_3E260 src/game/tu_7A8B0
+800FA8F0	D_800FA8F0	bss	src/game/resource	ref	src/game/resource
+800FA8F4	D_800FA8F4	bss	src/game/resource	ref	src/game/resource
+800FA8F8	D_800FA8F8	bss	src/game/resource	ref	src/game/resource
+80101180	D_80101180	bss	src/game/tu_1D580	ref	src/game/tu_1D580
+80101184	D_80101184	bss	src/game/tu_1D580	ref	src/game/tu_1D580
+80101188	D_80101188	bss	src/game/tu_1D580	ref	src/game/tu_1D580
+8010118C	D_8010118C	bss	src/game/tu_1D580	ref	src/game/tu_1D580
+80101190	D_80101190	bss	src/game/tu_1DB90	ref	src/game/tu_1DB90
+80101194	D_80101194	bss	src/game/tu_1DB90	ref	src/game/tu_1DB90
+801011A0	D_801011A0	bss	src/game/tu_1DEA0	ref	src/game/tu_1DEA0
+801011B0	D_801011B0	bss	src/game/tu_1DEA0	ref	src/game/tu_1DEA0
+80103360	D_80103360	bss	src/game/tu_1DEA0	ref	src/game/tu_1DEA0
+80103370	D_80103370	bss	src/game/tu_1DEA0	ref	src/game/tu_1DEA0
+80103380	D_80103380	bss	src/game/tu_1DEA0	ref	src/game/camera src/game/level src/game/pause src/game/save src/game/tu_1DEA0 src/game/tu_66C50 src/game/tu_6BA50 src/game/tu_72FD0
+80103390	D_80103390	bss	src/game/tu_1DEA0	ref	src/game/tu_1DEA0
+80103398	D_80103398	bss	src/game/tu_1DEA0	ref	src/game/tu_1DEA0
+801033B0	D_801033B0	bss	src/game/tu_1DEA0	ref	src/game/tu_1DEA0
+801033C0	D_801033C0	bss	src/game/tu_1DEA0	ref	src/game/dialog src/game/level src/game/pause src/game/save src/game/tu_0A450 src/game/tu_19450 src/game/tu_1DEA0 src/game/tu_66480 src/game/tu_66C50 src/game/tu_6BA50 src/game/tu_72FD0
+801033D0	D_801033D0	bss	src/game/tu_1DEA0	ref	src/game/tu_1DEA0
+801034D0	D_801034D0	bss	src/game/tu_1DEA0	ref	src/game/save src/game/tu_1DEA0
+80103510	D_80103510	bss	src/game/tu_1DEA0	ref	src/game/tu_1DEA0
+80103518	D_80103518	bss	src/game/tu_1DEA0	ref	src/game/tu_1DEA0
+80103530	D_80103530	bss	src/game/tu_1DEA0	ref	src/game/tu_1DEA0
+801036D0	D_801036D0	bss	src/game/tu_1DEA0	ref	src/game/camera src/game/level src/game/pause src/game/save src/game/tu_0A450 src/game/tu_1DEA0 src/game/tu_66C50 src/game/tu_6BA50 src/game/tu_72FD0
+801036E0	D_801036E0	bss	src/game/tu_1DEA0	ref	src/game/camera src/game/dialog src/game/level src/game/pause src/game/save src/game/tu_0A450 src/game/tu_1DEA0 src/game/tu_66C50 src/game/tu_6BA50 src/game/tu_72FD0
+801036F0	D_801036F0	bss	src/game/tu_1DEA0	ref	src/game/save src/game/tu_1DEA0
+801036F4	D_801036F4	bss	src/game/tu_1DEA0	ref	src/game/tu_1DEA0
+801036F8	D_801036F8	bss	src/game/tu_1DEA0	ref	src/game/tu_1DEA0
+801036FA	D_801036FA	bss	src/game/tu_1DEA0	conflict	src/game/save
+801036FE	D_801036FE	bss	src/game/tu_1DEA0	ref	src/game/save src/game/tu_1DEA0
+801038F0	D_801038F0	bss	src/game/tu_1DEA0	ref	src/game/tu_1DEA0
+801038F4	D_801038F4	bss	src/game/tu_1DEA0	ref	src/game/tu_1DEA0
+801038FC	D_801038FC	bss	src/game/tu_1DEA0	ref	src/game/tu_1DEA0
+80103900	D_80103900	bss	src/game/tu_1DEA0	ref	src/game/tu_1DEA0
+80103918	D_80103918	bss	src/game/tu_1DEA0	ref	src/game/tu_1DEA0 src/game/tu_26130
+80103928	D_80103928	bss	src/game/tu_1DEA0	ref	src/game/tu_1DEA0
+8010392A	D_8010392A	bss	src/game/tu_1DEA0	ref	src/game/tu_1DEA0
+8010392B	D_8010392B	bss	src/game/tu_1DEA0	ref	src/game/tu_1DEA0
+80103940	D_80103940	bss	src/game/tu_1FCA0	ref	src/game/tu_1FCA0
+80103944	D_80103944	bss	src/game/tu_1FCA0	ref	src/game/tu_1FCA0
+80103948	D_80103948	bss	src/game/tu_1FCA0	ref	src/game/tu_1FCA0
+8010394C	D_8010394C	bss	src/game/tu_1FCA0	ref	src/game/tu_1FCA0
+80103950	D_80103950	bss	src/game/tu_1FCA0	ref	src/game/tu_1FCA0
+80103954	D_80103954	bss	src/game/tu_1FCA0	ref	src/game/tu_1FCA0
+80103958	D_80103958	bss	src/game/tu_1FCA0	ref	src/game/tu_1FCA0
+80103960	D_80103960	bss	src/game/tu_1FCA0	ref	src/game/tu_1FCA0
+80103A60	D_80103A60	bss	src/game/tu_1FCA0	ref	src/game/tu_1FCA0
+80103A64	D_80103A64	bss	src/game/tu_1FCA0	ref	src/game/tu_1FCA0
+80103A68	D_80103A68	bss	src/game/tu_1FCA0	ref	src/game/tu_1FCA0
+80103A70	D_80103A70	bss	src/game/audio	edge	
+80103A74	D_80103A74	bss	src/game/audio	ref	src/game/audio
+80103A78	D_80103A78	bss	src/game/audio	ref	src/game/audio
+80103A7C	D_80103A7C	bss	src/game/audio	ref	src/game/audio
+80103A80	D_80103A80	bss	src/game/audio	ref	src/game/audio
+80103A84	D_80103A84	bss	src/game/audio	ref	src/game/audio
+80103A88	D_80103A88	bss	src/game/audio	ref	src/game/audio
+80103A90	D_80103A90	bss	src/game/audio	ref	src/game/audio
+80104440	D_80104440	bss	src/game/audio	ref	src/game/audio
+80104444	D_80104444	bss	src/game/audio	ref	src/game/audio
+801044C0	D_801044C0	bss	src/game/audio	ref	src/game/audio
+801044C4	D_801044C4	bss	src/game/audio	ref	src/game/audio
+801044C8	D_801044C8	bss	src/game/audio	ref	src/game/audio
+801044D0	D_801044D0	bss	src/game/audio	ref	src/game/audio
+801044E0	D_801044E0	bss	src/game/audio	ref	src/game/audio
+80104500	D_80104500	bss	src/game/audio	ref	src/game/audio
+80104520	D_80104520	bss	src/game/audio	ref	src/game/audio
+80104530	D_80104530	bss	src/game/audio	ref	src/game/audio
+80104540	D_80104540	bss	src/game/audio	ref	src/game/audio
+80105510	D_80105510	bss	src/game/audio	ref	src/game/audio
+80106578	D_80106578	bss	src/game/audio	ref	src/game/audio
+80107008	D_80107008	bss	src/game/audio	ref	src/game/audio
+8010D4D0	D_8010D4D0	bss	src/game/audio	ref	src/game/audio
+801137A8	D_801137A8	bss	src/game/audio	ref	src/game/audio
+80117628	D_80117628	bss	src/game/audio	ref	src/game/audio
+8011BED0	D_8011BED0	bss	src/game/audio	ref	src/game/audio
+8013BEF0	D_8013BEF0	bss	src/game/audio	ref	src/game/audio
+8013BF08	D_8013BF08	bss	src/game/audio	ref	src/game/audio
+80145378	D_80145378	bss	src/game/audio	ref	src/game/audio
+801453D0	D_801453D0	bss	src/game/tu_26130	ref	src/game/tu_26130
+80145D80	D_80145D80	bss	src/game/tu_26130	ref	src/game/tu_26130
+80145D84	D_80145D84	bss	src/game/tu_26130	ref	src/game/tu_26130
+80145DA0	D_80145DA0	bss	src/game/tu_26130	ref	src/game/tu_26130
+80145DA4	D_80145DA4	bss	src/game/tu_26130	ref	src/game/tu_26130
+80145DA8	D_80145DA8	bss	src/game/tu_26130	ref	src/game/tu_26130
+80145DAC	D_80145DAC	bss	src/game/tu_26130	ref	src/game/tu_26130
+80145DB0	D_80145DB0	bss	src/game/tu_26130	ref	src/game/tu_26130
+80145DB8	D_80145DB8	bss	src/game/tu_26130	ref	src/game/tu_26130
+80145DC8	D_80145DC8	bss	src/game/tu_26130	ref	src/game/tu_26130
+80145DE8	D_80145DE8	bss	src/game/tu_26130	ref	src/game/tu_26130
+80145E40	D_80145E40	bss	src/game/fade	ref	src/game/fade
+80145E80	D_80145E80	bss	src/game/tu_27EE0	edge	
+80145E88	D_80145E88	bss	src/game/tu_27EE0	ref	src/game/tu_27EE0
+80145EEC	D_80145EEC	bss	src/game/tu_27EE0	conflict	src/game/tu_0A450
+80145F10	D_80145F10	bss	src/game/camera	ref	src/game/camera
+80145F14	D_80145F14	bss	src/game/camera	ref	src/game/camera
+80145F18	D_80145F18	bss	src/game/camera	ref	src/game/camera
+80145F70	D_80145F70	bss	src/game/camera	conflict	src/game/dialog src/game/tu_6BA50
+80145F74	D_80145F74	bss	src/game/camera	conflict	src/game/tu_66C50
+80145F78	D_80145F78	bss	src/game/camera	conflict	src/game/npc
+80145F7C	D_80145F7C	bss	src/game/camera	conflict	src/game/npc
+80145F80	D_80145F80	bss	src/game/camera	conflict	src/game/npc
+80145F84	D_80145F84	bss	src/game/camera	conflict	src/game/npc
+80145F88	D_80145F88	bss	src/game/camera	conflict	src/game/npc
+80145F8C	D_80145F8C	bss	src/game/camera	conflict	src/game/npc
+80145F90	D_80145F90	bss	src/game/camera	conflict	src/game/tu_4A0E0
+80145F94	D_80145F94	bss	src/game/camera	conflict	src/game/npc
+80145F98	D_80145F98	bss	src/game/camera	conflict	src/game/tu_56610
+80145F9C	D_80145F9C	bss	src/game/camera	conflict	src/game/tu_72FD0
+80145FA0	D_80145FA0	bss	src/game/camera	conflict	src/game/ares
+80145FA4	D_80145FA4	bss	src/game/camera	conflict	src/game/npc
+80145FA8	D_80145FA8	bss	src/game/camera	conflict	src/game/npc
+80145FAC	D_80145FAC	bss	src/game/camera	conflict	src/game/npc
+80145FB0	D_80145FB0	bss	src/game/camera	conflict	src/game/npc
+80145FB4	D_80145FB4	bss	src/game/camera	conflict	src/game/npc
+80145FB8	D_80145FB8	bss	src/game/camera	conflict	src/game/npc
+80145FC0	D_80145FC0	bss	src/game/camera	ref	src/game/camera
+80145FC4	D_80145FC4	bss	src/game/camera	ref	src/game/camera
+80145FC8	D_80145FC8	bss	src/game/camera	ref	src/game/camera
+80145FCC	D_80145FCC	bss	src/game/camera	ref	src/game/camera
+80145FD0	D_80145FD0	bss	src/game/camera	ref	src/game/camera
+80146030	D_80146030	bss	src/game/collision	edge	
+80146038	D_80146038	bss	src/game/collision	ref	src/game/collision
+80146050	D_80146050	bss	src/game/collision	ref	src/game/collision
+80146060	D_80146060	bss	src/game/tu_304C0	ref	src/game/tu_304C0
+80146064	D_80146064	bss	src/game/tu_304C0	conflict	src/game/tu_1DEA0 src/game/tu_66C50 src/game/tu_6BA50 src/game/tu_72FD0
+80146068	D_80146068	bss	src/game/tu_304C0	conflict	src/game/tu_66C50 src/game/tu_6BA50 src/game/tu_72FD0
+8014606C	D_8014606C	bss	src/game/tu_304C0	conflict	src/game/tu_66480 src/game/tu_66C50 src/game/tu_6BA50 src/game/tu_72FD0
+80146070	D_80146070	bss	src/game/tu_304C0	conflict	src/game/tu_0A450 src/game/tu_66C50 src/game/tu_6BA50 src/game/tu_72FD0
+80146074	D_80146074	bss	src/game/tu_304C0	conflict	src/game/tu_66C50 src/game/tu_6BA50 src/game/tu_72FD0
+80146078	D_80146078	bss	src/game/tu_304C0	ref	src/game/tu_304C0 src/game/tu_72FD0
+8014607C	D_8014607C	bss	src/game/tu_304C0	ref	src/game/tu_304C0 src/game/tu_72FD0
+801460C8	D_801460C8	bss	src/game/tu_304C0	ref	src/game/tu_304C0 src/game/tu_66C50 src/game/tu_6BA50
+801460CC	D_801460CC	bss	src/game/tu_304C0	conflict	src/game/tu_66C50 src/game/tu_6BA50 src/game/tu_72FD0
+801460D0	D_801460D0	bss	src/game/tu_304C0	conflict	src/game/camera src/game/tu_66C50 src/game/tu_6BA50 src/game/tu_72FD0
+801460D4	D_801460D4	bss	src/game/tu_304C0	conflict	src/game/tu_0A450 src/game/tu_6BA50
+801460D8	D_801460D8	bss	src/game/tu_304C0	conflict	src/game/tu_66C50 src/game/tu_6BA50 src/game/tu_72FD0
+801460DC	D_801460DC	bss	src/game/tu_304C0	conflict	src/game/tu_66C50 src/game/tu_6BA50 src/game/tu_72FD0
+801460E0	D_801460E0	bss	src/game/tu_304C0	ref	src/game/tu_304C0
+801460E4	D_801460E4	bss	src/game/tu_304C0	ref	src/game/tu_0A450 src/game/tu_304C0 src/game/tu_6BA50
+801460E8	D_801460E8	bss	src/game/tu_304C0	ref	src/game/tu_0A450 src/game/tu_304C0 src/game/tu_66C50 src/game/tu_6BA50 src/game/tu_72FD0
+801460EC	D_801460EC	bss	src/game/tu_304C0	conflict	src/game/tu_66C50 src/game/tu_6BA50 src/game/tu_72FD0
+801460F0	D_801460F0	bss	src/game/level	conflict	src/game/tu_0A450 src/game/tu_66C50 src/game/tu_6BA50 src/game/tu_72FD0
+801460F8	D_801460F8	bss	src/game/level	conflict	src/game/tu_66C50 src/game/tu_6BA50
+801460FC	D_801460FC	bss	src/game/level	conflict	src/game/tu_66C50 src/game/tu_6BA50
+80146100	D_80146100	bss	src/game/level	conflict	src/game/tu_0A450 src/game/tu_72FD0
+80146104	D_80146104	bss	src/game/level	conflict	src/game/tu_66C50 src/game/tu_6BA50 src/game/tu_72FD0
+80146110	D_80146110	bss	src/game/level	ref	src/game/level
+80146118	D_80146118	bss	src/game/level	ref	src/game/level
+80146180	D_80146180	bss	src/game/ska	ref	src/game/ska
+80146190	D_80146190	bss	src/game/ska	ref	src/game/ska
+80146192	D_80146192	bss	src/game/ska	ref	src/game/ska
+80146194	D_80146194	bss	src/game/ska	ref	src/game/ska
+80146196	D_80146196	bss	src/game/ska	ref	src/game/ska
+80146198	D_80146198	bss	src/game/ska	ref	src/game/ska
+8014619A	D_8014619A	bss	src/game/ska	ref	src/game/ska
+8014619C	D_8014619C	bss	src/game/ska	ref	src/game/ska
+8014619D	D_8014619D	bss	src/game/ska	ref	src/game/ska
+8014619E	D_8014619E	bss	src/game/ska	ref	src/game/ska
+8014619F	D_8014619F	bss	src/game/ska	ref	src/game/ska
+80146550	D_80146550	bss	src/game/tu_46700	ref	src/game/tu_46700
+80146560	D_80146560	bss	src/game/minotaur	ref	src/game/minotaur
+80146570	D_80146570	bss	src/game/ares	ref	src/game/ares
+80146574	D_80146574	bss	src/game/ares	ref	src/game/ares
+80146580	D_80146580	bss	src/game/tu_56610	ref	src/game/tu_56610
+80146584	D_80146584	bss	src/game/tu_56610	ref	src/game/tu_56610
+80146588	D_80146588	bss	src/game/tu_56610	ref	src/game/tu_56610
+8014658C	D_8014658C	bss	src/game/tu_56610	ref	src/game/tu_56610
+80146590	D_80146590	bss	src/game/tu_56610	ref	src/game/tu_56610
+801465A0	D_801465A0	bss	src/game/npc	ref	src/game/npc
+801465A4	D_801465A4	bss	src/game/npc	ref	src/game/npc
+801465A8	D_801465A8	bss	src/game/npc	ref	src/game/npc
+801465B0	D_801465B0	bss	src/game/npc	ref	src/game/npc
+801465B8	D_801465B8	bss	src/game/npc	ref	src/game/npc
+801465C0	D_801465C0	bss	src/game/npc	ref	src/game/npc
+801465C4	D_801465C4	bss	src/game/npc	ref	src/game/npc
+801465CC	D_801465CC	bss	src/game/npc	ref	src/game/npc
+801465D0	D_801465D0	bss	src/game/npc	ref	src/game/npc
+801465DC	D_801465DC	bss	src/game/npc	ref	src/game/npc
+801465E8	D_801465E8	bss	src/game/npc	ref	src/game/npc
+801465F4	D_801465F4	bss	src/game/npc	ref	src/game/npc
+80146630	D_80146630	bss	src/game/npc	ref	src/game/npc
+80146634	D_80146634	bss	src/game/npc	ref	src/game/npc
+80146640	D_80146640	bss	src/game/npc	ref	src/game/npc
+8014664C	D_8014664C	bss	src/game/npc	ref	src/game/npc
+80146658	D_80146658	bss	src/game/npc	ref	src/game/npc
+801466A0	D_801466A0	bss	src/game/npc	ref	src/game/npc
+801466B0	D_801466B0	bss	src/game/geometry	ref	src/game/collision src/game/geometry src/game/ska
+801466B4	D_801466B4	bss	src/game/geometry	ref	src/game/collision src/game/geometry src/game/ska
+8014E3B0	D_8014E3B0	bss	src/game/geometry	ref	src/game/geometry
+8014E3B4	D_8014E3B4	bss	src/game/geometry	ref	src/game/geometry
+8014E3B8	D_8014E3B8	bss	src/game/geometry	ref	src/game/geometry
+8014E3BC	D_8014E3BC	bss	src/game/geometry	ref	src/game/geometry
+8014E3C0	D_8014E3C0	bss	src/game/geometry	ref	src/game/geometry
+8014E3C4	D_8014E3C4	bss	src/game/geometry	ref	src/game/geometry
+8014E3C8	D_8014E3C8	bss	src/game/geometry	ref	src/game/geometry
+8014E3CC	D_8014E3CC	bss	src/game/geometry	ref	src/game/geometry src/game/ska
+8014E3D0	D_8014E3D0	bss	src/game/geometry	ref	src/game/geometry
+8014E3D4	D_8014E3D4	bss	src/game/geometry	ref	src/game/geometry
+8014E3D8	D_8014E3D8	bss	src/game/geometry	ref	src/game/geometry
+8014E3DC	D_8014E3DC	bss	src/game/geometry	ref	src/game/geometry
+8014E3E0	D_8014E3E0	bss	src/game/geometry	ref	src/game/geometry
+8014E3E4	D_8014E3E4	bss	src/game/geometry	ref	src/game/geometry
+8014FFB0	D_8014FFB0	bss	src/game/geometry	ref	src/game/geometry
+8014FFB4	D_8014FFB4	bss	src/game/geometry	ref	src/game/geometry
+8014FFB8	D_8014FFB8	bss	src/game/geometry	ref	src/game/geometry
+8014FFC0	D_8014FFC0	bss	src/game/geometry	ref	src/game/geometry
+8014FFD0	D_8014FFD0	bss	src/game/mojo	ref	src/game/mojo
+8014FFD4	D_8014FFD4	bss	src/game/mojo	ref	src/game/mojo
+8014FFE0	D_8014FFE0	bss	src/game/mojo	ref	src/game/mojo
+801500B0	D_801500B0	bss	src/game/mojo	ref	src/game/mojo
+801500C0	D_801500C0	bss	src/game/dialog	ref	src/game/dialog
+801500C8	D_801500C8	bss	src/game/dialog	ref	src/game/dialog src/game/tu_272F0
+8015013C	D_8015013C	bss	src/game/dialog	ref	src/game/dialog
+80150140	D_80150140	bss	src/game/dialog	ref	src/game/dialog
+80150240	D_80150240	bss	src/game/dialog	ref	src/game/dialog
+80150340	D_80150340	bss	src/game/dialog	ref	src/game/dialog
+80150390	D_80150390	bss	src/game/dialog	ref	src/game/dialog
+80150674	D_80150674	bss	src/game/dialog	ref	src/game/dialog
+80150678	D_80150678	bss	src/game/dialog	ref	src/game/dialog
+801506F0	D_801506F0	bss	src/game/dialog	ref	src/game/dialog src/game/level src/game/npc src/game/save src/game/tu_19450 src/game/tu_272F0
+801506F4	D_801506F4	bss	src/game/dialog	conflict	src/game/npc src/game/tu_304C0 src/game/tu_6BA50
+801506F8	D_801506F8	bss	src/game/dialog	conflict	src/game/tu_0A450
+8015074C	D_8015074C	bss	src/game/dialog	conflict	src/game/npc
+80150750	D_80150750	bss	src/game/dialog	conflict	src/game/npc
+80150758	D_80150758	bss	src/game/dialog	ref	src/game/dialog src/game/level src/game/tu_0A450 src/game/tu_19450
+8015075C	D_8015075C	bss	src/game/dialog	conflict	src/game/level src/game/mojo src/game/tu_0A450 src/game/tu_272F0 src/game/tu_304C0 src/game/tu_4A0E0 src/game/tu_66C50
+80150760	D_80150760	bss	src/game/dialog	conflict	src/game/ares src/game/tu_0A450
+80150764	D_80150764	bss	src/game/dialog	conflict	src/game/tu_0A450
+80150768	D_80150768	bss	src/game/dialog	conflict	src/game/tu_0A450
+8015076C	D_8015076C	bss	src/game/dialog	conflict	src/game/level src/game/tu_0A450 src/game/tu_304C0
+80150774	D_80150774	bss	src/game/dialog	conflict	src/game/level
+80150778	D_80150778	bss	src/game/dialog	conflict	src/game/level
+8015077C	D_8015077C	bss	src/game/dialog	conflict	src/game/tu_0A450 src/game/tu_19450
+80150780	D_80150780	bss	src/game/dialog	conflict	src/game/tu_0A450 src/game/tu_19450
+80150784	D_80150784	bss	src/game/dialog	conflict	src/game/level src/game/tu_0A450 src/game/tu_46700
+80150788	D_80150788	bss	src/game/dialog	conflict	src/game/level src/game/tu_0A450
+8015078C	D_8015078C	bss	src/game/dialog	conflict	src/game/level src/game/save src/game/tu_19450 src/game/tu_1DEA0
+80150790	D_80150790	bss	src/game/dialog	conflict	src/game/tu_19450
+8015079C	D_8015079C	bss	src/game/dialog	conflict	src/game/level src/game/tu_19450
+801507A0	D_801507A0	bss	src/game/dialog	conflict	src/game/level
+801507A4	D_801507A4	bss	src/game/dialog	ref	src/game/dialog src/game/level src/game/tu_19450
+801507A8	D_801507A8	bss	src/game/dialog	conflict	src/game/tu_19450 src/game/tu_272F0
+801507AC	D_801507AC	bss	src/game/dialog	conflict	src/game/tu_19450 src/game/tu_272F0
+801507B0	D_801507B0	bss	src/game/dialog	conflict	src/game/tu_19450 src/game/tu_272F0
+801507B8	D_801507B8	bss	src/game/dialog	ref	src/game/dialog src/game/pause src/game/tu_0A450
+801507BC	D_801507BC	bss	src/game/dialog	conflict	src/game/npc
+801507C0	D_801507C0	bss	src/game/tu_66480	conflict	src/game/level src/game/npc
+801507C4	D_801507C4	bss	src/game/tu_66480	conflict	src/game/level
+801507C8	D_801507C8	bss	src/game/tu_66480	conflict	src/game/level src/game/tu_272F0
+801507CC	D_801507CC	bss	src/game/tu_66480	conflict	src/game/level
+80150860	D_80150860	bss	src/game/tu_66480	conflict	src/game/level src/game/save
+80150864	D_80150864	bss	src/game/tu_66480	conflict	src/game/save
+80150868	D_80150868	bss	src/game/tu_66480	conflict	src/game/save
+8015086C	D_8015086C	bss	src/game/tu_66480	conflict	src/game/save
+8015086E	D_8015086E	bss	src/game/tu_66480	conflict	src/game/save
+80150870	D_80150870	bss	src/game/tu_66480	conflict	src/game/level src/game/save src/game/tu_19450
+80150874	D_80150874	bss	src/game/tu_66480	conflict	src/game/save src/game/tu_19450
+80150878	D_80150878	bss	src/game/tu_66480	conflict	src/game/save src/game/tu_19450
+8015087C	D_8015087C	bss	src/game/tu_66480	conflict	src/game/save src/game/tu_19450
+80150880	D_80150880	bss	src/game/tu_66480	conflict	src/game/save src/game/tu_19450
+80150884	D_80150884	bss	src/game/tu_66480	conflict	src/game/save src/game/tu_19450
+80150888	D_80150888	bss	src/game/tu_66480	conflict	src/game/save src/game/tu_19450
+8015088C	D_8015088C	bss	src/game/tu_66480	conflict	src/game/save src/game/tu_19450
+80150890	D_80150890	bss	src/game/tu_66480	conflict	src/game/save src/game/tu_19450
+80150894	D_80150894	bss	src/game/tu_66480	conflict	src/game/save src/game/tu_19450
+80150898	D_80150898	bss	src/game/tu_66480	conflict	src/game/save src/game/tu_19450
+8015089C	D_8015089C	bss	src/game/tu_66480	conflict	src/game/level src/game/save
+801508A0	D_801508A0	bss	src/game/tu_66480	conflict	src/game/level src/game/save
+801508A4	D_801508A4	bss	src/game/tu_66480	conflict	src/game/save src/game/tu_19450
+80150A10	D_80150A10	bss	src/game/tu_66480	conflict	src/game/save src/game/tu_19450
+80150B80	D_80150B80	bss	src/game/tu_66480	conflict	src/game/save src/game/tu_19450
+80150D18	D_80150D18	bss	src/game/tu_66480	conflict	src/game/save src/game/tu_19450
+80150D1C	D_80150D1C	bss	src/game/tu_66480	conflict	src/game/save src/game/tu_19450
+80150D20	D_80150D20	bss	src/game/tu_66480	conflict	src/game/save src/game/tu_19450
+80150D24	D_80150D24	bss	src/game/tu_66480	conflict	src/game/save src/game/tu_19450
+80150D28	D_80150D28	bss	src/game/tu_66480	conflict	src/game/save src/game/tu_19450
+80150D2C	D_80150D2C	bss	src/game/tu_66480	conflict	src/game/save src/game/tu_19450
+80150D30	D_80150D30	bss	src/game/tu_66480	conflict	src/game/save src/game/tu_19450
+80150D34	D_80150D34	bss	src/game/tu_66480	conflict	src/game/save src/game/tu_19450
+80150D38	D_80150D38	bss	src/game/tu_66480	conflict	src/game/save src/game/tu_19450
+80150D3C	D_80150D3C	bss	src/game/tu_66480	conflict	src/game/save src/game/tu_19450
+80150D40	D_80150D40	bss	src/game/tu_66480	conflict	src/game/save src/game/tu_19450
+80150D44	D_80150D44	bss	src/game/tu_66480	conflict	src/game/save src/game/tu_19450
+80150D48	D_80150D48	bss	src/game/tu_66480	conflict	src/game/save src/game/tu_19450
+80150D4C	D_80150D4C	bss	src/game/tu_66480	conflict	src/game/save
+80150DBC	D_80150DBC	bss	src/game/tu_66480	conflict	src/game/level src/game/save
+80150DC0	D_80150DC0	bss	src/game/tu_66480	conflict	src/game/level src/game/save
+8015126C	D_8015126C	bss	src/game/tu_66480	conflict	src/game/save
+801512DC	D_801512DC	bss	src/game/tu_66480	conflict	src/game/level src/game/save
+801512E0	D_801512E0	bss	src/game/tu_66480	conflict	src/game/level src/game/save
+8015178C	D_8015178C	bss	src/game/tu_66480	conflict	src/game/save
+801517C0	D_801517C0	bss	src/game/tu_66480	inside	
+801517C4	D_801517C4	bss	src/game/tu_66480	conflict	src/game/level src/game/tu_304C0
+801517C8	D_801517C8	bss	src/game/tu_66480	ref	src/game/level src/game/mojo src/game/tu_66480
+801517CC	D_801517CC	bss	src/game/tu_66480	ref	src/game/level src/game/mojo src/game/tu_66480
+801517D0	D_801517D0	bss	src/game/tu_66480	ref	src/game/level src/game/mojo src/game/tu_66480
+801517D4	D_801517D4	bss	src/game/tu_66480	conflict	src/game/level
+801517D8	D_801517D8	bss	src/game/tu_66480	ref	src/game/mojo src/game/tu_66480
+801517DC	D_801517DC	bss	src/game/tu_66480	ref	src/game/tu_66480
+801517E0	D_801517E0	bss	src/game/tu_66480	ref	src/game/tu_66480
+801517E4	D_801517E4	bss	src/game/tu_66480	ref	src/game/tu_66480
+801517E8	D_801517E8	bss	src/game/tu_66480	ref	src/game/tu_66480
+801517EC	D_801517EC	bss	src/game/tu_66480	ref	src/game/level src/game/mojo src/game/tu_66480 src/game/tu_6BA50
+801517F0	D_801517F0	bss	src/game/tu_66480	ref	src/game/level src/game/mojo src/game/tu_66480 src/game/tu_6BA50
+801517F4	D_801517F4	bss	src/game/tu_66480	ref	src/game/mojo src/game/tu_66480
+801517F8	D_801517F8	bss	src/game/tu_66480	ref	src/game/mojo src/game/tu_66480
+801517FC	D_801517FC	bss	src/game/tu_66480	ref	src/game/level src/game/mojo src/game/tu_66480
+80151800	D_80151800	bss	src/game/tu_66480	ref	src/game/tu_0A450 src/game/tu_66480
+80151804	D_80151804	bss	src/game/tu_66480	conflict	src/game/level src/game/mojo
+80151808	D_80151808	bss	src/game/tu_66480	conflict	src/game/level
+8015180C	D_8015180C	bss	src/game/tu_66480	conflict	src/game/level
+80151810	D_80151810	bss	src/game/tu_66480	conflict	src/game/level
+80151814	D_80151814	bss	src/game/tu_66480	conflict	src/game/level
+80151818	D_80151818	bss	src/game/tu_66480	conflict	src/game/level src/game/npc src/game/tu_0A450 src/game/tu_6BA50
+8015181C	D_8015181C	bss	src/game/tu_66480	conflict	src/game/level src/game/npc src/game/tu_0A450
+80151820	D_80151820	bss	src/game/tu_66480	conflict	src/game/level src/game/tu_6BA50
+80151824	D_80151824	bss	src/game/tu_66480	conflict	src/game/level
+80151828	D_80151828	bss	src/game/tu_66480	ref	src/game/level src/game/mojo src/game/tu_304C0 src/game/tu_66480
+8015182C	D_8015182C	bss	src/game/tu_66480	conflict	src/game/level src/game/mojo
+80151830	D_80151830	bss	src/game/tu_66480	ref	src/game/level src/game/mojo src/game/tu_304C0 src/game/tu_66480
+80151834	D_80151834	bss	src/game/tu_66480	ref	src/game/level src/game/mojo src/game/tu_304C0 src/game/tu_66480
+80151838	D_80151838	bss	src/game/tu_66480	ref	src/game/level src/game/mojo src/game/tu_304C0 src/game/tu_66480
+8015183C	D_8015183C	bss	src/game/tu_66480	ref	src/game/level src/game/mojo src/game/tu_66480
+80151840	D_80151840	bss	src/game/tu_66480	conflict	src/game/level src/game/mojo
+80151844	D_80151844	bss	src/game/tu_66480	conflict	src/game/level src/game/mojo
+80151848	D_80151848	bss	src/game/tu_66480	conflict	src/game/level src/game/mojo
+8015184C	D_8015184C	bss	src/game/tu_66480	conflict	src/game/level src/game/mojo
+80151850	D_80151850	bss	src/game/tu_66480	conflict	src/game/level src/game/mojo
+80151854	D_80151854	bss	src/game/tu_66480	conflict	src/game/level src/game/mojo
+80151858	D_80151858	bss	src/game/tu_66480	ref	src/game/level src/game/mojo src/game/tu_66480
+8015185C	D_8015185C	bss	src/game/tu_66480	ref	src/game/level src/game/mojo src/game/tu_66480
+80151860	D_80151860	bss	src/game/tu_66480	ref	src/game/level src/game/mojo src/game/tu_66480
+80151864	D_80151864	bss	src/game/tu_66480	conflict	src/game/level src/game/mojo
+80151868	D_80151868	bss	src/game/tu_66480	conflict	src/game/level
+8015186C	D_8015186C	bss	src/game/tu_66480	conflict	src/game/level src/game/npc src/game/tu_0A450
+80151870	D_80151870	bss	src/game/tu_66480	conflict	src/game/level src/game/mojo src/game/npc
+80151874	D_80151874	bss	src/game/tu_66480	conflict	src/game/level src/game/mojo src/game/npc
+80151878	D_80151878	bss	src/game/tu_66480	ref	src/game/tu_0A450 src/game/tu_66480
+8015187C	D_8015187C	bss	src/game/tu_66480	ref	src/game/tu_66480
+80151880	D_80151880	bss	src/game/tu_66480	ref	src/game/ares src/game/npc src/game/tu_0A450 src/game/tu_66480 src/game/tu_6BA50
+80151884	D_80151884	bss	src/game/tu_66480	ref	src/game/level src/game/npc src/game/tu_0A450 src/game/tu_304C0 src/game/tu_4A0E0 src/game/tu_66480 src/game/tu_6BA50
+80151888	D_80151888	bss	src/game/tu_66480	ref	src/game/ares src/game/npc src/game/tu_66480
+8015188C	D_8015188C	bss	src/game/tu_66480	ref	src/game/level src/game/tu_66480
+80151890	D_80151890	bss	src/game/tu_66480	ref	src/game/level src/game/tu_66480
+80151894	D_80151894	bss	src/game/tu_66480	ref	src/game/level src/game/tu_66480
+80151898	D_80151898	bss	src/game/tu_66480	ref	src/game/tu_66480
+8015189C	D_8015189C	bss	src/game/tu_66480	ref	src/game/tu_66480
+801518B0	D_801518B0	bss	src/game/tu_66480	ref	src/game/tu_66480
+80151E54	D_80151E54	bss	src/game/tu_66480	conflict	src/game/level src/game/mojo
+80151E58	D_80151E58	bss	src/game/tu_66480	ref	src/game/level src/game/mojo src/game/tu_66480
+80151E5C	D_80151E5C	bss	src/game/tu_66480	ref	src/game/level src/game/mojo src/game/tu_66480
+80151E60	D_80151E60	bss	src/game/tu_66480	ref	src/game/level src/game/mojo src/game/tu_66480
+80151E64	D_80151E64	bss	src/game/tu_66480	conflict	src/game/level src/game/mojo
+80151E68	D_80151E68	bss	src/game/tu_66480	conflict	src/game/level src/game/npc
+80151E6C	D_80151E6C	bss	src/game/tu_66480	ref	src/game/level src/game/mojo src/game/tu_66480
+80151E70	D_80151E70	bss	src/game/tu_66480	conflict	src/game/level src/game/npc
+80151E74	D_80151E74	bss	src/game/tu_66480	conflict	src/game/level src/game/mojo
+80151E78	D_80151E78	bss	src/game/tu_66480	conflict	src/game/level src/game/mojo
+80151E7C	D_80151E7C	bss	src/game/tu_66480	ref	src/game/level src/game/mojo src/game/tu_66480
+80151E80	D_80151E80	bss	src/game/tu_66480	ref	src/game/level src/game/mojo src/game/tu_66480
+80151E84	D_80151E84	bss	src/game/tu_66480	ref	src/game/level src/game/mojo src/game/tu_66480
+80151E88	D_80151E88	bss	src/game/tu_66480	ref	src/game/level src/game/mojo src/game/tu_66480
+80151E8C	D_80151E8C	bss	src/game/tu_66480	ref	src/game/level src/game/mojo src/game/tu_66480
+80151E90	D_80151E90	bss	src/game/tu_66480	ref	src/game/level src/game/mojo src/game/tu_66480
+80151E94	D_80151E94	bss	src/game/tu_66480	ref	src/game/level src/game/mojo src/game/tu_66480
+80151E98	D_80151E98	bss	src/game/tu_66480	ref	src/game/level src/game/mojo src/game/tu_66480
+80151E9C	D_80151E9C	bss	src/game/tu_66480	ref	src/game/level src/game/mojo src/game/tu_66480
+80151EA0	D_80151EA0	bss	src/game/tu_66480	ref	src/game/level src/game/mojo src/game/tu_304C0 src/game/tu_66480
+80151EA4	D_80151EA4	bss	src/game/tu_66480	conflict	src/game/level src/game/mojo
+80151EA8	D_80151EA8	bss	src/game/tu_66480	ref	src/game/level src/game/mojo src/game/tu_66480
+80151EAC	D_80151EAC	bss	src/game/tu_66480	ref	src/game/level src/game/mojo src/game/tu_66480
+80151EB0	D_80151EB0	bss	src/game/tu_66480	ref	src/game/level src/game/mojo src/game/tu_66480
+80151EB4	D_80151EB4	bss	src/game/tu_66480	ref	src/game/level src/game/mojo src/game/tu_66480
+80151EB8	D_80151EB8	bss	src/game/tu_66480	conflict	src/game/level src/game/tu_6BA50
+80151EBC	D_80151EBC	bss	src/game/tu_66480	conflict	src/game/level src/game/tu_6BA50
+80151EC0	D_80151EC0	bss	src/game/tu_66480	conflict	src/game/level src/game/tu_6BA50
+80151EC4	D_80151EC4	bss	src/game/tu_66480	conflict	src/game/level src/game/tu_304C0
+80151EC8	D_80151EC8	bss	src/game/tu_66480	conflict	src/game/level src/game/tu_6BA50
+80151ECC	D_80151ECC	bss	src/game/tu_66480	conflict	src/game/level src/game/tu_304C0
+80151ED0	D_80151ED0	bss	src/game/tu_66480	ref	src/game/mojo src/game/tu_304C0 src/game/tu_66480
+80151ED4	D_80151ED4	bss	src/game/tu_66480	ref	src/game/mojo src/game/tu_304C0 src/game/tu_66480
+80151ED8	D_80151ED8	bss	src/game/tu_66480	ref	src/game/mojo src/game/tu_304C0 src/game/tu_66480
+80151EDC	D_80151EDC	bss	src/game/tu_66480	ref	src/game/level src/game/mojo src/game/tu_66480
+80151EE0	D_80151EE0	bss	src/game/tu_66480	conflict	src/game/level src/game/mojo
+80151EE4	D_80151EE4	bss	src/game/tu_66480	conflict	src/game/level
+80151EE8	D_80151EE8	bss	src/game/tu_66480	conflict	src/game/level src/game/npc
+80151EEC	D_80151EEC	bss	src/game/tu_66480	ref	src/game/mojo src/game/tu_66480
+80151EF0	D_80151EF0	bss	src/game/tu_66480	ref	src/game/level src/game/mojo src/game/tu_63160 src/game/tu_66480
+80151EF4	D_80151EF4	bss	src/game/tu_66480	ref	src/game/mojo src/game/tu_66480
+80151EF8	D_80151EF8	bss	src/game/tu_66480	ref	src/game/level src/game/mojo src/game/tu_63160 src/game/tu_66480
+80151EFC	D_80151EFC	bss	src/game/tu_66480	ref	src/game/level src/game/mojo src/game/tu_63160 src/game/tu_66480
+80151F00	D_80151F00	bss	src/game/tu_66480	conflict	src/game/level src/game/npc src/game/tu_0A450
+80151F08	D_80151F08	bss	src/game/tu_66480	ref	src/game/ares src/game/level src/game/mojo src/game/tu_66480
+80151F0C	D_80151F0C	bss	src/game/tu_66480	ref	src/game/tu_66480
+80151F10	D_80151F10	bss	src/game/tu_66480	ref	src/game/tu_66480
+80151F14	D_80151F14	bss	src/game/tu_66480	ref	src/game/tu_66480
+80151F18	D_80151F18	bss	src/game/tu_66480	ref	src/game/level src/game/mojo src/game/tu_66480
+80151F1C	D_80151F1C	bss	src/game/tu_66480	ref	src/game/level src/game/mojo src/game/tu_66480
+80151F20	D_80151F20	bss	src/game/tu_66480	ref	src/game/level src/game/mojo src/game/tu_66480
+80151F24	D_80151F24	bss	src/game/tu_66480	ref	src/game/level src/game/mojo src/game/tu_66480
+80151F28	D_80151F28	bss	src/game/tu_66480	ref	src/game/level src/game/mojo src/game/tu_66480
+80151F2C	D_80151F2C	bss	src/game/tu_66480	conflict	src/game/level src/game/tu_6BA50
+80151F30	D_80151F30	bss	src/game/tu_66480	ref	src/game/level src/game/mojo src/game/tu_66480
+80151F34	D_80151F34	bss	src/game/tu_66480	conflict	src/game/level src/game/tu_6BA50
+80151F38	D_80151F38	bss	src/game/tu_66480	conflict	src/game/level src/game/mojo
+80151F3C	D_80151F3C	bss	src/game/tu_66480	conflict	src/game/ares src/game/tu_525B0
+80151F40	D_80151F40	bss	src/game/tu_66C50	ref	src/game/tu_66C50
+80151F44	D_80151F44	bss	src/game/tu_66C50	ref	src/game/tu_66C50
+80151F4C	D_80151F4C	bss	src/game/tu_66C50	ref	src/game/tu_66C50
+80151F50	D_80151F50	bss	src/game/tu_66C50	ref	src/game/tu_66C50
+80151F5C	D_80151F5C	bss	src/game/tu_66C50	ref	src/game/tu_66C50
+80151F68	D_80151F68	bss	src/game/tu_66C50	ref	src/game/tu_66C50
+80151F74	D_80151F74	bss	src/game/tu_66C50	ref	src/game/tu_66C50
+80151F80	D_80151F80	bss	src/game/tu_66C50	ref	src/game/tu_66C50
+80151F8C	D_80151F8C	bss	src/game/tu_66C50	ref	src/game/tu_66C50
+80151F98	D_80151F98	bss	src/game/tu_66C50	ref	src/game/tu_66C50
+80151FA4	D_80151FA4	bss	src/game/tu_66C50	ref	src/game/tu_66C50
+80151FB0	D_80151FB0	bss	src/game/tu_66C50	ref	src/game/tu_66C50
+80151FB4	D_80151FB4	bss	src/game/tu_66C50	ref	src/game/tu_66C50
+80151FBC	D_80151FBC	bss	src/game/tu_66C50	ref	src/game/tu_66C50
+80151FC0	D_80151FC0	bss	src/game/tu_66C50	ref	src/game/tu_66C50
+80151FC8	D_80151FC8	bss	src/game/tu_66C50	ref	src/game/tu_66C50
+80151FD4	D_80151FD4	bss	src/game/tu_66C50	ref	src/game/tu_66C50
+80151FE0	D_80151FE0	bss	src/game/tu_66C50	ref	src/game/tu_66C50
+80152020	D_80152020	bss	src/game/tu_66C50	ref	src/game/tu_66C50
+80152024	D_80152024	bss	src/game/tu_66C50	ref	src/game/tu_66C50
+80152030	D_80152030	bss	src/game/tu_66C50	ref	src/game/tu_66C50
+8015203C	D_8015203C	bss	src/game/tu_66C50	ref	src/game/tu_66C50
+80152170	D_80152170	bss	src/game/tu_6BA50	ref	src/game/tu_6BA50
+80152174	D_80152174	bss	src/game/tu_6BA50	ref	src/game/tu_6BA50
+8015217C	D_8015217C	bss	src/game/tu_6BA50	ref	src/game/tu_6BA50
+80152180	D_80152180	bss	src/game/tu_6BA50	ref	src/game/tu_6BA50
+8015218C	D_8015218C	bss	src/game/tu_6BA50	ref	src/game/tu_6BA50
+80152198	D_80152198	bss	src/game/tu_6BA50	ref	src/game/tu_6BA50
+801521A4	D_801521A4	bss	src/game/tu_6BA50	ref	src/game/tu_6BA50
+801521B0	D_801521B0	bss	src/game/tu_6BA50	ref	src/game/tu_6BA50
+801521BC	D_801521BC	bss	src/game/tu_6BA50	ref	src/game/tu_6BA50
+801521C8	D_801521C8	bss	src/game/tu_6BA50	ref	src/game/tu_6BA50
+801521D4	D_801521D4	bss	src/game/tu_6BA50	ref	src/game/tu_6BA50
+801521E0	D_801521E0	bss	src/game/tu_6BA50	ref	src/game/tu_6BA50
+801521E4	D_801521E4	bss	src/game/tu_6BA50	ref	src/game/tu_6BA50
+801521F0	D_801521F0	bss	src/game/tu_6BA50	ref	src/game/tu_6BA50
+801521FC	D_801521FC	bss	src/game/tu_6BA50	ref	src/game/tu_6BA50
+80152208	D_80152208	bss	src/game/tu_6BA50	ref	src/game/tu_6BA50
+80152250	D_80152250	bss	src/game/tu_6BA50	ref	src/game/tu_6BA50
+80152254	D_80152254	bss	src/game/tu_6BA50	ref	src/game/tu_6BA50
+80152260	D_80152260	bss	src/game/tu_6BA50	ref	src/game/tu_6BA50
+8015226C	D_8015226C	bss	src/game/tu_6BA50	ref	src/game/tu_6BA50
+801522C0	D_801522C0	bss	src/game/tu_6BA50	ref	src/game/tu_6BA50
+801522C4	D_801522C4	bss	src/game/tu_6BA50	ref	src/game/tu_6BA50
+801522D0	D_801522D0	bss	src/game/tu_6BA50	ref	src/game/tu_6BA50
+801522DC	D_801522DC	bss	src/game/tu_6BA50	ref	src/game/tu_6BA50
+801522E8	D_801522E8	bss	src/game/tu_6BA50	ref	src/game/tu_6BA50
+80152330	D_80152330	bss	src/game/tu_6BA50	ref	src/game/tu_6BA50
+80152334	D_80152334	bss	src/game/tu_6BA50	ref	src/game/tu_6BA50
+801523A0	D_801523A0	bss	src/game/tu_6BA50	ref	src/game/tu_6BA50
+801523A4	D_801523A4	bss	src/game/tu_6BA50	ref	src/game/tu_6BA50
+801524F0	D_801524F0	bss	src/game/tu_72FD0	ref	src/game/tu_72FD0
+801524F4	D_801524F4	bss	src/game/tu_72FD0	ref	src/game/tu_72FD0
+801524FC	D_801524FC	bss	src/game/tu_72FD0	ref	src/game/tu_72FD0
+80152500	D_80152500	bss	src/game/tu_72FD0	ref	src/game/tu_72FD0
+8015250C	D_8015250C	bss	src/game/tu_72FD0	ref	src/game/tu_72FD0
+80152518	D_80152518	bss	src/game/tu_72FD0	ref	src/game/tu_72FD0
+80152524	D_80152524	bss	src/game/tu_72FD0	ref	src/game/tu_72FD0
+80152530	D_80152530	bss	src/game/tu_72FD0	ref	src/game/tu_72FD0
+8015253C	D_8015253C	bss	src/game/tu_72FD0	ref	src/game/tu_72FD0
+80152548	D_80152548	bss	src/game/tu_72FD0	ref	src/game/tu_72FD0
+80152554	D_80152554	bss	src/game/tu_72FD0	ref	src/game/tu_72FD0
+80152560	D_80152560	bss	src/game/pause	ref	src/game/pause src/game/tu_72FD0
+80152564	D_80152564	bss	src/game/pause	ref	src/game/pause
+80152568	D_80152568	bss	src/game/pause	ref	src/game/pause
+8015256C	D_8015256C	bss	src/game/pause	conflict	src/game/tu_72FD0
+80152570	D_80152570	bss	src/game/pause	ref	src/game/pause
+8015259C	D_8015259C	bss	src/game/pause	ref	src/game/pause
+801525A0	D_801525A0	bss	src/game/pause	ref	src/game/pause src/game/tu_0A450 src/game/tu_13540 src/game/tu_18AA0 src/game/tu_19450 src/game/tu_66C50 src/game/tu_6BA50 src/game/tu_72FD0 src/game/tu_7A8B0
+801525A4	D_801525A4	bss	src/game/pause	ref	src/game/pause src/game/tu_0A450
+801545B0	D_801545B0	bss	src/game/sched	ref	src/game/sched
+801565B0	D_801565B0	bss	src/game/sched	ref	src/game/sched
+801585B0	D_801585B0	bss	src/game/tu_7A5D0	ref	src/game/sched src/game/tu_7A5D0
+801785B0	D_801785B0	bss	src/game/tu_7A5D0	ref	src/game/tu_7A5D0
+801785F0	D_801785F0	bss	src/game/tu_7A5D0	ref	src/game/tu_7A5D0
+801785F8	D_801785F8	bss	src/game/tu_7A5D0	ref	src/game/tu_7A5D0
+801785FA	D_801785FA	bss	src/game/tu_7A5D0	ref	src/game/tu_7A5D0
+80178600	D_80178600	bss	src/game/tu_7A5D0	ref	src/game/tu_7A5D0
+80178620	D_80178620	bss	src/game/tu_7A5D0	ref	src/game/tu_7A5D0
+8017865C	D_8017865C	bss	src/game/tu_7A5D0	ref	src/game/tu_7A5D0
+8017865E	D_8017865E	bss	src/game/tu_7A5D0	ref	src/game/tu_7A5D0
+80178660	D_80178660	bss	src/game/tu_7A5D0	ref	src/game/tu_7A5D0
+80178668	D_80178668	bss	src/game/tu_7A5D0	ref	src/game/tu_7A5D0
+8017A840	D_8017A840	bss	src/game/tu_7A8B0	ref	src/game/tu_7A8B0
+8017A844	D_8017A844	bss	src/game/tu_7A8B0	ref	src/game/tu_7A8B0
+8017A848	D_8017A848	bss	src/game/tu_7A8B0	ref	src/game/tu_7A8B0
+8017A84C	D_8017A84C	bss	src/game/tu_7A8B0	ref	src/game/tu_7A8B0
+8017A850	D_8017A850	bss	src/game/tu_7A8B0	ref	src/game/tu_7A8B0
+8017A854	D_8017A854	bss	src/game/tu_7A8B0	ref	src/game/tu_7A8B0
+8017A858	D_8017A858	bss	src/game/tu_7A8B0	ref	src/game/mojo src/game/tu_7A8B0
+8017A860	D_8017A860	bss	src/game/tu_7A8B0	ref	src/game/tu_7A8B0
+8017A864	D_8017A864	bss	src/game/tu_7A8B0	ref	src/game/tu_7A8B0
+8017A868	D_8017A868	bss	src/game/tu_7A8B0	ref	src/game/tu_7A8B0
+8017A86C	D_8017A86C	bss	src/game/tu_7A8B0	ref	src/game/tu_7A8B0
+8017A870	D_8017A870	bss	src/game/tu_7A8B0	ref	src/game/tu_7A8B0
+8017A874	D_8017A874	bss	src/game/tu_7A8B0	ref	src/game/tu_7A8B0
+8017A878	D_8017A878	bss	src/game/tu_7A8B0	ref	src/game/tu_7A8B0
+8017A87C	D_8017A87C	bss	src/game/tu_7A8B0	ref	src/game/tu_7A8B0
+8017A880	D_8017A880	bss	src/game/tu_7A8B0	ref	src/game/tu_7A8B0
+8017A888	D_8017A888	bss	src/game/tu_7A8B0	ref	src/game/tu_7A8B0
+8017A88C	D_8017A88C	bss	src/game/tu_7A8B0	ref	src/game/tu_7A8B0
+8017A890	D_8017A890	bss	src/game/tu_7A8B0	ref	src/game/tu_7A8B0
+8017A894	D_8017A894	bss	src/game/tu_7A8B0	ref	src/game/tu_7A8B0
+8017A898	D_8017A898	bss	src/game/tu_7A8B0	ref	src/game/tu_7A8B0
+8017A89C	D_8017A89C	bss	src/game/tu_7A8B0	ref	src/game/tu_7A8B0
+8017A8A0	D_8017A8A0	bss	src/game/tu_7A8B0	ref	src/game/tu_272F0 src/game/tu_7A8B0
+8017A8A8	D_8017A8A8	bss	src/game/tu_7A8B0	ref	src/game/tu_7A8B0
+8017A8BC	D_8017A8BC	bss	src/game/tu_7A8B0	ref	src/game/tu_7A8B0
+8017A8C0	D_8017A8C0	bss	src/game/tu_7A8B0	ref	src/game/tu_7A8B0
+8017A8C8	D_8017A8C8	bss	src/game/tu_7A8B0	ref	src/game/tu_7A8B0
+8017A8CC	D_8017A8CC	bss	src/game/tu_7A8B0	ref	src/game/tu_7A8B0
+8017A8D0	D_8017A8D0	bss	src/game/tu_7A8B0	ref	src/game/tu_7A8B0
+8017A8D4	D_8017A8D4	bss	src/game/tu_7A8B0	ref	src/game/tu_7A8B0
+8017A8D8	D_8017A8D8	bss	src/game/tu_7A8B0	ref	src/game/tu_7A8B0
+8017A8DC	D_8017A8DC	bss	src/game/tu_7A8B0	ref	src/game/tu_7A8B0
+8017A8E0	D_8017A8E0	bss	src/game/tu_7A8B0	ref	src/game/tu_0A450 src/game/tu_66C50 src/game/tu_6BA50 src/game/tu_7A8B0
+8017A8E8	D_8017A8E8	bss	src/game/tu_7A8B0	ref	src/game/tu_7A8B0
+8017A8EC	D_8017A8EC	bss	src/game/tu_7A8B0	ref	src/game/tu_7A8B0
+8017A8F0	D_8017A8F0	bss	src/tu_8DA70	edge	
+8017A8F4	D_8017A8F4	bss	src/tu_8DA70	ref	src/tu_8DA70

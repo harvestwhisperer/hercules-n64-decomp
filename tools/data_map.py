@@ -71,6 +71,11 @@ class Version:
             if len(p) == 3:
                 self.sym[p[2]] = int(p[0], 16)
                 self.sym_type[p[2]] = p[1]
+        # names the ELF lacks (labels inside C objects, e.g. complete-C libraries) from symbol_addrs
+        for ln in (ROOT / "config" / ver / "symbol_addrs.txt").read_text().splitlines():
+            m = re.match(r"(\w+) = 0x([0-9A-Fa-f]+);", ln)
+            if m and m[1] not in self.sym:
+                self.sym[m[1]] = int(m[2], 16)
         self.labels: list[Label] = []
         self.sect: dict[str, tuple[int, int]] = {}
         data_dir = ROOT / "asm" / ver / "data"

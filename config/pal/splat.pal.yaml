@@ -458,7 +458,43 @@ segments:
       - [0xBD0E0, data, lib/libultra/src/rmon/rmoncmds]
       - [0xBD1C0, data, lib/libultra/src/rmon/rmonmain]
       - [0xBD1D0, data, lib/libultra/src/sched/sched]
-      - { start: 0xBD1E0, type: bss, vram: 0x800BC5E0, name: main }
+      - { start: 0xBD1E0, type: bss, vram: 0x800BC5E0, name: lib/libsn/src/host_io }
+      - { start: 0xBD1E0, type: bss, vram: 0x800BCF90, name: src/game/tu_0A450 }
+      - { start: 0xBD1E0, type: bss, vram: 0x800C87E0, name: src/game/memory }
+      - { start: 0xBD1E0, type: bss, vram: 0x800CDFB0, name: src/game/tu_13540 }
+      - { start: 0xBD1E0, type: bss, vram: 0x800CE1F0, name: src/game/tu_18AA0 }
+      - { start: 0xBD1E0, type: bss, vram: 0x800EC020, name: src/game/tu_19450 }
+      - { start: 0xBD1E0, type: bss, vram: 0x800F3530, name: src/game/resource }
+      - { start: 0xBD1E0, type: bss, vram: 0x801017A0, name: src/game/tu_1D580 }
+      - { start: 0xBD1E0, type: bss, vram: 0x801017B0, name: src/game/tu_1DB90 }
+      - { start: 0xBD1E0, type: bss, vram: 0x801017C0, name: src/game/tu_1DEA0 }
+      - { start: 0xBD1E0, type: bss, vram: 0x80103F60, name: src/game/tu_1FCA0 }
+      - { start: 0xBD1E0, type: bss, vram: 0x80104090, name: src/game/audio }
+      - { start: 0xBD1E0, type: bss, vram: 0x801459F0, name: src/game/tu_26130 }
+      - { start: 0xBD1E0, type: bss, vram: 0x80146460, name: src/game/fade }
+      - { start: 0xBD1E0, type: bss, vram: 0x801464A0, name: src/game/tu_27EE0 }
+      - { start: 0xBD1E0, type: bss, vram: 0x80146530, name: src/game/camera }
+      - { start: 0xBD1E0, type: bss, vram: 0x80146650, name: src/game/collision }
+      - { start: 0xBD1E0, type: bss, vram: 0x80146680, name: src/game/tu_304C0 }
+      - { start: 0xBD1E0, type: bss, vram: 0x80146730, name: src/game/level }
+      - { start: 0xBD1E0, type: bss, vram: 0x801467A0, name: src/game/ska }
+      - { start: 0xBD1E0, type: bss, vram: 0x80146B70, name: src/game/tu_46700 }
+      - { start: 0xBD1E0, type: bss, vram: 0x80146B80, name: src/game/minotaur }
+      - { start: 0xBD1E0, type: bss, vram: 0x80146B90, name: src/game/ares }
+      - { start: 0xBD1E0, type: bss, vram: 0x80146BA0, name: src/game/tu_56610 }
+      - { start: 0xBD1E0, type: bss, vram: 0x80146BC0, name: src/game/npc }
+      - { start: 0xBD1E0, type: bss, vram: 0x80146CD0, name: src/game/geometry }
+      - { start: 0xBD1E0, type: bss, vram: 0x801505F0, name: src/game/mojo }
+      - { start: 0xBD1E0, type: bss, vram: 0x801506E0, name: src/game/dialog }
+      - { start: 0xBD1E0, type: bss, vram: 0x80151DE0, name: src/game/tu_66480 }
+      - { start: 0xBD1E0, type: bss, vram: 0x80152560, name: src/game/tu_66C50 }
+      - { start: 0xBD1E0, type: bss, vram: 0x80152790, name: src/game/tu_6BA50 }
+      - { start: 0xBD1E0, type: bss, vram: 0x80152B10, name: src/game/tu_72FD0 }
+      - { start: 0xBD1E0, type: bss, vram: 0x80152B80, name: src/game/pause }
+      - { start: 0xBD1E0, type: bss, vram: 0x80154BD0, name: src/game/sched }
+      - { start: 0xBD1E0, type: bss, vram: 0x80158BD0, name: src/game/tu_7A5D0 }
+      - { start: 0xBD1E0, type: bss, vram: 0x8017AE60, name: src/game/tu_7A8B0 }
+      - { start: 0xBD1E0, type: bss, vram: 0x8017AF10, name: src/tu_8DA70 }
       - { start: 0xBD1E0, type: bss, vram: 0x8017AF20, name: lib/libmus/src/player }
       - { start: 0xBD1E0, type: bss, vram: 0x8017AF90, name: lib/libmus/src/player_fx }
       - { start: 0xBD1E0, type: bss, vram: 0x8017AFC0, name: lib/libmus/src/aud_dma }

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Assign .rodata and .data labels to TUs and record the result.
+"""Assign .rodata, .data and game .bss labels to TUs and record the result.
 
-    tools/tu_owner.py [--apply]     writes research/tu/owners.tsv; --apply fills atlas `tu` for data rows
+    tools/tu_owner.py [--apply]     writes research/tu/owners.tsv; --apply fills atlas `tu` (and .bss scope)
 
 Both sections are laid out in object order (merged per class), but not necessarily in the same
 object order as .text (libgcc's .rodata precedes libultra's). .rodata is file-local: a label
@@ -17,12 +17,19 @@ label that is not 16-aligned costs 0.5 (objects start 16-aligned; a reference ou
 --apply writes the TU into atlas/symbols.csv for `ref` and `inside` labels. An `edge` label keeps
 an existing TU if it is one of its two neighbours (object starts set by tools/sect_split.py);
 other labels are cleared. Symbols with status `lib` keep their TU (known from library source).
+
+.bss: only the labels before the first `lib` row (game code, libsn, tu_8DA70; library .bss comes
+from tools/bss_lib.py), over the TUs linked before libmus; a hand-written TU whose .s has no .bss
+section owns none. Each object holds its statics, then the commons it is the first to declare. A
+label used by two TUs, or by a TU other than its owner, cannot be a static: --apply sets its scope
+to `global` (a common); the others keep a blank scope.
 """
 from __future__ import annotations
 
 import argparse
 import collections
 import csv
+import re
 import sys
 from pathlib import Path
 
@@ -31,6 +38,16 @@ sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tools/atlas"))
 import atlas  # noqa: E402
 import data_map  # noqa: E402
+
+
+def hasm_without_bss() -> set[str]:
+    """Hand-written TUs whose committed .s has no .bss section (they cannot own .bss)."""
+    out = set()
+    for ln in (ROOT / "config/us/splat.us.yaml").read_text().splitlines():
+        m = re.match(r"\s*- \[0x[0-9A-Fa-f]+, hasm, ([^\]]+)\]", ln)
+        if m and not re.search(r"^\s*\.section\s+\.bss|^\s*\.bss\b", (ROOT / f"{m[1]}.s").read_text(), re.M):
+            out.add(m[1])
+    return out
 
 
 def assign(labels, users, order):
@@ -75,11 +92,12 @@ def main() -> int:
     V = data_map.Version("us")
 
     result = {}
+    scope: dict[int, str] = {}
     out = ROOT / "research/tu/owners.tsv"
     with out.open("w", newline="") as fh:
         w = csv.writer(fh, delimiter="\t", lineterminator="\n")
         w.writerow(["us_vram", "name", "section", "tu", "basis", "referenced_by"])
-        for kind in ("rodata", "data"):
+        for kind in ("rodata", "data", "bss"):
             users = collections.defaultdict(set)
             for f, ins in V.funcs.items():
                 for _, t in ins:
@@ -87,8 +105,14 @@ def main() -> int:
                     if lab and lab.kind == kind and f in tu_of:
                         users[lab.vram].add(tu_of[f])
             labs = [l for l in V.labels if l.kind == kind]
+            kind_order = order
+            if kind == "bss":
+                lib_start = min(int(r["us"], 16) for r in rows if r["kind"] == "bss" and r["status"] == "lib" and r["us"])
+                labs = [l for l in labs if l.vram < lib_start]
+                first_lib = min(i for i, t in enumerate(order) if t.startswith("lib/libmus/"))
+                kind_order = [t for t in order[:first_lib] if t not in hasm_without_bss()]
             us = [users.get(l.vram, set()) for l in labs]
-            own = assign(labs, us, order)
+            own = assign(labs, us, kind_order)
             c = collections.Counter()
             for i, (lab, t) in enumerate(zip(labs, own)):
                 if us[i]:
@@ -99,16 +123,22 @@ def main() -> int:
                     basis = "inside" if prev_t == t == next_t else "edge"
                 c[basis] += 1
                 nb = {own[i - 1] if i else None, own[i + 1] if i + 1 < len(own) else None, t}
-                result[lab.vram] = (t, basis, nb)
+                result[(kind, lab.vram)] = (t, basis, nb)
                 w.writerow([f"{lab.vram:08X}", lab.name, kind, t, basis, " ".join(sorted(us[i]))])
+            if kind == "bss":  # used by two TUs, or by a TU other than its owner: not a static
+                for i, (lab, t) in enumerate(zip(labs, own)):
+                    if len(us[i]) > 1 or us[i] - {t}:
+                        scope[lab.vram] = "global"
             print(f"{kind}: {len(labs)} labels -> " + ", ".join(f"{k} {v}" for k, v in sorted(c.items())))
     print(f"wrote {out.relative_to(ROOT)}")
 
     if a.apply:
         n = 0
         for r in rows:
-            if r["kind"] in ("rodata", "data") and r["us"]:
-                t, basis, nb = result.get(int(r["us"], 16), ("", "", set()))
+            if r["kind"] in ("rodata", "data", "bss") and r["us"]:
+                if (r["kind"], int(r["us"], 16)) not in result:
+                    continue  # library .bss (tools/bss_lib.py)
+                t, basis, nb = result[(r["kind"], int(r["us"], 16))]
                 if r["status"] == "lib" and r["tu"]:
                     continue  # owner known from library source
                 if basis in ("ref", "inside"):
@@ -120,8 +150,10 @@ def main() -> int:
                 if r["tu"] != new:
                     r["tu"] = new
                     n += 1
+                if r["kind"] == "bss" and r["status"] != "lib":
+                    r["scope"] = scope.get(int(r["us"], 16), "")
         atlas.write_csv(atlas.SYMBOLS, atlas.SYM_FIELDS, rows)
-        print(f"atlas: tu updated on {n} data/rodata row(s)")
+        print(f"atlas: tu updated on {n} rodata/data/bss row(s)")
     return 0
 
 

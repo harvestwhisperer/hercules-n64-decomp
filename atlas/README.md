@@ -44,7 +44,8 @@ Columns: `name,kind,us,p1999,p2000,pal,size,tu,scope,status,notes`
 - **tu** — id from `tus.csv`. Functions: the TU whose range holds them. `.rodata`: the TU that
   references it (certain). `.data`: inferred owner (object order + references,
   `tools/tu_owner.py`); blank where unknown (the label then belongs to the TU of the label
-  before it). This column decides the per-TU `.rodata`/`.data` pieces in the configs
+  before it). `.bss`: from the library objects (`tools/bss_lib.py`) or the same
+  inferred assignment (`tools/tu_owner.py`). This column decides the per-TU `.rodata`/`.data`/`.bss` pieces in the configs
   (`tools/sect_split.py`), which also adds `D_<vram>` rows for object starts that lie before an
   object's first referenced label.
 - **scope** — `static` (file-local) or `global`; blank until known. A global in `.bss` is a common
