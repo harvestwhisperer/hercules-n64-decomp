@@ -47,13 +47,20 @@ tools/compare_func.py -t sn272 research/compiler/probe_nonleaf.c func_800266F0 f
 - **libgcc** 64-bit division helpers at the end of `.text`.
 - **zlib 1.0.8** inflate side (string `inflate 1.0.8 Copyright 1995-1998 Mark Adler`), linked after
   libmus: `uncompr`, `inflate`, `adler32`, `infblock`, `infcodes`, `inftrees`, `infutil`, `inffast`, `zutil`.
+  **Compiled from source like the game**: zlib 1.0.8 plus ten calls to the game's
+  `zlib_YieldHook` (`research/zlib/hercules-vs-1.0.8.patch`) reproduces all nine objects
+  (`.text` word for word, `.rodata`/`.data` sizes exact). The hook is called at the top of the
+  state loops of `inflate`, `inflate_blocks` and `inflate_codes`, before each `inflate_trees_*`
+  / `inflate_codes_free` call in `inflate_blocks`, and per new sub-table in `huft_build`; it
+  yields the thread while a flag is set, so decompression does not starve other threads.
 - **libmus** (`lib/libmus/*`): seven objects in the order of libmus 3.14's `libgmus.a`: `player`, `player_fx`, `aud_dma`, `aud_sched`, `aud_thread`,
   `aud_samples`, `lib_memory`; all 135 functions named from it (status `lib`). Banks are
   "N64 PtrTablesV2". The `F*` names are confirmed by the command `jumptable` (45 slots, same
   order as the 3.14 source); `player_fx`'s parameter tables are byte-identical to 3.14.
   **Hercules compiled libmus from source with the game's own compiler and flags** (SN cc1n64
   2.7.2, `-O2 -G0`): the 3.14 source, minus three changes dated in its comments, reproduces all
-  seven objects' `.text` word for word (`research/libmus/`: `hercules-vs-3.14.patch`, `check.py`).
+  seven objects' `.text` word for word (`research/libmus/hercules-vs-3.14.patch`;
+  `tools/src_check.py libmus`).
   So Hercules' libmus predates 98.12.15 (rest velocities in `__MusIntGetNewNote`), 99.01.12
   ("v3.13", `keep_count` in `__MusIntDmaSample`) and 99.01.29 (`env_count` check in
   `__MusIntProcessEnvelope`). The 3.14 archive differs more because it was built with `-O3`
@@ -82,7 +89,12 @@ go through `modern-asn64.py` (paperboy-n64 does the same). Use the real asn64 pa
 **asn64 expansions added to `modern-asn64.py`**: an indexed load from a symbol (`lw $4,sym($2)`)
 is built in `$at` (`lui $at,%hi(sym); addu $at,$at,$2; lw $4,%lo(sym)($at)`); GNU as would use
 the destination register. Found in libmus `ChangeCustomEffect` (`EffectList[type]`); any C that
-indexes a global array needs it.
+indexes a global array needs it. `multu` gets the same treatment as `mult` (HI/LO hazard `nop`s
+after `mfhi`/`mflo`, no `multu` in a delay slot): found in zlib `adler32` (`% 65521` by
+reciprocal multiply).
+
+`tools/src_check.py libmus|zlib` compiles a library's original source plus our patch with this
+pipeline and compares every object with the ROM; a new asn64 difference shows up there first.
 
 Splat disassembles with its `GCC` preset, not `SN64`: the SN64 preset emits asn64 syntax
 (numeric registers, two-operand `div`) that GNU as silently expands differently.

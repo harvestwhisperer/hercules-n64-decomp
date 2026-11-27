@@ -74,8 +74,11 @@ Tools: `tools/tu_scan.py` (per-gap evidence, `research/tu/<block>_text.tsv`),
   `aud_sched` has its own piece)
 - [x] libmus source reproduced: 3.14 minus three dated changes compiles to all seven objects
   (`research/libmus/`); the C can replace the stubs once `.bss` is cut per TU
-- [ ] confirm zlib by compiling 1.0.8 with cc1n64 (same method as libmus); identify
-  `src/tu_8DA70` (one unreferenced function before libmus)
+- [x] zlib confirmed: 1.0.8 plus ten yield-hook calls compiles to all nine objects
+  (`tools/src_check.py zlib`). Its pieces also fixed three `.rodata`/`.data` owners
+  (`inflate_copyright`, the `z_errmsg` strings, `inflate_mask`) and gave libgcc's `__clz_tab`
+  its own `.rodata` piece
+- [ ] identify `src/tu_8DA70` (one unreferenced function before libmus)
 - Evidence, strongest first:
   - inter-object padding: zero words after a function's last `jr $ra` slot up to a 16-byte
     boundary (43 in us `.text`; the linker zero-fills, verified in all versions). A pad is a

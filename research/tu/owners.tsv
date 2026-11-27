@@ -1875,8 +1875,8 @@ us_vram	name	section	tu	basis	referenced_by
 80007518	D_80007518	rodata	lib/zlib/src/inflate	ref	lib/zlib/src/inflate
 80007528	D_80007528	rodata	lib/zlib/src/inflate	ref	lib/zlib/src/inflate
 80007540	jtbl_80007540	rodata	lib/zlib/src/inflate	ref	lib/zlib/src/inflate
-80007578	D_80007578	rodata	lib/zlib/src/inflate	ref	lib/zlib/src/inflate
-80007580	D_80007580	rodata	lib/zlib/src/infblock	ref	lib/zlib/src/infblock
+80007578	mark	rodata	lib/zlib/src/inflate	ref	lib/zlib/src/inflate
+80007580	border	rodata	lib/zlib/src/infblock	ref	lib/zlib/src/infblock
 800075CC	D_800075CC	rodata	lib/zlib/src/infblock	ref	lib/zlib/src/infblock
 800075E0	D_800075E0	rodata	lib/zlib/src/infblock	ref	lib/zlib/src/infblock
 80007600	D_80007600	rodata	lib/zlib/src/infblock	ref	lib/zlib/src/infblock
@@ -1885,10 +1885,10 @@ us_vram	name	section	tu	basis	referenced_by
 80007670	D_80007670	rodata	lib/zlib/src/infcodes	ref	lib/zlib/src/infcodes
 8000768C	D_8000768C	rodata	lib/zlib/src/infcodes	ref	lib/zlib/src/infcodes
 800076A8	jtbl_800076A8	rodata	lib/zlib/src/infcodes	ref	lib/zlib/src/infcodes
-800076D0	D_800076D0	rodata	lib/zlib/src/inftrees	edge	
-80007700	D_80007700	rodata	lib/zlib/src/inftrees	ref	lib/zlib/src/inftrees
+800076D0	inflate_copyright	rodata	lib/zlib/src/inftrees	edge	
+80007700	cplens	rodata	lib/zlib/src/inftrees	ref	lib/zlib/src/inftrees
 8000777C	D_8000777C	rodata	lib/zlib/src/inftrees	ref	lib/zlib/src/inftrees
-800077F8	D_800077F8	rodata	lib/zlib/src/inftrees	ref	lib/zlib/src/inftrees
+800077F8	cpdist	rodata	lib/zlib/src/inftrees	ref	lib/zlib/src/inftrees
 80007870	D_80007870	rodata	lib/zlib/src/inftrees	ref	lib/zlib/src/inftrees
 800078E8	D_800078E8	rodata	lib/zlib/src/inftrees	ref	lib/zlib/src/inftrees
 80007910	D_80007910	rodata	lib/zlib/src/inftrees	ref	lib/zlib/src/inftrees
@@ -1899,9 +1899,10 @@ us_vram	name	section	tu	basis	referenced_by
 800079B4	D_800079B4	rodata	lib/zlib/src/inftrees	ref	lib/zlib/src/inftrees
 800079E0	D_800079E0	rodata	lib/zlib/src/inffast	ref	lib/zlib/src/inffast
 800079F8	D_800079F8	rodata	lib/zlib/src/inffast	ref	lib/zlib/src/inffast
-80007AA0	D_80007AA0	rodata	lib/zlib/src/zutil	edge	
+80007A20	D_80007A20	rodata	lib/zlib/src/zutil	edge	
+80007AA0	D_80007AA0	rodata	lib/zlib/src/zutil	inside	
 80007AA4	D_80007AA4	rodata	lib/zlib/src/zutil	ref	lib/zlib/src/zutil
-80007AB0	D_80007AB0	rodata	lib/libultra/src/gu/cosf	conflict	lib/gcc/src/libgcc
+80007AB0	__clz_tab	rodata	lib/libultra/src/gu/cosf	conflict	lib/gcc/src/libgcc
 80007BB0	D_80007BB0	rodata	lib/libultra/src/gu/cosf	inside	
 80007BB8	D_80007BB8	rodata	lib/libultra/src/gu/cosf	ref	lib/libultra/src/gu/cosf
 80007BC0	D_80007BC0	rodata	lib/libultra/src/gu/cosf	ref	lib/libultra/src/gu/cosf
@@ -2371,9 +2372,9 @@ us_vram	name	section	tu	basis	referenced_by
 800BA380	default_sched	data	lib/libmus/src/aud_thread	edge	
 800BA38C	__libmus_current_sched	data	lib/libmus/src/aud_thread	ref	lib/libmus/src/aud_thread lib/libmus/src/player
 800BA390	last_task	data	lib/libmus/src/aud_thread	ref	lib/libmus/src/aud_thread
-800BA3A0	D_800BA3A0	data	lib/zlib/src/inftrees	ref	lib/zlib/src/inftrees
-800BA3B0	D_800BA3B0	data	lib/zlib/src/inffast	ref	lib/zlib/src/infblock lib/zlib/src/infcodes lib/zlib/src/inffast
-800BA400	D_800BA400	data	lib/zlib/src/zutil	ref	lib/zlib/src/zutil
+800BA3A0	fixed_built	data	lib/zlib/src/inftrees	ref	lib/zlib/src/inftrees
+800BA3B0	inflate_mask	data	lib/zlib/src/inffast	ref	lib/zlib/src/infblock lib/zlib/src/infcodes lib/zlib/src/inffast
+800BA400	z_errmsg	data	lib/zlib/src/zutil	ref	lib/zlib/src/zutil
 800BA430	D_800BA430	data	lib/libultra/src/gu/sins	ref	lib/libultra/src/gu/sins
 800BAC30	D_800BAC30	data	lib/libultra/src/gu/random	ref	lib/libultra/src/gu/random
 800BAC40	D_800BAC40	data	lib/libultra/src/os/exceptasm	ref	lib/libultra/src/os/exceptasm

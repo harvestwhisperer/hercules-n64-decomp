@@ -69,7 +69,8 @@ root, untracked.
   atlas), `tools/data_map.py [--apply]` (same for data/rodata/bss labels; run after functions are
   mapped and all versions are built), `tools/tu_scan.py` / `tools/tu_evidence.py` /
   `tools/tu_split.py` / `tools/tu_owner.py` / `tools/sect_split.py` (TU boundary evidence,
-  per-function review sheets, applying cuts, data owners, per-TU `.rodata`/`.data` pieces), `tools/string_xref.py` (string → function), `tools/rsc.py index|extract|diff` (resource archive).
+  per-function review sheets, applying cuts, data owners, per-TU `.rodata`/`.data` pieces), `tools/string_xref.py` (string → function), `tools/src_check.py` (library
+  source + patch vs ROM), `tools/rsc.py index|extract|diff` (resource archive).
 - Splat disassembles with its `GCC` preset on purpose (SN64 preset emits asn64-only syntax).
 - `vram = rom + 0x7FFFF400` for the whole main segment in every version (no overlays).
 - Sections are merged per class across objects: all `.rodata`, then `.text`, `.data`, `.bss`.

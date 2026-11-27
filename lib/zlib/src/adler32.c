@@ -1,3 +1,3 @@
 #include "common.h"
 
-INCLUDE_ASM("lib/zlib/src/adler32", func_800923F0);
+INCLUDE_ASM("lib/zlib/src/adler32", adler32);

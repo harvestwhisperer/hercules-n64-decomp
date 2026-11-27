@@ -1,15 +1,15 @@
 #include "common.h"
 
-INCLUDE_ASM("lib/zlib/src/infblock", func_800925E0);
+INCLUDE_ASM("lib/zlib/src/infblock", inflate_blocks_reset);
 
-INCLUDE_ASM("lib/zlib/src/infblock", func_800926B0);
+INCLUDE_ASM("lib/zlib/src/infblock", inflate_blocks_new);
 
-INCLUDE_RODATA("lib/zlib/src/infblock", D_80007580);
+INCLUDE_RODATA("lib/zlib/src/infblock", border);
 
-INCLUDE_ASM("lib/zlib/src/infblock", func_8009276C);
+INCLUDE_ASM("lib/zlib/src/infblock", inflate_blocks);
 
-INCLUDE_ASM("lib/zlib/src/infblock", func_800933D0);
+INCLUDE_ASM("lib/zlib/src/infblock", inflate_blocks_free);
 
-INCLUDE_ASM("lib/zlib/src/infblock", func_80093430);
+INCLUDE_ASM("lib/zlib/src/infblock", inflate_set_dictionary);
 
-INCLUDE_ASM("lib/zlib/src/infblock", func_80093478);
+INCLUDE_ASM("lib/zlib/src/infblock", inflate_blocks_sync_point);

@@ -1,0 +1,100 @@
+--- a/inflate.c
++++ b/inflate.c
+@@ -157,7 +157,7 @@
+   if (z == Z_NULL || z->state == Z_NULL || z->next_in == Z_NULL || f < 0)
+     return Z_STREAM_ERROR;
+   r = Z_BUF_ERROR;
+-  while (1) switch (z->state->mode)
++  while (1) switch ((zlib_YieldHook(), z->state->mode))
+   {
+     case METHOD:
+       NEEDBYTE
+--- a/infblock.c
++++ b/infblock.c
+@@ -130,7 +130,7 @@
+   LOAD
+ 
+   /* process input based on current state */
+-  while (1) switch (s->mode)
++  while (1) switch ((zlib_YieldHook(), s->mode))
+   {
+     case TYPE:
+       NEEDBITS(3)
+@@ -153,6 +153,7 @@
+             uInt bl, bd;
+             inflate_huft *tl, *td;
+ 
++            zlib_YieldHook();
+             inflate_trees_fixed(&bl, &bd, &tl, &td);
+             s->sub.decode.codes = inflate_codes_new(bl, bd, tl, td, z);
+             if (s->sub.decode.codes == Z_NULL)
+@@ -243,6 +244,7 @@
+       while (s->sub.trees.index < 19)
+         s->sub.trees.blens[border[s->sub.trees.index++]] = 0;
+       s->sub.trees.bb = 7;
++      zlib_YieldHook();
+       t = inflate_trees_bits(s->sub.trees.blens, &s->sub.trees.bb,
+                              &s->sub.trees.tb, z);
+       if (t != Z_OK)
+@@ -286,6 +288,7 @@
+           if (i + j > 258 + (t & 0x1f) + ((t >> 5) & 0x1f) ||
+               (c == 16 && i < 1))
+           {
++            zlib_YieldHook();
+             inflate_trees_free(s->sub.trees.tb, z);
+             ZFREE(z, s->sub.trees.blens);
+             s->mode = BAD;
+@@ -300,6 +303,7 @@
+           s->sub.trees.index = i;
+         }
+       }
++      zlib_YieldHook();
+       inflate_trees_free(s->sub.trees.tb, z);
+       s->sub.trees.tb = Z_NULL;
+       {
+@@ -313,6 +317,7 @@
+ #ifdef DEBUG
+       inflate_hufts = 0;
+ #endif
++        zlib_YieldHook();
+         t = inflate_trees_dynamic(257 + (t & 0x1f), 1 + ((t >> 5) & 0x1f),
+                                   s->sub.trees.blens, &bl, &bd, &tl, &td, z);
+         ZFREE(z, s->sub.trees.blens);
+@@ -342,6 +347,7 @@
+       if ((r = inflate_codes(s, z, r)) != Z_STREAM_END)
+         return inflate_flush(s, z, r);
+       r = Z_OK;
++      zlib_YieldHook();
+       inflate_codes_free(s->sub.decode.codes, z);
+       inflate_trees_free(s->sub.decode.td, z);
+       inflate_trees_free(s->sub.decode.tl, z);
+--- a/infcodes.c
++++ b/infcodes.c
+@@ -101,7 +101,7 @@
+   LOAD
+ 
+   /* process input and output based on current state */
+-  while (1) switch (c->mode)
++  while (1) switch ((zlib_YieldHook(), c->mode))
+   {             /* waiting for "i:"=input, "o:"=output, "x:"=nothing */
+     case START:         /* x: set up for LEN */
+ #ifndef SLOW
+--- a/inftrees.c
++++ b/inftrees.c
+@@ -213,6 +213,7 @@
+       /* make tables up to required level */
+       while (k > w + l)
+       {
++        zlib_YieldHook();
+         h++;
+         w += l;                 /* previous table always l bits */
+ 
+--- a/zutil.h
++++ b/zutil.h
+@@ -218,4 +218,6 @@
+ #define ZFREE(strm, addr)  (*((strm)->zfree))((strm)->opaque, (voidpf)(addr))
+ #define TRY_FREE(s, p) {if (p) ZFREE(s, p);}
+ 
++extern void zlib_YieldHook OF((void));
++
+ #endif /* _Z_UTIL_H */

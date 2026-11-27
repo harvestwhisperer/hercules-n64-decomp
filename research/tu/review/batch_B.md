@@ -181,8 +181,8 @@ src/game/tu_1D580 free candidate pad; heap allocator (malloc/calloc/free strings
 - `malloc` → `malloc`: strings `unaligned malloc !!!` and `zero malloc !!!`.
 - `calloc` → `calloc`: strings `unaligned calloc !!!` and `zero calloc !!!`. In zlib 1.0.8
   `zutil.c`, `zcalloc(opaque, items, size)` returns `calloc(items, size)`, and here
-  `lib/zlib/src/zutil` `func_80094E10` calls calloc.
-- `free` → `free`: zlib `zcfree(opaque, ptr)` is `free(ptr)`, and `func_80094E34` calls
+  `lib/zlib/src/zutil` `zcalloc` calls calloc.
+- `free` → `free`: zlib `zcfree(opaque, ptr)` is `free(ptr)`, and `zcfree` calls
   it. The behaviour matches too (marks the block free and coalesces).
 - `func_8001CB74`: the internal allocator; `func_8001CE8C`: shrink a block in place ("OLD LENGTH
   TOO SMALL"); `func_8001CD9C`: free every block with a given tag. Placeholders unless you
