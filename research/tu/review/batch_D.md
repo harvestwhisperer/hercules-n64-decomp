@@ -17,7 +17,7 @@ The trailing zero word of `jtbl_80002780`, before `0x800027A0`, is likewise unex
 ## src/game/collision (us 2E080-3E260)
 
 **Purpose.** The TU holds three groups:
-- **World collision.** Object-vs-geometry tests on AABBs. It uses collision buffers `D_800F6F00`/`D_800F95B0`/`D_801466B0`/`D_801466B4` and the triangle arrays `D_800F2F10`/`D_800F4BE8`, the latter shared with the DL interpreters in `tu_3E260`.
+- **World collision.** Object-vs-geometry tests on AABBs. It uses collision buffers `D_800F6F00`/`D_800F95B0`/`gGeomSubset`/`D_801466B4` and the triangle arrays `D_800F2F10`/`D_800F4BE8`, the latter shared with the DL interpreters in `tu_3E260`.
 - **Object interaction / behaviour helpers.** These cover distances, facing, hit tests, pickups ("%d Dinars", "+100 Health", potions) and sectors ("ObjectisInSector()").
 - **Level module.** It contains:
   - the 64-entry level table `gLevelTable` (`{u32 res, u32 res, char name[12]}`: "farm", "forest", "traycus", …, "titlelev", "demo1"…);

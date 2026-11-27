@@ -2,7 +2,7 @@
 
 TUs: tu_42CF0, tu_46700, tu_47630, tu_47E30, tu_4A0E0, tu_525B0, tu_54760, tu_56610, tu_5E9E0, tu_5EF90.
 
-Result: 3 cuts (tu_4A0E0 at func_8004B750; tu_56610 at func_800587F0 and func_8005C390). All other
+Result: 3 cuts (tu_4A0E0 at func_8004B750; tu_56610 at func_800587F0 and Geom_GatherSubset). All other
 `ro ok` candidates are rejected.
 
 ## Tool issue (affects every batch)
@@ -56,19 +56,19 @@ Two alignment facts that help with judging cuts:
    ska_anim_free `ska_anim_free` (paired alloc/free of the 0xE4*nodes block). The last two are
    behaviour-based, medium.
 
-## src/game/tu_46700
+## src/game/mnem
 
-1. A boss/enemy actor: init func_80045B00 (spawned by tu_5EF90 actor_spawn), state machine
-   func_80045E60, "defeated" helper func_80045CC0 (string `DLHIND_MNEM_DEFEATED`), two entry
-   points called from tu_0A450. Static .bss `D_80146550`.
+1. A boss/enemy actor: init Mnem_Create (spawned by tu_5EF90 actor_spawn), state machine
+   Mnem_Update, "defeated" helper Mnem_Defeated (string `DLHIND_MNEM_DEFEATED`), two entry
+   points called from tu_0A450. Static .bss `sMnemHurtTimer`.
 
 2. Spec:
    ```
-   src/game/tu_46700 func_80045B00 candidate actor (DLHIND_MNEM_DEFEATED)
+   src/game/mnem Mnem_Create candidate actor (DLHIND_MNEM_DEFEATED)
    ```
 
-3. Rejected: func_80045E60 (`ro ok`). func_80045CC0, the static "defeated" helper before it,
-   is called only by func_80045E60. func_80045B00 also calls func_80045E60. High.
+3. Rejected: Mnem_Update (`ro ok`). Mnem_Defeated, the static "defeated" helper before it,
+   is called only by Mnem_Update. Mnem_Create also calls Mnem_Update. High.
 
 4. Names: possibly `hind` (dialog key prefix DLHIND). Low, identity not confirmed.
 
@@ -90,23 +90,23 @@ Two alignment facts that help with judging cuts:
 
 ## src/game/minotaur
 
-1. Minotaur actor (`DLMINO_ASTRLAIR`, `DLMINO_GIGALAIR`, `DLMINO_LABRINTH` in func_80047418):
-   init func_80047230, AI func_80048264, update func_80048A4C (called from tu_2E080, tu_56610,
+1. Minotaur actor (`DLMINO_ASTRLAIR`, `DLMINO_GIGALAIR`, `DLMINO_LABRINTH` in Minotaur_Defeated):
+   init Minotaur_Create, AI Minotaur_Update, update Minotaur_Collide (called from tu_2E080, tu_56610,
    tu_66C50, tu_6BA50 and tu_72FD0, the common actor-update caller set). .data
    `D_800B5B00-0F`, .bss `D_80146560`. The existing start is good: .rodata has an 8-byte zero pad
    at `0x80002F88` (more than 8-alignment needs) in all versions.
 
 2. Spec:
    ```
-   src/game/minotaur func_80047230 candidate Minotaur actor (DLMINO_* strings)
+   src/game/minotaur Minotaur_Create candidate Minotaur actor (DLMINO_* strings)
    ```
 
 3. Rejected:
-   - func_80047ED0 and func_80047FE0 (`ro ok`): .data `D_800B5B00` (func_80047418) and
-     `D_800B5B04/06` (func_80048094) are in one 16-byte block, so func_80047418..func_80048094
-     share an object. Also func_80047DD8 is a static helper called only by these two
+   - Minotaur_Hurt and Minotaur_KnockedDown (`ro ok`): .data `D_800B5B00` (Minotaur_Defeated) and
+     `D_800B5B04/06` (Minotaur_TurnToPlayer) are in one 16-byte block, so Minotaur_Defeated..Minotaur_TurnToPlayer
+     share an object. Also Minotaur_PlayHitSounds is a static helper called only by these two
      functions. High.
-   - func_80049340 (`ro ok`): last function, called only by func_80048A4C, so it is a static
+   - Minotaur_TryBlock (`ro ok`): last function, called only by Minotaur_Collide, so it is a static
      helper. High.
 
 4. Names: TU `minotaur` (strings), medium.
@@ -190,7 +190,7 @@ Two alignment facts that help with judging cuts:
      `DLMAYOR_START`, `DLHEPH_START`, `DLBAKER_START`, `DLZEUS_START`, `DLFARMR_START`.
      Shared talk helper func_8005ABD0; NPC update func_80059F54; proximity check by NPC type
      func_800587F0.
-   - func_8005C390..func_8005D9CC: geometry/collision ("Subset buffer overflow",
+   - Geom_GatherSubset..Geom_InitTri: geometry/collision ("Subset buffer overflow",
      "intersections array overflow!", "RSP decode error"). Called from tu_2E080, tu_42CF0
      (SKA) and tu_1B7A0.
 
@@ -198,13 +198,13 @@ Two alignment facts that help with judging cuts:
    ```
    src/game/tu_56610 func_80055A10 candidate AI state-machine actor ("Unknown AI state")
    src/game/npc func_800587F0 candidate town NPCs (DLSALMO/DLCHER/DLMAYOR/... strings)
-   src/game/geometry func_8005C390 candidate geometry/collision (subset/intersections/RSP decode)
+   src/game/geometry Geom_GatherSubset candidate geometry/collision (subset/intersections/RSP decode)
    ```
 
-3. Cut at **func_8005C390: high**.
+3. Cut at **Geom_GatherSubset: high**.
    - Different subsystem: no AI or NPC calls, its own error strings.
    - No calls between it and the NPC block. Its callers are tu_2E080, tu_42CF0 and tu_1B7A0.
-   - .data `D_800B5C60` (func_8005C390/func_8005C9F8) is 16-aligned after the NPC .data
+   - .data `gGeomSubsetCount` (Geom_GatherSubset/Geom_IntersectSegment) is 16-aligned after the NPC .data
      (`D_800B5C4C/50`).
    - .rodata `D_80004170` is 16-aligned in all versions (pal `0x800041A0`).
    - Static .bss is far from the NPC block's (`8014E3B0..`, `8014FFB0..`).

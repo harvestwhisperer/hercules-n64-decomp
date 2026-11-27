@@ -89,6 +89,19 @@ def version_items(tu: str, ver: str, funcs: list[str]) -> list[tuple[str, str]] 
     return seq
 
 
+def c_only_rodata(tu: str, label: str, defined: set[str], vers: list[str]) -> bool:
+    """A loose .rodata label referenced only by functions written in C (splat does not always
+    migrate it into the function's own asm file)."""
+    ref = re.compile(rf"%(?:hi|lo)\({re.escape(label)}\)")
+    users = set()
+    for ver in vers:
+        for sub in ("nonmatchings", "matchings"):
+            d = ROOT / "asm" / ver / sub / tu
+            if d.is_dir():
+                users |= {p.stem for p in d.glob("*.s") if p.stem != label and ref.search(p.read_text(errors="replace"))}
+    return bool(users) and users <= defined
+
+
 def merge(seqs: dict[str, list]) -> list:
     """Merge each version's order into one sequence (shared items must agree on order)."""
     out: list = []
@@ -181,8 +194,10 @@ def main() -> int:
                     problems += 1
             else:
                 stubs = set(re.findall(r'INCLUDE_(?:ASM|RODATA)\("[^"]+", (\w+)\)', old))
-                defined = set(re.findall(r"^\s*(?:static\s+)?[\w\s\*]+?\b(\w+)\s*\([^;{}]*\)\s*\{", old, re.M))
+                defined = set(re.findall(r"^(?:static[ \t]+)?\w[\w \t\*]*?\b(\w+)[ \t]*\([^;{}]*\)\s*\{", old, re.M))
                 for kind, name in items:
+                    if kind == "RODATA" and name not in stubs and c_only_rodata(tu, name, defined, tu_vers):
+                        continue  # data of a C function (e.g. a local array's initializer): cc1n64 emits it
                     if name not in stubs and name not in defined and not (kind == "RODATA" and name in old):
                         print(f"{tu}.c: {name} neither included nor defined")
                         problems += 1

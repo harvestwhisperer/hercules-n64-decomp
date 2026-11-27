@@ -1,0 +1,179 @@
+# src/game/dialog — dialog system and item table
+
+## Summary
+
+The in-game dialog box: dialog files from the resource archive (`docs/resources.md` "dialog"),
+a per-frame interpreter that shows pages of text with a speaker face, asks questions with
+choices, changes the dialog variables and item counts, plays animations / a sound / camera cuts,
+and branches on conditions ("dialogif"). Also the item table (names, counts).
+
+Evidence: strings `ChainDialog() idx out of range`, `Unknown DisplayDialog state`, `Unknown dialog
+prefix`, `Unknown dialog`, `Currdialog out of range`, `dialogtrigger1/dialoginventory1`,
+`dialogtrigger/dialoginventory out of range`, `Uknown player->vid for face`, `Bad token`,
+`Bad dialog string`, `Must shorten text`, `Too many choices`, `dialogif trigger/inventory/operation
+... out of range`, `Unknown dialogif itemtype`; the tokens `%CURRINV` / `%CURRNAME`; the prefix
+table terminator `POOPY`.
+
+- **Dialog object** `gDialogObj` (in `tu_0A450`'s `.bss`): created by `Dialog_CreateObject` (type 10,
+  priority 13, `update = Obj_NoOp`, `unk_170 = DisplayDialog`), called once by
+  `tu_0A450/func_8000A418`. Fields: `unk_2C` state (0 idle, 1 run, 2 close), `unk_30` current
+  dialog index (-1 none), `unk_34` camera target saved by a dialog camera cut, `unk_38` camera mode
+  to restore, `unk_20` choice-input repeat timer (`Obj_TickTimer`), `unk_7C` frame (`D_800BDE08`)
+  when the last dialog closed.
+- **Starting**: `Dialog_LoadByName(name)` (12 callers: triggers `tu_66480`, `braxis`, `ares`,
+  `minotaur`, `npc`, `level/StoryPicture_Update`, ...) refuses while `Dialog_CanStart()` is false (a
+  dialog file is loaded, or less than `60 / D_800A9554` frames since the last one closed), loads the
+  three marker images (tag 12), finds the name's prefix in `gDialogPrefixes` (`DialogPrefix`, 33 entries
+  + "POOPY"), loads resource `rscBase + gLanguage` (language), relocates it (`Dialog_Relocate`),
+  sets `D_800BCCD0 = 1` and opens the dialog of that name (`unk_2C = 1`, `unk_30 = index`).
+- **Running**: `DisplayDialog` (object `unk_170`) turns state 1 into `update = Dialog_Update`, and
+  state 2 into close: free the file, the faces (`gDialogFaceRsc`/`gDialogFaceTlutRsc`, 29 each), tags 11/12,
+  `D_800BDDC4 = -1`, `gDialogBoxShown = 0`, `unk_7C = D_800BDE08`, `func_8003D4CC()`, back to state 0.
+- **`Dialog_Update`** (the dialog `update`): returns while `D_800BCC78` (pause) is set; FOV 45;
+  tests the dialog's conditions (`Dialog_EvalIf`, may switch dialog); a dialog with no pages applies
+  its `next` and its variable/item changes at once; draws the box (256x83 image + TLUT loaded once
+  per `unk_4 + 28` into `D_800BDDC4`, tag 11) and the face (left at x 52 / text x 184, or right at
+  x 225 / text x 136; face 28 = the player's, by `D_800BD2D0->unk_10`: 1-2 → 0, 3-4 → 2, 5 → 15);
+  does the first camera cut (`D_80145F70[obj]`, `func_8002B800`); on a dialog change chains to it;
+  else stops the player (`func_8000E3A4`), plays the sound once, runs the animations
+  (`D_800BCA38[obj]`, `func_8003FCD4`/`func_8003FA90`/`func_8003FE34`), then either
+  - shows the current page, typed out one character per frame (`gDialogTypeLine` line, `gDialogTypeChars`
+    characters; A (bit 0x8000 of `gContPressed`) shows it all, then advances), with a "more" or
+    "end" marker; after the last page chains to `next` or closes (state 2) and applies the
+    changes; or
+  - shows the question (green) and, once typed out, the choices (selected yellow); stick
+    (`gContStickY` ±31) / D-pad (0x800 up, 0x400 down) move the selection; A applies the choice's
+    changes and conditions and chains to its `next` or closes.
+  State 2 calls `Dialog_End` (restore camera target `unk_34`, camera mode `unk_38` or the
+  `D_800BCCA4` mode-10 cut, player visible, `func_8000E2E8(player)` unless `gDialogVars.unk_B4`,
+  re-target `D_800BCA38[D_800BCCB8]` via `func_8000C1B4` when `D_800BCCB8` changed).
+- **Dialog variables**: `gDialogVars` is indexed as `s32[0x5C]` ("dialogtrigger"): `var = var * mul
+  + add`. A dialog's own changes are applied once (`mul` lowered by 5000, below -998 = applied;
+  `Dialog_Rearm` restores it when the dialog is left). Known words: `unk_68` (0x1A),
+  `unk_B4` (0x2D) pending story command, `unk_C8` (0x32) current item (`%CURRINV`).
+- **Items**: `gItems[91]`, 0x18 bytes: `[0]` count, `[1]` nonzero = a rise calls
+  `func_8000D78C`, `[2]` nonzero = count may change, `[4]` name (`gItemTable` is this word; set by
+  `Items_LoadNames` from strings resource `1322 + language`), `[5]` icon (per atlas note). Item 2 is
+  not counted: changes go to the player's `unk_B4`. A count dropping to -1 for the current item
+  clears `D_800BCEBC` and `unk_C8`. `Items_Reset` resets all counts, then item 0 = 1,
+  item 1 = 100.
+- **Text layout**: `Dialog_LayoutText` expands `%CURRINV%` (current item name) and `%CURRNAME%`
+  (`D_800B5F98[language * 5 + player type]`; the label is 4 bytes before the table because player
+  types are 1..5: its first word is `gDialogFaceTlutIds[29]`) into `gDialogText`, then word-wraps
+  into `DialogLine gDialogLines[10]` (`text[0x50]`, `s16 x`) at 26 characters, aligned by mode
+  (1 right of x, 2 centred, 4 left). `Dialog_LayoutChoices` lays out the choices the same way (27 chars).
+
+## Functions
+
+| Function | What | Callers | Status | Proposed name |
+|---|---|---|---|---|
+| `Items_LoadNames` | item names from strings rsc 1322 + language (PAL 1292) | `level/Level_SetupEnvironment` | matching (all) | keep (tentative) |
+| `Dialog_CreateObject` | create the dialog object, return it | `tu_0A450/func_8000A418` (→ `gDialogObj`) | matching | `Dialog_CreateObject` (tentative) |
+| `Dialog_LoadFace` | load face i + TLUT (alpha except index 0xFF) if not loaded | `Dialog_Update` | matching | keep |
+| `Dialog_LoadByName` | start a dialog by name (above) | 12 call sites | matching (us, PAL) | keep |
+| `ChainDialog` | switch to dialog idx of the file | `Dialog_Update` | matching | named (string) |
+| `DisplayDialog` | dialog object state machine (start / close) | object `unk_170` | matching (us, PAL) | named (string) |
+| `Dialog_End` | restore camera/player when a dialog closes | `Dialog_Update` | matching | `Dialog_End` (tentative) |
+| `Dialog_Update` | per-frame dialog interpreter (above) | object `update` | NON_MATCHING: register allocation (size 0x1460 vs 0x1470) | `Dialog_Update` (tentative) |
+| `Dialog_LayoutText` | expand tokens, word-wrap into lines | `Dialog_Update` | NON_MATCHING: prologue lacks one register copy of `gDialogText` | `Dialog_LayoutText` (tentative) |
+| `Dialog_LayoutChoices` | lay out the choices | `Dialog_Update` | matching | `Dialog_LayoutChoices` (tentative) |
+| `Dialog_EvalIf` | evaluate a "dialogif" condition → next dialog or -1 | `Dialog_Update` | matching | `Dialog_EvalIf` (tentative) |
+| `Dialog_Rearm` | re-arm a dialog's one-shot parts | `Dialog_Update` | matching | `Dialog_Rearm` (tentative) |
+| `Dialog_Relocate` | offsets → addresses in a dialog file | `Dialog_LoadByName` | matching | keep |
+| `Items_Reset` | reset item counts | `level/func_8003B684`, `tu_0A450/func_8000A418`, `tu_0A450/func_80010938` | matching | `Items_Reset` (tentative) |
+| `Dialog_CanStart` | whether a dialog may start | `Dialog_LoadByName`, `npc/func_8005B134` (PAL also `tu_0A450/func_8000AA30` with -2) | matching (us, PAL) | `Dialog_CanStart` (tentative) |
+
+Totals: 15 functions, 13 matching, 2 NON_MATCHING. p1999/p2000 are identical to us.
+
+Quirks kept as in the ROM:
+- `Dialog_EvalIf`: a right-hand "trigger" reference takes `ref & 0x4000` as the index (always
+  0x4000, so always "dialogif trigger idx out of range"); an "inventory" reference compares with
+  the item index itself, not its count.
+- `Dialog_Update`: only the first camera entry is ever used (`for (i = 0; i < 1; i++)`), and the
+  camera mode is read from entry 0.
+- The typed-out line is copied with `strncpy` into an uninitialised 80-byte buffer (no NUL).
+
+## Proposed renames
+
+| old | new | status | evidence |
+|---|---|---|---|
+| `Dialog_CreateObject` | `Dialog_CreateObject` | tentative | sets `unk_170 = DisplayDialog`, result stored in `gDialogObj` |
+| `Dialog_End` | `Dialog_End` | tentative | called on state 2 only; restores camera target/mode |
+| `Dialog_Update` | `Dialog_Update` | tentative | object update set by `DisplayDialog` state 1 |
+| `Dialog_LayoutText` | `Dialog_LayoutText` | tentative | "Bad dialog string", "Must shorten text", tokens |
+| `Dialog_LayoutChoices` | `Dialog_LayoutChoices` | tentative | "Too many choices" |
+| `Dialog_EvalIf` | `Dialog_EvalIf` | tentative | "dialogif ..." strings |
+| `Dialog_Rearm` | `Dialog_Rearm` | tentative | undoes the "applied" marks |
+| `Items_Reset` | `Items_Reset` | tentative | clears item counts |
+| `Dialog_CanStart` | `Dialog_CanStart` | tentative | gate of `Dialog_LoadByName` |
+| `gDialogObj` | `gDialogObj` | tentative | dialog object |
+| `gDialogFile` | `gDialogFile` | tentative | loaded `DialogFile` |
+| `gDialogs` | `gDialogs` | tentative | its dialog array |
+| `gDialogFileRsc` | `gDialogFileRsc` | tentative | resource ID, -1 = none |
+| `gDialogPrefixes` | `gDialogPrefixes` | tentative | "Unknown dialog prefix" |
+| `gDialogFaceRsc` / `gDialogFaceTlutRsc` | `gDialogFaceRsc` / `gDialogFaceTlutRsc` | tentative | loaded by `Dialog_LoadFace` |
+| `gDialogLines` | `gDialogLines` | tentative | laid-out lines |
+| `gDialogText` | `gDialogText` | tentative | expanded text |
+| `gDialogTypeChars` / `gDialogTypeLine` | `gDialogTypeChars` / `gDialogTypeLine` | tentative | typewriter state |
+| `D_800B5F98` | `gPlayerNames` (label = table − 4) | tentative | `%CURRNAME` |
+| `gLanguage` | `gLanguage` | tentative | + resource IDs of items/dialogs, × 5 names |
+| `gDialogVars` | `gDialogVars` | tentative | "dialogtrigger" index 0..0x5B |
+| `gItems` | `gItems` | tentative | counts, names (`gItemTable` = word 4) |
+| `gDialogBoxShown` | `gDialogBoxShown` | tentative | set while a box is drawn, cleared on close |
+| `gContStickY` | `gStickY` | tentative | ±31 moves the choice |
+
+## Proposed atlas changes
+
+- New types (added, `types/unknown.h`): `DialogPrefix`, `DialogOp`, `DialogCond`, `DialogAnim`,
+  `DialogCam`, `DialogChoice`, `Dialog`, `DialogFile`, `DialogLine` (names from the strings;
+  tentative). Split pads: `Unk_801506F0.unk_C8` (current item), `Object.unk_80` (camera second
+  object, `func_8002B800` mode 10), `Object.unk_A0` (set while a dialog animates it).
+- `Unk_801506F0` is the dialog variable array: `s32[0x5C]` (dialog code indexes all of it). Suggest
+  a union with `s32 vars[0x5C]` (dialog.c uses `((s32 *)&gDialogVars)[i]` meanwhile).
+- `func_800267EC` (`tu_272F0`) returns the object: `Object *func_800267EC(void) { return
+  Obj_Create(0x47, 0, 0, 0); }` (`Dialog_CreateObject` uses `$v0`); dialog.c casts until then.
+- `Object.unk_170` callbacks return a value (`DisplayDialog` returns TRUE in `$v0`): type
+  `s32 (*)(Object *)`? dialog.c casts.
+- `strlen`: dialog compares its result unsigned (`sltu`/`sltiu`); the original prototype was
+  probably `size_t`/unsigned. dialog.c casts to `u32`.
+- `gItems`: struct `{s32 count; s32 unk_4; s32 unk_8; s32 unk_C; char *name; s32 icon;}` [91]
+  (0x888); then `gItemTable` (0x800B6038) is a field label, as are `D_800B602C`, `D_800B6030`,
+  `D_800B6040` (= `[1].count`).
+- Sizes: `gDialogFaceRsc`, `gDialogFaceTlutRsc` `s32[29]` (0x74); `gDialogLines` `DialogLine[10]` (0x334;
+  `D_80150390` is `[0].x`); `gDialogText`, `D_80150240` `char[0x100]`; `gDialogPrefixes`
+  `DialogPrefix[34]` (0x198); `gDialogFaceTlutIds` has 30 entries (0x78; its last word is at
+  `D_800B5F98`). `gDialogFaceRsc` header type changed from `u8[0x74]` to `s32[29]`.
+- `D_800BCF04` is kept in `$s0` across a call (array element or struct member?); `D_800BCF04`,
+  `D_800BCF10`, `D_800BCF1C`, `D_800BCF20`, `D_800BCF24` are dialog UI resource IDs (box TLUT,
+  box image, "more", "end", choice markers).
+- Prototypes added to other headers: `tu_1FCA0.h` (`func_8001F1D4`, `func_8001F2C4`,
+  `func_800205F0`, `func_800206C8`, `func_80021470`), `save.h` (`Strings_Get`), `tu_3E260.h`
+  (`func_8003FE34`), `level.h` (`func_8003D4CC`), `tu_0A450.h` (`func_8000D78C`).
+
+## Version differences (line for `docs/version_diffs.md`)
+
+- PAL: `Dialog_CanStart(s32 delay)` subtracts a frame delay from the time since the last dialog
+  (`Dialog_LoadByName` and `npc/func_8005B134` pass 0, PAL-only call in `func_8000AA30` passes -2);
+  `Dialog_LoadByName` sets and `DisplayDialog` clears `D_pal_800BE008`; dialog UI resources
+  0x7C5–0x7CA → 0x7A5–0x7AA (`Dialog_LoadByName`, `Dialog_Update`); item names 1322 → 1292
+  (`Items_LoadNames`).
+
+## Toolchain / matching notes
+
+- `Dialog_CanStart`: `waited & (gDialogFileRsc >> 31)` with both in locals gives the ROM's `sra`/`and`;
+  `&&` branches and `x < 0` gives `srl`.
+- `Dialog_LoadByName`: unused `s32[2]` (frame 0x40); the dialog array read into a local before the
+  stores.
+- `DisplayDialog`: a `ret = TRUE` local (kept in `$s6`, also the `case 1` compare).
+- `Dialog_LayoutChoices`: `((DialogChoice *)((u8 *)dlg->choices + (i << 5)))->text` gives the ROM's
+  `base + index` operand order; `dlg->choices[i]` swaps the two registers.
+- `Dialog_Relocate`: `p = (T *)((u32)x->p + base); x->p = p;` (not relocate-then-reload).
+- `Dialog_EvalIf`: `IN_RANGE` for the constant range checks; `cond->ref` re-read in each branch.
+- `Items_Reset`: an up-counting loop; GCC reverses it into the ROM's down-counting offset loop.
+- `Dialog_LayoutText`: switch bodies in the order 1, 4, 2; `(cut = strchr(...)) == NULL || cut > end`
+  (the side effect stops GCC merging the two tests); the wrap search is a `do/while` with
+  `search = cut` at the top (lands in the `bnel` delay slot). Remaining: ROM computes
+  `gDialogText` into `$v0` then copies to `$s4` (one instruction more).
+- `Dialog_Update`: same size class (0x1460 vs 0x1470), frame 0x150 matches; remaining differences
+  are register choices in the change loops, the box-resource stores (`D_800BCF04` via `$s0`),
+  the constant 28 in `$s0`, `lh` vs `lhu` around negations, and `gContPressed`'s address in `$a0`.

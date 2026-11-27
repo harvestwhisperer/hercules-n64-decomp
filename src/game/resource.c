@@ -195,7 +195,7 @@ void *func_8001B038(s32 i) {
  * Loads model resource `id` into model slot `slot` and converts it to a display list
  * (func_800411C0 if `mode` is 2, else func_80040184). If `id` is already loaded the slot shares
  * the slot that holds it. With `withBuffers`, reserves the D_800F8240/D_800F6F00 buffers and
- * fills them (func_8005C804). The display list is then moved down over the command stream and
+ * fills them (Geom_BuildModelTris). The display list is then moved down over the command stream and
  * the heap block shrunk to fit. Returns `slot`.
  * Differs only in the register of the display list pointer stored after the model.
  */
@@ -257,7 +257,7 @@ s32 func_8001B068(s32 slot, s32 id, s32 arg2, s32 arg3, s32 mode, s32 withBuffer
         end += D_800F78A0[slot] * 4;
         D_800F6F00[slot] = end;
         end += D_800F78A0[slot] * 8;
-        func_8005C804(model, D_800F8240[slot], D_800F6F00[slot]);
+        Geom_BuildModelTris(model, D_800F8240[slot], D_800F6F00[slot]);
     } else {
         D_800F8240[slot] = NULL;
         D_800F6F00[slot] = NULL;

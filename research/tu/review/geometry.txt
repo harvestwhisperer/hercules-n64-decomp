@@ -1,7 +1,7 @@
 # src/game/geometry  us 5CF90-5E9E0  5 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
-START | func_8005C390 | 8005C390 | 0x424 | - | - | collision:3 ska:1 | - | tu_18AA0 tu_19450 | 1 | Subset buffer overflow
-no | func_8005C7B4 | 8005C7B4 | 0x50 | - | - | ska:1 | func_8005C9F8 | - | 1 | -
-no | func_8005C804 | 8005C804 | 0x1F4 | - | - | resource:1 | func_8005D9CC | tu_19450 | 2 | RSP decode error
-no | func_8005C9F8 | 8005C9F8 | 0xFD4 | - | func_8005C7B4 | - | - | sqrtf tu_19450 | 4 | intersections array overflow!
-no | func_8005D9CC | 8005D9CC | 0x414 | - | func_8005C804 | - | - | sqrtf vecmath | 3 | -
+START | Geom_GatherSubset | 8005C390 | 0x424 | - | - | collision:3 ska:1 | - | tu_18AA0 tu_19450 | 1 | Subset buffer overflow
+no | Geom_CastDown | 8005C7B4 | 0x50 | - | - | ska:1 | Geom_IntersectSegment | - | 1 | -
+no | Geom_BuildModelTris | 8005C804 | 0x1F4 | - | - | resource:1 | Geom_InitTri | tu_19450 | 2 | RSP decode error
+no | Geom_IntersectSegment | 8005C9F8 | 0xFD4 | - | Geom_CastDown | - | - | sqrtf tu_19450 | 4 | intersections array overflow!
+no | Geom_InitTri | 8005D9CC | 0x414 | - | Geom_BuildModelTris | - | - | sqrtf vecmath | 3 | -

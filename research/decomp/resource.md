@@ -19,7 +19,7 @@ the level texture bank, and loads level sectors from `#` models.
   at object `+0x17C`), and per-slot data copied when a slot is instanced: `D_800F95B0`,
   `D_800F4BE8[3]`, `D_800F2F10[3]`, `D_800F8240`, `D_800F6F00`, `D_800F78A0` (set by the converters
   `func_80040184`/`func_800411C0` in `src/game/tu_3E260`; `D_800F78A0[slot]` sizes the two optional
-  buffers `D_800F8240` (4 bytes each) and `D_800F6F00` (8 bytes each) filled by `func_8005C804`).
+  buffers `D_800F8240` (4 bytes each) and `D_800F6F00` (8 bytes each) filled by `Geom_BuildModelTris`).
   Loading a resource that is already loaded copies the slot that holds it ("Instancing failed on
   file: %d" if none does). A fresh load mallocs `size + extra` (`extra` = `0x1C00`, or
   `(size/1024 + 5) KB` for files of 2 KB and more), converts the command stream into a display list
@@ -74,7 +74,7 @@ the level texture bank, and loads level sectors from `#` models.
 | `func_8001B010` | empty | `func_8000F0D8` | matching | — |
 | `func_8001B018` | `func_8001B828(slot, id, a2, a3, 0)` | 16 | matching | — |
 | `func_8001B038` | `rsc_get_data(D_800ADEB8[i][0])` | `func_8001176C`, `func_80011B6C`, `func_80012080` | matching | — |
-| `func_8001B068` | model slot load with display-list compaction and optional `D_800F8240`/`D_800F6F00` buffers (6th arg) | `Mojo_LoadLevel`, `func_800099A8`, `func_8000D298`, `func_80045B00` | NON_MATCHING: the `gModelSlotDL[slot] = model + size` value is in `$v0` instead of `$a2` (4 insns) | — |
+| `func_8001B068` | model slot load with display-list compaction and optional `D_800F8240`/`D_800F6F00` buffers (6th arg) | `Mojo_LoadLevel`, `func_800099A8`, `func_8000D298`, `Mnem_Create` | NON_MATCHING: the `gModelSlotDL[slot] = model + size` value is in `$v0` instead of `$a2` (4 insns) | — |
 | `Sector_Translate` | translates sector points by (dx, dz) | `Mojo_LoadLevel` | matching | `Sector_Translate` (tentative) |
 | `Sector_Load` | loads a sector polygon from a `#` model | `Mojo_LoadLevel` | NON_MATCHING: inner loop keeps the vertex pointer in one register where the ROM keeps a copy (`v1 = a1`) and increments at the loop end | `Sector_Load` (tentative) |
 | `func_8001B828` | model slot load (convert, shrink); returns early if the slot already holds `id` | `Resource_LoadModel`, `func_8001B018` | NON_MATCHING: same register difference as `func_8001B068` (4 insns) | — |
@@ -136,7 +136,7 @@ The `D_800FA8F4`/`D_800FA8F8`, `D_800AC704`, `D_800ADEBC`, `D_800F2F14`/`F18`,
   `Rsc_GetSize(s32 id)` (the rest of that TU's prototypes were added with it).
 - `atlas/include/src/game/tu_3E260.h` (new): `u8 *func_80040184(s32 slot, Unk_8001B5A4 *model, u8 *dl)`,
   `u8 *func_800411C0(s32 slot, Unk_8001B5A4 *model)`.
-- `atlas/include/src/game/geometry.h` (new): `void func_8005C804(Unk_8001B5A4 *model, u8 *, u8 *)`.
+- `atlas/include/src/game/geometry.h` (new): `void Geom_BuildModelTris(Unk_8001B5A4 *model, u8 *, u8 *)`.
 
 ## Toolchain / matching notes
 

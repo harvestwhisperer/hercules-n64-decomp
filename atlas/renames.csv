@@ -703,3 +703,163 @@ date,old,new,reason
 2026-11-27,src/game/tu_17620,src/game/renderstate,the TU is the render-state API (packed mode word to GBI state)
 2026-11-27,src/game/tu_5E9E0,src/game/mtxf,the TU is exactly the five mtxf_* functions
 2026-11-27,src/game/tu_19450,src/game/main,"boot, idle/main/pre-NMI threads and the main loop"
+2026-11-27,func_80027310,SaveMenu_Step,steps the save-menu object through sSaveMenuStates
+2026-11-27,func_8002736C,NoController_State,boot state: no-controller screen (system strings 6-10)
+2026-11-27,func_80027494,PakNotice_State,boot state: Rumble Pak / Controller Pak notice until START
+2026-11-27,func_80027508,RumbleInsert_State,save-menu state: Rumble Pak insert prompt
+2026-11-27,func_800275AC,RumbleInsert_Draw,draws the Rumble Pak insert prompt
+2026-11-27,func_80027700,PakCheck_State,save-menu state: probes the Controller Pak (func_8001D7B4 codes)
+2026-11-27,func_800279EC,NoPak_State,save-menu state: no Controller Pak
+2026-11-27,func_80027A90,NoPak_Draw,draws the no-Controller-Pak screen
+2026-11-27,func_80027C10,PakDamaged_State,save-menu state: damaged Controller Pak
+2026-11-27,func_80027CE4,PakRepairAsk_State,save-menu state: asks to repair the pak
+2026-11-27,func_80027DCC,PakRepairOk_State,save-menu state: repair succeeded
+2026-11-27,func_80027E80,PakRepairFailed_State,save-menu state: repair failed
+2026-11-27,func_80027F30,PakDamaged_Draw,draws the damaged-pak screen
+2026-11-27,func_80028144,PakRepairAsk_Draw,draws the repair question
+2026-11-27,func_800282A4,PakRepairOk_Draw,draws the repair-succeeded screen
+2026-11-27,func_800283D4,PakRepairFailed_Draw,draws the repair-failed screen
+2026-11-27,func_80028504,PakFull_State,save-menu state: Controller Pak full
+2026-11-27,func_800285CC,PakFull_Draw,draws the pak-full screen
+2026-11-27,func_800287BC,SaveMenu_DrawBackground,draws only the 328x240 menu background
+2026-11-27,func_80028870,NoteMenu_State,note manager state (system strings 38-47 Controller Pak menu)
+2026-11-27,func_800289B4,SaveMenu_End,last save-menu state
+2026-11-27,func_800289F0,Legal_State,"boot state: legal screen (system strings 1-5, 11-13)"
+2026-11-27,func_80028B00,DevScreen_State,boot state: developer screen (system string 14)
+2026-11-27,func_80028C48,SaveMenu_Create,creates the type-5 object running sSaveMenuStates
+2026-11-27,func_80028CF0,NoController_Draw,draws the no-controller screen
+2026-11-27,func_80028E68,Legal_Draw,draws the legal screen
+2026-11-27,func_80029080,DevScreen_Draw,draws the developer screen
+2026-11-27,func_80029174,Menu_MoveCursor,d-pad/stick cursor with wrap and sound 0x2B
+2026-11-27,func_80029284,Menu_SetItemColor,"red when selected, grey otherwise"
+2026-11-27,func_800292C8,PakNotice_Draw,draws the pak notice
+2026-11-27,func_800294A8,NoteMenu_Draw,draws the 16-note Controller Pak menu
+2026-11-27,func_80029990,Save_WriteSlot,writes slot with magic hercdatafile44 through func_8001DC44
+2026-11-27,func_80029E08,Save_ReadFile,reads the HERCULES pak file into D_80150860
+2026-11-27,D_800B4BD4,sMenuTextColor,rgba passed to func_8001F1D4 by every save-menu draw
+2026-11-27,D_800B4BD8,gSystemStringsId,resource ID of gSystemStrings
+2026-11-27,D_800B4BE0,sSaveFileRead,set once Save_ReadFile has run
+2026-11-27,D_800B4BE8,sFirstPakCheck,START held at the first pak check opens the note manager
+2026-11-27,D_800B4C34,sNoteDeleteAsked,note manager delete confirmation
+2026-11-27,D_800B4C38,sNoteToDelete,note manager note to delete
+2026-11-27,D_80150860,gSaveFile,"the HERCULES pak file, read and written whole (3 slots of 0x520)"
+2026-11-27,D_800BD398,gMenuResIds,40 resource IDs freed in a loop by func_8000A418
+2026-11-27,D_800BDE58,gLanguage,"system strings 1954 + this, item/dialog resources + this; saved per slot"
+2026-11-27,func_800632EC,Dialog_CreateObject,creates the object whose unk_170 is DisplayDialog
+2026-11-27,func_80063800,Dialog_End,runs on close; restores camera and player
+2026-11-27,func_8006396C,Dialog_Update,object update installed by DisplayDialog
+2026-11-27,func_80064DDC,Dialog_LayoutText,Bad dialog string / Must shorten text; %CURRINV %CURRNAME
+2026-11-27,func_80065138,Dialog_LayoutChoices,Too many choices
+2026-11-27,func_80065268,Dialog_EvalIf,dialogif strings
+2026-11-27,func_80065504,Dialog_Rearm,undoes the already-applied marks
+2026-11-27,func_800657D0,Items_Reset,"clears item counts, item 0 = 1, item 1 = 100"
+2026-11-27,func_8006580C,Dialog_CanStart,gate tested by Dialog_LoadByName
+2026-11-27,D_800C81B0,gDialogObj,the dialog object
+2026-11-27,D_8015013C,gDialogFile,loaded dialog file
+2026-11-27,D_80150674,gDialogs,the loaded file's dialog array
+2026-11-27,D_800B5D10,gDialogFileRsc,"resource ID of the loaded dialog file, -1 = none"
+2026-11-27,D_800B5D14,gDialogPrefixes,name prefix table (Unknown dialog prefix)
+2026-11-27,D_801500C8,gDialogFaceRsc,face resources loaded by Dialog_LoadFace
+2026-11-27,D_80150678,gDialogFaceTlutRsc,face TLUT resources loaded by Dialog_LoadFace
+2026-11-27,D_80150340,gDialogLines,laid-out dialog lines
+2026-11-27,D_80150140,gDialogText,expanded dialog text
+2026-11-27,D_800B68B0,gDialogTypeChars,typewriter characters shown
+2026-11-27,D_800B68B2,gDialogTypeLine,typewriter line
+2026-11-27,D_801506F0,gDialogVars,dialog variables indexed 0..0x5B by dialogtrigger
+2026-11-27,D_800B6028,gItems,item counts and names (gItemTable is its name column)
+2026-11-27,D_800BD45C,gDialogBoxShown,set while a dialog box is drawn
+2026-11-27,func_8001D2A0,SiLock_Init,message queue used as a mutex around SI calls
+2026-11-27,func_8001D2F8,SiLock_Take,takes the SI lock
+2026-11-27,func_8001D338,SiLock_Release,releases the SI lock
+2026-11-27,func_8001D364,Rumble_MotorThread,thread loop around osMotorStart/osMotorStop
+2026-11-27,func_8001D580,Rumble_StopNow,"direct osMotorStop, called from prenmi_proc"
+2026-11-27,func_8001D5E4,Cont_Read,osContStartReadData/osContGetReadData
+2026-11-27,func_8001D6D4,Cont_Init,"osContInit, osSetEventMesg(OS_EVENT_SI)"
+2026-11-27,func_8001D7B4,Pak_Identify,osPfsInitPak/osMotorInit result codes
+2026-11-27,func_8001D8DC,Pak_GetFilesUsed,"rescans the pak, returns files used"
+2026-11-27,func_8001D904,Cont_IsConnected,controller bit of the status mask
+2026-11-27,func_8001D91C,Pak_IsPlugged,pak bit of the status mask
+2026-11-27,func_8001D934,Rumble_IsPresent,rumble bit of the status mask
+2026-11-27,func_8001D94C,Pak_PollPlugged,polls osContStartQuery for a pak
+2026-11-27,func_8001D99C,Rumble_Probe,osMotorInit
+2026-11-27,func_8001DA7C,Pak_ClearPlugged,clears the pak bit
+2026-11-27,func_8001DAEC,Pak_Check,pak state check
+2026-11-27,func_8001DB44,Pak_Repair,osPfsChecker
+2026-11-27,func_8001DBD4,Pak_Lock,nesting wrapper of the SI lock
+2026-11-27,func_8001DC0C,Pak_Unlock,nesting wrapper of the SI lock
+2026-11-27,func_8001DC44,Pak_WriteFile,osPfsReadWriteFile PFS_WRITE
+2026-11-27,func_8001DDCC,Pak_DeleteNote,osPfsDeleteFile
+2026-11-27,func_8001DEB0,Pak_ReadFile,osPfsReadWriteFile PFS_READ
+2026-11-27,func_8001DF84,Pak_FindSaveFile,osPfsFindFile HERCULES
+2026-11-27,func_8001E060,Pak_Scan,osPfsNumFiles/osPfsFileState/osPfsFreeBlocks
+2026-11-27,func_8001E1D8,Pak_EncodeName,pak character table
+2026-11-27,func_8001E294,Pak_DecodeName,pak character table
+2026-11-27,func_8001E33C,Pak_GetFreeBytes,osPfsFreeBlocks
+2026-11-27,func_8001E3CC,Mempak_SaveCheckpoint,mempak command writing the checkpoint
+2026-11-27,func_8001E6CC,Mempak_KillPak,own message Bad KillPak command:%d
+2026-11-27,func_8001E718,Rumble_Reinit,reinitialises the rumble motors
+2026-11-27,D_80103380,gContHeld,OSContPad.button of controller 0
+2026-11-27,D_801033C0,gContPressed,buttons newly pressed this frame
+2026-11-27,D_801036D0,gContStickX,OSContPad.stick_x
+2026-11-27,D_801036E0,gContStickY,OSContPad.stick_y
+2026-11-27,D_80103398,gSiMesgQueue,osSetEventMesg(OS_EVENT_SI)
+2026-11-27,D_80103530,gPfs,OSPfs[4]
+2026-11-27,D_801036F0,gPakNotes,osPfsFileState output
+2026-11-27,D_801034D0,gPakNoteErr,osPfsFileState result per note
+2026-11-27,D_800AE050,gPakCharTable,Controller Pak character table string
+2026-11-27,func_80026550,Lights_Set,writes the lights and ambient colour drawn by Gfx_BeginFrame
+2026-11-27,D_800BD688,gSceneLights,15-word light block copied by Lights_Set
+2026-11-27,D_80145E88,gZlibYield,flag tested by zlib_YieldHook
+2026-11-27,func_80045B00,Mnem_Create,boss whose death starts DLHIND_MNEM_DEFEATED
+2026-11-27,func_80045CC0,Mnem_Defeated,starts DLHIND_MNEM_DEFEATED
+2026-11-27,func_80045E60,Mnem_Update,main state machine
+2026-11-27,func_800467B0,Mnem_Hurt,hurt timer state
+2026-11-27,func_800468E4,Mnem_Resume,back to the main state
+2026-11-27,func_800468FC,Mnem_RockUpdate,thrown rock update
+2026-11-27,D_80146550,sMnemHurtTimer,12-frame countdown in Mnem_Hurt
+2026-11-27,func_80047230,Minotaur_Create,actor_spawn creates it; owns the DLMINO_* dialogs
+2026-11-27,func_80047418,Minotaur_Defeated,"DLMINO_* strings, death animation, self-destroy"
+2026-11-27,func_800475E4,Minotaur_Wander,random walk around home
+2026-11-27,func_80047A38,Minotaur_Fight,"run, lunge or swing by distance"
+2026-11-27,func_80047DD8,Minotaur_PlayHitSounds,two Audio_PlaySfxAt only
+2026-11-27,func_80047ED0,Minotaur_Hurt,"hurt animation, back to main state"
+2026-11-27,func_80047FE0,Minotaur_KnockedDown,recovers health for unk_68 frames
+2026-11-27,func_80048094,Minotaur_TurnToPlayer,turns toward the player
+2026-11-27,func_80048264,Minotaur_Update,main per-frame state
+2026-11-27,func_80048A4C,Minotaur_Collide,called by the collision code with the other object
+2026-11-27,func_80049168,Minotaur_Footsteps,sfx on step frames
+2026-11-27,func_80049340,Minotaur_TryBlock,"ignores a hit, block animation"
+2026-11-27,gBraxis,gBoss,"actor_spawn stores Braxis, Minotaur and Mnem there"
+2026-11-27,func_80083E90,Witch_Create,"actor_spawn create call, model slot 0x21 (witch01..20 textures)"
+2026-11-27,func_80083FE0,Witch_Update,main per-frame state
+2026-11-27,func_80084678,Witch_Hurt,"hurt animation, retreat"
+2026-11-27,func_80084990,Witch_Rise,raises height to spawn y
+2026-11-27,func_800849E4,Witch_Sink,lowers height by up to unk_12C
+2026-11-27,func_80084A48,Witch_Defeated,"kill count, self-destroy"
+2026-11-27,func_80084AF0,Witch_Contact,contact/hit handler called by the attack code
+2026-11-27,D_800BCABC,gWitch,last created witch
+2026-11-27,func_80085010,Harpy_Create,"actor_spawn create call, model slot 0x22 (hp*/feathers textures)"
+2026-11-27,func_80085164,Harpy_Defeated,"death, fall, fade, destroy"
+2026-11-27,func_80085370,Harpy_PickWanderPoint,"home + RandRange(-1000, 1000)"
+2026-11-27,func_800853DC,Harpy_Update,main state machine
+2026-11-27,func_8008596C,Harpy_Hurt,hurt animation and cry
+2026-11-27,func_80085A8C,Harpy_Contact,contact/hit handler
+2026-11-27,func_80085ED8,Obj_PlayAnimCycleSfx,plays a sound pair in an animation window; also used by Braxis
+2026-11-27,D_800BCAC0,gHarpy,last created harpy
+2026-11-27,func_8005C390,Geom_GatherSubset,Subset buffer overflow; fills D_801466B0
+2026-11-27,func_8005C7B4,Geom_CastDown,segment end = pos - 100000 in y
+2026-11-27,func_8005C804,Geom_BuildModelTris,RSP decode error; triangles from model commands
+2026-11-27,func_8005C9F8,Geom_IntersectSegment,intersections array overflow!
+2026-11-27,func_8005D9CC,Geom_InitTri,fills one collision triangle
+2026-11-27,D_801466B0,gGeomSubset,subset buffer
+2026-11-27,D_800B5C60,gGeomSubsetCount,subset count
+2026-11-27,D_8014E3B0,gGeomHits,intersections array
+2026-11-27,D_800B5C64,gGeomHitCount,intersection count
+2026-11-27,D_800B5C68,gGeomMarkedCount,triangles marked with 0x8000
+2026-11-27,D_8014FFB0,gGeomSubsetMin,segment bounding box minimum
+2026-11-27,D_8014FFC0,gGeomSubsetMax,segment bounding box maximum
+2026-11-27,src/game/tu_84A90,src/game/witch,"witch enemy: model 1941 textures witch01..witch20, actor_spawn type 31"
+2026-11-27,src/game/tu_85C10,src/game/harpy,"harpy enemy: model 1135 textures hp*, feathers, wings; bird-leg nodes; actor_spawn type 35"
+2026-11-27,src/game/tu_46700,src/game/mnem,boss whose death starts dialog DLHIND_MNEM_DEFEATED
+2026-11-27,src/game/tu_27EE0,src/game/zlib_hook,only function is the zlib yield hook
+2026-11-27,src/game/tu_1DEA0,src/game/cont,"controllers, SI lock, rumble motor thread, Controller Pak file I/O (osCont*/osPfs*/osMotor* calls)"

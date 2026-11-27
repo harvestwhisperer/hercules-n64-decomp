@@ -55,7 +55,7 @@ Tools: `tools/tu_scan.py` (per-gap evidence, `research/tu/<block>_text.tsv`),
 - [x] hand-written run split off the libsn C object at `func_80008FD0` (compiled and hand-written
   code cannot share an object): `game` is now 48 TUs
 - [x] first cut: `game` → 47 TUs (44 padding starts, 2 from `.rodata` object padding:
-  `func_80047230`, `func_80083E90`); `lib/libmus` block → 1 stray object, 6 libmus objects and
+  `Minotaur_Create`, `Witch_Create`); `lib/libmus` block → 1 stray object, 6 libmus objects and
   9 zlib files. All 47 cuts agree with `.rodata` (no label shared by two game TUs, order kept).
 - [x] `.rodata`/`.data` owner per label recorded in the atlas `tu` column (`.rodata` certain;
   `.data` inferred, see `research/tu/owners.tsv`)
@@ -63,7 +63,7 @@ Tools: `tools/tu_scan.py` (per-gap evidence, `research/tu/<block>_text.tsv`),
   from `tools/tu_evidence.py`): 12 more cuts in 9 TUs → `game` is 60 TUs
   (`research/tu/review.spec`). `MATRIX.c` is now `src/game/matrix`. Of the two `.rodata`-forced
   pairs, `boot` (boot) and `Mtx3_RotateX` (vector math) start TUs.
-  Medium confidence: `src/game/renderstate` (render state), `src/game/tu_27EE0` (zlib yield
+  Medium confidence: `src/game/renderstate` (render state), `src/game/zlib_hook` (zlib yield
   hook), and the exact start of `src/game/tu_304C0` (`func_8002F8C0`, or `func_8002F9F0`).
   New evidence used: `.data` object padding (a lone word, then zeros to a 16-aligned start)
   and `.bss` gaps before a 16-aligned static; jump tables within one object are only
@@ -164,6 +164,23 @@ from the `ultralib` submodule (headers only); a TU's exported prototypes and glo
   - `src/game/fade` 6/6, `tu_272F0` 6/7, `tu_7A5D0` (graphics task sender) 4/4
   - `src/game/braxis` 3/4 (the Braxis boss), `src/game/mtxf` 5/5, `tu_63160` (push block) 1/1,
     `tu_66480` (event triggers) 3/3
+- [x] third pass, six workers, 10 TUs, 131 functions (+2 PAL-only): 114 match in every version,
+  17 are C under `NON_MATCHING`:
+  - `src/game/save` 33/36 + PAL's 2: boot screens and the save / Controller Pak menu state machine,
+    the save file (3 slots of 0x520, `gSaveFile`)
+  - `src/game/dialog` 13/15: dialog files (`types/unknown.h` `Dialog*`), layout, conditions, choices
+  - `src/game/cont` 34/39: controllers, SI lock, rumble motor thread, Controller Pak file I/O;
+    `tu_27150` (`Lights_Set`) 1/1, `src/game/zlib_hook` 1/1
+  - bosses and enemies: `src/game/minotaur` 11/12, `src/game/mnem` 5/6, `src/game/witch` 6/8,
+    `src/game/harpy` 6/8
+  - `src/game/geometry` 4/5: collision triangles from model commands, segment/triangle tests
+- [ ] open from that pass: `D_800BDD5C` is the effects volume to `audio` (scalar) and the base of
+  kill counters indexed by `Object.unk_34` to the enemies; `func_8007E248`'s arguments depend on
+  the effect type; `Object` fields are reused per object type (`unk_40`, `unk_7C`, `unk_80`, `unk_88`
+  hold different things), which may want per-type unions; the harpy and witch call
+  `func_8002FAD4` with three of its four arguments (no prototype in their original source);
+  the resource TU's model tables (`D_800F8240`, `D_800F6F00`, `D_800F95B0`, ...) deserve typed
+  declarations in `resource.h` (`src/game/geometry` casts)
 - [ ] splat names its automatic labels from each version's own address, so a deleted row or a new
   size can make a version's auto label collide with an atlas name from another version (seen in
   p2000 and PAL); keep such rows until splat's auto names get a version prefix

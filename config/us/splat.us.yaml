@@ -78,7 +78,7 @@ segments:
       - [0x1F60, .rodata, src/game/tu_1C7E0]
       - [0x2010, .rodata, src/game/heap]
       - [0x2090, .rodata, src/game/rsc]
-      - [0x20C0, .rodata, src/game/tu_1DEA0]
+      - [0x20C0, .rodata, src/game/cont]
       - [0x2100, .rodata, src/game/string]
       - [0x2110, .rodata, src/game/tu_1FCA0]
       - [0x2170, .rodata, src/game/sprintf]
@@ -95,7 +95,7 @@ segments:
       - [0x2CC0, .rodata, src/game/level]
       - [0x33A0, .rodata, src/game/tu_3E260]
       - [0x3850, .rodata, src/game/ska]
-      - [0x3AB0, .rodata, src/game/tu_46700]
+      - [0x3AB0, .rodata, src/game/mnem]
       - [0x3B50, .rodata, src/game/braxis]
       - [0x3B90, .rodata, src/game/minotaur]
       - [0x3CD0, .rodata, src/game/tu_4A0E0]
@@ -116,8 +116,8 @@ segments:
       - [0x7000, .rodata, src/game/tu_72FD0]
       - [0x7480, .rodata, src/game/pause]
       - [0x7660, .rodata, src/game/tu_7A8B0]
-      - [0x7F20, .rodata, src/game/tu_84A90]
-      - [0x7F50, .rodata, src/game/tu_85C10]
+      - [0x7F20, .rodata, src/game/witch]
+      - [0x7F50, .rodata, src/game/harpy]
       - [0x7FB0, .rodata, lib/libmus/src/player]
       - [0x80A0, .rodata, lib/libmus/src/player_fx]
       - [0x80C0, .rodata, lib/zlib/src/uncompr]
@@ -160,7 +160,7 @@ segments:
       - [0x1C7E0, c, src/game/tu_1C7E0]
       - [0x1D580, c, src/game/heap]
       - [0x1DB90, c, src/game/rsc]
-      - [0x1DEA0, c, src/game/tu_1DEA0]
+      - [0x1DEA0, c, src/game/cont]
       - [0x1F3B0, c, src/game/string]
       - [0x1FCA0, c, src/game/tu_1FCA0]
       - [0x23C40, c, src/game/tu_23C40]
@@ -173,7 +173,7 @@ segments:
       - [0x27150, c, src/game/tu_27150]
       - [0x272F0, c, src/game/tu_272F0]
       - [0x27750, c, src/game/fade]
-      - [0x27EE0, c, src/game/tu_27EE0]
+      - [0x27EE0, c, src/game/zlib_hook]
       - [0x27F10, c, src/game/save]
       - [0x2ABE0, c, src/game/camera]
       - [0x2E080, c, src/game/collision]
@@ -181,7 +181,7 @@ segments:
       - [0x36210, c, src/game/level]
       - [0x3E260, c, src/game/tu_3E260]
       - [0x42CF0, c, src/game/ska]
-      - [0x46700, c, src/game/tu_46700]
+      - [0x46700, c, src/game/mnem]
       - [0x47630, c, src/game/braxis]
       - [0x47E30, c, src/game/minotaur]
       - [0x4A0E0, c, src/game/tu_4A0E0]
@@ -204,8 +204,8 @@ segments:
       - [0x79F10, c, src/game/sched]
       - [0x7A5D0, c, src/game/tu_7A5D0]
       - [0x7A8B0, c, src/game/tu_7A8B0]
-      - [0x84A90, c, src/game/tu_84A90]
-      - [0x85C10, c, src/game/tu_85C10]
+      - [0x84A90, c, src/game/witch]
+      - [0x85C10, c, src/game/harpy]
       # RSP: rspboot, then each microcode's text (its data is a databin piece in .data)
       - [0x86CD0, textbin, rsp/rspboot]
       - [0x86DA0, textbin, rsp/gspF3DEX_fifo]
@@ -405,7 +405,7 @@ segments:
       - [0xAEAD0, data, src/game/tu_1C7E0]
       - [0xAEBE0, data, src/game/heap]
       - [0xAEBF0, data, src/game/rsc]
-      - [0xAEC00, data, src/game/tu_1DEA0]
+      - [0xAEC00, data, src/game/cont]
       - [0xAEC90, data, src/game/string]
       - [0xB4B30, data, src/game/tu_1FCA0]
       - [0xB5000, data, src/game/tu_23C40]
@@ -478,18 +478,18 @@ segments:
       - { start: 0xBCBC0, type: bss, vram: 0x800F2F10, name: src/game/resource }
       - { start: 0xBCBC0, type: bss, vram: 0x80101180, name: src/game/heap }
       - { start: 0xBCBC0, type: bss, vram: 0x80101190, name: src/game/rsc }
-      - { start: 0xBCBC0, type: bss, vram: 0x801011A0, name: src/game/tu_1DEA0 }
+      - { start: 0xBCBC0, type: bss, vram: 0x801011A0, name: src/game/cont }
       - { start: 0xBCBC0, type: bss, vram: 0x80103940, name: src/game/tu_1FCA0 }
       - { start: 0xBCBC0, type: bss, vram: 0x80103A70, name: src/game/audio }
       - { start: 0xBCBC0, type: bss, vram: 0x801453D0, name: src/game/rumble }
       - { start: 0xBCBC0, type: bss, vram: 0x80145E40, name: src/game/fade }
-      - { start: 0xBCBC0, type: bss, vram: 0x80145E80, name: src/game/tu_27EE0 }
+      - { start: 0xBCBC0, type: bss, vram: 0x80145E80, name: src/game/zlib_hook }
       - { start: 0xBCBC0, type: bss, vram: 0x80145F10, name: src/game/camera }
       - { start: 0xBCBC0, type: bss, vram: 0x80146030, name: src/game/collision }
       - { start: 0xBCBC0, type: bss, vram: 0x80146060, name: src/game/tu_304C0 }
       - { start: 0xBCBC0, type: bss, vram: 0x80146110, name: src/game/level }
       - { start: 0xBCBC0, type: bss, vram: 0x80146180, name: src/game/ska }
-      - { start: 0xBCBC0, type: bss, vram: 0x80146550, name: src/game/tu_46700 }
+      - { start: 0xBCBC0, type: bss, vram: 0x80146550, name: src/game/mnem }
       - { start: 0xBCBC0, type: bss, vram: 0x80146560, name: src/game/minotaur }
       - { start: 0xBCBC0, type: bss, vram: 0x80146570, name: src/game/ares }
       - { start: 0xBCBC0, type: bss, vram: 0x80146580, name: src/game/tu_56610 }

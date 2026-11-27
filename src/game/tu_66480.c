@@ -2,7 +2,7 @@
 #include "src/game/dialog.h"
 #include "src/game/string.h"
 #include "src/game/tu_0A450.h"
-#include "src/game/tu_1DEA0.h"
+#include "src/game/cont.h"
 #include "src/game/tu_304C0.h"
 #include "src/game/tu_66480.h"
 
@@ -97,7 +97,7 @@ void Trigger_Update(s32 kind) {
         if (fire) {
             dialog = gTriggers[i].dialog;
             if (strlen(dialog) != 0 && Dialog_LoadByName(dialog) != 0) {
-                s32 *buttons = &D_801033C0;
+                s32 *buttons = gContPressed;
 
                 *buttons &= ~0x8000;
             }

@@ -14,7 +14,7 @@ typedef struct Object {
     /* 0x010 */ s32 unk_10;        /* type at creation */
     /* 0x014 */ s32 unk_14;        /* bit flags packed by RenderState_Pack */
     /* 0x018 */ s32 unk_18;
-    /* 0x01C */ u8 pad_1C[0x4];
+    /* 0x01C */ s32 unk_1C;        /* save-menu picture: resource drawn by func_80027340 */
     /* 0x020 */ s32 unk_20;        /* sound emitter: countdown to the next repeat */
     /* 0x024 */ s32 priority;      /* update pass, 0..15 */
     /* 0x028 */ s32 unk_28;        /* camera: mode 1..4, -1 while a change is pending */
@@ -32,7 +32,7 @@ typedef struct Object {
     } unk_4C;
     /* 0x050 */ s32 unk_50;        /* sound emitter: volume */
     /* 0x054 */ s32 unk_54;        /* sound emitter: effect to play; -1 = stop */
-    /* 0x058 */ u8 pad_58[0x4];
+    /* 0x058 */ s32 unk_58;
     /* 0x05C */ s32 unk_5C;
     /* 0x060 */ s32 unk_60;        /* sound emitter: random extra repeat delay range */
     /* 0x064 */ s32 unk_64;
@@ -42,14 +42,15 @@ typedef struct Object {
     /* 0x074 */ s32 unk_74;
     /* 0x078 */ s32 unk_78;
     /* 0x07C */ s32 unk_7C;
-    /* 0x080 */ u8 pad_80[0x8];
+    /* 0x080 */ s32 unk_80;        /* camera: second object (Object *), set by dialog */
+    /* 0x084 */ s32 unk_84;
     /* 0x088 */ s32 unk_88;        /* sound emitter: effect bank 0-2 */
     /* 0x08C */ s32 unk_8C;        /* sound emitter: start delay */
     /* 0x090 */ s32 unk_90;        /* sound emitter: active */
     /* 0x094 */ s32 unk_94;
     /* 0x098 */ s32 unk_98;
     /* 0x09C */ s32 unk_9C;
-    /* 0x0A0 */ u8 pad_A0[0x4];
+    /* 0x0A0 */ s32 unk_A0;        /* set while a dialog animates the object */
     /* 0x0A4 */ s32 unk_A4;        /* current animation (func_8003FCD4; -1 after func_8003F8D4) */
     /* 0x0A8 */ u8 pad_A8[0x4];
     /* 0x0AC */ void *unk_AC;
@@ -58,7 +59,8 @@ typedef struct Object {
     /* 0x0B8 */ s32 unk_B8;
     /* 0x0BC */ s32 unk_BC;        /* cleared once unk_CC reaches 3 */
     /* 0x0C0 */ s32 unk_C0;
-    /* 0x0C4 */ u8 pad_C4[0x8];
+    /* 0x0C4 */ s32 unk_C4;
+    /* 0x0C8 */ u8 pad_C8[0x4];
     /* 0x0CC */ s32 unk_CC;        /* frames since creation */
     /* 0x0D0 */ s32 unk_D0;
     /* 0x0D4 */ s32 unk_D4;

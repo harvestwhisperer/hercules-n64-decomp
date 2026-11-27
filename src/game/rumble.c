@@ -1,6 +1,6 @@
 #include "common.h"
 #include "src/game/rumble.h"
-#include "src/game/tu_1DEA0.h"
+#include "src/game/cont.h"
 #include "types/unknown.h"
 
 extern s32 D_800B4B40;        /* pulse: ticks the motor stays off */

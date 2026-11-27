@@ -21,7 +21,7 @@ libultra's `spsetpc` at a different position (see below).
 
 The same 16 functions load resource IDs that are 2 lower in both prototypes (e.g. `0x808` → `0x80A`),
 matching the two extra entries in the retail resource archive: `func_800099A8`, `func_8000CAC8`,
-`func_8000CBF8`, `func_8002736C`, `Level_SetupEnvironment`, `func_80037EA4`, `func_8003B684`,
+`func_8000CBF8`, `NoController_State`, `Level_SetupEnvironment`, `func_80037EA4`, `func_8003B684`,
 `FrontEnd_Init`, `Mojo_LoadLevel`, `actor_type_load`, `func_8007711C`, `func_8007A19C`,
 `func_8007A510`, `func_8007CE1C`, `func_8007DA5C`, `func_8007DBE4`.
 
@@ -75,8 +75,8 @@ Reproduce with `tools/version_map.py pal` (`research/version_map/us_pal.tsv`) an
   a region-lockout screen) and `RegionCheck_State`. Both are appended to the end of `src/game/save`
   (no padding before the first; it is not 16-aligned), so PAL adds code to an existing TU.
 - Changed (22): boot path `boot`, `idle`, `prenmi_proc`, `mainproc`;
-  `func_8000AA30`, `func_800269B8`, `func_800289F0`, `FrontEnd_Update`, `func_8003A6F4`,
-  `func_8003B684`, `func_8005B134`, `Dialog_LoadByName`, `DisplayDialog`, `func_8006580C`,
+  `func_8000AA30`, `func_800269B8`, `Legal_State`, `FrontEnd_Update`, `func_8003A6F4`,
+  `func_8003B684`, `func_8005B134`, `Dialog_LoadByName`, `DisplayDialog`, `Dialog_CanStart`,
   `func_8006F578`; a cluster `func_80076CC8`–`Gfx_WaitFrame` (7 functions, mostly larger in PAL).
   Characterized so far (written as `#if defined(VERSION_PAL)` in C):
   - `boot` drops the 16-word read of cart `0xFFB000` and instead calls the delay loop
@@ -93,10 +93,25 @@ Reproduce with `tools/version_map.py pal` (`research/version_map/us_pal.tsv`) an
     while `gPreNmi` is set: PAL sends no graphics task once reset is pressed.
   - `func_800269B8` also clears `D_pal_800BE008`, a PAL-only dialog flag in `tu_0A450`'s `.bss`
     that PAL's `Dialog_LoadByName`, `DisplayDialog` and `func_8000AA30` set and read.
+  - `Legal_State` shows the legal screen for 300 ticks and then waits for A/START; us shows it
+    for 500 ticks, goes on by itself, and accepts A/START after the first 100 ticks.
+  - `RegionCheck_State` (PAL-only) is state 0 of the save menu, before `NoController_State`: it
+    clears the fog colour and, on a non-PAL TV, shows `RegionLockout_Draw` forever (the region check
+    us does in `mainproc`).
+  - `Dialog_CanStart(s32 delay)` takes a frame delay subtracted from the time since the last
+    dialog (`Dialog_LoadByName` and `func_8005B134` pass 0, the PAL-only call in `func_8000AA30`
+    passes -2); us has no argument. `Dialog_LoadByName` sets and `DisplayDialog` clears
+    `D_pal_800BE008`.
 - Immediates only (57): mostly resource IDs that moved with the archive changes. Characterized:
   `Fade_Start` and `Fade_ResetDissolve` (dissolve pattern and TLUT `0x68C`/`0x68B` → `0x66D`/`0x66C`),
   `Fade_DrawEmblem` ("H" emblem `0x5D1` → `0x5B2`); the resources are identical, PAL's archive is
-  0x1F entries shorter before them.
+  0x1F entries shorter before them. Also: `NoController_State` (background 875/874 → 845/844,
+  legal picture 2116 → 2084, developer picture 1672 → 1641, system strings 1954 → 1923),
+  `PakCheck_State` (system strings `1954 + language` → `1923 + ...`), `Mnem_Create`
+  (`0x6E8`/`0x6E9` → `0x6C9`/`0x6CA`), `Dialog_LoadByName`/`Dialog_Update` (dialog UI `0x7C5`–`0x7CA`
+  → `0x7A5`–`0x7AA`), `Items_LoadNames` (item names 1322 → 1292). Not resource IDs:
+  `Pak_WriteFile`, `Pak_ReadFile`, `Pak_FindSaveFile` use the Controller Pak game code "NHCP"
+  (us "NHCE"); `NoteMenu_Draw` draws "Pages Free" at x = 150 (us 180).
 - Link order: libultra `spsetpc.o` sits before `sptask.o` (us: after `spsetstat.o`).
 - Data: PAL-only strings `D_pal_800018EC`/`D_pal_80001908` (lockout message), jump tables and
   floats of the changed `0x80076CC8` cluster (`jtbl_pal_800068E8`…), bss `D_pal_800BD5E0`,

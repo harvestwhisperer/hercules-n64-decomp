@@ -1,38 +1,38 @@
 # src/game/save  us 27F10-2ABE0  38 functions  (not in us: RegionLockout_Draw, RegionCheck_State)
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
-START | func_80027310 | 80027310 | 0x30 | - | func_8002736C func_80027494 func_80027508 func_80027700 func_800279EC func_80027C10 func_80027CE4 func_80027DCC func_80027E80 func_80028504 func_80028870 func_800288EC func_800289F0 func_80028B00 func_80028C48 | - | - | - | 0 | -
-open ro ok | func_80027340 | 80027340 | 0x2C | - | func_800289F0 func_80028B00 | - | - | tu_1FCA0 | 0 | -
-no | func_8002736C | 8002736C | 0x128 | - | - | data:sSaveMenuStates:1 | func_80027310 func_80028CF0 | resource tu_1DEA0 tu_1FCA0 | 0 | -
-no | func_80027494 | 80027494 | 0x74 | - | - | data:sSaveMenuStates:1 | func_80027310 func_800292C8 | audio | 0 | -
-no | func_80027508 | 80027508 | 0xA4 | - | - | data:sSaveMenuStates:1 | func_80027310 func_800275AC func_800287BC func_80029174 | audio tu_1DEA0 | 0 | -
-no | func_800275AC | 800275AC | 0x154 | - | func_80027508 | - | Strings_Get func_80029284 | resource tu_1FCA0 | 0 | -
-open ro ok | func_80027700 | 80027700 | 0x2EC | - | - | data:sSaveMenuStates:1 | func_80027310 func_800287BC func_80029E08 | audio resource string tu_1DEA0 | 0 | -
-no | func_800279EC | 800279EC | 0xA4 | - | - | data:sSaveMenuStates:1 | func_80027310 func_80027A90 func_800287BC func_80029174 | audio | 0 | -
-open ro ok | func_80027A90 | 80027A90 | 0x180 | - | func_800279EC | - | Strings_Get func_80029284 | resource tu_1FCA0 | 0 | -
-open ro ok | func_80027C10 | 80027C10 | 0xD4 | - | - | data:sSaveMenuStates:1 | func_80027310 func_80027F30 func_800287BC func_80029174 | audio tu_1DEA0 | 0 | -
-no | func_80027CE4 | 80027CE4 | 0xE8 | - | - | data:sSaveMenuStates:1 | func_80027310 func_80028144 func_800287BC func_80029174 | audio tu_1DEA0 | 0 | -
-no | func_80027DCC | 80027DCC | 0xB4 | - | - | data:sSaveMenuStates:1 | func_80027310 func_800282A4 func_800287BC func_80029174 | audio | 0 | -
-open ro ok | func_80027E80 | 80027E80 | 0xB0 | - | - | data:sSaveMenuStates:1 | func_80027310 func_800283D4 func_800287BC func_80029174 | audio tu_1DEA0 | 0 | -
-open ro ok | func_80027F30 | 80027F30 | 0x214 | - | func_80027C10 | - | Strings_Get func_80029284 | resource tu_1FCA0 | 0 | -
-no | func_80028144 | 80028144 | 0x160 | - | func_80027CE4 | - | Strings_Get func_80029284 | resource tu_1FCA0 | 0 | -
-no | func_800282A4 | 800282A4 | 0x130 | - | func_80027DCC | - | Strings_Get func_80029284 | resource tu_1FCA0 | 0 | -
-no | func_800283D4 | 800283D4 | 0x130 | - | func_80027E80 | - | Strings_Get func_80029284 | resource tu_1FCA0 | 0 | -
-no | func_80028504 | 80028504 | 0xC8 | - | - | data:sSaveMenuStates:1 | func_80027310 func_800285CC func_800287BC func_80029174 | audio | 0 | -
-no | func_800285CC | 800285CC | 0x1F0 | - | func_80028504 | - | Strings_Get func_80029284 | resource tu_1FCA0 | 0 | -
-no | func_800287BC | 800287BC | 0x70 | - | func_80027508 func_80027700 func_800279EC func_80027C10 func_80027CE4 func_80027DCC func_80027E80 func_80028504 func_80028870 | - | - | resource tu_1FCA0 | 0 | -
-no | Strings_Get | 8002882C | 0x44 | - | func_800275AC func_80027A90 func_80027F30 func_80028144 func_800282A4 func_800283D4 func_800285CC func_80028CF0 func_80028E68 func_80029080 func_800292C8 func_800294A8 | dialog:1 level:2 | - | - | 0 | -
-open ro ok | func_80028870 | 80028870 | 0x7C | - | - | data:sSaveMenuStates:1 | func_80027310 func_800287BC func_800294A8 | audio | 0 | -
-no | func_800288EC | 800288EC | 0xC8 | - | - | data:sSaveMenuStates:1 | func_80027310 | audio tu_19450 tu_1C7E0 | 0 | -
-no | func_800289B4 | 800289B4 | 0x3C | - | - | data:sSaveMenuStates:1 | - | tu_0A450 tu_18AA0 | 0 | -
-open ro ok | func_800289F0 | 800289F0 | 0x110 | - | - | data:sSaveMenuStates:1 | func_80027310 func_80027340 func_80028E68 | audio resource tu_18AA0 tu_26510 | 0 | -
-no | func_80028B00 | 80028B00 | 0x148 | - | - | data:sSaveMenuStates:1 | func_80027310 func_80027340 func_80029080 | fade resource tu_18AA0 tu_26510 | 0 | -
-no | func_80028C48 | 80028C48 | 0xA8 | - | - | tu_272F0:1 | func_80027310 | string tu_18AA0 | 0 | -
-no | func_80028CF0 | 80028CF0 | 0x178 | - | func_8002736C | - | Strings_Get | resource tu_1FCA0 | 0 | -
-no | func_80028E68 | 80028E68 | 0x218 | - | func_800289F0 | - | Strings_Get | resource tu_1FCA0 | 0 | -
-no | func_80029080 | 80029080 | 0xF4 | - | func_80028B00 | - | Strings_Get | resource tu_1FCA0 | 0 | -
-no | func_80029174 | 80029174 | 0x110 | - | func_80027508 func_800279EC func_80027C10 func_80027CE4 func_80027DCC func_80027E80 func_80028504 func_800294A8 | - | - | audio tu_26510 | 0 | -
-no | func_80029284 | 80029284 | 0x44 | - | func_800275AC func_80027A90 func_80027F30 func_80028144 func_800282A4 func_800283D4 func_800285CC func_800292C8 func_800294A8 | - | - | tu_1FCA0 | 0 | -
-no | func_800292C8 | 800292C8 | 0x1E0 | - | func_80027494 | - | Strings_Get func_80029284 | resource tu_1FCA0 | 0 | -
-no | func_800294A8 | 800294A8 | 0x4E8 | - | func_80028870 | - | Strings_Get func_80029174 func_80029284 | audio resource string tu_1DEA0 tu_1FCA0 | 1 | ********
-no | func_80029990 | 80029990 | 0x478 | - | - | level:1 tu_1DEA0:1 | - | tu_1DEA0 | 3 | hercdatafile44
-no | func_80029E08 | 80029E08 | 0x1D8 | - | func_80027700 | - | - | string tu_1DEA0 | 1 | -
+START | SaveMenu_Step | 80027310 | 0x30 | - | NoController_State PakNotice_State RumbleInsert_State PakCheck_State NoPak_State PakDamaged_State PakRepairAsk_State PakRepairOk_State PakRepairFailed_State PakFull_State NoteMenu_State func_800288EC Legal_State DevScreen_State SaveMenu_Create | - | - | - | 0 | -
+open ro ok | func_80027340 | 80027340 | 0x2C | - | Legal_State DevScreen_State | - | - | tu_1FCA0 | 0 | -
+no | NoController_State | 8002736C | 0x128 | - | - | data:sSaveMenuStates:1 | SaveMenu_Step NoController_Draw | resource tu_1DEA0 tu_1FCA0 | 0 | -
+no | PakNotice_State | 80027494 | 0x74 | - | - | data:sSaveMenuStates:1 | SaveMenu_Step PakNotice_Draw | audio | 0 | -
+no | RumbleInsert_State | 80027508 | 0xA4 | - | - | data:sSaveMenuStates:1 | SaveMenu_Step RumbleInsert_Draw SaveMenu_DrawBackground Menu_MoveCursor | audio tu_1DEA0 | 0 | -
+no | RumbleInsert_Draw | 800275AC | 0x154 | - | RumbleInsert_State | - | Strings_Get Menu_SetItemColor | resource tu_1FCA0 | 0 | -
+open ro ok | PakCheck_State | 80027700 | 0x2EC | - | - | data:sSaveMenuStates:1 | SaveMenu_Step SaveMenu_DrawBackground Save_ReadFile | audio resource string tu_1DEA0 | 0 | -
+no | NoPak_State | 800279EC | 0xA4 | - | - | data:sSaveMenuStates:1 | SaveMenu_Step NoPak_Draw SaveMenu_DrawBackground Menu_MoveCursor | audio | 0 | -
+open ro ok | NoPak_Draw | 80027A90 | 0x180 | - | NoPak_State | - | Strings_Get Menu_SetItemColor | resource tu_1FCA0 | 0 | -
+open ro ok | PakDamaged_State | 80027C10 | 0xD4 | - | - | data:sSaveMenuStates:1 | SaveMenu_Step PakDamaged_Draw SaveMenu_DrawBackground Menu_MoveCursor | audio tu_1DEA0 | 0 | -
+no | PakRepairAsk_State | 80027CE4 | 0xE8 | - | - | data:sSaveMenuStates:1 | SaveMenu_Step PakRepairAsk_Draw SaveMenu_DrawBackground Menu_MoveCursor | audio tu_1DEA0 | 0 | -
+no | PakRepairOk_State | 80027DCC | 0xB4 | - | - | data:sSaveMenuStates:1 | SaveMenu_Step PakRepairOk_Draw SaveMenu_DrawBackground Menu_MoveCursor | audio | 0 | -
+open ro ok | PakRepairFailed_State | 80027E80 | 0xB0 | - | - | data:sSaveMenuStates:1 | SaveMenu_Step PakRepairFailed_Draw SaveMenu_DrawBackground Menu_MoveCursor | audio tu_1DEA0 | 0 | -
+open ro ok | PakDamaged_Draw | 80027F30 | 0x214 | - | PakDamaged_State | - | Strings_Get Menu_SetItemColor | resource tu_1FCA0 | 0 | -
+no | PakRepairAsk_Draw | 80028144 | 0x160 | - | PakRepairAsk_State | - | Strings_Get Menu_SetItemColor | resource tu_1FCA0 | 0 | -
+no | PakRepairOk_Draw | 800282A4 | 0x130 | - | PakRepairOk_State | - | Strings_Get Menu_SetItemColor | resource tu_1FCA0 | 0 | -
+no | PakRepairFailed_Draw | 800283D4 | 0x130 | - | PakRepairFailed_State | - | Strings_Get Menu_SetItemColor | resource tu_1FCA0 | 0 | -
+no | PakFull_State | 80028504 | 0xC8 | - | - | data:sSaveMenuStates:1 | SaveMenu_Step PakFull_Draw SaveMenu_DrawBackground Menu_MoveCursor | audio | 0 | -
+no | PakFull_Draw | 800285CC | 0x1F0 | - | PakFull_State | - | Strings_Get Menu_SetItemColor | resource tu_1FCA0 | 0 | -
+no | SaveMenu_DrawBackground | 800287BC | 0x70 | - | RumbleInsert_State PakCheck_State NoPak_State PakDamaged_State PakRepairAsk_State PakRepairOk_State PakRepairFailed_State PakFull_State NoteMenu_State | - | - | resource tu_1FCA0 | 0 | -
+no | Strings_Get | 8002882C | 0x44 | - | RumbleInsert_Draw NoPak_Draw PakDamaged_Draw PakRepairAsk_Draw PakRepairOk_Draw PakRepairFailed_Draw PakFull_Draw NoController_Draw Legal_Draw DevScreen_Draw PakNotice_Draw NoteMenu_Draw | dialog:1 level:2 | - | - | 0 | -
+open ro ok | NoteMenu_State | 80028870 | 0x7C | - | - | data:sSaveMenuStates:1 | SaveMenu_Step SaveMenu_DrawBackground NoteMenu_Draw | audio | 0 | -
+no | func_800288EC | 800288EC | 0xC8 | - | - | data:sSaveMenuStates:1 | SaveMenu_Step | audio tu_19450 tu_1C7E0 | 0 | -
+no | SaveMenu_End | 800289B4 | 0x3C | - | - | data:sSaveMenuStates:1 | - | tu_0A450 tu_18AA0 | 0 | -
+open ro ok | Legal_State | 800289F0 | 0x110 | - | - | data:sSaveMenuStates:1 | SaveMenu_Step func_80027340 Legal_Draw | audio resource tu_18AA0 tu_26510 | 0 | -
+no | DevScreen_State | 80028B00 | 0x148 | - | - | data:sSaveMenuStates:1 | SaveMenu_Step func_80027340 DevScreen_Draw | fade resource tu_18AA0 tu_26510 | 0 | -
+no | SaveMenu_Create | 80028C48 | 0xA8 | - | - | tu_272F0:1 | SaveMenu_Step | string tu_18AA0 | 0 | -
+no | NoController_Draw | 80028CF0 | 0x178 | - | NoController_State | - | Strings_Get | resource tu_1FCA0 | 0 | -
+no | Legal_Draw | 80028E68 | 0x218 | - | Legal_State | - | Strings_Get | resource tu_1FCA0 | 0 | -
+no | DevScreen_Draw | 80029080 | 0xF4 | - | DevScreen_State | - | Strings_Get | resource tu_1FCA0 | 0 | -
+no | Menu_MoveCursor | 80029174 | 0x110 | - | RumbleInsert_State NoPak_State PakDamaged_State PakRepairAsk_State PakRepairOk_State PakRepairFailed_State PakFull_State NoteMenu_Draw | - | - | audio tu_26510 | 0 | -
+no | Menu_SetItemColor | 80029284 | 0x44 | - | RumbleInsert_Draw NoPak_Draw PakDamaged_Draw PakRepairAsk_Draw PakRepairOk_Draw PakRepairFailed_Draw PakFull_Draw PakNotice_Draw NoteMenu_Draw | - | - | tu_1FCA0 | 0 | -
+no | PakNotice_Draw | 800292C8 | 0x1E0 | - | PakNotice_State | - | Strings_Get Menu_SetItemColor | resource tu_1FCA0 | 0 | -
+no | NoteMenu_Draw | 800294A8 | 0x4E8 | - | NoteMenu_State | - | Strings_Get Menu_MoveCursor Menu_SetItemColor | audio resource string tu_1DEA0 tu_1FCA0 | 1 | ********
+no | Save_WriteSlot | 80029990 | 0x478 | - | - | level:1 tu_1DEA0:1 | - | tu_1DEA0 | 3 | hercdatafile44
+no | Save_ReadFile | 80029E08 | 0x1D8 | - | PakCheck_State | - | - | string tu_1DEA0 | 1 | -

@@ -27,7 +27,7 @@ src/game/camera func_80029FE0 candidate pad
 src/game/collision func_8002D480 candidate pad
 src/game/tu_3E260 func_8003D660 candidate pad
 src/game/ska func_800420F0 candidate pad
-src/game/tu_46700 func_80045B00 candidate pad
+src/game/mnem func_80045B00 candidate pad
 src/game/braxis func_80046A30 candidate pad
 src/game/minotaur func_80047230 candidate rodata
 src/game/tu_4A0E0 func_800494E0 candidate pad
@@ -47,5 +47,5 @@ src/game/pause func_80076550 candidate pad
 src/game/sched func_80079310 candidate pad
 src/game/tu_7A5D0 func_800799D0 candidate pad
 src/game/tu_7A8B0 func_80079CB0 candidate pad
-src/game/tu_84A90 func_80083E90 candidate rodata
-src/game/tu_85C10 func_80085010 candidate pad
+src/game/witch func_80083E90 candidate rodata
+src/game/harpy func_80085010 candidate pad

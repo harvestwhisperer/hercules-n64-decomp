@@ -124,7 +124,7 @@ format, from sizes (all fit): 3 = CI8 with a TLUT of `byte4 + 1` colors, 4 = RGB
 ## `dialog`
 
 `Dialog_LoadByName` finds the dialog name prefix in `D_800B5D18` (`{s32 id; char prefix[8]}`, ends
-with `POOPY`), loads `id + D_800BDE58` (the language index) and relocates it with
+with `POOPY`), loads `id + gLanguage` (the language index) and relocates it with
 `Dialog_Relocate`. One ID per language: en, fr, de, it, nl, es, and in us/p1999/p2000 a seventh
 English copy that carries a label for every line (layout of an earlier script; inferred).
 
@@ -161,8 +161,8 @@ the draw calls' `width`/`height` arguments and match every size exactly (us IDs)
 | `0x126B0` | 328×230 | 1500 | pause screen `func_800784D4` |
 | `0x13000` | 512×152 | 2114 | `DrawScrollingPanorama`: title panorama, 38 strips of 4 rows, texels from +0x10, S scrolled by 2 per frame (`D_800B43EC`) |
 | `0x99C0` | 328×120 | 1897–1936 | story pictures (below) |
-| `0x5300` | 256×83 | 1993 | dialog box (`func_8006396C`) |
-| `0x3CC0`, `0x2820` | 96×162, 96×107 | 1672, 2116 | save menus (`func_80029080`, `func_80028E68`) |
+| `0x5300` | 256×83 | 1993 | dialog box (`Dialog_Update`) |
+| `0x3CC0`, `0x2820` | 96×162, 96×107 | 1672, 2116 | save menus (`DevScreen_Draw`, `Legal_Draw`) |
 | `0x2B58` | 152×73 | 522 | front end (`func_8003A6F4`) |
 | `0x2900` | 128×82 | 1177, 1206, 1450 | pause (`func_80077908`) |
 | `0x26C0` | 320×31 | 1069 | HUD bar (`func_8000AA30`) |
@@ -200,12 +200,12 @@ select it (inferred).
 
 Dialog faces (high): `gDialogFaceIds`/`gDialogFaceTlutIds` are 30 face/TLUT ID pairs (us 803–853 with
 802–852; 851 and 827 serve several entries). `Dialog_LoadFace(i)` loads pair `i` into
-`D_801500C8[i]`/`D_80150678[i]` on first use; `func_8006396C` draws it with `func_800206C8`, 48×65,
+`gDialogFaceRsc[i]`/`gDialogFaceTlutRsc[i]` on first use; `Dialog_Update` draws it with `func_800206C8`, 48×65,
 at x = 52 or 225, y = 143. The index comes from a switch on the speaker that fails with
 `Uknown player->vid for face:(%d)`. `DisplayDialog` frees them.
 
 Localized pause titles (high, from PAL code): PAL `func_80076F10`, `func_80076CC8` and
-`func_8007711C` pick a 128×17 title by `D_800BDE58` (none for English, whose title is part of the
+`func_8007711C` pick a 128×17 title by `gLanguage` (none for English, whose title is part of the
 background) into `D_pal_800BD5E0`/`D_pal_800BD5E4`; the pause draw functions draw it at
 (95, 16) or (99, 206). Content: "INVENTAIRE", "INHALT", "INVENTARIO" (it and es),
 "Inventarisboek"; "CARTE", "KARTE", "PROGRAMMA", "PLATTEGROND", "MAPA"; "PROFIL" (fr and de),
@@ -219,7 +219,7 @@ the same entries but never load them.
 
 ## `strings`
 
-NUL-separated string tables, one entry per language (`base + D_800BDE58`; 7 in us/p1999/p2000,
+NUL-separated string tables, one entry per language (`base + gLanguage`; 7 in us/p1999/p2000,
 6 in PAL). `Strings_Get(table, n)` returns the `n`-th string.
 
 - Credits, us 529–535 (high): `Story_Command(5)` loads `529 + language` (`D_800B5490`/
@@ -232,13 +232,13 @@ NUL-separated string tables, one entry per language (`base + D_800BDE58`; 7 in u
   string `i` of `1322 + language` as the name pointer of item `i` of `gItemTable`, `i` < 91. The
   tables hold 87 strings (the last ones `@`); items 87–90 get empty strings from the entry's zero
   padding (inferred).
-- System messages, us 1954–1960 (high): not only the legal screen. `D_800B4BD8`/`gSystemStrings`
-  hold the ID and data; `func_8002736C` loads the English 1954 once at boot,
-  `func_80027700` and `func_8003B684` load `1954 + language`. 55 strings (51 in the seventh,
+- System messages, us 1954–1960 (high): not only the legal screen. `gSystemStringsId`/`gSystemStrings`
+  hold the ID and data; `NoController_State` loads the English 1954 once at boot,
+  `PakCheck_State` and `func_8003B684` load `1954 + language`. 55 strings (51 in the seventh,
   English set 1960): the warning and
   licence text, missing-controller, Controller Pak and Rumble Pak messages, the note manager and
   file select (`Select File`, `Delete File`, `Cancel` = 52–54); read by the `src/game/save`
-  screens (`func_80027F30`, `func_80028CF0`, `func_80028E68`, `func_80029080`, …) and the file
+  screens (`PakDamaged_Draw`, `NoController_Draw`, `Legal_Draw`, `DevScreen_Draw`, …) and the file
   select `func_8003A6F4`.
 
 ## Leftovers

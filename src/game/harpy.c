@@ -1,0 +1,442 @@
+#include "common.h"
+#include "src/game/audio.h"
+#include "src/game/collision.h"
+#include "src/game/renderstate.h"
+#include "src/game/tu_0A450.h"
+#include "src/game/tu_1C7E0.h"
+#include "src/game/tu_26510.h"
+#include "src/game/tu_304C0.h"
+#include "src/game/tu_3E260.h"
+#include "src/game/tu_7A8B0.h"
+#include "src/game/harpy.h"
+#include "src/game/vecmath.h"
+
+/* Harpy enemy (model slot 0x22, object type 0x11). It hovers around its spawn point
+ * (unk_68, unk_6C, unk_70), flies to random points near it (unk_78, unk_7C, unk_80) and
+ * swoops at the player. unk_74 is the state: 0 hover, 1 fly to the point, 2 swoop, 3 attack,
+ * 4 fly back; unk_88 counts the swoop frames, unk_8C is the death sub-state. */
+
+extern Object *gHarpy;
+extern s32 D_800BDD5C[];
+
+/* Creates a harpy at (x, y, z). */
+#ifdef NON_MATCHING
+/* Scheduling of the first stores differs, as in Witch_Create. */
+Object *Harpy_Create(s32 x, s32 y, s32 z) {
+    Object *obj = func_8003F8D4(0x22, x, y, z);
+
+    gHarpy = obj;
+    obj->priority = 2;
+    obj->unk_12C = 350.0f;
+    obj->unk_FC[0] = x;
+    obj->unk_FC[2] = z;
+    obj->unk_18 = 0xFF;
+    obj->unk_84 = -1;
+    obj->unk_170 = Harpy_Update;
+    obj->unk_130 = 0.0f;
+    obj->unk_68 = x;
+    obj->unk_6C = y;
+    obj->unk_70 = z;
+    obj->unk_138 = y;
+    obj->unk_8C = 0;
+    obj->unk_74 = 0;
+    obj->unk_28 = 0;
+    obj->unk_128 = 110.0f;
+    obj->unk_FC[1] = y - obj->unk_12C;
+    obj->unk_14 = RenderState_Pack(1, 1, 2, 3, 0, 0, 1, 0);
+    obj->unk_B4 = obj->unk_B8 = 10000;
+    obj->type = 0x11;
+    obj->scale[2] = obj->scale[1] = obj->scale[0] = 16.0f;
+    func_8003FCD4(obj, 0x23, 0x100);
+    return obj;
+}
+#else
+INCLUDE_ASM("src/game/harpy", Harpy_Create);
+#endif
+
+/* Defeated: counts the kill, plays the death animation, falls to the ground, then fades
+ * out and destroys itself. */
+void Harpy_Defeated(Object *obj) {
+    s32 done;
+
+    if (obj->unk_170 != Harpy_Defeated) {
+        Audio_PlaySfxAt(0x21, 1, 4000.0f, obj->unk_FC, 0);
+        obj->unk_170 = Harpy_Defeated;
+    }
+    if (obj->unk_34 > 0) {
+        D_800BDD5C[obj->unk_34]++;
+        obj->unk_34 = 0;
+    }
+
+    switch (obj->unk_8C) {
+        case 0:
+            func_8003FD98(obj, 0x28, 0x100);
+            done = func_8003FA90(obj);
+            if (done == 1) {
+                obj->unk_8C = done;
+            }
+            break;
+
+        case 1:
+            func_8003FCD4(obj, 0x29, 0x100);
+            func_8003F9E4(obj);
+            func_8000B6C8(obj);
+            obj->vel[0] = obj->vel[2] = 0.0f;
+            obj->vel[1] = -600.0f;
+            Obj_ApplyVelocity(obj);
+            D_800BCC84 = obj->unk_138;
+            done = func_8002D5B4(obj, 1);
+            obj->unk_138 = D_800BCC84;
+            if (done || D_800BDA00 != NULL) {
+                obj->unk_8C = 2;
+                obj->unk_FC[1] = D_800BCC84 + 75.0f;
+                if (D_800BDCE0 != NULL) {
+                    func_80034CD4(obj, 0x4D);
+                } else if (D_800BDA00 != NULL) {
+                    func_80034CD4(obj, D_800BDA00->unk_D8);
+                } else {
+                    func_80034CD4(obj, D_800BCCCC);
+                }
+            }
+            break;
+
+        case 2:
+            func_8003FD98(obj, 0x24, 0x100);
+            done = func_8003FA90(obj);
+            if (done == 1) {
+                obj->unk_18 -= 6;
+                if (obj->unk_18 <= 0) {
+                    obj->unk_18 = done;
+                    func_80032E68(obj);
+                    obj->destroy(obj);
+                }
+            }
+            break;
+    }
+}
+
+/* Picks a random point within 1000 of the spawn point. */
+void Harpy_PickWanderPoint(Object *obj) {
+    obj->unk_78 = obj->unk_68 + RandRange(-1000, 1000);
+    obj->unk_7C = obj->unk_6C + RandRange(-1000, 1000);
+    obj->unk_80 = obj->unk_70 + RandRange(-1000, 1000);
+}
+
+/* Main state machine (see the states above). */
+void Harpy_Update(Object *obj) {
+    s32 dist;
+    s32 done;
+
+    if (obj->unk_B4 <= 0) {
+        func_8003390C(obj);
+        Harpy_Defeated(obj);
+        return;
+    }
+    func_8000B6C8(obj);
+    obj->unk_E0 = 0;
+    if (obj->unk_A4 < 0x28 ? obj->unk_A4 >= 0x25 : FALSE) {
+        done = func_8003FA90(obj);
+    } else {
+        done = func_8003F9E4(obj);
+    }
+
+    /* A dead player counts as at least 5900 away. */
+    if (D_800BD2D0->unk_B4 <= 0 && func_8002F8C0(obj, D_800BD2D0, 1, 1) < 5900) {
+        dist = 5900;
+    } else {
+        dist = func_8002F8C0(obj, D_800BD2D0, 1, 1);
+    }
+    if (obj->unk_D4 == 0 && func_80033D74(obj, dist, 5800)) {
+        func_8003390C(obj);
+        return;
+    }
+    Obj_PlayAnimCycleSfx(obj);
+    func_80031F44(obj, D_800BD2D0, 4);
+    if (D_800BCCD0 != 0) {
+        func_8003FCD4(obj, 0x23, 0x100);
+        return;
+    }
+    if (obj->unk_D4 != 0) {
+        func_8003FD98(obj, 0x26, 0x100);
+        obj->unk_74 = 2;
+    }
+
+    switch (obj->unk_74) {
+        case 0:
+            func_8003FCD4(obj, 0x23, 0x100);
+            if (dist < 5800) {
+                if (guRandom() % 40 == 0) {
+                    if (func_800338C0(obj)) {
+                        func_8003FD98(obj, 0x26, 0x100);
+                        obj->unk_74 = 2;
+                    } else if (!(guRandom() & 0xF)) {
+                        Harpy_PickWanderPoint(obj);
+                        obj->unk_74 = 1;
+                    }
+                } else if (guRandom() % 56 == 0) {
+                    Harpy_PickWanderPoint(obj);
+                    obj->unk_74 = 1;
+                }
+            }
+            break;
+
+        case 1:
+            func_8003FCD4(obj, 0x23, 0x100);
+            if (func_80034D7C(obj, obj->unk_78, obj->unk_7C, obj->unk_80, 200, 500, 0)) {
+                obj->unk_74 = 0;
+            }
+            break;
+
+        case 2:
+            if (obj->unk_A4 == 0x26) {
+                if (func_80034D7C(obj, D_800BD2D0->unk_FC[0],
+                                  D_800BD2D0->unk_FC[1] + D_800BD2D0->unk_12C,
+                                  D_800BD2D0->unk_FC[2], 550, 1400, 0)) {
+                    func_8003FD98(obj, 0x27, 0x100);
+                    obj->unk_88 = 0;
+                    obj->unk_D4 = 0;
+                }
+            } else if (obj->unk_A4 == 0x27) {
+                obj->unk_88++;
+                if (func_80034D7C(obj, D_800BD2D0->unk_FC[0],
+                                  D_800BD2D0->unk_FC[1] + D_800BD2D0->unk_12C,
+                                  D_800BD2D0->unk_FC[2], 150, 1100, 0)) {
+                    func_8003FD98(obj, 0x25, 0x100);
+                    obj->unk_74 = 3;
+                    Audio_PlaySfxAt(guRandom() % 2 + 0x1F, 1, 4000.0f, obj->unk_FC, 0);
+                } else if (obj->unk_88 >= 29) {
+                    func_8003390C(obj);
+                    Harpy_PickWanderPoint(obj);
+                    obj->unk_74 = 4;
+                }
+            } else {
+                func_8003FD98(obj, 0x26, 0x100);
+            }
+            break;
+
+        case 3:
+            func_80034D7C(obj, D_800BD2D0->unk_FC[0], D_800BD2D0->unk_FC[1] + D_800BD2D0->unk_12C,
+                          D_800BD2D0->unk_FC[2], 150, 500, 0);
+            if (done == 1) {
+                func_8003390C(obj);
+                Harpy_PickWanderPoint(obj);
+                obj->unk_74 = 4;
+            }
+            break;
+
+        case 4:
+            func_8003FCD4(obj, 0x2A, 0x100);
+            if (func_80034D7C(obj, obj->unk_78, obj->unk_7C, obj->unk_80, 200, 700, 0)) {
+                obj->unk_74 = 0;
+            }
+            break;
+    }
+    func_80031AB0(obj, 100, 100, 100, 100, 0);
+}
+
+/* Plays an impact sound that depends on the player character (types 1-2 and 3-4). */
+void func_800858B4(Object *obj) {
+    s32 type = D_800BD2D0->unk_10;
+
+    if (type == 3 || type == 4) {
+        Audio_PlaySfxAt(guRandom() % 4 + 0x7E, 1, 6000.0f, obj->unk_FC, 0);
+    } else if (type == 1 || type == 2) {
+        Audio_PlaySfxAt(guRandom() % 2 + 0x72, 0, 6000.0f, obj->unk_FC, 0);
+    }
+}
+
+/* Hurt: cry, hurt animation and hit effect, then back to Harpy_Update when the animation
+ * ends. */
+void Harpy_Hurt(Object *obj) {
+    if (obj->unk_170 != Harpy_Hurt) {
+        Audio_PlaySfxAt(guRandom() % 2 + 0x22, 1, 4000.0f, obj->unk_FC, 0);
+        func_8003FD98(obj, 0x2B, 0x100);
+        func_800858B4(obj);
+        obj->unk_170 = Harpy_Hurt;
+        func_8007E248(6, (s32)obj->unk_FC, 0, 16, 16, 0, (Object *)11,
+                      (Object *)(s32)(obj->unk_12C - 50.0f), 300, 150, -1300, (void *)15, 1);
+    }
+    if (func_8003FA90(obj) == 1) {
+        obj->unk_170 = Harpy_Update;
+    }
+}
+
+/* Contact between the harpy and `other` (a player character, or NULL), as Witch_Contact:
+ * the harpy's attack (animation 0x25) hits with 26, the limits are 100, and the harpy can
+ * be hit at any time. */
+#ifdef NON_MATCHING
+/* Register allocation differs: the ROM keeps the four range limits in separate saved
+ * registers and spills arguments instead. */
+s32 Harpy_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damage, s32 arg5,
+                  s32 push, s32 arg7) {
+    s32 inRange = TRUE;
+    s32 result = 0;
+    s32 busy = FALSE;
+    s32 type;
+    s32 rangeX;
+    s32 rangeY;
+    s32 rangeZ;
+    s32 rangeDist;
+    f32 d;
+    s32 dist;
+
+    if (obj->unk_B4 <= 0) {
+        return 0;
+    }
+    if (other != NULL) {
+        type = other->unk_10;
+        if (type == 1 || type == 2) {
+            if (other->unk_7C != 0 || D_800BCCD0 != 0) {
+                busy = TRUE;
+            }
+        } else if (type == 3 || type == 4) {
+            if (other->unk_50 != 0 || D_800BCCD0 != 0) {
+                busy = TRUE;
+            }
+        } else if (type == 5) {
+            if (D_800BCCD0 != 0) {
+                busy = TRUE;
+            }
+        }
+
+        if (obj->unk_170 != func_80034F4C && obj->unk_A4 == 0x25 && D_800C818C == 0 &&
+            func_800310FC(obj, other, 0x6000, 320)) {
+            if (obj->unk_DC == 0 && !busy) {
+                Audio_PlaySfxAt(guRandom() % 2 + 0x72, 0, 4000.0f, obj->unk_FC, 0);
+                obj->unk_DC = 4;
+                func_8007E248(6, (s32)other->unk_FC, 0, 16, 16, 0, (Object *)11,
+                              (Object *)(s32)(other->unk_12C - 50.0f), 300, 150, -1300, (void *)15,
+                              1);
+            }
+            other->unk_28 = 0xAA;
+            other->unk_30 = 40;
+            if (func_80031770(obj, other, 26) == 0) {
+                result |= 2;
+            } else {
+                other->unk_28 = 0;
+            }
+        }
+
+        rangeX = 100;
+        rangeY = 100;
+        rangeZ = 100;
+        rangeDist = 100;
+        d = other->unk_FC[0] - obj->unk_FC[0];
+        if (fabsf(d) > rangeX) {
+            if (damage == 0 || fabsf(d) > range[0]) {
+                return result;
+            }
+            inRange = FALSE;
+        }
+        d = other->unk_FC[2] - obj->unk_FC[2];
+        if (fabsf(d) > rangeZ) {
+            if (damage == 0 || fabsf(d) > range[2]) {
+                return result;
+            }
+            inRange = FALSE;
+        }
+        d = other->unk_FC[1] - obj->unk_FC[1];
+        if (fabsf(d) > rangeY) {
+            if (damage == 0 || fabsf(d) > range[1]) {
+                return result;
+            }
+            inRange = FALSE;
+        }
+        dist = func_8002F8C0(other, obj, 0, 0);
+        if (dist > rangeDist) {
+            if (damage == 0 || dist > maxDist) {
+                return result;
+            }
+            inRange = FALSE;
+        }
+        if (inRange) {
+            /* Called with three arguments: $a3 is left as it is. */
+            if (push) {
+                ((void (*)())func_8002FAD4)(obj, other, rangeDist);
+            } else {
+                ((void (*)())func_8002FAD4)(other, obj, rangeDist);
+            }
+        }
+    }
+
+    if (damage != 0 && func_8003382C(other, obj, arg7, 0xA000)) {
+        obj->unk_28 = 0xC4;
+        obj->unk_30 = arg5;
+        func_8003390C(obj);
+        if (func_80031770(other, obj, damage)) {
+            obj->unk_28 = 0;
+            func_800858B4(obj);
+            Harpy_Defeated(obj);
+        } else {
+            Harpy_Hurt(obj);
+        }
+        result |= 1;
+    }
+    return result;
+}
+#else
+INCLUDE_ASM("src/game/harpy", Harpy_Contact);
+#endif
+
+/* Plays the two sounds of an animation cycle: `fx` when the animation time enters
+ * [start, end), `fx + 1` when it leaves it. unk_D8 keeps which of the two was played last
+ * (low and high halfword). Used by the harpy (wing beats) and by Braxis. */
+void Obj_PlayAnimCycleSfx(Object *obj) {
+    f32 range;
+    f32 start;
+    f32 end;
+    s32 bank = 0;
+    s32 fx;
+    u32 playedIn;
+    u32 playedOut;
+
+    if (obj->unk_D8 == -1) {
+        obj->unk_D8 = 0;
+    }
+    range = 5000.0f;
+    start = 0.0f;
+    playedIn = obj->unk_D8 & 0xFFFF;
+    playedOut = (u32)obj->unk_D8 >> 16;
+
+    switch (obj->unk_A4) {
+        case 0x23:
+            start = 14.0f;
+            end = 34.0f;
+            fx = 0x8E;
+            break;
+
+        case 0x2A:
+            start = 10.0f;
+            end = 25.0f;
+            fx = 0x8E;
+            break;
+
+        case 0x25:
+            start = 4.0f;
+            end = 19.0f;
+            fx = 0x8C;
+            break;
+
+        case 0x36:
+            fx = 0x3F;
+            range = 12000.0f;
+            start = 7.0f;
+            end = 30.0f;
+            bank = 2;
+            break;
+    }
+
+    if (start > 0.0f) {
+        if (obj->unk_124 >= start && obj->unk_124 < end && !playedIn) {
+            playedIn = TRUE;
+            playedOut = FALSE;
+            Audio_PlaySfxAt(fx, bank, range, obj->unk_FC, 0);
+        }
+        if ((obj->unk_124 >= end || obj->unk_124 < start) && !playedOut) {
+            playedIn = FALSE;
+            playedOut = TRUE;
+            Audio_PlaySfxAt(fx + 1, bank, range, obj->unk_FC, 0);
+        }
+        obj->unk_D8 = (playedOut << 16) | playedIn;
+    }
+}

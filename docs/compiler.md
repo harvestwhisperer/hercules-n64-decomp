@@ -41,6 +41,26 @@ inline wherever a prototype is visible. Yet all 45 `sqrtf` calls are the builtin
 - a call whose argument differs by branch (cross-jumped in the ROM) is two calls in an if/else;
 - `compare_func.py` masks relocations, so a wrong order of stores to different globals passes it:
   only the full build catches that.
+- compare trees: an `||` of simple comparisons is folded into `or`, and a `switch` or `||` over
+  0/1/2/3 into a range test; the ROM's trees come from a `switch` with case lists (`case 0x2E ...
+  0x30: case 0x32:`) or from an `if`/`else if` chain, so try both. Float ranges are written
+  `!(t < lo) && t < hi` (`t >= lo` gives `c.le`); `x < hi ? x >= lo : FALSE` keeps the upper bound
+  first;
+- `slt $reg, $x` with the limit in a register (not `slti`) means the limit was a variable;
+- a function that sets no `$a0` before a call passes its own first argument on: `f(s32 x) { g(x); }`;
+- `blez` before a loop and `bnez` at its end come from `if (n > 0) do { ... } while (--n != 0);`;
+- a global read as an array element (`gContPressed[0]`, `extern s32 gContPressed[4]`) schedules
+  differently from a scalar: when one global's loads move across stores through pointers, try
+  declaring it as an array;
+- struct parameters (`Vec3f *a`, then `a->x`) let gcc assume a load through them cannot alias a
+  scalar global, which moves global stores into FP-compare delay slots (`src/game/geometry`);
+- declaring a local in the inner block that uses it changes its stack slot; one temporary per
+  normalisation, and `t = a - b; t = a / t;` rather than `a / (a - b)`, follow the ROM's spills;
+- `angle = atan2s(...) & 0xFFFF;` as its own statement before using `angle + 0x8000`;
+- a 15-byte `lw lw lw lh lb` copy is `__builtin_memcpy(dst, "hercdatafile44", 15)` with a
+  4-aligned destination (game code is `-fno-builtin`, so the original named the builtin).
+- `compare_func.py` adds `-fno-builtin` only for files under `src/`: scratch copies elsewhere need
+  `--opt="-O2 -fno-builtin"`.
 
 `include/include_asm.h` wraps every `INCLUDE_ASM`/`INCLUDE_RODATA` in `.pushsection`/`.popsection`:
 cc1n64 only emits a section directive when its own idea of the current section changes, so a forced

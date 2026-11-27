@@ -32,13 +32,13 @@ extern f32 D_800C81A0;
 extern f32 D_800C81A4;
 extern f32 D_800C81A8;
 extern f32 D_800BCCF0;
-extern s32 D_800BDE58;
+extern s32 gLanguage;
 extern s32 D_800BDB24;
 extern s32 D_800BDA2C; /* music volume change per frame */
 extern s32 D_800BCC78;
 extern s32 D_800BD2D4;
 extern s32 D_800BDB20;
-extern s32 D_800BD45C;
+extern s32 gDialogBoxShown;
 extern s32 D_800BDA0C;
 #if defined(VERSION_PAL)
 extern s32 D_pal_800BE008;
@@ -51,7 +51,7 @@ void func_800266F0(void) {
 
 /* Creates the objects of types 5, 6 and 7. */
 void func_80026718(void) {
-    func_80028C48();
+    SaveMenu_Create();
     func_8000BE98();
     func_8000BEC4();
 }
@@ -69,8 +69,8 @@ Object *func_80026748(s32 slot) {
     return obj;
 }
 
-void func_800267EC(void) {
-    Obj_Create(0x47, 0, 0, 0);
+Object *func_800267EC(void) {
+    return Obj_Create(0x47, 0, 0, 0);
 }
 
 /* Selects font 0 and, when fog is on, sets the fog color and range. */
@@ -83,21 +83,21 @@ void func_80026818(void) {
     TexState_Reset();
 }
 
-/* Clears the 0x170-byte block D_801506F0. */
+/* Clears the 0x170-byte block gDialogVars. */
 void func_80026940(void) {
     D_800BD450[0] = 2000;
     D_800BD450[1] = 1500;
     D_800BD450[2] = 1500;
-    memset((char *)&D_801506F0, 0, sizeof(D_801506F0));
-    D_801506F0.unk_B8 = -1;
-    D_801506F0.unk_C0 = -1;
-    D_801506F0.unk_BC = -1;
-    D_801506F0.unk_6C = 0;
-    D_801506F0.unk_D8 = 0;
+    memset((char *)&gDialogVars, 0, sizeof(gDialogVars));
+    gDialogVars.unk_B8 = -1;
+    gDialogVars.unk_C0 = -1;
+    gDialogVars.unk_BC = -1;
+    gDialogVars.unk_6C = 0;
+    gDialogVars.unk_D8 = 0;
 }
 
 /* Resets the fog (on, color (0, 0, 0x40), from 992) and other level state, then clears
- * D_801506F0. */
+ * gDialogVars. */
 #ifdef NON_MATCHING
 /* The store to gFogEnabled is scheduled before the four zero stores; memset's `c` needs to
  * be an s32 (the ROM passes -1, not 0xFF). */
@@ -124,19 +124,19 @@ void func_800269B8(void) {
     D_800C8190 = 0;
     D_800C81A0 = D_800C81A4 = D_800C81A8 = 0.0f;
     D_800BCCF0 = 1.0f;
-    memset((char *)D_801500C8, -1, sizeof(D_801500C8));
+    memset((char *)gDialogFaceRsc, -1, sizeof(gDialogFaceRsc));
     D_800BDDD0 = 0;
     D_800BDB24 = 0;
     D_800BDA2C = 0;
     D_800BDDB0 = 0;
     D_800BCC78 = 0;
     D_800BD2D4 = 0;
-    if (D_800BDE58 == 0) {
-        D_800BDE58 = 0;
+    if (gLanguage == 0) {
+        gLanguage = 0;
     }
     D_800C8174 = 0;
     D_800BDB20 = 0;
-    D_800BD45C = 0;
+    gDialogBoxShown = 0;
     D_800BDDC8 = 0;
     D_800BDA0C = 0;
 #if defined(VERSION_PAL)

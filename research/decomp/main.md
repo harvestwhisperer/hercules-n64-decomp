@@ -39,13 +39,13 @@ stays `INCLUDE_ASM` for PAL only (readable PAL C under `NON_MATCHING`).
   then draws it three frames in a cleared box (20,10)-(300,60) with the text functions of
   `tu_1FCA0` and hangs.
 - **Mempak commands** (`Mempak_RunCommand`): string `"bad mempak command id:%d\n"`; pending command
-  `D_801506F0.unk_9C` (label `D_8015078C`), result `.unk_A0` (`D_80150790`); commands 1,3,5,7,9,
+  `gDialogVars.unk_9C` (label `D_8015078C`), result `.unk_A0` (`D_80150790`); commands 1,3,5,7,9,
   15,16,20 call `tu_1DEA0` functions, 100 restores a checkpoint (`Checkpoint_Restore`), 101
-  `func_8001E718(0)`.
+  `Rumble_Reinit(0)`.
 - **Areas / checkpoints**: `func_80019684` changes area over three steps (fade out; load with
   `func_80009F54`, camera reset for areas 0x18..0x2B / 0x37..0x3B; fade in), `func_80019598`
-  loads directly, `Checkpoint_Restore` restores a 0x520-byte checkpoint `D_80150870[D_800C8190]`
-  (player state, 91 words of `D_800B6028`, the 0x170-byte progress block `D_801506F0`, a full
+  loads directly, `Checkpoint_Restore` restores a 0x520-byte checkpoint `gSaveFile[D_800C8190]` (save slot, `Unk_80150860`)
+  (player state, 91 words of `gItems`, the 0x170-byte progress block `gDialogVars`, a full
   `Object` copy into `D_800BDB38`, misc globals).
 - **Screen shake**: `ScreenShake` jitters the viewport translation by ±amplitude and sends
   worker commands (3,0),(2,2),(4,0); `func_8001AB4C` (every frame) resets it and keeps the
@@ -65,9 +65,9 @@ TUs, `func_8001A64C` from tu_13540, `func_80019598` from level; the frame functi
 | 800189EC | `func_800189EC` | writes `D_800F1E9C..A8` back into PAL LPN1 vStart/yScale | prenmi_proc | matching | `ViMode_RestorePal` (tentative) |
 | 80018A34 | `prenmi_proc` | on PRE_NMI: stop audio, restore VI mode, yscale 1, black | thread | matching (all 4) | keep |
 | 80018ADC | `mainproc` | init + main loop (above) | thread | matching us/p1999/p2000; PAL `INCLUDE_ASM` (NON_MATCHING C) | keep |
-| 80018C98 | `Game_Update` | one game frame: camera mode button (`D_801033C0 & 1`) cycles `D_800BCCE4->unk_28`, perspective scale `D_800BCCF0 = 120/tan(fov)`, pending camera/mempak/story/dialog commands, area change, objects, frame end | mainproc | matching | `Game_Update` (tentative) |
+| 80018C98 | `Game_Update` | one game frame: camera mode button (`gContPressed[0] & 1`) cycles `D_800BCCE4->unk_28`, perspective scale `D_800BCCF0 = 120/tan(fov)`, pending camera/mempak/story/dialog commands, area change, objects, frame end | mainproc | matching | `Game_Update` (tentative) |
 | 80018F80 | `Mempak_RunCommand` | mempak command dispatcher | Game_Update | matching | `Mempak_RunCommand` (named: own error string) |
-| 800190BC | `Checkpoint_Restore` | restores checkpoint `D_80150870[D_800C8190]`, fades in | Mempak_RunCommand | matching | `Checkpoint_Restore` (tentative) |
+| 800190BC | `Checkpoint_Restore` | restores checkpoint `gSaveFile[D_800C8190]`, fades in | Mempak_RunCommand | matching | `Checkpoint_Restore` (tentative) |
 | 80019598 | `func_80019598` | loads area (state from `.unk_B8` if set), fades in | level | matching | `Area_Load` (tentative) |
 | 80019684 | `func_80019684` | 3-step area change (state `D_800A954C`) | Game_Update | matching | `Area_ChangeStep` (tentative) |
 | 80019910 | `Frame_Advance` | end frame, start next, timing | Game_Update | matching | `Frame_Advance` (tentative) |
@@ -116,10 +116,10 @@ TUs, `func_8001A64C` from tu_13540, `func_80019598` from level; the frame functi
 - `types/object.h`: pads split into `unk_4`, `unk_8`, `unk_C`, `unk_28` (s32), `unk_64` (s32;
   set from `(s32)unk_FC[1]`) — done here (offsets and SIZE_ASSERT unchanged).
 - `types/unknown.h` (new): `Unk_800F1A98` (0x2E0 camera matrices), `Unk_80150870` (0x520
-  checkpoint), `Unk_801506F0` (0x170 progress block: the labels `D_801506F4`..`D_80150858` are its
+  checkpoint; since merged into the save slot `Unk_80150860`), `Unk_801506F0` (0x170 progress block: the labels `D_801506F4`..`D_80150858` are its
   fields — proven by the 0x170 struct copy and by the base-register address CSE the ROM uses for
   them), `Unk_800BCCE4` (camera state, fields 0x0/0x28), `Unk_800B4C40` (0x34 camera table entry).
-- `dialog.h` (new): `D_801506F0` is `Unk_801506F0`; `D_80150758`/`D_801507A4` are its fields
+- `dialog.h` (new): `gDialogVars` is `Unk_801506F0`; `D_80150758`/`D_801507A4` are its fields
   (`unk_68`/`unk_B4`), as are `D_8015077C`, `D_80150780`, `D_8015078C`, `D_80150790`,
   `D_8015079C`, `D_801507A8`..`D_801507B0` (tu blank in the atlas; should be `src/game/dialog`).
 - `tu_0A450.h`: `D_800BD450` is `s32[3]` (D_800BD454/458 are elements); unknown-owner
@@ -151,7 +151,7 @@ TUs, `func_8001A64C` from tu_13540, `func_80019598` from level; the frame functi
   yScale 0x380 in both fields (a vertical stretch of the 240-line framebuffer over 271 PAL
   lines). `prenmi_proc` restores the mode and blanks the screen first, sets `gPreNmi`
   (which makes `Gfx_WaitFrame` hang, so no further graphics task is sent), stops the four
-  `func_8001D580` channels, mutes effects and stops the song once (us: three times each), waits,
+  `Rumble_StopNow` channels, mutes effects and stops the song once (us: three times each), waits,
   and sets the RSP PC to 0 (`__osSpSetPc(0)`). In us/p1999/p2000 `func_800189EC` writes the
   never-saved (zero) `D_800F1E9C..A8` into the unused PAL mode.
 
@@ -167,12 +167,12 @@ TUs, `func_8001A64C` from tu_13540, `func_80019598` from level; the frame functi
   argument with a char at `ap[3]`, and unknown specifiers also step `ap`; the shared
   `include/stdarg.h` `va_arg` (aligning) does not reproduce it.
 - **Global read, call, then write** with the address in `$s0`/`$s1` (`lui/addiu` + `0($sN)`)
-  means a struct member / array element (`D_801506F0.unk_B8`); plain scalars get `lui/%lo` each
+  means a struct member / array element (`gDialogVars.unk_B8`); plain scalars get `lui/%lo` each
   time. Loads not hoisted above stores to other globals likewise mean the stored global is an
   array/struct member (`D_800BD450[3]`, `D_800BDDB8[3]`), and float arguments loaded with `lw`
   (not `lwc1`+`mfc1`) came from `f32[3]` arrays.
-- Struct copy out of an indexed array: `*&D_80150870[slot].unk_1A0` gives the ROM's
-  base-address-first order; `D_80150870[slot].unk_1A0` computes the index first.
+- Struct copy out of an indexed array: `*&gSaveFile[slot].unk_1B0` gives the ROM's
+  base-address-first order; `gSaveFile[slot].unk_1B0` computes the index first.
 - Thread functions whose prologue saves come before the first call's argument setup need a label
   right after the prologue: `prenmi_proc` is an outer `while (TRUE)` loop.
 - `func_8001A23C`/`func_8001A64C` have 0x28 unused frame bytes (`s32 unused[10]`).

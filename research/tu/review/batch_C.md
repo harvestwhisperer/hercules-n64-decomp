@@ -161,10 +161,10 @@ matrix multiply they call (`80026064`) inside one coherent matrix API, and it ha
 
 ## src/game/tu_27150 (us 27150-272F0)
 
-**Purpose.** One function, `func_80026550`. It reads the u8 RGB triple tables `D_800A9598`…`D_800A95D2` (.data, inside the
+**Purpose.** One function, `Lights_Set`. It reads the u8 RGB triple tables `D_800A9598`…`D_800A95D2` (.data, inside the
 `D_800A9528` frame-globals area) into `.bss` `D_800F2EEC`; this is likely colour/light presets. Called from `tu_13540` and `tu_2E080`. No candidates.
 ```
-src/game/tu_27150 func_80026550 candidate pad; colour-table copy
+src/game/tu_27150 Lights_Set candidate pad; colour-table copy
 ```
 
 ## src/game/tu_272F0 (us 272F0-27750)
@@ -173,7 +173,7 @@ src/game/tu_27150 func_80026550 candidate pad; colour-table copy
 - per-frame hooks (`800266F0` → `80026718`, which calls `tu_27F10`'s `80028C48`)
 - creates object type 1 / 0x47 (`80026748`, `800267EC`)
 - draws fog (`80026818`, with `G_SETFOGCOLOR`/`G_MOVEWORD` fog factors from `gFogNear`)
-- resets ~40 globals (`800269B8`) and resets the camera/level struct `D_801506F0` (`80026940`)
+- resets ~40 globals (`800269B8`) and resets the camera/level struct `gDialogVars` (`80026940`)
 
 ```
 src/game/tu_272F0 func_800266F0 candidate pad; game-state glue (fog, global reset); no cut
@@ -195,17 +195,17 @@ The TU also contains `zlib_YieldHook`, a zlib inflate yield hook.
 
 ```
 src/game/fade Fade_Start candidate pad; screen fade state machine
-src/game/tu_27EE0 zlib_YieldHook candidate zlib yield hook: called only from infblock/infcodes/inflate/inftrees; osYieldThread
+src/game/zlib_hook zlib_YieldHook candidate zlib yield hook: called only from infblock/infcodes/inflate/inftrees; osYieldThread
 ```
 
 **Cut at `zlib_YieldHook`: medium confidence.**
 - **Call graph.** Its only callers are four zlib objects (`infblock`, `infcodes`, `inflate`, `inftrees`). No game code calls it, and it
   calls nothing in the fade code.
-- **Purpose.** `if (D_80145E88) osYieldThread();`. This is a library hook added to zlib, unrelated to the fade state machine.
-- **Data.** Its own `.bss` flag `D_80145E88` is touched by nothing else. It is never written by direct reference, so it is effectively
+- **Purpose.** `if (gZlibYield) osYieldThread();`. This is a library hook added to zlib, unrelated to the fade state machine.
+- **Data.** Its own `.bss` flag `gZlibYield` is touched by nothing else. It is never written by direct reference, so it is effectively
   always 0.
 - **Caveat.** The developers could have put the hook at the end of the fade file (a fade during loading is a plausible
-  reason to yield in inflate). .bss gives no strong order evidence (the `gFadeLevel`/`D_80145E88` pair is contiguous, and
+  reason to yield in inflate). .bss gives no strong order evidence (the `gFadeLevel`/`gZlibYield` pair is contiguous, and
   bss pieces are not shown to be 16-aligned). So this is not high confidence.
 
 Rejected `Fade_DrawBlack` (medium). It is drawn only by `80026EFC`, and `80026EFC`/`800271D4` drive the same `gFadeState` states that
@@ -215,35 +215,35 @@ reference it externally.
 ## src/game/save (us 27F10-2ABE0; PAL 27FD0-2AD60)
 
 **Purpose.** A save/Controller-Pak boot flow and menu. It is a state machine whose handler table is `.data` `sSaveMenuStates` (16 function pointers,
-dispatched by `func_80028C48`, which `tu_272F0` calls every frame). It uses the text API of `tu_1FCA0` heavily and the pak functions of `tu_1DB90`.
+dispatched by `SaveMenu_Create`, which `tu_272F0` calls every frame). It uses the text API of `tu_1FCA0` heavily and the pak functions of `tu_1DB90`.
 Its strings are "********", "hercdatafile44", and "HERCULES" (note name).
 
 ```
-src/game/save func_80027310 candidate pad; save/Controller-Pak state machine (+ PAL region lockout); no cut
+src/game/save SaveMenu_Step candidate pad; save/Controller-Pak state machine (+ PAL region lockout); no cut
 ```
 
 **Cuts.** None (high). Static helpers with no caller outside this TU span the whole range:
-- `func_80027310`: callers `8002736C`…`80028C48`, plus PAL `RegionCheck_State`
-- `func_80029284`: `800275AC`…`800294A8`
-- `func_80029174`: `80027508`…`800294A8`
+- `SaveMenu_Step`: callers `8002736C`…`80028C48`, plus PAL `RegionCheck_State`
+- `Menu_SetItemColor`: `800275AC`…`800294A8`
+- `Menu_MoveCursor`: `80027508`…`800294A8`
 - `func_80027340`: `800289F0`, `80028B00`
-- `func_80029E08`: called by `80027700`
+- `Save_ReadFile`: called by `80027700`
 
 The table `sSaveMenuStates` also points into both halves. So `80027340`, `80027700`, `80027A90`, `80027C10`, `80027E80`, `80027F30`,
 `80028870` and `800289F0` are all rejected.
 
 **PAL-only `RegionLockout_Draw` / `RegionCheck_State`: they belong to this TU's last (and only) object. This is certain.**
-- **.text.** `RegionLockout_Draw` starts at 0x8002A08C, directly after `func_80029E08` and not 16-aligned.
+- **.text.** `RegionLockout_Draw` starts at 0x8002A08C, directly after `Save_ReadFile` and not 16-aligned.
 - **.rodata.** Its strings `D_pal_800018EC` ("This game is not designed") and `D_pal_80001908` follow `jtbl_800018D8`
-  (from `func_80029990`) directly at a non-16-aligned address. They end exactly at 0x80001920, where `tu_2ABE0`'s rodata begins.
+  (from `Save_WriteSlot`) directly at a non-16-aligned address. They end exactly at 0x80001920, where `tu_2ABE0`'s rodata begins.
 - **.data.** PAL prepends `RegionCheck_State` as entry 0 of this TU's own state table `sSaveMenuStates`. The check runs as the first
-  state: if `osTvType != 0` it shows the lockout text, otherwise it advances via the TU-local helper `func_80027310`.
+  state: if `osTvType != 0` it shows the lockout text, otherwise it advances via the TU-local helper `SaveMenu_Step`.
 
 ## src/game/camera (us 2ABE0-2E080)
 
 **Purpose.** The camera system. It has:
 - camera mode handlers, kept in `.data` tables `D_800B4C40`/`D_800B4C70`/`D_800B4CD4`/`D_800B4E28`/`D_800B4F0C`
-- free/stick cameras `80029FE0`/`8002A230` (stick `D_801036D0`/`D_801036E0`)
+- free/stick cameras `80029FE0`/`8002A230` (stick `gContStickX`/`gContStickY`)
 - the main follow camera `8002A440` ("Unknown camera target object!")
 - set camera mode `8002B800` (global, 20+ external callers)
 - ModifyCamera by sector id (`8002D18C`/`8002D22C`, "couldn't find sector.id:%d", "ModifyCamera idx out of range:%d")

@@ -57,7 +57,7 @@ src/game/dialog Items_LoadNames candidate pad; dialog system (ChainDialog/Displa
 Names (suggestions; each error string names its function):
 - `ChainDialog` → `ChainDialog` (`ChainDialog() idx out of range:%d\n`).
 - `DisplayDialog` → `DisplayDialog` (`Unknown DisplayDialog state:%d\n`; the DisplayDialog state
-  machine that calls the big runner func_8006396C).
+  machine that calls the big runner Dialog_Update).
 - TU file name: `src/game/dialog` (behaviour + strings; no `__FILE__`).
 
 ## src/game/tu_66480
@@ -243,10 +243,10 @@ and func_800820A4 (ambient part), and func_80083C58 is the only caller of func_8
 part boundaries 8007E248, 80081BA8 and 800820A4 are all `no` in .text anyway. Its .data
 800B8160–800B8194 starts 16-aligned.
 
-## src/game/tu_84A90 and src/game/tu_85C10 — two actor modules from one template
+## src/game/witch and src/game/harpy — two actor modules from one template
 
 Each is one actor type. A spawn function calls `func_8003F8D4(0x21|0x22, x, y, z)`, sets the
-type (0x10/0x11), stores the instance in `D_800BCABC`/`D_800BCAC0`, and installs an AI callback
+type (0x10/0x11), stores the instance in `gWitch`/`gHarpy`, and installs an AI callback
 (80083FE0 / 800853DC). There is a damage/hit handler called from tu_2E080, tu_56610 and the three
 level modules (80084AF0 / 80085A8C), plus random-wander helpers (800845C8 ≈ 800858B4, 0.98).
 Spawn functions match at 0.97 (80083E90 vs 80085010). This parallel layout also supports the
@@ -254,16 +254,16 @@ existing tu_84A90 start at 80083E90, which has no padding in any version (eviden
 only). Neither TU has `ro ok` candidates.
 
 ```
-src/game/tu_84A90 func_80083E90 candidate rodata; actor module (type 0x10, spawn id 0x21)
+src/game/witch Witch_Create candidate rodata; actor module (type 0x10, spawn id 0x21)
 ```
 ```
-src/game/tu_85C10 func_80085010 candidate pad; actor module (type 0x11, spawn id 0x22)
+src/game/harpy Harpy_Create candidate pad; actor module (type 0x11, spawn id 0x22)
 ```
 
 **Library check for tu_85C10** (last game TU before rspboot at 86CD0): **no library code.** All 8
 functions are gcc-compiled game code. They call game functions (tu_24270, tu_2E080, tu_3E260,
 tu_7A8B0 pgen) and `guRandom`, use the game actor struct layout (+0xFC pos, +0x170 callback,
-+0xB4 hp), and are called from game TUs. The last function `func_80085ED8` (called by tu_47630 and
++0xB4 hp), and are called from game TUs. The last function `Obj_PlayAnimCycleSfx` (called by tu_47630 and
 800853DC) picks sound/effect parameters by actor kind (`switch (+0xA4)` over 0x23/0x2A/0x36 …)
 and calls `Audio_PlaySfxAt`. It ends with `jr ra` plus 8 bytes of padding before 86CD0. Nothing
 resembles libc, libsn or hand-written asm.

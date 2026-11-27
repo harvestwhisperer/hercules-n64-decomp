@@ -3,7 +3,7 @@
 TUs: tu_18AA0, tu_1B7A0, tu_1D580, tu_1DB90. Evidence: `research/tu/review/<tu>.txt`, m2c on
 `asm/us/nonmatchings/src/game/<tu>/`, `research/tu/owners.tsv`, `asm/us/data/main.{rodata,data,bss}.s`.
 
-**Result: three new cuts.** `boot` (high), `sign` (high), `func_8001D2A0` (high).
+**Result: three new cuts.** `boot` (high), `sign` (high), `SiLock_Init` (high).
 tu_1D580 stays one object.
 
 One kind of evidence shows up at all three cuts. The last `.data` item of the earlier group is a
@@ -87,7 +87,7 @@ from tu_13540, so the owner "conflict" in `owners.tsv` is expected and not a bou
   `Rsc_LoadIndex` RSC init, the "CODE TOO BIG" check of `_end` against 0x801DA800), then the
   `Game_Update` loop forever.
 - `prenmi_proc` → `prenmi_proc`: waits on event 0xE (`OS_EVENT_PRENMI`), stops the rumble on
-  4 channels (`func_8001D580`), calls tu_24270 `Audio_MuteSfxNow`/`Audio_StopSongNow` three times each, then `osViBlack`.
+  4 channels (`Rumble_StopNow`), calls tu_24270 `Audio_MuteSfxNow`/`Audio_StopSongNow` three times each, then `osViBlack`.
 - `fatal_error` → `fatal_error` (printf-like): it formats `%d/%x/%s/%c` into a buffer, prints
   through `DebugPrintf` with `"\n\n%s\n\n"`, draws the text for 3 frames and hangs.
   `DebugPrintf` is an empty printf-style debug stub (fmt plus varargs), called from 5 other TUs.
@@ -197,17 +197,17 @@ Purpose: two objects.
    `Rsc_Swap16` bswap16), reads the entry count at cart `0xB00BCBC0` (`Too many files in .RSC`),
    loads one resource with PI DMA plus `uncompress` (`Rsc_Read`) and returns a resource size
    (`Rsc_GetSize`). `.bss` `sRscCount/94`, `.data` flag `sRscIndexLoaded`.
-2. Controllers and Controller Pak: the SI access mutex (`func_8001D2A0`/`D_80103518`), the
+2. Controllers and Controller Pak: the SI access mutex (`SiLock_Init`/`D_80103518`), the
    controller read thread, Rumble Pak (`osMotor*`), Controller Pak file I/O (`osPfs*`, the file
    name "HERCULES", `file exists`, `Bad KillPak command`) and the pak status queries used by
    tu_18AA0's main loop and tu_27F10.
 
 ```
 src/game/rsc Rsc_Swap32 candidate pad; .RSC archive loader (PI read, uncompress)
-src/game/tu_1DEA0 func_8001D2A0 candidate data pad; controller/rumble/controller-pak (cont*, osMotor*, osPfs*, "HERCULES")
+src/game/cont SiLock_Init candidate data pad; controller/rumble/controller-pak (cont*, osMotor*, osPfs*, "HERCULES")
 ```
 
-### Cut at func_8001D2A0 → `src/game/tu_1DEA0`: **high**
+### Cut at SiLock_Init → `src/game/cont`: **high**
 - **Subsystem.** Before the cut, the code uses PI only (`osPiGetStatus`, `osPiRawReadIo`, the
   DMA helper in tu_24270, `uncompress`). After it, the code uses SI only (`osContReadData`,
   `osMotorInit/Stop`, `osPfsIsPlug/InitPak/AllocateFile/ReadWriteFile/SearchFile/DeleteFile/...`).
@@ -215,7 +215,7 @@ src/game/tu_1DEA0 func_8001D2A0 candidate data pad; controller/rumble/controller
   other plus malloc/free and tu_1B7A0, and are called from tu_1B7A0 and tu_18AA0. The controller
   functions call only each other plus libultra and the fatal printer.
 - **`.bss`.** RSC `sRscCount`/`sRscIndex` (2 words) are followed by an 8-byte gap, and the
-  controller `.bss` starts at the 16-aligned `D_801011A0` (an OSMesg buffer used by `func_8001D6D4`).
+  controller `.bss` starts at the 16-aligned `D_801011A0` (an OSMesg buffer used by `Cont_Init`).
   By comparison, tu_1D580's 4 words `sHeapEnd..8C` are packed with no gap.
 - **`.data`.** `sRscIndexLoaded` (the RSC "initialized" flag, word `lw`/`sw` only) is followed by
   12 zero bytes up to `0x800AE000`. The controller data starts there: an unreferenced word, then
@@ -225,9 +225,9 @@ src/game/tu_1DEA0 func_8001D2A0 candidate data pad; controller/rumble/controller
 - `Rsc_Swap16` (bswap16, unused), `Rsc_LoadIndex` (RSC init), `Rsc_Read` (load
   resource): all of them use `sRscIndex`/`sRscIndexLoaded`. `Rsc_Swap32` is called only by
   CFF0, so it can't be separated from CFF0, and D190/D264 both call CFF0.
-- `func_8001D580` (stop rumble on channel n): it uses the same `D_80103398`/`D_80103530` pak
+- `Rumble_StopNow` (stop rumble on channel n): it uses the same `gSiMesgQueue`/`gPfs` pak
   state as D364/D7B4/D99C/DAA4/E718 on both sides of it.
-- Not `ro ok`: `func_8001DEB0` (`ro SHARED D_800014C0`) and `func_8001E060` (`ro ALIGN`). The
+- Not `ro ok`: `Pak_ReadFile` (`ro SHARED D_800014C0`) and `Pak_Scan` (`ro ALIGN`). The
   controller part therefore stays one object to the TU end.
 
 ### Names (suggestions)
@@ -235,7 +235,7 @@ src/game/tu_1DEA0 func_8001D2A0 candidate data pad; controller/rumble/controller
   `docs/rom_layout.md`. `Rsc_Read`: load and inflate resource n into a buffer (calls
   `uncompress`). `Rsc_GetSize`: size of resource n. `Rsc_Swap32`/`Rsc_Swap16`:
   32-bit/16-bit byte swap, in place.
-- `func_8001D580`: stop rumble on a channel (`osMotorInit` then `osMotorStop`).
-  `func_8001D6D4`: controller init (`osContInit`-style setup plus a thread). `func_8001D2F8` and
-  `func_8001D338`: lock/unlock the SI access mutex.
+- `Rumble_StopNow`: stop rumble on a channel (`osMotorInit` then `osMotorStop`).
+  `Cont_Init`: controller init (`osContInit`-style setup plus a thread). `SiLock_Take` and
+  `SiLock_Release`: lock/unlock the SI access mutex.
 - New TU file name: no `__FILE__` string; keep `tu_1DEA0`.

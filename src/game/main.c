@@ -17,7 +17,7 @@
 #include "src/game/main.h"
 #include "src/game/tu_1C7E0.h"
 #include "src/game/rsc.h"
-#include "src/game/tu_1DEA0.h"
+#include "src/game/cont.h"
 #include "src/game/tu_1FCA0.h"
 #include "src/game/rumble.h"
 #include "src/game/tu_272F0.h"
@@ -111,7 +111,7 @@ extern s32 D_800C8170;
 extern s32 D_800C8178;          /* far plane */
 extern s32 D_800C8190;          /* checkpoint to restore */
 extern s32 D_800C8194;
-extern Unk_80150870 D_80150870[];
+extern Unk_80150860 gSaveFile[];
 extern u8 main_BSS_END[];
 
 /* Starts the idle thread (entry point after the boot stub). */
@@ -195,7 +195,7 @@ void prenmi_proc(void *arg) {
         osViBlack(TRUE);
         gPreNmi = TRUE;
         for (i = 0; i < 4; i++) {
-            func_8001D580(i);
+            Rumble_StopNow(i);
         }
         Audio_MuteSfxNow();
         Audio_StopSongNow();
@@ -204,7 +204,7 @@ void prenmi_proc(void *arg) {
 #else
         osRecvMesg(&D_800EF350, &msg, OS_MESG_BLOCK);
         for (i = 0; i < 4; i++) {
-            func_8001D580(i);
+            Rumble_StopNow(i);
         }
         Audio_MuteSfxNow();
         Audio_MuteSfxNow();
@@ -260,7 +260,7 @@ void mainproc(void *arg) {
     osViSetSpecialFeatures(OS_VI_DITHER_FILTER_ON);
     Audio_Init();
     Gfx_InitClient(&gSched);
-    func_8001D6D4();
+    Cont_Init();
     Rumble_Init();
     if ((u8 *)ZBUFFER < main_BSS_END) {
         fatal_error("CODE TOO BIG");
@@ -288,7 +288,7 @@ void Game_Update(void) {
     s32 type;
     s32 mode;
 
-    if (D_800BCCD0 == 0 && D_800BDDD0 == 0 && (D_801033C0 & 1) && D_801525A0 == 0 &&
+    if (D_800BCCD0 == 0 && D_800BDDD0 == 0 && (gContPressed[0] & 1) && D_801525A0 == 0 &&
         D_800BCC58 != 0x2C && D_800BCC58 != 0x31) {
         type = D_800BD2D0->unk_10;
         mode = D_800BCCE4->unk_28 + 1;
@@ -326,16 +326,16 @@ void Game_Update(void) {
     }
     D_800BCCF0 = 120.0f / tanf(D_800BCCF4 * (f64)3.1415927f / 180.0);
     D_800BDD28 = 0;
-    if (D_801506F0.unk_8C >= 0) {
-        func_8002CFDC(D_801506F0.unk_8C);
-        D_801506F0.unk_8C = -1;
+    if (gDialogVars.unk_8C >= 0) {
+        func_8002CFDC(gDialogVars.unk_8C);
+        gDialogVars.unk_8C = -1;
     }
-    if (D_801506F0.unk_90) {
-        D_801506F0.unk_90 = FALSE;
+    if (gDialogVars.unk_90) {
+        gDialogVars.unk_90 = FALSE;
         func_8002CEB4();
     }
-    if (D_801506F0.unk_9C) {
-        Mempak_RunCommand(D_801506F0.unk_9C);
+    if (gDialogVars.unk_9C) {
+        Mempak_RunCommand(gDialogVars.unk_9C);
     }
     if (D_800BDDD0) {
         Demo_Update();
@@ -346,17 +346,17 @@ void Game_Update(void) {
     if (D_800C8128) {
         Audio_UpdateSfxFade();
     }
-    if (D_801506F0.unk_B4) {
-        Story_Command(D_801506F0.unk_B4);
+    if (gDialogVars.unk_B4) {
+        Story_Command(gDialogVars.unk_B4);
     }
     if (D_800BDDC8) {
         func_8000C1B4(NULL, NULL, 0, D_800BDDC8);
     }
-    if (D_801506F0.unk_C0 >= 0) {
-        func_80019684(D_801506F0.unk_C0);
+    if (gDialogVars.unk_C0 >= 0) {
+        func_80019684(gDialogVars.unk_C0);
     }
     func_8001AB4C();
-    func_8001D5E4(0);
+    Cont_Read(0);
     func_800183FC();
     Obj_UpdateAll();
     Frame_Advance();
@@ -365,44 +365,44 @@ void Game_Update(void) {
     }
 }
 
-/* Runs a mempak command and stores its result in D_801506F0.unk_A0. */
+/* Runs a mempak command and stores its result in gDialogVars.unk_A0. */
 void Mempak_RunCommand(s32 cmd) {
     switch (cmd) {
         case 1:
-            D_801506F0.unk_A0 = func_8001E378();
+            gDialogVars.unk_A0 = func_8001E378();
             break;
         case 3:
-            D_801506F0.unk_A0 = func_8001E3CC();
+            gDialogVars.unk_A0 = Mempak_SaveCheckpoint();
             break;
         case 5:
-            D_801506F0.unk_A0 = func_8001E454();
+            gDialogVars.unk_A0 = func_8001E454();
             break;
         case 7:
-            D_801506F0.unk_A0 = func_8001E5C8();
+            gDialogVars.unk_A0 = func_8001E5C8();
             break;
         case 9:
-            D_801506F0.unk_A0 = func_8001E604();
+            gDialogVars.unk_A0 = func_8001E604();
             break;
         case 15:
-            D_801506F0.unk_A0 = func_8001E6A4();
+            gDialogVars.unk_A0 = func_8001E6A4();
             break;
         case 16:
-            D_801506F0.unk_A0 = func_8001E6B4();
+            gDialogVars.unk_A0 = func_8001E6B4();
             break;
         case 20:
-            D_801506F0.unk_A0 = func_8001E6CC(20);
+            gDialogVars.unk_A0 = Mempak_KillPak(20);
             break;
         case 100:
             Checkpoint_Restore();
             break;
         case 101:
-            func_8001E718(0);
+            Rumble_Reinit(0);
             break;
         default:
-            fatal_error("bad mempak command id:%d\n", D_801506F0.unk_9C);
+            fatal_error("bad mempak command id:%d\n", gDialogVars.unk_9C);
             break;
     }
-    D_801506F0.unk_9C = 0;
+    gDialogVars.unk_9C = 0;
 }
 
 /* Restores the game state from checkpoint D_800C8190 and fades in. */
@@ -410,57 +410,57 @@ void Checkpoint_Restore(void) {
     s32 slot = D_800C8190;
     s32 i;
 
-    D_801506F0.unk_68 = D_80150870[slot].unk_4;
-    D_800BD450[0] = D_80150870[slot].unk_8[0];
-    D_800BD450[1] = D_80150870[slot].unk_8[1];
-    D_800BD450[2] = D_80150870[slot].unk_8[2];
+    gDialogVars.unk_68 = gSaveFile[slot].unk_14;
+    D_800BD450[0] = gSaveFile[slot].unk_18[0];
+    D_800BD450[1] = gSaveFile[slot].unk_18[1];
+    D_800BD450[2] = gSaveFile[slot].unk_18[2];
     D_800BD2D0 = NULL;
-    D_800BCCB8 = D_801506F0.unk_68;
-    func_80009F54(D_80150870[slot].unk_0, 1);
+    D_800BCCB8 = gDialogVars.unk_68;
+    func_80009F54(gSaveFile[slot].unk_10, 1);
     switch (D_800BD2D0->unk_10) {
         case 1:
         case 2:
-            D_800BD2D0->unk_B4 = D_80150870[slot].unk_8[0];
+            D_800BD2D0->unk_B4 = gSaveFile[slot].unk_18[0];
             break;
         case 3:
         case 4:
-            D_800BD2D0->unk_B4 = D_80150870[slot].unk_8[1];
+            D_800BD2D0->unk_B4 = gSaveFile[slot].unk_18[1];
             break;
         case 5:
-            D_800BD2D0->unk_B4 = D_80150870[slot].unk_8[2];
+            D_800BD2D0->unk_B4 = gSaveFile[slot].unk_18[2];
             break;
     }
-    D_800BD2D0->unk_FC[0] = D_80150870[slot].unk_14[0];
-    D_800BD2D0->unk_FC[1] = D_80150870[slot].unk_14[1];
-    D_800BD2D0->unk_FC[2] = D_80150870[slot].unk_14[2];
-    D_800BD2D0->unk_4 = D_80150870[slot].unk_20;
-    D_800BD2D0->unk_8 = D_80150870[slot].unk_24;
-    D_800BD2D0->unk_C = D_80150870[slot].unk_28;
+    D_800BD2D0->unk_FC[0] = gSaveFile[slot].unk_24[0];
+    D_800BD2D0->unk_FC[1] = gSaveFile[slot].unk_24[1];
+    D_800BD2D0->unk_FC[2] = gSaveFile[slot].unk_24[2];
+    D_800BD2D0->unk_4 = gSaveFile[slot].unk_30;
+    D_800BD2D0->unk_8 = gSaveFile[slot].unk_34;
+    D_800BD2D0->unk_C = gSaveFile[slot].unk_38;
     D_800BD2D0->unk_64 = D_800BD2D0->unk_FC[1];
     for (i = 0; i < 91; i++) {
-        D_800B6028[i][0] = D_80150870[slot].unk_34[i];
+        gItems[i][0] = gSaveFile[slot].unk_44[i];
     }
-    D_801506F0 = *&D_80150870[slot].unk_1A0;
-    D_800BDB38 = *&D_80150870[slot].unk_310;
+    gDialogVars = *&gSaveFile[slot].unk_1B0;
+    D_800BDB38 = *&gSaveFile[slot].unk_320;
     D_800BDB38.unk_2C = (s32)D_800BD2D0;
     D_800BDB38.update = Obj_NoOp;
     D_800BDB38.unk_170 = D_800B4C40[D_800BDB38.unk_28].unk_0;
     D_800BDB38.destroy = Obj_Free;
-    D_800C8194 = D_80150870[slot].unk_4A8;
-    D_800BDDB8[0] = D_80150870[slot].unk_4AC[0];
-    D_800BDDB8[1] = D_80150870[slot].unk_4AC[1];
-    D_800BDDB8[2] = D_80150870[slot].unk_4AC[2];
-    D_800BDA14 = D_80150870[slot].unk_4B8;
-    D_800BD2E0 = D_80150870[slot].unk_4BC;
-    D_800C7EB4 = D_80150870[slot].unk_4C0;
-    D_800BDDCC = D_80150870[slot].unk_4C4;
-    D_800BDDD4 = D_80150870[slot].unk_4C8;
-    D_800BDDD8 = D_80150870[slot].unk_4CC;
-    D_800BDDDC = D_80150870[slot].unk_4D0;
-    D_800BDA8C = D_80150870[slot].unk_4D4;
-    D_800BDCD8 = D_80150870[slot].unk_4D8;
+    D_800C8194 = gSaveFile[slot].unk_4B8;
+    D_800BDDB8[0] = gSaveFile[slot].unk_4BC[0];
+    D_800BDDB8[1] = gSaveFile[slot].unk_4BC[1];
+    D_800BDDB8[2] = gSaveFile[slot].unk_4BC[2];
+    D_800BDA14 = gSaveFile[slot].unk_4C8;
+    D_800BD2E0 = gSaveFile[slot].unk_4CC;
+    D_800C7EB4 = gSaveFile[slot].unk_4D0;
+    D_800BDDCC = gSaveFile[slot].unk_4D4;
+    D_800BDDD4 = gSaveFile[slot].unk_4D8;
+    D_800BDDD8 = gSaveFile[slot].unk_4DC;
+    D_800BDDDC = gSaveFile[slot].unk_4E0;
+    D_800BDA8C = gSaveFile[slot].unk_4E4;
+    D_800BDCD8 = gSaveFile[slot].unk_4E8;
     D_800BDDB0 = TRUE;
-    if (AREA_IN_RANGES(D_80150870[slot].unk_0)) {
+    if (AREA_IN_RANGES(gSaveFile[slot].unk_10)) {
         gFadeState = 7;
         Fade_Start(0, 2);
     } else {
@@ -469,12 +469,12 @@ void Checkpoint_Restore(void) {
     }
 }
 
-/* Loads an area (keeping the state saved in D_801506F0.unk_B8 if set) and fades in. */
+/* Loads an area (keeping the state saved in gDialogVars.unk_B8 if set) and fades in. */
 void func_80019598(s32 area) {
-    if (D_801506F0.unk_B8 >= 0) {
+    if (gDialogVars.unk_B8 >= 0) {
         func_80009F54(area, 0);
-        func_80010AC0(D_801506F0.unk_B8);
-        D_801506F0.unk_B8 = -1;
+        func_80010AC0(gDialogVars.unk_B8);
+        gDialogVars.unk_B8 = -1;
     } else {
         func_80009F54(area, 1);
     }
@@ -487,7 +487,7 @@ void func_80019598(s32 area) {
     }
     D_800BCC78 = 0;
     func_8000E2E8(D_800BD2D0);
-    D_801506F0.unk_AC = -1;
+    gDialogVars.unk_AC = -1;
 }
 
 /* Area change in steps over several frames: fade out, load the area, fade in. */
@@ -514,9 +514,9 @@ void func_80019684(s32 area) {
                     resetCamera = TRUE;
                 }
                 func_80009E74(area, D_800BD2D0->unk_10);
-                if (D_801506F0.unk_BC >= 0) {
+                if (gDialogVars.unk_BC >= 0) {
                     func_80009F54(area, 0);
-                    func_80010AC0(D_801506F0.unk_BC);
+                    func_80010AC0(gDialogVars.unk_BC);
                 } else {
                     func_80009F54(area, 1);
                 }
@@ -537,8 +537,8 @@ void func_80019684(s32 area) {
             if (gFadeState == 0) {
                 D_800BCC78 = 0;
                 func_8000E2E8(D_800BD2D0);
-                D_801506F0.unk_BC = -1;
-                D_801506F0.unk_C0 = -1;
+                gDialogVars.unk_BC = -1;
+                gDialogVars.unk_C0 = -1;
                 D_800A954C = 0;
             }
             break;

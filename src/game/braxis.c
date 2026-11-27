@@ -10,7 +10,7 @@
 #include "src/game/tu_304C0.h"
 #include "src/game/tu_3E260.h"
 #include "src/game/tu_7A8B0.h"
-#include "src/game/tu_85C10.h"
+#include "src/game/harpy.h"
 
 /* Braxis (model 9, object type 0x13). unk_74 is the state: 1 face the player and attack,
  * 2 close by, 3/4 turn left/right; unk_68 is the attack object from func_8007E248, unk_90 a
@@ -159,7 +159,7 @@ void Braxis_Update(Object *obj) {
                 func_8003FCD4(obj, 0x39, 0x100);
                 if (obj->unk_68 == 0 && obj->unk_124 > 6.0f) {
                     Audio_PlaySfxAt(0x3C, 2, 16000.0f, obj->unk_FC, 0);
-                    obj->unk_68 = (s32)func_8007E248(7, 0, 0, 250, 6, 0, gBraxis, D_800BD2D0, 3600, 36,
+                    obj->unk_68 = (s32)func_8007E248(7, 0, 0, 250, 6, 0, gBoss, D_800BD2D0, 3600, 36,
                                                      D_800BD2D0->unk_12C - 100.0f, &D_800C81AC, 48);
                     ((Object *)obj->unk_90)->unk_18 = 0xFF;
                 }
@@ -175,7 +175,7 @@ void Braxis_Update(Object *obj) {
                 ((Object *)obj->unk_68)->unk_68 = 3;
                 obj->unk_68 = 0;
             }
-            func_80085ED8(obj);
+            Obj_PlayAnimCycleSfx(obj);
             if (dist > 16000) {
                 if (guRandom() % 2) {
                     obj->unk_74 = 3;

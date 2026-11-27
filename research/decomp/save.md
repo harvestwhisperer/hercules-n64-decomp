@@ -1,0 +1,183 @@
+# src/game/save — boot screens, Controller Pak menus and the save file
+
+us 0x27F10–0x2ABE0 (`SaveMenu_Step`–`Save_ReadFile`, 36 functions; PAL adds 2 at the end).
+All 36 us functions are written as C: 29 match in all four versions, 7 are `NON_MATCHING` (below). The PAL-only
+`RegionLockout_Draw` and `RegionCheck_State` are C and match.
+
+## Summary
+
+One object (type 5, priority 15, created by `SaveMenu_Create` from `func_80026718`) runs a state
+machine over the table `sSaveMenuStates` (`.data`, NULL-terminated): `unk_30` = state index,
+`unk_34` = table, `unk_38` = menu cursor, `unk_3C` = "state entered" flag; `SaveMenu_Step(obj, step)`
+moves `step` entries on, sets the entered flag, clears the cursor and stores the state function in
+`unk_170` (run every frame). Each state sets the object's `update` (0x16C) to the matching draw
+function. Evidence for the screens: every draw function prints lines of `gSystemStrings`
+(us resource 1954 + language, `docs/resources.md`), e.g. 6–10 "No Nintendo 64 controller present…",
+11–13 "(c) 2000 Titus / All rights reserved / LICENSED BY NINTENDO", 14 "Developed by Player 1, Inc.",
+15–17 "Game cannot be saved. / No Controller Pak present. / Press START to continue.",
+24–27 "Controller Pak may be damaged…", 28–31 Rumble Pak prompt, 32/33 repair result, 34–36 "Controller
+Pak is full. 1 note and 16 pages needed to save.", 38–47 the note manager ("Controller Pak menu",
+"Note Name", "Ext", "Pages", "Pages Free", "Press A Button to delete note", "EMPTY NOTE", "EXIT"),
+48 "Are you sure?", 49–51 "Retry Controller Pak / Continue without saving / Attempt to repair".
+
+State table (us; PAL inserts `RegionCheck_State` at index 0, the steps are relative so nothing else
+changes):
+
+| # | state | draw | screen / transitions |
+|---|---|---|---|
+| 0 | `NoController_State` | `NoController_Draw` | loads the menu pictures; without controller 1 (`Cont_IsConnected(0)`) stays on "No controller", loads the English system strings once |
+| 1 | `PakCheck_State` | `SaveMenu_DrawBackground` | Controller Pak check (`Pak_Identify`): no pak → +1 (9); pak: reads the save file (`Save_ReadFile`), damaged → +2 (3), full → +6 (7), START held at the first check (`sFirstPakCheck`) → +7 (8, note manager), else +8 (9). Sets music/effects volumes, loads system strings 1954 + language |
+| 2 | `NoPak_State` | `NoPak_Draw` | "No Controller Pak": Retry (−1) / Continue without saving (+7) |
+| 3 | `PakDamaged_State` | `PakDamaged_Draw` | "may be damaged": Retry (−2) / Attempt to repair (+1) / Continue (`Pak_ClearPlugged(0)`, +6) |
+| 4 | `PakRepairAsk_State` | `PakRepairAsk_Draw` | "Are you sure?": Retry (−3) / repair `Pak_Repair(0)`: still bad → +2 (6), else +1 (5) / Continue (+5) |
+| 5 | `PakRepairOk_State` | `PakRepairOk_Draw` | "Repair attempt succeeded": Manage (+3, 8) / Press START (−4, 1) |
+| 6 | `PakRepairFailed_State` | `PakRepairFailed_Draw` | "Repair attempt failed": Retry (−5) / Continue (+3) |
+| 7 | `PakFull_State` | `PakFull_Draw` | "Controller Pak is full": Retry (−6) / Manage (+1) / Continue (+2) |
+| 8 | `NoteMenu_State` | `NoteMenu_Draw` | note manager; EXIT → −7 (1) |
+| 9 | `PakNotice_State` | `PakNotice_Draw` | Rumble Pak / Controller Pak notice, START → +1 |
+| 10 | `RumbleInsert_State` | `RumbleInsert_Draw` | "insert a Rumble Pak now": Don't use / Use (needs `func_8001E5C8() == 14`) |
+| 11 | `func_800288EC` | — | pulsing red clear color until A/START; skipped when `D_800B4BBC` is 0, which nothing writes (rumble `.data`, 0): never shown |
+| 12 | `Legal_State` | `Legal_Draw` | legal screen with picture 2116 (96×107), object type 1 drawing `func_80027340` |
+| 13 | `DevScreen_State` | `DevScreen_Draw` | developer screen with picture 1672 (96×162), then fade out (`Fade_Start(1, 1)`, waits for `gFadeState == 5`) |
+| 14 | `SaveMenu_End` | `Obj_NoOp` | end: frees the 40 resource IDs (`func_8000A418`) |
+
+Save file: `gSaveFile`, 3 slots of 0x520 bytes (0xF60, read whole by `Pak_ReadFile("HERCULES", …)`
+in `Save_ReadFile`, one slot written by `Pak_WriteFile("HERCULES", &slot, 0x520, slot)` in
+`Save_WriteSlot`). A slot starts with the 16-byte magic `"hercdatafile44"`, then the checkpoint that
+`Checkpoint_Restore` (main) reads as `D_80150870[slot]`. An empty slot (area ≤ 0) gets `13`/`7` in
+words +0x3C/+0x40 and language 0; the language (`gLanguage`) is stored in each slot (+0x4EC) and
+taken from the last non-empty slot when the file is read.
+
+Other data: `gMenuResIds` (tu_0A450 `.bss`) is an array of 40 resource IDs (freed in a loop by
+`func_8000A418`, cleared by `SaveMenu_Create`); this TU uses [0]/[1] (menu background 875 + TLUT 874),
+[20]/[21] (legal picture + TLUT 874), [22]/[23] (developer picture + TLUT 874).
+`sMenuTextColor[4]` is the menu text color (0x4A, 0x23, 0x0F, 0xC8, the credits shadow color).
+
+Controller/Pak globals used (tu_1DEA0): `gContHeld` held buttons, `gContPressed` pressed buttons,
+`gContStickX`/`gContStickY` stick x/y (all written by `Cont_Read` from `osContGetReadData`),
+`gPakNoteErr[16]` note in use (0) and `gPakNotes` `OSPfsState[16]` (file_size >> 8 = pages,
+`ext_name`, `game_name`), `D_800AE040` free bytes.
+
+## Functions
+
+| function | what | callers | status | proposed name |
+|---|---|---|---|---|
+| `SaveMenu_Step(obj, step)` | state += step; entered = 1; cursor = 0; `unk_170` = table[state] | all states, `SaveMenu_Create` | matching | `SaveMenu_Step` (tentative) |
+| `func_80027340(obj)` | update of the picture object: `func_8001F8BC(obj->unk_1C, 0x400, 0x400, 0x7FFF)` | (pointer) `Legal_State`, `DevScreen_State` | matching | — |
+| `NoController_State` | state 0 (above) | table | matching | `NoController_State` (tentative) |
+| `PakNotice_State` | state 9 | table | matching (with `gContPressed[4]`) | `PakNotice_State` (tentative) |
+| `RumbleInsert_State` | state 10 | table | matching | `RumbleInsert_State` (tentative) |
+| `RumbleInsert_Draw` | draw: Rumble Pak prompt | update | matching | `RumbleInsert_Draw` (tentative) |
+| `PakCheck_State` | state 1 | table | matching | `PakCheck_State` (tentative) |
+| `NoPak_State` | state 2 | table | matching | `NoPak_State` (tentative) |
+| `NoPak_Draw` | draw: no Controller Pak | update | matching | `NoPak_Draw` (tentative) |
+| `PakDamaged_State` | state 3 | table | matching | `PakDamaged_State` (tentative) |
+| `PakRepairAsk_State` | state 4 | table | matching | `PakRepairAsk_State` (tentative) |
+| `PakRepairOk_State` | state 5 | table | matching (with `gContPressed[4]`) | `PakRepairOk_State` (tentative) |
+| `PakRepairFailed_State` | state 6 | table | matching | `PakRepairFailed_State` (tentative) |
+| `PakDamaged_Draw` | draw: Pak damaged | update | matching | `PakDamaged_Draw` (tentative) |
+| `PakRepairAsk_Draw` | draw: "Are you sure?" | update | matching | `PakRepairAsk_Draw` (tentative) |
+| `PakRepairOk_Draw` | draw: repair succeeded | update | matching | `PakRepairOk_Draw` (tentative) |
+| `PakRepairFailed_Draw` | draw: repair failed | update | matching | `PakRepairFailed_Draw` (tentative) |
+| `PakFull_State` | state 7 | table | matching | `PakFull_State` (tentative) |
+| `PakFull_Draw` | draw: Pak full | update | matching | `PakFull_Draw` (tentative) |
+| `SaveMenu_DrawBackground` | draw: background only | update | matching | `SaveMenu_DrawBackground` (tentative) |
+| `Strings_Get(table, n)` | n-th NUL-terminated string | `func_8003A6F4`, `Items_LoadNames`, `Story_Command`, this TU | matching | (keep) |
+| `NoteMenu_State` | state 8 | table | matching (with `gContPressed[4]`) | `NoteMenu_State` (tentative) |
+| `func_800288EC` | state 11 (never reached) | table | matching | — |
+| `SaveMenu_End` | state 14 | table | matching | `SaveMenu_End` (tentative) |
+| `Legal_State` | state 12 | table | matching (all versions; PAL `#if`) | `Legal_State` (tentative) |
+| `DevScreen_State` | state 13 | table | matching | `DevScreen_State` (tentative) |
+| `SaveMenu_Create` | creates the object, clears `gMenuResIds` | `func_80026718` | matching | `SaveMenu_Create` (tentative) |
+| `NoController_Draw` | draw: no controller | update | matching | `NoController_Draw` (tentative) |
+| `Legal_Draw` | draw: legal screen | update | matching | `Legal_Draw` (tentative) |
+| `DevScreen_Draw` | draw: developer screen | update | matching | `DevScreen_Draw` (tentative) |
+| `Menu_MoveCursor(obj, count)` | cursor up/down (D-pad or stick ±30) with wrap, sound 0x2B, 25-tick repeat; centred stick allows the next move at once | menu states, `NoteMenu_Draw` | matching (with `gContPressed[4]`) | `Menu_MoveCursor` (tentative) |
+| `Menu_SetItemColor(obj, item)` | text color red (175,0,0) if selected, else grey (80,80,80) (`func_8001F21C`) | draw functions | matching | `Menu_SetItemColor` (tentative) |
+| `PakNotice_Draw` | draw: Rumble/Controller Pak notice | update | matching | `PakNotice_Draw` (tentative) |
+| `NoteMenu_Draw` | note manager: draws the 16 notes (number, name, ext, pages), pages free; A asks to delete a used note, B confirms (`Pak_DeleteNote`) | update | NON_MATCHING: loop induction variables | `NoteMenu_Draw` (tentative) |
+| `Save_WriteSlot(slot)` | fills save slot `slot` (magic, area, player type/state, position, item words of `gItems`, `gDialogVars`, `D_800BDB38`, 13 more globals, language) and writes it if a pak is in | `func_8003B684`, `Mempak_SaveCheckpoint` | NON_MATCHING: one register (`$s2`) | `Save_WriteSlot` (tentative) |
+| `Save_ReadFile` | reads the save file (or clears it), fixes empty slots, takes the language | `PakCheck_State` | NON_MATCHING: return copy scheduled earlier | `Save_ReadFile` (tentative) |
+| `RegionLockout_Draw` (PAL) | "This game is not designed / for use on this system." | update | matching | (keep) |
+| `RegionCheck_State` (PAL) | state 0: clears the fog color; non-PAL TV (`osTvType != OS_TV_PAL`) → lockout screen, else +1 | table | matching | (keep) |
+
+## Proposed renames
+
+| old | new | status | evidence |
+|---|---|---|---|
+| `SaveMenu_Step` | `SaveMenu_Step` | tentative | state-table stepping (above) |
+| `SaveMenu_Create` | `SaveMenu_Create` | tentative | creates the type-5 object with `sSaveMenuStates` |
+| `SaveMenu_DrawBackground` | `SaveMenu_DrawBackground` | tentative | only the 328×240 background |
+| `Menu_MoveCursor` | `Menu_MoveCursor` | tentative | behaviour |
+| `Menu_SetItemColor` | `Menu_SetItemColor` | tentative | behaviour |
+| `NoteMenu_Draw` | `NoteMenu_Draw` | tentative | strings 38–47 ("Controller Pak menu") |
+| `Save_WriteSlot` | `Save_WriteSlot` | tentative | magic "hercdatafile44", `Pak_WriteFile` |
+| `Save_ReadFile` | `Save_ReadFile` | tentative | `Pak_ReadFile("HERCULES", gSaveFile, 0xF60)` |
+| `Legal_Draw` / `Legal_State` | `Legal_Draw` / `Legal_State` | tentative | strings 1–5, 11–13 |
+| `DevScreen_Draw` / `DevScreen_State` | `DevScreen_Draw` / `DevScreen_State` | tentative | string 14 |
+| `NoController_Draw` / `NoController_State` | `NoController_Draw` / `NoController_State` | tentative | strings 6–10 |
+| other draw/state pairs | see the table | tentative | their strings |
+| `sMenuTextColor` | `sMenuTextColor` | tentative | `func_8001F1D4` rgba of every menu |
+| `gSystemStringsId` | `gSystemStringsId` | tentative | resource ID of `gSystemStrings` |
+| `sSaveFileRead` | `sSaveFileRead` | tentative | set by `Save_ReadFile` |
+| `sFirstPakCheck` | `sFirstPakCheck` | tentative | START held at the first check opens the note manager |
+| `sNoteDeleteAsked` / `sNoteToDelete` | `sNoteDeleteAsked` / `sNoteToDelete` | tentative | note manager |
+| `gSaveFile` | `gSaveFile` | tentative | read/written whole as the pak file |
+| `gMenuResIds` | `gMenuResIds` | tentative | 40 resource IDs freed by `func_8000A418` |
+| `gLanguage` | `gLanguage` | tentative | `1954 + gLanguage` system strings, 7 languages (`docs/resources.md`), saved per slot |
+
+TU id: keep `src/game/save` (it also holds the boot legal/developer screens; no file-name string).
+
+## Proposed atlas changes
+
+- Applied at merge: `gContPressed` is `s32[4]` and every user reads `[0]`; `Unk_80150870` is gone and `Checkpoint_Restore` uses `gSaveFile[slot]`.
+- **`gContPressed` (tu_1DEA0) is an array**: `extern s32 gContPressed[4];` (pressed buttons; probably per
+  controller, with `gContHeld`/`D_801033B0` the same shape: `D_80103390`, the 0x18-byte queue
+  `gSiMesgQueue` and `D_801033D0` fit between them). With that declaration and `gContPressed[0]` in
+  this file, `PakNotice_State`, `PakRepairOk_State`, `NoteMenu_State` and `Menu_MoveCursor` match (tested:
+  the ROM keeps the address in `$s1` across a call and does not move the load above stores through
+  object pointers). `main.c` uses `gContPressed & 1` and would need `[0]`.
+- **Save slot struct**: new `Unk_80150860` (`types/unknown.h`, 0x520, header + all fields) is the
+  slot as the code addresses it: `Save_WriteSlot` derives the file pointer from `&slot.unk_320 − 0x320`,
+  so all accesses use one base symbol (`gSaveFile`). `Unk_80150870` (`D_80150870[slot]`, main's
+  `Checkpoint_Restore`) is the same data seen from +0x10 and its last 0x10 bytes are the next slot's
+  magic. Proposal: drop `Unk_80150870`, use `Unk_80150860 gSaveFile[3]` in main.c
+  (`D_80150870[slot].unk_X` → `gSaveFile[slot].unk_(X+0x10)`), and remove/alias the `D_80150870`
+  label. Sizes: `gSaveFile` 0xF60.
+- `Object.unk_1C` split out of `pad_1C` (s32: resource ID drawn by `func_80027340`).
+- For this object type, `Object.unk_30/34/38/3C` are state index / state table (pointer stored in
+  the `s32 unk_34`) / cursor / entered flag; the C uses local `#define`s and a cast. A union or
+  pointer type for `unk_34` would remove the cast.
+- `gMenuResIds` should be `s32[40]` in tu_0A450 (size 0xA0); declared locally here.
+- `gPakNotes` is `OSPfsState[16]` (size 0x200), `gPakNoteErr` `s32[16]` (0x40), `sMenuTextColor` `u8[4]`.
+- `Pak_GetFilesUsed(s32)`: callers pass 0 although the function ignores it.
+- `sSaveMenuStates` is declared `void *[]` (lint rejects a function-pointer array extern in `src/`).
+
+Headers touched outside this TU: `tu_1DEA0.h` (14 prototypes), `tu_1FCA0.h` (8 prototypes),
+`tu_0A450.h` (`func_8000A418`), `types/object.h` (`unk_1C`), `types/unknown.h` (`Unk_80150860`).
+
+## Version differences (for `docs/version_diffs.md`)
+
+- `NoController_State`: resource IDs — PAL background 845/TLUT 844 (us 875/874), legal picture 2084
+  (us 2116; p1999/p2000 2114), developer picture 1641 (us 1672), system strings 1923 (us 1954).
+- `PakCheck_State`: PAL system strings `1923 + language` (us 1954).
+- `NoteMenu_Draw`: PAL draws "Pages Free" at x = 150 (us 180).
+- `Legal_State`: PAL shows the legal screen for 300 ticks (us 500) and then waits for A/START; us
+  goes on by itself when the time is up and accepts A/START after the first 100 ticks.
+- PAL-only `RegionCheck_State` is state 0 of the save menu (before `NoController_State`): it clears the fog
+  color and, on a non-PAL TV, shows `RegionLockout_Draw` forever (the region check that us does in
+  `mainproc`).
+
+## Toolchain / matching notes
+
+- `Strings_Get`: `if (n > 0) do { … } while (--n != 0);` gives the ROM's `blez` + `bnez` loop.
+- Switch on 0/1/2/3 where 1–3 do the same thing (`SaveMenu_Create`): the ROM tests 1, 2, 3 one by one;
+  a switch or `||` chain becomes a range test, an `if / else if` chain matches.
+- The 15-byte magic copy (`lw ×3, lh, lb`) is `__builtin_memcpy(&slot, "hercdatafile44", 15)` with a
+  4-byte-aligned destination type (game code is `-fno-builtin`, so the original probably used an
+  explicit builtin or a macro; strcpy would be the same with `__builtin_strcpy`).
+- `gMenuResIds` must be an array here (loads stay after the stores through object pointers); with
+  scalar externs the scheduler moves them up.
+- In `Legal_State`/`DevScreen_State` the resource ID is assigned right after `type`, before the
+  `update`/`priority` stores.
+- `Save_ReadFile` has a 0x100-byte unused local (frame 0x120).

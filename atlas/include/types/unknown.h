@@ -12,6 +12,13 @@ typedef struct Unk_80104440 {
 } Unk_80104440;
 SIZE_ASSERT(Unk_80104440, 0x8);
 
+/* Rumble motor command (src/game/cont, posted by Rumble_MotorOn / Rumble_MotorOff). */
+typedef struct Unk_801038F0 {
+    /* 0x0 */ s16 start;    /* 1 = start, 0 = stop */
+    /* 0x4 */ s32 port;
+} Unk_801038F0;
+SIZE_ASSERT(Unk_801038F0, 0x8);
+
 /* Song in the cartridge (src/game/audio table of 18): cartridge start/end, size filled at init. */
 typedef struct Unk_800B4A54 {
     /* 0x0 */ u32 start;
@@ -109,7 +116,8 @@ typedef struct Unk_801506F0 {
     /* 0x070 */ u8 pad_70[0x1C];
     /* 0x08C */ s32 unk_8C;     /* D_8015077C */
     /* 0x090 */ s32 unk_90;     /* D_80150780 */
-    /* 0x094 */ u8 pad_94[0x8];
+    /* 0x094 */ s32 unk_94;     /* D_80150784 */
+    /* 0x098 */ u8 pad_98[0x4];
     /* 0x09C */ s32 unk_9C;     /* D_8015078C: pending mempak command */
     /* 0x0A0 */ s32 unk_A0;     /* D_80150790: result of the last mempak command */
     /* 0x0A4 */ u8 pad_A4[0x8];
@@ -119,38 +127,44 @@ typedef struct Unk_801506F0 {
     /* 0x0B8 */ s32 unk_B8;     /* D_801507A8 */
     /* 0x0BC */ s32 unk_BC;     /* D_801507AC */
     /* 0x0C0 */ s32 unk_C0;     /* D_801507B0: area to change to; -1 = none */
-    /* 0x0C4 */ u8 pad_C4[0x14];
+    /* 0x0C4 */ u8 pad_C4[0x4];
+    /* 0x0C8 */ s32 unk_C8;     /* D_801507B8: current item (%CURRINV in dialog text) */
+    /* 0x0CC */ u8 pad_CC[0xC];
     /* 0x0D8 */ s32 unk_D8;
     /* 0x0DC */ u8 pad_DC[0x94];
 } Unk_801506F0;
 SIZE_ASSERT(Unk_801506F0, 0x170);
-/* Checkpoint of the game state (array D_80150870, restored by Checkpoint_Restore). */
-typedef struct Unk_80150870 {
-    /* 0x000 */ s32 unk_0;       /* area, loaded with func_80009F54 */
-    /* 0x004 */ s32 unk_4;
-    /* 0x008 */ s32 unk_8[3];    /* D_800BD450; player unk_B4 for types 1-2, 3-4, 5 */
-    /* 0x014 */ f32 unk_14[3];   /* player position */
-    /* 0x020 */ s32 unk_20;
-    /* 0x024 */ s32 unk_24;
-    /* 0x028 */ s32 unk_28;
-    /* 0x02C */ u8 pad_2C[0x8];
-    /* 0x034 */ s32 unk_34[91];  /* first word of each D_800B6028 entry */
-    /* 0x1A0 */ Unk_801506F0 unk_1A0;
-    /* 0x310 */ Object unk_310;  /* copy of D_800BDB38 */
-    /* 0x4A8 */ s32 unk_4A8;
-    /* 0x4AC */ f32 unk_4AC[3];
-    /* 0x4B8 */ s32 unk_4B8;
-    /* 0x4BC */ s32 unk_4BC;
-    /* 0x4C0 */ s32 unk_4C0;
-    /* 0x4C4 */ s32 unk_4C4;
-    /* 0x4C8 */ s32 unk_4C8;
-    /* 0x4CC */ s32 unk_4CC;
-    /* 0x4D0 */ s32 unk_4D0;
-    /* 0x4D4 */ s32 unk_4D4;
-    /* 0x4D8 */ s32 unk_4D8;
-    /* 0x4DC */ u8 pad_4DC[0x44];
-} Unk_80150870;
-SIZE_ASSERT(Unk_80150870, 0x520);
+/* Save-file slot (gSaveFile[3], the file written to the Controller Pak by Save_WriteSlot and
+ * restored by Checkpoint_Restore): a 16-byte header, then the game state. */
+typedef struct Unk_80150860 {
+    /* 0x000 */ char magic[0x10];  /* "hercdatafile44" */
+    /* 0x010 */ s32 unk_10;        /* area; <= 0: empty slot */
+    /* 0x014 */ s32 unk_14;        /* player type (D_800BD2D0->unk_10) */
+    /* 0x018 */ s32 unk_18[3];     /* D_800BD450 */
+    /* 0x024 */ f32 unk_24[3];     /* player position */
+    /* 0x030 */ s32 unk_30;        /* player unk_4 */
+    /* 0x034 */ s32 unk_34;        /* player unk_8 */
+    /* 0x038 */ s32 unk_38;        /* player unk_C */
+    /* 0x03C */ s32 unk_3C;        /* 13 in an empty slot */
+    /* 0x040 */ s32 unk_40;        /* 7 in an empty slot */
+    /* 0x044 */ s32 unk_44[91];    /* word 0 of each gItems entry */
+    /* 0x1B0 */ Unk_801506F0 unk_1B0; /* gDialogVars */
+    /* 0x320 */ Object unk_320;    /* D_800BDB38 */
+    /* 0x4B8 */ s32 unk_4B8;       /* D_800C8194 */
+    /* 0x4BC */ f32 unk_4BC[3];    /* D_800BDDB8 */
+    /* 0x4C8 */ s32 unk_4C8;       /* D_800BDA14 */
+    /* 0x4CC */ s32 unk_4CC;       /* D_800BD2E0 */
+    /* 0x4D0 */ s32 unk_4D0;       /* D_800C7EB4 */
+    /* 0x4D4 */ s32 unk_4D4;       /* D_800BDDCC */
+    /* 0x4D8 */ s32 unk_4D8;       /* D_800BDDD4 */
+    /* 0x4DC */ s32 unk_4DC;       /* D_800BDDD8 */
+    /* 0x4E0 */ s32 unk_4E0;       /* D_800BDDDC */
+    /* 0x4E4 */ s32 unk_4E4;       /* D_800BDA8C */
+    /* 0x4E8 */ s32 unk_4E8;       /* D_800BDCD8 */
+    /* 0x4EC */ s32 unk_4EC;       /* gLanguage (language) */
+    /* 0x4F0 */ u8 pad_4F0[0x30];
+} Unk_80150860;
+SIZE_ASSERT(Unk_80150860, 0x520);
 /* Per-frame camera matrices (src/game/main .bss), each double-buffered by gFramebufferIndex. */
 typedef struct Unk_800F1A98 {
     /* 0x000 */ Mtx persp[2];      /* guPerspective */
@@ -162,5 +176,142 @@ typedef struct Unk_800F1A98 {
     /* 0x260 */ Mtx reflMtx[2];
 } Unk_800F1A98;
 SIZE_ASSERT(Unk_800F1A98, 0x2E0);
+
+/* Float 3-vector as a struct, so it can be copied by assignment (src/game/geometry hit records). */
+typedef struct Vec3f {
+    /* 0x0 */ f32 x;
+    /* 0x4 */ f32 y;
+    /* 0x8 */ f32 z;
+} Vec3f;
+SIZE_ASSERT(Vec3f, 0xC);
+
+/* Collision triangle (src/game/geometry, built by Geom_InitTri; D_800F6F00 buffers). */
+typedef struct Unk_800F6F00 {
+    /* 0x0 */ u16 v[3];  /* vertex indices, lowest vertex (y) first */
+    /* 0x6 */ u16 flags; /* 1 = floor, 4 = wall, 0x8000 = hit (Geom_IntersectSegment flag 2) */
+} Unk_800F6F00;
+SIZE_ASSERT(Unk_800F6F00, 0x8);
+
+/* Candidate triangle (src/game/geometry gGeomSubset, filled by Geom_GatherSubset). */
+typedef struct Unk_801466B0 {
+    /* 0x0 */ Object *obj;
+    /* 0x4 */ u16 tri;  /* index into D_800F6F00[obj->unk_10] */
+    /* 0x6 */ u8 pad_6[0x2];
+} Unk_801466B0;
+SIZE_ASSERT(Unk_801466B0, 0x8);
+
+/* Segment-triangle intersection (src/game/geometry gGeomHits, filled by Geom_IntersectSegment). */
+typedef struct Unk_8014E3B0 {
+    /* 0x00 */ s32 valid;
+    /* 0x04 */ f32 unk_04;     /* segment start y less the hit's object-space y */
+    /* 0x08 */ Vec3f normal;   /* unit triangle normal, object space */
+    /* 0x14 */ f32 t;          /* hit position along the segment, 0..1 */
+    /* 0x18 */ Vec3f pos;      /* hit point, world space */
+    /* 0x24 */ Vec3f localPos; /* hit point, object space */
+    /* 0x30 */ Object *obj;
+    /* 0x34 */ Unk_800F6F00 *tri;
+} Unk_8014E3B0;
+SIZE_ASSERT(Unk_8014E3B0, 0x38);
+
+/* Dialog name prefix (src/game/dialog table gDialogPrefixes, ended by "POOPY"): names starting with
+ * `prefix` are in dialog resource `rscBase` + language. */
+typedef struct DialogPrefix {
+    /* 0x0 */ s32 rscBase;
+    /* 0x4 */ char prefix[8];
+} DialogPrefix;
+SIZE_ASSERT(DialogPrefix, 0xC);
+
+/* Dialog variable or item change: value = value * mul + add. */
+typedef struct DialogOp {
+    /* 0x0 */ s16 idx;  /* word of gDialogVars, or item (row of gItems; 2 = player unk_B4) */
+    /* 0x2 */ s16 mul;  /* marked once applied: variables -5000 (restored by Dialog_Rearm), items 99 */
+    /* 0x4 */ s16 add;
+} DialogOp;
+SIZE_ASSERT(DialogOp, 0x6);
+
+/* Dialog condition ("dialogif"): when `left op right` holds, go to dialog `next`. */
+typedef struct DialogCond {
+    /* 0x0 */ s16 idx;   /* left: word of gDialogVars (kind 0) or item count (kind 1) */
+    /* 0x2 */ s16 kind;
+    /* 0x4 */ s16 op;    /* 0-9: == < <= > >= & && | || != */
+    /* 0x6 */ s16 value; /* right, when ref is -1 */
+    /* 0x8 */ s16 ref;   /* right: -1 = value; bit 0x4000 = variable, else item */
+    /* 0xA */ s16 next;
+} DialogCond;
+SIZE_ASSERT(DialogCond, 0xC);
+
+/* Dialog animation of an object of D_800BCA38. */
+typedef struct DialogAnim {
+    /* 0x0 */ s16 obj;
+    /* 0x2 */ s16 anim;
+    /* 0x4 */ s16 speed;  /* negated when done; Dialog_Rearm restores it */
+    /* 0x6 */ s16 loops;  /* 99: play to the end once */
+    /* 0x8 */ s16 count;  /* loops left */
+} DialogAnim;
+SIZE_ASSERT(DialogAnim, 0xA);
+
+/* Dialog camera: points the camera at an object of D_80145F70. */
+typedef struct DialogCam {
+    /* 0x0 */ s16 obj;
+    /* 0x2 */ s16 obj2;   /* camera unk_80, if 0..18 */
+    /* 0x4 */ s16 mode;   /* func_8002B800 mode; negated once applied */
+} DialogCam;
+SIZE_ASSERT(DialogCam, 0x6);
+
+/* Dialog choice ("Too many choices"): its changes and conditions apply when it is picked. */
+typedef struct DialogChoice {
+    /* 0x00 */ char *text;
+    /* 0x04 */ s16 numVarOps;
+    /* 0x08 */ DialogOp *varOps;
+    /* 0x0C */ s16 numItemOps;
+    /* 0x10 */ DialogOp *itemOps;
+    /* 0x14 */ s16 numConds;
+    /* 0x18 */ DialogCond *conds;
+    /* 0x1C */ s16 next;
+} DialogChoice;
+SIZE_ASSERT(DialogChoice, 0x20);
+
+/* Dialog: pages of text shown in a box with a face, or a question with choices. */
+typedef struct Dialog {
+    /* 0x00 */ char *name;       /* Dialog_LoadByName key */
+    /* 0x04 */ s16 unk_4;
+    /* 0x06 */ s16 face;         /* gDialogFaceIds index; 28 = the player's face */
+    /* 0x08 */ s16 faceRight;    /* > 0: face on the right */
+    /* 0x0A */ s16 next;         /* -1 = none */
+    /* 0x0C */ s16 sfx;          /* > 0: played once (then negated) */
+    /* 0x0E */ s16 sfxBank;
+    /* 0x10 */ s16 numVarOps;
+    /* 0x14 */ DialogOp *varOps;
+    /* 0x18 */ s16 numItemOps;
+    /* 0x1C */ DialogOp *itemOps;
+    /* 0x20 */ s16 numConds;
+    /* 0x24 */ DialogCond *conds;
+    /* 0x28 */ s16 numAnims;
+    /* 0x2C */ DialogAnim *anims;
+    /* 0x30 */ s16 numCams;
+    /* 0x34 */ DialogCam *cams;
+    /* 0x38 */ s16 numPages;
+    /* 0x3A */ s16 page;
+    /* 0x3C */ char **pages;
+    /* 0x40 */ s16 numChoices;
+    /* 0x42 */ s16 choice;
+    /* 0x44 */ char *question;
+    /* 0x48 */ DialogChoice *choices;
+} Dialog;
+SIZE_ASSERT(Dialog, 0x4C);
+
+/* Dialog resource: offsets from its start, made addresses by Dialog_Relocate. */
+typedef struct DialogFile {
+    /* 0x0 */ s16 count;
+    /* 0x4 */ Dialog *dialogs;
+} DialogFile;
+SIZE_ASSERT(DialogFile, 0x8);
+
+/* Line of laid-out dialog text (src/game/dialog gDialogLines[10]). */
+typedef struct DialogLine {
+    /* 0x00 */ char text[0x50];
+    /* 0x50 */ s16 x;
+} DialogLine;
+SIZE_ASSERT(DialogLine, 0x52);
 
 #endif

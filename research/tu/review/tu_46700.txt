@@ -1,8 +1,8 @@
-# src/game/tu_46700  us 46700-47630  6 functions
+# src/game/mnem  us 46700-47630  6 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
-START | func_80045B00 | 80045B00 | 0x1C0 | - | - | mojo:1 | func_80045E60 | resource tu_17620 tu_3E260 tu_7A8B0 | 3 | -
-open ro ALIGN us | func_80045CC0 | 80045CC0 | 0x1A0 | - | func_80045E60 | - | - | audio camera dialog random tu_3E260 | 3 | DLHIND_MNEM_DEFEATED
-open ro ok | func_80045E60 | 80045E60 | 0x950 | - | func_80045B00 func_800468E4 | - | func_80045CC0 func_800468FC | audio random sqrtf tu_0A450 tu_13540 tu_17620 tu_18AA0 tu_19450 tu_1C7E0 tu_272F0 tu_304C0 tu_3E260 tu_7A8B0 | 21 | -
-open ro ALIGN us | func_800467B0 | 800467B0 | 0x134 | - | - | tu_0A450:1 | - | audio random tu_3E260 | 1 | -
-no | func_800468E4 | 800468E4 | 0x18 | - | - | tu_0A450:1 | func_80045E60 | - | 0 | -
-no | func_800468FC | 800468FC | 0x134 | - | func_80045E60 | - | - | audio collision tu_0A450 tu_18AA0 tu_1C7E0 tu_26510 | 0 | -
+START | Mnem_Create | 80045B00 | 0x1C0 | - | - | mojo:1 | Mnem_Update | resource tu_17620 tu_3E260 tu_7A8B0 | 3 | -
+open ro ALIGN us | Mnem_Defeated | 80045CC0 | 0x1A0 | - | Mnem_Update | - | - | audio camera dialog random tu_3E260 | 3 | DLHIND_MNEM_DEFEATED
+open ro ok | Mnem_Update | 80045E60 | 0x950 | - | Mnem_Create Mnem_Resume | - | Mnem_Defeated Mnem_RockUpdate | audio random sqrtf tu_0A450 tu_13540 tu_17620 tu_18AA0 tu_19450 tu_1C7E0 tu_272F0 tu_304C0 tu_3E260 tu_7A8B0 | 21 | -
+open ro ALIGN us | Mnem_Hurt | 800467B0 | 0x134 | - | - | tu_0A450:1 | - | audio random tu_3E260 | 1 | -
+no | Mnem_Resume | 800468E4 | 0x18 | - | - | tu_0A450:1 | Mnem_Update | - | 0 | -
+no | Mnem_RockUpdate | 800468FC | 0x134 | - | Mnem_Update | - | - | audio collision tu_0A450 tu_18AA0 tu_1C7E0 tu_26510 | 0 | -

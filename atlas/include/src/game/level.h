@@ -5,5 +5,6 @@
 
 void Demo_Update(void);
 void Story_Command(s32 cmd);
+void func_8003D4CC(void);
 
 #endif
