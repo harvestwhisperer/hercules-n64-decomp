@@ -61,7 +61,12 @@ src/game/tu_7A8B0,game,7A8B0-84A90,7A8B0-84A90,7A9F0-84BD0,7AED0-850B0,candidate
 src/game/tu_84A90,game,84A90-85C10,84A90-85C10,84BD0-85D50,850B0-86230,candidate,rodata
 src/game/tu_85C10,game,85C10-86CD0,85C10-86CD0,85D50-86E10,86230-872F0,candidate,pad
 rsp/rspboot,rsp,86CD0-86DA0,86CD0-86DA0,86E10-86EE0,872F0-873C0,split,rspboot text (0xD0)
-rsp/ucode_text,rsp,86DA0-8DA70,86DA0-8DA70,86EE0-8DBB0,873C0-8E090,coarse,F3DEX/F3DLX/F3DLP fifo 2.06 + audio ucode text; per-ucode split pending
+rsp/gspF3DEX_fifo,rsp,86DA0-881D0,86DA0-881D0,86EE0-88310,873C0-887F0,candidate,"tentative: data string F3DEX 1.23 (gspF3DEX_fifo or _NoN_fifo); text 0x1430 from its overlay table; unreferenced"
+rsp/gspF3DEX2_Rej_fifo,rsp,881D0-89360,881D0-89360,88310-894A0,887F0-89980,lib,"data string F3DEX.Rej fifo 2.06; unreferenced"
+rsp/gspF3DEX2_fifo,rsp,89360-8A6F0,89360-8A6F0,894A0-8A830,89980-8AD10,lib,"data string F3DEX fifo 2.06; text/data pair in the gfx task table D_800B8140"
+rsp/gspF3DLX2_Rej_fifo,rsp,8A6F0-8B880,8A6F0-8B880,8A830-8B9C0,8AD10-8BEA0,lib,"data string F3DLX.Rej fifo 2.06; unreferenced"
+rsp/aspMain,rsp,8B880-8C6A0,8B880-8C6A0,8B9C0-8C7E0,8BEA0-8CCC0,lib,audio ucode; libmus __MusIntThreadProcess (aspMainTextStart/DataStart)
+rsp/gspF3DLP_Rej_fifo,rsp,8C6A0-8DA70,8C6A0-8DA70,8C7E0-8DBB0,8CCC0-8E090,lib,"data string F3DLP.Rej 1.23; text ends with the 0xBEEF word; unreferenced"
 src/tu_8DA70,lib,8DA70-8DA90,8DA70-8DA90,8DBB0-8DBD0,8E090-8E0B0,candidate,"start; one unreferenced function, no callers"
 lib/libmus/src/player,lib,8DA90-910B0,8DA90-910B0,8DBD0-911F0,8E0B0-916D0,lib,libmus player.o; functions match libmus 3.14 libgmus.a in order
 lib/libmus/src/player_fx,lib,910B0-919B0,910B0-919B0,911F0-91AF0,916D0-91FD0,lib,libmus player_fx.o; functions match libmus 3.14 libgmus.a in order

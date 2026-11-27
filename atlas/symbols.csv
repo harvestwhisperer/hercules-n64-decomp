@@ -3001,6 +3001,13 @@ func_800858B4,func,800858B4,800858B4,800859F4,80085ED4,,src/game/tu_85C10,,auto,
 func_8008596C,func,8008596C,8008596C,80085AAC,80085F8C,,src/game/tu_85C10,,auto,
 func_80085A8C,func,80085A8C,80085A8C,80085BCC,800860AC,,src/game/tu_85C10,,auto,
 func_80085ED8,func,80085ED8,80085ED8,80086018,800864F8,,src/game/tu_85C10,,auto,
+rspbootTextStart,text,800860D0,800860D0,80086210,800866F0,,rsp/rspboot,,lib,libmus aud_sched + game task setup
+rspbootTextEnd,text,800861A0,800861A0,800862E0,800867C0,,rsp/rspboot,,lib,also the start of rsp/gspF3DEX_fifo text
+gspF3DEX2_Rej_fifoTextStart,text,800875D0,800875D0,80087710,80087BF0,,rsp/gspF3DEX2_Rej_fifo,,lib,
+gspF3DEX2_fifoTextStart,text,80088760,80088760,800888A0,80088D80,,rsp/gspF3DEX2_fifo,,lib,gfx task table D_800B8140
+gspF3DLX2_Rej_fifoTextStart,text,80089AF0,80089AF0,80089C30,8008A110,,rsp/gspF3DLX2_Rej_fifo,,lib,
+aspMainTextStart,text,8008AC80,8008AC80,8008ADC0,8008B2A0,,rsp/aspMain,,lib,libmus __MusIntThreadProcess
+gspF3DLP_Rej_fifoTextStart,text,8008BAA0,8008BAA0,8008BBE0,8008C0C0,,rsp/gspF3DLP_Rej_fifo,,lib,
 func_8008CE70,func,8008CE70,8008CE70,8008CFB0,8008D490,,src/tu_8DA70,,auto,
 Fstop,func,8008CE90,8008CE90,8008CFD0,8008D4B0,,lib/libmus/src/player,,lib,libmus command table entry 0
 Fwave,func,8008CEB0,8008CEB0,8008CFF0,8008D4D0,,lib/libmus/src/player,,lib,libmus command table entry 1
@@ -3859,8 +3866,12 @@ D_800B8185,data,800B8185,800B8185,800B82C5,800B87A5,,src/game/tu_7A8B0,,auto,
 D_800B8186,data,800B8186,800B8186,800B82C6,800B87A6,,src/game/tu_7A8B0,,auto,
 D_800B8187,data,800B8187,800B8187,800B82C7,800B87A7,,src/game/tu_7A8B0,,auto,
 D_800B8194,data,800B8194,800B8194,800B82D4,800B87B4,,src/game/tu_7A8B0,,auto,
-D_800B8DB0,data,800B8DB0,800B8DB0,800B8EF0,800B93D0,,,,auto,
-D_800B95E0,data,800B95E0,800B95E0,800B9720,800B9C00,,,,auto,
+gspF3DEX_fifoDataStart,data,800B81B0,800B81B0,800B82F0,800B87D0,,rsp/gspF3DEX_fifo,,tentative,string F3DEX 1.23; F3DEX vs F3DEX_NoN unresolved
+gspF3DEX2_Rej_fifoDataStart,data,800B89A0,800B89A0,800B8AE0,800B8FC0,,rsp/gspF3DEX2_Rej_fifo,,lib,string F3DEX.Rej fifo 2.06
+D_800B8DB0,data,800B8DB0,800B8DB0,800B8EF0,800B93D0,,rsp/gspF3DEX2_fifo,,auto,gspF3DEX2_fifoDataStart (string F3DEX fifo 2.06; gfx task table D_800B8140)
+gspF3DLX2_Rej_fifoDataStart,data,800B91D0,800B91D0,800B9310,800B97F0,,rsp/gspF3DLX2_Rej_fifo,,lib,string F3DLX.Rej fifo 2.06
+D_800B95E0,data,800B95E0,800B95E0,800B9720,800B9C00,,rsp/aspMain,,auto,aspMainDataStart (libmus __MusIntThreadProcess)
+gspF3DLP_Rej_fifoDataStart,data,800B98B0,800B98B0,800B99F0,800B9ED0,,rsp/gspF3DLP_Rej_fifo,,lib,string F3DLP.Rej 1.23
 jumptable,data,800BA0B0,800BA0B0,800BA1F0,800BA6D0,,lib/libmus/src/player,,lib,
 SmallRoomParams,data,800BA170,800BA170,800BA2B0,800BA790,,lib/libmus/src/player_fx,,lib,
 BigRoomParams,data,800BA1D8,800BA1D8,800BA318,800BA7F8,,lib/libmus/src/player_fx,,lib,

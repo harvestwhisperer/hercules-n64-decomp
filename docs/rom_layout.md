@@ -28,11 +28,11 @@ all `.rodata`, then all `.text`, then all `.data`, then `.bss`. The configs cut 
 | `0x1040–0x8C90` | `.rodata` | game TUs, libmus, zlib, libgcc, libultra (owners: `research/tu/owners.tsv`) | `0x1040–0x8CA0` |
 | `0x8C90–0x86CD0` | `.text` | libsn (`lib/libsn/*`), then the game: 60 TUs `src/game/*` | `0x8CA0–0x86E10` |
 | `0x86CD0–0x86DA0` | `.text` | rspboot | +0x140 |
-| `0x86DA0–0x8DA70` | `.text` | RSP microcode text (ends with a `0xBEEF` marker word) | +0x140 |
+| `0x86DA0–0x8DA70` | `.text` | RSP microcode text, six objects (table below) | +0x140 |
 | `0x8DA70–0x95A60` | `.text` | `src/tu_8DA70` (1 function), libmus 3.14-era objects `lib/libmus/src/{player,player_fx,aud_dma,aud_sched,aud_thread,aud_samples,lib_memory}` (`jumptable` at `.data` `0xBACB0`), then zlib 1.0.8 `lib/zlib/*` from `0x924B0` | +0x140 |
 | `0x95A60–0xA8BF0` | `.text` | libgultra 2.0I, 157 objects, all identified (see `atlas/tus.csv`) | +0x140 |
 | `0xA8BF0–0xA9230` | `.text` | libgcc (`__udivdi3` etc.) | +0x140 |
-| `0xA9230–0xBCBC0` | `.data` | rmon/libultra data first; ucode data and strings ("F3DEX fifo 2.06", "F3DLX.Rej", "F3DLP.Rej") at the end | +0x140 |
+| `0xA9230–0xBCBC0` | `.data` | per object, in the `.text` object order: libsn, game, RSP microcode data (`0xB8DB0–0xBACB0`), libmus, zlib, libultra | +0x140 |
 | vram `0x800BBFC0–0x80184FB0` | `.bss` | size `0xC8FF0` (same in all versions) | vram +0x140 |
 
 Notes:
@@ -54,9 +54,25 @@ Notes:
   owners come from the same in-order assignment as `.data` (`tools/tu_owner.py`). The boot `$sp`
   (`0x800F3ED0`) points into a `resource` array: the boot code borrows game `.bss` as its stack.
   libsn's stack and save area are commons of `host_io` (its hand-written `.s` has no `.bss`).
-- Code references to ucode: `0x86CD0`/`0x86DA0` (rspboot start/end) from game code; a ucode
-  descriptor at `.data` `0xB8D40` points to text `0x89360` / data `0xB99B0`. Per-ucode
-  boundaries inside `0x86DA0–0x8DA70` are not cut yet.
+- RSP microcode (libultra 2.0I objects, linked after the game objects). Each is a `textbin` piece
+  plus a `databin` piece (one `.s` per microcode). Same bytes and sizes in every version; p2000
+  is at +0x140 and PAL at +0x620 for both text and data.
+
+  | TU (`rsp/…`) | text (us) | data (us) | identified by |
+  |---|---|---|---|
+  | `rspboot` | `0x86CD0–0x86DA0` | – | `rspbootTextStart/End` (libmus `aud_sched`, game task setup) |
+  | `gspF3DEX_fifo` | `0x86DA0–0x881D0` | `0xB8DB0–0xB95A0` | data string "F3DEX 1.23"; F3DEX or F3DEX_NoN unresolved |
+  | `gspF3DEX2_Rej_fifo` | `0x881D0–0x89360` | `0xB95A0–0xB99B0` | "F3DEX.Rej fifo 2.06" |
+  | `gspF3DEX2_fifo` | `0x89360–0x8A6F0` | `0xB99B0–0xB9DD0` | "F3DEX fifo 2.06"; the game's gfx task table (`.data` `0xB8D40`) |
+  | `gspF3DLX2_Rej_fifo` | `0x8A6F0–0x8B880` | `0xB9DD0–0xBA1E0` | "F3DLX.Rej fifo 2.06" |
+  | `aspMain` | `0x8B880–0x8C6A0` | `0xBA1E0–0xBA4B0` | libmus `__MusIntThreadProcess` (`aspMainTextStart/DataStart`) |
+  | `gspF3DLP_Rej_fifo` | `0x8C6A0–0x8DA70` | `0xBA4B0–0xBACB0` | "F3DLP.Rej 1.23" |
+
+  Bounds: code references (rspboot, F3DEX2 fifo, aspMain), the version string at the same
+  offset in each data block (+0x146 in F3DEX2 data, +0x2AE in F3DEX 1.x data), and the overlay
+  tables at the start of the F3DEX 1.x data (text sizes 0x1430 and 0x13C8; both texts end with
+  the `0xBEEF` word, then padding). The two `.Rej` F3DEX2 data blocks are 0x410 bytes and almost
+  identical. Only F3DEX2 fifo and aspMain are used; the other four are linked but unreferenced.
 - Inter-object padding is zero-filled everywhere (all four versions).
 
 ## Resource archive (`rsc`, us `0xBCBC0–0x77EE54`)
@@ -76,8 +92,10 @@ struct { u32 offset; u32 size; } entries[count];    // offset from archive start
 - Resources reference other resources by **big-endian `u16` resource ID** (seen in `MOJO`
   entries and in the level table in `.data` near `D_800B54C6`).
 - Leading-bytes census and per-entry hashes: `research/assets/<ver>_rsc_index.tsv`
-  (`tools/rsc.py index|extract|diff`). Common heads: `01030000` (933 entries), `MOJO` (54),
-  `01000021`, `00000010`, `01030007`, `fdfdfdfd`.
+  (`tools/rsc.py index|extract|diff`). The resource ID is the entry index.
+- Entry types (models, SKA animations, MOJO levels, texture banks, dialog, images, TLUTs) and
+  their formats: `docs/resources.md`; per-entry types: `research/assets/<ver>_rsc_types.tsv`
+  (`tools/rsc.py types`).
 
 ## Audio (libmus)
 
@@ -93,12 +111,14 @@ Split per piece in the splat configs (`assets/<ver>/audio/`).
 | bank4 | ptr `0xD9D6A0`, wave `0xDA1520–0xFD49E0`, tbl `–0xFD5420` | as above + table |
 | seq_00–seq_17 | `0xFD5420–0xFFE460` | 18 contiguous blobs from the `.data` table (suspected songs) |
 
-`bankN_tbl` (banks 2–4): three repeated u32 counts (`0x92`, `0x95`, `0x5E`), then `(offset, 0x64)`
-pairs; suspected libmus sound-effect bank, unconfirmed.
+`bankN_tbl` (banks 2–4) are libmus sound-effect banks (`fx_header_t`), initialised by
+`func_8002474C` with `MusFxBankInitialize` and attached to that bank's pointer table
+(`docs/resources.md`).
 
 All 29 pieces are byte-identical in us, p1999 and p2000 (p1999 offsets −0x60, p2000 +0xE0).
-p1999 additionally has `audio/p1999_extra` (`0xFFE400–0x1C1A720`, 12.7 MB) holding nine more
-`N64 PtrTablesV2` banks not referenced by the shared bank code.
+p1999 additionally has `audio/p1999_extra` (`0xFFE400–0x1C1A720`, 12.7 MB): nine
+single-sample banks (one long ADPCM sample each) that no p1999 code addresses
+(`docs/resources.md`).
 
 | | end of data | ROM size / pad |
 |---|---|---|

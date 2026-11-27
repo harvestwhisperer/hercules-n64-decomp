@@ -41,6 +41,7 @@ SECTIONS = {"rodata": "main.rodata.s", "data": "main.data.s", "bss": "main.bss.s
 INSN = re.compile(r"/\* [0-9A-F]+ ([0-9A-F]{8}) [0-9A-F]{8} \*/\s+(\S+)\s*(.*)$")
 REF = re.compile(r"%(?:hi|lo)\(([A-Za-z_][\w]*)(?: ([+-]) (0x[0-9A-Fa-f]+|\d+))?\)")
 DLABEL = re.compile(r"^dlabel (\w+)")
+DATABIN = re.compile(r"^nonmatching (\w+), 0x([0-9A-Fa-f]+)\n+dlabel \1\n\.incbin ", re.M)
 DLINE = re.compile(r"/\* (?:[0-9A-F]+ )?([0-9A-F]{8})(?: [0-9A-F]+)? \*/\s+\.(\w+)\s*(.*)$")
 HASM_FUNC = re.compile(r"^[0-9a-f]+ <([\w.]+)>:$")
 HASM_INSN = re.compile(r"^\s+[0-9a-f]+:\t(\S+)")
@@ -85,6 +86,7 @@ class Version:
                 sys.exit(f"asm/{ver}/data has no {kind} dumps; run `make split VERSION={ver}`")
             for f in files:
                 self._parse_data(kind, f)
+        self._parse_databin(data_dir)
         self.labels.sort(key=lambda l: l.vram)
         self.starts = [l.vram for l in self.labels]
         self.by_vram = {l.vram: l for l in self.labels}
@@ -129,6 +131,15 @@ class Version:
         firsts = [l for l in self.labels if l.kind == kind]
         if firsts:
             self.sect[kind] = (min(l.vram for l in firsts), max(l.end for l in firsts))
+
+    def _parse_databin(self, data_dir: Path) -> None:
+        """.data kept as binary (RSP microcode `databin`): one opaque label per piece."""
+        for f in sorted(data_dir.rglob("*.s")):
+            m = DATABIN.search(f.read_text(errors="replace"))
+            if m and m[1] in self.sym:
+                lab = Label(m[1], self.sym[m[1]], "data")
+                lab.end = lab.vram + int(m[2], 16)
+                self.labels.append(lab)
 
     def _parse_funcs(self) -> dict[int, list[tuple[str, int | None]]]:
         out: dict[int, list] = {}

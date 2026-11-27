@@ -206,9 +206,14 @@ segments:
       - [0x7A8B0, c, src/game/tu_7A8B0]
       - [0x84A90, c, src/game/tu_84A90]
       - [0x85C10, c, src/game/tu_85C10]
-      # RSP: rspboot, then microcode text (F3DEX/F3DLX/F3DLP/audio), ends with 0xBEEF marker
+      # RSP: rspboot, then each microcode's text (its data is a databin piece in .data)
       - [0x86CD0, textbin, rsp/rspboot]
-      - [0x86DA0, textbin, rsp/ucode_text]
+      - [0x86DA0, textbin, rsp/gspF3DEX_fifo]
+      - [0x881D0, textbin, rsp/gspF3DEX2_Rej_fifo]
+      - [0x89360, textbin, rsp/gspF3DEX2_fifo]
+      - [0x8A6F0, textbin, rsp/gspF3DLX2_Rej_fifo]
+      - [0x8B880, textbin, rsp/aspMain]
+      - [0x8C6A0, textbin, rsp/gspF3DLP_Rej_fifo]
       # libmus (Software Creations) objects, then zlib 1.0.8 (inflate side)
       - [0x8DA70, c, src/tu_8DA70]
       - [0x8DA90, c, lib/libmus/src/player]
@@ -427,6 +432,12 @@ segments:
       - [0xB8D30, data, src/game/sched]
       - [0xB8D40, data, src/game/tu_7A5D0]
       - [0xB8D60, data, src/game/tu_7A8B0]
+      - [0xB8DB0, databin, rsp/gspF3DEX_fifo]
+      - [0xB95A0, databin, rsp/gspF3DEX2_Rej_fifo]
+      - [0xB99B0, databin, rsp/gspF3DEX2_fifo]
+      - [0xB9DD0, databin, rsp/gspF3DLX2_Rej_fifo]
+      - [0xBA1E0, databin, rsp/aspMain]
+      - [0xBA4B0, databin, rsp/gspF3DLP_Rej_fifo]
       - [0xBACB0, data, lib/libmus/src/player]
       - [0xBAD70, data, lib/libmus/src/player_fx]
       - [0xBAF80, data, lib/libmus/src/aud_sched]
@@ -533,7 +544,7 @@ segments:
     start: 0xBCBC0
 
   # libmus banks (offsets built in code, func_8002461C/func_8002474C): ptr table ("N64 PtrTablesV2"),
-  # wave data ("N64 WaveTables"), then for banks 2-4 a table of (offset, 0x64) pairs (suspected fx bank)
+  # wave data ("N64 WaveTables"), then for banks 2-4 a libmus sound-effect bank (fx_header_t)
   - [0x77EE60, bin, audio/bank1_ptr]
   - [0x788280, bin, audio/bank1_wave]
   - [0x9B7820, bin, audio/bank2_ptr]

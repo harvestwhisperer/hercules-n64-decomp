@@ -2358,8 +2358,12 @@ us_vram	name	section	tu	basis	referenced_by
 800B8186	D_800B8186	data	src/game/tu_7A8B0	ref	src/game/tu_7A8B0
 800B8187	D_800B8187	data	src/game/tu_7A8B0	ref	src/game/tu_7A8B0
 800B8194	D_800B8194	data	src/game/tu_7A8B0	ref	src/game/tu_7A8B0
-800B8DB0	D_800B8DB0	data	lib/libmus/src/player	edge	
-800B95E0	D_800B95E0	data	lib/libmus/src/player	conflict	lib/libmus/src/aud_thread
+800B81B0	gspF3DEX_fifoDataStart	data	rsp/gspF3DEX_fifo	rsp	
+800B89A0	gspF3DEX2_Rej_fifoDataStart	data	rsp/gspF3DEX2_Rej_fifo	rsp	
+800B8DB0	D_800B8DB0	data	rsp/gspF3DEX2_fifo	rsp	
+800B91D0	gspF3DLX2_Rej_fifoDataStart	data	rsp/gspF3DLX2_Rej_fifo	rsp	
+800B95E0	D_800B95E0	data	rsp/aspMain	rsp	lib/libmus/src/aud_thread
+800B98B0	gspF3DLP_Rej_fifoDataStart	data	rsp/gspF3DLP_Rej_fifo	rsp	
 800BA0B0	jumptable	data	lib/libmus/src/player	ref	lib/libmus/src/player
 800BA170	SmallRoomParams	data	lib/libmus/src/player_fx	edge	
 800BA1D8	BigRoomParams	data	lib/libmus/src/player_fx	ref	lib/libmus/src/player_fx

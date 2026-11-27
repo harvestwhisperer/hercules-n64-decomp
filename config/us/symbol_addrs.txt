@@ -3474,7 +3474,7 @@ D_80008060 = 0x80008060;
 D_80008068 = 0x80008068;
 jtbl_80008070 = 0x80008070;
 
-// ---- .data (463) ----
+// ---- .data (467) ----
 D_800A8630 = 0x800A8630;
 D_800A8634 = 0x800A8634;
 D_800A8680 = 0x800A8680;
@@ -3847,8 +3847,12 @@ D_800B8185 = 0x800B8185;
 D_800B8186 = 0x800B8186;
 D_800B8187 = 0x800B8187;
 D_800B8194 = 0x800B8194;
+gspF3DEX_fifoDataStart = 0x800B81B0;
+gspF3DEX2_Rej_fifoDataStart = 0x800B89A0;
 D_800B8DB0 = 0x800B8DB0;
+gspF3DLX2_Rej_fifoDataStart = 0x800B91D0;
 D_800B95E0 = 0x800B95E0;
+gspF3DLP_Rej_fifoDataStart = 0x800B98B0;
 jumptable = 0x800BA0B0;
 SmallRoomParams = 0x800BA170;
 BigRoomParams = 0x800BA1D8;
@@ -5142,6 +5146,15 @@ D_8017D360 = 0x8017D360;
 D_8017D460 = 0x8017D460;
 D_8017D480 = 0x8017D480;
 D_8017D580 = 0x8017D580;
+
+// ---- RSP microcode (textbin labels) (7) ----
+rspbootTextStart = 0x800860D0;
+rspbootTextEnd = 0x800861A0;
+gspF3DEX2_Rej_fifoTextStart = 0x800875D0;
+gspF3DEX2_fifoTextStart = 0x80088760;
+gspF3DLX2_Rej_fifoTextStart = 0x80089AF0;
+aspMainTextStart = 0x8008AC80;
+gspF3DLP_Rej_fifoTextStart = 0x8008BAA0;
 
 // ---- constants (addresses code builds, not symbols) (2) ----
 addr_80001FF0 = 0x80001FF0; // ignore:true
