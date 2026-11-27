@@ -74,17 +74,17 @@ Two alignment facts that help with judging cuts:
 
 ## src/game/braxis
 
-1. Boss actor Braxis: init func_80046A30 (tu_5EF90), "defeated" helper func_80046BB0
-   (`DLSTR04_BRAXIS_DEFEATED`), state machine func_80046E48, entry func_80046D30 (tu_72FD0).
+1. Boss actor Braxis: init Braxis_Create (tu_5EF90), "defeated" helper Braxis_Defeated
+   (`DLSTR04_BRAXIS_DEFEATED`), state machine Braxis_Update, entry Braxis_Hurt (tu_72FD0).
 
 2. Spec:
    ```
-   src/game/braxis func_80046A30 candidate Braxis actor (DLSTR04_BRAXIS_DEFEATED)
+   src/game/braxis Braxis_Create candidate Braxis actor (DLSTR04_BRAXIS_DEFEATED)
    ```
 
-3. Rejected: func_80046D30 (`ro ok`). Static helper func_80046BB0 (before the cut) is called
-   only from func_80046D30/func_80046E48 (after it), and init func_80046A30 calls
-   func_80046E48. High.
+3. Rejected: Braxis_Hurt (`ro ok`). Static helper Braxis_Defeated (before the cut) is called
+   only from Braxis_Hurt/Braxis_Update (after it), and init Braxis_Create calls
+   Braxis_Update. High.
 
 4. Names: TU `braxis` (string), medium.
 
@@ -252,7 +252,7 @@ Two alignment facts that help with judging cuts:
    func_80055A10 `ai_range_init`, func_80055A50 `ai_range_class` (behaviour). func_8005ABD0 is
    the shared NPC talk/start-dialog helper (behaviour; no name proposed). All low-medium.
 
-## src/game/tu_5E9E0
+## src/game/mtxf
 
 1. Small f32 4x4 matrix helpers: mtxf_rotate_x builds a rotation about X (rows
    `[1 0 0 0][0 c s 0][0 -s c 0][0 0 0 1]`), mtxf_rotate_y a rotation about Y,
@@ -261,7 +261,7 @@ Two alignment facts that help with judging cuts:
 
 2. Spec:
    ```
-   src/game/tu_5E9E0 mtxf_rotate_x candidate f32 matrix helpers
+   src/game/mtxf mtxf_rotate_x candidate f32 matrix helpers
    ```
 
 3. Rejected: mtxf_premul (`ro ok`). It is the same small matrix-utility family (ordinary

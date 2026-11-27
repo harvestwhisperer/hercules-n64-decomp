@@ -8,9 +8,9 @@ INCLUDE_ASM("src/game/tu_1DEA0", func_8001D338);
 
 INCLUDE_ASM("src/game/tu_1DEA0", func_8001D364);
 
-INCLUDE_ASM("src/game/tu_1DEA0", func_8001D48C);
+INCLUDE_ASM("src/game/tu_1DEA0", Rumble_MotorOn);
 
-INCLUDE_ASM("src/game/tu_1DEA0", func_8001D544);
+INCLUDE_ASM("src/game/tu_1DEA0", Rumble_MotorOff);
 
 INCLUDE_ASM("src/game/tu_1DEA0", func_8001D580);
 

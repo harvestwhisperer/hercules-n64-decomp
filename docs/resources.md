@@ -26,26 +26,26 @@ dialog prefix and per `strings` set (no second English), 3 more models and 1 mor
 
 ## Loading (`src/game/resource`, RESOURCE.c)
 
-- `D_800FA8F0`: 0x8B6 slots of `{void *data; s32 size; s32 tag}`, indexed by resource ID.
-- `Resource_Load(id)` loads a resource on demand (`func_8001AC94`: size from `func_8001D264`,
-  `malloc`, inflate with `func_8001D190`) and returns `id`. `rsc_get_data(id)` returns the data
+- `gResources`: 0x8B6 slots of `{void *data; s32 size; s32 tag}`, indexed by resource ID.
+- `Resource_Load(id)` loads a resource on demand (`Resource_Read`: size from `Rsc_GetSize`,
+  `malloc`, inflate with `Rsc_Read`) and returns `id`. `rsc_get_data(id)` returns the data
   pointer (`NULL guid(%d) %s %d` with `RESOURCE.c` if it is not loaded). The slot's `tag` is the
-  current allocation tag (`func_8001AD8C`/`func_8001AD9C`); `func_8001ADAC(tag)` frees every
+  current allocation tag (`SetAllocTag`/`GetAllocTag`); `Resource_FreeTag(tag)` frees every
   resource with that tag.
 - Model slots (0x267): `Resource_LoadModel(slot, id)` / `func_8001B018` / `func_8001B068` load a
   `model` into its own buffer and convert it (`func_80040184`, or `func_800411C0` when the mode
-  argument is 2), keeping per-slot bounds, display list and vertex pointers (`D_800F8BE0`,
+  argument is 2), keeping per-slot bounds, display list and vertex pointers (`gModelSlotDL`,
   `D_800F4BE8`…, `D_800F95B0`, `D_800F8240`, `D_800F6F00`). Loading a resource already in a slot
   copies the slot.
-- Animation slots: `Resource_LoadSka(slot, id, x)` loads a `ska` into `D_800AC6F8[slot]` (16 bytes
-  per slot); `func_8001AC64(slot)` returns its data for `ska_load`.
+- Animation slots: `Resource_LoadSka(slot, id, x)` loads a `ska` into `gSkaSlots[slot]` (16 bytes
+  per slot); `Resource_GetSka(slot)` returns its data for `ska_load`.
 
 Every `Resource_LoadModel` call site passes a `model` ID and every `Resource_LoadSka` call site a `ska`
 ID (constant arguments in `actor_type_load`, `func_800099A8`, `func_8000CBF8`, `Mojo_LoadLevel`…).
 
 ## `model` (RSP model, version `0x0103`)
 
-Checked by `func_80040184`, `func_800411C0` and `func_8001B5A4` (`wrong rsp vers. Need:%d Is:%d`,
+Checked by `func_80040184`, `func_800411C0` and `Sector_Load` (`wrong rsp vers. Need:%d Is:%d`,
 need `0x103`). The loaders relocate the offsets below, then translate the command stream into
 F3DEX2 display-list words appended after the file.
 
@@ -73,7 +73,7 @@ emitted: 0 → `G_MTX` (`0xDA380003`), 1 → `G_VTX` (count in the low 6 bits), 
 `version=%x flags=%d #vtxs=%d #dls=%d #textures=%d #nodes=%d` describes the same header.
 
 The same format serves for level geometry, objects, characters and placement markers. MOJO
-objects whose name starts with `#` (sectors) are loaded by `func_8001B5A4`, which reads only the
+objects whose name starts with `#` (sectors) are loaded by `Sector_Load`, which reads only the
 vertices: byte +0C of each vertex is the point number (`Sector[%d] pt %d not found!`), +0D/+0E
 extra data. 177 models are 4-vertex placement markers (mostly 0xE0 bytes: `FIRE`, `WARP`,
 `SOUND`, `#…` sectors, `@…` camera points).
@@ -101,7 +101,7 @@ without checking it. Chunk types seen: 0x01–0x04, 0x10–0x13, 0x1F–0x24, 0x
 
 - 0x13: load the level's texture bank (`TexBank_Set`, the second `gLevelTable` ID).
 - 0x11/0x21/0x22: an object. +04 `char name[10]`, whose first character selects the handling
-  (`#` `@` `(` `'` point lists via `func_8001B5A4` with modes 0/1/2/3, `$` `%` `~` model slots
+  (`#` `@` `(` `'` point lists via `Sector_Load` with modes 0/1/2/3, `$` `%` `~` model slots
   via `func_8001B068`), +0E u16 model resource ID. `rsc.py types` names models after these
   objects.
 - 0x12: a position (s32 x, y, z) for the object being built.
@@ -116,7 +116,7 @@ entry: u8 format; u8 (flags?); u8 log2 width; u8 log2 height; u8 tlut colors - 1
        [tlut, RGBA16] texels       // entries 8-aligned
 ```
 
-`TexBank_Set` keeps the bank (`D_800F789C`); `TexBank_Get(i)` returns entry `i`. Entry
+`TexBank_Set` keeps the bank (`gTexBank`); `TexBank_Get(i)` returns entry `i`. Entry
 format, from sizes (all fit): 3 = CI8 with a TLUT of `byte4 + 1` colors, 4 = RGBA16,
 5 = RGBA32; 1 = an 8-bit format without TLUT (unconfirmed). One bank (`titlelev`) is empty
 (`count = 0`).
@@ -215,7 +215,7 @@ the same entries but never load them.
 `i8` (high): two entries are drawn as `G_IM_FMT_I` 8-bit textures without TLUT: us 1952
 (`0x100`, 16×16, loaded by `func_800099A8` into `D_800BCEF4`, textured triangles in
 `func_80044E80`) and us 1489 (`0x1000`, 64×64, loaded and drawn with `func_8001FB88` by
-`func_800271D4` in `src/game/fade`). `rsc.py` recognises them by content hash.
+`Fade_DrawEmblem` in `src/game/fade`). `rsc.py` recognises them by content hash.
 
 ## `strings`
 

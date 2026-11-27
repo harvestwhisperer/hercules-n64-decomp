@@ -6,11 +6,11 @@ INCLUDE_ASM("src/game/tu_304C0", func_8002F98C);
 
 INCLUDE_ASM("src/game/tu_304C0", func_8002F9F0);
 
-INCLUDE_ASM("src/game/tu_304C0", func_8002FA68);
+INCLUDE_ASM("src/game/tu_304C0", Vec3_Distance);
 
 INCLUDE_ASM("src/game/tu_304C0", func_8002FAD4);
 
-INCLUDE_ASM("src/game/tu_304C0", func_8002FBDC);
+INCLUDE_ASM("src/game/tu_304C0", PushBlock_Init);
 
 INCLUDE_ASM("src/game/tu_304C0", func_8002FC2C);
 

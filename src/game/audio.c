@@ -6,12 +6,9 @@
 #include "src/game/sched.h"
 #include "src/game/tu_0A450.h"
 #include "src/game/object.h"
-#include "src/game/tu_19450.h"
+#include "src/game/main.h"
 #include "src/game/tu_1C7E0.h"
 #include "src/game/tu_26510.h"
-
-/* Cartridge address of a ROM offset (PI domain 1 through KSEG1). */
-#define CART(rom) ((u32)(rom) + 0xB0000000)
 
 /* Audio banks in the ROM (splat segment symbols). */
 extern u8 audio_bank1_ptr_ROM_START[];
@@ -217,7 +214,7 @@ void Audio_ThreadMain(void *arg) {
                 } else if (MusHandleAsk(obj->unk_40)) {
                     goto set_volume;
                 }
-                if (func_80025B14(obj)) {
+                if (Obj_TickTimer(obj)) {
                     if (obj->unk_88 == 0) {
                         MusFxBankSetSingle(D_80104540);
                     } else if (obj->unk_88 == 1) {

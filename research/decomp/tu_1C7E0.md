@@ -33,14 +33,14 @@ Evidence:
 
 | Function | What it does | Callers | Status | Proposed name |
 |---|---|---|---|---|
-| `sign` | -1/0/1 by sign of `x` | `func_80062560`, `func_800730A8` | matching | (keep) |
+| `sign` | -1/0/1 by sign of `x` | `PushBlock_Update`, `func_800730A8` | matching | (keep) |
 | `RandRange` | `guRandom() % (max - min) + min`, random int in [min(a,b), max(a,b)); divides by zero when a == b | 58 game functions (AI/effects: `func_8000F40C`, `func_800145A8`, …) | matching | `RandRange` (tentative) |
 | `Rand` | `return guRandom();` | `func_80039528`, `func_80039BCC`, `func_8007BC94`, `func_8007C344`, `func_800820A4`, `func_8008302C` | matching | `Rand` (tentative, low) |
 | `atanf` | `atanf`: Taylor series to x^11; \|x\| >= 1 via pi/2 - atan(1/x); \|x\| > 0.5 halved with atan(x) = 2 atan(x / (1 + sqrt(1 + x^2))) | `atan2f`, `arccos` (`src/game/quat`) | NON_MATCHING: float register allocation only (x in $f14 vs $f16, x^2 in $f4 vs $f14); instruction sequence and rodata identical | `atanf` (tentative; fits `tanf`/`atan2f`) |
 | `atan2f` | atan2(y, x) in radians, range [0, 2 pi) (not the C library's (-pi, pi]); quadrant switch around `atanf(|y|/|x|)` | `atan2s` only | matching | (keep) |
 | `atan2s` | `(u16)(atan2f(y, x) * 65536 / (2 pi))`: atan2 as 16-bit angle | 57 game functions | matching | `atan2s` (tentative; sins/coss-style angle) |
 | `abs` | integer absolute value | `iatan2` | matching | (keep) |
-| `tanf` | `sinf(x) / cosf(x)` | `func_80018C98` | matching | (keep) |
+| `tanf` | `sinf(x) / cosf(x)` | `Game_Update` | matching | (keep) |
 | `Mtx3i_RotateX` | `out = in * Rx(angle)`, 1.15 fixed point | `Draw3DSprite`, `ModelActor_Draw`, `func_80012AB8`, `func_800143B4`, `func_80014FF4`, `func_80015190`, `func_80015450` | matching | `Mtx3i_RotateX` (tentative) |
 | `func_8001C280` | `x >> shift`, rounding toward +inf (`x > 0 ? -(-x >> s) : x >> s`) | `func_80029FE0` | matching | — |
 | `func_8001C2A0` | `x >> shift`, rounding toward zero (like division by 2^s) | `func_8002A230` | matching | — |

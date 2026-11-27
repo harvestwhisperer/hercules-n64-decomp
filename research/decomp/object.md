@@ -8,7 +8,7 @@ live objects (callback at +0x170, then the update at +0x16C by priority 0..15), 
 helpers and searches by type. 15 functions, identical code in all four versions.
 
 Evidence:
-- Strings (`.rodata` 0x80000FE0..): `"last object used.\n"` (debug print via `func_8001A3FC`),
+- Strings (`.rodata` 0x80000FE0..): `"last object used.\n"` (debug print via `DebugPrintf`),
   `"find_hole:no more OBJECTS\n"`, `"find_hole_after:no more OBJECTS\n"` (via `fatal_error`).
 - `.bss` (all only referenced here): `sObjPool` (0x1DC88) + `D_800EB860` (0x198) = 0x1DE20 =
   300 × 0x198: the pool. `D_800CDBD0` and `D_800EB9F8` (4 bytes each) sit just before/after it;
@@ -25,7 +25,7 @@ Evidence:
 - Callbacks per object: +0x16C update (by priority), +0x170 per-frame callback (runs before the
   updates; while paused, `D_801525A0 != 0`, only for type 8), +0x174 destroy (default
   `Obj_Free`, which frees the slot). Default for +0x16C/+0x170 is the empty `Obj_NoOp`.
-- Main loop `func_80018C98` (tu_19450) calls `func_800183FC` then `Obj_UpdateAll` each frame; the
+- Main loop `Game_Update` (tu_19450) calls `func_800183FC` then `Obj_UpdateAll` each frame; the
   reset path `func_8001A9F0` calls `Obj_DestroyAll` then `Obj_ResetPool`.
 - The struct is the same as `Unk_8001751C` (matrix.c): `scale[3]` at 0x154 with 256 = 1.0
   (`Obj_Create` sets exactly that), `pos[3]` at 0x148, `mtx` at 0x184.
@@ -41,8 +41,8 @@ Evidence:
 | find_hole | first free slot; past the mark raises it (capped at `sObjPoolLast`, prints "last object used."); fatal if mark ≥ limit; count++ | Obj_Create | matching | (named already) |
 | find_hole_after | the same, starting at the given slot, no debug print | none in code (unused) | matching | (named already) |
 | Obj_Create | create: find_hole, memset 0x198, type (+0x10 copy), position (+0xFC, from ints), priority 2, scale 256, default callbacks, misc defaults | save, tu_3E260, tu_0A450, tu_272F0, audio (12 sites) | NON_MATCHING: ROM stores +0x16C twice (0x170,0x16C,0x16C) and holds Obj_NoOp in $a0; cc1n64 drops the duplicate or orders 0x16C,0x170,0x16C; store scheduling differs | obj_create (tentative) |
-| Obj_UpdateAll | update pass: priorities 0..15, live objects of that priority call +0x16C (type 9 skipped while paused); then, unless paused or `D_800BCCD0`, `func_80044E80(&o->unk_FC, o->unk_130, 0)` for `D_800BD2D0` (if `unk_18 == 0xFF`) and for each of the `D_800BD2E4` objects in `D_800C7ED8` (if `unk_18 > 0x40`, and `D_800BDE10 == 0`); clears `D_800BD2E4` | tu_19450 func_80018C98 | matching | obj_update_all (tentative) |
-| func_800183FC | per-frame pass: paused → +0x170 of type 8 only; else for live objects +0x170, `unk_DC` countdown, clear `unk_BC` once `unk_CC ≥ 3`, `unk_CC++` | tu_19450 func_80018C98 | matching | — |
+| Obj_UpdateAll | update pass: priorities 0..15, live objects of that priority call +0x16C (type 9 skipped while paused); then, unless paused or `D_800BCCD0`, `func_80044E80(&o->unk_FC, o->unk_130, 0)` for `D_800BD2D0` (if `unk_18 == 0xFF`) and for each of the `D_800BD2E4` objects in `D_800C7ED8` (if `unk_18 > 0x40`, and `D_800BDE10 == 0`); clears `D_800BD2E4` | tu_19450 Game_Update | matching | obj_update_all (tentative) |
+| func_800183FC | per-frame pass: paused → +0x170 of type 8 only; else for live objects +0x170, `unk_DC` countdown, clear `unk_BC` once `unk_CC ≥ 3`, `unk_CC++` | tu_19450 Game_Update | matching | — |
 | Obj_DestroyType | destroy all objects of a type (+0x174, then type = 0) | save, tu_0A450 | matching | obj_destroy_type (tentative) |
 | Obj_DestroyOutsideRange | call +0x174 on every slot whose type is outside [lo, hi] (free slots too when lo > 0) | level func_800376F0 | matching | obj_destroy_outside (tentative) |
 | Obj_DestroyAll | destroy all live objects | tu_19450 func_8001A9F0 | matching | obj_destroy_all (tentative) |
@@ -98,7 +98,7 @@ and is moved to an FPR; it writes the display list), probably the object shadow;
   0x800A8890..0x800A88A3 + 12 bytes padding; the next object starts at `0x800A88B0`
   (`gsSPEndDisplayList`), followed by `D_800A88B8`, `D_800A8D48`, `D_800A8DD0` (owner column
   blank, used by tu_17620 code and tu_19450 data). Add `D_800A88B0` as tu_19450's `.data`
-  start and set those labels' `tu` to `src/game/tu_19450`; then `tu_owner.py --apply &&
+  start and set those labels' `tu` to `src/game/main`; then `tu_owner.py --apply &&
   sect_split.py`. Currently the generated `object.data.s` piece runs to 0x800A8E50.
 
 ## Toolchain / matching notes

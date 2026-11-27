@@ -63,7 +63,7 @@ Tools: `tools/tu_scan.py` (per-gap evidence, `research/tu/<block>_text.tsv`),
   from `tools/tu_evidence.py`): 12 more cuts in 9 TUs → `game` is 60 TUs
   (`research/tu/review.spec`). `MATRIX.c` is now `src/game/matrix`. Of the two `.rodata`-forced
   pairs, `boot` (boot) and `Mtx3_RotateX` (vector math) start TUs.
-  Medium confidence: `src/game/tu_17620` (render state), `src/game/tu_27EE0` (zlib yield
+  Medium confidence: `src/game/renderstate` (render state), `src/game/tu_27EE0` (zlib yield
   hook), and the exact start of `src/game/tu_304C0` (`func_8002F8C0`, or `func_8002F9F0`).
   New evidence used: `.data` object padding (a lone word, then zeros to a 16-aligned start)
   and `.bss` gaps before a 16-aligned static; jump tables within one object are only
@@ -151,8 +151,22 @@ from the `ultralib` submodule (headers only); a TU's exported prototypes and glo
   - `src/game/audio` 24/25: audio command thread, songs, effect banks and sound emitters over libmus
     (`types/libmus.h`, `atlas/include/lib/libmus/src/player.h`)
 - [ ] open from that pass: what lives in the heap's permanently reserved `0x801B5000..0x80296000`;
-  `D_80184FB0` in `mainproc` is `main_BSS_END`; the audio thread's stack inside `D_80103A90`
-  (thread 0x1B0 + stack 0x800) has no label
+  the audio thread's stack inside `gAudioThread` (thread 0x1B0 + stack 0x800) has no label
+- [x] second pass, six workers, 15 TUs, 110 functions: 103 match in every version, 7 are C under
+  `NON_MATCHING` (PAL `mainproc` stays asm in PAL only). First C with version differences: PAL's
+  `boot`, `idle`, `prenmi_proc`, `Gfx_WaitFrame`, `func_800269B8`, the fade resource IDs
+  (`docs/version_diffs.md`):
+  - `src/game/main` 26/26 (PAL 25): boot, idle/main/pre-NMI threads, main loop, frame begin/end
+  - `src/game/resource` 24/27: resource table, model slots, ska slots, texture bank, sectors
+  - `src/game/rsc` 4/6 and `src/game/renderstate` 5/5: archive reader; packed render-mode word
+  - `src/game/rumble`, `tu_23C40` (texture-state cache), `tu_25AE0`, `tu_26510` (object motion
+    helpers): 16/16
+  - `src/game/fade` 6/6, `tu_272F0` 6/7, `tu_7A5D0` (graphics task sender) 4/4
+  - `src/game/braxis` 3/4 (the Braxis boss), `src/game/mtxf` 5/5, `tu_63160` (push block) 1/1,
+    `tu_66480` (event triggers) 3/3
+- [ ] splat names its automatic labels from each version's own address, so a deleted row or a new
+  size can make a version's auto label collide with an atlas name from another version (seen in
+  p2000 and PAL); keep such rows until splat's auto names get a version prefix
 
 ## 6. Humanized C
 

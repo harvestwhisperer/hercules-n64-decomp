@@ -77,7 +77,7 @@ Notes:
 
 ## Resource archive (`rsc`, us `0xBCBC0–0x77EE54`)
 
-Little-endian (built on the PC host). Read by `func_8001CFF0` (RESOURCE.c region), which
+Little-endian (built on the PC host). Read by `Rsc_LoadIndex` (RESOURCE.c region), which
 builds the cart address `0xB00BCBC0` and checks the count ("Too many files in .RSC").
 
 ```

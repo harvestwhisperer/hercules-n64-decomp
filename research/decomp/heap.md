@@ -9,8 +9,8 @@ The game's heap: a first-fit allocator with 8-byte block headers over `main_BSS_
 - Block header (two words before the returned pointer): word 0 = data size in bytes (multiple of 8)
   with bit 0 set when the block is free; word 1 = the tag `gAllocTag` at allocation time (0 when
   free). The list ends with a header word of `-2` (`0xFFFFFFFE`).
-- Tag: `gAllocTag` (`.data` of `src/game/resource`) is set by `func_8001AD8C` and read by
-  `func_8001AD9C`; `func_8001ADAC(tag)` frees the resource table entries with that tag, then calls
+- Tag: `gAllocTag` (`.data` of `src/game/resource`) is set by `SetAllocTag` and read by
+  `GetAllocTag`; `Resource_FreeTag(tag)` frees the resource table entries with that tag, then calls
   `Heap_FreeTag(tag)` to free every heap block with that tag. So tags group allocations by owner.
 - Lazy init: the first allocation calls `Heap_Init(main_BSS_END, 0x803FFFF0)`. The heap then
   reserves `0x801B5000..0x80296000` (0xE1000 bytes) as a permanently allocated block
@@ -20,7 +20,7 @@ The game's heap: a first-fit allocator with 8-byte block headers over `main_BSS_
 - Callers: `malloc` from ~20 game functions (incl. `func_80011120` in MEMORY.c), `free` from ~18,
   `calloc` from zlib `zcalloc`, `free` from zlib `zcfree`; `Heap_GetLargestFree` from `func_8007E55C`;
   `Heap_Shrink` from `func_8001B068`/`func_8001B828` (resource loader, shrink to used length);
-  `Heap_FreeTag` from `func_8001ADAC`. `Heap_GetFreeTotal` and `Heap_Check` have no callers
+  `Heap_FreeTag` from `Resource_FreeTag`. `Heap_GetFreeTotal` and `Heap_Check` have no callers
   (debug statistics).
 - Data owned: `.data` `sHeapInitialized` (initialised flag), `sHeapBytesUsed` (bytes allocated; followed by 8
   bytes of zero padding, the "pad" boundary); `.bss` `sHeapEnd` (heap end), `sHeapBytesFree` (bytes
@@ -42,7 +42,7 @@ The game's heap: a first-fit allocator with 8-byte block headers over `main_BSS_
 | `Heap_Alloc` | core first-fit allocator: lazy heap init, round to 8, exact fit or split (needs size+8), tags the block; "OUT OF MEMORY !!!" and NULL at the end marker | `malloc`, `calloc` | matching | `Heap_Alloc` (tentative) |
 | `Heap_Init` | heap init: align [start,end) to 8, one free block + end marker, then reserve 0x801B5000/0xE1000 | `Heap_Alloc` | matching | `Heap_Init` (tentative) |
 | `Heap_Reserve` | carve a fixed allocated block at `ptr` (size bytes) out of the first free block (no tag written) | `Heap_Init` | matching (needs an unused 8-byte local for the frame) | `Heap_Reserve` (tentative) |
-| `Heap_FreeTag` | free all allocated blocks with a tag; restarts the walk after each free; returns count or -1 if the list does not end in -2 | `func_8001ADAC` | matching | `Heap_FreeTag` (tentative) |
+| `Heap_FreeTag` | free all allocated blocks with a tag; restarts the walk after each free; returns count or -1 if the list does not end in -2 | `Resource_FreeTag` | matching | `Heap_FreeTag` (tentative) |
 | `Heap_Coalesce` | coalesce runs of adjacent free blocks | `free` | NON_MATCHING: register allocation (block/word in a0/a2 swapped) | `Heap_Coalesce` (tentative) |
 | `Heap_Shrink` | shrink an allocation to `size` bytes (fatal "OLD LENGTH TOO SMALL" if larger), re-tags it, frees the tail | `func_8001B068`, `func_8001B828` | NON_MATCHING: ROM keeps the header pointer in its own register; ours folds it into `ptr-8` | `Heap_Shrink` (tentative; it is a shrinking `realloc`) |
 | `Heap_Check` | walk all blocks, count them, record the largest raw header word in `D_8010118C`; -1 if corrupt | none | matching | `Heap_Check` (tentative) |
@@ -66,7 +66,7 @@ The game's heap: a first-fit allocator with 8-byte block headers over `main_BSS_
 | `sHeapBytesFree` | `sHeapBytesFree` | tentative | end-start at init, -= alloc, += free |
 | `sHeapStart` | `sHeapStart` | tentative | first block header; all walks start here |
 | `D_8010118C` | `sHeapLargestWord` | tentative | written only by `Heap_Check` |
-| `gAllocTag` (resource TU) | `gHeapTag` / `gAllocTag` | tentative | stored in each new block; set/get by `func_8001AD8C`/`func_8001AD9C`; purge by tag in `func_8001ADAC` |
+| `gAllocTag` (resource TU) | `gHeapTag` / `gAllocTag` | tentative | stored in each new block; set/get by `SetAllocTag`/`GetAllocTag`; purge by tag in `Resource_FreeTag` |
 | `D_80184FB0` | `main_BSS_END` (alias) | — | same address as the linker symbol `main_BSS_END` (us 0x80184FB0, p2000 0x801850F0); see below |
 | TU `src/game/heap` | `src/game/heap` | tentative | no file-name string; contents are the heap only |
 

@@ -9,7 +9,7 @@ s32 strlen(char *s);
 char *memcpy(char *dst, char *src, s32 n);
 char *strchr(char *s, char c);
 char *memmove(char *dst, char *src, s32 n);
-char *memset(char *dst, char c, s32 n);
+char *memset(char *dst, s32 c, s32 n);
 char *strcpy(char *dst, char *src);
 char *strncpy(char *dst, char *src, s32 n);
 char *strcat(char *dst, char *src);

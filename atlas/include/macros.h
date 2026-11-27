@@ -12,4 +12,10 @@
 #define ARRAY_COUNT(arr) (sizeof(arr) / sizeof((arr)[0]))
 #define ABS(x) ((x) >= 0 ? (x) : -(x))
 
+/* lo <= x < hi as two compares: cc1n64 folds `x >= lo && x < hi` into one unsigned test. */
+#define IN_RANGE(x, lo, hi) ((x) >= (lo) ? (x) < (hi) : FALSE)
+
+/* Cartridge address of a ROM offset (PI domain 1 through KSEG1), e.g. CART(<segment>_ROM_START). */
+#define CART(rom) ((u32)(rom) + 0xB0000000)
+
 #endif

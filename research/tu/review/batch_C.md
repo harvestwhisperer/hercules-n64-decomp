@@ -54,11 +54,11 @@ src/game/tu_1FCA0 Text_SetFont candidate pad; font/text + 2D sprite drawing; no 
 
 ## src/game/tu_23C40 (us 23C40-24080)
 
-**Purpose.** RDP render-mode switcher. `func_80023138(mode, ...)` caches the current mode in `.data` `D_800B4408` and
-emits othermode/combine commands for mode ids 0x59/0x5B/0x69/0x6B. `func_80023040` resets the othermode state and
+**Purpose.** RDP render-mode switcher. `TexState_Set(mode, ...)` caches the current mode in `.data` `D_800B4408` and
+emits othermode/combine commands for mode ids 0x59/0x5B/0x69/0x6B. `TexState_Reset` resets the othermode state and
 calls it. No candidates.
 ```
-src/game/tu_23C40 func_80023040 candidate pad; render-mode setter
+src/game/tu_23C40 TexState_Reset candidate pad; render-mode setter
 ```
 
 ## src/game/sprintf (us 24080-24270)
@@ -101,25 +101,25 @@ src/game/audio Audio_Init candidate pad; audio thread/driver over libmus; no cut
 
 ## src/game/tu_25AE0 (us 25AE0-26130)
 
-**Purpose.** One function, `func_80024EE0(mode, ...)`. It emits texture-load/tile setup display lists for a few
-formats and calls the render-mode setter `func_80023138`. It is called only from `tu_13540`. No candidates.
+**Purpose.** One function, `LoadSpriteTex32(mode, ...)`. It emits texture-load/tile setup display lists for a few
+formats and calls the render-mode setter `TexState_Set`. It is called only from `tu_13540`. No candidates.
 ```
-src/game/tu_25AE0 func_80024EE0 candidate pad; texture-load DL helper
+src/game/tu_25AE0 LoadSpriteTex32 candidate pad; texture-load DL helper
 ```
 
-## src/game/tu_26130 (us 26130-26510)
+## src/game/rumble (us 26130-26510)
 
 **Purpose.** A second worker thread (priority 5) driven by a periodic `osSetTimer`. The parts are:
 - start: `80025530`
 - send command: `80025610`
-- thread main: `80025690`, which runs a `jtbl_80001800` switch and dispatches to the `tu_1DB90` resource/pak messengers `func_8001D48C`/`func_8001D544`
+- thread main: `80025690`, which runs a `jtbl_80001800` switch and dispatches to the `tu_1DB90` resource/pak messengers `Rumble_MotorOn`/`Rumble_MotorOff`
 
 ```
-src/game/tu_26130 Worker_Init candidate pad; timer/worker thread; no cut
+src/game/rumble Rumble_Init candidate pad; timer/worker thread; no cut
 ```
 
-**Cuts.** None (high). `Worker_ThreadMain` is referenced only by `80025530`, which takes its address as the thread entry, so it is a static entry
-function. Both candidates would separate it from its creator. All three functions share `.bss` `D_80145D80`…`D_80145DE8`.
+**Cuts.** None (high). `Rumble_ThreadMain` is referenced only by `80025530`, which takes its address as the thread entry, so it is a static entry
+function. Both candidates would separate it from its creator. All three functions share `.bss` `D_80145D80`…`gRumbleQueue`.
 
 ## src/game/tu_26510 (us 26510-27150)
 
@@ -140,7 +140,7 @@ function. Both candidates would separate it from its creator. All three function
    - triangle normal (`800264BC`)
 
 ```
-src/game/tu_26510 func_80025910 candidate pad; actor motion/angle helpers
+src/game/tu_26510 AngleApproach candidate pad; actor motion/angle helpers
 src/game/vecmath Mtx3_RotateX candidate rodata (0x80001834-0x8000183F zero pad before D_80001840); 3x3 matrix/vec3 math
 ```
 
@@ -153,7 +153,7 @@ src/game/vecmath Mtx3_RotateX candidate rodata (0x80001834-0x8000183F zero pad b
   with cosf/sinf in radians and never calls `tu_1B7A0`.
 - **Callers.** `80025D30`/`DC0`/`E50`/`EE0`/`FD0`/`80026064` share one consumer profile: `tu_13540`, which holds the MATRIX.c users, and exactly one call
   each from `tu_1FCA0`'s 3D sprite drawer. `80025C50` is called only by `tu_7A8B0`.
-- **No use of the local vector helpers.** `80025C50` gets its distance from `tu_2E080`'s `func_8002FA68`, not from the local
+- **No use of the local vector helpers.** `80025C50` gets its distance from `tu_2E080`'s `Vec3_Distance`, not from the local
   sub/length helpers `8002644C`/`800262C8`. If it lived in the vec3 file it would likely use them.
 
 Rejected `ro ok`: `func_80025C50` (see above). Also `func_80025F10` (low): it would split the rotation builders from the
@@ -172,7 +172,7 @@ src/game/tu_27150 func_80026550 candidate pad; colour-table copy
 **Purpose.** Game-state glue:
 - per-frame hooks (`800266F0` → `80026718`, which calls `tu_27F10`'s `80028C48`)
 - creates object type 1 / 0x47 (`80026748`, `800267EC`)
-- draws fog (`80026818`, with `G_SETFOGCOLOR`/`G_MOVEWORD` fog factors from `D_800BD2DC`)
+- draws fog (`80026818`, with `G_SETFOGCOLOR`/`G_MOVEWORD` fog factors from `gFogNear`)
 - resets ~40 globals (`800269B8`) and resets the camera/level struct `D_801506F0` (`80026940`)
 
 ```
@@ -194,7 +194,7 @@ Rejected `func_80026940` (low-medium). It is the partial-reset helper called by 
 The TU also contains `zlib_YieldHook`, a zlib inflate yield hook.
 
 ```
-src/game/fade func_80026B50 candidate pad; screen fade state machine
+src/game/fade Fade_Start candidate pad; screen fade state machine
 src/game/tu_27EE0 zlib_YieldHook candidate zlib yield hook: called only from infblock/infcodes/inflate/inftrees; osYieldThread
 ```
 
@@ -205,10 +205,10 @@ src/game/tu_27EE0 zlib_YieldHook candidate zlib yield hook: called only from inf
 - **Data.** Its own `.bss` flag `D_80145E88` is touched by nothing else. It is never written by direct reference, so it is effectively
   always 0.
 - **Caveat.** The developers could have put the hook at the end of the fade file (a fade during loading is a plausible
-  reason to yield in inflate). .bss gives no strong order evidence (the `D_80145E40`/`D_80145E88` pair is contiguous, and
+  reason to yield in inflate). .bss gives no strong order evidence (the `gFadeLevel`/`D_80145E88` pair is contiguous, and
   bss pieces are not shown to be 16-aligned). So this is not high confidence.
 
-Rejected `func_80026E10` (medium). It is drawn only by `80026EFC`, and `80026EFC`/`800271D4` drive the same `gFadeState` states that
+Rejected `Fade_DrawBlack` (medium). It is drawn only by `80026EFC`, and `80026EFC`/`800271D4` drive the same `gFadeState` states that
 `80026B50`/`80026DB8` set. .data does not decide this one: `gFadeState` is a widely shared global, so the fade-start half could
 reference it externally.
 
@@ -296,7 +296,7 @@ src/game/camera func_80029FE0 candidate pad; camera system; no cut
 | `Vec3_Cross`…`800264BC` | `Vec3_Cross`, `Vec3_Length`, `Vec3_Dot`, `Vec3_Normalize`, `Vec3_Scale`, `Vec3_Sub`, `Vec3_Add`, `Vec3_TriNormal` | behaviour |
 | `Audio_Init` / `800236F4` / `80023774` | `Audio_Init` / `Audio_SendCmd` / `Audio_ThreadMain` | creates the thread/queue; posts (cmd,arg) to the queue; receive loop that calls libmus |
 | `PiDmaRead` | `PiDmaRead` (or `RomCopy`) | chunks of 0x2000 via osInvalDCache + osPiStartDma + osRecvMesg |
-| `Worker_Init` / `80025610` / `80025690` | `Worker_Init` / `Worker_SendCmd` / `Worker_ThreadMain` | thread + osSetTimer + message queue |
+| `Rumble_Init` / `80025610` / `80025690` | `Rumble_Init` / `Rumble_SendCmd` / `Rumble_ThreadMain` | thread + osSetTimer + message queue |
 | `zlib_YieldHook` | `zlib_YieldHook` | called only by zlib; calls osYieldThread under a flag |
 | `gFadeState` | `gFadeState` | fade state 0..8 driven by `80026B50`/`80026EFC` |
 | `sSaveMenuStates` | `sSaveMenuStates` (tentative) | the `tu_27F10` state handler table |

@@ -31,6 +31,21 @@ inline wherever a prototype is visible. Yet all 45 `sqrtf` calls are the builtin
   same steps in separate statements;
 - cartridge addresses are `CART(<segment>_ROM_START)` from splat's segment symbols, and sizes use
   the segment's own `_ROM_END` (one source for every version).
+- `x >= a && x < b` is folded into one unsigned range test, which the ROM never has: write
+  `(x >= a ? x < b : FALSE)` (`IN_RANGE` in `atlas/include/macros.h`) or nested `if`s;
+- `const char *` parameters let the compiler reuse `*p` loads; the game's prototypes use `char *`
+  (`fatal_error`);
+- in `a = b = c;` the store to `b` comes first; `return x++;` keeps the new value in `$v1`;
+- a global's address kept in `$sN` across a call, or a float argument loaded with `lw`, means the
+  global is an array element or struct member;
+- a call whose argument differs by branch (cross-jumped in the ROM) is two calls in an if/else;
+- `compare_func.py` masks relocations, so a wrong order of stores to different globals passes it:
+  only the full build catches that.
+
+`include/include_asm.h` wraps every `INCLUDE_ASM`/`INCLUDE_RODATA` in `.pushsection`/`.popsection`:
+cc1n64 only emits a section directive when its own idea of the current section changes, so a forced
+`.text` after an include would put the next string literal in `.text` when the last thing the
+compiler emitted was `.rodata` data.
 
 `-O1` fails 5/6; `-O2`, `-O3` and `-O2 -g` all match. `-O2` is the baseline; `-O3` differs only
 where it would inline, so watch for that if a TU's small static functions are missing.

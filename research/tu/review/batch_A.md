@@ -89,7 +89,7 @@ src/game/memory func_80011070 candidate pad MEMORY.c __FILE__ string (func_80011
 **Cuts.** None (high confidence).
 - `func_80011120`: reject. `111A8` (`no`, so it would go with `11120`) resets `D_800C81C8` and `D_800CC1E8`, the exact state of `11070`/`110C4`. The .bss cluster `D_800CC1D0–D_800CC1F4` is shared by `11070`, `11120` and `111A8`, and its rodata `D_80000C70` sits right after the MEMORY.c strings.
 
-**Note.** `D_800A86E0` (.data, between memory's `D_800A86C0` and tu_11E80's `D_800A86F8`) is used only by `func_80016B58` in tu_13540. That is fine if it is a global defined in MEMORY.c or the tu_11E80 file. `owners.tsv` marks it as a conflict.
+**Note.** `D_800A86E0` (.data, between memory's `D_800A86C0` and tu_11E80's `D_800A86F8`) is used only by `RenderState_Set` in tu_13540. That is fine if it is a global defined in MEMORY.c or the tu_11E80 file. `owners.tsv` marks it as a conflict.
 
 ## src/game/tu_11E80 (us 11E80-13540)
 
@@ -111,8 +111,8 @@ src/game/tu_11E80 func_80011280 candidate pad; no cut
 - `DrawGourBall` "DrawGourBall()"
 
 Then comes render-state setup:
-- `func_80016B0C` packs render flags (called about 100 times from 19 TUs); `func_80016B58` applies them as combine/othermode/texture DL commands
-- `func_80016A20` resets the cached state
+- `RenderState_Pack` packs render flags (called about 100 times from 19 TUs); `RenderState_Set` applies them as combine/othermode/texture DL commands
+- `RenderState_Apply` resets the cached state
 
 Then MATRIX.c (matrix pool `D_800BDEA8`, count rot_num `rot_num`, max 0x140).
 
@@ -120,7 +120,7 @@ Correction to the brief/roadmap: the MATRIX.c users are `func_80017128`, `func_8
 
 ```
 src/game/tu_13540 func_80012940 candidate pad; Draw* primitives (DrawTrailEffect, DrawScreenGourQuad, Draw3DSprite, DrawGourBall)
-src/game/tu_17620 func_80016A20 candidate render-state setup; own .data run D_800A8798-D_800A8876 used only by 16A20/16B58
+src/game/renderstate RenderState_Apply candidate render-state setup; own .data run gCombineModes-D_800A8876 used only by 16A20/16B58
 src/game/matrix func_80017120 candidate MATRIX.c __FILE__ (func_80017128..80017A50); rodata starts 16-aligned at D_80000F60
 ```
 
@@ -130,17 +130,17 @@ src/game/matrix func_80017120 candidate MATRIX.c __FILE__ (func_80017128..80017A
 - The functions before it (`17098`, `170E0`) are display-list helpers of the draw code, with callers `15A28` and tu_1FCA0.
 - `__LINE__` 147 for the first error site leaves room for the includes plus the stub.
 - The file ends at the TU end, `func_80017CFC` (float matrix → `Mtx` s15.16 conversion, guMtxF2L-like), which fits MATRIX.c.
-- MATRIX has no .data of its own; it uses only the shared `D_800A9540`.
+- MATRIX has no .data of its own; it uses only the shared `gDisplayListIndex`.
 
-**Cut at `func_80016A20` → `src/game/tu_17620`: medium confidence.**
-- .data: the run `D_800A8798–D_800A8876` (combine-mode and othermode tables plus cached-state words initialised to −1) is used only by `16A20`/`16B58`. The preceding draw code (`12940..164B8`, about 13 KB) uses no .data at all. Words `D_800A8768–8794` (inside the region `owners.tsv` gives to tu_11E80's `D_800A8700`) look like more combine-mode entries of the same tables. That suggests this group's .data starts around `0x800A8760`, right after tu_11E80's.
+**Cut at `RenderState_Apply` → `src/game/renderstate`: medium confidence.**
+- .data: the run `gCombineModes–D_800A8876` (combine-mode and othermode tables plus cached-state words initialised to −1) is used only by `16A20`/`16B58`. The preceding draw code (`12940..164B8`, about 13 KB) uses no .data at all. Words `D_800A8768–8794` (inside the region `owners.tsv` gives to tu_11E80's `D_800A8700`) look like more combine-mode entries of the same tables. That suggests this group's .data starts around `0x800A8760`, right after tu_11E80's.
 - Call locality and subsystem:
   - `16A20` is called only by `16B58`, which directly follows it: a static helper at the head of its file.
   - The group (`16A20`, `16B0C`, `16B58`, `17098`, `170E0`) is a render-state API used by 19 TUs.
   - The functions before it are consumers (Draw*) that share the vertex-stack globals `D_800C81C8`/`D_800C81D0..DF` with MEMORY.c.
 - Counter: the Draw* functions are the main in-TU callers of `16B58`, and there is no string or rodata to confirm the boundary.
 
-**Rejected:** `func_800170E0` would split it from its twin `func_80017098` (`no`); both are set-prim-depth/othermode DL emitters with the same callers (`15A28`, tu_1FCA0:5 each).
+**Rejected:** `RenderState_ClearPrimDepth` would split it from its twin `RenderState_SetPrimDepth` (`no`); both are set-prim-depth/othermode DL emitters with the same callers (`15A28`, tu_1FCA0:5 each).
 
 **Name suggestions** (strings name the functions directly):
 | func | suggestion | evidence |

@@ -1,0 +1,41 @@
+# src/game/mtxf — decompilation notes
+
+## Summary
+
+Five 4x4 float matrix helpers (`f32 m[4][4]`, row-vector convention: translation in row 3,
+`out = a * b` with `out[i][j] = sum a[i][k] * b[k][j]`). Angles are radians (`sinf`/`cosf` from
+libultra). The atlas already had tentative `mtxf_*` names; the code confirms them.
+
+Evidence: `sinf`/`cosf` calls and the matrix element pattern; `mtxf_premul` copies a 64-byte
+local back with a word loop (a struct assignment); the camera (`func_8002A440`,
+`func_8002B520`) builds its view rotation with `mtxf_rotate_y`, `mtxf_rotate_x`, `mtxf_premul`.
+
+## Functions
+
+| Function | What | Callers | Status | Proposed name |
+|---|---|---|---|---|
+| `mtxf_rotate_x` | m = rotation about x (`m[1][2] = s`, `m[2][1] = -s`) | camera `func_8002A440`, `func_8002B520` | matching | — (keep) |
+| `mtxf_rotate_y` | m = rotation about y (`m[0][2] = -s`, `m[2][0] = s`) | camera (2), `func_8007D018`, `func_80075DE8` | matching | — |
+| `mtxf_premul` | m = a * m via a temp and a struct copy | camera (2) | matching | — |
+| `mtxf_get_translation` | out = m[3][0..2] | `func_80012D58`, `func_8003EF08` | matching | — |
+| `mtxf_mul` | out = a * b, written out (16 sums) | `mtxf_premul` | matching | — |
+
+## Proposed renames
+
+| old | new | status | evidence |
+|---|---|---|---|
+| `src/game/mtxf` (TU) | `src/game/mtxf` | tentative | the TU is exactly the five `mtxf_*` functions |
+| `MtxF` (type) | `MtxF` | tentative | 4x4 float matrix wrapper used for struct copy |
+
+## Proposed atlas changes
+
+- New type `MtxF { f32 m[4][4]; }` (size 0x40) in `types/unknown.h`, needed for the
+  struct copy in `mtxf_premul`.
+- New header `atlas/include/src/game/mtxf.h` with the five prototypes.
+
+## Toolchain / matching notes
+
+- Everything matched on the first attempt with natural C. `mtxf_premul`'s `lw/sw` 16-byte loop
+  is SN gcc's block move for a 64-byte struct assignment (float element copies would use
+  `lwc1/swc1`).
+- The two `1.0f` constants (`D_80004210`, `D_80004214`) are one per function (asn64 pools per use).

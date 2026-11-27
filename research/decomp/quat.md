@@ -8,7 +8,7 @@ product to a 4x4 float matrix (`eulertoquat` x4, `quatslerp` x2, `quatmul`, `qua
 
 Evidence:
 - Strings `"bad eulertoquat() type\n"` (D_80004BC0) and `"arccos parm out of range!\n"` (D_80004BF4)
-  are passed to `func_8001A3FC` (printf-style) by the functions themselves, so those two names are
+  are passed to `DebugPrintf` (printf-style) by the functions themselves, so those two names are
   direct evidence.
 - The other three follow from the maths. `quattomatrix` and `quatslerp` follow, almost line for
   line, the well-known public quaternion code (Shoemake, *Graphics Gems*; Nick Bobick, "Rotating
@@ -32,7 +32,7 @@ Evidence:
 | `arccos` (80062F84) | `atan(sqrt(1 - x*x) / x)` with range check, exact cases for 1 and -1; wrong by pi for x < 0 (only called with x >= 0). | `quatslerp` | matching | — (already `named`) |
 | `quatslerp` (80063064) | Slerp a->b at t (clamped to [0, 1]) along the shorter arc; linear blend when 1 - cos < 0.0001. | `func_8002A440` | matching | — (keep, tentative) |
 
-Callees outside the TU: `sinf`, `cosf` (libultra), `func_8001A3FC` (printf-style debug print),
+Callees outside the TU: `sinf`, `cosf` (libultra), `DebugPrintf` (printf-style debug print),
 `atanf` (`src/game/tu_1C7E0`).
 
 ## Proposed renames

@@ -4,18 +4,18 @@ START | func_8001D2A0 | 8001D2A0 | 0x58 | - | func_8001D2F8 | - | - | createmesg
 no | func_8001D2F8 | 8001D2F8 | 0x40 | - | func_8001D364 func_8001D5E4 func_8001DBD4 func_8001E33C | - | func_8001D2A0 | recvmesg | 0 | -
 no | func_8001D338 | 8001D338 | 0x2C | - | func_8001D364 func_8001D5E4 func_8001DC0C func_8001E33C | - | - | sendmesg | 0 | -
 no | func_8001D364 | 8001D364 | 0x128 | - | func_8001D6D4 | - | func_8001D2F8 func_8001D338 | motor recvmesg | 0 | -
-no | func_8001D48C | 8001D48C | 0xB8 | - | - | tu_26130:1 | func_8001D99C | sendmesg | 0 | -
-no | func_8001D544 | 8001D544 | 0x3C | - | func_8001D7B4 func_8001D99C func_8001E718 | tu_26130:1 | - | sendmesg | 0 | -
+no | Rumble_MotorOn | 8001D48C | 0xB8 | - | - | tu_26130:1 | func_8001D99C | sendmesg | 0 | -
+no | Rumble_MotorOff | 8001D544 | 0x3C | - | func_8001D7B4 func_8001D99C func_8001E718 | tu_26130:1 | - | sendmesg | 0 | -
 open ro ok | func_8001D580 | 8001D580 | 0x64 | - | - | pause:1 tu_0A450:1 tu_19450:1 | - | motor | 0 | -
 no | func_8001D5E4 | 8001D5E4 | 0xF0 | - | - | tu_19450:1 | func_8001D2F8 func_8001D338 | contreaddata recvmesg | 0 | -
 no | func_8001D6D4 | 8001D6D4 | 0xE0 | - | - | tu_19450:1 | func_8001D364 func_8001D7B4 | controller createmesgqueue createthread pfsisplug seteventmesg startthread | 0 | -
-no | func_8001D7B4 | 8001D7B4 | 0x128 | - | func_8001D6D4 | level:1 save:2 | func_8001D544 | motor pfsinitpak | 0 | -
+no | func_8001D7B4 | 8001D7B4 | 0x128 | - | func_8001D6D4 | level:1 save:2 | Rumble_MotorOff | motor pfsinitpak | 0 | -
 no | func_8001D8DC | 8001D8DC | 0x28 | - | - | save:1 | func_8001E060 | - | 0 | -
 no | func_8001D904 | 8001D904 | 0x18 | - | - | save:1 | - | - | 0 | -
 no | func_8001D91C | 8001D91C | 0x18 | - | func_8001D94C func_8001E378 | save:2 | - | - | 0 | -
 no | func_8001D934 | 8001D934 | 0x18 | - | func_8001D99C func_8001E378 | - | - | - | 0 | -
 no | func_8001D94C | 8001D94C | 0x50 | - | func_8001E378 func_8001E454 | level:1 save:2 | func_8001D91C func_8001DBD4 func_8001DC0C | pfsisplug | 0 | -
-no | func_8001D99C | 8001D99C | 0xE0 | - | func_8001D48C func_8001E378 func_8001E454 func_8001E5C8 | - | func_8001D544 func_8001D934 func_8001DBD4 func_8001DC0C | motor pfsisplug | 0 | -
+no | func_8001D99C | 8001D99C | 0xE0 | - | Rumble_MotorOn func_8001E378 func_8001E454 func_8001E5C8 | - | Rumble_MotorOff func_8001D934 func_8001DBD4 func_8001DC0C | motor pfsisplug | 0 | -
 no | func_8001DA7C | 8001DA7C | 0x28 | - | func_8001E604 func_8001E6CC | save:3 | - | - | 0 | -
 no | func_8001DAA4 | 8001DAA4 | 0x48 | - | - | - | - | motor | 0 | -
 no | func_8001DAEC | 8001DAEC | 0x58 | - | - | - | func_8001DBD4 func_8001DC0C | pfschecker | 0 | -
@@ -38,4 +38,4 @@ no | func_8001E604 | 8001E604 | 0xA0 | - | - | tu_19450:1 | func_8001DA7C func_8
 no | func_8001E6A4 | 8001E6A4 | 0x10 | - | - | level:1 save:1 tu_19450:1 | - | - | 0 | -
 no | func_8001E6B4 | 8001E6B4 | 0x18 | - | - | tu_19450:1 | - | - | 0 | -
 no | func_8001E6CC | 8001E6CC | 0x4C | - | - | tu_19450:1 | func_8001DA7C | tu_19450 | 1 | Bad KillPak command:%d\n
-no | func_8001E718 | 8001E718 | 0x98 | - | - | tu_19450:1 | func_8001D544 | motor | 0 | -
+no | func_8001E718 | 8001E718 | 0x98 | - | - | tu_19450:1 | Rumble_MotorOff | motor | 0 | -

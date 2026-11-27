@@ -35,7 +35,7 @@ src/game/level Level_SetupEnvironment candidate data pad after s16 D_800B5480; l
 
 There is high confidence that a cut lies at `8002F8C0` or `8002F9F0`, and medium confidence that it is exactly `8002F8C0`.
 
-- **Rodata.** `D_80001BD8` (float 50, last constant of `func_8002EAF8`) is followed by a zero word at `0x80001BDC`. The next label, `D_80001BE0`, is a plain float (`func_8002FBDC`), so no 8-byte alignment explains the zero word. It can only be the 16-byte pad at the end of an object's `.rodata`. The functions between `EAF8` and `FBDC` (`8002F8C0`…`8002FAD4`) have no rodata, so the new object starts at one of the two `ro ok` points in that run: `8002F8C0` or `8002F9F0`.
+- **Rodata.** `D_80001BD8` (float 50, last constant of `func_8002EAF8`) is followed by a zero word at `0x80001BDC`. The next label, `D_80001BE0`, is a plain float (`PushBlock_Init`), so no 8-byte alignment explains the zero word. It can only be the 16-byte pad at the end of an object's `.rodata`. The functions between `EAF8` and `FBDC` (`8002F8C0`…`8002FAD4`) have no rodata, so the new object starts at one of the two `ro ok` points in that run: `8002F8C0` or `8002F9F0`.
 - **Call graph.** The static-like helpers `8002D480`/`8002D494`/`8002D4EC` (swap floats, offset AABB, union AABB) are called only by `8002D5B4`/`8002EAF8`. Group A calls nothing after the cut. Group B reaches A only through `8002D5B4` and `8002E16C`, which are public: they have 30+ and 3 external callers.
 - **Content.** Group A works on boxes/vectors against world geometry, through `tu_26510`'s vector API. From `8002F8C0` on, the code works on object structs: position at `+0xFC/+0x100/+0x104`, callbacks at `+0x16C/+0x170`.
 - **Why `8002F8C0` over `8002F9F0`.** `8002F8C0` (obj–obj distance, caches it in `+0xB0`), `8002F98C` (obj–point 2D), `8002F9F0` (obj–point 3D) and `8002FA68` (point–point 3D) form one family of `sqrtf` distance helpers. A cut at `8002F9F0` would split the family.
@@ -118,7 +118,7 @@ src/game/tu_3E260 func_8003D660 candidate model actors: shadows/animation helper
 | `Story_Command` | `Story_Command` (tentative) | "Bad story command:%d\n"; commands 1–7 |
 | `ModelActor_Draw` | `ModelActor_Draw` (tentative) | installed as `+0x16C` by `8003F8D4`; "Too many shadows. Max %d\n" |
 | `func_80040184` / `func_800411C0` | DL interpreter 2 / 3 (tentative) | "BAD RSP COMMAND2" / "BAD RSP COMMAND3", "VTXLOAD num=%d…", "TRI %d,%d,%d" |
-| `func_8002F8C0`, `func_8002F98C`, `func_8002F9F0`, `func_8002FA68` | obj–obj distance, obj–point 2D, obj–point 3D, vec3 distance | m2c: sqrtf of the position deltas at `+0xFC/+0x100/+0x104` |
+| `func_8002F8C0`, `func_8002F98C`, `func_8002F9F0`, `Vec3_Distance` | obj–obj distance, obj–point 2D, obj–point 3D, vec3 distance | m2c: sqrtf of the position deltas at `+0xFC/+0x100/+0x104` |
 
 TU file names (suggestions only, no `__FILE__` strings found):
 - `tu_2E080` → `collision`;

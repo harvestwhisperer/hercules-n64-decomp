@@ -1,7 +1,7 @@
 #include "common.h"
 #include "src/game/resource.h"
 #include "src/game/string.h"
-#include "src/game/tu_19450.h"
+#include "src/game/main.h"
 #include "src/game/heap.h"
 
 /*

@@ -8,14 +8,16 @@
  * OBJECTS"); also drawn by func_8001751C / func_80017A50. */
 typedef struct Object {
     /* 0x000 */ s32 type;          /* 0 = free slot */
-    /* 0x004 */ u8 pad_4[0xC];
+    /* 0x004 */ s32 unk_4;
+    /* 0x008 */ s32 unk_8;         /* heading, 16-bit angle (velocity direction in Obj_SetForwardSpeed) */
+    /* 0x00C */ s32 unk_C;
     /* 0x010 */ s32 unk_10;        /* type at creation */
-    /* 0x014 */ u8 pad_14[0x4];
+    /* 0x014 */ s32 unk_14;        /* bit flags packed by RenderState_Pack */
     /* 0x018 */ s32 unk_18;
     /* 0x01C */ u8 pad_1C[0x4];
     /* 0x020 */ s32 unk_20;        /* sound emitter: countdown to the next repeat */
     /* 0x024 */ s32 priority;      /* update pass, 0..15 */
-    /* 0x028 */ u8 pad_28[0x4];
+    /* 0x028 */ s32 unk_28;        /* camera: mode 1..4, -1 while a change is pending */
     /* 0x02C */ s32 unk_2C;        /* sound emitter: reverb at full volume (0..0x80) */
     /* 0x030 */ s32 unk_30;        /* sound emitter: repeat interval (0 = no repeat) */
     /* 0x034 */ s32 unk_34;        /* sound emitter: effect number */
@@ -33,11 +35,24 @@ typedef struct Object {
     /* 0x058 */ u8 pad_58[0x4];
     /* 0x05C */ s32 unk_5C;
     /* 0x060 */ s32 unk_60;        /* sound emitter: random extra repeat delay range */
-    /* 0x064 */ u8 pad_64[0x24];
+    /* 0x064 */ s32 unk_64;
+    /* 0x068 */ s32 unk_68;
+    /* 0x06C */ s32 unk_6C;
+    /* 0x070 */ s32 unk_70;
+    /* 0x074 */ s32 unk_74;
+    /* 0x078 */ s32 unk_78;
+    /* 0x07C */ s32 unk_7C;
+    /* 0x080 */ u8 pad_80[0x8];
     /* 0x088 */ s32 unk_88;        /* sound emitter: effect bank 0-2 */
     /* 0x08C */ s32 unk_8C;        /* sound emitter: start delay */
     /* 0x090 */ s32 unk_90;        /* sound emitter: active */
-    /* 0x094 */ u8 pad_94[0x1C];
+    /* 0x094 */ s32 unk_94;
+    /* 0x098 */ s32 unk_98;
+    /* 0x09C */ s32 unk_9C;
+    /* 0x0A0 */ u8 pad_A0[0x4];
+    /* 0x0A4 */ s32 unk_A4;        /* current animation (func_8003FCD4; -1 after func_8003F8D4) */
+    /* 0x0A8 */ u8 pad_A8[0x4];
+    /* 0x0AC */ void *unk_AC;
     /* 0x0B0 */ s32 unk_B0;
     /* 0x0B4 */ s32 unk_B4;
     /* 0x0B8 */ s32 unk_B8;
@@ -52,16 +67,25 @@ typedef struct Object {
     /* 0x0E0 */ s32 unk_E0;
     /* 0x0E4 */ u8 pad_E4[0x18];
     /* 0x0FC */ f32 unk_FC[3];     /* world position (set at creation; sound distance, shadow) */
-    /* 0x108 */ u8 pad_108[0x28];
+    /* 0x108 */ f32 vel[3];        /* per 100 ticks; added to unk_FC by Obj_ApplyVelocity */
+    /* 0x114 */ f32 accel[3];      /* per 100 ticks; added to vel by Obj_ApplyAccel */
+    /* 0x120 */ u8 pad_120[0x4];
+    /* 0x124 */ f32 unk_124;
+    /* 0x128 */ f32 unk_128;
+    /* 0x12C */ f32 unk_12C;
     /* 0x130 */ f32 unk_130;
-    /* 0x134 */ u8 pad_134[0x14];
+    /* 0x134 */ u8 pad_134[0x4];
+    /* 0x138 */ f32 unk_138;
+    /* 0x13C */ u8 pad_13C[0xC];
     /* 0x148 */ f32 pos[3];
     /* 0x154 */ f32 scale[3];      /* 256 = 1.0 */
     /* 0x160 */ u8 pad_160[0xC];
     /* 0x16C */ void (*update)(struct Object *obj);  /* per frame, by priority */
     /* 0x170 */ void (*unk_170)(struct Object *obj); /* per frame, before the updates */
     /* 0x174 */ void (*destroy)(struct Object *obj); /* default Obj_Free frees the slot */
-    /* 0x178 */ u8 pad_178[0xC];
+    /* 0x178 */ u8 pad_178[0x4];
+    /* 0x17C */ void *unk_17C;     /* model slot data (ModelSlot_GetDL) */
+    /* 0x180 */ u8 pad_180[0x4];
     /* 0x184 */ Mtx *mtx;
     /* 0x188 */ u8 pad_188[0x8];
     /* 0x190 */ s32 unk_190;

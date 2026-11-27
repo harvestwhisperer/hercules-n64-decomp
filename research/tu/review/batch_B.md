@@ -25,10 +25,10 @@ Purpose: two objects.
 
 ```
 src/game/object Obj_NoOp candidate pad; object pool (0x198-byte slots), find_hole strings
-src/game/tu_19450 boot candidate rodata; boot/idle/main threads and main loop (entry stub calls boot)
+src/game/main boot candidate rodata; boot/idle/main threads and main loop (entry stub calls boot)
 ```
 
-### Cut at boot → `src/game/tu_19450`: **high**
+### Cut at boot → `src/game/main`: **high**
 Of the two candidates the earlier `.rodata` analysis left open, boot starts the TU and
 Obj_DestroyOutsideRange does not.
 - **`.rodata` (this is what forces a cut somewhere in the range).** `D_80001034` is `.float 256`
@@ -44,34 +44,34 @@ Obj_DestroyOutsideRange does not.
 - **Why boot.** It is the `boot()` entry called by the entry stub
   (`jal 0x80018850`). It calls `osInitialize`, reads 16 words of PI I/O at 0xFFB000 and starts
   the idle thread `idle`. From here on, nothing touches the pool globals except as an
-  external caller. The pool group calls nothing in the main group except `func_8001A3FC`/`fatal_error`
+  external caller. The pool group calls nothing in the main group except `DebugPrintf`/`fatal_error`
   (the debug and fatal printers, used from 18 TUs).
 - **`.data`.** The pool data is `sObjPoolLimit..sObjPoolLast`. `sObjPoolLast` is a plain word (only `lw`),
   then come 12 zero bytes, and `0x800A88B0` holds `DF000000 00000000` (gSPEndDisplayList). That
   is the first of the display lists (`D_800A8D48..D_800A9240`) used by the frame code
-  `func_80019B2C`. So a new object's `.data` starts at `0x800A88B0`.
+  `Gfx_BeginFrame`. So a new object's `.data` starts at `0x800A88B0`.
 
 ### Rejected `ro ok` candidates
 - `Obj_ResetPool`, `find_hole`, `find_hole_after`: pool reset, `find_hole` and `find_hole_after`.
   They use the same pool globals and `.data` as the rest of the pool group.
-- `func_80019910` (end of frame: timing, frame-rate scale `D_800A9558`, then calls
-  `func_8001A0F8`/`func_80019B2C`/`func_8001A23C`): called only by the main loop `func_80018C98`.
+- `Frame_Advance` (end of frame: timing, frame-rate scale `gDeltaTime`, then calls
+  `Gfx_EndFrame`/`Gfx_BeginFrame`/`func_8001A23C`): called only by the main loop `Game_Update`.
   The `.data` contradicts a cut here. `D_800A9544` (main loop flag, `mainproc`) and
-  `D_800A954C` (`func_80019684`) sit between `D_800A9540` and `D_800A9548`/`D_800A9550`, which
+  `D_800A954C` (`func_80019684`) sit between `gDisplayListIndex` and `gFramebufferIndex`/`D_800A9550`, which
   the post-80019910 functions use. With a cut, the earlier object's data would follow the later
   object's data.
 - `func_8001A9F0`, `func_8001AA30`: called only by `mainproc` (the reset branch of the main
   loop), so they are static-style helpers of the main object. `func_8001A9F0`'s `.data`
   neighbourhood (`D_800A9568`) is not 16-aligned either.
-- `func_8001AAC0` (screen shake: random offsets into `D_800A9570/72`): `func_8001AA58` (VI init)
+- `ScreenShake` (screen shake: random offsets into `D_800A9570/72`): `func_8001AA58` (VI init)
   and `func_8001AB4C` (called only by the main loop) write the same `D_800A9570/72`. Also, `.data`
-  `D_800A9580..D_800A95B8`, used by `func_80019B2C`/`func_8001A64C` earlier in the object,
+  `D_800A9580..D_800A95B8`, used by `Gfx_BeginFrame`/`func_8001A64C` earlier in the object,
   lies after `D_800A9570`.
-- Not `ro ok`, but noted: `func_80018F80` (`bad mempak command id`) and `func_8001A340` are
+- Not `ro ok`, but noted: `Mempak_RunCommand` (`bad mempak command id`) and `Time_ElapsedMs` are
   `ro ALIGN`.
 
 ### Note on existing data
-`D_800A88B8` (0x490 bytes of zero, referenced only by tu_13540 `func_80016B58`) is inside the new
+`D_800A88B8` (0x490 bytes of zero, referenced only by tu_13540 `RenderState_Set`) is inside the new
 main object's `.data` run. The likely explanation is a global defined in main and used extern
 from tu_13540, so the owner "conflict" in `owners.tsv` is expected and not a boundary problem.
 
@@ -84,13 +84,13 @@ from tu_13540, so the owner "conflict" in `owners.tsv` is expected and not a bou
   the main thread (id 3, `mainproc`) and the PRE-NMI thread, then `osSetThreadPri(0,0)` and
   loops forever. The entry stub calls boot.
 - `mainproc` → `mainproc` (or `game_main`): the main thread body. It runs init (VI mode,
-  `func_8001CFF0` RSC init, the "CODE TOO BIG" check of `_end` against 0x801DA800), then the
-  `func_80018C98` loop forever.
+  `Rsc_LoadIndex` RSC init, the "CODE TOO BIG" check of `_end` against 0x801DA800), then the
+  `Game_Update` loop forever.
 - `prenmi_proc` → `prenmi_proc`: waits on event 0xE (`OS_EVENT_PRENMI`), stops the rumble on
   4 channels (`func_8001D580`), calls tu_24270 `Audio_MuteSfxNow`/`Audio_StopSongNow` three times each, then `osViBlack`.
 - `fatal_error` → `fatal_error` (printf-like): it formats `%d/%x/%s/%c` into a buffer, prints
-  through `func_8001A3FC` with `"\n\n%s\n\n"`, draws the text for 3 frames and hangs.
-  `func_8001A3FC` is an empty printf-style debug stub (fmt plus varargs), called from 5 other TUs.
+  through `DebugPrintf` with `"\n\n%s\n\n"`, draws the text for 3 frames and hangs.
+  `DebugPrintf` is an empty printf-style debug stub (fmt plus varargs), called from 5 other TUs.
 - File name: `src/game/main` would fit the content, but no `__FILE__` string supports it. Keep
   `tu_19450`.
 
@@ -100,14 +100,14 @@ from tu_13540, so the owner "conflict" in `owners.tsv` is expected and not a bou
 
 Purpose: two objects.
 1. RESOURCE.c (`__FILE__` `D:/Dev/Hercules/RESOURCE.c` at line 0x14B in `rsc_get_data`). This is
-   the resource table `D_800FA8F0` (0x8B6 entries of 12 bytes: data, size, allocation tag), the
-   allocation tag `gAllocTag`, and texture/sector slot tables (`D_800F8BE0`, `D_800F9F50`,
+   the resource table `gResources` (0x8B6 entries of 12 bytes: data, size, allocation tag), the
+   allocation tag `gAllocTag`, and texture/sector slot tables (`gModelSlotDL`, `gModelSlotRsc`,
    0x267 entries) with RSP-version and sector checks.
 2. A small integer and float math library: sign, random-in-range, atan/atan2, abs, tan,
    fixed-point s16 rotation matrices, sins/coss wrappers and a table atan2.
 
 ```
-src/game/resource func_8001ABA0 candidate pad; RESOURCE.c __FILE__ (rsc_get_data); resource table and texture slots
+src/game/resource ModelSlots_Clear candidate pad; RESOURCE.c __FILE__ (rsc_get_data); resource table and texture slots
 src/game/tu_1C7E0 sign candidate data pad; math helpers (sign, guRandom range, atan2, sin/cos, rot matrices)
 ```
 (The first line is the existing `tu_1B7A0` entry. Renaming it to `src/game/resource` is a
@@ -115,7 +115,7 @@ src/game/tu_1C7E0 sign candidate data pad; math helpers (sign, guRandom range, a
 
 ### Cut at sign → `src/game/tu_1C7E0`: **high**
 - **Purpose and call graph.** Everything before this point handles resource tables. It calls
-  RSC loading (`func_8001D190`/`func_8001D264`), malloc and `fatal_error`. From `sign`
+  RSC loading (`Rsc_Read`/`Rsc_GetSize`), malloc and `fatal_error`. From `sign`
   on, the functions are pure math: `sign(x)`, `guRandom() % (hi-lo) + lo`, `guRandom`, a
   30-constant polynomial atan (`atanf`), atan2f (`atan2f`), atan2 to a u16 angle,
   abs, `tanf` = sinf/cosf, s16 3x3 rotation about X/Y/Z, identity matrix, `sins`/`coss`
@@ -132,13 +132,13 @@ src/game/tu_1C7E0 sign candidate data pad; math helpers (sign, guRandom range, a
   at `sign`, which is itself math (`sign`) and is called from tu_63160/tu_72FD0.
 
 ### Rejected `ro ok` candidates
-- `Resource_LoadModel`, `func_8001AEA0`, `func_8001AFC0`, `func_8001AFE0`, `func_8001B010`: all of
-  them use the same resource table `D_800FA8F0/F4/F8` or the slot tables `D_800F8BE0/D_800F9F50`
-  as their neighbours. `func_8001ABA0` (the TU start) clears exactly the slot tables that
-  `func_8001B828` uses. The `.data` order (`D_800AC6F8` used by AC0C, `D_800ADEB8/BC` used by
+- `Resource_LoadModel`, `Resource_Init`, `Resource_GetSize`, `func_8001AFE0`, `func_8001B010`: all of
+  them use the same resource table `gResources/F4/F8` or the slot tables `gModelSlotDL/gModelSlotRsc`
+  as their neighbours. `ModelSlots_Clear` (the TU start) clears exactly the slot tables that
+  `func_8001B828` uses. The `.data` order (`gSkaSlots` used by AC0C, `D_800ADEB8/BC` used by
   AFE0/B038, `gAllocTag` used by ACF4/AD8C) also interleaves across these candidates.
-- `TexBank_Set`: sets `D_800F789C` from `rsc_get_data` and adds the size to `D_800F9590`.
-  Those `.bss` items sit inside the slot-table run (`D_800F78A0`, `D_800F95A0` used by
+- `TexBank_Set`: sets `gTexBank` from `rsc_get_data` and adds the size to `gTexBankBytes`.
+  Those `.bss` items sit inside the slot-table run (`D_800F78A0`, `gModelBytes` used by
   `func_8001B828`), so it belongs to the same object.
 - `func_8001C280`, `func_8001C2A0`, `isqrt`, `Mtx3i_RotateZ`, `Mtx3i_Identity`,
   `func_8001C6C0`: all lie between the users of `sPi` (BCC8/C000/C164) and the user of
@@ -149,7 +149,7 @@ src/game/tu_1C7E0 sign candidate data pad; math helpers (sign, guRandom range, a
 - `rsc_get_data`: get the data pointer of a resource (`NULL guid(%d) %s %d` with `__FILE__`,
   line 331). A guid-based name such as `rsc_get_data` would fit; the evidence is the message plus
   its behaviour.
-- `func_8001AD8C`/`func_8001AD9C`: set/get the allocation tag `gAllocTag`. It is stored in the
+- `SetAllocTag`/`GetAllocTag`: set/get the allocation tag `gAllocTag`. It is stored in the
   heap block header by tu_1D580 (`Heap_Alloc`) and in the resource table.
 - `sign` → `sign`, `abs` → `abs` (static, used only by `iatan2`),
   `tanf` → `tanf`, `atan2f` → `atan2f` (quadrant fix-up with π `sPi`). All
@@ -190,20 +190,20 @@ src/game/heap free candidate pad; heap allocator (malloc/calloc/free strings, zl
 
 ---
 
-## src/game/tu_1DB90
+## src/game/rsc
 
 Purpose: two objects.
-1. The `.RSC` archive loader. It byte-swaps the little-endian header (`func_8001CF90` bswap32,
-   `func_8001CFD0` bswap16), reads the entry count at cart `0xB00BCBC0` (`Too many files in .RSC`),
-   loads one resource with PI DMA plus `uncompress` (`func_8001D190`) and returns a resource size
-   (`func_8001D264`). `.bss` `D_80101190/94`, `.data` flag `D_800ADFF0`.
+1. The `.RSC` archive loader. It byte-swaps the little-endian header (`Rsc_Swap32` bswap32,
+   `Rsc_Swap16` bswap16), reads the entry count at cart `0xB00BCBC0` (`Too many files in .RSC`),
+   loads one resource with PI DMA plus `uncompress` (`Rsc_Read`) and returns a resource size
+   (`Rsc_GetSize`). `.bss` `sRscCount/94`, `.data` flag `sRscIndexLoaded`.
 2. Controllers and Controller Pak: the SI access mutex (`func_8001D2A0`/`D_80103518`), the
    controller read thread, Rumble Pak (`osMotor*`), Controller Pak file I/O (`osPfs*`, the file
    name "HERCULES", `file exists`, `Bad KillPak command`) and the pak status queries used by
    tu_18AA0's main loop and tu_27F10.
 
 ```
-src/game/tu_1DB90 func_8001CF90 candidate pad; .RSC archive loader (PI read, uncompress)
+src/game/rsc Rsc_Swap32 candidate pad; .RSC archive loader (PI read, uncompress)
 src/game/tu_1DEA0 func_8001D2A0 candidate data pad; controller/rumble/controller-pak (cont*, osMotor*, osPfs*, "HERCULES")
 ```
 
@@ -214,16 +214,16 @@ src/game/tu_1DEA0 func_8001D2A0 candidate data pad; controller/rumble/controller
 - **Call graph.** No call crosses between the two groups. The RSC functions call only each
   other plus malloc/free and tu_1B7A0, and are called from tu_1B7A0 and tu_18AA0. The controller
   functions call only each other plus libultra and the fatal printer.
-- **`.bss`.** RSC `D_80101190`/`D_80101194` (2 words) are followed by an 8-byte gap, and the
+- **`.bss`.** RSC `sRscCount`/`sRscIndex` (2 words) are followed by an 8-byte gap, and the
   controller `.bss` starts at the 16-aligned `D_801011A0` (an OSMesg buffer used by `func_8001D6D4`).
   By comparison, tu_1D580's 4 words `sHeapEnd..8C` are packed with no gap.
-- **`.data`.** `D_800ADFF0` (the RSC "initialized" flag, word `lw`/`sw` only) is followed by
+- **`.data`.** `sRscIndexLoaded` (the RSC "initialized" flag, word `lw`/`sw` only) is followed by
   12 zero bytes up to `0x800AE000`. The controller data starts there: an unreferenced word, then
   `D_800AE004` (the per-channel `s32[4]`).
 
 ### Rejected `ro ok` candidates
-- `func_8001CFD0` (bswap16, unused), `func_8001CFF0` (RSC init), `func_8001D190` (load
-  resource): all of them use `D_80101194`/`D_800ADFF0`. `func_8001CF90` is called only by
+- `Rsc_Swap16` (bswap16, unused), `Rsc_LoadIndex` (RSC init), `Rsc_Read` (load
+  resource): all of them use `sRscIndex`/`sRscIndexLoaded`. `Rsc_Swap32` is called only by
   CFF0, so it can't be separated from CFF0, and D190/D264 both call CFF0.
 - `func_8001D580` (stop rumble on channel n): it uses the same `D_80103398`/`D_80103530` pak
   state as D364/D7B4/D99C/DAA4/E718 on both sides of it.
@@ -231,9 +231,9 @@ src/game/tu_1DEA0 func_8001D2A0 candidate data pad; controller/rumble/controller
   controller part therefore stays one object to the TU end.
 
 ### Names (suggestions)
-- `func_8001CFF0`: `.RSC` init (string `Too many files in .RSC`), already named that way in
-  `docs/rom_layout.md`. `func_8001D190`: load and inflate resource n into a buffer (calls
-  `uncompress`). `func_8001D264`: size of resource n. `func_8001CF90`/`func_8001CFD0`:
+- `Rsc_LoadIndex`: `.RSC` init (string `Too many files in .RSC`), already named that way in
+  `docs/rom_layout.md`. `Rsc_Read`: load and inflate resource n into a buffer (calls
+  `uncompress`). `Rsc_GetSize`: size of resource n. `Rsc_Swap32`/`Rsc_Swap16`:
   32-bit/16-bit byte swap, in place.
 - `func_8001D580`: stop rumble on a channel (`osMotorInit` then `osMotorStop`).
   `func_8001D6D4`: controller init (`osContInit`-style setup plus a thread). `func_8001D2F8` and

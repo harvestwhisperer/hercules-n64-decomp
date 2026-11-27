@@ -57,7 +57,7 @@ Evidence:
   direction (`atan2s`) to `D_800BD36C`'s position.
 - **Volume fades**: music volume `D_800BD464` / ceiling `D_800BDA1C` / step `D_800BDA2C`;
   effects `D_800BDD5C` / `D_800C7FA0` / `D_800C8128`. Per-frame updaters are called by
-  `func_80018C98`; `prenmi_proc` calls `Audio_MuteSfxNow` and `Audio_StopSongNow` (mute/stop at once,
+  `Game_Update`; `prenmi_proc` calls `Audio_MuteSfxNow` and `Audio_StopSongNow` (mute/stop at once,
   bypassing the thread, before reset).
 - `D_80103A70`, `D_801044C4`, `D_801044C8`: unreferenced / written only.
 - No differences between versions in this TU's `.text` (all four identical up to addresses).
@@ -83,9 +83,9 @@ Evidence:
 | `Audio_SchedDoTask` | musSched dotask (`M_AUDTASK`, rspboot, `scGetAudioTaskQ`) | via `gMusSchedCallbacks` | matching | `Audio_SchedDoTask` (tentative) |
 | `Audio_FadeOut` | fade music and effects out over n frames | fade (3×) | matching | `Audio_FadeOut` (tentative) |
 | `Audio_SetMusicFade` | start music fade (step ≥ ceiling stops the song first) | 14 sites | matching | `Audio_SetMusicFade` (tentative) |
-| `Audio_UpdateMusicFade` | per-frame music fade; below 16 stops the song | `func_80018C98`, `Audio_SetMusicFade` | matching | `Audio_UpdateMusicFade` (tentative) |
+| `Audio_UpdateMusicFade` | per-frame music fade; below 16 stops the song | `Game_Update`, `Audio_SetMusicFade` | matching | `Audio_UpdateMusicFade` (tentative) |
 | `Audio_SetSfxFade` | start effects fade | 8 sites | matching | `Audio_SetSfxFade` (tentative) |
-| `Audio_UpdateSfxFade` | per-frame effects fade | `func_80018C98`, `Audio_SetSfxFade` | matching | `Audio_UpdateSfxFade` (tentative) |
+| `Audio_UpdateSfxFade` | per-frame effects fade | `Game_Update`, `Audio_SetSfxFade` | matching | `Audio_UpdateSfxFade` (tentative) |
 | `Audio_MuteSfxNow` | `MusSetMasterVolume(EFFECTS, 0)` directly | `prenmi_proc` (3), tu_0A450 | matching | `Audio_MuteSfxNow` (tentative) |
 | `Audio_RestoreSfxVolumeNow` | `MusSetMasterVolume(EFFECTS, D_800C7FA0)` directly | tu_0A450 | matching | `Audio_RestoreSfxVolumeNow` (tentative) |
 | `Audio_StopSongNow` | stop the song directly | `prenmi_proc` (3) | matching | `Audio_StopSongNow` (tentative) |

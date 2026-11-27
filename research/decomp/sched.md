@@ -35,9 +35,9 @@ structure is that of NuSystem's `nusched.c`, with a few SGI `sched.c`/`sched.h` 
 Callers (one level): `mainproc` (`scCreate(&gSched, mode, 1)`, mode 0x1C if
 `osTvType == 2` (MPAL) else 0), `audio/Audio_SchedInstall` (adds the audio client),
 `audio/Audio_SchedDoTask` (builds an audio `ScTask` on the stack — confirms its 0x58 size — and sends
-it to `scGetAudioTaskQ`), `tu_7A5D0/func_80079A14` (adds a client, stores `scGetGfxTaskQ`'s queue in
-`D_80178620`), `tu_7A5D0/func_80079B18` (fills a graphics task: flags 0x40 swap, output buffer
-`D_801585B0..D_801785B0`, then sends it to `D_80178620`).
+it to `scGetAudioTaskQ`), `tu_7A5D0/Gfx_InitClient` (adds a client, stores `scGetGfxTaskQ`'s queue in
+`gGfxTaskQ`), `tu_7A5D0/Gfx_SendTask` (fills a graphics task: flags 0x40 swap, output buffer
+`gRdpFifoBuffer..D_801785B0`, then sends it to `gGfxTaskQ`).
 
 ## Functions (ROM order)
 
@@ -45,7 +45,7 @@ it to `scGetAudioTaskQ`), `tu_7A5D0/func_80079A14` (adds a client, stores `scGet
 |---|---|---|---|---|
 | 80079310 | `scCreate` | init fields, create 6 queues, VI manager (pri 254), `osViSetMode(&osViModeTable[mode])`, black screen, VI/SP/DP events, start event/audio/graphics threads | matching | keep (tentative) |
 | 80079500 | `scGetAudioTaskQ` | returns `&sc->audioTaskQ` (offset 4); only caller is the audio TU | matching | `scGetAudioTaskQ` (tentative; NuSystem `nuScGetAudioMQ`) |
-| 80079508 | `scGetGfxTaskQ` | returns `&sc->gfxTaskQ` (offset 0x3C); caller `tu_7A5D0/func_80079A14` | matching | `scGetGfxTaskQ` (tentative; `nuScGetGfxMQ`) |
+| 80079508 | `scGetGfxTaskQ` | returns `&sc->gfxTaskQ` (offset 0x3C); caller `tu_7A5D0/Gfx_InitClient` | matching | `scGetGfxTaskQ` (tentative; `nuScGetGfxMQ`) |
 | 80079510 | `scEventThread` | event thread: recv `retraceQ`, `gScRetraceCount++`, 666 → broadcast `&retraceMsg`, 669 → broadcast `&prenmiMsg` | matching | `scEventThread` (tentative; `nuScEventHandler`) |
 | 800795B0 | `scAddClient` | push client on the list with interrupts masked | matching | keep |
 | 8007960C | `scRemoveClient` | unlink client with interrupts masked | matching | keep |
@@ -82,9 +82,9 @@ it to `scGetAudioTaskQ`), `tu_7A5D0/func_80079A14` (adds a client, stores `scGet
 - **sched `.bss` boundary looks wrong.** The labels are the *tops* of three 0x2000 stacks
   (`osCreateThread` gets the stack end): graphics stack 0x801525B0-0x801545B0 (label
   `D_801545B0`), audio 0x801545B0-0x801565B0 (`D_801565B0`), event 0x801565B0-0x801585B0
-  (`D_801585B0`). So sched's `.bss` most likely starts at 0x801525B0 (pause's last label is
+  (`gRdpFifoBuffer`). So sched's `.bss` most likely starts at 0x801525B0 (pause's last label is
   `D_801525A4`, 4 bytes), i.e. the `pause` bss piece currently swallows the graphics stack, and
-  sched's piece ends at 0x801585B0 (correct). `D_801585B0` itself correctly belongs to
+  sched's piece ends at 0x801585B0 (correct). `gRdpFifoBuffer` itself correctly belongs to
   `tu_7A5D0` (RDP output buffer, 0x20000, `OSTask.output_buff`..`output_buff_size`), which
   coincides with the event stack's top. Rows to consider: a `D_801525B0` bss row
   (tu `src/game/sched`, size 0x2000, graphics stack); sizes 0x2000 for `D_801545B0`

@@ -2,7 +2,7 @@
 #include "src/game/memory.h"
 #include "src/game/resource.h"
 #include "src/game/tu_0A450.h"
-#include "src/game/tu_19450.h"
+#include "src/game/main.h"
 #include "src/game/heap.h"
 
 extern s32 D_800A86C0;
@@ -43,14 +43,14 @@ void func_80011120(void) {
     D_800CC1E0[1] = malloc(size);
     D_800CC1D0[1] = D_800CC1E0[1] + size - 1000;
     D_800CC1D0[0] = D_800CC1E0[0] + size - 1000;
-    func_8001AEA0();
+    Resource_Init();
 }
 
 /* Per-frame reset; the vertex stack starts at 0 or at 0x200 (double buffer). */
 void func_800111A8(s32 arg0) {
     D_800A86C0 = -1;
     if (rot_num >= 0x140) {
-        func_8001A3FC("rot_num overflow: %d\n", rot_num);
+        DebugPrintf("rot_num overflow: %d\n", rot_num);
     }
     rot_num = 0;
     if (arg0) {

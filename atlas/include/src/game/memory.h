@@ -3,6 +3,8 @@
 
 #include "ultra64.h"
 
+extern s32 D_800A86E0; /* texture generation mode set by RenderState_Set (1, else 0) */
+
 /* Dynamic vertex stack: per-frame vertices, at most 0x400. */
 extern s32 D_800C81C8;  /* top (next free index) */
 extern Vtx D_800C81D0[0x400];

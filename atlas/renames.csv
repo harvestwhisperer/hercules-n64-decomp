@@ -589,3 +589,117 @@ date,old,new,reason
 2026-11-27,D_8013BF08,gMusicPtrBank,pointer bank of the music bank
 2026-11-27,src/game/tu_1D580,src/game/heap,"the TU is the game heap allocator (first-fit, tagged blocks; ""OUT OF MEMORY !!!"")"
 2026-11-27,src/game/tu_18AA0,src/game/object,"the TU is the game object pool (""find_hole:no more OBJECTS"")"
+2026-11-27,Worker_Init,Rumble_Init,rumble-pak pulse thread: its only effect is motor on/off (func_8001D48C/func_8001D544)
+2026-11-27,Worker_SendCmd,Rumble_SendCmd,posts commands to the rumble thread
+2026-11-27,Worker_ThreadMain,Rumble_ThreadMain,pulse loop on a 25 ms timer
+2026-11-27,func_8001D48C,Rumble_MotorOn,sends start=1 to the motor queue (osMotorStart side)
+2026-11-27,func_8001D544,Rumble_MotorOff,sends start=0 to the motor queue (osMotorStop side)
+2026-11-27,D_800B4B48,gRumblePulseTimes,s32[2][10] off/on ticks per strength
+2026-11-27,D_80145DE8,gRumbleQueue,message queue of the rumble thread
+2026-11-27,func_80023040,TexState_Reset,resets the cached RDP texture state to defaults
+2026-11-27,func_80023138,TexState_Set,emits texture-state commands only for fields that change
+2026-11-27,D_800B4400,gTexState,the cached texture state (s32[16])
+2026-11-27,func_80024EE0,LoadSpriteTex32,32x32 texture load by depth for Draw3DSprite
+2026-11-27,func_80025910,AngleApproach,moves an angle 1/steps of the way to a target
+2026-11-27,func_800259AC,Obj_ApplyVelocity,adds vel * dt / 100 to the object position
+2026-11-27,func_80025A0C,Obj_ApplyAccel,adds accel * dt / 100 to vel
+2026-11-27,func_80025AB4,Obj_SetForwardSpeed,velocity from speed and heading (sins/coss)
+2026-11-27,func_80025B14,Obj_TickTimer,unk_20 -= dt; returns whether it ran out
+2026-11-27,func_80025B68,WorldToScreen,"camera-relative point, view rotation, projection to 320x240"
+2026-11-27,func_8002FA68,Vec3_Distance,square root of the squared difference
+2026-11-27,func_8001CF90,Rsc_Swap32,in-place 32-bit byte swap of the little-endian archive index
+2026-11-27,func_8001CFD0,Rsc_Swap16,16-bit counterpart (no callers)
+2026-11-27,func_8001CFF0,Rsc_LoadIndex,""".RSC"" string; reads the archive index at CART(rsc_ROM_START)"
+2026-11-27,func_8001D11C,Rsc_RawRead,osPiRawReadIo word loop (no callers)
+2026-11-27,func_8001D190,Rsc_Read,DMA and uncompress of archive entry id
+2026-11-27,func_8001D264,Rsc_GetSize,returns index[id].size
+2026-11-27,D_800ADFF0,sRscIndexLoaded,set once the index is loaded
+2026-11-27,D_80101190,sRscCount,number of archive entries
+2026-11-27,D_80101194,sRscIndex,the swapped archive index
+2026-11-27,func_80016A20,RenderState_Apply,emits the render-state struct as GBI commands
+2026-11-27,func_80016B0C,RenderState_Pack,packs 8 options into a mode word
+2026-11-27,func_80016B58,RenderState_Set,decodes a mode word into combine/render/geometry state
+2026-11-27,func_80017098,RenderState_SetPrimDepth,G_SETPRIMDEPTH and G_ZS_PRIM
+2026-11-27,func_800170E0,RenderState_ClearPrimDepth,back to G_ZS_PIXEL
+2026-11-27,D_800A8798,gCombineModes,G_SETCOMBINE table
+2026-11-27,D_800A87D0,gCombineModesFog,"G_SETCOMBINE table, 2-cycle fog"
+2026-11-27,D_800A8820,gRenderModes,G_RM_* table
+2026-11-27,D_800A8848,gRenderModesFog,"G_RM_* table, 2-cycle fog"
+2026-11-27,func_8001ABA0,ModelSlots_Clear,clears the model slot tables
+2026-11-27,func_8001AC64,Resource_GetSka,data of a ska slot
+2026-11-27,func_8001AC94,Resource_Read,"size, malloc and archive read of a resource"
+2026-11-27,func_8001ACF4,Resource_SetLoaded,fills the resource table entry (called by Rsc_Read)
+2026-11-27,func_8001AD34,Resource_Free,frees one resource table entry
+2026-11-27,func_8001AD8C,SetAllocTag,writes gAllocTag
+2026-11-27,func_8001AD9C,GetAllocTag,reads gAllocTag
+2026-11-27,func_8001ADAC,Resource_FreeTag,"frees entries with the tag, then Heap_FreeTag"
+2026-11-27,func_8001AE34,Resource_FreeAll,frees every entry
+2026-11-27,func_8001AEA0,Resource_Init,zeroes the resource table
+2026-11-27,func_8001AF34,Resource_GetLoaded,data of a loaded resource or NULL
+2026-11-27,func_8001AFC0,Resource_GetSize,size of a loaded resource
+2026-11-27,func_8001AFF8,ModelSlot_GetDL,display list of a model slot
+2026-11-27,func_8001B4E4,Sector_Translate,"""Sector out of range"""
+2026-11-27,func_8001B5A4,Sector_Load,"""Sector[%d] pt %d not found!"""
+2026-11-27,D_800FA8F0,gResources,resource table indexed by resource ID
+2026-11-27,D_800F9F50,gModelSlotRsc,resource ID per model slot
+2026-11-27,D_800F8BE0,gModelSlotDL,display list per model slot
+2026-11-27,D_800F789C,gTexBank,TexBank_Set / TexBank_Get
+2026-11-27,D_800F9590,gTexBankBytes,sum of texture bank sizes
+2026-11-27,D_800F95A0,gModelBytes,sum of kept model buffer sizes
+2026-11-27,D_800AC6F8,gSkaSlots,ska slot table
+2026-11-27,D_800BD6C8,gSectors,sector table
+2026-11-27,D_800BD344,gSectorMax,last valid sector index
+2026-11-27,func_80046A30,Braxis_Create,creates the Braxis boss object (type 0x13); actor_spawn keeps it in gBraxis
+2026-11-27,func_80046BB0,Braxis_Defeated,its own string DLSTR04_BRAXIS_DEFEATED; death animation
+2026-11-27,func_80046D30,Braxis_Hurt,hurt animation and cry
+2026-11-27,func_80046E48,Braxis_Update,the boss's per-frame state machine
+2026-11-27,D_800BDAC8,gBraxis,holds Braxis_Create's object
+2026-11-27,func_80062560,PushBlock_Update,push slide with friction and scrape sounds
+2026-11-27,func_8002FBDC,PushBlock_Init,sets object type 0x23 and PushBlock_Update
+2026-11-27,func_80065880,Trigger_Update,tests the event triggers and starts their dialog
+2026-11-27,func_80065D98,Trigger_Add,appends a trigger and returns its index
+2026-11-27,D_80151800,gTriggerCount,number of triggers
+2026-11-27,D_80151878,gTriggers,trigger table (25 entries)
+2026-11-27,func_80026B50,Fade_Start,sets the fade state by kind
+2026-11-27,func_80026DB8,Fade_ResetDissolve,"dissolve command 3, state 0"
+2026-11-27,func_80026E10,Fade_DrawBlack,black fill rectangle with alpha = fade level
+2026-11-27,func_80026EE4,Fade_Stop,"level 0, state 0"
+2026-11-27,func_80026EFC,Fade_Update,per-frame fade state machine
+2026-11-27,func_800271D4,Fade_DrawEmblem,"draws the 64x64 ""H"" emblem"
+2026-11-27,D_80145E40,gFadeLevel,alpha of every fade draw
+2026-11-27,D_800B4BCC,sFadeEmblemAngle,"emblem rotation, fade only"
+2026-11-27,D_800BDE54,gFogEnabled,fog commands only when 1
+2026-11-27,D_800BD2DC,gFogNear,gSPFogPosition min
+2026-11-27,D_800BDE5C,gFogR,gDPSetFogColor red
+2026-11-27,D_800BDE14,gFogG,gDPSetFogColor green
+2026-11-27,D_800BDE0C,gFogB,gDPSetFogColor blue
+2026-11-27,func_80079A14,Gfx_InitClient,scAddClient + scGetGfxTaskQ
+2026-11-27,func_80079A88,Gfx_WaitFrame,"waits for swap-task-done, then a retrace"
+2026-11-27,func_80079B18,Gfx_SendTask,builds and sends the M_GFXTASK
+2026-11-27,D_801585B0,gRdpFifoBuffer,"output_buff of the graphics task, 0x20000 bytes"
+2026-11-27,D_800F0A18,gDramStack,dram_stack of the graphics task
+2026-11-27,D_800F0E50,gYieldBuffer,yield_data_ptr of the graphics task
+2026-11-27,D_800B8140,gGfxUcodes,"{text, data} table, F3DEX2 fifo"
+2026-11-27,D_80178668,gGfxClientQ,client and task-done message queue
+2026-11-27,D_80178620,gGfxTaskQ,scGetGfxTaskQ result
+2026-11-27,D_pal_80178CA0,gPreNmi,set by prenmi_proc after osViBlack; PAL stops sending tasks
+2026-11-27,func_80018F80,Mempak_RunCommand,"dispatches mempak commands; its own error string ""bad mempak command id"""
+2026-11-27,func_80018C98,Game_Update,runs one game frame from mainproc's loop
+2026-11-27,func_800190BC,Checkpoint_Restore,restores the 0x520-byte checkpoint block
+2026-11-27,func_80019910,Frame_Advance,frame timing step
+2026-11-27,func_80019B0C,SetClearColor,sets the framebuffer clear colour
+2026-11-27,func_80019B2C,Gfx_BeginFrame,starts the frame's display list
+2026-11-27,func_8001A0F8,Gfx_EndFrame,ends the display list and sends the graphics task
+2026-11-27,func_8001A340,Time_ElapsedMs,elapsed time in milliseconds
+2026-11-27,func_8001A3FC,DebugPrintf,printf-style debug output
+2026-11-27,func_8001AAC0,ScreenShake,starts a screen shake
+2026-11-27,D_800F1A80,gDisplayListHead,display list write pointer
+2026-11-27,D_800F1E70,gFramebuffers,the two framebuffers
+2026-11-27,D_800A9548,gFramebufferIndex,framebuffer of the next graphics task
+2026-11-27,D_800A9540,gDisplayListIndex,display list buffer index (0 or 1)
+2026-11-27,D_800A9558,gDeltaTime,"frame time in seconds, clamped"
+2026-11-27,src/game/tu_26130,src/game/rumble,the TU is the rumble-pak pulse thread
+2026-11-27,src/game/tu_1DB90,src/game/rsc,the TU is the .RSC archive reader
+2026-11-27,src/game/tu_17620,src/game/renderstate,the TU is the render-state API (packed mode word to GBI state)
+2026-11-27,src/game/tu_5E9E0,src/game/mtxf,the TU is exactly the five mtxf_* functions
+2026-11-27,src/game/tu_19450,src/game/main,"boot, idle/main/pre-NMI threads and the main loop"

@@ -77,13 +77,30 @@ Reproduce with `tools/version_map.py pal` (`research/version_map/us_pal.tsv`) an
 - Changed (22): boot path `boot`, `idle`, `prenmi_proc`, `mainproc`;
   `func_8000AA30`, `func_800269B8`, `func_800289F0`, `FrontEnd_Update`, `func_8003A6F4`,
   `func_8003B684`, `func_8005B134`, `Dialog_LoadByName`, `DisplayDialog`, `func_8006580C`,
-  `func_8006F578`; a cluster `func_80076CC8`–`func_80079A88` (7 functions, mostly larger in PAL).
-  Not yet characterized.
-- Immediates only (57): not yet characterized (resource IDs differ after the archive changes).
+  `func_8006F578`; a cluster `func_80076CC8`–`Gfx_WaitFrame` (7 functions, mostly larger in PAL).
+  Characterized so far (written as `#if defined(VERSION_PAL)` in C):
+  - `boot` drops the 16-word read of cart `0xFFB000` and instead calls the delay loop
+    `func_80009850` five times before `osInitialize`; idle thread priority 10 (us 0).
+  - `idle` creates the pre-NMI thread first (priority 127, us 125), then the PI manager and the
+    main thread.
+  - `mainproc` has no region check (us shows a black screen forever on a PAL console): it always
+    uses `OS_VI_PAL_LPN1`, with vStart `0x003B0258` and yScale `0x380` in both fields, stretching
+    the 240-line framebuffer over the PAL picture. PAL's `mainproc` is still asm (`NON_MATCHING`).
+  - `prenmi_proc` restores the VI mode and blanks the screen first, sets `gPreNmi`, stops the
+    rumble motors, mutes effects and stops the song once (us: three times each), and ends with
+    `__osSpSetPc(0)`.
+  - `Gfx_WaitFrame` spins forever on the scheduler's pre-NMI message, and after each wait also
+    while `gPreNmi` is set: PAL sends no graphics task once reset is pressed.
+  - `func_800269B8` also clears `D_pal_800BE008`, a PAL-only dialog flag in `tu_0A450`'s `.bss`
+    that PAL's `Dialog_LoadByName`, `DisplayDialog` and `func_8000AA30` set and read.
+- Immediates only (57): mostly resource IDs that moved with the archive changes. Characterized:
+  `Fade_Start` and `Fade_ResetDissolve` (dissolve pattern and TLUT `0x68C`/`0x68B` → `0x66D`/`0x66C`),
+  `Fade_DrawEmblem` ("H" emblem `0x5D1` → `0x5B2`); the resources are identical, PAL's archive is
+  0x1F entries shorter before them.
 - Link order: libultra `spsetpc.o` sits before `sptask.o` (us: after `spsetstat.o`).
 - Data: PAL-only strings `D_pal_800018EC`/`D_pal_80001908` (lockout message), jump tables and
   floats of the changed `0x80076CC8` cluster (`jtbl_pal_800068E8`…), bss `D_pal_800BD5E0`,
-  `D_pal_800BD5E4`, `D_pal_800BE008`, `D_pal_80178CA0` (0x21C0 bytes). Section shifts: `.rodata`
+  `D_pal_800BD5E4`, `D_pal_800BE008`, `gPreNmi` (0x21C0 bytes). Section shifts: `.rodata`
   +0 → +0x30 (from us `0x800018F0`, the lockout strings) → +0x80; `.data` +0x620; `.bss` +0x620,
   +0x628 between us `0x800BCFC0` and `0x800C81C0`.
 - Resource archive: 2,165 resources vs 2,197; 1,977 identical in order, 108 replaced,

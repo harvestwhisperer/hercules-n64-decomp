@@ -1,7 +1,7 @@
 #include "common.h"
 #include "ultra64.h"
 #include "src/game/quat.h"
-#include "src/game/tu_19450.h"
+#include "src/game/main.h"
 #include "src/game/tu_1C7E0.h"
 
 /* Builds a quaternion from three binary angles; `order` (0..2) picks the rotation order. */
@@ -43,7 +43,7 @@ void eulertoquat(s32 x, s32 y, s32 z, f32 q[4], s32 order) {
             q[3] = cx * cy * sz + sx * sy * cz;
             break;
         default:
-            func_8001A3FC("bad eulertoquat() type\n");
+            DebugPrintf("bad eulertoquat() type\n");
             break;
     }
 }
@@ -101,7 +101,7 @@ void quatmul(f32 a[4], f32 b[4], f32 out[4]) {
  * prints an error and returns 0 outside [-1, 1]. */
 f32 arccos(f32 x) {
     if (x < -1.0 || x > 1.0) {
-        func_8001A3FC("arccos parm out of range!\n");
+        DebugPrintf("arccos parm out of range!\n");
         return 0.0f;
     }
     if (x == 1.0) {

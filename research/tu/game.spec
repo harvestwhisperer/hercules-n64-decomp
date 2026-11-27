@@ -10,14 +10,14 @@ src/game/tu_13540 func_80012940 candidate pad holds MATRIX.c __FILE__ users (fun
 src/game/object func_80017EA0 candidate pad
 src/game/resource func_8001ABA0 candidate pad holds RESOURCE.c __FILE__ user (func_8001AF54)
 src/game/heap func_8001C980 candidate pad
-src/game/tu_1DB90 func_8001CF90 candidate pad
+src/game/rsc func_8001CF90 candidate pad
 src/game/string func_8001E7B0 candidate pad
 src/game/tu_1FCA0 func_8001F0A0 candidate pad
 src/game/tu_23C40 func_80023040 candidate pad
 src/game/sprintf func_80023480 candidate pad
 src/game/audio func_80023670 candidate pad
 src/game/tu_25AE0 func_80024EE0 candidate pad
-src/game/tu_26130 func_80025530 candidate pad
+src/game/rumble func_80025530 candidate pad
 src/game/tu_26510 func_80025910 candidate pad
 src/game/tu_27150 func_80026550 candidate pad
 src/game/tu_272F0 func_800266F0 candidate pad
@@ -34,7 +34,7 @@ src/game/tu_4A0E0 func_800494E0 candidate pad
 src/game/tu_525B0 func_800519B0 candidate pad
 src/game/tu_54760 func_80053B60 candidate pad
 src/game/tu_56610 func_80055A10 candidate pad
-src/game/tu_5E9E0 func_8005DDE0 candidate pad
+src/game/mtxf func_8005DDE0 candidate pad
 src/game/mojo func_8005E390 candidate pad
 src/game/tu_63160 func_80062560 candidate pad
 src/game/quat func_80062A90 candidate pad

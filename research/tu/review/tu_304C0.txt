@@ -3,9 +3,9 @@
 START | func_8002F8C0 | 8002F8C0 | 0xCC | - | func_800310FC func_80031238 func_80031380 func_80031474 func_80031AB0 func_80032FB8 func_80033938 func_80033A1C func_800349A0 | ares:3 braxis:1 minotaur:2 npc:11 tu_0A450:4 tu_3E260:1 tu_46700:1 tu_4A0E0:3 tu_525B0:2 tu_54760:2 tu_56610:9 tu_66480:1 tu_66C50:2 tu_6BA50:3 tu_72FD0:4 tu_7A8B0:2 tu_84A90:2 tu_85C10:2 | - | sqrtf | 0 | -
 no | func_8002F98C | 8002F98C | 0x64 | - | - | npc:1 tu_66480:1 | - | sqrtf | 0 | -
 open ro ok | func_8002F9F0 | 8002F9F0 | 0x78 | - | func_80034D7C | tu_66480:1 | - | sqrtf | 0 | -
-no | func_8002FA68 | 8002FA68 | 0x6C | - | - | camera:2 tu_0A450:3 tu_1FCA0:1 tu_26510:1 tu_56610:2 tu_66C50:1 tu_6BA50:1 tu_72FD0:1 tu_7A8B0:7 | - | sqrtf | 0 | -
+no | Vec3_Distance | 8002FA68 | 0x6C | - | - | camera:2 tu_0A450:3 tu_1FCA0:1 tu_26510:1 tu_56610:2 tu_66C50:1 tu_6BA50:1 tu_72FD0:1 tu_7A8B0:7 | - | sqrtf | 0 | -
 no | func_8002FAD4 | 8002FAD4 | 0x108 | - | func_80031AB0 func_80033938 func_800349A0 | ares:1 minotaur:1 npc:2 tu_4A0E0:1 tu_525B0:1 tu_54760:1 tu_56610:1 tu_84A90:1 tu_85C10:1 | func_8003541C | collision tu_0A450 | 0 | -
-no | func_8002FBDC | 8002FBDC | 0x50 | - | - | level:1 mojo:1 | - | tu_63160 | 2 | -
+no | PushBlock_Init | 8002FBDC | 0x50 | - | - | level:1 mojo:1 | - | tu_63160 | 2 | -
 no | func_8002FC2C | 8002FC2C | 0x60 | - | - | mojo:1 | func_80035330 | - | 3 | -
 no | func_8002FC8C | 8002FC8C | 0x720 | - | func_80030824 | - | func_8003541C | audio collision tu_0A450 tu_18AA0 tu_1C7E0 tu_3E260 tu_7A8B0 | 15 | -
 no | func_800303AC | 800303AC | 0xBC | - | - | tu_46700:1 tu_6BA50:1 | func_80030824 | ares tu_3E260 | 2 | -

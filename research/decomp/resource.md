@@ -1,0 +1,161 @@
+# src/game/resource — resource table, model/ska slots, sectors, texture bank (RESOURCE.c)
+
+## Summary
+
+`D:/Dev/Hercules/RESOURCE.c` (`__FILE__` in `rsc_get_data`, line 331). The TU keeps the table of
+loaded resources (resource ID = archive entry index, `docs/resources.md`), the allocation tag used
+by the heap, the model slots (RSP models converted to display lists), the animation (ska) slots,
+the level texture bank, and loads level sectors from `#` models.
+
+- Resource table `gResources`: 0x8B6 × `Unk_800FA8F0 {void *data; s32 size; s32 tag}`, indexed by
+  resource ID. Filled by `Resource_SetLoaded` (called from `Rsc_Read`, the archive reader in
+  `src/game/rsc`, after inflating), so `Resource_Read` (size via `Rsc_GetSize`, `malloc`,
+  `Rsc_Read`) need not store anything itself. `tag` = `gAllocTag` at load time;
+  `Resource_FreeTag(tag)` frees the resources with that tag and then `Heap_FreeTag(tag)`.
+- Allocation tag `gAllocTag` (`.data`): set by `SetAllocTag` (27 callers: level/dialog/front-end
+  setup), read by `GetAllocTag`; `Heap_Alloc` stores it in each block header.
+- Model slots (0x267): `gModelSlotRsc[slot]` resource ID, `gModelSlotDL[slot]` display list (`Gfx *`,
+  right after the model file in the same heap block; `ModelSlot_GetDL` returns it and callers store it
+  at object `+0x17C`), and per-slot data copied when a slot is instanced: `D_800F95B0`,
+  `D_800F4BE8[3]`, `D_800F2F10[3]`, `D_800F8240`, `D_800F6F00`, `D_800F78A0` (set by the converters
+  `func_80040184`/`func_800411C0` in `src/game/tu_3E260`; `D_800F78A0[slot]` sizes the two optional
+  buffers `D_800F8240` (4 bytes each) and `D_800F6F00` (8 bytes each) filled by `func_8005C804`).
+  Loading a resource that is already loaded copies the slot that holds it ("Instancing failed on
+  file: %d" if none does). A fresh load mallocs `size + extra` (`extra` = `0x1C00`, or
+  `(size/1024 + 5) KB` for files of 2 KB and more), converts the command stream into a display list
+  placed after the 64-byte-aligned file ("RSP decode exceeds available memory" if it overruns
+  `extra`), and shrinks the block (`Heap_Shrink`); `gModelBytes` accumulates the bytes kept.
+  `func_8001B068` additionally moves the display list down over the (no longer needed) command
+  stream and can reserve the `D_800F8240`/`D_800F6F00` buffers.
+- Ska slots `gSkaSlots[slot]` (16 bytes each, 380 slots in `.data` up to `0x800ADEB8`): word 0 =
+  ska resource ID, word 3 = `Resource_LoadSka`'s third argument.
+- Texture bank: `TexBank_Set(id)` keeps `rsc_get_data(id)` in `gTexBank` and adds the resource size
+  to `gTexBankBytes`; `TexBank_Get(i)` = bank + (word `i+1` rounded down to 4) — the bank starts with a
+  table of byte offsets.
+- Sectors (`gSectors`, 24 bytes each, in `src/game/tu_0A450`'s `.bss`; `gSectorMax` is the last valid
+  index, bound `gSectorMax + 1`): `Sector_Load(sector, id, arg)` loads a `#` model, checks version
+  `0x103` ("wrong rsp vers. Need:%d Is:%d"), relocates the header offsets, and builds a closed
+  polygon of `(x, z)` points: point `i` is the vertex whose color byte 0 (`Vtx.cn[0]`) is `i`
+  ("Sector[%d] pt %d not found!"); point 0's `cn[1]`/`cn[2]` give the sector number (`+0x00`, 999
+  until set) and `+0x0C`, point 1's `cn[1]` gives `+0x10` (-1 when 0). `Sector_Translate` translates
+  a sector's points ("Sector out of range:%d"). Both are called only from `Mojo_LoadLevel`.
+- `D_800ADEB8` (`.data`, 8 bytes, zero): read as `[i][0]` (resource ID → `rsc_get_data`,
+  `func_8001B038`) and `[i][1] & 7` (`func_8001AFE0`) with a variable index by `func_8001176C`,
+  `func_80011B6C`, `func_80012080`; the next word is already `gAllocTag`, so only index 0 lies in this
+  table. Purpose unknown.
+- `.rodata`: `"NULL guid(%d) %s %d"`, `"D:/Dev/Hercules/RESOURCE.c"` (rsc_get_data);
+  `D_800012C0` `"Instancing failed on file: %d"` and `D_800012E0` `"RSP decode exceeds available
+  memory"` (both shared by `func_8001B068`/`func_8001B828`, now named `static const char[]` in C);
+  `"Sector out of range:%d\n"` (`Sector_Translate`); `"wrong rsp vers..."`, `"Sector[%d] pt %d not
+  found!\n"` and 4 bytes of zero padding (`Sector_Load`'s asm).
+
+## Functions (ROM order)
+
+| Function | What | Callers | Status | Proposed name |
+|---|---|---|---|---|
+| `ModelSlots_Clear` | `memset` 0 of `gModelSlotDL` and `gModelSlotRsc` (0x99C bytes each) | `func_8001AA30` | matching | `ModelSlots_Clear` (tentative) |
+| `Resource_LoadModel` | `func_8001B828(slot, id, 0, 0, 1)`, returns 1 | 12 (actor/level loaders) | matching | (keep) |
+| `Resource_LoadSka` | ska slot = `Resource_Load(id)`, word 3 = arg2; returns 1 | 13 | matching | (keep) |
+| `Resource_GetSka` | `rsc_get_data` of a ska slot | 7 in `src/game/tu_3E260` (`func_8003FCD4`…`func_800400D8`) | matching | `Resource_GetSka` (tentative) |
+| `Resource_Read` | size, `malloc`, read+inflate (`Rsc_Read`), returns data and size | `Resource_Load` | matching | `Resource_Read` (tentative) |
+| `Resource_SetLoaded` | stores data/size/`gAllocTag` in the resource table | `Rsc_Read` | matching | `Resource_SetLoaded` (tentative) |
+| `Resource_Free` | frees one resource, clears data and tag | `DisplayDialog`, `StoryPicture_Update`, 3 more | matching | `Resource_Free` (tentative) |
+| `SetAllocTag` | `gAllocTag = tag` | 27 | matching | `SetAllocTag` (tentative) |
+| `GetAllocTag` | returns `gAllocTag` | 9 | matching | `GetAllocTag` (tentative) |
+| `Resource_FreeTag` | frees every resource with `tag`, then `Heap_FreeTag(tag)` | 20 | matching | `Resource_FreeTag` (tentative) |
+| `Resource_FreeAll` | frees every resource | `func_8001A9F0` | matching | `Resource_FreeAll` (tentative) |
+| `Resource_Init` | zeroes the resource table | `func_80011120` (MEMORY.c init) | matching | `Resource_Init` (tentative) |
+| `Resource_Load` | loads unless loaded; returns `id` | 26 | matching | (keep) |
+| `Resource_GetLoaded` | data pointer of a resource or NULL (used as "is loaded") | `func_8001B068`, `func_8001B828` | matching | `Resource_GetLoaded` (tentative) |
+| `rsc_get_data` | data pointer; fatal `NULL guid` if `id < 0` or not loaded | many | matching | `Resource_GetData` (named: RESOURCE.c string) — optional |
+| `Resource_GetSize` | size of a resource | `TexBank_Set` | matching | `Resource_GetSize` (tentative) |
+| `func_8001AFE0` | `D_800ADEB8[i][1] & 7` | `func_80012080` | matching | — |
+| `ModelSlot_GetDL` | display list of a model slot | `func_8000B8E8`, `func_80026748`, `func_8003F8D4` (store at object `+0x17C`) | matching | `ModelSlot_GetDL` (tentative) |
+| `func_8001B010` | empty | `func_8000F0D8` | matching | — |
+| `func_8001B018` | `func_8001B828(slot, id, a2, a3, 0)` | 16 | matching | — |
+| `func_8001B038` | `rsc_get_data(D_800ADEB8[i][0])` | `func_8001176C`, `func_80011B6C`, `func_80012080` | matching | — |
+| `func_8001B068` | model slot load with display-list compaction and optional `D_800F8240`/`D_800F6F00` buffers (6th arg) | `Mojo_LoadLevel`, `func_800099A8`, `func_8000D298`, `func_80045B00` | NON_MATCHING: the `gModelSlotDL[slot] = model + size` value is in `$v0` instead of `$a2` (4 insns) | — |
+| `Sector_Translate` | translates sector points by (dx, dz) | `Mojo_LoadLevel` | matching | `Sector_Translate` (tentative) |
+| `Sector_Load` | loads a sector polygon from a `#` model | `Mojo_LoadLevel` | NON_MATCHING: inner loop keeps the vertex pointer in one register where the ROM keeps a copy (`v1 = a1`) and increments at the loop end | `Sector_Load` (tentative) |
+| `func_8001B828` | model slot load (convert, shrink); returns early if the slot already holds `id` | `Resource_LoadModel`, `func_8001B018` | NON_MATCHING: same register difference as `func_8001B068` (4 insns) | — |
+| `TexBank_Set` | current texture bank = resource data; adds its size to `gTexBankBytes` | `Mojo_LoadLevel` | matching | (keep) |
+| `TexBank_Get` | entry `i` of the bank | `func_80040184`, `func_800411C0` | matching | (keep) |
+
+27 functions: 24 matching, 3 NON_MATCHING (C kept under `#ifdef NON_MATCHING`). All four versions
+build OK; no function of this TU differs between versions (`research/version_map/us_*.tsv`: all
+`same`), so no `#if` and no `docs/version_diffs.md` line.
+
+## Proposed renames
+
+| old | new | status | evidence |
+|---|---|---|---|
+| `ModelSlots_Clear` | `ModelSlots_Clear` | tentative | clears the model slot ID and display-list tables |
+| `Resource_GetSka` | `Resource_GetSka` | tentative | `rsc_get_data` of the ska slot set by `Resource_LoadSka` |
+| `Resource_Read` | `Resource_Read` | tentative | size + malloc + archive read |
+| `Resource_SetLoaded` | `Resource_SetLoaded` | tentative | fills the table entry, called by the archive reader |
+| `Resource_Free` | `Resource_Free` | tentative | frees one entry |
+| `SetAllocTag` | `SetAllocTag` | tentative | writes `gAllocTag` |
+| `GetAllocTag` | `GetAllocTag` | tentative | reads `gAllocTag` |
+| `Resource_FreeTag` | `Resource_FreeTag` | tentative | frees entries with the tag + `Heap_FreeTag` |
+| `Resource_FreeAll` | `Resource_FreeAll` | tentative | frees every entry |
+| `Resource_Init` | `Resource_Init` | tentative | zeroes the table at memory init |
+| `Resource_GetLoaded` | `Resource_GetLoaded` | tentative | data or NULL, used as a loaded test |
+| `Resource_GetSize` | `Resource_GetSize` | tentative | returns the entry size |
+| `ModelSlot_GetDL` | `ModelSlot_GetDL` | tentative | returns `gModelSlotDL[slot]`, stored at object `+0x17C` |
+| `Sector_Translate` | `Sector_Translate` | tentative | "Sector out of range" + adds dx/dz to every point |
+| `Sector_Load` | `Sector_Load` | tentative | "Sector[%d] pt %d not found!" |
+| `gResources` | `gResources` | tentative | resource table |
+| `gModelSlotRsc` | `gModelSlotRsc` | tentative | resource ID per model slot |
+| `gModelSlotDL` | `gModelSlotDL` | tentative | display list per model slot |
+| `gTexBank` | `gTexBank` | tentative | `TexBank_Set`/`TexBank_Get` |
+| `gTexBankBytes` | `gTexBankBytes` | tentative | sum of texture bank sizes |
+| `gModelBytes` | `gModelBytes` | tentative | sum of kept model buffer sizes |
+| `gSkaSlots` | `gSkaSlots` | tentative | ska slot table |
+| `gSectors` | `gSectors` | tentative | sector table (also used by `ObjectisInSector`) |
+| `gSectorMax` | `gSectorMax` | tentative | last valid sector index |
+
+The `D_800FA8F4`/`D_800FA8F8`, `D_800AC704`, `D_800ADEBC`, `D_800F2F14`/`F18`,
+`D_800F4BEC`/`F0`, `D_800BD6CC`…`D_800BD6DC` labels are fields of the arrays above (other
+`INCLUDE_ASM` code still references some of them by label).
+
+## Proposed atlas changes
+
+- New types added to `types/unknown.h`: `Unk_800FA8F0` (resource table entry, 0xC), `Unk_800BD6C8`
+  (sector, 0x18), `Unk_8001B5A4` (RSP model header, 0x28, from `docs/resources.md`; descriptive names
+  could be `RscEntry`, `Sector`, `RspModel` once accepted).
+- `tu_0A450.h`: added `extern s32 gSectorMax;` and `extern Unk_800BD6C8 gSectors[];`.
+- Sizes: `gResources` 0x6888 (0x8B6 × 0xC); `gModelSlotRsc`, `gModelSlotDL`, `D_800F95B0`, `D_800F8240`,
+  `D_800F6F00`, `D_800F78A0` 0x99C (0x267 × 4); `D_800F2F10` 0x1CD4 and `D_800F4BE8` 0x1CD4
+  (0x267 × 12); `gSkaSlots` 0x17C0 (380 × 16); `gSectors` element 0x18.
+- `Object` (`types/object.h`): `+0x17C` holds the model display list from `ModelSlot_GetDL`
+  (`Gfx *`), if that range is still a pad.
+
+## Other headers touched
+
+- `atlas/include/src/game/rsc.h` (new here): `Rsc_Read(s32 id, void *dst)`,
+  `Rsc_GetSize(s32 id)` (the rest of that TU's prototypes were added with it).
+- `atlas/include/src/game/tu_3E260.h` (new): `u8 *func_80040184(s32 slot, Unk_8001B5A4 *model, u8 *dl)`,
+  `u8 *func_800411C0(s32 slot, Unk_8001B5A4 *model)`.
+- `atlas/include/src/game/geometry.h` (new): `void func_8005C804(Unk_8001B5A4 *model, u8 *, u8 *)`.
+
+## Toolchain / matching notes
+
+- A string literal in a C function that follows `INCLUDE_ASM` landed in `.text`: cc1n64 believed it
+  was still in `.rodata` (last output: the `static const char[]` strings) while the inline asm had
+  switched to `.text`, so it emitted no section change. Fixed by placing the static strings before a
+  C function (`Resource_GetSize`), so the compiler's section state is `.text` when `INCLUDE_ASM`
+  follows. Worth a line in `docs/compiler.md`: after a file-scope `static const` definition, the
+  next thing should be a C function, not `INCLUDE_ASM`.
+- `func_8001B068`/`func_8001B828`: unused 0x20-byte locals (`u8 unused[0x20]`) reproduce the 0x58
+  frames; `from = -1` goes inside the "already loaded" branch; `Heap_Shrink(model, end - model)` with
+  the size re-derived for the counter; the mode dispatch is a `switch` (`case 0: case 1: default:` /
+  `case 2:`), which gives the ROM's `bltz`/`slti`/`beq` tree. Remaining: the stored
+  `model + size` goes to `$v0` instead of `$a2` (tried a local, casts, a reused parameter, arm
+  order).
+- `Sector_Load`: `count = vtxCount + 1` with both loops bounded by `count - 1` (CSE reduces the
+  guards to `vtxCount`, as in the ROM); relocation order textures, commands, vertices, nodes;
+  `case 1` before `case 0`; `!= 0` test for the `-1` default (this keeps `-1` in `$fp` and spills
+  `verts`, as in the ROM). Remaining: the ROM inner loop has the vertex pointer in `$a1` and a copy
+  in `$v1`, incremented at the end; `vtx = p++` gets the copy but increments early, `&verts[j]`
+  gets no copy.
+- `TexBank_Get`: `bank + (bank[i + 1] >> 2)` on an `s32 *` gives the `sra`/`sll` pair.

@@ -8,6 +8,8 @@ INCLUDE_ASM("src/game/tu_66C50", func_800660EC);
 
 INCLUDE_ASM("src/game/tu_66C50", func_80066364);
 
+const char D_80004FC0[] = "DLIOLAS_THRACE";
+
 const char D_80004FD0[] = "DLIOLAS_VINES";
 
 INCLUDE_RODATA("src/game/tu_66C50", D_80004FE0);

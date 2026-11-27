@@ -18,7 +18,7 @@ current level `D_800BCC58` with a special case for level 0x12, and the three act
 `D_80151EF0/8/C`). Called from tu_2E080 (x2). No candidates.
 
 ```
-src/game/tu_63160 func_80062560 candidate pad; single actor-update function
+src/game/tu_63160 PushBlock_Update candidate pad; single actor-update function
 ```
 
 ## src/game/quat
@@ -62,14 +62,14 @@ Names (suggestions; each error string names its function):
 
 ## src/game/tu_66480
 
-Purpose: level event-trigger list. `func_80065D98` appends a trigger (type, params, object,
-callback) to the array at `D_80151878` (stride 0x3C, count `D_80151800`). It is called from 7 TUs,
-including all three level modules. `func_80065880` polls triggers by type (distance to the player,
+Purpose: level event-trigger list. `Trigger_Add` appends a trigger (type, params, object,
+callback) to the array at `gTriggers` (stride 0x3C, count `gTriggerCount`). It is called from 7 TUs,
+including all three level modules. `Trigger_Update` polls triggers by type (distance to the player,
 `D_8014606C` button/interaction flag, …). `func_80065E6C` resets level globals (called from tu_0A450).
 No candidates.
 
 ```
-src/game/tu_66480 func_80065880 candidate pad; level trigger list (add/poll/reset)
+src/game/tu_66480 Trigger_Update candidate pad; level trigger list (add/poll/reset)
 ```
 
 ## src/game/tu_66C50, src/game/tu_6BA50, src/game/tu_72FD0 — three level modules from one template
@@ -205,12 +205,12 @@ create-scheduler. Using the SDK names would claim identity with sched.c. Safer: 
 
 ## src/game/tu_7A5D0
 
-Purpose: graphics-task client of the tu_79F10 scheduler. func_80079A14 creates queue `D_80178668`,
-registers it with scAddClient and caches the task queue via scGetGfxTaskQ. func_80079B18 fills an
-OSTask (rspboot `D_800860D0..D_800861A0`, ucode pairs from the `D_800B8140` table, buffers
-`D_800F0A18`/`D_800F0E50`, framebuffer `D_800F1E70[D_800A9548]`) and sends it; with flag 0x40 it
-flips the framebuffer index. func_80079A88 waits for the done messages. Its .data
-`D_800B8140..D_800B814C` starts 16-aligned. No candidates.
+Purpose: graphics-task client of the tu_79F10 scheduler. Gfx_InitClient creates queue `gGfxClientQ`,
+registers it with scAddClient and caches the task queue via scGetGfxTaskQ. Gfx_SendTask fills an
+OSTask (rspboot `D_800860D0..D_800861A0`, ucode pairs from the `gGfxUcodes` table, buffers
+`gDramStack`/`gYieldBuffer`, framebuffer `gFramebuffers[gFramebufferIndex]`) and sends it; with flag 0x40 it
+flips the framebuffer index. Gfx_WaitFrame waits for the done messages. Its .data
+`gGfxUcodes..D_800B814C` starts 16-aligned. No candidates.
 
 ```
 src/game/tu_7A5D0 func_800799D0 candidate pad; gfx task submit (scheduler client)

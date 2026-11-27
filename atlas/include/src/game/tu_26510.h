@@ -4,7 +4,16 @@
 #include "ultra64.h"
 #include "types/object.h"
 
-s32 func_80025B14(Object *obj);
+/* Object motion and angle helpers, world-to-screen projection. */
+s32 AngleApproach(s32 target, s32 angle, s32 steps);
+s32 WrapAngleS16(s32 angle);
+void Obj_ApplyVelocity(Object *obj);
+void Obj_ApplyAccel(Object *obj);
+void func_80025A6C(Object *obj);
+void Obj_SetForwardSpeed(Object *obj, s32 speed);
+s32 Obj_TickTimer(Object *obj);
 s32 ipow(s32 base, s32 exp);
+void WorldToScreen(f32 *pos, s32 *out);
+f32 func_80025C50(f32 *from, f32 *to, f32 *delta, s32 *angles);
 
 #endif

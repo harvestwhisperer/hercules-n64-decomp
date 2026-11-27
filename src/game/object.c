@@ -4,7 +4,7 @@
 #include "src/game/string.h"
 #include "src/game/tu_0A450.h"
 #include "src/game/object.h"
-#include "src/game/tu_19450.h"
+#include "src/game/main.h"
 
 extern Object *sObjPoolLimit; /* last slot: in-use limit */
 extern Object *sObjPoolLast; /* last slot: high-water cap */
@@ -60,7 +60,7 @@ Object *find_hole(void) {
         if (gObjPoolEnd > sObjPoolLast) {
             gObjPoolEnd = sObjPoolLast;
             gObjCount--;
-            func_8001A3FC("last object used.\n");
+            DebugPrintf("last object used.\n");
         }
         gObjPoolEnd->type = 0;
     }

@@ -70,7 +70,7 @@ char *memmove(char *dst, char *src, s32 n) {
 }
 
 /* Returns the end of `dst`. */
-char *memset(char *dst, char c, s32 n) {
+char *memset(char *dst, s32 c, s32 n) {
     s32 i;
 
     for (i = 0; i < n; i++) {

@@ -1,8 +1,8 @@
 # src/game/fade  us 27750-27EE0  6 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
-START | func_80026B50 | 80026B50 | 0x268 | - | - | level:4 save:1 tu_0A450:1 tu_19450:3 | - | audio resource tu_1FCA0 | 0 | -
-no | func_80026DB8 | 80026DB8 | 0x58 | - | - | level:1 | - | resource tu_1FCA0 | 0 | -
-open ro ok | func_80026E10 | 80026E10 | 0xD4 | - | func_80026EFC | - | - | tu_1FCA0 | 0 | -
-no | func_80026EE4 | 80026EE4 | 0x18 | - | - | tu_19450:1 | - | - | 0 | -
-no | func_80026EFC | 80026EFC | 0x2D8 | - | - | tu_19450:1 | func_80026E10 func_800271D4 | tu_13540 tu_1FCA0 | 2 | -
-no | func_800271D4 | 800271D4 | 0x10C | - | func_80026EFC | - | - | cosf resource sinf tu_1FCA0 | 0 | -
+START | Fade_Start | 80026B50 | 0x268 | - | - | level:4 save:1 tu_0A450:1 tu_19450:3 | - | audio resource tu_1FCA0 | 0 | -
+no | Fade_ResetDissolve | 80026DB8 | 0x58 | - | - | level:1 | - | resource tu_1FCA0 | 0 | -
+open ro ok | Fade_DrawBlack | 80026E10 | 0xD4 | - | Fade_Update | - | - | tu_1FCA0 | 0 | -
+no | Fade_Stop | 80026EE4 | 0x18 | - | - | tu_19450:1 | - | - | 0 | -
+no | Fade_Update | 80026EFC | 0x2D8 | - | - | tu_19450:1 | Fade_DrawBlack Fade_DrawEmblem | tu_13540 tu_1FCA0 | 2 | -
+no | Fade_DrawEmblem | 800271D4 | 0x10C | - | Fade_Update | - | - | cosf resource sinf tu_1FCA0 | 0 | -

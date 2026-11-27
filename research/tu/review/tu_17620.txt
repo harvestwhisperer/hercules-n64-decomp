@@ -1,7 +1,7 @@
-# src/game/tu_17620  us 17620-17D20  5 functions
+# src/game/renderstate  us 17620-17D20  5 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
-START | func_80016A20 | 80016A20 | 0xEC | - | func_80016B58 | - | - | - | 0 | -
-no | func_80016B0C | 80016B0C | 0x4C | - | - | ares:1 braxis:1 level:4 minotaur:1 mojo:2 npc:17 tu_0A450:7 tu_13540:3 tu_1FCA0:10 tu_272F0:1 tu_304C0:4 tu_3E260:1 tu_46700:2 tu_4A0E0:1 tu_525B0:1 tu_54760:1 tu_56610:3 tu_66C50:4 tu_6BA50:6 tu_72FD0:4 tu_7A8B0:20 tu_84A90:1 tu_85C10:1 | - | - | 0 | -
-no | func_80016B58 | 80016B58 | 0x540 | - | - | tu_13540:4 tu_1FCA0:10 | func_80016A20 | tu_19450 | 0 | -
-no | func_80017098 | 80017098 | 0x48 | - | - | tu_13540:1 tu_1FCA0:5 | - | - | 0 | -
-open ro ok | func_800170E0 | 800170E0 | 0x40 | - | - | tu_13540:1 tu_1FCA0:5 | - | - | 0 | -
+START | RenderState_Apply | 80016A20 | 0xEC | - | RenderState_Set | - | - | - | 0 | -
+no | RenderState_Pack | 80016B0C | 0x4C | - | - | ares:1 braxis:1 level:4 minotaur:1 mojo:2 npc:17 tu_0A450:7 tu_13540:3 tu_1FCA0:10 tu_272F0:1 tu_304C0:4 tu_3E260:1 tu_46700:2 tu_4A0E0:1 tu_525B0:1 tu_54760:1 tu_56610:3 tu_66C50:4 tu_6BA50:6 tu_72FD0:4 tu_7A8B0:20 tu_84A90:1 tu_85C10:1 | - | - | 0 | -
+no | RenderState_Set | 80016B58 | 0x540 | - | - | tu_13540:4 tu_1FCA0:10 | RenderState_Apply | tu_19450 | 0 | -
+no | RenderState_SetPrimDepth | 80017098 | 0x48 | - | - | tu_13540:1 tu_1FCA0:5 | - | - | 0 | -
+open ro ok | RenderState_ClearPrimDepth | 800170E0 | 0x40 | - | - | tu_13540:1 tu_1FCA0:5 | - | - | 0 | -

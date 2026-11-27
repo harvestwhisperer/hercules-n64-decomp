@@ -1,7 +1,7 @@
 #include "common.h"
 #include "src/game/matrix.h"
 #include "src/game/tu_0A450.h"
-#include "src/game/tu_19450.h"
+#include "src/game/main.h"
 #include "src/game/tu_1C7E0.h"
 #include "src/game/vecmath.h"
 
@@ -14,7 +14,7 @@ void func_80017120(void) {
 
 /* Loads an identity matrix. */
 s32 func_80017128(void) {
-    s16 *p = (s16 *)&D_800BDEA8[rot_num][D_800A9540];
+    s16 *p = (s16 *)&D_800BDEA8[rot_num][gDisplayListIndex];
 
     p[0] = 1; p[1] = 0; p[2] = 0; p[3] = 0;
     p[4] = 0; p[5] = 1; p[6] = 0; p[7] = 0;
@@ -25,11 +25,11 @@ s32 func_80017128(void) {
     p[4] = 0; p[5] = 0; p[6] = 0; p[7] = 0;
     p[8] = 0; p[9] = 0; p[10] = 0; p[11] = 0;
     p[12] = 0; p[13] = 0; p[14] = 0; p[15] = 0;
-    gSPMatrix(D_800F1A80++, OS_K0_TO_PHYSICAL(&D_800BDEA8[rot_num][D_800A9540]),
+    gSPMatrix(gDisplayListHead++, OS_K0_TO_PHYSICAL(&D_800BDEA8[rot_num][gDisplayListIndex]),
               G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
     rot_num++;
     if (rot_num >= 0x140) {
-        fatal_error(D_80000F60, rot_num, 0x140,
+        fatal_error((char *)D_80000F60, rot_num, 0x140,
                     D_80000F94, 147);
     }
     return rot_num - 1;
@@ -69,12 +69,12 @@ s32 func_8001727C(f32 *pos, f32 rot[3][3], s32 arg2, f32 *scale) {
     mf[3][1] = pos[1];
     mf[3][2] = pos[2];
     mf[3][3] = 1.0f;
-    guMtxF2L(mf, &D_800BDEA8[rot_num][D_800A9540]);
-    gSPMatrix(D_800F1A80++, OS_K0_TO_PHYSICAL(&D_800BDEA8[rot_num][D_800A9540]),
+    guMtxF2L(mf, &D_800BDEA8[rot_num][gDisplayListIndex]);
+    gSPMatrix(gDisplayListHead++, OS_K0_TO_PHYSICAL(&D_800BDEA8[rot_num][gDisplayListIndex]),
               G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
     rot_num++;
     if (rot_num >= 0x140) {
-        fatal_error(D_80000F60, rot_num, 0x140,
+        fatal_error((char *)D_80000F60, rot_num, 0x140,
                     D_80000F94, 204);
     }
     return rot_num - 1;
@@ -129,7 +129,7 @@ s32 func_8001751C(Object *obj, s32 rot[3][3], s32 arg2) {
         out[2][1] = (out[2][1] * s[1]) >> 8;
         out[2][2] = (out[2][2] * s[2]) >> 8;
     }
-    p = (s16 *)&D_800BDEA8[rot_num][D_800A9540];
+    p = (s16 *)&D_800BDEA8[rot_num][gDisplayListIndex];
     p[0] = out[0][0] >> 15;
     p[1] = out[1][0] >> 15;
     p[2] = out[2][0] >> 15;
@@ -163,12 +163,12 @@ s32 func_8001751C(Object *obj, s32 rot[3][3], s32 arg2) {
     p[13] = 0;
     p[14] = 0;
     p[15] = 0;
-    gSPMatrix(D_800F1A80++, OS_K0_TO_PHYSICAL(&D_800BDEA8[rot_num][D_800A9540]),
+    gSPMatrix(gDisplayListHead++, OS_K0_TO_PHYSICAL(&D_800BDEA8[rot_num][gDisplayListIndex]),
               G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
-    obj->mtx = &D_800BDEA8[rot_num][D_800A9540];
+    obj->mtx = &D_800BDEA8[rot_num][gDisplayListIndex];
     rot_num++;
     if (rot_num >= 0x140) {
-        fatal_error(D_80000F60, rot_num, 0x140,
+        fatal_error((char *)D_80000F60, rot_num, 0x140,
                     D_80000F94, 338);
     }
     return rot_num - 1;
@@ -215,13 +215,13 @@ s32 func_80017A50(Object *obj, f32 rot[3][3], s32 arg2) {
     mf[3][1] = obj->pos[1];
     mf[3][2] = obj->pos[2];
     mf[3][3] = 1.0f;
-    guMtxF2L(mf, &D_800BDEA8[rot_num][D_800A9540]);
-    gSPMatrix(D_800F1A80++, OS_K0_TO_PHYSICAL(&D_800BDEA8[rot_num][D_800A9540]),
+    guMtxF2L(mf, &D_800BDEA8[rot_num][gDisplayListIndex]);
+    gSPMatrix(gDisplayListHead++, OS_K0_TO_PHYSICAL(&D_800BDEA8[rot_num][gDisplayListIndex]),
               G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
-    obj->mtx = &D_800BDEA8[rot_num][D_800A9540];
+    obj->mtx = &D_800BDEA8[rot_num][gDisplayListIndex];
     rot_num++;
     if (rot_num >= 0x140) {
-        fatal_error(D_80000F60, rot_num, 0x140,
+        fatal_error((char *)D_80000F60, rot_num, 0x140,
                     D_80000F94, 427);
     }
     return rot_num - 1;
