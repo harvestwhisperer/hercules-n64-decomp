@@ -44,14 +44,14 @@ Names (suggestions):
 
 ## src/game/dialog
 
-Purpose: dialog/conversation system. Dialog table `D_800B6038` (0x5B entries, stride 0x18,
-filled by func_80063270 from a resource). Its .data run 800B5D10–800B68B2 is used only by this TU.
+Purpose: dialog/conversation system. Dialog table `gItemTable` (0x5B entries, stride 0x18,
+filled by Items_LoadNames from a resource). Its .data run 800B5D10–800B68B2 is used only by this TU.
 Strings: `Unknown dialog prefix`, `ChainDialog() idx out of range`,
 `Unknown DisplayDialog state`, `Currdialog out of range`, `dialogif …`, `%CURRINV`/`%CURRNAME`
 token expansion, `Too many choices`. Every non-start function is `no`. No candidates.
 
 ```
-src/game/dialog func_80063270 candidate pad; dialog system (ChainDialog/DisplayDialog strings)
+src/game/dialog Items_LoadNames candidate pad; dialog system (ChainDialog/DisplayDialog strings)
 ```
 
 Names (suggestions; each error string names its function):

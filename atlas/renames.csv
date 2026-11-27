@@ -482,3 +482,17 @@ date,old,new,reason
 2026-11-27,func_80065604,Dialog_Relocate,relocates a loaded dialog resource
 2026-11-27,func_80020FD0,DrawImageCI8,draws CI8 texels with a 256-colour TLUT
 2026-11-27,func_80021B0C,DrawImage,"draws an image resource (16-byte header w, h, bpp)"
+2026-11-27,func_8002882C,Strings_Get,"returns the n-th string of a NUL-separated table (system messages, docs/resources.md)"
+2026-11-27,func_8006334C,Dialog_LoadFace,loads dialog face i and its TLUT; caller's message Uknown player->vid for face
+2026-11-27,func_80063270,Items_LoadNames,fills the item table's names from rsc 1322 + language
+2026-11-27,func_8003D164,Credits_Draw,draws the current credits lines (rsc 529 + language)
+2026-11-27,func_8003CA80,StoryPicture_Init,sets up the story-picture actor
+2026-11-27,func_8003CBDC,StoryPicture_Update,loads D_800B5A00[n] when the picture number changes; cross-fades
+2026-11-27,func_8003CE94,StoryPicture_Draw,draws the 328x120 story picture over frame 875
+2026-11-27,func_80022C5C,DrawScrollingPanorama,draws a 512x152 CI8 panorama in scrolling 4-row strips
+2026-11-27,D_800B5A00,gStoryPictureIds,41 story-picture resource IDs
+2026-11-27,D_800B5EAC,gDialogFaceIds,30 dialog-face resource IDs
+2026-11-27,D_800B5F24,gDialogFaceTlutIds,30 dialog-face TLUT resource IDs
+2026-11-27,D_800BCE88,gIconTable,"icon table: [k] CI8 resource ID, [k+1] its TLUT"
+2026-11-27,D_800B6038,gItemTable,"91 items x 0x18: name, icon index"
+2026-11-27,D_800B4BDC,gSystemStrings,system-message string table (rsc 1954 + language)

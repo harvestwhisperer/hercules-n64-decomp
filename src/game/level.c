@@ -94,13 +94,13 @@ INCLUDE_ASM("src/game/level", Demo_Update);
 
 INCLUDE_RODATA("src/game/level", D_800026DC);
 
-INCLUDE_ASM("src/game/level", func_8003CA80);
+INCLUDE_ASM("src/game/level", StoryPicture_Init);
 
-INCLUDE_ASM("src/game/level", func_8003CBDC);
+INCLUDE_ASM("src/game/level", StoryPicture_Update);
 
-INCLUDE_ASM("src/game/level", func_8003CE94);
+INCLUDE_ASM("src/game/level", StoryPicture_Draw);
 
-INCLUDE_ASM("src/game/level", func_8003D164);
+INCLUDE_ASM("src/game/level", Credits_Draw);
 
 INCLUDE_RODATA("src/game/level", D_80002764);
 

@@ -44,10 +44,10 @@ no | func_8003B684 | 8003B684 | 0xA78 | - | FrontEnd_Init | - | - | audio dialog
 no | func_8003C0FC | 8003C0FC | 0x3D0 | - | FrontEnd_Init | - | - | audio resource tu_1FCA0 tu_26510 | 1 | -
 ? ro ok | FrontEnd_Init | 8003C4CC | 0x354 | - | Level_SetupEnvironment | - | FrontEnd_Update func_8003A6F4 func_8003B250 func_8003B550 func_8003B684 func_8003C0FC | resource tu_17620 tu_1FCA0 tu_272F0 | 4 | -
 ? ro ok | Demo_Update | 8003C820 | 0x260 | - | - | tu_19450:1 | - | fade tu_0A450 tu_19450 | 2 | unknown demo state:%d\n
-no | func_8003CA80 | 8003CA80 | 0x15C | - | Story_Command | - | func_8003CBDC | camera resource tu_0A450 tu_18AA0 tu_1FCA0 tu_272F0 | 2 | -
-no | func_8003CBDC | 8003CBDC | 0x2B8 | - | func_8003CA80 | - | func_8003CE94 | audio dialog fade mojo resource | 0 | -
-no | func_8003CE94 | 8003CE94 | 0x2D0 | - | func_8003CBDC | - | func_8003D164 | resource tu_1FCA0 | 1 | -
-no | func_8003D164 | 8003D164 | 0x134 | - | func_8003CE94 | - | - | tu_1FCA0 | 0 | -
-? ro ALIGN us | Story_Command | 8003D298 | 0x234 | - | - | tu_19450:1 | func_8003CA80 | fade resource save string tu_0A450 tu_19450 | 2 | Bad story command:%d\n
+no | StoryPicture_Init | 8003CA80 | 0x15C | - | Story_Command | - | StoryPicture_Update | camera resource tu_0A450 tu_18AA0 tu_1FCA0 tu_272F0 | 2 | -
+no | StoryPicture_Update | 8003CBDC | 0x2B8 | - | StoryPicture_Init | - | StoryPicture_Draw | audio dialog fade mojo resource | 0 | -
+no | StoryPicture_Draw | 8003CE94 | 0x2D0 | - | StoryPicture_Update | - | Credits_Draw | resource tu_1FCA0 | 1 | -
+no | Credits_Draw | 8003D164 | 0x134 | - | StoryPicture_Draw | - | - | tu_1FCA0 | 0 | -
+? ro ALIGN us | Story_Command | 8003D298 | 0x234 | - | - | tu_19450:1 | StoryPicture_Init | fade resource save string tu_0A450 tu_19450 | 2 | Bad story command:%d\n
 no | func_8003D4CC | 8003D4CC | 0x12C | - | Level_InitScripts | dialog:1 mojo:2 | func_8003D5F8 | - | 0 | -
 no | func_8003D5F8 | 8003D5F8 | 0x68 | - | func_80038520 func_8003A34C func_8003D4CC | - | - | mojo tu_18AA0 tu_272F0 | 0 | -

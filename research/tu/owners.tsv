@@ -2183,7 +2183,7 @@ us_vram	name	section	tu	basis	referenced_by
 800B4BD6	D_800B4BD6	data	src/game/save	ref	src/game/save
 800B4BD7	D_800B4BD7	data	src/game/save	ref	src/game/save
 800B4BD8	D_800B4BD8	data	src/game/save	ref	src/game/level src/game/save
-800B4BDC	D_800B4BDC	data	src/game/save	ref	src/game/level src/game/save
+800B4BDC	gSystemStrings	data	src/game/save	ref	src/game/level src/game/save
 800B4BE0	D_800B4BE0	data	src/game/save	ref	src/game/save
 800B4BE4	D_800B4BE4	data	src/game/save	ref	src/game/save
 800B4BE8	D_800B4BE8	data	src/game/save	ref	src/game/save
@@ -2257,7 +2257,7 @@ us_vram	name	section	tu	basis	referenced_by
 800B59D8	D_800B59D8	data	src/game/level	ref	src/game/level
 800B59DC	D_800B59DC	data	src/game/level	ref	src/game/level
 800B59E0	D_800B59E0	data	src/game/level	ref	src/game/level
-800B5A00	D_800B5A00	data	src/game/level	ref	src/game/level
+800B5A00	gStoryPictureIds	data	src/game/level	ref	src/game/level
 800B5AB0	D_800B5AB0	data	src/game/tu_3E260	ref	src/game/tu_3E260
 800B5AC0	D_800B5AC0	data	src/game/ska	ref	src/game/ska
 800B5AC8	D_800B5AC8	data	src/game/ska	ref	src/game/ska
@@ -2283,14 +2283,14 @@ us_vram	name	section	tu	basis	referenced_by
 800B5D10	D_800B5D10	data	src/game/dialog	ref	src/game/dialog
 800B5D14	D_800B5D14	data	src/game/dialog	ref	src/game/dialog
 800B5D18	D_800B5D18	data	src/game/dialog	ref	src/game/dialog
-800B5EAC	D_800B5EAC	data	src/game/dialog	ref	src/game/dialog
-800B5F24	D_800B5F24	data	src/game/dialog	ref	src/game/dialog
+800B5EAC	gDialogFaceIds	data	src/game/dialog	ref	src/game/dialog
+800B5F24	gDialogFaceTlutIds	data	src/game/dialog	ref	src/game/dialog
 800B5F98	D_800B5F98	data	src/game/dialog	ref	src/game/dialog
 800B6028	D_800B6028	data	src/game/dialog	ref	src/game/dialog src/game/pause src/game/save src/game/tu_19450 src/game/tu_304C0
 800B602C	D_800B602C	data	src/game/dialog	ref	src/game/dialog
 800B6030	D_800B6030	data	src/game/dialog	ref	src/game/dialog
 800B6034	D_800B6034	data	src/game/dialog	conflict	src/game/pause
-800B6038	D_800B6038	data	src/game/dialog	ref	src/game/dialog src/game/pause
+800B6038	gItemTable	data	src/game/dialog	ref	src/game/dialog src/game/pause
 800B603C	D_800B603C	data	src/game/dialog	conflict	src/game/pause
 800B6040	D_800B6040	data	src/game/dialog	ref	src/game/dialog src/game/tu_0A450 src/game/tu_304C0 src/game/tu_525B0
 800B6088	D_800B6088	data	src/game/dialog	conflict	src/game/npc
@@ -2536,7 +2536,7 @@ us_vram	name	section	tu	basis	referenced_by
 800BCCF4	D_800BCCF4	bss	src/game/tu_0A450	ref	src/game/braxis src/game/camera src/game/dialog src/game/pause src/game/tu_0A450 src/game/tu_19450 src/game/tu_46700 src/game/tu_56610
 800BCD04	D_800BCD04	bss	src/game/tu_0A450	conflict	src/game/tu_3E260 src/game/tu_7A8B0
 800BCD08	D_800BCD08	bss	src/game/tu_0A450	ref	src/game/mojo src/game/tu_0A450
-800BCE88	D_800BCE88	bss	src/game/tu_0A450	ref	src/game/pause src/game/tu_0A450 src/game/tu_7A8B0
+800BCE88	gIconTable	bss	src/game/tu_0A450	ref	src/game/pause src/game/tu_0A450 src/game/tu_7A8B0
 800BCE8C	D_800BCE8C	bss	src/game/tu_0A450	ref	src/game/pause src/game/tu_0A450
 800BCE90	D_800BCE90	bss	src/game/tu_0A450	ref	src/game/tu_0A450
 800BCE94	D_800BCE94	bss	src/game/tu_0A450	ref	src/game/tu_0A450 src/game/tu_6BA50

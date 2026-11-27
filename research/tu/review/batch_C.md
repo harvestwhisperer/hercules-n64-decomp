@@ -49,7 +49,7 @@ src/game/tu_1FCA0 Text_SetFont candidate pad; font/text + 2D sprite drawing; no 
   offsets). No 16-aligned .data boundary can fall between them.
 - `func_800205F0`, `func_80020680`: reject (medium-high). These are palette alpha-bit helpers that belong with the CI sprite
   blitters. On .data, `D_800B43EA` (`8001FF08`, before the cut) is directly followed by `D_800B43EC`/`D_800B43F0`, which only
-  `func_80022C5C` uses (after the cut). There is no 16-aligned point between them.
+  `DrawScrollingPanorama` uses (after the cut). There is no 16-aligned point between them.
 - Note: `.rodata` `D_80001520` is 16-aligned only because the string "Bad fontid:%d\n" happens to end there.
 
 ## src/game/tu_23C40 (us 23C40-24080)

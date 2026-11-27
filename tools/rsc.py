@@ -121,6 +121,24 @@ def is_text(d: bytes) -> bool:
         1 for b in d if 65 <= b <= 122) > len(d) // 3
 
 
+# Headerless 8-bit texels: size -> (width, height, use). Dimensions are the width/height arguments of
+# the draw calls (DrawImageCI8, func_800206C8, func_80020B0C, func_8001FF08, func_80022C5C).
+CI8_SIZES = {
+    0x100: (16, 16, "pause icon"), 0x260: (32, 19, "pause icon"), 0x400: (32, 32, "item/HUD icon"),
+    0x800: (64, 32, "fade dissolve pattern"), 0x880: (128, 17, "pause title, pal only"),
+    0x900: (64, 36, "pause tab"), 0xA20: (144, 18, "file select title"), 0xB40: (96, 30, "front-end menu"),
+    0xC30: (48, 65, "dialog face"), 0xF00: (128, 30, "front-end menu, pal only"),
+    0x1000: (64, 64, "HUD"), 0x21C0: (96, 90, "save slot picture"),
+    0x26C0: (320, 31, "HUD bar"), 0x2820: (96, 107, "save menu"), 0x2900: (128, 82, "pause"),
+    0x2B58: (152, 73, "front-end"), 0x3CC0: (96, 162, "save menu"), 0x5300: (256, 83, "dialog box"),
+    0x99C0: (328, 120, "story picture"), 0x12C00: (320, 240, "pause background"),
+    0x126B0: (328, 230, "pause background"), 0x13000: (512, 152, "scrolling title panorama"),
+    0x13380: (328, 240, "background"),
+}
+# Headerless 8-bit intensity (I8) textures, by content (us 1952, 1489): their loaders draw them as I8.
+I8_SHA1 = {"5d47b7296f9a": "16x16 (func_80044E80)", "df188f8b1484": "64x64 (func_8001FB88)"}
+
+
 def classify(d: bytes) -> tuple[str, str]:
     """(type, detail) from the entry's own layout. Evidence for each rule: docs/resources.md."""
     n = len(d)
@@ -159,11 +177,20 @@ def classify(d: bytes) -> tuple[str, str]:
         if b"enum" in d[:16]:
             return "text_c", "C enum source"
         return "strings", d[:d.index(0)].decode("latin-1") if 0 in d[:40] else d[:24].decode("latin-1")
-    return "raw", "headerless texels (by elimination)"
+    if d[:4] == b"\x34\x12\x01\x00":
+        return "tab_le", "little-endian: magic 0x1234, version 1, GUID, 16-byte records (unreferenced)"
+    sha = hashlib.sha1(d).hexdigest()[:12]
+    if sha in I8_SHA1:
+        return "i8", I8_SHA1[sha]
+    if n in CI8_SIZES:
+        w, h, use = CI8_SIZES[n]
+        return "ci8", f"{w}x{h} {use}"
+    return "raw", "headerless data (by elimination)"
 
 
 def names(ver: str, ents: list[dict]) -> dict[int, str]:
-    """Names for entries referenced by the level table, the dialog prefix table and MOJO objects."""
+    """Names for entries referenced by the level table, the dialog prefix table, the story picture
+    and dialog face tables, and MOJO objects."""
     rom = rom_bytes(ver)
     out: dict[int, str] = {}
     lt = atlas_addr("gLevelTable", ver)
@@ -191,6 +218,16 @@ def names(ver: str, ents: list[dict]) -> dict[int, str]:
         for rid, nm in pre:
             for k, lang in enumerate(LANGS[:stride]):
                 out.setdefault(rid + k, f"dialog {nm} {lang}")
+    sp = atlas_addr("D_800B5A00", ver)  # story pictures, indexed by the dialog-set picture number
+    if sp is not None:
+        for k, rid in enumerate(struct.unpack_from(">41i", rom, vram_to_rom(sp))):
+            out.setdefault(rid, f"story picture {k}")
+    fi, ft = atlas_addr("D_800B5EAC", ver), atlas_addr("D_800B5F24", ver)  # dialog faces and TLUTs
+    if fi is not None and ft is not None:
+        for k, (rid, tid) in enumerate(zip(struct.unpack_from(">30i", rom, vram_to_rom(fi)),
+                                           struct.unpack_from(">30i", rom, vram_to_rom(ft)))):
+            out.setdefault(rid, f"face {k}")
+            out.setdefault(tid, f"face {k} tlut")
     for e in ents:
         d = e["data"]
         if d[:4] != b"MOJO":

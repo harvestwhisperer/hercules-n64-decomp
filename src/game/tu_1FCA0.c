@@ -50,4 +50,4 @@ INCLUDE_ASM("src/game/tu_1FCA0", DrawImage);
 
 INCLUDE_ASM("src/game/tu_1FCA0", Draw3DSpriteTex32x32x32Max);
 
-INCLUDE_ASM("src/game/tu_1FCA0", func_80022C5C);
+INCLUDE_ASM("src/game/tu_1FCA0", DrawScrollingPanorama);

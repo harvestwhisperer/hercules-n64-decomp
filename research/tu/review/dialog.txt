@@ -1,13 +1,13 @@
 # src/game/dialog  us 63E70-66480  15 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
-START | func_80063270 | 80063270 | 0x7C | - | - | level:1 | - | resource save | 0 | -
+START | Items_LoadNames | 80063270 | 0x7C | - | - | level:1 | - | resource save | 0 | -
 no | func_800632EC | 800632EC | 0x60 | - | - | tu_0A450:1 | DisplayDialog | tu_18AA0 tu_272F0 | 0 | -
-no | func_8006334C | 8006334C | 0x98 | - | func_8006396C | - | - | resource tu_1FCA0 | 0 | -
+no | Dialog_LoadFace | 8006334C | 0x98 | - | func_8006396C | - | - | resource tu_1FCA0 | 0 | -
 no | Dialog_LoadByName | 800633E4 | 0x220 | - | - | ares:1 braxis:1 level:1 minotaur:1 npc:1 tu_304C0:1 tu_46700:1 tu_4A0E0:1 tu_66480:1 tu_66C50:1 tu_6BA50:1 tu_72FD0:1 | Dialog_Relocate func_8006580C | resource string tu_19450 tu_26130 | 3 | POOPY || Unknown dialog prefix:%s\n || Unknown dialog:%s\n
 ? ro ALIGN us | ChainDialog | 80063604 | 0x84 | - | func_8006396C | - | - | tu_19450 | 1 | ChainDialog() idx out of range:%d\n
 ? ro ok | DisplayDialog | 80063688 | 0x178 | - | func_800632EC | - | func_8006396C | level resource tu_18AA0 tu_19450 | 1 | Unknown DisplayDialog state:%d\n
 no | func_80063800 | 80063800 | 0x16C | - | func_8006396C | - | - | camera tu_0A450 | 0 | -
-no | func_8006396C | 8006396C | 0x1470 | - | DisplayDialog | - | ChainDialog func_8006334C func_80063800 func_80064DDC func_80065138 func_80065268 func_80065504 | audio camera resource string tu_0A450 tu_13540 tu_19450 tu_1FCA0 tu_26510 tu_304C0 tu_3E260 | 8 | Currdialog out of range:%d  max:%d\n || dialogtrigger1 out of range:%d\n || dialoginventory1 out of range:%d\n || Uknown player->vid for face:(%d)\n
+no | func_8006396C | 8006396C | 0x1470 | - | DisplayDialog | - | ChainDialog Dialog_LoadFace func_80063800 func_80064DDC func_80065138 func_80065268 func_80065504 | audio camera resource string tu_0A450 tu_13540 tu_19450 tu_1FCA0 tu_26510 tu_304C0 tu_3E260 | 8 | Currdialog out of range:%d  max:%d\n || dialogtrigger1 out of range:%d\n || dialoginventory1 out of range:%d\n || Uknown player->vid for face:(%d)\n
 no | func_80064DDC | 80064DDC | 0x35C | - | func_8006396C | - | - | string tu_19450 tu_1FCA0 | 6 | %CURRINV || %CURRNAME || Bad token:(%s)\n || Bad dialog string:%s\n || Must shorten text:%s\n
 no | func_80065138 | 80065138 | 0x130 | - | func_8006396C | - | - | string tu_19450 tu_1FCA0 | 1 | Too many choices:%s\n
 no | func_80065268 | 80065268 | 0x29C | - | func_8006396C | - | - | tu_19450 | 7 | dialogif trigger out of range:%d\n || dialogif inventory out of range:%d\n || Unknown dialogif itemtype:%d\n || dialogif operation out of range:%d\n || dialogif trigger idx out of range:%d\n || dialogif inventory idx out of range:%d\n

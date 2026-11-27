@@ -4,20 +4,22 @@ The resource archive (`rsc`, container format in `docs/rom_layout.md`) holds eve
 animation, texture, level and dialog file. A **resource ID is the archive entry index**. Entry
 contents are big-endian (only the archive index is little-endian). `tools/rsc.py types -v <ver>`
 classifies every entry from its own layout and names the entries that the level table, the dialog
-prefix table and MOJO objects point at: `research/assets/<ver>_rsc_types.tsv`.
+prefix table, the story picture and dialog face tables and MOJO objects point at:
+`research/assets/<ver>_rsc_types.tsv`.
 
 | type | us | pal | what | confidence |
 |---|---|---|---|---|
 | `model` | 1010 | 1013 | RSP model, version `0x0103` | high (code checks the version) |
 | `ska` | 389 | 389 | skeletal animation, version 1.00 | high (code checks version and nodes) |
 | `dialog` | 231 | 198 | dialog script, one entry per language | high |
-| `raw` | 193 | 193 | headerless 8-bit color-indexed texels (paired with a `tlut`) | medium |
-| `tlut` | 130 | 130 | 256-color RGBA16 palette (`0x200` bytes) | medium (by size, code loads 256-entry TLUTs) |
+| `ci8` | 190 | 190 | headerless CI8 texels; size gives the dimensions (table below) | high (draw calls); 2 unreferenced icons by size |
+| `tlut` | 130 | 130 | 256-color RGBA16 palette (`0x200` bytes) | high (loaded beside `ci8`, `gDPLoadTLUT`) |
 | `image` | 117 | 118 | RGBA16/RGBA32 image with a 16-byte header | high |
 | `mojo` | 54 | 54 | level layout (`MOJO` chunks) | high |
 | `texbank` | 50 | 50 | level texture bank | high (format of its entries inferred) |
-| `strings` | 21 | 18 | NUL-separated text, one entry per language | medium (consumer not traced) |
-| `text_c`, `ska_le` | 1, 1 | 1, 1 | leftovers: a C `enum` of dialog labels; a little-endian SKA | low (unreferenced) |
+| `strings` | 21 | 18 | NUL-separated text, one entry per language | high (three consumers traced) |
+| `i8` | 2 | 2 | headerless 8-bit intensity texels | high (draw code sets `G_IM_FMT_I`) |
+| `text_c`, `ska_le`, `tab_le` | 1, 1, 1 | 1, 1, 1 | leftovers: a C `enum` of dialog labels; a little-endian SKA; a PC-side table | low (unreferenced) |
 
 p1999 and p2000 have the us set minus two `model` entries. PAL has 6 instead of 7 entries per
 dialog prefix and per `strings` set (no second English), 3 more models and 1 more image.
@@ -142,26 +144,114 @@ u32 width; u32 height; u32 bpp (16 = RGBA16, 32 = RGBA32); u32 (≤ width; unkno
 Read by `DrawImage` (+0 width, +4 height, switch on +8), `func_8001F8BC` and
 `Draw3DSprite` (+8 selects 16/32-bit). Sizes match `0x10 + width·height·bpp/8` for all 117.
 
-## `tlut` and `raw` (color-indexed images)
+## `tlut`, `ci8` and `i8` (headerless 8-bit images)
 
-`DrawImageCI8(texels, tlut, ..., width, height, ...)` draws a CI8 image with a 256-color
-RGBA16 TLUT; `func_800205C8`/`func_800205F0` set/clear the alpha bit of all 256 colors. The
-`0x200`-byte entries are those TLUTs; 130 of the 193 `raw` entries sit next to one. Sizes
-from code: `0x13380` = 328×240 (title backgrounds, `FrontEnd_Init`), `0xA20` = 144×18. Other
-sizes (`0x400`, `0xC30`, `0x21C0`, `0x880`) have no traced consumer yet. The 39 `0x99C0`
-entries (us 1897–1936) have no TLUT neighbour and no consumer found.
+`DrawImageCI8(texels, tlut, x, y, ?, first_row, rows, width, height, u8 rgba[4])` draws a CI8
+image with a 256-color RGBA16 TLUT (`G_IM_FMT_CI`, `G_IM_SIZ_8b` tiles), `rows` rows (all if 0)
+starting at row `first_row`; `func_800206C8` takes the same arguments without the color.
+`func_80020B0C` (scaled), `func_8001FF08` and `DrawScrollingPanorama` also draw CI8. `func_800205C8` /
+`func_800205F0` set/clear the alpha bit of all 256 colors. Callers pass `rsc_get_data` of a `ci8`
+ID and of a `tlut` ID, usually the one just before it (some TLUTs are shared). The dimensions are
+the draw calls' `width`/`height` arguments and match every size exactly (us IDs):
+
+| size | W×H | IDs | drawn by / use |
+|---|---|---|---|
+| `0x13380` | 328×240 | 456, 875, 1464, 1671 | `FrontEnd_Init`/`func_8003A6F4`, `StoryPicture_Draw`, save screens: full-screen backgrounds |
+| `0x12C00` | 320×240 | 1385, 2157 | pause screens (`func_80077908`, `func_80078994`) |
+| `0x126B0` | 328×230 | 1500 | pause screen `func_800784D4` |
+| `0x13000` | 512×152 | 2114 | `DrawScrollingPanorama`: title panorama, 38 strips of 4 rows, texels from +0x10, S scrolled by 2 per frame (`D_800B43EC`) |
+| `0x99C0` | 328×120 | 1897–1936 | story pictures (below) |
+| `0x5300` | 256×83 | 1993 | dialog box (`func_8006396C`) |
+| `0x3CC0`, `0x2820` | 96×162, 96×107 | 1672, 2116 | save menus (`func_80029080`, `func_80028E68`) |
+| `0x2B58` | 152×73 | 522 | front end (`func_8003A6F4`) |
+| `0x2900` | 128×82 | 1177, 1206, 1450 | pause (`func_80077908`) |
+| `0x26C0` | 320×31 | 1069 | HUD bar (`func_8000AA30`) |
+| `0x21C0` | 96×90 | 1884–1896 (even), 2030–2036 | save slot pictures: one per level (`func_8003B684` switch on the slot's level), `2030 + language` for an empty slot ("Start A New Game"); TLUTs 1883… and 2029 |
+| `0x1000` | 64×64 | 483, 795, 906, 1260, 1496 | HUD, top right (`func_8000AA30`) |
+| `0xC30` | 48×65 | 803–853 (odd) | dialog faces (below) |
+| `0xB40` | 96×30 | 432, 434, 439, 441, 450, 473 | front-end menu (`func_8003C0FC` loads, `func_8003A6F4` draws) |
+| `0xF00` | 128×30 | pal 434 | PAL only: the fifth front-end menu item, drawn wider |
+| `0xA20` | 144×18 | 1945–1951 | `1945 + language`: "PLEASE SELECT A FILE" title (`func_8003A6F4`) |
+| `0x900` | 64×36 | 1540, 1542 | pause tabs |
+| `0x880` | 128×17 | 1298–1304, 1502–1510, 1727–1733 (even) | localized pause titles, PAL only (below) |
+| `0x800` | 64×32 | 1676 | `func_8001FF08`: fade dissolve; the TLUT's alpha bits are switched one color per step |
+| `0x400` | 32×32 | 367–374, 537, 539, 1306–1446 | icons (below) |
+| `0x260` | 32×19 | 1528–1538 (even) | pause icons |
+| `0x100` | 16×16 | 413, 414, 1408–1418 (even) | pause icons |
+
+Icons (high): `gIconTable` is an icon table of resource IDs, `[k]` the image and `[k + 1]` its
+TLUT. `func_80010CEC(k)` loads item icons (immediate IDs in a switch), `func_8000CAC8` and
+`func_8007711C` the rest; the pause screens draw `gIconTable[icon]` with `gIconTable[icon + 1]` at
+32×32, 32×19 or 16×16. The item table `gItemTable` (91 × 0x18 bytes) holds the name pointer at +0
+and the icon index at +4. Indices 15–21 (us 367–374 without 372) share TLUT 372 at index 22 and
+are drawn 32×32 by `func_8000AA30` as `gIconTable[D_800BD2D0->unk34]`. us 1330 and 1399 are
+32×32 icons that no code loads (inferred from size and content).
+
+Story pictures (high): `gStoryPictureIds` holds 41 IDs: us 456, then 1897–1936. `StoryPicture_Update` (an
+actor set up by `StoryPicture_Init`, which loads frame 875 and TLUTs 874 and 528) loads
+`gStoryPictureIds[n]` when a dialog script sets the picture number `n` (`D_801507A0`; the dialogs are
+`D_800B59E0`, `DLSTR00_START`…`DLSTR07_START`; the writer of `D_801507A0` is not traced) and
+cross-fades from the previous one. `StoryPicture_Draw` draws 120 rows of frame 875 from row 121 at y = 120,
+then the picture at the top with TLUT 874: 328×120, or 328×240 for picture 0 (numbers ≥ 41, past
+the table, would use TLUT 528 at full height). The 39 `0x99C0`
+entries are these pictures, not animation frames. Entry 14 of the table is us 1910 (`ska_le`,
+0x50 bytes) in every version, so picture 14 cannot be shown correctly; the scripts probably never
+select it (inferred).
+
+Dialog faces (high): `gDialogFaceIds`/`gDialogFaceTlutIds` are 30 face/TLUT ID pairs (us 803–853 with
+802–852; 851 and 827 serve several entries). `Dialog_LoadFace(i)` loads pair `i` into
+`D_801500C8[i]`/`D_80150678[i]` on first use; `func_8006396C` draws it with `func_800206C8`, 48×65,
+at x = 52 or 225, y = 143. The index comes from a switch on the speaker that fails with
+`Uknown player->vid for face:(%d)`. `DisplayDialog` frees them.
+
+Localized pause titles (high, from PAL code): PAL `func_80076F10`, `func_80076CC8` and
+`func_8007711C` pick a 128×17 title by `D_800BDE58` (none for English, whose title is part of the
+background) into `D_pal_800BD5E0`/`D_pal_800BD5E4`; the pause draw functions draw it at
+(95, 16) or (99, 206). Content: "INVENTAIRE", "INHALT", "INVENTARIO" (it and es),
+"Inventarisboek"; "CARTE", "KARTE", "PROGRAMMA", "PLATTEGROND", "MAPA"; "PROFIL" (fr and de),
+"PROFILO", "PROFIEL", "PERFIL" (pal 1268–1274, 1471–1479, 1696–1702). us, p1999 and p2000 carry
+the same entries but never load them.
+
+`i8` (high): two entries are drawn as `G_IM_FMT_I` 8-bit textures without TLUT: us 1952
+(`0x100`, 16×16, loaded by `func_800099A8` into `D_800BCEF4`, textured triangles in
+`func_80044E80`) and us 1489 (`0x1000`, 64×64, loaded and drawn with `func_8001FB88` by
+`func_800271D4` in `src/game/fade`). `rsc.py` recognises them by content hash.
 
 ## `strings`
 
-NUL-separated string tables, one entry per language like `dialog`: the credits
-(`4Programming`…, 529–535), item names (`World Map`…, 1322–1328) and the legal screen
-(`WARNING`…, 1954–1960). Consumers not traced.
+NUL-separated string tables, one entry per language (`base + D_800BDE58`; 7 in us/p1999/p2000,
+6 in PAL). `Strings_Get(table, n)` returns the `n`-th string.
+
+- Credits, us 529–535 (high): `Story_Command(5)` loads `529 + language` (`D_800B5490`/
+  `D_800B5494`); each `Story_Command(6)` takes the next of its 13 groups, whose first string
+  starts with the line count (`4Programming`), into `D_80146118[]`/`D_800B5498`;
+  `Story_Command(7)` clears it.
+  `StoryPicture_Draw` draws the group over the story picture with `Credits_Draw`: centered lines
+  10 px apart, a dark shadow (`0x4A, 0x23, 0x0F`) then white.
+- Item names, us 1322–1328 (high): `Items_LoadNames` (called by `Level_SetupEnvironment`) stores
+  string `i` of `1322 + language` as the name pointer of item `i` of `gItemTable`, `i` < 91. The
+  tables hold 87 strings (the last ones `@`); items 87–90 get empty strings from the entry's zero
+  padding (inferred).
+- System messages, us 1954–1960 (high): not only the legal screen. `D_800B4BD8`/`gSystemStrings`
+  hold the ID and data; `func_8002736C` loads the English 1954 once at boot,
+  `func_80027700` and `func_8003B684` load `1954 + language`. 55 strings (51 in the seventh,
+  English set 1960): the warning and
+  licence text, missing-controller, Controller Pak and Rumble Pak messages, the note manager and
+  file select (`Select File`, `Delete File`, `Cancel` = 52–54); read by the `src/game/save`
+  screens (`func_80027F30`, `func_80028CF0`, `func_80028E68`, `func_80029080`, …) and the file
+  select `func_8003A6F4`.
 
 ## Leftovers
 
 - `text_c` (us 674): a C header, `enum { DLAPHRO_FIRSTCONTACT, … }`, the dialog label enum.
-- `ska_le` (us 1910): a SKA whose header is still little-endian (version bytes `00 01`).
-- us 2158 (`34 12 01 00`, 0x170 bytes) is unidentified (`raw`).
+- `ska_le` (us 1910): a SKA whose header is still little-endian (version bytes `00 01`); it sits in
+  the story picture table (above).
+- `tab_le` (us 2158, pal 2126, identical in all versions, 0x170 bytes): little-endian. `u16
+  0x1234`, `u16 1`, a 16-byte GUID `{CFE68054-DED6-11D1-9608-00A0C9B3F350}` (version 1,
+  timestamp 1998-04-28), `u32 0x88DCDFB3`, `u32 0x358F`, `u32 0`, then 21 records
+  `{u32 id (0x3590…0x35A4), u32, u32, u32 1}`. No code loads it (no immediate, table or
+  arithmetic yields its ID in any version). A file from the PC build tools packed by mistake
+  (inferred; low).
 
 ## Audio banks (outside the archive)
 

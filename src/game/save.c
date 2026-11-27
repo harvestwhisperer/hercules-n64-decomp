@@ -40,7 +40,7 @@ INCLUDE_ASM("src/game/save", func_800285CC);
 
 INCLUDE_ASM("src/game/save", func_800287BC);
 
-INCLUDE_ASM("src/game/save", func_8002882C);
+INCLUDE_ASM("src/game/save", Strings_Get);
 
 INCLUDE_ASM("src/game/save", func_80028870);
 

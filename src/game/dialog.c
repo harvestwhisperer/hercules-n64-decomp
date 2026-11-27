@@ -1,10 +1,10 @@
 #include "common.h"
 
-INCLUDE_ASM("src/game/dialog", func_80063270);
+INCLUDE_ASM("src/game/dialog", Items_LoadNames);
 
 INCLUDE_ASM("src/game/dialog", func_800632EC);
 
-INCLUDE_ASM("src/game/dialog", func_8006334C);
+INCLUDE_ASM("src/game/dialog", Dialog_LoadFace);
 
 INCLUDE_RODATA("src/game/dialog", D_80004CC0);
 
