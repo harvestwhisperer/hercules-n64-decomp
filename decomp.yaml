@@ -1,0 +1,37 @@
+name: Hercules - The Legendary Journeys
+platform: n64
+build_system: make
+versions:
+  - name: us
+    fullname: US retail
+    sha1: 5c3c4345be505763fc51a9e3713f5787e4044646
+    paths:
+      target: baserom.z64
+      build_dir: build/us
+      map: build/us/hercules.us.map
+      compiled_target: build/us/hercules.us.z64
+      elf: build/us/hercules.us.elf
+      asm: asm/us
+      nonmatchings: asm/us
+  - name: p1999
+    fullname: Prototype ("1999" dump)
+    sha1: be4b9ea4c81b1555d1099fb4815409e56d09368e
+    paths:
+      target: prototype-1999.z64
+      build_dir: build/p1999
+      map: build/p1999/hercules.p1999.map
+      compiled_target: build/p1999/hercules.p1999.z64
+      elf: build/p1999/hercules.p1999.elf
+      asm: asm/p1999
+      nonmatchings: asm/p1999
+  - name: p2000
+    fullname: Prototype ("2000" dump)
+    sha1: f00eca97139ba1df4b1ca97c69e2cd5c6960f4a3
+    paths:
+      target: prototype-2000.z64
+      build_dir: build/p2000
+      map: build/p2000/hercules.p2000.map
+      compiled_target: build/p2000/hercules.p2000.z64
+      elf: build/p2000/hercules.p2000.elf
+      asm: asm/p2000
+      nonmatchings: asm/p2000

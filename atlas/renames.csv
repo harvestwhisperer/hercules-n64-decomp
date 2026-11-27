@@ -1,1 +1,3 @@
 date,old,new,reason
+2026-11-26,func_8008CE90,Fstop,"libmus command 0x80 handler Fstop (clears channel fields, returns NULL)"
+2026-11-26,func_8008CEB0,Fwave,libmus command 0x81 handler Fwave (7-bit continuation wave number)

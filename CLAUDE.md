@@ -57,6 +57,8 @@ ROMs (`baserom.z64`, `prototype-1999.z64`, `prototype-2000.z64`) sit in the repo
 - Game code: SN `cc1n64` 2.7.2 Build 0001, `-O2 -G0`, asn64 (`docs/compiler.md`). Mixed C +
   `INCLUDE_ASM` must assemble via `tools/sn/modern-asn64.py` + GNU as.
 - Check C against the ROM: `tools/compare_func.py [-v us] file.c func...` (default `-t sn272`).
+- Research tools: `tools/version_map.py <ver> [--apply]` (cross-version function mapping into the
+  atlas), `tools/string_xref.py` (string → function), `tools/rsc.py index|extract|diff` (resource archive).
 - Splat disassembles with its `GCC` preset on purpose (SN64 preset emits asn64-only syntax).
 - `vram = rom + 0x7FFFF400` for the whole main segment in every version (no overlays).
 - Sections are merged per class across objects: all `.rodata`, then `.text`, `.data`, `.bss`.

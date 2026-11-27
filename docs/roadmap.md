@@ -8,17 +8,23 @@ readable C, then byte-matching C. Every step keeps all three versions building b
 - [x] splat configs for us/p1999/p2000; main segment mapped (`docs/rom_layout.md`)
 - [x] libgultra 2.0I objects identified (ultra64) and split per object
 - [x] compiler: SN cc1n64 2.7.2 Build 0001, `-O2 -G0`, asn64 (`docs/compiler.md`)
-- [ ] resolve identical-code libultra objects (`lib/ultra/unk_*` in `atlas/tus.csv`) from call sites
-- [ ] confirm `lib/unk_8DA70` is libmus (coddog)
-- [ ] probe p2000 with the compiler once its functions are mapped
+- [x] resolve identical-code libultra objects from call sites and globals (all 157 identified)
+- [x] `lib/libmus` confirmed via its command table (`Fstop`/`Fwave`) and bank format
+- [ ] split `lib/libmus` into objects (player vs synthesizer code)
+- [x] p2000: 1484/1505 functions byte-identical to us, so the same toolchain is implied
+  (confirm on one of its four changed functions when C exists)
 
-## 2. Prototype research — started
+## 2. Prototype research — done
 
 - [x] version relationships and chronology hypothesis (`docs/versions.md`)
 - [x] resource archive format and per-version counts
-- [ ] cross-version function mapping (coddog / masked-bytes matcher) into `atlas/symbols.csv`
-- [ ] main-segment string inventory per TU (`__FILE__` names, debug strings) to seed TU names
-- [ ] resource archive: decode entry types; audio bank layout; p1999's extra banks
+- [x] cross-version function mapping into `atlas/symbols.csv` (`tools/version_map.py`): 1505 functions
+  in every version, none added/dropped; differences in `docs/version_diffs.md`
+- [x] string → function inventory (`tools/string_xref.py`, `research/strings/`)
+- [x] resource archive format, size field, terminator, cross-version diff (`tools/rsc.py`)
+- [x] audio: four libmus banks + 18 sequences located from code/data, split per piece
+- [ ] decode resource types (`MOJO`, `01030000`, …) and `bankN_tbl`; identify p1999's extra banks
+- [ ] map `.data`/`.rodata` symbols across versions (data names are still per-version)
 
 ## 3. Matching build — asm-only done
 

@@ -3,7 +3,7 @@ entry,boot,1000-1040,1000-1040,1000-1040,split,hasm entry stub
 game,game,8C90-86CD0,8C90-86CD0,8CA0-86E10,coarse,all game .text plus SN libsn (host I/O) and zlib 1.0.8 inflate; TU split pending
 rsp/rspboot,rsp,86CD0-86DA0,86CD0-86DA0,86E10-86EE0,split,rspboot text (0xD0)
 rsp/ucode_text,rsp,86DA0-8DA70,86DA0-8DA70,86EE0-8DBB0,coarse,F3DEX/F3DLX/F3DLP fifo 2.06 + audio ucode text; per-ucode split pending
-lib/unk_8DA70,lib,8DA70-95A60,8DA70-95A60,8DBB0-95BA0,candidate,suspected libmus (Software Creations); confirm with coddog
+lib/libmus,lib,8DA70-95A60,8DA70-95A60,8DBB0-95BA0,coarse,"libmus player (command table .data 0xBACB0, 45 entries; Fstop/Fwave confirmed) plus synthesizer code (alSynNew-like); SN-compiled"
 lib/ultra/sqrtf,lib,95A60-95A70,95A60-95A70,95BA0-95BB0,lib,libgultra 2.0I
 lib/ultra/cosf,lib,95A70-95BC0,95A70-95BC0,95BB0-95D00,lib,libgultra 2.0I
 lib/ultra/coss,lib,95BC0-95BF0,95BC0-95BF0,95D00-95D30,lib,libgultra 2.0I
@@ -18,8 +18,7 @@ lib/ultra/sinf,lib,975B0-97750,975B0-97750,976F0-97890,lib,libgultra 2.0I
 lib/ultra/sins,lib,97750-977B0,97750-977B0,97890-978F0,lib,libgultra 2.0I
 lib/ultra/translate,lib,977B0-97880,977B0-97880,978F0-979C0,lib,libgultra 2.0I
 lib/ultra/random,lib,97880-978B0,97880-978B0,979C0-979F0,lib,libgultra 2.0I
-lib/ultra/invaldcache,lib,978B0-97960,978B0-97960,979F0-97AA0,lib,libgultra 2.0I
-lib/ultra/unk_97960,lib,97960-979C0,97960-979C0,97AA0-97B00,candidate,libultra; identical-code candidates: unidentified
+lib/ultra/invaldcache,lib,978B0-979C0,978B0-979C0,979F0-97B00,lib,libgultra 2.0I; includes 0x60 zero padding before setintmask
 lib/ultra/setintmask,lib,979C0-97A60,979C0-97A60,97B00-97BA0,lib,libgultra 2.0I
 lib/ultra/writebackdcacheall,lib,97A60-97A90,97A60-97A90,97BA0-97BD0,lib,libgultra 2.0I
 lib/ultra/createmesgqueue,lib,97A90-97AC0,97A90-97AC0,97BD0-97C00,lib,libgultra 2.0I
@@ -90,12 +89,12 @@ lib/ultra/sprawdma,lib,9E560-9E5F0,9E560-9E5F0,9E6A0-9E730,lib,libgultra 2.0I
 lib/ultra/sptaskyield,lib,9E5F0-9E610,9E5F0-9E610,9E730-9E750,lib,libgultra 2.0I
 lib/ultra/sptaskyielded,lib,9E610-9E660,9E610-9E660,9E750-9E7A0,lib,libgultra 2.0I
 lib/ultra/spgetstat,lib,9E660-9E670,9E660-9E670,9E7A0-9E7B0,lib,libgultra 2.0I
-lib/ultra/unk_9E670,lib,9E670-9E6B0,9E670-9E6B0,9E7B0-9E7F0,candidate,libultra; identical-code candidates: vigetcurrframebuf|vigetnextframebuf
+lib/ultra/vigetcurrframebuf,lib,9E670-9E6B0,9E670-9E6B0,9E7B0-9E7F0,lib,libgultra 2.0I; identical-code candidate resolved: reads __osViCurr->framep (D_800BB010)
 lib/ultra/vi,lib,9E6B0-9E7C0,9E6B0-9E7C0,9E7F0-9E900,lib,libgultra 2.0I
-lib/ultra/unk_9E7C0,lib,9E7C0-9E800,9E7C0-9E800,9E900-9E940,candidate,libultra; identical-code candidates: unidentified
+lib/ultra/vigetnextframebuf,lib,9E7C0-9E800,9E7C0-9E800,9E900-9E940,lib,libgultra 2.0I; identical-code candidate resolved: reads __osViNext->framep (D_800BB014)
 lib/ultra/vimgr,lib,9E800-9EB30,9E800-9EB30,9E940-9EC70,lib,libgultra 2.0I
 lib/ultra/getthreadpri,lib,9EB30-9EB50,9EB30-9EB50,9EC70-9EC90,lib,libgultra 2.0I
-lib/ultra/unk_9EB50,lib,9EB50-9EB60,9EB50-9EB60,9EC90-9ECA0,candidate,libultra; identical-code candidates: vigetcurrcontext (ultra64 txt)|getactivequeue|vigetnextcontext|pigettype
+lib/ultra/vigetcurrcontext,lib,9EB50-9EB60,9EB50-9EB60,9EC90-9ECA0,lib,libgultra 2.0I; identical-code candidate resolved: returns __osViCurr
 lib/ultra/visetevent,lib,9EB60-9EBC0,9EB60-9EBC0,9ECA0-9ED00,lib,libgultra 2.0I
 lib/ultra/visetmode,lib,9EBC0-9EC10,9EBC0-9EC10,9ED00-9ED50,lib,libgultra 2.0I
 lib/ultra/visetspecial,lib,9EC10-9ED80,9EC10-9ED80,9ED50-9EEC0,lib,libgultra 2.0I
@@ -103,12 +102,12 @@ lib/ultra/visetyscale,lib,9ED80-9EDD0,9ED80-9EDD0,9EEC0-9EF10,lib,libgultra 2.0I
 lib/ultra/viswapbuf,lib,9EDD0-9EE20,9EDD0-9EE20,9EF10-9EF60,lib,libgultra 2.0I
 lib/ultra/viswapcontext,lib,9EE20-9F110,9EE20-9F110,9EF60-9F250,lib,libgultra 2.0I
 lib/ultra/viblack,lib,9F110-9F170,9F110-9F170,9F250-9F2B0,lib,libgultra 2.0I
-lib/ultra/unk_9F170,lib,9F170-9F1C0,9F170-9F1C0,9F2B0-9F300,candidate,libultra; identical-code candidates: sirawread|sprawread
+lib/ultra/sirawread,lib,9F170-9F1C0,9F170-9F1C0,9F2B0-9F300,lib,libgultra 2.0I; identical-code candidate resolved: calls __osSiDeviceBusy
 lib/ultra/si,lib,9F1C0-9F1E0,9F1C0-9F1E0,9F300-9F320,lib,libgultra 2.0I
-lib/ultra/unk_9F1E0,lib,9F1E0-9F230,9F1E0-9F230,9F320-9F370,candidate,libultra; identical-code candidates: sirawwrite|sprawwrite
+lib/ultra/sirawwrite,lib,9F1E0-9F230,9F1E0-9F230,9F320-9F370,lib,libgultra 2.0I; identical-code candidate resolved: calls __osSiDeviceBusy
 lib/ultra/contreaddata,lib,9F230-9F410,9F230-9F410,9F370-9F550,lib,libgultra 2.0I
 lib/ultra/sirawdma,lib,9F410-9F4B0,9F410-9F4B0,9F550-9F5F0,lib,libgultra 2.0I
-lib/ultra/unk_9F4B0,lib,9F4B0-9F5A0,9F4B0-9F5A0,9F5F0-9F6E0,candidate,libultra; identical-code candidates: siacs|piacs
+lib/ultra/siacs,lib,9F4B0-9F5A0,9F4B0-9F5A0,9F5F0-9F6E0,lib,libgultra 2.0I; identical-code candidate resolved: getter called by controller/pak code
 lib/ultra/controller,lib,9F5A0-9F8B0,9F5A0-9F8B0,9F6E0-9F9F0,lib,libgultra 2.0I
 lib/ultra/pfschecker,lib,9F8B0-9FFC0,9F8B0-9FFC0,9F9F0-A0100,lib,libgultra 2.0I
 lib/ultra/contramread,lib,9FFC0-A0390,9FFC0-A0390,A0100-A04D0,lib,libgultra 2.0I
@@ -143,14 +142,15 @@ lib/ultra/setglobalintmask,lib,A4A50-A4A90,A4A50-A4A90,A4B90-A4BD0,lib,libgultra
 lib/ultra/epirawread,lib,A4A90-A4BD0,A4A90-A4BD0,A4BD0-A4D10,lib,libgultra 2.0I
 lib/ultra/heapcheck,lib,A4BD0-A4BE0,A4BD0-A4BE0,A4D10-A4D20,lib,libgultra 2.0I
 lib/ultra/epirawwrite,lib,A4BE0-A4D30,A4BE0-A4D30,A4D20-A4E70,lib,libgultra 2.0I
-lib/ultra/unk_A4D30,lib,A4D30-A4E20,A4D30-A4E20,A4E70-A4F60,candidate,libultra; identical-code candidates: unidentified
+lib/ultra/piacs,lib,A4D30-A4E20,A4D30-A4E20,A4E70-A4F60,lib,libgultra 2.0I; identical-code candidate resolved: getter called by pimgr
 lib/ultra/pidma,lib,A4E20-A4ED0,A4E20-A4ED0,A4F60-A5010,lib,libgultra 2.0I
 lib/ultra/rmonsio,lib,A4ED0-A5080,A4ED0-A5080,A5010-A51C0,lib,libgultra 2.0I
 lib/ultra/rmoncmds,lib,A5080-A5110,A5080-A5110,A51C0-A5250,lib,libgultra 2.0I
 lib/ultra/rmonbrk,lib,A5110-A5AB0,A5110-A5AB0,A5250-A5BF0,lib,libgultra 2.0I
-lib/ultra/unk_A5AB0,lib,A5AB0-A5AC0,A5AB0-A5AC0,A5BF0-A5C00,candidate,libultra; identical-code candidates: unidentified
+lib/ultra/getactivequeue,lib,A5AB0-A5AC0,A5AB0-A5AC0,A5BF0-A5C00,lib,libgultra 2.0I; identical-code candidate resolved: returns thread.o __osActiveQueue (D_800BAC9C)
 lib/ultra/rmonmem,lib,A5AC0-A6230,A5AC0-A6230,A5C00-A6370,lib,libgultra 2.0I
-lib/ultra/unk_A6230,lib,A6230-A62D0,A6230-A62D0,A6370-A6410,candidate,libultra; identical-code candidates: unidentified
+lib/ultra/sprawread,lib,A6230-A6280,A6230-A6280,A6370-A63C0,lib,libgultra 2.0I; calls __osSpDeviceBusy
+lib/ultra/sprawwrite,lib,A6280-A62D0,A6280-A62D0,A63C0-A6410,lib,libgultra 2.0I; calls __osSpDeviceBusy
 lib/ultra/rmonmisc,lib,A62D0-A6420,A62D0-A6420,A6410-A6560,lib,libgultra 2.0I
 lib/ultra/rmonregs,lib,A6420-A6EE0,A6420-A6EE0,A6560-A7020,lib,libgultra 2.0I
 lib/ultra/rmonrcp,lib,A6EE0-A6F80,A6EE0-A6F80,A7020-A70C0,lib,libgultra 2.0I

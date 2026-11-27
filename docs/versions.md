@@ -10,24 +10,37 @@ The year labels come from the dump file names; no build date strings exist in an
 
 ## How they relate
 
-**p1999 vs us** — same main-segment layout to the byte. Within `.text` only 164 words differ,
-all resource-ID immediates that are 2 lower in p1999 (e.g. `0x808` vs `0x80A`); the resource
-archive has 2,196 entries vs 2,198. Audio is much larger (13 bank headers, ~28 MB of data).
+| | code (1505 functions) | resource archive | audio (4 shared banks) |
+|---|---|---|---|
+| p2000 | +4 functions with extra code (+0x130 `.text`), +0x10 `.rodata` | 2,195 resources, identical to p1999 | identical |
+| p1999 | identical to us except 16 resource-ID immediates | 2,195 resources | identical, plus ~12 MB of extra banks |
+| us | — | 2,197: two inserted at 2006–2007, IDs ≥ 2006 renumbered, 5 edited | identical |
 
-**p2000 vs us** — same code and library object list, shifted: `.rodata` +0x10, `.text` from
-the first game function onward +0x140 (libultra symbols all at exactly +0x140); `.bss` start
-+0x140, size unchanged. Resource IDs match p1999 (2 lower than us). Main-segment strings are
-nearly identical; the bytes around the level-select/menu strings differ (likely layout fields),
-and p2000 alone contains `pPMap`.
+**p1999 vs us** — same main-segment layout to the byte; no function added, dropped or changed
+except 16 that load resource IDs ≥ 2006 (2 lower in p1999). `.rodata` is identical; `.data`
+differs only in the songs cart-address table (−0x60, following the audio region) and resource
+IDs in the level table (−2).
+Retail inserted two resources at indices 2006–2007; 36 resources differ only by embedded
+big-endian `u16` IDs ≥ 2006 bumped by 2; five have real edits (#555, #556, #614, #1857, #1942).
 
-**Working chronology hypothesis: p2000 → p1999 → us.** p1999 shares p2000's resource IDs but
-retail's code layout, so retail looks like p1999 plus two resources. This is a hypothesis,
-not an established fact: confirm with function-level diffs before relying on it (and do not
-encode ordering in `#if` comparisons until then).
+**p2000 vs us** — same function list and order. Four game functions carry extra code that
+p1999/us lack (`docs/version_diffs.md`), shifting `.text` by +0x130 and everything after it
+(libultra exactly +0x140; `.bss` start +0x140, size unchanged). `.rodata` is +0x10 (unattributed).
+The resource archive and audio banks are byte-identical to p1999's. Header name/ID are blank.
+
+**p1999 extra audio** — after the four shared banks (ending at `0xFFE3FE`, the same total length
+as retail's), p1999 carries nine more `N64 PtrTablesV2` banks up to `0x1C1A720`. Neither p2000 nor
+retail has them, so they don't fit a simple timeline; possibly content dropped for the 16 MB
+retail cart.
+
+**Working chronology hypothesis: p2000 → p1999 → us.** Code was removed between p2000 and
+p1999 (p1999 = retail code), and resources were added between p1999 and retail (p2000 = p1999
+resources). The reverse order would need the four code blocks to be added after retail and
+the two resources removed again. Still a hypothesis: no `<`/`>` version ordering in `#if`s.
 
 ## Tracking differences
 
 - Function/TU presence and addresses per version: `atlas/symbols.csv`, `atlas/tus.csv`
   (blank address = absent in that version).
 - Implementation differences: `#if` blocks in `src/` (see CLAUDE.md) plus a short entry in
-  `docs/version_diffs.md` (create it with the first real difference).
+  `docs/version_diffs.md`.

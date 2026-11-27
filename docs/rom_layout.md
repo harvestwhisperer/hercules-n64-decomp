@@ -26,8 +26,8 @@ all `.rodata`, then all `.text`, then all `.data`, then `.bss`.
 | `0x8C90–0x86CD0` | `.text` | game, SN libsn (host I/O, first TU), zlib inflate | `0x8CA0–0x86E10` |
 | `0x86CD0–0x86DA0` | `.text` | rspboot | +0x140 |
 | `0x86DA0–0x8DA70` | `.text` | RSP microcode text (ends with a `0xBEEF` marker word) | +0x140 |
-| `0x8DA70–0x95A60` | `.text` | CPU library, suspected libmus (command table at `.data` `0xBACB0`) | +0x140 |
-| `0x95A60–0xA8BF0` | `.text` | libgultra 2.0I objects (see `atlas/tus.csv`) | +0x140 |
+| `0x8DA70–0x95A60` | `.text` | libmus player + synthesizer code (command table at `.data` `0xBACB0`) | +0x140 |
+| `0x95A60–0xA8BF0` | `.text` | libgultra 2.0I, 157 objects, all identified (see `atlas/tus.csv`) | +0x140 |
 | `0xA8BF0–0xA9230` | `.text` | libgcc (`__udivdi3` etc.) | +0x140 |
 | `0xA9230–0xBCBC0` | `.data` | rmon/libultra data first; ucode data and strings ("F3DEX fifo 2.06", "F3DLX.Rej", "F3DLP.Rej") at the end | +0x140 |
 | vram `0x800BBFC0–0x80184FB0` | `.bss` | size `0xC8FF0` (same in all versions) | vram +0x140 |
@@ -44,23 +44,47 @@ Notes:
 
 ## Resource archive (`rsc`, us `0xBCBC0–0x77EE54`)
 
-Little-endian (built on the PC host), referenced by `RESOURCE.c`:
+Little-endian (built on the PC host). Read by `func_8001CFF0` (RESOURCE.c region), which
+builds the cart address `0xB00BCBC0` and checks the count ("Too many files in .RSC").
 
 ```
-u32 count; u32 count;              // repeated
-struct { u32 offset; u32 size; } entries[count];   // offset from archive start
+u32 count; u32 count;                               // repeated; includes the terminator
+struct { u32 offset; u32 size; } entries[count];    // offset from archive start
 ```
 
-Every entry is a zlib stream (inflated by the linked zlib 1.0.8). The second field does not
-always equal the inflated size (1,192 of 2,198 differ); its meaning is open. Counts: us 2,198;
-p1999 and p2000 2,196 — the two extra retail entries shift resource IDs by +2 in code.
+- Entry *i* is a zlib stream (inflated by the linked zlib 1.0.8) at `offset[i]`; it inflates
+  to `size` rounded up to 8 bytes, so `size` is the unpadded length.
+- The last entry is a terminator: size 0, offset = end of the last stream.
+- us: 2,197 resources; p1999 and p2000: 2,195 (identical to each other).
+- Resources reference other resources by **big-endian `u16` resource ID** (seen in `MOJO`
+  entries and in the level table in `.data` near `D_800B54C6`).
+- Leading-bytes census and per-entry hashes: `research/assets/<ver>_rsc_index.tsv`
+  (`tools/rsc.py index|extract|diff`). Common heads: `01030000` (933 entries), `MOJO` (54),
+  `01000021`, `00000010`, `01030007`, `fdfdfdfd`.
 
-## Audio (`audio`)
+## Audio (libmus)
 
-libmus banks starting with the header string `N64 PtrTablesV2`, followed by `N64 WaveTables`.
+Bank cart addresses are built in code (`func_8002461C`, `func_8002474C`, `lui 0xB0xx/addiu`);
+the songs region is listed in `.data` (`D_800B4A54` in us: 18 `(cart start, cart end, 0)` triples).
+Split per piece in the splat configs (`assets/<ver>/audio/`).
 
-| | first bank | bank headers | end of data | ROM size / pad |
-|---|---|---|---|---|
-| us | `0x77EE60` | 4 | `0xFFE45E` | 16 MB, `0xFF` |
-| p1999 | `0x77EE00` | 13 | `0x1C1A720` | 32 MB, `0x00` |
-| p2000 | `0x77EF40` | 4 | `0xFFE53E` | 24 MB, `0xFF` |
+| piece (us) | range | contents |
+|---|---|---|
+| bank1 | ptr `0x77EE60`, wave `0x788280–0x9B7820` | `N64 PtrTablesV2` (libmus `ptr_bank_t`, 188 instruments) + `N64 WaveTables` |
+| bank2 | ptr `0x9B7820`, wave `0x9BDCC0–0xBA5820`, tbl `–0xBA67E0` | as above + table |
+| bank3 | ptr `0xBA67E0`, wave `0xBACAA0–0xD9C680`, tbl `–0xD9D6A0` | as above + table |
+| bank4 | ptr `0xD9D6A0`, wave `0xDA1520–0xFD49E0`, tbl `–0xFD5420` | as above + table |
+| seq_00–seq_17 | `0xFD5420–0xFFE460` | 18 contiguous blobs from the `.data` table (suspected songs) |
+
+`bankN_tbl` (banks 2–4): three repeated u32 counts (`0x92`, `0x95`, `0x5E`), then `(offset, 0x64)`
+pairs; suspected libmus sound-effect bank, unconfirmed.
+
+All 29 pieces are byte-identical in us, p1999 and p2000 (p1999 offsets −0x60, p2000 +0xE0).
+p1999 additionally has `audio/p1999_extra` (`0xFFE400–0x1C1A720`, 12.7 MB) holding nine more
+`N64 PtrTablesV2` banks not referenced by the shared bank code.
+
+| | end of data | ROM size / pad |
+|---|---|---|
+| us | `0xFFE460` | 16 MB, `0xFF` |
+| p1999 | `0x1C1A720` | 32 MB, `0x00` |
+| p2000 | `0xFFE540` | 24 MB, `0xFF` |

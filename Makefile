@@ -45,10 +45,8 @@ LDFLAGS := -T $(LD_SCRIPT) -T config/n64_fixed_syms.ld -T $(CONFIG)/undefined_sy
 # C compilation (SN ccn64 2.7.2 + asn64) is not wired yet; see docs/compiler.md.
 
 # ---------------------------------------------------------------- sources
-S_FILES   := $(shell find $(ASM_DIR) -name '*.s' 2>/dev/null)
-BIN_FILES := $(shell find $(ASSET_DIR) -maxdepth 1 -name '*.bin' 2>/dev/null)
-O_FILES   := $(foreach f,$(S_FILES),$(BUILD_DIR)/$(f:.s=.o)) \
-             $(foreach f,$(BIN_FILES),$(BUILD_DIR)/$(f:.bin=.o))
+# Every object the splat-generated linker script links (asm, bins in any subdirectory).
+O_FILES := $(sort $(shell grep -oE '$(BUILD_DIR)/[^ ()]+\.o' $(LD_SCRIPT) 2>/dev/null))
 
 .PHONY: all split verify clean distclean all-versions atlas lint
 .DEFAULT_GOAL := all
