@@ -57,7 +57,7 @@ tools/compare_func.py -t sn272 research/compiler/probe_nonleaf.c func_800266F0 f
   So Hercules' libmus predates 98.12.15 (rest velocities in `__MusIntGetNewNote`), 99.01.12
   ("v3.13", `keep_count` in `__MusIntDmaSample`) and 99.01.29 (`env_count` check in
   `__MusIntProcessEnvelope`). The 3.14 archive differs more because it was built with `-O3`
-  (it inlines `Fdefa`, `__MusIntFifoProcess` and others). The only remaining mismatch is the assembler, see below.
+  (it inlines `Fdefa`, `__MusIntFifoProcess` and others). With the indexed-load expansion below, all seven match exactly.
 
 ## Toolchain files
 
@@ -68,7 +68,7 @@ tools/compare_func.py -t sn272 research/compiler/probe_nonleaf.c func_800266F0 f
 | `gcc-2.7.2-sn0001/` | `cc1n64.exe` 2.7.2.SN32.3.7 Build 0001, `asn64.exe` (Psy-Q ASN64 2.56) |
 | `gcc-2.8.1-sn/` | `cc1n64.exe` 2.8.1 SN32 BUILD 4.0.0010, `asn64.exe` (SN ASN64 2.78); comparison only |
 | `psyq-obj-parser` | SN object → ELF, for the real-asn64 path |
-| `modern-asn64.py` | asn64 emulator in front of GNU as (from paperboy-n64; license alongside) |
+| `tools/modern-asn64/` | asn64 emulator in front of GNU as (from paperboy-n64, public domain; committed and extended) |
 
 The `.exe` files run under `wibo`.
 
@@ -79,11 +79,10 @@ The real asn64 cannot read splat's GNU-syntax `INCLUDE_ASM` bodies, so mixed C/a
 go through `modern-asn64.py` (paperboy-n64 does the same). Use the real asn64 path in
 `compare_func.py --as asn64` as ground truth when the two disagree.
 
-**Known `modern-asn64` gap**: for an indexed load from a symbol (`lw $4,sym($2)`), asn64 builds
-the address in `$at` (`lui $at,%hi(sym); addu $at,$at,$2; lw $4,%lo(sym)($at)`), GNU as in the
-destination register. Seen in libmus `ChangeCustomEffect` (`EffectList[type]`); any game C that
-indexes a global array will hit it. `tools/sn/modern-asn64.py` (copied from paperboy-n64 by
-`setup_sn.sh`) does not rewrite this case yet.
+**asn64 expansions added to `modern-asn64.py`**: an indexed load from a symbol (`lw $4,sym($2)`)
+is built in `$at` (`lui $at,%hi(sym); addu $at,$at,$2; lw $4,%lo(sym)($at)`); GNU as would use
+the destination register. Found in libmus `ChangeCustomEffect` (`EffectList[type]`); any C that
+indexes a global array needs it.
 
 Splat disassembles with its `GCC` preset, not `SN64`: the SN64 preset emits asn64 syntax
 (numeric registers, two-operand `div`) that GNU as silently expands differently.

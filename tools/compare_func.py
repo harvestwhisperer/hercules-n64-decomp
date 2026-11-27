@@ -16,7 +16,7 @@ Toolchains (SN kits installed by tools/setup/setup_sn.sh):
   egcs   egcs 1.1.1 cc1 -> GNU as                           (cc1 in $EGCS_CC1)
 SN assembler paths (--as):
   asn64   the kit's real asn64.exe -> psyq-obj-parser (ground truth; asm-only TUs)
-  modern  tools/sn/modern-asn64.py emulation -> GNU as (what a build with INCLUDE_ASM must use)
+  modern  tools/modern-asn64/modern-asn64.py emulation -> GNU as (what a build with INCLUDE_ASM must use)
 
 Pass flags with `--opt=...` (argparse rejects `-O -O1`), e.g. `--opt="-O2 -g"`.
 Exit status: 0 if every function matches, 1 otherwise.
@@ -42,7 +42,7 @@ VERSION_MACRO = {"us": "VERSION_US", "p1999": "VERSION_P1999", "p2000": "VERSION
 
 SN_KITS = {"sn272": ROOT / "tools/sn/gcc-2.7.2-sn0001", "sn281": ROOT / "tools/sn/gcc-2.8.1-sn"}
 SN_PARSER = ROOT / "tools/sn/psyq-obj-parser"
-MODERN_ASN64 = ROOT / "tools/sn/modern-asn64.py"
+MODERN_ASN64 = ROOT / "tools/modern-asn64/modern-asn64.py"
 KMC_DIR = Path(os.environ.get("KMC_DIR", ROOT / "external/toolchains/gcc-2.7.2"))
 EGCS_CC1 = Path(os.environ.get("EGCS_CC1", ROOT / "external/toolchains/gcc-egcs-1.1.1/cc1"))
 CROSS = os.environ.get("CROSS", "mips-linux-gnu-")

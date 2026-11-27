@@ -52,7 +52,7 @@ def main() -> int:
                             str(src / f"{o}.c"), "-o", str(i)], check=True)
             subprocess.run(["wibo", str(ROOT / "tools/sn/gcc-2.7.2-sn0001/cc1n64.exe"), "-quiet", "-G0",
                             "-O2", str(i), "-o", str(s)], check=True, stderr=subprocess.DEVNULL)
-            subprocess.run([sys.executable, str(ROOT / "tools/sn/modern-asn64.py"), "mips-linux-gnu-as",
+            subprocess.run([sys.executable, str(ROOT / "tools/modern-asn64/modern-asn64.py"), "mips-linux-gnu-as",
                             str(s), "-EB", "-march=vr4300", "-mtune=vr4300", "-G0", "-o", str(obj)], check=True)
             subprocess.run(["mips-linux-gnu-objcopy", "-O", "binary", "-j", ".text", str(obj), str(t / "text")],
                            check=True)

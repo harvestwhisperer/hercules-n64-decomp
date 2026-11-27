@@ -73,8 +73,7 @@ Tools: `tools/tu_scan.py` (per-gap evidence, `research/tu/<block>_text.tsv`),
   (`docs/compiler.md`). `.data` owners fixed from the archive (`player_fx` from `0x800BA170`,
   `aud_sched` has its own piece)
 - [x] libmus source reproduced: 3.14 minus three dated changes compiles to all seven objects
-  (`research/libmus/`); the C can replace the stubs once `.bss` per TU and the `modern-asn64`
-  indexed-load expansion (`docs/compiler.md`) are handled
+  (`research/libmus/`); the C can replace the stubs once `.bss` is cut per TU
 - [ ] confirm zlib by compiling 1.0.8 with cc1n64 (same method as libmus); identify
   `src/tu_8DA70` (one unreferenced function before libmus)
 - Evidence, strongest first:

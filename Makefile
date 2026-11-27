@@ -53,7 +53,7 @@ LDFLAGS := -T $(LD_SCRIPT) -T config/n64_fixed_syms.ld -T $(CONFIG)/undefined_sy
 CPP     := $(CROSS)cpp
 SN_DIR  := tools/sn
 CC1     := wibo $(SN_DIR)/gcc-2.7.2-sn0001/cc1n64.exe
-ASN64   := $(PYTHON) $(SN_DIR)/modern-asn64.py
+ASN64   := $(PYTHON) tools/modern-asn64/modern-asn64.py
 CPPFLAGS := -nostdinc -undef -P -D__GNUC__=2 -D__OPTIMIZE__ -Dmips -D__mips__ -D__mips \
             -D_MIPS_SZINT=32 -D_MIPS_SZLONG=32 -D_LANGUAGE_C -D_MIPSEB -D__CHAR_UNSIGNED__ \
             -D$(VERSION_DEFINE_$(VERSION)) -Iinclude -Iatlas/include
