@@ -4,7 +4,8 @@
     tools/gen_c.py            create missing C files and rewrite files that are still pure stubs
     tools/gen_c.py --check    report C files that disagree with the atlas and the split asm
 
-Needs `make split` for every version (it reads asm/<ver>/nonmatchings/).
+Needs `make split` for every version (it reads asm/<ver>/nonmatchings/). For a new TU, splat files
+the asm under matchings/ until the C file exists: run gen_c, split again, then gen_c once more.
 
 A TU's functions come from atlas/symbols.csv (`tu` column), in ROM order. Splat migrates each
 function's .rodata into the function's asm file; .rodata it cannot migrate (shared by several
@@ -56,7 +57,10 @@ def version_items(tu: str, ver: str, funcs: list[str]) -> list[tuple[str, str]] 
     """This version's include sequence [(kind, name)], or None when the asm is missing."""
     d = ROOT / "asm" / ver / "nonmatchings" / tu
     if not d.is_dir():
-        return None
+        # a TU whose C file did not exist at split time: splat filed its asm under matchings/
+        d = ROOT / "asm" / ver / "matchings" / tu
+        if not d.is_dir():
+            return None
     fro = {f: rodata_of(d / f"{f}.s") for f in funcs if (d / f"{f}.s").exists()}
     loose = sorted((rodata_of(p), p.stem) for p in d.glob("*.s")
                    if p.stem not in fro and not re.search(r"^glabel ", p.read_text(errors="replace"), re.M))

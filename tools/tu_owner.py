@@ -16,7 +16,7 @@ label that is not 16-aligned costs 0.5 (objects start 16-aligned; a reference ou
   conflict   referenced, but not by the assigned TU (cross-TU use, or a wrong cut)
 --apply writes the TU into atlas/symbols.csv for `ref` and `inside` labels. An `edge` label keeps
 an existing TU if it is one of its two neighbours (object starts set by tools/sect_split.py);
-other labels are cleared.
+other labels are cleared. Symbols with status `lib` keep their TU (known from library source).
 """
 from __future__ import annotations
 
@@ -109,6 +109,8 @@ def main() -> int:
         for r in rows:
             if r["kind"] in ("rodata", "data") and r["us"]:
                 t, basis, nb = result.get(int(r["us"], 16), ("", "", set()))
+                if r["status"] == "lib" and r["tu"]:
+                    continue  # owner known from library source
                 if basis in ("ref", "inside"):
                     new = t
                 elif basis == "edge" and r["tu"] in nb:

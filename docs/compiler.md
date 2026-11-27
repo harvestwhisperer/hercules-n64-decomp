@@ -47,7 +47,14 @@ tools/compare_func.py -t sn272 research/compiler/probe_nonleaf.c func_800266F0 f
 - **libgcc** 64-bit division helpers at the end of `.text`.
 - **zlib 1.0.8** inflate side (string `inflate 1.0.8 Copyright 1995-1998 Mark Adler`), linked after
   libmus: `uncompr`, `inflate`, `adler32`, `infblock`, `infcodes`, `inftrees`, `infutil`, `inffast`, `zutil`.
-- **libmus** (`lib/libmus/*`): command table holds `Fstop`/`Fwave`; banks are "N64 PtrTablesV2".
+- **libmus** (`lib/libmus/*`): seven objects in the order of libmus 3.14's `libgmus.a`: `player`, `player_fx`, `aud_dma`, `aud_sched`, `aud_thread`,
+  `aud_samples`, `lib_memory`; all 135 functions named from it (status `lib`). Banks are
+  "N64 PtrTablesV2". Hercules' build differs from the 3.14 archive: `player.c` includes
+  `player_commands.c` before `player_api.c`, `__MusIntFifoProcess` is
+  not inlined, and `Fenvelope`, `__MusIntMain`, `__MusIntGetNewNote`, `__MusIntStartSong`,
+  `__MusIntFindChannelAndStart` and `MusSetSongFxChange` differ in code. The `F*` names are
+  confirmed by the command `jumptable` (45 slots, same order as the 3.14 source); `player_fx`'s
+  parameter tables are byte-identical to 3.14.
 
 ## Toolchain files
 

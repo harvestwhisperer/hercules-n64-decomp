@@ -1831,43 +1831,43 @@ us_vram	name	section	tu	basis	referenced_by
 800073A0	D_800073A0	rodata	src/game/tu_85C10	ref	src/game/tu_85C10
 800073A4	D_800073A4	rodata	src/game/tu_85C10	ref	src/game/tu_85C10
 800073A8	D_800073A8	rodata	src/game/tu_85C10	ref	src/game/tu_85C10
-800073B0	D_800073B0	rodata	lib/libmus/src/tu_8DA90	ref	lib/libmus/src/tu_8DA90
-800073B8	D_800073B8	rodata	lib/libmus/src/tu_8DA90	ref	lib/libmus/src/tu_8DA90
-800073C0	D_800073C0	rodata	lib/libmus/src/tu_8DA90	ref	lib/libmus/src/tu_8DA90
-800073C8	D_800073C8	rodata	lib/libmus/src/tu_8DA90	ref	lib/libmus/src/tu_8DA90
-800073D0	D_800073D0	rodata	lib/libmus/src/tu_8DA90	ref	lib/libmus/src/tu_8DA90
-800073D8	D_800073D8	rodata	lib/libmus/src/tu_8DA90	ref	lib/libmus/src/tu_8DA90
-800073E0	D_800073E0	rodata	lib/libmus/src/tu_8DA90	ref	lib/libmus/src/tu_8DA90
-800073E8	D_800073E8	rodata	lib/libmus/src/tu_8DA90	ref	lib/libmus/src/tu_8DA90
-800073F0	D_800073F0	rodata	lib/libmus/src/tu_8DA90	ref	lib/libmus/src/tu_8DA90
-800073F8	D_800073F8	rodata	lib/libmus/src/tu_8DA90	ref	lib/libmus/src/tu_8DA90
-80007400	D_80007400	rodata	lib/libmus/src/tu_8DA90	ref	lib/libmus/src/tu_8DA90
-80007408	D_80007408	rodata	lib/libmus/src/tu_8DA90	ref	lib/libmus/src/tu_8DA90
-80007410	D_80007410	rodata	lib/libmus/src/tu_8DA90	ref	lib/libmus/src/tu_8DA90
-80007418	D_80007418	rodata	lib/libmus/src/tu_8DA90	ref	lib/libmus/src/tu_8DA90
-80007420	D_80007420	rodata	lib/libmus/src/tu_8DA90	ref	lib/libmus/src/tu_8DA90
-80007428	D_80007428	rodata	lib/libmus/src/tu_8DA90	ref	lib/libmus/src/tu_8DA90
-80007430	D_80007430	rodata	lib/libmus/src/tu_8DA90	ref	lib/libmus/src/tu_8DA90
-80007438	D_80007438	rodata	lib/libmus/src/tu_8DA90	ref	lib/libmus/src/tu_8DA90
-80007440	D_80007440	rodata	lib/libmus/src/tu_8DA90	ref	lib/libmus/src/tu_8DA90
-80007448	D_80007448	rodata	lib/libmus/src/tu_8DA90	ref	lib/libmus/src/tu_8DA90
-80007450	D_80007450	rodata	lib/libmus/src/tu_8DA90	ref	lib/libmus/src/tu_8DA90
-80007458	D_80007458	rodata	lib/libmus/src/tu_8DA90	ref	lib/libmus/src/tu_8DA90
-80007460	D_80007460	rodata	lib/libmus/src/tu_8DA90	ref	lib/libmus/src/tu_8DA90
-80007468	D_80007468	rodata	lib/libmus/src/tu_8DA90	ref	lib/libmus/src/tu_8DA90
-80007470	D_80007470	rodata	lib/libmus/src/tu_8DA90	ref	lib/libmus/src/tu_8DA90
-80007478	D_80007478	rodata	lib/libmus/src/tu_8DA90	ref	lib/libmus/src/tu_8DA90
-80007480	D_80007480	rodata	lib/libmus/src/tu_8DA90	ref	lib/libmus/src/tu_8DA90
-80007488	D_80007488	rodata	lib/libmus/src/tu_8DA90	ref	lib/libmus/src/tu_8DA90
-8000748C	D_8000748C	rodata	lib/libmus/src/tu_8DA90	ref	lib/libmus/src/tu_8DA90
-80007490	D_80007490	rodata	lib/libmus/src/tu_8DA90	ref	lib/libmus/src/tu_8DA90
-80007494	D_80007494	rodata	lib/libmus/src/tu_8DA90	ref	lib/libmus/src/tu_8DA90
-80007498	D_80007498	rodata	lib/libmus/src/tu_8DA90	ref	lib/libmus/src/tu_8DA90
-8000749C	D_8000749C	rodata	lib/libmus/src/tu_8DA90	ref	lib/libmus/src/tu_8DA90
-800074A0	D_800074A0	rodata	lib/libmus/src/tu_910B0	ref	lib/libmus/src/tu_910B0
-800074A8	D_800074A8	rodata	lib/libmus/src/tu_910B0	ref	lib/libmus/src/tu_910B0
-800074B0	D_800074B0	rodata	lib/libmus/src/tu_910B0	ref	lib/libmus/src/tu_910B0
-800074B8	D_800074B8	rodata	lib/libmus/src/tu_910B0	ref	lib/libmus/src/tu_910B0
+800073B0	D_800073B0	rodata	lib/libmus/src/player	ref	lib/libmus/src/player
+800073B8	D_800073B8	rodata	lib/libmus/src/player	ref	lib/libmus/src/player
+800073C0	D_800073C0	rodata	lib/libmus/src/player	ref	lib/libmus/src/player
+800073C8	D_800073C8	rodata	lib/libmus/src/player	ref	lib/libmus/src/player
+800073D0	D_800073D0	rodata	lib/libmus/src/player	ref	lib/libmus/src/player
+800073D8	D_800073D8	rodata	lib/libmus/src/player	ref	lib/libmus/src/player
+800073E0	D_800073E0	rodata	lib/libmus/src/player	ref	lib/libmus/src/player
+800073E8	D_800073E8	rodata	lib/libmus/src/player	ref	lib/libmus/src/player
+800073F0	D_800073F0	rodata	lib/libmus/src/player	ref	lib/libmus/src/player
+800073F8	D_800073F8	rodata	lib/libmus/src/player	ref	lib/libmus/src/player
+80007400	D_80007400	rodata	lib/libmus/src/player	ref	lib/libmus/src/player
+80007408	D_80007408	rodata	lib/libmus/src/player	ref	lib/libmus/src/player
+80007410	D_80007410	rodata	lib/libmus/src/player	ref	lib/libmus/src/player
+80007418	D_80007418	rodata	lib/libmus/src/player	ref	lib/libmus/src/player
+80007420	D_80007420	rodata	lib/libmus/src/player	ref	lib/libmus/src/player
+80007428	D_80007428	rodata	lib/libmus/src/player	ref	lib/libmus/src/player
+80007430	D_80007430	rodata	lib/libmus/src/player	ref	lib/libmus/src/player
+80007438	D_80007438	rodata	lib/libmus/src/player	ref	lib/libmus/src/player
+80007440	D_80007440	rodata	lib/libmus/src/player	ref	lib/libmus/src/player
+80007448	D_80007448	rodata	lib/libmus/src/player	ref	lib/libmus/src/player
+80007450	D_80007450	rodata	lib/libmus/src/player	ref	lib/libmus/src/player
+80007458	D_80007458	rodata	lib/libmus/src/player	ref	lib/libmus/src/player
+80007460	D_80007460	rodata	lib/libmus/src/player	ref	lib/libmus/src/player
+80007468	D_80007468	rodata	lib/libmus/src/player	ref	lib/libmus/src/player
+80007470	D_80007470	rodata	lib/libmus/src/player	ref	lib/libmus/src/player
+80007478	D_80007478	rodata	lib/libmus/src/player	ref	lib/libmus/src/player
+80007480	D_80007480	rodata	lib/libmus/src/player	ref	lib/libmus/src/player
+80007488	D_80007488	rodata	lib/libmus/src/player	ref	lib/libmus/src/player
+8000748C	D_8000748C	rodata	lib/libmus/src/player	ref	lib/libmus/src/player
+80007490	D_80007490	rodata	lib/libmus/src/player	ref	lib/libmus/src/player
+80007494	D_80007494	rodata	lib/libmus/src/player	ref	lib/libmus/src/player
+80007498	D_80007498	rodata	lib/libmus/src/player	ref	lib/libmus/src/player
+8000749C	D_8000749C	rodata	lib/libmus/src/player	ref	lib/libmus/src/player
+800074A0	D_800074A0	rodata	lib/libmus/src/player_fx	ref	lib/libmus/src/player_fx
+800074A8	D_800074A8	rodata	lib/libmus/src/player_fx	ref	lib/libmus/src/player_fx
+800074B0	D_800074B0	rodata	lib/libmus/src/player_fx	ref	lib/libmus/src/player_fx
+800074B8	D_800074B8	rodata	lib/libmus/src/player_fx	ref	lib/libmus/src/player_fx
 800074C0	D_800074C0	rodata	lib/zlib/src/uncompr	ref	lib/zlib/src/uncompr
 800074D0	D_800074D0	rodata	lib/zlib/src/inflate	ref	lib/zlib/src/inflate
 800074EC	D_800074EC	rodata	lib/zlib/src/inflate	ref	lib/zlib/src/inflate
@@ -2357,21 +2357,20 @@ us_vram	name	section	tu	basis	referenced_by
 800B8186	D_800B8186	data	src/game/tu_7A8B0	ref	src/game/tu_7A8B0
 800B8187	D_800B8187	data	src/game/tu_7A8B0	ref	src/game/tu_7A8B0
 800B8194	D_800B8194	data	src/game/tu_7A8B0	ref	src/game/tu_7A8B0
-800B8DB0	D_800B8DB0	data	lib/libmus/src/tu_8DA90	edge	
-800B95E0	D_800B95E0	data	lib/libmus/src/tu_8DA90	conflict	lib/libmus/src/tu_91FE0
-800BA0B0	D_800BA0B0	data	lib/libmus/src/tu_8DA90	ref	lib/libmus/src/tu_8DA90
-800BA170	D_800BA170	data	lib/libmus/src/tu_910B0	edge	
-800BA1D0	D_800BA1D0	data	lib/libmus/src/tu_910B0	inside	
-800BA1D8	D_800BA1D8	data	lib/libmus/src/tu_910B0	ref	lib/libmus/src/tu_910B0
-800BA260	D_800BA260	data	lib/libmus/src/tu_910B0	inside	
-800BA288	D_800BA288	data	lib/libmus/src/tu_910B0	inside	
-800BA310	D_800BA310	data	lib/libmus/src/tu_910B0	inside	
-800BA338	D_800BA338	data	lib/libmus/src/tu_910B0	inside	
-800BA360	D_800BA360	data	lib/libmus/src/tu_910B0	ref	lib/libmus/src/tu_910B0
-800BA364	D_800BA364	data	lib/libmus/src/tu_910B0	ref	lib/libmus/src/tu_910B0
-800BA380	D_800BA380	data	lib/libmus/src/tu_91FE0	edge	
-800BA38C	D_800BA38C	data	lib/libmus/src/tu_91FE0	ref	lib/libmus/src/tu_8DA90 lib/libmus/src/tu_91FE0
-800BA390	D_800BA390	data	lib/libmus/src/tu_91FE0	ref	lib/libmus/src/tu_91FE0
+800B8DB0	D_800B8DB0	data	lib/libmus/src/player	edge	
+800B95E0	D_800B95E0	data	lib/libmus/src/player	conflict	lib/libmus/src/aud_thread
+800BA0B0	jumptable	data	lib/libmus/src/player	ref	lib/libmus/src/player
+800BA170	SmallRoomParams	data	lib/libmus/src/player_fx	edge	
+800BA1D8	BigRoomParams	data	lib/libmus/src/player_fx	ref	lib/libmus/src/player_fx
+800BA260	EchoParams	data	lib/libmus/src/player_fx	inside	
+800BA288	ChorusParams	data	lib/libmus/src/player_fx	inside	
+800BA310	FlangeParams	data	lib/libmus/src/player_fx	inside	
+800BA338	NoFxParams	data	lib/libmus/src/player_fx	inside	
+800BA360	EffectCount	data	lib/libmus/src/player_fx	ref	lib/libmus/src/player_fx
+800BA364	EffectList	data	lib/libmus/src/player_fx	ref	lib/libmus/src/player_fx
+800BA380	default_sched	data	lib/libmus/src/aud_thread	edge	
+800BA38C	__libmus_current_sched	data	lib/libmus/src/aud_thread	ref	lib/libmus/src/aud_thread lib/libmus/src/player
+800BA390	last_task	data	lib/libmus/src/aud_thread	ref	lib/libmus/src/aud_thread
 800BA3A0	D_800BA3A0	data	lib/zlib/src/inftrees	ref	lib/zlib/src/inftrees
 800BA3B0	D_800BA3B0	data	lib/zlib/src/inffast	ref	lib/zlib/src/infblock lib/zlib/src/infcodes lib/zlib/src/inffast
 800BA400	D_800BA400	data	lib/zlib/src/zutil	ref	lib/zlib/src/zutil
@@ -2402,7 +2401,7 @@ us_vram	name	section	tu	basis	referenced_by
 800BAE20	D_800BAE20	data	lib/libultra/src/audio/drvrnew	ref	lib/libultra/src/audio/drvrnew
 800BAE48	D_800BAE48	data	lib/libultra/src/audio/drvrnew	ref	lib/libultra/src/audio/drvrnew
 800BAE70	D_800BAE70	data	lib/libultra/src/audio/env	ref	lib/libultra/src/audio/env
-800BAF90	D_800BAF90	data	lib/libultra/src/audio/env	ref	lib/libmus/src/tu_910B0 lib/libultra/src/audio/env lib/libultra/src/audio/reverb lib/libultra/src/audio/sl lib/libultra/src/audio/synthesizer
+800BAF90	D_800BAF90	data	lib/libultra/src/audio/env	ref	lib/libmus/src/player_fx lib/libultra/src/audio/env lib/libultra/src/audio/reverb lib/libultra/src/audio/sl lib/libultra/src/audio/synthesizer
 800BAFA0	D_800BAFA0	data	lib/libultra/src/io/aisetnextbuf	ref	lib/libultra/src/io/aisetnextbuf
 800BAFB0	D_800BAFB0	data	lib/libultra/src/io/vi	ref	lib/libultra/src/io/vi
 800BAFB2	D_800BAFB2	data	lib/libultra/src/io/vi	ref	lib/libultra/src/io/vi

@@ -165,3 +165,155 @@ date,old,new,reason
 2026-11-26,func_80079500,scGetTaskQ,returns the task queue (as osScGetCmdQ)
 2026-11-26,func_800795B0,scAddClient,same body as SGI osScAddClient
 2026-11-26,func_8007960C,scRemoveClient,same body as SGI osScRemoveClient
+2026-11-26,lib/libmus/src/tu_8DA90,lib/libmus/src/player,"libmus player.o: player.c with player_commands.c, player_api.c, player_fifo.c; object order and code match libmus 3.14 libgmus.a"
+2026-11-26,lib/libmus/src/tu_910B0,lib/libmus/src/player_fx,libmus player_fx.o; object order and code match libmus 3.14 libgmus.a
+2026-11-26,lib/libmus/src/tu_919B0,lib/libmus/src/aud_dma,libmus aud_dma.o; object order and code match libmus 3.14 libgmus.a
+2026-11-26,lib/libmus/src/tu_91E20,lib/libmus/src/aud_sched,libmus aud_sched.o; object order and code match libmus 3.14 libgmus.a
+2026-11-26,lib/libmus/src/tu_91FE0,lib/libmus/src/aud_thread,libmus aud_thread.o; object order and code match libmus 3.14 libgmus.a
+2026-11-26,lib/libmus/src/tu_922A0,lib/libmus/src/aud_samples,libmus aud_samples.o; object order and code match libmus 3.14 libgmus.a
+2026-11-26,lib/libmus/src/tu_92360,lib/libmus/src/lib_memory,libmus lib_memory.o; object order and code match libmus 3.14 libgmus.a
+2026-11-26,func_8008CEE0,Fport,libmus command handler: slot 2 of jumptable (libmus 3.14 player_commands.c)
+2026-11-26,func_8008CF00,Fportoff,libmus command handler: slot 3 of jumptable (libmus 3.14 player_commands.c)
+2026-11-26,func_8008CF0C,Fdefa,libmus command handler: slot 4 of jumptable (libmus 3.14 player_commands.c)
+2026-11-26,func_8008D020,Ftempo,libmus command handler: slot 5 of jumptable (libmus 3.14 player_commands.c)
+2026-11-26,func_8008D108,Fendit,libmus command handler: slot 7 of jumptable (libmus 3.14 player_commands.c)
+2026-11-26,func_8008D11C,Fcutoff,libmus command handler: slot 6 of jumptable (libmus 3.14 player_commands.c)
+2026-11-26,func_8008D140,Fvibup,libmus command handler: slot 8 of jumptable (libmus 3.14 player_commands.c)
+2026-11-26,func_8008D1A8,Fvibdown,libmus command handler: slot 9 of jumptable (libmus 3.14 player_commands.c)
+2026-11-26,func_8008D214,Fviboff,libmus command handler: slot 10 of jumptable (libmus 3.14 player_commands.c)
+2026-11-26,func_8008D224,Flength,libmus command handler: slot 11 of jumptable (libmus 3.14 player_commands.c)
+2026-11-26,func_8008D254,Fignore,libmus command handler: slot 12 of jumptable (libmus 3.14 player_commands.c)
+2026-11-26,func_8008D264,Ftrans,libmus command handler: slot 13 of jumptable (libmus 3.14 player_commands.c)
+2026-11-26,func_8008D274,Fignore_trans,libmus command handler: slot 14 of jumptable (libmus 3.14 player_commands.c)
+2026-11-26,func_8008D284,Fdistort,libmus command handler: slot 15 of jumptable (libmus 3.14 player_commands.c)
+2026-11-26,func_8008D2D8,Fenvelope,libmus command handler: slot 16 of jumptable (libmus 3.14 player_commands.c)
+2026-11-26,func_8008D33C,Fenvoff,libmus command handler: slot 17 of jumptable (libmus 3.14 player_commands.c)
+2026-11-26,func_8008D34C,Fenvon,libmus command handler: slot 18 of jumptable (libmus 3.14 player_commands.c)
+2026-11-26,func_8008D358,Ftroff,libmus command handler: slot 19 of jumptable (libmus 3.14 player_commands.c)
+2026-11-26,func_8008D368,Ftron,libmus command handler: slot 20 of jumptable (libmus 3.14 player_commands.c)
+2026-11-26,func_8008D374,Ffor,libmus command handler: slot 21 of jumptable (libmus 3.14 player_commands.c)
+2026-11-26,func_8008D3E0,Fnext,libmus command handler: slot 22 of jumptable (libmus 3.14 player_commands.c)
+2026-11-26,func_8008D47C,Fwobble,libmus command handler: slot 23 of jumptable (libmus 3.14 player_commands.c)
+2026-11-26,func_8008D4A4,Fwobbleoff,libmus command handler: slot 24 of jumptable (libmus 3.14 player_commands.c)
+2026-11-26,func_8008D4B0,Fvelon,libmus command handler: slot 25 of jumptable (libmus 3.14 player_commands.c)
+2026-11-26,func_8008D4C0,Fveloff,libmus command handler: slot 26 of jumptable (libmus 3.14 player_commands.c)
+2026-11-26,func_8008D4CC,Fvelocity,libmus command handler: slot 27 of jumptable (libmus 3.14 player_commands.c)
+2026-11-26,func_8008D4E0,Fpan,libmus command handler: slot 28 of jumptable (libmus 3.14 player_commands.c)
+2026-11-26,func_8008D4F4,Fstereo,libmus command handler: slot 29 of jumptable (libmus 3.14 player_commands.c)
+2026-11-26,func_8008D4FC,Fdrums,libmus command handler: slot 30 of jumptable (libmus 3.14 player_commands.c)
+2026-11-26,func_8008D544,Fdrumsoff,libmus command handler: slot 31 of jumptable (libmus 3.14 player_commands.c)
+2026-11-26,func_8008D550,Fprint,libmus command handler: slot 32 of jumptable (libmus 3.14 player_commands.c)
+2026-11-26,func_8008D558,Fgoto,libmus command handler: slot 33 of jumptable (libmus 3.14 player_commands.c)
+2026-11-26,func_8008D5C8,Freverb,libmus command handler: slot 34 of jumptable (libmus 3.14 player_commands.c)
+2026-11-26,func_8008D5D8,FrandNote,libmus command handler: slot 35 of jumptable (libmus 3.14 player_commands.c)
+2026-11-26,func_8008D62C,FrandVolume,libmus command handler: slot 36 of jumptable (libmus 3.14 player_commands.c)
+2026-11-26,func_8008D680,FrandPan,libmus command handler: slot 37 of jumptable (libmus 3.14 player_commands.c)
+2026-11-26,func_8008D6D4,Fvolume,libmus command handler: slot 38 of jumptable (libmus 3.14 player_commands.c)
+2026-11-26,func_8008D6E4,Fstartfx,libmus command handler: slot 39 of jumptable (libmus 3.14 player_commands.c)
+2026-11-26,func_8008D7BC,Fbendrange,libmus command handler: slot 40 of jumptable (libmus 3.14 player_commands.c)
+2026-11-26,func_8008D7F4,Fsweep,libmus command handler: slot 41 of jumptable (libmus 3.14 player_commands.c)
+2026-11-26,func_8008D804,Fchangefx,libmus command handler: slot 42 of jumptable (libmus 3.14 player_commands.c)
+2026-11-26,func_8008D84C,Fmarker,libmus command handler: slot 43 of jumptable (libmus 3.14 player_commands.c)
+2026-11-26,func_8008D8C0,Flength0,libmus command handler: slot 44 of jumptable (libmus 3.14 player_commands.c)
+2026-11-26,func_8008D8CC,MusInitialize,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.96"
+2026-11-26,func_8008DB7C,MusSetMasterVolume,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.95"
+2026-11-26,func_8008DBA8,MusStartSong,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.92"
+2026-11-26,func_8008DBDC,MusStartSongFromMarker,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.99"
+2026-11-26,func_8008DE30,MusStartEffect,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.92"
+2026-11-26,func_8008DEB8,MusStartEffect2,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.96"
+2026-11-26,func_8008DFD8,MusStop,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.99"
+2026-11-26,func_8008E0A4,MusAsk,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.97"
+2026-11-26,func_8008E128,MusHandleStop,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.98"
+2026-11-26,func_8008E1E0,MusHandleAsk,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.95"
+2026-11-26,func_8008E23C,MusHandleSetVolume,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.96"
+2026-11-26,func_8008E2A0,MusHandleSetPan,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.96"
+2026-11-26,func_8008E314,MusHandleSetFreqOffset,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.95"
+2026-11-26,func_8008E384,MusHandleSetTempo,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.97"
+2026-11-26,func_8008E414,MusHandleSetReverb,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.97"
+2026-11-26,func_8008E4A0,MusPtrBankInitialize,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.93"
+2026-11-26,func_8008E4E0,MusPtrBankSetSingle,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.90"
+2026-11-26,func_8008E50C,MusPtrBankSetCurrent,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.94"
+2026-11-26,func_8008E530,MusPtrBankGetCurrent,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.67"
+2026-11-26,func_8008E540,MusHandleGetPtrBank,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.96"
+2026-11-26,func_8008E5A0,MusHandlePause,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.89"
+2026-11-26,func_8008E5C8,MusHandleUnPause,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.90"
+2026-11-26,func_8008E5F4,MusSetFxType,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.92"
+2026-11-26,func_8008E628,MusSetSongFxChange,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.68"
+2026-11-26,func_8008E674,MusFxBankInitialize,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.98"
+2026-11-26,func_8008E6F8,MusFxBankNumberOfEffects,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.50"
+2026-11-26,func_8008E704,MusFxBankSetCurrent,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.67"
+2026-11-26,func_8008E714,MusFxBankSetSingle,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.67"
+2026-11-26,func_8008E724,MusFxBankGetCurrent,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.67"
+2026-11-26,func_8008E734,MusFxBankSetPtrBank,"libmus 3.14 libgmus.a, same position in the object; code similarity 1.00"
+2026-11-26,func_8008E73C,MusFxBankGetPtrBank,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.50"
+2026-11-26,func_8008E748,MusSetScheduler,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.67"
+2026-11-26,func_8008E758,MusHandleWaveCount,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.90"
+2026-11-26,func_8008E7C4,MusHandleWaveAddress,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.92"
+2026-11-26,func_8008E844,MusSetMarkerCallback,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.67"
+2026-11-26,func_8008E854,__MusIntFifoOpen,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.96"
+2026-11-26,func_8008E8BC,__MusIntFifoProcess,"libmus player_fifo.c: drains the command FIFO into __MusIntFifoProcessCommand, called by __MusIntMain (inlined in the 3.14 GCC build)"
+2026-11-26,func_8008E948,__MusIntFifoProcessCommand,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.92"
+2026-11-26,func_8008E9D0,__MusIntFifoAddCommand,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.97"
+2026-11-26,func_8008EA6C,__MusIntMain,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.85"
+2026-11-26,func_8008ECF0,__MusIntGetNewNote,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.54"
+2026-11-26,func_8008F154,__MusIntFlushPending,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.97"
+2026-11-26,func_8008F1E4,__MusIntSetVolumeAndPan,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.95"
+2026-11-26,func_8008F344,__MusIntSetPitch,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.93"
+2026-11-26,func_8008F44C,__MusIntInitEnvelope,"libmus 3.14 libgmus.a, same position in the object; code similarity 1.00"
+2026-11-26,func_8008F4BC,__MusIntProcessEnvelope,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.93"
+2026-11-26,func_8008F69C,__MusIntInitSweep,"libmus 3.14 libgmus.a, same position in the object; code similarity 1.00"
+2026-11-26,func_8008F6B8,__MusIntProcessSweep,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.99"
+2026-11-26,func_8008F770,__MusIntProcessWobble,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.93"
+2026-11-26,func_8008F7C8,__MusIntProcessVibrato,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.88"
+2026-11-26,func_8008F830,__MusIntProcessContinuousVolume,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.99"
+2026-11-26,func_8008F8F4,__MusIntProcessContinuousPitchBend,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.98"
+2026-11-26,func_8008FA00,__MusIntPowerOf2,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.97"
+2026-11-26,func_8008FB94,__MusIntRemapPtrBank,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.98"
+2026-11-26,func_8008FD28,__MusIntRandom,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.94"
+2026-11-26,func_8008FDB8,__MusIntInitialiseChannel,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.92"
+2026-11-26,func_8008FEE8,__MusIntFindChannel,"libmus 3.14 libgmus.a, same position in the object; code similarity 1.00"
+2026-11-26,func_800900B0,__MusIntRemapPtrs,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.96"
+2026-11-26,func_800900E8,__MusIntStartEffect,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.98"
+2026-11-26,func_8009019C,__MusIntFindChannelAndStart,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.19"
+2026-11-26,func_80090270,__MusIntStartSong,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.60"
+2026-11-26,func_80090454,__MusIntHandleSetFlag,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.98"
+2026-11-26,func_800904B0,CustomInit,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.95"
+2026-11-26,func_8009050C,CustomSynNew,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.99"
+2026-11-26,func_800907DC,CustomAllocFX,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.97"
+2026-11-26,func_80090874,CustomFxNew,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.95"
+2026-11-26,func_800909CC,CustomFxSet,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.98"
+2026-11-26,func_80090CA8,SetForCustom,"libmus 3.14 libgmus.a, same position in the object; code similarity 1.00"
+2026-11-26,func_80090CC0,GetFxMostSections,"libmus 3.14 libgmus.a, same position in the object; code similarity 1.00"
+2026-11-26,func_80090D04,GetFxLongest,"libmus 3.14 libgmus.a, same position in the object; code similarity 1.00"
+2026-11-26,func_80090D48,ChangeCustomEffect,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.81"
+2026-11-26,func_80090DB0,__MusIntDmaInit,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.99"
+2026-11-26,func_80090F28,__MusIntDmaProcess,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.95"
+2026-11-26,func_80091000,__CallBackDmaNew,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.67"
+2026-11-26,func_80091010,__CallBackDmaProcess,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.96"
+2026-11-26,func_80091080,__MusIntDmaSample,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.95"
+2026-11-26,func_80091220,__MusIntSchedInit,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.67"
+2026-11-26,func_80091230,__OsSchedInstall,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.96"
+2026-11-26,func_80091298,__OsSchedWaitFrame,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.96"
+2026-11-26,func_800912FC,__OsSchedDoTask,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.98"
+2026-11-26,func_800913E0,__MusIntAudManInit,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.99"
+2026-11-26,func_8009151C,__MusIntThreadProcess,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.99"
+2026-11-26,func_800916A0,__MusIntSamplesInit,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.98"
+2026-11-26,func_80091714,__MusIntSamplesCurrent,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.97"
+2026-11-26,func_80091760,__MusIntMemInit,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.95"
+2026-11-26,func_800917B0,__MusIntMemMalloc,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.92"
+2026-11-26,func_800917E4,__MusIntMemRemaining,"libmus 3.14 libgmus.a, same position in the object; code similarity 1.00"
+2026-11-26,func_800917FC,__MusIntMemGetHeapAddr,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.67"
+2026-11-26,func_8009180C,__MusIntMemSet,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.95"
+2026-11-26,func_80091838,__MusIntMemMove,"libmus 3.14 libgmus.a, same position in the object; code similarity 0.98"
+2026-11-26,D_800BA0B0,jumptable,libmus player_commands.c command table: 45 handlers in source order
+2026-11-26,D_800BA170,SmallRoomParams,libmus 3.14 player_fx.o .data: same offset and identical bytes
+2026-11-26,D_800BA1D8,BigRoomParams,libmus 3.14 player_fx.o .data: same offset and identical bytes
+2026-11-26,D_800BA260,EchoParams,libmus 3.14 player_fx.o .data: same offset and identical bytes
+2026-11-26,D_800BA288,ChorusParams,libmus 3.14 player_fx.o .data: same offset and identical bytes
+2026-11-26,D_800BA310,FlangeParams,libmus 3.14 player_fx.o .data: same offset and identical bytes
+2026-11-26,D_800BA338,NoFxParams,libmus 3.14 player_fx.o .data: same offset and identical bytes
+2026-11-26,D_800BA360,EffectCount,libmus 3.14 player_fx.o .data: same offset and identical bytes
+2026-11-26,D_800BA364,EffectList,libmus 3.14 player_fx.o .data: same offset; pointers to the six parameter tables
+2026-11-26,D_800BA380,default_sched,"libmus 3.14 aud_sched.o .data: { __OsSchedInstall, __OsSchedWaitFrame, __OsSchedDoTask }"
+2026-11-26,D_800BA38C,__libmus_current_sched,libmus 3.14 aud_sched.o .data: points to default_sched
+2026-11-26,D_800BA390,last_task,libmus 3.14 aud_thread.o .data: function-static last_task
