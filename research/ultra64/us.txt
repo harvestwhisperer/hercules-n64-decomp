@@ -1,0 +1,845 @@
+# Segment table
+
+- [0x87560, asm, libultra/parameters.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x875C0, asm]
+- [0x95A60, asm, libultra/sqrtf.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x95A70, asm, libultra/cosf.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x95BC0, asm, libultra/coss.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x95BF0, asm, libultra/lookatref.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x961E0, asm, libultra/lookathil.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x96C40, asm, libultra/mtxutil.o] # libultra 2.0I 2.0J
+- [0x96EC0, asm, libultra/mtxcatl.o] # libultra 2.0I 2.0J
+- [0x96FC0, asm, libultra/mtxcatf.o] # libultra 2.0I 2.0J
+- [0x9709C, asm, libultra/mtxxfmf.o] # libultra 2.0K 2.0L
+- [0x9714C, asm]
+- [0x97150, asm, libultra/perspective.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x974D0, asm, libultra/scale.o] # libultra 2.0I 2.0J
+- [0x975B0, asm, libultra/sinf.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x97750, asm, libultra/sins.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x977B0, asm, libultra/translate.o] # libultra 2.0I 2.0J
+- [0x97880, asm, libultra/random.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x978B0, asm, libultra/invaldcache.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x97960, asm]
+- [0x979C0, asm, libultra/setintmask.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x97A60, asm, libultra/writebackdcacheall.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x97A90, asm, libultra/createmesgqueue.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x97AC0, asm, libultra/createthread.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x97B90, asm, libultra/exceptasm.o] # libultra 2.0I
+- [0x98970, asm, libultra/interrupt.o] # libultra 2.0I
+- [0x989B0, asm, libultra/destroythread.o] # libultra 2.0I
+- [0x98A80, asm, libultra/gettime.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x98B10, asm, libultra/getcount.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x98B20, asm, libultra/initialize.o] # libultra 2.0I
+- [0x98E50, asm, libultra/getsr.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x98E60, asm, libultra/invalicache.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x98EE0, asm, libultra/setfpccsr.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x98EF0, asm, libultra/setsr.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x98F00, asm, libultra/writebackdcache.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x98F80, asm, libultra/maptlbrdb.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x98FE0, asm, libultra/kdebugserver.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x992A0, asm, libultra/getcause.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x992B0, asm, libultra/recvmesg.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x993E0, asm, libultra/sendmesg.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x99510, asm, libultra/seteventmesg.o] # libultra 2.0I
+- [0x99570, asm, libultra/setthreadpri.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x99640, asm, libultra/settimer.o] # libultra 2.0I 2.0J
+- [0x996E0, asm, libultra/startthread.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x99800, asm, libultra/thread.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x99840, asm, libultra/timerintr.o] # libultra 2.0I 2.0J
+- [0x99BE0, asm, libultra/setcompare.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x99BF0, asm, libultra/virtualtophysical.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x99C50, asm, libultra/probetlb.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x99D10, asm, libultra/yieldthread.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x99D60, asm, libultra/initrdb.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x99DE0, asm, libultra/rdbsend.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9A000, asm, libultra/readhost.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9A0D0, asm, libultra/drvrnew.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9A900, asm, libultra/load.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9B410, asm, libultra/auxbus.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9B520, asm, libultra/env.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9C1D0, asm, libultra/filter.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9C1F0, asm, libultra/mainbus.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9C360, asm, libultra/resample.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9C610, asm, libultra/reverb.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9D1B0, asm, libultra/save.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9D280, asm, libultra/sl.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9D330, asm, libultra/heapinit.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9D370, asm, libultra/heapalloc.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9D3C0, asm, libultra/copy.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9D400, asm, libultra/synthesizer.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9DA40, asm, libultra/syndelete.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9DA50, asm, libultra/synaddplayer.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9DAA0, asm, libultra/synallocvoice.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9DC80, asm, libultra/synstopvoice.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9DD00, asm, libultra/synstartvoice.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9DDA0, asm, libultra/synsetpitch.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9DE30, asm, libultra/synsetvol.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9DEF0, asm, libultra/synsetfxmix.o] # libultra 2.0I
+- [0x9DF80, asm, libultra/synsetpan.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9E010, asm, libultra/synallocfx.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9E0B0, asm, libultra/aigetlen.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9E0C0, asm, libultra/aigetstat.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9E0D0, asm, libultra/aisetfreq.o] # libultra 2.0I
+- [0x9E200, asm, libultra/aisetnextbuf.o] # libultra 2.0I
+- [0x9E2A0, asm, libultra/ai.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9E2C0, asm, libultra/sptask.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9E500, asm, libultra/sp.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9E520, asm, libultra/spsetstat.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9E530, asm, libultra/spsetpc.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9E560, asm, libultra/sprawdma.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9E5F0, asm, libultra/sptaskyield.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9E610, asm, libultra/sptaskyielded.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9E660, asm, libultra/spgetstat.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9E670, asm]
+- [0x9E6B0, asm, libultra/vi.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9E7C0, asm]
+- [0x9E800, asm, libultra/vimgr.o] # libultra 2.0I
+- [0x9EB30, asm, libultra/getthreadpri.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9EB50, asm, libultra/vigetcurrcontext.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9EB60, asm, libultra/visetevent.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9EBC0, asm, libultra/visetmode.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9EC10, asm, libultra/visetspecial.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9ED80, asm, libultra/visetyscale.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9EDD0, asm, libultra/viswapbuf.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9EE20, asm, libultra/viswapcontext.o] # libultra 2.0I
+- [0x9F110, asm, libultra/viblack.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9F170, asm]
+- [0x9F1C0, asm, libultra/si.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9F1E0, asm]
+- [0x9F230, asm, libultra/contreaddata.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9F410, asm, libultra/sirawdma.o] # libultra 2.0I
+- [0x9F4B0, asm]
+- [0x9F5A0, asm, libultra/controller.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9F8B0, asm, libultra/pfschecker.o] # libultra 2.0I
+- [0x9FFC0, asm, libultra/contramread.o] # libultra 2.0I
+- [0xA0390, asm, libultra/crc.o] # libultra 2.0I
+- [0xA0440, asm, libultra/contramwrite.o] # libultra 2.0I
+- [0xA0800, asm, libultra/contpfs.o] # libultra 2.0I
+- [0xA1290, asm, libultra/pfsallocatefile.o] # libultra 2.0I
+- [0xA1880, asm, libultra/pfsdeletefile.o] # libultra 2.0I
+- [0xA1D20, asm, libultra/pfsreadwritefile.o] # libultra 2.0I
+- [0xA2150, asm, libultra/pfsfilestate.o] # libultra 2.0I
+- [0xA2390, asm, libultra/pfssearchfile.o] # libultra 2.0I
+- [0xA2520, asm, libultra/pfsisplug.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0xA2800, asm, libultra/pfsfreeblocks.o] # libultra 2.0I
+- [0xA2910, asm, libultra/pfsnumfiles.o] # libultra 2.0I
+- [0xA2A10, asm, libultra/pfsinitpak.o] # libultra 2.0I
+- [0xA2BE0, asm, libultra/pfsgetstatus.o] # libultra 2.0I
+- [0xA2DD0, asm, libultra/motor.o] # libultra 2.0I
+- [0xA3620, asm, libultra/pigetstat.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0xA3630, asm, libultra/pirawread.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0xA3680, asm, libultra/pimgr.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0xA3930, asm, libultra/pirawdma.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0xA3A00, asm, libultra/epirawdma.o] # libultra 2.0I
+- [0xA3BD0, asm, libultra/epidma.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0xA3C70, asm, libultra/jammesg.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0xA3DB0, asm, libultra/pigetcmdq.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0xA3DD0, asm, libultra/cartrominit.o] # libultra 2.0I
+- [0xA3EB0, asm, libultra/leodiskinit.o] # libultra 2.0I
+- [0xA3FB0, asm, libultra/leointerrupt.o] # libultra 2.0I
+- [0xA4640, asm, libultra/devmgr.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0xA4A00, asm, libultra/resetglobalintmask.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0xA4A50, asm, libultra/setglobalintmask.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0xA4A90, asm, libultra/epirawread.o] # libultra 2.0I
+- [0xA4BD0, asm, libultra/heapcheck.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0xA4BE0, asm, libultra/epirawwrite.o] # libultra 2.0I
+- [0xA4D30, asm]
+- [0xA4E20, asm, libultra/pidma.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0xA4ED0, asm, libultra/rmonsio.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0xA5080, asm, libultra/rmoncmds.o] # libultra 2.0I 2.0J
+- [0xA5110, asm, libultra/rmonbrk.o] # libultra 2.0I 2.0J
+- [0xA5AB0, asm]
+- [0xA5AC0, asm, libultra/rmonmem.o] # libultra 2.0I 2.0J
+- [0xA6230, asm]
+- [0xA62D0, asm, libultra/rmonmisc.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0xA6420, asm, libultra/rmonregs.o] # libultra 2.0I 2.0J
+- [0xA6EE0, asm, libultra/rmonrcp.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0xA6F80, asm, libultra/rmontask.o] # libultra 2.0I 2.0J
+- [0xA7850, asm, libultra/stopthread.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0xA7910, asm, libultra/rmonmain.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0xA7CB0, asm, libultra/bcopy.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0xA7FD0, asm, libultra/bzero.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0xA8070, asm, libultra/sched.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0xA8B10, asm, libultra/dpsetnextbuf.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0xA8BB0, asm, libultra/dp.o] # libultra 2.0I 2.0J 2.0K 2.0L
+
+# Symbols
+
+sqrtf = 0x80094E60; // type:func
+__cosf = 0x80094E70; // type:func
+cosf = 0x80094E70; // type:func
+fcos = 0x80094E70; // type:func
+unknown = 0x80094FB8; // type:func
+coss = 0x80094FC0; // type:func
+guLookAtReflectF = 0x80094FF0; // type:func
+unknown = 0x80094FF0; // type:func
+unknown = 0x800952B4; // type:func
+unknown = 0x800952F8; // type:func
+unknown = 0x8009533C; // type:func
+unknown = 0x80095380; // type:func
+unknown = 0x800953C4; // type:func
+unknown = 0x80095410; // type:func
+guLookAtReflect = 0x80095568; // type:func
+guLookAtHiliteF = 0x800955E0; // type:func
+unknown = 0x800955E0; // type:func
+unknown = 0x80095A68; // type:func
+unknown = 0x80095C58; // type:func
+unknown = 0x80095CDC; // type:func
+unknown = 0x80095D24; // type:func
+unknown = 0x80095D68; // type:func
+unknown = 0x80095DB0; // type:func
+unknown = 0x80095DFC; // type:func
+guLookAtHilite = 0x80095F64; // type:func
+guMtxF2L = 0x80096040; // type:func
+guMtxL2F = 0x800960D8; // type:func
+guMtxIdentF = 0x80096180; // type:func
+guMtxIdent = 0x800961D0; // type:func
+guMtxCatL = 0x800962C0; // type:func
+guMtxXFML = 0x80096334; // type:func
+guMtxCatF = 0x800963C0; // type:func
+guMtxXFMF = 0x8009649C; // type:func
+guMtxXFMF = 0x8009649C; // type:func
+guPerspectiveF = 0x80096550; // type:func
+unknown = 0x800966C0; // type:func
+guPerspective = 0x80096700; // type:func
+unknown = 0x80096878; // type:func
+guScaleF = 0x800968D0; // type:func
+guScale = 0x80096930; // type:func
+__sinf = 0x800969B0; // type:func
+sinf = 0x800969B0; // type:func
+fsin = 0x800969B0; // type:func
+unknown = 0x80096A88; // type:func
+unknown = 0x80096B48; // type:func
+sins = 0x80096B50; // type:func
+unknown = 0x80096B74; // type:func
+unknown = 0x80096B9C; // type:func
+guTranslateF = 0x80096BB0; // type:func
+guTranslate = 0x80096C04; // type:func
+guRandom = 0x80096C80; // type:func
+osInvalDCache = 0x80096CB0; // type:func
+osSetIntMask = 0x80096DC0; // type:func
+osWritebackDCacheAll = 0x80096E60; // type:func
+osCreateMesgQueue = 0x80096E90; // type:func
+osCreateThread = 0x80096EC0; // type:func
+__osExceptionPreamble = 0x80096F90; // type:func
+__ptExceptionPreamble = 0x80096FA0; // type:func
+pt_next = 0x80096FB4; // type:func
+__ptException = 0x80096FC0; // type:func
+pt_not_Int = 0x80096FEC; // type:func
+pt_break = 0x80097008; // type:func
+pi_ok_loop = 0x80097008; // type:func
+unknown = 0x80097008; // type:func
+pt_prof = 0x80097048; // type:func
+__osException = 0x80097064; // type:func
+IP7check = 0x800970D4; // type:func
+SignalProf = 0x80097168; // type:func
+AckProf = 0x8009718C; // type:func
+HandKDebug = 0x8009719C; // type:func
+DbgCnt = 0x800971A8; // type:func
+DataRead = 0x800971C0; // type:func
+LogRead = 0x800971D0; // type:func
+ReqRamrom = 0x800971E0; // type:func
+FreeRamrom = 0x800971F0; // type:func
+HandData = 0x80097200; // type:func
+doneData = 0x80097274; // type:func
+HandDbg = 0x800972A0; // type:func
+doneDbg = 0x80097324; // type:func
+notIP7 = 0x80097350; // type:func
+checkIP6 = 0x800973D4; // type:func
+rdbout = 0x800973EC; // type:func
+skip_kmc_mode = 0x80097418; // type:func
+savecontext = 0x80097418; // type:func
+savercp = 0x80097518; // type:func
+endrcp = 0x80097550; // type:func
+no_kdebug = 0x800975E8; // type:func
+no_rdb_mesg = 0x80097608; // type:func
+handle_interrupt = 0x80097630; // type:func
+next_interrupt = 0x80097634; // type:func
+IP6_Hdlr = 0x8009766C; // type:func
+IP7_Hdlr = 0x80097678; // type:func
+counter = 0x80097684; // type:func
+cart = 0x800976A8; // type:func
+rcp = 0x80097700; // type:func
+sp_other_break = 0x80097764; // type:func
+vi = 0x80097774; // type:func
+ai = 0x8009779C; // type:func
+si = 0x800977C8; // type:func
+pi = 0x800977F0; // type:func
+dp = 0x8009781C; // type:func
+NoMoreRcpInts = 0x80097840; // type:func
+prenmi = 0x8009784C; // type:func
+firstnmi = 0x8009787C; // type:func
+sw2 = 0x800978B0; // type:func
+sw1 = 0x800978D4; // type:func
+handle_break = 0x800978F8; // type:func
+redispatch = 0x80097910; // type:func
+enqueueRunning = 0x80097944; // type:func
+panic = 0x8009795C; // type:func
+send_mesg = 0x8009798C; // type:func
+unknown = 0x8009798C; // type:func
+send_done = 0x80097A40; // type:func
+handle_CpU = 0x80097A48; // type:func
+__osEnqueueAndYield = 0x80097A7C; // type:func
+noEnqueue = 0x80097B7C; // type:func
+__osEnqueueThread = 0x80097B84; // type:func
+unknown = 0x80097B84; // type:func
+__osPopThread = 0x80097BCC; // type:func
+unknown = 0x80097BCC; // type:func
+__osDispatchThread = 0x80097BDC; // type:func
+unknown = 0x80097BDC; // type:func
+__osDispatchThreadSave = 0x80097BFC; // type:func
+__osCleanupThread = 0x80097D58; // type:func
+__osDisableInt = 0x80097D70; // type:func
+__osRestoreInt = 0x80097D90; // type:func
+osDestroyThread = 0x80097DB0; // type:func
+unknown = 0x80097DF8; // type:func
+unknown = 0x80097E48; // type:func
+osGetTime = 0x80097E80; // type:func
+osGetCount = 0x80097F10; // type:func
+osInitialize = 0x80097F20; // type:func
+unknown = 0x80098118; // type:func
+ptstart = 0x80098240; // type:func
+__osGetSR = 0x80098250; // type:func
+osInvalICache = 0x80098260; // type:func
+__osSetFpcCsr = 0x800982E0; // type:func
+__osSetSR = 0x800982F0; // type:func
+osWritebackDCache = 0x80098300; // type:func
+osMapTLBRdb = 0x80098380; // type:func
+send = 0x800983E0; // type:func
+unknown = 0x800983E0; // type:func
+unknown = 0x8009845C; // type:func
+kdebugserver = 0x80098588; // type:func
+unknown = 0x8009867C; // type:func
+__osGetCause = 0x800986A0; // type:func
+osRecvMesg = 0x800986B0; // type:func
+unknown = 0x800987B4; // type:func
+osSendMesg = 0x800987E0; // type:func
+unknown = 0x800988EC; // type:func
+osSetEventMesg = 0x80098910; // type:func
+osSetThreadPri = 0x80098970; // type:func
+osSetTimer = 0x80098A40; // type:func
+osStartThread = 0x80098AE0; // type:func
+unknown = 0x80098B84; // type:func
+unknown = 0x80098BD8; // type:func
+__osDequeueThread = 0x80098C00; // type:func
+unknown = 0x80098C2C; // type:func
+__osTimerServicesInit = 0x80098C40; // type:func
+__osTimerInterrupt = 0x80098C94; // type:func
+unknown = 0x80098CB4; // type:func
+unknown = 0x80098E30; // type:func
+unknown = 0x80098E68; // type:func
+__osSetTimerIntr = 0x80098E78; // type:func
+unknown = 0x80098E78; // type:func
+__osInsertTimer = 0x80098ED8; // type:func
+unknown = 0x80098ED8; // type:func
+unknown = 0x80098F40; // type:func
+__osSetCompare = 0x80098FE0; // type:func
+osVirtualToPhysical = 0x80098FF0; // type:func
+unknown = 0x80099038; // type:func
+__osProbeTLB = 0x80099050; // type:func
+osYieldThread = 0x80099110; // type:func
+osInitRdb = 0x80099160; // type:func
+__osRdbSend = 0x800991E0; // type:func
+osReadHost = 0x80099400; // type:func
+init_lpfilter = 0x800994D0; // type:func
+alFxNew = 0x80099574; // type:func
+unknown = 0x8009964C; // type:func
+unknown = 0x800998AC; // type:func
+unknown = 0x800999C4; // type:func
+alEnvmixerNew = 0x80099A0C; // type:func
+alLoadNew = 0x80099AC4; // type:func
+alResampleNew = 0x80099B74; // type:func
+alAuxBusNew = 0x80099C00; // type:func
+alMainBusNew = 0x80099C5C; // type:func
+alSaveNew = 0x80099CB8; // type:func
+alAdpcmPull = 0x80099D00; // type:func
+unknown = 0x80099DCC; // type:func
+unknown = 0x80099E34; // type:func
+unknown = 0x8009A070; // type:func
+unknown = 0x8009A0BC; // type:func
+unknown = 0x8009A0E0; // type:func
+unknown = 0x8009A114; // type:func
+alRaw16Pull = 0x8009A144; // type:func
+unknown = 0x8009A214; // type:func
+unknown = 0x8009A2D4; // type:func
+unknown = 0x8009A448; // type:func
+unknown = 0x8009A4B8; // type:func
+alLoadParam = 0x8009A4E0; // type:func
+unknown = 0x8009A678; // type:func
+unknown = 0x8009A680; // type:func
+_decodeChunk = 0x8009A68C; // type:func
+unknown = 0x8009A68C; // type:func
+unknown = 0x8009A740; // type:func
+alAuxBusPull = 0x8009A810; // type:func
+alAuxBusParam = 0x8009A8EC; // type:func
+alEnvmixerPull = 0x8009A920; // type:func
+unknown = 0x8009AAC8; // type:func
+unknown = 0x8009ABE0; // type:func
+unknown = 0x8009AD10; // type:func
+unknown = 0x8009AD7C; // type:func
+alEnvmixerParam = 0x8009AE20; // type:func
+unknown = 0x8009AECC; // type:func
+unknown = 0x8009AEDC; // type:func
+unknown = 0x8009AEE4; // type:func
+_pullSubFrame = 0x8009AEF4; // type:func
+unknown = 0x8009AEF4; // type:func
+unknown = 0x8009B174; // type:func
+unknown = 0x8009B1A8; // type:func
+_frexpf = 0x8009B1C8; // type:func
+unknown = 0x8009B2A0; // type:func
+_ldexpf = 0x8009B2A8; // type:func
+_getRate = 0x8009B2CC; // type:func
+unknown = 0x8009B2CC; // type:func
+unknown = 0x8009B544; // type:func
+_getVol = 0x8009B54C; // type:func
+unknown = 0x8009B54C; // type:func
+unknown = 0x8009B5C8; // type:func
+alFilterNew = 0x8009B5D0; // type:func
+alMainBusPull = 0x8009B5F0; // type:func
+alMainBusParam = 0x8009B730; // type:func
+alResamplePull = 0x8009B760; // type:func
+unknown = 0x8009B928; // type:func
+alResampleParam = 0x8009B94C; // type:func
+unknown = 0x8009B9F4; // type:func
+unknown = 0x8009B9FC; // type:func
+alFxPull = 0x8009BA10; // type:func
+unknown = 0x8009BB70; // type:func
+alFxParam = 0x8009BD84; // type:func
+alFxParamHdl = 0x8009BD98; // type:func
+unknown = 0x8009BF78; // type:func
+_loadOutputBuffer = 0x8009BF88; // type:func
+unknown = 0x8009BF88; // type:func
+unknown = 0x8009C16C; // type:func
+_loadBuffer = 0x8009C1A0; // type:func
+unknown = 0x8009C1A0; // type:func
+unknown = 0x8009C2B8; // type:func
+_saveBuffer = 0x8009C310; // type:func
+unknown = 0x8009C310; // type:func
+unknown = 0x8009C44C; // type:func
+_filterBuffer = 0x8009C480; // type:func
+unknown = 0x8009C480; // type:func
+_doModFunc = 0x8009C51C; // type:func
+unknown = 0x8009C51C; // type:func
+alSavePull = 0x8009C5B0; // type:func
+alSaveParam = 0x8009C658; // type:func
+unknown = 0x8009C678; // type:func
+alInit = 0x8009C680; // type:func
+alClose = 0x8009C6AC; // type:func
+alLink = 0x8009C6DC; // type:func
+alUnlink = 0x8009C6FC; // type:func
+alHeapInit = 0x8009C730; // type:func
+unknown = 0x8009C750; // type:func
+alHeapDBAlloc = 0x8009C770; // type:func
+alCopy = 0x8009C7C0; // type:func
+alSynNew = 0x8009C800; // type:func
+unknown = 0x8009C960; // type:func
+alAudioFrame = 0x8009CACC; // type:func
+unknown = 0x8009CC48; // type:func
+__allocParam = 0x8009CC7C; // type:func
+__freeParam = 0x8009CCA8; // type:func
+_collectPVoices = 0x8009CCC0; // type:func
+unknown = 0x8009CCC0; // type:func
+_freePVoice = 0x8009CD14; // type:func
+_timeToSamplesNoRound = 0x8009CD54; // type:func
+unknown = 0x8009CD54; // type:func
+_timeToSamples = 0x8009CD9C; // type:func
+__nextSampleTime = 0x8009CDE8; // type:func
+unknown = 0x8009CDE8; // type:func
+alSynDelete = 0x8009CE40; // type:func
+alSynAddPlayer = 0x8009CE50; // type:func
+alSynAllocVoice = 0x8009CEA0; // type:func
+unknown = 0x8009CF9C; // type:func
+_allocatePVoice = 0x8009CFC8; // type:func
+unknown = 0x8009CFC8; // type:func
+unknown = 0x8009D068; // type:func
+alSynStopVoice = 0x8009D080; // type:func
+alSynStartVoice = 0x8009D100; // type:func
+alSynSetPitch = 0x8009D1A0; // type:func
+alSynSetVol = 0x8009D230; // type:func
+alSynSetFXMix = 0x8009D2F0; // type:func
+alSynSetPan = 0x8009D380; // type:func
+alSynAllocFX = 0x8009D410; // type:func
+osAiGetLength = 0x8009D4B0; // type:func
+osAiGetStatus = 0x8009D4C0; // type:func
+osAiSetFrequency = 0x8009D4D0; // type:func
+unknown = 0x8009D55C; // type:func
+osAiSetNextBuffer = 0x8009D600; // type:func
+unknown = 0x8009D64C; // type:func
+__osAiDeviceBusy = 0x8009D6A0; // type:func
+osSpTaskLoad = 0x8009D6C0; // type:func
+osSpTaskStartGo = 0x8009D8CC; // type:func
+__osSpDeviceBusy = 0x8009D900; // type:func
+__osSpSetStatus = 0x8009D920; // type:func
+__osSpSetPc = 0x8009D930; // type:func
+unknown = 0x8009D958; // type:func
+__osSpRawStartDma = 0x8009D960; // type:func
+unknown = 0x8009D9C4; // type:func
+osSpTaskYield = 0x8009D9F0; // type:func
+osSpTaskYielded = 0x8009DA10; // type:func
+__osSpGetStatus = 0x8009DA60; // type:func
+osViGetCurrentFramebuffer = 0x8009DA70; // type:func
+__osViInit = 0x8009DAB0; // type:func
+unknown = 0x8009DB44; // type:func
+osViGetNextFramebuffer = 0x8009DBC0; // type:func
+osCreateViManager = 0x8009DC00; // type:func
+viMgrMain = 0x8009DD98; // type:func
+unknown = 0x8009DDEC; // type:func
+osGetThreadPri = 0x8009DF30; // type:func
+__osViGetCurrentContext = 0x8009DF50; // type:func
+osViSetEvent = 0x8009DF60; // type:func
+osViSetMode = 0x8009DFC0; // type:func
+osViSetSpecialFeatures = 0x8009E010; // type:func
+osViSetYScale = 0x8009E180; // type:func
+osViSwapBuffer = 0x8009E1D0; // type:func
+__osViSwapContext = 0x8009E220; // type:func
+unknown = 0x8009E2A4; // type:func
+unknown = 0x8009E338; // type:func
+unknown = 0x8009E36C; // type:func
+osViBlack = 0x8009E510; // type:func
+unknown = 0x8009E554; // type:func
+__osSiRawReadIo = 0x8009E570; // type:func
+__osSiDeviceBusy = 0x8009E5C0; // type:func
+__osSiRawWriteIo = 0x8009E5E0; // type:func
+osContStartReadData = 0x8009E630; // type:func
+osContGetReadData = 0x8009E6B8; // type:func
+__osPackReadData = 0x8009E754; // type:func
+unknown = 0x8009E754; // type:func
+__osSiRawStartDma = 0x8009E810; // type:func
+unknown = 0x8009E86C; // type:func
+__osSiCreateAccessQueue = 0x8009E8B0; // type:func
+__osSiGetAccess = 0x8009E904; // type:func
+__osSiRelAccess = 0x8009E970; // type:func
+osContInit = 0x8009E9A0; // type:func
+unknown = 0x8009EB14; // type:func
+__osContGetInitData = 0x8009EB3C; // type:func
+unknown = 0x8009EB3C; // type:func
+__osPackRequestData = 0x8009EBF0; // type:func
+unknown = 0x8009EBF0; // type:func
+osPfsChecker = 0x8009ECB0; // type:func
+unknown = 0x8009EE10; // type:func
+unknown = 0x8009EE60; // type:func
+unknown = 0x8009F0C8; // type:func
+unknown = 0x8009F0D0; // type:func
+corrupted_init = 0x8009F0FC; // type:func
+unknown = 0x8009F0FC; // type:func
+corrupted = 0x8009F254; // type:func
+unknown = 0x8009F254; // type:func
+__osContRamRead = 0x8009F3C0; // type:func
+unknown = 0x8009F518; // type:func
+unknown = 0x8009F5A8; // type:func
+unknown = 0x8009F5AC; // type:func
+__osPackRamReadData = 0x8009F5F4; // type:func
+unknown = 0x8009F5F4; // type:func
+unknown = 0x8009F740; // type:func
+__osContAddressCrc = 0x8009F790; // type:func
+__osContDataCrc = 0x8009F7D8; // type:func
+__osContRamWrite = 0x8009F840; // type:func
+unknown = 0x8009F9B8; // type:func
+__osPackRamWriteData = 0x8009FA60; // type:func
+unknown = 0x8009FA60; // type:func
+unknown = 0x8009FBB8; // type:func
+__osSumcalc = 0x8009FC00; // type:func
+__osIdCheckSum = 0x8009FC38; // type:func
+__osRepairPackId = 0x8009FC7C; // type:func
+unknown = 0x8009FC7C; // type:func
+unknown = 0x8009FF34; // type:func
+__osCheckPackId = 0x8009FF5C; // type:func
+unknown = 0x8009FF5C; // type:func
+unknown = 0x800A009C; // type:func
+__osGetId = 0x800A00C0; // type:func
+unknown = 0x800A028C; // type:func
+__osCheckId = 0x800A02A0; // type:func
+unknown = 0x800A0354; // type:func
+__osPfsRWInode = 0x800A0364; // type:func
+unknown = 0x800A04B0; // type:func
+unknown = 0x800A060C; // type:func
+__osPfsSelectBank = 0x800A063C; // type:func
+unknown = 0x800A063C; // type:func
+osPfsAllocateFile = 0x800A0690; // type:func
+unknown = 0x800A090C; // type:func
+unknown = 0x800A09F0; // type:func
+__osPfsDeclearPage = 0x800A0A20; // type:func
+unknown = 0x800A0A20; // type:func
+unknown = 0x800A0AC0; // type:func
+unknown = 0x800A0BBC; // type:func
+__osClearPage = 0x800A0BEC; // type:func
+unknown = 0x800A0BEC; // type:func
+osPfsDeleteFile = 0x800A0C80; // type:func
+unknown = 0x800A0E88; // type:func
+__osPfsReleasePages = 0x800A0EAC; // type:func
+unknown = 0x800A0EAC; // type:func
+unknown = 0x800A0F20; // type:func
+__osBlockSum = 0x800A104C; // type:func
+unknown = 0x800A104C; // type:func
+unknown = 0x800A10FC; // type:func
+osPfsReadWriteFile = 0x800A1120; // type:func
+unknown = 0x800A14A0; // type:func
+unknown = 0x800A1528; // type:func
+osPfsFileState = 0x800A1550; // type:func
+unknown = 0x800A16D4; // type:func
+unknown = 0x800A1760; // type:func
+osPfsFindFile = 0x800A1790; // type:func
+unknown = 0x800A186C; // type:func
+unknown = 0x800A18AC; // type:func
+unknown = 0x800A18F0; // type:func
+osPfsIsPlug = 0x800A1920; // type:func
+unknown = 0x800A19F8; // type:func
+__osPfsRequestData = 0x800A1A9C; // type:func
+unknown = 0x800A1A9C; // type:func
+__osPfsGetInitData = 0x800A1B40; // type:func
+unknown = 0x800A1B40; // type:func
+osPfsFreeBlocks = 0x800A1C00; // type:func
+unknown = 0x800A1CEC; // type:func
+osPfsNumFiles = 0x800A1D10; // type:func
+unknown = 0x800A1DF0; // type:func
+osPfsInitPak = 0x800A1E10; // type:func
+unknown = 0x800A1FC0; // type:func
+__osPfsGetStatus = 0x800A1FE0; // type:func
+unknown = 0x800A20A4; // type:func
+__osPfsRequestOneChannel = 0x800A20C0; // type:func
+unknown = 0x800A20C0; // type:func
+__osPfsGetOneChannelData = 0x800A2150; // type:func
+unknown = 0x800A2150; // type:func
+osMotorStop = 0x800A21D0; // type:func
+unknown = 0x800A2320; // type:func
+osMotorStart = 0x800A2390; // type:func
+unknown = 0x800A24E0; // type:func
+osMotorInit = 0x800A2550; // type:func
+unknown = 0x800A283C; // type:func
+unknown = 0x800A29BC; // type:func
+unknown = 0x800A29FC; // type:func
+osPiGetStatus = 0x800A2A20; // type:func
+osPiRawReadIo = 0x800A2A30; // type:func
+osCreatePiManager = 0x800A2A80; // type:func
+ramromMain = 0x800A2C4C; // type:func
+unknown = 0x800A2CB4; // type:func
+osPiRawStartDma = 0x800A2D30; // type:func
+unknown = 0x800A2DDC; // type:func
+unknown = 0x800A2DE8; // type:func
+osEPiRawStartDma = 0x800A2E00; // type:func
+unknown = 0x800A2F38; // type:func
+unknown = 0x800A2FA4; // type:func
+unknown = 0x800A2FB0; // type:func
+osEPiStartDma = 0x800A2FD0; // type:func
+unknown = 0x800A3008; // type:func
+unknown = 0x800A3054; // type:func
+osJamMesg = 0x800A3070; // type:func
+unknown = 0x800A3180; // type:func
+osPiGetCmdQueue = 0x800A31B0; // type:func
+osCartRomInit = 0x800A31D0; // type:func
+osLeoDiskInit = 0x800A32B0; // type:func
+__osLeoInterrupt = 0x800A33B0; // type:func
+unknown = 0x800A37A0; // type:func
+unknown = 0x800A3894; // type:func
+unknown = 0x800A3898; // type:func
+unknown = 0x800A38A4; // type:func
+__osLeoAbnormalResume = 0x800A38BC; // type:func
+unknown = 0x800A38BC; // type:func
+__osLeoResume = 0x800A398C; // type:func
+unknown = 0x800A398C; // type:func
+__osDevMgrMain = 0x800A3A40; // type:func
+unknown = 0x800A3A70; // type:func
+unknown = 0x800A3D98; // type:func
+__osResetGlobalIntMask = 0x800A3E00; // type:func
+__osSetGlobalIntMask = 0x800A3E50; // type:func
+osEPiRawReadIo = 0x800A3E90; // type:func
+unknown = 0x800A3FA4; // type:func
+alHeapCheck = 0x800A3FD0; // type:func
+osEPiRawWriteIo = 0x800A3FE0; // type:func
+unknown = 0x800A40F4; // type:func
+__osPiCreateAccessQueue = 0x800A4130; // type:func
+__osPiGetAccess = 0x800A4184; // type:func
+__osPiRelAccess = 0x800A41F0; // type:func
+osPiStartDma = 0x800A4220; // type:func
+unknown = 0x800A42B8; // type:func
+__rmonSendFault = 0x800A42D0; // type:func
+__rmonIOflush = 0x800A432C; // type:func
+__rmonIOputw = 0x800A4368; // type:func
+__rmonIOhandler = 0x800A43C4; // type:func
+unknown = 0x800A4414; // type:func
+__rmonExecute = 0x800A4480; // type:func
+unknown = 0x800A44EC; // type:func
+NotImplemented = 0x800A4500; // type:func
+__rmonSetBreak = 0x800A4510; // type:func
+unknown = 0x800A462C; // type:func
+__rmonListBreak = 0x800A4688; // type:func
+__rmonClearBreak = 0x800A4690; // type:func
+unknown = 0x800A4768; // type:func
+unknown = 0x800A4798; // type:func
+__rmonGetBranchTarget = 0x800A47AC; // type:func
+unknown = 0x800A47AC; // type:func
+unknown = 0x800A47E8; // type:func
+unknown = 0x800A4900; // type:func
+unknown = 0x800A4914; // type:func
+__rmonSetSingleStep = 0x800A492C; // type:func
+unknown = 0x800A4A04; // type:func
+unknown = 0x800A4A30; // type:func
+unknown = 0x800A4ABC; // type:func
+__rmonGetExceptionStatus = 0x800A4AD8; // type:func
+__rmonHitBreak = 0x800A4B14; // type:func
+__rmonHitSpBreak = 0x800A4BF0; // type:func
+__rmonHitCpuFault = 0x800A4C7C; // type:func
+rmonFindFaultedThreads = 0x800A4CA8; // type:func
+unknown = 0x800A4CA8; // type:func
+unknown = 0x800A4DF4; // type:func
+__osGetActiveQueue = 0x800A4EB0; // type:func
+__rmonWriteWordTo = 0x800A4EC0; // type:func
+__rmonReadWordAt = 0x800A4F00; // type:func
+unknown = 0x800A4F34; // type:func
+__rmonMemcpy = 0x800A4F40; // type:func
+__rmonCopyWords = 0x800A4F70; // type:func
+__rmonReadMem = 0x800A4FA0; // type:func
+unknown = 0x800A50EC; // type:func
+__rmonWriteMem = 0x800A5110; // type:func
+unknown = 0x800A51E0; // type:func
+unknown = 0x800A5228; // type:func
+unknown = 0x800A52E8; // type:func
+unknown = 0x800A5310; // type:func
+__rmonListProcesses = 0x800A5334; // type:func
+__rmonLoadProgram = 0x800A538C; // type:func
+__rmonGetExeName = 0x800A5394; // type:func
+unknown = 0x800A5438; // type:func
+__rmonGetRegionCount = 0x800A5450; // type:func
+__rmonGetRegions = 0x800A54A4; // type:func
+__osSpRawReadIo = 0x800A5630; // type:func
+__osSpRawWriteIo = 0x800A5680; // type:func
+__rmonSetFault = 0x800A56D0; // type:func
+__rmonInit = 0x800A570C; // type:func
+__rmonPanic = 0x800A57DC; // type:func
+unknown = 0x800A57DC; // type:func
+__rmonSetComm = 0x800A57E4; // type:func
+__rmonGetGRegisters = 0x800A5820; // type:func
+unknown = 0x800A58EC; // type:func
+__rmonSetGRegisters = 0x800A58F8; // type:func
+unknown = 0x800A59D8; // type:func
+__rmonGetFRegisters = 0x800A59E8; // type:func
+unknown = 0x800A5A60; // type:func
+__rmonSetFRegisters = 0x800A5A74; // type:func
+unknown = 0x800A5AEC; // type:func
+rmonGetRcpRegister = 0x800A5B00; // type:func
+unknown = 0x800A5B00; // type:func
+__rmonGetSRegs = 0x800A5BD4; // type:func
+__rmonSetSRegs = 0x800A5D6C; // type:func
+__rmonGetVRegs = 0x800A5ED8; // type:func
+__rmonSetVRegs = 0x800A60B0; // type:func
+__rmonGetRegisterContents = 0x800A6264; // type:func
+unknown = 0x800A629C; // type:func
+unknown = 0x800A62CC; // type:func
+__rmonRCPrunning = 0x800A62E0; // type:func
+isHalted = 0x800A62FC; // type:func
+__rmonIdleRCP = 0x800A6304; // type:func
+wait4dma = 0x800A630C; // type:func
+awaitIdle = 0x800A6328; // type:func
+__rmonStepRCP = 0x800A6348; // type:func
+__rmonRunRCP = 0x800A635C; // type:func
+__rmonMaskIdleThreadInts = 0x800A6380; // type:func
+unknown = 0x800A63DC; // type:func
+__rmonGetTCB = 0x800A63E8; // type:func
+unknown = 0x800A643C; // type:func
+__rmonStopUserThreads = 0x800A644C; // type:func
+unknown = 0x800A6518; // type:func
+unknown = 0x800A651C; // type:func
+__rmonListThreads = 0x800A6534; // type:func
+unknown = 0x800A65F0; // type:func
+__rmonGetThreadStatus = 0x800A6630; // type:func
+unknown = 0x800A6630; // type:func
+unknown = 0x800A6668; // type:func
+unknown = 0x800A67EC; // type:func
+unknown = 0x800A67F0; // type:func
+__rmonThreadStatus = 0x800A6808; // type:func
+__rmonStopThread = 0x800A6860; // type:func
+unknown = 0x800A6998; // type:func
+unknown = 0x800A69F8; // type:func
+__rmonRunThread = 0x800A6A14; // type:func
+unknown = 0x800A6B94; // type:func
+unknown = 0x800A6BF8; // type:func
+unknown = 0x800A6C30; // type:func
+osStopThread = 0x800A6C50; // type:func
+unknown = 0x800A6CE8; // type:func
+__rmonSendHeader = 0x800A6D10; // type:func
+__rmonSendReply = 0x800A6D78; // type:func
+__rmonSendData = 0x800A6E30; // type:func
+unknown = 0x800A6EA4; // type:func
+unknown = 0x800A6EF8; // type:func
+rmonMain = 0x800A6F20; // type:func
+unknown = 0x800A6F80; // type:func
+bcopy = 0x800A70B0; // type:func
+goforwards = 0x800A70E4; // type:func
+forwards_bytecopy = 0x800A7100; // type:func
+ret = 0x800A7120; // type:func
+forwalignable = 0x800A7128; // type:func
+forw_copy2 = 0x800A7160; // type:func
+forw_copy3 = 0x800A7178; // type:func
+forwards = 0x800A7194; // type:func
+forwards_32 = 0x800A7194; // type:func
+forwards_16 = 0x800A71F0; // type:func
+forwards_4 = 0x800A722C; // type:func
+gobackwards = 0x800A7250; // type:func
+backwards_bytecopy = 0x800A7274; // type:func
+backalignable = 0x800A72A4; // type:func
+back_copy2 = 0x800A72DC; // type:func
+back_copy3 = 0x800A72F4; // type:func
+backwards = 0x800A7310; // type:func
+backwards_32 = 0x800A7310; // type:func
+backwards_16 = 0x800A736C; // type:func
+backwards_4 = 0x800A73A8; // type:func
+bzero = 0x800A73D0; // type:func
+blkzero = 0x800A73F4; // type:func
+wordzero = 0x800A7430; // type:func
+bytezero = 0x800A7450; // type:func
+zerodone = 0x800A7468; // type:func
+osCreateScheduler = 0x800A7470; // type:func
+osScAddClient = 0x800A75B8; // type:func
+osScRemoveClient = 0x800A7610; // type:func
+unknown = 0x800A767C; // type:func
+osScGetCmdQ = 0x800A76A0; // type:func
+__scMain = 0x800A76A8; // type:func
+unknown = 0x800A76E0; // type:func
+__scHandleRetrace = 0x800A77AC; // type:func
+unknown = 0x800A77AC; // type:func
+unknown = 0x800A77DC; // type:func
+unknown = 0x800A7870; // type:func
+__scHandleRSP = 0x800A78AC; // type:func
+unknown = 0x800A78AC; // type:func
+unknown = 0x800A797C; // type:func
+__scHandleRDP = 0x800A79D4; // type:func
+unknown = 0x800A79D4; // type:func
+__scTaskReady = 0x800A7A64; // type:func
+unknown = 0x800A7AA4; // type:func
+__scTaskComplete = 0x800A7AB8; // type:func
+unknown = 0x800A7AB8; // type:func
+__scAppendList = 0x800A7B84; // type:func
+unknown = 0x800A7B84; // type:func
+unknown = 0x800A7BC8; // type:func
+__scExec = 0x800A7BDC; // type:func
+unknown = 0x800A7BDC; // type:func
+__scYield = 0x800A7CB8; // type:func
+unknown = 0x800A7CB8; // type:func
+__scSchedule = 0x800A7CF0; // type:func
+unknown = 0x800A7CF0; // type:func
+unknown = 0x800A7EBC; // type:func
+osDpSetNextBuffer = 0x800A7F10; // type:func
+__osDpDeviceBusy = 0x800A7FB0; // type:func
+__udivdi3 = 0x800A7FD0; // type:func
+
+# Total: 151 segments (150 certain + 1 validated), 389 direct symbols, 329 symbols from relocations
+
+# Potential matches (not validated): 17
+
+- [0x116B0, ackramromread.o] # libultra 2.0I 2.0J
+- [0x116B0, ackramromwrite.o] # libultra 2.0I 2.0J
+- [0x11C60, ackramromread.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x11C60, ackramromwrite.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x11C60, synfreefx.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9E670, vigetcurrframebuf.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9E670, vigetnextframebuf.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9EB50, getactivequeue.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9EB50, getcurrfaultthread.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9EB50, vigetnextcontext.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9EB50, pigettype.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9F170, sprawread.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9F170, sirawread.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9F1E0, sprawwrite.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9F1E0, sirawwrite.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9F4B0, siacs.o] # libultra 2.0I 2.0J 2.0K 2.0L
+- [0x9F4B0, piacs.o] # libultra 2.0I 2.0J 2.0K 2.0L

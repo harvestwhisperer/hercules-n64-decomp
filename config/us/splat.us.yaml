@@ -1,0 +1,249 @@
+name: "Hercules: The Legendary Journeys (US)"
+sha1: 5c3c4345be505763fc51a9e3713f5787e4044646
+options:
+  basename: hercules.us
+  target_path: baserom.z64
+  elf_path: build/us/hercules.us.elf
+  base_path: ../..
+  platform: n64
+  # Real toolchain is SN ccn64 (GCC 2.7.2) + asn64 (docs/compiler.md). The GCC preset is used here so
+  # spimdisasm emits GNU-as-compatible asm (the SN64 preset targets asn64 syntax, e.g. 2-operand div).
+  compiler: GCC
+
+  asm_path: asm/us
+  src_path: src
+  asset_path: assets/us
+  build_path: build/us
+  ld_script_path: build/us/hercules.us.ld
+  ld_dependencies: True
+  cache_path: build/us/.splat_cache
+
+  symbol_addrs_path:
+    - config/us/symbol_addrs.txt
+  undefined_funcs_auto_path: config/us/undefined_funcs_auto.txt
+  undefined_syms_auto_path: config/us/undefined_syms_auto.txt
+
+  # All .rodata of every object is merged ahead of all .text, then .data, then .bss.
+  section_order: [".rodata", ".text", ".data", ".bss"]
+  find_file_boundaries: True
+  disassemble_all: True
+  o_as_suffix: True
+  header_encoding: ASCII
+  string_encoding: ASCII
+  libultra_symbols: True
+  hardware_regs: True
+  gfx_ucode: f3dex
+  mips_abi_float_regs: o32
+
+segments:
+  - name: header
+    type: header
+    start: 0x0
+
+  - name: ipl3
+    type: bin
+    start: 0x40
+
+  - name: entry
+    type: code
+    start: 0x1000
+    vram: 0x80000400
+    subsegments:
+      - [0x1000, hasm, entry]
+
+  # IPL3 copies ROM 0x1000..0x101000 to 0x80000400; no further code DMA (vram = rom + 0x7FFFF400).
+  - name: main
+    type: code
+    start: 0x1040
+    vram: 0x80000440
+    bss_size: 0xC8FF0
+    subsegments:
+      # merged .rodata: game TUs, then zlib/libultra (per-TU splits pending)
+      - [0x1040, rodata, main]
+      # game code (+ SN libsn host I/O, zlib 1.0.8 inflate)
+      - [0x8C90, asm, game]
+      # RSP: rspboot, then microcode text (F3DEX/F3DLX/F3DLP/audio), ends with 0xBEEF marker
+      - [0x86CD0, textbin, rsp/rspboot]
+      - [0x86DA0, textbin, rsp/ucode_text]
+      # CPU library code, suspected libmus (Software Creations); unconfirmed
+      - [0x8DA70, asm, lib/unk_8DA70]
+      # libgultra 2.0I (GCC-built libultra), per-object (ultra64; unk_* = identical-code candidates)
+      - [0x95A60, asm, lib/ultra/sqrtf]
+      - [0x95A70, asm, lib/ultra/cosf]
+      - [0x95BC0, asm, lib/ultra/coss]
+      - [0x95BF0, asm, lib/ultra/lookatref]
+      - [0x961E0, asm, lib/ultra/lookathil]
+      - [0x96C40, asm, lib/ultra/mtxutil]
+      - [0x96EC0, asm, lib/ultra/mtxcatl]
+      - [0x96FC0, asm, lib/ultra/mtxcatf]
+      - [0x97150, asm, lib/ultra/perspective]
+      - [0x974D0, asm, lib/ultra/scale]
+      - [0x975B0, asm, lib/ultra/sinf]
+      - [0x97750, asm, lib/ultra/sins]
+      - [0x977B0, asm, lib/ultra/translate]
+      - [0x97880, asm, lib/ultra/random]
+      - [0x978B0, asm, lib/ultra/invaldcache]
+      - [0x97960, asm, lib/ultra/unk_97960]
+      - [0x979C0, asm, lib/ultra/setintmask]
+      - [0x97A60, asm, lib/ultra/writebackdcacheall]
+      - [0x97A90, asm, lib/ultra/createmesgqueue]
+      - [0x97AC0, asm, lib/ultra/createthread]
+      - [0x97B90, asm, lib/ultra/exceptasm]
+      - [0x98970, asm, lib/ultra/interrupt]
+      - [0x989B0, asm, lib/ultra/destroythread]
+      - [0x98A80, asm, lib/ultra/gettime]
+      - [0x98B10, asm, lib/ultra/getcount]
+      - [0x98B20, asm, lib/ultra/initialize]
+      - [0x98E50, asm, lib/ultra/getsr]
+      - [0x98E60, asm, lib/ultra/invalicache]
+      - [0x98EE0, asm, lib/ultra/setfpccsr]
+      - [0x98EF0, asm, lib/ultra/setsr]
+      - [0x98F00, asm, lib/ultra/writebackdcache]
+      - [0x98F80, asm, lib/ultra/maptlbrdb]
+      - [0x98FE0, asm, lib/ultra/kdebugserver]
+      - [0x992A0, asm, lib/ultra/getcause]
+      - [0x992B0, asm, lib/ultra/recvmesg]
+      - [0x993E0, asm, lib/ultra/sendmesg]
+      - [0x99510, asm, lib/ultra/seteventmesg]
+      - [0x99570, asm, lib/ultra/setthreadpri]
+      - [0x99640, asm, lib/ultra/settimer]
+      - [0x996E0, asm, lib/ultra/startthread]
+      - [0x99800, asm, lib/ultra/thread]
+      - [0x99840, asm, lib/ultra/timerintr]
+      - [0x99BE0, asm, lib/ultra/setcompare]
+      - [0x99BF0, asm, lib/ultra/virtualtophysical]
+      - [0x99C50, asm, lib/ultra/probetlb]
+      - [0x99D10, asm, lib/ultra/yieldthread]
+      - [0x99D60, asm, lib/ultra/initrdb]
+      - [0x99DE0, asm, lib/ultra/rdbsend]
+      - [0x9A000, asm, lib/ultra/readhost]
+      - [0x9A0D0, asm, lib/ultra/drvrnew]
+      - [0x9A900, asm, lib/ultra/load]
+      - [0x9B410, asm, lib/ultra/auxbus]
+      - [0x9B520, asm, lib/ultra/env]
+      - [0x9C1D0, asm, lib/ultra/filter]
+      - [0x9C1F0, asm, lib/ultra/mainbus]
+      - [0x9C360, asm, lib/ultra/resample]
+      - [0x9C610, asm, lib/ultra/reverb]
+      - [0x9D1B0, asm, lib/ultra/save]
+      - [0x9D280, asm, lib/ultra/sl]
+      - [0x9D330, asm, lib/ultra/heapinit]
+      - [0x9D370, asm, lib/ultra/heapalloc]
+      - [0x9D3C0, asm, lib/ultra/copy]
+      - [0x9D400, asm, lib/ultra/synthesizer]
+      - [0x9DA40, asm, lib/ultra/syndelete]
+      - [0x9DA50, asm, lib/ultra/synaddplayer]
+      - [0x9DAA0, asm, lib/ultra/synallocvoice]
+      - [0x9DC80, asm, lib/ultra/synstopvoice]
+      - [0x9DD00, asm, lib/ultra/synstartvoice]
+      - [0x9DDA0, asm, lib/ultra/synsetpitch]
+      - [0x9DE30, asm, lib/ultra/synsetvol]
+      - [0x9DEF0, asm, lib/ultra/synsetfxmix]
+      - [0x9DF80, asm, lib/ultra/synsetpan]
+      - [0x9E010, asm, lib/ultra/synallocfx]
+      - [0x9E0B0, asm, lib/ultra/aigetlen]
+      - [0x9E0C0, asm, lib/ultra/aigetstat]
+      - [0x9E0D0, asm, lib/ultra/aisetfreq]
+      - [0x9E200, asm, lib/ultra/aisetnextbuf]
+      - [0x9E2A0, asm, lib/ultra/ai]
+      - [0x9E2C0, asm, lib/ultra/sptask]
+      - [0x9E500, asm, lib/ultra/sp]
+      - [0x9E520, asm, lib/ultra/spsetstat]
+      - [0x9E530, asm, lib/ultra/spsetpc]
+      - [0x9E560, asm, lib/ultra/sprawdma]
+      - [0x9E5F0, asm, lib/ultra/sptaskyield]
+      - [0x9E610, asm, lib/ultra/sptaskyielded]
+      - [0x9E660, asm, lib/ultra/spgetstat]
+      - [0x9E670, asm, lib/ultra/unk_9E670]
+      - [0x9E6B0, asm, lib/ultra/vi]
+      - [0x9E7C0, asm, lib/ultra/unk_9E7C0]
+      - [0x9E800, asm, lib/ultra/vimgr]
+      - [0x9EB30, asm, lib/ultra/getthreadpri]
+      - [0x9EB50, asm, lib/ultra/unk_9EB50]
+      - [0x9EB60, asm, lib/ultra/visetevent]
+      - [0x9EBC0, asm, lib/ultra/visetmode]
+      - [0x9EC10, asm, lib/ultra/visetspecial]
+      - [0x9ED80, asm, lib/ultra/visetyscale]
+      - [0x9EDD0, asm, lib/ultra/viswapbuf]
+      - [0x9EE20, asm, lib/ultra/viswapcontext]
+      - [0x9F110, asm, lib/ultra/viblack]
+      - [0x9F170, asm, lib/ultra/unk_9F170]
+      - [0x9F1C0, asm, lib/ultra/si]
+      - [0x9F1E0, asm, lib/ultra/unk_9F1E0]
+      - [0x9F230, asm, lib/ultra/contreaddata]
+      - [0x9F410, asm, lib/ultra/sirawdma]
+      - [0x9F4B0, asm, lib/ultra/unk_9F4B0]
+      - [0x9F5A0, asm, lib/ultra/controller]
+      - [0x9F8B0, asm, lib/ultra/pfschecker]
+      - [0x9FFC0, asm, lib/ultra/contramread]
+      - [0xA0390, asm, lib/ultra/crc]
+      - [0xA0440, asm, lib/ultra/contramwrite]
+      - [0xA0800, asm, lib/ultra/contpfs]
+      - [0xA1290, asm, lib/ultra/pfsallocatefile]
+      - [0xA1880, asm, lib/ultra/pfsdeletefile]
+      - [0xA1D20, asm, lib/ultra/pfsreadwritefile]
+      - [0xA2150, asm, lib/ultra/pfsfilestate]
+      - [0xA2390, asm, lib/ultra/pfssearchfile]
+      - [0xA2520, asm, lib/ultra/pfsisplug]
+      - [0xA2800, asm, lib/ultra/pfsfreeblocks]
+      - [0xA2910, asm, lib/ultra/pfsnumfiles]
+      - [0xA2A10, asm, lib/ultra/pfsinitpak]
+      - [0xA2BE0, asm, lib/ultra/pfsgetstatus]
+      - [0xA2DD0, asm, lib/ultra/motor]
+      - [0xA3620, asm, lib/ultra/pigetstat]
+      - [0xA3630, asm, lib/ultra/pirawread]
+      - [0xA3680, asm, lib/ultra/pimgr]
+      - [0xA3930, asm, lib/ultra/pirawdma]
+      - [0xA3A00, asm, lib/ultra/epirawdma]
+      - [0xA3BD0, asm, lib/ultra/epidma]
+      - [0xA3C70, asm, lib/ultra/jammesg]
+      - [0xA3DB0, asm, lib/ultra/pigetcmdq]
+      - [0xA3DD0, asm, lib/ultra/cartrominit]
+      - [0xA3EB0, asm, lib/ultra/leodiskinit]
+      - [0xA3FB0, asm, lib/ultra/leointerrupt]
+      - [0xA4640, asm, lib/ultra/devmgr]
+      - [0xA4A00, asm, lib/ultra/resetglobalintmask]
+      - [0xA4A50, asm, lib/ultra/setglobalintmask]
+      - [0xA4A90, asm, lib/ultra/epirawread]
+      - [0xA4BD0, asm, lib/ultra/heapcheck]
+      - [0xA4BE0, asm, lib/ultra/epirawwrite]
+      - [0xA4D30, asm, lib/ultra/unk_A4D30]
+      - [0xA4E20, asm, lib/ultra/pidma]
+      - [0xA4ED0, asm, lib/ultra/rmonsio]
+      - [0xA5080, asm, lib/ultra/rmoncmds]
+      - [0xA5110, asm, lib/ultra/rmonbrk]
+      - [0xA5AB0, asm, lib/ultra/unk_A5AB0]
+      - [0xA5AC0, asm, lib/ultra/rmonmem]
+      - [0xA6230, asm, lib/ultra/unk_A6230]
+      - [0xA62D0, asm, lib/ultra/rmonmisc]
+      - [0xA6420, asm, lib/ultra/rmonregs]
+      - [0xA6EE0, asm, lib/ultra/rmonrcp]
+      - [0xA6F80, asm, lib/ultra/rmontask]
+      - [0xA7850, asm, lib/ultra/stopthread]
+      - [0xA7910, asm, lib/ultra/rmonmain]
+      - [0xA7CB0, asm, lib/ultra/bcopy]
+      - [0xA7FD0, asm, lib/ultra/bzero]
+      - [0xA8070, asm, lib/ultra/sched]
+      - [0xA8B10, asm, lib/ultra/dpsetnextbuf]
+      - [0xA8BB0, asm, lib/ultra/dp]
+      # libgcc (64-bit division helpers)
+      - [0xA8BF0, asm, lib/libgcc]
+      # merged .data (libultra/rmon first, ucode data at the end)
+      - [0xA9230, data, main]
+      - { start: 0xBCBC0, type: bss, vram: 0x800BBFC0, name: main }
+
+  # Little-endian resource archive: u32 count, u32 count, then count x (u32 offset, u32 size); zlib entries
+  - name: rsc
+    type: bin
+    start: 0xBCBC0
+
+  # libmus sample/sequence banks ("N64 PtrTablesV2" ...)
+  - name: audio
+    type: bin
+    start: 0x77EE60
+
+  - name: rom_pad
+    type: bin
+    start: 0xFFE460
+
+  - [0x1000000]

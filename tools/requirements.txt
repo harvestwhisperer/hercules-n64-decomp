@@ -1,0 +1,8 @@
+# Pinned versions verified to rebuild all three versions byte-identically (make all-versions).
+splat64[mips]==0.50.1
+spimdisasm==1.42.4
+rabbitizer==1.16.2
+crunch64==0.5.3
+n64img==0.3.3
+ipl3checksum==1.3.0
+pygfxd==1.0.5
