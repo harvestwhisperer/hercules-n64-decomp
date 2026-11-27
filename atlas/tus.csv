@@ -1,7 +1,7 @@
 tu,category,us,p1999,p2000,pal,status,notes
 boot/entry,boot,1000-1040,1000-1040,1000-1040,1000-1040,split,SN startup stub
-src/game/tu_08C90,game,8C90-9BD0,8C90-9BD0,8CA0-9BE0,8D10-9C50,candidate,start; compiled code
-src/game/tu_09BD0,game,9BD0-A450,9BD0-A450,9BE0-A460,9C50-A4D0,candidate,"hand-written run (libsn exception/host-I/O, cache loops); may be several .s objects"
+lib/libsn/src/host_io,lib,8C90-9BD0,8C90-9BD0,8CA0-9BE0,8D10-9C50,lib,SN libsn host I/O (C)
+lib/libsn/src/tu_09BD0,lib,9BD0-A450,9BD0-A450,9BE0-A460,9C50-A4D0,lib,SN libsn hand-written asm
 src/game/tu_0A450,game,A450-11C70,A450-11C70,A460-11C80,A4D0-11D10,candidate,pad
 src/game/memory,game,11C70-11E80,11C70-11E80,11C80-11E90,11D10-11F20,candidate,pad MEMORY.c __FILE__ string (func_800110C4)
 src/game/tu_11E80,game,11E80-13540,11E80-13540,11E90-13550,11F20-135E0,candidate,pad
@@ -10,52 +10,52 @@ src/game/tu_17620,game,17620-17D20,17620-17D20,17630-17D30,176C0-17DC0,candidate
 src/game/matrix,game,17D20-18AA0,17D20-18AA0,17D30-18AB0,17DC0-18B40,candidate,MATRIX.c __FILE__ (func_80017128 func_8001727C func_8001751C func_80017A50); .rodata starts 16-aligned at D_80000F60
 src/game/tu_18AA0,game,18AA0-19450,18AA0-19450,18AB0-19460,18B40-194F0,candidate,pad; object pool (find_hole)
 src/game/tu_19450,game,19450-1B7A0,19450-1B7A0,19460-1B7B0,194F0-1B860,candidate,.rodata pad before 0x80001040 and .data pad before 0x800A88B0; boot/idle/main threads and main loop
-src/game/tu_1B7A0,game,1B7A0-1C7E0,1B7A0-1C7E0,1B7B0-1C7F0,1B860-1C8A0,candidate,pad; RESOURCE.c __FILE__ user (func_8001AF54)
+src/game/resource,game,1B7A0-1C7E0,1B7A0-1C7E0,1B7B0-1C7F0,1B860-1C8A0,candidate,name: __FILE__ D:/Dev/Hercules/RESOURCE.c in func_8001AF54; pad
 src/game/tu_1C7E0,game,1C7E0-1D580,1C7E0-1D580,1C7F0-1D590,1C8A0-1D640,candidate,".data pad before 0x800ADED0; math helpers, no calls to or from the resource code"
 src/game/tu_1D580,game,1D580-1DB90,1D580-1DB90,1D590-1DBA0,1D640-1DC50,candidate,pad
 src/game/tu_1DB90,game,1DB90-1DEA0,1DB90-1DEA0,1DBA0-1DEB0,1DC50-1DF60,candidate,pad; .RSC archive loader
 src/game/tu_1DEA0,game,1DEA0-1F3B0,1DEA0-1F3B0,1DEB0-1F3C0,1DF60-1F470,candidate,.data pad after D_800ADFF0 and .bss gap; controllers/rumble/Controller Pak
-src/game/tu_1F3B0,game,1F3B0-1FCA0,1F3B0-1FCA0,1F3C0-1FCB0,1F470-1FD60,candidate,pad
+src/game/string,game,1F3B0-1FCA0,1F3B0-1FCA0,1F3C0-1FCB0,1F470-1FD60,candidate,tentative: game-private string/ctype library; pad
 src/game/tu_1FCA0,game,1FCA0-23C40,1FCA0-23C40,1FCB0-23C50,1FD60-23D00,candidate,pad
 src/game/tu_23C40,game,23C40-24080,23C40-24080,23C50-24090,23D00-24140,candidate,pad
-src/game/tu_24080,game,24080-24270,24080-24270,24090-24280,24140-24330,candidate,pad
-src/game/tu_24270,game,24270-25AE0,24270-25AE0,24280-25AF0,24330-25BA0,candidate,pad
+src/game/sprintf,game,24080-24270,24080-24270,24090-24280,24140-24330,candidate,tentative: game-private sprintf; pad
+src/game/audio,game,24270-25AE0,24270-25AE0,24280-25AF0,24330-25BA0,candidate,tentative: audio thread and bank loading over libmus; pad
 src/game/tu_25AE0,game,25AE0-26130,25AE0-26130,25AF0-26140,25BA0-261F0,candidate,pad
 src/game/tu_26130,game,26130-26510,26130-26510,26140-26520,261F0-265D0,candidate,pad
 src/game/tu_26510,game,26510-26930,26510-26930,26520-26940,265D0-269F0,candidate,pad
-src/game/tu_26930,game,26930-27150,26930-27150,26940-27160,269F0-27210,candidate,.rodata pad 0x80001834-0x8000183F; float vec3/3x3 matrix math
+src/game/vecmath,game,26930-27150,26930-27150,26940-27160,269F0-27210,candidate,tentative: float vec3 and 3x3 matrix math; .rodata pad 0x80001834-0x8000183F; float vec3/3x3 matrix math
 src/game/tu_27150,game,27150-272F0,27150-272F0,27160-27300,27210-273B0,candidate,pad
 src/game/tu_272F0,game,272F0-27750,272F0-27750,27300-27760,273B0-27810,candidate,pad
-src/game/tu_27750,game,27750-27EE0,27750-27EE0,27760-27EF0,27810-27FA0,candidate,pad; screen fade
+src/game/fade,game,27750-27EE0,27750-27EE0,27760-27EF0,27810-27FA0,candidate,tentative: screen-fade state machine; pad; screen fade
 src/game/tu_27EE0,game,27EE0-27F10,27EE0-27F10,27EF0-27F20,27FA0-27FD0,candidate,semantic review (medium): zlib yield hook called only from zlib
-src/game/tu_27F10,game,27F10-2ABE0,27F10-2ABE0,27F20-2ABF0,27FD0-2AD60,candidate,pad pal appends func_pal_8002A08C/8002A0F8 at its end
-src/game/tu_2ABE0,game,2ABE0-2E080,2ABE0-2E080,2ABF0-2E090,2AD60-2E200,candidate,pad
-src/game/tu_2E080,game,2E080-304C0,2E080-304C0,2E090-304D0,2E200-30640,candidate,pad; world collision
+src/game/save,game,27F10-2ABE0,27F10-2ABE0,27F20-2ABF0,27FD0-2AD60,candidate,tentative: save / Controller Pak state machine; pad pal appends func_pal_8002A08C/8002A0F8 at its end
+src/game/camera,game,2ABE0-2E080,2ABE0-2E080,2ABF0-2E090,2AD60-2E200,candidate,tentative: camera modes; ModifyCamera string; pad
+src/game/collision,game,2E080-304C0,2E080-304C0,2E090-304D0,2E200-30640,candidate,"tentative: world collision (AABB helpers, sweep tests); pad; world collision"
 src/game/tu_304C0,game,304C0-36210,304C0-36210,304D0-36220,30640-36390,candidate,.rodata zero word at 0x80001BDC (cut is here or at func_8002F9F0); distance helpers and object interaction
-src/game/tu_36210,game,36210-3E260,36210-3E260,36220-3E270,36390-3E4E0,candidate,.data pad after D_800B5480; level table/setup/scripts/front end/demo/story
+src/game/level,game,36210-3E260,36210-3E260,36220-3E270,36390-3E4E0,candidate,"tentative: level table, per-level setup, scripts, front end, demo, story; .data pad after D_800B5480; level table/setup/scripts/front end/demo/story"
 src/game/tu_3E260,game,3E260-42CF0,3E260-42CF0,3E270-42D00,3E4E0-42F70,candidate,pad
-src/game/tu_42CF0,game,42CF0-46700,42CF0-46700,42D00-46710,42F70-46980,candidate,pad
+src/game/ska,game,42CF0-46700,42CF0-46700,42D00-46710,42F70-46980,candidate,tentative: SKA animation (ska strings); pad
 src/game/tu_46700,game,46700-47630,46700-47630,46710-47640,46980-478B0,candidate,pad
-src/game/tu_47630,game,47630-47E30,47630-47E30,47640-47E40,478B0-480B0,candidate,pad
-src/game/tu_47E30,game,47E30-4A0E0,47E30-4A0E0,47E40-4A0F0,480B0-4A360,candidate,rodata
+src/game/braxis,game,47630-47E30,47630-47E30,47640-47E40,478B0-480B0,candidate,tentative: Braxis actor (strings); pad
+src/game/minotaur,game,47E30-4A0E0,47E30-4A0E0,47E40-4A0F0,480B0-4A360,candidate,tentative: Minotaur actor (strings); rodata
 src/game/tu_4A0E0,game,4A0E0-4C350,4A0E0-4C350,4A0F0-4C360,4A360-4C5D0,candidate,pad; boss actor (DLCYKE_* dialog)
-src/game/tu_4C350,game,4C350-525B0,4C350-525B0,4C360-525C0,4C5D0-52830,candidate,.rodata D_80003280 and .data D_800B5B20 16-aligned; Ares boss actor
+src/game/ares,game,4C350-525B0,4C350-525B0,4C360-525C0,4C5D0-52830,candidate,tentative: Ares boss actor (DLSTR06_ARES_DEFEATED); .rodata D_80003280 and .data D_800B5B20 16-aligned
 src/game/tu_525B0,game,525B0-54760,525B0-54760,525C0-54770,52830-549E0,candidate,pad
 src/game/tu_54760,game,54760-56610,54760-56610,54770-56620,549E0-56890,candidate,pad
 src/game/tu_56610,game,56610-593F0,56610-593F0,56620-59400,56890-59670,candidate,pad; AI actor
-src/game/tu_593F0,game,593F0-5CF90,593F0-5CF90,59400-5CFA0,59670-5D210,candidate,.bss pad before 0x801465A0; NPCs (Chiron dialog)
-src/game/tu_5CF90,game,5CF90-5E9E0,5CF90-5E9E0,5CFA0-5E9F0,5D210-5EC60,candidate,.rodata D_80004170 and .data D_800B5C60 16-aligned; geometry/collision buffers
+src/game/npc,game,593F0-5CF90,593F0-5CF90,59400-5CFA0,59670-5D210,candidate,"tentative: town NPCs (dialog keys, Chiron); .bss pad before 0x801465A0; NPCs (Chiron dialog)"
+src/game/geometry,game,5CF90-5E9E0,5CF90-5E9E0,5CFA0-5E9F0,5D210-5EC60,candidate,"tentative: geometry/intersection buffers (Subset buffer overflow, intersections array overflow); .rodata D_80004170 and .data D_800B5C60 16-aligned; geometry/collision buffers"
 src/game/tu_5E9E0,game,5E9E0-5EF90,5E9E0-5EF90,5E9F0-5EFA0,5EC60-5F210,candidate,pad
-src/game/tu_5EF90,game,5EF90-63160,5EF90-63160,5EFA0-63170,5F210-633E0,candidate,pad
+src/game/mojo,game,5EF90-63160,5EF90-63160,5EFA0-63170,5F210-633E0,candidate,tentative: MOJO level loader and actor-type switches (mojo string); pad
 src/game/tu_63160,game,63160-63690,63160-63690,63170-636A0,633E0-63910,candidate,pad
-src/game/tu_63690,game,63690-63E70,63690-63E70,636A0-63E80,63910-640F0,candidate,pad
-src/game/tu_63E70,game,63E70-66480,63E70-66480,63E80-66490,640F0-66710,candidate,pad
+src/game/quat,game,63690-63E70,63690-63E70,636A0-63E80,63910-640F0,candidate,"tentative: quaternion math (eulertoquat, arccos); pad"
+src/game/dialog,game,63E70-66480,63E70-66480,63E80-66490,640F0-66710,candidate,"tentative: dialog system (ChainDialog, DisplayDialog); pad"
 src/game/tu_66480,game,66480-66C50,66480-66C50,66490-66C60,66710-66EE0,candidate,pad
 src/game/tu_66C50,game,66C50-6BA50,66C50-6BA50,66C60-6BAB0,66EE0-6BCE0,candidate,pad
 src/game/tu_6BA50,game,6BA50-72FD0,6BA50-72FD0,6BAB0-73090,6BCE0-73290,candidate,pad
 src/game/tu_72FD0,game,72FD0-77150,72FD0-77150,73090-77260,73290-77410,candidate,pad
-src/game/tu_77150,game,77150-79F10,77150-79F10,77260-7A050,77410-7A4E0,candidate,pad
-src/game/tu_79F10,game,79F10-7A5D0,79F10-7A5D0,7A050-7A710,7A4E0-7ABA0,candidate,pad
+src/game/pause,game,77150-79F10,77150-79F10,77260-7A050,77410-7A4E0,candidate,"tentative: pause menu (PAUSED, Level Select, Inventory, Map strings); pad"
+src/game/sched,game,79F10-7A5D0,79F10-7A5D0,7A050-7A710,7A4E0-7ABA0,candidate,"tentative: game scheduler, modified copy of SGI sched.c; pad"
 src/game/tu_7A5D0,game,7A5D0-7A8B0,7A5D0-7A8B0,7A710-7A9F0,7ABA0-7AED0,candidate,pad
 src/game/tu_7A8B0,game,7A8B0-84A90,7A8B0-84A90,7A9F0-84BD0,7AED0-850B0,candidate,pad
 src/game/tu_84A90,game,84A90-85C10,84A90-85C10,84BD0-85D50,850B0-86230,candidate,rodata

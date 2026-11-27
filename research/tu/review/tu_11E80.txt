@@ -1,7 +1,7 @@
 # src/game/tu_11E80  us 11E80-13540  5 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | func_80011280 | 80011280 | 0x4EC | - | - | - | - | - | 1 | -
-no | func_8001176C | 8001176C | 0x400 | - | - | - | - | tu_1B7A0 | 1 | -
-no | func_80011B6C | 80011B6C | 0x514 | - | - | - | - | tu_1B7A0 | 1 | -
-open ro ok | func_80012080 | 80012080 | 0x5C8 | - | - | - | - | tu_1B7A0 | 1 | -
+no | func_8001176C | 8001176C | 0x400 | - | - | - | - | resource | 1 | -
+no | func_80011B6C | 80011B6C | 0x514 | - | - | - | - | resource | 1 | -
+open ro ok | func_80012080 | 80012080 | 0x5C8 | - | - | - | - | resource | 1 | -
 no | func_80012648 | 80012648 | 0x2F8 | - | - | - | - | - | 1 | -

@@ -9,7 +9,7 @@ it; nothing else defines these things.
 |---|---|---|
 | `symbols.csv` | every named or mapped function/global, with its address in each version | hand (rows) / `atlas.py rename` (names) |
 | `tus.csv` | every translation unit and its ROM `.text` range in each version | hand |
-| `renames.csv` | append-only journal of every rename (`date,old,new,reason`) | `atlas.py rename` only |
+| `renames.csv` | append-only journal of every symbol and TU rename (`date,old,new,reason`) | `atlas.py rename` / `tu-rename` only |
 | `include/` | the only place structs/unions/enums/typedefs and non-static prototypes are defined | hand |
 
 Rows are seeded by `tools/version_map.py --apply` (functions) and `tools/data_map.py --apply`
@@ -24,7 +24,10 @@ by `make split`).
 tools/atlas/atlas.py show <name|0xADDR>     look up before naming or declaring anything
 tools/atlas/atlas.py gen                    regenerate config/<ver>/symbol_addrs.txt
 tools/atlas/atlas.py lint                   must pass before committing
-tools/atlas/atlas.py rename OLD NEW "why"   rename + journal + rewrite src/ include/ atlas/include/ docs/ research/
+tools/atlas/atlas.py rename OLD NEW "why" [--tentative]
+                                            rename + journal + rewrite src/ lib/ boot/ include/ atlas/include/ docs/ research/
+tools/atlas/atlas.py rename --map FILE      many at once: TSV `old new status why` (status named|tentative|lib)
+tools/atlas/atlas.py tu-rename OLD NEW "why"  rename a TU id (journaled too); or tu-rename --map FILE (TSV `old new why`)
 tools/atlas/atlas.py reconcile              re-apply all journaled renames (fixes stale references after merges)
 ```
 
@@ -41,7 +44,10 @@ Columns: `name,kind,us,p1999,p2000,pal,size,tu,status,notes`
 - **tu** — id from `tus.csv`. Functions: the TU whose range holds them. `.rodata`: the TU that
   references it (certain). `.data`: inferred owner (object order + references,
   `tools/tu_owner.py`); blank where unknown.
-- **status** — `lib` (library, name from SDK/source), `named` (descriptive name backed by evidence),
+- **status** — `lib` (library, name from SDK/source), `named` (descriptive name backed by direct
+  evidence: the function's own message, a file-name string, library source), `tentative` (name from
+  behaviour, an SDK pattern or another project; revisit when better evidence
+  appears),
   `auto` (placeholder, mapped but not understood).
 - **notes** — one short phrase of evidence or purpose. No prose; longer research goes in `docs/`.
 
@@ -65,8 +71,10 @@ Columns: `tu,category,us,p1999,p2000,pal,status,notes`
   subsegments and `<tu>.s` for `hasm` (hand-written asm, committed); generated `asm` TUs have no
   source yet. Use the original file name when known (`__FILE__` strings `MEMORY.c`, `MATRIX.c`,
   `RESOURCE.c` → `src/game/memory`, …; zlib → `lib/zlib/src/inflate`); otherwise
-  `<dir>/tu_<us .text rom offset, 5 hex digits>` (`src/game/tu_08C90`, `lib/libmus/src/tu_910B0`).
-  Rename only with `atlas.py tu-rename OLD NEW` (moves the source, rewrites configs/docs).
+  `<dir>/tu_<us .text rom offset, 5 hex digits>` (`src/game/tu_0A450`, `lib/libmus/src/tu_910B0`); or a descriptive name backed by evidence (strings,
+  behaviour, another project), recorded in the journal and in `notes` ("tentative: ..." when
+  weaker than a file-name string). Rename only with `atlas.py tu-rename OLD NEW "why"` (journaled
+  in `renames.csv`; moves the source, rewrites configs, docs and `INCLUDE_ASM` folders).
 - **us / p1999 / p2000 / pal** — `.text` ROM range `START-END` (hex). Blank = TU absent in that version.
   Must agree with the splat configs: `atlas.py tus [--fix]`, also enforced by `atlas.py lint`.
 - **status** — `coarse` (block not yet split into TUs), `candidate` (boundaries/identity
@@ -92,7 +100,8 @@ Conventions:
 
 1. Look first: `atlas.py show`, and grep `atlas/include` for the type. Extend an existing
    definition instead of creating a parallel one.
-2. Renames go through `atlas.py rename`, never by hand, so the journal stays complete.
+2. Renames go through `atlas.py rename` / `tu-rename`, never by hand, so the journal stays
+   complete and a wrong name can be renamed again cleanly (`reconcile` follows chains).
 3. Struct layout changes are made in the one header that defines the struct; then fix users in
    the same change.
 4. Run `atlas.py lint` and `make all-versions` (all versions must still match).

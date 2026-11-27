@@ -1,7 +1,0 @@
-# src/game/tu_63690  us 63690-63E70  5 functions
-# cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
-START | func_80062A90 | 80062A90 | 0x280 | - | - | tu_2ABE0:1 | - | cosf sinf tu_19450 | 4 | bad eulertoquat() type\n
-open ro ALIGN us | func_80062D10 | 80062D10 | 0x124 | - | - | tu_2ABE0:1 | - | - | 2 | -
-no | func_80062E34 | 80062E34 | 0x150 | - | - | tu_2ABE0:1 | - | - | 0 | -
-no | func_80062F84 | 80062F84 | 0xE0 | - | func_80063064 | - | - | sqrtf tu_19450 tu_1C7E0 | 4 | arccos parm out of range!\n
-no | func_80063064 | 80063064 | 0x20C | - | - | tu_2ABE0:1 | func_80062F84 | sinf | 5 | -

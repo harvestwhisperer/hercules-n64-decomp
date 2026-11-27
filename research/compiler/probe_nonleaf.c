@@ -3,8 +3,8 @@
 
 void func_80011120(void);
 void func_80026718(void);
-void func_8001C980(void *);
-void func_80042370(void *);
+void free(void *);
+void ska_anim_free(void *);
 void func_80018678(void *);
 void func_8007CE1C(void *, int);
 
@@ -14,9 +14,9 @@ void func_800266F0(void) {
 }
 
 void func_8003F884(char *obj) {
-    func_8001C980(*(void **)(obj + 0x188));
-    func_80042370(*(void **)(obj + 0x178));
-    func_8001C980(*(void **)(obj + 0x178));
+    free(*(void **)(obj + 0x188));
+    ska_anim_free(*(void **)(obj + 0x178));
+    free(*(void **)(obj + 0x178));
     func_80018678(obj);
 }
 

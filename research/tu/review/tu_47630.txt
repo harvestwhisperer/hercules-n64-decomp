@@ -1,6 +1,0 @@
-# src/game/tu_47630  us 47630-47E30  4 functions
-# cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
-START | func_80046A30 | 80046A30 | 0x180 | - | - | tu_5EF90:1 | func_80046E48 | tu_17620 tu_3E260 tu_7A8B0 | 3 | -
-open ro ALIGN us | func_80046BB0 | 80046BB0 | 0x180 | - | func_80046D30 func_80046E48 | - | - | tu_0A450 tu_24270 tu_26510 tu_2ABE0 tu_3E260 tu_63E70 | 4 | DLSTR04_BRAXIS_DEFEATED
-open ro ok | func_80046D30 | 80046D30 | 0x118 | - | - | tu_72FD0:1 | func_80046BB0 func_80046E48 | random tu_1C7E0 tu_24270 tu_26510 tu_3E260 | 0 | -
-no | func_80046E48 | 80046E48 | 0x3E8 | - | func_80046A30 func_80046D30 | - | func_80046BB0 | random tu_0A450 tu_1C7E0 tu_24270 tu_26510 tu_304C0 tu_3E260 tu_7A8B0 tu_85C10 | 2 | -

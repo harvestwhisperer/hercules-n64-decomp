@@ -8,9 +8,9 @@ INCLUDE_ASM("src/game/tu_18AA0", func_80017ED4);
 
 INCLUDE_ASM("src/game/tu_18AA0", func_80017F00);
 
-INCLUDE_ASM("src/game/tu_18AA0", func_80017F50);
+INCLUDE_ASM("src/game/tu_18AA0", find_hole);
 
-INCLUDE_ASM("src/game/tu_18AA0", func_80018050);
+INCLUDE_ASM("src/game/tu_18AA0", find_hole_after);
 
 INCLUDE_ASM("src/game/tu_18AA0", func_8001813C);
 

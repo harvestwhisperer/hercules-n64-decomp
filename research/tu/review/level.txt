@@ -1,0 +1,53 @@
+# src/game/level  us 36210-3E260  51 functions
+# cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
+START | Level_SetupEnvironment | 80035610 | 0x1FA0 | - | - | tu_0A450:1 | FrontEnd_Init | dialog mojo resource tu_0A450 tu_13540 tu_17620 tu_19450 tu_27150 tu_272F0 | 20 | -
+? ro ok | Level_InitScripts | 800375B0 | 0x140 | - | - | tu_0A450:1 | func_80037714 func_80037BE0 func_80037C64 func_80037EA4 func_8003843C func_80038504 func_80038520 func_80038774 func_800387F8 func_80038880 func_800388F4 func_80038A48 func_80038A50 func_80038A58 func_80038A60 func_80039054 func_8003D4CC | - | 1 | -
+open ro ALIGN us | func_800376F0 | 800376F0 | 0x24 | - | - | tu_0A450:1 | - | tu_18AA0 | 0 | -
+no | func_80037714 | 80037714 | 0x4CC | - | Level_InitScripts | - | - | tu_66480 | 28 | DLCHER_START || DLCHER_GRAB || DLCHER_METER || DLCHER_DROP_ROCK || DLCHER_SMALL_ROCK || DLCHER_LIFT || DLCHER_THROW || DLCHER_ROCKS_DONE || DLCHER_KICK || DLCHER_LADDER || DLCHER_POINT5 || DLCHER_POINT6 || DLCHER_DUMMY1 || DLCHER_DUMMY2 || DLCHER_DUMMY_GRAB || DLCHER_DUMMY_THROW || DLCHER_DUMMY_THROW_DONE || DLCHER_POINT8 || DLCHER_SUCCEED || DLCHER_FAIL
+open ro ALIGN us | func_80037BE0 | 80037BE0 | 0x84 | - | Level_InitScripts | - | - | mojo tu_18AA0 | 0 | -
+no | func_80037C64 | 80037C64 | 0x98 | - | Level_InitScripts | - | func_80037CFC | audio | 0 | -
+no | func_80037CFC | 80037CFC | 0x1A8 | - | func_80037C64 | - | - | - | 4 | -
+no | func_80037EA4 | 80037EA4 | 0x348 | - | Level_InitScripts | - | func_800382BC func_80038308 | audio resource tu_3E260 | 2 | -
+no | func_800381EC | 800381EC | 0xD0 | - | - | tu_304C0:1 | - | - | 0 | -
+no | func_800382BC | 800382BC | 0x4C | - | func_80037EA4 | - | - | - | 1 | -
+no | func_80038308 | 80038308 | 0x134 | - | func_80037EA4 | - | - | tu_18AA0 | 2 | -
+no | func_8003843C | 8003843C | 0xC8 | - | Level_InitScripts | - | func_8003A2D8 | tu_6BA50 tu_72FD0 | 0 | -
+no | func_80038504 | 80038504 | 0x1C | - | Level_InitScripts | - | func_8003A2D8 | - | 0 | -
+open ro ALIGN us | func_80038520 | 80038520 | 0x254 | - | Level_InitScripts | - | func_8003A34C func_8003D5F8 | resource tu_13540 tu_18AA0 tu_66480 | 2 | DLFORES_SWITCH1 || DLFORES_SWITCH2
+no | func_80038774 | 80038774 | 0x84 | - | Level_InitScripts | - | - | tu_66C50 tu_6BA50 | 0 | -
+no | func_800387F8 | 800387F8 | 0x88 | - | Level_InitScripts | - | - | tu_66C50 tu_6BA50 | 0 | -
+open ro ALIGN us | func_80038880 | 80038880 | 0x74 | - | Level_InitScripts | - | func_8003A194 | tu_66480 | 0 | -
+no | func_800388F4 | 800388F4 | 0xF4 | - | Level_InitScripts | - | func_800389E8 | tu_272F0 tu_66480 | 3 | DLHIND_MNEMLAIR_READ
+no | func_800389E8 | 800389E8 | 0x60 | - | func_800388F4 | - | - | camera | 0 | -
+no | func_80038A48 | 80038A48 | 0x8 | - | Level_InitScripts | - | - | - | 0 | -
+open ro ALIGN us | func_80038A50 | 80038A50 | 0x8 | - | Level_InitScripts | - | - | - | 0 | -
+no | func_80038A58 | 80038A58 | 0x8 | - | Level_InitScripts | - | - | - | 0 | -
+open ro ALIGN us | func_80038A60 | 80038A60 | 0x80 | - | Level_InitScripts | - | func_80038AE0 func_80038BC8 | - | 0 | -
+open ro ALIGN us | func_80038AE0 | 80038AE0 | 0xE8 | - | func_80038A60 | - | - | audio tu_0A450 tu_7A8B0 | 0 | -
+no | func_80038BC8 | 80038BC8 | 0x48C | - | func_80038A60 | - | - | audio tu_0A450 tu_13540 tu_17620 tu_18AA0 tu_272F0 tu_7A8B0 | 10 | -
+no | func_80039054 | 80039054 | 0x4D4 | - | Level_InitScripts | - | func_80039528 func_800397A4 func_80039BCC func_80039D50 func_80039E30 func_80039F28 func_80039FD4 | tu_13540 tu_17620 tu_18AA0 tu_272F0 tu_304C0 tu_6BA50 tu_72FD0 | 1 | -
+no | func_80039528 | 80039528 | 0x27C | - | func_80039054 | - | - | audio random tu_0A450 tu_18AA0 tu_1C7E0 tu_26510 tu_7A8B0 | 6 | -
+no | func_800397A4 | 800397A4 | 0x428 | - | func_80039054 | - | - | audio tu_0A450 tu_13540 tu_7A8B0 | 9 | -
+no | func_80039BCC | 80039BCC | 0x184 | - | func_80039054 | - | - | audio tu_1C7E0 tu_26510 tu_7A8B0 | 2 | -
+open ro ALIGN us | func_80039D50 | 80039D50 | 0xE0 | - | func_80039054 | - | - | audio tu_0A450 tu_7A8B0 | 0 | -
+open ro ALIGN us | func_80039E30 | 80039E30 | 0xF8 | - | func_80039054 | - | - | audio tu_0A450 tu_7A8B0 | 0 | -
+no | func_80039F28 | 80039F28 | 0xAC | - | func_80039054 | - | - | audio tu_63160 | 2 | -
+no | func_80039FD4 | 80039FD4 | 0x1C0 | - | func_80039054 | - | - | audio tu_0A450 tu_7A8B0 | 0 | -
+no | func_8003A194 | 8003A194 | 0x144 | - | func_80038880 | - | - | tu_13540 tu_18AA0 | 1 | -
+no | func_8003A2D8 | 8003A2D8 | 0x74 | - | func_8003843C func_80038504 | - | - | - | 0 | -
+no | func_8003A34C | 8003A34C | 0x234 | - | func_80038520 | - | func_8003D5F8 | audio tu_0A450 tu_13540 tu_18AA0 tu_26510 | 0 | -
+? ro ALIGN us | FrontEnd_Update | 8003A580 | 0x174 | - | FrontEnd_Init | - | - | audio camera tu_18AA0 tu_19450 | 3 | Unknown FE state:%d\n
+no | func_8003A6F4 | 8003A6F4 | 0xB5C | - | FrontEnd_Init | - | - | resource save sinf tu_1FCA0 | 21 | -
+no | func_8003B250 | 8003B250 | 0x300 | - | FrontEnd_Init | - | - | audio cosf fade sinf sqrtf tu_26510 | 11 | -
+no | func_8003B550 | 8003B550 | 0x134 | - | FrontEnd_Init | - | - | audio | 0 | -
+no | func_8003B684 | 8003B684 | 0xA78 | - | FrontEnd_Init | - | - | audio dialog fade resource save string tu_19450 tu_1DEA0 tu_1FCA0 tu_26510 tu_272F0 | 3 | unknown level (%d) in gamefile[%d]\n
+no | func_8003C0FC | 8003C0FC | 0x3D0 | - | FrontEnd_Init | - | - | audio resource tu_1FCA0 tu_26510 | 1 | -
+? ro ok | FrontEnd_Init | 8003C4CC | 0x354 | - | Level_SetupEnvironment | - | FrontEnd_Update func_8003A6F4 func_8003B250 func_8003B550 func_8003B684 func_8003C0FC | resource tu_17620 tu_1FCA0 tu_272F0 | 4 | -
+? ro ok | Demo_Update | 8003C820 | 0x260 | - | - | tu_19450:1 | - | fade tu_0A450 tu_19450 | 2 | unknown demo state:%d\n
+no | func_8003CA80 | 8003CA80 | 0x15C | - | Story_Command | - | func_8003CBDC | camera resource tu_0A450 tu_18AA0 tu_1FCA0 tu_272F0 | 2 | -
+no | func_8003CBDC | 8003CBDC | 0x2B8 | - | func_8003CA80 | - | func_8003CE94 | audio dialog fade mojo resource | 0 | -
+no | func_8003CE94 | 8003CE94 | 0x2D0 | - | func_8003CBDC | - | func_8003D164 | resource tu_1FCA0 | 1 | -
+no | func_8003D164 | 8003D164 | 0x134 | - | func_8003CE94 | - | - | tu_1FCA0 | 0 | -
+? ro ALIGN us | Story_Command | 8003D298 | 0x234 | - | - | tu_19450:1 | func_8003CA80 | fade resource save string tu_0A450 tu_19450 | 2 | Bad story command:%d\n
+no | func_8003D4CC | 8003D4CC | 0x12C | - | Level_InitScripts | dialog:1 mojo:2 | func_8003D5F8 | - | 0 | -
+no | func_8003D5F8 | 8003D5F8 | 0x68 | - | func_80038520 func_8003A34C func_8003D4CC | - | - | mojo tu_18AA0 tu_272F0 | 0 | -

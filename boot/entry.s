@@ -27,7 +27,7 @@ glabel entrypoint
     bnez       $at, .L80000420
     sw        $zero, -0x4($t0)
   .L80000430:
-    jal        func_80018850
+    jal        boot
     nop
     break      1, 2
 endlabel entrypoint

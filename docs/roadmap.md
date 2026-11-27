@@ -36,7 +36,7 @@ readable C, then byte-matching C. Every step keeps all four versions building by
 - [x] C wired: `cpp → cc1n64 → modern-asn64 → as`, versioned `INCLUDE_ASM`, `-DVERSION_*`
 - [x] every compiled TU is a C file of `INCLUDE_ASM` stubs (`tools/gen_c.py`): 203 in `src/`
   and `lib/*/src/`; 20 hand-written TUs are committed `hasm` sources (`boot/entry.s`, the libsn
-  run `src/game/tu_09BD0.s`, 18 libultra `.s`)
+  run `lib/libsn/src/tu_09BD0.s`, 18 libultra `.s`)
 - [ ] `lib/libultra/src/os/exceptasm` stays generated `asm`: its jump tables sit in the merged
   `.rodata` and name version-specific labels; becomes `hasm` once its `.rodata` is cut with it
 
@@ -46,7 +46,7 @@ Tools: `tools/tu_scan.py` (per-gap evidence, `research/tu/<block>_text.tsv`),
 `tools/tu_evidence.py` (per-function review sheets, `research/tu/review/`), `tools/tu_split.py`
 (apply a spec to every config, `research/tu/*.spec`), `tools/tu_owner.py` (`.rodata`/`.data` owners).
 
-- [x] hand-written run split off `src/game/tu_08C90` at `func_80008FD0` (compiled and hand-written
+- [x] hand-written run split off the libsn C object at `func_80008FD0` (compiled and hand-written
   code cannot share an object): `game` is now 48 TUs
 - [x] first cut: `game` → 47 TUs (44 padding starts, 2 from `.rodata` object padding:
   `func_80047230`, `func_80083E90`); `lib/libmus` block → 1 stray object, 6 libmus objects and
@@ -56,14 +56,16 @@ Tools: `tools/tu_scan.py` (per-gap evidence, `research/tu/<block>_text.tsv`),
 - [x] semantic review of the 48 game TUs (`research/tu/review/batch_*.md`, per-function sheets
   from `tools/tu_evidence.py`): 12 more cuts in 9 TUs → `game` is 60 TUs
   (`research/tu/review.spec`). `MATRIX.c` is now `src/game/matrix`. Of the two `.rodata`-forced
-  pairs, `func_80018850` (boot) and `func_80025D30` (vector math) start TUs.
+  pairs, `boot` (boot) and `Mtx3_RotateX` (vector math) start TUs.
   Medium confidence: `src/game/tu_17620` (render state), `src/game/tu_27EE0` (zlib yield
   hook), and the exact start of `src/game/tu_304C0` (`func_8002F8C0`, or `func_8002F9F0`).
   New evidence used: `.data` object padding (a lone word, then zeros to a 16-aligned start)
   and `.bss` gaps before a 16-aligned static; jump tables within one object are only
   8-aligned, so a 4-byte `.rodata` pad is no boundary but an 8-byte one is.
-- [ ] `src/game/tu_08C90` is SN libsn C (host I/O, debug monitor, `PC*` file calls): move it
-  and `src/game/tu_09BD0` to `lib/libsn`?
+- [x] libsn moved out of the game code: `lib/libsn/src/host_io` (C) and `lib/libsn/src/tu_09BD0`
+  (hand-written) (`docs/compiler.md`)
+- [x] names from the review applied through the journal: 23 TU ids (one from `RESOURCE.c`, the
+  rest `tentative`), 140 symbols (16 `named` from their own messages, the rest `tentative`)
 - [ ] `.bss`: separate per-TU statics (TU order) from common globals; use statics as a third
   ordering test
 - [ ] split `lib/libmus/src/tu_8DA90` (107 functions); confirm zlib by compiling 1.0.8 with cc1n64

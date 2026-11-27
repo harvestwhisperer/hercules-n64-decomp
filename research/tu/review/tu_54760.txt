@@ -1,12 +1,12 @@
 # src/game/tu_54760  us 54760-56610  10 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
-START | func_80053B60 | 80053B60 | 0x18C | - | - | tu_5EF90:1 | func_80054D70 | tu_17620 tu_3E260 | 3 | -
-no | func_80053CEC | 80053CEC | 0x228 | - | func_80054D70 func_80055308 | - | - | tu_1C7E0 tu_24270 tu_2E080 tu_304C0 tu_3E260 | 4 | -
+START | func_80053B60 | 80053B60 | 0x18C | - | - | mojo:1 | func_80054D70 | tu_17620 tu_3E260 | 3 | -
+no | func_80053CEC | 80053CEC | 0x228 | - | func_80054D70 func_80055308 | - | - | audio collision tu_1C7E0 tu_304C0 tu_3E260 | 4 | -
 no | func_80053F14 | 80053F14 | 0x5CC | - | func_80054B8C func_80054D70 | - | - | random sqrtf tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 0 | -
-open ro ALIGN us | func_800544E0 | 800544E0 | 0x2DC | - | func_80054D70 | - | - | random tu_0A450 tu_1C7E0 tu_24270 tu_26510 tu_304C0 tu_3E260 | 1 | -
-no | func_800547BC | 800547BC | 0xD4 | - | func_80054890 func_80055308 | - | - | random tu_24270 | 1 | -
-open ro ALIGN us | func_80054890 | 80054890 | 0x2FC | - | func_80055308 | - | func_800547BC func_80054D70 | random tu_0A450 tu_1C7E0 tu_24270 tu_2E080 tu_304C0 tu_3E260 tu_7A8B0 | 7 | -
+open ro ALIGN us | func_800544E0 | 800544E0 | 0x2DC | - | func_80054D70 | - | - | audio random tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 1 | -
+no | func_800547BC | 800547BC | 0xD4 | - | func_80054890 func_80055308 | - | - | audio random | 1 | -
+open ro ALIGN us | func_80054890 | 80054890 | 0x2FC | - | func_80055308 | - | func_800547BC func_80054D70 | audio collision random tu_0A450 tu_1C7E0 tu_304C0 tu_3E260 tu_7A8B0 | 7 | -
 no | func_80054B8C | 80054B8C | 0x1E4 | - | func_80054D70 | - | func_80053F14 | random tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 0 | -
-open ro ok | func_80054D70 | 80054D70 | 0x598 | - | func_80053B60 func_80054890 | tu_304C0:1 | func_80053CEC func_80053F14 func_800544E0 func_80054B8C func_80055848 | random tu_0A450 tu_1C7E0 tu_24270 tu_2E080 tu_304C0 tu_3E260 | 7 | -
-no | func_80055308 | 80055308 | 0x540 | - | - | tu_304C0:2 tu_56610:1 tu_66C50:1 tu_6BA50:2 tu_72FD0:2 | func_80053CEC func_800547BC func_80054890 | random tu_24270 tu_26930 tu_304C0 tu_3E260 tu_7A8B0 | 3 | -
-no | func_80055848 | 80055848 | 0x1C8 | - | func_80054D70 | - | - | tu_24270 | 4 | -
+open ro ok | func_80054D70 | 80054D70 | 0x598 | - | func_80053B60 func_80054890 | tu_304C0:1 | func_80053CEC func_80053F14 func_800544E0 func_80054B8C func_80055848 | audio collision random tu_0A450 tu_1C7E0 tu_304C0 tu_3E260 | 7 | -
+no | func_80055308 | 80055308 | 0x540 | - | - | tu_304C0:2 tu_56610:1 tu_66C50:1 tu_6BA50:2 tu_72FD0:2 | func_80053CEC func_800547BC func_80054890 | audio random tu_304C0 tu_3E260 tu_7A8B0 vecmath | 3 | -
+no | func_80055848 | 80055848 | 0x1C8 | - | func_80054D70 | - | - | audio | 4 | -

@@ -38,7 +38,7 @@ retail cart.
 **pal vs us** — European release built from the retail code base: `.rodata` +0x80 and
 `.text` +0x620 by the end of game code; everything after is shifted by exactly +0x620. Two
 PAL-only functions, one of which prints "This game is not designed / for use on this system."
-(region lockout); changes in the boot path starting at `func_80018850` (the entry stub's C
+(region lockout); changes in the boot path starting at `boot` (the entry stub's C
 entry) and in 20 more game functions. Library code is identical except that `spsetpc` is
 linked before `sptask` instead of after `spsetstat` — link order can differ between builds.
 

@@ -1,6 +1,6 @@
 #include "common.h"
 
-INCLUDE_ASM("src/game/tu_1C7E0", func_8001BBE0);
+INCLUDE_ASM("src/game/tu_1C7E0", sign);
 
 INCLUDE_ASM("src/game/tu_1C7E0", func_8001BBF4);
 
@@ -8,13 +8,13 @@ INCLUDE_ASM("src/game/tu_1C7E0", func_8001BCA8);
 
 INCLUDE_ASM("src/game/tu_1C7E0", func_8001BCC8);
 
-INCLUDE_ASM("src/game/tu_1C7E0", func_8001C000);
+INCLUDE_ASM("src/game/tu_1C7E0", atan2f);
 
 INCLUDE_ASM("src/game/tu_1C7E0", func_8001C164);
 
-INCLUDE_ASM("src/game/tu_1C7E0", func_8001C1A8);
+INCLUDE_ASM("src/game/tu_1C7E0", abs);
 
-INCLUDE_ASM("src/game/tu_1C7E0", func_8001C1BC);
+INCLUDE_ASM("src/game/tu_1C7E0", tanf);
 
 INCLUDE_ASM("src/game/tu_1C7E0", func_8001C1F4);
 

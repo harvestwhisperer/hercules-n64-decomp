@@ -21,8 +21,8 @@ libultra's `spsetpc` at a different position (see below).
 
 The same 16 functions load resource IDs that are 2 lower in both prototypes (e.g. `0x808` → `0x80A`),
 matching the two extra entries in the retail resource archive: `func_800099A8`, `func_8000CAC8`,
-`func_8000CBF8`, `func_8002736C`, `func_80035610`, `func_80037EA4`, `func_8003B684`,
-`func_8003C4CC`, `func_8005F0C4`, `func_800609C8`, `func_8007711C`, `func_8007A19C`,
+`func_8000CBF8`, `func_8002736C`, `Level_SetupEnvironment`, `func_80037EA4`, `func_8003B684`,
+`FrontEnd_Init`, `func_8005F0C4`, `actor_type_load`, `func_8007711C`, `func_8007A19C`,
 `func_8007A510`, `func_8007CE1C`, `func_8007DA5C`, `func_8007DBE4`.
 
 ## Data (p1999, p2000 → us)
@@ -58,8 +58,8 @@ carries `audio/p1999_extra` (nine further banks, 12.7 MB).
 These four account for the +0x130 `.text` growth of p2000. The +0x10 `.rodata` growth: the three
 flag-block functions each pool one extra float (`7600.0`, `D_p2000_80005124`, `D_p2000_800059FC`,
 `D_p2000_80006468`), and object alignment pads the rest (8 zero bytes before the unreferenced
-`DLHIND_*` strings at us `0x800063C0`). p2000-only data word `D_p2000_800B7950` (`6`) belongs to
-`func_80076550`.
+`DLHIND_*` strings at us `0x800063C0`). p2000's `func_80076550` reads the first word (`6`) of
+the pause-menu table `D_800B7810` directly; retail does not.
 
 ## Not a code difference
 
@@ -71,12 +71,12 @@ flag-block functions each pool one extra float (`7600.0`, `D_p2000_80005124`, `D
 Reproduce with `tools/version_map.py pal` (`research/version_map/us_pal.tsv`) and
 `tools/rsc.py diff us pal`.
 
-- PAL-only: `func_pal_8002A08C` (prints "This game is not designed / for use on this system.",
-  a region-lockout screen) and `func_pal_8002A0F8`. Both are appended to the end of `src/game/tu_27F10`
+- PAL-only: `RegionLockout_Draw` (prints "This game is not designed / for use on this system.",
+  a region-lockout screen) and `RegionCheck_State`. Both are appended to the end of `src/game/save`
   (no padding before the first; it is not 16-aligned), so PAL adds code to an existing TU.
-- Changed (22): boot path `func_80018850`, `func_800188EC`, `func_80018A34`, `func_80018ADC`;
-  `func_8000AA30`, `func_800269B8`, `func_800289F0`, `func_8003A580`, `func_8003A6F4`,
-  `func_8003B684`, `func_8005B134`, `func_800633E4`, `func_80063688`, `func_8006580C`,
+- Changed (22): boot path `boot`, `idle`, `prenmi_proc`, `mainproc`;
+  `func_8000AA30`, `func_800269B8`, `func_800289F0`, `FrontEnd_Update`, `func_8003A6F4`,
+  `func_8003B684`, `func_8005B134`, `func_800633E4`, `DisplayDialog`, `func_8006580C`,
   `func_8006F578`; a cluster `func_80076CC8`–`func_80079A88` (7 functions, mostly larger in PAL).
   Not yet characterized.
 - Immediates only (57): not yet characterized (resource IDs differ after the archive changes).

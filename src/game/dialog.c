@@ -1,0 +1,31 @@
+#include "common.h"
+
+INCLUDE_ASM("src/game/dialog", func_80063270);
+
+INCLUDE_ASM("src/game/dialog", func_800632EC);
+
+INCLUDE_ASM("src/game/dialog", func_8006334C);
+
+INCLUDE_ASM("src/game/dialog", func_800633E4);
+
+INCLUDE_ASM("src/game/dialog", ChainDialog);
+
+INCLUDE_ASM("src/game/dialog", DisplayDialog);
+
+INCLUDE_ASM("src/game/dialog", func_80063800);
+
+INCLUDE_ASM("src/game/dialog", func_8006396C);
+
+INCLUDE_ASM("src/game/dialog", func_80064DDC);
+
+INCLUDE_ASM("src/game/dialog", func_80065138);
+
+INCLUDE_ASM("src/game/dialog", func_80065268);
+
+INCLUDE_ASM("src/game/dialog", func_80065504);
+
+INCLUDE_ASM("src/game/dialog", func_80065604);
+
+INCLUDE_ASM("src/game/dialog", func_800657D0);
+
+INCLUDE_ASM("src/game/dialog", func_8006580C);

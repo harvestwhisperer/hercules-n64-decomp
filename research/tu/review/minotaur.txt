@@ -1,0 +1,14 @@
+# src/game/minotaur  us 47E30-4A0E0  12 functions
+# cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
+START | func_80047230 | 80047230 | 0x1E8 | - | - | mojo:1 | func_80048264 | tu_0A450 tu_17620 tu_3E260 | 7 | -
+no | func_80047418 | 80047418 | 0x1CC | - | func_80048264 | - | - | audio dialog random tu_304C0 tu_3E260 | 3 | DLMINO_ASTRLAIR || DLMINO_GIGALAIR || DLMINO_LABRINTH
+no | func_800475E4 | 800475E4 | 0x454 | - | func_80048094 func_80048264 | - | - | audio random sqrtf tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 0 | -
+no | func_80047A38 | 80047A38 | 0x3A0 | - | func_80048264 | - | - | audio random tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 0 | -
+no | func_80047DD8 | 80047DD8 | 0xF8 | - | func_80047ED0 func_80047FE0 | - | - | audio random | 0 | -
+open ro ALIGN us | func_80047ED0 | 80047ED0 | 0x110 | - | func_80048A4C | - | func_80047DD8 func_80048264 | random tu_0A450 tu_3E260 tu_7A8B0 | 1 | -
+open ro ok | func_80047FE0 | 80047FE0 | 0xB4 | - | func_80048A4C | - | func_80047DD8 func_80048264 | tu_0A450 tu_3E260 | 0 | -
+no | func_80048094 | 80048094 | 0x1D0 | - | func_80048264 | - | func_800475E4 | audio random tu_1C7E0 tu_26510 tu_3E260 | 0 | -
+no | func_80048264 | 80048264 | 0x7E8 | - | func_80047230 func_80047ED0 func_80047FE0 | tu_304C0:4 | func_80047418 func_800475E4 func_80047A38 func_80048094 func_80049168 | audio collision random tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 11 | -
+no | func_80048A4C | 80048A4C | 0x71C | - | - | tu_304C0:2 tu_56610:1 tu_66C50:1 tu_6BA50:2 tu_72FD0:2 | func_80047ED0 func_80047FE0 func_80049340 | audio random tu_304C0 tu_7A8B0 | 10 | -
+no | func_80049168 | 80049168 | 0x1D8 | - | func_80048264 | - | - | audio | 6 | -
+open ro ok | func_80049340 | 80049340 | 0x1A0 | - | func_80048A4C | - | - | audio random tu_3E260 tu_7A8B0 | 2 | -

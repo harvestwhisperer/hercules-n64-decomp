@@ -1,25 +1,25 @@
 # src/game/tu_3E260  us 3E260-42CF0  23 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
-START | func_8003D660 | 8003D660 | 0x58 | - | func_8003D700 func_8003F3F4 | - | - | tu_19450 | 2 | below 0x%x || above 0x%x
-no | func_8003D6B8 | 8003D6B8 | 0x48 | - | func_8003F8D4 | - | - | tu_1D580 tu_42CF0 | 0 | -
-open ro ALIGN us | func_8003D700 | 8003D700 | 0x1808 | - | func_8003F8D4 | tu_304C0:5 tu_4C350:1 tu_54760:1 tu_593F0:1 tu_5EF90:1 tu_66C50:2 tu_6BA50:3 tu_72FD0:2 | func_8003D660 func_8004200C | matrix mtxcatl tu_13540 tu_19450 tu_1B7A0 tu_1C7E0 tu_1D580 tu_1FCA0 tu_23C40 tu_26930 tu_304C0 tu_42CF0 | 19 | Too many shadows. Max %d\n
-no | func_8003EF08 | 8003EF08 | 0x4EC | - | - | tu_304C0:1 tu_4C350:2 | - | mtxcatl mtxutil scale translate tu_13540 tu_1B7A0 tu_1D580 tu_1FCA0 tu_23C40 tu_42CF0 tu_5E9E0 | 2 | -
-no | func_8003F3F4 | 8003F3F4 | 0x480 | - | - | tu_304C0:2 tu_4C350:1 | func_8003D660 | mtxcatl scale tu_13540 tu_1B7A0 tu_1D580 tu_23C40 tu_42CF0 | 2 | -
-no | func_8003F874 | 8003F874 | 0x10 | - | - | tu_0A450:2 tu_36210:1 tu_5EF90:2 tu_66C50:2 tu_6BA50:2 tu_72FD0:2 | - | - | 0 | -
-no | func_8003F884 | 8003F884 | 0x50 | - | func_8003F8D4 | tu_66C50:1 | - | tu_18AA0 tu_1D580 tu_42CF0 | 0 | -
-no | func_8003F8D4 | 8003F8D4 | 0x110 | - | - | tu_0A450:2 tu_304C0:2 tu_46700:2 tu_47630:1 tu_47E30:1 tu_4A0E0:1 tu_4C350:1 tu_525B0:1 tu_54760:1 tu_56610:1 tu_593F0:16 tu_5EF90:1 tu_66C50:2 tu_6BA50:3 tu_72FD0:2 tu_84A90:1 tu_85C10:1 | func_8003D6B8 func_8003D700 func_8003F884 | tu_0A450 tu_17620 tu_18AA0 tu_1B7A0 | 0 | -
-no | func_8003F9E4 | 8003F9E4 | 0xAC | - | - | tu_0A450:1 tu_304C0:1 tu_46700:2 tu_47630:2 tu_47E30:2 tu_4A0E0:2 tu_4C350:6 tu_525B0:2 tu_54760:1 tu_56610:10 tu_593F0:8 tu_63E70:1 tu_66C50:4 tu_6BA50:4 tu_72FD0:4 tu_84A90:2 tu_85C10:2 | - | tu_42CF0 | 2 | -
-open ro ok | func_8003FA90 | 8003FA90 | 0xD4 | - | - | tu_0A450:4 tu_304C0:4 tu_46700:2 tu_47630:2 tu_47E30:3 tu_4A0E0:3 tu_4C350:4 tu_525B0:3 tu_54760:2 tu_56610:6 tu_593F0:4 tu_63E70:1 tu_66C50:2 tu_6BA50:2 tu_72FD0:2 tu_84A90:3 tu_85C10:3 | - | tu_42CF0 | 2 | -
-no | func_8003FB64 | 8003FB64 | 0x9C | - | - | tu_6BA50:1 | - | tu_42CF0 | 0 | -
-open ro ok | func_8003FC00 | 8003FC00 | 0xD4 | - | - | tu_72FD0:1 | - | tu_42CF0 | 0 | -
-no | func_8003FCD4 | 8003FCD4 | 0xC4 | - | - | tu_0A450:5 tu_304C0:6 tu_46700:4 tu_47630:4 tu_47E30:9 tu_4A0E0:8 tu_4C350:14 tu_525B0:7 tu_54760:6 tu_56610:14 tu_593F0:24 tu_63E70:1 tu_66C50:8 tu_6BA50:9 tu_72FD0:6 tu_84A90:4 tu_85C10:3 | - | tu_1B7A0 tu_42CF0 | 0 | -
-no | func_8003FD98 | 8003FD98 | 0x9C | - | - | tu_46700:1 tu_47E30:1 tu_4A0E0:4 tu_4C350:1 tu_525B0:1 tu_54760:5 tu_66C50:4 tu_6BA50:4 tu_72FD0:3 tu_84A90:1 tu_85C10:3 | - | tu_1B7A0 tu_42CF0 | 0 | -
-no | func_8003FE34 | 8003FE34 | 0xA0 | - | - | tu_0A450:1 tu_304C0:4 tu_46700:1 tu_4C350:2 tu_525B0:3 tu_56610:3 tu_593F0:3 tu_63E70:1 tu_66C50:3 tu_6BA50:5 tu_72FD0:1 tu_84A90:1 | - | tu_1B7A0 tu_42CF0 | 0 | -
-no | func_8003FED4 | 8003FED4 | 0x80 | - | - | tu_0A450:1 | - | tu_1B7A0 tu_42CF0 | 0 | -
-no | func_8003FF54 | 8003FF54 | 0xC0 | - | - | tu_0A450:1 tu_47630:1 tu_66C50:3 tu_6BA50:3 tu_72FD0:3 | - | tu_1B7A0 tu_42CF0 | 0 | -
-no | func_80040014 | 80040014 | 0xC4 | - | - | tu_0A450:1 tu_66C50:1 tu_6BA50:1 tu_72FD0:1 | - | tu_1B7A0 tu_42CF0 | 0 | -
-no | func_800400D8 | 800400D8 | 0xAC | - | - | tu_54760:1 tu_66C50:2 tu_6BA50:2 tu_72FD0:1 | - | tu_1B7A0 tu_42CF0 | 0 | -
-no | func_80040184 | 80040184 | 0x103C | - | - | tu_1B7A0:2 | func_80042004 | tu_19450 tu_1B7A0 | 5 | BAD RSP COMMAND2
-open ro SHARED D_80002B00 | func_800411C0 | 800411C0 | 0xE44 | - | - | tu_1B7A0:2 | - | tu_19450 tu_1B7A0 | 9 | VTXLOAD num=%d from=%d\n || MDUV index=%d val=%d,%d\n || TRI %d,%d,%d\n || TLOD %d %d 0x%x\n || BAD RSP COMMAND3
+START | func_8003D660 | 8003D660 | 0x58 | - | ModelActor_Draw func_8003F3F4 | - | - | tu_19450 | 2 | below 0x%x || above 0x%x
+no | func_8003D6B8 | 8003D6B8 | 0x48 | - | func_8003F8D4 | - | - | ska tu_1D580 | 0 | -
+? ro ALIGN us | ModelActor_Draw | 8003D700 | 0x1808 | - | func_8003F8D4 | ares:1 mojo:1 npc:1 tu_304C0:5 tu_54760:1 tu_66C50:2 tu_6BA50:3 tu_72FD0:2 | func_8003D660 func_8004200C | matrix mtxcatl resource ska tu_13540 tu_19450 tu_1C7E0 tu_1D580 tu_1FCA0 tu_23C40 tu_304C0 vecmath | 19 | Too many shadows. Max %d\n
+no | func_8003EF08 | 8003EF08 | 0x4EC | - | - | ares:2 tu_304C0:1 | - | mtxcatl mtxutil resource scale ska translate tu_13540 tu_1D580 tu_1FCA0 tu_23C40 tu_5E9E0 | 2 | -
+no | func_8003F3F4 | 8003F3F4 | 0x480 | - | - | ares:1 tu_304C0:2 | func_8003D660 | mtxcatl resource scale ska tu_13540 tu_1D580 tu_23C40 | 2 | -
+no | func_8003F874 | 8003F874 | 0x10 | - | - | level:1 mojo:2 tu_0A450:2 tu_66C50:2 tu_6BA50:2 tu_72FD0:2 | - | - | 0 | -
+no | func_8003F884 | 8003F884 | 0x50 | - | func_8003F8D4 | tu_66C50:1 | - | ska tu_18AA0 tu_1D580 | 0 | -
+no | func_8003F8D4 | 8003F8D4 | 0x110 | - | - | ares:1 braxis:1 minotaur:1 mojo:1 npc:16 tu_0A450:2 tu_304C0:2 tu_46700:2 tu_4A0E0:1 tu_525B0:1 tu_54760:1 tu_56610:1 tu_66C50:2 tu_6BA50:3 tu_72FD0:2 tu_84A90:1 tu_85C10:1 | ModelActor_Draw func_8003D6B8 func_8003F884 | resource tu_0A450 tu_17620 tu_18AA0 | 0 | -
+no | func_8003F9E4 | 8003F9E4 | 0xAC | - | - | ares:6 braxis:2 dialog:1 minotaur:2 npc:8 tu_0A450:1 tu_304C0:1 tu_46700:2 tu_4A0E0:2 tu_525B0:2 tu_54760:1 tu_56610:10 tu_66C50:4 tu_6BA50:4 tu_72FD0:4 tu_84A90:2 tu_85C10:2 | - | ska | 2 | -
+open ro ok | func_8003FA90 | 8003FA90 | 0xD4 | - | - | ares:4 braxis:2 dialog:1 minotaur:3 npc:4 tu_0A450:4 tu_304C0:4 tu_46700:2 tu_4A0E0:3 tu_525B0:3 tu_54760:2 tu_56610:6 tu_66C50:2 tu_6BA50:2 tu_72FD0:2 tu_84A90:3 tu_85C10:3 | - | ska | 2 | -
+no | func_8003FB64 | 8003FB64 | 0x9C | - | - | tu_6BA50:1 | - | ska | 0 | -
+open ro ok | func_8003FC00 | 8003FC00 | 0xD4 | - | - | tu_72FD0:1 | - | ska | 0 | -
+no | func_8003FCD4 | 8003FCD4 | 0xC4 | - | - | ares:14 braxis:4 dialog:1 minotaur:9 npc:24 tu_0A450:5 tu_304C0:6 tu_46700:4 tu_4A0E0:8 tu_525B0:7 tu_54760:6 tu_56610:14 tu_66C50:8 tu_6BA50:9 tu_72FD0:6 tu_84A90:4 tu_85C10:3 | - | resource ska | 0 | -
+no | func_8003FD98 | 8003FD98 | 0x9C | - | - | ares:1 minotaur:1 tu_46700:1 tu_4A0E0:4 tu_525B0:1 tu_54760:5 tu_66C50:4 tu_6BA50:4 tu_72FD0:3 tu_84A90:1 tu_85C10:3 | - | resource ska | 0 | -
+no | func_8003FE34 | 8003FE34 | 0xA0 | - | - | ares:2 dialog:1 npc:3 tu_0A450:1 tu_304C0:4 tu_46700:1 tu_525B0:3 tu_56610:3 tu_66C50:3 tu_6BA50:5 tu_72FD0:1 tu_84A90:1 | - | resource ska | 0 | -
+no | func_8003FED4 | 8003FED4 | 0x80 | - | - | tu_0A450:1 | - | resource ska | 0 | -
+no | func_8003FF54 | 8003FF54 | 0xC0 | - | - | braxis:1 tu_0A450:1 tu_66C50:3 tu_6BA50:3 tu_72FD0:3 | - | resource ska | 0 | -
+no | func_80040014 | 80040014 | 0xC4 | - | - | tu_0A450:1 tu_66C50:1 tu_6BA50:1 tu_72FD0:1 | - | resource ska | 0 | -
+no | func_800400D8 | 800400D8 | 0xAC | - | - | tu_54760:1 tu_66C50:2 tu_6BA50:2 tu_72FD0:1 | - | resource ska | 0 | -
+no | func_80040184 | 80040184 | 0x103C | - | - | resource:2 | func_80042004 | resource tu_19450 | 5 | BAD RSP COMMAND2
+open ro SHARED D_80002B00 | func_800411C0 | 800411C0 | 0xE44 | - | - | resource:2 | - | resource tu_19450 | 9 | VTXLOAD num=%d from=%d\n || MDUV index=%d val=%d,%d\n || TRI %d,%d,%d\n || TLOD %d %d 0x%x\n || BAD RSP COMMAND3
 no | func_80042004 | 80042004 | 0x8 | - | func_80040184 | - | - | - | 0 | -
-no | func_8004200C | 8004200C | 0xE4 | - | func_8003D700 | - | - | tu_26930 | 0 | -
+no | func_8004200C | 8004200C | 0xE4 | - | ModelActor_Draw | - | - | vecmath | 0 | -

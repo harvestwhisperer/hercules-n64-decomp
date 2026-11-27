@@ -4,10 +4,13 @@
     atlas.py gen                     regenerate config/<ver>/symbol_addrs.txt for every version
     atlas.py lint                    consistency checks across atlas/, src/, config/
     atlas.py show <name|0xADDR>      print atlas rows matching a name or address (any version)
-    atlas.py rename OLD NEW "why"    rename in symbols.csv, journal it, rewrite src/include/docs
+    atlas.py rename OLD NEW "why" [--tentative]
+                                     rename in symbols.csv, journal it, rewrite src/include/docs
+    atlas.py rename --map FILE       same for many: TSV lines `old new status why` (status named|tentative|lib)
     atlas.py reconcile               re-apply every journaled rename to the tree (idempotent)
     atlas.py tus [--fix]             check tus.csv .text ranges against every splat config (--fix fills blanks)
-    atlas.py tu-rename OLD NEW       rename a TU id (= its source path) everywhere; or: tu-rename --map FILE
+    atlas.py tu-rename OLD NEW "why" rename a TU id (= its source path) everywhere, journaled;
+                                     or: tu-rename --map FILE (TSV lines `old new why`)
 
 See atlas/README.md for the protocol.
 """
@@ -29,13 +32,13 @@ HEADERS = ATLAS / "include"
 VERSIONS = ["us", "p1999", "p2000", "pal"]
 SYM_FIELDS = ["name", "kind", *VERSIONS, "size", "tu", "status", "notes"]
 KINDS = {"func", "data", "rodata", "bss", "const"}
-STATUSES = {"lib", "named", "auto"}
+STATUSES = {"lib", "named", "tentative", "auto"}
 REN_FIELDS = ["date", "old", "new", "reason"]
 TU_FIELDS = ["tu", "category", *VERSIONS, "status", "notes"]
 CODE_TYPES = {"asm", "c", "hasm", "textbin"}
 
 # Trees that rename/reconcile rewrite. asm/ and build/ are regenerated, never edited.
-REWRITE_DIRS = ["src", "lib", "atlas/include", "include", "docs", "research"]
+REWRITE_DIRS = ["src", "lib", "boot", "atlas/include", "include", "docs", "research"]
 REWRITE_EXT = {".c", ".h", ".inc", ".md", ".txt", ".s"}
 
 WORD = r"(?<![A-Za-z0-9_]){}(?![A-Za-z0-9_])"
@@ -209,28 +212,42 @@ def rewrite_tree(pairs: list[tuple[str, str]]) -> int:
     return changed
 
 
-def cmd_rename(old: str, new: str, reason: str) -> int:
-    if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", new):
-        print(f"bad new name {new!r}")
-        return 1
-    rows = read_csv(SYMBOLS, SYM_FIELDS)
-    if any(r["name"] == new for r in rows):
-        print(f"{new} already exists in symbols.csv; merge by hand")
-        return 1
-    hit = [r for r in rows if r["name"] == old]
-    if not hit:
-        print(f"{old} not in symbols.csv")
-        return 1
-    hit[0]["name"] = new
-    if hit[0]["status"] == "auto":
-        hit[0]["status"] = "named"
-    write_csv(SYMBOLS, SYM_FIELDS, sorted(rows, key=sort_key))
+def journal(items: list[tuple[str, str, str]]) -> None:
     log = read_csv(RENAMES, REN_FIELDS)
-    log.append({"date": datetime.date.today().isoformat(), "old": old, "new": new, "reason": reason})
+    today = datetime.date.today().isoformat()
+    log.extend({"date": today, "old": o, "new": n, "reason": why} for o, n, why in items)
     write_csv(RENAMES, REN_FIELDS, log)
-    n = rewrite_tree([(old, new)])
+
+
+def cmd_rename(items: list[tuple[str, str, str, str]]) -> int:
+    """items: (old, new, status, why). status '' keeps lib/named/tentative and turns auto into named."""
+    rows = read_csv(SYMBOLS, SYM_FIELDS)
+    by_name = {r["name"]: r for r in rows}
+    for old, new, status, _ in items:
+        if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", new):
+            print(f"bad new name {new!r}")
+            return 1
+        if new in by_name:
+            print(f"{new} already exists in symbols.csv; merge by hand")
+            return 1
+        if old not in by_name:
+            print(f"{old} not in symbols.csv")
+            return 1
+        if status and status not in STATUSES - {"auto"}:
+            print(f"bad status {status!r}")
+            return 1
+        r = by_name.pop(old)
+        r["name"] = new
+        by_name[new] = r
+        if status:
+            r["status"] = status
+        elif r["status"] == "auto":
+            r["status"] = "named"
+    write_csv(SYMBOLS, SYM_FIELDS, sorted(rows, key=sort_key))
+    journal([(o, n, why) for o, n, _, why in items])
+    n = rewrite_tree([(o, nw) for o, nw, _, _ in items])
     cmd_gen()
-    print(f"renamed {old} -> {new}; rewrote {n} file(s)")
+    print(f"renamed {len(items)} symbol(s); rewrote {n} file(s)")
     return 0
 
 
@@ -301,9 +318,11 @@ def cmd_tus(fix: bool) -> int:
 TU_PATH = r"(?<![\w/.]){}(?![\w/])"
 
 
-def cmd_tu_rename(pairs: list[tuple[str, str]]) -> int:
-    """Rename TU ids in tus.csv, the atlas tu column, every splat config, TU specs and docs.
-    A TU id is its source path without extension, so existing source files are moved too."""
+def cmd_tu_rename(items: list[tuple[str, str, str]]) -> int:
+    """Rename TU ids in tus.csv, the atlas tu column, every splat config, TU specs and docs, and
+    journal them. A TU id is its source path without extension, so existing source files are
+    moved and path references in src/, lib/, docs/ and research/ (INCLUDE_ASM folders) rewritten."""
+    pairs = [(o, n) for o, n, _ in items]
     tus = read_csv(TUS, TU_FIELDS)
     have = {r["tu"] for r in tus}
     for old, new in pairs:
@@ -349,6 +368,8 @@ def cmd_tu_rename(pairs: list[tuple[str, str]]) -> int:
                 (ROOT / f"{new}{ext}").parent.mkdir(parents=True, exist_ok=True)
                 src.rename(ROOT / f"{new}{ext}")
                 moved += 1
+    changed += rewrite_tree([(o, n) for o, n in pairs if "/" in o])
+    journal(items)
     print(f"tu-rename: {len(pairs)} TU(s); {changed} file(s) rewritten, {moved} source file(s) moved")
     return 0
 
@@ -364,17 +385,28 @@ def main(argv: list[str]) -> int:
         return cmd_lint()
     if cmd == "show" and len(argv) == 3:
         return cmd_show(argv[2])
-    if cmd == "rename" and len(argv) == 5:
-        return cmd_rename(argv[2], argv[3], argv[4])
+    if cmd == "rename" and len(argv) == 4 and argv[2] == "--map":
+        items = []
+        for ln in Path(argv[3]).read_text().splitlines():
+            if ln.strip() and not ln.startswith("#"):
+                old, new, status, why = ln.split("\t", 3)
+                items.append((old, new, status, why))
+        return cmd_rename(items)
+    if cmd == "rename" and len(argv) in (5, 6) and argv[5:] in ([], ["--tentative"]):
+        return cmd_rename([(argv[2], argv[3], "tentative" if argv[5:] else "", argv[4])])
     if cmd == "reconcile":
         return cmd_reconcile()
     if cmd == "tus":
         return cmd_tus("--fix" in argv)
     if cmd == "tu-rename" and len(argv) == 4 and argv[2] == "--map":
-        pairs = [tuple(ln.split("\t")[:2]) for ln in Path(argv[3]).read_text().splitlines() if ln.strip()]
-        return cmd_tu_rename(pairs)
-    if cmd == "tu-rename" and len(argv) == 4:
-        return cmd_tu_rename([(argv[2], argv[3])])
+        items = [tuple(ln.split("\t", 2)) for ln in Path(argv[3]).read_text().splitlines()
+                 if ln.strip() and not ln.startswith("#")]
+        if any(len(i) != 3 for i in items):
+            print("tu-rename --map: lines are `old<TAB>new<TAB>why`")
+            return 2
+        return cmd_tu_rename(items)
+    if cmd == "tu-rename" and len(argv) == 5:
+        return cmd_tu_rename([(argv[2], argv[3], argv[4])])
     print(__doc__)
     return 2
 

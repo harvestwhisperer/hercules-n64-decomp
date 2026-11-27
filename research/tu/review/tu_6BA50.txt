@@ -1,26 +1,26 @@
 # src/game/tu_6BA50  us 6BA50-72FD0  24 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
-START | func_8006AE50 | 8006AE50 | 0x70 | - | - | tu_36210:4 | - | tu_1B7A0 tu_3E260 | 0 | -
-open ro ok | func_8006AEC0 | 8006AEC0 | 0x5A0 | - | - | tu_0A450:2 | - | tu_1B7A0 tu_1FCA0 tu_3E260 | 0 | -
-open ro ok | func_8006B460 | 8006B460 | 0x190 | - | - | tu_36210:4 | func_8006B780 | tu_17620 tu_3E260 tu_66480 | 4 | -
+START | func_8006AE50 | 8006AE50 | 0x70 | - | - | level:4 | - | resource tu_3E260 | 0 | -
+open ro ok | func_8006AEC0 | 8006AEC0 | 0x5A0 | - | - | tu_0A450:2 | - | resource tu_1FCA0 tu_3E260 | 0 | -
+open ro ok | func_8006B460 | 8006B460 | 0x190 | - | - | level:4 | func_8006B780 | tu_17620 tu_3E260 tu_66480 | 4 | -
 open ro ALIGN us | func_8006B5F0 | 8006B5F0 | 0x190 | - | - | tu_0A450:1 | func_8006B780 | tu_17620 tu_3E260 tu_66480 | 4 | -
-open ro ALIGN us | func_8006B780 | 8006B780 | 0x104 | - | func_8006B460 func_8006B5F0 | - | - | tu_0A450 tu_2E080 tu_304C0 tu_3E260 | 1 | -
+open ro ALIGN us | func_8006B780 | 8006B780 | 0x104 | - | func_8006B460 func_8006B5F0 | - | - | collision tu_0A450 tu_304C0 tu_3E260 | 1 | -
 no | func_8006B884 | 8006B884 | 0x168 | - | - | tu_0A450:1 | func_8006DAAC func_8007193C | tu_17620 tu_3E260 | 4 | -
 no | func_8006B9EC | 8006B9EC | 0x158 | - | - | tu_0A450:1 | func_8006DAAC func_8007193C | tu_17620 tu_3E260 | 4 | -
-no | func_8006BB44 | 8006BB44 | 0x244 | - | func_8006DAAC | - | - | random tu_0A450 tu_18AA0 tu_1B7A0 tu_24270 tu_2ABE0 tu_304C0 tu_3E260 | 2 | -
-no | func_8006BD88 | 8006BD88 | 0xA0C | - | func_8006DAAC | - | - | random tu_1C7E0 tu_24270 tu_26130 tu_26510 tu_3E260 | 44 | -
+no | func_8006BB44 | 8006BB44 | 0x244 | - | func_8006DAAC | - | - | audio camera random resource tu_0A450 tu_18AA0 tu_304C0 tu_3E260 | 2 | -
+no | func_8006BD88 | 8006BD88 | 0xA0C | - | func_8006DAAC | - | - | audio random tu_1C7E0 tu_26130 tu_26510 tu_3E260 | 44 | -
 no | func_8006C794 | 8006C794 | 0xD4 | - | func_8006DAAC | - | - | tu_304C0 tu_3E260 | 2 | -
-no | func_8006C868 | 8006C868 | 0x440 | - | func_8006CCA8 | - | - | random tu_0A450 tu_18AA0 tu_24270 tu_304C0 tu_3E260 | 0 | -
-no | func_8006CCA8 | 8006CCA8 | 0xC60 | - | func_8006DAAC | tu_0A450:1 | func_8006C868 | random tu_0A450 tu_18AA0 tu_1C7E0 tu_24270 tu_26510 tu_2ABE0 tu_304C0 tu_3E260 | 5 | -
-no | func_8006D908 | 8006D908 | 0x1A4 | - | func_8006DAAC | tu_0A450:1 | - | tu_24270 tu_3E260 | 4 | -
-no | func_8006DAAC | 8006DAAC | 0x1874 | - | func_8006B884 func_8006B9EC func_80071720 | tu_0A450:2 tu_77150:1 | func_8006BB44 func_8006BD88 func_8006C794 func_8006CCA8 func_8006D908 func_8006F320 func_8006F578 func_80070848 func_800720E8 | random sqrtf tu_0A450 tu_19450 tu_1C7E0 tu_1F3B0 tu_24080 tu_24270 tu_26130 tu_26510 tu_2ABE0 tu_2E080 tu_304C0 tu_3E260 tu_63E70 tu_66480 tu_7A8B0 | 24 | DLOBJ_%s_%d
-no | func_8006F320 | 8006F320 | 0x258 | - | func_8006DAAC | - | func_80071720 | tu_19450 tu_2ABE0 tu_304C0 | 1 | Camera index: %d referes to invalid path.\n
-no | func_8006F578 | 8006F578 | 0xEAC | - | func_8006DAAC | - | func_8007155C | random tu_18AA0 tu_24270 tu_304C0 tu_47E30 tu_4A0E0 tu_4C350 tu_525B0 tu_54760 tu_56610 tu_593F0 tu_7A8B0 tu_84A90 tu_85C10 | 20 | -
-no | func_80070424 | 80070424 | 0x178 | - | func_8007059C | - | - | random tu_0A450 tu_17620 tu_18AA0 tu_26510 tu_2E080 tu_3E260 | 1 | -
-no | func_8007059C | 8007059C | 0x2AC | - | func_80070848 | - | func_80070424 | tu_17620 tu_1C7E0 tu_24270 tu_272F0 tu_7A8B0 | 0 | -
-no | func_80070848 | 80070848 | 0xD14 | - | func_8006DAAC | - | func_8007059C | tu_24270 tu_26510 tu_304C0 tu_3E260 tu_47E30 tu_4A0E0 tu_4C350 tu_525B0 tu_54760 tu_56610 tu_593F0 tu_7A8B0 tu_84A90 tu_85C10 | 2 | -
+no | func_8006C868 | 8006C868 | 0x440 | - | func_8006CCA8 | - | - | audio random tu_0A450 tu_18AA0 tu_304C0 tu_3E260 | 0 | -
+no | func_8006CCA8 | 8006CCA8 | 0xC60 | - | func_8006DAAC | tu_0A450:1 | func_8006C868 | audio camera random tu_0A450 tu_18AA0 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 5 | -
+no | func_8006D908 | 8006D908 | 0x1A4 | - | func_8006DAAC | tu_0A450:1 | - | audio tu_3E260 | 4 | -
+no | func_8006DAAC | 8006DAAC | 0x1874 | - | func_8006B884 func_8006B9EC func_80071720 | pause:1 tu_0A450:2 | func_8006BB44 func_8006BD88 func_8006C794 func_8006CCA8 func_8006D908 func_8006F320 func_8006F578 func_80070848 func_800720E8 | audio camera collision dialog random sprintf sqrtf string tu_0A450 tu_19450 tu_1C7E0 tu_26130 tu_26510 tu_304C0 tu_3E260 tu_66480 tu_7A8B0 | 24 | DLOBJ_%s_%d
+no | func_8006F320 | 8006F320 | 0x258 | - | func_8006DAAC | - | func_80071720 | camera tu_19450 tu_304C0 | 1 | Camera index: %d referes to invalid path.\n
+no | func_8006F578 | 8006F578 | 0xEAC | - | func_8006DAAC | - | func_8007155C | ares audio minotaur npc random tu_18AA0 tu_304C0 tu_4A0E0 tu_525B0 tu_54760 tu_56610 tu_7A8B0 tu_84A90 tu_85C10 | 20 | -
+no | func_80070424 | 80070424 | 0x178 | - | func_8007059C | - | - | collision random tu_0A450 tu_17620 tu_18AA0 tu_26510 tu_3E260 | 1 | -
+no | func_8007059C | 8007059C | 0x2AC | - | func_80070848 | - | func_80070424 | audio tu_17620 tu_1C7E0 tu_272F0 tu_7A8B0 | 0 | -
+no | func_80070848 | 80070848 | 0xD14 | - | func_8006DAAC | - | func_8007059C | ares audio minotaur npc tu_26510 tu_304C0 tu_3E260 tu_4A0E0 tu_525B0 tu_54760 tu_56610 tu_7A8B0 tu_84A90 tu_85C10 | 2 | -
 no | func_8007155C | 8007155C | 0x128 | - | func_8006F578 | tu_0A450:1 tu_56610:1 tu_7A8B0:1 | - | random tu_304C0 tu_3E260 | 0 | -
-no | func_80071684 | 80071684 | 0x9C | - | - | tu_0A450:1 | - | tu_2E080 tu_3E260 tu_66480 | 0 | -
-no | func_80071720 | 80071720 | 0x21C | - | func_8006F320 func_8007193C | tu_0A450:4 | func_8006DAAC func_800720E8 | sqrtf tu_0A450 tu_1C7E0 tu_26510 tu_2ABE0 tu_2E080 tu_304C0 tu_3E260 | 1 | -
+no | func_80071684 | 80071684 | 0x9C | - | - | tu_0A450:1 | - | collision tu_3E260 tu_66480 | 0 | -
+no | func_80071720 | 80071720 | 0x21C | - | func_8006F320 func_8007193C | tu_0A450:4 | func_8006DAAC func_800720E8 | camera collision sqrtf tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 1 | -
 no | func_8007193C | 8007193C | 0x7AC | - | func_8006B884 func_8006B9EC | - | func_80071720 | - | 39 | -
-no | func_800720E8 | 800720E8 | 0x2E8 | - | func_8006DAAC func_80071720 | - | - | random tu_24270 | 17 | -
+no | func_800720E8 | 800720E8 | 0x2E8 | - | func_8006DAAC func_80071720 | - | - | audio random | 17 | -

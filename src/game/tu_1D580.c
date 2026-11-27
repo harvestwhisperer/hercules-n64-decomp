@@ -1,14 +1,14 @@
 #include "common.h"
 
-INCLUDE_ASM("src/game/tu_1D580", func_8001C980);
+INCLUDE_ASM("src/game/tu_1D580", free);
 
 INCLUDE_ASM("src/game/tu_1D580", func_8001C9E4);
 
 INCLUDE_ASM("src/game/tu_1D580", func_8001CA34);
 
-INCLUDE_ASM("src/game/tu_1D580", func_8001CA90);
+INCLUDE_ASM("src/game/tu_1D580", calloc);
 
-INCLUDE_ASM("src/game/tu_1D580", func_8001CB14);
+INCLUDE_ASM("src/game/tu_1D580", malloc);
 
 INCLUDE_ASM("src/game/tu_1D580", func_8001CB74);
 

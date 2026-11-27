@@ -1,14 +1,14 @@
 # src/game/tu_1D580  us 1D580-1DB90  12 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
-START | func_8001C980 | 8001C980 | 0x64 | - | func_8001CD9C func_8001CE8C | tu_0A450:2 tu_1B7A0:4 tu_1DB90:1 tu_3E260:2 tu_42CF0:1 tu_77150:3 tu_7A8B0:2 zutil:1 | func_8001CE24 | - | 0 | -
+START | free | 8001C980 | 0x64 | - | func_8001CD9C func_8001CE8C | pause:3 resource:4 ska:1 tu_0A450:2 tu_1DB90:1 tu_3E260:2 tu_7A8B0:2 zutil:1 | func_8001CE24 | - | 0 | -
 no | func_8001C9E4 | 8001C9E4 | 0x50 | - | - | - | - | - | 0 | -
 no | func_8001CA34 | 8001CA34 | 0x5C | - | - | tu_7A8B0:1 | - | - | 0 | -
-open ro ok | func_8001CA90 | 8001CA90 | 0x84 | - | - | zutil:1 | func_8001CB74 | tu_19450 tu_1F3B0 | 2 | unaligned calloc !!! || zero calloc !!!
-no | func_8001CB14 | 8001CB14 | 0x60 | - | - | memory:1 tu_0A450:2 tu_1B7A0:4 tu_1DB90:2 tu_3E260:4 tu_42CF0:1 tu_77150:1 tu_7A8B0:4 | func_8001CB74 | tu_19450 | 2 | unaligned malloc !!! || zero malloc !!!
-no | func_8001CB74 | 8001CB74 | 0x12C | - | func_8001CA90 func_8001CB14 | - | func_8001CCA0 | tu_19450 | 1 | OUT OF MEMORY !!!
+? ro ok | calloc | 8001CA90 | 0x84 | - | - | zutil:1 | func_8001CB74 | string tu_19450 | 2 | unaligned calloc !!! || zero calloc !!!
+? ro ALIGN us | malloc | 8001CB14 | 0x60 | - | - | memory:1 pause:1 resource:4 ska:1 tu_0A450:2 tu_1DB90:2 tu_3E260:4 tu_7A8B0:4 | func_8001CB74 | tu_19450 | 2 | unaligned malloc !!! || zero malloc !!!
+no | func_8001CB74 | 8001CB74 | 0x12C | - | calloc malloc | - | func_8001CCA0 | tu_19450 | 1 | OUT OF MEMORY !!!
 open ro ALIGN us | func_8001CCA0 | 8001CCA0 | 0x80 | - | func_8001CB74 | - | func_8001CD20 | - | 0 | -
 open ro ALIGN us | func_8001CD20 | 8001CD20 | 0x7C | - | func_8001CCA0 | - | - | - | 0 | -
-no | func_8001CD9C | 8001CD9C | 0x88 | - | - | tu_1B7A0:1 | func_8001C980 | - | 0 | -
-no | func_8001CE24 | 8001CE24 | 0x68 | - | func_8001C980 | - | - | - | 0 | -
-no | func_8001CE8C | 8001CE8C | 0x94 | - | - | tu_1B7A0:2 | func_8001C980 | tu_19450 | 1 | OLD LENGTH TOO SMALL
+no | func_8001CD9C | 8001CD9C | 0x88 | - | - | resource:1 | free | - | 0 | -
+no | func_8001CE24 | 8001CE24 | 0x68 | - | free | - | - | - | 0 | -
+no | func_8001CE8C | 8001CE8C | 0x94 | - | - | resource:2 | free | tu_19450 | 1 | OLD LENGTH TOO SMALL
 open ro ok | func_8001CF20 | 8001CF20 | 0x70 | - | - | - | - | - | 0 | -

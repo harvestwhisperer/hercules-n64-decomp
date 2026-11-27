@@ -1,5 +1,5 @@
 # src/game/tu_66480  us 66480-66C50  3 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
-START | func_80065880 | 80065880 | 0x518 | - | - | tu_66C50:1 tu_6BA50:2 tu_72FD0:1 | - | tu_1F3B0 tu_304C0 tu_63E70 | 0 | -
-no | func_80065D98 | 80065D98 | 0xD4 | - | - | tu_36210:4 tu_4A0E0:1 tu_4C350:1 tu_593F0:12 tu_5EF90:1 tu_66C50:2 tu_6BA50:2 tu_72FD0:2 | - | tu_1F3B0 | 1 | -
+START | func_80065880 | 80065880 | 0x518 | - | - | tu_66C50:1 tu_6BA50:2 tu_72FD0:1 | - | dialog string tu_304C0 | 0 | -
+no | func_80065D98 | 80065D98 | 0xD4 | - | - | ares:1 level:4 mojo:1 npc:12 tu_4A0E0:1 tu_66C50:2 tu_6BA50:2 tu_72FD0:2 | - | string | 1 | -
 no | func_80065E6C | 80065E6C | 0x1E4 | - | - | tu_0A450:1 | - | - | 0 | -

@@ -1,28 +1,28 @@
 # src/game/tu_1FCA0  us 1FCA0-23C40  26 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
-START | func_8001F0A0 | 8001F0A0 | 0xE8 | - | - | tu_0A450:1 tu_19450:1 tu_272F0:1 tu_27F10:12 tu_36210:1 tu_63E70:1 tu_77150:3 | func_8001F304 | tu_19450 | 1 | Bad fontid:%d\n
-no | func_8001F188 | 8001F188 | 0x4C | - | - | tu_0A450:1 tu_19450:1 tu_27F10:1 tu_36210:2 tu_63E70:1 | - | - | 0 | -
-no | func_8001F1D4 | 8001F1D4 | 0x48 | - | func_8001F21C func_8001F254 func_8001F28C func_80020FD0 func_80021B0C | tu_13540:8 tu_27F10:11 tu_36210:2 tu_3E260:2 tu_63E70:1 | - | - | 0 | -
-no | func_8001F21C | 8001F21C | 0x38 | - | - | tu_27F10:2 tu_77150:1 | func_8001F1D4 | - | 0 | -
-no | func_8001F254 | 8001F254 | 0x38 | - | - | tu_27750:1 | func_8001F1D4 | - | 0 | -
-no | func_8001F28C | 8001F28C | 0x38 | - | func_8001FB88 | tu_0A450:1 tu_19450:1 tu_77150:2 | func_8001F1D4 | - | 0 | -
-no | func_8001F2C4 | 8001F2C4 | 0x40 | - | func_8001F374 | tu_36210:1 tu_63E70:2 | - | - | 0 | -
-no | func_8001F304 | 8001F304 | 0x70 | - | func_8001F0A0 | - | - | - | 0 | -
-no | func_8001F374 | 8001F374 | 0x70 | - | - | tu_0A450:1 tu_27F10:12 tu_77150:3 | func_8001F2C4 | - | 0 | -
-no | func_8001F3E4 | 8001F3E4 | 0x18 | - | - | tu_0A450:1 tu_19450:1 tu_27F10:12 tu_36210:2 tu_63E70:1 tu_77150:3 | - | - | 0 | -
-no | func_8001F3FC | 8001F3FC | 0x3F4 | - | - | data:D_800B439C:1 data:D_800B43AC:1 data:D_800B43D8:1 | - | tu_17620 tu_23C40 | 0 | -
-open ro ok | func_8001F7F0 | 8001F7F0 | 0xCC | - | - | tu_0A450:1 tu_27F10:1 | - | - | 0 | -
-no | func_8001F8BC | 8001F8BC | 0x2CC | - | - | tu_27F10:1 | - | tu_17620 tu_1B7A0 tu_23C40 | 0 | -
-no | func_8001FB88 | 8001FB88 | 0x380 | - | - | tu_27750:1 | func_8001F28C | tu_17620 tu_1B7A0 tu_23C40 | 0 | -
-no | func_8001FF08 | 8001FF08 | 0x6C0 | - | - | tu_27750:3 | - | tu_17620 tu_1B7A0 tu_1C7E0 tu_23C40 | 0 | -
-no | func_800205C8 | 800205C8 | 0x28 | - | - | tu_0A450:1 tu_27F10:1 tu_36210:3 tu_77150:3 | - | - | 0 | -
-open ro ok | func_800205F0 | 800205F0 | 0x48 | - | - | tu_0A450:2 tu_63E70:2 tu_6BA50:1 tu_72FD0:1 tu_77150:3 | - | - | 0 | -
-no | func_80020638 | 80020638 | 0x48 | - | - | tu_36210:1 | - | - | 0 | -
+START | Text_SetFont | 8001F0A0 | 0xE8 | - | - | dialog:1 level:1 pause:3 save:12 tu_0A450:1 tu_19450:1 tu_272F0:1 | func_8001F304 | tu_19450 | 1 | Bad fontid:%d\n
+? ro ok | Text_Puts | 8001F188 | 0x4C | - | - | dialog:1 level:2 save:1 tu_0A450:1 tu_19450:1 | - | - | 0 | -
+no | func_8001F1D4 | 8001F1D4 | 0x48 | - | func_8001F21C func_8001F254 func_8001F28C func_80020FD0 func_80021B0C | dialog:1 level:2 save:11 tu_13540:8 tu_3E260:2 | - | - | 0 | -
+no | func_8001F21C | 8001F21C | 0x38 | - | - | pause:1 save:2 | func_8001F1D4 | - | 0 | -
+no | func_8001F254 | 8001F254 | 0x38 | - | - | fade:1 | func_8001F1D4 | - | 0 | -
+no | func_8001F28C | 8001F28C | 0x38 | - | func_8001FB88 | pause:2 tu_0A450:1 tu_19450:1 | func_8001F1D4 | - | 0 | -
+no | func_8001F2C4 | 8001F2C4 | 0x40 | - | Text_PutsCentered | dialog:2 level:1 | - | - | 0 | -
+no | func_8001F304 | 8001F304 | 0x70 | - | Text_SetFont | - | - | - | 0 | -
+? ro ok | Text_PutsCentered | 8001F374 | 0x70 | - | - | pause:3 save:12 tu_0A450:1 | func_8001F2C4 | - | 0 | -
+no | func_8001F3E4 | 8001F3E4 | 0x18 | - | - | dialog:1 level:2 pause:3 save:12 tu_0A450:1 tu_19450:1 | - | - | 0 | -
+no | func_8001F3FC | 8001F3FC | 0x3F4 | - | - | data:D_800B439C:1 data:D_800B43AC:1 data:gTextCharFunc:1 | - | tu_17620 tu_23C40 | 0 | -
+? ro ok | Text_PutInt | 8001F7F0 | 0xCC | - | - | save:1 tu_0A450:1 | - | - | 0 | -
+no | func_8001F8BC | 8001F8BC | 0x2CC | - | - | save:1 | - | resource tu_17620 tu_23C40 | 0 | -
+no | func_8001FB88 | 8001FB88 | 0x380 | - | - | fade:1 | func_8001F28C | resource tu_17620 tu_23C40 | 0 | -
+no | func_8001FF08 | 8001FF08 | 0x6C0 | - | - | fade:3 | - | resource tu_17620 tu_1C7E0 tu_23C40 | 0 | -
+no | func_800205C8 | 800205C8 | 0x28 | - | - | level:3 pause:3 save:1 tu_0A450:1 | - | - | 0 | -
+open ro ok | func_800205F0 | 800205F0 | 0x48 | - | - | dialog:2 pause:3 tu_0A450:2 tu_6BA50:1 tu_72FD0:1 | - | - | 0 | -
+no | func_80020638 | 80020638 | 0x48 | - | - | level:1 | - | - | 0 | -
 open ro ok | func_80020680 | 80020680 | 0x48 | - | - | - | - | - | 0 | -
-no | func_800206C8 | 800206C8 | 0x444 | - | - | tu_0A450:1 tu_27F10:13 tu_63E70:1 | - | tu_17620 tu_23C40 | 0 | -
+no | func_800206C8 | 800206C8 | 0x444 | - | - | dialog:1 save:13 tu_0A450:1 | - | tu_17620 tu_23C40 | 0 | -
 no | func_80020B0C | 80020B0C | 0x4C4 | - | - | tu_0A450:1 | - | tu_17620 tu_23C40 | 2 | -
-open ro ALIGN us | func_80020FD0 | 80020FD0 | 0x4A0 | - | - | tu_36210:2 tu_77150:3 | func_8001F1D4 | tu_17620 tu_23C40 | 0 | -
-open ro ALIGN us | func_80021470 | 80021470 | 0x69C | - | - | tu_0A450:3 tu_63E70:1 | - | tu_17620 tu_23C40 | 0 | -
-no | func_80021B0C | 80021B0C | 0x6B8 | - | - | tu_0A450:1 tu_36210:1 tu_77150:1 | func_8001F1D4 | tu_17620 tu_23C40 | 0 | -
-no | func_800221C4 | 800221C4 | 0xA98 | - | - | tu_7A8B0:6 | - | matrix memory tu_13540 tu_19450 tu_1B7A0 tu_23C40 tu_26930 tu_304C0 | 4 | Draw3DSpriteTex32x32x32Max() no more vtxs. Used:
-no | func_80022C5C | 80022C5C | 0x3E4 | - | - | tu_36210:1 | - | tu_17620 tu_23C40 | 0 | -
+open ro ALIGN us | func_80020FD0 | 80020FD0 | 0x4A0 | - | - | level:2 pause:3 | func_8001F1D4 | tu_17620 tu_23C40 | 0 | -
+open ro ALIGN us | func_80021470 | 80021470 | 0x69C | - | - | dialog:1 tu_0A450:3 | - | tu_17620 tu_23C40 | 0 | -
+no | func_80021B0C | 80021B0C | 0x6B8 | - | - | level:1 pause:1 tu_0A450:1 | func_8001F1D4 | tu_17620 tu_23C40 | 0 | -
+? ro ALIGN us | Draw3DSpriteTex32x32x32Max | 800221C4 | 0xA98 | - | - | tu_7A8B0:6 | - | matrix memory resource tu_13540 tu_19450 tu_23C40 tu_304C0 vecmath | 4 | Draw3DSpriteTex32x32x32Max() no more vtxs. Used:
+no | func_80022C5C | 80022C5C | 0x3E4 | - | - | level:1 | - | tu_17620 tu_23C40 | 0 | -

@@ -41,7 +41,8 @@ root, untracked.
 2. **The atlas is the only place** for struct/union/enum/typedef bodies, non-static prototypes,
    symbol names and addresses. Read `atlas/README.md` before naming or declaring anything; look
    up with `tools/atlas/atlas.py show`. `atlas.py lint` must pass.
-3. **Renames only via `atlas.py rename`** (journaled; `atlas.py reconcile` repairs stale names).
+3. **Renames only via `atlas.py rename` / `atlas.py tu-rename`** (journaled; `atlas.py reconcile`
+   repairs stale names). Names from behaviour or another project get status `tentative`.
 4. **No unfounded names.** A descriptive name needs evidence (strings, library source, clear
    behaviour). Otherwise keep `func_<us vram>` / `D_<us vram>`; prototype-only symbols are
    `func_p2000_<vram>` / `D_p1999_<vram>`.

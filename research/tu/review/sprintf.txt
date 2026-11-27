@@ -1,0 +1,3 @@
+# src/game/sprintf  us 24080-24270  1 functions
+# cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
+START | sprintf | 80023480 | 0x1F0 | - | - | pause:1 tu_0A450:2 tu_304C0:1 tu_66C50:1 tu_6BA50:1 tu_72FD0:1 | - | string | 1 | -

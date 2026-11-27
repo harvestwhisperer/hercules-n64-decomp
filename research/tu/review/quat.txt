@@ -1,0 +1,7 @@
+# src/game/quat  us 63690-63E70  5 functions
+# cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
+START | eulertoquat | 80062A90 | 0x280 | - | - | camera:1 | - | cosf sinf tu_19450 | 4 | bad eulertoquat() type\n
+? ro ALIGN us | quattomatrix | 80062D10 | 0x124 | - | - | camera:1 | - | - | 2 | -
+? ro ALIGN us | quatmul | 80062E34 | 0x150 | - | - | camera:1 | - | - | 0 | -
+? ro ALIGN us | arccos | 80062F84 | 0xE0 | - | quatslerp | - | - | sqrtf tu_19450 tu_1C7E0 | 4 | arccos parm out of range!\n
+? ro ALIGN us | quatslerp | 80063064 | 0x20C | - | - | camera:1 | arccos | sinf | 5 | -

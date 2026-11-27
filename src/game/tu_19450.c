@@ -1,14 +1,14 @@
 #include "common.h"
 
-INCLUDE_ASM("src/game/tu_19450", func_80018850);
+INCLUDE_ASM("src/game/tu_19450", boot);
 
-INCLUDE_ASM("src/game/tu_19450", func_800188EC);
+INCLUDE_ASM("src/game/tu_19450", idle);
 
 INCLUDE_ASM("src/game/tu_19450", func_800189EC);
 
-INCLUDE_ASM("src/game/tu_19450", func_80018A34);
+INCLUDE_ASM("src/game/tu_19450", prenmi_proc);
 
-INCLUDE_ASM("src/game/tu_19450", func_80018ADC);
+INCLUDE_ASM("src/game/tu_19450", mainproc);
 
 INCLUDE_ASM("src/game/tu_19450", func_80018C98);
 
@@ -34,7 +34,7 @@ INCLUDE_ASM("src/game/tu_19450", func_8001A340);
 
 INCLUDE_ASM("src/game/tu_19450", func_8001A3FC);
 
-INCLUDE_ASM("src/game/tu_19450", func_8001A414);
+INCLUDE_ASM("src/game/tu_19450", fatal_error);
 
 INCLUDE_ASM("src/game/tu_19450", func_8001A64C);
 

@@ -1,3 +1,167 @@
 date,old,new,reason
 2026-11-26,func_8008CE90,Fstop,"libmus command 0x80 handler Fstop (clears channel fields, returns NULL)"
 2026-11-26,func_8008CEB0,Fwave,libmus command 0x81 handler Fwave (7-bit continuation wave number)
+2026-11-26,D_p2000_800B7950,D_800B7810,same pause-menu table in all versions; splat had merged it into D_800B780C outside p2000
+2026-11-26,src/game/tu_08C90,lib/libsn/src/host_io,"SN libsn host I/O C object (dev-cart host link, debug monitor, PC file calls)"
+2026-11-26,src/game/tu_09BD0,lib/libsn/src/tu_09BD0,"SN libsn hand-written asm (monitor exception entry, cache loops, interrupt mask)"
+2026-11-26,src/game/tu_1B7A0,src/game/resource,__FILE__ D:/Dev/Hercules/RESOURCE.c in func_8001AF54
+2026-11-26,src/game/tu_1F3B0,src/game/string,tentative: game-private string/ctype library
+2026-11-26,src/game/tu_24080,src/game/sprintf,tentative: game-private sprintf
+2026-11-26,src/game/tu_24270,src/game/audio,tentative: audio thread and bank loading over libmus
+2026-11-26,src/game/tu_26930,src/game/vecmath,tentative: float vec3 and 3x3 matrix math
+2026-11-26,src/game/tu_27750,src/game/fade,tentative: screen-fade state machine
+2026-11-26,src/game/tu_27F10,src/game/save,tentative: save / Controller Pak state machine
+2026-11-26,src/game/tu_2ABE0,src/game/camera,tentative: camera modes; ModifyCamera string
+2026-11-26,src/game/tu_2E080,src/game/collision,"tentative: world collision (AABB helpers, sweep tests)"
+2026-11-26,src/game/tu_36210,src/game/level,"tentative: level table, per-level setup, scripts, front end, demo, story"
+2026-11-26,src/game/tu_42CF0,src/game/ska,tentative: SKA animation (ska strings)
+2026-11-26,src/game/tu_47630,src/game/braxis,tentative: Braxis actor (strings)
+2026-11-26,src/game/tu_47E30,src/game/minotaur,tentative: Minotaur actor (strings)
+2026-11-26,src/game/tu_4C350,src/game/ares,tentative: Ares boss actor (DLSTR06_ARES_DEFEATED)
+2026-11-26,src/game/tu_593F0,src/game/npc,"tentative: town NPCs (dialog keys, Chiron)"
+2026-11-26,src/game/tu_5CF90,src/game/geometry,"tentative: geometry/intersection buffers (Subset buffer overflow, intersections array overflow)"
+2026-11-26,src/game/tu_5EF90,src/game/mojo,tentative: MOJO level loader and actor-type switches (mojo string)
+2026-11-26,src/game/tu_63690,src/game/quat,"tentative: quaternion math (eulertoquat, arccos)"
+2026-11-26,src/game/tu_63E70,src/game/dialog,"tentative: dialog system (ChainDialog, DisplayDialog)"
+2026-11-26,src/game/tu_77150,src/game/pause,"tentative: pause menu (PAUSED, Level Select, Inventory, Map strings)"
+2026-11-26,src/game/tu_79F10,src/game/sched,"tentative: game scheduler, modified copy of SGI sched.c"
+2026-11-26,func_800138C4,DrawTrailEffect,own message: DrawTrailEffect() no more vtxs
+2026-11-26,func_80015630,DrawScreenGourQuad,own message: DrawScreenGourQuad() no more vtxs
+2026-11-26,func_80015B9C,Draw3DSprite,own message: Draw3DSprite() no more vtxs
+2026-11-26,func_800164B8,DrawGourBall,own message: DrawGourBall() no more vtxs
+2026-11-26,func_800221C4,Draw3DSpriteTex32x32x32Max,own message: Draw3DSpriteTex32x32x32Max() no more vtxs
+2026-11-26,func_8002D22C,ModifyCamera,own message: ModifyCamera idx out of range
+2026-11-26,func_800327F8,ObjectisInSector,own message: ObjectisInSector(): Couldn't find sector id
+2026-11-26,func_80062A90,eulertoquat,own message: bad eulertoquat() type
+2026-11-26,func_80062F84,arccos,own message: arccos parm out of range!
+2026-11-26,func_80063604,ChainDialog,own message: ChainDialog() idx out of range
+2026-11-26,func_80063688,DisplayDialog,own message: Unknown DisplayDialog state
+2026-11-26,func_80017F50,find_hole,own message prefix find_hole:no more OBJECTS
+2026-11-26,func_80018050,find_hole_after,own message prefix find_hole_after:no more OBJECTS
+2026-11-26,func_8001CB14,malloc,own messages unaligned/zero malloc !!!
+2026-11-26,func_8001CA90,calloc,own messages unaligned/zero calloc !!!
+2026-11-26,D_800BDA18,rot_num,rot_num overflow message; counts MATRIX.c rotation matrices
+2026-11-26,func_80008090,host_lock,descriptive name (libsn code)
+2026-11-26,func_800080C8,host_unlock,descriptive name (libsn code)
+2026-11-26,func_800080F8,pi_write32,descriptive name (libsn code)
+2026-11-26,func_80008130,pi_read32,descriptive name (libsn code)
+2026-11-26,func_8000816C,spin_delay,descriptive name (libsn code)
+2026-11-26,func_800081B4,cart_read_u8,descriptive name (libsn code)
+2026-11-26,func_800081F4,cart_read,descriptive name (libsn code)
+2026-11-26,func_800082D0,ram_poke_u8,descriptive name (libsn code)
+2026-11-26,func_8000830C,cart_read_packed,descriptive name (libsn code)
+2026-11-26,func_80008420,cart_poke_u8,descriptive name (libsn code)
+2026-11-26,func_80008498,cart_write,descriptive name (libsn code)
+2026-11-26,func_80008584,cart_fill,descriptive name (libsn code)
+2026-11-26,func_80008650,cart_copy_bytes,descriptive name (libsn code)
+2026-11-26,func_800086C4,host_xfer_regions,descriptive name (libsn code)
+2026-11-26,func_80008874,host_iface_init,descriptive name (libsn code)
+2026-11-26,func_800088E0,host_monitor_service,descriptive name (libsn code)
+2026-11-26,func_80008B0C,host_command,descriptive name (libsn code)
+2026-11-26,func_80008BE0,host_strlen,descriptive name (libsn code)
+2026-11-26,func_80008C00,host_connect,descriptive name (libsn code); host cmd 0x101 (PSX libsn PCinit)
+2026-11-26,func_80008C4C,host_fopen,descriptive name (libsn code); host cmd 0x202 (PSX libsn PCopen)
+2026-11-26,func_80008CDC,host_fcreate,descriptive name (libsn code); host cmd 0x303 (PSX libsn PCcreat)
+2026-11-26,func_80008D6C,host_fclose,descriptive name (libsn code); host cmd 0x404 (PSX libsn PCclose)
+2026-11-26,func_80008DD4,host_fread,descriptive name (libsn code); host cmd 0x505 (PSX libsn PCread)
+2026-11-26,func_80008E98,host_fwrite,descriptive name (libsn code); host cmd 0x606 (PSX libsn PCwrite)
+2026-11-26,func_80008F60,host_fseek,descriptive name (libsn code); host cmd 0x707 (PSX libsn PClseek)
+2026-11-26,func_80009040,host_iface_subinit,descriptive name (libsn code)
+2026-11-26,func_80009124,int_mask_get,descriptive name (libsn code)
+2026-11-26,func_80009130,int_mask_set,descriptive name (libsn code)
+2026-11-26,func_80018850,boot,"SDK boot(): called by the entry stub, osInitialize, starts the idle thread"
+2026-11-26,func_800188EC,idle,"SDK idle(): PI manager, starts main and PRE-NMI threads, lowers priority"
+2026-11-26,func_80018ADC,mainproc,"main thread body: init, then the game loop"
+2026-11-26,func_80018A34,prenmi_proc,"waits for OS_EVENT_PRENMI, stops rumble and audio, osViBlack"
+2026-11-26,func_8001A414,fatal_error,"formats a message, draws it for 3 frames and hangs"
+2026-11-26,func_8001C980,free,pairs with malloc; called by zlib zcfree
+2026-11-26,func_8001AF54,rsc_get_data,"returns a resource's data pointer by guid (NULL guid message, RESOURCE.c)"
+2026-11-26,func_8001BBE0,sign,returns the sign of its argument
+2026-11-26,func_8001C1A8,abs,integer absolute value
+2026-11-26,func_8001C1BC,tanf,sinf/cosf
+2026-11-26,func_8001C000,atan2f,polynomial atan with quadrant fix-up
+2026-11-26,func_8001E7B0,strcmp,game-private string/ctype library
+2026-11-26,func_8001E7E4,strlen,game-private string/ctype library
+2026-11-26,func_8001E804,memcpy,game-private string/ctype library; returns the end pointer
+2026-11-26,func_8001E83C,strchr,game-private string/ctype library
+2026-11-26,func_8001E868,memmove,game-private string/ctype library
+2026-11-26,func_8001E8EC,memset,game-private string/ctype library; returns the end pointer
+2026-11-26,func_8001E91C,strcpy,game-private string/ctype library
+2026-11-26,func_8001E93C,strncpy,game-private string/ctype library
+2026-11-26,func_8001E96C,strcat,game-private string/ctype library
+2026-11-26,func_8001E9A0,stricmp,game-private string/ctype library
+2026-11-26,func_8001EA40,strnicmp,game-private string/ctype library
+2026-11-26,func_8001EAF8,strncmp,game-private string/ctype library
+2026-11-26,func_8001EB3C,itoa,game-private string/ctype library
+2026-11-26,func_8001EC70,ftoa,game-private string/ctype library
+2026-11-26,func_8001EE0C,isprint,game-private string/ctype library
+2026-11-26,func_8001EE1C,isalpha,game-private string/ctype library
+2026-11-26,func_8001EE44,isdigit,game-private string/ctype library
+2026-11-26,func_8001EE54,toupper,game-private string/ctype library
+2026-11-26,func_8001EE74,tolower,game-private string/ctype library
+2026-11-26,func_8001EE94,strlwr,game-private string/ctype library
+2026-11-26,func_8001EEC4,strupr,game-private string/ctype library
+2026-11-26,func_8001EEF4,atoi,game-private string/ctype library
+2026-11-26,func_8001EF7C,atof,game-private string/ctype library
+2026-11-26,D_800AE090,sDigitChars,0123456789ABCDEF table of itoa/ftoa
+2026-11-26,func_80023480,sprintf,% conversion switch; uses itoa/strlen
+2026-11-26,func_8001F0A0,Text_SetFont,selects font 0/1; Bad fontid message
+2026-11-26,func_8001F188,Text_Puts,draws a string through the char callback
+2026-11-26,func_8001F374,Text_PutsCentered,Text_Puts minus half the string width
+2026-11-26,func_8001F7F0,Text_PutInt,integer printer of the text code
+2026-11-26,D_800B43D8,gTextCharFunc,per-character draw callback set by Text_SetFont
+2026-11-26,func_80025B30,ipow,r=1; while(n--) r*=b
+2026-11-26,func_80025988,WrapAngleS16,sign-extends the low 16 bits
+2026-11-26,func_80025D30,Mtx3_RotateX,builds an X rotation and multiplies
+2026-11-26,func_80025DC0,Mtx3_RotateY,builds a Y rotation and multiplies
+2026-11-26,func_80025E50,Mtx3_RotateZ,builds a Z rotation and multiplies
+2026-11-26,func_80025EE0,Mtx3_Identity,3x3 identity
+2026-11-26,func_80025FA8,fabsf,float absolute value
+2026-11-26,func_80025FD0,Mtx3_MulVec,3x3 matrix times vector
+2026-11-26,func_80026064,Mtx3_Mul,3x3 matrix product
+2026-11-26,func_80026260,Vec3_Cross,cross product
+2026-11-26,func_800262C8,Vec3_Length,sqrtf of the dot product
+2026-11-26,func_8002631C,Vec3_Dot,dot product
+2026-11-26,func_8002634C,Vec3_Normalize,normalizes in place
+2026-11-26,func_8002641C,Vec3_Scale,scales by a float
+2026-11-26,func_8002644C,Vec3_Sub,vector difference
+2026-11-26,func_80026484,Vec3_Add,vector sum
+2026-11-26,func_800264BC,Vec3_TriNormal,normal of a triangle
+2026-11-26,func_80023670,Audio_Init,creates the audio thread and queue
+2026-11-26,func_800236F4,Audio_SendCmd,"posts (cmd,arg) to the audio queue"
+2026-11-26,func_80023774,Audio_ThreadMain,audio thread receive loop calling libmus
+2026-11-26,func_800244D0,PiDmaRead,"ROM to RAM copy in 0x2000 chunks: osInvalDCache, osPiStartDma, osRecvMesg"
+2026-11-26,func_80025530,Worker_Init,"creates the worker thread, timer and queue"
+2026-11-26,func_80025610,Worker_SendCmd,posts a command to the worker queue
+2026-11-26,func_80025690,Worker_ThreadMain,worker thread loop
+2026-11-26,func_800272E0,zlib_YieldHook,called only from zlib; osYieldThread when a flag is set
+2026-11-26,D_800B4BC0,gFadeState,fade state 0..8
+2026-11-26,D_800B4BEC,sSaveMenuStates,state handler table of the save menu
+2026-11-26,func_pal_8002A0F8,RegionCheck_State,"PAL: osTvType check, first save-menu state"
+2026-11-26,func_pal_8002A08C,RegionLockout_Draw,PAL: draws 'This game is not designed for use on this system.'
+2026-11-26,D_800B549C,gLevelTable,64 entries: two resource ids and a level name
+2026-11-26,func_80035610,Level_SetupEnvironment,switch on level id 0-0x3F: fog/light colours
+2026-11-26,func_800375B0,Level_InitScripts,switch on level id to per-level script setup
+2026-11-26,func_8003C4CC,FrontEnd_Init,creates the front-end objects (titlelev)
+2026-11-26,func_8003A580,FrontEnd_Update,Unknown FE state message
+2026-11-26,func_8003C820,Demo_Update,unknown demo state message
+2026-11-26,func_8003D298,Story_Command,Bad story command message
+2026-11-26,func_8003D700,ModelActor_Draw,draw callback; Too many shadows message
+2026-11-26,func_80042438,ska_load,"checks SKA version and node count, then parses"
+2026-11-26,func_800420F0,ska_error,variadic stub forwarding to fatal_error
+2026-11-26,func_80042120,ska_anim_init,allocates the 0xE4*nodes block
+2026-11-26,func_80042370,ska_anim_free,frees the 0xE4*nodes block
+2026-11-26,func_8005DDE0,mtxf_rotate_x,float matrix X rotation
+2026-11-26,func_8005DE70,mtxf_rotate_y,float matrix Y rotation
+2026-11-26,func_8005DF00,mtxf_premul,pre-multiplies via mtxf_mul
+2026-11-26,func_8005DF68,mtxf_get_translation,reads the translation row
+2026-11-26,func_8005DF84,mtxf_mul,float matrix product
+2026-11-26,func_80061AC0,actor_spawn,actor-type switch calling every actor init
+2026-11-26,func_800609C8,actor_type_load,loads an actor type's resources once
+2026-11-26,func_80062D10,quattomatrix,quaternion to 4x4 matrix
+2026-11-26,func_80062E34,quatmul,Hamilton product
+2026-11-26,func_80063064,quatslerp,slerp using arccos/sinf
+2026-11-26,func_80079310,scCreate,creates the scheduler threads (modified SGI sched.c)
+2026-11-26,func_80079500,scGetTaskQ,returns the task queue (as osScGetCmdQ)
+2026-11-26,func_800795B0,scAddClient,same body as SGI osScAddClient
+2026-11-26,func_8007960C,scRemoveClient,same body as SGI osScRemoveClient

@@ -1,8 +1,0 @@
-# src/game/tu_27750  us 27750-27EE0  6 functions
-# cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
-START | func_80026B50 | 80026B50 | 0x268 | - | - | tu_0A450:1 tu_19450:3 tu_27F10:1 tu_36210:4 | - | tu_1B7A0 tu_1FCA0 tu_24270 | 0 | -
-no | func_80026DB8 | 80026DB8 | 0x58 | - | - | tu_36210:1 | - | tu_1B7A0 tu_1FCA0 | 0 | -
-open ro ok | func_80026E10 | 80026E10 | 0xD4 | - | func_80026EFC | - | - | tu_1FCA0 | 0 | -
-no | func_80026EE4 | 80026EE4 | 0x18 | - | - | tu_19450:1 | - | - | 0 | -
-no | func_80026EFC | 80026EFC | 0x2D8 | - | - | tu_19450:1 | func_80026E10 func_800271D4 | tu_13540 tu_1FCA0 | 2 | -
-no | func_800271D4 | 800271D4 | 0x10C | - | func_80026EFC | - | - | cosf sinf tu_1B7A0 tu_1FCA0 | 0 | -

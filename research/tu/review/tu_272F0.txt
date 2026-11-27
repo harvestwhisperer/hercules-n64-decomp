@@ -1,9 +1,9 @@
 # src/game/tu_272F0  us 272F0-27750  7 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | func_800266F0 | 800266F0 | 0x28 | - | - | tu_19450:1 | func_80026718 | memory | 0 | -
-no | func_80026718 | 80026718 | 0x30 | - | func_800266F0 | tu_19450:1 | - | tu_0A450 tu_27F10 | 0 | -
-no | func_80026748 | 80026748 | 0xA4 | - | - | tu_0A450:5 tu_304C0:2 tu_36210:5 tu_46700:1 tu_56610:2 tu_593F0:1 tu_5EF90:1 tu_6BA50:1 tu_7A8B0:10 | - | tu_13540 tu_17620 tu_18AA0 tu_1B7A0 | 0 | -
-no | func_800267EC | 800267EC | 0x2C | - | - | tu_0A450:2 tu_36210:3 tu_5EF90:1 tu_63E70:1 tu_7A8B0:12 | - | tu_18AA0 | 0 | -
+no | func_80026718 | 80026718 | 0x30 | - | func_800266F0 | tu_19450:1 | - | save tu_0A450 | 0 | -
+no | func_80026748 | 80026748 | 0xA4 | - | - | level:5 mojo:1 npc:1 tu_0A450:5 tu_304C0:2 tu_46700:1 tu_56610:2 tu_6BA50:1 tu_7A8B0:10 | - | resource tu_13540 tu_17620 tu_18AA0 | 0 | -
+no | func_800267EC | 800267EC | 0x2C | - | - | dialog:1 level:3 mojo:1 tu_0A450:2 tu_7A8B0:12 | - | tu_18AA0 | 0 | -
 no | func_80026818 | 80026818 | 0x128 | - | - | tu_19450:3 | - | tu_1FCA0 tu_23C40 | 0 | -
-open ro ok | func_80026940 | 80026940 | 0x78 | - | func_800269B8 | tu_0A450:1 tu_36210:1 | - | tu_1F3B0 | 0 | -
-no | func_800269B8 | 800269B8 | 0x198 | - | - | tu_19450:1 | func_80026940 | tu_1F3B0 | 1 | -
+open ro ok | func_80026940 | 80026940 | 0x78 | - | func_800269B8 | level:1 tu_0A450:1 | - | string | 0 | -
+no | func_800269B8 | 800269B8 | 0x198 | - | - | tu_19450:1 | func_80026940 | string | 1 | -

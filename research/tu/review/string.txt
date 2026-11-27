@@ -1,0 +1,25 @@
+# src/game/string  us 1F3B0-1FCA0  23 functions
+# cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
+START | strcmp | 8001E7B0 | 0x34 | - | - | dialog:2 | - | - | 0 | -
+? ro ok | strlen | 8001E7E4 | 0x20 | - | - | dialog:3 sprintf:1 tu_0A450:1 tu_19450:1 tu_66480:1 | - | - | 0 | -
+? ro ok | memcpy | 8001E804 | 0x38 | - | - | dialog:1 infblock:2 infutil:1 ska:1 sprintf:1 tu_19450:1 | - | - | 0 | -
+? ro ok | strchr | 8001E83C | 0x2C | - | - | dialog:1 tu_1DEA0:1 | - | - | 0 | -
+? ro ok | memmove | 8001E868 | 0x84 | - | - | resource:1 sprintf:1 | - | - | 0 | -
+? ro ok | memset | 8001E8EC | 0x30 | - | - | dialog:1 level:2 resource:1 save:4 ska:1 tu_0A450:1 tu_13540:1 tu_18AA0:1 tu_1D580:1 tu_1DEA0:2 tu_272F0:2 tu_7A8B0:5 | - | - | 0 | -
+? ro ok | strcpy | 8001E91C | 0x20 | - | - | tu_66480:1 | - | - | 0 | -
+? ro ok | strncpy | 8001E93C | 0x30 | - | - | dialog:3 tu_0A450:1 | - | - | 0 | -
+? ro ok | strcat | 8001E96C | 0x34 | - | - | dialog:1 | - | - | 0 | -
+? ro ok | stricmp | 8001E9A0 | 0xA0 | - | - | - | toupper | - | 0 | -
+? ro ok | strnicmp | 8001EA40 | 0xB8 | - | - | - | toupper | - | 0 | -
+? ro ok | strncmp | 8001EAF8 | 0x44 | - | - | dialog:1 | - | - | 0 | -
+? ro ok | itoa | 8001EB3C | 0x134 | - | - | sprintf:1 tu_19450:1 | - | - | 0 | -
+? ro ok | ftoa | 8001EC70 | 0x19C | - | - | - | - | tu_26510 | 0 | -
+? ro ok | isprint | 8001EE0C | 0x10 | - | - | - | - | - | 0 | -
+? ro ok | isalpha | 8001EE1C | 0x28 | - | - | - | - | - | 0 | -
+? ro ok | isdigit | 8001EE44 | 0x10 | - | atof atoi | - | - | - | 0 | -
+? ro ok | toupper | 8001EE54 | 0x20 | - | stricmp strnicmp | - | - | - | 0 | -
+? ro ok | tolower | 8001EE74 | 0x20 | - | - | - | - | - | 0 | -
+? ro ok | strlwr | 8001EE94 | 0x30 | - | - | - | - | - | 0 | -
+? ro ok | strupr | 8001EEC4 | 0x30 | - | - | tu_0A450:1 tu_66C50:1 tu_6BA50:1 tu_72FD0:1 | - | - | 0 | -
+? ro ok | atoi | 8001EEF4 | 0x88 | - | - | - | isdigit | - | 0 | -
+? ro ok | atof | 8001EF7C | 0x124 | - | - | - | isdigit | - | 3 | -

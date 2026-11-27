@@ -2,7 +2,7 @@
 
 INCLUDE_ASM("src/game/tu_26510", func_80025910);
 
-INCLUDE_ASM("src/game/tu_26510", func_80025988);
+INCLUDE_ASM("src/game/tu_26510", WrapAngleS16);
 
 INCLUDE_ASM("src/game/tu_26510", func_800259AC);
 
@@ -14,7 +14,7 @@ INCLUDE_ASM("src/game/tu_26510", func_80025AB4);
 
 INCLUDE_ASM("src/game/tu_26510", func_80025B14);
 
-INCLUDE_ASM("src/game/tu_26510", func_80025B30);
+INCLUDE_ASM("src/game/tu_26510", ipow);
 
 INCLUDE_ASM("src/game/tu_26510", func_80025B68);
 

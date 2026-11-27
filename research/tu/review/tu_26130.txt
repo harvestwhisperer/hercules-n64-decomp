@@ -1,5 +1,5 @@
 # src/game/tu_26130  us 26130-26510  3 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
-START | func_80025530 | 80025530 | 0xE0 | - | - | tu_19450:1 | func_80025690 | createmesgqueue createthread settimer startthread | 0 | -
-open ro ok | func_80025610 | 80025610 | 0x80 | - | - | tu_0A450:2 tu_19450:1 tu_304C0:1 tu_63E70:1 tu_66C50:1 tu_6BA50:2 tu_72FD0:2 tu_77150:1 tu_7A8B0:1 | - | sendmesg | 0 | -
-open ro ok | func_80025690 | 80025690 | 0x280 | - | func_80025530 | - | - | recvmesg tu_1DEA0 | 1 | -
+START | Worker_Init | 80025530 | 0xE0 | - | - | tu_19450:1 | Worker_ThreadMain | createmesgqueue createthread settimer startthread | 0 | -
+? ro ok | Worker_SendCmd | 80025610 | 0x80 | - | - | dialog:1 pause:1 tu_0A450:2 tu_19450:1 tu_304C0:1 tu_66C50:1 tu_6BA50:2 tu_72FD0:2 tu_7A8B0:1 | - | sendmesg | 0 | -
+? ro ok | Worker_ThreadMain | 80025690 | 0x280 | - | Worker_Init | - | - | recvmesg tu_1DEA0 | 1 | -

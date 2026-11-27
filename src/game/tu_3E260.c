@@ -4,7 +4,7 @@ INCLUDE_ASM("src/game/tu_3E260", func_8003D660);
 
 INCLUDE_ASM("src/game/tu_3E260", func_8003D6B8);
 
-INCLUDE_ASM("src/game/tu_3E260", func_8003D700);
+INCLUDE_ASM("src/game/tu_3E260", ModelActor_Draw);
 
 INCLUDE_ASM("src/game/tu_3E260", func_8003EF08);
 

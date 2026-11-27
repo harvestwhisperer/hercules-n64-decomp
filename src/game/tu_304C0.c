@@ -68,7 +68,7 @@ INCLUDE_ASM("src/game/tu_304C0", func_8003249C);
 
 INCLUDE_ASM("src/game/tu_304C0", func_8003266C);
 
-INCLUDE_ASM("src/game/tu_304C0", func_800327F8);
+INCLUDE_ASM("src/game/tu_304C0", ObjectisInSector);
 
 INCLUDE_ASM("src/game/tu_304C0", func_80032960);
 

@@ -1,8 +1,8 @@
 #include "common.h"
 
-INCLUDE_ASM("src/game/tu_1FCA0", func_8001F0A0);
+INCLUDE_ASM("src/game/tu_1FCA0", Text_SetFont);
 
-INCLUDE_ASM("src/game/tu_1FCA0", func_8001F188);
+INCLUDE_ASM("src/game/tu_1FCA0", Text_Puts);
 
 INCLUDE_ASM("src/game/tu_1FCA0", func_8001F1D4);
 
@@ -16,13 +16,13 @@ INCLUDE_ASM("src/game/tu_1FCA0", func_8001F2C4);
 
 INCLUDE_ASM("src/game/tu_1FCA0", func_8001F304);
 
-INCLUDE_ASM("src/game/tu_1FCA0", func_8001F374);
+INCLUDE_ASM("src/game/tu_1FCA0", Text_PutsCentered);
 
 INCLUDE_ASM("src/game/tu_1FCA0", func_8001F3E4);
 
 INCLUDE_ASM("src/game/tu_1FCA0", func_8001F3FC);
 
-INCLUDE_ASM("src/game/tu_1FCA0", func_8001F7F0);
+INCLUDE_ASM("src/game/tu_1FCA0", Text_PutInt);
 
 INCLUDE_ASM("src/game/tu_1FCA0", func_8001F8BC);
 
@@ -48,6 +48,6 @@ INCLUDE_ASM("src/game/tu_1FCA0", func_80021470);
 
 INCLUDE_ASM("src/game/tu_1FCA0", func_80021B0C);
 
-INCLUDE_ASM("src/game/tu_1FCA0", func_800221C4);
+INCLUDE_ASM("src/game/tu_1FCA0", Draw3DSpriteTex32x32x32Max);
 
 INCLUDE_ASM("src/game/tu_1FCA0", func_80022C5C);

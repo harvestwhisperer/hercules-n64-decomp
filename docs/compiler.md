@@ -19,7 +19,7 @@ where it would inline, so watch for that if a TU's small static functions are mi
 Reproduce (after `tools/setup/setup_sn.sh` and `make VERSION=us`):
 
 ```
-tools/compare_func.py -t sn272 research/compiler/probe_float.c   func_80025EE0 func_8002631C func_8002641C
+tools/compare_func.py -t sn272 research/compiler/probe_float.c   Mtx3_Identity Vec3_Dot Vec3_Scale
 tools/compare_func.py -t sn272 research/compiler/probe_nonleaf.c func_800266F0 func_8003F884 func_8007CFC8
 ```
 
@@ -33,9 +33,9 @@ tools/compare_func.py -t sn272 research/compiler/probe_nonleaf.c func_800266F0 f
 - **Not egcs-era SN**: across all `.text`, 1,069 `jr $ra` delay slots are `nop` and 233 hold the
   stack restore; only 14 of those 233 are in game code (the rest are libultra). egcs and SN 2.8.1
   put the stack restore in the slot.
-- **libsn**: `func_80008090` (`x = getSR(); setSR(x & ~1); return x & 1;`, first function of
-  `src/game/tu_08C90`) is SN host-I/O code; how much of
-  that TU is libsn is not settled.
+- **libsn**: `host_lock` (`x = getSR(); setSR(x & ~1); return x & 1;`, first function of
+  `lib/libsn/src/host_io`) is SN host-I/O code. The whole object is libsn, and so is the hand-written run
+  after it, `lib/libsn/src/tu_09BD0.s`.
 - `-G0`: only 3 `$gp`-relative accesses in all of game text.
 - Source paths in strings: `D:/Dev/Hercules/MEMORY.c`, `MATRIX.c`, `RESOURCE.c` (Windows-hosted build).
 

@@ -1,8 +1,8 @@
 #ifndef INCLUDE_ASM_H
 #define INCLUDE_ASM_H
 
-/* INCLUDE_ASM("src/game/tu_08C90", func_80008090) pulls in
- * asm/<version>/nonmatchings/src/game/tu_08C90/func_80008090.s, so one C file serves every version.
+/* INCLUDE_ASM("lib/libsn/src/host_io", host_lock) pulls in
+ * asm/<version>/nonmatchings/lib/libsn/src/host_io/host_lock.s, so one C file serves every version.
  * gp=64: hand-written asm uses 64-bit ld/sd, which gas would otherwise split under o32. */
 
 #if defined(VERSION_US)

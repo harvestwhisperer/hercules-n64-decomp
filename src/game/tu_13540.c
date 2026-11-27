@@ -14,7 +14,7 @@ INCLUDE_ASM("src/game/tu_13540", func_80012E64);
 
 INCLUDE_ASM("src/game/tu_13540", func_80013090);
 
-INCLUDE_ASM("src/game/tu_13540", func_800138C4);
+INCLUDE_ASM("src/game/tu_13540", DrawTrailEffect);
 
 INCLUDE_ASM("src/game/tu_13540", func_80014044);
 
@@ -30,12 +30,12 @@ INCLUDE_ASM("src/game/tu_13540", func_80015190);
 
 INCLUDE_ASM("src/game/tu_13540", func_80015450);
 
-INCLUDE_ASM("src/game/tu_13540", func_80015630);
+INCLUDE_ASM("src/game/tu_13540", DrawScreenGourQuad);
 
 INCLUDE_ASM("src/game/tu_13540", func_80015A28);
 
-INCLUDE_ASM("src/game/tu_13540", func_80015B9C);
+INCLUDE_ASM("src/game/tu_13540", Draw3DSprite);
 
 INCLUDE_ASM("src/game/tu_13540", func_80016044);
 
-INCLUDE_ASM("src/game/tu_13540", func_800164B8);
+INCLUDE_ASM("src/game/tu_13540", DrawGourBall);

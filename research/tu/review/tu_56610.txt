@@ -6,23 +6,23 @@ no | func_80055AC8 | 80055AC8 | 0x3C | - | func_800568DC | - | - | tu_3E260 | 0 
 no | func_80055B04 | 80055B04 | 0x15C | - | func_800568DC | - | func_80055A50 | random tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 0 | -
 open ro ok | func_80055C60 | 80055C60 | 0x9C | - | func_800568DC | - | func_80055A50 | tu_1C7E0 tu_304C0 tu_3E260 | 0 | -
 no | func_80055CFC | 80055CFC | 0x11C | - | func_800568DC | - | func_80055A50 | tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 0 | -
-no | func_80055E18 | 80055E18 | 0x220 | - | func_800568DC | - | func_80055A50 func_800579CC | random tu_1C7E0 tu_24270 tu_304C0 tu_3E260 | 2 | -
+no | func_80055E18 | 80055E18 | 0x220 | - | func_800568DC | - | func_80055A50 func_800579CC | audio random tu_1C7E0 tu_304C0 tu_3E260 | 2 | -
 no | func_80056038 | 80056038 | 0x100 | - | func_800568DC | - | func_80055A50 | tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 0 | -
-no | func_80056138 | 80056138 | 0x210 | - | func_800568DC | - | func_80055A50 func_800579CC | random tu_1C7E0 tu_24270 tu_304C0 tu_3E260 | 2 | -
+no | func_80056138 | 80056138 | 0x210 | - | func_800568DC | - | func_80055A50 func_800579CC | audio random tu_1C7E0 tu_304C0 tu_3E260 | 2 | -
 no | func_80056348 | 80056348 | 0x11C | - | func_800568DC | - | func_80055A50 | tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 0 | -
-no | func_80056464 | 80056464 | 0x234 | - | func_800568DC | - | func_800579CC | random tu_1C7E0 tu_24270 tu_304C0 tu_3E260 | 2 | -
+no | func_80056464 | 80056464 | 0x234 | - | func_800568DC | - | func_800579CC | audio random tu_1C7E0 tu_304C0 tu_3E260 | 2 | -
 no | func_80056698 | 80056698 | 0x3C | - | func_800568DC | - | - | tu_3E260 | 0 | -
 no | func_800566D4 | 800566D4 | 0x90 | - | func_800568DC | - | - | tu_26510 tu_3E260 | 0 | -
 no | func_80056764 | 80056764 | 0x8 | - | func_800568DC | - | - | - | 0 | -
-no | func_8005676C | 8005676C | 0x170 | - | - | tu_5EF90:1 | func_800568DC | tu_17620 tu_3E260 | 4 | -
-no | func_800568DC | 800568DC | 0x24C | - | func_8005676C func_80056D8C func_80056E68 | tu_304C0:3 | func_80055AC8 func_80055B04 func_80055C60 func_80055CFC func_80055E18 func_80056038 func_80056138 func_80056348 func_80056464 func_80056698 func_800566D4 func_80056764 func_80056B28 func_80058634 | tu_0A450 tu_19450 tu_2E080 tu_304C0 | 2 | Unknown AI state:%d\n
+no | func_8005676C | 8005676C | 0x170 | - | - | mojo:1 | func_800568DC | tu_17620 tu_3E260 | 4 | -
+no | func_800568DC | 800568DC | 0x24C | - | func_8005676C func_80056D8C func_80056E68 | tu_304C0:3 | func_80055AC8 func_80055B04 func_80055C60 func_80055CFC func_80055E18 func_80056038 func_80056138 func_80056348 func_80056464 func_80056698 func_800566D4 func_80056764 func_80056B28 func_80058634 | collision tu_0A450 tu_19450 tu_304C0 | 2 | Unknown AI state:%d\n
 no | func_80056B28 | 80056B28 | 0x1B4 | - | func_800568DC func_80056E68 func_80057144 | - | - | tu_1C7E0 tu_304C0 tu_3E260 | 2 | -
-no | func_80056CDC | 80056CDC | 0xB0 | - | func_80056D8C func_80056E68 func_80057144 | - | - | random tu_24270 | 0 | -
+no | func_80056CDC | 80056CDC | 0xB0 | - | func_80056D8C func_80056E68 func_80057144 | - | - | audio random | 0 | -
 no | func_80056D8C | 80056D8C | 0xDC | - | func_80057144 | - | func_800568DC func_80056CDC | tu_3E260 tu_7A8B0 | 1 | -
-no | func_80056E68 | 80056E68 | 0x2DC | - | func_80057144 | - | func_800568DC func_80056B28 func_80056CDC | tu_0A450 tu_1C7E0 tu_26510 tu_2E080 tu_304C0 tu_3E260 | 2 | -
-no | func_80057144 | 80057144 | 0x3B4 | - | func_80057D04 | tu_304C0:2 tu_66C50:1 tu_6BA50:2 tu_72FD0:2 | func_80056B28 func_80056CDC func_80056D8C func_80056E68 | tu_26930 tu_304C0 | 0 | -
+no | func_80056E68 | 80056E68 | 0x2DC | - | func_80057144 | - | func_800568DC func_80056B28 func_80056CDC | collision tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 2 | -
+no | func_80057144 | 80057144 | 0x3B4 | - | func_80057D04 | tu_304C0:2 tu_66C50:1 tu_6BA50:2 tu_72FD0:2 | func_80056B28 func_80056CDC func_80056D8C func_80056E68 | tu_304C0 vecmath | 0 | -
 no | func_800574F8 | 800574F8 | 0x54 | - | func_8005754C func_800579CC | - | - | tu_18AA0 | 0 | -
-no | func_8005754C | 8005754C | 0x480 | - | - | tu_72FD0:2 | func_800574F8 func_80057D04 | sqrtf tu_17620 tu_1C7E0 tu_24270 tu_272F0 tu_7A8B0 | 5 | -
+no | func_8005754C | 8005754C | 0x480 | - | - | tu_72FD0:2 | func_800574F8 func_80057D04 | audio sqrtf tu_17620 tu_1C7E0 tu_272F0 tu_7A8B0 | 5 | -
 no | func_800579CC | 800579CC | 0x338 | - | func_80055E18 func_80056138 func_80056464 | - | func_800574F8 func_80057D04 | sqrtf tu_17620 tu_1C7E0 tu_272F0 | 4 | -
-no | func_80057D04 | 80057D04 | 0x930 | - | func_8005754C func_800579CC | - | func_80057144 | random sqrtf tu_0A450 tu_24270 tu_26510 tu_26930 tu_2E080 tu_304C0 tu_47E30 tu_4A0E0 tu_4C350 tu_525B0 tu_54760 tu_593F0 tu_66C50 tu_6BA50 tu_72FD0 tu_7A8B0 tu_84A90 tu_85C10 | 3 | -
-no | func_80058634 | 80058634 | 0x1BC | - | func_800568DC | - | - | tu_24270 | 4 | -
+no | func_80057D04 | 80057D04 | 0x930 | - | func_8005754C func_800579CC | - | func_80057144 | ares audio collision minotaur npc random sqrtf tu_0A450 tu_26510 tu_304C0 tu_4A0E0 tu_525B0 tu_54760 tu_66C50 tu_6BA50 tu_72FD0 tu_7A8B0 tu_84A90 tu_85C10 vecmath | 3 | -
+no | func_80058634 | 80058634 | 0x1BC | - | func_800568DC | - | - | audio | 4 | -
