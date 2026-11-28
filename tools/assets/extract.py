@@ -3,7 +3,7 @@
 
     python3 tools/assets/extract.py [-v us|pal|p1999|p2000|all] [KIND ...|all] [-o DIR]
 
-Kinds: images, audio, songs, mojo, dialog, strings (default all).
+Kinds: images, audio, songs, mojo, dialog, strings, models, ska (default all).
 
 Output (default assets/extract/<ver>/, gitignored; not assets/<ver>/, which `make split` empties):
     images/  resource archive images: <id>_<type>[_<name>].bin + .png, texbank/<bank>/<k>_<fmt>.bin + .png,
@@ -15,6 +15,9 @@ Output (default assets/extract/<ver>/, gitignored; not assets/<ver>/, which `mak
     mojo/    <id>_mojo_<level>.bin + .json (level layout: objects, actors, positions, parameters), index.tsv
     dialog/  <id>_dialog_<prefix>_<lang>.bin + .txt (dialog script), index.tsv
     strings/ <id>_strings_<set>_<lang>.bin + .txt (UTF-8, one string per line with its index), index.tsv
+    models/  model resources: <id>_model[_<name>].bin + .glb (glTF 2.0 with textures, node hierarchy, skin), index.tsv
+    ska/     animations: <id>_ska.bin + .json (per-frame node poses), <model>_model_anims.glb (the model with
+             its animations), index.tsv (model each animation plays on, and the evidence)
 ROM offsets come from config/<ver>/splat.<ver>.yaml and atlas/symbols.csv. Details: docs/assets.md.
 """
 from __future__ import annotations
@@ -29,11 +32,13 @@ import audio  # noqa: E402
 import dialog  # noqa: E402
 import images  # noqa: E402
 import mojo  # noqa: E402
+import models  # noqa: E402
 import romdata  # noqa: E402
+import ska  # noqa: E402
 import songs  # noqa: E402
 import strings  # noqa: E402
 
-KINDS = ("images", "audio", "songs", "mojo", "dialog", "strings")
+KINDS = ("images", "audio", "songs", "mojo", "dialog", "strings", "models", "ska")
 
 
 def run(ver: str, kinds: list[str], out: Path) -> int:
@@ -67,6 +72,18 @@ def run(ver: str, kinds: list[str], out: Path) -> int:
     if "strings" in kinds:
         s = strings.extract(ver, out)
         print(f"{ver} strings: {s['raw']} raw, {s['txt']} text, {s['strings']} strings")
+        problems += s["problems"]
+    if "models" in kinds:
+        t = time.time()
+        s = models.extract(ver, out)
+        print(f"{ver} models: {s['models']} raw, {s['glb']} glTF, {s['textured']} with all textures "
+              f"({time.time() - t:.0f}s)")
+        problems += s["problems"]
+    if "ska" in kinds:
+        t = time.time()
+        s = ska.extract(ver, out)
+        print(f"{ver} ska: {s['ska']} raw, {s['json']} JSON, {s['with_model']} on a known model, "
+              f"{s['glb']} model glTF with animations ({time.time() - t:.0f}s)")
         problems += s["problems"]
     for p in problems:
         print(f"  {ver}: {p}")

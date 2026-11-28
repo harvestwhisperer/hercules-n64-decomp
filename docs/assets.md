@@ -9,8 +9,9 @@ regenerated at will). It is not under `assets/<ver>/` because `make split` empti
 python3 tools/assets/extract.py [-v us|pal|p1999|p2000|all] [KIND ...|all] [-o DIR]
 ```
 
-Kinds: `images`, `audio`, `songs`, `mojo`, `dialog`, `strings`. Defaults: `-v us`, `all`. A full
-run of all four versions takes about 3 minutes (VADPCM decoding in pure Python). The exit status
+Kinds: `images`, `audio`, `songs`, `mojo`, `dialog`, `strings`, `models`, `ska`. Defaults: `-v us`,
+`all`. A full run of all four versions takes about 5 minutes (VADPCM decoding and animation
+sampling in pure Python). The exit status
 is 1 if any asset could not be converted (listed at the end). ROM offsets come from
 `config/<ver>/splat.<ver>.yaml` (top-level segments: `rsc`, `audio/bankN_ptr|wave|tbl`,
 `audio/seq_NN`, `audio/p1999_extra`) and table addresses from `atlas/symbols.csv`; the tool has
@@ -21,7 +22,9 @@ Dependencies: `n64img`, `pypng` and `PyYAML`, all installed with splat
 Modules: `romdata.py` (ROM, splat segments, atlas lookups; the archive through `tools/rsc.py`),
 `images.py`, `audio.py`, `vadpcm.py` (bank parser, VADPCM decoder, AIFC/WAV writers, ported from
 hm64-decomp's `tools/libhm64/audio/wavetable`), `songs.py`, `mojo.py`, `dialog.py`,
-`strings.py` (also the font's text decoding, shared with `dialog.py`).
+`strings.py` (also the font's text decoding, shared with `dialog.py`), `models.py` (model
+replay, node matrices, glTF writer, which code loads which model), `ska.py` (animation decoder,
+which model an animation plays on).
 
 ## Images (`assets/extract/<ver>/images/`)
 
@@ -174,6 +177,75 @@ one line per string, `<index>\t<text>`, the index being `Strings_Get`'s `n`. Set
 `items`, `system` (`docs/resources.md`); a set is a run of consecutive `strings` entries, one
 per language, named in archive order after the us runs (us 529, 1322, 1954). Bytes are decoded
 with the font table; bytes past the font are decoded as Windows-1252 and listed in `index.tsv`.
+## Models (`assets/extract/<ver>/models/`)
+
+Format: `docs/resources.md` (`model`). Each `model` resource is written as
+`<id>_model[_<name>].bin` (unchanged) and `.glb` (glTF 2.0 binary, written with struct/json; every
+file, and every animation file below, passes the Khronos glTF validator 2.0.0-dev.3.10 without
+errors or warnings). The name is the MOJO object
+that places the model, or `loaded_by_<function>` for a model the code loads with a constant ID.
+
+The command stream is replayed as `Model_Convert` builds its display list: a 32-entry vertex
+buffer, vertex color and texture coordinate edits on buffer entries, triangles grouped into one
+glTF primitive per (texture, S/T clamp-mirror) pair.
+
+- Geometry: positions; normals (flag bit 1) or vertex colors (`COLOR_0`; materials then use
+  `KHR_materials_unlit`, as `Mojo_SetDrawClass` draws level objects unlit); `TEXCOORD_0` = texel
+  coordinates (vertex s, t × 0.5 for `gSPTexture(0x8000)`, or the edited values) / texture size.
+- Output space: X is negated and the winding reversed, so models look as the game shows them
+  (it mirrors X with a negative perspective aspect and culls `G_CULL_FRONT`); materials are
+  single-sided. Units are the game's (models with nodes include their model scale).
+- Nodes: one glTF node per model node (names from the model, local transforms derived from
+  `Model_BuildNodeMatrices`' bind pose), under a root node named after the resource ID. The mesh
+  is a skin: vertices in bind-pose model space, joint = the node whose matrix the vertex was
+  loaded with, weight 1, inverse bind matrices from the bind pose.
+- Textures: embedded RGBA PNGs (CI4/CI8 with their TLUT, RGBA16, RGBA32), linear filtering,
+  `REPEAT`/`MIRRORED_REPEAT`/`CLAMP_TO_EDGE` from the command's flags; alpha mode `MASK` (cutoff
+  0.5) when the texture has transparent texels (`Model_Convert` sets `G_AC_THRESHOLD`), `BLEND`
+  for partial alpha. Bank textures come from the level texture bank of the MOJO that places the
+  model (`Mojo_LoadLevel` chunk 0x13; one bank per model in every version); for the six models
+  no MOJO places and no code loads (us 405, 861, 862, 1578, 1826, 2123) the bank of the nearest
+  placed model in the archive (inferred, `texbank_evidence` says so).
+- `index.tsv`: ROM offset, size, name, loading functions, flags, shading, vertex, triangle, node
+  and texture counts, texture bank and its evidence, notes.
+
+Not reproduced: vertex alpha (`Model_Convert` sets it to `0x80`), the per-object render state
+(translucency, fog, scrolling textures), mode 2's 32×32 wrap of RGBA textures
+(`Model_ConvertMode2`, which the MOJO draw class selects; the glTF uses the texture's own size),
+and the model slot exceptions (no texture loads in slots 0x6A–0x71, no coordinate edits in
+0x85). Sector and marker models are converted like the others (4-vertex shapes).
+
+## Animations (`assets/extract/<ver>/ska/`)
+
+Format: `docs/resources.md` (`ska`). Each `ska` resource is written as `<id>_ska.bin`
+(unchanged) and `<id>_ska.json`: header (keys, frames per key, frame count, rotation unit, scale
+range, the model and the evidence), the channel codes per node (with the model's node names),
+then `poses`: per frame `0 … (keys − 1) × frames per key`, per node `[rx, ry, rz, tx, ty, tz]`
+(`+ [sx, sy, sz]` with scale keys) as `ska_anim_set_time` produces them: rotations in radians,
+translations in model units. Frames between keys are the game's linear interpolation; `key`
+gives the key of a key frame.
+
+The decoder is a port of `ska_decode_key`; it ends exactly at the end of every resource. The
+values start at the model's bind pose, so they are absolute only when the model is known;
+otherwise they are relative to the bind pose (model scale 1) and the JSON says so.
+
+Which model (`index.tsv` `model`, `model_evidence`, `models_seen`): `ska_load` requires the
+model's node count. The tool scans the version's code for calls of `Resource_LoadSka` and the
+model loaders (`Resource_LoadModel`, `func_8001B018`, `ModelSlot_LoadWithGeom`,
+`ModelSlot_Load`) with a constant ID in `$a1` (function addresses from the atlas), and takes the
+nearest model load with that node count in the same function (`actor_type_load` cases,
+`Hercules_LoadPlayer`, …), else around a call of that function (`func_8005175C` and
+`func_8005154C` from `actor_type_load`), else in the same TU. Without a code reference, a node
+count that only one skeleton has (same node names and parents) gives the model. In every version
+358 of 389 animations get a model (283 from the same function, 64 through a caller, 11 by node
+count); the other 31 have no constant-ID load and share their node count with several
+skeletons (28; the note lists the candidates) or have 27 nodes, which no model has (3).
+
+`<model>_model_anims.glb`: the model as in `models/`, with one glTF animation per SKA (`ska
+<id>`) sampled at every frame, 0.03 s per frame (`ModelActor_AnimLoop` at speed 256), linear,
+translation/rotation/scale per node. glTF composes node rotations as matrices, the game as
+summed Euler angles, so each sample is the game's node matrix (`Model_BuildNodeMatrices` with
+the pose) relative to its parent's; between samples the glTF interpolates the quaternion.
 
 ## Counts (each version)
 
@@ -186,14 +258,17 @@ with the font table; bytes past the font are decoded as Windows-1252 and listed 
 | levels (`mojo`) / JSON; object groups | 54 / 54; 1719 | 54 / 54; 1724 | 54 / 54; 1714 | 54 / 54; 1714 |
 | dialog files / scripts; dialogs | 231 / 231; 9940 | 198 / 198; 8975 | 231 / 231; 9940 | 231 / 231; 9940 |
 | strings entries / text; strings | 21 / 21; 1424 | 18 / 18; 1224 | 21 / 21; 1424 | 21 / 21; 1424 |
+| models / glTF | 1010 / 1010 | 1013 / 1013 | 1008 / 1008 | 1008 / 1008 |
+| SKA / JSON / on a known model | 389 / 389 / 358 | 389 / 389 / 358 | 389 / 389 / 358 | 389 / 389 / 358 |
+| model glTF with animations | 37 | 37 | 37 | 37 |
 
 (The 50 `texbank` resources have no PNG of their own; their entries do. The `mojo`, `dialog` and
 `strings` counts equal `research/assets/<ver>_rsc_types.tsv`.)
 
 ## Raw only, and gaps
 
-- Not extracted by this tool: `model`, `ska` and the leftovers (engine formats with no common
-  equivalent; `tools/rsc.py extract` writes every resource raw).
+- Not extracted by this tool: the leftovers (`tools/rsc.py extract` writes every resource raw).
+- 31 animations have no known model: JSON only, relative to the bind pose (above).
 - Songs: the MIDI files leave out the libmus envelopes (above).
 - The headerless VADPCM in `p1999_extra/unbanked_10E0000.bin` is not decoded (no codebook).
 - No font was identified among the archive images; fonts elsewhere in the ROM are not extracted.

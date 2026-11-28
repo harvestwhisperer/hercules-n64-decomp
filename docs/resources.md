@@ -5,8 +5,9 @@ animation, texture, level and dialog file. A **resource ID is the archive entry 
 contents are big-endian (only the archive index is little-endian). `tools/rsc.py types -v <ver>`
 classifies every entry from its own layout and names the entries that the level table, the dialog
 prefix table, the story picture and dialog face tables and MOJO objects point at:
-`research/assets/<ver>_rsc_types.tsv`. `tools/assets/extract.py` writes the images (as PNG) and
-the audio banks (as AIFC/WAV) of a version: `docs/assets.md`.
+`research/assets/<ver>_rsc_types.tsv`. `tools/assets/extract.py` writes the images (as PNG), the
+audio banks (as AIFC/WAV), the models (as glTF) and the animations (as JSON and glTF) of a
+version: `docs/assets.md`.
 
 | type | us | pal | what | confidence |
 |---|---|---|---|---|
@@ -48,30 +49,76 @@ ID (constant arguments in `actor_type_load`, `Game_LoadSharedResources`, `Breaka
 
 Checked by `Model_Convert`, `Model_ConvertMode2` and `Sector_Load` (`wrong rsp vers. Need:%d Is:%d`,
 need `0x103`). The loaders relocate the offsets below, then translate the command stream into
-F3DEX2 display-list words appended after the file.
+F3DEX2 display-list words appended after the file (`ModelHeader`, `ModelNode`, `ModelTexture` in
+`include/types/model.h`).
 
 ```
 +00 u16 version            0x0103
-+02 u16 flags
++02 u16 flags              bit 1: vertex cn bytes are normals, else colors; bits 0 and 2: set in
+                           every model with nodes (us: 0 ×933, 2 ×7, 5 ×22, 7 ×48)
 +04 s32 vertex count
-+08 s32 (unknown; 0x17 in the 4-vertex markers, 0x2F0 in a large model)
-+0C s16 node count         table at +14, 0x28 bytes each; +00 and +08 are offsets (+00: name)
-+0E s16 (unknown)
++08 s32 display-list count ("#dls=%d" debug print)
++0C s16 node count         table at +14, 0x28 bytes each (below); 0 in static models
++0E s16 root node          Model_BuildNodeMatrices starts there
 +10 s16 texture count      table at +18, 0x0C bytes each: +00 name offset, +04 texture offset,
                            or 0 and +08 s16 = index into the level texture bank (TexBank_Get)
 +12 u16 (unknown)
 +14 u32 offset of the node table
 +18 u32 offset of the texture table
-+1C u32 offset of the vertices (16-byte Vtx; s16 x, y, z used for the bounding box)
++1C u32 offset of the vertices (16-byte Vtx: s16 x, y, z; u16 flag; s16 s, t; u8 cn[4])
 +20 u32 offset of the command stream
-+24 f32 (1.0 in markers, 0.0625 in large models)
++24 f32 model scale        node translations and the skeleton are scaled by it (1.0 in static
+                           models; 0.0625 in 62, 0.125 in 2 and 1.0 in 6 of the 70 with nodes)
 ```
 
-Command stream (first byte = command, `BAD RSP COMMAND2/3` otherwise), inferred from the words
-emitted: 0 → `G_MTX` (`0xDA380003`), 1 → `G_VTX` (count in the low 6 bits), 2/3 →
-`G_MODIFYVTX` with `G_MWO_POINT_RGBA` / `G_MWO_POINT_ST` (`0x0210…`/`0x0214…`; the debug string
-`MDUV index=%d val=%d,%d`), 4/5 → triangles (`0x06…`, `TRI %d,%d,%d`). An unreferenced string
+Node: `+00` name offset (3ds Max names: `Bip01 L Calf`, `!Sheath`, `!Weapon`…), `+04` s16 parent
+(-1 for the root), `+06` s16 child count, `+08` offset of the s16 child indices, `+10` f32
+translation[3], `+1C` f32 rotation[3] (radians). Texture data has the texture bank entry layout
+(`texbank` below), whether in the model or in the bank.
+
+Command stream (`Model_Convert`; first byte = command, `BAD RSP COMMAND2/3` otherwise):
+
+| cmd | bytes | effect |
+|---|---|---|
+| 0 | 3 | `G_MTX` load of node matrix `b1 \| b2 << 8` (segment 1 = the node matrices of this frame) |
+| 1 | 2 | `G_VTX`: the next `b1 & 0x3F` vertices of the table into the vertex buffer after the previous load (from entry 0 after a triangle) |
+| 2 | 6 | `G_MODIFYVTX` `G_MWO_POINT_RGBA` of buffer entry `b1` to `b2..b5` |
+| 3 | 6 | `G_MODIFYVTX` `G_MWO_POINT_ST` of buffer entry `b1` to s16 `b2b3`, `b4b5` (not in model slot 0x85) |
+| 4 | 3 | one triangle: u16 `b1b2`, three 5-bit buffer indices |
+| 5 | 5 | two triangles |
+| 6 | 8 | texture `b2` (format, size and TLUT from its header), S clamp/mirror `b4 & 3`, T `(b4 >> 2) & 3` (not loaded in model slots 0x6A–0x71) |
+| `0xFF` | 1 | end |
+
+Every stream in every version parses to the end, starts with a node matrix when the model has
+nodes, and loads exactly `vertex count` vertices. An unreferenced string
 `version=%x flags=%d #vtxs=%d #dls=%d #textures=%d #nodes=%d` describes the same header.
+
+- Nodes (high): a vertex is transformed by the node matrix selected before its load, so the
+  vertices of a model with nodes are in their node's space, and triangles join vertices of
+  different nodes (rigid skinning, one node per vertex). `Model_BuildNodeMatrices` builds the
+  node matrices from the root down: rotations add up as Euler angles (the node's angles plus its
+  parent's accumulated angles, applied x, y, z), translations are rotated by the parent's
+  accumulated rotation and scaled by its scale, starting from the model scale
+  (`ModelActor_Draw`). 70 models have nodes (us): characters, animals, chests, barrels, the
+  breakable statues and walls. The others (static) have no matrix command.
+- Vertex shading (high): the cn bytes of the 55 models with flag bit 1 are unit normals (all of
+  them, length ~127); the others are colors. The converter sets cn[3] to `0x80` on load.
+- Texture coordinates (high): objects are drawn with `gSPTexture(0x8000, 0x8000)` (texture state
+  `0x57` of `Obj_SetDrawState`), so a vertex's s, t are twice its texel coordinates (s10.5);
+  `G_MWO_POINT_ST` values are already scaled. Triangles mapped with edited coordinates have the
+  same texel density as those mapped with vertex coordinates (median ratio 1.0 over 348 model
+  textures).
+- Winding (high): triangles are counter-clockwise around their vertex normals (18475 of the
+  18647 triangles of the models with normals, us). The game draws them mirrored: `guPerspective` with aspect `-4/3` (`main.c`) flips X on
+  screen, and `RenderState_Set` culls `G_CULL_FRONT`. The front-end title model (us 2110) reads
+  "HERCULES" only when mirrored.
+- Mode 2 (`Model_ConvertMode2`, MOJO objects of draw classes 4, 5, 6, 11 and 12: scrolling
+  water and clouds) loads RGBA16 textures `D_800B5AB0 + 1` heights tall and RGBA32 ones as 32×32,
+  both with 32×32 wrap masks, and omits the alpha-compare prelude.
+- Texture bank (high): 543 models (us) take some textures from the bank (`TexBank_Get`), which
+  is the bank of the level being loaded. Every such model that a MOJO places is placed by levels
+  with one bank only; six are placed by no MOJO and loaded by no code (us 405, 861, 862, 1578,
+  1826, 2123), each among one level's objects in the archive.
 
 The same format serves for level geometry, objects, characters and placement markers. MOJO
 objects whose name starts with `#` (sectors) are loaded by `Sector_Load`, which reads only the
@@ -82,16 +129,37 @@ extra data. 177 models are 4-vertex placement markers (mostly 0xE0 bytes: `FIRE`
 ## `ska` (skeletal animation, version 1.00)
 
 `ska_load` (`src/game/gfx/ska`) checks `SKA is version %d.%02d - expecting version %d.%02d` and
-`SKA has %d nodes - parser has %d nodes`.
+`SKA has %d nodes - parser has %d nodes` (the node count must be the model's).
 
 ```
 +00 u16 version            0x0100
-+02 u16 (unknown; varies 0x0F..0xA2, probably frame count — inferred)
++02 u16 key count
 +04 u16 node count
-+06 u8  two nibbles, each stored +1 in the parser
-+07 u8  flags; bit 0: 8 more header bytes at +08
-+08/+10 bitstream: per node a 6-bit code (3+1+4 bits), then key data
++06 u8  low nibble: frames per key - 1; high nibble: rotation shift - 1 (rotation unit
+        2π / 2^shift)
++07 u8  flags; bit 0: scale keys, and f32 scale range[2] at +08 (scale = [0] + value × [1];
+        otherwise sSkaDefaultScaleRange, 1.0 and 0.0)
++08/+10 bit stream, least significant bit first
 ```
+
+Bit stream (`ska_load`, `ska_decode_key`; high: the decoder ends exactly at the end of all 389
+resources in every version): per node a 6-bit channel code (bit 5 scale, bit 4 translation,
+bits 0–3 the largest rotation width, 15 meaning 17). Then per key: 4-bit widths (15 = 17) of
+scale (with flag bit 0 only), rotation and translation values, then per node:
+
+- scale (scale channel, nonzero width): a presence bit, then three signed values;
+- rotation (nonzero width): a 3-bit axis mask, then per axis a signed value of
+  min(key width, channel width) bits; values ≥ 0 get + 1 (a present axis is never 0);
+- translation (translation channel, nonzero width): a presence bit, then three signed values.
+
+The values are second differences: keys 0 and 1 set the per-node delta, later keys add to it,
+and the delta adds to the value. Values start (`ska_rewind`) at the model's bind pose, in
+stream units: translation × model scale, rotation × 2^shift / 2π (truncated). A pose is
+scale, rotation in radians and translation / model scale per node; `ska_anim_set_time`
+interpolates linearly between keys `frames per key` frames apart and wraps after key count −
+1 intervals. `ModelActor_AnimLoop` advances `speed / 256 × Δt / 0.03` frames, so a frame
+lasts 0.03 s at speed 256. In all versions: rotation shift 9 (512 units per turn) for all 389,
+1 frame per key for 384 and 4 for 5, scale keys in 9.
 
 ## `mojo` (level layout)
 

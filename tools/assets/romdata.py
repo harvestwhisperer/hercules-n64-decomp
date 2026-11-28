@@ -80,3 +80,10 @@ def sym_addr(name: str, ver: str) -> int | None:
 def sym_rom(name: str, ver: str) -> int | None:
     va = sym_addr(name, ver)
     return None if va is None else va - VRAM_TO_ROM
+
+
+@functools.cache
+def functions(ver: str) -> list[tuple[int, str, str]]:
+    """(vram, name, TU) of every atlas function present in `ver`, by address."""
+    rows, _ = _symbols()
+    return sorted((int(r[ver], 16), n, r["tu"]) for n, r in rows.items() if r["kind"] == "func" and r[ver])
