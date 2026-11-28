@@ -3,6 +3,11 @@
 
 #include "ultra64.h"
 #include "macros.h"
+#include "types/vars_actor.h"
+#include "types/vars_effect.h"
+#include "types/vars_player.h"
+#include "types/vars_enemy.h"
+#include "types/vars_world.h"
 
 /* Object words 0x2C..0x9F by their old names (offsets in Object), for accesses that have no
  * per-type view yet. */
@@ -46,7 +51,19 @@ SIZE_ASSERT(ObjectRawVars, 0x74);
  * callback, not the `type` value); 0x2C..0x54 are also the eleven MOJO parameters (properties
  * 11..21, MojoParams). */
 typedef union ObjectVars {
-    ObjectRawVars raw;
+    ObjectRawVars raw; /* old names, for accesses without a view yet */
+    /* shared views and the actor toolkit's types (types/vars_actor.h) */
+    MojoVars mojo;
+    ActorVars actor;
+    WanderVars wander;
+    PropVars prop;
+    /* effects (types/vars_effect.h) */
+    SpriteVars sprite;
+    AnimTexVars animTex;
+    /* players (types/vars_player.h) */
+    PlayerVars player;
+    /* enemies (types/vars_enemy.h) */
+    /* world, scripts and UI (types/vars_world.h) */
 } ObjectVars;
 SIZE_ASSERT(ObjectVars, 0x74);
 
