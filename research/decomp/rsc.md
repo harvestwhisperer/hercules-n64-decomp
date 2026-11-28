@@ -32,8 +32,8 @@ are `NON_MATCHING`.
 
 | Function | What | Callers | Status | Proposed name |
 |---|---|---|---|---|
-| `Rsc_Swap32` | swaps the bytes of a `u32` in place, returns it | `Rsc_LoadIndex` | NON_MATCHING: the two shifts of `v` (`>>8`, `>>24`) are scheduled in the opposite order (2 insns). The ROM reads byte 2 again with `lbu 2(a0)`; written as `((u8 *)word)[2]` that part matches | `Rsc_Swap32` (tentative) |
-| `Rsc_Swap16` | swaps the bytes of a 16-bit value in place | none | NON_MATCHING: ROM keeps `lh` and masks both bytes; every variant tried folds into `lhu` + shifts | `Rsc_Swap16` (tentative) |
+| `Rsc_Swap32` | swaps the bytes of a `u32` in place, returns it | `Rsc_LoadIndex` | matches (all four versions). The ROM reads byte 2 again with `lbu 2(a0)` (`((u8 *)word)[2]`); `v >> 8` goes in its own temporary so it is emitted, and scheduled, before `v >> 24` | `Rsc_Swap32` (tentative) |
+| `Rsc_Swap16` | swaps the bytes of a 16-bit value in place | none | matches (all four versions): the `s16` widened into a `u32` keeps the signed `lh` (an `s32` or `u16` temporary gives `lhu`); `lo`/`hi` temporaries give the low-byte-first order | `Rsc_Swap16` (tentative) |
 | `Rsc_LoadIndex` | loads and swaps the archive index once (flag `sRscIndexLoaded`) | `mainproc`, `Rsc_Read`, `Rsc_GetSize` | matching | `Rsc_LoadIndex` (tentative) |
 | `Rsc_RawRead` | copies `(size + 3) / 4` words from a cart address with `osPiRawReadIo` | none | matching | `Rsc_RawRead` (tentative; unused) |
 | `Rsc_Read` | inflates resource `id` into `dst`, registers it, returns its size | resource loaders (above) | matching | `Rsc_Read` (tentative) |
@@ -71,8 +71,12 @@ are `NON_MATCHING`.
 
 - `CART(rsc_ROM_START)` reproduces `lui/addiu %hi/%lo(D_B00BCBC0)`; `+ 8` folds into the `addiu`.
 - The 8-byte frame of `Rsc_Swap32` is the usual unused `s32[2]`.
-- `Rsc_Swap32`: only the `lbu 2(a0)` form gets within 2 instructions; ~25 orderings/typings of
-  the swap expression tried. `Rsc_Swap16`: ~20 variants (s16/s32/u16 temporaries, masks first,
-  `+` instead of `|`) all produce `lhu`; the ROM's `lh` + `srl` + `andi` suggests a form gcc could
-  not narrow (perhaps a union or macro), not found.
+- `Rsc_Swap32`: the `srl 8`/`srl 24` order is a scheduler tie (equal priority, `-dS` dump), broken
+  by RTL order, so `v >> 8` must be emitted first while the `or` keeps `(v >> 24) | ...` first:
+  a `mid = v >> 8` temporary does it. Reordering the `|` terms instead (all 24) changes
+  register allocation. Union locals (`union { u32; u8[4]; }`) stay in
+  registers under SN 2.7.2 and give no frame; the frame needs an array local.
+- `Rsc_Swap16`: `u32 v = *half` keeps `lh` + `srl`; with an `s32` or `u16` temporary (~20 variants)
+  gcc narrows to `lhu`. `Swap16`-style unions (`u8 byte[2]` / `u16`) do leave an unused 8-16 byte
+  frame here, but also load with `lhu`.
 - No version differences (all four versions `same` in `research/version_map`).
