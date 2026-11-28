@@ -255,10 +255,10 @@ Object *Obj_FindType(s32 type, Object *prev) {
 }
 
 /* Next object after `prev` (from the start if NULL) with lo <= type < hi (any type if
- * either is 999999). Types 0x14..0x20 also need alpha > 0 and unk_4E < 2; with `flag`,
+ * either is 999999). Types 0x14..0x20 also need alpha > 0 and hold state (hold.h[1]) < 2; with `flag`,
  * types 0x1F..0x23 are skipped. */
 #ifdef NON_MATCHING
-/* The ROM repeats the type tests in each branch, and its loop pointer for alpha/unk_4E is
+/* The ROM repeats the type tests in each branch, and its loop pointer for alpha/hold.h[1] is
  * obj + 0x4C. */
 Object *Obj_FindTypeRange(s32 lo, s32 hi, Object *prev, s32 flag) {
     Object *obj;
@@ -282,7 +282,7 @@ Object *Obj_FindTypeRange(s32 lo, s32 hi, Object *prev, s32 flag) {
             return obj;
         }
         if (obj->alpha > 0) {
-            count = obj->vars.raw.unk_4C.h[1];
+            count = obj->vars.actor.hold.h[1];
             if (count < 2) {
                 return obj;
             }

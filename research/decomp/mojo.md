@@ -238,3 +238,13 @@ Names proposed (tentative): `sMojoStoreNextObject` (`sMojoStoreNextObject`), `sM
 (`gSwitchObjects`/`gSwitchObjectCount`, the objects with update `func_8003D4CC`, filtered by level).
 Not identified: `D_800B5CF8..D_800B5D00` (only cleared), `D_800BDD58` (set by kind 0x59, cleared by
 actor chunks, read by the archer creator in tu_56610). `gDialogVars+0x6C` is `gDialogVars` + 0x6C.
+
+## Object vars views
+
+`MojoVars` (`vars.mojo`) is the template view: `p[11]`, `cullRange`, `particleKind` (0x5C), `extra[4]`
+(0x60..0x6C), `notCopied[2]` (0x7C/0x80: written for WARP, MNTARGT, MNSPOUT, but Obj_CopyProps does not
+copy them, so those objects start with 0 there), `dropItem`, `extra88`, `floorKind`, `dropAmount`.
+Mojo_SetDrawClass uses `PropVars`; per-kind template writes use the kind's view (`throwable`, `dummy`,
+`actor` for VINECLIM); Mojo_LoadLevel uses `spawner`, `breakable`, `dummy`, `prop.floorKind`,
+`actor.sector`. Left on `vars.raw`: the sound emitter words (effects), chest (world), AreaExit 0x38
+(world), WARP 0x84 (meaning unknown).

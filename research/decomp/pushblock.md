@@ -57,3 +57,9 @@ the first push (`unk_94`); others get gravity `accel[1] = -11500`.
 ## Identification pass
 
 TU name proposed: `src/game/world/pushblock` (its only function is the push-block update, type 0x23).
+
+## Object vars views
+
+`PushBlockVars` (`vars.pushBlock`): `pushRequested`, `sliding`, `pushDelay`, `pushHeading` (set by the
+player push code), `olympus` sub-union at 0x94 (`noGravity` here; `zone` for gOlympusBlock1..3 in
+level.c func_80039F28), `maxY`. gFloorObject is read through `PropVars.floorKind`.

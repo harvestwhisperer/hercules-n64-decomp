@@ -128,3 +128,11 @@ None (no camera function differs in `research/version_map/`); all four versions 
   0xC0, `sCameraRayOffsets` 0x6C, `sCameraSmoothTarget`/`sCameraClearPos` 0xC.
 - `D_800B53F8` (set by B for 80 frames, when blocked, in modes 7/8; holds the distance and
   the look point `D_800B5050`) and `D_800B53FC` are not named: their purpose is not clear enough.
+
+## Object vars views
+
+`CameraVars` (`vars.camera`, `include/types/vars_actor.h`) for gCamera / gSavedCamera:
+`target` 0x2C and `eye` 0x80 are `Object *`, aim offset, distance, pitch/yaw, turn rate, camera offset,
+mode bookkeeping (snap, prevMode, firstFrame, settled flags). Camera_UseAreaCamera copies a whole GENOBJ
+camera over gCamera; the GENOBJ id read there stays on `vars.raw` (GENOBJ camera is world's type).
+Player words read here go through `PlayerVars` (`groundState`, `actionState`).

@@ -57,6 +57,22 @@ typedef union ObjectVars {
     ActorVars actor;
     WanderVars wander;
     PropVars prop;
+    PushBlockVars pushBlock;
+    ThrowableVars throwable;
+    SpawnerVars spawner;
+    BreakableVars breakable;
+    DamageModelVars damageModel;
+    DazeFxVars dazeFx;
+    PickupVars pickup;
+    CameraVars camera;
+    DummyVars dummy;
+    NpcVars npc;
+    HephaestusVars hephaestus;
+    ChironVars chiron;
+    CatVars cat;
+    RoamerVars roamer;
+    HopperVars hopper;
+    CritterVars critter;
     /* effects (types/vars_effect.h) */
     SpriteVars sprite;
     AnimTexVars animTex;

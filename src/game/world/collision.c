@@ -629,7 +629,7 @@ void Obj_CollideWalls(Object *obj, Vec3f *pos, Vec3f *vel, Box3f *box, Vec3f *ar
     hv.y = 0.0f;
     hv.z = vel->z;
     if (obj == gPlayer) {
-        if (obj->vars.raw.unk_48 == 1) {
+        if (obj->vars.player.groundState == 1) {
             hv.y = vel->y;
         }
         lift = 130.0f;
