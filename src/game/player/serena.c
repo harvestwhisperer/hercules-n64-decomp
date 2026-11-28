@@ -772,9 +772,9 @@ void Serena_Update(Object *obj) {
     color[1] = 0;
     color[0] = 0;
     if (D_800BDCE0 != NULL) {
-        color[0] = D_800BDCE0->vars.raw.unk_48;
-        color[1] = D_800BDCE0->vars.raw.unk_4C.w;
-        color[2] = D_800BDCE0->vars.raw.unk_50;
+        color[0] = D_800BDCE0->vars.surface.color[0];
+        color[1] = D_800BDCE0->vars.surface.color[1];
+        color[2] = D_800BDCE0->vars.surface.color[2];
     }
     if (color[0] != 0 || color[1] != 0 || color[2] != 0) {
         obj->shadowSize = 0.0f;
@@ -922,7 +922,7 @@ void Serena_Update(Object *obj) {
         Serena_UpdateSector(obj);
         if (D_8014606C != 0 && D_801460CC != NULL && obj->health != 0) {
             obj->vel[2] = obj->vel[0] = 0.0f;
-            sprintf(gDialogNameBuf, "DLOBJ_%s_%d", strupr(gLevelTable[gCurrentArea].name), D_801460CC->vars.raw.unk_40);
+            sprintf(gDialogNameBuf, "DLOBJ_%s_%d", strupr(gLevelTable[gCurrentArea].name), D_801460CC->vars.readable.dialog);
             Dialog_LoadByName(gDialogNameBuf);
             D_801460CC = NULL;
         }
@@ -948,8 +948,8 @@ void Serena_UpdateSector(Object *obj) {
         if (gSectors[obj->vars.serena.sector].kind == 1) {
             for (i = 0; i < gGenObjCameraCount; i++) {
                 cam = gGenObjCameras[i];
-                if (cam->vars.raw.unk_2C == gSectors[obj->vars.serena.sector].id) {
-                    switch (cam->vars.raw.unk_30) {
+                if (cam->vars.genObjCamera.id == gSectors[obj->vars.serena.sector].id) {
+                    switch (cam->vars.genObjCamera.kind) {
                         case 0:
                             Camera_SetMode(gCamera, 0xC, 0);
                             obj->vars.serena.pathPoint = 0;
@@ -1355,10 +1355,10 @@ s32 Serena_ScanContacts(Object *obj) {
                         }
                     }
                 }
-            } else if ((o->type == 0x48 || o->type == 3) && o->vars.raw.unk_40 > 0 && o->vars.raw.unk_50 > 0) {
+            } else if ((o->type == 0x48 || o->type == 3) && o->vars.readable.dialog > 0 && o->vars.readable.range > 0) {
                 dist = Vec3_Distance(obj->worldPos, o->worldPos);
-                if ((dist <= o->vars.raw.unk_50) & (dist <= best)) {
-                    if (o->vars.raw.unk_4C.w != 0 || Obj_InView(obj, o, 0x5000, 0)) {
+                if ((dist <= o->vars.readable.range) & (dist <= best)) {
+                    if (o->vars.readable.anyAngle != 0 || Obj_InView(obj, o, 0x5000, 0)) {
                         best = dist;
                         sel = o;
                     }

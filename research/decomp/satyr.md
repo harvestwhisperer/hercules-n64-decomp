@@ -218,3 +218,6 @@ Version diffs: none (all 26 functions `same` in p1999, p2000 and PAL).
 | 0x74 | shooter | creators |
 | 0x78 | trail | Arrow_CreatePlayer, Arrow_Destroy |
 | 0x8C | floorY | Arrow_Update `gFloorY = unk_8C; .. unk_8C = gFloorY` |
+
+Other objects: a player arrow's trail generator is stopped with `vars.pgen.spawnTotal = 1`
+(ParticleGen_Update counts it down to state 3).

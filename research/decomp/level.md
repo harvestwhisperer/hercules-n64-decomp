@@ -220,7 +220,6 @@ Counts: 51 functions, 42 matching (all four versions build), 9 `NON_MATCHING`.
   five scripted warps share WarpVars with Warp_Update: their words do not overlap), the front end
   (`frontEnd` controller, `frontEndLogo`, `pressStart`, `frontEndMenu` for both menus),
   `storyPicture`, `switchObj` (func_8003D4CC).
-- Left on `vars.raw`: sound emitters (`obj->sound` 0x90), gSpellEffects 0x44/0x68 (effects), olympus
-  push blocks 0x94/0x98 (toolkit's push block), gryp statues 0x44/0x74 (toolkit's ScriptObj_Contact
-  type; 0x84 uses `actor.dropItem`), the controller's 0x68 (set to 6, never read).
+- Sound emitters use `soundEmitter.enabled` (0x90); the front-end controller's 0x68 is
+  `frontEnd.unk_68` (set to 6, never read).
 - The forest switches pass MOJO p10 (`actor.range`) as their trigger range.

@@ -133,7 +133,9 @@ typedef struct WarpVars {
     /* 0x060 */ struct Object *statue; /* script: statue that takes the pedestal's model (func_80039E30) */
     /* 0x064 */ u8 pad_64[0x18];
     /* 0x07C */ s32 state; /* 0 wait, 1 fade start, 2 wait for the fade, 3 arrive */
-    /* 0x080 */ u8 pad_80[0xC];
+    /* 0x080 */ u8 pad_80[0x4];
+    /* 0x084 */ s32 unk_84; /* 5 in the MOJO template (Mojo_SetProperty), never read */
+    /* 0x088 */ u8 pad_88[0x4];
     /* 0x08C */ struct Object *effects[4]; /* script: effect objects 0x73..0x76 (func_8007CE1C) */
     /* 0x09C */ u8 pad_9C[0x4];
 } WarpVars;
@@ -149,6 +151,32 @@ typedef struct WarpInPointVars {
 } WarpInPointVars;
 SIZE_ASSERT(WarpInPointVars, 0x74);
 
+/* The dinar effect (gDinarEffect, DinarEffect_Create; type 0xB): a sprite animated by Sprite_Animate
+ * that plays a coin sound per animation loop while coins are left to drop (dinars taken or stolen). */
+typedef struct DinarVars {
+    /* 0x02C */ u8 pad_2C[0x10];
+    /* 0x03C */ s32 frame; /* SpriteVars.frame; 0x17 = idle */
+    /* 0x040 */ s32 firstFrame;
+    /* 0x044 */ s32 lastFrame;
+    /* 0x048 */ s32 oneShot;
+    /* 0x04C */ s32 frameTicks;
+    /* 0x050 */ u8 pad_50[0x2C];
+    /* 0x07C */ s32 coinsLeft; /* coin sounds left to play (+5 per pickup or theft) */
+    /* 0x080 */ s32 sfx; /* coin sound: 0x5B dinars picked up, 0x85 stolen by a thief */
+    /* 0x084 */ u8 pad_84[0x1C];
+} DinarVars;
+SIZE_ASSERT(DinarVars, 0x74);
+
+/* Chest (type 0x39, MOJO kinds 0x4F/0x52 CHEST; Chest_Update, Chest_Contact). */
+typedef struct ChestVars {
+    /* 0x02C */ u8 pad_2C[0x1C];
+    /* 0x048 */ s32 number; /* MOJO p7: chest 0..15: dialog gChestDialogNames[number]; gDialogVars.chestOpen / chestClose */
+    /* 0x04C */ u8 pad_4C[0x8];
+    /* 0x054 */ s32 range; /* MOJO p10: its dialog trigger has range + 100 (ActorVars.range) */
+    /* 0x058 */ u8 pad_58[0x48];
+} ChestVars;
+SIZE_ASSERT(ChestVars, 0x74);
+
 /* Front-end controller (FrontEnd_Update, FrontEnd_Draw). */
 typedef struct FrontEndVars {
     /* 0x02C */ s32 state; /* 0/2/3/4/999 */
@@ -156,7 +184,8 @@ typedef struct FrontEndVars {
     /* 0x034 */ struct Object *pressStart; /* FrontEnd_PressStartUpdate object */
     /* 0x038 */ struct Object *menu; /* FrontEnd_MenuUpdate object */
     /* 0x03C */ struct Object *languageMenu; /* FrontEnd_LanguageMenuUpdate object */
-    /* 0x040 */ u8 pad_40[0x2C];
+    /* 0x040 */ u8 pad_40[0x28];
+    /* 0x068 */ s32 unk_68; /* 6 at creation, never read */
     /* 0x06C */ s32 screens; /* drawn: bit 0 panorama, bit 1 main menu, bit 2 language menu */
     /* 0x070 */ u8 pad_70[0xC];
     /* 0x07C */ s32 promptTime; /* phase of the pulsing prompt (ticks) */
@@ -229,7 +258,8 @@ SIZE_ASSERT(SwitchVars, 0x74);
 
 /* Enemy health bar (gEnemyHealthBar, EnemyHealthBar_Create; drawn by Hud_Update). */
 typedef struct EnemyHealthBarVars {
-    /* 0x02C */ u8 pad_2C[0x2C];
+    /* 0x02C */ u8 pad_2C[0x28];
+    /* 0x054 */ s32 unk_54; /* 0 at creation, never read */
     /* 0x058 */ struct Object *target; /* enemy shown (cleared when the bar times out) */
     /* 0x05C */ s32 health; /* enemy health shown */
     /* 0x060 */ s32 maxHealth;
@@ -406,7 +436,11 @@ typedef struct SaveMenuVars {
     /* 0x03C */ s32 entered; /* set on entering a state */
     /* 0x040 */ u8 pad_40[0xC];
     /* 0x04C */ s32 cursorTime; /* gTimeTicks of the last cursor move */
-    /* 0x050 */ u8 pad_50[0x50];
+    /* 0x050 */ s32 unk_50; /* 0 when the menu ends, never read */
+    /* 0x054 */ s32 unk_54; /* 5000 when the title or developer screen ends, never read */
+    /* 0x058 */ u8 pad_58[0x24];
+    /* 0x07C */ s32 unk_7C; /* 0 at creation, never read */
+    /* 0x080 */ u8 pad_80[0x20];
 } SaveMenuVars;
 SIZE_ASSERT(SaveMenuVars, 0x74);
 

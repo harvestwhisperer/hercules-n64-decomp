@@ -207,5 +207,6 @@ the 0x1020 bytes after `sPreNmiMesgBuf`, `ViewMatrices.pad_100` (0xC0, room for 
 
 ## Object views
 
-Game_Update uses `player.groundState`; the player's 0x3C and 0x64 and `gSavedCamera` 0x2C stay on
-`vars.raw` (PlayerVars / the camera type do not name them yet).
+Game_Update uses `player.groundState`; the player's 0x3C is `hercules.magicMode` (under the vid
+test) and 0x64 `player.unk_64` (set to worldPos[1] on a save load, never read); `gSavedCamera` uses
+`vars.camera`.

@@ -94,3 +94,5 @@ is never read. Looks like an original bug; kept as is.
 | 0x78 | turnTarget | Braxis_Update |
 | 0x7C | turnFrames | Braxis_Update |
 | 0x90 | jawGlow | create `unk_90 = (s32)child` |
+
+Other objects: the attack particle generator is stopped with `vars.pgen.state = 3` (ParticleGenVars).

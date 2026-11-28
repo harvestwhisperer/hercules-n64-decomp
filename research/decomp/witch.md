@@ -124,3 +124,6 @@ or (1-5) `gDialogActive != 0` suppresses only the hit sound and effect, not the 
 | 0x74 | retreatFrames | Witch_Contact RandRange(30, 90); Witch_Hurt |
 | 0x7C | hurtState | Witch_Hurt |
 | 0x90 | attackSlots | create 0 |
+
+Other objects: the floor surface `D_800BDCE0` is read through `vars.surface.color[]` (SurfaceVars,
+`types/vars_actor.h`; MOJO p7..p9 of a collision -1 scrolling prop).

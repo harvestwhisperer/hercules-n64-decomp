@@ -341,7 +341,7 @@ void Mojo_SetProperty(Object *tmpl, MojoChunk *chunk) {
                     tmpl->collision = 0;
                     tmpl->vars.mojo.notCopied[0] = 0;
                     tmpl->vars.mojo.notCopied[1] = 0;
-                    tmpl->vars.raw.unk_84 = 5;
+                    tmpl->vars.warp.unk_84 = 5;
                     break;
                 case 0x52: /* CHEST */
                     sMojoChestModelSlot = 0x3A;
@@ -906,7 +906,7 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                     }
                 }
                 if (tmpl.type == 0x39) {
-                    Trigger_Add(obj, 7, 1, obj->vars.raw.unk_54 + 100, 0, gChestDialogNames[obj->vars.raw.unk_48], NULL);
+                    Trigger_Add(obj, 7, 1, obj->vars.chest.range + 100, 0, gChestDialogNames[obj->vars.chest.number], NULL);
                 }
                 if (tmpl.type == 0x3F) {
                     if (gGenObjCameraCount >= 10) {

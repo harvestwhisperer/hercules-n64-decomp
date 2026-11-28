@@ -63,7 +63,7 @@ void Braxis_Defeated(Object *obj) {
 
     obj->unk_28 = 0;
     if (obj->vars.braxis.attack != NULL) {
-        obj->vars.braxis.attack->vars.raw.unk_68 = 3;
+        obj->vars.braxis.attack->vars.pgen.state = 3;
         obj->vars.braxis.attack = NULL;
     }
     if (obj->update != Braxis_Defeated) {
@@ -170,7 +170,7 @@ void Braxis_Update(Object *obj) {
             ModelActor_SetAnim(obj, 0x36, 0x100);
             if (obj->vars.braxis.attack != NULL) {
                 obj->vars.braxis.jawGlow->alpha = 0;
-                obj->vars.braxis.attack->vars.raw.unk_68 = 3;
+                obj->vars.braxis.attack->vars.pgen.state = 3;
                 obj->vars.braxis.attack = NULL;
             }
             Obj_PlayAnimCycleSfx(obj);
@@ -193,7 +193,7 @@ void Braxis_Update(Object *obj) {
             ModelActor_SetAnim(obj, 0x37, 0x100);
             if (obj->vars.braxis.attack != NULL) {
                 obj->vars.braxis.jawGlow->alpha = 0;
-                obj->vars.braxis.attack->vars.raw.unk_68 = 3;
+                obj->vars.braxis.attack->vars.pgen.state = 3;
                 obj->vars.braxis.attack = NULL;
             }
             /* Turns towards turnFrames (the remaining turn time) rather than turnTarget. */
@@ -213,7 +213,7 @@ void Braxis_Update(Object *obj) {
             ModelActor_SetAnim(obj, 0x38, 0x100);
             if (obj->vars.braxis.attack != NULL) {
                 obj->vars.braxis.jawGlow->alpha = 0;
-                obj->vars.braxis.attack->vars.raw.unk_68 = 3;
+                obj->vars.braxis.attack->vars.pgen.state = 3;
                 obj->vars.braxis.attack = NULL;
             }
             if (obj->vars.braxis.turnFrames != 0) {

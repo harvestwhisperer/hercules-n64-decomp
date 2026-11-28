@@ -202,4 +202,5 @@ variable listed by dialog name) and from the C users:
 ## Object view
 
 `dialog` (DialogObjVars, `include/types/vars_world.h`) on gDialogObj: `state`, `current`,
-`savedCamTarget`, `restoreCamMode`, `closedFrame`. Camera words stay on `vars.raw` (camera type).
+`savedCamTarget`, `restoreCamMode`, `closedFrame`. Camera words use `vars.camera` (`eye`, `target`); `gDialogVars.cameraCut` selects a GENOBJ camera by
+`vars.genObjCamera.id` (Camera_UseAreaCamera).

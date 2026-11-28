@@ -116,4 +116,4 @@ Draw callbacks read their objects through the `ObjectVars` views: `Obj_DrawModel
 `Draw3DSprite` → `sprite3D`, `Obj_FollowPlayerNode` → `spell.ready` (all `types/vars_effect.h`);
 `func_80014044`, `Obj_DrawModelScroll`, `func_80015450` → the shared `prop` view
 (`types/vars_actor.h`). `Sky_Draw` and `SceneLights_Save` (sky objects of `Level_SetupEnvironment`)
-stay on `vars.raw` until the sky type has a view.
+use `sky` (SkyVars, `types/vars_world.h`).

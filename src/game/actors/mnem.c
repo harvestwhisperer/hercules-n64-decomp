@@ -91,7 +91,7 @@ void Mnem_Defeated(Object *obj) {
             other = obj->vars.mnem.hold.carried;
             obj->vars.mnem.hold.carried = NULL;
             if (other->type == 0x56) {
-                other->vars.raw.unk_68 = 3;
+                other->vars.pgen.state = 3;
             } else {
                 if (other->vars.mnemRock.ownerModel != NULL) {
                     other->vars.mnemRock.ownerModel->destroy(other->vars.mnemRock.ownerModel);
@@ -280,7 +280,7 @@ void Mnem_Update(Object *obj) {
                 obj->vars.mnem.palmGlow->alpha = 0xFF;
             } else if (obj->animTime >= 130.0f) {
                 obj->vars.mnem.palmGlow->alpha = 0;
-                obj->vars.mnem.hold.carried->vars.raw.unk_68 = 3;
+                obj->vars.mnem.hold.carried->vars.pgen.state = 3;
             }
             break;
 
@@ -297,7 +297,7 @@ void Mnem_Update(Object *obj) {
                 obj->vars.mnem.hold.carried = ParticleGen_Create(7, 0, 0, 640, 30, 0, gBoss, gPlayer, 3100, 20,
                                                    gPlayer->height - 100.0f, &gMnemHeadMtxLocal, 26);
             } else if (obj->animTime >= 68.0f && obj->vars.mnem.hold.carried != NULL) {
-                obj->vars.mnem.hold.carried->vars.raw.unk_68 = 3;
+                obj->vars.mnem.hold.carried->vars.pgen.state = 3;
             }
             break;
     }
@@ -324,7 +324,7 @@ void Mnem_Hurt(Object *obj) {
     if (held != NULL) {
         obj->vars.mnem.hold.carried = NULL;
         if (held->type == 0x56) {
-            held->vars.raw.unk_68 = 3;
+            held->vars.pgen.state = 3;
         } else {
             if (held->vars.mnemRock.ownerModel != NULL) {
                 held->vars.mnemRock.ownerModel->destroy(held->vars.mnemRock.ownerModel);

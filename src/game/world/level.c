@@ -1223,7 +1223,7 @@ void func_800381EC(Object *obj) {
 
     if (obj->update != func_800381EC) {
         obj->update = func_800381EC;
-        SOUND(obj)->vars.raw.unk_90 = 1;
+        SOUND(obj)->vars.soundEmitter.enabled = 1;
         OBJ(gGrypLava)->vars.grypRiser.riseLeft += 600;
         OBJ(gGrypDeath)->vars.grypRiser.riseLeft += 600;
         OBJ(gGrypPlatform)->vars.grypRiser.riseLeft += 600;
@@ -1248,10 +1248,10 @@ void func_800382BC(Object *obj) {
         obj->vars.grypRiser.riseLeft -= 3;
         obj->worldPos[1] += 3.0f;
         if (obj->sound != NULL) {
-            SOUND(obj)->vars.raw.unk_90 = 1;
+            SOUND(obj)->vars.soundEmitter.enabled = 1;
         }
     } else if (obj->sound != NULL) {
-        SOUND(obj)->vars.raw.unk_90 = 0;
+        SOUND(obj)->vars.soundEmitter.enabled = 0;
     }
 }
 
@@ -1264,17 +1264,17 @@ void func_80038308(Object *obj) {
                 obj->vars.grypRiser.counter += 5;
                 obj->worldPos[1] -= 5.0f;
                 if (obj->vars.grypRiser.counter >= 600) {
-                    SOUND(obj)->vars.raw.unk_90 = 0;
+                    SOUND(obj)->vars.soundEmitter.enabled = 0;
                     obj->vars.grypRiser.state = 1;
                     obj->vars.grypRiser.counter = 130;
                 }
-                SOUND(obj)->vars.raw.unk_90 = 1;
+                SOUND(obj)->vars.soundEmitter.enabled = 1;
                 break;
             case 1:
                 if (obj->vars.grypRiser.counter != 0) {
                     obj->vars.grypRiser.counter--;
                 } else {
-                    SOUND(obj)->vars.raw.unk_90 = 1;
+                    SOUND(obj)->vars.soundEmitter.enabled = 1;
                     obj->vars.grypRiser.state = 2;
                     obj->vars.grypRiser.counter = 0;
                 }
@@ -1283,13 +1283,13 @@ void func_80038308(Object *obj) {
                 obj->vars.grypRiser.counter += 5;
                 obj->worldPos[1] += 5.0f;
                 if (obj->vars.grypRiser.counter >= 600) {
-                    SOUND(obj)->vars.raw.unk_90 = 0;
+                    SOUND(obj)->vars.soundEmitter.enabled = 0;
                     obj->update = Obj_NoOp;
                 }
                 break;
         }
         if (gBoss == NULL || gBoss->health <= 0) {
-            SOUND(obj)->vars.raw.unk_90 = 0;
+            SOUND(obj)->vars.soundEmitter.enabled = 0;
             obj->update = Obj_NoOp;
         }
     }
@@ -1954,7 +1954,7 @@ void func_80039E30(Object *obj) {
     }
 }
 
-/* olympus push block (update): unk_94 is 2 past z 3950, 0 before z 3410, else 1; a sound when
+/* olympus push block (update): olympus.zone is 2 past z 3950, 0 before z 3410, else 1; a sound when
  * it reaches either end. */
 void func_80039F28(Object *obj) {
     PushBlock_Update(obj);
@@ -2920,7 +2920,7 @@ void FrontEnd_Init(void) {
     controller->vars.frontEnd.pressStart = intro;
     controller->vars.frontEnd.menu = menu;
     controller->vars.frontEnd.languageMenu = languageMenu;
-    controller->vars.raw.unk_68 = 6;
+    controller->vars.frontEnd.unk_68 = 6;
     if (gFrontEndSkipIntro == 0) {
         controller->vars.frontEnd.screens = 1;
     } else {

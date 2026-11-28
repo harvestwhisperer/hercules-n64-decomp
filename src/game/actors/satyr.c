@@ -765,7 +765,7 @@ INCLUDE_ASM("src/game/actors/satyr", Satyr_Collide);
 void Arrow_Destroy(Object *obj) {
     if (obj->type != 0) {
         if (obj->vars.arrow.trail != NULL) {
-            obj->vars.arrow.trail->vars.raw.unk_54 = 1;
+            obj->vars.arrow.trail->vars.pgen.spawnTotal = 1;
         }
         obj->draw = Obj_NoOp;
         obj->update = Obj_NoOp;

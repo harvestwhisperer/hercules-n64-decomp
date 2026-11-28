@@ -62,6 +62,17 @@ typedef struct WarriorVars {
 } WarriorVars;
 SIZE_ASSERT(WarriorVars, 0x74);
 
+/* Weapon of an armed enemy (func_8000BB28 static model, type 0x42): drawn in the warrior's hand
+ * (func_8004B750). */
+typedef struct WeaponVars {
+    /* 0x02C */ u8 pad_2C[0x18];
+    /* 0x044 */ s32 unk_44; /* 1 from func_8000BB28, never read */
+    /* 0x048 */ u8 pad_48[0x8];
+    /* 0x050 */ struct Object *trail; /* its trail effect (TrailEffect_Create), drawn with it */
+    /* 0x054 */ u8 pad_54[0x4C];
+} WeaponVars;
+SIZE_ASSERT(WeaponVars, 0x74);
+
 /* Thief (type 0x19, Thief_Create): steals the player's dinars. */
 typedef struct ThiefVars {
     /* 0x02C */ s32 weight; /* MOJO p0; 200 at creation */

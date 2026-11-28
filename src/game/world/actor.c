@@ -231,9 +231,9 @@ s32 Throwable_Fly(Object *obj) {
                 color[2] = 0xFF;
                 color[0] = 0xFF;
                 if (D_800BDCE0 != NULL) {
-                    color[0] = D_800BDCE0->vars.raw.unk_48;
-                    color[1] = D_800BDCE0->vars.raw.unk_4C.w;
-                    color[2] = D_800BDCE0->vars.raw.unk_50;
+                    color[0] = D_800BDCE0->vars.surface.color[0];
+                    color[1] = D_800BDCE0->vars.surface.color[1];
+                    color[2] = D_800BDCE0->vars.surface.color[2];
                 }
                 if (color[0] == 0 && color[1] == 0 && color[2] == 0) {
                     color[0] = 0xFF;
@@ -366,7 +366,7 @@ void Obj_Release(Object *carrier) {
 }
 
 /* Puts down what `carrier` holds (Obj_Release); `throwIt` throws it (Actor_PlaceInFront). In area 0,
- * an object with chironRock == -99 marks the current trigger when gDialogVars.chironStep is 1. */
+ * an object with liftKind == -99 marks the current trigger when gDialogVars.chironStep is 1. */
 void Obj_PutDown(Object *carrier, s32 throwIt) {
     Object *held = carrier->vars.actor.hold.carried;
 
@@ -374,7 +374,7 @@ void Obj_PutDown(Object *carrier, s32 throwIt) {
         carrier->vars.actor.hold.carried = NULL;
         return;
     }
-    if (gCurrentArea == 0 && held->vars.throwable.chironRock == -99) {
+    if (gCurrentArea == 0 && held->vars.throwable.liftKind == -99) {
         if (gTriggers[gTrigChironDropRock].activated == 0 && gDialogVars.chironStep == 1) {
             gTriggers[gTrigChironDropRock].activated = gDialogVars.chironStep;
         }
@@ -624,7 +624,7 @@ void Carried_Update(Object *obj) {
                 }
                 break;
             case 0x20:
-                if (gCurrentArea == 0 && obj->vars.throwable.chironRock == -1 &&
+                if (gCurrentArea == 0 && obj->vars.throwable.liftKind == -1 &&
                     (gDialogVars.chironStep == 1 || gDialogVars.chironStep == 2)) {
                     if (++gDialogVars.rocksThrown >= 8) {
                         gTriggers[gTrigChironRocksDone].activated = 1;
@@ -1607,8 +1607,8 @@ s32 Pickup_Contact(Object *obj, Object *other) {
     switch (obj->vid) {
         case 0x53:
             gItems[1].count += obj->vars.pickup.amount;
-            gDinarEffect->vars.raw.unk_80 = 0x5B;
-            gDinarEffect->vars.raw.unk_7C += 5;
+            gDinarEffect->vars.dinar.sfx = 0x5B;
+            gDinarEffect->vars.dinar.coinsLeft += 5;
             gDinarEffect->worldPos[0] = other->worldPos[0];
             gDinarEffect->worldPos[1] = other->worldPos[1];
             gDinarEffect->worldPos[2] = other->worldPos[2];
@@ -1806,8 +1806,9 @@ s32 Chest_Contact(Object *obj, Object *other) {
     return 0;
 }
 
-/* Damaging zone: when `other` is within unk_7C horizontally and unk_80 vertically (and
- * gPlayerInvulnTimer is clear), deals 25 damage; on a hit it disarms itself (unk_74/78/7C = 0).
+/* Damaging zone: when `other` is within hurtRadius horizontally and hurtHeight vertically
+ * (and gPlayerInvulnTimer is clear), deals 25 damage; on a hit it disarms itself (unk_74, unk_78,
+ * hurtRadius = 0).
  * Returns 2 when in range. */
 s32 Fire_Contact(Object *obj, Object *other) {
     s32 range;
@@ -1991,7 +1992,7 @@ void Actor_Wander(Object *obj, s32 walkAnim, s32 standAnim, s32 homeX, s32 homeZ
     }
 }
 
-/* Grabbed by `holder` (holder->unk_38 = obj): clears unk_28, makes the object
+/* Grabbed by `holder` (holder->vars.player.heldActor = obj): clears unk_28, makes the object
  * idle with Actor_HeldUpdate as update, and per type sets the draw and animation. */
 void Actor_Grabbed(Object *obj, Object *holder) {
     obj->unk_28 = 0;

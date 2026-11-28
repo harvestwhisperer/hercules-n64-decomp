@@ -233,7 +233,7 @@ void Minotaur_Fight(Object *obj, s32 dist) {
             Obj_ApplyVelocity(obj);
             ModelActor_StartAnim(obj, 0x98, 0x100);
             Audio_PlaySfxAt(guRandom() % 2 + 0x66, 1, 5000.0f, obj->worldPos, 0);
-            obj->vars.minotaur.trail->vars.raw.unk_50 = -40;
+            obj->vars.minotaur.trail->vars.trail.command = -40;
             if (Obj_InSectorKind(obj, 4)) {
                 func_8000B730(obj);
             }
@@ -252,7 +252,7 @@ void Minotaur_Fight(Object *obj, s32 dist) {
         if (guRandom() & 1) {
             Audio_PlaySfxAt(guRandom() % 3 + 0x68, 1, 5000.0f, obj->worldPos, 0);
         }
-        obj->vars.minotaur.trail->vars.raw.unk_50 = -40;
+        obj->vars.minotaur.trail->vars.trail.command = -40;
     } else {
         angle = atan2s(obj->worldPos[0] - gPlayer->worldPos[0], obj->worldPos[2] - gPlayer->worldPos[2]) & 0xFFFF;
         obj->rotY = AngleApproach((angle + 0x8000) & 0xFFFF, obj->rotY & 0xFFFF, 10);

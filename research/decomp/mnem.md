@@ -101,3 +101,5 @@ Line for `docs/version_diffs.md` (PAL immediates): `Mnem_Create` loads resources
 | 0x6C | unk_6C | Mnem_RockUpdate |
 | 0x80 | spin | Mnem_RockUpdate |
 | 0x88 | ownerModel | rock->unk_88 = (s32)child |
+
+Other objects: an attack particle generator it holds is stopped with `vars.pgen.state = 3`.

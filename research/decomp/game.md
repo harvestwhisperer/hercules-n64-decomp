@@ -285,8 +285,9 @@ address, which can collide with an atlas name of another version (PAL `gIconTabl
   `fade` (Obj_StartFadeOut/Obj_FadeOutUpdate on any object), `pickupItem`, `warp`, `warpInPoint`,
   `breakAnim` (func_8000E438), `movingTrap`, `mnemTarget`, `mnemSpout`, `mnemDoor`, `mnemWater`;
   the dinar effect uses `sprite` for its animation words; player code uses `player`.
-- Left on `vars.raw`: the dinar effect's 0x7C/0x80 and the trail effect (effects' layouts), the
-  ares weapon 0x44 (func_8000BB28, enemies), the chest 0x48 and GENOBJ cameras (toolkit), camera
-  and sound-emitter words, particle generators, player words that PlayerVars does not name yet
-  (0x3C, 0x5C, 0x60, 0x8C), the carried object's 0x3C (throwable), the health bar's 0x54 (cleared,
+- `dinar` (DinarVars: the sprite frame words plus `coinsLeft` 0x7C and `sfx` 0x80) and `chest`
+  (ChestVars: `number` 0x48 = MOJO p7, `range` 0x54) are new here; the weapon of func_8000BB28 is
+  `weapon` (`types/vars_enemy.h`), GENOBJ cameras `genObjCamera` (`types/vars_actor.h`), the carried
+  object's lift gauge test `throwable.liftKind`, Player_Switch's NPC trigger `npc.triggerIndex`,
+  MnemDoor's rise generator `pgen.cfg.rise.spawnRadius`, the health bar's 0x54 `unk_54` (cleared,
   never read).

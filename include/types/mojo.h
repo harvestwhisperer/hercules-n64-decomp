@@ -23,7 +23,7 @@ typedef struct MojoChunk {
     } u;
 } MojoChunk;
 
-/* The eleven object parameters unk_2C..unk_54 that MOJO properties 11..21 set (Mojo_SetProperty);
+/* The eleven object parameters at Object 0x2C..0x54 (MojoVars.p) that MOJO properties 11..21 set (Mojo_SetProperty);
  * copied as one block by Actor_SetParams. */
 typedef struct MojoParams {
     /* 0x00 */ s32 p[11];

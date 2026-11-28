@@ -246,5 +246,6 @@ actor chunks, read by the archer creator in tu_56610). `gDialogVars+0x6C` is `gD
 copy them, so those objects start with 0 there), `dropItem`, `extra88`, `floorKind`, `dropAmount`.
 Mojo_SetDrawClass uses `PropVars`; per-kind template writes use the kind's view (`throwable`, `dummy`,
 `actor` for VINECLIM); Mojo_LoadLevel uses `spawner`, `breakable`, `dummy`, `prop.floorKind`,
-`actor.sector`. Left on `vars.raw`: the sound emitter words (effects), chest (world), AreaExit 0x38
-(world), WARP 0x84 (meaning unknown).
+`actor.sector`. The chest trigger reads `chest.number` / `chest.range`
+(ChestVars, `types/vars_world.h`); the WARP template's 0x84 = 5 is `warp.unk_84` (never read). GENOBJ
+cameras (kind 0x57) are `GenObjCameraVars`, VINECLIM objects `ClimbableVars` (`types/vars_actor.h`).

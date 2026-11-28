@@ -20,7 +20,7 @@
 /* Armed humanoid enemies (object type 0x18) built from one model slot `vid`: 0xE-0x12,
  * 0x14, 0x15, 0x16 (Ares, the boss) and 0x17-0x20 (town people that turn hostile through a
  * dialog); fields in vars.warrior (WarriorVars). Each carries a weapon object with a trail
- * effect (the weapon's unk_50). Ares (vars.warrior.phase.ares) splits into three: itself and
+ * effect (the weapon's vars.weapon.trail). Ares (vars.warrior.phase.ares) splits into three: itself and
  * the two copies sAresCopy1 / sAresCopy2. */
 
 extern s32 gAresWave;          /* Ares wave state */
@@ -49,7 +49,7 @@ void func_8004B750(Object *obj) {
         weapon->alpha = obj->alpha;
         Obj_DrawAttached(weapon);
         if (obj->health > 0) {
-            DrawTrailEffect((Object *)weapon->vars.raw.unk_50);
+            DrawTrailEffect(weapon->vars.weapon.trail);
         }
     }
 }
@@ -208,7 +208,7 @@ Object *func_8004B80C(s32 x, s32 y, s32 z, s32 weaponModel, s32 model) {
     trail->update = func_8004BF44;
     trail->vars.trail.owner = obj;
     trail->draw = Obj_NoOp;
-    weapon->vars.raw.unk_50 = (s32)trail;
+    weapon->vars.weapon.trail = trail;
     ModelActor_SetAnim(obj, obj->vars.warrior.animBase + 0xBF, 0xA0);
     obj->radius = 200.0f;
     obj->height = 300.0f;
@@ -304,8 +304,8 @@ void func_8004BC6C(Object *obj) {
     }
 }
 
-/* Weapon trail (its unk_2C = owner): freed with its owner; drawn (unk_50 = 0xFFFF) during the
- * owner's attack animations unless unk_50 is -40, which other animations turn into -60. */
+/* Weapon trail (its owner = the warrior): freed with its owner; drawn (command 0xFFFF) during the
+ * owner's attack animations unless command is -40, which other animations turn into -60. */
 void func_8004BF44(Object *trail) {
     Object *owner = trail->vars.trail.owner;
 

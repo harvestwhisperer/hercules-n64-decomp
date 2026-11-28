@@ -61,8 +61,8 @@ cleared), `unk_40` actionState, `unk_44` stickSpeed, `unk_48` groundState, `unk_
 set), `unk_54` lockTarget (also the aimed-at target), `unk_58` unk_58, `unk_5C` path, `unk_68`
 knockdownDamage, `unk_70` knockedDown, `unk_80` sector, `unk_8C` pathPoint, `unk_90`
 attackerSlots, `unk_9C` fell. NPC form: `unk_50` busy, `unk_54` range, `unk_6C` trigger, `unk_80`
-landed. Evidence: the field list in the summary above and the code. Still on `vars.raw`: markers,
-`gEnemyHealthBar`, cameras, readables, coloured ground.
+landed. Evidence: the field list in the summary above and the code. Other objects:
+readables `vars.readable`, GENOBJ cameras `vars.genObjCamera`, floor surface `vars.surface.color[]`.
 
 ## Functions
 

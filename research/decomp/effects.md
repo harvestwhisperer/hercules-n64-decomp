@@ -239,4 +239,4 @@ of the header and in the phase-1 tables (creators, updates and draw callbacks of
 | `pgen` | `ParticleGen_Create`: words 0x38..0x50 are the union `cfg` with one member per updater (`rise`, `bounce`, `ring`, `smoke`, `dust`, `sparks`, `ownerBurst`, `shots`, `burst`) and `args` for the create call; 0x34 is `spawn.interval`, or `spawn.dustCount` for type 3 |
 
 Enemies hit by a spell use the shared `actor` view (`spellStun`, `hold`). `HitEffect_Create`
-still reads a type 0x20 object's 0x30 through `vars.raw` (throwable kind, toolkit's type).
+reads a type 0x20 object's 0x30 as `vars.throwable.kind`.

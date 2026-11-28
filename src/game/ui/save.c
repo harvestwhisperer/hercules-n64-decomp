@@ -506,7 +506,7 @@ void func_800288EC(Object *obj) {
 void SaveMenu_End(Object *obj) {
     if (obj->vars.saveMenu.entered) {
         obj->vars.saveMenu.entered = FALSE;
-        obj->vars.raw.unk_50 = 0;
+        obj->vars.saveMenu.unk_50 = 0;
         obj->draw = Obj_NoOp;
         Game_Start();
     }
@@ -543,7 +543,7 @@ void Legal_State(Object *obj) {
     if (obj->timer == 0 || (obj->timer < 400 && (gContPressed[0] & MENU_BUTTONS))) {
 #endif
         Audio_PlaySfxAt(SFX_SELECT, 0, 0.0f, NULL, 0);
-        obj->vars.raw.unk_54 = 5000;
+        obj->vars.saveMenu.unk_54 = 5000;
         SaveMenu_Step(obj, 1);
         Obj_DestroyType(1);
         gClearFramebuffer = TRUE;
@@ -576,7 +576,7 @@ void DevScreen_State(Object *obj) {
         }
     } else if (gFadeState == 5) {
         D_800B4C2C = FALSE;
-        obj->vars.raw.unk_54 = 5000;
+        obj->vars.saveMenu.unk_54 = 5000;
         SaveMenu_Step(obj, 1);
         obj->draw = Obj_NoOp;
         Obj_DestroyType(1);
@@ -599,7 +599,7 @@ void SaveMenu_Create(void) {
     } else if (D_800B4C30 == 3) {
         D_800B4C30 = 0;
     }
-    obj->vars.raw.unk_7C = 0;
+    obj->vars.saveMenu.unk_7C = 0;
     memset((char *)gMenuResIds, 0, sizeof(gMenuResIds));
 }
 

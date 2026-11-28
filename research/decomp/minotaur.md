@@ -157,3 +157,5 @@ time; `unk_170` state.
 | 0x84 | dropItem | create; Obj_DropItem |
 | 0x90 | actionTimer | Minotaur_TryBlock / Minotaur_Update |
 | 0x9C | battleSong | Minotaur_Update/Minotaur_Defeated |
+
+Other objects: the axe trail is driven through `vars.trail.command` (TrailVars).

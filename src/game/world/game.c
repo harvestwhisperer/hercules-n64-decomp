@@ -98,18 +98,18 @@ void DelayLoop(void) {
     }
 }
 
-/* Per-frame function of the dinar effect: while unk_7C coins are left to drop, plays sound
- * unk_80 each time Sprite_Animate moves it out of state 0x17. */
+/* Per-frame function of the dinar effect: while coinsLeft coins are left to drop, plays sound
+ * sfx each time Sprite_Animate moves it out of frame 0x17. */
 void DinarEffect_Update(Object *obj) {
-    s32 state = obj->vars.sprite.frame;
+    s32 state = obj->vars.dinar.frame;
 
     if (state != 0x17) {
         Sprite_Animate(obj);
-    } else if (obj->vars.raw.unk_7C != 0) {
+    } else if (obj->vars.dinar.coinsLeft != 0) {
         Sprite_Animate(obj);
-        if (obj->vars.sprite.frame != state) {
-            obj->vars.raw.unk_7C--;
-            Audio_PlaySfxAt(obj->vars.raw.unk_80, 0, 5000.0f, obj->worldPos, 0);
+        if (obj->vars.dinar.frame != state) {
+            obj->vars.dinar.coinsLeft--;
+            Audio_PlaySfxAt(obj->vars.dinar.sfx, 0, 5000.0f, obj->worldPos, 0);
         }
     }
 }
@@ -123,13 +123,13 @@ void DinarEffect_Create(void) {
     obj->update = DinarEffect_Update;
     obj->draw = Obj_NoOp;
     obj->image = gIconTable[23];
-    obj->vars.sprite.frame = 0x17;
-    obj->vars.sprite.firstFrame = 0x17;
-    obj->vars.sprite.lastFrame = 0x1A;
+    obj->vars.dinar.frame = 0x17;
+    obj->vars.dinar.firstFrame = 0x17;
+    obj->vars.dinar.lastFrame = 0x1A;
     gDinarEffect = obj;
-    obj->vars.sprite.oneShot = 0;
-    obj->vars.sprite.frameTicks = 1;
-    obj->vars.raw.unk_7C = 0;
+    obj->vars.dinar.oneShot = 0;
+    obj->vars.dinar.frameTicks = 1;
+    obj->vars.dinar.coinsLeft = 0;
 }
 
 /* Loads the resources kept for the whole game: shared models and images, the HUD pictures,
@@ -350,32 +350,32 @@ void Area_Enter(s32 area, s32 atStart) {
     }
     if (atStart) {
         for (i = 0; i < gGenObjCameraCount; i++) {
-            if (gGenObjCameras[i]->vars.raw.unk_2C != -1) {
+            if (gGenObjCameras[i]->vars.genObjCamera.id != -1) {
                 continue;
             }
-            if (gGenObjCameras[i]->vars.raw.unk_38 > 0) {
+            if (gGenObjCameras[i]->vars.genObjCamera.path > 0) {
                 switch (gPlayer->vid) {
                     case 1:
                     case 2:
                         gPlayer->vars.hercules.move.walk.point = 0;
-                        gPlayer->vars.hercules.move.walk.path = gGenObjCameras[i]->vars.raw.unk_38 - 1;
+                        gPlayer->vars.hercules.move.walk.path = gGenObjCameras[i]->vars.genObjCamera.path - 1;
                         gPlayer->update = Hercules_WalkPath;
                         break;
                     case 3:
                     case 4:
                         gPlayer->vars.iolaus.pathPoint = 0;
-                        gPlayer->vars.iolaus.move.path = gGenObjCameras[i]->vars.raw.unk_38 - 1;
+                        gPlayer->vars.iolaus.move.path = gGenObjCameras[i]->vars.genObjCamera.path - 1;
                         gPlayer->update = Iolaus_WalkPath;
                         break;
                     case 5:
                         gPlayer->vars.serena.pathPoint = 0;
-                        gPlayer->vars.serena.path = gGenObjCameras[i]->vars.raw.unk_38 - 1;
+                        gPlayer->vars.serena.path = gGenObjCameras[i]->vars.genObjCamera.path - 1;
                         gPlayer->update = Serena_WalkPath;
                         break;
                 }
             }
             cam = gGenObjCameras[i];
-            switch (cam->vars.raw.unk_30) {
+            switch (cam->vars.genObjCamera.kind) {
                 case 0:
                     Camera_SetMode(gCamera, 12, 0);
                     break;
@@ -484,7 +484,7 @@ void EnemyHealthBar_Create(void) {
     obj->draw = Obj_NoOp;
     obj->update = Obj_NoOp;
     obj->image = gIconTable[1];
-    obj->vars.raw.unk_54 = 0;
+    obj->vars.enemyHealthBar.unk_54 = 0;
     obj->vars.enemyHealthBar.target = NULL;
     obj->vars.enemyHealthBar.health = 0;
     obj->vars.enemyHealthBar.maxHealth = 0;
@@ -646,7 +646,7 @@ void Hud_Update(Object *obj) {
         } else {
             DrawImagePlain(rsc_get_data(gIconTable[ICON(0xE4)]), 264, 77, 0, 0, 0, 0);
         }
-    } else if (gPlayer->vars.player.hold.carried != NULL && gPlayer->vars.player.hold.carried->vars.raw.unk_3C == -99) {
+    } else if (gPlayer->vars.player.hold.carried != NULL && gPlayer->vars.player.hold.carried->vars.throwable.liftKind == -99) {
         Hud_DrawLiftGauge(275, 113, (f32)gLiftGauge / 100000.0f);
     }
 #if defined(VERSION_PAL)
@@ -865,7 +865,7 @@ Object *func_8000BB28(s32 model) {
     obj->draw = Obj_NoOp;
     obj->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
     obj->type = 0x42;
-    obj->vars.raw.unk_44 = 1;
+    obj->vars.weapon.unk_44 = 1;
     obj->alpha = 255;
     obj->scale[0] = 256.0f;
     obj->scale[1] = 256.0f;
@@ -1076,7 +1076,7 @@ void Player_Switch(Object *player, Object *other, s32 newType, s32 state) {
                 break;
             }
             oldType = player->vid;
-            gTriggers[other->vars.raw.unk_6C].done = state;
+            gTriggers[other->vars.npc.triggerIndex].done = state;
             sSwitchOldPos[0] = player->worldPos[0];
             sSwitchOldPos[1] = player->worldPos[1];
             sSwitchOldPos[2] = player->worldPos[2];
@@ -2007,8 +2007,8 @@ void Warp_Update(Object *obj) {
                 gSectorCamera = NULL;
                 for (i = 0; i < gGenObjCameraCount; i++) {
                     cam = gGenObjCameras[i];
-                    if (point->vars.warpInPoint.id == cam->vars.raw.unk_2C) {
-                        switch (cam->vars.raw.unk_30) {
+                    if (point->vars.warpInPoint.id == cam->vars.genObjCamera.id) {
+                        switch (cam->vars.genObjCamera.kind) {
                             case 0:
                                 Camera_SetMode(gCamera, 12, 0);
                                 break;
@@ -2138,15 +2138,15 @@ void func_8000E438(Object *obj) {
 }
 
 /* Per-frame function of a chest (mojo kinds 0x4F/0x52, ")CHEST"): plays animation 7 or 8 once
- * when gDialogVars.chestOpen / chestClose name this chest (unk_48). */
+ * when gDialogVars.chestOpen / chestClose name this chest (number). */
 void Chest_Update(Object *obj) {
     if (obj->anim == 7 || obj->anim == 8) {
         ModelActor_AnimOnce(obj);
     }
-    if (gDialogVars.chestOpen == obj->vars.raw.unk_48) {
+    if (gDialogVars.chestOpen == obj->vars.chest.number) {
         ModelActor_SetAnim(obj, 7, 0x100);
         gDialogVars.chestOpen = -1;
-    } else if (gDialogVars.chestClose == obj->vars.raw.unk_48) {
+    } else if (gDialogVars.chestClose == obj->vars.chest.number) {
         ModelActor_SetAnim(obj, 8, 0x100);
         gDialogVars.chestClose = -1;
     }
@@ -2708,7 +2708,7 @@ void MnemDoor_Update(Object *obj) {
                 obj->sound->vars.soundEmitter.enabled = 1;
             }
             if (obj->vars.mnemDoor.number == 1) {
-                obj->vars.mnemDoor.effect->vars.raw.unk_38 += 10;
+                obj->vars.mnemDoor.effect->vars.pgen.cfg.rise.spawnRadius += 10;
             }
             switch (obj->vars.mnemDoor.number) {
                 case 1:
@@ -3171,8 +3171,8 @@ void Player_WarpTo(s32 id) {
     if (point != NULL) {
         for (i = 0; i < gGenObjCameraCount; i++) {
             cam = gGenObjCameras[i];
-            if (id == cam->vars.raw.unk_2C) {
-                switch (cam->vars.raw.unk_30) {
+            if (id == cam->vars.genObjCamera.id) {
+                switch (cam->vars.genObjCamera.kind) {
                     case 0:
                         Camera_SetMode(gCamera, 12, 0);
                         break;

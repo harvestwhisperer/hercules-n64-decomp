@@ -6,9 +6,9 @@
 #include "ultra64.h"
 #include "macros.h"
 
-/* Particle of a particle generator (pgen object, type 0x56): ParticleGen_Update allocates obj->unk_2C
- * of them at obj->unk_74; the per-type updaters spawn and move them, ParticleGen_Draw draws each as a
- * textured quad (4 Vtx, double-buffered at obj->unk_78). */
+/* Particle of a particle generator (pgen object, type 0x56): ParticleGen_Update allocates maxCount
+ * of them at particles (ParticleGenVars); the per-type updaters spawn and move them, ParticleGen_Draw draws each as a
+ * textured quad (4 Vtx, double-buffered at vtxBuf). */
 typedef struct Particle {
     /* 0x00 */ s32 active;    /* 0 free, 1 live; 2 spent (bursts, shots that hit), 3 shot bursting on a type 18 target */
     /* 0x04 */ f32 pos[3];
@@ -19,7 +19,7 @@ typedef struct Particle {
     /* 0x28 */ f32 vel[3];    /* per 100 ticks, added to pos */
     /* 0x34 */ u8 color[4];   /* RGBA */
     /* 0x38 */ s32 birth;     /* frame counter (gFrameCount) at spawn */
-    /* 0x3C */ s16 tex;       /* index into the generator's textures (obj->unk_80, unk_84) */
+    /* 0x3C */ s16 tex;       /* index into the generator's textures (ParticleGenVars.textures) */
     /* 0x3E */ s16 unk_3E;    /* per type: roll speed, bounce speed, or growth per frame */
     /* 0x40 */ s16 spin;    /* roll speed of a type 7/8 burst sprite */
     /* 0x42 */ s16 orbitAngle;    /* type 1: angle around the generator */

@@ -507,7 +507,7 @@ s32 func_800143B4(Object *obj) {
     return TRUE;
 }
 
-/* Saves the scene's ambient and light 1 colors and clears unk_90. */
+/* Saves the scene's ambient and light 1 colors and clears lightMode. */
 void SceneLights_Save(Object *obj) {
     sTintR = 255;
     sTintG = 255;
@@ -523,11 +523,11 @@ void SceneLights_Save(Object *obj) {
 
 #ifdef NON_MATCHING
 /* The lights-restored test keeps its result in $a0 instead of $v0. */
-/* Draws the object centred on the camera horizontally, opaque, spun about Y by unk_8C plus a
- * random amount each frame, and runs a scene lighting effect, mode unk_90:
+/* Draws the object centred on the camera horizontally, opaque, spun about Y by spin plus a
+ * random amount each frame, and runs a scene lighting effect, mode lightMode:
  * 0 brings the lights back up to the colors saved by SceneLights_Save, 1 dims them, 2 flickers
  * the ambient and light 1 colors, 3 strikes lightning. The resulting tint is passed to the
- * object unk_98 (unk_94 set, color in unk_64..unk_6C), which draws with it in the default mode. */
+ * object tintTarget (tinted set, color in tintR..tintB), which draws with it in the default mode. */
 s32 Sky_Draw(Object *obj) {
     s32 rotA[3][3];
     s32 rotB[3][3];

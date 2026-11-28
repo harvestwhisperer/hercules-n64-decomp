@@ -436,7 +436,7 @@ void Checkpoint_Restore(void) {
     gPlayer->rotX = gSaveFile[slot].unk_30;
     gPlayer->rotY = gSaveFile[slot].heading;
     gPlayer->rotZ = gSaveFile[slot].unk_38;
-    gPlayer->vars.raw.unk_64 = gPlayer->worldPos[1];
+    gPlayer->vars.player.unk_64 = gPlayer->worldPos[1];
     for (i = 0; i < 91; i++) {
         gItems[i].count = gSaveFile[slot].itemCounts[i];
     }

@@ -62,7 +62,7 @@ extern s32 D_801460FC;
 extern s32 D_80146104;
 extern s32 D_800BC9E4;              /* frames the stick has been idle (-1: off) */
 extern u16 gZPressFrame;
-extern Object *gSkyObject;          /* HUD object: unk_90 = spell being cast (0 none) */
+extern Object *gSkyObject;          /* sky object (SkyVars): lightMode set by the spells */
 extern char gDialogNameBuf[];           /* dialog name buffer */
 extern s32 gSpellTargetCount;
 extern Object *D_800BDA10;          /* wall object touched in Obj_CollideWalls (rumble) */
@@ -874,7 +874,7 @@ void Hercules_Actions(Object *obj, s32 animDone) {
     } else {
         D_801460D8 = -1;
     }
-    if (obj->vars.hercules.hold.carried != NULL && obj->vars.hercules.hold.carried->vars.raw.unk_3C != -99) {
+    if (obj->vars.hercules.hold.carried != NULL && obj->vars.hercules.hold.carried->vars.throwable.liftKind != -99) {
         holding = TRUE;
     }
     starting = FALSE;
@@ -932,7 +932,7 @@ void Hercules_Actions(Object *obj, s32 animDone) {
                             return;
                         }
                         if (target->type == 0x20) {
-                            if (target->vars.raw.unk_30 == 2) {
+                            if (target->vars.throwable.kind == 2) {
                                 Obj_PutDown(obj, 0);
                             } else {
                                 Obj_PutDown(obj, 1);
@@ -988,7 +988,7 @@ void Hercules_Actions(Object *obj, s32 animDone) {
                         break;
                     }
                     if (gAPressed != 0 && target->type == 0x22 && obj->vars.hercules.attackChoice == 2 && obj->vars.hercules.groundState != 1 &&
-                        obj->vars.hercules.groundState != -1 && target->vars.raw.unk_30 == 0) {
+                        obj->vars.hercules.groundState != -1 && target->vars.climbable.surface == 0) {
                         /* grab a ledge and hang from it */
                         ModelActor_SetAnim(obj, 0x146, D_80146068);
                         obj->vars.hercules.actionState = 9;
@@ -1004,9 +1004,9 @@ void Hercules_Actions(Object *obj, s32 animDone) {
                         obj->vars.hercules.move.climb.height = gDeltaTime * 128.0f;
                         obj->worldPos[1] += gDeltaTime * 128.0f;
                         obj->vars.hercules.groundState = -1;
-                        obj->vars.hercules.move.climb.top = target->vars.raw.unk_38 - 150;
+                        obj->vars.hercules.move.climb.top = target->vars.climbable.height - 150;
                         D_801460F8 = 0;
-                        obj->vars.hercules.landing.climbSurface = target->vars.raw.unk_30;
+                        obj->vars.hercules.landing.climbSurface = target->vars.climbable.surface;
                         Obj_SavePos(obj);
                         Camera_ResetDefault();
                         return;
@@ -1027,12 +1027,12 @@ void Hercules_Actions(Object *obj, s32 animDone) {
                             D_80146104 = 4;
                             return;
                         }
-                        /* pick up a liftable object (type 0x20, size by unk_30) */
+                        /* pick up a liftable object (type 0x20, size by kind) */
                         blocked = FALSE;
-                        if (target->type == 0x20 && (target->vars.raw.unk_30 < 3 || target->vars.raw.unk_30 == 7) &&
+                        if (target->type == 0x20 && (target->vars.throwable.kind < 3 || target->vars.throwable.kind == 7) &&
                             gThrownObject != NULL && gThrownObject->type == target->type) {
-                            if ((target->vars.raw.unk_30 < 3 && gThrownObject->vars.raw.unk_30 < 3) ||
-                                (target->vars.raw.unk_30 == 7 && gThrownObject->vars.raw.unk_30 == target->vars.raw.unk_30)) {
+                            if ((target->vars.throwable.kind < 3 && gThrownObject->vars.throwable.kind < 3) ||
+                                (target->vars.throwable.kind == 7 && gThrownObject->vars.throwable.kind == target->vars.throwable.kind)) {
                                 blocked = TRUE;
                             }
                         }
@@ -1040,10 +1040,10 @@ void Hercules_Actions(Object *obj, s32 animDone) {
                             break;
                         }
                         step = 0;
-                        if (target->type == 0x20 && target->vars.raw.unk_30 >= 0) {
-                            if (target->vars.raw.unk_30 < 3) {
+                        if (target->type == 0x20 && target->vars.throwable.kind >= 0) {
+                            if (target->vars.throwable.kind < 3) {
                                 step = 6;
-                            } else if (target->vars.raw.unk_30 < 6) {
+                            } else if (target->vars.throwable.kind < 6) {
                                 step = 12;
                             }
                         }
@@ -1057,9 +1057,9 @@ void Hercules_Actions(Object *obj, s32 animDone) {
                     }
                     if (target->type == 0x23 && obj->vars.hercules.attackChoice == 2) {
                         /* push a block */
-                        target->vars.raw.unk_30 = 1;
-                        target->vars.raw.unk_60 = 5;
-                        target->vars.raw.unk_9C = obj->rotY;
+                        target->vars.pushBlock.pushRequested = 1;
+                        target->vars.pushBlock.pushDelay = 5;
+                        target->vars.pushBlock.pushHeading = obj->rotY;
                         ModelActor_StartAnim(obj, 0x151, 0x100);
                         obj->vars.hercules.actionState = 7;
                         return;
@@ -1091,10 +1091,10 @@ void Hercules_Actions(Object *obj, s32 animDone) {
         if (obj->vars.hercules.carryState != 0) {
             target = obj->vars.hercules.hold.carried;
             step = 0;
-            if (target->type == 0x20 && target->vars.raw.unk_30 >= 0) {
-                if (target->vars.raw.unk_30 < 3) {
+            if (target->type == 0x20 && target->vars.throwable.kind >= 0) {
+                if (target->vars.throwable.kind < 3) {
                     step = 6;
-                } else if (target->vars.raw.unk_30 < 6) {
+                } else if (target->vars.throwable.kind < 6) {
                     step = 12;
                 }
             }
@@ -1138,10 +1138,10 @@ void Hercules_Actions(Object *obj, s32 animDone) {
         if (obj->vars.hercules.carryState != 0) {
             target = obj->vars.hercules.hold.carried;
             step = 0;
-            if (target->type == 0x20 && target->vars.raw.unk_30 >= 0) {
-                if (target->vars.raw.unk_30 < 3) {
+            if (target->type == 0x20 && target->vars.throwable.kind >= 0) {
+                if (target->vars.throwable.kind < 3) {
                     step = 6;
-                } else if (target->vars.raw.unk_30 < 6) {
+                } else if (target->vars.throwable.kind < 6) {
                     step = 12;
                 }
             }
@@ -1547,7 +1547,7 @@ void Hercules_Update(Object *obj) {
             case 11:
                 /* lifting: A mashed fills gLiftGauge up to 100000 */
                 held = obj->vars.hercules.hold.carried;
-                if (held->vars.throwable.chironRock != -99 && ModelActor_AnimOnce(obj) == 1) {
+                if (held->vars.throwable.liftKind != -99 && ModelActor_AnimOnce(obj) == 1) {
                     gLiftGauge = 100000;
                 }
                 if (gLiftGauge >= 100000) {
@@ -1556,24 +1556,24 @@ void Hercules_Update(Object *obj) {
                     gTargetMarker->vars.targetMarker.target = 0;
                     offset = 0;
                     if (held->type == 0x20) {
-                        if (held->vars.raw.unk_30 >= 0) {
-                            if (held->vars.raw.unk_30 < 3) {
+                        if (held->vars.throwable.kind >= 0) {
+                            if (held->vars.throwable.kind < 3) {
                                 offset = 6;
-                            } else if (held->vars.raw.unk_30 < 6) {
+                            } else if (held->vars.throwable.kind < 6) {
                                 offset = 12;
                             }
                         }
                     }
                     ModelActor_SetAnim(obj, offset + 0x15F, 0x100);
                     obj->vars.hercules.actionState = 0;
-                } else if (held->vars.throwable.chironRock == -99) {
+                } else if (held->vars.throwable.liftKind == -99) {
                     gLiftGauge = LiftGauge_Step(0, 0x8000, gLiftGauge, held->vars.actor.weight);
                     ModelActor_AnimSetFraction(obj, gLiftGauge / 100000.0f);
                 }
                 if (gLiftGauge == 0) {
                     if (obj->vars.hercules.hold.carried != NULL) {
                         if (held->type == 0x20) {
-                            if (held->vars.raw.unk_30 == 2) {
+                            if (held->vars.throwable.kind == 2) {
                                 Obj_PutDown(obj, 0);
                             } else {
                                 Obj_PutDown(obj, 1);
@@ -1622,7 +1622,7 @@ void Hercules_Update(Object *obj) {
         }
         if (obj->anim == 0x15B || obj->anim == 0x161 || obj->anim == 0x167) {
             /* lifted in area 0: fires the trigger gTrigChironMeter once gDialogVars.chironStep is 1 */
-            if (gCurrentArea == 0 && obj->vars.hercules.hold.carried->vars.raw.unk_3C == -99 &&
+            if (gCurrentArea == 0 && obj->vars.hercules.hold.carried->vars.throwable.liftKind == -99 &&
                 gTriggers[gTrigChironMeter].activated == 0 && gDialogVars.chironStep == 1) {
                 gTriggers[gTrigChironMeter].activated = gDialogVars.chironStep;
             }
@@ -1637,7 +1637,7 @@ void Hercules_Update(Object *obj) {
 
     if (obj->vars.hercules.carryState != 0) {
         held = obj->vars.hercules.hold.carried;
-        if (held != NULL && held->type == 0x20 && held->vars.raw.unk_30 == 2) {
+        if (held != NULL && held->type == 0x20 && held->vars.throwable.kind == 2) {
             obj->radius = 350.0f;
         } else {
             obj->radius = 200.0f;
@@ -1687,9 +1687,9 @@ void Hercules_Update(Object *obj) {
     color[1] = 0;
     color[0] = 0;
     if (D_800BDCE0 != NULL) {
-        color[0] = D_800BDCE0->vars.raw.unk_48;
-        color[1] = D_800BDCE0->vars.raw.unk_4C.w;
-        color[2] = D_800BDCE0->vars.raw.unk_50;
+        color[0] = D_800BDCE0->vars.surface.color[0];
+        color[1] = D_800BDCE0->vars.surface.color[1];
+        color[2] = D_800BDCE0->vars.surface.color[2];
     }
     if (color[0] == 0 && color[1] == 0 && color[2] == 0) {
         color[0] = 0xFF;
@@ -1863,7 +1863,7 @@ void Hercules_Update(Object *obj) {
     Hercules_UpdateSector(obj);
     if (D_8014606C != 0 && D_801460CC != NULL && obj->health != 0) {
         obj->vel[0] = obj->vel[2] = 0.0f;
-        sprintf(gDialogNameBuf, "DLOBJ_%s_%d", strupr(gLevelTable[gCurrentArea].name), D_801460CC->vars.raw.unk_40);
+        sprintf(gDialogNameBuf, "DLOBJ_%s_%d", strupr(gLevelTable[gCurrentArea].name), D_801460CC->vars.readable.dialog);
         Dialog_LoadByName(gDialogNameBuf);
         D_801460CC = NULL;
     }
@@ -1885,8 +1885,8 @@ void Hercules_UpdateSector(Object *obj) {
         if (gSectors[obj->vars.hercules.sector].kind == 1) {
             for (i = 0; i < gGenObjCameraCount; i++) {
                 cam = gGenObjCameras[i];
-                if (cam->vars.raw.unk_2C == gSectors[obj->vars.hercules.sector].id) {
-                    switch (cam->vars.raw.unk_30) {
+                if (cam->vars.genObjCamera.id == gSectors[obj->vars.hercules.sector].id) {
+                    switch (cam->vars.genObjCamera.kind) {
                         case 0:
                             Camera_SetMode(gCamera, 0xC, 0);
                             obj->vars.hercules.move.walk.point = 0;
@@ -2108,12 +2108,12 @@ s32 Hercules_ScanContacts(Object *obj) {
                 break;
             case 0x40:
                 if (obj->anim == 0x14F) {
-                    /* a kick stops a pushed block */
+                    /* a kick ends a breakable's spell stun */
                     if (gWallObject == o && o->collision != 0 && o->draw != Obj_NoOp) {
-                        o->vars.raw.unk_78 = 0;
+                        o->vars.breakable.spellStun = 0;
                         o->unk_28 = 0;
-                        o->vars.raw.unk_30 = 0;
-                        if (o->vars.raw.unk_50 != 0) {
+                        o->vars.breakable.actorHealth = 0;
+                        if (o->vars.breakable.actorType != 0) {
                             o->update = Spawner_Update;
                         }
                     }
@@ -2191,7 +2191,7 @@ s32 Hercules_ScanContacts(Object *obj) {
                     }
                 }
             } else if (o->type == 0x22) {
-                if (o->vars.raw.unk_30 == 0) {
+                if (o->vars.climbable.surface == 0) {
                     dist = Obj_Distance(obj, o, 1, 1);
                     if ((dist <= o->vars.actor.range) & (dist < best)) {
                         if (Obj_InView(obj, o, 0x5000, 0)) {
@@ -2214,10 +2214,10 @@ s32 Hercules_ScanContacts(Object *obj) {
                 }
             }
         } else if (o->type == 0x48 || o->type == 3) {
-            if (o->vars.raw.unk_40 > 0 && o->vars.raw.unk_50 > 0) {
+            if (o->vars.readable.dialog > 0 && o->vars.readable.range > 0) {
                 dist = Vec3_Distance(obj->worldPos, o->worldPos);
-                if ((dist <= o->vars.raw.unk_50) & (dist <= best)) {
-                    if (o->vars.actor.hold.w != 0 || Obj_InView(obj, o, 0x5000, 0)) {
+                if ((dist <= o->vars.readable.range) & (dist <= best)) {
+                    if (o->vars.readable.anyAngle != 0 || Obj_InView(obj, o, 0x5000, 0)) {
                         best = dist;
                         sel = o;
                     }
@@ -2251,7 +2251,7 @@ s32 Hercules_ScanContacts(Object *obj) {
         case 0x15:
         case 0x19:
         case 0x1B:
-            if (sel->vars.raw.unk_58 == -5) {
+            if (sel->vars.actor.damageTaken == -5) {
                 if (obj->vars.hercules.carryState != 0) {
                     obj->vars.hercules.interactIcon = 0x14;
                 } else {
@@ -2260,7 +2260,7 @@ s32 Hercules_ScanContacts(Object *obj) {
             }
             break;
         case 0x1E:
-            if (sel->vars.raw.unk_60 == -5) {
+            if (sel->vars.dummy.knockState == -5) {
                 if (obj->vars.hercules.carryState != 0) {
                     obj->vars.hercules.interactIcon = 0x14;
                     break;
@@ -2297,38 +2297,38 @@ s32 Hercules_ScanContacts(Object *obj) {
         case 0x20:
             if (obj->vars.hercules.carryState != 0) {
                 obj->vars.hercules.interactIcon = 0x14;
-                if (gCurrentArea == 0 && sel->vars.throwable.chironRock == -1 && gTriggers[gTrigChironLift].activated == 0 &&
+                if (gCurrentArea == 0 && sel->vars.throwable.liftKind == -1 && gTriggers[gTrigChironLift].activated == 0 &&
                     gDialogVars.chironStep == 1) {
                     gTriggers[gTrigChironLift].activated = gDialogVars.chironStep;
                 }
                 break;
             }
             if (gCurrentArea == 0) {
-                if (sel->vars.throwable.chironRock == -99) {
+                if (sel->vars.throwable.liftKind == -99) {
                     if (gTriggers[gTrigChironGrab].activated == 0) {
                         gTriggers[gTrigChironGrab].activated = 1;
                     }
-                } else if (sel->vars.throwable.chironRock == -1) {
+                } else if (sel->vars.throwable.liftKind == -1) {
                     if (gTriggers[gTrigChironSmallRock].activated == 0) {
                         gTriggers[gTrigChironSmallRock].activated = 1;
                     }
                 }
             }
 #if defined(VERSION_PAL)
-            if (sel->vars.raw.unk_30 < 3) {
-                if (gThrownObject == NULL || gThrownObject->type != 0x20 || gThrownObject->vars.raw.unk_30 >= 3) {
+            if (sel->vars.throwable.kind < 3) {
+                if (gThrownObject == NULL || gThrownObject->type != 0x20 || gThrownObject->vars.throwable.kind >= 3) {
                     obj->vars.hercules.interactIcon = 0xF;
                 }
-            } else if (sel->vars.raw.unk_30 != 7 || gThrownObject == NULL || gThrownObject->type != 0x20 ||
-                       gThrownObject->vars.raw.unk_30 != sel->vars.raw.unk_30) {
+            } else if (sel->vars.throwable.kind != 7 || gThrownObject == NULL || gThrownObject->type != 0x20 ||
+                       gThrownObject->vars.throwable.kind != sel->vars.throwable.kind) {
                 obj->vars.hercules.interactIcon = 0xF;
             }
 #else
-            if (sel->vars.raw.unk_30 < 3) {
-                if (gBreakableActors[8 + sel->vars.raw.unk_30]->draw == Obj_NoOp) {
+            if (sel->vars.throwable.kind < 3) {
+                if (gBreakableActors[8 + sel->vars.throwable.kind]->draw == Obj_NoOp) {
                     obj->vars.hercules.interactIcon = 0xF;
                 }
-            } else if (sel->vars.raw.unk_30 != 7 || gBreakableActors[7]->draw == Obj_NoOp) {
+            } else if (sel->vars.throwable.kind != 7 || gBreakableActors[7]->draw == Obj_NoOp) {
                 obj->vars.hercules.interactIcon = 0xF;
             }
 #endif
@@ -2502,7 +2502,7 @@ void Hercules_Spells(Object *obj) {
                             o->spellHit = 1;
                             o->vars.actor.flashStep = D_800B6AF0;
                             if (D_800B6AEC == 0) {
-                                o->vars.raw.unk_58 = sMagicDuration;
+                                o->vars.quadruped.extraKnockbacks = sMagicDuration;
                                 Quadruped_Contact(o, NULL, NULL, 0, sMagicDamage, 35, 0, 1);
                             } else {
                                 Actor_SpellHit(o, sMagicDamage);
@@ -2611,7 +2611,7 @@ void Hercules_Spells(Object *obj) {
                 case 0xF:
                     o->vars.actor.flashStep = D_800B6AF0;
                     if (D_800B6AEC == 0) {
-                        o->vars.raw.unk_58 = sMagicDuration;
+                        o->vars.quadruped.extraKnockbacks = sMagicDuration;
                         Quadruped_Contact(o, NULL, NULL, 0, sMagicDamage, 35, 0, 1);
                     } else {
                         Actor_SpellHit(o, sMagicDamage);

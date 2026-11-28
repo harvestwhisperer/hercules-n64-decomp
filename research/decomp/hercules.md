@@ -73,10 +73,12 @@ sector, `unk_84` knockedDown, `unk_88` stickMag, `unk_8C` spellFrames, `unk_90` 
 `unk_6C` trigger, `unk_80` landed (0 only for a new `ModelActor_Create` object). Evidence: the field
 list in the summary above and the code. Generic actor words use the shared views (`vars.actor`
 weight, downTimer, hold, range, flashStep, floorKind; `vars.prop.flashStep` on type 0x40;
-`vars.sprite.hitAnim` on `gHitEffect`). Still on `vars.raw`: other groups' types (liftable 0x20,
-climbable 0x22, push block 0x23, spawner 0x40, readables 3/0x48, gen-obj and follow cameras,
-markers, `gSkyObject`, coloured ground `D_800BDCE0`, the shatter actor's host, Quadruped `unk_58`,
-the grab markers `unk_58`/`unk_60` == -5).
+`vars.sprite.hitAnim` on `gHitEffect`). Other objects: liftable 0x20 `vars.throwable`
+(`kind`, `liftKind`), climbable 0x22 `vars.climbable`, push block 0x23 `vars.pushBlock`, type 0x40
+kick `vars.breakable` (`spellStun`, `actorHealth`, `actorType`), readables 3/0x48 `vars.readable`,
+GENOBJ cameras `vars.genObjCamera`, floor surface `vars.surface.color[]`, the spell on Quadrupeds
+`vars.quadruped.extraKnockbacks`, the grab markers `vars.actor.damageTaken` / `vars.dummy.knockState`
+== -5. `PlayerVars` now also names 0x3C `magicMode` and 0x64 `unk_64` (main.c, written only).
 
 ## Functions
 

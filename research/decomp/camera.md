@@ -134,5 +134,6 @@ None (no camera function differs in `research/version_map/`); all four versions 
 `CameraVars` (`vars.camera`, `include/types/vars_actor.h`) for gCamera / gSavedCamera:
 `target` 0x2C and `eye` 0x80 are `Object *`, aim offset, distance, pitch/yaw, turn rate, camera offset,
 mode bookkeeping (snap, prevMode, firstFrame, settled flags). Camera_UseAreaCamera copies a whole GENOBJ
-camera over gCamera; the GENOBJ id read there stays on `vars.raw` (GENOBJ camera is world's type).
+camera over gCamera; it finds the GENOBJ camera by `vars.genObjCamera.id`
+(GenObjCameraVars: `id` 0x2C, `kind` 0x30, `path` 0x38; MOJO p0, p1, p3 of MOJO kind 0x57).
 Player words read here go through `PlayerVars` (`groundState`, `actionState`).

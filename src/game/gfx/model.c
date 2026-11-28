@@ -230,7 +230,7 @@ void ModelActor_Draw(Object *obj) {
             DISTANCE_FADE(6500);
             SOLID_WITH_SHADOW();
         case 42:
-            if (obj->vars.raw.unk_78 == 0) {
+            if (obj->vars.npc.distanceFade == 0) {
                 goto draw;
             }
             DISTANCE_FADE(2200);
@@ -466,8 +466,8 @@ INCLUDE_ASM("src/game/gfx/model", ModelActor_Draw);
 
 /*
  * Draws an object with its model display list at its model matrix (scaled by 16), with
- * TEXEL0 * primitive alpha blending when it is translucent. A type 0x20 object with unk_34 == 0
- * instead draws the skinned model of its owner (unk_88, or gBreakableActors[unk_30]) re-posed
+ * TEXEL0 * primitive alpha blending when it is translucent. A type 0x20 object with ownDl == 0
+ * instead draws the skinned model of its owner (ownerModel, or gBreakableActors[kind]) re-posed
  * around the model matrix gHercSheathMtxLocal.
  */
 void Obj_DrawAttached(Object *obj) {

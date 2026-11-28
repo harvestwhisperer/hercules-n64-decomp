@@ -65,9 +65,10 @@ lockTarget, `unk_58` comboBlocked, `unk_5C` move.climb.height or move.path, `unk
 move.climb.top, `unk_68` knockdownDamage, `unk_70` knockedDown, `unk_78`/`unk_7C`/`unk_84`
 trailBase/trailTip/trailFull, `unk_80` sector, `unk_88` stickMag, `unk_8C` pathPoint, `unk_90`
 attackerSlots, `unk_9C` landing.fell / landing.climbSurface. NPC form: `unk_54` range, `unk_6C`
-trigger, `unk_80` landed. Evidence: the field list in the summary above and the code. Still on
-`vars.raw`: the trail effects' state `unk_50` (game.c `TrailEffect_Create`), push block 0x23,
-climbable 0x22, readables, cameras, markers, coloured ground, Cyclops `unk_5C`.
+trigger, `unk_80` landed. Evidence: the field list in the summary above and the code. Other
+objects: trails `vars.trail.command`, push block `vars.pushBlock` (`pushRequested`, `pushDelay`,
+`pushHeading`), climbable `vars.climbable` (`height`, `surface`), readables `vars.readable`, GENOBJ
+cameras `vars.genObjCamera`, floor surface `vars.surface.color[]`, Cyclops `vars.cyclops.wakeState`.
 
 ## Functions
 

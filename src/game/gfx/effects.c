@@ -3180,9 +3180,9 @@ void HitEffect_Create(Object *obj, Object *target) {
                 sfx = 0x74;
                 break;
         }
-        if (target->type == 0x23 || (target->type == 0x20 && target->vars.raw.unk_30 == 7)) {
+        if (target->type == 0x23 || (target->type == 0x20 && target->vars.throwable.kind == 7)) {
             Audio_PlaySfxAt(0x78, 0, 4000.0f, obj->worldPos, 0);
-        } else if (target->type == 0x20 && target->vars.raw.unk_30 == 6) {
+        } else if (target->type == 0x20 && target->vars.throwable.kind == 6) {
             Audio_PlaySfxAt(sfx, 0, 4000.0f, obj->worldPos, 0);
         } else if (target->type == 3 || target->type == 0x48) {
             switch (target->unk_D8) {

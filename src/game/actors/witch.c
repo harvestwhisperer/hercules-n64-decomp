@@ -92,9 +92,9 @@ void Witch_Update(Object *obj) {
         Obj_MoveAndLand(obj, 0);
         obj->floorY = gFloorY;
         if (D_800BDCE0 != NULL) {
-            color[0] = D_800BDCE0->vars.raw.unk_48;
-            color[1] = D_800BDCE0->vars.raw.unk_4C.w;
-            color[2] = D_800BDCE0->vars.raw.unk_50;
+            color[0] = D_800BDCE0->vars.surface.color[0];
+            color[1] = D_800BDCE0->vars.surface.color[1];
+            color[2] = D_800BDCE0->vars.surface.color[2];
             if (color[0] == 0 && color[1] == 0 && color[2] == 0) {
                 color[2] = color[1] = color[0] = 0xFF;
             }
@@ -166,9 +166,9 @@ void Witch_Update(Object *obj) {
             Obj_MoveAndLand(obj, 0);
             obj->floorY = gFloorY;
             if (D_800BDCE0 != NULL) {
-                color[0] = D_800BDCE0->vars.raw.unk_48;
-                color[1] = D_800BDCE0->vars.raw.unk_4C.w;
-                color[2] = D_800BDCE0->vars.raw.unk_50;
+                color[0] = D_800BDCE0->vars.surface.color[0];
+                color[1] = D_800BDCE0->vars.surface.color[1];
+                color[2] = D_800BDCE0->vars.surface.color[2];
                 if (color[0] == 0 && color[1] == 0 && color[2] == 0) {
                     color[2] = color[1] = color[0] = 0xFF;
                 }
@@ -240,9 +240,9 @@ void Witch_Hurt(Object *obj) {
                 Obj_MoveAndLand(obj, 0);
                 obj->floorY = gFloorY;
                 if (D_800BDCE0 != NULL) {
-                    color[0] = D_800BDCE0->vars.raw.unk_48;
-                    color[1] = D_800BDCE0->vars.raw.unk_4C.w;
-                    color[2] = D_800BDCE0->vars.raw.unk_50;
+                    color[0] = D_800BDCE0->vars.surface.color[0];
+                    color[1] = D_800BDCE0->vars.surface.color[1];
+                    color[2] = D_800BDCE0->vars.surface.color[2];
                     if (color[0] == 0 && color[1] == 0 && color[2] == 0) {
                         color[2] = color[1] = color[0] = 0xFF;
                     }

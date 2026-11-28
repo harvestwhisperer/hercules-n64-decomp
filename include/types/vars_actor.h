@@ -47,7 +47,8 @@ typedef struct ActorVars {
     /* 0x04C */ ObjectHold hold; /* MOJO p8 slot */
     /* 0x050 */ s32 throwHeading; /* travel heading when thrown or knocked back; -999999 = none */
     /* 0x054 */ s32 range; /* MOJO p10: alert / attack range; NPC talk range */
-    /* 0x058 */ u8 pad_58[0xC];
+    /* 0x058 */ s32 damageTaken; /* types 0x15, 0x18, 0x19, 0x1B: damage taken recently, or knock-down phase -1..-5 (-5 dazed: can be grabbed) */
+    /* 0x05C */ u8 pad_5C[0x8];
     /* 0x064 */ s32 fadeDist; /* model slots 14..19: distance where the distance fade starts */
     /* 0x068 */ s32 downTimer; /* knock-down / daze countdown; Minotaur: struggle countdown while carried */
     /* 0x06C */ u8 pad_6C[0xC];
@@ -97,6 +98,48 @@ typedef struct PropVars {
 } PropVars;
 SIZE_ASSERT(PropVars, 0x74);
 
+/* Floor-only surface (collision -1: the MOJO scrolling-texture props, water) that a body stands
+ * inside; Obj_MoveAndLand leaves it in D_800BDCE0. */
+typedef struct SurfaceVars {
+    /* 0x02C */ u8 pad_2C[0x8];
+    /* 0x034 */ s32 scrollS; /* PropVars.scrollS */
+    /* 0x038 */ s32 scrollT;
+    /* 0x03C */ s32 texS;
+    /* 0x040 */ s32 texT;
+    /* 0x044 */ u8 pad_44[0x4];
+    /* 0x048 */ s32 color[3]; /* MOJO p7..p9: r, g, b of the ripples, splashes and footprints on it; 0, 0, 0 = white */
+    /* 0x054 */ u8 pad_54[0x4];
+    /* 0x058 */ s32 cullRange;
+    /* 0x05C */ u8 pad_5C[0x44];
+} SurfaceVars;
+SIZE_ASSERT(SurfaceVars, 0x74);
+
+/* MOJO object (types 3, 0x48) the player can read: the A button loads dialog DLOBJ_<area>_<dialog>
+ * (D_801460CC; Hercules, Iolaus and Serena interaction scans). */
+typedef struct ReadableVars {
+    /* 0x02C */ u8 pad_2C[0x14];
+    /* 0x040 */ u32 dialog; /* MOJO p5: dialog number; 0 = not readable (u32: the scans test it unsigned) */
+    /* 0x044 */ u8 pad_44[0x8];
+    /* 0x04C */ s32 anyAngle; /* MOJO p8: readable without facing it */
+    /* 0x050 */ s32 range; /* MOJO p9: read range; 0 = not readable */
+    /* 0x054 */ u8 pad_54[0x4C];
+} ReadableVars;
+SIZE_ASSERT(ReadableVars, 0x74);
+
+/* Climbable (type 0x22, MOJO kind 0x62 VINECLIM): Hercules and Iolaus climb it with A. */
+typedef struct ClimbableVars {
+    /* 0x02C */ u8 pad_2C[0x4];
+    /* 0x030 */ s32 surface; /* MOJO p1: 0 vine (rustle; Hercules climbs only these), else footstep sound 0x31 */
+    /* 0x034 */ u8 pad_34[0x4];
+    /* 0x038 */ s32 height; /* MOJO p3: the climb ends 150 below it */
+    /* 0x03C */ u8 pad_3C[0x10];
+    /* 0x04C */ ObjectHold hold; /* cleared */
+    /* 0x050 */ s32 throwHeading; /* cleared */
+    /* 0x054 */ s32 range; /* MOJO p10: grab range (ActorVars.range) */
+    /* 0x058 */ u8 pad_58[0x48];
+} ClimbableVars;
+SIZE_ASSERT(ClimbableVars, 0x74);
+
 /* Push block (type 0x23, PushBlock_Init: MOJO kind 0x61 CRATE/OLBLOCK/OLSTATUE, gOlympusBlock1..3);
  * the player starts a push by setting pushRequested, pushDelay and pushHeading. */
 typedef struct PushBlockVars {
@@ -124,7 +167,7 @@ typedef struct ThrowableVars {
     /* 0x030 */ s32 kind; /* MOJO p1, 0..7: size (Mojo_SetProperty, Solid_Contact); 0..2 and 7 break on landing, 7 when hit */
     /* 0x034 */ s32 ownDl; /* MOJO p2: 0 = drawn as the owner model while carried (Obj_DrawAttached) */
     /* 0x038 */ u8 pad_38[0x4];
-    /* 0x03C */ s32 chironRock; /* area 0: -1 counts as a thrown rock on landing, -99 marks gTrigChironDropRock when put down */
+    /* 0x03C */ s32 liftKind; /* MOJO p4: -99 lifted with the lift gauge (A against weight; Chiron's lift test in area 0); -1 area 0: one of Chiron's throwing rocks */
     /* 0x040 */ u8 pad_40[0xC];
     /* 0x04C */ ObjectHold hold;
     /* 0x050 */ s32 throwHeading; /* -999999 = none */
@@ -254,6 +297,17 @@ typedef struct CameraVars {
 } CameraVars;
 SIZE_ASSERT(CameraVars, 0x74);
 
+/* GENOBJ camera (type 0x3F, MOJO kind 0x57; gGenObjCameras): chosen by id when the player enters an
+ * area, arrives at a warp-in point or a sector, or a dialog cuts to it (Camera_UseAreaCamera). */
+typedef struct GenObjCameraVars {
+    /* 0x02C */ s32 id; /* MOJO p0: warp-in point, sector or dialog camera id; -1 = the area start */
+    /* 0x030 */ s32 kind; /* MOJO p1: 0 path camera (mode 12; in a sector the player walks path id - 1), 1 fixed eye (mode 10, gSectorCamera) */
+    /* 0x034 */ u8 pad_34[0x4];
+    /* 0x038 */ s32 path; /* MOJO p3: area start: path the player walks, + 1 (0 none) */
+    /* 0x03C */ u8 pad_3C[0x64];
+} GenObjCameraVars;
+SIZE_ASSERT(GenObjCameraVars, 0x74);
+
 /* Townsperson (type 0x1E, Dummy_Init: MOJO kinds 0x5E..0x60 FADUMMY), knocked over by hits and throws. */
 typedef struct DummyVars {
     /* 0x02C */ s32 weight; /* 100 */
@@ -278,7 +332,8 @@ typedef struct DummyVars {
 } DummyVars;
 SIZE_ASSERT(DummyVars, 0x74);
 
-/* Town NPCs with a talk trigger (npc.c creators, Npc_Update, Salmoneus/LittleGirl updates). */
+/* Town NPCs with a talk trigger (npc.c creators, Npc_Update, Salmoneus/LittleGirl updates); the
+ * characters' NPC forms (HerculesNpcVars, ...) keep their talk trigger at the same word. */
 typedef struct NpcVars {
     /* 0x02C */ s32 weight; /* 200 */
     /* 0x030 */ u8 pad_30[0x18];

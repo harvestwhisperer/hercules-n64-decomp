@@ -1048,7 +1048,7 @@ void Camera_UseAreaCamera(s32 id) {
     gCamera->type = 7;
     Camera_Save();
     for (i = 0; i < gGenObjCameraCount; i++) {
-        if (gGenObjCameras[i]->vars.raw.unk_2C == id) {
+        if (gGenObjCameras[i]->vars.genObjCamera.id == id) {
             *gCamera = *gGenObjCameras[i];
             gCamera->type = 7;
             gCamera->update = Camera_UpdateFixed;

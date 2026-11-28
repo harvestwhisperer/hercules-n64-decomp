@@ -17,14 +17,15 @@ typedef struct PlayerVars {
     /* 0x030 */ s32 flashStep; /* hit flash fade per frame (ActorVars.flashStep) */
     /* 0x034 */ s32 interactIcon; /* HUD interaction icon (gIconTable index; -1 none) */
     /* 0x038 */ struct Object *heldActor; /* enemy held in the grab-and-hit hold (Hercules) */
-    /* 0x03C */ u8 pad_3C[0x4];
+    /* 0x03C */ s32 magicMode; /* Hercules: C buttons cast spells (HerculesVars.magicMode); 0 for the others */
     /* 0x040 */ s32 actionState; /* 0 free, 1-6 combo steps, ... */
     /* 0x044 */ s32 stickSpeed; /* smoothed stick magnitude 0..82 */
     /* 0x048 */ s32 groundState; /* 0 ground, 1 jumping/falling, -1 climbing, -2 water, -3 coloured ground */
     /* 0x04C */ ObjectHold hold; /* hold.carried: object carried overhead */
     /* 0x050 */ s32 busy; /* per character: Hercules carry state, Iolaus guard (Player_ChooseAttack) */
     /* 0x054 */ struct Object *lockTarget; /* locked-on target (Z) */
-    /* 0x058 */ u8 pad_58[0x10];
+    /* 0x058 */ u8 pad_58[0xC];
+    /* 0x064 */ s32 unk_64; /* worldPos[1] when a save is loaded (main.c), never read */
     /* 0x068 */ s32 knockdownDamage; /* damage accumulated toward a knock-down */
     /* 0x06C */ u8 pad_6C[0x14];
     /* 0x080 */ s32 sector; /* ActorVars.sector */

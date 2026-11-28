@@ -363,13 +363,18 @@ Views in `include/types/vars_actor.h`. Generic code (carry/throw, spell stun, se
 slots, drops) uses the shared `ActorVars` (`vars.actor`), `WanderVars` (Actor_Wander) and
 `PropVars.floorKind` on gFloorObject; the player side of a hold uses `PlayerVars` (`heldActor`,
 `hold.carried`, `attackerSlots`, `busy` = Iolaus shield). Per-type views: `ThrowableVars` (type 0x20:
-`kind`, `chironRock`, `ownerModel`), `PushBlockVars` (PushBlock_Init), `SpawnerVars` (Spawner_Update),
+`kind`, `liftKind`, `ownerModel`), `PushBlockVars` (PushBlock_Init), `SpawnerVars` (Spawner_Update),
 `BreakableVars` (type 0x40 spawners and cracked walls, 0x41 statues: Spawner_Contact, Spawner_Destroyed,
 Breakable_SpellHit*), `DamageModelVars` (spawner model, debris), `DazeFxVars`, `PickupVars` (type 0x46),
 `DummyVars` (townsperson branches of Carried_Update / Actor_HeldUpdate). Evidence: the phase-1 tables
-(`vars.tsv`, per-word readers and writers). Left on `vars.raw`: player 0x88 strength and 0x7C Hercules
-shield, Ares state 0x9C, enemy knock-down words 0x58/0x70 (types 0x18/0x19/0xF), gEnemyHealthBar,
-gDinarEffect, gAstrFire, D_800BDCE0 colour, breakable pieces (func_8000E438 host), Fire_Contact (fire).
+(`vars.tsv`, per-word readers and writers). `ActorVars.damageTaken` (0x58) names the knock-down
+word of types 0x15/0x18/0x19/0x1B (-5 dazed: grabbable). `ThrowableVars.liftKind` (0x3C, MOJO p4):
+-99 is lifted with the lift gauge (hercules.c, the HUD gauge in game.c; Chiron's lift test in area 0),
+-1 marks Chiron's throwing rocks in area 0 (one word, both values used; formerly `chironRock`).
+`SurfaceVars` (`vars.surface`): the collision -1 scrolling props that D_800BDCE0 points at, colour
+MOJO p7..p9 at 0x48..0x50. `GenObjCameraVars`, `ReadableVars` (types 3/0x48 read with A: `dialog`
+u32 0x40, `anyAngle` 0x4C, `range` 0x50) and `ClimbableVars` (type 0x22 VINECLIM: `surface` 0x30,
+`height` 0x38) are here too. gDinarEffect uses `dinar` (DinarVars, `types/vars_world.h`).
 Breakable_SpellHitUpdate clears 0x30 (the actor flash-step reset copied from Actor_SpellHitUpdate),
 which on a spawner is `actorHealth`; and it puts a spawner back on Spawner_Update right after
 Spawner_Contact, even when that hit destroyed it (update was Spawner_Destroyed).

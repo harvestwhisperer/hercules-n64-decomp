@@ -38,14 +38,14 @@ typedef struct DialogVars {
     /* 0x064 */ s32 unk_64;
     /* 0x068 */ s32 playerType;     /* player type (1, 3, 5 set by the DLHERC/DLIOLAS/DLHIND switch dialogs) */
     /* 0x06C */ s32 cyclopsState;     /* cyclops: DLCYKE_AWAKEN_7 sets 2, DLCYKE_DEFEATED_6 3 */
-    /* 0x070 */ s32 unk_70;     /* unk_48 of the town person a dialog turns hostile; -1 on entering an area */
-    /* 0x074 */ s32 chestOpen;     /* chest (unk_48) to play animation 7; set by DLCHEST_*_OPEN */
-    /* 0x078 */ s32 chestClose;     /* chest (unk_48) to play animation 8; set on the next page */
+    /* 0x070 */ s32 unk_70;     /* variant (WarriorVars) of the town person a dialog turns hostile; -1 on entering an area */
+    /* 0x074 */ s32 chestOpen;     /* chest (ChestVars.number) to play animation 7; set by DLCHEST_*_OPEN */
+    /* 0x078 */ s32 chestClose;     /* chest (ChestVars.number) to play animation 8; set on the next page */
     /* 0x07C */ s32 rocksThrown;     /* rocks thrown in Chiron's lesson (8 fire DLCHER_ROCKS_DONE) */
     /* 0x080 */ s32 unk_80;
     /* 0x084 */ s32 forestGate1;     /* forest gate 1 open; DLFORES_SWITCH1 tests it */
     /* 0x088 */ s32 forestGate2;     /* forest gate 2 open; DLFORES_SWITCH2 tests it */
-    /* 0x08C */ s32 cameraCut;     /* area camera (unk_2C) to cut to, -1 = none (Camera_UseAreaCamera) */
+    /* 0x08C */ s32 cameraCut;     /* area camera (GenObjCameraVars.id) to cut to, -1 = none (Camera_UseAreaCamera) */
     /* 0x090 */ s32 cameraRestore;     /* restore the camera (Camera_Restore) */
     /* 0x094 */ s32 mnemStep;     /* Mnemosyne fight step; DLHIND_MNEMLAIR_READ sets 2 */
     /* 0x098 */ s32 mnemPillars;     /* pillars raised in the Mnemosyne fight */
@@ -127,7 +127,7 @@ SIZE_ASSERT(DialogAnim, 0xA);
 /* Dialog camera: points the camera at an object of gDialogCamTargets. */
 typedef struct DialogCam {
     /* 0x0 */ s16 obj;
-    /* 0x2 */ s16 obj2;   /* camera unk_80, if 0..18 */
+    /* 0x2 */ s16 obj2;   /* camera eye (CameraVars.eye), if 0..18 */
     /* 0x4 */ s16 mode;   /* Camera_SetMode mode; negated once applied */
 } DialogCam;
 SIZE_ASSERT(DialogCam, 0x6);

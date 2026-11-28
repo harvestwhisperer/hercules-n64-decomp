@@ -198,3 +198,7 @@ soldiers", "Ares' skeletal minions" (p1999). No single family name; the prefix s
 | 0x90 | attackSlots | create 0 |
 | 0x98 | fight.move / fight.split | `unk_98 & 0xFFFF`, `>> 16`; Ares_Split `unk_98 = 40; unk_98--` |
 | 0x9C | phase.engaged / phase.ares | func_8004DA10 `unk_9C = 1`; Ares_SummonWaves/Ares_Split |
+
+`vars.weapon` (WeaponVars, `include/types/vars_enemy.h`): the weapon object of func_8000BB28 (type
+0x42) keeps the trail effect at 0x50 (`trail`, set in func_8004B80C, drawn by func_8004B750); 0x44 is
+1 from func_8000BB28 and never read (`unk_44`).

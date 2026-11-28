@@ -73,6 +73,10 @@ typedef union ObjectVars {
     RoamerVars roamer;
     HopperVars hopper;
     CritterVars critter;
+    GenObjCameraVars genObjCamera;
+    SurfaceVars surface;
+    ReadableVars readable;
+    ClimbableVars climbable;
     /* effects (types/vars_effect.h) */
     SpriteVars sprite;
     FireVars fire;
@@ -114,6 +118,7 @@ typedef union ObjectVars {
     BraxisVars braxis;
     MnemVars mnem;
     MnemRockVars mnemRock;
+    WeaponVars weapon;
     /* world, scripts and UI (types/vars_world.h) */
     SkyVars sky;
     AstrLiftVars astrLift;
@@ -148,6 +153,8 @@ typedef union ObjectVars {
     PauseVars pause;
     DialogObjVars dialog;
     SaveMenuVars saveMenu;
+    DinarVars dinar;
+    ChestVars chest;
 } ObjectVars;
 SIZE_ASSERT(ObjectVars, 0x74);
 

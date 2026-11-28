@@ -24,7 +24,7 @@ extern s32 gPlayerType;           /* player type (1-2 Hercules, 3-4 Iolaus, 5 Se
 extern s32 gFootstepSfx;
 extern s16 gDialogActive;           /* a dialog is loaded (Dialog_LoadByName .. DisplayDialog close) */
 extern Object *gCamera;       /* camera object (position at worldPos) */
-extern Object *gDinarEffect;       /* dinar effect at the player (unk_80: 0x5B pickup, 0x85 theft) */
+extern Object *gDinarEffect;       /* dinar effect at the player (DinarVars: sfx 0x5B pickup, 0x85 theft) */
 extern Object *gWallObject;     /* owner of the wall triangle hit by Obj_MoveAndLand, NULL if none */
 extern f32 D_800BCCF0;           /* projection scale (focal length in pixels) */
 extern f32 gCameraFov;           /* field of view (degrees) */
@@ -84,7 +84,7 @@ extern s32 gGenObjCameraCount;   /* entries in gGenObjCameras */
 extern Mtx gRotMats[0x140][2]; /* model matrices, [index][frame buffer] */
 extern f32 gFloorNormal[3];      /* normal of the floor found by Obj_MoveAndLand */
 extern s32 gSfxVolumeMax;           /* effects volume ceiling */
-extern char D_800C7FA8[][0x18]; /* dialog names, by NPC unk_48 */
+extern char D_800C7FA8[][0x18]; /* dialog names, by town person (WarriorVars.variant, NpcVars.dialogIndex) */
 extern s32 D_800C8174;
 extern s32 gLiftGauge;           /* lift gauge, 0..100000: A mashed while lifting (Hercules) */
 extern s32 gPlayerInvulnTimer;           /* player invulnerability frames (Obj_TakeDamage; counted down by ModelActor_Draw) */

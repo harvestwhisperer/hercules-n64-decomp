@@ -539,7 +539,7 @@ void Thief_Update(Object *obj) {
                 if (!Obj_CanHit(obj, gPlayer, 0x2000, 230)) {
                     break;
                 }
-                /* Steals unless the player is protected (unk_84 for vid 1-2, else unk_70). */
+                /* Steals unless the player is protected (knockedDown: Hercules', else Iolaus' word, which is Serena's too). */
                 if (gPlayer->vid == 1 || gPlayer->vid == 2) {
                     if (gPlayer->vars.hercules.knockedDown == 0) {
                         goto steal;
@@ -551,8 +551,8 @@ void Thief_Update(Object *obj) {
                     ModelActor_SetAnim(obj, 0x113, 0x100);
                     obj->vars.thief.cooldown.fade = 0x80;
                     gItems[1].count -= 5;
-                    gDinarEffect->vars.raw.unk_80 = 0x85;
-                    gDinarEffect->vars.raw.unk_7C += 5;
+                    gDinarEffect->vars.dinar.sfx = 0x85;
+                    gDinarEffect->vars.dinar.coinsLeft += 5;
                     gDinarEffect->worldPos[0] = gPlayer->worldPos[0];
                     gDinarEffect->worldPos[1] = gPlayer->worldPos[1];
                     gMessageTimer = 45;

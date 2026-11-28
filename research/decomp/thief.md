@@ -171,3 +171,6 @@ form. `Thief_PlayHitSounds` plays the impact cry like `Minotaur_PlayHitSounds`.
 | 0x84 | dropItem | create -1; Obj_DropItem in Thief_Defeated |
 | 0x90 | attackSlots | create 0 |
 | 0x9C | engaged | Thief_Update `if (unk_9C == 0) { unk_9C = 1; sfx }` |
+
+Other objects: a theft adds to the dinar effect's `vars.dinar.coinsLeft` and sets `vars.dinar.sfx`
+0x85 (DinarVars, `types/vars_world.h`).

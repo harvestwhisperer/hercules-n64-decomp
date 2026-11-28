@@ -193,4 +193,4 @@ globals of camera.c, +0x4EC language, 0x30 bytes unused.
 ## Object view
 
 `saveMenu` (SaveMenuVars, `include/types/vars_world.h`) replaces the `state`/`states`/`cursor`/
-`entered` macros; `cursorTime` is 0x4C. 0x50, 0x54 and 0x7C stay on `vars.raw` (written only).
+`entered` macros; `cursorTime` is 0x4C. 0x50, 0x54 and 0x7C are `unk_50`/`unk_54`/`unk_7C` (written only).
