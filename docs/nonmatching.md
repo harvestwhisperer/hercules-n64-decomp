@@ -123,14 +123,14 @@ different globals is masked by `compare_func.py`, so run the full build when app
 
 | function(s) | change |
 |---|---|
-| 16 npc.c `*_Create` (Salmoneus, Chiron, Aphrodite, Scribe, Cat, LittleGirl, Mayor, Hephaestus, Baker, Zeus, Farmer, `func_800597B4`, `func_8005A608`, `func_8005B854`, `func_8005B994`, `func_8005BC8C`, `func_8005C028`) | after the `D_800BCA38`/`gDialogCamTargets` stores: `priority`, `alpha`, `worldPos[0..2]`, `floorY = y`, then the rest; a home position that copies x/y/z is chained: `obj->worldPos[0] = obj->unk_58 = x;` |
+| 16 npc.c `*_Create` (Salmoneus, Chiron, Aphrodite, Scribe, Cat, LittleGirl, Mayor, Hephaestus, Baker, Zeus, Farmer, `func_800597B4`, `func_8005A608`, `Tailor_Create`, `Bird_Create`, `Frog_Create`, `Critter_Create`) | after the `D_800BCA38`/`gDialogCamTargets` stores: `priority`, `alpha`, `worldPos[0..2]`, `floorY = y`, then the rest; a home position that copies x/y/z is chained: `obj->worldPos[0] = obj->unk_58 = x;` |
 | `Npc_PushOut` | `if (ABS((s32)(other->worldPos[i] - npc->worldPos[i])) > rangeN) return;` per axis, no local `d` |
-| `Satyr_Charge`, `func_80056348` | `obj->rotY = angle = atan2s(...);` |
+| `Satyr_Charge`, `Satyr_ChargeBlocked` | `obj->rotY = angle = atan2s(...);` |
 | `Satyr_Shoot`, `Satyr_ShootClose` | `(done = ModelActor_AnimOnce(obj)) == 1` in the else-if (`done` at function scope in Satyr_Shoot) |
 | `DazeFx_Spawn` | the type test as a `switch` (`case 0x15: case 0x16:` 450, `case 0x1E:` 380, `default:` 330) |
 | `Splash_Create` | `splash->unk_5C = 1;` directly after `splash->unk_34 = color[2];` |
 | `Credits_Draw` | `i = 168; y = i - count * 5;` |
-| `func_8000A8E8` | no `left`/`right` locals: `x + 2` / `x + 9` written in both calls |
+| `Hud_DrawAimGauge` | no `left`/`right` locals: `x + 2` / `x + 9` written in both calls |
 | `Player_Slide` | `worldPos[0]` updated before `worldPos[1]`; `if (landed \|\| gFloorObject != NULL) {...} else {zero normals}` |
 | `Hercules_TakeHit` | `if (obj->unk_84 != 0) return 1;` first; `ret = 1` after the `unk_84 = 1` store |
 | `Serena_TakeHit` (E) | early `return 1` for `unk_70`, `return ret` inside the `health > 0` block, no final return |
@@ -181,12 +181,12 @@ block, invert the condition (`Player_Slide`).
 **Cross-jumping, both ways.**
 
 - The ROM keeps blocks apart that our C shares through `goto` or identical case bodies:
-  `ModelActor_Draw` (a second inlined player block), `Cyclops_Collide`, `func_8004E72C`,
+  `ModelActor_Draw` (a second inlined player block), `Cyclops_Collide`, `Warrior_Collide`,
   `Mojo_LoadLevel` (about 50 per-case `gMojoObjectSlot` stores), `MnemWater_Update`.
   Write the bodies out per case, and set per-case values at the end of each case so the tails
   differ.
 - The ROM merges tails that ours keeps apart: `Thief_Contact`, `Minotaur_Collide`,
-  `func_8004FE40`.
+  `Warrior_ChooseAttack`.
   Write the identical tail in both branches. For a call whose argument differs by branch, write
   the call once per branch (`docs/compiler.md`); `Sky_Draw` went from 46 to 11 rows.
 

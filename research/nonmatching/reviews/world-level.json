@@ -112,7 +112,7 @@
  },
  {
   "file": "src/game/world/level.c",
-  "func": "func_80037CFC",
+  "func": "AstrFire_Update",
   "tier": "B",
   "equivalence": "equivalent",
   "tags": [
@@ -129,7 +129,7 @@
  },
  {
   "file": "src/game/world/level.c",
-  "func": "func_80039FD4",
+  "func": "OlympusBlockWarp_Update",
   "tier": "C",
   "equivalence": "equivalent",
   "tags": [
@@ -208,7 +208,7 @@
  },
  {
   "file": "src/game/world/setup.c",
-  "func": "func_800269B8",
+  "func": "Game_InitGlobals",
   "tier": "A",
   "equivalence": "equivalent",
   "tags": [

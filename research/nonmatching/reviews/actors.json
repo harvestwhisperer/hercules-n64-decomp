@@ -84,7 +84,7 @@
   "fix_tried": "Chained assignment (copy of satyr.c, exp/actors/satyr1.c): MATCH.",
   "fix_found": "-        angle = atan2s(gPlayer->worldPos[0] - obj->worldPos[0],\n-                       gPlayer->worldPos[2] - obj->worldPos[2]);\n-        obj->rotY = angle;\n+        obj->rotY = angle = atan2s(gPlayer->worldPos[0] - obj->worldPos[0],\n+                       gPlayer->worldPos[2] - obj->worldPos[2]);\n         obj->vel[0] = MulSin(500, angle);",
   "comment_accurate": true,
-  "notes": "Same fix also matches func_80056348. Matches the existing Satyr_BackOff idiom `obj->rotY = angle = gPlayer->rotY`."
+  "notes": "Same fix also matches Satyr_ChargeBlocked. Matches the existing Satyr_BackOff idiom `obj->rotY = angle = gPlayer->rotY`."
  },
  {
   "file": "src/game/actors/satyr.c",
@@ -188,7 +188,7 @@
  },
  {
   "file": "src/game/actors/satyr.c",
-  "func": "func_80056348",
+  "func": "Satyr_ChargeBlocked",
   "tier": "A",
   "equivalence": "equivalent",
   "tags": [

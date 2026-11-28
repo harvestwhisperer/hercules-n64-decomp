@@ -10,7 +10,7 @@
    "sched-load-order"
   ],
   "summary": "Constants 40/0x16/-1 sit in different $s registers, and the copies' field stores (and the sAresCopy2 store) are scheduled in a different order.",
-  "detail": "Same size. ROM keeps 40/0x16/-1 in $s2/$s0/$s1, ours in $s1/$s2/$s0. After each func_8004B80C call (80051244, 800512D4) the ROM loads obj->rotY before `move $t0, $v0`; unk_9C/unk_B8 and unk_84/unk_98 vs unk_44 stores swap; for copy 2 the ROM stores sAresCopy2 after the unk_44 store, ours before (relocation-masked; global vs field through a pointer, no behavior change). Same set of loads and stores.",
+  "detail": "Same size. ROM keeps 40/0x16/-1 in $s2/$s0/$s1, ours in $s1/$s2/$s0. After each Warrior_Create call (80051244, 800512D4) the ROM loads obj->rotY before `move $t0, $v0`; unk_9C/unk_B8 and unk_84/unk_98 vs unk_44 stores swap; for copy 2 the ROM stores sAresCopy2 after the unk_44 store, ours before (relocation-masked; global vs field through a pointer, no behavior change). Same set of loads and stores.",
   "fix_hint": "Statement order of the copy-2 block (sAresCopy2 after unk_44 vs before) and of the -1 stores; declaration of the constant holders.",
   "fix_tried": "",
   "fix_found": "",
@@ -19,7 +19,7 @@
  },
  {
   "file": "src/game/actors/ares.c",
-  "func": "func_8004B80C",
+  "func": "Warrior_Create",
   "tier": "A",
   "equivalence": "equivalent",
   "tags": [
@@ -36,7 +36,7 @@
  },
  {
   "file": "src/game/actors/ares.c",
-  "func": "func_8004BFD8",
+  "func": "Warrior_Wander",
   "tier": "A",
   "equivalence": "equivalent",
   "tags": [
@@ -53,7 +53,7 @@
  },
  {
   "file": "src/game/actors/ares.c",
-  "func": "func_8004C5A8",
+  "func": "Warrior_Fight",
   "tier": "C",
   "equivalence": "equivalent",
   "tags": [
@@ -72,7 +72,7 @@
  },
  {
   "file": "src/game/actors/ares.c",
-  "func": "func_8004E72C",
+  "func": "Warrior_Collide",
   "tier": "C",
   "equivalence": "equivalent",
   "tags": [
@@ -82,7 +82,7 @@
    "cascade"
   ],
   "summary": "Ours tail-merges whole identical hit blocks (0xC0/0xD1/0xDB-style: 25 damage, cooldown 5), the ROM keeps one sfx/ParticleGen block per case and shares only the Obj_TakeDamage tails; it also sets the size limit ($s2 = 200) in the delay slot of every switch exit. That is why the ROM has 3 more guRandom/Audio_PlaySfxAt/ParticleGen_Create calls.",
-  "detail": "ROM (0x12B0) vs ours (0x1074). Checked against m2c of the ROM per statement: early-outs (lhu 0x4E > 0, health <= 0, Ares_SummonWaves), shielded tests by other->vid, all seven hit cases (windows 3-11, 5-11, 15-21|22-28 / 14-19|26-33 by unk_88+0xD1/D2, 13-19, 8-14|23-28 / 12-17|19-25, 8-18, 12-19 as double compares; Obj_CanHit 0x6000/265, 0x3000/265, 0x3900/530; damage 25,35,25,25,25,38,41 << isAres; cooldown 5,4,5,5,5,5,5; weapon vid 0x5D/0x5E -> %3+0x82 bank 1 else %2+0x72 bank 0; unk_98 = 0 for 0xD3/0xD4), the pushOther=0 case list, fabsf size tests 200/200/500 vs range[0]/[2]/[1], Obj_Distance vs 200/maxDist, unk_78/unk_7C clear, pushOther overrides (ROM folds the three update tests into the Obj_PushOut decision, same result), canHurt, block via func_8004FCC8, gTriggers[unk_8C].done, the knockDown split around Obj_TakeDamage, the angle/abs/unk_68 >> 11, Obj_InView, unk_58 == -5 || >= 0 hurt path. Obj_TakeDamage (5) and Obj_CanHit (7) counts are equal; only the per-case sfx/particle blocks differ in count because ours cross-jumps identical cases.",
+  "detail": "ROM (0x12B0) vs ours (0x1074). Checked against m2c of the ROM per statement: early-outs (lhu 0x4E > 0, health <= 0, Ares_SummonWaves), shielded tests by other->vid, all seven hit cases (windows 3-11, 5-11, 15-21|22-28 / 14-19|26-33 by unk_88+0xD1/D2, 13-19, 8-14|23-28 / 12-17|19-25, 8-18, 12-19 as double compares; Obj_CanHit 0x6000/265, 0x3000/265, 0x3900/530; damage 25,35,25,25,25,38,41 << isAres; cooldown 5,4,5,5,5,5,5; weapon vid 0x5D/0x5E -> %3+0x82 bank 1 else %2+0x72 bank 0; unk_98 = 0 for 0xD3/0xD4), the pushOther=0 case list, fabsf size tests 200/200/500 vs range[0]/[2]/[1], Obj_Distance vs 200/maxDist, unk_78/unk_7C clear, pushOther overrides (ROM folds the three update tests into the Obj_PushOut decision, same result), canHurt, block via Warrior_TryBlock, gTriggers[unk_8C].done, the knockDown split around Obj_TakeDamage, the angle/abs/unk_68 >> 11, Obj_InView, unk_58 == -5 || >= 0 hurt path. Obj_TakeDamage (5) and Obj_CanHit (7) counts are equal; only the per-case sfx/particle blocks differ in count because ours cross-jumps identical cases.",
   "fix_hint": "Try setting sizeX/sizeY/sizeZ/minDist inside each case (as Cyclops_Collide does) so the case tails are no longer identical and each exit carries its own size store; tier C, not attempted.",
   "fix_tried": "",
   "fix_found": "",
@@ -91,7 +91,7 @@
  },
  {
   "file": "src/game/actors/ares.c",
-  "func": "func_8004FCC8",
+  "func": "Warrior_TryBlock",
   "tier": "B",
   "equivalence": "equivalent",
   "tags": [
@@ -109,7 +109,7 @@
  },
  {
   "file": "src/game/actors/ares.c",
-  "func": "func_8004FE40",
+  "func": "Warrior_ChooseAttack",
   "tier": "C",
   "equivalence": "equivalent",
   "tags": [
@@ -126,7 +126,7 @@
  },
  {
   "file": "src/game/actors/ares.c",
-  "func": "func_8005075C",
+  "func": "Warrior_SpellHit",
   "tier": "B",
   "equivalence": "equivalent",
   "tags": [
@@ -160,7 +160,7 @@
   "fix_tried": "1) Reorder the first stores to: worldPos[0] = x; priority; unk_74; update; alpha; unk_6C = x; worldPos[1] = y; unk_70 = z; worldPos[2] = z; floorY = y: 91 -> 14 rows, frame and all $s registers now match; only the hoisting of the three int->float conversions above the priority/unk_74/update stores remains. 2) Plus priority before worldPos[0]: 13 rows. 3) Plus obj declared then assigned: 14.",
   "fix_found": "",
   "comment_accurate": true,
-  "notes": "Remaining diff is the same conversion-hoisting pattern as func_8004B80C."
+  "notes": "Remaining diff is the same conversion-hoisting pattern as Warrior_Create."
  },
  {
   "file": "src/game/actors/cyclops.c",

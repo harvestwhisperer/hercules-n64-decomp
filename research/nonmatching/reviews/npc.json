@@ -363,7 +363,7 @@
  },
  {
   "file": "src/game/actors/npc.c",
-  "func": "func_8005B854",
+  "func": "Tailor_Create",
   "tier": "B",
   "equivalence": "equivalent",
   "tags": [
@@ -381,7 +381,7 @@
  },
  {
   "file": "src/game/actors/npc.c",
-  "func": "func_8005B994",
+  "func": "Bird_Create",
   "tier": "B",
   "equivalence": "equivalent",
   "tags": [
@@ -399,7 +399,7 @@
  },
  {
   "file": "src/game/actors/npc.c",
-  "func": "func_8005BACC",
+  "func": "Bird_Update",
   "tier": "A",
   "equivalence": "equivalent",
   "tags": [
@@ -415,7 +415,7 @@
  },
  {
   "file": "src/game/actors/npc.c",
-  "func": "func_8005BC8C",
+  "func": "Frog_Create",
   "tier": "B",
   "equivalence": "equivalent",
   "tags": [
@@ -433,7 +433,7 @@
  },
  {
   "file": "src/game/actors/npc.c",
-  "func": "func_8005C028",
+  "func": "Critter_Create",
   "tier": "B",
   "equivalence": "equivalent",
   "tags": [

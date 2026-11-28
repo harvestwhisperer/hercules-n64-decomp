@@ -130,7 +130,7 @@
  },
  {
   "file": "src/game/player/hercules.c",
-  "func": "func_8007059C",
+  "func": "EarthSpell_Create",
   "tier": "A",
   "equivalence": "equivalent",
   "tags": [
@@ -284,7 +284,7 @@
  },
  {
   "file": "src/game/world/game.c",
-  "func": "func_8000A8E8",
+  "func": "Hud_DrawAimGauge",
   "tier": "A",
   "equivalence": "equivalent",
   "tags": [
@@ -300,7 +300,7 @@
  },
  {
   "file": "src/game/world/game.c",
-  "func": "func_8000D45C",
+  "func": "CollapsingHut_Update",
   "tier": "B",
   "equivalence": "equivalent",
   "tags": [
@@ -310,7 +310,7 @@
    "cascade"
   ],
   "summary": "ROM copies the AnimOnce return to $v1 and stores it to piece->collision; ours stores the $s1 constant 1 (CSE from the jump equivalence). The rotY/rotZ/alpha store order differs too.",
-  "detail": "ROM 0x8000D488 addu v1,v0,zero; bne v1,s1; ... sw v1,0xC0(a0). Ours: bne v0,s1; sw s1,0xC0(a0). Both store 1. Stores to piece (draw=func_80014044, collision, rotX/Y/Z, alpha 255), Obj_StartFadeOut(piece,10,6), obj->draw=Obj_NoOp, obj->destroy(obj), and the else path (Obj_Distance(gPlayer,obj,0,1), sfx 0x39 at 5000.0f, unk_8C=1, AnimOnce) are the same.",
+  "detail": "ROM 0x8000D488 addu v1,v0,zero; bne v1,s1; ... sw v1,0xC0(a0). Ours: bne v0,s1; sw s1,0xC0(a0). Both store 1. Stores to piece (draw=Obj_DrawModelProp, collision, rotX/Y/Z, alpha 255), Obj_StartFadeOut(piece,10,6), obj->draw=Obj_NoOp, obj->destroy(obj), and the else path (Obj_Distance(gPlayer,obj,0,1), sfx 0x39 at 5000.0f, unk_8C=1, AnimOnce) are the same.",
   "fix_hint": "Keep the return value in a variable the compiler can't equate to the constant 1 (different comparison form or type).",
   "fix_tried": "Swapped the rotZ/alpha store order: no change. if ((done = AnimOnce(obj)) == 1) plus the reorder: no change.",
   "fix_found": "",
