@@ -176,7 +176,7 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             sky->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
             sky->type = 0x49;
             sky->draw = (void *)Sky_Draw;
-            sky->unk_8C = 4;
+            sky->vars.raw.unk_8C = 4;
             gFogNear = 995;
             gFogR = 88;
             gFogG = 88;
@@ -216,7 +216,7 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             gFogB = 87;
             gDefaultDrawRange = 14000;
             sky->priority = 0;
-            sky->unk_8C = 1;
+            sky->vars.raw.unk_8C = 1;
             sky->viewPos[1] = -3000.0f;
             gSceneLights[0] = 190;
             gSceneLights[2] = 190;
@@ -230,7 +230,7 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             Lights_Set(gSceneLights);
             gFootstepSfx = 0x4B;
             SetClearColor(229, 187, 140);
-            gPlayer->unk_90 = 2;
+            gPlayer->vars.raw.unk_90 = 2;
             break;
         case 0x04: /* nespa */
             func_8001B018(0x77, RES(0x653, 0x634), 0, 0);
@@ -245,7 +245,7 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             gFogB = 60;
             gDefaultDrawRange = -1;
             sky->priority = 0;
-            sky->unk_8C = 1;
+            sky->vars.raw.unk_8C = 1;
             sky->viewPos[1] = -3000.0f;
             gSceneLights[0] = 170;
             gSceneLights[1] = 170;
@@ -274,7 +274,7 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             gFogB = 98;
             gDefaultDrawRange = 22000;
             sky->priority = 0;
-            sky->unk_8C = 0;
+            sky->vars.raw.unk_8C = 0;
             sky->viewPos[1] = -3000.0f;
             gSceneLights[0] = 156;
             gSceneLights[1] = 130;
@@ -288,7 +288,7 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             Lights_Set(gSceneLights);
             gFootstepSfx = 0x41;
             SetClearColor(57, 123, 198);
-            gPlayer->unk_90 = 1;
+            gPlayer->vars.raw.unk_90 = 1;
             break;
         case 0x02: /* traycus */
         case 0x2F: /* cykelair */
@@ -298,7 +298,7 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             sky->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
             sky->type = 0x49;
             sky->draw = (void *)Sky_Draw;
-            sky->unk_8C = 3;
+            sky->vars.raw.unk_8C = 3;
             gFogNear = 996;
             gFogR = 112;
             gFogG = 137;
@@ -326,7 +326,7 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             sky->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
             sky->type = 0x49;
             sky->draw = (void *)Sky_Draw;
-            sky->unk_8C = 3;
+            sky->vars.raw.unk_8C = 3;
             gFogNear = 993;
             gFogR = 88;
             gFogG = 88;
@@ -355,7 +355,7 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             sky->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
             sky->type = 0x49;
             sky->draw = (void *)Sky_Draw;
-            sky->unk_8C = 2;
+            sky->vars.raw.unk_8C = 2;
             gFogNear = 986;
             gFogR = 145;
             gFogG = 145;
@@ -376,7 +376,7 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             Lights_Set(gSceneLights);
             gFootstepSfx = 0x41;
             SetClearColor(198, 173, 99);
-            gPlayer->unk_90 = 1;
+            gPlayer->vars.raw.unk_90 = 1;
             break;
         case 0x07: /* thrace */
             func_8001B018(0x77, RES(0x60B, 0x5EC), 0, 0);
@@ -385,7 +385,7 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             sky->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
             sky->type = 0x49;
             sky->draw = (void *)Sky_Draw;
-            sky->unk_8C = 2;
+            sky->vars.raw.unk_8C = 2;
             gFogNear = 992;
             gFogR = 88;
             gFogG = 88;
@@ -414,7 +414,7 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             sky->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
             sky->type = 0x49;
             sky->draw = (void *)Sky_Draw;
-            sky->unk_8C = 4;
+            sky->vars.raw.unk_8C = 4;
             gFogNear = 977;
             gDefaultDrawRange = 32000;
             gFarPlane = 32000;
@@ -435,7 +435,7 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             Lights_Set(gSceneLights);
             gFootstepSfx = 0x47;
             SetClearColor(99, 99, 132);
-            gPlayer->unk_90 = 2;
+            gPlayer->vars.raw.unk_90 = 2;
             break;
         case 0x09: /* alpsius */
             func_8001B018(0x77, RES(0x803, 0x7E3), 0, 0);
@@ -444,7 +444,7 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             sky->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
             sky->type = 0x49;
             sky->draw = (void *)Sky_Draw;
-            sky->unk_8C = 4;
+            sky->vars.raw.unk_8C = 4;
             gFogNear = 985;
             gFogR = 180;
             gFogG = 199;
@@ -478,7 +478,7 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             gFogB = 45;
             gDefaultDrawRange = -1;
             sky->priority = 0;
-            sky->unk_8C = 0;
+            sky->vars.raw.unk_8C = 0;
             sky->viewPos[1] = -3000.0f;
             gSceneLights[0] = 64;
             gSceneLights[1] = 64;
@@ -508,7 +508,7 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             gDefaultDrawRange = 12000;
             gFarPlane = 20000;
             sky->priority = 0;
-            sky->unk_8C = 1;
+            sky->vars.raw.unk_8C = 1;
             sky->viewPos[1] = -3000.0f;
             gSceneLights[0] = 136;
             gSceneLights[1] = 110;
@@ -537,7 +537,7 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             gDefaultDrawRange = 12000;
             gFarPlane = 20000;
             sky->priority = 0;
-            sky->unk_8C = 1;
+            sky->vars.raw.unk_8C = 1;
             sky->viewPos[1] = -3000.0f;
             gSceneLights[0] = 136;
             gSceneLights[1] = 110;
@@ -565,7 +565,7 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             gFogB = 98;
             gDefaultDrawRange = 32000;
             sky->priority = 0;
-            sky->unk_8C = 1;
+            sky->vars.raw.unk_8C = 1;
             sky->viewPos[1] = -3000.0f;
             gSceneLights[0] = 196;
             gSceneLights[1] = 170;
@@ -579,7 +579,7 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             Lights_Set(gSceneLights);
             gFootstepSfx = 0x3D;
             SetClearColor(198, 173, 99);
-            gPlayer->unk_90 = 3;
+            gPlayer->vars.raw.unk_90 = 3;
             break;
         case 0x0C: /* porticus */
             func_8001B018(0x77, RES(0x60B, 0x5EC), 0, 0);
@@ -595,7 +595,7 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             gDefaultDrawRange = 20000;
             gFarPlane = 20000;
             sky->priority = 0;
-            sky->unk_8C = 1;
+            sky->vars.raw.unk_8C = 1;
             sky->viewPos[1] = -3000.0f;
             gSceneLights[0] = 196;
             gSceneLights[1] = 170;
@@ -624,7 +624,7 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             gDefaultDrawRange = 32000;
             gFarPlane = 32000;
             sky->priority = 0;
-            sky->unk_8C = 0;
+            sky->vars.raw.unk_8C = 0;
             sky->viewPos[1] = -3000.0f;
             gSceneLights[0] = 64;
             gSceneLights[1] = 64;
@@ -666,7 +666,7 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             func_8001B018(0x82, RES(0x413, 0x3F5), 0, 0);
             func_8001B018(0x83, RES(0x414, 0x3F6), 0, 0);
             func_8001B018(0x84, RES(0x415, 0x3F7), 0, 0);
-            gPlayer->unk_90 = 3;
+            gPlayer->vars.raw.unk_90 = 3;
             /* fallthrough */
         case 0x33: /* braxlair */
             func_8001B018(0x77, RES(0x640, 0x621), 0, 0);
@@ -677,11 +677,11 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             sky->type = 0x49;
             sky->draw = (void *)Sky_Draw;
             sky->priority = 0;
-            sky->unk_8C = 2;
+            sky->vars.raw.unk_8C = 2;
             sky->viewPos[1] = 0.0f;
             clouds = Obj_CreateModel(0x78);
             clouds->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
-            clouds->unk_90 = 4;
+            clouds->vars.raw.unk_90 = 4;
             gFogNear = 995;
             gFogR = 100;
             gFogG = 100;
@@ -689,10 +689,10 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             clouds->type = 0x49;
             clouds->draw = (void *)Sky_Draw;
             clouds->priority = 0;
-            clouds->unk_8C = 2;
-            clouds->unk_94 = 0;
+            clouds->vars.raw.unk_8C = 2;
+            clouds->vars.raw.unk_94 = 0;
             clouds->viewPos[1] = 0.0f;
-            sky->unk_98 = (s32)clouds;
+            sky->vars.raw.unk_98 = (s32)clouds;
             gSceneLights[0] = 196;
             gSceneLights[1] = 170;
             gSceneLights[8] = 156;
@@ -727,7 +727,7 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             Lights_Set(gSceneLights);
             gFootstepSfx = 0x4B;
             SetClearColor(0, 0, 0);
-            gPlayer->unk_90 = 2;
+            gPlayer->vars.raw.unk_90 = 2;
             break;
         case 0x16: /* gigalair */
         case 0x17: /* astrlair */
@@ -746,7 +746,7 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             gDefaultDrawRange = 20000;
             gFarPlane = 24000;
             sky->priority = 0;
-            sky->unk_8C = 2;
+            sky->vars.raw.unk_8C = 2;
             sky->viewPos[1] = -3000.0f;
             gSceneLights[0] = 136;
             gSceneLights[1] = 110;
@@ -760,7 +760,7 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             Lights_Set(gSceneLights);
             gFootstepSfx = 0x4B;
             SetClearColor(19, 34, 96);
-            gPlayer->unk_90 = 2;
+            gPlayer->vars.raw.unk_90 = 2;
             break;
         case 0x2C: /* titlelev: front end */
             gFogNear = 996;
@@ -820,7 +820,7 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             gFarPlane = 20000;
             Lights_Set(gSceneLights);
             gFootstepSfx = 0x4B;
-            gPlayer->unk_90 = 3;
+            gPlayer->vars.raw.unk_90 = 3;
             break;
         case 0x30: /* demo1 */
         case 0x3D: /* demo3 */
@@ -838,7 +838,7 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             gFogB = 98;
             gDefaultDrawRange = 22000;
             sky->priority = 0;
-            sky->unk_8C = 0;
+            sky->vars.raw.unk_8C = 0;
             sky->viewPos[1] = -3000.0f;
             gSceneLights[0] = 156;
             gSceneLights[1] = 130;
@@ -860,7 +860,7 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             sky->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
             sky->type = 0x49;
             sky->draw = (void *)Sky_Draw;
-            sky->unk_8C = 4;
+            sky->vars.raw.unk_8C = 4;
             gFogNear = 995;
             gFogR = 88;
             gFogG = 88;
@@ -1052,13 +1052,13 @@ void AstrLair_InitScripts(void) {
     sound->worldPos[0] = OBJ(gAstrFire)->worldPos[0];
     SOUND(OBJ(gAstrFire))->worldPos[1] = OBJ(gAstrFire)->worldPos[1];
     SOUND(OBJ(gAstrFire))->worldPos[2] = OBJ(gAstrFire)->worldPos[2];
-    SOUND(OBJ(gAstrFire))->unk_90 = 0;
+    SOUND(OBJ(gAstrFire))->vars.raw.unk_90 = 0;
     OBJ(gAstrFire)->update = func_80037CFC;
-    OBJ(gAstrFire)->unk_88 = 0;
+    OBJ(gAstrFire)->vars.raw.unk_88 = 0;
     OBJ(gAstrFire)->collision = 0;
-    OBJ(gAstrFire)->unk_7C = OBJ(gAstrFire)->worldPos[1];
+    OBJ(gAstrFire)->vars.raw.unk_7C = OBJ(gAstrFire)->worldPos[1];
     OBJ(gAstrDeath)->collision = 1;
-    OBJ(gAstrDeath)->unk_7C = OBJ(gAstrDeath)->worldPos[1];
+    OBJ(gAstrDeath)->vars.raw.unk_7C = OBJ(gAstrDeath)->worldPos[1];
 }
 
 /* Lift pair: while unk_88 counts down both rise to 200 above their lower y, then sink back; the
@@ -1066,41 +1066,41 @@ void AstrLair_InitScripts(void) {
 /* NON_MATCHING: the decrement of unk_88 is scheduled after the first compare. */
 #ifdef NON_MATCHING
 void func_80037CFC(Object *obj) {
-    if (obj->unk_88 != 0) {
-        obj->unk_88--;
-        if (obj->worldPos[1] < obj->unk_7C + 200) {
+    if (obj->vars.raw.unk_88 != 0) {
+        obj->vars.raw.unk_88--;
+        if (obj->worldPos[1] < obj->vars.raw.unk_7C + 200) {
             obj->worldPos[1] += 1.0f;
-            if (obj->worldPos[1] > obj->unk_7C + 200) {
-                obj->worldPos[1] = obj->unk_7C + 200;
+            if (obj->worldPos[1] > obj->vars.raw.unk_7C + 200) {
+                obj->worldPos[1] = obj->vars.raw.unk_7C + 200;
             } else {
-                SOUND(OBJ(gAstrFire))->unk_90 = 1;
+                SOUND(OBJ(gAstrFire))->vars.raw.unk_90 = 1;
             }
         } else {
-            SOUND(OBJ(gAstrFire))->unk_90 = 0;
+            SOUND(OBJ(gAstrFire))->vars.raw.unk_90 = 0;
         }
         obj = OBJ(gAstrDeath);
-        if (obj->worldPos[1] < obj->unk_7C + 200) {
+        if (obj->worldPos[1] < obj->vars.raw.unk_7C + 200) {
             obj->worldPos[1] += 1.0f;
-            if (obj->worldPos[1] > obj->unk_7C + 200) {
-                obj->worldPos[1] = obj->unk_7C + 200;
+            if (obj->worldPos[1] > obj->vars.raw.unk_7C + 200) {
+                obj->worldPos[1] = obj->vars.raw.unk_7C + 200;
             }
         }
     } else {
-        if (obj->worldPos[1] > obj->unk_7C) {
+        if (obj->worldPos[1] > obj->vars.raw.unk_7C) {
             obj->worldPos[1] -= 1.0f;
-            if (obj->worldPos[1] < obj->unk_7C) {
-                obj->worldPos[1] = obj->unk_7C;
+            if (obj->worldPos[1] < obj->vars.raw.unk_7C) {
+                obj->worldPos[1] = obj->vars.raw.unk_7C;
             } else {
-                SOUND(OBJ(gAstrFire))->unk_90 = 1;
+                SOUND(OBJ(gAstrFire))->vars.raw.unk_90 = 1;
             }
         } else {
-            SOUND(OBJ(gAstrFire))->unk_90 = 0;
+            SOUND(OBJ(gAstrFire))->vars.raw.unk_90 = 0;
         }
         obj = OBJ(gAstrDeath);
-        if (obj->worldPos[1] > obj->unk_7C) {
+        if (obj->worldPos[1] > obj->vars.raw.unk_7C) {
             obj->worldPos[1] -= 1.0f;
-            if (obj->worldPos[1] < obj->unk_7C) {
-                obj->worldPos[1] = obj->unk_7C;
+            if (obj->worldPos[1] < obj->vars.raw.unk_7C) {
+                obj->worldPos[1] = obj->vars.raw.unk_7C;
             }
         }
     }
@@ -1127,65 +1127,65 @@ void GrypLair_InitScripts(void) {
 
     OBJ(gGrypStatue0)->maxHealth = 2000;
     OBJ(gGrypStatue0)->health = 2000;
-    OBJ(gGrypStatue0)->unk_74 = (s32)gGrypLava1;
-    OBJ(gGrypStatue0)->unk_44 = 3;
-    OBJ(gGrypStatue0)->unk_84 = -1;
+    OBJ(gGrypStatue0)->vars.raw.unk_74 = (s32)gGrypLava1;
+    OBJ(gGrypStatue0)->vars.raw.unk_44 = 3;
+    OBJ(gGrypStatue0)->vars.raw.unk_84 = -1;
     OBJ(gGrypStatue1)->maxHealth = 2000;
     OBJ(gGrypStatue1)->health = 2000;
-    OBJ(gGrypStatue1)->unk_74 = (s32)gGrypLava2;
-    OBJ(gGrypStatue1)->unk_44 = 3;
-    OBJ(gGrypStatue1)->unk_84 = -1;
+    OBJ(gGrypStatue1)->vars.raw.unk_74 = (s32)gGrypLava2;
+    OBJ(gGrypStatue1)->vars.raw.unk_44 = 3;
+    OBJ(gGrypStatue1)->vars.raw.unk_84 = -1;
     OBJ(gGrypStatue2)->maxHealth = 2000;
     OBJ(gGrypStatue2)->health = 2000;
-    OBJ(gGrypStatue2)->unk_74 = (s32)gGrypLava3;
-    OBJ(gGrypStatue2)->unk_44 = 3;
-    OBJ(gGrypStatue2)->unk_84 = -1;
+    OBJ(gGrypStatue2)->vars.raw.unk_74 = (s32)gGrypLava3;
+    OBJ(gGrypStatue2)->vars.raw.unk_44 = 3;
+    OBJ(gGrypStatue2)->vars.raw.unk_84 = -1;
     OBJ(gGrypStatue3)->maxHealth = 2000;
     OBJ(gGrypStatue3)->health = 2000;
-    OBJ(gGrypStatue3)->unk_74 = (s32)gGrypLava4;
-    OBJ(gGrypStatue3)->unk_44 = 3;
-    OBJ(gGrypStatue3)->unk_84 = -1;
+    OBJ(gGrypStatue3)->vars.raw.unk_74 = (s32)gGrypLava4;
+    OBJ(gGrypStatue3)->vars.raw.unk_44 = 3;
+    OBJ(gGrypStatue3)->vars.raw.unk_84 = -1;
 
     sound1 = SoundEmitter_Create(15, 0, 3000);
     OBJ(gGrypLava1)->sound = sound1;
-    OBJ(gGrypLava1)->unk_74 = (s32)gGrypHurt1;
-    OBJ(gGrypLava1)->unk_64 = sound1->worldPos[0] = OBJ(gGrypLava1)->worldPos[0];
+    OBJ(gGrypLava1)->vars.raw.unk_74 = (s32)gGrypHurt1;
+    OBJ(gGrypLava1)->vars.raw.unk_64 = sound1->worldPos[0] = OBJ(gGrypLava1)->worldPos[0];
     sound1->worldPos[1] = OBJ(gGrypLava1)->worldPos[1];
-    OBJ(gGrypLava1)->unk_68 = sound1->worldPos[2] = OBJ(gGrypLava1)->worldPos[2];
-    sound1->unk_90 = 0;
+    OBJ(gGrypLava1)->vars.raw.unk_68 = sound1->worldPos[2] = OBJ(gGrypLava1)->worldPos[2];
+    sound1->vars.raw.unk_90 = 0;
     OBJ(gGrypLava1)->vel[0] = -6.0f;
     OBJ(gGrypLava1)->vel[2] = -6.0f;
     OBJ(gGrypLava1)->collision = 0;
 
     sound2 = SoundEmitter_Create(15, 0, 3000);
     OBJ(gGrypLava2)->sound = sound2;
-    OBJ(gGrypLava2)->unk_74 = (s32)gGrypHurt2;
-    OBJ(gGrypLava2)->unk_64 = sound2->worldPos[0] = OBJ(gGrypLava2)->worldPos[0];
+    OBJ(gGrypLava2)->vars.raw.unk_74 = (s32)gGrypHurt2;
+    OBJ(gGrypLava2)->vars.raw.unk_64 = sound2->worldPos[0] = OBJ(gGrypLava2)->worldPos[0];
     sound2->worldPos[1] = OBJ(gGrypLava2)->worldPos[1];
-    OBJ(gGrypLava2)->unk_68 = sound2->worldPos[2] = OBJ(gGrypLava2)->worldPos[2];
-    sound2->unk_90 = 0;
+    OBJ(gGrypLava2)->vars.raw.unk_68 = sound2->worldPos[2] = OBJ(gGrypLava2)->worldPos[2];
+    sound2->vars.raw.unk_90 = 0;
     OBJ(gGrypLava2)->vel[0] = -6.0f;
     OBJ(gGrypLava2)->vel[2] = 6.0f;
     OBJ(gGrypLava2)->collision = 0;
 
     sound3 = SoundEmitter_Create(15, 0, 3000);
     OBJ(gGrypLava3)->sound = sound3;
-    OBJ(gGrypLava3)->unk_74 = (s32)gGrypHurt3;
-    OBJ(gGrypLava3)->unk_64 = sound3->worldPos[0] = OBJ(gGrypLava3)->worldPos[0];
+    OBJ(gGrypLava3)->vars.raw.unk_74 = (s32)gGrypHurt3;
+    OBJ(gGrypLava3)->vars.raw.unk_64 = sound3->worldPos[0] = OBJ(gGrypLava3)->worldPos[0];
     sound3->worldPos[1] = OBJ(gGrypLava3)->worldPos[1];
-    OBJ(gGrypLava3)->unk_68 = sound3->worldPos[2] = OBJ(gGrypLava3)->worldPos[2];
-    sound3->unk_90 = 0;
+    OBJ(gGrypLava3)->vars.raw.unk_68 = sound3->worldPos[2] = OBJ(gGrypLava3)->worldPos[2];
+    sound3->vars.raw.unk_90 = 0;
     OBJ(gGrypLava3)->vel[0] = 6.0f;
     OBJ(gGrypLava3)->vel[2] = 6.0f;
     OBJ(gGrypLava3)->collision = 0;
 
     sound4 = SoundEmitter_Create(15, 0, 3000);
     OBJ(gGrypLava4)->sound = sound4;
-    OBJ(gGrypLava4)->unk_74 = (s32)gGrypHurt4;
-    OBJ(gGrypLava4)->unk_64 = sound4->worldPos[0] = OBJ(gGrypLava4)->worldPos[0];
+    OBJ(gGrypLava4)->vars.raw.unk_74 = (s32)gGrypHurt4;
+    OBJ(gGrypLava4)->vars.raw.unk_64 = sound4->worldPos[0] = OBJ(gGrypLava4)->worldPos[0];
     sound4->worldPos[1] = OBJ(gGrypLava4)->worldPos[1];
-    OBJ(gGrypLava4)->unk_68 = sound4->worldPos[2] = OBJ(gGrypLava4)->worldPos[2];
-    sound4->unk_90 = 0;
+    OBJ(gGrypLava4)->vars.raw.unk_68 = sound4->worldPos[2] = OBJ(gGrypLava4)->worldPos[2];
+    sound4->vars.raw.unk_90 = 0;
     OBJ(gGrypLava4)->vel[0] = 6.0f;
     OBJ(gGrypLava4)->vel[2] = -6.0f;
     OBJ(gGrypLava4)->collision = 0;
@@ -1196,12 +1196,12 @@ void GrypLair_InitScripts(void) {
     sound5->worldPos[0] = OBJ(gGrypLava)->worldPos[0];
     sound5->worldPos[1] = OBJ(gGrypLava)->worldPos[1];
     sound5->worldPos[2] = OBJ(gGrypLava)->worldPos[2];
-    sound5->unk_90 = 0;
-    OBJ(gGrypLava)->unk_54 = 0;
+    sound5->vars.raw.unk_90 = 0;
+    OBJ(gGrypLava)->vars.raw.unk_54 = 0;
     OBJ(gGrypLava)->collision = 0;
     OBJ(gGrypDeath)->update = func_800382BC;
     OBJ(gGrypDeath)->sound = NULL;
-    OBJ(gGrypDeath)->unk_54 = 0;
+    OBJ(gGrypDeath)->vars.raw.unk_54 = 0;
 
     OBJ(gGrypPlatform)->update = func_80038308;
     sound6 = SoundEmitter_Create(0x1D, 2, 0);
@@ -1209,10 +1209,10 @@ void GrypLair_InitScripts(void) {
     sound6->worldPos[0] = OBJ(gGrypPlatform)->worldPos[0];
     sound6->worldPos[1] = OBJ(gGrypPlatform)->worldPos[1];
     sound6->worldPos[2] = OBJ(gGrypPlatform)->worldPos[2];
-    sound6->unk_90 = 0;
-    OBJ(gGrypPlatform)->unk_54 = 0;
-    OBJ(gGrypPlatform)->unk_5C = 0;
-    OBJ(gGrypPlatform)->unk_60 = 0;
+    sound6->vars.raw.unk_90 = 0;
+    OBJ(gGrypPlatform)->vars.raw.unk_54 = 0;
+    OBJ(gGrypPlatform)->vars.raw.unk_5C = 0;
+    OBJ(gGrypPlatform)->vars.raw.unk_60 = 0;
 }
 
 /* gryplair sliding object (update): on its first call starts its sound and raises the
@@ -1223,17 +1223,17 @@ void func_800381EC(Object *obj) {
 
     if (obj->update != func_800381EC) {
         obj->update = func_800381EC;
-        SOUND(obj)->unk_90 = 1;
-        OBJ(gGrypLava)->unk_54 += 600;
-        OBJ(gGrypDeath)->unk_54 += 600;
-        OBJ(gGrypPlatform)->unk_54 += 600;
+        SOUND(obj)->vars.raw.unk_90 = 1;
+        OBJ(gGrypLava)->vars.raw.unk_54 += 600;
+        OBJ(gGrypDeath)->vars.raw.unk_54 += 600;
+        OBJ(gGrypPlatform)->vars.raw.unk_54 += 600;
     }
-    dist = (s32)obj->worldPos[0] - obj->unk_64;
+    dist = (s32)obj->worldPos[0] - obj->vars.raw.unk_64;
     if (dist < 0) {
         dist = -dist;
     }
     if (dist < 1000) {
-        Object *link = (Object *)obj->unk_74;
+        Object *link = (Object *)obj->vars.raw.unk_74;
 
         obj->worldPos[0] += obj->vel[0];
         obj->worldPos[2] += obj->vel[2];
@@ -1244,52 +1244,52 @@ void func_800381EC(Object *obj) {
 
 /* Rises by 3 per frame while unk_54 counts down by 3, with its sound on. */
 void func_800382BC(Object *obj) {
-    if (obj->unk_54 != 0) {
-        obj->unk_54 -= 3;
+    if (obj->vars.raw.unk_54 != 0) {
+        obj->vars.raw.unk_54 -= 3;
         obj->worldPos[1] += 3.0f;
         if (obj->sound != NULL) {
-            SOUND(obj)->unk_90 = 1;
+            SOUND(obj)->vars.raw.unk_90 = 1;
         }
     } else if (obj->sound != NULL) {
-        SOUND(obj)->unk_90 = 0;
+        SOUND(obj)->vars.raw.unk_90 = 0;
     }
 }
 
 /* Once unk_54 reaches 2400: sinks 600 (5 per frame), waits 130 frames, rises 600 again, with
  * its sound while moving; stops when the boss is gone or beaten. */
 void func_80038308(Object *obj) {
-    if (obj->unk_54 >= 2400) {
-        switch (obj->unk_5C) {
+    if (obj->vars.raw.unk_54 >= 2400) {
+        switch (obj->vars.raw.unk_5C) {
             case 0:
-                obj->unk_60 += 5;
+                obj->vars.raw.unk_60 += 5;
                 obj->worldPos[1] -= 5.0f;
-                if (obj->unk_60 >= 600) {
-                    SOUND(obj)->unk_90 = 0;
-                    obj->unk_5C = 1;
-                    obj->unk_60 = 130;
+                if (obj->vars.raw.unk_60 >= 600) {
+                    SOUND(obj)->vars.raw.unk_90 = 0;
+                    obj->vars.raw.unk_5C = 1;
+                    obj->vars.raw.unk_60 = 130;
                 }
-                SOUND(obj)->unk_90 = 1;
+                SOUND(obj)->vars.raw.unk_90 = 1;
                 break;
             case 1:
-                if (obj->unk_60 != 0) {
-                    obj->unk_60--;
+                if (obj->vars.raw.unk_60 != 0) {
+                    obj->vars.raw.unk_60--;
                 } else {
-                    SOUND(obj)->unk_90 = 1;
-                    obj->unk_5C = 2;
-                    obj->unk_60 = 0;
+                    SOUND(obj)->vars.raw.unk_90 = 1;
+                    obj->vars.raw.unk_5C = 2;
+                    obj->vars.raw.unk_60 = 0;
                 }
                 break;
             case 2:
-                obj->unk_60 += 5;
+                obj->vars.raw.unk_60 += 5;
                 obj->worldPos[1] += 5.0f;
-                if (obj->unk_60 >= 600) {
-                    SOUND(obj)->unk_90 = 0;
+                if (obj->vars.raw.unk_60 >= 600) {
+                    SOUND(obj)->vars.raw.unk_90 = 0;
                     obj->update = Obj_NoOp;
                 }
                 break;
         }
         if (gBoss == NULL || gBoss->health <= 0) {
-            SOUND(obj)->unk_90 = 0;
+            SOUND(obj)->vars.raw.unk_90 = 0;
             obj->update = Obj_NoOp;
         }
     }
@@ -1301,9 +1301,9 @@ void func_8003843C(s32 area) {
     switch (area) {
         case 0x1A:
             OBJ(gMill1)->update = func_8003A2D8;
-            OBJ(gMill1)->unk_34 = 2;
+            OBJ(gMill1)->vars.raw.unk_34 = 2;
             OBJ(gMill2)->update = func_8003A2D8;
-            OBJ(gMill2)->unk_34 = 1;
+            OBJ(gMill2)->vars.raw.unk_34 = 1;
             break;
         case 0x3A:
             if (gPlayer->vid == 1) {
@@ -1320,25 +1320,25 @@ void func_8003843C(s32 area) {
 /* traycus: starts func_8003A2D8 on gTraycusWheel. */
 void Traycus_InitScripts(void) {
     OBJ(gTraycusWheel)->update = func_8003A2D8;
-    OBJ(gTraycusWheel)->unk_34 = 0;
+    OBJ(gTraycusWheel)->vars.raw.unk_34 = 0;
 }
 
 /* forest: model slot 0x66, the two switch triggers, and the two gates gForestDoor1L/gForestDoor2L
  * (ForestGate_Update) or, once opened (dialog variables 0x21/0x22), their open state. */
 void Forest_InitScripts(void) {
     func_8001B018(0x66, RES(0x6CE, 0x6AF), 0, 0);
-    Trigger_Add(OBJ(gForestKeyhole), 6, 1, OBJ(gForestKeyhole)->unk_54, 0, "DLFORES_SWITCH1", NULL);
-    Trigger_Add(OBJ(gForestLever), 6, 1, OBJ(gForestLever)->unk_54, 0, "DLFORES_SWITCH2", NULL);
+    Trigger_Add(OBJ(gForestKeyhole), 6, 1, OBJ(gForestKeyhole)->vars.raw.unk_54, 0, "DLFORES_SWITCH1", NULL);
+    Trigger_Add(OBJ(gForestLever), 6, 1, OBJ(gForestLever)->vars.raw.unk_54, 0, "DLFORES_SWITCH2", NULL);
     if (gDialogVars.forestGate1 == 0) {
         OBJ(gForestDoor2R)->rotY += 0x8000;
         OBJ(gForestDoor1L)->update = ForestGate_Update;
-        OBJ(gForestDoor1L)->unk_3C = 0x21;
-        OBJ(gForestDoor1L)->unk_40 = 0x24;
-        OBJ(gForestDoor1L)->unk_30 = (s32)gForestDoor1R;
-        OBJ(gForestDoor1L)->unk_34 = (s32)gForestDoor1LOpen;
-        OBJ(gForestDoor1L)->unk_38 = (s32)gForestDoor1ROpen;
-        OBJ(gForestDoor1L)->unk_6C = 0;
-        OBJ(gForestDoor1L)->unk_74 = 0;
+        OBJ(gForestDoor1L)->vars.raw.unk_3C = 0x21;
+        OBJ(gForestDoor1L)->vars.raw.unk_40 = 0x24;
+        OBJ(gForestDoor1L)->vars.raw.unk_30 = (s32)gForestDoor1R;
+        OBJ(gForestDoor1L)->vars.raw.unk_34 = (s32)gForestDoor1LOpen;
+        OBJ(gForestDoor1L)->vars.raw.unk_38 = (s32)gForestDoor1ROpen;
+        OBJ(gForestDoor1L)->vars.raw.unk_6C = 0;
+        OBJ(gForestDoor1L)->vars.raw.unk_74 = 0;
         OBJ(gForestDoor1LOpen)->draw = Obj_NoOp;
         OBJ(gForestDoor1LOpen)->collision = 0;
         OBJ(gForestDoor1ROpen)->draw = Obj_NoOp;
@@ -1355,13 +1355,13 @@ void Forest_InitScripts(void) {
     }
     if (gDialogVars.forestGate2 == 0) {
         OBJ(gForestDoor2L)->update = ForestGate_Update;
-        OBJ(gForestDoor2L)->unk_3C = 0x22;
-        OBJ(gForestDoor2L)->unk_40 = 0x24;
-        OBJ(gForestDoor2L)->unk_30 = (s32)gForestDoor2R;
-        OBJ(gForestDoor2L)->unk_34 = (s32)gForestDoor2LOpen;
-        OBJ(gForestDoor2L)->unk_38 = (s32)gForestDoor2ROpen;
-        OBJ(gForestDoor2L)->unk_6C = 0;
-        OBJ(gForestDoor1L)->unk_74 = 1;
+        OBJ(gForestDoor2L)->vars.raw.unk_3C = 0x22;
+        OBJ(gForestDoor2L)->vars.raw.unk_40 = 0x24;
+        OBJ(gForestDoor2L)->vars.raw.unk_30 = (s32)gForestDoor2R;
+        OBJ(gForestDoor2L)->vars.raw.unk_34 = (s32)gForestDoor2LOpen;
+        OBJ(gForestDoor2L)->vars.raw.unk_38 = (s32)gForestDoor2ROpen;
+        OBJ(gForestDoor2L)->vars.raw.unk_6C = 0;
+        OBJ(gForestDoor1L)->vars.raw.unk_74 = 1;
         OBJ(gForestDoor2LOpen)->draw = Obj_NoOp;
         OBJ(gForestDoor2LOpen)->collision = 0;
         OBJ(gForestDoor2ROpen)->draw = Obj_NoOp;
@@ -1403,7 +1403,7 @@ void Thrace_InitScripts(void) {
 
 /* chasm: D_80151E9C links D_80151E58 and gets an active trigger calling func_8003A194. */
 void Chasm_InitScripts(void) {
-    OBJ(D_80151E9C)->unk_30 = (s32)D_80151E58;
+    OBJ(D_80151E9C)->vars.raw.unk_30 = (s32)D_80151E58;
     D_80151868 = Trigger_Add(OBJ(D_80151E9C), 1, 1, 0, 0, NULL, func_8003A194);
     gTriggers[D_80151868].activated = 1;
 }
@@ -1453,12 +1453,12 @@ void Gos_InitScripts(void) {
     OBJ(gGosPedestal4)->update = func_80038BC8;
     OBJ(gGosPedestal5)->update = func_80038BC8;
     gGosWarp->update = func_80038AE0;
-    gGosWarp->unk_8C = 0;
-    gGosWarp->unk_90 = 0;
-    gGosWarp->unk_94 = 0;
-    gGosWarp->unk_98 = 0;
-    gGosWarp->unk_5C = (s32)gGosPedestal5;
-    gGosWarp->unk_58 = 0;
+    gGosWarp->vars.raw.unk_8C = 0;
+    gGosWarp->vars.raw.unk_90 = 0;
+    gGosWarp->vars.raw.unk_94 = 0;
+    gGosWarp->vars.raw.unk_98 = 0;
+    gGosWarp->vars.raw.unk_5C = (s32)gGosPedestal5;
+    gGosWarp->vars.raw.unk_58 = 0;
 }
 
 /* Once the object unk_5C reaches state 1: plays sfx 0x5E once at volume 225 and creates four
@@ -1466,17 +1466,17 @@ void Gos_InitScripts(void) {
 void func_80038AE0(Object *obj) {
     s32 volume;
 
-    if (obj->unk_5C != 0 && ((Object *)obj->unk_5C)->unk_6C == 1) {
-        if (obj->unk_58 == 0) {
-            obj->unk_58 = 1;
+    if (obj->vars.raw.unk_5C != 0 && ((Object *)obj->vars.raw.unk_5C)->vars.raw.unk_6C == 1) {
+        if (obj->vars.raw.unk_58 == 0) {
+            obj->vars.raw.unk_58 = 1;
             volume = Audio_GetSfxVolume(0, 0x5E);
             Audio_SetSfxVolume(0, 0x5E, 225);
             Audio_PlaySfxAt(0x5E, 0, 0.0f, NULL, 0);
             Audio_SetSfxVolume(0, 0x5E, volume);
-            obj->unk_8C = (s32)func_8007CE1C(obj->worldPos, 0x73);
-            obj->unk_90 = (s32)func_8007CE1C(obj->worldPos, 0x74);
-            obj->unk_94 = (s32)func_8007CE1C(obj->worldPos, 0x75);
-            obj->unk_98 = (s32)func_8007CE1C(obj->worldPos, 0x76);
+            obj->vars.raw.unk_8C = (s32)func_8007CE1C(obj->worldPos, 0x73);
+            obj->vars.raw.unk_90 = (s32)func_8007CE1C(obj->worldPos, 0x74);
+            obj->vars.raw.unk_94 = (s32)func_8007CE1C(obj->worldPos, 0x75);
+            obj->vars.raw.unk_98 = (s32)func_8007CE1C(obj->worldPos, 0x76);
         }
         Warp_Update(obj);
     }
@@ -1488,18 +1488,18 @@ void func_80038AE0(Object *obj) {
  * (LightningBolt_Create) and an attack (ParticleGen_Create) and plays two sounds; 2 grows the glow to 6x,
  * then puts the spawned objects of types 0x50/0x56 into their next state; 10 spins the model. */
 void func_80038BC8(Object *obj) {
-    s32 state = obj->unk_54;
-    Object *model = (Object *)obj->unk_58;
-    Object *glow = (Object *)obj->unk_5C;
-    s32 count = obj->unk_64;
-    s32 index = obj->unk_30;
+    s32 state = obj->vars.raw.unk_54;
+    Object *model = (Object *)obj->vars.raw.unk_58;
+    Object *glow = (Object *)obj->vars.raw.unk_5C;
+    s32 count = obj->vars.raw.unk_64;
+    s32 index = obj->vars.raw.unk_30;
     s32 i;
     f32 scale;
 
     switch (state) {
         case 0:
             model = Obj_CreateModel(index + 0x7B);
-            obj->unk_58 = (s32)model;
+            obj->vars.raw.unk_58 = (s32)model;
             model->update = Obj_NoOp;
             model->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
             model->type = 0x45;
@@ -1518,16 +1518,16 @@ void func_80038BC8(Object *obj) {
             model->scale[0] = 512.0f;
             model->scale[1] = 512.0f;
             model->scale[2] = 512.0f;
-            obj->unk_64 = 0;
+            obj->vars.raw.unk_64 = 0;
             if ((gDialogVars.gosPedestals >> index) & 1) {
                 obj->collision = 0;
                 model->worldPos[1] = obj->worldPos[1] + 200.0f;
                 model->draw = (void *)Obj_DrawModelF;
                 glow = func_80081F48(model->worldPos, D_800B599C[index], 16, 6.0f);
                 glow->worldPos[1] += 30.0f;
-                obj->unk_5C = (s32)glow;
+                obj->vars.raw.unk_5C = (s32)glow;
                 if (index == 5) {
-                    obj->unk_6C = 1;
+                    obj->vars.raw.unk_6C = 1;
                 }
                 state = 10;
             } else {
@@ -1541,8 +1541,8 @@ void func_80038BC8(Object *obj) {
                 model->draw = (void *)Obj_DrawModelF;
                 glow = func_80081F48(model->worldPos, D_800B599C[index], 16, 0.1f);
                 glow->worldPos[1] += 30.0f;
-                obj->unk_5C = (s32)glow;
-                obj->unk_60 = obj->worldPos[1];
+                obj->vars.raw.unk_5C = (s32)glow;
+                obj->vars.raw.unk_60 = obj->worldPos[1];
                 gSpellTargetCount = Spell_AddObjects(model, 1000, 0xFFF0, 1, 0);
                 if (gSpellTargetCount >= 5) {
                     gSpellTargetCount = 4;
@@ -1555,7 +1555,7 @@ void func_80038BC8(Object *obj) {
                 }
                 gSpellEffects[count++] = ParticleGen_Create(2, 0, 0, 70, 5, 0, model, NULL, 700, 300, -1100,
                                                     (void *)11, 12);
-                obj->unk_64 = count;
+                obj->vars.raw.unk_64 = count;
                 Audio_PlaySfxAt(0x65, 0, 4000.0f, model->worldPos, 0);
                 Audio_PlaySfxAt(0x19, 2, 7000.0f, model->worldPos, 0);
                 state = 2;
@@ -1571,16 +1571,16 @@ void func_80038BC8(Object *obj) {
                 for (i = 0; i < count; i++) {
                     switch (gSpellEffects[i]->type) {
                         case 0x50:
-                            gSpellEffects[i]->unk_44 = 2;
+                            gSpellEffects[i]->vars.raw.unk_44 = 2;
                             break;
                         case 0x56:
-                            gSpellEffects[i]->unk_68 = 3;
+                            gSpellEffects[i]->vars.raw.unk_68 = 3;
                             break;
                     }
                 }
                 state = 10;
                 if (index == 5) {
-                    obj->unk_6C = 1;
+                    obj->vars.raw.unk_6C = 1;
                 }
             }
             model->rotY += 800;
@@ -1589,7 +1589,7 @@ void func_80038BC8(Object *obj) {
             model->rotY += 800;
             break;
     }
-    obj->unk_54 = state;
+    obj->vars.raw.unk_54 = state;
 }
 
 /* olympus: an NPC for player types 5 and 1, the three push blocks (func_80039F28), and the
@@ -1609,21 +1609,21 @@ void Olympus_InitScripts(void) {
     }
     PushBlock_Init(gOlympusBlock1);
     gOlympusBlock1->update = func_80039F28;
-    gOlympusBlock1->unk_94 = 1;
-    gOlympusBlock1->unk_98 = gOlympusBlock1->worldPos[1];
+    gOlympusBlock1->vars.raw.unk_94 = 1;
+    gOlympusBlock1->vars.raw.unk_98 = gOlympusBlock1->worldPos[1];
     PushBlock_Init(gOlympusBlock2);
     gOlympusBlock2->update = func_80039F28;
-    gOlympusBlock2->unk_94 = 1;
-    gOlympusBlock2->unk_98 = gOlympusBlock2->worldPos[1];
+    gOlympusBlock2->vars.raw.unk_94 = 1;
+    gOlympusBlock2->vars.raw.unk_98 = gOlympusBlock2->worldPos[1];
     PushBlock_Init(gOlympusBlock3);
     gOlympusBlock3->update = func_80039F28;
-    gOlympusBlock3->unk_94 = 1;
-    gOlympusBlock3->unk_98 = gOlympusBlock3->worldPos[1];
+    gOlympusBlock3->vars.raw.unk_94 = 1;
+    gOlympusBlock3->vars.raw.unk_98 = gOlympusBlock3->worldPos[1];
     OBJ(gOlympusBlockWarp)->update = func_80039FD4;
-    OBJ(gOlympusBlockWarp)->unk_8C = 0;
-    OBJ(gOlympusBlockWarp)->unk_90 = 0;
-    OBJ(gOlympusBlockWarp)->unk_94 = 0;
-    OBJ(gOlympusBlockWarp)->unk_98 = 0;
+    OBJ(gOlympusBlockWarp)->vars.raw.unk_8C = 0;
+    OBJ(gOlympusBlockWarp)->vars.raw.unk_90 = 0;
+    OBJ(gOlympusBlockWarp)->vars.raw.unk_94 = 0;
+    OBJ(gOlympusBlockWarp)->vars.raw.unk_98 = 0;
     gOlympusPedestal0->update = func_80039528;
     gOlympusPedestal1->update = func_80039528;
     gOlympusPedestal2->update = func_80039528;
@@ -1637,20 +1637,20 @@ void Olympus_InitScripts(void) {
         model = Obj_CreateModel(i + 0x81);
         switch (i) {
             case 0:
-                gOlympusKey0->unk_58 = (s32)model;
-                gOlympusPedestal0->unk_58 = (s32)model;
+                gOlympusKey0->vars.raw.unk_58 = (s32)model;
+                gOlympusPedestal0->vars.raw.unk_58 = (s32)model;
                 break;
             case 1:
-                gOlympusKey1->unk_58 = (s32)model;
-                gOlympusPedestal1->unk_58 = (s32)model;
+                gOlympusKey1->vars.raw.unk_58 = (s32)model;
+                gOlympusPedestal1->vars.raw.unk_58 = (s32)model;
                 break;
             case 2:
-                gOlympusKey2->unk_58 = (s32)model;
-                gOlympusPedestal2->unk_58 = (s32)model;
+                gOlympusKey2->vars.raw.unk_58 = (s32)model;
+                gOlympusPedestal2->vars.raw.unk_58 = (s32)model;
                 break;
             case 3:
-                gOlympusKey3->unk_58 = (s32)model;
-                gOlympusPedestal3->unk_58 = (s32)model;
+                gOlympusKey3->vars.raw.unk_58 = (s32)model;
+                gOlympusPedestal3->vars.raw.unk_58 = (s32)model;
                 break;
         }
         model->update = Obj_NoOp;
@@ -1671,65 +1671,65 @@ void Olympus_InitScripts(void) {
     }
 
     gOlympusPedWarp0->update = func_80039E30;
-    gOlympusPedWarp0->unk_8C = 0;
-    gOlympusPedWarp0->unk_90 = 0;
-    gOlympusPedWarp0->unk_94 = 0;
-    gOlympusPedWarp0->unk_98 = 0;
-    gOlympusPedWarp0->unk_58 = 0;
-    gOlympusPedWarp0->unk_5C = (s32)gOlympusPedestal0;
-    gOlympusPedWarp0->unk_60 = (s32)gOlympusKey0;
-    if ((gDialogVars.olympusGems >> (gOlympusPedestal0->unk_30 - 5)) & 1) {
-        gOlympusPedestal0->unk_6C = 1;
+    gOlympusPedWarp0->vars.raw.unk_8C = 0;
+    gOlympusPedWarp0->vars.raw.unk_90 = 0;
+    gOlympusPedWarp0->vars.raw.unk_94 = 0;
+    gOlympusPedWarp0->vars.raw.unk_98 = 0;
+    gOlympusPedWarp0->vars.raw.unk_58 = 0;
+    gOlympusPedWarp0->vars.raw.unk_5C = (s32)gOlympusPedestal0;
+    gOlympusPedWarp0->vars.raw.unk_60 = (s32)gOlympusKey0;
+    if ((gDialogVars.olympusGems >> (gOlympusPedestal0->vars.raw.unk_30 - 5)) & 1) {
+        gOlympusPedestal0->vars.raw.unk_6C = 1;
     }
     gOlympusPedWarp1->update = func_80039E30;
-    gOlympusPedWarp1->unk_8C = 0;
-    gOlympusPedWarp1->unk_90 = 0;
-    gOlympusPedWarp1->unk_94 = 0;
-    gOlympusPedWarp1->unk_98 = 0;
-    gOlympusPedWarp1->unk_58 = 0;
-    gOlympusPedWarp1->unk_5C = (s32)gOlympusPedestal1;
-    gOlympusPedWarp1->unk_60 = (s32)gOlympusKey1;
-    if ((gDialogVars.olympusGems >> (gOlympusPedestal1->unk_30 - 5)) & 1) {
-        gOlympusPedestal1->unk_6C = 1;
+    gOlympusPedWarp1->vars.raw.unk_8C = 0;
+    gOlympusPedWarp1->vars.raw.unk_90 = 0;
+    gOlympusPedWarp1->vars.raw.unk_94 = 0;
+    gOlympusPedWarp1->vars.raw.unk_98 = 0;
+    gOlympusPedWarp1->vars.raw.unk_58 = 0;
+    gOlympusPedWarp1->vars.raw.unk_5C = (s32)gOlympusPedestal1;
+    gOlympusPedWarp1->vars.raw.unk_60 = (s32)gOlympusKey1;
+    if ((gDialogVars.olympusGems >> (gOlympusPedestal1->vars.raw.unk_30 - 5)) & 1) {
+        gOlympusPedestal1->vars.raw.unk_6C = 1;
     }
     gOlympusPedWarp2->update = func_80039E30;
-    gOlympusPedWarp2->unk_8C = 0;
-    gOlympusPedWarp2->unk_90 = 0;
-    gOlympusPedWarp2->unk_94 = 0;
-    gOlympusPedWarp2->unk_98 = 0;
-    gOlympusPedWarp2->unk_58 = 0;
-    gOlympusPedWarp2->unk_5C = (s32)gOlympusPedestal2;
-    gOlympusPedWarp2->unk_60 = (s32)gOlympusKey2;
-    if ((gDialogVars.olympusGems >> (gOlympusPedestal2->unk_30 - 5)) & 1) {
-        gOlympusPedestal2->unk_6C = 1;
+    gOlympusPedWarp2->vars.raw.unk_8C = 0;
+    gOlympusPedWarp2->vars.raw.unk_90 = 0;
+    gOlympusPedWarp2->vars.raw.unk_94 = 0;
+    gOlympusPedWarp2->vars.raw.unk_98 = 0;
+    gOlympusPedWarp2->vars.raw.unk_58 = 0;
+    gOlympusPedWarp2->vars.raw.unk_5C = (s32)gOlympusPedestal2;
+    gOlympusPedWarp2->vars.raw.unk_60 = (s32)gOlympusKey2;
+    if ((gDialogVars.olympusGems >> (gOlympusPedestal2->vars.raw.unk_30 - 5)) & 1) {
+        gOlympusPedestal2->vars.raw.unk_6C = 1;
     }
     gOlympusPedWarp3->update = func_80039E30;
-    gOlympusPedWarp3->unk_8C = 0;
-    gOlympusPedWarp3->unk_90 = 0;
-    gOlympusPedWarp3->unk_94 = 0;
-    gOlympusPedWarp3->unk_98 = 0;
-    gOlympusPedWarp3->unk_58 = 0;
-    gOlympusPedWarp3->unk_5C = (s32)gOlympusPedestal3;
-    gOlympusPedWarp3->unk_60 = (s32)gOlympusKey3;
-    if ((gDialogVars.olympusGems >> (gOlympusPedestal3->unk_30 - 5)) & 1) {
-        gOlympusPedestal3->unk_6C = 1;
+    gOlympusPedWarp3->vars.raw.unk_8C = 0;
+    gOlympusPedWarp3->vars.raw.unk_90 = 0;
+    gOlympusPedWarp3->vars.raw.unk_94 = 0;
+    gOlympusPedWarp3->vars.raw.unk_98 = 0;
+    gOlympusPedWarp3->vars.raw.unk_58 = 0;
+    gOlympusPedWarp3->vars.raw.unk_5C = (s32)gOlympusPedestal3;
+    gOlympusPedWarp3->vars.raw.unk_60 = (s32)gOlympusKey3;
+    if ((gDialogVars.olympusGems >> (gOlympusPedestal3->vars.raw.unk_30 - 5)) & 1) {
+        gOlympusPedestal3->vars.raw.unk_6C = 1;
     }
     gOlympusKeyWarp->update = func_80039BCC;
-    gOlympusKeyWarp->unk_8C = 0;
-    gOlympusKeyWarp->unk_90 = 0;
-    gOlympusKeyWarp->unk_94 = 0;
-    gOlympusKeyWarp->unk_98 = 0;
-    gOlympusKeyWarp->unk_58 = 0;
-    gOlympusKeyWarp->unk_5C = (s32)gOlympusWarp1;
+    gOlympusKeyWarp->vars.raw.unk_8C = 0;
+    gOlympusKeyWarp->vars.raw.unk_90 = 0;
+    gOlympusKeyWarp->vars.raw.unk_94 = 0;
+    gOlympusKeyWarp->vars.raw.unk_98 = 0;
+    gOlympusKeyWarp->vars.raw.unk_58 = 0;
+    gOlympusKeyWarp->vars.raw.unk_5C = (s32)gOlympusWarp1;
     if (gDialogVars.olympusGems == 0xFF) {
-        gOlympusWarp1->unk_60 = gOlympusWarp1->worldPos[1];
+        gOlympusWarp1->vars.raw.unk_60 = gOlympusWarp1->worldPos[1];
     }
     gOlympusBraxWarp->update = func_80039D50;
-    gOlympusBraxWarp->unk_8C = 0;
-    gOlympusBraxWarp->unk_90 = 0;
-    gOlympusBraxWarp->unk_94 = 0;
-    gOlympusBraxWarp->unk_98 = 0;
-    gOlympusBraxWarp->unk_58 = 0;
+    gOlympusBraxWarp->vars.raw.unk_8C = 0;
+    gOlympusBraxWarp->vars.raw.unk_90 = 0;
+    gOlympusBraxWarp->vars.raw.unk_94 = 0;
+    gOlympusBraxWarp->vars.raw.unk_98 = 0;
+    gOlympusBraxWarp->vars.raw.unk_58 = 0;
 }
 
 /* olympus pedestal (update), by state unk_54: 0 sinks it by 200 if its bit (unk_30 - 5) of
@@ -1737,10 +1737,10 @@ void Olympus_InitScripts(void) {
  * model until the bit is set, then removes the glow and starts sinking (state 2); 2 sinks by
  * 200 with rumbling sounds (state 10 when down). */
 void func_80039528(Object *obj) {
-    s32 bit = obj->unk_30 - 5;
-    s32 state = obj->unk_54;
-    Object *glow = (Object *)obj->unk_5C;
-    Object *model = (Object *)obj->unk_58;
+    s32 bit = obj->vars.raw.unk_30 - 5;
+    s32 state = obj->vars.raw.unk_54;
+    Object *glow = (Object *)obj->vars.raw.unk_5C;
+    Object *model = (Object *)obj->vars.raw.unk_58;
 
     switch (state) {
         case 0:
@@ -1755,7 +1755,7 @@ void func_80039528(Object *obj) {
                 glow = func_80081F48(model->worldPos, D_800B59B4[bit], 16, 6.0f);
                 state = 1;
                 glow->worldPos[1] += 30.0f;
-                obj->unk_5C = (s32)glow;
+                obj->vars.raw.unk_5C = (s32)glow;
             }
             break;
         case 1:
@@ -1765,7 +1765,7 @@ void func_80039528(Object *obj) {
                 Player_TakeControl(gPlayer);
                 model->draw = Obj_NoOp;
                 glow->destroy(glow);
-                obj->unk_60 = obj->worldPos[1];
+                obj->vars.raw.unk_60 = obj->worldPos[1];
                 obj->vel[1] = -73.0f;
                 Audio_PlaySfxAt(0x5E, 0, 4000.0f, model->worldPos, 0);
             }
@@ -1775,16 +1775,16 @@ void func_80039528(Object *obj) {
             if ((Rand() & 7) == 3) {
                 Audio_PlaySfxAt(guRandom() % 2 + 0x34, 0, 5000.0f, obj->worldPos, 0);
             }
-            if ((obj->unk_60 - obj->worldPos[1]) / 200.0f >= 1.0f) {
+            if ((obj->vars.raw.unk_60 - obj->worldPos[1]) / 200.0f >= 1.0f) {
                 state = 10;
                 Player_GiveControl(gPlayer);
-                obj->unk_6C = 1;
-                obj->worldPos[1] = obj->unk_60 - 200.0f;
+                obj->vars.raw.unk_6C = 1;
+                obj->worldPos[1] = obj->vars.raw.unk_60 - 200.0f;
                 Audio_PlaySfxAt(0x3B, 0, 0.0f, NULL, 0);
             }
             break;
     }
-    obj->unk_54 = state;
+    obj->vars.raw.unk_54 = state;
 }
 
 /* olympus statue (update), by state unk_54, like func_80038BC8 with bit 4 + (unk_30 - 9) of
@@ -1793,17 +1793,17 @@ void func_80039528(Object *obj) {
  * with a glow, spawns up to four objects and an attack, plays two sounds (state 2); 2 grows the
  * glow to 6x, then puts the spawned objects into their next state; 10 spins the model. */
 void func_800397A4(Object *obj) {
-    s32 state = obj->unk_54;
-    s32 index = obj->unk_30 - 9;
-    Object *glow = (Object *)obj->unk_5C;
-    s32 count = obj->unk_64;
-    Object *model = (Object *)obj->unk_58;
+    s32 state = obj->vars.raw.unk_54;
+    s32 index = obj->vars.raw.unk_30 - 9;
+    Object *glow = (Object *)obj->vars.raw.unk_5C;
+    s32 count = obj->vars.raw.unk_64;
+    Object *model = (Object *)obj->vars.raw.unk_58;
     s32 i;
     f32 scale;
 
     switch (state) {
         case 0:
-            obj->unk_64 = 0;
+            obj->vars.raw.unk_64 = 0;
             if (gDialogVars.olympusSwitch == 1) {
                 obj->worldPos[1] += 200.0f;
             }
@@ -1815,8 +1815,8 @@ void func_800397A4(Object *obj) {
                 glow = func_80081F48(model->worldPos, D_800B59B4[index], 16, 6.0f);
                 state = 10;
                 glow->worldPos[1] += 30.0f;
-                obj->unk_5C = (s32)glow;
-                obj->unk_6C = 1;
+                obj->vars.raw.unk_5C = (s32)glow;
+                obj->vars.raw.unk_6C = 1;
             } else {
                 state = 1;
             }
@@ -1830,8 +1830,8 @@ void func_800397A4(Object *obj) {
                 model->draw = (void *)Obj_DrawModelF;
                 glow = func_80081F48(model->worldPos, D_800B59B4[index], 16, 0.1f);
                 glow->worldPos[1] += 30.0f;
-                obj->unk_5C = (s32)glow;
-                obj->unk_60 = obj->worldPos[1];
+                obj->vars.raw.unk_5C = (s32)glow;
+                obj->vars.raw.unk_60 = obj->worldPos[1];
                 gSpellTargetCount = Spell_AddObjects(model, 2000, 0xFFF0, 1, 0);
                 if (gSpellTargetCount >= 5) {
                     gSpellTargetCount = 4;
@@ -1844,7 +1844,7 @@ void func_800397A4(Object *obj) {
                 }
                 gSpellEffects[count++] = ParticleGen_Create(2, 0, 0, 70, 5, 0, model, NULL, 700, 300, -1100,
                                                     (void *)11, 12);
-                obj->unk_64 = count;
+                obj->vars.raw.unk_64 = count;
                 Audio_PlaySfxAt(0x65, 0, 4000.0f, model->worldPos, 0);
                 Audio_PlaySfxAt(0x19, 2, 7000.0f, model->worldPos, 0);
                 state = 2;
@@ -1860,14 +1860,14 @@ void func_800397A4(Object *obj) {
                 for (i = 0; i < count; i++) {
                     switch (gSpellEffects[i]->type) {
                         case 0x50:
-                            gSpellEffects[i]->unk_44 = 2;
+                            gSpellEffects[i]->vars.raw.unk_44 = 2;
                             break;
                         case 0x56:
-                            gSpellEffects[i]->unk_68 = 3;
+                            gSpellEffects[i]->vars.raw.unk_68 = 3;
                             break;
                     }
                 }
-                obj->unk_6C = 1;
+                obj->vars.raw.unk_6C = 1;
                 state = 10;
             }
             model->rotY += 600;
@@ -1876,37 +1876,37 @@ void func_800397A4(Object *obj) {
             model->rotY += 600;
             break;
     }
-    obj->unk_54 = state;
+    obj->vars.raw.unk_54 = state;
 }
 
 /* olympus lift watcher (update): once dialog variable 0x36 is 0xFF the platform unk_5C rises at
  * 80 with rumbling until 700 above its start, then a sound and four effect objects (once). */
 void func_80039BCC(Object *obj) {
-    Object *platform = (Object *)obj->unk_5C;
+    Object *platform = (Object *)obj->vars.raw.unk_5C;
     s32 volume;
 
     if (gDialogVars.olympusGems == 0xFF) {
         platform->vel[1] = 80.0f;
         Obj_ApplyVelocity(platform);
-        if (platform->worldPos[1] - platform->unk_60 > 700.0f) {
-            platform->worldPos[1] = platform->unk_60 + 700.0f;
-            if (obj->unk_58 == 0) {
-                obj->unk_58 = 1;
+        if (platform->worldPos[1] - platform->vars.raw.unk_60 > 700.0f) {
+            platform->worldPos[1] = platform->vars.raw.unk_60 + 700.0f;
+            if (obj->vars.raw.unk_58 == 0) {
+                obj->vars.raw.unk_58 = 1;
                 volume = Audio_GetSfxVolume(0, 0x5E);
                 Audio_SetSfxVolume(0, 0x5E, 225);
                 Audio_PlaySfxAt(0x5E, 0, 0.0f, NULL, 0);
                 Audio_SetSfxVolume(0, 0x5E, volume);
-                obj->unk_8C = (s32)func_8007CE1C(obj->worldPos, 0x73);
-                obj->unk_90 = (s32)func_8007CE1C(obj->worldPos, 0x74);
-                obj->unk_94 = (s32)func_8007CE1C(obj->worldPos, 0x75);
-                obj->unk_98 = (s32)func_8007CE1C(obj->worldPos, 0x76);
+                obj->vars.raw.unk_8C = (s32)func_8007CE1C(obj->worldPos, 0x73);
+                obj->vars.raw.unk_90 = (s32)func_8007CE1C(obj->worldPos, 0x74);
+                obj->vars.raw.unk_94 = (s32)func_8007CE1C(obj->worldPos, 0x75);
+                obj->vars.raw.unk_98 = (s32)func_8007CE1C(obj->worldPos, 0x76);
                 Audio_PlaySfxAt(0x3B, 0, 0.0f, NULL, 0);
             }
         } else if ((Rand() & 7) == 3) {
             Audio_PlaySfxAt(0x80, 0, 6000.0f, platform->worldPos, 0);
         }
     } else {
-        platform->unk_60 = platform->worldPos[1];
+        platform->vars.raw.unk_60 = platform->worldPos[1];
     }
 }
 
@@ -1916,16 +1916,16 @@ void func_80039D50(Object *obj) {
     s32 volume;
 
     if (gDialogVars.olympusSwitch == 0x5C) {
-        if (obj->unk_58 == 0) {
-            obj->unk_58 = 1;
+        if (obj->vars.raw.unk_58 == 0) {
+            obj->vars.raw.unk_58 = 1;
             volume = Audio_GetSfxVolume(0, 0x5E);
             Audio_SetSfxVolume(0, 0x5E, 225);
             Audio_PlaySfxAt(0x5E, 0, 0.0f, NULL, 0);
             Audio_SetSfxVolume(0, 0x5E, volume);
-            obj->unk_8C = (s32)func_8007CE1C(obj->worldPos, 0x73);
-            obj->unk_90 = (s32)func_8007CE1C(obj->worldPos, 0x74);
-            obj->unk_94 = (s32)func_8007CE1C(obj->worldPos, 0x75);
-            obj->unk_98 = (s32)func_8007CE1C(obj->worldPos, 0x76);
+            obj->vars.raw.unk_8C = (s32)func_8007CE1C(obj->worldPos, 0x73);
+            obj->vars.raw.unk_90 = (s32)func_8007CE1C(obj->worldPos, 0x74);
+            obj->vars.raw.unk_94 = (s32)func_8007CE1C(obj->worldPos, 0x75);
+            obj->vars.raw.unk_98 = (s32)func_8007CE1C(obj->worldPos, 0x76);
         }
         Warp_Update(obj);
     }
@@ -1934,21 +1934,21 @@ void func_80039D50(Object *obj) {
 /* Pedestal watcher: once its pedestal unk_5C is down (unk_6C 1), a sound and four effect
  * objects (once; the statue unk_60 takes the pedestal's model), then Warp_Update each frame. */
 void func_80039E30(Object *obj) {
-    Object *pedestal = (Object *)obj->unk_5C;
+    Object *pedestal = (Object *)obj->vars.raw.unk_5C;
     s32 volume;
 
-    if (pedestal != NULL && pedestal->unk_6C == 1) {
-        if (obj->unk_58 == 0) {
-            obj->unk_58 = 1;
+    if (pedestal != NULL && pedestal->vars.raw.unk_6C == 1) {
+        if (obj->vars.raw.unk_58 == 0) {
+            obj->vars.raw.unk_58 = 1;
             volume = Audio_GetSfxVolume(0, 0x5E);
             Audio_SetSfxVolume(0, 0x5E, 225);
             Audio_PlaySfxAt(0x5E, 0, 0.0f, NULL, 0);
             Audio_SetSfxVolume(0, 0x5E, volume);
-            obj->unk_8C = (s32)func_8007CE1C(obj->worldPos, 0x73);
-            obj->unk_90 = (s32)func_8007CE1C(obj->worldPos, 0x74);
-            obj->unk_94 = (s32)func_8007CE1C(obj->worldPos, 0x75);
-            obj->unk_98 = (s32)func_8007CE1C(obj->worldPos, 0x76);
-            ((Object *)obj->unk_60)->unk_58 = pedestal->unk_58;
+            obj->vars.raw.unk_8C = (s32)func_8007CE1C(obj->worldPos, 0x73);
+            obj->vars.raw.unk_90 = (s32)func_8007CE1C(obj->worldPos, 0x74);
+            obj->vars.raw.unk_94 = (s32)func_8007CE1C(obj->worldPos, 0x75);
+            obj->vars.raw.unk_98 = (s32)func_8007CE1C(obj->worldPos, 0x76);
+            ((Object *)obj->vars.raw.unk_60)->vars.raw.unk_58 = pedestal->vars.raw.unk_58;
         }
         Warp_Update(obj);
     }
@@ -1959,17 +1959,17 @@ void func_80039E30(Object *obj) {
 void func_80039F28(Object *obj) {
     PushBlock_Update(obj);
     if (obj->worldPos[2] >= 3950.0f) {
-        if (obj->unk_94 != 2) {
-            obj->unk_94 = 2;
+        if (obj->vars.raw.unk_94 != 2) {
+            obj->vars.raw.unk_94 = 2;
             Audio_PlaySfxAt(0x3B, 0, 0.0f, NULL, 0);
         }
     } else if (obj->worldPos[2] <= 3410.0f) {
-        if (obj->unk_94 != 0) {
-            obj->unk_94 = 0;
+        if (obj->vars.raw.unk_94 != 0) {
+            obj->vars.raw.unk_94 = 0;
             Audio_PlaySfxAt(0x3B, 0, 0.0f, NULL, 0);
         }
     } else {
-        obj->unk_94 = 1;
+        obj->vars.raw.unk_94 = 1;
     }
 }
 
@@ -1982,34 +1982,34 @@ void func_80039FD4(Object *obj) {
     s32 volume;
     Object *effect;
 
-    if (gOlympusBlock1->unk_94 == 2 && gOlympusBlock2->unk_94 == 0 && gOlympusBlock3->unk_94 == 2) {
-        if (obj->unk_8C == 0) {
+    if (gOlympusBlock1->vars.raw.unk_94 == 2 && gOlympusBlock2->vars.raw.unk_94 == 0 && gOlympusBlock3->vars.raw.unk_94 == 2) {
+        if (obj->vars.raw.unk_8C == 0) {
             volume = Audio_GetSfxVolume(0, 0x5E);
             Audio_SetSfxVolume(0, 0x5E, 225);
             Audio_PlaySfxAt(0x5E, 0, 0.0f, NULL, 0);
             Audio_SetSfxVolume(0, 0x5E, volume);
-            obj->unk_8C = (s32)func_8007CE1C(obj->worldPos, 0x73);
-            obj->unk_90 = (s32)func_8007CE1C(obj->worldPos, 0x74);
-            obj->unk_94 = (s32)func_8007CE1C(obj->worldPos, 0x75);
-            obj->unk_98 = (s32)func_8007CE1C(obj->worldPos, 0x76);
+            obj->vars.raw.unk_8C = (s32)func_8007CE1C(obj->worldPos, 0x73);
+            obj->vars.raw.unk_90 = (s32)func_8007CE1C(obj->worldPos, 0x74);
+            obj->vars.raw.unk_94 = (s32)func_8007CE1C(obj->worldPos, 0x75);
+            obj->vars.raw.unk_98 = (s32)func_8007CE1C(obj->worldPos, 0x76);
         }
         Warp_Update(obj);
-    } else if (obj->unk_8C != 0) {
+    } else if (obj->vars.raw.unk_8C != 0) {
         volume = Audio_GetSfxVolume(1, 0x86);
         Audio_SetSfxVolume(1, 0x86, 225);
         Audio_PlaySfxAt(0x86, 1, 0.0f, NULL, 0);
         Audio_SetSfxVolume(1, 0x86, volume);
-        effect = (Object *)obj->unk_8C;
-        obj->unk_8C = 0;
+        effect = (Object *)obj->vars.raw.unk_8C;
+        obj->vars.raw.unk_8C = 0;
         effect->destroy(effect);
-        effect = (Object *)obj->unk_90;
-        obj->unk_90 = 0;
+        effect = (Object *)obj->vars.raw.unk_90;
+        obj->vars.raw.unk_90 = 0;
         effect->destroy(effect);
-        effect = (Object *)obj->unk_94;
-        obj->unk_94 = 0;
+        effect = (Object *)obj->vars.raw.unk_94;
+        obj->vars.raw.unk_94 = 0;
         effect->destroy(effect);
-        effect = (Object *)obj->unk_98;
-        obj->unk_98 = 0;
+        effect = (Object *)obj->vars.raw.unk_98;
+        obj->vars.raw.unk_98 = 0;
         effect->destroy(effect);
     }
 }
@@ -2029,13 +2029,13 @@ void func_8003A194(Object *obj) {
     }
     switch (D_800B59CC) {
         case 0:
-            link = (Object *)obj->unk_30;
+            link = (Object *)obj->vars.raw.unk_30;
             obj->draw = (void *)func_80014044;
             obj->collision = 1;
             D_800B59CC = 1;
             link->draw = Obj_NoOp;
             link->collision = 0;
-            obj->unk_68 = 0;
+            obj->vars.raw.unk_68 = 0;
             break;
         case 1:
             if (D_800BDA98[0] > 0 && D_800BDA98[1] > 0) {
@@ -2044,8 +2044,8 @@ void func_8003A194(Object *obj) {
             break;
         case 2:
             if (gDialogActive == 0) {
-                obj->unk_68 += 40;
-                obj->rotX += obj->unk_68;
+                obj->vars.raw.unk_68 += 40;
+                obj->rotX += obj->vars.raw.unk_68;
                 if (obj->rotX >= 0x4000) {
                     obj->rotX = 0x3FFF;
                     D_800B59CC = 3;
@@ -2053,13 +2053,13 @@ void func_8003A194(Object *obj) {
             }
             break;
         case 3:
-            link = (Object *)obj->unk_30;
+            link = (Object *)obj->vars.raw.unk_30;
             obj->draw = Obj_NoOp;
             D_800B59CC = 4;
             obj->collision = 0;
             link->draw = (void *)func_80014044;
             link->collision = 1;
-            obj->unk_6C = gFrameCount;
+            obj->vars.raw.unk_6C = gFrameCount;
             break;
         case 4:
             break;
@@ -2069,7 +2069,7 @@ void func_8003A194(Object *obj) {
 /* Spins rotZ while dialog variable 0x1B is set: by -0x100, -0x280 or +0x280 for unk_34 0..2. */
 void func_8003A2D8(Object *obj) {
     if (gDialogVars.cyclopsState != 0) {
-        switch (obj->unk_34) {
+        switch (obj->vars.raw.unk_34) {
             case 0:
                 obj->rotZ -= 0x100;
                 break;
@@ -2092,62 +2092,62 @@ void ForestGate_Update(Object *obj) {
     Object *open1;
     Object *open2;
 
-    switch (obj->unk_6C) {
+    switch (obj->vars.raw.unk_6C) {
         case 0:
-            if (DIALOG_VARS[obj->unk_3C] != 0) {
+            if (DIALOG_VARS[obj->vars.raw.unk_3C] != 0) {
                 func_8003D5F8(OBJ(gForestLever), 0x66);
                 Player_TakeControl(gPlayer);
-                other = (Object *)obj->unk_30;
+                other = (Object *)obj->vars.raw.unk_30;
                 obj->collision = 0;
                 other->collision = 0;
-                obj->unk_6C = 1;
-                obj->unk_70 = obj->rotY;
+                obj->vars.raw.unk_6C = 1;
+                obj->vars.raw.unk_70 = obj->rotY;
                 Audio_PlaySfxAt(3, 2, 10000.0f, obj->worldPos, 0);
             }
             break;
         case 1:
-            other = (Object *)obj->unk_30;
-            if (obj->unk_74 != 0) {
+            other = (Object *)obj->vars.raw.unk_30;
+            if (obj->vars.raw.unk_74 != 0) {
                 obj->rotY = WrapAngleS16(obj->rotY + 0x200);
                 other->rotY = WrapAngleS16(other->rotY - 0x200);
-                if (obj->rotY >= WrapAngleS16(obj->unk_70 + 0x4000)) {
-                    obj->rotY = WrapAngleS16(obj->unk_70 + 0x4000);
-                    other->rotY = WrapAngleS16(other->unk_70 - 0x4000);
-                    obj->unk_6C = 2;
-                    obj->unk_44 = 30;
+                if (obj->rotY >= WrapAngleS16(obj->vars.raw.unk_70 + 0x4000)) {
+                    obj->rotY = WrapAngleS16(obj->vars.raw.unk_70 + 0x4000);
+                    other->rotY = WrapAngleS16(other->vars.raw.unk_70 - 0x4000);
+                    obj->vars.raw.unk_6C = 2;
+                    obj->vars.raw.unk_44 = 30;
                     obj->draw = Obj_NoOp;
                     other->draw = Obj_NoOp;
-                    open1 = (Object *)obj->unk_34;
+                    open1 = (Object *)obj->vars.raw.unk_34;
                     open1->collision = 1;
                     open1->draw = (void *)func_80014044;
-                    open2 = (Object *)obj->unk_38;
+                    open2 = (Object *)obj->vars.raw.unk_38;
                     open2->collision = 1;
                     open2->draw = (void *)func_80014044;
                 }
             } else {
                 obj->rotY = WrapAngleS16(obj->rotY - 0x200);
                 other->rotY = WrapAngleS16(other->rotY + 0x200);
-                if (obj->rotY == WrapAngleS16(obj->unk_70 - 0x4000)) {
-                    obj->rotY = WrapAngleS16(obj->unk_70 - 0x4000);
-                    other->rotY = WrapAngleS16(other->unk_70 + 0x4000);
-                    obj->unk_6C = 2;
-                    obj->unk_44 = 30;
+                if (obj->rotY == WrapAngleS16(obj->vars.raw.unk_70 - 0x4000)) {
+                    obj->rotY = WrapAngleS16(obj->vars.raw.unk_70 - 0x4000);
+                    other->rotY = WrapAngleS16(other->vars.raw.unk_70 + 0x4000);
+                    obj->vars.raw.unk_6C = 2;
+                    obj->vars.raw.unk_44 = 30;
                     obj->draw = Obj_NoOp;
                     other->draw = Obj_NoOp;
-                    open1 = (Object *)obj->unk_34;
+                    open1 = (Object *)obj->vars.raw.unk_34;
                     open1->collision = 1;
                     open1->draw = (void *)func_80014044;
-                    open2 = (Object *)obj->unk_38;
+                    open2 = (Object *)obj->vars.raw.unk_38;
                     open2->collision = 1;
                     open2->draw = (void *)func_80014044;
                 }
             }
             break;
         case 2:
-            if (--obj->unk_44 <= 0) {
+            if (--obj->vars.raw.unk_44 <= 0) {
                 obj->update = Obj_NoOp;
-                if (obj->unk_40 != -1) {
-                    DIALOG_VARS[obj->unk_40] = 1;
+                if (obj->vars.raw.unk_40 != -1) {
+                    DIALOG_VARS[obj->vars.raw.unk_40] = 1;
                 }
                 Player_GiveControl(gPlayer);
             }
@@ -2160,12 +2160,12 @@ void ForestGate_Update(Object *obj) {
  * logo (unk_30), sets bit 1 of unk_6C (PAL: bit 2), starts the main menu unk_38 (PAL: the
  * language menu unk_3C) and fades the music out; 4 sets bit 1 and starts the main menu. */
 void FrontEnd_Update(Object *obj) {
-    s32 state = obj->unk_2C;
-    Object *logo = (Object *)obj->unk_30;
-    Object *intro = (Object *)obj->unk_34;
-    Object *menu = (Object *)obj->unk_38;
+    s32 state = obj->vars.raw.unk_2C;
+    Object *logo = (Object *)obj->vars.raw.unk_30;
+    Object *intro = (Object *)obj->vars.raw.unk_34;
+    Object *menu = (Object *)obj->vars.raw.unk_38;
 #if defined(VERSION_PAL)
-    Object *languageMenu = (Object *)obj->unk_3C;
+    Object *languageMenu = (Object *)obj->vars.raw.unk_3C;
 #endif
 
     switch (state) {
@@ -2185,25 +2185,25 @@ void FrontEnd_Update(Object *obj) {
             gPlayer->worldPos[2] = 0.0f;
             break;
         case 2:
-            intro->unk_2C = 1;
+            intro->vars.raw.unk_2C = 1;
             state = 999;
             break;
         case 3:
-            logo->unk_2C = 2;
+            logo->vars.raw.unk_2C = 2;
             state = 999;
 #if defined(VERSION_PAL)
-            obj->unk_6C |= 4;
-            languageMenu->unk_2C = 0;
+            obj->vars.raw.unk_6C |= 4;
+            languageMenu->vars.raw.unk_2C = 0;
 #else
-            obj->unk_6C |= 2;
-            menu->unk_2C = 0;
+            obj->vars.raw.unk_6C |= 2;
+            menu->vars.raw.unk_2C = 0;
 #endif
             Audio_SetMusicFade(-(gMusicVolume / 55));
             break;
         case 4:
             state = 999;
-            obj->unk_6C |= 2;
-            menu->unk_2C = 0;
+            obj->vars.raw.unk_6C |= 2;
+            menu->vars.raw.unk_2C = 0;
             break;
         case 999:
             break;
@@ -2211,7 +2211,7 @@ void FrontEnd_Update(Object *obj) {
             fatal_error("Unknown FE state:%d\n", state);
             break;
     }
-    obj->unk_2C = state;
+    obj->vars.raw.unk_2C = state;
 }
 
 /* Front-end drawing (draw of the FrontEnd_Init object): the scrolling panorama (unk_6C bit 0),
@@ -2221,34 +2221,34 @@ void FrontEnd_Update(Object *obj) {
  * menu of unk_3C (bit 2). */
 void FrontEnd_Draw(Object *obj) {
     u8 color[4] = { 255, 255, 255, 0 };
-    Object *intro = (Object *)obj->unk_34;
-    Object *menu = (Object *)obj->unk_38;
-    Object *languageMenu = (Object *)obj->unk_3C;
-    s32 sfxLevel = menu->unk_60;
-    s32 musicLevel = menu->unk_64;
+    Object *intro = (Object *)obj->vars.raw.unk_34;
+    Object *menu = (Object *)obj->vars.raw.unk_38;
+    Object *languageMenu = (Object *)obj->vars.raw.unk_3C;
+    s32 sfxLevel = menu->vars.raw.unk_60;
+    s32 musicLevel = menu->vars.raw.unk_64;
     s32 sel;
     s32 i;
 
-    if (obj->unk_6C & 1) {
+    if (obj->vars.raw.unk_6C & 1) {
         DrawScrollingPanorama(MENU_RSC(RSLOT_PANORAMA), MENU_RSC(RSLOT_PANORAMA_TLUT), 28);
     }
-    if (intro->unk_34 > 0) {
-        color[3] = intro->unk_34;
+    if (intro->vars.raw.unk_34 > 0) {
+        color[3] = intro->vars.raw.unk_34;
         DrawImage(MENU_RSC(RSLOT_PRESS_START), 46, 150, 0, 0, 0, 0, color);
-        if (intro->unk_34 == 255) {
-            color[0] = color[1] = color[2] = color[3] = sinf(obj->unk_7C * 0.025f) * 79.0f + 175.0f;
+        if (intro->vars.raw.unk_34 == 255) {
+            color[0] = color[1] = color[2] = color[3] = sinf(obj->vars.raw.unk_7C * 0.025f) * 79.0f + 175.0f;
             DrawImage(MENU_RSC(RSLOT_PROMPT), 109, 197, 0, 0, 0, 0, color);
-            obj->unk_7C += gDeltaTicks;
+            obj->vars.raw.unk_7C += gDeltaTicks;
         }
     }
-    if (obj->unk_6C & 2) {
-        color[0] = color[1] = color[2] = color[3] = menu->unk_34;
+    if (obj->vars.raw.unk_6C & 2) {
+        color[0] = color[1] = color[2] = color[3] = menu->vars.raw.unk_34;
         DrawImageCI8(MENU_RSC(RSLOT_MAIN_BG), MENU_RSC(RSLOT_MAIN_TLUT), 0, 0, 1, 0, 0, 328, 240,
                      color);
-        if (menu->unk_34 == 255) {
+        if (menu->vars.raw.unk_34 == 255) {
             DrawImageCI8(MENU_RSC(RSLOT_TITLE), MENU_RSC(RSLOT_TITLE_TLUT), 54, 25, 1, 0, 0, 144,
                          18, color);
-            sel = menu->unk_54;
+            sel = menu->vars.raw.unk_54;
             if (sel == 0 || sel == 1 || sel == 2) {
                 color[0] = color[1] = color[2] = color[3] =
                     sinf(gTimeTicks * 0.09f) * 79.0f + 175.0f;
@@ -2268,7 +2268,7 @@ void FrontEnd_Draw(Object *obj) {
                 for (i = 0; i <= musicLevel; i++) {
                     DrawImage(MENU_RSC(RSLOT_DOT), 128 + i * 6, 200, 0, 0, 0, 0, color);
                 }
-                if (menu->unk_2C == 4) {
+                if (menu->vars.raw.unk_2C == 4) {
                     color[0] = color[1] = color[2] = color[3] = 255;
                     DrawImageCI8(MENU_RSC(RSLOT_BOX), MENU_RSC(RSLOT_BOX_TLUT), 84, 82, 1, 0, 0,
                                  152, 73, color);
@@ -2278,7 +2278,7 @@ void FrontEnd_Draw(Object *obj) {
                     Text_Puts(Strings_Get(gSystemStrings, 0x34));
                     Text_SetPos(116, 125);
                     Text_Puts(Strings_Get(gSystemStrings, 0x36));
-                } else if (menu->unk_2C == 8) {
+                } else if (menu->vars.raw.unk_2C == 8) {
                     color[0] = color[1] = color[2] = color[3] = 255;
                     DrawImageCI8(MENU_RSC(RSLOT_BOX), MENU_RSC(RSLOT_BOX_TLUT), 84, 82, 1, 0, 0,
                                  152, 73, color);
@@ -2316,12 +2316,12 @@ void FrontEnd_Draw(Object *obj) {
             }
         }
     }
-    if (obj->unk_6C & 4) {
-        color[0] = color[1] = color[2] = color[3] = languageMenu->unk_34;
+    if (obj->vars.raw.unk_6C & 4) {
+        color[0] = color[1] = color[2] = color[3] = languageMenu->vars.raw.unk_34;
         DrawImageCI8(MENU_RSC(RSLOT_LANG_BG), MENU_RSC(RSLOT_LANG_TLUT), 0, 0, 1, 0, 0, 328, 240,
                      color);
-        if (languageMenu->unk_34 == 255) {
-            sel = languageMenu->unk_54;
+        if (languageMenu->vars.raw.unk_34 == 255) {
+            sel = languageMenu->vars.raw.unk_54;
             color[0] = color[1] = color[2] = color[3] = sinf(gTimeTicks * 0.09f) * 79.0f + 175.0f;
 #if defined(VERSION_PAL)
             if (sel == 4) {
@@ -2344,8 +2344,8 @@ void FrontEnd_Draw(Object *obj) {
  * resets it above the menu and tells the controller unk_30 (state 2); 2 lowers it to z -3456.
  * Each frame also sets the reflection eye, look-at point and a slowly turning up vector. */
 void FrontEnd_LogoUpdate(Object *obj) {
-    s32 state = obj->unk_2C;
-    Object *controller = (Object *)obj->unk_30;
+    s32 state = obj->vars.raw.unk_2C;
+    Object *controller = (Object *)obj->vars.raw.unk_30;
     f32 len;
     f32 len2;
 
@@ -2363,7 +2363,7 @@ void FrontEnd_LogoUpdate(Object *obj) {
             Audio_SendCmd(3, 10);
             break;
         case 100:
-            if (gFrameCount - obj->unk_34 >= 31) {
+            if (gFrameCount - obj->vars.raw.unk_34 >= 31) {
                 state = 1;
             }
             break;
@@ -2382,7 +2382,7 @@ void FrontEnd_LogoUpdate(Object *obj) {
                 obj->worldPos[1] = 640.0f;
                 obj->vel[1] = -512.0f;
                 obj->vel[2] = -6080.0f;
-                controller->unk_2C = 2;
+                controller->vars.raw.unk_2C = 2;
             }
             break;
         case 2:
@@ -2416,48 +2416,48 @@ void FrontEnd_LogoUpdate(Object *obj) {
     gReflectUp[0] /= len2;
     gReflectUp[1] /= len2;
     gReflectUp[2] /= len2;
-    obj->unk_2C = state;
+    obj->vars.raw.unk_2C = state;
 }
 
 /* Front-end "press start" picture (update), by state unk_2C: 1 fades it in (A or START skips);
  * 2 waits for A or START (tells the controller unk_30, state 3, with a sound) or, after 1571
  * frames, starts the demo; 3 fades it out. */
 void FrontEnd_PressStartUpdate(Object *obj) {
-    s32 state = obj->unk_2C;
-    Object *controller = (Object *)obj->unk_30;
+    s32 state = obj->vars.raw.unk_2C;
+    Object *controller = (Object *)obj->vars.raw.unk_30;
 
     switch (state) {
         case 0:
             break;
         case 1:
-            obj->unk_34 += 2;
-            if (obj->unk_34 >= 256 || (gContPressed[0] & (A_BUTTON | START_BUTTON))) {
-                obj->unk_34 = 255;
+            obj->vars.raw.unk_34 += 2;
+            if (obj->vars.raw.unk_34 >= 256 || (gContPressed[0] & (A_BUTTON | START_BUTTON))) {
+                obj->vars.raw.unk_34 = 255;
                 state = 2;
             }
             break;
         case 2:
             if (gContPressed[0] & (A_BUTTON | START_BUTTON)) {
-                controller->unk_2C = 3;
+                controller->vars.raw.unk_2C = 3;
                 state = 3;
                 Audio_PlaySfxAt(0x85, 1, 0.0f, NULL, 0);
-            } else if (gFrameCount - obj->unk_54 >= 1571) {
-                obj->unk_54 = gFrameCount;
+            } else if (gFrameCount - obj->vars.raw.unk_54 >= 1571) {
+                obj->vars.raw.unk_54 = gFrameCount;
                 gDemoPlaying = 1;
                 state = 999;
             }
             break;
         case 3:
-            obj->unk_34 -= 16;
-            if (obj->unk_34 < 0) {
-                obj->unk_34 = 0;
+            obj->vars.raw.unk_34 -= 16;
+            if (obj->vars.raw.unk_34 < 0) {
+                obj->vars.raw.unk_34 = 0;
                 state = 999;
             }
             break;
         case 999:
             break;
     }
-    obj->unk_2C = state;
+    obj->vars.raw.unk_2C = state;
 }
 
 INCLUDE_RODATA("src/game/world/level", D_800025FC);
@@ -2476,13 +2476,13 @@ INCLUDE_RODATA("src/game/world/level", D_800025FC);
 #ifdef NON_MATCHING
 void FrontEnd_MenuUpdate(Object *obj) {
     u8 color[4] = { 255, 255, 255, 255 };
-    s32 state = obj->unk_2C;
-    s32 sel = obj->unk_54;
-    s32 dx = obj->unk_58;
-    s32 dy = obj->unk_5C;
-    s32 sfxLevel = obj->unk_60;
-    s32 musicLevel = obj->unk_64;
-    Object *controller = (Object *)obj->unk_30;
+    s32 state = obj->vars.raw.unk_2C;
+    s32 sel = obj->vars.raw.unk_54;
+    s32 dx = obj->vars.raw.unk_58;
+    s32 dy = obj->vars.raw.unk_5C;
+    s32 sfxLevel = obj->vars.raw.unk_60;
+    s32 musicLevel = obj->vars.raw.unk_64;
+    Object *controller = (Object *)obj->vars.raw.unk_30;
     s32 i;
     s32 volume;
 
@@ -2514,18 +2514,18 @@ void FrontEnd_MenuUpdate(Object *obj) {
     }
     switch (state) {
         case 0:
-            obj->unk_34 += 4;
-            if (obj->unk_34 >= 255) {
+            obj->vars.raw.unk_34 += 4;
+            if (obj->vars.raw.unk_34 >= 255) {
                 state = 100;
-                controller->unk_6C &= 0xFFFA;
-                obj->unk_34 = 254;
-                obj->unk_68 = 6;
+                controller->vars.raw.unk_6C &= 0xFFFA;
+                obj->vars.raw.unk_34 = 254;
+                obj->vars.raw.unk_68 = 6;
             }
             break;
         case 100:
-            if (--obj->unk_68 <= 0) {
-                obj->unk_68 = 6;
-                obj->unk_34 = 255;
+            if (--obj->vars.raw.unk_68 <= 0) {
+                obj->vars.raw.unk_68 = 6;
+                obj->vars.raw.unk_34 = 255;
 #if !defined(VERSION_PAL)
                 Audio_SetMusicFade(gMusicVolumeMax);
                 Audio_SetSfxFade(gSfxVolumeMax);
@@ -2707,8 +2707,8 @@ void FrontEnd_MenuUpdate(Object *obj) {
             }
             break;
         case 5:
-            if (--obj->unk_68 < 0) {
-                obj->unk_68 = 6;
+            if (--obj->vars.raw.unk_68 < 0) {
+                obj->vars.raw.unk_68 = 6;
                 gSaveSlot = sel;
                 if (gSaveFile[sel].area == 0) {
                     Fade_Start(1, 2);
@@ -2761,12 +2761,12 @@ void FrontEnd_MenuUpdate(Object *obj) {
             }
             break;
     }
-    obj->unk_2C = state;
-    obj->unk_54 = sel;
-    obj->unk_58 = dx;
-    obj->unk_5C = dy;
-    obj->unk_60 = sfxLevel;
-    obj->unk_64 = musicLevel;
+    obj->vars.raw.unk_2C = state;
+    obj->vars.raw.unk_54 = sel;
+    obj->vars.raw.unk_58 = dx;
+    obj->vars.raw.unk_5C = dy;
+    obj->vars.raw.unk_60 = sfxLevel;
+    obj->vars.raw.unk_64 = musicLevel;
 }
 #else
 INCLUDE_ASM("src/game/world/level", FrontEnd_MenuUpdate);
@@ -2781,25 +2781,25 @@ INCLUDE_ASM("src/game/world/level", FrontEnd_MenuUpdate);
 #ifdef NON_MATCHING
 void FrontEnd_LanguageMenuUpdate(Object *obj) {
     u8 color[4] = { 255, 255, 255, 255 };
-    s32 state = obj->unk_2C;
-    s32 sel = obj->unk_54;
-    s32 dy = obj->unk_5C;
-    Object *controller = (Object *)obj->unk_30;
+    s32 state = obj->vars.raw.unk_2C;
+    s32 sel = obj->vars.raw.unk_54;
+    s32 dy = obj->vars.raw.unk_5C;
+    Object *controller = (Object *)obj->vars.raw.unk_30;
 
     switch (state) {
         case 0:
-            obj->unk_34 += 4;
-            if (obj->unk_34 >= 255) {
+            obj->vars.raw.unk_34 += 4;
+            if (obj->vars.raw.unk_34 >= 255) {
                 state = 100;
-                controller->unk_6C &= 0xFFFE;
-                obj->unk_34 = 254;
-                obj->unk_68 = 6;
+                controller->vars.raw.unk_6C &= 0xFFFE;
+                obj->vars.raw.unk_34 = 254;
+                obj->vars.raw.unk_68 = 6;
             }
             break;
         case 100:
-            if (--obj->unk_68 <= 0) {
-                obj->unk_68 = 6;
-                obj->unk_34 = 255;
+            if (--obj->vars.raw.unk_68 <= 0) {
+                obj->vars.raw.unk_68 = 6;
+                obj->vars.raw.unk_34 = 255;
                 Audio_SetMusicFade(gMusicVolumeMax);
                 Audio_SetSfxFade(gSfxVolumeMax);
                 Audio_SendCmd(3, 12);
@@ -2840,7 +2840,7 @@ void FrontEnd_LanguageMenuUpdate(Object *obj) {
                 state = 3;
             } else if (gContPressed[0] & (A_BUTTON | START_BUTTON)) {
                 Audio_PlaySfxAt(0x88, 0, 0.0f, NULL, 0);
-                controller->unk_2C = 4;
+                controller->vars.raw.unk_2C = 4;
                 state = 4;
             }
             break;
@@ -2858,20 +2858,20 @@ void FrontEnd_LanguageMenuUpdate(Object *obj) {
             state = 1;
             break;
         case 4:
-            obj->unk_34 -= 4;
-            if (obj->unk_34 <= 0) {
+            obj->vars.raw.unk_34 -= 4;
+            if (obj->vars.raw.unk_34 <= 0) {
                 state = 999;
-                obj->unk_34 = 1;
-                obj->unk_68 = 6;
+                obj->vars.raw.unk_34 = 1;
+                obj->vars.raw.unk_68 = 6;
                 gLanguage = sel;
             }
             break;
         case 999:
             break;
     }
-    obj->unk_2C = state;
-    obj->unk_54 = sel;
-    obj->unk_5C = dy;
+    obj->vars.raw.unk_2C = state;
+    obj->vars.raw.unk_54 = sel;
+    obj->vars.raw.unk_5C = dy;
 }
 #else
 INCLUDE_ASM("src/game/world/level", FrontEnd_LanguageMenuUpdate);
@@ -2915,31 +2915,31 @@ void FrontEnd_Init(void) {
     controller->draw = FrontEnd_Draw;
     controller->priority = 0;
     controller->type = 0x47;
-    controller->unk_2C = 0;
-    controller->unk_30 = (s32)logo;
-    controller->unk_34 = (s32)intro;
-    controller->unk_38 = (s32)menu;
-    controller->unk_3C = (s32)languageMenu;
-    controller->unk_68 = 6;
+    controller->vars.raw.unk_2C = 0;
+    controller->vars.raw.unk_30 = (s32)logo;
+    controller->vars.raw.unk_34 = (s32)intro;
+    controller->vars.raw.unk_38 = (s32)menu;
+    controller->vars.raw.unk_3C = (s32)languageMenu;
+    controller->vars.raw.unk_68 = 6;
     if (gFrontEndSkipIntro == 0) {
-        controller->unk_6C = 1;
+        controller->vars.raw.unk_6C = 1;
     } else {
-        controller->unk_6C = 2;
+        controller->vars.raw.unk_6C = 2;
     }
-    controller->unk_7C = 31;
+    controller->vars.raw.unk_7C = 31;
 
     logo->update = FrontEnd_LogoUpdate;
     logo->renderState = RenderState_Pack(1, 1, 0, 3, 0, 1, 1, 0);
     logo->type = 0x45;
     logo->priority = 2;
     if (gFrontEndSkipIntro == 0) {
-        logo->unk_2C = 0;
+        logo->vars.raw.unk_2C = 0;
     } else {
-        logo->unk_2C = 999;
+        logo->vars.raw.unk_2C = 999;
     }
-    logo->unk_30 = (s32)controller;
+    logo->vars.raw.unk_30 = (s32)controller;
     logo->alpha = 255;
-    logo->unk_34 = gFrameCount;
+    logo->vars.raw.unk_34 = gFrameCount;
     logo->worldPos[0] = 0.0f;
     logo->worldPos[1] = gFrontEndSkipIntro == 0 ? -384.0f : 640.0f;
     logo->worldPos[2] = -3456.0f;
@@ -2950,39 +2950,39 @@ void FrontEnd_Init(void) {
     intro->update = FrontEnd_PressStartUpdate;
     intro->priority = 2;
     intro->type = 0x47;
-    intro->unk_2C = 0;
-    intro->unk_30 = (s32)controller;
-    intro->unk_34 = 0;
-    intro->unk_54 = gFrameCount;
+    intro->vars.raw.unk_2C = 0;
+    intro->vars.raw.unk_30 = (s32)controller;
+    intro->vars.raw.unk_34 = 0;
+    intro->vars.raw.unk_54 = gFrameCount;
 
     menu->update = FrontEnd_MenuUpdate;
     menu->priority = 2;
     menu->type = 0x47;
     menu->timer = 9;
     if (gFrontEndSkipIntro == 0) {
-        menu->unk_2C = 999;
+        menu->vars.raw.unk_2C = 999;
     } else {
-        menu->unk_2C = 0;
+        menu->vars.raw.unk_2C = 0;
     }
-    menu->unk_60 = 13;
-    menu->unk_64 = 7;
-    menu->unk_30 = (s32)controller;
-    menu->unk_34 = 0;
-    menu->unk_54 = 0;
-    menu->unk_58 = 0;
-    menu->unk_5C = 0;
-    menu->unk_68 = 6;
+    menu->vars.raw.unk_60 = 13;
+    menu->vars.raw.unk_64 = 7;
+    menu->vars.raw.unk_30 = (s32)controller;
+    menu->vars.raw.unk_34 = 0;
+    menu->vars.raw.unk_54 = 0;
+    menu->vars.raw.unk_58 = 0;
+    menu->vars.raw.unk_5C = 0;
+    menu->vars.raw.unk_68 = 6;
 
     languageMenu->update = FrontEnd_LanguageMenuUpdate;
     languageMenu->priority = 2;
     languageMenu->type = 0x47;
     languageMenu->timer = 9;
-    languageMenu->unk_2C = 999;
-    languageMenu->unk_30 = (s32)controller;
-    languageMenu->unk_34 = 0;
-    languageMenu->unk_5C = 0;
-    languageMenu->unk_68 = 6;
-    languageMenu->unk_54 = gLanguage;
+    languageMenu->vars.raw.unk_2C = 999;
+    languageMenu->vars.raw.unk_30 = (s32)controller;
+    languageMenu->vars.raw.unk_34 = 0;
+    languageMenu->vars.raw.unk_5C = 0;
+    languageMenu->vars.raw.unk_68 = 6;
+    languageMenu->vars.raw.unk_54 = gLanguage;
 }
 #else
 INCLUDE_ASM("src/game/world/level", FrontEnd_Init);
@@ -3074,21 +3074,21 @@ void StoryPicture_Init(s32 story) {
     obj->draw = Obj_NoOp;
     obj->type = 0x47;
     obj->priority = 0;
-    obj->unk_2C = 0;
-    obj->unk_30 = story;
-    obj->unk_34 = -1;
-    obj->unk_38 = -1;
-    obj->unk_3C = -1;
-    obj->unk_40 = -1;
-    obj->unk_44 = 0;
-    obj->unk_48 = Resource_Load(RES(0x36B, 0x34D));
-    obj->unk_4C.w = Resource_Load(RES(0x36A, 0x34C));
-    Tlut_SetAlphaAll(rsc_get_data(obj->unk_4C.w));
-    obj->unk_50 = Resource_Load(RES(0x210, 0x212));
-    Tlut_SetAlphaAll(rsc_get_data(obj->unk_50));
-    obj->unk_54 = 4;
-    obj->unk_58 = 0;
-    obj->unk_5C = 1;
+    obj->vars.raw.unk_2C = 0;
+    obj->vars.raw.unk_30 = story;
+    obj->vars.raw.unk_34 = -1;
+    obj->vars.raw.unk_38 = -1;
+    obj->vars.raw.unk_3C = -1;
+    obj->vars.raw.unk_40 = -1;
+    obj->vars.raw.unk_44 = 0;
+    obj->vars.raw.unk_48 = Resource_Load(RES(0x36B, 0x34D));
+    obj->vars.raw.unk_4C.w = Resource_Load(RES(0x36A, 0x34C));
+    Tlut_SetAlphaAll(rsc_get_data(obj->vars.raw.unk_4C.w));
+    obj->vars.raw.unk_50 = Resource_Load(RES(0x210, 0x212));
+    Tlut_SetAlphaAll(rsc_get_data(obj->vars.raw.unk_50));
+    obj->vars.raw.unk_54 = 4;
+    obj->vars.raw.unk_58 = 0;
+    obj->vars.raw.unk_5C = 1;
     gCamera->update = Camera_UpdateFixed;
     gCamera->worldPos[0] = 0.0f;
     gCamera->worldPos[1] = 200.0f;
@@ -3109,29 +3109,29 @@ void StoryPicture_Init(s32 story) {
  * and loads it; 2 cross-fades to it (unk_44 by unk_54 per frame); 10 fades out; 11 waits for the
  * fade and asks for story command 4; 12 idles. */
 void StoryPicture_Update(Object *obj) {
-    s32 state = obj->unk_2C;
-    Object *narrator = (Object *)obj->unk_58;
+    s32 state = obj->vars.raw.unk_2C;
+    Object *narrator = (Object *)obj->vars.raw.unk_58;
     s32 picture;
 
     switch (state) {
         case 0:
             gDialogVars.storyPicture = -1;
-            if (Dialog_LoadByName(gStoryDialogs[obj->unk_30])) {
+            if (Dialog_LoadByName(gStoryDialogs[obj->vars.raw.unk_30])) {
                 state = 200;
             }
             break;
         case 200:
             if (D_800B59DC == 6) {
-                obj->unk_58 = (s32)actor_spawn(10, 300, 0, -1800);
+                obj->vars.raw.unk_58 = (s32)actor_spawn(10, 300, 0, -1800);
             } else {
-                obj->unk_58 = (s32)actor_spawn(10, 160, 0, -1800);
+                obj->vars.raw.unk_58 = (s32)actor_spawn(10, 160, 0, -1800);
             }
-            narrator = (Object *)obj->unk_58;
+            narrator = (Object *)obj->vars.raw.unk_58;
             narrator->rotY = -0x6300;
             narrator->alpha = 0;
-            obj->unk_3C = 0;
+            obj->vars.raw.unk_3C = 0;
             state = 100;
-            obj->unk_40 = Resource_Load(gStoryPictureIds[0]);
+            obj->vars.raw.unk_40 = Resource_Load(gStoryPictureIds[0]);
             Fade_Start(1, 2);
             Audio_SetMusicFade(gMusicVolumeMax);
             Audio_SetSfxFade(gSfxVolumeMax);
@@ -3140,29 +3140,29 @@ void StoryPicture_Update(Object *obj) {
         case 1:
             picture = gDialogVars.storyPicture;
             if (picture >= 0) {
-                obj->unk_34 = picture;
+                obj->vars.raw.unk_34 = picture;
                 D_800BCC78 = state;
                 state = 2;
-                obj->unk_38 = Resource_Load(gStoryPictureIds[picture]);
+                obj->vars.raw.unk_38 = Resource_Load(gStoryPictureIds[picture]);
                 gDialogVars.storyPicture = -1;
             }
             break;
         case 2:
-            if (obj->unk_5C != 0) {
-                narrator->alpha += obj->unk_54;
+            if (obj->vars.raw.unk_5C != 0) {
+                narrator->alpha += obj->vars.raw.unk_54;
                 if (narrator->alpha >= 255) {
-                    obj->unk_5C = 0;
+                    obj->vars.raw.unk_5C = 0;
                     narrator->alpha = 255;
                 }
             }
-            obj->unk_44 += obj->unk_54;
-            if (obj->unk_44 >= 255) {
+            obj->vars.raw.unk_44 += obj->vars.raw.unk_54;
+            if (obj->vars.raw.unk_44 >= 255) {
                 D_800BCC78 = 0;
-                obj->unk_44 = 0;
-                Resource_Free(obj->unk_40);
+                obj->vars.raw.unk_44 = 0;
+                Resource_Free(obj->vars.raw.unk_40);
                 state = 1;
-                obj->unk_3C = obj->unk_34;
-                obj->unk_40 = obj->unk_38;
+                obj->vars.raw.unk_3C = obj->vars.raw.unk_34;
+                obj->vars.raw.unk_40 = obj->vars.raw.unk_38;
             }
             break;
         case 10:
@@ -3188,7 +3188,7 @@ void StoryPicture_Update(Object *obj) {
         case 12:
             break;
     }
-    obj->unk_2C = state;
+    obj->vars.raw.unk_2C = state;
 }
 
 /* Draws the story picture unk_40 (number unk_3C) under the frame picture, cross-fading to the
@@ -3200,29 +3200,29 @@ void StoryPicture_Draw(Object *obj) {
 
     color[0] = color[1] = color[2] = color[3] = 255;
     height = 120;
-    if (obj->unk_3C < 41) {
-        DrawImageCI8(rsc_get_data(obj->unk_48), rsc_get_data(obj->unk_4C.w), 0, 120, 1, 121, 120,
+    if (obj->vars.raw.unk_3C < 41) {
+        DrawImageCI8(rsc_get_data(obj->vars.raw.unk_48), rsc_get_data(obj->vars.raw.unk_4C.w), 0, 120, 1, 121, 120,
                      328, 240, color);
-        if (obj->unk_3C == 0) {
+        if (obj->vars.raw.unk_3C == 0) {
             height = 240;
         }
-        DrawImageCI8(rsc_get_data(obj->unk_40), rsc_get_data(obj->unk_4C.w), 0, 0, 1, 0, 0, 328,
+        DrawImageCI8(rsc_get_data(obj->vars.raw.unk_40), rsc_get_data(obj->vars.raw.unk_4C.w), 0, 0, 1, 0, 0, 328,
                      height, color);
     } else {
-        DrawImageCI8(rsc_get_data(obj->unk_40), rsc_get_data(obj->unk_50), 0, 0, 1, 0, 0, 328, 240,
+        DrawImageCI8(rsc_get_data(obj->vars.raw.unk_40), rsc_get_data(obj->vars.raw.unk_50), 0, 0, 1, 0, 0, 328, 240,
                      color);
     }
-    if (obj->unk_44 > 0) {
-        color[0] = color[1] = color[2] = color[3] = obj->unk_44;
-        if (obj->unk_34 < 41) {
-            if (obj->unk_3C == 0) {
-                DrawImageCI8(rsc_get_data(obj->unk_48), rsc_get_data(obj->unk_4C.w), 0, 120, 1, 121,
+    if (obj->vars.raw.unk_44 > 0) {
+        color[0] = color[1] = color[2] = color[3] = obj->vars.raw.unk_44;
+        if (obj->vars.raw.unk_34 < 41) {
+            if (obj->vars.raw.unk_3C == 0) {
+                DrawImageCI8(rsc_get_data(obj->vars.raw.unk_48), rsc_get_data(obj->vars.raw.unk_4C.w), 0, 120, 1, 121,
                              120, 328, 240, color);
             }
-            DrawImageCI8(rsc_get_data(obj->unk_38), rsc_get_data(obj->unk_4C.w), 0, 0, 1, 0, 0, 328,
+            DrawImageCI8(rsc_get_data(obj->vars.raw.unk_38), rsc_get_data(obj->vars.raw.unk_4C.w), 0, 0, 1, 0, 0, 328,
                          120, color);
         } else {
-            DrawImageCI8(rsc_get_data(obj->unk_38), rsc_get_data(obj->unk_50), 0, 0, 1, 0, 0, 328,
+            DrawImageCI8(rsc_get_data(obj->vars.raw.unk_38), rsc_get_data(obj->vars.raw.unk_50), 0, 0, 1, 0, 0, 328,
                          240, color);
         }
     }
@@ -3282,7 +3282,7 @@ void Story_Command(s32 cmd) {
             }
             break;
         case 3:
-            gStoryPictureObj->unk_2C = 10;
+            gStoryPictureObj->vars.raw.unk_2C = 10;
             break;
         case 4:
             Area_Load(gDialogVars.storyArg);
@@ -3340,9 +3340,9 @@ void func_8003D4CC(void) {
     }
     for (i = 0; i < gSwitchObjectCount; i++) {
         obj = gSwitchObjects[i];
-        if (obj != NULL && (DIALOG_VARS[var] & obj->unk_30)) {
+        if (obj != NULL && (DIALOG_VARS[var] & obj->vars.raw.unk_30)) {
             gSwitchObjects[i] = NULL;
-            switch (obj->unk_2C) {
+            switch (obj->vars.raw.unk_2C) {
                 case 0:
                     func_8003D5F8(obj, 0x66);
                     break;

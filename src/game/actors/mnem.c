@@ -39,21 +39,21 @@ Object *Mnem_Create(s32 x, s32 y, s32 z, s32 model) {
     obj->worldPos[0] = x;
     obj->worldPos[1] = y - 1450;
     obj->worldPos[2] = z;
-    obj->unk_6C = y;
+    obj->vars.raw.unk_6C = y;
     obj->floorY = y;
-    obj->unk_68 = 0;
+    obj->vars.raw.unk_68 = 0;
 
     child = func_80081F48(NULL, NULL, 16, 12.0f);
-    child->unk_30 = 32;
-    child->unk_2C = 0xFF;
-    child->unk_34 = 0;
-    child->unk_5C = (s32)obj;
+    child->vars.raw.unk_30 = 32;
+    child->vars.raw.unk_2C = 0xFF;
+    child->vars.raw.unk_34 = 0;
+    child->vars.raw.unk_5C = (s32)obj;
     child->attachMtx = &gMnemPalmMtxLocal;
     child->alpha = 0;
-    obj->unk_78 = (s32)child;
+    obj->vars.raw.unk_78 = (s32)child;
 
     obj->update = Mnem_Update;
-    obj->unk_4C.w = 0;
+    obj->vars.raw.unk_4C.w = 0;
     obj->unk_28 = 0;
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
     obj->health = obj->maxHealth = 10000;
@@ -83,18 +83,18 @@ void Mnem_Defeated(Object *obj) {
         Audio_PlaySfxAt(guRandom() % 3 + 0x11, 2, 7000.0f, obj->worldPos, 0);
         obj->update = Mnem_Defeated;
         Audio_PlayAreaSong(gCurrentArea);
-        other = (Object *)obj->unk_78;
+        other = (Object *)obj->vars.raw.unk_78;
         if (other != NULL) {
             other->destroy(other);
         }
-        if (obj->unk_4C.w != 0) {
-            other = (Object *)obj->unk_4C.w;
-            obj->unk_4C.w = 0;
+        if (obj->vars.raw.unk_4C.w != 0) {
+            other = (Object *)obj->vars.raw.unk_4C.w;
+            obj->vars.raw.unk_4C.w = 0;
             if (other->type == 0x56) {
-                other->unk_68 = 3;
+                other->vars.raw.unk_68 = 3;
             } else {
-                if ((Object *)other->unk_88 != NULL) {
-                    ((Object *)other->unk_88)->destroy((Object *)other->unk_88);
+                if ((Object *)other->vars.raw.unk_88 != NULL) {
+                    ((Object *)other->vars.raw.unk_88)->destroy((Object *)other->vars.raw.unk_88);
                 }
                 other->destroy(other);
             }
@@ -147,25 +147,25 @@ void Mnem_Update(Object *obj) {
     }
     Obj_TurnToward(obj, gPlayer, 4);
 
-    switch (obj->unk_68) {
+    switch (obj->vars.raw.unk_68) {
         case 0:
             if (gDialogVars.mnemStep >= 7) {
                 Audio_PlaySfxAt(0xB, 2, 8000.0f, obj->worldPos, 0);
-                obj->unk_68 = 1;
+                obj->vars.raw.unk_68 = 1;
             }
             break;
 
         case 1:
-            if (obj->worldPos[1] < obj->unk_6C) {
+            if (obj->worldPos[1] < obj->vars.raw.unk_6C) {
                 obj->worldPos[1] += 11.0f;
-                if (obj->unk_6C < obj->worldPos[1]) {
-                    obj->worldPos[1] = obj->unk_6C;
+                if (obj->vars.raw.unk_6C < obj->worldPos[1]) {
+                    obj->worldPos[1] = obj->vars.raw.unk_6C;
                 }
             } else {
                 if (done == 1 && obj->anim == 0x2E) {
                     obj->sound->destroy(obj->sound);
-                    obj->unk_68 = 2;
-                    obj->unk_4C.w = 0;
+                    obj->vars.raw.unk_68 = 2;
+                    obj->vars.raw.unk_4C.w = 0;
                     Audio_SendCmd(4, 0);
                     Audio_SendCmd(3, 14);
                 }
@@ -184,16 +184,16 @@ void Mnem_Update(Object *obj) {
         case 2:
             switch (guRandom() % 3) {
                 case 0:
-                    obj->unk_68 = 3;
+                    obj->vars.raw.unk_68 = 3;
                     ModelActor_RestartAnim(obj, 0x30, 0x100);
                     Audio_PlaySfxAt(0xF, 2, 7000.0f, obj->worldPos, 0);
                     break;
                 case 1:
-                    obj->unk_68 = 4;
+                    obj->vars.raw.unk_68 = 4;
                     ModelActor_RestartAnim(obj, 0x2F, 0x100);
                     break;
                 case 2:
-                    obj->unk_68 = 5;
+                    obj->vars.raw.unk_68 = 5;
                     ModelActor_RestartAnim(obj, 0x32, 0x100);
                     break;
             }
@@ -201,34 +201,34 @@ void Mnem_Update(Object *obj) {
 
         case 3:
             if (done == 1 && obj->anim == 0x30) {
-                obj->unk_68 = 2;
-                if (obj->unk_4C.w != 0) {
-                    rock = (Object *)obj->unk_4C.w;
-                    if ((Object *)rock->unk_88 != NULL) {
-                        ((Object *)rock->unk_88)->destroy((Object *)rock->unk_88);
+                obj->vars.raw.unk_68 = 2;
+                if (obj->vars.raw.unk_4C.w != 0) {
+                    rock = (Object *)obj->vars.raw.unk_4C.w;
+                    if ((Object *)rock->vars.raw.unk_88 != NULL) {
+                        ((Object *)rock->vars.raw.unk_88)->destroy((Object *)rock->vars.raw.unk_88);
                     }
                     rock->destroy(rock);
                 }
-                obj->unk_4C.w = 0;
+                obj->vars.raw.unk_4C.w = 0;
                 break;
             }
             ModelActor_StartAnim(obj, 0x30, 0x100);
-            if (obj->unk_4C.w == 0 && obj->animTime >= 30.0f && obj->animTime < 67.0f) {
+            if (obj->vars.raw.unk_4C.w == 0 && obj->animTime >= 30.0f && obj->animTime < 67.0f) {
                 /* Picks up a rock. */
                 rock = Obj_CreateModel(0x65);
                 rock->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
                 rock->priority = 2;
                 rock->type = 0x20;
-                obj->unk_50 = 0;
-                rock->unk_4C.w = 0;
+                obj->vars.raw.unk_50 = 0;
+                rock->vars.raw.unk_4C.w = 0;
                 rock->attachMtx = &gMnemPalmMtx;
-                rock->unk_2C = 4000;
+                rock->vars.raw.unk_2C = 4000;
                 rock->floorY = obj->worldPos[1];
                 rock->radius = 120.0f;
                 rock->height = 250.0f;
                 rock->collision = 0;
-                rock->unk_30 = 1;
-                rock->unk_54 = 0;
+                rock->vars.raw.unk_30 = 1;
+                rock->vars.raw.unk_54 = 0;
                 rock->unk_28 = 0;
                 rock->alpha = 0xFF;
                 Obj_PickUp(rock, obj);
@@ -239,11 +239,11 @@ void Mnem_Update(Object *obj) {
                 child->type = 0x45;
                 child->collision = 0;
                 child->scale[2] = child->scale[1] = child->scale[0] = 16.0f;
-                rock->unk_88 = (s32)child;
-            } else if (obj->animTime >= 68.0f && obj->unk_4C.w != 0) {
+                rock->vars.raw.unk_88 = (s32)child;
+            } else if (obj->animTime >= 68.0f && obj->vars.raw.unk_4C.w != 0) {
                 /* Throws the rock at the player. */
-                rock = (Object *)obj->unk_4C.w;
-                rock->unk_4C.w = 2;
+                rock = (Object *)obj->vars.raw.unk_4C.w;
+                rock->vars.raw.unk_4C.w = 2;
                 rock->draw = func_80014044;
                 Obj_GetMtxWorldPos(obj, rock->worldPos, 0, gMnemPalmMtxLocal);
                 d[0] = gPlayer->worldPos[0] - rock->worldPos[0];
@@ -254,10 +254,10 @@ void Mnem_Update(Object *obj) {
                 rock->rotZ = guRandom() % 0xFFFF;
                 rock->rotX = atan2s(d[1], dist);
                 rock->update = Mnem_RockUpdate;
-                rock->unk_50 = 6000;
-                rock->unk_80 = RandRange(-0x200, 0x200);
+                rock->vars.raw.unk_50 = 6000;
+                rock->vars.raw.unk_80 = RandRange(-0x200, 0x200);
                 rock->floorY = rock->worldPos[1];
-                obj->unk_4C.w = 0;
+                obj->vars.raw.unk_4C.w = 0;
             }
             if (obj->cooldown == 0 && !(obj->animTime < 61.0f) && obj->animTime < 70.0f) {
                 Audio_PlaySfxAt(0x1C, 1, 7000.0f, obj->worldPos, 0);
@@ -267,37 +267,37 @@ void Mnem_Update(Object *obj) {
 
         case 4:
             if (done == 1 && obj->anim == 0x2F) {
-                obj->unk_68 = 2;
-                obj->unk_4C.w = 0;
+                obj->vars.raw.unk_68 = 2;
+                obj->vars.raw.unk_4C.w = 0;
                 break;
             }
             ModelActor_StartAnim(obj, 0x2F, 0x100);
-            if (obj->unk_4C.w == 0 && obj->animTime >= 58.0f) {
+            if (obj->vars.raw.unk_4C.w == 0 && obj->animTime >= 58.0f) {
                 Audio_PlaySfxAt(0x13, 1, 7000.0f, obj->worldPos, 0);
                 Audio_PlaySfxAt(0xC, 2, 7000.0f, obj->worldPos, 0);
-                obj->unk_4C.w = (s32)ParticleGen_Create(7, 0, 0, 640, 30, 0, gBoss, gPlayer, 3100, 20,
+                obj->vars.raw.unk_4C.w = (s32)ParticleGen_Create(7, 0, 0, 640, 30, 0, gBoss, gPlayer, 3100, 20,
                                                    gPlayer->height - 100.0f, &gMnemPalmMtxLocal, 32);
-                ((Object *)obj->unk_78)->alpha = 0xFF;
+                ((Object *)obj->vars.raw.unk_78)->alpha = 0xFF;
             } else if (obj->animTime >= 130.0f) {
-                ((Object *)obj->unk_78)->alpha = 0;
-                ((Object *)obj->unk_4C.w)->unk_68 = 3;
+                ((Object *)obj->vars.raw.unk_78)->alpha = 0;
+                ((Object *)obj->vars.raw.unk_4C.w)->vars.raw.unk_68 = 3;
             }
             break;
 
         case 5:
             if (done == 1 && obj->anim == 0x32) {
-                obj->unk_68 = 2;
-                obj->unk_4C.w = 0;
+                obj->vars.raw.unk_68 = 2;
+                obj->vars.raw.unk_4C.w = 0;
                 break;
             }
             ModelActor_StartAnim(obj, 0x32, 0x100);
-            if (obj->unk_4C.w == 0 && obj->animTime >= 28.0f) {
+            if (obj->vars.raw.unk_4C.w == 0 && obj->animTime >= 28.0f) {
                 Audio_PlaySfxAt(0x14, 1, 7000.0f, obj->worldPos, 0);
                 Audio_PlaySfxAt(0xD, 2, 7000.0f, obj->worldPos, 0);
-                obj->unk_4C.w = (s32)ParticleGen_Create(7, 0, 0, 640, 30, 0, gBoss, gPlayer, 3100, 20,
+                obj->vars.raw.unk_4C.w = (s32)ParticleGen_Create(7, 0, 0, 640, 30, 0, gBoss, gPlayer, 3100, 20,
                                                    gPlayer->height - 100.0f, &gMnemHeadMtxLocal, 26);
-            } else if (obj->animTime >= 68.0f && obj->unk_4C.w != 0) {
-                ((Object *)obj->unk_4C.w)->unk_68 = 3;
+            } else if (obj->animTime >= 68.0f && obj->vars.raw.unk_4C.w != 0) {
+                ((Object *)obj->vars.raw.unk_4C.w)->vars.raw.unk_68 = 3;
             }
             break;
     }
@@ -313,21 +313,21 @@ void Mnem_Hurt(Object *obj) {
     if (obj->update != Mnem_Hurt) {
         obj->update = Mnem_Hurt;
         sMnemHurtTimer = 12;
-        ((Object *)obj->unk_78)->alpha = 0;
+        ((Object *)obj->vars.raw.unk_78)->alpha = 0;
     }
     if (sMnemHurtTimer != 0 && --sMnemHurtTimer == 0) {
         ModelActor_SetAnim(obj, 0x2D, 0x100);
         Audio_PlaySfxAt(guRandom() % 4 + 0x16, 1, 7000.0f, obj->worldPos, 0);
         Audio_PlaySfxAt(0x14, 2, 7000.0f, obj->worldPos, 0);
     }
-    held = (Object *)obj->unk_4C.w;
+    held = (Object *)obj->vars.raw.unk_4C.w;
     if (held != NULL) {
-        obj->unk_4C.w = 0;
+        obj->vars.raw.unk_4C.w = 0;
         if (held->type == 0x56) {
-            held->unk_68 = 3;
+            held->vars.raw.unk_68 = 3;
         } else {
-            if ((Object *)held->unk_88 != NULL) {
-                ((Object *)held->unk_88)->destroy((Object *)held->unk_88);
+            if ((Object *)held->vars.raw.unk_88 != NULL) {
+                ((Object *)held->vars.raw.unk_88)->destroy((Object *)held->vars.raw.unk_88);
             }
             held->destroy(held);
         }
@@ -337,7 +337,7 @@ void Mnem_Hurt(Object *obj) {
 
 /* Back to choosing an attack (set by tu_0A450 when the boss is hit). */
 void Mnem_Resume(Object *obj) {
-    obj->unk_68 = 2;
+    obj->vars.raw.unk_68 = 2;
     obj->update = Mnem_Update;
 }
 
@@ -347,10 +347,10 @@ void Mnem_RockUpdate(Object *obj) {
     s32 hit;
 
     Obj_SavePos(obj);
-    obj->rotZ += obj->unk_80;
-    obj->vel[0] = MulSin(obj->unk_50, obj->rotY);
-    obj->vel[1] = MulSin(obj->unk_50, obj->rotX);
-    obj->vel[2] = MulCos(obj->unk_50, obj->rotY);
+    obj->rotZ += obj->vars.raw.unk_80;
+    obj->vel[0] = MulSin(obj->vars.raw.unk_50, obj->rotY);
+    obj->vel[1] = MulSin(obj->vars.raw.unk_50, obj->rotX);
+    obj->vel[2] = MulCos(obj->vars.raw.unk_50, obj->rotY);
     Obj_ApplyVelocity(obj);
     gFloorY = obj->floorY;
     hit = Obj_MoveAndLand(obj, 0);
@@ -359,12 +359,12 @@ void Mnem_RockUpdate(Object *obj) {
     if (hit) {
         Audio_PlaySfxAt(0x10, 2, 7000.0f, obj->worldPos, 0);
         obj->vel[1] = 0.0f;
-        obj->unk_6C = 0;
+        obj->vars.raw.unk_6C = 0;
         obj->draw = Obj_NoOp;
         obj->update = Obj_NoOp;
         obj->worldPos[1] = gFloorY;
         obj->destroy(obj);
-        obj = (Object *)obj->unk_88;
+        obj = (Object *)obj->vars.raw.unk_88;
         obj->destroy(obj);
     }
 }

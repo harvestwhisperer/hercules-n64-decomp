@@ -282,7 +282,7 @@ Object *Obj_FindTypeRange(s32 lo, s32 hi, Object *prev, s32 flag) {
             return obj;
         }
         if (obj->alpha > 0) {
-            count = obj->unk_4C.h[1];
+            count = obj->vars.raw.unk_4C.h[1];
             if (count < 2) {
                 return obj;
             }

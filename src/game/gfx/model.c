@@ -170,10 +170,10 @@ void ModelActor_Draw(Object *obj) {
         case 17:
         case 18:
             gActorSheathMtx = gActorWeaponMtx = -1;
-            DISTANCE_FADE(obj->unk_64);
+            DISTANCE_FADE(obj->vars.raw.unk_64);
             SOLID_WITH_SHADOW();
         case 19:
-            if (fade && obj->dist > obj->unk_64 + FADE_LENGTH) {
+            if (fade && obj->dist > obj->vars.raw.unk_64 + FADE_LENGTH) {
                 goto cull;
             }
             if (obj->anim == 0x113) {
@@ -183,12 +183,12 @@ void ModelActor_Draw(Object *obj) {
                 }
                 goto draw;
             }
-            if (fade && obj->dist > obj->unk_64) {
+            if (fade && obj->dist > obj->vars.raw.unk_64) {
                 if (obj->priority == 2) {
                     obj->priority = 3;
                     return;
                 }
-                obj->alpha = 255 - (s32)((f32)(obj->dist - obj->unk_64) / FADE_LENGTH * 255.0f);
+                obj->alpha = 255 - (s32)((f32)(obj->dist - obj->vars.raw.unk_64) / FADE_LENGTH * 255.0f);
                 goto draw;
             }
             SOLID_WITH_SHADOW();
@@ -230,7 +230,7 @@ void ModelActor_Draw(Object *obj) {
             DISTANCE_FADE(6500);
             SOLID_WITH_SHADOW();
         case 42:
-            if (obj->unk_78 == 0) {
+            if (obj->vars.raw.unk_78 == 0) {
                 goto draw;
             }
             DISTANCE_FADE(2200);
@@ -426,16 +426,16 @@ draw:
                           TEXEL0, 0, PRIMITIVE, 0);
     } else if (obj->unk_28 != 0) {
         /* hit flash: blend towards the primitive color by unk_28, fading by unk_30 per frame */
-        if (obj->unk_30 == -1) {
+        if (obj->vars.raw.unk_30 == -1) {
             r = 0;
             g = 0xAA;
             b = 0xAA;
         } else {
-            obj->unk_28 -= obj->unk_30;
+            obj->unk_28 -= obj->vars.raw.unk_30;
             if (obj->unk_28 <= 0) {
                 obj->unk_28 = 0;
             }
-            if (obj->vid == 0x16 && obj->unk_9C < 0) {
+            if (obj->vid == 0x16 && obj->vars.raw.unk_9C < 0) {
                 r = 0xFF;
                 g = 0x30;
                 b = 0x30;
@@ -498,9 +498,9 @@ void Obj_DrawAttached(Object *obj) {
     }
     mtx = &gRotMats[*obj->attachMtx][gDisplayListIndex];
     guScale(&scale, 16.0f, 16.0f, 16.0f);
-    if (obj->type == 0x20 && obj->unk_34 == 0) {
+    if (obj->type == 0x20 && obj->vars.raw.unk_34 == 0) {
         D_800BC9E8 = *(gRotMats[gHercSheathMtxLocal] + gDisplayListIndex);
-        owner = obj->unk_88 != 0 ? (Object *)obj->unk_88 : gBreakableActors[obj->unk_30];
+        owner = obj->vars.raw.unk_88 != 0 ? (Object *)obj->vars.raw.unk_88 : gBreakableActors[obj->vars.raw.unk_30];
         model = rsc_get_data(gModelSlotRsc[owner->vid]);
         nodes = owner->nodeMtx;
         count = model->nodeCount;
@@ -793,7 +793,7 @@ void ModelActor_SetAnim(Object *obj, s32 anim, s32 speed) {
     if (state == NULL) {
         return;
     }
-    if (anim == obj->unk_88 + 0xC0) {
+    if (anim == obj->vars.raw.unk_88 + 0xC0) {
         obj->animSpeed = speed * 2;
     } else {
         obj->animSpeed = speed;
@@ -869,7 +869,7 @@ void ModelActor_SwitchAnim(Object *obj, s32 anim, s32 speed) {
     if (state == NULL) {
         return;
     }
-    if (anim == obj->unk_88 + 0xC0) {
+    if (anim == obj->vars.raw.unk_88 + 0xC0) {
         obj->animSpeed = speed * 2;
     } else {
         obj->animSpeed = speed;

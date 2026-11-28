@@ -266,39 +266,39 @@ void Audio_ThreadMain(void *arg) {
                 break;
             case 17: /* start, repeat or update a sound emitter's effect */
                 obj = (Object *)val;
-                if (obj->unk_54 == -1) {
+                if (obj->vars.raw.unk_54 == -1) {
                     goto stop;
                 }
-                if (obj->unk_40 == 0) {
-                    if (obj->unk_30 == 0) {
-                        if (obj->unk_88 == 0) {
+                if (obj->vars.raw.unk_40 == 0) {
+                    if (obj->vars.raw.unk_30 == 0) {
+                        if (obj->vars.raw.unk_88 == 0) {
                             MusFxBankSetSingle(sSfxBank0);
-                        } else if (obj->unk_88 == 1) {
+                        } else if (obj->vars.raw.unk_88 == 1) {
                             MusFxBankSetSingle(sSfxBank1);
                         } else {
                             MusFxBankSetSingle(sSfxBank2);
                         }
-                        obj->unk_40 = MusStartEffect2(obj->unk_54, obj->unk_50, obj->unk_4C.w, 0, -1);
+                        obj->vars.raw.unk_40 = MusStartEffect2(obj->vars.raw.unk_54, obj->vars.raw.unk_50, obj->vars.raw.unk_4C.w, 0, -1);
                         goto set_reverb;
                     }
-                } else if (MusHandleAsk(obj->unk_40)) {
+                } else if (MusHandleAsk(obj->vars.raw.unk_40)) {
                     goto set_volume;
                 }
                 if (Obj_TickTimer(obj)) {
-                    if (obj->unk_88 == 0) {
+                    if (obj->vars.raw.unk_88 == 0) {
                         MusFxBankSetSingle(sSfxBank0);
-                    } else if (obj->unk_88 == 1) {
+                    } else if (obj->vars.raw.unk_88 == 1) {
                         MusFxBankSetSingle(sSfxBank1);
                     } else {
                         MusFxBankSetSingle(sSfxBank2);
                     }
-                    obj->unk_40 = MusStartEffect2(obj->unk_54, obj->unk_50, obj->unk_4C.w, 0, -1);
+                    obj->vars.raw.unk_40 = MusStartEffect2(obj->vars.raw.unk_54, obj->vars.raw.unk_50, obj->vars.raw.unk_4C.w, 0, -1);
                     extra = 0;
-                    if (obj->unk_5C != 0 || obj->unk_60 != 0) {
-                        extra = guRandom() % obj->unk_60 + 1;
+                    if (obj->vars.raw.unk_5C != 0 || obj->vars.raw.unk_60 != 0) {
+                        extra = guRandom() % obj->vars.raw.unk_60 + 1;
                     }
-                    if (obj->unk_30 != 0) {
-                        obj->timer = (obj->unk_30 + extra) * 100;
+                    if (obj->vars.raw.unk_30 != 0) {
+                        obj->timer = (obj->vars.raw.unk_30 + extra) * 100;
                     } else {
                         obj->timer = 0;
                     }
@@ -306,29 +306,29 @@ void Audio_ThreadMain(void *arg) {
                 goto set_reverb;
             case 18: /* update a sound emitter's effect */
                 obj = (Object *)val;
-                if (obj->unk_54 == -1) {
+                if (obj->vars.raw.unk_54 == -1) {
                     goto stop;
                 }
-                if (obj->unk_40 == 0) {
-                    obj->unk_40 = 0;
+                if (obj->vars.raw.unk_40 == 0) {
+                    obj->vars.raw.unk_40 = 0;
                 } else {
-                    sSfxHandle = MusHandleAsk(obj->unk_40);
+                    sSfxHandle = MusHandleAsk(obj->vars.raw.unk_40);
                     if (sSfxHandle == 0) {
-                        obj->unk_40 = 0;
+                        obj->vars.raw.unk_40 = 0;
                         goto set_reverb;
                     }
                 }
             set_volume:
-                MusHandleSetVolume(obj->unk_40, obj->unk_50);
-                MusHandleSetPan(obj->unk_40, obj->unk_4C.w);
+                MusHandleSetVolume(obj->vars.raw.unk_40, obj->vars.raw.unk_50);
+                MusHandleSetPan(obj->vars.raw.unk_40, obj->vars.raw.unk_4C.w);
             set_reverb:
-                MusHandleSetReverb(obj->unk_40, obj->unk_44);
-                MusHandleSetFreqOffset(obj->unk_40, obj->unk_48 / 10);
+                MusHandleSetReverb(obj->vars.raw.unk_40, obj->vars.raw.unk_44);
+                MusHandleSetFreqOffset(obj->vars.raw.unk_40, obj->vars.raw.unk_48 / 10);
                 break;
             stop:
-                if (obj->unk_40 != 0) {
-                    MusHandleStop(obj->unk_40, 0);
-                    obj->unk_40 = 0;
+                if (obj->vars.raw.unk_40 != 0) {
+                    MusHandleStop(obj->vars.raw.unk_40, 0);
+                    obj->vars.raw.unk_40 = 0;
                 }
                 break;
             case 19:
@@ -414,7 +414,7 @@ void Audio_PlaySfxAt(s32 fx, s32 bank, f32 range, f32 *pos, s32 reverb) {
 
 /* Removal callback of a sound emitter: stops its effect and frees the object. */
 void SoundEmitter_Remove(Object *obj) {
-    obj->unk_54 = -1;
+    obj->vars.raw.unk_54 = -1;
     Audio_SendCmd(17, (s32)obj);
     Obj_Free(obj);
 }
@@ -432,19 +432,19 @@ void SoundEmitter_Update(Object *obj) {
     s32 extra;
     s32 unused[2]; /* never used; occupies 8 bytes of the stack frame */
 
-    if (obj->unk_90 == 0) {
+    if (obj->vars.raw.unk_90 == 0) {
         goto stop;
     }
-    if (obj->unk_8C != 0) {
-        obj->unk_8C -= gDeltaTicks;
-        if (obj->unk_8C > 0) {
+    if (obj->vars.raw.unk_8C != 0) {
+        obj->vars.raw.unk_8C -= gDeltaTicks;
+        if (obj->vars.raw.unk_8C > 0) {
             return;
         }
-        obj->unk_8C = 0;
+        obj->vars.raw.unk_8C = 0;
     }
     dist = 0.0f;
     pan = 0x80;
-    if (obj->unk_38 != 0) {
+    if (obj->vars.raw.unk_38 != 0) {
         dx = D_800BD36C->worldPos[0] - obj->worldPos[0];
         dz = D_800BD36C->worldPos[2] - obj->worldPos[2];
         dy = D_800BD36C->worldPos[1] - obj->worldPos[1];
@@ -458,74 +458,74 @@ void SoundEmitter_Update(Object *obj) {
             pan = 0x100;
         }
     }
-    if (obj->unk_38 >= (s32)dist) {
-        obj->unk_3C = TRUE;
+    if (obj->vars.raw.unk_38 >= (s32)dist) {
+        obj->vars.raw.unk_3C = TRUE;
         if (dist == 0.0f) {
             scale = 1.0f;
-            if (obj->unk_88 == 0) {
-                volume = gSfxVolumes0[obj->unk_34];
-            } else if (obj->unk_88 == 1) {
-                volume = gSfxVolumes1[obj->unk_34];
+            if (obj->vars.raw.unk_88 == 0) {
+                volume = gSfxVolumes0[obj->vars.raw.unk_34];
+            } else if (obj->vars.raw.unk_88 == 1) {
+                volume = gSfxVolumes1[obj->vars.raw.unk_34];
             } else {
-                volume = gSfxVolumes2[obj->unk_34];
+                volume = gSfxVolumes2[obj->vars.raw.unk_34];
             }
         } else {
             dist -= 500.0f;
-            scale = (obj->unk_38 - dist) / obj->unk_38;
+            scale = (obj->vars.raw.unk_38 - dist) / obj->vars.raw.unk_38;
             /* bank 1 takes its volume from bank 2's table here */
-            if (obj->unk_88 == 0) {
-                base = gSfxVolumes0[obj->unk_34];
+            if (obj->vars.raw.unk_88 == 0) {
+                base = gSfxVolumes0[obj->vars.raw.unk_34];
             } else {
-                base = gSfxVolumes2[obj->unk_34];
+                base = gSfxVolumes2[obj->vars.raw.unk_34];
             }
             volume = base * scale;
         }
-        if (obj->unk_2C <= 0x80) {
-            obj->unk_44 = obj->unk_2C * scale;
+        if (obj->vars.raw.unk_2C <= 0x80) {
+            obj->vars.raw.unk_44 = obj->vars.raw.unk_2C * scale;
         } else {
-            obj->unk_44 = 0;
+            obj->vars.raw.unk_44 = 0;
         }
-        obj->unk_48 = 0;
-        obj->unk_4C.w = pan;
-        obj->unk_50 = volume;
-        obj->unk_54 = obj->unk_34;
+        obj->vars.raw.unk_48 = 0;
+        obj->vars.raw.unk_4C.w = pan;
+        obj->vars.raw.unk_50 = volume;
+        obj->vars.raw.unk_54 = obj->vars.raw.unk_34;
         Audio_SendCmd(17, (s32)obj);
         return;
     }
-    if (!obj->unk_3C) {
+    if (!obj->vars.raw.unk_3C) {
         return;
     }
     extra = 0;
-    if (obj->unk_5C != 0 || obj->unk_60 != 0) {
-        extra = guRandom() % obj->unk_60 + 1;
+    if (obj->vars.raw.unk_5C != 0 || obj->vars.raw.unk_60 != 0) {
+        extra = guRandom() % obj->vars.raw.unk_60 + 1;
     }
-    if (obj->unk_30 != 0) {
-        obj->timer = (obj->unk_30 + extra) * 100;
+    if (obj->vars.raw.unk_30 != 0) {
+        obj->timer = (obj->vars.raw.unk_30 + extra) * 100;
     } else {
         obj->timer = 0;
     }
 stop:
-    obj->unk_54 = -1;
+    obj->vars.raw.unk_54 = -1;
     Audio_SendCmd(17, (s32)obj);
-    obj->unk_3C = FALSE;
+    obj->vars.raw.unk_3C = FALSE;
 }
 
 /* Creates a sound emitter object for effect fx of a bank, heard within range. */
 Object *SoundEmitter_Create(s32 fx, s32 bank, s32 range) {
     Object *obj = Obj_Create(0x5B, 0, 0, 0);
 
-    obj->unk_90 = TRUE;
+    obj->vars.raw.unk_90 = TRUE;
     obj->update = SoundEmitter_Update;
     obj->draw = Obj_NoOp;
-    obj->unk_2C = 0;
-    obj->unk_30 = 0;
-    obj->unk_34 = fx;
-    obj->unk_38 = range;
-    obj->unk_3C = FALSE;
-    obj->unk_40 = 0;
-    obj->unk_5C = 0;
-    obj->unk_60 = 0;
-    obj->unk_88 = bank;
+    obj->vars.raw.unk_2C = 0;
+    obj->vars.raw.unk_30 = 0;
+    obj->vars.raw.unk_34 = fx;
+    obj->vars.raw.unk_38 = range;
+    obj->vars.raw.unk_3C = FALSE;
+    obj->vars.raw.unk_40 = 0;
+    obj->vars.raw.unk_5C = 0;
+    obj->vars.raw.unk_60 = 0;
+    obj->vars.raw.unk_88 = bank;
     obj->destroy = SoundEmitter_Remove;
     return obj;
 }

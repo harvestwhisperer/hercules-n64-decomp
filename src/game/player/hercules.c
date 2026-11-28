@@ -216,20 +216,20 @@ Object *Hercules_CreateNpc(s32 slot, s32 x, s32 y, s32 z) {
     obj->type = 0x27;
     obj->alpha = 0xFF;
     obj->floorY = y;
-    obj->unk_8C = 0;
-    obj->unk_38 = 0;
-    obj->unk_3C = 0;
-    obj->unk_4C.w = 0;
-    obj->unk_70 = 0;
-    obj->unk_7C = 0;
+    obj->vars.raw.unk_8C = 0;
+    obj->vars.raw.unk_38 = 0;
+    obj->vars.raw.unk_3C = 0;
+    obj->vars.raw.unk_4C.w = 0;
+    obj->vars.raw.unk_70 = 0;
+    obj->vars.raw.unk_7C = 0;
     obj->priority = 1;
     obj->maxHealth = 2000;
     obj->health = 2000;
     obj->scale[0] = 16.0f;
     obj->scale[1] = 16.0f;
     obj->scale[2] = 16.0f;
-    obj->unk_6C = Trigger_Add(obj, 6, 1, 400, 0, gHerculesDialogs[gCurrentArea], NULL);
-    obj->unk_54 = 300;
+    obj->vars.raw.unk_6C = Trigger_Add(obj, 6, 1, 400, 0, gHerculesDialogs[gCurrentArea], NULL);
+    obj->vars.raw.unk_54 = 300;
     obj->radius = 100.0f;
     obj->height = 300.0f;
     obj->shadowSize = 125.0f;
@@ -252,20 +252,20 @@ Object *Hercules_InitNpc(Object *obj, s32 x, s32 y, s32 z) {
     obj->type = 0x27;
     obj->alpha = 0xFF;
     obj->floorY = y;
-    obj->unk_8C = 0;
-    obj->unk_38 = 0;
-    obj->unk_3C = 0;
-    obj->unk_4C.w = 0;
-    obj->unk_70 = 0;
-    obj->unk_7C = 0;
+    obj->vars.raw.unk_8C = 0;
+    obj->vars.raw.unk_38 = 0;
+    obj->vars.raw.unk_3C = 0;
+    obj->vars.raw.unk_4C.w = 0;
+    obj->vars.raw.unk_70 = 0;
+    obj->vars.raw.unk_7C = 0;
     obj->priority = 1;
     obj->maxHealth = 2000;
     obj->health = 2000;
     obj->scale[0] = 16.0f;
     obj->scale[1] = 16.0f;
     obj->scale[2] = 16.0f;
-    obj->unk_6C = Trigger_Add(obj, 6, 1, 400, 0, gHerculesDialogs[gCurrentArea], NULL);
-    obj->unk_54 = 300;
+    obj->vars.raw.unk_6C = Trigger_Add(obj, 6, 1, 400, 0, gHerculesDialogs[gCurrentArea], NULL);
+    obj->vars.raw.unk_54 = 300;
     obj->radius = 100.0f;
     obj->height = 300.0f;
     obj->shadowSize = 125.0f;
@@ -279,13 +279,13 @@ void Hercules_NpcUpdate(Object *obj) {
 
     if (Actor_OutOfRange(obj, Obj_Distance(obj, gPlayer, 1, 1), 3000) == 0) {
         Obj_SavePos(obj);
-        if (obj->unk_80 == 0) {
+        if (obj->vars.raw.unk_80 == 0) {
             vy = obj->vel[1] - gDeltaTime * 11500.0f;
             gFloorY = obj->floorY;
             obj->vel[1] = vy;
             obj->worldPos[1] += vy * gDeltaTime;
             Obj_MoveAndLand(obj, 1);
-            obj->unk_80 = 1;
+            obj->vars.raw.unk_80 = 1;
             obj->floorY = gFloorY;
             obj->worldPos[1] = gFloorY;
         }
@@ -315,23 +315,23 @@ Object *Hercules_Create(s32 slot) {
     obj->alpha = 0xFF;
     obj->maxHealth = 2000;
     obj->health = 2000;
-    obj->unk_90 = 2;
+    obj->vars.raw.unk_90 = 2;
     obj->priority = 1;
     obj->anim = -1;
-    obj->unk_48 = 0;
-    obj->unk_4C.w = 0;
-    obj->unk_3C = 0;
-    obj->unk_40 = 0;
-    obj->unk_2C = 0;
-    obj->unk_58 = -1;
-    obj->unk_34 = -1;
+    obj->vars.raw.unk_48 = 0;
+    obj->vars.raw.unk_4C.w = 0;
+    obj->vars.raw.unk_3C = 0;
+    obj->vars.raw.unk_40 = 0;
+    obj->vars.raw.unk_2C = 0;
+    obj->vars.raw.unk_58 = -1;
+    obj->vars.raw.unk_34 = -1;
     obj->floorY = 0.0f;
-    obj->unk_7C = 0;
-    obj->unk_80 = -1;
-    obj->unk_84 = 0;
-    obj->unk_70 = 0;
-    obj->unk_38 = 0;
-    obj->unk_54 = 0;
+    obj->vars.raw.unk_7C = 0;
+    obj->vars.raw.unk_80 = -1;
+    obj->vars.raw.unk_84 = 0;
+    obj->vars.raw.unk_70 = 0;
+    obj->vars.raw.unk_38 = 0;
+    obj->vars.raw.unk_54 = 0;
     D_80146068 = 0x131;
     D_801460D8 = -1;
     D_80146104 = 0;
@@ -370,21 +370,21 @@ Object *Hercules_Init(Object *obj) {
     obj->scale[0] = 16.0f;
     obj->scale[1] = 16.0f;
     obj->scale[2] = 16.0f;
-    obj->unk_48 = 0;
-    obj->unk_4C.w = 0;
-    obj->unk_3C = 0;
-    obj->unk_40 = 0;
-    obj->unk_2C = 0;
-    obj->unk_58 = -1;
-    obj->unk_34 = -1;
+    obj->vars.raw.unk_48 = 0;
+    obj->vars.raw.unk_4C.w = 0;
+    obj->vars.raw.unk_3C = 0;
+    obj->vars.raw.unk_40 = 0;
+    obj->vars.raw.unk_2C = 0;
+    obj->vars.raw.unk_58 = -1;
+    obj->vars.raw.unk_34 = -1;
     obj->floorY = 0.0f;
-    obj->unk_7C = 0;
-    obj->unk_80 = -1;
-    obj->unk_84 = 0;
-    obj->unk_70 = 0;
-    obj->unk_38 = 0;
-    obj->unk_54 = 0;
-    obj->unk_90 = 2;
+    obj->vars.raw.unk_7C = 0;
+    obj->vars.raw.unk_80 = -1;
+    obj->vars.raw.unk_84 = 0;
+    obj->vars.raw.unk_70 = 0;
+    obj->vars.raw.unk_38 = 0;
+    obj->vars.raw.unk_54 = 0;
+    obj->vars.raw.unk_90 = 2;
     obj->radius = 100.0f;
     obj->height = 300.0f;
     obj->shadowSize = 125.0f;
@@ -403,7 +403,7 @@ void Hercules_Die(Object *obj) {
     f32 floor;
 
     if (obj->update != Hercules_Die) {
-        if (obj->unk_38 != 0) {
+        if (obj->vars.raw.unk_38 != 0) {
             Actor_Release(obj);
         }
         if (gCamera->unk_28 != 0xC) {
@@ -415,10 +415,10 @@ void Hercules_Die(Object *obj) {
         } else {
             ModelActor_SetAnim(obj, 0x13F, 0x100);
         }
-        obj->unk_40 = 7;
+        obj->vars.raw.unk_40 = 7;
         obj->update = Hercules_Die;
         obj->alpha = 0xFF;
-        obj->unk_8C = 0;
+        obj->vars.raw.unk_8C = 0;
         sMagicWindup = 0;
         sMagicStarted = 1;
         Audio_SetMusicFade(-(gMusicVolume / 23));
@@ -460,8 +460,8 @@ void Hercules_Die(Object *obj) {
 void Hercules_AnimMove(Object *obj) {
     s32 turn;
 
-    if (D_801460C8 == 0 && (obj->anim < 0x156 ? obj->anim >= 0x153 : FALSE) && obj->unk_44 >= 6) {
-        if (obj->unk_44 >= 31) {
+    if (D_801460C8 == 0 && (obj->anim < 0x156 ? obj->anim >= 0x153 : FALSE) && obj->vars.raw.unk_44 >= 6) {
+        if (obj->vars.raw.unk_44 >= 31) {
             obj->rotY = AngleApproach(gStickWorldAngle, obj->rotY, 3);
         } else {
             obj->rotY = AngleApproach(gStickWorldAngle, obj->rotY, 5);
@@ -532,29 +532,29 @@ void Hercules_AnimMove(Object *obj) {
             if (D_801460F8 == 0) {
                 if (obj->anim == 0x147) {
                     D_80146068 = 0x131;
-                    obj->unk_5C += gDeltaTime * 128.0f;
+                    obj->vars.raw.unk_5C += gDeltaTime * 128.0f;
                     obj->worldPos[1] += gDeltaTime * 128.0f;
                     break;
                 }
                 if (obj->anim == 0x148) {
                     D_80146068 = 0x131;
-                    obj->unk_5C -= gDeltaTime * 128.0f;
+                    obj->vars.raw.unk_5C -= gDeltaTime * 128.0f;
                     obj->worldPos[1] -= gDeltaTime * 128.0f;
                     break;
                 }
             }
-            if (obj->unk_44 >= 6) {
+            if (obj->vars.raw.unk_44 >= 6) {
                 if (D_801460F8 != 1) {
                     break;
                 }
                 turn = WrapAngleS16(gStickAngle + gCamera->rotY - gPlayer->rotY);
                 turn = ABS(turn);
                 if (turn < 0x2000) {
-                    obj->unk_5C += gDeltaTime * 128.0f;
+                    obj->vars.raw.unk_5C += gDeltaTime * 128.0f;
                     obj->worldPos[1] += gDeltaTime * 128.0f;
                     ModelActor_RestartAnim(obj, 0x147, D_80146068);
                 } else if (turn > 0x6000) {
-                    obj->unk_5C -= gDeltaTime * 128.0f;
+                    obj->vars.raw.unk_5C -= gDeltaTime * 128.0f;
                     obj->worldPos[1] -= gDeltaTime * 128.0f;
                     ModelActor_RestartAnim(obj, 0x148, D_80146068);
                 }
@@ -566,18 +566,18 @@ void Hercules_AnimMove(Object *obj) {
             break;
         case 0x14D:
         case 0x14E:
-            if (obj->unk_44 >= 6) {
-                if (obj->unk_44 >= 31) {
-                    obj->unk_44 = 15;
+            if (obj->vars.raw.unk_44 >= 6) {
+                if (obj->vars.raw.unk_44 >= 31) {
+                    obj->vars.raw.unk_44 = 15;
                 }
-                ModelActor_SetAnim(obj, 0x14E, obj->unk_44 * 15);
+                ModelActor_SetAnim(obj, 0x14E, obj->vars.raw.unk_44 * 15);
                 obj->rotY = AngleApproach(gStickWorldAngle, obj->rotY, 6);
-                obj->worldPos[0] += MulSin(obj->unk_44 >> 1, obj->rotY);
-                obj->worldPos[2] += MulCos(obj->unk_44 >> 1, obj->rotY);
-                obj->vel[0] = MulSin(obj->unk_44, obj->rotY);
-                obj->vel[2] = MulCos(obj->unk_44, obj->rotY);
+                obj->worldPos[0] += MulSin(obj->vars.raw.unk_44 >> 1, obj->rotY);
+                obj->worldPos[2] += MulCos(obj->vars.raw.unk_44 >> 1, obj->rotY);
+                obj->vel[0] = MulSin(obj->vars.raw.unk_44, obj->rotY);
+                obj->vel[2] = MulCos(obj->vars.raw.unk_44, obj->rotY);
             } else {
-                obj->unk_44 = 0;
+                obj->vars.raw.unk_44 = 0;
                 obj->vel[0] = obj->vel[2] = 0.0f;
                 ModelActor_SetAnim(obj, 0x14D, 0x100);
             }
@@ -640,9 +640,9 @@ void Hercules_AnimMove(Object *obj) {
 s32 Hercules_EndLift(Object *obj) {
     Object *target;
 
-    if (obj->unk_40 == 2) {
+    if (obj->vars.raw.unk_40 == 2) {
         ModelActor_SetAnimAt(obj, 0x154, 200, obj->animTime, 3.0f);
-        obj->unk_40 = 3;
+        obj->vars.raw.unk_40 = 3;
         if (D_801460C8 != 0) {
             target = Obj_FindNearestInCone(obj, 0xE, 0x1F, 800, 0x6000, 0);
             if (target != NULL) {
@@ -651,9 +651,9 @@ s32 Hercules_EndLift(Object *obj) {
         }
         return 1;
     }
-    if (obj->unk_40 == 4) {
+    if (obj->vars.raw.unk_40 == 4) {
         ModelActor_SetAnimAt(obj, 0x155, 200, obj->animTime, 3.0f);
-        obj->unk_40 = 7;
+        obj->vars.raw.unk_40 = 7;
         if (D_801460C8 != 0) {
             target = Obj_FindNearestInCone(obj, 0xE, 0x1F, 800, 0x6000, 0);
             if (target != NULL) {
@@ -673,30 +673,30 @@ s32 Hercules_EndLift(Object *obj) {
 s32 Hercules_Attack(Object *obj) {
     Object *target;
 
-    if (obj->unk_50 == 1 || obj->unk_4C.w != 0) {
+    if (obj->vars.raw.unk_50 == 1 || obj->vars.raw.unk_4C.w != 0) {
         return 0;
     }
-    if (obj->unk_38 != 0) {
+    if (obj->vars.raw.unk_38 != 0) {
         if (D_801460FC == 0) {
             return 0;
         }
         Audio_PlaySfxAt(guRandom() % 4 + 0x33, 1, 4000.0f, obj->worldPos, 0);
         ModelActor_RestartAnim(obj, 0x174, 0x100);
-        obj->unk_40 = 7;
+        obj->vars.raw.unk_40 = 7;
         Actor_HeldHit(obj);
         return 1;
     }
-    if (obj->unk_48 == 0 || obj->unk_48 == -3 || obj->unk_48 == -4) {
-        if ((gContPressed[0] & 2) && obj->unk_3C == 0 && obj->anim != 0x170) {
+    if (obj->vars.raw.unk_48 == 0 || obj->vars.raw.unk_48 == -3 || obj->vars.raw.unk_48 == -4) {
+        if ((gContPressed[0] & 2) && obj->vars.raw.unk_3C == 0 && obj->anim != 0x170) {
             Audio_PlaySfxAt(0x2E, 1, 4000.0f, obj->worldPos, 0);
             ModelActor_StartAnim(obj, 0x170, 0x140);
-            obj->unk_40 = 7;
+            obj->vars.raw.unk_40 = 7;
             return 1;
         }
         if (!(gContHeld[0] & 0x4000)) {
             return 0;
         }
-        if (obj->unk_2C == 0 && gBHeldFrames >= 5) {
+        if (obj->vars.raw.unk_2C == 0 && gBHeldFrames >= 5) {
             gBHeldFrames = 4;
             switch (obj->anim) {
                 case 0x14D:
@@ -704,33 +704,33 @@ s32 Hercules_Attack(Object *obj) {
                     return 1;
                 case 0x14C:
                     ModelActor_SetAnim(obj, 0x14D, 0x100);
-                    obj->unk_40 = 9;
+                    obj->vars.raw.unk_40 = 9;
                     return 1;
                 default:
                     ModelActor_SetAnim(obj, 0x14C, 0x100);
-                    obj->unk_40 = 7;
+                    obj->vars.raw.unk_40 = 7;
                     return 1;
             }
         }
         if (D_801460FC == 0) {
             return 0;
         }
-        switch (obj->unk_2C) {
+        switch (obj->vars.raw.unk_2C) {
             case 0:
                 if (gJumpRequest != 0 && obj->health >= 0xB0) {
                     Obj_TakeDamage(NULL, obj, 0xAF);
                     ModelActor_StartAnim(obj, 0x171, 0x168);
-                    obj->unk_40 = 7;
+                    obj->vars.raw.unk_40 = 7;
                     gPlayerInvulnTimer = 15;
                     gPlayerInvulnBlink = 0;
                     return 1;
                 }
                 break;
             case 1:
-                if (gJumpRequest != 0 && obj->unk_48 != -4) {
+                if (gJumpRequest != 0 && obj->vars.raw.unk_48 != -4) {
                     Audio_PlaySfxAt(guRandom() % 4 + 0x33, 1, 4000.0f, obj->worldPos, 0);
                     ModelActor_StartAnim(obj, 0x150, 0x100);
-                    obj->unk_40 = 9;
+                    obj->vars.raw.unk_40 = 9;
                     target = Obj_FindNearestInCone(obj, 0xE, 0x25, 800, 0x6000, 0);
                     if (target != NULL) {
                         Obj_TurnToward(obj, target, 1);
@@ -739,17 +739,17 @@ s32 Hercules_Attack(Object *obj) {
                 }
                 break;
         }
-        if (obj->unk_40 != 0) {
+        if (obj->vars.raw.unk_40 != 0) {
             return 0;
         }
         target = Obj_FindNearestInCone(obj, 0xE, 0x25, 800, 0x7000, 0);
         if (target != NULL) {
-            if (obj->unk_44 >= 6 && IN_RANGE(target->type, 0x17, 0x1A)) {
+            if (obj->vars.raw.unk_44 >= 6 && IN_RANGE(target->type, 0x17, 0x1A)) {
                 Player_ChooseAttack(obj, target);
-                if (obj->unk_2C == 2 && target->unk_4C.h[1] == 0 && target->draw != Obj_NoOp &&
-                    target->unk_68 > 0 && Obj_FacingEachOther(obj, target, 0x5000)) {
+                if (obj->vars.raw.unk_2C == 2 && target->vars.raw.unk_4C.h[1] == 0 && target->draw != Obj_NoOp &&
+                    target->vars.raw.unk_68 > 0 && Obj_FacingEachOther(obj, target, 0x5000)) {
                     ModelActor_SetAnim(obj, 0x175, 0x180);
-                    obj->unk_40 = 7;
+                    obj->vars.raw.unk_40 = 7;
                     Actor_Grabbed(target, obj);
                     return 1;
                 }
@@ -759,10 +759,10 @@ s32 Hercules_Attack(Object *obj) {
             }
         }
         ModelActor_StartAnim(obj, 0x153, 0x100);
-        obj->unk_40 = 1;
-        obj->unk_70 = 0;
+        obj->vars.raw.unk_40 = 1;
+        obj->vars.raw.unk_70 = 0;
         return 1;
-    } else if (obj->unk_48 == 1) {
+    } else if (obj->vars.raw.unk_48 == 1) {
         return 0;
     }
     /* other ground states return no value (as in the ROM) */
@@ -788,7 +788,7 @@ void Hercules_Actions(Object *obj, s32 animDone) {
     Object *found;
 
     holding = FALSE;
-    if (obj->unk_8C != 0) {
+    if (obj->vars.raw.unk_8C != 0) {
         return;
     }
     carrying = FALSE;
@@ -807,23 +807,23 @@ void Hercules_Actions(Object *obj, s32 animDone) {
             step = 12;
             break;
     }
-    if (obj->unk_4C.w != 0 && carrying) {
-        if (obj->unk_50 >= 2) {
-            obj->unk_50--;
+    if (obj->vars.raw.unk_4C.w != 0 && carrying) {
+        if (obj->vars.raw.unk_50 >= 2) {
+            obj->vars.raw.unk_50--;
         }
     } else {
-        obj->unk_50 = 0;
+        obj->vars.raw.unk_50 = 0;
     }
     Player_ChooseAttack(obj, NULL);
 
     /* C-down: dodge (back flip, side rolls) */
-    if ((gContHeld[0] & 4) && obj->unk_4C.w == 0 && obj->unk_48 != -2 && obj->unk_48 != 1 && obj->unk_3C == 0 &&
-        obj->unk_38 == 0) {
-        obj->unk_7C = 1;
+    if ((gContHeld[0] & 4) && obj->vars.raw.unk_4C.w == 0 && obj->vars.raw.unk_48 != -2 && obj->vars.raw.unk_48 != 1 && obj->vars.raw.unk_3C == 0 &&
+        obj->vars.raw.unk_38 == 0) {
+        obj->vars.raw.unk_7C = 1;
         obj->vel[0] = obj->vel[1] = obj->vel[2] = 0.0f;
-        if (obj->unk_44 >= 31 && gCamera->unk_28 != 3) {
+        if (obj->vars.raw.unk_44 >= 31 && gCamera->unk_28 != 3) {
             turn = WrapAngleS16(gStickWorldAngle - gPlayer->rotY);
-            obj->unk_40 = 9;
+            obj->vars.raw.unk_40 = 9;
             if (ABS(turn) > 0x6000) {
                 ModelActor_RestartAnim(obj, 0x178, 0x180);
             } else if (turn < -0x2000) {
@@ -832,7 +832,7 @@ void Hercules_Actions(Object *obj, s32 animDone) {
                 ModelActor_RestartAnim(obj, 0x17A, 0x180);
             } else {
                 ModelActor_SetAnim(obj, 0x17B, 0x180);
-                obj->unk_40 = 0;
+                obj->vars.raw.unk_40 = 0;
             }
             if (!(guRandom() & 1) && obj->anim != 0x17B) {
                 Audio_PlaySfxAt(guRandom() % 4 + 0x33, 1, 4000.0f, obj->worldPos, 0);
@@ -841,32 +841,32 @@ void Hercules_Actions(Object *obj, s32 animDone) {
         }
         if (IN_RANGE(obj->anim, 0x178, 0x17C)) {
             ModelActor_SetAnim(obj, 0x17B, 0x180);
-            obj->unk_40 = 0;
+            obj->vars.raw.unk_40 = 0;
             return;
         }
         ModelActor_StartAnim(obj, 0x177, 0x180);
-        obj->unk_40 = 7;
+        obj->vars.raw.unk_40 = 7;
         return;
     }
-    obj->unk_7C = 0;
+    obj->vars.raw.unk_7C = 0;
 
     if (Hercules_Attack(obj)) {
         gHitEffect = NULL;
         return;
     }
-    if (obj->unk_38 != 0) {
+    if (obj->vars.raw.unk_38 != 0) {
         if (gAPressed != 0) {
             Actor_Release(obj);
         }
         return;
     }
-    if (obj->unk_48 == 1) {
+    if (obj->vars.raw.unk_48 == 1) {
         if (animDone) {
             ModelActor_StartAnim(obj, 0x13D, 0x100);
         }
         return;
     }
-    if (obj->unk_48 == -2) {
+    if (obj->vars.raw.unk_48 == -2) {
         return;
     }
     if (D_80146104 != 0) {
@@ -874,7 +874,7 @@ void Hercules_Actions(Object *obj, s32 animDone) {
     } else {
         D_801460D8 = -1;
     }
-    if (obj->unk_4C.w != 0 && ((Object *)obj->unk_4C.w)->unk_3C != -99) {
+    if (obj->vars.raw.unk_4C.w != 0 && ((Object *)obj->vars.raw.unk_4C.w)->vars.raw.unk_3C != -99) {
         holding = TRUE;
     }
     starting = FALSE;
@@ -898,22 +898,22 @@ void Hercules_Actions(Object *obj, s32 animDone) {
 
     /* A: grab, lift and throw */
     if ((gContHeld[0] & 0x8000) || starting || holding) {
-        if (gAPressed != 0 && obj->unk_50 == 1) {
+        if (gAPressed != 0 && obj->vars.raw.unk_50 == 1) {
             /* throw */
             ModelActor_SetAnim(obj, step + 0x15A, 0x200);
-            target = (Object *)obj->unk_4C.w;
-            obj->unk_40 = 7;
+            target = (Object *)obj->vars.raw.unk_4C.w;
+            obj->vars.raw.unk_40 = 7;
             sfx = 0x37;
-            if (target != NULL && target->unk_2C > 1000) {
+            if (target != NULL && target->vars.raw.unk_2C > 1000) {
                 sfx = 0x38;
             }
             Audio_PlaySfxAt(sfx, 1, 4000.0f, obj->worldPos, 0);
             return;
         }
-        if (obj->unk_50 == 0) {
+        if (obj->vars.raw.unk_50 == 0) {
             target = NULL;
-            if (obj->unk_4C.w != 0) {
-                target = (Object *)obj->unk_4C.w;
+            if (obj->vars.raw.unk_4C.w != 0) {
+                target = (Object *)obj->vars.raw.unk_4C.w;
             }
             switch (D_801460D8) {
                 case 0x15B:
@@ -923,16 +923,16 @@ void Hercules_Actions(Object *obj, s32 animDone) {
                         break;
                     }
                     if (IN_RANGE(target->type, 0x14, 0x1F)) {
-                        if (target->unk_68 > 0) {
+                        if (target->vars.raw.unk_68 > 0) {
                             ModelActor_SetAnim(obj, 0x15C, 0x200);
-                            obj->unk_40 = 7;
+                            obj->vars.raw.unk_40 = 7;
                             Obj_PickUp(target, obj);
                             D_801460D8 = 0x15C;
                             D_80146104 = 4;
                             return;
                         }
                         if (target->type == 0x20) {
-                            if (target->unk_30 == 2) {
+                            if (target->vars.raw.unk_30 == 2) {
                                 Obj_PutDown(obj, 0);
                             } else {
                                 Obj_PutDown(obj, 1);
@@ -946,7 +946,7 @@ void Hercules_Actions(Object *obj, s32 animDone) {
                     }
                     anim = step + 0x15C;
                     ModelActor_SetAnim(obj, anim, 0x200);
-                    obj->unk_40 = 7;
+                    obj->vars.raw.unk_40 = 7;
                     Obj_PickUp(target, obj);
                     D_801460D8 = anim;
                     D_80146104 = 4;
@@ -960,11 +960,11 @@ void Hercules_Actions(Object *obj, s32 animDone) {
                     Obj_PickUp(target, obj);
                     anim = step + 0x15D;
                     ModelActor_StartAnim(obj, anim, 0x300);
-                    obj->unk_40 = 11;
+                    obj->vars.raw.unk_40 = 11;
                     gLiftGauge = 25000;
                     D_801460D8 = anim;
                     D_80146104 = 4;
-                    if (target->unk_2C > 1000) {
+                    if (target->vars.raw.unk_2C > 1000) {
                         Audio_PlaySfxAt(guRandom() % 2 + 0x31, 1, 4000.0f, obj->worldPos, 0);
                     } else {
                         Audio_PlaySfxAt(guRandom() % 2 + 0x2F, 1, 4000.0f, obj->worldPos, 0);
@@ -977,7 +977,7 @@ void Hercules_Actions(Object *obj, s32 animDone) {
                     D_80146104 = 2;
                     break;
                 default:
-                    if (obj->unk_4C.w != 0) {
+                    if (obj->vars.raw.unk_4C.w != 0) {
                         Obj_PutDown(obj, 1);
                         D_80146104 = 0;
                         D_801460D8 = -1;
@@ -987,11 +987,11 @@ void Hercules_Actions(Object *obj, s32 animDone) {
                     if (target == NULL) {
                         break;
                     }
-                    if (gAPressed != 0 && target->type == 0x22 && obj->unk_2C == 2 && obj->unk_48 != 1 &&
-                        obj->unk_48 != -1 && target->unk_30 == 0) {
+                    if (gAPressed != 0 && target->type == 0x22 && obj->vars.raw.unk_2C == 2 && obj->vars.raw.unk_48 != 1 &&
+                        obj->vars.raw.unk_48 != -1 && target->vars.raw.unk_30 == 0) {
                         /* grab a ledge and hang from it */
                         ModelActor_SetAnim(obj, 0x146, D_80146068);
-                        obj->unk_40 = 9;
+                        obj->vars.raw.unk_40 = 9;
                         obj->worldPos[0] = target->worldPos[0];
                         obj->worldPos[1] = target->worldPos[1];
                         obj->worldPos[2] = target->worldPos[2];
@@ -1001,38 +1001,38 @@ void Hercules_Actions(Object *obj, s32 animDone) {
                         obj->vel[0] = 0.0f;
                         obj->vel[1] = 0.0f;
                         obj->vel[2] = 0.0f;
-                        obj->unk_5C = gDeltaTime * 128.0f;
+                        obj->vars.raw.unk_5C = gDeltaTime * 128.0f;
                         obj->worldPos[1] += gDeltaTime * 128.0f;
-                        obj->unk_48 = -1;
-                        obj->unk_60 = target->unk_38 - 150;
+                        obj->vars.raw.unk_48 = -1;
+                        obj->vars.raw.unk_60 = target->vars.raw.unk_38 - 150;
                         D_801460F8 = 0;
-                        obj->unk_9C = target->unk_30;
+                        obj->vars.raw.unk_9C = target->vars.raw.unk_30;
                         Obj_SavePos(obj);
                         Camera_ResetDefault();
                         return;
                     }
-                    if (IN_RANGE(target->type, 0x14, 0x21) && obj->unk_2C == 2) {
-                        if (target->unk_4C.h[1] != 0 || gAPressed == 0 || target->draw == Obj_NoOp) {
+                    if (IN_RANGE(target->type, 0x14, 0x21) && obj->vars.raw.unk_2C == 2) {
+                        if (target->vars.raw.unk_4C.h[1] != 0 || gAPressed == 0 || target->draw == Obj_NoOp) {
                             break;
                         }
                         if (target->type < 0x1F) {
                             /* grab an enemy */
-                            if (target->unk_68 <= 0) {
+                            if (target->vars.raw.unk_68 <= 0) {
                                 break;
                             }
                             ModelActor_SwitchAnim(obj, 0x15B, 300);
-                            obj->unk_40 = 7;
+                            obj->vars.raw.unk_40 = 7;
                             D_801460D8 = 0x15B;
-                            obj->unk_4C.w = (s32)target;
+                            obj->vars.raw.unk_4C.w = (s32)target;
                             D_80146104 = 4;
                             return;
                         }
                         /* pick up a liftable object (type 0x20, size by unk_30) */
                         blocked = FALSE;
-                        if (target->type == 0x20 && (target->unk_30 < 3 || target->unk_30 == 7) &&
+                        if (target->type == 0x20 && (target->vars.raw.unk_30 < 3 || target->vars.raw.unk_30 == 7) &&
                             gThrownObject != NULL && gThrownObject->type == target->type) {
-                            if ((target->unk_30 < 3 && gThrownObject->unk_30 < 3) ||
-                                (target->unk_30 == 7 && gThrownObject->unk_30 == target->unk_30)) {
+                            if ((target->vars.raw.unk_30 < 3 && gThrownObject->vars.raw.unk_30 < 3) ||
+                                (target->vars.raw.unk_30 == 7 && gThrownObject->vars.raw.unk_30 == target->vars.raw.unk_30)) {
                                 blocked = TRUE;
                             }
                         }
@@ -1040,28 +1040,28 @@ void Hercules_Actions(Object *obj, s32 animDone) {
                             break;
                         }
                         step = 0;
-                        if (target->type == 0x20 && target->unk_30 >= 0) {
-                            if (target->unk_30 < 3) {
+                        if (target->type == 0x20 && target->vars.raw.unk_30 >= 0) {
+                            if (target->vars.raw.unk_30 < 3) {
                                 step = 6;
-                            } else if (target->unk_30 < 6) {
+                            } else if (target->vars.raw.unk_30 < 6) {
                                 step = 12;
                             }
                         }
                         anim = step + 0x15B;
                         ModelActor_SwitchAnim(obj, anim, 300);
-                        obj->unk_40 = 7;
-                        obj->unk_4C.w = (s32)target;
+                        obj->vars.raw.unk_40 = 7;
+                        obj->vars.raw.unk_4C.w = (s32)target;
                         D_801460D8 = anim;
                         D_80146104 = 4;
                         return;
                     }
-                    if (target->type == 0x23 && obj->unk_2C == 2) {
+                    if (target->type == 0x23 && obj->vars.raw.unk_2C == 2) {
                         /* push a block */
-                        target->unk_30 = 1;
-                        target->unk_60 = 5;
-                        target->unk_9C = obj->rotY;
+                        target->vars.raw.unk_30 = 1;
+                        target->vars.raw.unk_60 = 5;
+                        target->vars.raw.unk_9C = obj->rotY;
                         ModelActor_StartAnim(obj, 0x151, 0x100);
-                        obj->unk_40 = 7;
+                        obj->vars.raw.unk_40 = 7;
                         return;
                     }
                     break;
@@ -1069,7 +1069,7 @@ void Hercules_Actions(Object *obj, s32 animDone) {
         }
     }
 
-    if (obj->unk_4C.w != 0 && obj->unk_50 == 0 && D_80146104 <= 0) {
+    if (obj->vars.raw.unk_4C.w != 0 && obj->vars.raw.unk_50 == 0 && D_80146104 <= 0) {
         if (D_801460D8 < 0) {
             Obj_PutDown(obj, 1);
         } else {
@@ -1079,84 +1079,84 @@ void Hercules_Actions(Object *obj, s32 animDone) {
     if (!(gFrameCount & 7)) {
         found = Obj_FindNearest(obj, 0xE, 0x38, 1400, 1, 0);
         if (found != NULL) {
-            gCandidateMarker->unk_54 = (s32)found;
+            gCandidateMarker->vars.raw.unk_54 = (s32)found;
         }
     }
-    if (obj->unk_54 == 0 && (gCamera->unk_28 == 1 || gCamera->unk_28 == 6)) {
+    if (obj->vars.raw.unk_54 == 0 && (gCamera->unk_28 == 1 || gCamera->unk_28 == 6)) {
         Camera_SetMode(gCamera, 2, 0);
     }
 
     /* movement animation */
-    if (obj->unk_44 >= 6) {
-        if (obj->unk_50 != 0) {
-            target = (Object *)obj->unk_4C.w;
+    if (obj->vars.raw.unk_44 >= 6) {
+        if (obj->vars.raw.unk_50 != 0) {
+            target = (Object *)obj->vars.raw.unk_4C.w;
             step = 0;
-            if (target->type == 0x20 && target->unk_30 >= 0) {
-                if (target->unk_30 < 3) {
+            if (target->type == 0x20 && target->vars.raw.unk_30 >= 0) {
+                if (target->vars.raw.unk_30 < 3) {
                     step = 6;
-                } else if (target->unk_30 < 6) {
+                } else if (target->vars.raw.unk_30 < 6) {
                     step = 12;
                 }
             }
-            ModelActor_SetAnim(obj, step + 0x15E, obj->unk_44 * 13);
-            obj->unk_40 = 0;
+            ModelActor_SetAnim(obj, step + 0x15E, obj->vars.raw.unk_44 * 13);
+            obj->vars.raw.unk_40 = 0;
             return;
         }
-        if (step != 0 && obj->unk_4C.w != 0) {
+        if (step != 0 && obj->vars.raw.unk_4C.w != 0) {
             return;
         }
-        if (obj->unk_44 >= 61) {
-            ModelActor_SwitchAnim(obj, 0x159, obj->unk_44 * 4);
-        } else if (obj->unk_44 >= 31) {
+        if (obj->vars.raw.unk_44 >= 61) {
+            ModelActor_SwitchAnim(obj, 0x159, obj->vars.raw.unk_44 * 4);
+        } else if (obj->vars.raw.unk_44 >= 31) {
             if (obj->lastAnim == 0x157 || obj->lastAnim == 0x176) {
-                ModelActor_SwitchAnimBlend(obj, 0x158, obj->unk_44 * 8, 2, 1.0f);
-                obj->unk_40 = 0;
+                ModelActor_SwitchAnimBlend(obj, 0x158, obj->vars.raw.unk_44 * 8, 2, 1.0f);
+                obj->vars.raw.unk_40 = 0;
                 return;
             }
-            ModelActor_SwitchAnim(obj, 0x158, obj->unk_44 * 8);
+            ModelActor_SwitchAnim(obj, 0x158, obj->vars.raw.unk_44 * 8);
         } else {
             s32 walk;
 
             if (obj->lastAnim == 0x156) {
-                if (obj->unk_48 == -4) {
-                    ModelActor_RestartAnim(obj, 0x176, obj->unk_44 * 13);
+                if (obj->vars.raw.unk_48 == -4) {
+                    ModelActor_RestartAnim(obj, 0x176, obj->vars.raw.unk_44 * 13);
                 } else {
-                    ModelActor_RestartAnim(obj, 0x157, obj->unk_44 * 13);
+                    ModelActor_RestartAnim(obj, 0x157, obj->vars.raw.unk_44 * 13);
                 }
-                obj->unk_40 = 0;
+                obj->vars.raw.unk_40 = 0;
                 return;
             }
             /* walk: 0x176 (bank-2 splash steps) while unk_48 is -4 */
-            if (obj->unk_48 == -4) {
+            if (obj->vars.raw.unk_48 == -4) {
                 walk = 0x176;
             } else {
                 walk = 0x157;
             }
-            ModelActor_SwitchAnim(obj, walk, obj->unk_44 * 13);
+            ModelActor_SwitchAnim(obj, walk, obj->vars.raw.unk_44 * 13);
         }
     } else {
-        if (obj->unk_50 != 0) {
-            target = (Object *)obj->unk_4C.w;
+        if (obj->vars.raw.unk_50 != 0) {
+            target = (Object *)obj->vars.raw.unk_4C.w;
             step = 0;
-            if (target->type == 0x20 && target->unk_30 >= 0) {
-                if (target->unk_30 < 3) {
+            if (target->type == 0x20 && target->vars.raw.unk_30 >= 0) {
+                if (target->vars.raw.unk_30 < 3) {
                     step = 6;
-                } else if (target->unk_30 < 6) {
+                } else if (target->vars.raw.unk_30 < 6) {
                     step = 12;
                 }
             }
             ModelActor_SetAnim(obj, step + 0x15F, 0x100);
-            obj->unk_40 = 0;
+            obj->vars.raw.unk_40 = 0;
             return;
         }
-        if (step != 0 && obj->unk_4C.w != 0) {
+        if (step != 0 && obj->vars.raw.unk_4C.w != 0) {
             return;
         }
-        if (obj->unk_54 == 0) {
+        if (obj->vars.raw.unk_54 == 0) {
             ModelActor_SwitchAnim(obj, 0x156, 0x100);
         }
     }
-    obj->unk_40 = 0;
+    obj->vars.raw.unk_40 = 0;
 }
 #else
 INCLUDE_ASM("src/game/player/hercules", Hercules_Actions);
@@ -1168,22 +1168,22 @@ INCLUDE_ASM("src/game/player/hercules", Hercules_Actions);
  * while climbing (unk_48 = -1). */
 void Hercules_Jump(Object *obj) {
     gJumpRequest = 0;
-    if (!IN_RANGE(gCurrentArea, 0x18, 0x2C) && !IN_RANGE(gCurrentArea, 0x37, 0x3C) && obj->unk_38 == 0 &&
-        obj->unk_7C == 0 && (gContPressed[0] & 0x10)) {
+    if (!IN_RANGE(gCurrentArea, 0x18, 0x2C) && !IN_RANGE(gCurrentArea, 0x37, 0x3C) && obj->vars.raw.unk_38 == 0 &&
+        obj->vars.raw.unk_7C == 0 && (gContPressed[0] & 0x10)) {
         gJumpRequest = 1;
     }
 #if defined(VERSION_P2000)
     /* L: high jump */
-    if (obj->unk_3C == 0 && (gContPressed[0] & 0x20)) {
+    if (obj->vars.raw.unk_3C == 0 && (gContPressed[0] & 0x20)) {
         gContPressed[0] &= ~0x20;
         gJumpRequest = 2;
     }
 #endif
-    if (obj->unk_40 != 0) {
+    if (obj->vars.raw.unk_40 != 0) {
         gJumpRequest = 0;
     }
-    if (gJumpRequest != 0 && (obj->unk_48 == 0 || obj->unk_48 == -3) && D_801460FC == 0 && obj->unk_50 == 0 &&
-        obj->unk_4C.w == 0) {
+    if (gJumpRequest != 0 && (obj->vars.raw.unk_48 == 0 || obj->vars.raw.unk_48 == -3) && D_801460FC == 0 && obj->vars.raw.unk_50 == 0 &&
+        obj->vars.raw.unk_4C.w == 0) {
 #if defined(VERSION_P2000)
         if (gJumpRequest == 2) {
             gJumpRequest = 1;
@@ -1191,21 +1191,21 @@ void Hercules_Jump(Object *obj) {
         } else {
             obj->vel[1] = 3800.0f;
         }
-        obj->unk_48 = 1;
+        obj->vars.raw.unk_48 = 1;
         obj->worldPos[1] += 1.0f;
 #else
-        obj->unk_48 = 1;
+        obj->vars.raw.unk_48 = 1;
         obj->vel[1] = 3800.0f;
         obj->worldPos[1] += 1.0f;
 #endif
         ModelActor_StartAnim(obj, 0x13C, 0x100);
-        obj->unk_40 = 0;
+        obj->vars.raw.unk_40 = 0;
         Audio_PlaySfxAt(0x2D, 1, 4000.0f, obj->worldPos, 0);
     }
-    if (obj->unk_48 == 1) {
+    if (obj->vars.raw.unk_48 == 1) {
         obj->vel[1] += gDeltaTime * 475.0f;
     }
-    if (obj->unk_48 != -1) {
+    if (obj->vars.raw.unk_48 != -1) {
         obj->vel[1] -= gDeltaTime * 11500.0f;
     }
 }
@@ -1240,7 +1240,7 @@ void Hercules_Update(Object *obj) {
         return;
     }
     Obj_SavePos(obj);
-    if (obj->unk_90 == 2) {
+    if (obj->vars.raw.unk_90 == 2) {
         D_801460E8++;
     } else {
         if (D_801460E8 > 300) {
@@ -1248,10 +1248,10 @@ void Hercules_Update(Object *obj) {
         }
         D_801460E8 = 0;
     }
-    if ((gContHeld[0] & 0xC000) && obj->unk_8C == 0) {
-        obj->unk_3C = 0;
-    } else if (obj->unk_3C == 0 && (gContPressed[0] & 8)) {
-        obj->unk_3C = 1;
+    if ((gContHeld[0] & 0xC000) && obj->vars.raw.unk_8C == 0) {
+        obj->vars.raw.unk_3C = 0;
+    } else if (obj->vars.raw.unk_3C == 0 && (gContPressed[0] & 8)) {
+        obj->vars.raw.unk_3C = 1;
         gContPressed[0] &= ~8;
     }
     if (gContPressed[0] & 0x8000) {
@@ -1261,7 +1261,7 @@ void Hercules_Update(Object *obj) {
         gAPressed = 0;
         D_8014606C = 0;
     }
-    if ((gContHeld[0] & 0x4000) && obj->unk_50 == 0 && obj->unk_7C == 0) {
+    if ((gContHeld[0] & 0x4000) && obj->vars.raw.unk_50 == 0 && obj->vars.raw.unk_7C == 0) {
         gBHeldFrames++;
     } else {
         gBHeldFrames = 0;
@@ -1269,7 +1269,7 @@ void Hercules_Update(Object *obj) {
             /* B released while charging: swing */
             Audio_PlaySfxAt(guRandom() % 4 + 0x33, 1, 4000.0f, obj->worldPos, 0);
             ModelActor_SetAnim(obj, 0x14F, 300);
-            obj->unk_40 = 9;
+            obj->vars.raw.unk_40 = 9;
             target = Obj_FindNearestInCone(obj, 0xE, 0x25, 800, 0x6000, 0);
             if (target != NULL) {
                 Obj_TurnToward(obj, target, 1);
@@ -1294,7 +1294,7 @@ void Hercules_Update(Object *obj) {
     stickY = gContStickY[0];
     /* stick shake (ScreenShake_GetLast) */
     tmp = ScreenShake_GetLast();
-    if (tmp != 0 && obj->unk_8C == 0) {
+    if (tmp != 0 && obj->vars.raw.unk_8C == 0) {
         stickX += RandRange(-tmp, tmp);
         stickY += RandRange(-tmp, tmp);
     }
@@ -1302,57 +1302,57 @@ void Hercules_Update(Object *obj) {
     if (mag > 82.0f) {
         mag = 82.0f;
     }
-    obj->unk_88 = mag;
+    obj->vars.raw.unk_88 = mag;
     if (mag < 5.0f) {
-        obj->unk_44 = 0;
+        obj->vars.raw.unk_44 = 0;
     } else {
-        if (mag > 5.0f && obj->unk_44 < 6) {
-            obj->unk_44 = 5;
+        if (mag > 5.0f && obj->vars.raw.unk_44 < 6) {
+            obj->vars.raw.unk_44 = 5;
         }
-        obj->unk_44 = obj->unk_44 + (mag - obj->unk_44) * gDeltaTime / 0.34f;
-        if (obj->unk_44 > 82) {
-            obj->unk_44 = 82;
+        obj->vars.raw.unk_44 = obj->vars.raw.unk_44 + (mag - obj->vars.raw.unk_44) * gDeltaTime / 0.34f;
+        if (obj->vars.raw.unk_44 > 82) {
+            obj->vars.raw.unk_44 = 82;
         }
-        if (obj->unk_44 < 0) {
-            obj->unk_44 = 0;
+        if (obj->vars.raw.unk_44 < 0) {
+            obj->vars.raw.unk_44 = 0;
         }
     }
-    if (obj->unk_4C.w != 0) {
-        if (obj->unk_44 > 30) {
-            obj->unk_44 = 30;
+    if (obj->vars.raw.unk_4C.w != 0) {
+        if (obj->vars.raw.unk_44 > 30) {
+            obj->vars.raw.unk_44 = 30;
         }
     } else {
-        if (obj->unk_48 == -2) {
-            if (obj->unk_44 > 30) {
-                obj->unk_44 = 30;
+        if (obj->vars.raw.unk_48 == -2) {
+            if (obj->vars.raw.unk_44 > 30) {
+                obj->vars.raw.unk_44 = 30;
             }
-        } else if (obj->unk_48 == -3) {
-            if (obj->unk_44 > 30) {
-                obj->unk_44 = 45;
+        } else if (obj->vars.raw.unk_48 == -3) {
+            if (obj->vars.raw.unk_44 > 30) {
+                obj->vars.raw.unk_44 = 45;
             }
-        } else if (obj->unk_48 == -4) {
-            if (obj->unk_44 > 22) {
-                obj->unk_44 = 22;
+        } else if (obj->vars.raw.unk_48 == -4) {
+            if (obj->vars.raw.unk_44 > 22) {
+                obj->vars.raw.unk_44 = 22;
             }
         }
     }
-    if (obj->unk_44 >= 6) {
+    if (obj->vars.raw.unk_44 >= 6) {
         D_800BC9E4 = 0;
     } else {
         if (D_800BC9E4 >= 0) {
             D_800BC9E4++;
         }
-        obj->unk_44 = 0;
+        obj->vars.raw.unk_44 = 0;
     }
     gStickAngle = iatan2(stickX, stickY);
     gStickWorldAngle = gCamera->rotY + gStickAngle;
-    if (obj->unk_68 > 0) {
-        obj->unk_68 -= 2;
-        if (obj->unk_68 < 0) {
-            obj->unk_68 = 0;
+    if (obj->vars.raw.unk_68 > 0) {
+        obj->vars.raw.unk_68 -= 2;
+        if (obj->vars.raw.unk_68 < 0) {
+            obj->vars.raw.unk_68 = 0;
         }
     }
-    switch (obj->unk_40) {
+    switch (obj->vars.raw.unk_40) {
         case 7:
         case 11:
             obj->vel[0] = 0.0f;
@@ -1375,14 +1375,14 @@ void Hercules_Update(Object *obj) {
             busy = FALSE;
             break;
     }
-    if (obj->unk_4C.w != 0 && (D_801460D8 == 0x163 || D_801460D8 == 0x169)) {
+    if (obj->vars.raw.unk_4C.w != 0 && (D_801460D8 == 0x163 || D_801460D8 == 0x169)) {
         busy = TRUE;
     }
-    if (obj->unk_7C != 0 && (obj->anim == 0x177 || obj->anim == 0x17B)) {
+    if (obj->vars.raw.unk_7C != 0 && (obj->anim == 0x177 || obj->anim == 0x17B)) {
         busy = TRUE;
     }
     Hercules_Spells(obj);
-    if (obj->unk_8C != 0) {
+    if (obj->vars.raw.unk_8C != 0) {
         busy = TRUE;
     }
     D_801460FC = 0;
@@ -1392,11 +1392,11 @@ void Hercules_Update(Object *obj) {
     Hercules_Jump(obj);
     if (!busy) {
         if (!(gCamera->unk_28 == 3 || gCamera->unk_28 == 4)) {
-            if (obj->unk_44 >= 6) {
-                if (obj->unk_48 == 0 || obj->unk_48 == -2 || obj->unk_48 == -4 || obj->unk_48 == -3) {
-                    if (obj->unk_44 >= 31) {
+            if (obj->vars.raw.unk_44 >= 6) {
+                if (obj->vars.raw.unk_48 == 0 || obj->vars.raw.unk_48 == -2 || obj->vars.raw.unk_48 == -4 || obj->vars.raw.unk_48 == -3) {
+                    if (obj->vars.raw.unk_44 >= 31) {
                         obj->rotY = AngleApproach(gStickWorldAngle, obj->rotY, 3);
-                    } else if (obj->unk_44 >= 24) {
+                    } else if (obj->vars.raw.unk_44 >= 24) {
                         obj->rotY = AngleApproach(gStickWorldAngle, obj->rotY, 6);
                     } else {
                         obj->rotY = AngleApproach(gStickWorldAngle, obj->rotY, 2);
@@ -1409,18 +1409,18 @@ void Hercules_Update(Object *obj) {
                     if (turn < 0x4000) {
                         obj->rotY = AngleApproach(gStickWorldAngle, obj->rotY, 12);
                     } else {
-                        obj->unk_44 = 0;
+                        obj->vars.raw.unk_44 = 0;
                     }
                 }
             }
         } else {
-            obj->unk_44 = 0;
+            obj->vars.raw.unk_44 = 0;
         }
-        Obj_SetForwardSpeed(obj, obj->unk_44 * 16 + obj->unk_44 * 3);
+        Obj_SetForwardSpeed(obj, obj->vars.raw.unk_44 * 16 + obj->vars.raw.unk_44 * 3);
     }
     Obj_ApplyVelocityDt(obj);
 
-    switch (obj->unk_40) {
+    switch (obj->vars.raw.unk_40) {
         case 1:
         case 2:
         case 3:
@@ -1431,7 +1431,7 @@ void Hercules_Update(Object *obj) {
         case 10:
             if (obj->anim == 0x147) {
                 /* climbing up */
-                if (obj->unk_9C != 0) {
+                if (obj->vars.raw.unk_9C != 0) {
                     Hercules_Footsteps(obj, 0x31, 0);
                 } else if (obj->cooldown == 0) {
                     Audio_PlaySfxAt(guRandom() % 2 + 0x24, 1, 4000.0f, obj->worldPos, 0);
@@ -1440,18 +1440,18 @@ void Hercules_Update(Object *obj) {
                 D_801460F8 = ModelActor_AnimOnce(obj);
                 animDone = FALSE;
                 if (gAPressed == 0) {
-                    if (obj->unk_5C >= obj->unk_60) {
+                    if (obj->vars.raw.unk_5C >= obj->vars.raw.unk_60) {
                         ModelActor_SetAnim(obj, 0x149, 0x200);
                     }
                 } else {
                     animDone = TRUE;
                     gAPressed = 0;
                     gContPressed[0] ^= 0x8000;
-                    obj->unk_48 = 0;
+                    obj->vars.raw.unk_48 = 0;
                 }
             } else if (obj->anim == 0x148) {
                 /* climbing down */
-                if (obj->unk_9C != 0) {
+                if (obj->vars.raw.unk_9C != 0) {
                     Hercules_Footsteps(obj, 0x31, 0);
                 } else if (obj->cooldown == 0) {
                     Audio_PlaySfxAt(guRandom() % 2 + 0x24, 1, 4000.0f, obj->worldPos, 0);
@@ -1460,15 +1460,15 @@ void Hercules_Update(Object *obj) {
                 D_801460F8 = ModelActor_AnimOnce(obj);
                 animDone = FALSE;
                 if (gAPressed == 0) {
-                    if (obj->unk_5C < 251) {
-                        obj->unk_48 = 0;
+                    if (obj->vars.raw.unk_5C < 251) {
+                        obj->vars.raw.unk_48 = 0;
                         animDone = TRUE;
                     }
                 } else {
                     animDone = TRUE;
                     gAPressed = 0;
                     gContPressed[0] ^= 0x8000;
-                    obj->unk_48 = 0;
+                    obj->vars.raw.unk_48 = 0;
                 }
             } else if (obj->anim == 0x146) {
                 /* holding on */
@@ -1479,11 +1479,11 @@ void Hercules_Update(Object *obj) {
                     animDone = TRUE;
                     gAPressed = 0;
                     gContPressed[0] ^= 0x8000;
-                    obj->unk_48 = 0;
+                    obj->vars.raw.unk_48 = 0;
                 }
             } else if (obj->anim == 0x149) {
                 /* climbing over the top */
-                if (obj->unk_9C != 0) {
+                if (obj->vars.raw.unk_9C != 0) {
                     Hercules_Footsteps(obj, 0x31, 0);
                 } else if (obj->cooldown == 0) {
                     Audio_PlaySfxAt(guRandom() % 2 + 0x24, 1, 4000.0f, obj->worldPos, 0);
@@ -1491,12 +1491,12 @@ void Hercules_Update(Object *obj) {
                 }
                 animDone = ModelActor_AnimOnce(obj);
                 if (animDone == 1) {
-                    obj->unk_48 = 0;
+                    obj->vars.raw.unk_48 = 0;
                 }
             } else if (obj->anim == 0x14D || obj->anim == 0x14E) {
                 animDone = ModelActor_AnimLoop(obj);
             } else {
-                if ((obj->anim == 0x14A || obj->anim == 0x14B) && obj->unk_4C.w != 0) {
+                if ((obj->anim == 0x14A || obj->anim == 0x14B) && obj->vars.raw.unk_4C.w != 0) {
                     Obj_PutDown(obj, 1);
                     D_80146104 = 0;
                     D_801460D8 = -1;
@@ -1519,7 +1519,7 @@ void Hercules_Update(Object *obj) {
 
     if (!animDone) {
         if ((obj->anim == 0x15A || obj->anim == 0x160 || obj->anim == 0x166) && obj->animTime >= 27.0f &&
-            obj->unk_50 != 0) {
+            obj->vars.raw.unk_50 != 0) {
             /* throw what is carried */
             target = Obj_FindNearestInCone(obj, 0xE, 0x1F, 800, 0x5000, 0);
             if (target != NULL) {
@@ -1527,17 +1527,17 @@ void Hercules_Update(Object *obj) {
             }
             Obj_Throw(obj);
             gLiftGauge = 0;
-            obj->unk_50 = 0;
+            obj->vars.raw.unk_50 = 0;
         }
-        switch (obj->unk_40) {
+        switch (obj->vars.raw.unk_40) {
             case 1:
-                if ((gContPressed[0] & 0x4000) && obj->unk_70 == 0 && obj->animTime >= 6.0f) {
-                    obj->unk_40 = 2;
+                if ((gContPressed[0] & 0x4000) && obj->vars.raw.unk_70 == 0 && obj->animTime >= 6.0f) {
+                    obj->vars.raw.unk_40 = 2;
                 }
                 break;
             case 3:
-                if ((gContPressed[0] & 0x4000) && obj->unk_70 == 0 && obj->animTime >= 14.0f) {
-                    obj->unk_40 = 4;
+                if ((gContPressed[0] & 0x4000) && obj->vars.raw.unk_70 == 0 && obj->animTime >= 14.0f) {
+                    obj->vars.raw.unk_40 = 4;
                 }
                 break;
             case 2:
@@ -1546,34 +1546,34 @@ void Hercules_Update(Object *obj) {
                 break;
             case 11:
                 /* lifting: A mashed fills gLiftGauge up to 100000 */
-                held = (Object *)obj->unk_4C.w;
-                if (held->unk_3C != -99 && ModelActor_AnimOnce(obj) == 1) {
+                held = (Object *)obj->vars.raw.unk_4C.w;
+                if (held->vars.raw.unk_3C != -99 && ModelActor_AnimOnce(obj) == 1) {
                     gLiftGauge = 100000;
                 }
                 if (gLiftGauge >= 100000) {
-                    obj->unk_50 = 10;
-                    obj->unk_54 = 0;
-                    gTargetMarker->unk_54 = 0;
+                    obj->vars.raw.unk_50 = 10;
+                    obj->vars.raw.unk_54 = 0;
+                    gTargetMarker->vars.raw.unk_54 = 0;
                     offset = 0;
                     if (held->type == 0x20) {
-                        if (held->unk_30 >= 0) {
-                            if (held->unk_30 < 3) {
+                        if (held->vars.raw.unk_30 >= 0) {
+                            if (held->vars.raw.unk_30 < 3) {
                                 offset = 6;
-                            } else if (held->unk_30 < 6) {
+                            } else if (held->vars.raw.unk_30 < 6) {
                                 offset = 12;
                             }
                         }
                     }
                     ModelActor_SetAnim(obj, offset + 0x15F, 0x100);
-                    obj->unk_40 = 0;
-                } else if (held->unk_3C == -99) {
-                    gLiftGauge = LiftGauge_Step(0, 0x8000, gLiftGauge, held->unk_2C);
+                    obj->vars.raw.unk_40 = 0;
+                } else if (held->vars.raw.unk_3C == -99) {
+                    gLiftGauge = LiftGauge_Step(0, 0x8000, gLiftGauge, held->vars.raw.unk_2C);
                     ModelActor_AnimSetFraction(obj, gLiftGauge / 100000.0f);
                 }
                 if (gLiftGauge == 0) {
-                    if (obj->unk_4C.w != 0) {
+                    if (obj->vars.raw.unk_4C.w != 0) {
                         if (held->type == 0x20) {
-                            if (held->unk_30 == 2) {
+                            if (held->vars.raw.unk_30 == 2) {
                                 Obj_PutDown(obj, 0);
                             } else {
                                 Obj_PutDown(obj, 1);
@@ -1583,13 +1583,13 @@ void Hercules_Update(Object *obj) {
                         }
                     }
                     gLiftGauge = 0;
-                    obj->unk_50 = 0;
+                    obj->vars.raw.unk_50 = 0;
                     Hercules_Actions(obj, animDone);
                 }
                 break;
             case 10:
-                if (obj->unk_48 == 0) {
-                    if (obj->unk_44 >= 6) {
+                if (obj->vars.raw.unk_48 == 0) {
+                    if (obj->vars.raw.unk_44 >= 6) {
                         Hercules_Actions(obj, animDone);
                     } else {
                         /* hold the pose at frame 32 */
@@ -1622,7 +1622,7 @@ void Hercules_Update(Object *obj) {
         }
         if (obj->anim == 0x15B || obj->anim == 0x161 || obj->anim == 0x167) {
             /* lifted in area 0: fires the trigger gTrigChironMeter once gDialogVars.chironStep is 1 */
-            if (gCurrentArea == 0 && ((Object *)obj->unk_4C.w)->unk_3C == -99 &&
+            if (gCurrentArea == 0 && ((Object *)obj->vars.raw.unk_4C.w)->vars.raw.unk_3C == -99 &&
                 gTriggers[gTrigChironMeter].activated == 0 && gDialogVars.chironStep == 1) {
                 gTriggers[gTrigChironMeter].activated = gDialogVars.chironStep;
             }
@@ -1630,14 +1630,14 @@ void Hercules_Update(Object *obj) {
             /* got up */
             gPlayerInvulnTimer = 30;
             gPlayerInvulnBlink = 1;
-            obj->unk_84 = 0;
+            obj->vars.raw.unk_84 = 0;
         }
         Hercules_Actions(obj, animDone);
     }
 
-    if (obj->unk_50 != 0) {
-        held = (Object *)obj->unk_4C.w;
-        if (held != NULL && held->type == 0x20 && held->unk_30 == 2) {
+    if (obj->vars.raw.unk_50 != 0) {
+        held = (Object *)obj->vars.raw.unk_4C.w;
+        if (held != NULL && held->type == 0x20 && held->vars.raw.unk_30 == 2) {
             obj->radius = 350.0f;
         } else {
             obj->radius = 200.0f;
@@ -1659,18 +1659,18 @@ void Hercules_Update(Object *obj) {
         Rumble_SendCmd(4, 0);
     }
     D_800BCC74 = gWallObject;
-    if (gWallObject != NULL && gWallObject->unk_8C == -999) {
+    if (gWallObject != NULL && gWallObject->vars.raw.unk_8C == -999) {
         Obj_TakeDamage(NULL, obj, 99999);
     }
-    if (landed && obj->unk_48 == 1) {
+    if (landed && obj->vars.raw.unk_48 == 1) {
         Rumble_SendCmd(3, 0);
         Rumble_SendCmd(2, 4);
         Rumble_SendCmd(4, 0);
         ModelActor_StartAnim(obj, 0x142, 0x100);
-        obj->unk_40 = 7;
+        obj->vars.raw.unk_40 = 7;
         if (gFallTimer != -50) {
-            if (obj->unk_9C != 0) {
-                obj->unk_9C = 0;
+            if (obj->vars.raw.unk_9C != 0) {
+                obj->vars.raw.unk_9C = 0;
                 Audio_PlaySfxAt(0x29, 1, 4000.0f, obj->worldPos, 0);
             }
             if (D_800BDCE0 != NULL) {
@@ -1687,9 +1687,9 @@ void Hercules_Update(Object *obj) {
     color[1] = 0;
     color[0] = 0;
     if (D_800BDCE0 != NULL) {
-        color[0] = D_800BDCE0->unk_48;
-        color[1] = D_800BDCE0->unk_4C.w;
-        color[2] = D_800BDCE0->unk_50;
+        color[0] = D_800BDCE0->vars.raw.unk_48;
+        color[1] = D_800BDCE0->vars.raw.unk_4C.w;
+        color[2] = D_800BDCE0->vars.raw.unk_50;
     }
     if (color[0] == 0 && color[1] == 0 && color[2] == 0) {
         color[0] = 0xFF;
@@ -1699,11 +1699,11 @@ void Hercules_Update(Object *obj) {
         obj->shadowSize = 0.0f;
     }
     if (gFloorObject != NULL) {
-        if (gFloorObject->unk_8C == -999) {
-            obj->unk_48 = 0;
+        if (gFloorObject->vars.raw.unk_8C == -999) {
+            obj->vars.raw.unk_48 = 0;
             Obj_TakeDamage(NULL, obj, 99999);
-        } else if (gFloorObject->unk_8C == -998) {
-            if (obj->unk_48 != -2 && obj->unk_48 == 1) {
+        } else if (gFloorObject->vars.raw.unk_8C == -998) {
+            if (obj->vars.raw.unk_48 != -2 && obj->vars.raw.unk_48 == 1) {
                 Rumble_SendCmd(3, 0);
                 Rumble_SendCmd(2, 4);
                 Rumble_SendCmd(4, 0);
@@ -1711,23 +1711,23 @@ void Hercules_Update(Object *obj) {
                 Splash_Create(obj, color, 1);
                 Ripple_Create(obj, color);
             }
-            obj->unk_40 = 0;
-            obj->unk_48 = -2;
+            obj->vars.raw.unk_40 = 0;
+            obj->vars.raw.unk_48 = -2;
         } else if (D_800BDCE0 != NULL) {
-            if (obj->unk_48 != -4 && obj->unk_48 != -3 && obj->unk_48 == 1) {
+            if (obj->vars.raw.unk_48 != -4 && obj->vars.raw.unk_48 != -3 && obj->vars.raw.unk_48 == 1) {
                 Rumble_SendCmd(3, 0);
                 Rumble_SendCmd(2, 4);
                 Rumble_SendCmd(4, 0);
                 Splash_Create(obj, color, 1);
                 Ripple_Create(obj, color);
             }
-            obj->unk_48 = -3;
-        } else if (obj->unk_48 == -3 || obj->unk_48 == -2 || obj->unk_48 == -4) {
-            obj->unk_48 = 0;
+            obj->vars.raw.unk_48 = -3;
+        } else if (obj->vars.raw.unk_48 == -3 || obj->vars.raw.unk_48 == -2 || obj->vars.raw.unk_48 == -4) {
+            obj->vars.raw.unk_48 = 0;
         }
         if (obj->floorNormal[1] < 0.8) {
             /* too steep: slide */
-            if (obj->unk_4C.w != 0) {
+            if (obj->vars.raw.unk_4C.w != 0) {
                 tmp = obj->rotY;
 
                 obj->rotY = (tmp + 0x8000) & 0xFFFF;
@@ -1736,7 +1736,7 @@ void Hercules_Update(Object *obj) {
                 D_80146104 = 0;
                 D_801460D8 = -1;
             }
-            obj->unk_48 = 1;
+            obj->vars.raw.unk_48 = 1;
             ModelActor_SetAnim(obj, 0x13D, 0x100);
             Player_Slide(obj);
             obj->vel[0] = 0.0f;
@@ -1747,41 +1747,41 @@ void Hercules_Update(Object *obj) {
             gFallTimer = 0;
         }
     }
-    if (obj->unk_48 == -2) {
+    if (obj->vars.raw.unk_48 == -2) {
         obj->shadowSize = 0.0f;
-        if (obj->unk_44 >= 6) {
+        if (obj->vars.raw.unk_44 >= 6) {
             Obj_PutDown(obj, 1);
-            ModelActor_SwitchAnim(obj, 0x172, obj->unk_44 * 9);
+            ModelActor_SwitchAnim(obj, 0x172, obj->vars.raw.unk_44 * 9);
         } else {
             ModelActor_SwitchAnim(obj, 0x173, 0x100);
         }
     }
     if (D_800BDCE0 != NULL && (color[0] != 0xFF || color[1] != color[0] || color[2] != color[1]) &&
         gFloorObject != NULL) {
-        obj->unk_48 = -4;
+        obj->vars.raw.unk_48 = -4;
     }
-    if (obj->unk_48 == -3 || obj->unk_48 == -2 || obj->unk_48 == -4) {
-        if (obj->unk_44 >= 6 && (obj->unk_48 != -4 || obj->unk_7C == 0)) {
+    if (obj->vars.raw.unk_48 == -3 || obj->vars.raw.unk_48 == -2 || obj->vars.raw.unk_48 == -4) {
+        if (obj->vars.raw.unk_44 >= 6 && (obj->vars.raw.unk_48 != -4 || obj->vars.raw.unk_7C == 0)) {
             WadeRipple_Hide();
-            if (obj->unk_44 >= 36) {
+            if (obj->vars.raw.unk_44 >= 36) {
                 if (!(gFrameCount & 1)) {
                     Ripple_Create(obj, color);
                 }
-                if (obj->unk_48 != -4 && !(gFrameCount & 3)) {
+                if (obj->vars.raw.unk_48 != -4 && !(gFrameCount & 3)) {
                     Splash_Create(obj, color, 0);
                 }
-            } else if (obj->unk_44 >= 11) {
+            } else if (obj->vars.raw.unk_44 >= 11) {
                 if (!(gFrameCount & 3)) {
                     Ripple_Create(obj, color);
                 }
-                if (obj->unk_48 != -4 && !(gFrameCount & 7)) {
+                if (obj->vars.raw.unk_48 != -4 && !(gFrameCount & 7)) {
                     Splash_Create(obj, color, 0);
                 }
             } else {
                 if (!(gFrameCount & 7)) {
                     Ripple_Create(obj, color);
                 }
-                if (obj->unk_48 != -4 && !(gFrameCount & 0xF)) {
+                if (obj->vars.raw.unk_48 != -4 && !(gFrameCount & 0xF)) {
                     Splash_Create(obj, color, 0);
                 }
             }
@@ -1801,29 +1801,29 @@ void Hercules_Update(Object *obj) {
             Hercules_Footsteps(obj, gFloorObject->unk_D8, 0);
         }
     }
-    if (obj->unk_48 >= 0 || obj->unk_48 == -3 || obj->unk_48 == -4) {
+    if (obj->vars.raw.unk_48 >= 0 || obj->vars.raw.unk_48 == -3 || obj->vars.raw.unk_48 == -4) {
         if (landed) {
-            if (obj->unk_48 == 1) {
+            if (obj->vars.raw.unk_48 == 1) {
                 Rumble_SendCmd(3, 0);
                 Rumble_SendCmd(2, 4);
                 Rumble_SendCmd(4, 0);
                 ModelActor_StartAnim(obj, 0x142, 0x100);
-                obj->unk_40 = 7;
+                obj->vars.raw.unk_40 = 7;
             }
             func_8000BF04(obj, obj->floorY);
-        } else if ((obj->unk_40 == 0 || obj->unk_7C != 0) && obj->worldPos[1] - obj->floorY > 500.0f) {
-            if (obj->unk_48 == 0) {
-                obj->unk_48 = 1;
+        } else if ((obj->vars.raw.unk_40 == 0 || obj->vars.raw.unk_7C != 0) && obj->worldPos[1] - obj->floorY > 500.0f) {
+            if (obj->vars.raw.unk_48 == 0) {
+                obj->vars.raw.unk_48 = 1;
                 ModelActor_StartAnim(obj, 0x13D, 0x100);
-                if (obj->unk_7C != 0) {
-                    obj->unk_40 = 0;
+                if (obj->vars.raw.unk_7C != 0) {
+                    obj->vars.raw.unk_40 = 0;
                 }
             }
             height = obj->worldPos[1] - obj->floorY;
             if (height > 4000.0f) {
-                obj->unk_9C = 1;
+                obj->vars.raw.unk_9C = 1;
                 if (gFallTimer > 50) {
-                    if (gLastFloorObject != NULL && gLastFloorObject->unk_8C == -999) {
+                    if (gLastFloorObject != NULL && gLastFloorObject->vars.raw.unk_8C == -999) {
                         Camera_SetMode(gCamera, 0xC, 0);
                     }
                     Audio_PlaySfxAt(0x28, 1, 7000.0f, obj->worldPos, 0);
@@ -1833,11 +1833,11 @@ void Hercules_Update(Object *obj) {
                     gFallTimer += gDeltaTicks;
                 }
             } else if (height > 700.0f) {
-                obj->unk_9C = 1;
+                obj->vars.raw.unk_9C = 1;
             }
         }
         Hercules_ScanContacts(obj);
-    } else if (obj->unk_48 == -2 && gCurrentArea == 0xC) {
+    } else if (obj->vars.raw.unk_48 == -2 && gCurrentArea == 0xC) {
         Hercules_ScanContacts(obj);
     }
     if (obj->health <= 0) {
@@ -1845,10 +1845,10 @@ void Hercules_Update(Object *obj) {
         Obj_SavePos(obj);
         Hercules_Die(obj);
         if (gSkyObject != NULL) {
-            gSkyObject->unk_90 = 0;
+            gSkyObject->vars.raw.unk_90 = 0;
         }
         obj->unk_28 = 0;
-        if (obj->unk_4C.w != 0) {
+        if (obj->vars.raw.unk_4C.w != 0) {
             Obj_PutDown(obj, 1);
         } else {
             Obj_Release(obj);
@@ -1856,14 +1856,14 @@ void Hercules_Update(Object *obj) {
         gLiftGauge = 0;
         return;
     }
-    if (obj->unk_4C.w != 0) {
+    if (obj->vars.raw.unk_4C.w != 0) {
         gAPressed = 0;
     }
     Trigger_Update(0);
     Hercules_UpdateSector(obj);
     if (D_8014606C != 0 && D_801460CC != NULL && obj->health != 0) {
         obj->vel[0] = obj->vel[2] = 0.0f;
-        sprintf(gDialogNameBuf, "DLOBJ_%s_%d", strupr(gLevelTable[gCurrentArea].name), D_801460CC->unk_40);
+        sprintf(gDialogNameBuf, "DLOBJ_%s_%d", strupr(gLevelTable[gCurrentArea].name), D_801460CC->vars.raw.unk_40);
         Dialog_LoadByName(gDialogNameBuf);
         D_801460CC = NULL;
     }
@@ -1873,36 +1873,36 @@ void Hercules_Update(Object *obj) {
  * (kind 1) starts its camera path (unk_30 0: walk the path unk_60 under Hercules_WalkPath) or fixed
  * camera (unk_30 1); kind 3 sets gSectorWeather; leaving all sectors restores the follow camera. */
 void Hercules_UpdateSector(Object *obj) {
-    s32 prev = obj->unk_80;
+    s32 prev = obj->vars.raw.unk_80;
     s32 i;
     Object *cam;
 
     Obj_UpdateSector(obj, obj->worldPos[0], obj->worldPos[2]);
-    if (prev == obj->unk_80) {
+    if (prev == obj->vars.raw.unk_80) {
         return;
     }
-    if (obj->unk_80 >= 0) {
-        if (gSectors[obj->unk_80].kind == 1) {
+    if (obj->vars.raw.unk_80 >= 0) {
+        if (gSectors[obj->vars.raw.unk_80].kind == 1) {
             for (i = 0; i < gGenObjCameraCount; i++) {
                 cam = gGenObjCameras[i];
-                if (cam->unk_2C == gSectors[obj->unk_80].id) {
-                    switch (cam->unk_30) {
+                if (cam->vars.raw.unk_2C == gSectors[obj->vars.raw.unk_80].id) {
+                    switch (cam->vars.raw.unk_30) {
                         case 0:
                             Camera_SetMode(gCamera, 0xC, 0);
-                            obj->unk_5C = 0;
-                            obj->unk_60 = gSectors[obj->unk_80].id - 1;
-                            if (obj->unk_60 < 0) {
+                            obj->vars.raw.unk_5C = 0;
+                            obj->vars.raw.unk_60 = gSectors[obj->vars.raw.unk_80].id - 1;
+                            if (obj->vars.raw.unk_60 < 0) {
                                 fatal_error("Camera index: %d referes to invalid path.\n",
-                                            gSectors[obj->unk_80].id);
+                                            gSectors[obj->vars.raw.unk_80].id);
                             }
                             obj->update = Hercules_WalkPath;
                             break;
                         case 1:
                             gSectorCamera = cam;
                             gSectorCameraTarget = gPlayer;
-                            gCamera->unk_2C = (s32)gPlayer;
-                            gCamera->unk_80 = (s32)cam;
-                            gCamera->unk_34 = 0;
+                            gCamera->vars.raw.unk_2C = (s32)gPlayer;
+                            gCamera->vars.raw.unk_80 = (s32)cam;
+                            gCamera->vars.raw.unk_34 = 0;
                             Camera_SetMode(gCamera, 0xA, 0);
                             break;
                     }
@@ -1910,10 +1910,10 @@ void Hercules_UpdateSector(Object *obj) {
                 }
             }
         }
-        if (gSectors[obj->unk_80].kind == 3) {
-            gSectorWeather = gSectors[obj->unk_80].weather;
+        if (gSectors[obj->vars.raw.unk_80].kind == 3) {
+            gSectorWeather = gSectors[obj->vars.raw.unk_80].weather;
         }
-        Camera_SetSectorPreset(gSectors[obj->unk_80].id);
+        Camera_SetSectorPreset(gSectors[obj->vars.raw.unk_80].id);
     } else {
         gSectorCamera = NULL;
         if (gCamera->unk_28 != 9) {
@@ -1991,7 +1991,7 @@ s32 Hercules_ScanContacts(Object *obj) {
                 range[1] = 500;
                 range[2] = 300;
                 if (D_800BCC74 != NULL) {
-                    if (gHitEffect != NULL && gHitEffect->unk_90 != 0x154) {
+                    if (gHitEffect != NULL && gHitEffect->vars.raw.unk_90 != 0x154) {
                         gHitEffect = NULL;
                     }
                     HitEffect_Create(obj, D_800BCC74);
@@ -2067,9 +2067,9 @@ s32 Hercules_ScanContacts(Object *obj) {
             break;
         case 0x174:
             /* hitting with the held object breaks it */
-            if (obj->unk_38 != 0 && !(obj->animTime < 1.0) && obj->animTime < 7.0 &&
-                Obj_TakeDamage(obj, (Object *)obj->unk_38, 15)) {
-                ((Object *)obj->unk_38)->unk_4C.w = 5;
+            if (obj->vars.raw.unk_38 != 0 && !(obj->animTime < 1.0) && obj->animTime < 7.0 &&
+                Obj_TakeDamage(obj, (Object *)obj->vars.raw.unk_38, 15)) {
+                ((Object *)obj->vars.raw.unk_38)->vars.raw.unk_4C.w = 5;
                 Actor_Release(obj);
             }
             break;
@@ -2077,7 +2077,7 @@ s32 Hercules_ScanContacts(Object *obj) {
 
     sel = NULL;
     obj->scanReach = reach;
-    if (obj->unk_7C != 0) {
+    if (obj->vars.raw.unk_7C != 0) {
         push = 1;
     }
     for (o = first; o <= end; o++) {
@@ -2110,10 +2110,10 @@ s32 Hercules_ScanContacts(Object *obj) {
                 if (obj->anim == 0x14F) {
                     /* a kick stops a pushed block */
                     if (gWallObject == o && o->collision != 0 && o->draw != Obj_NoOp) {
-                        o->unk_78 = 0;
+                        o->vars.raw.unk_78 = 0;
                         o->unk_28 = 0;
-                        o->unk_30 = 0;
-                        if (o->unk_50 != 0) {
+                        o->vars.raw.unk_30 = 0;
+                        if (o->vars.raw.unk_50 != 0) {
                             o->update = Spawner_Update;
                         }
                     }
@@ -2155,45 +2155,45 @@ s32 Hercules_ScanContacts(Object *obj) {
                 Audio_PlaySfxAt(sfx, 0, 4000.0f, obj->worldPos, 0);
                 obj->cooldown = 9;
             }
-            if (obj->unk_40 == 9) {
-                obj->unk_40 = 7;
+            if (obj->vars.raw.unk_40 == 9) {
+                obj->vars.raw.unk_40 = 7;
             }
         }
-        if (obj->unk_7C != 0) {
+        if (obj->vars.raw.unk_7C != 0) {
             /* guarding: chip damage only */
             obj->unk_28 = 0;
-            obj->unk_30 = 0;
+            obj->vars.raw.unk_30 = 0;
             if ((hit & 2) && obj->cooldown == 0) {
-                obj->unk_7C = 0;
+                obj->vars.raw.unk_7C = 0;
                 Obj_TakeDamage(NULL, obj, 10);
-                obj->unk_7C = 1;
+                obj->vars.raw.unk_7C = 1;
                 Spark_Create(obj->worldPos[0], obj->worldPos[1] + obj->height - 50.0f, obj->worldPos[2]);
                 Audio_PlaySfxAt(guRandom() % 2 + 0x86, 0, 4000.0f, obj->worldPos, 0);
                 obj->cooldown = 6;
             }
-        } else if ((hit & 2) && obj->unk_8C == 0) {
+        } else if ((hit & 2) && obj->vars.raw.unk_8C == 0) {
             if (obj->cooldown == 0) {
                 Audio_PlaySfxAt(guRandom() % 3 + 0x2A, 1, 4000.0f, obj->worldPos, 0);
                 obj->cooldown = 6;
             }
             Hercules_TakeHit(o, obj, health);
         }
-        if (obj->unk_50 != 0) {
+        if (obj->vars.raw.unk_50 != 0) {
             continue;
         }
         if (o->type >= 0x14 && o->type < 0x3A) {
             if (o->type == 0x39) {
                 dist = Obj_Distance(obj, o, 1, 1);
-                if ((dist <= o->unk_54 + 100) & (dist < best)) {
+                if ((dist <= o->vars.raw.unk_54 + 100) & (dist < best)) {
                     if (Obj_FacingEachOther(obj, o, 0x5000)) {
                         best = dist;
                         sel = o;
                     }
                 }
             } else if (o->type == 0x22) {
-                if (o->unk_30 == 0) {
+                if (o->vars.raw.unk_30 == 0) {
                     dist = Obj_Distance(obj, o, 1, 1);
-                    if ((dist <= o->unk_54) & (dist < best)) {
+                    if ((dist <= o->vars.raw.unk_54) & (dist < best)) {
                         if (Obj_InView(obj, o, 0x5000, 0)) {
                             best = dist;
                             sel = o;
@@ -2206,7 +2206,7 @@ s32 Hercules_ScanContacts(Object *obj) {
                 } else {
                     dist = Obj_Distance(obj, o, 1, 1);
                 }
-                if ((dist <= o->unk_54) & (dist < best)) {
+                if ((dist <= o->vars.raw.unk_54) & (dist < best)) {
                     if (Obj_InView(obj, o, 0x5000, 0)) {
                         best = dist;
                         sel = o;
@@ -2214,17 +2214,17 @@ s32 Hercules_ScanContacts(Object *obj) {
                 }
             }
         } else if (o->type == 0x48 || o->type == 3) {
-            if (o->unk_40 > 0 && o->unk_50 > 0) {
+            if (o->vars.raw.unk_40 > 0 && o->vars.raw.unk_50 > 0) {
                 dist = Vec3_Distance(obj->worldPos, o->worldPos);
-                if ((dist <= o->unk_50) & (dist <= best)) {
-                    if (o->unk_4C.w != 0 || Obj_InView(obj, o, 0x5000, 0)) {
+                if ((dist <= o->vars.raw.unk_50) & (dist <= best)) {
+                    if (o->vars.raw.unk_4C.w != 0 || Obj_InView(obj, o, 0x5000, 0)) {
                         best = dist;
                         sel = o;
                     }
                 }
             } else if (o == (Object *)gForestKeyhole || o == (Object *)gForestLever) {
                 dist = Obj_Distance(obj, o, 1, 1);
-                if ((dist <= o->unk_54) & (dist <= best)) {
+                if ((dist <= o->vars.raw.unk_54) & (dist <= best)) {
                     if (Obj_InView(obj, o, 0x5000, 0)) {
                         best = dist;
                         sel = o;
@@ -2234,38 +2234,38 @@ s32 Hercules_ScanContacts(Object *obj) {
         }
     }
 
-    if (obj->unk_50 != 0) {
-        sel = (Object *)obj->unk_4C.w;
+    if (obj->vars.raw.unk_50 != 0) {
+        sel = (Object *)obj->vars.raw.unk_4C.w;
     }
-    obj->unk_34 = -1;
+    obj->vars.raw.unk_34 = -1;
     if (sel == NULL) {
         return 0;
     }
     switch (sel->type) {
         case 0x18:
             if (sel->update == func_8004F9DC) {
-                obj->unk_34 = 0x10;
+                obj->vars.raw.unk_34 = 0x10;
                 break;
             }
             /* fallthrough */
         case 0x15:
         case 0x19:
         case 0x1B:
-            if (sel->unk_58 == -5) {
-                if (obj->unk_50 != 0) {
-                    obj->unk_34 = 0x14;
+            if (sel->vars.raw.unk_58 == -5) {
+                if (obj->vars.raw.unk_50 != 0) {
+                    obj->vars.raw.unk_34 = 0x14;
                 } else {
-                    obj->unk_34 = 0xF;
+                    obj->vars.raw.unk_34 = 0xF;
                 }
             }
             break;
         case 0x1E:
-            if (sel->unk_60 == -5) {
-                if (obj->unk_50 != 0) {
-                    obj->unk_34 = 0x14;
+            if (sel->vars.raw.unk_60 == -5) {
+                if (obj->vars.raw.unk_50 != 0) {
+                    obj->vars.raw.unk_34 = 0x14;
                     break;
                 }
-                obj->unk_34 = 0xF;
+                obj->vars.raw.unk_34 = 0xF;
                 if (gCurrentArea == 0 && gTriggers[gTrigChironDummyGrab].done == 0 && gTriggers[gTrigChironPoint8].done == 0) {
                     gTriggers[gTrigChironDummyGrab].activated = 1;
                 }
@@ -2273,7 +2273,7 @@ s32 Hercules_ScanContacts(Object *obj) {
             break;
         case 0x16:
             if (sel->anim == 0xB1 || sel->anim == 0xA9) {
-                obj->unk_34 = 0x10;
+                obj->vars.raw.unk_34 = 0x10;
             }
             break;
         case 0x27:
@@ -2292,65 +2292,65 @@ s32 Hercules_ScanContacts(Object *obj) {
         case 0x35:
         case 0x36:
         case 0x37:
-            obj->unk_34 = 0x10;
+            obj->vars.raw.unk_34 = 0x10;
             break;
         case 0x20:
-            if (obj->unk_50 != 0) {
-                obj->unk_34 = 0x14;
-                if (gCurrentArea == 0 && sel->unk_3C == -1 && gTriggers[gTrigChironLift].activated == 0 &&
+            if (obj->vars.raw.unk_50 != 0) {
+                obj->vars.raw.unk_34 = 0x14;
+                if (gCurrentArea == 0 && sel->vars.raw.unk_3C == -1 && gTriggers[gTrigChironLift].activated == 0 &&
                     gDialogVars.chironStep == 1) {
                     gTriggers[gTrigChironLift].activated = gDialogVars.chironStep;
                 }
                 break;
             }
             if (gCurrentArea == 0) {
-                if (sel->unk_3C == -99) {
+                if (sel->vars.raw.unk_3C == -99) {
                     if (gTriggers[gTrigChironGrab].activated == 0) {
                         gTriggers[gTrigChironGrab].activated = 1;
                     }
-                } else if (sel->unk_3C == -1) {
+                } else if (sel->vars.raw.unk_3C == -1) {
                     if (gTriggers[gTrigChironSmallRock].activated == 0) {
                         gTriggers[gTrigChironSmallRock].activated = 1;
                     }
                 }
             }
 #if defined(VERSION_PAL)
-            if (sel->unk_30 < 3) {
-                if (gThrownObject == NULL || gThrownObject->type != 0x20 || gThrownObject->unk_30 >= 3) {
-                    obj->unk_34 = 0xF;
+            if (sel->vars.raw.unk_30 < 3) {
+                if (gThrownObject == NULL || gThrownObject->type != 0x20 || gThrownObject->vars.raw.unk_30 >= 3) {
+                    obj->vars.raw.unk_34 = 0xF;
                 }
-            } else if (sel->unk_30 != 7 || gThrownObject == NULL || gThrownObject->type != 0x20 ||
-                       gThrownObject->unk_30 != sel->unk_30) {
-                obj->unk_34 = 0xF;
+            } else if (sel->vars.raw.unk_30 != 7 || gThrownObject == NULL || gThrownObject->type != 0x20 ||
+                       gThrownObject->vars.raw.unk_30 != sel->vars.raw.unk_30) {
+                obj->vars.raw.unk_34 = 0xF;
             }
 #else
-            if (sel->unk_30 < 3) {
-                if (gBreakableActors[8 + sel->unk_30]->draw == Obj_NoOp) {
-                    obj->unk_34 = 0xF;
+            if (sel->vars.raw.unk_30 < 3) {
+                if (gBreakableActors[8 + sel->vars.raw.unk_30]->draw == Obj_NoOp) {
+                    obj->vars.raw.unk_34 = 0xF;
                 }
-            } else if (sel->unk_30 != 7 || gBreakableActors[7]->draw == Obj_NoOp) {
-                obj->unk_34 = 0xF;
+            } else if (sel->vars.raw.unk_30 != 7 || gBreakableActors[7]->draw == Obj_NoOp) {
+                obj->vars.raw.unk_34 = 0xF;
             }
 #endif
             break;
         case 0x22:
-            obj->unk_34 = 0x11;
+            obj->vars.raw.unk_34 = 0x11;
             if (gCurrentArea == 0 && gTriggers[gTrigChironLadder].activated == 0) {
                 gTriggers[gTrigChironLadder].activated = 1;
             }
             break;
         case 0x23:
-            obj->unk_34 = 0x12;
+            obj->vars.raw.unk_34 = 0x12;
             if (gCurrentArea == 0 && gTriggers[gTrigChironKick].activated == 0) {
                 gTriggers[gTrigChironKick].activated = 1;
             }
             break;
         case 0x39:
-            obj->unk_34 = 0x15;
+            obj->vars.raw.unk_34 = 0x15;
             break;
         case 0x3:
         case 0x48:
-            obj->unk_34 = 0x15;
+            obj->vars.raw.unk_34 = 0x15;
             D_801460CC = sel;
             break;
     }
@@ -2377,16 +2377,16 @@ void func_80070424(Object *obj) {
         if (guRandom() & 1) {
             obj->draw = Obj_NoOp;
             obj->update = Obj_NoOp;
-            actor = ModelActor_Create(obj->unk_30 * 2 + 0x41, obj->worldPos[0], obj->worldPos[1], obj->worldPos[2]);
+            actor = ModelActor_Create(obj->vars.raw.unk_30 * 2 + 0x41, obj->worldPos[0], obj->worldPos[1], obj->worldPos[2]);
             actor->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
             actor->rotY = obj->rotY;
             actor->rotZ = obj->rotZ;
             actor->rotX = obj->rotX;
-            ModelActor_RestartAnim(actor, obj->unk_30 + 3, 0x100);
+            ModelActor_RestartAnim(actor, obj->vars.raw.unk_30 + 3, 0x100);
             actor->draw = ModelActor_Draw;
             actor->alpha = 0xFF;
             actor->update = func_8000E438;
-            actor->unk_2C = 0;
+            actor->vars.raw.unk_2C = 0;
             obj->destroy(obj);
         } else {
             Obj_StartFadeOut(obj, 30, 10);
@@ -2411,7 +2411,7 @@ void func_8007059C(Object *obj) {
         piece->worldPos[1] = gCamera->worldPos[1] + RandRange(10, 2300);
         piece->worldPos[2] = obj->worldPos[2] + RandRange(-900, 900);
         piece->priority = 2;
-        piece->unk_30 = 1;
+        piece->vars.raw.unk_30 = 1;
         piece->alpha = 0xFF;
         piece->update = func_80070424;
         piece->floorY = piece->worldPos[1];
@@ -2430,7 +2430,7 @@ void func_8007059C(Object *obj) {
         piece->worldPos[2] = obj->worldPos[2] + RandRange(-900, 900);
         piece->priority = 2;
         piece->update = func_80070424;
-        piece->unk_30 = 0;
+        piece->vars.raw.unk_30 = 0;
         piece->alpha = 0xFF;
         piece->floorY = piece->worldPos[1];
         piece->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
@@ -2455,19 +2455,19 @@ void Hercules_Spells(Object *obj) {
     Object *o;
     s32 i;
 
-    if (obj->unk_8C != 0) {
-        obj->unk_8C--;
+    if (obj->vars.raw.unk_8C != 0) {
+        obj->vars.raw.unk_8C--;
         if (D_800B6AE8 == 0) {
             return;
         }
         for (o = gObjPoolStart; o < gObjPoolEnd; o++) {
             if (IN_RANGE(o->type, 0xE, 0x1F)) {
-                if (o->health > 0 && (o->unk_4C.w & 0xFFFF) < 2 && o->spellHit == 0 &&
+                if (o->health > 0 && (o->vars.raw.unk_4C.w & 0xFFFF) < 2 && o->spellHit == 0 &&
                     Obj_Distance(o, obj, 0, 1) < sMagicRange) {
                     switch (o->type) {
                         case 0x15:
                             o->spellHit = 1;
-                            o->unk_30 = D_800B6AF0;
+                            o->vars.raw.unk_30 = D_800B6AF0;
                             if (D_800B6AEC == 0) {
                                 Minotaur_Collide(o, NULL, NULL, 0, sMagicDamage, 35, 0, 1);
                             } else {
@@ -2476,7 +2476,7 @@ void Hercules_Spells(Object *obj) {
                             break;
                         case 0x16:
                             o->spellHit = 1;
-                            o->unk_30 = D_800B6AF0;
+                            o->vars.raw.unk_30 = D_800B6AF0;
                             if (D_800B6AEC == 0) {
                                 Cyclops_Collide(o, NULL, NULL, 0, sMagicDamage, 35, 0, 1, 1);
                             } else {
@@ -2491,7 +2491,7 @@ void Hercules_Spells(Object *obj) {
                             break;
                         case 0x19:
                             o->spellHit = 1;
-                            o->unk_30 = D_800B6AF0;
+                            o->vars.raw.unk_30 = D_800B6AF0;
                             if (D_800B6AEC == 0) {
                                 Thief_Contact(o, NULL, NULL, 0, sMagicDamage, 35, 0, 1, 1);
                             } else {
@@ -2500,9 +2500,9 @@ void Hercules_Spells(Object *obj) {
                             break;
                         case 0xF:
                             o->spellHit = 1;
-                            o->unk_30 = D_800B6AF0;
+                            o->vars.raw.unk_30 = D_800B6AF0;
                             if (D_800B6AEC == 0) {
-                                o->unk_58 = sMagicDuration;
+                                o->vars.raw.unk_58 = sMagicDuration;
                                 Quadruped_Contact(o, NULL, NULL, 0, sMagicDamage, 35, 0, 1);
                             } else {
                                 Actor_SpellHit(o, sMagicDamage);
@@ -2514,7 +2514,7 @@ void Hercules_Spells(Object *obj) {
                             break;
                         case 0x1B:
                             o->spellHit = 1;
-                            o->unk_30 = D_800B6AF0;
+                            o->vars.raw.unk_30 = D_800B6AF0;
                             if (D_800B6AEC == 0) {
                                 Satyr_Collide(o, NULL, NULL, 0, sMagicDamage, 35, 0, 1, 1);
                             } else {
@@ -2523,7 +2523,7 @@ void Hercules_Spells(Object *obj) {
                             break;
                         case 0x10:
                             o->spellHit = 1;
-                            o->unk_30 = D_800B6AF0;
+                            o->vars.raw.unk_30 = D_800B6AF0;
                             if (D_800B6AEC == 0) {
                                 Witch_Contact(o, NULL, NULL, 0, sMagicDamage, 35, 0, 1);
                             } else {
@@ -2532,7 +2532,7 @@ void Hercules_Spells(Object *obj) {
                             break;
                         case 0x11:
                             o->spellHit = 1;
-                            o->unk_30 = D_800B6AF0;
+                            o->vars.raw.unk_30 = D_800B6AF0;
                             if (D_800B6AEC != 0) {
                                 Actor_SpellHit(o, sMagicDamage);
                             } else {
@@ -2541,7 +2541,7 @@ void Hercules_Spells(Object *obj) {
                             break;
                         case 0x40:
                             o->spellHit = 1;
-                            o->unk_88 = D_800B6AF0;
+                            o->vars.raw.unk_88 = D_800B6AF0;
                             if (D_800B6AEC != 0) {
                                 Breakable_SpellHit(o, sMagicDamage);
                             } else {
@@ -2570,7 +2570,7 @@ void Hercules_Spells(Object *obj) {
             sMagicEffect(obj);
         }
         sMagicEffect = NULL;
-        obj->unk_8C = sMagicDuration;
+        obj->vars.raw.unk_8C = sMagicDuration;
         if (D_800B6AE8 != 0) {
             return;
         }
@@ -2579,7 +2579,7 @@ void Hercules_Spells(Object *obj) {
             switch (o->type) {
                 case 0x15:
                     o->spellHit = 1;
-                    o->unk_30 = D_800B6AF0;
+                    o->vars.raw.unk_30 = D_800B6AF0;
                     if (D_800B6AEC == 0) {
                         Minotaur_Collide(o, NULL, NULL, 0, sMagicDamage, 35, 0, 1);
                     } else {
@@ -2587,7 +2587,7 @@ void Hercules_Spells(Object *obj) {
                     }
                     break;
                 case 0x16:
-                    o->unk_30 = D_800B6AF0;
+                    o->vars.raw.unk_30 = D_800B6AF0;
                     if (D_800B6AEC == 0) {
                         Cyclops_Collide(o, NULL, NULL, 0, sMagicDamage, 35, 0, 1, 1);
                     } else {
@@ -2595,13 +2595,13 @@ void Hercules_Spells(Object *obj) {
                     }
                     break;
                 case 0x18:
-                    o->unk_30 = D_800B6AF0;
+                    o->vars.raw.unk_30 = D_800B6AF0;
                     if (o->update != func_8004F9DC) {
                         func_8005075C(o, sMagicDamage, D_800B6AEC, D_800B6AF0);
                     }
                     break;
                 case 0x19:
-                    o->unk_30 = D_800B6AF0;
+                    o->vars.raw.unk_30 = D_800B6AF0;
                     if (D_800B6AEC == 0) {
                         Thief_Contact(o, NULL, NULL, 0, sMagicDamage, 35, 0, 1, 1);
                     } else {
@@ -2609,9 +2609,9 @@ void Hercules_Spells(Object *obj) {
                     }
                     break;
                 case 0xF:
-                    o->unk_30 = D_800B6AF0;
+                    o->vars.raw.unk_30 = D_800B6AF0;
                     if (D_800B6AEC == 0) {
-                        o->unk_58 = sMagicDuration;
+                        o->vars.raw.unk_58 = sMagicDuration;
                         Quadruped_Contact(o, NULL, NULL, 0, sMagicDamage, 35, 0, 1);
                     } else {
                         Actor_SpellHit(o, sMagicDamage);
@@ -2621,7 +2621,7 @@ void Hercules_Spells(Object *obj) {
                     Dummy_Hit(o, NULL, NULL, 0, sMagicDamage, 35, 0, 1);
                     break;
                 case 0x1B:
-                    o->unk_30 = D_800B6AF0;
+                    o->vars.raw.unk_30 = D_800B6AF0;
                     if (D_800B6AEC == 0) {
                         Satyr_Collide(o, NULL, NULL, 0, sMagicDamage, 35, 0, 1, 1);
                     } else {
@@ -2629,7 +2629,7 @@ void Hercules_Spells(Object *obj) {
                     }
                     break;
                 case 0x10:
-                    o->unk_30 = D_800B6AF0;
+                    o->vars.raw.unk_30 = D_800B6AF0;
                     if (D_800B6AEC == 0) {
                         Witch_Contact(o, NULL, NULL, 0, sMagicDamage, 35, 0, 1);
                     } else {
@@ -2637,7 +2637,7 @@ void Hercules_Spells(Object *obj) {
                     }
                     break;
                 case 0x11:
-                    o->unk_30 = D_800B6AF0;
+                    o->vars.raw.unk_30 = D_800B6AF0;
                     if (D_800B6AEC != 0) {
                         Actor_SpellHit(o, sMagicDamage);
                     } else {
@@ -2645,7 +2645,7 @@ void Hercules_Spells(Object *obj) {
                     }
                     break;
                 case 0x40:
-                    o->unk_88 = D_800B6AF0;
+                    o->vars.raw.unk_88 = D_800B6AF0;
                     if (D_800B6AEC != 0) {
                         Breakable_SpellHit(o, sMagicDamage);
                     } else {
@@ -2656,8 +2656,8 @@ void Hercules_Spells(Object *obj) {
         }
         return;
     }
-    if (Obj_TickTimer(obj) && obj->unk_38 == 0 && (obj->unk_48 == 0 || obj->unk_48 == -3 || obj->unk_48 == -4) &&
-        obj->unk_4C.w == 0 && obj->unk_3C != 0 && obj->anim != 0x171) {
+    if (Obj_TickTimer(obj) && obj->vars.raw.unk_38 == 0 && (obj->vars.raw.unk_48 == 0 || obj->vars.raw.unk_48 == -3 || obj->vars.raw.unk_48 == -4) &&
+        obj->vars.raw.unk_4C.w == 0 && obj->vars.raw.unk_3C != 0 && obj->anim != 0x171) {
         if (gContPressed[0] & 8) {
             if (gItems[60].count > 0) {
                 D_801460D4 = 8;
@@ -2672,10 +2672,10 @@ void Hercules_Spells(Object *obj) {
                 sMagicStarted = 0;
                 sMagicEffect = (void (*)(Object *))FireSpell_Create;
                 ModelActor_SetAnim(obj, 0x16E, 0xC4);
-                obj->unk_40 = 7;
+                obj->vars.raw.unk_40 = 7;
                 obj->timer = 300;
                 if (gSkyObject != NULL) {
-                    gSkyObject->unk_90 = 2;
+                    gSkyObject->vars.raw.unk_90 = 2;
                 }
                 Audio_PlaySfxAt(0x90, 1, 6000.0f, obj->worldPos, 0);
                 D_800B53F8 = 1;
@@ -2698,10 +2698,10 @@ void Hercules_Spells(Object *obj) {
                 sMagicStarted = 0;
                 sMagicEffect = (void (*)(Object *))IceSpell_Create;
                 ModelActor_SetAnim(obj, 0x16F, 0xC4);
-                obj->unk_40 = 7;
+                obj->vars.raw.unk_40 = 7;
                 obj->timer = 300;
                 if (gSkyObject != NULL) {
-                    gSkyObject->unk_90 = 1;
+                    gSkyObject->vars.raw.unk_90 = 1;
                 }
                 Audio_PlaySfxAt(0x8F, 1, 6000.0f, obj->worldPos, 0);
                 D_800B53F8 = 1;
@@ -2724,10 +2724,10 @@ void Hercules_Spells(Object *obj) {
                 sMagicStarted = 0;
                 sMagicEffect = func_8007059C;
                 ModelActor_SetAnim(obj, 0x16C, 0xC4);
-                obj->unk_40 = 7;
+                obj->vars.raw.unk_40 = 7;
                 obj->timer = 300;
                 if (gSkyObject != NULL) {
-                    gSkyObject->unk_90 = 1;
+                    gSkyObject->vars.raw.unk_90 = 1;
                 }
                 Audio_PlaySfxAt(0x90, 1, 6000.0f, obj->worldPos, 0);
                 D_800B53F8 = 1;
@@ -2750,10 +2750,10 @@ void Hercules_Spells(Object *obj) {
                 sMagicStarted = 0;
                 sMagicEffect = (void (*)(Object *))LightningSpell_Create;
                 ModelActor_SetAnim(obj, 0x16D, 0xC4);
-                obj->unk_40 = 7;
+                obj->vars.raw.unk_40 = 7;
                 obj->timer = 300;
                 if (gSkyObject != NULL) {
-                    gSkyObject->unk_90 = 3;
+                    gSkyObject->vars.raw.unk_90 = 3;
                 }
                 D_800B53F8 = 1;
                 D_800B5050 = *(Vec3f *)gPlayer->worldPos;
@@ -2764,7 +2764,7 @@ void Hercules_Spells(Object *obj) {
         }
     }
     if (gSkyObject != NULL) {
-        gSkyObject->unk_90 = 0;
+        gSkyObject->vars.raw.unk_90 = 0;
     }
 }
 
@@ -2778,25 +2778,25 @@ void Hercules_Spells(Object *obj) {
 s32 Hercules_TakeHit(Object *attacker, Object *obj, s32 health) {
     s32 ret;
 
-    if (obj->unk_38 != 0) {
+    if (obj->vars.raw.unk_38 != 0) {
         Actor_Release(obj);
     }
     ret = 1;
-    if (obj->unk_84 == 0) {
-        if (obj->unk_4C.w != 0) {
+    if (obj->vars.raw.unk_84 == 0) {
+        if (obj->vars.raw.unk_4C.w != 0) {
             Obj_PutDown(obj, 1);
         }
-        if (obj->unk_68 >= 200) {
+        if (obj->vars.raw.unk_68 >= 200) {
             if (Obj_InView(obj, attacker, 0x8000, 0) ? !Obj_CanMoveBack(obj) : Obj_CanMoveForward(obj)) {
                 ModelActor_SetAnim(obj, 0x13E, 0x100);
             } else {
                 ModelActor_SetAnim(obj, 0x13F, 0x100);
             }
             ret = 1;
-            obj->unk_68 = 0;
-            obj->unk_84 = 1;
+            obj->vars.raw.unk_68 = 0;
+            obj->vars.raw.unk_84 = 1;
         } else {
-            obj->unk_68 += health - obj->health;
+            obj->vars.raw.unk_68 += health - obj->health;
             if (guRandom() & 1) {
                 ModelActor_SetAnim(obj, 0x14A, 0x100);
             } else {
@@ -2804,7 +2804,7 @@ s32 Hercules_TakeHit(Object *attacker, Object *obj, s32 health) {
             }
             ret = 0;
         }
-        obj->unk_40 = 7;
+        obj->vars.raw.unk_40 = 7;
     }
     return ret;
 }
@@ -2815,9 +2815,9 @@ INCLUDE_ASM("src/game/player/hercules", Hercules_TakeHit);
 /* Update with the controls locked: unless lifting, holding a grabbed object or climbing, plays
  * animation 0x156 (not in water), stays on the floor and updates the triggers. */
 void Hercules_LockedUpdate(Object *obj) {
-    if (obj->unk_50 == 0 && obj->unk_4C.w == 0 && obj->unk_48 != -1) {
+    if (obj->vars.raw.unk_50 == 0 && obj->vars.raw.unk_4C.w == 0 && obj->vars.raw.unk_48 != -1) {
         ModelActor_AnimLoop(obj);
-        if (obj->unk_48 != -2) {
+        if (obj->vars.raw.unk_48 != -2) {
             ModelActor_SetAnim(obj, 0x156, 0x100);
         }
         gFloorY = obj->floorY;
@@ -2840,22 +2840,22 @@ void Hercules_WalkPath(Object *obj) {
     s32 skip;
 
     Obj_SavePos(obj);
-    if (obj->unk_4C.w != 0) {
+    if (obj->vars.raw.unk_4C.w != 0) {
         Obj_PutDown(obj, 1);
     }
-    dx = obj->worldPos[0] - gHerculesPaths[obj->unk_60].pts[obj->unk_5C].x;
-    dz = obj->worldPos[2] - gHerculesPaths[obj->unk_60].pts[obj->unk_5C].z;
+    dx = obj->worldPos[0] - gHerculesPaths[obj->vars.raw.unk_60].pts[obj->vars.raw.unk_5C].x;
+    dz = obj->worldPos[2] - gHerculesPaths[obj->vars.raw.unk_60].pts[obj->vars.raw.unk_5C].z;
     if (sqrtf(dx * dx + dz * dz) < 100.0f) {
-        obj->unk_5C++;
+        obj->vars.raw.unk_5C++;
         demo = gDemoPlaying;
         skip = demo != 0;
-        if (obj->unk_5C >= gHerculesPaths[obj->unk_60].count - skip) {
+        if (obj->vars.raw.unk_5C >= gHerculesPaths[obj->vars.raw.unk_60].count - skip) {
             if (demo != 0) {
                 gDemoEnded = 1;
             } else {
                 obj->update = Hercules_Update;
                 gSectorCamera = NULL;
-                obj->unk_5C = 0;
+                obj->vars.raw.unk_5C = 0;
                 gCamera->unk_28 = -1;
                 Camera_SetMode(gCamera, 2, 0);
             }
@@ -2994,8 +2994,8 @@ void Hercules_InitPaths(Object *obj) {
             gHerculesPaths[0].pts[6] = D_800061D0;
             gHerculesPaths[0].pts[7] = D_800061DC;
             gHerculesPaths[0].pts[8] = D_800061E8;
-            obj->unk_5C = 0;
-            obj->unk_60 = 0;
+            obj->vars.raw.unk_5C = 0;
+            obj->vars.raw.unk_60 = 0;
             obj->update = Hercules_WalkPath;
             break;
     }

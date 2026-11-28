@@ -162,7 +162,7 @@ void Camera_UpdateFollow(Object *cam) {
 
     speed = Vec3_Distance(gPlayer->prevPos, gPlayer->worldPos);
     Obj_SavePos(cam);
-    if (60 / gDeltaFrames * 2 < gZHeldFrames && !gDemoPlaying && !cam->unk_58) {
+    if (60 / gDeltaFrames * 2 < gZHeldFrames && !gDemoPlaying && !cam->vars.raw.unk_58) {
         Camera_SetMode(gCamera, 9, 0);
     }
     if (gContHeld[0] & 0x4000) {
@@ -223,7 +223,7 @@ void Camera_UpdateFollow(Object *cam) {
         case 5:
             angle = WrapAngleS16(cam->rotY - gPlayer->rotY);
             diff = ABS(angle);
-            if (gPlayer->unk_48 != 1 && (gPlayer->unk_40 == 0 || gPlayer->unk_40 == 8) &&
+            if (gPlayer->vars.raw.unk_48 != 1 && (gPlayer->vars.raw.unk_40 == 0 || gPlayer->vars.raw.unk_40 == 8) &&
                 !gDialogActive && !gFadeState && (gContHeld[0] & 0x2000) && !gDemoPlaying &&
                 !(D_800BDA0C == 8 || D_800BDA0C == 9)) {
                 if (!D_800B53F8) {
@@ -240,99 +240,99 @@ void Camera_UpdateFollow(Object *cam) {
                 }
                 if (D_800B5068) {
                     D_800B5068 = 1;
-                    if (cam->unk_2C != 0) {
-                        target = (Object *)cam->unk_2C;
+                    if (cam->vars.raw.unk_2C != 0) {
+                        target = (Object *)cam->vars.raw.unk_2C;
                     } else {
                         fatal_error("Unknown camera target obj99\n");
                     }
-                    cam->unk_68 = func_8002C4B4(gCamera->worldPos, target, sCameraClearPos);
+                    cam->vars.raw.unk_68 = func_8002C4B4(gCamera->worldPos, target, sCameraClearPos);
                     Camera_SetMode(gCamera, 11, 0);
                     D_800B5050 = *(Vec3f *)gPlayer->worldPos;
                 }
                 return;
             }
-            if (cam->unk_60 < diff || speed < sCameraTurnMinSpeed) {
+            if (cam->vars.raw.unk_60 < diff || speed < sCameraTurnMinSpeed) {
                 if (D_800BC9E4 > sCameraTurnIdleFrames && !D_800B53F8) {
                     D_800B53FC = 1;
-                    cam->unk_48 = gCameraModes[cam->unk_28].turnRate;
+                    cam->vars.raw.unk_48 = gCameraModes[cam->unk_28].turnRate;
                 } else {
                     D_800B53FC = 0;
-                    cam->unk_48 = 0;
+                    cam->vars.raw.unk_48 = 0;
                 }
             } else if (!D_800B53F8) {
                 D_800B53FC = 0;
                 D_800BC9E4 = 0;
-                cam->unk_48 = gCameraModes[cam->unk_28].turnRate;
+                cam->vars.raw.unk_48 = gCameraModes[cam->unk_28].turnRate;
             }
             break;
         case 6:
             angle = WrapAngleS16(cam->rotY - gPlayer->rotY);
             diff = ABS(angle);
-            if (cam->unk_60 < diff || speed < sCameraTurnMinSpeed || D_800B53F8) {
+            if (cam->vars.raw.unk_60 < diff || speed < sCameraTurnMinSpeed || D_800B53F8) {
                 D_800B53FC = 0;
-                cam->unk_48 = 0;
+                cam->vars.raw.unk_48 = 0;
             } else {
-                cam->unk_48 = gCameraModes[cam->unk_28].turnRate;
+                cam->vars.raw.unk_48 = gCameraModes[cam->unk_28].turnRate;
             }
             break;
         case 1:
             /* diff is not set on this path */
-            if ((cam->unk_60 < diff && speed >= 6) || D_800B53F8) {
+            if ((cam->vars.raw.unk_60 < diff && speed >= 6) || D_800B53F8) {
                 D_800B53FC = 0;
-                cam->unk_48 = 0;
+                cam->vars.raw.unk_48 = 0;
             } else {
-                cam->unk_48 = gCameraModes[cam->unk_28].turnRate;
+                cam->vars.raw.unk_48 = gCameraModes[cam->unk_28].turnRate;
             }
             break;
         default:
-            cam->unk_48 = 0x8000;
+            cam->vars.raw.unk_48 = 0x8000;
             break;
     }
 
-    if (cam->unk_2C != 0) {
-        target = (Object *)cam->unk_2C;
-        aim[0] = target->worldPos[0] + cam->unk_30;
-        aim[1] = target->worldPos[1] + cam->unk_34;
-        aim[2] = target->worldPos[2] + cam->unk_38;
-        pitch = cam->unk_40;
-        yaw = (cam->unk_44 + target->rotY) & 0xFFFF;
+    if (cam->vars.raw.unk_2C != 0) {
+        target = (Object *)cam->vars.raw.unk_2C;
+        aim[0] = target->worldPos[0] + cam->vars.raw.unk_30;
+        aim[1] = target->worldPos[1] + cam->vars.raw.unk_34;
+        aim[2] = target->worldPos[2] + cam->vars.raw.unk_38;
+        pitch = cam->vars.raw.unk_40;
+        yaw = (cam->vars.raw.unk_44 + target->rotY) & 0xFFFF;
         if (target == gPlayer) {
-            if (cam->unk_28 == 2 && cam->unk_60 < diff) {
+            if (cam->unk_28 == 2 && cam->vars.raw.unk_60 < diff) {
                 if (speed > 60) {
-                    cam->unk_5C = D_80145FC0 + (D_80145FC0 >> 2);
+                    cam->vars.raw.unk_5C = D_80145FC0 + (D_80145FC0 >> 2);
                 } else if (speed > 30) {
-                    cam->unk_5C = D_80145FC4 + (D_80145FC4 >> 2);
+                    cam->vars.raw.unk_5C = D_80145FC4 + (D_80145FC4 >> 2);
                 } else if (speed > 5) {
-                    cam->unk_5C = D_80145FC8 + (D_80145FC8 >> 2);
+                    cam->vars.raw.unk_5C = D_80145FC8 + (D_80145FC8 >> 2);
                 } else {
-                    cam->unk_5C = D_80145FCC + (D_80145FCC >> 2);
+                    cam->vars.raw.unk_5C = D_80145FCC + (D_80145FCC >> 2);
                 }
             } else if (speed > 60) {
-                cam->unk_5C = D_80145FCC;
+                cam->vars.raw.unk_5C = D_80145FCC;
             } else if (speed > 30) {
-                cam->unk_5C = D_80145FC8;
+                cam->vars.raw.unk_5C = D_80145FC8;
             } else if (speed > 5) {
-                cam->unk_5C = D_80145FC4;
+                cam->vars.raw.unk_5C = D_80145FC4;
             } else {
-                cam->unk_5C = D_80145FC0;
+                cam->vars.raw.unk_5C = D_80145FC0;
             }
         } else {
-            cam->unk_5C = D_80145FC0;
+            cam->vars.raw.unk_5C = D_80145FC0;
         }
     } else {
         fatal_error("Unknown camera target object!\n");
     }
     if (!D_800B53F8) {
         if (cam->unk_28 == 13) {
-            cam->unk_3C += (cam->unk_5C - cam->unk_3C) >> 1;
+            cam->vars.raw.unk_3C += (cam->vars.raw.unk_5C - cam->vars.raw.unk_3C) >> 1;
         } else {
-            cam->unk_3C += (cam->unk_5C - cam->unk_3C) >> 4;
+            cam->vars.raw.unk_3C += (cam->vars.raw.unk_5C - cam->vars.raw.unk_3C) >> 4;
         }
     }
     ofs[0] = 0.0f;
     ofs[1] = 0.0f;
-    ofs[2] = cam->unk_3C;
-    if (cam->unk_58 || D_800BDD50) {
+    ofs[2] = cam->vars.raw.unk_3C;
+    if (cam->vars.raw.unk_58 || D_800BDD50) {
         mtxf_rotate_y(m.m, yaw * 3.1415927f / 32768.0f);
         mtxf_rotate_x(rx.m, -pitch * 3.1415927f / 32768.0f);
         mtxf_premul(m.m, rx.m);
@@ -343,11 +343,11 @@ void Camera_UpdateFollow(Object *cam) {
         dir[1] += aim[1];
         dir[2] += aim[2];
     } else {
-        dir[0] = cam->unk_4C.w;
-        dir[1] = cam->unk_50;
-        dir[2] = cam->unk_54;
+        dir[0] = cam->vars.raw.unk_4C.w;
+        dir[1] = cam->vars.raw.unk_50;
+        dir[2] = cam->vars.raw.unk_54;
     }
-    tYaw = cam->unk_48 / 32768.0f;
+    tYaw = cam->vars.raw.unk_48 / 32768.0f;
     tPitch = gCameraModes[cam->unk_28].turnRate / 32768.0f;
     dist = sqrtf(dir[0] * dir[0] + dir[2] * dir[2]);
     dirPitch = atan2s(dir[1], dist);
@@ -355,10 +355,10 @@ void Camera_UpdateFollow(Object *cam) {
     if (cam->unk_28 == 9) {
         yaw = dirYaw;
     }
-    if (cam->unk_58 || D_800BDD50) {
+    if (cam->vars.raw.unk_58 || D_800BDD50) {
         dirYaw = yaw;
         dirPitch = pitch;
-        cam->unk_58 = 0;
+        cam->vars.raw.unk_58 = 0;
         D_800BDD50 = 0;
     }
     if (D_800B53F8) {
@@ -391,9 +391,9 @@ void Camera_UpdateFollow(Object *cam) {
     cam->rotX = atan2s(-out[1], dist);
     cam->rotZ = 0;
     Camera_SetViewRotation(cam);
-    cam->unk_4C.w = out[0];
-    cam->unk_50 = out[1];
-    cam->unk_54 = out[2];
+    cam->vars.raw.unk_4C.w = out[0];
+    cam->vars.raw.unk_50 = out[1];
+    cam->vars.raw.unk_54 = out[2];
 }
 #else
 INCLUDE_ASM("src/game/gfx/camera", Camera_UpdateFollow);
@@ -560,14 +560,14 @@ void Camera_SetMode(Object *cam, s32 mode, s32 arg2) {
     if (mode == prev) {
         return;
     }
-    if (cam->unk_58 != 0) {
+    if (cam->vars.raw.unk_58 != 0) {
         arg2 = 1;
     }
     sCameraReturnMode = prev;
     if (prev == 7) {
         sCameraReturnMode = 2;
     }
-    cam->unk_64 = cam->unk_28;
+    cam->vars.raw.unk_64 = cam->unk_28;
     cam->unk_28 = mode;
     cam->update = gCameraModes[mode].update;
     if (gPlayer != NULL && mode != 4) {
@@ -589,64 +589,64 @@ void Camera_SetMode(Object *cam, s32 mode, s32 arg2) {
             cam->unk_E4 = gPlayer->worldPos[0];
             cam->unk_E8 = gPlayer->worldPos[1];
             cam->unk_EC = gPlayer->worldPos[2];
-            cam->unk_30 = 1100;
-            cam->unk_2C = 0;
-            cam->unk_34 = 0;
-            cam->unk_38 = 5000;
-            cam->unk_3C = 1000;
-            cam->unk_40 = -0x800;
-            cam->unk_4C.w = 300;
-            cam->unk_50 = 1000;
-            cam->unk_54 = 5000;
+            cam->vars.raw.unk_30 = 1100;
+            cam->vars.raw.unk_2C = 0;
+            cam->vars.raw.unk_34 = 0;
+            cam->vars.raw.unk_38 = 5000;
+            cam->vars.raw.unk_3C = 1000;
+            cam->vars.raw.unk_40 = -0x800;
+            cam->vars.raw.unk_4C.w = 300;
+            cam->vars.raw.unk_50 = 1000;
+            cam->vars.raw.unk_54 = 5000;
             break;
         case 10:
-            if (cam->unk_80 == 0) {
-                cam->unk_80 = (s32)Obj_FindType(13, NULL);
+            if (cam->vars.raw.unk_80 == 0) {
+                cam->vars.raw.unk_80 = (s32)Obj_FindType(13, NULL);
             }
-            cam->unk_78 = gCameraModes[2].aimY;
-            cam->unk_30 = gCameraModes[mode].aimX;
-            cam->unk_34 = gCameraModes[mode].aimY;
-            cam->unk_38 = gCameraModes[mode].aimZ;
-            cam->unk_84 = 1;
+            cam->vars.raw.unk_78 = gCameraModes[2].aimY;
+            cam->vars.raw.unk_30 = gCameraModes[mode].aimX;
+            cam->vars.raw.unk_34 = gCameraModes[mode].aimY;
+            cam->vars.raw.unk_38 = gCameraModes[mode].aimZ;
+            cam->vars.raw.unk_84 = 1;
             break;
         case 11:
         case 19:
             break;
         case 12:
-            cam->unk_2C = (s32)Obj_FindType(13, NULL);
-            cam->unk_80 = (s32)gCamera;
-            cam->unk_78 = gCameraModes[2].aimY;
-            cam->unk_30 = gCameraModes[mode].aimX;
-            cam->unk_34 = gCameraModes[mode].aimY;
-            cam->unk_38 = gCameraModes[mode].aimZ;
+            cam->vars.raw.unk_2C = (s32)Obj_FindType(13, NULL);
+            cam->vars.raw.unk_80 = (s32)gCamera;
+            cam->vars.raw.unk_78 = gCameraModes[2].aimY;
+            cam->vars.raw.unk_30 = gCameraModes[mode].aimX;
+            cam->vars.raw.unk_34 = gCameraModes[mode].aimY;
+            cam->vars.raw.unk_38 = gCameraModes[mode].aimZ;
             break;
         case 18:
-            cam->unk_6C = 0;
-            cam->unk_70 = 0;
-            gCamera->unk_78 = gCameraModes[2].aimY;
-            cam->unk_30 = gCameraModes[mode].aimX;
-            cam->unk_34 = gCameraModes[mode].aimY;
-            cam->unk_38 = gCameraModes[mode].aimZ;
+            cam->vars.raw.unk_6C = 0;
+            cam->vars.raw.unk_70 = 0;
+            gCamera->vars.raw.unk_78 = gCameraModes[2].aimY;
+            cam->vars.raw.unk_30 = gCameraModes[mode].aimX;
+            cam->vars.raw.unk_34 = gCameraModes[mode].aimY;
+            cam->vars.raw.unk_38 = gCameraModes[mode].aimZ;
             break;
         default:
-            cam->unk_84 = 1;
+            cam->vars.raw.unk_84 = 1;
             if (mode == 2) {
-                cam->unk_48 = gCameraModes[cam->unk_28].turnRate;
-                cam->unk_60 = gCameraModes[cam->unk_28].turnAngle;
+                cam->vars.raw.unk_48 = gCameraModes[cam->unk_28].turnRate;
+                cam->vars.raw.unk_60 = gCameraModes[cam->unk_28].turnAngle;
             } else {
-                cam->unk_48 = gCameraModes[mode].turnRate;
-                cam->unk_60 = gCameraModes[mode].turnAngle;
+                cam->vars.raw.unk_48 = gCameraModes[mode].turnRate;
+                cam->vars.raw.unk_60 = gCameraModes[mode].turnAngle;
             }
             if (gCameraModes[mode].targetType >= 0) {
-                cam->unk_2C = (s32)Obj_FindType(13, NULL);
+                cam->vars.raw.unk_2C = (s32)Obj_FindType(13, NULL);
             }
-            cam->unk_30 = gCameraModes[mode].aimX;
-            cam->unk_34 = gCameraModes[mode].aimY;
-            cam->unk_38 = gCameraModes[mode].aimZ;
+            cam->vars.raw.unk_30 = gCameraModes[mode].aimX;
+            cam->vars.raw.unk_34 = gCameraModes[mode].aimY;
+            cam->vars.raw.unk_38 = gCameraModes[mode].aimZ;
             if (arg2 == 1) {
-                cam->unk_3C = gCameraModes[mode].dist[0];
+                cam->vars.raw.unk_3C = gCameraModes[mode].dist[0];
             }
-            cam->unk_58 = arg2;
+            cam->vars.raw.unk_58 = arg2;
             if (sCameraTookControl) {
                 Player_GiveControl(gPlayer);
                 sCameraTookControl = 0;
@@ -659,24 +659,24 @@ void Camera_SetMode(Object *cam, s32 mode, s32 arg2) {
             }
             if (mode == 9) {
                 D_80145FC0 = D_80145FC4 = D_80145FC8 = D_80145FCC = gCameraModes[9].dist[0] - 100;
-                cam->unk_5C = D_80145FCC;
+                cam->vars.raw.unk_5C = D_80145FCC;
             } else {
                 D_80145FC0 = gCameraModes[mode].dist[0];
                 D_80145FC4 = gCameraModes[mode].dist[1];
                 D_80145FC8 = gCameraModes[mode].dist[2];
                 D_80145FCC = gCameraModes[mode].dist[3];
-                cam->unk_5C = gCameraModes[mode].dist[0];
+                cam->vars.raw.unk_5C = gCameraModes[mode].dist[0];
             }
             if (mode == 13) {
-                cam->unk_40 = gCameraModes[13].pitch;
-                if (((Object *)cam->unk_2C)->vid == 48) {
-                    cam->unk_44 = 0xC000;
+                cam->vars.raw.unk_40 = gCameraModes[13].pitch;
+                if (((Object *)cam->vars.raw.unk_2C)->vid == 48) {
+                    cam->vars.raw.unk_44 = 0xC000;
                 } else {
-                    cam->unk_44 = gCameraModes[13].yaw;
+                    cam->vars.raw.unk_44 = gCameraModes[13].yaw;
                 }
             } else {
-                cam->unk_40 = gCameraModes[mode].pitch;
-                cam->unk_44 = gCameraModes[mode].yaw;
+                cam->vars.raw.unk_40 = gCameraModes[mode].pitch;
+                cam->vars.raw.unk_44 = gCameraModes[mode].yaw;
             }
             break;
     }
@@ -687,8 +687,8 @@ INCLUDE_ASM("src/game/gfx/camera", Camera_SetMode);
 
 /* Per-frame function: camera at the object unk_80, looking at a smoothed position of unk_2C. */
 void func_8002BD70(Object *cam) {
-    Object *target = (Object *)cam->unk_2C;
-    Object *eye = (Object *)cam->unk_80;
+    Object *target = (Object *)cam->vars.raw.unk_2C;
+    Object *eye = (Object *)cam->vars.raw.unk_80;
     f32 d[3];
     f32 unused[3];
     f32 dist;
@@ -702,8 +702,8 @@ void func_8002BD70(Object *cam) {
     cam->worldPos[0] = eye->worldPos[0];
     cam->worldPos[1] = eye->worldPos[1];
     cam->worldPos[2] = eye->worldPos[2];
-    if (cam->unk_84) {
-        cam->unk_84 = 0;
+    if (cam->vars.raw.unk_84) {
+        cam->vars.raw.unk_84 = 0;
         sCameraSmoothTarget[0] = target->worldPos[0];
         sCameraSmoothTarget[1] = target->worldPos[1];
         sCameraSmoothTarget[2] = target->worldPos[2];
@@ -712,19 +712,19 @@ void func_8002BD70(Object *cam) {
     sCameraSmoothTarget[1] += (target->worldPos[1] - sCameraSmoothTarget[1]) / 4.0f;
     sCameraSmoothTarget[2] += (target->worldPos[2] - sCameraSmoothTarget[2]) / 4.0f;
     d[0] = sCameraSmoothTarget[0] - cam->worldPos[0];
-    d[1] = sCameraSmoothTarget[1] + cam->unk_78 - cam->worldPos[1];
+    d[1] = sCameraSmoothTarget[1] + cam->vars.raw.unk_78 - cam->worldPos[1];
     d[2] = sCameraSmoothTarget[2] - cam->worldPos[2];
     dist = sqrtf(d[0] * d[0] + d[2] * d[2]);
     cam->rotY = atan2s(d[0], d[2]);
     cam->rotX = atan2s(d[1], dist);
     cam->rotZ = 0;
-    dx = cam->worldPos[0] - sCameraSmoothTarget[0] - cam->unk_30;
-    dy = cam->worldPos[1] - sCameraSmoothTarget[1] - cam->unk_34;
-    dz = cam->worldPos[2] - sCameraSmoothTarget[2] - cam->unk_38;
-    cam->unk_3C = sqrtf(dx * dx + dy * dy + dz * dz + 1.0f);
-    cam->unk_4C.w = dx;
-    cam->unk_50 = dy;
-    cam->unk_54 = dz;
+    dx = cam->worldPos[0] - sCameraSmoothTarget[0] - cam->vars.raw.unk_30;
+    dy = cam->worldPos[1] - sCameraSmoothTarget[1] - cam->vars.raw.unk_34;
+    dz = cam->worldPos[2] - sCameraSmoothTarget[2] - cam->vars.raw.unk_38;
+    cam->vars.raw.unk_3C = sqrtf(dx * dx + dy * dy + dz * dz + 1.0f);
+    cam->vars.raw.unk_4C.w = dx;
+    cam->vars.raw.unk_50 = dy;
+    cam->vars.raw.unk_54 = dz;
     D_800B53F8 = 1;
     D_800B5050 = *(Vec3f *)gPlayer->worldPos;
     Camera_SetViewRotation(cam);
@@ -775,8 +775,8 @@ void func_8002BFF4(Object *cam) {
  * settled. */
 void func_8002C1C8(Object *cam) {
     Object *player = gPlayer;
-    s32 pitchSettled = cam->unk_6C;
-    s32 yawSettled = cam->unk_70;
+    s32 pitchSettled = cam->vars.raw.unk_6C;
+    s32 yawSettled = cam->vars.raw.unk_70;
     f32 d[3];
     f32 unused[3];
     f32 dist;
@@ -788,11 +788,11 @@ void func_8002C1C8(Object *cam) {
         D_800BDB20 = 0;
         gPlayer->alpha = 0xFF;
     }
-    cam->worldPos[2] += (s32)(player->worldPos[2] - cam->unk_7C - cam->worldPos[2]) >> 3;
+    cam->worldPos[2] += (s32)(player->worldPos[2] - cam->vars.raw.unk_7C - cam->worldPos[2]) >> 3;
     cam->worldPos[0] += (s32)(player->worldPos[0] - cam->worldPos[0]) >> 2;
-    cam->worldPos[1] += (s32)(player->worldPos[1] + cam->unk_78 - cam->worldPos[1]) >> 2;
+    cam->worldPos[1] += (s32)(player->worldPos[1] + cam->vars.raw.unk_78 - cam->worldPos[1]) >> 2;
     d[0] = player->worldPos[0] - cam->worldPos[0];
-    d[1] = player->worldPos[1] + cam->unk_78 - cam->worldPos[1];
+    d[1] = player->worldPos[1] + cam->vars.raw.unk_78 - cam->worldPos[1];
     d[2] = player->worldPos[2] - cam->worldPos[2];
     dist = sqrtf(d[0] * d[0] + d[2] * d[2]);
     if (pitchSettled) {
@@ -804,7 +804,7 @@ void func_8002C1C8(Object *cam) {
             angle = -angle;
         }
         if (angle < 12) {
-            cam->unk_6C = 1;
+            cam->vars.raw.unk_6C = 1;
         }
     }
     if (yawSettled) {
@@ -816,17 +816,17 @@ void func_8002C1C8(Object *cam) {
             angle = -angle;
         }
         if (angle < 12) {
-            cam->unk_70 = 1;
+            cam->vars.raw.unk_70 = 1;
         }
     }
     cam->rotZ = 0;
-    dx = cam->worldPos[0] - player->worldPos[0] - cam->unk_30;
-    dy = cam->worldPos[1] - player->worldPos[1] - cam->unk_34;
-    dz = cam->worldPos[2] - player->worldPos[2] - cam->unk_38;
-    cam->unk_3C = sqrtf(dx * dx + dy * dy + dz * dz + 1.0f);
-    cam->unk_4C.w = dx;
-    cam->unk_50 = dy;
-    cam->unk_54 = dz;
+    dx = cam->worldPos[0] - player->worldPos[0] - cam->vars.raw.unk_30;
+    dy = cam->worldPos[1] - player->worldPos[1] - cam->vars.raw.unk_34;
+    dz = cam->worldPos[2] - player->worldPos[2] - cam->vars.raw.unk_38;
+    cam->vars.raw.unk_3C = sqrtf(dx * dx + dy * dy + dz * dz + 1.0f);
+    cam->vars.raw.unk_4C.w = dx;
+    cam->vars.raw.unk_50 = dy;
+    cam->vars.raw.unk_54 = dz;
     D_800B53F8 = 1;
     D_800B5050 = *(Vec3f *)gPlayer->worldPos;
     Camera_SetViewRotation(cam);
@@ -842,9 +842,9 @@ s32 func_8002C4B4(f32 *alt, Object *target, f32 *out) {
     s32 blocked;
     s32 ret = 0;
 
-    base[0] = target->worldPos[0] + gCamera->unk_30;
-    base[1] = target->worldPos[1] + gCamera->unk_34;
-    base[2] = target->worldPos[2] + gCamera->unk_38;
+    base[0] = target->worldPos[0] + gCamera->vars.raw.unk_30;
+    base[1] = target->worldPos[1] + gCamera->vars.raw.unk_34;
+    base[2] = target->worldPos[2] + gCamera->vars.raw.unk_38;
     dist = D_80145FC0;
     do {
         dist -= 100.0f;
@@ -874,7 +874,7 @@ s32 func_8002C4B4(f32 *alt, Object *target, f32 *out) {
  * button 0x2000 is held outside the demo); a goal more than 4000 from the aim point is pulled 3/4
  * of the way towards it. */
 void func_8002C6B4(Object *cam) {
-    Object *target = (Object *)cam->unk_2C;
+    Object *target = (Object *)cam->vars.raw.unk_2C;
     f32 v[3];
     f32 d[3];
     f32 aim[3];
@@ -887,7 +887,7 @@ void func_8002C6B4(Object *cam) {
         D_800BDB20 = 0;
         gPlayer->alpha = 0xFF;
     }
-    if (cam->unk_68) {
+    if (cam->vars.raw.unk_68) {
         step = 1.0f;
     } else if (Vec3_Distance(sCameraClearPos, cam->worldPos) > 150.0f) {
         step = 0.2857143f;
@@ -903,11 +903,11 @@ void func_8002C6B4(Object *cam) {
     cam->worldPos[0] += dx;
     cam->worldPos[1] += dy;
     cam->worldPos[2] += dz;
-    v[0] = target->worldPos[0] + cam->unk_30 - cam->worldPos[0];
-    v[2] = target->worldPos[2] + cam->unk_38 - cam->worldPos[2];
+    v[0] = target->worldPos[0] + cam->vars.raw.unk_30 - cam->worldPos[0];
+    v[2] = target->worldPos[2] + cam->vars.raw.unk_38 - cam->worldPos[2];
     cam->rotY = atan2s(v[0], v[2]);
     d[0] = target->worldPos[0] - cam->worldPos[0];
-    d[1] = target->worldPos[1] + cam->unk_34 - cam->worldPos[1];
+    d[1] = target->worldPos[1] + cam->vars.raw.unk_34 - cam->worldPos[1];
     d[2] = target->worldPos[2] - cam->worldPos[2];
     dist = sqrtf(d[0] * d[0] + d[2] * d[2]);
     cam->rotY = atan2s(d[0], d[2]);
@@ -918,9 +918,9 @@ void func_8002C6B4(Object *cam) {
     dy = sCameraClearPos[1] - cam->worldPos[1];
     dz = sCameraClearPos[2] - cam->worldPos[2];
     dist = sqrtf(dx * dx + dy * dy + dz * dz);
-    aim[0] = target->worldPos[0] + cam->unk_30;
-    aim[1] = target->worldPos[1] + cam->unk_34;
-    aim[2] = target->worldPos[2] + cam->unk_38;
+    aim[0] = target->worldPos[0] + cam->vars.raw.unk_30;
+    aim[1] = target->worldPos[1] + cam->vars.raw.unk_34;
+    aim[2] = target->worldPos[2] + cam->vars.raw.unk_38;
     if (Vec3_Distance(aim, cam->worldPos) > 4000.0f) {
         sCameraClearPos[0] = cam->worldPos[0] + (aim[0] - cam->worldPos[0]) * 0.75;
         sCameraClearPos[1] = cam->worldPos[1] + (aim[1] - cam->worldPos[1]) * 0.75;
@@ -936,20 +936,20 @@ void func_8002C6B4(Object *cam) {
             Player_GiveControl(gPlayer);
         }
     }
-    dx = cam->worldPos[0] - target->worldPos[0] - cam->unk_30;
-    dy = cam->worldPos[1] - target->worldPos[1] - cam->unk_34;
-    dz = cam->worldPos[2] - target->worldPos[2] - cam->unk_38;
-    cam->unk_3C = sqrtf(dx * dx + dy * dy + dz * dz + 1.0f);
-    cam->unk_4C.w = dx;
-    cam->unk_50 = dy;
-    cam->unk_54 = dz;
+    dx = cam->worldPos[0] - target->worldPos[0] - cam->vars.raw.unk_30;
+    dy = cam->worldPos[1] - target->worldPos[1] - cam->vars.raw.unk_34;
+    dz = cam->worldPos[2] - target->worldPos[2] - cam->vars.raw.unk_38;
+    cam->vars.raw.unk_3C = sqrtf(dx * dx + dy * dy + dz * dz + 1.0f);
+    cam->vars.raw.unk_4C.w = dx;
+    cam->vars.raw.unk_50 = dy;
+    cam->vars.raw.unk_54 = dz;
 }
 
 /* Per-frame function: camera at the object unk_80, looking at unk_2C. In area 18, an object that
  * blocks the view of the player is stopped (draw Obj_NoOp, collision = 0). */
 void func_8002CB28(Object *cam) {
-    Object *target = (Object *)cam->unk_2C;
-    Object *eye = (Object *)cam->unk_80;
+    Object *target = (Object *)cam->vars.raw.unk_2C;
+    Object *eye = (Object *)cam->vars.raw.unk_80;
     f32 d[3];
     f32 dist;
     f32 dx, dy, dz;
@@ -970,19 +970,19 @@ void func_8002CB28(Object *cam) {
     cam->worldPos[1] = eye->worldPos[1];
     cam->worldPos[2] = eye->worldPos[2];
     d[0] = target->worldPos[0] - cam->worldPos[0];
-    d[1] = target->worldPos[1] + cam->unk_78 - cam->worldPos[1];
+    d[1] = target->worldPos[1] + cam->vars.raw.unk_78 - cam->worldPos[1];
     d[2] = target->worldPos[2] - cam->worldPos[2];
     dist = sqrtf(d[0] * d[0] + d[2] * d[2]);
     cam->rotY = atan2s(d[0], d[2]);
     cam->rotX = atan2s(d[1], dist);
     cam->rotZ = 0;
-    dx = cam->worldPos[0] - target->worldPos[0] - cam->unk_30;
-    dy = cam->worldPos[1] - target->worldPos[1] - cam->unk_34;
-    dz = cam->worldPos[2] - target->worldPos[2] - cam->unk_38;
-    cam->unk_3C = sqrtf(dx * dx + dy * dy + dz * dz + 1.0f);
-    cam->unk_4C.w = dx;
-    cam->unk_50 = dy;
-    cam->unk_54 = dz;
+    dx = cam->worldPos[0] - target->worldPos[0] - cam->vars.raw.unk_30;
+    dy = cam->worldPos[1] - target->worldPos[1] - cam->vars.raw.unk_34;
+    dz = cam->worldPos[2] - target->worldPos[2] - cam->vars.raw.unk_38;
+    cam->vars.raw.unk_3C = sqrtf(dx * dx + dy * dy + dz * dz + 1.0f);
+    cam->vars.raw.unk_4C.w = dx;
+    cam->vars.raw.unk_50 = dy;
+    cam->vars.raw.unk_54 = dz;
     Camera_SetViewRotation(cam);
 }
 
@@ -1048,7 +1048,7 @@ void Camera_UseAreaCamera(s32 id) {
     gCamera->type = 7;
     Camera_Save();
     for (i = 0; i < gGenObjCameraCount; i++) {
-        if (gGenObjCameras[i]->unk_2C == id) {
+        if (gGenObjCameras[i]->vars.raw.unk_2C == id) {
             *gCamera = *gGenObjCameras[i];
             gCamera->type = 7;
             gCamera->update = Camera_UpdateFixed;
@@ -1109,8 +1109,8 @@ void ModifyCamera(s32 idx) {
                     gCameraModes[i].turnRate = gCameraPresets[idx].turnRate;
                     /* fall through */
                 case 7:
-                    gCameraModes[i].pitch = gCamera->unk_40 = gCameraPresets[idx].pitch;
-                    gCameraModes[i].yaw = gCamera->unk_44 = gCameraPresets[idx].yaw;
+                    gCameraModes[i].pitch = gCamera->vars.raw.unk_40 = gCameraPresets[idx].pitch;
+                    gCameraModes[i].yaw = gCamera->vars.raw.unk_44 = gCameraPresets[idx].yaw;
                     gCameraModes[i].turnAngle = gCameraPresets[idx].turnAngle;
                     /* fall through */
                 case 9:

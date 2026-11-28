@@ -4,26 +4,9 @@
 #include "ultra64.h"
 #include "macros.h"
 
-/* Game object: 300 slots of 0x198 bytes in the pool at sObjPool (find_hole, "no more
- * OBJECTS"); also drawn by RotMat_LoadObj / RotMat_LoadObjF.
- *
- * unk_2C..unk_9C are general-purpose words whose meaning depends on the object type; unk_2C..unk_54
- * are also the eleven MOJO parameters (properties 11..21, MojoParams). The notes list the main
- * uses. Some hold an Object * for some types (unk_2C camera target, unk_58 health-bar target,
- * unk_5C ares weapon / level link, unk_64 arrow target, unk_80 camera eye, unk_84 Iolaus trail,
- * unk_88 owner or child). */
-typedef struct Object {
-    /* 0x000 */ s32 type;          /* 0 = free slot */
-    /* 0x004 */ s32 rotX;         /* rotation x (pitch), 16-bit angle */
-    /* 0x008 */ s32 rotY;         /* rotation y: heading, 16-bit angle (velocity direction in Obj_SetForwardSpeed) */
-    /* 0x00C */ s32 rotZ;         /* rotation z (roll), 16-bit angle; drawn in the order y, x, z */
-    /* 0x010 */ s32 vid;        /* "vid": model slot; player character (1-2 Hercules, 3-4 Iolaus, 5 Serena) */
-    /* 0x014 */ s32 renderState;        /* render state from RenderState_Pack (Obj_SetDrawState) */
-    /* 0x018 */ s32 alpha;        /* alpha 0..255 (0 = not drawn) */
-    /* 0x01C */ s32 image;        /* image resource of sprite and 2D objects (rsc_get_data) */
-    /* 0x020 */ s32 timer;        /* countdown timer in frame time (Obj_TickTimer) */
-    /* 0x024 */ s32 priority;      /* draw pass, 0..15 */
-    /* 0x028 */ s32 unk_28;        /* camera: mode (-1 while a change is pending); actors: hit flash (0xAA, 0xC4) */
+/* Object words 0x2C..0x9F by their old names (offsets in Object), for accesses that have no
+ * per-type view yet. */
+typedef struct ObjectRawVars {
     /* 0x02C */ s32 unk_2C;        /* MOJO p0; throwable weight; camera target; sound emitter reverb at full volume */
     /* 0x030 */ s32 unk_30;        /* MOJO p1; throwable kind; sound emitter repeat interval */
     /* 0x034 */ s32 unk_34;        /* MOJO p2; enemy spawn group; sound emitter effect */
@@ -56,6 +39,32 @@ typedef struct Object {
     /* 0x094 */ s32 unk_94;        /* actors: amount of the dropped item */
     /* 0x098 */ s32 unk_98;        /* pending damage (Actor_SpellHit); spawner timer */
     /* 0x09C */ s32 unk_9C;        /* spawner / ares: state; push block: push heading */
+} ObjectRawVars;
+SIZE_ASSERT(ObjectRawVars, 0x74);
+
+/* Object words 0x2C..0x9F: their meaning depends on the object type (the creator, update or draw
+ * callback, not the `type` value); 0x2C..0x54 are also the eleven MOJO parameters (properties
+ * 11..21, MojoParams). */
+typedef union ObjectVars {
+    ObjectRawVars raw;
+} ObjectVars;
+SIZE_ASSERT(ObjectVars, 0x74);
+
+/* Game object: 300 slots of 0x198 bytes in the pool at sObjPool (find_hole, "no more
+ * OBJECTS"); also drawn by RotMat_LoadObj / RotMat_LoadObjF. */
+typedef struct Object {
+    /* 0x000 */ s32 type;          /* 0 = free slot */
+    /* 0x004 */ s32 rotX;         /* rotation x (pitch), 16-bit angle */
+    /* 0x008 */ s32 rotY;         /* rotation y: heading, 16-bit angle (velocity direction in Obj_SetForwardSpeed) */
+    /* 0x00C */ s32 rotZ;         /* rotation z (roll), 16-bit angle; drawn in the order y, x, z */
+    /* 0x010 */ s32 vid;        /* "vid": model slot; player character (1-2 Hercules, 3-4 Iolaus, 5 Serena) */
+    /* 0x014 */ s32 renderState;        /* render state from RenderState_Pack (Obj_SetDrawState) */
+    /* 0x018 */ s32 alpha;        /* alpha 0..255 (0 = not drawn) */
+    /* 0x01C */ s32 image;        /* image resource of sprite and 2D objects (rsc_get_data) */
+    /* 0x020 */ s32 timer;        /* countdown timer in frame time (Obj_TickTimer) */
+    /* 0x024 */ s32 priority;      /* draw pass, 0..15 */
+    /* 0x028 */ s32 unk_28;        /* camera: mode (-1 while a change is pending); actors: hit flash (0xAA, 0xC4) */
+    /* 0x02C */ ObjectVars vars;  /* words whose meaning depends on the object type */
     /* 0x0A0 */ s32 dialogAnim;        /* 1 while a dialog animates the object (its update skips its own animation) */
     /* 0x0A4 */ s32 anim;        /* current animation (ModelActor_SetAnim; -1 after ModelActor_Create) */
     /* 0x0A8 */ s32 lastAnim;        /* animation started last (not reset with anim) */

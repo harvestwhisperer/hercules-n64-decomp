@@ -29,7 +29,7 @@ void Trigger_Update(s32 kind) {
                     fire = TRUE;
                 }
                 if ((gPlayer->vid == 1 || gPlayer->vid == 2) &&
-                    (gPlayer->unk_4C.w != 0 || gPlayer->unk_50 != 0)) {
+                    (gPlayer->vars.raw.unk_4C.w != 0 || gPlayer->vars.raw.unk_50 != 0)) {
                     fire = FALSE;
                 }
             }
@@ -39,7 +39,7 @@ void Trigger_Update(s32 kind) {
                     fire = TRUE;
                 }
                 if ((gPlayer->vid == 1 || gPlayer->vid == 2) &&
-                    (gPlayer->unk_4C.w != 0 || gPlayer->unk_50 != 0)) {
+                    (gPlayer->vars.raw.unk_4C.w != 0 || gPlayer->vars.raw.unk_50 != 0)) {
                     fire = FALSE;
                 }
             }
@@ -49,7 +49,7 @@ void Trigger_Update(s32 kind) {
                     fire = TRUE;
                 }
                 if ((gPlayer->vid == 1 || gPlayer->vid == 2) &&
-                    (gPlayer->unk_4C.w != 0 || gPlayer->unk_50 != 0)) {
+                    (gPlayer->vars.raw.unk_4C.w != 0 || gPlayer->vars.raw.unk_50 != 0)) {
                     fire = FALSE;
                 }
             }
@@ -69,7 +69,7 @@ void Trigger_Update(s32 kind) {
                     }
                 }
                 if ((gPlayer->vid == 1 || gPlayer->vid == 2) &&
-                    (gPlayer->unk_4C.w != 0 || gPlayer->unk_50 != 0)) {
+                    (gPlayer->vars.raw.unk_4C.w != 0 || gPlayer->vars.raw.unk_50 != 0)) {
                     fire = FALSE;
                 }
             }
@@ -81,7 +81,7 @@ void Trigger_Update(s32 kind) {
                     fire = TRUE;
                 }
                 if ((gPlayer->vid == 1 || gPlayer->vid == 2) &&
-                    (gPlayer->unk_4C.w != 0 || gPlayer->unk_50 != 0)) {
+                    (gPlayer->vars.raw.unk_4C.w != 0 || gPlayer->vars.raw.unk_50 != 0)) {
                     fire = FALSE;
                 }
             }

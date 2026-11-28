@@ -47,19 +47,19 @@ void func_8004B750(Object *obj) {
     if (obj->vid >= 0x17 && obj->vid < 0x21 && obj->update == func_8004F9DC) {
         return;
     }
-    weapon = (Object *)obj->unk_5C;
+    weapon = (Object *)obj->vars.raw.unk_5C;
     if (weapon != NULL) {
         weapon->alpha = obj->alpha;
         Obj_DrawAttached(weapon);
         if (obj->health > 0) {
-            DrawTrailEffect((Object *)weapon->unk_50);
+            DrawTrailEffect((Object *)weapon->vars.raw.unk_50);
         }
     }
 }
 
 /* Draws the actor (ModelActor_DrawAttached) and its weapon. */
 void func_8004B7D8(Object *obj) {
-    Object *weapon = (Object *)obj->unk_5C;
+    Object *weapon = (Object *)obj->vars.raw.unk_5C;
 
     ModelActor_DrawAttached(obj);
     Obj_DrawAttached(weapon);
@@ -81,29 +81,29 @@ Object *func_8004B80C(s32 x, s32 y, s32 z, s32 weaponModel, s32 model) {
     obj->priority = 2;
     obj->worldPos[0] = x;
     obj->alpha = 0xFF;
-    obj->unk_2C = 200;
-    obj->unk_44 = 100;
-    obj->unk_80 = -1;
-    obj->unk_84 = -1;
-    obj->unk_6C = x;
+    obj->vars.raw.unk_2C = 200;
+    obj->vars.raw.unk_44 = 100;
+    obj->vars.raw.unk_80 = -1;
+    obj->vars.raw.unk_84 = -1;
+    obj->vars.raw.unk_6C = x;
     obj->worldPos[1] = y;
-    obj->unk_3C = z;
+    obj->vars.raw.unk_3C = z;
     obj->worldPos[2] = z;
     obj->floorY = y;
-    obj->unk_34 = 0;
-    obj->unk_74 = 0;
-    obj->unk_4C.w = 0;
-    obj->unk_60 = 0;
-    obj->unk_78 = 0;
-    obj->unk_7C = 0;
-    obj->unk_88 = 0;
-    obj->unk_90 = 0;
-    obj->unk_98 = 0;
-    obj->unk_9C = 0;
-    obj->unk_70 = 0;
+    obj->vars.raw.unk_34 = 0;
+    obj->vars.raw.unk_74 = 0;
+    obj->vars.raw.unk_4C.w = 0;
+    obj->vars.raw.unk_60 = 0;
+    obj->vars.raw.unk_78 = 0;
+    obj->vars.raw.unk_7C = 0;
+    obj->vars.raw.unk_88 = 0;
+    obj->vars.raw.unk_90 = 0;
+    obj->vars.raw.unk_98 = 0;
+    obj->vars.raw.unk_9C = 0;
+    obj->vars.raw.unk_70 = 0;
     if (model >= 0x17 && model < 0x21) {
         if (IN_RANGE(model, 0x17, 0x1D)) {
-            obj->unk_88 = 0x28;
+            obj->vars.raw.unk_88 = 0x28;
         }
         if (model != 0x1C) {
             obj->update = func_8004F9DC;
@@ -123,7 +123,7 @@ Object *func_8004B80C(s32 x, s32 y, s32 z, s32 weaponModel, s32 model) {
     obj->type = 0x18;
     obj->attachMtx = &gHercGrabRootMtx;
     obj->draw = func_8004B750;
-    obj->unk_8C = -1;
+    obj->vars.raw.unk_8C = -1;
     obj->scale[0] = 16.0f;
     obj->scale[1] = 16.0f;
     obj->scale[2] = 16.0f;
@@ -131,7 +131,7 @@ Object *func_8004B80C(s32 x, s32 y, s32 z, s32 weaponModel, s32 model) {
     weapon = func_8000BB28(weaponModel);
     weapon->priority = obj->priority;
     weapon->attachMtx = &gActorWeaponMtx;
-    obj->unk_5C = (s32)weapon;
+    obj->vars.raw.unk_5C = (s32)weapon;
     color[3] = 0x60;
     start[0] = 0.0f;
     start[1] = 0.0f;
@@ -144,31 +144,31 @@ Object *func_8004B80C(s32 x, s32 y, s32 z, s32 weaponModel, s32 model) {
             color[0] = 180;
             color[1] = 180;
             color[2] = 180;
-            obj->unk_64 = 2200;
+            obj->vars.raw.unk_64 = 2200;
             break;
         case 0xF:
             color[0] = 180;
             color[1] = 180;
             color[2] = 180;
-            obj->unk_64 = 2200;
+            obj->vars.raw.unk_64 = 2200;
             break;
         case 0x10:
             color[0] = 180;
             color[1] = 180;
             color[2] = 180;
-            obj->unk_64 = 1200;
+            obj->vars.raw.unk_64 = 1200;
             break;
         case 0x11:
             color[0] = 180;
             color[1] = 180;
             color[2] = 180;
-            obj->unk_64 = 2200;
+            obj->vars.raw.unk_64 = 2200;
             break;
         case 0x12:
             color[0] = 180;
             color[1] = 180;
             color[2] = 180;
-            obj->unk_64 = 2200;
+            obj->vars.raw.unk_64 = 2200;
             break;
         case 0x17:
         case 0x18:
@@ -183,36 +183,36 @@ Object *func_8004B80C(s32 x, s32 y, s32 z, s32 weaponModel, s32 model) {
             color[0] = 140;
             color[1] = 230;
             color[2] = 140;
-            obj->unk_64 = 2200;
+            obj->vars.raw.unk_64 = 2200;
             break;
         case 0x14:
             color[0] = 230;
             color[1] = 140;
             color[2] = 140;
-            obj->unk_64 = 3000;
+            obj->vars.raw.unk_64 = 3000;
             break;
         case 0x15:
             color[0] = 150;
             color[1] = 150;
             color[2] = 210;
-            obj->unk_64 = 2200;
+            obj->vars.raw.unk_64 = 2200;
             break;
         case 0x16:
             color[0] = 150;
             color[1] = 150;
             color[2] = 210;
-            obj->unk_64 = 25000;
+            obj->vars.raw.unk_64 = 25000;
             break;
     }
     if (gCurrentArea == 0x2D) {
-        obj->unk_64 = 20000;
+        obj->vars.raw.unk_64 = 20000;
     }
     trail = TrailEffect_Create(&gActorWeaponMtx, start, end, color, 4);
     trail->update = func_8004BF44;
-    trail->unk_2C = (s32)obj;
+    trail->vars.raw.unk_2C = (s32)obj;
     trail->draw = Obj_NoOp;
-    weapon->unk_50 = (s32)trail;
-    ModelActor_SetAnim(obj, obj->unk_88 + 0xBF, 0xA0);
+    weapon->vars.raw.unk_50 = (s32)trail;
+    ModelActor_SetAnim(obj, obj->vars.raw.unk_88 + 0xBF, 0xA0);
     obj->radius = 200.0f;
     obj->height = 300.0f;
     obj->shadowSize = 125.0f;
@@ -237,7 +237,7 @@ void func_8004BC6C(Object *obj) {
     s32 done;
     Object *weapon;
 
-    if (obj->vid != 0x16 || obj->unk_9C == 3) {
+    if (obj->vid != 0x16 || obj->vars.raw.unk_9C == 3) {
         if (obj->vid == 0x16) {
             if (sAresCopy1->update != Ares_CopyVanish) {
                 sAresCopy1->update = Ares_CopyVanish;
@@ -253,28 +253,28 @@ void func_8004BC6C(Object *obj) {
                 Audio_PlaySfxAt(0x54, 2, 5000.0f, obj->worldPos, 0);
             }
         }
-        if (obj->vid != 0x16 && obj->unk_34 > 0) {
-            gSpawnGroupKills[obj->unk_34 - 1]++;
-            obj->unk_34 = 0;
+        if (obj->vid != 0x16 && obj->vars.raw.unk_34 > 0) {
+            gSpawnGroupKills[obj->vars.raw.unk_34 - 1]++;
+            obj->vars.raw.unk_34 = 0;
         }
     }
     done = ModelActor_AnimOnce(obj);
-    if (obj->anim != obj->unk_88 + 0xCC && obj->anim != obj->unk_88 + 0xCD
-        && obj->anim != obj->unk_88 + 0xC3) {
+    if (obj->anim != obj->vars.raw.unk_88 + 0xCC && obj->anim != obj->vars.raw.unk_88 + 0xCD
+        && obj->anim != obj->vars.raw.unk_88 + 0xC3) {
         if (RandRange(-1, 7) != 0) {
             if (Obj_CanMoveBack(obj)) {
-                ModelActor_SetAnim(obj, obj->unk_88 + 0xCC, 0x180);
+                ModelActor_SetAnim(obj, obj->vars.raw.unk_88 + 0xCC, 0x180);
             } else if (Obj_CanMoveForward(obj)) {
-                ModelActor_SetAnim(obj, obj->unk_88 + 0xCD, 0x180);
+                ModelActor_SetAnim(obj, obj->vars.raw.unk_88 + 0xCD, 0x180);
             } else {
-                ModelActor_SetAnim(obj, obj->unk_88 + 0xC3, 0x80);
+                ModelActor_SetAnim(obj, obj->vars.raw.unk_88 + 0xC3, 0x80);
             }
         } else {
-            ModelActor_SetAnim(obj, obj->unk_88 + 0xC3, 0x80);
+            ModelActor_SetAnim(obj, obj->vars.raw.unk_88 + 0xC3, 0x80);
         }
     }
     if (done == 1) {
-        weapon = (Object *)obj->unk_5C;
+        weapon = (Object *)obj->vars.raw.unk_5C;
         obj->priority = 8;
         obj->alpha -= 6;
         if (weapon != NULL) {
@@ -290,7 +290,7 @@ void func_8004BC6C(Object *obj) {
         }
         obj->alpha = 0;
         Obj_DropItem(obj);
-        weapon = (Object *)obj->unk_5C;
+        weapon = (Object *)obj->vars.raw.unk_5C;
         if (weapon != NULL) {
             weapon->destroy(weapon);
         }
@@ -310,7 +310,7 @@ void func_8004BC6C(Object *obj) {
 /* Weapon trail (unk_2C = owner): freed with its owner; drawn (unk_50 = 0xFFFF) during the
  * owner's attack animations unless unk_50 is -40, which other animations turn into -60. */
 void func_8004BF44(Object *trail) {
-    Object *owner = (Object *)trail->unk_2C;
+    Object *owner = (Object *)trail->vars.raw.unk_2C;
 
     if (owner == NULL || owner->health <= 0) {
         trail->destroy(trail);
@@ -331,14 +331,14 @@ void func_8004BF44(Object *trail) {
         case 0xFA:
         case 0xFB:
         case 0xFC:
-            if (trail->unk_50 == -40) {
+            if (trail->vars.raw.unk_50 == -40) {
                 break;
             }
-            trail->unk_50 = 0xFFFF;
+            trail->vars.raw.unk_50 = 0xFFFF;
             /* fallthrough */
         default:
-            if (trail->unk_50 == -40) {
-                trail->unk_50 = -60;
+            if (trail->vars.raw.unk_50 == -40) {
+                trail->vars.raw.unk_50 = -60;
             }
             break;
     }
@@ -350,7 +350,7 @@ void func_8004BF44(Object *trail) {
 #ifdef NON_MATCHING
 /* Callee-saved register allocation differs (obj/radius and the two timers swap $s registers). */
 void func_8004BFD8(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
-    f32 speed = obj->unk_44 / 130.0f;
+    f32 speed = obj->vars.raw.unk_44 / 130.0f;
     s32 walkTimer;
     s32 turnTimer;
     s32 hi7C;
@@ -364,28 +364,28 @@ void func_8004BFD8(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
     s32 fwd;
 
     Obj_ReleaseAttackSlot(obj);
-    walkTimer = (u32)obj->unk_78 >> 16;
-    turnTimer = obj->unk_78 & 0xFFFF;
-    facing = obj->unk_7C & 0xFFFF;
-    hi7C = (u32)obj->unk_7C >> 16;
-    state = obj->unk_74 & 0xFFFF;
+    walkTimer = (u32)obj->vars.raw.unk_78 >> 16;
+    turnTimer = obj->vars.raw.unk_78 & 0xFFFF;
+    facing = obj->vars.raw.unk_7C & 0xFFFF;
+    hi7C = (u32)obj->vars.raw.unk_7C >> 16;
+    state = obj->vars.raw.unk_74 & 0xFFFF;
     animSpeed = 0;
 
-    if (obj->unk_64 >= obj->dist && gPlayer->unk_44 > 30) {
+    if (obj->vars.raw.unk_64 >= obj->dist && gPlayer->vars.raw.unk_44 > 30) {
         facing = atan2s(obj->worldPos[0] - gPlayer->worldPos[0], obj->worldPos[2] - gPlayer->worldPos[2]) & 0xFFFF;
         obj->rotY = AngleApproach((facing + 0x8000) & 0xFFFF, obj->rotY & 0xFFFF, speed * 15.0f);
-        ModelActor_SetAnim(obj, obj->unk_88 + 0xBE, 0xA0);
-        obj->unk_7C = (hi7C << 16) | facing;
+        ModelActor_SetAnim(obj, obj->vars.raw.unk_88 + 0xBE, 0xA0);
+        obj->vars.raw.unk_7C = (hi7C << 16) | facing;
         return;
     }
     if (walkTimer > 0) {
         anim = obj->anim;
         walkTimer--;
         if (state == 4) {
-            anim = obj->unk_88 + 0xB9;
+            anim = obj->vars.raw.unk_88 + 0xB9;
             animSpeed = speed * 160.0f;
         }
-        if (anim == obj->unk_88 + 0xB9) {
+        if (anim == obj->vars.raw.unk_88 + 0xB9) {
             dx = obj->worldPos[0] - homeX;
             dz = obj->worldPos[2] - homeZ;
             dist = sqrtf(dx * dx + dz * dz);
@@ -401,12 +401,12 @@ void func_8004BFD8(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
                 facing = (obj->rotY + RandRange(0, 0xFFFF)) & 0xFFFF;
                 obj->rotY = AngleApproach((facing + 0x8000) & 0xFFFF, obj->rotY & 0xFFFF, speed * 15.0f);
             }
-            if (obj->unk_80 >= 0) {
+            if (obj->vars.raw.unk_80 >= 0) {
                 fwd = speed * 120.0f;
                 obj->vel[0] = MulSin(fwd, obj->rotY) * 2;
                 obj->vel[2] = MulCos(fwd, obj->rotY) * 2;
                 Obj_ApplyVelocity(obj);
-                if (!ObjectisInSector(obj, obj->unk_80)
+                if (!ObjectisInSector(obj, obj->vars.raw.unk_80)
                     && !PointInCone(obj->worldPos[0], obj->worldPos[2], (facing + 0x8000) & 0xFFFF, homeX, homeZ,
                                       0x4000)) {
                     turnTimer = RandRange(100, 210);
@@ -427,40 +427,40 @@ void func_8004BFD8(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
                 func_8000B730(obj);
                 Obj_TurnToward(obj, gPlayer, 4);
                 animSpeed = 0xA0;
-                anim = obj->unk_88 + 0xBF;
+                anim = obj->vars.raw.unk_88 + 0xBF;
             }
         }
         if (animSpeed != 0) {
             ModelActor_SetAnim(obj, anim, animSpeed);
         }
     } else if (state == 3) {
-        if (obj->anim == obj->unk_88 + 0xC2) {
-            ModelActor_SetAnim(obj, obj->unk_88 + 0xB9, speed * 160.0f);
+        if (obj->anim == obj->vars.raw.unk_88 + 0xC2) {
+            ModelActor_SetAnim(obj, obj->vars.raw.unk_88 + 0xB9, speed * 160.0f);
             facing = (obj->rotY + 0x8000) & 0xFFFF;
             turnTimer = RandRange(130, 160);
             walkTimer = RandRange(30, 40);
         } else {
-            ModelActor_SetAnim(obj, obj->unk_88 + 0xBF, 0xA0);
+            ModelActor_SetAnim(obj, obj->vars.raw.unk_88 + 0xBF, 0xA0);
             walkTimer = RandRange(20, 50);
         }
     } else {
         if (RandRange(1, 6) >= 4) {
-            ModelActor_SetAnim(obj, obj->unk_88 + 0xB9, speed * 160.0f);
+            ModelActor_SetAnim(obj, obj->vars.raw.unk_88 + 0xB9, speed * 160.0f);
         } else {
             if (state == 4) {
-                ModelActor_SetAnim(obj, obj->unk_88 + 0xB9, speed * 160.0f);
+                ModelActor_SetAnim(obj, obj->vars.raw.unk_88 + 0xB9, speed * 160.0f);
             } else {
-                ModelActor_SetAnim(obj, obj->unk_88 + 0xBF, 0xA0);
+                ModelActor_SetAnim(obj, obj->vars.raw.unk_88 + 0xBF, 0xA0);
             }
             turnTimer = 0;
         }
         walkTimer = RandRange(20, 110);
     }
-    if (state == 3 && obj->anim == obj->unk_88 + 0xBF) {
-        obj->unk_74 &= 0xFFFF0000;
+    if (state == 3 && obj->anim == obj->vars.raw.unk_88 + 0xBF) {
+        obj->vars.raw.unk_74 &= 0xFFFF0000;
     }
-    obj->unk_7C = (hi7C << 16) | facing;
-    obj->unk_78 = (walkTimer << 16) | turnTimer;
+    obj->vars.raw.unk_7C = (hi7C << 16) | facing;
+    obj->vars.raw.unk_78 = (walkTimer << 16) | turnTimer;
 }
 #else
 INCLUDE_ASM("src/game/actors/ares", func_8004BFD8);
@@ -475,14 +475,14 @@ void func_8004C5A8(Object *obj, s32 dist) {
     s32 anim;
     s32 animSpeed = 0;
     s32 lunge = FALSE;
-    s32 move = obj->unk_98 & 0xFFFF;
-    s32 timer = (u32)obj->unk_98 >> 16;
-    f32 speed = obj->unk_44 / 130.0f;
+    s32 move = obj->vars.raw.unk_98 & 0xFFFF;
+    s32 timer = (u32)obj->vars.raw.unk_98 >> 16;
+    f32 speed = obj->vars.raw.unk_44 / 130.0f;
     s32 fwd;
     s32 angle;
 
     if (dist > 900) {
-        anim = obj->unk_88 + 0xC2;
+        anim = obj->vars.raw.unk_88 + 0xC2;
         animSpeed = speed * 256.0f;
         timer = 0;
         angle = atan2s(obj->worldPos[0] - gPlayer->worldPos[0], obj->worldPos[2] - gPlayer->worldPos[2]) & 0xFFFF;
@@ -493,8 +493,8 @@ void func_8004C5A8(Object *obj, s32 dist) {
         obj->vel[2] = MulCos(fwd, obj->rotY);
         Obj_ApplyVelocity(obj);
     } else if (dist > 265) {
-        if (obj->unk_60 == 0) {
-            obj->unk_60 = RandRange(10, 20);
+        if (obj->vars.raw.unk_60 == 0) {
+            obj->vars.raw.unk_60 = RandRange(10, 20);
         }
         if (timer != 0) {
             timer--;
@@ -532,7 +532,7 @@ void func_8004C5A8(Object *obj, s32 dist) {
                 break;
             case 1:
                 Obj_TurnToward(obj, gPlayer, 4);
-                anim = obj->unk_88 + 0xBA;
+                anim = obj->vars.raw.unk_88 + 0xBA;
                 animSpeed = speed * 256.0f;
                 fwd = speed * 460.0f;
                 obj->vel[0] = MulSin(fwd, obj->rotY);
@@ -544,10 +544,10 @@ void func_8004C5A8(Object *obj, s32 dist) {
                     animSpeed = 0x100;
                     if (guRandom() & 1) {
                         lunge = TRUE;
-                        anim = obj->unk_88 + 0xD3;
+                        anim = obj->vars.raw.unk_88 + 0xD3;
                     } else {
                         lunge = TRUE;
-                        anim = obj->unk_88 + 0xD4;
+                        anim = obj->vars.raw.unk_88 + 0xD4;
                     }
                     timer = 0;
                     move = 0;
@@ -566,11 +566,11 @@ void func_8004C5A8(Object *obj, s32 dist) {
                         obj->rotY = AngleApproach((angle + 0x8000) & 0xFFFF, obj->rotY & 0xFFFF, speed * 10.0f);
                     }
                     animSpeed = 0xA0;
-                    anim = obj->unk_88 + 0xBE;
+                    anim = obj->vars.raw.unk_88 + 0xBE;
                 }
                 break;
             case 3:
-                anim = obj->unk_88 + 0xBB;
+                anim = obj->vars.raw.unk_88 + 0xBB;
                 animSpeed = speed * 256.0f;
                 Obj_TurnToward(obj, gPlayer, 4);
                 fwd = speed * 460.0f;
@@ -579,7 +579,7 @@ void func_8004C5A8(Object *obj, s32 dist) {
                 Obj_ApplyVelocity(obj);
                 break;
             case 4:
-                anim = obj->unk_88 + 0xBC;
+                anim = obj->vars.raw.unk_88 + 0xBC;
                 animSpeed = speed * 256.0f;
                 Obj_TurnToward(obj, gPlayer, 4);
                 fwd = speed * 460.0f;
@@ -588,7 +588,7 @@ void func_8004C5A8(Object *obj, s32 dist) {
                 Obj_ApplyVelocity(obj);
                 break;
             case 5:
-                anim = obj->unk_88 + 0xBD;
+                anim = obj->vars.raw.unk_88 + 0xBD;
                 animSpeed = speed * 256.0f;
                 Obj_TurnToward(obj, gPlayer, 4);
                 fwd = speed * 460.0f;
@@ -606,19 +606,19 @@ void func_8004C5A8(Object *obj, s32 dist) {
         }
         Obj_TurnToward(obj, gPlayer, 4);
         if (move == 5) {
-            anim = obj->unk_88 + 0xBD;
+            anim = obj->vars.raw.unk_88 + 0xBD;
             animSpeed = speed * 256.0f;
             fwd = speed * 460.0f;
             obj->vel[0] = MulSin(fwd, (obj->rotY + 0x4000) & 0xFFFF);
             obj->vel[2] = MulCos(fwd, (obj->rotY + 0x4000) & 0xFFFF);
         } else if (move == 3) {
-            anim = obj->unk_88 + 0xBB;
+            anim = obj->vars.raw.unk_88 + 0xBB;
             animSpeed = speed * 256.0f;
             fwd = speed * 460.0f;
             obj->vel[0] = MulSin(fwd, (obj->rotY + 0x8000) & 0xFFFF);
             obj->vel[2] = MulCos(fwd, (obj->rotY + 0x8000) & 0xFFFF);
         } else {
-            anim = obj->unk_88 + 0xBC;
+            anim = obj->vars.raw.unk_88 + 0xBC;
             animSpeed = speed * 256.0f;
             fwd = speed * 460.0f;
             obj->vel[0] = MulSin(fwd, (obj->rotY - 0x4000) & 0xFFFF);
@@ -630,12 +630,12 @@ void func_8004C5A8(Object *obj, s32 dist) {
         move = 0;
         if (gPlayer->viewAngle < 0xA80) {
             if (func_8004FE40(obj, speed)) {
-                timer = (u32)obj->unk_98 >> 16;
-                move = obj->unk_98 & 0xFFFF;
+                timer = (u32)obj->vars.raw.unk_98 >> 16;
+                move = obj->vars.raw.unk_98 & 0xFFFF;
             }
         } else {
-            if (obj->unk_60 == 0) {
-                obj->unk_60 = RandRange(8, 16);
+            if (obj->vars.raw.unk_60 == 0) {
+                obj->vars.raw.unk_60 = RandRange(8, 16);
             }
             angle = atan2s(obj->worldPos[0] - gPlayer->worldPos[0], obj->worldPos[2] - gPlayer->worldPos[2]) & 0xFFFF;
             if (obj->vid != 0x16) {
@@ -644,7 +644,7 @@ void func_8004C5A8(Object *obj, s32 dist) {
                 obj->rotY = AngleApproach((angle + 0x8000) & 0xFFFF, obj->rotY & 0xFFFF, speed * 8.0f);
             }
             animSpeed = 0xA0;
-            anim = obj->unk_88 + 0xBE;
+            anim = obj->vars.raw.unk_88 + 0xBE;
         }
     }
     if (Obj_InSectorKind(obj, 4)) {
@@ -652,12 +652,12 @@ void func_8004C5A8(Object *obj, s32 dist) {
         Obj_TurnToward(obj, gPlayer, 4);
         if (guRandom() % 100 != 0) {
             animSpeed = 0xA0;
-            anim = obj->unk_88 + 0xBF;
+            anim = obj->vars.raw.unk_88 + 0xBF;
         } else {
             if (guRandom() % 3 == 0) {
-                anim = obj->unk_88 + 0xC5;
+                anim = obj->vars.raw.unk_88 + 0xC5;
             } else {
-                anim = obj->unk_88 + 0xC4;
+                anim = obj->vars.raw.unk_88 + 0xC4;
             }
             animSpeed = 0x100;
         }
@@ -669,7 +669,7 @@ void func_8004C5A8(Object *obj, s32 dist) {
             ModelActor_SetAnim(obj, anim, animSpeed);
         }
     }
-    obj->unk_98 = (timer << 16) | move;
+    obj->vars.raw.unk_98 = (timer << 16) | move;
 }
 #else
 INCLUDE_ASM("src/game/actors/ares", func_8004C5A8);
@@ -715,33 +715,33 @@ void func_8004CF28(Object *obj) {
 /* Hurt: hurt animation, hit sounds and a hit effect; when it ends goes back to
  * func_8004DA10. Ares at half health or less starts summoning (Ares_SummonWaves) instead. */
 void func_8004D178(Object *obj) {
-    f32 speed = obj->unk_44 / 130.0f;
+    f32 speed = obj->vars.raw.unk_44 / 130.0f;
     s32 done;
     s32 anim;
 
     Obj_SavePos(obj);
     if (obj->update != func_8004D178) {
-        if (obj->vid == 0x16 && obj->unk_9C == 0 && obj->maxHealth / 2 >= obj->health) {
+        if (obj->vid == 0x16 && obj->vars.raw.unk_9C == 0 && obj->maxHealth / 2 >= obj->health) {
             Ares_SummonWaves(obj);
             return;
         }
         anim = guRandom() % 2 + 0xC7;
-        ModelActor_SetAnim(obj, obj->unk_88 + anim, speed * 128.0f);
+        ModelActor_SetAnim(obj, obj->vars.raw.unk_88 + anim, speed * 128.0f);
         func_8004CF28(obj);
         obj->update = func_8004D178;
         ParticleGen_Create(6, obj->worldPos, 0, 16, 16, 0, (Object *)11, (Object *)(s32)(obj->height - 50.0f),
                       300, 150, -1300, (void *)15, 1);
     }
     done = ModelActor_AnimOnce(obj);
-    obj->unk_68 = 0;
+    obj->vars.raw.unk_68 = 0;
     if (done == 1) {
-        obj->unk_7C = 0;
-        obj->unk_78 = 0;
-        obj->unk_74 = (obj->unk_74 & 0xFFFF0000) | 3;
+        obj->vars.raw.unk_7C = 0;
+        obj->vars.raw.unk_78 = 0;
+        obj->vars.raw.unk_74 = (obj->vars.raw.unk_74 & 0xFFFF0000) | 3;
         if (obj->vid == 0x16) {
-            if (obj->unk_9C == done) {
+            if (obj->vars.raw.unk_9C == done) {
                 obj->update = Ares_SummonWaves;
-            } else if (obj->unk_9C == 2) {
+            } else if (obj->vars.raw.unk_9C == 2) {
                 obj->update = Ares_Split;
             } else {
                 obj->update = func_8004DA10;
@@ -757,7 +757,7 @@ void func_8004D178(Object *obj) {
  * stays dazed for 70 frames (0xCA, -5) unless unk_70 is set. Cries when falling far. */
 void func_8004D368(Object *obj) {
     s32 extra = 0;
-    f32 speed = obj->unk_44 / 130.0f;
+    f32 speed = obj->vars.raw.unk_44 / 130.0f;
     s32 slide;
     s32 done;
 
@@ -767,25 +767,25 @@ void func_8004D368(Object *obj) {
     }
     Obj_SavePos(obj);
     Obj_ReleaseAttackSlot(obj);
-    if (obj->vid == 0x16 && obj->unk_9C == 0 && obj->maxHealth / 2 >= obj->health) {
+    if (obj->vid == 0x16 && obj->vars.raw.unk_9C == 0 && obj->maxHealth / 2 >= obj->health) {
         Ares_SummonWaves(obj);
         return;
     }
-    obj->unk_98 = (RandRange(30, 50) << 16) | 3;
-    if (obj->unk_58 == -1 || obj->unk_58 == -2) {
+    obj->vars.raw.unk_98 = (RandRange(30, 50) << 16) | 3;
+    if (obj->vars.raw.unk_58 == -1 || obj->vars.raw.unk_58 == -2) {
         if (gPlayer->anim == 0x14F) {
             extra = 500;
         }
-        obj->unk_68--;
-        if (obj->unk_58 == -1) {
-            ModelActor_SetAnim(obj, obj->unk_88 + 0xC6, 0x100);
+        obj->vars.raw.unk_68--;
+        if (obj->vars.raw.unk_58 == -1) {
+            ModelActor_SetAnim(obj, obj->vars.raw.unk_88 + 0xC6, 0x100);
         } else {
-            ModelActor_SetAnim(obj, obj->unk_88 + 0xCB, 0x100);
+            ModelActor_SetAnim(obj, obj->vars.raw.unk_88 + 0xCB, 0x100);
         }
         slide = extra + 1200;
         ModelActor_AnimLoop(obj);
-        obj->vel[0] = MulSin(slide, obj->unk_50);
-        obj->vel[2] = MulCos(slide, obj->unk_50);
+        obj->vel[0] = MulSin(slide, obj->vars.raw.unk_50);
+        obj->vel[2] = MulCos(slide, obj->vars.raw.unk_50);
         Obj_ApplyVelocity(obj);
         if (Obj_InSectorKind(obj, 4)) {
             func_8000B730(obj);
@@ -794,63 +794,63 @@ void func_8004D368(Object *obj) {
         Obj_MoveAndLand(obj, 0);
         obj->worldPos[1] = obj->floorY = gFloorY;
         Actor_FloorHazard(obj);
-        if (obj->unk_68 <= 0) {
-            if (obj->unk_58 == -1) {
+        if (obj->vars.raw.unk_68 <= 0) {
+            if (obj->vars.raw.unk_58 == -1) {
                 if (!Obj_CanMoveForward(obj)) {
-                    ModelActor_SetAnim(obj, obj->unk_88 + 0xCC, 0x180);
+                    ModelActor_SetAnim(obj, obj->vars.raw.unk_88 + 0xCC, 0x180);
                 } else {
-                    ModelActor_SetAnim(obj, obj->unk_88 + 0xCD, 0x180);
+                    ModelActor_SetAnim(obj, obj->vars.raw.unk_88 + 0xCD, 0x180);
                 }
             } else if (Obj_CanMoveBack(obj)) {
-                ModelActor_SetAnim(obj, obj->unk_88 + 0xCC, 0x180);
+                ModelActor_SetAnim(obj, obj->vars.raw.unk_88 + 0xCC, 0x180);
             } else {
-                ModelActor_SetAnim(obj, obj->unk_88 + 0xCD, 0x180);
+                ModelActor_SetAnim(obj, obj->vars.raw.unk_88 + 0xCD, 0x180);
             }
-            obj->unk_58 = -3;
+            obj->vars.raw.unk_58 = -3;
         }
-    } else if (obj->unk_58 == -3) {
+    } else if (obj->vars.raw.unk_58 == -3) {
         if (ModelActor_AnimOnce(obj) == 1) {
             if (obj->health <= 0) {
                 func_8004BC6C(obj);
                 return;
             }
-            obj->unk_58 = -4;
-            if (obj->anim == obj->unk_88 + 0xCD) {
-                ModelActor_SetAnim(obj, obj->unk_88 + 0xCF, speed * 256.0f);
+            obj->vars.raw.unk_58 = -4;
+            if (obj->anim == obj->vars.raw.unk_88 + 0xCD) {
+                ModelActor_SetAnim(obj, obj->vars.raw.unk_88 + 0xCF, speed * 256.0f);
             } else {
-                ModelActor_SetAnim(obj, obj->unk_88 + 0xCE, speed * 256.0f);
+                ModelActor_SetAnim(obj, obj->vars.raw.unk_88 + 0xCE, speed * 256.0f);
             }
         }
-    } else if (obj->unk_58 == -4) {
+    } else if (obj->vars.raw.unk_58 == -4) {
         done = ModelActor_AnimOnce(obj);
         if (done == 1) {
-            if (obj->unk_70 != 0) {
-                obj->unk_68 = 0;
-                obj->unk_58 = 0;
-                if (obj->vid == 0x16 && obj->unk_9C == done) {
+            if (obj->vars.raw.unk_70 != 0) {
+                obj->vars.raw.unk_68 = 0;
+                obj->vars.raw.unk_58 = 0;
+                if (obj->vid == 0x16 && obj->vars.raw.unk_9C == done) {
                     obj->update = Ares_SummonWaves;
-                } else if (obj->vid == 0x16 && obj->unk_9C == 2) {
+                } else if (obj->vid == 0x16 && obj->vars.raw.unk_9C == 2) {
                     obj->update = Ares_Split;
                 } else {
                     obj->update = func_8004DA10;
                 }
             } else {
-                obj->unk_58 = -5;
-                obj->unk_68 = 70;
+                obj->vars.raw.unk_58 = -5;
+                obj->vars.raw.unk_68 = 70;
                 DazeFx_Spawn(obj);
             }
         }
-    } else if (obj->unk_58 == -5) {
-        obj->unk_68--;
-        ModelActor_SetAnim(obj, obj->unk_88 + 0xCA, 0x100);
+    } else if (obj->vars.raw.unk_58 == -5) {
+        obj->vars.raw.unk_68--;
+        ModelActor_SetAnim(obj, obj->vars.raw.unk_88 + 0xCA, 0x100);
         ModelActor_AnimLoop(obj);
-        if (obj->unk_68 == 0) {
-            obj->unk_58 = 0;
+        if (obj->vars.raw.unk_68 == 0) {
+            obj->vars.raw.unk_58 = 0;
         }
     } else {
-        if (obj->vid == 0x16 && obj->unk_9C == 1) {
+        if (obj->vid == 0x16 && obj->vars.raw.unk_9C == 1) {
             obj->update = Ares_SummonWaves;
-        } else if (obj->vid == 0x16 && obj->unk_9C == 2) {
+        } else if (obj->vid == 0x16 && obj->vars.raw.unk_9C == 2) {
             obj->update = Ares_Split;
         } else {
             obj->update = func_8004DA10;
@@ -870,7 +870,7 @@ void func_8004D368(Object *obj) {
 /* Player out of reach: stands turning towards the player (state 2 for 40 frames, then 1);
  * from other states goes back to wandering (state 4, func_8004BFD8). */
 void func_8004D82C(Object *obj) {
-    f32 speed = obj->unk_44 / 130.0f;
+    f32 speed = obj->vars.raw.unk_44 / 130.0f;
     s32 facing;
     s32 turnTimer;
     s32 state;
@@ -880,19 +880,19 @@ void func_8004D82C(Object *obj) {
     s32 heading;
 
     Obj_ReleaseAttackSlot(obj);
-    facing = obj->unk_7C & 0xFFFF;
-    turnTimer = obj->unk_78 & 0xFFFF;
-    state = obj->unk_74 & 0xFFFF;
-    stateTimer = (u32)obj->unk_74 >> 16;
-    hi7C = (u32)obj->unk_7C >> 16;
-    hi78 = (u32)obj->unk_78 >> 16;
+    facing = obj->vars.raw.unk_7C & 0xFFFF;
+    turnTimer = obj->vars.raw.unk_78 & 0xFFFF;
+    state = obj->vars.raw.unk_74 & 0xFFFF;
+    stateTimer = (u32)obj->vars.raw.unk_74 >> 16;
+    hi7C = (u32)obj->vars.raw.unk_7C >> 16;
+    hi78 = (u32)obj->vars.raw.unk_78 >> 16;
     if (state == 3) {
         state = 2;
         stateTimer = 40;
         turnTimer = 0;
     } else if (state != 2) {
-        obj->unk_74 = state = 4;
-        func_8004BFD8(obj, obj->unk_40, obj->unk_6C, obj->unk_3C);
+        obj->vars.raw.unk_74 = state = 4;
+        func_8004BFD8(obj, obj->vars.raw.unk_40, obj->vars.raw.unk_6C, obj->vars.raw.unk_3C);
         return;
     } else {
         stateTimer--;
@@ -900,7 +900,7 @@ void func_8004D82C(Object *obj) {
             state = 1;
         }
     }
-    obj->unk_74 = (stateTimer << 16) | state;
+    obj->vars.raw.unk_74 = (stateTimer << 16) | state;
     if (turnTimer != 0) {
         heading = obj->rotY & 0xFFFF;
         turnTimer--;
@@ -912,7 +912,7 @@ void func_8004D82C(Object *obj) {
             } else {
                 obj->rotY = AngleApproach(facing, heading, speed * 10.0f);
             }
-            ModelActor_SetAnim(obj, obj->unk_88 + 0xBE, 0xA0);
+            ModelActor_SetAnim(obj, obj->vars.raw.unk_88 + 0xBE, 0xA0);
         }
     } else {
         facing = atan2s(obj->worldPos[0] - gPlayer->worldPos[0], obj->worldPos[2] - gPlayer->worldPos[2]) & 0xFFFF;
@@ -922,10 +922,10 @@ void func_8004D82C(Object *obj) {
         } else {
             obj->rotY = AngleApproach((facing + 0x8000) & 0xFFFF, heading, speed * 10.0f);
         }
-        ModelActor_SetAnim(obj, obj->unk_88 + 0xBE, 0xA0);
+        ModelActor_SetAnim(obj, obj->vars.raw.unk_88 + 0xBE, 0xA0);
     }
-    obj->unk_7C = (hi7C << 16) | facing;
-    obj->unk_78 = (hi78 << 16) | turnTimer;
+    obj->vars.raw.unk_7C = (hi7C << 16) | facing;
+    obj->vars.raw.unk_78 = (hi78 << 16) | turnTimer;
 }
 
 /* Main state: finishes attack moves (moving during the lunges 0xD1-0xD4/0xDB with
@@ -944,11 +944,11 @@ void func_8004DA10(Object *obj) {
         return;
     }
     if (obj->vid == 0x16) {
-        if (obj->unk_9C == 0 && obj->maxHealth / 2 >= obj->health) {
+        if (obj->vars.raw.unk_9C == 0 && obj->maxHealth / 2 >= obj->health) {
             Ares_SummonWaves(obj);
             return;
         }
-        if (obj->unk_34 < 0) {
+        if (obj->vars.raw.unk_34 < 0) {
             obj->health += 5;
             if (obj->health >= obj->maxHealth) {
                 obj->health = obj->maxHealth;
@@ -956,15 +956,15 @@ void func_8004DA10(Object *obj) {
         }
     }
     Obj_SavePos(obj);
-    obj->unk_68 = 0;
+    obj->vars.raw.unk_68 = 0;
     obj->spellHit = 0;
-    if (obj->unk_58 > 0) {
-        obj->unk_58 -= 2;
-        if (obj->unk_58 < 0) {
-            obj->unk_58 = 0;
+    if (obj->vars.raw.unk_58 > 0) {
+        obj->vars.raw.unk_58 -= 2;
+        if (obj->vars.raw.unk_58 < 0) {
+            obj->vars.raw.unk_58 = 0;
         }
     } else {
-        obj->unk_58 = 0;
+        obj->vars.raw.unk_58 = 0;
     }
 
     switch (obj->anim) {
@@ -1021,7 +1021,7 @@ void func_8004DA10(Object *obj) {
                 if (obj->cooldown == 0
                     && ((obj->animTime >= 13.0f && obj->animTime <= 16.0f)
                         || (obj->animTime >= 25.0f && obj->animTime <= 28.0f))) {
-                    if (((Object *)obj->unk_5C)->vid == 0x5E) {
+                    if (((Object *)obj->vars.raw.unk_5C)->vid == 0x5E) {
                         Audio_PlaySfxAt(0x2F, 0, 4000.0f, obj->worldPos, 0);
                     } else {
                         Audio_PlaySfxAt(guRandom() % 2 + 0x88, 0, 4000.0f, obj->worldPos, 0);
@@ -1054,7 +1054,7 @@ void func_8004DA10(Object *obj) {
                 if (obj->cooldown == 0
                     && ((obj->animTime >= 7.0f && obj->animTime <= 11.0f)
                         || (obj->animTime >= 23.0f && obj->animTime <= 27.0f))) {
-                    if (((Object *)obj->unk_5C)->vid == 0x5E) {
+                    if (((Object *)obj->vars.raw.unk_5C)->vid == 0x5E) {
                         Audio_PlaySfxAt(0x2F, 0, 4000.0f, obj->worldPos, 0);
                     } else {
                         Audio_PlaySfxAt(guRandom() % 2 + 0x88, 0, 4000.0f, obj->worldPos, 0);
@@ -1073,7 +1073,7 @@ void func_8004DA10(Object *obj) {
                 if (obj->cooldown == 0
                     && ((obj->animTime >= 11.0f && obj->animTime <= 14.0f)
                         || (obj->animTime >= 21.0f && obj->animTime <= 24.0f))) {
-                    if (((Object *)obj->unk_5C)->vid == 0x5E) {
+                    if (((Object *)obj->vars.raw.unk_5C)->vid == 0x5E) {
                         Audio_PlaySfxAt(0x2F, 0, 4000.0f, obj->worldPos, 0);
                     } else {
                         Audio_PlaySfxAt(guRandom() % 2 + 0x88, 0, 4000.0f, obj->worldPos, 0);
@@ -1102,7 +1102,7 @@ void func_8004DA10(Object *obj) {
                 if (obj->cooldown == 0) {
                     if (obj->anim == 0xD4 || obj->anim == 0xFC) {
                         if (obj->animTime >= 7.0f && obj->animTime <= 11.0f) {
-                            if (((Object *)obj->unk_5C)->vid == 0x5E) {
+                            if (((Object *)obj->vars.raw.unk_5C)->vid == 0x5E) {
                                 Audio_PlaySfxAt(0x2F, 0, 4000.0f, obj->worldPos, 0);
                             } else {
                                 Audio_PlaySfxAt(guRandom() % 2 + 0x88, 0, 4000.0f, obj->worldPos, 0);
@@ -1110,7 +1110,7 @@ void func_8004DA10(Object *obj) {
                             obj->cooldown = 3;
                         }
                     } else if (obj->animTime >= 3.0f && obj->animTime <= 7.0f) {
-                        if (((Object *)obj->unk_5C)->vid == 0x5E) {
+                        if (((Object *)obj->vars.raw.unk_5C)->vid == 0x5E) {
                             Audio_PlaySfxAt(0x2F, 0, 4000.0f, obj->worldPos, 0);
                         } else {
                             Audio_PlaySfxAt(guRandom() % 2 + 0x88, 0, 4000.0f, obj->worldPos, 0);
@@ -1129,7 +1129,7 @@ void func_8004DA10(Object *obj) {
             case 0xC0:
             case 0xE8:
                 if (obj->cooldown == 0 && obj->animTime >= 2.0f && obj->animTime <= 5.0f) {
-                    if (((Object *)obj->unk_5C)->vid == 0x5E) {
+                    if (((Object *)obj->vars.raw.unk_5C)->vid == 0x5E) {
                         Audio_PlaySfxAt(0x2F, 0, 4000.0f, obj->worldPos, 0);
                     } else {
                         Audio_PlaySfxAt(guRandom() % 2 + 0x88, 0, 4000.0f, obj->worldPos, 0);
@@ -1140,7 +1140,7 @@ void func_8004DA10(Object *obj) {
             case 0xC1:
             case 0xE9:
                 if (obj->cooldown == 0 && obj->animTime >= 4.0f && obj->animTime <= 7.0f) {
-                    if (((Object *)obj->unk_5C)->vid == 0x5E) {
+                    if (((Object *)obj->vars.raw.unk_5C)->vid == 0x5E) {
                         Audio_PlaySfxAt(0x2F, 0, 4000.0f, obj->worldPos, 0);
                     } else {
                         Audio_PlaySfxAt(guRandom() % 2 + 0x88, 0, 4000.0f, obj->worldPos, 0);
@@ -1163,10 +1163,10 @@ void func_8004DA10(Object *obj) {
             case 0xD1:
             case 0xDB:
                 if (gPlayer->health <= 0) {
-                    ModelActor_SetAnim(obj, obj->unk_88 + 0xC5, 0x100);
+                    ModelActor_SetAnim(obj, obj->vars.raw.unk_88 + 0xC5, 0x100);
                     return;
                 }
-                obj->unk_60 = RandRange(8, 20);
+                obj->vars.raw.unk_60 = RandRange(8, 20);
                 obj->rotY = ((atan2s(obj->worldPos[0] - gPlayer->worldPos[0],
                                       obj->worldPos[2] - gPlayer->worldPos[2]) & 0xFFFF) + 0x8000) & 0xFFFF;
                 break;
@@ -1185,40 +1185,40 @@ void func_8004DA10(Object *obj) {
             case 0xFB:
             case 0xFC:
                 if (gPlayer->health <= 0) {
-                    ModelActor_SetAnim(obj, obj->unk_88 + 0xC5, 0x100);
+                    ModelActor_SetAnim(obj, obj->vars.raw.unk_88 + 0xC5, 0x100);
                     return;
                 }
-                obj->unk_60 = RandRange(8, 20);
+                obj->vars.raw.unk_60 = RandRange(8, 20);
                 break;
         }
     }
 
-    if (obj->unk_60 != 0) {
-        obj->unk_60--;
+    if (obj->vars.raw.unk_60 != 0) {
+        obj->vars.raw.unk_60--;
     }
-    if (gPlayer->health <= 0 && obj->unk_64 + 100 > Obj_Distance(obj, gPlayer, 1, 1)) {
-        dist = obj->unk_64 + 100;
+    if (gPlayer->health <= 0 && obj->vars.raw.unk_64 + 100 > Obj_Distance(obj, gPlayer, 1, 1)) {
+        dist = obj->vars.raw.unk_64 + 100;
     } else {
         dist = Obj_Distance(obj, gPlayer, 1, 1);
     }
-    if (Actor_OutOfRange(obj, dist, obj->unk_64)) {
+    if (Actor_OutOfRange(obj, dist, obj->vars.raw.unk_64)) {
         Obj_ReleaseAttackSlot(obj);
         return;
     }
     if (gDialogActive != 0) {
-        ModelActor_SetAnim(obj, obj->unk_88 + 0xBF, 0xA0);
+        ModelActor_SetAnim(obj, obj->vars.raw.unk_88 + 0xBF, 0xA0);
         return;
     }
-    if (dist > obj->unk_64 && obj->alerted == 0) {
-        obj->unk_98 = 0;
-        obj->unk_60 = 0;
-        func_8004BFD8(obj, obj->unk_40, obj->unk_6C, obj->unk_3C);
+    if (dist > obj->vars.raw.unk_64 && obj->alerted == 0) {
+        obj->vars.raw.unk_98 = 0;
+        obj->vars.raw.unk_60 = 0;
+        func_8004BFD8(obj, obj->vars.raw.unk_40, obj->vars.raw.unk_6C, obj->vars.raw.unk_3C);
         gFloorY = obj->floorY;
         Obj_MoveAndLand(obj, 1);
     } else {
         if (obj->alerted != 0 || Obj_InView(obj, gPlayer, 0x5000, 1)) {
-            if (obj->vid != 0x16 && obj->unk_9C == 0) {
-                obj->unk_9C = 1;
+            if (obj->vid != 0x16 && obj->vars.raw.unk_9C == 0) {
+                obj->vars.raw.unk_9C = 1;
                 if (!IN_RANGE(obj->vid, 0x17, 0x1D)) {
                     if (obj->vid == 0x14) {
                         Audio_PlaySfxAt(guRandom() % 4 + 0x6D, 1, 4500.0f, obj->worldPos, 0);
@@ -1229,13 +1229,13 @@ void func_8004DA10(Object *obj) {
                     }
                 }
             }
-            obj->unk_7C = 0;
-            obj->unk_78 = 0;
-            obj->unk_74 = (obj->unk_74 & 0xFFFF0000) | 3;
+            obj->vars.raw.unk_7C = 0;
+            obj->vars.raw.unk_78 = 0;
+            obj->vars.raw.unk_74 = (obj->vars.raw.unk_74 & 0xFFFF0000) | 3;
             func_8004C5A8(obj, dist);
         } else {
-            obj->unk_98 = 0;
-            obj->unk_60 = 0;
+            obj->vars.raw.unk_98 = 0;
+            obj->vars.raw.unk_60 = 0;
             func_8004D82C(obj);
         }
         gFloorY = obj->floorY;
@@ -1243,7 +1243,7 @@ void func_8004DA10(Object *obj) {
     }
     obj->worldPos[1] = obj->floorY = gFloorY;
     if (gWallObject != NULL) {
-        obj->unk_78 &= 0xFFFF0000;
+        obj->vars.raw.unk_78 &= 0xFFFF0000;
     }
     Actor_FloorHazard(obj);
     Obj_BumpActors(obj, 100, 100, 100, 100, 0);
@@ -1290,7 +1290,7 @@ s32 func_8004E72C(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
     s32 dist;
     s32 angle;
 
-    if ((obj->unk_4C.w & 0xFFFF) > 0 || obj->health <= 0 || obj->update == Ares_SummonWaves) {
+    if ((obj->vars.raw.unk_4C.w & 0xFFFF) > 0 || obj->health <= 0 || obj->update == Ares_SummonWaves) {
         return 0;
     }
     if (obj->vid == 0x16) {
@@ -1298,11 +1298,11 @@ s32 func_8004E72C(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
     }
     if (other != NULL) {
         if (other->vid == 1 || other->vid == 2) {
-            if (other->unk_7C != 0 || gDialogActive != 0) {
+            if (other->vars.raw.unk_7C != 0 || gDialogActive != 0) {
                 shielded = TRUE;
             }
         } else if (other->vid == 3 || other->vid == 4) {
-            if (other->unk_50 != 0 || gDialogActive != 0) {
+            if (other->vars.raw.unk_50 != 0 || gDialogActive != 0) {
                 shielded = TRUE;
             }
         } else if (other->vid == 5) {
@@ -1319,9 +1319,9 @@ s32 func_8004E72C(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
                     if (!(obj->animTime < 3.0) && obj->animTime < 11.0 && gPlayerInvulnTimer == 0
                         && Obj_CanHit(obj, other, 0x6000, 265)) {
                         other->unk_28 = 0xAA;
-                        other->unk_30 = 40;
+                        other->vars.raw.unk_30 = 40;
                         if ((obj->cooldown == 0) & !shielded) {
-                            if (((Object *)obj->unk_5C)->vid == 0x5D || ((Object *)obj->unk_5C)->vid == 0x5E) {
+                            if (((Object *)obj->vars.raw.unk_5C)->vid == 0x5D || ((Object *)obj->vars.raw.unk_5C)->vid == 0x5E) {
                                 Audio_PlaySfxAt(guRandom() % 3 + 0x82, 1, 4000.0f, obj->worldPos, 0);
                             } else {
                                 Audio_PlaySfxAt(guRandom() % 2 + 0x72, 0, 4000.0f, obj->worldPos, 0);
@@ -1334,9 +1334,9 @@ s32 func_8004E72C(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
                             result |= 2;
                         } else {
                             other->unk_28 = 0;
-                            obj->unk_74 = 0;
-                            obj->unk_78 = 0;
-                            obj->unk_7C = 0;
+                            obj->vars.raw.unk_74 = 0;
+                            obj->vars.raw.unk_78 = 0;
+                            obj->vars.raw.unk_7C = 0;
                         }
                     }
                     break;
@@ -1345,9 +1345,9 @@ s32 func_8004E72C(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
                     if (!(obj->animTime < 5.0) && obj->animTime < 11.0 && gPlayerInvulnTimer == 0
                         && Obj_CanHit(obj, other, 0x3000, 265)) {
                         other->unk_28 = 0xAA;
-                        other->unk_30 = 40;
+                        other->vars.raw.unk_30 = 40;
                         if ((obj->cooldown == 0) & !shielded) {
-                            if (((Object *)obj->unk_5C)->vid == 0x5D || ((Object *)obj->unk_5C)->vid == 0x5E) {
+                            if (((Object *)obj->vars.raw.unk_5C)->vid == 0x5D || ((Object *)obj->vars.raw.unk_5C)->vid == 0x5E) {
                                 Audio_PlaySfxAt(guRandom() % 3 + 0x82, 1, 4000.0f, obj->worldPos, 0);
                             } else {
                                 Audio_PlaySfxAt(guRandom() % 2 + 0x72, 0, 4000.0f, obj->worldPos, 0);
@@ -1360,9 +1360,9 @@ s32 func_8004E72C(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
                             result |= 2;
                         } else {
                             other->unk_28 = 0;
-                            obj->unk_74 = 0;
-                            obj->unk_78 = 0;
-                            obj->unk_7C = 0;
+                            obj->vars.raw.unk_74 = 0;
+                            obj->vars.raw.unk_78 = 0;
+                            obj->vars.raw.unk_7C = 0;
                         }
                     }
                     break;
@@ -1371,12 +1371,12 @@ s32 func_8004E72C(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
                 case 0xF9:
                 case 0xFA:
                     if (gPlayerInvulnTimer == 0) {
-                        if (obj->anim == obj->unk_88 + 0xD1) {
+                        if (obj->anim == obj->vars.raw.unk_88 + 0xD1) {
                             if ((!(obj->animTime < 15.0) && obj->animTime < 21.0)
                                 || (!(obj->animTime < 22.0) && obj->animTime < 28.0)) {
                                 inHitFrames = TRUE;
                             }
-                        } else if (obj->anim == obj->unk_88 + 0xD2) {
+                        } else if (obj->anim == obj->vars.raw.unk_88 + 0xD2) {
                             if ((!(obj->animTime < 14.0) && obj->animTime < 19.0)
                                 || (!(obj->animTime < 26.0) && obj->animTime < 33.0)) {
                                 inHitFrames = TRUE;
@@ -1385,9 +1385,9 @@ s32 func_8004E72C(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
                     }
                     if (inHitFrames == TRUE && Obj_CanHit(obj, other, 0x6000, 265)) {
                         other->unk_28 = 0xAA;
-                        other->unk_30 = 40;
+                        other->vars.raw.unk_30 = 40;
                         if ((obj->cooldown == 0) & !shielded) {
-                            if (((Object *)obj->unk_5C)->vid == 0x5D || ((Object *)obj->unk_5C)->vid == 0x5E) {
+                            if (((Object *)obj->vars.raw.unk_5C)->vid == 0x5D || ((Object *)obj->vars.raw.unk_5C)->vid == 0x5E) {
                                 Audio_PlaySfxAt(guRandom() % 3 + 0x82, 1, 4000.0f, obj->worldPos, 0);
                             } else {
                                 Audio_PlaySfxAt(guRandom() % 2 + 0x72, 0, 4000.0f, obj->worldPos, 0);
@@ -1400,9 +1400,9 @@ s32 func_8004E72C(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
                             result |= 2;
                         } else {
                             other->unk_28 = 0;
-                            obj->unk_74 = 0;
-                            obj->unk_78 = 0;
-                            obj->unk_7C = 0;
+                            obj->vars.raw.unk_74 = 0;
+                            obj->vars.raw.unk_78 = 0;
+                            obj->vars.raw.unk_7C = 0;
                         }
                     }
                     break;
@@ -1411,7 +1411,7 @@ s32 func_8004E72C(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
                     if (!(obj->animTime < 13.0) && obj->animTime < 19.0 && gPlayerInvulnTimer == 0
                         && Obj_CanHit(obj, other, 0x6000, 265)) {
                         other->unk_28 = 0xAA;
-                        other->unk_30 = 40;
+                        other->vars.raw.unk_30 = 40;
                         if ((obj->cooldown == 0) & !shielded) {
                             Audio_PlaySfxAt(guRandom() % 2 + 0x72, 0, 4000.0f, obj->worldPos, 0);
                             obj->cooldown = 5;
@@ -1422,9 +1422,9 @@ s32 func_8004E72C(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
                             result |= 2;
                         } else {
                             other->unk_28 = 0;
-                            obj->unk_74 = 0;
-                            obj->unk_78 = 0;
-                            obj->unk_7C = 0;
+                            obj->vars.raw.unk_74 = 0;
+                            obj->vars.raw.unk_78 = 0;
+                            obj->vars.raw.unk_7C = 0;
                         }
                     }
                     break;
@@ -1448,9 +1448,9 @@ s32 func_8004E72C(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
                     }
                     if (inHitFrames == TRUE && Obj_CanHit(obj, other, 0x6000, 265)) {
                         other->unk_28 = 0xAA;
-                        other->unk_30 = 40;
+                        other->vars.raw.unk_30 = 40;
                         if ((obj->cooldown == 0) & !shielded) {
-                            if (((Object *)obj->unk_5C)->vid == 0x5D || ((Object *)obj->unk_5C)->vid == 0x5E) {
+                            if (((Object *)obj->vars.raw.unk_5C)->vid == 0x5D || ((Object *)obj->vars.raw.unk_5C)->vid == 0x5E) {
                                 Audio_PlaySfxAt(guRandom() % 3 + 0x82, 1, 4000.0f, obj->worldPos, 0);
                             } else {
                                 Audio_PlaySfxAt(guRandom() % 2 + 0x72, 0, 4000.0f, obj->worldPos, 0);
@@ -1463,9 +1463,9 @@ s32 func_8004E72C(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
                             result |= 2;
                         } else {
                             other->unk_28 = 0;
-                            obj->unk_74 = 0;
-                            obj->unk_78 = 0;
-                            obj->unk_7C = 0;
+                            obj->vars.raw.unk_74 = 0;
+                            obj->vars.raw.unk_78 = 0;
+                            obj->vars.raw.unk_7C = 0;
                         }
                     }
                     break;
@@ -1474,9 +1474,9 @@ s32 func_8004E72C(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
                     if (!(obj->animTime < 8.0) && obj->animTime < 18.0 && gPlayerInvulnTimer == 0
                         && Obj_CanHit(obj, other, 0x3900, 530)) {
                         other->unk_28 = 0xAA;
-                        other->unk_30 = 40;
+                        other->vars.raw.unk_30 = 40;
                         if ((obj->cooldown == 0) & !shielded) {
-                            if (((Object *)obj->unk_5C)->vid == 0x5D || ((Object *)obj->unk_5C)->vid == 0x5E) {
+                            if (((Object *)obj->vars.raw.unk_5C)->vid == 0x5D || ((Object *)obj->vars.raw.unk_5C)->vid == 0x5E) {
                                 Audio_PlaySfxAt(guRandom() % 3 + 0x82, 1, 4000.0f, obj->worldPos, 0);
                             } else {
                                 Audio_PlaySfxAt(guRandom() % 2 + 0x72, 0, 4000.0f, obj->worldPos, 0);
@@ -1489,10 +1489,10 @@ s32 func_8004E72C(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
                             result |= 2;
                         } else {
                             other->unk_28 = 0;
-                            obj->unk_74 = 0;
-                            obj->unk_78 = 0;
-                            obj->unk_7C = 0;
-                            obj->unk_98 = 0;
+                            obj->vars.raw.unk_74 = 0;
+                            obj->vars.raw.unk_78 = 0;
+                            obj->vars.raw.unk_7C = 0;
+                            obj->vars.raw.unk_98 = 0;
                         }
                     }
                     break;
@@ -1501,9 +1501,9 @@ s32 func_8004E72C(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
                     if (!(obj->animTime < 12.0) && obj->animTime < 19.0 && gPlayerInvulnTimer == 0
                         && Obj_CanHit(obj, other, 0x3900, 530)) {
                         other->unk_28 = 0xAA;
-                        other->unk_30 = 40;
+                        other->vars.raw.unk_30 = 40;
                         if ((obj->cooldown == 0) & !shielded) {
-                            if (((Object *)obj->unk_5C)->vid == 0x5D || ((Object *)obj->unk_5C)->vid == 0x5E) {
+                            if (((Object *)obj->vars.raw.unk_5C)->vid == 0x5D || ((Object *)obj->vars.raw.unk_5C)->vid == 0x5E) {
                                 Audio_PlaySfxAt(guRandom() % 3 + 0x82, 1, 4000.0f, obj->worldPos, 0);
                             } else {
                                 Audio_PlaySfxAt(guRandom() % 2 + 0x72, 0, 4000.0f, obj->worldPos, 0);
@@ -1516,10 +1516,10 @@ s32 func_8004E72C(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
                             result |= 2;
                         } else {
                             other->unk_28 = 0;
-                            obj->unk_74 = 0;
-                            obj->unk_78 = 0;
-                            obj->unk_7C = 0;
-                            obj->unk_98 = 0;
+                            obj->vars.raw.unk_74 = 0;
+                            obj->vars.raw.unk_78 = 0;
+                            obj->vars.raw.unk_7C = 0;
+                            obj->vars.raw.unk_98 = 0;
                         }
                     }
                     break;
@@ -1575,8 +1575,8 @@ s32 func_8004E72C(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
             push = FALSE;
         }
         if (obj->update != func_80050934 && obj->anim != 0xDD && obj->anim != 0x101) {
-            obj->unk_78 = 0;
-            obj->unk_7C = 0;
+            obj->vars.raw.unk_78 = 0;
+            obj->vars.raw.unk_7C = 0;
         }
         if (obj->update == Ares_Split) {
             pushOther = FALSE;
@@ -1601,25 +1601,25 @@ s32 func_8004E72C(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
     if (obj->update == Ares_CopyVanish || obj->update == func_8004F9DC) {
         return result;
     }
-    if (obj->update == func_8004D368 && obj->unk_58 != -5) {
+    if (obj->update == func_8004D368 && obj->vars.raw.unk_58 != -5) {
         canHurt = FALSE;
     }
     if (damage != 0 && canHurt && Obj_InHitArc(other, obj, arg8, 0xA000)) {
         if (canBlock && func_8004FCC8(obj)) {
-            ModelActor_SetAnim(obj, obj->unk_88 + 0xD0, 0x100);
+            ModelActor_SetAnim(obj, obj->vars.raw.unk_88 + 0xD0, 0x100);
             return result;
         }
         /* Always true: town people's dialog triggers are marked done. */
         if (obj->vid >= 0x17 || obj->vid < 0x21) {
-            if (obj->unk_8C != -1) {
-                gTriggers[obj->unk_8C].done = 1;
+            if (obj->vars.raw.unk_8C != -1) {
+                gTriggers[obj->vars.raw.unk_8C].done = 1;
             }
         }
         obj->unk_28 = 0xC4;
-        obj->unk_30 = arg5;
-        obj->unk_7C = 0;
-        obj->unk_78 = 0;
-        obj->unk_74 = (obj->unk_74 & 0xFFFF0000) | 3;
+        obj->vars.raw.unk_30 = arg5;
+        obj->vars.raw.unk_7C = 0;
+        obj->vars.raw.unk_78 = 0;
+        obj->vars.raw.unk_74 = (obj->vars.raw.unk_74 & 0xFFFF0000) | 3;
         if (!knockDown) {
             if (Obj_TakeDamage(other, obj, damage)) {
                 Obj_ReleaseAttackSlot(obj);
@@ -1632,7 +1632,7 @@ s32 func_8004E72C(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
         } else {
             Obj_TakeDamage(other, obj, damage);
         }
-        if (obj->unk_58 >= obj->unk_38 || knockDown) {
+        if (obj->vars.raw.unk_58 >= obj->vars.raw.unk_38 || knockDown) {
             angle = WrapAngleS16(attacker->rotY - obj->rotY);
             if (angle < 0) {
                 angle = -angle;
@@ -1641,18 +1641,18 @@ s32 func_8004E72C(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
             if (angle < 0) {
                 angle = -angle;
             }
-            obj->unk_68 = angle >> 11;
+            obj->vars.raw.unk_68 = angle >> 11;
             if (Obj_InView(obj, attacker, 0x8000, 0)) {
-                obj->unk_58 = -2;
-                obj->unk_50 = (obj->rotY + 0x8000) & 0xFFFF;
+                obj->vars.raw.unk_58 = -2;
+                obj->vars.raw.unk_50 = (obj->rotY + 0x8000) & 0xFFFF;
             } else {
-                obj->unk_58 = -1;
-                obj->unk_50 = obj->rotY;
+                obj->vars.raw.unk_58 = -1;
+                obj->vars.raw.unk_50 = obj->rotY;
             }
-            obj->unk_70 = knockDown;
+            obj->vars.raw.unk_70 = knockDown;
             func_8004D368(obj);
-        } else if (obj->unk_58 == -5 || obj->unk_58 >= 0) {
-            obj->unk_58 += damage;
+        } else if (obj->vars.raw.unk_58 == -5 || obj->vars.raw.unk_58 >= 0) {
+            obj->vars.raw.unk_58 += damage;
             func_8004D178(obj);
         }
         result |= 1;
@@ -1672,23 +1672,23 @@ void func_8004F9DC(Object *obj) {
     s32 dist;
     s32 anim;
 
-    if (obj->unk_8C == -1) {
-        obj->unk_8C = Trigger_Add(obj, 6, 1, 400, 1, D_800C7FA8[obj->unk_48], NULL);
+    if (obj->vars.raw.unk_8C == -1) {
+        obj->vars.raw.unk_8C = Trigger_Add(obj, 6, 1, 400, 1, D_800C7FA8[obj->vars.raw.unk_48], NULL);
     }
     dist = Obj_Distance(obj, gPlayer, 1, 1);
-    if (Actor_OutOfRange(obj, dist, obj->unk_64)) {
+    if (Actor_OutOfRange(obj, dist, obj->vars.raw.unk_64)) {
         Obj_ReleaseAttackSlot(obj);
         return;
     }
     Obj_SavePos(obj);
     if (dist < 400) {
-        obj->unk_70 = 1;
+        obj->vars.raw.unk_70 = 1;
     }
-    gTriggers[obj->unk_8C].range = obj->unk_54;
-    if (obj->unk_80 == -1) {
+    gTriggers[obj->vars.raw.unk_8C].range = obj->vars.raw.unk_54;
+    if (obj->vars.raw.unk_80 == -1) {
         Obj_TurnToward(obj, gPlayer, 6);
     }
-    if (obj->unk_54 >= dist) {
+    if (obj->vars.raw.unk_54 >= dist) {
         D_800BCA38[obj->vid] = obj;
         gDialogCamTargets[12] = obj;
     }
@@ -1696,10 +1696,10 @@ void func_8004F9DC(Object *obj) {
         obj->dialogAnim = 0;
         return;
     }
-    if (gDialogVars.unk_70 == obj->unk_48) {
+    if (gDialogVars.unk_70 == obj->vars.raw.unk_48) {
         obj->update = func_8004DA10;
         gDialogVars.unk_70 = -1;
-        gTriggers[obj->unk_8C].done = 1;
+        gTriggers[obj->vars.raw.unk_8C].done = 1;
         if (obj->vid >= 0x17) {
             if (obj->vid < 0x1D) {
                 func_8005154C();
@@ -1713,8 +1713,8 @@ void func_8004F9DC(Object *obj) {
         if (IN_RANGE(obj->vid, 0x17, 0x1D)) {
             anim = 0x101;
         }
-        if (obj->unk_80 != -1 && gDialogActive == 0 && obj->unk_70 == 0) {
-            Actor_Wander(obj, obj->unk_88 + 0xB9, anim, obj->unk_6C, obj->unk_3C);
+        if (obj->vars.raw.unk_80 != -1 && gDialogActive == 0 && obj->vars.raw.unk_70 == 0) {
+            Actor_Wander(obj, obj->vars.raw.unk_88 + 0xB9, anim, obj->vars.raw.unk_6C, obj->vars.raw.unk_3C);
             if (obj->vid == 0x14) {
                 func_80050A0C(obj, 0x49, 0);
             } else if (obj->vid == 0x15) {
@@ -1726,10 +1726,10 @@ void func_8004F9DC(Object *obj) {
             }
         } else {
             ModelActor_RestartAnim(obj, anim, 0xA0);
-            if (obj->unk_70 != 0) {
+            if (obj->vars.raw.unk_70 != 0) {
                 Obj_TurnToward(obj, gPlayer, 6);
             }
-            obj->unk_70 = 0;
+            obj->vars.raw.unk_70 = 0;
         }
     }
 }
@@ -1742,14 +1742,14 @@ void func_8004F9DC(Object *obj) {
 s32 func_8004FCC8(Object *obj) {
     s32 blocked;
 
-    if (obj->anim == obj->unk_88 + 0xD0) {
+    if (obj->anim == obj->vars.raw.unk_88 + 0xD0) {
         return 1;
     }
     if (obj->update == Ares_Split) {
         return 1;
     }
-    if (obj->unk_58 != -5 && obj->unk_30 != -1 && obj->update != func_80050934 && obj->spellHit == 0
-        && (obj->anim < obj->unk_88 + 0xC7 || obj->anim >= obj->unk_88 + 0xCA)) {
+    if (obj->vars.raw.unk_58 != -5 && obj->vars.raw.unk_30 != -1 && obj->update != func_80050934 && obj->spellHit == 0
+        && (obj->anim < obj->vars.raw.unk_88 + 0xC7 || obj->anim >= obj->vars.raw.unk_88 + 0xCA)) {
         if (obj->vid == 0x14 || obj->vid == 0x16) {
             blocked = guRandom() % 3 == 0;
         } else {
@@ -1781,31 +1781,31 @@ s32 func_8004FE40(Object *obj, f32 speed) {
     s32 move;
 
     if (obj->vid >= 0xE && (obj->vid < 0x13 || (obj->vid < 0x21 ? obj->vid >= 0x17 : FALSE))) {
-        if (obj->unk_60 == 0) {
+        if (obj->vars.raw.unk_60 == 0) {
             if (!(guRandom() & 3)) {
-                ModelActor_StartAnim(obj, obj->unk_88 + 0xD1, speed * 196.0f);
+                ModelActor_StartAnim(obj, obj->vars.raw.unk_88 + 0xD1, speed * 196.0f);
                 return 0;
             }
             switch (guRandom() % 5) {
                 case 0:
-                    ModelActor_SetAnim(obj, obj->unk_88 + 0xC1, speed * 196.0f);
+                    ModelActor_SetAnim(obj, obj->vars.raw.unk_88 + 0xC1, speed * 196.0f);
                     break;
                 case 2:
                     if (!IN_RANGE(obj->vid, 0x17, 0x1D)) {
                         ModelActor_SetAnim(obj, 0xDA, speed * 300.0f);
                     } else {
-                        ModelActor_SetAnim(obj, obj->unk_88 + 0xC0, speed * 196.0f);
+                        ModelActor_SetAnim(obj, obj->vars.raw.unk_88 + 0xC0, speed * 196.0f);
                     }
                     break;
                 case 3:
                     if (IN_RANGE(obj->vid, 0x17, 0x1D)) {
-                        ModelActor_SetAnim(obj, obj->unk_88 + 0xC1, speed * 196.0f);
+                        ModelActor_SetAnim(obj, obj->vars.raw.unk_88 + 0xC1, speed * 196.0f);
                     } else {
                         ModelActor_SetAnim(obj, 0xD9, speed * 256.0f);
                     }
                     break;
                 default:
-                    ModelActor_SetAnim(obj, obj->unk_88 + 0xC0, speed * 196.0f);
+                    ModelActor_SetAnim(obj, obj->vars.raw.unk_88 + 0xC0, speed * 196.0f);
                     break;
             }
             Audio_PlaySfxAt(guRandom() % 3 + 0x4B, 1, 4000.0f, obj->worldPos, 0);
@@ -1815,16 +1815,16 @@ s32 func_8004FE40(Object *obj, f32 speed) {
             timer = RandRange(10, 20);
             move = (guRandom() & 1) ? 4 : 5;
             circling = TRUE;
-            obj->unk_98 = (timer << 16) | move;
-            obj->unk_60 = 1;
+            obj->vars.raw.unk_98 = (timer << 16) | move;
+            obj->vars.raw.unk_60 = 1;
         } else if (guRandom() % 100 == 0) {
             if (guRandom() % 3 == 0) {
-                ModelActor_SetAnim(obj, obj->unk_88 + 0xC5, 0x100);
+                ModelActor_SetAnim(obj, obj->vars.raw.unk_88 + 0xC5, 0x100);
             } else {
-                ModelActor_SetAnim(obj, obj->unk_88 + 0xC4, 0x100);
+                ModelActor_SetAnim(obj, obj->vars.raw.unk_88 + 0xC4, 0x100);
             }
         } else {
-            ModelActor_SetAnim(obj, obj->unk_88 + 0xBF, 0x100);
+            ModelActor_SetAnim(obj, obj->vars.raw.unk_88 + 0xBF, 0x100);
         }
         return circling;
     }
@@ -1833,7 +1833,7 @@ s32 func_8004FE40(Object *obj, f32 speed) {
             ModelActor_SetAnim(obj, obj->anim + 1, speed * 196.0f);
             return 0;
         }
-        if (obj->unk_60 == 0) {
+        if (obj->vars.raw.unk_60 == 0) {
             if (guRandom() % 3 == 0) {
                 ModelActor_SetAnim(obj, 0xC1, speed * 196.0f);
             } else {
@@ -1850,16 +1850,16 @@ s32 func_8004FE40(Object *obj, f32 speed) {
         }
         if (guRandom() % 100 == 0) {
             if (guRandom() % 3 == 0) {
-                ModelActor_SetAnim(obj, obj->unk_88 + 0xC5, 0x100);
+                ModelActor_SetAnim(obj, obj->vars.raw.unk_88 + 0xC5, 0x100);
             } else {
-                ModelActor_SetAnim(obj, obj->unk_88 + 0xC4, 0x100);
+                ModelActor_SetAnim(obj, obj->vars.raw.unk_88 + 0xC4, 0x100);
             }
         } else {
-            ModelActor_SetAnim(obj, obj->unk_88 + 0xBF, 0x100);
+            ModelActor_SetAnim(obj, obj->vars.raw.unk_88 + 0xBF, 0x100);
         }
         return circling;
     }
-    if (obj->unk_60 == 0) {
+    if (obj->vars.raw.unk_60 == 0) {
         if (guRandom() % 3 == 0) {
             if (guRandom() & 1) {
                 ModelActor_StartAnim(obj, 0xDB, speed * 196.0f);
@@ -1869,9 +1869,9 @@ s32 func_8004FE40(Object *obj, f32 speed) {
             return 0;
         }
         if (guRandom() % 3 == 0) {
-            ModelActor_SetAnim(obj, obj->unk_88 + 0xC1, speed * 196.0f);
+            ModelActor_SetAnim(obj, obj->vars.raw.unk_88 + 0xC1, speed * 196.0f);
         } else {
-            ModelActor_SetAnim(obj, obj->unk_88 + 0xC0, speed * 196.0f);
+            ModelActor_SetAnim(obj, obj->vars.raw.unk_88 + 0xC0, speed * 196.0f);
         }
         if (obj->vid == 0x16) {
             Audio_PlaySfxAt(guRandom() % 4 + 0x30, 2, 6000.0f, obj->worldPos, 0);
@@ -1884,12 +1884,12 @@ s32 func_8004FE40(Object *obj, f32 speed) {
     }
     if (guRandom() % 100 == 0) {
         if (guRandom() % 3 == 0) {
-            ModelActor_SetAnim(obj, obj->unk_88 + 0xC5, 0x100);
+            ModelActor_SetAnim(obj, obj->vars.raw.unk_88 + 0xC5, 0x100);
         } else {
-            ModelActor_SetAnim(obj, obj->unk_88 + 0xC4, 0x100);
+            ModelActor_SetAnim(obj, obj->vars.raw.unk_88 + 0xC4, 0x100);
         }
     } else {
-        ModelActor_SetAnim(obj, obj->unk_88 + 0xBF, 0x100);
+        ModelActor_SetAnim(obj, obj->vars.raw.unk_88 + 0xBF, 0x100);
     }
     return circling;
 }
@@ -1900,7 +1900,7 @@ INCLUDE_ASM("src/game/actors/ares", func_8004FE40);
 /* Moves forward during the attack animations (lunges 0xD1/0xDB early, 0xD2 late, the dashes
  * 0xD3/0xD4 at speed 2500 in their first 9 frames, stopping at walls). */
 void func_80050528(Object *obj) {
-    f32 speed = obj->unk_44 / 130.0f;
+    f32 speed = obj->vars.raw.unk_44 / 130.0f;
 
     switch (obj->anim) {
         case 0xD1:
@@ -1935,12 +1935,12 @@ void func_80050528(Object *obj) {
                     Obj_TurnToward(obj, gPlayer, 4);
                     if (guRandom() % 100 == 0) {
                         if (guRandom() % 3 == 0) {
-                            ModelActor_SetAnim(obj, obj->unk_88 + 0xC5, 0x100);
+                            ModelActor_SetAnim(obj, obj->vars.raw.unk_88 + 0xC5, 0x100);
                         } else {
-                            ModelActor_SetAnim(obj, obj->unk_88 + 0xC4, 0x100);
+                            ModelActor_SetAnim(obj, obj->vars.raw.unk_88 + 0xC4, 0x100);
                         }
                     } else {
-                        ModelActor_SetAnim(obj, obj->unk_88 + 0xBF, 0xA0);
+                        ModelActor_SetAnim(obj, obj->vars.raw.unk_88 + 0xBF, 0xA0);
                     }
                 }
             }
@@ -1971,19 +1971,19 @@ void func_8005075C(Object *obj, s32 damage, s32 arg2, s32 arg3) {
         && obj->update != Ares_CopyVanish) {
         /* Always true: town people's dialog triggers are marked done. */
         if (obj->vid >= 0x17 || obj->vid < 0x21) {
-            if (obj->unk_8C != -1) {
-                gTriggers[obj->unk_8C].done = 1;
+            if (obj->vars.raw.unk_8C != -1) {
+                gTriggers[obj->vars.raw.unk_8C].done = 1;
             }
         }
         obj->update = func_80050934;
-        obj->unk_74 = (obj->unk_74 & 0xFFFF0000) | 3;
+        obj->vars.raw.unk_74 = (obj->vars.raw.unk_74 & 0xFFFF0000) | 3;
         if (obj->vid == 0x16) {
-            obj->unk_7C = 1;
+            obj->vars.raw.unk_7C = 1;
         } else {
-            obj->unk_7C = damage;
+            obj->vars.raw.unk_7C = damage;
         }
-        obj->unk_78 = arg2;
-        obj->unk_30 = arg3;
+        obj->vars.raw.unk_78 = arg2;
+        obj->vars.raw.unk_30 = arg3;
         angle = WrapAngleS16(gPlayer->rotY - obj->rotY);
         if (angle < 0) {
             angle = -angle;
@@ -1992,16 +1992,16 @@ void func_8005075C(Object *obj, s32 damage, s32 arg2, s32 arg3) {
         if (diff < 0) {
             diff = -diff;
         }
-        obj->unk_68 = diff >> 11;
+        obj->vars.raw.unk_68 = diff >> 11;
         if (Obj_InView(obj, gPlayer, 0x8000, 0)) {
-            obj->unk_58 = -2;
-            obj->unk_50 = (obj->rotY + 0x8000) & 0xFFFF;
+            obj->vars.raw.unk_58 = -2;
+            obj->vars.raw.unk_50 = (obj->rotY + 0x8000) & 0xFFFF;
         } else {
-            obj->unk_58 = -1;
-            obj->unk_50 = obj->rotY;
+            obj->vars.raw.unk_58 = -1;
+            obj->vars.raw.unk_50 = obj->rotY;
         }
         if (arg3 != -1) {
-            ModelActor_SetAnim(obj, guRandom() % 2 + 0xD7 + obj->unk_88, 0x100);
+            ModelActor_SetAnim(obj, guRandom() % 2 + 0xD7 + obj->vars.raw.unk_88, 0x100);
         }
         func_80050934(obj);
     }
@@ -2013,7 +2013,7 @@ INCLUDE_ASM("src/game/actors/ares", func_8005075C);
 /* Held: flashes (unk_28) and animates while unk_30 != -1; once released (unk_78 == 0) takes
  * the damage in unk_7C: dies (func_8004BC6C) or is knocked down (func_8004D368). */
 void func_80050934(Object *obj) {
-    if (obj->unk_30 != -1) {
+    if (obj->vars.raw.unk_30 != -1) {
         if (guRandom() % 3 == 0) {
             obj->unk_28 = RandRange(130, 190);
         } else {
@@ -2021,18 +2021,18 @@ void func_80050934(Object *obj) {
         }
         ModelActor_AnimLoop(obj);
     }
-    if (obj->unk_78 == 0) {
+    if (obj->vars.raw.unk_78 == 0) {
         obj->unk_28 = 0;
-        obj->unk_30 = 0;
-        if (Obj_TakeDamage(gPlayer, obj, obj->unk_7C)) {
+        obj->vars.raw.unk_30 = 0;
+        if (Obj_TakeDamage(gPlayer, obj, obj->vars.raw.unk_7C)) {
             Obj_ReleaseAttackSlot(obj);
             obj->unk_28 = 0;
             func_8004BC6C(obj);
             return;
         }
-        obj->unk_7C = 0;
-        obj->unk_78 = 0;
-        obj->unk_70 = 1;
+        obj->vars.raw.unk_7C = 0;
+        obj->vars.raw.unk_78 = 0;
+        obj->vars.raw.unk_70 = 1;
         func_8004D368(obj);
     }
 }
@@ -2125,8 +2125,8 @@ void Ares_SummonWaves(Object *obj) {
     s32 i;
 
     if (obj->update != Ares_SummonWaves) {
-        obj->unk_9C = 1;
-        obj->unk_30 = 0;
+        obj->vars.raw.unk_9C = 1;
+        obj->vars.raw.unk_30 = 0;
         obj->unk_28 = 0;
         obj->update = Ares_SummonWaves;
         gAresWave = 0;
@@ -2146,13 +2146,13 @@ void Ares_SummonWaves(Object *obj) {
                     minion = actor_spawn(8, point->worldPos[0], point->worldPos[1], point->worldPos[2]);
                     Actor_SetParams(minion, NULL, 8);
                     minion->collision = 0;
-                    minion->unk_84 = 0x55;
-                    minion->unk_80 = -1;
+                    minion->vars.raw.unk_84 = 0x55;
+                    minion->vars.raw.unk_80 = -1;
                     Obj_TurnToward(minion, gPlayer, 1);
                 }
                 Audio_PlaySfxAt(0x3A, 2, 8000.0f, minion->worldPos, 0);
             }
-            weapon = (Object *)obj->unk_5C;
+            weapon = (Object *)obj->vars.raw.unk_5C;
             if (weapon != NULL) {
                 weapon->priority = 8;
                 weapon->alpha = obj->alpha;
@@ -2167,8 +2167,8 @@ void Ares_SummonWaves(Object *obj) {
                     minion = actor_spawn(0x20, point->worldPos[0], point->worldPos[1], point->worldPos[2]);
                     Actor_SetParams(minion, NULL, 0x20);
                     minion->collision = 0;
-                    minion->unk_84 = 0x55;
-                    minion->unk_80 = -1;
+                    minion->vars.raw.unk_84 = 0x55;
+                    minion->vars.raw.unk_80 = -1;
                     Obj_TurnToward(minion, gPlayer, 1);
                 }
                 Audio_PlaySfxAt(0x3A, 2, 8000.0f, minion->worldPos, 0);
@@ -2183,8 +2183,8 @@ void Ares_SummonWaves(Object *obj) {
                     minion = actor_spawn(0x21, point->worldPos[0], point->worldPos[1], point->worldPos[2]);
                     Actor_SetParams(minion, NULL, 0x21);
                     minion->collision = 0;
-                    minion->unk_84 = 0x55;
-                    minion->unk_80 = -1;
+                    minion->vars.raw.unk_84 = 0x55;
+                    minion->vars.raw.unk_80 = -1;
                     Obj_TurnToward(minion, gPlayer, 1);
                 }
                 Audio_PlaySfxAt(0x3A, 2, 8000.0f, minion->worldPos, 0);
@@ -2199,8 +2199,8 @@ void Ares_SummonWaves(Object *obj) {
                     minion = actor_spawn(0x22, point->worldPos[0], point->worldPos[1], point->worldPos[2]);
                     Actor_SetParams(minion, NULL, 0x22);
                     minion->collision = 0;
-                    minion->unk_84 = 0x55;
-                    minion->unk_80 = -1;
+                    minion->vars.raw.unk_84 = 0x55;
+                    minion->vars.raw.unk_80 = -1;
                     Obj_TurnToward(minion, gPlayer, 1);
                 }
                 Audio_PlaySfxAt(0x3A, 2, 8000.0f, minion->worldPos, 0);
@@ -2215,8 +2215,8 @@ void Ares_SummonWaves(Object *obj) {
                     minion = actor_spawn(0x32, point->worldPos[0], point->worldPos[1], point->worldPos[2]);
                     Actor_SetParams(minion, NULL, 0x32);
                     minion->collision = 0;
-                    minion->unk_84 = 0x55;
-                    minion->unk_80 = -1;
+                    minion->vars.raw.unk_84 = 0x55;
+                    minion->vars.raw.unk_80 = -1;
                     Obj_TurnToward(minion, gPlayer, 1);
                 }
                 Audio_PlaySfxAt(0x3A, 2, 8000.0f, minion->worldPos, 0);
@@ -2226,7 +2226,7 @@ void Ares_SummonWaves(Object *obj) {
             if (gAresWaveKills == 4) {
                 gAresWaveKills = 0;
                 gAresWave = 6;
-                obj->unk_30 = 0;
+                obj->vars.raw.unk_30 = 0;
                 obj->unk_28 = 0;
                 Audio_PlaySfxAt(0x3B, 2, 8000.0f, obj->worldPos, 0);
                 Audio_PlaySfxAt(0x64, 0, 6000.0f, obj->worldPos, 0);
@@ -2235,7 +2235,7 @@ void Ares_SummonWaves(Object *obj) {
             break;
         case 6:
             ModelActor_AnimLoop(obj);
-            weapon = (Object *)obj->unk_5C;
+            weapon = (Object *)obj->vars.raw.unk_5C;
             obj->alpha += 6;
             if (obj->alpha >= 0x100) {
                 if (weapon != NULL) {
@@ -2261,8 +2261,8 @@ void Ares_Split(Object *obj) {
     Object *copy;
 
     if (obj->update != Ares_Split) {
-        obj->unk_9C = 2;
-        obj->unk_98 = 40;
+        obj->vars.raw.unk_9C = 2;
+        obj->vars.raw.unk_98 = 40;
         obj->update = Ares_Split;
         obj->health = obj->maxHealth;
 
@@ -2271,14 +2271,14 @@ void Ares_Split(Object *obj) {
         copy->rotY = obj->rotY;
         copy->health = obj->health;
         copy->maxHealth = obj->maxHealth;
-        copy->unk_9C = -1;
-        copy->unk_2C = obj->unk_2C;
-        copy->unk_38 = obj->unk_38;
-        copy->unk_40 = obj->unk_40;
-        copy->unk_44 = obj->unk_44;
-        copy->unk_84 = -1;
-        copy->unk_98 = 40;
-        copy->unk_54 = obj->unk_54;
+        copy->vars.raw.unk_9C = -1;
+        copy->vars.raw.unk_2C = obj->vars.raw.unk_2C;
+        copy->vars.raw.unk_38 = obj->vars.raw.unk_38;
+        copy->vars.raw.unk_40 = obj->vars.raw.unk_40;
+        copy->vars.raw.unk_44 = obj->vars.raw.unk_44;
+        copy->vars.raw.unk_84 = -1;
+        copy->vars.raw.unk_98 = 40;
+        copy->vars.raw.unk_54 = obj->vars.raw.unk_54;
         sAresCopy1 = copy;
 
         copy = func_8004B80C(obj->worldPos[0], obj->worldPos[1], obj->worldPos[2], 0x5D, 0x16);
@@ -2286,33 +2286,33 @@ void Ares_Split(Object *obj) {
         copy->rotY = obj->rotY;
         copy->health = obj->health;
         copy->maxHealth = obj->maxHealth;
-        copy->unk_9C = -2;
-        copy->unk_2C = obj->unk_2C;
-        copy->unk_38 = obj->unk_38;
-        copy->unk_40 = obj->unk_40;
-        copy->unk_44 = obj->unk_44;
+        copy->vars.raw.unk_9C = -2;
+        copy->vars.raw.unk_2C = obj->vars.raw.unk_2C;
+        copy->vars.raw.unk_38 = obj->vars.raw.unk_38;
+        copy->vars.raw.unk_40 = obj->vars.raw.unk_40;
+        copy->vars.raw.unk_44 = obj->vars.raw.unk_44;
         sAresCopy2 = copy;
-        copy->unk_84 = -1;
-        copy->unk_98 = 40;
-        copy->unk_54 = obj->unk_54;
+        copy->vars.raw.unk_84 = -1;
+        copy->vars.raw.unk_98 = 40;
+        copy->vars.raw.unk_54 = obj->vars.raw.unk_54;
 
         Audio_PlaySfxAt(0x3B, 2, 8000.0f, obj->worldPos, 0);
         Audio_PlaySfxAt(0x64, 0, 6000.0f, obj->worldPos, 0);
         return;
     }
-    if (obj->unk_98 != 0) {
-        obj->unk_98--;
+    if (obj->vars.raw.unk_98 != 0) {
+        obj->vars.raw.unk_98--;
     } else {
-        if (obj->unk_9C > 0) {
-            obj->unk_9C = 3;
+        if (obj->vars.raw.unk_9C > 0) {
+            obj->vars.raw.unk_9C = 3;
         }
         obj->update = func_8004DA10;
     }
     ModelActor_SetAnim(obj, 0xBF, 0xA0);
     ModelActor_AnimLoop(obj);
-    if (obj->unk_9C < 0) {
+    if (obj->vars.raw.unk_9C < 0) {
         Obj_SavePos(obj);
-        if (obj->unk_9C == -1) {
+        if (obj->vars.raw.unk_9C == -1) {
             obj->vel[0] = MulSin(196, WrapAngleS16(obj->rotY - 0x4000));
             obj->vel[2] = MulCos(196, WrapAngleS16(obj->rotY - 0x4000));
         } else {
@@ -2335,7 +2335,7 @@ INCLUDE_ASM("src/game/actors/ares", Ares_Split);
 /* Ares copy (or all three after Ares is defeated) vanishing: fades out with its weapon,
  * then frees both. */
 void Ares_CopyVanish(Object *obj) {
-    Object *weapon = (Object *)obj->unk_5C;
+    Object *weapon = (Object *)obj->vars.raw.unk_5C;
 
     obj->health = 0;
     obj->priority = 8;
@@ -2346,7 +2346,7 @@ void Ares_CopyVanish(Object *obj) {
     }
     if (obj->alpha <= 0) {
         obj->alpha = 0;
-        weapon = (Object *)obj->unk_5C;
+        weapon = (Object *)obj->vars.raw.unk_5C;
         if (weapon != NULL) {
             weapon->destroy(weapon);
         }

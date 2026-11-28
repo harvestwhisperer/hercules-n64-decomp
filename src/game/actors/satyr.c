@@ -90,17 +90,17 @@ s32 Satyr_Walk(Object *obj) {
         obj->vel[0] = MulSin(350, obj->rotY);
         obj->vel[2] = MulCos(350, obj->rotY);
         Obj_ApplyVelocity(obj);
-        if (!ObjectisInSector(obj, obj->unk_80)) {
+        if (!ObjectisInSector(obj, obj->vars.raw.unk_80)) {
             Obj_RestorePos(obj);
-            if (!ObjectisInSector(obj, obj->unk_80)) {
+            if (!ObjectisInSector(obj, obj->vars.raw.unk_80)) {
                 next = 11;
             } else {
                 if (guRandom() & 1) {
-                    obj->unk_6C = obj->rotY + (guRandom() % 0x4000 + 0x4000);
+                    obj->vars.raw.unk_6C = obj->rotY + (guRandom() % 0x4000 + 0x4000);
                 } else {
-                    obj->unk_6C = obj->rotY - (guRandom() % 0x4000 + 0x4000);
+                    obj->vars.raw.unk_6C = obj->rotY - (guRandom() % 0x4000 + 0x4000);
                 }
-                obj->unk_7C = 1;
+                obj->vars.raw.unk_7C = 1;
                 next = 8;
             }
         }
@@ -140,9 +140,9 @@ s32 Satyr_Charge(Object *obj) {
         obj->vel[0] = MulSin(500, angle);
         obj->vel[2] = MulCos(500, obj->rotY);
         Obj_ApplyVelocity(obj);
-        if (!ObjectisInSector(obj, obj->unk_80)) {
+        if (!ObjectisInSector(obj, obj->vars.raw.unk_80)) {
             Obj_RestorePos(obj);
-            if (!ObjectisInSector(obj, obj->unk_80)) {
+            if (!ObjectisInSector(obj, obj->vars.raw.unk_80)) {
                 next = 11;
             } else {
                 obj->rotY = angle;
@@ -209,9 +209,9 @@ s32 Satyr_BackOff(Object *obj) {
         obj->vel[0] = MulSin(500, angle);
         obj->vel[2] = MulCos(500, obj->rotY);
         Obj_ApplyVelocity(obj);
-        if (!ObjectisInSector(obj, obj->unk_80)) {
+        if (!ObjectisInSector(obj, obj->vars.raw.unk_80)) {
             Obj_RestorePos(obj);
-            if (!ObjectisInSector(obj, obj->unk_80)) {
+            if (!ObjectisInSector(obj, obj->vars.raw.unk_80)) {
                 next = 11;
             } else {
                 next = 10;
@@ -277,9 +277,9 @@ s32 func_80056348(Object *obj) {
         obj->vel[0] = MulSin(500, angle);
         obj->vel[2] = MulCos(500, obj->rotY);
         Obj_ApplyVelocity(obj);
-        if (!ObjectisInSector(obj, obj->unk_80)) {
+        if (!ObjectisInSector(obj, obj->vars.raw.unk_80)) {
             Obj_RestorePos(obj);
-            if (!ObjectisInSector(obj, obj->unk_80)) {
+            if (!ObjectisInSector(obj, obj->vars.raw.unk_80)) {
                 next = 11;
             } else {
                 obj->rotY = angle;
@@ -347,14 +347,14 @@ s32 Satyr_Turn(Object *obj) {
     ModelActor_SetAnim(obj, 0x134, 0x100);
     ModelActor_AnimLoop(obj);
     next = 8;
-    angle = AngleApproach(obj->unk_6C, obj->rotY, 5);
-    diff = WrapAngleS16(angle - obj->unk_6C);
+    angle = AngleApproach(obj->vars.raw.unk_6C, obj->rotY, 5);
+    diff = WrapAngleS16(angle - obj->vars.raw.unk_6C);
     if (diff < 0) {
         diff = -diff;
     }
     if (diff < 0x400) {
-        angle = obj->unk_6C;
-        next = obj->unk_7C;
+        angle = obj->vars.raw.unk_6C;
+        next = obj->vars.raw.unk_7C;
     }
     obj->rotY = angle;
     return next;
@@ -381,18 +381,18 @@ Object *Satyr_Create(s32 x, s32 y, s32 z) {
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
     obj->worldPos[0] = x;
     obj->type = 0x1B;
-    obj->unk_2C = 200;
-    obj->unk_40 = 500;
-    obj->unk_84 = -1;
+    obj->vars.raw.unk_2C = 200;
+    obj->vars.raw.unk_40 = 500;
+    obj->vars.raw.unk_84 = -1;
     obj->health = obj->maxHealth = 1;
     obj->worldPos[1] = y;
     obj->worldPos[2] = z;
-    obj->unk_30 = 0;
-    obj->unk_34 = 0;
-    obj->unk_3C = 1;
+    obj->vars.raw.unk_30 = 0;
+    obj->vars.raw.unk_34 = 0;
+    obj->vars.raw.unk_3C = 1;
     obj->floorY = y;
     obj->attachMtx = &gHercGrabRootMtx;
-    obj->unk_4C.w = 0;
+    obj->vars.raw.unk_4C.w = 0;
     obj->unk_28 = 0;
     obj->scale[0] = 16.0f;
     obj->scale[1] = 16.0f;
@@ -422,7 +422,7 @@ void Satyr_Update(Object *obj) {
         Satyr_Defeated(obj);
         return;
     }
-    state = obj->unk_3C;
+    state = obj->vars.raw.unk_3C;
     Obj_SavePos(obj);
     obj->spellHit = 0;
     /* a dead player counts as at least 6600 away */
@@ -475,7 +475,7 @@ void Satyr_Update(Object *obj) {
             fatal_error("Unknown AI state:%d\n", state);
             break;
     }
-    obj->unk_3C = next;
+    obj->vars.raw.unk_3C = next;
     gFloorY = obj->floorY;
     Obj_MoveAndLand(obj, 1);
     obj->worldPos[1] = obj->floorY = gFloorY;
@@ -520,9 +520,9 @@ void Satyr_Defeated(Object *obj) {
         obj->priority = 8;
         if ((obj->alpha -= 6) <= 0) {
             obj->alpha = 0;
-            if (obj->unk_34 > 0) {
-                gSpawnGroupKills[obj->unk_34 - 1]++;
-                obj->unk_34 = 0;
+            if (obj->vars.raw.unk_34 > 0) {
+                gSpawnGroupKills[obj->vars.raw.unk_34 - 1]++;
+                obj->vars.raw.unk_34 = 0;
             }
             if (obj->unk_C8 > 0) {
                 D_800BDA94[obj->unk_C8] = 2;
@@ -554,7 +554,7 @@ void Satyr_Hurt(Object *obj) {
                       (Object *)(s32)(obj->height - 50.0f), 300, 150, -1300, (void *)15, 1);
     }
     done = ModelActor_AnimOnce(obj);
-    obj->unk_68 = 0;
+    obj->vars.raw.unk_68 = 0;
     if (done == 1) {
         obj->update = Satyr_Update;
     }
@@ -574,30 +574,30 @@ void Satyr_KnockedDown(Object *obj) {
         Satyr_PlayHitSounds(obj);
     }
     Obj_SavePos(obj);
-    if (obj->unk_58 == -1 || obj->unk_58 == -2) {
+    if (obj->vars.raw.unk_58 == -1 || obj->vars.raw.unk_58 == -2) {
         if (gPlayer->anim == 0x14F) {
             speed = 500;
         }
-        obj->unk_68--;
-        if (obj->unk_58 == -1) {
+        obj->vars.raw.unk_68--;
+        if (obj->vars.raw.unk_58 == -1) {
             ModelActor_SetAnim(obj, 0x12F, 0x12C);
         } else {
             ModelActor_SetAnim(obj, 0x132, 0x12C);
         }
         ModelActor_AnimLoop(obj);
         speed += 1200;
-        if (obj->unk_68 >= 0) {
-            obj->vel[0] = MulSin(speed, obj->unk_50);
-            obj->vel[2] = MulCos(speed, obj->unk_50);
+        if (obj->vars.raw.unk_68 >= 0) {
+            obj->vel[0] = MulSin(speed, obj->vars.raw.unk_50);
+            obj->vel[2] = MulCos(speed, obj->vars.raw.unk_50);
             Obj_ApplyVelocity(obj);
             gFloorY = obj->floorY;
             Obj_MoveAndLand(obj, 0);
             obj->floorY = gFloorY;
-            if (obj->unk_68 > 0) {
+            if (obj->vars.raw.unk_68 > 0) {
                 return;
             }
         }
-        if (obj->unk_58 == -1) {
+        if (obj->vars.raw.unk_58 == -1) {
             if (Obj_CanMoveBack(obj)) {
                 ModelActor_SetAnim(obj, 0x12D, 0x12C);
             } else {
@@ -608,8 +608,8 @@ void Satyr_KnockedDown(Object *obj) {
         } else {
             ModelActor_SetAnim(obj, 0x12D, 0x12C);
         }
-        obj->unk_58 = -3;
-    } else if (obj->unk_58 == -3) {
+        obj->vars.raw.unk_58 = -3;
+    } else if (obj->vars.raw.unk_58 == -3) {
         done = ModelActor_AnimOnce(obj);
         if (obj->cooldown == 0 && !(obj->animTime < 17.0f) && obj->animTime < 22.0f) {
             Actor_PlayFootstep(obj, gFootstepSfx);
@@ -619,7 +619,7 @@ void Satyr_KnockedDown(Object *obj) {
             if (obj->health <= 0) {
                 Satyr_Defeated(obj);
             } else {
-                obj->unk_58 = -4;
+                obj->vars.raw.unk_58 = -4;
                 if (obj->anim == 0x12D) {
                     ModelActor_SetAnim(obj, 0x12A, 0x12C);
                 } else {
@@ -627,24 +627,24 @@ void Satyr_KnockedDown(Object *obj) {
                 }
             }
         }
-    } else if (obj->unk_58 == -4) {
+    } else if (obj->vars.raw.unk_58 == -4) {
         if (ModelActor_AnimOnce(obj) == 1) {
-            if (obj->unk_70 != 0) {
-                obj->unk_68 = 0;
-                obj->unk_58 = 0;
+            if (obj->vars.raw.unk_70 != 0) {
+                obj->vars.raw.unk_68 = 0;
+                obj->vars.raw.unk_58 = 0;
                 obj->update = Satyr_Update;
             } else {
-                obj->unk_58 = -5;
-                obj->unk_68 = 70;
+                obj->vars.raw.unk_58 = -5;
+                obj->vars.raw.unk_68 = 70;
                 DazeFx_Spawn(obj);
             }
         }
-    } else if (obj->unk_58 == -5) {
-        obj->unk_68--;
+    } else if (obj->vars.raw.unk_58 == -5) {
+        obj->vars.raw.unk_68--;
         ModelActor_SetAnim(obj, 0x125, 0x100);
         ModelActor_AnimLoop(obj);
-        if (obj->unk_68 == 0) {
-            obj->unk_58 = 0;
+        if (obj->vars.raw.unk_68 == 0) {
+            obj->vars.raw.unk_58 = 0;
         }
     } else {
         obj->update = Satyr_Update;
@@ -674,7 +674,7 @@ s32 Satyr_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
     Object *hitter;
     f32 d;
 
-    if ((obj->unk_4C.w & 0xFFFF) > 0 || obj->health <= 0) {
+    if ((obj->vars.raw.unk_4C.w & 0xFFFF) > 0 || obj->health <= 0) {
         return 0;
     }
     if (other != NULL) {
@@ -723,11 +723,11 @@ s32 Satyr_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
     }
 
     if (obj->update == Satyr_KnockedDown) {
-        hittable &= -(obj->unk_58 == -5);
+        hittable &= -(obj->vars.raw.unk_58 == -5);
     }
     if (damage != 0 && hittable && Obj_InHitArc(other, obj, arg8, 0x8000)) {
         obj->unk_28 = 0xC4;
-        obj->unk_30 = arg5;
+        obj->vars.raw.unk_30 = arg5;
         if (!knockDown && Obj_TakeDamage(other, obj, damage)) {
             obj->unk_28 = 0;
             Satyr_PlayHitSounds(obj);
@@ -736,19 +736,19 @@ s32 Satyr_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
             if (knockDown) {
                 Obj_TakeDamage(other, obj, damage);
             }
-            if (obj->unk_58 >= obj->unk_38 || knockDown) {
-                obj->unk_68 = 0;
+            if (obj->vars.raw.unk_58 >= obj->vars.raw.unk_38 || knockDown) {
+                obj->vars.raw.unk_68 = 0;
                 if (Obj_InView(obj, hitter, 0x8000, 0)) {
-                    obj->unk_58 = -2;
-                    obj->unk_50 = (obj->rotY + 0x8000) & 0xFFFF;
+                    obj->vars.raw.unk_58 = -2;
+                    obj->vars.raw.unk_50 = (obj->rotY + 0x8000) & 0xFFFF;
                 } else {
-                    obj->unk_58 = -1;
-                    obj->unk_50 = obj->rotY;
+                    obj->vars.raw.unk_58 = -1;
+                    obj->vars.raw.unk_50 = obj->rotY;
                 }
-                obj->unk_70 = knockDown;
+                obj->vars.raw.unk_70 = knockDown;
                 Satyr_KnockedDown(obj);
-            } else if (obj->unk_58 == -5 || obj->unk_58 >= 0) {
-                obj->unk_58 += damage;
+            } else if (obj->vars.raw.unk_58 == -5 || obj->vars.raw.unk_58 >= 0) {
+                obj->vars.raw.unk_58 += damage;
                 Satyr_Hurt(obj);
             }
         }
@@ -764,8 +764,8 @@ INCLUDE_ASM("src/game/actors/satyr", Satyr_Collide);
  * slot as Obj_Free does. */
 void Arrow_Destroy(Object *obj) {
     if (obj->type != 0) {
-        if (obj->unk_78 != 0) {
-            ((Object *)obj->unk_78)->unk_54 = 1;
+        if (obj->vars.raw.unk_78 != 0) {
+            ((Object *)obj->vars.raw.unk_78)->vars.raw.unk_54 = 1;
         }
         obj->draw = Obj_NoOp;
         obj->update = Obj_NoOp;
@@ -799,7 +799,7 @@ Object *Arrow_CreatePlayer(Object *shooter, Object *target, s32 aim) {
     arrow->update = Arrow_Update;
     arrow->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
     arrow->type = 0x4A;
-    arrow->unk_54 = 0;
+    arrow->vars.raw.unk_54 = 0;
     arrow->scale[0] += 64.0f;
     arrow->scale[1] += 64.0f;
     arrow->scale[2] += 64.0f;
@@ -812,7 +812,7 @@ Object *Arrow_CreatePlayer(Object *shooter, Object *target, s32 aim) {
     }
     speed = gCameraFov == 27.0f ? 6500 : 4000;
     launchY = shooter->vid == 5 ? 275 : 200;
-    arrow->unk_68 = 80;
+    arrow->vars.raw.unk_68 = 80;
     if (target == NULL) {
         aimY = 230;
     } else {
@@ -828,19 +828,19 @@ Object *Arrow_CreatePlayer(Object *shooter, Object *target, s32 aim) {
         }
         if (target->type < 0x1E ? target->type >= 0x1C : FALSE) {
             aimY = 0;
-            arrow->unk_68 = 250;
+            arrow->vars.raw.unk_68 = 250;
         } else {
             aimY = 230;
         }
     }
 aimed:
-    arrow->unk_58 = aimY;
-    arrow->unk_5C = 0;
-    arrow->unk_64 = (s32)target;
-    arrow->unk_6C = 0;
-    arrow->unk_74 = (s32)shooter;
-    arrow->unk_60 = gFrameCount;
-    arrow->unk_78 = (s32)ParticleGen_Create(12, 0, 0, 81, 4, 0, arrow, NULL, 100, 10, -1000, (void *)8, 20);
+    arrow->vars.raw.unk_58 = aimY;
+    arrow->vars.raw.unk_5C = 0;
+    arrow->vars.raw.unk_64 = (s32)target;
+    arrow->vars.raw.unk_6C = 0;
+    arrow->vars.raw.unk_74 = (s32)shooter;
+    arrow->vars.raw.unk_60 = gFrameCount;
+    arrow->vars.raw.unk_78 = (s32)ParticleGen_Create(12, 0, 0, 81, 4, 0, arrow, NULL, 100, 10, -1000, (void *)8, 20);
     if (target == NULL) {
         tx = shooter->worldPos[0] + MulSin(500, shooter->rotY);
         ty = shooter->worldPos[1] + MulSin(500, shooter->rotX);
@@ -907,7 +907,7 @@ Object *Arrow_Create(Object *shooter, Object *target) {
     arrow->update = Arrow_Update;
     arrow->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
     arrow->type = 0x4A;
-    arrow->unk_54 = 0;
+    arrow->vars.raw.unk_54 = 0;
     arrow->scale[0] += 64.0f;
     arrow->scale[1] += 64.0f;
     arrow->scale[2] += 64.0f;
@@ -919,14 +919,14 @@ Object *Arrow_Create(Object *shooter, Object *target) {
     } else {
         aimY = 230;
     }
-    arrow->unk_58 = aimY;
-    arrow->unk_5C = 0;
-    arrow->unk_64 = (s32)target;
-    arrow->unk_68 = 80;
-    arrow->unk_6C = 0;
-    arrow->unk_74 = (s32)shooter;
-    arrow->unk_78 = 0;
-    arrow->unk_60 = gFrameCount;
+    arrow->vars.raw.unk_58 = aimY;
+    arrow->vars.raw.unk_5C = 0;
+    arrow->vars.raw.unk_64 = (s32)target;
+    arrow->vars.raw.unk_68 = 80;
+    arrow->vars.raw.unk_6C = 0;
+    arrow->vars.raw.unk_74 = (s32)shooter;
+    arrow->vars.raw.unk_78 = 0;
+    arrow->vars.raw.unk_60 = gFrameCount;
     if (target == NULL) {
         tx = shooter->worldPos[0] + MulSin(500, shooter->rotY);
         ty = shooter->worldPos[1] + MulSin(500, shooter->rotX);
@@ -986,52 +986,52 @@ void Arrow_Update(Object *arrow) {
     s32 life;
 
     Obj_SavePos(arrow);
-    if (arrow->unk_5C == 0) {
-        gFloorY = arrow->unk_8C;
+    if (arrow->vars.raw.unk_5C == 0) {
+        gFloorY = arrow->vars.raw.unk_8C;
         landed = Obj_MoveAndLand(arrow, 0);
-        arrow->unk_8C = gFloorY;
+        arrow->vars.raw.unk_8C = gFloorY;
     }
     if (landed || gWallObject != NULL) {
-        if (arrow->unk_5C == 0) {
+        if (arrow->vars.raw.unk_5C == 0) {
             Audio_PlaySfxAt(guRandom() % 2 + 0x2B, 0, 5000.0f, arrow->worldPos, 0);
         }
-        arrow->unk_5C = 1;
+        arrow->vars.raw.unk_5C = 1;
         arrow->vel[0] = arrow->vel[1] = arrow->vel[2] = 0.0f;
         if (gWallObject != NULL && gWallObject->type == 0x40) {
             Spawner_Contact(gWallObject, arrow, 50, 20, 1);
         }
-        if (gFrameCount - arrow->unk_60 > 60) {
+        if (gFrameCount - arrow->vars.raw.unk_60 > 60) {
             arrow->destroy(arrow);
         }
         return;
     }
 
-    target = (Object *)arrow->unk_64;
+    target = (Object *)arrow->vars.raw.unk_64;
     if (target == NULL) {
         target = Obj_FindNearest(arrow, 14, 30, 1000, 1, 0);
         if (target == NULL || target == gBoss) {
-            arrow->unk_58 = 0;
+            arrow->vars.raw.unk_58 = 0;
             Obj_ApplyAccel(arrow);
             Obj_ApplyVelocity(arrow);
-            if (gFrameCount - arrow->unk_60 > 60) {
+            if (gFrameCount - arrow->vars.raw.unk_60 > 60) {
                 arrow->destroy(arrow);
             }
             return;
         }
         switch (target->vid) {
             case 1 ... 4:
-                arrow->unk_58 = 225;
+                arrow->vars.raw.unk_58 = 225;
                 break;
             case 5:
-                arrow->unk_58 = 165;
+                arrow->vars.raw.unk_58 = 165;
                 break;
             default:
                 if (target->type >= 0x1E) {
-                    arrow->unk_58 = 230;
+                    arrow->vars.raw.unk_58 = 230;
                 } else if (target->type < 0x1C) {
-                    arrow->unk_58 = 230;
+                    arrow->vars.raw.unk_58 = 230;
                 } else {
-                    arrow->unk_58 = 0;
+                    arrow->vars.raw.unk_58 = 0;
                 }
                 break;
         }
@@ -1041,7 +1041,7 @@ void Arrow_Update(Object *arrow) {
         return;
     }
 
-    if (arrow->unk_5C == 0) {
+    if (arrow->vars.raw.unk_5C == 0) {
         Obj_ApplyVelocity(arrow);
         pos = arrow->worldPos;
         targetPos = target->worldPos;
@@ -1060,30 +1060,30 @@ void Arrow_Update(Object *arrow) {
                 step[1] = arrow->worldPos[1] - y;
                 step[2] = arrow->worldPos[2] - z;
                 toTarget[0] = target->worldPos[0] - x;
-                toTarget[1] = (target->worldPos[1] + arrow->unk_58) - y;
+                toTarget[1] = (target->worldPos[1] + arrow->vars.raw.unk_58) - y;
                 toTarget[2] = target->worldPos[2] - z;
                 targetLen = Vec3_Length(toTarget);
                 stepLen = Vec3_Length(step);
                 along = targetLen * (Vec3_Dot(step, toTarget) / (targetLen * stepLen));
-                if (sqrtf(targetLen * targetLen - along * along) < arrow->unk_68) {
+                if (sqrtf(targetLen * targetLen - along * along) < arrow->vars.raw.unk_68) {
                     Audio_PlaySfxAt(guRandom() % 2 + 0x2B, 0, 9000.0f, targetPos, 0);
                     if (target->type < 0x1E ? target->type < 0x1C : TRUE) {
                         life = 15;
                         ParticleGen_Create(6, targetPos, 0, 22, 22, 0, (Object *)11,
-                                      (Object *)arrow->unk_58, 300, 150, -1300, (void *)life, 1);
+                                      (Object *)arrow->vars.raw.unk_58, 300, 150, -1300, (void *)life, 1);
                     } else {
                         life = 10;
                         ParticleGen_Create(5, targetPos, 0, 100, 100, 0, (Object *)40,
-                                      (Object *)arrow->unk_58, 700, 300, -1100, (void *)life, 3);
+                                      (Object *)arrow->vars.raw.unk_58, 700, 300, -1100, (void *)life, 3);
                     }
                     arrow->worldPos[0] = x + along * step[0] / stepLen;
                     arrow->worldPos[1] = y + along * step[1] / stepLen;
                     arrow->vel[0] = arrow->vel[1] = arrow->vel[2] = 0.0f;
-                    arrow->unk_5C = 1;
+                    arrow->vars.raw.unk_5C = 1;
                     arrow->worldPos[2] = z + along * step[2] / stepLen;
-                    arrow->unk_70 = arrow->rotY;
-                    arrow->unk_60 = 0;
-                    arrow->unk_6C = target->rotY;
+                    arrow->vars.raw.unk_70 = arrow->rotY;
+                    arrow->vars.raw.unk_60 = 0;
+                    arrow->vars.raw.unk_6C = target->rotY;
                     D_800BDA34 = 0.0f;
                     D_800C8170 = -0x2000;
                     target->alerted = 1;
@@ -1144,10 +1144,10 @@ void Arrow_Update(Object *arrow) {
                         case 0x1C:
                         case 0x1D:
                             Obj_SubtractHealth(target, 50);
-                            gEnemyHealthBar->unk_58 = (s32)target;
-                            gEnemyHealthBar->unk_5C = target->health;
-                            gEnemyHealthBar->unk_60 = target->maxHealth;
-                            gEnemyHealthBar->unk_64 = 160;
+                            gEnemyHealthBar->vars.raw.unk_58 = (s32)target;
+                            gEnemyHealthBar->vars.raw.unk_5C = target->health;
+                            gEnemyHealthBar->vars.raw.unk_60 = target->maxHealth;
+                            gEnemyHealthBar->vars.raw.unk_64 = 160;
                             break;
                     }
                 } else {
@@ -1172,18 +1172,18 @@ void Arrow_Update(Object *arrow) {
         switch (target->vid) {
             case 1:
             case 2:
-                if (target->unk_84 != 0) {
+                if (target->vars.raw.unk_84 != 0) {
                     arrow->destroy(arrow);
                 }
                 break;
             case 3:
             case 4:
-                if (target->unk_70 != 0) {
+                if (target->vars.raw.unk_70 != 0) {
                     arrow->destroy(arrow);
                 }
                 break;
             case 5:
-                if (target->unk_70 != 0) {
+                if (target->vars.raw.unk_70 != 0) {
                     arrow->destroy(arrow);
                 }
                 break;
@@ -1192,12 +1192,12 @@ void Arrow_Update(Object *arrow) {
             arrow->destroy(arrow);
         } else {
             arrow->worldPos[0] = target->worldPos[0];
-            arrow->worldPos[1] = target->worldPos[1] + arrow->unk_58;
+            arrow->worldPos[1] = target->worldPos[1] + arrow->vars.raw.unk_58;
             arrow->worldPos[2] = target->worldPos[2];
-            arrow->rotY = arrow->unk_70 + (target->rotY - arrow->unk_6C);
+            arrow->rotY = arrow->vars.raw.unk_70 + (target->rotY - arrow->vars.raw.unk_6C);
         }
     }
-    if (gFrameCount - arrow->unk_60 > 80) {
+    if (gFrameCount - arrow->vars.raw.unk_60 > 80) {
         arrow->destroy(arrow);
     }
 }

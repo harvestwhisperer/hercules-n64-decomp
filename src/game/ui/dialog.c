@@ -79,10 +79,10 @@ Object *Dialog_CreateObject(void) {
     obj->update = (void (*)(Object *))DisplayDialog;
     obj->priority = 13;
     obj->type = 10;
-    obj->unk_30 = -1;
-    obj->unk_2C = 0;
-    obj->unk_34 = 0;
-    obj->unk_38 = 0;
+    obj->vars.raw.unk_30 = -1;
+    obj->vars.raw.unk_2C = 0;
+    obj->vars.raw.unk_34 = 0;
+    obj->vars.raw.unk_38 = 0;
     obj->timer = 18;
     return obj;
 }
@@ -148,7 +148,7 @@ s32 Dialog_LoadByName(char *name) {
     gDialogFile = rsc_get_data(gDialogFileRsc);
     Dialog_Relocate(gDialogFile);
     dialogs = gDialogFile->dialogs;
-    gDialogObj->unk_30 = -1;
+    gDialogObj->vars.raw.unk_30 = -1;
     gDialogActive = 1;
 #if defined(VERSION_PAL)
     D_pal_800BE008 = 1;
@@ -156,12 +156,12 @@ s32 Dialog_LoadByName(char *name) {
     gDialogs = dialogs;
     for (i = 0; i < gDialogFile->count; i++) {
         if (strcmp(name, dialogs[i].name) == 0) {
-            gDialogObj->unk_2C = 1;
-            gDialogObj->unk_30 = i;
+            gDialogObj->vars.raw.unk_2C = 1;
+            gDialogObj->vars.raw.unk_30 = i;
             break;
         }
     }
-    if (gDialogObj->unk_30 == -1) {
+    if (gDialogObj->vars.raw.unk_30 == -1) {
         fatal_error("Unknown dialog:%s\n", name);
     }
     return TRUE;
@@ -172,16 +172,16 @@ Dialog *ChainDialog(s32 idx) {
     if (idx < 0 || idx >= gDialogFile->count) {
         fatal_error("ChainDialog() idx out of range:%d\n", idx);
     }
-    gDialogObj->unk_2C = 1;
-    gDialogObj->unk_30 = idx;
+    gDialogObj->vars.raw.unk_2C = 1;
+    gDialogObj->vars.raw.unk_30 = idx;
     return &gDialogs[idx];
 }
 
 /* Dialog object: state 1 starts the dialog (Dialog_Update), state 2 closes it and frees its
  * resources. */
 s32 DisplayDialog(Object *obj) {
-    s32 state = obj->unk_2C;
-    s32 cur = obj->unk_30;
+    s32 state = obj->vars.raw.unk_2C;
+    s32 cur = obj->vars.raw.unk_30;
     s32 ret = TRUE;
     s32 i;
 
@@ -211,7 +211,7 @@ s32 DisplayDialog(Object *obj) {
 #if defined(VERSION_PAL)
             D_pal_800BE008 = 0;
 #endif
-            obj->unk_7C = gFrameCount;
+            obj->vars.raw.unk_7C = gFrameCount;
             func_8003D4CC();
             state = 0;
             break;
@@ -219,8 +219,8 @@ s32 DisplayDialog(Object *obj) {
             fatal_error("Unknown DisplayDialog state:%d\n", state);
             break;
     }
-    obj->unk_2C = state;
-    obj->unk_30 = cur;
+    obj->vars.raw.unk_2C = state;
+    obj->vars.raw.unk_30 = cur;
     return ret;
 }
 
@@ -234,8 +234,8 @@ void Dialog_End(void) {
         Player_Switch(D_800BCA38[gPlayerType], gDialogAnimObj, gDialogVars.playerType, 1);
         gDialogVars.playerType = gPlayerType;
     }
-    if (gDialogObj->unk_34 != 0) {
-        gCamera->unk_2C = gDialogObj->unk_34;
+    if (gDialogObj->vars.raw.unk_34 != 0) {
+        gCamera->vars.raw.unk_2C = gDialogObj->vars.raw.unk_34;
     }
     if (gDialogVars.storyCommand == 0 && !changed) {
         Player_GiveControl(gPlayer);
@@ -247,14 +247,14 @@ void Dialog_End(void) {
     }
     if (gSectorCamera != NULL) {
         gSectorCameraTarget = gPlayer;
-        gCamera->unk_2C = (s32)gPlayer;
-        gCamera->unk_80 = (s32)gSectorCamera;
+        gCamera->vars.raw.unk_2C = (s32)gPlayer;
+        gCamera->vars.raw.unk_80 = (s32)gSectorCamera;
         Camera_SetMode(gCamera, 10, 0);
-    } else if (gDialogObj->unk_38 != 0) {
-        Camera_SetMode(gCamera, gDialogObj->unk_38, 1);
+    } else if (gDialogObj->vars.raw.unk_38 != 0) {
+        Camera_SetMode(gCamera, gDialogObj->vars.raw.unk_38, 1);
     }
-    gDialogObj->unk_34 = 0;
-    gDialogObj->unk_38 = 0;
+    gDialogObj->vars.raw.unk_34 = 0;
+    gDialogObj->vars.raw.unk_38 = 0;
 }
 
 /* Runs the open dialog each frame: tests its conditions, applies its changes, draws its box, face
@@ -289,7 +289,7 @@ void Dialog_Update(Object *obj) {
     }
     gCameraFov = 45.0f;
     Text_SetFont(0);
-    start = cur = obj->unk_30;
+    start = cur = obj->vars.raw.unk_30;
     if (gDialogFile->count - 1 < cur) {
         fatal_error("Currdialog out of range:%d  max:%d\n", cur, gDialogFile->count);
     }
@@ -405,23 +405,23 @@ void Dialog_Update(Object *obj) {
             if (cams[i].mode < 0) {
                 continue;
             }
-            gDialogObj->unk_38 = 2;
-            gDialogObj->unk_34 = gCamera->unk_2C;
+            gDialogObj->vars.raw.unk_38 = 2;
+            gDialogObj->vars.raw.unk_34 = gCamera->vars.raw.unk_2C;
             target = gDialogCamTargets[cams[i].obj];
             if (target->type != 0x33) {
                 Obj_TurnToward(target, gPlayer, 1);
             }
-            gCamera->unk_80 = 0;
+            gCamera->vars.raw.unk_80 = 0;
             if (IN_RANGE(cams[i].obj2, 0, 19)) {
-                gCamera->unk_80 = (s32)gDialogCamTargets[cams[i].obj2];
+                gCamera->vars.raw.unk_80 = (s32)gDialogCamTargets[cams[i].obj2];
             }
             if (cams->mode == 13) {
                 gPlayer->alpha = 0;
             }
             if (cams->mode == 10) {
-                gCamera->unk_34 = 0x226;
+                gCamera->vars.raw.unk_34 = 0x226;
             }
-            gCamera->unk_2C = (s32)target;
+            gCamera->vars.raw.unk_2C = (s32)target;
             gCamera->unk_28 = -1;
             Camera_SetMode(gCamera, cams->mode, 1);
             cams[i].mode = -cams[i].mode;
@@ -432,8 +432,8 @@ void Dialog_Update(Object *obj) {
         Dialog_Rearm(ChainDialog(cur));
         dlg->page = 0;
         dlg->choice = 0;
-        obj->unk_2C = state;
-        obj->unk_30 = cur;
+        obj->vars.raw.unk_2C = state;
+        obj->vars.raw.unk_30 = cur;
         return;
     }
     Player_TakeControl(gPlayer);
@@ -685,8 +685,8 @@ void Dialog_Update(Object *obj) {
     if (state == 2) {
         Dialog_End();
     }
-    obj->unk_2C = state;
-    obj->unk_30 = cur;
+    obj->vars.raw.unk_2C = state;
+    obj->vars.raw.unk_30 = cur;
 }
 #else
 INCLUDE_ASM("src/game/ui/dialog", Dialog_Update);
@@ -1017,10 +1017,10 @@ void Items_Reset(void) {
 /* Whether a dialog may start: none is loaded, and a second has passed since the last one closed. */
 #if defined(VERSION_PAL)
 s32 Dialog_CanStart(s32 delay) {
-    s32 waited = 60 / gDeltaFrames < gFrameCount - gDialogObj->unk_7C - delay;
+    s32 waited = 60 / gDeltaFrames < gFrameCount - gDialogObj->vars.raw.unk_7C - delay;
 #else
 s32 Dialog_CanStart(void) {
-    s32 waited = 60 / gDeltaFrames < gFrameCount - gDialogObj->unk_7C;
+    s32 waited = 60 / gDeltaFrames < gFrameCount - gDialogObj->vars.raw.unk_7C;
 #endif
     s32 none = gDialogFileRsc >> 31; /* -1 when no dialog file is loaded */
 

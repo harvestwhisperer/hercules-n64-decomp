@@ -157,17 +157,17 @@ Object *Serena_CreateNpc(s32 x, s32 y, s32 z) {
     obj->type = 0x31;
     obj->alpha = 0xFF;
     obj->floorY = y;
-    obj->unk_50 = 0;
+    obj->vars.raw.unk_50 = 0;
     obj->priority = 1;
     obj->maxHealth = 1500;
     obj->health = 1500;
     obj->scale[0] = 16.0f;
     obj->scale[1] = 16.0f;
     obj->scale[2] = 16.0f;
-    obj->unk_6C = Trigger_Add(obj, 6, 1, 400, 0, gSerenaDialogs[gCurrentArea], NULL);
+    obj->vars.raw.unk_6C = Trigger_Add(obj, 6, 1, 400, 0, gSerenaDialogs[gCurrentArea], NULL);
     D_800C8170 = -0x2000;
     D_800BDA34 = 0.0f;
-    obj->unk_54 = 300;
+    obj->vars.raw.unk_54 = 300;
     obj->radius = 150.0f;
     obj->height = 350.0f;
     obj->shadowSize = 200.0f;
@@ -193,17 +193,17 @@ Object *Serena_InitNpc(Object *obj, s32 x, s32 y, s32 z) {
     obj->type = 0x31;
     obj->alpha = 0xFF;
     obj->floorY = y;
-    obj->unk_50 = 0;
+    obj->vars.raw.unk_50 = 0;
     obj->priority = 1;
     obj->maxHealth = 1500;
     obj->health = 1500;
     obj->scale[0] = 16.0f;
     obj->scale[1] = 16.0f;
     obj->scale[2] = 16.0f;
-    obj->unk_6C = Trigger_Add(obj, 6, 1, 400, 0, gSerenaDialogs[gCurrentArea], NULL);
+    obj->vars.raw.unk_6C = Trigger_Add(obj, 6, 1, 400, 0, gSerenaDialogs[gCurrentArea], NULL);
     D_800C8170 = -0x2000;
     D_800BDA34 = 0.0f;
-    obj->unk_54 = 300;
+    obj->vars.raw.unk_54 = 300;
     obj->radius = 150.0f;
     obj->height = 350.0f;
     obj->shadowSize = 200.0f;
@@ -220,13 +220,13 @@ void Serena_NpcUpdate(Object *obj) {
 
     if (Actor_OutOfRange(obj, Obj_Distance(obj, gPlayer, 1, 1), 3000) == 0) {
         Obj_SavePos(obj);
-        if (obj->unk_80 == 0) {
+        if (obj->vars.raw.unk_80 == 0) {
             vy = obj->vel[1] - gDeltaTime * 11500.0f;
             gFloorY = obj->floorY;
             obj->vel[1] = vy;
             obj->worldPos[1] += vy * gDeltaTime;
             Obj_MoveAndLand(obj, 1);
-            obj->unk_80 = 1;
+            obj->vars.raw.unk_80 = 1;
             obj->floorY = gFloorY;
             obj->worldPos[1] = gFloorY;
         }
@@ -256,16 +256,16 @@ Object *Serena_Create(void) {
     obj->health = 1500;
     obj->priority = 1;
     obj->anim = -1;
-    obj->unk_3C = 0;
-    obj->unk_48 = 0;
-    obj->unk_50 = 0;
-    obj->unk_54 = 0;
-    obj->unk_58 = -1;
-    obj->unk_34 = -1;
+    obj->vars.raw.unk_3C = 0;
+    obj->vars.raw.unk_48 = 0;
+    obj->vars.raw.unk_50 = 0;
+    obj->vars.raw.unk_54 = 0;
+    obj->vars.raw.unk_58 = -1;
+    obj->vars.raw.unk_34 = -1;
     obj->floorY = 0.0f;
-    obj->unk_80 = -1;
-    obj->unk_70 = 0;
-    obj->unk_90 = 1;
+    obj->vars.raw.unk_80 = -1;
+    obj->vars.raw.unk_70 = 0;
+    obj->vars.raw.unk_90 = 1;
     D_80146068 = 0x131;
     D_801460D8 = -1;
     D_80146104 = 0;
@@ -302,18 +302,18 @@ Object *Serena_Init(Object *obj) {
     obj->scale[0] = 16.0f;
     obj->scale[1] = 16.0f;
     obj->scale[2] = 16.0f;
-    obj->unk_3C = 0;
-    obj->unk_48 = 0;
+    obj->vars.raw.unk_3C = 0;
+    obj->vars.raw.unk_48 = 0;
     obj->maxHealth = 1500;
     obj->health = 1500;
-    obj->unk_50 = 0;
-    obj->unk_54 = 0;
-    obj->unk_58 = -1;
-    obj->unk_34 = -1;
+    obj->vars.raw.unk_50 = 0;
+    obj->vars.raw.unk_54 = 0;
+    obj->vars.raw.unk_58 = -1;
+    obj->vars.raw.unk_34 = -1;
     obj->floorY = 0.0f;
-    obj->unk_80 = -1;
-    obj->unk_70 = 0;
-    obj->unk_90 = 1;
+    obj->vars.raw.unk_80 = -1;
+    obj->vars.raw.unk_70 = 0;
+    obj->vars.raw.unk_90 = 1;
     obj->radius = 150.0f;
     obj->height = 350.0f;
     obj->shadowSize = 200.0f;
@@ -332,7 +332,7 @@ void Serena_Die(Object *obj) {
 
     ModelActor_AnimOnce(obj);
     ModelActor_SetAnim(obj, 0x6A, 0x80);
-    obj->unk_40 = 7;
+    obj->vars.raw.unk_40 = 7;
     Camera_SetMode(gCamera, 0xC, 0);
     vy = obj->vel[1] - gDeltaTime * 5750.0f;
     y = obj->worldPos[1] + vy * gDeltaTime;
@@ -414,10 +414,10 @@ void Serena_Jump(Object *obj) {
         gJumpRequest = 2;
     }
 #endif
-    if (obj->unk_40 != 0) {
+    if (obj->vars.raw.unk_40 != 0) {
         gJumpRequest = 0;
     }
-    if (gJumpRequest != 0 && (obj->unk_48 == 0 || obj->unk_48 == -3)) {
+    if (gJumpRequest != 0 && (obj->vars.raw.unk_48 == 0 || obj->vars.raw.unk_48 == -3)) {
 #if defined(VERSION_P2000)
         if (gJumpRequest == 2) {
             gJumpRequest = 1;
@@ -425,17 +425,17 @@ void Serena_Jump(Object *obj) {
         } else {
             obj->vel[1] = 2700.0f;
         }
-        obj->unk_48 = 1;
+        obj->vars.raw.unk_48 = 1;
         obj->worldPos[1] += 1.0f;
 #else
-        obj->unk_48 = 1;
+        obj->vars.raw.unk_48 = 1;
         obj->vel[1] = 2700.0f;
         obj->worldPos[1] += 1.0f;
 #endif
         ModelActor_StartAnim(obj, 0x72, 0x100);
-        obj->unk_40 = 0;
+        obj->vars.raw.unk_40 = 0;
     }
-    if (obj->unk_48 == 1) {
+    if (obj->vars.raw.unk_48 == 1) {
         obj->vel[1] = obj->vel[1] + gDeltaTime * 475.0f - gDeltaTime * 11500.0f;
     } else {
         obj->vel[1] -= gDeltaTime * 5750.0f;
@@ -470,7 +470,7 @@ void Serena_Update(Object *obj) {
         return;
     }
     Obj_SavePos(obj);
-    if (obj->unk_90 == 1) {
+    if (obj->vars.raw.unk_90 == 1) {
         D_801460E8++;
     } else {
         if (D_801460E8 > 300) {
@@ -480,21 +480,21 @@ void Serena_Update(Object *obj) {
     }
     if (gCamera->unk_28 == 0x13) {
         if (gMnemAimTarget != 0 && Obj_InView(gCamera, gMnemAimTarget, 0x800, 0)) {
-            obj->unk_54 = (s32)gMnemAimTarget;
+            obj->vars.raw.unk_54 = (s32)gMnemAimTarget;
         } else {
-            obj->unk_54 = 0;
+            obj->vars.raw.unk_54 = 0;
         }
     }
     if (gCamera->unk_28 == 3 || gCamera->unk_28 == 4) {
-        if (obj->unk_54 != 0) {
+        if (obj->vars.raw.unk_54 != 0) {
             Player_DropLockOn(obj);
         }
         obj->alpha = 0;
     } else {
         obj->alpha = 0xFF;
     }
-    if (obj->unk_54 != 0) {
-        angle = Serena_AimPitch(obj, (Object *)obj->unk_54);
+    if (obj->vars.raw.unk_54 != 0) {
+        angle = Serena_AimPitch(obj, (Object *)obj->vars.raw.unk_54);
         D_800BDA04 = angle;
         D_800BCCA8 = ABS(angle) / 16384.0f;
         if (D_800BCCA8 > 1.0f) {
@@ -542,50 +542,50 @@ void Serena_Update(Object *obj) {
         mag = 82.0f;
     }
     if (mag < 5.0f) {
-        obj->unk_44 = 0;
+        obj->vars.raw.unk_44 = 0;
     } else {
-        if (mag > 5.0f && obj->unk_44 < 6) {
-            obj->unk_44 = 5;
+        if (mag > 5.0f && obj->vars.raw.unk_44 < 6) {
+            obj->vars.raw.unk_44 = 5;
         }
-        obj->unk_44 = obj->unk_44 + (mag - obj->unk_44) * gDeltaTime / 0.34f;
-        if (obj->unk_44 > 82) {
-            obj->unk_44 = 82;
+        obj->vars.raw.unk_44 = obj->vars.raw.unk_44 + (mag - obj->vars.raw.unk_44) * gDeltaTime / 0.34f;
+        if (obj->vars.raw.unk_44 > 82) {
+            obj->vars.raw.unk_44 = 82;
         }
-        if (obj->unk_44 < 0) {
-            obj->unk_44 = 0;
+        if (obj->vars.raw.unk_44 < 0) {
+            obj->vars.raw.unk_44 = 0;
         }
     }
     if (D_800B6B00 != 0) {
         if (ABS(gContStickX[0]) < ABS(gContStickY[0])) {
-            obj->unk_44 = 0;
+            obj->vars.raw.unk_44 = 0;
         } else {
             D_800B6B00 = 0;
         }
     }
-    if (obj->unk_44 >= 6) {
+    if (obj->vars.raw.unk_44 >= 6) {
         D_800BC9E4 = 0;
     } else {
         if (D_800BC9E4 >= 0) {
             D_800BC9E4++;
         }
-        obj->unk_44 = 0;
+        obj->vars.raw.unk_44 = 0;
     }
-    if (obj->unk_48 == -2) {
-        if (obj->unk_44 > 30) {
-            obj->unk_44 = 30;
+    if (obj->vars.raw.unk_48 == -2) {
+        if (obj->vars.raw.unk_44 > 30) {
+            obj->vars.raw.unk_44 = 30;
         }
-    } else if (obj->unk_48 == -3 && obj->unk_44 > 30) {
-        obj->unk_44 = 45;
+    } else if (obj->vars.raw.unk_48 == -3 && obj->vars.raw.unk_44 > 30) {
+        obj->vars.raw.unk_44 = 45;
     }
     gStickAngle = iatan2(gContStickX[0], gContStickY[0]);
     gStickWorldAngle = gCamera->rotY + gStickAngle;
-    if (obj->unk_68 > 0) {
-        obj->unk_68 -= 2;
-        if (obj->unk_68 < 0) {
-            obj->unk_68 = 0;
+    if (obj->vars.raw.unk_68 > 0) {
+        obj->vars.raw.unk_68 -= 2;
+        if (obj->vars.raw.unk_68 < 0) {
+            obj->vars.raw.unk_68 = 0;
         }
     }
-    if (obj->unk_40 == 7) {
+    if (obj->vars.raw.unk_40 == 7) {
         busy = TRUE;
         obj->vel[0] = 0.0f;
         obj->vel[2] = 0.0f;
@@ -597,34 +597,34 @@ void Serena_Update(Object *obj) {
         busy = FALSE;
     }
     Serena_Jump(obj);
-    target = (Object *)obj->unk_54;
+    target = (Object *)obj->vars.raw.unk_54;
     if (target != NULL && target->health <= 0) {
         Player_DropLockOn(obj);
     }
 
-    target = (Object *)obj->unk_54;
+    target = (Object *)obj->vars.raw.unk_54;
     if (target != NULL && !busy && gCamera->unk_28 != 0x13) {
         if (target->dist < 5000) {
-            if (obj->unk_44 >= 6) {
-                obj->worldPos[0] += MulSin(obj->unk_44 >> 1, gStickWorldAngle);
-                obj->worldPos[2] += MulCos(obj->unk_44 >> 1, gStickWorldAngle);
+            if (obj->vars.raw.unk_44 >= 6) {
+                obj->worldPos[0] += MulSin(obj->vars.raw.unk_44 >> 1, gStickWorldAngle);
+                obj->worldPos[2] += MulCos(obj->vars.raw.unk_44 >> 1, gStickWorldAngle);
             }
-            target = (Object *)obj->unk_54;
+            target = (Object *)obj->vars.raw.unk_54;
             obj->rotY = AngleApproach(
                 atan2s(target->worldPos[0] - obj->worldPos[0], target->worldPos[2] - obj->worldPos[2]), obj->rotY, 2);
-            obj->vel[0] = MulSin(obj->unk_44, gStickAngle);
-            obj->vel[2] = MulCos(obj->unk_44, gStickAngle);
+            obj->vel[0] = MulSin(obj->vars.raw.unk_44, gStickAngle);
+            obj->vel[2] = MulCos(obj->vars.raw.unk_44, gStickAngle);
         } else {
-            obj->unk_54 = 0;
-            gTargetMarker->unk_54 = 0;
+            obj->vars.raw.unk_54 = 0;
+            gTargetMarker->vars.raw.unk_54 = 0;
         }
     } else if (!busy) {
         if (!(gCamera->unk_28 == 3 || gCamera->unk_28 == 4)) {
-            if (obj->unk_44 >= 6) {
-                if (obj->unk_48 == 0 || obj->unk_48 == -2 || obj->unk_48 == -3) {
-                    if (obj->unk_44 >= 21) {
+            if (obj->vars.raw.unk_44 >= 6) {
+                if (obj->vars.raw.unk_48 == 0 || obj->vars.raw.unk_48 == -2 || obj->vars.raw.unk_48 == -3) {
+                    if (obj->vars.raw.unk_44 >= 21) {
                         rate = 3;
-                    } else if (obj->unk_44 >= 16) {
+                    } else if (obj->vars.raw.unk_44 >= 16) {
                         rate = 6;
                     } else {
                         rate = 2;
@@ -633,13 +633,13 @@ void Serena_Update(Object *obj) {
                 } else if (ABS(WrapAngleS16(gStickWorldAngle - obj->rotY)) < 0x4000) {
                     obj->rotY = AngleApproach(gStickWorldAngle, obj->rotY, 12);
                 } else {
-                    obj->unk_44 = 0;
+                    obj->vars.raw.unk_44 = 0;
                 }
             }
         } else {
-            obj->unk_44 = 0;
+            obj->vars.raw.unk_44 = 0;
         }
-        Obj_SetForwardSpeed(obj, obj->unk_44 * 19);
+        Obj_SetForwardSpeed(obj, obj->vars.raw.unk_44 * 19);
     }
     Obj_ApplyVelocityDt(obj);
     if (gCamera->unk_28 == 0x13) {
@@ -647,19 +647,19 @@ void Serena_Update(Object *obj) {
         dz = obj->worldPos[2] - gBoss->worldPos[2];
         if (sqrtf(dx * dx + dz * dz) > 4000.0f) {
             func_8000B75C(obj);
-            speed = MulSin(obj->unk_44 * 19, gStickAngle);
+            speed = MulSin(obj->vars.raw.unk_44 * 19, gStickAngle);
             speed = ABS(speed);
             angle = gCamera->rotY + sign(gContStickX[0]) * 0x3E00;
             obj->vel[0] = MulSin(speed, angle);
             obj->vel[2] = MulCos(speed, angle);
             Obj_ApplyVelocityDt(obj);
         }
-        if (obj->unk_44 < 6) {
+        if (obj->vars.raw.unk_44 < 6) {
             obj->rotY = gCamera->rotY;
         }
     }
 
-    if (obj->unk_40 == 7 || obj->unk_40 == 10) {
+    if (obj->vars.raw.unk_40 == 7 || obj->vars.raw.unk_40 == 10) {
         animDone = ModelActor_AnimOnce(obj);
     } else if (obj->anim == 0x68) {
         animDone = ModelActor_AnimSetRange(obj, -gContStickY[0], -50, 50);
@@ -669,8 +669,8 @@ void Serena_Update(Object *obj) {
         animDone = ModelActor_AnimLoop(obj);
     }
     if (!animDone) {
-        if (obj->unk_40 == 10 && obj->unk_48 == 0) {
-            if (obj->unk_44 >= 6) {
+        if (obj->vars.raw.unk_40 == 10 && obj->vars.raw.unk_48 == 0) {
+            if (obj->vars.raw.unk_44 >= 6) {
                 Serena_Actions(obj, animDone);
             } else {
                 /* hold the pose at frame 32 */
@@ -682,7 +682,7 @@ void Serena_Update(Object *obj) {
                 obj->worldPos[1] = obj->prevPos[1];
                 obj->worldPos[2] = obj->prevPos[2];
             }
-        } else if (obj->unk_40 != 7 && obj->unk_40 != 10) {
+        } else if (obj->vars.raw.unk_40 != 7 && obj->vars.raw.unk_40 != 10) {
             Serena_Actions(obj, animDone);
         }
     } else {
@@ -697,34 +697,34 @@ void Serena_Update(Object *obj) {
                 if (gBHeldFrames != 0) {
                     /* B still held: aim */
                     ModelActor_StartAnim(obj, 0x68, 0x80);
-                    obj->unk_40 = 0;
+                    obj->vars.raw.unk_40 = 0;
                     gFloorY = obj->floorY;
                     Obj_MoveAndLand(obj, 0);
                     obj->floorY = gFloorY;
-                    if (gWallObject != NULL && gWallObject->unk_8C == -999) {
+                    if (gWallObject != NULL && gWallObject->vars.raw.unk_8C == -999) {
                         Obj_TakeDamage(NULL, obj, 99999);
                     }
-                    if (gFloorObject != NULL && gFloorObject->unk_8C == -999) {
+                    if (gFloorObject != NULL && gFloorObject->vars.raw.unk_8C == -999) {
                         Obj_TakeDamage(NULL, obj, 99999);
                     }
                     D_800B6B00 = 1;
                     return;
                 }
-                Arrow_CreatePlayer(obj, (Object *)obj->unk_54, -2);
+                Arrow_CreatePlayer(obj, (Object *)obj->vars.raw.unk_54, -2);
                 Rumble_SendCmd(3, 0);
                 Rumble_SendCmd(2, 5);
                 Rumble_SendCmd(4, 0);
                 ModelActor_SetAnim(obj, 0x62, 0x100);
-                obj->unk_40 = 0;
+                obj->vars.raw.unk_40 = 0;
                 break;
             case 0x68:
-                Arrow_CreatePlayer(obj, (Object *)obj->unk_54, 0);
+                Arrow_CreatePlayer(obj, (Object *)obj->vars.raw.unk_54, 0);
                 Rumble_SendCmd(3, 0);
                 Rumble_SendCmd(2, 5);
                 Rumble_SendCmd(4, 0);
                 ModelActor_SetAnim(obj, 0x62, 0x100);
                 D_800C8170 = -0x2000;
-                obj->unk_40 = 0;
+                obj->vars.raw.unk_40 = 0;
                 D_800BDA34 = 0.0f;
                 D_800B6B00 = 1;
                 break;
@@ -732,7 +732,7 @@ void Serena_Update(Object *obj) {
             case 0x6F:
                 gPlayerInvulnTimer = 30;
                 gPlayerInvulnBlink = 1;
-                obj->unk_70 = 0;
+                obj->vars.raw.unk_70 = 0;
                 Serena_Actions(obj, animDone);
                 break;
             default:
@@ -745,7 +745,7 @@ void Serena_Update(Object *obj) {
     landed = Obj_MoveAndLand(obj, 0);
     obj->floorY = gFloorY;
     D_800BCC7C = gWallObject;
-    if (gWallObject != NULL && gWallObject->unk_8C == -999) {
+    if (gWallObject != NULL && gWallObject->vars.raw.unk_8C == -999) {
         Obj_TakeDamage(NULL, obj, 99999);
     }
     if (D_800BDA10 != NULL) {
@@ -753,7 +753,7 @@ void Serena_Update(Object *obj) {
         Rumble_SendCmd(2, 3);
         Rumble_SendCmd(4, 0);
     }
-    if (landed && obj->unk_48 == 1) {
+    if (landed && obj->vars.raw.unk_48 == 1) {
         if (gFallTimer != -50) {
             if (D_800BDCE0 != NULL) {
                 Actor_PlayFootstep(obj, 0x4D);
@@ -772,9 +772,9 @@ void Serena_Update(Object *obj) {
     color[1] = 0;
     color[0] = 0;
     if (D_800BDCE0 != NULL) {
-        color[0] = D_800BDCE0->unk_48;
-        color[1] = D_800BDCE0->unk_4C.w;
-        color[2] = D_800BDCE0->unk_50;
+        color[0] = D_800BDCE0->vars.raw.unk_48;
+        color[1] = D_800BDCE0->vars.raw.unk_4C.w;
+        color[2] = D_800BDCE0->vars.raw.unk_50;
     }
     if (color[0] != 0 || color[1] != 0 || color[2] != 0) {
         obj->shadowSize = 0.0f;
@@ -784,11 +784,11 @@ void Serena_Update(Object *obj) {
         color[2] = 0xFF;
     }
     if (gFloorObject != NULL) {
-        if (gFloorObject->unk_8C == -999) {
-            obj->unk_48 = 0;
+        if (gFloorObject->vars.raw.unk_8C == -999) {
+            obj->vars.raw.unk_48 = 0;
             Obj_TakeDamage(NULL, obj, 99999);
-        } else if (gFloorObject->unk_8C == -998) {
-            if (obj->unk_48 != -2 && obj->unk_48 == 1) {
+        } else if (gFloorObject->vars.raw.unk_8C == -998) {
+            if (obj->vars.raw.unk_48 != -2 && obj->vars.raw.unk_48 == 1) {
                 Rumble_SendCmd(3, 0);
                 Rumble_SendCmd(2, 4);
                 Rumble_SendCmd(4, 0);
@@ -796,52 +796,52 @@ void Serena_Update(Object *obj) {
                 Splash_Create(obj, color, 1);
                 Ripple_Create(obj, color);
             }
-            obj->unk_40 = 0;
-            obj->unk_48 = -2;
+            obj->vars.raw.unk_40 = 0;
+            obj->vars.raw.unk_48 = -2;
         } else if (D_800BDCE0 != NULL) {
-            if (obj->unk_48 != -4 && obj->unk_48 != -3 && obj->unk_48 == 1) {
+            if (obj->vars.raw.unk_48 != -4 && obj->vars.raw.unk_48 != -3 && obj->vars.raw.unk_48 == 1) {
                 Rumble_SendCmd(3, 0);
                 Rumble_SendCmd(2, 4);
                 Rumble_SendCmd(4, 0);
                 Splash_Create(obj, color, 1);
                 Ripple_Create(obj, color);
             }
-            obj->unk_48 = -3;
-        } else if (obj->unk_48 == -3 || obj->unk_48 == -2) {
-            obj->unk_48 = 0;
+            obj->vars.raw.unk_48 = -3;
+        } else if (obj->vars.raw.unk_48 == -3 || obj->vars.raw.unk_48 == -2) {
+            obj->vars.raw.unk_48 = 0;
         }
         if (obj->floorNormal[1] < 0.8) {
             /* too steep: slide */
-            obj->unk_48 = 1;
+            obj->vars.raw.unk_48 = 1;
             Player_Slide(obj);
             obj->vel[0] = 0.0f;
             obj->vel[1] = 0.0f;
             obj->vel[2] = 0.0f;
         }
         if (gFloorObject != NULL) {
-            obj->unk_9C = 0;
+            obj->vars.raw.unk_9C = 0;
             if (obj->health > 0) {
                 gFallTimer = 0;
             }
         }
     }
-    if (obj->unk_48 == -2) {
+    if (obj->vars.raw.unk_48 == -2) {
         obj->shadowSize = 0.0f;
-        if (obj->unk_44 >= 6) {
-            ModelActor_SwitchAnim(obj, 0x70, obj->unk_44 * 14);
+        if (obj->vars.raw.unk_44 >= 6) {
+            ModelActor_SwitchAnim(obj, 0x70, obj->vars.raw.unk_44 * 14);
         } else {
             ModelActor_SwitchAnim(obj, 0x71, 0x100);
         }
     }
-    if (obj->unk_48 == -3 || obj->unk_48 == -2) {
-        if (obj->unk_44 >= 6) {
+    if (obj->vars.raw.unk_48 == -3 || obj->vars.raw.unk_48 == -2) {
+        if (obj->vars.raw.unk_44 >= 6) {
             WadeRipple_Hide();
-            if (obj->unk_44 >= 26) {
+            if (obj->vars.raw.unk_44 >= 26) {
                 if (!(gFrameCount & 1)) {
                     Ripple_Create(obj, color);
                 }
                 every = gFrameCount & 3;
-            } else if (obj->unk_44 >= 11) {
+            } else if (obj->vars.raw.unk_44 >= 11) {
                 if (!(gFrameCount & 3)) {
                     Ripple_Create(obj, color);
                 }
@@ -871,25 +871,25 @@ void Serena_Update(Object *obj) {
             Serena_Footsteps(obj, gFloorObject->unk_D8, 0);
         }
     }
-    if (obj->unk_48 >= 0 || obj->unk_48 == -3) {
+    if (obj->vars.raw.unk_48 >= 0 || obj->vars.raw.unk_48 == -3) {
         if (landed) {
-            if (obj->unk_48 == 1) {
+            if (obj->vars.raw.unk_48 == 1) {
                 Rumble_SendCmd(3, 0);
                 Rumble_SendCmd(2, 4);
                 Rumble_SendCmd(4, 0);
                 ModelActor_StartAnim(obj, 0x62, 0x100);
             }
             func_8000BF04(obj, obj->floorY);
-        } else if (obj->unk_40 == 0 && obj->worldPos[1] - obj->floorY > 500.0f) {
-            if (obj->unk_48 == 0) {
-                obj->unk_48 = 1;
+        } else if (obj->vars.raw.unk_40 == 0 && obj->worldPos[1] - obj->floorY > 500.0f) {
+            if (obj->vars.raw.unk_48 == 0) {
+                obj->vars.raw.unk_48 = 1;
                 ModelActor_StartAnim(obj, 0x62, 0x100);
             }
             height = obj->worldPos[1] - obj->floorY;
             if (height > 4000.0f) {
-                obj->unk_9C = 1;
+                obj->vars.raw.unk_9C = 1;
                 if (gFallTimer > 50) {
-                    if (gLastFloorObject != NULL && gLastFloorObject->unk_8C == -999) {
+                    if (gLastFloorObject != NULL && gLastFloorObject->vars.raw.unk_8C == -999) {
                         Camera_SetMode(gCamera, 0xC, 0);
                     }
                     Audio_PlaySfxAt(0x3B, 1, 7000.0f, obj->worldPos, 0);
@@ -899,7 +899,7 @@ void Serena_Update(Object *obj) {
                     gFallTimer += gDeltaTicks;
                 }
             } else if (height > 700.0f) {
-                obj->unk_9C = 1;
+                obj->vars.raw.unk_9C = 1;
             }
         }
         Serena_ScanContacts(obj);
@@ -922,7 +922,7 @@ void Serena_Update(Object *obj) {
         Serena_UpdateSector(obj);
         if (D_8014606C != 0 && D_801460CC != NULL && obj->health != 0) {
             obj->vel[2] = obj->vel[0] = 0.0f;
-            sprintf(gDialogNameBuf, "DLOBJ_%s_%d", strupr(gLevelTable[gCurrentArea].name), D_801460CC->unk_40);
+            sprintf(gDialogNameBuf, "DLOBJ_%s_%d", strupr(gLevelTable[gCurrentArea].name), D_801460CC->vars.raw.unk_40);
             Dialog_LoadByName(gDialogNameBuf);
             D_801460CC = NULL;
         }
@@ -936,36 +936,36 @@ INCLUDE_ASM("src/game/player/serena", Serena_Update);
  * (kind 1) starts its camera path (unk_30 0: walk the path unk_5C under Serena_WalkPath) or fixed
  * camera (unk_30 1); kind 3 sets gSectorWeather; leaving all sectors restores the follow camera. */
 void Serena_UpdateSector(Object *obj) {
-    s32 prev = obj->unk_80;
+    s32 prev = obj->vars.raw.unk_80;
     s32 i;
     Object *cam;
 
     Obj_UpdateSector(obj, obj->worldPos[0], obj->worldPos[2]);
-    if (prev == obj->unk_80) {
+    if (prev == obj->vars.raw.unk_80) {
         return;
     }
-    if (obj->unk_80 >= 0) {
-        if (gSectors[obj->unk_80].kind == 1) {
+    if (obj->vars.raw.unk_80 >= 0) {
+        if (gSectors[obj->vars.raw.unk_80].kind == 1) {
             for (i = 0; i < gGenObjCameraCount; i++) {
                 cam = gGenObjCameras[i];
-                if (cam->unk_2C == gSectors[obj->unk_80].id) {
-                    switch (cam->unk_30) {
+                if (cam->vars.raw.unk_2C == gSectors[obj->vars.raw.unk_80].id) {
+                    switch (cam->vars.raw.unk_30) {
                         case 0:
                             Camera_SetMode(gCamera, 0xC, 0);
-                            obj->unk_8C = 0;
-                            obj->unk_5C = gSectors[obj->unk_80].id - 1;
-                            if (obj->unk_5C < 0) {
+                            obj->vars.raw.unk_8C = 0;
+                            obj->vars.raw.unk_5C = gSectors[obj->vars.raw.unk_80].id - 1;
+                            if (obj->vars.raw.unk_5C < 0) {
                                 fatal_error("Camera index: %d referes to invalid path.\n",
-                                            gSectors[obj->unk_80].id);
+                                            gSectors[obj->vars.raw.unk_80].id);
                             }
                             obj->update = Serena_WalkPath;
                             break;
                         case 1:
                             gSectorCamera = cam;
                             gSectorCameraTarget = gPlayer;
-                            gCamera->unk_2C = (s32)gPlayer;
-                            gCamera->unk_80 = (s32)cam;
-                            gCamera->unk_34 = 0;
+                            gCamera->vars.raw.unk_2C = (s32)gPlayer;
+                            gCamera->vars.raw.unk_80 = (s32)cam;
+                            gCamera->vars.raw.unk_34 = 0;
                             Camera_SetMode(gCamera, 0xA, 0);
                             break;
                     }
@@ -973,10 +973,10 @@ void Serena_UpdateSector(Object *obj) {
                 }
             }
         }
-        if (gSectors[obj->unk_80].kind == 3) {
-            gSectorWeather = gSectors[obj->unk_80].weather;
+        if (gSectors[obj->vars.raw.unk_80].kind == 3) {
+            gSectorWeather = gSectors[obj->vars.raw.unk_80].weather;
         }
-        Camera_SetSectorPreset(gSectors[obj->unk_80].id);
+        Camera_SetSectorPreset(gSectors[obj->vars.raw.unk_80].id);
     } else {
         gSectorCamera = NULL;
         if (gCamera->unk_28 != 9) {
@@ -1006,14 +1006,14 @@ void Serena_Actions(Object *obj, s32 animDone) {
     s32 quadrant;
     s32 turn;
 
-    Player_ChooseAttack(obj, (Object *)obj->unk_54);
-    if (obj->unk_48 == 1) {
+    Player_ChooseAttack(obj, (Object *)obj->vars.raw.unk_54);
+    if (obj->vars.raw.unk_48 == 1) {
         if (animDone) {
             ModelActor_StartAnim(obj, 0x62, 0x100);
         }
         return;
     }
-    if (obj->unk_48 == -2) {
+    if (obj->vars.raw.unk_48 == -2) {
         return;
     }
     if (obj->anim == 0x68) {
@@ -1022,13 +1022,13 @@ void Serena_Actions(Object *obj, s32 animDone) {
                 D_800BDA34 = (anim->time + 1.0f) / anim->data->keyCount;
                 D_800C8170 = (s32)(D_800BDA34 * 16384.0f) - 0x2000;
             }
-            Arrow_CreatePlayer(obj, (Object *)obj->unk_54, 0);
+            Arrow_CreatePlayer(obj, (Object *)obj->vars.raw.unk_54, 0);
             Rumble_SendCmd(3, 0);
             Rumble_SendCmd(2, 5);
             Rumble_SendCmd(4, 0);
             ModelActor_SetAnim(obj, 0x62, 0x100);
             D_800C8170 = -0x2000;
-            obj->unk_40 = 0;
+            obj->vars.raw.unk_40 = 0;
             D_800BDA34 = 0.0f;
             D_800B6B00 = 1;
             return;
@@ -1114,43 +1114,43 @@ void Serena_Actions(Object *obj, s32 animDone) {
                 case 0x1C:
                 case 0x1D:
                     Obj_SubtractHealth(target, 50);
-                    gEnemyHealthBar->unk_58 = (s32)target;
-                    gEnemyHealthBar->unk_5C = target->health;
-                    gEnemyHealthBar->unk_64 = 160;
-                    gEnemyHealthBar->unk_60 = target->maxHealth;
+                    gEnemyHealthBar->vars.raw.unk_58 = (s32)target;
+                    gEnemyHealthBar->vars.raw.unk_5C = target->health;
+                    gEnemyHealthBar->vars.raw.unk_64 = 160;
+                    gEnemyHealthBar->vars.raw.unk_60 = target->maxHealth;
                     break;
                 case 0x13:
                     Obj_TakeDamage(NULL, target, damage);
                     Braxis_Hurt(target);
                     target->unk_28 = 0xAA;
-                    target->unk_30 = 40;
+                    target->vars.raw.unk_30 = 40;
                     break;
             }
         } else {
             Audio_PlaySfxAt(guRandom() % 2 + 0x2D, 0, 5000.0f, obj->worldPos, 0);
             ModelActor_StartAnim(obj, 0x67, 0x200);
-            obj->unk_40 = 7;
+            obj->vars.raw.unk_40 = 7;
         }
         return;
     }
 
     found = NULL;
-    if (obj->unk_54 == 0 && !(gFrameCount & 7)) {
+    if (obj->vars.raw.unk_54 == 0 && !(gFrameCount & 7)) {
         found = Obj_FindNearest(obj, 0xE, 0x1F, 5000, 1, 0);
         if (found != NULL) {
-            gCandidateMarker->unk_54 = (s32)found;
+            gCandidateMarker->vars.raw.unk_54 = (s32)found;
         }
     }
     if (60 / gDeltaFrames < gZHeldFrames) {
-        obj->unk_54 = 0;
-        gTargetMarker->unk_54 = 0;
-        obj->unk_40 = 0;
+        obj->vars.raw.unk_54 = 0;
+        gTargetMarker->vars.raw.unk_54 = 0;
+        obj->vars.raw.unk_40 = 0;
         if (func_8002CD58(gCamera->unk_28)) {
             Camera_SetMode(gCamera, 2, 0);
         }
     } else if (gZPressed != 0) {
         if (func_8002CD58(gCamera->unk_28)) {
-            if (obj->unk_54 == 0) {
+            if (obj->vars.raw.unk_54 == 0) {
                 if (found == NULL) {
                     found = Obj_FindNearest(obj, 0xE, 0x1F, 5000, 1, 0);
                 }
@@ -1162,73 +1162,73 @@ void Serena_Actions(Object *obj, s32 animDone) {
                         gLockOnList[i].obj = NULL;
                         gLockOnList[i].dist = 5001;
                     }
-                    obj->unk_54 = (s32)found;
-                    gTargetMarker->unk_54 = (s32)found;
-                    gCandidateMarker->unk_54 = 0;
+                    obj->vars.raw.unk_54 = (s32)found;
+                    gTargetMarker->vars.raw.unk_54 = (s32)found;
+                    gCandidateMarker->vars.raw.unk_54 = 0;
                     ModelActor_SetAnim(obj, 0x62, 0x100);
-                    obj->unk_40 = 0;
+                    obj->vars.raw.unk_40 = 0;
                     return;
                 }
-                obj->unk_54 = 0;
-                gTargetMarker->unk_54 = 0;
-                gCandidateMarker->unk_54 = 0;
-                obj->unk_40 = 0;
+                obj->vars.raw.unk_54 = 0;
+                gTargetMarker->vars.raw.unk_54 = 0;
+                gCandidateMarker->vars.raw.unk_54 = 0;
+                obj->vars.raw.unk_40 = 0;
             } else {
-                found = LockOn_Next(obj, (Object *)obj->unk_54, 0xE, 0x38, 5000, 1);
+                found = LockOn_Next(obj, (Object *)obj->vars.raw.unk_54, 0xE, 0x38, 5000, 1);
                 if (found != NULL) {
-                    obj->unk_54 = (s32)found;
-                    gTargetMarker->unk_54 = (s32)found;
-                    gCandidateMarker->unk_54 = 0;
+                    obj->vars.raw.unk_54 = (s32)found;
+                    gTargetMarker->vars.raw.unk_54 = (s32)found;
+                    gCandidateMarker->vars.raw.unk_54 = 0;
                 } else {
-                    obj->unk_54 = 0;
-                    gTargetMarker->unk_54 = 0;
-                    obj->unk_40 = 0;
+                    obj->vars.raw.unk_54 = 0;
+                    gTargetMarker->vars.raw.unk_54 = 0;
+                    obj->vars.raw.unk_40 = 0;
                     Camera_SetMode(gCamera, 2, 0);
                 }
             }
         }
-    } else if (obj->unk_54 == 0 && (gCamera->unk_28 == 1 || gCamera->unk_28 == 6)) {
+    } else if (obj->vars.raw.unk_54 == 0 && (gCamera->unk_28 == 1 || gCamera->unk_28 == 6)) {
         Camera_SetMode(gCamera, 2, 0);
     }
 
-    if (obj->unk_44 >= 6) {
-        if (obj->unk_54 != 0) {
+    if (obj->vars.raw.unk_44 >= 6) {
+        if (obj->vars.raw.unk_54 != 0) {
             quadrant = (gStickAngle >> 14) & 3;
             turn = WrapAngleS16(gCamera->rotY + gStickAngle - obj->rotY);
             if (turn >= -0x2000 && turn < 0x2000) {
-                ModelActor_SwitchAnim(obj, 0x63, obj->unk_44 * 8);
+                ModelActor_SwitchAnim(obj, 0x63, obj->vars.raw.unk_44 * 8);
             } else if (turn < -0x6000 || turn >= 0x6000) {
-                ModelActor_SwitchAnim(obj, 0x64, obj->unk_44 * 8);
+                ModelActor_SwitchAnim(obj, 0x64, obj->vars.raw.unk_44 * 8);
             } else {
                 if (quadrant & 2) {
-                    ModelActor_SetAnim(obj, 0x65, obj->unk_44 * 8);
+                    ModelActor_SetAnim(obj, 0x65, obj->vars.raw.unk_44 * 8);
                 } else {
-                    ModelActor_SetAnim(obj, 0x66, obj->unk_44 * 8);
+                    ModelActor_SetAnim(obj, 0x66, obj->vars.raw.unk_44 * 8);
                 }
-                obj->unk_40 = 0;
+                obj->vars.raw.unk_40 = 0;
                 return;
             }
-        } else if (obj->unk_44 >= 51) {
-            ModelActor_SwitchAnim(obj, 0x61, obj->unk_44 * 8);
-        } else if (obj->unk_44 >= 21) {
+        } else if (obj->vars.raw.unk_44 >= 51) {
+            ModelActor_SwitchAnim(obj, 0x61, obj->vars.raw.unk_44 * 8);
+        } else if (obj->vars.raw.unk_44 >= 21) {
             if (obj->lastAnim == 0x60) {
-                ModelActor_SwitchAnimBlend(obj, 0x61, obj->unk_44 * 12, 2, 1.0f);
-                obj->unk_40 = 0;
+                ModelActor_SwitchAnimBlend(obj, 0x61, obj->vars.raw.unk_44 * 12, 2, 1.0f);
+                obj->vars.raw.unk_40 = 0;
                 return;
             }
-            ModelActor_SwitchAnim(obj, 0x61, obj->unk_44 * 12);
+            ModelActor_SwitchAnim(obj, 0x61, obj->vars.raw.unk_44 * 12);
         } else {
             if (obj->lastAnim == 0x62) {
-                ModelActor_RestartAnim(obj, 0x60, obj->unk_44 * 26);
-                obj->unk_40 = 0;
+                ModelActor_RestartAnim(obj, 0x60, obj->vars.raw.unk_44 * 26);
+                obj->vars.raw.unk_40 = 0;
                 return;
             }
-            ModelActor_SwitchAnim(obj, 0x60, obj->unk_44 * 26);
+            ModelActor_SwitchAnim(obj, 0x60, obj->vars.raw.unk_44 * 26);
         }
     } else {
         ModelActor_SwitchAnim(obj, 0x62, 0x100);
     }
-    obj->unk_40 = 0;
+    obj->vars.raw.unk_40 = 0;
 }
 #else
 INCLUDE_ASM("src/game/player/serena", Serena_Actions);
@@ -1323,8 +1323,8 @@ s32 Serena_ScanContacts(Object *obj) {
                     }
                     break;
             }
-            if ((hit & 1) && obj->unk_40 == 9) {
-                obj->unk_40 = 7;
+            if ((hit & 1) && obj->vars.raw.unk_40 == 9) {
+                obj->vars.raw.unk_40 = 7;
             }
             if (hit & 2) {
                 if (obj->cooldown == 0) {
@@ -1333,14 +1333,14 @@ s32 Serena_ScanContacts(Object *obj) {
                 }
                 Serena_TakeHit(o, obj, health);
             }
-            if (obj->unk_50 != 0) {
+            if (obj->vars.raw.unk_50 != 0) {
                 continue;
             }
             if (o->type >= 0x14 && o->type < 0x3A) {
                 if (o->type == 0x39) {
                     dist = Obj_Distance(obj, o, 1, 0);
                     bonus = 100;
-                    if ((dist < o->unk_54 + 100) & (dist < best)) {
+                    if ((dist < o->vars.raw.unk_54 + 100) & (dist < best)) {
                         if (Obj_FacingEachOther(obj, o, 0x5000)) {
                             best = dist;
                             sel = o;
@@ -1348,24 +1348,24 @@ s32 Serena_ScanContacts(Object *obj) {
                     }
                 } else if (o->type != 0x22) {
                     dist = Obj_Distance(obj, o, 1, 0);
-                    if ((dist < o->unk_54 + bonus) & (dist < best)) {
+                    if ((dist < o->vars.raw.unk_54 + bonus) & (dist < best)) {
                         if (Obj_InView(obj, o, 0x5000, 0)) {
                             best = dist;
                             sel = o;
                         }
                     }
                 }
-            } else if ((o->type == 0x48 || o->type == 3) && o->unk_40 > 0 && o->unk_50 > 0) {
+            } else if ((o->type == 0x48 || o->type == 3) && o->vars.raw.unk_40 > 0 && o->vars.raw.unk_50 > 0) {
                 dist = Vec3_Distance(obj->worldPos, o->worldPos);
-                if ((dist <= o->unk_50) & (dist <= best)) {
-                    if (o->unk_4C.w != 0 || Obj_InView(obj, o, 0x5000, 0)) {
+                if ((dist <= o->vars.raw.unk_50) & (dist <= best)) {
+                    if (o->vars.raw.unk_4C.w != 0 || Obj_InView(obj, o, 0x5000, 0)) {
                         best = dist;
                         sel = o;
                     }
                 }
             }
         }
-        obj->unk_34 = -1;
+        obj->vars.raw.unk_34 = -1;
         if (sel != NULL) {
             switch (sel->type) {
                 case 0x27:
@@ -1384,14 +1384,14 @@ s32 Serena_ScanContacts(Object *obj) {
                 case 0x35:
                 case 0x36:
                 case 0x37:
-                    obj->unk_34 = 0x10;
+                    obj->vars.raw.unk_34 = 0x10;
                     break;
                 case 0x39:
-                    obj->unk_34 = 0x12;
+                    obj->vars.raw.unk_34 = 0x12;
                     break;
                 case 0x3:
                 case 0x48:
-                    obj->unk_34 = 0x15;
+                    obj->vars.raw.unk_34 = 0x15;
                     D_801460CC = sel;
                     break;
             }
@@ -1413,8 +1413,8 @@ s32 Serena_TakeHit(Object *attacker, Object *obj, s32 health) {
 
     if (obj->health > 0) {
         ret = 1;
-        if (obj->unk_70 == 0) {
-            if (obj->unk_68 >= 300) {
+        if (obj->vars.raw.unk_70 == 0) {
+            if (obj->vars.raw.unk_68 >= 300) {
                 D_800BDA34 = 0.0f;
                 D_800C8170 = -0x2000;
                 if (Obj_SideOf(obj, attacker)) {
@@ -1425,16 +1425,16 @@ s32 Serena_TakeHit(Object *attacker, Object *obj, s32 health) {
                 ret = 1;
                 gPlayerInvulnTimer = 60;
                 gPlayerInvulnBlink = 1;
-                obj->unk_68 = 0;
-                obj->unk_70 = 1;
+                obj->vars.raw.unk_68 = 0;
+                obj->vars.raw.unk_70 = 1;
             } else {
                 D_800BDA34 = 0.0f;
                 D_800C8170 = -0x2000;
-                obj->unk_68 += health - obj->health;
+                obj->vars.raw.unk_68 += health - obj->health;
                 ModelActor_SetAnim(obj, 0x6B, 0x100);
                 ret = 0;
             }
-            obj->unk_40 = 7;
+            obj->vars.raw.unk_40 = 7;
         }
     }
     return ret;
@@ -1464,19 +1464,19 @@ void Serena_WalkPath(Object *obj) {
     s32 skip;
 
     Obj_SavePos(obj);
-    dx = obj->worldPos[0] - gSerenaPath[obj->unk_5C].pts[obj->unk_8C].x;
-    dz = obj->worldPos[2] - gSerenaPath[obj->unk_5C].pts[obj->unk_8C].z;
+    dx = obj->worldPos[0] - gSerenaPath[obj->vars.raw.unk_5C].pts[obj->vars.raw.unk_8C].x;
+    dz = obj->worldPos[2] - gSerenaPath[obj->vars.raw.unk_5C].pts[obj->vars.raw.unk_8C].z;
     if (sqrtf(dx * dx + dz * dz) < 100.0f) {
-        obj->unk_8C++;
+        obj->vars.raw.unk_8C++;
         demo = gDemoPlaying;
         skip = demo != 0;
-        if (obj->unk_8C >= gSerenaPath[obj->unk_5C].count - skip) {
+        if (obj->vars.raw.unk_8C >= gSerenaPath[obj->vars.raw.unk_5C].count - skip) {
             if (demo != 0) {
                 gDemoEnded = 1;
             } else {
                 obj->update = Serena_Update;
                 gSectorCamera = NULL;
-                obj->unk_8C = 0;
+                obj->vars.raw.unk_8C = 0;
                 gCamera->unk_28 = -1;
                 Camera_SetMode(gCamera, 2, 0);
             }
@@ -1540,8 +1540,8 @@ void Serena_InitPath(Object *obj) {
             gSerenaPath[0].pts[8] = D_80006770[8];
             gSerenaPath[0].pts[9] = D_80006770[9];
             gSerenaPath[0].pts[10] = D_80006770[10];
-            obj->unk_5C = 0;
-            obj->unk_8C = 0;
+            obj->vars.raw.unk_5C = 0;
+            obj->vars.raw.unk_8C = 0;
             obj->update = Serena_WalkPath;
             break;
     }

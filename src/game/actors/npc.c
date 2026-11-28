@@ -49,7 +49,7 @@ void Npc_PushOut(Object *npc, Object *other) {
 
     switch (npc->type) {
         case 0x32:
-            if (npc->unk_7C != 0 && gDialogVars.mayorGem == 0) {
+            if (npc->vars.raw.unk_7C != 0 && gDialogVars.mayorGem == 0) {
                 rangeX = 270;
                 rangeY = 500;
                 rangeZ = 270;
@@ -141,7 +141,7 @@ Object *Salmoneus_Create(s32 x, s32 y, s32 z) {
     obj->priority = 2;
     obj->worldPos[0] = x;
     obj->alpha = 0xFF;
-    obj->unk_2C = 200;
+    obj->vars.raw.unk_2C = 200;
     obj->worldPos[1] = y;
     obj->worldPos[2] = z;
     obj->floorY = y;
@@ -155,7 +155,7 @@ Object *Salmoneus_Create(s32 x, s32 y, s32 z) {
     obj->scale[2] = 16.0f;
     obj->shadowSize = 150.0f;
     ModelActor_SetAnim(obj, 0x137, 0x100);
-    obj->unk_6C = Trigger_Add(obj, 6, 1, 400, 1, "DLSALMO_SHOPPING", NULL);
+    obj->vars.raw.unk_6C = Trigger_Add(obj, 6, 1, 400, 1, "DLSALMO_SHOPPING", NULL);
     return obj;
 }
 #else
@@ -166,7 +166,7 @@ INCLUDE_ASM("src/game/actors/npc", Salmoneus_Create);
 void Salmoneus_Update(Object *obj) {
     if (Actor_OutOfRange(obj, Obj_Distance(obj, gPlayer, 1, 1), 2200) == 0) {
         Obj_SavePos(obj);
-        gTriggers[obj->unk_6C].range = obj->unk_54;
+        gTriggers[obj->vars.raw.unk_6C].range = obj->vars.raw.unk_54;
         Obj_TurnToward(obj, gPlayer, 6);
         if (obj->dialogAnim == 1) {
             obj->dialogAnim = 0;
@@ -216,18 +216,18 @@ Object *Chiron_Create(s32 x, s32 y, s32 z) {
     obj->priority = 2;
     obj->worldPos[0] = x;
     obj->alpha = 0xFF;
-    obj->unk_2C = 1000;
-    obj->unk_80 = -1;
-    obj->unk_60 = x;
+    obj->vars.raw.unk_2C = 1000;
+    obj->vars.raw.unk_80 = -1;
+    obj->vars.raw.unk_60 = x;
     obj->worldPos[1] = y;
-    obj->unk_3C = z;
+    obj->vars.raw.unk_3C = z;
     obj->worldPos[2] = z;
     obj->floorY = y;
-    obj->unk_48 = 0;
-    obj->unk_44 = 0;
-    obj->unk_34 = 0;
-    obj->unk_4C.w = 0;
-    obj->unk_68 = 0;
+    obj->vars.raw.unk_48 = 0;
+    obj->vars.raw.unk_44 = 0;
+    obj->vars.raw.unk_34 = 0;
+    obj->vars.raw.unk_4C.w = 0;
+    obj->vars.raw.unk_68 = 0;
     obj->unk_28 = 0;
     obj->dialogAnim = 0;
     obj->update = Chiron_Update;
@@ -239,7 +239,7 @@ Object *Chiron_Create(s32 x, s32 y, s32 z) {
     obj->scale[1] = 17.0f;
     obj->scale[2] = 17.0f;
     ModelActor_SetAnim(obj, 0x135, 0x100);
-    obj->unk_6C = Trigger_Add(obj, 6, 1, 400, 1, gChironDialogs[gCurrentArea], NULL);
+    obj->vars.raw.unk_6C = Trigger_Add(obj, 6, 1, 400, 1, gChironDialogs[gCurrentArea], NULL);
     gChironPaths[0].count = 5;
     gChironPaths[0].pts[0] = sChironPath1[0];
     gChironPaths[0].pts[1] = sChironPath1[1];
@@ -272,14 +272,14 @@ INCLUDE_ASM("src/game/actors/npc", Chiron_Create);
 void Chiron_Update(Object *obj) {
     if (Actor_OutOfRange(obj, Obj_Distance(obj, gPlayer, 1, 1), 2200) == 0) {
         Obj_SavePos(obj);
-        gTriggers[obj->unk_6C].range = obj->unk_54;
+        gTriggers[obj->vars.raw.unk_6C].range = obj->vars.raw.unk_54;
         if (obj->dialogAnim == 1) {
             Obj_TurnToward(obj, gPlayer, 6);
             obj->dialogAnim = 0;
         } else if (gDialogVars.chironPath > 0) {
             Chiron_WalkPath(obj);
         } else if (gDialogVars.chironPath < 0) {
-            Chiron_Wander(obj, obj->unk_40, obj->unk_60, obj->unk_3C);
+            Chiron_Wander(obj, obj->vars.raw.unk_40, obj->vars.raw.unk_60, obj->vars.raw.unk_3C);
         } else {
             Obj_TurnToward(obj, gPlayer, 4);
             ModelActor_SetAnim(obj, 0x135, 0x100);
@@ -297,13 +297,13 @@ void Chiron_Update(Object *obj) {
  * the variable and advances dialog variable 1. */
 void Chiron_WalkPath(Object *obj) {
     s32 path = gDialogVars.chironPath - 1;
-    f32 dx = obj->worldPos[0] - (s32)gChironPaths[path].pts[obj->unk_68].x;
-    f32 dz = obj->worldPos[2] - (s32)gChironPaths[path].pts[obj->unk_68].z;
+    f32 dx = obj->worldPos[0] - (s32)gChironPaths[path].pts[obj->vars.raw.unk_68].x;
+    f32 dz = obj->worldPos[2] - (s32)gChironPaths[path].pts[obj->vars.raw.unk_68].z;
 
     if ((s32)sqrtf(dx * dx + dz * dz) < 100) {
-        obj->unk_68++;
-        if (obj->unk_68 >= gChironPaths[path].count) {
-            obj->unk_68 = 0;
+        obj->vars.raw.unk_68++;
+        if (obj->vars.raw.unk_68 >= gChironPaths[path].count) {
+            obj->vars.raw.unk_68 = 0;
             gDialogVars.chironPath = 0;
             gDialogVars.chironStep++;
             return;
@@ -333,10 +333,10 @@ void Chiron_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
     f32 dz;
     s32 dist;
 
-    heading = obj->unk_48 & 0xFFFF;
-    walkTimer = (u32)obj->unk_44 >> 16;
-    turnTimer = obj->unk_44 & 0xFFFF;
-    hi48 = (u32)obj->unk_48 >> 16;
+    heading = obj->vars.raw.unk_48 & 0xFFFF;
+    walkTimer = (u32)obj->vars.raw.unk_44 >> 16;
+    turnTimer = obj->vars.raw.unk_44 & 0xFFFF;
+    hi48 = (u32)obj->vars.raw.unk_48 >> 16;
     if (walkTimer > 0) {
         walkTimer--;
         if (obj->anim == 0x136) {
@@ -371,8 +371,8 @@ void Chiron_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
         }
         walkTimer = RandRange(20, 70);
     }
-    obj->unk_48 = (hi48 << 16) | heading;
-    obj->unk_44 = (walkTimer << 16) | turnTimer;
+    obj->vars.raw.unk_48 = (hi48 << 16) | heading;
+    obj->vars.raw.unk_44 = (walkTimer << 16) | turnTimer;
     ModelActor_AnimLoop(obj);
 }
 #else
@@ -390,8 +390,8 @@ Object *Aphrodite_Create(s32 x, s32 y, s32 z) {
     obj->priority = 2;
     obj->worldPos[0] = x;
     obj->alpha = 0xFF;
-    obj->unk_80 = -1;
-    obj->unk_2C = 200;
+    obj->vars.raw.unk_80 = -1;
+    obj->vars.raw.unk_2C = 200;
     obj->worldPos[1] = y;
     obj->worldPos[2] = z;
     obj->floorY = y;
@@ -400,13 +400,13 @@ Object *Aphrodite_Create(s32 x, s32 y, s32 z) {
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
     obj->type = 0x2B;
     obj->health = obj->maxHealth = 1;
-    obj->unk_90 = 0x58;
+    obj->vars.raw.unk_90 = 0x58;
     obj->scale[0] = 16.0f;
     obj->scale[1] = 16.0f;
     obj->scale[2] = 16.0f;
     obj->shadowSize = 125.0f;
     ModelActor_SetAnim(obj, 0x58, 0x100);
-    obj->unk_6C = Trigger_Add(obj, 6, 1, 400, 1, "DLAPHRO_FIRSTCONTACT", NULL);
+    obj->vars.raw.unk_6C = Trigger_Add(obj, 6, 1, 400, 1, "DLAPHRO_FIRSTCONTACT", NULL);
     return obj;
 }
 #else
@@ -423,17 +423,17 @@ Object *Scribe_Create(s32 x, s32 y, s32 z) {
     D_800BCA38[0x2A] = obj;
     gDialogCamTargets[5] = obj;
     if (gCurrentArea == 0x31) {
-        obj->unk_78 = 0;
+        obj->vars.raw.unk_78 = 0;
         obj->alpha = 0;
         obj->priority = 14;
     } else {
-        obj->unk_78 = 1;
+        obj->vars.raw.unk_78 = 1;
         obj->alpha = 0xFF;
         obj->priority = 2;
     }
     obj->worldPos[0] = x;
-    obj->unk_80 = -1;
-    obj->unk_2C = 200;
+    obj->vars.raw.unk_80 = -1;
+    obj->vars.raw.unk_2C = 200;
     obj->worldPos[1] = y;
     obj->worldPos[2] = z;
     obj->floorY = y;
@@ -442,16 +442,16 @@ Object *Scribe_Create(s32 x, s32 y, s32 z) {
     obj->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
     obj->type = 0x2C;
     obj->health = obj->maxHealth = 1;
-    obj->unk_90 = 0x5C;
+    obj->vars.raw.unk_90 = 0x5C;
     obj->scale[0] = 16.0f;
     obj->scale[1] = 16.0f;
     obj->scale[2] = 16.0f;
     obj->shadowSize = 125.0f;
     ModelActor_SetAnim(obj, 0x5C, 0x100);
     if (gCurrentArea == 0x3B) {
-        obj->unk_6C = Trigger_Add(obj, 6, 1, 400, 1, "DLSCRIB_FIRST", NULL);
+        obj->vars.raw.unk_6C = Trigger_Add(obj, 6, 1, 400, 1, "DLSCRIB_FIRST", NULL);
     } else {
-        obj->unk_6C = Trigger_Add(obj, 6, 1, 400, 1, "DLSCRIB_SAVE", NULL);
+        obj->vars.raw.unk_6C = Trigger_Add(obj, 6, 1, 400, 1, "DLSCRIB_SAVE", NULL);
     }
     return obj;
 }
@@ -470,8 +470,8 @@ Object *func_800597B4(s32 x, s32 y, s32 z) {
     obj->priority = 2;
     obj->worldPos[0] = x;
     obj->alpha = 0xFF;
-    obj->unk_80 = -1;
-    obj->unk_2C = 200;
+    obj->vars.raw.unk_80 = -1;
+    obj->vars.raw.unk_2C = 200;
     obj->worldPos[1] = y;
     obj->worldPos[2] = z;
     obj->floorY = y;
@@ -480,7 +480,7 @@ Object *func_800597B4(s32 x, s32 y, s32 z) {
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
     obj->type = 0x2D;
     obj->health = obj->maxHealth = 1;
-    obj->unk_90 = 0x55;
+    obj->vars.raw.unk_90 = 0x55;
     obj->scale[0] = 16.0f;
     obj->scale[1] = 16.0f;
     obj->scale[2] = 16.0f;
@@ -503,13 +503,13 @@ Object *Cat_Create(s32 x, s32 y, s32 z) {
     obj->priority = 2;
     obj->worldPos[0] = x;
     obj->alpha = 0xFF;
-    obj->unk_80 = -1;
+    obj->vars.raw.unk_80 = -1;
     obj->worldPos[1] = y;
     obj->worldPos[2] = z;
     obj->floorY = y;
     obj->unk_28 = 0;
     obj->update = Cat_Update;
-    obj->unk_58 = 0;
+    obj->vars.raw.unk_58 = 0;
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
     obj->type = 0x2E;
     obj->health = obj->maxHealth = 1;
@@ -517,8 +517,8 @@ Object *Cat_Create(s32 x, s32 y, s32 z) {
     obj->scale[1] = 16.0f;
     obj->scale[2] = 16.0f;
     obj->shadowSize = 100.0f;
-    obj->unk_6C = Trigger_Add(obj, 3, 0, 300, 0, "DLCAT_START", NULL);
-    obj->unk_7C = 0;
+    obj->vars.raw.unk_6C = Trigger_Add(obj, 3, 0, 300, 0, "DLCAT_START", NULL);
+    obj->vars.raw.unk_7C = 0;
     ModelActor_SetAnim(obj, 0x53, 0x100);
     return obj;
 }
@@ -533,7 +533,7 @@ INCLUDE_ASM("src/game/actors/npc", Cat_Create);
  * NON_MATCHING: stack frame 0x10 smaller, register allocation. */
 #ifdef NON_MATCHING
 void Cat_Update(Object *obj) {
-    u32 state = obj->unk_58;
+    u32 state = obj->vars.raw.unk_58;
 
     ModelActor_AnimLoop(obj);
     if (gItems[4].count != 0) {
@@ -543,8 +543,8 @@ void Cat_Update(Object *obj) {
         obj->worldPos[2] = 2919.0f;
         return;
     }
-    if (obj->unk_7C == 0) {
-        obj->unk_7C = 1;
+    if (obj->vars.raw.unk_7C == 0) {
+        obj->vars.raw.unk_7C = 1;
         gCatHome[0] = obj->worldPos[0];
         gCatHome[1] = obj->worldPos[1];
         gCatHome[2] = obj->worldPos[2];
@@ -566,15 +566,15 @@ void Cat_Update(Object *obj) {
                     state = 1;
                     obj->rotY = atan2s(gCatHomeToTarget[0], gCatHomeToTarget[2]);
                     ModelActor_SetAnim(obj, 0x54, 0x200);
-                    obj->unk_58 = state;
+                    obj->vars.raw.unk_58 = state;
                     return;
                 }
-                gTriggers[obj->unk_6C].done = 0;
+                gTriggers[obj->vars.raw.unk_6C].done = 0;
                 state = 5;
             }
             break;
         case 1:
-            gTriggers[obj->unk_6C].done = 0;
+            gTriggers[obj->vars.raw.unk_6C].done = 0;
             obj->vel[0] = MulSin(1100, obj->rotY);
             obj->vel[1] = 0.0f;
             obj->vel[2] = MulCos(1100, obj->rotY);
@@ -590,7 +590,7 @@ void Cat_Update(Object *obj) {
                 state = 3;
                 obj->rotY = atan2s(-gCatHomeToTarget[0], -gCatHomeToTarget[2]);
                 ModelActor_SetAnim(obj, 0x54, 0x200);
-                obj->unk_58 = state;
+                obj->vars.raw.unk_58 = state;
                 return;
             }
             break;
@@ -609,7 +609,7 @@ void Cat_Update(Object *obj) {
                 obj->worldPos[2] = gCatHome[2];
                 obj->rotY = gCatHomeHeading;
                 ModelActor_SetAnim(obj, 0x53, 0x100);
-                obj->unk_58 = state;
+                obj->vars.raw.unk_58 = state;
                 return;
             }
             break;
@@ -624,7 +624,7 @@ void Cat_Update(Object *obj) {
         case 6:
             break;
     }
-    obj->unk_58 = state;
+    obj->vars.raw.unk_58 = state;
 }
 #else
 INCLUDE_ASM("src/game/actors/npc", Cat_Update);
@@ -638,18 +638,18 @@ void Dummy_Init(Object *obj) {
     obj->collision = 1;
     obj->priority = 2;
     obj->alpha = 0xFF;
-    obj->unk_38 = 50;
-    obj->unk_50 = 0;
-    obj->unk_4C.w = 0;
+    obj->vars.raw.unk_38 = 50;
+    obj->vars.raw.unk_50 = 0;
+    obj->vars.raw.unk_4C.w = 0;
     obj->attachMtx = NULL;
     obj->health = obj->maxHealth = 100;
-    obj->unk_2C = 100;
-    obj->unk_48 = 0;
-    obj->unk_44 = 0;
-    obj->unk_34 = 0;
-    obj->unk_4C.w = 0;
-    obj->unk_58 = 0;
-    obj->unk_60 = 0;
+    obj->vars.raw.unk_2C = 100;
+    obj->vars.raw.unk_48 = 0;
+    obj->vars.raw.unk_44 = 0;
+    obj->vars.raw.unk_34 = 0;
+    obj->vars.raw.unk_4C.w = 0;
+    obj->vars.raw.unk_58 = 0;
+    obj->vars.raw.unk_60 = 0;
     obj->unk_28 = 0;
     obj->attachMtx = &gHercGrabRootMtx;
     obj->floorY = 1.0f;
@@ -680,7 +680,7 @@ s32 Dummy_Hit(Object *obj, Object *attacker, s32 *range, s32 maxDist, s32 damage
     s32 dist;
     s32 diff;
 
-    if ((obj->unk_4C.w & 0xFFFF) > 0) {
+    if ((obj->vars.raw.unk_4C.w & 0xFFFF) > 0) {
         return FALSE;
     }
     if (obj->health <= 0) {
@@ -725,7 +725,7 @@ s32 Dummy_Hit(Object *obj, Object *attacker, s32 *range, s32 maxDist, s32 damage
     } else {
         source = gPlayer;
     }
-    if (obj->unk_6C == 0x5E && gTriggers[gTrigChironPoint8].done == 0) {
+    if (obj->vars.raw.unk_6C == 0x5E && gTriggers[gTrigChironPoint8].done == 0) {
         return hit;
     }
     if (!damage) {
@@ -733,12 +733,12 @@ s32 Dummy_Hit(Object *obj, Object *attacker, s32 *range, s32 maxDist, s32 damage
     }
     if (obj->update != Dummy_KnockOver && Obj_InHitArc(attacker, obj, angle, 0x8000)) {
         obj->unk_28 = 0xC4;
-        obj->unk_88 = arg5;
+        obj->vars.raw.unk_88 = arg5;
         if (obj->cooldown == 0) {
             obj->cooldown = 4;
             Audio_PlaySfxAt(0x78, 0, 4000.0f, obj->worldPos, 0);
         }
-        if (Obj_TakeDamage(attacker, obj, damage) && (obj->unk_60 == -5 || obj->unk_60 == 0)) {
+        if (Obj_TakeDamage(attacker, obj, damage) && (obj->vars.raw.unk_60 == -5 || obj->vars.raw.unk_60 == 0)) {
             diff = WrapAngleS16(source->rotY - obj->rotY);
             if (diff < 0) {
                 diff = -diff;
@@ -747,13 +747,13 @@ s32 Dummy_Hit(Object *obj, Object *attacker, s32 *range, s32 maxDist, s32 damage
             if (diff < 0) {
                 diff = -diff;
             }
-            obj->unk_68 = diff >> 11;
+            obj->vars.raw.unk_68 = diff >> 11;
             if (Obj_InView(obj, source, 0x8000, 0)) {
-                obj->unk_60 = -2;
-                obj->unk_50 = (obj->rotY + 0x8000) & 0xFFFF;
+                obj->vars.raw.unk_60 = -2;
+                obj->vars.raw.unk_50 = (obj->rotY + 0x8000) & 0xFFFF;
             } else {
-                obj->unk_60 = -1;
-                obj->unk_50 = obj->rotY;
+                obj->vars.raw.unk_60 = -1;
+                obj->vars.raw.unk_50 = obj->rotY;
             }
             Dummy_KnockOver(obj);
         }
@@ -775,18 +775,18 @@ void Dummy_KnockOver(Object *obj) {
         obj->update = Dummy_KnockOver;
     }
     Obj_SavePos(obj);
-    if (obj->unk_60 == -1 || obj->unk_60 == -2) {
+    if (obj->vars.raw.unk_60 == -1 || obj->vars.raw.unk_60 == -2) {
         if (gPlayer->anim == 0x14F) {
             boost = 700;
         }
-        obj->unk_68--;
-        obj->vel[0] = MulSin(boost + 1000, obj->unk_50);
-        obj->vel[2] = MulCos(boost + 1000, obj->unk_50);
+        obj->vars.raw.unk_68--;
+        obj->vel[0] = MulSin(boost + 1000, obj->vars.raw.unk_50);
+        obj->vel[2] = MulCos(boost + 1000, obj->vars.raw.unk_50);
         Obj_ApplyVelocity(obj);
         gFloorY = obj->floorY;
         Obj_MoveAndLand(obj, 0);
         obj->worldPos[1] = obj->floorY = gFloorY;
-        if (obj->unk_60 == -1) {
+        if (obj->vars.raw.unk_60 == -1) {
             obj->rotX += 0x700;
             if (obj->rotX > 0x4000) {
                 obj->rotX = 0x4000;
@@ -797,15 +797,15 @@ void Dummy_KnockOver(Object *obj) {
                 obj->rotX = -0x4000;
             }
         }
-        if (obj->unk_68 <= 0) {
-            if (obj->unk_60 == -1) {
-                obj->unk_60 = -3;
+        if (obj->vars.raw.unk_68 <= 0) {
+            if (obj->vars.raw.unk_60 == -1) {
+                obj->vars.raw.unk_60 = -3;
             } else {
-                obj->unk_60 = -4;
+                obj->vars.raw.unk_60 = -4;
             }
         }
-    } else if (obj->unk_60 == -3 || obj->unk_60 == -4) {
-        if (obj->unk_60 == -3) {
+    } else if (obj->vars.raw.unk_60 == -3 || obj->vars.raw.unk_60 == -4) {
+        if (obj->vars.raw.unk_60 == -3) {
             obj->rotX += 0x700;
             if (obj->rotX > 0x4000) {
                 obj->rotX = 0x4000;
@@ -817,14 +817,14 @@ void Dummy_KnockOver(Object *obj) {
             }
         }
         if (obj->rotX <= -0x4000 || obj->rotX >= 0x4000) {
-            obj->unk_60 = -6;
+            obj->vars.raw.unk_60 = -6;
         }
-    } else if (obj->unk_60 == -6) {
-        if (obj->unk_6C == 0x5F) {
+    } else if (obj->vars.raw.unk_60 == -6) {
+        if (obj->vars.raw.unk_6C == 0x5F) {
             if (++gDummyThrowDown >= gDummyThrowCount && gTriggers[gTrigChironDummyThrowDone].activated == 0) {
                 gTriggers[gTrigChironDummyThrowDone].activated = 1;
             }
-        } else if (obj->unk_6C == 0x5E) {
+        } else if (obj->vars.raw.unk_6C == 0x5E) {
             if (++gDummyRunDown >= gDummyRunCount && gDummyRunTimer >= 0 && gTriggers[gTrigChironSucceed].done == 0
                 && gTriggers[gTrigChironFail].done == 0) {
                 gTriggers[gTrigChironSucceed].activated = 1;
@@ -856,8 +856,8 @@ Object *func_8005A608(s32 x, s32 y, s32 z) {
     obj->priority = 2;
     obj->worldPos[0] = x;
     obj->alpha = 0xFF;
-    obj->unk_80 = -1;
-    obj->unk_2C = 200;
+    obj->vars.raw.unk_80 = -1;
+    obj->vars.raw.unk_2C = 200;
     obj->worldPos[1] = y;
     obj->worldPos[2] = z;
     obj->floorY = y;
@@ -887,8 +887,8 @@ Object *LittleGirl_Create(s32 x, s32 y, s32 z) {
     obj->priority = 2;
     obj->worldPos[0] = x;
     obj->alpha = 0xFF;
-    obj->unk_80 = -1;
-    obj->unk_2C = 200;
+    obj->vars.raw.unk_80 = -1;
+    obj->vars.raw.unk_2C = 200;
     obj->worldPos[1] = y;
     obj->worldPos[2] = z;
     obj->floorY = y;
@@ -902,7 +902,7 @@ Object *LittleGirl_Create(s32 x, s32 y, s32 z) {
     obj->scale[2] = 16.0f;
     obj->shadowSize = 110.0f;
     ModelActor_SetAnim(obj, 0x4F, 0x100);
-    obj->unk_6C = Trigger_Add(obj, 6, 1, 400, 1, "DLLG_START", NULL);
+    obj->vars.raw.unk_6C = Trigger_Add(obj, 6, 1, 400, 1, "DLLG_START", NULL);
     return obj;
 }
 #else
@@ -914,7 +914,7 @@ INCLUDE_ASM("src/game/actors/npc", LittleGirl_Create);
 void LittleGirl_Update(Object *obj) {
     if (Actor_OutOfRange(obj, Obj_Distance(obj, gPlayer, 1, 1), 2200) == 0) {
         Obj_SavePos(obj);
-        gTriggers[obj->unk_6C].range = obj->unk_54;
+        gTriggers[obj->vars.raw.unk_6C].range = obj->vars.raw.unk_54;
         Obj_TurnToward(obj, gPlayer, 6);
         if (obj->dialogAnim == 1) {
             obj->dialogAnim = 0;
@@ -950,8 +950,8 @@ Object *Mayor_Create(s32 x, s32 y, s32 z) {
     gDialogCamTargets[0xD] = obj;
     obj->priority = 2;
     obj->alpha = 0xFF;
-    obj->unk_80 = -1;
-    obj->unk_2C = 200;
+    obj->vars.raw.unk_80 = -1;
+    obj->vars.raw.unk_2C = 200;
     obj->worldPos[0] = fx;
     obj->worldPos[1] = fy;
     obj->worldPos[2] = fz;
@@ -961,19 +961,19 @@ Object *Mayor_Create(s32 x, s32 y, s32 z) {
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
     obj->type = 0x32;
     obj->health = obj->maxHealth = 1;
-    obj->unk_90 = 0x46;
+    obj->vars.raw.unk_90 = 0x46;
     obj->scale[0] = 16.0f;
     obj->scale[1] = 16.0f;
     obj->scale[2] = 16.0f;
     obj->shadowSize = 125.0f;
     ModelActor_SetAnim(obj, 0x46, 0x100);
-    obj->unk_6C = Trigger_Add(obj, 6, 1, 400, 1, "DLMAYOR_START", NULL);
+    obj->vars.raw.unk_6C = Trigger_Add(obj, 6, 1, 400, 1, "DLMAYOR_START", NULL);
     if (gDialogVars.mayorGem == 0) {
         child = func_80083B1C(0x70);
         child->worldPos[0] = fx;
         child->worldPos[1] = y + 20;
         child->worldPos[2] = fz;
-        obj->unk_7C = (s32)child;
+        obj->vars.raw.unk_7C = (s32)child;
         color[0] = 0;
         color[1] = 0;
         color[2] = 0xFF;
@@ -982,14 +982,14 @@ Object *Mayor_Create(s32 x, s32 y, s32 z) {
         child->worldPos[0] = fx;
         child->worldPos[1] = y + 100;
         child->worldPos[2] = fz;
-        obj->unk_88 = (s32)child;
+        obj->vars.raw.unk_88 = (s32)child;
         sound = SoundEmitter_Create(0x87, 1, 0);
         obj->sound = sound;
         sound->worldPos[0] = fx;
         sound->worldPos[1] = fy;
         sound->worldPos[2] = fz;
     } else {
-        obj->unk_7C = 0;
+        obj->vars.raw.unk_7C = 0;
         obj->sound = NULL;
     }
     return obj;
@@ -1005,22 +1005,22 @@ void Npc_Update(Object *obj) {
     Object *child;
     Object *light;
 
-    if (obj->unk_8C == -1) {
-        obj->unk_8C = Trigger_Add(obj, 6, 1, 400, 1, D_800C7FA8[obj->unk_48], NULL);
+    if (obj->vars.raw.unk_8C == -1) {
+        obj->vars.raw.unk_8C = Trigger_Add(obj, 6, 1, 400, 1, D_800C7FA8[obj->vars.raw.unk_48], NULL);
     }
-    if (obj->vid == 0x2F && obj->unk_7C != 0 && gDialogVars.mayorGem == 1) {
+    if (obj->vid == 0x2F && obj->vars.raw.unk_7C != 0 && gDialogVars.mayorGem == 1) {
         if (obj->sound != NULL) {
             child = obj->sound;
             child->destroy(child);
             obj->sound = NULL;
             Audio_PlaySfxAt(0x86, 1, 4000.0f, obj->worldPos, 0);
         }
-        light = (Object *)obj->unk_7C;
+        light = (Object *)obj->vars.raw.unk_7C;
         light->alpha -= 12;
         if (light->alpha < 0) {
             light->alpha = 0;
         }
-        light = (Object *)obj->unk_88;
+        light = (Object *)obj->vars.raw.unk_88;
         light->alpha -= 12;
         if (light->alpha < 0) {
             light->alpha = 0;
@@ -1033,11 +1033,11 @@ void Npc_Update(Object *obj) {
         Obj_TurnToward(obj, gPlayer, 6);
     }
     Obj_SavePos(obj);
-    gTriggers[obj->unk_6C].range = obj->unk_54;
+    gTriggers[obj->vars.raw.unk_6C].range = obj->vars.raw.unk_54;
     if (obj->dialogAnim == 1) {
         obj->dialogAnim = 0;
-    } else if (obj->unk_90 != 0) {
-        ModelActor_SetAnim(obj, obj->unk_90, 0x100);
+    } else if (obj->vars.raw.unk_90 != 0) {
+        ModelActor_SetAnim(obj, obj->vars.raw.unk_90, 0x100);
         ModelActor_AnimLoop(obj);
     }
 }
@@ -1054,10 +1054,10 @@ Object *Hephaestus_Create(s32 x, s32 y, s32 z) {
     obj->worldPos[0] = x;
     obj->worldPos[1] = y;
     obj->alpha = 0xFF;
-    obj->unk_80 = -1;
-    obj->unk_2C = 200;
+    obj->vars.raw.unk_80 = -1;
+    obj->vars.raw.unk_2C = 200;
     obj->worldPos[2] = z;
-    obj->unk_88 = -100000;
+    obj->vars.raw.unk_88 = -100000;
     obj->unk_28 = 0;
     obj->update = Hephaestus_Update;
     obj->shadowSize = 125.0f;
@@ -1068,7 +1068,7 @@ Object *Hephaestus_Create(s32 x, s32 y, s32 z) {
     obj->scale[1] = 16.0f;
     obj->scale[2] = 16.0f;
     ModelActor_SetAnim(obj, 0x44, 0x100);
-    obj->unk_6C = Trigger_Add(obj, 6, 1, 400, 0, NULL, Hephaestus_Talk);
+    obj->vars.raw.unk_6C = Trigger_Add(obj, 6, 1, 400, 0, NULL, Hephaestus_Talk);
     return obj;
 }
 #else
@@ -1078,17 +1078,17 @@ INCLUDE_ASM("src/game/actors/npc", Hephaestus_Create);
 /* Hephaestus at work: keeps his heading (unk_88, the first one), strikes (animation 0x44,
  * hammer sound in frames 14..17) or pauses (0x43, 0x45); idle (0x42) while a dialog runs. */
 void Hephaestus_Update(Object *obj) {
-    if (obj->unk_88 == -100000) {
-        obj->unk_88 = obj->rotY;
+    if (obj->vars.raw.unk_88 == -100000) {
+        obj->vars.raw.unk_88 = obj->rotY;
     }
     if (Actor_OutOfRange(obj, Obj_Distance(obj, gPlayer, 1, 1), 2200) == 0) {
-        gTriggers[obj->unk_6C].range = obj->unk_54;
+        gTriggers[obj->vars.raw.unk_6C].range = obj->vars.raw.unk_54;
         switch (obj->anim) {
             case 0x43:
-                obj->rotY = AngleApproach(obj->unk_88, obj->rotY, 6);
+                obj->rotY = AngleApproach(obj->vars.raw.unk_88, obj->rotY, 6);
                 break;
             case 0x44:
-                obj->rotY = AngleApproach(obj->unk_88, obj->rotY, 6);
+                obj->rotY = AngleApproach(obj->vars.raw.unk_88, obj->rotY, 6);
                 if (obj->cooldown == 0 && !(obj->animTime < 14.0) && obj->animTime < 17.0) {
                     Audio_PlaySfxAt(guRandom() % 2 + 0x24, 0, 3000.0f, obj->worldPos, 0);
                     obj->cooldown = 3;
@@ -1119,7 +1119,7 @@ void Hephaestus_Update(Object *obj) {
                     break;
                 default:
                     ModelActor_SetAnim(obj, 0x43, 0x100);
-                    obj->rotY = AngleApproach(obj->unk_88, obj->rotY, 6);
+                    obj->rotY = AngleApproach(obj->vars.raw.unk_88, obj->rotY, 6);
                     break;
             }
         }
@@ -1218,8 +1218,8 @@ Object *Baker_Create(s32 x, s32 y, s32 z) {
     obj->priority = 2;
     obj->worldPos[0] = x;
     obj->alpha = 0xFF;
-    obj->unk_80 = -1;
-    obj->unk_2C = 200;
+    obj->vars.raw.unk_80 = -1;
+    obj->vars.raw.unk_2C = 200;
     obj->worldPos[1] = y;
     obj->worldPos[2] = z;
     obj->floorY = y;
@@ -1228,13 +1228,13 @@ Object *Baker_Create(s32 x, s32 y, s32 z) {
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
     obj->type = 0x34;
     obj->health = obj->maxHealth = 1;
-    obj->unk_90 = 0x1A;
+    obj->vars.raw.unk_90 = 0x1A;
     obj->scale[0] = 16.0f;
     obj->scale[1] = 16.0f;
     obj->scale[2] = 16.0f;
     obj->shadowSize = 125.0f;
     ModelActor_SetAnim(obj, 0x1A, 0x100);
-    obj->unk_6C = Trigger_Add(obj, 6, 1, 400, 1, "DLBAKER_START", NULL);
+    obj->vars.raw.unk_6C = Trigger_Add(obj, 6, 1, 400, 1, "DLBAKER_START", NULL);
     return obj;
 }
 #else
@@ -1252,8 +1252,8 @@ Object *Zeus_Create(s32 x, s32 y, s32 z) {
     obj->priority = 2;
     obj->worldPos[0] = x;
     obj->alpha = 0xFF;
-    obj->unk_80 = -1;
-    obj->unk_2C = 200;
+    obj->vars.raw.unk_80 = -1;
+    obj->vars.raw.unk_2C = 200;
     obj->worldPos[1] = y;
     obj->worldPos[2] = z;
     obj->floorY = y;
@@ -1262,13 +1262,13 @@ Object *Zeus_Create(s32 x, s32 y, s32 z) {
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
     obj->type = 0x35;
     obj->health = obj->maxHealth = 1;
-    obj->unk_90 = 0x18;
+    obj->vars.raw.unk_90 = 0x18;
     obj->scale[0] = 16.0f;
     obj->scale[1] = 16.0f;
     obj->scale[2] = 16.0f;
     obj->shadowSize = 125.0f;
     ModelActor_SetAnim(obj, 0x18, 0x100);
-    obj->unk_6C = Trigger_Add(obj, 6, 1, 400, 1, "DLZEUS_START", NULL);
+    obj->vars.raw.unk_6C = Trigger_Add(obj, 6, 1, 400, 1, "DLZEUS_START", NULL);
     return obj;
 }
 #else
@@ -1286,8 +1286,8 @@ Object *Farmer_Create(s32 x, s32 y, s32 z) {
     obj->priority = 2;
     obj->worldPos[0] = x;
     obj->alpha = 0xFF;
-    obj->unk_80 = -1;
-    obj->unk_2C = 200;
+    obj->vars.raw.unk_80 = -1;
+    obj->vars.raw.unk_2C = 200;
     obj->worldPos[1] = y;
     obj->worldPos[2] = z;
     obj->floorY = y;
@@ -1296,13 +1296,13 @@ Object *Farmer_Create(s32 x, s32 y, s32 z) {
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
     obj->type = 0x36;
     obj->health = obj->maxHealth = 1;
-    obj->unk_90 = 0x10;
+    obj->vars.raw.unk_90 = 0x10;
     obj->scale[0] = 16.0f;
     obj->scale[1] = 16.0f;
     obj->scale[2] = 16.0f;
     obj->shadowSize = 125.0f;
     ModelActor_SetAnim(obj, 0x10, 0x100);
-    obj->unk_6C = Trigger_Add(obj, 6, 1, 400, 1, "DLFARMR_START", NULL);
+    obj->vars.raw.unk_6C = Trigger_Add(obj, 6, 1, 400, 1, "DLFARMR_START", NULL);
     return obj;
 }
 #else
@@ -1321,9 +1321,9 @@ Object *func_8005B854(s32 x, s32 y, s32 z) {
     obj->priority = 2;
     obj->worldPos[0] = x;
     obj->alpha = 0xFF;
-    obj->unk_80 = -1;
-    obj->unk_8C = -1;
-    obj->unk_2C = 200;
+    obj->vars.raw.unk_80 = -1;
+    obj->vars.raw.unk_8C = -1;
+    obj->vars.raw.unk_2C = 200;
     obj->worldPos[1] = y;
     obj->worldPos[2] = z;
     obj->floorY = y;
@@ -1332,7 +1332,7 @@ Object *func_8005B854(s32 x, s32 y, s32 z) {
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
     obj->type = 0x37;
     obj->health = obj->maxHealth = 1;
-    obj->unk_90 = 0x14;
+    obj->vars.raw.unk_90 = 0x14;
     obj->scale[0] = 16.0f;
     obj->scale[1] = 16.0f;
     obj->scale[2] = 16.0f;
@@ -1355,17 +1355,17 @@ Object *func_8005B994(s32 x, s32 y, s32 z) {
     obj->priority = 2;
     obj->worldPos[0] = x;
     obj->alpha = 0xFF;
-    obj->unk_80 = -1;
-    obj->unk_50 = x;
-    obj->unk_2C = 200;
-    obj->unk_70 = y;
+    obj->vars.raw.unk_80 = -1;
+    obj->vars.raw.unk_50 = x;
+    obj->vars.raw.unk_2C = 200;
+    obj->vars.raw.unk_70 = y;
     obj->worldPos[1] = y;
-    obj->unk_58 = z;
+    obj->vars.raw.unk_58 = z;
     obj->worldPos[2] = z;
     obj->floorY = y;
     obj->unk_28 = 0;
-    obj->unk_5C = 1;
-    obj->unk_60 = 0;
+    obj->vars.raw.unk_5C = 1;
+    obj->vars.raw.unk_60 = 0;
     obj->update = func_8005BACC;
     obj->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
     obj->health = obj->maxHealth = 1;
@@ -1390,44 +1390,44 @@ void func_8005BACC(Object *obj) {
 
     Obj_Distance(obj, gPlayer, 1, 1);
     Obj_SavePos(obj);
-    if (obj->unk_5C == 1) {
-        next = (obj->unk_60 + guRandom() % 3 + 1) % 4;
+    if (obj->vars.raw.unk_5C == 1) {
+        next = (obj->vars.raw.unk_60 + guRandom() % 3 + 1) % 4;
         switch (next) {
             case 0:
-                obj->unk_5C = 0;
-                obj->unk_60 = 0;
-                obj->unk_64 = obj->unk_50;
-                obj->unk_68 = obj->unk_70;
-                obj->unk_6C = obj->unk_58;
+                obj->vars.raw.unk_5C = 0;
+                obj->vars.raw.unk_60 = 0;
+                obj->vars.raw.unk_64 = obj->vars.raw.unk_50;
+                obj->vars.raw.unk_68 = obj->vars.raw.unk_70;
+                obj->vars.raw.unk_6C = obj->vars.raw.unk_58;
                 break;
             case 1:
-                obj->unk_5C = 0;
-                obj->unk_60 = next;
-                obj->unk_64 = obj->unk_2C;
-                obj->unk_68 = obj->unk_30;
-                obj->unk_6C = obj->unk_34;
+                obj->vars.raw.unk_5C = 0;
+                obj->vars.raw.unk_60 = next;
+                obj->vars.raw.unk_64 = obj->vars.raw.unk_2C;
+                obj->vars.raw.unk_68 = obj->vars.raw.unk_30;
+                obj->vars.raw.unk_6C = obj->vars.raw.unk_34;
                 break;
             case 2:
-                obj->unk_5C = 0;
-                obj->unk_60 = next;
-                obj->unk_64 = obj->unk_38;
-                obj->unk_68 = obj->unk_3C;
-                obj->unk_6C = obj->unk_40;
+                obj->vars.raw.unk_5C = 0;
+                obj->vars.raw.unk_60 = next;
+                obj->vars.raw.unk_64 = obj->vars.raw.unk_38;
+                obj->vars.raw.unk_68 = obj->vars.raw.unk_3C;
+                obj->vars.raw.unk_6C = obj->vars.raw.unk_40;
                 break;
             case 3:
-                obj->unk_5C = 0;
-                obj->unk_60 = next;
-                obj->unk_64 = obj->unk_44;
-                obj->unk_68 = obj->unk_48;
-                obj->unk_6C = obj->unk_4C.w;
+                obj->vars.raw.unk_5C = 0;
+                obj->vars.raw.unk_60 = next;
+                obj->vars.raw.unk_64 = obj->vars.raw.unk_44;
+                obj->vars.raw.unk_68 = obj->vars.raw.unk_48;
+                obj->vars.raw.unk_6C = obj->vars.raw.unk_4C.w;
                 break;
         }
     }
     if (ModelActor_AnimOnce(obj) != 0 && !(guRandom() & 1)) {
         ModelActor_RestartAnim(obj, 0x1F, 0x100);
     }
-    if (Obj_MoveTowards(obj, obj->unk_64, obj->unk_68, obj->unk_6C, 600, 900, 24)) {
-        obj->unk_5C = 1;
+    if (Obj_MoveTowards(obj, obj->vars.raw.unk_64, obj->vars.raw.unk_68, obj->vars.raw.unk_6C, 600, 900, 24)) {
+        obj->vars.raw.unk_5C = 1;
     }
 }
 #else
@@ -1444,15 +1444,15 @@ Object *func_8005BC8C(s32 x, s32 y, s32 z) {
     obj->priority = 2;
     obj->worldPos[0] = x;
     obj->alpha = 0xFF;
-    obj->unk_80 = -1;
-    obj->unk_2C = 200;
-    obj->unk_58 = x;
-    obj->unk_5C = y;
+    obj->vars.raw.unk_80 = -1;
+    obj->vars.raw.unk_2C = 200;
+    obj->vars.raw.unk_58 = x;
+    obj->vars.raw.unk_5C = y;
     obj->worldPos[1] = y;
-    obj->unk_60 = z;
+    obj->vars.raw.unk_60 = z;
     obj->worldPos[2] = z;
     obj->floorY = y;
-    obj->unk_7C = 0;
+    obj->vars.raw.unk_7C = 0;
     obj->unk_28 = 0;
     obj->update = func_8005BDD0;
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
@@ -1483,7 +1483,7 @@ void func_8005BDD0(Object *obj) {
     if (Actor_OutOfRange(obj, dist, 2200) == 0) {
         Obj_SavePos(obj);
         done = ModelActor_AnimOnce(obj);
-        if (done == 1 && obj->unk_7C == 0) {
+        if (done == 1 && obj->vars.raw.unk_7C == 0) {
             obj->vel[0] = MulSin(1100, obj->rotY);
             obj->vel[2] = MulCos(1100, obj->rotY);
             Obj_ApplyVelocity(obj);
@@ -1491,14 +1491,14 @@ void func_8005BDD0(Object *obj) {
             Obj_MoveAndLand(obj, 1);
             obj->worldPos[1] = obj->floorY = gFloorY;
         }
-        obj->unk_7C = done;
+        obj->vars.raw.unk_7C = done;
         if (done != 0 && (guRandom() % 60 == 0 || dist < 300)) {
             ModelActor_RestartAnim(obj, 0x1E, 0x100);
             if (dist < 300) {
                 obj->rotY = atan2s(obj->worldPos[0] - gPlayer->worldPos[0], obj->worldPos[2] - gPlayer->worldPos[2]) & 0xFFFF;
             } else {
-                dx = obj->worldPos[0] - obj->unk_58;
-                dz = obj->worldPos[2] - obj->unk_60;
+                dx = obj->worldPos[0] - obj->vars.raw.unk_58;
+                dz = obj->worldPos[2] - obj->vars.raw.unk_60;
                 if ((s32)sqrtf(dx * dx + dz * dz) > 1000.0f) {
                     obj->rotY = (atan2s(dx, dz) + 0x8000) & 0xFFFF;
                 } else {
@@ -1519,11 +1519,11 @@ Object *func_8005C028(s32 x, s32 y, s32 z) {
     obj->priority = 2;
     obj->worldPos[0] = x;
     obj->alpha = 0xFF;
-    obj->unk_2C = 200;
-    obj->unk_58 = x;
-    obj->unk_5C = y;
+    obj->vars.raw.unk_2C = 200;
+    obj->vars.raw.unk_58 = x;
+    obj->vars.raw.unk_5C = y;
     obj->worldPos[1] = y;
-    obj->unk_60 = z;
+    obj->vars.raw.unk_60 = z;
     obj->worldPos[2] = z;
     obj->floorY = y;
     obj->unk_28 = 0;
@@ -1549,29 +1549,29 @@ void func_8005C128(Object *obj) {
 
     if (Actor_OutOfRange(obj, dist, 2200) == 0) {
         Obj_SavePos(obj);
-        if (obj->unk_64 != 0) {
-            obj->unk_64--;
+        if (obj->vars.raw.unk_64 != 0) {
+            obj->vars.raw.unk_64--;
         }
-        dx = obj->worldPos[0] - obj->unk_58;
-        dz = obj->worldPos[2] - obj->unk_60;
+        dx = obj->worldPos[0] - obj->vars.raw.unk_58;
+        dz = obj->worldPos[2] - obj->vars.raw.unk_60;
         if ((s32)sqrtf(dx * dx + dz * dz) > 600.0f) {
-            obj->unk_68 = 1;
-            obj->unk_6C = atan2s(dx, dz);
+            obj->vars.raw.unk_68 = 1;
+            obj->vars.raw.unk_6C = atan2s(dx, dz);
         } else if (dist < 300) {
-            obj->unk_64 = 0;
-            obj->unk_68 = 1;
-            obj->unk_6C = (atan2s(obj->worldPos[0] - gPlayer->worldPos[0], obj->worldPos[2] - gPlayer->worldPos[2]) + 0x8000) & 0xFFFF;
-        } else if (obj->unk_64 == 0) {
-            obj->unk_64 = RandRange(20, 60);
-            obj->unk_6C = guRandom() % 65535;
+            obj->vars.raw.unk_64 = 0;
+            obj->vars.raw.unk_68 = 1;
+            obj->vars.raw.unk_6C = (atan2s(obj->worldPos[0] - gPlayer->worldPos[0], obj->worldPos[2] - gPlayer->worldPos[2]) + 0x8000) & 0xFFFF;
+        } else if (obj->vars.raw.unk_64 == 0) {
+            obj->vars.raw.unk_64 = RandRange(20, 60);
+            obj->vars.raw.unk_6C = guRandom() % 65535;
             if (guRandom() % 3 == 0) {
-                obj->unk_68 = 1;
+                obj->vars.raw.unk_68 = 1;
             } else {
-                obj->unk_68 = 0;
+                obj->vars.raw.unk_68 = 0;
             }
         }
-        obj->rotY = AngleApproach(obj->unk_6C, obj->rotY, 16);
-        if (obj->unk_68 != 0) {
+        obj->rotY = AngleApproach(obj->vars.raw.unk_6C, obj->rotY, 16);
+        if (obj->vars.raw.unk_68 != 0) {
             obj->vel[0] = MulSin(370, (obj->rotY + 0x8000) & 0xFFFF);
             obj->vel[2] = MulCos(370, (obj->rotY + 0x8000) & 0xFFFF);
             Obj_ApplyVelocity(obj);

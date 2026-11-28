@@ -116,7 +116,7 @@ void Obj_FollowPlayerNode(Object *obj) {
     obj->worldPos[0] = gPlayerNodePos[0];
     obj->worldPos[1] = gPlayerNodePos[1];
     obj->worldPos[2] = gPlayerNodePos[2];
-    obj->unk_34 = 1;
+    obj->vars.raw.unk_34 = 1;
 }
 
 /* World position of the translation of `mtx` (or of model matrix `mtxIndex` when NULL), taken
@@ -206,22 +206,22 @@ s32 Obj_DrawModelAnimTex(Object *obj) {
     Mtx3_RotateZ(rotB, rotA, obj->rotZ * 3.1415927f / 32768.0f);
     RotMat_LoadObjF(obj, rotB, 1);
     Obj_SetDrawState(obj);
-    img = rsc_get_data(((s32 *)obj->unk_40)[obj->unk_2C]);
+    img = rsc_get_data(((s32 *)obj->vars.raw.unk_40)[obj->vars.raw.unk_2C]);
     width = img->width;
     height = img->height;
     depth = img->depth;
-    s = obj->unk_54;
-    t = obj->unk_58;
+    s = obj->vars.raw.unk_54;
+    t = obj->vars.raw.unk_58;
     if (gPauseScreen == 0 && Obj_TickTimer(obj)) {
-        obj->timer = obj->unk_48;
-        obj->unk_54 += obj->unk_5C;
-        obj->unk_58 += obj->unk_60;
-        if (++obj->unk_2C >= obj->unk_30) {
-            obj->unk_2C = 0;
+        obj->timer = obj->vars.raw.unk_48;
+        obj->vars.raw.unk_54 += obj->vars.raw.unk_5C;
+        obj->vars.raw.unk_58 += obj->vars.raw.unk_60;
+        if (++obj->vars.raw.unk_2C >= obj->vars.raw.unk_30) {
+            obj->vars.raw.unk_2C = 0;
         }
     }
     texels = img->texels;
-    if (obj->unk_5C == 0 && obj->unk_60 == 0) {
+    if (obj->vars.raw.unk_5C == 0 && obj->vars.raw.unk_60 == 0) {
         switch (depth) {
             case 16:
                 gDPLoadTextureBlock(gDisplayListHead++, texels, G_IM_FMT_RGBA, G_IM_SIZ_16b, width,
@@ -267,7 +267,7 @@ s32 Obj_DrawModelAnimTex(Object *obj) {
     }
     if (obj->alpha < 255) {
         gDPSetRenderMode(gDisplayListHead++, G_RM_AA_ZB_XLU_SURF, G_RM_AA_ZB_XLU_SURF2);
-        SetPrimColor(obj->unk_68, obj->unk_6C, obj->unk_70, obj->alpha);
+        SetPrimColor(obj->vars.raw.unk_68, obj->vars.raw.unk_6C, obj->vars.raw.unk_70, obj->alpha);
         gDPSetCombineMode(gDisplayListHead++, G_CC_MODULATERGBA_PRIM, G_CC_MODULATERGBA_PRIM);
     }
     gSPDisplayList(gDisplayListHead++, obj->dl);
@@ -296,66 +296,66 @@ s32 DrawTrailEffect(Object *obj) {
     u8 r, g, b, a;
     u8 step;
 
-    if (DynVtx_Begin(obj->unk_44) == -1) {
+    if (DynVtx_Begin(obj->vars.raw.unk_44) == -1) {
         DebugPrintf("DrawTrailEffect() no more vtxs. Used:(%d)\n", gDynVtxTop - gDynVtxFrameBase);
         return FALSE;
     }
-    if (obj->unk_50 == -50) {
-        if (obj->unk_4C.w != 0) {
-            n = obj->unk_44;
-            obj->unk_4C.w = 0;
-            obj->unk_3C = 0;
-            obj->unk_48 = (obj->unk_48 & ~0xFF) | (u8)obj->unk_38;
-            memset((char *)obj->unk_40, 0, n * sizeof(f32[3]));
+    if (obj->vars.raw.unk_50 == -50) {
+        if (obj->vars.raw.unk_4C.w != 0) {
+            n = obj->vars.raw.unk_44;
+            obj->vars.raw.unk_4C.w = 0;
+            obj->vars.raw.unk_3C = 0;
+            obj->vars.raw.unk_48 = (obj->vars.raw.unk_48 & ~0xFF) | (u8)obj->vars.raw.unk_38;
+            memset((char *)obj->vars.raw.unk_40, 0, n * sizeof(f32[3]));
             return FALSE;
         }
         return FALSE;
-    } else if (obj->unk_50 == 0xFFFF) {
-        n = obj->unk_44;
-        obj->unk_50 = -40;
-        obj->unk_4C.w = 0;
-        obj->unk_3C = 0;
-        obj->unk_48 = (obj->unk_48 & ~0xFF) | (u8)obj->unk_38;
-        memset((char *)obj->unk_40, 0, n * sizeof(f32[3]));
-    } else if (obj->unk_50 == -60) {
-        obj->unk_3C = 1;
+    } else if (obj->vars.raw.unk_50 == 0xFFFF) {
+        n = obj->vars.raw.unk_44;
+        obj->vars.raw.unk_50 = -40;
+        obj->vars.raw.unk_4C.w = 0;
+        obj->vars.raw.unk_3C = 0;
+        obj->vars.raw.unk_48 = (obj->vars.raw.unk_48 & ~0xFF) | (u8)obj->vars.raw.unk_38;
+        memset((char *)obj->vars.raw.unk_40, 0, n * sizeof(f32[3]));
+    } else if (obj->vars.raw.unk_50 == -60) {
+        obj->vars.raw.unk_3C = 1;
     }
-    n = obj->unk_44;
-    mtx = &gRotMats[*(s32 *)obj->unk_30][gDisplayListIndex];
-    ends = (f32 (*)[3])obj->unk_34;
-    points = (f32 (*)[3])obj->unk_40;
+    n = obj->vars.raw.unk_44;
+    mtx = &gRotMats[*(s32 *)obj->vars.raw.unk_30][gDisplayListIndex];
+    ends = (f32 (*)[3])obj->vars.raw.unk_34;
+    points = (f32 (*)[3])obj->vars.raw.unk_40;
     RotMat_LoadIdentity();
-    if (obj->unk_3C == 0) {
+    if (obj->vars.raw.unk_3C == 0) {
         count = 2;
-        if (obj->unk_4C.w == 0) {
+        if (obj->vars.raw.unk_4C.w == 0) {
             count = n;
         }
         for (i = 0; i < count; i++) {
-            j = obj->unk_4C.w % n;
+            j = obj->vars.raw.unk_4C.w % n;
             guMtxXFML(mtx, ends[i % 2][0], ends[i % 2][1], ends[i % 2][2], &v[0], &v[1], &v[2]);
             points[j][0] = (s32)v[0];
             points[j][1] = (s32)v[1];
             points[j][2] = (s32)v[2];
-            obj->unk_4C.w++;
+            obj->vars.raw.unk_4C.w++;
         }
     }
     state = RenderState_Pack(0, 1, 1, 1, 0, 0, 1, 0);
     TexState_Set(0x57);
     RenderState_Set(state);
     gDPSetRenderMode(gDisplayListHead++, G_RM_ZB_XLU_SURF, G_RM_ZB_XLU_SURF2);
-    color = obj->unk_48;
+    color = obj->vars.raw.unk_48;
     r = color >> 24;
     g = color >> 16;
     b = color >> 8;
     a = color;
-    if (obj->unk_3C != 0) {
+    if (obj->vars.raw.unk_3C != 0) {
         a >>= 1;
-        obj->unk_48 = (color & ~0xFF) | a;
+        obj->vars.raw.unk_48 = (color & ~0xFF) | a;
     }
     step = (a / n) * 2;
     a = step;
     base = DynVtx_Begin(n);
-    j = obj->unk_4C.w % n;
+    j = obj->vars.raw.unk_4C.w % n;
     for (i = base; i < base + n; i++) {
         gDynVtx[i].v.ob[0] = points[j][0];
         gDynVtx[i].v.ob[1] = points[j][1];
@@ -415,8 +415,8 @@ s32 func_80014044(Object *obj) {
     f32 rx;
     f32 rz;
 
-    range = obj->unk_58;
-    alpha = obj->unk_54;
+    range = obj->vars.raw.unk_58;
+    alpha = obj->vars.raw.unk_54;
     d[0] = obj->worldPos[0] - gCamera->worldPos[0];
     d[1] = obj->worldPos[1] - gCamera->worldPos[1];
     d[2] = obj->worldPos[2] - gCamera->worldPos[2];
@@ -445,10 +445,10 @@ s32 func_80014044(Object *obj) {
         gDPSetCombineLERP(gDisplayListHead++, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, COMBINED,
                           0, 0, 0, COMBINED);
     } else if (obj->unk_28 != 0) {
-        if (obj->unk_88 == -1) {
+        if (obj->vars.raw.unk_88 == -1) {
             SetPrimColor(0, 170, 170, obj->unk_28);
         } else {
-            obj->unk_28 -= obj->unk_88;
+            obj->unk_28 -= obj->vars.raw.unk_88;
             if (obj->unk_28 <= 0) {
                 obj->unk_28 = 0;
             }
@@ -517,7 +517,7 @@ void SceneLights_Save(Object *obj) {
     sSavedLight1Color[0] = gSceneLights[6];
     sSavedLight1Color[1] = gSceneLights[7];
     sSavedLight1Color[2] = gSceneLights[8];
-    obj->unk_90 = 0;
+    obj->vars.raw.unk_90 = 0;
 }
 
 #ifdef NON_MATCHING
@@ -534,7 +534,7 @@ s32 Sky_Draw(Object *obj) {
     s32 flash;
 
     Obj_SetDrawState(obj);
-    switch (obj->unk_90) {
+    switch (obj->vars.raw.unk_90) {
         case 0: {
             s32 restored;
 
@@ -583,14 +583,14 @@ s32 Sky_Draw(Object *obj) {
                 Lights_Set(gSceneLights);
                 SetPrimColor(sTintR, sTintG, sTintB, 255);
                 gDPSetCombineMode(gDisplayListHead++, G_CC_MODULATEIDECALA_PRIM, G_CC_MODULATEIDECALA_PRIM);
-                if (obj->unk_98 != 0) {
-                    ((Object *)obj->unk_98)->unk_94 = 1;
-                    ((Object *)obj->unk_98)->unk_64 = sTintR;
-                    ((Object *)obj->unk_98)->unk_68 = sTintG;
-                    ((Object *)obj->unk_98)->unk_6C = sTintB;
+                if (obj->vars.raw.unk_98 != 0) {
+                    ((Object *)obj->vars.raw.unk_98)->vars.raw.unk_94 = 1;
+                    ((Object *)obj->vars.raw.unk_98)->vars.raw.unk_64 = sTintR;
+                    ((Object *)obj->vars.raw.unk_98)->vars.raw.unk_68 = sTintG;
+                    ((Object *)obj->vars.raw.unk_98)->vars.raw.unk_6C = sTintB;
                 }
-            } else if (obj->unk_98 != 0) {
-                ((Object *)obj->unk_98)->unk_94 = 0;
+            } else if (obj->vars.raw.unk_98 != 0) {
+                ((Object *)obj->vars.raw.unk_98)->vars.raw.unk_94 = 0;
             }
             break;
         }
@@ -634,11 +634,11 @@ s32 Sky_Draw(Object *obj) {
             Lights_Set(gSceneLights);
             SetPrimColor(sTintR, sTintG, sTintB, 255);
             gDPSetCombineMode(gDisplayListHead++, G_CC_MODULATEIDECALA_PRIM, G_CC_MODULATEIDECALA_PRIM);
-            if (obj->unk_98 != 0) {
-                ((Object *)obj->unk_98)->unk_94 = 1;
-                ((Object *)obj->unk_98)->unk_64 = sTintR;
-                ((Object *)obj->unk_98)->unk_68 = sTintG;
-                ((Object *)obj->unk_98)->unk_6C = sTintB;
+            if (obj->vars.raw.unk_98 != 0) {
+                ((Object *)obj->vars.raw.unk_98)->vars.raw.unk_94 = 1;
+                ((Object *)obj->vars.raw.unk_98)->vars.raw.unk_64 = sTintR;
+                ((Object *)obj->vars.raw.unk_98)->vars.raw.unk_68 = sTintG;
+                ((Object *)obj->vars.raw.unk_98)->vars.raw.unk_6C = sTintB;
             }
             break;
         case 2:
@@ -669,11 +669,11 @@ s32 Sky_Draw(Object *obj) {
             Lights_Set(gSceneLights);
             SetPrimColor(gSceneLights[0], gSceneLights[1], gSceneLights[2], 255);
             gDPSetCombineMode(gDisplayListHead++, G_CC_MODULATEIDECALA_PRIM, G_CC_MODULATEIDECALA_PRIM);
-            if (obj->unk_98 != 0) {
-                ((Object *)obj->unk_98)->unk_94 = 1;
-                ((Object *)obj->unk_98)->unk_64 = gSceneLights[0];
-                ((Object *)obj->unk_98)->unk_68 = gSceneLights[1];
-                ((Object *)obj->unk_98)->unk_6C = gSceneLights[2];
+            if (obj->vars.raw.unk_98 != 0) {
+                ((Object *)obj->vars.raw.unk_98)->vars.raw.unk_94 = 1;
+                ((Object *)obj->vars.raw.unk_98)->vars.raw.unk_64 = gSceneLights[0];
+                ((Object *)obj->vars.raw.unk_98)->vars.raw.unk_68 = gSceneLights[1];
+                ((Object *)obj->vars.raw.unk_98)->vars.raw.unk_6C = gSceneLights[2];
             }
             break;
         case 3:
@@ -727,16 +727,16 @@ s32 Sky_Draw(Object *obj) {
             Lights_Set(gSceneLights);
             SetPrimColor(sTintR, sTintG, sTintB, 255);
             gDPSetCombineMode(gDisplayListHead++, G_CC_MODULATEIDECALA_PRIM, G_CC_MODULATEIDECALA_PRIM);
-            if (obj->unk_98 != 0) {
-                ((Object *)obj->unk_98)->unk_94 = 1;
-                ((Object *)obj->unk_98)->unk_64 = sTintR;
-                ((Object *)obj->unk_98)->unk_68 = sTintG;
-                ((Object *)obj->unk_98)->unk_6C = sTintB;
+            if (obj->vars.raw.unk_98 != 0) {
+                ((Object *)obj->vars.raw.unk_98)->vars.raw.unk_94 = 1;
+                ((Object *)obj->vars.raw.unk_98)->vars.raw.unk_64 = sTintR;
+                ((Object *)obj->vars.raw.unk_98)->vars.raw.unk_68 = sTintG;
+                ((Object *)obj->vars.raw.unk_98)->vars.raw.unk_6C = sTintB;
             }
             break;
         default:
-            if (obj->unk_98 == 0 && obj->unk_94 != 0) {
-                SetPrimColor(obj->unk_64, obj->unk_68, obj->unk_6C, 255);
+            if (obj->vars.raw.unk_98 == 0 && obj->vars.raw.unk_94 != 0) {
+                SetPrimColor(obj->vars.raw.unk_64, obj->vars.raw.unk_68, obj->vars.raw.unk_6C, 255);
                 gDPSetCombineMode(gDisplayListHead++, G_CC_MODULATEIDECALA_PRIM, G_CC_MODULATEIDECALA_PRIM);
             }
             break;
@@ -744,9 +744,9 @@ s32 Sky_Draw(Object *obj) {
     obj->viewPos[0] = 0.0f;
     obj->viewPos[2] = 0.0f;
     Mtx3i_Identity(rotA);
-    if (obj->unk_8C != 0) {
+    if (obj->vars.raw.unk_8C != 0) {
         if (gPauseScreen == 0) {
-            obj->rotY = (obj->rotY + obj->unk_8C + RandRange(0, obj->unk_8C)) & 0xFFFF;
+            obj->rotY = (obj->rotY + obj->vars.raw.unk_8C + RandRange(0, obj->vars.raw.unk_8C)) & 0xFFFF;
         }
         Mtx3i_Identity(rotA);
         Mtx3i_RotateY(rotB, rotA, obj->rotY);
@@ -816,7 +816,7 @@ s32 Obj_DrawModelScroll(Object *obj) {
     s32 mask;
     s32 speed;
 
-    range = obj->unk_58;
+    range = obj->vars.raw.unk_58;
     d[0] = obj->worldPos[0] - gCamera->worldPos[0];
     d[1] = obj->worldPos[1] - gCamera->worldPos[1];
     d[2] = obj->worldPos[2] - gCamera->worldPos[2];
@@ -833,8 +833,8 @@ s32 Obj_DrawModelScroll(Object *obj) {
     if (fabsf(obj->viewPos[2]) > range) {
         return FALSE;
     }
-    alpha = obj->unk_54 < 0 ? 0 : (obj->unk_54 > 255 ? 255 : obj->unk_54);
-    obj->unk_54 = alpha;
+    alpha = obj->vars.raw.unk_54 < 0 ? 0 : (obj->vars.raw.unk_54 > 255 ? 255 : obj->vars.raw.unk_54);
+    obj->vars.raw.unk_54 = alpha;
     SetPrimColor(255, 255, 255, alpha);
     Obj_SetDrawState(obj);
     Mtx3i_Identity(rotA);
@@ -842,27 +842,27 @@ s32 Obj_DrawModelScroll(Object *obj) {
     Mtx3i_RotateX(rotA, rotB, obj->rotX);
     Mtx3i_RotateZ(rotB, rotA, obj->rotZ);
     RotMat_LoadObj(obj, rotB, 1);
-    s = obj->unk_3C;
-    t = obj->unk_40;
+    s = obj->vars.raw.unk_3C;
+    t = obj->vars.raw.unk_40;
     gDPSetTileSize(gDisplayListHead++, G_TX_RENDERTILE, sTexScrollS = s, sTexScrollT = t, s + 32, t + 32);
     if (gPauseScreen == 0) {
-        speed = obj->unk_34;
+        speed = obj->vars.raw.unk_34;
         if (speed < 0) {
             mask = ABS(speed) - 1;
             if ((gFrameCount & mask) == mask) {
-                obj->unk_3C += mask;
+                obj->vars.raw.unk_3C += mask;
             }
         } else {
-            obj->unk_3C += speed;
+            obj->vars.raw.unk_3C += speed;
         }
-        speed = obj->unk_38;
+        speed = obj->vars.raw.unk_38;
         if (speed < 0) {
             mask = ABS(speed) - 1;
             if ((gFrameCount & mask) == mask) {
-                obj->unk_40 += mask;
+                obj->vars.raw.unk_40 += mask;
             }
         } else {
-            obj->unk_40 += speed;
+            obj->vars.raw.unk_40 += speed;
         }
     }
     gSPDisplayList(gDisplayListHead++, obj->dl);
@@ -883,7 +883,7 @@ s32 func_80015450(Object *obj) {
     s32 range;
     s32 alpha;
 
-    range = obj->unk_58;
+    range = obj->vars.raw.unk_58;
     d[0] = obj->worldPos[0] - gCamera->worldPos[0];
     d[1] = obj->worldPos[1] - gCamera->worldPos[1];
     d[2] = obj->worldPos[2] - gCamera->worldPos[2];
@@ -900,8 +900,8 @@ s32 func_80015450(Object *obj) {
     if (fabsf(obj->viewPos[2]) > range) {
         return FALSE;
     }
-    alpha = obj->unk_54 < 0 ? 0 : (obj->unk_54 > 255 ? 255 : obj->unk_54);
-    obj->unk_54 = alpha;
+    alpha = obj->vars.raw.unk_54 < 0 ? 0 : (obj->vars.raw.unk_54 > 255 ? 255 : obj->vars.raw.unk_54);
+    obj->vars.raw.unk_54 = alpha;
     SetPrimColor(255, 255, 255, alpha);
     Obj_SetDrawState(obj);
     Mtx3i_Identity(rotA);
@@ -1017,32 +1017,32 @@ s32 Draw3DSprite(Object *obj) {
     void *texels;
     s32 depth;
 
-    size = obj->unk_30;
-    raise = obj->unk_40;
+    size = obj->vars.raw.unk_30;
+    raise = obj->vars.raw.unk_40;
     base = i = DynVtx_Begin(4);
     if (base == -1) {
         DebugPrintf("Draw3DSprite() no more vtxs. Used:(%d)\n", gDynVtxTop - gDynVtxFrameBase);
         return FALSE;
     }
-    color = obj->unk_38;
+    color = obj->vars.raw.unk_38;
     g = (color >> 8) & 0xFF;
     b = (color >> 16) & 0xFF;
     r = color & 0xFF;
-    if (!Obj_InViewRange(obj, 100000) || obj->viewPos[2] < -obj->unk_30) {
+    if (!Obj_InViewRange(obj, 100000) || obj->viewPos[2] < -obj->vars.raw.unk_30) {
         return FALSE;
     }
     Obj_SetDrawState(obj);
     img = rsc_get_data(obj->image);
     texels = img;
-    if (obj->unk_34 == 0) {
+    if (obj->vars.raw.unk_34 == 0) {
         texels = img->texels;
     }
     depth = 16;
-    if (obj->unk_34 == 0 && img->depth == 32) {
+    if (obj->vars.raw.unk_34 == 0 && img->depth == 32) {
         depth = 32;
     }
     LoadSpriteTex32(depth, texels, NULL);
-    switch (obj->unk_3C) {
+    switch (obj->vars.raw.unk_3C) {
         case 0:
             Mtx3i_Identity(rotA);
             Mtx3i_RotateY(rotB, rotA, obj->rotY);
@@ -1144,10 +1144,10 @@ void Obj_DrawDisc(Object *obj) {
     if (obj->alpha <= 0) {
         return;
     }
-    n = obj->unk_38;
+    n = obj->vars.raw.unk_38;
     count = n + 1;
-    vtx = (Vtx *)obj->unk_78 + count * (gFrameCount & 1);
-    parent = (Object *)obj->unk_5C;
+    vtx = (Vtx *)obj->vars.raw.unk_78 + count * (gFrameCount & 1);
+    parent = (Object *)obj->vars.raw.unk_5C;
     if (parent != NULL) {
         if (obj->attachMtx != NULL) {
             if (*obj->attachMtx == -1) {
@@ -1168,13 +1168,13 @@ void Obj_DrawDisc(Object *obj) {
         d[2] = obj->worldPos[2] - gCamera->worldPos[2];
     }
     Mtx3_MulVec(view, gViewRot, d);
-    if (fabsf(view[0]) > obj->unk_58) {
+    if (fabsf(view[0]) > obj->vars.raw.unk_58) {
         return;
     }
-    if (fabsf(view[1]) > obj->unk_58) {
+    if (fabsf(view[1]) > obj->vars.raw.unk_58) {
         return;
     }
-    if (fabsf(view[2]) > obj->unk_58) {
+    if (fabsf(view[2]) > obj->vars.raw.unk_58) {
         return;
     }
     Obj_SetDrawState(obj);
@@ -1188,9 +1188,9 @@ void Obj_DrawDisc(Object *obj) {
     vtx[0].v.ob[0] = 0;
     vtx[0].v.ob[1] = 0;
     vtx[0].v.ob[2] = 0;
-    vtx[0].v.cn[0] = obj->unk_2C;
-    vtx[0].v.cn[1] = obj->unk_30;
-    vtx[0].v.cn[2] = obj->unk_34;
+    vtx[0].v.cn[0] = obj->vars.raw.unk_2C;
+    vtx[0].v.cn[1] = obj->vars.raw.unk_30;
+    vtx[0].v.cn[2] = obj->vars.raw.unk_34;
     vtx[0].v.cn[3] = obj->alpha;
     vtx[1].v.ob[0] = 0;
     vtx[1].v.ob[1] = 50;
@@ -1222,7 +1222,7 @@ void Obj_DrawDisc(Object *obj) {
         v++;
     }
     gSPVertex(gDisplayListHead++, vtx, count, 0);
-    n = obj->unk_38;
+    n = obj->vars.raw.unk_38;
     for (i = 0; i < n - 1; i++) {
         gSP1Triangle(gDisplayListHead++, 0, i + 1, i + 2, 0);
         gSP1Triangle(gDisplayListHead++, i + 2, i + 1, 0, 0);

@@ -304,10 +304,10 @@ void Game_Update(void) {
                 mode = 666;
             }
         } else {
-            if (gPlayer->unk_48 == -1) {
+            if (gPlayer->vars.raw.unk_48 == -1) {
                 mode = 666;
             }
-            if ((type == 1 || type == 2) && gPlayer->unk_3C != 0) {
+            if ((type == 1 || type == 2) && gPlayer->vars.raw.unk_3C != 0) {
                 mode = 666;
             }
             if (mode != 666 && IN_RANGE(gCamera->unk_28, 1, 4)) {
@@ -436,13 +436,13 @@ void Checkpoint_Restore(void) {
     gPlayer->rotX = gSaveFile[slot].unk_30;
     gPlayer->rotY = gSaveFile[slot].heading;
     gPlayer->rotZ = gSaveFile[slot].unk_38;
-    gPlayer->unk_64 = gPlayer->worldPos[1];
+    gPlayer->vars.raw.unk_64 = gPlayer->worldPos[1];
     for (i = 0; i < 91; i++) {
         gItems[i].count = gSaveFile[slot].itemCounts[i];
     }
     gDialogVars = *&gSaveFile[slot].dialogVars;
     gSavedCamera = *&gSaveFile[slot].camera;
-    gSavedCamera.unk_2C = (s32)gPlayer;
+    gSavedCamera.vars.raw.unk_2C = (s32)gPlayer;
     gSavedCamera.draw = Obj_NoOp;
     gSavedCamera.update = gCameraModes[gSavedCamera.unk_28].update;
     gSavedCamera.destroy = Obj_Free;

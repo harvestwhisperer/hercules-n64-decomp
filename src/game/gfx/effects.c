@@ -87,12 +87,12 @@ Object *LightningSpell_Create(Object *caster) {
     obj->worldPos[0] = 0.0f;
     obj->worldPos[1] = 0.0f;
     obj->worldPos[2] = 0.0f;
-    obj->unk_30 = 0;
-    obj->unk_34 = 0;
-    obj->unk_38 = 0;
-    obj->unk_3C = 2;
-    obj->unk_40 = 0;
-    obj->unk_2C = gFrameCount;
+    obj->vars.raw.unk_30 = 0;
+    obj->vars.raw.unk_34 = 0;
+    obj->vars.raw.unk_38 = 0;
+    obj->vars.raw.unk_3C = 2;
+    obj->vars.raw.unk_40 = 0;
+    obj->vars.raw.unk_2C = gFrameCount;
     gSpellTargetCount = count = Spell_FindEnemies(gPlayer, 2400, 0x10000, 1);
     gSpellTargetCount = Spell_AddObjects(gPlayer, 10000, 0x10000, 1, count);
     Audio_PlaySfxAt(0x65, 0, 4000.0f, caster->worldPos, 0);
@@ -104,15 +104,15 @@ Object *LightningSpell_Create(Object *caster) {
  * a func_80081F48 burst to every target, 2 runs while the player plays animation 0x16D (until
  * animTime reaches 64), 3 ends all effects (gSpellEffects) and frees alloc tag 0xD. */
 void LightningSpell_Update(Object *obj) {
-    s32 state = obj->unk_30;
-    s32 count = obj->unk_38;
+    s32 state = obj->vars.raw.unk_30;
+    s32 count = obj->vars.raw.unk_38;
     f32 pos[3];
     Object *effect;
     s32 i;
 
     switch (state) {
         case 0:
-            if (obj->unk_34 != 0) {
+            if (obj->vars.raw.unk_34 != 0) {
                 state = 1;
             }
             break;
@@ -124,10 +124,10 @@ void LightningSpell_Update(Object *obj) {
                         effect = LightningBolt_Create(obj, gSpellTargets[i]);
                         gSpellEffects[count++] = effect;
                         gSpellEffects[count++] =
-                            ParticleGen_Create(2, 0, 0, 70, 5, 0, gSpellTargets[i], (Object *)effect->unk_7C, 700,
+                            ParticleGen_Create(2, 0, 0, 70, 5, 0, gSpellTargets[i], (Object *)effect->vars.raw.unk_7C, 700,
                                           300, -1100, (void *)11, 12);
                         pos[0] = gSpellTargets[i]->worldPos[0];
-                        pos[1] = gSpellTargets[i]->worldPos[1] + effect->unk_7C;
+                        pos[1] = gSpellTargets[i]->worldPos[1] + effect->vars.raw.unk_7C;
                         pos[2] = gSpellTargets[i]->worldPos[2];
                         gSpellEffects[count++] = func_80081F48(pos, NULL, 12, 3.0f);
                     }
@@ -144,19 +144,19 @@ void LightningSpell_Update(Object *obj) {
             }
             break;
         case 3:
-            if (obj->unk_40 == 0) {
-                obj->unk_40 = 1;
+            if (obj->vars.raw.unk_40 == 0) {
+                obj->vars.raw.unk_40 = 1;
                 for (i = 0; i < count; i++) {
                     effect = gSpellEffects[i];
                     switch (effect->type) {
                         case 0x50:
-                            effect->unk_44 = 2;
+                            effect->vars.raw.unk_44 = 2;
                             break;
                         case 0x56:
-                            effect->unk_68 = 3;
+                            effect->vars.raw.unk_68 = 3;
                             break;
                         case 0x52:
-                            effect->unk_44 = 1;
+                            effect->vars.raw.unk_44 = 1;
                             break;
                         case 0x47:
                             effect->destroy(effect);
@@ -174,19 +174,19 @@ void LightningSpell_Update(Object *obj) {
                         case 0x19:
                         case 0x1B:
                         case 0x40:
-                            gSpellTargets[i]->unk_78 = 0;
+                            gSpellTargets[i]->vars.raw.unk_78 = 0;
                             break;
                     }
                 }
             }
-            if (--obj->unk_3C <= 0) {
+            if (--obj->vars.raw.unk_3C <= 0) {
                 Resource_FreeTag(0xD);
                 obj->destroy(obj);
             }
             break;
     }
-    obj->unk_30 = state;
-    obj->unk_38 = count;
+    obj->vars.raw.unk_30 = state;
+    obj->vars.raw.unk_38 = count;
 }
 
 /* Beam object (type 0x50, model slot 0x6E, two animated images) from owner to target; unk_7C is
@@ -207,35 +207,35 @@ Object *LightningBolt_Create(Object *owner, Object *target) {
     obj->draw = (void (*)(Object *))Obj_DrawModelAnimTex;
     obj->priority = 7;
     obj->alpha = 0xF0;
-    obj->unk_74 = (s32)owner;
-    obj->unk_78 = (s32)target;
-    obj->timer = obj->unk_48 = RandRange(0, 15);
-    obj->unk_30 = 2;
-    obj->unk_2C = 0;
-    obj->unk_38 = 0xFF;
-    obj->unk_40 = (u32)sLightningBoltImages;
-    obj->unk_44 = 1;
-    obj->unk_54 = 0;
-    obj->unk_58 = 0;
-    obj->unk_5C = 0;
-    obj->unk_60 = 16;
-    obj->unk_68 = 0xFF;
-    obj->unk_6C = 0xFF;
-    obj->unk_70 = 0xFF;
-    obj->unk_80 = 0;
-    obj->unk_4C.w = gFrameCount;
+    obj->vars.raw.unk_74 = (s32)owner;
+    obj->vars.raw.unk_78 = (s32)target;
+    obj->timer = obj->vars.raw.unk_48 = RandRange(0, 15);
+    obj->vars.raw.unk_30 = 2;
+    obj->vars.raw.unk_2C = 0;
+    obj->vars.raw.unk_38 = 0xFF;
+    obj->vars.raw.unk_40 = (u32)sLightningBoltImages;
+    obj->vars.raw.unk_44 = 1;
+    obj->vars.raw.unk_54 = 0;
+    obj->vars.raw.unk_58 = 0;
+    obj->vars.raw.unk_5C = 0;
+    obj->vars.raw.unk_60 = 16;
+    obj->vars.raw.unk_68 = 0xFF;
+    obj->vars.raw.unk_6C = 0xFF;
+    obj->vars.raw.unk_70 = 0xFF;
+    obj->vars.raw.unk_80 = 0;
+    obj->vars.raw.unk_4C.w = gFrameCount;
     switch (target->type) {
         default:
-            obj->unk_7C = 50;
+            obj->vars.raw.unk_7C = 50;
             break;
         case 15:
-            obj->unk_7C = 100;
+            obj->vars.raw.unk_7C = 100;
             break;
         case 16:
-            obj->unk_7C = 75;
+            obj->vars.raw.unk_7C = 75;
             break;
         case 22:
-            obj->unk_7C = 220;
+            obj->vars.raw.unk_7C = 220;
             break;
         case 17:
         case 18:
@@ -245,7 +245,7 @@ Object *LightningBolt_Create(Object *owner, Object *target) {
         case 25:
         case 27:
         case 30:
-            obj->unk_7C = 150;
+            obj->vars.raw.unk_7C = 150;
             break;
     }
     obj->scale[0] = 256.0f;
@@ -257,9 +257,9 @@ Object *LightningBolt_Create(Object *owner, Object *target) {
 /* Beam update: points from the owner to the target's aim point, stretches to the distance and
  * pulses its red tint; state 2 destroys it. */
 void LightningBolt_Update(Object *obj) {
-    s32 state = obj->unk_44;
-    Object *owner = (Object *)obj->unk_74;
-    Object *target = (Object *)obj->unk_78;
+    s32 state = obj->vars.raw.unk_44;
+    Object *owner = (Object *)obj->vars.raw.unk_74;
+    Object *target = (Object *)obj->vars.raw.unk_78;
     f32 delta[3];
     s32 angles[3];
     f32 pos[3];
@@ -268,7 +268,7 @@ void LightningBolt_Update(Object *obj) {
     switch (state) {
         case 1:
             pos[0] = target->worldPos[0];
-            pos[1] = target->worldPos[1] + obj->unk_7C;
+            pos[1] = target->worldPos[1] + obj->vars.raw.unk_7C;
             pos[2] = target->worldPos[2];
             dist = func_80025C50(owner->worldPos, pos, delta, angles);
             obj->worldPos[0] = owner->worldPos[0];
@@ -276,20 +276,20 @@ void LightningBolt_Update(Object *obj) {
             obj->worldPos[2] = owner->worldPos[2];
             obj->rotX = angles[0];
             obj->rotY = angles[1];
-            if (--obj->unk_80 <= 0) {
+            if (--obj->vars.raw.unk_80 <= 0) {
                 obj->rotZ = RandRange(0, 0xFFFF);
-                obj->unk_80 = RandRange(16, 35);
-                obj->unk_48 = RandRange(6, 23);
+                obj->vars.raw.unk_80 = RandRange(16, 35);
+                obj->vars.raw.unk_48 = RandRange(6, 23);
             }
             obj->scale[2] = dist / 750.0f * 256.0f;
             obj->scale[0] = obj->scale[1] = RandRange(0, 256) + 256.0f;
-            obj->unk_68 = (s32)(sinf((gFrameCount << 12) * 3.1415927f / 32768.0f) * 127.0f) + 0x80;
+            obj->vars.raw.unk_68 = (s32)(sinf((gFrameCount << 12) * 3.1415927f / 32768.0f) * 127.0f) + 0x80;
             break;
         case 2:
             obj->destroy(obj);
             break;
     }
-    obj->unk_44 = state;
+    obj->vars.raw.unk_44 = state;
 }
 
 /* Glow object (type 0x52, model slot 0x71) at gPlayerNodePos; kind 0x50 selects the image and a
@@ -321,21 +321,21 @@ Object *SpellGlow_Create(s32 kind) {
         alpha = 0x80;
     }
     obj->alpha = alpha;
-    obj->unk_30 = 1;
-    obj->timer = obj->unk_48 = 0;
-    obj->unk_2C = 0;
-    obj->unk_38 = 0xFF;
-    obj->unk_40 = (u32)&gSpellGlowImage;
-    obj->unk_44 = 0;
-    obj->unk_54 = 0;
-    obj->unk_58 = 0;
-    obj->unk_5C = 0;
-    obj->unk_60 = 0;
-    obj->unk_68 = 0;
-    obj->unk_6C = 0xFF;
-    obj->unk_70 = 0xFF;
-    obj->unk_7C = kind;
-    obj->unk_4C.w = gFrameCount;
+    obj->vars.raw.unk_30 = 1;
+    obj->timer = obj->vars.raw.unk_48 = 0;
+    obj->vars.raw.unk_2C = 0;
+    obj->vars.raw.unk_38 = 0xFF;
+    obj->vars.raw.unk_40 = (u32)&gSpellGlowImage;
+    obj->vars.raw.unk_44 = 0;
+    obj->vars.raw.unk_54 = 0;
+    obj->vars.raw.unk_58 = 0;
+    obj->vars.raw.unk_5C = 0;
+    obj->vars.raw.unk_60 = 0;
+    obj->vars.raw.unk_68 = 0;
+    obj->vars.raw.unk_6C = 0xFF;
+    obj->vars.raw.unk_70 = 0xFF;
+    obj->vars.raw.unk_7C = kind;
+    obj->vars.raw.unk_4C.w = gFrameCount;
     obj->scale[0] = 512.0f;
     obj->scale[1] = 512.0f;
     obj->scale[2] = 512.0f;
@@ -347,22 +347,22 @@ INCLUDE_ASM("src/game/gfx/effects", SpellGlow_Create);
 
 /* Glow update: follows gPlayerNodePos; state 1 destroys it. */
 void SpellGlow_Update(Object *obj) {
-    s32 state = obj->unk_44;
+    s32 state = obj->vars.raw.unk_44;
 
     switch (state) {
         case 0:
             obj->worldPos[0] = gPlayerNodePos[0];
             obj->worldPos[1] = gPlayerNodePos[1];
             obj->worldPos[2] = gPlayerNodePos[2];
-            if (obj->unk_7C == 0x50) {
-                obj->unk_68 = (s32)(sinf((gFrameCount << 12) * 3.1415927f / 32768.0f) * 127.0f) + 0x80;
+            if (obj->vars.raw.unk_7C == 0x50) {
+                obj->vars.raw.unk_68 = (s32)(sinf((gFrameCount << 12) * 3.1415927f / 32768.0f) * 127.0f) + 0x80;
             }
             break;
         case 1:
             obj->destroy(obj);
             break;
     }
-    obj->unk_44 = state;
+    obj->vars.raw.unk_44 = state;
 }
 
 /* Fills gSpellTargets with up to five live enemies (types 0xE..0x1E, 0x40) closer than range to self
@@ -377,7 +377,7 @@ s32 Spell_FindEnemies(Object *self, s32 range, s32 angle, s32 arg3) {
     count = 0;
     for (obj = gObjPoolStart; obj < gObjPoolEnd; obj++) {
         if ((IN_RANGE(obj->type, 0xE, 0x1F) || obj->type == 0x40) && obj->health > 0 &&
-            (obj->type == 0x40 || obj->unk_4C.h[1] < maxRank) && obj->update != func_8004F9DC &&
+            (obj->type == 0x40 || obj->vars.raw.unk_4C.h[1] < maxRank) && obj->update != func_8004F9DC &&
             Obj_Distance(obj, self, 1, 0) < range && Obj_InView(self, obj, angle, arg3)) {
             if (count >= 5) {
                 return count;
@@ -420,29 +420,29 @@ Object *FireSpellRing_Create(Object *tint) {
     obj->worldPos[0] = gPlayer->worldPos[0];
     obj->worldPos[1] = gPlayer->worldPos[1];
     obj->worldPos[2] = gPlayer->worldPos[2];
-    obj->timer = obj->unk_48 = 10;
-    obj->unk_40 = (u32)&sFireSpellRingImage;
+    obj->timer = obj->vars.raw.unk_48 = 10;
+    obj->vars.raw.unk_40 = (u32)&sFireSpellRingImage;
     obj->vel[0] = 0.0f;
     obj->vel[1] = 0.0f;
     obj->vel[2] = 0.0f;
     obj->rotX = obj->rotY = 0;
     obj->rotZ = 0;
-    obj->unk_2C = 0;
-    obj->unk_30 = 1;
-    obj->unk_38 = 0xFF;
-    obj->unk_44 = 0;
-    obj->unk_54 = 0;
-    obj->unk_58 = 0;
-    obj->unk_5C = 0;
-    obj->unk_60 = -16;
-    obj->unk_4C.w = gFrameCount;
-    obj->unk_68 = 0xFF;
-    obj->unk_6C = 0xFF;
-    obj->unk_70 = 0xFF;
+    obj->vars.raw.unk_2C = 0;
+    obj->vars.raw.unk_30 = 1;
+    obj->vars.raw.unk_38 = 0xFF;
+    obj->vars.raw.unk_44 = 0;
+    obj->vars.raw.unk_54 = 0;
+    obj->vars.raw.unk_58 = 0;
+    obj->vars.raw.unk_5C = 0;
+    obj->vars.raw.unk_60 = -16;
+    obj->vars.raw.unk_4C.w = gFrameCount;
+    obj->vars.raw.unk_68 = 0xFF;
+    obj->vars.raw.unk_6C = 0xFF;
+    obj->vars.raw.unk_70 = 0xFF;
     if (tint != NULL) {
-        obj->unk_7C = (s32)tint;
+        obj->vars.raw.unk_7C = (s32)tint;
     } else {
-        obj->unk_7C = 0;
+        obj->vars.raw.unk_7C = 0;
     }
     return obj;
 }
@@ -455,11 +455,11 @@ void FireSpellRing_Update(Object *obj) {
     obj->worldPos[1] = gPlayer->worldPos[1];
     obj->worldPos[2] = gPlayer->worldPos[2];
     obj->rotY -= 0x600;
-    tint = (Object *)obj->unk_7C;
+    tint = (Object *)obj->vars.raw.unk_7C;
     if (tint != NULL) {
-        obj->unk_68 = obj->unk_6C = obj->unk_70 = obj->alpha = tint->alpha;
+        obj->vars.raw.unk_68 = obj->vars.raw.unk_6C = obj->vars.raw.unk_70 = obj->alpha = tint->alpha;
     }
-    if (gFrameCount - obj->unk_4C.w > 100) {
+    if (gFrameCount - obj->vars.raw.unk_4C.w > 100) {
         obj->destroy(obj);
         if (--gSpellEffectCount <= 0) {
             gSpellEffectCount = 0;
@@ -482,13 +482,13 @@ Object *IceSpell_Create(Object *caster) {
     obj->worldPos[0] = 0.0f;
     obj->worldPos[1] = 0.0f;
     obj->worldPos[2] = 0.0f;
-    obj->unk_30 = 0;
-    obj->unk_34 = 0;
-    obj->unk_38 = 0;
-    obj->unk_3C = 4;
-    obj->unk_40 = 0;
-    obj->unk_44 = 0;
-    obj->unk_2C = gFrameCount;
+    obj->vars.raw.unk_30 = 0;
+    obj->vars.raw.unk_34 = 0;
+    obj->vars.raw.unk_38 = 0;
+    obj->vars.raw.unk_3C = 4;
+    obj->vars.raw.unk_40 = 0;
+    obj->vars.raw.unk_44 = 0;
+    obj->vars.raw.unk_2C = gFrameCount;
     gSpellTargetCount = Spell_FindEnemies(gPlayer, 2400, 0x10000, 1);
     return obj;
 }
@@ -499,8 +499,8 @@ Object *IceSpell_Create(Object *caster) {
 #ifdef NON_MATCHING
 /* count and i get swapped saved registers. */
 void IceSpell_Update(Object *obj) {
-    s32 state = obj->unk_30;
-    s32 count = obj->unk_38;
+    s32 state = obj->vars.raw.unk_30;
+    s32 count = obj->vars.raw.unk_38;
     Object *effect;
     Object *spark;
     s32 i;
@@ -508,7 +508,7 @@ void IceSpell_Update(Object *obj) {
 
     switch (state) {
         case 0:
-            if (obj->unk_34 != 0) {
+            if (obj->vars.raw.unk_34 != 0) {
                 state = 1;
             }
             break;
@@ -519,12 +519,12 @@ void IceSpell_Update(Object *obj) {
                         effect = IceBeam_Create(obj, gSpellTargets[i]);
                         gSpellEffects[count++] = effect;
                         gSpellEffects[count++] =
-                            ParticleGen_Create(10, 0, 0, 70, 5, 0, gSpellTargets[i], (Object *)effect->unk_7C, 300,
+                            ParticleGen_Create(10, 0, 0, 70, 5, 0, gSpellTargets[i], (Object *)effect->vars.raw.unk_7C, 300,
                                           100, -300, (void *)8, 12);
                         gSpellEffects[count] = spark = IceBlock_Create(gSpellTargets[i], obj);
                         if (spark != NULL) {
                             count++;
-                            obj->unk_44++;
+                            obj->vars.raw.unk_44++;
                         }
                     }
                 }
@@ -539,34 +539,34 @@ void IceSpell_Update(Object *obj) {
             }
             break;
         case 3:
-            if (obj->unk_40 == 0) {
-                obj->unk_40 = 1;
+            if (obj->vars.raw.unk_40 == 0) {
+                obj->vars.raw.unk_40 = 1;
                 for (i = 0; i < count; i++) {
                     effect = gSpellEffects[i];
                     switch (effect->type) {
                         case 0x52:
-                            effect->unk_44 = 1;
+                            effect->vars.raw.unk_44 = 1;
                             break;
                         case 0x4F:
-                            effect->unk_44 = 2;
+                            effect->vars.raw.unk_44 = 2;
                             break;
                         case 0x56:
-                            effect->unk_68 = 3;
+                            effect->vars.raw.unk_68 = 3;
                             break;
                         case 0x5D:
-                            effect->unk_44 = 2;
+                            effect->vars.raw.unk_44 = 2;
                             break;
                     }
                 }
             }
-            if (obj->unk_44 <= 0 && --obj->unk_3C <= 0) {
+            if (obj->vars.raw.unk_44 <= 0 && --obj->vars.raw.unk_3C <= 0) {
                 Resource_FreeTag(0xD);
                 obj->destroy(obj);
             }
             break;
     }
-    obj->unk_30 = state;
-    obj->unk_38 = count;
+    obj->vars.raw.unk_30 = state;
+    obj->vars.raw.unk_38 = count;
 }
 #else
 INCLUDE_ASM("src/game/gfx/effects", IceSpell_Update);
@@ -588,13 +588,13 @@ Object *IceBlock_Create(Object *target, Object *owner) {
     obj->priority = 7;
     obj->alpha = 0;
     obj->rotY = RandRange(0, 0xFFFF);
-    obj->unk_54 = 140;
-    obj->unk_78 = (s32)target;
-    obj->unk_38 = 0;
-    obj->unk_44 = 1;
-    obj->unk_58 = (s32)owner;
-    obj->unk_7C = 8;
-    obj->unk_4C.w = gFrameCount;
+    obj->vars.raw.unk_54 = 140;
+    obj->vars.raw.unk_78 = (s32)target;
+    obj->vars.raw.unk_38 = 0;
+    obj->vars.raw.unk_44 = 1;
+    obj->vars.raw.unk_58 = (s32)owner;
+    obj->vars.raw.unk_7C = 8;
+    obj->vars.raw.unk_4C.w = gFrameCount;
     obj->scale[0] = 512.0f;
     obj->scale[1] = 512.0f;
     obj->scale[2] = 512.0f;
@@ -604,29 +604,29 @@ Object *IceBlock_Create(Object *target, Object *owner) {
 /* Fades in on the target, setting its unk_28 (at most 170); state 2 counts unk_54 down, then
  * plays sound 0x8D, clears the target's unk_78 and destroys itself. */
 void IceBlock_Update(Object *obj) {
-    s32 state = obj->unk_44;
-    Object *target = (Object *)obj->unk_78;
-    Object *owner = (Object *)obj->unk_58;
+    s32 state = obj->vars.raw.unk_44;
+    Object *target = (Object *)obj->vars.raw.unk_78;
+    Object *owner = (Object *)obj->vars.raw.unk_58;
 
     switch (state) {
         case 1:
             obj->worldPos[0] = target->worldPos[0];
             obj->worldPos[1] = target->worldPos[1];
             obj->worldPos[2] = target->worldPos[2];
-            obj->alpha += obj->unk_7C;
+            obj->alpha += obj->vars.raw.unk_7C;
             if (obj->alpha >= 0xFF) {
                 obj->alpha = 0xFE;
             }
             target->unk_28 = obj->alpha > 170 ? 170 : obj->alpha;
             break;
         case 2:
-            if (--obj->unk_54 < 0) {
+            if (--obj->vars.raw.unk_54 < 0) {
                 if (owner->cooldown != 0) {
                     Audio_PlaySfxAt(0x8D, 1, 6000.0f, gPlayer->worldPos, 0);
                     owner->cooldown = 9;
                 }
-                owner->unk_44--;
-                target->unk_78 = 0;
+                owner->vars.raw.unk_44--;
+                target->vars.raw.unk_78 = 0;
                 obj->alpha = 0;
                 obj->draw = Obj_NoOp;
                 obj->destroy(obj);
@@ -634,7 +634,7 @@ void IceBlock_Update(Object *obj) {
             break;
     }
     gPlayer->timer = 15;
-    obj->unk_44 = state;
+    obj->vars.raw.unk_44 = state;
 }
 
 /* Beam object (type 0x4F, model slot 0x6D) from owner to target, as LightningBolt_Create. */
@@ -653,32 +653,32 @@ Object *IceBeam_Create(Object *owner, Object *target) {
     obj->draw = (void (*)(Object *))Obj_DrawModelAnimTex;
     obj->priority = 7;
     obj->alpha = 0xF0;
-    obj->unk_74 = (s32)owner;
-    obj->unk_78 = (s32)target;
-    obj->timer = obj->unk_48 = 0;
-    obj->unk_2C = 0;
-    obj->unk_30 = 1;
-    obj->unk_38 = 0xFF;
-    obj->unk_40 = (u32)sIceBeamImage;
-    obj->unk_44 = 1;
-    obj->unk_54 = 0;
-    obj->unk_58 = 0;
-    obj->unk_5C = 0;
-    obj->unk_60 = 41;
-    obj->unk_68 = 0xFF;
-    obj->unk_6C = 0xFF;
-    obj->unk_70 = 0xFF;
-    obj->unk_80 = 0;
-    obj->unk_4C.w = gFrameCount;
+    obj->vars.raw.unk_74 = (s32)owner;
+    obj->vars.raw.unk_78 = (s32)target;
+    obj->timer = obj->vars.raw.unk_48 = 0;
+    obj->vars.raw.unk_2C = 0;
+    obj->vars.raw.unk_30 = 1;
+    obj->vars.raw.unk_38 = 0xFF;
+    obj->vars.raw.unk_40 = (u32)sIceBeamImage;
+    obj->vars.raw.unk_44 = 1;
+    obj->vars.raw.unk_54 = 0;
+    obj->vars.raw.unk_58 = 0;
+    obj->vars.raw.unk_5C = 0;
+    obj->vars.raw.unk_60 = 41;
+    obj->vars.raw.unk_68 = 0xFF;
+    obj->vars.raw.unk_6C = 0xFF;
+    obj->vars.raw.unk_70 = 0xFF;
+    obj->vars.raw.unk_80 = 0;
+    obj->vars.raw.unk_4C.w = gFrameCount;
     switch (target->type) {
         default:
-            obj->unk_7C = 50;
+            obj->vars.raw.unk_7C = 50;
             break;
         case 15:
-            obj->unk_7C = 100;
+            obj->vars.raw.unk_7C = 100;
             break;
         case 16:
-            obj->unk_7C = 75;
+            obj->vars.raw.unk_7C = 75;
             break;
         case 17:
         case 18:
@@ -689,7 +689,7 @@ Object *IceBeam_Create(Object *owner, Object *target) {
         case 25:
         case 27:
         case 30:
-            obj->unk_7C = 150;
+            obj->vars.raw.unk_7C = 150;
             break;
     }
     obj->scale[0] = 256.0f;
@@ -700,9 +700,9 @@ Object *IceBeam_Create(Object *owner, Object *target) {
 
 /* Beam update of IceBeam_Create. */
 void IceBeam_Update(Object *obj) {
-    s32 state = obj->unk_44;
-    Object *owner = (Object *)obj->unk_74;
-    Object *target = (Object *)obj->unk_78;
+    s32 state = obj->vars.raw.unk_44;
+    Object *owner = (Object *)obj->vars.raw.unk_74;
+    Object *target = (Object *)obj->vars.raw.unk_78;
     f32 delta[3];
     s32 angles[3];
     f32 pos[3];
@@ -711,7 +711,7 @@ void IceBeam_Update(Object *obj) {
     switch (state) {
         case 1:
             pos[0] = target->worldPos[0];
-            pos[1] = target->worldPos[1] + obj->unk_7C;
+            pos[1] = target->worldPos[1] + obj->vars.raw.unk_7C;
             pos[2] = target->worldPos[2];
             dist = func_80025C50(owner->worldPos, pos, delta, angles) / 750.0f;
             obj->worldPos[0] = owner->worldPos[0];
@@ -719,16 +719,16 @@ void IceBeam_Update(Object *obj) {
             obj->worldPos[2] = owner->worldPos[2];
             obj->rotX = angles[0];
             obj->rotY = angles[1];
-            obj->unk_80--;
+            obj->vars.raw.unk_80--;
             obj->scale[0] = obj->scale[1] = 256.0f;
-            obj->unk_68 = 0xFF;
+            obj->vars.raw.unk_68 = 0xFF;
             obj->scale[2] = dist * 256.0f;
             break;
         case 2:
             obj->destroy(obj);
             break;
     }
-    obj->unk_44 = state;
+    obj->vars.raw.unk_44 = state;
 }
 
 /* Expanding shock-wave object (type 0x4E, model slot 0x6B) with a sound emitter, at the caster. */
@@ -760,24 +760,24 @@ Object *Shockwave_Create(Object *caster) {
         obj->worldPos[0] = pos[0];
         obj->worldPos[1] = pos[1] + (i + 1) * 50;
         obj->worldPos[2] = pos[2];
-        obj->unk_3C = 90;
+        obj->vars.raw.unk_3C = 90;
         obj->vel[0] = 0.0f;
         obj->vel[1] = 0.0f;
         obj->vel[2] = 0.0f;
         obj->rotX = obj->rotY = 0;
         obj->rotZ = 0;
-        obj->timer = obj->unk_48 = 10;
-        obj->unk_2C = 0;
-        obj->unk_30 = 1;
-        obj->unk_38 = 0xFF;
-        obj->unk_40 = (u32)sShockwaveImage;
-        obj->unk_54 = 0;
-        obj->unk_58 = 0;
-        obj->unk_5C = 0;
-        obj->unk_60 = -8;
-        obj->unk_68 = 0xFF;
-        obj->unk_6C = 0xFF;
-        obj->unk_70 = 0xFF;
+        obj->timer = obj->vars.raw.unk_48 = 10;
+        obj->vars.raw.unk_2C = 0;
+        obj->vars.raw.unk_30 = 1;
+        obj->vars.raw.unk_38 = 0xFF;
+        obj->vars.raw.unk_40 = (u32)sShockwaveImage;
+        obj->vars.raw.unk_54 = 0;
+        obj->vars.raw.unk_58 = 0;
+        obj->vars.raw.unk_5C = 0;
+        obj->vars.raw.unk_60 = -8;
+        obj->vars.raw.unk_68 = 0xFF;
+        obj->vars.raw.unk_6C = 0xFF;
+        obj->vars.raw.unk_70 = 0xFF;
         obj->sound = SoundEmitter_Create(0x15, 0, 0);
         gSpellEffectCount++;
     }
@@ -792,7 +792,7 @@ void Shockwave_Update(Object *obj) {
     obj->scale[1] += 2.0f;
     obj->scale[2] = obj->scale[0];
     ScreenShake(10);
-    if (obj->unk_3C < obj->scale[0]) {
+    if (obj->vars.raw.unk_3C < obj->scale[0]) {
         sound = obj->sound;
         sound->destroy(sound);
         obj->destroy(obj);
@@ -800,7 +800,7 @@ void Shockwave_Update(Object *obj) {
             gSpellEffectCount = 0;
         }
     } else {
-        obj->alpha = obj->unk_38 - (s32)(obj->unk_38 * (obj->scale[0] / obj->unk_3C));
+        obj->alpha = obj->vars.raw.unk_38 - (s32)(obj->vars.raw.unk_38 * (obj->scale[0] / obj->vars.raw.unk_3C));
     }
 }
 
@@ -811,12 +811,12 @@ void CyclopsShockwave_Update(Object *obj) {
     obj->scale[0] += 5.2f;
     obj->scale[1] += 2.0f;
     obj->scale[2] = obj->scale[0];
-    if (obj->unk_3C < obj->scale[0]) {
+    if (obj->vars.raw.unk_3C < obj->scale[0]) {
         sound = obj->sound;
         sound->destroy(sound);
         obj->destroy(obj);
     } else {
-        obj->alpha = obj->unk_38 - (s32)(obj->unk_38 * (obj->scale[0] / obj->unk_3C));
+        obj->alpha = obj->vars.raw.unk_38 - (s32)(obj->vars.raw.unk_38 * (obj->scale[0] / obj->vars.raw.unk_3C));
     }
 }
 
@@ -856,27 +856,27 @@ Object *FireSpell_Create(Object *caster) {
         obj->worldPos[0] = pos[0];
         obj->worldPos[1] = pos[1] + (i + 1);
         obj->worldPos[2] = pos[2];
-        obj->unk_3C = 90;
+        obj->vars.raw.unk_3C = 90;
         obj->vel[0] = 0.0f;
         obj->vel[1] = 0.0f;
         obj->vel[2] = 0.0f;
         obj->rotX = obj->rotY = 0;
         obj->rotZ = 0;
-        obj->timer = obj->unk_48 = 5;
-        obj->unk_2C = 0;
-        obj->unk_30 = 5;
-        obj->unk_38 = 0xFF;
-        obj->unk_40 = (u32)sFireSpellImages;
-        obj->unk_44 = 0;
-        obj->unk_4C.w = gFrameCount;
-        obj->unk_50 = 6;
-        obj->unk_54 = 0;
-        obj->unk_58 = 0;
-        obj->unk_5C = 0;
-        obj->unk_60 = 0;
-        obj->unk_68 = 0xFF;
-        obj->unk_6C = 0xFF;
-        obj->unk_70 = 0xFF;
+        obj->timer = obj->vars.raw.unk_48 = 5;
+        obj->vars.raw.unk_2C = 0;
+        obj->vars.raw.unk_30 = 5;
+        obj->vars.raw.unk_38 = 0xFF;
+        obj->vars.raw.unk_40 = (u32)sFireSpellImages;
+        obj->vars.raw.unk_44 = 0;
+        obj->vars.raw.unk_4C.w = gFrameCount;
+        obj->vars.raw.unk_50 = 6;
+        obj->vars.raw.unk_54 = 0;
+        obj->vars.raw.unk_58 = 0;
+        obj->vars.raw.unk_5C = 0;
+        obj->vars.raw.unk_60 = 0;
+        obj->vars.raw.unk_68 = 0xFF;
+        obj->vars.raw.unk_6C = 0xFF;
+        obj->vars.raw.unk_70 = 0xFF;
         gSpellEffectCount++;
     }
     FireSpellRing_Create(obj);
@@ -887,33 +887,33 @@ Object *FireSpell_Create(Object *caster) {
 
 /* Column update: widens until unk_3C, holds 50 frames, then shrinks and frees alloc tag 0xD. */
 void FireSpell_Update(Object *obj) {
-    switch (obj->unk_44) {
+    switch (obj->vars.raw.unk_44) {
         case 0:
             obj->scale[2] = obj->scale[0] += 3.0f;
-            obj->alpha = obj->unk_38 - (s32)(obj->unk_38 * (obj->unk_50 / obj->scale[1]));
-            if (obj->unk_3C < obj->scale[0]) {
-                obj->unk_44 = 1;
-                obj->unk_4C.w = gFrameCount;
+            obj->alpha = obj->vars.raw.unk_38 - (s32)(obj->vars.raw.unk_38 * (obj->vars.raw.unk_50 / obj->scale[1]));
+            if (obj->vars.raw.unk_3C < obj->scale[0]) {
+                obj->vars.raw.unk_44 = 1;
+                obj->vars.raw.unk_4C.w = gFrameCount;
             }
             break;
         case 1:
-            obj->alpha = obj->unk_38 - (s32)(obj->unk_38 * (obj->unk_50 / obj->scale[1]));
-            if (gFrameCount - obj->unk_4C.w > 50) {
-                obj->unk_44 = 2;
-                obj->unk_4C.w = gFrameCount;
+            obj->alpha = obj->vars.raw.unk_38 - (s32)(obj->vars.raw.unk_38 * (obj->vars.raw.unk_50 / obj->scale[1]));
+            if (gFrameCount - obj->vars.raw.unk_4C.w > 50) {
+                obj->vars.raw.unk_44 = 2;
+                obj->vars.raw.unk_4C.w = gFrameCount;
             }
             break;
         case 2:
             obj->scale[1] -= 2.0f;
-            if (obj->scale[1] <= obj->unk_50) {
-                obj->scale[1] = obj->unk_50;
+            if (obj->scale[1] <= obj->vars.raw.unk_50) {
+                obj->scale[1] = obj->vars.raw.unk_50;
                 obj->destroy(obj);
                 if (--gSpellEffectCount <= 0) {
                     gSpellEffectCount = 0;
                     Resource_FreeTag(0xD);
                 }
             }
-            obj->alpha = obj->unk_38 - (s32)(obj->unk_38 * (obj->unk_50 / obj->scale[1]));
+            obj->alpha = obj->vars.raw.unk_38 - (s32)(obj->vars.raw.unk_38 * (obj->vars.raw.unk_50 / obj->scale[1]));
             break;
     }
     obj->rotY += 0x500;
@@ -969,39 +969,39 @@ void Weather_Create(s32 state, f32 *vel, s32 kind, s32 intensity) {
     obj->rotY = 0;
     obj->rotX = 0;
     obj->rotZ = 0;
-    obj->unk_54 = 0;
-    obj->unk_5C = gSectorWeather;
-    obj->unk_60 = 2;
-    obj->unk_58 = kind;
+    obj->vars.raw.unk_54 = 0;
+    obj->vars.raw.unk_5C = gSectorWeather;
+    obj->vars.raw.unk_60 = 2;
+    obj->vars.raw.unk_58 = kind;
     if (kind == 0) {
         obj->image = Resource_Load(RES(0x68A, 0x66B));
-        obj->unk_2C = opaque;
-        obj->unk_30 = opaque;
+        obj->vars.raw.unk_2C = opaque;
+        obj->vars.raw.unk_30 = opaque;
         scale = 2.0f * gSectorWeather / 255.0f;
     } else {
         obj->image = Resource_Load(RES(0x689, 0x66A));
         scale = 1.5f;
-        obj->unk_2C = 0xC4;
-        obj->unk_30 = 0xC4;
+        obj->vars.raw.unk_2C = 0xC4;
+        obj->vars.raw.unk_30 = 0xC4;
     }
-    obj->unk_34 = opaque;
+    obj->vars.raw.unk_34 = opaque;
     obj->scale[0] = scale;
     obj->scale[1] = scale;
     obj->scale[2] = scale;
-    obj->unk_3C = 10;
+    obj->vars.raw.unk_3C = 10;
     obj->timer = 10;
     buf = malloc(0x7080);
     memset(buf, 0, 0x7080);
-    obj->unk_78 = (s32)buf;
+    obj->vars.raw.unk_78 = (s32)buf;
     switch (state) {
         case 0:
-            obj->unk_38 = 0;
+            obj->vars.raw.unk_38 = 0;
             break;
         case 2:
-            obj->unk_38 = intensity;
+            obj->vars.raw.unk_38 = intensity;
             break;
         case 1:
-            obj->unk_38 = gSectorWeather;
+            obj->vars.raw.unk_38 = gSectorWeather;
             break;
     }
 }
@@ -1030,8 +1030,8 @@ void Weather_Update(Object *obj) {
 
     switch (gCurrentArea) {
         case 9:
-            if (obj->unk_58 == 0) {
-                speed = -100.0f - obj->unk_38 * 200.0f / 255.0f;
+            if (obj->vars.raw.unk_58 == 0) {
+                speed = -100.0f - obj->vars.raw.unk_38 * 200.0f / 255.0f;
             } else {
                 speed = -300.0f;
             }
@@ -1042,8 +1042,8 @@ void Weather_Update(Object *obj) {
             sWeatherWindAngle = (sWeatherWindAngle + 0x40) & 0xFFFF;
             break;
         case 8:
-            if (obj->unk_58 == 0) {
-                speed = -100.0f - obj->unk_38 * 200.0f / 255.0f;
+            if (obj->vars.raw.unk_58 == 0) {
+                speed = -100.0f - obj->vars.raw.unk_38 * 200.0f / 255.0f;
             } else {
                 speed = -300.0f;
             }
@@ -1055,16 +1055,16 @@ void Weather_Update(Object *obj) {
             break;
     }
 
-    obj->unk_5C = gSectorWeather;
-    if (gSectorWeather != obj->unk_38) {
+    obj->vars.raw.unk_5C = gSectorWeather;
+    if (gSectorWeather != obj->vars.raw.unk_38) {
         gWeatherState = 2;
-        if (obj->unk_5C > obj->unk_38) {
-            obj->unk_54 = 2;
+        if (obj->vars.raw.unk_5C > obj->vars.raw.unk_38) {
+            obj->vars.raw.unk_54 = 2;
         } else {
-            obj->unk_54 = -2;
+            obj->vars.raw.unk_54 = -2;
         }
     } else {
-        obj->unk_54 = 0;
+        obj->vars.raw.unk_54 = 0;
     }
     obj->vel[0] = gWeatherDrift[0];
     obj->vel[1] = gWeatherDrift[1];
@@ -1072,25 +1072,25 @@ void Weather_Update(Object *obj) {
 
     switch (gWeatherState) {
         case 0:
-            obj->unk_38 = 0;
+            obj->vars.raw.unk_38 = 0;
             break;
         case 1:
-            obj->unk_38 = gSectorWeather;
+            obj->vars.raw.unk_38 = gSectorWeather;
             break;
         case 2:
             if (Obj_TickTimer(obj)) {
-                obj->timer = obj->unk_3C;
-                obj->unk_38 += obj->unk_54;
-                if (obj->unk_54 > 0) {
-                    target = obj->unk_5C;
-                    if (obj->unk_38 >= target) {
-                        obj->unk_38 = target;
+                obj->timer = obj->vars.raw.unk_3C;
+                obj->vars.raw.unk_38 += obj->vars.raw.unk_54;
+                if (obj->vars.raw.unk_54 > 0) {
+                    target = obj->vars.raw.unk_5C;
+                    if (obj->vars.raw.unk_38 >= target) {
+                        obj->vars.raw.unk_38 = target;
                         gWeatherState = 1;
                     }
                 } else {
-                    target = obj->unk_5C;
-                    if (obj->unk_38 <= target) {
-                        obj->unk_38 = target;
+                    target = obj->vars.raw.unk_5C;
+                    if (obj->vars.raw.unk_38 <= target) {
+                        obj->vars.raw.unk_38 = target;
                         if (target == 0) {
                             gWeatherState = 0;
                         } else {
@@ -1111,10 +1111,10 @@ void Weather_Update(Object *obj) {
             Obj_ApplyVelocity(obj);
         }
     }
-    if (obj->unk_58 == 0) {
-        obj->scale[0] = obj->unk_38 * 2.0f / 255.0f;
-        obj->scale[1] = obj->unk_38 * 2.0f / 255.0f;
-        obj->scale[2] = obj->unk_38 * 2.0f / 255.0f;
+    if (obj->vars.raw.unk_58 == 0) {
+        obj->scale[0] = obj->vars.raw.unk_38 * 2.0f / 255.0f;
+        obj->scale[1] = obj->vars.raw.unk_38 * 2.0f / 255.0f;
+        obj->scale[2] = obj->vars.raw.unk_38 * 2.0f / 255.0f;
     }
 }
 
@@ -1152,15 +1152,15 @@ s32 Weather_Draw(Object *obj) {
     s32 y;
     s32 z;
 
-    vtx = (Vtx *)obj->unk_78 + (gFrameCount & 1) * 900;
+    vtx = (Vtx *)obj->vars.raw.unk_78 + (gFrameCount & 1) * 900;
     Obj_SetDrawState(obj);
-    r = obj->unk_2C;
-    g = obj->unk_30;
-    b = obj->unk_34;
+    r = obj->vars.raw.unk_2C;
+    g = obj->vars.raw.unk_30;
+    b = obj->vars.raw.unk_34;
     camDelta[0] = camDelta[1] = camDelta[2] = 0.0f;
-    a = obj->unk_38;
-    if (obj->unk_60 != 0) {
-        obj->unk_60--;
+    a = obj->vars.raw.unk_38;
+    if (obj->vars.raw.unk_60 != 0) {
+        obj->vars.raw.unk_60--;
     } else if (gPauseScreen == 0) {
         camDelta[0] = -(gCamera->worldPos[0] - gCamera->prevPos[0]);
         camDelta[1] = -(gCamera->worldPos[1] - gCamera->prevPos[1]);
@@ -1192,7 +1192,7 @@ s32 Weather_Draw(Object *obj) {
 
     cx = sinf(gCamera->rotY * 3.1415927f / 32768.0f) * 1000.0f;
     cz = cosf(gCamera->rotY * 3.1415927f / 32768.0f) * 1000.0f;
-    if (obj->unk_58 == 1) {
+    if (obj->vars.raw.unk_58 == 1) {
         /* streaks: turn the quad along the on-screen direction of motion */
         world[0] = obj->worldPos[0] + gCamera->worldPos[0];
         world[1] = obj->worldPos[1] + gCamera->worldPos[1];
@@ -1359,12 +1359,12 @@ Object *func_8007CE1C(f32 *pos, s32 slot) {
     obj->rotY = 0;
     obj->rotX = 0;
     obj->rotZ = 0;
-    obj->unk_48 = 0;
+    obj->vars.raw.unk_48 = 0;
     obj->timer = 0;
-    obj->unk_2C = 0;
-    obj->unk_30 = 0;
-    obj->unk_34 = 0x100;
-    obj->unk_6C = spin;
+    obj->vars.raw.unk_2C = 0;
+    obj->vars.raw.unk_30 = 0;
+    obj->vars.raw.unk_34 = 0x100;
+    obj->vars.raw.unk_6C = spin;
     return obj;
 }
 
@@ -1396,23 +1396,23 @@ void func_8007D018(Object *obj) {
 
     obj->rotY =
         atan2s(obj->worldPos[0] - gCamera->worldPos[0], obj->worldPos[2] - gCamera->worldPos[2]) & 0xFFFF;
-    if (obj->unk_6C > 0) {
-        obj->alpha = MulSin(0x30, gFrameCount << obj->unk_6C) + 0x30;
-    } else if (obj->unk_6C < 0) {
-        obj->alpha = MulCos(0x30, gFrameCount << ABS(obj->unk_6C)) + 0x30;
+    if (obj->vars.raw.unk_6C > 0) {
+        obj->alpha = MulSin(0x30, gFrameCount << obj->vars.raw.unk_6C) + 0x30;
+    } else if (obj->vars.raw.unk_6C < 0) {
+        obj->alpha = MulCos(0x30, gFrameCount << ABS(obj->vars.raw.unk_6C)) + 0x30;
     }
     if (Obj_TickTimer(obj)) {
-        obj->timer = obj->unk_48;
-        if (obj->unk_2C != gFrameCount) {
-            obj->unk_2C = gFrameCount;
+        obj->timer = obj->vars.raw.unk_48;
+        if (obj->vars.raw.unk_2C != gFrameCount) {
+            obj->vars.raw.unk_2C = gFrameCount;
             model = rsc_get_data(gModelSlotRsc[obj->vid]);
-            angle = obj->unk_34;
+            angle = obj->vars.raw.unk_34;
             texData = model->textures->data;
             count = model->vtxCount;
             vtx = model->vertices;
             sBits = texData[2];
             tBits = texData[3];
-            obj->unk_30 = angle;
+            obj->vars.raw.unk_30 = angle;
             halfW = 1 << sBits;
             halfW >>= 1;
             halfH = 1 << tBits;
@@ -1505,33 +1505,33 @@ Object *Fire_Create(f32 x, f32 y, f32 z, s32 w, s32 h, s32 arg5, s32 arg6, s32 b
     }
     obj->scale[0] = fw;
     obj->scale[1] = fh;
-    obj->unk_7C = a * 80.0f;
-    obj->unk_80 = fh / b * 150.0f;
-    obj->unk_2C = 0xFF;
-    obj->unk_30 = 0xFF;
-    obj->unk_34 = 0xFF;
-    obj->unk_38 = 0xFF;
+    obj->vars.raw.unk_7C = a * 80.0f;
+    obj->vars.raw.unk_80 = fh / b * 150.0f;
+    obj->vars.raw.unk_2C = 0xFF;
+    obj->vars.raw.unk_30 = 0xFF;
+    obj->vars.raw.unk_34 = 0xFF;
+    obj->vars.raw.unk_38 = 0xFF;
     obj->worldPos[0] = x;
     obj->worldPos[1] = y;
     obj->worldPos[2] = z;
     obj->scale[2] = 1.0f;
-    obj->unk_58 = (gCurrentArea == 12) ? 20000 : 12000;
-    obj->unk_5C = 1;
-    obj->unk_60 = arg6;
+    obj->vars.raw.unk_58 = (gCurrentArea == 12) ? 20000 : 12000;
+    obj->vars.raw.unk_5C = 1;
+    obj->vars.raw.unk_60 = arg6;
     if (big) {
-        obj->unk_3C = RandRange(0, 7) + ICON(0xF5);
-        obj->unk_40 = ICON(0xF5);
-        obj->unk_44 = ICON(0xFC);
+        obj->vars.raw.unk_3C = RandRange(0, 7) + ICON(0xF5);
+        obj->vars.raw.unk_40 = ICON(0xF5);
+        obj->vars.raw.unk_44 = ICON(0xFC);
     } else {
-        obj->unk_3C = RandRange(0, 7) + ICON(0xFD);
-        obj->unk_40 = ICON(0xFD);
-        obj->unk_44 = ICON(0x104);
+        obj->vars.raw.unk_3C = RandRange(0, 7) + ICON(0xFD);
+        obj->vars.raw.unk_40 = ICON(0xFD);
+        obj->vars.raw.unk_44 = ICON(0x104);
     }
-    obj->unk_48 = 0;
+    obj->vars.raw.unk_48 = 0;
     if (arg5 != 0) {
-        obj->unk_4C.w = arg5;
+        obj->vars.raw.unk_4C.w = arg5;
     } else {
-        obj->unk_4C.w = 4;
+        obj->vars.raw.unk_4C.w = 4;
     }
     return obj;
 }
@@ -1584,22 +1584,22 @@ Object *Spark_Create(f32 x, f32 y, f32 z) {
     obj->scale[2] = 6.0f;
     obj->unk_134 = 0.2f;
     obj->alpha = 0xFF;
-    obj->unk_2C = 0xFF;
-    obj->unk_30 = 0xFF;
-    obj->unk_34 = 0xFF;
-    obj->unk_38 = 0xFF;
-    obj->unk_58 = 12000;
-    obj->unk_90 = -1;
-    obj->unk_3C = ICON(0xE9);
-    obj->unk_40 = ICON(0xE9);
-    obj->unk_44 = ICON(0xF0);
-    obj->unk_48 = 1;
+    obj->vars.raw.unk_2C = 0xFF;
+    obj->vars.raw.unk_30 = 0xFF;
+    obj->vars.raw.unk_34 = 0xFF;
+    obj->vars.raw.unk_38 = 0xFF;
+    obj->vars.raw.unk_58 = 12000;
+    obj->vars.raw.unk_90 = -1;
+    obj->vars.raw.unk_3C = ICON(0xE9);
+    obj->vars.raw.unk_40 = ICON(0xE9);
+    obj->vars.raw.unk_44 = ICON(0xF0);
+    obj->vars.raw.unk_48 = 1;
     obj->worldPos[0] = x;
     obj->worldPos[1] = y;
     obj->worldPos[2] = z;
-    obj->unk_5C = 0;
-    obj->unk_60 = 0;
-    obj->unk_4C.w = 3;
+    obj->vars.raw.unk_5C = 0;
+    obj->vars.raw.unk_60 = 0;
+    obj->vars.raw.unk_4C.w = 3;
     return obj;
 }
 
@@ -1624,22 +1624,22 @@ Object *HitSpark_Create(f32 x, f32 y, f32 z) {
     obj->scale[2] = 3.0f;
     obj->unk_134 = 0.1f;
     obj->alpha = 0xFF;
-    obj->unk_2C = 0xFF;
-    obj->unk_30 = 0xFF;
-    obj->unk_34 = 0xFF;
-    obj->unk_38 = 0xFF;
-    obj->unk_58 = 12000;
-    obj->unk_90 = -1;
-    obj->unk_3C = ICON(0xF1);
-    obj->unk_40 = ICON(0xF1);
-    obj->unk_44 = ICON(0xF4);
-    obj->unk_48 = 1;
+    obj->vars.raw.unk_2C = 0xFF;
+    obj->vars.raw.unk_30 = 0xFF;
+    obj->vars.raw.unk_34 = 0xFF;
+    obj->vars.raw.unk_38 = 0xFF;
+    obj->vars.raw.unk_58 = 12000;
+    obj->vars.raw.unk_90 = -1;
+    obj->vars.raw.unk_3C = ICON(0xF1);
+    obj->vars.raw.unk_40 = ICON(0xF1);
+    obj->vars.raw.unk_44 = ICON(0xF4);
+    obj->vars.raw.unk_48 = 1;
     obj->worldPos[0] = x;
     obj->worldPos[1] = y;
     obj->worldPos[2] = z;
-    obj->unk_5C = 0;
-    obj->unk_60 = 0;
-    obj->unk_4C.w = 6;
+    obj->vars.raw.unk_5C = 0;
+    obj->vars.raw.unk_60 = 0;
+    obj->vars.raw.unk_4C.w = 6;
     return obj;
 }
 
@@ -1669,20 +1669,20 @@ void Ripple_Create(Object *obj, u8 *color) {
     ring->vel[0] = obj->vel[0] / 4.0f;
     ring->vel[1] = 0.0f;
     ring->vel[2] = obj->vel[2] / 4.0f;
-    ring->unk_2C = color[0];
-    ring->unk_30 = color[1];
-    ring->unk_34 = color[2];
-    ring->unk_38 = 0xFF;
-    ring->unk_58 = 12000;
-    ring->unk_5C = 0;
-    ring->unk_60 = 1;
+    ring->vars.raw.unk_2C = color[0];
+    ring->vars.raw.unk_30 = color[1];
+    ring->vars.raw.unk_34 = color[2];
+    ring->vars.raw.unk_38 = 0xFF;
+    ring->vars.raw.unk_58 = 12000;
+    ring->vars.raw.unk_5C = 0;
+    ring->vars.raw.unk_60 = 1;
 }
 
 /* Hides the wading ripple gWadeRipple and stops its animation. */
 void WadeRipple_Hide(void) {
     if (gWadeRipple != NULL) {
         gWadeRipple->alpha = 0;
-        gWadeRipple->unk_38 = 0;
+        gWadeRipple->vars.raw.unk_38 = 0;
         gWadeRipple->update = Obj_NoOp;
     }
 }
@@ -1716,29 +1716,29 @@ void WadeRipple_Show(Object *obj, u8 *color) {
         gWadeRipple->worldPos[2] = obj->worldPos[2];
         gWadeRipple->rotX = -0x4000;
         gWadeRipple->rotY = RandRange(0, 0xFFFF);
-        gWadeRipple->unk_2C = color[0];
-        gWadeRipple->unk_30 = color[1];
-        gWadeRipple->unk_34 = color[2];
-        gWadeRipple->unk_58 = 12000;
-        gWadeRipple->unk_60 = 1;
-        gWadeRipple->unk_3C = ICON(0x105);
-        gWadeRipple->unk_40 = ICON(0x105);
-        gWadeRipple->unk_44 = ICON(0x10C);
-        gWadeRipple->unk_38 = 0xFF;
-        gWadeRipple->unk_5C = 0;
-        gWadeRipple->unk_48 = 0;
-        gWadeRipple->unk_4C.w = 10;
+        gWadeRipple->vars.raw.unk_2C = color[0];
+        gWadeRipple->vars.raw.unk_30 = color[1];
+        gWadeRipple->vars.raw.unk_34 = color[2];
+        gWadeRipple->vars.raw.unk_58 = 12000;
+        gWadeRipple->vars.raw.unk_60 = 1;
+        gWadeRipple->vars.raw.unk_3C = ICON(0x105);
+        gWadeRipple->vars.raw.unk_40 = ICON(0x105);
+        gWadeRipple->vars.raw.unk_44 = ICON(0x10C);
+        gWadeRipple->vars.raw.unk_38 = 0xFF;
+        gWadeRipple->vars.raw.unk_5C = 0;
+        gWadeRipple->vars.raw.unk_48 = 0;
+        gWadeRipple->vars.raw.unk_4C.w = 10;
     } else {
         gWadeRipple->worldPos[0] = obj->worldPos[0];
         gWadeRipple->worldPos[1] = obj->unk_134;
         gWadeRipple->worldPos[2] = obj->worldPos[2];
         gWadeRipple->alpha = 0xFF;
-        gWadeRipple->unk_38 = 0xFF;
+        gWadeRipple->vars.raw.unk_38 = 0xFF;
         gWadeRipple->update = Sprite_Animate;
         gWadeRipple->rotY += RandRange(-0x40, 0x120);
-        gWadeRipple->unk_2C = color[0];
-        gWadeRipple->unk_30 = color[1];
-        gWadeRipple->unk_34 = color[2];
+        gWadeRipple->vars.raw.unk_2C = color[0];
+        gWadeRipple->vars.raw.unk_30 = color[1];
+        gWadeRipple->vars.raw.unk_34 = color[2];
     }
 }
 
@@ -1793,18 +1793,18 @@ void Splash_Create(Object *obj, u8 *color, s32 high) {
     splash->vel[0] = obj->vel[0] / 2.0f;
     splash->vel[1] = -250.0f;
     splash->vel[2] = obj->vel[2] / 2.0f;
-    splash->unk_2C = color[0];
-    splash->unk_30 = color[1];
-    splash->unk_34 = color[2];
-    splash->unk_38 = 0xFF;
-    splash->unk_58 = 12000;
-    splash->unk_3C = ICON(0x10E);
-    splash->unk_40 = ICON(0x10E);
-    splash->unk_44 = ICON(0x111);
-    splash->unk_5C = 1;
-    splash->unk_60 = 0;
-    splash->unk_48 = 1;
-    splash->unk_4C.w = 13;
+    splash->vars.raw.unk_2C = color[0];
+    splash->vars.raw.unk_30 = color[1];
+    splash->vars.raw.unk_34 = color[2];
+    splash->vars.raw.unk_38 = 0xFF;
+    splash->vars.raw.unk_58 = 12000;
+    splash->vars.raw.unk_3C = ICON(0x10E);
+    splash->vars.raw.unk_40 = ICON(0x10E);
+    splash->vars.raw.unk_44 = ICON(0x111);
+    splash->vars.raw.unk_5C = 1;
+    splash->vars.raw.unk_60 = 0;
+    splash->vars.raw.unk_48 = 1;
+    splash->vars.raw.unk_4C.w = 13;
 }
 #else
 INCLUDE_ASM("src/game/gfx/effects", Splash_Create);
@@ -1832,15 +1832,15 @@ void Ripple_Update(Object *obj) {
  * image, destroying the object at the end when unk_48 is set. */
 void Sprite_Animate(Object *obj) {
     if (Obj_TickTimer(obj)) {
-        obj->timer = obj->unk_4C.w;
-        obj->unk_3C++;
-        if (obj->unk_3C > obj->unk_44) {
-            if (obj->unk_48 != 0) {
+        obj->timer = obj->vars.raw.unk_4C.w;
+        obj->vars.raw.unk_3C++;
+        if (obj->vars.raw.unk_3C > obj->vars.raw.unk_44) {
+            if (obj->vars.raw.unk_48 != 0) {
                 obj->destroy(obj);
             }
-            obj->unk_3C = obj->unk_40;
+            obj->vars.raw.unk_3C = obj->vars.raw.unk_40;
         }
-        obj->image = gIconTable[obj->unk_3C];
+        obj->image = gIconTable[obj->vars.raw.unk_3C];
     }
 }
 
@@ -1877,81 +1877,81 @@ Object *ParticleGen_Create(s32 type, f32 *pos, s32 *rot, s32 count, s32 arg4, s3
         obj->rotZ = 0;
     }
     obj->alpha = 0xFF;
-    obj->unk_2C = count;
-    obj->unk_30 = arg4;
-    obj->unk_34 = arg5;
-    obj->unk_38 = (s32)owner;
-    obj->unk_3C = (s32)target;
-    obj->unk_40 = arg8;
-    obj->unk_44 = arg9;
-    obj->unk_48 = arg10;
-    obj->unk_4C.w = (s32)arg11;
-    obj->unk_50 = arg12;
-    obj->unk_60 = 5;
-    obj->unk_54 = 0;
-    obj->unk_68 = 0;
-    obj->unk_6C = type;
-    obj->unk_70 = 0;
-    obj->unk_74 = 0;
-    obj->unk_78 = 0;
-    obj->unk_7C = 0;
-    obj->unk_80 = 0;
-    obj->unk_84 = 0;
-    obj->unk_88 = 0;
-    obj->unk_8C = 0;
-    obj->unk_64 = gFrameCount;
-    obj->unk_90 = -1;
+    obj->vars.raw.unk_2C = count;
+    obj->vars.raw.unk_30 = arg4;
+    obj->vars.raw.unk_34 = arg5;
+    obj->vars.raw.unk_38 = (s32)owner;
+    obj->vars.raw.unk_3C = (s32)target;
+    obj->vars.raw.unk_40 = arg8;
+    obj->vars.raw.unk_44 = arg9;
+    obj->vars.raw.unk_48 = arg10;
+    obj->vars.raw.unk_4C.w = (s32)arg11;
+    obj->vars.raw.unk_50 = arg12;
+    obj->vars.raw.unk_60 = 5;
+    obj->vars.raw.unk_54 = 0;
+    obj->vars.raw.unk_68 = 0;
+    obj->vars.raw.unk_6C = type;
+    obj->vars.raw.unk_70 = 0;
+    obj->vars.raw.unk_74 = 0;
+    obj->vars.raw.unk_78 = 0;
+    obj->vars.raw.unk_7C = 0;
+    obj->vars.raw.unk_80 = 0;
+    obj->vars.raw.unk_84 = 0;
+    obj->vars.raw.unk_88 = 0;
+    obj->vars.raw.unk_8C = 0;
+    obj->vars.raw.unk_64 = gFrameCount;
+    obj->vars.raw.unk_90 = -1;
     switch (type) {
         case 0x4E:
-            obj->unk_80 = Resource_Load(RES(0x697, 0x678));
+            obj->vars.raw.unk_80 = Resource_Load(RES(0x697, 0x678));
             break;
         case 0x4D:
-            obj->unk_80 = Resource_Load(RES(0x697, 0x678));
+            obj->vars.raw.unk_80 = Resource_Load(RES(0x697, 0x678));
             break;
         case 1:
-            obj->unk_80 = Resource_Load(RES(0x697, 0x678));
+            obj->vars.raw.unk_80 = Resource_Load(RES(0x697, 0x678));
             break;
         case 0x4C:
-            obj->unk_80 = Resource_Load(RES(0x6B0, 0x691));
+            obj->vars.raw.unk_80 = Resource_Load(RES(0x6B0, 0x691));
             break;
         case 0x4B:
-            obj->unk_80 = Resource_Load(RES(0x6A9, 0x68A));
+            obj->vars.raw.unk_80 = Resource_Load(RES(0x6A9, 0x68A));
             break;
         case 3:
-            obj->unk_80 = Resource_Load(RES(0x6A9, 0x68A));
-            scale = obj->unk_3C / 8000.0f;
-            obj->unk_2C += (s32)(scale * 16.0f);
-            obj->unk_38 += (s32)(scale * 12.0f);
+            obj->vars.raw.unk_80 = Resource_Load(RES(0x6A9, 0x68A));
+            scale = obj->vars.raw.unk_3C / 8000.0f;
+            obj->vars.raw.unk_2C += (s32)(scale * 16.0f);
+            obj->vars.raw.unk_38 += (s32)(scale * 12.0f);
             break;
         case 4:
-            obj->unk_80 = Resource_Load(RES(0x697, 0x678));
+            obj->vars.raw.unk_80 = Resource_Load(RES(0x697, 0x678));
             break;
         case 2:
         case 10:
         case 12:
-            obj->unk_80 = Resource_Load(RES(0x6AA, 0x68B));
+            obj->vars.raw.unk_80 = Resource_Load(RES(0x6AA, 0x68B));
             break;
         case 5:
-            obj->unk_80 = Resource_Load(RES(0x6B2, 0x693));
+            obj->vars.raw.unk_80 = Resource_Load(RES(0x6B2, 0x693));
             break;
         case 6:
-            obj->unk_80 = Resource_Load(RES(0x695, 0x676));
+            obj->vars.raw.unk_80 = Resource_Load(RES(0x695, 0x676));
             break;
         case 7:
             if (gBoss->vid == 9) {
-                obj->unk_80 = Resource_Load(RES(0x69E, 0x67F));
-                obj->unk_84 = Resource_Load(RES(0x69D, 0x67E));
+                obj->vars.raw.unk_80 = Resource_Load(RES(0x69E, 0x67F));
+                obj->vars.raw.unk_84 = Resource_Load(RES(0x69D, 0x67E));
             } else {
-                obj->unk_80 = Resource_Load(RES(0x69C, 0x67D));
-                obj->unk_84 = Resource_Load(RES(0x694, 0x675));
+                obj->vars.raw.unk_80 = Resource_Load(RES(0x69C, 0x67D));
+                obj->vars.raw.unk_84 = Resource_Load(RES(0x694, 0x675));
             }
             break;
         case 8:
-            obj->unk_80 = Resource_Load(RES(0x6B3, 0x694));
-            obj->unk_84 = Resource_Load(RES(0x6A9, 0x68A));
+            obj->vars.raw.unk_80 = Resource_Load(RES(0x6B3, 0x694));
+            obj->vars.raw.unk_84 = Resource_Load(RES(0x6A9, 0x68A));
             break;
         case 11:
-            obj->unk_80 = Resource_Load(RES(0x699, 0x67A));
+            obj->vars.raw.unk_80 = Resource_Load(RES(0x699, 0x67A));
             break;
         default:
             fatal_error("Unknown pgen type(a):(%d)\n", type);
@@ -1966,9 +1966,9 @@ Object *ParticleGen_Create(s32 type, f32 *pos, s32 *rot, s32 count, s32 arg4, s3
 #ifdef NON_MATCHING
 /* Matches except that the object and size registers ($s1/$s2) are swapped. */
 void ParticleGen_Update(Object *obj) {
-    s32 state = obj->unk_68;
-    s32 type = obj->unk_6C;
-    s32 count = obj->unk_2C;
+    s32 state = obj->vars.raw.unk_68;
+    s32 type = obj->vars.raw.unk_6C;
+    s32 count = obj->vars.raw.unk_2C;
     s32 size;
     void *buf;
 
@@ -1978,12 +1978,12 @@ void ParticleGen_Update(Object *obj) {
             if (size < (s32)Heap_GetLargestFree()) {
                 buf = malloc(size);
                 memset(buf, 0, size);
-                obj->unk_74 = (s32)buf;
+                obj->vars.raw.unk_74 = (s32)buf;
                 size = count * 4 * 2 * sizeof(Vtx);
                 if (size < (s32)Heap_GetLargestFree()) {
                     buf = malloc(size);
                     memset(buf, 0, size);
-                    obj->unk_78 = (s32)buf;
+                    obj->vars.raw.unk_78 = (s32)buf;
                     state = 1;
                 } else {
                     state = 2;
@@ -1993,17 +1993,17 @@ void ParticleGen_Update(Object *obj) {
             }
             break;
         case 1:
-            if (obj->unk_54 > 0) {
-                if (--obj->unk_54 <= 0) {
-                    obj->unk_54 = 0;
-                    obj->unk_68 = 3;
+            if (obj->vars.raw.unk_54 > 0) {
+                if (--obj->vars.raw.unk_54 <= 0) {
+                    obj->vars.raw.unk_54 = 0;
+                    obj->vars.raw.unk_68 = 3;
                 }
             }
             /* fallthrough */
         case 3:
-            if (obj->unk_74 == 0) {
+            if (obj->vars.raw.unk_74 == 0) {
                 state = 2;
-            } else if (obj->unk_78 == 0) {
+            } else if (obj->vars.raw.unk_78 == 0) {
                 state = 2;
             } else {
                 switch (type) {
@@ -2048,10 +2048,10 @@ void ParticleGen_Update(Object *obj) {
             break;
         case 2:
             obj->draw = Obj_NoOp;
-            if (--obj->unk_60 <= 0) {
+            if (--obj->vars.raw.unk_60 <= 0) {
                 state = 0x63;
-                free((void *)obj->unk_74);
-                free((void *)obj->unk_78);
+                free((void *)obj->vars.raw.unk_74);
+                free((void *)obj->vars.raw.unk_78);
                 obj->destroy(obj);
             }
             break;
@@ -2059,7 +2059,7 @@ void ParticleGen_Update(Object *obj) {
             fatal_error("Unknown ptmgr state:(%d)\n", state);
             break;
     }
-    obj->unk_68 = state;
+    obj->vars.raw.unk_68 = state;
 }
 #else
 INCLUDE_ASM("src/game/gfx/effects", ParticleGen_Update);
@@ -2070,9 +2070,9 @@ INCLUDE_ASM("src/game/gfx/effects", ParticleGen_Update);
 #ifdef NON_MATCHING
 /* Matches except for the scheduling of the position update (the x step is multiplied before z is truncated). */
 s32 ParticleGen_UpdateRise(Object *obj) {
-    s32 count = obj->unk_2C;
-    Particle *particles = (Particle *)obj->unk_74;
-    s32 state = obj->unk_68;
+    s32 count = obj->vars.raw.unk_2C;
+    Particle *particles = (Particle *)obj->vars.raw.unk_74;
+    s32 state = obj->vars.raw.unk_68;
     f32 far = 0.0f;
     s32 spawned = 0;
     s32 toSpawn;
@@ -2089,9 +2089,9 @@ s32 ParticleGen_UpdateRise(Object *obj) {
         obj->draw = Obj_NoOp;
     } else {
         obj->draw = ParticleGen_Draw;
-        if (obj->unk_34 < gFrameCount - obj->unk_7C) {
-            toSpawn = obj->unk_30;
-            obj->unk_7C = gFrameCount;
+        if (obj->vars.raw.unk_34 < gFrameCount - obj->vars.raw.unk_7C) {
+            toSpawn = obj->vars.raw.unk_30;
+            obj->vars.raw.unk_7C = gFrameCount;
         } else {
             toSpawn = 0;
         }
@@ -2099,26 +2099,26 @@ s32 ParticleGen_UpdateRise(Object *obj) {
             p = &particles[i];
             if ((p->active == 0) & (spawned < toSpawn)) {
                 p->active = 1;
-                obj->unk_70++;
+                obj->vars.raw.unk_70++;
                 p->pos[0] = obj->worldPos[0];
-                p->pos[1] = obj->worldPos[1] + obj->unk_3C;
+                p->pos[1] = obj->worldPos[1] + obj->vars.raw.unk_3C;
                 p->pos[2] = obj->worldPos[2];
                 spawned++;
-                if (obj->unk_38 > 0) {
-                    p->pos[0] += RandRange(-obj->unk_38, obj->unk_38);
-                    p->pos[2] += RandRange(-obj->unk_38, obj->unk_38);
+                if (obj->vars.raw.unk_38 > 0) {
+                    p->pos[0] += RandRange(-obj->vars.raw.unk_38, obj->vars.raw.unk_38);
+                    p->pos[2] += RandRange(-obj->vars.raw.unk_38, obj->vars.raw.unk_38);
                 }
                 p->angle = 0;
-                p->scaleX = obj->unk_50;
-                p->scaleY = obj->unk_50;
+                p->scaleX = obj->vars.raw.unk_50;
+                p->scaleY = obj->vars.raw.unk_50;
                 p->accel[0] = 0.0f;
                 p->accel[1] = 0.0f;
                 p->accel[2] = 0.0f;
                 p->vel[0] = 0.0f;
-                p->vel[1] = (s32)obj->unk_40;
+                p->vel[1] = (s32)obj->vars.raw.unk_40;
                 p->vel[2] = 0.0f;
-                if (obj->unk_44 > 0) {
-                    p->vel[1] += RandRange(-obj->unk_44, obj->unk_44);
+                if (obj->vars.raw.unk_44 > 0) {
+                    p->vel[1] += RandRange(-obj->vars.raw.unk_44, obj->vars.raw.unk_44);
                 }
                 p->color[0] = 0xFF;
                 p->color[1] = 0xFF;
@@ -2134,22 +2134,22 @@ s32 ParticleGen_UpdateRise(Object *obj) {
                 p->pos[2] += dz * gDeltaTicks / 100;
                 p->pos[0] += dx * gDeltaTicks / 100;
                 p->pos[1] += p->vel[1] * gDeltaTicks / 100.0f;
-                t = (p->pos[1] - (obj->worldPos[1] + obj->unk_3C)) / obj->unk_48;
-                if (obj->unk_4C.w & 1) {
+                t = (p->pos[1] - (obj->worldPos[1] + obj->vars.raw.unk_3C)) / obj->vars.raw.unk_48;
+                if (obj->vars.raw.unk_4C.w & 1) {
                     p->color[0] = 0xFF - (u32)(t * 254.0f);
                 }
-                if (obj->unk_4C.w & 2) {
+                if (obj->vars.raw.unk_4C.w & 2) {
                     p->color[1] = 0xFF - (u32)(t * 254.0f);
                 }
-                if (obj->unk_4C.w & 4) {
+                if (obj->vars.raw.unk_4C.w & 4) {
                     p->color[2] = 0xFF - (u32)(t * 254.0f);
                 }
-                if (obj->unk_4C.w & 8) {
+                if (obj->vars.raw.unk_4C.w & 8) {
                     p->color[3] = 0xFF - (u32)(t * 254.0f);
                 }
                 if (t > 0.99f) {
                     p->active = 0;
-                    obj->unk_70--;
+                    obj->vars.raw.unk_70--;
                 }
                 p->angle = p->angle + p->unk_3E;
             }
@@ -2165,9 +2165,9 @@ INCLUDE_ASM("src/game/gfx/effects", ParticleGen_UpdateRise);
  * and bounce on the generator's height, losing a quarter of their speed each time until it is
  * gone. */
 s32 ParticleGen_UpdateBounce(Object *obj) {
-    s32 count = obj->unk_2C;
-    Particle *particles = (Particle *)obj->unk_74;
-    s32 state = obj->unk_68;
+    s32 count = obj->vars.raw.unk_2C;
+    Particle *particles = (Particle *)obj->vars.raw.unk_74;
+    s32 state = obj->vars.raw.unk_68;
     f32 far = 0.0f;
     s32 spawned = 0;
     s32 toSpawn;
@@ -2183,9 +2183,9 @@ s32 ParticleGen_UpdateBounce(Object *obj) {
         obj->draw = Obj_NoOp;
     } else {
         obj->draw = ParticleGen_Draw;
-        if (obj->unk_34 < gFrameCount - obj->unk_7C) {
-            toSpawn = obj->unk_30;
-            obj->unk_7C = gFrameCount;
+        if (obj->vars.raw.unk_34 < gFrameCount - obj->vars.raw.unk_7C) {
+            toSpawn = obj->vars.raw.unk_30;
+            obj->vars.raw.unk_7C = gFrameCount;
         } else {
             toSpawn = 0;
         }
@@ -2193,27 +2193,27 @@ s32 ParticleGen_UpdateBounce(Object *obj) {
             p = &particles[i];
             if ((p->active == 0) & (spawned < toSpawn)) {
                 p->active = 1;
-                obj->unk_70++;
-                obj->unk_54++;
+                obj->vars.raw.unk_70++;
+                obj->vars.raw.unk_54++;
                 p->pos[0] = obj->worldPos[0];
-                p->pos[1] = obj->worldPos[1] + obj->unk_3C;
+                p->pos[1] = obj->worldPos[1] + obj->vars.raw.unk_3C;
                 p->pos[2] = obj->worldPos[2];
                 spawned++;
-                if (obj->unk_38 > 0) {
-                    p->pos[0] += RandRange(-obj->unk_38, obj->unk_38);
-                    p->pos[2] += RandRange(-obj->unk_38, obj->unk_38);
+                if (obj->vars.raw.unk_38 > 0) {
+                    p->pos[0] += RandRange(-obj->vars.raw.unk_38, obj->vars.raw.unk_38);
+                    p->pos[2] += RandRange(-obj->vars.raw.unk_38, obj->vars.raw.unk_38);
                 }
                 p->angle = 0;
-                p->scaleX = obj->unk_50;
-                p->scaleY = obj->unk_50;
+                p->scaleX = obj->vars.raw.unk_50;
+                p->scaleY = obj->vars.raw.unk_50;
                 p->accel[0] = 0.0f;
-                p->accel[1] = obj->unk_48;
+                p->accel[1] = obj->vars.raw.unk_48;
                 p->accel[2] = 0.0f;
-                p->vel[0] = RandRange(-obj->unk_4C.w, obj->unk_4C.w);
-                p->vel[1] = (s32)obj->unk_40;
-                p->vel[2] = RandRange(-obj->unk_4C.w, obj->unk_4C.w);
-                if (obj->unk_44 > 0) {
-                    p->vel[1] += RandRange(-obj->unk_44, obj->unk_44);
+                p->vel[0] = RandRange(-obj->vars.raw.unk_4C.w, obj->vars.raw.unk_4C.w);
+                p->vel[1] = (s32)obj->vars.raw.unk_40;
+                p->vel[2] = RandRange(-obj->vars.raw.unk_4C.w, obj->vars.raw.unk_4C.w);
+                if (obj->vars.raw.unk_44 > 0) {
+                    p->vel[1] += RandRange(-obj->vars.raw.unk_44, obj->vars.raw.unk_44);
                 }
                 p->color[0] = 0xFF;
                 p->color[1] = 0x80;
@@ -2235,7 +2235,7 @@ s32 ParticleGen_UpdateBounce(Object *obj) {
                     p->vel[1] = p->unk_3E;
                     if (p->vel[1] == speed) {
                         p->active = 0;
-                        obj->unk_70--;
+                        obj->vars.raw.unk_70--;
                     }
                 }
             }
@@ -2247,9 +2247,9 @@ s32 ParticleGen_UpdateBounce(Object *obj) {
 /* Type 1: a ring of particles circling the generator at radius unk_38, rising, growing and
  * fading. */
 s32 ParticleGen_UpdateRing(Object *obj) {
-    s32 count = obj->unk_2C;
-    Particle *particles = (Particle *)obj->unk_74;
-    s32 state = obj->unk_68;
+    s32 count = obj->vars.raw.unk_2C;
+    Particle *particles = (Particle *)obj->vars.raw.unk_74;
+    s32 state = obj->vars.raw.unk_68;
     f32 far = 0.0f;
     s32 spawned = 0;
     s32 toSpawn;
@@ -2264,9 +2264,9 @@ s32 ParticleGen_UpdateRing(Object *obj) {
         obj->draw = Obj_NoOp;
     } else {
         obj->draw = ParticleGen_Draw;
-        if (obj->unk_34 < gFrameCount - obj->unk_7C) {
-            toSpawn = obj->unk_30;
-            obj->unk_7C = gFrameCount;
+        if (obj->vars.raw.unk_34 < gFrameCount - obj->vars.raw.unk_7C) {
+            toSpawn = obj->vars.raw.unk_30;
+            obj->vars.raw.unk_7C = gFrameCount;
         } else {
             toSpawn = 0;
         }
@@ -2275,11 +2275,11 @@ s32 ParticleGen_UpdateRing(Object *obj) {
             if ((p->active == 0) & (spawned < toSpawn)) {
                 spawned++;
                 p->active = 1;
-                obj->unk_70++;
+                obj->vars.raw.unk_70++;
                 p->orbitAngle = spawned << 13;
-                p->pos[0] = obj->worldPos[0] + sinf(p->orbitAngle * 3.1415927f / 32768.0f) * obj->unk_38;
-                p->pos[1] = obj->worldPos[1] + obj->unk_3C;
-                p->pos[2] = obj->worldPos[2] + cosf(p->orbitAngle * 3.1415927f / 32768.0f) * obj->unk_38;
+                p->pos[0] = obj->worldPos[0] + sinf(p->orbitAngle * 3.1415927f / 32768.0f) * obj->vars.raw.unk_38;
+                p->pos[1] = obj->worldPos[1] + obj->vars.raw.unk_3C;
+                p->pos[2] = obj->worldPos[2] + cosf(p->orbitAngle * 3.1415927f / 32768.0f) * obj->vars.raw.unk_38;
                 p->angle = 0;
                 p->scaleX = 0.1f;
                 p->scaleY = 0.1f;
@@ -2298,10 +2298,10 @@ s32 ParticleGen_UpdateRing(Object *obj) {
             }
             if (p->active != 0) {
                 p->orbitAngle += p->unk_3E;
-                p->pos[0] = obj->worldPos[0] + sinf(p->orbitAngle * 3.1415927f / 32768.0f) * obj->unk_38;
+                p->pos[0] = obj->worldPos[0] + sinf(p->orbitAngle * 3.1415927f / 32768.0f) * obj->vars.raw.unk_38;
                 p->pos[1] += p->vel[1] * gDeltaTicks / 100.0f;
-                p->pos[2] = obj->worldPos[2] + cosf(p->orbitAngle * 3.1415927f / 32768.0f) * obj->unk_38;
-                t = (p->pos[1] - (obj->worldPos[1] + obj->unk_3C)) / obj->unk_48;
+                p->pos[2] = obj->worldPos[2] + cosf(p->orbitAngle * 3.1415927f / 32768.0f) * obj->vars.raw.unk_38;
+                t = (p->pos[1] - (obj->worldPos[1] + obj->vars.raw.unk_3C)) / obj->vars.raw.unk_48;
                 p->color[1] = 0xFF - (u32)(t * 254.0f);
                 p->color[2] = 0xFF - (u32)(t * 254.0f);
                 p->color[3] = 0xFF - (u32)(t * 254.0f);
@@ -2309,7 +2309,7 @@ s32 ParticleGen_UpdateRing(Object *obj) {
                 p->scaleY += 0.4f;
                 if (t > 0.99f) {
                     p->active = 0;
-                    obj->unk_70--;
+                    obj->vars.raw.unk_70--;
                 }
             }
         }
@@ -2321,9 +2321,9 @@ s32 ParticleGen_UpdateRing(Object *obj) {
  * unk_4C), drifting and spinning while they rise and grow; alpha fades from unk_44 over a rise of
  * unk_38. */
 s32 ParticleGen_UpdateSmoke(Object *obj) {
-    s32 count = obj->unk_2C;
-    Particle *particles = (Particle *)obj->unk_74;
-    s32 state = obj->unk_68;
+    s32 count = obj->vars.raw.unk_2C;
+    Particle *particles = (Particle *)obj->vars.raw.unk_74;
+    s32 state = obj->vars.raw.unk_68;
     f32 far = 0.0f;
     s32 spawned = 0;
     s32 toSpawn;
@@ -2339,9 +2339,9 @@ s32 ParticleGen_UpdateSmoke(Object *obj) {
         obj->draw = Obj_NoOp;
     } else {
         obj->draw = ParticleGen_Draw;
-        if (obj->unk_34 < gFrameCount - obj->unk_7C) {
-            toSpawn = obj->unk_30;
-            obj->unk_7C = gFrameCount;
+        if (obj->vars.raw.unk_34 < gFrameCount - obj->vars.raw.unk_7C) {
+            toSpawn = obj->vars.raw.unk_30;
+            obj->vars.raw.unk_7C = gFrameCount;
         } else {
             toSpawn = 0;
         }
@@ -2350,26 +2350,26 @@ s32 ParticleGen_UpdateSmoke(Object *obj) {
             if ((p->active == 0) & (spawned < toSpawn)) {
                 p->active = 1;
                 spawned++;
-                obj->unk_70++;
-                if (obj->unk_4C.w != 0) {
-                    offset = RandRange(-obj->unk_4C.w, obj->unk_4C.w);
+                obj->vars.raw.unk_70++;
+                if (obj->vars.raw.unk_4C.w != 0) {
+                    offset = RandRange(-obj->vars.raw.unk_4C.w, obj->vars.raw.unk_4C.w);
                     p->pos[0] = obj->worldPos[0] + MulSin(offset, obj->rotY);
                     p->pos[2] = obj->worldPos[2] + MulCos(offset, obj->rotY);
                 } else {
                     p->pos[0] = obj->worldPos[0];
                     p->pos[2] = obj->worldPos[2];
                 }
-                p->pos[1] = obj->worldPos[1] + obj->unk_3C;
+                p->pos[1] = obj->worldPos[1] + obj->vars.raw.unk_3C;
                 p->angle = 0;
-                p->scaleX = obj->unk_48;
-                p->scaleY = obj->unk_48;
+                p->scaleX = obj->vars.raw.unk_48;
+                p->scaleY = obj->vars.raw.unk_48;
                 p->accel[0] = 0.0f;
                 p->accel[1] = 0.0f;
                 p->accel[2] = 0.0f;
                 p->vel[0] = RandRange(-40, 40);
-                p->vel[1] = (s32)obj->unk_40;
-                if (obj->unk_50 > 0) {
-                    p->vel[1] += RandRange(-obj->unk_50, obj->unk_50);
+                p->vel[1] = (s32)obj->vars.raw.unk_40;
+                if (obj->vars.raw.unk_50 > 0) {
+                    p->vel[1] += RandRange(-obj->vars.raw.unk_50, obj->vars.raw.unk_50);
                 }
                 p->vel[2] = RandRange(-40, 40);
                 p->color[0] = 0xFF;
@@ -2384,18 +2384,18 @@ s32 ParticleGen_UpdateSmoke(Object *obj) {
                 p->pos[0] += (s32)p->vel[0] * gDeltaTicks / 100;
                 p->pos[2] += (s32)p->vel[2] * gDeltaTicks / 100;
                 p->pos[1] += p->vel[1] * gDeltaTicks / 100.0f;
-                if (obj->unk_6C == 0x4B) {
+                if (obj->vars.raw.unk_6C == 0x4B) {
                     p->scaleX += 0.15f;
                     p->scaleY += 0.15f;
                 } else {
                     p->scaleX += 0.11f;
                     p->scaleY += 0.11f;
                 }
-                t = (p->pos[1] - (obj->worldPos[1] + obj->unk_3C)) / obj->unk_38;
-                p->color[3] = obj->unk_44 - (u32)(obj->unk_44 * t);
+                t = (p->pos[1] - (obj->worldPos[1] + obj->vars.raw.unk_3C)) / obj->vars.raw.unk_38;
+                p->color[3] = obj->vars.raw.unk_44 - (u32)(obj->vars.raw.unk_44 * t);
                 if (t > 0.99f) {
                     p->active = 0;
-                    obj->unk_70--;
+                    obj->vars.raw.unk_70--;
                 }
                 p->angle += p->unk_3E;
             }
@@ -2410,10 +2410,10 @@ s32 ParticleGen_UpdateSmoke(Object *obj) {
 #ifdef NON_MATCHING
 /* Matches except for register allocation (count and the 1/100 multiplier swap $s6/$s7, float temporaries). */
 s32 ParticleGen_UpdateDust(Object *obj) {
-    Particle *particles = (Particle *)obj->unk_74;
-    s32 state = obj->unk_68;
-    s32 count = obj->unk_2C;
-    s32 size = obj->unk_38;
+    Particle *particles = (Particle *)obj->vars.raw.unk_74;
+    s32 state = obj->vars.raw.unk_68;
+    s32 count = obj->vars.raw.unk_2C;
+    s32 size = obj->vars.raw.unk_38;
     f32 far = 0.0f;
     s32 spawned = 0;
     s32 i;
@@ -2433,8 +2433,8 @@ s32 ParticleGen_UpdateDust(Object *obj) {
         p = &particles[i];
         if ((p->active == 0) & (spawned < 1)) {
             p->active = 1;
-            obj->unk_70++;
-            obj->unk_34++;
+            obj->vars.raw.unk_70++;
+            obj->vars.raw.unk_34++;
             offset = RandRange(-90, 90);
             p->pos[0] = obj->worldPos[0] + MulSin(offset, obj->rotY);
             p->pos[2] = obj->worldPos[2] + MulCos(offset, obj->rotY);
@@ -2464,14 +2464,14 @@ s32 ParticleGen_UpdateDust(Object *obj) {
             p->pos[1] += p->vel[1] * gDeltaTicks / 100.0f;
             p->pos[2] += (s32)p->vel[2] * gDeltaTicks / 100;
             p->scaleX += 0.4f;
-            p->color[3] = obj->unk_44;
-            obj->unk_44 -= 3;
-            if (obj->unk_44 < 0) {
-                obj->unk_44 = 0;
+            p->color[3] = obj->vars.raw.unk_44;
+            obj->vars.raw.unk_44 -= 3;
+            if (obj->vars.raw.unk_44 < 0) {
+                obj->vars.raw.unk_44 = 0;
             }
-            if (obj->unk_44 == 0) {
+            if (obj->vars.raw.unk_44 == 0) {
                 p->active = 0;
-                if (--obj->unk_70 == 0 && obj->unk_34 == count) {
+                if (--obj->vars.raw.unk_70 == 0 && obj->vars.raw.unk_34 == count) {
                     return 2;
                 }
             }
@@ -2488,9 +2488,9 @@ INCLUDE_ASM("src/game/gfx/effects", ParticleGen_UpdateDust);
  * under gravity (unk_48); each dies on reaching the generator's height. With unk_50 set the
  * generator stops after unk_2C sparks and returns 2 (finished) when the last one dies. */
 s32 ParticleGen_UpdateSparks(Object *obj) {
-    s32 count = obj->unk_2C;
-    Particle *particles = (Particle *)obj->unk_74;
-    s32 state = obj->unk_68;
+    s32 count = obj->vars.raw.unk_2C;
+    Particle *particles = (Particle *)obj->vars.raw.unk_74;
+    s32 state = obj->vars.raw.unk_68;
     s32 done = 0;
     f32 far = 0.0f;
     s32 spawned = 0;
@@ -2507,12 +2507,12 @@ s32 ParticleGen_UpdateSparks(Object *obj) {
         return state;
     }
     obj->draw = ParticleGen_Draw;
-    if (obj->unk_50 != 0 && obj->unk_54 >= obj->unk_2C) {
+    if (obj->vars.raw.unk_50 != 0 && obj->vars.raw.unk_54 >= obj->vars.raw.unk_2C) {
         done = 1;
         toSpawn = 0;
-    } else if (obj->unk_34 < gFrameCount - obj->unk_7C) {
-        toSpawn = obj->unk_30;
-        obj->unk_7C = gFrameCount;
+    } else if (obj->vars.raw.unk_34 < gFrameCount - obj->vars.raw.unk_7C) {
+        toSpawn = obj->vars.raw.unk_30;
+        obj->vars.raw.unk_7C = gFrameCount;
     } else {
         toSpawn = 0;
     }
@@ -2520,27 +2520,27 @@ s32 ParticleGen_UpdateSparks(Object *obj) {
         p = &particles[i];
         if ((p->active == 0) & (spawned < toSpawn)) {
             p->active = 1;
-            obj->unk_70++;
-            obj->unk_54++;
+            obj->vars.raw.unk_70++;
+            obj->vars.raw.unk_54++;
             p->pos[0] = obj->worldPos[0];
-            p->pos[1] = obj->worldPos[1] + obj->unk_3C;
+            p->pos[1] = obj->worldPos[1] + obj->vars.raw.unk_3C;
             p->pos[2] = obj->worldPos[2];
             spawned++;
-            if (obj->unk_38 > 0) {
-                p->pos[0] += RandRange(-obj->unk_38, obj->unk_38);
-                p->pos[2] += RandRange(-obj->unk_38, obj->unk_38);
+            if (obj->vars.raw.unk_38 > 0) {
+                p->pos[0] += RandRange(-obj->vars.raw.unk_38, obj->vars.raw.unk_38);
+                p->pos[2] += RandRange(-obj->vars.raw.unk_38, obj->vars.raw.unk_38);
             }
             p->angle = RandRange(-0x100, 0x100);
             p->scaleX = 0.7f;
             p->scaleY = 0.7f;
             p->accel[0] = 0.0f;
-            p->accel[1] = obj->unk_48;
+            p->accel[1] = obj->vars.raw.unk_48;
             p->accel[2] = 0.0f;
-            p->vel[0] = RandRange(-obj->unk_4C.w, obj->unk_4C.w);
-            p->vel[1] = (s32)obj->unk_40;
-            p->vel[2] = RandRange(-obj->unk_4C.w, obj->unk_4C.w);
-            if (obj->unk_44 > 0) {
-                p->vel[1] += RandRange(-obj->unk_44, obj->unk_44);
+            p->vel[0] = RandRange(-obj->vars.raw.unk_4C.w, obj->vars.raw.unk_4C.w);
+            p->vel[1] = (s32)obj->vars.raw.unk_40;
+            p->vel[2] = RandRange(-obj->vars.raw.unk_4C.w, obj->vars.raw.unk_4C.w);
+            if (obj->vars.raw.unk_44 > 0) {
+                p->vel[1] += RandRange(-obj->vars.raw.unk_44, obj->vars.raw.unk_44);
             }
             p->color[0] = 0xFF;
             p->color[1] = 0x80;
@@ -2560,8 +2560,8 @@ s32 ParticleGen_UpdateSparks(Object *obj) {
             p->color[3] -= 0x10;
             if (p->pos[1] <= obj->worldPos[1]) {
                 p->active = 0;
-                obj->unk_70--;
-                if ((obj->unk_70 == 0) & (done != 0)) {
+                obj->vars.raw.unk_70--;
+                if ((obj->vars.raw.unk_70 == 0) & (done != 0)) {
                     return 2;
                 }
             }
@@ -2575,8 +2575,8 @@ s32 ParticleGen_UpdateSparks(Object *obj) {
  * channels selected by unk_4C fade over unk_50 frames. Spawns only in state 1; in state 3 the
  * dead particles stay marked 2 and the generator finishes (state 2) when none is left. */
 s32 ParticleGen_UpdateOwnerBurst(Object *obj) {
-    s32 state = obj->unk_68;
-    s32 count = obj->unk_2C;
+    s32 state = obj->vars.raw.unk_68;
+    s32 count = obj->vars.raw.unk_2C;
     s32 spawned;
     s32 toSpawn;
     Particle *particles;
@@ -2589,11 +2589,11 @@ s32 ParticleGen_UpdateOwnerBurst(Object *obj) {
     f32 t;
 
     obj->draw = ParticleGen_Draw;
-    particles = (Particle *)obj->unk_74;
+    particles = (Particle *)obj->vars.raw.unk_74;
     spawned = 0;
-    if (obj->unk_34 < gFrameCount - obj->unk_7C) {
-        toSpawn = obj->unk_30;
-        obj->unk_7C = gFrameCount;
+    if (obj->vars.raw.unk_34 < gFrameCount - obj->vars.raw.unk_7C) {
+        toSpawn = obj->vars.raw.unk_30;
+        obj->vars.raw.unk_7C = gFrameCount;
     } else {
         toSpawn = 0;
     }
@@ -2602,24 +2602,24 @@ s32 ParticleGen_UpdateOwnerBurst(Object *obj) {
         if (state == 1 && ((p->active == 0) & (spawned < toSpawn))) {
             p->active = 1;
             spawned++;
-            obj->unk_70++;
-            obj->unk_54++;
-            owner = (Object *)obj->unk_38;
+            obj->vars.raw.unk_70++;
+            obj->vars.raw.unk_54++;
+            owner = (Object *)obj->vars.raw.unk_38;
             if (owner == (Object *)-999) {
                 p->pos[0] = -2735.0f;
                 p->pos[1] = 300.0f;
                 p->pos[2] = -1546.0f;
             } else if (owner != NULL) {
                 p->pos[0] = owner->worldPos[0];
-                p->pos[1] = owner->worldPos[1] + obj->unk_3C;
+                p->pos[1] = owner->worldPos[1] + obj->vars.raw.unk_3C;
                 p->pos[2] = owner->worldPos[2];
             } else {
                 p->pos[0] = gPlayerNodePos[0];
-                p->pos[1] = gPlayerNodePos[1] + obj->unk_3C;
+                p->pos[1] = gPlayerNodePos[1] + obj->vars.raw.unk_3C;
                 p->pos[2] = gPlayerNodePos[2];
             }
             p->angle = 0;
-            if (obj->unk_6C == 12) {
+            if (obj->vars.raw.unk_6C == 12) {
                 p->scaleX = 1.6f;
                 p->scaleY = 1.6f;
             } else {
@@ -2627,11 +2627,11 @@ s32 ParticleGen_UpdateOwnerBurst(Object *obj) {
                 p->scaleY = 0.6f;
             }
             p->accel[0] = 0.0f;
-            p->accel[1] = obj->unk_48;
+            p->accel[1] = obj->vars.raw.unk_48;
             p->accel[2] = 0.0f;
-            speed = obj->unk_40;
-            if (obj->unk_44 > 0) {
-                speed += RandRange(-obj->unk_44, obj->unk_44);
+            speed = obj->vars.raw.unk_40;
+            if (obj->vars.raw.unk_44 > 0) {
+                speed += RandRange(-obj->vars.raw.unk_44, obj->vars.raw.unk_44);
             }
             minSpeed = -speed;
             p->vel[0] = RandRange(minSpeed, speed);
@@ -2651,17 +2651,17 @@ s32 ParticleGen_UpdateOwnerBurst(Object *obj) {
             p->pos[0] += p->vel[0] * dt / 100.0f;
             p->pos[1] += p->vel[1] * dt / 100.0f;
             p->pos[2] += p->vel[2] * dt / 100.0f;
-            t = (f32)(gFrameCount - p->birth) / obj->unk_50;
-            if (obj->unk_4C.w & 1) {
+            t = (f32)(gFrameCount - p->birth) / obj->vars.raw.unk_50;
+            if (obj->vars.raw.unk_4C.w & 1) {
                 p->color[0] = 0xFF - (u32)(t * 254.0f);
             }
-            if (obj->unk_4C.w & 2) {
+            if (obj->vars.raw.unk_4C.w & 2) {
                 p->color[1] = 0xFF - (u32)(t * 254.0f);
             }
-            if (obj->unk_4C.w & 4) {
+            if (obj->vars.raw.unk_4C.w & 4) {
                 p->color[2] = 0xFF - (u32)(t * 254.0f);
             }
-            if (obj->unk_4C.w & 8) {
+            if (obj->vars.raw.unk_4C.w & 8) {
                 p->color[3] = 0xFF - (u32)(t * 254.0f);
             }
             if (t > 0.99f) {
@@ -2670,14 +2670,14 @@ s32 ParticleGen_UpdateOwnerBurst(Object *obj) {
                 } else {
                     p->active = 2;
                 }
-                obj->unk_70--;
+                obj->vars.raw.unk_70--;
             }
         }
-        if (state == 3 && obj->unk_70 <= 0) {
+        if (state == 3 && obj->vars.raw.unk_70 <= 0) {
             state = 2;
         }
     }
-    obj->unk_68 = state;
+    obj->vars.raw.unk_68 = state;
     return state;
 }
 
@@ -2690,11 +2690,11 @@ s32 ParticleGen_UpdateOwnerBurst(Object *obj) {
 #ifdef NON_MATCHING
 /* Matches except for the stack slots of count/toSpawn/state and one float register. */
 s32 ParticleGen_UpdateShots(Object *obj) {
-    Object *target = (Object *)obj->unk_3C;
-    s32 state = obj->unk_68;
-    s32 count = obj->unk_2C;
-    Particle *particles = (Particle *)obj->unk_74;
-    Object *owner = (Object *)obj->unk_38;
+    Object *target = (Object *)obj->vars.raw.unk_3C;
+    s32 state = obj->vars.raw.unk_68;
+    s32 count = obj->vars.raw.unk_2C;
+    Particle *particles = (Particle *)obj->vars.raw.unk_74;
+    Object *owner = (Object *)obj->vars.raw.unk_38;
     f32 dir[3];
     f32 spread[3];
     f32 aim[3];
@@ -2715,42 +2715,42 @@ s32 ParticleGen_UpdateShots(Object *obj) {
     s32 health;
 
     aim[0] = target->worldPos[0];
-    aim[1] = target->worldPos[1] + obj->unk_48;
+    aim[1] = target->worldPos[1] + obj->vars.raw.unk_48;
     aim[2] = target->worldPos[2];
     spawned = 0;
     obj->draw = ParticleGen_Draw;
-    if (obj->unk_34 < gFrameCount - obj->unk_7C) {
-        toSpawn = obj->unk_30;
-        obj->unk_7C = gFrameCount;
+    if (obj->vars.raw.unk_34 < gFrameCount - obj->vars.raw.unk_7C) {
+        toSpawn = obj->vars.raw.unk_30;
+        obj->vars.raw.unk_7C = gFrameCount;
     } else {
         toSpawn = 0;
     }
     for (i = 0; i < count; i++) {
         p = &particles[i];
-        if (obj->unk_68 == 1 && ((p->active == 0) & (spawned < toSpawn))) {
+        if (obj->vars.raw.unk_68 == 1 && ((p->active == 0) & (spawned < toSpawn))) {
             p->active = 1;
             spawned++;
-            obj->unk_70++;
-            obj->unk_54++;
-            if (obj->unk_50 > 0) {
-                spread[0] = RandRange(-obj->unk_50, obj->unk_50) * 2;
-                spread[1] = RandRange(-obj->unk_50, obj->unk_50) * 2;
-                spread[2] = RandRange(-obj->unk_50, obj->unk_50) * 2;
+            obj->vars.raw.unk_70++;
+            obj->vars.raw.unk_54++;
+            if (obj->vars.raw.unk_50 > 0) {
+                spread[0] = RandRange(-obj->vars.raw.unk_50, obj->vars.raw.unk_50) * 2;
+                spread[1] = RandRange(-obj->vars.raw.unk_50, obj->vars.raw.unk_50) * 2;
+                spread[2] = RandRange(-obj->vars.raw.unk_50, obj->vars.raw.unk_50) * 2;
             } else {
                 spread[0] = spread[1] = spread[2] = 0.0f;
             }
             if ((owner->vid == 6) | (owner->vid == 9)) {
-                Obj_GetMtxWorldPos(owner, from, NULL, *(s32 *)obj->unk_4C.w);
+                Obj_GetMtxWorldPos(owner, from, NULL, *(s32 *)obj->vars.raw.unk_4C.w);
                 dir[0] = target->worldPos[0] - from[0] + spread[0];
-                dir[1] = target->worldPos[1] + obj->unk_48 - from[1] + spread[1];
+                dir[1] = target->worldPos[1] + obj->vars.raw.unk_48 - from[1] + spread[1];
                 dir[2] = target->worldPos[2] - from[2] + spread[2];
             } else {
                 dir[0] = target->worldPos[0] - owner->worldPos[0] + spread[0];
-                dir[1] = target->worldPos[1] + obj->unk_48 - owner->worldPos[1] + spread[1];
+                dir[1] = target->worldPos[1] + obj->vars.raw.unk_48 - owner->worldPos[1] + spread[1];
                 dir[2] = target->worldPos[2] - owner->worldPos[2] + spread[2];
             }
             dist = sqrtf(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]);
-            speed = (f32)(s32)obj->unk_40 + RandRange(-0x100, 0x100);
+            speed = (f32)(s32)obj->vars.raw.unk_40 + RandRange(-0x100, 0x100);
             dir[0] = dir[0] / dist * speed;
             dir[1] = dir[1] / dist * speed;
             dir[2] = dir[2] / dist * speed;
@@ -2764,7 +2764,7 @@ s32 ParticleGen_UpdateShots(Object *obj) {
                 p->pos[2] = owner->worldPos[2] + spread[2];
             }
             p->angle = 0;
-            switch (obj->unk_6C) {
+            switch (obj->vars.raw.unk_6C) {
                 case 7:
                     if (owner->vid == 6) {
                         size = RandRange(0, 7) + 3.0f;
@@ -2808,14 +2808,14 @@ s32 ParticleGen_UpdateShots(Object *obj) {
             p->scaleY += p->unk_3E;
         }
         if (p->active > 0) {
-            t = (f32)(gFrameCount - p->birth) / obj->unk_44;
+            t = (f32)(gFrameCount - p->birth) / obj->vars.raw.unk_44;
             if (t > 0.99f) {
-                if (obj->unk_68 != 3) {
+                if (obj->vars.raw.unk_68 != 3) {
                     p->active = 0;
                 } else {
                     p->active = -1;
                 }
-                obj->unk_70--;
+                obj->vars.raw.unk_70--;
             }
         }
         switch (p->active) {
@@ -2829,9 +2829,9 @@ s32 ParticleGen_UpdateShots(Object *obj) {
                         if (target->health > 0 && gPlayerInvulnTimer == 0 && Vec3_Distance(p->pos, aim) < range) {
                             p->tex = 1;
                             p->active = 2;
-                            p->vel[0] = RandRange(-((s32)obj->unk_40 >> 3), (s32)obj->unk_40 >> 3);
-                            p->vel[1] = RandRange(-50, (s32)obj->unk_40 >> 2);
-                            p->vel[2] = RandRange(-((s32)obj->unk_40 >> 3), (s32)obj->unk_40 >> 3);
+                            p->vel[0] = RandRange(-((s32)obj->vars.raw.unk_40 >> 3), (s32)obj->vars.raw.unk_40 >> 3);
+                            p->vel[1] = RandRange(-50, (s32)obj->vars.raw.unk_40 >> 2);
+                            p->vel[2] = RandRange(-((s32)obj->vars.raw.unk_40 >> 3), (s32)obj->vars.raw.unk_40 >> 3);
                             p->accel[1] = -1500.0f;
                             p->scaleX = 1.5f;
                             p->scaleY = 1.5f;
@@ -2888,10 +2888,10 @@ s32 ParticleGen_UpdateShots(Object *obj) {
                 break;
         }
     }
-    if (state == 3 && obj->unk_70 <= 0) {
+    if (state == 3 && obj->vars.raw.unk_70 <= 0) {
         state = 2;
     }
-    obj->unk_68 = state;
+    obj->vars.raw.unk_68 = state;
     return state;
 }
 #else
@@ -2902,8 +2902,8 @@ INCLUDE_ASM("src/game/gfx/effects", ParticleGen_UpdateShots);
  * under gravity unk_48; colour channels selected by unk_4C fade over unk_38 frames. Dead
  * particles stay marked 2, and the generator finishes (state 2) once none is alive. */
 s32 ParticleGen_UpdateBurst(Object *obj) {
-    s32 state = obj->unk_68;
-    s32 count = obj->unk_2C;
+    s32 state = obj->vars.raw.unk_68;
+    s32 count = obj->vars.raw.unk_2C;
     s32 spawned;
     s32 toSpawn;
     Particle *particles;
@@ -2915,11 +2915,11 @@ s32 ParticleGen_UpdateBurst(Object *obj) {
     f32 t;
 
     obj->draw = ParticleGen_Draw;
-    particles = (Particle *)obj->unk_74;
+    particles = (Particle *)obj->vars.raw.unk_74;
     spawned = 0;
-    if (obj->unk_34 < gFrameCount - obj->unk_7C) {
-        toSpawn = obj->unk_30;
-        obj->unk_7C = gFrameCount;
+    if (obj->vars.raw.unk_34 < gFrameCount - obj->vars.raw.unk_7C) {
+        toSpawn = obj->vars.raw.unk_30;
+        obj->vars.raw.unk_7C = gFrameCount;
     } else {
         toSpawn = 0;
     }
@@ -2927,21 +2927,21 @@ s32 ParticleGen_UpdateBurst(Object *obj) {
         p = &particles[i];
         if ((p->active == 0) & (spawned < toSpawn)) {
             p->active = 1;
-            obj->unk_70++;
-            obj->unk_54++;
+            obj->vars.raw.unk_70++;
+            obj->vars.raw.unk_54++;
             p->pos[0] = obj->worldPos[0];
-            p->pos[1] = obj->worldPos[1] + obj->unk_3C;
+            p->pos[1] = obj->worldPos[1] + obj->vars.raw.unk_3C;
             p->pos[2] = obj->worldPos[2];
             p->angle = 0;
-            p->scaleX = obj->unk_50;
-            p->scaleY = obj->unk_50;
+            p->scaleX = obj->vars.raw.unk_50;
+            p->scaleY = obj->vars.raw.unk_50;
             p->accel[0] = 0.0f;
-            p->accel[1] = obj->unk_48;
+            p->accel[1] = obj->vars.raw.unk_48;
             p->accel[2] = 0.0f;
             spawned++;
-            speed = obj->unk_40;
-            if (obj->unk_44 > 0) {
-                speed += RandRange(-obj->unk_44, obj->unk_44);
+            speed = obj->vars.raw.unk_40;
+            if (obj->vars.raw.unk_44 > 0) {
+                speed += RandRange(-obj->vars.raw.unk_44, obj->vars.raw.unk_44);
             }
             minSpeed = -speed;
             p->vel[0] = RandRange(minSpeed, speed);
@@ -2961,29 +2961,29 @@ s32 ParticleGen_UpdateBurst(Object *obj) {
             p->pos[0] += p->vel[0] * dt / 100.0f;
             p->pos[1] += p->vel[1] * dt / 100.0f;
             p->pos[2] += p->vel[2] * dt / 100.0f;
-            t = (f32)(gFrameCount - p->birth) / obj->unk_38;
-            if (obj->unk_4C.w & 1) {
+            t = (f32)(gFrameCount - p->birth) / obj->vars.raw.unk_38;
+            if (obj->vars.raw.unk_4C.w & 1) {
                 p->color[0] = 0xFF - (u32)(t * 254.0f);
             }
-            if (obj->unk_4C.w & 2) {
+            if (obj->vars.raw.unk_4C.w & 2) {
                 p->color[1] = 0xFF - (u32)(t * 254.0f);
             }
-            if (obj->unk_4C.w & 4) {
+            if (obj->vars.raw.unk_4C.w & 4) {
                 p->color[2] = 0xFF - (u32)(t * 254.0f);
             }
-            if (obj->unk_4C.w & 8) {
+            if (obj->vars.raw.unk_4C.w & 8) {
                 p->color[3] = 0xFF - (u32)(t * 254.0f);
             }
             if (t > 0.99f) {
                 p->active = 2;
-                obj->unk_70--;
+                obj->vars.raw.unk_70--;
             }
         }
-        if (obj->unk_70 <= 0) {
+        if (obj->vars.raw.unk_70 <= 0) {
             state = 2;
         }
     }
-    obj->unk_68 = state;
+    obj->vars.raw.unk_68 = state;
     return state;
 }
 
@@ -2998,10 +2998,10 @@ void ParticleGen_Draw(Object *obj) {
     f32 m[3][3];
     f32 rot[3][3];
     s16 corner[4][2];
-    s32 count = obj->unk_2C;
-    Vtx *vtx = (Vtx *)obj->unk_78 + count * (gFrameCount & 1) * 4;
+    s32 count = obj->vars.raw.unk_2C;
+    Vtx *vtx = (Vtx *)obj->vars.raw.unk_78 + count * (gFrameCount & 1) * 4;
     s32 i = 0;
-    Particle *particles = (Particle *)obj->unk_74;
+    Particle *particles = (Particle *)obj->vars.raw.unk_74;
     Particle *p;
     RscImage *img;
     s32 width;
@@ -3029,7 +3029,7 @@ void ParticleGen_Draw(Object *obj) {
     out[0] = out[1] = out[2] = 1.0f;
     RotMat_Load(v, m, 0, out);
     obj->image = -1;
-    textures = &obj->unk_80;
+    textures = &obj->vars.raw.unk_80;
     for (; i < count; i++) {
         p = &particles[i];
         if (p->active == 0) {
@@ -3180,9 +3180,9 @@ void HitEffect_Create(Object *obj, Object *target) {
                 sfx = 0x74;
                 break;
         }
-        if (target->type == 0x23 || (target->type == 0x20 && target->unk_30 == 7)) {
+        if (target->type == 0x23 || (target->type == 0x20 && target->vars.raw.unk_30 == 7)) {
             Audio_PlaySfxAt(0x78, 0, 4000.0f, obj->worldPos, 0);
-        } else if (target->type == 0x20 && target->unk_30 == 6) {
+        } else if (target->type == 0x20 && target->vars.raw.unk_30 == 6) {
             Audio_PlaySfxAt(sfx, 0, 4000.0f, obj->worldPos, 0);
         } else if (target->type == 3 || target->type == 0x48) {
             switch (target->unk_D8) {
@@ -3217,7 +3217,7 @@ void HitEffect_Create(Object *obj, Object *target) {
                                        (Object *)(s32)(obj->height - 50.0f), 300, 150, -1300,
                                        (void *)15, 1);
         }
-        gHitEffect->unk_90 = obj->anim;
+        gHitEffect->vars.raw.unk_90 = obj->anim;
     } else if (gHitEffect->type == 0) {
         gHitEffect = NULL;
     }
@@ -3225,7 +3225,7 @@ void HitEffect_Create(Object *obj, Object *target) {
 
 /* Destroys a func_80081F48 object: frees its buffer. */
 void func_80081F10(Object *obj) {
-    free((void *)obj->unk_78);
+    free((void *)obj->vars.raw.unk_78);
     Obj_Free(obj);
 }
 
@@ -3252,24 +3252,24 @@ Object *func_80081F48(f32 *pos, u8 *color, s32 count, f32 scale) {
     obj->rotX = 0;
     obj->rotZ = 0;
     if (color != NULL) {
-        obj->unk_2C = color[0];
-        obj->unk_30 = color[1];
-        obj->unk_34 = color[2];
+        obj->vars.raw.unk_2C = color[0];
+        obj->vars.raw.unk_30 = color[1];
+        obj->vars.raw.unk_34 = color[2];
         obj->alpha = color[3];
     } else {
-        obj->unk_2C = 0xFF;
-        obj->unk_30 = 0xFF;
-        obj->unk_34 = 0xFF;
+        obj->vars.raw.unk_2C = 0xFF;
+        obj->vars.raw.unk_30 = 0xFF;
+        obj->vars.raw.unk_34 = 0xFF;
         obj->alpha = 0xFF;
     }
     size = (count + 1) * 32;
-    obj->unk_38 = count;
-    obj->unk_58 = 12000;
-    obj->unk_5C = 0;
+    obj->vars.raw.unk_38 = count;
+    obj->vars.raw.unk_58 = 12000;
+    obj->vars.raw.unk_5C = 0;
     obj->attachMtx = NULL;
     buf = malloc(size);
     memset(buf, 0, size);
-    obj->unk_78 = (s32)buf;
+    obj->vars.raw.unk_78 = (s32)buf;
     return obj;
 }
 
@@ -3303,31 +3303,31 @@ void Ambient_Create(s32 mode, s32 kinds, s32 grid) {
     obj->vel[0] = gAmbientDrift[0];
     obj->vel[1] = gAmbientDrift[1];
     obj->vel[2] = gAmbientDrift[2];
-    obj->unk_58 = grid * grid;
+    obj->vars.raw.unk_58 = grid * grid;
     obj->rotY = 0;
     obj->rotX = 0;
     obj->rotZ = 0;
-    obj->unk_54 = grid;
-    obj->unk_3C = 10;
+    obj->vars.raw.unk_54 = grid;
+    obj->vars.raw.unk_3C = 10;
     obj->timer = 10;
-    obj->unk_64 = 800;
-    obj->unk_5C = 0x860 / grid;
-    obj->unk_60 = grid * obj->unk_5C / 2;
-    size = obj->unk_58 * 128;
+    obj->vars.raw.unk_64 = 800;
+    obj->vars.raw.unk_5C = 0x860 / grid;
+    obj->vars.raw.unk_60 = grid * obj->vars.raw.unk_5C / 2;
+    size = obj->vars.raw.unk_58 * 128;
     buf = malloc(size);
     memset(buf, 0, size);
-    obj->unk_78 = (s32)buf;
+    obj->vars.raw.unk_78 = (s32)buf;
     switch (mode) {
         case 0:
         case 3:
-            obj->unk_38 = 0;
+            obj->vars.raw.unk_38 = 0;
             break;
         case 1:
         case 2:
-            obj->unk_38 = 0xFF;
+            obj->vars.raw.unk_38 = 0xFF;
             break;
     }
-    p = malloc(obj->unk_58 * sizeof(AmbientParticle));
+    p = malloc(obj->vars.raw.unk_58 * sizeof(AmbientParticle));
     sAmbientParticles = p;
     if (kinds & 1) {
         sAmbientKind1Frames[0] = Resource_Load(RES(0x358, 0x33A));
@@ -3366,15 +3366,15 @@ void Ambient_Create(s32 mode, s32 kinds, s32 grid) {
     while ((i = osPiGetStatus()) != 0) {
     }
     kind = 0;
-    for (; i < obj->unk_54; i++) {
-        for (j = 0; j < obj->unk_54; j++) {
+    for (; i < obj->vars.raw.unk_54; i++) {
+        for (j = 0; j < obj->vars.raw.unk_54; j++) {
             while (kind == 0) {
                 kind = sAmbientKinds[((u32)Rand() >> 5) & kinds];
             }
             p->state = 0;
-            p->pos[0] = i * obj->unk_5C - obj->unk_60;
-            p->pos[1] = RandRange(-obj->unk_64 / 2, obj->unk_64);
-            p->pos[2] = j * obj->unk_5C - obj->unk_60;
+            p->pos[0] = i * obj->vars.raw.unk_5C - obj->vars.raw.unk_60;
+            p->pos[1] = RandRange(-obj->vars.raw.unk_64 / 2, obj->vars.raw.unk_64);
+            p->pos[2] = j * obj->vars.raw.unk_5C - obj->vars.raw.unk_60;
             if (kind == 4 || kind == 0x10) {
                 p->update = AmbientParticle_Fall;
             } else if (kind == 8) {
@@ -3505,29 +3505,29 @@ void Ambient_Update(Object *obj) {
     obj->vel[2] = gAmbientDrift[2];
     switch (gAmbientMode) {
         case 0:
-            obj->unk_38 = 0;
+            obj->vars.raw.unk_38 = 0;
             break;
         case 1:
-            obj->unk_38 = 0xFF;
+            obj->vars.raw.unk_38 = 0xFF;
             break;
         case 3:
             if (Obj_TickTimer(obj)) {
-                alpha = obj->unk_38 + 2;
-                obj->unk_38 = alpha;
-                obj->timer = obj->unk_3C;
+                alpha = obj->vars.raw.unk_38 + 2;
+                obj->vars.raw.unk_38 = alpha;
+                obj->timer = obj->vars.raw.unk_3C;
                 if (alpha >= 0xFF) {
-                    obj->unk_38 = 0xFF;
+                    obj->vars.raw.unk_38 = 0xFF;
                     gAmbientMode = 1;
                 }
             }
             break;
         case 2:
             if (Obj_TickTimer(obj)) {
-                alpha = obj->unk_38 - 2;
-                obj->timer = obj->unk_3C;
-                obj->unk_38 = alpha;
+                alpha = obj->vars.raw.unk_38 - 2;
+                obj->timer = obj->vars.raw.unk_3C;
+                obj->vars.raw.unk_38 = alpha;
                 if (alpha <= 0) {
-                    obj->unk_38 = 0;
+                    obj->vars.raw.unk_38 = 0;
                     gAmbientMode = 0;
                 }
             }
@@ -3540,7 +3540,7 @@ void Ambient_Update(Object *obj) {
     Obj_SavePos(obj);
     obj->draw = (void (*)(Object *))Ambient_Draw;
     if (gPauseScreen == 0) {
-        for (i = 0; i < obj->unk_58; i++) {
+        for (i = 0; i < obj->vars.raw.unk_58; i++) {
             p->update(p);
             p++;
         }
@@ -3721,9 +3721,9 @@ s32 Ambient_Draw(Object *obj) {
     lastFrame = -1;
     lastType = -1;
     p = sAmbientParticles;
-    vtx = &((Vtx *)obj->unk_78)[obj->unk_58 * (gFrameCount & 1) * 4];
-    halfW = obj->unk_60;
-    fieldH = obj->unk_64;
+    vtx = &((Vtx *)obj->vars.raw.unk_78)[obj->vars.raw.unk_58 * (gFrameCount & 1) * 4];
+    halfW = obj->vars.raw.unk_60;
+    fieldH = obj->vars.raw.unk_64;
     Obj_SetDrawState(obj);
     gDPSetRenderMode(gDisplayListHead++, G_RM_XLU_SURF, G_RM_XLU_SURF2);
     if (gPauseScreen != 0) {
@@ -3741,7 +3741,7 @@ s32 Ambient_Draw(Object *obj) {
     aheadX = sinf(gCamera->rotY * 3.1415927f / 32768.0f) * 1000.0f;
     i = 0;
     aheadZ = cosf(gCamera->rotY * 3.1415927f / 32768.0f) * 1000.0f;
-    for (; i < obj->unk_58; i++) {
+    for (; i < obj->vars.raw.unk_58; i++) {
         if (p->frame != lastFrame || p->type != lastType) {
             lastFrame = p->frame;
             lastType = p->type;
@@ -3890,30 +3890,30 @@ Object *func_80083B1C(s32 slot) {
     obj->type = 0x51;
     obj->draw = (void (*)(Object *))Obj_DrawModelAnimTex;
     obj->alpha = 0xF0;
-    obj->unk_48 = 10;
+    obj->vars.raw.unk_48 = 10;
     obj->timer = 10;
-    obj->unk_38 = 0xFF;
-    obj->unk_5C = 8;
-    obj->unk_60 = -3;
-    obj->unk_68 = 0x39;
-    obj->unk_6C = 0x7B;
+    obj->vars.raw.unk_38 = 0xFF;
+    obj->vars.raw.unk_5C = 8;
+    obj->vars.raw.unk_60 = -3;
+    obj->vars.raw.unk_68 = 0x39;
+    obj->vars.raw.unk_6C = 0x7B;
     obj->vel[0] = 0.0f;
     obj->vel[1] = 0.0f;
     obj->vel[2] = 0.0f;
     obj->rotY = 0;
     obj->rotX = 0;
     obj->rotZ = 0;
-    obj->unk_2C = 0;
-    obj->unk_30 = 1;
-    obj->unk_40 = (u32)D_8017A854;
-    obj->unk_44 = 0;
-    obj->unk_54 = 0;
-    obj->unk_58 = 0;
-    obj->unk_70 = 0xC6;
+    obj->vars.raw.unk_2C = 0;
+    obj->vars.raw.unk_30 = 1;
+    obj->vars.raw.unk_40 = (u32)D_8017A854;
+    obj->vars.raw.unk_44 = 0;
+    obj->vars.raw.unk_54 = 0;
+    obj->vars.raw.unk_58 = 0;
+    obj->vars.raw.unk_70 = 0xC6;
     obj->scale[0] = 20.0f;
     obj->scale[1] = 20.0f;
     obj->scale[2] = 20.0f;
-    obj->unk_4C.w = gFrameCount;
+    obj->vars.raw.unk_4C.w = gFrameCount;
     return obj;
 }
 
@@ -3929,26 +3929,26 @@ Object *CyclopsShockwave_Create(s32 slot) {
     obj->type = 0x4E;
     obj->draw = (void (*)(Object *))Obj_DrawModelAnimTex;
     obj->alpha = 0xFF;
-    obj->unk_48 = 10;
+    obj->vars.raw.unk_48 = 10;
     obj->timer = 10;
-    obj->unk_3C = 0x78;
-    obj->unk_40 = (u32)&gCyclopsShockwaveImage;
+    obj->vars.raw.unk_3C = 0x78;
+    obj->vars.raw.unk_40 = (u32)&gCyclopsShockwaveImage;
     obj->vel[0] = 0.0f;
     obj->vel[1] = 0.0f;
     obj->vel[2] = 0.0f;
     obj->rotY = 0;
     obj->rotX = 0;
     obj->rotZ = 0;
-    obj->unk_2C = 0;
-    obj->unk_30 = 1;
-    obj->unk_38 = 0xFF;
-    obj->unk_54 = 0;
-    obj->unk_58 = 0;
-    obj->unk_5C = 0;
-    obj->unk_60 = -8;
-    obj->unk_68 = 0xFF;
-    obj->unk_6C = 0xFF;
-    obj->unk_70 = 0xFF;
+    obj->vars.raw.unk_2C = 0;
+    obj->vars.raw.unk_30 = 1;
+    obj->vars.raw.unk_38 = 0xFF;
+    obj->vars.raw.unk_54 = 0;
+    obj->vars.raw.unk_58 = 0;
+    obj->vars.raw.unk_5C = 0;
+    obj->vars.raw.unk_60 = -8;
+    obj->vars.raw.unk_68 = 0xFF;
+    obj->vars.raw.unk_6C = 0xFF;
+    obj->vars.raw.unk_70 = 0xFF;
     obj->scale[0] = 3.0f;
     obj->scale[1] = 3.0f;
     obj->scale[2] = 3.0f;

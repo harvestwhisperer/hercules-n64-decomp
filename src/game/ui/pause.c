@@ -146,12 +146,12 @@ void Pause_Update(Object *obj) {
 #if defined(VERSION_P2000)
                     obj->priority = 13;
                     gPauseScreen = 1;
-                    obj->unk_84 = (s32)&gPauseMenu;
-                    obj->unk_48 = 0;
+                    obj->vars.raw.unk_84 = (s32)&gPauseMenu;
+                    obj->vars.raw.unk_48 = 0;
                     obj->draw = PauseMenu_Draw;
 #else
                     Rumble_StopNow(0);
-                    obj->unk_48 = 0;
+                    obj->vars.raw.unk_48 = 0;
                     D_80152564 = 0;
                     Pause_OpenStats(obj);
 #endif
@@ -165,30 +165,30 @@ void Pause_Update(Object *obj) {
             if (gContPressed[0] & START_BUTTON) {
                 D_80152564 = 0;
                 Audio_PlaySfxAt(SFX_PAUSE, 0, 0.0f, NULL, 0);
-                obj->unk_7C = NEXT_RESUME;
+                obj->vars.raw.unk_7C = NEXT_RESUME;
                 D_80152568 = 0x100;
             } else if (gContPressed[0] & R_TRIG) {
                 D_80152564 = 1;
                 Audio_PlaySfxAt(SFX_PAUSE, 0, 0.0f, NULL, 0);
-                obj->unk_7C = NEXT_MAP;
+                obj->vars.raw.unk_7C = NEXT_MAP;
                 D_80152568 = 0x20;
             } else if (gContPressed[0] & Z_TRIG) {
                 D_80152564 = 1;
                 Audio_PlaySfxAt(SFX_PAUSE, 0, 0.0f, NULL, 0);
-                obj->unk_7C = NEXT_STATS;
+                obj->vars.raw.unk_7C = NEXT_STATS;
                 D_80152568 = 0x20;
             } else if (Obj_TickTimer(obj)) {
                 obj->timer = 0;
                 if ((gContPressed[0] & L_CBUTTONS) || gContStickX[0] < -30 || (gContPressed[0] & L_JPAD)) {
                     moved = TRUE;
-                    if (--obj->unk_78 < 0) {
-                        if (obj->unk_94 != 0) {
-                            obj->unk_94--;
+                    if (--obj->vars.raw.unk_78 < 0) {
+                        if (obj->vars.raw.unk_94 != 0) {
+                            obj->vars.raw.unk_94--;
                             Inventory_FillPage(obj);
-                            obj->unk_78 = 3;
+                            obj->vars.raw.unk_78 = 3;
                         } else {
                             moved = FALSE;
-                            obj->unk_78 = 0;
+                            obj->vars.raw.unk_78 = 0;
                         }
                     }
                     if (moved) {
@@ -197,13 +197,13 @@ void Pause_Update(Object *obj) {
                     obj->timer = 18;
                 } else if ((gContPressed[0] & R_CBUTTONS) || gContStickX[0] > 30 || (gContPressed[0] & R_JPAD)) {
                     moved = TRUE;
-                    if (++obj->unk_78 >= INV_SLOTS) {
-                        if (obj->unk_90 > INV_SLOTS && obj->unk_94 * 4 + INV_SLOTS < obj->unk_90) {
-                            obj->unk_94++;
+                    if (++obj->vars.raw.unk_78 >= INV_SLOTS) {
+                        if (obj->vars.raw.unk_90 > INV_SLOTS && obj->vars.raw.unk_94 * 4 + INV_SLOTS < obj->vars.raw.unk_90) {
+                            obj->vars.raw.unk_94++;
                             Inventory_FillPage(obj);
-                            obj->unk_78 = 8;
+                            obj->vars.raw.unk_78 = 8;
                         } else {
-                            obj->unk_78 = 11;
+                            obj->vars.raw.unk_78 = 11;
                             moved = FALSE;
                         }
                     }
@@ -213,40 +213,40 @@ void Pause_Update(Object *obj) {
                     obj->timer = 18;
                 } else if ((gContPressed[0] & U_CBUTTONS) || gContStickY[0] > 30 || (gContPressed[0] & U_JPAD)) {
                     moved = TRUE;
-                    obj->unk_78 -= 4;
-                    if (obj->unk_78 < 0) {
-                        if (obj->unk_94 != 0) {
-                            obj->unk_94--;
+                    obj->vars.raw.unk_78 -= 4;
+                    if (obj->vars.raw.unk_78 < 0) {
+                        if (obj->vars.raw.unk_94 != 0) {
+                            obj->vars.raw.unk_94--;
                             Inventory_FillPage(obj);
                         } else {
                             moved = FALSE;
                         }
-                        obj->unk_78 += 4;
+                        obj->vars.raw.unk_78 += 4;
                     }
                     if (moved) {
                         Audio_PlaySfxAt(SFX_MOVE, 0, 0.0f, NULL, 0);
                     }
                     obj->timer = 18;
                 } else if ((gContPressed[0] & D_CBUTTONS) || gContStickY[0] < -30 || (gContPressed[0] & D_JPAD)) {
-                    obj->unk_78 += 4;
+                    obj->vars.raw.unk_78 += 4;
                     moved = TRUE;
-                    if (obj->unk_78 >= INV_SLOTS) {
-                        if (obj->unk_90 > INV_SLOTS && obj->unk_94 * 4 + INV_SLOTS < obj->unk_90) {
-                            obj->unk_94++;
+                    if (obj->vars.raw.unk_78 >= INV_SLOTS) {
+                        if (obj->vars.raw.unk_90 > INV_SLOTS && obj->vars.raw.unk_94 * 4 + INV_SLOTS < obj->vars.raw.unk_90) {
+                            obj->vars.raw.unk_94++;
                             Inventory_FillPage(obj);
                         } else {
                             moved = FALSE;
                         }
-                        obj->unk_78 -= 4;
+                        obj->vars.raw.unk_78 -= 4;
                     }
                     if (moved) {
                         Audio_PlaySfxAt(SFX_MOVE, 0, 0.0f, NULL, 0);
                     }
                     obj->timer = 18;
                 } else if (gContPressed[0] & A_BUTTON) {
-                    if (gInventoryPage[obj->unk_78] != -1) {
+                    if (gInventoryPage[obj->vars.raw.unk_78] != -1) {
                         gIconTable[SLOT_HUD_ITEM] = 0;
-                        gDialogVars.currentItem = gInventoryPage[obj->unk_78];
+                        gDialogVars.currentItem = gInventoryPage[obj->vars.raw.unk_78];
                         Audio_PlaySfxAt(SFX_SELECT, 0, 0.0f, NULL, 0);
                     } else {
                         Audio_PlaySfxAt(SFX_REFUSE, 0, 0.0f, NULL, 0);
@@ -258,17 +258,17 @@ void Pause_Update(Object *obj) {
             if (gContPressed[0] & START_BUTTON) {
                 D_80152564 = 0;
                 Audio_PlaySfxAt(SFX_PAUSE, 0, 0.0f, NULL, 0);
-                obj->unk_7C = NEXT_RESUME;
+                obj->vars.raw.unk_7C = NEXT_RESUME;
                 D_80152568 = 0x100;
             } else if (gContPressed[0] & R_TRIG) {
                 D_80152564 = 1;
                 Audio_PlaySfxAt(SFX_PAUSE, 0, 0.0f, NULL, 0);
-                obj->unk_7C = NEXT_STATS;
+                obj->vars.raw.unk_7C = NEXT_STATS;
                 D_80152568 = 0x20;
             } else if (gContPressed[0] & Z_TRIG) {
                 D_80152564 = 1;
                 Audio_PlaySfxAt(SFX_PAUSE, 0, 0.0f, NULL, 0);
-                obj->unk_7C = NEXT_INVENTORY;
+                obj->vars.raw.unk_7C = NEXT_INVENTORY;
                 D_80152568 = 0x20;
             }
             break;
@@ -276,17 +276,17 @@ void Pause_Update(Object *obj) {
             if (gContPressed[0] & START_BUTTON) {
                 D_80152564 = 0;
                 Audio_PlaySfxAt(SFX_PAUSE, 0, 0.0f, NULL, 0);
-                obj->unk_7C = NEXT_RESUME;
+                obj->vars.raw.unk_7C = NEXT_RESUME;
                 D_80152568 = 0x100;
             } else if (gContPressed[0] & R_TRIG) {
                 D_80152564 = 1;
                 Audio_PlaySfxAt(SFX_PAUSE, 0, 0.0f, NULL, 0);
-                obj->unk_7C = NEXT_INVENTORY;
+                obj->vars.raw.unk_7C = NEXT_INVENTORY;
                 D_80152568 = 0x20;
             } else if (gContPressed[0] & Z_TRIG) {
                 D_80152564 = 1;
                 Audio_PlaySfxAt(SFX_PAUSE, 0, 0.0f, NULL, 0);
-                obj->unk_7C = NEXT_MAP;
+                obj->vars.raw.unk_7C = NEXT_MAP;
                 D_80152568 = 0x20;
             }
             break;
@@ -295,7 +295,7 @@ void Pause_Update(Object *obj) {
         case 3:
         case 4:
         default:
-            menu = (PauseMenu *)obj->unk_84;
+            menu = (PauseMenu *)obj->vars.raw.unk_84;
             if (gContPressed[0] & START_BUTTON) {
                 obj->priority = -1;
                 obj->draw = Obj_NoOp;
@@ -303,22 +303,22 @@ void Pause_Update(Object *obj) {
                 D_80152568 = 0x100;
             } else if (gContPressed[0] & A_BUTTON) {
                 Audio_PlaySfxAt(SFX_PAUSE, 0, 0.0f, NULL, 0);
-                menu->items[obj->unk_48].func(obj);
+                menu->items[obj->vars.raw.unk_48].func(obj);
             } else if (Obj_TickTimer(obj)) {
                 obj->timer = 0;
                 if ((gContPressed[0] & D_CBUTTONS) || gContStickY[0] < -30 || (gContPressed[0] & D_JPAD)) {
                     obj->timer = 18;
-                    obj->unk_48++;
+                    obj->vars.raw.unk_48++;
                 } else if ((gContPressed[0] & U_CBUTTONS) || gContStickY[0] > 30 || (gContPressed[0] & U_JPAD)) {
                     obj->timer = 18;
-                    obj->unk_48--;
+                    obj->vars.raw.unk_48--;
                 }
             }
-            if (obj->unk_48 < 0) {
-                obj->unk_48 = menu->count - 1;
+            if (obj->vars.raw.unk_48 < 0) {
+                obj->vars.raw.unk_48 = menu->count - 1;
             }
-            if (obj->unk_48 > menu->count - 1) {
-                obj->unk_48 = 0;
+            if (obj->vars.raw.unk_48 > menu->count - 1) {
+                obj->vars.raw.unk_48 = 0;
             }
             break;
     }
@@ -413,8 +413,8 @@ void Pause_OpenMap(Object *obj) {
     gPauseScreen = PAUSE_MAP;
     obj->priority = 13;
     obj->draw = Pause_DrawMap;
-    obj->unk_78 = -1;
-    obj->unk_7C = 1;
+    obj->vars.raw.unk_78 = -1;
+    obj->vars.raw.unk_7C = 1;
     obj->alpha = 0;
 }
 
@@ -434,7 +434,7 @@ void Inventory_FillPage(Object *obj) {
     for (i = 0; i < ITEM_COUNT; i++) {
         if (gItems[i].inInventory != 0 && gItems[i].count > 0) {
             owned++;
-            if (obj->unk_94 * 4 < owned) {
+            if (obj->vars.raw.unk_94 * 4 < owned) {
                 gInventoryPage[slot] = i;
                 slot++;
                 if (slot >= INV_SLOTS) {
@@ -501,11 +501,11 @@ void Pause_OpenInventory(Object *obj) {
         Tlut_SetAlphaAll(rsc_get_data(gIconTable[SLOT_TITLE + 1]));
     }
 #endif
-    obj->unk_90 = 0;
+    obj->vars.raw.unk_90 = 0;
     for (item = 0; item < ITEM_COUNT; item++) {
         if (gItems[item].inInventory != 0) {
             if (gItems[item].count > 0) {
-                obj->unk_90++;
+                obj->vars.raw.unk_90++;
             }
             Item_LoadIcon(gItems[item].icon, item);
         }
@@ -518,10 +518,10 @@ void Pause_OpenInventory(Object *obj) {
     gPauseScreen = PAUSE_INVENTORY;
     obj->priority = 13;
     obj->draw = Pause_DrawInventory;
-    obj->unk_78 = 0;
-    obj->unk_7C = 1;
+    obj->vars.raw.unk_78 = 0;
+    obj->vars.raw.unk_7C = 1;
     obj->alpha = 0;
-    obj->unk_94 = 0;
+    obj->vars.raw.unk_94 = 0;
     Inventory_FillPage(obj);
 }
 
@@ -648,14 +648,14 @@ void Pause_OpenStats(Object *obj) {
     gPauseScreen = PAUSE_STATS;
     obj->priority = 13;
     obj->draw = Pause_DrawStats;
-    obj->unk_78 = -1;
-    obj->unk_7C = 1;
+    obj->vars.raw.unk_78 = -1;
+    obj->vars.raw.unk_7C = 1;
     obj->alpha = 0;
 }
 
 /* Debug menu entry: goes to the area of the selected level-select entry. */
 void LevelSelect_Go(Object *obj) {
-    s32 area = ((PauseMenu *)obj->unk_84)->items[obj->unk_48].arg;
+    s32 area = ((PauseMenu *)obj->vars.raw.unk_84)->items[obj->vars.raw.unk_48].arg;
 
     D_800BDA30 = 1;
     Area_SelectPlayerType(area, -1);
@@ -670,8 +670,8 @@ void LevelSelect_Go(Object *obj) {
 void Pause_LevelSelect1(Object *obj) {
     obj->priority = 13;
     gPauseScreen = 2;
-    obj->unk_84 = (s32)&gLevelSelect1;
-    obj->unk_48 = 0;
+    obj->vars.raw.unk_84 = (s32)&gLevelSelect1;
+    obj->vars.raw.unk_48 = 0;
     obj->draw = PauseMenu_Draw;
 }
 
@@ -679,8 +679,8 @@ void Pause_LevelSelect1(Object *obj) {
 void Pause_LevelSelect2(Object *obj) {
     obj->priority = 13;
     gPauseScreen = 3;
-    obj->unk_84 = (s32)&gLevelSelect2;
-    obj->unk_48 = 0;
+    obj->vars.raw.unk_84 = (s32)&gLevelSelect2;
+    obj->vars.raw.unk_48 = 0;
     obj->draw = PauseMenu_Draw;
 }
 
@@ -688,14 +688,14 @@ void Pause_LevelSelect2(Object *obj) {
 void Pause_LevelSelect3(Object *obj) {
     obj->priority = 13;
     gPauseScreen = 4;
-    obj->unk_84 = (s32)&gLevelSelect3;
-    obj->unk_48 = 0;
+    obj->vars.raw.unk_84 = (s32)&gLevelSelect3;
+    obj->vars.raw.unk_48 = 0;
     obj->draw = PauseMenu_Draw;
 }
 
 /* Draws the debug menu obj->unk_84 with entry unk_48 highlighted. */
 void PauseMenu_Draw(Object *obj) {
-    PauseMenu *menu = (PauseMenu *)obj->unk_84;
+    PauseMenu *menu = (PauseMenu *)obj->vars.raw.unk_84;
     s32 i;
 
     Text_SetFont(0);
@@ -710,7 +710,7 @@ void PauseMenu_Draw(Object *obj) {
         Text_SetColor(0, 0, 0);
         Text_PutsCentered(menu->items[i].name);
         Text_SetPos(160, 35 + i * 10);
-        if (i == obj->unk_48) {
+        if (i == obj->vars.raw.unk_48) {
             Text_SetColor(0xFF, 0xFF, 0xFF);
         } else {
             Text_SetColor(0x77, 0x77, 0x77);
@@ -795,7 +795,7 @@ void Pause_DrawStats(Object *obj) {
         Text_SetPos(171, 163);
         Text_PutsCentered(buf);
     }
-    switch (obj->unk_7C) {
+    switch (obj->vars.raw.unk_7C) {
         case 0:
         case 1:
         case NEXT_STATS:
@@ -972,7 +972,7 @@ void Pause_DrawMap(Object *obj) {
             DrawImage(rsc_get_data(gIconTable[SLOT_MAP_MARKER]), x, y, 0, 0, 0, 0, color);
         }
     }
-    switch (obj->unk_7C) {
+    switch (obj->vars.raw.unk_7C) {
         case 0:
         case 1:
         case NEXT_MAP:
@@ -1099,10 +1099,10 @@ void Pause_DrawInventory(Object *obj) {
         } else if (gContHeld[0] & Z_TRIG) {
             DrawImageCI8(rsc_get_data(gIconTable[SLOT_TAB_Z]), rsc_get_data(gIconTable[SLOT_TAB_Z + 1]), 45, 7, 0, 0, 0, 64, 36, color);
         }
-        if (obj->unk_94 != 0) {
+        if (obj->vars.raw.unk_94 != 0) {
             DrawImageCI8(rsc_get_data(gIconTable[SLOT_ARROW_UP]), rsc_get_data(gIconTable[SLOT_ARROW_TLUT]), 152, 45, 0, 0, 0, 16, 16, color);
         }
-        if (obj->unk_90 > INV_SLOTS && obj->unk_94 * 4 + INV_SLOTS < obj->unk_90) {
+        if (obj->vars.raw.unk_90 > INV_SLOTS && obj->vars.raw.unk_94 * 4 + INV_SLOTS < obj->vars.raw.unk_90) {
             DrawImageCI8(rsc_get_data(gIconTable[SLOT_ARROW_DOWN]), rsc_get_data(gIconTable[SLOT_ARROW_TLUT]), 152, 180, 0, 0, 0, 16, 16, color);
         }
         for (i = 0; i < INV_SLOTS; i++) {
@@ -1110,24 +1110,24 @@ void Pause_DrawInventory(Object *obj) {
                 Inventory_SlotPos(i, &x, &y);
                 DrawImageCI8(rsc_get_data(gIconTable[gItems[gInventoryPage[i]].icon]),
                              rsc_get_data(gIconTable[gItems[gInventoryPage[i]].icon + 1]), x, y, 0, 0, 0, 32, 32, color);
-                if (i == obj->unk_78) {
+                if (i == obj->vars.raw.unk_78) {
                     Text_SetFont(0);
                     func_8001F28C(0, 0, 0, obj->alpha);
                     Text_SetPos(161, 209);
-                    Text_PutsCentered(gItems[gInventoryPage[obj->unk_78]].name);
+                    Text_PutsCentered(gItems[gInventoryPage[obj->vars.raw.unk_78]].name);
                     func_8001F28C(0, 255, 128, obj->alpha);
                     Text_SetPos(160, 208);
-                    Text_PutsCentered(gItems[gInventoryPage[obj->unk_78]].name);
+                    Text_PutsCentered(gItems[gInventoryPage[obj->vars.raw.unk_78]].name);
                 }
                 if (gDialogVars.currentItem == gInventoryPage[i]) {
                     Inventory_DrawCurrentMark(x + 2, y + 2, obj->alpha);
                 }
             }
         }
-        Inventory_SlotPos(obj->unk_78, &x, &y);
+        Inventory_SlotPos(obj->vars.raw.unk_78, &x, &y);
         Inventory_DrawCursor(x, y, obj->alpha);
     }
-    switch (obj->unk_7C) {
+    switch (obj->vars.raw.unk_7C) {
         case 0:
         case 1:
         case NEXT_INVENTORY:

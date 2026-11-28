@@ -19,33 +19,33 @@ void PushBlock_Update(Object *obj) {
     f32 velZ;
 
     Obj_SavePos(obj);
-    if (obj->unk_30 != 0 && obj->unk_60 > 0) {
-        obj->unk_60--;
+    if (obj->vars.raw.unk_30 != 0 && obj->vars.raw.unk_60 > 0) {
+        obj->vars.raw.unk_60--;
     }
-    if (obj->unk_60 == 1) {
+    if (obj->vars.raw.unk_60 == 1) {
         if (gPlayer->vid == 3 || gPlayer->vid == 4) {
             Audio_PlaySfxAt(0x82, 0, 4000.0f, gPlayer->worldPos, 0);
         }
-        obj->unk_60 = 0;
+        obj->vars.raw.unk_60 = 0;
         obj->floorY = obj->worldPos[1];
         if (gCurrentArea == 0x12 && (obj == gOlympusBlock1 || obj == gOlympusBlock2 || obj == gOlympusBlock3)) {
             /* Push straight along z, scaled down as the player's heading turns away from it. */
             heading = fabsf(gPlayer->rotY);
             if (heading <= 8192.0f) {
                 dir = 0;
-                obj->unk_9C = 0;
+                obj->vars.raw.unk_9C = 0;
             } else if (heading >= 24576.0f) {
                 dir = 1;
-                obj->unk_9C = 0x8000;
+                obj->vars.raw.unk_9C = 0x8000;
             } else {
                 dir = -1;
             }
         }
-        obj->vel[0] = MulSin(0x600, obj->unk_9C);
+        obj->vel[0] = MulSin(0x600, obj->vars.raw.unk_9C);
         if (fabsf(obj->vel[0]) < 16.0f) {
             obj->vel[0] = 0.0f;
         }
-        obj->vel[2] = MulCos(0x600, obj->unk_9C);
+        obj->vel[2] = MulCos(0x600, obj->vars.raw.unk_9C);
         if (fabsf(obj->vel[2]) < 16.0f) {
             obj->vel[2] = 0.0f;
         }
@@ -63,17 +63,17 @@ void PushBlock_Update(Object *obj) {
                 obj->vel[0] *= scale;
                 obj->vel[2] *= scale;
             }
-        } else if (gCurrentArea == 0x12 && obj->unk_94 == 0) {
+        } else if (gCurrentArea == 0x12 && obj->vars.raw.unk_94 == 0) {
             obj->accel[1] = 0.0f;
-            obj->unk_94 = 1;
+            obj->vars.raw.unk_94 = 1;
         } else {
             obj->accel[1] = -11500.0f;
         }
         if (obj->vel[0] != 0.0f || obj->vel[2] != 0.0f) {
             Audio_PlaySfxAt(guRandom() % 2 + 0x34, 0, 5000.0f, obj->worldPos, 0);
         }
-        obj->unk_30 = 0;
-        obj->unk_34 = 1;
+        obj->vars.raw.unk_30 = 0;
+        obj->vars.raw.unk_34 = 1;
         obj->accel[0] = -obj->vel[0];
         obj->accel[2] = -obj->vel[2];
     }
@@ -97,7 +97,7 @@ void PushBlock_Update(Object *obj) {
         gFloorY = obj->floorY;
         Obj_MoveAndLand(obj, 0);
         if (gCurrentArea == 0x12 && (obj == gOlympusBlock1 || obj == gOlympusBlock2 || obj == gOlympusBlock3) &&
-            obj->unk_98 < obj->worldPos[1]) {
+            obj->vars.raw.unk_98 < obj->worldPos[1]) {
             Obj_RestorePos(obj);
         }
         obj->floorY = gFloorY;
@@ -113,14 +113,14 @@ void PushBlock_Update(Object *obj) {
             obj->vel[1] = 0.0f;
             obj->vel[2] = 0.0f;
         }
-        if (gFloorObject != NULL && gFloorObject->unk_8C == -999) {
+        if (gFloorObject != NULL && gFloorObject->vars.raw.unk_8C == -999) {
             obj->update = Obj_NoOp;
             obj->draw = Obj_NoOp;
             obj->destroy(obj);
         }
-    } else if (obj->unk_34 != 0) {
+    } else if (obj->vars.raw.unk_34 != 0) {
         /* Came to rest: drop onto the floor. */
-        obj->unk_34 = 0;
+        obj->vars.raw.unk_34 = 0;
         obj->collision = 0;
         gFloorY = obj->floorY;
         Obj_MoveAndLand(obj, 0);

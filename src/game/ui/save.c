@@ -59,10 +59,10 @@
 #define SFX_DELETE_ASK 0x88
 
 /* The save-menu object: a state machine over the table at `states` (sSaveMenuStates). */
-#define state unk_30   /* index of the current state */
-#define states unk_34  /* state table */
-#define cursor unk_38  /* selected menu item */
-#define entered unk_3C /* set on entering a state */
+#define state vars.raw.unk_30   /* index of the current state */
+#define states vars.raw.unk_34  /* state table */
+#define cursor vars.raw.unk_38  /* selected menu item */
+#define entered vars.raw.unk_3C /* set on entering a state */
 #define STATE_TABLE(obj) ((void (**)(Object *))(obj)->states)
 
 #define MENU_BUTTONS (A_BUTTON | START_BUTTON)
@@ -512,7 +512,7 @@ void func_800288EC(Object *obj) {
 void SaveMenu_End(Object *obj) {
     if (obj->entered) {
         obj->entered = FALSE;
-        obj->unk_50 = 0;
+        obj->vars.raw.unk_50 = 0;
         obj->draw = Obj_NoOp;
         Game_Start();
     }
@@ -549,7 +549,7 @@ void Legal_State(Object *obj) {
     if (obj->timer == 0 || (obj->timer < 400 && (gContPressed[0] & MENU_BUTTONS))) {
 #endif
         Audio_PlaySfxAt(SFX_SELECT, 0, 0.0f, NULL, 0);
-        obj->unk_54 = 5000;
+        obj->vars.raw.unk_54 = 5000;
         SaveMenu_Step(obj, 1);
         Obj_DestroyType(1);
         gClearFramebuffer = TRUE;
@@ -582,7 +582,7 @@ void DevScreen_State(Object *obj) {
         }
     } else if (gFadeState == 5) {
         D_800B4C2C = FALSE;
-        obj->unk_54 = 5000;
+        obj->vars.raw.unk_54 = 5000;
         SaveMenu_Step(obj, 1);
         obj->draw = Obj_NoOp;
         Obj_DestroyType(1);
@@ -605,7 +605,7 @@ void SaveMenu_Create(void) {
     } else if (D_800B4C30 == 3) {
         D_800B4C30 = 0;
     }
-    obj->unk_7C = 0;
+    obj->vars.raw.unk_7C = 0;
     memset((char *)gMenuResIds, 0, sizeof(gMenuResIds));
 }
 
@@ -669,7 +669,7 @@ void Menu_MoveCursor(Object *obj, s32 count) {
         }
         Audio_PlaySfxAt(SFX_MOVE, 0, 0.0f, NULL, 0);
         obj->timer = 25;
-        obj->unk_4C.w = gTimeTicks;
+        obj->vars.raw.unk_4C.w = gTimeTicks;
     }
 }
 
