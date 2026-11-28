@@ -221,8 +221,22 @@ image lists `sAmbientKind4Frames..sLightningBoltImages+0x4` (inner labels noted 
 `spin`, `orbitAngle` fields named from the updaters; `unk_3E` (per-type roll/bounce/growth) and the
 ambient `unk_3C..unk_42` (per-mover scratch) stay unnamed.
 
-Particle generator object fields: `unk_2C` particle count, `unk_30..unk_50` per-type parameters
-(`unk_38`/`unk_3C` owner/target objects for types 2/7/8/10/12, `unk_4C` colour-channel mask or
-node pointer), `unk_54` lifetime countdown, `unk_60` frames before it is freed, `unk_64` creation
-frame, `unk_68` state, `unk_6C` pgen type, `unk_74` `Particle *`, `unk_78` `Vtx` buffer,
-`unk_80`/`unk_84` texture resources.
+## Object views (`include/types/vars_effect.h`)
+
+The object words 0x2C..0x9F of every effect type are named by a view in `ObjectVars`; the
+function table above still quotes the old `unk_XX` offsets. Evidence per word is in the comments
+of the header and in the phase-1 tables (creators, updates and draw callbacks of each type).
+
+| View | Objects (creator) |
+|---|---|
+| `sprite` | sprites of `Draw3DSpriteTex32x32x32Max` / `Sprite_Animate`: `Spark_Create`, `HitSpark_Create`, `Ripple_Create`, `WadeRipple_Show`, `Splash_Create` (`hitAnim` 0x90 is the same word as in `pgen`: `gHitEffect` is either) |
+| `fire` | `Fire_Create` (sprite words plus the `Fire_Contact` damage zone) |
+| `animTex` | models of `Obj_DrawModelAnimTex` (`func_80083B1C`); its per-type views repeat its names: `beam` (`LightningBolt_Create`, `IceBeam_Create`), `spellGlow`, `fireSpellRing`, `shockwave` (`Shockwave_Create`, `CyclopsShockwave_Create`), `fireSpell` |
+| `spell` | `LightningSpell_Create`, `IceSpell_Create` (`ready` set by `Obj_FollowPlayerNode`) |
+| `iceBlock`, `weather`, `ambient` | `IceBlock_Create`, `Weather_Create`, `Ambient_Create` |
+| `texTurn` | `func_8007CE1C` layers |
+| `disc` | `func_80081F48` (drawn by `Obj_DrawDisc`) |
+| `pgen` | `ParticleGen_Create`: words 0x38..0x50 are the union `cfg` with one member per updater (`rise`, `bounce`, `ring`, `smoke`, `dust`, `sparks`, `ownerBurst`, `shots`, `burst`) and `args` for the create call; 0x34 is `spawn.interval`, or `spawn.dustCount` for type 3 |
+
+Enemies hit by a spell use the shared `actor` view (`spellStun`, `hold`). `HitEffect_Create`
+still reads a type 0x20 object's 0x30 through `vars.raw` (throwable kind, toolkit's type).

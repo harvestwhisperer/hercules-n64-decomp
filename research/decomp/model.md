@@ -189,3 +189,10 @@ Line for `docs/version_diffs.md`: none (no differences).
   at the rot-mat index `*obj->unk_AC`), and the animation setters `ModelActor_AnimSetFraction`,
   `ModelActor_AnimSetRange`, `ModelActor_StartAnim`, `ModelActor_RewindAnim`,
   `ModelActor_SwitchAnim`, `ModelActor_SwitchAnimBlend`, `ModelActor_SetAnimAt`.
+
+## Object views
+
+`ModelActor_Draw` reads `vars.actor.flashStep` (0x30) and `vars.actor.fadeDist` (0x64),
+`ModelActor_SetAnim` / `ModelActor_SwitchAnim` `vars.actor.animBase` (0x88) (`types/vars_actor.h`).
+Still on `vars.raw`: the scribe's 0x78 and Ares's 0x9C in `ModelActor_Draw`, and the type 0x20
+words 0x30/0x34/0x88 in `Obj_DrawAttached` (other groups' types).

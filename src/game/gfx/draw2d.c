@@ -743,9 +743,9 @@ s32 DrawImage(RscImage *image, s32 x, s32 y, s32 z, s32 firstRow, s32 rows, s32 
 
 /* Draws a sprite object as a double-sided textured quad of its image's size (CI4 with a 16-color
  * TLUT, RGBA16 or RGBA32; at most 32x32 for TMEM), turned by the object's angles: color
- * (unk_2C, unk_30, unk_34), alpha unk_38 or alpha when below 255, origin at the bottom edge when
- * unk_5C is set, culled beyond unk_58 on any view axis. A scale x of -99 scales the sprite with
- * the camera distance divided by |unk_3C|. */
+ * (SpriteVars r, g, b), alpha a or alpha when below 255, origin at the bottom edge when
+ * bottomOrigin is set, culled beyond cullRange on any view axis. A scale x of -99 scales the
+ * sprite with the camera distance divided by |frame|. */
 void Draw3DSpriteTex32x32x32Max(Object *obj) {
     f32 rotA[3][3];
     f32 rotB[3][3];
@@ -772,28 +772,28 @@ void Draw3DSpriteTex32x32x32Max(Object *obj) {
         DebugPrintf("Draw3DSpriteTex32x32x32Max() no more vtxs. Used:(%d)\n", gDynVtxTop - gDynVtxFrameBase);
         return;
     }
-    if (obj->alpha <= 0 || obj->vars.raw.unk_38 <= 0 || obj->image == 0) {
+    if (obj->alpha <= 0 || obj->vars.sprite.a <= 0 || obj->image == 0) {
         return;
     }
     rel[0] = obj->worldPos[0] - gCamera->worldPos[0];
     rel[1] = obj->worldPos[1] - gCamera->worldPos[1];
     rel[2] = obj->worldPos[2] - gCamera->worldPos[2];
     Mtx3_MulVec(view, gViewRot, rel);
-    if (obj->vars.raw.unk_58 > 0) {
-        if (fabsf(view[0]) > obj->vars.raw.unk_58) {
+    if (obj->vars.sprite.cullRange > 0) {
+        if (fabsf(view[0]) > obj->vars.sprite.cullRange) {
             return;
         }
-        if (fabsf(view[1]) > obj->vars.raw.unk_58) {
+        if (fabsf(view[1]) > obj->vars.sprite.cullRange) {
             return;
         }
-        if (fabsf(view[2]) > obj->vars.raw.unk_58) {
+        if (fabsf(view[2]) > obj->vars.sprite.cullRange) {
             return;
         }
     }
-    a = obj->vars.raw.unk_38;
-    r = obj->vars.raw.unk_2C;
-    g = obj->vars.raw.unk_30;
-    b = obj->vars.raw.unk_34;
+    a = obj->vars.sprite.a;
+    r = obj->vars.sprite.r;
+    g = obj->vars.sprite.g;
+    b = obj->vars.sprite.b;
     Obj_SetDrawState(obj);
     if (obj->alpha < 255) {
         a = obj->alpha;
@@ -829,7 +829,7 @@ void Draw3DSpriteTex32x32x32Max(Object *obj) {
     }
     if (obj->scale[0] == -99.0f) {
         dist = Vec3_Distance(gCamera->worldPos, obj->worldPos);
-        dist /= fabsf(obj->vars.raw.unk_3C);
+        dist /= fabsf(obj->vars.sprite.frame);
         scale[0] = scale[1] = scale[2] = dist;
     } else {
         scale[0] = obj->scale[0];
@@ -840,9 +840,9 @@ void Draw3DSpriteTex32x32x32Max(Object *obj) {
     Mtx3_RotateY(rotB, rotA, (u16)obj->rotY * 3.1415927f / 32768.0f);
     Mtx3_RotateX(rotA, rotB, (u16)obj->rotX * 3.1415927f / 32768.0f);
     Mtx3_RotateZ(rotB, rotA, (u16)obj->rotZ * 3.1415927f / 32768.0f);
-    RotMat_Load(view, rotB, obj->vars.raw.unk_60, scale);
+    RotMat_Load(view, rotB, obj->vars.sprite.worldAligned, scale);
     z = 0;
-    if (obj->vars.raw.unk_5C != 0) {
+    if (obj->vars.sprite.bottomOrigin != 0) {
         top = height;
         bottom = 0;
     } else {
