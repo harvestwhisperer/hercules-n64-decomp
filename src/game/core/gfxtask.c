@@ -9,7 +9,7 @@
 #define GFX_DONE_MSG 4
 
 extern GfxUcode gGfxUcodes[]; /* microcodes: [0] = F3DEX2 fifo */
-extern s32 D_800B8148;            /* toggled at every frame buffer swap */
+extern s32 sSwapParity;            /* toggled at every frame buffer swap */
 extern s32 D_800B814C;
 extern u64 gDramStack[SP_DRAM_STACK_SIZE64]; /* RSP DRAM stack */
 extern u64 gYieldBuffer[OS_YIELD_DATA_SIZE / 8]; /* RSP yield buffer */
@@ -101,7 +101,7 @@ void Gfx_SendTask(ScTask *task, Gfx *dl, s32 size, s32 ucode, s32 flags) {
     task->framebuffer = gFramebuffers[gFramebufferIndex];
     osSendMesg(gGfxTaskQ, task, OS_MESG_BLOCK);
     if (flags & SC_SWAPBUFFER) {
-        D_800B8148 ^= 1;
+        sSwapParity ^= 1;
         gFramebufferIndex ^= 1;
     }
     sGfxTaskCount = (sGfxTaskCount + 1) & 7;

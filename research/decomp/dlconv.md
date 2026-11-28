@@ -22,7 +22,7 @@ The flag of every triangle is its first vertex, the same convention as `Model_Co
 (`gSP1Triangle(dl++, a, b, c, a)`).
 
 **No callers in any version.** No `jal` to any of the five functions, no `%hi/%lo` reference, and
-no word in any of the four ROMs equals one of their addresses (or `D_800A86F8`), so this is dead code
+no word in any of the four ROMs equals one of their addresses (or `sDlConvLightColors`), so this is dead code
 that was linked in. Its only external links are two resource helpers that are themselves used only
 from here: `TexList_GetData(i)` (`rsc_get_data(gTexList[i][0])`, the texture) and
 `TexList_GetRenderClass(i)` (`gTexList[i][1] & 7`, the texture's render class); `gTexList` holds a
@@ -34,7 +34,7 @@ Per function:
 
 - `DlConv_LightColor(cmd, vtx, dl)`: alpha 0x80, triangle pairing, `0x7012 i` = `gDPPipeSync`,
   lights 3 and 2 black (`gSPLightColor`, `G_MW_LIGHTCOL` offsets 0x30/0x34/0x18/0x1C), light 1 =
-  `D_800A86F8[i & 3]` packed as `r << 24 | g << 16 | b << 8`.
+  `sDlConvLightColors[i & 3]` packed as `r << 24 | g << 16 | b << 8`.
 - `DlConv_TexRGBA32(cmd, vtx, dl, texBase)`: alpha 0xA0, no pairing, `0x7012 i` = `gDPPipeSync` +
   `gDPLoadTextureBlock(TexList_GetData(i + texBase), RGBA, 32b, 32, 32, wrap, masks 5/5)`.
 - `DlConv_TexRGBA16(cmd, vtx, dl, texBase)`: alpha 0x80, pairing, `0x7012 i` = the same load with
@@ -60,10 +60,10 @@ argument that equals the flag).
   ROM (`0x1890..0x1A20`, identical after relocation).
 - `.data` (`0x800A86F0..0x800A8790`, kept as the generated piece):
   - `D_800A86F0`: `{0xFF, 0xFFFFFFFF}`, unreferenced.
-  - `D_800A86F8`: `s32[4][3]` light colors, all four entries `{200, 0, 0}` (red). Declared
-    `extern s32 D_800A86F8[4][3]` in the `.c`; the split labels `D_800A86F8+0x4` and `D_800A86F8+0x8` are
+  - `sDlConvLightColors`: `s32[4][3]` light colors, all four entries `{200, 0, 0}` (red). Declared
+    `extern s32 sDlConvLightColors[4][3]` in the `.c`; the split labels `sDlConvLightColors+0x4` and `sDlConvLightColors+0x8` are
     its elements `[0][1]` and `[0][2]` and are no longer referenced.
-  - `0x800A8728..0x800A8790` (inside the `D_800A86F8+0x8` label today): unreferenced words, among them
+  - `0x800A8728..0x800A8790` (inside the `sDlConvLightColors+0x8` label today): unreferenced words, among them
     `gsDPSetCombineMode(G_CC_SHADE, G_CC_SHADE)` and `gsDPSetRenderMode(G_RM_AA_ZB_XLU_SURF, ...)`
     pairs and `0x00220005`. Whether they belong to this object or to `src/game/gfx/renderstate` (whose
     data starts at `0x800A8790` with 8 unreferenced zero bytes) is not settled.
@@ -87,8 +87,8 @@ display list") and differ only in the `0x7012` command.
 
 ## Proposed atlas changes
 
-- `D_800A86F8`: size `0x30`, type `s32[4][3]` (light 1 colors, scope static).
-- `D_800A86F8+0x4`, `D_800A86F8+0x8`: delete (elements of `D_800A86F8`); add a label at `0x800A8728`
+- `sDlConvLightColors`: size `0x30`, type `s32[4][3]` (light 1 colors, scope static).
+- `sDlConvLightColors+0x4`, `sDlConvLightColors+0x8`: delete (elements of `sDlConvLightColors`); add a label at `0x800A8728`
   (size `0x68`) for the unreferenced rest of the object's `.data`, or move it to
   `src/game/gfx/renderstate` if that object turns out to own it.
 - `TexList_GetData`, `TexList_GetRenderClass` (`src/game/core/resource`): their only callers are these unused
@@ -119,7 +119,7 @@ display list") and differ only in the `0x7012` command.
 ## Identification pass
 
 - TU named `dlconv` from behaviour (no string, caller or sibling evidence for these dead converters).
-- `D_800A86F8` keeps no `size`: a 0x30 size makes splat's PAL auto label `D_800A8D48` collide
+- `sDlConvLightColors` keeps no `size`: a 0x30 size makes splat's PAL auto label `D_800A8D48` collide
   with the us-named `D_800A8D48` of `src/game/core/main`.
 
 ## Naming pass (remaining placeholders)
@@ -129,7 +129,7 @@ thing that tells them apart, the handling of command `0x7012`. All tentative: no
 other project names them.
 
 - `DlConv_LightColor`: `0x7012 i` = `gDPPipeSync`, lights 3 and 2 black, light 1 =
-  `D_800A86F8[i & 3]`; vertex alpha 0x80; pairs triangles. No callers.
+  `sDlConvLightColors[i & 3]`; vertex alpha 0x80; pairs triangles. No callers.
 - `DlConv_TexRGBA32`: `0x7012 i` = 32x32 RGBA32 load of `TexList_GetData(i + texBase)`;
   vertex alpha 0xA0; no pairing. No callers.
 - `DlConv_TexRGBA16`: `0x7012 i` = 32x32 RGBA16 load of `(i & 0x3F) + texBase`;

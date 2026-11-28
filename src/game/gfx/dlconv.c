@@ -3,12 +3,12 @@
 #include "src/game/core/resource.h"
 
 /* Light 1 colors (r, g, b) selected by command 0x7012 in DlConv_LightColor. */
-extern s32 D_800A86F8[4][3];
+extern s32 sDlConvLightColors[4][3];
 
 /*
  * Converts the command stream `cmd` (u16 opcodes 0x7000 + n with operands) into an F3DEX2
  * display list at `dl`, loading vertices from `vtx` in order (alpha forced to 0x80). Two
- * consecutive triangles become one G_TRI2. Command 0x7012 sets light 1 to color `D_800A86F8[i & 3]`
+ * consecutive triangles become one G_TRI2. Command 0x7012 sets light 1 to color `sDlConvLightColors[i & 3]`
  * and lights 2 and 3 to black. Returns the end of the display list.
  */
 Gfx *DlConv_LightColor(s16 *cmd, Vtx *vtx, Gfx *dl) {
@@ -58,9 +58,9 @@ Gfx *DlConv_LightColor(s16 *cmd, Vtx *vtx, Gfx *dl) {
                 gDPPipeSync(dl++);
                 gSPLightColor(dl++, LIGHT_3, 0);
                 gSPLightColor(dl++, LIGHT_2, 0);
-                red = D_800A86F8[idx][0];
-                green = D_800A86F8[idx][1];
-                blue = D_800A86F8[idx][2];
+                red = sDlConvLightColors[idx][0];
+                green = sDlConvLightColors[idx][1];
+                blue = sDlConvLightColors[idx][2];
                 color = (blue << 8) | (green << 16) | (red << 24);
                 gSPLightColor(dl++, LIGHT_1, color);
                 break;

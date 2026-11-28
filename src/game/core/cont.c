@@ -150,15 +150,15 @@ u8 Cont_Read(s32 port) {
     if (sContConnected & 1) {
         u32 *prev;
 
-        buttons = sContPads[0].button;
-        prev = &sContPrevButtons[0];
-        gContHeld[0] = buttons;
-        gContStickX[0] = sContPads[0].stick_x;
-        gContStickY[0] = sContPads[0].stick_y;
-        gContPressed[0] = (buttons ^ *prev) & buttons;
+        buttons = sContPads[CONTROLLER_1].button;
+        prev = &sContPrevButtons[CONTROLLER_1];
+        gContHeld[CONTROLLER_1] = buttons;
+        gContStickX[CONTROLLER_1] = sContPads[CONTROLLER_1].stick_x;
+        gContStickY[CONTROLLER_1] = sContPads[CONTROLLER_1].stick_y;
+        gContPressed[CONTROLLER_1] = (buttons ^ *prev) & buttons;
         *prev = buttons;
     }
-    if (gContPressed[0] & Z_TRIG) {
+    if (gContPressed[CONTROLLER_1] & Z_TRIG) {
         gZLatch = TRUE;
     }
     return sContConnected;
@@ -179,7 +179,7 @@ void Cont_Init(void) {
 
 /* Identifies the pak in port 0: 0 none, 1 Controller Pak, 2 rumble pak, 3 damaged pak. */
 s32 Pak_Identify(void) {
-    s32 port = 0;
+    s32 port = CONTROLLER_1;
     s32 result = 0;
     s32 ret;
 
@@ -308,7 +308,7 @@ void Pak_Unlock(void) {
     sPakLockHeld = FALSE;
 }
 
-static const char D_800014C0[] = "";
+static const char sPakExtName[] = "";
 
 /* Writes slot `slot` (`size` bytes) of the file `name` on the Controller Pak of port 0,
  * creating it with room for three slots; returns the bytes written, 0 on failure. */
@@ -320,21 +320,21 @@ s32 Pak_WriteFile(char *name, void *buf, s32 size, s32 slot) {
 
     Pak_Lock();
     Pak_Scan(TRUE);
-    ret = osPfsFindFile(&gPfs[0], PAK_COMPANY_CODE, PAK_GAME_CODE, (u8 *)Pak_EncodeName(name), (u8 *)D_800014C0,
+    ret = osPfsFindFile(&gPfs[CONTROLLER_1], PAK_COMPANY_CODE, PAK_GAME_CODE, (u8 *)Pak_EncodeName(name), (u8 *)sPakExtName,
                         &fileNo);
     slot *= size;
     if (ret == PFS_ERR_INVALID) {
-        if (osPfsAllocateFile(&gPfs[0], PAK_COMPANY_CODE, PAK_GAME_CODE, (u8 *)Pak_EncodeName(name),
-                              (u8 *)D_800014C0, size * 3, &fileNo) == PFS_ERR_EXIST) {
+        if (osPfsAllocateFile(&gPfs[CONTROLLER_1], PAK_COMPANY_CODE, PAK_GAME_CODE, (u8 *)Pak_EncodeName(name),
+                              (u8 *)sPakExtName, size * 3, &fileNo) == PFS_ERR_EXIST) {
             fatal_error("file exists");
         }
-        if (osPfsFindFile(&gPfs[0], PAK_COMPANY_CODE, PAK_GAME_CODE, (u8 *)Pak_EncodeName(name), (u8 *)D_800014C0,
+        if (osPfsFindFile(&gPfs[CONTROLLER_1], PAK_COMPANY_CODE, PAK_GAME_CODE, (u8 *)Pak_EncodeName(name), (u8 *)sPakExtName,
                           &fileNo) == PFS_ERR_INVALID) {
             Pak_Unlock();
             return 0;
         }
     }
-    ret = osPfsReadWriteFile(&gPfs[0], fileNo, PFS_WRITE, slot, size, buf);
+    ret = osPfsReadWriteFile(&gPfs[CONTROLLER_1], fileNo, PFS_WRITE, slot, size, buf);
     Pak_Unlock();
     return ret == 0 ? size : 0;
 }
@@ -346,12 +346,12 @@ INCLUDE_ASM("src/game/core/cont", Pak_WriteFile);
 s32 Pak_DeleteNote(s32 fileNo) {
     Pak_Lock();
     Pak_DecodeName((u8 *)gPakNotes[fileNo].game_name, 16);
-    if (osPfsDeleteFile(&gPfs[0], gPakNotes[fileNo].company_code, gPakNotes[fileNo].game_code,
+    if (osPfsDeleteFile(&gPfs[CONTROLLER_1], gPakNotes[fileNo].company_code, gPakNotes[fileNo].game_code,
                         (u8 *)gPakNotes[fileNo].game_name, (u8 *)gPakNotes[fileNo].ext_name) != 0) {
         return FALSE;
     }
     gPakNotes[fileNo].game_name[0] = 15;
-    gPakNoteErr[fileNo] = osPfsFileState(&gPfs[0], fileNo, &gPakNotes[fileNo]);
+    gPakNoteErr[fileNo] = osPfsFileState(&gPfs[CONTROLLER_1], fileNo, &gPakNotes[fileNo]);
     Pak_Unlock();
     return TRUE;
 }
@@ -363,14 +363,14 @@ s32 Pak_ReadFile(char *name, void *buf, s32 size) {
     s32 ret;
 
     Pak_Lock();
-    ret = osPfsFindFile(&gPfs[0], PAK_COMPANY_CODE, PAK_GAME_CODE, (u8 *)Pak_EncodeName(name), (u8 *)D_800014C0,
+    ret = osPfsFindFile(&gPfs[CONTROLLER_1], PAK_COMPANY_CODE, PAK_GAME_CODE, (u8 *)Pak_EncodeName(name), (u8 *)sPakExtName,
                         &fileNo);
     if (ret == PFS_ERR_INVALID) {
         Pak_Unlock();
         return 0;
     }
     memset((char *)buf, '*', size);
-    ret = osPfsReadWriteFile(&gPfs[0], fileNo, PFS_READ, 0, size, buf);
+    ret = osPfsReadWriteFile(&gPfs[CONTROLLER_1], fileNo, PFS_READ, 0, size, buf);
     Pak_Unlock();
     return ret == 0 ? size : 0;
 }
@@ -381,7 +381,7 @@ s32 Pak_FindSaveFile(void) {
     s32 ret;
 
     Pak_Lock();
-    ret = osPfsFindFile(&gPfs[0], PAK_COMPANY_CODE, PAK_GAME_CODE, (u8 *)Pak_EncodeName("HERCULES"), (u8 *)D_800014C0,
+    ret = osPfsFindFile(&gPfs[CONTROLLER_1], PAK_COMPANY_CODE, PAK_GAME_CODE, (u8 *)Pak_EncodeName("HERCULES"), (u8 *)sPakExtName,
                         &fileNo);
     if (ret == PFS_ERR_NEW_PACK) {
         sPakChanged = TRUE;
@@ -413,7 +413,7 @@ s32 Pak_Scan(s32 init) {
     osPfsIsPlug(&gSiMesgQueue, &sPakPlugged);
     if (init) {
         gPakReady = FALSE;
-        ret = osPfsInitPak(&gSiMesgQueue, &gPfs[0], 0);
+        ret = osPfsInitPak(&gSiMesgQueue, &gPfs[CONTROLLER_1], CONTROLLER_1);
         if (ret == PFS_ERR_ID_FATAL || ret == PFS_ERR_DEVICE) {
             if (ret == PFS_ERR_ID_FATAL) {
                 gPakDamaged = TRUE;
@@ -426,16 +426,16 @@ s32 Pak_Scan(s32 init) {
         gPakDamaged = FALSE;
         gPakReady = TRUE;
     }
-    ret = osPfsNumFiles(&gPfs[0], &maxFiles, &sPakFilesUsed);
+    ret = osPfsNumFiles(&gPfs[CONTROLLER_1], &maxFiles, &sPakFilesUsed);
     if (ret != 0) {
         if (ret == PFS_ERR_NEW_PACK) {
             return FALSE;
         }
     }
     for (i = 0; i < 16; i++) {
-        gPakNoteErr[i] = osPfsFileState(&gPfs[0], i, &gPakNotes[i]);
+        gPakNoteErr[i] = osPfsFileState(&gPfs[CONTROLLER_1], i, &gPakNotes[i]);
     }
-    ret = osPfsFreeBlocks(&gPfs[0], &gPakFreeBytes);
+    ret = osPfsFreeBlocks(&gPfs[CONTROLLER_1], &gPakFreeBytes);
     result = TRUE;
     if (ret != 0) {
         result = ret != PFS_ERR_NEW_PACK;
@@ -495,7 +495,7 @@ s32 Pak_GetFreeBytes(void) {
     s32 freeBytes = 0;
 
     SiLock_Take();
-    osPfsFreeBlocks(&gPfs[0], &freeBytes);
+    osPfsFreeBlocks(&gPfs[CONTROLLER_1], &freeBytes);
     SiLock_Release();
     return freeBytes;
 }
@@ -504,11 +504,11 @@ s32 Pak_GetFreeBytes(void) {
 s32 Mempak_CheckPak(void) {
     s32 result;
 
-    Pak_PollPlugged(0);
-    Rumble_Probe(0);
-    if (Rumble_IsPresent(0)) {
+    Pak_PollPlugged(CONTROLLER_1);
+    Rumble_Probe(CONTROLLER_1);
+    if (Rumble_IsPresent(CONTROLLER_1)) {
         result = 4;
-    } else if (Pak_IsPlugged(0)) {
+    } else if (Pak_IsPlugged(CONTROLLER_1)) {
         result = 5;
     } else {
         result = 2;
@@ -538,10 +538,10 @@ s32 Mempak_CheckSave(void) {
     s32 result = 0;
     s32 ok;
 
-    if (Rumble_Probe(0)) {
+    if (Rumble_Probe(CONTROLLER_1)) {
         gPakDamaged = FALSE;
         result = 4;
-    } else if (!Pak_PollPlugged(0)) {
+    } else if (!Pak_PollPlugged(CONTROLLER_1)) {
         gPakDamaged = FALSE;
         result = 2;
     } else if (gPakDamaged) {
@@ -575,7 +575,7 @@ s32 Mempak_CheckSave(void) {
 s32 Mempak_CheckRumble(void) {
     s32 result;
 
-    if (Rumble_Probe(0)) {
+    if (Rumble_Probe(CONTROLLER_1)) {
         sPakRepairTried = FALSE;
         result = 14;
     } else {
@@ -588,11 +588,11 @@ s32 Mempak_CheckRumble(void) {
 s32 Mempak_Repair(void) {
     s32 ok;
 
-    if (Pak_Repair(0)) {
+    if (Pak_Repair(CONTROLLER_1)) {
         Pak_Lock();
         Pak_Scan(TRUE);
         Pak_Unlock();
-        Pak_ClearPlugged(0);
+        Pak_ClearPlugged(CONTROLLER_1);
         sPakRepairTried = TRUE;
         return 10;
     }
@@ -622,7 +622,7 @@ s32 Mempak_ClearFlags(void) {
 
 /* Mempak command 20 ("KillPak"): forgets the pak in port 0. */
 s32 Mempak_KillPak(s32 cmd) {
-    Pak_ClearPlugged(0);
+    Pak_ClearPlugged(CONTROLLER_1);
     if (cmd != 20) {
         fatal_error("Bad KillPak command:%d\n", cmd);
     }

@@ -11,10 +11,10 @@
 /* Collision data of each model slot (src/game/core/resource). */
 
 extern Object *gLastFloorObject; /* floor object found by Obj_MoveAndLand */
-extern Object *D_800BDA10; /* wall object drawn by Obj_DrawModelScroll touched in Obj_CollideWalls */
+extern Object *gScrollWallObject; /* wall object drawn by Obj_DrawModelScroll touched in Obj_CollideWalls */
 extern Object *gSegmentHitObject; /* object hit by Collision_SegmentBlocked */
 extern Vec3f sSegmentHit;   /* point hit by Collision_SegmentBlocked */
-extern f32 D_80146038;     /* player radius matching Obj_CollideWalls's radiusSq (written only) */
+extern f32 sPlayerWallRadius;     /* player radius matching Obj_CollideWalls's radiusSq (written only) */
 
 /* Swaps two floats. */
 void SwapF32(f32 *a, f32 *b) {
@@ -130,8 +130,8 @@ s32 Obj_MoveAndLand(Object *obj, s32 fallOnly) {
     gLastFloorObject = NULL;
     gWallObject = NULL;
     gFloorObject = NULL;
-    D_800BDCE0 = NULL;
-    D_800BDA10 = NULL;
+    gSurfaceObject = NULL;
+    gScrollWallObject = NULL;
     radiusSq = 101.0f * 101.0f;
     isPlayer = obj == gPlayer;
 
@@ -143,13 +143,13 @@ s32 Obj_MoveAndLand(Object *obj, s32 fallOnly) {
         if (isPlayer) {
             wallMode = 1;
             if (obj->vid == 5) {
-                D_80146038 = 151.0f;
+                sPlayerWallRadius = 151.0f;
                 radiusSq = 151.0f * 151.0f;
             } else {
                 radiusSq = 101.0f * 101.0f;
-                D_80146038 = 101.0f;
+                sPlayerWallRadius = 101.0f;
                 if (obj->radius > 101.0f) {
-                    D_80146038 = 201.0f;
+                    sPlayerWallRadius = 201.0f;
                     radiusSq = 201.0f * 201.0f;
                 }
             }
@@ -244,7 +244,7 @@ s32 Obj_MoveAndLand(Object *obj, s32 fallOnly) {
         if (e0 >= 0.0f && d0 >= 0.0f && d1 >= 0.0f) {
             if (other->collision == -1 && hit.y >= obj->worldPos[1]) {
                 obj->unk_134 = hit.y;
-                D_800BDCE0 = other;
+                gSurfaceObject = other;
             } else {
                 take = FALSE;
                 if (isPlayer) {
@@ -528,16 +528,16 @@ s32 Obj_PushOutOfBox(Object *obj, Object *other) {
     Vec3_Add(&vel->x, &tmp.x, &vel->x)
 
 /* Wall hit (n is the wall normal negated). An collision == -1 wall drawn by Obj_DrawModelScroll is only
- * recorded in D_800BDA10, and object type 0x4A passes the other collision == -1 walls; otherwise
+ * recorded in gScrollWallObject, and an OBJ_TYPE_ARROW object passes the other collision == -1 walls; otherwise
  * slides vel along the wall and pushes it out to the radius less 10 (an collision == -1 obj is
  * moved onto the wall plane instead), and records the wall. */
 #define HIT_WALL()                                                                    \
     if (other->collision == -1) {                                                        \
         if (other->draw == (void *)Obj_DrawModelScroll) {                                 \
-            D_800BDA10 = other;                                                       \
+            gScrollWallObject = other;                                                       \
             continue;                                                                 \
         }                                                                             \
-        if (obj->type == 0x4A) {                                                      \
+        if (obj->type == OBJ_TYPE_ARROW) {                                                      \
             continue;                                                                 \
         }                                                                             \
     }                                                                                 \
@@ -552,7 +552,7 @@ s32 Obj_PushOutOfBox(Object *obj, Object *other) {
             tmp.y = 0.0f;                                                             \
         }                                                                             \
         Vec3_Add(&vel->x, &tmp.x, &vel->x);                                           \
-        if (obj == gPlayer || obj->type == 0x4A) {                                 \
+        if (obj == gPlayer || obj->type == OBJ_TYPE_ARROW) {                                 \
             Vec3_Scale(&tmp.x, &n.x, (obj->radius - 10.0f - dist) * -0.2f);          \
         } else {                                                                      \
             Vec3_Scale(&tmp.x, &n.x, (obj->radius - 10.0f - dist) * -0.4f);          \

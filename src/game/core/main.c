@@ -30,8 +30,8 @@
 #define FRAMEBUFFER1 0x80225800
 #define ZBUFFER      0x801DA800
 
-/* Areas 0x18..0x2B and 0x37..0x3B: these fade with type 7 (others with type 2). */
-#define AREA_IN_RANGES(a) (IN_RANGE(a, 0x18, 0x2C) || IN_RANGE(a, 0x37, 0x3C))
+/* The rooms (AREA_ROOM1..AREA_ROOM20, AREA_ROOM21..AREA_ROOM25): these fade with type 7 (others with type 2). */
+#define AREA_IN_RANGES(a) (IN_RANGE(a, AREA_ROOM1, AREA_ROOM20 + 1) || IN_RANGE(a, AREA_ROOM21, AREA_ROOM25 + 1))
 
 /* Threads */
 extern OSThread sIdleThread;     /* idle thread */
@@ -73,7 +73,7 @@ extern OSMesg sDmaMesgBuf[1];
 extern u32 D_800F1DB8;
 extern ScTask sGfxTasks[2];    /* graphics tasks, by framebuffer */
 extern ViewMatrices *sCurViewMatrices;
-extern void *D_800F1E80;        /* base of segment 1 */
+extern void *sSegment1Base;        /* base of segment 1 */
 extern s32 sFrameDoneMs;          /* ms: frame finished */
 extern s32 sPrevSendMs;          /* ms: previous frame sent */
 extern s32 sSendMs;          /* ms: frame sent */
@@ -90,27 +90,27 @@ extern u32 D_800F1EC8;
 extern s32 sLastShakeAmplitude;          /* screen shake amplitude of the last shake */
 
 /* Globals of other objects (owner unknown) */
-extern s32 D_800BCC78;
-extern s32 D_800BCCB0;          /* near plane */
+extern s32 gDialogPaused;
+extern s32 gNearPlane;          /* near plane */
 extern f32 gReflectAt[3];       /* reflection look-at point */
 extern f32 gReflectUp[3];       /* reflection up vector */
-extern s32 D_800BD2E0;
+extern s32 gSavedCameraRecenterBlocked;
 extern f32 gReflectEye[3];       /* reflection eye */
-extern s32 D_800BDA14;
+extern s32 gSavedCameraAutoTurn;
 extern s32 gMusicFadeStep;          /* music fade active */
-extern s32 D_800BDA8C;
+extern s32 gSavedCameraSnap;
 extern Object gSavedCamera;
-extern s32 D_800BDCD8;
+extern s32 gSavedCameraBlockedFrames;
 extern s32 D_800BDD4C;
-extern f32 D_800BDDB8[3];
-extern s32 D_800BDDCC, D_800BDDD4, D_800BDDD8, D_800BDDDC;
-extern s32 D_800BDE9C;          /* use the reflection look-at */
-extern s32 D_800C7EB4;
+extern f32 gSavedCameraHoldPos[3];
+extern s32 gSavedCameraDist0, gSavedCameraDist1, gSavedCameraDist2, gSavedCameraDist3;
+extern s32 gUseReflectLookAt;          /* use the reflection look-at */
+extern s32 gSavedStickIdleFrames;
 extern s32 gSfxFadeStep;          /* effects fade active */
-extern s32 D_800C8170;
+extern s32 gAimPitch;
 extern s32 gFarPlane;          /* far plane */
 extern s32 gSaveSlot;          /* checkpoint to restore */
-extern s32 D_800C8194;
+extern s32 gSavedCameraHold;
 extern SaveSlot gSaveFile[];
 extern u8 main_BSS_END[];
 
@@ -228,7 +228,7 @@ INCLUDE_ASM("src/game/core/main", mainproc);
 #else
 /* Main thread: initializes the game, then runs frames; restarts when sRestartRequested is set. */
 void mainproc(void *arg) {
-    SetAllocTag(0x10);
+    SetAllocTag(16);
     gFramebuffers[0] = (u16 *)FRAMEBUFFER0;
     gFramebuffers[1] = (u16 *)FRAMEBUFFER1;
     osCreateMesgQueue(&gDmaMesgQueue, sDmaMesgBuf, ARRAY_COUNT(sDmaMesgBuf));
@@ -288,13 +288,13 @@ void Game_Update(void) {
     s32 type;
     s32 mode;
 
-    if (gDialogActive == 0 && gDemoPlaying == 0 && (gContPressed[0] & 1) && gPauseScreen == 0 &&
-        gCurrentArea != 0x2C && gCurrentArea != 0x31) {
+    if (gDialogActive == 0 && gDemoPlaying == 0 && (gContPressed[CONTROLLER_1] & R_CBUTTONS) && gPauseScreen == 0 &&
+        gCurrentArea != AREA_TITLELEV && gCurrentArea != AREA_TITLELEV_2) {
         type = gPlayer->vid;
         mode = gCamera->unk_28 + 1;
-        if (type == 5) {
-            D_800BDA34 = 0;
-            D_800C8170 = -0x2000;
+        if (type == MSLOT_SERENA) {
+            gAimGaugePitch = 0;
+            gAimPitch = -0x2000;
             if (IN_RANGE(gCamera->unk_28, 1, 5)) {
                 if (mode >= 5) {
                     gCameraFov = 45.0f;
@@ -307,7 +307,7 @@ void Game_Update(void) {
             if (gPlayer->vars.player.groundState == -1) {
                 mode = 666;
             }
-            if ((type == 1 || type == 2) && gPlayer->vars.hercules.magicMode != 0) {
+            if ((type == MSLOT_HERCULES_1 || type == MSLOT_HERCULES_2) && gPlayer->vars.hercules.magicMode != 0) {
                 mode = 666;
             }
             if (mode != 666 && IN_RANGE(gCamera->unk_28, 1, 4)) {
@@ -324,7 +324,7 @@ void Game_Update(void) {
             Camera_SetMode(gCamera, mode, 0);
         }
     }
-    D_800BCCF0 = 120.0f / tanf(gCameraFov * (f64)3.1415927f / 180.0);
+    gProjScale = 120.0f / tanf(gCameraFov * (f64)3.1415927f / 180.0);
     gAimTarget.obj = NULL;
     if (gDialogVars.cameraCut >= 0) {
         Camera_UseAreaCamera(gDialogVars.cameraCut);
@@ -356,7 +356,7 @@ void Game_Update(void) {
         Area_ChangeStep(gDialogVars.warpArea);
     }
     ScreenShake_End();
-    Cont_Read(0);
+    Cont_Read(CONTROLLER_1);
     Obj_RunUpdates();
     Obj_DrawAll();
     Frame_Advance();
@@ -396,7 +396,7 @@ void Mempak_RunCommand(s32 cmd) {
             Checkpoint_Restore();
             break;
         case 101:
-            Rumble_Reinit(0);
+            Rumble_Reinit(CONTROLLER_1);
             break;
         default:
             fatal_error("bad mempak command id:%d\n", gDialogVars.mempakCommand);
@@ -418,15 +418,15 @@ void Checkpoint_Restore(void) {
     gPlayerType = gDialogVars.playerType;
     Area_Enter(gSaveFile[slot].area, 1);
     switch (gPlayer->vid) {
-        case 1:
-        case 2:
+        case MSLOT_HERCULES_1:
+        case MSLOT_HERCULES_2:
             gPlayer->health = gSaveFile[slot].health[0];
             break;
-        case 3:
-        case 4:
+        case MSLOT_IOLAUS_1:
+        case MSLOT_IOLAUS_2:
             gPlayer->health = gSaveFile[slot].health[1];
             break;
-        case 5:
+        case MSLOT_SERENA:
             gPlayer->health = gSaveFile[slot].health[2];
             break;
     }
@@ -446,20 +446,20 @@ void Checkpoint_Restore(void) {
     gSavedCamera.draw = Obj_NoOp;
     gSavedCamera.update = gCameraModes[gSavedCamera.unk_28].update;
     gSavedCamera.destroy = Obj_Free;
-    D_800C8194 = gSaveFile[slot].unk_4B8;
-    D_800BDDB8[0] = gSaveFile[slot].unk_4BC[0];
-    D_800BDDB8[1] = gSaveFile[slot].unk_4BC[1];
-    D_800BDDB8[2] = gSaveFile[slot].unk_4BC[2];
-    D_800BDA14 = gSaveFile[slot].unk_4C8;
-    D_800BD2E0 = gSaveFile[slot].unk_4CC;
-    D_800C7EB4 = gSaveFile[slot].unk_4D0;
-    D_800BDDCC = gSaveFile[slot].unk_4D4;
-    D_800BDDD4 = gSaveFile[slot].unk_4D8;
-    D_800BDDD8 = gSaveFile[slot].unk_4DC;
-    D_800BDDDC = gSaveFile[slot].unk_4E0;
-    D_800BDA8C = gSaveFile[slot].unk_4E4;
-    D_800BDCD8 = gSaveFile[slot].unk_4E8;
-    D_800BDDB0 = TRUE;
+    gSavedCameraHold = gSaveFile[slot].unk_4B8;
+    gSavedCameraHoldPos[0] = gSaveFile[slot].unk_4BC[0];
+    gSavedCameraHoldPos[1] = gSaveFile[slot].unk_4BC[1];
+    gSavedCameraHoldPos[2] = gSaveFile[slot].unk_4BC[2];
+    gSavedCameraAutoTurn = gSaveFile[slot].unk_4C8;
+    gSavedCameraRecenterBlocked = gSaveFile[slot].unk_4CC;
+    gSavedStickIdleFrames = gSaveFile[slot].unk_4D0;
+    gSavedCameraDist0 = gSaveFile[slot].unk_4D4;
+    gSavedCameraDist1 = gSaveFile[slot].unk_4D8;
+    gSavedCameraDist2 = gSaveFile[slot].unk_4DC;
+    gSavedCameraDist3 = gSaveFile[slot].unk_4E0;
+    gSavedCameraSnap = gSaveFile[slot].unk_4E4;
+    gSavedCameraBlockedFrames = gSaveFile[slot].unk_4E8;
+    gCameraRestorePending = TRUE;
     if (AREA_IN_RANGES(gSaveFile[slot].area)) {
         gFadeState = 7;
         Fade_Start(0, 2);
@@ -485,7 +485,7 @@ void Area_Load(s32 area) {
         gFadeState = 2;
         Fade_Start(0, 0);
     }
-    D_800BCC78 = 0;
+    gDialogPaused = 0;
     Player_GiveControl(gPlayer);
     gDialogVars.storyArg = -1;
 }
@@ -535,7 +535,7 @@ void Area_ChangeStep(s32 area) {
             break;
         case 2:
             if (gFadeState == 0) {
-                D_800BCC78 = 0;
+                gDialogPaused = 0;
                 Player_GiveControl(gPlayer);
                 gDialogVars.warpPoint = -1;
                 gDialogVars.warpArea = -1;
@@ -600,7 +600,7 @@ void Gfx_BeginFrame(s32 messageBox) {
     gDisplayListIndex = fb ^ 1;
     gDisplayListHead = gDisplayListStart;
     gSPSegment(gDisplayListHead++, 0, 0);
-    gSPSegment(gDisplayListHead++, 1, osVirtualToPhysical(D_800F1E80));
+    gSPSegment(gDisplayListHead++, 1, osVirtualToPhysical(sSegment1Base));
     gDPPipelineMode(gDisplayListHead++, G_PM_NPRIMITIVE);
     gSPViewport(gDisplayListHead++, &sViewports[0]);
     gSPDisplayList(gDisplayListHead++, sRdpInitDL);
@@ -671,7 +671,7 @@ void Gfx_EndFrame(void) {
 void Gfx_LoadProjection(ViewMatrices *m) {
     s32 unused[10];
 
-    guPerspective(&m->persp[gFramebufferIndex], &sPerspNorm, gCameraFov, -4.0f / 3.0f, D_800BCCB0, gFarPlane,
+    guPerspective(&m->persp[gFramebufferIndex], &sPerspNorm, gCameraFov, -4.0f / 3.0f, gNearPlane, gFarPlane,
                   1.0f);
     gSPPerspNormalize(gDisplayListHead++, sPerspNorm);
     gSPMatrix(gDisplayListHead++, OS_K0_TO_PHYSICAL(&m->persp[gFramebufferIndex]),
@@ -784,12 +784,12 @@ void Gfx_SetupView(void) {
     lx = gLight1[gFramebufferIndex].l.dir[0];
     ly = gLight1[gFramebufferIndex].l.dir[1];
     lz = gLight1[gFramebufferIndex].l.dir[2];
-    guPerspective(&sCurViewMatrices->persp[gFramebufferIndex], &sPerspNorm, gCameraFov, -4.0f / 3.0f, D_800BCCB0,
+    guPerspective(&sCurViewMatrices->persp[gFramebufferIndex], &sPerspNorm, gCameraFov, -4.0f / 3.0f, gNearPlane,
                   gFarPlane, 1.0f);
     guLookAtHilite(&sCurViewMatrices->view[gFramebufferIndex], &sCurViewMatrices->lookAt[gFramebufferIndex],
                    &sCurViewMatrices->hilite[gFramebufferIndex], 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 100.0f, 0.0f, 1.0f, 0.0f,
                    lx, ly, lz, 100.0f, 0.0f, 0.0f, 32, 32);
-    if (D_800BDE9C) {
+    if (gUseReflectLookAt) {
         guLookAtReflect(&sCurViewMatrices->reflMtx[gFramebufferIndex], &sCurViewMatrices->reflLookAt[gFramebufferIndex],
                         gReflectEye[0], gReflectEye[1], gReflectEye[2], gReflectAt[0], gReflectAt[1],
                         gReflectAt[2], gReflectUp[0], gReflectUp[1], gReflectUp[2]);

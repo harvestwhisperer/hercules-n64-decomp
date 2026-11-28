@@ -46,8 +46,8 @@ State machine (`Satyr_Update`, state in `unk_3C`, each state returns the next):
 | 11 | `Satyr_Stranded` | shoot while within 6000, else stand; never leaves (stranded off-sector) |
 
 Distance classes (`Satyr_DistanceClass`, distance from `Obj_Distance(obj, player, 1, 1)`, a dead
-player counts as 99999): < 1000 → 4, < 1700 → 5, < 5000 → 4, < 6000 → 3, < `D_80146584` (6000,
-so never) → 2, else 1. The limits are static `.bss` `D_80146580..D_80146590`, set by
+player counts as 99999): < 1000 → 4, < 1700 → 5, < 5000 → 4, < 6000 → 3, < `sSatyrFaceRange` (6000,
+so never) → 2, else 1. The limits are static `.bss` `sSatyrShootRange..sSatyrTooCloseRange`, set by
 `Satyr_InitRanges` after every level load (`tu_0A450/Area_Enter`, which passes the area).
 
 Object fields (archer): `unk_3C` state; `unk_6C`/`unk_7C` turn target and next state; `unk_58`
@@ -55,7 +55,7 @@ damage taken, -1/-2 sliding (knock-down away from / with the hitter's facing), -
 -4 getting up, -5 lying; `unk_68` frames; `unk_50` slide heading; `unk_70` knocked down by a
 blow (`Satyr_Collide`'s `knockDown`); `unk_38` damage threshold for a knock-down; `unk_A0` set
 by a dialog (skips one update); `unk_C8` index into `D_800BDA94` (1 dying, 2 dead); `unk_34`
-counter index into `gSfxVolume`; health `unk_B4 = unk_B8 = 1` (one hit). When `D_800BDD58 > 0`
+counter index into `gSfxVolume`; health `unk_B4 = unk_B8 = 1` (one hit). When `gSpawnAsDialogTarget > 0`
 (set by `mojo/Mojo_SetProperty`, cleared by `Mojo_LoadLevel`) the creator stores the archer in
 `D_800BCAD0` and `gDialogCamTargets+0x28` (no other users).
 
@@ -70,7 +70,7 @@ within 400 of the target, it takes the closest approach of this frame's step to 
 and hits within `unk_68`. Removed 60 frames after sticking in the ground or a wall (wall objects
 of type 0x40 get `Spawner_Contact(wall, arrow, 50, 20, 1)`), 80 frames after firing, or when the
 stuck-in target dies (`unk_B4 <= 0`, or player `unk_84` / `unk_70` set). A hit sets
-`D_800BDA34 = 0` (camera pitch) and `D_800C8170 = -0x2000` (aiming pitch).
+`gAimGaugePitch = 0` (camera pitch) and `gAimPitch = -0x2000` (aiming pitch).
 
 ## Functions
 
@@ -100,7 +100,7 @@ stuck-in target dies (`unk_B4 <= 0`, or player `unk_84` / `unk_70` set). A hit s
 | `Arrow_Destroy` | arrow destroy callback: ends its trail, frees the slot like `Obj_Free` | `Arrow_CreatePlayer`, `Arrow_Create` (as `destroy`) | matching | `Arrow_Destroy` (tentative) |
 | `Arrow_CreatePlayer` | player's arrow `(shooter, target, aim)` (returns it) | `tu_72FD0` `Serena_Update`, `Serena_Actions` | matching | `Arrow_CreatePlayer` (tentative) |
 | `Arrow_Create` | enemy arrow `(shooter, target)` (returns it) | states 4, 10, 11 | matching | `Arrow_Create` (tentative) |
-| `Arrow_Update` | arrow update (above) | arrows' `unk_170` | NON_MATCHING: store scheduling after a hit, `D_800BDA34` stored with `sw $zero` | `Arrow_Update` (tentative) |
+| `Arrow_Update` | arrow update (above) | arrows' `unk_170` | NON_MATCHING: store scheduling after a hit, `gAimGaugePitch` stored with `sw $zero` | `Arrow_Update` (tentative) |
 | `Satyr_Footsteps` | footsteps: walk 0x130/0x134 frames 13/28, run 0x131 frames 6/18, range 3000 | `Satyr_Update` | matching | `Satyr_Footsteps` (tentative) |
 
 ## Proposed renames
@@ -141,7 +141,7 @@ alternative.)
   `tu_0A450.h`.
 - `D_800BDA94` (`s32[]`, by `unk_C8`) and `gSfxVolume` (`s32[]`, by `unk_34`; also in thief, witch,
   harpy, tu_54760): per-level enemy flags/counters, owner unknown, declared locally.
-- `D_800C8170`: aiming pitch, written by the arrow hit and read by `Arrow_CreatePlayer`.
+- `gAimPitch`: aiming pitch, written by the arrow hit and read by `Arrow_CreatePlayer`.
 - `D_80003EE8` is 18.0f (the last float of this TU); the npc `DLCHER_` strings after it are in
   the same `INCLUDE_RODATA` stub (`docs/roadmap.md` already lists it).
 - Header prototypes added for callees: `tu_304C0.h` `Obj_FindNearest`, `Spawner_Contact`;
@@ -178,7 +178,7 @@ Version diffs: none (all 26 functions `same` in p1999, p2000 and PAL).
   version's resources).
 - `D_800BCAD0` is `gModelSlotObj[38]` (model slot 0x26) and `gDialogCamTargets+0x28` is `gDialogCamTargets[10]`; the C
   writes them as array elements.
-- `D_80146580..D_80146590`: the distance-class limits (atlas notes).
+- `sSatyrShootRange..sSatyrTooCloseRange`: the distance-class limits (atlas notes).
 - Kill counter: `gSpawnGroupKills[unk_34 - 1]` (see `research/decomp/thief.md`).
 
 ## Object vars view

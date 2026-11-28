@@ -256,7 +256,7 @@ src/game/gfx/camera Camera_UpdateAim candidate pad; camera system; no cut
 **Cuts.** None.
 - `Camera_UpdateFirstPerson`, `Camera_BehindPlayerClear`: reject (medium-high). `80029FE0`/`8002A230` have no references other than the mode table
   `D_800B4CD4`. That table is in this TU's .data and used by `8002D22C`, which marks them as static mode callbacks of the same file.
-  They also write the same camera globals (`gPlayer` fields, `gCameraFov`, `D_800C8170`, `D_800BDA34`) as the rest. The
+  They also write the same camera globals (`gPlayer` fields, `gCameraFov`, `gAimPitch`, `gAimGaugePitch`) as the rest. The
   16-aligned `D_80001900`/`D_80001910` arise only because there are exactly four floats per function.
 - `Camera_SetMode`: reject (high). `8002C4B4`, which has no external callers, is called from `8002A440` (before the cut). `8002B520`, which has no external callers,
   is called from `8002B1D8` (before) and `8002C4B4` (after).

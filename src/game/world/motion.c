@@ -94,7 +94,7 @@ void WorldToScreen(f32 *pos, s32 *out) {
     if (view[2] == 0.0f) {
         view[2] = 0.001f;
     }
-    scale = D_800BCCF0 / view[2];
+    scale = gProjScale / view[2];
     out[0] = view[0] * scale + 160.0f;
     out[1] = 120.0f - view[1] * scale;
     out[2] = view[2];

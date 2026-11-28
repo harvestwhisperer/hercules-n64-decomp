@@ -15,11 +15,11 @@ extern s32 D_800CCB70;
 extern s32 D_800CCB74;
 extern s32 D_800CCB78[];
 
-/* Returns the vertex stack top if `count` more vertices fit in this frame's 0x200. */
+/* Returns the vertex stack top if `count` more vertices fit in this frame's 512. */
 s32 DynVtx_Begin(s32 count) {
     s32 top = gDynVtxTop;
 
-    if (top - gDynVtxFrameBase + count > 0x200) {
+    if (top - gDynVtxFrameBase + count > 512) {
         fatal_error("!!!!! WARNING !!!!!  USING TOO MANY VERTICIES\n");
         return -1;
     }
@@ -29,8 +29,8 @@ s32 DynVtx_Begin(s32 count) {
 /* Reserves `count` vertices; returns the new top. */
 s32 DynVtx_Commit(s32 count) {
     gDynVtxTop += count;
-    if (gDynVtxTop > 0x400) {
-        fatal_error("Dynamic Vertex stack overrun stack=%d max=%d %s %d\n", gDynVtxTop, 0x400,
+    if (gDynVtxTop > 1024) {
+        fatal_error("Dynamic Vertex stack overrun stack=%d max=%d %s %d\n", gDynVtxTop, 1024,
                     "D:/Dev/Hercules/MEMORY.c", 128);
     }
     return gDynVtxTop;
@@ -46,17 +46,17 @@ void Memory_Init(void) {
     Resource_Init();
 }
 
-/* Per-frame reset; the vertex stack starts at 0 or at 0x200 (double buffer). */
+/* Per-frame reset; the vertex stack starts at 0 or at 512 (double buffer). */
 void Memory_BeginFrame(s32 arg0) {
     D_800A86C0 = -1;
-    if (rot_num >= 0x140) {
+    if (rot_num >= 320) {
         DebugPrintf("rot_num overflow: %d\n", rot_num);
     }
     rot_num = 0;
     if (arg0) {
         gDynVtxTop = 0;
     } else {
-        gDynVtxTop = 0x200;
+        gDynVtxTop = 512;
     }
     D_800CC1F4 = 0;
     D_800C81C0 = 0;

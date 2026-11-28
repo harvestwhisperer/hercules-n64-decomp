@@ -18,27 +18,27 @@
 
 /* Camera state saved with a checkpoint (copied by Camera_Save / Camera_Restore). */
 extern Object gSavedCamera;
-extern s32 D_800C8194;
-extern f32 D_800BDDB8[3];
-extern s32 D_800BDA14;
-extern s32 D_800BD2E0;
-extern s32 D_800C7EB4;
-extern s32 D_800BDDCC, D_800BDDD4, D_800BDDD8, D_800BDDDC;
-extern s32 D_800BDA8C;
-extern s32 D_800BDCD8;
+extern s32 gSavedCameraHold;
+extern f32 gSavedCameraHoldPos[3];
+extern s32 gSavedCameraAutoTurn;
+extern s32 gSavedCameraRecenterBlocked;
+extern s32 gSavedStickIdleFrames;
+extern s32 gSavedCameraDist0, gSavedCameraDist1, gSavedCameraDist2, gSavedCameraDist3;
+extern s32 gSavedCameraSnap;
+extern s32 gSavedCameraBlockedFrames;
 
-extern s32 D_800BC9E4;
-extern s32 D_800BCCB0;
-extern s32 D_800BDA0C;
-extern s32 D_800BDB20;
+extern s32 gStickIdleFrames;
+extern s32 gNearPlane;
+extern s32 gCameraPreset;
+extern s32 gRestorePlayerAlpha;
 extern Object *gSegmentHitObject; /* object hit by Collision_SegmentBlocked */
-extern s32 D_800C8170;
+extern s32 gAimPitch;
 extern s32 gZHeldFrames;
 
 extern s32 sCameraTurnMinSpeed;
 extern s32 sCameraTurnIdleFrames;
 extern s32 sCameraBlockedFrames;
-extern s32 D_800B5068;
+extern s32 sCameraRecenterBlocked;
 extern s32 sCameraReturnMode;
 extern s32 sCameraTookControl;
 extern CameraPreset gCameraPresets[10];
@@ -47,9 +47,9 @@ extern f32 sCameraOffsetsAlt[16][3]; /* camera offsets, presets 1 and 6 */
 extern f32 sCameraOffsetsBehind[16][3]; /* camera offsets when facing away from the player */
 extern f32 (*sCameraOffsets)[3];  /* current camera offsets (sCameraOffsetsDefault or sCameraOffsetsAlt) */
 extern f32 sCameraRayOffsets[9][3]; /* ray offsets of Camera_RaysBlocked */
-extern s32 D_800B53FC;
+extern s32 sCameraAutoTurn;
 extern f32 sCameraSmoothTarget[3];
-extern s32 D_80145FC0, D_80145FC4, D_80145FC8, D_80145FCC;
+extern s32 sCameraDist0, sCameraDist1, sCameraDist2, sCameraDist3;
 extern f32 sCameraClearPos[3];
 
 /* Per-frame function: the stick turns the player (pitch -7000..9000); the camera moves to the
@@ -60,14 +60,14 @@ void Camera_UpdateAim(Object *cam) {
     f32 fov;
 
     Obj_SavePos(cam);
-    stick = gContStickX[0];
+    stick = gContStickX[CONTROLLER_1];
     fov = 27.0f;
     mag = ABS(stick);
     gCameraFov = fov;
     if (mag > 10) {
         gPlayer->rotY += (stick >> 2) * 10;
     }
-    stick = gContStickY[0];
+    stick = gContStickY[CONTROLLER_1];
     mag = ABS(stick);
     if (mag > 10) {
         gPlayer->rotX -= (stick >> 2) * 10;
@@ -79,8 +79,8 @@ void Camera_UpdateAim(Object *cam) {
     if (gPlayer->rotX > 9000) {
         gPlayer->rotX = 9000;
     }
-    D_800C8170 = -gPlayer->rotX;
-    D_800BDA34 = (gPlayer->rotX - -7000.0f) / 16000.0f;
+    gAimPitch = -gPlayer->rotX;
+    gAimGaugePitch = (gPlayer->rotX - -7000.0f) / 16000.0f;
     cam->worldPos[0] += DivPow2Away(gPlayer->worldPos[0] - cam->worldPos[0], 0);
     cam->worldPos[1] += DivPow2Away(gPlayer->worldPos[1] + 300.0f - cam->worldPos[1], 0);
     cam->worldPos[2] += DivPow2Away(gPlayer->worldPos[2] - cam->worldPos[2], 0);
@@ -96,16 +96,16 @@ void Camera_UpdateAim(Object *cam) {
 void Camera_UpdateFirstPerson(Object *cam) {
     Obj_SavePos(cam);
     gCameraFov = 40.0f;
-    gPlayer->rotY += DivPow2(gContStickX[0], 3) * 80;
-    gPlayer->rotX -= DivPow2(gContStickY[0], 3) * 80;
+    gPlayer->rotY += DivPow2(gContStickX[CONTROLLER_1], 3) * 80;
+    gPlayer->rotX -= DivPow2(gContStickY[CONTROLLER_1], 3) * 80;
     if (gPlayer->rotX < -7000) {
         gPlayer->rotX = -7000;
     }
     if (gPlayer->rotX > 9000) {
         gPlayer->rotX = 9000;
     }
-    D_800C8170 = -gPlayer->rotX;
-    D_800BDA34 = (gPlayer->rotX - -7000.0f) / 16000.0f;
+    gAimPitch = -gPlayer->rotX;
+    gAimGaugePitch = (gPlayer->rotX - -7000.0f) / 16000.0f;
     cam->worldPos[0] = gPlayer->worldPos[0];
     cam->worldPos[1] = gPlayer->worldPos[1] + 300.0f;
     cam->worldPos[2] = gPlayer->worldPos[2];
@@ -120,9 +120,9 @@ void Camera_UpdateFirstPerson(Object *cam) {
 s32 Camera_BehindPlayerClear(void) {
     f32 pos[3];
 
-    pos[0] = gPlayer->worldPos[0] + MulSin(-D_80145FC0, gPlayer->rotY);
+    pos[0] = gPlayer->worldPos[0] + MulSin(-sCameraDist0, gPlayer->rotY);
     pos[1] = gPlayer->worldPos[1] + 300.0f;
-    pos[2] = gPlayer->worldPos[2] + MulCos(-D_80145FC0, gPlayer->rotY);
+    pos[2] = gPlayer->worldPos[2] + MulCos(-sCameraDist0, gPlayer->rotY);
     return Collision_SegmentBlocked((Vec3f *)pos, (Vec3f *)gPlayer->worldPos) == 0;
 }
 
@@ -165,23 +165,23 @@ void Camera_UpdateFollow(Object *cam) {
     if (60 / gDeltaFrames * 2 < gZHeldFrames && !gDemoPlaying && !cam->vars.camera.snap) {
         Camera_SetMode(gCamera, 9, 0);
     }
-    if (gContHeld[0] & 0x4000) {
-        D_800B53F8 = 1;
-        D_800B5050 = *(Vec3f *)gPlayer->worldPos;
-        D_800B5074 = 80;
+    if (gContHeld[CONTROLLER_1] & B_BUTTON) {
+        gCameraHold = 1;
+        gCameraHoldPos = *(Vec3f *)gPlayer->worldPos;
+        gCameraHoldFrames = 80;
     }
-    if (D_800B53F8) {
-        if (D_800B5074 >= 0 && --D_800B5074 < 0) {
-            D_800B5074 = -1;
-            D_800B53F8 = 0;
+    if (gCameraHold) {
+        if (gCameraHoldFrames >= 0 && --gCameraHoldFrames < 0) {
+            gCameraHoldFrames = -1;
+            gCameraHold = 0;
         }
-        if (Vec3_Distance(&D_800B5050.x, gPlayer->worldPos) > 150.0f) {
-            D_800B5074 = -1;
-            D_800B53F8 = 0;
+        if (Vec3_Distance(&gCameraHoldPos.x, gPlayer->worldPos) > 150.0f) {
+            gCameraHoldFrames = -1;
+            gCameraHold = 0;
         }
     }
-    if (D_800BDB20) {
-        D_800BDB20 = 0;
+    if (gRestorePlayerAlpha) {
+        gRestorePlayerAlpha = 0;
         gPlayer->alpha = 0xFF;
     }
     switch (cam->unk_28) {
@@ -201,20 +201,20 @@ void Camera_UpdateFollow(Object *cam) {
             angle = WrapAngleS16(cam->rotY - gPlayer->rotY);
             diff = ABS(angle);
             if (diff < 0x200) {
-                if (!gDialogActive && (gContHeld[0] & 0x2000) && !gDemoPlaying) {
+                if (!gDialogActive && (gContHeld[CONTROLLER_1] & Z_TRIG) && !gDemoPlaying) {
                     Camera_SetMode(gCamera, 9, 0);
                     return;
                 }
                 Camera_SetMode(gCamera, 2, 0);
                 return;
             }
-            if (D_800B53F8) {
+            if (gCameraHold) {
                 Camera_SetMode(gCamera, 2, 0);
                 return;
             }
             break;
         case 9:
-            if (!(gContHeld[0] & 0x2000) && !gDemoPlaying) {
+            if (!(gContHeld[CONTROLLER_1] & Z_TRIG) && !gDemoPlaying) {
                 Camera_SetMode(gCamera, 2, 0);
                 return;
             }
@@ -224,22 +224,22 @@ void Camera_UpdateFollow(Object *cam) {
             angle = WrapAngleS16(cam->rotY - gPlayer->rotY);
             diff = ABS(angle);
             if (gPlayer->vars.player.groundState != 1 && (gPlayer->vars.player.actionState == 0 || gPlayer->vars.player.actionState == 8) &&
-                !gDialogActive && !gFadeState && (gContHeld[0] & 0x2000) && !gDemoPlaying &&
-                !(D_800BDA0C == 8 || D_800BDA0C == 9)) {
-                if (!D_800B53F8) {
+                !gDialogActive && !gFadeState && (gContHeld[CONTROLLER_1] & Z_TRIG) && !gDemoPlaying &&
+                !(gCameraPreset == 8 || gCameraPreset == 9)) {
+                if (!gCameraHold) {
                     if (gCamera->unk_28 == 2) {
                         Camera_SetMode(gCamera, 7, 0);
                         if (!Camera_BehindPlayerClear()) {
-                            D_800B5068 = 1;
+                            sCameraRecenterBlocked = 1;
                         }
                     } else {
                         Camera_SetMode(gCamera, 8, 0);
                     }
                 } else {
-                    D_800B5068 = 1;
+                    sCameraRecenterBlocked = 1;
                 }
-                if (D_800B5068) {
-                    D_800B5068 = 1;
+                if (sCameraRecenterBlocked) {
+                    sCameraRecenterBlocked = 1;
                     if (cam->vars.camera.target != NULL) {
                         target = cam->vars.camera.target;
                     } else {
@@ -247,29 +247,29 @@ void Camera_UpdateFollow(Object *cam) {
                     }
                     cam->vars.camera.jumpToClear = Camera_FindClearBehind(gCamera->worldPos, target, sCameraClearPos);
                     Camera_SetMode(gCamera, 11, 0);
-                    D_800B5050 = *(Vec3f *)gPlayer->worldPos;
+                    gCameraHoldPos = *(Vec3f *)gPlayer->worldPos;
                 }
                 return;
             }
             if (cam->vars.camera.turnAngle < diff || speed < sCameraTurnMinSpeed) {
-                if (D_800BC9E4 > sCameraTurnIdleFrames && !D_800B53F8) {
-                    D_800B53FC = 1;
+                if (gStickIdleFrames > sCameraTurnIdleFrames && !gCameraHold) {
+                    sCameraAutoTurn = 1;
                     cam->vars.camera.turnRate = gCameraModes[cam->unk_28].turnRate;
                 } else {
-                    D_800B53FC = 0;
+                    sCameraAutoTurn = 0;
                     cam->vars.camera.turnRate = 0;
                 }
-            } else if (!D_800B53F8) {
-                D_800B53FC = 0;
-                D_800BC9E4 = 0;
+            } else if (!gCameraHold) {
+                sCameraAutoTurn = 0;
+                gStickIdleFrames = 0;
                 cam->vars.camera.turnRate = gCameraModes[cam->unk_28].turnRate;
             }
             break;
         case 6:
             angle = WrapAngleS16(cam->rotY - gPlayer->rotY);
             diff = ABS(angle);
-            if (cam->vars.camera.turnAngle < diff || speed < sCameraTurnMinSpeed || D_800B53F8) {
-                D_800B53FC = 0;
+            if (cam->vars.camera.turnAngle < diff || speed < sCameraTurnMinSpeed || gCameraHold) {
+                sCameraAutoTurn = 0;
                 cam->vars.camera.turnRate = 0;
             } else {
                 cam->vars.camera.turnRate = gCameraModes[cam->unk_28].turnRate;
@@ -277,8 +277,8 @@ void Camera_UpdateFollow(Object *cam) {
             break;
         case 1:
             /* diff is not set on this path */
-            if ((cam->vars.camera.turnAngle < diff && speed >= 6) || D_800B53F8) {
-                D_800B53FC = 0;
+            if ((cam->vars.camera.turnAngle < diff && speed >= 6) || gCameraHold) {
+                sCameraAutoTurn = 0;
                 cam->vars.camera.turnRate = 0;
             } else {
                 cam->vars.camera.turnRate = gCameraModes[cam->unk_28].turnRate;
@@ -299,30 +299,30 @@ void Camera_UpdateFollow(Object *cam) {
         if (target == gPlayer) {
             if (cam->unk_28 == 2 && cam->vars.camera.turnAngle < diff) {
                 if (speed > 60) {
-                    cam->vars.camera.wantedDist = D_80145FC0 + (D_80145FC0 >> 2);
+                    cam->vars.camera.wantedDist = sCameraDist0 + (sCameraDist0 >> 2);
                 } else if (speed > 30) {
-                    cam->vars.camera.wantedDist = D_80145FC4 + (D_80145FC4 >> 2);
+                    cam->vars.camera.wantedDist = sCameraDist1 + (sCameraDist1 >> 2);
                 } else if (speed > 5) {
-                    cam->vars.camera.wantedDist = D_80145FC8 + (D_80145FC8 >> 2);
+                    cam->vars.camera.wantedDist = sCameraDist2 + (sCameraDist2 >> 2);
                 } else {
-                    cam->vars.camera.wantedDist = D_80145FCC + (D_80145FCC >> 2);
+                    cam->vars.camera.wantedDist = sCameraDist3 + (sCameraDist3 >> 2);
                 }
             } else if (speed > 60) {
-                cam->vars.camera.wantedDist = D_80145FCC;
+                cam->vars.camera.wantedDist = sCameraDist3;
             } else if (speed > 30) {
-                cam->vars.camera.wantedDist = D_80145FC8;
+                cam->vars.camera.wantedDist = sCameraDist2;
             } else if (speed > 5) {
-                cam->vars.camera.wantedDist = D_80145FC4;
+                cam->vars.camera.wantedDist = sCameraDist1;
             } else {
-                cam->vars.camera.wantedDist = D_80145FC0;
+                cam->vars.camera.wantedDist = sCameraDist0;
             }
         } else {
-            cam->vars.camera.wantedDist = D_80145FC0;
+            cam->vars.camera.wantedDist = sCameraDist0;
         }
     } else {
         fatal_error("Unknown camera target object!\n");
     }
-    if (!D_800B53F8) {
+    if (!gCameraHold) {
         if (cam->unk_28 == 13) {
             cam->vars.camera.dist += (cam->vars.camera.wantedDist - cam->vars.camera.dist) >> 1;
         } else {
@@ -332,7 +332,7 @@ void Camera_UpdateFollow(Object *cam) {
     ofs[0] = 0.0f;
     ofs[1] = 0.0f;
     ofs[2] = cam->vars.camera.dist;
-    if (cam->vars.camera.snap || D_800BDD50) {
+    if (cam->vars.camera.snap || gCameraSnap) {
         mtxf_rotate_y(m.m, yaw * 3.1415927f / 32768.0f);
         mtxf_rotate_x(rx.m, -pitch * 3.1415927f / 32768.0f);
         mtxf_premul(m.m, rx.m);
@@ -355,13 +355,13 @@ void Camera_UpdateFollow(Object *cam) {
     if (cam->unk_28 == 9) {
         yaw = dirYaw;
     }
-    if (cam->vars.camera.snap || D_800BDD50) {
+    if (cam->vars.camera.snap || gCameraSnap) {
         dirYaw = yaw;
         dirPitch = pitch;
         cam->vars.camera.snap = 0;
-        D_800BDD50 = 0;
+        gCameraSnap = 0;
     }
-    if (D_800B53F8) {
+    if (gCameraHold) {
         tPitch = tYaw;
     }
     eulertoquat(-pitch, 0, 0, qa, 1);
@@ -383,8 +383,8 @@ void Camera_UpdateFollow(Object *cam) {
         out[0] = cam->worldPos[0] - aim[0];
         out[1] = cam->worldPos[1] - aim[1];
         out[2] = cam->worldPos[2] - aim[2];
-        D_800B53F8 = 1;
-        D_800B5050 = *(Vec3f *)gPlayer->worldPos;
+        gCameraHold = 1;
+        gCameraHoldPos = *(Vec3f *)gPlayer->worldPos;
     }
     dist = sqrtf(out[0] * out[0] + out[2] * out[2]);
     cam->rotY = atan2s(-out[0], -out[2]);
@@ -402,8 +402,8 @@ INCLUDE_ASM("src/game/gfx/camera", Camera_UpdateFollow);
 /* Checks the view from `from` to `to` (Camera_RaysBlocked) and counts blocked frames in sCameraBlockedFrames.
  * While blocked, tries the 16 camera offsets of sCameraOffsets (sCameraOffsetsBehind when the camera faces away
  * from the player), scaled by dist / 70 (0.55..1). Returns 0 when clear; 2 when an offset is clear
- * (its first ray start goes to sCameraClearPos; unless D_800B53FC, the camera switches to mode 11);
- * 1 when none is (the camera returns to mode 2); 3 when blocked with D_800B53FC == 1. */
+ * (its first ray start goes to sCameraClearPos; unless sCameraAutoTurn, the camera switches to mode 11);
+ * 1 when none is (the camera returns to mode 2); 3 when blocked with sCameraAutoTurn == 1. */
 s32 Camera_ResolveBlockedView(f32 *from, f32 *to, s32 dist) {
     f32 start[3];
     f32 ofs[3];
@@ -440,7 +440,7 @@ s32 Camera_ResolveBlockedView(f32 *from, f32 *to, s32 dist) {
     if (i == 0) {
         sCameraBlockedFrames = 0;
     }
-    if (sCameraBlockedFrames != 0 && D_800B53FC == 1) {
+    if (sCameraBlockedFrames != 0 && sCameraAutoTurn == 1) {
         result = 3;
     }
     if (retry) {
@@ -466,11 +466,11 @@ s32 Camera_ResolveBlockedView(f32 *from, f32 *to, s32 dist) {
             p[2] += start[2];
             if (!Camera_RaysBlocked(p, to, &m2, first, from)) {
                 result = 2;
-                if (D_800B53FC == 0) {
+                if (sCameraAutoTurn == 0) {
                     sCameraBlockedFrames = 0;
                     Camera_SetMode(gCamera, 11, 0);
-                    D_800B53F8 = 1;
-                    D_800B5050 = *(Vec3f *)gPlayer->worldPos;
+                    gCameraHold = 1;
+                    gCameraHoldPos = *(Vec3f *)gPlayer->worldPos;
                 }
                 sCameraClearPos[0] = first[0];
                 sCameraClearPos[1] = first[1];
@@ -480,10 +480,10 @@ s32 Camera_ResolveBlockedView(f32 *from, f32 *to, s32 dist) {
         }
     }
     if (result == 1) {
-        D_800B5068 = 0;
+        sCameraRecenterBlocked = 0;
         gCamera->unk_28 = -1;
         Camera_SetMode(gCamera, 2, 1);
-        if (!D_800C8174) {
+        if (!gWarpActive) {
             Player_GiveControl(gPlayer);
         }
     }
@@ -573,7 +573,7 @@ void Camera_SetMode(Object *cam, s32 mode, s32 arg2) {
     if (gPlayer != NULL && mode != 4) {
         gPlayer->rotX = 0;
     }
-    D_800BCCB0 = 50;
+    gNearPlane = 50;
     if (mode == 3) {
         cam->rotX = gPlayer->rotX;
         cam->rotY = gPlayer->rotY;
@@ -601,7 +601,7 @@ void Camera_SetMode(Object *cam, s32 mode, s32 arg2) {
             break;
         case 10:
             if (cam->vars.camera.eye == NULL) {
-                cam->vars.camera.eye = Obj_FindType(13, NULL);
+                cam->vars.camera.eye = Obj_FindType(OBJ_TYPE_PLAYER, NULL);
             }
             cam->vars.camera.lookHeight = gCameraModes[2].aimY;
             cam->vars.camera.aimX = gCameraModes[mode].aimX;
@@ -613,7 +613,7 @@ void Camera_SetMode(Object *cam, s32 mode, s32 arg2) {
         case 19:
             break;
         case 12:
-            cam->vars.camera.target = Obj_FindType(13, NULL);
+            cam->vars.camera.target = Obj_FindType(OBJ_TYPE_PLAYER, NULL);
             cam->vars.camera.eye = gCamera;
             cam->vars.camera.lookHeight = gCameraModes[2].aimY;
             cam->vars.camera.aimX = gCameraModes[mode].aimX;
@@ -638,7 +638,7 @@ void Camera_SetMode(Object *cam, s32 mode, s32 arg2) {
                 cam->vars.camera.turnAngle = gCameraModes[mode].turnAngle;
             }
             if (gCameraModes[mode].targetType >= 0) {
-                cam->vars.camera.target = Obj_FindType(13, NULL);
+                cam->vars.camera.target = Obj_FindType(OBJ_TYPE_PLAYER, NULL);
             }
             cam->vars.camera.aimX = gCameraModes[mode].aimX;
             cam->vars.camera.aimY = gCameraModes[mode].aimY;
@@ -654,22 +654,22 @@ void Camera_SetMode(Object *cam, s32 mode, s32 arg2) {
             if (mode == 7 || mode == 8) {
                 Player_TakeControl(gPlayer);
                 sCameraTookControl = 1;
-                D_800B53F8 = 1;
-                D_800B53FC = 0;
+                gCameraHold = 1;
+                sCameraAutoTurn = 0;
             }
             if (mode == 9) {
-                D_80145FC0 = D_80145FC4 = D_80145FC8 = D_80145FCC = gCameraModes[9].dist[0] - 100;
-                cam->vars.camera.wantedDist = D_80145FCC;
+                sCameraDist0 = sCameraDist1 = sCameraDist2 = sCameraDist3 = gCameraModes[9].dist[0] - 100;
+                cam->vars.camera.wantedDist = sCameraDist3;
             } else {
-                D_80145FC0 = gCameraModes[mode].dist[0];
-                D_80145FC4 = gCameraModes[mode].dist[1];
-                D_80145FC8 = gCameraModes[mode].dist[2];
-                D_80145FCC = gCameraModes[mode].dist[3];
+                sCameraDist0 = gCameraModes[mode].dist[0];
+                sCameraDist1 = gCameraModes[mode].dist[1];
+                sCameraDist2 = gCameraModes[mode].dist[2];
+                sCameraDist3 = gCameraModes[mode].dist[3];
                 cam->vars.camera.wantedDist = gCameraModes[mode].dist[0];
             }
             if (mode == 13) {
                 cam->vars.camera.pitch = gCameraModes[13].pitch;
-                if (cam->vars.camera.target->vid == 48) {
+                if (cam->vars.camera.target->vid == MSLOT_HEPHAESTUS) {
                     cam->vars.camera.yaw = 0xC000;
                 } else {
                     cam->vars.camera.yaw = gCameraModes[13].yaw;
@@ -695,8 +695,8 @@ void Camera_UpdateFromEyeSmooth(Object *cam) {
     f32 dx, dy, dz;
 
     Obj_SavePos(cam);
-    if (D_800BDB20) {
-        D_800BDB20 = 0;
+    if (gRestorePlayerAlpha) {
+        gRestorePlayerAlpha = 0;
         gPlayer->alpha = 0xFF;
     }
     cam->worldPos[0] = eye->worldPos[0];
@@ -725,8 +725,8 @@ void Camera_UpdateFromEyeSmooth(Object *cam) {
     cam->vars.camera.offsetX = dx;
     cam->vars.camera.offsetY = dy;
     cam->vars.camera.offsetZ = dz;
-    D_800B53F8 = 1;
-    D_800B5050 = *(Vec3f *)gPlayer->worldPos;
+    gCameraHold = 1;
+    gCameraHoldPos = *(Vec3f *)gPlayer->worldPos;
     Camera_SetViewRotation(cam);
 }
 
@@ -749,8 +749,8 @@ void Camera_UpdateBoss(Object *cam) {
     lookY = 800;
     fov = 55.0f;
     camY = -700;
-    if (D_800BDB20) {
-        D_800BDB20 = 0;
+    if (gRestorePlayerAlpha) {
+        gRestorePlayerAlpha = 0;
         player->alpha = 0xFF;
     }
     dx = player->worldPos[0] - boss->worldPos[0];
@@ -784,8 +784,8 @@ void Camera_UpdateApproach(Object *cam) {
     s32 angle;
 
     Obj_SavePos(cam);
-    if (D_800BDB20) {
-        D_800BDB20 = 0;
+    if (gRestorePlayerAlpha) {
+        gRestorePlayerAlpha = 0;
         gPlayer->alpha = 0xFF;
     }
     cam->worldPos[2] += (s32)(player->worldPos[2] - cam->vars.camera.backZ - cam->worldPos[2]) >> 3;
@@ -827,8 +827,8 @@ void Camera_UpdateApproach(Object *cam) {
     cam->vars.camera.offsetX = dx;
     cam->vars.camera.offsetY = dy;
     cam->vars.camera.offsetZ = dz;
-    D_800B53F8 = 1;
-    D_800B5050 = *(Vec3f *)gPlayer->worldPos;
+    gCameraHold = 1;
+    gCameraHoldPos = *(Vec3f *)gPlayer->worldPos;
     Camera_SetViewRotation(cam);
 }
 
@@ -845,7 +845,7 @@ s32 Camera_FindClearBehind(f32 *alt, Object *target, f32 *out) {
     base[0] = target->worldPos[0] + gCamera->vars.camera.aimX;
     base[1] = target->worldPos[1] + gCamera->vars.camera.aimY;
     base[2] = target->worldPos[2] + gCamera->vars.camera.aimZ;
-    dist = D_80145FC0;
+    dist = sCameraDist0;
     do {
         dist -= 100.0f;
         if (dist < 90.0f) {
@@ -871,7 +871,7 @@ s32 Camera_FindClearBehind(f32 *alt, Object *target, f32 *out) {
 
 /* Per-frame function of mode 11: moves the camera towards sCameraClearPos (the clear position found by
  * Camera_ResolveBlockedView) while looking at the target. Once there, returns to the previous mode (mode 9 when
- * button 0x2000 is held outside the demo); a goal more than 4000 from the aim point is pulled 3/4
+ * Z_TRIG is held outside the demo); a goal more than 4000 from the aim point is pulled 3/4
  * of the way towards it. */
 void Camera_UpdateMoveToClear(Object *cam) {
     Object *target = cam->vars.camera.target;
@@ -883,15 +883,15 @@ void Camera_UpdateMoveToClear(Object *cam) {
     f32 dist;
 
     Obj_SavePos(cam);
-    if (D_800BDB20) {
-        D_800BDB20 = 0;
+    if (gRestorePlayerAlpha) {
+        gRestorePlayerAlpha = 0;
         gPlayer->alpha = 0xFF;
     }
     if (cam->vars.camera.jumpToClear) {
         step = 1.0f;
     } else if (Vec3_Distance(sCameraClearPos, cam->worldPos) > 150.0f) {
         step = 0.2857143f;
-        if (D_800B5068) {
+        if (sCameraRecenterBlocked) {
             step = 0.5f;
         }
     } else {
@@ -926,13 +926,13 @@ void Camera_UpdateMoveToClear(Object *cam) {
         sCameraClearPos[1] = cam->worldPos[1] + (aim[1] - cam->worldPos[1]) * 0.75;
         sCameraClearPos[2] = cam->worldPos[2] + (aim[2] - cam->worldPos[2]) * 0.75;
     } else if (dist < 0.5f) {
-        D_800B5068 = 0;
-        if ((gContHeld[0] & 0x2000) && !gDemoPlaying) {
+        sCameraRecenterBlocked = 0;
+        if ((gContHeld[CONTROLLER_1] & Z_TRIG) && !gDemoPlaying) {
             Camera_SetMode(cam, 9, 0);
         } else {
             Camera_SetMode(cam, sCameraReturnMode, 0);
         }
-        if (!D_800C8174) {
+        if (!gWarpActive) {
             Player_GiveControl(gPlayer);
         }
     }
@@ -945,7 +945,7 @@ void Camera_UpdateMoveToClear(Object *cam) {
     cam->vars.camera.offsetZ = dz;
 }
 
-/* Per-frame function: camera at the object eye, looking at target. In area 18, an object that
+/* Per-frame function: camera at the object eye, looking at target. In olympus, an object that
  * blocks the view of the player is stopped (draw Obj_NoOp, collision = 0). */
 void Camera_UpdateFromEye(Object *cam) {
     Object *target = cam->vars.camera.target;
@@ -955,13 +955,13 @@ void Camera_UpdateFromEye(Object *cam) {
     f32 dx, dy, dz;
 
     Obj_SavePos(cam);
-    if (D_800BDB20) {
-        D_800BDB20 = 0;
+    if (gRestorePlayerAlpha) {
+        gRestorePlayerAlpha = 0;
         gPlayer->alpha = 0xFF;
     }
     if (target == gPlayer && gFallTimer == -50) {
         Collision_SegmentBlocked((Vec3f *)eye->worldPos, (Vec3f *)target->worldPos);
-        if (gCurrentArea == 18 && gSegmentHitObject != NULL) {
+        if (gCurrentArea == AREA_OLYMPUS && gSegmentHitObject != NULL) {
             gSegmentHitObject->draw = Obj_NoOp;
             gSegmentHitObject->collision = 0;
         }
@@ -1005,52 +1005,52 @@ s32 Camera_CanLockOn(s32 mode) {
 /* Saves the camera object and camera globals into the checkpoint copies. */
 void Camera_Save(void) {
     gSavedCamera = *gCamera;
-    D_800C8194 = D_800B53F8;
-    D_800BDDB8[0] = D_800B5050.x;
-    D_800BDDB8[1] = D_800B5050.y;
-    D_800BDDB8[2] = D_800B5050.z;
-    D_800BDA14 = D_800B53FC;
-    D_800BD2E0 = D_800B5068;
-    D_800C7EB4 = D_800BC9E4;
-    D_800BDDCC = D_80145FC0;
-    D_800BDDD4 = D_80145FC4;
-    D_800BDDD8 = D_80145FC8;
-    D_800BDDDC = D_80145FCC;
-    D_800BDA8C = D_800BDD50;
-    D_800BDCD8 = sCameraBlockedFrames;
+    gSavedCameraHold = gCameraHold;
+    gSavedCameraHoldPos[0] = gCameraHoldPos.x;
+    gSavedCameraHoldPos[1] = gCameraHoldPos.y;
+    gSavedCameraHoldPos[2] = gCameraHoldPos.z;
+    gSavedCameraAutoTurn = sCameraAutoTurn;
+    gSavedCameraRecenterBlocked = sCameraRecenterBlocked;
+    gSavedStickIdleFrames = gStickIdleFrames;
+    gSavedCameraDist0 = sCameraDist0;
+    gSavedCameraDist1 = sCameraDist1;
+    gSavedCameraDist2 = sCameraDist2;
+    gSavedCameraDist3 = sCameraDist3;
+    gSavedCameraSnap = gCameraSnap;
+    gSavedCameraBlockedFrames = sCameraBlockedFrames;
 }
 
 /* Restores the camera object and camera globals from the checkpoint copies. */
 void Camera_Restore(void) {
     *gCamera = gSavedCamera;
-    D_800B53F8 = D_800C8194;
-    D_800B5050.x = D_800BDDB8[0];
-    D_800B5050.y = D_800BDDB8[1];
-    D_800B5050.z = D_800BDDB8[2];
-    D_800B53FC = D_800BDA14;
-    D_800B5068 = D_800BD2E0;
-    D_800BC9E4 = D_800C7EB4;
-    D_80145FC0 = D_800BDDCC;
-    D_80145FC4 = D_800BDDD4;
-    D_80145FC8 = D_800BDDD8;
-    D_80145FCC = D_800BDDDC;
-    D_800BDD50 = D_800BDA8C;
-    sCameraBlockedFrames = D_800BDCD8;
+    gCameraHold = gSavedCameraHold;
+    gCameraHoldPos.x = gSavedCameraHoldPos[0];
+    gCameraHoldPos.y = gSavedCameraHoldPos[1];
+    gCameraHoldPos.z = gSavedCameraHoldPos[2];
+    sCameraAutoTurn = gSavedCameraAutoTurn;
+    sCameraRecenterBlocked = gSavedCameraRecenterBlocked;
+    gStickIdleFrames = gSavedStickIdleFrames;
+    sCameraDist0 = gSavedCameraDist0;
+    sCameraDist1 = gSavedCameraDist1;
+    sCameraDist2 = gSavedCameraDist2;
+    sCameraDist3 = gSavedCameraDist3;
+    gCameraSnap = gSavedCameraSnap;
+    sCameraBlockedFrames = gSavedCameraBlockedFrames;
 }
 
 /* Saves the camera, then replaces it with the area's camera object (GENOBJ) whose MOJO p0 is id. */
 void Camera_UseAreaCamera(s32 id) {
     s32 i;
 
-    if (gCurrentArea == 44) {
+    if (gCurrentArea == AREA_TITLELEV) {
         return;
     }
-    gCamera->type = 7;
+    gCamera->type = OBJ_TYPE_CAMERA;
     Camera_Save();
     for (i = 0; i < gGenObjCameraCount; i++) {
         if (gGenObjCameras[i]->vars.genObjCamera.id == id) {
             *gCamera = *gGenObjCameras[i];
-            gCamera->type = 7;
+            gCamera->type = OBJ_TYPE_CAMERA;
             gCamera->update = Camera_UpdateFixed;
             return;
         }
@@ -1062,8 +1062,8 @@ void Camera_UpdateFixed(Object *obj) {
     Object view;
 
     Obj_SavePos(obj);
-    if (D_800BDB20) {
-        D_800BDB20 = 0;
+    if (gRestorePlayerAlpha) {
+        gRestorePlayerAlpha = 0;
         gPlayer->alpha = 0xFF;
     }
     view.rotX = obj->rotX;
@@ -1072,8 +1072,8 @@ void Camera_UpdateFixed(Object *obj) {
     view.worldPos[0] = obj->worldPos[0];
     view.worldPos[1] = obj->worldPos[1];
     view.worldPos[2] = obj->worldPos[2];
-    D_800B53F8 = 1;
-    D_800B5050 = *(Vec3f *)gPlayer->worldPos;
+    gCameraHold = 1;
+    gCameraHoldPos = *(Vec3f *)gPlayer->worldPos;
     Camera_SetViewRotation(&view);
 }
 
@@ -1121,10 +1121,10 @@ void ModifyCamera(s32 idx) {
                     d2 = gCameraPresets[idx].dist[2];
                     gCameraModes[i].dist[2] = d2;
                     d3 = gCameraPresets[idx].dist[3];
-                    D_80145FC0 = d0;
-                    D_80145FC4 = d1;
-                    D_80145FC8 = d2;
-                    D_80145FCC = d3;
+                    sCameraDist0 = d0;
+                    sCameraDist1 = d1;
+                    sCameraDist2 = d2;
+                    sCameraDist3 = d3;
                     gCameraModes[i].dist[3] = d3;
                     break;
             }
@@ -1143,7 +1143,7 @@ void ModifyCamera(s32 idx) {
             sCameraOffsets = sCameraOffsetsDefault;
             break;
     }
-    D_800BDA0C = idx;
+    gCameraPreset = idx;
 }
 
 /* Returns the camera to mode 2 with a 45 degree field of view. */

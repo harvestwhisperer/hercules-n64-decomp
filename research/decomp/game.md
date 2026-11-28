@@ -40,7 +40,7 @@ No `__FILE__` string and no padding inside the range. `research/tu/game_text.tsv
 only where a function starts 16-aligned in every version with no padding: before
 `Hud_DrawHealthBar` and before `Hud_Update` (both "ro ok"); every other start is unaligned in some
 version. Neither is confirmed: no section evidence separates them (the first part has no
-`.data`; its only unreferenced `.rodata`, `D_80000594` `"_gamefile_ size:%d  Must add (%d) bytes
+`.data`; its only unreferenced `.rodata`, `sGameFilePadMsg` `"_gamefile_ size:%d  Must add (%d) bytes
 to pad[]\n"`, a compiled-out save-size check, lies after `Area_Enter`'s jump tables and before
 `Hud_DrawLiftGauge`'s colours). Functionally the parts would be game/area setup
 (`DelayLoop`..`Game_FreeSharedResources`), the bar drawers (`Hud_DrawHealthBar`..`Hud_DrawAimGauge`) and the
@@ -84,8 +84,8 @@ Callers: inside the TU / other TUs (from the us asm).
 | `Player_Land` | Lands an object on the floor at `floorY`: stops its fall and, for a player that was falling (unk_48 > 0), runs the landing of its player type. | - | serena tu_66C50 tu_6BA50 | matching |
 | `LiftGauge_Step` | Steps the gauge `value` (0..100000): mode 0 drains it by a growing amount (rate / 16 plus sGaugeDrainStep, which grows every 32 frames); mode 0x8000 refills it by 10000 - rate when the button A of controller `port` is pressed, else drains it every other frame. Returns the new value (undefined for other modes). | - | tu_6BA50 | matching |
 | `LevelBounds_Reset` | Empties the level bounding box (gLevelBoundsMin min, gLevelBoundsMax max). | - | mojo | matching |
-| `LevelBounds_AddModel` | Grows the level bounding box by model slot `slot` placed at (x, y, z); D_800B5410 tracks the lowest point. | - | mojo | matching |
-| `Player_Switch` | Switches the player character in two steps. State 1 (when `newType` differs from the player's): saves both characters' positions and headings, plays the swap animation on both and points the camera at the player; returns state 2. State 2: turns the player into an NPC at its saved place and the NPC `other` into the player of type `newType`, frees the old player's resources (tag 5/7/9) and restores the camera. The state is kept in gPlayerSwitchState. | - | dialog main | NON_MATCHING: the ROM reloads the player type after clearing D_801460E8 |
+| `LevelBounds_AddModel` | Grows the level bounding box by model slot `slot` placed at (x, y, z); gLevelLowestY tracks the lowest point. | - | mojo | matching |
+| `Player_Switch` | Switches the player character in two steps. State 1 (when `newType` differs from the player's): saves both characters' positions and headings, plays the swap animation on both and points the camera at the player; returns state 2. State 2: turns the player into an NPC at its saved place and the NPC `other` into the player of type `newType`, frees the old player's resources (tag 5/7/9) and restores the camera. The state is kept in gPlayerSwitchState. | - | dialog main | NON_MATCHING: the ROM reloads the player type after clearing gNoAttackerFrames |
 | `Player_DropLockOn` | Drops the player's lock-on: plays the type's lock animation while alive and clears the target (unk_54) and the marker gTargetMarker's target. | TargetMarker_Update | serena | matching |
 | `Player_ChooseAttack` | Chooses the player's attack (unk_2C) against `target`: 2 when the target can be finished (unk_54 >= unk_B0) and is in reach; while locked on (unk_54) and moving (unk_44 > 20), 4 (5 within 10 frames of a back attack) toward the target or 3 away from it; else 1 when moving, 0 standing. Also keeps a 10-frame timer per stick quadrant (sStickQuadrantTimers) while moving. | - | serena tu_66C50 tu_6BA50 | NON_MATCHING: `target` is copied to $s1 at entry, in the ROM only before its first use |
 | `Hud_LoadPictures` | Loads the HUD pictures into their gIconTable slots (allocation tag 3). | Game_LoadSharedResources GameOver_Update | pause | matching |
@@ -104,7 +104,7 @@ Callers: inside the TU / other TUs (from the us asm).
 | `Player_TakeControl` | Takes control from the player: clears its unk_48 (kept at -1, and at -2 in area 0xC) and sets the idle per-frame function of its type. | Warp_Update | camera cyclops dialog level main npc | matching |
 | `BreakAnim_Update` | Update of an object playing a one-shot animation on the object unk_2C (copying its position and rotation): at the end it fades out by 10 per frame, then destroys both. | - | tu_304C0 tu_6BA50 | matching |
 | `Chest_Update` | Per-frame function of a chest (mojo kinds 0x4F/0x52, ")CHEST"): plays animation 7 or 8 once when gDialogVars.unk_74 / unk_78 name this chest (unk_48). | - | mojo | matching |
-| `Area_MakeDialogNames` | Builds the dialog names of an area: D_800C7FA8[i] "DLROOM_<room>_<i>" in the inside areas (rooms numbered from area 0x18), else "DLV<first 4 letters of the area name>_<i>", and gChestDialogNames[i] "DLCHEST_<area name>_<i>", for i 0..15. | Area_Enter | - | NON_MATCHING: the ROM keeps area * 20 and the name table in separate registers |
+| `Area_MakeDialogNames` | Builds the dialog names of an area: gNpcDialogNames[i] "DLROOM_<room>_<i>" in the inside areas (rooms numbered from area 0x18), else "DLV<first 4 letters of the area name>_<i>", and gChestDialogNames[i] "DLCHEST_<area name>_<i>", for i 0..15. | Area_Enter | - | NON_MATCHING: the ROM keeps area * 20 and the name table in separate registers |
 | `MovingTrap_Update` | Per-frame function of a moving trap (mojo kind 0x50: "LBBLADE", "LBSLAB", "LBSPIK") along axis unk_2C, unk_34 units from its start (unk_74..unk_7C) at speed unk_40 out and unk_44 back, waiting unk_3C / unk_38 ticks at the ends (state unk_84; first start after unk_50; unk_80 links it to the player's unk_80). It carries the player standing on it, pushes the player out of its box, and with unk_30 > 0 crushes the player on its leading side (unk_4C) for unk_30 damage. unk_190 is its sound emitter. | - | mojo | NON_MATCHING: the moved distance is made absolute before unk_70/unk_34 are loaded |
 | `Area_Leave` | Leaves the current area: frees its resources and those of the players and effects. | Area_Enter | - | matching |
 | `func_8000F208` | Moves the HUD (type 9) to the last update pass and stops the object of type 6. | Area_Enter | - | matching |
@@ -135,7 +135,7 @@ Identified while writing the C (types used in the `.c` / header):
 - `gBreakableActors[11]`: hidden model actors of the shared item models (an array: as scalars the
   compiler reorders `Area_Leave`'s loads and stores).
 - `gLevelBoundsMin[3]` / `gLevelBoundsMax[3]`: level bounding box min / max (`LevelBounds_Reset`,
-  `LevelBounds_AddModel`); `D_800B5410` the lowest point (reset to -1500).
+  `LevelBounds_AddModel`); `gLevelLowestY` the lowest point (reset to -1500).
 - `sSwitchOldPlayer`..`sSwitchNewHeading`: player-switch state; `sStickQuadrantTimers[4]`: stick quadrant timers.
 - `gSfxVolume[9]`: `Area_ResetState` clears words 1..8 (save/audio use word 0 as the effects volume).
 - `gDialogVars` fields used here: `unk_8` (timer of trigger `gTrigChironPoint8` running), `unk_C[20]`
@@ -190,7 +190,7 @@ Identified while writing the C (types used in the `.c` / header):
   `pad_8` → `unk_8` + `unk_C[20]`, `pad_70` → `unk_70`..`unk_7C` + `pad_80`, `pad_98` → `unk_98`.
 - Sizes for `symbols.csv`: `gBreakableActors` 0x2C (`Object *[11]`), `gLevelBoundsMin` / `gLevelBoundsMax` 0xC,
   `sStickQuadrantTimers` 0x10, `sSwitchOldPos` / `sSwitchNewPos` 0xC, `gMenuResIds` 0xA0, `gChestDialogNames` 0x180,
-  `D_800C7FA8` 0x180, `D_800BDA98` 0x28, `gSfxVolume` 0x24.
+  `gNpcDialogNames` 0x180, `D_800BDA98` 0x28, `gSfxVolume` 0x24.
 - `strlen` (`string.h`) is unsigned: `Area_MakeDialogNames` compares its result with `sltiu`.
 - `Item_ShowPickup` takes the item (`s32 item`); `dialog.c` calls it without an argument (the ROM
   has the item in `$a0`); the header keeps an unprototyped `void Item_ShowPickup();` until `dialog.c`
@@ -204,9 +204,9 @@ Identified while writing the C (types used in the `.c` / header):
 
 ## Version differences
 
-- `Hud_Update` (PAL): after the charge/aim gauges, `if (Dialog_CanStart(-2)) D_pal_800BE008 =
-  1;`, and the item icon (bottom right) is drawn only once `D_pal_800BE008` is set. Proposed line
-  for docs/version_diffs.md: "`Hud_Update` (HUD) sets `D_pal_800BE008` when
+- `Hud_Update` (PAL): after the charge/aim gauges, `if (Dialog_CanStart(-2)) gInteractIconReady =
+  1;`, and the item icon (bottom right) is drawn only once `gInteractIconReady` is set. Proposed line
+  for docs/version_diffs.md: "`Hud_Update` (HUD) sets `gInteractIconReady` when
   `Dialog_CanStart(-2)` and draws the current-item icon only while it is set."
 - Resource IDs (written with `RES(us, pal)`; prototypes -2 from 2006): `Game_LoadSharedResources`,
   `Hud_LoadPictures`, `Breakables_LoadModels`, `CollapsingHut_Create`, `Item_ShowPickup`, `GameOver_Update`,
@@ -303,10 +303,10 @@ Names for the remaining placeholders (all tentative). Callers from the C and the
   (`Obj_DestroyType` resets destroyed objects to type 0, `Obj_DrawAll` skips it), so the first
   call only runs `destroy` on empty slots.
 - `Hud_DrawAimGauge`: `Hud_Update` calls it only for Serena (`gPlayer->vid == 5`,
-  no dialog), at (275, 113) like the lift gauge, with `front` = `D_800BDA34` and `back` =
-  `D_800BCCA8`. `D_800BDA34` is the aim pitch: in the first-person cameras
+  no dialog), at (275, 113) like the lift gauge, with `front` = `gAimGaugePitch` and `back` =
+  `gAimGaugeTargetPitch`. `gAimGaugePitch` is the aim pitch: in the first-person cameras
   `(rotX + 7000) / 16000` (camera.c), in `Serena_Actions` the draw progress of animation 0x68.
-  `D_800BCCA8` is `|Serena_AimPitch| / 16384` to the locked target (`Serena_Update`). The red bar
+  `gAimGaugeTargetPitch` is `|Serena_AimPitch| / 16384` to the locked target (`Serena_Update`). The red bar
   shows the target pitch and the green bar the current one. The rest of that HUD block is the aim reticle.
 - `Obj_RestorePosKeepY`: `Obj_RestorePos` without y: restores x, z and the
   rotation from `prevPos` / `savedRot*`. Called after a move into a sector of kind 4

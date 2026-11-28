@@ -67,7 +67,7 @@ Evidence:
 | `Baker_Create` | create the baker (model 0x31, type 0x34) | `actor_spawn` | NON_MATCHING: store scheduling | `Baker_Create` (tentative) |
 | `Zeus_Create` | create Zeus (model 0x35, type 0x35) | `actor_spawn` | NON_MATCHING: store scheduling | `Zeus_Create` (tentative) |
 | `Farmer_Create` | create the farmer (model 0x36, type 0x36) | `actor_spawn` | NON_MATCHING: store scheduling | `Farmer_Create` (tentative) |
-| `Tailor_Create` | create NPC model 0x37, type 0x37 (trigger `D_800C7FA8[unk_48]` later) | `actor_spawn` | NON_MATCHING: store scheduling | — |
+| `Tailor_Create` | create NPC model 0x37, type 0x37 (trigger `gNpcDialogNames[unk_48]` later) | `actor_spawn` | NON_MATCHING: store scheduling | — |
 | `Bird_Create` | create roaming animal (model 0x33, type 0x3D) | `actor_spawn` | NON_MATCHING: store scheduling | — |
 | `Bird_Update` | roaming animal: pick one of 4 points, walk (`Obj_MoveTowards`) | object `unk_170` | NON_MATCHING: `% 4` temp register (2 insns) | — |
 | `Frog_Create` | create hopping animal (model 0x32, type 0x3B) | `actor_spawn` | NON_MATCHING: store scheduling | — |
@@ -109,7 +109,7 @@ in `Hephaestus_Talk` (`Dialog_CanStart(0)`).
 | `Npc_Footsteps` | `Npc_Footsteps` | tentative | step sounds at frames 8/24 |
 | `gChironDialogs` | `gChironDialogs` | tentative | "DLCHER_*" by area |
 | `gChironPaths` | `gChironPaths` | tentative | read by `Chiron_WalkPath` |
-| `D_800C7FA8` | — | | NPC dialog names `char[][0x18]` by `unk_48` (owner `tu_0A450`) |
+| `gNpcDialogNames` | — | | NPC dialog names `char[][0x18]` by `unk_48` (owner `tu_0A450`) |
 
 ## Proposed atlas changes
 

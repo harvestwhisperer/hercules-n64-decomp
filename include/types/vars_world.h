@@ -84,10 +84,10 @@ typedef struct ForestGateVars {
 } ForestGateVars;
 SIZE_ASSERT(ForestGateVars, 0x74);
 
-/* Chasm object D_80151E9C (trigger callback Chasm_TriggerUpdate). */
+/* Chasm object gChasmTiltObject (trigger callback Chasm_TriggerUpdate). */
 typedef struct ChasmVars {
     /* 0x02C */ u8 pad_2C[0x4];
-    /* 0x030 */ struct Object *link; /* object swapped in when the sequence ends (D_80151E58) */
+    /* 0x030 */ struct Object *link; /* object swapped in when the sequence ends (gChasmEndObject) */
     /* 0x034 */ u8 pad_34[0x34];
     /* 0x068 */ s32 tiltSpeed; /* rotX speed, +40 per frame */
     /* 0x06C */ s32 doneFrame; /* gFrameCount when it finished */

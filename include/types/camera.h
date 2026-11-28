@@ -14,7 +14,7 @@ typedef struct CameraMode {
     /* 0x08 */ s32 aimX;      /* copied to the camera's aimX (CameraVars) */
     /* 0x0C */ s32 aimY;      /* copied to the camera's aimY */
     /* 0x10 */ s32 aimZ;     /* copied to the camera's aimZ */
-    /* 0x14 */ s32 dist[4];  /* distances, copied to D_80145FC0..D_80145FCC */
+    /* 0x14 */ s32 dist[4];  /* distances, copied to sCameraDist0..sCameraDist3 */
     /* 0x24 */ s32 pitch;     /* copied to the camera's pitch (16-bit angle) */
     /* 0x28 */ s32 yaw;     /* copied to the camera's yaw (16-bit angle) */
     /* 0x2C */ s32 turnRate;     /* copied to the camera's turnRate */

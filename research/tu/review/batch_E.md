@@ -93,7 +93,7 @@ Two alignment facts that help with judging cuts:
 1. Minotaur actor (`DLMINO_ASTRLAIR`, `DLMINO_GIGALAIR`, `DLMINO_LABRINTH` in Minotaur_Defeated):
    init Minotaur_Create, AI Minotaur_Update, update Minotaur_Collide (called from tu_2E080, tu_56610,
    tu_66C50, tu_6BA50 and tu_72FD0, the common actor-update caller set). .data
-   `D_800B5B00-0F`, .bss `D_80146560`. The existing start is good: .rodata has an 8-byte zero pad
+   `sMinotaurDeathDone-0F`, .bss `sMinotaurWanderDir`. The existing start is good: .rodata has an 8-byte zero pad
    at `0x80002F88` (more than 8-alignment needs) in all versions.
 
 2. Spec:
@@ -102,8 +102,8 @@ Two alignment facts that help with judging cuts:
    ```
 
 3. Rejected:
-   - Minotaur_Hurt and Minotaur_KnockedDown (`ro ok`): .data `D_800B5B00` (Minotaur_Defeated) and
-     `D_800B5B04/06` (Minotaur_TurnToPlayer) are in one 16-byte block, so Minotaur_Defeated..Minotaur_TurnToPlayer
+   - Minotaur_Hurt and Minotaur_KnockedDown (`ro ok`): .data `sMinotaurDeathDone` (Minotaur_Defeated) and
+     `sMinotaurPlayerAngle/06` (Minotaur_TurnToPlayer) are in one 16-byte block, so Minotaur_Defeated..Minotaur_TurnToPlayer
      share an object. Also Minotaur_PlayHitSounds is a static helper called only by these two
      functions. High.
    - Minotaur_TryBlock (`ro ok`): last function, called only by Minotaur_Collide, so it is a static
@@ -116,7 +116,7 @@ Two alignment facts that help with judging cuts:
 1. Two boss actors, each with the standard layout (init called from tu_5EF90 actor_spawn,
    then helpers, then an update called by the common actor-update caller set):
    - Cyclops_Create..Cyclops_Footsteps: **Cyclops?** (`DLCYKE_AWAKEN`, `DLCYKE_DEFEATED`), update
-     Cyclops_Collide, .data `D_800B5B10`.
+     Cyclops_Collide, .data `sCyclopsDeathDone`.
    - Warrior_Draw..Warrior_LoadAnimSet1: **Ares** (`DLSTR06_ARES_DEFEATED` in Warrior_Defeated), init
      Warrior_Create, update Warrior_Collide, .data `gAresWave`, static .bss
      `sAresCopy1/74`.
@@ -132,7 +132,7 @@ Two alignment facts that help with judging cuts:
      (both called from tu_5EF90) and its own update (both called from tu_2E080, tu_56610,
      tu_66C50, tu_6BA50, tu_72FD0), so they are two parallel copies of the actor layout.
    - Strings and dialog keys differ (DLCYKE_* vs DLSTR06_ARES_*).
-   - .data: Cyclops `D_800B5B10` (16 bytes), then Ares `gAresWave`, which starts 16-aligned.
+   - .data: Cyclops `sCyclopsDeathDone` (16 bytes), then Ares `gAresWave`, which starts 16-aligned.
      .bss: only Ares has statics (`80146570`, its own 16-aligned piece).
    - .rodata: Cyclops ends with `D_80003278` (to `0x3280` with a zero word at `0x327C`). Ares
      starts at `D_80003280`, 16-aligned in all four versions (pal `0x800032B0`).
@@ -183,7 +183,7 @@ Two alignment facts that help with judging cuts:
    - Satyr_InitRanges..Satyr_Footsteps: AI-state-machine actor ("Unknown AI state:%d\n" in
      Satyr_Update). Init Satyr_Create; update Satyr_Collide (common caller set). Distance
      classes come from Satyr_InitRanges/Satyr_DistanceClass (thresholds 1000/1700/5000/6000 in static
-     .bss `D_80146580-90`). Arrow_Update is a type switch into every actor's update.
+     .bss `sSatyrShootRange-90`). Arrow_Update is a type switch into every actor's update.
    - Npc_PushOut..Critter_Update: town NPCs. Init per NPC, all spawned by tu_5EF90:
      `DLSALMO_SHOPPING`, Chiron (.data `gChironDialogs` -> `DLCHER_DIALOG`, `DLCHER_ALPSIUS`),
      `DLAPHRO_FIRSTCONTACT`, `DLSCRIB_FIRST`/`DLSCRIB_SAVE`, `DLCAT_START`, `DLLG_START`,
@@ -210,7 +210,7 @@ Two alignment facts that help with judging cuts:
    - Static .bss is far from the NPC block's (`8014E3B0..`, `8014FFB0..`).
 
    Cut at **Npc_PushOut: high** (between the AI block and the NPC block).
-   - .bss: the AI block's statics `D_80146580..D_80146593` (Satyr_InitRanges/A50/E18/56464) are
+   - .bss: the AI block's statics `sSatyrShootRange..D_80146593` (Satyr_InitRanges/A50/E18/56464) are
      followed by 12 bytes of padding, and the NPC statics start at `gCatHome`
      (Cat_Update, Chiron_Create, Chiron_WalkPath). That is a new 16-aligned piece between two
      4-byte variables, the same per-object pattern as tu_46700/tu_47E30/Ares just before. So an
@@ -230,7 +230,7 @@ Two alignment facts that help with judging cuts:
      non-static (also called from tu_2E080, tu_66C50, tu_6BA50, tu_72FD0).
 
    Rejected:
-   - Satyr_DistanceClass (`ro ok`): shares the static .bss thresholds `D_80146580-90` with
+   - Satyr_DistanceClass (`ro ok`): shares the static .bss thresholds `sSatyrShootRange-90` with
      Satyr_InitRanges (writer). Also static: only callers are Satyr_Walk..Satyr_ChargeBlocked. High.
    - Satyr_FacePlayer (`ro ok`): static Satyr_DistanceClass (before) is called from both sides. High.
    - Salmoneus_Create (`ro ok`): see above. The DLCHER .rodata/.data ties Npc_PushOut to

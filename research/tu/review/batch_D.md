@@ -68,13 +68,13 @@ There is high confidence that a cut lies at `8002F8C0` or `8002F9F0`, and medium
   - `800319B4` installs `&Actor_HeldUpdate`.
   - `800323E4` calls `80033B34`.
 
-  Each candidate also has 12–39 crossing calls. The `.data` of the middle group is a single piece (`D_800B5410`? and `sLockOnIndex`).
+  Each candidate also has 12–39 crossing calls. The `.data` of the middle group is a single piece (`gLevelLowestY`? and `sLockOnIndex`).
   - `80031720`: its only caller is `80031624`, just before it (a sort helper).
   - `800349A0`/`80034F30`: they would separate `8003541C`/`8003547C`/`80035550` (object utilities used all over the middle group) from their callers.
 - `80035330`: reject. It is `8002FC2C`'s callback, and `8003541C`/`8003547C`/`80035550` after it are object utilities, not level code.
 - `800375B0`: reject (medium). `80035610` would be left alone, calling the static-like FE init `8003C4CC` at the far end. Both are level-id switches called from `tu_0A450`.
 - `800376F0`, `80038880`: reject (high). They would split dispatcher `800375B0` from its 17 static-like case handlers.
-- `8003A580` (FE start): reject (low-medium); it is the only plausible further cut. In favour: FE `.data` begins at the 16-aligned `D_800B59D0`, and the "Unknown FE state" string is there. Against:
+- `8003A580` (FE start): reject (low-medium); it is the only plausible further cut. In favour: FE `.data` begins at the 16-aligned `sSfxLevelChanged`, and the "Unknown FE state" string is there. Against:
   - `80038520`/`8003A34C` (level scripts) call the static-like `8003D5F8` at the TU end.
   - `80035610` calls `8003C4CC`.
   - The story's own variables `gCreditsStringsId-98` sit in the level-table piece, so story code (after `8003A580`) would reference another object's data.

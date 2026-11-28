@@ -3,6 +3,12 @@
 
 #include "ultra64.h"
 
+/* Controller ports (MAXCONTROLLERS = 4). */
+#define CONTROLLER_1 0
+#define CONTROLLER_2 1
+#define CONTROLLER_3 2
+#define CONTROLLER_4 3
+
 /* Controller 0 input, updated by Cont_Read once per frame. */
 extern s32 gContHeld[4];          /* buttons held */
 extern s32 gContPressed[4];       /* buttons pressed this frame ([0]: controller 0) */

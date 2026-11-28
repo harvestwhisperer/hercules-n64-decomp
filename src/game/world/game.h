@@ -7,26 +7,26 @@
 #include "types/geometry.h"
 
 extern s32 gFrontEndSkipIntro;           /* back at the front end: FrontEnd_Init skips its intro */
-extern s32 D_800A8684;           /* restarts the chasm sequence of level Chasm_TriggerUpdate when > 0 */
+extern s32 gChasmRestart;           /* restarts the chasm sequence of level Chasm_TriggerUpdate when > 0 */
 extern Object *gCandidateMarker;       /* second target marker (type 0x43, CandidateMarker_Create) */
 extern s32 gCurrentArea;           /* current area (gLevelTable index) */
-extern Object *D_800BCC74;       /* object the player is pushed by (crushes it, MovingTrap_Update); wall object hit by the current attack */
+extern Object *gHerculesWallObject;       /* object the player is pushed by (crushes it, MovingTrap_Update); wall object hit by the current attack */
 extern Object *gSpellTargets[5];    /* enemies in view, gSpellTargetCount of them (filled by level GosPedestal_Update) */
 extern f32 gFloorY;
 extern s32 gSwitchObjectCount;
 extern Object *gTargetMarker;       /* target marker of the player (type 0x44, TargetMarker_Create) */
 extern f32 gWallNormal[3];       /* wall normal from Obj_CollideWalls */
 extern Object *gSectorCamera;       /* camera object (gGenObjCameras) of the sector the player is in */
-extern f32 D_800BCCA8;           /* |pitch| to the locked target, 0..1 (second HUD gauge) */
-extern s32 D_800BCCAC;
-extern s32 D_800BCCB4;
+extern f32 gAimGaugeTargetPitch;           /* |pitch| to the locked target, 0..1 (second HUD gauge) */
+extern s32 gWarriorBaseAnimsLoaded;
+extern s32 gWolfAnimsLoaded;
 extern s32 gPlayerType;           /* player type (1-2 Hercules, 3-4 Iolaus, 5 Serena) */
 extern s32 gFootstepSfx;
 extern s16 gDialogActive;           /* a dialog is loaded (Dialog_LoadByName .. DisplayDialog close) */
 extern Object *gCamera;       /* camera object (position at worldPos) */
 extern Object *gDinarEffect;       /* dinar effect at the player (DinarVars: sfx 0x5B pickup, 0x85 theft) */
 extern Object *gWallObject;     /* owner of the wall triangle hit by Obj_MoveAndLand, NULL if none */
-extern f32 D_800BCCF0;           /* projection scale (focal length in pixels) */
+extern f32 gProjScale;           /* projection scale (focal length in pixels) */
 extern f32 gCameraFov;           /* field of view (degrees) */
 extern char gChestDialogNames[16][0x18]; /* chest dialog names "DLCHEST_<area>_<i>" (Area_MakeDialogNames) */
 extern Object *gModelSlotObj[0x38]; /* object of each model slot */
@@ -38,9 +38,9 @@ extern s32 D_800BD2EC;
 extern s32 gMessageColor[3];        /* on-screen message colour (R, G, B) */
 extern s32 gSectorMax;           /* last sector index */
 extern Object *gEnemyHealthBar;       /* enemy health bar (EnemyHealthBarVars) */
-extern s32 *D_800BD350;          /* [2]: view angle used for panning */
-extern s32 D_800BD364;
-extern Object *D_800BD36C;       /* object sounds are heard from */
+extern s32 *gSfxListenerAngles;          /* [2]: view angle used for panning */
+extern s32 gMnemAnimsLoaded;
+extern Object *gSfxListener;       /* object sounds are heard from */
 extern s32 gViewRoti[3][3];     /* fixed-point (Q15) rotation */
 extern s32 gMenuResIds[40];      /* resource IDs of the front end and the menus */
 extern char gMessageText[];        /* on-screen message text ("%d Dinars", "5 Dinars stolen!") */
@@ -52,8 +52,8 @@ extern s32 gPlayerInvulnBlink;           /* player blinks while gPlayerInvulnTim
 extern Object *gFloorObject;
 extern s32 rot_num;              /* model matrices used this frame */
 extern s32 gMusicVolumeMax;           /* music volume ceiling */
-extern s32 D_800BDA30;
-extern f32 D_800BDA34;           /* camera pitch, 0 (-7000) to 1 (9000) */
+extern s32 gLevelSelectWarp;
+extern f32 gAimGaugePitch;           /* camera pitch, 0 (-7000) to 1 (9000) */
 extern Object *gBreakableActors[11];   /* hidden model actors of the breakable objects (Breakables_LoadModels): [kind] for kinds 0..7, [8 + kind] break pieces of kinds 0..2 ([7] is kind 7's) */
 extern f32 gViewRot[3][3];     /* float rotation */
 extern s32 D_800BDA98[10];       /* cleared on entering an area (Area_ResetState); [0] read by level Chasm_TriggerUpdate */
@@ -62,7 +62,7 @@ extern Object *gWarpInPoints[];  /* warp-in points of the area (door destination
 extern s32 gFallTimer;           /* fall timer; -50 after the fall scream */
 extern s32 gDefaultDrawRange;           /* default draw range of the area (PropVars.cullRange of mojo objects) */
 extern Object *gWadeRipple;       /* wading ripple (Sprite_Animate) */
-extern Object *D_800BDCE0;       /* object under the actor, set by the collision code */
+extern Object *gSurfaceObject;       /* object under the actor, set by the collision code */
 extern s32 gMinotaurAxeMtx;
 extern s32 gWarriorAnimSet2Loaded;           /* animation set of Warrior_LoadAnimSet2 loaded */
 extern s32 gMessageTimer;           /* message frames left */
@@ -70,9 +70,9 @@ extern Object *gSectorCameraTarget;       /* player the sector camera gSectorCam
 extern AimTarget gAimTarget; /* first-person aim target (Player_FindAimTarget) */
 extern s32 gHercGrabRootMtx;
 extern s32 gAPressed;           /* A pressed this frame (player updates) */
-extern s32 D_800BDD50;
+extern s32 gCameraSnap;
 extern s32 gSpawnGroupKills[8];        /* kills per spawn group 1..8 ([group - 1]; Spawner_Update replaces them) */
-extern s32 D_800BDDB0;
+extern s32 gCameraRestorePending;
 extern s32 gPlayerSwitchState;           /* Player_Switch state */
 extern s32 gDemoPlaying;           /* demo playing */
 extern s32 gFrameCount;           /* frame counter */
@@ -84,14 +84,14 @@ extern s32 gGenObjCameraCount;   /* entries in gGenObjCameras */
 extern Mtx gRotMats[0x140][2]; /* model matrices, [index][frame buffer] */
 extern f32 gFloorNormal[3];      /* normal of the floor found by Obj_MoveAndLand */
 extern s32 gSfxVolumeMax;           /* effects volume ceiling */
-extern char D_800C7FA8[][0x18]; /* dialog names, by town person (WarriorVars.variant, NpcVars.dialogIndex) */
-extern s32 D_800C8174;
+extern char gNpcDialogNames[][0x18]; /* dialog names, by town person (WarriorVars.variant, NpcVars.dialogIndex) */
+extern s32 gWarpActive;
 extern s32 gLiftGauge;           /* lift gauge, 0..100000: A mashed while lifting (Hercules) */
 extern s32 gPlayerInvulnTimer;           /* player invulnerability frames (Obj_TakeDamage; counted down by ModelActor_Draw) */
 extern s32 gBraxisJawMtxLocal;
 extern Object *gDialogObj;       /* dialog object (Dialog_CreateObject) */
 #if defined(VERSION_PAL)
-extern s32 D_pal_800BE008;         /* dialog shown (set by Dialog_LoadByName, cleared by DisplayDialog) */
+extern s32 gInteractIconReady;         /* dialog shown (set by Dialog_LoadByName, cleared by DisplayDialog) */
 #endif
 
 void DelayLoop(void);

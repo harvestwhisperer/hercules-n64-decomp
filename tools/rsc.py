@@ -5,6 +5,7 @@
     tools/rsc.py extract [-v us]          -> assets/<ver>/rsc/NNNN.bin (inflated; gitignored)
     tools/rsc.py diff    <verA> <verB>    align resources by content, report inserted/removed/changed
     tools/rsc.py types   [-v us]          -> research/assets/<ver>_rsc_types.tsv (type of every entry)
+    tools/rsc.py ids     [--check]        -> include/ids/rsc.h (a macro per resource ID, all versions)
 
 Format (little-endian, see docs/rom_layout.md):
     u32 count, u32 count                   count includes a final terminator entry
@@ -19,9 +20,11 @@ import argparse
 import csv
 import difflib
 import hashlib
+import re
 import struct
 import sys
 import zlib
+from functools import cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,6 +32,7 @@ ROMS = {"us": ("baserom.z64", 0xBCBC0), "p1999": ("prototype-1999.z64", 0xBCBC0)
         "p2000": ("prototype-2000.z64", 0xBCD00), "pal": ("baserom-pal.z64", 0xBD1E0)}
 
 
+@cache
 def load(ver: str) -> list[dict]:
     rom, base = ROMS[ver]
     d = (ROOT / rom).read_bytes()
@@ -260,12 +264,166 @@ def cmd_types(ver: str) -> None:
     print(f"{ver}: {len(ents)} resources: {summary}; wrote {out.relative_to(ROOT)}")
 
 
+# --- resource ID macros (include/ids/rsc.h) ------------------------------------------------
+
+IDS_H = ROOT / "include/ids/rsc.h"
+PROTO_GAP = 2006  # the prototypes lack two entries just before this us ID
+ID_PREFIX = {"model": "MODEL", "ska": "SKA", "image": "IMAGE", "ci8": "CI8", "tlut": "TLUT", "i8": "I8",
+             "mojo": "MOJO", "texbank": "TEXBANK", "dialog": "DIALOG", "strings": "STRINGS"}
+
+
+def types_tsv(ver: str) -> list[dict]:
+    with (ROOT / "research/assets" / f"{ver}_rsc_types.tsv").open() as fh:
+        return list(csv.DictReader(fh, delimiter="\t"))
+
+
+def id_map(a: str, b: str) -> dict[int, int]:
+    """us-style alignment of version a's IDs to version b's: identical content in order, entries
+    replaced one for one, then the same name, then the same type in order within a changed block.
+    """
+    ea, eb = load(a), load(b)
+    ta, tb = types_tsv(a), types_tsv(b)
+    sm = difflib.SequenceMatcher(None, [e["sha1"] for e in ea], [e["sha1"] for e in eb], autojunk=False)
+    m: dict[int, int] = {}
+    for tag, i1, i2, j1, j2 in sm.get_opcodes():
+        if tag == "equal" or (tag == "replace" and i2 - i1 == j2 - j1):
+            m.update({i1 + k: j1 + k for k in range(i2 - i1)})
+            continue
+        left, right = list(range(i1, i2)), list(range(j1, j2))
+        byname = {tb[j]["name"]: j for j in right if tb[j]["name"]}
+        for i in list(left):
+            j = byname.get(ta[i]["name"]) if ta[i]["name"] else None
+            if j is not None and j in right:
+                m[i] = j
+                left.remove(i)
+                right.remove(j)
+        for t in {ta[i]["type"] for i in left}:
+            li = [i for i in left if ta[i]["type"] == t]
+            rj = [j for j in right if tb[j]["type"] == t]
+            if len(li) == len(rj) or t == "strings":  # a string set per language; PAL lacks en2 (last)
+                m.update(zip(li, rj))
+    # a duplicated entry (PAL repeats two) maps to its first copy, the one the code loads
+    free = sorted(set(range(len(eb))) - set(m.values()))
+    prev = -1
+    for i in sorted(m):
+        j = m[i]
+        dup = [k for k in free if prev < k < j and eb[k]["sha1"] == eb[j]["sha1"]]
+        if dup:
+            free.remove(dup[0])
+            free.append(j)
+            free.sort()
+            m[i] = j = dup[0]
+        prev = j
+    return m
+
+
+def id_name(row: dict) -> str:
+    t, nm, i = row["type"], row["name"], int(row["index"])
+    pre = ID_PREFIX.get(t, t.upper().replace("_", ""))
+    words = nm.split()
+    if t == "model" and words[:1] == ["object"]:
+        return f"{pre}_" + "".join(c for c in words[1].upper() if c.isalnum())
+    if t in ("mojo", "texbank") and words[:1] == ["level"]:
+        return f"{pre}_{words[1].upper()}"
+    if t == "dialog" and words[:1] == ["dialog"]:
+        return f"{pre}_{words[1].upper()}_{words[2].upper()}"
+    if words[:2] == ["story", "picture"]:
+        return f"{pre}_STORY_{words[2]}"
+    if words[:1] == ["face"]:
+        return f"{pre}_FACE_{words[1]}"
+    return f"{pre}_UNK_{i}"
+
+
+def existing_ids() -> tuple[dict[int, str], dict[int, str]]:
+    """Macro names in the current header by us ID, and by PAL ID for the PAL-only entries (names
+    given by hand survive regeneration)."""
+    us: dict[int, str] = {}
+    pal: dict[int, str] = {}
+    if IDS_H.exists():
+        for m in re.finditer(r"^#define (\w+)\s+RES\((-?\d+), *(-?\d+)\)", IDS_H.read_text(), re.M):
+            i, j = int(m.group(2)), int(m.group(3))
+            if i >= 0 and i not in us:
+                us[i] = m.group(1)
+            else:
+                pal[j] = m.group(1)
+    return us, pal
+
+
+def ids_rows() -> list[tuple[str, int, int, str]]:
+    """(name, us ID, pal ID or -1, type) for every us entry."""
+    us = types_tsv("us")
+    pal = id_map("us", "pal")
+    for v in ("p1999", "p2000"):
+        bad = [i for i, j in id_map("us", v).items() if j != (i - 2 if i >= PROTO_GAP else i)]
+        if bad:
+            sys.exit(f"{v}: IDs not at us - 2 from {PROTO_GAP}: {bad[:10]}")
+    keep, keep_pal = existing_ids()
+    rows, seen = [], set()
+    for r in us:
+        i = int(r["index"])
+        nm = keep.get(i) or id_name(r)
+        if nm in seen and i not in keep:
+            nm = f"{nm}_{i}"
+        seen.add(nm)
+        rows.append((nm, i, pal.get(i, -1), r["type"]))
+    # PAL entries with no us counterpart: a copy of an us entry (RES(us, pal)), else PAL-only (us -1)
+    ep, tp = load("pal"), types_tsv("pal")
+    by_sha = {e["sha1"]: e["index"] for e in load("us")}
+    named = {i: nm for nm, i, _, _ in rows}
+    for j in sorted(set(range(len(ep))) - set(pal.values())):
+        twin = by_sha.get(ep[j]["sha1"])
+        if twin is not None:
+            nm = keep_pal.get(j) or f"{named[twin]}_COPY"
+            rows.append((nm, twin, j, tp[j]["type"]))
+        else:
+            nm = keep_pal.get(j) or f"{ID_PREFIX.get(tp[j]['type'], tp[j]['type'].upper())}_UNK_PAL_{j}"
+            rows.append((nm, -1, j, tp[j]["type"]))
+    return rows
+
+
+def cmd_ids(check: bool) -> int:
+    rows = ids_rows()
+    if check:
+        cur = {m.group(1): (int(m.group(2)), int(m.group(3))) for m in
+               re.finditer(r"^#define (\w+)\s+RES\((-?\d+), *(-?\d+)\)", IDS_H.read_text(), re.M)}
+        want = {(i, p) for _, i, p, _ in rows}  # names are free; every value pair must exist
+        bad = [f"{n} RES({i}, {p})" for n, (i, p) in cur.items() if (i, p) not in want]
+        names = list(cur)
+        dup = {n for n in names if names.count(n) > 1}
+        for b in bad:
+            print(f"rsc.h: {b}: not an us/PAL pair of the archive")
+        if len(cur) != len(rows):
+            print(f"rsc.h: {len(cur)} IDs, the us archive has {len(rows)}")
+        return 1 if bad or dup or len(cur) != len(rows) else 0
+    w = max(len(n) for n, *_ in rows)
+    out = ["/* Resource IDs (archive entry indices; docs/resources.md), one macro per us entry. Generated",
+           " * by `tools/rsc.py ids`, which keeps the names given here; `--check` (lint) verifies the values.",
+           " * Names: the MOJO object, level, dialog or table that uses the entry, else <TYPE>_UNK_<us ID>. */",
+           "#ifndef IDS_RSC_H", "#define IDS_RSC_H", "",
+           "/* An ID by its us and PAL numbers: the prototypes lack the two entries before us 2006. */",
+           "#if defined(VERSION_PAL)", "#define RES(us, pal) (pal)",
+           "#elif defined(VERSION_P1999) || defined(VERSION_P2000)",
+           f"#define RES(us, pal) ((us) >= {PROTO_GAP} ? (us) - 2 : (us))", "#else", "#define RES(us, pal) (us)",
+           "#endif", ""]
+    for k, (nm, i, p, t) in enumerate(rows):
+        if k == len(types_tsv("us")):
+            out += ["", "/* PAL entries that are not us entries: a second copy of one (_COPY), or PAL-only (us -1) */"]
+        out.append(f"#define {nm:<{w}} RES({i}, {p})")
+    out += ["", "#endif", ""]
+    IDS_H.parent.mkdir(parents=True, exist_ok=True)
+    IDS_H.write_text("\n".join(out))
+    print(f"wrote {IDS_H.relative_to(ROOT)}: {len(rows)} IDs")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     for c in ("index", "extract", "types"):
         p = sub.add_parser(c)
         p.add_argument("-v", "--version", default="us", choices=list(ROMS))
+    p = sub.add_parser("ids")
+    p.add_argument("--check", action="store_true")
     p = sub.add_parser("diff")
     p.add_argument("a", choices=list(ROMS))
     p.add_argument("b", choices=list(ROMS))
@@ -276,6 +434,8 @@ def main() -> int:
         cmd_extract(args.version)
     elif args.cmd == "types":
         cmd_types(args.version)
+    elif args.cmd == "ids":
+        return cmd_ids(args.check)
     else:
         cmd_diff(args.a, args.b)
     return 0

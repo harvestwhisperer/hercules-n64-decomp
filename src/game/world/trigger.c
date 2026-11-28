@@ -53,12 +53,12 @@ void Trigger_Update(s32 kind) {
                     fire = FALSE;
                 }
             }
-            if (gTriggers[i].kind == 2 && D_8014606C != 0) {
+            if (gTriggers[i].kind == 2 && gInteractPressed != 0) {
                 fire = TRUE;
             }
             if (gTriggers[i].kind == 6) {
-                if (D_8014606C != 0 && Obj_InView(gPlayer, gTriggers[i].obj, 0x5000, 0)) {
-                    if (gTriggers[i].obj->type == 0x18 && gTriggers[i].obj->shadowSize == 0.0f) {
+                if (gInteractPressed != 0 && Obj_InView(gPlayer, gTriggers[i].obj, 0x5000, 0)) {
+                    if (gTriggers[i].obj->type == OBJ_TYPE_WARRIOR && gTriggers[i].obj->shadowSize == 0.0f) {
                         dist = Obj_Distance(gPlayer, gTriggers[i].obj, 0, 1);
                     } else {
                         dist = Obj_Distance(gPlayer, gTriggers[i].obj, 1, 1);
@@ -74,7 +74,7 @@ void Trigger_Update(s32 kind) {
                 }
             }
             if (gTriggers[i].kind == 7) {
-                if (D_8014606C != 0 &&
+                if (gInteractPressed != 0 &&
                     Obj_Distance(gPlayer, gTriggers[i].obj, 1, 1) <= gTriggers[i].range &&
                     Obj_FacingEachOther(gPlayer, gTriggers[i].obj, 0x5000)) {
                     gTriggers[i].activated = 1;
@@ -91,7 +91,7 @@ void Trigger_Update(s32 kind) {
             if (strlen(dialog) != 0 && Dialog_LoadByName(dialog) != 0) {
                 s32 *buttons = gContPressed;
 
-                *buttons &= ~0x8000;
+                *buttons &= ~A_BUTTON;
             }
             if (gTriggers[i].callback != NULL && gTriggers[i].obj != NULL) {
                 gTriggers[i].callback(gTriggers[i].obj);
@@ -139,13 +139,13 @@ void Story_ClearObjects(void) {
     gForestDoor2R = NULL;
     gForestDoor2LOpen = NULL;
     gForestDoor2ROpen = NULL;
-    D_80151E9C = NULL;
-    D_80151E58 = NULL;
-    D_801517D8[0] = NULL;
-    D_801517D8[1] = NULL;
-    D_801517D8[2] = NULL;
-    D_801517D8[3] = NULL;
-    D_801517D8[4] = NULL;
+    gChasmTiltObject = NULL;
+    gChasmEndObject = NULL;
+    gSeapathObjects[0] = NULL;
+    gSeapathObjects[1] = NULL;
+    gSeapathObjects[2] = NULL;
+    gSeapathObjects[3] = NULL;
+    gSeapathObjects[4] = NULL;
     gAstrGong0 = NULL;
     gAstrGong1 = NULL;
     gAstrGong2 = NULL;

@@ -34,7 +34,7 @@ dies, 0xAB hurt, 0xAC knocked back, 0xAD face the player, 0xAE fall, 0xAF/0xB2 w
 asleep, 0xB3 get up / stomp (hits 31–70, screen shake), 0xB5/0xB6 after defeat, 0xB7 attack
 (hits 21–31), 0xB8 block / counter (hits 36–44).
 
-Data owned: `.data` `D_800B5B10` (16 zero bytes; `[0]` = result of `ModelActor_AnimOnce` in the
+Data owned: `.data` `sCyclopsDeathDone` (16 zero bytes; `[0]` = result of `ModelActor_AnimOnce` in the
 defeated state, written only); `.rodata` 0x800030D0..0x8000327F (local-array initializers,
 strings, float constants, jump tables `jtbl_80003140` (main state) and `jtbl_800031C8` (still in
 `Cyclops_Collide`'s asm)).
@@ -62,7 +62,7 @@ strings, float constants, jump tables `jtbl_80003140` (main state) and `jtbl_800
 |---|---|---|---|
 | TU `src/game/actors/cyclops` | `src/game/actors/cyclops` | tentative | DLCYKE_* strings, `cykelair` level, `@CYCLOPS` model |
 | functions above | `Cyclops_*` as in the table | tentative | structure identical to minotaur.c |
-| `D_800B5B10` | — | | written only |
+| `sCyclopsDeathDone` | — | | written only |
 
 ## Proposed atlas changes
 
@@ -72,7 +72,7 @@ strings, float constants, jump tables `jtbl_80003140` (main state) and `jtbl_800
   `Obj_InHitArc`); prototype in the new `tu_4A0E0.h`.
 - `CyclopsShockwave_Create` (tu_7A8B0) returns an `Object *` (an effect; position written at `unk_FC`);
   prototype `Object *CyclopsShockwave_Create(s32 arg0)` added to `tu_7A8B0.h`.
-- `D_800B5B10` could be `s32[4]`.
+- `sCyclopsDeathDone` could be `s32[4]`.
 
 ## Toolchain / matching notes
 

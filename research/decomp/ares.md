@@ -22,7 +22,7 @@ Evidence for the actor family:
   (`Warrior_LoadAnimSet2`, `unk_88 = 0x28`, models 0x17-0x1C). `actor_type_load` calls
   `Warrior_LoadAnimSet1` for its actors 2, 7, 15, 32, 33, 34, 39, 50.
 - Models 0x17-0x20 (except 0x1C) start as town people (`Warrior_WaitDialog`): they add a dialog
-  trigger named `D_800C7FA8[unk_48]` (`Trigger_Add(obj, 6, 1, 400, 1, ...)`), register
+  trigger named `gNpcDialogNames[unk_48]` (`Trigger_Add(obj, 6, 1, 400, 1, ...)`), register
   themselves in `gModelSlotObj[model]` / `gDialogCamTargets+0x30` (dialog object tables) and turn hostile
   (`unk_170 = Warrior_Update`, loading their animation set) when a dialog sets
   `gDialogVars+0x70` to their `unk_48`.
@@ -79,7 +79,7 @@ first word used: Ares wave state 0-6); `.bss` `sAresCopy1`, `sAresCopy2` (Ares c
 | `Warrior_TryBlock` | block check (1 in 3 for 0x14/Ares, else 1 in 4; spark `Spark_Create` + clang 0x86/0x87) | `Warrior_Collide` | NON_MATCHING: obj/result `$s0`/`$s1` swap | `Warrior_TryBlock` (tentative) |
 | `Warrior_ChooseAttack` | choose an attack when close; returns 1 when it starts circling | `Warrior_Fight` | NON_MATCHING: block layout / tail merging | `Warrior_ChooseAttack` (tentative) |
 | `Warrior_AttackMove` | forward movement during the attack animations | `Warrior_Update` | matching | — |
-| `Warrior_SpellHit` | hit by a spell (its `Actor_SpellHit`): stun flag `mode.stun.spellStun` = arg2 (`D_800B6AEC`), `flashStep` = arg3, damage in `mode.stun.damage`; state `Warrior_SpellHitUpdate` | tu_6BA50 `Hercules_Spells` (x2, case 0x18) | NON_MATCHING: one register move in the angle code | `Warrior_SpellHit` (tentative; earlier proposal `Warrior_Grabbed` was wrong) |
+| `Warrior_SpellHit` | hit by a spell (its `Actor_SpellHit`): stun flag `mode.stun.spellStun` = arg2 (`sMagicStun`), `flashStep` = arg3, damage in `mode.stun.damage`; state `Warrior_SpellHitUpdate` | tu_6BA50 `Hercules_Spells` (x2, case 0x18) | NON_MATCHING: one register move in the angle code | `Warrior_SpellHit` (tentative; earlier proposal `Warrior_Grabbed` was wrong) |
 | `Warrior_SpellHitUpdate` | spell-stunned (its `Actor_SpellHitUpdate`); once `mode.stun.spellStun` is cleared takes `mode.stun.damage` (dies or knocked down) | `Warrior_SpellHit`, `unk_170` | matching | `Warrior_SpellHitUpdate` (tentative) |
 | `Warrior_Footsteps` | footsteps (like `Minotaur_Footsteps`, 4000 range) | `Warrior_Update`, `Warrior_WaitDialog` | matching | `Warrior_Footsteps` (tentative) |
 | `Ares_SummonWaves` | Ares summons four waves, then splits | `Warrior_Hurt`, `Warrior_KnockedDown`, `Warrior_Update`, `unk_170`; tu_304C0 `Obj_Release`, `Carried_Update` | matching | `Ares_SummonWaves` (tentative) |
@@ -257,7 +257,7 @@ the Minotaur and Cyclops TUs, whose functions have the same structure, arguments
   `Cyclops_Collide`. Callers: tu_304C0 `Obj_BumpActors` and the players' contact scans
   (`Hercules_ScanContacts`, `Iolaus_ScanContacts`, `Serena_*`, `Arrow_Update`).
 - `Warrior_WaitDialog`: the starting update of the town people (models
-  0x17-0x20). It adds a dialog trigger named `D_800C7FA8[variant]` and registers itself as a
+  0x17-0x20). It adds a dialog trigger named `gNpcDialogNames[variant]` and registers itself as a
   dialog target. When the dialog sets `gDialogVars.unk_70` to its variant, it loads its
   animation set and switches to `Warrior_Update`.
 - `Warrior_TryBlock`: returns 1 when a hit is blocked, then plays a spark and

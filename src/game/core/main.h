@@ -19,7 +19,7 @@ extern OSMesgQueue gDmaMesgQueue; /* PI DMA completion queue */
 extern Gfx *gDisplayListHead;        /* display list write pointer */
 extern u16 *gFramebuffers[2];     /* framebuffers */
 extern u32 gAmbientColor;         /* ambient light color */
-extern u8 D_800A88B8[];         /* texture for render-state texture generation */
+extern u8 gTexGenTexture[];         /* texture for render-state texture generation */
 
 void boot(void *arg);
 void idle(void *arg);

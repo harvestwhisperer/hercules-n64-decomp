@@ -33,17 +33,6 @@
  * the object functions after it), the front end (FrontEnd_Init and its objects), the attract
  * demo, the story pictures and credits (Story_Command), and the area's switch objects. */
 
-/* Resource IDs: the prototypes' archive lacks two entries before ID 2006, PAL numbers its own. */
-#if defined(VERSION_PAL)
-#define RES(us, pal) (pal)
-#elif defined(VERSION_P1999)
-#define RES(us, pal) ((us) >= 2006 ? (us) - 2 : (us))
-#elif defined(VERSION_P2000)
-#define RES(us, pal) ((us) >= 2006 ? (us) - 2 : (us))
-#else
-#define RES(us, pal) (us)
-#endif
-
 /* Dialog variables: the words of gDialogVars. */
 #define DIALOG_VARS ((s32 *)&gDialogVars)
 /* Level objects that the atlas still declares as s32. */
@@ -60,7 +49,7 @@ extern s32 gFogG;
 extern s32 gFogB;
 extern s32 gFarPlane;           /* far plane */
 extern Object *gSkyObject;       /* sky object of the area */
-extern s32 D_800BDE9C;
+extern s32 gUseReflectLookAt;
 extern f32 gReflectAt[3];        /* reflection look-at point */
 extern f32 gReflectUp[3];        /* reflection up vector */
 extern f32 gReflectEye[3];        /* reflection eye */
@@ -70,9 +59,9 @@ extern f32 gReflectEye[3];        /* reflection eye */
 /* Shrines, statues and switches */
 extern s32 gSpellTargetCount;           /* objects spawned by GosPedestal_Update, at most 4 */
 extern Object *gSpellEffects[15];   /* objects spawned by GosPedestal_Update */
-extern u8 D_800B599C[][4];       /* glow colors of the gos shrines */
-extern u8 D_800B59B4[][4];       /* glow colors of the olympus pedestals and statues */
-extern s32 D_800B59CC;           /* step of Chasm_TriggerUpdate */
+extern u8 sGosPedestalGlowColors[][4];       /* glow colors of the gos shrines */
+extern u8 sOlympusGlowColors[][4];       /* glow colors of the olympus pedestals and statues */
+extern s32 sChasmStep;           /* step of Chasm_TriggerUpdate */
 extern Object *gSwitchObjects[];     /* switch objects (SwitchObj_RemovePressed) */
 
 /* Front end */
@@ -81,9 +70,9 @@ extern SaveSlot gSaveFile[3];
 extern s32 gSaveSlot;           /* save slot to start from */
 extern s32 gPakReady;
 extern s32 gSfxVolume;           /* effects volume */
-extern s16 D_800B59D0;           /* effects volume changed (with a test sound) */
-extern s16 D_800B59D2;           /* effects volume changed */
-extern s16 D_800B59D4;           /* music volume changed */
+extern s16 sSfxLevelChanged;           /* effects volume changed (with a test sound) */
+extern s16 sSfxLevelLoaded;           /* effects volume changed */
+extern s16 sMusicLevelChanged;           /* music volume changed */
 
 /* Data of a front-end resource */
 #define MENU_RSC(slot) rsc_get_data(gMenuResIds[slot])
@@ -124,10 +113,10 @@ extern s32 gDemoEnded;           /* demo interrupted */
 extern s32 gCreditsStringsId;           /* credits strings resource */
 extern char *gCreditsStrings;         /* credits strings */
 extern s32 gCreditsLineCount;           /* lines of the current credits group */
-extern s32 D_800B59DC;           /* story sequence being shown */
+extern s32 sCurrentStory;           /* story sequence being shown */
 extern char *gStoryDialogs[];       /* dialog of each story sequence ("DLSTR00_START"...) */
 extern s32 gStoryPictureIds[41];
-extern s32 D_800BCC78;
+extern s32 gDialogPaused;
 extern Object *gStoryPictureObj;       /* story-picture actor */
 extern s32 gDialogBoxShown;
 extern s32 gCreditsNext;           /* next credits string */
@@ -143,7 +132,7 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
     Object *sky;
     Object *clouds;
 
-    D_800BDE9C = 0;
+    gUseReflectLookAt = 0;
     Items_LoadNames();
     if (arg1 == 0) {
         TargetMarker_Create();
@@ -169,12 +158,12 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
     gSceneLights[14] = 156;
 
     switch (area) {
-        case 0x00: /* farm */
-            Resource_LoadModelMode0(0x77, RES(0x60B, 0x5EC), 0, 0);
-            sky = Obj_CreateModel(0x77);
+        case AREA_FARM:
+            Resource_LoadModelMode0(MSLOT_SKY, MODEL_UNK_1547, 0, 0);
+            sky = Obj_CreateModel(MSLOT_SKY);
             gSkyObject = sky;
             sky->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
-            sky->type = 0x49;
+            sky->type = OBJ_TYPE_SKY;
             sky->draw = (void *)Sky_Draw;
             sky->vars.sky.spin = 4;
             gFogNear = 995;
@@ -199,16 +188,16 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             gDummyRunCount = 0;
             gDummyThrowDown = 0;
             gDummyRunDown = 0;
-            gFootstepSfx = 0x41;
+            gFootstepSfx = SFX0_UNK_65;
             SetClearColor(57, 123, 198);
             break;
-        case 0x03: /* ruins */
-        case 0x3C: /* demo2 */
-            Resource_LoadModelMode0(0x77, RES(0x321, 0x303), 0, 0);
-            sky = Obj_CreateModel(0x77);
+        case AREA_RUINS:
+        case AREA_DEMO2:
+            Resource_LoadModelMode0(MSLOT_SKY, MODEL_UNK_801, 0, 0);
+            sky = Obj_CreateModel(MSLOT_SKY);
             gSkyObject = sky;
             sky->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
-            sky->type = 0x49;
+            sky->type = OBJ_TYPE_SKY;
             sky->draw = (void *)Sky_Draw;
             gFogNear = 992;
             gFogR = 167;
@@ -228,16 +217,16 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             gSceneLights[4] = 100;
             gSceneLights[5] = 100;
             Lights_Set(gSceneLights);
-            gFootstepSfx = 0x4B;
+            gFootstepSfx = SFX0_UNK_75;
             SetClearColor(229, 187, 140);
             gPlayer->vars.player.attackerSlots = 2;
             break;
-        case 0x04: /* nespa */
-            Resource_LoadModelMode0(0x77, RES(0x653, 0x634), 0, 0);
-            sky = Obj_CreateModel(0x77);
+        case AREA_NESPA:
+            Resource_LoadModelMode0(MSLOT_SKY, MODEL_UNK_1619, 0, 0);
+            sky = Obj_CreateModel(MSLOT_SKY);
             gSkyObject = sky;
             sky->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
-            sky->type = 0x49;
+            sky->type = OBJ_TYPE_SKY;
             sky->draw = (void *)Sky_Draw;
             gFogNear = 992;
             gFogR = 48;
@@ -257,16 +246,16 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             gSceneLights[4] = 100;
             gSceneLights[5] = 100;
             Lights_Set(gSceneLights);
-            gFootstepSfx = 0x4B;
+            gFootstepSfx = SFX0_UNK_75;
             SetClearColor(19, 34, 96);
             break;
-        case 0x01: /* forest */
-        case 0x2E: /* cave */
-            Resource_LoadModelMode0(0x77, RES(0x60B, 0x5EC), 0, 0);
-            sky = Obj_CreateModel(0x77);
+        case AREA_FOREST:
+        case AREA_CAVE:
+            Resource_LoadModelMode0(MSLOT_SKY, MODEL_UNK_1547, 0, 0);
+            sky = Obj_CreateModel(MSLOT_SKY);
             gSkyObject = sky;
             sky->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
-            sky->type = 0x49;
+            sky->type = OBJ_TYPE_SKY;
             sky->draw = (void *)Sky_Draw;
             gFogNear = 995;
             gFogR = 88;
@@ -286,17 +275,17 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             gSceneLights[4] = 600;
             gSceneLights[5] = 0;
             Lights_Set(gSceneLights);
-            gFootstepSfx = 0x41;
+            gFootstepSfx = SFX0_UNK_65;
             SetClearColor(57, 123, 198);
             gPlayer->vars.player.attackerSlots = 1;
             break;
-        case 0x02: /* traycus */
-        case 0x2F: /* cykelair */
-            Resource_LoadModelMode0(0x77, RES(0x60B, 0x5EC), 0, 0);
-            sky = Obj_CreateModel(0x77);
+        case AREA_TRAYCUS:
+        case AREA_CYKELAIR:
+            Resource_LoadModelMode0(MSLOT_SKY, MODEL_UNK_1547, 0, 0);
+            sky = Obj_CreateModel(MSLOT_SKY);
             gSkyObject = sky;
             sky->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
-            sky->type = 0x49;
+            sky->type = OBJ_TYPE_SKY;
             sky->draw = (void *)Sky_Draw;
             sky->vars.sky.spin = 3;
             gFogNear = 996;
@@ -316,15 +305,15 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             gSceneLights[4] = 100;
             gSceneLights[5] = 100;
             Lights_Set(gSceneLights);
-            gFootstepSfx = 0x41;
+            gFootstepSfx = SFX0_UNK_65;
             SetClearColor(57, 123, 198);
             break;
-        case 0x05: /* chasm */
-            Resource_LoadModelMode0(0x77, RES(0x60B, 0x5EC), 0, 0);
-            sky = Obj_CreateModel(0x77);
+        case AREA_CHASM:
+            Resource_LoadModelMode0(MSLOT_SKY, MODEL_UNK_1547, 0, 0);
+            sky = Obj_CreateModel(MSLOT_SKY);
             gSkyObject = sky;
             sky->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
-            sky->type = 0x49;
+            sky->type = OBJ_TYPE_SKY;
             sky->draw = (void *)Sky_Draw;
             sky->vars.sky.spin = 3;
             gFogNear = 993;
@@ -345,15 +334,15 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             gSceneLights[5] = 0;
             Lights_Set(gSceneLights);
             gFarPlane = 32000;
-            gFootstepSfx = 0x8B;
+            gFootstepSfx = SFX0_UNK_139;
             SetClearColor(57, 123, 198);
             break;
-        case 0x06: /* rdthrace */
-            Resource_LoadModelMode0(0x77, RES(0x640, 0x621), 0, 0);
-            sky = Obj_CreateModel(0x77);
+        case AREA_RDTHRACE:
+            Resource_LoadModelMode0(MSLOT_SKY, MODEL_UNK_1600, 0, 0);
+            sky = Obj_CreateModel(MSLOT_SKY);
             gSkyObject = sky;
             sky->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
-            sky->type = 0x49;
+            sky->type = OBJ_TYPE_SKY;
             sky->draw = (void *)Sky_Draw;
             sky->vars.sky.spin = 2;
             gFogNear = 986;
@@ -374,16 +363,16 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             gSceneLights[4] = 600;
             gSceneLights[5] = 0;
             Lights_Set(gSceneLights);
-            gFootstepSfx = 0x41;
+            gFootstepSfx = SFX0_UNK_65;
             SetClearColor(198, 173, 99);
             gPlayer->vars.player.attackerSlots = 1;
             break;
-        case 0x07: /* thrace */
-            Resource_LoadModelMode0(0x77, RES(0x60B, 0x5EC), 0, 0);
-            sky = Obj_CreateModel(0x77);
+        case AREA_THRACE:
+            Resource_LoadModelMode0(MSLOT_SKY, MODEL_UNK_1547, 0, 0);
+            sky = Obj_CreateModel(MSLOT_SKY);
             gSkyObject = sky;
             sky->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
-            sky->type = 0x49;
+            sky->type = OBJ_TYPE_SKY;
             sky->draw = (void *)Sky_Draw;
             sky->vars.sky.spin = 2;
             gFogNear = 992;
@@ -404,15 +393,15 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             gSceneLights[4] = 600;
             gSceneLights[5] = 0;
             Lights_Set(gSceneLights);
-            gFootstepSfx = 0x4B;
+            gFootstepSfx = SFX0_UNK_75;
             SetClearColor(57, 123, 198);
             break;
-        case 0x08: /* smpass */
-            Resource_LoadModelMode0(0x77, RES(0x803, 0x7E3), 0, 0);
-            sky = Obj_CreateModel(0x77);
+        case AREA_SMPASS:
+            Resource_LoadModelMode0(MSLOT_SKY, MODEL_UNK_2051, 0, 0);
+            sky = Obj_CreateModel(MSLOT_SKY);
             gSkyObject = sky;
             sky->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
-            sky->type = 0x49;
+            sky->type = OBJ_TYPE_SKY;
             sky->draw = (void *)Sky_Draw;
             sky->vars.sky.spin = 4;
             gFogNear = 977;
@@ -433,16 +422,16 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             gSceneLights[4] = 600;
             gSceneLights[5] = 0;
             Lights_Set(gSceneLights);
-            gFootstepSfx = 0x47;
+            gFootstepSfx = SFX0_UNK_71;
             SetClearColor(99, 99, 132);
             gPlayer->vars.player.attackerSlots = 2;
             break;
-        case 0x09: /* alpsius */
-            Resource_LoadModelMode0(0x77, RES(0x803, 0x7E3), 0, 0);
-            sky = Obj_CreateModel(0x77);
+        case AREA_ALPSIUS:
+            Resource_LoadModelMode0(MSLOT_SKY, MODEL_UNK_2051, 0, 0);
+            sky = Obj_CreateModel(MSLOT_SKY);
             gSkyObject = sky;
             sky->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
-            sky->type = 0x49;
+            sky->type = OBJ_TYPE_SKY;
             sky->draw = (void *)Sky_Draw;
             sky->vars.sky.spin = 4;
             gFogNear = 985;
@@ -462,15 +451,15 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             gSceneLights[4] = 600;
             gSceneLights[5] = 0;
             Lights_Set(gSceneLights);
-            gFootstepSfx = 0x47;
+            gFootstepSfx = SFX0_UNK_71;
             SetClearColor(99, 99, 132);
             break;
-        case 0x0A: /* graves */
-            Resource_LoadModelMode0(0x77, RES(0x653, 0x634), 0, 0);
-            sky = Obj_CreateModel(0x77);
+        case AREA_GRAVES:
+            Resource_LoadModelMode0(MSLOT_SKY, MODEL_UNK_1619, 0, 0);
+            sky = Obj_CreateModel(MSLOT_SKY);
             gSkyObject = sky;
             sky->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
-            sky->type = 0x49;
+            sky->type = OBJ_TYPE_SKY;
             sky->draw = (void *)Sky_Draw;
             gFogNear = 986;
             gFogR = 30;
@@ -491,15 +480,15 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             gSceneLights[5] = 0;
             Lights_Set(gSceneLights);
             gFarPlane = 32000;
-            gFootstepSfx = 0x3D;
+            gFootstepSfx = SFX0_UNK_61;
             SetClearColor(19, 34, 96);
             break;
-        case 0x14: /* mnemlair */
-            Resource_LoadModelMode0(0x77, RES(0x31E, 0x300), 0, 0);
-            sky = Obj_CreateModel(0x77);
+        case AREA_MNEMLAIR:
+            Resource_LoadModelMode0(MSLOT_SKY, MODEL_UNK_798, 0, 0);
+            sky = Obj_CreateModel(MSLOT_SKY);
             gSkyObject = sky;
             sky->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
-            sky->type = 0x49;
+            sky->type = OBJ_TYPE_SKY;
             sky->draw = (void *)Sky_Draw;
             gFogNear = 996;
             gFogR = 88;
@@ -520,15 +509,15 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             gSceneLights[4] = 600;
             gSceneLights[5] = 0;
             Lights_Set(gSceneLights);
-            gFootstepSfx = 0x3D;
+            gFootstepSfx = SFX0_UNK_61;
             SetClearColor(41, 16, 16);
             break;
-        case 0x15: /* forge */
-            Resource_LoadModelMode0(0x77, RES(0x803, 0x7E3), 0, 0);
-            sky = Obj_CreateModel(0x77);
+        case AREA_FORGE:
+            Resource_LoadModelMode0(MSLOT_SKY, MODEL_UNK_2051, 0, 0);
+            sky = Obj_CreateModel(MSLOT_SKY);
             gSkyObject = sky;
             sky->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
-            sky->type = 0x49;
+            sky->type = OBJ_TYPE_SKY;
             sky->draw = (void *)Sky_Draw;
             gFogNear = 996;
             gFogR = 88;
@@ -549,15 +538,15 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             gSceneLights[4] = 600;
             gSceneLights[5] = 0;
             Lights_Set(gSceneLights);
-            gFootstepSfx = 0x3D;
+            gFootstepSfx = SFX0_UNK_61;
             SetClearColor(99, 99, 132);
             break;
-        case 0x0B: /* seapath */
-            Resource_LoadModelMode0(0x77, RES(0x640, 0x621), 0, 0);
-            sky = Obj_CreateModel(0x77);
+        case AREA_SEAPATH:
+            Resource_LoadModelMode0(MSLOT_SKY, MODEL_UNK_1600, 0, 0);
+            sky = Obj_CreateModel(MSLOT_SKY);
             gSkyObject = sky;
             sky->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
-            sky->type = 0x49;
+            sky->type = OBJ_TYPE_SKY;
             sky->draw = (void *)Sky_Draw;
             gFogNear = 995;
             gFogR = 88;
@@ -577,16 +566,16 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             gSceneLights[4] = 600;
             gSceneLights[5] = 0;
             Lights_Set(gSceneLights);
-            gFootstepSfx = 0x3D;
+            gFootstepSfx = SFX0_UNK_61;
             SetClearColor(198, 173, 99);
             gPlayer->vars.player.attackerSlots = 3;
             break;
-        case 0x0C: /* porticus */
-            Resource_LoadModelMode0(0x77, RES(0x60B, 0x5EC), 0, 0);
-            sky = Obj_CreateModel(0x77);
+        case AREA_PORTICUS:
+            Resource_LoadModelMode0(MSLOT_SKY, MODEL_UNK_1547, 0, 0);
+            sky = Obj_CreateModel(MSLOT_SKY);
             gSkyObject = sky;
             sky->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
-            sky->type = 0x49;
+            sky->type = OBJ_TYPE_SKY;
             sky->draw = (void *)Sky_Draw;
             gFogNear = 996;
             gFogR = 88;
@@ -607,15 +596,15 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             gSceneLights[4] = 600;
             gSceneLights[5] = 0;
             Lights_Set(gSceneLights);
-            gFootstepSfx = 0x3D;
+            gFootstepSfx = SFX0_UNK_61;
             SetClearColor(57, 123, 198);
             break;
-        case 0x0D: /* tantalus */
-            Resource_LoadModelMode0(0x77, RES(0x653, 0x634), 0, 0);
-            sky = Obj_CreateModel(0x77);
+        case AREA_TANTALUS:
+            Resource_LoadModelMode0(MSLOT_SKY, MODEL_UNK_1619, 0, 0);
+            sky = Obj_CreateModel(MSLOT_SKY);
             gSkyObject = sky;
             sky->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
-            sky->type = 0x49;
+            sky->type = OBJ_TYPE_SKY;
             sky->draw = (void *)Sky_Draw;
             gFogNear = 990;
             gFogR = 39;
@@ -636,13 +625,13 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             gSceneLights[4] = 100;
             gSceneLights[5] = 0;
             Lights_Set(gSceneLights);
-            gFootstepSfx = 0x3D;
+            gFootstepSfx = SFX0_UNK_61;
             SetClearColor(19, 34, 96);
             break;
-        case 0x0E: /* tavern1..4 */
-        case 0x0F:
-        case 0x10:
-        case 0x11:
+        case AREA_TAVERN1:
+        case AREA_TAVERN2:
+        case AREA_TAVERN3:
+        case AREA_TAVERN4:
             gFogNear = 996;
             gFogR = 88;
             gFogG = 88;
@@ -658,35 +647,35 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             gSceneLights[5] = 0;
             gDefaultDrawRange = 12000;
             Lights_Set(gSceneLights);
-            gFootstepSfx = 0x8B;
+            gFootstepSfx = SFX0_UNK_139;
             SetClearColor(0, 0, 0);
             break;
-        case 0x12: /* olympus */
-            Resource_LoadModelMode0(0x81, RES(0x416, 0x3F8), 0, 0);
-            Resource_LoadModelMode0(0x82, RES(0x413, 0x3F5), 0, 0);
-            Resource_LoadModelMode0(0x83, RES(0x414, 0x3F6), 0, 0);
-            Resource_LoadModelMode0(0x84, RES(0x415, 0x3F7), 0, 0);
+        case AREA_OLYMPUS:
+            Resource_LoadModelMode0(MSLOT_OLYMPUS_KEY0, MODEL_OLYMPUS_KEY3, 0, 0);
+            Resource_LoadModelMode0(MSLOT_OLYMPUS_KEY1, MODEL_OLYMPUS_KEY0, 0, 0);
+            Resource_LoadModelMode0(MSLOT_OLYMPUS_KEY2, MODEL_OLYMPUS_KEY1, 0, 0);
+            Resource_LoadModelMode0(MSLOT_OLYMPUS_KEY3, MODEL_OLYMPUS_KEY2, 0, 0);
             gPlayer->vars.player.attackerSlots = 3;
             /* fallthrough */
-        case 0x33: /* braxlair */
-            Resource_LoadModelMode0(0x77, RES(0x640, 0x621), 0, 0);
-            Resource_LoadModelMode0(0x78, RES(0x683, 0x664), 0, 0);
-            sky = Obj_CreateModel(0x77);
+        case AREA_BRAXLAIR:
+            Resource_LoadModelMode0(MSLOT_SKY, MODEL_UNK_1600, 0, 0);
+            Resource_LoadModelMode0(MSLOT_CLOUDS, MODEL_UNK_1667, 0, 0);
+            sky = Obj_CreateModel(MSLOT_SKY);
             gSkyObject = sky;
             sky->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
-            sky->type = 0x49;
+            sky->type = OBJ_TYPE_SKY;
             sky->draw = (void *)Sky_Draw;
             sky->priority = 0;
             sky->vars.sky.spin = 2;
             sky->viewPos[1] = 0.0f;
-            clouds = Obj_CreateModel(0x78);
+            clouds = Obj_CreateModel(MSLOT_CLOUDS);
             clouds->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
             clouds->vars.sky.lightMode = 4;
             gFogNear = 995;
             gFogR = 100;
             gFogG = 100;
             gFogB = 65;
-            clouds->type = 0x49;
+            clouds->type = OBJ_TYPE_SKY;
             clouds->draw = (void *)Sky_Draw;
             clouds->priority = 0;
             clouds->vars.sky.spin = 2;
@@ -705,11 +694,11 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             gSceneLights[5] = 0;
             gFarPlane = 30000;
             Lights_Set(gSceneLights);
-            gFootstepSfx = 0x3D;
+            gFootstepSfx = SFX0_UNK_61;
             SetClearColor(198, 173, 99);
             break;
-        case 0x13: /* labrinth */
-        case 0x36: /* gryplair */
+        case AREA_LABRINTH:
+        case AREA_GRYPLAIR:
             gFogNear = 996;
             gFogR = 88;
             gFogG = 88;
@@ -725,19 +714,19 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             gSceneLights[5] = 0;
             gDefaultDrawRange = 12000;
             Lights_Set(gSceneLights);
-            gFootstepSfx = 0x4B;
+            gFootstepSfx = SFX0_UNK_75;
             SetClearColor(0, 0, 0);
             gPlayer->vars.player.attackerSlots = 2;
             break;
-        case 0x16: /* gigalair */
-        case 0x17: /* astrlair */
-        case 0x34: /* astrmaze */
-        case 0x35: /* gigamaze */
-            Resource_LoadModelMode0(0x77, RES(0x653, 0x634), 0, 0);
-            sky = Obj_CreateModel(0x77);
+        case AREA_GIGALAIR:
+        case AREA_ASTRLAIR:
+        case AREA_ASTRMAZE:
+        case AREA_GIGAMAZE:
+            Resource_LoadModelMode0(MSLOT_SKY, MODEL_UNK_1619, 0, 0);
+            sky = Obj_CreateModel(MSLOT_SKY);
             gSkyObject = sky;
             sky->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
-            sky->type = 0x49;
+            sky->type = OBJ_TYPE_SKY;
             sky->draw = (void *)Sky_Draw;
             gFogNear = 992;
             gFogR = 88;
@@ -758,11 +747,11 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             gSceneLights[4] = 600;
             gSceneLights[5] = 0;
             Lights_Set(gSceneLights);
-            gFootstepSfx = 0x4B;
+            gFootstepSfx = SFX0_UNK_75;
             SetClearColor(19, 34, 96);
             gPlayer->vars.player.attackerSlots = 2;
             break;
-        case 0x2C: /* titlelev: front end */
+        case AREA_TITLELEV: /* front end */
             gFogNear = 996;
             gFogR = 88;
             gFogG = 88;
@@ -778,11 +767,11 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             gSceneLights[7] = 126;
             gDefaultDrawRange = 24000;
             Lights_Set(gSceneLights);
-            gFootstepSfx = 0x8B;
+            gFootstepSfx = SFX0_UNK_139;
             FrontEnd_Init();
             SetClearColor(0, 0, 0);
             break;
-        case 0x31: /* titlelev */
+        case AREA_TITLELEV_2:
             gFogNear = 996;
             gFogR = 88;
             gFogG = 88;
@@ -798,11 +787,11 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             gSceneLights[7] = 126;
             gDefaultDrawRange = 24000;
             Lights_Set(gSceneLights);
-            gFootstepSfx = 0x8B;
-            actor_type_load(10);
+            gFootstepSfx = SFX0_UNK_139;
+            actor_type_load(ACTOR_SCRIBE);
             SetClearColor(0, 0, 0);
             break;
-        case 0x2D: /* areslair */
+        case AREA_ARESLAIR:
             gFogNear = 994;
             gFogR = 28;
             gFogG = 27;
@@ -819,18 +808,18 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             gSceneLights[5] = 0;
             gFarPlane = 20000;
             Lights_Set(gSceneLights);
-            gFootstepSfx = 0x4B;
+            gFootstepSfx = SFX0_UNK_75;
             gPlayer->vars.player.attackerSlots = 3;
             break;
-        case 0x30: /* demo1 */
-        case 0x3D: /* demo3 */
-        case 0x3E: /* demo4 */
-        case 0x3F: /* demo5 */
-            Resource_LoadModelMode0(0x77, RES(0x60B, 0x5EC), 0, 0);
-            sky = Obj_CreateModel(0x77);
+        case AREA_DEMO1:
+        case AREA_DEMO3:
+        case AREA_DEMO4:
+        case AREA_DEMO5:
+            Resource_LoadModelMode0(MSLOT_SKY, MODEL_UNK_1547, 0, 0);
+            sky = Obj_CreateModel(MSLOT_SKY);
             gSkyObject = sky;
             sky->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
-            sky->type = 0x49;
+            sky->type = OBJ_TYPE_SKY;
             sky->draw = (void *)Sky_Draw;
             gFogNear = 995;
             gFogR = 88;
@@ -850,15 +839,15 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             gSceneLights[4] = 600;
             gSceneLights[5] = 0;
             Lights_Set(gSceneLights);
-            gFootstepSfx = 0x41;
+            gFootstepSfx = SFX0_UNK_65;
             SetClearColor(57, 123, 198);
             break;
-        case 0x32: /* gos */
-            Resource_LoadModelMode0(0x77, RES(0x60B, 0x5EC), 0, 0);
-            sky = Obj_CreateModel(0x77);
+        case AREA_GOS:
+            Resource_LoadModelMode0(MSLOT_SKY, MODEL_UNK_1547, 0, 0);
+            sky = Obj_CreateModel(MSLOT_SKY);
             gSkyObject = sky;
             sky->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
-            sky->type = 0x49;
+            sky->type = OBJ_TYPE_SKY;
             sky->draw = (void *)Sky_Draw;
             sky->vars.sky.spin = 4;
             gFogNear = 995;
@@ -879,17 +868,17 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             gSceneLights[4] = 600;
             gSceneLights[5] = 0;
             Lights_Set(gSceneLights);
-            gFootstepSfx = 0x41;
+            gFootstepSfx = SFX0_UNK_65;
             SetClearColor(57, 123, 198);
-            Resource_LoadModelMode0(0x7B, RES(0x55F, 0x540), 0, 0);
-            Resource_LoadModelMode0(0x7C, RES(0x563, 0x544), 0, 0);
-            Resource_LoadModelMode0(0x7D, RES(0x561, 0x542), 0, 0);
-            Resource_LoadModelMode0(0x7E, RES(0x562, 0x543), 0, 0);
-            Resource_LoadModelMode0(0x7F, RES(0x560, 0x541), 0, 0);
-            Resource_LoadModelMode0(0x80, RES(0x564, 0x545), 0, 0);
+            Resource_LoadModelMode0(MSLOT_GOS_SHRINE0, MODEL_GOS_SHRINE0, 0, 0);
+            Resource_LoadModelMode0(MSLOT_GOS_SHRINE1, MODEL_GOS_SHRINE4, 0, 0);
+            Resource_LoadModelMode0(MSLOT_GOS_SHRINE2, MODEL_GOS_SHRINE2, 0, 0);
+            Resource_LoadModelMode0(MSLOT_GOS_SHRINE3, MODEL_GOS_SHRINE3, 0, 0);
+            Resource_LoadModelMode0(MSLOT_GOS_SHRINE4, MODEL_GOS_SHRINE1, 0, 0);
+            Resource_LoadModelMode0(MSLOT_GOS_SHRINE5, MODEL_GOS_SHRINE5, 0, 0);
             break;
-        case 0x18 ... 0x2B: /* room1..room20 */
-        case 0x37 ... 0x3B: /* room21..room25 */
+        case AREA_ROOM1 ... AREA_ROOM20:
+        case AREA_ROOM21 ... AREA_ROOM25:
             gSceneLights[0] = 126;
             gSceneLights[1] = 126;
             gSceneLights[6] = 126;
@@ -917,7 +906,7 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             gSceneLights[5] = 0;
             gFarPlane = 10000;
             Lights_Set(gSceneLights);
-            gFootstepSfx = 0x4B;
+            gFootstepSfx = SFX0_UNK_75;
             SetClearColor(0, 0, 0);
             break;
     }
@@ -933,53 +922,53 @@ INCLUDE_ASM("src/game/world/level", Level_SetupEnvironment);
 void Level_InitScripts(s32 area) {
     SwitchObj_RemovePressed();
     switch (area) {
-        case 0x00: /* farm */
+        case AREA_FARM:
             Farm_InitScripts();
             break;
-        case 0x01: /* forest */
+        case AREA_FOREST:
             Forest_InitScripts();
             break;
-        case 0x02: /* traycus */
+        case AREA_TRAYCUS:
             Traycus_InitScripts();
             break;
-        case 0x05: /* chasm */
+        case AREA_CHASM:
             Chasm_InitScripts();
             break;
-        case 0x07: /* thrace */
+        case AREA_THRACE:
             Thrace_InitScripts();
             break;
-        case 0x0B: /* seapath */
+        case AREA_SEAPATH:
             Seapath_InitScripts();
             break;
-        case 0x0C: /* porticus */
+        case AREA_PORTICUS:
             Porticus_InitScripts();
             break;
-        case 0x12: /* olympus */
+        case AREA_OLYMPUS:
             Olympus_InitScripts();
             break;
-        case 0x14: /* mnemlair */
+        case AREA_MNEMLAIR:
             MnemLair_InitScripts();
             break;
-        case 0x15: /* forge */
+        case AREA_FORGE:
             Forge_InitScripts();
             break;
-        case 0x2E: /* cave */
+        case AREA_CAVE:
             Cave_InitScripts();
             break;
-        case 0x1A: /* room3 */
-        case 0x3A: /* room24 */
+        case AREA_ROOM3:
+        case AREA_ROOM24:
             Rooms_InitScripts(area);
             break;
-        case 0x17: /* astrlair */
+        case AREA_ASTRLAIR:
             AstrLair_InitScripts();
             break;
-        case 0x2D: /* areslair */
+        case AREA_ARESLAIR:
             AresLair_InitScripts();
             break;
-        case 0x36: /* gryplair */
+        case AREA_GRYPLAIR:
             GrypLair_InitScripts();
             break;
-        case 0x32: /* gos */
+        case AREA_GOS:
             Gos_InitScripts();
             break;
     }
@@ -1035,18 +1024,18 @@ void AresLair_InitScripts(void) {
         SLOTS(gAresLairObjects)[i]->update = Obj_NoOp;
         SLOTS(gAresLairObjects)[i]->collision = 0;
     }
-    actor_type_load(8);
-    actor_type_load(2);
-    actor_type_load(0x20);
-    actor_type_load(0x21);
-    actor_type_load(0x22);
-    actor_type_load(0x32);
+    actor_type_load(ACTOR_THIEF);
+    actor_type_load(ACTOR_UNK_2);
+    actor_type_load(ACTOR_UNK_32);
+    actor_type_load(ACTOR_UNK_33);
+    actor_type_load(ACTOR_UNK_34);
+    actor_type_load(ACTOR_UNK_50);
 }
 
 /* astrlair: the two lifts gAstrFire and gAstrDeath remember their lower y; the first gets
  * a sound and AstrFire_Update. */
 void AstrLair_InitScripts(void) {
-    Object *sound = SoundEmitter_Create(14, 0, 0);
+    Object *sound = SoundEmitter_Create(SFX0_UNK_14, 0, 0);
 
     OBJ(gAstrFire)->sound = sound;
     sound->worldPos[0] = OBJ(gAstrFire)->worldPos[0];
@@ -1106,7 +1095,7 @@ void AstrFire_Update(Object *obj) {
     }
 }
 
-/* gryplair: loads model 0x3E and ska 0xB, links the four objects gGrypStatue0..gGrypStatue3 to
+/* gryplair: loads model slot MSLOT_UNK_62 and animation ANIM_UNK_11, links the four objects gGrypStatue0..gGrypStatue3 to
  * the four sliding objects gGrypLava1..gGrypLava4 (each with a sound, moving diagonally by 6 from
  * its start x/z), and sets up the objects of GrypRiser_Update and GrypPlatform_Update. */
 void GrypLair_InitScripts(void) {
@@ -1118,9 +1107,9 @@ void GrypLair_InitScripts(void) {
     Object *sound6;
 
     Model_SetRgba16Repeat(0);
-    Resource_LoadModel(0x3E, RES(0x7F5, 0x7D5));
+    Resource_LoadModel(MSLOT_UNK_62, MODEL_UNK_2037);
     Model_SetRgba16Repeat(1);
-    Resource_LoadSka(0xB, RES(0x7F6, 0x7D6), 0);
+    Resource_LoadSka(ANIM_UNK_11, SKA_UNK_2038, 0);
 
     OBJ(gGrypStatue0)->maxHealth = 2000;
     OBJ(gGrypStatue0)->health = 2000;
@@ -1143,7 +1132,7 @@ void GrypLair_InitScripts(void) {
     OBJ(gGrypStatue3)->vars.breakable.debrisKind = 3;
     OBJ(gGrypStatue3)->vars.actor.dropItem = -1;
 
-    sound1 = SoundEmitter_Create(15, 0, 3000);
+    sound1 = SoundEmitter_Create(SFX0_UNK_15, 0, 3000);
     OBJ(gGrypLava1)->sound = sound1;
     OBJ(gGrypLava1)->vars.grypSlider.hurt = gGrypHurt1;
     OBJ(gGrypLava1)->vars.grypSlider.startX = sound1->worldPos[0] = OBJ(gGrypLava1)->worldPos[0];
@@ -1154,7 +1143,7 @@ void GrypLair_InitScripts(void) {
     OBJ(gGrypLava1)->vel[2] = -6.0f;
     OBJ(gGrypLava1)->collision = 0;
 
-    sound2 = SoundEmitter_Create(15, 0, 3000);
+    sound2 = SoundEmitter_Create(SFX0_UNK_15, 0, 3000);
     OBJ(gGrypLava2)->sound = sound2;
     OBJ(gGrypLava2)->vars.grypSlider.hurt = gGrypHurt2;
     OBJ(gGrypLava2)->vars.grypSlider.startX = sound2->worldPos[0] = OBJ(gGrypLava2)->worldPos[0];
@@ -1165,7 +1154,7 @@ void GrypLair_InitScripts(void) {
     OBJ(gGrypLava2)->vel[2] = 6.0f;
     OBJ(gGrypLava2)->collision = 0;
 
-    sound3 = SoundEmitter_Create(15, 0, 3000);
+    sound3 = SoundEmitter_Create(SFX0_UNK_15, 0, 3000);
     OBJ(gGrypLava3)->sound = sound3;
     OBJ(gGrypLava3)->vars.grypSlider.hurt = gGrypHurt3;
     OBJ(gGrypLava3)->vars.grypSlider.startX = sound3->worldPos[0] = OBJ(gGrypLava3)->worldPos[0];
@@ -1176,7 +1165,7 @@ void GrypLair_InitScripts(void) {
     OBJ(gGrypLava3)->vel[2] = 6.0f;
     OBJ(gGrypLava3)->collision = 0;
 
-    sound4 = SoundEmitter_Create(15, 0, 3000);
+    sound4 = SoundEmitter_Create(SFX0_UNK_15, 0, 3000);
     OBJ(gGrypLava4)->sound = sound4;
     OBJ(gGrypLava4)->vars.grypSlider.hurt = gGrypHurt4;
     OBJ(gGrypLava4)->vars.grypSlider.startX = sound4->worldPos[0] = OBJ(gGrypLava4)->worldPos[0];
@@ -1188,7 +1177,7 @@ void GrypLair_InitScripts(void) {
     OBJ(gGrypLava4)->collision = 0;
 
     OBJ(gGrypLava)->update = GrypRiser_Update;
-    sound5 = SoundEmitter_Create(14, 0, 0);
+    sound5 = SoundEmitter_Create(SFX0_UNK_14, 0, 0);
     OBJ(gGrypLava)->sound = sound5;
     sound5->worldPos[0] = OBJ(gGrypLava)->worldPos[0];
     sound5->worldPos[1] = OBJ(gGrypLava)->worldPos[1];
@@ -1201,7 +1190,7 @@ void GrypLair_InitScripts(void) {
     OBJ(gGrypDeath)->vars.grypRiser.riseLeft = 0;
 
     OBJ(gGrypPlatform)->update = GrypPlatform_Update;
-    sound6 = SoundEmitter_Create(0x1D, 2, 0);
+    sound6 = SoundEmitter_Create(SFX2_UNK_29, 2, 0);
     OBJ(gGrypPlatform)->sound = sound6;
     sound6->worldPos[0] = OBJ(gGrypPlatform)->worldPos[0];
     sound6->worldPos[1] = OBJ(gGrypPlatform)->worldPos[1];
@@ -1296,19 +1285,19 @@ void GrypPlatform_Update(Object *obj) {
  * type. */
 void Rooms_InitScripts(s32 area) {
     switch (area) {
-        case 0x1A:
+        case AREA_ROOM3:
             OBJ(gMill1)->update = Mill_Update;
             OBJ(gMill1)->vars.mill.spinMode = 2;
             OBJ(gMill2)->update = Mill_Update;
             OBJ(gMill2)->vars.mill.spinMode = 1;
             break;
-        case 0x3A:
-            if (gPlayer->vid == 1) {
+        case AREA_ROOM24:
+            if (gPlayer->vid == MSLOT_HERCULES_1) {
                 Serena_LoadModel();
                 Serena_CreateNpc(30, -595, -1345)->rotY = 0;
-            } else if (gPlayer->vid == 5) {
-                Hercules_LoadModel(1);
-                Hercules_CreateNpc(1, 30, -595, -1345)->rotY = 0;
+            } else if (gPlayer->vid == MSLOT_SERENA) {
+                Hercules_LoadModel(MSLOT_HERCULES_1);
+                Hercules_CreateNpc(MSLOT_HERCULES_1, 30, -595, -1345)->rotY = 0;
             }
             break;
     }
@@ -1320,17 +1309,17 @@ void Traycus_InitScripts(void) {
     OBJ(gTraycusWheel)->vars.mill.spinMode = 0;
 }
 
-/* forest: model slot 0x66, the two switch triggers, and the two gates gForestDoor1L/gForestDoor2L
- * (ForestGate_Update) or, once opened (dialog variables 0x21/0x22), their open state. */
+/* forest: model slot MSLOT_SWITCH_PRESSED0, the two switch triggers, and the two gates gForestDoor1L/gForestDoor2L
+ * (ForestGate_Update) or, once opened (dialog variables 33/34), their open state. */
 void Forest_InitScripts(void) {
-    Resource_LoadModelMode0(0x66, RES(0x6CE, 0x6AF), 0, 0);
+    Resource_LoadModelMode0(MSLOT_SWITCH_PRESSED0, MODEL_UNK_1742, 0, 0);
     Trigger_Add(OBJ(gForestKeyhole), 6, 1, OBJ(gForestKeyhole)->vars.actor.range, 0, "DLFORES_SWITCH1", NULL);
     Trigger_Add(OBJ(gForestLever), 6, 1, OBJ(gForestLever)->vars.actor.range, 0, "DLFORES_SWITCH2", NULL);
     if (gDialogVars.forestGate1 == 0) {
         OBJ(gForestDoor2R)->rotY += 0x8000;
         OBJ(gForestDoor1L)->update = ForestGate_Update;
-        OBJ(gForestDoor1L)->vars.forestGate.openVar = 0x21;
-        OBJ(gForestDoor1L)->vars.forestGate.doneVar = 0x24;
+        OBJ(gForestDoor1L)->vars.forestGate.openVar = 33;
+        OBJ(gForestDoor1L)->vars.forestGate.doneVar = 36;
         OBJ(gForestDoor1L)->vars.forestGate.otherHalf = gForestDoor1R;
         OBJ(gForestDoor1L)->vars.forestGate.openLeft = gForestDoor1LOpen;
         OBJ(gForestDoor1L)->vars.forestGate.openRight = gForestDoor1ROpen;
@@ -1352,8 +1341,8 @@ void Forest_InitScripts(void) {
     }
     if (gDialogVars.forestGate2 == 0) {
         OBJ(gForestDoor2L)->update = ForestGate_Update;
-        OBJ(gForestDoor2L)->vars.forestGate.openVar = 0x22;
-        OBJ(gForestDoor2L)->vars.forestGate.doneVar = 0x24;
+        OBJ(gForestDoor2L)->vars.forestGate.openVar = 34;
+        OBJ(gForestDoor2L)->vars.forestGate.doneVar = 36;
         OBJ(gForestDoor2L)->vars.forestGate.otherHalf = gForestDoor2R;
         OBJ(gForestDoor2L)->vars.forestGate.openLeft = gForestDoor2LOpen;
         OBJ(gForestDoor2L)->vars.forestGate.openRight = gForestDoor2ROpen;
@@ -1364,7 +1353,7 @@ void Forest_InitScripts(void) {
         OBJ(gForestDoor2ROpen)->draw = Obj_NoOp;
         OBJ(gForestDoor2ROpen)->collision = 0;
     } else {
-        Obj_ReplaceModel(OBJ(gForestLever), 0x66);
+        Obj_ReplaceModel(OBJ(gForestLever), MSLOT_SWITCH_PRESSED0);
         OBJ(gForestDoor2L)->draw = Obj_NoOp;
         OBJ(gForestDoor2R)->draw = Obj_NoOp;
         OBJ(gForestDoor2L)->collision = 0;
@@ -1378,38 +1367,38 @@ void Forest_InitScripts(void) {
 
 /* cave: an NPC for player types 1 and 3. */
 void Cave_InitScripts(void) {
-    if (gPlayer->vid == 1) {
-        Iolaus_LoadModel(3);
-        Iolaus_CreateNpc(3, -1885, -361, -1160)->rotY = -0x4EEE;
-    } else if (gPlayer->vid == 3) {
-        Hercules_LoadModel(1);
-        Hercules_CreateNpc(1, -1885, -361, -1160)->rotY = -0xCB5F;
+    if (gPlayer->vid == MSLOT_HERCULES_1) {
+        Iolaus_LoadModel(MSLOT_IOLAUS_1);
+        Iolaus_CreateNpc(MSLOT_IOLAUS_1, -1885, -361, -1160)->rotY = -0x4EEE;
+    } else if (gPlayer->vid == MSLOT_IOLAUS_1) {
+        Hercules_LoadModel(MSLOT_HERCULES_1);
+        Hercules_CreateNpc(MSLOT_HERCULES_1, -1885, -361, -1160)->rotY = -0xCB5F;
     }
 }
 
 /* thrace: an NPC for player types 1 and 3. */
 void Thrace_InitScripts(void) {
-    if (gPlayer->vid == 1) {
-        Iolaus_LoadModel(3);
-        Iolaus_CreateNpc(3, -1055, -33, 356)->rotY = -0xE4F9;
-    } else if (gPlayer->vid == 3) {
-        Hercules_LoadModel(1);
-        Hercules_CreateNpc(1, -1055, -33, 356)->rotY = -0xA93D;
+    if (gPlayer->vid == MSLOT_HERCULES_1) {
+        Iolaus_LoadModel(MSLOT_IOLAUS_1);
+        Iolaus_CreateNpc(MSLOT_IOLAUS_1, -1055, -33, 356)->rotY = -0xE4F9;
+    } else if (gPlayer->vid == MSLOT_IOLAUS_1) {
+        Hercules_LoadModel(MSLOT_HERCULES_1);
+        Hercules_CreateNpc(MSLOT_HERCULES_1, -1055, -33, 356)->rotY = -0xA93D;
     }
 }
 
-/* chasm: D_80151E9C links D_80151E58 and gets an active trigger calling Chasm_TriggerUpdate. */
+/* chasm: gChasmTiltObject links gChasmEndObject and gets an active trigger calling Chasm_TriggerUpdate. */
 void Chasm_InitScripts(void) {
-    OBJ(D_80151E9C)->vars.chasm.link = D_80151E58;
-    D_80151868 = Trigger_Add(OBJ(D_80151E9C), 1, 1, 0, 0, NULL, Chasm_TriggerUpdate);
-    gTriggers[D_80151868].activated = 1;
+    OBJ(gChasmTiltObject)->vars.chasm.link = gChasmEndObject;
+    gTrigChasm = Trigger_Add(OBJ(gChasmTiltObject), 1, 1, 0, 0, NULL, Chasm_TriggerUpdate);
+    gTriggers[gTrigChasm].activated = 1;
 }
 
 /* mnemlair: an active trigger calling MnemLair_TriggerUpdate, the "DLHIND_MNEMLAIR_READ" trigger
- * at (2841, 34), and reset of dialog variables 0x25/0x26 unless 0x25 is 20. */
+ * at (2841, 34), and reset of dialog variables 37/38 unless 37 is 20. */
 void MnemLair_InitScripts(void) {
-    D_80151824 = Trigger_Add(Obj_CreateGeneric(), 1, 1, 0, 0, NULL, MnemLair_TriggerUpdate);
-    gTriggers[D_80151824].activated = 1;
+    gTrigMnemLair = Trigger_Add(Obj_CreateGeneric(), 1, 1, 0, 0, NULL, MnemLair_TriggerUpdate);
+    gTriggers[gTrigMnemLair].activated = 1;
     gTrigMnemLairRead = Trigger_Add(NULL, 4, 0, 200, 0, "DLHIND_MNEMLAIR_READ", NULL);
     gTriggers[gTrigMnemLairRead].x = 2841.0f;
     gTriggers[gTrigMnemLairRead].z = 34.0f;
@@ -1419,7 +1408,7 @@ void MnemLair_InitScripts(void) {
     }
 }
 
-/* mnemlair trigger: dialog variable 0x25 goes 0 -> 1, and 2 -> 3 with camera mode 0x13. */
+/* mnemlair trigger: dialog variable 37 goes 0 -> 1, and 2 -> 3 with camera mode 19. */
 void MnemLair_TriggerUpdate(Object *obj) {
     switch (gDialogVars.mnemStep) {
         case 0:
@@ -1427,7 +1416,7 @@ void MnemLair_TriggerUpdate(Object *obj) {
             break;
         case 2:
             gDialogVars.mnemStep = 3;
-            Camera_SetMode(gCamera, 0x13, 0);
+            Camera_SetMode(gCamera, 19, 0);
             break;
     }
 }
@@ -1458,32 +1447,32 @@ void Gos_InitScripts(void) {
     gGosWarp->vars.warp.fxStarted = 0;
 }
 
-/* Once the shrine `watched` is done: plays sfx 0x5E once at volume 225 and creates four
- * effect objects 0x73..0x76 at its position; then Warp_Update each frame. */
+/* Once the shrine `watched` is done: plays SFX0_UNK_94 once at volume 225 and creates the four
+ * warp layers (WarpFx_CreateLayer) at its position; then Warp_Update each frame. */
 void GosWarp_Update(Object *obj) {
     s32 volume;
 
     if (obj->vars.warp.watched != NULL && obj->vars.warp.watched->vars.shrine.done == 1) {
         if (obj->vars.warp.fxStarted == 0) {
             obj->vars.warp.fxStarted = 1;
-            volume = Audio_GetSfxVolume(0, 0x5E);
-            Audio_SetSfxVolume(0, 0x5E, 225);
-            Audio_PlaySfxAt(0x5E, 0, 0.0f, NULL, 0);
-            Audio_SetSfxVolume(0, 0x5E, volume);
-            obj->vars.warp.effects[0] = WarpFx_CreateLayer(obj->worldPos, 0x73);
-            obj->vars.warp.effects[1] = WarpFx_CreateLayer(obj->worldPos, 0x74);
-            obj->vars.warp.effects[2] = WarpFx_CreateLayer(obj->worldPos, 0x75);
-            obj->vars.warp.effects[3] = WarpFx_CreateLayer(obj->worldPos, 0x76);
+            volume = Audio_GetSfxVolume(0, SFX0_UNK_94);
+            Audio_SetSfxVolume(0, SFX0_UNK_94, 225);
+            Audio_PlaySfxAt(SFX0_UNK_94, 0, 0.0f, NULL, 0);
+            Audio_SetSfxVolume(0, SFX0_UNK_94, volume);
+            obj->vars.warp.effects[0] = WarpFx_CreateLayer(obj->worldPos, MSLOT_WARP_LAYER0);
+            obj->vars.warp.effects[1] = WarpFx_CreateLayer(obj->worldPos, MSLOT_WARP_LAYER1);
+            obj->vars.warp.effects[2] = WarpFx_CreateLayer(obj->worldPos, MSLOT_WARP_LAYER2);
+            obj->vars.warp.effects[3] = WarpFx_CreateLayer(obj->worldPos, MSLOT_WARP_LAYER3);
         }
         Warp_Update(obj);
     }
 }
 
-/* gos shrine (update), by `state`: 0 creates its model (slot 0x7B + `index`) below it, or,
- * when bit `index` of dialog variable 0x35 is already set, raised with its glow (state 10);
+/* gos shrine (update), by `state`: 0 creates its model (slot MSLOT_GOS_SHRINE0 + `index`) below it, or,
+ * when bit `index` of dialog variable 53 is already set, raised with its glow (state 10);
  * 1 waits for that bit, then raises the model, adds the glow, spawns up to four objects
  * (LightningBolt_Create) and an attack (ParticleGen_Create) and plays two sounds; 2 grows the glow to 6x,
- * then puts the spawned objects of types 0x50/0x56 into their next state; 10 spins the model. */
+ * then puts the spawned bolts and particle generators into their next state; 10 spins the model. */
 void GosPedestal_Update(Object *obj) {
     s32 state = obj->vars.shrine.state;
     Object *model = obj->vars.shrine.model;
@@ -1495,11 +1484,11 @@ void GosPedestal_Update(Object *obj) {
 
     switch (state) {
         case 0:
-            model = Obj_CreateModel(index + 0x7B);
+            model = Obj_CreateModel(index + MSLOT_GOS_SHRINE0);
             obj->vars.shrine.model = model;
             model->update = Obj_NoOp;
             model->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
-            model->type = 0x45;
+            model->type = OBJ_TYPE_UNK_69;
             model->draw = Obj_NoOp;
             model->worldPos[0] = obj->worldPos[0];
             model->worldPos[1] = obj->worldPos[1] - 1000.0f;
@@ -1520,7 +1509,7 @@ void GosPedestal_Update(Object *obj) {
                 obj->collision = 0;
                 model->worldPos[1] = obj->worldPos[1] + 200.0f;
                 model->draw = (void *)Obj_DrawModelF;
-                glow = GlowDisc_Create(model->worldPos, D_800B599C[index], 16, 6.0f);
+                glow = GlowDisc_Create(model->worldPos, sGosPedestalGlowColors[index], 16, 6.0f);
                 glow->worldPos[1] += 30.0f;
                 obj->vars.shrine.glow = glow;
                 if (index == 5) {
@@ -1536,7 +1525,7 @@ void GosPedestal_Update(Object *obj) {
                 Player_TakeControl(gPlayer);
                 model->worldPos[1] = obj->worldPos[1] + 200.0f;
                 model->draw = (void *)Obj_DrawModelF;
-                glow = GlowDisc_Create(model->worldPos, D_800B599C[index], 16, 0.1f);
+                glow = GlowDisc_Create(model->worldPos, sGosPedestalGlowColors[index], 16, 0.1f);
                 glow->worldPos[1] += 30.0f;
                 obj->vars.shrine.glow = glow;
                 obj->vars.shrine.baseY = obj->worldPos[1];
@@ -1553,8 +1542,8 @@ void GosPedestal_Update(Object *obj) {
                 gSpellEffects[count++] = ParticleGen_Create(2, 0, 0, 70, 5, 0, model, NULL, 700, 300, -1100,
                                                     (void *)11, 12);
                 obj->vars.shrine.effectCount = count;
-                Audio_PlaySfxAt(0x65, 0, 4000.0f, model->worldPos, 0);
-                Audio_PlaySfxAt(0x19, 2, 7000.0f, model->worldPos, 0);
+                Audio_PlaySfxAt(SFX0_UNK_101, 0, 4000.0f, model->worldPos, 0);
+                Audio_PlaySfxAt(SFX2_UNK_25, 2, 7000.0f, model->worldPos, 0);
                 state = 2;
             }
             break;
@@ -1567,10 +1556,10 @@ void GosPedestal_Update(Object *obj) {
                 Player_GiveControl(gPlayer);
                 for (i = 0; i < count; i++) {
                     switch (gSpellEffects[i]->type) {
-                        case 0x50:
+                        case OBJ_TYPE_LIGHTNING_BOLT:
                             gSpellEffects[i]->vars.beam.state = 2;
                             break;
-                        case 0x56:
+                        case OBJ_TYPE_PARTICLE_GEN:
                             gSpellEffects[i]->vars.pgen.state = 3;
                             break;
                     }
@@ -1591,16 +1580,16 @@ void GosPedestal_Update(Object *obj) {
 
 /* olympus: an NPC for player types 5 and 1, the three push blocks (OlympusBlock_Update), and the
  * objects of the statue puzzle: four pedestals (OlympusPedestal_Update) and four statues (OlympusKey_Update)
- * sharing a model each (slots 0x81..0x84), their four watchers (OlympusPedWarp_Update), and the objects
+ * sharing a model each (slots MSLOT_OLYMPUS_KEY0..3), their four watchers (OlympusPedWarp_Update), and the objects
  * of OlympusBlockWarp_Update, OlympusKeyWarp_Update and OlympusBraxWarp_Update. */
 void Olympus_InitScripts(void) {
     Object *model;
     s32 i;
 
-    if (gPlayer->vid == 5) {
-        Hercules_LoadModel(1);
-        Hercules_CreateNpc(1, 1350, 1725, -3100)->rotY = 0;
-    } else if (gPlayer->vid == 1) {
+    if (gPlayer->vid == MSLOT_SERENA) {
+        Hercules_LoadModel(MSLOT_HERCULES_1);
+        Hercules_CreateNpc(MSLOT_HERCULES_1, 1350, 1725, -3100)->rotY = 0;
+    } else if (gPlayer->vid == MSLOT_HERCULES_1) {
         Serena_LoadModel();
         Serena_CreateNpc(1350, 1725, -3100)->rotY = 0;
     }
@@ -1631,7 +1620,7 @@ void Olympus_InitScripts(void) {
     gOlympusKey3->update = OlympusKey_Update;
 
     for (i = 0; i < 4; i++) {
-        model = Obj_CreateModel(i + 0x81);
+        model = Obj_CreateModel(i + MSLOT_OLYMPUS_KEY0);
         switch (i) {
             case 0:
                 gOlympusKey0->vars.shrine.model = model;
@@ -1652,7 +1641,7 @@ void Olympus_InitScripts(void) {
         }
         model->update = Obj_NoOp;
         model->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
-        model->type = 0x45;
+        model->type = OBJ_TYPE_UNK_69;
         model->draw = (void *)Obj_DrawModelF;
         model->rotY = 0;
         model->rotX = 0;
@@ -1730,7 +1719,7 @@ void Olympus_InitScripts(void) {
 }
 
 /* olympus pedestal (update), by `state`: 0 sinks it by 200 if its bit (index - 5) of
- * dialog variable 0x36 is set, else puts its model above it with a glow (state 1); 1 spins the
+ * dialog variable 54 is set, else puts its model above it with a glow (state 1); 1 spins the
  * model until the bit is set, then removes the glow and starts sinking (state 2); 2 sinks by
  * 200 with rumbling sounds (state 10 when down). */
 void OlympusPedestal_Update(Object *obj) {
@@ -1749,7 +1738,7 @@ void OlympusPedestal_Update(Object *obj) {
                 model->worldPos[0] = obj->worldPos[0];
                 model->worldPos[1] = obj->worldPos[1] + 200.0f;
                 model->worldPos[2] = obj->worldPos[2];
-                glow = GlowDisc_Create(model->worldPos, D_800B59B4[bit], 16, 6.0f);
+                glow = GlowDisc_Create(model->worldPos, sOlympusGlowColors[bit], 16, 6.0f);
                 state = 1;
                 glow->worldPos[1] += 30.0f;
                 obj->vars.shrine.glow = glow;
@@ -1764,20 +1753,20 @@ void OlympusPedestal_Update(Object *obj) {
                 glow->destroy(glow);
                 obj->vars.shrine.baseY = obj->worldPos[1];
                 obj->vel[1] = -73.0f;
-                Audio_PlaySfxAt(0x5E, 0, 4000.0f, model->worldPos, 0);
+                Audio_PlaySfxAt(SFX0_UNK_94, 0, 4000.0f, model->worldPos, 0);
             }
             break;
         case 2:
             Obj_ApplyVelocity(obj);
             if ((Rand() & 7) == 3) {
-                Audio_PlaySfxAt(guRandom() % 2 + 0x34, 0, 5000.0f, obj->worldPos, 0);
+                Audio_PlaySfxAt(guRandom() % 2 + SFX0_UNK_52, 0, 5000.0f, obj->worldPos, 0);
             }
             if ((obj->vars.shrine.baseY - obj->worldPos[1]) / 200.0f >= 1.0f) {
                 state = 10;
                 Player_GiveControl(gPlayer);
                 obj->vars.shrine.done = 1;
                 obj->worldPos[1] = obj->vars.shrine.baseY - 200.0f;
-                Audio_PlaySfxAt(0x3B, 0, 0.0f, NULL, 0);
+                Audio_PlaySfxAt(SFX0_UNK_59, 0, 0.0f, NULL, 0);
             }
             break;
     }
@@ -1785,7 +1774,7 @@ void OlympusPedestal_Update(Object *obj) {
 }
 
 /* olympus statue (update), by `state`, like GosPedestal_Update with bit 4 + (index - 9) of
- * dialog variable 0x36 and raised by 200 while dialog variable 0x37 is 1: 0 places its model and
+ * dialog variable 54 and raised by 200 while dialog variable 55 is 1: 0 places its model and
  * glow when the bit is set (state 10), else state 1; 1 waits for the bit, then raises the model
  * with a glow, spawns up to four objects and an attack, plays two sounds (state 2); 2 grows the
  * glow to 6x, then puts the spawned objects into their next state; 10 spins the model. */
@@ -1809,7 +1798,7 @@ void OlympusKey_Update(Object *obj) {
                 model->worldPos[1] = obj->worldPos[1] + 200.0f;
                 model->worldPos[2] = obj->worldPos[2];
                 model->draw = (void *)Obj_DrawModelF;
-                glow = GlowDisc_Create(model->worldPos, D_800B59B4[index], 16, 6.0f);
+                glow = GlowDisc_Create(model->worldPos, sOlympusGlowColors[index], 16, 6.0f);
                 state = 10;
                 glow->worldPos[1] += 30.0f;
                 obj->vars.shrine.glow = glow;
@@ -1825,7 +1814,7 @@ void OlympusKey_Update(Object *obj) {
                 model->worldPos[1] = obj->worldPos[1] + 200.0f;
                 model->worldPos[2] = obj->worldPos[2];
                 model->draw = (void *)Obj_DrawModelF;
-                glow = GlowDisc_Create(model->worldPos, D_800B59B4[index], 16, 0.1f);
+                glow = GlowDisc_Create(model->worldPos, sOlympusGlowColors[index], 16, 0.1f);
                 glow->worldPos[1] += 30.0f;
                 obj->vars.shrine.glow = glow;
                 obj->vars.shrine.baseY = obj->worldPos[1];
@@ -1842,8 +1831,8 @@ void OlympusKey_Update(Object *obj) {
                 gSpellEffects[count++] = ParticleGen_Create(2, 0, 0, 70, 5, 0, model, NULL, 700, 300, -1100,
                                                     (void *)11, 12);
                 obj->vars.shrine.effectCount = count;
-                Audio_PlaySfxAt(0x65, 0, 4000.0f, model->worldPos, 0);
-                Audio_PlaySfxAt(0x19, 2, 7000.0f, model->worldPos, 0);
+                Audio_PlaySfxAt(SFX0_UNK_101, 0, 4000.0f, model->worldPos, 0);
+                Audio_PlaySfxAt(SFX2_UNK_25, 2, 7000.0f, model->worldPos, 0);
                 state = 2;
             }
             break;
@@ -1856,10 +1845,10 @@ void OlympusKey_Update(Object *obj) {
                 Player_GiveControl(gPlayer);
                 for (i = 0; i < count; i++) {
                     switch (gSpellEffects[i]->type) {
-                        case 0x50:
+                        case OBJ_TYPE_LIGHTNING_BOLT:
                             gSpellEffects[i]->vars.beam.state = 2;
                             break;
-                        case 0x56:
+                        case OBJ_TYPE_PARTICLE_GEN:
                             gSpellEffects[i]->vars.pgen.state = 3;
                             break;
                     }
@@ -1876,7 +1865,7 @@ void OlympusKey_Update(Object *obj) {
     obj->vars.shrine.state = state;
 }
 
-/* olympus lift watcher (update): once dialog variable 0x36 is 0xFF the platform `watched` rises at
+/* olympus lift watcher (update): once dialog variable 54 is 0xFF the platform `watched` rises at
  * 80 with rumbling until 700 above its start, then a sound and four effect objects (once). */
 void OlympusKeyWarp_Update(Object *obj) {
     Object *platform = obj->vars.warp.watched;
@@ -1889,40 +1878,40 @@ void OlympusKeyWarp_Update(Object *obj) {
             platform->worldPos[1] = platform->vars.olympusLift.baseY + 700.0f;
             if (obj->vars.warp.fxStarted == 0) {
                 obj->vars.warp.fxStarted = 1;
-                volume = Audio_GetSfxVolume(0, 0x5E);
-                Audio_SetSfxVolume(0, 0x5E, 225);
-                Audio_PlaySfxAt(0x5E, 0, 0.0f, NULL, 0);
-                Audio_SetSfxVolume(0, 0x5E, volume);
-                obj->vars.warp.effects[0] = WarpFx_CreateLayer(obj->worldPos, 0x73);
-                obj->vars.warp.effects[1] = WarpFx_CreateLayer(obj->worldPos, 0x74);
-                obj->vars.warp.effects[2] = WarpFx_CreateLayer(obj->worldPos, 0x75);
-                obj->vars.warp.effects[3] = WarpFx_CreateLayer(obj->worldPos, 0x76);
-                Audio_PlaySfxAt(0x3B, 0, 0.0f, NULL, 0);
+                volume = Audio_GetSfxVolume(0, SFX0_UNK_94);
+                Audio_SetSfxVolume(0, SFX0_UNK_94, 225);
+                Audio_PlaySfxAt(SFX0_UNK_94, 0, 0.0f, NULL, 0);
+                Audio_SetSfxVolume(0, SFX0_UNK_94, volume);
+                obj->vars.warp.effects[0] = WarpFx_CreateLayer(obj->worldPos, MSLOT_WARP_LAYER0);
+                obj->vars.warp.effects[1] = WarpFx_CreateLayer(obj->worldPos, MSLOT_WARP_LAYER1);
+                obj->vars.warp.effects[2] = WarpFx_CreateLayer(obj->worldPos, MSLOT_WARP_LAYER2);
+                obj->vars.warp.effects[3] = WarpFx_CreateLayer(obj->worldPos, MSLOT_WARP_LAYER3);
+                Audio_PlaySfxAt(SFX0_UNK_59, 0, 0.0f, NULL, 0);
             }
         } else if ((Rand() & 7) == 3) {
-            Audio_PlaySfxAt(0x80, 0, 6000.0f, platform->worldPos, 0);
+            Audio_PlaySfxAt(SFX0_UNK_128, 0, 6000.0f, platform->worldPos, 0);
         }
     } else {
         platform->vars.olympusLift.baseY = platform->worldPos[1];
     }
 }
 
-/* Once dialog variable 0x37 is 0x5C: a sound and four effect objects (once), then
+/* Once dialog variable 55 is 92: a sound and four effect objects (once), then
  * Warp_Update each frame. */
 void OlympusBraxWarp_Update(Object *obj) {
     s32 volume;
 
-    if (gDialogVars.olympusSwitch == 0x5C) {
+    if (gDialogVars.olympusSwitch == 92) {
         if (obj->vars.warp.fxStarted == 0) {
             obj->vars.warp.fxStarted = 1;
-            volume = Audio_GetSfxVolume(0, 0x5E);
-            Audio_SetSfxVolume(0, 0x5E, 225);
-            Audio_PlaySfxAt(0x5E, 0, 0.0f, NULL, 0);
-            Audio_SetSfxVolume(0, 0x5E, volume);
-            obj->vars.warp.effects[0] = WarpFx_CreateLayer(obj->worldPos, 0x73);
-            obj->vars.warp.effects[1] = WarpFx_CreateLayer(obj->worldPos, 0x74);
-            obj->vars.warp.effects[2] = WarpFx_CreateLayer(obj->worldPos, 0x75);
-            obj->vars.warp.effects[3] = WarpFx_CreateLayer(obj->worldPos, 0x76);
+            volume = Audio_GetSfxVolume(0, SFX0_UNK_94);
+            Audio_SetSfxVolume(0, SFX0_UNK_94, 225);
+            Audio_PlaySfxAt(SFX0_UNK_94, 0, 0.0f, NULL, 0);
+            Audio_SetSfxVolume(0, SFX0_UNK_94, volume);
+            obj->vars.warp.effects[0] = WarpFx_CreateLayer(obj->worldPos, MSLOT_WARP_LAYER0);
+            obj->vars.warp.effects[1] = WarpFx_CreateLayer(obj->worldPos, MSLOT_WARP_LAYER1);
+            obj->vars.warp.effects[2] = WarpFx_CreateLayer(obj->worldPos, MSLOT_WARP_LAYER2);
+            obj->vars.warp.effects[3] = WarpFx_CreateLayer(obj->worldPos, MSLOT_WARP_LAYER3);
         }
         Warp_Update(obj);
     }
@@ -1937,14 +1926,14 @@ void OlympusPedWarp_Update(Object *obj) {
     if (pedestal != NULL && pedestal->vars.shrine.done == 1) {
         if (obj->vars.warp.fxStarted == 0) {
             obj->vars.warp.fxStarted = 1;
-            volume = Audio_GetSfxVolume(0, 0x5E);
-            Audio_SetSfxVolume(0, 0x5E, 225);
-            Audio_PlaySfxAt(0x5E, 0, 0.0f, NULL, 0);
-            Audio_SetSfxVolume(0, 0x5E, volume);
-            obj->vars.warp.effects[0] = WarpFx_CreateLayer(obj->worldPos, 0x73);
-            obj->vars.warp.effects[1] = WarpFx_CreateLayer(obj->worldPos, 0x74);
-            obj->vars.warp.effects[2] = WarpFx_CreateLayer(obj->worldPos, 0x75);
-            obj->vars.warp.effects[3] = WarpFx_CreateLayer(obj->worldPos, 0x76);
+            volume = Audio_GetSfxVolume(0, SFX0_UNK_94);
+            Audio_SetSfxVolume(0, SFX0_UNK_94, 225);
+            Audio_PlaySfxAt(SFX0_UNK_94, 0, 0.0f, NULL, 0);
+            Audio_SetSfxVolume(0, SFX0_UNK_94, volume);
+            obj->vars.warp.effects[0] = WarpFx_CreateLayer(obj->worldPos, MSLOT_WARP_LAYER0);
+            obj->vars.warp.effects[1] = WarpFx_CreateLayer(obj->worldPos, MSLOT_WARP_LAYER1);
+            obj->vars.warp.effects[2] = WarpFx_CreateLayer(obj->worldPos, MSLOT_WARP_LAYER2);
+            obj->vars.warp.effects[3] = WarpFx_CreateLayer(obj->worldPos, MSLOT_WARP_LAYER3);
             obj->vars.warp.statue->vars.shrine.model = pedestal->vars.shrine.model;
         }
         Warp_Update(obj);
@@ -1958,12 +1947,12 @@ void OlympusBlock_Update(Object *obj) {
     if (obj->worldPos[2] >= 3950.0f) {
         if (obj->vars.pushBlock.olympus.zone != 2) {
             obj->vars.pushBlock.olympus.zone = 2;
-            Audio_PlaySfxAt(0x3B, 0, 0.0f, NULL, 0);
+            Audio_PlaySfxAt(SFX0_UNK_59, 0, 0.0f, NULL, 0);
         }
     } else if (obj->worldPos[2] <= 3410.0f) {
         if (obj->vars.pushBlock.olympus.zone != 0) {
             obj->vars.pushBlock.olympus.zone = 0;
-            Audio_PlaySfxAt(0x3B, 0, 0.0f, NULL, 0);
+            Audio_PlaySfxAt(SFX0_UNK_59, 0, 0.0f, NULL, 0);
         }
     } else {
         obj->vars.pushBlock.olympus.zone = 1;
@@ -1981,21 +1970,21 @@ void OlympusBlockWarp_Update(Object *obj) {
 
     if (gOlympusBlock1->vars.pushBlock.olympus.zone == 2 && gOlympusBlock2->vars.pushBlock.olympus.zone == 0 && gOlympusBlock3->vars.pushBlock.olympus.zone == 2) {
         if (obj->vars.warp.effects[0] == NULL) {
-            volume = Audio_GetSfxVolume(0, 0x5E);
-            Audio_SetSfxVolume(0, 0x5E, 225);
-            Audio_PlaySfxAt(0x5E, 0, 0.0f, NULL, 0);
-            Audio_SetSfxVolume(0, 0x5E, volume);
-            obj->vars.warp.effects[0] = WarpFx_CreateLayer(obj->worldPos, 0x73);
-            obj->vars.warp.effects[1] = WarpFx_CreateLayer(obj->worldPos, 0x74);
-            obj->vars.warp.effects[2] = WarpFx_CreateLayer(obj->worldPos, 0x75);
-            obj->vars.warp.effects[3] = WarpFx_CreateLayer(obj->worldPos, 0x76);
+            volume = Audio_GetSfxVolume(0, SFX0_UNK_94);
+            Audio_SetSfxVolume(0, SFX0_UNK_94, 225);
+            Audio_PlaySfxAt(SFX0_UNK_94, 0, 0.0f, NULL, 0);
+            Audio_SetSfxVolume(0, SFX0_UNK_94, volume);
+            obj->vars.warp.effects[0] = WarpFx_CreateLayer(obj->worldPos, MSLOT_WARP_LAYER0);
+            obj->vars.warp.effects[1] = WarpFx_CreateLayer(obj->worldPos, MSLOT_WARP_LAYER1);
+            obj->vars.warp.effects[2] = WarpFx_CreateLayer(obj->worldPos, MSLOT_WARP_LAYER2);
+            obj->vars.warp.effects[3] = WarpFx_CreateLayer(obj->worldPos, MSLOT_WARP_LAYER3);
         }
         Warp_Update(obj);
     } else if (obj->vars.warp.effects[0] != NULL) {
-        volume = Audio_GetSfxVolume(1, 0x86);
-        Audio_SetSfxVolume(1, 0x86, 225);
-        Audio_PlaySfxAt(0x86, 1, 0.0f, NULL, 0);
-        Audio_SetSfxVolume(1, 0x86, volume);
+        volume = Audio_GetSfxVolume(1, SFX1_UNK_134);
+        Audio_SetSfxVolume(1, SFX1_UNK_134, 225);
+        Audio_PlaySfxAt(SFX1_UNK_134, 1, 0.0f, NULL, 0);
+        Audio_SetSfxVolume(1, SFX1_UNK_134, volume);
         effect = obj->vars.warp.effects[0];
         obj->vars.warp.effects[0] = NULL;
         effect->destroy(effect);
@@ -2014,29 +2003,29 @@ void OlympusBlockWarp_Update(Object *obj) {
 INCLUDE_ASM("src/game/world/level", OlympusBlockWarp_Update);
 #endif
 
-/* chasm trigger callback, by step D_800B59CC (restarted when D_800A8684 > 0): 0 swaps in the
+/* chasm trigger callback, by step sChasmStep (restarted when gChasmRestart > 0): 0 swaps in the
  * object and hides its `link`; 1 waits for D_800BDA98[0] and [1]; 2 tilts it (rotX) at
  * a growing speed to 0x3FFF; 3 swaps back to the link and records the frame in `doneFrame`. */
 void Chasm_TriggerUpdate(Object *obj) {
     Object *link;
 
-    if (D_800A8684 > 0) {
-        D_800A8684 = 0;
-        D_800B59CC = 0;
+    if (gChasmRestart > 0) {
+        gChasmRestart = 0;
+        sChasmStep = 0;
     }
-    switch (D_800B59CC) {
+    switch (sChasmStep) {
         case 0:
             link = obj->vars.chasm.link;
             obj->draw = (void *)Obj_DrawModelProp;
             obj->collision = 1;
-            D_800B59CC = 1;
+            sChasmStep = 1;
             link->draw = Obj_NoOp;
             link->collision = 0;
             obj->vars.chasm.tiltSpeed = 0;
             break;
         case 1:
             if (D_800BDA98[0] > 0 && D_800BDA98[1] > 0) {
-                D_800B59CC = 2;
+                sChasmStep = 2;
             }
             break;
         case 2:
@@ -2045,14 +2034,14 @@ void Chasm_TriggerUpdate(Object *obj) {
                 obj->rotX += obj->vars.chasm.tiltSpeed;
                 if (obj->rotX >= 0x4000) {
                     obj->rotX = 0x3FFF;
-                    D_800B59CC = 3;
+                    sChasmStep = 3;
                 }
             }
             break;
         case 3:
             link = obj->vars.chasm.link;
             obj->draw = Obj_NoOp;
-            D_800B59CC = 4;
+            sChasmStep = 4;
             obj->collision = 0;
             link->draw = (void *)Obj_DrawModelProp;
             link->collision = 1;
@@ -2063,7 +2052,7 @@ void Chasm_TriggerUpdate(Object *obj) {
     }
 }
 
-/* Spins rotZ while dialog variable 0x1B is set: by -0x100, -0x280 or +0x280 for `spinMode` 0..2. */
+/* Spins rotZ while dialog variable 27 is set: by -0x100, -0x280 or +0x280 for `spinMode` 0..2. */
 void Mill_Update(Object *obj) {
     if (gDialogVars.cyclopsState != 0) {
         switch (obj->vars.mill.spinMode) {
@@ -2092,14 +2081,14 @@ void ForestGate_Update(Object *obj) {
     switch (obj->vars.forestGate.step) {
         case 0:
             if (DIALOG_VARS[obj->vars.forestGate.openVar] != 0) {
-                Obj_ReplaceModel(OBJ(gForestLever), 0x66);
+                Obj_ReplaceModel(OBJ(gForestLever), MSLOT_SWITCH_PRESSED0);
                 Player_TakeControl(gPlayer);
                 other = obj->vars.forestGate.otherHalf;
                 obj->collision = 0;
                 other->collision = 0;
                 obj->vars.forestGate.step = 1;
                 obj->vars.forestGate.closedRotY = obj->rotY;
-                Audio_PlaySfxAt(3, 2, 10000.0f, obj->worldPos, 0);
+                Audio_PlaySfxAt(SFX2_UNK_3, 2, 10000.0f, obj->worldPos, 0);
             }
             break;
         case 1:
@@ -2272,9 +2261,9 @@ void FrontEnd_Draw(Object *obj) {
                     SetPrimColor(255, 255, 255, 255);
                     Text_SetFont(0);
                     Text_SetPos(116, 101);
-                    Text_Puts(Strings_Get(gSystemStrings, 0x34));
+                    Text_Puts(Strings_Get(gSystemStrings, 52));
                     Text_SetPos(116, 125);
-                    Text_Puts(Strings_Get(gSystemStrings, 0x36));
+                    Text_Puts(Strings_Get(gSystemStrings, 54));
                 } else if (menu->vars.frontEndMenu.state == 8) {
                     color[0] = color[1] = color[2] = color[3] = 255;
                     DrawImageCI8(MENU_RSC(RSLOT_BOX), MENU_RSC(RSLOT_BOX_TLUT), 84, 82, 1, 0, 0,
@@ -2282,9 +2271,9 @@ void FrontEnd_Draw(Object *obj) {
                     SetPrimColor(255, 255, 255, 255);
                     Text_SetFont(0);
                     Text_SetPos(116, 101);
-                    Text_Puts(Strings_Get(gSystemStrings, 0x35));
+                    Text_Puts(Strings_Get(gSystemStrings, 53));
                     Text_SetPos(116, 125);
-                    Text_Puts(Strings_Get(gSystemStrings, 0x36));
+                    Text_Puts(Strings_Get(gSystemStrings, 54));
                 }
             } else if (sel == 3) {
                 color[0] = color[1] = color[2] = color[3] = 255;
@@ -2346,7 +2335,7 @@ void FrontEnd_LogoUpdate(Object *obj) {
     f32 len;
     f32 len2;
 
-    D_800BDE9C = 1;
+    gUseReflectLookAt = 1;
     switch (state) {
         case 0:
             obj->vel[0] = 0.0f;
@@ -2357,7 +2346,7 @@ void FrontEnd_LogoUpdate(Object *obj) {
             state = 100;
             Audio_SetMusicFade(gMusicVolumeMax);
             Audio_SetSfxFade(gSfxVolumeMax);
-            Audio_SendCmd(3, 10);
+            Audio_SendCmd(AUDIO_CMD_PLAY_SONG, SONG_UNK_10);
             break;
         case 100:
             if (gFrameCount - obj->vars.frontEndLogo.startFrame >= 31) {
@@ -2428,16 +2417,16 @@ void FrontEnd_PressStartUpdate(Object *obj) {
             break;
         case 1:
             obj->vars.pressStart.fade += 2;
-            if (obj->vars.pressStart.fade >= 256 || (gContPressed[0] & (A_BUTTON | START_BUTTON))) {
+            if (obj->vars.pressStart.fade >= 256 || (gContPressed[CONTROLLER_1] & (A_BUTTON | START_BUTTON))) {
                 obj->vars.pressStart.fade = 255;
                 state = 2;
             }
             break;
         case 2:
-            if (gContPressed[0] & (A_BUTTON | START_BUTTON)) {
+            if (gContPressed[CONTROLLER_1] & (A_BUTTON | START_BUTTON)) {
                 controller->vars.frontEnd.state = 3;
                 state = 3;
-                Audio_PlaySfxAt(0x85, 1, 0.0f, NULL, 0);
+                Audio_PlaySfxAt(SFX1_UNK_133, 1, 0.0f, NULL, 0);
             } else if (gFrameCount - obj->vars.pressStart.idleStart >= 1571) {
                 obj->vars.pressStart.idleStart = gFrameCount;
                 gDemoPlaying = 1;
@@ -2483,31 +2472,31 @@ void FrontEnd_MenuUpdate(Object *obj) {
     s32 i;
     s32 volume;
 
-    if (D_800B59D4 != 0) {
-        D_800B59D4 = 0;
+    if (sMusicLevelChanged != 0) {
+        sMusicLevelChanged = 0;
         if (musicLevel == 22) {
-            volume = 0x7FFF;
+            volume = 32767;
         } else {
             volume = musicLevel * 1424;
         }
         gMusicVolume = volume;
         gMusicVolumeMax = volume;
-        Audio_SendCmd(0, gMusicVolume);
+        Audio_SendCmd(AUDIO_CMD_MUSIC_VOLUME, gMusicVolume);
     }
-    if (D_800B59D0 != 0 || D_800B59D2 != 0) {
+    if (sSfxLevelChanged != 0 || sSfxLevelLoaded != 0) {
         if (sfxLevel == 22) {
-            volume = 0x7FFF;
+            volume = 32767;
         } else {
             volume = sfxLevel * 1424;
         }
         gSfxVolume = volume;
         gSfxVolumeMax = volume;
-        Audio_SendCmd(1, gSfxVolumeMax);
-        if (D_800B59D0 != 0) {
-            Audio_PlaySfxAt(0x72, 0, 0.0f, NULL, 0);
+        Audio_SendCmd(AUDIO_CMD_SFX_VOLUME, gSfxVolumeMax);
+        if (sSfxLevelChanged != 0) {
+            Audio_PlaySfxAt(SFX0_UNK_114, 0, 0.0f, NULL, 0);
         }
-        D_800B59D0 = 0;
-        D_800B59D2 = 0;
+        sSfxLevelChanged = 0;
+        sSfxLevelLoaded = 0;
     }
     switch (state) {
         case 0:
@@ -2526,7 +2515,7 @@ void FrontEnd_MenuUpdate(Object *obj) {
 #if !defined(VERSION_PAL)
                 Audio_SetMusicFade(gMusicVolumeMax);
                 Audio_SetSfxFade(gSfxVolumeMax);
-                Audio_SendCmd(3, 12);
+                Audio_SendCmd(AUDIO_CMD_PLAY_SONG, SONG_UNK_12);
 #endif
                 Resource_Free(gMenuResIds[RSLOT_PANORAMA]);
                 Resource_Free(gMenuResIds[RSLOT_PANORAMA_TLUT]);
@@ -2552,50 +2541,50 @@ void FrontEnd_MenuUpdate(Object *obj) {
                 Resource_Free(gMenuResIds[RSLOT_LANG_NAME_TLUT + 4]);
                 Resource_Free(gMenuResIds[RSLOT_LANG_NAME_TLUT + 5]);
 #endif
-                gSystemStringsId = Resource_Load(RES(0x7A2, 0x783) + gLanguage);
+                gSystemStringsId = Resource_Load(STRINGS_SYSTEM + gLanguage);
                 gSystemStrings = rsc_get_data(gSystemStringsId);
                 SetAllocTag(14);
-                gMenuResIds[RSLOT_BOX] = Resource_Load(RES(0x20A, 0x20C));
-                gMenuResIds[RSLOT_BOX_TLUT] = Resource_Load(RES(0x209, 0x20B));
+                gMenuResIds[RSLOT_BOX] = Resource_Load(CI8_UNK_522);
+                gMenuResIds[RSLOT_BOX_TLUT] = Resource_Load(TLUT_UNK_521);
                 Tlut_SetAlphaAll(MENU_RSC(RSLOT_BOX_TLUT));
-                gMenuResIds[RSLOT_DOT] = Resource_Load(RES(0x7C1, 0x7A1));
-                gMenuResIds[RSLOT_SLOT1] = Resource_Load(RES(0x386, 0x368));
-                gMenuResIds[RSLOT_SLOT2] = Resource_Load(RES(0x387, 0x369));
-                gMenuResIds[RSLOT_SLOT3] = Resource_Load(RES(0x388, 0x36A));
-                gMenuResIds[RSLOT_TITLE] = Resource_Load(RES(0x799, 0x77A) + gLanguage);
-                gMenuResIds[RSLOT_TITLE_TLUT] = Resource_Load(RES(0x798, 0x779));
+                gMenuResIds[RSLOT_DOT] = Resource_Load(IMAGE_UNK_1985);
+                gMenuResIds[RSLOT_SLOT1] = Resource_Load(IMAGE_UNK_902);
+                gMenuResIds[RSLOT_SLOT2] = Resource_Load(IMAGE_UNK_903);
+                gMenuResIds[RSLOT_SLOT3] = Resource_Load(IMAGE_UNK_904);
+                gMenuResIds[RSLOT_TITLE] = Resource_Load(CI8_UNK_1945 + gLanguage);
+                gMenuResIds[RSLOT_TITLE_TLUT] = Resource_Load(TLUT_UNK_1944);
                 Tlut_SetAlphaAll(MENU_RSC(RSLOT_TITLE_TLUT));
                 for (i = 0; i < 3; i++) {
                     if (gSaveFile[i].area > 0) {
                         switch (gSaveFile[i].area) {
-                            case 0x3B: /* room25 */
-                                gMenuResIds[RSLOT_SLOT_PIC + i] = Resource_Load(RES(0x75E, 0x73F));
-                                gMenuResIds[RSLOT_SLOT_TLUT + i] = Resource_Load(RES(0x75D, 0x73E));
+                            case AREA_ROOM25:
+                                gMenuResIds[RSLOT_SLOT_PIC + i] = Resource_Load(CI8_UNK_1886);
+                                gMenuResIds[RSLOT_SLOT_TLUT + i] = Resource_Load(TLUT_UNK_1885);
                                 break;
-                            case 0x1E: /* room7 */
-                                gMenuResIds[RSLOT_SLOT_PIC + i] = Resource_Load(RES(0x768, 0x749));
-                                gMenuResIds[RSLOT_SLOT_TLUT + i] = Resource_Load(RES(0x767, 0x748));
+                            case AREA_ROOM7:
+                                gMenuResIds[RSLOT_SLOT_PIC + i] = Resource_Load(CI8_UNK_1896);
+                                gMenuResIds[RSLOT_SLOT_TLUT + i] = Resource_Load(TLUT_UNK_1895);
                                 break;
-                            case 0x25: /* room14 */
-                                gMenuResIds[RSLOT_SLOT_PIC + i] = Resource_Load(RES(0x760, 0x741));
-                                gMenuResIds[RSLOT_SLOT_TLUT + i] = Resource_Load(RES(0x75F, 0x740));
+                            case AREA_ROOM14:
+                                gMenuResIds[RSLOT_SLOT_PIC + i] = Resource_Load(CI8_UNK_1888);
+                                gMenuResIds[RSLOT_SLOT_TLUT + i] = Resource_Load(TLUT_UNK_1887);
                                 break;
-                            case 0x29: /* room18 */
-                                gMenuResIds[RSLOT_SLOT_PIC + i] = Resource_Load(RES(0x766, 0x747));
-                                gMenuResIds[RSLOT_SLOT_TLUT + i] = Resource_Load(RES(0x765, 0x746));
+                            case AREA_ROOM18:
+                                gMenuResIds[RSLOT_SLOT_PIC + i] = Resource_Load(CI8_UNK_1894);
+                                gMenuResIds[RSLOT_SLOT_TLUT + i] = Resource_Load(TLUT_UNK_1893);
                                 break;
-                            case 0x2B: /* room20 */
-                                gMenuResIds[RSLOT_SLOT_PIC + i] = Resource_Load(RES(0x75C, 0x73D));
-                                gMenuResIds[RSLOT_SLOT_TLUT + i] = Resource_Load(RES(0x75B, 0x73C));
+                            case AREA_ROOM20:
+                                gMenuResIds[RSLOT_SLOT_PIC + i] = Resource_Load(CI8_UNK_1884);
+                                gMenuResIds[RSLOT_SLOT_TLUT + i] = Resource_Load(TLUT_UNK_1883);
                                 break;
-                            case 0x2A: /* room19 */
-                            case 0x37: /* room21 */
-                                gMenuResIds[RSLOT_SLOT_PIC + i] = Resource_Load(RES(0x764, 0x745));
-                                gMenuResIds[RSLOT_SLOT_TLUT + i] = Resource_Load(RES(0x763, 0x744));
+                            case AREA_ROOM19:
+                            case AREA_ROOM21:
+                                gMenuResIds[RSLOT_SLOT_PIC + i] = Resource_Load(CI8_UNK_1892);
+                                gMenuResIds[RSLOT_SLOT_TLUT + i] = Resource_Load(TLUT_UNK_1891);
                                 break;
-                            case 0x38: /* room22 */
-                                gMenuResIds[RSLOT_SLOT_PIC + i] = Resource_Load(RES(0x762, 0x743));
-                                gMenuResIds[RSLOT_SLOT_TLUT + i] = Resource_Load(RES(0x761, 0x742));
+                            case AREA_ROOM22:
+                                gMenuResIds[RSLOT_SLOT_PIC + i] = Resource_Load(CI8_UNK_1890);
+                                gMenuResIds[RSLOT_SLOT_TLUT + i] = Resource_Load(TLUT_UNK_1889);
                                 break;
                             default:
                                 fatal_error("unknown level (%d) in gamefile[%d]\n",
@@ -2604,8 +2593,8 @@ void FrontEnd_MenuUpdate(Object *obj) {
                         }
                     } else {
                         gMenuResIds[RSLOT_SLOT_PIC + i] =
-                            Resource_Load(RES(0x7EE, 0x7CE) + gLanguage);
-                        gMenuResIds[RSLOT_SLOT_TLUT + i] = Resource_Load(RES(0x7ED, 0x7CD));
+                            Resource_Load(CI8_UNK_2030 + gLanguage);
+                        gMenuResIds[RSLOT_SLOT_TLUT + i] = Resource_Load(TLUT_UNK_2029);
                     }
                     Tlut_SetAlphaAll(MENU_RSC(RSLOT_SLOT_TLUT + i));
                 }
@@ -2617,19 +2606,19 @@ void FrontEnd_MenuUpdate(Object *obj) {
         case 1:
             if (Obj_TickTimer(obj)) {
                 obj->timer = 0;
-                if (gContStickX[0] < -30) {
+                if (gContStickX[CONTROLLER_1] < -30) {
                     dx = -1;
                     obj->timer = 9;
-                } else if (gContHeld[0] & L_JPAD) {
+                } else if (gContHeld[CONTROLLER_1] & L_JPAD) {
                     dx = -1;
                     obj->timer = 9;
-                } else if (gContStickX[0] > 30 || (gContHeld[0] & R_JPAD)) {
+                } else if (gContStickX[CONTROLLER_1] > 30 || (gContHeld[CONTROLLER_1] & R_JPAD)) {
                     dx = 1;
                     obj->timer = 9;
-                } else if (gContStickY[0] > 30 || (gContHeld[0] & U_JPAD)) {
+                } else if (gContStickY[CONTROLLER_1] > 30 || (gContHeld[CONTROLLER_1] & U_JPAD)) {
                     dy = -1;
                     obj->timer = 9;
-                } else if (gContStickY[0] < -30 || (gContHeld[0] & D_JPAD)) {
+                } else if (gContStickY[CONTROLLER_1] < -30 || (gContHeld[CONTROLLER_1] & D_JPAD)) {
                     dy = 1;
                     obj->timer = 9;
                 }
@@ -2639,11 +2628,11 @@ void FrontEnd_MenuUpdate(Object *obj) {
             } else if (dy != 0) {
                 state = 3;
             } else if (sel == 0 || sel == 1 || sel == 2) {
-                if (gContPressed[0] & (A_BUTTON | START_BUTTON)) {
-                    Audio_PlaySfxAt(0x88, 0, 0.0f, NULL, 0);
+                if (gContPressed[CONTROLLER_1] & (A_BUTTON | START_BUTTON)) {
+                    Audio_PlaySfxAt(SFX0_UNK_136, 0, 0.0f, NULL, 0);
                     state = 4;
-                } else if ((gContPressed[0] & B_BUTTON) && gSaveFile[sel].area > 0) {
-                    Audio_PlaySfxAt(0x88, 0, 0.0f, NULL, 0);
+                } else if ((gContPressed[CONTROLLER_1] & B_BUTTON) && gSaveFile[sel].area > 0) {
+                    Audio_PlaySfxAt(SFX0_UNK_136, 0, 0.0f, NULL, 0);
                     state = 8;
                 }
             }
@@ -2656,7 +2645,7 @@ void FrontEnd_MenuUpdate(Object *obj) {
                 } else if (sfxLevel >= 23) {
                     sfxLevel = 22;
                 }
-                D_800B59D0 = 1;
+                sSfxLevelChanged = 1;
                 gSaveFile[0].sfxLevel = gSaveFile[1].sfxLevel = gSaveFile[2].sfxLevel = sfxLevel;
             } else if (sel == 4) {
                 musicLevel += dx;
@@ -2665,7 +2654,7 @@ void FrontEnd_MenuUpdate(Object *obj) {
                 } else if (musicLevel >= 23) {
                     musicLevel = 22;
                 }
-                D_800B59D4 = 1;
+                sMusicLevelChanged = 1;
                 gSaveFile[0].musicLevel = gSaveFile[1].musicLevel = gSaveFile[2].musicLevel = musicLevel;
             }
             dx = 0;
@@ -2673,7 +2662,7 @@ void FrontEnd_MenuUpdate(Object *obj) {
             break;
         case 3:
             if (IN_RANGE(sel + dy, 0, 5)) {
-                Audio_PlaySfxAt(0x2B, 0, 0.0f, NULL, 0);
+                Audio_PlaySfxAt(SFX0_UNK_43, 0, 0.0f, NULL, 0);
             }
             sel += dy;
             if (sel < 0) {
@@ -2684,8 +2673,8 @@ void FrontEnd_MenuUpdate(Object *obj) {
             if (sel == 0 || sel == 1 || sel == 2) {
                 sfxLevel = gSaveFile[sel].sfxLevel;
                 musicLevel = gSaveFile[sel].musicLevel;
-                D_800B59D2 = 1;
-                D_800B59D4 = 1;
+                sSfxLevelLoaded = 1;
+                sMusicLevelChanged = 1;
             } else if (sel == 3) {
                 gSaveFile[0].sfxLevel = gSaveFile[1].sfxLevel = gSaveFile[2].sfxLevel = sfxLevel;
             } else if (sel == 4) {
@@ -2695,11 +2684,11 @@ void FrontEnd_MenuUpdate(Object *obj) {
             state = 1;
             break;
         case 4:
-            if (gContPressed[0] & (A_BUTTON | START_BUTTON)) {
-                Audio_PlaySfxAt(0x86, 0, 0.0f, NULL, 0);
+            if (gContPressed[CONTROLLER_1] & (A_BUTTON | START_BUTTON)) {
+                Audio_PlaySfxAt(SFX0_UNK_134, 0, 0.0f, NULL, 0);
                 state = 5;
-            } else if (gContPressed[0] & B_BUTTON) {
-                Audio_PlaySfxAt(0x89, 0, 0.0f, NULL, 0);
+            } else if (gContPressed[CONTROLLER_1] & B_BUTTON) {
+                Audio_PlaySfxAt(SFX0_UNK_137, 0, 0.0f, NULL, 0);
                 state = 1;
             }
             break;
@@ -2735,10 +2724,10 @@ void FrontEnd_MenuUpdate(Object *obj) {
             }
             break;
         case 8:
-            if (gContPressed[0] & (A_BUTTON | START_BUTTON)) {
-                Audio_PlaySfxAt(0x86, 0, 0.0f, NULL, 0);
+            if (gContPressed[CONTROLLER_1] & (A_BUTTON | START_BUTTON)) {
+                Audio_PlaySfxAt(SFX0_UNK_134, 0, 0.0f, NULL, 0);
                 Mempak_ClearDamaged();
-                Pak_PollPlugged(0);
+                Pak_PollPlugged(CONTROLLER_1);
                 gPakReady = 0;
                 state = 1;
                 if (Pak_Identify() == 1) {
@@ -2748,12 +2737,12 @@ void FrontEnd_MenuUpdate(Object *obj) {
                     Save_WriteSlot(sel);
                     SetAllocTag(14);
                     gMenuResIds[RSLOT_SLOT_PIC + sel] =
-                        Resource_Load(RES(0x7EE, 0x7CE) + gLanguage);
-                    gMenuResIds[RSLOT_SLOT_TLUT + sel] = Resource_Load(RES(0x7ED, 0x7CD));
+                        Resource_Load(CI8_UNK_2030 + gLanguage);
+                    gMenuResIds[RSLOT_SLOT_TLUT + sel] = Resource_Load(TLUT_UNK_2029);
                     state = 1;
                 }
-            } else if (gContPressed[0] & B_BUTTON) {
-                Audio_PlaySfxAt(0x89, 0, 0.0f, NULL, 0);
+            } else if (gContPressed[CONTROLLER_1] & B_BUTTON) {
+                Audio_PlaySfxAt(SFX0_UNK_137, 0, 0.0f, NULL, 0);
                 state = 1;
             }
             break;
@@ -2799,25 +2788,25 @@ void FrontEnd_LanguageMenuUpdate(Object *obj) {
                 obj->vars.frontEndMenu.fade = 255;
                 Audio_SetMusicFade(gMusicVolumeMax);
                 Audio_SetSfxFade(gSfxVolumeMax);
-                Audio_SendCmd(3, 12);
+                Audio_SendCmd(AUDIO_CMD_PLAY_SONG, SONG_UNK_12);
                 SetAllocTag(14);
-                gMenuResIds[RSLOT_LANG_NAME + 0] = Resource_Load(RES(0x1B2, 0x1B4));
-                gMenuResIds[RSLOT_LANG_NAME + 1] = Resource_Load(RES(0x1B7, 0x1B9));
-                gMenuResIds[RSLOT_LANG_NAME + 2] = Resource_Load(RES(0x1B9, 0x1BB));
-                gMenuResIds[RSLOT_LANG_NAME + 3] = Resource_Load(RES(0x1C2, 0x1C4));
-                gMenuResIds[RSLOT_LANG_NAME + 4] = Resource_Load(RES(0x1B0, 0x1B2));
-                gMenuResIds[RSLOT_LANG_NAME + 5] = Resource_Load(RES(0x1D9, 0x1DB));
-                gMenuResIds[RSLOT_LANG_NAME_TLUT + 0] = Resource_Load(RES(0x1B1, 0x1B3));
+                gMenuResIds[RSLOT_LANG_NAME + 0] = Resource_Load(CI8_UNK_434);
+                gMenuResIds[RSLOT_LANG_NAME + 1] = Resource_Load(CI8_UNK_439);
+                gMenuResIds[RSLOT_LANG_NAME + 2] = Resource_Load(CI8_UNK_441);
+                gMenuResIds[RSLOT_LANG_NAME + 3] = Resource_Load(CI8_UNK_450);
+                gMenuResIds[RSLOT_LANG_NAME + 4] = Resource_Load(CI8_UNK_432);
+                gMenuResIds[RSLOT_LANG_NAME + 5] = Resource_Load(CI8_UNK_473);
+                gMenuResIds[RSLOT_LANG_NAME_TLUT + 0] = Resource_Load(TLUT_UNK_433);
                 Tlut_SetAlphaOnly(MENU_RSC(RSLOT_LANG_NAME_TLUT + 0), 0);
-                gMenuResIds[RSLOT_LANG_NAME_TLUT + 1] = Resource_Load(RES(0x1B6, 0x1B8));
+                gMenuResIds[RSLOT_LANG_NAME_TLUT + 1] = Resource_Load(TLUT_UNK_438);
                 Tlut_SetAlphaOnly(MENU_RSC(RSLOT_LANG_NAME_TLUT + 1), 0);
-                gMenuResIds[RSLOT_LANG_NAME_TLUT + 2] = Resource_Load(RES(0x1B8, 0x1BA));
+                gMenuResIds[RSLOT_LANG_NAME_TLUT + 2] = Resource_Load(TLUT_UNK_440);
                 Tlut_SetAlphaOnly(MENU_RSC(RSLOT_LANG_NAME_TLUT + 2), 0);
-                gMenuResIds[RSLOT_LANG_NAME_TLUT + 3] = Resource_Load(RES(0x1C1, 0x1C3));
+                gMenuResIds[RSLOT_LANG_NAME_TLUT + 3] = Resource_Load(TLUT_UNK_449);
                 Tlut_SetAlphaOnly(MENU_RSC(RSLOT_LANG_NAME_TLUT + 3), 0);
-                gMenuResIds[RSLOT_LANG_NAME_TLUT + 4] = Resource_Load(RES(0x1AF, 0x1B1));
+                gMenuResIds[RSLOT_LANG_NAME_TLUT + 4] = Resource_Load(TLUT_UNK_431);
                 Tlut_SetAlphaOnly(MENU_RSC(RSLOT_LANG_NAME_TLUT + 4), 0);
-                gMenuResIds[RSLOT_LANG_NAME_TLUT + 5] = Resource_Load(RES(0x1D8, 0x1DA));
+                gMenuResIds[RSLOT_LANG_NAME_TLUT + 5] = Resource_Load(TLUT_UNK_472);
                 Tlut_SetAlphaOnly(MENU_RSC(RSLOT_LANG_NAME_TLUT + 5), 0);
                 state = 1;
             }
@@ -2825,25 +2814,25 @@ void FrontEnd_LanguageMenuUpdate(Object *obj) {
         case 1:
             if (Obj_TickTimer(obj)) {
                 obj->timer = 0;
-                if (gContStickY[0] > 30 || (gContHeld[0] & U_JPAD)) {
+                if (gContStickY[CONTROLLER_1] > 30 || (gContHeld[CONTROLLER_1] & U_JPAD)) {
                     dy = -1;
                     obj->timer = 9;
-                } else if (gContStickY[0] < -30 || (gContHeld[0] & D_JPAD)) {
+                } else if (gContStickY[CONTROLLER_1] < -30 || (gContHeld[CONTROLLER_1] & D_JPAD)) {
                     dy = 1;
                     obj->timer = 9;
                 }
             }
             if (dy != 0) {
                 state = 3;
-            } else if (gContPressed[0] & (A_BUTTON | START_BUTTON)) {
-                Audio_PlaySfxAt(0x88, 0, 0.0f, NULL, 0);
+            } else if (gContPressed[CONTROLLER_1] & (A_BUTTON | START_BUTTON)) {
+                Audio_PlaySfxAt(SFX0_UNK_136, 0, 0.0f, NULL, 0);
                 controller->vars.frontEnd.state = 4;
                 state = 4;
             }
             break;
         case 3:
             if (IN_RANGE(sel + dy, 0, 6)) {
-                Audio_PlaySfxAt(0x2B, 0, 0.0f, NULL, 0);
+                Audio_PlaySfxAt(SFX0_UNK_43, 0, 0.0f, NULL, 0);
             }
             sel += dy;
             if (sel < 0) {
@@ -2874,7 +2863,7 @@ void FrontEnd_LanguageMenuUpdate(Object *obj) {
 INCLUDE_ASM("src/game/world/level", FrontEnd_LanguageMenuUpdate);
 #endif
 
-/* Creates the front end: loads its pictures and the logo model (slot 0x85), and creates the
+/* Creates the front end: loads its pictures and the logo model (slot MSLOT_FRONTEND_LOGO), and creates the
  * controller (FrontEnd_Update, drawn by FrontEnd_Draw) with its logo (FrontEnd_LogoUpdate), "press
  * start" (FrontEnd_PressStartUpdate), main menu (FrontEnd_MenuUpdate) and language menu (FrontEnd_LanguageMenuUpdate) objects.
  * When gFrontEndSkipIntro is set (returning to the front end) the intro is skipped. */
@@ -2889,21 +2878,21 @@ void FrontEnd_Init(void) {
     Object *languageMenu;
 
     SetAllocTag(14);
-    Resource_LoadModelMode0(0x85, RES(0x83E, 0x81E), 0, 0);
-    gMenuResIds[RSLOT_PANORAMA] = Resource_Load(RES(0x842, 0x822));
-    gMenuResIds[RSLOT_PANORAMA_TLUT] = Resource_Load(RES(0x841, 0x821));
+    Resource_LoadModelMode0(MSLOT_FRONTEND_LOGO, MODEL_UNK_2110, 0, 0);
+    gMenuResIds[RSLOT_PANORAMA] = Resource_Load(CI8_UNK_2114);
+    gMenuResIds[RSLOT_PANORAMA_TLUT] = Resource_Load(TLUT_UNK_2113);
     Tlut_SetAlphaAll(MENU_RSC(RSLOT_PANORAMA_TLUT));
-    gMenuResIds[RSLOT_PRESS_START] = Resource_Load(RES(0x5D0, 0x5B1));
-    gMenuResIds[RSLOT_PROMPT] = Resource_Load(RES(0x7EC, 0x7CC));
-    gMenuResIds[RSLOT_MAIN_BG] = Resource_Load(RES(0x687, 0x668));
-    gMenuResIds[RSLOT_MAIN_TLUT] = Resource_Load(RES(0x686, 0x667));
+    gMenuResIds[RSLOT_PRESS_START] = Resource_Load(IMAGE_UNK_1488);
+    gMenuResIds[RSLOT_PROMPT] = Resource_Load(IMAGE_UNK_2028);
+    gMenuResIds[RSLOT_MAIN_BG] = Resource_Load(CI8_UNK_1671);
+    gMenuResIds[RSLOT_MAIN_TLUT] = Resource_Load(TLUT_UNK_1670);
     Tlut_SetAlphaAll(MENU_RSC(RSLOT_MAIN_TLUT));
-    gMenuResIds[RSLOT_LANG_BG] = Resource_Load(RES(0x5B8, 0x599));
-    gMenuResIds[RSLOT_LANG_TLUT] = Resource_Load(RES(0x5B7, 0x598));
+    gMenuResIds[RSLOT_LANG_BG] = Resource_Load(CI8_UNK_1464);
+    gMenuResIds[RSLOT_LANG_TLUT] = Resource_Load(TLUT_UNK_1463);
     Tlut_SetAlphaAll(MENU_RSC(RSLOT_LANG_TLUT));
 
     controller = Obj_CreateGeneric();
-    logo = Obj_CreateModel(0x85);
+    logo = Obj_CreateModel(MSLOT_FRONTEND_LOGO);
     intro = Obj_CreateGeneric();
     menu = Obj_CreateGeneric();
     languageMenu = Obj_CreateGeneric();
@@ -2911,7 +2900,7 @@ void FrontEnd_Init(void) {
     controller->update = FrontEnd_Update;
     controller->draw = FrontEnd_Draw;
     controller->priority = 0;
-    controller->type = 0x47;
+    controller->type = OBJ_TYPE_GENERIC;
     controller->vars.frontEnd.state = 0;
     controller->vars.frontEnd.logo = logo;
     controller->vars.frontEnd.pressStart = intro;
@@ -2927,7 +2916,7 @@ void FrontEnd_Init(void) {
 
     logo->update = FrontEnd_LogoUpdate;
     logo->renderState = RenderState_Pack(1, 1, 0, 3, 0, 1, 1, 0);
-    logo->type = 0x45;
+    logo->type = OBJ_TYPE_UNK_69;
     logo->priority = 2;
     if (gFrontEndSkipIntro == 0) {
         logo->vars.frontEndLogo.state = 0;
@@ -2946,7 +2935,7 @@ void FrontEnd_Init(void) {
 
     intro->update = FrontEnd_PressStartUpdate;
     intro->priority = 2;
-    intro->type = 0x47;
+    intro->type = OBJ_TYPE_GENERIC;
     intro->vars.pressStart.state = 0;
     intro->vars.pressStart.controller = controller;
     intro->vars.pressStart.fade = 0;
@@ -2954,7 +2943,7 @@ void FrontEnd_Init(void) {
 
     menu->update = FrontEnd_MenuUpdate;
     menu->priority = 2;
-    menu->type = 0x47;
+    menu->type = OBJ_TYPE_GENERIC;
     menu->timer = 9;
     if (gFrontEndSkipIntro == 0) {
         menu->vars.frontEndMenu.state = 999;
@@ -2972,7 +2961,7 @@ void FrontEnd_Init(void) {
 
     languageMenu->update = FrontEnd_LanguageMenuUpdate;
     languageMenu->priority = 2;
-    languageMenu->type = 0x47;
+    languageMenu->type = OBJ_TYPE_GENERIC;
     languageMenu->timer = 9;
     languageMenu->vars.frontEndMenu.state = 999;
     languageMenu->vars.frontEndMenu.controller = controller;
@@ -3010,24 +2999,24 @@ void Demo_Update(void) {
                 case 0:
                     gPlayerType = gDialogVars.playerType = 2;
                     gPlayer = NULL;
-                    Area_Enter(0x30, 1);
+                    Area_Enter(AREA_DEMO1, 1);
                     break;
                 case 1:
                     gPlayerType = gDialogVars.playerType = 3;
                     gPlayer = NULL;
-                    Area_Enter(0x3C, 1);
+                    Area_Enter(AREA_DEMO2, 1);
                     break;
                 case 2:
                     gPlayerType = gDialogVars.playerType = 5;
                     gPlayer = NULL;
-                    Area_Enter(0x3D, 1);
+                    Area_Enter(AREA_DEMO3, 1);
                     break;
             }
             Fade_Start(0, 0);
             sDemoState = 3;
             break;
         case 3:
-            if (gDemoEnded != 0 || (gContHeld[0] & (A_BUTTON | B_BUTTON | START_BUTTON))) {
+            if (gDemoEnded != 0 || (gContHeld[CONTROLLER_1] & (A_BUTTON | B_BUTTON | START_BUTTON))) {
                 gDemoEnded = 1;
                 Fade_Start(1, 1);
                 SetClearColor(0, 0, 0);
@@ -3046,7 +3035,7 @@ void Demo_Update(void) {
                 gDemoPlaying = 0;
                 gDemoEnded = 0;
                 gPlayer = NULL;
-                Area_Enter(0x2C, 1);
+                Area_Enter(AREA_TITLELEV, 1);
             }
             break;
         default:
@@ -3063,13 +3052,13 @@ INCLUDE_RODATA("src/game/world/level", D_800026DC);
 void StoryPicture_Init(s32 story) {
     Object *obj;
 
-    Area_Enter(0x31, 1);
-    D_800BCC78 = 1;
+    Area_Enter(AREA_TITLELEV_2, 1);
+    gDialogPaused = 1;
     obj = Obj_CreateGeneric();
     obj->update = StoryPicture_Update;
     gStoryPictureObj = obj;
     obj->draw = Obj_NoOp;
-    obj->type = 0x47;
+    obj->type = OBJ_TYPE_GENERIC;
     obj->priority = 0;
     obj->vars.storyPicture.state = 0;
     obj->vars.storyPicture.story = story;
@@ -3078,10 +3067,10 @@ void StoryPicture_Init(s32 story) {
     obj->vars.storyPicture.picture = -1;
     obj->vars.storyPicture.pictureRsc = -1;
     obj->vars.storyPicture.crossFade = 0;
-    obj->vars.storyPicture.frameRsc = Resource_Load(RES(0x36B, 0x34D));
-    obj->vars.storyPicture.frameTlutRsc = Resource_Load(RES(0x36A, 0x34C));
+    obj->vars.storyPicture.frameRsc = Resource_Load(CI8_MENU_BG);
+    obj->vars.storyPicture.frameTlutRsc = Resource_Load(TLUT_MENU_BG);
     Tlut_SetAlphaAll(rsc_get_data(obj->vars.storyPicture.frameTlutRsc));
-    obj->vars.storyPicture.fullTlutRsc = Resource_Load(RES(0x210, 0x212));
+    obj->vars.storyPicture.fullTlutRsc = Resource_Load(TLUT_UNK_528);
     Tlut_SetAlphaAll(rsc_get_data(obj->vars.storyPicture.fullTlutRsc));
     obj->vars.storyPicture.fadeStep = 4;
     obj->vars.storyPicture.narrator = NULL;
@@ -3102,7 +3091,7 @@ void StoryPicture_Init(s32 story) {
 
 /* Story-picture actor, by `state`: 0 starts the story's dialog; 200 spawns the narrator (actor type
  * 10, `narrator`, faded in), loads picture 0 and fades in; 100 waits for the fade, then draws with
- * StoryPicture_Draw; 1 waits for the dialog to pick a picture (dialog variable 0x2C) and loads it;
+ * StoryPicture_Draw; 1 waits for the dialog to pick a picture (dialog variable 44) and loads it;
  * 2 cross-fades to it (`crossFade` by `fadeStep` per frame); 10 fades out; 11 waits for the fade
  * and asks for story command 4; 12 idles. */
 void StoryPicture_Update(Object *obj) {
@@ -3118,10 +3107,10 @@ void StoryPicture_Update(Object *obj) {
             }
             break;
         case 200:
-            if (D_800B59DC == 6) {
-                obj->vars.storyPicture.narrator = actor_spawn(10, 300, 0, -1800);
+            if (sCurrentStory == 6) {
+                obj->vars.storyPicture.narrator = actor_spawn(ACTOR_SCRIBE, 300, 0, -1800);
             } else {
-                obj->vars.storyPicture.narrator = actor_spawn(10, 160, 0, -1800);
+                obj->vars.storyPicture.narrator = actor_spawn(ACTOR_SCRIBE, 160, 0, -1800);
             }
             narrator = obj->vars.storyPicture.narrator;
             narrator->rotY = -0x6300;
@@ -3132,13 +3121,13 @@ void StoryPicture_Update(Object *obj) {
             Fade_Start(1, 2);
             Audio_SetMusicFade(gMusicVolumeMax);
             Audio_SetSfxFade(gSfxVolumeMax);
-            Audio_SendCmd(3, 12);
+            Audio_SendCmd(AUDIO_CMD_PLAY_SONG, SONG_UNK_12);
             break;
         case 1:
             picture = gDialogVars.storyPicture;
             if (picture >= 0) {
                 obj->vars.storyPicture.nextPicture = picture;
-                D_800BCC78 = state;
+                gDialogPaused = state;
                 state = 2;
                 obj->vars.storyPicture.nextPictureRsc = Resource_Load(gStoryPictureIds[picture]);
                 gDialogVars.storyPicture = -1;
@@ -3154,7 +3143,7 @@ void StoryPicture_Update(Object *obj) {
             }
             obj->vars.storyPicture.crossFade += obj->vars.storyPicture.fadeStep;
             if (obj->vars.storyPicture.crossFade >= 255) {
-                D_800BCC78 = 0;
+                gDialogPaused = 0;
                 obj->vars.storyPicture.crossFade = 0;
                 Resource_Free(obj->vars.storyPicture.pictureRsc);
                 state = 1;
@@ -3168,7 +3157,7 @@ void StoryPicture_Update(Object *obj) {
             break;
         case 11:
             if (gFadeState == 7) {
-                D_800BCC78 = 1;
+                gDialogPaused = 1;
                 narrator->alpha = 0;
                 gDialogVars.storyCommand = 4;
                 state = 12;
@@ -3177,7 +3166,7 @@ void StoryPicture_Update(Object *obj) {
         case 100:
             if (gFadeState == 7) {
                 state = 1;
-                D_800BCC78 = 0;
+                gDialogPaused = 0;
                 gFadeState = 0;
                 obj->draw = StoryPicture_Draw;
             }
@@ -3250,9 +3239,9 @@ void Credits_Draw(s32 count, u8 *color) {
     }
 }
 
-/* Runs story command `cmd` (from dialog variable 0x2D, which it clears): 1 fades out; 2 starts
- * story sequence dialog variable 0x2B once black; 3 ends the story pictures; 4 changes to the
- * area in dialog variable 0x2B; 5 loads the credits strings (529 + language); 6 takes the next
+/* Runs story command `cmd` (from dialog variable 45, which it clears): 1 fades out; 2 starts
+ * story sequence dialog variable 43 once black; 3 ends the story pictures; 4 changes to the
+ * area in dialog variable 43; 5 loads the credits strings (529 + language); 6 takes the next
  * credits group (its first string starts with the line count); 7 clears the credits. */
 void Story_Command(s32 cmd) {
     char *s;
@@ -3269,7 +3258,7 @@ void Story_Command(s32 cmd) {
         case 2:
             if (gFadeState == 7) {
                 StoryPicture_Init(gDialogVars.storyArg);
-                D_800B59DC = gDialogVars.storyArg;
+                sCurrentStory = gDialogVars.storyArg;
                 gDialogVars.storyArg = -1;
             } else {
                 gDialogVars.storyCommand = 2;
@@ -3282,7 +3271,7 @@ void Story_Command(s32 cmd) {
             Area_Load(gDialogVars.storyArg);
             break;
         case 5:
-            gCreditsStringsId = Resource_Load(RES(0x211, 0x213) + gLanguage);
+            gCreditsStringsId = Resource_Load(STRINGS_CREDITS + gLanguage);
             gCreditsStrings = rsc_get_data(gCreditsStringsId);
             gDialogVars.storyCommand = 6;
             gCreditsNext = 0;
@@ -3310,8 +3299,8 @@ void Story_Command(s32 cmd) {
 }
 
 /* Removes the switch objects of gSwitchObjects whose bits (`varMask`) are set in the area's dialog
- * variable (0x38 in labrinth, 0x3E in rdthrace, 0x51 in gigamaze), leaving their
- * pressed model (slot 0x66 or 0x67 by `pressedModel`) in place. */
+ * variable (56 in labrinth, 62 in rdthrace, 81 in gigamaze), leaving their
+ * pressed model (MSLOT_SWITCH_PRESSED0 or MSLOT_SWITCH_PRESSED1 by `pressedModel`) in place. */
 void SwitchObj_RemovePressed(void) {
     s32 var;
     s32 i;
@@ -3319,14 +3308,14 @@ void SwitchObj_RemovePressed(void) {
 
     if (gSwitchObjectCount != 0) {
         switch (gCurrentArea) {
-            case 0x13:
-                var = 0x38;
+            case AREA_LABRINTH:
+                var = 56;
                 break;
-            case 0x06:
-                var = 0x3E;
+            case AREA_RDTHRACE:
+                var = 62;
                 break;
-            case 0x35:
-                var = 0x51;
+            case AREA_GIGAMAZE:
+                var = 81;
                 break;
             default:
                 return;
@@ -3338,10 +3327,10 @@ void SwitchObj_RemovePressed(void) {
             gSwitchObjects[i] = NULL;
             switch (obj->vars.switchObj.pressedModel) {
                 case 0:
-                    Obj_ReplaceModel(obj, 0x66);
+                    Obj_ReplaceModel(obj, MSLOT_SWITCH_PRESSED0);
                     break;
                 case 1:
-                    Obj_ReplaceModel(obj, 0x67);
+                    Obj_ReplaceModel(obj, MSLOT_SWITCH_PRESSED1);
                     break;
             }
             obj->destroy(obj);

@@ -29,23 +29,6 @@
 #include "types/effects.h"
 #include "types/model.h"
 
-#if defined(VERSION_PAL)
-#define RES(us, pal) (pal)
-#elif defined(VERSION_P1999)
-#define RES(us, pal) ((us) >= 2006 ? (us) - 2 : (us))
-#elif defined(VERSION_P2000)
-#define RES(us, pal) ((us) >= 2006 ? (us) - 2 : (us))
-#else
-#define RES(us, pal) (us)
-#endif
-
-/* gIconTable slots of the sprite animation frames: PAL has two more entries before them. */
-#if defined(VERSION_PAL)
-#define ICON(us) ((us) + 2)
-#else
-#define ICON(us) (us)
-#endif
-
 extern s32 gHercWeaponMtxLocal;
 extern s32 gSpellTargetCount;
 extern Object *gSpellEffects[];
@@ -71,10 +54,10 @@ extern s32 sAmbientKind8Frames[4];     /* kind 8 animation frames */
 extern s32 sAmbientKind10Frames[4];     /* kind 0x10 animation frames */
 extern s32 sAmbientKind1Frames[5];     /* kind 1 animation frames */
 extern s32 sAmbientKind2Frames[6];     /* kind 2 animation frames */
-extern s32 D_8017A854[1];    /* texture list of the MayorGlow_Create object */
+extern s32 sMayorGlowImages[1];    /* texture list of the MayorGlow_Create object */
 
-/* Player effect (type 0x58, update LightningSpell_Update): collects up to five targets, enemies within
- * 2400 of the player, then objects of type 3/0x48 within 10000, and plays two sounds. */
+/* Player effect (OBJ_TYPE_SPELL, update LightningSpell_Update): collects up to five targets, enemies within
+ * 2400 of the player, then objects of type OBJ_TYPE_UNK_3/OBJ_TYPE_SCENERY within 10000, and plays two sounds. */
 Object *LightningSpell_Create(Object *caster) {
     Object *obj = Obj_CreateGeneric();
     s32 count;
@@ -82,7 +65,7 @@ Object *LightningSpell_Create(Object *caster) {
     obj->priority = 3;
     obj->update = LightningSpell_Update;
     obj->draw = Obj_FollowPlayerNode;
-    obj->type = 0x58;
+    obj->type = OBJ_TYPE_SPELL;
     obj->attachMtx = &gHercWeaponMtxLocal;
     obj->worldPos[0] = 0.0f;
     obj->worldPos[1] = 0.0f;
@@ -95,14 +78,14 @@ Object *LightningSpell_Create(Object *caster) {
     obj->vars.spell.startFrame = gFrameCount;
     gSpellTargetCount = count = Spell_FindEnemies(gPlayer, 2400, 0x10000, 1);
     gSpellTargetCount = Spell_AddObjects(gPlayer, 10000, 0x10000, 1, count);
-    Audio_PlaySfxAt(0x65, 0, 4000.0f, caster->worldPos, 0);
-    Audio_PlaySfxAt(0x19, 2, 7000.0f, caster->worldPos, 0);
+    Audio_PlaySfxAt(SFX0_UNK_101, 0, 4000.0f, caster->worldPos, 0);
+    Audio_PlaySfxAt(SFX2_UNK_25, 2, 7000.0f, caster->worldPos, 0);
     return obj;
 }
 
 /* State machine of LightningSpell_Create: 0 waits for ready, 1 links a beam (LightningBolt_Create), a pgen and
- * a GlowDisc_Create burst to every target, 2 runs while the player plays animation 0x16D (until
- * animTime reaches 64), 3 ends all effects (gSpellEffects) and frees alloc tag 0xD. */
+ * a GlowDisc_Create burst to every target, 2 runs while the player plays ANIM_HERCULES_CAST_LIGHTNING (until
+ * animTime reaches 64), 3 ends all effects (gSpellEffects) and frees alloc tag 13. */
 void LightningSpell_Update(Object *obj) {
     s32 state = obj->vars.spell.state;
     s32 count = obj->vars.spell.effectCount;
@@ -132,14 +115,14 @@ void LightningSpell_Update(Object *obj) {
                         gSpellEffects[count++] = GlowDisc_Create(pos, NULL, 12, 3.0f);
                     }
                 }
-                gSpellEffects[count++] = SpellGlow_Create(0x50);
+                gSpellEffects[count++] = SpellGlow_Create(OBJ_TYPE_LIGHTNING_BOLT);
                 gSpellEffects[count++] =
                     ParticleGen_Create(2, 0, 0, 70, 5, 0, obj, NULL, 700, 300, -1100, (void *)11, 12);
                 state = 2;
             }
             break;
         case 2:
-            if (gPlayer->anim != 0x16D || gPlayer->animTime >= 64.0f) {
+            if (gPlayer->anim != ANIM_HERCULES_CAST_LIGHTNING || gPlayer->animTime >= 64.0f) {
                 state = 3;
             }
             break;
@@ -149,38 +132,38 @@ void LightningSpell_Update(Object *obj) {
                 for (i = 0; i < count; i++) {
                     effect = gSpellEffects[i];
                     switch (effect->type) {
-                        case 0x50:
+                        case OBJ_TYPE_LIGHTNING_BOLT:
                             effect->vars.beam.state = 2;
                             break;
-                        case 0x56:
+                        case OBJ_TYPE_PARTICLE_GEN:
                             effect->vars.pgen.state = 3;
                             break;
-                        case 0x52:
+                        case OBJ_TYPE_SPELL_GLOW:
                             effect->vars.spellGlow.state = 1;
                             break;
-                        case 0x47:
+                        case OBJ_TYPE_GENERIC:
                             effect->destroy(effect);
                             break;
                     }
                 }
                 for (i = 0; i < gSpellTargetCount; i++) {
                     switch (gSpellTargets[i]->type) {
-                        case 0xF:
-                        case 0x10:
-                        case 0x11:
-                        case 0x15:
-                        case 0x16:
-                        case 0x18:
-                        case 0x19:
-                        case 0x1B:
-                        case 0x40:
+                        case OBJ_TYPE_WOLF:
+                        case OBJ_TYPE_WITCH:
+                        case OBJ_TYPE_HARPY:
+                        case OBJ_TYPE_MINOTAUR:
+                        case OBJ_TYPE_CYCLOPS:
+                        case OBJ_TYPE_WARRIOR:
+                        case OBJ_TYPE_THIEF:
+                        case OBJ_TYPE_SATYR:
+                        case OBJ_TYPE_BREAKABLE:
                             gSpellTargets[i]->vars.actor.spellStun = 0;
                             break;
                     }
                 }
             }
             if (--obj->vars.spell.endDelay <= 0) {
-                Resource_FreeTag(0xD);
+                Resource_FreeTag(13);
                 obj->destroy(obj);
             }
             break;
@@ -189,21 +172,21 @@ void LightningSpell_Update(Object *obj) {
     obj->vars.spell.effectCount = count;
 }
 
-/* Beam object (type 0x50, model slot 0x6E, two animated images) from owner to target; aimHeight
+/* Beam object (OBJ_TYPE_LIGHTNING_BOLT, MSLOT_LIGHTNING_BOLT, two animated images) from owner to target; aimHeight
  * is the target's aim height by type. */
 Object *LightningBolt_Create(Object *owner, Object *target) {
     s32 tag = GetAllocTag();
     Object *obj;
 
-    SetAllocTag(0xD);
-    Resource_LoadModelMode0(0x6E, RES(0x31F, 0x301), 0, 0);
-    sLightningBoltImages[0] = Resource_Load(RES(0x804, 0x7E4));
-    sLightningBoltImages[1] = Resource_Load(RES(0x805, 0x7E5));
+    SetAllocTag(13);
+    Resource_LoadModelMode0(MSLOT_LIGHTNING_BOLT, MODEL_UNK_799, 0, 0);
+    sLightningBoltImages[0] = Resource_Load(IMAGE_UNK_2052);
+    sLightningBoltImages[1] = Resource_Load(IMAGE_UNK_2053);
     SetAllocTag(tag);
-    obj = Obj_CreateModel(0x6E);
+    obj = Obj_CreateModel(MSLOT_LIGHTNING_BOLT);
     obj->update = LightningBolt_Update;
     obj->renderState = RenderState_Pack(0, 1, 1, 3, 0, 0, 1, 0);
-    obj->type = 0x50;
+    obj->type = OBJ_TYPE_LIGHTNING_BOLT;
     obj->draw = (void (*)(Object *))Obj_DrawModelAnimTex;
     obj->priority = 7;
     obj->alpha = 0xF0;
@@ -292,7 +275,7 @@ void LightningBolt_Update(Object *obj) {
     obj->vars.beam.state = state;
 }
 
-/* Glow object (type 0x52, model slot 0x71) at gPlayerNodePos; kind 0x50 selects the image and a
+/* Glow object (OBJ_TYPE_SPELL_GLOW, MSLOT_SPELL_GLOW) at gPlayerNodePos; kind OBJ_TYPE_LIGHTNING_BOLT selects the image and a
  * pulsing tint. */
 #ifdef NON_MATCHING
 /* The constant 1 stays in $s2 across the calls. */
@@ -302,22 +285,22 @@ Object *SpellGlow_Create(s32 kind) {
     s32 id;
     s32 alpha;
 
-    SetAllocTag(0xD);
-    Resource_LoadModelMode0(0x71, RES(0x7CB, 0x7AB), 0, 0);
-    id = RES(0x885, 0x865);
-    if (kind == 0x50) {
-        id = RES(0x6BC, 0x69D);
+    SetAllocTag(13);
+    Resource_LoadModelMode0(MSLOT_SPELL_GLOW, MODEL_UNK_1995, 0, 0);
+    id = IMAGE_UNK_2181;
+    if (kind == OBJ_TYPE_LIGHTNING_BOLT) {
+        id = IMAGE_UNK_1724;
     }
     gSpellGlowImage = Resource_Load(id);
     SetAllocTag(tag);
-    obj = Obj_CreateModel(0x71);
+    obj = Obj_CreateModel(MSLOT_SPELL_GLOW);
     obj->update = SpellGlow_Update;
     obj->renderState = RenderState_Pack(0, 1, 1, 3, 0, 0, 1, 0);
-    obj->type = 0x52;
+    obj->type = OBJ_TYPE_SPELL_GLOW;
     obj->draw = (void (*)(Object *))Obj_DrawModelAnimTex;
     obj->priority = 7;
     alpha = 0x50;
-    if (kind == 0x50) {
+    if (kind == OBJ_TYPE_LIGHTNING_BOLT) {
         alpha = 0x80;
     }
     obj->alpha = alpha;
@@ -354,7 +337,7 @@ void SpellGlow_Update(Object *obj) {
             obj->worldPos[0] = gPlayerNodePos[0];
             obj->worldPos[1] = gPlayerNodePos[1];
             obj->worldPos[2] = gPlayerNodePos[2];
-            if (obj->vars.spellGlow.kind == 0x50) {
+            if (obj->vars.spellGlow.kind == OBJ_TYPE_LIGHTNING_BOLT) {
                 obj->vars.spellGlow.tintR = (s32)(sinf((gFrameCount << 12) * 3.1415927f / 32768.0f) * 127.0f) + 0x80;
             }
             break;
@@ -365,7 +348,7 @@ void SpellGlow_Update(Object *obj) {
     obj->vars.spellGlow.state = state;
 }
 
-/* Fills gSpellTargets with up to five live enemies (types 0xE..0x1E, 0x40) closer than range to self
+/* Fills gSpellTargets with up to five live enemies (types 14..31, OBJ_TYPE_BREAKABLE) closer than range to self
  * and within angle (Obj_InView); returns the count. */
 s32 Spell_FindEnemies(Object *self, s32 range, s32 angle, s32 arg3) {
     Object **list = gSpellTargets;
@@ -376,8 +359,8 @@ s32 Spell_FindEnemies(Object *self, s32 range, s32 angle, s32 arg3) {
     memset((char *)gSpellTargets, 0, sizeof(gSpellTargets));
     count = 0;
     for (obj = gObjPoolStart; obj < gObjPoolEnd; obj++) {
-        if ((IN_RANGE(obj->type, 0xE, 0x1F) || obj->type == 0x40) && obj->health > 0 &&
-            (obj->type == 0x40 || obj->vars.actor.hold.h[1] < maxRank) && obj->update != Warrior_WaitDialog &&
+        if ((IN_RANGE(obj->type, 14, 31) || obj->type == OBJ_TYPE_BREAKABLE) && obj->health > 0 &&
+            (obj->type == OBJ_TYPE_BREAKABLE || obj->vars.actor.hold.h[1] < maxRank) && obj->update != Warrior_WaitDialog &&
             Obj_Distance(obj, self, 1, 0) < range && Obj_InView(self, obj, angle, arg3)) {
             if (count >= 5) {
                 return count;
@@ -389,12 +372,12 @@ s32 Spell_FindEnemies(Object *self, s32 range, s32 angle, s32 arg3) {
     return count;
 }
 
-/* Appends objects of type 3 or 0x48 to gSpellTargets after count entries, as Spell_FindEnemies. */
+/* Appends objects of type OBJ_TYPE_UNK_3 or OBJ_TYPE_SCENERY to gSpellTargets after count entries, as Spell_FindEnemies. */
 s32 Spell_AddObjects(Object *self, s32 range, s32 angle, s32 arg3, s32 count) {
     Object *obj;
 
     for (obj = gObjPoolStart; obj < gObjPoolEnd; obj++) {
-        if ((obj->type == 3 || obj->type == 0x48) && Obj_Distance(obj, self, 1, 0) < range &&
+        if ((obj->type == OBJ_TYPE_UNK_3 || obj->type == OBJ_TYPE_SCENERY) && Obj_Distance(obj, self, 1, 0) < range &&
             Obj_InView(self, obj, angle, arg3)) {
             if (count >= 5) {
                 return count;
@@ -405,13 +388,13 @@ s32 Spell_AddObjects(Object *self, s32 range, s32 angle, s32 arg3, s32 count) {
     return count;
 }
 
-/* Spinning ring (type 0x51, model slot 0x6F) on the player; copies tint's alpha each frame. */
+/* Spinning ring (OBJ_TYPE_UNK_81, MSLOT_UNK_111) on the player; copies tint's alpha each frame. */
 Object *FireSpellRing_Create(Object *tint) {
-    Object *obj = Obj_CreateModel(0x6F);
+    Object *obj = Obj_CreateModel(MSLOT_UNK_111);
 
     obj->update = FireSpellRing_Update;
     obj->renderState = RenderState_Pack(0, 1, 1, 3, 0, 0, 1, 0);
-    obj->type = 0x51;
+    obj->type = OBJ_TYPE_UNK_81;
     obj->draw = (void (*)(Object *))Obj_DrawModelAnimTex;
     obj->alpha = 0xFF;
     obj->scale[0] = 24.0f;
@@ -463,21 +446,21 @@ void FireSpellRing_Update(Object *obj) {
         obj->destroy(obj);
         if (--gSpellEffectCount <= 0) {
             gSpellEffectCount = 0;
-            Resource_FreeTag(0xD);
+            Resource_FreeTag(13);
         }
     }
 }
 
-/* Player effect (type 0x58, update IceSpell_Update) on up to five enemies within 2400 of the player. */
+/* Player effect (OBJ_TYPE_SPELL, update IceSpell_Update) on up to five enemies within 2400 of the player. */
 Object *IceSpell_Create(Object *caster) {
     Object *obj;
 
-    Audio_PlaySfxAt(0x8E, 1, 6000.0f, caster->worldPos, 0);
+    Audio_PlaySfxAt(SFX1_UNK_142, 1, 6000.0f, caster->worldPos, 0);
     obj = Obj_CreateGeneric();
     obj->priority = 3;
     obj->update = IceSpell_Update;
     obj->draw = Obj_FollowPlayerNode;
-    obj->type = 0x58;
+    obj->type = OBJ_TYPE_SPELL;
     obj->attachMtx = &gHercWeaponMtxLocal;
     obj->worldPos[0] = 0.0f;
     obj->worldPos[1] = 0.0f;
@@ -494,7 +477,7 @@ Object *IceSpell_Create(Object *caster) {
 }
 
 /* State machine of IceSpell_Create: 1 links a beam (IceBeam_Create), a pgen and a IceBlock_Create
- * object to every target, 2 runs while the player plays animation 0x16F (until animTime reaches
+ * object to every target, 2 runs while the player plays ANIM_HERCULES_CAST_ICE (until animTime reaches
  * 95), 3 ends the effects and waits for the IceBlock_Create objects (liveBlocks) to finish. */
 #ifdef NON_MATCHING
 /* count and i get swapped saved registers. */
@@ -529,12 +512,12 @@ void IceSpell_Update(Object *obj) {
                     }
                 }
             }
-            gSpellEffects[count++] = SpellGlow_Create(0x4F);
+            gSpellEffects[count++] = SpellGlow_Create(OBJ_TYPE_ICE_BEAM);
             gSpellEffects[count++] = ParticleGen_Create(10, 0, 0, 70, 5, 0, obj, NULL, 300, 100, -300, (void *)8, 12);
             state = 2;
             break;
         case 2:
-            if (gPlayer->anim != 0x16F || gPlayer->animTime >= 95.0f) {
+            if (gPlayer->anim != ANIM_HERCULES_CAST_ICE || gPlayer->animTime >= 95.0f) {
                 state = 3;
             }
             break;
@@ -544,23 +527,23 @@ void IceSpell_Update(Object *obj) {
                 for (i = 0; i < count; i++) {
                     effect = gSpellEffects[i];
                     switch (effect->type) {
-                        case 0x52:
+                        case OBJ_TYPE_SPELL_GLOW:
                             effect->vars.spellGlow.state = 1;
                             break;
-                        case 0x4F:
+                        case OBJ_TYPE_ICE_BEAM:
                             effect->vars.beam.state = 2;
                             break;
-                        case 0x56:
+                        case OBJ_TYPE_PARTICLE_GEN:
                             effect->vars.pgen.state = 3;
                             break;
-                        case 0x5D:
+                        case OBJ_TYPE_ICE_BLOCK:
                             effect->vars.iceBlock.state = 2;
                             break;
                     }
                 }
             }
             if (obj->vars.spell.liveBlocks <= 0 && --obj->vars.spell.endDelay <= 0) {
-                Resource_FreeTag(0xD);
+                Resource_FreeTag(13);
                 obj->destroy(obj);
             }
             break;
@@ -572,18 +555,18 @@ void IceSpell_Update(Object *obj) {
 INCLUDE_ASM("src/game/gfx/effects", IceSpell_Update);
 #endif
 
-/* Object (type 0x5D, model slot 0x72) that fades in on the target. */
+/* Object (OBJ_TYPE_ICE_BLOCK, MSLOT_ICE_BLOCK) that fades in on the target. */
 Object *IceBlock_Create(Object *target, Object *owner) {
     s32 tag = GetAllocTag();
     Object *obj;
 
-    SetAllocTag(0xD);
-    Resource_LoadModelMode0(0x72, RES(0x4EE, 0x4D0), 0, 0);
+    SetAllocTag(13);
+    Resource_LoadModelMode0(MSLOT_ICE_BLOCK, MODEL_UNK_1262, 0, 0);
     SetAllocTag(tag);
-    obj = Obj_CreateModel(0x72);
+    obj = Obj_CreateModel(MSLOT_ICE_BLOCK);
     obj->update = IceBlock_Update;
     obj->renderState = RenderState_Pack(0, 1, 1, 3, 0, 0, 1, 0);
-    obj->type = 0x5D;
+    obj->type = OBJ_TYPE_ICE_BLOCK;
     obj->draw = (void (*)(Object *))Obj_DrawModel;
     obj->priority = 7;
     obj->alpha = 0;
@@ -602,7 +585,7 @@ Object *IceBlock_Create(Object *target, Object *owner) {
 }
 
 /* Fades in on the target, setting its unk_28 (at most 170); state 2 counts holdFrames down, then
- * plays sound 0x8D, clears the target's spellStun and destroys itself. */
+ * plays SFX1_UNK_141, clears the target's spellStun and destroys itself. */
 void IceBlock_Update(Object *obj) {
     s32 state = obj->vars.iceBlock.state;
     Object *target = obj->vars.iceBlock.target;
@@ -622,7 +605,7 @@ void IceBlock_Update(Object *obj) {
         case 2:
             if (--obj->vars.iceBlock.holdFrames < 0) {
                 if (owner->cooldown != 0) {
-                    Audio_PlaySfxAt(0x8D, 1, 6000.0f, gPlayer->worldPos, 0);
+                    Audio_PlaySfxAt(SFX1_UNK_141, 1, 6000.0f, gPlayer->worldPos, 0);
                     owner->cooldown = 9;
                 }
                 owner->vars.spell.liveBlocks--;
@@ -637,19 +620,19 @@ void IceBlock_Update(Object *obj) {
     obj->vars.iceBlock.state = state;
 }
 
-/* Beam object (type 0x4F, model slot 0x6D) from owner to target, as LightningBolt_Create. */
+/* Beam object (OBJ_TYPE_ICE_BEAM, MSLOT_ICE_BEAM) from owner to target, as LightningBolt_Create. */
 Object *IceBeam_Create(Object *owner, Object *target) {
     s32 tag = GetAllocTag();
     Object *obj;
 
-    SetAllocTag(0xD);
-    Resource_LoadModelMode0(0x6D, RES(0x4EF, 0x4D1), 0, 0);
-    sIceBeamImage[0] = Resource_Load(RES(0x4ED, 0x4CF));
+    SetAllocTag(13);
+    Resource_LoadModelMode0(MSLOT_ICE_BEAM, MODEL_UNK_1263, 0, 0);
+    sIceBeamImage[0] = Resource_Load(IMAGE_UNK_1261);
     SetAllocTag(tag);
-    obj = Obj_CreateModel(0x6D);
+    obj = Obj_CreateModel(MSLOT_ICE_BEAM);
     obj->update = IceBeam_Update;
     obj->renderState = RenderState_Pack(0, 1, 1, 3, 0, 0, 1, 0);
-    obj->type = 0x4F;
+    obj->type = OBJ_TYPE_ICE_BEAM;
     obj->draw = (void (*)(Object *))Obj_DrawModelAnimTex;
     obj->priority = 7;
     obj->alpha = 0xF0;
@@ -731,7 +714,7 @@ void IceBeam_Update(Object *obj) {
     obj->vars.beam.state = state;
 }
 
-/* Expanding shock-wave object (type 0x4E, model slot 0x6B) with a sound emitter, at the caster. */
+/* Expanding shock-wave object (OBJ_TYPE_SHOCKWAVE, MSLOT_SHOCKWAVE) with a sound emitter, at the caster. */
 Object *Shockwave_Create(Object *caster) {
     f32 pos[3];
     Object *obj;
@@ -744,14 +727,14 @@ Object *Shockwave_Create(Object *caster) {
     gSpellEffectCount = 0;
     for (i = 0; i < 1; i++) {
         tag = GetAllocTag();
-        SetAllocTag(0xD);
-        Resource_LoadModelMode0(0x6B, RES(0x31C, 0x2FE), 0, 0);
-        sShockwaveImage[0] = Resource_Load(RES(0x31D, 0x2FF));
+        SetAllocTag(13);
+        Resource_LoadModelMode0(MSLOT_SHOCKWAVE, MODEL_UNK_796_COPY, 0, 0);
+        sShockwaveImage[0] = Resource_Load(IMAGE_UNK_797_COPY);
         SetAllocTag(tag);
-        obj = Obj_CreateModel(0x6B);
+        obj = Obj_CreateModel(MSLOT_SHOCKWAVE);
         obj->update = Shockwave_Update;
         obj->renderState = RenderState_Pack(0, 1, 1, 3, 0, 0, 1, 0);
-        obj->type = 0x4E;
+        obj->type = OBJ_TYPE_SHOCKWAVE;
         obj->draw = (void (*)(Object *))Obj_DrawModelAnimTex;
         obj->scale[0] = 3.0f;
         obj->scale[1] = 3.0f;
@@ -778,7 +761,7 @@ Object *Shockwave_Create(Object *caster) {
         obj->vars.shockwave.tintR = 0xFF;
         obj->vars.shockwave.tintG = 0xFF;
         obj->vars.shockwave.tintB = 0xFF;
-        obj->sound = SoundEmitter_Create(0x15, 0, 0);
+        obj->sound = SoundEmitter_Create(SFX0_UNK_21, 0, 0);
         gSpellEffectCount++;
     }
     return obj;
@@ -820,7 +803,7 @@ void CyclopsShockwave_Update(Object *obj) {
     }
 }
 
-/* Column object (type 0x4D, model slot 0x6A) at the caster plus a FireSpellRing_Create ring. */
+/* Column object (OBJ_TYPE_FIRE_SPELL, MSLOT_FIRE_SPELL) at the caster plus a FireSpellRing_Create ring. */
 Object *FireSpell_Create(Object *caster) {
     f32 pos[3];
     Object *obj;
@@ -833,20 +816,20 @@ Object *FireSpell_Create(Object *caster) {
     gSpellEffectCount = 0;
     for (i = 0; i < 1; i++) {
         tag = GetAllocTag();
-        SetAllocTag(0xD);
-        Resource_LoadModelMode0(0x6A, RES(0x3A2, 0x384), 0, 0);
-        sFireSpellImages[0] = Resource_Load(RES(0x406, 0x3E8));
-        sFireSpellImages[1] = Resource_Load(RES(0x407, 0x3E9));
-        sFireSpellImages[2] = Resource_Load(RES(0x408, 0x3EA));
-        sFireSpellImages[3] = Resource_Load(RES(0x409, 0x3EB));
-        sFireSpellImages[4] = Resource_Load(RES(0x40A, 0x3EC));
-        Resource_LoadModelMode0(0x6F, RES(0x5DA, 0x5BB), 0, 0);
-        sFireSpellRingImage = Resource_Load(RES(0x3A3, 0x385));
+        SetAllocTag(13);
+        Resource_LoadModelMode0(MSLOT_FIRE_SPELL, MODEL_UNK_930, 0, 0);
+        sFireSpellImages[0] = Resource_Load(IMAGE_UNK_1030);
+        sFireSpellImages[1] = Resource_Load(IMAGE_UNK_1031);
+        sFireSpellImages[2] = Resource_Load(IMAGE_UNK_1032);
+        sFireSpellImages[3] = Resource_Load(IMAGE_UNK_1033);
+        sFireSpellImages[4] = Resource_Load(IMAGE_UNK_1034);
+        Resource_LoadModelMode0(MSLOT_UNK_111, MODEL_UNK_1498, 0, 0);
+        sFireSpellRingImage = Resource_Load(IMAGE_UNK_931);
         SetAllocTag(tag);
-        obj = Obj_CreateModel(0x6A);
+        obj = Obj_CreateModel(MSLOT_FIRE_SPELL);
         obj->update = FireSpell_Update;
         obj->renderState = RenderState_Pack(0, 1, 1, 3, 0, 0, 1, 0);
-        obj->type = 0x4D;
+        obj->type = OBJ_TYPE_FIRE_SPELL;
         obj->priority = 7;
         obj->draw = (void (*)(Object *))Obj_DrawModelAnimTex;
         obj->scale[0] = 3.0f;
@@ -881,11 +864,11 @@ Object *FireSpell_Create(Object *caster) {
     }
     FireSpellRing_Create(obj);
     gSpellEffectCount++;
-    Audio_PlaySfxAt(0x18, 2, 7000.0f, caster->worldPos, 0);
+    Audio_PlaySfxAt(SFX2_UNK_24, 2, 7000.0f, caster->worldPos, 0);
     return obj;
 }
 
-/* Column update: widens until maxWidth, holds 50 frames, then shrinks and frees alloc tag 0xD. */
+/* Column update: widens until maxWidth, holds 50 frames, then shrinks and frees alloc tag 13. */
 void FireSpell_Update(Object *obj) {
     switch (obj->vars.fireSpell.state) {
         case 0:
@@ -910,7 +893,7 @@ void FireSpell_Update(Object *obj) {
                 obj->destroy(obj);
                 if (--gSpellEffectCount <= 0) {
                     gSpellEffectCount = 0;
-                    Resource_FreeTag(0xD);
+                    Resource_FreeTag(13);
                 }
             }
             obj->alpha = obj->vars.fireSpell.baseAlpha - (s32)(obj->vars.fireSpell.baseAlpha * (obj->vars.fireSpell.minHeight / obj->scale[1]));
@@ -919,7 +902,7 @@ void FireSpell_Update(Object *obj) {
     obj->rotY += 0x500;
 }
 
-/* Creates the weather object (type 0x53): snow (kind 0) or rain streaks (kind 1), its drift,
+/* Creates the weather object (OBJ_TYPE_WEATHER): snow (kind 0) or rain streaks (kind 1), its drift,
  * and the 15 x 15 grid of cells around the camera with random heights. */
 void Weather_Create(s32 state, f32 *vel, s32 kind, s32 intensity) {
     f32 (*cell)[3];
@@ -955,7 +938,7 @@ void Weather_Create(s32 state, f32 *vel, s32 kind, s32 intensity) {
     obj->priority = 8;
     obj->update = Weather_Update;
     obj->renderState = RenderState_Pack(0, 1, 1, 3, 0, 0, 1, 0);
-    obj->type = 0x53;
+    obj->type = OBJ_TYPE_WEATHER;
     obj->draw = Obj_NoOp;
     obj->alpha = opaque;
     obj->worldPos[0] = 0.0f;
@@ -972,7 +955,7 @@ void Weather_Create(s32 state, f32 *vel, s32 kind, s32 intensity) {
     obj->vars.weather.targetIntensity = gSectorWeather;
     obj->vars.weather.settleFrames = 2;
     if (kind == 0) {
-        obj->image = Resource_Load(RES(0x68A, 0x66B));
+        obj->image = Resource_Load(IMAGE_UNK_1674);
         obj->vars.weather.r = opaque;
         obj->vars.weather.g = opaque;
         obj->vars.weather.b = opaque;
@@ -981,7 +964,7 @@ void Weather_Create(s32 state, f32 *vel, s32 kind, s32 intensity) {
         obj->scale[1] = scale;
         obj->scale[2] = scale;
     } else {
-        obj->image = Resource_Load(RES(0x689, 0x66A));
+        obj->image = Resource_Load(IMAGE_UNK_1673);
         obj->vars.weather.r = 0xC4;
         obj->vars.weather.g = 0xC4;
         obj->vars.weather.b = opaque;
@@ -992,8 +975,8 @@ void Weather_Create(s32 state, f32 *vel, s32 kind, s32 intensity) {
     }
     obj->vars.weather.fadeTicks = 10;
     obj->timer = 10;
-    buf = malloc(0x7080);
-    memset(buf, 0, 0x7080);
+    buf = malloc(28800);
+    memset(buf, 0, 28800);
     obj->vars.weather.vtxBuf = (Vtx *)buf;
     switch (state) {
         case 0:
@@ -1028,7 +1011,7 @@ void Weather_Update(Object *obj) {
     s32 target;
 
     switch (gCurrentArea) {
-        case 9:
+        case AREA_ALPSIUS:
             if (obj->vars.weather.kind == 0) {
                 speed = -100.0f - obj->vars.weather.intensity * 200.0f / 255.0f;
             } else {
@@ -1040,7 +1023,7 @@ void Weather_Update(Object *obj) {
             Weather_SetState(3, vel);
             sWeatherWindAngle = (sWeatherWindAngle + 0x40) & 0xFFFF;
             break;
-        case 8:
+        case AREA_SMPASS:
             if (obj->vars.weather.kind == 0) {
                 speed = -100.0f - obj->vars.weather.intensity * 200.0f / 255.0f;
             } else {
@@ -1317,33 +1300,33 @@ s32 Weather_Draw(Object *obj) {
 INCLUDE_ASM("src/game/gfx/effects", Weather_Draw);
 #endif
 
-/* Creates model layer slot (0x73..0x76) 200 above pos; its alpha pulses at its own rate. */
+/* Creates model layer slot (MSLOT_WARP_LAYER0..3) 200 above pos; its alpha pulses at its own rate. */
 Object *WarpFx_CreateLayer(f32 *pos, s32 slot) {
     Object *obj;
     s32 spin;
 
     switch (slot) {
-        case 0x73:
-            Resource_LoadModelMode0(0x73, RES(0x870, 0x850), 0, 0);
+        case MSLOT_WARP_LAYER0:
+            Resource_LoadModelMode0(MSLOT_WARP_LAYER0, MODEL_WARP_LAYER0, 0, 0);
             spin = 8;
             break;
-        case 0x74:
-            Resource_LoadModelMode0(0x74, RES(0x871, 0x851), 0, 0);
+        case MSLOT_WARP_LAYER1:
+            Resource_LoadModelMode0(MSLOT_WARP_LAYER1, MODEL_WARP_LAYER1, 0, 0);
             spin = 0;
             break;
-        case 0x75:
-            Resource_LoadModelMode0(0x75, RES(0x872, 0x852), 0, 0);
+        case MSLOT_WARP_LAYER2:
+            Resource_LoadModelMode0(MSLOT_WARP_LAYER2, MODEL_WARP_LAYER2, 0, 0);
             spin = 11;
             break;
-        case 0x76:
-            Resource_LoadModelMode0(0x76, RES(0x873, 0x853), 0, 0);
+        case MSLOT_WARP_LAYER3:
+            Resource_LoadModelMode0(MSLOT_WARP_LAYER3, MODEL_WARP_LAYER3, 0, 0);
             spin = -6;
             break;
     }
     obj = Obj_CreateModel(slot);
     obj->update = WarpFx_Update;
     obj->renderState = RenderState_Pack(0, 1, 1, 3, 0, 0, 1, 0);
-    obj->type = 0x54;
+    obj->type = OBJ_TYPE_WARP_FX;
     obj->draw = (void (*)(Object *))Obj_DrawModel;
     obj->alpha = 0xFF;
     obj->scale[0] = 256.0f;
@@ -1367,12 +1350,12 @@ Object *WarpFx_CreateLayer(f32 *pos, s32 slot) {
     return obj;
 }
 
-/* Creates the four layers 0x73..0x76 at pos. */
+/* Creates the four layers MSLOT_WARP_LAYER0..3 at pos. */
 void WarpFx_Create(f32 *pos) {
-    WarpFx_CreateLayer(pos, 0x73);
-    WarpFx_CreateLayer(pos, 0x74);
-    WarpFx_CreateLayer(pos, 0x75);
-    WarpFx_CreateLayer(pos, 0x76);
+    WarpFx_CreateLayer(pos, MSLOT_WARP_LAYER0);
+    WarpFx_CreateLayer(pos, MSLOT_WARP_LAYER1);
+    WarpFx_CreateLayer(pos, MSLOT_WARP_LAYER2);
+    WarpFx_CreateLayer(pos, MSLOT_WARP_LAYER3);
 }
 
 
@@ -1442,7 +1425,7 @@ void Sprite_DrawGlow(Object *obj) {
 }
 
 /* Creates a flame sprite at (x, y, z), width w and height h (100 when below 1); big flames use
- * frames 0x38C..0x393 in gIconTable[0xF5..0xFC], small ones 0x394..0x39B in [0xFD..0x104]. */
+ * frames 0x38C..0x393 in ICON_FIRE_BIG_0..7, small ones 0x394..0x39B in ICON_FIRE_0..7. */
 #ifdef NON_MATCHING
 /* Float scheduling of the size computations differs (as in the actor creators). */
 Object *Fire_Create(f32 x, f32 y, f32 z, s32 w, s32 h, s32 arg5, s32 arg6, s32 big) {
@@ -1460,35 +1443,35 @@ Object *Fire_Create(f32 x, f32 y, f32 z, s32 w, s32 h, s32 arg5, s32 arg6, s32 b
     if (fh < 1.0f) {
         fh = 100.0f;
     }
-    if (big && gIconTable[ICON(0xF5)] == 0) {
-        gIconTable[ICON(0xF5)] = Resource_Load(RES(0x38C, 0x36E));
-        gIconTable[ICON(0xF6)] = Resource_Load(RES(0x38D, 0x36F));
-        gIconTable[ICON(0xF7)] = Resource_Load(RES(0x38E, 0x370));
-        gIconTable[ICON(0xF8)] = Resource_Load(RES(0x38F, 0x371));
-        gIconTable[ICON(0xF9)] = Resource_Load(RES(0x390, 0x372));
-        gIconTable[ICON(0xFA)] = Resource_Load(RES(0x391, 0x373));
-        gIconTable[ICON(0xFB)] = Resource_Load(RES(0x392, 0x374));
-        gIconTable[ICON(0xFC)] = Resource_Load(RES(0x393, 0x375));
-    } else if (gIconTable[ICON(0xFD)] == 0) {
-        gIconTable[ICON(0xFD)] = Resource_Load(RES(0x394, 0x376));
-        gIconTable[ICON(0xFE)] = Resource_Load(RES(0x395, 0x377));
-        gIconTable[ICON(0xFF)] = Resource_Load(RES(0x396, 0x378));
-        gIconTable[ICON(0x100)] = Resource_Load(RES(0x397, 0x379));
-        gIconTable[ICON(0x101)] = Resource_Load(RES(0x398, 0x37A));
-        gIconTable[ICON(0x102)] = Resource_Load(RES(0x399, 0x37B));
-        gIconTable[ICON(0x103)] = Resource_Load(RES(0x39A, 0x37C));
-        gIconTable[ICON(0x104)] = Resource_Load(RES(0x39B, 0x37D));
+    if (big && gIconTable[ICON_FIRE_BIG_0] == 0) {
+        gIconTable[ICON_FIRE_BIG_0] = Resource_Load(IMAGE_UNK_908);
+        gIconTable[ICON_FIRE_BIG_1] = Resource_Load(IMAGE_UNK_909);
+        gIconTable[ICON_FIRE_BIG_2] = Resource_Load(IMAGE_UNK_910);
+        gIconTable[ICON_FIRE_BIG_3] = Resource_Load(IMAGE_UNK_911);
+        gIconTable[ICON_FIRE_BIG_4] = Resource_Load(IMAGE_UNK_912);
+        gIconTable[ICON_FIRE_BIG_5] = Resource_Load(IMAGE_UNK_913);
+        gIconTable[ICON_FIRE_BIG_6] = Resource_Load(IMAGE_UNK_914);
+        gIconTable[ICON_FIRE_BIG_7] = Resource_Load(IMAGE_UNK_915);
+    } else if (gIconTable[ICON_FIRE_0] == 0) {
+        gIconTable[ICON_FIRE_0] = Resource_Load(IMAGE_UNK_916);
+        gIconTable[ICON_FIRE_1] = Resource_Load(IMAGE_UNK_917);
+        gIconTable[ICON_FIRE_2] = Resource_Load(IMAGE_UNK_918);
+        gIconTable[ICON_FIRE_3] = Resource_Load(IMAGE_UNK_919);
+        gIconTable[ICON_FIRE_4] = Resource_Load(IMAGE_UNK_920);
+        gIconTable[ICON_FIRE_5] = Resource_Load(IMAGE_UNK_921);
+        gIconTable[ICON_FIRE_6] = Resource_Load(IMAGE_UNK_922);
+        gIconTable[ICON_FIRE_7] = Resource_Load(IMAGE_UNK_923);
     }
     obj = Obj_CreateGeneric();
-    obj->type = 0x3E;
+    obj->type = OBJ_TYPE_FIRE;
     obj->renderState = RenderState_Pack(0, 1, 1, 3, 0, 0, 2, 0);
     obj->update = Sprite_Animate;
     obj->priority = 2;
     obj->draw = Draw3DSpriteTex32x32x32Max;
     if (big) {
-        obj->image = gIconTable[ICON(0xF5)];
+        obj->image = gIconTable[ICON_FIRE_BIG_0];
     } else {
-        obj->image = gIconTable[ICON(0xFD)];
+        obj->image = gIconTable[ICON_FIRE_0];
     }
     obj->alpha = 0xFF;
     if (big) {
@@ -1514,17 +1497,17 @@ Object *Fire_Create(f32 x, f32 y, f32 z, s32 w, s32 h, s32 arg5, s32 arg6, s32 b
     obj->worldPos[1] = y;
     obj->worldPos[2] = z;
     obj->scale[2] = 1.0f;
-    obj->vars.fire.cullRange = (gCurrentArea == 12) ? 20000 : 12000;
+    obj->vars.fire.cullRange = (gCurrentArea == AREA_PORTICUS) ? 20000 : 12000;
     obj->vars.fire.bottomOrigin = 1;
     obj->vars.fire.worldAligned = arg6;
     if (big) {
-        obj->vars.fire.frame = RandRange(0, 7) + ICON(0xF5);
-        obj->vars.fire.firstFrame = ICON(0xF5);
-        obj->vars.fire.lastFrame = ICON(0xFC);
+        obj->vars.fire.frame = RandRange(0, 7) + ICON_FIRE_BIG_0;
+        obj->vars.fire.firstFrame = ICON_FIRE_BIG_0;
+        obj->vars.fire.lastFrame = ICON_FIRE_BIG_7;
     } else {
-        obj->vars.fire.frame = RandRange(0, 7) + ICON(0xFD);
-        obj->vars.fire.firstFrame = ICON(0xFD);
-        obj->vars.fire.lastFrame = ICON(0x104);
+        obj->vars.fire.frame = RandRange(0, 7) + ICON_FIRE_0;
+        obj->vars.fire.firstFrame = ICON_FIRE_0;
+        obj->vars.fire.lastFrame = ICON_FIRE_7;
     }
     obj->vars.fire.oneShot = 0;
     if (arg5 != 0) {
@@ -1558,26 +1541,26 @@ void Spark_Draw(Object *obj) {
     DrawGourBall(obj->worldPos, color, 12, 0, 1.0f);
 }
 
-/* Creates a growing animated sprite at (x, y, z): frames 0x509..0x510 in gIconTable[0xE9..0xF0]. */
+/* Creates a growing animated sprite at (x, y, z): frames 0x509..0x510 in ICON_SPARK_0..7. */
 Object *Spark_Create(f32 x, f32 y, f32 z) {
     Object *obj;
 
-    if (gIconTable[ICON(0xE9)] == 0) {
-        gIconTable[ICON(0xE9)] = Resource_Load(RES(0x509, 0x4EB));
-        gIconTable[ICON(0xEA)] = Resource_Load(RES(0x50A, 0x4EC));
-        gIconTable[ICON(0xEB)] = Resource_Load(RES(0x50B, 0x4ED));
-        gIconTable[ICON(0xEC)] = Resource_Load(RES(0x50C, 0x4EE));
-        gIconTable[ICON(0xED)] = Resource_Load(RES(0x50D, 0x4EF));
-        gIconTable[ICON(0xEE)] = Resource_Load(RES(0x50E, 0x4F0));
-        gIconTable[ICON(0xEF)] = Resource_Load(RES(0x50F, 0x4F1));
-        gIconTable[ICON(0xF0)] = Resource_Load(RES(0x510, 0x4F2));
+    if (gIconTable[ICON_SPARK_0] == 0) {
+        gIconTable[ICON_SPARK_0] = Resource_Load(IMAGE_UNK_1289);
+        gIconTable[ICON_SPARK_1] = Resource_Load(IMAGE_UNK_1290);
+        gIconTable[ICON_SPARK_2] = Resource_Load(IMAGE_UNK_1291);
+        gIconTable[ICON_SPARK_3] = Resource_Load(IMAGE_UNK_1292);
+        gIconTable[ICON_SPARK_4] = Resource_Load(IMAGE_UNK_1293);
+        gIconTable[ICON_SPARK_5] = Resource_Load(IMAGE_UNK_1294);
+        gIconTable[ICON_SPARK_6] = Resource_Load(IMAGE_UNK_1295);
+        gIconTable[ICON_SPARK_7] = Resource_Load(IMAGE_UNK_1296);
     }
     obj = Obj_CreateGeneric();
     obj->renderState = RenderState_Pack(0, 1, 1, 3, 0, 0, 2, 0);
     obj->priority = 15;
     obj->update = Spark_Update;
     obj->draw = Spark_Draw;
-    obj->image = gIconTable[ICON(0xE9)];
+    obj->image = gIconTable[ICON_SPARK_0];
     obj->scale[0] = 6.0f;
     obj->scale[1] = 6.0f;
     obj->scale[2] = 6.0f;
@@ -1589,9 +1572,9 @@ Object *Spark_Create(f32 x, f32 y, f32 z) {
     obj->vars.sprite.a = 0xFF;
     obj->vars.sprite.cullRange = 12000;
     obj->vars.sprite.hitAnim = -1;
-    obj->vars.sprite.frame = ICON(0xE9);
-    obj->vars.sprite.firstFrame = ICON(0xE9);
-    obj->vars.sprite.lastFrame = ICON(0xF0);
+    obj->vars.sprite.frame = ICON_SPARK_0;
+    obj->vars.sprite.firstFrame = ICON_SPARK_0;
+    obj->vars.sprite.lastFrame = ICON_SPARK_7;
     obj->vars.sprite.oneShot = 1;
     obj->worldPos[0] = x;
     obj->worldPos[1] = y;
@@ -1602,22 +1585,22 @@ Object *Spark_Create(f32 x, f32 y, f32 z) {
     return obj;
 }
 
-/* Creates a growing animated sprite at (x, y, z): frames 0x4B9..0x4BC in gIconTable[0xF1..0xF4]. */
+/* Creates a growing animated sprite at (x, y, z): frames 0x4B9..0x4BC in ICON_HIT_SPARK_0..3. */
 Object *HitSpark_Create(f32 x, f32 y, f32 z) {
     Object *obj;
 
-    if (gIconTable[ICON(0xF1)] == 0) {
-        gIconTable[ICON(0xF1)] = Resource_Load(RES(0x4B9, 0x49B));
-        gIconTable[ICON(0xF2)] = Resource_Load(RES(0x4BA, 0x49C));
-        gIconTable[ICON(0xF3)] = Resource_Load(RES(0x4BB, 0x49D));
-        gIconTable[ICON(0xF4)] = Resource_Load(RES(0x4BC, 0x49E));
+    if (gIconTable[ICON_HIT_SPARK_0] == 0) {
+        gIconTable[ICON_HIT_SPARK_0] = Resource_Load(IMAGE_UNK_1209);
+        gIconTable[ICON_HIT_SPARK_1] = Resource_Load(IMAGE_UNK_1210);
+        gIconTable[ICON_HIT_SPARK_2] = Resource_Load(IMAGE_UNK_1211);
+        gIconTable[ICON_HIT_SPARK_3] = Resource_Load(IMAGE_UNK_1212);
     }
     obj = Obj_CreateGeneric();
     obj->renderState = RenderState_Pack(0, 1, 1, 3, 0, 0, 2, 0);
     obj->priority = 15;
     obj->update = Spark_Update;
     obj->draw = Spark_Draw;
-    obj->image = gIconTable[ICON(0xF1)];
+    obj->image = gIconTable[ICON_HIT_SPARK_0];
     obj->scale[0] = 3.0f;
     obj->scale[1] = 3.0f;
     obj->scale[2] = 3.0f;
@@ -1629,9 +1612,9 @@ Object *HitSpark_Create(f32 x, f32 y, f32 z) {
     obj->vars.sprite.a = 0xFF;
     obj->vars.sprite.cullRange = 12000;
     obj->vars.sprite.hitAnim = -1;
-    obj->vars.sprite.frame = ICON(0xF1);
-    obj->vars.sprite.firstFrame = ICON(0xF1);
-    obj->vars.sprite.lastFrame = ICON(0xF4);
+    obj->vars.sprite.frame = ICON_HIT_SPARK_0;
+    obj->vars.sprite.firstFrame = ICON_HIT_SPARK_0;
+    obj->vars.sprite.lastFrame = ICON_HIT_SPARK_3;
     obj->vars.sprite.oneShot = 1;
     obj->worldPos[0] = x;
     obj->worldPos[1] = y;
@@ -1643,19 +1626,19 @@ Object *HitSpark_Create(f32 x, f32 y, f32 z) {
 }
 
 /* Creates a flat ripple ring on the water surface (unk_134) under obj (frame 0x87E in
- * gIconTable[0x10D]), coloured by color and drifting with a quarter of obj's velocity. */
+ * ICON_RIPPLE), coloured by color and drifting with a quarter of obj's velocity. */
 void Ripple_Create(Object *obj, u8 *color) {
     Object *ring;
 
-    if (gIconTable[ICON(0x10D)] == 0) {
-        gIconTable[ICON(0x10D)] = Resource_Load(RES(0x87E, 0x85E));
+    if (gIconTable[ICON_RIPPLE] == 0) {
+        gIconTable[ICON_RIPPLE] = Resource_Load(IMAGE_UNK_2174);
     }
     ring = Obj_CreateGeneric();
     ring->renderState = RenderState_Pack(0, 1, 1, 3, 0, 0, 2, 0);
     ring->priority = 7;
     ring->update = Ripple_Update;
     ring->draw = Draw3DSpriteTex32x32x32Max;
-    ring->image = gIconTable[ICON(0x10D)];
+    ring->image = gIconTable[ICON_RIPPLE];
     ring->alpha = 0xFF;
     ring->scale[0] = 5.0f;
     ring->scale[1] = 5.0f;
@@ -1687,17 +1670,17 @@ void WadeRipple_Hide(void) {
 }
 
 /* Shows the wading ripple gWadeRipple on the water surface under obj (frames 0x876..0x87D in
- * gIconTable[0x105..0x10C]), creating it on first use, coloured by color. */
+ * ICON_WADE_RIPPLE_0..7), creating it on first use, coloured by color. */
 void WadeRipple_Show(Object *obj, u8 *color) {
-    if (gIconTable[ICON(0x105)] == 0) {
-        gIconTable[ICON(0x105)] = Resource_Load(RES(0x876, 0x856));
-        gIconTable[ICON(0x106)] = Resource_Load(RES(0x877, 0x857));
-        gIconTable[ICON(0x107)] = Resource_Load(RES(0x878, 0x858));
-        gIconTable[ICON(0x108)] = Resource_Load(RES(0x879, 0x859));
-        gIconTable[ICON(0x109)] = Resource_Load(RES(0x87A, 0x85A));
-        gIconTable[ICON(0x10A)] = Resource_Load(RES(0x87B, 0x85B));
-        gIconTable[ICON(0x10B)] = Resource_Load(RES(0x87C, 0x85C));
-        gIconTable[ICON(0x10C)] = Resource_Load(RES(0x87D, 0x85D));
+    if (gIconTable[ICON_WADE_RIPPLE_0] == 0) {
+        gIconTable[ICON_WADE_RIPPLE_0] = Resource_Load(IMAGE_UNK_2166);
+        gIconTable[ICON_WADE_RIPPLE_1] = Resource_Load(IMAGE_UNK_2167);
+        gIconTable[ICON_WADE_RIPPLE_2] = Resource_Load(IMAGE_UNK_2168);
+        gIconTable[ICON_WADE_RIPPLE_3] = Resource_Load(IMAGE_UNK_2169);
+        gIconTable[ICON_WADE_RIPPLE_4] = Resource_Load(IMAGE_UNK_2170);
+        gIconTable[ICON_WADE_RIPPLE_5] = Resource_Load(IMAGE_UNK_2171);
+        gIconTable[ICON_WADE_RIPPLE_6] = Resource_Load(IMAGE_UNK_2172);
+        gIconTable[ICON_WADE_RIPPLE_7] = Resource_Load(IMAGE_UNK_2173);
     }
     if (gWadeRipple == NULL) {
         gWadeRipple = Obj_CreateGeneric();
@@ -1705,7 +1688,7 @@ void WadeRipple_Show(Object *obj, u8 *color) {
         gWadeRipple->priority = 7;
         gWadeRipple->update = Sprite_Animate;
         gWadeRipple->draw = Draw3DSpriteTex32x32x32Max;
-        gWadeRipple->image = gIconTable[ICON(0x105)];
+        gWadeRipple->image = gIconTable[ICON_WADE_RIPPLE_0];
         gWadeRipple->alpha = 0xFF;
         gWadeRipple->scale[0] = 6.0f;
         gWadeRipple->scale[1] = 6.0f;
@@ -1720,9 +1703,9 @@ void WadeRipple_Show(Object *obj, u8 *color) {
         gWadeRipple->vars.sprite.b = color[2];
         gWadeRipple->vars.sprite.cullRange = 12000;
         gWadeRipple->vars.sprite.worldAligned = 1;
-        gWadeRipple->vars.sprite.frame = ICON(0x105);
-        gWadeRipple->vars.sprite.firstFrame = ICON(0x105);
-        gWadeRipple->vars.sprite.lastFrame = ICON(0x10C);
+        gWadeRipple->vars.sprite.frame = ICON_WADE_RIPPLE_0;
+        gWadeRipple->vars.sprite.firstFrame = ICON_WADE_RIPPLE_0;
+        gWadeRipple->vars.sprite.lastFrame = ICON_WADE_RIPPLE_7;
         gWadeRipple->vars.sprite.a = 0xFF;
         gWadeRipple->vars.sprite.bottomOrigin = 0;
         gWadeRipple->vars.sprite.oneShot = 0;
@@ -1759,23 +1742,23 @@ void Splash_Update(Object *obj) {
     Sprite_Animate(obj);
 }
 
-/* Creates a water splash behind obj (frames 0x7CC..0x7CF in gIconTable[0x10E..0x111]), coloured
+/* Creates a water splash behind obj (frames 0x7CC..0x7CF in ICON_SPLASH_0..3), coloured
  * by color, 50 higher when high is set. */
 void Splash_Create(Object *obj, u8 *color, s32 high) {
     Object *splash;
 
-    if (gIconTable[ICON(0x10E)] == 0) {
-        gIconTable[ICON(0x10E)] = Resource_Load(RES(0x7CC, 0x7AC));
-        gIconTable[ICON(0x10F)] = Resource_Load(RES(0x7CD, 0x7AD));
-        gIconTable[ICON(0x110)] = Resource_Load(RES(0x7CE, 0x7AE));
-        gIconTable[ICON(0x111)] = Resource_Load(RES(0x7CF, 0x7AF));
+    if (gIconTable[ICON_SPLASH_0] == 0) {
+        gIconTable[ICON_SPLASH_0] = Resource_Load(IMAGE_UNK_1996);
+        gIconTable[ICON_SPLASH_1] = Resource_Load(IMAGE_UNK_1997);
+        gIconTable[ICON_SPLASH_2] = Resource_Load(IMAGE_UNK_1998);
+        gIconTable[ICON_SPLASH_3] = Resource_Load(IMAGE_UNK_1999);
     }
     splash = Obj_CreateGeneric();
     splash->renderState = RenderState_Pack(0, 1, 1, 3, 0, 0, 2, 0);
     splash->priority = 8;
     splash->update = Splash_Update;
     splash->draw = Draw3DSpriteTex32x32x32Max;
-    splash->image = gIconTable[ICON(0x10E)];
+    splash->image = gIconTable[ICON_SPLASH_0];
     splash->alpha = 0xFF;
     splash->scale[0] = 1.9f;
     splash->scale[1] = 1.4f;
@@ -1796,9 +1779,9 @@ void Splash_Create(Object *obj, u8 *color, s32 high) {
     splash->vars.sprite.bottomOrigin = 1;
     splash->vars.sprite.a = 0xFF;
     splash->vars.sprite.cullRange = 12000;
-    splash->vars.sprite.frame = ICON(0x10E);
-    splash->vars.sprite.firstFrame = ICON(0x10E);
-    splash->vars.sprite.lastFrame = ICON(0x111);
+    splash->vars.sprite.frame = ICON_SPLASH_0;
+    splash->vars.sprite.firstFrame = ICON_SPLASH_0;
+    splash->vars.sprite.lastFrame = ICON_SPLASH_3;
     splash->vars.sprite.worldAligned = 0;
     splash->vars.sprite.oneShot = 1;
     splash->vars.sprite.frameTicks = 13;
@@ -1838,7 +1821,7 @@ void Sprite_Animate(Object *obj) {
     }
 }
 
-/* Particle generator object (type 0x56): `type` picks the behaviour, pos/rot (3 floats / 3 ints)
+/* Particle generator object (OBJ_TYPE_PARTICLE_GEN): `type` picks the behaviour, pos/rot (3 floats / 3 ints)
  * place it; the generator keeps its parameters in maxCount..cfg (ParticleGenVars) and its textures
  * in textures. */
 Object *ParticleGen_Create(s32 type, f32 *pos, s32 *rot, s32 count, s32 arg4, s32 arg5, Object *owner,
@@ -1850,7 +1833,7 @@ Object *ParticleGen_Create(s32 type, f32 *pos, s32 *rot, s32 count, s32 arg4, s3
     obj->priority = 8;
     obj->update = ParticleGen_Update;
     obj->draw = Obj_NoOp;
-    obj->type = 0x56;
+    obj->type = OBJ_TYPE_PARTICLE_GEN;
     obj->attachMtx = (s32 *)-1;
     if (pos != NULL) {
         obj->worldPos[0] = pos[0];
@@ -1896,56 +1879,56 @@ Object *ParticleGen_Create(s32 type, f32 *pos, s32 *rot, s32 count, s32 arg4, s3
     obj->vars.pgen.startFrame = gFrameCount;
     obj->vars.pgen.hitAnim = -1;
     switch (type) {
-        case 0x4E:
-            obj->vars.pgen.textures[0] = Resource_Load(RES(0x697, 0x678));
+        case 78:
+            obj->vars.pgen.textures[0] = Resource_Load(IMAGE_UNK_1687);
             break;
-        case 0x4D:
-            obj->vars.pgen.textures[0] = Resource_Load(RES(0x697, 0x678));
+        case 77:
+            obj->vars.pgen.textures[0] = Resource_Load(IMAGE_UNK_1687);
             break;
         case 1:
-            obj->vars.pgen.textures[0] = Resource_Load(RES(0x697, 0x678));
+            obj->vars.pgen.textures[0] = Resource_Load(IMAGE_UNK_1687);
             break;
-        case 0x4C:
-            obj->vars.pgen.textures[0] = Resource_Load(RES(0x6B0, 0x691));
+        case 76:
+            obj->vars.pgen.textures[0] = Resource_Load(IMAGE_UNK_1712);
             break;
-        case 0x4B:
-            obj->vars.pgen.textures[0] = Resource_Load(RES(0x6A9, 0x68A));
+        case 75:
+            obj->vars.pgen.textures[0] = Resource_Load(IMAGE_UNK_1705);
             break;
         case 3:
-            obj->vars.pgen.textures[0] = Resource_Load(RES(0x6A9, 0x68A));
+            obj->vars.pgen.textures[0] = Resource_Load(IMAGE_UNK_1705);
             scale = obj->vars.pgen.cfg.dust.strength / 8000.0f;
             obj->vars.pgen.maxCount += (s32)(scale * 16.0f);
             obj->vars.pgen.cfg.dust.size += (s32)(scale * 12.0f);
             break;
         case 4:
-            obj->vars.pgen.textures[0] = Resource_Load(RES(0x697, 0x678));
+            obj->vars.pgen.textures[0] = Resource_Load(IMAGE_UNK_1687);
             break;
         case 2:
         case 10:
         case 12:
-            obj->vars.pgen.textures[0] = Resource_Load(RES(0x6AA, 0x68B));
+            obj->vars.pgen.textures[0] = Resource_Load(IMAGE_UNK_1706);
             break;
         case 5:
-            obj->vars.pgen.textures[0] = Resource_Load(RES(0x6B2, 0x693));
+            obj->vars.pgen.textures[0] = Resource_Load(IMAGE_UNK_1714);
             break;
         case 6:
-            obj->vars.pgen.textures[0] = Resource_Load(RES(0x695, 0x676));
+            obj->vars.pgen.textures[0] = Resource_Load(IMAGE_UNK_1685);
             break;
         case 7:
-            if (gBoss->vid == 9) {
-                obj->vars.pgen.textures[0] = Resource_Load(RES(0x69E, 0x67F));
-                obj->vars.pgen.textures[1] = Resource_Load(RES(0x69D, 0x67E));
+            if (gBoss->vid == MSLOT_BRAXIS) {
+                obj->vars.pgen.textures[0] = Resource_Load(IMAGE_UNK_1694);
+                obj->vars.pgen.textures[1] = Resource_Load(IMAGE_UNK_1693);
             } else {
-                obj->vars.pgen.textures[0] = Resource_Load(RES(0x69C, 0x67D));
-                obj->vars.pgen.textures[1] = Resource_Load(RES(0x694, 0x675));
+                obj->vars.pgen.textures[0] = Resource_Load(IMAGE_UNK_1692);
+                obj->vars.pgen.textures[1] = Resource_Load(IMAGE_UNK_1684);
             }
             break;
         case 8:
-            obj->vars.pgen.textures[0] = Resource_Load(RES(0x6B3, 0x694));
-            obj->vars.pgen.textures[1] = Resource_Load(RES(0x6A9, 0x68A));
+            obj->vars.pgen.textures[0] = Resource_Load(IMAGE_UNK_1715);
+            obj->vars.pgen.textures[1] = Resource_Load(IMAGE_UNK_1705);
             break;
         case 11:
-            obj->vars.pgen.textures[0] = Resource_Load(RES(0x699, 0x67A));
+            obj->vars.pgen.textures[0] = Resource_Load(IMAGE_UNK_1689);
             break;
         default:
             fatal_error("Unknown pgen type(a):(%d)\n", type);
@@ -1996,17 +1979,17 @@ void ParticleGen_Update(Object *obj) {
         case 3:
             if (obj->vars.pgen.particles != NULL && obj->vars.pgen.vtxBuf != NULL) {
                 switch (type) {
-                    case 0x4E:
+                    case 78:
                         state = ParticleGen_UpdateRise(obj);
                         break;
-                    case 0x4D:
+                    case 77:
                         state = ParticleGen_UpdateBounce(obj);
                         break;
                     case 1:
                         state = ParticleGen_UpdateRing(obj);
                         break;
-                    case 0x4B:
-                    case 0x4C:
+                    case 75:
+                    case 76:
                         state = ParticleGen_UpdateSmoke(obj);
                         break;
                     case 3:
@@ -2040,7 +2023,7 @@ void ParticleGen_Update(Object *obj) {
         case 2:
             obj->draw = Obj_NoOp;
             if (--obj->vars.pgen.freeDelay <= 0) {
-                state = 0x63;
+                state = 99;
                 free(obj->vars.pgen.particles);
                 free(obj->vars.pgen.vtxBuf);
                 obj->destroy(obj);
@@ -2053,7 +2036,7 @@ void ParticleGen_Update(Object *obj) {
     obj->vars.pgen.state = state;
 }
 
-/* Type 0x4E: particles rise from the generator, drifting randomly; colour channels selected by
+/* Type 78: particles rise from the generator, drifting randomly; colour channels selected by
  * fadeMask fade out with height, and each dies after rising riseHeight. */
 #ifdef NON_MATCHING
 /* Matches except for the scheduling of the position update (the x step is multiplied before z is truncated). */
@@ -2149,7 +2132,7 @@ s32 ParticleGen_UpdateRise(Object *obj) {
 INCLUDE_ASM("src/game/gfx/effects", ParticleGen_UpdateRise);
 #endif
 
-/* Type 0x4D: particles thrown up with random horizontal speed fall back under gravity
+/* Type 77: particles thrown up with random horizontal speed fall back under gravity
  * and bounce on the generator's height, losing a quarter of their speed each time until it is
  * gone. */
 s32 ParticleGen_UpdateBounce(Object *obj) {
@@ -2305,7 +2288,7 @@ s32 ParticleGen_UpdateRing(Object *obj) {
     return state;
 }
 
-/* Types 0x4B and 0x4C: particles spawned along the generator's heading (random offset up to
+/* Types 75 and 76: particles spawned along the generator's heading (random offset up to
  * lineSpread), drifting and spinning while they rise and grow; alpha fades from startAlpha over a
  * rise of riseHeight. */
 s32 ParticleGen_UpdateSmoke(Object *obj) {
@@ -2372,7 +2355,7 @@ s32 ParticleGen_UpdateSmoke(Object *obj) {
                 p->pos[0] += (s32)p->vel[0] * gDeltaTicks / 100;
                 p->pos[2] += (s32)p->vel[2] * gDeltaTicks / 100;
                 p->pos[1] += p->vel[1] * gDeltaTicks / 100.0f;
-                if (obj->vars.pgen.pgenType == 0x4B) {
+                if (obj->vars.pgen.pgenType == 75) {
                     p->scaleX += 0.15f;
                     p->scaleY += 0.15f;
                 } else {
@@ -2727,7 +2710,7 @@ s32 ParticleGen_UpdateShots(Object *obj) {
             } else {
                 spread[0] = spread[1] = spread[2] = 0.0f;
             }
-            if ((owner->vid == 6) | (owner->vid == 9)) {
+            if ((owner->vid == MSLOT_MNEM) | (owner->vid == MSLOT_BRAXIS)) {
                 Obj_GetMtxWorldPos(owner, from, NULL, *obj->vars.pgen.cfg.shots.fireNode);
                 dir[0] = target->worldPos[0] - from[0] + spread[0];
                 dir[1] = target->worldPos[1] + obj->vars.pgen.cfg.shots.aimHeight - from[1] + spread[1];
@@ -2738,11 +2721,11 @@ s32 ParticleGen_UpdateShots(Object *obj) {
                 dir[2] = target->worldPos[2] - owner->worldPos[2] + spread[2];
             }
             dist = sqrtf(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]);
-            speed = (f32)obj->vars.pgen.cfg.shots.speed + RandRange(-0x100, 0x100);
+            speed = (f32)obj->vars.pgen.cfg.shots.speed + RandRange(-256, 256);
             dir[0] = dir[0] / dist * speed;
             dir[1] = dir[1] / dist * speed;
             dir[2] = dir[2] / dist * speed;
-            if (owner->vid == 6) {
+            if (owner->vid == MSLOT_MNEM) {
                 p->pos[0] = from[0] + spread[0];
                 p->pos[1] = from[1] + spread[1];
                 p->pos[2] = from[2] + spread[2];
@@ -2754,12 +2737,12 @@ s32 ParticleGen_UpdateShots(Object *obj) {
             p->angle = 0;
             switch (obj->vars.pgen.pgenType) {
                 case 7:
-                    if (owner->vid == 6) {
+                    if (owner->vid == MSLOT_MNEM) {
                         size = RandRange(0, 7) + 3.0f;
                         p->unk_3E = 0;
                         p->scaleX = size;
                         p->scaleY = size;
-                    } else if (owner->vid == 9) {
+                    } else if (owner->vid == MSLOT_BRAXIS) {
                         size = RandRange(2, 5) + 3.0f;
                         p->unk_3E = 0;
                         p->scaleX = size;
@@ -2788,7 +2771,7 @@ s32 ParticleGen_UpdateShots(Object *obj) {
         p->pos[0] += p->vel[0] * gDeltaTicks / 100.0f;
         p->pos[1] += p->vel[1] * gDeltaTicks / 100.0f;
         p->pos[2] += p->vel[2] * gDeltaTicks / 100.0f;
-        if (owner->vid == 9) {
+        if (owner->vid == MSLOT_BRAXIS) {
             p->scaleX += 0.45f;
             p->scaleY += 0.45f;
         } else {
@@ -2811,7 +2794,7 @@ s32 ParticleGen_UpdateShots(Object *obj) {
                 switch (target->type) {
                     case 13:
                         range = 100.0f;
-                        if (gBoss->vid == 9) {
+                        if (gBoss->vid == MSLOT_BRAXIS) {
                             range = 200.0f;
                         }
                         if (target->health > 0 && gPlayerInvulnTimer == 0 && Vec3_Distance(p->pos, aim) < range) {
@@ -2825,22 +2808,22 @@ s32 ParticleGen_UpdateShots(Object *obj) {
                             p->scaleY = 1.5f;
                             health = target->health;
                             damage = 6;
-                            if (gBoss->vid == 9) {
+                            if (gBoss->vid == MSLOT_BRAXIS) {
                                 damage = 50;
                             }
                             if (Obj_TakeDamage(owner, target, damage) != 0) {
                                 owner->unk_28 = 0;
                             } else {
                                 switch (target->vid) {
-                                    case 1:
-                                    case 2:
+                                    case MSLOT_HERCULES_1:
+                                    case MSLOT_HERCULES_2:
                                         Hercules_TakeHit(owner, target, health);
                                         break;
-                                    case 3:
-                                    case 4:
+                                    case MSLOT_IOLAUS_1:
+                                    case MSLOT_IOLAUS_2:
                                         Iolaus_TakeHit(owner, target, health);
                                         break;
-                                    case 5:
+                                    case MSLOT_SERENA:
                                         Serena_TakeHit(owner, target, health);
                                         break;
                                 }
@@ -3140,7 +3123,7 @@ void ParticleGen_Draw(Object *obj) {
 }
 
 /* Hit effect of a melee blow by obj on target: rumble, a hit sound chosen by the target's kind,
- * then a spark burst (HitSpark_Create) or particle type 0xB. Only one at a time (gHitEffect). */
+ * then a spark burst (HitSpark_Create) or particle type 11. Only one at a time (gHitEffect). */
 void HitEffect_Create(Object *obj, Object *target) {
     f32 pos[3];
     s32 sfx;
@@ -3154,40 +3137,40 @@ void HitEffect_Create(Object *obj, Object *target) {
     Rumble_SendCmd(4, 0);
     if (gHitEffect == NULL) {
         switch (obj->vid) {
-            case 3:
-            case 4:
-                sfx = 0x81;
+            case MSLOT_IOLAUS_1:
+            case MSLOT_IOLAUS_2:
+                sfx = SFX0_UNK_129;
                 break;
-            case 1:
-            case 2:
-            case 5:
-                sfx = 0x74;
+            case MSLOT_HERCULES_1:
+            case MSLOT_HERCULES_2:
+            case MSLOT_SERENA:
+                sfx = SFX0_UNK_116;
                 break;
         }
-        if (target->type == 0x23 || (target->type == 0x20 && target->vars.throwable.kind == 7)) {
-            Audio_PlaySfxAt(0x78, 0, 4000.0f, obj->worldPos, 0);
-        } else if (target->type == 0x20 && target->vars.throwable.kind == 6) {
+        if (target->type == OBJ_TYPE_PUSH_BLOCK || (target->type == OBJ_TYPE_THROWABLE && target->vars.throwable.kind == 7)) {
+            Audio_PlaySfxAt(SFX0_UNK_120, 0, 4000.0f, obj->worldPos, 0);
+        } else if (target->type == OBJ_TYPE_THROWABLE && target->vars.throwable.kind == 6) {
             Audio_PlaySfxAt(sfx, 0, 4000.0f, obj->worldPos, 0);
-        } else if (target->type == 3 || target->type == 0x48) {
+        } else if (target->type == OBJ_TYPE_UNK_3 || target->type == OBJ_TYPE_SCENERY) {
             switch (target->unk_D8) {
-                case 0x3D:
-                    Audio_PlaySfxAt(guRandom() % 2 + 0x93, 1, 4000.0f, obj->worldPos, 0);
+                case SFX0_UNK_61:
+                    Audio_PlaySfxAt(guRandom() % 2 + SFX1_UNK_147, 1, 4000.0f, obj->worldPos, 0);
                     spray = TRUE;
                     break;
-                case 0x47:
+                case SFX0_UNK_71:
                     Audio_PlaySfxAt(sfx, 0, 4000.0f, obj->worldPos, 0);
                     break;
-                case 0x8B:
-                    Audio_PlaySfxAt(0x78, 0, 4000.0f, obj->worldPos, 0);
+                case SFX0_UNK_139:
+                    Audio_PlaySfxAt(SFX0_UNK_120, 0, 4000.0f, obj->worldPos, 0);
                     break;
                 default:
-                    Audio_PlaySfxAt(guRandom() % 2 + 0x93, 1, 4000.0f, obj->worldPos, 0);
+                    Audio_PlaySfxAt(guRandom() % 2 + SFX1_UNK_147, 1, 4000.0f, obj->worldPos, 0);
                     spray = TRUE;
                     break;
             }
         } else if (target->update != Spawner_Update) {
             spray = TRUE;
-            Audio_PlaySfxAt(guRandom() % 2 + 0x93, 1, 4000.0f, obj->worldPos, 0);
+            Audio_PlaySfxAt(guRandom() % 2 + SFX1_UNK_147, 1, 4000.0f, obj->worldPos, 0);
         }
         if (!spray) {
             gHitEffect = HitSpark_Create(obj->worldPos[0] + MulSin(40, obj->rotY),
@@ -3202,7 +3185,7 @@ void HitEffect_Create(Object *obj, Object *target) {
                                        (void *)15, 1);
         }
         gHitEffect->vars.sprite.hitAnim = obj->anim;
-    } else if (gHitEffect->type == 0) {
+    } else if (gHitEffect->type == OBJ_TYPE_NONE) {
         gHitEffect = NULL;
     }
 }
@@ -3213,7 +3196,7 @@ void GlowDisc_Destroy(Object *obj) {
     Obj_Free(obj);
 }
 
-/* Creates a type-0x47 object drawn by Obj_DrawDisc at pos, with colour rgba (default white),
+/* Creates an OBJ_TYPE_GENERIC object drawn by Obj_DrawDisc at pos, with colour rgba (default white),
  * scale and a zeroed buffer of (count + 1) * 32 bytes in vtxBuf. */
 Object *GlowDisc_Create(f32 *pos, u8 *color, s32 count, f32 scale) {
     Object *obj;
@@ -3222,7 +3205,7 @@ Object *GlowDisc_Create(f32 *pos, u8 *color, s32 count, f32 scale) {
 
     obj = Obj_CreateGeneric();
     obj->destroy = GlowDisc_Destroy;
-    obj->type = 0x47;
+    obj->type = OBJ_TYPE_GENERIC;
     obj->priority = 7;
     obj->renderState = RenderState_Pack(0, 1, 1, 1, 0, 0, 2, 0);
     obj->draw = Obj_DrawDisc;
@@ -3257,7 +3240,7 @@ Object *GlowDisc_Create(f32 *pos, u8 *color, s32 count, f32 scale) {
     return obj;
 }
 
-/* Creates the ambient particle object: a grid x grid field of particles 0x860 wide and 800
+/* Creates the ambient particle object: a grid x grid field of particles 2144 wide and 800
  * high, of random kinds from the mask kinds (1, 2, 4, 8, 0x10), each with a random mover;
  * mode is the fade mode (gAmbientMode). */
 void Ambient_Create(s32 mode, s32 kinds, s32 grid) {
@@ -3278,7 +3261,7 @@ void Ambient_Create(s32 mode, s32 kinds, s32 grid) {
     obj->priority = 10;
     obj->update = Ambient_Update;
     obj->renderState = RenderState_Pack(0, 1, 1, 3, 0, 0, 1, 0);
-    obj->type = 0x5C;
+    obj->type = OBJ_TYPE_AMBIENT;
     obj->draw = (void (*)(Object *))Ambient_Draw;
     obj->alpha = 0xFF;
     obj->worldPos[0] = 0.0f;
@@ -3295,7 +3278,7 @@ void Ambient_Create(s32 mode, s32 kinds, s32 grid) {
     obj->vars.ambient.fadeTicks = 10;
     obj->timer = 10;
     obj->vars.ambient.fieldHeight = 800;
-    obj->vars.ambient.cellSize = 0x860 / grid;
+    obj->vars.ambient.cellSize = 2144 / grid;
     obj->vars.ambient.halfWidth = grid * obj->vars.ambient.cellSize / 2;
     size = obj->vars.ambient.particleCount * 128;
     buf = malloc(size);
@@ -3314,37 +3297,37 @@ void Ambient_Create(s32 mode, s32 kinds, s32 grid) {
     p = malloc(obj->vars.ambient.particleCount * sizeof(AmbientParticle));
     sAmbientParticles = p;
     if (kinds & 1) {
-        sAmbientKind1Frames[0] = Resource_Load(RES(0x358, 0x33A));
-        sAmbientKind1Frames[1] = Resource_Load(RES(0x359, 0x33B));
-        sAmbientKind1Frames[2] = Resource_Load(RES(0x35A, 0x33C));
-        sAmbientKind1Frames[3] = Resource_Load(RES(0x35B, 0x33D));
-        sAmbientKind1Frames[4] = Resource_Load(RES(0x35C, 0x33E));
+        sAmbientKind1Frames[0] = Resource_Load(IMAGE_UNK_856);
+        sAmbientKind1Frames[1] = Resource_Load(IMAGE_UNK_857);
+        sAmbientKind1Frames[2] = Resource_Load(IMAGE_UNK_858);
+        sAmbientKind1Frames[3] = Resource_Load(IMAGE_UNK_859);
+        sAmbientKind1Frames[4] = Resource_Load(IMAGE_UNK_860);
     }
     if (kinds & 2) {
-        sAmbientKind2Frames[0] = Resource_Load(RES(0x39C, 0x37E));
-        sAmbientKind2Frames[1] = Resource_Load(RES(0x39D, 0x37F));
-        sAmbientKind2Frames[2] = Resource_Load(RES(0x39E, 0x380));
-        sAmbientKind2Frames[3] = Resource_Load(RES(0x39F, 0x381));
-        sAmbientKind2Frames[4] = Resource_Load(RES(0x3A0, 0x382));
-        sAmbientKind2Frames[5] = Resource_Load(RES(0x3A1, 0x383));
+        sAmbientKind2Frames[0] = Resource_Load(IMAGE_UNK_924);
+        sAmbientKind2Frames[1] = Resource_Load(IMAGE_UNK_925);
+        sAmbientKind2Frames[2] = Resource_Load(IMAGE_UNK_926);
+        sAmbientKind2Frames[3] = Resource_Load(IMAGE_UNK_927);
+        sAmbientKind2Frames[4] = Resource_Load(IMAGE_UNK_928);
+        sAmbientKind2Frames[5] = Resource_Load(IMAGE_UNK_929);
     }
     if (kinds & 8) {
-        sAmbientKind8Frames[0] = Resource_Load(RES(0x1DC, 0x1DE));
-        sAmbientKind8Frames[1] = Resource_Load(RES(0x1DD, 0x1DF));
-        sAmbientKind8Frames[2] = Resource_Load(RES(0x1DE, 0x1E0));
-        sAmbientKind8Frames[3] = Resource_Load(RES(0x1DF, 0x1E1));
+        sAmbientKind8Frames[0] = Resource_Load(IMAGE_UNK_476);
+        sAmbientKind8Frames[1] = Resource_Load(IMAGE_UNK_477);
+        sAmbientKind8Frames[2] = Resource_Load(IMAGE_UNK_478);
+        sAmbientKind8Frames[3] = Resource_Load(IMAGE_UNK_479);
     }
     if (kinds & 4) {
-        sAmbientKind4Frames[0] = Resource_Load(RES(0x5C8, 0x5A9));
-        sAmbientKind4Frames[1] = Resource_Load(RES(0x5CA, 0x5AB));
-        sAmbientKind4Frames[2] = Resource_Load(RES(0x5CC, 0x5AD));
-        sAmbientKind4Frames[3] = Resource_Load(RES(0x5CE, 0x5AF));
+        sAmbientKind4Frames[0] = Resource_Load(IMAGE_UNK_1480);
+        sAmbientKind4Frames[1] = Resource_Load(IMAGE_UNK_1482);
+        sAmbientKind4Frames[2] = Resource_Load(IMAGE_UNK_1484);
+        sAmbientKind4Frames[3] = Resource_Load(IMAGE_UNK_1486);
     }
     if (kinds & 0x10) {
-        sAmbientKind10Frames[0] = Resource_Load(RES(0x5C9, 0x5AA));
-        sAmbientKind10Frames[1] = Resource_Load(RES(0x5CB, 0x5AC));
-        sAmbientKind10Frames[2] = Resource_Load(RES(0x5CD, 0x5AE));
-        sAmbientKind10Frames[3] = Resource_Load(RES(0x5CF, 0x5B0));
+        sAmbientKind10Frames[0] = Resource_Load(IMAGE_UNK_1481);
+        sAmbientKind10Frames[1] = Resource_Load(IMAGE_UNK_1483);
+        sAmbientKind10Frames[2] = Resource_Load(IMAGE_UNK_1485);
+        sAmbientKind10Frames[3] = Resource_Load(IMAGE_UNK_1487);
     }
     /* Waits for the PI to be idle; i is then 0. */
     while ((i = osPiGetStatus()) != 0) {
@@ -3476,7 +3459,7 @@ void Ambient_Update(Object *obj) {
     s32 alpha;
     AmbientParticle *p;
 
-    if (gCurrentArea == 9) {
+    if (gCurrentArea == AREA_ALPSIUS) {
         vel[0] = sinf(sAmbientWindAngle * 3.1415927f / 32768.0f) * 300.0f;
         vel[1] = -300.0f;
         vel[2] = cosf(sAmbientWindAngle * 3.1415927f / 32768.0f) * 300.0f;
@@ -3863,15 +3846,15 @@ INCLUDE_ASM("src/game/gfx/effects", Ambient_Draw);
 #endif
 
 /* Creates the slot's model object (resource 0x5DA) drawn by Obj_DrawModelAnimTex, with texture
- * resource 0x3A3; type 0x51. */
+ * resource 0x3A3; OBJ_TYPE_UNK_81. */
 Object *MayorGlow_Create(s32 slot) {
     Object *obj;
 
-    Resource_LoadModelMode0(slot, RES(0x5DA, 0x5BB), 0, 0);
-    D_8017A854[0] = Resource_Load(RES(0x3A3, 0x385));
+    Resource_LoadModelMode0(slot, MODEL_UNK_1498, 0, 0);
+    sMayorGlowImages[0] = Resource_Load(IMAGE_UNK_931);
     obj = Obj_CreateModel(slot);
     obj->renderState = RenderState_Pack(0, 1, 1, 3, 0, 0, 1, 0);
-    obj->type = 0x51;
+    obj->type = OBJ_TYPE_UNK_81;
     obj->draw = (void (*)(Object *))Obj_DrawModelAnimTex;
     obj->alpha = 0xF0;
     obj->vars.animTex.frameTicks = 10;
@@ -3889,7 +3872,7 @@ Object *MayorGlow_Create(s32 slot) {
     obj->rotZ = 0;
     obj->vars.animTex.frame = 0;
     obj->vars.animTex.frameCount = 1;
-    obj->vars.animTex.imageList = D_8017A854;
+    obj->vars.animTex.imageList = sMayorGlowImages;
     obj->vars.animTex.state = 0;
     obj->vars.animTex.texS = 0;
     obj->vars.animTex.texT = 0;
@@ -3902,7 +3885,7 @@ Object *MayorGlow_Create(s32 slot) {
 }
 
 /* Creates the slot's model object drawn by Obj_DrawModelAnimTex, pre-updated by CyclopsShockwave_Update, with
- * a looping sound emitter (effect 0x15); type 0x4E. */
+ * a looping sound emitter (SFX0_UNK_21); OBJ_TYPE_SHOCKWAVE. */
 Object *CyclopsShockwave_Create(s32 slot) {
     s32 unused[4];
     Object *obj;
@@ -3910,12 +3893,12 @@ Object *CyclopsShockwave_Create(s32 slot) {
     obj = Obj_CreateModel(slot);
     obj->update = CyclopsShockwave_Update;
     obj->renderState = RenderState_Pack(0, 1, 1, 3, 0, 0, 1, 0);
-    obj->type = 0x4E;
+    obj->type = OBJ_TYPE_SHOCKWAVE;
     obj->draw = (void (*)(Object *))Obj_DrawModelAnimTex;
     obj->alpha = 0xFF;
     obj->vars.shockwave.frameTicks = 10;
     obj->timer = 10;
-    obj->vars.shockwave.maxSize = 0x78;
+    obj->vars.shockwave.maxSize = 120;
     obj->vars.shockwave.imageList = &gCyclopsShockwaveImage;
     obj->vel[0] = 0.0f;
     obj->vel[1] = 0.0f;
@@ -3936,58 +3919,58 @@ Object *CyclopsShockwave_Create(s32 slot) {
     obj->scale[0] = 3.0f;
     obj->scale[1] = 3.0f;
     obj->scale[2] = 3.0f;
-    obj->sound = SoundEmitter_Create(0x15, 0, 0);
+    obj->sound = SoundEmitter_Create(SFX0_UNK_21, 0, 0);
     return obj;
 }
 
-/* Starts the ambient effect of an area: weather (Weather_Create) in areas 8 and 9, otherwise
+/* Starts the ambient effect of an area: weather (Weather_Create) in smpass and alpsius, otherwise
  * ambient particles (Ambient_Create) with the area's particle kinds and grid size. */
 void Ambient_InitArea(s32 area) {
     f32 vel[3];
 
     switch (area) {
-        case 9:
+        case AREA_ALPSIUS:
             vel[0] = 0.0f;
             vel[2] = 0.0f;
             gSectorWeather = 0xFF;
             vel[1] = -300.0f;
             Weather_Create(1, vel, 0, 0xFF);
             break;
-        case 8:
+        case AREA_SMPASS:
             vel[0] = 0.0f;
             vel[2] = 0.0f;
             gSectorWeather = 0;
             vel[1] = -300.0f;
             Weather_Create(0, vel, 0, 0);
             break;
-        case 4:
+        case AREA_NESPA:
             Ambient_Create(1, 2, 6);
             break;
-        case 1:
-        case 0x30:
+        case AREA_FOREST:
+        case AREA_DEMO1:
             Ambient_Create(1, 0x19, 3);
             break;
-        case 0x2E:
+        case AREA_CAVE:
             Ambient_Create(1, 0xE, 2);
             break;
-        case 0:
+        case AREA_FARM:
             Ambient_Create(1, 0x10, 3);
             break;
-        case 2:
+        case AREA_TRAYCUS:
             Ambient_Create(1, 6, 2);
             break;
-        case 6:
+        case AREA_RDTHRACE:
             Ambient_Create(1, 0xC, 3);
             break;
-        case 0xB:
-        case 0xC:
-        case 0x3D:
+        case AREA_SEAPATH:
+        case AREA_PORTICUS:
+        case AREA_DEMO3:
             Ambient_Create(1, 2, 2);
             break;
-        case 0x32:
+        case AREA_GOS:
             Ambient_Create(1, 0xA, 4);
             break;
-        case 0x3F:
+        case AREA_DEMO5:
             break;
     }
 }

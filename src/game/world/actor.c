@@ -33,7 +33,7 @@
 #include "types/math.h"
 
 extern s16 sLockOnIndex;
-extern Mtx D_800BC9E8;
+extern Mtx gCarryMtx;
 extern f32 sThrowStrength;
 extern f32 sThrowSpeed;
 
@@ -82,7 +82,7 @@ f32 Vec3_Distance(f32 *a, f32 *b) {
 }
 
 /* Puts `a` at `num / den` of its horizontal offset from `b` (pushes it out of `b`), lands it,
- * and snaps it to the floor unless it is type 0x10. */
+ * and snaps it to the floor unless it is OBJ_TYPE_WITCH. */
 void Obj_PushOut(Object *a, Object *b, s32 num, s32 den) {
     if (den > 0) {
         Obj_SavePos(a);
@@ -91,8 +91,8 @@ void Obj_PushOut(Object *a, Object *b, s32 num, s32 den) {
         gFloorY = a->floorY;
         Obj_MoveAndLand(a, 0);
         a->floorY = gFloorY;
-        if (a->type != 0x10) {
-            if (a->type == 0x18 || a->type == 0x19 || a->type == 0xF || a->type == 0x15) {
+        if (a->type != OBJ_TYPE_WITCH) {
+            if (a->type == OBJ_TYPE_WARRIOR || a->type == OBJ_TYPE_THIEF || a->type == OBJ_TYPE_WOLF || a->type == OBJ_TYPE_MINOTAUR) {
                 Actor_FloorHazard(a);
             }
             a->worldPos[1] = gFloorY;
@@ -101,7 +101,7 @@ void Obj_PushOut(Object *a, Object *b, s32 num, s32 den) {
 }
 
 void PushBlock_Init(Object *obj) {
-    obj->type = 0x23;
+    obj->type = OBJ_TYPE_PUSH_BLOCK;
     obj->update = PushBlock_Update;
     obj->health = obj->maxHealth = 100;
     obj->vars.pushBlock.throwHeading = 0;
@@ -112,10 +112,10 @@ void PushBlock_Init(Object *obj) {
     obj->height = 300.0f;
 }
 
-/* Sets up an object as type 0x20 updated by Throwable_Update. */
+/* Sets up an object as OBJ_TYPE_THROWABLE updated by Throwable_Update. */
 void Throwable_Init(Object *obj) {
     obj->collision = 1;
-    obj->type = 0x20;
+    obj->type = OBJ_TYPE_THROWABLE;
     obj->attachMtx = &gHercGrabRootMtx;
     obj->vars.throwable.dropItem = -1;
     obj->vars.throwable.throwHeading = 0;
@@ -129,7 +129,7 @@ void Throwable_Init(Object *obj) {
 /* Flight of a thrown object, by hold.w: 0 idle (returns 0), 1 held (returns 1), 2 launch
  * (speed from the weight, strength from the player), 3 in the air at throwHeading
  * (-999999: straight down) until it lands, then 5 frames of sliding; returns 2 while moving.
- * On landing a type 0x20 object of kind 0..2 or 7 breaks into the piece model
+ * On landing an OBJ_TYPE_THROWABLE object of kind 0..2 or 7 breaks into the piece model
  * gBreakableActors[8 + kind] (gBreakableActors[7] for kind 7), and a splash or dust effect is
  * spawned. */
 s32 Throwable_Fly(Object *obj) {
@@ -163,7 +163,7 @@ s32 Throwable_Fly(Object *obj) {
             vy = 0;
         }
         obj->vel[1] = vy;
-        if (gPlayer->vid == 1 || gPlayer->vid == 2) {
+        if (gPlayer->vid == MSLOT_HERCULES_1 || gPlayer->vid == MSLOT_HERCULES_2) {
             state = 3;
             sThrowStrength = gPlayer->vars.hercules.stickMag / 82.0f;
         } else {
@@ -186,29 +186,29 @@ s32 Throwable_Fly(Object *obj) {
         if (gWallObject != NULL) {
             obj->vars.actor.throwHeading = -999999;
         }
-        if (obj->type == 0x18 || obj->type == 0x19 || obj->type == 0xF || obj->type == 0x15) {
+        if (obj->type == OBJ_TYPE_WARRIOR || obj->type == OBJ_TYPE_THIEF || obj->type == OBJ_TYPE_WOLF || obj->type == OBJ_TYPE_MINOTAUR) {
             Actor_FloorHazard(obj);
         }
         if (landed) {
             obj->vel[1] = 0.0f;
             state = (obj->vars.actor.throwHeading != -999999) ? 5 : 0;
             obj->worldPos[1] = gFloorY;
-            if (obj->type == 0x20 && (obj->vars.throwable.kind < 3 || obj->vars.throwable.kind == 7)) {
+            if (obj->type == OBJ_TYPE_THROWABLE && (obj->vars.throwable.kind < 3 || obj->vars.throwable.kind == 7)) {
                 Object *piece;
 
                 obj->draw = Obj_NoOp;
                 if (obj->vars.throwable.kind == 0 || obj->vars.throwable.kind == 7) {
-                    Audio_PlaySfxAt(0x7B, 0, 6000.0f, obj->worldPos, 0);
+                    Audio_PlaySfxAt(SFX0_UNK_123, 0, 6000.0f, obj->worldPos, 0);
                 } else {
-                    Audio_PlaySfxAt(0x7A, 0, 6000.0f, obj->worldPos, 0);
+                    Audio_PlaySfxAt(SFX0_UNK_122, 0, 6000.0f, obj->worldPos, 0);
                 }
                 obj->collision = 0;
                 if (obj->vars.throwable.kind < 3) {
                     piece = gBreakableActors[8 + obj->vars.throwable.kind];
-                    ModelActor_RestartAnim(piece, obj->vars.throwable.kind + 3, 0x100);
+                    ModelActor_RestartAnim(piece, obj->vars.throwable.kind + 3, 256);
                 } else {
                     piece = gBreakableActors[7];
-                    ModelActor_RestartAnim(piece, 6, 0x180);
+                    ModelActor_RestartAnim(piece, ANIM_UNK_6, 384);
                 }
                 piece->draw = ModelActor_Draw;
                 piece->alpha = 0xFF;
@@ -221,14 +221,14 @@ s32 Throwable_Fly(Object *obj) {
                 piece->rotZ = obj->rotZ;
                 piece->rotX = obj->rotX;
             }
-            if ((gFloorObject != NULL && gFloorObject->vars.prop.floorKind == -998) || D_800BDCE0 != NULL) {
+            if ((gFloorObject != NULL && gFloorObject->vars.prop.floorKind == -998) || gSurfaceObject != NULL) {
                 color[1] = 0xFF;
                 color[2] = 0xFF;
                 color[0] = 0xFF;
-                if (D_800BDCE0 != NULL) {
-                    color[0] = D_800BDCE0->vars.surface.color[0];
-                    color[1] = D_800BDCE0->vars.surface.color[1];
-                    color[2] = D_800BDCE0->vars.surface.color[2];
+                if (gSurfaceObject != NULL) {
+                    color[0] = gSurfaceObject->vars.surface.color[0];
+                    color[1] = gSurfaceObject->vars.surface.color[1];
+                    color[2] = gSurfaceObject->vars.surface.color[2];
                 }
                 if (color[0] == 0 && color[1] == 0 && color[2] == 0) {
                     color[0] = 0xFF;
@@ -236,14 +236,14 @@ s32 Throwable_Fly(Object *obj) {
                     color[2] = 0xFF;
                 }
                 Ripple_Create(obj, color);
-                Audio_PlaySfxAt(0x80, 0, 6000.0f, obj->worldPos, 0);
+                Audio_PlaySfxAt(SFX0_UNK_128, 0, 6000.0f, obj->worldPos, 0);
                 Splash_Create(obj, color, 1);
             } else {
-                if (obj->type != 0x20 || obj->vars.throwable.kind >= 3) {
-                    Audio_PlaySfxAt(0x43, 0, 10000.0f, obj->worldPos, 0);
+                if (obj->type != OBJ_TYPE_THROWABLE || obj->vars.throwable.kind >= 3) {
+                    Audio_PlaySfxAt(SFX0_UNK_67, 0, 10000.0f, obj->worldPos, 0);
                 }
                 ParticleGen_Create(3, obj->worldPos, &obj->rotY, 4, 0, 0, (Object *)6,
-                              (Object *)obj->vars.actor.weight, 0, 0xA0, 0, NULL, 0);
+                              (Object *)obj->vars.actor.weight, 0, 160, 0, NULL, 0);
             }
         }
         obj->vars.actor.hold.w = state;
@@ -261,7 +261,7 @@ s32 Throwable_Fly(Object *obj) {
                 obj->vars.actor.throwHeading = -999999;
                 state = 0;
             }
-            if (obj->type == 0x18 || obj->type == 0x19 || obj->type == 0xF || obj->type == 0x15) {
+            if (obj->type == OBJ_TYPE_WARRIOR || obj->type == OBJ_TYPE_THIEF || obj->type == OBJ_TYPE_WOLF || obj->type == OBJ_TYPE_MINOTAUR) {
                 Actor_FloorHazard(obj);
             }
         } else {
@@ -293,17 +293,17 @@ void Obj_PickUp(Object *obj, Object *carrier) {
     carrier->vars.actor.hold.carried = obj;
     sThrowSpeed = -1.0f;
     switch (obj->type) {
-        case 0x1E:
-        case 0x20:
+        case OBJ_TYPE_DUMMY:
+        case OBJ_TYPE_THROWABLE:
             obj->anim = -1;
             obj->draw = Obj_DrawAttached;
             break;
-        case 0x18:
+        case OBJ_TYPE_WARRIOR:
             obj->vars.actor.downTimer = 0;
             obj->draw = Warrior_DrawHeld;
             break;
-        case 0x19:
-        case 0x1B:
+        case OBJ_TYPE_THIEF:
+        case OBJ_TYPE_SATYR:
             obj->vars.actor.downTimer = 0;
             obj->draw = ModelActor_DrawAttached;
             break;
@@ -325,30 +325,30 @@ void Obj_Release(Object *carrier) {
         carrier->vars.actor.hold.carried = NULL;
         held->draw = ModelActor_Draw;
         switch (held->type) {
-            case 0x15:
+            case OBJ_TYPE_MINOTAUR:
                 held->update = Minotaur_Update;
                 break;
-            case 0x16:
+            case OBJ_TYPE_CYCLOPS:
                 held->update = Cyclops_Update;
                 break;
-            case 0x18:
-                if (held->vid == 0x16 && held->vars.warrior.phase.ares == 1) {
+            case OBJ_TYPE_WARRIOR:
+                if (held->vid == MSLOT_ARES && held->vars.warrior.phase.ares == 1) {
                     held->update = Ares_SummonWaves;
-                } else if (held->vid == 0x16 && held->vars.warrior.phase.ares == 2) {
+                } else if (held->vid == MSLOT_ARES && held->vars.warrior.phase.ares == 2) {
                     held->update = Ares_Split;
                 } else {
                     held->update = Warrior_Update;
                 }
                 held->draw = Warrior_Draw;
                 break;
-            case 0x19:
+            case OBJ_TYPE_THIEF:
                 held->update = Thief_Update;
                 break;
-            case 0x1B:
+            case OBJ_TYPE_SATYR:
                 held->update = Satyr_Update;
                 break;
-            case 0x1E:
-            case 0x20:
+            case OBJ_TYPE_DUMMY:
+            case OBJ_TYPE_THROWABLE:
                 held->update = Obj_FallToFloor;
                 held->draw = (void (*)(Object *))Obj_DrawModelProp;
                 break;
@@ -369,14 +369,14 @@ void Obj_PutDown(Object *carrier, s32 throwIt) {
         carrier->vars.actor.hold.carried = NULL;
         return;
     }
-    if (gCurrentArea == 0 && held->vars.throwable.liftKind == -99) {
+    if (gCurrentArea == AREA_FARM && held->vars.throwable.liftKind == -99) {
         if (gTriggers[gTrigChironDropRock].activated == 0 && gDialogVars.chironStep == 1) {
             gTriggers[gTrigChironDropRock].activated = gDialogVars.chironStep;
         }
     }
     Obj_Release(carrier);
-    if (held->type == 0x20 && held->vars.throwable.kind == 2) {
-        Audio_PlaySfxAt(0x7A, 0, 6000.0f, carrier->worldPos, 0);
+    if (held->type == OBJ_TYPE_THROWABLE && held->vars.throwable.kind == 2) {
+        Audio_PlaySfxAt(SFX0_UNK_122, 0, 6000.0f, carrier->worldPos, 0);
     }
     if (throwIt) {
         Actor_PlaceInFront(carrier, held);
@@ -384,7 +384,7 @@ void Obj_PutDown(Object *carrier, s32 throwIt) {
 }
 
 /* Throws the object `carrier` holds: it starts its flight (state 2 of Throwable_Fly) from the
- * carrier's hand (or from the carrier's position raised by its height, for type 0x20), heading
+ * carrier's hand (or from the carrier's position raised by its height, for OBJ_TYPE_THROWABLE), heading
  * the carrier's way, and becomes gThrownObject. Carried actors take damage from the throw. */
 void Obj_Throw(Object *carrier) {
     s32 heldW = carrier->vars.actor.hold.w;
@@ -396,43 +396,43 @@ void Obj_Throw(Object *carrier) {
         held->vars.actor.hold.w = 2;
         held->draw = ModelActor_Draw;
         switch (held->type) {
-            case 0x20:
+            case OBJ_TYPE_THROWABLE:
                 held->draw = (void (*)(Object *))Obj_DrawModelProp;
                 height = carrier->height;
                 break;
-            case 0x1E:
+            case OBJ_TYPE_DUMMY:
                 held->draw = (void (*)(Object *))Obj_DrawModelProp;
                 held->shadowSize = 0.0f;
                 break;
-            case 0x15:
-            case 0x19:
-            case 0x1B:
+            case OBJ_TYPE_MINOTAUR:
+            case OBJ_TYPE_THIEF:
+            case OBJ_TYPE_SATYR:
                 Obj_TakeDamage(carrier, held, 200);
                 break;
-            case 0x18:
+            case OBJ_TYPE_WARRIOR:
                 switch (held->vid) {
-                    case 0xE:
-                    case 0xF:
-                    case 0x10:
-                    case 0x11:
-                    case 0x12:
-                    case 0x16:
-                    case 0x17:
-                    case 0x18:
-                    case 0x19:
-                    case 0x1A:
-                    case 0x1B:
-                    case 0x1C:
-                    case 0x1D:
-                    case 0x1E:
-                    case 0x1F:
-                    case 0x20:
+                    case MSLOT_UNK_14:
+                    case MSLOT_UNK_15:
+                    case MSLOT_UNK_16:
+                    case MSLOT_UNK_17:
+                    case MSLOT_UNK_18:
+                    case MSLOT_ARES:
+                    case MSLOT_UNK_23:
+                    case MSLOT_UNK_24:
+                    case MSLOT_UNK_25:
+                    case MSLOT_UNK_26:
+                    case MSLOT_UNK_27:
+                    case MSLOT_UNK_28:
+                    case MSLOT_UNK_29:
+                    case MSLOT_UNK_30:
+                    case MSLOT_UNK_31:
+                    case MSLOT_UNK_32:
                         Obj_TakeDamage(carrier, held, 300);
                         break;
-                    case 0x14:
+                    case MSLOT_UNK_20:
                         Obj_TakeDamage(carrier, held, 400);
                         break;
-                    case 0x15:
+                    case MSLOT_UNK_21:
                         Obj_TakeDamage(carrier, held, 500);
                         break;
                 }
@@ -440,7 +440,7 @@ void Obj_Throw(Object *carrier) {
                 break;
         }
         if (height == -1) {
-            Obj_GetMtxWorldPos(carrier, held->worldPos, &D_800BC9E8, 0);
+            Obj_GetMtxWorldPos(carrier, held->worldPos, &gCarryMtx, 0);
         } else {
             held->worldPos[0] = carrier->worldPos[0];
             held->worldPos[1] = carrier->worldPos[1] + height;
@@ -464,7 +464,7 @@ void Carried_Update(Object *obj) {
     if ((obj->vars.actor.hold.w & 0xFFFF) > 0) {
         result = Throwable_Fly(obj);
         switch (obj->type) {
-            case 0x15:
+            case OBJ_TYPE_MINOTAUR:
                 obj->health += 5;
                 if (obj->health > obj->maxHealth) {
                     obj->health = obj->maxHealth;
@@ -473,66 +473,66 @@ void Carried_Update(Object *obj) {
                     obj->vars.actor.downTimer--;
                     ModelActor_AnimLoop(obj);
                     if (result == 2) {
-                        ModelActor_SetAnim(obj, 0x9F, 0x190);
+                        ModelActor_SetAnim(obj, ANIM_UNK_159, 400);
                         Obj_BumpActors(obj, 200, 200, 200, 200, 1000);
                     } else if (obj->vars.actor.downTimer < 40) {
-                        ModelActor_SetAnim(obj, 0x9B, 0x190);
+                        ModelActor_SetAnim(obj, ANIM_UNK_155, 400);
                     } else {
-                        ModelActor_SetAnim(obj, 0xA3, 0x100);
+                        ModelActor_SetAnim(obj, ANIM_UNK_163, 256);
                     }
                 } else {
                     Obj_PutDown(gPlayer, 1);
                 }
                 break;
-            case 0x18:
+            case OBJ_TYPE_WARRIOR:
                 ModelActor_AnimLoop(obj);
                 if (result == 2) {
-                    ModelActor_SetAnim(obj, obj->vars.actor.animBase + 0xCB, 0x190);
+                    ModelActor_SetAnim(obj, obj->vars.actor.animBase + 203, 400);
                     switch (obj->vid) {
-                        case 0xE:
-                        case 0xF:
-                        case 0x10:
-                        case 0x11:
-                        case 0x12:
-                        case 0x16:
-                        case 0x17:
-                        case 0x18:
-                        case 0x19:
-                        case 0x1A:
-                        case 0x1B:
-                        case 0x1C:
-                        case 0x1D:
-                        case 0x1E:
-                        case 0x1F:
-                        case 0x20:
+                        case MSLOT_UNK_14:
+                        case MSLOT_UNK_15:
+                        case MSLOT_UNK_16:
+                        case MSLOT_UNK_17:
+                        case MSLOT_UNK_18:
+                        case MSLOT_ARES:
+                        case MSLOT_UNK_23:
+                        case MSLOT_UNK_24:
+                        case MSLOT_UNK_25:
+                        case MSLOT_UNK_26:
+                        case MSLOT_UNK_27:
+                        case MSLOT_UNK_28:
+                        case MSLOT_UNK_29:
+                        case MSLOT_UNK_30:
+                        case MSLOT_UNK_31:
+                        case MSLOT_UNK_32:
                             damage = 500;
                             break;
-                        case 0x14:
-                        case 0x15:
+                        case MSLOT_UNK_20:
+                        case MSLOT_UNK_21:
                             damage = 800;
                             break;
                     }
                     Obj_BumpActors(obj, 100, 100, 100, 100, damage);
                 } else {
-                    ModelActor_SetAnim(obj, obj->vars.actor.animBase + 0xC6, 0x190);
+                    ModelActor_SetAnim(obj, obj->vars.actor.animBase + 198, 400);
                 }
                 break;
-            case 0x19:
+            case OBJ_TYPE_THIEF:
                 ModelActor_AnimLoop(obj);
                 if (result == 2) {
-                    ModelActor_SetAnim(obj, 0x10D, 0x100);
+                    ModelActor_SetAnim(obj, ANIM_THIEF_KNOCKED_FORWARD, 256);
                     Obj_BumpActors(obj, 100, 100, 100, 100, 400);
                 } else {
-                    ModelActor_SetAnim(obj, 0x10A, 0x100);
+                    ModelActor_SetAnim(obj, ANIM_THIEF_KNOCKED_BACK, 256);
                 }
                 break;
-            case 0x1B:
+            case OBJ_TYPE_SATYR:
                 ModelActor_AnimLoop(obj);
                 if (result == 2) {
-                    ModelActor_SetAnim(obj, 0x132, 0x100);
+                    ModelActor_SetAnim(obj, ANIM_SATYR_KNOCKED_FORWARD, 256);
                     Obj_BumpActors(obj, 100, 100, 100, 100, 600);
                 } else {
-                    ModelActor_SetAnim(obj, 0x12F, 0x100);
+                    ModelActor_SetAnim(obj, ANIM_SATYR_KNOCKED_BACK, 256);
                 }
                 break;
             default:
@@ -544,50 +544,50 @@ void Carried_Update(Object *obj) {
     } else {
         obj->collision = 0;
         switch (obj->type) {
-            case 0x1B:
+            case OBJ_TYPE_SATYR:
                 if (obj->health <= 0) {
                     if (Obj_CanMoveBack(obj)) {
-                        ModelActor_SetAnim(obj, 0x12D, 300);
+                        ModelActor_SetAnim(obj, ANIM_SATYR_FALL1, 300);
                     } else {
-                        ModelActor_SetAnim(obj, 0x12E, 300);
+                        ModelActor_SetAnim(obj, ANIM_SATYR_FALL2, 300);
                     }
                 } else {
                     if (Obj_CanMoveBack(obj)) {
-                        ModelActor_SetAnim(obj, 0x129, 300);
+                        ModelActor_SetAnim(obj, ANIM_SATYR_GET_UP1, 300);
                     } else {
-                        ModelActor_SetAnim(obj, 0x12A, 300);
+                        ModelActor_SetAnim(obj, ANIM_SATYR_GET_UP2, 300);
                     }
                 }
                 if (ModelActor_AnimOnce(obj) == 1) {
                     obj->update = Satyr_Update;
                 }
                 break;
-            case 0x15:
+            case OBJ_TYPE_MINOTAUR:
                 gFloorY = obj->floorY;
                 Obj_MoveAndLand(obj, 0);
                 obj->floorY = gFloorY;
-                ModelActor_SetAnim(obj, 0xA0, 0x100);
+                ModelActor_SetAnim(obj, ANIM_UNK_160, 256);
                 if (ModelActor_AnimOnce(obj) == 1) {
                     obj->update = Minotaur_Update;
                     Actor_FloorHazard(obj);
                 }
                 break;
-            case 0x18:
+            case OBJ_TYPE_WARRIOR:
                 if (obj->health <= 0) {
                     if (Obj_CanMoveBack(obj)) {
-                        ModelActor_SetAnim(obj, obj->vars.actor.animBase + 0xCC, 0x180);
+                        ModelActor_SetAnim(obj, obj->vars.actor.animBase + 204, 384);
                     } else {
-                        ModelActor_SetAnim(obj, obj->vars.actor.animBase + 0xCD, 0x180);
+                        ModelActor_SetAnim(obj, obj->vars.actor.animBase + 205, 384);
                     }
                 } else {
                     if (Obj_CanMoveBack(obj)) {
-                        ModelActor_SetAnim(obj, obj->vars.actor.animBase + 0xCE, 0x100);
+                        ModelActor_SetAnim(obj, obj->vars.actor.animBase + 206, 256);
                     } else {
-                        ModelActor_SetAnim(obj, obj->vars.actor.animBase + 0xCF, 0x100);
+                        ModelActor_SetAnim(obj, obj->vars.actor.animBase + 207, 256);
                     }
                 }
                 if (ModelActor_AnimOnce(obj) == 1) {
-                    if (obj->vid == 0x16) {
+                    if (obj->vid == MSLOT_ARES) {
                         if (obj->vars.warrior.phase.ares == 1) {
                             obj->update = Ares_SummonWaves;
                         } else if (obj->vars.warrior.phase.ares == 2) {
@@ -600,26 +600,26 @@ void Carried_Update(Object *obj) {
                     }
                 }
                 break;
-            case 0x19:
+            case OBJ_TYPE_THIEF:
                 if (obj->health <= 0) {
                     if (Obj_CanMoveBack(obj)) {
-                        ModelActor_SetAnim(obj, 0x10E, 0x180);
+                        ModelActor_SetAnim(obj, ANIM_THIEF_FALL1, 384);
                     } else {
-                        ModelActor_SetAnim(obj, 0x10F, 0x180);
+                        ModelActor_SetAnim(obj, ANIM_THIEF_FALL2, 384);
                     }
                 } else {
                     if (Obj_CanMoveBack(obj)) {
-                        ModelActor_SetAnim(obj, 0x110, 0x100);
+                        ModelActor_SetAnim(obj, ANIM_THIEF_GET_UP1, 256);
                     } else {
-                        ModelActor_SetAnim(obj, 0x111, 0x100);
+                        ModelActor_SetAnim(obj, ANIM_THIEF_GET_UP2, 256);
                     }
                 }
                 if (ModelActor_AnimOnce(obj) == 1) {
                     obj->update = Thief_Update;
                 }
                 break;
-            case 0x20:
-                if (gCurrentArea == 0 && obj->vars.throwable.liftKind == -1 &&
+            case OBJ_TYPE_THROWABLE:
+                if (gCurrentArea == AREA_FARM && obj->vars.throwable.liftKind == -1 &&
                     (gDialogVars.chironStep == 1 || gDialogVars.chironStep == 2)) {
                     if (++gDialogVars.rocksThrown >= 8) {
                         gTriggers[gTrigChironRocksDone].activated = 1;
@@ -630,7 +630,7 @@ void Carried_Update(Object *obj) {
                 }
                 obj->update = Obj_NoOp;
                 break;
-            case 0x1E: {
+            case OBJ_TYPE_DUMMY: {
                 s32 diff;
                 s32 offset;
 
@@ -675,14 +675,14 @@ s32 Obj_SideOf(Object *obj, Object *other) {
 
 /* Whether `target` lies within the cone `fov` wide around obj's heading (the absolute angle is
  * stored in target->viewAngle) and, if `checkSight`, nothing blocks the line between their heads
- * (positions raised by height). A target with max health but none left only counts as type
- * 0x16. */
+ * (positions raised by height). A target with max health but none left only counts as
+ * OBJ_TYPE_CYCLOPS. */
 /* The absolute angle is kept in another register; the cone test branches the other way. */
 #ifdef NON_MATCHING
 s32 Obj_InView(Object *obj, Object *target, s32 fov, s32 checkSight) {
     s32 angle;
 
-    if (target->maxHealth <= 0 || target->type == 0x16 || target->health > 0) {
+    if (target->maxHealth <= 0 || target->type == OBJ_TYPE_CYCLOPS || target->health > 0) {
         angle = WrapAngleS16(atan2s(target->worldPos[0] - obj->worldPos[0], target->worldPos[2] - obj->worldPos[2]) -
                              obj->rotY);
         angle = ABS(angle);
@@ -866,28 +866,28 @@ void LockOn_Swap(LockOnEntry *list, s32 i, s32 j) {
 
 /* `attacker` hits `target` for `damage`: unless the target is the player and is invulnerable
  * (gPlayerInvulnTimer, or shielded per character), rumbles for the player, lowers health (not
- * below 0) and shows the enemy health bar (not for type 0xD). Returns TRUE when the hit kills. */
+ * below 0) and shows the enemy health bar (not for OBJ_TYPE_PLAYER). Returns TRUE when the hit kills. */
 s32 Obj_TakeDamage(Object *attacker, Object *target, s32 damage) {
-    D_801460E8 = 0;
+    gNoAttackerFrames = 0;
     if (target->health > 0) {
         if (target == gPlayer) {
             if (gPlayerInvulnTimer != 0) {
                 return FALSE;
             }
             switch (target->vid) {
-                case 1:
-                case 2:
+                case MSLOT_HERCULES_1:
+                case MSLOT_HERCULES_2:
                     if (target->vars.hercules.guarding != 0) {
                         return FALSE;
                     }
                     break;
-                case 3:
-                case 4:
+                case MSLOT_IOLAUS_1:
+                case MSLOT_IOLAUS_2:
                     if (target->vars.player.busy != 0) {
                         return FALSE;
                     }
                     break;
-                case 5:
+                case MSLOT_SERENA:
                 default:
                     break;
             }
@@ -899,7 +899,7 @@ s32 Obj_TakeDamage(Object *attacker, Object *target, s32 damage) {
         if (target->health < 0) {
             target->health = 0;
         }
-        if (target->type != 0xD) {
+        if (target->type != OBJ_TYPE_PLAYER) {
             gEnemyHealthBar->vars.enemyHealthBar.target = target;
             gEnemyHealthBar->vars.enemyHealthBar.health = target->health;
             gEnemyHealthBar->vars.enemyHealthBar.maxHealth = target->maxHealth;
@@ -919,14 +919,14 @@ s32 Obj_TakeDamage(Object *attacker, Object *target, s32 damage) {
     return FALSE;
 }
 
-/* Spawns the spinning daze effect (slot 0x52, type 0x45) above `obj`; its height depends on
+/* Spawns the spinning daze effect (slot MSLOT_DAZE_FX, OBJ_TYPE_UNK_69) above `obj`; its height depends on
  * obj's type. */
 void DazeFx_Spawn(Object *obj) {
-    Object *fx = Obj_CreateModel(0x52);
+    Object *fx = Obj_CreateModel(MSLOT_DAZE_FX);
 
     fx->update = DazeFx_Update;
     fx->renderState = RenderState_Pack(1, 1, 2, 3, 0, 0, 1, 0);
-    fx->type = 0x45;
+    fx->type = OBJ_TYPE_UNK_69;
     fx->vars.dazeFx.owner = obj;
     fx->alpha = 0xFF;
     fx->scale[0] += 128.0f;
@@ -934,11 +934,11 @@ void DazeFx_Spawn(Object *obj) {
     fx->scale[2] += 128.0f;
     fx->rotY = RandRange(0, 0xFFFF);
     switch (obj->type) {
-        case 0x15:
-        case 0x16:
+        case OBJ_TYPE_MINOTAUR:
+        case OBJ_TYPE_CYCLOPS:
             fx->vars.dazeFx.height = 450;
             break;
-        case 0x1E:
+        case OBJ_TYPE_DUMMY:
             fx->vars.dazeFx.height = 380;
             break;
         default:
@@ -966,7 +966,7 @@ void DazeFx_Update(Object *obj) {
         obj->worldPos[0] = owner->worldPos[0];
         obj->worldPos[1] = owner->worldPos[1] + (f32)obj->vars.dazeFx.height;
         obj->worldPos[2] = owner->worldPos[2];
-        if (owner->type == 0x1E) {
+        if (owner->type == OBJ_TYPE_DUMMY) {
             if (owner->vars.dummy.knockState >= 0) {
                 done = TRUE;
             }
@@ -981,10 +981,10 @@ void DazeFx_Update(Object *obj) {
 
 /* Register allocation differs: the ROM walks &other->worldPos[1] and keeps TRUE in $t0. */
 #ifdef NON_MATCHING
-/* Every other frame, finds the first actor (types 0xF..0x1E, 0x26..0x37, 0x3E) other than `obj`
+/* Every other frame, finds the first actor (types OBJ_TYPE_WOLF..OBJ_TYPE_DUMMY, 38..55, OBJ_TYPE_FIRE) other than `obj`
  * whose position is within obj's box (half sizes `rangeX`, `rangeY`, `rangeZ`) and horizontal
  * distance `dist`, each widened by the actor's size; pushes it out of obj and applies the
- * actor's contact handler with `damage` (type 0x3E instead hurts obj). Returns that actor. */
+ * actor's contact handler with `damage` (OBJ_TYPE_FIRE instead hurts obj). Returns that actor. */
 Object *Obj_BumpActors(Object *obj, s32 rangeX, s32 rangeY, s32 rangeZ, s32 dist, s32 damage) {
     Object *other;
     Object *end;
@@ -1004,43 +1004,43 @@ Object *Obj_BumpActors(Object *obj, s32 rangeX, s32 rangeY, s32 rangeZ, s32 dist
             continue;
         }
         switch (other->type) {
-            case 0x16:
+            case OBJ_TYPE_CYCLOPS:
                 boxX = rangeX + 250;
                 boxY = rangeY + 250;
                 boxZ = rangeZ + 250;
                 radius = dist + 250;
                 break;
-            case 0x15:
-            case 0x19:
+            case OBJ_TYPE_MINOTAUR:
+            case OBJ_TYPE_THIEF:
                 boxX = rangeX + 150;
                 boxY = rangeY + 150;
                 boxZ = rangeZ + 150;
                 radius = dist + 150;
                 break;
-            case 0xF:
+            case OBJ_TYPE_WOLF:
                 boxX = rangeX + 100;
                 boxY = rangeY + 50;
                 boxZ = rangeZ + 100;
                 radius = dist + 100;
                 break;
-            case 0x10:
-            case 0x11:
-            case 0x18:
-            case 0x1B:
-            case 0x1E:
+            case OBJ_TYPE_WITCH:
+            case OBJ_TYPE_HARPY:
+            case OBJ_TYPE_WARRIOR:
+            case OBJ_TYPE_SATYR:
+            case OBJ_TYPE_DUMMY:
                 boxX = rangeX + 100;
                 boxY = rangeY + 100;
                 boxZ = rangeZ + 100;
                 radius = dist + 100;
                 break;
-            case 0x3E:
+            case OBJ_TYPE_FIRE:
                 boxX = rangeX;
                 boxY = rangeY;
                 radius = dist;
                 boxZ = rangeZ;
                 break;
             default:
-                if (!IN_RANGE(other->type, 0x26, 0x38)) {
+                if (!IN_RANGE(other->type, 38, 56)) {
                     continue;
                 }
                 boxX = rangeX + 200;
@@ -1064,34 +1064,34 @@ Object *Obj_BumpActors(Object *obj, s32 rangeX, s32 rangeY, s32 rangeZ, s32 dist
         }
         Obj_PushOut(other, obj, radius, d);
         switch (other->type) {
-            case 0x15:
-                Minotaur_Collide(other, NULL, NULL, 0, damage, 0x23, 0, TRUE);
+            case OBJ_TYPE_MINOTAUR:
+                Minotaur_Collide(other, NULL, NULL, 0, damage, 35, 0, TRUE);
                 break;
-            case 0x16:
-                Cyclops_Collide(other, NULL, NULL, 0, damage, 0x23, 0, TRUE, TRUE);
+            case OBJ_TYPE_CYCLOPS:
+                Cyclops_Collide(other, NULL, NULL, 0, damage, 35, 0, TRUE, TRUE);
                 break;
-            case 0x18:
-                Warrior_Collide(other, NULL, NULL, 0, damage, 0x23, 0, TRUE, TRUE, 0);
+            case OBJ_TYPE_WARRIOR:
+                Warrior_Collide(other, NULL, NULL, 0, damage, 35, 0, TRUE, TRUE, 0);
                 break;
-            case 0x19:
-                Thief_Contact(other, NULL, NULL, 0, damage, 0x23, 0, TRUE, TRUE);
+            case OBJ_TYPE_THIEF:
+                Thief_Contact(other, NULL, NULL, 0, damage, 35, 0, TRUE, TRUE);
                 break;
-            case 0xF:
-                Wolf_Contact(other, NULL, NULL, 0, damage, 0x23, 0, TRUE);
+            case OBJ_TYPE_WOLF:
+                Wolf_Contact(other, NULL, NULL, 0, damage, 35, 0, TRUE);
                 break;
-            case 0x1E:
-                Dummy_Hit(other, NULL, NULL, 0, damage, 0x23, 0, TRUE);
+            case OBJ_TYPE_DUMMY:
+                Dummy_Hit(other, NULL, NULL, 0, damage, 35, 0, TRUE);
                 break;
-            case 0x1B:
-                Satyr_Collide(other, NULL, NULL, 0, damage, 0x23, 0, TRUE, TRUE);
+            case OBJ_TYPE_SATYR:
+                Satyr_Collide(other, NULL, NULL, 0, damage, 35, 0, TRUE, TRUE);
                 break;
-            case 0x10:
-                Witch_Contact(other, NULL, NULL, 0, damage, 0x23, 0, TRUE);
+            case OBJ_TYPE_WITCH:
+                Witch_Contact(other, NULL, NULL, 0, damage, 35, 0, TRUE);
                 break;
-            case 0x11:
-                Harpy_Contact(other, NULL, NULL, 0, damage, 0x23, 0, TRUE);
+            case OBJ_TYPE_HARPY:
+                Harpy_Contact(other, NULL, NULL, 0, damage, 35, 0, TRUE);
                 break;
-            case 0x3E:
+            case OBJ_TYPE_FIRE:
                 if (Obj_TakeDamage(other, obj, 25)) {
                     obj->unk_28 = 0;
                 }
@@ -1112,7 +1112,7 @@ void Obj_TurnToward(Object *obj, Object *target, s32 speed) {
     obj->rotY = AngleApproach((angle + 0x8000) & 0xFFFF, obj->rotY & 0xFFFF, speed);
 }
 
-/* Actor spawner (FOTENT*, type 0x40): state 0 waits until spawn group spawnGroup has a kill
+/* Actor spawner (FOTENT*, OBJ_TYPE_BREAKABLE): state 0 waits until spawn group spawnGroup has a kill
  * to replace (gSpawnGroupKills[spawnGroup - 1]), 1 waits 105 frames, 2 spawns actor type actorType at
  * (spawnX, y, spawnZ) with the spawner's overrides and turns it to the player; spawnsLeft is the
  * number of spawns left (state 3 = done). */
@@ -1154,13 +1154,13 @@ void Spawner_Update(Object *obj) {
                 if (obj->vars.spawner.actorRange != 0) {
                     actor->vars.actor.range = obj->vars.spawner.actorRange;
                 }
-                actor->vars.actor.dropItem = 0x53;
+                actor->vars.actor.dropItem = MSLOT_DINARS;
                 switch (obj->vars.spawner.actorType) {
-                    case 2:
-                    case 0x32:
+                    case ACTOR_UNK_2:
+                    case ACTOR_UNK_50:
                         actor->vars.actor.dropAmount = 10;
                         break;
-                    case 0x22:
+                    case ACTOR_UNK_34:
                         actor->vars.actor.dropAmount = 20;
                         break;
                     default:
@@ -1180,10 +1180,10 @@ void Spawner_Update(Object *obj) {
     }
 }
 
-/* Creates the model actor in slot 0x3F at `src`'s position (type 0x45, update SpawnerModel_Update),
+/* Creates the model actor in slot MSLOT_UNK_63 at `src`'s position (OBJ_TYPE_UNK_69, update SpawnerModel_Update),
  * with src's rotX/rotZ and health, heading from src's headingDeg, animation 12. */
 Object *Spawner_CreateModel(Object *src) {
-    Object *obj = ModelActor_Create(0x3F, src->worldPos[0], src->worldPos[1], src->worldPos[2]);
+    Object *obj = ModelActor_Create(MSLOT_UNK_63, src->worldPos[0], src->worldPos[1], src->worldPos[2]);
 
     obj->renderState = RenderState_Pack(0, 1, 2, 3, 0, 0, 1, 0);
     obj->rotZ = src->rotZ;
@@ -1194,16 +1194,16 @@ Object *Spawner_CreateModel(Object *src) {
     obj->scale[1] = 256.0f;
     obj->scale[2] = 256.0f;
     obj->priority = 2;
-    obj->type = 0x45;
+    obj->type = OBJ_TYPE_UNK_69;
     obj->update = SpawnerModel_Update;
     obj->health = src->health;
     obj->maxHealth = src->maxHealth;
-    ModelActor_SetAnim(obj, 12, 0x100);
+    ModelActor_SetAnim(obj, ANIM_UNK_12, 256);
     return obj;
 }
 
-/* Wrecked spawner model: plays the damage animation once per hit (0xC..0xE by remaining
- * health, 0xF and a crash sound at 0), then fades out and is destroyed after the collapse. */
+/* Wrecked spawner model: plays the damage animation once per hit (ANIM_UNK_12..14 by remaining
+ * health, ANIM_UNK_15 and a crash sound at 0), then fades out and is destroyed after the collapse. */
 void SpawnerModel_Update(Object *obj) {
     if (obj->vars.damageModel.animDone == 0) {
         obj->vars.damageModel.animDone = ModelActor_AnimOnce(obj);
@@ -1211,21 +1211,21 @@ void SpawnerModel_Update(Object *obj) {
         obj->vars.damageModel.hitPending = 0;
         obj->vars.damageModel.animDone = 0;
         if (obj->health == 0) {
-            ModelActor_SetAnim(obj, 0xF, 0x100);
-            Audio_PlaySfxAt(0x40, 2, 5000.0f, obj->worldPos, 0);
+            ModelActor_SetAnim(obj, ANIM_UNK_15, 256);
+            Audio_PlaySfxAt(SFX2_UNK_64, 2, 5000.0f, obj->worldPos, 0);
         } else {
             f32 max = obj->maxHealth;
 
             if ((s32)(max / 3.0f) >= obj->health) {
-                ModelActor_SetAnim(obj, 0xE, 0x100);
+                ModelActor_SetAnim(obj, ANIM_UNK_14, 256);
             } else if ((s32)(max * 0.66f) >= obj->health) {
-                ModelActor_SetAnim(obj, 0xD, 0x100);
+                ModelActor_SetAnim(obj, ANIM_UNK_13, 256);
             } else {
-                ModelActor_RestartAnim(obj, 0xC, 0x100);
+                ModelActor_RestartAnim(obj, ANIM_UNK_12, 256);
             }
         }
     }
-    if (obj->vars.damageModel.animDone == 1 && obj->anim == 0xF) {
+    if (obj->vars.damageModel.animDone == 1 && obj->anim == ANIM_UNK_15) {
         obj->priority = 7;
         obj->alpha -= 6;
         if (obj->alpha <= 0) {
@@ -1235,18 +1235,18 @@ void SpawnerModel_Update(Object *obj) {
     }
 }
 
-/* Destroyed spawner: kinds 1..3 (debrisKind) leave debris model 0x3C..0x3E; otherwise fades out,
+/* Destroyed spawner: kinds 1..3 (debrisKind) leave debris model MSLOT_UNK_60..62; otherwise fades out,
  * drops its item and is destroyed. */
 void Spawner_Destroyed(Object *obj) {
     obj->collision = 0;
     if (obj->vars.breakable.debrisKind == 1) {
-        Obj_SpawnDebris(obj, 0x3C, 9);
+        Obj_SpawnDebris(obj, MSLOT_UNK_60, ANIM_UNK_9);
         obj->destroy(obj);
     } else if (obj->vars.breakable.debrisKind == 2) {
-        Obj_SpawnDebris(obj, 0x3D, 10);
+        Obj_SpawnDebris(obj, MSLOT_UNK_61, ANIM_UNK_10);
         obj->destroy(obj);
     } else if (obj->vars.breakable.debrisKind == 3) {
-        Obj_SpawnDebris(obj, 0x3E, 11);
+        Obj_SpawnDebris(obj, MSLOT_UNK_62, ANIM_UNK_11);
         obj->destroy(obj);
     } else {
         obj->priority = 8;
@@ -1277,7 +1277,7 @@ s32 Spawner_Contact(Object *obj, Object *other, s32 damage, s32 arg3, s32 arg4) 
             Object *model;
 
             if (obj->cooldown == 0) {
-                Audio_PlaySfxAt(guRandom() % 2 + 0x80, 1, 5000.0f, obj->worldPos, 0);
+                Audio_PlaySfxAt(guRandom() % 2 + 128, 1, 5000.0f, obj->worldPos, 0);
                 obj->cooldown = 5;
             }
             if ((model = obj->vars.breakable.damageModel) != NULL) {
@@ -1293,7 +1293,7 @@ s32 Spawner_Contact(Object *obj, Object *other, s32 damage, s32 arg3, s32 arg4) 
             Object *model;
 
             if (obj->cooldown == 0) {
-                Audio_PlaySfxAt(guRandom() % 2 + 0x80, 1, 5000.0f, obj->worldPos, 0);
+                Audio_PlaySfxAt(guRandom() % 2 + 128, 1, 5000.0f, obj->worldPos, 0);
                 obj->cooldown = 5;
             }
             model = obj->vars.breakable.damageModel;
@@ -1323,7 +1323,7 @@ s32 ScriptObj_Contact(Object *obj, Object *other, s32 damage, s32 arg3, s32 arg4
                 obj->unk_28 = 0xC4;
                 obj->vars.breakable.flashStep = arg3;
                 if (obj->cooldown == 0) {
-                    Audio_PlaySfxAt(0x16, 2, 6000.0f, other->worldPos, 0);
+                    Audio_PlaySfxAt(SFX2_UNK_22, 2, 6000.0f, other->worldPos, 0);
                     obj->cooldown = 9;
                 }
                 result |= 1;
@@ -1518,12 +1518,12 @@ void Pickup_Update(Object *obj) {
     if (obj->vars.pickup.lifetime > 0) {
         obj->vars.pickup.lifetime--;
         if (obj->vars.pickup.lifetime == 0) {
-            Obj_StartFadeOut(obj, 0, 0x20);
+            Obj_StartFadeOut(obj, 0, 32);
             return;
         }
     } else if (obj->vars.pickup.lifetime == 0) {
         obj->draw = Obj_NoOp;
-        Obj_StartFadeOut(obj, 0, 0x100);
+        Obj_StartFadeOut(obj, 0, 256);
         return;
     }
     if (obj->vars.pickup.bounce > 100) {
@@ -1532,28 +1532,28 @@ void Pickup_Update(Object *obj) {
 }
 
 /* Drops the object's item (object slot dropItem, amount dropAmount) at its position as a bouncing
- * pickup (type 0x46); dinars (0x53) or an amount of 0 vanish after 200 frames. */
+ * pickup (OBJ_TYPE_PICKUP); dinars (MSLOT_DINARS) or an amount of 0 vanish after 200 frames. */
 void Obj_DropItem(Object *obj) {
     Object *item;
 
     if (obj != NULL && obj->vars.actor.dropItem != -1) {
         item = Obj_CreateModel(obj->vars.actor.dropItem);
         item->renderState = RenderState_Pack(0, 1, 2, 3, 0, 0, 1, 0);
-        item->type = 0x46;
+        item->type = OBJ_TYPE_PICKUP;
         item->update = Pickup_Update;
         item->worldPos[0] = obj->worldPos[0];
         item->worldPos[1] = obj->worldPos[1];
         item->worldPos[2] = obj->worldPos[2];
         item->shadowSize = 100.0f;
         item->health = 100;
-        item->vars.pickup.bounce = 0xB22;
+        item->vars.pickup.bounce = 2850;
         item->dist = 1;
         item->vel[1] = 2850.0f;
         item->alpha = 0xFF;
         item->floorY = item->worldPos[1];
         if (obj->vars.actor.dropAmount != 0) {
             item->vars.pickup.amount = obj->vars.actor.dropAmount;
-            if (obj->vars.actor.dropItem != 0x53) {
+            if (obj->vars.actor.dropItem != MSLOT_DINARS) {
                 item->vars.pickup.lifetime = -1;
             } else {
                 item->vars.pickup.lifetime = 200;
@@ -1561,12 +1561,12 @@ void Obj_DropItem(Object *obj) {
         } else {
             item->vars.pickup.lifetime = 200;
         }
-        Audio_PlaySfxAt(guRandom() % 2 + 0x91, 1, 6000.0f, item->worldPos, 0);
+        Audio_PlaySfxAt(guRandom() % 2 + SFX1_UNK_145, 1, 6000.0f, item->worldPos, 0);
     }
 }
 
-/* Pickup touched by `other` (the player) within 100: applies item vid (0x53 dinars, 0x54..0x57
- * health, 0x58 silver key, 0x59..0x5C potions) with its on-screen message and sound. */
+/* Pickup touched by `other` (the player) within 100: applies item vid (model slot 83 dinars, 84..87
+ * health, 88 silver key, 89..92 potions) with its on-screen message and sound. */
 s32 Pickup_Contact(Object *obj, Object *other) {
     s32 range;
     s32 dist;
@@ -1591,9 +1591,9 @@ s32 Pickup_Contact(Object *obj, Object *other) {
         return 0;
     }
     switch (obj->vid) {
-        case 0x53:
+        case MSLOT_DINARS:
             gItems[1].count += obj->vars.pickup.amount;
-            gDinarEffect->vars.dinar.sfx = 0x5B;
+            gDinarEffect->vars.dinar.sfx = SFX0_UNK_91;
             gDinarEffect->vars.dinar.coinsLeft += 5;
             gDinarEffect->worldPos[0] = other->worldPos[0];
             gDinarEffect->worldPos[1] = other->worldPos[1];
@@ -1605,7 +1605,7 @@ s32 Pickup_Contact(Object *obj, Object *other) {
             gMessageColor[2] = 0xFF;
             obj->vars.pickup.lifetime = 0;
             break;
-        case 0x55:
+        case MSLOT_HEALTH_100:
             gMessageColor[0] = 0x30;
             gMessageColor[1] = 0xFF;
             gMessageColor[2] = 0x30;
@@ -1618,9 +1618,9 @@ s32 Pickup_Contact(Object *obj, Object *other) {
                 __builtin_strcpy(gMessageText, "+100 Health");
             }
             obj->vars.pickup.lifetime = 0;
-            Audio_PlaySfxAt(0x5D, 0, 4000.0f, other->worldPos, 0);
+            Audio_PlaySfxAt(SFX0_UNK_93, 0, 4000.0f, other->worldPos, 0);
             break;
-        case 0x57:
+        case MSLOT_HEALTH_200:
             gMessageColor[0] = 0x30;
             gMessageColor[1] = 0xFF;
             gMessageColor[2] = 0x30;
@@ -1633,9 +1633,9 @@ s32 Pickup_Contact(Object *obj, Object *other) {
                 __builtin_strcpy(gMessageText, "+200 Health");
             }
             obj->vars.pickup.lifetime = 0;
-            Audio_PlaySfxAt(0x5C, 0, 4000.0f, other->worldPos, 0);
+            Audio_PlaySfxAt(SFX0_UNK_92, 0, 4000.0f, other->worldPos, 0);
             break;
-        case 0x56:
+        case MSLOT_HEALTH_300:
             gMessageColor[0] = 0x30;
             gMessageColor[1] = 0xFF;
             gMessageColor[2] = 0x30;
@@ -1648,9 +1648,9 @@ s32 Pickup_Contact(Object *obj, Object *other) {
                 __builtin_strcpy(gMessageText, "+300 Health");
             }
             obj->vars.pickup.lifetime = 0;
-            Audio_PlaySfxAt(guRandom() % 2 + 0x88, 1, 4000.0f, other->worldPos, 0);
+            Audio_PlaySfxAt(guRandom() % 2 + SFX1_UNK_136, 1, 4000.0f, other->worldPos, 0);
             break;
-        case 0x54:
+        case MSLOT_HEALTH_450:
             gMessageColor[0] = 0x30;
             gMessageColor[1] = 0xFF;
             gMessageColor[2] = 0x30;
@@ -1663,9 +1663,9 @@ s32 Pickup_Contact(Object *obj, Object *other) {
                 __builtin_strcpy(gMessageText, "+450 Health");
             }
             obj->vars.pickup.lifetime = 0;
-            Audio_PlaySfxAt(0x8A, 1, 4000.0f, other->worldPos, 0);
+            Audio_PlaySfxAt(SFX1_UNK_138, 1, 4000.0f, other->worldPos, 0);
             break;
-        case 0x58:
+        case MSLOT_SILVER_KEY:
             __builtin_strcpy(gMessageText, "Silver Key");
             gMessageColor[0] = 0x80;
             gMessageColor[1] = 0x80;
@@ -1673,10 +1673,10 @@ s32 Pickup_Contact(Object *obj, Object *other) {
             gMessageTimer = 45;
             obj->vars.pickup.lifetime = 0;
             gItems[obj->vars.pickup.amount].count = -1;
-            Audio_PlaySfxAt(0x5E, 0, 4000.0f, other->worldPos, 0);
+            Audio_PlaySfxAt(SFX0_UNK_94, 0, 4000.0f, other->worldPos, 0);
             Dialog_LoadByName("DLKEY");
             return 0;
-        case 0x59:
+        case MSLOT_EARTH_POTION:
             __builtin_strcpy(gMessageText, "Earth Potion");
             gMessageColor[0] = 0x80;
             gMessageColor[1] = 0x80;
@@ -1684,9 +1684,9 @@ s32 Pickup_Contact(Object *obj, Object *other) {
             obj->vars.pickup.lifetime = 0;
             gMessageTimer = 45;
             gItems[59].count++;
-            Audio_PlaySfxAt(0x5E, 0, 4000.0f, other->worldPos, 0);
+            Audio_PlaySfxAt(SFX0_UNK_94, 0, 4000.0f, other->worldPos, 0);
             break;
-        case 0x5A:
+        case MSLOT_FIRE_POTION:
             __builtin_strcpy(gMessageText, "Fire Potion");
             gMessageColor[0] = 0x80;
             gMessageColor[1] = 0x80;
@@ -1694,9 +1694,9 @@ s32 Pickup_Contact(Object *obj, Object *other) {
             obj->vars.pickup.lifetime = 0;
             gMessageTimer = 45;
             gItems[60].count++;
-            Audio_PlaySfxAt(0x5E, 0, 4000.0f, other->worldPos, 0);
+            Audio_PlaySfxAt(SFX0_UNK_94, 0, 4000.0f, other->worldPos, 0);
             break;
-        case 0x5B:
+        case MSLOT_LIGHTNING_POTION:
             __builtin_strcpy(gMessageText, "Lightning Potion");
             gMessageColor[0] = 0x80;
             gMessageColor[1] = 0x80;
@@ -1704,9 +1704,9 @@ s32 Pickup_Contact(Object *obj, Object *other) {
             obj->vars.pickup.lifetime = 0;
             gMessageTimer = 45;
             gItems[61].count++;
-            Audio_PlaySfxAt(0x5E, 0, 4000.0f, other->worldPos, 0);
+            Audio_PlaySfxAt(SFX0_UNK_94, 0, 4000.0f, other->worldPos, 0);
             break;
-        case 0x5C:
+        case MSLOT_ICE_POTION:
             __builtin_strcpy(gMessageText, "Ice Potion");
             gMessageColor[0] = 0x80;
             gMessageColor[1] = 0x80;
@@ -1714,7 +1714,7 @@ s32 Pickup_Contact(Object *obj, Object *other) {
             obj->vars.pickup.lifetime = 0;
             gMessageTimer = 45;
             gItems[62].count++;
-            Audio_PlaySfxAt(0x5E, 0, 4000.0f, other->worldPos, 0);
+            Audio_PlaySfxAt(SFX0_UNK_94, 0, 4000.0f, other->worldPos, 0);
             break;
     }
     return 0;
@@ -1842,10 +1842,10 @@ void Obj_SpawnDebris(Object *src, s32 model, s32 anim) {
     obj->scale[2] = 256.0f;
     obj->vars.damageModel.hitPending = 0;
     obj->vars.damageModel.animDone = 1;
-    obj->type = 0x45;
+    obj->type = OBJ_TYPE_UNK_69;
     obj->update = Debris_Update;
-    ModelActor_SetAnim(obj, anim, 0x100);
-    Audio_PlaySfxAt(0x7A, 0, 9000.0f, obj->worldPos, 0);
+    ModelActor_SetAnim(obj, anim, 256);
+    Audio_PlaySfxAt(SFX0_UNK_122, 0, 9000.0f, obj->worldPos, 0);
 }
 
 /* Once the animation has ended: fades out by 6 per frame, then destroys the object. */
@@ -1948,15 +1948,15 @@ void Actor_Wander(Object *obj, s32 walkAnim, s32 standAnim, s32 homeX, s32 homeZ
             }
             if (Obj_InSectorKind(obj, 4)) {
                 Obj_RestorePosKeepY(obj);
-                ModelActor_SetAnim(obj, standAnim, 0xA0);
+                ModelActor_SetAnim(obj, standAnim, 160);
             }
         }
     } else {
         if (RandRange(1, 6) >= 4) {
-            ModelActor_SetAnim(obj, walkAnim, 0xA0);
+            ModelActor_SetAnim(obj, walkAnim, 160);
             timer = RandRange(10, 90);
         } else {
-            ModelActor_SetAnim(obj, standAnim, 0xA0);
+            ModelActor_SetAnim(obj, standAnim, 160);
             turn = 0;
             timer = RandRange(10, 80);
         }
@@ -1971,7 +1971,7 @@ void Actor_Wander(Object *obj, s32 walkAnim, s32 standAnim, s32 homeX, s32 homeZ
         if (gWallObject != NULL) {
             obj->vars.wander.timers &= 0xFFFF0000;
         }
-        if (obj->type == 0x18 || obj->type == 0x19 || obj->type == 0xF || obj->type == 0x15) {
+        if (obj->type == OBJ_TYPE_WARRIOR || obj->type == OBJ_TYPE_THIEF || obj->type == OBJ_TYPE_WOLF || obj->type == OBJ_TYPE_MINOTAUR) {
             Actor_FloorHazard(obj);
         }
         Obj_BumpActors(obj, 100, 100, 100, 100, 0);
@@ -1991,15 +1991,15 @@ void Actor_Grabbed(Object *obj, Object *holder) {
     obj->collision = 0;
     holder->vars.player.heldActor = obj;
     switch (obj->type) {
-        case 0x18:
+        case OBJ_TYPE_WARRIOR:
             obj->draw = Warrior_DrawHeld;
-            ModelActor_SetAnim(obj, obj->vars.actor.animBase + 0xD5, 0x180);
+            ModelActor_SetAnim(obj, obj->vars.actor.animBase + 213, 384);
             return;
-        case 0x19:
-            ModelActor_SetAnim(obj, 0x115, 0x180);
+        case OBJ_TYPE_THIEF:
+            ModelActor_SetAnim(obj, ANIM_UNK_277, 384);
             break;
-        case 0x1B:
-            ModelActor_SetAnim(obj, 0x12F, 0x100);
+        case OBJ_TYPE_SATYR:
+            ModelActor_SetAnim(obj, ANIM_SATYR_KNOCKED_BACK, 256);
             break;
     }
     obj->draw = ModelActor_DrawAttached;
@@ -2016,17 +2016,17 @@ void Actor_HeldUpdate(Object *obj) {
             obj->collision = 0;
             obj->vars.actor.hold.w = 0;
             switch (obj->type) {
-                case 0x15:
+                case OBJ_TYPE_MINOTAUR:
                     Actor_PlaceInFront(gPlayer, obj);
                     obj->update = Minotaur_Update;
                     break;
-                case 0x18:
+                case OBJ_TYPE_WARRIOR:
                     obj->draw = Warrior_Draw;
                     /* fallthrough */
-                case 0x19:
+                case OBJ_TYPE_THIEF:
                     obj->vars.actor.hold.w = 7;
                     break;
-                case 0x1E: {
+                case OBJ_TYPE_DUMMY: {
                     s32 diff;
                     s32 side;
 
@@ -2061,12 +2061,12 @@ void Actor_HeldUpdate(Object *obj) {
             obj->vars.actor.hold.w = 0;
             Actor_PlaceInFront(gPlayer, obj);
             switch (obj->type) {
-                case 0x15:
+                case OBJ_TYPE_MINOTAUR:
                     obj->update = Minotaur_Update;
                     break;
-                case 0x18:
+                case OBJ_TYPE_WARRIOR:
                     obj->draw = Warrior_Draw;
-                    if (obj->vid == 0x16) {
+                    if (obj->vid == MSLOT_ARES) {
                         if (obj->vars.warrior.phase.ares == 1) {
                             obj->update = Ares_SummonWaves;
                         } else if (obj->vars.warrior.phase.ares == 2) {
@@ -2078,10 +2078,10 @@ void Actor_HeldUpdate(Object *obj) {
                         obj->update = Warrior_Update;
                     }
                     break;
-                case 0x19:
+                case OBJ_TYPE_THIEF:
                     obj->update = Thief_Update;
                     break;
-                case 0x1E:
+                case OBJ_TYPE_DUMMY:
                     obj->draw = (void *)Obj_DrawModelProp;
                     obj->collision = 1;
                     obj->update = Obj_NoOp;
@@ -2094,14 +2094,14 @@ void Actor_HeldUpdate(Object *obj) {
             obj->vars.actor.hold.w = 0;
             Actor_PlaceInFront(gPlayer, obj);
             switch (obj->type) {
-                case 0x18:
+                case OBJ_TYPE_WARRIOR:
                     obj->vars.actor.downTimer = 1;
                     obj->vars.warrior.damageTaken = -2;
                     obj->vars.actor.throwHeading = gPlayer->rotY;
                     obj->vars.warrior.flag.skipDaze = 1;
                     Warrior_KnockedDown(obj);
                     break;
-                case 0x19:
+                case OBJ_TYPE_THIEF:
                     obj->vars.actor.downTimer = 1;
                     obj->vars.thief.damageTaken = -2;
                     obj->vars.actor.throwHeading = gPlayer->rotY;
@@ -2127,19 +2127,19 @@ void Actor_HeldHit(Object *holder) {
         Actor_Release(holder);
     }
     switch (held->type) {
-        case 0x15:
-            ModelActor_RestartAnim(held, 0x9C, 0x100);
+        case OBJ_TYPE_MINOTAUR:
+            ModelActor_RestartAnim(held, ANIM_MINOTAUR_HURT1, 256);
             break;
-        case 0x18:
+        case OBJ_TYPE_WARRIOR:
             if (!released) {
-                ModelActor_RestartAnim(held, held->vars.actor.animBase + 0xD6, 0x100);
-                Audio_PlaySfxAt(guRandom() % 2 + 0x72, 0, 4000.0f, held->worldPos, 0);
+                ModelActor_RestartAnim(held, held->vars.actor.animBase + 214, 256);
+                Audio_PlaySfxAt(guRandom() % 2 + SFX0_UNK_114, 0, 4000.0f, held->worldPos, 0);
             }
             break;
-        case 0x19:
+        case OBJ_TYPE_THIEF:
             if (!released) {
-                ModelActor_RestartAnim(held, 0x116, 0x100);
-                Audio_PlaySfxAt(guRandom() % 2 + 0x72, 0, 4000.0f, held->worldPos, 0);
+                ModelActor_RestartAnim(held, ANIM_UNK_278, 256);
+                Audio_PlaySfxAt(guRandom() % 2 + SFX0_UNK_114, 0, 4000.0f, held->worldPos, 0);
             }
             break;
         default:
@@ -2178,7 +2178,7 @@ void Actor_PlaceInFront(Object *holder, Object *held) {
     Obj_MoveAndLand(held, 0);
     held->floorY = gFloorY;
     held->worldPos[1] = gFloorY;
-    if (held->type == 0x18 || held->type == 0x19 || held->type == 0xF || held->type == 0x15) {
+    if (held->type == OBJ_TYPE_WARRIOR || held->type == OBJ_TYPE_THIEF || held->type == OBJ_TYPE_WOLF || held->type == OBJ_TYPE_MINOTAUR) {
         Actor_FloorHazard(held);
     }
 }
@@ -2338,25 +2338,25 @@ s32 Solid_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
     return result;
 }
 
-/* Plays the sound of a hit with weapon/effect kind `kind` at the object (default 0x43). */
+/* Plays the sound of a hit with weapon/effect kind `kind` at the object (default SFX0_UNK_67). */
 void Actor_PlayFootstep(Object *obj, s32 kind) {
-    s32 sfx = 0x43;
+    s32 sfx = SFX0_UNK_67;
 
     switch (kind) {
-        case 0x3D:
+        case SFX0_UNK_61:
             break;
-        case 0x4D:
-            sfx = 0x80;
+        case SFX0_UNK_77:
+            sfx = SFX0_UNK_128;
             break;
-        case 0x41:
-        case 0x47:
-            sfx = 0x44;
+        case SFX0_UNK_65:
+        case SFX0_UNK_71:
+            sfx = SFX0_UNK_68;
             break;
-        case 0x4B:
-            sfx = 0x45;
+        case SFX0_UNK_75:
+            sfx = SFX0_UNK_69;
             break;
-        case 0x8B:
-            sfx = 0x46;
+        case SFX0_UNK_139:
+            sfx = SFX0_UNK_70;
             break;
     }
     Audio_PlaySfxAt(sfx, 0, 5000.0f, obj->worldPos, 0);
@@ -2423,49 +2423,49 @@ void Actor_SpellHitUpdate(Object *obj) {
     }
     if (obj->vars.actor.spellStun == 0) {
         switch (obj->type) {
-            case 0x15:
-                Minotaur_Collide(obj, NULL, NULL, 0, obj->vars.actor.pendingDamage, 0x23, 0, 1);
+            case OBJ_TYPE_MINOTAUR:
+                Minotaur_Collide(obj, NULL, NULL, 0, obj->vars.actor.pendingDamage, 35, 0, 1);
                 if (obj->update == Actor_SpellHitUpdate) {
                     obj->update = Minotaur_Update;
                 }
                 break;
-            case 0x16:
+            case OBJ_TYPE_CYCLOPS:
                 if (gDialogVars.cyclopsState != 2) {
                     obj->update = Cyclops_Update;
                 } else {
-                    Cyclops_Collide(obj, NULL, NULL, 0, obj->vars.actor.pendingDamage, 0x23, 0, 1, 1);
+                    Cyclops_Collide(obj, NULL, NULL, 0, obj->vars.actor.pendingDamage, 35, 0, 1, 1);
                     if (obj->update == Actor_SpellHitUpdate) {
                         obj->update = Cyclops_Update;
                     }
                 }
                 break;
-            case 0x19:
-                Thief_Contact(obj, NULL, NULL, 0, obj->vars.actor.pendingDamage, 0x23, 0, 1, 1);
+            case OBJ_TYPE_THIEF:
+                Thief_Contact(obj, NULL, NULL, 0, obj->vars.actor.pendingDamage, 35, 0, 1, 1);
                 if (obj->update == Actor_SpellHitUpdate) {
                     obj->update = Thief_Update;
                 }
                 break;
-            case 0xF:
+            case OBJ_TYPE_WOLF:
                 obj->vars.wolf.extraKnockbacks = 6;
-                Wolf_Contact(obj, NULL, NULL, 0, obj->vars.actor.pendingDamage, 0x23, 0, 1);
+                Wolf_Contact(obj, NULL, NULL, 0, obj->vars.actor.pendingDamage, 35, 0, 1);
                 if (obj->update == Actor_SpellHitUpdate) {
                     obj->update = Wolf_Update;
                 }
                 break;
-            case 0x1B:
-                Satyr_Collide(obj, NULL, NULL, 0, obj->vars.actor.pendingDamage, 0x23, 0, 1, 1);
+            case OBJ_TYPE_SATYR:
+                Satyr_Collide(obj, NULL, NULL, 0, obj->vars.actor.pendingDamage, 35, 0, 1, 1);
                 if (obj->update == Actor_SpellHitUpdate) {
                     obj->update = Satyr_Update;
                 }
                 break;
-            case 0x10:
-                Witch_Contact(obj, NULL, NULL, 0, obj->vars.actor.pendingDamage, 0x23, 0, 1);
+            case OBJ_TYPE_WITCH:
+                Witch_Contact(obj, NULL, NULL, 0, obj->vars.actor.pendingDamage, 35, 0, 1);
                 if (obj->update == Actor_SpellHitUpdate) {
                     obj->update = Witch_Update;
                 }
                 break;
-            case 0x11:
-                Harpy_Contact(obj, NULL, NULL, 0, obj->vars.actor.pendingDamage, 0x23, 0, 1);
+            case OBJ_TYPE_HARPY:
+                Harpy_Contact(obj, NULL, NULL, 0, obj->vars.actor.pendingDamage, 35, 0, 1);
                 if (obj->update == Actor_SpellHitUpdate) {
                     obj->update = Harpy_Update;
                 }
@@ -2489,7 +2489,7 @@ void Breakable_SpellHitUpdate(Object *obj) {
     if (obj->vars.breakable.spellStun == 0) {
         obj->unk_28 = 0;
         obj->vars.breakable.actorHealth = 0;
-        Spawner_Contact(obj, NULL, obj->vars.breakable.pendingDamage, 0x23, 1);
+        Spawner_Contact(obj, NULL, obj->vars.breakable.pendingDamage, 35, 1);
         if (obj->vars.breakable.actorType != 0) {
             obj->update = Spawner_Update;
         }
@@ -2507,8 +2507,8 @@ void Throwable_Update(Object *obj) {
         if (obj->health <= 0 && piece->update == Obj_NoOp) {
             obj->update = obj->draw = piece->update;
             obj->collision = 0;
-            Audio_PlaySfxAt(0x7B, 0, 6000.0f, obj->worldPos, 0);
-            ModelActor_RestartAnim(piece, 6, 0x180);
+            Audio_PlaySfxAt(SFX0_UNK_123, 0, 6000.0f, obj->worldPos, 0);
+            ModelActor_RestartAnim(piece, ANIM_UNK_6, 384);
             piece->draw = ModelActor_Draw;
             piece->alpha = 0xFF;
             piece->update = BreakAnim_Update;

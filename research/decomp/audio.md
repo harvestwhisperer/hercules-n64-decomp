@@ -53,8 +53,8 @@ Evidence:
 - **Sound emitters**: `SoundEmitter_Create` creates a game object (type 0x5B, `Obj_Create`) with
   per-frame `SoundEmitter_Update` and removal `SoundEmitter_Remove`; level/mojo/npc code creates them
   (`Mojo_LoadLevel` 4×, `GrypLair_InitScripts` 6×). Volume and reverb fall off linearly from 500 units
-  to `range`, pan from `sins` of the angle between the view angle `D_800BD350[2]` and the
-  direction (`atan2s`) to `D_800BD36C`'s position.
+  to `range`, pan from `sins` of the angle between the view angle `gSfxListenerAngles[2]` and the
+  direction (`atan2s`) to `gSfxListener`'s position.
 - **Volume fades**: music volume `gMusicVolume` / ceiling `gMusicVolumeMax` / step `gMusicFadeStep`;
   effects `gSfxVolume` / `gSfxVolumeMax` / `gSfxFadeStep`. Per-frame updaters are called by
   `Game_Update`; `prenmi_proc` calls `Audio_MuteSfxNow` and `Audio_StopSongNow` (mute/stop at once,
@@ -145,7 +145,7 @@ Evidence:
   `Unk_80024A0C` (game scheduler task = `OSScTask` without timing fields, 0x58).
 - `gSched` (game scheduler, `tu_19450` bss) is not `OSSched`: `scGetAudioTaskQ` returns `sc + 4`,
   `scAddClient` links at `+0x668`; declared as `u8 []` for now.
-- `D_800BD36C` is a pointer to a game object (`Unk_8001813C`, position at 0xFC); `D_800BD350`
+- `gSfxListener` is a pointer to a game object (`Unk_8001813C`, position at 0xFC); `gSfxListenerAngles`
   points to something whose word `[2]` is an angle (`sins` units).
 
 ## Toolchain / matching notes

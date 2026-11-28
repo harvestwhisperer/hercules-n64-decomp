@@ -11,7 +11,7 @@ Evidence:
 - Strings (`.rodata` 0x80000FE0..): `"last object used.\n"` (debug print via `DebugPrintf`),
   `"find_hole:no more OBJECTS\n"`, `"find_hole_after:no more OBJECTS\n"` (via `fatal_error`).
 - `.bss` (all only referenced here): `sObjPool` (0x1DC88) + `sObjPool+0x1DC88` (0x198) = 0x1DE20 =
-  300 × 0x198: the pool. `D_800CDBD0` and `D_800EB9F8` (4 bytes each) sit just before/after it;
+  300 × 0x198: the pool. `sObjAltFirst` and `sObjAltEnd` (4 bytes each) sit just before/after it;
   nothing ever writes them, so they stay NULL.
 - `.data` (0x800A8890..0x800A88A3, five words):
   | label | init | use |
@@ -35,8 +35,8 @@ Evidence:
 | function | what | callers | status | proposed name |
 |---|---|---|---|---|
 | Obj_NoOp | empty callback; default +0x16C/+0x170 | stored by ~50 functions in 20 TUs, Obj_Create, Obj_Free | matching | obj_null_func (tentative) |
-| Obj_First | range start: `gObjPoolStart`, or `D_800CDBD0` (NULL) for -1 | tu_6BA50, tu_304C0, tu_72FD0, tu_66C50, geometry (all pass 0) | matching | obj_first (tentative) |
-| Obj_End | range end: `gObjPoolEnd`, or `D_800EB9F8` (NULL) for -1 | same 5 | matching | obj_end (tentative) |
+| Obj_First | range start: `gObjPoolStart`, or `sObjAltFirst` (NULL) for -1 | tu_6BA50, tu_304C0, tu_72FD0, tu_66C50, geometry (all pass 0) | matching | obj_first (tentative) |
+| Obj_End | range end: `gObjPoolEnd`, or `sObjAltEnd` (NULL) for -1 | same 5 | matching | obj_end (tentative) |
 | Obj_ResetPool | clears type of every slot up to the mark, count = 0, mark = start | tu_19450 Game_Reset | matching | obj_reset_pool (tentative) |
 | find_hole | first free slot; past the mark raises it (capped at `sObjPoolLast`, prints "last object used."); fatal if mark ≥ limit; count++ | Obj_Create | matching | (named already) |
 | find_hole_after | the same, starting at the given slot, no debug print | none in code (unused) | matching | (named already) |
@@ -90,13 +90,13 @@ and is moved to an FPR; it writes the display list), probably the object shadow;
   `Unk_800CDBD8 *` in `tu_0A450.h`: it is tested with the same fields as pool objects.
 - `gShadowObjects` (owner blank/conflict): array of `Unk_800CDBD8 *`, `gShadowCount` entries;
   declared file-local `extern` in object.c for now; belongs in its owner's header.
-- `.bss` sizes/scope: `D_800CDBD0` size 0x4 static, `D_800EB9F8` size 0x4 static,
+- `.bss` sizes/scope: `sObjAltFirst` size 0x4 static, `sObjAltEnd` size 0x4 static,
   `sObjPool` size 0x1DE20 (whole pool; `sObjPool+0x1DC88` is slot 299, labelled only because `.data`
   points at it) static.
 - `.data` scope: `sObjPoolLimit`, `sObjPoolLast` static; `gObjCount`, `gObjPoolStart`, `gObjPoolEnd` global.
 - **`.data` cut** (already argued in `research/tu/review/batch_B.md`): this TU's `.data` is only
   0x800A8890..0x800A88A3 + 12 bytes padding; the next object starts at `0x800A88B0`
-  (`gsSPEndDisplayList`), followed by `D_800A88B8`, `D_800A8D48`, `D_800A8DD0` (owner column
+  (`gsSPEndDisplayList`), followed by `gTexGenTexture`, `D_800A8D48`, `D_800A8DD0` (owner column
   blank, used by tu_17620 code and tu_19450 data). Add `D_800A88B0` as tu_19450's `.data`
   start and set those labels' `tu` to `src/game/core/main`; then `tu_owner.py --apply &&
   sect_split.py`. Currently the generated `object.data.s` piece runs to 0x800A8E50.
@@ -144,7 +144,7 @@ Field uses were collected by compiling every game C file with the members of `Ob
 - Type changes made: `unk_190` → `Object *`, `unk_AC` → `s32 *`, `unk_17C` → `Gfx *`; casts
   removed in the users. `gWallObject` (tu_0A450.h) → `Object *`.
 - `.bss`: `sObjPool` is the whole 300-slot pool (size 0x1DE20; `sObjPool+0x1DC88` = slot 299, kept as a
-  label because `.data` points at it). `D_800CDBD0` / `D_800EB9F8` are never written (NULL).
+  label because `.data` points at it). `sObjAltFirst` / `sObjAltEnd` are never written (NULL).
 - Globals: `gPlayer` is the player object (the "player->vid" string), `gShadowCount` the
   `gShadowObjects` count ("Too many shadows. Max %d"), `gShadowObjects` is `Object *[50]` (0xC8).
 

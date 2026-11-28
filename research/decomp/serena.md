@@ -36,7 +36,7 @@ sequence (`Trigger_Update`, `iatan2`, `Player_Land`, rumble) appears in `Iolaus_
 
 Player object fields used here: `unk_40` action state (7 busy: stagger/shot/death, 9 → 7 when hit,
 10 hold pose), `unk_44` stick speed 0..82, `unk_48` ground state (0 ground, 1 jumping/falling,
--2 water, -3 coloured ground `D_800BDCE0`), `unk_54` locked-on target (`Object *`), `unk_68`
+-2 water, -3 coloured ground `gSurfaceObject`), `unk_54` locked-on target (`Object *`), `unk_68`
 damage accumulated toward a knock-down (300), `unk_70` knocked down, `unk_80` current sector,
 `unk_5C`/`unk_8C` scripted path and point, `unk_9C` falling flag, `unk_A8` previous animation,
 `unk_B4`/`unk_B8` health/max (1500), `unk_120` reach of the collision scan (50), `unk_178`
@@ -48,9 +48,9 @@ death, 0x6B stagger, 0x6C/0x6D knocked down (front/back), 0x6E/0x6F get up, 0x70
 0x72 jump.
 
 Data owned: `.rodata` `"DLHIND_SAVE"`, float pools, jump tables, the two walk paths
-`D_80006764` (1 point, area 0x14) / `D_80006770` (11 points, area 0x3D); `.data` `D_800B6B00`
+`sSerenaMnemlairPath` (1 point, area 0x14) / `sSerenaDemo3Path` (11 points, area 0x3D); `.data` `sSerenaStickLock`
 (stick lock flag), `gSerenaDialogs` (dialog per area), `gAimBoxes` (aim boxes: per object type
-from 0xF, two boxes (head, body) of 8 corners), `D_800B7808`/`D_800B780C` (footstep flags);
+from 0xF, two boxes (head, body) of 8 corners), `sSerenaStepAPlayed`/`sSerenaStepBPlayed` (footstep flags);
 `.bss` `gSerenaPath` (the scripted walk path, `WalkPath`).
 
 ## Object views (ObjectVars)
@@ -81,7 +81,7 @@ readables `vars.readable`, GENOBJ cameras `vars.genObjCamera`, floor surface `va
 | `Serena_Update` | main player update (see the code comment) | `unk_170`; tested by `Pause_Update`, `tu_0A450/Player_Slide`, `Player_GiveControl` | NON_MATCHING: register allocation / layout (0x1448 vs 0x1430) | `Serena_Update` (tentative) |
 | `Serena_UpdateSector` | sector change: camera-path sectors (kind 1: walk path / fixed camera), kind 3 sets `gSectorWeather`, `Camera_SetSectorPreset`; leaving all sectors restores the follow camera. String `"Camera index: %d referes to invalid path.\n"` | `Serena_Update` | matching | `Serena_UpdateSector` (tentative) |
 | `Serena_Actions` | actions: bow (aim/shoot), first-person shot with damage per target type, Z lock-on (`Obj_FindNearest` nearest, `LockOn_Next` next, held 1 s releases), movement animation | `Serena_Update` | NON_MATCHING: layout; `Thief_Contact` arity (below) | `Serena_Actions` (tentative) |
-| `Serena_ScanContacts` | collision scan over the object pool: enemy contact handlers, hurt sound + `Serena_TakeHit`, interaction target icon (`unk_34`: 0x10 townsperson, 0x12 type 0x39, 0x15 readable 3/0x48 → `D_801460CC`) | `Serena_Update` | NON_MATCHING: registers; `Thief_Contact` arity | `Serena_ScanContacts` (tentative) |
+| `Serena_ScanContacts` | collision scan over the object pool: enemy contact handlers, hurt sound + `Serena_TakeHit`, interaction target icon (`unk_34`: 0x10 townsperson, 0x12 type 0x39, 0x15 readable 3/0x48 → `gReadableObject`) | `Serena_Update` | NON_MATCHING: registers; `Thief_Contact` arity | `Serena_ScanContacts` (tentative) |
 | `Serena_TakeHit` | hit taken: stagger 0x6B and accumulate damage; at 300 knocked down (0x6C front / 0x6D, `Obj_SideOf`) | `Serena_ScanContacts`, `tu_56610/Arrow_Update`, `tu_0A450/Obj_HitPlayerInRange`, `tu_7A8B0/ParticleGen_UpdateShots` | NON_MATCHING: return value register (30 insns) | `Serena_TakeHit` (tentative) |
 | `Serena_LockedUpdate` | update with the controls locked: idle animation, stay on the floor | `tu_0A450/Player_TakeControl` (as `unk_170`) | matching | — |
 | `Serena_WalkPath` | walk the scripted path (speed 0x616, run anim 0x61); at the end hand control back (one point early in a demo, then `gDemoEnded = 1`) | `unk_170` from `Serena_UpdateSector`, `Serena_InitPath`; `tu_0A450/Area_Enter`, `Player_WarpTo`, `Player_GiveControl`, `Warp_Update` | NON_MATCHING: float regs, call-arg order (11 insns) | `Serena_WalkPath` (tentative) |
@@ -119,7 +119,7 @@ Totals: 20 functions, 10 matching, 10 NON_MATCHING (readable C for all).
 | `gSerenaDialogs` | `gSerenaDialogs` | tentative | per-area `DLHIND_*` names (as `gChironDialogs`) |
 | `gAimBoxes` | `gAimBoxes` | tentative | read only by `Player_FindAimTarget` |
 | `gSerenaPath` | `gSerenaPath` | tentative | walked by `Serena_WalkPath` |
-| `D_80006764` / `D_80006770` | `sSerenaPath14` / `sSerenaPath3D` | tentative | path points of areas 0x14 / 0x3D |
+| `sSerenaMnemlairPath` / `sSerenaDemo3Path` | `sSerenaPath14` / `sSerenaPath3D` | tentative | path points of areas 0x14 / 0x3D |
 
 Side observation (not this TU): `tu_6BA50` (types 1–2, model 0x49B with `!Weapon`/`!Sheath`,
 `h*` textures) is Hercules and `tu_66C50` (types 3–4, model 0x5AC with a staff, `io*` textures)
@@ -138,13 +138,13 @@ is Iolaus.
   cast. Proposed: `extern AimTarget gAimTarget;` (main.c's `gAimTarget = 0` becomes
   `gAimTarget.obj = NULL`); `gAimTarget+0x8` is its `box` field.
 - `gSerenaPath`: `WalkPath` (0x70; `.bss` size). Area 0x3D's path has 11 points, so
-  `Serena_InitPath` writes 0x18 bytes past it, over `gPauseSavedFov`, `D_80152564`, `D_80152568`,
+  `Serena_InitPath` writes 0x18 bytes past it, over `gPauseSavedFov`, `sPauseDrawBlack`, `sPauseFadeStep`,
   `D_8015256C`, `gInventoryPage`, `0x80152574` (pause `.bss`): either a real overflow (harmless,
   the path is set up before any pause) or the boundary between this TU's and pause's `.bss` is
   later than 0x80152560 (pause's `.bss` is still a generated piece). Unresolved.
 - `gSerenaDialogs` size 0x100 (`char *[64]`); `gAimBoxes` `f32[][2][8][3]` (labels `D_800B6C08`,
-  `D_800B6C0C` are inside it); `D_80006764` `Vec3f[1]`, `D_80006770` `Vec3f[11]` (labels
-  `D_80006770+0xC`..`D_80006770+0x78` are inside it and no longer emitted).
+  `D_800B6C0C` are inside it); `sSerenaMnemlairPath` `Vec3f[1]`, `sSerenaDemo3Path` `Vec3f[11]` (labels
+  `sSerenaDemo3Path+0xC`..`sSerenaDemo3Path+0x78` are inside it and no longer emitted).
 - `gDialogCamTargets+0x2C` is `gDialogCamTargets[11]` (dialog camera target of this character) and `gModelSlotObj+0x14` is
   `gModelSlotObj[5]`; both written as array elements here.
 - `Object`: split pads `unk_A8` (previous animation), `unk_120` (f32, scan reach), `unk_178`
@@ -208,6 +208,6 @@ target, s32)` fires the arrow).
 
 `gSerenaPath` really is 0x70 bytes: pause's first `.bss` label `gPauseSavedFov` (0x80152560) is
 referenced by pause itself, so the cut is right and the 11-point path of area 0x3D writes 0x18
-bytes into pause's `.bss` (`gPauseSavedFov`, `D_80152564`, `D_80152568`, `D_8015256C`,
+bytes into pause's `.bss` (`gPauseSavedFov`, `sPauseDrawBlack`, `sPauseFadeStep`, `D_8015256C`,
 `gInventoryPage[0..1]`; the same distance in every version). `gSerenaPath+0x4..gSerenaPath+0x64` are its
 points (atlas notes). `Serena_LockedUpdate` is the locked-controls update set by `tu_0A450`.

@@ -36,21 +36,14 @@
 /* Iolaus (model slots 3 and 4): the player character of player types 3 and 4 and his idle form
  * when another character is played. */
 
-/* Resource IDs: the PAL archive numbers them differently. */
-#if defined(VERSION_PAL)
-#define RES(us, pal) (pal)
-#else
-#define RES(us, pal) (us)
-#endif
-
 /* Owned by other objects */
-extern Object *D_801460CC;          /* readable object in front of the player */
-extern Object *D_800BDA28;          /* wall object touched this frame */
+extern Object *gReadableObject;          /* readable object in front of the player */
+extern Object *gIolausWallObject;          /* wall object touched this frame */
 extern char gDialogNameBuf[];           /* dialog name buffer */
 extern u16 gZPressFrame;
 extern u16 gZPrevPressFrame;
-extern s32 D_800BC9E4;
-extern Object *D_800BDA10;
+extern s32 gStickIdleFrames;
+extern Object *gScrollWallObject;
 extern Object *gLastFloorObject;
 extern s32 gZLatch;
 extern s32 gZHeldFrames;              /* frames Z has been held */
@@ -59,19 +52,19 @@ extern s32 gBHeldFrames;              /* frames B has been held */
 extern s32 gDemoEnded;
 extern s32 gSectorWeather;
 extern s32 gIolausStaffMtx;              /* matrix of exported model node 28: the trails' anchor */
-extern s32 D_80146068;
-extern s32 D_801460D8;
-extern s32 D_80146104;
+extern s32 gClimbAnimSpeed;
+extern s32 gLiftAnim;
+extern s32 gLiftAnimTimer;
 extern s32 gStickAngle;              /* stick angle */
 extern s32 gStickWorldAngle;              /* stick angle in the world */
-extern s32 D_801460F8;
+extern s32 gClimbStepDone;
 extern s32 gJumpRequest;              /* jump requested */
-extern s32 D_801460FC;
+extern s32 gBPressed;
 
 /* This object's .data and .bss */
 extern char *gIolausDialogs[];          /* dialog of the idle form's trigger, per area */
-extern s32 D_800B69C4;              /* footsteps: first step played */
-extern s32 D_800B69C8;              /* footsteps: second step played */
+extern s32 sIolausStepAPlayed;              /* footsteps: first step played */
+extern s32 sIolausStepBPlayed;              /* footsteps: second step played */
 extern WalkPath gIolausPaths[3];  /* scripted walk paths; area 0x3C's 14 points run past path 0 */
 
 /* Destroys the three objects attached to `obj` (trailBase, trailTip, trailFull). */
@@ -102,62 +95,62 @@ void Iolaus_Destroy(Object *obj) {
  * shared by both forms. */
 void Iolaus_LoadPlayer(s32 type) {
     SetAllocTag(7);
-    Resource_LoadSka(0x74, RES(0x4F3, 0x4D5), 0);
-    Resource_LoadSka(0x75, RES(0x4F4, 0x4D6), 0);
-    Resource_LoadSka(0x76, RES(0x4F6, 0x4D8), 0);
-    Resource_LoadSka(0x77, RES(0x4F5, 0x4D7), 0);
-    Resource_LoadSka(0x78, RES(0x4FB, 0x4DD), 0);
-    Resource_LoadSka(0x79, RES(0x505, 0x4E7), 0);
-    Resource_LoadSka(0x7A, RES(0x506, 0x4E8), 0);
-    Resource_LoadSka(0x7B, RES(0x508, 0x4EA), 0);
-    Resource_LoadSka(0x7C, RES(0x5AE, 0x58F), 0);
-    Resource_LoadSka(0x7D, RES(0x5B3, 0x594), 0);
-    Resource_LoadSka(0x7F, RES(0x4F1, 0x4D3), 0);
-    Resource_LoadSka(0x80, RES(0x4F2, 0x4D4), 0);
-    Resource_LoadSka(0x81, RES(0x4F0, 0x4D2), 0);
-    Resource_LoadSka(0x82, RES(0x507, 0x4E9), 0);
-    Resource_LoadSka(0x83, RES(0x4FC, 0x4DE), 0);
-    Resource_LoadSka(0x84, RES(0x4FD, 0x4DF), 0);
-    Resource_LoadSka(0x85, RES(0x4FE, 0x4E0), 0);
-    Resource_LoadSka(0x86, RES(0x4FF, 0x4E1), 0);
-    Resource_LoadSka(0x87, RES(0x500, 0x4E2), 0);
-    Resource_LoadSka(0x88, RES(0x502, 0x4E4), 0);
-    Resource_LoadSka(0x89, RES(0x503, 0x4E5), 0);
-    Resource_LoadSka(0x8A, RES(0x501, 0x4E3), 0);
-    Resource_LoadSka(0x8D, RES(0x4E6, 0x4C8), 0);
-    Resource_LoadSka(0x91, RES(0x4E8, 0x4CA), 0);
-    Resource_LoadSka(0x8E, RES(0x4E7, 0x4C9), 0);
-    Resource_LoadSka(0x8F, RES(0x4E9, 0x4CB), 0);
-    Resource_LoadSka(0x90, RES(0x4EA, 0x4CC), 0);
-    Resource_LoadSka(0x8B, RES(0x5B0, 0x591), 0);
-    Resource_LoadSka(0x8C, RES(0x5B2, 0x593), 0);
-    Resource_LoadSka(0x93, RES(0x5AD, 0x58E), 0);
+    Resource_LoadSka(ANIM_IOLAUS_DEATH, SKA_UNK_1267, 0);
+    Resource_LoadSka(ANIM_IOLAUS_FALL, SKA_UNK_1268, 0);
+    Resource_LoadSka(ANIM_IOLAUS_KNOCKDOWN_1, SKA_UNK_1270, 0);
+    Resource_LoadSka(ANIM_IOLAUS_KNOCKDOWN_2, SKA_UNK_1269, 0);
+    Resource_LoadSka(ANIM_IOLAUS_STAGGER, SKA_UNK_1275, 0);
+    Resource_LoadSka(ANIM_IOLAUS_JOG, SKA_UNK_1285, 0);
+    Resource_LoadSka(ANIM_IOLAUS_JUMP, SKA_UNK_1286, 0);
+    Resource_LoadSka(ANIM_IOLAUS_LAND, SKA_UNK_1288, 0);
+    Resource_LoadSka(ANIM_IOLAUS_RUN, SKA_UNK_1454, 0);
+    Resource_LoadSka(ANIM_IOLAUS_WALK, SKA_UNK_1459, 0);
+    Resource_LoadSka(ANIM_IOLAUS_VINE_HOLD, SKA_UNK_1265, 0);
+    Resource_LoadSka(ANIM_IOLAUS_VINE_UP, SKA_UNK_1266, 0);
+    Resource_LoadSka(ANIM_IOLAUS_VINE_DOWN, SKA_UNK_1264, 0);
+    Resource_LoadSka(ANIM_IOLAUS_VINE_OVER, SKA_UNK_1287, 0);
+    Resource_LoadSka(ANIM_IOLAUS_GETUP_1, SKA_UNK_1276, 0);
+    Resource_LoadSka(ANIM_IOLAUS_GETUP_2, SKA_UNK_1277, 0);
+    Resource_LoadSka(ANIM_IOLAUS_COMBO_1, SKA_UNK_1278, 0);
+    Resource_LoadSka(ANIM_IOLAUS_COMBO_2, SKA_UNK_1279, 0);
+    Resource_LoadSka(ANIM_IOLAUS_COMBO_3, SKA_UNK_1280, 0);
+    Resource_LoadSka(ANIM_IOLAUS_COMBO_4, SKA_UNK_1282, 0);
+    Resource_LoadSka(ANIM_IOLAUS_SPIN_ATTACK, SKA_UNK_1283, 0);
+    Resource_LoadSka(ANIM_IOLAUS_JUMP_ATTACK, SKA_UNK_1281, 0);
+    Resource_LoadSka(ANIM_IOLAUS_GUARD_START, SKA_UNK_1254, 0);
+    Resource_LoadSka(ANIM_IOLAUS_GUARD, SKA_UNK_1256, 0);
+    Resource_LoadSka(ANIM_IOLAUS_DODGE_BACK, SKA_UNK_1255, 0);
+    Resource_LoadSka(ANIM_IOLAUS_DODGE_SIDE_1, SKA_UNK_1257, 0);
+    Resource_LoadSka(ANIM_IOLAUS_DODGE_SIDE_2, SKA_UNK_1258, 0);
+    Resource_LoadSka(ANIM_IOLAUS_SWIM, SKA_UNK_1456, 0);
+    Resource_LoadSka(ANIM_IOLAUS_SWIM_IDLE, SKA_UNK_1458, 0);
+    Resource_LoadSka(ANIM_IOLAUS_DASH_ATTACK, SKA_UNK_1453, 0);
     SetAllocTag(1);
     Model_SetRgba16Repeat(0);
-    if (type == 3) {
-        Resource_LoadModel(3, RES(0x5AB, 0x58C));
+    if (type == MSLOT_IOLAUS_1) {
+        Resource_LoadModel(MSLOT_IOLAUS_1, MODEL_IOLAUS_1);
     } else {
-        Resource_LoadModel(4, RES(0x5AC, 0x58D));
+        Resource_LoadModel(MSLOT_IOLAUS_2, MODEL_IOLAUS_2);
     }
     Model_SetRgba16Repeat(1);
-    Resource_LoadSka(0x73, RES(0x504, 0x4E6), 0);
-    Resource_LoadSka(0x92, RES(0x5AF, 0x590), 0);
-    Resource_LoadSka(0x7E, RES(0x5B1, 0x592), 0);
+    Resource_LoadSka(ANIM_IOLAUS_IDLE, SKA_UNK_1284, 0);
+    Resource_LoadSka(ANIM_IOLAUS_NPC_IDLE, SKA_UNK_1455, 0);
+    Resource_LoadSka(ANIM_UNK_126, SKA_UNK_1457, 0);
 }
 
 /* Loads the model of `type` (3 or 4) and the three animations shared by both forms. */
 void Iolaus_LoadModel(s32 type) {
     SetAllocTag(1);
     Model_SetRgba16Repeat(0);
-    if (type == 3) {
-        Resource_LoadModel(3, RES(0x5AB, 0x58C));
+    if (type == MSLOT_IOLAUS_1) {
+        Resource_LoadModel(MSLOT_IOLAUS_1, MODEL_IOLAUS_1);
     } else {
-        Resource_LoadModel(4, RES(0x5AC, 0x58D));
+        Resource_LoadModel(MSLOT_IOLAUS_2, MODEL_IOLAUS_2);
     }
     Model_SetRgba16Repeat(1);
-    Resource_LoadSka(0x73, RES(0x504, 0x4E6), 0);
-    Resource_LoadSka(0x92, RES(0x5AF, 0x590), 0);
-    Resource_LoadSka(0x7E, RES(0x5B1, 0x592), 0);
+    Resource_LoadSka(ANIM_IOLAUS_IDLE, SKA_UNK_1284, 0);
+    Resource_LoadSka(ANIM_IOLAUS_NPC_IDLE, SKA_UNK_1455, 0);
+    Resource_LoadSka(ANIM_UNK_126, SKA_UNK_1457, 0);
 }
 
 const char D_80004FC0[] = "DLIOLAS_THRACE";
@@ -179,7 +172,7 @@ Object *Iolaus_CreateNpc(s32 slot, s32 x, s32 y, s32 z) {
     obj->floorY = y;
     obj->anim = -1;
     obj->update = Iolaus_NpcUpdate;
-    obj->type = 0x2A;
+    obj->type = OBJ_TYPE_IOLAUS_NPC;
     obj->alpha = 0xFF;
     obj->maxHealth = 1500;
     obj->health = 1500;
@@ -187,7 +180,7 @@ Object *Iolaus_CreateNpc(s32 slot, s32 x, s32 y, s32 z) {
     obj->scale[0] = 16.0f;
     obj->scale[1] = 16.0f;
     obj->scale[2] = 16.0f;
-    if (gCurrentArea == 0x2E) {
+    if (gCurrentArea == AREA_CAVE) {
         if (gDialogVars.cyclopsState == 3) {
             obj->vars.iolausNpc.trigger = Trigger_Add(obj, 6, 1, 400, 1, (char *)D_80004FD0, NULL);
         } else {
@@ -215,7 +208,7 @@ Object *Iolaus_InitNpc(Object *obj, s32 x, s32 y, s32 z) {
     obj->worldPos[2] = z;
     obj->floorY = y;
     obj->update = Iolaus_NpcUpdate;
-    obj->type = 0x2A;
+    obj->type = OBJ_TYPE_IOLAUS_NPC;
     obj->alpha = 0xFF;
     obj->maxHealth = 1500;
     obj->health = 1500;
@@ -223,7 +216,7 @@ Object *Iolaus_InitNpc(Object *obj, s32 x, s32 y, s32 z) {
     obj->scale[0] = 16.0f;
     obj->scale[1] = 16.0f;
     obj->scale[2] = 16.0f;
-    if (gCurrentArea == 0x2E) {
+    if (gCurrentArea == AREA_CAVE) {
         if (gDialogVars.cyclopsState == 3) {
             obj->vars.iolausNpc.trigger = Trigger_Add(obj, 6, 1, 400, 1, (char *)D_80004FD0, NULL);
         } else {
@@ -261,7 +254,7 @@ void Iolaus_NpcUpdate(Object *obj) {
             obj->dialogAnim = 0;
         } else {
             ModelActor_AnimLoop(obj);
-            ModelActor_SetAnim(obj, 0x92, 0x100);
+            ModelActor_SetAnim(obj, ANIM_IOLAUS_NPC_IDLE, 256);
         }
     }
 }
@@ -281,12 +274,12 @@ Object *Iolaus_Create(s32 slot) {
     obj->priority = 1;
     obj->anim = -1;
     obj->update = Iolaus_Update;
-    obj->type = 0xD;
+    obj->type = OBJ_TYPE_PLAYER;
     obj->alpha = 0xFF;
     obj->maxHealth = 1500;
     obj->health = 1500;
     obj->vars.iolaus.attackerSlots = 2;
-    D_80146068 = 0x131;
+    gClimbAnimSpeed = 305;
     obj->vars.iolaus.magicMode = 0;
     obj->vars.iolaus.groundState = 0;
     obj->vars.iolaus.actionState = 0;
@@ -298,8 +291,8 @@ Object *Iolaus_Create(s32 slot) {
     obj->vars.iolaus.guarding = 0;
     obj->vars.iolaus.lockTarget = NULL;
     obj->vars.iolaus.sector = -1;
-    D_801460D8 = -1;
-    D_80146104 = 0;
+    gLiftAnim = -1;
+    gLiftAnimTimer = 0;
     gZPressed = 0;
     obj->scale[0] = 16.0f;
     obj->scale[1] = 16.0f;
@@ -342,14 +335,14 @@ Object *Iolaus_Init(Object *obj) {
     obj->draw = ModelActor_Draw;
     obj->destroy = Iolaus_Destroy;
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
-    D_80146068 = 0x131;
-    D_801460D8 = -1;
-    D_80146104 = 0;
+    gClimbAnimSpeed = 305;
+    gLiftAnim = -1;
+    gLiftAnimTimer = 0;
     gZPressed = 0;
     gModelSlotObj[obj->vid] = obj;
     gDialogCamTargets[1] = obj;
     obj->update = Iolaus_Update;
-    obj->type = 0xD;
+    obj->type = OBJ_TYPE_PLAYER;
     obj->alpha = 0xFF;
     obj->maxHealth = 1500;
     obj->health = 1500;
@@ -408,12 +401,12 @@ void Iolaus_Die(Object *obj) {
     f32 floor;
 
     if (obj->update != Iolaus_Die) {
-        Camera_SetMode(gCamera, 0xC, 0);
+        Camera_SetMode(gCamera, 12, 0);
         obj->update = Iolaus_Die;
         if (Obj_CanMoveForward(obj)) {
-            ModelActor_RestartAnim(obj, 0x74, 0x80);
+            ModelActor_RestartAnim(obj, ANIM_IOLAUS_DEATH, 128);
         } else {
-            ModelActor_SetAnim(obj, 0x77, 0x100);
+            ModelActor_SetAnim(obj, ANIM_IOLAUS_KNOCKDOWN_2, 256);
         }
         obj->vars.iolaus.actionState = 7;
     }
@@ -453,7 +446,7 @@ void Iolaus_Die(Object *obj) {
 void Iolaus_AnimMove(Object *obj) {
     s32 angle;
 
-    if (D_801460C8 == 0 && (obj->anim < 0x89 ? obj->anim >= 0x85 : FALSE) &&
+    if (D_801460C8 == 0 && (obj->anim < ANIM_IOLAUS_SPIN_ATTACK ? obj->anim >= ANIM_IOLAUS_COMBO_1 : FALSE) &&
         obj->vars.iolaus.stickSpeed >= 6) {
         if (obj->vars.iolaus.stickSpeed >= 31) {
             obj->rotY = AngleApproach(gStickWorldAngle, obj->rotY, 3);
@@ -462,82 +455,82 @@ void Iolaus_AnimMove(Object *obj) {
         }
     }
     switch (obj->anim) {
-        case 0x88:
+        case ANIM_IOLAUS_COMBO_4:
             if (!(obj->animTime < 144.0f) && obj->animTime < 186.0f) {
-                Obj_SetForwardSpeed(obj, 0x20D);
+                Obj_SetForwardSpeed(obj, 525);
                 if (!(obj->animTime < 160.0f) && obj->animTime < 174.0f &&
-                    !IN_RANGE(gCurrentArea, 0x18, 0x2C) && !IN_RANGE(gCurrentArea, 0x37, 0x3C)) {
+                    !IN_RANGE(gCurrentArea, AREA_ROOM1, AREA_ROOM20 + 1) && !IN_RANGE(gCurrentArea, AREA_ROOM21, AREA_ROOM25 + 1)) {
                     obj->vel[1] = 950.0f;
                 }
             }
-        case 0x87:
+        case ANIM_IOLAUS_COMBO_3:
             if (!(obj->animTime < 76.0f) && obj->animTime < 96.0f) {
-                Obj_SetForwardSpeed(obj, 0x113);
+                Obj_SetForwardSpeed(obj, 275);
             }
-        case 0x86:
+        case ANIM_IOLAUS_COMBO_2:
             if (!(obj->animTime < 44.0f) && obj->animTime < 58.0f) {
-                Obj_SetForwardSpeed(obj, 0x96);
+                Obj_SetForwardSpeed(obj, 150);
             }
-        case 0x85:
+        case ANIM_IOLAUS_COMBO_1:
             if (!(obj->animTime < 0.0f) && obj->animTime < 10.0f) {
-                Obj_SetForwardSpeed(obj, 0xAF);
+                Obj_SetForwardSpeed(obj, 175);
             }
             break;
-        case 0x82:
+        case ANIM_IOLAUS_VINE_OVER:
             if (!(obj->animTime < 26.0f) && obj->animTime < 45.0f) {
                 obj->worldPos[1] += gDeltaTime * 405.0f;
             } else if (obj->animTime < 96.0f) {
                 obj->worldPos[1] += gDeltaTime * 208.0f;
-                Obj_SetForwardSpeed(obj, 0x19);
+                Obj_SetForwardSpeed(obj, 25);
             } else if (obj->animTime > 106.0f) {
-                Obj_SetForwardSpeed(obj, 0x113);
+                Obj_SetForwardSpeed(obj, 275);
             }
             break;
-        case 0x7F:
-        case 0x80:
-        case 0x81:
-            if (D_801460F8 == 0) {
-                if (obj->anim == 0x80) {
-                    D_80146068 = 0x131;
+        case ANIM_IOLAUS_VINE_HOLD:
+        case ANIM_IOLAUS_VINE_UP:
+        case ANIM_IOLAUS_VINE_DOWN:
+            if (gClimbStepDone == 0) {
+                if (obj->anim == ANIM_IOLAUS_VINE_UP) {
+                    gClimbAnimSpeed = 305;
                     obj->vars.iolaus.move.climb.height += gDeltaTime * 128.0f;
                     obj->worldPos[1] += gDeltaTime * 128.0f;
                     break;
                 }
-                if (obj->anim == 0x81) {
-                    D_80146068 = 0x131;
+                if (obj->anim == ANIM_IOLAUS_VINE_DOWN) {
+                    gClimbAnimSpeed = 305;
                     obj->vars.iolaus.move.climb.height -= gDeltaTime * 128.0f;
                     obj->worldPos[1] -= gDeltaTime * 128.0f;
                     break;
                 }
             }
             if (obj->vars.iolaus.stickSpeed >= 6) {
-                if (D_801460F8 == 1) {
+                if (gClimbStepDone == 1) {
                     angle = WrapAngleS16(gStickAngle + gCamera->rotY - gPlayer->rotY);
                     angle = ABS(angle);
                     if (angle < 0x2000) {
                         obj->vars.iolaus.move.climb.height += gDeltaTime * 128.0f;
                         obj->worldPos[1] += gDeltaTime * 128.0f;
-                        ModelActor_RestartAnim(obj, 0x80, D_80146068);
+                        ModelActor_RestartAnim(obj, ANIM_IOLAUS_VINE_UP, gClimbAnimSpeed);
                     } else if (angle > 0x6000) {
                         obj->vars.iolaus.move.climb.height -= gDeltaTime * 128.0f;
                         obj->worldPos[1] -= gDeltaTime * 128.0f;
-                        ModelActor_RestartAnim(obj, 0x81, D_80146068);
+                        ModelActor_RestartAnim(obj, ANIM_IOLAUS_VINE_DOWN, gClimbAnimSpeed);
                     }
-                    D_801460F8 = 0;
+                    gClimbStepDone = 0;
                 }
             } else {
-                D_80146068 = 0x13A;
-                ModelActor_SetAnim(obj, 0x7F, 0x13A);
+                gClimbAnimSpeed = 314;
+                ModelActor_SetAnim(obj, ANIM_IOLAUS_VINE_HOLD, 314);
             }
             break;
-        case 0x8E:
+        case ANIM_IOLAUS_DODGE_BACK:
             if (!(obj->animTime < 9.0f) && obj->animTime < 24.0f) {
                 obj->vel[1] = 475.0f;
                 obj->vel[0] = MulSin(1080, WrapAngleS16(obj->rotY + 0x8000));
                 obj->vel[2] = MulCos(1080, WrapAngleS16(obj->rotY + 0x8000));
             }
             break;
-        case 0x8F:
+        case ANIM_IOLAUS_DODGE_SIDE_1:
             if (obj->animTime < 14.0f) {
                 obj->vel[1] = 475.0f;
                 obj->vel[0] = MulSin(1080, WrapAngleS16(obj->rotY - 0x4000));
@@ -548,7 +541,7 @@ void Iolaus_AnimMove(Object *obj) {
                 obj->vel[2] = MulCos(600, WrapAngleS16(obj->rotY - 0x4000));
             }
             break;
-        case 0x90:
+        case ANIM_IOLAUS_DODGE_SIDE_2:
             if (obj->animTime < 14.0f) {
                 obj->vel[1] = 475.0f;
                 obj->vel[0] = MulSin(1080, WrapAngleS16(obj->rotY + 0x4000));
@@ -572,30 +565,30 @@ s32 Iolaus_ComboNext(Object *obj) {
     Object *target;
 
     if (obj->vars.iolaus.actionState == 2) {
-        ModelActor_SetAnimAt(obj, 0x86, 0x2D0, obj->animTime, 0);
+        ModelActor_SetAnimAt(obj, ANIM_IOLAUS_COMBO_2, 720, obj->animTime, 0);
         obj->vars.iolaus.actionState = 3;
         if (D_801460C8 != 0) {
-            target = Obj_FindNearestInCone(obj, 0xE, 0x1F, 1400, 0x6000, 0);
+            target = Obj_FindNearestInCone(obj, 14, 31, 1400, 0x6000, 0);
             if (target != NULL) {
                 Obj_TurnToward(obj, target, 1);
             }
         }
         return TRUE;
     } else if (obj->vars.iolaus.actionState == 4) {
-        ModelActor_SetAnimAt(obj, 0x87, 0x2D0, obj->animTime, 0);
+        ModelActor_SetAnimAt(obj, ANIM_IOLAUS_COMBO_3, 720, obj->animTime, 0);
         obj->vars.iolaus.actionState = 5;
         if (D_801460C8 != 0) {
-            target = Obj_FindNearestInCone(obj, 0xE, 0x1F, 1400, 0x6000, 0);
+            target = Obj_FindNearestInCone(obj, 14, 31, 1400, 0x6000, 0);
             if (target != NULL) {
                 Obj_TurnToward(obj, target, 1);
             }
         }
         return TRUE;
     } else if (obj->vars.iolaus.actionState == 6) {
-        ModelActor_SetAnimAt(obj, 0x88, 0x2D0, obj->animTime, 0);
+        ModelActor_SetAnimAt(obj, ANIM_IOLAUS_COMBO_4, 720, obj->animTime, 0);
         obj->vars.iolaus.actionState = 7;
         if (D_801460C8 != 0) {
-            target = Obj_FindNearestInCone(obj, 0xE, 0x1F, 1400, 0x6000, 0);
+            target = Obj_FindNearestInCone(obj, 14, 31, 1400, 0x6000, 0);
             if (target != NULL) {
                 Obj_TurnToward(obj, target, 1);
             }
@@ -607,50 +600,50 @@ s32 Iolaus_ComboNext(Object *obj) {
 
 /* Attack input on the ground (groundState 0 or -3): C-left starts the spin attack 0x89; with
  * gAPressed set, moving into an enemy (types 0xE-0x25 within 800) that Player_ChooseAttack marks
- * (attackChoice 2) starts the attack 0x93; with D_801460FC set, B either starts the 130-health special
+ * (attackChoice 2) starts the attack 0x93; with gBPressed set, B either starts the 130-health special
  * 0x8A (during a jump) or the first attack 0x85 of the combo. Returns whether the player is busy
  * (an attack started, or not on the ground and not jumping). */
 s32 Iolaus_Attack(Object *obj) {
     Object *target;
 
     if (obj->vars.iolaus.groundState == 0 || obj->vars.iolaus.groundState == -3) {
-        if ((gContPressed[0] & 2) && obj->anim != 0x89) {
-            Audio_PlaySfxAt(guRandom() % 4 + 0x40, 1, 4000.0f, obj->worldPos, 0);
-            ModelActor_StartAnim(obj, 0x89, 0x180);
+        if ((gContPressed[CONTROLLER_1] & L_CBUTTONS) && obj->anim != ANIM_IOLAUS_SPIN_ATTACK) {
+            Audio_PlaySfxAt(guRandom() % 4 + SFX1_IOLAUS_GRUNT, 1, 4000.0f, obj->worldPos, 0);
+            ModelActor_StartAnim(obj, ANIM_IOLAUS_SPIN_ATTACK, 384);
             obj->vars.iolaus.actionState = 7;
             return TRUE;
         }
         if (gAPressed != 0 && obj->vars.iolaus.stickSpeed >= 6 && obj->vars.iolaus.actionState == 0) {
-            target = Obj_FindNearestInCone(obj, 0xE, 0x25, 800, 0x7000, 0);
+            target = Obj_FindNearestInCone(obj, 14, 37, 800, 0x7000, 0);
             if (target != NULL && target->vars.actor.downTimer > 0 && target->vars.actor.hold.h[1] == 0 &&
                 target->draw != Obj_NoOp) {
                 Player_ChooseAttack(obj, target);
                 if (obj->vars.iolaus.attackChoice == 2) {
-                    ModelActor_SetAnim(obj, 0x93, 0x180);
+                    ModelActor_SetAnim(obj, ANIM_IOLAUS_DASH_ATTACK, 384);
                     obj->vars.iolaus.actionState = 7;
-                    Audio_PlaySfxAt(guRandom() % 4 + 0x40, 1, 4000.0f, obj->worldPos, 0);
+                    Audio_PlaySfxAt(guRandom() % 4 + SFX1_IOLAUS_GRUNT, 1, 4000.0f, obj->worldPos, 0);
                     return TRUE;
                 }
             }
         }
-        if (D_801460FC != 0 && (gContHeld[0] & 0x4000)) {
+        if (gBPressed != 0 && (gContHeld[CONTROLLER_1] & B_BUTTON)) {
             if (obj->vars.iolaus.attackChoice == 0 && gJumpRequest != 0 && obj->health >= 131) {
                 Obj_TakeDamage(NULL, obj, 130);
-                ModelActor_StartAnim(obj, 0x8A, 0x2D0);
+                ModelActor_StartAnim(obj, ANIM_IOLAUS_JUMP_ATTACK, 720);
                 obj->vars.iolaus.actionState = 7;
                 gPlayerInvulnTimer = 15;
                 gPlayerInvulnBlink = 0;
                 return TRUE;
             }
             if (obj->vars.iolaus.actionState == 0) {
-                Audio_PlaySfxAt(guRandom() % 4 + 0x40, 1, 4000.0f, obj->worldPos, 0);
+                Audio_PlaySfxAt(guRandom() % 4 + SFX1_IOLAUS_GRUNT, 1, 4000.0f, obj->worldPos, 0);
                 if (D_801460C8 != 0) {
-                    target = Obj_FindNearestInCone(obj, 0xE, 0x25, 800, 0x7000, 0);
+                    target = Obj_FindNearestInCone(obj, 14, 37, 800, 0x7000, 0);
                     if (target != NULL) {
                         Obj_TurnToward(obj, target, 1);
                     }
                 }
-                ModelActor_StartAnim(obj, 0x85, 0x2D0);
+                ModelActor_StartAnim(obj, ANIM_IOLAUS_COMBO_1, 720);
                 obj->vars.iolaus.actionState = 1;
                 obj->vars.iolaus.comboBlocked = 0;
                 obj->vars.iolaus.trailBase->vars.trail.command = -40;
@@ -677,30 +670,30 @@ s32 Iolaus_Actions(Object *obj, s32 animDone) {
     Object *found;
 
     Player_ChooseAttack(obj, NULL);
-    if ((gContHeld[0] & 4) && obj->vars.iolaus.groundState != -2 && obj->vars.iolaus.groundState != 1) {
+    if ((gContHeld[CONTROLLER_1] & D_CBUTTONS) && obj->vars.iolaus.groundState != -2 && obj->vars.iolaus.groundState != 1) {
         obj->vars.iolaus.guarding = 1;
         obj->vel[0] = obj->vel[1] = obj->vel[2] = 0.0f;
         if (obj->vars.iolaus.stickSpeed >= 26 && gCamera->unk_28 != 3) {
             angle = WrapAngleS16(gStickWorldAngle - gPlayer->rotY);
             obj->vars.iolaus.actionState = 9;
             if (ABS(angle) > 0x6000) {
-                ModelActor_RestartAnim(obj, 0x8E, 0x180);
+                ModelActor_RestartAnim(obj, ANIM_IOLAUS_DODGE_BACK, 384);
             } else if (angle < -0x2000) {
-                ModelActor_RestartAnim(obj, 0x8F, 0x180);
+                ModelActor_RestartAnim(obj, ANIM_IOLAUS_DODGE_SIDE_1, 384);
             } else if (angle > 0x2000) {
-                ModelActor_RestartAnim(obj, 0x90, 0x180);
+                ModelActor_RestartAnim(obj, ANIM_IOLAUS_DODGE_SIDE_2, 384);
             } else {
-                ModelActor_SetAnim(obj, 0x91, 0x180);
+                ModelActor_SetAnim(obj, ANIM_IOLAUS_GUARD, 384);
                 obj->vars.iolaus.actionState = 0;
             }
-            if (!(guRandom() & 1) && obj->anim != 0x91) {
-                Audio_PlaySfxAt(guRandom() % 4 + 0x40, 1, 4000.0f, obj->worldPos, 0);
+            if (!(guRandom() & 1) && obj->anim != ANIM_IOLAUS_GUARD) {
+                Audio_PlaySfxAt(guRandom() % 4 + SFX1_IOLAUS_GRUNT, 1, 4000.0f, obj->worldPos, 0);
             }
-        } else if (IN_RANGE(obj->anim, 0x8E, 0x92)) {
-            ModelActor_SetAnim(obj, 0x91, 0x180);
+        } else if (IN_RANGE(obj->anim, ANIM_IOLAUS_DODGE_BACK, ANIM_IOLAUS_GUARD + 1)) {
+            ModelActor_SetAnim(obj, ANIM_IOLAUS_GUARD, 384);
             obj->vars.iolaus.actionState = 0;
         } else {
-            ModelActor_StartAnim(obj, 0x8D, 0x180);
+            ModelActor_StartAnim(obj, ANIM_IOLAUS_GUARD_START, 384);
             obj->vars.iolaus.actionState = 7;
         }
         return;
@@ -712,23 +705,23 @@ s32 Iolaus_Actions(Object *obj, s32 animDone) {
     }
     if (obj->vars.iolaus.groundState == 1) {
         if (animDone) {
-            ModelActor_StartAnim(obj, 0x75, 0x100);
+            ModelActor_StartAnim(obj, ANIM_IOLAUS_FALL, 256);
         }
         return;
     }
     if (obj->vars.iolaus.groundState == -2) {
         return;
     }
-    if (gContHeld[0] & 0x8000) {
-        target = Obj_FindNearestInCone(obj, 0xE, 0x38, 1400, 0x5000, 1);
+    if (gContHeld[CONTROLLER_1] & A_BUTTON) {
+        target = Obj_FindNearestInCone(obj, 14, 56, 1400, 0x5000, 1);
         Player_ChooseAttack(obj, target);
         if (target != NULL) {
-            if (gAPressed != 0 && target->type == 0x22) {
+            if (gAPressed != 0 && target->type == OBJ_TYPE_CLIMBABLE) {
                 if (obj->vars.iolaus.attackChoice != 2) {
                     goto lockon;
                 }
                 if (obj->vars.iolaus.groundState != 1 && obj->vars.iolaus.groundState != -1) {
-                    ModelActor_SetAnim(obj, 0x7F, D_80146068);
+                    ModelActor_SetAnim(obj, ANIM_IOLAUS_VINE_HOLD, gClimbAnimSpeed);
                     obj->vars.iolaus.actionState = 9;
                     obj->worldPos[0] = target->worldPos[0];
                     obj->worldPos[1] = target->worldPos[1];
@@ -743,18 +736,18 @@ s32 Iolaus_Actions(Object *obj, s32 animDone) {
                     obj->worldPos[1] += gDeltaTime * 128.0f;
                     obj->vars.iolaus.move.climb.top = target->vars.climbable.height - 150;
                     obj->vars.iolaus.landing.climbSurface = target->vars.climbable.surface;
-                    D_801460F8 = 0;
+                    gClimbStepDone = 0;
                     obj->vars.iolaus.groundState = -1;
                     Obj_SavePos(obj);
                     Camera_ResetDefault();
                     return;
                 }
             }
-            if (obj->vars.iolaus.attackChoice == 2 && target->type == 0x23 && gAPressed != 0) {
+            if (obj->vars.iolaus.attackChoice == 2 && target->type == OBJ_TYPE_PUSH_BLOCK && gAPressed != 0) {
                 target->vars.pushBlock.pushRequested = 1;
                 target->vars.pushBlock.pushHeading = obj->rotY;
                 target->vars.pushBlock.pushDelay = 9;
-                ModelActor_StartAnim(obj, 0x93, 0x180);
+                ModelActor_StartAnim(obj, ANIM_IOLAUS_DASH_ATTACK, 384);
                 obj->vars.iolaus.actionState = 7;
                 return;
             }
@@ -762,7 +755,7 @@ s32 Iolaus_Actions(Object *obj, s32 animDone) {
     }
 lockon:
     if (!(gFrameCount & 7)) {
-        found = Obj_FindNearest(obj, 0xE, 0x38, 1400, 1, 0);
+        found = Obj_FindNearest(obj, 14, 56, 1400, 1, 0);
         if (found != NULL) {
             gCandidateMarker->vars.targetMarker.target = found;
         }
@@ -772,24 +765,24 @@ lockon:
     }
     if (obj->vars.iolaus.stickSpeed >= 6) {
         if (obj->vars.iolaus.stickSpeed >= 61) {
-            ModelActor_SwitchAnim(obj, 0x7C, obj->vars.iolaus.stickSpeed * 4);
+            ModelActor_SwitchAnim(obj, ANIM_IOLAUS_RUN, obj->vars.iolaus.stickSpeed * 4);
         } else if (obj->vars.iolaus.stickSpeed >= 26) {
-            if (obj->lastAnim == 0x7D) {
-                ModelActor_SwitchAnimBlend(obj, 0x79, obj->vars.iolaus.stickSpeed * 8, 2, 1.0f);
+            if (obj->lastAnim == ANIM_IOLAUS_WALK) {
+                ModelActor_SwitchAnimBlend(obj, ANIM_IOLAUS_JOG, obj->vars.iolaus.stickSpeed * 8, 2, 1.0f);
                 obj->vars.iolaus.actionState = 0;
                 return;
             }
-            ModelActor_SwitchAnim(obj, 0x79, obj->vars.iolaus.stickSpeed * 8);
+            ModelActor_SwitchAnim(obj, ANIM_IOLAUS_JOG, obj->vars.iolaus.stickSpeed * 8);
         } else {
-            if (obj->lastAnim == 0x73) {
-                ModelActor_RestartAnim(obj, 0x7D, obj->vars.iolaus.stickSpeed * 19);
+            if (obj->lastAnim == ANIM_IOLAUS_IDLE) {
+                ModelActor_RestartAnim(obj, ANIM_IOLAUS_WALK, obj->vars.iolaus.stickSpeed * 19);
                 obj->vars.iolaus.actionState = 0;
                 return;
             }
-            ModelActor_SwitchAnim(obj, 0x7D, obj->vars.iolaus.stickSpeed * 19);
+            ModelActor_SwitchAnim(obj, ANIM_IOLAUS_WALK, obj->vars.iolaus.stickSpeed * 19);
         }
     } else {
-        ModelActor_SwitchAnim(obj, 0x73, 0x100);
+        ModelActor_SwitchAnim(obj, ANIM_IOLAUS_IDLE, 256);
     }
     obj->vars.iolaus.actionState = 0;
 }
@@ -799,21 +792,21 @@ lockon:
  * (groundState 1) lasts and none while climbing (groundState -1). */
 void Iolaus_Jump(Object *obj) {
     gJumpRequest = 0;
-    if (!IN_RANGE(gCurrentArea, 0x18, 0x2C) && !IN_RANGE(gCurrentArea, 0x37, 0x3C) &&
-        obj->vars.iolaus.guarding == 0 && (gContPressed[0] & 0x10)) {
+    if (!IN_RANGE(gCurrentArea, AREA_ROOM1, AREA_ROOM20 + 1) && !IN_RANGE(gCurrentArea, AREA_ROOM21, AREA_ROOM25 + 1) &&
+        obj->vars.iolaus.guarding == 0 && (gContPressed[CONTROLLER_1] & R_TRIG)) {
         gJumpRequest = 1;
     }
 #if defined(VERSION_P2000)
     /* L: high jump */
-    if (gContPressed[0] & 0x20) {
-        gContPressed[0] &= ~0x20;
+    if (gContPressed[CONTROLLER_1] & L_TRIG) {
+        gContPressed[CONTROLLER_1] &= ~L_TRIG;
         gJumpRequest = 2;
     }
 #endif
     if (obj->vars.iolaus.actionState != 0) {
         gJumpRequest = 0;
     }
-    if (gJumpRequest != 0 && (obj->vars.iolaus.groundState == 0 || obj->vars.iolaus.groundState == -3) && D_801460FC == 0) {
+    if (gJumpRequest != 0 && (obj->vars.iolaus.groundState == 0 || obj->vars.iolaus.groundState == -3) && gBPressed == 0) {
 #if defined(VERSION_P2000)
         if (gJumpRequest == 2) {
             gJumpRequest = 1;
@@ -828,9 +821,9 @@ void Iolaus_Jump(Object *obj) {
         obj->worldPos[1] += 1.0f;
         obj->vel[1] = 3800.0f;
 #endif
-        ModelActor_StartAnim(obj, 0x7A, 0x100);
+        ModelActor_StartAnim(obj, ANIM_IOLAUS_JUMP, 256);
         obj->vars.iolaus.actionState = 0;
-        Audio_PlaySfxAt(0x4A, 1, 4000.0f, obj->worldPos, 0);
+        Audio_PlaySfxAt(SFX1_IOLAUS_JUMP, 1, 4000.0f, obj->worldPos, 0);
     }
     if (obj->vars.iolaus.groundState == 1) {
         obj->vel[1] += gDeltaTime * 475.0f;
@@ -841,11 +834,11 @@ void Iolaus_Jump(Object *obj) {
 }
 
 /* Player update (update) while in control: frame counter while attackerSlots is 2, buttons
- * (A: D_8014606C, B and Z held counters), stickSpeed (0-82, jittered by ScreenShake_GetLast)
+ * (A: gInteractPressed, B and Z held counters), stickSpeed (0-82, jittered by ScreenShake_GetLast)
  * and angle, the staff trails and swing sounds of the attack animations, actionState (1-6 combo,
  * 7 busy, 9 dodge, 10 hold pose, 11 no animation), the jump, turning towards the stick, the animation
  * step (vine and ledge climbing included), combo input and actions (Iolaus_Actions), then floor
- * handling: deadly floors, water (groundState -2), coloured ground (-3, D_800BDCE0) with footprints
+ * handling: deadly floors, water (groundState -2), coloured ground (-3, gSurfaceObject) with footprints
  * and dust, steep slopes, landing and falls (scream from 4000), the collision scan, death,
  * triggers, sectors and the A-button dialog of a readable object ("DLOBJ_<area>_<n>"). */
 void Iolaus_Update(Object *obj) {
@@ -870,21 +863,21 @@ void Iolaus_Update(Object *obj) {
     }
     Obj_SavePos(obj);
     if (obj->vars.iolaus.attackerSlots == 2) {
-        D_801460E8++;
+        gNoAttackerFrames++;
     } else {
-        if (D_801460E8 > 300) {
-            Audio_PlaySfxAt(0x90, 0, 0.0f, NULL, 0);
+        if (gNoAttackerFrames > 300) {
+            Audio_PlaySfxAt(SFX0_UNK_144, 0, 0.0f, NULL, 0);
         }
-        D_801460E8 = 0;
+        gNoAttackerFrames = 0;
     }
-    if (gContPressed[0] & 0x8000) {
+    if (gContPressed[CONTROLLER_1] & A_BUTTON) {
         gAPressed = 1;
-        D_8014606C = 1;
+        gInteractPressed = 1;
     } else {
-        D_8014606C = 0;
+        gInteractPressed = 0;
         gAPressed = 0;
     }
-    if ((gContHeld[0] & 0x4000) && obj->vars.iolaus.guarding == 0) {
+    if ((gContHeld[CONTROLLER_1] & B_BUTTON) && obj->vars.iolaus.guarding == 0) {
         gBHeldFrames++;
     } else {
         gBHeldFrames = 0;
@@ -897,14 +890,14 @@ void Iolaus_Update(Object *obj) {
     } else {
         gZPressed = 0;
     }
-    if (gContHeld[0] & 0x2000) {
+    if (gContHeld[CONTROLLER_1] & Z_TRIG) {
         gZHeldFrames++;
     } else {
         gZHeldFrames = 0;
     }
 
-    stickX = gContStickX[0];
-    stickY = gContStickY[0];
+    stickX = gContStickX[CONTROLLER_1];
+    stickY = gContStickY[CONTROLLER_1];
     jitter = ScreenShake_GetLast();
     if (jitter != 0) {
         stickX += RandRange(-jitter, jitter);
@@ -937,10 +930,10 @@ void Iolaus_Update(Object *obj) {
         obj->vars.iolaus.stickSpeed = 45;
     }
     if (obj->vars.iolaus.stickSpeed >= 6) {
-        D_800BC9E4 = 0;
+        gStickIdleFrames = 0;
     } else {
-        if (D_800BC9E4 >= 0) {
-            D_800BC9E4++;
+        if (gStickIdleFrames >= 0) {
+            gStickIdleFrames++;
         }
         obj->vars.iolaus.stickSpeed = 0;
     }
@@ -958,7 +951,7 @@ void Iolaus_Update(Object *obj) {
     trail0 = obj->vars.iolaus.trailBase;
     trail2 = obj->vars.iolaus.trailFull;
     switch (obj->anim) {
-        case 0x85:
+        case ANIM_IOLAUS_COMBO_1:
             if (!(obj->animTime < 6.0f) && obj->animTime < 36.0f) {
                 if (trail0->vars.trail.command != -40) {
                     trail0->vars.trail.command = 0xFFFF;
@@ -967,10 +960,10 @@ void Iolaus_Update(Object *obj) {
                 trail0->vars.trail.command = -60;
             }
             if (!(obj->animTime < 18.0f) && obj->animTime < 22.0f) {
-                Audio_PlaySfxAt(guRandom() % 2 + 0x83, 0, 4000.0f, obj->worldPos, 0);
+                Audio_PlaySfxAt(guRandom() % 2 + SFX0_IOLAUS_SWING, 0, 4000.0f, obj->worldPos, 0);
             }
             break;
-        case 0x86:
+        case ANIM_IOLAUS_COMBO_2:
             if (!(obj->animTime < 40.0f) && obj->animTime < 76.0f) {
                 if (trail1->vars.trail.command != -40) {
                     trail1->vars.trail.command = 0xFFFF;
@@ -980,12 +973,12 @@ void Iolaus_Update(Object *obj) {
             }
             if (!(obj->animTime < 57.0f) && obj->animTime < 61.0f) {
                 if (guRandom() & 1) {
-                    Audio_PlaySfxAt(guRandom() % 4 + 0x40, 1, 4000.0f, obj->worldPos, 0);
+                    Audio_PlaySfxAt(guRandom() % 4 + SFX1_IOLAUS_GRUNT, 1, 4000.0f, obj->worldPos, 0);
                 }
-                Audio_PlaySfxAt(guRandom() % 2 + 0x83, 0, 4000.0f, obj->worldPos, 0);
+                Audio_PlaySfxAt(guRandom() % 2 + SFX0_IOLAUS_SWING, 0, 4000.0f, obj->worldPos, 0);
             }
             break;
-        case 0x87:
+        case ANIM_IOLAUS_COMBO_3:
             if (!(obj->animTime < 80.0f) && obj->animTime < 116.0f) {
                 if (trail0->vars.trail.command != -40) {
                     trail0->vars.trail.command = 0xFFFF;
@@ -995,12 +988,12 @@ void Iolaus_Update(Object *obj) {
             }
             if (!(obj->animTime < 99.0f) && obj->animTime < 103.0f) {
                 if (guRandom() & 1) {
-                    Audio_PlaySfxAt(guRandom() % 4 + 0x40, 1, 4000.0f, obj->worldPos, 0);
+                    Audio_PlaySfxAt(guRandom() % 4 + SFX1_IOLAUS_GRUNT, 1, 4000.0f, obj->worldPos, 0);
                 }
-                Audio_PlaySfxAt(guRandom() % 2 + 0x83, 0, 4000.0f, obj->worldPos, 0);
+                Audio_PlaySfxAt(guRandom() % 2 + SFX0_IOLAUS_SWING, 0, 4000.0f, obj->worldPos, 0);
             }
             break;
-        case 0x88:
+        case ANIM_IOLAUS_COMBO_4:
             if (!(obj->animTime < 130.0f) && obj->animTime < 176.0f) {
                 if (trail2->vars.trail.command != -40) {
                     trail2->vars.trail.command = 0xFFFF;
@@ -1010,25 +1003,25 @@ void Iolaus_Update(Object *obj) {
             }
             if (!(obj->animTime < 145.0f) && obj->animTime < 149.0f) {
                 if (guRandom() & 1) {
-                    Audio_PlaySfxAt(guRandom() % 4 + 0x40, 1, 4000.0f, obj->worldPos, 0);
+                    Audio_PlaySfxAt(guRandom() % 4 + SFX1_IOLAUS_GRUNT, 1, 4000.0f, obj->worldPos, 0);
                 }
-                Audio_PlaySfxAt(guRandom() % 2 + 0x83, 0, 4000.0f, obj->worldPos, 0);
+                Audio_PlaySfxAt(guRandom() % 2 + SFX0_IOLAUS_SWING, 0, 4000.0f, obj->worldPos, 0);
             }
             break;
-        case 0x8A:
+        case ANIM_IOLAUS_JUMP_ATTACK:
             if (trail0->vars.trail.command != -40) {
                 trail0->vars.trail.command = 0xFFFF;
             }
             if (!(obj->animTime < 48.0f) && obj->animTime < 54.0f) {
-                Audio_PlaySfxAt(guRandom() % 2 + 0x83, 0, 4000.0f, obj->worldPos, 0);
+                Audio_PlaySfxAt(guRandom() % 2 + SFX0_IOLAUS_SWING, 0, 4000.0f, obj->worldPos, 0);
             }
             break;
-        case 0x89:
+        case ANIM_IOLAUS_SPIN_ATTACK:
             if (!(obj->animTime < 6.0f) && obj->animTime < 15.0f && trail0->vars.trail.command != -40) {
                 trail0->vars.trail.command = 0xFFFF;
             }
             if (!(obj->animTime < 9.0f) && obj->animTime < 13.0f) {
-                Audio_PlaySfxAt(guRandom() % 2 + 0x83, 0, 4000.0f, obj->worldPos, 0);
+                Audio_PlaySfxAt(guRandom() % 2 + SFX0_IOLAUS_SWING, 0, 4000.0f, obj->worldPos, 0);
             }
             break;
         default:
@@ -1048,10 +1041,10 @@ void Iolaus_Update(Object *obj) {
         case 7:
             obj->vel[0] = 0.0f;
             obj->vel[2] = 0.0f;
-            if (obj->anim == 0x88) {
+            if (obj->anim == ANIM_IOLAUS_COMBO_4) {
                 Iolaus_AnimMove(obj);
             }
-            D_8014606C = 0;
+            gInteractPressed = 0;
             busy = TRUE;
             break;
         case 1:
@@ -1062,7 +1055,7 @@ void Iolaus_Update(Object *obj) {
         case 6:
         case 9:
             Iolaus_AnimMove(obj);
-            D_8014606C = 0;
+            gInteractPressed = 0;
             busy = TRUE;
             break;
         case 0:
@@ -1072,12 +1065,12 @@ void Iolaus_Update(Object *obj) {
             busy = FALSE;
             break;
     }
-    if (obj->vars.iolaus.guarding != 0 && (obj->anim == 0x8D || obj->anim == 0x91)) {
+    if (obj->vars.iolaus.guarding != 0 && (obj->anim == ANIM_IOLAUS_GUARD_START || obj->anim == ANIM_IOLAUS_GUARD)) {
         busy = TRUE;
     }
-    D_801460FC = 0;
-    if (gContPressed[0] & 0x4000) {
-        D_801460FC = 1;
+    gBPressed = 0;
+    if (gContPressed[CONTROLLER_1] & B_BUTTON) {
+        gBPressed = 1;
     }
     Iolaus_Jump(obj);
     if (!busy) {
@@ -1125,58 +1118,58 @@ void Iolaus_Update(Object *obj) {
     goto loop;
 
 climb:
-    if (obj->anim == 0x80) {
+    if (obj->anim == ANIM_IOLAUS_VINE_UP) {
         /* climbing up the vine */
         if (obj->vars.iolaus.landing.climbSurface != 0) {
-            Iolaus_Footsteps(obj, 0x31, 0);
+            Iolaus_Footsteps(obj, SFX0_UNK_49, 0);
         } else {
-            Iolaus_Footsteps(obj, 0x24, 1);
+            Iolaus_Footsteps(obj, SFX1_CLIMB, 1);
         }
         animDone = FALSE;
-        D_801460F8 = ModelActor_AnimOnce(obj);
+        gClimbStepDone = ModelActor_AnimOnce(obj);
         if (gAPressed != 0) {
             animDone = TRUE;
             gAPressed = 0;
-            gContPressed[0] ^= 0x8000;
+            gContPressed[CONTROLLER_1] ^= A_BUTTON;
             obj->vars.iolaus.groundState = 0;
         } else if (obj->vars.iolaus.move.climb.height >= obj->vars.iolaus.move.climb.top) {
-            ModelActor_SetAnim(obj, 0x82, 0x200);
+            ModelActor_SetAnim(obj, ANIM_IOLAUS_VINE_OVER, 512);
         }
-    } else if (obj->anim == 0x81) {
+    } else if (obj->anim == ANIM_IOLAUS_VINE_DOWN) {
         /* climbing down the vine */
         if (obj->vars.iolaus.landing.climbSurface != 0) {
-            Iolaus_Footsteps(obj, 0x31, 0);
+            Iolaus_Footsteps(obj, SFX0_UNK_49, 0);
         } else {
-            Iolaus_Footsteps(obj, 0x24, 1);
+            Iolaus_Footsteps(obj, SFX1_CLIMB, 1);
         }
         animDone = FALSE;
-        D_801460F8 = ModelActor_AnimOnce(obj);
+        gClimbStepDone = ModelActor_AnimOnce(obj);
         if (gAPressed != 0) {
             animDone = TRUE;
             gAPressed = 0;
-            gContPressed[0] ^= 0x8000;
+            gContPressed[CONTROLLER_1] ^= A_BUTTON;
             obj->vars.iolaus.groundState = 0;
         } else if (obj->vars.iolaus.move.climb.height < 251) {
             obj->vars.iolaus.groundState = 0;
             animDone = TRUE;
         }
-    } else if (obj->anim == 0x7F) {
+    } else if (obj->anim == ANIM_IOLAUS_VINE_HOLD) {
         /* holding on to the vine */
         ModelActor_AnimLoop(obj);
-        D_801460F8 = 1;
+        gClimbStepDone = 1;
         animDone = FALSE;
         if (gAPressed != 0) {
             animDone = TRUE;
             gAPressed = 0;
-            gContPressed[0] ^= 0x8000;
+            gContPressed[CONTROLLER_1] ^= A_BUTTON;
             obj->vars.iolaus.groundState = 0;
         }
-    } else if (obj->anim == 0x82) {
+    } else if (obj->anim == ANIM_IOLAUS_VINE_OVER) {
         /* climbing over the top */
         if (obj->vars.iolaus.landing.climbSurface != 0) {
-            Iolaus_Footsteps(obj, 0x31, 0);
+            Iolaus_Footsteps(obj, SFX0_UNK_49, 0);
         } else {
-            Iolaus_Footsteps(obj, 0x24, 1);
+            Iolaus_Footsteps(obj, SFX1_CLIMB, 1);
         }
         animDone = ModelActor_AnimOnce(obj);
         if (animDone == TRUE) {
@@ -1188,7 +1181,7 @@ climb:
     goto animated;
 
 loop:
-    if (obj->anim == 0x7A) {
+    if (obj->anim == ANIM_IOLAUS_JUMP) {
         animDone = ModelActor_AnimOnce(obj);
     } else {
         animDone = ModelActor_AnimLoop(obj);
@@ -1197,17 +1190,17 @@ animated:
     if (!animDone) {
         switch (obj->vars.iolaus.actionState) {
             case 1:
-                if ((gContPressed[0] & 0x4000) && obj->vars.iolaus.comboBlocked == 0 && obj->animTime >= 20.0f) {
+                if ((gContPressed[CONTROLLER_1] & B_BUTTON) && obj->vars.iolaus.comboBlocked == 0 && obj->animTime >= 20.0f) {
                     obj->vars.iolaus.actionState = 2;
                 }
                 break;
             case 3:
-                if ((gContPressed[0] & 0x4000) && obj->vars.iolaus.comboBlocked == 0 && obj->animTime >= 60.0f) {
+                if ((gContPressed[CONTROLLER_1] & B_BUTTON) && obj->vars.iolaus.comboBlocked == 0 && obj->animTime >= 60.0f) {
                     obj->vars.iolaus.actionState = 4;
                 }
                 break;
             case 5:
-                if ((gContPressed[0] & 0x4000) && obj->vars.iolaus.comboBlocked == 0 && obj->animTime >= 98.0f) {
+                if ((gContPressed[CONTROLLER_1] & B_BUTTON) && obj->vars.iolaus.comboBlocked == 0 && obj->animTime >= 98.0f) {
                     obj->vars.iolaus.actionState = 6;
                 }
                 break;
@@ -1221,7 +1214,7 @@ animated:
                     if (obj->vars.iolaus.stickSpeed < 6) {
                         /* hold the pose at frame 32 */
                         if (obj->animTime < 32.0f) {
-                            ModelActor_SetAnimAt(obj, obj->anim, 0x180, 32.0f, 1.0f);
+                            ModelActor_SetAnimAt(obj, obj->anim, 384, 32.0f, 1.0f);
                         }
                         obj->vel[0] = obj->vel[1] = obj->vel[2] = 0.0f;
                         obj->worldPos[0] = obj->prevPos[0];
@@ -1241,14 +1234,14 @@ animated:
                 Iolaus_Actions(obj, animDone);
                 break;
         }
-    } else if (obj->anim == 0x77) {
-        ModelActor_SetAnim(obj, 0x83, 0x100);
+    } else if (obj->anim == ANIM_IOLAUS_KNOCKDOWN_2) {
+        ModelActor_SetAnim(obj, ANIM_IOLAUS_GETUP_1, 256);
         return;
-    } else if (obj->anim == 0x76) {
-        ModelActor_SetAnim(obj, 0x84, 0x100);
+    } else if (obj->anim == ANIM_IOLAUS_KNOCKDOWN_1) {
+        ModelActor_SetAnim(obj, ANIM_IOLAUS_GETUP_2, 256);
         return;
     } else {
-        if (obj->anim == 0x83 || obj->anim == 0x84) {
+        if (obj->anim == ANIM_IOLAUS_GETUP_1 || obj->anim == ANIM_IOLAUS_GETUP_2) {
             /* got up */
             gPlayerInvulnTimer = 30;
             gPlayerInvulnBlink = 1;
@@ -1263,12 +1256,12 @@ animated:
     obj->floorNormal[0] = gFloorNormal[0];
     obj->floorNormal[1] = gFloorNormal[1];
     obj->floorNormal[2] = gFloorNormal[2];
-    if (D_800BDA10 != NULL) {
+    if (gScrollWallObject != NULL) {
         Rumble_SendCmd(3, 0);
         Rumble_SendCmd(2, 3);
         Rumble_SendCmd(4, 0);
     }
-    D_800BDA28 = gWallObject;
+    gIolausWallObject = gWallObject;
     if (gWallObject != NULL && gWallObject->vars.actor.floorKind == -999) {
         Obj_TakeDamage(NULL, obj, 99999);
     }
@@ -1276,15 +1269,15 @@ animated:
         Rumble_SendCmd(3, 0);
         Rumble_SendCmd(2, 4);
         Rumble_SendCmd(4, 0);
-        ModelActor_StartAnim(obj, 0x7B, 0x100);
+        ModelActor_StartAnim(obj, ANIM_IOLAUS_LAND, 256);
         obj->vars.iolaus.actionState = 7;
         if (gFallTimer != -50) {
             if (obj->vars.iolaus.landing.fell != 0) {
                 obj->vars.iolaus.landing.fell = 0;
-                Audio_PlaySfxAt(0x29, 1, 4000.0f, obj->worldPos, 0);
+                Audio_PlaySfxAt(SFX1_UNK_41, 1, 4000.0f, obj->worldPos, 0);
             }
-            if (D_800BDCE0 != NULL) {
-                Actor_PlayFootstep(obj, 0x4D);
+            if (gSurfaceObject != NULL) {
+                Actor_PlayFootstep(obj, SFX0_UNK_77);
             } else if (gFloorObject != NULL) {
                 Actor_PlayFootstep(obj, gFloorObject->unk_D8);
             } else {
@@ -1296,10 +1289,10 @@ animated:
     color[2] = 0;
     color[1] = 0;
     color[0] = 0;
-    if (D_800BDCE0 != NULL) {
-        color[0] = D_800BDCE0->vars.surface.color[0];
-        color[1] = D_800BDCE0->vars.surface.color[1];
-        color[2] = D_800BDCE0->vars.surface.color[2];
+    if (gSurfaceObject != NULL) {
+        color[0] = gSurfaceObject->vars.surface.color[0];
+        color[1] = gSurfaceObject->vars.surface.color[1];
+        color[2] = gSurfaceObject->vars.surface.color[2];
     }
     if (color[0] == 0 && color[1] == 0 && color[2] == 0) {
         color[0] = 0xFF;
@@ -1317,13 +1310,13 @@ animated:
                 Rumble_SendCmd(3, 0);
                 Rumble_SendCmd(2, 4);
                 Rumble_SendCmd(4, 0);
-                Audio_PlaySfxAt(0x80, 0, 6000.0f, obj->worldPos, 0);
+                Audio_PlaySfxAt(SFX0_UNK_128, 0, 6000.0f, obj->worldPos, 0);
                 Splash_Create(obj, color, 1);
                 Ripple_Create(obj, color);
             }
             obj->vars.iolaus.actionState = 0;
             obj->vars.iolaus.groundState = -2;
-        } else if (D_800BDCE0 != NULL) {
+        } else if (gSurfaceObject != NULL) {
             if (obj->vars.iolaus.groundState != -4 && obj->vars.iolaus.groundState != -3 && obj->vars.iolaus.groundState == 1) {
                 Rumble_SendCmd(3, 0);
                 Rumble_SendCmd(2, 4);
@@ -1338,7 +1331,7 @@ animated:
         if (obj->floorNormal[1] < 0.8) {
             /* too steep: slide */
             obj->vars.iolaus.groundState = 1;
-            ModelActor_SetAnim(obj, 0x75, 0x100);
+            ModelActor_SetAnim(obj, ANIM_IOLAUS_FALL, 256);
             Player_Slide(obj);
             obj->vel[0] = 0.0f;
             obj->vel[1] = 0.0f;
@@ -1351,9 +1344,9 @@ animated:
     if (obj->vars.iolaus.groundState == -2) {
         obj->shadowSize = 0.0f;
         if (obj->vars.iolaus.stickSpeed >= 6) {
-            ModelActor_SwitchAnim(obj, 0x8B, obj->vars.iolaus.stickSpeed * 9);
+            ModelActor_SwitchAnim(obj, ANIM_IOLAUS_SWIM, obj->vars.iolaus.stickSpeed * 9);
         } else {
-            ModelActor_SwitchAnim(obj, 0x8C, 0x100);
+            ModelActor_SwitchAnim(obj, ANIM_IOLAUS_SWIM_IDLE, 256);
         }
     }
     if (obj->vars.iolaus.groundState == -3 || obj->vars.iolaus.groundState == -2) {
@@ -1387,7 +1380,7 @@ animated:
                 Ripple_Create(obj, color);
             }
         }
-        Iolaus_Footsteps(obj, 0x4D, 0);
+        Iolaus_Footsteps(obj, SFX0_UNK_77, 0);
     } else {
         WadeRipple_Hide();
         if (gFloorObject != NULL) {
@@ -1400,14 +1393,14 @@ animated:
                 Rumble_SendCmd(3, 0);
                 Rumble_SendCmd(2, 4);
                 Rumble_SendCmd(4, 0);
-                ModelActor_StartAnim(obj, 0x7B, 0x100);
+                ModelActor_StartAnim(obj, ANIM_IOLAUS_LAND, 256);
                 obj->vars.iolaus.actionState = 7;
             }
             Player_Land(obj, obj->floorY);
         } else if ((obj->vars.iolaus.actionState == 0 || obj->vars.iolaus.guarding != 0) && obj->worldPos[1] - obj->floorY > 500.0f) {
             if (obj->vars.iolaus.groundState == 0) {
                 obj->vars.iolaus.groundState = 1;
-                ModelActor_StartAnim(obj, 0x75, 0x100);
+                ModelActor_StartAnim(obj, ANIM_IOLAUS_FALL, 256);
                 if (obj->vars.iolaus.guarding != 0) {
                     obj->vars.iolaus.actionState = 0;
                 }
@@ -1417,9 +1410,9 @@ animated:
                 obj->vars.iolaus.landing.fell = 1;
                 if (gFallTimer > 50) {
                     if (gLastFloorObject != NULL && gLastFloorObject->vars.actor.floorKind == -999) {
-                        Camera_SetMode(gCamera, 0xC, 0);
+                        Camera_SetMode(gCamera, 12, 0);
                     }
-                    Audio_PlaySfxAt(0x46, 1, 7000.0f, obj->worldPos, 0);
+                    Audio_PlaySfxAt(SFX1_IOLAUS_FALL, 1, 7000.0f, obj->worldPos, 0);
                     gFallTimer = -50;
                 }
                 if (gFallTimer != -50) {
@@ -1434,8 +1427,8 @@ animated:
     if (obj->health <= 0) {
         obj->health = 0;
         Obj_SavePos(obj);
-        if (gCamera->unk_28 != 0xC) {
-            Audio_PlaySfxAt(guRandom() % 2 + 0x44, 1, 4000.0f, obj->worldPos, 0);
+        if (gCamera->unk_28 != 12) {
+            Audio_PlaySfxAt(guRandom() % 2 + SFX1_IOLAUS_DEATH, 1, 4000.0f, obj->worldPos, 0);
         }
         Iolaus_Die(obj);
         gLiftGauge = 0;
@@ -1444,11 +1437,11 @@ animated:
     }
     Trigger_Update(0);
     Iolaus_UpdateSector(obj);
-    if (D_8014606C != 0 && D_801460CC != NULL && obj->health != 0) {
+    if (gInteractPressed != 0 && gReadableObject != NULL && obj->health != 0) {
         obj->vel[0] = obj->vel[2] = 0.0f;
-        sprintf(gDialogNameBuf, "DLOBJ_%s_%d", strupr(gLevelTable[gCurrentArea].name), D_801460CC->vars.readable.dialog);
+        sprintf(gDialogNameBuf, "DLOBJ_%s_%d", strupr(gLevelTable[gCurrentArea].name), gReadableObject->vars.readable.dialog);
         Dialog_LoadByName(gDialogNameBuf);
-        D_801460CC = NULL;
+        gReadableObject = NULL;
     }
 }
 
@@ -1471,7 +1464,7 @@ void Iolaus_UpdateSector(Object *obj) {
                 if (cam->vars.genObjCamera.id == gSectors[obj->vars.iolaus.sector].id) {
                     switch (cam->vars.genObjCamera.kind) {
                         case 0:
-                            Camera_SetMode(gCamera, 0xC, 0);
+                            Camera_SetMode(gCamera, 12, 0);
                             obj->vars.iolaus.pathPoint = 0;
                             obj->vars.iolaus.move.path = gSectors[obj->vars.iolaus.sector].id - 1;
                             if (obj->vars.iolaus.move.path < 0) {
@@ -1486,7 +1479,7 @@ void Iolaus_UpdateSector(Object *obj) {
                             gCamera->vars.camera.target = gPlayer;
                             gCamera->vars.camera.eye = cam;
                             gCamera->vars.camera.aimY = 0;
-                            Camera_SetMode(gCamera, 0xA, 0);
+                            Camera_SetMode(gCamera, 10, 0);
                             break;
                     }
                     break;
@@ -1513,7 +1506,7 @@ void Iolaus_UpdateSector(Object *obj) {
  * (guarding) costs 10 health with a spark; otherwise hurt sound and Iolaus_TakeHit. Then picks the
  * nearest object to interact with in front: townspeople and idle player characters (icon 0x10),
  * vine 0x22 (0x11), 0x23 (0x12), 0x39 (0x15, with a larger range for every object after it) or a
- * readable object of type 3/0x48 (0x15, D_801460CC). Sets the icon in interactIcon. Nothing while
+ * readable object of type 3/0x48 (0x15, gReadableObject). Sets the icon in interactIcon. Nothing while
  * knocked down or climbing a ledge. */
 #ifdef NON_MATCHING
 /* NON_MATCHING: the -1 load for arg8 in case 0x89 is scheduled one slot later, and the range
@@ -1538,7 +1531,7 @@ s32 Iolaus_ScanContacts(Object *obj) {
     s32 hitSfx;
     s32 dist;
 
-    D_801460CC = NULL;
+    gReadableObject = NULL;
     first = Obj_First(0);
     end = Obj_End(0);
     damage = 0;
@@ -1550,12 +1543,12 @@ s32 Iolaus_ScanContacts(Object *obj) {
     reach = 50;
     pushOther = 0;
     switch (obj->anim) {
-        case 0x76:
-        case 0x77:
-        case 0x83:
-        case 0x84:
+        case ANIM_IOLAUS_KNOCKDOWN_1:
+        case ANIM_IOLAUS_KNOCKDOWN_2:
+        case ANIM_IOLAUS_GETUP_1:
+        case ANIM_IOLAUS_GETUP_2:
             return 0;
-        case 0x88:
+        case ANIM_IOLAUS_COMBO_4:
             if (!(obj->animTime < 146.0) && obj->animTime < 174.0) {
                 damage = 21;
                 arg5 = 35;
@@ -1563,9 +1556,9 @@ s32 Iolaus_ScanContacts(Object *obj) {
                 range[1] = 550;
                 range[2] = 325;
                 reach = 325;
-                HitEffect_Create(obj, D_800BDA28);
+                HitEffect_Create(obj, gIolausWallObject);
             }
-        case 0x87:
+        case ANIM_IOLAUS_COMBO_3:
             if (!(obj->animTime < 106.0) && obj->animTime < 116.0) {
                 damage = 21;
                 arg5 = 35;
@@ -1573,9 +1566,9 @@ s32 Iolaus_ScanContacts(Object *obj) {
                 range[1] = 500;
                 range[2] = 325;
                 reach = 325;
-                HitEffect_Create(obj, D_800BDA28);
+                HitEffect_Create(obj, gIolausWallObject);
             }
-        case 0x86:
+        case ANIM_IOLAUS_COMBO_2:
             if (!(obj->animTime < 68.0) && obj->animTime < 80.0) {
                 damage = 14;
                 arg5 = 35;
@@ -1583,9 +1576,9 @@ s32 Iolaus_ScanContacts(Object *obj) {
                 range[1] = 500;
                 range[2] = 325;
                 reach = 325;
-                HitEffect_Create(obj, D_800BDA28);
+                HitEffect_Create(obj, gIolausWallObject);
             }
-        case 0x85:
+        case ANIM_IOLAUS_COMBO_1:
             if (!(obj->animTime < 24.0) && obj->animTime < 40.0) {
                 damage = 14;
                 arg5 = 35;
@@ -1593,11 +1586,11 @@ s32 Iolaus_ScanContacts(Object *obj) {
                 range[1] = 500;
                 range[2] = 325;
                 reach = 325;
-                HitEffect_Create(obj, D_800BDA28);
+                HitEffect_Create(obj, gIolausWallObject);
             }
             pushOther = 1;
             break;
-        case 0x8A:
+        case ANIM_IOLAUS_JUMP_ATTACK:
             if (!(obj->animTime < 24.0) && obj->animTime < 57.0) {
                 damage = 57;
                 arg5 = 35;
@@ -1605,14 +1598,14 @@ s32 Iolaus_ScanContacts(Object *obj) {
                 range[1] = 500;
                 range[2] = 425;
                 reach = 425;
-                HitEffect_Create(obj, D_800BDA28);
+                HitEffect_Create(obj, gIolausWallObject);
             }
             pushOther = 1;
             knockDown = 1;
             arg8 = 1;
             canBlock = 0;
             break;
-        case 0x93:
+        case ANIM_IOLAUS_DASH_ATTACK:
             if (!(obj->animTime < 21.0) && obj->animTime < 29.0) {
                 damage = 52;
                 arg5 = 35;
@@ -1620,11 +1613,11 @@ s32 Iolaus_ScanContacts(Object *obj) {
                 range[1] = 600;
                 range[2] = 375;
                 reach = 375;
-                HitEffect_Create(obj, D_800BDA28);
+                HitEffect_Create(obj, gIolausWallObject);
             }
             pushOther = 1;
             break;
-        case 0x89:
+        case ANIM_IOLAUS_SPIN_ATTACK:
             if (!(obj->animTime < 13.0) && obj->animTime < 23.0) {
                 damage = 23;
                 arg5 = 35;
@@ -1632,7 +1625,7 @@ s32 Iolaus_ScanContacts(Object *obj) {
                 range[1] = 500;
                 range[2] = 375;
                 reach = 375;
-                HitEffect_Create(obj, D_800BDA28);
+                HitEffect_Create(obj, gIolausWallObject);
             }
             pushOther = 1;
             knockDown = 0;
@@ -1649,63 +1642,63 @@ s32 Iolaus_ScanContacts(Object *obj) {
         hitSfx = -1;
         health = obj->health;
         switch (o->type) {
-            case 0x15:
+            case OBJ_TYPE_MINOTAUR:
                 hit = Minotaur_Collide(o, obj, range, reach, damage, arg5, pushOther, arg8);
                 break;
-            case 0x16:
+            case OBJ_TYPE_CYCLOPS:
                 hit = Cyclops_Collide(o, obj, range, reach, damage, arg5, pushOther, knockDown, arg8);
                 break;
-            case 0x18:
+            case OBJ_TYPE_WARRIOR:
                 hit = Warrior_Collide(o, obj, range, reach, damage, arg5, pushOther, knockDown, arg8,
                                     canBlock);
                 break;
-            case 0x19:
+            case OBJ_TYPE_THIEF:
                 hit = Thief_Contact(o, obj, range, reach, damage, arg5, pushOther, knockDown, arg8);
                 break;
-            case 0xF:
+            case OBJ_TYPE_WOLF:
                 hit = Wolf_Contact(o, obj, range, reach, damage, arg5, pushOther, arg8);
                 break;
-            case 0x1E:
+            case OBJ_TYPE_DUMMY:
                 hit = Dummy_Hit(o, obj, range, reach, damage, arg5, pushOther, arg8);
                 break;
-            case 0x1B:
+            case OBJ_TYPE_SATYR:
                 hit = Satyr_Collide(o, obj, range, reach, damage, arg5, pushOther, knockDown, arg8);
                 break;
-            case 0x40:
+            case OBJ_TYPE_BREAKABLE:
                 hit = Spawner_Contact(o, obj, damage, arg5, arg8);
-                hitSfx = 0x82;
+                hitSfx = SFX0_UNK_130;
                 break;
-            case 0x41:
+            case OBJ_TYPE_UNK_65:
                 hit = ScriptObj_Contact(o, obj, damage, arg5, arg8);
                 break;
-            case 0x46:
+            case OBJ_TYPE_PICKUP:
                 hit = Pickup_Contact(o, obj);
                 break;
-            case 0x39:
+            case OBJ_TYPE_CHEST:
                 hit = Chest_Contact(o, obj);
-                hitSfx = 0x82;
+                hitSfx = SFX0_UNK_130;
                 break;
-            case 0x3E:
+            case OBJ_TYPE_FIRE:
                 hit = Fire_Contact(o, obj);
                 break;
-            case 0x10:
+            case OBJ_TYPE_WITCH:
                 hit = Witch_Contact(o, obj, range, reach, damage, arg5, pushOther, arg8);
                 break;
-            case 0x11:
+            case OBJ_TYPE_HARPY:
                 hit = Harpy_Contact(o, obj, range, reach, damage, arg5, pushOther, arg8);
                 break;
-            case 0x20:
+            case OBJ_TYPE_THROWABLE:
                 hit = Solid_Contact(o, obj, range, reach, damage);
-                hitSfx = 0x82;
+                hitSfx = SFX0_UNK_130;
                 break;
             default:
-                if (IN_RANGE(o->type, 0x26, 0x3D)) {
+                if (IN_RANGE(o->type, 38, 61)) {
                     Npc_PushOut(o, obj);
                 }
                 break;
         }
         if (hit & 1) {
-            if (o->type == 0x20) {
+            if (o->type == OBJ_TYPE_THROWABLE) {
                 Spark_Create(obj->worldPos[0], obj->worldPos[1] + obj->height - 50.0f, obj->worldPos[2]);
             }
             if ((obj->unk_D8 == 0) & (hitSfx != -1)) {
@@ -1724,18 +1717,18 @@ s32 Iolaus_ScanContacts(Object *obj) {
                 Obj_TakeDamage(NULL, obj, 10);
                 obj->vars.iolaus.guarding = 1;
                 Spark_Create(obj->worldPos[0], obj->worldPos[1] + obj->height - 50.0f, obj->worldPos[2]);
-                Audio_PlaySfxAt(guRandom() % 2 + 0x86, 0, 4000.0f, obj->worldPos, 0);
+                Audio_PlaySfxAt(guRandom() % 2 + SFX0_UNK_134, 0, 4000.0f, obj->worldPos, 0);
                 obj->cooldown = 6;
             }
         } else if (hit & 2) {
             if (obj->cooldown == 0) {
-                Audio_PlaySfxAt(guRandom() % 3 + 0x47, 1, 4000.0f, obj->worldPos, 0);
+                Audio_PlaySfxAt(guRandom() % 3 + SFX1_IOLAUS_HURT, 1, 4000.0f, obj->worldPos, 0);
                 obj->cooldown = 6;
             }
             Iolaus_TakeHit(o, obj, health);
         }
-        if (IN_RANGE(o->type, 0x14, 0x3A)) {
-            if (o->type == 0x39) {
+        if (IN_RANGE(o->type, 20, 58)) {
+            if (o->type == OBJ_TYPE_CHEST) {
                 bonus = 100;
                 dist = Obj_Distance(obj, o, 1, 1);
                 if ((dist <= o->vars.actor.range + 100) & (dist < best)) {
@@ -1744,7 +1737,7 @@ s32 Iolaus_ScanContacts(Object *obj) {
                         sel = o;
                     }
                 }
-            } else if (o->type == 0x22) {
+            } else if (o->type == OBJ_TYPE_CLIMBABLE) {
                 dist = Obj_Distance(obj, o, 1, 1);
                 if ((dist <= o->vars.actor.range) & (dist < best)) {
                     if (Obj_InView(obj, o, 0x5000, 0)) {
@@ -1761,7 +1754,7 @@ s32 Iolaus_ScanContacts(Object *obj) {
                     }
                 }
             }
-        } else if ((o->type == 0x48 || o->type == 3) && o->vars.readable.dialog > 0 && o->vars.readable.range > 0) {
+        } else if ((o->type == OBJ_TYPE_SCENERY || o->type == OBJ_TYPE_UNK_3) && o->vars.readable.dialog > 0 && o->vars.readable.range > 0) {
             dist = Vec3_Distance(obj->worldPos, o->worldPos);
             if ((dist <= o->vars.readable.range) & (dist <= best)) {
                 if (o->vars.readable.anyAngle != 0 || Obj_InView(obj, o, 0x5000, 0)) {
@@ -1774,46 +1767,46 @@ s32 Iolaus_ScanContacts(Object *obj) {
     obj->vars.iolaus.interactIcon = -1;
     if (sel != NULL) {
         switch (sel->type) {
-            case 0x18:
+            case OBJ_TYPE_WARRIOR:
                 if (sel->update == Warrior_WaitDialog) {
-                    obj->vars.iolaus.interactIcon = 0x10;
+                    obj->vars.iolaus.interactIcon = 16;
                 }
                 break;
-            case 0x16:
+            case OBJ_TYPE_CYCLOPS:
                 if (sel->vars.cyclops.wakeState != 0) {
                     break;
                 }
-            case 0x27:
-            case 0x28:
-            case 0x29:
-            case 0x2A:
-            case 0x2B:
-            case 0x2C:
-            case 0x2D:
-            case 0x2F:
-            case 0x30:
-            case 0x31:
-            case 0x32:
-            case 0x33:
-            case 0x34:
-            case 0x35:
-            case 0x36:
-            case 0x37:
-                obj->vars.iolaus.interactIcon = 0x10;
+            case OBJ_TYPE_HERCULES_NPC:
+            case OBJ_TYPE_CHIRON:
+            case OBJ_TYPE_SALMONEUS:
+            case OBJ_TYPE_IOLAUS_NPC:
+            case OBJ_TYPE_APHRODITE:
+            case OBJ_TYPE_SCRIBE:
+            case OBJ_TYPE_UNK_45:
+            case OBJ_TYPE_UNK_47:
+            case OBJ_TYPE_LITTLE_GIRL:
+            case OBJ_TYPE_SERENA_NPC:
+            case OBJ_TYPE_MAYOR:
+            case OBJ_TYPE_HEPHAESTUS:
+            case OBJ_TYPE_BAKER:
+            case OBJ_TYPE_ZEUS:
+            case OBJ_TYPE_FARMER:
+            case OBJ_TYPE_TAILOR:
+                obj->vars.iolaus.interactIcon = 16;
                 break;
-            case 0x22:
-                obj->vars.iolaus.interactIcon = 0x11;
+            case OBJ_TYPE_CLIMBABLE:
+                obj->vars.iolaus.interactIcon = 17;
                 break;
-            case 0x39:
-                obj->vars.iolaus.interactIcon = 0x15;
+            case OBJ_TYPE_CHEST:
+                obj->vars.iolaus.interactIcon = 21;
                 break;
-            case 0x23:
-                obj->vars.iolaus.interactIcon = 0x12;
+            case OBJ_TYPE_PUSH_BLOCK:
+                obj->vars.iolaus.interactIcon = 18;
                 break;
-            case 0x3:
-            case 0x48:
-                obj->vars.iolaus.interactIcon = 0x15;
-                D_801460CC = sel;
+            case OBJ_TYPE_UNK_3:
+            case OBJ_TYPE_SCENERY:
+                obj->vars.iolaus.interactIcon = 21;
+                gReadableObject = sel;
                 break;
         }
     }
@@ -1835,21 +1828,21 @@ s32 Iolaus_TakeHit(Object *attacker, Object *obj, s32 health) {
     if (obj->vars.iolaus.knockdownDamage >= 175) {
         if (Obj_InView(obj, attacker, 0x8000, 0)) {
             if (!Obj_CanMoveBack(obj)) {
-                ModelActor_SetAnim(obj, 0x76, 0x100);
+                ModelActor_SetAnim(obj, ANIM_IOLAUS_KNOCKDOWN_1, 256);
             } else {
-                ModelActor_SetAnim(obj, 0x77, 0x100);
+                ModelActor_SetAnim(obj, ANIM_IOLAUS_KNOCKDOWN_2, 256);
             }
         } else if (Obj_CanMoveForward(obj)) {
-            ModelActor_SetAnim(obj, 0x76, 0x100);
+            ModelActor_SetAnim(obj, ANIM_IOLAUS_KNOCKDOWN_1, 256);
         } else {
-            ModelActor_SetAnim(obj, 0x77, 0x100);
+            ModelActor_SetAnim(obj, ANIM_IOLAUS_KNOCKDOWN_2, 256);
         }
         obj->vars.iolaus.knockdownDamage = 0;
         obj->vars.iolaus.knockedDown = 1;
         down = TRUE;
     } else {
         obj->vars.iolaus.knockdownDamage += health - obj->health;
-        ModelActor_SetAnim(obj, 0x78, 0x100);
+        ModelActor_SetAnim(obj, ANIM_IOLAUS_STAGGER, 256);
         down = FALSE;
     }
     obj->vars.iolaus.actionState = 7;
@@ -1876,7 +1869,7 @@ void Iolaus_LockedUpdate(Object *obj) {
             }
         }
         ModelActor_AnimLoop(obj);
-        ModelActor_SetAnim(obj, 0x73, 0x100);
+        ModelActor_SetAnim(obj, ANIM_IOLAUS_IDLE, 256);
         gFloorY = obj->floorY;
         Obj_MoveAndLand(obj, 1);
         obj->floorY = gFloorY;
@@ -1917,9 +1910,9 @@ void Iolaus_WalkPath(Object *obj) {
         }
     }
     obj->rotY = AngleApproach(((atan2s(dx, dz) & 0xFFFF) + 0x8000) & 0xFFFF, obj->rotY & 0xFFFF, 4);
-    ModelActor_SwitchAnim(obj, 0x7C, 0x148);
+    ModelActor_SwitchAnim(obj, ANIM_IOLAUS_RUN, 328);
     ModelActor_AnimLoop(obj);
-    Obj_SetForwardSpeed(obj, 0x668);
+    Obj_SetForwardSpeed(obj, 1640);
     Obj_ApplyVelocityDt(obj);
     gFloorY = obj->floorY;
     Obj_MoveAndLand(obj, 1);
@@ -1938,7 +1931,7 @@ static const Vec3f D_80005570 = { 595.0f, 0.0f, 2790.0f };
 static const Vec3f D_8000557C = { 685.0f, 0.0f, 915.0f };
 static const Vec3f D_80005588 = { -745.0f, 0.0f, 3490.0f };
 static const Vec3f D_80005594 = { -1895.0f, 0.0f, 3570.0f };
-static const Vec3f D_800055A0[14] = {
+static const Vec3f sIolausDemo2Path[14] = {
     { 290.0f, 0.0f, -3270.0f },
     { 290.0f, 0.0f, 4880.0f },
     { -3660.0f, 0.0f, 4880.0f },
@@ -1958,7 +1951,7 @@ static const Vec3f D_800055A0[14] = {
 /* Sets up the area's scripted walk paths; in area 0x3C the character starts walking path 0. */
 void Iolaus_InitPath(Object *obj) {
     switch (gCurrentArea) {
-        case 0x2E:
+        case AREA_CAVE:
             gIolausPaths[0].count = 1;
             gIolausPaths[0].pts[0] = D_80005564;
             gIolausPaths[1].count = 2;
@@ -1969,22 +1962,22 @@ void Iolaus_InitPath(Object *obj) {
             gIolausPaths[2].pts[1] = D_80005588;
             gIolausPaths[2].pts[2] = D_80005594;
             break;
-        case 0x3C:
+        case AREA_DEMO2:
             gIolausPaths[0].count = 14;
-            gIolausPaths[0].pts[0] = D_800055A0[0];
-            gIolausPaths[0].pts[1] = D_800055A0[1];
-            gIolausPaths[0].pts[2] = D_800055A0[2];
-            gIolausPaths[0].pts[3] = D_800055A0[3];
-            gIolausPaths[0].pts[4] = D_800055A0[4];
-            gIolausPaths[0].pts[5] = D_800055A0[5];
-            gIolausPaths[0].pts[6] = D_800055A0[6];
-            gIolausPaths[0].pts[7] = D_800055A0[7];
-            gIolausPaths[0].pts[8] = D_800055A0[8];
-            gIolausPaths[0].pts[9] = D_800055A0[9];
-            gIolausPaths[0].pts[10] = D_800055A0[10];
-            gIolausPaths[0].pts[11] = D_800055A0[11];
-            gIolausPaths[0].pts[12] = D_800055A0[12];
-            gIolausPaths[0].pts[13] = D_800055A0[13];
+            gIolausPaths[0].pts[0] = sIolausDemo2Path[0];
+            gIolausPaths[0].pts[1] = sIolausDemo2Path[1];
+            gIolausPaths[0].pts[2] = sIolausDemo2Path[2];
+            gIolausPaths[0].pts[3] = sIolausDemo2Path[3];
+            gIolausPaths[0].pts[4] = sIolausDemo2Path[4];
+            gIolausPaths[0].pts[5] = sIolausDemo2Path[5];
+            gIolausPaths[0].pts[6] = sIolausDemo2Path[6];
+            gIolausPaths[0].pts[7] = sIolausDemo2Path[7];
+            gIolausPaths[0].pts[8] = sIolausDemo2Path[8];
+            gIolausPaths[0].pts[9] = sIolausDemo2Path[9];
+            gIolausPaths[0].pts[10] = sIolausDemo2Path[10];
+            gIolausPaths[0].pts[11] = sIolausDemo2Path[11];
+            gIolausPaths[0].pts[12] = sIolausDemo2Path[12];
+            gIolausPaths[0].pts[13] = sIolausDemo2Path[13];
             obj->vars.iolaus.move.path = 0;
             obj->vars.iolaus.pathPoint = 0;
             obj->update = Iolaus_WalkPath;
@@ -2005,64 +1998,64 @@ void Iolaus_Footsteps(Object *obj, s32 surface, s32 bank) {
     }
     step1 = 0.0f;
     switch (obj->anim) {
-        case 0x7D:
+        case ANIM_IOLAUS_WALK:
             step1 = 9.0f;
             step2 = 25.0f;
             break;
-        case 0x79:
+        case ANIM_IOLAUS_JOG:
             step1 = 13.0f;
             step2 = 29.0f;
             break;
-        case 0x7C:
+        case ANIM_IOLAUS_RUN:
             step1 = 15.0f;
             step2 = 31.0f;
             break;
-        case 0x80:
+        case ANIM_IOLAUS_VINE_UP:
             step1 = 1.0f;
             step2 = 17.0f;
             break;
-        case 0x81:
+        case ANIM_IOLAUS_VINE_DOWN:
             step1 = 5.0f;
             step2 = 21.0f;
             break;
-        case 0x82:
+        case ANIM_IOLAUS_VINE_OVER:
             step1 = 1.0f;
             step2 = 20.0f;
             break;
-        case 0x8C:
+        case ANIM_IOLAUS_SWIM_IDLE:
             bank = 2;
-            sfx = guRandom() % 2 + 0x21;
+            sfx = guRandom() % 2 + SFX2_SWIM_IDLE;
             step2 = 21.0f;
             break;
-        case 0x8B:
+        case ANIM_IOLAUS_SWIM:
             bank = 2;
-            sfx = guRandom() % 2 + 0x1E;
+            sfx = guRandom() % 2 + SFX2_SWIM;
             step1 = 11.0f;
             step2 = 27.0f;
             break;
     }
-    if (sfx == 0x8B) {
+    if (sfx == SFX0_UNK_139) {
         bank = 1;
     }
     if (step1 > 0.0f) {
-        if (obj->animTime >= step1 && obj->animTime < step2 && D_800B69C4 == 0) {
-            D_800B69C4 = 1;
-            D_800B69C8 = 0;
+        if (obj->animTime >= step1 && obj->animTime < step2 && sIolausStepAPlayed == 0) {
+            sIolausStepAPlayed = 1;
+            sIolausStepBPlayed = 0;
             Audio_PlaySfxAt(sfx, bank, 5000.0f, obj->worldPos, 0);
         }
-        if ((obj->animTime >= step2 || obj->animTime < step1) && D_800B69C8 == 0) {
-            D_800B69C4 = 0;
-            D_800B69C8 = 1;
+        if ((obj->animTime >= step2 || obj->animTime < step1) && sIolausStepBPlayed == 0) {
+            sIolausStepAPlayed = 0;
+            sIolausStepBPlayed = 1;
             Audio_PlaySfxAt(sfx + 1, bank, 5000.0f, obj->worldPos, 0);
         }
     } else {
-        if (obj->animTime >= step1 && obj->animTime < step2 && D_800B69C4 == 0) {
-            D_800B69C4 = 1;
-            D_800B69C8 = 0;
+        if (obj->animTime >= step1 && obj->animTime < step2 && sIolausStepAPlayed == 0) {
+            sIolausStepAPlayed = 1;
+            sIolausStepBPlayed = 0;
         }
-        if ((obj->animTime >= step2 || obj->animTime < step1) && D_800B69C8 == 0) {
-            D_800B69C4 = 0;
-            D_800B69C8 = 1;
+        if ((obj->animTime >= step2 || obj->animTime < step1) && sIolausStepBPlayed == 0) {
+            sIolausStepAPlayed = 0;
+            sIolausStepBPlayed = 1;
             Audio_PlaySfxAt(sfx, bank, 5000.0f, obj->worldPos, 0);
         }
     }

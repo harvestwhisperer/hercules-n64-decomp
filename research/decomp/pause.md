@@ -36,8 +36,8 @@ unreachable there; p2000 opens it on START instead (and with L in area 0x2C).
 
 Screen switching: R and Z cycle the three screens (Inventory: R → Map, Z → Stats; Map: R → Stats,
 Z → Inventory; Stats: R → Inventory, Z → Map); START resumes. The input handler only sets
-`obj->unk_7C` (2 resume, 3 Stats, 4 Inventory, 5 Map) and the fade step `D_80152568` (0x20 when
-switching, 0x100 when opening/resuming) and `D_80152564` (1: draw a black quad behind the screen
+`obj->unk_7C` (2 resume, 3 Stats, 4 Inventory, 5 Map) and the fade step `sPauseFadeStep` (0x20 when
+switching, 0x100 when opening/resuming) and `sPauseDrawBlack` (1: draw a black quad behind the screen
 while switching). The draw function of the current screen fades `obj->unk_18` (alpha) in to 255,
 or out to 0 and then frees its resources (`Pause_FreeStats`/`Pause_FreeMap`/`Pause_FreeInventory`:
 `Resource_FreeTag(3)` + `DelayLoop`) and opens the next screen. While held, R and Z show a
@@ -158,7 +158,7 @@ item's icon into it.
 - `Pause_Update` (p2000): START (or L in area 0x2C, then without the player-state check) opens the
   debug menu "PAUSED" `gPauseMenu` as screen 1 (`priority` 13, `unk_84` = table, `unk_48` = 0,
   `update` = `PauseMenu_Draw`); retail opens Vital Statistics (`Pause_OpenStats`) and also calls
-  `Rumble_StopNow(0)` and clears `unk_48` and `D_80152564`.
+  `Rumble_StopNow(0)` and clears `unk_48` and `sPauseDrawBlack`.
 - `Pause_OpenStats` (p1999, p2000): Vital Statistics background resources 0x86B/0x86A (us 0x86D/0x86C).
 - `Pause_Close` (PAL): `gPauseHeapReserve` is malloc'd with 0x208B0 bytes (us 0x1D9C0).
 - `Pause_OpenMap`, `Pause_OpenInventory`, `Pause_OpenStats` (PAL): renumbered resources, and a localized

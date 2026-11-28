@@ -150,6 +150,7 @@ lint:
 	$(PYTHON) tools/atlas/atlas.py lint
 	$(PYTHON) tools/gen_c.py --check
 	$(PYTHON) tools/sect_split.py --check
+	$(PYTHON) tools/rsc.py ids --check
 
 -include $(shell find $(BUILD_DIR) -name '*.d' 2>/dev/null)
 

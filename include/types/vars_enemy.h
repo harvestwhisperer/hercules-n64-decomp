@@ -20,7 +20,7 @@ typedef struct WarriorVars {
     /* 0x03C */ s32 homeZ; /* home z of the wander area */
     /* 0x040 */ s32 wanderRadius; /* MOJO p5: wander radius around home */
     /* 0x044 */ s32 speed; /* MOJO p6: move and animation speed, 130 = normal */
-    /* 0x048 */ s32 variant; /* MOJO p7: town person id (dialog trigger name D_800C7FA8[variant]) */
+    /* 0x048 */ s32 variant; /* MOJO p7: town person id (dialog trigger name gNpcDialogNames[variant]) */
     /* 0x04C */ ObjectHold hold; /* carry / throw state (generic) */
     /* 0x050 */ s32 throwHeading; /* knock-back slide heading; also the generic throw heading */
     /* 0x054 */ s32 range; /* MOJO p10: town person's dialog trigger range */

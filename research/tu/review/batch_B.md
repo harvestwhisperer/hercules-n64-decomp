@@ -71,7 +71,7 @@ Obj_DestroyOutsideRange does not.
   `ro ALIGN`.
 
 ### Note on existing data
-`D_800A88B8` (0x490 bytes of zero, referenced only by tu_13540 `RenderState_Set`) is inside the new
+`gTexGenTexture` (0x490 bytes of zero, referenced only by tu_13540 `RenderState_Set`) is inside the new
 main object's `.data` run. The likely explanation is a global defined in main and used extern
 from tu_13540, so the owner "conflict" in `owners.tsv` is expected and not a boundary problem.
 
@@ -227,7 +227,7 @@ src/game/core/cont SiLock_Init candidate data pad; controller/rumble/controller-
   CFF0, so it can't be separated from CFF0, and D190/D264 both call CFF0.
 - `Rumble_StopNow` (stop rumble on channel n): it uses the same `gSiMesgQueue`/`gPfs` pak
   state as D364/D7B4/D99C/DAA4/E718 on both sides of it.
-- Not `ro ok`: `Pak_ReadFile` (`ro SHARED D_800014C0`) and `Pak_Scan` (`ro ALIGN`). The
+- Not `ro ok`: `Pak_ReadFile` (`ro SHARED sPakExtName`) and `Pak_Scan` (`ro ALIGN`). The
   controller part therefore stays one object to the TU end.
 
 ### Names (suggestions)

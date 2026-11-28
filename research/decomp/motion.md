@@ -9,7 +9,7 @@ integer power, world-to-screen projection, and a direction/distance helper.
 - Frame time: `gDeltaTicks` (s32, "time elapsed this frame") with a `/ 100.0f` scale, and
   `gDeltaTime` (f32, written by tu_19450 `Frame_Advance` from the frame time and clamped).
 - Projection: subtract the position of the camera object (`gCamera->unk_FC`), rotate by the view
-  matrix `gViewRot`, then `x * f / z + 160`, `120 - y * f / z` with `f = D_800BCCF0`: a 320x240
+  matrix `gViewRot`, then `x * f / z + 160`, `120 - y * f / z` with `f = gProjScale`: a 320x240
   screen.
 - Object fields evidenced here: `0x108` f32[3] velocity, `0x114` f32[3] acceleration (both scaled
   by `dt / 100`), `0x008` heading (16-bit angle; `Obj_SetForwardSpeed` sets velocity x/z to
@@ -53,7 +53,7 @@ integer power, world-to-screen projection, and a direction/distance helper.
 - Existing field comment to change (not done): `unk_20` "sound emitter: countdown to the next
   repeat" is a generic per-object timer (`Obj_TickTimer`, 14 callers).
 - Added to other headers: `tu_19450.h` `extern f32 gDeltaTime`; `tu_0A450.h`
-  `extern Object *gCamera` (camera object; atlas tu = tu_0A450) and `extern f32 D_800BCCF0`
+  `extern Object *gCamera` (camera object; atlas tu = tu_0A450) and `extern f32 gProjScale`
   (projection scale; atlas tu blank, placed with its neighbour); new `tu_304C0.h` with
   `f32 Vec3_Distance(f32 *a, f32 *b)`.
 

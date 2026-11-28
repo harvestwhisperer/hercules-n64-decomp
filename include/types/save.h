@@ -24,17 +24,17 @@ typedef struct SaveSlot {
     /* 0x044 */ s32 itemCounts[91];    /* word 0 of each gItems entry */
     /* 0x1B0 */ DialogVars dialogVars; /* gDialogVars */
     /* 0x320 */ Object camera;    /* gSavedCamera */
-    /* 0x4B8 */ s32 unk_4B8;       /* D_800C8194 */
-    /* 0x4BC */ f32 unk_4BC[3];    /* D_800BDDB8 */
-    /* 0x4C8 */ s32 unk_4C8;       /* D_800BDA14 */
-    /* 0x4CC */ s32 unk_4CC;       /* D_800BD2E0 */
-    /* 0x4D0 */ s32 unk_4D0;       /* D_800C7EB4 */
-    /* 0x4D4 */ s32 unk_4D4;       /* D_800BDDCC */
-    /* 0x4D8 */ s32 unk_4D8;       /* D_800BDDD4 */
-    /* 0x4DC */ s32 unk_4DC;       /* D_800BDDD8 */
-    /* 0x4E0 */ s32 unk_4E0;       /* D_800BDDDC */
-    /* 0x4E4 */ s32 unk_4E4;       /* D_800BDA8C */
-    /* 0x4E8 */ s32 unk_4E8;       /* D_800BDCD8 */
+    /* 0x4B8 */ s32 unk_4B8;       /* gSavedCameraHold */
+    /* 0x4BC */ f32 unk_4BC[3];    /* gSavedCameraHoldPos */
+    /* 0x4C8 */ s32 unk_4C8;       /* gSavedCameraAutoTurn */
+    /* 0x4CC */ s32 unk_4CC;       /* gSavedCameraRecenterBlocked */
+    /* 0x4D0 */ s32 unk_4D0;       /* gSavedStickIdleFrames */
+    /* 0x4D4 */ s32 unk_4D4;       /* gSavedCameraDist0 */
+    /* 0x4D8 */ s32 unk_4D8;       /* gSavedCameraDist1 */
+    /* 0x4DC */ s32 unk_4DC;       /* gSavedCameraDist2 */
+    /* 0x4E0 */ s32 unk_4E0;       /* gSavedCameraDist3 */
+    /* 0x4E4 */ s32 unk_4E4;       /* gSavedCameraSnap */
+    /* 0x4E8 */ s32 unk_4E8;       /* gSavedCameraBlockedFrames */
     /* 0x4EC */ s32 language;       /* gLanguage (language) */
     /* 0x4F0 */ u8 pad_4F0[0x30];
 } SaveSlot;

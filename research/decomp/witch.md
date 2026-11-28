@@ -37,7 +37,7 @@ on defeat), `unk_138` floor height passed through `gFloorY` to `Obj_MoveAndLand`
 After each move it clamps `unk_FC[1]` between `unk_68 - unk_12C` and `unk_68` and calls
 `Obj_RestorePosKeepRot` when clamping.
 
-Floor tint: after `Obj_MoveAndLand`, if `D_800BDCE0` (an `Object *` set by the collision code
+Floor tint: after `Obj_MoveAndLand`, if `gSurfaceObject` (an `Object *` set by the collision code
 from the `gGeomSubset` list) is set, its `unk_48`/`unk_4C`/`unk_50` are used as an RGB colour
 (0,0,0 → white) for `Ripple_Create(obj, rgb)` every other frame. The same block appears three
 times (written out each time; the ROM has three copies).
@@ -89,7 +89,7 @@ or (1-5) `gDialogActive != 0` suppresses only the hit sound and effect, not the 
 - `gSfxVolume`: used here as `s32 []` indexed by `Object.unk_34` (1..), declared `extern s32`
   (effects volume) in `audio.c`. One of them is wrong or the label covers two variables; not
   resolved (declared locally in both TUs as `extern s32 gSfxVolume[];`).
-- New data types (declared file-locally): `D_800BDCE0` `Object *` (object under the actor from
+- New data types (declared file-locally): `gSurfaceObject` `Object *` (object under the actor from
   the collision code; `unk_48`/`unk_4C`/`unk_50` RGB), `gPlayerInvulnTimer` `s32` (no enemy attack
   while set), `gModelSlotObj[0x21]` `Object *` (the per-model-slot object table).
 
@@ -124,5 +124,5 @@ or (1-5) `gDialogActive != 0` suppresses only the hit sound and effect, not the 
 | 0x7C | hurtState | Witch_Hurt |
 | 0x90 | attackSlots | create 0 |
 
-Other objects: the floor surface `D_800BDCE0` is read through `vars.surface.color[]` (SurfaceVars,
+Other objects: the floor surface `gSurfaceObject` is read through `vars.surface.color[]` (SurfaceVars,
 `types/vars_actor.h`; MOJO p7..p9 of a collision -1 scrolling prop).

@@ -14,7 +14,7 @@ Evidence: `scAddClient` / `scGetGfxTaskQ` / `osSendMesg` to that queue (`src/gam
 `gRdpFifoBuffer` (0x20000 bytes, end pointer as `output_buff_size`), yield buffer `gYieldBuffer`
 (`OS_YIELD_DATA_SIZE` 0xC00).
 
-Data owned: `.data` `gGfxUcodes` (ucode table, 8 bytes), `D_800B8148` (toggled per swap, not read
+Data owned: `.data` `gGfxUcodes` (ucode table, 8 bytes), `sSwapParity` (toggled per swap, not read
 anywhere), `D_800B814C` (set to -1 at init, not read anywhere; 0x14-byte label);
 `.bss` `gRdpFifoBuffer` (RDP FIFO buffer), `sGfxClient` (`ScClient`), `sGfxDoneMsg` (`s16[2]`),
 `sGfxClientMsgs` (`OSMesg[8]`), `gGfxTaskQ` (`OSMesgQueue *`), `sGfxSwapDoneMsg` (`s16[2]`),
@@ -35,7 +35,7 @@ sends the frame with `Gfx_SendTask(task, dl, size, 0, SC_SWAPBUFFER)`).
 | `Gfx_InitTaskMsgs(arg0)` | sets the task-done message values (2, 4), `D_800B814C = -1`, counter 0; `arg0` unused (callers pass 0) | `Gfx_InitClient` | matching | — |
 | `Gfx_InitClient(sc)` | init: message queue `gGfxClientQ` (8), `scAddClient`, keeps `scGetGfxTaskQ(sc)` | `mainproc` | matching | `Gfx_InitClient` (tentative) |
 | `Gfx_WaitFrame` | waits for a "swap task done" message, then the next retrace | `Gfx_EndFrame` | matching (us, pal, p1999, p2000) | `Gfx_WaitFrame` (tentative) |
-| `Gfx_SendTask(task, dl, size, ucode, flags)` | fills and sends a graphics task; on `SC_SWAPBUFFER` flips `gFramebufferIndex` (frame buffer of the next task) and `D_800B8148` | `Gfx_EndFrame` | matching | `Gfx_SendTask` (tentative) |
+| `Gfx_SendTask(task, dl, size, ucode, flags)` | fills and sends a graphics task; on `SC_SWAPBUFFER` flips `gFramebufferIndex` (frame buffer of the next task) and `sSwapParity` | `Gfx_EndFrame` | matching | `Gfx_SendTask` (tentative) |
 
 ## PAL difference (for `docs/version_diffs.md`)
 

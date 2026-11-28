@@ -142,7 +142,7 @@ nodes `D_800BD368`/`D_800C8198` to `D_800BD300`/`D_800C8130`.
   (vertices; `src/game/core/resource.c` declares it `s32`, collision.c and this TU `Vtx *`).
 - Globals declared locally here that other TUs also use (candidates for `tu_0A450.h` or the
   owner's header): `gActorSheathMtx`, `gActorWeaponMtx` (held-item node matrix indices), `gHercSheathMtxLocal`,
-  `D_800BC9E8` (`Mtx`), `gBreakableActors` (`Object *[]`), `gShadowObjects` (`Object *[]`, shadow
+  `gCarryMtx` (`Mtx`), `gBreakableActors` (`Object *[]`), `gShadowObjects` (`Object *[]`, shadow
   queue), `gPlayerInvulnBlink`, `gFallTimer`, `gHercWeaponMtxLocal`, `gIolausStaffMtx`, `gMnemPalmMtxLocal`, `gMnemHeadMtxLocal`,
   `gMnemPalmMtx`.
 - `docs/resources.md` "model": command 6 format and texture formats as in the summary.

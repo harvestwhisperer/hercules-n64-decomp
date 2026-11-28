@@ -45,7 +45,7 @@ void Npc_PushOut(Object *npc, Object *other) {
     s32 dist;
 
     switch (npc->type) {
-        case 0x32:
+        case OBJ_TYPE_MAYOR:
             if (npc->vars.npc.glow != NULL && gDialogVars.mayorGem == 0) {
                 rangeX = 270;
                 rangeY = 500;
@@ -54,37 +54,37 @@ void Npc_PushOut(Object *npc, Object *other) {
                 break;
             }
             /* fallthrough */
-        case 0x27:
-        case 0x29:
-        case 0x2A:
-        case 0x2B:
-        case 0x2C:
-        case 0x2D:
-        case 0x2F:
-        case 0x30:
-        case 0x33:
-        case 0x34:
-        case 0x35:
-        case 0x36:
-        case 0x37:
+        case OBJ_TYPE_HERCULES_NPC:
+        case OBJ_TYPE_SALMONEUS:
+        case OBJ_TYPE_IOLAUS_NPC:
+        case OBJ_TYPE_APHRODITE:
+        case OBJ_TYPE_SCRIBE:
+        case OBJ_TYPE_UNK_45:
+        case OBJ_TYPE_UNK_47:
+        case OBJ_TYPE_LITTLE_GIRL:
+        case OBJ_TYPE_HEPHAESTUS:
+        case OBJ_TYPE_BAKER:
+        case OBJ_TYPE_ZEUS:
+        case OBJ_TYPE_FARMER:
+        case OBJ_TYPE_TAILOR:
             rangeX = 100;
             rangeY = 500;
             rangeZ = 100;
             radius = 100;
             break;
-        case 0x3B:
+        case OBJ_TYPE_FROG:
             rangeX = 50;
             rangeY = 50;
             rangeZ = 50;
             radius = 50;
             break;
-        case 0x3C:
+        case OBJ_TYPE_CRITTER:
             rangeX = 75;
             rangeY = 75;
             rangeZ = 75;
             radius = 75;
             break;
-        case 0x31:
+        case OBJ_TYPE_SERENA_NPC:
             rangeX = 150;
             rangeY = 500;
             rangeZ = 150;
@@ -112,11 +112,12 @@ void Npc_PushOut(Object *npc, Object *other) {
     }
 }
 
-/* Creates Salmoneus (model 0x28, type 0x29) at (x, y, z); trigger "DLSALMO_SHOPPING". */
+/* Creates Salmoneus (model slot MSLOT_SALMONEUS, type OBJ_TYPE_SALMONEUS) at (x, y, z); trigger
+ * "DLSALMO_SHOPPING". */
 Object *Salmoneus_Create(s32 x, s32 y, s32 z) {
-    Object *obj = ModelActor_Create(0x28, x, y, z);
+    Object *obj = ModelActor_Create(MSLOT_SALMONEUS, x, y, z);
 
-    gModelSlotObj[0x28] = obj;
+    gModelSlotObj[MSLOT_SALMONEUS] = obj;
     gDialogCamTargets[3] = obj;
     obj->priority = 2;
     obj->alpha = 0xFF;
@@ -129,12 +130,12 @@ Object *Salmoneus_Create(s32 x, s32 y, s32 z) {
     obj->update = Salmoneus_Update;
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
     obj->health = obj->maxHealth = 1;
-    obj->type = 0x29;
+    obj->type = OBJ_TYPE_SALMONEUS;
     obj->scale[0] = 16.0f;
     obj->scale[1] = 16.0f;
     obj->scale[2] = 16.0f;
     obj->shadowSize = 150.0f;
-    ModelActor_SetAnim(obj, 0x137, 0x100);
+    ModelActor_SetAnim(obj, ANIM_UNK_311, 256);
     obj->vars.npc.triggerIndex = Trigger_Add(obj, 6, 1, 400, 1, "DLSALMO_SHOPPING", NULL);
     return obj;
 }
@@ -149,7 +150,7 @@ void Salmoneus_Update(Object *obj) {
             obj->dialogAnim = 0;
         } else {
             ModelActor_AnimLoop(obj);
-            ModelActor_SetAnim(obj, 0x137, 0x100);
+            ModelActor_SetAnim(obj, ANIM_UNK_311, 256);
         }
     }
 }
@@ -169,12 +170,13 @@ static const Vec3f sChironPath2[4] = {
     { -2826.0f, 0.0f, 3098.0f },
 };
 
-/* Creates Chiron (model 0x27, type 0x28) at (x, y, z), home (homeX, homeZ); his trigger's
- * dialog depends on the area (gChironDialogs). Sets up his two paths (dialog variable 0). */
+/* Creates Chiron (model slot MSLOT_CHIRON, type OBJ_TYPE_CHIRON) at (x, y, z), home (homeX, homeZ);
+ * his trigger's dialog depends on the area (gChironDialogs). Sets up his two paths (dialog variable
+ * 0). */
 Object *Chiron_Create(s32 x, s32 y, s32 z) {
-    Object *obj = ModelActor_Create(0x27, x, y, z);
+    Object *obj = ModelActor_Create(MSLOT_CHIRON, x, y, z);
 
-    gModelSlotObj[0x27] = obj;
+    gModelSlotObj[MSLOT_CHIRON] = obj;
     gDialogCamTargets[2] = obj;
     obj->priority = 2;
     obj->alpha = 0xFF;
@@ -194,12 +196,12 @@ Object *Chiron_Create(s32 x, s32 y, s32 z) {
     obj->update = Chiron_Update;
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
     obj->health = obj->maxHealth = 400;
-    obj->type = 0x28;
+    obj->type = OBJ_TYPE_CHIRON;
     obj->draw = ModelActor_Draw;
     obj->scale[0] = 17.0f;
     obj->scale[1] = 17.0f;
     obj->scale[2] = 17.0f;
-    ModelActor_SetAnim(obj, 0x135, 0x100);
+    ModelActor_SetAnim(obj, ANIM_UNK_309, 256);
     obj->vars.chiron.triggerIndex = Trigger_Add(obj, 6, 1, 400, 1, gChironDialogs[gCurrentArea], NULL);
     gChironPaths[0].count = 5;
     gChironPaths[0].pts[0] = sChironPath1[0];
@@ -240,7 +242,7 @@ void Chiron_Update(Object *obj) {
             Chiron_Wander(obj, obj->vars.chiron.wanderRadius, obj->vars.chiron.homeX, obj->vars.chiron.homeZ);
         } else {
             Obj_TurnToward(obj, gPlayer, 4);
-            ModelActor_SetAnim(obj, 0x135, 0x100);
+            ModelActor_SetAnim(obj, ANIM_UNK_309, 256);
             ModelActor_AnimLoop(obj);
         }
         if (gFloorObject != NULL) {
@@ -268,7 +270,7 @@ void Chiron_WalkPath(Object *obj) {
         }
     }
     obj->rotY = AngleApproach(((atan2s(dx, dz) & 0xFFFF) + 0x8000) & 0xFFFF, obj->rotY & 0xFFFF, 4);
-    ModelActor_SetAnim(obj, 0x136, 0x140);
+    ModelActor_SetAnim(obj, ANIM_CHIRON_WALK, 320);
     ModelActor_AnimLoop(obj);
     obj->vel[0] = MulSin(128, obj->rotY) * 8;
     obj->vel[2] = MulCos(128, obj->rotY) * 8;
@@ -297,7 +299,7 @@ void Chiron_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
     hi48 = (u32)obj->vars.chiron.wanderHeading >> 16;
     if (walkTimer > 0) {
         walkTimer--;
-        if (obj->anim == 0x136) {
+        if (obj->anim == ANIM_CHIRON_WALK) {
             dx = obj->worldPos[0] - homeX;
             dz = obj->worldPos[2] - homeZ;
             dist = sqrtf(dx * dx + dz * dz);
@@ -322,9 +324,9 @@ void Chiron_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
         }
     } else {
         if (RandRange(1, 6) >= 4) {
-            ModelActor_SetAnim(obj, 0x136, 0xA0);
+            ModelActor_SetAnim(obj, ANIM_CHIRON_WALK, 160);
         } else {
-            ModelActor_SetAnim(obj, 0x135, 0x100);
+            ModelActor_SetAnim(obj, ANIM_UNK_309, 256);
             turnTimer = 0;
         }
         walkTimer = RandRange(20, 70);
@@ -337,11 +339,12 @@ void Chiron_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
 INCLUDE_ASM("src/game/actors/npc", Chiron_Wander);
 #endif
 
-/* Creates Aphrodite (model 0x29, type 0x2B) at (x, y, z); trigger "DLAPHRO_FIRSTCONTACT". */
+/* Creates Aphrodite (model slot MSLOT_APHRODITE, type OBJ_TYPE_APHRODITE) at (x, y, z); trigger
+ * "DLAPHRO_FIRSTCONTACT". */
 Object *Aphrodite_Create(s32 x, s32 y, s32 z) {
-    Object *obj = ModelActor_Create(0x29, x, y, z);
+    Object *obj = ModelActor_Create(MSLOT_APHRODITE, x, y, z);
 
-    gModelSlotObj[0x29] = obj;
+    gModelSlotObj[MSLOT_APHRODITE] = obj;
     gDialogCamTargets[4] = obj;
     obj->priority = 2;
     obj->alpha = 0xFF;
@@ -354,26 +357,26 @@ Object *Aphrodite_Create(s32 x, s32 y, s32 z) {
     obj->unk_28 = 0;
     obj->update = Npc_Update;
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
-    obj->type = 0x2B;
+    obj->type = OBJ_TYPE_APHRODITE;
     obj->health = obj->maxHealth = 1;
-    obj->vars.npc.idleAnim = 0x58;
+    obj->vars.npc.idleAnim = ANIM_UNK_88;
     obj->scale[0] = 16.0f;
     obj->scale[1] = 16.0f;
     obj->scale[2] = 16.0f;
     obj->shadowSize = 125.0f;
-    ModelActor_SetAnim(obj, 0x58, 0x100);
+    ModelActor_SetAnim(obj, ANIM_UNK_88, 256);
     obj->vars.npc.triggerIndex = Trigger_Add(obj, 6, 1, 400, 1, "DLAPHRO_FIRSTCONTACT", NULL);
     return obj;
 }
 
-/* Creates the scribe (model 0x2A, type 0x2C) at (x, y, z), hidden in area 0x31; trigger
- * "DLSCRIB_FIRST" in area 0x3B, else "DLSCRIB_SAVE". */
+/* Creates the scribe (model slot MSLOT_SCRIBE, type OBJ_TYPE_SCRIBE) at (x, y, z), hidden in
+ * AREA_TITLELEV_2; trigger "DLSCRIB_FIRST" in AREA_ROOM25, else "DLSCRIB_SAVE". */
 Object *Scribe_Create(s32 x, s32 y, s32 z) {
-    Object *obj = ModelActor_Create(0x2A, x, y, z);
+    Object *obj = ModelActor_Create(MSLOT_SCRIBE, x, y, z);
 
-    gModelSlotObj[0x2A] = obj;
+    gModelSlotObj[MSLOT_SCRIBE] = obj;
     gDialogCamTargets[5] = obj;
-    if (gCurrentArea == 0x31) {
+    if (gCurrentArea == AREA_TITLELEV_2) {
         obj->vars.npc.distanceFade = 0;
         obj->alpha = 0;
         obj->priority = 14;
@@ -391,15 +394,15 @@ Object *Scribe_Create(s32 x, s32 y, s32 z) {
     obj->unk_28 = 0;
     obj->update = Npc_Update;
     obj->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
-    obj->type = 0x2C;
+    obj->type = OBJ_TYPE_SCRIBE;
     obj->health = obj->maxHealth = 1;
-    obj->vars.npc.idleAnim = 0x5C;
+    obj->vars.npc.idleAnim = ANIM_UNK_92;
     obj->scale[0] = 16.0f;
     obj->scale[1] = 16.0f;
     obj->scale[2] = 16.0f;
     obj->shadowSize = 125.0f;
-    ModelActor_SetAnim(obj, 0x5C, 0x100);
-    if (gCurrentArea == 0x3B) {
+    ModelActor_SetAnim(obj, ANIM_UNK_92, 256);
+    if (gCurrentArea == AREA_ROOM25) {
         obj->vars.npc.triggerIndex = Trigger_Add(obj, 6, 1, 400, 1, "DLSCRIB_FIRST", NULL);
     } else {
         obj->vars.npc.triggerIndex = Trigger_Add(obj, 6, 1, 400, 1, "DLSCRIB_SAVE", NULL);
@@ -407,11 +410,12 @@ Object *Scribe_Create(s32 x, s32 y, s32 z) {
     return obj;
 }
 
-/* Creates an NPC (model 0x2B, type 0x2D) at (x, y, z), without a trigger. */
+/* Creates an NPC (model slot MSLOT_UNK_43, type OBJ_TYPE_UNK_45) at (x, y, z), without a
+ * trigger. */
 Object *func_800597B4(s32 x, s32 y, s32 z) {
-    Object *obj = ModelActor_Create(0x2B, x, y, z);
+    Object *obj = ModelActor_Create(MSLOT_UNK_43, x, y, z);
 
-    gModelSlotObj[0x2B] = obj;
+    gModelSlotObj[MSLOT_UNK_43] = obj;
     gDialogCamTargets[6] = obj;
     obj->priority = 2;
     obj->alpha = 0xFF;
@@ -424,22 +428,23 @@ Object *func_800597B4(s32 x, s32 y, s32 z) {
     obj->unk_28 = 0;
     obj->update = Npc_Update;
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
-    obj->type = 0x2D;
+    obj->type = OBJ_TYPE_UNK_45;
     obj->health = obj->maxHealth = 1;
-    obj->vars.npc.idleAnim = 0x55;
+    obj->vars.npc.idleAnim = ANIM_UNK_85;
     obj->scale[0] = 16.0f;
     obj->scale[1] = 16.0f;
     obj->scale[2] = 16.0f;
     obj->shadowSize = 130.0f;
-    ModelActor_SetAnim(obj, 0x55, 0x100);
+    ModelActor_SetAnim(obj, ANIM_UNK_85, 256);
     return obj;
 }
 
-/* Creates the cat (model 0x2C, type 0x2E) at (x, y, z); trigger kind 3 "DLCAT_START". */
+/* Creates the cat (model slot MSLOT_CAT, type OBJ_TYPE_CAT) at (x, y, z); trigger kind 3
+ * "DLCAT_START". */
 Object *Cat_Create(s32 x, s32 y, s32 z) {
-    Object *obj = ModelActor_Create(0x2C, x, y, z);
+    Object *obj = ModelActor_Create(MSLOT_CAT, x, y, z);
 
-    gModelSlotObj[0x2C] = obj;
+    gModelSlotObj[MSLOT_CAT] = obj;
     gDialogCamTargets[7] = obj;
     obj->priority = 2;
     obj->alpha = 0xFF;
@@ -452,7 +457,7 @@ Object *Cat_Create(s32 x, s32 y, s32 z) {
     obj->update = Cat_Update;
     obj->vars.cat.state = 0;
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
-    obj->type = 0x2E;
+    obj->type = OBJ_TYPE_CAT;
     obj->health = obj->maxHealth = 1;
     obj->scale[0] = 16.0f;
     obj->scale[1] = 16.0f;
@@ -460,14 +465,14 @@ Object *Cat_Create(s32 x, s32 y, s32 z) {
     obj->shadowSize = 100.0f;
     obj->vars.cat.triggerIndex = Trigger_Add(obj, 3, 0, 300, 0, "DLCAT_START", NULL);
     obj->vars.cat.homeSaved = 0;
-    ModelActor_SetAnim(obj, 0x53, 0x100);
+    ModelActor_SetAnim(obj, ANIM_UNK_83, 256);
     return obj;
 }
 
 /* The cat (state): 0 sits at home; when the player comes near it runs to gCatTarget
  * (1), waits there until the player is far (2), runs home (3; back to 1 if the player comes
- * near). With dialog variable 0x17 set it stays (5) until the player comes near, then clears
- * variable 0x18 (6). Once item 4 is owned it is parked out of the way.
+ * near). With dialog variable 23 set it stays (5) until the player comes near, then clears
+ * variable 24 (6). Once item 4 is owned it is parked out of the way.
  * NON_MATCHING: cross-jumping differs: ours merges the atan2s/SetAnim tails of cases 0 and 2,
  * the ROM merges the SetAnim tail with case 3's return home; delay slots, registers. */
 #ifdef NON_MATCHING
@@ -490,7 +495,7 @@ void Cat_Update(Object *obj) {
         gCatHome[2] = obj->worldPos[2];
     }
     if (obj->cooldown == 0) {
-        Audio_PlaySfxAt(0x30, 0, 4000.0f, obj->worldPos, 0);
+        Audio_PlaySfxAt(SFX0_UNK_48, 0, 4000.0f, obj->worldPos, 0);
         obj->cooldown = RandRange(40, 90);
     }
     switch (state) {
@@ -505,7 +510,7 @@ void Cat_Update(Object *obj) {
                     gCatHomeToTarget[2] = gCatTarget[2] - gCatHome[2];
                     state = 1;
                     obj->rotY = atan2s(gCatHomeToTarget[0], gCatHomeToTarget[2]);
-                    ModelActor_SetAnim(obj, 0x54, 0x200);
+                    ModelActor_SetAnim(obj, ANIM_UNK_84, 512);
                     obj->vars.cat.state = state;
                     return;
                 }
@@ -520,7 +525,7 @@ void Cat_Update(Object *obj) {
             obj->vel[2] = MulCos(1100, obj->rotY);
             Obj_ApplyVelocity(obj);
             if (Obj_DistanceXZ(obj, gCatTarget[0], gCatTarget[2]) < 100) {
-                ModelActor_SetAnim(obj, 0x53, 0x100);
+                ModelActor_SetAnim(obj, ANIM_UNK_83, 256);
                 state = 2;
             }
             break;
@@ -529,7 +534,7 @@ void Cat_Update(Object *obj) {
             if (Obj_Distance(obj, gPlayer, 0, 1) > 2500) {
                 state = 3;
                 obj->rotY = atan2s(-gCatHomeToTarget[0], -gCatHomeToTarget[2]);
-                ModelActor_SetAnim(obj, 0x54, 0x200);
+                ModelActor_SetAnim(obj, ANIM_UNK_84, 512);
                 obj->vars.cat.state = state;
                 return;
             }
@@ -548,7 +553,7 @@ void Cat_Update(Object *obj) {
                 obj->worldPos[1] = gCatHome[1];
                 obj->worldPos[2] = gCatHome[2];
                 obj->rotY = gCatHomeHeading;
-                ModelActor_SetAnim(obj, 0x53, 0x100);
+                ModelActor_SetAnim(obj, ANIM_UNK_83, 256);
                 obj->vars.cat.state = state;
                 return;
             }
@@ -570,12 +575,12 @@ void Cat_Update(Object *obj) {
 INCLUDE_ASM("src/game/actors/npc", Cat_Update);
 #endif
 
-/* Sets up a townsperson object (type 0x1E).
+/* Sets up a townsperson object (type OBJ_TYPE_DUMMY).
  * NON_MATCHING: the ROM loads 100 into $v1 first and keeps the zero stores before the 100
  * stores; ours reuses $v0 for 100, which moves the 100 stores ahead of them. */
 #ifdef NON_MATCHING
 void Dummy_Init(Object *obj) {
-    obj->type = 0x1E;
+    obj->type = OBJ_TYPE_DUMMY;
     obj->collision = 1;
     obj->priority = 2;
     obj->alpha = 0xFF;
@@ -666,7 +671,7 @@ s32 Dummy_Hit(Object *obj, Object *attacker, s32 *range, s32 maxDist, s32 damage
     } else {
         source = gPlayer;
     }
-    if (obj->vars.dummy.group == 0x5E && gTriggers[gTrigChironPoint8].done == 0) {
+    if (obj->vars.dummy.group == 94 && gTriggers[gTrigChironPoint8].done == 0) {
         return hit;
     }
     if (!damage) {
@@ -677,7 +682,7 @@ s32 Dummy_Hit(Object *obj, Object *attacker, s32 *range, s32 maxDist, s32 damage
         obj->vars.dummy.flashStep = arg5;
         if (obj->cooldown == 0) {
             obj->cooldown = 4;
-            Audio_PlaySfxAt(0x78, 0, 4000.0f, obj->worldPos, 0);
+            Audio_PlaySfxAt(SFX0_UNK_120, 0, 4000.0f, obj->worldPos, 0);
         }
         if (Obj_TakeDamage(attacker, obj, damage) && (obj->vars.dummy.knockState == -5 || obj->vars.dummy.knockState == 0)) {
             diff = WrapAngleS16(source->rotY - obj->rotY);
@@ -708,7 +713,7 @@ INCLUDE_ASM("src/game/actors/npc", Dummy_Hit);
 
 /* Knocked over (knockState): slides along throwHeading for slideFrames frames while tipping rotX to
  * +-0x4000 (-1 backwards, -2 forwards), finishes tipping (-3, -4), then (-6) counts towards
- * the triggers of groups 0x5F/0x5E (group) and fades out (Obj_FadeOut). */
+ * the triggers of groups 95/94 (group) and fades out (Obj_FadeOut). */
 void Dummy_KnockOver(Object *obj) {
     s32 boost = 0;
 
@@ -717,7 +722,7 @@ void Dummy_KnockOver(Object *obj) {
     }
     Obj_SavePos(obj);
     if (obj->vars.dummy.knockState == -1 || obj->vars.dummy.knockState == -2) {
-        if (gPlayer->anim == 0x14F) {
+        if (gPlayer->anim == ANIM_HERCULES_CHARGE_ATTACK) {
             boost = 700;
         }
         obj->vars.dummy.slideFrames--;
@@ -761,11 +766,11 @@ void Dummy_KnockOver(Object *obj) {
             obj->vars.dummy.knockState = -6;
         }
     } else if (obj->vars.dummy.knockState == -6) {
-        if (obj->vars.dummy.group == 0x5F) {
+        if (obj->vars.dummy.group == 95) {
             if (++gDummyThrowDown >= gDummyThrowCount && gTriggers[gTrigChironDummyThrowDone].activated == 0) {
                 gTriggers[gTrigChironDummyThrowDone].activated = 1;
             }
-        } else if (obj->vars.dummy.group == 0x5E) {
+        } else if (obj->vars.dummy.group == 94) {
             if (++gDummyRunDown >= gDummyRunCount && gDummyRunTimer >= 0 && gTriggers[gTrigChironSucceed].done == 0
                 && gTriggers[gTrigChironFail].done == 0) {
                 gTriggers[gTrigChironSucceed].activated = 1;
@@ -787,11 +792,12 @@ void Obj_FadeOut(Object *obj) {
     }
 }
 
-/* Creates an NPC (model 0x2D, type 0x2F) at (x, y, z), without behaviour or trigger. */
+/* Creates an NPC (model slot MSLOT_UNK_45, type OBJ_TYPE_UNK_47) at (x, y, z), without behaviour or
+ * trigger. */
 Object *func_8005A608(s32 x, s32 y, s32 z) {
-    Object *obj = ModelActor_Create(0x2D, x, y, z);
+    Object *obj = ModelActor_Create(MSLOT_UNK_45, x, y, z);
 
-    gModelSlotObj[0x2D] = obj;
+    gModelSlotObj[MSLOT_UNK_45] = obj;
     obj->priority = 2;
     obj->alpha = 0xFF;
     obj->worldPos[0] = x;
@@ -804,7 +810,7 @@ Object *func_8005A608(s32 x, s32 y, s32 z) {
     obj->update = Obj_NoOp;
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
     obj->health = obj->maxHealth = 1;
-    obj->type = 0x2F;
+    obj->type = OBJ_TYPE_UNK_47;
     obj->scale[0] = 16.0f;
     obj->scale[1] = 16.0f;
     obj->scale[2] = 16.0f;
@@ -812,11 +818,12 @@ Object *func_8005A608(s32 x, s32 y, s32 z) {
     return obj;
 }
 
-/* Creates an NPC (model 0x2E, type 0x30) at (x, y, z); trigger "DLLG_START". */
+/* Creates an NPC (model slot MSLOT_LITTLE_GIRL, type OBJ_TYPE_LITTLE_GIRL) at (x, y, z); trigger
+ * "DLLG_START". */
 Object *LittleGirl_Create(s32 x, s32 y, s32 z) {
-    Object *obj = ModelActor_Create(0x2E, x, y, z);
+    Object *obj = ModelActor_Create(MSLOT_LITTLE_GIRL, x, y, z);
 
-    gModelSlotObj[0x2E] = obj;
+    gModelSlotObj[MSLOT_LITTLE_GIRL] = obj;
     gDialogCamTargets[9] = obj;
     obj->priority = 2;
     obj->alpha = 0xFF;
@@ -830,18 +837,18 @@ Object *LittleGirl_Create(s32 x, s32 y, s32 z) {
     obj->update = LittleGirl_Update;
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
     obj->health = obj->maxHealth = 1;
-    obj->type = 0x30;
+    obj->type = OBJ_TYPE_LITTLE_GIRL;
     obj->scale[0] = 16.0f;
     obj->scale[1] = 16.0f;
     obj->scale[2] = 16.0f;
     obj->shadowSize = 110.0f;
-    ModelActor_SetAnim(obj, 0x4F, 0x100);
+    ModelActor_SetAnim(obj, ANIM_UNK_79, 256);
     obj->vars.npc.triggerIndex = Trigger_Add(obj, 6, 1, 400, 1, "DLLG_START", NULL);
     return obj;
 }
 
-/* The "DLLG" NPC: animation 0x52 with an occasional sound 0x1D while dialog variable 0x18 is
- * 0, else animation 0x4F. */
+/* The "DLLG" NPC: animation ANIM_UNK_82 with an occasional sound SFX1_UNK_29 while dialog variable
+ * 24 is 0, else animation ANIM_UNK_79. */
 void LittleGirl_Update(Object *obj) {
     if (Actor_OutOfRange(obj, Obj_Distance(obj, gPlayer, 1, 1), 2200) == 0) {
         Obj_SavePos(obj);
@@ -853,21 +860,22 @@ void LittleGirl_Update(Object *obj) {
         }
         ModelActor_AnimLoop(obj);
         if (gDialogVars.catReturned == 0) {
-            ModelActor_SetAnim(obj, 0x52, 0x100);
+            ModelActor_SetAnim(obj, ANIM_UNK_82, 256);
             if (obj->cooldown == 0 && !(guRandom() & 3)) {
-                Audio_PlaySfxAt(0x1D, 1, 4000.0f, obj->worldPos, 0);
+                Audio_PlaySfxAt(SFX1_UNK_29, 1, 4000.0f, obj->worldPos, 0);
                 obj->cooldown = RandRange(120, 220);
             }
         } else {
-            ModelActor_SetAnim(obj, 0x4F, 0x100);
+            ModelActor_SetAnim(obj, ANIM_UNK_79, 256);
         }
     }
 }
 
-/* Creates the mayor (model 0x2F, type 0x32) at (x, y, z); trigger "DLMAYOR_START". While
- * dialog variable 0x33 is 0 he has a glow (glow), a light (light) and a sound (sound). */
+/* Creates the mayor (model slot MSLOT_MAYOR, type OBJ_TYPE_MAYOR) at (x, y, z); trigger
+ * "DLMAYOR_START". While dialog variable 51 is 0 he has a glow (glow), a light (light) and a sound
+ * (sound). */
 Object *Mayor_Create(s32 x, s32 y, s32 z) {
-    Object *obj = ModelActor_Create(0x2F, x, y, z);
+    Object *obj = ModelActor_Create(MSLOT_MAYOR, x, y, z);
     f32 fx = x;
     f32 fy = y;
     f32 fz = z;
@@ -875,8 +883,8 @@ Object *Mayor_Create(s32 x, s32 y, s32 z) {
     Object *sound;
     u8 color[3];
 
-    gModelSlotObj[0x2F] = obj;
-    gDialogCamTargets[0xD] = obj;
+    gModelSlotObj[MSLOT_MAYOR] = obj;
+    gDialogCamTargets[13] = obj;
     obj->priority = 2;
     obj->alpha = 0xFF;
     obj->worldPos[0] = fx;
@@ -888,17 +896,17 @@ Object *Mayor_Create(s32 x, s32 y, s32 z) {
     obj->unk_28 = 0;
     obj->update = Npc_Update;
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
-    obj->type = 0x32;
+    obj->type = OBJ_TYPE_MAYOR;
     obj->health = obj->maxHealth = 1;
-    obj->vars.npc.idleAnim = 0x46;
+    obj->vars.npc.idleAnim = ANIM_UNK_70;
     obj->scale[0] = 16.0f;
     obj->scale[1] = 16.0f;
     obj->scale[2] = 16.0f;
     obj->shadowSize = 125.0f;
-    ModelActor_SetAnim(obj, 0x46, 0x100);
+    ModelActor_SetAnim(obj, ANIM_UNK_70, 256);
     obj->vars.npc.triggerIndex = Trigger_Add(obj, 6, 1, 400, 1, "DLMAYOR_START", NULL);
     if (gDialogVars.mayorGem == 0) {
-        child = MayorGlow_Create(0x70);
+        child = MayorGlow_Create(MSLOT_MAYOR_GLOW);
         child->worldPos[0] = fx;
         child->worldPos[1] = y + 20;
         child->worldPos[2] = fz;
@@ -912,7 +920,7 @@ Object *Mayor_Create(s32 x, s32 y, s32 z) {
         child->worldPos[1] = y + 100;
         child->worldPos[2] = fz;
         obj->vars.npc.light = child;
-        sound = SoundEmitter_Create(0x87, 1, 0);
+        sound = SoundEmitter_Create(SFX1_UNK_135, 1, 0);
         obj->sound = sound;
         sound->worldPos[0] = fx;
         sound->worldPos[1] = fy;
@@ -924,22 +932,22 @@ Object *Mayor_Create(s32 x, s32 y, s32 z) {
     return obj;
 }
 
-/* Shared update of the talking NPCs: adds the trigger of dialog D_800C7FA8[dialogIndex] once
- * (lateTrigger = -1); the mayor's glow and light fade out once dialog variable 0x33 is 1; faces
- * the player (except in area 0x31) and loops animation idleAnim. */
+/* Shared update of the talking NPCs: adds the trigger of dialog gNpcDialogNames[dialogIndex] once
+ * (lateTrigger = -1); the mayor's glow and light fade out once dialog variable 51 is 1; faces
+ * the player (except in AREA_TITLELEV_2) and loops animation idleAnim. */
 void Npc_Update(Object *obj) {
     Object *child;
     Object *light;
 
     if (obj->vars.npc.lateTrigger == -1) {
-        obj->vars.npc.lateTrigger = Trigger_Add(obj, 6, 1, 400, 1, D_800C7FA8[obj->vars.npc.dialogIndex], NULL);
+        obj->vars.npc.lateTrigger = Trigger_Add(obj, 6, 1, 400, 1, gNpcDialogNames[obj->vars.npc.dialogIndex], NULL);
     }
-    if (obj->vid == 0x2F && obj->vars.npc.glow != NULL && gDialogVars.mayorGem == 1) {
+    if (obj->vid == MSLOT_MAYOR && obj->vars.npc.glow != NULL && gDialogVars.mayorGem == 1) {
         if (obj->sound != NULL) {
             child = obj->sound;
             child->destroy(child);
             obj->sound = NULL;
-            Audio_PlaySfxAt(0x86, 1, 4000.0f, obj->worldPos, 0);
+            Audio_PlaySfxAt(SFX1_UNK_134, 1, 4000.0f, obj->worldPos, 0);
         }
         light = obj->vars.npc.glow;
         light->alpha -= 12;
@@ -952,7 +960,7 @@ void Npc_Update(Object *obj) {
             light->alpha = 0;
         }
     }
-    if (gCurrentArea != 0x31) {
+    if (gCurrentArea != AREA_TITLELEV_2) {
         if (Actor_OutOfRange(obj, Obj_Distance(obj, gPlayer, 1, 1), 2200) != 0) {
             return;
         }
@@ -963,17 +971,18 @@ void Npc_Update(Object *obj) {
     if (obj->dialogAnim == 1) {
         obj->dialogAnim = 0;
     } else if (obj->vars.npc.idleAnim != 0) {
-        ModelActor_SetAnim(obj, obj->vars.npc.idleAnim, 0x100);
+        ModelActor_SetAnim(obj, obj->vars.npc.idleAnim, 256);
         ModelActor_AnimLoop(obj);
     }
 }
 
-/* Creates Hephaestus (model 0x30, type 0x33) at (x, y, z); his trigger calls Hephaestus_Talk. */
+/* Creates Hephaestus (model slot MSLOT_HEPHAESTUS, type OBJ_TYPE_HEPHAESTUS) at (x, y, z); his
+ * trigger calls Hephaestus_Talk. */
 Object *Hephaestus_Create(s32 x, s32 y, s32 z) {
-    Object *obj = ModelActor_Create(0x30, x, y, z);
+    Object *obj = ModelActor_Create(MSLOT_HEPHAESTUS, x, y, z);
 
-    gModelSlotObj[0x30] = obj;
-    gDialogCamTargets[0x12] = obj;
+    gModelSlotObj[MSLOT_HEPHAESTUS] = obj;
+    gDialogCamTargets[18] = obj;
     obj->priority = 2;
     obj->alpha = 0xFF;
     obj->worldPos[0] = x;
@@ -987,17 +996,18 @@ Object *Hephaestus_Create(s32 x, s32 y, s32 z) {
     obj->shadowSize = 125.0f;
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
     obj->health = obj->maxHealth = 1;
-    obj->type = 0x33;
+    obj->type = OBJ_TYPE_HEPHAESTUS;
     obj->scale[0] = 16.0f;
     obj->scale[1] = 16.0f;
     obj->scale[2] = 16.0f;
-    ModelActor_SetAnim(obj, 0x44, 0x100);
+    ModelActor_SetAnim(obj, ANIM_HEPHAESTUS_STRIKE, 256);
     obj->vars.hephaestus.triggerIndex = Trigger_Add(obj, 6, 1, 400, 0, NULL, Hephaestus_Talk);
     return obj;
 }
 
-/* Hephaestus at work: keeps his heading (workHeading, the first one), strikes (animation 0x44,
- * hammer sound in frames 14..17) or pauses (0x43, 0x45); idle (0x42) while a dialog runs. */
+/* Hephaestus at work: keeps his heading (workHeading, the first one), strikes (animation
+ * ANIM_HEPHAESTUS_STRIKE, hammer sound in frames 14..17) or pauses (ANIM_UNK_67, ANIM_UNK_69); idle
+ * (ANIM_HEPHAESTUS_IDLE) while a dialog runs. */
 void Hephaestus_Update(Object *obj) {
     if (obj->vars.hephaestus.workHeading == -100000) {
         obj->vars.hephaestus.workHeading = obj->rotY;
@@ -1005,13 +1015,13 @@ void Hephaestus_Update(Object *obj) {
     if (Actor_OutOfRange(obj, Obj_Distance(obj, gPlayer, 1, 1), 2200) == 0) {
         gTriggers[obj->vars.hephaestus.triggerIndex].range = obj->vars.hephaestus.range;
         switch (obj->anim) {
-            case 0x43:
+            case ANIM_UNK_67:
                 obj->rotY = AngleApproach(obj->vars.hephaestus.workHeading, obj->rotY, 6);
                 break;
-            case 0x44:
+            case ANIM_HEPHAESTUS_STRIKE:
                 obj->rotY = AngleApproach(obj->vars.hephaestus.workHeading, obj->rotY, 6);
                 if (obj->cooldown == 0 && !(obj->animTime < 14.0) && obj->animTime < 17.0) {
-                    Audio_PlaySfxAt(guRandom() % 2 + 0x24, 0, 3000.0f, obj->worldPos, 0);
+                    Audio_PlaySfxAt(guRandom() % 2 + SFX0_UNK_36, 0, 3000.0f, obj->worldPos, 0);
                     obj->cooldown = 3;
                 }
                 break;
@@ -1022,24 +1032,24 @@ void Hephaestus_Update(Object *obj) {
         }
         if (gDialogActive != 0) {
             ModelActor_AnimLoop(obj);
-            ModelActor_SetAnim(obj, 0x42, 0x100);
+            ModelActor_SetAnim(obj, ANIM_HEPHAESTUS_IDLE, 256);
             return;
         }
         if (ModelActor_AnimOnce(obj) != 0) {
             switch (obj->anim) {
-                case 0x44:
+                case ANIM_HEPHAESTUS_STRIKE:
                     if (guRandom() % 3 == 0) {
-                        ModelActor_RestartAnim(obj, 0x45, 0x100);
+                        ModelActor_RestartAnim(obj, ANIM_UNK_69, 256);
                     } else {
-                        ModelActor_RestartAnim(obj, 0x44, 0x100);
+                        ModelActor_RestartAnim(obj, ANIM_HEPHAESTUS_STRIKE, 256);
                     }
                     break;
-                case 0x43:
-                case 0x45:
-                    ModelActor_RestartAnim(obj, 0x44, 0x100);
+                case ANIM_UNK_67:
+                case ANIM_UNK_69:
+                    ModelActor_RestartAnim(obj, ANIM_HEPHAESTUS_STRIKE, 256);
                     break;
                 default:
-                    ModelActor_SetAnim(obj, 0x43, 0x100);
+                    ModelActor_SetAnim(obj, ANIM_UNK_67, 256);
                     obj->rotY = AngleApproach(obj->vars.hephaestus.workHeading, obj->rotY, 6);
                     break;
             }
@@ -1048,7 +1058,7 @@ void Hephaestus_Update(Object *obj) {
 }
 
 /* Hephaestus' trigger: once a dialog may start, stops the player and turns to him with
- * animation 0x40, then starts "DLHEPH_START" (frees the player if it does not start). */
+ * animation ANIM_UNK_64, then starts "DLHEPH_START" (frees the player if it does not start). */
 void Hephaestus_Talk(Object *obj) {
     f32 dx;
     f32 dz;
@@ -1063,7 +1073,7 @@ void Hephaestus_Talk(Object *obj) {
         }
         obj->update = Hephaestus_Talk;
         Player_TakeControl(gPlayer);
-        ModelActor_SetAnim(obj, 0x40, 0x100);
+        ModelActor_SetAnim(obj, ANIM_UNK_64, 256);
     }
     dx = obj->worldPos[0] - gPlayer->worldPos[0];
     dz = obj->worldPos[2] - gPlayer->worldPos[2];
@@ -1077,7 +1087,7 @@ void Hephaestus_Talk(Object *obj) {
     }
 }
 
-/* Footsteps of a walking object (animation 0x136): step sound `fx` once per cycle inside
+/* Footsteps of a walking object (animation ANIM_CHIRON_WALK): step sound `fx` once per cycle inside
  * frames 8..24 and `fx + 1` once outside them; `fx` comes from the ground type `ground`
  * (-1: gFootstepSfx). */
 void Npc_Footsteps(Object *obj, s32 ground) {
@@ -1090,28 +1100,28 @@ void Npc_Footsteps(Object *obj, s32 ground) {
         fx = gFootstepSfx;
     }
     switch (fx) {
-        case 0x41:
-            fx = 0x69;
+        case SFX0_UNK_65:
+            fx = SFX0_UNK_105;
             break;
-        case 0x8B:
-            fx = 0x6F;
+        case SFX0_UNK_139:
+            fx = SFX0_UNK_111;
             break;
-        case 0x3D:
-            fx = 0x67;
+        case SFX0_UNK_61:
+            fx = SFX0_UNK_103;
             break;
-        case 0x47:
-            fx = 0x6B;
+        case SFX0_UNK_71:
+            fx = SFX0_UNK_107;
             break;
-        case 0x4B:
-            fx = 0x6D;
+        case SFX0_UNK_75:
+            fx = SFX0_UNK_109;
             break;
     }
     start = 0.0f;
-    if (obj->anim == 0x136) {
+    if (obj->anim == ANIM_CHIRON_WALK) {
         start = 8.0f;
         end = 24.0f;
     }
-    if (fx == 0x8B) {
+    if (fx == SFX0_UNK_139) {
         bank = 1;
     }
     if (start > 0.0f) {
@@ -1128,12 +1138,13 @@ void Npc_Footsteps(Object *obj, s32 ground) {
     }
 }
 
-/* Creates the baker (model 0x31, type 0x34) at (x, y, z); trigger "DLBAKER_START". */
+/* Creates the baker (model slot MSLOT_BAKER, type OBJ_TYPE_BAKER) at (x, y, z); trigger
+ * "DLBAKER_START". */
 Object *Baker_Create(s32 x, s32 y, s32 z) {
-    Object *obj = ModelActor_Create(0x31, x, y, z);
+    Object *obj = ModelActor_Create(MSLOT_BAKER, x, y, z);
 
-    gModelSlotObj[0x31] = obj;
-    gDialogCamTargets[0xE] = obj;
+    gModelSlotObj[MSLOT_BAKER] = obj;
+    gDialogCamTargets[14] = obj;
     obj->priority = 2;
     obj->alpha = 0xFF;
     obj->worldPos[0] = x;
@@ -1145,24 +1156,24 @@ Object *Baker_Create(s32 x, s32 y, s32 z) {
     obj->unk_28 = 0;
     obj->update = Npc_Update;
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
-    obj->type = 0x34;
+    obj->type = OBJ_TYPE_BAKER;
     obj->health = obj->maxHealth = 1;
-    obj->vars.npc.idleAnim = 0x1A;
+    obj->vars.npc.idleAnim = ANIM_UNK_26;
     obj->scale[0] = 16.0f;
     obj->scale[1] = 16.0f;
     obj->scale[2] = 16.0f;
     obj->shadowSize = 125.0f;
-    ModelActor_SetAnim(obj, 0x1A, 0x100);
+    ModelActor_SetAnim(obj, ANIM_UNK_26, 256);
     obj->vars.npc.triggerIndex = Trigger_Add(obj, 6, 1, 400, 1, "DLBAKER_START", NULL);
     return obj;
 }
 
-/* Creates Zeus (model 0x35, type 0x35) at (x, y, z); trigger "DLZEUS_START". */
+/* Creates Zeus (model slot MSLOT_ZEUS, type OBJ_TYPE_ZEUS) at (x, y, z); trigger "DLZEUS_START". */
 Object *Zeus_Create(s32 x, s32 y, s32 z) {
-    Object *obj = ModelActor_Create(0x35, x, y, z);
+    Object *obj = ModelActor_Create(MSLOT_ZEUS, x, y, z);
 
-    gModelSlotObj[0x35] = obj;
-    gDialogCamTargets[0xF] = obj;
+    gModelSlotObj[MSLOT_ZEUS] = obj;
+    gDialogCamTargets[15] = obj;
     obj->priority = 2;
     obj->alpha = 0xFF;
     obj->worldPos[0] = x;
@@ -1174,24 +1185,25 @@ Object *Zeus_Create(s32 x, s32 y, s32 z) {
     obj->unk_28 = 0;
     obj->update = Npc_Update;
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
-    obj->type = 0x35;
+    obj->type = OBJ_TYPE_ZEUS;
     obj->health = obj->maxHealth = 1;
-    obj->vars.npc.idleAnim = 0x18;
+    obj->vars.npc.idleAnim = ANIM_UNK_24;
     obj->scale[0] = 16.0f;
     obj->scale[1] = 16.0f;
     obj->scale[2] = 16.0f;
     obj->shadowSize = 125.0f;
-    ModelActor_SetAnim(obj, 0x18, 0x100);
+    ModelActor_SetAnim(obj, ANIM_UNK_24, 256);
     obj->vars.npc.triggerIndex = Trigger_Add(obj, 6, 1, 400, 1, "DLZEUS_START", NULL);
     return obj;
 }
 
-/* Creates the farmer (model 0x36, type 0x36) at (x, y, z); trigger "DLFARMR_START". */
+/* Creates the farmer (model slot MSLOT_FARMER, type OBJ_TYPE_FARMER) at (x, y, z); trigger
+ * "DLFARMR_START". */
 Object *Farmer_Create(s32 x, s32 y, s32 z) {
-    Object *obj = ModelActor_Create(0x36, x, y, z);
+    Object *obj = ModelActor_Create(MSLOT_FARMER, x, y, z);
 
-    gModelSlotObj[0x36] = obj;
-    gDialogCamTargets[0x10] = obj;
+    gModelSlotObj[MSLOT_FARMER] = obj;
+    gDialogCamTargets[16] = obj;
     obj->priority = 2;
     obj->alpha = 0xFF;
     obj->worldPos[0] = x;
@@ -1203,25 +1215,25 @@ Object *Farmer_Create(s32 x, s32 y, s32 z) {
     obj->unk_28 = 0;
     obj->update = Npc_Update;
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
-    obj->type = 0x36;
+    obj->type = OBJ_TYPE_FARMER;
     obj->health = obj->maxHealth = 1;
-    obj->vars.npc.idleAnim = 0x10;
+    obj->vars.npc.idleAnim = ANIM_UNK_16;
     obj->scale[0] = 16.0f;
     obj->scale[1] = 16.0f;
     obj->scale[2] = 16.0f;
     obj->shadowSize = 125.0f;
-    ModelActor_SetAnim(obj, 0x10, 0x100);
+    ModelActor_SetAnim(obj, ANIM_UNK_16, 256);
     obj->vars.npc.triggerIndex = Trigger_Add(obj, 6, 1, 400, 1, "DLFARMR_START", NULL);
     return obj;
 }
 
-/* Creates an NPC (model 0x37, type 0x37) at (x, y, z); its trigger is added on its first
- * update (lateTrigger = -1, dialog D_800C7FA8[dialogIndex]). */
+/* Creates an NPC (model slot MSLOT_TAILOR, type OBJ_TYPE_TAILOR) at (x, y, z); its trigger is added
+ * on its first update (lateTrigger = -1, dialog gNpcDialogNames[dialogIndex]). */
 Object *Tailor_Create(s32 x, s32 y, s32 z) {
-    Object *obj = ModelActor_Create(0x37, x, y, z);
+    Object *obj = ModelActor_Create(MSLOT_TAILOR, x, y, z);
 
-    gModelSlotObj[0x37] = obj;
-    gDialogCamTargets[0x11] = obj;
+    gModelSlotObj[MSLOT_TAILOR] = obj;
+    gDialogCamTargets[17] = obj;
     obj->priority = 2;
     obj->alpha = 0xFF;
     obj->worldPos[0] = x;
@@ -1234,23 +1246,23 @@ Object *Tailor_Create(s32 x, s32 y, s32 z) {
     obj->unk_28 = 0;
     obj->update = Npc_Update;
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
-    obj->type = 0x37;
+    obj->type = OBJ_TYPE_TAILOR;
     obj->health = obj->maxHealth = 1;
-    obj->vars.npc.idleAnim = 0x14;
+    obj->vars.npc.idleAnim = ANIM_UNK_20;
     obj->scale[0] = 16.0f;
     obj->scale[1] = 16.0f;
     obj->scale[2] = 16.0f;
     obj->shadowSize = 125.0f;
-    ModelActor_SetAnim(obj, 0x14, 0x100);
+    ModelActor_SetAnim(obj, ANIM_UNK_20, 256);
     return obj;
 }
 
-/* Creates a roaming animal (model 0x33, type 0x3D) at (x, y, z); it walks between its start
- * (startX, startY, startZ) and three points set by its spawner (point). */
+/* Creates a roaming animal (model slot MSLOT_BIRD, type OBJ_TYPE_BIRD) at (x, y, z); it walks
+ * between its start (startX, startY, startZ) and three points set by its spawner (point). */
 Object *Bird_Create(s32 x, s32 y, s32 z) {
-    Object *obj = ModelActor_Create(0x33, x, y, z);
+    Object *obj = ModelActor_Create(MSLOT_BIRD, x, y, z);
 
-    gModelSlotObj[0x33] = obj;
+    gModelSlotObj[MSLOT_BIRD] = obj;
     obj->priority = 2;
     obj->alpha = 0xFF;
     obj->worldPos[0] = obj->vars.roamer.startX = x;
@@ -1265,12 +1277,12 @@ Object *Bird_Create(s32 x, s32 y, s32 z) {
     obj->update = Bird_Update;
     obj->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
     obj->health = obj->maxHealth = 1;
-    obj->type = 0x3D;
+    obj->type = OBJ_TYPE_BIRD;
     obj->shadowSize = 0.0f;
     obj->scale[0] = 16.0f;
     obj->scale[1] = 16.0f;
     obj->scale[2] = 16.0f;
-    ModelActor_SetAnim(obj, 0x1F, 0x100);
+    ModelActor_SetAnim(obj, ANIM_UNK_31, 256);
     return obj;
 }
 
@@ -1317,18 +1329,19 @@ void Bird_Update(Object *obj) {
         }
     }
     if (ModelActor_AnimOnce(obj) != 0 && !(guRandom() & 1)) {
-        ModelActor_RestartAnim(obj, 0x1F, 0x100);
+        ModelActor_RestartAnim(obj, ANIM_UNK_31, 256);
     }
     if (Obj_MoveTowards(obj, obj->vars.roamer.target[0], obj->vars.roamer.target[1], obj->vars.roamer.target[2], 600, 900, 24)) {
         obj->vars.roamer.arrived = 1;
     }
 }
 
-/* Creates a hopping animal (model 0x32, type 0x3B) at (x, y, z), home (home). */
+/* Creates a hopping animal (model slot MSLOT_FROG, type OBJ_TYPE_FROG) at (x, y, z), home
+ * (home). */
 Object *Frog_Create(s32 x, s32 y, s32 z) {
-    Object *obj = ModelActor_Create(0x32, x, y, z);
+    Object *obj = ModelActor_Create(MSLOT_FROG, x, y, z);
 
-    gModelSlotObj[0x32] = obj;
+    gModelSlotObj[MSLOT_FROG] = obj;
     obj->priority = 2;
     obj->alpha = 0xFF;
     obj->worldPos[0] = obj->vars.hopper.home[0] = x;
@@ -1342,14 +1355,14 @@ Object *Frog_Create(s32 x, s32 y, s32 z) {
     obj->update = Frog_Update;
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
     obj->health = obj->maxHealth = 1;
-    obj->type = 0x3B;
+    obj->type = OBJ_TYPE_FROG;
     obj->shadowSize = 0.0f;
     obj->scale[0] = 16.0f;
     obj->scale[1] = 16.0f;
     obj->scale[2] = 16.0f;
     obj->radius = 50.0f;
     obj->height = 50.0f;
-    ModelActor_SetAnim(obj, 0x1E, 0x100);
+    ModelActor_SetAnim(obj, ANIM_UNK_30, 256);
     return obj;
 }
 
@@ -1375,7 +1388,7 @@ void Frog_Update(Object *obj) {
         }
         obj->vars.hopper.hopDone = done;
         if (done != 0 && (guRandom() % 60 == 0 || dist < 300)) {
-            ModelActor_RestartAnim(obj, 0x1E, 0x100);
+            ModelActor_RestartAnim(obj, ANIM_UNK_30, 256);
             if (dist < 300) {
                 obj->rotY = atan2s(obj->worldPos[0] - gPlayer->worldPos[0], obj->worldPos[2] - gPlayer->worldPos[2]) & 0xFFFF;
             } else {
@@ -1391,10 +1404,10 @@ void Frog_Update(Object *obj) {
     }
 }
 
-/* Creates a small animal in model slot 0x34 (type 0x3C) at (x, y, z), home
+/* Creates a small animal in model slot MSLOT_UNK_52 (type OBJ_TYPE_CRITTER) at (x, y, z), home
  * (home). */
 Object *Critter_Create(s32 x, s32 y, s32 z) {
-    Object *obj = Obj_CreateModel(0x34);
+    Object *obj = Obj_CreateModel(MSLOT_UNK_52);
 
     obj->priority = 2;
     obj->alpha = 0xFF;
@@ -1407,7 +1420,7 @@ Object *Critter_Create(s32 x, s32 y, s32 z) {
     obj->update = Critter_Update;
     obj->renderState = RenderState_Pack(1, 1, 2, 3, 0, 0, 1, 0);
     obj->health = obj->maxHealth = 1;
-    obj->type = 0x3C;
+    obj->type = OBJ_TYPE_CRITTER;
     obj->shadowSize = 0.0f;
     obj->radius = 50.0f;
     obj->height = 50.0f;

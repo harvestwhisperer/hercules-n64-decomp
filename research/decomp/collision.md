@@ -15,19 +15,19 @@ Moves game objects against the collision triangles gathered by src/game/world/ge
   put the floor height in `gFloorY` before and read it back after
   (`gFloorY = unk_138; Obj_MoveAndLand(obj, 0); unk_FC[1] = unk_138 = gFloorY`).
 - Results go to globals of tu_0A450's `.bss`: `gFloorY` floor y, `gFloorObject`/`gLastFloorObject`
-  floor object, `gFloorNormal[3]` floor normal (also copied to `Object.unk_13C`), `D_800BDCE0`
+  floor object, `gFloorNormal[3]` floor normal (also copied to `Object.unk_13C`), `gSurfaceObject`
   object with `unk_C0 == -1` found under the body, `gWallObject` wall object, `gWallNormal[3]`
-  wall normal, `D_800BDA10` wall object drawn by `Obj_DrawModelScroll`; `Collision_SegmentBlocked` writes
+  wall normal, `gScrollWallObject` wall object drawn by `Obj_DrawModelScroll`; `Collision_SegmentBlocked` writes
   `gSegmentHitObject` (object hit) and its own `.bss` `sSegmentHit` (hit point).
 - Object fields: `unk_FC` position, `unk_160` position before this frame's move (the delta
   `unk_FC - unk_160` is the move), `vel[1]` vertical speed, `unk_128` radius, `unk_12C` height,
   `unk_C0` (1 or -1 = has collision triangles, see geometry.md; -1 objects are handled apart:
-  the body can stand inside them, `D_800BDCE0`, and an `unk_C0 == -1` body is moved onto a wall
+  the body can stand inside them, `gSurfaceObject`, and an `unk_C0 == -1` body is moved onto a wall
   instead of having its velocity changed), `unk_10` model slot.
 - Constants: 0.8 = wall threshold on the normal's y (floors >= 0.8 are skipped by the wall
   pass), player wall radii 101/151/201 (squares 10201/22801/40401 in the corner pass; 151 for
   player model 5, 201 when `unk_128 > 101`), the floor ray from the body down 25000 units.
-- `.bss` owned: `D_80146030` (8 bytes, unreferenced: object start), `D_80146038` (f32 written
+- `.bss` owned: `D_80146030` (8 bytes, unreferenced: object start), `sPlayerWallRadius` (f32 written
   only: the player radius matching the radius² passed to `Obj_CollideWalls`), `sSegmentHit`
   (`Vec3f`, `Collision_SegmentBlocked` hit point, written only).
 - `.rodata` 0x80001AE0..0x80001BDF: float/double constants of the functions and the jump table
@@ -43,7 +43,7 @@ Moves game objects against the collision triangles gathered by src/game/world/ge
 | `Obj_MoveAndLand` | move obj from `unk_160` to `unk_FC`: unless `fallOnly`, wall response (`Obj_CollideWalls`, `delta` adjusted, then `unk_FC = unk_160 + delta` unless `unk_C0 == -1`); then a ray from the body (player: previous y + height; others: y + max(height - 100, 50)) 25000 down: floor = highest hit below the head for the player / nearest for others, ceiling while the player rises; lands (returns 1) when at or below the floor and not rising; no floor at all → back to `unk_160`, returns 1; ceiling → pushed down, `vel[1] = -50` | ~40 (actors, player) | matching | `Obj_MoveAndLand` (tentative) |
 | `Collision_SegmentBlocked` | segment a-b vs the solid (`unk_C0 > 0`) objects' triangles, from b to a (and also a to b when `gFallTimer == -50`); first hit → `gSegmentHitObject`, `sSegmentHit`, returns 1 | tu_272F0/tu_2A3A0 area (`Camera_BehindPlayerClear`, `Camera_RaysBlocked`, `Camera_UpdateFromEye`), tu_304C0 (`Obj_InView`, `Obj_FindNearest`, `Obj_UpdateVisible`, `Obj_CanMoveBack`, `Obj_CanMoveForward`) | NON_MATCHING: `pass` and `&hit` swap `$s1`/`$s2` (12 insns) | `Collision_SegmentBlocked` (tentative; used as line-of-sight) |
 | `Obj_PushOutOfBox` | push obj out of `other`'s model bounding box (`gModelSlotBoundsMin`/`gModelSlotBoundsMax` + `other->unk_FC`, widened by radius/2): onto the top (+1) when coming from above, else back out of the side it came from (by `unk_160`); returns 1 on contact | tu_0A450 `MovingTrap_Update` | matching | `Obj_PushOutOfBox` (tentative) |
-| `Obj_CollideWalls` | wall response: for each non-floor triangle (normal y < 0.8) within `unk_128` that the body approaches, or crossed by the move: slide `vel` along the wall and push out to radius - 10 (factor 0.2 for the player / type 0x4A, else 0.4); records `gWallObject`/`gWallNormal`; `unk_C0 == -1` walls drawn by `Obj_DrawModelScroll` only set `D_800BDA10`. Modes 1 (player) / 2: also pushes away from triangle corners in the body's height band within the radius (`*radiusSq`, nearest wins). Body lifted by 130 (player) or height/2 during the test | `Obj_MoveAndLand` | matching (after the `modern-asn64.py` fix below) | `Obj_CollideWalls` (tentative) |
+| `Obj_CollideWalls` | wall response: for each non-floor triangle (normal y < 0.8) within `unk_128` that the body approaches, or crossed by the move: slide `vel` along the wall and push out to radius - 10 (factor 0.2 for the player / type 0x4A, else 0.4); records `gWallObject`/`gWallNormal`; `unk_C0 == -1` walls drawn by `Obj_DrawModelScroll` only set `gScrollWallObject`. Modes 1 (player) / 2: also pushes away from triangle corners in the body's height band within the radius (`*radiusSq`, nearest wins). Body lifted by 130 (player) or height/2 during the test | `Obj_MoveAndLand` | matching (after the `modern-asn64.py` fix below) | `Obj_CollideWalls` (tentative) |
 
 Behaviour details worth keeping:
 - `Obj_CollideWalls` corner pass has an original bug: for the third vertex the "below/above the band"
@@ -77,9 +77,9 @@ Behaviour details worth keeping:
   `Box3f` would fit.
 - Types: `gFloorNormal` and `gWallNormal` are `f32[3]` (the following `gFloorNormal+0x4`/`D0` and
   `D_800BCC9C`/`A0` rows are their elements); `gWallObject` holds an `Object *` (tu_0A450.h
-  declares `s32`; I store `(s32)other`), `D_800BDA10`, `gLastFloorObject`, `gSegmentHitObject` are `Object *`
+  declares `s32`; I store `(s32)other`), `gScrollWallObject`, `gLastFloorObject`, `gSegmentHitObject` are `Object *`
   (declared file-locally here; tu blank in the atlas, `.bss` of tu_0A450 by address).
-  `D_80146038` f32 (size 4, rest of its 0x18 is padding to `sSegmentHit`), `sSegmentHit` `Vec3f`.
+  `sPlayerWallRadius` f32 (size 4, rest of its 0x18 is padding to `sSegmentHit`), `sSegmentHit` `Vec3f`.
 - `Obj_DrawModelScroll` (tu_13540) returns `s32` (1 when drawn) and is used as an `update` callback;
   prototype added to `tu_13540.h`.
 
@@ -102,10 +102,10 @@ Behaviour details worth keeping:
 
 - `gWallObject` is `Object *` (declared so in tu_0A450.h now; users' casts removed).
 - `gLastFloorObject` = floor object not cleared on the "no floor" exit (unlike `gFloorObject`);
-  `gSegmentHitObject` = object hit by `Collision_SegmentBlocked`; `D_800BDCE0` = `unk_C0 == -1` object under
+  `gSegmentHitObject` = object hit by `Collision_SegmentBlocked`; `gSurfaceObject` = `unk_C0 == -1` object under
   the body (its unk_48/4C/50 are a colour: coloured ground, footprints, splash).
 - `Box3f` = axis-aligned box (`Box3f` proposed). `D_80146030` 8 bytes (object start).
-  `sSegmentHit`, `D_80146038` keep blank sizes: a size leaves an unlabelled gap that splat labels
+  `sSegmentHit`, `sPlayerWallRadius` keep blank sizes: a size leaves an unlabelled gap that splat labels
   with a version-local auto name, which collides in p2000.
 
 ## Object vars views

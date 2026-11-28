@@ -62,7 +62,7 @@ void Geom_GatherSubset(Vec3f *a, Vec3f *b, s32 arg2) {
     first = Obj_First(0);
     end = Obj_End(0);
     for (obj = first; obj <= end; obj++) {
-        if ((obj->collision == 1 || obj->collision == -1) && obj->type != 0 &&
+        if ((obj->collision == 1 || obj->collision == -1) && obj->type != OBJ_TYPE_NONE &&
             gModelSlotTris[obj->vid] != NULL && gModelSlotTriBounds[obj->vid] != NULL) {
             /* The segment's box in object space. */
             la[0] = a->x - obj->worldPos[0];

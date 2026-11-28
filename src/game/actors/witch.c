@@ -11,14 +11,15 @@
 #include "src/game/actors/witch.h"
 #include "src/game/math/vecmath.h"
 
-/* Witch enemy (model slot 0x21, object type 0x10). It rises out of the ground to its spawn
- * height (restY) and sinks back down by up to height. Fields in vars.witch (WitchVars). */
+/* Witch enemy (model slot MSLOT_WITCH, object type OBJ_TYPE_WITCH). It rises out of the ground
+ * to its spawn height (restY) and sinks back down by up to height. Fields in vars.witch
+ * (WitchVars). */
 
 /* Creates a witch at (x, y, z), sunk below y. */
 Object *Witch_Create(s32 x, s32 y, s32 z) {
-    Object *obj = ModelActor_Create(0x21, x, y, z);
+    Object *obj = ModelActor_Create(MSLOT_WITCH, x, y, z);
 
-    gModelSlotObj[0x21] = obj;
+    gModelSlotObj[MSLOT_WITCH] = obj;
     obj->shadowSize = 0.0f;
     obj->priority = 2;
     obj->alpha = 0xFF;
@@ -37,9 +38,9 @@ Object *Witch_Create(s32 x, s32 y, s32 z) {
     obj->worldPos[1] = y - obj->height;
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
     obj->health = obj->maxHealth = 10000;
-    obj->type = 0x10;
+    obj->type = OBJ_TYPE_WITCH;
     obj->scale[2] = obj->scale[1] = obj->scale[0] = 16.0f;
-    ModelActor_SetAnim(obj, 0x20, 0x100);
+    ModelActor_SetAnim(obj, ANIM_WITCH_MOVE, 256);
     return obj;
 }
 
@@ -66,16 +67,16 @@ void Witch_Update(Object *obj) {
         }
     }
 
-    if (obj->anim == 0x21) {
+    if (obj->anim == ANIM_WITCH_ATTACK) {
         /* Attacking. */
         Obj_TurnToward(obj, gPlayer, 4);
         done = ModelActor_AnimOnce(obj);
         if (obj->cooldown == 0 && !(obj->animTime < 22.0f) && obj->animTime < 25.0f) {
-            Audio_PlaySfxAt(guRandom() % 2 + 0x76, 0, 4000.0f, obj->worldPos, 0);
+            Audio_PlaySfxAt(guRandom() % 2 + SFX0_UNK_118, 0, 4000.0f, obj->worldPos, 0);
             obj->cooldown = 3;
         }
         if (!(gFrameCount & 0xF) && guRandom() % 3 == 0) {
-            Audio_PlaySfxAt(0x5D, 2, 4000.0f, obj->worldPos, 0);
+            Audio_PlaySfxAt(SFX2_UNK_93, 2, 4000.0f, obj->worldPos, 0);
         }
         obj->vel[0] = MulSin(320, obj->rotY);
         obj->vel[2] = MulCos(320, obj->rotY);
@@ -83,10 +84,10 @@ void Witch_Update(Object *obj) {
         gFloorY = obj->floorY;
         Obj_MoveAndLand(obj, 0);
         obj->floorY = gFloorY;
-        if (D_800BDCE0 != NULL) {
-            color[0] = D_800BDCE0->vars.surface.color[0];
-            color[1] = D_800BDCE0->vars.surface.color[1];
-            color[2] = D_800BDCE0->vars.surface.color[2];
+        if (gSurfaceObject != NULL) {
+            color[0] = gSurfaceObject->vars.surface.color[0];
+            color[1] = gSurfaceObject->vars.surface.color[1];
+            color[2] = gSurfaceObject->vars.surface.color[2];
             if (color[0] == 0 && color[1] == 0 && color[2] == 0) {
                 color[2] = color[1] = color[0] = 0xFF;
             }
@@ -127,10 +128,10 @@ void Witch_Update(Object *obj) {
         }
         Witch_Rise(obj, 24);
         if (obj->vars.witch.attackDelay == 0) {
-            ModelActor_RestartAnim(obj, 0x21, 0x180);
+            ModelActor_RestartAnim(obj, ANIM_WITCH_ATTACK, 384);
             obj->vars.witch.attackDelay = RandRange(16, 36);
         } else {
-            ModelActor_SetAnim(obj, 0x20, 0x100);
+            ModelActor_SetAnim(obj, ANIM_WITCH_MOVE, 256);
         }
     } else {
         if (dist <= 1400) {
@@ -148,19 +149,19 @@ void Witch_Update(Object *obj) {
         }
         if (moving) {
             if (!(gFrameCount & 0xF) && guRandom() % 3 == 0) {
-                Audio_PlaySfxAt(0x5D, 2, 4000.0f, obj->worldPos, 0);
+                Audio_PlaySfxAt(SFX2_UNK_93, 2, 4000.0f, obj->worldPos, 0);
             }
-            ModelActor_SetAnim(obj, 0x20, 0x100);
+            ModelActor_SetAnim(obj, ANIM_WITCH_MOVE, 256);
             obj->vel[0] = MulSin(600, obj->rotY);
             obj->vel[2] = MulCos(600, obj->rotY);
             Obj_ApplyVelocity(obj);
             gFloorY = obj->floorY;
             Obj_MoveAndLand(obj, 0);
             obj->floorY = gFloorY;
-            if (D_800BDCE0 != NULL) {
-                color[0] = D_800BDCE0->vars.surface.color[0];
-                color[1] = D_800BDCE0->vars.surface.color[1];
-                color[2] = D_800BDCE0->vars.surface.color[2];
+            if (gSurfaceObject != NULL) {
+                color[0] = gSurfaceObject->vars.surface.color[0];
+                color[1] = gSurfaceObject->vars.surface.color[1];
+                color[2] = gSurfaceObject->vars.surface.color[2];
                 if (color[0] == 0 && color[1] == 0 && color[2] == 0) {
                     color[2] = color[1] = color[0] = 0xFF;
                 }
@@ -185,9 +186,9 @@ void Witch_PlayHitSounds(Object *obj) {
     s32 type = gPlayer->vid;
 
     if (type == 3 || type == 4) {
-        Audio_PlaySfxAt(guRandom() % 4 + 0x7E, 1, 4000.0f, obj->worldPos, 0);
+        Audio_PlaySfxAt(guRandom() % 4 + SFX1_UNK_126, 1, 4000.0f, obj->worldPos, 0);
     } else if (type == 1 || type == 2) {
-        Audio_PlaySfxAt(guRandom() % 2 + 0x72, 0, 4000.0f, obj->worldPos, 0);
+        Audio_PlaySfxAt(guRandom() % 2 + SFX0_UNK_114, 0, 4000.0f, obj->worldPos, 0);
     }
 }
 
@@ -198,7 +199,7 @@ void Witch_Hurt(Object *obj) {
     s32 done;
 
     if (obj->update != Witch_Hurt) {
-        ModelActor_StartAnim(obj, 0x22, 0x100);
+        ModelActor_StartAnim(obj, ANIM_WITCH_HURT, 256);
         Witch_PlayHitSounds(obj);
         obj->update = Witch_Hurt;
         obj->vars.witch.hurtState = 0;
@@ -210,7 +211,7 @@ void Witch_Hurt(Object *obj) {
         case 0:
             done = ModelActor_AnimOnce(obj);
             if (done == 1) {
-                ModelActor_SetAnim(obj, 0x20, 0x100);
+                ModelActor_SetAnim(obj, ANIM_WITCH_MOVE, 256);
                 obj->vars.witch.hurtState = done;
             }
             break;
@@ -223,7 +224,7 @@ void Witch_Hurt(Object *obj) {
                 obj->vars.witch.retreatFrames--;
                 Obj_TurnToward(obj, gPlayer, 4);
                 if (!(gFrameCount & 0xF) && guRandom() % 3 == 0) {
-                    Audio_PlaySfxAt(0x5D, 2, 4000.0f, obj->worldPos, 0);
+                    Audio_PlaySfxAt(SFX2_UNK_93, 2, 4000.0f, obj->worldPos, 0);
                 }
                 obj->vel[0] = MulSin(700, (obj->rotY + 0x8000) & 0xFFFF);
                 obj->vel[2] = MulCos(700, (obj->rotY + 0x8000) & 0xFFFF);
@@ -231,10 +232,10 @@ void Witch_Hurt(Object *obj) {
                 gFloorY = obj->floorY;
                 Obj_MoveAndLand(obj, 0);
                 obj->floorY = gFloorY;
-                if (D_800BDCE0 != NULL) {
-                    color[0] = D_800BDCE0->vars.surface.color[0];
-                    color[1] = D_800BDCE0->vars.surface.color[1];
-                    color[2] = D_800BDCE0->vars.surface.color[2];
+                if (gSurfaceObject != NULL) {
+                    color[0] = gSurfaceObject->vars.surface.color[0];
+                    color[1] = gSurfaceObject->vars.surface.color[1];
+                    color[2] = gSurfaceObject->vars.surface.color[2];
                     if (color[0] == 0 && color[1] == 0 && color[2] == 0) {
                         color[2] = color[1] = color[0] = 0xFF;
                     }
@@ -286,7 +287,7 @@ void Witch_Defeated(Object *obj) {
         gSpawnGroupKills[obj->vars.witch.spawnGroup - 1]++;
         obj->vars.witch.spawnGroup = 0;
     }
-    ModelActor_SetAnim(obj, 0x22, 0x100);
+    ModelActor_SetAnim(obj, ANIM_WITCH_HURT, 256);
     if (ModelActor_AnimOnce(obj) == 1) {
         Witch_Sink(obj, 16);
         if (obj->worldPos[1] == obj->vars.witch.restY - obj->height) {
@@ -339,12 +340,12 @@ s32 Witch_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
 
         if (obj->update != Actor_SpellHitUpdate) {
             switch (obj->anim) {
-                case 0x21:
+                case ANIM_WITCH_ATTACK:
                     /* The attack lands between animation times 25 and 33. */
                     if (!(obj->animTime < 25.0) && obj->animTime < 33.0 && gPlayerInvulnTimer == 0 &&
                         Obj_CanHit(obj, other, 0x6000, 320)) {
                         if (obj->cooldown == 0 && !busy) {
-                            Audio_PlaySfxAt(guRandom() % 2 + 0x72, 0, 4000.0f, obj->worldPos, 0);
+                            Audio_PlaySfxAt(guRandom() % 2 + SFX0_UNK_114, 0, 4000.0f, obj->worldPos, 0);
                             obj->cooldown = 4;
                             ParticleGen_Create(6, other->worldPos, 0, 16, 16, 0, (Object *)11,
                                           (Object *)(s32)(other->height - 50.0f), 300, 150,
@@ -360,7 +361,7 @@ s32 Witch_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
                     }
                     break;
 
-                case 0x20:
+                case ANIM_WITCH_MOVE:
                     if (obj->health <= 0) {
                         push = FALSE;
                     }

@@ -51,8 +51,8 @@ objects, `unk_88` raw stick magnitude (0..82), `unk_90` 2 (Serena 1), `unk_9C` f
 
 Data owned: `.rodata` the three `DLIOLAS_*` strings, float pools, jump tables, `"DLOBJ_%s_%d"`,
 `"Camera index: %d referes to invalid path.\n"`, the walk-path points of areas 0x2E
-(`D_80005564`..`D_80005594`, 5 points) and 0x3C (`D_800055A0`, 14 points); `.data`
-`gIolausDialogs` (dialog per area), `D_800B69C4`/`D_800B69C8` (footstep flags); `.bss` `gIolausPaths`
+(`D_80005564`..`D_80005594`, 5 points) and 0x3C (`sIolausDemo2Path`, 14 points); `.data`
+`gIolausDialogs` (dialog per area), `sIolausStepAPlayed`/`sIolausStepBPlayed` (footstep flags); `.bss` `gIolausPaths`
 (three walk paths, `WalkPath[3]`).
 
 ## Object views (ObjectVars)
@@ -130,7 +130,7 @@ but cannot be enabled until the `.rodata` boundary moves). Readable C for all.
 | `Iolaus_Footsteps` | `Iolaus_Footsteps` | tentative | as `Serena_Footsteps` |
 | `gIolausDialogs` | `gIolausDialogs` | tentative | per-area `DLIOLAS_*` names (as `gSerenaDialogs`) |
 | `gIolausPaths` | `gIolausPaths` | tentative | walked by `Iolaus_WalkPath` |
-| `D_80005564`..`D_80005594` / `D_800055A0` | `sIolausPath2E_*` / `sIolausPath3C` | tentative | path points of areas 0x2E / 0x3C |
+| `D_80005564`..`D_80005594` / `sIolausDemo2Path` | `sIolausPath2E_*` / `sIolausPath3C` | tentative | path points of areas 0x2E / 0x3C |
 
 ## Proposed atlas changes
 
@@ -143,18 +143,18 @@ but cannot be enabled until the `.rodata` boundary moves). Readable C for all.
   size 4. Then remove the `NON_MATCHING` guard of `Iolaus_Footsteps` (its C matches; its `27.0f`
   literal replaces the stub).
 - `D_80004FE0` size 0x10 (done by `gen_c --typed`).
-- `gIolausDialogs`: `char *[]`, 0x104 bytes up to `D_800B69C4` (65 entries, or 64 + an unused word).
+- `gIolausDialogs`: `char *[]`, 0x104 bytes up to `sIolausStepAPlayed` (65 entries, or 64 + an unused word).
 - `gIolausPaths`: `WalkPath[3]` (0x150); labels `gIolausPaths+0x4`..`gIolausPaths+0xFC` are inside it.
   Area 0x3C's 14 points run from path 0 into path 1 (inside the array, harmless).
 - `D_80005564`, `D_80005570`, `D_8000557C`, `D_80005588`, `D_80005594`: `Vec3f` (size 0xC each,
-  static); `D_800055A0`: `Vec3f[14]` (0xA8; labels `D_800055A0+0xC`..`D_800055A0+0x9C` inside it, no longer
+  static); `sIolausDemo2Path`: `Vec3f[14]` (0xA8; labels `sIolausDemo2Path+0xC`..`sIolausDemo2Path+0x9C` inside it, no longer
   emitted).
 - `Object`: `unk_40` is used signed here (`(s32)` casts for `> 0` / `< 11` / `> 0` tests that the ROM
   does with `slti`/`bgtz`/`blez`): proposed `s32` instead of `u32` (check the sound-emitter users).
   `unk_78`, `unk_7C`, `unk_84`: `Object *` (trails); `unk_88` player stick magnitude; `unk_5C`/`unk_60`
   vine height / top (s32).
 - `gDialogCamTargets+0x4` is `gDialogCamTargets[1]` (Iolaus' dialog camera target), written as an array element.
-- `D_800BDA28` (`extern Object *`): wall object touched this frame (`= gWallObject`); passed to
+- `gIolausWallObject` (`extern Object *`): wall object touched this frame (`= gWallObject`); passed to
   `HitEffect_Create`.
 - `Iolaus_Actions` is declared `s32` though it returns nothing: only an int-returning declaration
   keeps `$v0` live at the exit and reproduces the ROM's unfilled delay slot (see below).

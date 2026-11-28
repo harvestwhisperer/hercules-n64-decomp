@@ -15,7 +15,7 @@ extern Trigger gTriggers[25];
 extern Object *gGosPedestal0;      /* gos GOSPDSTL p1 0 */
 extern Object *gMill1;      /* room3 MILL1 */
 extern Object *gMill2;      /* room3 MILL2 */
-extern Object *D_801517D8[5];   /* seapath (area 0xB) kind 0x55, by p3 */
+extern Object *gSeapathObjects[5];   /* seapath (area 0xB) kind 0x55, by p3 */
 extern Object *gForestKeyhole;      /* forest FOKEYHOL (trigger DLFORES_SWITCH1) */
 extern Object *gForestLever;      /* forest RDLEVRUP (trigger DLFORES_SWITCH2) */
 extern Object *gTraycusGate0;      /* traycus TRCGATE0 */
@@ -39,7 +39,7 @@ extern Object *gForestDoor2LOpen;      /* forest FODOR2LO */
 extern Object *gGosPedestal2;      /* gos GOSPDSTL p1 2 */
 extern Object *gOlympusKey1;      /* olympus OLKEY1 p1 10 */
 extern Object *gOlympusPedestal1;      /* olympus OLPED2 p1 6 (gem bit 1) */
-extern Object *D_80151E58;      /* area 5 (no level) p1 1 */
+extern Object *gChasmEndObject;      /* area 5 (no level) p1 1 */
 extern Object *gForestDoor1ROpen;      /* forest FODOR1RO */
 extern Object *gForestDoor2ROpen;      /* forest FODOR2RO */
 extern Object *gOlympusKey2;      /* olympus OLKEY1 p1 11 */
@@ -54,7 +54,7 @@ extern Object *gGrypHurt1;      /* gryplair $GRHURT1 */
 extern Object *gGrypHurt2;      /* gryplair $GRHURT2 */
 extern Object *gGrypHurt3;      /* gryplair $GRHURT3 */
 extern Object *gGrypHurt4;      /* gryplair $GRHURT4 */
-extern Object *D_80151E9C;      /* area 5 (no level), any p1 */
+extern Object *gChasmTiltObject;      /* area 5 (no level), any p1 */
 extern Object *gAstrFire;      /* astrlair -ALFIRE */
 extern Object *gOlympusPedestal2;      /* olympus OLPED2 p1 7 (gem bit 2) */
 extern Object *gGrypLava;      /* gryplair -GRLAVA */
@@ -90,8 +90,8 @@ extern s32 gTrigChironPoint6;          /* DLCHER_POINT6 */
 extern s32 gTrigChironPoint8;          /* DLCHER_POINT8: starts the timed run */
 extern s32 gTrigChironFail;          /* DLCHER_FAIL */
 extern s32 gTrigChironLadder;          /* DLCHER_LADDER */
-extern s32 D_80151824;          /* mnemlair: callback MnemLair_TriggerUpdate */
-extern s32 D_80151868;          /* area 5: callback Chasm_TriggerUpdate */
+extern s32 gTrigMnemLair;          /* mnemlair: callback MnemLair_TriggerUpdate */
+extern s32 gTrigChasm;          /* area 5: callback Chasm_TriggerUpdate */
 extern s32 gTrigChironSucceed;          /* DLCHER_SUCCEED */
 extern s32 gTrigChironGrab;          /* DLCHER_GRAB */
 extern s32 gTrigChironDummyGrab;          /* DLCHER_DUMMY_GRAB */

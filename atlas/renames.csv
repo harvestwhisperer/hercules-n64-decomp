@@ -2116,3 +2116,123 @@ date,old,new,reason
 2026-11-28,D_800BBFB8,dpCount,libultra 2.0I sched/sched.o: dpCount
 2026-11-28,D_800BBFBC,sched_firsttime,libultra 2.0I sched/sched.o: firsttime.21
 2026-11-28,D_800BCA38,gModelSlotObj,"object of each model slot: Create functions store their instance at their model slot index, dialog code reads it back by slot"
+2026-11-28,D_80000594,sGameFilePadMsg,"string ""_gamefile_ size:%d  Must add (%d) bytes to pad[]\n"" (unreferenced debug message, game .rodata)"
+2026-11-28,D_80000F60,sRotMatOverflowFmt,"string ""MAX NUMBER OF ROT_MATS EXCCEDED %d MAX=%d %s %d\n"", fatal_error in RotMat_LoadIdentity/RotMat_Load/RotMat_LoadObj/RotMat_LoadObjF"
+2026-11-28,D_80000F94,sMatrixFileName,"string ""D:/Dev/Hercules/MATRIX.c"" (__FILE__ arg of the four RotMat_* fatal_error calls)"
+2026-11-28,D_800012C0,sInstancingFailedFmt,"string ""Instancing failed on file: %d"" (fatal_error in two resource.c loaders)"
+2026-11-28,D_800012E0,sRspDecodeNoMemMsg,"string ""RSP decode exceeds available memory"" (fatal_error in two resource.c loaders)"
+2026-11-28,D_800014C0,sPakExtName, passed as ext_name to every osPfsFindFile/osPfsAllocateFile in cont.c (libultra signature)
+2026-11-28,D_800A8684,gChasmRestart,set to 1 by Area_Leave; Chasm_TriggerUpdate resets its step (D_800B59CC) to 0 and clears it when > 0
+2026-11-28,D_800B59CC,sChasmStep,"state of Chasm_TriggerUpdate (0 swap in, 1 wait, 2 tilt, 3 swap back, 4 done); only level.c"
+2026-11-28,D_80151868,gTrigChasm,"gTriggers index returned by Trigger_Add(..., Chasm_TriggerUpdate) in Chasm_InitScripts (same pattern as gTrigMnemLairRead)"
+2026-11-28,D_80151824,gTrigMnemLair,"gTriggers index returned by Trigger_Add(Obj_CreateGeneric(), ..., MnemLair_TriggerUpdate) in MnemLair_InitScripts"
+2026-11-28,D_80151E9C,gChasmTiltObject,"Mojo_LoadLevel kind 0x5A slot of area 5 (chasm, DLHERC_CHASM); Chasm_InitScripts attaches Chasm_TriggerUpdate to it, which tilts it (rotX to 0x3FFF)"
+2026-11-28,D_80151E58,gChasmEndObject,"Mojo_LoadLevel area 5 p1 1 slot; Chasm_InitScripts stores it in ChasmVars.link, swapped in when the chasm tilt ends"
+2026-11-28,D_801517D8,gSeapathObjects,"Mojo_LoadLevel stores kind 0x55 objects of area 0xB (seapath, Seapath_InitScripts) at [p3]; cleared in Story_ClearObjects; never read"
+2026-11-28,D_800B599C,sGosPedestalGlowColors,u8[6][4] RGBA passed to GlowDisc_Create by GosPedestal_Update (index = pedestal)
+2026-11-28,D_800B59B4,sOlympusGlowColors,u8[][4] RGBA for GlowDisc_Create in OlympusPedestal_Update ([index-5]) and OlympusKey_Update ([index-9]); 4 colours used
+2026-11-28,D_800B59D0,sSfxLevelChanged,set by FrontEnd_MenuUpdate when the effects level is changed with the stick; next frame applies gSfxVolume and plays test sfx 0x72
+2026-11-28,D_800B59D2,sSfxLevelLoaded,set by FrontEnd_MenuUpdate when a save slot's levels are taken; applies gSfxVolume without the test sound
+2026-11-28,D_800B59D4,sMusicLevelChanged,set by FrontEnd_MenuUpdate when the music level changes (stick or save slot); next frame applies gMusicVolume (Audio_SendCmd 0)
+2026-11-28,D_800B59DC,sCurrentStory,Story_Command 2 stores the story sequence (gStoryDialogs index) here; StoryPicture_Update places the narrator differently for story 6
+2026-11-28,D_800BCC74,gHerculesWallObject,Hercules_Update copies gWallObject after Obj_MoveAndLand; MovingTrap_Update crushes the player when it is the trap; Hercules attacks spawn HitEffect_Create on it
+2026-11-28,D_800BCCA8,gAimGaugeTargetPitch,Serena_Update: |pitch to locked target| / 16384 clamped 0..1; back bar of Hud_DrawAimGauge
+2026-11-28,D_800BDA34,gAimGaugePitch,first-person cameras: (rotX + 7000) / 16000; Serena draw progress; front bar of Hud_DrawAimGauge
+2026-11-28,D_800BCCAC,gWarriorBaseAnimsLoaded,"Mojo actor loader loads skas 0xB9/0xBF once for every Warrior_Create type, then sets it; cleared by Area_ResetState (cf. gWarriorAnimSet1Loaded)"
+2026-11-28,D_800BCCB4,gWolfAnimsLoaded,Mojo actor loader loads skas 0x117-0x123 once for Wolf types 0x03/0x11/0x2E; cleared by Area_ResetState
+2026-11-28,D_800BD364,gMnemAnimsLoaded,Mojo actor loader loads skas 0x2C-0x2E once for Mnem types 0x19-0x1B; cleared by Area_ResetState
+2026-11-28,D_800BD36C,gSfxListener,Audio_PlaySfxAt / SoundEmitter_Update take distance and pan from its worldPos; set to gPlayer by area entry and Player_Switch
+2026-11-28,D_800BD350,gSfxListenerAngles,= &gCamera->type at area entry; [2] (camera rotY) is the view angle for sfx panning in audio.c
+2026-11-28,D_800BDA30,gLevelSelectWarp,"set to 1 around Area_SelectPlayerType/Area_Enter in LevelSelect_Go, 0 after and in Game_Start; never read"
+2026-11-28,D_800BDD50,gCameraSnap,"camera follow snaps yaw/pitch (like cam->vars.camera.snap) while set, then clears it; set by Area_ResetState, cleared when a sector camera is chosen; saved/restored via D_800BDA8C by camera save/restore"
+2026-11-28,D_800BDDB0,gCameraRestorePending,"set when a save is loaded (main.c restores gSavedCamera from the save file); Warp_Update warp-in calls Camera_Restore when set, then clears it"
+2026-11-28,D_800C8174,gWarpActive,"set by Warp_Update when the player enters a warp, cleared at the warp-in; camera.c skips Player_GiveControl while set"
+2026-11-28,D_800BDE9C,gUseReflectLookAt,"Gfx_SetupView uses the guLookAtReflect look-at when set; FrontEnd_LogoUpdate sets it every frame, Level_SetupEnvironment / Game_InitGlobals clear it"
+2026-11-28,D_800C7FA8,gNpcDialogNames,"Area_MakeDialogNames sprintf ""DLROOM_%d_%d"" / ""DLV%s_%d"" for i 0..15; Trigger_Add names of town people (Warrior variant) and talking NPCs (dialogIndex), sibling of gChestDialogNames"
+2026-11-28,D_801460E8,gNoAttackerFrames,"Hercules/Iolaus/Serena update count frames while attackerSlots is full (no enemy engaged); on engagement after > 300 frames plays sfx 0x90; Obj_TakeDamage, Player_Switch, Area_ResetState clear it"
+2026-11-28,D_80146038,sPlayerWallRadius,"Obj_MoveAndLand sets it to the player's wall radius (151 Serena, 101, or 201 for radius > 101) matching radiusSq; never read"
+2026-11-28,D_800B5410,gLevelLowestY,"LevelBounds_AddModel keeps the minimum model bottom y; Area_ResetState sets -1500, Game_Start 0"
+2026-11-28,D_800B8148,sSwapParity,Gfx_SendTask toggles it (^= 1) with gFramebufferIndex on every SC_SWAPBUFFER task; never read
+2026-11-28,D_800F1E80,sSegment1Base,"Gfx_BeginFrame: gSPSegment(1, osVirtualToPhysical(it)); never written (NULL)"
+2026-11-28,D_800CDBD0,sObjAltFirst,returned by Obj_First(-1) instead of gObjPoolStart; never written; sits just before sObjPool
+2026-11-28,D_800EB9F8,sObjAltEnd,returned by Obj_End(-1) instead of gObjPoolEnd; never written; sits just after sObjPool
+2026-11-28,D_800BBFD0,host_context,"libsn exception handler func_8000913C saves the CPU context here (GPR n at n*8, ra 0xF8, lo/hi 0x100/0x108, cause byte 0x320, handled-exception mask 0x338 set to -0x802 by host_iface_subinit, in-monitor flag 0x33C)"
+2026-11-28,D_800BDCE0,gSurfaceObject,"Obj_MoveAndLand (collision.c) clears it and stores the collision==-1 floor-only object the body stands inside; Hercules/Iolaus/Serena/witch/actor.c read its vars.surface.color for ripples, footprints and splashes"
+2026-11-28,D_801460D8,gLiftAnim,"Hercules_Actions: animation id of the current grab/lift/throw stage (0x15B..0x169), -1 none; reset to -1 when gLiftAnimTimer (D_80146104) runs out; player Init/InitNpc set -1"
+2026-11-28,D_80146104,gLiftAnimTimer,"Hercules_Actions: frames the lift stage in D_801460D8 stays armed (set 4 or 2, decremented each frame, at 0 D_801460D8 = -1); player inits clear it"
+2026-11-28,D_80146068,gClimbAnimSpeed,"Hercules/Iolaus climbing: speed passed to ModelActor_RestartAnim/SetAnim for climb anims 0x146-0x148 (0x131 moving, 0x13A holding)"
+2026-11-28,D_8014606C,gInteractPressed,"set with gAPressed on A press, cleared while the player is busy (actionState 1-4,7,9,11); gates Trigger_Update kinds 2/6/7 and reading D_801460CC's DLOBJ_%s_%d dialog (Hercules/Iolaus/Serena)"
+2026-11-28,D_801460CC,gReadableObject,"interaction scans of Hercules/Iolaus/Serena store the readable object (type 3/0x48, vars.readable) in front of the player; on gInteractPressed its DLOBJ_%s_%d dialog is loaded and it is cleared"
+2026-11-28,D_801460F8,gClimbStepDone,"Hercules/Iolaus climbing: ModelActor_AnimOnce result of the climb up/down anims 0x147/0x148, 1 while hanging (0x146); next climb step waits for it"
+2026-11-28,D_801460FC,gBPressed,"Hercules/Iolaus update: = 1 when gContPressed[0] & B (0x4000) this frame, else 0; gates attacks and jump (sibling of gAPressed/gZPressed)"
+2026-11-28,D_80146100,gLastShotFrame,"Serena_Actions: gFrameCount when an arrow is shot (B, at least 13 frames apart); game.c HUD shows the ready icon when gFrameCount - it > 12"
+2026-11-28,D_801460D4,gActiveSpell,"Hercules_Spells sets the cast element bit (8 C-up fire, 4 C-down ice, 2, 1); game.c HUD hides the elemental item icons while non-zero and clears it when gPlayer->timer <= 0"
+2026-11-28,D_800BC9E4,gStickIdleFrames,"Hercules/Iolaus/Serena update: 0 while stickSpeed >= 6, else counts up (-1 = off); Camera_UpdateFollow auto-turns when > sCameraTurnIdleFrames; saved in D_800C7EB4"
+2026-11-28,D_800C8170,gAimPitch,Camera_UpdateAim/Camera_UpdateFirstPerson set -gPlayer->rotX; Serena sets it from the aim gauge (-0x2000 level); Satyr arrow rotX = -it
+2026-11-28,D_800BDA10,gScrollWallObject,Obj_CollideWalls HIT_WALL: a collision==-1 wall drawn by Obj_DrawModelScroll is only recorded here (passed through); Hercules/Iolaus/Serena rumble while it is set
+2026-11-28,D_800BDA28,gIolausWallObject,Iolaus_Update copies gWallObject after Obj_MoveAndLand; Iolaus attacks pass it to HitEffect_Create (Hercules' copy is D_800BCC74)
+2026-11-28,D_800BCC7C,gSerenaWallObject,"Serena_Update copies gWallObject after Obj_MoveAndLand (same pattern as D_800BDA28 Iolaus, D_800BCC74 Hercules)"
+2026-11-28,D_800B53F8,gCameraHold,"camera.c: while set, Camera_UpdateFollow does not ease distance/turn and holds until gCameraHoldFrames runs out or the player moves > 150 from gCameraHoldPos; set by B held, spells (Hercules_Spells), blocked view, modes 7/8"
+2026-11-28,D_800B5050,gCameraHoldPos,player position stored with every gCameraHold = 1; Camera_UpdateFollow releases the hold when the player is > 150 from it
+2026-11-28,D_800B5074,gCameraHoldFrames,"frames left of gCameraHold (80 from B/spells), -1 = no limit; Camera_UpdateFollow decrements and releases at < 0"
+2026-11-28,D_800B53FC,sCameraAutoTurn,Camera_UpdateFollow sets 1 when the stick has been idle > sCameraTurnIdleFrames and the camera turns behind the player; Camera_ResolveBlockedView skips the mode-11 jump (returns 3) while set
+2026-11-28,D_800B5068,sCameraRecenterBlocked,Camera_UpdateFollow sets it when a Z recenter is requested but the view behind is blocked (then mode 11 to sCameraClearPos); mode 11 moves at 0.5 while set; cleared on arrival / ResolveBlockedView result 1
+2026-11-28,D_80145FC0,sCameraDist0,CameraMode.dist[0] copied by Camera_SetMode/ModifyCamera; Camera_UpdateFollow picks wantedDist from sCameraDist0..3 by player speed
+2026-11-28,D_80145FC4,sCameraDist1,"CameraMode.dist[1] copy (Camera_SetMode, ModifyCamera, Camera_UpdateFollow)"
+2026-11-28,D_80145FC8,sCameraDist2,"CameraMode.dist[2] copy (Camera_SetMode, ModifyCamera, Camera_UpdateFollow)"
+2026-11-28,D_80145FCC,sCameraDist3,"CameraMode.dist[3] copy (Camera_SetMode, ModifyCamera, Camera_UpdateFollow)"
+2026-11-28,D_800C8194,gSavedCameraHold,Camera_Save/Camera_Restore checkpoint copy of gCameraHold (D_800B53F8); stored in SaveSlot.unk_4B8 (save.c / main.c)
+2026-11-28,D_800BDDB8,gSavedCameraHoldPos,Camera_Save/Restore copy of gCameraHoldPos (D_800B5050); SaveSlot.unk_4BC
+2026-11-28,D_800BDA14,gSavedCameraAutoTurn,Camera_Save/Restore copy of D_800B53FC; SaveSlot.unk_4C8
+2026-11-28,D_800BD2E0,gSavedCameraRecenterBlocked,Camera_Save/Restore copy of D_800B5068; SaveSlot.unk_4CC
+2026-11-28,D_800C7EB4,gSavedStickIdleFrames,Camera_Save/Restore copy of D_800BC9E4; SaveSlot.unk_4D0
+2026-11-28,D_800BDDCC,gSavedCameraDist0,Camera_Save/Restore copy of D_80145FC0; SaveSlot.unk_4D4
+2026-11-28,D_800BDDD4,gSavedCameraDist1,Camera_Save/Restore copy of D_80145FC4; SaveSlot.unk_4D8
+2026-11-28,D_800BDDD8,gSavedCameraDist2,Camera_Save/Restore copy of D_80145FC8; SaveSlot.unk_4DC
+2026-11-28,D_800BDDDC,gSavedCameraDist3,Camera_Save/Restore copy of D_80145FCC; SaveSlot.unk_4E0
+2026-11-28,D_800BDA8C,gSavedCameraSnap,"Camera_Save/Restore copy of D_800BDD50 (forces Camera_UpdateFollow to jump to its angles, like vars.camera.snap); SaveSlot.unk_4E4"
+2026-11-28,D_800BDCD8,gSavedCameraBlockedFrames,Camera_Save/Restore copy of sCameraBlockedFrames; SaveSlot.unk_4E8
+2026-11-28,D_800BDB20,gRestorePlayerAlpha,Dialog_Update end: in camera mode 13 sets it instead of gPlayer->alpha = 0xFF; every camera update function then clears it and sets gPlayer->alpha = 0xFF; setup.c clears it
+2026-11-28,D_800BDA0C,gCameraPreset,"ModifyCamera(idx) (""ModifyCamera idx out of range"") stores idx; Camera_UpdateFollow blocks Z recenter in presets 8/9; setup.c resets to 0"
+2026-11-28,D_800BCCB0,gNearPlane,near argument of both guPerspective calls in main.c (beside gFarPlane); 50 from setup.c and camera.c
+2026-11-28,D_800BCCF0,gProjScale,"main.c: 120 / tan(gCameraFov); motion.c and Serena aim scale view x,y by it / z (projection focal length in pixels)"
+2026-11-28,D_800BCC78,gDialogPaused,"Dialog_Update returns at once while set; StoryPicture_Init/StoryPicture_Update set it during picture cross-fades and fades, cleared by main.c area change and setup.c"
+2026-11-28,D_800BDD58,gSpawnAsDialogTarget,"MOJO template property 0x59 sets it, cleared after the next actor_spawn; Satyr_Create stores the new object in gModelSlotObj[38] and gDialogCamTargets[10] while set"
+2026-11-28,D_800BDA04,gLockTargetPitch,"Serena update: Serena_AimPitch to vars.serena.lockTarget, -1 with no lock target (beside the gauge D_800BCCA8)"
+2026-11-28,D_800BCA30,gSystemStringsLoaded,NoController_State loads RES_SYSTEM_STRINGS into gSystemStrings once when clear and sets it; setup.c clears it
+2026-11-28,D_800BC9E8,gCarryMtx,"ModelActor_Draw copies gRotMats[gHercSheathMtxLocal] here when drawing a type 0x20 carried object; actor.c Obj_GetMtxWorldPos(carrier, held->worldPos, &it) places the held object"
+2026-11-28,D_80152568,sPauseFadeStep,"pause.c: alpha step of the pause screens (0x100 open/close, 0x20 switching screens), added/subtracted from obj->alpha in Pause_Draw*"
+2026-11-28,D_80152564,sPauseDrawBlack,pause.c: set when switching between pause screens; Pause_DrawStats and the other screen draws fill the screen black first
+2026-11-28,D_800B6AE8,sMagicHitAll,"Hercules_Spells: 1 = every enemy in range is hit each frame, 0 = the enemies in view (gSpellTargets) once; set per spell beside sMagicDamage/sMagicRange"
+2026-11-28,D_800B6AEC,sMagicStun,"Hercules_Spells: 1 = targets go to Actor_SpellHit/Breakable_SpellHit (spellStun) instead of a hit (ice spell and C-right), passed to Warrior_SpellHit"
+2026-11-28,D_800B6AF0,sMagicFlashStep,"Hercules_Spells: value written to the target's flashStep (0, -1 for the ice spell = fixed cyan) and passed to Warrior_SpellHit"
+2026-11-28,D_800B6AF8,sHerculesStepAPlayed,Hercules_Footsteps: first step sound played this cycle (pattern of gNpcStepAPlayed)
+2026-11-28,D_800B6AFC,sHerculesStepBPlayed,Hercules_Footsteps: second step sound played (pattern of gNpcStepBPlayed)
+2026-11-28,D_800B69C4,sIolausStepAPlayed,Iolaus_Footsteps: first step sound played
+2026-11-28,D_800B69C8,sIolausStepBPlayed,Iolaus_Footsteps: second step sound played
+2026-11-28,D_800B7808,sSerenaStepAPlayed,Serena_Footsteps: first step sound played
+2026-11-28,D_800B780C,sSerenaStepBPlayed,Serena_Footsteps: second step sound played
+2026-11-28,D_800B6B00,sSerenaStickLock,Serena: set after an aim/shot ends; while set the stick's vertical input is ignored (stickSpeed 0) until it is moved sideways
+2026-11-28,D_800055A0,sIolausDemo2Path,Iolaus_InitPath: the 14 waypoints of area 0x3C (AREA_DEMO2) walk path 0
+2026-11-28,D_80006770,sSerenaDemo3Path,Serena_InitPath: the 11 waypoints of area 0x3D (AREA_DEMO3) walk path
+2026-11-28,D_80006764,sSerenaMnemlairPath,Serena_InitPath: the single waypoint of area 0x14 (AREA_MNEMLAIR)
+2026-11-28,D_80146560,sMinotaurWanderDir,"Minotaur_Wander: heading (16-bit) it turns toward while wandering, random or back toward home"
+2026-11-28,D_800B5B04,sMinotaurPlayerAngle,"Minotaur_TurnToPlayer: atan2s angle from the player, turned toward"
+2026-11-28,D_800B5B00,sMinotaurDeathDone,"Minotaur_Defeated: ModelActor_AnimOnce result of the death animation, starts the fade at 1"
+2026-11-28,D_800B5B10,sCyclopsDeathDone,"Cyclops_Defeated: ModelActor_AnimOnce result of the death animation, starts the fade at 1"
+2026-11-28,D_8014658C,sSatyrShootNearRange,Satyr_InitRanges 1000; Satyr_DistanceClass class 4 (shoot) below it
+2026-11-28,D_80146590,sSatyrTooCloseRange,Satyr_InitRanges 1700; Satyr_DistanceClass class 5 (too close) below it
+2026-11-28,D_80146580,sSatyrShootRange,Satyr_InitRanges 5000; Satyr_DistanceClass class 4 (shoot) below it
+2026-11-28,D_80146588,sSatyrApproachRange,Satyr_InitRanges 6000; Satyr_DistanceClass class 3 (approach) below it; Satyr_Stranded shoots while within it
+2026-11-28,D_80146584,sSatyrFaceRange,"Satyr_InitRanges 6000; Satyr_DistanceClass class 2 (face) below it, class 1 wander beyond"
+2026-11-28,D_800A86F8,sDlConvLightColors,"DlConv_LightColor command 0x7012 i: light 1 color = table[i & 3] (r, g, b)"
+2026-11-28,D_800A86E0,gTexGenMode,"RenderState_Set stores the texture-generation mode (1 for linear tex gen, else 0)"
+2026-11-28,D_800A88B8,gTexGenTexture,RenderState_Set loads it as the 32x32 texture of texture-gen modes 1 (RGBA16) and 2 (I4 hilite)
+2026-11-28,D_8017A854,sMayorGlowImages,MayorGlow_Create loads image 0x3A3 into [0] and uses it as the object's animTex.imageList
+2026-11-28,D_800018CC,sSaveFileName,HERCULES: Controller Pak file name passed to Pak_ReadFile in Save_ReadFile and used by Save_WriteSlot
+2026-11-28,D_800B4BD0,sSavePakFilesUsed,PakCheck_State: Pak_GetFilesUsed(0); 16 files (or < 16 free pages) blocks a new save
+2026-11-28,D_800B4BE4,sPakStatus,"PakCheck_State: Pak_Identify() result, switched on"
+2026-11-28,D_800B4C2C,sDevScreenFading,"DevScreen_State: set when the fade-out starts (timeout or button), cleared when gFadeState reaches 5"
+2026-11-28,D_pal_800BE008,gInteractIconReady,"PAL only: set by Dialog_LoadByName and when Dialog_CanStart(-2), cleared when the dialog closes; game.c draws the interaction icon only while set"
+2026-11-28,D_800BBFC0,spin_count,libsn spin_delay: volatile counter counted from 0 up to the argument
+2026-11-28,D_800A8630,host_mem_map,"libsn host_xfer_regions: table of {u32 lastAddr; u32 access} (8-byte stride: 7FFFFFFF/0, 803FFFFF/3, 9FFFFFFF/0, A03FFFFF/3, A3FFFFFF/0, A4001FFF/B, AFFFFFFF/0, B1FDFFFF/7, FFFFFFFF/0) searched for the region holding an address"

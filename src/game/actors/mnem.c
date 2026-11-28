@@ -17,11 +17,11 @@
 #include "src/game/gfx/model.h"
 #include "src/game/gfx/effects.h"
 
-/* Boss of the "DLHIND_MNEM" dialogs (object type 0x12, stored in gBoss by actor_spawn). It rises
- * from below once gDialogVars.mnemStep reaches 7, then picks one of three attacks
- * (vars.mnem.state): throw a rock (type 0x20 object, vars.mnemRock, held in hold.carried until
- * thrown) or two projectile attacks (ParticleGen_Create, also held in hold.carried). Fields in
- * vars.mnem (MnemVars); sound is a sound emitter while rising. */
+/* Boss of the "DLHIND_MNEM" dialogs (object type OBJ_TYPE_MNEM, stored in gBoss by
+ * actor_spawn). It rises from below once gDialogVars.mnemStep reaches 7, then picks one of three
+ * attacks (vars.mnem.state): throw a rock (OBJ_TYPE_THROWABLE object, vars.mnemRock, held in
+ * hold.carried until thrown) or two projectile attacks (ParticleGen_Create, also held in
+ * hold.carried). Fields in vars.mnem (MnemVars); sound is a sound emitter while rising. */
 
 extern s32 gMnemPalmMtxLocal;
 extern s32 gMnemHeadMtxLocal;
@@ -57,18 +57,13 @@ Object *Mnem_Create(s32 x, s32 y, s32 z, s32 model) {
     obj->unk_28 = 0;
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
     obj->health = obj->maxHealth = 10000;
-    obj->type = 0x12;
+    obj->type = OBJ_TYPE_MNEM;
     obj->scale[2] = obj->scale[1] = obj->scale[0] = 32.0f;
-    ModelActor_SetAnim(obj, 0x2C, 0x100);
+    ModelActor_SetAnim(obj, ANIM_UNK_44, 256);
     obj->height = obj->radius = 300.0f;
     obj->shadowSize = 200.0f;
-#if defined(VERSION_PAL)
-    ModelSlot_LoadWithGeom(0x65, 0x6C9, 0, 0, 0, 0);
-    Resource_LoadModel(0x4C, 0x6CA);
-#else
-    ModelSlot_LoadWithGeom(0x65, 0x6E8, 0, 0, 0, 0);
-    Resource_LoadModel(0x4C, 0x6E9);
-#endif
+    ModelSlot_LoadWithGeom(MSLOT_UNK_101, MODEL_UNK_1768, 0, 0, 0, 0);
+    Resource_LoadModel(MSLOT_UNK_76, MODEL_UNK_1769);
     return obj;
 }
 
@@ -78,9 +73,9 @@ void Mnem_Defeated(Object *obj) {
     Object *other;
 
     if (obj->update != Mnem_Defeated) {
-        ModelActor_SetAnim(obj, 0x31, 0x100);
-        Audio_PlaySfxAt(0x15, 1, 7000.0f, obj->worldPos, 0);
-        Audio_PlaySfxAt(guRandom() % 3 + 0x11, 2, 7000.0f, obj->worldPos, 0);
+        ModelActor_SetAnim(obj, ANIM_MNEM_DEATH, 256);
+        Audio_PlaySfxAt(SFX1_MNEM_DEATH, 1, 7000.0f, obj->worldPos, 0);
+        Audio_PlaySfxAt(guRandom() % 3 + SFX2_UNK_17, 2, 7000.0f, obj->worldPos, 0);
         obj->update = Mnem_Defeated;
         Audio_PlayAreaSong(gCurrentArea);
         other = obj->vars.mnem.palmGlow;
@@ -90,7 +85,7 @@ void Mnem_Defeated(Object *obj) {
         if (obj->vars.mnem.hold.carried != NULL) {
             other = obj->vars.mnem.hold.carried;
             obj->vars.mnem.hold.carried = NULL;
-            if (other->type == 0x56) {
+            if (other->type == OBJ_TYPE_PARTICLE_GEN) {
                 other->vars.pgen.state = 3;
             } else {
                 if (other->vars.mnemRock.ownerModel != NULL) {
@@ -124,12 +119,12 @@ void Mnem_Update(Object *obj) {
         return;
     }
     Obj_SavePos(obj);
-    /* Animations 0x2E..0x30 and 0x32 play once, the others loop. */
+    /* The rise and attack animations play once, the others loop. */
     switch (obj->anim) {
-        case 0x2E:
-        case 0x2F:
-        case 0x30:
-        case 0x32:
+        case ANIM_MNEM_RISE:
+        case ANIM_MNEM_PALM_ATTACK:
+        case ANIM_MNEM_THROW:
+        case ANIM_MNEM_HEAD_ATTACK:
             done = ModelActor_AnimOnce(obj);
             break;
         default:
@@ -148,7 +143,7 @@ void Mnem_Update(Object *obj) {
     switch (obj->vars.mnem.state) {
         case 0:
             if (gDialogVars.mnemStep >= 7) {
-                Audio_PlaySfxAt(0xB, 2, 8000.0f, obj->worldPos, 0);
+                Audio_PlaySfxAt(SFX2_UNK_11, 2, 8000.0f, obj->worldPos, 0);
                 obj->vars.mnem.state = 1;
             }
             break;
@@ -160,22 +155,22 @@ void Mnem_Update(Object *obj) {
                     obj->worldPos[1] = obj->vars.mnem.restY;
                 }
             } else {
-                if (done == 1 && obj->anim == 0x2E) {
+                if (done == 1 && obj->anim == ANIM_MNEM_RISE) {
                     obj->sound->destroy(obj->sound);
                     obj->vars.mnem.state = 2;
                     obj->vars.mnem.hold.carried = NULL;
-                    Audio_SendCmd(4, 0);
-                    Audio_SendCmd(3, 14);
+                    Audio_SendCmd(AUDIO_CMD_STOP_SONG, 0);
+                    Audio_SendCmd(AUDIO_CMD_PLAY_SONG, SONG_MNEM);
                 }
-                ModelActor_SetAnim(obj, 0x2E, 0xC4);
+                ModelActor_SetAnim(obj, ANIM_MNEM_RISE, 196);
                 if (obj->cooldown == 0 && !(obj->animTime < 26.0f) && obj->animTime < 30.0f) {
-                    Audio_PlaySfxAt(0x1B, 1, 8000.0f, obj->worldPos, 0);
+                    Audio_PlaySfxAt(SFX1_UNK_27, 1, 8000.0f, obj->worldPos, 0);
                     obj->cooldown = 4;
                 }
             }
             ScreenShake(10);
             if (obj->sound == NULL) {
-                obj->sound = SoundEmitter_Create(0x15, 0, 0);
+                obj->sound = SoundEmitter_Create(SFX0_UNK_21, 0, 0);
             }
             break;
 
@@ -183,22 +178,22 @@ void Mnem_Update(Object *obj) {
             switch (guRandom() % 3) {
                 case 0:
                     obj->vars.mnem.state = 3;
-                    ModelActor_RestartAnim(obj, 0x30, 0x100);
-                    Audio_PlaySfxAt(0xF, 2, 7000.0f, obj->worldPos, 0);
+                    ModelActor_RestartAnim(obj, ANIM_MNEM_THROW, 256);
+                    Audio_PlaySfxAt(SFX2_UNK_15, 2, 7000.0f, obj->worldPos, 0);
                     break;
                 case 1:
                     obj->vars.mnem.state = 4;
-                    ModelActor_RestartAnim(obj, 0x2F, 0x100);
+                    ModelActor_RestartAnim(obj, ANIM_MNEM_PALM_ATTACK, 256);
                     break;
                 case 2:
                     obj->vars.mnem.state = 5;
-                    ModelActor_RestartAnim(obj, 0x32, 0x100);
+                    ModelActor_RestartAnim(obj, ANIM_MNEM_HEAD_ATTACK, 256);
                     break;
             }
             break;
 
         case 3:
-            if (done == 1 && obj->anim == 0x30) {
+            if (done == 1 && obj->anim == ANIM_MNEM_THROW) {
                 obj->vars.mnem.state = 2;
                 if (obj->vars.mnem.hold.carried != NULL) {
                     rock = obj->vars.mnem.hold.carried;
@@ -210,13 +205,13 @@ void Mnem_Update(Object *obj) {
                 obj->vars.mnem.hold.carried = NULL;
                 break;
             }
-            ModelActor_StartAnim(obj, 0x30, 0x100);
+            ModelActor_StartAnim(obj, ANIM_MNEM_THROW, 256);
             if (obj->vars.mnem.hold.carried == NULL && obj->animTime >= 30.0f && obj->animTime < 67.0f) {
                 /* Picks up a rock. */
-                rock = Obj_CreateModel(0x65);
+                rock = Obj_CreateModel(MSLOT_UNK_101);
                 rock->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
                 rock->priority = 2;
-                rock->type = 0x20;
+                rock->type = OBJ_TYPE_THROWABLE;
                 obj->vars.mnem.unk_50 = 0;
                 rock->vars.mnemRock.hold.w = 0;
                 rock->attachMtx = &gMnemPalmMtx;
@@ -230,11 +225,11 @@ void Mnem_Update(Object *obj) {
                 rock->unk_28 = 0;
                 rock->alpha = 0xFF;
                 Obj_PickUp(rock, obj);
-                child = ModelActor_Create(0x4C, 0, 0, 0);
+                child = ModelActor_Create(MSLOT_UNK_76, 0, 0, 0);
                 child->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
                 child->update = Obj_NoOp;
                 child->draw = Obj_NoOp;
-                child->type = 0x45;
+                child->type = OBJ_TYPE_UNK_69;
                 child->collision = 0;
                 child->scale[2] = child->scale[1] = child->scale[0] = 16.0f;
                 rock->vars.mnemRock.ownerModel = child;
@@ -258,21 +253,21 @@ void Mnem_Update(Object *obj) {
                 obj->vars.mnem.hold.carried = NULL;
             }
             if (obj->cooldown == 0 && !(obj->animTime < 61.0f) && obj->animTime < 70.0f) {
-                Audio_PlaySfxAt(0x1C, 1, 7000.0f, obj->worldPos, 0);
+                Audio_PlaySfxAt(SFX1_UNK_28, 1, 7000.0f, obj->worldPos, 0);
                 obj->cooldown = 8;
             }
             break;
 
         case 4:
-            if (done == 1 && obj->anim == 0x2F) {
+            if (done == 1 && obj->anim == ANIM_MNEM_PALM_ATTACK) {
                 obj->vars.mnem.state = 2;
                 obj->vars.mnem.hold.carried = NULL;
                 break;
             }
-            ModelActor_StartAnim(obj, 0x2F, 0x100);
+            ModelActor_StartAnim(obj, ANIM_MNEM_PALM_ATTACK, 256);
             if (obj->vars.mnem.hold.carried == NULL && obj->animTime >= 58.0f) {
-                Audio_PlaySfxAt(0x13, 1, 7000.0f, obj->worldPos, 0);
-                Audio_PlaySfxAt(0xC, 2, 7000.0f, obj->worldPos, 0);
+                Audio_PlaySfxAt(SFX1_UNK_19, 1, 7000.0f, obj->worldPos, 0);
+                Audio_PlaySfxAt(SFX2_UNK_12, 2, 7000.0f, obj->worldPos, 0);
                 obj->vars.mnem.hold.carried = ParticleGen_Create(7, 0, 0, 640, 30, 0, gBoss, gPlayer, 3100, 20,
                                                    gPlayer->height - 100.0f, &gMnemPalmMtxLocal, 32);
                 obj->vars.mnem.palmGlow->alpha = 0xFF;
@@ -283,15 +278,15 @@ void Mnem_Update(Object *obj) {
             break;
 
         case 5:
-            if (done == 1 && obj->anim == 0x32) {
+            if (done == 1 && obj->anim == ANIM_MNEM_HEAD_ATTACK) {
                 obj->vars.mnem.state = 2;
                 obj->vars.mnem.hold.carried = NULL;
                 break;
             }
-            ModelActor_StartAnim(obj, 0x32, 0x100);
+            ModelActor_StartAnim(obj, ANIM_MNEM_HEAD_ATTACK, 256);
             if (obj->vars.mnem.hold.carried == NULL && obj->animTime >= 28.0f) {
-                Audio_PlaySfxAt(0x14, 1, 7000.0f, obj->worldPos, 0);
-                Audio_PlaySfxAt(0xD, 2, 7000.0f, obj->worldPos, 0);
+                Audio_PlaySfxAt(SFX1_UNK_20, 1, 7000.0f, obj->worldPos, 0);
+                Audio_PlaySfxAt(SFX2_UNK_13, 2, 7000.0f, obj->worldPos, 0);
                 obj->vars.mnem.hold.carried = ParticleGen_Create(7, 0, 0, 640, 30, 0, gBoss, gPlayer, 3100, 20,
                                                    gPlayer->height - 100.0f, &gMnemHeadMtxLocal, 26);
             } else if (obj->animTime >= 68.0f && obj->vars.mnem.hold.carried != NULL) {
@@ -311,14 +306,14 @@ void Mnem_Hurt(Object *obj) {
         obj->vars.mnem.palmGlow->alpha = 0;
     }
     if (sMnemHurtTimer != 0 && --sMnemHurtTimer == 0) {
-        ModelActor_SetAnim(obj, 0x2D, 0x100);
-        Audio_PlaySfxAt(guRandom() % 4 + 0x16, 1, 7000.0f, obj->worldPos, 0);
-        Audio_PlaySfxAt(0x14, 2, 7000.0f, obj->worldPos, 0);
+        ModelActor_SetAnim(obj, ANIM_MNEM_HURT, 256);
+        Audio_PlaySfxAt(guRandom() % 4 + SFX1_MNEM_HURT, 1, 7000.0f, obj->worldPos, 0);
+        Audio_PlaySfxAt(SFX2_UNK_20, 2, 7000.0f, obj->worldPos, 0);
     }
     held = obj->vars.mnem.hold.carried;
     if (held != NULL) {
         obj->vars.mnem.hold.carried = NULL;
-        if (held->type == 0x56) {
+        if (held->type == OBJ_TYPE_PARTICLE_GEN) {
             held->vars.pgen.state = 3;
         } else {
             if (held->vars.mnemRock.ownerModel != NULL) {
@@ -352,7 +347,7 @@ void Mnem_RockUpdate(Object *obj) {
     obj->floorY = gFloorY;
     Obj_HitPlayerInRange(obj, gPlayer);
     if (hit) {
-        Audio_PlaySfxAt(0x10, 2, 7000.0f, obj->worldPos, 0);
+        Audio_PlaySfxAt(SFX2_UNK_16, 2, 7000.0f, obj->worldPos, 0);
         obj->vel[1] = 0.0f;
         obj->vars.mnemRock.unk_6C = 0;
         obj->draw = Obj_NoOp;

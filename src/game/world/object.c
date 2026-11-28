@@ -8,26 +8,26 @@
 
 extern Object *sObjPoolLimit; /* last slot: in-use limit */
 extern Object *sObjPoolLast; /* last slot: high-water cap */
-extern Object *D_800CDBD0;
-extern Object *D_800EB9F8;
+extern Object *sObjAltFirst;
+extern Object *sObjAltEnd;
 
 /* Default object callback: does nothing. */
 void Obj_NoOp(Object *obj) {
 }
 
-/* Start of the object range to scan: the pool, or D_800CDBD0 for -1. */
+/* Start of the object range to scan: the pool, or sObjAltFirst for -1. */
 Object *Obj_First(s32 arg0) {
     if (arg0 == -1) {
-        return D_800CDBD0;
+        return sObjAltFirst;
     } else {
         return gObjPoolStart;
     }
 }
 
-/* End of the object range to scan: the pool's high-water mark, or D_800EB9F8 for -1. */
+/* End of the object range to scan: the pool's high-water mark, or sObjAltEnd for -1. */
 Object *Obj_End(s32 arg0) {
     if (arg0 == -1) {
-        return D_800EB9F8;
+        return sObjAltEnd;
     } else {
         return gObjPoolEnd;
     }
@@ -38,7 +38,7 @@ void Obj_ResetPool(void) {
     Object *obj;
 
     for (obj = gObjPoolStart; obj <= gObjPoolEnd; obj++) {
-        obj->type = 0;
+        obj->type = OBJ_TYPE_NONE;
     }
     gObjCount = 0;
     gObjPoolEnd = gObjPoolStart;
@@ -50,7 +50,7 @@ Object *find_hole(void) {
     Object *end = gObjPoolEnd;
 
     for (obj = gObjPoolStart; obj <= end; obj++) {
-        if (obj->type == 0) {
+        if (obj->type == OBJ_TYPE_NONE) {
             break;
         }
     }
@@ -61,7 +61,7 @@ Object *find_hole(void) {
             gObjCount--;
             DebugPrintf("last object used.\n");
         }
-        gObjPoolEnd->type = 0;
+        gObjPoolEnd->type = OBJ_TYPE_NONE;
     }
     if (gObjPoolEnd >= sObjPoolLimit) {
         fatal_error("find_hole:no more OBJECTS\n");
@@ -76,7 +76,7 @@ Object *find_hole_after(Object *start) {
     Object *end = gObjPoolEnd;
 
     for (obj = start; obj <= end; obj++) {
-        if (obj->type == 0) {
+        if (obj->type == OBJ_TYPE_NONE) {
             break;
         }
     }
@@ -86,7 +86,7 @@ Object *find_hole_after(Object *start) {
             gObjPoolEnd = sObjPoolLast;
             gObjCount--;
         }
-        gObjPoolEnd->type = 0;
+        gObjPoolEnd->type = OBJ_TYPE_NONE;
     }
     if (gObjPoolEnd >= sObjPoolLimit) {
         fatal_error("find_hole_after:no more OBJECTS\n");
@@ -132,7 +132,7 @@ Object *Obj_Create(s32 type, s32 x, s32 y, s32 z) {
 INCLUDE_ASM("src/game/world/object", Obj_Create);
 #endif
 
-/* Runs every object's draw in priority order 0..15 (type 9 not while paused), then
+/* Runs every object's draw in priority order 0..15 (OBJ_TYPE_HUD not while paused), then
  * Shadow_Draw for gPlayer and the gShadowObjects list. */
 void Obj_DrawAll(void) {
     Object *obj;
@@ -141,22 +141,22 @@ void Obj_DrawAll(void) {
 
     for (prio = 0; prio < 16; prio++) {
         for (obj = gObjPoolStart; obj < gObjPoolEnd; obj++) {
-            if (obj->type != 0 && obj->priority == prio) {
-                if (obj->type != 9 || gPauseScreen == 0) {
+            if (obj->type != OBJ_TYPE_NONE && obj->priority == prio) {
+                if (obj->type != OBJ_TYPE_HUD || gPauseScreen == 0) {
                     obj->draw(obj);
                 }
             }
         }
     }
     if (gPauseScreen == 0 && gDialogActive == 0) {
-        if (gPlayer != NULL && gPlayer->type != 0 && gPlayer->health > 0 &&
+        if (gPlayer != NULL && gPlayer->type != OBJ_TYPE_NONE && gPlayer->health > 0 &&
             gPlayer->alpha == 0xFF) {
             Shadow_Draw(gPlayer->worldPos, gPlayer->shadowSize, 0);
         }
         if (gDialogActive == 0 && gGameOver == 0) {
             for (i = 0; i < gShadowCount; i++) {
                 obj = gShadowObjects[i];
-                if (obj->type != 0 && obj->health > 0 && obj->alpha > 0x40) {
+                if (obj->type != OBJ_TYPE_NONE && obj->health > 0 && obj->alpha > 0x40) {
                     Shadow_Draw(obj->worldPos, obj->shadowSize, 0);
                 }
             }
@@ -165,19 +165,19 @@ void Obj_DrawAll(void) {
     gShadowCount = 0;
 }
 
-/* Runs every object's update callback and its timers; while paused, only type 8's callback. */
+/* Runs every object's update callback and its timers; while paused, only OBJ_TYPE_UNK_8's callback. */
 void Obj_RunUpdates(void) {
     Object *obj;
 
     if (gPauseScreen != 0) {
         for (obj = gObjPoolStart; obj < gObjPoolEnd; obj++) {
-            if (obj->type == 8) {
+            if (obj->type == OBJ_TYPE_UNK_8) {
                 obj->update(obj);
             }
         }
     } else {
         for (obj = gObjPoolStart; obj < gObjPoolEnd; obj++) {
-            if (obj->type != 0) {
+            if (obj->type != OBJ_TYPE_NONE) {
                 obj->update(obj);
                 if (obj->cooldown != 0) {
                     obj->cooldown--;
@@ -198,7 +198,7 @@ void Obj_DestroyType(s32 type) {
     for (obj = gObjPoolStart; obj < gObjPoolEnd; obj++) {
         if (obj->type == type) {
             obj->destroy(obj);
-            obj->type = 0;
+            obj->type = OBJ_TYPE_NONE;
         }
     }
 }
@@ -219,22 +219,22 @@ void Obj_DestroyAll(void) {
     Object *obj;
 
     for (obj = gObjPoolStart; obj < gObjPoolEnd; obj++) {
-        if (obj->type != 0) {
+        if (obj->type != OBJ_TYPE_NONE) {
             obj->destroy(obj);
-            obj->type = 0;
+            obj->type = OBJ_TYPE_NONE;
         }
     }
 }
 
 /* Default destroy: resets the callbacks and frees the slot. */
 void Obj_Free(Object *obj) {
-    if (obj->type != 0) {
+    if (obj->type != OBJ_TYPE_NONE) {
         obj->draw = Obj_NoOp;
         obj->update = Obj_NoOp;
         obj->destroy = Obj_Free;
         gObjCount--;
     }
-    obj->type = 0;
+    obj->type = OBJ_TYPE_NONE;
 }
 
 /* Next object after `prev` (from the start if NULL) of `type`, or any slot for 999999. */
@@ -255,8 +255,8 @@ Object *Obj_FindType(s32 type, Object *prev) {
 }
 
 /* Next object after `prev` (from the start if NULL) with lo <= type < hi (any type if
- * either is 999999). Types 0x14..0x20 also need alpha > 0 and hold state (hold.h[1]) < 2; with `flag`,
- * types 0x1F..0x23 are skipped. */
+ * either is 999999). Types 20..32 also need alpha > 0 and hold state (hold.h[1]) < 2; with `flag`,
+ * types 31..35 are skipped. */
 #ifdef NON_MATCHING
 /* The ROM repeats the type tests in each branch, and its loop pointer for alpha/hold.h[1] is
  * obj + 0x4C. */
@@ -273,12 +273,12 @@ Object *Obj_FindTypeRange(s32 lo, s32 hi, Object *prev, s32 flag) {
         if ((obj->type < lo || obj->type >= hi) && lo != 999999 && hi != 999999) {
             continue;
         }
-        if (flag && obj->type >= 0x1F) {
-            if (obj->type < 0x24) {
+        if (flag && obj->type >= 31) {
+            if (obj->type < 36) {
                 continue;
             }
         }
-        if (obj->type < 0x14 || obj->type > 0x20) {
+        if (obj->type < 20 || obj->type > 32) {
             return obj;
         }
         if (obj->alpha > 0) {

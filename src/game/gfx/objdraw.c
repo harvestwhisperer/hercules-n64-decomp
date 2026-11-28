@@ -68,7 +68,7 @@ void Obj_SetDrawState(Object *obj) {
 }
 
 /* Draws the object's display list (fixed-point rotation), translucent when alpha < 255;
- * type 0x46 objects are also queued in gShadowObjects. FALSE when beyond 16000 of the camera. */
+ * OBJ_TYPE_PICKUP objects are also queued in gShadowObjects. FALSE when beyond 16000 of the camera. */
 s32 Obj_DrawModel(Object *obj) {
     s32 rotA[3][3];
     s32 rotB[3][3];
@@ -87,7 +87,7 @@ s32 Obj_DrawModel(Object *obj) {
     if (fabsf(obj->viewPos[2]) > 16000.0f) {
         return FALSE;
     }
-    if (obj->type == 0x46) {
+    if (obj->type == OBJ_TYPE_PICKUP) {
         gShadowObjects[gShadowCount] = obj;
         if (++gShadowCount > 50) {
             fatal_error("Too many shadows. Max %d\n", 50);
@@ -458,7 +458,7 @@ s32 Obj_DrawModelProp(Object *obj) {
         gDPSetCombineLERP(gDisplayListHead++, TEXEL0, 0, SHADE, PRIMITIVE, 0, 0, 0, TEXEL0, 0, 0, 0, COMBINED,
                           0, 0, 0, COMBINED);
     }
-    if (obj->type == 0x1E) {
+    if (obj->type == OBJ_TYPE_DUMMY) {
         gShadowObjects[gShadowCount] = obj;
         if (++gShadowCount > 50) {
             fatal_error("Too many shadows. Max %d\n", 50);

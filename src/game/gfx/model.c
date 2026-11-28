@@ -24,8 +24,8 @@ extern s32 gModelRgba16Repeat;              /* multiplies the RGBA16 texture loa
 extern s32 gModelTriCount;              /* triangles emitted by the current model conversion */
 extern s32 gActorSheathMtx;              /* matrix index of the first held-item node (-1: none) */
 extern s32 gActorWeaponMtx;              /* matrix index of the second held-item node (-1: none) */
-extern s32 gHercSheathMtxLocal;              /* model matrix index that type 0x20 objects attach to */
-extern Mtx D_800BC9E8;              /* copy of that model matrix */
+extern s32 gHercSheathMtxLocal;              /* model matrix index that OBJ_TYPE_THROWABLE objects attach to */
+extern Mtx gCarryMtx;              /* copy of that model matrix */
 /* Model matrix indices of actor nodes, set while drawing (-1 when not drawn). */
 extern s32 gHercWeaponMtxLocal;
 extern s32 gHercWeaponMtx;
@@ -34,7 +34,7 @@ extern s32 gIolausStaffMtx;
 extern s32 gMnemPalmMtxLocal;
 extern s32 gMnemHeadMtxLocal;
 extern s32 gMnemPalmMtx;
-/* Node matrices copied out of model 0x79: node D_800BD368 to D_800BD300, D_800C8198 to D_800C8130. */
+/* Node matrices copied out of model MSLOT_UNK_121: node D_800BD368 to D_800BD300, D_800C8198 to D_800C8130. */
 extern s32 D_800BD368;
 extern Mtx D_800BD300;
 extern s32 D_800C8198;
@@ -135,50 +135,50 @@ void ModelActor_Draw(Object *obj) {
     }
 
     switch (obj->vid) {
-        case 1:
-        case 2:
+        case MSLOT_HERCULES_1:
+        case MSLOT_HERCULES_2:
             if (gPlayer == obj) {
                 gHercWeaponMtxLocal = gHercWeaponMtx = gHercSheathMtx = gHercGrabRootMtx = -1;
                 goto player;
             }
             DISTANCE_FADE(3000);
             SOLID_WITH_SHADOW();
-        case 3:
-        case 4:
+        case MSLOT_IOLAUS_1:
+        case MSLOT_IOLAUS_2:
             if (gPlayer == obj) {
                 gIolausStaffMtx = -1;
                 goto player;
             }
             DISTANCE_FADE(3000);
             SOLID_WITH_SHADOW();
-        case 5:
+        case MSLOT_SERENA:
             if (gPlayer == obj) {
                 goto player;
             }
             DISTANCE_FADE(3000);
             SOLID_WITH_SHADOW();
-        case 10:
-        case 11:
-        case 12:
+        case MSLOT_MINOTAUR_1:
+        case MSLOT_MINOTAUR_2:
+        case MSLOT_MINOTAUR_3:
             gMinotaurAxeMtx = -1;
             DISTANCE_FADE(5000);
             SOLID_WITH_SHADOW();
-        case 13:
+        case MSLOT_CYCLOPS:
             DISTANCE_FADE(5000);
             SOLID_WITH_SHADOW();
-        case 14:
-        case 15:
-        case 16:
-        case 17:
-        case 18:
+        case MSLOT_UNK_14:
+        case MSLOT_UNK_15:
+        case MSLOT_UNK_16:
+        case MSLOT_UNK_17:
+        case MSLOT_UNK_18:
             gActorSheathMtx = gActorWeaponMtx = -1;
             DISTANCE_FADE(obj->vars.actor.fadeDist);
             SOLID_WITH_SHADOW();
-        case 19:
+        case MSLOT_THIEF:
             if (fade && obj->dist > obj->vars.actor.fadeDist + FADE_LENGTH) {
                 goto cull;
             }
-            if (obj->anim == 0x113) {
+            if (obj->anim == ANIM_THIEF_FLEE) {
                 obj->priority = 2;
                 if (obj->shadowSize != 0.0f) {
                     goto shadow;
@@ -194,78 +194,78 @@ void ModelActor_Draw(Object *obj) {
                 goto draw;
             }
             SOLID_WITH_SHADOW();
-        case 20:
+        case MSLOT_UNK_20:
             gActorSheathMtx = gActorWeaponMtx = -1;
             DISTANCE_FADE(3000);
             SOLID_WITH_SHADOW();
-        case 21:
-        case 23:
-        case 24:
-        case 25:
-        case 26:
-        case 27:
-        case 28:
-        case 29:
-        case 30:
-        case 31:
-        case 32:
+        case MSLOT_UNK_21:
+        case MSLOT_UNK_23:
+        case MSLOT_UNK_24:
+        case MSLOT_UNK_25:
+        case MSLOT_UNK_26:
+        case MSLOT_UNK_27:
+        case MSLOT_UNK_28:
+        case MSLOT_UNK_29:
+        case MSLOT_UNK_30:
+        case MSLOT_UNK_31:
+        case MSLOT_UNK_32:
             gActorSheathMtx = gActorWeaponMtx = -1;
             DISTANCE_FADE(2200);
             SOLID_WITH_SHADOW();
-        case 22:
+        case MSLOT_ARES:
             gActorSheathMtx = gActorWeaponMtx = -1;
             if (obj->shadowSize != 0.0f) {
                 goto shadow;
             }
             goto draw;
-        case 33:
+        case MSLOT_WITCH:
             DISTANCE_FADE(3000);
             SOLID_WITH_SHADOW();
-        case 35:
-        case 37:
+        case MSLOT_WOLF_BROWN:
+        case MSLOT_WOLF_GREY:
             DISTANCE_FADE(2400);
             SOLID_WITH_SHADOW();
-        case 36:
+        case MSLOT_WOLF_SKELETON:
             DISTANCE_FADE(1600);
             SOLID_WITH_SHADOW();
-        case 38:
+        case MSLOT_SATYR:
             DISTANCE_FADE(6500);
             SOLID_WITH_SHADOW();
-        case 42:
+        case MSLOT_SCRIBE:
             if (obj->vars.npc.distanceFade == 0) {
                 goto draw;
             }
             DISTANCE_FADE(2200);
             SOLID_WITH_SHADOW();
-        case 39:
-        case 40:
-        case 41:
-        case 43:
-        case 44:
-        case 45:
-        case 46:
-        case 47:
-        case 48:
+        case MSLOT_CHIRON:
+        case MSLOT_SALMONEUS:
+        case MSLOT_APHRODITE:
+        case MSLOT_UNK_43:
+        case MSLOT_CAT:
+        case MSLOT_UNK_45:
+        case MSLOT_LITTLE_GIRL:
+        case MSLOT_MAYOR:
+        case MSLOT_HEPHAESTUS:
             DISTANCE_FADE(2200);
             if (obj->health > 0) {
                 obj->alpha = 0xFF;
             }
             obj->priority = 2;
-            if (obj->vid != 0x27 && obj->shadowSize != 0.0f) {
+            if (obj->vid != MSLOT_CHIRON && obj->shadowSize != 0.0f) {
                 goto shadow;
             }
             goto draw;
-        case 51:
+        case MSLOT_BIRD:
             if (Obj_OutsideCameraBox(obj, 26000.0f)) {
                 goto cull;
             }
             goto draw;
-        case 9:
+        case MSLOT_BRAXIS:
             if (Obj_OutsideCameraBox(obj, 30000.0f)) {
                 goto cull;
             }
             goto shadow;
-        case 121:
+        case MSLOT_UNK_121:
             goto draw;
         default:
             if (Obj_OutsideCameraBox(obj, 20000.0f)) {
@@ -344,17 +344,17 @@ draw:
     }
 
     /* Node matrices exported before placing the model. */
-    if (obj->vid == 0x79) {
+    if (obj->vid == MSLOT_UNK_121) {
         D_800BD300 = nodes[count * gDisplayListIndex + D_800BD368];
         D_800C8130 = nodes[count * gDisplayListIndex + D_800C8198];
     }
-    if (gPlayer == obj && (obj->vid == 1 || obj->vid == 2)) {
+    if (gPlayer == obj && (obj->vid == MSLOT_HERCULES_1 || obj->vid == MSLOT_HERCULES_2)) {
         EXPORT_NODE(2, gHercWeaponMtxLocal);
         EXPORT_NODE(1, gHercSheathMtxLocal);
-    } else if (obj->vid == 6) {
+    } else if (obj->vid == MSLOT_MNEM) {
         EXPORT_NODE(1, gMnemPalmMtxLocal);
         EXPORT_NODE(2, gMnemHeadMtxLocal);
-    } else if (obj->vid == 9) {
+    } else if (obj->vid == MSLOT_BRAXIS) {
         EXPORT_NODE(1, gBraxisJawMtxLocal);
     }
 
@@ -364,49 +364,49 @@ draw:
 
     /* Node matrices exported after placing the model. */
     switch (obj->vid) {
-        case 1:
-        case 2:
+        case MSLOT_HERCULES_1:
+        case MSLOT_HERCULES_2:
             if (gPlayer == obj) {
                 EXPORT_NODE(2, gHercWeaponMtx);
                 EXPORT_NODE(1, gHercSheathMtx);
                 EXPORT_NODE(0, gHercGrabRootMtx);
             }
             break;
-        case 3:
-        case 4:
+        case MSLOT_IOLAUS_1:
+        case MSLOT_IOLAUS_2:
             if (gPlayer == obj) {
                 EXPORT_NODE(28, gIolausStaffMtx);
             }
             break;
-        case 6:
+        case MSLOT_MNEM:
             EXPORT_NODE(1, gMnemPalmMtx);
             break;
-        case 10:
-        case 11:
-        case 12:
+        case MSLOT_MINOTAUR_1:
+        case MSLOT_MINOTAUR_2:
+        case MSLOT_MINOTAUR_3:
             EXPORT_NODE(0, gMinotaurAxeMtx);
             break;
-        case 14:
-        case 15:
-        case 16:
-        case 17:
-        case 18:
-        case 20:
-        case 21:
-        case 22:
-        case 29:
-        case 30:
-        case 31:
-        case 32:
+        case MSLOT_UNK_14:
+        case MSLOT_UNK_15:
+        case MSLOT_UNK_16:
+        case MSLOT_UNK_17:
+        case MSLOT_UNK_18:
+        case MSLOT_UNK_20:
+        case MSLOT_UNK_21:
+        case MSLOT_ARES:
+        case MSLOT_UNK_29:
+        case MSLOT_UNK_30:
+        case MSLOT_UNK_31:
+        case MSLOT_UNK_32:
             EXPORT_NODE(0, gActorSheathMtx);
             EXPORT_NODE(1, gActorWeaponMtx);
             break;
-        case 23:
-        case 24:
-        case 25:
-        case 26:
-        case 27:
-        case 28:
+        case MSLOT_UNK_23:
+        case MSLOT_UNK_24:
+        case MSLOT_UNK_25:
+        case MSLOT_UNK_26:
+        case MSLOT_UNK_27:
+        case MSLOT_UNK_28:
             EXPORT_NODE(8, gActorSheathMtx);
             EXPORT_NODE(9, gActorWeaponMtx);
             break;
@@ -437,7 +437,7 @@ draw:
             if (obj->unk_28 <= 0) {
                 obj->unk_28 = 0;
             }
-            if (obj->vid == 0x16 && obj->vars.warrior.phase.ares < 0) {
+            if (obj->vid == MSLOT_ARES && obj->vars.warrior.phase.ares < 0) {
                 r = 0xFF;
                 g = 0x30;
                 b = 0x30;
@@ -468,8 +468,8 @@ INCLUDE_ASM("src/game/gfx/model", ModelActor_Draw);
 
 /*
  * Draws an object with its model display list at its model matrix (scaled by 16), with
- * TEXEL0 * primitive alpha blending when it is translucent. A type 0x20 object with ownDl == 0
- * instead draws the skinned model of its owner (ownerModel, or gBreakableActors[kind]) re-posed
+ * TEXEL0 * primitive alpha blending when it is translucent. An OBJ_TYPE_THROWABLE object with
+ * ownDl == 0 instead draws the skinned model of its owner (ownerModel, or gBreakableActors[kind]) re-posed
  * around the model matrix gHercSheathMtxLocal.
  */
 void Obj_DrawAttached(Object *obj) {
@@ -478,7 +478,7 @@ void Obj_DrawAttached(Object *obj) {
     Mtx root;
     Mtx ident;
     SkaPose xf;
-    u8 unused[0x60];
+    u8 unused[96];
     f32 mf[4][4];
     f32 pos[3];
     Mtx *mtx;
@@ -500,8 +500,8 @@ void Obj_DrawAttached(Object *obj) {
     }
     mtx = &gRotMats[*obj->attachMtx][gDisplayListIndex];
     guScale(&scale, 16.0f, 16.0f, 16.0f);
-    if (obj->type == 0x20 && obj->vars.throwable.ownDl == 0) {
-        D_800BC9E8 = *(gRotMats[gHercSheathMtxLocal] + gDisplayListIndex);
+    if (obj->type == OBJ_TYPE_THROWABLE && obj->vars.throwable.ownDl == 0) {
+        gCarryMtx = *(gRotMats[gHercSheathMtxLocal] + gDisplayListIndex);
         owner = (s32)obj->vars.throwable.ownerModel != 0 ? obj->vars.throwable.ownerModel : gBreakableActors[obj->vars.throwable.kind];
         model = rsc_get_data(gModelSlotRsc[owner->vid]);
         nodes = owner->nodeMtx;
@@ -604,30 +604,30 @@ void ModelActor_DrawAttached(Object *obj) {
         guMtxCatL(&nodes[count * gDisplayListIndex + i], mtx, &nodes[count * gDisplayListIndex + i]);
     }
     switch (obj->vid) {
-        case 14:
-        case 15:
-        case 16:
-        case 17:
-        case 18:
-        case 20:
-        case 21:
-        case 22:
-        case 29:
-        case 30:
-        case 31:
-        case 32:
+        case MSLOT_UNK_14:
+        case MSLOT_UNK_15:
+        case MSLOT_UNK_16:
+        case MSLOT_UNK_17:
+        case MSLOT_UNK_18:
+        case MSLOT_UNK_20:
+        case MSLOT_UNK_21:
+        case MSLOT_ARES:
+        case MSLOT_UNK_29:
+        case MSLOT_UNK_30:
+        case MSLOT_UNK_31:
+        case MSLOT_UNK_32:
             *(gRotMats[rot_num] + gDisplayListIndex) = nodes[count * gDisplayListIndex + 0];
             gActorSheathMtx = rot_num++;
             *(gRotMats[rot_num] + gDisplayListIndex) = nodes[count * gDisplayListIndex + 1];
             gActorWeaponMtx = rot_num;
             rot_num++;
             break;
-        case 23:
-        case 24:
-        case 25:
-        case 26:
-        case 27:
-        case 28:
+        case MSLOT_UNK_23:
+        case MSLOT_UNK_24:
+        case MSLOT_UNK_25:
+        case MSLOT_UNK_26:
+        case MSLOT_UNK_27:
+        case MSLOT_UNK_28:
             *(gRotMats[rot_num] + gDisplayListIndex) = nodes[count * gDisplayListIndex + 8];
             gActorSheathMtx = rot_num++;
             *(gRotMats[rot_num] + gDisplayListIndex) = nodes[count * gDisplayListIndex + 9];
@@ -660,7 +660,7 @@ Object *ModelActor_Create(s32 model, s32 x, s32 y, s32 z) {
     Object *obj;
 
     rsc_get_data(gModelSlotRsc[model]);
-    obj = Obj_Create(1, x, y, z);
+    obj = Obj_Create(OBJ_TYPE_UNK_1, x, y, z);
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
     obj->anim = -1;
     obj->destroy = ModelActor_Destroy;
@@ -784,13 +784,13 @@ void ModelActor_SetAnim(Object *obj, s32 anim, s32 speed) {
     if (state == NULL) {
         return;
     }
-    if (anim == obj->vars.actor.animBase + 0xC0) {
+    if (anim == obj->vars.actor.animBase + 192) {
         obj->animSpeed = speed * 2;
     } else {
         obj->animSpeed = speed;
     }
     if (anim != obj->anim) {
-        if (obj->vid == 9) {
+        if (obj->vid == MSLOT_BRAXIS) {
             ska_anim_blend(state, 8.0f);
         } else {
             ska_anim_blend(state, 0.0f);
@@ -860,7 +860,7 @@ void ModelActor_SwitchAnim(Object *obj, s32 anim, s32 speed) {
     if (state == NULL) {
         return;
     }
-    if (anim == obj->vars.actor.animBase + 0xC0) {
+    if (anim == obj->vars.actor.animBase + 192) {
         obj->animSpeed = speed * 2;
     } else {
         obj->animSpeed = speed;
@@ -927,8 +927,8 @@ INCLUDE_RODATA("src/game/gfx/model", D_80002B30);
  * Converts the RSP model `model` of model slot `slot` into an F3DEX2 display list written at
  * `dlStart`: relocates the header offsets, records the bounding box, vertices and triangle
  * count of the slot, resolves the textures and translates the command stream. Model slots
- * 0x6A..0x71 skip the texture loads, slot 0x85 skips the texture coordinate edits. Returns the
- * end of the display list.
+ * MSLOT_FIRE_SPELL to 113 skip the texture loads, MSLOT_FRONTEND_LOGO skips the texture
+ * coordinate edits. Returns the end of the display list.
  */
 u8 *Model_Convert(s32 slot, ModelHeader *model, u8 *dlStart) {
     Gfx *dl = (Gfx *)dlStart;
@@ -1039,7 +1039,7 @@ u8 *Model_Convert(s32 slot, ModelHeader *model, u8 *dlStart) {
                 break;
 
             case 3: /* vertex texture coordinates */
-                if (slot != 0x85) {
+                if (slot != MSLOT_FRONTEND_LOGO) {
                     gSPModifyVertex(dl++, cmd[1], G_MWO_POINT_ST,
                                     (cmd[2] << 24) | (cmd[3] << 16) | (cmd[4] << 8) | cmd[5]);
                 }
@@ -1084,7 +1084,7 @@ u8 *Model_Convert(s32 slot, ModelHeader *model, u8 *dlStart) {
                 width = 1 << masks;
                 height = 1 << maskt;
                 tlut = data + 8;
-                if (slot >= 0x72 || slot < 0x6A) {
+                if (slot >= MSLOT_ICE_BLOCK || slot < MSLOT_FIRE_SPELL) {
                     switch (data[0]) {
                         case 1: /* CI4, 16-color TLUT */
                             texels = tlut + ((data[4] + 1 + 3) & 0xFFFC) * 2;

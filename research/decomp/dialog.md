@@ -29,7 +29,7 @@ table terminator `POOPY`.
 - **Running**: `DisplayDialog` (object `unk_170`) turns state 1 into `update = Dialog_Update`, and
   state 2 into close: free the file, the faces (`gDialogFaceRsc`/`gDialogFaceTlutRsc`, 29 each), tags 11/12,
   `gDialogBoxLoaded = -1`, `gDialogBoxShown = 0`, `unk_7C = gFrameCount`, `SwitchObj_RemovePressed()`, back to state 0.
-- **`Dialog_Update`** (the dialog `update`): returns while `D_800BCC78` (pause) is set; FOV 45;
+- **`Dialog_Update`** (the dialog `update`): returns while `gDialogPaused` (pause) is set; FOV 45;
   tests the dialog's conditions (`Dialog_EvalIf`, may switch dialog); a dialog with no pages applies
   its `next` and its variable/item changes at once; draws the box (256x83 image + TLUT loaded once
   per `unk_4 + 28` into `gDialogBoxLoaded`, tag 11) and the face (left at x 52 / text x 184, or right at
@@ -154,7 +154,7 @@ Quirks kept as in the ROM:
 
 - PAL: `Dialog_CanStart(s32 delay)` subtracts a frame delay from the time since the last dialog
   (`Dialog_LoadByName` and `npc/Hephaestus_Talk` pass 0, PAL-only call in `Hud_Update` passes -2);
-  `Dialog_LoadByName` sets and `DisplayDialog` clears `D_pal_800BE008`; dialog UI resources
+  `Dialog_LoadByName` sets and `DisplayDialog` clears `gInteractIconReady`; dialog UI resources
   0x7C5–0x7CA → 0x7A5–0x7AA (`Dialog_LoadByName`, `Dialog_Update`); item names 1322 → 1292
   (`Items_LoadNames`).
 

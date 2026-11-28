@@ -24,7 +24,7 @@ no | Pak_Lock | 8001DBD4 | 0x38 | - | Pak_PollPlugged Rumble_Probe Pak_Check Pak
 no | Pak_Unlock | 8001DC0C | 0x38 | - | Pak_PollPlugged Rumble_Probe Pak_Check Pak_Repair Pak_WriteFile Pak_DeleteNote Pak_ReadFile Pak_FindSaveFile Mempak_SaveCheckpoint Mempak_CheckSave Mempak_Repair | save:1 | SiLock_Release | - | 0 | -
 no | Pak_WriteFile | 8001DC44 | 0x188 | - | - | save:1 | Pak_Lock Pak_Unlock Pak_Scan Pak_EncodeName | pfsallocatefile pfsreadwritefile pfssearchfile tu_19450 | 2 | file exists
 no | Pak_DeleteNote | 8001DDCC | 0xE4 | - | - | save:1 | Pak_Lock Pak_Unlock Pak_DecodeName | pfsdeletefile pfsfilestate | 0 | -
-open ro SHARED D_800014C0 | Pak_ReadFile | 8001DEB0 | 0xD4 | - | - | save:1 | Pak_Lock Pak_Unlock Pak_EncodeName | pfsreadwritefile pfssearchfile string | 1 | -
+open ro SHARED sPakExtName | Pak_ReadFile | 8001DEB0 | 0xD4 | - | - | save:1 | Pak_Lock Pak_Unlock Pak_EncodeName | pfsreadwritefile pfssearchfile string | 1 | -
 no | Pak_FindSaveFile | 8001DF84 | 0xDC | - | Pak_Repair Mempak_SaveCheckpoint Mempak_CheckSave | - | Pak_Lock Pak_Unlock Pak_EncodeName | pfssearchfile | 2 | HERCULES
 open ro ALIGN us | Pak_Scan | 8001E060 | 0x178 | - | Pak_GetFilesUsed Pak_Repair Pak_WriteFile Mempak_SaveCheckpoint Mempak_CheckSave Mempak_Repair | - | - | pfsfilestate pfsfreeblocks pfsinitpak pfsisplug pfsnumfiles | 0 | -
 no | Pak_EncodeName | 8001E1D8 | 0xBC | - | Pak_WriteFile Pak_ReadFile Pak_FindSaveFile | - | - | string | 0 | -

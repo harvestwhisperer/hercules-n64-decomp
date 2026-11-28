@@ -26,7 +26,7 @@ stays `INCLUDE_ASM` for PAL only (readable PAL C under `NON_MATCHING`).
   two static DLs `sRdpInitDL`/`sRspInitDL`, 2 lights + ambient, clip ratio, scissor 320x240,
   Z-buffer geometry mode, 256-colour TLUT `sFrameTlut`, Z clear of 0x801DA800, colour clear
   with `GPACK_RGBA5551` of the clear colour set by `SetClearColor`); `Gfx_LoadProjection` loads
-  perspective (`guPerspective`, aspect -4/3, near/far from `D_800BCCB0`/`gFarPlane`) and the
+  perspective (`guPerspective`, aspect -4/3, near/far from `gNearPlane`/`gFarPlane`) and the
   view matrix. Timing via `osGetTime` (`Time_ElapsedMs`: ms since the last call, or absolute ms):
   `sFrameMs` ms per frame, `gDeltaTime` seconds clamped to 0.01..0.2 (26 users), FPS in
   `sFps`, `gDeltaTicks` in 10 ms units (max 10), `gFrameCount` frame counter.
@@ -65,7 +65,7 @@ TUs, `Gfx_SetupView` from tu_13540, `Area_Load` from level; the frame functions 
 | 800189EC | `ViMode_RestorePal` | writes `sPalVStart0..A8` back into PAL LPN1 vStart/yScale | prenmi_proc | matching | `ViMode_RestorePal` (tentative) |
 | 80018A34 | `prenmi_proc` | on PRE_NMI: stop audio, restore VI mode, yscale 1, black | thread | matching (all 4) | keep |
 | 80018ADC | `mainproc` | init + main loop (above) | thread | matching us/p1999/p2000; PAL `INCLUDE_ASM` (NON_MATCHING C) | keep |
-| 80018C98 | `Game_Update` | one game frame: camera mode button (`gContPressed[0] & 1`) cycles `gCamera->unk_28`, perspective scale `D_800BCCF0 = 120/tan(fov)`, pending camera/mempak/story/dialog commands, area change, objects, frame end | mainproc | matching | `Game_Update` (tentative) |
+| 80018C98 | `Game_Update` | one game frame: camera mode button (`gContPressed[0] & 1`) cycles `gCamera->unk_28`, perspective scale `gProjScale = 120/tan(fov)`, pending camera/mempak/story/dialog commands, area change, objects, frame end | mainproc | matching | `Game_Update` (tentative) |
 | 80018F80 | `Mempak_RunCommand` | mempak command dispatcher | Game_Update | matching | `Mempak_RunCommand` (named: own error string) |
 | 800190BC | `Checkpoint_Restore` | restores checkpoint `gSaveFile[gSaveSlot]`, fades in | Mempak_RunCommand | matching | `Checkpoint_Restore` (tentative) |
 | 80019598 | `Area_Load` | loads area (state from `.unk_B8` if set), fades in | level | matching | `Area_Load` (tentative) |
@@ -123,7 +123,7 @@ TUs, `Gfx_SetupView` from tu_13540, `Area_Load` from level; the frame functions 
   (`unk_68`/`unk_B4`), as are `gDialogVars+0x8C`, `gDialogVars+0x90`, `gDialogVars+0x9C`, `gDialogVars+0xA0`,
   `gDialogVars+0xAC`, `gDialogVars+0xB8`..`gDialogVars+0xC0` (tu blank in the atlas; should be `src/game/ui/dialog`).
 - `tu_0A450.h`: `gPlayerHealthByType` is `s32[3]` (gPlayerHealthByType+0x4/458 are elements); unknown-owner
-  `D_800BDDB8` is `f32[3]`, `gReflectEye`, `gReflectAt`, `gReflectUp` are `f32[3]` (evidence:
+  `gSavedCameraHoldPos` is `f32[3]`, `gReflectEye`, `gReflectAt`, `gReflectUp` are `f32[3]` (evidence:
   unhoisted load/store order and `lw` loads for the float args).
 - `memory.h`: the comments of `gDisplayListLimits`/`gDisplayListBuffers` are swapped: `gDisplayListBuffers[i]` is the
   malloc'd 0x18000 buffer (the display list start), `gDisplayListLimits[i]` its end less 1000 (limit,
@@ -169,7 +169,7 @@ TUs, `Gfx_SetupView` from tu_13540, `Area_Load` from level; the frame functions 
 - **Global read, call, then write** with the address in `$s0`/`$s1` (`lui/addiu` + `0($sN)`)
   means a struct member / array element (`gDialogVars.unk_B8`); plain scalars get `lui/%lo` each
   time. Loads not hoisted above stores to other globals likewise mean the stored global is an
-  array/struct member (`gPlayerHealthByType[3]`, `D_800BDDB8[3]`), and float arguments loaded with `lw`
+  array/struct member (`gPlayerHealthByType[3]`, `gSavedCameraHoldPos[3]`), and float arguments loaded with `lw`
   (not `lwc1`+`mfc1`) came from `f32[3]` arrays.
 - Struct copy out of an indexed array: `*&gSaveFile[slot].unk_1B0` gives the ROM's
   base-address-first order; `gSaveFile[slot].unk_1B0` computes the index first.

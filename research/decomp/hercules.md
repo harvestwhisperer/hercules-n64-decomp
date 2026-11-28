@@ -54,8 +54,8 @@ by object size, 0x16C–0x16F spell casts, 0x170/0x171 special attacks, 0x172/0x
 
 Data owned: `.rodata` float pools, jump tables and the scripted walk-path points `D_8000602C`..
 `D_800061E8` (38 `Vec3f`, now `static const` in C); `.data` `gHerculesDialogs` (idle-form dialog per
-area), `sMagicWindup`..`D_800B6AF0` (the running spell: wind-up, started, damage, effect function,
-duration, range, mode flags), `D_800B6AF8`/`D_800B6AFC` (footstep flags); `.bss` `gHerculesPaths`
+area), `sMagicWindup`..`sMagicFlashStep` (the running spell: wind-up, started, damage, effect function,
+duration, range, mode flags), `sHerculesStepAPlayed`/`sHerculesStepBPlayed` (footstep flags); `.bss` `gHerculesPaths`
 (8 walk paths, `WalkPath[8]`, 0x380 bytes up to Serena's `gSerenaPath`).
 
 ## Object views (ObjectVars)
@@ -99,10 +99,10 @@ GENOBJ cameras `vars.genObjCamera`, floor surface `vars.surface.color[]`, the sp
 | `Hercules_Jump` | jump: R (not in areas 0x18–0x2B/0x37–0x3B, nothing in hand, not dodging), vel 3800, sound 0x2D, animation 0x13C; gravity 11500 (−475 while jumping, none while climbing). p2000: L high jump 7600 | `Hercules_Update`, `tu_0A450/Player_Slide` | matching (us, p2000) | `Hercules_Jump` (tentative) |
 | `Hercules_Update` | main player update (see the code comment): buttons, stick, busy states, contacts, jump, turning, climbing, combo windows, lifting (A mashed via `LiftGauge_Step`), getting up, floor handling, death, triggers, sectors, `DLOBJ_%s_%d` | `unk_170`; tested by `Pause_Update`, `tu_0A450/Player_Slide`, `Player_GiveControl` | matching | `Hercules_Update` (tentative) |
 | `Hercules_UpdateSector` | sector change (camera paths: `unk_60` path, `unk_5C` point; `ModifyCamera(0)`), string `"Camera index: %d referes to invalid path.\n"` | `Hercules_Update` | matching | `Hercules_UpdateSector` (tentative) |
-| `Hercules_ScanContacts` | collision scan with the attack of the current animation (damage/reach per punch, kick, special, swing of the held object), contact handlers, hit sounds, guarded hits (10 chip damage), `Hercules_TakeHit`, then the interaction icon in `unk_34` (grab 0xF/0x14, townsperson/Cyclops 0x10, climb 0x11, push 0x12, read 0x15 → `D_801460CC`); area-0 triggers | `Hercules_Update` | NON_MATCHING: register allocation only (`sel` vs `reach`) | `Hercules_ScanContacts` (tentative) |
+| `Hercules_ScanContacts` | collision scan with the attack of the current animation (damage/reach per punch, kick, special, swing of the held object), contact handlers, hit sounds, guarded hits (10 chip damage), `Hercules_TakeHit`, then the interaction icon in `unk_34` (grab 0xF/0x14, townsperson/Cyclops 0x10, climb 0x11, push 0x12, read 0x15 → `gReadableObject`); area-0 triggers | `Hercules_Update` | NON_MATCHING: register allocation only (`sel` vs `reach`) | `Hercules_ScanContacts` (tentative) |
 | `RockPiece_Update` | update of a falling piece: falls; on landing either becomes a model actor (slot `unk_30*2 + 0x41`, animation `unk_30 + 3`, update `BreakAnim_Update`) or rests (`Obj_StartFadeOut(obj, 30, 10)`) | `unk_170` from `EarthSpell_Create` | matching | — |
 | `EarthSpell_Create` | falling rocks: `Shockwave_Create` effect, 6 pieces of slot 0x64 and 8 of 0x63 (type 0x45) dropped above the camera around `obj`, sound 0x17 bank 2 | `Hercules_Spells` (C-left spell) | NON_MATCHING: store scheduling (13 insns) | — |
-| `Hercules_Spells` | magic items on the C buttons in magic mode (`unk_3C`): C-up item 60 (0x16E, `FireSpell_Create`), C-down 62 (0x16F, `IceSpell_Create`), C-left 59 (0x16C, `EarthSpell_Create`), C-right 61 (0x16D, `LightningSpell_Create`); wind-up, duration, damage and range in `sMagicWindup..D_800B6AF0`; hits enemies in range or in view (`gSpellTargets`) once; no charge: sound 0x80 | `Hercules_Update` | matching (all versions) | `Hercules_Spells` (tentative, behaviour only) |
+| `Hercules_Spells` | magic items on the C buttons in magic mode (`unk_3C`): C-up item 60 (0x16E, `FireSpell_Create`), C-down 62 (0x16F, `IceSpell_Create`), C-left 59 (0x16C, `EarthSpell_Create`), C-right 61 (0x16D, `LightningSpell_Create`); wind-up, duration, damage and range in `sMagicWindup..sMagicFlashStep`; hits enemies in range or in view (`gSpellTargets`) once; no charge: sound 0x80 | `Hercules_Update` | matching (all versions) | `Hercules_Spells` (tentative, behaviour only) |
 | `Hercules_TakeHit` | hit taken: drops/releases held objects, stagger 0x14A/0x14B adding damage to `unk_68`; at 200 knocked down 0x13E/0x13F (`unk_84`) | `Hercules_ScanContacts`, `tu_56610/Arrow_Update`, `tu_0A450/Obj_HitPlayerInRange`, `tu_7A8B0/ParticleGen_UpdateShots` | NON_MATCHING: separate constant 1 (as `Serena_TakeHit`) | `Hercules_TakeHit` (tentative) |
 | `Hercules_LockedUpdate` | update with the controls locked: idle 0x156, stay on the floor, `Trigger_Update(1)` | `tu_0A450/Player_TakeControl` (as `unk_170`) | matching | — |
 | `Hercules_WalkPath` | walk the scripted path `gHerculesPaths[unk_60]`, point `unk_5C` (run 0x159, speed 0x616); at the end give control back (one point early in a demo, then `gDemoEnded = 1`) | `unk_170` from `Hercules_UpdateSector`, `Hercules_InitPaths`; `tu_0A450/Area_Enter`, `Player_WarpTo`, `Player_GiveControl`, `Warp_Update` | NON_MATCHING: dx/dz float registers, camera call argument order (as `Serena_WalkPath`) | `Hercules_WalkPath` (tentative) |
@@ -153,7 +153,7 @@ Totals: 24 functions, 16 matching, 8 NON_MATCHING (readable C for all).
   now `static const` in C.
 - `sMagicEffect` (`void (*)(Object *)`) is declared in `tu_6BA50.h`: `atlas.py lint` reads a
   function-pointer `extern` in `src/` as a prototype.
-- `D_800BCC74` is an `Object *` (wall hit by the attack); `gHitEffect` an `Object *`.
+- `gHerculesWallObject` is an `Object *` (wall hit by the attack); `gHitEffect` an `Object *`.
 - `gDialogVars+0x4` is `gDialogVars.unk_4`; `gTriggers+0x8`/`gTriggers+0xC` are `gTriggers[i]` fields
   (stride 0x3C); `gItems+0x588`/`C8`/`E0`/`F8` are `gItems[59..62][0]` (no longer referenced as
   labels).
@@ -197,7 +197,7 @@ Totals: 24 functions, 16 matching, 8 NON_MATCHING (readable C for all).
   one `AngleApproach` call per rate; `if (t < 0) t = -t;` not `ABS`; `vel[0] = vel[2] = 0.0f`
   stores `vel[2]` first; one temporary shared by two uses picks the ROM's `$s2`.
 - `Hercules_AnimMove` (fork C): `obj->unk_5C += gDeltaTime * 128.0f; obj->unk_FC[1] += gDeltaTime *
-  128.0f;` without a temporary; `if (unk_44 >= 6) { if (D_801460F8 != 1) break; ... } else`.
+  128.0f;` without a temporary; `if (unk_44 >= 6) { if (gClimbStepDone != 1) break; ... } else`.
 - `Hercules_Attack`: `case 0x14D: case 0x14E: return 1;` before `case 0x14C`; the ROM returns no
   value on one path (falls off the end).
 - `Hercules_Actions`: `target = NULL; if (obj->unk_4C.w != 0) target = ...;` gives the ROM's
@@ -211,7 +211,7 @@ Totals: 24 functions, 16 matching, 8 NON_MATCHING (readable C for all).
 ## Identification pass (data)
 
 - `gIconTable+0xC`..`gIconTable+0x30` are `gIconTable[3..12]` (magic item icons and TLUTs), now indexed.
-- `sMagicWindup`..`D_800B6AF0` (`.data`): the armed magic item of `Hercules_Spells` (wind-up frames,
+- `sMagicWindup`..`sMagicFlashStep` (`.data`): the armed magic item of `Hercules_Spells` (wind-up frames,
   started, damage, effect function `sMagicEffect`, duration, range, hit-all flag, state/unk_30 values).
 - `Hercules_LockedUpdate` is the update `Player_TakeControl` sets for types 1/2 (controls locked);
   `Hercules_EndLift` ends a lift.

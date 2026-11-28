@@ -115,7 +115,7 @@ No internal TU boundary is supported:
 | `AmbientParticle_Circle(p)` | mover: sinusoidal circling | `Ambient_Update` | matching | — |
 | `AmbientParticle_Fall(p)` | mover: falling and swaying (leaves); adds both the sin and cos terms to `pos[0]` (pos[2] probably meant) | `Ambient_Update` | NON_MATCHING: float register allocation | — |
 | `Ambient_Draw(obj)` | ambient draw: `G_RM_XLU_SURF`, textures cached by (frame, kind), camera-space quads wrapping around the camera; returns 1 | (draw) | NON_MATCHING: register allocation and scheduling | `Ambient_Draw` (tentative) |
-| `MayorGlow_Create(slot)` | model object type 0x51 (model 0x5DA, image 0x3A3 in `D_8017A854`) | npc | matching (`RES()`) | — |
+| `MayorGlow_Create(slot)` | model object type 0x51 (model 0x5DA, image 0x3A3 in `sMayorGlowImages`) | npc | matching (`RES()`) | — |
 | `CyclopsShockwave_Create(slot)` | model object type 0x4E, pre-update `CyclopsShockwave_Update`, sound emitter 0x15, image `gCyclopsShockwaveImage` (loaded by `Mojo_LoadLevel`) | tu_4A0E0 | matching | — |
 | `Ambient_InitArea(area)` | per-area ambient start: areas 8/9 weather (`Weather_Create`), others `Ambient_Create(1, kinds, grid)` | `tu_0A450/Area_Enter` | matching | `Ambient_InitArea` (tentative) |
 
@@ -157,7 +157,7 @@ The TU itself has no name evidence (`effects`/`fx` would be descriptive only).
 
 - Sizes: `gSpellTargets` 0x14 (`Object *[5]`, effect targets), `sLightningBoltImages` 0x8 (`s32[2]`, so
   `sLightningBoltImages+0x4` is its element 1, not a symbol), `sFireSpellImages` 0x14 (`s32[5]`), `sIceBeamImage`,
-  `sShockwaveImage`, `D_8017A854` `s32[1]` (their addresses stay in saved registers), the ambient
+  `sShockwaveImage`, `sMayorGlowImages` `s32[1]` (their addresses stay in saved registers), the ambient
   frame lists `sAmbientKind4Frames[4]`, `sAmbientKind8Frames[4]`, `sAmbientKind10Frames[4]`, `sAmbientKind1Frames[5]`,
   `sAmbientKind2Frames[6]`; `sAmbientKinds` 0x20 (`u8[32]`), `sAmbientKind8Colors` 0x10 (`u8[16]`; `sAmbientKind8Colors+0x1..87` are
   bytes inside it).
@@ -210,7 +210,7 @@ Potion" → 60, `0x5B` "Lightning Potion" → 61, `0x5C` "Ice Potion" → 62). S
 
 Globals (atlas notes/sizes set): `gSpellTargets` `Object *[5]` spell targets, `gSpellTargetCount` their
 count, `gSpellEffects` `Object *[15]` spell effects (the lightning spell with five targets writes 17
-entries, two past the end into `D_800BDE9C`/`gMnemAimTarget`), `gSpellGlowImage` glow image,
+entries, two past the end into `gUseReflectLookAt`/`gMnemAimTarget`), `gSpellGlowImage` glow image,
 `gWadeRipple` wading ripple, `gWeatherState`/`gWeatherDrift`/`gSectorWeather`/`sWeatherWindAngle`/`sWeatherCells`
 weather state/drift/sector intensity/wind/cells, `gAmbientMode`/`gAmbientDrift`/`sAmbientWindAngle`/
 `sAmbientParticles`/`sAmbientKinds`/`sAmbientKind8Colors` ambient mode/drift/wind/particles/kinds/colours, the
@@ -266,6 +266,6 @@ reads a type 0x20 object's 0x30 as `vars.throwable.kind`.
   buffer `(count + 1) * 32` bytes. Callers: `LightningSpell_Update` (bursts at targets), `level`
   (glows on models, `glow` locals), `Mayor_Create` (`vars.npc.light`), `braxis`, `mnem`.
 - `MayorGlow_Create`: loads model 0x5DA (the fire-spell ring model) in `slot` and
-  image 0x3A3 into `D_8017A854`, creates a type-0x51 `Obj_DrawModelAnimTex` object tinted
+  image 0x3A3 into `sMayorGlowImages`, creates a type-0x51 `Obj_DrawModelAnimTex` object tinted
   (0x39, 0x7B, 0xC6), scrolling texture, scale 20, no update. Only caller: `Mayor_Create` (slot
   0x70), stored as `vars.npc.glow` while `gDialogVars.mayorGem == 0`; `Npc_Update` fades it out.

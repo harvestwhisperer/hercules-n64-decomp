@@ -181,8 +181,8 @@ Checks that find this kind of bug:
 | `Mempak_SaveCheckpoint` | `if (gPakDamaged) return 8;` first; then `if (sPakChanged \|\| sPakNoSaveFile \|\| gPakDamaged) return 8; return 17;` |
 | `Pak_DecodeName` | `i = 0` before the memset, `for (p = src, dst = sPakNameBuf; i < len; i++) { c = *p++; ...`, a `char ch` temporary |
 | `Inventory_FillPage` | the clear loop counts up |
-| `Game_InitGlobals` | `gFrameCount`, `D_800BCA30`, the fog globals and `gFogEnabled = 1` first (stores to different globals: only the permuter and `make` see this) |
-| `Save_ReadFile` | success path `goto end;` to the `return ok;`; the shared `"HERCULES"` (`D_800018CC`, also used by `Save_WriteSlot`, still asm) defined before it and passed instead of a literal |
+| `Game_InitGlobals` | `gFrameCount`, `gSystemStringsLoaded`, the fog globals and `gFogEnabled = 1` first (stores to different globals: only the permuter and `make` see this) |
+| `Save_ReadFile` | success path `goto end;` to the `return ok;`; the shared `"HERCULES"` (`sSaveFileName`, also used by `Save_WriteSlot`, still asm) defined before it and passed instead of a literal |
 | `RotMat_LoadObjF` | `sx = obj->scale[0]; sx /= 256.0;` per axis |
 | `Obj_Distance` | none needed: `modern-asn64.py` now puts a `nop` between a mul and a `mul.s` hoisted out of the next branch's delay slot, as asn64 does |
 

@@ -14,19 +14,19 @@
 #include "src/game/world/trigger.h"
 #include "src/game/gfx/effects.h"
 
-/* Cyclops boss (object type 0x16), laid out like src/game/actors/minotaur. Fields in
+/* Cyclops boss (object type OBJ_TYPE_CYCLOPS), laid out like src/game/actors/minotaur. Fields in
  * vars.cyclops (CyclopsVars). */
 
-extern s32 D_800B5B10;
+extern s32 sCyclopsDeathDone;
 
-/* Creates the Cyclops (model 0xD) at (x, y, z), with the DLCYKE_AWAKEN trigger. */
+/* Creates the Cyclops (model slot MSLOT_CYCLOPS) at (x, y, z), with the DLCYKE_AWAKEN trigger. */
 Object *Cyclops_Create(s32 x, s32 y, s32 z) {
     s32 start[3] = { 0, 0, 1 };
     s32 end[3] = { 0, 0, 300 };
     u8 color[4] = { 0xFA, 0, 0, 0 };
-    Object *obj = ModelActor_Create(0xD, x, y, z);
+    Object *obj = ModelActor_Create(MSLOT_CYCLOPS, x, y, z);
 
-    gModelSlotObj[13] = obj;
+    gModelSlotObj[MSLOT_CYCLOPS] = obj;
     gDialogCamTargets[8] = obj;
     obj->priority = 2;
     obj->alpha = 0xFF;
@@ -48,7 +48,7 @@ Object *Cyclops_Create(s32 x, s32 y, s32 z) {
     obj->unk_28 = 0;
     obj->update = Cyclops_Update;
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
-    obj->type = 0x16;
+    obj->type = OBJ_TYPE_CYCLOPS;
     obj->attachMtx = &gHercGrabRootMtx;
     obj->health = obj->maxHealth = 1;
     obj->scale[0] = 16.0f;
@@ -64,7 +64,7 @@ Object *Cyclops_Create(s32 x, s32 y, s32 z) {
     color[1] = 180;
     color[2] = 0;
     color[3] = 0x90;
-    ModelActor_SetAnim(obj, 0xB1, 0x100);
+    ModelActor_SetAnim(obj, ANIM_CYCLOPS_ASLEEP, 256);
     obj->vars.cyclops.dialogTrigger = Trigger_Add(obj, 1, 0, 0, 0, "DLCYKE_AWAKEN", NULL);
     obj->radius = 175.0f;
     obj->height = 700.0f;
@@ -72,51 +72,51 @@ Object *Cyclops_Create(s32 x, s32 y, s32 z) {
     return obj;
 }
 
-/* Defeated: falls back (0xA9, sliding back during frames 17-35, a thud and a screen shake),
- * restores the area song; then, if gAPressed is set and the player is within range, 0xB6
- * and Player_TakeControl on the player; after 0xB6 plays 0xB5; after 0xB5 starts DLCYKE_DEFEATED,
- * restores its health and returns to Cyclops_Update. */
+/* Defeated: falls back (ANIM_CYCLOPS_DEATH, sliding back during frames 17-35, a thud and a screen shake),
+ * restores the area song; then, if gAPressed is set and the player is within range, ANIM_UNK_182
+ * and Player_TakeControl on the player; after ANIM_UNK_182 plays ANIM_UNK_181; after ANIM_UNK_181
+ * starts DLCYKE_DEFEATED, restores its health and returns to Cyclops_Update. */
 void Cyclops_Defeated(Object *obj) {
     if (obj->update != Cyclops_Defeated) {
-        ModelActor_SetAnim(obj, 0xA9, 0x80);
+        ModelActor_SetAnim(obj, ANIM_CYCLOPS_DEATH, 128);
         obj->update = Cyclops_Defeated;
-        Audio_PlaySfxAt(5, 1, 6000.0f, obj->worldPos, 0);
-        Audio_PlaySfxAt(6, 1, 6000.0f, obj->worldPos, 0);
+        Audio_PlaySfxAt(SFX1_UNK_5, 1, 6000.0f, obj->worldPos, 0);
+        Audio_PlaySfxAt(SFX1_UNK_6, 1, 6000.0f, obj->worldPos, 0);
         Audio_SetMusicFade(-(gMusicVolume / 23));
     }
-    D_800B5B10 = ModelActor_AnimOnce(obj);
-    if (obj->anim == 0xA9) {
+    sCyclopsDeathDone = ModelActor_AnimOnce(obj);
+    if (obj->anim == ANIM_CYCLOPS_DEATH) {
         if (!(obj->animTime < 17.0) && obj->animTime < 35.0) {
-            Obj_SetForwardSpeed(obj, -0x180);
+            Obj_SetForwardSpeed(obj, -384);
             Obj_ApplyVelocityDt(obj);
         }
         gFloorY = obj->floorY;
         Obj_MoveAndLand(obj, 1);
         obj->worldPos[1] = obj->floorY = gFloorY;
         if (obj->cooldown == 0 && !(obj->animTime < 37.0f) && obj->animTime < 42.0f) {
-            Audio_PlaySfxAt(0x36, 0, 5000.0f, obj->worldPos, 0);
+            Audio_PlaySfxAt(SFX0_UNK_54, 0, 5000.0f, obj->worldPos, 0);
             obj->cooldown = 4;
         }
         if (!(obj->animTime < 38.0f) && obj->animTime < 47.0f) {
             ScreenShake(10);
         }
     }
-    if (D_800B5B10 == 1) {
+    if (sCyclopsDeathDone == 1) {
         if (obj->vars.cyclops.battleSong != 0) {
             Audio_PlayAreaSong(gCurrentArea);
             obj->vars.cyclops.battleSong = 0;
         }
         switch (obj->anim) {
-            case 0xA9:
+            case ANIM_CYCLOPS_DEATH:
                 if (gAPressed != 0 && obj->vars.cyclops.range >= Obj_Distance(gPlayer, obj, 0, 1)) {
-                    ModelActor_SetAnim(obj, 0xB6, 0x100);
+                    ModelActor_SetAnim(obj, ANIM_UNK_182, 256);
                     Player_TakeControl(gPlayer);
                 }
                 break;
-            case 0xB6:
-                ModelActor_SetAnim(obj, 0xB5, 0x100);
+            case ANIM_UNK_182:
+                ModelActor_SetAnim(obj, ANIM_UNK_181, 256);
                 break;
-            case 0xB5:
+            case ANIM_UNK_181:
                 if (gPlayer->health > 0) {
                     gDialogVars.cyclopsState = 3;
                     Dialog_LoadByName("DLCYKE_DEFEATED");
@@ -128,10 +128,10 @@ void Cyclops_Defeated(Object *obj) {
     }
 }
 
-/* Wanders around (homeX, homeZ): walks (0xA5) with random turns while within `radius`, heads
- * back home when outside it; faces the player instead (0xAD) while dist <= 5000 and the
- * player's stickSpeed > 30. Not matching:
- * register allocation differs: homeX and state swap $s4/$s5. */
+/* Wanders around (homeX, homeZ): walks (ANIM_CYCLOPS_WALK) with random turns while within `radius`,
+ * heads back home when outside it; faces the player instead (ANIM_CYCLOPS_TURN) while dist <= 5000 and
+ * the player's stickSpeed > 30. Not matching: register allocation differs: homeX and state swap
+ * $s4/$s5. */
 #ifdef NON_MATCHING
 void Cyclops_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
     s32 walkTimer;
@@ -152,7 +152,7 @@ void Cyclops_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
     if (obj->dist <= 5000 && gPlayer->vars.player.stickSpeed > 30) {
         facing = atan2s(obj->worldPos[0] - gPlayer->worldPos[0], obj->worldPos[2] - gPlayer->worldPos[2]) & 0xFFFF;
         obj->rotY = AngleApproach((facing + 0x8000) & 0xFFFF, obj->rotY, 10);
-        ModelActor_SetAnim(obj, 0xAD, 0x100);
+        ModelActor_SetAnim(obj, ANIM_CYCLOPS_TURN, 256);
         obj->vars.cyclops.wanderHeading = (hi48 << 16) | facing;
         return;
     }
@@ -161,11 +161,11 @@ void Cyclops_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
             walkTimer--;
         } while (0);
         if (state == 4) {
-            ModelActor_SetAnim(obj, 0xA5, 0xA0);
+            ModelActor_SetAnim(obj, ANIM_CYCLOPS_WALK, 160);
         } else {
-            ModelActor_SetAnim(obj, obj->anim, 0xA0);
+            ModelActor_SetAnim(obj, obj->anim, 160);
         }
-        if (obj->anim == 0xA5) {
+        if (obj->anim == ANIM_CYCLOPS_WALK) {
             dx = obj->worldPos[0] - homeX;
             dz = obj->worldPos[2] - homeZ;
             dist = sqrtf(dx * dx + dz * dz);
@@ -186,29 +186,29 @@ void Cyclops_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
             Obj_ApplyVelocity(obj);
         }
     } else if (state == 3) {
-        if (obj->anim == 0xA8) {
-            ModelActor_SetAnim(obj, 0xA5, 0xA0);
+        if (obj->anim == ANIM_CYCLOPS_RUN) {
+            ModelActor_SetAnim(obj, ANIM_CYCLOPS_WALK, 160);
             facing = (obj->rotY + 0x8000) & 0xFFFF;
             turnTimer = RandRange(130, 160);
             walkTimer = RandRange(30, 40);
         } else {
-            ModelActor_StartAnim(obj, 0xA6, 0x80);
+            ModelActor_StartAnim(obj, ANIM_CYCLOPS_STAND, 128);
             walkTimer = RandRange(20, 50);
         }
     } else {
         if (RandRange(1, 6) >= 3) {
-            ModelActor_SetAnim(obj, 0xA5, 0xA0);
+            ModelActor_SetAnim(obj, ANIM_CYCLOPS_WALK, 160);
         } else {
             if (state == 4) {
-                ModelActor_SetAnim(obj, 0xA5, 0xA0);
+                ModelActor_SetAnim(obj, ANIM_CYCLOPS_WALK, 160);
             } else {
-                ModelActor_StartAnim(obj, 0xA6, 0x80);
+                ModelActor_StartAnim(obj, ANIM_CYCLOPS_STAND, 128);
             }
             turnTimer = 0;
         }
         walkTimer = RandRange(20, 110);
     }
-    if (state == 3 && obj->anim == 0xA6) {
+    if (state == 3 && obj->anim == ANIM_CYCLOPS_STAND) {
         obj->vars.cyclops.state &= 0xFFFF0000;
     }
     obj->vars.cyclops.wanderHeading = (hi48 << 16) | facing;
@@ -218,9 +218,9 @@ void Cyclops_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
 INCLUDE_ASM("src/game/actors/cyclops", Cyclops_Wander);
 #endif
 
-/* Fights the player at distance `dist`: runs at them (0xA8) beyond 550; otherwise, unless
- * recovering (attackDelay frames), attacks while the player's viewAngle < 0x800 (0xA7) or < 0x3800
- * (0xB7); else turns towards them (0xAD). */
+/* Fights the player at distance `dist`: runs at them (ANIM_CYCLOPS_RUN) beyond 550; otherwise, unless
+ * recovering (attackDelay frames), attacks while the player's viewAngle < 0x800 (ANIM_CYCLOPS_ATTACK1) or <
+ * 0x3800 (ANIM_CYCLOPS_ATTACK2); else turns towards them (ANIM_CYCLOPS_TURN). */
 void Cyclops_Fight(Object *obj, s32 dist) {
     s32 walkTimer;
     s32 turnTimer;
@@ -237,7 +237,7 @@ void Cyclops_Fight(Object *obj, s32 dist) {
     if (dist > 550) {
         dx = obj->worldPos[0] - gPlayer->worldPos[0];
         dz = obj->worldPos[2] - gPlayer->worldPos[2];
-        ModelActor_StartAnim(obj, 0xA8, 0x100);
+        ModelActor_StartAnim(obj, ANIM_CYCLOPS_RUN, 256);
         facing = atan2s(dx, dz) & 0xFFFF;
         obj->rotY = AngleApproach((facing + 0x8000) & 0xFFFF, obj->rotY & 0xFFFF, 3);
         obj->vel[0] = MulSin(1000, obj->rotY);
@@ -245,20 +245,20 @@ void Cyclops_Fight(Object *obj, s32 dist) {
         Obj_ApplyVelocity(obj);
         obj->vars.cyclops.attackDelay = 0;
     } else if (obj->vars.cyclops.attackDelay == 0 && gPlayer->viewAngle < 0x800) {
-        ModelActor_StartAnim(obj, 0xA7, 0x180);
+        ModelActor_StartAnim(obj, ANIM_CYCLOPS_ATTACK1, 384);
         obj->vars.cyclops.attackDelay = RandRange(26, 50);
     } else if (obj->vars.cyclops.attackDelay == 0 && gPlayer->viewAngle < 0x3800) {
-        ModelActor_SetAnim(obj, 0xB7, 0x180);
+        ModelActor_SetAnim(obj, ANIM_CYCLOPS_ATTACK2, 384);
         obj->vars.cyclops.attackDelay = RandRange(20, 38);
     } else {
         dx = obj->worldPos[0] - gPlayer->worldPos[0];
         dz = obj->worldPos[2] - gPlayer->worldPos[2];
         facing = atan2s(dx, dz) & 0xFFFF;
         obj->rotY = AngleApproach((facing + 0x8000) & 0xFFFF, obj->rotY & 0xFFFF, 10);
-        if (obj->anim != 0xAD && (guRandom() & 1)) {
-            Audio_PlaySfxAt(0xA, 1, 5000.0f, obj->worldPos, 0);
+        if (obj->anim != ANIM_CYCLOPS_TURN && (guRandom() & 1)) {
+            Audio_PlaySfxAt(SFX1_UNK_10, 1, 5000.0f, obj->worldPos, 0);
         }
-        ModelActor_SetAnim(obj, 0xAD, 0x100);
+        ModelActor_SetAnim(obj, ANIM_CYCLOPS_TURN, 256);
         if (obj->vars.cyclops.attackDelay != 0) {
             obj->vars.cyclops.attackDelay--;
         }
@@ -267,7 +267,7 @@ void Cyclops_Fight(Object *obj, s32 dist) {
     obj->vars.cyclops.wanderTimers = (walkTimer << 16) | turnTimer;
 }
 
-/* Player out of reach: stands turning towards the player (0xAD; state 2 for 40 frames, then
+/* Player out of reach: stands turning towards the player (ANIM_CYCLOPS_TURN; state 2 for 40 frames, then
  * 1); from other states goes back to wandering (state 4, Cyclops_Wander). */
 void Cyclops_TurnToPlayer(Object *obj) {
     s32 facing = obj->vars.cyclops.wanderHeading & 0xFFFF;
@@ -300,12 +300,12 @@ void Cyclops_TurnToPlayer(Object *obj) {
             turnTimer = 0;
         } else {
             obj->rotY = AngleApproach(facing, heading, 10);
-            ModelActor_SetAnim(obj, 0xAD, 0x100);
+            ModelActor_SetAnim(obj, ANIM_CYCLOPS_TURN, 256);
         }
     } else {
         facing = atan2s(obj->worldPos[0] - gPlayer->worldPos[0], obj->worldPos[2] - gPlayer->worldPos[2]) & 0xFFFF;
         obj->rotY = AngleApproach((facing + 0x8000) & 0xFFFF, obj->rotY & 0xFFFF, 8);
-        ModelActor_SetAnim(obj, 0xAD, 0x100);
+        ModelActor_SetAnim(obj, ANIM_CYCLOPS_TURN, 256);
     }
     obj->vars.cyclops.wanderHeading = (hi48 << 16) | facing;
     obj->vars.cyclops.wanderTimers = (hi44 << 16) | turnTimer;
@@ -317,22 +317,22 @@ void Cyclops_PlayHitSounds(Object *obj) {
 
     if (type > 0) {
         if (type < 3) {
-            Audio_PlaySfxAt(guRandom() % 2 + 0x72, 0, 4000.0f, obj->worldPos, 0);
+            Audio_PlaySfxAt(guRandom() % 2 + SFX0_UNK_114, 0, 4000.0f, obj->worldPos, 0);
         } else if (type < 5) {
-            Audio_PlaySfxAt(guRandom() % 4 + 0x7E, 1, 7000.0f, obj->worldPos, 0);
+            Audio_PlaySfxAt(guRandom() % 4 + SFX1_UNK_126, 1, 7000.0f, obj->worldPos, 0);
         }
     }
     if (guRandom() % 3 == 0) {
-        Audio_PlaySfxAt(guRandom() % 3 + 7, 1, 5000.0f, obj->worldPos, 0);
+        Audio_PlaySfxAt(guRandom() % 3 + SFX1_CYCLOPS_HURT, 1, 5000.0f, obj->worldPos, 0);
     }
 }
 
-/* Hurt: hurt animation (0xAB) and hit sounds; back to Cyclops_Update when it ends. */
+/* Hurt: hurt animation (ANIM_CYCLOPS_HURT) and hit sounds; back to Cyclops_Update when it ends. */
 void Cyclops_Hurt(Object *obj) {
     s32 done;
 
     if (obj->update != Cyclops_Hurt) {
-        ModelActor_StartAnim(obj, 0xAB, 0x200);
+        ModelActor_StartAnim(obj, ANIM_CYCLOPS_HURT, 512);
         Cyclops_PlayHitSounds(obj);
         obj->update = Cyclops_Hurt;
     }
@@ -343,12 +343,12 @@ void Cyclops_Hurt(Object *obj) {
     }
 }
 
-/* Main state. Finishes attack sounds (0xA7, 0xB7); celebrates (0xAA) when the player dies
- * during an attack. Asleep (0xB1) until the player, close enough, wakes it (wakeState 1: 0xB2,
- * 0xAF), then talks (wakeState 2, sets its trigger's activated); afterwards acts by
- * gDialogVars.cyclopsState:
- * 0 stands, 1 Obj_TurnToward(8), 2 fights (battle song 8; wanders beyond 5000, fights when
- * facing the player, else turns to them), 3 plays 0xB5. */
+/* Main state. Finishes attack sounds (ANIM_CYCLOPS_ATTACK1, ANIM_CYCLOPS_ATTACK2); celebrates (ANIM_CYCLOPS_VICTORY) when
+ * the player dies during an attack. Asleep (ANIM_CYCLOPS_ASLEEP) until the player, close enough, wakes it
+ * (wakeState 1: ANIM_CYCLOPS_WAKE_UP1, ANIM_CYCLOPS_WAKE_UP2), then talks (wakeState 2, sets its trigger's
+ * activated); afterwards acts by gDialogVars.cyclopsState: 0 stands, 1 Obj_TurnToward(8), 2 fights
+ * (battle song SONG_UNK_8; wanders beyond 5000, fights when facing the player, else turns to them),
+ * 3 plays ANIM_UNK_181. */
 void Cyclops_Update(Object *obj) {
     s32 dist;
 
@@ -365,37 +365,37 @@ void Cyclops_Update(Object *obj) {
     }
     if (!ModelActor_AnimLoop(obj)) {
         switch (obj->anim) {
-            case 0xA7:
+            case ANIM_CYCLOPS_ATTACK1:
                 if (obj->cooldown == 0) {
                     if (!(obj->animTime < 4.0f) && obj->animTime < 9.0f) {
-                        Audio_PlaySfxAt(0x37, 0, 4000.0f, obj->worldPos, 0);
+                        Audio_PlaySfxAt(SFX0_UNK_55, 0, 4000.0f, obj->worldPos, 0);
                         obj->cooldown = 2;
                     } else if (!(obj->animTime < 9.0f) && obj->animTime < 15.0f) {
-                        Audio_PlaySfxAt(0x36, 0, 4000.0f, obj->worldPos, 0);
+                        Audio_PlaySfxAt(SFX0_UNK_54, 0, 4000.0f, obj->worldPos, 0);
                         obj->cooldown = 3;
                     }
                 }
                 return;
-            case 0xB7:
+            case ANIM_CYCLOPS_ATTACK2:
                 if (obj->cooldown == 0 && !(obj->animTime < 22.0f) && obj->animTime < 25.0f) {
-                    Audio_PlaySfxAt(0x37, 0, 4000.0f, obj->worldPos, 0);
+                    Audio_PlaySfxAt(SFX0_UNK_55, 0, 4000.0f, obj->worldPos, 0);
                     obj->cooldown = 2;
                 }
                 return;
-            case 0xAA:
-            case 0xAF:
-            case 0xB2:
-            case 0xB3:
-            case 0xB8:
+            case ANIM_CYCLOPS_VICTORY:
+            case ANIM_CYCLOPS_WAKE_UP2:
+            case ANIM_CYCLOPS_WAKE_UP1:
+            case ANIM_CYCLOPS_GET_UP:
+            case ANIM_CYCLOPS_BLOCK:
                 return;
         }
     } else if (gPlayer->health <= 0) {
         switch (obj->anim) {
-            case 0xA7:
-            case 0xB7:
-            case 0xB8:
-                Audio_PlaySfxAt(0x12, 1, 5000.0f, obj->worldPos, 0);
-                ModelActor_SetAnim(obj, 0xAA, 0x100);
+            case ANIM_CYCLOPS_ATTACK1:
+            case ANIM_CYCLOPS_ATTACK2:
+            case ANIM_CYCLOPS_BLOCK:
+                Audio_PlaySfxAt(SFX1_UNK_18, 1, 5000.0f, obj->worldPos, 0);
+                ModelActor_SetAnim(obj, ANIM_CYCLOPS_VICTORY, 256);
                 return;
         }
     }
@@ -417,27 +417,27 @@ void Cyclops_Update(Object *obj) {
     if (obj->vars.cyclops.wakeState == 1) {
         /* waking up */
         switch (obj->anim) {
-            case 0xB1:
-                ModelActor_SetAnim(obj, 0xB2, 0x100);
+            case ANIM_CYCLOPS_ASLEEP:
+                ModelActor_SetAnim(obj, ANIM_CYCLOPS_WAKE_UP1, 256);
                 break;
-            case 0xB2:
-                ModelActor_SetAnim(obj, 0xAF, 0x100);
+            case ANIM_CYCLOPS_WAKE_UP1:
+                ModelActor_SetAnim(obj, ANIM_CYCLOPS_WAKE_UP2, 256);
                 break;
-            case 0xAF:
-                ModelActor_StartAnim(obj, 0xA6, 0x80);
+            case ANIM_CYCLOPS_WAKE_UP2:
+                ModelActor_StartAnim(obj, ANIM_CYCLOPS_STAND, 128);
                 obj->vars.cyclops.wakeState = 2;
                 break;
         }
         gFloorY = obj->floorY;
         Obj_MoveAndLand(obj, 1);
         obj->worldPos[1] = obj->floorY = gFloorY;
-    } else if (obj->anim == 0xB1) {
+    } else if (obj->anim == ANIM_CYCLOPS_ASLEEP) {
         /* asleep */
         if (gAPressed != 0 && obj->vars.cyclops.range >= Obj_Distance(gPlayer, obj, 0, 1) &&
             Obj_FacingEachOther(gPlayer, obj, 0x5000)) {
             obj->vars.cyclops.wakeState = 1;
             Player_TakeControl(gPlayer);
-            Audio_PlaySfxAt(4, 1, 6000.0f, obj->worldPos, 0);
+            Audio_PlaySfxAt(SFX1_UNK_4, 1, 6000.0f, obj->worldPos, 0);
         }
         gFloorY = obj->floorY;
         Obj_MoveAndLand(obj, 1);
@@ -453,7 +453,7 @@ void Cyclops_Update(Object *obj) {
     } else {
         switch (gDialogVars.cyclopsState) {
             case 0:
-                ModelActor_SetAnim(obj, 0xA6, 0x80);
+                ModelActor_SetAnim(obj, ANIM_CYCLOPS_STAND, 128);
                 gFloorY = obj->floorY;
                 Obj_MoveAndLand(obj, 1);
                 obj->worldPos[1] = obj->floorY = gFloorY;
@@ -467,8 +467,8 @@ void Cyclops_Update(Object *obj) {
                 break;
             case 2:
                 if (obj->vars.cyclops.battleSong == 0) {
-                    Audio_SendCmd(4, 0);
-                    Audio_SendCmd(3, 8);
+                    Audio_SendCmd(AUDIO_CMD_STOP_SONG, 0);
+                    Audio_SendCmd(AUDIO_CMD_PLAY_SONG, SONG_UNK_8);
                     obj->vars.cyclops.battleSong = 1;
                 }
                 if (dist > 5000 || gPlayer->health <= 0) {
@@ -491,7 +491,7 @@ void Cyclops_Update(Object *obj) {
                 Obj_BumpActors(obj, 200, 500, 200, 200, 0);
                 break;
             case 3:
-                ModelActor_SetAnim(obj, 0xB5, 0x100);
+                ModelActor_SetAnim(obj, ANIM_UNK_181, 256);
                 gFloorY = obj->floorY;
                 Obj_MoveAndLand(obj, 1);
                 obj->worldPos[1] = obj->floorY = gFloorY;
@@ -499,13 +499,13 @@ void Cyclops_Update(Object *obj) {
         }
     }
     if (gFloorObject != NULL) {
-        Cyclops_Footsteps(obj, 0x3C);
+        Cyclops_Footsteps(obj, SFX0_UNK_60);
     }
 }
 
 /* Knocked back (damageTaken -2/-1): slides along throwHeading (faster while the player plays
- * 0x14F) for downTimer frames, then falls (0xAE, -3) and gets up (0xB3, -4) with thuds; back to
- * Cyclops_Update afterwards. */
+ * ANIM_HERCULES_CHARGE_ATTACK) for downTimer frames, then falls (ANIM_CYCLOPS_FALL, -3) and gets up
+ * (ANIM_CYCLOPS_GET_UP, -4) with thuds; back to Cyclops_Update afterwards. */
 void Cyclops_KnockedDown(Object *obj) {
     s32 extra = 0;
     s32 done;
@@ -517,11 +517,11 @@ void Cyclops_KnockedDown(Object *obj) {
     Obj_SavePos(obj);
     if (obj->vars.cyclops.damageTaken >= -2 && obj->vars.cyclops.damageTaken < 0) {
         /* sliding */
-        if (gPlayer->anim == 0x14F) {
+        if (gPlayer->anim == ANIM_HERCULES_CHARGE_ATTACK) {
             extra = 500;
         }
         obj->vars.cyclops.downTimer--;
-        ModelActor_SetAnim(obj, 0xAC, 0x100);
+        ModelActor_SetAnim(obj, ANIM_CYCLOPS_KNOCKED_BACK, 256);
         ModelActor_AnimLoop(obj);
         obj->vel[0] = MulSin(extra + 1200, obj->vars.cyclops.throwHeading);
         obj->vel[2] = MulCos(extra + 1200, obj->vars.cyclops.throwHeading);
@@ -530,7 +530,7 @@ void Cyclops_KnockedDown(Object *obj) {
         Obj_MoveAndLand(obj, 0);
         obj->worldPos[1] = obj->floorY = gFloorY;
         if (obj->vars.cyclops.downTimer <= 0) {
-            ModelActor_SetAnim(obj, 0xAE, 0x100);
+            ModelActor_SetAnim(obj, ANIM_CYCLOPS_FALL, 256);
             obj->vars.cyclops.damageTaken = -3;
         }
     } else if (obj->vars.cyclops.damageTaken == -3) {
@@ -538,17 +538,17 @@ void Cyclops_KnockedDown(Object *obj) {
         done = ModelActor_AnimOnce(obj);
         if (obj->cooldown == 0) {
             if (!(obj->animTime < 19.0f) && obj->animTime < 23.0f) {
-                Audio_PlaySfxAt(0xB, 1, 5000.0f, obj->worldPos, 0);
+                Audio_PlaySfxAt(SFX1_UNK_11, 1, 5000.0f, obj->worldPos, 0);
                 obj->cooldown = 2;
             }
             if (obj->cooldown == 0 && !(obj->animTime < 23.0f) && obj->animTime < 27.0f) {
-                Audio_PlaySfxAt(0x36, 0, 5000.0f, obj->worldPos, 0);
+                Audio_PlaySfxAt(SFX0_UNK_54, 0, 5000.0f, obj->worldPos, 0);
                 obj->cooldown = 3;
             }
         }
         if (done == 1) {
-            ModelActor_SetAnim(obj, 0xB3, 0x180);
-            Audio_PlaySfxAt(0x12, 1, 5000.0f, obj->worldPos, 0);
+            ModelActor_SetAnim(obj, ANIM_CYCLOPS_GET_UP, 384);
+            Audio_PlaySfxAt(SFX1_UNK_18, 1, 5000.0f, obj->worldPos, 0);
             obj->vars.cyclops.damageTaken = -4;
         }
     } else if (obj->vars.cyclops.damageTaken == -4) {
@@ -556,15 +556,15 @@ void Cyclops_KnockedDown(Object *obj) {
         done = ModelActor_AnimOnce(obj);
         if (obj->cooldown == 0) {
             if (!(obj->animTime < 26.0f) && obj->animTime < 30.0f) {
-                Audio_PlaySfxAt(0x37, 0, 4000.0f, obj->worldPos, 0);
+                Audio_PlaySfxAt(SFX0_UNK_55, 0, 4000.0f, obj->worldPos, 0);
                 obj->cooldown = 2;
             } else if (!(obj->animTime < 31.0f) && obj->animTime < 38.0f) {
-                Object *fx = CyclopsShockwave_Create(0x6C);
+                Object *fx = CyclopsShockwave_Create(MSLOT_UNK_108);
 
                 fx->worldPos[0] = obj->worldPos[0];
                 fx->worldPos[1] = obj->worldPos[1];
                 fx->worldPos[2] = obj->worldPos[2];
-                Audio_PlaySfxAt(0x36, 0, 4000.0f, obj->worldPos, 0);
+                Audio_PlaySfxAt(SFX0_UNK_54, 0, 4000.0f, obj->worldPos, 0);
                 obj->cooldown = 6;
             }
         }
@@ -578,14 +578,14 @@ void Cyclops_KnockedDown(Object *obj) {
     }
 }
 
-/* Called when hit: ignores the hit during 0xB8; unless hurt (Cyclops_Hurt), in Actor_SpellHitUpdate
- * or with spellHit set, blocks it (effect and sound) while the player's viewAngle < 0xB00. Returns 1
- * when the hit is ignored (blocked). */
+/* Called when hit: ignores the hit during ANIM_CYCLOPS_BLOCK; unless hurt (Cyclops_Hurt), in
+ * Actor_SpellHitUpdate or with spellHit set, blocks it (effect and sound) while the player's
+ * viewAngle < 0xB00. Returns 1 when the hit is ignored (blocked). */
 s32 Cyclops_TryBlock(Object *obj) {
     if (obj->vars.cyclops.flashStep == -1) {
         return 0;
     }
-    if (obj->anim == 0xB8) {
+    if (obj->anim == ANIM_CYCLOPS_BLOCK) {
         return 1;
     }
     if (obj->update == Cyclops_Hurt || obj->update == Actor_SpellHitUpdate || obj->spellHit != 0) {
@@ -595,7 +595,7 @@ s32 Cyclops_TryBlock(Object *obj) {
         obj->unk_28 = 0;
         obj->vars.cyclops.flashStep = 0;
         Spark_Create(obj->worldPos[0], gPlayer->height - 50.0f, obj->worldPos[2]);
-        Audio_PlaySfxAt(guRandom() % 2 + 0x86, 0, 4000.0f, obj->worldPos, 0);
+        Audio_PlaySfxAt(guRandom() % 2 + SFX0_UNK_134, 0, 4000.0f, obj->worldPos, 0);
         return 1;
     }
     return 0;
@@ -614,15 +614,15 @@ s32 Cyclops_TryBlock(Object *obj) {
         obj->vars.cyclops.wanderHeading = 0;                        \
     }
 
-/* Collision with `other` (called from tu_304C0 and other actor TUs): during attack
- * animations hits `other` (0xA9 fall 50, 0xA7 100, 0xB7 50, 0xB3 stomp 50 with a screen
- * shake, 0xB8 45); pushes the two apart within the animation's box; while fighting
- * (gDialogVars.cyclopsState 2) and when `other` hits it with `damage`, blocks (Cyclops_TryBlock, 0xB8), dies
- * (Cyclops_Defeated), is knocked back (Cyclops_KnockedDown, when its damageTaken reaches
- * knockdownDamage or with `knockDown`) or is hurt (Cyclops_Hurt). Returns bit 0 = took a hit,
- * bit 1 = hit `other`. NON_MATCHING: layout only; ours merges the five attack-hit tails into
- * shared Obj_TakeDamage calls, the ROM sets each case's sizes after its hit block and repeats
- * the TakeDamage/PlayHitSounds/Defeated sequence for each knockDown branch. */
+/* Collision with `other` (called from tu_304C0 and other actor TUs): during attack animations hits
+ * `other` (ANIM_CYCLOPS_DEATH fall 50, ANIM_CYCLOPS_ATTACK1 100, ANIM_CYCLOPS_ATTACK2 50, ANIM_CYCLOPS_GET_UP stomp 50 with a
+ * screen shake, ANIM_CYCLOPS_BLOCK 45); pushes the two apart within the animation's box; while fighting
+ * (gDialogVars.cyclopsState 2) and when `other` hits it with `damage`, blocks (Cyclops_TryBlock,
+ * ANIM_CYCLOPS_BLOCK), dies (Cyclops_Defeated), is knocked back (Cyclops_KnockedDown, when its
+ * damageTaken reaches knockdownDamage or with `knockDown`) or is hurt (Cyclops_Hurt). Returns bit 0
+ * = took a hit, bit 1 = hit `other`. NON_MATCHING: layout only; ours merges the five attack-hit
+ * tails into shared Obj_TakeDamage calls, the ROM sets each case's sizes after its hit block and
+ * repeats the TakeDamage/PlayHitSounds/Defeated sequence for each knockDown branch. */
 #ifdef NON_MATCHING
 s32 Cyclops_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damage, s32 arg5,
                   s32 pushOther, s32 knockDown, s32 arg8) {
@@ -655,7 +655,7 @@ s32 Cyclops_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 dam
             minDist = 300;
         } else {
             switch (obj->anim) {
-                case 0xA9:
+                case ANIM_CYCLOPS_DEATH:
                     sizeX = 525;
                     sizeY = 300;
                     sizeZ = 525;
@@ -666,7 +666,7 @@ s32 Cyclops_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 dam
                     }
                     pushOther = FALSE;
                     break;
-                case 0xA7:
+                case ANIM_CYCLOPS_ATTACK1:
                     sizeX = 300;
                     sizeY = 700;
                     sizeZ = 300;
@@ -677,7 +677,7 @@ s32 Cyclops_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 dam
                     }
                     pushOther = FALSE;
                     break;
-                case 0xB7:
+                case ANIM_CYCLOPS_ATTACK2:
                     sizeX = 300;
                     sizeY = 700;
                     sizeZ = 300;
@@ -692,13 +692,13 @@ s32 Cyclops_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 dam
                     }
                     pushOther = FALSE;
                     break;
-                case 0xB1:
+                case ANIM_CYCLOPS_ASLEEP:
                     sizeX = 450;
                     sizeY = 600;
                     sizeZ = 450;
                     minDist = 450;
                     break;
-                case 0xB3:
+                case ANIM_CYCLOPS_GET_UP:
                     sizeX = 300;
                     sizeY = 600;
                     sizeZ = 300;
@@ -715,7 +715,7 @@ s32 Cyclops_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 dam
                     }
                     pushOther = FALSE;
                     break;
-                case 0xB8:
+                case ANIM_CYCLOPS_BLOCK:
                     sizeX = 500;
                     sizeY = 700;
                     sizeZ = 500;
@@ -726,9 +726,9 @@ s32 Cyclops_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 dam
                     }
                     pushOther = FALSE;
                     break;
-                case 0xAB:
-                case 0xAE:
-                case 0xAF:
+                case ANIM_CYCLOPS_HURT:
+                case ANIM_CYCLOPS_FALL:
+                case ANIM_CYCLOPS_WAKE_UP2:
                     pushOther = FALSE;
                     /* fallthrough */
                 default:
@@ -790,7 +790,7 @@ s32 Cyclops_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 dam
         return result;
     }
     if (Cyclops_TryBlock(obj)) {
-        ModelActor_SetAnim(obj, 0xB8, 0x100);
+        ModelActor_SetAnim(obj, ANIM_CYCLOPS_BLOCK, 256);
         obj->update = Cyclops_Update;
         return result;
     }
@@ -824,9 +824,9 @@ s32 Cyclops_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 dam
 INCLUDE_ASM("src/game/actors/cyclops", Cyclops_Collide);
 #endif
 
-/* Footsteps: plays `sfx` (-1: gFootstepSfx) at the two step frames of 0xA8 and 0xAD (0x10 and
- * 0x11 in bank 1 for 0xB1); 0xA5 sets no first step, so it is silent. unk_D8 = step 2 played
- * << 16 | step 1 played. */
+/* Footsteps: plays `sfx` (-1: gFootstepSfx) at the two step frames of ANIM_CYCLOPS_RUN and ANIM_CYCLOPS_TURN
+ * (SFX1_UNK_16 and SFX1_UNK_16 + 1 in bank 1 for ANIM_CYCLOPS_ASLEEP); ANIM_CYCLOPS_WALK sets no first step, so
+ * it is silent. unk_D8 = step 2 played << 16 | step 1 played. */
 void Cyclops_Footsteps(Object *obj, s32 sfx) {
     s32 bank = 0;
     s32 fx;
@@ -846,20 +846,20 @@ void Cyclops_Footsteps(Object *obj, s32 sfx) {
     }
     step1 = 0.0f;
     switch (obj->anim) {
-        case 0xA5:
+        case ANIM_CYCLOPS_WALK:
             step2 = 15.0f;
             break;
-        case 0xA8:
+        case ANIM_CYCLOPS_RUN:
             step1 = 11.0f;
             step2 = 26.0f;
             break;
-        case 0xAD:
+        case ANIM_CYCLOPS_TURN:
             step1 = 14.0f;
             step2 = 29.0f;
             break;
-        case 0xB1:
+        case ANIM_CYCLOPS_ASLEEP:
             bank = 1;
-            fx = 0x10;
+            fx = SFX1_UNK_16;
             step1 = 4.0f;
             step2 = 34.0f;
             break;
@@ -874,7 +874,7 @@ void Cyclops_Footsteps(Object *obj, s32 sfx) {
             do {
                 first = 0;
                 second = 1;
-                Audio_PlaySfxAt(fx + (fx == 0x10), bank, 5000.0f, obj->worldPos, 0);
+                Audio_PlaySfxAt(fx + (fx == SFX1_UNK_16), bank, 5000.0f, obj->worldPos, 0);
             } while (0);
         }
         obj->unk_D8 = (second << 16) | first;

@@ -55,7 +55,7 @@ carries `audio/p1999_extra` (nine further banks, 12.7 MB).
 - `Pause_Update` (+12 insns): START (or L in area 0x2C, then without the player-state check)
   opens the debug menu "PAUSED" `gPauseMenu` as screen 1 (`priority` 13, `unk_84` = the table,
   `unk_48` = 0, `update` = `PauseMenu_Draw`); retail opens Vital Statistics (`Pause_OpenStats`) and
-  also calls `Rumble_StopNow(0)` and clears `unk_48` and `D_80152564`. Retail never opens the
+  also calls `Rumble_StopNow(0)` and clears `unk_48` and `sPauseDrawBlack`. Retail never opens the
   debug menu or its three level-select pages.
 
 These four account for the +0x130 `.text` growth of p2000. The +0x10 `.rodata` growth: the three
@@ -100,7 +100,7 @@ Reproduce with `tools/version_map.py pal` (`research/version_map/us_pal.tsv`) an
     `__osSpSetPc(0)`.
   - `Gfx_WaitFrame` spins forever on the scheduler's pre-NMI message, and after each wait also
     while `gPreNmi` is set: PAL sends no graphics task once reset is pressed.
-  - `Game_InitGlobals` also clears `D_pal_800BE008`, a PAL-only dialog flag in `tu_0A450`'s `.bss`
+  - `Game_InitGlobals` also clears `gInteractIconReady`, a PAL-only dialog flag in `tu_0A450`'s `.bss`
     that PAL's `Dialog_LoadByName`, `DisplayDialog` and `Hud_Update` set and read.
   - `Legal_State` shows the legal screen for 300 ticks and then waits for A/START; us shows it
     for 500 ticks, goes on by itself, and accepts A/START after the first 100 ticks.
@@ -110,8 +110,8 @@ Reproduce with `tools/version_map.py pal` (`research/version_map/us_pal.tsv`) an
   - `Dialog_CanStart(s32 delay)` takes a frame delay subtracted from the time since the last
     dialog (`Dialog_LoadByName` and `Hephaestus_Talk` pass 0, the PAL-only call in `Hud_Update`
     passes -2); us has no argument. `Dialog_LoadByName` sets and `DisplayDialog` clears
-    `D_pal_800BE008`.
-  - `Hud_Update` sets `D_pal_800BE008` when `Dialog_CanStart(-2)` and draws the current-item
+    `gInteractIconReady`.
+  - `Hud_Update` sets `gInteractIconReady` when `Dialog_CanStart(-2)` and draws the current-item
     icon only while it is set.
   - `FrontEnd_Update` state 3 starts the language menu (flag 4) instead of the main menu;
     `FrontEnd_Draw` draws language entry 4 128 wide at (103, 149); `FrontEnd_MenuUpdate` state
@@ -145,7 +145,7 @@ Reproduce with `tools/version_map.py pal` (`research/version_map/us_pal.tsv`) an
 - Link order: libultra `spsetpc.o` sits before `sptask.o` (us: after `spsetstat.o`).
 - Data: PAL-only strings `D_pal_800018EC`/`D_pal_80001908` (lockout message), jump tables and
   floats of the changed `0x80076CC8` cluster (`jtbl_pal_800068E8`…), bss `D_pal_800BD5E0`,
-  `D_pal_800BD5E4`, `D_pal_800BE008`, `gPreNmi` (0x21C0 bytes). Section shifts: `.rodata`
+  `D_pal_800BD5E4`, `gInteractIconReady`, `gPreNmi` (0x21C0 bytes). Section shifts: `.rodata`
   +0 → +0x30 (from us `0x800018F0`, the lockout strings) → +0x80; `.data` +0x620; `.bss` +0x620,
   +0x628 between us `0x800BCFC0` and `0x800C81C0`.
 - Resource archive: 2,165 resources vs 2,197; 1,977 identical in order, 108 replaced,

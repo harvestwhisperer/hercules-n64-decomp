@@ -32,17 +32,6 @@
  * 0x11/0x21/0x22 load its model; every position chunk (0x12, 0x24) then creates one object as a
  * copy of the template. Chunks 0x31/0x33 load and place actors (enemies, bosses, NPCs). */
 
-/* Resource IDs: the prototypes' archive lacks two entries before ID 2006, PAL numbers its own. */
-#if defined(VERSION_PAL)
-#define RES(us, pal) (pal)
-#elif defined(VERSION_P1999)
-#define RES(us, pal) ((us) >= 2006 ? (us) - 2 : (us))
-#elif defined(VERSION_P2000)
-#define RES(us, pal) ((us) >= 2006 ? (us) - 2 : (us))
-#else
-#define RES(us, pal) (us)
-#endif
-
 extern s32 sMojoStoreNextObject;       /* the next object created is stored through gMojoObjectSlot */
 extern s32 sMojoChestModelSlot;       /* model slot of the next object (ModelActor_Create), -1 = none */
 extern s32 D_800B5CF8;
@@ -50,10 +39,10 @@ extern s32 D_800B5CFC;
 extern s32 D_800B5D00;
 extern s32 sMojoModelMode;       /* mode passed to ModelSlot_LoadWithGeom for the template's model */
 extern Object **gMojoObjectSlot;  /* where the next object created is stored */
-extern s32 gActorTypeLoaded[0x35]; /* actor types whose resources are loaded */
+extern s32 gActorTypeLoaded[53]; /* actor types whose resources are loaded */
 
 extern Object *gSwitchObjects[];
-extern s32 D_800BDD58;
+extern s32 gSpawnAsDialogTarget;
 
 /* Sets the template's draw class (chunk 0x04, also property 3): update (draw) function, render
  * state, priority. Render-state modes: 0 opaque, 1 translucent, 2 cut-out, 4 cloud. */
@@ -190,7 +179,7 @@ void Obj_CopyProps(Object *obj, Object *tmpl) {
     } else {
         obj->alpha = 0xFF;
         obj->priority = 2;
-        obj->type = 0;
+        obj->type = OBJ_TYPE_NONE;
         obj->rotY = 0;
         obj->rotX = 0;
         obj->rotZ = 0;
@@ -263,79 +252,79 @@ void Mojo_SetProperty(Object *tmpl, MojoChunk *chunk) {
                 break;
             }
             switch (value) {
-                case 0x63: /* BARREL, MILKCAN, STONE* */
+                case MOJO_KIND_THROWABLE: /* BARREL, MILKCAN, STONE* */
                     Throwable_Init(tmpl);
                     tmpl->health = tmpl->maxHealth = 200;
                     tmpl->vars.throwable.weight = 500;
                     tmpl->collision = 1;
                     break;
-                case 0x62: /* VINECLIM */
-                    tmpl->type = 0x22;
+                case MOJO_KIND_VINECLIM:
+                    tmpl->type = OBJ_TYPE_CLIMBABLE;
                     tmpl->health = tmpl->maxHealth = 100;
                     tmpl->vars.actor.throwHeading = 0;
                     tmpl->vars.actor.hold.w = 0;
                     tmpl->attachMtx = NULL;
                     tmpl->collision = 1;
                     break;
-                case 0x61: /* CRATE, OLBLOCK, OLSTATUE */
+                case MOJO_KIND_PUSH_BLOCK: /* CRATE, OLBLOCK, OLSTATUE */
                     PushBlock_Init(tmpl);
                     break;
-                case 0x5F: /* FADUMMY */
+                case MOJO_KIND_DUMMY_THROW: /* FADUMMY */
                     Dummy_Init(tmpl);
                     tmpl->vars.dummy.knockState = -5;
                     tmpl->vars.dummy.slideFrames = 70;
                     tmpl->vars.dummy.group = value;
                     break;
-                case 0x5E:
-                case 0x60: /* FADUMMY */
+                case MOJO_KIND_DUMMY_RUN:
+                case MOJO_KIND_UNK_96: /* FADUMMY */
                     Dummy_Init(tmpl);
                     tmpl->vars.dummy.group = value;
                     break;
-                case 0x5D: /* FOTENT*: spawns the actor type in p9 */
+                case MOJO_KIND_SPAWNER: /* FOTENT*: spawns the actor type in p9 */
                     tmpl->update = Spawner_Update;
                     tmpl->collision = 1;
-                    tmpl->type = 0x40;
+                    tmpl->type = OBJ_TYPE_BREAKABLE;
                     break;
-                case 0x5B:
-                case 0x5C: /* CRCKWAL* */
-                    tmpl->type = 0x40;
+                case MOJO_KIND_BREAKABLE_0:
+                case MOJO_KIND_BREAKABLE_1: /* CRCKWAL* */
+                    tmpl->type = OBJ_TYPE_BREAKABLE;
                     tmpl->collision = 1;
                     break;
-                case 0x5A: /* GOSPDSTL, GRSTATUE, OLKEY1, ...: object named for the story scripts */
+                case MOJO_KIND_SCRIPT_OBJECT: /* GOSPDSTL, GRSTATUE, OLKEY1, ...: object named for the story scripts */
                     sMojoStoreNextObject = 1;
                     switch (gCurrentArea) {
-                        case 5:
-                            gMojoObjectSlot = (Object **)&D_80151E9C;
+                        case AREA_CHASM:
+                            gMojoObjectSlot = (Object **)&gChasmTiltObject;
                             break;
-                        case 0x12:
-                        case 0x17:
-                        case 0x36:
-                            tmpl->type = 0x41;
+                        case AREA_OLYMPUS:
+                        case AREA_ASTRLAIR:
+                        case AREA_GRYPLAIR:
+                            tmpl->type = OBJ_TYPE_UNK_65;
                             break;
                     }
                     break;
-                case 0x59:
-                    D_800BDD58 = 1;
+                case MOJO_KIND_UNK_89:
+                    gSpawnAsDialogTarget = 1;
                     break;
-                case 0x57: /* CAMERA: GENOBJ camera */
-                    tmpl->type = 0x3F;
+                case MOJO_KIND_CAMERA:
+                    tmpl->type = OBJ_TYPE_GENOBJ_CAMERA;
                     tmpl->update = tmpl->draw = Obj_NoOp;
                     break;
-                case 0x56:
+                case MOJO_KIND_FALLING_BLOCK:
                     tmpl->update = FallingBlock_Update;
                     break;
-                case 0x55:
-                    if (gCurrentArea == 0xB) {
+                case MOJO_KIND_UNK_85:
+                    if (gCurrentArea == AREA_SEAPATH) {
                         sMojoStoreNextObject = 1;
                     }
                     break;
-                case 0x54: /* WARP: warp-in point */
-                    tmpl->type = 0x4B;
+                case MOJO_KIND_WARP_IN: /* WARP: warp-in point */
+                    tmpl->type = OBJ_TYPE_WARP_IN;
                     tmpl->draw = Obj_NoOp;
                     tmpl->collision = 0;
                     break;
-                case 0x53: /* WARP */
-                    tmpl->type = 0x4C;
+                case MOJO_KIND_WARP:
+                    tmpl->type = OBJ_TYPE_WARP;
                     tmpl->update = Warp_Update;
                     tmpl->draw = Obj_NoOp;
                     tmpl->collision = 0;
@@ -343,106 +332,106 @@ void Mojo_SetProperty(Object *tmpl, MojoChunk *chunk) {
                     tmpl->vars.mojo.notCopied[1] = 0;
                     tmpl->vars.warp.unk_84 = 5;
                     break;
-                case 0x52: /* CHEST */
-                    sMojoChestModelSlot = 0x3A;
-                    tmpl->type = 0x39;
+                case MOJO_KIND_CHEST_0: /* CHEST */
+                    sMojoChestModelSlot = MSLOT_CHEST_0;
+                    tmpl->type = OBJ_TYPE_CHEST;
                     tmpl->update = Chest_Update;
                     tmpl->draw = ModelActor_Draw;
                     break;
-                case 0x51: /* FIRE */
-                    tmpl->type = 0;
+                case MOJO_KIND_FIRE:
+                    tmpl->type = OBJ_TYPE_NONE;
                     tmpl->update = (void *)Fire_Create;
                     break;
-                case 0x50: /* LBBLADE*, LBSLAB*, LBSPIK* */
+                case MOJO_KIND_MOVING_TRAP: /* LBBLADE*, LBSLAB*, LBSPIK* */
                     tmpl->update = MovingTrap_Update;
                     break;
-                case 0x4F: /* CHEST */
-                    sMojoChestModelSlot = 0x3B;
-                    tmpl->type = 0x39;
+                case MOJO_KIND_CHEST_1: /* CHEST */
+                    sMojoChestModelSlot = MSLOT_CHEST_1;
+                    tmpl->type = OBJ_TYPE_CHEST;
                     tmpl->update = Chest_Update;
                     tmpl->draw = ModelActor_Draw;
                     break;
-                case 0x4E:
+                case MOJO_KIND_UNK_78:
                     tmpl->update = (void *)ParticleGen_Create;
-                    tmpl->type = 0;
-                    tmpl->vars.mojo.particleKind = 0x4E;
+                    tmpl->type = OBJ_TYPE_NONE;
+                    tmpl->vars.mojo.particleKind = MOJO_KIND_UNK_78;
                     break;
-                case 0x4D:
+                case MOJO_KIND_UNK_77:
                     tmpl->update = (void *)ParticleGen_Create;
-                    tmpl->type = 0;
-                    tmpl->vars.mojo.particleKind = 0x4D;
+                    tmpl->type = OBJ_TYPE_NONE;
+                    tmpl->vars.mojo.particleKind = MOJO_KIND_UNK_77;
                     break;
-                case 0x4C:
+                case MOJO_KIND_UNK_76:
                     tmpl->update = (void *)ParticleGen_Create;
-                    tmpl->type = 0;
-                    tmpl->vars.mojo.particleKind = 0x4C;
+                    tmpl->type = OBJ_TYPE_NONE;
+                    tmpl->vars.mojo.particleKind = MOJO_KIND_UNK_76;
                     break;
-                case 0x4B: /* MIST */
+                case MOJO_KIND_MIST:
                     tmpl->update = (void *)ParticleGen_Create;
-                    tmpl->type = 0;
-                    tmpl->vars.mojo.particleKind = 0x4B;
+                    tmpl->type = OBJ_TYPE_NONE;
+                    tmpl->vars.mojo.particleKind = MOJO_KIND_MIST;
                     break;
-                case 0x4A: /* MNTARGT* */
-                    tmpl->type = 0x1C;
+                case MOJO_KIND_MNEM_TARGET: /* MNTARGT* */
+                    tmpl->type = OBJ_TYPE_MNEM_TARGET;
                     tmpl->update = MnemTarget_Update;
                     tmpl->draw = (void *)Obj_DrawModelF;
-                    tmpl->vars.mojo.notCopied[0] = 0x95;
-                    tmpl->health = 0x95;
-                    tmpl->maxHealth = 0x95;
+                    tmpl->vars.mojo.notCopied[0] = 149;
+                    tmpl->health = 149;
+                    tmpl->maxHealth = 149;
                     tmpl->height = 0.0f;
                     tmpl->vars.mojo.p[1] = 0;
                     break;
-                case 0x49: /* MNSPOUT* */
-                    tmpl->type = 0x1D;
+                case MOJO_KIND_MNEM_SPOUT: /* MNSPOUT* */
+                    tmpl->type = OBJ_TYPE_MNEM_SPOUT;
                     tmpl->update = MnemSpout_Update;
                     tmpl->draw = (void *)Obj_DrawModelF;
-                    tmpl->vars.mojo.notCopied[0] = 0x95;
-                    tmpl->health = 0x95;
-                    tmpl->maxHealth = 0x95;
+                    tmpl->vars.mojo.notCopied[0] = 149;
+                    tmpl->health = 149;
+                    tmpl->maxHealth = 149;
                     tmpl->height = 0.0f;
                     tmpl->vars.mojo.p[1] = 0;
                     break;
-                case 0x48: /* MNDOOR* */
-                    tmpl->type = 0x59;
+                case MOJO_KIND_MNEM_DOOR: /* MNDOOR* */
+                    tmpl->type = OBJ_TYPE_MNEM_DOOR;
                     tmpl->update = MnemDoor_Update;
                     tmpl->draw = (void *)Obj_DrawModelF;
                     tmpl->vars.mojo.p[1] = 0;
-                    sfx = SoundEmitter_Create(0x1D, 2, 5000);
+                    sfx = SoundEmitter_Create(SFX2_UNK_29, 2, 5000);
                     tmpl->sound = sfx;
                     sfx->vars.soundEmitter.enabled = 0;
                     break;
-                case 0x47: /* MNGWATR* */
-                    tmpl->type = 0x5A;
+                case MOJO_KIND_MNEM_WATER: /* MNGWATR* */
+                    tmpl->type = OBJ_TYPE_MNEM_WATER;
                     tmpl->update = MnemWater_Update;
                     tmpl->draw = (void *)Obj_DrawModelF;
                     tmpl->vars.mojo.p[1] = 0;
                     tmpl->vars.mojo.p[2] = 0;
                     break;
-                case 0x45:
-                    tmpl->type = 0x3C;
+                case MOJO_KIND_CRITTER:
+                    tmpl->type = OBJ_TYPE_CRITTER;
                     break;
-                case 0x44: /* removed while the cyclops state is set */
+                case MOJO_KIND_UNK_68: /* removed while the cyclops state is set */
                     if (gDialogVars.cyclopsState != 0) {
-                        tmpl->type = 0;
+                        tmpl->type = OBJ_TYPE_NONE;
                     }
                     break;
-                case 0x43: /* removed until the cyclops state is set */
+                case MOJO_KIND_UNK_67: /* removed until the cyclops state is set */
                     if (gDialogVars.cyclopsState == 0) {
-                        tmpl->type = 0;
+                        tmpl->type = OBJ_TYPE_NONE;
                     }
                     break;
-                case 0x42: /* BUTTNOUT, RDLEVRUP */
+                case MOJO_KIND_SWITCH: /* BUTTNOUT, RDLEVRUP */
                     tmpl->update = (void *)SwitchObj_RemovePressed;
                     break;
-                case 0x41: /* sound emitter once the cyclops state is set */
+                case MOJO_KIND_UNK_65: /* sound emitter once the cyclops state is set */
                     if (gDialogVars.cyclopsState == 0) {
-                        tmpl->type = 0;
+                        tmpl->type = OBJ_TYPE_NONE;
                         break;
                     }
                     /* fallthrough */
-                case 0x46: /* SOUND: sound emitter */
+                case MOJO_KIND_SOUND: /* SOUND: sound emitter */
                     tmpl->update = (void *)SoundEmitter_Create;
-                    tmpl->type = 0;
+                    tmpl->type = OBJ_TYPE_NONE;
                     tmpl->collision = 1;
                     break;
                 default:
@@ -459,7 +448,7 @@ void Mojo_SetProperty(Object *tmpl, MojoChunk *chunk) {
             if (value != 0) {
                 tmpl->vars.mojo.p[1] = value;
             }
-            if (tmpl->type == 0x20) {
+            if (tmpl->type == OBJ_TYPE_THROWABLE) {
                 switch (tmpl->vars.throwable.kind) {
                     case 1:
                         tmpl->radius = 200.0f;
@@ -538,80 +527,80 @@ void Mojo_SetProperty(Object *tmpl, MojoChunk *chunk) {
         case 6:
             switch (value) {
                 case 0:
-                    tmpl->vars.mojo.dropItem = 0x53;
+                    tmpl->vars.mojo.dropItem = 83;
                     tmpl->vars.mojo.dropAmount = 5;
                     break;
                 case 1:
-                    tmpl->vars.mojo.dropItem = 0x54;
+                    tmpl->vars.mojo.dropItem = 84;
                     break;
                 case 2:
-                    tmpl->vars.mojo.dropItem = 0x57;
+                    tmpl->vars.mojo.dropItem = 87;
                     break;
                 case 3:
-                    tmpl->vars.mojo.dropItem = 0x55;
+                    tmpl->vars.mojo.dropItem = 85;
                     break;
                 case 4:
-                    tmpl->vars.mojo.dropItem = 0x56;
+                    tmpl->vars.mojo.dropItem = 86;
                     break;
                 case 15:
-                    tmpl->vars.mojo.dropItem = 0x59;
+                    tmpl->vars.mojo.dropItem = 89;
                     break;
                 case 16:
-                    tmpl->vars.mojo.dropItem = 0x5A;
+                    tmpl->vars.mojo.dropItem = 90;
                     break;
                 case 17:
-                    tmpl->vars.mojo.dropItem = 0x5B;
+                    tmpl->vars.mojo.dropItem = 91;
                     break;
                 case 18:
-                    tmpl->vars.mojo.dropItem = 0x5C;
+                    tmpl->vars.mojo.dropItem = 92;
                     break;
                 case 5:
-                    tmpl->vars.mojo.dropItem = 0x58;
-                    tmpl->vars.mojo.dropAmount = 0x12;
+                    tmpl->vars.mojo.dropItem = 88;
+                    tmpl->vars.mojo.dropAmount = 18;
                     break;
                 case 6:
-                    tmpl->vars.mojo.dropItem = 0x58;
-                    tmpl->vars.mojo.dropAmount = 0x13;
+                    tmpl->vars.mojo.dropItem = 88;
+                    tmpl->vars.mojo.dropAmount = 19;
                     break;
                 case 7:
-                    tmpl->vars.mojo.dropItem = 0x58;
-                    tmpl->vars.mojo.dropAmount = 0x14;
+                    tmpl->vars.mojo.dropItem = 88;
+                    tmpl->vars.mojo.dropAmount = 20;
                     break;
                 case 8:
-                    tmpl->vars.mojo.dropItem = 0x58;
-                    tmpl->vars.mojo.dropAmount = 0x15;
+                    tmpl->vars.mojo.dropItem = 88;
+                    tmpl->vars.mojo.dropAmount = 21;
                     break;
                 case 9:
-                    tmpl->vars.mojo.dropItem = 0x58;
-                    tmpl->vars.mojo.dropAmount = 0x16;
+                    tmpl->vars.mojo.dropItem = 88;
+                    tmpl->vars.mojo.dropAmount = 22;
                     break;
                 case 10:
-                    tmpl->vars.mojo.dropItem = 0x58;
-                    tmpl->vars.mojo.dropAmount = 0x17;
+                    tmpl->vars.mojo.dropItem = 88;
+                    tmpl->vars.mojo.dropAmount = 23;
                     break;
                 case 11:
-                    tmpl->vars.mojo.dropItem = 0x58;
-                    tmpl->vars.mojo.dropAmount = 0x18;
+                    tmpl->vars.mojo.dropItem = 88;
+                    tmpl->vars.mojo.dropAmount = 24;
                     break;
                 case 12:
-                    tmpl->vars.mojo.dropItem = 0x58;
-                    tmpl->vars.mojo.dropAmount = 0x19;
+                    tmpl->vars.mojo.dropItem = 88;
+                    tmpl->vars.mojo.dropAmount = 25;
                     break;
                 case 13:
-                    tmpl->vars.mojo.dropItem = 0x58;
-                    tmpl->vars.mojo.dropAmount = 0x1A;
+                    tmpl->vars.mojo.dropItem = 88;
+                    tmpl->vars.mojo.dropAmount = 26;
                     break;
                 case 14:
-                    tmpl->vars.mojo.dropItem = 0x58;
-                    tmpl->vars.mojo.dropAmount = 0x1B;
+                    tmpl->vars.mojo.dropItem = 88;
+                    tmpl->vars.mojo.dropAmount = 27;
                     break;
                 case 19:
-                    tmpl->vars.mojo.dropItem = 0x53;
+                    tmpl->vars.mojo.dropItem = 83;
                     tmpl->vars.mojo.dropAmount = 10;
                     break;
                 case 20:
-                    tmpl->vars.mojo.dropItem = 0x53;
-                    tmpl->vars.mojo.dropAmount = 0x14;
+                    tmpl->vars.mojo.dropItem = 83;
+                    tmpl->vars.mojo.dropAmount = 20;
                     break;
             }
             break;
@@ -650,7 +639,7 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
     s32 r;
     s32 i;
 
-    for (i = 0x34; i >= 0; i--) {
+    for (i = 52; i >= 0; i--) {
         gActorTypeLoaded[i] = 0;
     }
     D_800B5CF8 = 0;
@@ -674,7 +663,7 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                 tmpl.draw = (void *)Obj_DrawModelProp;
                 tmpl.vars.mojo.cullRange = gDefaultDrawRange;
                 tmpl.renderState = RenderState_Pack(0, 1, 0, 3, gFogEnabled, 0, 1, 0);
-                tmpl.type = 0x48;
+                tmpl.type = OBJ_TYPE_SCENERY;
                 tmpl.collision = 1;
                 break;
             case 0x12:
@@ -689,7 +678,7 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                     obj = Obj_CreateModel(slot);
                     Obj_CopyProps(obj, &tmpl);
                     obj->update = obj->draw = Obj_NoOp;
-                } else if (tmpl.type != 0) {
+                } else if (tmpl.type != OBJ_TYPE_NONE) {
                     LevelBounds_AddModel(slot, chunk->u.vec[0], chunk->u.vec[1], chunk->u.vec[2]);
                     tmpl.worldPos[0] = chunk->u.vec[0];
                     tmpl.worldPos[1] = chunk->u.vec[1];
@@ -705,12 +694,12 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                         if (!loadedSlot3F) {
                             loadedSlot3F = TRUE;
                             Model_SetRgba16Repeat(0);
-                            Resource_LoadModel(0x3F, RES(0x813, 0x7F3));
+                            Resource_LoadModel(MSLOT_UNK_63, MODEL_UNK_2067);
                             Model_SetRgba16Repeat(1);
-                            Resource_LoadSka(12, RES(0x812, 0x7F2), 0);
-                            Resource_LoadSka(13, RES(0x80F, 0x7EF), 0);
-                            Resource_LoadSka(14, RES(0x810, 0x7F0), 0);
-                            Resource_LoadSka(15, RES(0x811, 0x7F1), 0);
+                            Resource_LoadSka(ANIM_UNK_12, SKA_UNK_2066, 0);
+                            Resource_LoadSka(ANIM_UNK_13, SKA_UNK_2063, 0);
+                            Resource_LoadSka(ANIM_UNK_14, SKA_UNK_2064, 0);
+                            Resource_LoadSka(ANIM_UNK_15, SKA_UNK_2065, 0);
                         }
                     }
                 }
@@ -730,23 +719,23 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                 if (tmpl.update == MovingTrap_Update) {
                     obj->vars.actor.sector = -1;
                     Obj_UpdateSector(obj, obj->worldPos[0], obj->worldPos[2]);
-                    sfx = SoundEmitter_Create(0x1D, 2, 2000);
+                    sfx = SoundEmitter_Create(SFX2_UNK_29, 2, 2000);
                     obj->sound = sfx;
                     sfx->vars.soundEmitter.enabled = 0;
                 }
                 if (tmpl.update == (void *)SwitchObj_RemovePressed) {
                     obj->update = Obj_NoOp;
                     gSwitchObjects[gSwitchObjectCount++] = obj;
-                    Resource_LoadModelMode0(0x66, RES(0x6CE, 0x6AF), 0, 0);
-                    Resource_LoadModelMode0(0x67, RES(0x1E0, 0x1E2), 0, 0);
+                    Resource_LoadModelMode0(MSLOT_SWITCH_PRESSED0, MODEL_UNK_1742, 0, 0);
+                    Resource_LoadModelMode0(MSLOT_SWITCH_PRESSED1, MODEL_UNK_480, 0, 0);
                 }
                 if (flags & 2) {
                     obj->vars.prop.floorKind = -999;
                 }
                 if (sMojoStoreNextObject != 0) {
                     sMojoStoreNextObject = 0;
-                    if (gCurrentArea == 0xB) {
-                        gMojoObjectSlot = SLOT(D_801517D8) + obj->vars.mojo.p[3];
+                    if (gCurrentArea == AREA_SEAPATH) {
+                        gMojoObjectSlot = SLOT(gSeapathObjects) + obj->vars.mojo.p[3];
                     }
                     *gMojoObjectSlot = obj;
                 }
@@ -759,7 +748,7 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                 tmpl.draw = (void *)Obj_DrawModelProp;
                 tmpl.vars.mojo.cullRange = gDefaultDrawRange;
                 tmpl.renderState = RenderState_Pack(0, 1, 0, 3, gFogEnabled, 0, 1, 0);
-                tmpl.type = 3;
+                tmpl.type = OBJ_TYPE_UNK_3;
                 tmpl.collision = 1;
                 break;
             case 0x24:
@@ -768,7 +757,7 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                 tmpl.worldPos[1] = chunk->u.vec[1];
                 tmpl.worldPos[2] = chunk->u.vec[2];
                 tmpl.floorY = chunk->u.vec[1];
-                if (tmpl.type == 0x4B) {
+                if (tmpl.type == OBJ_TYPE_WARP_IN) {
                     obj = Obj_CreateGeneric();
                     gWarpInPoints[gWarpInCount++] = obj;
                     if (gWarpInCount > 20) {
@@ -777,39 +766,39 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                     obj->worldPos[0] = chunk->u.vec[0];
                     obj->worldPos[1] = chunk->u.vec[1];
                     obj->worldPos[2] = chunk->u.vec[2];
-                } else if (tmpl.type == 0x4C) {
+                } else if (tmpl.type == OBJ_TYPE_WARP) {
                     obj = Obj_CreateGeneric();
                     obj->worldPos[0] = chunk->u.vec[0];
                     obj->worldPos[1] = chunk->u.vec[1];
                     obj->worldPos[2] = chunk->u.vec[2];
-                    if (tmpl.vars.mojo.p[9] == 0x63) {
+                    if (tmpl.vars.mojo.p[9] == 99) {
                         gOlympusBlockWarp = obj;
-                    } else if (tmpl.vars.mojo.p[9] == 0x62) {
+                    } else if (tmpl.vars.mojo.p[9] == 98) {
                         gGosWarp = obj;
-                    } else if (tmpl.vars.mojo.p[9] == 0x61) {
+                    } else if (tmpl.vars.mojo.p[9] == 97) {
                         gOlympusPedWarp0 = obj;
-                    } else if (tmpl.vars.mojo.p[9] == 0x60) {
+                    } else if (tmpl.vars.mojo.p[9] == 96) {
                         gOlympusPedWarp1 = obj;
-                    } else if (tmpl.vars.mojo.p[9] == 0x5F) {
+                    } else if (tmpl.vars.mojo.p[9] == 95) {
                         gOlympusPedWarp2 = obj;
-                    } else if (tmpl.vars.mojo.p[9] == 0x5E) {
+                    } else if (tmpl.vars.mojo.p[9] == 94) {
                         gOlympusPedWarp3 = obj;
-                    } else if (tmpl.vars.mojo.p[9] == 0x5D) {
+                    } else if (tmpl.vars.mojo.p[9] == 93) {
                         gOlympusKeyWarp = obj;
-                    } else if (tmpl.vars.mojo.p[9] == 0x5C) {
+                    } else if (tmpl.vars.mojo.p[9] == 92) {
                         gOlympusBraxWarp = obj;
                     } else if (tmpl.vars.mojo.p[2] != 0) {
                         WarpFx_Create(obj->worldPos);
                     }
-                } else if (tmpl.type == 0x3C) {
+                } else if (tmpl.type == OBJ_TYPE_CRITTER) {
                     obj = Critter_Create(chunk->u.vec[0], chunk->u.vec[1], chunk->u.vec[2]);
                 } else if (sMojoChestModelSlot >= 0) {
                     obj = ModelActor_Create(sMojoChestModelSlot, 0, 0, 0);
                     sMojoChestModelSlot = -1;
-                } else if (tmpl.type != 0) {
+                } else if (tmpl.type != OBJ_TYPE_NONE) {
                     obj = Obj_CreateModel(slot);
                 }
-                if (tmpl.type != 0) {
+                if (tmpl.type != OBJ_TYPE_NONE) {
                     Obj_CopyProps(obj, &tmpl);
                 }
                 if (tmpl.update == (void *)Fire_Create) {
@@ -854,20 +843,20 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                 if (tmpl.update == MovingTrap_Update) {
                     obj->vars.actor.sector = -1;
                     Obj_UpdateSector(obj, obj->worldPos[0], obj->worldPos[2]);
-                    sfx = SoundEmitter_Create(0x1D, 2, 2000);
+                    sfx = SoundEmitter_Create(SFX2_UNK_29, 2, 2000);
                     obj->sound = sfx;
                     sfx->vars.soundEmitter.enabled = 0;
                 }
                 if (tmpl.update == (void *)SwitchObj_RemovePressed) {
                     obj->update = Obj_NoOp;
                     gSwitchObjects[gSwitchObjectCount++] = obj;
-                    Resource_LoadModelMode0(0x66, RES(0x6CE, 0x6AF), 0, 0);
-                    Resource_LoadModelMode0(0x67, RES(0x1E0, 0x1E2), 0, 0);
+                    Resource_LoadModelMode0(MSLOT_SWITCH_PRESSED0, MODEL_UNK_1742, 0, 0);
+                    Resource_LoadModelMode0(MSLOT_SWITCH_PRESSED1, MODEL_UNK_480, 0, 0);
                 }
-                if (tmpl.type == 0x1E) {
-                    if (obj->vars.dummy.group == 0x5E) {
+                if (tmpl.type == OBJ_TYPE_DUMMY) {
+                    if (obj->vars.dummy.group == MOJO_KIND_DUMMY_RUN) {
                         gDummyRunCount++;
-                    } else if (obj->vars.dummy.group == 0x5F) {
+                    } else if (obj->vars.dummy.group == MOJO_KIND_DUMMY_THROW) {
                         gDummyThrowCount++;
                         DazeFx_Spawn(obj);
                     }
@@ -880,35 +869,35 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                     if (!loadedSlot3F) {
                         loadedSlot3F = TRUE;
                         Model_SetRgba16Repeat(0);
-                        Resource_LoadModel(0x3F, RES(0x813, 0x7F3));
+                        Resource_LoadModel(MSLOT_UNK_63, MODEL_UNK_2067);
                         Model_SetRgba16Repeat(1);
-                        Resource_LoadSka(12, RES(0x812, 0x7F2), 0);
-                        Resource_LoadSka(13, RES(0x80F, 0x7EF), 0);
-                        Resource_LoadSka(14, RES(0x810, 0x7F0), 0);
-                        Resource_LoadSka(15, RES(0x811, 0x7F1), 0);
+                        Resource_LoadSka(ANIM_UNK_12, SKA_UNK_2066, 0);
+                        Resource_LoadSka(ANIM_UNK_13, SKA_UNK_2063, 0);
+                        Resource_LoadSka(ANIM_UNK_14, SKA_UNK_2064, 0);
+                        Resource_LoadSka(ANIM_UNK_15, SKA_UNK_2065, 0);
                     }
-                } else if (tmpl.type == 0x40) {
+                } else if (tmpl.type == OBJ_TYPE_BREAKABLE) {
                     obj->health = obj->maxHealth = obj->vars.breakable.health;
                     if (obj->vars.breakable.debrisKind == 1) {
                         if (!loadedSlot3C) {
                             loadedSlot3C = TRUE;
                             Model_SetRgba16Repeat(0);
-                            Resource_LoadModel(0x3C, RES(0x6EA, 0x6CB));
+                            Resource_LoadModel(MSLOT_UNK_60, MODEL_UNK_1770);
                             Model_SetRgba16Repeat(1);
-                            Resource_LoadSka(9, RES(0x6EB, 0x6CC), 0);
+                            Resource_LoadSka(ANIM_UNK_9, SKA_UNK_1771, 0);
                         }
                     } else if (obj->vars.breakable.debrisKind == 2 && !loadedSlot3D) {
                         loadedSlot3D = TRUE;
                         Model_SetRgba16Repeat(0);
-                        Resource_LoadModel(0x3D, RES(0x6EC, 0x6CD));
+                        Resource_LoadModel(MSLOT_UNK_61, MODEL_UNK_1772);
                         Model_SetRgba16Repeat(1);
-                        Resource_LoadSka(10, RES(0x6ED, 0x6CE), 0);
+                        Resource_LoadSka(ANIM_UNK_10, SKA_UNK_1773, 0);
                     }
                 }
-                if (tmpl.type == 0x39) {
+                if (tmpl.type == OBJ_TYPE_CHEST) {
                     Trigger_Add(obj, 7, 1, obj->vars.chest.range + 100, 0, gChestDialogNames[obj->vars.chest.number], NULL);
                 }
-                if (tmpl.type == 0x3F) {
+                if (tmpl.type == OBJ_TYPE_GENOBJ_CAMERA) {
                     if (gGenObjCameraCount >= 10) {
                         fatal_error("Too many GENOBJ cameras:%d\n", gGenObjCameraCount + 1);
                     }
@@ -921,12 +910,12 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                 if (sMojoStoreNextObject != 0) {
                     /* named objects of the story scripts, by area and parameter 1 */
                     switch (gCurrentArea) {
-                        case 5:
+                        case AREA_CHASM:
                             if (obj->vars.mojo.p[1] == 1) {
-                                gMojoObjectSlot = SLOT(D_80151E58);
+                                gMojoObjectSlot = SLOT(gChasmEndObject);
                             }
                             break;
-                        case 2:
+                        case AREA_TRAYCUS:
                             switch (obj->vars.mojo.p[1]) {
                                 case 0: gMojoObjectSlot = SLOT(gTraycusGate0); break;
                                 case 1: gMojoObjectSlot = SLOT(gTraycusGate1); break;
@@ -935,13 +924,13 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                                 case 4: gMojoObjectSlot = SLOT(gTraycusWheel); break;
                             }
                             break;
-                        case 0x1A:
+                        case AREA_ROOM3:
                             switch (obj->vars.mojo.p[1]) {
                                 case 5: gMojoObjectSlot = SLOT(gMill1); break;
                                 case 6: gMojoObjectSlot = SLOT(gMill2); break;
                             }
                             break;
-                        case 1:
+                        case AREA_FOREST:
                             switch (obj->vars.mojo.p[1]) {
                                 case 0: gMojoObjectSlot = SLOT(gForestKeyhole); break;
                                 case 1: gMojoObjectSlot = SLOT(gForestDoor1L); break;
@@ -955,7 +944,7 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                                 case 9: gMojoObjectSlot = SLOT(gForestDoor2ROpen); break;
                             }
                             break;
-                        case 0x17:
+                        case AREA_ASTRLAIR:
                             switch (obj->vars.mojo.p[1]) {
                                 case 0: gMojoObjectSlot = SLOT(gAstrGong0); break;
                                 case 1: gMojoObjectSlot = SLOT(gAstrGong1); break;
@@ -964,7 +953,7 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                                 case 4: gMojoObjectSlot = SLOT(gAstrFire); break;
                             }
                             break;
-                        case 0x36:
+                        case AREA_GRYPLAIR:
                             switch (obj->vars.mojo.p[1]) {
                                 case 0: gMojoObjectSlot = SLOT(gGrypStatue0); break;
                                 case 1: gMojoObjectSlot = SLOT(gGrypStatue1); break;
@@ -983,7 +972,7 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                                 case 14: gMojoObjectSlot = SLOT(gGrypHurt4); break;
                             }
                             break;
-                        case 0x12:
+                        case AREA_OLYMPUS:
                             switch (obj->vars.mojo.p[1]) {
                                 case 1: gMojoObjectSlot = SLOT(gOlympusBlock1); break;
                                 case 2: gMojoObjectSlot = SLOT(gOlympusBlock2); break;
@@ -999,7 +988,7 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                                 case 13: gMojoObjectSlot = SLOT(gOlympusWarp1); break;
                             }
                             break;
-                        case 0x32:
+                        case AREA_GOS:
                             switch (obj->vars.mojo.p[1]) {
                                 case 0: gMojoObjectSlot = SLOT(gGosPedestal0); break;
                                 case 1: gMojoObjectSlot = SLOT(gGosPedestal1); break;
@@ -1009,11 +998,11 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                                 case 5: gMojoObjectSlot = SLOT(gGosPedestal5); break;
                             }
                             break;
-                        case 0x2D:
+                        case AREA_ARESLAIR:
                             gMojoObjectSlot = SLOT(gAresLairObjects) + slotIndex++;
                             break;
-                        case 0xB:
-                            gMojoObjectSlot = SLOT(D_801517D8) + obj->vars.mojo.p[3];
+                        case AREA_SEAPATH:
+                            gMojoObjectSlot = SLOT(gSeapathObjects) + obj->vars.mojo.p[3];
                             break;
                     }
                     *gMojoObjectSlot = obj;
@@ -1022,7 +1011,7 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
             case 0x01:
                 /* new object: reset the template */
                 Obj_CopyProps(&tmpl, NULL);
-                tmpl.type = inObjects ? 3 : 0x48;
+                tmpl.type = inObjects ? OBJ_TYPE_UNK_3 : OBJ_TYPE_SCENERY;
                 Mojo_SetDrawClass(&tmpl, 0);
                 obj = NULL;
                 sMojoStoreNextObject = 0;
@@ -1057,29 +1046,29 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                     tmpl.collision = 0;
                 }
                 if (chunk->u.object.name[2] == '_') {
-                    tmpl.unk_D8 = 0x3D;
+                    tmpl.unk_D8 = SFX0_UNK_61;
                 }
                 if (chunk->u.object.name[2] == '{') {
-                    tmpl.unk_D8 = 0x41;
+                    tmpl.unk_D8 = SFX0_UNK_65;
                 }
                 if (chunk->u.object.name[2] == '}') {
-                    tmpl.unk_D8 = 0x47;
+                    tmpl.unk_D8 = SFX0_UNK_71;
                 }
                 if (chunk->u.object.name[2] == '[') {
-                    tmpl.unk_D8 = 0x8B;
+                    tmpl.unk_D8 = SFX0_UNK_139;
                 }
                 if (chunk->u.object.name[2] == ']') {
-                    tmpl.unk_D8 = 0x4B;
+                    tmpl.unk_D8 = SFX0_UNK_75;
                 }
                 if (chunk->u.object.name[0] == '%') {
                     flags = 1;
-                    slot = ModelSlot_LoadWithGeom(0x86 + nextSlot++, chunk->u.object.resId, 0, 0, sMojoModelMode, tmpl.collision);
+                    slot = ModelSlot_LoadWithGeom(MSLOT_LEVEL_MODELS + nextSlot++, chunk->u.object.resId, 0, 0, sMojoModelMode, tmpl.collision);
                 } else if (chunk->u.object.name[0] == '~') {
                     flags = 9;
-                    slot = ModelSlot_LoadWithGeom(0x86 + nextSlot++, chunk->u.object.resId, 0, 0, sMojoModelMode, tmpl.collision);
+                    slot = ModelSlot_LoadWithGeom(MSLOT_LEVEL_MODELS + nextSlot++, chunk->u.object.resId, 0, 0, sMojoModelMode, tmpl.collision);
                 } else if (chunk->u.object.name[0] == '$') {
                     flags = 2;
-                    slot = ModelSlot_LoadWithGeom(0x86 + nextSlot++, chunk->u.object.resId, 0, 0, sMojoModelMode, tmpl.collision);
+                    slot = ModelSlot_LoadWithGeom(MSLOT_LEVEL_MODELS + nextSlot++, chunk->u.object.resId, 0, 0, sMojoModelMode, tmpl.collision);
                 } else if (chunk->u.object.name[0] == '#') {
                     flags = 4;
                     Sector_Load(gSectorMax, chunk->u.object.resId, 0);
@@ -1096,7 +1085,7 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                     flags = 4;
                     Sector_Load(gSectorMax, chunk->u.object.resId, 4);
                 } else if (sMojoChestModelSlot == -1) {
-                    slot = ModelSlot_LoadWithGeom(0x86 + nextSlot++, chunk->u.object.resId, 0, 0, sMojoModelMode, tmpl.collision);
+                    slot = ModelSlot_LoadWithGeom(MSLOT_LEVEL_MODELS + nextSlot++, chunk->u.object.resId, 0, 0, sMojoModelMode, tmpl.collision);
                 }
                 break;
             case 0x51:
@@ -1115,7 +1104,7 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                 }
                 break;
             case 0x52:
-                obj = Obj_CreateModel(0x4D);
+                obj = Obj_CreateModel(MSLOT_CUBE);
                 obj->update = AreaExit_Update;
                 obj->vars.soundEmitter.range = chunk->u.value;
                 break;
@@ -1132,9 +1121,9 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                     Actor_SetParams(actor, &tmpl, actorType);
                     actor->vars.actor.sector = -1;
                     Obj_UpdateSector(actor, chunk->u.vec[0], chunk->u.vec[2]);
-                    D_800BDD58 = 0;
+                    gSpawnAsDialogTarget = 0;
                     obj = actor;
-                    if (gCurrentArea == 0xC && actor->vars.actor.variant == 1) {
+                    if (gCurrentArea == AREA_PORTICUS && actor->vars.actor.variant == 1) {
                         actor->shadowSize = 0.0f;
                     } else {
                         gShadowObjects[gShadowCount++] = actor;
@@ -1154,8 +1143,8 @@ INCLUDE_ASM("src/game/world/mojo", Mojo_LoadLevel);
 
 /* Loads the models and animations of an actor type once per level (chunk 0x31). Each type has
  * a model slot and a range of animation slots; some animation sets are shared between types.
- * Types without a comment are created by Warrior_Create (2, 7, 0xF, 0x13, 0x1C-0x1E, 0x20-0x22,
- * 0x27, 0x2A-0x2D, 0x32-0x34) or Wolf_Create (3, 0x11, 0x2E); see actor_spawn. */
+ * Types without a comment are created by Warrior_Create (2, 7, 15, 19, 28-30, 32-34, 39, 42-45,
+ * 50-52) or Wolf_Create (3, 17, 46); see actor_spawn. */
 void actor_type_load(s32 type) {
     s32 needsExtra = FALSE;
 
@@ -1164,450 +1153,450 @@ void actor_type_load(s32 type) {
     }
     gActorTypeLoaded[type] = 1;
     switch (type) {
-        case 0x00:
-        case 0x2F:
-        case 0x30: /* Minotaur */
+        case ACTOR_UNK_0:
+        case ACTOR_UNK_47:
+        case ACTOR_UNK_48: /* Minotaur */
             Model_SetRgba16Repeat(0);
             switch (type) {
-                case 0x00:
-                    Resource_LoadModel(10, RES(0x610, 0x5F1));
+                case ACTOR_UNK_0:
+                    Resource_LoadModel(MSLOT_MINOTAUR_1, MODEL_UNK_1552);
                     break;
-                case 0x2F:
-                    Resource_LoadModel(11, RES(0x611, 0x5F2));
+                case ACTOR_UNK_47:
+                    Resource_LoadModel(MSLOT_MINOTAUR_2, MODEL_UNK_1553);
                     break;
-                case 0x30:
-                    Resource_LoadModel(12, RES(0x612, 0x5F3));
+                case ACTOR_UNK_48:
+                    Resource_LoadModel(MSLOT_MINOTAUR_3, MODEL_UNK_1554);
                     break;
             }
             Model_SetRgba16Repeat(1);
-            Resource_LoadSka(0x94, RES(0x64C, 0x62D), 0);
-            Resource_LoadSka(0x95, RES(0x644, 0x625), 0);
-            Resource_LoadSka(0x96, RES(0x5E8, 0x5C9), 0);
-            Resource_LoadSka(0x97, RES(0x642, 0x623), 0);
-            Resource_LoadSka(0x98, RES(0x5E7, 0x5C8), 0);
-            Resource_LoadSka(0x99, RES(0x5F6, 0x5D7), 0);
-            Resource_LoadSka(0x9A, RES(0x647, 0x628), 0);
-            Resource_LoadSka(0x9B, RES(0x607, 0x5E8), 0);
-            Resource_LoadSka(0x9C, RES(0x608, 0x5E9), 0);
-            Resource_LoadSka(0x9D, RES(0x609, 0x5EA), 0);
-            Resource_LoadSka(0x9E, RES(0x645, 0x626), 0);
-            Resource_LoadSka(0x9F, RES(0x646, 0x627), 0);
-            Resource_LoadSka(0xA0, RES(0x60A, 0x5EB), 0);
-            Resource_LoadSka(0xA1, RES(0x5F5, 0x5D6), 0);
-            Resource_LoadSka(0xA2, RES(0x5F3, 0x5D4), 0);
-            Resource_LoadSka(0xA3, RES(0x643, 0x624), 0);
-            Resource_LoadSka(0xA4, RES(0x5F4, 0x5D5), 0);
+            Resource_LoadSka(ANIM_MINOTAUR_WALK, SKA_UNK_1612, 0);
+            Resource_LoadSka(ANIM_MINOTAUR_STAND, SKA_UNK_1604, 0);
+            Resource_LoadSka(ANIM_MINOTAUR_SWING, SKA_UNK_1512, 0);
+            Resource_LoadSka(ANIM_MINOTAUR_RUN, SKA_UNK_1602, 0);
+            Resource_LoadSka(ANIM_MINOTAUR_LUNGE, SKA_UNK_1511, 0);
+            Resource_LoadSka(ANIM_MINOTAUR_DEATH, SKA_UNK_1526, 0);
+            Resource_LoadSka(ANIM_MINOTAUR_VICTORY, SKA_UNK_1607, 0);
+            Resource_LoadSka(ANIM_UNK_155, SKA_UNK_1543, 0);
+            Resource_LoadSka(ANIM_MINOTAUR_HURT1, SKA_UNK_1544, 0);
+            Resource_LoadSka(ANIM_MINOTAUR_HURT2, SKA_UNK_1545, 0);
+            Resource_LoadSka(ANIM_MINOTAUR_KNOCKED_DOWN, SKA_UNK_1605, 0);
+            Resource_LoadSka(ANIM_UNK_159, SKA_UNK_1606, 0);
+            Resource_LoadSka(ANIM_UNK_160, SKA_UNK_1546, 0);
+            Resource_LoadSka(ANIM_MINOTAUR_RUSH, SKA_UNK_1525, 0);
+            Resource_LoadSka(ANIM_MINOTAUR_BLOCK_END, SKA_UNK_1523, 0);
+            Resource_LoadSka(ANIM_UNK_163, SKA_UNK_1603, 0);
+            Resource_LoadSka(ANIM_MINOTAUR_BLOCK, SKA_UNK_1524, 0);
             break;
-        case 0x01: /* Cyclops */
+        case ACTOR_CYCLOPS:
             Model_SetRgba16Repeat(0);
-            Resource_LoadModel(13, RES(0x228, 0x229));
+            Resource_LoadModel(MSLOT_CYCLOPS, MODEL_UNK_552);
             Model_SetRgba16Repeat(1);
-            Resource_LoadSka(0xA5, RES(0x227, 0x228), 0);
-            Resource_LoadSka(0xA6, RES(0x220, 0x221), 0);
-            Resource_LoadSka(0xA7, RES(0x1F2, 0x1F4), 0);
-            Resource_LoadSka(0xA8, RES(0x21C, 0x21D), 0);
-            Resource_LoadSka(0xA9, RES(0x1F9, 0x1FB), 0);
-            Resource_LoadSka(0xAA, RES(0x225, 0x226), 0);
-            Resource_LoadSka(0xAB, RES(0x1FB, 0x1FD), 0);
-            Resource_LoadSka(0xAC, RES(0x222, 0x223), 0);
-            Resource_LoadSka(0xAD, RES(0x20B, 0x20D), 0);
-            Resource_LoadSka(0xAE, RES(0x1FA, 0x1FC), 0);
-            Resource_LoadSka(0xAF, RES(0x1FC, 0x1FE), 0);
-            Resource_LoadSka(0xB0, RES(0x223, 0x224), 0);
-            Resource_LoadSka(0xB1, RES(0x21E, 0x21F), 0);
-            Resource_LoadSka(0xB2, RES(0x226, 0x227), 0);
-            Resource_LoadSka(0xB3, RES(0x1FD, 0x1FF), 0);
-            Resource_LoadSka(0xB4, RES(0x21F, 0x220), 0);
-            Resource_LoadSka(0xB5, RES(0x21D, 0x21E), 0);
-            Resource_LoadSka(0xB6, RES(0x1FE, 0x200), 0);
-            Resource_LoadSka(0xB7, RES(0x20C, 0x20E), 0);
-            Resource_LoadSka(0xB8, RES(0x1F8, 0x1FA), 0);
-            Resource_LoadModelMode0(0x6C, RES(0x31C, 0x2FC), 0, 0);
-            gCyclopsShockwaveImage = Resource_Load(RES(0x31D, 0x2FD));
+            Resource_LoadSka(ANIM_CYCLOPS_WALK, SKA_UNK_551, 0);
+            Resource_LoadSka(ANIM_CYCLOPS_STAND, SKA_UNK_544, 0);
+            Resource_LoadSka(ANIM_CYCLOPS_ATTACK1, SKA_UNK_498, 0);
+            Resource_LoadSka(ANIM_CYCLOPS_RUN, SKA_UNK_540, 0);
+            Resource_LoadSka(ANIM_CYCLOPS_DEATH, SKA_UNK_505, 0);
+            Resource_LoadSka(ANIM_CYCLOPS_VICTORY, SKA_UNK_549, 0);
+            Resource_LoadSka(ANIM_CYCLOPS_HURT, SKA_UNK_507, 0);
+            Resource_LoadSka(ANIM_CYCLOPS_KNOCKED_BACK, SKA_UNK_546, 0);
+            Resource_LoadSka(ANIM_CYCLOPS_TURN, SKA_UNK_523, 0);
+            Resource_LoadSka(ANIM_CYCLOPS_FALL, SKA_UNK_506, 0);
+            Resource_LoadSka(ANIM_CYCLOPS_WAKE_UP2, SKA_UNK_508, 0);
+            Resource_LoadSka(ANIM_UNK_176, SKA_UNK_547, 0);
+            Resource_LoadSka(ANIM_CYCLOPS_ASLEEP, SKA_UNK_542, 0);
+            Resource_LoadSka(ANIM_CYCLOPS_WAKE_UP1, SKA_UNK_550, 0);
+            Resource_LoadSka(ANIM_CYCLOPS_GET_UP, SKA_UNK_509, 0);
+            Resource_LoadSka(ANIM_UNK_180, SKA_UNK_543, 0);
+            Resource_LoadSka(ANIM_UNK_181, SKA_UNK_541, 0);
+            Resource_LoadSka(ANIM_UNK_182, SKA_UNK_510, 0);
+            Resource_LoadSka(ANIM_CYCLOPS_ATTACK2, SKA_UNK_524, 0);
+            Resource_LoadSka(ANIM_CYCLOPS_BLOCK, SKA_UNK_504, 0);
+            Resource_LoadModelMode0(MSLOT_UNK_108, MODEL_UNK_796, 0, 0);
+            gCyclopsShockwaveImage = Resource_Load(IMAGE_UNK_797);
             break;
-        case 0x02:
-        case 0x07:
-        case 0x0F:
-        case 0x20:
-        case 0x21:
-        case 0x22:
-        case 0x27:
-        case 0x32:
+        case ACTOR_UNK_2:
+        case ACTOR_UNK_7:
+        case ACTOR_UNK_15:
+        case ACTOR_UNK_32:
+        case ACTOR_UNK_33:
+        case ACTOR_UNK_34:
+        case ACTOR_UNK_39:
+        case ACTOR_UNK_50:
             needsExtra = TRUE;
             /* fallthrough */
-        case 0x1C:
-        case 0x1D:
-        case 0x1E:
-        case 0x2A:
+        case ACTOR_UNK_28:
+        case ACTOR_UNK_29:
+        case ACTOR_UNK_30:
+        case ACTOR_UNK_42:
             Model_SetRgba16Repeat(0);
             switch (type) {
-                case 0x02:
-                    Resource_LoadModel(14, RES(0x42F, 0x411));
+                case ACTOR_UNK_2:
+                    Resource_LoadModel(MSLOT_UNK_14, MODEL_UNK_1071);
                     break;
-                case 0x20:
-                    Resource_LoadModel(15, RES(0x430, 0x412));
+                case ACTOR_UNK_32:
+                    Resource_LoadModel(MSLOT_UNK_15, MODEL_UNK_1072);
                     break;
-                case 0x21:
-                    Resource_LoadModel(16, RES(0x431, 0x413));
+                case ACTOR_UNK_33:
+                    Resource_LoadModel(MSLOT_UNK_16, MODEL_UNK_1073);
                     break;
-                case 0x22:
-                    Resource_LoadModel(17, RES(0x432, 0x414));
+                case ACTOR_UNK_34:
+                    Resource_LoadModel(MSLOT_UNK_17, MODEL_UNK_1074);
                     break;
-                case 0x32:
-                    Resource_LoadModel(18, RES(0x433, 0x415));
+                case ACTOR_UNK_50:
+                    Resource_LoadModel(MSLOT_UNK_18, MODEL_UNK_1075);
                     break;
-                case 0x07:
-                    Resource_LoadModel(20, RES(0x7C3, 0x7A3));
+                case ACTOR_UNK_7:
+                    Resource_LoadModel(MSLOT_UNK_20, MODEL_UNK_1987);
                     break;
-                case 0x0F:
-                    Resource_LoadModel(21, RES(0x7AB, 0x78B));
+                case ACTOR_UNK_15:
+                    Resource_LoadModel(MSLOT_UNK_21, MODEL_UNK_1963);
                     break;
-                case 0x1C:
-                    Resource_LoadModel(29, RES(0x648, 0x629));
+                case ACTOR_UNK_28:
+                    Resource_LoadModel(MSLOT_UNK_29, MODEL_UNK_1608);
                     break;
-                case 0x1D:
-                    Resource_LoadModel(30, RES(0x649, 0x62A));
+                case ACTOR_UNK_29:
+                    Resource_LoadModel(MSLOT_UNK_30, MODEL_UNK_1609);
                     break;
-                case 0x1E:
-                    Resource_LoadModel(31, RES(0x64A, 0x62B));
+                case ACTOR_UNK_30:
+                    Resource_LoadModel(MSLOT_UNK_31, MODEL_UNK_1610);
                     break;
-                case 0x2A:
-                    Resource_LoadModel(32, RES(0x64B, 0x62C));
+                case ACTOR_UNK_42:
+                    Resource_LoadModel(MSLOT_UNK_32, MODEL_UNK_1611);
                     break;
-                case 0x27:
-                    Resource_LoadModel(22, RES(0x199, 0x19B));
+                case ACTOR_UNK_39:
+                    Resource_LoadModel(MSLOT_ARES, MODEL_UNK_409);
                     break;
             }
             Model_SetRgba16Repeat(1);
-            if (type >= 0x1C && type < 0x2B && D_800BD2EC == 0) {
-                Resource_LoadSka(0xDD, RES(0x456, 0x438), 0);
-                Resource_LoadSka(0xDE, RES(0x459, 0x43B), 0);
-                Resource_LoadSka(0xDF, RES(0x45B, 0x43D), 0);
-                Resource_LoadSka(0xE0, RES(0x45A, 0x43C), 0);
+            if (type >= 28 && type < 43 && D_800BD2EC == 0) {
+                Resource_LoadSka(ANIM_UNK_221, SKA_UNK_1110, 0);
+                Resource_LoadSka(ANIM_UNK_222, SKA_UNK_1113, 0);
+                Resource_LoadSka(ANIM_UNK_223, SKA_UNK_1115, 0);
+                Resource_LoadSka(ANIM_UNK_224, SKA_UNK_1114, 0);
                 D_800BD2EC = 1;
             }
-            if (D_800BCCAC == 0) {
-                Resource_LoadSka(0xB9, RES(0x45F, 0x441), 0);
-                Resource_LoadSka(0xBF, RES(0x455, 0x437), 0);
-                D_800BCCAC = 1;
+            if (gWarriorBaseAnimsLoaded == 0) {
+                Resource_LoadSka(ANIM_WARRIOR_WALK, SKA_UNK_1119, 0);
+                Resource_LoadSka(ANIM_WARRIOR_STAND, SKA_UNK_1109, 0);
+                gWarriorBaseAnimsLoaded = 1;
             }
             if (needsExtra && gWarriorAnimSet1Loaded == 0) {
                 Warrior_LoadAnimSet1();
             }
             break;
-        case 0x08: /* Thief */
+        case ACTOR_THIEF:
             Model_SetRgba16Repeat(0);
-            Resource_LoadModel(19, RES(0x1A8, 0x1AA));
+            Resource_LoadModel(MSLOT_THIEF, MODEL_UNK_424);
             Model_SetRgba16Repeat(1);
-            Resource_LoadSka(0x104, RES(0x1E5, 0x1E7), 0);
-            Resource_LoadSka(0x105, RES(0x1BE, 0x1C0), 0);
-            Resource_LoadSka(0x106, RES(0x1AD, 0x1AF), 0);
-            Resource_LoadSka(0x107, RES(0x1D6, 0x1D8), 0);
-            Resource_LoadSka(0x108, RES(0x1AC, 0x1AE), 0);
-            Resource_LoadSka(0x109, RES(0x1E4, 0x1E6), 0);
-            Resource_LoadSka(0x10A, RES(0x1B5, 0x1B7), 0);
-            Resource_LoadSka(0x10B, RES(0x1BA, 0x1BC), 0);
-            Resource_LoadSka(0x10C, RES(0x1AE, 0x1B0), 0);
-            Resource_LoadSka(0x10D, RES(0x1DB, 0x1DD), 0);
-            Resource_LoadSka(0x10E, RES(0x1B3, 0x1B5), 0);
-            Resource_LoadSka(0x10F, RES(0x1B4, 0x1B6), 0);
-            Resource_LoadSka(0x110, RES(0x1BB, 0x1BD), 0);
-            Resource_LoadSka(0x111, RES(0x1BC, 0x1BE), 0);
-            Resource_LoadSka(0x112, RES(0x1CF, 0x1D1), 0);
-            Resource_LoadSka(0x113, RES(0x1D7, 0x1D9), 0);
-            Resource_LoadSka(0x114, RES(0x1DA, 0x1DC), 0);
-            Resource_LoadSka(0x115, RES(0x1BD, 0x1BF), 0);
-            Resource_LoadSka(0x116, RES(0x1C5, 0x1C7), 0);
+            Resource_LoadSka(ANIM_THIEF_WALK, SKA_UNK_485, 0);
+            Resource_LoadSka(ANIM_THIEF_STAND, SKA_UNK_446, 0);
+            Resource_LoadSka(ANIM_THIEF_ATTACK, SKA_UNK_429, 0);
+            Resource_LoadSka(ANIM_THIEF_RUN, SKA_UNK_470, 0);
+            Resource_LoadSka(ANIM_THIEF_LUNGE, SKA_UNK_428, 0);
+            Resource_LoadSka(ANIM_THIEF_VICTORY, SKA_UNK_484, 0);
+            Resource_LoadSka(ANIM_THIEF_KNOCKED_BACK, SKA_UNK_437, 0);
+            Resource_LoadSka(ANIM_THIEF_HURT, SKA_UNK_442, 0);
+            Resource_LoadSka(ANIM_THIEF_DAZED, SKA_UNK_430, 0);
+            Resource_LoadSka(ANIM_THIEF_KNOCKED_FORWARD, SKA_UNK_475, 0);
+            Resource_LoadSka(ANIM_THIEF_FALL1, SKA_UNK_435, 0);
+            Resource_LoadSka(ANIM_THIEF_FALL2, SKA_UNK_436, 0);
+            Resource_LoadSka(ANIM_THIEF_GET_UP1, SKA_UNK_443, 0);
+            Resource_LoadSka(ANIM_THIEF_GET_UP2, SKA_UNK_444, 0);
+            Resource_LoadSka(ANIM_THIEF_TURN, SKA_UNK_463, 0);
+            Resource_LoadSka(ANIM_THIEF_FLEE, SKA_UNK_471, 0);
+            Resource_LoadSka(ANIM_THIEF_STEAL, SKA_UNK_474, 0);
+            Resource_LoadSka(ANIM_UNK_277, SKA_UNK_445, 0);
+            Resource_LoadSka(ANIM_UNK_278, SKA_UNK_453, 0);
             break;
-        case 0x1F: /* Witch */
+        case ACTOR_WITCH:
             Model_SetRgba16Repeat(0);
-            Resource_LoadModel(33, RES(0x795, 0x776));
+            Resource_LoadModel(MSLOT_WITCH, MODEL_UNK_1941);
             Model_SetRgba16Repeat(1);
-            Resource_LoadSka(0x20, RES(0x7AA, 0x78A), 0);
-            Resource_LoadSka(0x21, RES(0x7A1, 0x782), 0);
-            Resource_LoadSka(0x22, RES(0x7A9, 0x789), 0);
+            Resource_LoadSka(ANIM_WITCH_MOVE, SKA_UNK_1962, 0);
+            Resource_LoadSka(ANIM_WITCH_ATTACK, SKA_UNK_1953, 0);
+            Resource_LoadSka(ANIM_WITCH_HURT, SKA_UNK_1961, 0);
             break;
-        case 0x03:
-        case 0x11:
-        case 0x2E:
+        case ACTOR_UNK_3:
+        case ACTOR_UNK_17:
+        case ACTOR_UNK_46:
             Model_SetRgba16Repeat(0);
             switch (type) {
-                case 0x03:
-                    Resource_LoadModel(35, RES(0x888, 0x868));
+                case ACTOR_UNK_3:
+                    Resource_LoadModel(MSLOT_WOLF_BROWN, MODEL_UNK_2184);
                     break;
-                case 0x11:
-                    Resource_LoadModel(36, RES(0x808, 0x7E8));
+                case ACTOR_UNK_17:
+                    Resource_LoadModel(MSLOT_WOLF_SKELETON, MODEL_UNK_2056);
                     break;
-                case 0x2E:
-                    Resource_LoadModel(37, RES(0x7C2, 0x7A2));
+                case ACTOR_UNK_46:
+                    Resource_LoadModel(MSLOT_WOLF_GREY, MODEL_UNK_1986);
                     break;
             }
             Model_SetRgba16Repeat(1);
-            if (D_800BCCB4 == 0) {
-                Resource_LoadSka(0x117, RES(0x88A, 0x86A), 0);
-                Resource_LoadSka(0x118, RES(0x887, 0x867), 0);
-                Resource_LoadSka(0x119, RES(0x880, 0x860), 0);
-                Resource_LoadSka(0x11A, RES(0x889, 0x869), 0);
-                Resource_LoadSka(0x120, RES(0x88B, 0x86B), 0);
-                Resource_LoadSka(0x121, RES(0x88C, 0x86C), 0);
-                Resource_LoadSka(0x11B, RES(0x881, 0x861), 0);
-                Resource_LoadSka(0x11C, RES(0x886, 0x866), 0);
-                Resource_LoadSka(0x11D, RES(0x881, 0x861), 0);
-                Resource_LoadSka(0x11E, RES(0x884, 0x864), 0);
-                Resource_LoadSka(0x122, RES(0x882, 0x862), 0);
-                Resource_LoadSka(0x123, RES(0x883, 0x863), 0);
-                D_800BCCB4 = 1;
+            if (gWolfAnimsLoaded == 0) {
+                Resource_LoadSka(ANIM_WOLF_WALK1, SKA_UNK_2186, 0);
+                Resource_LoadSka(ANIM_WOLF_STAND, SKA_UNK_2183, 0);
+                Resource_LoadSka(ANIM_WOLF_LEAP, SKA_UNK_2176, 0);
+                Resource_LoadSka(ANIM_WOLF_RUN, SKA_UNK_2185, 0);
+                Resource_LoadSka(ANIM_WOLF_WALK2, SKA_UNK_2187, 0);
+                Resource_LoadSka(ANIM_WOLF_WALK3, SKA_UNK_2188, 0);
+                Resource_LoadSka(ANIM_WOLF_DEATH, SKA_UNK_2177, 0);
+                Resource_LoadSka(ANIM_WOLF_VICTORY, SKA_UNK_2182, 0);
+                Resource_LoadSka(ANIM_WOLF_KNOCKED_BACK, SKA_UNK_2177, 0);
+                Resource_LoadSka(ANIM_WOLF_RECOVER, SKA_UNK_2180, 0);
+                Resource_LoadSka(ANIM_WOLF_HURT1, SKA_UNK_2178, 0);
+                Resource_LoadSka(ANIM_WOLF_HURT2, SKA_UNK_2179, 0);
+                gWolfAnimsLoaded = 1;
             }
             break;
-        case 0x0D: /* Satyr_Create */
+        case ACTOR_SATYR:
             Model_SetRgba16Repeat(0);
-            Resource_LoadModel(38, RES(0x75A, 0x73B));
+            Resource_LoadModel(MSLOT_SATYR, MODEL_UNK_1882);
             Model_SetRgba16Repeat(1);
-            Resource_LoadSka(0x124, RES(0x749, 0x72A), 0);
-            Resource_LoadSka(0x125, RES(0x74A, 0x72B), 0);
-            Resource_LoadSka(0x126, RES(0x74B, 0x72C), 0);
-            Resource_LoadSka(0x127, RES(0x74E, 0x72F), 0);
-            Resource_LoadSka(0x128, RES(0x74F, 0x730), 0);
-            Resource_LoadSka(0x129, RES(0x756, 0x737), 0);
-            Resource_LoadSka(0x12A, RES(0x757, 0x738), 0);
-            Resource_LoadSka(0x12B, RES(0x750, 0x731), 0);
-            Resource_LoadSka(0x12C, RES(0x751, 0x732), 0);
-            Resource_LoadSka(0x12D, RES(0x74C, 0x72D), 0);
-            Resource_LoadSka(0x12E, RES(0x74D, 0x72E), 0);
-            Resource_LoadSka(0x12F, RES(0x752, 0x733), 0);
-            Resource_LoadSka(0x130, RES(0x753, 0x734), 0);
-            Resource_LoadSka(0x131, RES(0x754, 0x735), 0);
-            Resource_LoadSka(0x132, RES(0x755, 0x736), 0);
-            Resource_LoadSka(0x133, RES(0x758, 0x739), 0);
-            Resource_LoadSka(0x134, RES(0x759, 0x73A), 0);
+            Resource_LoadSka(ANIM_SATYR_DEATH, SKA_UNK_1865, 0);
+            Resource_LoadSka(ANIM_SATYR_LYING, SKA_UNK_1866, 0);
+            Resource_LoadSka(ANIM_SATYR_DRAW, SKA_UNK_1867, 0);
+            Resource_LoadSka(ANIM_SATYR_SHOOT, SKA_UNK_1870, 0);
+            Resource_LoadSka(ANIM_SATYR_HURT, SKA_UNK_1871, 0);
+            Resource_LoadSka(ANIM_SATYR_GET_UP1, SKA_UNK_1878, 0);
+            Resource_LoadSka(ANIM_SATYR_GET_UP2, SKA_UNK_1879, 0);
+            Resource_LoadSka(ANIM_SATYR_STAND, SKA_UNK_1872, 0);
+            Resource_LoadSka(ANIM_UNK_300, SKA_UNK_1873, 0);
+            Resource_LoadSka(ANIM_SATYR_FALL1, SKA_UNK_1868, 0);
+            Resource_LoadSka(ANIM_SATYR_FALL2, SKA_UNK_1869, 0);
+            Resource_LoadSka(ANIM_SATYR_KNOCKED_BACK, SKA_UNK_1874, 0);
+            Resource_LoadSka(ANIM_UNK_304, SKA_UNK_1875, 0);
+            Resource_LoadSka(ANIM_SATYR_RUN, SKA_UNK_1876, 0);
+            Resource_LoadSka(ANIM_SATYR_KNOCKED_FORWARD, SKA_UNK_1877, 0);
+            Resource_LoadSka(ANIM_UNK_307, SKA_UNK_1880, 0);
+            Resource_LoadSka(ANIM_SATYR_WALK, SKA_UNK_1881, 0);
             break;
-        case 0x04: /* Chiron */
+        case ACTOR_CHIRON:
             Model_SetRgba16Repeat(0);
-            Resource_LoadModel(39, RES(0x202, 0x204));
+            Resource_LoadModel(MSLOT_CHIRON, MODEL_UNK_514);
             Model_SetRgba16Repeat(1);
-            Resource_LoadSka(0x135, RES(0x207, 0x209), 0);
-            Resource_LoadSka(0x136, RES(0x208, 0x20A), 0);
+            Resource_LoadSka(ANIM_UNK_309, SKA_UNK_519, 0);
+            Resource_LoadSka(ANIM_CHIRON_WALK, SKA_UNK_520, 0);
             break;
-        case 0x05: /* Salmoneus */
+        case ACTOR_SALMONEUS:
             Model_SetRgba16Repeat(0);
-            Resource_LoadModel(40, RES(0x743, 0x724));
+            Resource_LoadModel(MSLOT_SALMONEUS, MODEL_UNK_1859);
             Model_SetRgba16Repeat(1);
-            Resource_LoadSka(0x137, RES(0x744, 0x725), 0);
-            Resource_LoadSka(0x138, RES(0x747, 0x728), 0);
-            Resource_LoadSka(0x139, RES(0x745, 0x726), 0);
-            Resource_LoadSka(0x13A, RES(0x746, 0x727), 0);
+            Resource_LoadSka(ANIM_UNK_311, SKA_UNK_1860, 0);
+            Resource_LoadSka(ANIM_UNK_312, SKA_UNK_1863, 0);
+            Resource_LoadSka(ANIM_UNK_313, SKA_UNK_1861, 0);
+            Resource_LoadSka(ANIM_UNK_314, SKA_UNK_1862, 0);
             break;
-        case 0x09: /* Aphrodite */
+        case ACTOR_APHRODITE:
             Model_SetRgba16Repeat(0);
-            Resource_LoadModel(41, RES(0x194, 0x196));
+            Resource_LoadModel(MSLOT_APHRODITE, MODEL_UNK_404);
             Model_SetRgba16Repeat(1);
-            Resource_LoadSka(0x58, RES(0x177, 0x179), 0);
-            Resource_LoadSka(0x59, RES(0x1A6, 0x1A8), 0);
-            Resource_LoadSka(0x5A, RES(0x1A4, 0x1A6), 0);
-            Resource_LoadSka(0x5B, RES(0x1A5, 0x1A7), 0);
+            Resource_LoadSka(ANIM_UNK_88, SKA_UNK_375, 0);
+            Resource_LoadSka(ANIM_UNK_89, SKA_UNK_422, 0);
+            Resource_LoadSka(ANIM_UNK_90, SKA_UNK_420, 0);
+            Resource_LoadSka(ANIM_UNK_91, SKA_UNK_421, 0);
             break;
-        case 0x0A: /* Scribe */
+        case ACTOR_SCRIBE:
             Model_SetRgba16Repeat(0);
-            Resource_LoadModel(42, RES(0x791, 0x772));
+            Resource_LoadModel(MSLOT_SCRIBE, MODEL_UNK_1937);
             Model_SetRgba16Repeat(1);
-            Resource_LoadSka(0x5C, RES(0x792, 0x773), 0);
-            Resource_LoadSka(0x5D, RES(0x793, 0x774), 0);
-            Resource_LoadSka(0x5E, RES(0x794, 0x775), 0);
+            Resource_LoadSka(ANIM_UNK_92, SKA_UNK_1938, 0);
+            Resource_LoadSka(ANIM_UNK_93, SKA_UNK_1939, 0);
+            Resource_LoadSka(ANIM_UNK_94, SKA_UNK_1940, 0);
             break;
-        case 0x0B: /* func_800597B4 */
-            Model_SetRgba16Repeat(0);
-            Model_SetRgba16Repeat(1);
-            Resource_LoadSka(0x55, RES(0x200, 0x202), 0);
-            Resource_LoadSka(0x57, RES(0x201, 0x203), 0);
-            Resource_LoadSka(0x56, RES(0x1FF, 0x201), 0);
-            break;
-        case 0x0C: /* Cat */
-            Model_SetRgba16Repeat(0);
-            Resource_LoadModel(44, RES(0x1EF, 0x1F1));
-            Model_SetRgba16Repeat(1);
-            Resource_LoadSka(0x53, RES(0x1F0, 0x1F2), 0);
-            Resource_LoadSka(0x54, RES(0x1F1, 0x1F3), 0);
-            break;
-        case 0x0E: /* func_8005A608 */
+        case ACTOR_UNK_11: /* func_800597B4 */
             Model_SetRgba16Repeat(0);
             Model_SetRgba16Repeat(1);
+            Resource_LoadSka(ANIM_UNK_85, SKA_UNK_512, 0);
+            Resource_LoadSka(ANIM_UNK_87, SKA_UNK_513, 0);
+            Resource_LoadSka(ANIM_UNK_86, SKA_UNK_511, 0);
             break;
-        case 0x10: /* LittleGirl_Create */
+        case ACTOR_CAT:
             Model_SetRgba16Repeat(0);
-            Resource_LoadModel(46, RES(0x5D4, 0x5B5));
+            Resource_LoadModel(MSLOT_CAT, MODEL_UNK_495);
             Model_SetRgba16Repeat(1);
-            Resource_LoadSka(0x4F, RES(0x5D3, 0x5B4), 0);
-            Resource_LoadSka(0x50, RES(0x5D6, 0x5B7), 0);
-            Resource_LoadSka(0x51, RES(0x5D5, 0x5B6), 0);
-            Resource_LoadSka(0x52, RES(0x5D2, 0x5B3), 0);
+            Resource_LoadSka(ANIM_UNK_83, SKA_UNK_496, 0);
+            Resource_LoadSka(ANIM_UNK_84, SKA_UNK_497, 0);
             break;
-        case 0x15: /* Mayor */
+        case ACTOR_UNK_14: /* func_8005A608 */
             Model_SetRgba16Repeat(0);
-            Resource_LoadModel(47, RES(0x5F1, 0x5D2));
             Model_SetRgba16Repeat(1);
-            Resource_LoadSka(0x46, RES(0x5EB, 0x5CC), 0);
-            Resource_LoadSka(0x47, RES(0x5F2, 0x5D3), 0);
-            Resource_LoadSka(0x48, RES(0x5EA, 0x5CB), 0);
-            Resource_LoadSka(0x49, RES(0x5F0, 0x5D1), 0);
-            Resource_LoadSka(0x4A, RES(0x5EF, 0x5D0), 0);
-            Resource_LoadSka(0x4B, RES(0x5EC, 0x5CD), 0);
-            Resource_LoadSka(0x4C, RES(0x5ED, 0x5CE), 0);
-            Resource_LoadSka(0x4D, RES(0x5E9, 0x5CA), 0);
-            Resource_LoadSka(0x4E, RES(0x5EE, 0x5CF), 0);
             break;
-        case 0x17: /* Hephaestus */
+        case ACTOR_LITTLE_GIRL:
             Model_SetRgba16Repeat(0);
-            Resource_LoadModel(48, RES(0x49D, 0x47F));
+            Resource_LoadModel(MSLOT_LITTLE_GIRL, MODEL_UNK_1492);
             Model_SetRgba16Repeat(1);
-            Resource_LoadSka(0x3E, RES(0x49E, 0x480), 0);
-            Resource_LoadSka(0x3F, RES(0x4A2, 0x484), 0);
-            Resource_LoadSka(0x40, RES(0x4A3, 0x485), 0);
-            Resource_LoadSka(0x41, RES(0x4A4, 0x486), 0);
-            Resource_LoadSka(0x42, RES(0x4A5, 0x487), 0);
-            Resource_LoadSka(0x43, RES(0x49F, 0x481), 0);
-            Resource_LoadSka(0x44, RES(0x4A0, 0x482), 0);
-            Resource_LoadSka(0x45, RES(0x4A1, 0x483), 0);
+            Resource_LoadSka(ANIM_UNK_79, SKA_UNK_1491, 0);
+            Resource_LoadSka(ANIM_UNK_80, SKA_UNK_1494, 0);
+            Resource_LoadSka(ANIM_UNK_81, SKA_UNK_1493, 0);
+            Resource_LoadSka(ANIM_UNK_82, SKA_UNK_1490, 0);
             break;
-        case 0x13:
-        case 0x2B:
-        case 0x2C:
-        case 0x2D:
-        case 0x33:
-        case 0x34:
+        case ACTOR_MAYOR:
+            Model_SetRgba16Repeat(0);
+            Resource_LoadModel(MSLOT_MAYOR, MODEL_UNK_1521);
+            Model_SetRgba16Repeat(1);
+            Resource_LoadSka(ANIM_UNK_70, SKA_UNK_1515, 0);
+            Resource_LoadSka(ANIM_UNK_71, SKA_UNK_1522, 0);
+            Resource_LoadSka(ANIM_UNK_72, SKA_UNK_1514, 0);
+            Resource_LoadSka(ANIM_UNK_73, SKA_UNK_1520, 0);
+            Resource_LoadSka(ANIM_UNK_74, SKA_UNK_1519, 0);
+            Resource_LoadSka(ANIM_UNK_75, SKA_UNK_1516, 0);
+            Resource_LoadSka(ANIM_UNK_76, SKA_UNK_1517, 0);
+            Resource_LoadSka(ANIM_UNK_77, SKA_UNK_1513, 0);
+            Resource_LoadSka(ANIM_UNK_78, SKA_UNK_1518, 0);
+            break;
+        case ACTOR_HEPHAESTUS:
+            Model_SetRgba16Repeat(0);
+            Resource_LoadModel(MSLOT_HEPHAESTUS, MODEL_UNK_1181);
+            Model_SetRgba16Repeat(1);
+            Resource_LoadSka(ANIM_UNK_62, SKA_UNK_1182, 0);
+            Resource_LoadSka(ANIM_UNK_63, SKA_UNK_1186, 0);
+            Resource_LoadSka(ANIM_UNK_64, SKA_UNK_1187, 0);
+            Resource_LoadSka(ANIM_UNK_65, SKA_UNK_1188, 0);
+            Resource_LoadSka(ANIM_HEPHAESTUS_IDLE, SKA_UNK_1189, 0);
+            Resource_LoadSka(ANIM_UNK_67, SKA_UNK_1183, 0);
+            Resource_LoadSka(ANIM_HEPHAESTUS_STRIKE, SKA_UNK_1184, 0);
+            Resource_LoadSka(ANIM_UNK_69, SKA_UNK_1185, 0);
+            break;
+        case ACTOR_UNK_19:
+        case ACTOR_UNK_43:
+        case ACTOR_UNK_44:
+        case ACTOR_UNK_45:
+        case ACTOR_UNK_51:
+        case ACTOR_UNK_52:
             Model_SetRgba16Repeat(0);
             switch (type) {
-                case 0x13:
-                    Resource_LoadModel(23, RES(0x3EF, 0x3D1));
+                case ACTOR_UNK_19:
+                    Resource_LoadModel(MSLOT_UNK_23, MODEL_UNK_1007);
                     break;
-                case 0x2B:
-                    Resource_LoadModel(24, RES(0x3F0, 0x3D2));
+                case ACTOR_UNK_43:
+                    Resource_LoadModel(MSLOT_UNK_24, MODEL_UNK_1008);
                     break;
-                case 0x34:
-                    Resource_LoadModel(25, RES(0x3F1, 0x3D3));
+                case ACTOR_UNK_52:
+                    Resource_LoadModel(MSLOT_UNK_25, MODEL_UNK_1009);
                     break;
-                case 0x2C:
-                    Resource_LoadModel(26, RES(0x641, 0x622));
+                case ACTOR_UNK_44:
+                    Resource_LoadModel(MSLOT_UNK_26, MODEL_UNK_1601);
                     break;
-                case 0x2D:
-                    Resource_LoadModel(27, RES(0x64D, 0x62E));
+                case ACTOR_UNK_45:
+                    Resource_LoadModel(MSLOT_UNK_27, MODEL_UNK_1613);
                     break;
-                case 0x33:
-                    Resource_LoadModel(28, RES(0x42E, 0x410));
+                case ACTOR_UNK_51:
+                    Resource_LoadModel(MSLOT_UNK_28, MODEL_UNK_1070);
                     break;
             }
             Model_SetRgba16Repeat(1);
-            Resource_LoadSka(0xE7, RES(0x3F7, 0x3D9), 0);
-            Resource_LoadSka(0xE1, RES(0x401, 0x3E3), 0);
-            Resource_LoadSka(0x101, RES(0x3F8, 0x3DA), 0);
-            Resource_LoadSka(0x102, RES(0x3FC, 0x3DE), 0);
-            Resource_LoadSka(0x103, RES(0x3FD, 0x3DF), 0);
-            if (type == 0x33) {
+            Resource_LoadSka(ANIM_UNK_231, SKA_UNK_1015, 0);
+            Resource_LoadSka(ANIM_UNK_225, SKA_UNK_1025, 0);
+            Resource_LoadSka(ANIM_UNK_257, SKA_UNK_1016, 0);
+            Resource_LoadSka(ANIM_UNK_258, SKA_UNK_1020, 0);
+            Resource_LoadSka(ANIM_UNK_259, SKA_UNK_1021, 0);
+            if (type == ACTOR_UNK_51) {
                 Warrior_LoadAnimSet2();
             }
             break;
-        case 0x16: /* CollapsingHut_Create */
+        case ACTOR_COLLAPSING_HUT:
             Model_SetRgba16Repeat(0);
-            Resource_LoadModel(56, RES(0x4DF, 0x4C1));
+            Resource_LoadModel(MSLOT_COLLAPSING_HUT, MODEL_UNK_1247);
             Model_SetRgba16Repeat(1);
-            Resource_LoadSka(2, RES(0x4E0, 0x4C2), 0);
+            Resource_LoadSka(ANIM_UNK_2, SKA_UNK_1248, 0);
             break;
-        case 0x18: /* Braxis */
+        case ACTOR_BRAXIS:
             Model_SetRgba16Repeat(0);
-            Resource_LoadModel(9, RES(0x1D0, 0x1D2));
+            Resource_LoadModel(MSLOT_BRAXIS, MODEL_UNK_464);
             Model_SetRgba16Repeat(1);
-            Resource_LoadSka(0x36, RES(0x1ED, 0x1EF), 0);
-            Resource_LoadSka(0x37, RES(0x1EB, 0x1ED), 0);
-            Resource_LoadSka(0x38, RES(0x1EC, 0x1EE), 0);
-            Resource_LoadSka(0x39, RES(0x1E7, 0x1E9), 0);
-            Resource_LoadSka(0x3A, RES(0x1EA, 0x1EC), 0);
-            Resource_LoadSka(0x3B, RES(0x1E9, 0x1EB), 0);
-            Resource_LoadSka(0x3C, RES(0x1E6, 0x1E8), 0);
-            Resource_LoadSka(0x3D, RES(0x1E8, 0x1EA), 0);
+            Resource_LoadSka(ANIM_BRAXIS_IDLE, SKA_UNK_493, 0);
+            Resource_LoadSka(ANIM_UNK_55, SKA_UNK_491, 0);
+            Resource_LoadSka(ANIM_UNK_56, SKA_UNK_492, 0);
+            Resource_LoadSka(ANIM_BRAXIS_ATTACK, SKA_UNK_487, 0);
+            Resource_LoadSka(ANIM_UNK_58, SKA_UNK_490, 0);
+            Resource_LoadSka(ANIM_BRAXIS_HURT, SKA_UNK_489, 0);
+            Resource_LoadSka(ANIM_BRAXIS_DEATH, SKA_UNK_486, 0);
+            Resource_LoadSka(ANIM_UNK_61, SKA_UNK_488, 0);
             break;
-        case 0x19:
-        case 0x1A:
-        case 0x1B: /* Mnem */
+        case ACTOR_UNK_25:
+        case ACTOR_UNK_26:
+        case ACTOR_UNK_27: /* Mnem */
             Model_SetRgba16Repeat(0);
             switch (type) {
-                case 0x19:
-                    Resource_LoadModel(6, RES(0x834, 0x814));
+                case ACTOR_UNK_25:
+                    Resource_LoadModel(MSLOT_MNEM, MODEL_UNK_2100);
                     Model_SetRgba16Repeat(1);
-                    Resource_LoadSka(0x31, RES(0x835, 0x815), 0);
-                    Resource_LoadSka(0x32, RES(0x836, 0x816), 0);
-                    Resource_LoadSka(0x2F, RES(0x837, 0x817), 0);
-                    Resource_LoadSka(0x30, RES(0x838, 0x818), 0);
+                    Resource_LoadSka(ANIM_MNEM_DEATH, SKA_UNK_2101, 0);
+                    Resource_LoadSka(ANIM_MNEM_HEAD_ATTACK, SKA_UNK_2102, 0);
+                    Resource_LoadSka(ANIM_MNEM_PALM_ATTACK, SKA_UNK_2103, 0);
+                    Resource_LoadSka(ANIM_MNEM_THROW, SKA_UNK_2104, 0);
                     break;
-                case 0x1A:
+                case ACTOR_UNK_26:
                     break;
-                case 0x1B:
+                case ACTOR_UNK_27:
                     break;
             }
-            if (D_800BD364 == 0) {
-                Resource_LoadSka(0x2C, RES(0x83A, 0x81A), 0);
-                Resource_LoadSka(0x2D, RES(0x839, 0x819), 0);
-                Resource_LoadSka(0x2E, RES(0x843, 0x823), 0);
-                D_800BD364 = 1;
+            if (gMnemAnimsLoaded == 0) {
+                Resource_LoadSka(ANIM_UNK_44, SKA_UNK_2106, 0);
+                Resource_LoadSka(ANIM_MNEM_HURT, SKA_UNK_2105, 0);
+                Resource_LoadSka(ANIM_MNEM_RISE, SKA_UNK_2115, 0);
+                gMnemAnimsLoaded = 1;
             }
             break;
-        case 0x23: /* Harpy */
+        case ACTOR_HARPY:
             Model_SetRgba16Repeat(0);
-            Resource_LoadModel(34, RES(0x46F, 0x451));
+            Resource_LoadModel(MSLOT_HARPY, MODEL_UNK_1135);
             Model_SetRgba16Repeat(1);
-            Resource_LoadSka(0x23, RES(0x46E, 0x450), 0);
-            Resource_LoadSka(0x24, RES(0x467, 0x449), 0);
-            Resource_LoadSka(0x25, RES(0x466, 0x448), 0);
-            Resource_LoadSka(0x26, RES(0x469, 0x44B), 0);
-            Resource_LoadSka(0x27, RES(0x468, 0x44A), 0);
-            Resource_LoadSka(0x28, RES(0x46A, 0x44C), 0);
-            Resource_LoadSka(0x29, RES(0x46B, 0x44D), 0);
-            Resource_LoadSka(0x2A, RES(0x46C, 0x44E), 0);
-            Resource_LoadSka(0x2B, RES(0x46D, 0x44F), 0);
+            Resource_LoadSka(ANIM_HARPY_HOVER, SKA_UNK_1134, 0);
+            Resource_LoadSka(ANIM_HARPY_DEAD, SKA_UNK_1127, 0);
+            Resource_LoadSka(ANIM_HARPY_ATTACK, SKA_UNK_1126, 0);
+            Resource_LoadSka(ANIM_HARPY_SWOOP_START, SKA_UNK_1129, 0);
+            Resource_LoadSka(ANIM_HARPY_SWOOP, SKA_UNK_1128, 0);
+            Resource_LoadSka(ANIM_HARPY_DEATH, SKA_UNK_1130, 0);
+            Resource_LoadSka(ANIM_HARPY_FALL, SKA_UNK_1131, 0);
+            Resource_LoadSka(ANIM_HARPY_FLY_BACK, SKA_UNK_1132, 0);
+            Resource_LoadSka(ANIM_HARPY_HURT, SKA_UNK_1133, 0);
             break;
-        case 0x24: /* Baker */
+        case ACTOR_BAKER:
             Model_SetRgba16Repeat(0);
-            Resource_LoadModel(49, RES(0x1A7, 0x1A9));
+            Resource_LoadModel(MSLOT_BAKER, MODEL_UNK_423);
             Model_SetRgba16Repeat(1);
-            Resource_LoadSka(0x1A, RES(0x1C4, 0x1C6), 0);
-            Resource_LoadSka(0x1B, RES(0x1C7, 0x1C9), 0);
-            Resource_LoadSka(0x1D, RES(0x1C6, 0x1C8), 0);
-            Resource_LoadSka(0x1C, RES(0x1C3, 0x1C5), 0);
+            Resource_LoadSka(ANIM_UNK_26, SKA_UNK_452, 0);
+            Resource_LoadSka(ANIM_UNK_27, SKA_UNK_455, 0);
+            Resource_LoadSka(ANIM_UNK_29, SKA_UNK_454, 0);
+            Resource_LoadSka(ANIM_UNK_28, SKA_UNK_451, 0);
             break;
-        case 0x28: /* Zeus */
+        case ACTOR_ZEUS:
             Model_SetRgba16Repeat(0);
-            Resource_LoadModel(53, RES(0x88E, 0x86E));
+            Resource_LoadModel(MSLOT_ZEUS, MODEL_UNK_2190);
             Model_SetRgba16Repeat(1);
-            Resource_LoadSka(0x18, RES(0x88F, 0x86F), 0);
-            Resource_LoadSka(0x19, RES(0x890, 0x870), 0);
+            Resource_LoadSka(ANIM_UNK_24, SKA_UNK_2191, 0);
+            Resource_LoadSka(ANIM_UNK_25, SKA_UNK_2192, 0);
             break;
-        case 0x29: /* Farmer */
+        case ACTOR_FARMER:
             Model_SetRgba16Repeat(0);
-            Resource_LoadModel(54, RES(0x367, 0x349));
+            Resource_LoadModel(MSLOT_FARMER, MODEL_UNK_871);
             Model_SetRgba16Repeat(1);
-            Resource_LoadSka(0x10, RES(0x385, 0x367), 0);
-            Resource_LoadSka(0x11, RES(0x3DC, 0x3BE), 0);
-            Resource_LoadSka(0x12, RES(0x3DD, 0x3BF), 0);
-            Resource_LoadSka(0x13, RES(0x376, 0x358), 0);
+            Resource_LoadSka(ANIM_UNK_16, SKA_UNK_901, 0);
+            Resource_LoadSka(ANIM_UNK_17, SKA_UNK_988, 0);
+            Resource_LoadSka(ANIM_UNK_18, SKA_UNK_989, 0);
+            Resource_LoadSka(ANIM_UNK_19, SKA_UNK_886, 0);
             break;
-        case 0x31: /* Tailor_Create */
+        case ACTOR_TAILOR:
             Model_SetRgba16Repeat(0);
-            Resource_LoadModel(55, RES(0x809, 0x7E9));
+            Resource_LoadModel(MSLOT_TAILOR, MODEL_UNK_2057);
             Model_SetRgba16Repeat(1);
-            Resource_LoadSka(0x14, RES(0x833, 0x813), 0);
-            Resource_LoadSka(0x15, RES(0x86A, 0x84A), 0);
-            Resource_LoadSka(0x16, RES(0x869, 0x849), 0);
-            Resource_LoadSka(0x17, RES(0x814, 0x7F4), 0);
+            Resource_LoadSka(ANIM_UNK_20, SKA_UNK_2099, 0);
+            Resource_LoadSka(ANIM_UNK_21, SKA_UNK_2154, 0);
+            Resource_LoadSka(ANIM_UNK_22, SKA_UNK_2153, 0);
+            Resource_LoadSka(ANIM_UNK_23, SKA_UNK_2068, 0);
             break;
-        case 0x26: /* Bird_Create */
+        case ACTOR_BIRD:
             Model_SetRgba16Repeat(0);
-            Resource_LoadModel(51, RES(0x1BF, 0x1C1));
+            Resource_LoadModel(MSLOT_BIRD, MODEL_UNK_447);
             Model_SetRgba16Repeat(1);
-            Resource_LoadSka(0x1F, RES(0x1C0, 0x1C2), 0);
+            Resource_LoadSka(ANIM_UNK_31, SKA_UNK_448, 0);
             break;
-        case 0x25: /* Frog_Create */
+        case ACTOR_FROG:
             Model_SetRgba16Repeat(0);
-            Resource_LoadModel(50, RES(0x3DA, 0x3BC));
+            Resource_LoadModel(MSLOT_FROG, MODEL_UNK_986);
             Model_SetRgba16Repeat(1);
-            Resource_LoadSka(0x1E, RES(0x3DB, 0x3BD), 0);
+            Resource_LoadSka(ANIM_UNK_30, SKA_UNK_987, 0);
             break;
     }
 }
@@ -1618,163 +1607,163 @@ Object *actor_spawn(s32 type, s32 x, s32 y, s32 z) {
     Object *obj;
 
     switch (type) {
-        case 0x00:
-            obj = Minotaur_Create(x, y, z, 10);
+        case ACTOR_UNK_0:
+            obj = Minotaur_Create(x, y, z, MSLOT_MINOTAUR_1);
             gBoss = obj;
             break;
-        case 0x2F:
-            obj = Minotaur_Create(x, y, z, 11);
+        case ACTOR_UNK_47:
+            obj = Minotaur_Create(x, y, z, MSLOT_MINOTAUR_2);
             gBoss = obj;
             break;
-        case 0x30:
-            obj = Minotaur_Create(x, y, z, 12);
+        case ACTOR_UNK_48:
+            obj = Minotaur_Create(x, y, z, MSLOT_MINOTAUR_3);
             gBoss = obj;
             break;
-        case 0x01:
+        case ACTOR_CYCLOPS:
             obj = Cyclops_Create(x, y, z);
             gBoss = obj;
             break;
-        case 0x02:
-            obj = Warrior_Create(x, y, z, 0x5E, 14);
+        case ACTOR_UNK_2:
+            obj = Warrior_Create(x, y, z, MSLOT_WARRIOR_WEAPON_1, MSLOT_UNK_14);
             break;
-        case 0x20:
-            obj = Warrior_Create(x, y, z, guRandom() % 3 + 0x5D, 15);
+        case ACTOR_UNK_32:
+            obj = Warrior_Create(x, y, z, guRandom() % 3 + MSLOT_WARRIOR_WEAPON_0, MSLOT_UNK_15);
             break;
-        case 0x21:
-            obj = Warrior_Create(x, y, z, guRandom() % 3 + 0x5D, 16);
+        case ACTOR_UNK_33:
+            obj = Warrior_Create(x, y, z, guRandom() % 3 + MSLOT_WARRIOR_WEAPON_0, MSLOT_UNK_16);
             break;
-        case 0x22:
-            obj = Warrior_Create(x, y, z, guRandom() % 3 + 0x5D, 17);
+        case ACTOR_UNK_34:
+            obj = Warrior_Create(x, y, z, guRandom() % 3 + MSLOT_WARRIOR_WEAPON_0, MSLOT_UNK_17);
             break;
-        case 0x32:
-            obj = Warrior_Create(x, y, z, guRandom() % 3 + 0x5D, 18);
+        case ACTOR_UNK_50:
+            obj = Warrior_Create(x, y, z, guRandom() % 3 + MSLOT_WARRIOR_WEAPON_0, MSLOT_UNK_18);
             break;
-        case 0x07:
-            obj = Warrior_Create(x, y, z, guRandom() % 3 + 0x5D, 20);
+        case ACTOR_UNK_7:
+            obj = Warrior_Create(x, y, z, guRandom() % 3 + MSLOT_WARRIOR_WEAPON_0, MSLOT_UNK_20);
             break;
-        case 0x0F:
-            obj = Warrior_Create(x, y, z, guRandom() % 3 + 0x5D, 21);
+        case ACTOR_UNK_15:
+            obj = Warrior_Create(x, y, z, guRandom() % 3 + MSLOT_WARRIOR_WEAPON_0, MSLOT_UNK_21);
             break;
-        case 0x27:
-            obj = Warrior_Create(x, y, z, 0x5D, 22);
+        case ACTOR_UNK_39:
+            obj = Warrior_Create(x, y, z, MSLOT_WARRIOR_WEAPON_0, MSLOT_ARES);
             gBoss = obj;
             break;
-        case 0x08:
+        case ACTOR_THIEF:
             obj = Thief_Create(x, y, z);
             break;
-        case 0x1F:
+        case ACTOR_WITCH:
             obj = Witch_Create(x, y, z);
             break;
-        case 0x03:
-            obj = Wolf_Create(x, y, z, 0x23);
+        case ACTOR_UNK_3:
+            obj = Wolf_Create(x, y, z, MSLOT_WOLF_BROWN);
             break;
-        case 0x11:
-            obj = Wolf_Create(x, y, z, 0x24);
+        case ACTOR_UNK_17:
+            obj = Wolf_Create(x, y, z, MSLOT_WOLF_SKELETON);
             break;
-        case 0x2E:
-            obj = Wolf_Create(x, y, z, 0x25);
+        case ACTOR_UNK_46:
+            obj = Wolf_Create(x, y, z, MSLOT_WOLF_GREY);
             break;
-        case 0x0D:
+        case ACTOR_SATYR:
             obj = Satyr_Create(x, y, z);
             break;
-        case 0x04:
+        case ACTOR_CHIRON:
             obj = Chiron_Create(x, y, z);
             break;
-        case 0x05:
+        case ACTOR_SALMONEUS:
             obj = Salmoneus_Create(x, y, z);
             break;
-        case 0x09:
+        case ACTOR_APHRODITE:
             obj = Aphrodite_Create(x, y, z);
             break;
-        case 0x0A:
+        case ACTOR_SCRIBE:
             obj = Scribe_Create(x, y, z);
             break;
-        case 0x0B:
+        case ACTOR_UNK_11:
             obj = func_800597B4(x, y, z);
             break;
-        case 0x0C:
+        case ACTOR_CAT:
             obj = Cat_Create(x, y, z);
             break;
-        case 0x0E:
+        case ACTOR_UNK_14:
             obj = func_8005A608(x, y, z);
             break;
-        case 0x10:
+        case ACTOR_LITTLE_GIRL:
             obj = LittleGirl_Create(x, y, z);
             break;
-        case 0x15:
+        case ACTOR_MAYOR:
             obj = Mayor_Create(x, y, z);
             break;
-        case 0x17:
+        case ACTOR_HEPHAESTUS:
             obj = Hephaestus_Create(x, y, z);
             break;
-        case 0x13:
-            obj = Warrior_Create(x, y, z, guRandom() % 5 + 0x5D, 23);
+        case ACTOR_UNK_19:
+            obj = Warrior_Create(x, y, z, guRandom() % 5 + MSLOT_WARRIOR_WEAPON_0, MSLOT_UNK_23);
             break;
-        case 0x2B:
-            obj = Warrior_Create(x, y, z, guRandom() % 5 + 0x5D, 24);
+        case ACTOR_UNK_43:
+            obj = Warrior_Create(x, y, z, guRandom() % 5 + MSLOT_WARRIOR_WEAPON_0, MSLOT_UNK_24);
             break;
-        case 0x34:
-            obj = Warrior_Create(x, y, z, guRandom() % 5 + 0x5D, 25);
+        case ACTOR_UNK_52:
+            obj = Warrior_Create(x, y, z, guRandom() % 5 + MSLOT_WARRIOR_WEAPON_0, MSLOT_UNK_25);
             break;
-        case 0x2C:
-            obj = Warrior_Create(x, y, z, guRandom() % 3 + 0x5D, 26);
+        case ACTOR_UNK_44:
+            obj = Warrior_Create(x, y, z, guRandom() % 3 + MSLOT_WARRIOR_WEAPON_0, MSLOT_UNK_26);
             break;
-        case 0x2D:
-            obj = Warrior_Create(x, y, z, guRandom() % 3 + 0x5D, 27);
+        case ACTOR_UNK_45:
+            obj = Warrior_Create(x, y, z, guRandom() % 3 + MSLOT_WARRIOR_WEAPON_0, MSLOT_UNK_27);
             break;
-        case 0x33:
-            obj = Warrior_Create(x, y, z, 0x5D, 28);
+        case ACTOR_UNK_51:
+            obj = Warrior_Create(x, y, z, MSLOT_WARRIOR_WEAPON_0, MSLOT_UNK_28);
             break;
-        case 0x1C:
-            obj = Warrior_Create(x, y, z, guRandom() % 5 + 0x5D, 29);
+        case ACTOR_UNK_28:
+            obj = Warrior_Create(x, y, z, guRandom() % 5 + MSLOT_WARRIOR_WEAPON_0, MSLOT_UNK_29);
             break;
-        case 0x1D:
-            obj = Warrior_Create(x, y, z, guRandom() % 5 + 0x5D, 30);
+        case ACTOR_UNK_29:
+            obj = Warrior_Create(x, y, z, guRandom() % 5 + MSLOT_WARRIOR_WEAPON_0, MSLOT_UNK_30);
             break;
-        case 0x1E:
-            obj = Warrior_Create(x, y, z, guRandom() % 5 + 0x5D, 31);
+        case ACTOR_UNK_30:
+            obj = Warrior_Create(x, y, z, guRandom() % 5 + MSLOT_WARRIOR_WEAPON_0, MSLOT_UNK_31);
             break;
-        case 0x2A:
-            obj = Warrior_Create(x, y, z, guRandom() % 5 + 0x5D, 32);
+        case ACTOR_UNK_42:
+            obj = Warrior_Create(x, y, z, guRandom() % 5 + MSLOT_WARRIOR_WEAPON_0, MSLOT_UNK_32);
             break;
-        case 0x16:
-            obj = CollapsingHut_Create(x, y, z, 0x38);
+        case ACTOR_COLLAPSING_HUT:
+            obj = CollapsingHut_Create(x, y, z, MSLOT_COLLAPSING_HUT);
             break;
-        case 0x18:
+        case ACTOR_BRAXIS:
             obj = Braxis_Create(x, y, z);
             gBoss = obj;
             break;
-        case 0x19:
-            obj = Mnem_Create(x, y, z, 6);
+        case ACTOR_UNK_25:
+            obj = Mnem_Create(x, y, z, MSLOT_MNEM);
             gBoss = obj;
             break;
-        case 0x1A:
-            obj = Mnem_Create(x, y, z, 7);
+        case ACTOR_UNK_26:
+            obj = Mnem_Create(x, y, z, MSLOT_UNK_7);
             gBoss = obj;
             break;
-        case 0x1B:
-            obj = Mnem_Create(x, y, z, 8);
+        case ACTOR_UNK_27:
+            obj = Mnem_Create(x, y, z, MSLOT_UNK_8);
             gBoss = obj;
             break;
-        case 0x23:
+        case ACTOR_HARPY:
             obj = Harpy_Create(x, y, z);
             break;
-        case 0x24:
+        case ACTOR_BAKER:
             obj = Baker_Create(x, y, z);
             break;
-        case 0x28:
+        case ACTOR_ZEUS:
             obj = Zeus_Create(x, y, z);
             break;
-        case 0x29:
+        case ACTOR_FARMER:
             obj = Farmer_Create(x, y, z);
             break;
-        case 0x31:
+        case ACTOR_TAILOR:
             obj = Tailor_Create(x, y, z);
             break;
-        case 0x26:
+        case ACTOR_BIRD:
             obj = Bird_Create(x, y, z);
             break;
-        case 0x25:
+        case ACTOR_FROG:
             obj = Frog_Create(x, y, z);
             break;
         default:
@@ -1785,7 +1774,7 @@ Object *actor_spawn(s32 type, s32 x, s32 y, s32 z) {
 }
 
 /* Sets an actor's parameters (chunk 0x33): each one from the template if it is set (> 0), else
- * the actor type's default. Types 0x25 and 0x26 copy all eleven parameters. */
+ * the actor type's default. ACTOR_FROG and ACTOR_BIRD copy all eleven parameters. */
 void Actor_SetParams(Object *obj, Object *tmpl, s32 type) {
     s32 p2C;
     s32 health;
@@ -1798,70 +1787,70 @@ void Actor_SetParams(Object *obj, Object *tmpl, s32 type) {
 
     obj->collision = 0;
     switch (type) {
-        case 0x08:
+        case ACTOR_THIEF:
             p2C = 100, health = 200, p34 = 0, p38 = 50, p40 = 300, p44 = 0, p54 = 300;
             break;
-        case 0x02:
+        case ACTOR_UNK_2:
             p2C = 200, health = 300, p34 = 0, p38 = 100, p40 = 300, p44 = 130, p54 = 300;
             break;
-        case 0x20:
+        case ACTOR_UNK_32:
             p2C = 200, health = 300, p34 = 0, p38 = 100, p40 = 300, p44 = 100, p54 = 300;
             break;
-        case 0x21:
+        case ACTOR_UNK_33:
             p2C = 200, health = 300, p34 = 0, p38 = 100, p40 = 300, p44 = 120, p54 = 300;
             break;
-        case 0x22:
+        case ACTOR_UNK_34:
             p2C = 200, health = 300, p34 = 0, p38 = 100, p40 = 300, p44 = 140, p54 = 300;
             break;
-        case 0x32:
+        case ACTOR_UNK_50:
             p2C = 200, health = 300, p34 = 0, p38 = 100, p40 = 300, p44 = 110, p54 = 300;
             break;
-        case 0x1C:
-        case 0x1D:
-        case 0x1E:
-        case 0x2A:
+        case ACTOR_UNK_28:
+        case ACTOR_UNK_29:
+        case ACTOR_UNK_30:
+        case ACTOR_UNK_42:
             p2C = 200, health = 300, p34 = 0, p38 = 100, p40 = 300, p44 = 100, p54 = 300;
             break;
-        case 0x13:
-        case 0x2B:
-        case 0x2C:
-        case 0x2D:
-        case 0x34:
+        case ACTOR_UNK_19:
+        case ACTOR_UNK_43:
+        case ACTOR_UNK_44:
+        case ACTOR_UNK_45:
+        case ACTOR_UNK_52:
             p2C = 200, health = 300, p34 = 0, p38 = 100, p40 = 300, p44 = 120, p54 = 300;
             break;
-        case 0x33:
+        case ACTOR_UNK_51:
             p2C = 200, health = 300, p34 = 0, p38 = 100, p40 = 300, p44 = 150, p54 = 300;
             break;
-        case 0x07:
+        case ACTOR_UNK_7:
             p2C = 300, health = 500, p34 = 0, p38 = 150, p40 = 300, p44 = 135, p54 = 300;
             break;
-        case 0x0F:
-        case 0x27:
+        case ACTOR_UNK_15:
+        case ACTOR_UNK_39:
             p2C = 250, health = 600, p34 = 0, p38 = 200, p40 = 300, p44 = 150, p54 = 300;
             break;
-        case 0x00:
+        case ACTOR_UNK_0:
             p2C = 1000, health = 2000, p34 = 0, p38 = 300, p40 = 50, p44 = 0, p54 = 300;
             break;
-        case 0x03:
+        case ACTOR_UNK_3:
             p2C = 200, health = 100, p34 = 0, p38 = 100, p40 = 300, p44 = 0, p54 = 1;
             break;
-        case 0x11:
+        case ACTOR_UNK_17:
             p2C = 200, health = 300, p34 = 0, p38 = 200, p40 = 300, p44 = 0, p54 = 1;
             break;
-        case 0x2E:
+        case ACTOR_UNK_46:
             p2C = 200, health = 200, p34 = 0, p38 = 150, p40 = 300, p44 = 0, p54 = 1;
             break;
-        case 0x0D:
+        case ACTOR_SATYR:
             p2C = 200, health = 200, p34 = 0, p38 = 50, p40 = 1, p44 = 1, p54 = 300;
             break;
-        case 0x16:
+        case ACTOR_COLLAPSING_HUT:
             p2C = 0, health = 0, p34 = 0, p38 = 0, p40 = 0, p44 = 0, p54 = 0;
             break;
-        case 0x18:
+        case ACTOR_BRAXIS:
             p2C = 0, health = 1000, p34 = 0, p38 = 0, p40 = 0, p44 = 0, p54 = 0;
             break;
-        case 0x25:
-        case 0x26:
+        case ACTOR_FROG:
+        case ACTOR_BIRD:
             *(MojoParams *)obj->vars.mojo.p = *(MojoParams *)tmpl->vars.mojo.p;
             return;
         default:
@@ -1897,8 +1886,8 @@ void Actor_SetParams(Object *obj, Object *tmpl, s32 type) {
         } else {
             obj->vars.actor.speed = p44;
         }
-        if (type == 0x13 || type == 0x2B || type == 0x34 || type == 0x2C || type == 0x2D ||
-            type == 0x33 || type == 0x1C || type == 0x1D || type == 0x1E || type == 0x2A) {
+        if (type == ACTOR_UNK_19 || type == ACTOR_UNK_43 || type == ACTOR_UNK_52 || type == ACTOR_UNK_44 || type == ACTOR_UNK_45 ||
+            type == ACTOR_UNK_51 || type == ACTOR_UNK_28 || type == ACTOR_UNK_29 || type == ACTOR_UNK_30 || type == ACTOR_UNK_42) {
             obj->vars.actor.variant = tmpl->vars.mojo.p[7];
         }
         if (tmpl->vars.mojo.p[10] > 0) {

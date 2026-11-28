@@ -7,17 +7,8 @@
 #include "src/game/core/main.h"
 #include "src/game/gfx/draw2d.h"
 
-/* Resources: the dissolve pattern (64x32 CI8) and its palette, and the 64x64 I8 "H" emblem
- * that masks the middle of a fade to black. */
-#if defined(VERSION_PAL)
-#define RES_FADE_TLUT 0x66C
-#define RES_FADE_PATTERN 0x66D
-#define RES_FADE_EMBLEM 0x5B2
-#else
-#define RES_FADE_TLUT 0x68B
-#define RES_FADE_PATTERN 0x68C
-#define RES_FADE_EMBLEM 0x5D1
-#endif
+/* Resources: the dissolve pattern CI8_FADE_DISSOLVE (64x32 CI8) and its palette TLUT_FADE_DISSOLVE, and the
+ * 64x64 I8 "H" emblem I8_FADE_EMBLEM that masks the middle of a fade to black. */
 
 /* Commands of Dissolve_Update (dissolve). */
 #define DISSOLVE_STEP 0
@@ -76,13 +67,13 @@ void Fade_Start(s32 out, s32 kind) {
             }
             gFadeState = FADE_DISSOLVE;
             if (out) {
-                Dissolve_Update(Resource_Load(RES_FADE_PATTERN), Resource_Load(RES_FADE_TLUT), 1, 14,
+                Dissolve_Update(Resource_Load(CI8_FADE_DISSOLVE), Resource_Load(TLUT_FADE_DISSOLVE), 1, 14,
                               DISSOLVE_START);
             } else {
-                Dissolve_Update(Resource_Load(RES_FADE_PATTERN), Resource_Load(RES_FADE_TLUT), 0, 14,
+                Dissolve_Update(Resource_Load(CI8_FADE_DISSOLVE), Resource_Load(TLUT_FADE_DISSOLVE), 0, 14,
                               DISSOLVE_START);
             }
-            Audio_PlaySfxAt(0x85, 1, 0.0f, NULL, 0);
+            Audio_PlaySfxAt(SFX1_UNK_133, 1, 0.0f, NULL, 0);
             break;
         case 2:
             if (out) {
@@ -109,7 +100,7 @@ void Fade_Start(s32 out, s32 kind) {
 
 /* Resets the dissolve and ends any fade. */
 void Fade_ResetDissolve(void) {
-    Dissolve_Update(Resource_Load(RES_FADE_PATTERN), Resource_Load(RES_FADE_TLUT), 1, 48,
+    Dissolve_Update(Resource_Load(CI8_FADE_DISSOLVE), Resource_Load(TLUT_FADE_DISSOLVE), 1, 48,
                   DISSOLVE_RESET);
     gFadeState = FADE_NONE;
 }
@@ -220,7 +211,7 @@ void Fade_Update(void) {
 /* Draws the "H" emblem mask at the fade level. */
 void Fade_DrawEmblem(void) {
     s32 level = gFadeLevel;
-    s32 id = Resource_Load(RES_FADE_EMBLEM);
+    s32 id = Resource_Load(I8_FADE_EMBLEM);
     f32 lo;
     f32 hi;
 

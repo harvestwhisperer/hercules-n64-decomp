@@ -48,8 +48,8 @@ void Rsc_LoadIndex(void) {
         }
         status = osPiRawReadIo(CART(rsc_ROM_START), (u32 *)&count);
         Rsc_Swap32((u32 *)&count);
-        if (count > 0x8B6) {
-            fatal_error("(%d):Too many files in .RSC num=%d max set=%d\n", status, count, 0x8B6);
+        if (count > 2230) {
+            fatal_error("(%d):Too many files in .RSC num=%d max set=%d\n", status, count, 2230);
         }
         sRscIndex = malloc(count * sizeof(RscEntry));
         PiDmaRead(CART(rsc_ROM_START) + 8, sRscIndex, count * sizeof(RscEntry), 0);

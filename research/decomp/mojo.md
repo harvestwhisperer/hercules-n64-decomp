@@ -99,10 +99,10 @@ Object kinds (key 4), with the MOJO object names that use them:
 | 0x51 | FIRE, -OBJECT | marker `Fire_Create`: creates the object itself from x, y, z and p0..p4 |
 | 0x53 | WARP, CUBE | type 0x4C (`Obj_CreateGeneric` makes a type 0x47 object, `Obj_CopyProps` sets 0x4C), `Warp_Update`; p9 0x5C..0x63 store it in `gOlympusBraxWarp`..`gOlympusBlockWarp` |
 | 0x54 | WARP, CUBE | type 0x4B: warp-in point (`gWarpInPoints`, max 20) |
-| 0x55 | — | in area 0xB: store the object in `D_801517D8[p3]` |
+| 0x55 | — | in area 0xB: store the object in `gSeapathObjects[p3]` |
 | 0x56 | — | `unk_170 = FallingBlock_Update` |
 | 0x57 | CAMERA | type 0x3F: GENOBJ camera (`gGenObjCameras`, max 10) |
-| 0x59 | — | `D_800BDD58 = 1` |
+| 0x59 | — | `gSpawnAsDialogTarget = 1` |
 | 0x5A | GOSPDSTL, GRSTATUE, OLKEY1, OLBLOCK, OLPED1/2 | store the object in a story-script global chosen by area and p1 (tables in `Mojo_LoadLevel`) |
 | 0x5B, 0x5C | CRCKWAL1/2, )ROCKWAL | type 0x40, health = p5; p6 = 1/2 load model slot 0x3C/0x3D (0x6EA/0x6EC) with ska 9/10 |
 | 0x5D | )FOTENT1/2 | type 0x40, `Spawner_Update`; loads actor type p9 and model slot 0x3F (ID 0x813) with ska 12..15 |
@@ -196,7 +196,7 @@ project's style; their current names are already tentative.
   `unk_40` is declared `u32` but compared `> 0` signed in `Actor_SetParams` (cast in the C).
 - `ParticleGen_Create` (tu_7A8B0.h): args 1 and 2 are `f32 *pos` and `s32 *rot` (now `s32`, cast).
 - `tu_66480.h` declares the story-script object slots (`gGosPedestal0`..`gGosPedestal4`,
-  `gAresLairObjects`, `D_801517D8` arrays) as `s32`; they hold `Object *` (`gAresLairObjects`, `D_801517D8`
+  `gAresLairObjects`, `gSeapathObjects` arrays) as `s32`; they hold `Object *` (`gAresLairObjects`, `gSeapathObjects`
   are arrays indexed by a counter / `unk_38`). `Mojo_LoadLevel` casts through `SLOT()`.
 - `SwitchObj_RemovePressed` (level.h, `void (void)`) is used only as an `unk_170` marker value here.
 - Sizes: `gActorTypeLoaded` 0xD4 (0x35 words; `gActorTypeLoaded+0xD0` is its last element), `gWarpInPoints` 0x50,
@@ -236,7 +236,7 @@ Line for docs/version_diffs.md (PAL section):
 Names proposed (tentative): `sMojoStoreNextObject` (`sMojoStoreNextObject`), `sMojoChestModelSlot`
 (`sMojoChestModelSlot`), `sMojoModelMode` (`sMojoModelMode`), `gSwitchObjects`/`gSwitchObjectCount`
 (`gSwitchObjects`/`gSwitchObjectCount`, the objects with update `SwitchObj_RemovePressed`, filtered by level).
-Not identified: `D_800B5CF8..D_800B5D00` (only cleared), `D_800BDD58` (set by kind 0x59, cleared by
+Not identified: `D_800B5CF8..D_800B5D00` (only cleared), `gSpawnAsDialogTarget` (set by kind 0x59, cleared by
 actor chunks, read by the archer creator in tu_56610). `gDialogVars+0x6C` is `gDialogVars` + 0x6C.
 
 ## Object vars views

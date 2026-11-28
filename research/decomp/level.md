@@ -39,9 +39,9 @@ indices) plus the front end, the attract demo and the story pictures/credits. Ev
   docs/resources.md already describes the pictures and credit strings.
 - `SwitchObj_RemovePressed` (switch objects of `gSwitchObjects`, added by `Mojo_LoadLevel` chunk 0x42) is called
   by `Level_InitScripts`, `dialog.c` and used as a marker value by `mojo.c`.
-- Owned data: `.data` `gCreditsStringsId`..`gStoryPictureIds` (credits state, `gLevelTable`, `D_800B599C`/
-  `D_800B59B4` glow colours, front-end volume flags `D_800B59D0/2/4`, demo state
-  `sDemoState/8/A`, `D_800B59DC`, `gStoryDialogs`, `gStoryPictureIds`); `.bss` `gCreditsNext`
+- Owned data: `.data` `gCreditsStringsId`..`gStoryPictureIds` (credits state, `gLevelTable`, `sGosPedestalGlowColors`/
+  `sOlympusGlowColors` glow colours, front-end volume flags `sSfxLevelChanged/2/4`, demo state
+  `sDemoState/8/A`, `sCurrentStory`, `gStoryDialogs`, `gStoryPictureIds`); `.bss` `gCreditsNext`
   (next credits string), `gCreditsLines` (lines of the current credits group).
 
 ## Functions (ROM order)
@@ -81,7 +81,7 @@ indices) plus the front end, the attract demo and the story pictures/credits. Ev
 | `OlympusPedWarp_Update` | pedestal watcher (effects, moves the pedestal model to the statue) | via `Olympus_InitScripts` | matching | — |
 | `OlympusBlock_Update` | olympus push block (`PushBlock_Update`, position class in `unk_94`) | via `Olympus_InitScripts` | matching | — |
 | `OlympusBlockWarp_Update` | effects while the push blocks are at 2/0/2 | via `Olympus_InitScripts` | NON_MATCHING: branch-free `&` of the three tests | — |
-| `Chasm_TriggerUpdate` | chasm sequence (`D_800B59CC` step, restarted by `D_800A8684`) | trigger of `Chasm_InitScripts` | matching | — |
+| `Chasm_TriggerUpdate` | chasm sequence (`sChasmStep` step, restarted by `gChasmRestart`) | trigger of `Chasm_InitScripts` | matching | — |
 | `Mill_Update` | spins `unk_C` while dialog variable 0x1B | via `Rooms_InitScripts`, `Traycus_InitScripts` | matching | — |
 | `ForestGate_Update` | forest gate (`DIALOG_VARS[unk_3C]` opens, sets `DIALOG_VARS[unk_40]`) | via `Forest_InitScripts` | matching | — |
 | `FrontEnd_Update` | front-end controller states 0/2/3/4/999 | `FrontEnd_Init` (`unk_170`) | matching (us, pal) | (keep) |
@@ -146,8 +146,8 @@ Counts: 51 functions, 42 matching (all four versions build), 9 `NON_MATCHING`.
 - `tu_66480.h`: the level-object slots are `Object *`, not `s32`: `gGrypStatue0`, `gGrypStatue1`,
   `gGrypStatue2`, `gGrypStatue3`, `gGosPedestal0`, `gMill1`, `gMill2`, `gForestKeyhole`,
   `gForestLever`, `gGosPedestal1`, `gGosPedestal3`, `gForestDoor1LOpen`, `gForestDoor2LOpen`, `gGosPedestal2`,
-  `D_80151E58`, `gForestDoor1ROpen`, `gForestDoor2ROpen`, `gGrypPlatform`, `gGrypLava1`..`gGrypHurt4`,
-  `D_80151E9C`, `gAstrFire`, `gGrypLava`, `gForestDoor1L`, `gForestDoor2L`, `gGosPedestal5`,
+  `gChasmEndObject`, `gForestDoor1ROpen`, `gForestDoor2ROpen`, `gGrypPlatform`, `gGrypLava1`..`gGrypHurt4`,
+  `gChasmTiltObject`, `gAstrFire`, `gGrypLava`, `gForestDoor1L`, `gForestDoor2L`, `gGosPedestal5`,
   `gTraycusWheel`, `gAstrDeath`, `gGrypDeath`, `gOlympusBlockWarp`, `gForestDoor1R`, `gForestDoor2R`,
   `gGosPedestal4`; `gAresLairObjects` is `Object *[4]`. This TU casts with `OBJ()`/`SLOTS()` meanwhile;
   `mojo.c` already declares several of the others as `Object *` locally.
@@ -157,8 +157,8 @@ Counts: 51 functions, 42 matching (all four versions build), 9 `NON_MATCHING`.
   rows are its elements (slots listed as `RSLOT_*` in level.c) and could be dropped or noted.
 - `sDemoTimer`: size 2 (`s16`); new row `sDemoIndex` (`s16`, demo index) added (all versions,
   +2 from `sDemoTimer`).
-- `D_800B599C`, `D_800B59B4`: `u8[6][4]` colours (RGBA) of the gos shrines and olympus
-  statues; `gStoryDialogs`: `char *[8]`; `D_800B59D0/D2/D4/D6`: `s16`.
+- `sGosPedestalGlowColors`, `sOlympusGlowColors`: `u8[6][4]` colours (RGBA) of the gos shrines and olympus
+  statues; `gStoryDialogs`: `char *[8]`; `sSfxLevelChanged/D2/D4/D6`: `s16`.
 - `DialogVars` (gDialogVars): pads split for the words used here (`unk_7C`, `unk_84`,
   `unk_88`, `unk_98`, `unk_B0` story picture, `unk_D4`, `unk_DC`) — layout unchanged.
   Dialog variable numbers used: 0x1A (`unk_68`, player type), 0x1B (`unk_6C`), 0x1F (`unk_7C`),
@@ -255,7 +255,7 @@ gryplair ones after their `ObjectVars` view.
   room3 starts `Mill_Update` on `MILL1`/`MILL2` (spin modes 2/1); room24 places Serena (player
   type 1) or Hercules (type 5) at (30, -595, -1345).
 - `MnemLair_TriggerUpdate`: callback of the kind-1, repeating, pre-activated
-  trigger `D_80151824` of `MnemLair_InitScripts`, so it runs every `Trigger_Update`:
+  trigger `gTrigMnemLair` of `MnemLair_InitScripts`, so it runs every `Trigger_Update`:
   `mnemStep` (dialog variable 0x25) 0 → 1, 2 → 3 with `Camera_SetMode(gCamera, 0x13, 0)`.
 - `GosWarp_Update`: `update` of gos `WARP` p9 0x62 (`gGosWarp`). Once `watched`
   (`gGosPedestal5`) has `shrine.done == 1`: sfx 0x5E at volume 225 and effects 0x73..0x76
@@ -286,10 +286,10 @@ gryplair ones after their `ObjectVars` view.
   (`gOlympusBlockWarp`): while the blocks' zones are 2/0/2 effects once and `Warp_Update`; else
   removes the effects with sfx 0x86.
 - `Chasm_TriggerUpdate`: callback of the repeating, pre-activated trigger
-  `D_80151868` of `Chasm_InitScripts` on `D_80151E9C` (area 5 "chasm", no level in us): swaps it in
+  `gTrigChasm` of `Chasm_InitScripts` on `gChasmTiltObject` (area 5 "chasm", no level in us): swaps it in
   for its `link`, waits for `D_800BDA98[0]` and `[1]`, tilts it (`rotX`, accelerating by 40) to
-  0x3FFF while no dialog is open, swaps back and stores `doneFrame`. Step in `D_800B59CC`,
-  restarted by `D_800A8684` (set by `Area_Leave`).
+  0x3FFF while no dialog is open, swaps back and stores `doneFrame`. Step in `sChasmStep`,
+  restarted by `gChasmRestart` (set by `Area_Leave`).
 - `Mill_Update`: `update` of room3 `MILL1`/`MILL2` and traycus `TRWHEEL`: spins
   `rotZ` by -0x100/-0x280/+0x280 (`mill.spinMode` 0..2) while `cyclopsState` (dialog variable 0x1B)
   is set.

@@ -65,7 +65,7 @@ Names (suggestions; each error string names its function):
 Purpose: level event-trigger list. `Trigger_Add` appends a trigger (type, params, object,
 callback) to the array at `gTriggers` (stride 0x3C, count `gTriggerCount`). It is called from 7 TUs,
 including all three level modules. `Trigger_Update` polls triggers by type (distance to the player,
-`D_8014606C` button/interaction flag, …). `Story_ClearObjects` resets level globals (called from tu_0A450).
+`gInteractPressed` button/interaction flag, …). `Story_ClearObjects` resets level globals (called from tu_0A450).
 No candidates.
 
 ```
@@ -165,10 +165,10 @@ all point to LevelSelect_Go. Every non-start function is `no`. No candidates.
 src/game/ui/pause Pause_Update candidate pad; pause menu (PAUSED / Level Select / Inventory / Map / Vital Statistics)
 ```
 
-Odd: in us `D_800B780C` is a single word of tu_72FD0 (read and written by Serena_Footsteps), but the
+Odd: in us `sSerenaStepBPlayed` is a single word of tu_72FD0 (read and written by Serena_Footsteps), but the
 splat label runs 800B780C–800B7A58 and swallows the start of tu_77150's menu table at
 **800B7810**. That address is 16-aligned and is the right .data start for tu_77150. A data label
-`gPauseMenu` (owner tu_77150) should be added so that `D_800B780C` is 4 bytes. The same likely
+`gPauseMenu` (owner tu_77150) should be added so that `sSerenaStepBPlayed` is 4 bytes. The same likely
 applies in the other versions: check with `data_map.py`.
 
 Names (suggestions): `Pause_LevelSelect1`/`Pause_LevelSelect2`/`Pause_LevelSelect3` open Level Select 1/2/3
@@ -276,7 +276,7 @@ resembles libc, libsn or hand-written asm.
    `candidate`. The level-module and actor-module templates are good evidence for promoting
    tu_66C50/tu_6BA50/tu_72FD0 and tu_84A90/tu_85C10 to `split`.
 2. Data label fix: add `gPauseMenu` (tu_77150 pause-menu table). It is currently inside
-   `D_800B780C`, which is a 4-byte tu_72FD0 variable.
+   `sSerenaStepBPlayed`, which is a 4-byte tu_72FD0 variable.
 3. Optional names (all suggestions, evidence above): `eulertoquat`, `arccos` (tu_63690);
    `ChainDialog`, `DisplayDialog` (tu_63E70); scheduler names for tu_79F10 (decide between
    SDK-style `osSc*` and local `sc*`). TU file names `quat`, `dialog`, `pause`, `sched`.

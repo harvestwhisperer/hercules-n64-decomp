@@ -19,22 +19,22 @@ extern s32 gFogR; /* fog color: red */
 extern s32 gFogG; /* fog color: green */
 extern s32 gFogB; /* fog color: blue */
 extern s32 gFarPlane;
-extern s32 D_800BCCB0;
-extern s32 D_800BCA30;
-extern s32 D_800BDD58;
+extern s32 gNearPlane;
+extern s32 gSystemStringsLoaded;
+extern s32 gSpawnAsDialogTarget;
 extern s32 D_800BCC88;
 extern s32 gDialogBoxLoaded;
 extern s32 gWeatherState;
-extern s32 D_800BDE9C;
+extern s32 gUseReflectLookAt;
 extern s32 gSaveSlot;
 extern s32 gLanguage;
 extern s32 gDemoEnded;
 extern s32 gMusicFadeStep; /* music volume change per frame */
-extern s32 D_800BCC78;
+extern s32 gDialogPaused;
 extern s32 gSectorWeather;
-extern s32 D_800BDB20;
+extern s32 gRestorePlayerAlpha;
 extern s32 gDialogBoxShown;
-extern s32 D_800BDA0C;
+extern s32 gCameraPreset;
 #if defined(VERSION_PAL)
 #endif
 
@@ -50,9 +50,9 @@ void Game_CreateBaseObjects(void) {
     Camera_Create();
 }
 
-/* Creates a type-1 object that draws the model in slot `slot`. */
+/* Creates an OBJ_TYPE_UNK_1 object that draws the model in slot `slot`. */
 Object *Obj_CreateModel(s32 slot) {
-    Object *obj = Obj_Create(1, 0, 0, 0);
+    Object *obj = Obj_Create(OBJ_TYPE_UNK_1, 0, 0, 0);
 
     obj->draw = (void (*)(Object *))Obj_DrawModel;
     obj->rotY = 0;
@@ -64,7 +64,7 @@ Object *Obj_CreateModel(s32 slot) {
 }
 
 Object *Obj_CreateGeneric(void) {
-    return Obj_Create(0x47, 0, 0, 0);
+    return Obj_Create(OBJ_TYPE_GENERIC, 0, 0, 0);
 }
 
 /* Selects font 0 and, when fog is on, sets the fog color and range. */
@@ -94,44 +94,44 @@ void Game_ResetProgress(void) {
  * gDialogVars. */
 void Game_InitGlobals(void) {
     gFrameCount = 0;
-    D_800BCA30 = 0;
+    gSystemStringsLoaded = 0;
     gFogNear = 992;
     gFogR = 0;
     gFogG = 0;
     gFogB = 0x40;
     gFogEnabled = 1;
     gFarPlane = 25000;
-    D_800BCCB0 = 50;
-    gCurrentArea = 44;
+    gNearPlane = 50;
+    gCurrentArea = AREA_TITLELEV;
     gDialogActive = 0;
-    D_800BDD58 = 0;
+    gSpawnAsDialogTarget = 0;
     D_800BCC88 = 1;
     gDialogBoxLoaded = -1;
     gWeatherState = 0;
     gFontId = -1;
     gSpellEffectCount = 0;
     gMnemAimTarget = NULL;
-    D_800BDE9C = 0;
+    gUseReflectLookAt = 0;
     gSaveSlot = 0;
     gWeatherDrift[0] = gWeatherDrift[1] = gWeatherDrift[2] = 0.0f;
-    D_800BCCF0 = 1.0f;
+    gProjScale = 1.0f;
     memset((char *)gDialogFaceRsc, -1, sizeof(gDialogFaceRsc));
     gDemoPlaying = 0;
     gDemoEnded = 0;
     gMusicFadeStep = 0;
-    D_800BDDB0 = 0;
-    D_800BCC78 = 0;
+    gCameraRestorePending = 0;
+    gDialogPaused = 0;
     gSectorWeather = 0;
     if (gLanguage == 0) {
         gLanguage = 0;
     }
-    D_800C8174 = 0;
-    D_800BDB20 = 0;
+    gWarpActive = 0;
+    gRestorePlayerAlpha = 0;
     gDialogBoxShown = 0;
     gPlayerSwitchState = 0;
-    D_800BDA0C = 0;
+    gCameraPreset = 0;
 #if defined(VERSION_PAL)
-    D_pal_800BE008 = 0;
+    gInteractIconReady = 0;
 #endif
     Game_ResetProgress();
 }

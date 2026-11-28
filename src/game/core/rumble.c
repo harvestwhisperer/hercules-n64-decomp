@@ -53,7 +53,7 @@ void Rumble_ThreadMain(void *arg) {
     while (TRUE) {
         osRecvMesg(&gRumbleQueue, (OSMesg *)&msg, OS_MESG_BLOCK);
         cmd = msg->cmd;
-        sRumblePort = 0;
+        sRumblePort = CONTROLLER_1;
         val = msg->arg;
         switch (cmd) {
             case 0:

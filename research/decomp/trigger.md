@@ -11,16 +11,16 @@ Event triggers for level scripts, plus the clear of a block of level-state globa
 - `Trigger_Update(kind)` tests every not-yet-fired trigger of that kind (0 = all) against the
   player `gPlayer`; a fired trigger starts its dialog (`Dialog_LoadByName`, and clears bit
   0x8000 of `gContPressed`, the A button, so the press is consumed) and calls `callback(obj)`.
-- Kinds: 1 fires while `unk_C` is set; 2 when `D_8014606C` is set; 3 within `range`
+- Kinds: 1 fires while `unk_C` is set; 2 when `gInteractPressed` is set; 3 within `range`
   (`Obj_Distance`) and facing it (`Obj_InView`, 0x5000); 4/5 when `Obj_DistanceXZ` /
-  `Obj_DistanceTo` of the stored parameters is within `range`; 6 `D_8014606C` + facing + within
-  range (distance mode 0 for a type-0x18 object with `unk_130 == 0`); 7 `D_8014606C` + within range
+  `Obj_DistanceTo` of the stored parameters is within `range`; 6 `gInteractPressed` + facing + within
+  range (distance mode 0 for a type-0x18 object with `unk_130 == 0`); 7 `gInteractPressed` + within range
   + `Obj_FacingEachOther`. 6/7 set `unk_C` when they fire. 3-7 never fire for player characters 1/2
   (`unk_10`) while `unk_4C` or `unk_50` is set.
 - `Story_ClearObjects` zeroes 58 bss words (`gGosPedestal0`..`gGosPedestal4`), most used by other
   TUs (level, npc, ...); called from `Area_ResetState` (`tu_0A450`), i.e. level state reset.
 
-`D_8014606C` is probably an "action pressed" flag (kinds 2/6/7 need it); not proven.
+`gInteractPressed` is probably an "action pressed" flag (kinds 2/6/7 need it); not proven.
 
 ## Functions
 
@@ -68,13 +68,13 @@ Event triggers for level scripts, plus the clear of a block of level-state globa
 
 - The globals cleared by `Story_ClearObjects` and the other words in us 0x801517C4..0x80151F38 are
   story-script object slots (`Object *`), trigger indices and the dummy counters; all are declared
-  in `tu_66480.h` now with the right types (`D_801517D8` `Object *[5]`, `gAresLairObjects` `Object *[4]`).
+  in `tu_66480.h` now with the right types (`gSeapathObjects` `Object *[5]`, `gAresLairObjects` `Object *[4]`).
 - Slots: `Mojo_LoadLevel` stores MOJO objects of kind 0x5A by (area, p1), kind 0x55 by p3 (area
   0xB) and kind 0x53 WARPs by p9 0x5C..0x63. A MOJO parse of all us levels gives each slot's object
   name (GOSPDSTL, MILL1/2, FOKEYHOL, RDLEVRUP, FODOR*, TRCGATE0-3, TRWHEEL, ALGONG0-2, ALFIRE,
   ALDETH, GRSTATUE, GRLAVA*, GRDETH, GRPLAT, GRHURT1-4, OLBLOCK, OLPED1/2, OLKEY1, OLWARP1;
-  per-slot list in the header comments and atlas notes). Area 5 ("chasm", `D_80151E58`,
-  `D_80151E9C`) has no level in us (`gLevelTable[4]` mojo id -1).
+  per-slot list in the header comments and atlas notes). Area 5 ("chasm", `gChasmEndObject`,
+  `gChasmTiltObject`) has no level in us (`gLevelTable[4]` mojo id -1).
 - Trigger indices: the dialog name passed to `Trigger_Add` (`Farm_InitScripts`: DLCHER_*; mnemlair
   DLHIND_MNEMLAIR_READ). `Trigger.unk_C`: scripts set it to fire a kind-1 trigger; kinds 6/7 set it.
 - TU name proposal: `src/game/world/trigger` (tentative: `Trigger_Add`, `Trigger_Update`, `gTriggers`).

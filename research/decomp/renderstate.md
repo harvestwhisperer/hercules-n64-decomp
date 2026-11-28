@@ -18,7 +18,7 @@ Evidence (all from the emitted F3DEX2 words; decoded with ultralib's `gbi.h`):
   bit 0 lighting (`G_LIGHTING`), bit 1 smooth shading (`G_SHADING_SMOOTH`), bits 2–4 render-mode
   index, bits 5–7 combine index, bit 8 fog (`G_FOG` + `G_CYC_2CYCLE` and the fog tables), bits
   9–11 texture generation (1 = `G_TEXTURE_GEN | G_TEXTURE_GEN_LINEAR` with a 32×32 RGBA16 texture
-  `D_800A88B8`, `G_TP_PERSP`, `G_TF_BILERP`, `gSPTexture` scale `sTexGenScale` (0x7C0); 2 =
+  `gTexGenTexture`, `G_TP_PERSP`, `G_TF_BILERP`, `gSPTexture` scale `sTexGenScale` (0x7C0); 2 =
   `G_TEXTURE_GEN` with `Gfx_SetHiliteTile` (scrolling `gDPSetTileSize`), `gSPTexture(0x7C0)`,
   prim color `(0xAF,0,0xAF,0x12)`, the same buffer as a 32×32 I4 texture), bits 12–13 color
   dither (0 `G_CD_BAYER`, 1 `G_CD_MAGICSQ`, 2 `G_CD_NOISE`, 3 `G_CD_DISABLE`), bit 14 an eighth
@@ -39,8 +39,8 @@ Evidence (all from the emitted F3DEX2 words; decoded with ultralib's `gbi.h`):
   - `D_800A8790` (8 zero bytes before the first table) is unreferenced.
 - Owned `.data` also holds `D_800A8810`, `D_800A8814`, `D_800A8818` (+4 pad), `D_800A8870`,
   `D_800A8874` (`s16`, 0), `sTexGenScale` (`u16` 0x7C0), then words up to the next TU.
-- External data: `D_800A86E0` (`.data` of `src/game/core/memory`, set to the texture-gen mode 1 or 0),
-  `D_800A88B8` (`.data` of `src/game/core/main`, the texture buffer, also referenced from a display
+- External data: `gTexGenMode` (`.data` of `src/game/core/memory`, set to the texture-gen mode 1 or 0),
+  `gTexGenTexture` (`.data` of `src/game/core/main`, the texture buffer, also referenced from a display
   list at `0x800A8D0C`).
 - Callers: `RenderState_Pack` from ~100 sites in ~25 TUs (npc, level, mojo, actors…; the result is
   stored for later `RenderState_Set` calls); `RenderState_Set`, `RenderState_SetPrimDepth` and `RenderState_ClearPrimDepth`
@@ -83,7 +83,7 @@ Evidence (all from the emitted F3DEX2 words; decoded with ultralib's `gbi.h`):
   `gRenderModesFog` 0x28, `D_800A8810`/`D_800A8814`/`D_800A8870` 0x4, `D_800A8818` 0x4 (+4 pad),
   `sTexGenScale` 0x2.
 - New struct `RenderState` in `include/types/gfx.h` (0x18 bytes, `SIZE_ASSERT`).
-- Added `extern s32 D_800A86E0` to `memory.h`, `extern u8 D_800A88B8[]` and
+- Added `extern s32 gTexGenMode` to `memory.h`, `extern u8 gTexGenTexture[]` and
   `Gfx_SetHiliteTile(void)` to `tu_19450.h`.
 
 ## Toolchain / matching notes

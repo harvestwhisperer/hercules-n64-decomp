@@ -9,9 +9,9 @@ content, call graph and .data/.rodata evidence, not padding.
 **Purpose.** This is the C half of the SN libsn debug stub, not game code. It contains:
 - interrupt save/restore through `tu_09BD0`'s getsr/setsr: `host_lock`, `host_unlock`
 - PI-safe word write/read with a PI busy-wait: `80F8`, `8130`
-- a busy delay on the first .bss word `D_800BBFC0`: `816C`
+- a busy delay on the first .bss word `spin_count`: `816C`
 - byte and block copy/fill between RAM and the dev-cart window `0xB1FE0000`/`0xB1FF0000`: `81B4`…`8650`
-- region transfer driven by the address-range table `D_800A8630` (the first .data label): `86C4`
+- region transfer driven by the address-range table `host_mem_map` (the first .data label): `86C4`
 - stub init, which installs the exception vector via `host_iface_subinit`: `8874`
 - the debugger command loop, called from the asm exception handler `func_8000913C`. It owns the first .rodata label, `jtbl_80000440`: `88E0`
 - host call (writes `0xB1FFFFE0..EC` and polls): `8B0C`
@@ -89,11 +89,11 @@ src/game/core/memory DynVtx_Begin candidate pad MEMORY.c __FILE__ string (DynVtx
 **Cuts.** None (high confidence).
 - `Memory_Init`: reject. `111A8` (`no`, so it would go with `11120`) resets `gDynVtxTop` and `gDynVtxFrameBase`, the exact state of `11070`/`110C4`. The .bss cluster `gDisplayListLimits–D_800CC1F4` is shared by `11070`, `11120` and `111A8`, and its rodata `D_80000C70` sits right after the MEMORY.c strings.
 
-**Note.** `D_800A86E0` (.data, between memory's `D_800A86C0` and tu_11E80's `D_800A86F8`) is used only by `RenderState_Set` in tu_13540. That is fine if it is a global defined in MEMORY.c or the tu_11E80 file. `owners.tsv` marks it as a conflict.
+**Note.** `gTexGenMode` (.data, between memory's `D_800A86C0` and tu_11E80's `sDlConvLightColors`) is used only by `RenderState_Set` in tu_13540. That is fine if it is a global defined in MEMORY.c or the tu_11E80 file. `owners.tsv` marks it as a conflict.
 
 ## src/game/gfx/dlconv (us 11E80-13540)
 
-**Purpose.** Five structurally identical converters from a model command stream (u16 opcodes `0x70xx`) to F3DEX2 GBI. They emit `0x01` G_VTX, `0x05` G_TRI1 and `0x06` G_TRI2, plus `E200001C` othermode. Each has one jump table (`jtbl_80000C90…DD0`). None is referenced from code or data, so they are dead code linked in. `DlConv_LightColor` uses `D_800A86F8..8700`; three of them call `TexList_GetRenderClass`/`B038` (tu_1B7A0).
+**Purpose.** Five structurally identical converters from a model command stream (u16 opcodes `0x70xx`) to F3DEX2 GBI. They emit `0x01` G_VTX, `0x05` G_TRI1 and `0x06` G_TRI2, plus `E200001C` othermode. Each has one jump table (`jtbl_80000C90…DD0`). None is referenced from code or data, so they are dead code linked in. `DlConv_LightColor` uses `sDlConvLightColors..8700`; three of them call `TexList_GetRenderClass`/`B038` (tu_1B7A0).
 
 ```
 src/game/gfx/dlconv DlConv_LightColor candidate pad; no cut
@@ -116,16 +116,16 @@ Then comes render-state setup:
 
 Then MATRIX.c (matrix pool `gRotMats`, count rot_num `rot_num`, max 0x140).
 
-Correction to the brief/roadmap: the MATRIX.c users are `RotMat_LoadIdentity`, `RotMat_Load`, `RotMat_LoadObj` and `RotMat_LoadObjF`; there is no `func_8001724C`. All four pass "MAX NUMBER OF ROT_MATS EXCCEDED %d MAX=%d %s %d" (`D_80000F60`) and "D:/Dev/Hercules/MATRIX.c" (`D_80000F94`), with `__LINE__` 0x93, 0xCC, …, 0x1AB (monotonic). `string_xref.tsv` misses `D_80000F94` because splat emitted it as `.word`.
+Correction to the brief/roadmap: the MATRIX.c users are `RotMat_LoadIdentity`, `RotMat_Load`, `RotMat_LoadObj` and `RotMat_LoadObjF`; there is no `func_8001724C`. All four pass "MAX NUMBER OF ROT_MATS EXCCEDED %d MAX=%d %s %d" (`sRotMatOverflowFmt`) and "D:/Dev/Hercules/MATRIX.c" (`sMatrixFileName`), with `__LINE__` 0x93, 0xCC, …, 0x1AB (monotonic). `string_xref.tsv` misses `sMatrixFileName` because splat emitted it as `.word`.
 
 ```
 src/game/gfx/objdraw Obj_InViewRange candidate pad; Draw* primitives (DrawTrailEffect, DrawScreenGourQuad, Draw3DSprite, DrawGourBall)
 src/game/gfx/renderstate RenderState_Apply candidate render-state setup; own .data run gCombineModes-sTexGenScale used only by 16A20/16B58
-src/game/math/matrix func_80017120 candidate MATRIX.c __FILE__ (RotMat_LoadIdentity..80017A50); rodata starts 16-aligned at D_80000F60
+src/game/math/matrix func_80017120 candidate MATRIX.c __FILE__ (RotMat_LoadIdentity..80017A50); rodata starts 16-aligned at sRotMatOverflowFmt
 ```
 
 **Cut at `func_80017120` → `src/game/math/matrix` (MATRIX.c): high confidence.**
-- .rodata: the MATRIX.c labels start at `D_80000F60`, which is 16-aligned, directly after `DrawGourBall`'s last labels (`D_80000F54..F5C`). `D_80000F60`/`F94` are shared by all four MATRIX users, so they are one object.
+- .rodata: the MATRIX.c labels start at `sRotMatOverflowFmt`, which is 16-aligned, directly after `DrawGourBall`'s last labels (`D_80000F54..F5C`). `sRotMatOverflowFmt`/`F94` are shared by all four MATRIX users, so they are one object.
 - The first MATRIX user `17128` is `no`, so the object must start at or before it. `func_80017120` is an empty function (`jr ra; nop`) called only by `727C`/`751C`/`7A50`, i.e. a static stub of the MATRIX file.
 - The functions before it (`17098`, `170E0`) are display-list helpers of the draw code, with callers `15A28` and tu_1FCA0.
 - `__LINE__` 147 for the first error site leaves room for the includes plus the stub.

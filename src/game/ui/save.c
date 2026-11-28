@@ -16,34 +16,6 @@
 #include "src/game/ui/save.h"
 #include "types/save.h"
 
-/* Resources: the menu background (328x240 CI8) and its TLUT, the pictures of the legal screen
- * (96x107) and of the developer screen (96x162), and the system messages (+ language). */
-#if defined(VERSION_PAL)
-#define RES_MENU_BG 0x34D
-#define RES_MENU_TLUT 0x34C
-#define RES_LEGAL_PIC 0x824
-#define RES_DEV_PIC 0x669
-#define RES_SYSTEM_STRINGS 0x783
-#elif defined(VERSION_P1999)
-#define RES_MENU_BG 0x36B
-#define RES_MENU_TLUT 0x36A
-#define RES_LEGAL_PIC 0x842
-#define RES_DEV_PIC 0x688
-#define RES_SYSTEM_STRINGS 0x7A2
-#elif defined(VERSION_P2000)
-#define RES_MENU_BG 0x36B
-#define RES_MENU_TLUT 0x36A
-#define RES_LEGAL_PIC 0x842
-#define RES_DEV_PIC 0x688
-#define RES_SYSTEM_STRINGS 0x7A2
-#else
-#define RES_MENU_BG 0x36B
-#define RES_MENU_TLUT 0x36A
-#define RES_LEGAL_PIC 0x844
-#define RES_DEV_PIC 0x688
-#define RES_SYSTEM_STRINGS 0x7A2
-#endif
-
 /* Slots of gMenuResIds */
 #define RSLOT_MENU_BG 0
 #define RSLOT_MENU_TLUT 1
@@ -52,41 +24,34 @@
 #define RSLOT_DEV_PIC 22
 #define RSLOT_DEV_TLUT 23
 
-/* Sound effects */
-#define SFX_SELECT 0x25
-#define SFX_MOVE 0x2B
-#define SFX_DELETE 0x86
-#define SFX_DELETE_ASK 0x88
-
-
 #define MENU_BUTTONS (A_BUTTON | START_BUTTON)
 
 /* .data */
-extern s32 D_800B4BD0;          /* Pak_GetFilesUsed() */
+extern s32 sSavePakFilesUsed;          /* Pak_GetFilesUsed() */
 extern u8 sMenuTextColor[4];        /* menu text color */
 extern s32 sSaveFileRead;          /* the save file was read */
-extern s32 D_800B4BE4;          /* Controller Pak status (Pak_Identify) */
+extern s32 sPakStatus;          /* Controller Pak status (Pak_Identify) */
 extern s32 sFirstPakCheck;
 extern void *sSaveMenuStates[]; /* state functions, NULL-terminated */
-extern s32 D_800B4C2C;          /* fade-out started */
+extern s32 sDevScreenFading;          /* fade-out started */
 extern s32 D_800B4C30;
 extern s32 sNoteDeleteAsked;          /* note manager: deletion asked */
 extern s32 sNoteToDelete;          /* note manager: note to delete; -1 = none */
 
 /* Globals of other objects */
 extern s32 D_800B4BBC;
-extern s32 D_800BCA30;          /* system strings loaded */
-extern s32 D_800BD2E0;
-extern s32 D_800BDA14;
-extern s32 D_800BDA8C;
+extern s32 gSystemStringsLoaded;          /* system strings loaded */
+extern s32 gSavedCameraRecenterBlocked;
+extern s32 gSavedCameraAutoTurn;
+extern s32 gSavedCameraSnap;
 extern Object gSavedCamera;
-extern s32 D_800BDCD8;
+extern s32 gSavedCameraBlockedFrames;
 extern s32 gSfxVolume;          /* effects volume */
-extern f32 D_800BDDB8[3];
-extern s32 D_800BDDCC, D_800BDDD4, D_800BDDD8, D_800BDDDC;
+extern f32 gSavedCameraHoldPos[3];
+extern s32 gSavedCameraDist0, gSavedCameraDist1, gSavedCameraDist2, gSavedCameraDist3;
 extern s32 gLanguage;          /* language */
-extern s32 D_800C7EB4;
-extern s32 D_800C8194;
+extern s32 gSavedStickIdleFrames;
+extern s32 gSavedCameraHold;
 extern SaveSlot gSaveFile[3]; /* save file */
 
 /* Controller and Controller Pak state (tu_1DEA0) */
@@ -141,25 +106,25 @@ void ScrollingBackdrop_Draw(Object *obj) {
 /* State: loads the menu pictures; stays on the no-controller screen without controller 1. */
 void NoController_State(Object *obj) {
     SetAllocTag(14);
-    gMenuResIds[RSLOT_MENU_BG] = Resource_Load(RES_MENU_BG);
-    gMenuResIds[RSLOT_MENU_TLUT] = Resource_Load(RES_MENU_TLUT);
+    gMenuResIds[RSLOT_MENU_BG] = Resource_Load(CI8_MENU_BG); /* menu background, 328x240 */
+    gMenuResIds[RSLOT_MENU_TLUT] = Resource_Load(TLUT_MENU_BG);
     Tlut_SetAlphaAll(rsc_get_data(gMenuResIds[RSLOT_MENU_TLUT]));
-    gMenuResIds[RSLOT_LEGAL_PIC] = Resource_Load(RES_LEGAL_PIC);
+    gMenuResIds[RSLOT_LEGAL_PIC] = Resource_Load(CI8_LEGAL_PIC); /* legal screen picture, 96x107 */
     gMenuResIds[RSLOT_LEGAL_TLUT] = gMenuResIds[RSLOT_MENU_TLUT];
-    gMenuResIds[RSLOT_DEV_PIC] = Resource_Load(RES_DEV_PIC);
+    gMenuResIds[RSLOT_DEV_PIC] = Resource_Load(CI8_DEV_PIC); /* developer screen picture, 96x162 */
     gMenuResIds[RSLOT_DEV_TLUT] = gMenuResIds[RSLOT_MENU_TLUT];
     if (obj->vars.saveMenu.entered) {
         gClearFramebuffer = TRUE;
         obj->vars.saveMenu.entered = FALSE;
     }
-    if (Cont_IsConnected(0)) {
+    if (Cont_IsConnected(CONTROLLER_1)) {
         obj->timer = 200;
         SaveMenu_Step(obj, 1);
         return;
     }
-    if (!D_800BCA30) {
-        D_800BCA30 = TRUE;
-        gSystemStringsId = Resource_Load(RES_SYSTEM_STRINGS);
+    if (!gSystemStringsLoaded) {
+        gSystemStringsLoaded = TRUE;
+        gSystemStringsId = Resource_Load(STRINGS_SYSTEM);
         gSystemStrings = rsc_get_data(gSystemStringsId);
     }
     obj->draw = NoController_Draw;
@@ -168,9 +133,9 @@ void NoController_State(Object *obj) {
 /* State: the Rumble Pak / Controller Pak notice until START. */
 void PakNotice_State(Object *obj) {
     obj->draw = PakNotice_Draw;
-    if (gContPressed[0] & START_BUTTON) {
-        Audio_PlaySfxAt(SFX_SELECT, 0, 0.0f, NULL, 0);
-        gContPressed[0] = 0;
+    if (gContPressed[CONTROLLER_1] & START_BUTTON) {
+        Audio_PlaySfxAt(SFX0_UNK_37, 0, 0.0f, NULL, 0);
+        gContPressed[CONTROLLER_1] = 0;
         SaveMenu_Step(obj, 1);
     }
 }
@@ -180,8 +145,8 @@ void PakNotice_State(Object *obj) {
 void RumbleInsert_State(Object *obj) {
     obj->draw = RumbleInsert_Draw;
     Menu_MoveCursor(obj, 2);
-    if (gContPressed[0] & MENU_BUTTONS) {
-        Audio_PlaySfxAt(SFX_SELECT, 0, 0.0f, NULL, 0);
+    if (gContPressed[CONTROLLER_1] & MENU_BUTTONS) {
+        Audio_PlaySfxAt(SFX0_UNK_37, 0, 0.0f, NULL, 0);
         if (obj->vars.saveMenu.cursor == 0 || (obj->vars.saveMenu.cursor == 1 && Mempak_CheckRumble() == 14)) {
             obj->vars.saveMenu.cursor = 0;
             SaveMenu_Step(obj, 1);
@@ -206,10 +171,10 @@ void PakCheck_State(Object *obj) {
 
     obj->draw = SaveMenu_DrawBackground;
     gPakDamaged = 0;
-    Pak_PollPlugged(0);
+    Pak_PollPlugged(CONTROLLER_1);
     gPakReady = 0;
-    D_800B4BE4 = Pak_Identify();
-    switch (D_800B4BE4) {
+    sPakStatus = Pak_Identify();
+    switch (sPakStatus) {
         case 0:
         case 2:
             SAVE_CLEAR();
@@ -218,15 +183,15 @@ void PakCheck_State(Object *obj) {
         case 1:
         case 3:
             Pak_Lock();
-            D_800B4BD0 = Pak_GetFilesUsed(0);
+            sSavePakFilesUsed = Pak_GetFilesUsed(0);
             Pak_Unlock();
-            if (D_800B4BD0 != 0) {
+            if (sSavePakFilesUsed != 0) {
                 Save_ReadFile();
                 gDialogVars.mempakCommand = 0;
             } else {
                 SAVE_CLEAR();
             }
-            if (!sSaveFileRead && (D_800B4BD0 == 16 || gPakFreeBytes / 256 < 16)) {
+            if (!sSaveFileRead && (sSavePakFilesUsed == 16 || gPakFreeBytes / 256 < 16)) {
                 full = TRUE;
             }
             if (gPakDamaged) {
@@ -234,8 +199,8 @@ void PakCheck_State(Object *obj) {
             } else if (full) {
                 SaveMenu_Step(obj, 6);
             } else {
-                if ((gContHeld[0] & START_BUTTON) && sFirstPakCheck) {
-                    Audio_PlaySfxAt(SFX_SELECT, 0, 0.0f, NULL, 0);
+                if ((gContHeld[CONTROLLER_1] & START_BUTTON) && sFirstPakCheck) {
+                    Audio_PlaySfxAt(SFX0_UNK_37, 0, 0.0f, NULL, 0);
                     SaveMenu_Step(obj, 7);
                 } else {
                     SaveMenu_Step(obj, 8);
@@ -244,13 +209,13 @@ void PakCheck_State(Object *obj) {
             }
             break;
     }
-    gSfxVolumeMax = gSfxVolume = 0x4850;
-    gMusicVolumeMax = gMusicVolume = 0x26F0;
-    Audio_SendCmd(0, gMusicVolume); /* music volume */
-    Audio_SendCmd(1, gSfxVolume); /* effects volume */
-    Audio_SendCmd(10, 0x30);
-    Audio_SendCmd(11, 0x80);
-    gSystemStringsId = Resource_Load(RES_SYSTEM_STRINGS + gLanguage);
+    gSfxVolumeMax = gSfxVolume = 18512;
+    gMusicVolumeMax = gMusicVolume = 9968;
+    Audio_SendCmd(AUDIO_CMD_MUSIC_VOLUME, gMusicVolume);
+    Audio_SendCmd(AUDIO_CMD_SFX_VOLUME, gSfxVolume);
+    Audio_SendCmd(AUDIO_CMD_NEXT_SFX_VOLUME, 48);
+    Audio_SendCmd(AUDIO_CMD_NEXT_SFX_PAN, 128);
+    gSystemStringsId = Resource_Load(STRINGS_SYSTEM + gLanguage);
     gSystemStrings = rsc_get_data(gSystemStringsId);
 }
 
@@ -258,8 +223,8 @@ void PakCheck_State(Object *obj) {
 void NoPak_State(Object *obj) {
     obj->draw = NoPak_Draw;
     Menu_MoveCursor(obj, 2);
-    if (gContPressed[0] & MENU_BUTTONS) {
-        Audio_PlaySfxAt(SFX_SELECT, 0, 0.0f, NULL, 0);
+    if (gContPressed[CONTROLLER_1] & MENU_BUTTONS) {
+        Audio_PlaySfxAt(SFX0_UNK_37, 0, 0.0f, NULL, 0);
         switch (obj->vars.saveMenu.cursor) {
             case 0:
                 SaveMenu_Step(obj, -1);
@@ -289,8 +254,8 @@ void NoPak_Draw(Object *obj) {
 void PakDamaged_State(Object *obj) {
     obj->draw = PakDamaged_Draw;
     Menu_MoveCursor(obj, 3);
-    if (gContPressed[0] & MENU_BUTTONS) {
-        Audio_PlaySfxAt(SFX_SELECT, 0, 0.0f, NULL, 0);
+    if (gContPressed[CONTROLLER_1] & MENU_BUTTONS) {
+        Audio_PlaySfxAt(SFX0_UNK_37, 0, 0.0f, NULL, 0);
         switch (obj->vars.saveMenu.cursor) {
             case 0:
                 SaveMenu_Step(obj, -2);
@@ -299,7 +264,7 @@ void PakDamaged_State(Object *obj) {
                 SaveMenu_Step(obj, 1);
                 break;
             case 2:
-                Pak_ClearPlugged(0);
+                Pak_ClearPlugged(CONTROLLER_1);
                 SaveMenu_Step(obj, 6);
                 break;
         }
@@ -312,21 +277,21 @@ void PakDamaged_State(Object *obj) {
 void PakRepairAsk_State(Object *obj) {
     obj->draw = PakRepairAsk_Draw;
     Menu_MoveCursor(obj, 3);
-    if (gContPressed[0] & MENU_BUTTONS) {
-        Audio_PlaySfxAt(SFX_SELECT, 0, 0.0f, NULL, 0);
+    if (gContPressed[CONTROLLER_1] & MENU_BUTTONS) {
+        Audio_PlaySfxAt(SFX0_UNK_37, 0, 0.0f, NULL, 0);
         switch (obj->vars.saveMenu.cursor) {
             case 0:
                 SaveMenu_Step(obj, -3);
                 break;
             case 1:
-                if (Pak_Repair(0)) {
+                if (Pak_Repair(CONTROLLER_1)) {
                     SaveMenu_Step(obj, 2);
                 } else {
                     SaveMenu_Step(obj, 1);
                 }
                 break;
             case 2:
-                Pak_ClearPlugged(0);
+                Pak_ClearPlugged(CONTROLLER_1);
                 SaveMenu_Step(obj, 5);
                 break;
         }
@@ -339,9 +304,9 @@ void PakRepairAsk_State(Object *obj) {
 void PakRepairOk_State(Object *obj) {
     obj->draw = PakRepairOk_Draw;
     Menu_MoveCursor(obj, 2);
-    if (gContPressed[0] & MENU_BUTTONS) {
-        Audio_PlaySfxAt(SFX_SELECT, 0, 0.0f, NULL, 0);
-        gContPressed[0] = 0;
+    if (gContPressed[CONTROLLER_1] & MENU_BUTTONS) {
+        Audio_PlaySfxAt(SFX0_UNK_37, 0, 0.0f, NULL, 0);
+        gContPressed[CONTROLLER_1] = 0;
         switch (obj->vars.saveMenu.cursor) {
             case 0:
                 SaveMenu_Step(obj, 3);
@@ -359,14 +324,14 @@ void PakRepairOk_State(Object *obj) {
 void PakRepairFailed_State(Object *obj) {
     obj->draw = PakRepairFailed_Draw;
     Menu_MoveCursor(obj, 2);
-    if (gContPressed[0] & MENU_BUTTONS) {
-        Audio_PlaySfxAt(SFX_SELECT, 0, 0.0f, NULL, 0);
+    if (gContPressed[CONTROLLER_1] & MENU_BUTTONS) {
+        Audio_PlaySfxAt(SFX0_UNK_37, 0, 0.0f, NULL, 0);
         switch (obj->vars.saveMenu.cursor) {
             case 0:
                 SaveMenu_Step(obj, -5);
                 break;
             case 1:
-                Pak_ClearPlugged(0);
+                Pak_ClearPlugged(CONTROLLER_1);
                 SaveMenu_Step(obj, 3);
                 break;
         }
@@ -422,8 +387,8 @@ void PakRepairFailed_Draw(Object *obj) {
 void PakFull_State(Object *obj) {
     obj->draw = PakFull_Draw;
     Menu_MoveCursor(obj, 3);
-    if (gContPressed[0] & MENU_BUTTONS) {
-        Audio_PlaySfxAt(SFX_SELECT, 0, 0.0f, NULL, 0);
+    if (gContPressed[CONTROLLER_1] & MENU_BUTTONS) {
+        Audio_PlaySfxAt(SFX0_UNK_37, 0, 0.0f, NULL, 0);
         switch (obj->vars.saveMenu.cursor) {
             case 0:
                 SaveMenu_Step(obj, -6);
@@ -481,8 +446,8 @@ char *Strings_Get(char *table, s32 n) {
 /* State: the note manager (NoteMenu_Draw) until EXIT is chosen. */
 void NoteMenu_State(Object *obj) {
     obj->draw = NoteMenu_Draw;
-    if ((gContPressed[0] & MENU_BUTTONS) && obj->vars.saveMenu.cursor == 16) {
-        Audio_PlaySfxAt(SFX_SELECT, 0, 0.0f, NULL, 0);
+    if ((gContPressed[CONTROLLER_1] & MENU_BUTTONS) && obj->vars.saveMenu.cursor == 16) {
+        Audio_PlaySfxAt(SFX0_UNK_37, 0, 0.0f, NULL, 0);
         obj->draw = SaveMenu_DrawBackground;
         SaveMenu_Step(obj, -7);
     }
@@ -495,8 +460,8 @@ void WaitButton_State(Object *obj) {
         return;
     }
     SetClearColor(MulCos(64, gTimeTicks * 800) + 128, 0, 0);
-    if (gContPressed[0] & MENU_BUTTONS) {
-        Audio_PlaySfxAt(SFX_SELECT, 0, 0.0f, NULL, 0);
+    if (gContPressed[CONTROLLER_1] & MENU_BUTTONS) {
+        Audio_PlaySfxAt(SFX0_UNK_37, 0, 0.0f, NULL, 0);
         SaveMenu_Step(obj, 1);
         SetClearColor(0, 0, 0);
     }
@@ -518,7 +483,7 @@ void Legal_State(Object *obj) {
 
     if (obj->vars.saveMenu.entered) {
         pic = Obj_Create(1, 0, 0, 0);
-        pic->type = 1;
+        pic->type = OBJ_TYPE_UNK_1;
         pic->image = gMenuResIds[RSLOT_LEGAL_PIC];
         pic->draw = ScrollingBackdrop_Draw;
         pic->priority = -1;
@@ -538,11 +503,11 @@ void Legal_State(Object *obj) {
         }
     }
 #if defined(VERSION_PAL)
-    if (obj->timer == 0 && (gContPressed[0] & MENU_BUTTONS)) {
+    if (obj->timer == 0 && (gContPressed[CONTROLLER_1] & MENU_BUTTONS)) {
 #else
-    if (obj->timer == 0 || (obj->timer < 400 && (gContPressed[0] & MENU_BUTTONS))) {
+    if (obj->timer == 0 || (obj->timer < 400 && (gContPressed[CONTROLLER_1] & MENU_BUTTONS))) {
 #endif
-        Audio_PlaySfxAt(SFX_SELECT, 0, 0.0f, NULL, 0);
+        Audio_PlaySfxAt(SFX0_UNK_37, 0, 0.0f, NULL, 0);
         obj->vars.saveMenu.unk_54 = 5000;
         SaveMenu_Step(obj, 1);
         Obj_DestroyType(1);
@@ -556,7 +521,7 @@ void DevScreen_State(Object *obj) {
 
     if (obj->vars.saveMenu.entered) {
         pic = Obj_Create(1, 0, 0, 0);
-        pic->type = 1;
+        pic->type = OBJ_TYPE_UNK_1;
         pic->image = gMenuResIds[RSLOT_DEV_PIC];
         pic->draw = ScrollingBackdrop_Draw;
         pic->priority = -1;
@@ -569,13 +534,13 @@ void DevScreen_State(Object *obj) {
     if (obj->timer != 0 && Obj_TickTimer(obj)) {
         obj->timer = 0;
     }
-    if (!D_800B4C2C) {
-        if (obj->timer == 0 || (obj->timer < 400 && (gContPressed[0] & MENU_BUTTONS))) {
-            D_800B4C2C = TRUE;
+    if (!sDevScreenFading) {
+        if (obj->timer == 0 || (obj->timer < 400 && (gContPressed[CONTROLLER_1] & MENU_BUTTONS))) {
+            sDevScreenFading = TRUE;
             Fade_Start(1, 1);
         }
     } else if (gFadeState == 5) {
-        D_800B4C2C = FALSE;
+        sDevScreenFading = FALSE;
         obj->vars.saveMenu.unk_54 = 5000;
         SaveMenu_Step(obj, 1);
         obj->draw = Obj_NoOp;
@@ -645,23 +610,23 @@ void DevScreen_Draw(Object *obj) {
 /* Moves the menu cursor over `count` items with the stick or the D-pad (wrapping); the first
  * move is immediate, then one every 25 ticks while held. */
 void Menu_MoveCursor(Object *obj, s32 count) {
-    if (ABS(gContStickX[0]) < 20 && ABS(gContStickY[0]) < 20) {
+    if (ABS(gContStickX[CONTROLLER_1]) < 20 && ABS(gContStickY[CONTROLLER_1]) < 20) {
         obj->timer = 0;
     }
     if (Obj_TickTimer(obj)) {
         obj->timer = 0;
-        if ((gContPressed[0] & U_JPAD) || gContStickY[0] > 30) {
+        if ((gContPressed[CONTROLLER_1] & U_JPAD) || gContStickY[CONTROLLER_1] > 30) {
             if (--obj->vars.saveMenu.cursor < 0) {
                 obj->vars.saveMenu.cursor = count - 1;
             }
-        } else if ((gContPressed[0] & D_JPAD) || gContStickY[0] < -30) {
+        } else if ((gContPressed[CONTROLLER_1] & D_JPAD) || gContStickY[CONTROLLER_1] < -30) {
             if (++obj->vars.saveMenu.cursor >= count) {
                 obj->vars.saveMenu.cursor = 0;
             }
         } else {
             return;
         }
-        Audio_PlaySfxAt(SFX_MOVE, 0, 0.0f, NULL, 0);
+        Audio_PlaySfxAt(SFX0_UNK_43, 0, 0.0f, NULL, 0);
         obj->timer = 25;
         obj->vars.saveMenu.cursorTime = gTimeTicks;
     }
@@ -756,23 +721,23 @@ void NoteMenu_Draw(Object *obj) {
     Text_Puts(Strings_Get(gSystemStrings, 47)); /* EXIT */
 
     Menu_MoveCursor(obj, 17);
-    if (gContPressed[0] & A_BUTTON) {
+    if (gContPressed[CONTROLLER_1] & A_BUTTON) {
         if (obj->vars.saveMenu.cursor < 16 && gPakNoteErr[obj->vars.saveMenu.cursor] == 0) {
-            Audio_PlaySfxAt(SFX_DELETE_ASK, 0, 0.0f, NULL, 0);
+            Audio_PlaySfxAt(SFX0_UNK_136, 0, 0.0f, NULL, 0);
             sNoteDeleteAsked = TRUE;
             sNoteToDelete = obj->vars.saveMenu.cursor;
         }
     }
-    if (gContPressed[0] & B_BUTTON) {
+    if (gContPressed[CONTROLLER_1] & B_BUTTON) {
         if (obj->vars.saveMenu.cursor == sNoteToDelete) {
             Mempak_ClearDamaged();
-            Pak_PollPlugged(0);
+            Pak_PollPlugged(CONTROLLER_1);
             gPakReady = 0;
             if (Pak_Identify() == 1) {
                 Pak_DeleteNote(obj->vars.saveMenu.cursor);
                 SAVE_CLEAR();
             }
-            Audio_PlaySfxAt(SFX_DELETE, 0, 0.0f, NULL, 0);
+            Audio_PlaySfxAt(SFX0_UNK_134, 0, 0.0f, NULL, 0);
         }
         sNoteToDelete = -1;
         sNoteDeleteAsked = FALSE;
@@ -795,7 +760,7 @@ s32 Save_WriteSlot(s32 slot) {
 
     __builtin_memcpy(&gSaveFile[slot], "hercdatafile44", 15);
     i = 0;
-    if (gCurrentArea != 0x2C) {
+    if (gCurrentArea != AREA_TITLELEV) {
         gSaveFile[slot].area = gCurrentArea;
         gSaveFile[slot].playerType = gPlayer->vid;
         switch (gPlayer->vid) {
@@ -827,21 +792,21 @@ s32 Save_WriteSlot(s32 slot) {
     }
     gSaveFile[slot].dialogVars = gDialogVars;
     gSaveFile[slot].camera = gSavedCamera;
-    gSaveFile[slot].unk_4B8 = D_800C8194;
-    gSaveFile[slot].unk_4BC[0] = D_800BDDB8[0];
-    gSaveFile[slot].unk_4BC[1] = D_800BDDB8[1];
-    gSaveFile[slot].unk_4BC[2] = D_800BDDB8[2];
-    gSaveFile[slot].unk_4C8 = D_800BDA14;
-    gSaveFile[slot].unk_4CC = D_800BD2E0;
-    gSaveFile[slot].unk_4D0 = D_800C7EB4;
-    gSaveFile[slot].unk_4D4 = D_800BDDCC;
-    gSaveFile[slot].unk_4D8 = D_800BDDD4;
-    gSaveFile[slot].unk_4DC = D_800BDDD8;
-    gSaveFile[slot].unk_4E0 = D_800BDDDC;
-    gSaveFile[slot].unk_4E4 = D_800BDA8C;
-    gSaveFile[slot].unk_4E8 = D_800BDCD8;
+    gSaveFile[slot].unk_4B8 = gSavedCameraHold;
+    gSaveFile[slot].unk_4BC[0] = gSavedCameraHoldPos[0];
+    gSaveFile[slot].unk_4BC[1] = gSavedCameraHoldPos[1];
+    gSaveFile[slot].unk_4BC[2] = gSavedCameraHoldPos[2];
+    gSaveFile[slot].unk_4C8 = gSavedCameraAutoTurn;
+    gSaveFile[slot].unk_4CC = gSavedCameraRecenterBlocked;
+    gSaveFile[slot].unk_4D0 = gSavedStickIdleFrames;
+    gSaveFile[slot].unk_4D4 = gSavedCameraDist0;
+    gSaveFile[slot].unk_4D8 = gSavedCameraDist1;
+    gSaveFile[slot].unk_4DC = gSavedCameraDist2;
+    gSaveFile[slot].unk_4E0 = gSavedCameraDist3;
+    gSaveFile[slot].unk_4E4 = gSavedCameraSnap;
+    gSaveFile[slot].unk_4E8 = gSavedCameraBlockedFrames;
     gSaveFile[slot].language = gLanguage;
-    if (Pak_IsPlugged(0)) {
+    if (Pak_IsPlugged(CONTROLLER_1)) {
         return Pak_WriteFile("HERCULES", &gSaveFile[slot], sizeof(SaveSlot), slot);
     }
     return 0;
@@ -850,16 +815,16 @@ s32 Save_WriteSlot(s32 slot) {
 INCLUDE_ASM("src/game/ui/save", Save_WriteSlot);
 #endif
 
-static const char D_800018CC[] = "HERCULES";
+static const char sSaveFileName[] = "HERCULES";
 
 /* Reads the save file from the Controller Pak (or clears it) and takes the language from it. */
 s32 Save_ReadFile(void) {
-    char unused[0x100];
+    char unused[256];
     s32 ok;
     s32 i;
 
-    if (Pak_IsPlugged(0)) {
-        if (Pak_ReadFile((char *)D_800018CC, gSaveFile, sizeof(gSaveFile))) {
+    if (Pak_IsPlugged(CONTROLLER_1)) {
+        if (Pak_ReadFile((char *)sSaveFileName, gSaveFile, sizeof(gSaveFile))) {
             ok = TRUE;
             sSaveFileRead = ok;
             for (i = 0; i < 3; i++) {

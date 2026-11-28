@@ -11,15 +11,15 @@
 #include "src/game/actors/harpy.h"
 #include "src/game/math/vecmath.h"
 
-/* Harpy enemy (model slot 0x22, object type 0x11). It hovers around its spawn point
- * (homeX/Y/Z), flies to random points near it (wanderX/Y/Z) and swoops at the player. Fields in
- * vars.harpy (HarpyVars). */
+/* Harpy enemy (model slot MSLOT_HARPY, object type OBJ_TYPE_HARPY). It hovers around its spawn
+ * point (homeX/Y/Z), flies to random points near it (wanderX/Y/Z) and swoops at the player.
+ * Fields in vars.harpy (HarpyVars). */
 
 /* Creates a harpy at (x, y, z). */
 Object *Harpy_Create(s32 x, s32 y, s32 z) {
-    Object *obj = ModelActor_Create(0x22, x, y, z);
+    Object *obj = ModelActor_Create(MSLOT_HARPY, x, y, z);
 
-    gModelSlotObj[0x22] = obj;
+    gModelSlotObj[MSLOT_HARPY] = obj;
     obj->shadowSize = 0.0f;
     obj->priority = 2;
     obj->alpha = 0xFF;
@@ -38,9 +38,9 @@ Object *Harpy_Create(s32 x, s32 y, s32 z) {
     obj->worldPos[1] = y - obj->height;
     obj->renderState = RenderState_Pack(1, 1, 2, 3, 0, 0, 1, 0);
     obj->health = obj->maxHealth = 10000;
-    obj->type = 0x11;
+    obj->type = OBJ_TYPE_HARPY;
     obj->scale[2] = obj->scale[1] = obj->scale[0] = 16.0f;
-    ModelActor_SetAnim(obj, 0x23, 0x100);
+    ModelActor_SetAnim(obj, ANIM_HARPY_HOVER, 256);
     return obj;
 }
 
@@ -50,7 +50,7 @@ void Harpy_Defeated(Object *obj) {
     s32 done;
 
     if (obj->update != Harpy_Defeated) {
-        Audio_PlaySfxAt(0x21, 1, 4000.0f, obj->worldPos, 0);
+        Audio_PlaySfxAt(SFX1_HARPY_DEATH, 1, 4000.0f, obj->worldPos, 0);
         obj->update = Harpy_Defeated;
     }
     if (obj->vars.harpy.spawnGroup > 0) {
@@ -60,7 +60,7 @@ void Harpy_Defeated(Object *obj) {
 
     switch (obj->vars.harpy.deathState) {
         case 0:
-            ModelActor_StartAnim(obj, 0x28, 0x100);
+            ModelActor_StartAnim(obj, ANIM_HARPY_DEATH, 256);
             done = ModelActor_AnimOnce(obj);
             if (done == 1) {
                 obj->vars.harpy.deathState = done;
@@ -68,7 +68,7 @@ void Harpy_Defeated(Object *obj) {
             break;
 
         case 1:
-            ModelActor_SetAnim(obj, 0x29, 0x100);
+            ModelActor_SetAnim(obj, ANIM_HARPY_FALL, 256);
             ModelActor_AnimLoop(obj);
             Obj_SavePos(obj);
             obj->vel[0] = obj->vel[2] = 0.0f;
@@ -80,8 +80,8 @@ void Harpy_Defeated(Object *obj) {
             if (done || gFloorObject != NULL) {
                 obj->vars.harpy.deathState = 2;
                 obj->worldPos[1] = gFloorY + 75.0f;
-                if (D_800BDCE0 != NULL) {
-                    Actor_PlayFootstep(obj, 0x4D);
+                if (gSurfaceObject != NULL) {
+                    Actor_PlayFootstep(obj, SFX0_UNK_77);
                 } else if (gFloorObject != NULL) {
                     Actor_PlayFootstep(obj, gFloorObject->unk_D8);
                 } else {
@@ -91,7 +91,7 @@ void Harpy_Defeated(Object *obj) {
             break;
 
         case 2:
-            ModelActor_StartAnim(obj, 0x24, 0x100);
+            ModelActor_StartAnim(obj, ANIM_HARPY_DEAD, 256);
             done = ModelActor_AnimOnce(obj);
             if (done == 1) {
                 obj->alpha -= 6;
@@ -124,7 +124,7 @@ void Harpy_Update(Object *obj) {
     }
     Obj_SavePos(obj);
     obj->spellHit = 0;
-    if (obj->anim < 0x28 ? obj->anim >= 0x25 : FALSE) {
+    if (obj->anim < ANIM_HARPY_DEATH ? obj->anim >= ANIM_HARPY_ATTACK : FALSE) {
         done = ModelActor_AnimOnce(obj);
     } else {
         done = ModelActor_AnimLoop(obj);
@@ -143,21 +143,21 @@ void Harpy_Update(Object *obj) {
     Obj_PlayAnimCycleSfx(obj);
     Obj_TurnToward(obj, gPlayer, 4);
     if (gDialogActive != 0) {
-        ModelActor_SetAnim(obj, 0x23, 0x100);
+        ModelActor_SetAnim(obj, ANIM_HARPY_HOVER, 256);
         return;
     }
     if (obj->alerted != 0) {
-        ModelActor_StartAnim(obj, 0x26, 0x100);
+        ModelActor_StartAnim(obj, ANIM_HARPY_SWOOP_START, 256);
         obj->vars.harpy.state = 2;
     }
 
     switch (obj->vars.harpy.state) {
         case 0:
-            ModelActor_SetAnim(obj, 0x23, 0x100);
+            ModelActor_SetAnim(obj, ANIM_HARPY_HOVER, 256);
             if (dist < 5800) {
                 if (guRandom() % 40 == 0) {
                     if (Obj_TakeAttackSlot(obj)) {
-                        ModelActor_StartAnim(obj, 0x26, 0x100);
+                        ModelActor_StartAnim(obj, ANIM_HARPY_SWOOP_START, 256);
                         obj->vars.harpy.state = 2;
                     } else if (!(guRandom() & 0xF)) {
                         Harpy_PickWanderPoint(obj);
@@ -171,36 +171,36 @@ void Harpy_Update(Object *obj) {
             break;
 
         case 1:
-            ModelActor_SetAnim(obj, 0x23, 0x100);
+            ModelActor_SetAnim(obj, ANIM_HARPY_HOVER, 256);
             if (Obj_MoveTowards(obj, obj->vars.harpy.wanderX, obj->vars.harpy.wanderY, obj->vars.harpy.wanderZ, 200, 500, 0)) {
                 obj->vars.harpy.state = 0;
             }
             break;
 
         case 2:
-            if (obj->anim == 0x26) {
+            if (obj->anim == ANIM_HARPY_SWOOP_START) {
                 if (Obj_MoveTowards(obj, gPlayer->worldPos[0],
                                   gPlayer->worldPos[1] + gPlayer->height,
                                   gPlayer->worldPos[2], 550, 1400, 0)) {
-                    ModelActor_StartAnim(obj, 0x27, 0x100);
+                    ModelActor_StartAnim(obj, ANIM_HARPY_SWOOP, 256);
                     obj->vars.harpy.swoopFrames = 0;
                     obj->alerted = 0;
                 }
-            } else if (obj->anim == 0x27) {
+            } else if (obj->anim == ANIM_HARPY_SWOOP) {
                 obj->vars.harpy.swoopFrames++;
                 if (Obj_MoveTowards(obj, gPlayer->worldPos[0],
                                   gPlayer->worldPos[1] + gPlayer->height,
                                   gPlayer->worldPos[2], 150, 1100, 0)) {
-                    ModelActor_StartAnim(obj, 0x25, 0x100);
+                    ModelActor_StartAnim(obj, ANIM_HARPY_ATTACK, 256);
                     obj->vars.harpy.state = 3;
-                    Audio_PlaySfxAt(guRandom() % 2 + 0x1F, 1, 4000.0f, obj->worldPos, 0);
+                    Audio_PlaySfxAt(guRandom() % 2 + SFX1_HARPY_ATTACK, 1, 4000.0f, obj->worldPos, 0);
                 } else if (obj->vars.harpy.swoopFrames >= 29) {
                     Obj_ReleaseAttackSlot(obj);
                     Harpy_PickWanderPoint(obj);
                     obj->vars.harpy.state = 4;
                 }
             } else {
-                ModelActor_StartAnim(obj, 0x26, 0x100);
+                ModelActor_StartAnim(obj, ANIM_HARPY_SWOOP_START, 256);
             }
             break;
 
@@ -215,7 +215,7 @@ void Harpy_Update(Object *obj) {
             break;
 
         case 4:
-            ModelActor_SetAnim(obj, 0x2A, 0x100);
+            ModelActor_SetAnim(obj, ANIM_HARPY_FLY_BACK, 256);
             if (Obj_MoveTowards(obj, obj->vars.harpy.wanderX, obj->vars.harpy.wanderY, obj->vars.harpy.wanderZ, 200, 700, 0)) {
                 obj->vars.harpy.state = 0;
             }
@@ -229,9 +229,9 @@ void Harpy_PlayHitSounds(Object *obj) {
     s32 type = gPlayer->vid;
 
     if (type == 3 || type == 4) {
-        Audio_PlaySfxAt(guRandom() % 4 + 0x7E, 1, 6000.0f, obj->worldPos, 0);
+        Audio_PlaySfxAt(guRandom() % 4 + SFX1_UNK_126, 1, 6000.0f, obj->worldPos, 0);
     } else if (type == 1 || type == 2) {
-        Audio_PlaySfxAt(guRandom() % 2 + 0x72, 0, 6000.0f, obj->worldPos, 0);
+        Audio_PlaySfxAt(guRandom() % 2 + SFX0_UNK_114, 0, 6000.0f, obj->worldPos, 0);
     }
 }
 
@@ -239,8 +239,8 @@ void Harpy_PlayHitSounds(Object *obj) {
  * ends. */
 void Harpy_Hurt(Object *obj) {
     if (obj->update != Harpy_Hurt) {
-        Audio_PlaySfxAt(guRandom() % 2 + 0x22, 1, 4000.0f, obj->worldPos, 0);
-        ModelActor_StartAnim(obj, 0x2B, 0x100);
+        Audio_PlaySfxAt(guRandom() % 2 + SFX1_HARPY_HURT, 1, 4000.0f, obj->worldPos, 0);
+        ModelActor_StartAnim(obj, ANIM_HARPY_HURT, 256);
         Harpy_PlayHitSounds(obj);
         obj->update = Harpy_Hurt;
         ParticleGen_Create(6, obj->worldPos, 0, 16, 16, 0, (Object *)11,
@@ -252,8 +252,8 @@ void Harpy_Hurt(Object *obj) {
 }
 
 /* Contact between the harpy and `other` (a player character, or NULL), as Witch_Contact:
- * the harpy's attack (animation 0x25) hits with 26, the limits are 100, and the harpy can
- * be hit at any time. */
+ * the harpy's attack (animation ANIM_HARPY_ATTACK) hits with 26, the limits are 100, and the
+ * harpy can be hit at any time. */
 #ifdef NON_MATCHING
 /* NON_MATCHING: the ROM branches where ours uses sltu/or for `damage == 0 || x > lim`,
  * keeps the range limits in separate saved registers and spills arguments. */
@@ -289,10 +289,10 @@ s32 Harpy_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
             }
         }
 
-        if (obj->update != Actor_SpellHitUpdate && obj->anim == 0x25 && gPlayerInvulnTimer == 0 &&
-            Obj_CanHit(obj, other, 0x6000, 320)) {
+        if (obj->update != Actor_SpellHitUpdate && obj->anim == ANIM_HARPY_ATTACK
+            && gPlayerInvulnTimer == 0 && Obj_CanHit(obj, other, 0x6000, 320)) {
             if (obj->cooldown == 0 && !busy) {
-                Audio_PlaySfxAt(guRandom() % 2 + 0x72, 0, 4000.0f, obj->worldPos, 0);
+                Audio_PlaySfxAt(guRandom() % 2 + SFX0_UNK_114, 0, 4000.0f, obj->worldPos, 0);
                 obj->cooldown = 4;
                 ParticleGen_Create(6, other->worldPos, 0, 16, 16, 0, (Object *)11,
                               (Object *)(s32)(other->height - 50.0f), 300, 150, -1300, (void *)15,
@@ -388,26 +388,26 @@ void Obj_PlayAnimCycleSfx(Object *obj) {
     playedOut = (u32)obj->unk_D8 >> 16;
 
     switch (obj->anim) {
-        case 0x23:
+        case ANIM_HARPY_HOVER:
             start = 14.0f;
             end = 34.0f;
-            fx = 0x8E;
+            fx = SFX0_UNK_142;
             break;
 
-        case 0x2A:
+        case ANIM_HARPY_FLY_BACK:
             start = 10.0f;
             end = 25.0f;
-            fx = 0x8E;
+            fx = SFX0_UNK_142;
             break;
 
-        case 0x25:
+        case ANIM_HARPY_ATTACK:
             start = 4.0f;
             end = 19.0f;
-            fx = 0x8C;
+            fx = SFX0_UNK_140;
             break;
 
-        case 0x36:
-            fx = 0x3F;
+        case ANIM_BRAXIS_IDLE:
+            fx = SFX2_UNK_63;
             range = 12000.0f;
             start = 7.0f;
             end = 30.0f;

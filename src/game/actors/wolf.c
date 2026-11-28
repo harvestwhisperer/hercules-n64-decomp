@@ -12,8 +12,9 @@
 #include "src/game/gfx/effects.h"
 #include "src/game/math/vecmath.h"
 
-/* Wolf (model slot 0x23 brown, 0x24 skeleton or 0x25 grey; object type 0xF): wanders around
- * its home, runs at the player and attacks with a leap (0x119). Fields in vars.wolf (WolfVars). */
+/* Wolf (model slot MSLOT_WOLF_BROWN, MSLOT_WOLF_SKELETON or MSLOT_WOLF_GREY; object type
+ * OBJ_TYPE_WOLF): wanders around its home, runs at the player and attacks with a leap
+ * (ANIM_WOLF_LEAP). Fields in vars.wolf (WolfVars). */
 
 
 /* Creates the enemy with model `model` at (x, y, z). */
@@ -37,34 +38,34 @@ Object *Wolf_Create(s32 x, s32 y, s32 z, s32 model) {
     obj->vars.wolf.extraKnockbacks = 0;
     obj->vars.wolf.attackSlots = 0;
     obj->unk_28 = 0;
-    if (model == 0x24) {
+    if (model == MSLOT_WOLF_SKELETON) {
         obj->renderState = RenderState_Pack(1, 1, 2, 3, 0, 0, 1, 0);
     } else {
         obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
     }
     obj->health = obj->maxHealth = 1;
-    obj->type = 0xF;
+    obj->type = OBJ_TYPE_WOLF;
     obj->draw = ModelActor_Draw;
     obj->scale[0] = 16.0f;
     obj->scale[1] = 16.0f;
     obj->scale[2] = 16.0f;
-    ModelActor_SetAnim(obj, 0x118, 0x100);
+    ModelActor_SetAnim(obj, ANIM_WOLF_STAND, 256);
     obj->radius = 200.0f;
     obj->height = 150.0f;
     obj->shadowSize = 200.0f;
     return obj;
 }
 
-/* Defeated: death animation 0x11B and cry, thrown backwards (falling) between animation times
- * 7 and 21; when the animation ends counts it in gSpawnGroupKills[spawnGroup - 1], then (after
- * extraKnockbacks more runs) fades out and destroys itself. */
+/* Defeated: death animation ANIM_WOLF_DEATH and cry, thrown backwards (falling) between animation
+ * times 7 and 21; when the animation ends counts it in gSpawnGroupKills[spawnGroup - 1], then
+ * (after extraKnockbacks more runs) fades out and destroys itself. */
 void Wolf_Defeated(Object *obj) {
     s32 done;
 
     if (obj->update != Wolf_Defeated) {
-        ModelActor_StartAnim(obj, 0x11B, 0x100);
+        ModelActor_StartAnim(obj, ANIM_WOLF_DEATH, 256);
         obj->update = Wolf_Defeated;
-        Audio_PlaySfxAt(0x76, 1, 4000.0f, obj->worldPos, 0);
+        Audio_PlaySfxAt(SFX1_WOLF_HURT, 1, 4000.0f, obj->worldPos, 0);
     }
     done = ModelActor_AnimOnce(obj);
     if (obj->vars.wolf.extraKnockbacks != 0) {
@@ -100,8 +101,8 @@ void Wolf_Defeated(Object *obj) {
 }
 
 /* Wanders around (homeX, homeZ) within `radius` with random turns, using one of the three walk
- * animations (0x117, 0x120, 0x121); faces the player instead while within 2400 (1600 for model
- * 0x24) of them. */
+ * animations (ANIM_WOLF_WALK1, ANIM_WOLF_WALK2, ANIM_WOLF_WALK3); faces the player instead while
+ * within 2400 (1600 for MSLOT_WOLF_SKELETON) of them. */
 void Wolf_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
     s32 walkTimer;
     s32 turnTimer;
@@ -120,7 +121,7 @@ void Wolf_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
     turnTimer = obj->vars.wolf.wanderTimers & 0xFFFF;
     state = obj->vars.wolf.state & 0xFFFF;
     range = 2400;
-    if (obj->vid == 0x24) {
+    if (obj->vid == MSLOT_WOLF_SKELETON) {
         range = 1600;
     }
 
@@ -129,13 +130,13 @@ void Wolf_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
         obj->rotY = AngleApproach((facing + 0x8000) & 0xFFFF, obj->rotY & 0xFFFF, 4);
         switch (guRandom() % 3) {
             case 0:
-                ModelActor_SetAnim(obj, 0x117, 0x140);
+                ModelActor_SetAnim(obj, ANIM_WOLF_WALK1, 320);
                 break;
             case 1:
-                ModelActor_SetAnim(obj, 0x120, 0x140);
+                ModelActor_SetAnim(obj, ANIM_WOLF_WALK2, 320);
                 break;
             case 2:
-                ModelActor_SetAnim(obj, 0x121, 0x140);
+                ModelActor_SetAnim(obj, ANIM_WOLF_WALK3, 320);
                 break;
         }
         obj->vars.wolf.wanderHeading = (hi48 << 16) | facing;
@@ -143,7 +144,8 @@ void Wolf_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
     }
     if (walkTimer > 0) {
         walkTimer--;
-        if (obj->anim == 0x117 || obj->anim == 0x121 || obj->anim == 0x120) {
+        if (obj->anim == ANIM_WOLF_WALK1 || obj->anim == ANIM_WOLF_WALK3
+            || obj->anim == ANIM_WOLF_WALK2) {
             dx = obj->worldPos[0] - homeX;
             dz = obj->worldPos[2] - homeZ;
             dist = sqrtf(dx * dx + dz * dz);
@@ -165,74 +167,75 @@ void Wolf_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
             if (Obj_InSectorKind(obj, 4)) {
                 Obj_RestorePosKeepY(obj);
                 Obj_TurnToward(obj, gPlayer, 4);
-                ModelActor_SetAnim(obj, 0x118, 0x100);
+                ModelActor_SetAnim(obj, ANIM_WOLF_STAND, 256);
             }
         }
     } else if (state == 3) {
-        if (obj->anim == 0x11A) {
+        if (obj->anim == ANIM_WOLF_RUN) {
             switch (guRandom() % 3) {
                 case 0:
-                    ModelActor_SetAnim(obj, 0x117, 0x140);
+                    ModelActor_SetAnim(obj, ANIM_WOLF_WALK1, 320);
                     break;
                 case 1:
-                    ModelActor_SetAnim(obj, 0x120, 0x140);
+                    ModelActor_SetAnim(obj, ANIM_WOLF_WALK2, 320);
                     break;
                 case 2:
-                    ModelActor_SetAnim(obj, 0x121, 0x140);
+                    ModelActor_SetAnim(obj, ANIM_WOLF_WALK3, 320);
                     break;
             }
             facing = (obj->rotY + 0x8000) & 0xFFFF;
             turnTimer = RandRange(130, 160);
             walkTimer = RandRange(30, 40);
         } else {
-            ModelActor_SetAnim(obj, 0x118, 0x100);
+            ModelActor_SetAnim(obj, ANIM_WOLF_STAND, 256);
             walkTimer = RandRange(20, 50);
         }
     } else {
         if (RandRange(1, 6) >= 4) {
             switch (guRandom() % 3) {
                 case 0:
-                    ModelActor_SetAnim(obj, 0x117, 0x140);
+                    ModelActor_SetAnim(obj, ANIM_WOLF_WALK1, 320);
                     break;
                 case 1:
-                    ModelActor_SetAnim(obj, 0x120, 0x140);
+                    ModelActor_SetAnim(obj, ANIM_WOLF_WALK2, 320);
                     break;
                 case 2:
-                    ModelActor_SetAnim(obj, 0x121, 0x140);
+                    ModelActor_SetAnim(obj, ANIM_WOLF_WALK3, 320);
                     break;
             }
         } else {
             if (state == 4) {
                 switch (guRandom() % 3) {
                     case 0:
-                        ModelActor_SetAnim(obj, 0x117, 0x140);
+                        ModelActor_SetAnim(obj, ANIM_WOLF_WALK1, 320);
                         break;
                     case 1:
-                        ModelActor_SetAnim(obj, 0x120, 0x140);
+                        ModelActor_SetAnim(obj, ANIM_WOLF_WALK2, 320);
                         break;
                     case 2:
-                        ModelActor_SetAnim(obj, 0x121, 0x140);
+                        ModelActor_SetAnim(obj, ANIM_WOLF_WALK3, 320);
                         break;
                 }
             } else {
-                ModelActor_SetAnim(obj, 0x118, 0x100);
+                ModelActor_SetAnim(obj, ANIM_WOLF_STAND, 256);
             }
             turnTimer = 0;
         }
         walkTimer = RandRange(20, 110);
     }
-    if (state == 3 && obj->anim == 0x118) {
+    if (state == 3 && obj->anim == ANIM_WOLF_STAND) {
         obj->vars.wolf.state &= 0xFFFF0000;
     }
     obj->vars.wolf.wanderHeading = (hi48 << 16) | facing;
     obj->vars.wolf.wanderTimers = (walkTimer << 16) | turnTimer;
 }
 
-/* Fights the player at distance `dist`: beyond 500 runs at them (0x11A) when there is a free
- * path; within 500 leaps at them (0x119, upward speed 1900, cry) unless blocked. Faces them
- * while they are busy (viewAngle >= 0xA80). */
+/* Fights the player at distance `dist`: beyond 500 runs at them (ANIM_WOLF_RUN) when there is a
+ * free path; within 500 leaps at them (ANIM_WOLF_LEAP, upward speed 1900, cry) unless blocked.
+ * Faces them while they are busy (viewAngle >= 0xA80). */
 #ifdef NON_MATCHING
-/* anim = 0x11A lands in the delay slot of the Obj_TakeAttackSlot call instead of the branch after it. */
+/* anim = ANIM_WOLF_RUN lands in the delay slot of the Obj_TakeAttackSlot call instead of the branch
+ * after it. */
 void Wolf_Fight(Object *obj, s32 dist) {
     s32 hi48;
     s32 lo48;
@@ -249,9 +252,9 @@ void Wolf_Fight(Object *obj, s32 dist) {
     turnTimer = obj->vars.wolf.wanderTimers & 0xFFFF;
 
     if (dist > 500) {
-        anim = 0x11A;
+        anim = ANIM_WOLF_RUN;
         if (Obj_TakeAttackSlot(obj)) {
-            speed = 0x180;
+            speed = 384;
             angle = atan2s(obj->worldPos[0] - gPlayer->worldPos[0], obj->worldPos[2] - gPlayer->worldPos[2]) & 0xFFFF;
             obj->rotY = AngleApproach((angle + 0x8000) & 0xFFFF, obj->rotY & 0xFFFF, 3);
             obj->vel[0] = MulSin(1200, obj->rotY);
@@ -260,18 +263,18 @@ void Wolf_Fight(Object *obj, s32 dist) {
             if (Obj_InSectorKind(obj, 4)) {
                 Obj_RestorePosKeepY(obj);
                 Obj_TurnToward(obj, gPlayer, 4);
-                anim = 0x118;
-                speed = 0x100;
+                anim = ANIM_WOLF_STAND;
+                speed = 256;
             }
         } else {
-            anim = 0x118;
+            anim = ANIM_WOLF_STAND;
             if (gPlayer->viewAngle >= 0xA80) {
-                anim = 0x117;
-                speed = 0x8C;
+                anim = ANIM_WOLF_WALK1;
+                speed = 140;
                 angle = atan2s(obj->worldPos[0] - gPlayer->worldPos[0], obj->worldPos[2] - gPlayer->worldPos[2]) & 0xFFFF;
                 obj->rotY = AngleApproach((angle + 0x8000) & 0xFFFF, obj->rotY & 0xFFFF, 10);
             } else {
-                speed = 0x100;
+                speed = 256;
             }
         }
     } else if (gPlayer->viewAngle < 0xA80) {
@@ -281,19 +284,19 @@ void Wolf_Fight(Object *obj, s32 dist) {
         Obj_ApplyVelocity(obj);
         if (Obj_InSectorKind(obj, 4)) {
             Obj_TurnToward(obj, gPlayer, 4);
-            anim = 0x118;
-            speed = 0x100;
+            anim = ANIM_WOLF_STAND;
+            speed = 256;
         } else {
-            Audio_PlaySfxAt(guRandom() % 2 + 0x74, 1, 4000.0f, obj->worldPos, 0);
-            anim = 0x119;
-            speed = 0x100;
+            Audio_PlaySfxAt(guRandom() % 2 + SFX1_UNK_116, 1, 4000.0f, obj->worldPos, 0);
+            anim = ANIM_WOLF_LEAP;
+            speed = 256;
             leap = TRUE;
             obj->vel[1] = 1900.0f;
         }
         Obj_RestorePosKeepRot(obj);
     } else {
-        anim = 0x117;
-        speed = 0x8C;
+        anim = ANIM_WOLF_WALK1;
+        speed = 140;
         angle = atan2s(obj->worldPos[0] - gPlayer->worldPos[0], obj->worldPos[2] - gPlayer->worldPos[2]) & 0xFFFF;
         obj->rotY = AngleApproach((angle + 0x8000) & 0xFFFF, obj->rotY & 0xFFFF, 10);
     }
@@ -311,22 +314,22 @@ void Wolf_Fight(Object *obj, s32 dist) {
 INCLUDE_ASM("src/game/actors/wolf", Wolf_Fight);
 #endif
 
-/* Hurt cry (0x76) and the player's impact sound, by player character type (3-4 and 1-2). */
+/* Hurt cry (SFX1_WOLF_HURT) and the player's impact sound, by player character type (3-4, 1-2). */
 void Wolf_PlayHitSounds(Object *obj) {
     s32 type;
 
-    Audio_PlaySfxAt(0x76, 1, 4000.0f, obj->worldPos, 0);
+    Audio_PlaySfxAt(SFX1_WOLF_HURT, 1, 4000.0f, obj->worldPos, 0);
     type = gPlayer->vid;
     if (type == 3 || type == 4) {
-        Audio_PlaySfxAt(guRandom() % 4 + 0x7E, 1, 4000.0f, obj->worldPos, 0);
+        Audio_PlaySfxAt(guRandom() % 4 + SFX1_UNK_126, 1, 4000.0f, obj->worldPos, 0);
     } else if (type == 1 || type == 2) {
-        Audio_PlaySfxAt(guRandom() % 2 + 0x72, 0, 4000.0f, obj->worldPos, 0);
+        Audio_PlaySfxAt(guRandom() % 2 + SFX0_UNK_114, 0, 4000.0f, obj->worldPos, 0);
     }
 }
 
-/* Hurt: cry and hit effect; while knocked back (0x11D) is thrown backwards between animation
- * times 7 and 21 and lands (Actor_PlayFootstep) at 19..24; then recovers (0x11E) and returns to
- * Wolf_Update. */
+/* Hurt: cry and hit effect; while knocked back (ANIM_WOLF_KNOCKED_BACK) is thrown backwards between
+ * animation times 7 and 21 and lands (Actor_PlayFootstep) at 19..24; then recovers
+ * (ANIM_WOLF_RECOVER) and returns to Wolf_Update. */
 void Wolf_Hurt(Object *obj) {
     s32 done;
 
@@ -339,7 +342,7 @@ void Wolf_Hurt(Object *obj) {
                       (Object *)(s32)(obj->height - 50.0f), 300, 150, -1300, (void *)15, 1);
     }
     done = ModelActor_AnimOnce(obj);
-    if (obj->anim == 0x11D) {
+    if (obj->anim == ANIM_WOLF_KNOCKED_BACK) {
         if (!(obj->animTime < 7.0f) && obj->animTime < 21.0f) {
             obj->vel[0] = MulSin(1600, (obj->rotY + 0x8000) & 0xFFFF);
             obj->vel[2] = MulCos(1600, (obj->rotY + 0x8000) & 0xFFFF);
@@ -361,12 +364,12 @@ void Wolf_Hurt(Object *obj) {
     if (done == 1) {
         if (obj->vars.wolf.extraKnockbacks != 0) {
             obj->vars.wolf.extraKnockbacks--;
-        } else if (obj->anim == 0x11D) {
-            Audio_PlaySfxAt(guRandom() % 2 + 0x79, 1, 4000.0f, obj->worldPos, 0);
-            ModelActor_StartAnim(obj, 0x11E, 0x100);
+        } else if (obj->anim == ANIM_WOLF_KNOCKED_BACK) {
+            Audio_PlaySfxAt(guRandom() % 2 + SFX1_UNK_121, 1, 4000.0f, obj->worldPos, 0);
+            ModelActor_StartAnim(obj, ANIM_WOLF_RECOVER, 256);
         } else {
             obj->update = Wolf_Update;
-            ModelActor_SetAnim(obj, 0x118, 0x100);
+            ModelActor_SetAnim(obj, ANIM_WOLF_STAND, 256);
         }
     }
 }
@@ -418,13 +421,13 @@ void Wolf_TurnToPlayer(Object *obj) {
         obj->rotY = AngleApproach((toPlayer + 0x8000) & 0xFFFF, obj->rotY & 0xFFFF, 4);
         switch (guRandom() % 3) {
             case 0:
-                ModelActor_SetAnim(obj, 0x117, 0x140);
+                ModelActor_SetAnim(obj, ANIM_WOLF_WALK1, 320);
                 break;
             case 1:
-                ModelActor_SetAnim(obj, 0x120, 0x140);
+                ModelActor_SetAnim(obj, ANIM_WOLF_WALK2, 320);
                 break;
             case 2:
-                ModelActor_SetAnim(obj, 0x121, 0x140);
+                ModelActor_SetAnim(obj, ANIM_WOLF_WALK3, 320);
                 break;
         }
     }
@@ -432,11 +435,11 @@ void Wolf_TurnToPlayer(Object *obj) {
     obj->vars.wolf.wanderTimers = (hi44 << 16) | turnTimer;
 }
 
-/* Main state: dies when killed (Wolf_Defeated); finishes the leap (0x119: flies forward with
- * gravity between animation times 6 and 25, lands at 24..29) and the cheer after killing the
- * player (0x11C); otherwise wanders beyond its range (2400, 1600 for model 0x24), fights the
- * player when facing them (Wolf_Fight) or turns to them (Wolf_TurnToPlayer), with random
- * growls. */
+/* Main state: dies when killed (Wolf_Defeated); finishes the leap (ANIM_WOLF_LEAP: flies forward
+ * with gravity between animation times 6 and 25, lands at 24..29) and the cheer after killing the
+ * player (ANIM_WOLF_VICTORY); otherwise wanders beyond its range (2400, 1600 for
+ * MSLOT_WOLF_SKELETON), fights the player when facing them (Wolf_Fight) or turns to them
+ * (Wolf_TurnToPlayer), with random growls. */
 void Wolf_Update(Object *obj) {
     s32 range;
     s32 dist;
@@ -450,7 +453,7 @@ void Wolf_Update(Object *obj) {
     obj->spellHit = 0;
     if (!ModelActor_AnimLoop(obj)) {
         switch (obj->anim) {
-            case 0x119:
+            case ANIM_WOLF_LEAP:
                 if (!(obj->animTime < 6.0f) && obj->animTime < 25.0f) {
                     obj->vel[0] = MulSin(1200, obj->rotY);
                     obj->vel[2] = MulCos(1200, obj->rotY);
@@ -473,21 +476,21 @@ void Wolf_Update(Object *obj) {
                     obj->cooldown = 5;
                 }
                 return;
-            case 0x11C:
+            case ANIM_WOLF_VICTORY:
                 if (obj->cooldown == 0) {
-                    Audio_PlaySfxAt(0x23, 0, 4000.0f, obj->worldPos, 0);
+                    Audio_PlaySfxAt(SFX0_UNK_35, 0, 4000.0f, obj->worldPos, 0);
                     obj->cooldown = 30;
                 }
                 return;
         }
-    } else if (gPlayer->health <= 0 && obj->anim == 0x119) {
-        Audio_PlaySfxAt(guRandom() % 2 + 0x77, 1, 6000.0f, obj->worldPos, 0);
-        ModelActor_StartAnim(obj, 0x11C, 0x100);
+    } else if (gPlayer->health <= 0 && obj->anim == ANIM_WOLF_LEAP) {
+        Audio_PlaySfxAt(guRandom() % 2 + SFX1_UNK_119, 1, 6000.0f, obj->worldPos, 0);
+        ModelActor_StartAnim(obj, ANIM_WOLF_VICTORY, 256);
         return;
     }
 
     range = 2400;
-    if (obj->vid == 0x24) {
+    if (obj->vid == MSLOT_WOLF_SKELETON) {
         range = 1600;
     }
     if (gPlayer->health <= 0 && range + 100 > Obj_Distance(obj, gPlayer, 1, 1)) {
@@ -500,12 +503,12 @@ void Wolf_Update(Object *obj) {
         return;
     }
     if (gDialogActive != 0) {
-        ModelActor_SetAnim(obj, 0x118, 0x100);
+        ModelActor_SetAnim(obj, ANIM_WOLF_STAND, 256);
         return;
     }
     if (obj->alerted == 0 && dist > range) {
         if (!(guRandom() & 0xFF)) {
-            Audio_PlaySfxAt(guRandom() % 2 + 0x77, 1, 6000.0f, obj->worldPos, 0);
+            Audio_PlaySfxAt(guRandom() % 2 + SFX1_UNK_119, 1, 6000.0f, obj->worldPos, 0);
         }
         Wolf_Wander(obj, obj->vars.wolf.wanderRadius, obj->vars.wolf.homeX, obj->vars.wolf.homeZ);
         gFloorY = obj->floorY;
@@ -513,14 +516,14 @@ void Wolf_Update(Object *obj) {
     } else {
         if (obj->alerted != 0 || Obj_InView(obj, gPlayer, 0x5000, 1)) {
             if (!(guRandom() & 0xFF)) {
-                Audio_PlaySfxAt(guRandom() % 3 + 0x7B, 1, 4000.0f, obj->worldPos, 0);
+                Audio_PlaySfxAt(guRandom() % 3 + SFX1_UNK_123, 1, 4000.0f, obj->worldPos, 0);
             }
             obj->vars.wolf.wanderTimers = obj->vars.wolf.wanderHeading = 0;
             obj->vars.wolf.state = (obj->vars.wolf.state & 0xFFFF0000) | 3;
             Wolf_Fight(obj, dist);
         } else {
             if (!(guRandom() & 0xFF)) {
-                Audio_PlaySfxAt(guRandom() % 2 + 0x79, 1, 4000.0f, obj->worldPos, 0);
+                Audio_PlaySfxAt(guRandom() % 2 + SFX1_UNK_121, 1, 4000.0f, obj->worldPos, 0);
             }
             Wolf_TurnToPlayer(obj);
         }
@@ -540,11 +543,12 @@ void Wolf_Update(Object *obj) {
     }
 }
 
-/* Collision with `other` (NULL: the player): the leap (0x119, animation times 8..19) hits
- * `other`; pushes the two apart when within range (`other` is not pushed during 0x11B/0x11E);
- * when `damage` is non-zero and `other` hits it: dies (Wolf_Defeated) or is hurt
- * (Wolf_Hurt): knocked back (0x11D, from frame 11) during a leap, else 0x122/0x123 by
- * whether the player is in front. Returns bit 0 = took a hit, bit 1 = hit `other`. */
+/* Collision with `other` (NULL: the player): the leap (ANIM_WOLF_LEAP, animation times 8..19) hits
+ * `other`; pushes the two apart when within range (`other` is not pushed during
+ * ANIM_WOLF_DEATH/ANIM_WOLF_RECOVER); when `damage` is non-zero and `other` hits it: dies
+ * (Wolf_Defeated) or is hurt (Wolf_Hurt): knocked back (ANIM_WOLF_KNOCKED_BACK, from frame 11)
+ * during a leap, else ANIM_WOLF_HURT1/ANIM_WOLF_HURT2 by whether the player is in front. Returns
+ * bit 0 = took a hit, bit 1 = hit `other`. */
 #ifdef NON_MATCHING
 /* Register allocation differs, as in Witch_Contact. */
 s32 Wolf_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damage, s32 arg5,
@@ -581,11 +585,11 @@ s32 Wolf_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damage
 
         if (obj->update != Actor_SpellHitUpdate) {
             switch (obj->anim) {
-                case 0x119:
+                case ANIM_WOLF_LEAP:
                     if (!(obj->animTime < 8.0) && obj->animTime < 19.0 && gPlayerInvulnTimer == 0 &&
                         Obj_CanHit(obj, other, 0x6000, 500)) {
                         if ((obj->cooldown == 0) & !shielded) {
-                            Audio_PlaySfxAt(guRandom() % 2 + 0x72, 0, 4000.0f, obj->worldPos, 0);
+                            Audio_PlaySfxAt(guRandom() % 2 + SFX0_UNK_114, 0, 4000.0f, obj->worldPos, 0);
                             obj->cooldown = 8;
                             ParticleGen_Create(6, other->worldPos, 0, 16, 16, 0, (Object *)11,
                                           (Object *)(s32)(other->height - 50.0f), 300, 150, -1300,
@@ -603,8 +607,8 @@ s32 Wolf_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damage
                         }
                     }
                     break;
-                case 0x11B:
-                case 0x11E:
+                case ANIM_WOLF_DEATH:
+                case ANIM_WOLF_RECOVER:
                     pushOther = FALSE;
                     break;
             }
@@ -662,12 +666,12 @@ s32 Wolf_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damage
             Wolf_PlayHitSounds(obj);
             Wolf_Defeated(obj);
         } else {
-            if (obj->anim == 0x119) {
-                ModelActor_SetAnimAt(obj, 0x11D, 0x100, 11.0f, 0);
+            if (obj->anim == ANIM_WOLF_LEAP) {
+                ModelActor_SetAnimAt(obj, ANIM_WOLF_KNOCKED_BACK, 256, 11.0f, 0);
             } else if (Obj_InView(obj, gPlayer, 0x5000, 0)) {
-                ModelActor_StartAnim(obj, 0x123, 0x100);
+                ModelActor_StartAnim(obj, ANIM_WOLF_HURT2, 256);
             } else {
-                ModelActor_StartAnim(obj, 0x122, 0x100);
+                ModelActor_StartAnim(obj, ANIM_WOLF_HURT1, 256);
             }
             Wolf_Hurt(obj);
         }
@@ -680,8 +684,8 @@ INCLUDE_ASM("src/game/actors/wolf", Wolf_Contact);
 #endif
 
 /* Footsteps: plays `sfx` (-1: gFootstepSfx) and `sfx + 1` at the two step frames of the walk
- * (0x117, 0x120, 0x121) and run (0x11A) animations; unk_D8 = step 2 played << 16 | step 1
- * played. */
+ * (ANIM_WOLF_WALK1, ANIM_WOLF_WALK2, ANIM_WOLF_WALK3) and run (ANIM_WOLF_RUN) animations; unk_D8 =
+ * step 2 played << 16 | step 1 played. */
 void Wolf_Footsteps(Object *obj, s32 sfx) {
     s32 bank = 0;
     s32 fx;
@@ -701,18 +705,18 @@ void Wolf_Footsteps(Object *obj, s32 sfx) {
     }
     step1 = 0.0f;
     switch (obj->anim) {
-        case 0x117:
-        case 0x120:
-        case 0x121:
+        case ANIM_WOLF_WALK1:
+        case ANIM_WOLF_WALK2:
+        case ANIM_WOLF_WALK3:
             step1 = 28.0f;
             step2 = 58.0f;
             break;
-        case 0x11A:
+        case ANIM_WOLF_RUN:
             step1 = 14.0f;
             step2 = 24.0f;
             break;
     }
-    if (fx == 0x8B) {
+    if (fx == SFX0_UNK_139) {
         bank = 1;
     }
     if (step1 > 0.0f) {

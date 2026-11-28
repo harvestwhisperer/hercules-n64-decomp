@@ -19,60 +19,6 @@
 #include "src/game/ui/pause.h"
 #include "types/pause.h"
 
-/* Resource IDs: the PAL archive numbers them differently. */
-#if defined(VERSION_PAL)
-#define RES(us, pal) (pal)
-#else
-#define RES(us, pal) (us)
-#endif
-
-/* Background of the Vital Statistics screen (320x240 CI8) and its TLUT */
-#if defined(VERSION_PAL)
-#define RES_STATS_BG 0x84D
-#define RES_STATS_TLUT 0x84C
-#elif defined(VERSION_P1999)
-#define RES_STATS_BG 0x86B
-#define RES_STATS_TLUT 0x86A
-#elif defined(VERSION_P2000)
-#define RES_STATS_BG 0x86B
-#define RES_STATS_TLUT 0x86A
-#else
-#define RES_STATS_BG 0x86D
-#define RES_STATS_TLUT 0x86C
-#endif
-
-/* Slots of gIconTable (resource IDs: an image, then its TLUT). PAL inserts the title of the
- * pause screens at 78, which moves the later slots up by 2. */
-#define SLOT_HUD_ITEM 13   /* icon of the current item, 0 = load it again */
-#define SLOT_STATS_BG 41   /* Vital Statistics background */
-#define SLOT_PORTRAIT 43   /* Vital Statistics portrait of the player */
-#define SLOT_MAP_BG 75     /* map background */
-#define SLOT_MAP_MARKER 77 /* map marker of the player (RGBA image) */
-#if defined(VERSION_PAL)
-#define SLOT_TITLE 78      /* title of the pause screens in the current language */
-#define SLOT_TAB_R 80
-#define SLOT_TAB_Z 82
-#define SLOT_INV_BG 86
-#define SLOT_ICON_ITEM55 150
-#define SLOT_ARROW_UP 226
-#define SLOT_ARROW_DOWN 227
-#define SLOT_ARROW_TLUT 228
-#else
-#define SLOT_TAB_R 78      /* R tab (drawn while R is held) */
-#define SLOT_TAB_Z 80      /* Z tab (drawn while Z is held) */
-#define SLOT_INV_BG 84     /* inventory background */
-#define SLOT_ICON_ITEM55 148
-#define SLOT_ARROW_UP 224  /* inventory: more items above */
-#define SLOT_ARROW_DOWN 225 /* inventory: more items below */
-#define SLOT_ARROW_TLUT 226
-#endif
-
-/* Sound effects */
-#define SFX_PAUSE 0x5E
-#define SFX_MOVE 0x60
-#define SFX_SELECT 0x86
-#define SFX_REFUSE 0x88
-
 /* Values of gPauseScreen (1-4: debug menus) */
 #define PAUSE_NONE 0
 #define PAUSE_INVENTORY 5
@@ -89,8 +35,8 @@
 #define INV_SLOTS 12 /* 4 columns x 3 rows */
 
 extern s32 gPauseSavedFov;            /* field of view of the game, restored when the pause screens close */
-extern s32 D_80152564;            /* draw black behind the pause screen (set when switching screens) */
-extern s32 D_80152568;            /* fade step of the pause screen */
+extern s32 sPauseDrawBlack;            /* draw black behind the pause screen (set when switching screens) */
+extern s32 sPauseFadeStep;            /* fade step of the pause screen */
 extern s32 gInventoryPage[INV_SLOTS]; /* item in each inventory slot, -1 = empty */
 
 extern s32 gLanguage; /* language */
@@ -111,31 +57,31 @@ void Pause_Update(Object *obj) {
         case PAUSE_NONE:
 #if defined(VERSION_P2000)
             if (gGameOver == 0 && gDemoPlaying == 0 && gDialogActive == 0 &&
-                (((gContPressed[0] & L_TRIG) && gCurrentArea == 0x2C) ||
-                 ((gContPressed[0] & START_BUTTON) && gCurrentArea != 0x2C))) {
+                (((gContPressed[CONTROLLER_1] & L_TRIG) && gCurrentArea == AREA_TITLELEV) ||
+                 ((gContPressed[CONTROLLER_1] & START_BUTTON) && gCurrentArea != AREA_TITLELEV))) {
 #else
-            if (gGameOver == 0 && gDemoPlaying == 0 && gDialogActive == 0 && (gContPressed[0] & START_BUTTON) &&
-                gCurrentArea != 0x2C) {
+            if (gGameOver == 0 && gDemoPlaying == 0 && gDialogActive == 0 && (gContPressed[CONTROLLER_1] & START_BUTTON) &&
+                gCurrentArea != AREA_TITLELEV) {
 #endif
                 ok = TRUE;
 #if defined(VERSION_P2000)
-                /* area 0x2C: opened with L, whatever the player is doing */
-                if (gCurrentArea != 0x2C)
+                /* AREA_TITLELEV: opened with L, whatever the player is doing */
+                if (gCurrentArea != AREA_TITLELEV)
 #endif
                 switch (gPlayer->vid) {
-                    case 1:
-                    case 2:
+                    case MSLOT_HERCULES_1:
+                    case MSLOT_HERCULES_2:
                         if (gPlayer->update != Hercules_Update) {
                             ok = FALSE;
                         }
                         break;
-                    case 3:
-                    case 4:
+                    case MSLOT_IOLAUS_1:
+                    case MSLOT_IOLAUS_2:
                         if (gPlayer->update != Iolaus_Update) {
                             ok = FALSE;
                         }
                         break;
-                    case 5:
+                    case MSLOT_SERENA:
                         if (gPlayer->update != Serena_Update) {
                             ok = FALSE;
                         }
@@ -150,36 +96,36 @@ void Pause_Update(Object *obj) {
                     obj->vars.pause.menuSel = 0;
                     obj->draw = PauseMenu_Draw;
 #else
-                    Rumble_StopNow(0);
+                    Rumble_StopNow(CONTROLLER_1);
                     obj->vars.pause.menuSel = 0;
-                    D_80152564 = 0;
+                    sPauseDrawBlack = 0;
                     Pause_OpenStats(obj);
 #endif
-                    Audio_PlaySfxAt(SFX_PAUSE, 0, 0.0f, NULL, 0);
-                    Audio_SendCmd(0x15, 0);
-                    D_80152568 = 0x100;
+                    Audio_PlaySfxAt(SFX0_UNK_94, 0, 0.0f, NULL, 0);
+                    Audio_SendCmd(AUDIO_CMD_NOP_21, 0);
+                    sPauseFadeStep = 256;
                 }
             }
             break;
         case PAUSE_INVENTORY:
-            if (gContPressed[0] & START_BUTTON) {
-                D_80152564 = 0;
-                Audio_PlaySfxAt(SFX_PAUSE, 0, 0.0f, NULL, 0);
+            if (gContPressed[CONTROLLER_1] & START_BUTTON) {
+                sPauseDrawBlack = 0;
+                Audio_PlaySfxAt(SFX0_UNK_94, 0, 0.0f, NULL, 0);
                 obj->vars.pause.next = NEXT_RESUME;
-                D_80152568 = 0x100;
-            } else if (gContPressed[0] & R_TRIG) {
-                D_80152564 = 1;
-                Audio_PlaySfxAt(SFX_PAUSE, 0, 0.0f, NULL, 0);
+                sPauseFadeStep = 256;
+            } else if (gContPressed[CONTROLLER_1] & R_TRIG) {
+                sPauseDrawBlack = 1;
+                Audio_PlaySfxAt(SFX0_UNK_94, 0, 0.0f, NULL, 0);
                 obj->vars.pause.next = NEXT_MAP;
-                D_80152568 = 0x20;
-            } else if (gContPressed[0] & Z_TRIG) {
-                D_80152564 = 1;
-                Audio_PlaySfxAt(SFX_PAUSE, 0, 0.0f, NULL, 0);
+                sPauseFadeStep = 32;
+            } else if (gContPressed[CONTROLLER_1] & Z_TRIG) {
+                sPauseDrawBlack = 1;
+                Audio_PlaySfxAt(SFX0_UNK_94, 0, 0.0f, NULL, 0);
                 obj->vars.pause.next = NEXT_STATS;
-                D_80152568 = 0x20;
+                sPauseFadeStep = 32;
             } else if (Obj_TickTimer(obj)) {
                 obj->timer = 0;
-                if ((gContPressed[0] & L_CBUTTONS) || gContStickX[0] < -30 || (gContPressed[0] & L_JPAD)) {
+                if ((gContPressed[CONTROLLER_1] & L_CBUTTONS) || gContStickX[CONTROLLER_1] < -30 || (gContPressed[CONTROLLER_1] & L_JPAD)) {
                     moved = TRUE;
                     if (--obj->vars.pause.invSel < 0) {
                         if (obj->vars.pause.invRow != 0) {
@@ -192,10 +138,10 @@ void Pause_Update(Object *obj) {
                         }
                     }
                     if (moved) {
-                        Audio_PlaySfxAt(SFX_MOVE, 0, 0.0f, NULL, 0);
+                        Audio_PlaySfxAt(SFX0_UNK_96, 0, 0.0f, NULL, 0);
                     }
                     obj->timer = 18;
-                } else if ((gContPressed[0] & R_CBUTTONS) || gContStickX[0] > 30 || (gContPressed[0] & R_JPAD)) {
+                } else if ((gContPressed[CONTROLLER_1] & R_CBUTTONS) || gContStickX[CONTROLLER_1] > 30 || (gContPressed[CONTROLLER_1] & R_JPAD)) {
                     moved = TRUE;
                     if (++obj->vars.pause.invSel >= INV_SLOTS) {
                         if (obj->vars.pause.invCount > INV_SLOTS && obj->vars.pause.invRow * 4 + INV_SLOTS < obj->vars.pause.invCount) {
@@ -208,10 +154,10 @@ void Pause_Update(Object *obj) {
                         }
                     }
                     if (moved) {
-                        Audio_PlaySfxAt(SFX_MOVE, 0, 0.0f, NULL, 0);
+                        Audio_PlaySfxAt(SFX0_UNK_96, 0, 0.0f, NULL, 0);
                     }
                     obj->timer = 18;
-                } else if ((gContPressed[0] & U_CBUTTONS) || gContStickY[0] > 30 || (gContPressed[0] & U_JPAD)) {
+                } else if ((gContPressed[CONTROLLER_1] & U_CBUTTONS) || gContStickY[CONTROLLER_1] > 30 || (gContPressed[CONTROLLER_1] & U_JPAD)) {
                     moved = TRUE;
                     obj->vars.pause.invSel -= 4;
                     if (obj->vars.pause.invSel < 0) {
@@ -224,10 +170,10 @@ void Pause_Update(Object *obj) {
                         obj->vars.pause.invSel += 4;
                     }
                     if (moved) {
-                        Audio_PlaySfxAt(SFX_MOVE, 0, 0.0f, NULL, 0);
+                        Audio_PlaySfxAt(SFX0_UNK_96, 0, 0.0f, NULL, 0);
                     }
                     obj->timer = 18;
-                } else if ((gContPressed[0] & D_CBUTTONS) || gContStickY[0] < -30 || (gContPressed[0] & D_JPAD)) {
+                } else if ((gContPressed[CONTROLLER_1] & D_CBUTTONS) || gContStickY[CONTROLLER_1] < -30 || (gContPressed[CONTROLLER_1] & D_JPAD)) {
                     obj->vars.pause.invSel += 4;
                     moved = TRUE;
                     if (obj->vars.pause.invSel >= INV_SLOTS) {
@@ -240,54 +186,54 @@ void Pause_Update(Object *obj) {
                         obj->vars.pause.invSel -= 4;
                     }
                     if (moved) {
-                        Audio_PlaySfxAt(SFX_MOVE, 0, 0.0f, NULL, 0);
+                        Audio_PlaySfxAt(SFX0_UNK_96, 0, 0.0f, NULL, 0);
                     }
                     obj->timer = 18;
-                } else if (gContPressed[0] & A_BUTTON) {
+                } else if (gContPressed[CONTROLLER_1] & A_BUTTON) {
                     if (gInventoryPage[obj->vars.pause.invSel] != -1) {
-                        gIconTable[SLOT_HUD_ITEM] = 0;
+                        gIconTable[ICON_HUD_ITEM] = 0;
                         gDialogVars.currentItem = gInventoryPage[obj->vars.pause.invSel];
-                        Audio_PlaySfxAt(SFX_SELECT, 0, 0.0f, NULL, 0);
+                        Audio_PlaySfxAt(SFX0_UNK_134, 0, 0.0f, NULL, 0);
                     } else {
-                        Audio_PlaySfxAt(SFX_REFUSE, 0, 0.0f, NULL, 0);
+                        Audio_PlaySfxAt(SFX0_UNK_136, 0, 0.0f, NULL, 0);
                     }
                 }
             }
             break;
         case PAUSE_MAP:
-            if (gContPressed[0] & START_BUTTON) {
-                D_80152564 = 0;
-                Audio_PlaySfxAt(SFX_PAUSE, 0, 0.0f, NULL, 0);
+            if (gContPressed[CONTROLLER_1] & START_BUTTON) {
+                sPauseDrawBlack = 0;
+                Audio_PlaySfxAt(SFX0_UNK_94, 0, 0.0f, NULL, 0);
                 obj->vars.pause.next = NEXT_RESUME;
-                D_80152568 = 0x100;
-            } else if (gContPressed[0] & R_TRIG) {
-                D_80152564 = 1;
-                Audio_PlaySfxAt(SFX_PAUSE, 0, 0.0f, NULL, 0);
+                sPauseFadeStep = 256;
+            } else if (gContPressed[CONTROLLER_1] & R_TRIG) {
+                sPauseDrawBlack = 1;
+                Audio_PlaySfxAt(SFX0_UNK_94, 0, 0.0f, NULL, 0);
                 obj->vars.pause.next = NEXT_STATS;
-                D_80152568 = 0x20;
-            } else if (gContPressed[0] & Z_TRIG) {
-                D_80152564 = 1;
-                Audio_PlaySfxAt(SFX_PAUSE, 0, 0.0f, NULL, 0);
+                sPauseFadeStep = 32;
+            } else if (gContPressed[CONTROLLER_1] & Z_TRIG) {
+                sPauseDrawBlack = 1;
+                Audio_PlaySfxAt(SFX0_UNK_94, 0, 0.0f, NULL, 0);
                 obj->vars.pause.next = NEXT_INVENTORY;
-                D_80152568 = 0x20;
+                sPauseFadeStep = 32;
             }
             break;
         case PAUSE_STATS:
-            if (gContPressed[0] & START_BUTTON) {
-                D_80152564 = 0;
-                Audio_PlaySfxAt(SFX_PAUSE, 0, 0.0f, NULL, 0);
+            if (gContPressed[CONTROLLER_1] & START_BUTTON) {
+                sPauseDrawBlack = 0;
+                Audio_PlaySfxAt(SFX0_UNK_94, 0, 0.0f, NULL, 0);
                 obj->vars.pause.next = NEXT_RESUME;
-                D_80152568 = 0x100;
-            } else if (gContPressed[0] & R_TRIG) {
-                D_80152564 = 1;
-                Audio_PlaySfxAt(SFX_PAUSE, 0, 0.0f, NULL, 0);
+                sPauseFadeStep = 256;
+            } else if (gContPressed[CONTROLLER_1] & R_TRIG) {
+                sPauseDrawBlack = 1;
+                Audio_PlaySfxAt(SFX0_UNK_94, 0, 0.0f, NULL, 0);
                 obj->vars.pause.next = NEXT_INVENTORY;
-                D_80152568 = 0x20;
-            } else if (gContPressed[0] & Z_TRIG) {
-                D_80152564 = 1;
-                Audio_PlaySfxAt(SFX_PAUSE, 0, 0.0f, NULL, 0);
+                sPauseFadeStep = 32;
+            } else if (gContPressed[CONTROLLER_1] & Z_TRIG) {
+                sPauseDrawBlack = 1;
+                Audio_PlaySfxAt(SFX0_UNK_94, 0, 0.0f, NULL, 0);
                 obj->vars.pause.next = NEXT_MAP;
-                D_80152568 = 0x20;
+                sPauseFadeStep = 32;
             }
             break;
         case 1:
@@ -296,20 +242,20 @@ void Pause_Update(Object *obj) {
         case 4:
         default:
             menu = obj->vars.pause.menu;
-            if (gContPressed[0] & START_BUTTON) {
+            if (gContPressed[CONTROLLER_1] & START_BUTTON) {
                 obj->priority = -1;
                 obj->draw = Obj_NoOp;
                 gPauseScreen = PAUSE_NONE;
-                D_80152568 = 0x100;
-            } else if (gContPressed[0] & A_BUTTON) {
-                Audio_PlaySfxAt(SFX_PAUSE, 0, 0.0f, NULL, 0);
+                sPauseFadeStep = 256;
+            } else if (gContPressed[CONTROLLER_1] & A_BUTTON) {
+                Audio_PlaySfxAt(SFX0_UNK_94, 0, 0.0f, NULL, 0);
                 menu->items[obj->vars.pause.menuSel].func(obj);
             } else if (Obj_TickTimer(obj)) {
                 obj->timer = 0;
-                if ((gContPressed[0] & D_CBUTTONS) || gContStickY[0] < -30 || (gContPressed[0] & D_JPAD)) {
+                if ((gContPressed[CONTROLLER_1] & D_CBUTTONS) || gContStickY[CONTROLLER_1] < -30 || (gContPressed[CONTROLLER_1] & D_JPAD)) {
                     obj->timer = 18;
                     obj->vars.pause.menuSel++;
-                } else if ((gContPressed[0] & U_CBUTTONS) || gContStickY[0] > 30 || (gContPressed[0] & U_JPAD)) {
+                } else if ((gContPressed[CONTROLLER_1] & U_CBUTTONS) || gContStickY[CONTROLLER_1] > 30 || (gContPressed[CONTROLLER_1] & U_JPAD)) {
                     obj->timer = 18;
                     obj->vars.pause.menuSel--;
                 }
@@ -337,8 +283,8 @@ void Pause_Close(Object *obj) {
     gPauseScreen = PAUSE_NONE;
     obj->priority = -1;
     gCameraFov = gPauseSavedFov;
-    gIconTable[SLOT_HUD_ITEM] = 0;
-    Audio_SendCmd(0x16, 0);
+    gIconTable[ICON_HUD_ITEM] = 0;
+    Audio_SendCmd(AUDIO_CMD_NOP_22, 0);
 }
 
 /* Opens the map screen. */
@@ -354,59 +300,59 @@ void Pause_OpenMap(Object *obj) {
     gPauseSavedFov = gCameraFov;
     gCameraFov = 45.0f;
     SetAllocTag(3);
-    gIconTable[SLOT_TAB_R] = Resource_Load(RES(0x604, 0x5E5));
-    gIconTable[SLOT_TAB_R + 1] = Resource_Load(RES(0x603, 0x5E4));
-    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[SLOT_TAB_R + 1]), 0xFF);
-    gIconTable[SLOT_TAB_Z] = Resource_Load(RES(0x606, 0x5E7));
-    gIconTable[SLOT_TAB_Z + 1] = Resource_Load(RES(0x605, 0x5E6));
-    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[SLOT_TAB_Z + 1]), 0xFF);
-    gIconTable[SLOT_MAP_BG] = Resource_Load(RES(0x5DC, 0x5BD));
-    gIconTable[SLOT_MAP_BG + 1] = Resource_Load(RES(0x5DB, 0x5BC));
-    Tlut_SetAlphaAll(rsc_get_data(gIconTable[SLOT_MAP_BG + 1]));
+    gIconTable[ICON_TAB_R] = Resource_Load(CI8_UNK_1540);
+    gIconTable[ICON_TAB_R + 1] = Resource_Load(TLUT_UNK_1539);
+    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[ICON_TAB_R + 1]), 0xFF);
+    gIconTable[ICON_TAB_Z] = Resource_Load(CI8_UNK_1542);
+    gIconTable[ICON_TAB_Z + 1] = Resource_Load(TLUT_UNK_1541);
+    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[ICON_TAB_Z + 1]), 0xFF);
+    gIconTable[ICON_MAP_BG] = Resource_Load(CI8_UNK_1500);
+    gIconTable[ICON_MAP_BG + 1] = Resource_Load(TLUT_UNK_1499);
+    Tlut_SetAlphaAll(rsc_get_data(gIconTable[ICON_MAP_BG + 1]));
 #if defined(VERSION_PAL)
     switch (gLanguage) {
         case 0:
             title = 0;
             break;
         case 1:
-            title = 0x5BF;
-            tlut = 0x5BE;
+            title = CI8_UNK_1502;
+            tlut = TLUT_UNK_1501;
             break;
         case 2:
-            title = 0x5C1;
-            tlut = 0x5C0;
+            title = CI8_UNK_1504;
+            tlut = TLUT_UNK_1503;
             break;
         case 3:
-            title = 0x5C3;
-            tlut = 0x5C2;
+            title = CI8_UNK_1506;
+            tlut = TLUT_UNK_1505;
             break;
         case 4:
-            title = 0x5C5;
-            tlut = 0x5C4;
+            title = CI8_UNK_1508;
+            tlut = TLUT_UNK_1507;
             break;
         case 5:
         default:
-            title = 0x5C7;
-            tlut = 0x5C6;
+            title = CI8_UNK_1510;
+            tlut = TLUT_UNK_1509;
             break;
     }
     if (title != 0) {
-        gIconTable[SLOT_TITLE] = Resource_Load(title);
-        gIconTable[SLOT_TITLE + 1] = Resource_Load(tlut);
-        Tlut_SetAlphaAll(rsc_get_data(gIconTable[SLOT_TITLE + 1]));
+        gIconTable[ICON_PAUSE_TITLE] = Resource_Load(title);
+        gIconTable[ICON_PAUSE_TITLE + 1] = Resource_Load(tlut);
+        Tlut_SetAlphaAll(rsc_get_data(gIconTable[ICON_PAUSE_TITLE + 1]));
     }
 #endif
     switch (gPlayer->vid) {
-        case 1:
-        case 2:
-            gIconTable[SLOT_MAP_MARKER] = Resource_Load(RES(0x49C, 0x47E));
+        case MSLOT_HERCULES_1:
+        case MSLOT_HERCULES_2:
+            gIconTable[ICON_MAP_MARKER] = Resource_Load(IMAGE_UNK_1180);
             break;
-        case 3:
-        case 4:
-            gIconTable[SLOT_MAP_MARKER] = Resource_Load(RES(0x5A8, 0x589));
+        case MSLOT_IOLAUS_1:
+        case MSLOT_IOLAUS_2:
+            gIconTable[ICON_MAP_MARKER] = Resource_Load(IMAGE_UNK_1448);
             break;
-        case 5:
-            gIconTable[SLOT_MAP_MARKER] = Resource_Load(RES(0x4B8, 0x49A));
+        case MSLOT_SERENA:
+            gIconTable[ICON_MAP_MARKER] = Resource_Load(IMAGE_UNK_1208);
             break;
     }
     SetAllocTag(1);
@@ -457,43 +403,43 @@ void Pause_OpenInventory(Object *obj) {
     gPauseSavedFov = gCameraFov;
     gCameraFov = 45.0f;
     SetAllocTag(3);
-    gIconTable[SLOT_TAB_R] = Resource_Load(RES(0x604, 0x5E5));
-    gIconTable[SLOT_TAB_R + 1] = Resource_Load(RES(0x603, 0x5E4));
-    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[SLOT_TAB_R + 1]), 0xFF);
-    gIconTable[SLOT_TAB_Z] = Resource_Load(RES(0x606, 0x5E7));
-    gIconTable[SLOT_TAB_Z + 1] = Resource_Load(RES(0x605, 0x5E6));
-    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[SLOT_TAB_Z + 1]), 0xFF);
-    gIconTable[SLOT_INV_BG] = Resource_Load(RES(0x569, 0x54A));
-    gIconTable[SLOT_INV_BG + 1] = Resource_Load(RES(0x568, 0x549));
-    Tlut_SetAlphaAll(rsc_get_data(gIconTable[SLOT_INV_BG + 1]));
+    gIconTable[ICON_TAB_R] = Resource_Load(CI8_UNK_1540);
+    gIconTable[ICON_TAB_R + 1] = Resource_Load(TLUT_UNK_1539);
+    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[ICON_TAB_R + 1]), 0xFF);
+    gIconTable[ICON_TAB_Z] = Resource_Load(CI8_UNK_1542);
+    gIconTable[ICON_TAB_Z + 1] = Resource_Load(TLUT_UNK_1541);
+    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[ICON_TAB_Z + 1]), 0xFF);
+    gIconTable[ICON_INV_BG] = Resource_Load(CI8_UNK_1385);
+    gIconTable[ICON_INV_BG + 1] = Resource_Load(TLUT_UNK_1384);
+    Tlut_SetAlphaAll(rsc_get_data(gIconTable[ICON_INV_BG + 1]));
 #if defined(VERSION_PAL)
     switch (gLanguage) {
         case 0:
             title = 0;
             break;
         case 1:
-            title = 0x4F4;
-            tlut = 0x4F3;
+            title = CI8_UNK_1298;
+            tlut = TLUT_UNK_1297;
             break;
         case 2:
-            title = 0x4F6;
-            tlut = 0x4F5;
+            title = CI8_UNK_1300;
+            tlut = TLUT_UNK_1299;
             break;
         case 3:
         case 5:
-            title = 0x4F8;
-            tlut = 0x4F7;
+            title = CI8_UNK_1302;
+            tlut = TLUT_UNK_1301;
             break;
         case 4:
         default:
-            title = 0x4FA;
-            tlut = 0x4F9;
+            title = CI8_UNK_1304;
+            tlut = TLUT_UNK_1303;
             break;
     }
     if (title != 0) {
-        gIconTable[SLOT_TITLE] = Resource_Load(title);
-        gIconTable[SLOT_TITLE + 1] = Resource_Load(tlut);
-        Tlut_SetAlphaAll(rsc_get_data(gIconTable[SLOT_TITLE + 1]));
+        gIconTable[ICON_PAUSE_TITLE] = Resource_Load(title);
+        gIconTable[ICON_PAUSE_TITLE + 1] = Resource_Load(tlut);
+        Tlut_SetAlphaAll(rsc_get_data(gIconTable[ICON_PAUSE_TITLE + 1]));
     }
 #endif
     obj->vars.pause.invCount = 0;
@@ -505,10 +451,10 @@ void Pause_OpenInventory(Object *obj) {
             Item_LoadIcon(gItems[item].icon, item);
         }
     }
-    gIconTable[SLOT_ARROW_UP] = Resource_Load(RES(0x19E, 0x1A0));
-    gIconTable[SLOT_ARROW_DOWN] = Resource_Load(RES(0x19D, 0x19F));
-    gIconTable[SLOT_ARROW_TLUT] = Resource_Load(RES(0x19C, 0x19E));
-    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[SLOT_ARROW_TLUT]), 0);
+    gIconTable[ICON_ARROW_UP] = Resource_Load(CI8_UNK_414);
+    gIconTable[ICON_ARROW_DOWN] = Resource_Load(CI8_UNK_413);
+    gIconTable[ICON_ARROW_TLUT] = Resource_Load(TLUT_UNK_412);
+    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[ICON_ARROW_TLUT]), 0);
     SetAllocTag(1);
     gPauseScreen = PAUSE_INVENTORY;
     obj->priority = 13;
@@ -533,15 +479,15 @@ void Pause_OpenStats(Object *obj) {
     gPauseSavedFov = gCameraFov;
     gCameraFov = 45.0f;
     SetAllocTag(3);
-    gIconTable[SLOT_TAB_R] = Resource_Load(RES(0x604, 0x5E5));
-    gIconTable[SLOT_TAB_R + 1] = Resource_Load(RES(0x603, 0x5E4));
-    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[SLOT_TAB_R + 1]), 0xFF);
-    gIconTable[SLOT_TAB_Z] = Resource_Load(RES(0x606, 0x5E7));
-    gIconTable[SLOT_TAB_Z + 1] = Resource_Load(RES(0x605, 0x5E6));
-    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[SLOT_TAB_Z + 1]), 0xFF);
-    gIconTable[SLOT_STATS_BG] = Resource_Load(RES_STATS_BG);
-    gIconTable[SLOT_STATS_BG + 1] = Resource_Load(RES_STATS_TLUT);
-    Tlut_SetAlphaAll(rsc_get_data(gIconTable[SLOT_STATS_BG + 1]));
+    gIconTable[ICON_TAB_R] = Resource_Load(CI8_UNK_1540);
+    gIconTable[ICON_TAB_R + 1] = Resource_Load(TLUT_UNK_1539);
+    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[ICON_TAB_R + 1]), 0xFF);
+    gIconTable[ICON_TAB_Z] = Resource_Load(CI8_UNK_1542);
+    gIconTable[ICON_TAB_Z + 1] = Resource_Load(TLUT_UNK_1541);
+    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[ICON_TAB_Z + 1]), 0xFF);
+    gIconTable[ICON_STATS_BG] = Resource_Load(CI8_STATS_BG);
+    gIconTable[ICON_STATS_BG + 1] = Resource_Load(TLUT_STATS_BG);
+    Tlut_SetAlphaAll(rsc_get_data(gIconTable[ICON_STATS_BG + 1]));
 #if defined(VERSION_PAL)
     switch (gLanguage) {
         case 0:
@@ -549,96 +495,96 @@ void Pause_OpenStats(Object *obj) {
             break;
         case 1:
         case 2:
-            title = 0x6A0;
-            tlut = 0x69F;
+            title = CI8_UNK_1727;
+            tlut = TLUT_UNK_1726;
             break;
         case 3:
-            title = 0x6A2;
-            tlut = 0x6A1;
+            title = CI8_UNK_1729;
+            tlut = TLUT_UNK_1728;
             break;
         case 4:
-            title = 0x6A4;
-            tlut = 0x6A3;
+            title = CI8_UNK_1731;
+            tlut = TLUT_UNK_1730;
             break;
         case 5:
         default:
-            title = 0x6A6;
-            tlut = 0x6A5;
+            title = CI8_UNK_1733;
+            tlut = TLUT_UNK_1732;
             break;
     }
     if (title != 0) {
-        gIconTable[SLOT_TITLE] = Resource_Load(title);
-        gIconTable[SLOT_TITLE + 1] = Resource_Load(tlut);
-        Tlut_SetAlphaAll(rsc_get_data(gIconTable[SLOT_TITLE + 1]));
+        gIconTable[ICON_PAUSE_TITLE] = Resource_Load(title);
+        gIconTable[ICON_PAUSE_TITLE + 1] = Resource_Load(tlut);
+        Tlut_SetAlphaAll(rsc_get_data(gIconTable[ICON_PAUSE_TITLE + 1]));
     }
 #endif
     /* Icons (slots gItems[i].icon) of the medallions (items 12-17), rings (36-41) and hearts (9-11, 55) */
-    gIconTable[45] = Resource_Load(RES(0x5F8, 0x5D9));
-    gIconTable[46] = Resource_Load(RES(0x5F7, 0x5D8));
-    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[46]), 0);
-    gIconTable[47] = Resource_Load(RES(0x600, 0x5E1));
-    gIconTable[48] = Resource_Load(RES(0x5FF, 0x5E0));
-    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[48]), 0);
-    gIconTable[49] = Resource_Load(RES(0x5FE, 0x5DF));
-    gIconTable[50] = Resource_Load(RES(0x5FD, 0x5DE));
-    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[50]), 0);
-    gIconTable[51] = Resource_Load(RES(0x5FA, 0x5DB));
-    gIconTable[52] = Resource_Load(RES(0x5F9, 0x5DA));
-    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[52]), 0);
-    gIconTable[53] = Resource_Load(RES(0x5FC, 0x5DD));
-    gIconTable[54] = Resource_Load(RES(0x5FB, 0x5DC));
-    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[54]), 0);
-    gIconTable[55] = Resource_Load(RES(0x602, 0x5E3));
-    gIconTable[56] = Resource_Load(RES(0x601, 0x5E2));
-    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[56]), 0);
-    gIconTable[57] = Resource_Load(RES(0x580, 0x561));
-    gIconTable[58] = Resource_Load(RES(0x57F, 0x560));
-    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[58]), 0);
-    gIconTable[59] = Resource_Load(RES(0x588, 0x569));
-    gIconTable[60] = Resource_Load(RES(0x587, 0x568));
-    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[60]), 0);
-    gIconTable[61] = Resource_Load(RES(0x586, 0x567));
-    gIconTable[62] = Resource_Load(RES(0x585, 0x566));
-    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[62]), 0);
-    gIconTable[63] = Resource_Load(RES(0x582, 0x563));
-    gIconTable[64] = Resource_Load(RES(0x581, 0x562));
-    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[64]), 0);
-    gIconTable[65] = Resource_Load(RES(0x584, 0x565));
-    gIconTable[66] = Resource_Load(RES(0x583, 0x564));
-    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[66]), 0);
-    gIconTable[67] = Resource_Load(RES(0x58A, 0x56B));
-    gIconTable[68] = Resource_Load(RES(0x589, 0x56A));
-    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[68]), 0);
-    gIconTable[69] = Resource_Load(RES(0x542, 0x523));
-    gIconTable[70] = Resource_Load(RES(0x541, 0x522));
-    Tlut_SetAlphaAll(rsc_get_data(gIconTable[70]));
-    gIconTable[71] = Resource_Load(RES(0x546, 0x527));
-    gIconTable[72] = Resource_Load(RES(0x545, 0x526));
-    Tlut_SetAlphaAll(rsc_get_data(gIconTable[72]));
-    gIconTable[73] = Resource_Load(RES(0x544, 0x525));
-    gIconTable[74] = Resource_Load(RES(0x543, 0x524));
-    Tlut_SetAlphaAll(rsc_get_data(gIconTable[74]));
-    gIconTable[SLOT_ICON_ITEM55] = Resource_Load(RES(0x548, 0x529));
-    gIconTable[SLOT_ICON_ITEM55 + 1] = Resource_Load(RES(0x547, 0x528));
-    Tlut_SetAlphaAll(rsc_get_data(gIconTable[SLOT_ICON_ITEM55 + 1]));
-    gIconTable[0] = Resource_Load(RES(0x496, 0x478));
+    gIconTable[ICON_UNK_45] = Resource_Load(CI8_UNK_1528);
+    gIconTable[ICON_UNK_45 + 1] = Resource_Load(TLUT_UNK_1527);
+    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[ICON_UNK_45 + 1]), 0);
+    gIconTable[ICON_UNK_47] = Resource_Load(CI8_UNK_1536);
+    gIconTable[ICON_UNK_47 + 1] = Resource_Load(TLUT_UNK_1535);
+    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[ICON_UNK_47 + 1]), 0);
+    gIconTable[ICON_UNK_49] = Resource_Load(CI8_UNK_1534);
+    gIconTable[ICON_UNK_49 + 1] = Resource_Load(TLUT_UNK_1533);
+    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[ICON_UNK_49 + 1]), 0);
+    gIconTable[ICON_UNK_51] = Resource_Load(CI8_UNK_1530);
+    gIconTable[ICON_UNK_51 + 1] = Resource_Load(TLUT_UNK_1529);
+    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[ICON_UNK_51 + 1]), 0);
+    gIconTable[ICON_UNK_53] = Resource_Load(CI8_UNK_1532);
+    gIconTable[ICON_UNK_53 + 1] = Resource_Load(TLUT_UNK_1531);
+    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[ICON_UNK_53 + 1]), 0);
+    gIconTable[ICON_UNK_55] = Resource_Load(CI8_UNK_1538);
+    gIconTable[ICON_UNK_55 + 1] = Resource_Load(TLUT_UNK_1537);
+    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[ICON_UNK_55 + 1]), 0);
+    gIconTable[ICON_UNK_57] = Resource_Load(CI8_UNK_1408);
+    gIconTable[ICON_UNK_57 + 1] = Resource_Load(TLUT_UNK_1407);
+    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[ICON_UNK_57 + 1]), 0);
+    gIconTable[ICON_UNK_59] = Resource_Load(CI8_UNK_1416);
+    gIconTable[ICON_UNK_59 + 1] = Resource_Load(TLUT_UNK_1415);
+    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[ICON_UNK_59 + 1]), 0);
+    gIconTable[ICON_UNK_61] = Resource_Load(CI8_UNK_1414);
+    gIconTable[ICON_UNK_61 + 1] = Resource_Load(TLUT_UNK_1413);
+    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[ICON_UNK_61 + 1]), 0);
+    gIconTable[ICON_UNK_63] = Resource_Load(CI8_UNK_1410);
+    gIconTable[ICON_UNK_63 + 1] = Resource_Load(TLUT_UNK_1409);
+    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[ICON_UNK_63 + 1]), 0);
+    gIconTable[ICON_UNK_65] = Resource_Load(CI8_UNK_1412);
+    gIconTable[ICON_UNK_65 + 1] = Resource_Load(TLUT_UNK_1411);
+    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[ICON_UNK_65 + 1]), 0);
+    gIconTable[ICON_UNK_67] = Resource_Load(CI8_UNK_1418);
+    gIconTable[ICON_UNK_67 + 1] = Resource_Load(TLUT_UNK_1417);
+    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[ICON_UNK_67 + 1]), 0);
+    gIconTable[ICON_UNK_69] = Resource_Load(CI8_UNK_1346);
+    gIconTable[ICON_UNK_69 + 1] = Resource_Load(TLUT_UNK_1345);
+    Tlut_SetAlphaAll(rsc_get_data(gIconTable[ICON_UNK_69 + 1]));
+    gIconTable[ICON_UNK_71] = Resource_Load(CI8_UNK_1350);
+    gIconTable[ICON_UNK_71 + 1] = Resource_Load(TLUT_UNK_1349);
+    Tlut_SetAlphaAll(rsc_get_data(gIconTable[ICON_UNK_71 + 1]));
+    gIconTable[ICON_UNK_73] = Resource_Load(CI8_UNK_1348);
+    gIconTable[ICON_UNK_73 + 1] = Resource_Load(TLUT_UNK_1347);
+    Tlut_SetAlphaAll(rsc_get_data(gIconTable[ICON_UNK_73 + 1]));
+    gIconTable[ICON_ITEM_55] = Resource_Load(CI8_UNK_1352);
+    gIconTable[ICON_ITEM_55 + 1] = Resource_Load(TLUT_UNK_1351);
+    Tlut_SetAlphaAll(rsc_get_data(gIconTable[ICON_ITEM_55 + 1]));
+    gIconTable[0] = Resource_Load(IMAGE_UNK_1174);
     switch (gPlayer->vid) {
-        case 1:
-        case 2:
-            gIconTable[SLOT_PORTRAIT] = Resource_Load(RES(0x499, 0x47B));
-            gIconTable[SLOT_PORTRAIT + 1] = Resource_Load(RES(0x498, 0x47A));
+        case MSLOT_HERCULES_1:
+        case MSLOT_HERCULES_2:
+            gIconTable[ICON_PORTRAIT] = Resource_Load(CI8_UNK_1177);
+            gIconTable[ICON_PORTRAIT + 1] = Resource_Load(TLUT_UNK_1176);
             break;
-        case 3:
-        case 4:
-            gIconTable[SLOT_PORTRAIT] = Resource_Load(RES(0x5AA, 0x58B));
-            gIconTable[SLOT_PORTRAIT + 1] = Resource_Load(RES(0x5A9, 0x58A));
+        case MSLOT_IOLAUS_1:
+        case MSLOT_IOLAUS_2:
+            gIconTable[ICON_PORTRAIT] = Resource_Load(CI8_UNK_1450);
+            gIconTable[ICON_PORTRAIT + 1] = Resource_Load(TLUT_UNK_1449);
             break;
-        case 5:
-            gIconTable[SLOT_PORTRAIT] = Resource_Load(RES(0x4B6, 0x498));
-            gIconTable[SLOT_PORTRAIT + 1] = Resource_Load(RES(0x4B5, 0x497));
+        case MSLOT_SERENA:
+            gIconTable[ICON_PORTRAIT] = Resource_Load(CI8_UNK_1206);
+            gIconTable[ICON_PORTRAIT + 1] = Resource_Load(TLUT_UNK_1205);
             break;
     }
-    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[SLOT_PORTRAIT + 1]), 0xFF);
+    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[ICON_PORTRAIT + 1]), 0xFF);
     SetAllocTag(1);
     gPauseScreen = PAUSE_STATS;
     obj->priority = 13;
@@ -652,11 +598,11 @@ void Pause_OpenStats(Object *obj) {
 void LevelSelect_Go(Object *obj) {
     s32 area = obj->vars.pause.menu->items[obj->vars.pause.menuSel].arg;
 
-    D_800BDA30 = 1;
+    gLevelSelectWarp = 1;
     Area_SelectPlayerType(area, -1);
     Area_Enter(area, 1);
     obj->priority = -1;
-    D_800BDA30 = 0;
+    gLevelSelectWarp = 0;
     gPauseScreen = PAUSE_NONE;
     obj->draw = Obj_NoOp;
 }
@@ -732,7 +678,7 @@ void Pause_DrawStats(Object *obj) {
     char buf[16];
     u8 color[4];
 
-    if (D_80152564 != 0) {
+    if (sPauseDrawBlack != 0) {
         color[3] = 0xFF;
         color[0] = color[2] = color[1] = 0;
         DrawScreenGourQuad(0, 0, 320, 240, color, color, color, color, 4);
@@ -740,19 +686,19 @@ void Pause_DrawStats(Object *obj) {
     if (obj->alpha > 32) {
         color[0] = color[2] = color[1] = 0xFF;
         color[3] = obj->alpha;
-        DrawImageCI8(rsc_get_data(gIconTable[SLOT_STATS_BG]), rsc_get_data(gIconTable[SLOT_STATS_BG + 1]), 0, 0, 1, 0, 0, 320, 240, color);
+        DrawImageCI8(rsc_get_data(gIconTable[ICON_STATS_BG]), rsc_get_data(gIconTable[ICON_STATS_BG + 1]), 0, 0, 1, 0, 0, 320, 240, color);
 #if defined(VERSION_PAL)
         if (gLanguage != 0) {
-            DrawImageCI8(rsc_get_data(gIconTable[SLOT_TITLE]), rsc_get_data(gIconTable[SLOT_TITLE + 1]), 95, 16, 1, 0, 0, 128, 17,
+            DrawImageCI8(rsc_get_data(gIconTable[ICON_PAUSE_TITLE]), rsc_get_data(gIconTable[ICON_PAUSE_TITLE + 1]), 95, 16, 1, 0, 0, 128, 17,
                          color);
         }
 #endif
-        if (gContHeld[0] & R_TRIG) {
-            DrawImageCI8(rsc_get_data(gIconTable[SLOT_TAB_R]), rsc_get_data(gIconTable[SLOT_TAB_R + 1]), 243, 7, 0, 0, 0, 64, 36, color);
-        } else if (gContHeld[0] & Z_TRIG) {
-            DrawImageCI8(rsc_get_data(gIconTable[SLOT_TAB_Z]), rsc_get_data(gIconTable[SLOT_TAB_Z + 1]), 45, 7, 0, 0, 0, 64, 36, color);
+        if (gContHeld[CONTROLLER_1] & R_TRIG) {
+            DrawImageCI8(rsc_get_data(gIconTable[ICON_TAB_R]), rsc_get_data(gIconTable[ICON_TAB_R + 1]), 243, 7, 0, 0, 0, 64, 36, color);
+        } else if (gContHeld[CONTROLLER_1] & Z_TRIG) {
+            DrawImageCI8(rsc_get_data(gIconTable[ICON_TAB_Z]), rsc_get_data(gIconTable[ICON_TAB_Z + 1]), 45, 7, 0, 0, 0, 64, 36, color);
         }
-        DrawImageCI8(rsc_get_data(gIconTable[SLOT_PORTRAIT]), rsc_get_data(gIconTable[SLOT_PORTRAIT + 1]), 95, 55, 0, 0, 0, 128, 82, color);
+        DrawImageCI8(rsc_get_data(gIconTable[ICON_PORTRAIT]), rsc_get_data(gIconTable[ICON_PORTRAIT + 1]), 95, 55, 0, 0, 0, 128, 82, color);
         /* medallions */
         DRAW_ITEM_ICON(12, 213, 68, 32, 19);
         DRAW_ITEM_ICON(13, 235, 68, 32, 19);
@@ -794,7 +740,7 @@ void Pause_DrawStats(Object *obj) {
         case 0:
         case 1:
         case NEXT_STATS:
-            obj->alpha += D_80152568;
+            obj->alpha += sPauseFadeStep;
             if (obj->alpha >= 255) {
                 obj->alpha = 255;
             }
@@ -805,7 +751,7 @@ void Pause_DrawStats(Object *obj) {
                 Pause_FreeStats(obj);
                 Pause_Close(obj);
             } else {
-                obj->alpha -= D_80152568;
+                obj->alpha -= sPauseFadeStep;
             }
             break;
         case NEXT_INVENTORY:
@@ -814,7 +760,7 @@ void Pause_DrawStats(Object *obj) {
                 Pause_FreeStats(obj);
                 Pause_OpenInventory(obj);
             } else {
-                obj->alpha -= D_80152568;
+                obj->alpha -= sPauseFadeStep;
             }
             break;
         case NEXT_MAP:
@@ -823,7 +769,7 @@ void Pause_DrawStats(Object *obj) {
                 Pause_FreeStats(obj);
                 Pause_OpenMap(obj);
             } else {
-                obj->alpha -= D_80152568;
+                obj->alpha -= sPauseFadeStep;
             }
             break;
     }
@@ -841,7 +787,7 @@ void Pause_DrawMap(Object *obj) {
     s32 x;
     s32 y;
 
-    if (D_80152564 != 0) {
+    if (sPauseDrawBlack != 0) {
         color[3] = 0xFF;
         color[0] = color[2] = color[1] = 0;
         DrawScreenGourQuad(0, 0, 320, 240, color, color, color, color, 4);
@@ -849,111 +795,111 @@ void Pause_DrawMap(Object *obj) {
     color[0] = color[2] = color[1] = 0xFF;
     color[3] = obj->alpha;
     if (obj->alpha > 32) {
-        DrawImageCI8(rsc_get_data(gIconTable[SLOT_MAP_BG]), rsc_get_data(gIconTable[SLOT_MAP_BG + 1]), 0, 0, 1, 0, 0, 328, 230, color);
+        DrawImageCI8(rsc_get_data(gIconTable[ICON_MAP_BG]), rsc_get_data(gIconTable[ICON_MAP_BG + 1]), 0, 0, 1, 0, 0, 328, 230, color);
 #if defined(VERSION_PAL)
         if (gLanguage != 0) {
-            DrawImageCI8(rsc_get_data(gIconTable[SLOT_TITLE]), rsc_get_data(gIconTable[SLOT_TITLE + 1]), 99, 206, 1, 0, 0, 128, 17,
+            DrawImageCI8(rsc_get_data(gIconTable[ICON_PAUSE_TITLE]), rsc_get_data(gIconTable[ICON_PAUSE_TITLE + 1]), 99, 206, 1, 0, 0, 128, 17,
                          color);
         }
 #endif
-        if (gContHeld[0] & R_TRIG) {
-            DrawImageCI8(rsc_get_data(gIconTable[SLOT_TAB_R]), rsc_get_data(gIconTable[SLOT_TAB_R + 1]), 240, 197, 0, 0, 0, 64, 36, color);
-        } else if (gContHeld[0] & Z_TRIG) {
-            DrawImageCI8(rsc_get_data(gIconTable[SLOT_TAB_Z]), rsc_get_data(gIconTable[SLOT_TAB_Z + 1]), 54, 197, 0, 0, 0, 64, 36, color);
+        if (gContHeld[CONTROLLER_1] & R_TRIG) {
+            DrawImageCI8(rsc_get_data(gIconTable[ICON_TAB_R]), rsc_get_data(gIconTable[ICON_TAB_R + 1]), 240, 197, 0, 0, 0, 64, 36, color);
+        } else if (gContHeld[CONTROLLER_1] & Z_TRIG) {
+            DrawImageCI8(rsc_get_data(gIconTable[ICON_TAB_Z]), rsc_get_data(gIconTable[ICON_TAB_Z + 1]), 54, 197, 0, 0, 0, 64, 36, color);
         }
         switch (gCurrentArea) {
-            case 0x00:
-            case 0x3B:
+            case AREA_FARM:
+            case AREA_ROOM25:
                 x = 90;
                 y = 155;
                 break;
-            case 0x01:
-            case 0x2E:
+            case AREA_FOREST:
+            case AREA_CAVE:
                 x = 130;
                 y = 145;
                 break;
-            case 0x02:
-            case 0x18:
-            case 0x19:
-            case 0x1A:
-            case 0x1B:
-            case 0x1C:
-            case 0x1D:
-            case 0x1E:
-            case 0x26:
-            case 0x2F:
+            case AREA_TRAYCUS:
+            case AREA_ROOM1:
+            case AREA_ROOM2:
+            case AREA_ROOM3:
+            case AREA_ROOM4:
+            case AREA_ROOM5:
+            case AREA_ROOM6:
+            case AREA_ROOM7:
+            case AREA_ROOM15:
+            case AREA_CYKELAIR:
                 x = 175;
                 y = 145;
                 break;
-            case 0x03:
+            case AREA_RUINS:
                 x = 130;
                 y = 125;
                 break;
-            case 0x04:
-            case 0x1F:
-            case 0x20:
-            case 0x21:
-            case 0x22:
-            case 0x23:
-            case 0x24:
-            case 0x25:
-            case 0x27:
+            case AREA_NESPA:
+            case AREA_ROOM8:
+            case AREA_ROOM9:
+            case AREA_ROOM10:
+            case AREA_ROOM11:
+            case AREA_ROOM12:
+            case AREA_ROOM13:
+            case AREA_ROOM14:
+            case AREA_ROOM16:
                 x = 105;
                 y = 105;
                 break;
-            case 0x06:
+            case AREA_RDTHRACE:
                 x = 145;
                 y = 110;
                 break;
-            case 0x07:
-            case 0x29:
-            case 0x32:
-            case 0x39:
+            case AREA_THRACE:
+            case AREA_ROOM18:
+            case AREA_GOS:
+            case AREA_ROOM23:
                 x = 170;
                 y = 95;
                 break;
-            case 0x08:
+            case AREA_SMPASS:
                 x = 210;
                 y = 85;
                 break;
-            case 0x0B:
-            case 0x3A:
+            case AREA_SEAPATH:
+            case AREA_ROOM24:
                 x = 175;
                 y = 70;
                 break;
-            case 0x0C:
-            case 0x28:
-            case 0x37:
+            case AREA_PORTICUS:
+            case AREA_ROOM17:
+            case AREA_ROOM21:
                 x = 155;
                 y = 35;
                 break;
-            case 0x13:
-            case 0x36:
+            case AREA_LABRINTH:
+            case AREA_GRYPLAIR:
                 x = 195;
                 y = 25;
                 break;
-            case 0x12:
-            case 0x14:
-            case 0x2D:
-            case 0x33:
-            case 0x38:
+            case AREA_OLYMPUS:
+            case AREA_MNEMLAIR:
+            case AREA_ARESLAIR:
+            case AREA_BRAXLAIR:
+            case AREA_ROOM22:
                 x = 55;
                 y = 25;
                 break;
-            case 0x09:
-            case 0x15:
-            case 0x2A:
-            case 0x2B:
+            case AREA_ALPSIUS:
+            case AREA_FORGE:
+            case AREA_ROOM19:
+            case AREA_ROOM20:
                 x = 260;
                 y = 85;
                 break;
-            case 0x16:
-            case 0x35:
+            case AREA_GIGALAIR:
+            case AREA_GIGAMAZE:
                 x = 200;
                 y = 120;
                 break;
-            case 0x17:
-            case 0x34:
+            case AREA_ASTRLAIR:
+            case AREA_ASTRMAZE:
                 x = 90;
                 y = 95;
                 break;
@@ -963,15 +909,15 @@ void Pause_DrawMap(Object *obj) {
                 break;
         }
         if (obj->alpha >= 255) {
-            color[3] = MulCos(0x7F, gTimeTicks * 0x300) - 0x80;
-            DrawImage(rsc_get_data(gIconTable[SLOT_MAP_MARKER]), x, y, 0, 0, 0, 0, color);
+            color[3] = MulCos(127, gTimeTicks * 0x300) - 128;
+            DrawImage(rsc_get_data(gIconTable[ICON_MAP_MARKER]), x, y, 0, 0, 0, 0, color);
         }
     }
     switch (obj->vars.pause.next) {
         case 0:
         case 1:
         case NEXT_MAP:
-            obj->alpha += D_80152568;
+            obj->alpha += sPauseFadeStep;
             if (obj->alpha >= 255) {
                 obj->alpha = 255;
             }
@@ -982,7 +928,7 @@ void Pause_DrawMap(Object *obj) {
                 Pause_FreeMap();
                 Pause_Close(obj);
             } else {
-                obj->alpha -= D_80152568;
+                obj->alpha -= sPauseFadeStep;
             }
             break;
         case NEXT_INVENTORY:
@@ -991,7 +937,7 @@ void Pause_DrawMap(Object *obj) {
                 Pause_FreeMap();
                 Pause_OpenInventory(obj);
             } else {
-                obj->alpha -= D_80152568;
+                obj->alpha -= sPauseFadeStep;
             }
             break;
         case NEXT_STATS:
@@ -1000,7 +946,7 @@ void Pause_DrawMap(Object *obj) {
                 Pause_FreeMap();
                 Pause_OpenStats(obj);
             } else {
-                obj->alpha -= D_80152568;
+                obj->alpha -= sPauseFadeStep;
             }
             break;
     }
@@ -1074,7 +1020,7 @@ void Pause_DrawInventory(Object *obj) {
     s32 y;
     s32 i;
 
-    if (D_80152564 != 0) {
+    if (sPauseDrawBlack != 0) {
         color[3] = 0xFF;
         color[0] = color[2] = color[1] = 0;
         DrawScreenGourQuad(0, 0, 320, 240, color, color, color, color, 4);
@@ -1082,23 +1028,23 @@ void Pause_DrawInventory(Object *obj) {
     color[0] = color[2] = color[1] = 0xFF;
     color[3] = obj->alpha;
     if (obj->alpha > 32) {
-        DrawImageCI8(rsc_get_data(gIconTable[SLOT_INV_BG]), rsc_get_data(gIconTable[SLOT_INV_BG + 1]), 0, 0, 1, 0, 0, 320, 240, color);
+        DrawImageCI8(rsc_get_data(gIconTable[ICON_INV_BG]), rsc_get_data(gIconTable[ICON_INV_BG + 1]), 0, 0, 1, 0, 0, 320, 240, color);
 #if defined(VERSION_PAL)
         if (gLanguage != 0) {
-            DrawImageCI8(rsc_get_data(gIconTable[SLOT_TITLE]), rsc_get_data(gIconTable[SLOT_TITLE + 1]), 95, 16, 1, 0, 0, 128, 17,
+            DrawImageCI8(rsc_get_data(gIconTable[ICON_PAUSE_TITLE]), rsc_get_data(gIconTable[ICON_PAUSE_TITLE + 1]), 95, 16, 1, 0, 0, 128, 17,
                          color);
         }
 #endif
-        if (gContHeld[0] & R_TRIG) {
-            DrawImageCI8(rsc_get_data(gIconTable[SLOT_TAB_R]), rsc_get_data(gIconTable[SLOT_TAB_R + 1]), 243, 7, 0, 0, 0, 64, 36, color);
-        } else if (gContHeld[0] & Z_TRIG) {
-            DrawImageCI8(rsc_get_data(gIconTable[SLOT_TAB_Z]), rsc_get_data(gIconTable[SLOT_TAB_Z + 1]), 45, 7, 0, 0, 0, 64, 36, color);
+        if (gContHeld[CONTROLLER_1] & R_TRIG) {
+            DrawImageCI8(rsc_get_data(gIconTable[ICON_TAB_R]), rsc_get_data(gIconTable[ICON_TAB_R + 1]), 243, 7, 0, 0, 0, 64, 36, color);
+        } else if (gContHeld[CONTROLLER_1] & Z_TRIG) {
+            DrawImageCI8(rsc_get_data(gIconTable[ICON_TAB_Z]), rsc_get_data(gIconTable[ICON_TAB_Z + 1]), 45, 7, 0, 0, 0, 64, 36, color);
         }
         if (obj->vars.pause.invRow != 0) {
-            DrawImageCI8(rsc_get_data(gIconTable[SLOT_ARROW_UP]), rsc_get_data(gIconTable[SLOT_ARROW_TLUT]), 152, 45, 0, 0, 0, 16, 16, color);
+            DrawImageCI8(rsc_get_data(gIconTable[ICON_ARROW_UP]), rsc_get_data(gIconTable[ICON_ARROW_TLUT]), 152, 45, 0, 0, 0, 16, 16, color);
         }
         if (obj->vars.pause.invCount > INV_SLOTS && obj->vars.pause.invRow * 4 + INV_SLOTS < obj->vars.pause.invCount) {
-            DrawImageCI8(rsc_get_data(gIconTable[SLOT_ARROW_DOWN]), rsc_get_data(gIconTable[SLOT_ARROW_TLUT]), 152, 180, 0, 0, 0, 16, 16, color);
+            DrawImageCI8(rsc_get_data(gIconTable[ICON_ARROW_DOWN]), rsc_get_data(gIconTable[ICON_ARROW_TLUT]), 152, 180, 0, 0, 0, 16, 16, color);
         }
         for (i = 0; i < INV_SLOTS; i++) {
             if (gInventoryPage[i] != -1) {
@@ -1126,7 +1072,7 @@ void Pause_DrawInventory(Object *obj) {
         case 0:
         case 1:
         case NEXT_INVENTORY:
-            obj->alpha += D_80152568;
+            obj->alpha += sPauseFadeStep;
             if (obj->alpha >= 255) {
                 obj->alpha = 255;
             }
@@ -1137,7 +1083,7 @@ void Pause_DrawInventory(Object *obj) {
                 Pause_FreeInventory(obj);
                 Pause_Close(obj);
             } else {
-                obj->alpha -= D_80152568;
+                obj->alpha -= sPauseFadeStep;
             }
             break;
         case NEXT_MAP:
@@ -1146,7 +1092,7 @@ void Pause_DrawInventory(Object *obj) {
                 Pause_FreeInventory(obj);
                 Pause_OpenMap(obj);
             } else {
-                obj->alpha -= D_80152568;
+                obj->alpha -= sPauseFadeStep;
             }
             break;
         case NEXT_STATS:
@@ -1155,7 +1101,7 @@ void Pause_DrawInventory(Object *obj) {
                 Pause_FreeInventory(obj);
                 Pause_OpenStats(obj);
             } else {
-                obj->alpha -= D_80152568;
+                obj->alpha -= sPauseFadeStep;
             }
             break;
     }

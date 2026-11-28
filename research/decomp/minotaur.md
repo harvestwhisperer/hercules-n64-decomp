@@ -55,13 +55,13 @@ time; `unk_170` state.
 | Function | What | Callers | Status | Proposed name |
 |---|---|---|---|---|
 | `Minotaur_Create` | create at (x, y, z) with `model` (`ModelActor_Create`), fields above, trail object, animation 0x95; returns it | `actor_spawn` (models 0xA/0xB/0xC, stored in `gBoss`) | matching | `Minotaur_Create` (tentative) |
-| `Minotaur_Defeated` | defeated: death cry and animation 0x99, music fade (`Audio_SetMusicFade(-(gMusicVolume / 23))`); fades out after the animation, then area song, `Obj_DropItem`, destroys trail and self, `DLMINO_*` dialog by area if the player lives. Stores `ModelActor_AnimOnce`'s result in `D_800B5B00` (never read elsewhere) | `Minotaur_Update`, itself (`unk_170`) | matching | `Minotaur_Defeated` (tentative) |
-| `Minotaur_Wander` | wander around home (`unk_6C`, `unk_70`) within `unk_40`: walks at 240 with random turns, heads home when outside; faces the player while `unk_B0 <= 5000` and `player->unk_44 > 30`; target heading in `D_80146560` | `Minotaur_Update`, `Minotaur_TurnToPlayer` | matching | `Minotaur_Wander` (tentative) |
+| `Minotaur_Defeated` | defeated: death cry and animation 0x99, music fade (`Audio_SetMusicFade(-(gMusicVolume / 23))`); fades out after the animation, then area song, `Obj_DropItem`, destroys trail and self, `DLMINO_*` dialog by area if the player lives. Stores `ModelActor_AnimOnce`'s result in `sMinotaurDeathDone` (never read elsewhere) | `Minotaur_Update`, itself (`unk_170`) | matching | `Minotaur_Defeated` (tentative) |
+| `Minotaur_Wander` | wander around home (`unk_6C`, `unk_70`) within `unk_40`: walks at 240 with random turns, heads home when outside; faces the player while `unk_B0 <= 5000` and `player->unk_44 > 30`; target heading in `sMinotaurWanderDir` | `Minotaur_Update`, `Minotaur_TurnToPlayer` | matching | `Minotaur_Wander` (tentative) |
 | `Minotaur_Fight` | fight at distance `dist`: run at the player beyond 900; else if `player->unk_C4 < 0x1000` lunge (0x98, 400..900) or swing (0x96); else turn to the player | `Minotaur_Update` | matching | `Minotaur_Fight` (tentative) |
 | `Minotaur_PlayHitSounds` | hit sounds: player cry by player type, then grunt | `Minotaur_Hurt`, `Minotaur_KnockedDown` | matching | `Minotaur_PlayHitSounds` (tentative) |
 | `Minotaur_Hurt` | hurt: random 0x9C/0x9D, hit sounds, hit effect `ParticleGen_Create(6, &obj->unk_FC, ...)`; back to `Minotaur_Update` when the animation ends | `Minotaur_Collide`, itself | matching | `Minotaur_Hurt` (tentative) |
 | `Minotaur_KnockedDown` | knocked down (0x9E): health +5 per frame up to `unk_B8 / 3`, for `unk_68` frames | `Minotaur_Collide`, itself | matching | `Minotaur_KnockedDown` (tentative) |
-| `Minotaur_TurnToPlayer` | turn to the player (state 2 for 40 frames, then 1) using `D_800B5B04` as target; from another state switches to wandering (state 4) | `Minotaur_Update` | matching | `Minotaur_TurnToPlayer` (tentative) |
+| `Minotaur_TurnToPlayer` | turn to the player (state 2 for 40 frames, then 1) using `sMinotaurPlayerAngle` as target; from another state switches to wandering (state 4) | `Minotaur_Update` | matching | `Minotaur_TurnToPlayer` (tentative) |
 | `Minotaur_Update` | main state (see the summary): death check, trail flash and whoosh during attack frames, finish 0x98/0x96/0xA4/0xA2/0xA1, victory 0x9A when the player is dead, else wander / fight / turn by distance; ground snap (`gFloorY = unk_138; Obj_MoveAndLand; unk_FC[1] = unk_138 = gFloorY; Actor_FloorHazard`), `Obj_BumpActors` collision, footsteps (`gFloorObject->unk_D8`, else `gFootstepSfx`); dies when `gFloorObject->unk_8C == -999` (`Obj_TakeDamage(NULL, obj, 99999)`) | `Minotaur_Create`, `Minotaur_Hurt`, `Minotaur_KnockedDown` (as `unk_170`); tu_304C0 | matching | `Minotaur_Update` (tentative) |
 | `Minotaur_Collide` | collision with `other`: during attack frames hits it (`Obj_CanHit` cone/range test, sound + effect unless shielded or on cooldown, `Obj_TakeDamage(obj, other, 85/40/95)`); pushes apart (`Obj_PushOut`) within 200/500/200 and distance 200; when `damage` and `Obj_InHitArc(other, obj, arg7, 0x8000)`: unless blocked (`Minotaur_TryBlock`) takes the hit → hurt, or knocked down at 0 health (health set to 1). Returns bit 0 = hit taken, bit 1 = hit dealt | tu_304C0 `Obj_BumpActors`, `Actor_SpellHitUpdate`; tu_56610, tu_66C50, tu_6BA50, tu_72FD0 | NON_MATCHING: argument registers (`s5`/`s6`/`s7`), the three size limits share one register in our build, abs() branch shape | `Minotaur_Collide` (tentative) |
 | `Minotaur_Footsteps` | footsteps: plays `sfx` and `sfx + 1` at the two step frames of 0x94 (7/23), 0x97 (13/29), 0xA1 (12/28); bank 1 for sfx 0x8B; state in `unk_D8` | `Minotaur_Update` | matching | `Minotaur_Footsteps` (tentative) |
@@ -102,15 +102,15 @@ time; `unk_170` state.
 - `D_80002F90` (`.rodata`, 0xFA000000): the anonymous initializer of `u8 color[4]` in
   `Minotaur_Create`; the label no longer exists in the build (the row can be dropped or noted).
 - New prototypes added (other TUs' headers): `tu_0A450.h` `Obj_RestorePosKeepY`, `TrailEffect_Create`
-  (returns the trail object), externs `gFootstepSfx` (default footstep sfx), `D_800BDCE0`,
+  (returns the trail object), externs `gFootstepSfx` (default footstep sfx), `gSurfaceObject`,
   `gMinotaurAxeMtx`, `gHercGrabRootMtx` (matrix indices, like `gBraxisJawMtxLocal`), `gPlayerInvulnTimer`; `tu_304C0.h`
   `Obj_PushOut`, `Obj_CanHit`, `Obj_TakeDamage(attacker, target, damage)` (returns 1 when
   the target's health reaches 0), `DazeFx_Spawn`, `Obj_BumpActors`, `Obj_InSectorKind`,
   `Obj_DropItem`, `Obj_InHitArc`, `Actor_OutOfRange`, `Actor_PlayFootstep`, `Actor_SpellHitUpdate`,
   `Actor_FloorHazard`; `tu_3E260.h` `ModelActor_StartAnim`; `tu_7A8B0.h` `Spark_Create(x, y, z)`.
-- Data of this TU (kept as generated pieces): `D_800B5B00` (s32, last `ModelActor_AnimOnce` result
-  of the death animation), `D_800B5B04` (s32, target angle in `Minotaur_TurnToPlayer`; `D_800B5B04+0x2` is
-  its low half read by `lhu`), `D_80146560` (`.bss` s32, wander target angle).
+- Data of this TU (kept as generated pieces): `sMinotaurDeathDone` (s32, last `ModelActor_AnimOnce` result
+  of the death animation), `sMinotaurPlayerAngle` (s32, target angle in `Minotaur_TurnToPlayer`; `sMinotaurPlayerAngle+0x2` is
+  its low half read by `lhu`), `sMinotaurWanderDir` (`.bss` s32, wander target angle).
 - No version differences (all twelve functions `same` in p1999, p2000, pal).
 
 ## Toolchain / matching notes
@@ -118,8 +118,8 @@ time; `unk_170` state.
 - `AngleApproach((atan2s(...) & 0xFFFF) + 0x8000 & 0xFFFF, obj->unk_8 & 0xFFFF, n)` written
   as one expression loads `lhu 0xA` before the `andi`; the ROM order comes from a separate
   statement `angle = atan2s(...) & 0xFFFF;` first. `(u16)` casts drop the `andi`.
-- `obj->unk_8 & 0xFFFF` compiles to `lhu 0xA(obj)` and `D_800B5B04 & 0xFFFF` to
-  `lhu D_800B5B04+2` (splat's `D_800B5B04+0x2`).
+- `obj->unk_8 & 0xFFFF` compiles to `lhu 0xA(obj)` and `sMinotaurPlayerAngle & 0xFFFF` to
+  `lhu sMinotaurPlayerAngle+2` (splat's `sMinotaurPlayerAngle+0x2`).
 - Cross-jumped calls again: `ModelActor_SetAnim(obj, state == 4 ? 0x94 : x, ...)`, the footstep
   sfx ternary and the `Obj_MoveAndLand(obj, 1/0)` ground snap are if/else with two calls; the
   three `AngleApproach` calls in `Minotaur_Wander` likewise.

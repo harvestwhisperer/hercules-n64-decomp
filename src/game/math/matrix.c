@@ -5,8 +5,8 @@
 #include "src/game/math/mathutil.h"
 #include "src/game/math/vecmath.h"
 
-static const char D_80000F60[] = "MAX NUMBER OF ROT_MATS EXCCEDED %d MAX=%d %s %d\n";
-static const char D_80000F94[] = "D:/Dev/Hercules/MATRIX.c";
+static const char sRotMatOverflowFmt[] = "MAX NUMBER OF ROT_MATS EXCCEDED %d MAX=%d %s %d\n";
+static const char sMatrixFileName[] = "D:/Dev/Hercules/MATRIX.c";
 
 /* Called when a position is clamped (empty; a breakpoint target). */
 void func_80017120(void) {
@@ -28,9 +28,9 @@ s32 RotMat_LoadIdentity(void) {
     gSPMatrix(gDisplayListHead++, OS_K0_TO_PHYSICAL(&gRotMats[rot_num][gDisplayListIndex]),
               G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
     rot_num++;
-    if (rot_num >= 0x140) {
-        fatal_error((char *)D_80000F60, rot_num, 0x140,
-                    D_80000F94, 147);
+    if (rot_num >= 320) {
+        fatal_error((char *)sRotMatOverflowFmt, rot_num, 320,
+                    sMatrixFileName, 147);
     }
     return rot_num - 1;
 }
@@ -73,9 +73,9 @@ s32 RotMat_Load(f32 *pos, f32 rot[3][3], s32 arg2, f32 *scale) {
     gSPMatrix(gDisplayListHead++, OS_K0_TO_PHYSICAL(&gRotMats[rot_num][gDisplayListIndex]),
               G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
     rot_num++;
-    if (rot_num >= 0x140) {
-        fatal_error((char *)D_80000F60, rot_num, 0x140,
-                    D_80000F94, 204);
+    if (rot_num >= 320) {
+        fatal_error((char *)sRotMatOverflowFmt, rot_num, 320,
+                    sMatrixFileName, 204);
     }
     return rot_num - 1;
 }
@@ -167,9 +167,9 @@ s32 RotMat_LoadObj(Object *obj, s32 rot[3][3], s32 arg2) {
               G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
     obj->mtx = &gRotMats[rot_num][gDisplayListIndex];
     rot_num++;
-    if (rot_num >= 0x140) {
-        fatal_error((char *)D_80000F60, rot_num, 0x140,
-                    D_80000F94, 338);
+    if (rot_num >= 320) {
+        fatal_error((char *)sRotMatOverflowFmt, rot_num, 320,
+                    sMatrixFileName, 338);
     }
     return rot_num - 1;
 }
@@ -222,9 +222,9 @@ s32 RotMat_LoadObjF(Object *obj, f32 rot[3][3], s32 arg2) {
               G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
     obj->mtx = &gRotMats[rot_num][gDisplayListIndex];
     rot_num++;
-    if (rot_num >= 0x140) {
-        fatal_error((char *)D_80000F60, rot_num, 0x140,
-                    D_80000F94, 427);
+    if (rot_num >= 320) {
+        fatal_error((char *)sRotMatOverflowFmt, rot_num, 320,
+                    sMatrixFileName, 427);
     }
     return rot_num - 1;
 }

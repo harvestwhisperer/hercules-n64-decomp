@@ -29,11 +29,11 @@ No `.data`/`.bss`; `.rodata` is the pooled `1.0f` of `Game_InitGlobals` (`D_8000
 
 ## PAL difference (for `docs/version_diffs.md`)
 
-- `Game_InitGlobals`: PAL also clears `D_pal_800BE008` (last, after `D_800BDA0C = 0`), a PAL-only
+- `Game_InitGlobals`: PAL also clears `gInteractIconReady` (last, after `gCameraPreset = 0`), a PAL-only
   word in `tu_0A450`'s `.bss` that PAL's `Dialog_LoadByName`/`DisplayDialog`/`Hud_Update` set
   and read (a dialog flag added with the PAL dialog changes).
 
-Written as `#if defined(VERSION_PAL) D_pal_800BE008 = 0; #endif`; the NON_MATCHING C has the same
+Written as `#if defined(VERSION_PAL) gInteractIconReady = 0; #endif`; the NON_MATCHING C has the same
 3 diffs in us and pal (the PAL store lands in the right place).
 
 ## Proposed renames
@@ -66,9 +66,9 @@ Written as `#if defined(VERSION_PAL) D_pal_800BE008 = 0; #endif`; the NON_MATCHI
   `SaveMenu_Create`), `tu_17620.h` (new: `RenderState_Pack`), `tu_23C40.h` (new: `TexState_Reset`),
   `tu_7A8B0.h` (new: `gSpellEffectCount`), `tu_13540.h` (new), `tu_1FCA0.h` (new), `resource.h`
   (`Resource_Load`, `ModelSlot_GetDL`), `tu_0A450.h` (`gCurrentArea`, `gPlayerHealthByType/454/458`,
-  `D_800BDDB0`, `gPlayerSwitchState`, `gDemoPlaying`, `gFrameCount`, `gFogEnabled`, `gMnemAimTarget`,
-  `D_800C8174`, `func_8000BE98`, `Camera_Create`), `tu_19450.h`. Globals with a blank `tu`
-  column are `extern` in `tu_272F0.c` (`D_800BCCF0` is also declared, as projection scale, by
+  `gCameraRestorePending`, `gPlayerSwitchState`, `gDemoPlaying`, `gFrameCount`, `gFogEnabled`, `gMnemAimTarget`,
+  `gWarpActive`, `func_8000BE98`, `Camera_Create`), `tu_19450.h`. Globals with a blank `tu`
+  column are `extern` in `tu_272F0.c` (`gProjScale` is also declared, as projection scale, by
   another worker in `tu_0A450.h`).
 
 ## Toolchain / matching notes
@@ -79,7 +79,7 @@ Written as `#if defined(VERSION_PAL) D_pal_800BE008 = 0; #endif`; the NON_MATCHI
 - `Game_InitGlobals` blockers: (1) memset's `char c` (above); (2) the store of 1 to `gFogEnabled`:
   placing `gFogEnabled = 1;` right after `gFogB = 0x40;` gets the register allocation
   right (1 in `$v1`, -1 in `$v0`) but the scheduler then emits that store before the four zero
-  stores (`gFrameCount`, `D_800BCA30`, `gFogR`, `gFogG`); in source order (after
+  stores (`gFrameCount`, `gSystemStringsLoaded`, `gFogR`, `gFogG`); in source order (after
   them) the two stores of 1 are hoisted together. Tried: every position of that statement and
   of each zero store, the fog group in all orders, chained assignments; best is 2 diffs
   (3 with the memset prototype).

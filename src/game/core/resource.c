@@ -11,8 +11,8 @@
 #include "src/game/core/rsc.h"
 #include "src/game/gfx/model.h"
 
-#define RSC_SLOT_COUNT 0x8B6   /* resource slots, indexed by resource ID */
-#define MODEL_SLOT_COUNT 0x267 /* model slots */
+#define RSC_SLOT_COUNT 2230  /* resource slots, indexed by resource ID */
+#define MODEL_SLOT_COUNT 615   /* model slots */
 
 /* Rounds a byte count or address up to a multiple of n (a power of two). */
 #define ROUND_UP(x, n) (((x) & ((n) - 1)) ? ((x) & ~((n) - 1)) + (n) : (x))
@@ -143,8 +143,8 @@ void *rsc_get_data(s32 id) {
     return data;
 }
 
-static const char D_800012C0[] = "Instancing failed on file: %d";
-static const char D_800012E0[] = "RSP decode exceeds available memory";
+static const char sInstancingFailedFmt[] = "Instancing failed on file: %d";
+static const char sRspDecodeNoMemMsg[] = "RSP decode exceeds available memory";
 
 /* Returns the size of resource `id`. */
 s32 Resource_GetSize(s32 id) {
@@ -193,7 +193,7 @@ void *TexList_GetData(s32 i) {
  * the heap block shrunk to fit. Returns `slot`.
  */
 s32 ModelSlot_LoadWithGeom(s32 slot, s32 id, s32 arg2, s32 arg3, s32 mode, s32 withBuffers) {
-    u8 unused[0x20];
+    u8 unused[32];
     s32 from;
     s32 i;
     s32 size;
@@ -213,7 +213,7 @@ s32 ModelSlot_LoadWithGeom(s32 slot, s32 id, s32 arg2, s32 arg3, s32 mode, s32 w
             }
         }
         if (from == -1) {
-            fatal_error((char *)D_800012C0, id);
+            fatal_error((char *)sInstancingFailedFmt, id);
         }
         MODEL_SLOT_COPY(slot, from);
         gModelSlotRsc[slot] = id;
@@ -256,7 +256,7 @@ s32 ModelSlot_LoadWithGeom(s32 slot, s32 id, s32 arg2, s32 arg3, s32 mode, s32 w
         gModelSlotTris[slot] = NULL;
     }
     if (end - ((u8 *)model + size) > extra) {
-        fatal_error((char *)D_800012E0);
+        fatal_error((char *)sRspDecodeNoMemMsg);
     }
     if (gap > 0) {
         memmove((char *)cmds, (char *)gModelSlotDL[slot], end - (u8 *)gModelSlotDL[slot]);
@@ -365,7 +365,7 @@ INCLUDE_ASM("src/game/core/resource", Sector_Load);
 /* ModelSlot_LoadWithGeom without the extra buffers or the display list move; returns at once if the slot
  * already holds `id`. */
 s32 ModelSlot_Load(s32 slot, s32 id, s32 arg2, s32 arg3, s32 mode) {
-    u8 unused[0x20];
+    u8 unused[32];
     s32 from;
     s32 i;
     s32 size;
@@ -389,7 +389,7 @@ s32 ModelSlot_Load(s32 slot, s32 id, s32 arg2, s32 arg3, s32 mode) {
             }
         }
         if (from == -1) {
-            fatal_error((char *)D_800012C0, id);
+            fatal_error((char *)sInstancingFailedFmt, id);
         }
         MODEL_SLOT_COPY(slot, from);
         gModelSlotRsc[slot] = id;
@@ -420,7 +420,7 @@ s32 ModelSlot_Load(s32 slot, s32 id, s32 arg2, s32 arg3, s32 mode) {
     gModelSlotTriBounds[slot] = NULL;
     gModelSlotTris[slot] = NULL;
     if (end - ((u8 *)model + size) > extra) {
-        fatal_error((char *)D_800012E0);
+        fatal_error((char *)sRspDecodeNoMemMsg);
     }
     Heap_Shrink(model, end - (u8 *)model);
     gModelBytes[0] += end - (u8 *)model;

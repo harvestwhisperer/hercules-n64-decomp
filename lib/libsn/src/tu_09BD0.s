@@ -143,8 +143,8 @@ endlabel int_mask_set
 nonmatching func_8000913C, 0x34C
 
 glabel func_8000913C
-    lui        $k0, %hi(D_800BBFD0) /* handwritten instruction */
-    addiu      $k0, $k0, %lo(D_800BBFD0) /* handwritten instruction */
+    lui        $k0, %hi(host_context) /* handwritten instruction */
+    addiu      $k0, $k0, %lo(host_context) /* handwritten instruction */
     sd         $at, 0x328($k0) /* handwritten instruction */
     sd         $v0, 0x330($k0) /* handwritten instruction */
     mfc0       $at, $13 /* handwritten instruction */
@@ -202,8 +202,8 @@ glabel func_8000913C
     nop
     jal        func_80009108
     nop
-    lui        $k0, %hi(D_800BBFD0) /* handwritten instruction */
-    addiu      $k0, $k0, %lo(D_800BBFD0) /* handwritten instruction */
+    lui        $k0, %hi(host_context) /* handwritten instruction */
+    addiu      $k0, $k0, %lo(host_context) /* handwritten instruction */
     addiu      $at, $zero, 0x1
     sb         $at, 0x320($k0) /* handwritten instruction */
     ld         $t0, 0x108($k0) /* handwritten instruction */

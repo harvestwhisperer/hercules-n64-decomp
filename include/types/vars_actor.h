@@ -99,7 +99,7 @@ typedef struct PropVars {
 SIZE_ASSERT(PropVars, 0x74);
 
 /* Floor-only surface (collision -1: the MOJO scrolling-texture props, water) that a body stands
- * inside; Obj_MoveAndLand leaves it in D_800BDCE0. */
+ * inside; Obj_MoveAndLand leaves it in gSurfaceObject. */
 typedef struct SurfaceVars {
     /* 0x02C */ u8 pad_2C[0x8];
     /* 0x034 */ s32 scrollS; /* PropVars.scrollS */
@@ -115,7 +115,7 @@ typedef struct SurfaceVars {
 SIZE_ASSERT(SurfaceVars, 0x74);
 
 /* MOJO object (types 3, 0x48) the player can read: the A button loads dialog DLOBJ_<area>_<dialog>
- * (D_801460CC; Hercules, Iolaus and Serena interaction scans). */
+ * (gReadableObject; Hercules, Iolaus and Serena interaction scans). */
 typedef struct ReadableVars {
     /* 0x02C */ u8 pad_2C[0x14];
     /* 0x040 */ s32 dialog; /* MOJO p5: dialog number; 0 = not readable */
@@ -282,7 +282,7 @@ typedef struct CameraVars {
     /* 0x050 */ s32 offsetY;
     /* 0x054 */ s32 offsetZ;
     /* 0x058 */ s32 snap; /* jump to the wanted distance and angles once (Camera_SetMode arg2) */
-    /* 0x05C */ s32 wantedDist; /* by the player's speed (D_80145FC0..CC) */
+    /* 0x05C */ s32 wantedDist; /* by the player's speed (sCameraDist0..CC) */
     /* 0x060 */ s32 turnAngle; /* heading difference before it turns behind the player */
     /* 0x064 */ s32 prevMode;
     /* 0x068 */ s32 jumpToClear; /* mode 11: move to sCameraClearPos at once (Camera_FindClearBehind result, always 0) */
@@ -337,7 +337,7 @@ SIZE_ASSERT(DummyVars, 0x74);
 typedef struct NpcVars {
     /* 0x02C */ s32 weight; /* 200 */
     /* 0x030 */ u8 pad_30[0x18];
-    /* 0x048 */ s32 dialogIndex; /* type 0x37: dialog of the late trigger (D_800C7FA8) */
+    /* 0x048 */ s32 dialogIndex; /* type 0x37: dialog of the late trigger (gNpcDialogNames) */
     /* 0x04C */ u8 pad_4C[0x8];
     /* 0x054 */ s32 range; /* MOJO p10: talk trigger range */
     /* 0x058 */ u8 pad_58[0x14];

@@ -52,7 +52,7 @@ void RenderState_Set(s32 mode) {
     s32 combine;
 
     state.geometryMode = G_ZBUFFER | G_SHADE | G_CULL_FRONT;
-    D_800A86E0 = 0;
+    gTexGenMode = 0;
     state.cycleType = G_CYC_1CYCLE;
     if (lighting == 1) {
         state.geometryMode = G_ZBUFFER | G_SHADE | G_CULL_FRONT | G_LIGHTING;
@@ -69,13 +69,13 @@ void RenderState_Set(s32 mode) {
 
     switch (texGen) {
         case 1:
-            D_800A86E0 = texGen;
+            gTexGenMode = texGen;
             state.geometryMode |= G_TEXTURE_GEN | G_TEXTURE_GEN_LINEAR;
             gDPSetTexturePersp(gDisplayListHead++, G_TP_PERSP);
             gDPSetTextureLOD(gDisplayListHead++, G_TL_TILE);
             gDPSetTextureFilter(gDisplayListHead++, G_TF_BILERP);
             gSPTexture(gDisplayListHead++, sTexGenScale, sTexGenScale, 0, G_TX_RENDERTILE, G_ON);
-            gDPLoadTextureBlock(gDisplayListHead++, D_800A88B8, G_IM_FMT_RGBA, G_IM_SIZ_16b, 32, 32, 0,
+            gDPLoadTextureBlock(gDisplayListHead++, gTexGenTexture, G_IM_FMT_RGBA, G_IM_SIZ_16b, 32, 32, 0,
                                 G_TX_WRAP | G_TX_NOMIRROR, G_TX_WRAP | G_TX_NOMIRROR, 5, 5,
                                 G_TX_NOLOD, G_TX_NOLOD);
             break;
@@ -85,7 +85,7 @@ void RenderState_Set(s32 mode) {
             gSPTexture(gDisplayListHead++, 0x7C0, 0x7C0, 0, G_TX_RENDERTILE, G_ON);
             gDPSetPrimColor(gDisplayListHead++, 0, 0, 0xAF, 0x00, 0xAF, 0x12);
             gDPSetTextureLOD(gDisplayListHead++, G_TL_TILE);
-            gDPLoadTextureBlock_4b(gDisplayListHead++, D_800A88B8, G_IM_FMT_I, 32, 32, 0,
+            gDPLoadTextureBlock_4b(gDisplayListHead++, gTexGenTexture, G_IM_FMT_I, 32, 32, 0,
                                    G_TX_WRAP | G_TX_NOMIRROR, G_TX_WRAP | G_TX_NOMIRROR, 5, 5,
                                    G_TX_NOLOD, G_TX_NOLOD);
             break;

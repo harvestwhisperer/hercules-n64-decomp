@@ -20,7 +20,7 @@ Evidence:
 - All per-frame functions end in `Camera_SetViewRotation(cam)` (tu_13540: builds the view rotation from
   the object's angles `unk_4/8/C` and position `unk_FC`) and set `gCameraFov` (field of view in
   degrees: 27, 40, 55) in some modes.
-- `D_800BDA34` / `D_800C8170` (pitch fraction / negated pitch) written by the stick-steered modes.
+- `gAimGaugePitch` / `gAimPitch` (pitch fraction / negated pitch) written by the stick-steered modes.
 
 Camera object fields (on `Object`): `unk_4/8/C` pitch/yaw/roll; `unk_FC` position; `unk_28` mode
 (-1 forces the next `Camera_SetMode`); `unk_2C` target object; `unk_30/34/38` aim offset from the
@@ -31,13 +31,13 @@ previous mode; `unk_68` result of `Camera_FindClearBehind`; `unk_6C/70` pitch/ya
 `unk_78` look height; `unk_7C` z offset; `unk_80` second object (eye / dialog partner); `unk_84`
 first-frame flag; `unk_E4/E8/EC` (mode 0) player position as ints.
 
-Data of the TU: `gCameraModes` mode table; `D_800B5050` (Vec3f) point the camera looks at while
-`D_800B53F8` is set (also read by tu_0A450 and tu_72FD0), `D_800B5074` its frame countdown;
-`sCameraTurnMinSpeed/60` preset thresholds; `sCameraBlockedFrames` blocked-frame count; `D_800B5068`; `sCameraReturnMode`
+Data of the TU: `gCameraModes` mode table; `gCameraHoldPos` (Vec3f) point the camera looks at while
+`gCameraHold` is set (also read by tu_0A450 and tu_72FD0), `gCameraHoldFrames` its frame countdown;
+`sCameraTurnMinSpeed/60` preset thresholds; `sCameraBlockedFrames` blocked-frame count; `sCameraRecenterBlocked`; `sCameraReturnMode`
 mode to return to; `sCameraTookControl` (player hidden by `Player_TakeControl` in modes 7/8);
 `gCameraPresets[10]` presets; `sCameraOffsetsDefault`, `sCameraOffsetsAlt`, `sCameraOffsetsBehind` (f32[16][3] camera offsets);
-`sCameraOffsets` current offsets; `sCameraRayOffsets` (f32[9][3] ray offsets); `D_800B53FC`.
-`.bss`: `sCameraSmoothTarget` (f32[3] smoothed target, `Camera_UpdateFromEyeSmooth`), `D_80145FC0..CC` (four
+`sCameraOffsets` current offsets; `sCameraRayOffsets` (f32[9][3] ray offsets); `sCameraAutoTurn`.
+`.bss`: `sCameraSmoothTarget` (f32[3] smoothed target, `Camera_UpdateFromEyeSmooth`), `sCameraDist0..CC` (four
 distances by player speed), `sCameraClearPos` (f32[3] clear camera position for mode 11).
 
 ## Functions
@@ -84,9 +84,9 @@ distances by player speed), `sCameraClearPos` (f32[3] clear camera position for 
 
 - Applied: `gContStickX` / `gContStickY` are `s32[4]` (per controller, 0x10 apart like
   `gContPressed[4]`), read as `[0]`; `Camera_UpdateFirstPerson`, `Cont_Read` and `Dialog_Update` match.
-- `D_800BDA34`: changed in `tu_0A450.h` from `s32` to `f32` (stored with `swc1` by the camera, passed
+- `gAimGaugePitch`: changed in `tu_0A450.h` from `s32` to `f32` (stored with `swc1` by the camera, passed
   as a float argument to `Hud_DrawAimGauge`; main.c's `= 0` still matches). Please confirm.
-- Sizes: `gCameraModes` 0x410 (`CameraMode[20]`), `D_800B5050` 0xC (`Vec3f`), `gCameraPresets` 0xC8
+- Sizes: `gCameraModes` 0x410 (`CameraMode[20]`), `gCameraHoldPos` 0xC (`Vec3f`), `gCameraPresets` 0xC8
   (`CameraPreset[10]`), `sCameraOffsetsDefault`/`sCameraOffsetsAlt`/`sCameraOffsetsBehind` 0xC0 each (`f32[16][3]`),
   `sCameraRayOffsets` 0x6C (`f32[9][3]`; `sCameraRayOffsets+0x4`, `sCameraRayOffsets+0x8` are inside it), `sCameraSmoothTarget` 0xC
   (`sCameraSmoothTarget+0x4`/`sCameraSmoothTarget+0x8` are its elements), `sCameraClearPos` 0xC.
@@ -122,12 +122,12 @@ None (no camera function differs in `research/version_map/`); all four versions 
   (0x8000 = behind); `unk_2C` turn rate (0x8000 = 1); `unk_30` turn angle (0x5400 typical).
   Field names in the fields map (`CameraMode` → `CameraMode`, `CameraPreset` → `CameraPreset`).
 - Preset `unk_10`/`unk_12` (30/10 or 1/0) go to `sCameraTurnMinSpeed` (minimum player speed for turning)
-  and `sCameraTurnIdleFrames` (frames of slow movement, counted in `D_800BC9E4` by the player TUs).
-- `D_80145FC0..CC` stay four scalars: as an `s32[4]` five camera functions stop matching.
-- Sizes: `gCameraModes` 0x410, `gCameraPresets` 0xC8, `D_800B5050` 0xC, the three offset tables
+  and `sCameraTurnIdleFrames` (frames of slow movement, counted in `gStickIdleFrames` by the player TUs).
+- `sCameraDist0..CC` stay four scalars: as an `s32[4]` five camera functions stop matching.
+- Sizes: `gCameraModes` 0x410, `gCameraPresets` 0xC8, `gCameraHoldPos` 0xC, the three offset tables
   0xC0, `sCameraRayOffsets` 0x6C, `sCameraSmoothTarget`/`sCameraClearPos` 0xC.
-- `D_800B53F8` (set by B for 80 frames, when blocked, in modes 7/8; holds the distance and
-  the look point `D_800B5050`) and `D_800B53FC` are not named: their purpose is not clear enough.
+- `gCameraHold` (set by B for 80 frames, when blocked, in modes 7/8; holds the distance and
+  the look point `gCameraHoldPos`) and `sCameraAutoTurn` are not named: their purpose is not clear enough.
 
 ## Object vars views
 
@@ -147,14 +147,14 @@ button (`Game_Update`, `gContPressed & 1`) cycles 1 → 2 → 3 → 2 for Hercul
 2 → 3 → 4 → 2 for player type 5 (Serena), so mode 4 is Serena's only.
 
 - `Camera_UpdateAim` (tentative): mode 4. Stick (dead zone 10) turns the player,
-  pitch clamped -7000..9000, writes `D_800C8170`/`D_800BDA34`; camera moves to the player's head
+  pitch clamped -7000..9000, writes `gAimPitch`/`gAimGaugePitch`; camera moves to the player's head
   (+300) and eases its angles (`AngleApproach` 2/3); fov 27 (zoomed); `Player_FindAimTarget(cam, 14,
   30)` fills `gAimTarget`, which `Serena_Actions` reads for its first-person bow shot.
 - `Camera_UpdateFirstPerson` (tentative): mode 3. Same stick steering
   (`DivPow2(stick, 3) * 80`), camera exactly at the player's head, fov 40, no aim target: the
   first-person look view.
 - `Camera_BehindPlayerClear` (tentative): TRUE when the segment from the point
-  `D_80145FC0` behind the player (+300 up) to the player is not blocked
+  `sCameraDist0` behind the player (+300 up) to the player is not blocked
   (`Collision_SegmentBlocked`). Only caller `Camera_UpdateFollow`, when switching to look-behind mode 7:
   if not clear, it goes to mode 11 via `Camera_FindClearBehind`.
 - `Camera_ResolveBlockedView` (tentative): tests the view from the camera to the
@@ -174,7 +174,7 @@ button (`Game_Update`, `gContPressed & 1`) cycles 1 → 2 → 3 → 2 for Hercul
   (z `backZ` behind, y `lookHeight` up), turning to look at the player; once pitch/yaw is within 12
   of 0, that angle is held at 0 (facing +Z, level).
 - `Camera_FindClearBehind` (tentative): writes into `out` a position behind
-  `target` (aim point + `-dist` along its heading), starting at `D_80145FC0 - 100` and pulling in by
+  `target` (aim point + `-dist` along its heading), starting at `sCameraDist0 - 100` and pulling in by
   100 (down to 90) until `Camera_RaysBlocked(out, aim, …, alt = gCamera->worldPos)` is clear; at 90
   and still blocked, uses 20 behind / 200 up. Returns 0 always (stored in `jumpToClear`). Only caller
   `Camera_UpdateFollow` (look-behind with a blocked view), followed by mode 11.

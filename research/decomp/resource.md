@@ -44,7 +44,7 @@ the level texture bank, and loads level sectors from `#` models.
   `DlConv_TexRGBA16`, `DlConv_TexRenderMode`; the next word is already `gAllocTag`, so only index 0 lies in this
   table. Purpose unknown.
 - `.rodata`: `"NULL guid(%d) %s %d"`, `"D:/Dev/Hercules/RESOURCE.c"` (rsc_get_data);
-  `D_800012C0` `"Instancing failed on file: %d"` and `D_800012E0` `"RSP decode exceeds available
+  `sInstancingFailedFmt` `"Instancing failed on file: %d"` and `sRspDecodeNoMemMsg` `"RSP decode exceeds available
   memory"` (both shared by `ModelSlot_LoadWithGeom`/`ModelSlot_Load`, now named `static const char[]` in C);
   `"Sector out of range:%d\n"` (`Sector_Translate`); `"wrong rsp vers..."`, `"Sector[%d] pt %d not
   found!\n"` and 4 bytes of zero padding (`Sector_Load`'s asm).

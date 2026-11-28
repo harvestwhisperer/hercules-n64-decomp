@@ -8,9 +8,9 @@
 
 /* Camera table, by camera mode (Object.unk_28 of the camera). */
 extern CameraMode gCameraModes[];
-extern Vec3f D_800B5050;  /* point the camera looks at */
-extern s32 D_800B5074;    /* frames left of the look-at point D_800B5050, -1 = none */
-extern s32 D_800B53F8;    /* look at D_800B5050 */
+extern Vec3f gCameraHoldPos;  /* point the camera looks at */
+extern s32 gCameraHoldFrames;    /* frames left of the look-at point gCameraHoldPos, -1 = none */
+extern s32 gCameraHold;    /* look at gCameraHoldPos */
 
 void Camera_UpdateAim(Object *cam);
 void Camera_UpdateFirstPerson(Object *cam);
