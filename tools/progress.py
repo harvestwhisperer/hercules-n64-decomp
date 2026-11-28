@@ -13,6 +13,7 @@ code falls in one class (RSP microcode is not counted):
     hand     hand-written asm source (a committed .s)
     ultralib linked from the ultralib submodule's libgultra archive (libultra, built from its source)
 
+"done" is matched + ultralib: code built from source rather than from disassembly.
 Function totals come from the atlas.
 """
 from __future__ import annotations
@@ -33,6 +34,7 @@ sys.path.insert(0, str(ROOT / "tools/atlas"))
 import atlas  # noqa: E402
 
 CLASSES = ["matched", "draft", "asm", "hand", "ultralib"]
+DONE = ["matched", "ultralib"]
 ASM_INCLUDE = re.compile(r'\.include "(asm/\w+/nonmatchings/[^"]+\.s)"')
 C_STUB = re.compile(r'INCLUDE_ASM\(\s*"[^"]+"\s*,\s*(\w+)\s*\)')
 ASM_WORD = re.compile(r"\s*/\* [0-9A-F]+ [0-9A-F]{8} [0-9A-F]{8} \*/")
@@ -130,8 +132,14 @@ def total(tus: Tus, areas: str | None = None) -> tuple[Counter, Counter]:
     return size, count
 
 
-def percent(size: Counter, kind: str = "matched") -> str:
-    return f"{100 * size[kind] / sum(size.values()):.1f}%"
+def percent(size: Counter, *kinds: str) -> str:
+    """Share of `size` in the given classes (default: matched)."""
+    part = sum(size[k] for k in kinds or ["matched"])
+    return f"{100 * part / sum(size.values()):.1f}%"
+
+
+def done(count: Counter) -> int:
+    return sum(count[k] for k in DONE)
 
 
 def report(ver: str, tus: Tus) -> None:
@@ -147,6 +155,9 @@ def report(ver: str, tus: Tus) -> None:
         numbers = "".join(f"{count[k]:8}" for k in CLASSES[:3])
         print(f"{name or 'total':14}{sum(size.values()):8}{shares} |{numbers}{count['hand']:6}{count['ultralib']:9}"
               f"{sum(count.values()):7}")
+    size, count = total(tus)
+    print(f"\ndone (matched + ultralib): {percent(size, *DONE)} of code bytes, "
+          f"{done(count)} / {sum(count.values())} functions")
 
     game = {tu: v for tu, v in tus.items() if area(tu) == "game" and not v[1]["hand"]}
     states = Counter()
@@ -179,11 +190,14 @@ def main() -> int:
         report(ver, results[ver])
 
     if len(results) > 1:
-        print(f"\n{'version':10}{'matched':>9}{'game':>8}{'functions matched':>22}")
+        print(f"\n{'version':10}{'matched':>9}{'done':>8}{'game':>8}{'functions matched':>20}"
+              f"{'functions done':>17}")
         for ver, tus in results.items():
             size, count = total(tus)
-            functions = f"{count['matched']} / {sum(count.values())}"
-            print(f"{ver:10}{percent(size):>9}{percent(total(tus, 'game')[0]):>8}{functions:>22}")
+            n = sum(count.values())
+            matched, finished = f"{count['matched']} / {n}", f"{done(count)} / {n}"
+            print(f"{ver:10}{percent(size):>9}{percent(size, *DONE):>8}"
+                  f"{percent(total(tus, 'game')[0]):>8}{matched:>20}{finished:>17}")
     return 0
 
 
