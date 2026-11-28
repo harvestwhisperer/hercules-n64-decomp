@@ -140,9 +140,6 @@ INCLUDE_RODATA("src/game/player/serena", D_800063C0);
 INCLUDE_RODATA("src/game/player/serena", D_80006400);
 
 /* Creates the idle form at (x, y, z), with the area's dialog trigger. */
-#ifdef NON_MATCHING
-/* NON_MATCHING: the int-to-float conversions of x, y, z and the register of 16.0f are
- * scheduled differently (as in the other actor creators). */
 Object *Serena_CreateNpc(s32 x, s32 y, s32 z) {
     Object *obj = ModelActor_Create(5, 0, 1551, 0);
 
@@ -152,11 +149,11 @@ Object *Serena_CreateNpc(s32 x, s32 y, s32 z) {
     obj->worldPos[0] = x;
     obj->worldPos[1] = y;
     obj->worldPos[2] = z;
+    obj->floorY = y;
     obj->anim = -1;
     obj->update = Serena_NpcUpdate;
     obj->type = 0x31;
     obj->alpha = 0xFF;
-    obj->floorY = y;
     obj->vars.serenaNpc.busy = 0;
     obj->priority = 1;
     obj->maxHealth = 1500;
@@ -173,14 +170,8 @@ Object *Serena_CreateNpc(s32 x, s32 y, s32 z) {
     obj->shadowSize = 200.0f;
     return obj;
 }
-#else
-INCLUDE_ASM("src/game/player/serena", Serena_CreateNpc);
-#endif
 
 /* Turns `obj` (created elsewhere in model slot obj->vid) into the idle form at (x, y, z). */
-#ifdef NON_MATCHING
-/* NON_MATCHING: the int-to-float conversions of x, y, z are scheduled differently (as in the
- * other actor creators). */
 Object *Serena_InitNpc(Object *obj, s32 x, s32 y, s32 z) {
     D_800BCA38[obj->vid] = obj;
     gDialogCamTargets[11] = obj;
@@ -189,10 +180,10 @@ Object *Serena_InitNpc(Object *obj, s32 x, s32 y, s32 z) {
     obj->worldPos[0] = x;
     obj->worldPos[1] = y;
     obj->worldPos[2] = z;
+    obj->floorY = y;
     obj->update = Serena_NpcUpdate;
     obj->type = 0x31;
     obj->alpha = 0xFF;
-    obj->floorY = y;
     obj->vars.serenaNpc.busy = 0;
     obj->priority = 1;
     obj->maxHealth = 1500;
@@ -209,9 +200,6 @@ Object *Serena_InitNpc(Object *obj, s32 x, s32 y, s32 z) {
     obj->shadowSize = 200.0f;
     return obj;
 }
-#else
-INCLUDE_ASM("src/game/player/serena", Serena_InitNpc);
-#endif
 
 /* Idle form, per frame, unless culled by distance (Actor_OutOfRange, range 3000): lands once on the
  * floor, faces the player and plays animation 0x62 unless a dialog animates it. */
@@ -241,21 +229,19 @@ void Serena_NpcUpdate(Object *obj) {
 }
 
 /* Creates the player form (object type 0xD, update Serena_Update). */
-#ifdef NON_MATCHING
-/* NON_MATCHING: the -1 constant and the slot stores are scheduled differently. */
 Object *Serena_Create(void) {
     Object *obj = ModelActor_Create(5, 0, 1551, 0);
 
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
     D_800BCA38[5] = obj;
     gDialogCamTargets[11] = obj;
+    obj->priority = 1;
+    obj->anim = -1;
     obj->update = Serena_Update;
     obj->type = 0xD;
     obj->alpha = 0xFF;
     obj->maxHealth = 1500;
     obj->health = 1500;
-    obj->priority = 1;
-    obj->anim = -1;
     obj->vars.serena.magicMode = 0;
     obj->vars.serena.groundState = 0;
     obj->vars.serena.busy = 0;
@@ -281,9 +267,6 @@ Object *Serena_Create(void) {
     D_800C8170 = -0x2000;
     return obj;
 }
-#else
-INCLUDE_ASM("src/game/player/serena", Serena_Create);
-#endif
 
 /* Turns `obj` (created elsewhere in model slot obj->vid) into the player form. */
 Object *Serena_Init(Object *obj) {

@@ -343,8 +343,6 @@ s32 Satyr_Freeze(Object *obj) {
 }
 
 /* Creates the archer at (x, y, z) (model slot 0x26, one hit point, state 1). */
-#ifdef NON_MATCHING
-/* Scheduling of the int to float conversions among the field stores (as the other creators). */
 Object *Satyr_Create(s32 x, s32 y, s32 z) {
     Object *obj = ModelActor_Create(0x26, x, y, z);
 
@@ -352,22 +350,22 @@ Object *Satyr_Create(s32 x, s32 y, s32 z) {
         D_800BCA38[38] = obj;
         gDialogCamTargets[10] = obj;
     }
-    obj->alpha = 0xFF;
     obj->priority = 1;
+    obj->alpha = 0xFF;
     obj->update = Satyr_Update;
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
-    obj->worldPos[0] = x;
-    obj->type = 0x1B;
-    obj->vars.satyr.weight = 200;
-    obj->vars.satyr.wanderRadius = 500;
-    obj->vars.satyr.dropItem = -1;
     obj->health = obj->maxHealth = 1;
+    obj->type = 0x1B;
+    obj->worldPos[0] = x;
     obj->worldPos[1] = y;
     obj->worldPos[2] = z;
+    obj->vars.satyr.weight = 200;
+    obj->vars.satyr.wanderRadius = 500;
     obj->vars.satyr.flashStep = 0;
     obj->vars.satyr.spawnGroup = 0;
     obj->vars.satyr.aiState = 1;
     obj->floorY = y;
+    obj->vars.satyr.dropItem = -1;
     obj->attachMtx = &gHercGrabRootMtx;
     obj->vars.satyr.hold.w = 0;
     obj->unk_28 = 0;
@@ -379,9 +377,6 @@ Object *Satyr_Create(s32 x, s32 y, s32 z) {
     obj->shadowSize = 125.0f;
     return obj;
 }
-#else
-INCLUDE_ASM("src/game/actors/satyr", Satyr_Create);
-#endif
 
 /* Main update: runs the current AI state (aiState) unless a dialog is active or the player is
  * out of range (Actor_OutOfRange), then ground snap, collision and footsteps; defeated at 0

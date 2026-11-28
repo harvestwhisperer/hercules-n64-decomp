@@ -199,9 +199,6 @@ INCLUDE_RODATA("src/game/player/hercules", D_800056E0);
 INCLUDE_RODATA("src/game/player/hercules", D_80005760);
 
 /* Creates the idle form in model slot `slot` at (x, y, z), with the area's dialog trigger. */
-#ifdef NON_MATCHING
-/* NON_MATCHING: the int-to-float conversion of y and the register of 16.0f are scheduled
- * differently (as in the other actor creators). */
 Object *Hercules_CreateNpc(s32 slot, s32 x, s32 y, s32 z) {
     Object *obj = ModelActor_Create(slot, x, y, z);
 
@@ -211,11 +208,11 @@ Object *Hercules_CreateNpc(s32 slot, s32 x, s32 y, s32 z) {
     obj->worldPos[0] = x;
     obj->worldPos[1] = y;
     obj->worldPos[2] = z;
+    obj->floorY = y;
     obj->anim = -1;
     obj->update = Hercules_NpcUpdate;
     obj->type = 0x27;
     obj->alpha = 0xFF;
-    obj->floorY = y;
     obj->vars.herculesNpc.spellFrames = 0;
     obj->vars.herculesNpc.heldActor = NULL;
     obj->vars.herculesNpc.magicMode = 0;
@@ -235,9 +232,6 @@ Object *Hercules_CreateNpc(s32 slot, s32 x, s32 y, s32 z) {
     obj->shadowSize = 125.0f;
     return obj;
 }
-#else
-INCLUDE_ASM("src/game/player/hercules", Hercules_CreateNpc);
-#endif
 
 /* Turns `obj` (created elsewhere in model slot obj->vid) into the idle form at (x, y, z). */
 Object *Hercules_InitNpc(Object *obj, s32 x, s32 y, s32 z) {
@@ -300,9 +294,6 @@ void Hercules_NpcUpdate(Object *obj) {
 }
 
 /* Creates the player form in model slot `slot` (object type 0xD, update Hercules_Update). */
-#ifdef NON_MATCHING
-/* NON_MATCHING: the -1 constant and the slot stores are scheduled differently (as in
- * Serena_Create). */
 Object *Hercules_Create(s32 slot) {
     s32 unused[2];
     Object *obj = ModelActor_Create(slot, 0, 1551, 0);
@@ -310,14 +301,14 @@ Object *Hercules_Create(s32 slot) {
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
     D_800BCA38[slot] = obj;
     gDialogCamTargets[0] = obj;
+    obj->priority = 1;
+    obj->anim = -1;
     obj->update = Hercules_Update;
     obj->type = 0xD;
     obj->alpha = 0xFF;
     obj->maxHealth = 2000;
     obj->health = 2000;
     obj->vars.hercules.attackerSlots = 2;
-    obj->priority = 1;
-    obj->anim = -1;
     obj->vars.hercules.groundState = 0;
     obj->vars.hercules.hold.carried = NULL;
     obj->vars.hercules.magicMode = 0;
@@ -345,9 +336,6 @@ Object *Hercules_Create(s32 slot) {
     Hercules_InitPaths(obj);
     return obj;
 }
-#else
-INCLUDE_ASM("src/game/player/hercules", Hercules_Create);
-#endif
 
 /* Turns `obj` (created elsewhere in model slot obj->vid) into the player form. */
 Object *Hercules_Init(Object *obj) {
@@ -2396,8 +2384,6 @@ void RockPiece_Update(Object *obj) {
 
 /* Drops 6 pieces of model slot 0x64 and 8 of slot 0x63 (object type 0x45, update
  * RockPiece_Update) from above the camera around `obj`, with Shockwave_Create's effect and sound 0x17. */
-#ifdef NON_MATCHING
-/* NON_MATCHING: store scheduling of the piece fields (13 instructions). */
 void EarthSpell_Create(Object *obj) {
     Object *piece;
     s32 i;
@@ -2410,8 +2396,8 @@ void EarthSpell_Create(Object *obj) {
         piece->worldPos[0] = obj->worldPos[0] + RandRange(-900, 900);
         piece->worldPos[1] = gCamera->worldPos[1] + RandRange(10, 2300);
         piece->worldPos[2] = obj->worldPos[2] + RandRange(-900, 900);
-        piece->priority = 2;
         piece->vars.rockPiece.kind = 1;
+        piece->priority = 2;
         piece->alpha = 0xFF;
         piece->update = RockPiece_Update;
         piece->floorY = piece->worldPos[1];
@@ -2428,10 +2414,10 @@ void EarthSpell_Create(Object *obj) {
         piece->worldPos[0] = obj->worldPos[0] + RandRange(-900, 900);
         piece->worldPos[1] = gCamera->worldPos[1] + RandRange(10, 2300);
         piece->worldPos[2] = obj->worldPos[2] + RandRange(-900, 900);
-        piece->priority = 2;
-        piece->update = RockPiece_Update;
         piece->vars.rockPiece.kind = 0;
+        piece->priority = 2;
         piece->alpha = 0xFF;
+        piece->update = RockPiece_Update;
         piece->floorY = piece->worldPos[1];
         piece->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
         piece->type = 0x45;
@@ -2441,9 +2427,6 @@ void EarthSpell_Create(Object *obj) {
     }
     Audio_PlaySfxAt(0x17, 2, 7000.0f, obj->worldPos, 0);
 }
-#else
-INCLUDE_ASM("src/game/player/hercules", EarthSpell_Create);
-#endif
 
 /* Magic items on the C buttons (in magic mode magicMode, standing, not carrying): C-up item 60,
  * C-down 62, C-left 59, C-right 61 (counts in gItems) play the casting animation 0x16E/0x16F/

@@ -14,29 +14,24 @@
 /* Witch enemy (model slot 0x21, object type 0x10). It rises out of the ground to its spawn
  * height (restY) and sinks back down by up to height. Fields in vars.witch (WitchVars). */
 
-extern Object *gWitch;
-
 /* Creates a witch at (x, y, z), sunk below y. */
-#ifdef NON_MATCHING
-/* Scheduling of the first stores differs (as in Braxis_Create). */
 Object *Witch_Create(s32 x, s32 y, s32 z) {
     Object *obj = ModelActor_Create(0x21, x, y, z);
 
-    gWitch = obj;
-    obj->priority = 2;
-    obj->height = 350.0f;
-    obj->worldPos[0] = x;
-    obj->worldPos[2] = z;
-    obj->alpha = 0xFF;
-    obj->update = Witch_Update;
+    D_800BCA38[0x21] = obj;
     obj->shadowSize = 0.0f;
-    obj->vars.witch.homeX = x;
+    obj->priority = 2;
+    obj->alpha = 0xFF;
+    obj->height = 350.0f;
+    obj->worldPos[0] = obj->vars.witch.homeX = x;
+    obj->worldPos[2] = z;
     obj->vars.witch.restY = y;
     obj->vars.witch.homeZ = z;
     obj->floorY = y;
     obj->vars.witch.attackSlots = 0;
     obj->vars.witch.damageTaken = 0;
     obj->vars.witch.attackDelay = 0;
+    obj->update = Witch_Update;
     obj->unk_28 = 0;
     obj->radius = 110.0f;
     obj->worldPos[1] = y - obj->height;
@@ -47,9 +42,6 @@ Object *Witch_Create(s32 x, s32 y, s32 z) {
     ModelActor_SetAnim(obj, 0x20, 0x100);
     return obj;
 }
-#else
-INCLUDE_ASM("src/game/actors/witch", Witch_Create);
-#endif
 
 /* Main state: rises and attacks when the player is close, sinks when far away, and drifts
  * forward while moving. */

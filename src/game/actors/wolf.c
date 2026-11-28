@@ -17,21 +17,17 @@
 
 
 /* Creates the enemy with model `model` at (x, y, z). */
-#ifdef NON_MATCHING
-/* Scheduling of the first stores differs (as in Witch_Create). */
 Object *Wolf_Create(s32 x, s32 y, s32 z, s32 model) {
     Object *obj = ModelActor_Create(model, x, y, z);
 
     obj->priority = 2;
-    obj->worldPos[0] = x;
     obj->alpha = 0xFF;
+    obj->worldPos[0] = obj->vars.wolf.homeX = x;
+    obj->worldPos[1] = y;
+    obj->worldPos[2] = obj->vars.wolf.homeZ = z;
     obj->vars.wolf.weight = 200;
     obj->vars.wolf.dropItem = -1;
     obj->update = Wolf_Update;
-    obj->vars.wolf.homeX = x;
-    obj->worldPos[1] = y;
-    obj->vars.wolf.homeZ = z;
-    obj->worldPos[2] = z;
     obj->vars.wolf.wanderHeading = 0;
     obj->vars.wolf.wanderTimers = 0;
     obj->vars.wolf.spawnGroup = 0;
@@ -58,9 +54,6 @@ Object *Wolf_Create(s32 x, s32 y, s32 z, s32 model) {
     obj->shadowSize = 200.0f;
     return obj;
 }
-#else
-INCLUDE_ASM("src/game/actors/wolf", Wolf_Create);
-#endif
 
 /* Defeated: death animation 0x11B and cry, thrown backwards (falling) between animation times
  * 7 and 21; when the animation ends counts it in gSpawnGroupKills[spawnGroup - 1], then (after

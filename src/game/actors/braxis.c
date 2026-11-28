@@ -15,22 +15,18 @@
 /* Braxis (model 9, object type 0x13). Fields in vars.braxis (BraxisVars). */
 
 /* Creates Braxis at (x, y, z). */
-#ifdef NON_MATCHING
-/* Callee-saved register allocation and scheduling of the first stores differ. */
 Object *Braxis_Create(s32 x, s32 y, s32 z) {
     Object *obj = ModelActor_Create(9, x, y, z);
     Object *child;
 
-    obj->worldPos[0] = x;
-    obj->worldPos[1] = y;
-    obj->worldPos[2] = z;
     obj->priority = 8;
+    obj->alpha = 0xFF;
+    obj->worldPos[0] = obj->vars.braxis.homeX = x;
+    obj->worldPos[1] = y;
+    obj->worldPos[2] = obj->vars.braxis.homeZ = z;
+    obj->floorY = y;
     obj->vars.braxis.state = 3;
     obj->update = Braxis_Update;
-    obj->alpha = 0xFF;
-    obj->vars.braxis.homeX = x;
-    obj->vars.braxis.homeZ = z;
-    obj->floorY = y;
     obj->vars.braxis.attack = NULL;
     obj->unk_28 = 0;
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
@@ -51,9 +47,6 @@ Object *Braxis_Create(s32 x, s32 y, s32 z) {
     obj->vars.braxis.jawGlow = child;
     return obj;
 }
-#else
-INCLUDE_ASM("src/game/actors/braxis", Braxis_Create);
-#endif
 
 /* Defeated: plays the death animation, falls, fades out, then frees itself, resets the
  * camera and starts the "DLSTR04_BRAXIS_DEFEATED" dialog if the player is alive. */

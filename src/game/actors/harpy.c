@@ -15,29 +15,24 @@
  * (homeX/Y/Z), flies to random points near it (wanderX/Y/Z) and swoops at the player. Fields in
  * vars.harpy (HarpyVars). */
 
-extern Object *gHarpy;
-
 /* Creates a harpy at (x, y, z). */
-#ifdef NON_MATCHING
-/* Scheduling of the first stores differs, as in Witch_Create. */
 Object *Harpy_Create(s32 x, s32 y, s32 z) {
     Object *obj = ModelActor_Create(0x22, x, y, z);
 
-    gHarpy = obj;
-    obj->priority = 2;
-    obj->height = 350.0f;
-    obj->worldPos[0] = x;
-    obj->worldPos[2] = z;
-    obj->alpha = 0xFF;
-    obj->vars.harpy.dropItem = -1;
-    obj->update = Harpy_Update;
+    D_800BCA38[0x22] = obj;
     obj->shadowSize = 0.0f;
-    obj->vars.harpy.homeX = x;
+    obj->priority = 2;
+    obj->alpha = 0xFF;
+    obj->height = 350.0f;
+    obj->worldPos[0] = obj->vars.harpy.homeX = x;
+    obj->worldPos[2] = z;
     obj->vars.harpy.homeY = y;
     obj->vars.harpy.homeZ = z;
     obj->floorY = y;
+    obj->vars.harpy.dropItem = -1;
     obj->vars.harpy.deathState = 0;
     obj->vars.harpy.state = 0;
+    obj->update = Harpy_Update;
     obj->unk_28 = 0;
     obj->radius = 110.0f;
     obj->worldPos[1] = y - obj->height;
@@ -48,9 +43,6 @@ Object *Harpy_Create(s32 x, s32 y, s32 z) {
     ModelActor_SetAnim(obj, 0x23, 0x100);
     return obj;
 }
-#else
-INCLUDE_ASM("src/game/actors/harpy", Harpy_Create);
-#endif
 
 /* Defeated: counts the kill, plays the death animation, falls to the ground, then fades
  * out and destroys itself. */

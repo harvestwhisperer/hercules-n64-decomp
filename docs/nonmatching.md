@@ -61,34 +61,34 @@ Statement-level probes for big functions are in `research/nonmatching/probes/`:
 `suspect` or `different`. `fix` is `match` (a C change gives a full `.text` match, tested on a
 copy), `partial`, or `tool` (fixed in the toolchain emulation).
 
-### Snapshot (2026-11-28, 135 functions)
+### Snapshot (2026-11-28, 118 functions)
 
 | tier | count |
 |---|---|
 | T0 | 1 |
-| A | 46 |
-| B | 44 |
+| A | 32 |
+| B | 41 |
 | C | 44 |
 | D | 0 |
 | E | 0 |
 
-The review covered 167 functions. 32 of them now match with the fixes below, and the 8
+The review covered 167 functions. 49 of them now match with the fixes below, and the 8
 behaviour differences are fixed in the C; those six functions that still don't match are tier C.
 
 The most common tags are:
 
 | tag | functions |
 |---|---|
-| `cascade` | 42 |
-| `reg-s-perm` | 39 |
-| `frame` | 31 |
-| `sched-other` | 29 |
-| `sched-store-order` | 25 |
+| `cascade` | 40 |
+| `reg-s-perm` | 38 |
+| `frame` | 30 |
 | `cross-jump` | 24 |
-| `reg-temp` | 23 |
 | `block-order` | 22 |
-| `reg-float` | 21 |
-| `reg-extra-sreg` | 19 |
+| `reg-temp` | 22 |
+| `sched-store-order` | 19 |
+| `reg-extra-sreg` | 18 |
+| `sched-other` | 17 |
+| `reg-float` | 17 |
 
 Many existing `NON_MATCHING` comments were incomplete or wrong (`comment_accurate: false` in the
 reviews); refresh them when the function is next touched.
@@ -133,6 +133,13 @@ Checks that find this kind of bug:
 | `Hercules_TakeHit`, `Serena_TakeHit` | `if (knockedDown != 0) return 1;` first; `ret = 1` after the flag stores; Serena returns inside the `health > 0` block and has no final return |
 | `Serena_ScanContacts` | signed readable test, `IN_RANGE` for both type ranges, Iolaus' declaration order with a `first` variable, `bonus = 100` before the `Obj_Distance` call |
 | `Pak_EncodeName` | `do { c = *src++; if (c == 0) break; ... } while (c != 0);`, the output code stored through `p` |
+| `Warrior_Create`, `Braxis_Create`, `Satyr_Create`, `Wolf_Create`, `Thief_Create` | the Create store order (below); `floorY` placed to give each converted value the ROM's `$f` register |
+| `Harpy_Create`, `Witch_Create` | the Create store order, `shadowSize` before `priority`, and the slot store written `D_800BCA38[0x22]` / `[0x21]` |
+| `Hercules_Create`, `Serena_Create`, `Iolaus_Create` | `priority = 1; anim = -1;` right after the `gDialogCamTargets[]` store; Iolaus writes each trail into its field and reads it back (`obj->vars.iolaus.trailX = TrailEffect_Create(...); obj->vars.iolaus.trailX->priority = 8;`), no temporary |
+| `Iolaus_Init` | the same trail form, no temporary |
+| `Hercules_CreateNpc`, `Serena_CreateNpc`, `Serena_InitNpc` | `floorY = y` right after `worldPos[2] = z` |
+| `Iolaus_CreateNpc`, `Iolaus_InitNpc` | `worldPos[0..2]` and `floorY` right after `renderState` |
+| `EarthSpell_Create` | both loops store `kind, priority, alpha, update, floorY` in that order |
 | `Obj_Distance` | none needed: `modern-asn64.py` now puts a `nop` between a mul and a `mul.s` hoisted out of the next branch's delay slot, as asn64 does |
 
 `FrontEnd_LanguageMenuUpdate` (T0) matches `.text`, but its `{255,255,255,255}` initializer is
@@ -146,12 +153,27 @@ These are new patterns, each with the functions it was seen in. Try them before 
 permuting of statements.
 
 **Store order in `*_Create` functions.** When the diff is `mtc1`/`cvt.s.w` placed around the first
-field stores, the original stores `priority`, `alpha`, then the position (`worldPos`, `floorY`),
-then the other fields. A field that copies the position is a chained assignment. This fixed 17 npc
-functions; the matching `Cyclops_Create` has the same order. The same diff is open in
-`Braxis_Create`, `Thief_Create`, `Satyr_Create`, `Wolf_Create`, `Harpy_Create`,
-`Witch_Create`, `SpellGlow_Create` and the player `*_Create`/`*_Init` functions. Braxis drops from
-91 to 14 differing rows with the ROM's order.
+field stores, the source order of the stores is wrong. This recipe matched 34 Create/Init
+functions (npc, enemies, players). The `-dS`/`-dR` dumps show why:
+
+- the first scheduling pass keeps field stores in source order and only hoists FP constants and
+  loads, so register allocation sees source-order lifetimes;
+- the second pass then moves stores mostly through register reuse: `$v0` for each int constant,
+  `$f0`/`$f2` for the conversions;
+- a float store stays at its source position, delayed only by its conversion's latency.
+
+So:
+
+1. Write the int stores in the ROM's order, usually `priority`, `alpha` (players: `priority`,
+   `anim = -1` right after the global slot stores).
+2. Put the position stores (`worldPos[0..2]`) right after the first constant store. A field that
+   copies the position is chained: `obj->worldPos[0] = obj->vars.chiron.homeX = x;`.
+3. Move `floorY` (or whichever store uses a converted value last) until each value gets the ROM's
+   `$f` register. `floorY = y` right after `worldPos[2]` gives `(f32)y` the lower register ahead of
+   a 16.0f constant (the `$f2`/`$f4` swap in the player `*_CreateNpc`). Satyr, Wolf, Thief and Harpy
+   needed a small search here.
+4. A temporary holding a call result changes the order of the next call's arguments against a
+   float load. Store the result into its field and read it back from there (`Iolaus_Create`).
 
 **`$s` register swaps.** Give the variable that should get the lower-numbered register one more
 reference: a chained assignment (`obj->rotY = angle = f()`) or an assignment inside a condition
@@ -224,7 +246,12 @@ These are recurring differences without a recipe yet. They are the most valuable
 because one solution would apply to several functions.
 
 - **Float register reuse.** The ROM reuses a dead literal's `$f` register (`AmbientParticle_Fall`,
-  `Fire_Create`, `ParticleGen_UpdateShots`), and `$f2`/`$f4` swap in the player `*_CreateNpc`.
+  `Fire_Create`, `ParticleGen_UpdateShots`).
+- **A constant reloaded at each use.** The ROM loads 1 again at each use across an `if`, where ours
+  keeps one register (`SpellGlow_Create`); `Dummy_Init` keeps 100 in `$v1` where ours reuses `$v0`.
+- **Unmerged tails in `Iolaus_ScanContacts`.** gcc's jump pass cross-jumps both branches into the
+  readable branch's `Obj_InView` call through a new label, and never compares jumps to that new
+  label with each other. A `goto test;` variant that shares the range check gets to 10 rows.
 - **Saved-register limits in the Contact/Collide family.** The ROM keeps the 200/500 size limits
   in `$s` registers and some flags in stack slots, where ours uses constants and `.rodata`
   (Satyr, Wolf, Thief, Harpy, Witch).

@@ -64,8 +64,6 @@ void Warrior_DrawHeld(Object *obj) {
 
 /* Creates the actor with model `model` at (x, y, z), holding weapon model `weaponModel`
  * with a trail effect. */
-#ifdef NON_MATCHING
-/* The int-to-float conversions of x, y, z are scheduled differently. */
 Object *Warrior_Create(s32 x, s32 y, s32 z, s32 weaponModel, s32 model) {
     f32 start[3] = { 0.0f, 0.0f, 1.0f };
     f32 end[3] = { 0.0f, 0.0f, 300.0f };
@@ -76,17 +74,15 @@ Object *Warrior_Create(s32 x, s32 y, s32 z, s32 weaponModel, s32 model) {
 
     D_800BCA38[model] = obj;
     obj->priority = 2;
-    obj->worldPos[0] = x;
     obj->alpha = 0xFF;
+    obj->worldPos[0] = obj->vars.warrior.homeX = x;
+    obj->worldPos[1] = y;
+    obj->worldPos[2] = obj->vars.warrior.homeZ = z;
+    obj->floorY = y;
     obj->vars.warrior.weight = 200;
     obj->vars.warrior.speed = 100;
     obj->vars.warrior.sector = -1;
     obj->vars.warrior.dropItem = -1;
-    obj->vars.warrior.homeX = x;
-    obj->worldPos[1] = y;
-    obj->vars.warrior.homeZ = z;
-    obj->worldPos[2] = z;
-    obj->floorY = y;
     obj->vars.warrior.spawnGroup = 0;
     obj->vars.warrior.state = 0;
     obj->vars.warrior.hold.w = 0;
@@ -215,15 +211,6 @@ Object *Warrior_Create(s32 x, s32 y, s32 z, s32 weaponModel, s32 model) {
     obj->shadowSize = 125.0f;
     return obj;
 }
-#else
-INCLUDE_RODATA("src/game/actors/ares", D_80003280);
-
-INCLUDE_RODATA("src/game/actors/ares", D_8000328C);
-
-INCLUDE_RODATA("src/game/actors/ares", D_80003298);
-
-INCLUDE_ASM("src/game/actors/ares", Warrior_Create);
-#endif
 
 /* Defeated: fall animation (on the back or front when it lands that way, else 0xC3), then
  * fades out and frees itself and its weapon. Counts the kill (gSpawnGroupKills[spawnGroup - 1],

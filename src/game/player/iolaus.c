@@ -167,9 +167,6 @@ const char D_80004FD0[] = "DLIOLAS_VINES";
 const char D_80004FE0[] = "DLIOLAS_NOVINES";
 
 /* Creates the idle form in model slot `slot` at (x, y, z), with the area's dialog trigger. */
-#ifdef NON_MATCHING
-/* NON_MATCHING: the int-to-float conversions of x, y, z are scheduled differently (as in the
- * other actor creators). */
 Object *Iolaus_CreateNpc(s32 slot, s32 x, s32 y, s32 z) {
     Object *obj = ModelActor_Create(slot, x, y, z);
 
@@ -177,15 +174,15 @@ Object *Iolaus_CreateNpc(s32 slot, s32 x, s32 y, s32 z) {
     gDialogCamTargets[1] = obj;
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
     obj->worldPos[0] = x;
+    obj->worldPos[1] = y;
+    obj->worldPos[2] = z;
+    obj->floorY = y;
     obj->anim = -1;
     obj->update = Iolaus_NpcUpdate;
     obj->type = 0x2A;
     obj->alpha = 0xFF;
     obj->maxHealth = 1500;
     obj->health = 1500;
-    obj->worldPos[1] = y;
-    obj->worldPos[2] = z;
-    obj->floorY = y;
     obj->priority = 1;
     obj->scale[0] = 16.0f;
     obj->scale[1] = 16.0f;
@@ -205,14 +202,8 @@ Object *Iolaus_CreateNpc(s32 slot, s32 x, s32 y, s32 z) {
     obj->shadowSize = 120.0f;
     return obj;
 }
-#else
-INCLUDE_ASM("src/game/player/iolaus", Iolaus_CreateNpc);
-#endif
 
 /* Turns `obj` (created elsewhere in model slot obj->vid) into the idle form at (x, y, z). */
-#ifdef NON_MATCHING
-/* NON_MATCHING: the int-to-float conversions of x, y, z are scheduled differently (as in the
- * other actor creators). */
 Object *Iolaus_InitNpc(Object *obj, s32 x, s32 y, s32 z) {
     Iolaus_DestroyTrails(obj);
     D_800BCA38[obj->vid] = obj;
@@ -220,14 +211,14 @@ Object *Iolaus_InitNpc(Object *obj, s32 x, s32 y, s32 z) {
     obj->draw = ModelActor_Draw;
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
     obj->worldPos[0] = x;
+    obj->worldPos[1] = y;
+    obj->worldPos[2] = z;
+    obj->floorY = y;
     obj->update = Iolaus_NpcUpdate;
     obj->type = 0x2A;
     obj->alpha = 0xFF;
     obj->maxHealth = 1500;
     obj->health = 1500;
-    obj->worldPos[1] = y;
-    obj->worldPos[2] = z;
-    obj->floorY = y;
     obj->priority = 1;
     obj->scale[0] = 16.0f;
     obj->scale[1] = 16.0f;
@@ -247,9 +238,6 @@ Object *Iolaus_InitNpc(Object *obj, s32 x, s32 y, s32 z) {
     obj->shadowSize = 120.0f;
     return obj;
 }
-#else
-INCLUDE_ASM("src/game/player/iolaus", Iolaus_InitNpc);
-#endif
 
 /* Idle form, per frame, unless culled by distance (Actor_OutOfRange, range 3000): lands once on the
  * floor, faces the player and plays animation 0x92 unless a dialog animates it. */
@@ -280,19 +268,18 @@ void Iolaus_NpcUpdate(Object *obj) {
 
 /* Creates the player form in model slot `slot` (object type 0xD, update Iolaus_Update) with
  * three trail effects along the staff (model node gIolausStaffMtx). */
-#ifdef NON_MATCHING
-/* NON_MATCHING: the -1 constant and the slot stores are scheduled differently. */
 Object *Iolaus_Create(s32 slot) {
     f32 start[3];
     f32 end[3];
     u8 color[4];
     Object *obj = ModelActor_Create(slot, 0, 1551, 0);
-    Object *trail;
 
     obj->destroy = Iolaus_Destroy;
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
     D_800BCA38[slot] = obj;
     gDialogCamTargets[1] = obj;
+    obj->priority = 1;
+    obj->anim = -1;
     obj->update = Iolaus_Update;
     obj->type = 0xD;
     obj->alpha = 0xFF;
@@ -300,8 +287,6 @@ Object *Iolaus_Create(s32 slot) {
     obj->health = 1500;
     obj->vars.iolaus.attackerSlots = 2;
     D_80146068 = 0x131;
-    obj->priority = 1;
-    obj->anim = -1;
     obj->vars.iolaus.magicMode = 0;
     obj->vars.iolaus.groundState = 0;
     obj->vars.iolaus.actionState = 0;
@@ -332,36 +317,27 @@ Object *Iolaus_Create(s32 slot) {
     end[0] = 0.0f;
     end[1] = 2500.0f;
     end[2] = 0.0f;
-    trail = TrailEffect_Create(&gIolausStaffMtx, start, end, color, 4);
-    obj->vars.iolaus.trailBase = trail;
-    trail->priority = 8;
+    obj->vars.iolaus.trailBase = TrailEffect_Create(&gIolausStaffMtx, start, end, color, 4);
+    obj->vars.iolaus.trailBase->priority = 8;
     end[0] = 0.0f;
     end[2] = 0.0f;
     end[1] = 5000.0f;
-    trail = TrailEffect_Create(&gIolausStaffMtx, start, end, color, 4);
-    obj->vars.iolaus.trailFull = trail;
-    trail->priority = 8;
+    obj->vars.iolaus.trailFull = TrailEffect_Create(&gIolausStaffMtx, start, end, color, 4);
+    obj->vars.iolaus.trailFull->priority = 8;
     start[0] = 0.0f;
     start[1] = 2500.0f;
     start[2] = 0.0f;
-    trail = TrailEffect_Create(&gIolausStaffMtx, start, end, color, 4);
-    obj->vars.iolaus.trailTip = trail;
-    trail->priority = 8;
+    obj->vars.iolaus.trailTip = TrailEffect_Create(&gIolausStaffMtx, start, end, color, 4);
+    obj->vars.iolaus.trailTip->priority = 8;
     Iolaus_InitPath(obj);
     return obj;
 }
-#else
-INCLUDE_ASM("src/game/player/iolaus", Iolaus_Create);
-#endif
 
 /* Turns `obj` (created elsewhere in model slot obj->vid) into the player form. */
-#ifdef NON_MATCHING
-/* NON_MATCHING: the load of 5000.0f is scheduled one instruction earlier. */
 Object *Iolaus_Init(Object *obj) {
     f32 start[3];
     f32 end[3];
     u8 color[4];
-    Object *trail;
 
     obj->draw = ModelActor_Draw;
     obj->destroy = Iolaus_Destroy;
@@ -406,27 +382,21 @@ Object *Iolaus_Init(Object *obj) {
     end[0] = 0.0f;
     end[1] = 2500.0f;
     end[2] = 0.0f;
-    trail = TrailEffect_Create(&gIolausStaffMtx, start, end, color, 4);
-    obj->vars.iolaus.trailBase = trail;
-    trail->priority = 8;
+    obj->vars.iolaus.trailBase = TrailEffect_Create(&gIolausStaffMtx, start, end, color, 4);
+    obj->vars.iolaus.trailBase->priority = 8;
     end[0] = 0.0f;
     end[2] = 0.0f;
     end[1] = 5000.0f;
-    trail = TrailEffect_Create(&gIolausStaffMtx, start, end, color, 4);
-    obj->vars.iolaus.trailFull = trail;
-    trail->priority = 8;
+    obj->vars.iolaus.trailFull = TrailEffect_Create(&gIolausStaffMtx, start, end, color, 4);
+    obj->vars.iolaus.trailFull->priority = 8;
     start[0] = 0.0f;
     start[1] = 2500.0f;
     start[2] = 0.0f;
-    trail = TrailEffect_Create(&gIolausStaffMtx, start, end, color, 4);
-    obj->vars.iolaus.trailTip = trail;
-    trail->priority = 8;
+    obj->vars.iolaus.trailTip = TrailEffect_Create(&gIolausStaffMtx, start, end, color, 4);
+    obj->vars.iolaus.trailTip->priority = 8;
     Iolaus_InitPath(obj);
     return obj;
 }
-#else
-INCLUDE_ASM("src/game/player/iolaus", Iolaus_Init);
-#endif
 
 /* Player death (update after health reaches 0): death animation (0x74 when Obj_CanMoveForward, else
  * 0x77), falls to the floor, then fades out sound, music and the model; at the end frees the
@@ -1552,8 +1522,8 @@ void Iolaus_UpdateSector(Object *obj) {
  * readable object of type 3/0x48 (0x15, D_801460CC). Sets the icon in interactIcon. Nothing while
  * knocked down or climbing a ledge. */
 #ifdef NON_MATCHING
-/* NON_MATCHING: two constant loads are scheduled differently and the two interaction range
- * tests are not cross-jumped into one (layout). */
+/* NON_MATCHING: the -1 load for arg8 in case 0x89 is scheduled one slot later, and the range
+ * tests of the 0x22 and default branches are not cross-jumped into one (8 instructions). */
 s32 Iolaus_ScanContacts(Object *obj) {
     Object *end;
     s32 best = 9999;
@@ -1772,8 +1742,8 @@ s32 Iolaus_ScanContacts(Object *obj) {
         }
         if (IN_RANGE(o->type, 0x14, 0x3A)) {
             if (o->type == 0x39) {
-                dist = Obj_Distance(obj, o, 1, 1);
                 bonus = 100;
+                dist = Obj_Distance(obj, o, 1, 1);
                 if ((dist <= o->vars.actor.range + 100) & (dist < best)) {
                     if (Obj_FacingEachOther(obj, o, 0x5000)) {
                         best = dist;

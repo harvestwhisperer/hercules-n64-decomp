@@ -571,7 +571,8 @@ INCLUDE_ASM("src/game/actors/npc", Cat_Update);
 #endif
 
 /* Sets up a townsperson object (type 0x1E).
- * NON_MATCHING: field stores are scheduled in another order. */
+ * NON_MATCHING: the ROM loads 100 into $v1 first and keeps the zero stores before the 100
+ * stores; ours reuses $v0 for 100, which moves the 100 stores ahead of them. */
 #ifdef NON_MATCHING
 void Dummy_Init(Object *obj) {
     obj->type = 0x1E;

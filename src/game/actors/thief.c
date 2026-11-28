@@ -18,19 +18,15 @@
 extern s32 gAresWaveKills;
 
 /* Creates a thief at (x, y, z). */
-#ifdef NON_MATCHING
-/* Scheduling of the first stores differs (as in Witch_Create). */
 Object *Thief_Create(s32 x, s32 y, s32 z) {
     Object *obj = ModelActor_Create(0x13, x, y, z);
 
     obj->priority = 2;
     obj->alpha = 0xFF;
-    obj->worldPos[0] = x;
+    obj->worldPos[0] = obj->vars.thief.homeX = x;
     obj->worldPos[1] = y;
+    obj->worldPos[2] = obj->vars.thief.homeZ = z;
     obj->vars.thief.weight = 200;
-    obj->vars.thief.homeX = x;
-    obj->vars.thief.homeZ = z;
-    obj->worldPos[2] = z;
     obj->vars.thief.wanderHeading = 0;
     obj->vars.thief.wanderTimers = 0;
     obj->vars.thief.spawnGroup = 0;
@@ -42,9 +38,9 @@ Object *Thief_Create(s32 x, s32 y, s32 z) {
     } else {
         obj->vars.thief.fadeDist = 2000;
     }
+    obj->floorY = y;
     obj->vars.thief.sector = -1;
     obj->vars.thief.dropItem = -1;
-    obj->floorY = y;
     obj->unk_28 = 0;
     obj->vars.thief.attackSlots = 0;
     obj->update = Thief_Update;
@@ -61,9 +57,6 @@ Object *Thief_Create(s32 x, s32 y, s32 z) {
     ModelActor_RestartAnim(obj, 0x105, 0x100);
     return obj;
 }
-#else
-INCLUDE_ASM("src/game/actors/thief", Thief_Create);
-#endif
 
 /* Defeated: once the animation ends counts it in gSpawnGroupKills[spawnGroup - 1] and fades
  * out; then destroys itself (and counts it in gAresWaveKills in area 0x2D). */
