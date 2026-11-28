@@ -167,3 +167,10 @@ Version diff line (for `docs/version_diffs.md`): `Hephaestus_Talk` — PAL passe
 - `WalkPath` is also `gSerenaPath`'s type: proposed `WalkPath`.
 - No evidence names the creators of models 0x2B, 0x2D, 0x37 or the three animals (models
   without names in the archive); kept as placeholders.
+
+## Object vars views
+
+Views in `include/types/vars_actor.h`: `NpcVars` (talk-trigger NPCs, Npc_Update; mayor `glow`/`light`
+are `Object *`), `HephaestusVars` (`workHeading`), `ChironVars`, `CatVars`, `DummyVars` (townsperson),
+`RoamerVars` (type 0x3D: `point[3][3]` overlays MOJO p0..p8), `HopperVars`, `CritterVars`. Evidence: the
+creators' stores and the update functions in this file.

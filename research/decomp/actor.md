@@ -356,3 +356,20 @@ Nothing to add: the TU is identical in all four versions.
   are commons of the player code (button and stick state, readable object `D_801460CC`, ...);
   `D_8014606C` = A pressed this frame (`gContPressed & 0x8000`), read by Trigger_Update.
 - TU name proposed: `src/game/world/actor` (tentative; behaviour, no file-name string).
+
+## Object vars views
+
+Views in `include/types/vars_actor.h`. Generic code (carry/throw, spell stun, sector, attack
+slots, drops) uses the shared `ActorVars` (`vars.actor`), `WanderVars` (Actor_Wander) and
+`PropVars.floorKind` on gFloorObject; the player side of a hold uses `PlayerVars` (`heldActor`,
+`hold.carried`, `attackerSlots`, `busy` = Iolaus shield). Per-type views: `ThrowableVars` (type 0x20:
+`kind`, `chironRock`, `ownerModel`), `PushBlockVars` (PushBlock_Init), `SpawnerVars` (Spawner_Update),
+`BreakableVars` (type 0x40 spawners and cracked walls, 0x41 statues: Spawner_Contact, Spawner_Destroyed,
+Breakable_SpellHit*), `DamageModelVars` (spawner model, debris), `DazeFxVars`, `PickupVars` (type 0x46),
+`DummyVars` (townsperson branches of Carried_Update / Actor_HeldUpdate). Evidence: the phase-1 tables
+(`vars.tsv`, per-word readers and writers). Left on `vars.raw`: player 0x88 strength and 0x7C Hercules
+shield, Ares state 0x9C, enemy knock-down words 0x58/0x70 (types 0x18/0x19/0xF), gEnemyHealthBar,
+gDinarEffect, gAstrFire, D_800BDCE0 colour, breakable pieces (func_8000E438 host), Fire_Contact (fire).
+Breakable_SpellHitUpdate clears 0x30 (the actor flash-step reset copied from Actor_SpellHitUpdate),
+which on a spawner is `actorHealth`; and it puts a spawner back on Spawner_Update right after
+Spawner_Contact, even when that hit destroyed it (update was Spawner_Destroyed).

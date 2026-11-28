@@ -17,10 +17,20 @@ typedef union ObjectHold {
     struct Object *carried; /* carrier: the object it carries (Obj_PickUp) */
 } ObjectHold;
 
-/* MOJO parameters p0..p10 as Mojo_LoadLevel and Obj_CopyProps store them (properties 11..21). */
+/* A MOJO template (Mojo_LoadLevel) and the words Obj_CopyProps copies from it into each object. */
 typedef struct MojoVars {
-    /* 0x02C */ s32 p[11];
-    /* 0x058 */ u8 pad_58[0x48];
+    /* 0x02C */ s32 p[11]; /* parameters p0..p10 (properties 11..21; MojoParams) */
+    /* 0x058 */ s32 cullRange; /* gDefaultDrawRange (PropVars.cullRange) */
+    /* 0x05C */ s32 particleKind; /* kinds 0x4B..0x4E: ParticleGen_Create kind */
+    /* 0x060 */ s32 extra[4]; /* 0x60..0x6C: per-kind words (townsperson knock state, slide frames, group) */
+    /* 0x070 */ u8 pad_70[0xC];
+    /* 0x07C */ s32 notCopied[2]; /* 0x7C, 0x80: set for WARP, MNTARGT, MNSPOUT, but Obj_CopyProps does not copy them */
+    /* 0x084 */ s32 dropItem; /* property 6: model slot of the dropped item, -1 none */
+    /* 0x088 */ s32 extra88; /* per-kind word, copied as is */
+    /* 0x08C */ s32 floorKind; /* -999 deadly (name "$"), -998 water ("~") */
+    /* 0x090 */ u8 pad_90[0x4];
+    /* 0x094 */ s32 dropAmount; /* property 6: amount of the dropped item */
+    /* 0x098 */ u8 pad_98[0x8];
 } MojoVars;
 SIZE_ASSERT(MojoVars, 0x74);
 
@@ -39,7 +49,7 @@ typedef struct ActorVars {
     /* 0x054 */ s32 range; /* MOJO p10: alert / attack range; NPC talk range */
     /* 0x058 */ u8 pad_58[0xC];
     /* 0x064 */ s32 fadeDist; /* model slots 14..19: distance where the distance fade starts */
-    /* 0x068 */ s32 downTimer; /* knock-down / daze countdown */
+    /* 0x068 */ s32 downTimer; /* knock-down / daze countdown; Minotaur: struggle countdown while carried */
     /* 0x06C */ u8 pad_6C[0xC];
     /* 0x078 */ s32 spellStun; /* 1 while frozen by a spell (Actor_SpellHitUpdate) */
     /* 0x07C */ u8 pad_7C[0x4];
@@ -62,7 +72,8 @@ typedef struct WanderVars {
     /* 0x048 */ u8 pad_48[0x30];
     /* 0x078 */ s32 timers; /* walk/stand timer << 16 | turn countdown */
     /* 0x07C */ s32 heading; /* wander heading (16-bit angle) */
-    /* 0x080 */ u8 pad_80[0x20];
+    /* 0x080 */ s32 sector; /* sector it stays inside (ActorVars.sector) */
+    /* 0x084 */ u8 pad_84[0x1C];
 } WanderVars;
 SIZE_ASSERT(WanderVars, 0x74);
 
@@ -85,5 +96,300 @@ typedef struct PropVars {
     /* 0x090 */ u8 pad_90[0x10];
 } PropVars;
 SIZE_ASSERT(PropVars, 0x74);
+
+/* Push block (type 0x23, PushBlock_Init: MOJO kind 0x61 CRATE/OLBLOCK/OLSTATUE, gOlympusBlock1..3);
+ * the player starts a push by setting pushRequested, pushDelay and pushHeading. */
+typedef struct PushBlockVars {
+    /* 0x02C */ u8 pad_2C[0x4];
+    /* 0x030 */ s32 pushRequested; /* set by the player; cleared when the slide starts (MOJO p1 before) */
+    /* 0x034 */ s32 sliding; /* from the push until it comes to rest (then drops to the floor) */
+    /* 0x038 */ u8 pad_38[0x14];
+    /* 0x04C */ ObjectHold hold; /* cleared */
+    /* 0x050 */ s32 throwHeading; /* cleared */
+    /* 0x054 */ u8 pad_54[0xC];
+    /* 0x060 */ s32 pushDelay; /* frames until the push starts (counts down to 1 while pushRequested) */
+    /* 0x064 */ u8 pad_64[0x30];
+    /* 0x094 */ union {
+        s32 noGravity; /* other blocks in area 0x12: set by the first push, which has no gravity */
+        s32 zone; /* gOlympusBlock1..3: z zone 0 / 1 / 2 (func_80039F28) */
+    } olympus;
+    /* 0x098 */ s32 maxY; /* gOlympusBlock1..3: start y; the block is put back when it rises above it */
+    /* 0x09C */ s32 pushHeading; /* heading of the push (16-bit angle) */
+} PushBlockVars;
+SIZE_ASSERT(PushBlockVars, 0x74);
+
+/* Throwable object (type 0x20, Throwable_Init: MOJO kind 0x63 BARREL/MILKCAN/STONE*). */
+typedef struct ThrowableVars {
+    /* 0x02C */ s32 weight; /* 500, or MOJO p0 */
+    /* 0x030 */ s32 kind; /* MOJO p1, 0..7: size (Mojo_SetProperty, Solid_Contact); 0..2 and 7 break on landing, 7 when hit */
+    /* 0x034 */ s32 ownDl; /* MOJO p2: 0 = drawn as the owner model while carried (Obj_DrawAttached) */
+    /* 0x038 */ u8 pad_38[0x4];
+    /* 0x03C */ s32 chironRock; /* area 0: -1 counts as a thrown rock on landing, -99 marks gTrigChironDropRock when put down */
+    /* 0x040 */ u8 pad_40[0xC];
+    /* 0x04C */ ObjectHold hold;
+    /* 0x050 */ s32 throwHeading; /* -999999 = none */
+    /* 0x054 */ u8 pad_54[0x4];
+    /* 0x058 */ s32 cullRange;
+    /* 0x05C */ u8 pad_5C[0x28];
+    /* 0x084 */ s32 dropItem; /* -1 */
+    /* 0x088 */ struct Object *ownerModel; /* drawn while carried (NULL: gBreakableActors[kind]) */
+    /* 0x08C */ u8 pad_8C[0x14];
+} ThrowableVars;
+SIZE_ASSERT(ThrowableVars, 0x74);
+
+/* Actor spawner (type 0x40 with Spawner_Update, MOJO kind 0x5D FOTENT*): spawns actor type actorType
+ * at (spawnX, spawnZ) each time spawn group spawnGroup loses an actor. The hit, spell and destroy
+ * code sees it as BreakableVars. */
+typedef struct SpawnerVars {
+    /* 0x02C */ s32 actorWeight; /* MOJO p0: weight of the spawned actors (0 = their default) */
+    /* 0x030 */ s32 actorHealth; /* MOJO p1: health of the spawned actors (0 = default) */
+    /* 0x034 */ s32 spawnGroup; /* MOJO p2: waits for a kill in gSpawnGroupKills[spawnGroup - 1]; copied to the actor */
+    /* 0x038 */ s32 actorKnockdown; /* MOJO p3: knock-down damage of the spawned actors (0 = default) */
+    /* 0x03C */ s32 spawnsLeft; /* MOJO p4 */
+    /* 0x040 */ s32 health; /* MOJO p5: own health */
+    /* 0x044 */ s32 spawnX; /* MOJO p6 (Spawner_Destroyed reads it as BreakableVars.debrisKind) */
+    /* 0x048 */ s32 headingDeg; /* MOJO p7: heading of its damage model, degrees */
+    /* 0x04C */ s32 spawnZ; /* MOJO p8 */
+    /* 0x050 */ s32 actorType; /* MOJO p9: actor type spawned (actor_spawn) */
+    /* 0x054 */ s32 actorRange; /* MOJO p10: range of the spawned actors (0 = default) */
+    /* 0x058 */ s32 cullRange;
+    /* 0x05C */ u8 pad_5C[0x1C];
+    /* 0x078 */ s32 spellStun;
+    /* 0x07C */ u8 pad_7C[0x8];
+    /* 0x084 */ s32 dropItem;
+    /* 0x088 */ s32 flashStep;
+    /* 0x08C */ struct Object *damageModel; /* model shown once hit (Spawner_CreateModel) */
+    /* 0x090 */ u8 pad_90[0x4];
+    /* 0x094 */ s32 dropAmount;
+    /* 0x098 */ s32 delay; /* frames left before a spawn (105); BreakableVars.pendingDamage on a spell hit */
+    /* 0x09C */ s32 state; /* 0 wait for a kill, 1 delay, 2 spawn, 3 done */
+} SpawnerVars;
+SIZE_ASSERT(SpawnerVars, 0x74);
+
+/* Breakable objects: type 0x40 (spawners, MOJO kind 0x5B/0x5C CRCKWAL* cracked walls) and the
+ * 0x41 statues; words of their hit, spell and destroy code (Spawner_Contact, Breakable_SpellHit*,
+ * Spawner_Destroyed, Obj_SpawnDebris). */
+typedef struct BreakableVars {
+    /* 0x02C */ u8 pad_2C[0x4];
+    /* 0x030 */ s32 actorHealth; /* spawner: SpawnerVars.actorHealth (cleared after a spell stun); walls: MOJO p1 */
+    /* 0x034 */ u8 pad_34[0xC];
+    /* 0x040 */ s32 health; /* MOJO p5: health at load */
+    /* 0x044 */ s32 debrisKind; /* MOJO p6: 1..3 leave debris model 0x3C..0x3E when destroyed; else fades out */
+    /* 0x048 */ s32 headingDeg; /* MOJO p7: heading of the debris and damage model, degrees */
+    /* 0x04C */ u8 pad_4C[0x4];
+    /* 0x050 */ s32 actorType; /* MOJO p9: non-zero = a spawner (back to Spawner_Update after a spell stun) */
+    /* 0x054 */ u8 pad_54[0x20];
+    /* 0x074 */ struct Object *slider; /* gGrypStatue0..3: object started (func_800381EC) when it breaks */
+    /* 0x078 */ s32 spellStun; /* 1 while frozen by a spell */
+    /* 0x07C */ u8 pad_7C[0x8];
+    /* 0x084 */ s32 dropItem;
+    /* 0x088 */ s32 flashStep; /* hit shade fade per frame (PropVars.flashStep); -1 = fixed cyan */
+    /* 0x08C */ struct Object *damageModel; /* spawner: model shown once hit (Spawner_CreateModel); walls: floorKind */
+    /* 0x090 */ u8 pad_90[0x4];
+    /* 0x094 */ s32 dropAmount;
+    /* 0x098 */ s32 pendingDamage; /* damage applied when the spell stun ends */
+    /* 0x09C */ u8 pad_9C[0x4];
+} BreakableVars;
+SIZE_ASSERT(BreakableVars, 0x74);
+
+/* Model of a breakable (type 0x45): the spawner's damage model (Spawner_CreateModel,
+ * SpawnerModel_Update) and debris (Obj_SpawnDebris). */
+typedef struct DamageModelVars {
+    /* 0x02C */ u8 pad_2C[0x4];
+    /* 0x030 */ s32 flashStep; /* hit flash fade per frame (ActorVars.flashStep) */
+    /* 0x034 */ u8 pad_34[0x2C];
+    /* 0x060 */ s32 hitPending; /* a hit to animate (0xC..0xF by health) */
+    /* 0x064 */ s32 animDone; /* the damage animation has ended (ModelActor_AnimOnce) */
+    /* 0x068 */ u8 pad_68[0x38];
+} DamageModelVars;
+SIZE_ASSERT(DamageModelVars, 0x74);
+
+/* Daze effect (type 0x45, model 0x52, DazeFx_Spawn): spins above a dazed actor. */
+typedef struct DazeFxVars {
+    /* 0x02C */ u8 pad_2C[0x24];
+    /* 0x050 */ s32 height; /* above the owner: 330, 450 (types 0x15/0x16), 380 (0x1E) */
+    /* 0x054 */ struct Object *owner; /* dazed actor */
+    /* 0x058 */ u8 pad_58[0x48];
+} DazeFxVars;
+SIZE_ASSERT(DazeFxVars, 0x74);
+
+/* Dropped item (type 0x46, Obj_DropItem, Pickup_Update, Pickup_Contact). */
+typedef struct PickupVars {
+    /* 0x02C */ u8 pad_2C[0x14];
+    /* 0x040 */ s32 bounce; /* bounce speed (0xB22, x0.75 per landing); bounces while > 100 */
+    /* 0x044 */ u8 pad_44[0x10];
+    /* 0x054 */ s32 lifetime; /* frames left (200), -1 stays, 0 taken (fades out) */
+    /* 0x058 */ s32 amount; /* dinars, or the gItems index of a silver key (set to -1 when taken) */
+    /* 0x05C */ u8 pad_5C[0x44];
+} PickupVars;
+SIZE_ASSERT(PickupVars, 0x74);
+
+/* The camera (gCamera, type 7; gSavedCamera). Camera_UseAreaCamera copies a whole GENOBJ camera
+ * (type 0x3F) over it, so its MOJO words land here too (target = the GENOBJ id). */
+typedef struct CameraVars {
+    /* 0x02C */ struct Object *target; /* object looked at and followed */
+    /* 0x030 */ s32 aimX; /* aim point offset from the target (CameraMode.aimX) */
+    /* 0x034 */ s32 aimY;
+    /* 0x038 */ s32 aimZ;
+    /* 0x03C */ s32 dist; /* distance from the aim point, eases to wantedDist */
+    /* 0x040 */ s32 pitch; /* wanted pitch (16-bit angle) */
+    /* 0x044 */ s32 yaw; /* wanted yaw relative to the target heading */
+    /* 0x048 */ s32 turnRate; /* yaw turn rate, 0x8000 = 1.0 */
+    /* 0x04C */ s32 offsetX; /* camera position relative to the aim point */
+    /* 0x050 */ s32 offsetY;
+    /* 0x054 */ s32 offsetZ;
+    /* 0x058 */ s32 snap; /* jump to the wanted distance and angles once (Camera_SetMode arg2) */
+    /* 0x05C */ s32 wantedDist; /* by the player's speed (D_80145FC0..CC) */
+    /* 0x060 */ s32 turnAngle; /* heading difference before it turns behind the player */
+    /* 0x064 */ s32 prevMode;
+    /* 0x068 */ s32 jumpToClear; /* mode 11: move to sCameraClearPos at once (func_8002C4B4 result, always 0) */
+    /* 0x06C */ s32 pitchSettled; /* mode 18: pitch within 12 */
+    /* 0x070 */ s32 yawSettled; /* mode 18: yaw within 12 */
+    /* 0x074 */ u8 pad_74[0x4];
+    /* 0x078 */ s32 lookHeight; /* height above the target looked at (modes 10, 12, 18) */
+    /* 0x07C */ s32 backZ; /* mode 18: z distance behind the player */
+    /* 0x080 */ struct Object *eye; /* object the camera sits at (modes 10, 12: GENOBJ camera, dialog) */
+    /* 0x084 */ s32 firstFrame; /* set by a mode change: func_8002BD70 snaps its smoothed target */
+    /* 0x088 */ u8 pad_88[0x18];
+} CameraVars;
+SIZE_ASSERT(CameraVars, 0x74);
+
+/* Townsperson (type 0x1E, Dummy_Init: MOJO kinds 0x5E..0x60 FADUMMY), knocked over by hits and throws. */
+typedef struct DummyVars {
+    /* 0x02C */ s32 weight; /* 100 */
+    /* 0x030 */ u8 pad_30[0x4];
+    /* 0x034 */ s32 spawnGroup; /* 0 */
+    /* 0x038 */ s32 knockdownDamage; /* 50 */
+    /* 0x03C */ u8 pad_3C[0x8];
+    /* 0x044 */ s32 speed; /* 0 */
+    /* 0x048 */ s32 variant; /* 0 */
+    /* 0x04C */ ObjectHold hold;
+    /* 0x050 */ s32 throwHeading; /* travel heading when thrown; slide heading when knocked over */
+    /* 0x054 */ u8 pad_54[0x4];
+    /* 0x058 */ s32 unused58; /* cleared, never read */
+    /* 0x05C */ u8 pad_5C[0x4];
+    /* 0x060 */ s32 knockState; /* 0 standing, -5 dazed, -1/-2 sliding back/forward, -3/-4 tipping, -6 down */
+    /* 0x064 */ u8 pad_64[0x4];
+    /* 0x068 */ s32 slideFrames; /* frames of sliding left (70 while dazed at load) */
+    /* 0x06C */ s32 group; /* MOJO kind: 0x5E run group, 0x5F throw group (dazed), 0x60 plain */
+    /* 0x070 */ u8 pad_70[0x18];
+    /* 0x088 */ s32 flashStep; /* hit shade fade per frame (PropVars.flashStep) */
+    /* 0x08C */ u8 pad_8C[0x14];
+} DummyVars;
+SIZE_ASSERT(DummyVars, 0x74);
+
+/* Town NPCs with a talk trigger (npc.c creators, Npc_Update, Salmoneus/LittleGirl updates). */
+typedef struct NpcVars {
+    /* 0x02C */ s32 weight; /* 200 */
+    /* 0x030 */ u8 pad_30[0x18];
+    /* 0x048 */ s32 dialogIndex; /* type 0x37: dialog of the late trigger (D_800C7FA8) */
+    /* 0x04C */ u8 pad_4C[0x8];
+    /* 0x054 */ s32 range; /* MOJO p10: talk trigger range */
+    /* 0x058 */ u8 pad_58[0x14];
+    /* 0x06C */ s32 triggerIndex; /* talk trigger (Trigger_Add kind 6) */
+    /* 0x070 */ u8 pad_70[0x8];
+    /* 0x078 */ s32 distanceFade; /* scribe: fades with distance (0 when hidden in area 0x31) */
+    /* 0x07C */ struct Object *glow; /* mayor: glow object until gDialogVars.mayorGem; wider push-out box */
+    /* 0x080 */ s32 sector; /* -1 */
+    /* 0x084 */ u8 pad_84[0x4];
+    /* 0x088 */ struct Object *light; /* mayor: light object, fades with the glow */
+    /* 0x08C */ s32 lateTrigger; /* type 0x37: -1 = add the trigger on the first update, then its index */
+    /* 0x090 */ s32 idleAnim; /* animation looped by Npc_Update */
+    /* 0x094 */ u8 pad_94[0xC];
+} NpcVars;
+SIZE_ASSERT(NpcVars, 0x74);
+
+/* Hephaestus (type 0x33, Hephaestus_Create). */
+typedef struct HephaestusVars {
+    /* 0x02C */ s32 weight; /* 200 */
+    /* 0x030 */ u8 pad_30[0x24];
+    /* 0x054 */ s32 range; /* talk trigger range */
+    /* 0x058 */ u8 pad_58[0x14];
+    /* 0x06C */ s32 triggerIndex; /* talk trigger (calls Hephaestus_Talk) */
+    /* 0x070 */ u8 pad_70[0x10];
+    /* 0x080 */ s32 sector; /* -1 */
+    /* 0x084 */ u8 pad_84[0x4];
+    /* 0x088 */ s32 workHeading; /* heading kept at the anvil; -100000 = take the first rotY */
+    /* 0x08C */ u8 pad_8C[0x14];
+} HephaestusVars;
+SIZE_ASSERT(HephaestusVars, 0x74);
+
+/* Chiron (type 0x28, Chiron_Create): walks his paths or wanders around home. */
+typedef struct ChironVars {
+    /* 0x02C */ s32 weight; /* 1000 */
+    /* 0x030 */ u8 pad_30[0x4];
+    /* 0x034 */ s32 spawnGroup; /* 0 */
+    /* 0x038 */ u8 pad_38[0x4];
+    /* 0x03C */ s32 homeZ;
+    /* 0x040 */ s32 wanderRadius; /* MOJO p5 */
+    /* 0x044 */ s32 wanderTimers; /* walk timer << 16 | turn timer (Chiron_Wander) */
+    /* 0x048 */ s32 wanderHeading; /* low half: wander heading; high half kept */
+    /* 0x04C */ ObjectHold hold;
+    /* 0x050 */ u8 pad_50[0x4];
+    /* 0x054 */ s32 range; /* talk trigger range */
+    /* 0x058 */ u8 pad_58[0x8];
+    /* 0x060 */ s32 homeX;
+    /* 0x064 */ u8 pad_64[0x4];
+    /* 0x068 */ s32 pathPoint; /* next point of the walk path */
+    /* 0x06C */ s32 triggerIndex; /* talk trigger */
+    /* 0x070 */ u8 pad_70[0x10];
+    /* 0x080 */ s32 sector; /* -1 */
+    /* 0x084 */ u8 pad_84[0x1C];
+} ChironVars;
+SIZE_ASSERT(ChironVars, 0x74);
+
+/* The cat (type 0x2E, Cat_Create). */
+typedef struct CatVars {
+    /* 0x02C */ u8 pad_2C[0x2C];
+    /* 0x058 */ s32 state; /* 0 home, 1 run to gCatTarget, 2 wait, 3 run home, 5 stay, 6 done */
+    /* 0x05C */ u8 pad_5C[0x10];
+    /* 0x06C */ s32 triggerIndex; /* trigger "DLCAT_START" */
+    /* 0x070 */ u8 pad_70[0xC];
+    /* 0x07C */ s32 homeSaved; /* gCatHome has been taken from its position */
+    /* 0x080 */ s32 sector; /* -1 */
+    /* 0x084 */ u8 pad_84[0x1C];
+} CatVars;
+SIZE_ASSERT(CatVars, 0x74);
+
+/* Roaming animal (type 0x3D, func_8005B994; actor type 0x26 copies all MOJO parameters over 0x2C..0x54):
+ * walks between its start point and three waypoints. */
+typedef struct RoamerVars {
+    /* 0x02C */ s32 point[3][3]; /* MOJO p0..p8: waypoints 1..3 (x, y, z) */
+    /* 0x050 */ s32 startX;
+    /* 0x054 */ u8 pad_54[0x4];
+    /* 0x058 */ s32 startZ;
+    /* 0x05C */ s32 arrived; /* pick the next point */
+    /* 0x060 */ s32 pointIndex; /* 0 start, 1..3 waypoint */
+    /* 0x064 */ s32 target[3]; /* point walked to (x, y, z) */
+    /* 0x070 */ s32 startY;
+    /* 0x074 */ u8 pad_74[0xC];
+    /* 0x080 */ s32 sector; /* -1 */
+    /* 0x084 */ u8 pad_84[0x1C];
+} RoamerVars;
+SIZE_ASSERT(RoamerVars, 0x74);
+
+/* Hopping animal (type 0x3B, func_8005BC8C). */
+typedef struct HopperVars {
+    /* 0x02C */ s32 weight; /* 200 (then MOJO p0: actor type 0x25 copies all MOJO parameters) */
+    /* 0x030 */ u8 pad_30[0x28];
+    /* 0x058 */ s32 home[3]; /* x, y (unused), z */
+    /* 0x064 */ u8 pad_64[0x18];
+    /* 0x07C */ s32 hopDone; /* ModelActor_AnimOnce result of the previous frame */
+    /* 0x080 */ s32 sector; /* -1 */
+    /* 0x084 */ u8 pad_84[0x1C];
+} HopperVars;
+SIZE_ASSERT(HopperVars, 0x74);
+
+/* Small animal (type 0x3C, func_8005C028). */
+typedef struct CritterVars {
+    /* 0x02C */ s32 weight; /* 200 */
+    /* 0x030 */ u8 pad_30[0x28];
+    /* 0x058 */ s32 home[3]; /* x, y (unused), z */
+    /* 0x064 */ s32 moveTimer; /* frames until the next random choice (20..60) */
+    /* 0x068 */ s32 walking;
+    /* 0x06C */ s32 heading; /* wanted heading */
+    /* 0x070 */ u8 pad_70[0x30];
+} CritterVars;
+SIZE_ASSERT(CritterVars, 0x74);
 
 #endif

@@ -107,3 +107,7 @@ Behaviour details worth keeping:
 - `Box3f` = axis-aligned box (`Box3f` proposed). `D_80146030` 8 bytes (object start).
   `sSegmentHit`, `D_80146038` keep blank sizes: a size leaves an unlabelled gap that splat labels
   with a version-local auto name, which collides in p2000.
+
+## Object vars views
+
+Obj_CollideWalls reads the player's 0x48 as `vars.player.groundState`.

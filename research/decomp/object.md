@@ -147,3 +147,7 @@ Field uses were collected by compiling every game C file with the members of `Ob
   label because `.data` points at it). `D_800CDBD0` / `D_800EB9F8` are never written (NULL).
 - Globals: `gPlayer` is the player object (the "player->vid" string), `gShadowCount` the
   `gShadowObjects` count ("Too many shadows. Max %d"), `gShadowObjects` is `Object *[50]` (0xC8).
+
+## Object vars views
+
+Obj_FindTypeRange reads the hold state as `vars.actor.hold.h[1]`.

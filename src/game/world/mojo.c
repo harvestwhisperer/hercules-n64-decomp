@@ -62,11 +62,11 @@ void Mojo_SetDrawClass(Object *tmpl, s32 kind) {
     tmpl->alpha = 0xFF;
     tmpl->collision = 1;
     sMojoModelMode = 0;
-    tmpl->vars.raw.unk_34 = 0;
-    tmpl->vars.raw.unk_38 = 0;
-    tmpl->vars.raw.unk_3C = 0;
-    tmpl->vars.raw.unk_40 = 0;
-    tmpl->vars.raw.unk_58 = gDefaultDrawRange;
+    tmpl->vars.prop.scrollS = 0;
+    tmpl->vars.prop.scrollT = 0;
+    tmpl->vars.prop.texS = 0;
+    tmpl->vars.prop.texT = 0;
+    tmpl->vars.prop.cullRange = gDefaultDrawRange;
     switch (kind) {
         case 0: /* opaque model */
             tmpl->draw = (void *)func_80014044;
@@ -100,45 +100,45 @@ void Mojo_SetDrawClass(Object *tmpl, s32 kind) {
             tmpl->priority = 7;
             tmpl->draw = (void *)func_80015450;
             tmpl->alpha = 0xFF;
-            tmpl->vars.raw.unk_58 = gDefaultDrawRange;
+            tmpl->vars.prop.cullRange = gDefaultDrawRange;
             break;
         case 4:
         case 5:
         case 6:
         case 12:
-            /* scrolling texture (Obj_DrawModelScroll: t scrolls by unk_38, negative = every n frames) */
+            /* scrolling texture (Obj_DrawModelScroll: t scrolls by scrollT, negative = every n frames) */
             sMojoModelMode = 2;
             tmpl->renderState = RenderState_Pack(0, 1, 4, 6, 0, 0, 2, 0);
             tmpl->alpha = 0x80;
             switch (kind) {
                 case 6:
-                    tmpl->vars.raw.unk_38 = -2;
-                    tmpl->vars.raw.unk_34 = 0;
+                    tmpl->vars.prop.scrollT = -2;
+                    tmpl->vars.prop.scrollS = 0;
                     tmpl->priority = 5;
                     break;
                 case 4:
-                    tmpl->vars.raw.unk_38 = 4;
-                    tmpl->vars.raw.unk_34 = 0;
+                    tmpl->vars.prop.scrollT = 4;
+                    tmpl->vars.prop.scrollS = 0;
                     tmpl->priority = 6;
                     break;
                 case 5:
-                    tmpl->vars.raw.unk_38 = 1;
-                    tmpl->vars.raw.unk_34 = 0;
+                    tmpl->vars.prop.scrollT = 1;
+                    tmpl->vars.prop.scrollS = 0;
                     tmpl->priority = 5;
                     break;
                 case 12:
-                    tmpl->vars.raw.unk_38 = -2;
-                    tmpl->vars.raw.unk_34 = 0;
+                    tmpl->vars.prop.scrollT = -2;
+                    tmpl->vars.prop.scrollS = 0;
                     tmpl->priority = 2;
                     tmpl->renderState = RenderState_Pack(0, 1, 0, 6, 0, 0, 1, 0);
                     tmpl->alpha = 0xFF;
                     break;
             }
             tmpl->draw = (void *)Obj_DrawModelScroll;
-            tmpl->vars.raw.unk_3C = 0;
-            tmpl->vars.raw.unk_40 = 0;
+            tmpl->vars.prop.texS = 0;
+            tmpl->vars.prop.texT = 0;
             tmpl->collision = -1;
-            tmpl->vars.raw.unk_58 = gDefaultDrawRange;
+            tmpl->vars.prop.cullRange = gDefaultDrawRange;
             break;
     }
 }
@@ -151,27 +151,27 @@ void Obj_CopyProps(Object *obj, Object *tmpl) {
         obj->worldPos[2] = tmpl->worldPos[2];
         obj->type = tmpl->type;
         obj->attachMtx = tmpl->attachMtx;
-        obj->vars.raw.unk_2C = tmpl->vars.raw.unk_2C;
-        obj->vars.raw.unk_30 = tmpl->vars.raw.unk_30;
-        obj->vars.raw.unk_34 = tmpl->vars.raw.unk_34;
-        obj->vars.raw.unk_38 = tmpl->vars.raw.unk_38;
-        obj->vars.raw.unk_3C = tmpl->vars.raw.unk_3C;
-        obj->vars.raw.unk_40 = tmpl->vars.raw.unk_40;
-        obj->vars.raw.unk_44 = tmpl->vars.raw.unk_44;
-        obj->vars.raw.unk_48 = tmpl->vars.raw.unk_48;
-        obj->vars.raw.unk_4C = tmpl->vars.raw.unk_4C;
-        obj->vars.raw.unk_50 = tmpl->vars.raw.unk_50;
-        obj->vars.raw.unk_54 = tmpl->vars.raw.unk_54;
-        obj->vars.raw.unk_58 = tmpl->vars.raw.unk_58;
-        obj->vars.raw.unk_5C = tmpl->vars.raw.unk_5C;
-        obj->vars.raw.unk_60 = tmpl->vars.raw.unk_60;
-        obj->vars.raw.unk_64 = tmpl->vars.raw.unk_64;
-        obj->vars.raw.unk_68 = tmpl->vars.raw.unk_68;
-        obj->vars.raw.unk_6C = tmpl->vars.raw.unk_6C;
-        obj->vars.raw.unk_84 = tmpl->vars.raw.unk_84;
-        obj->vars.raw.unk_88 = tmpl->vars.raw.unk_88;
-        obj->vars.raw.unk_8C = tmpl->vars.raw.unk_8C;
-        obj->vars.raw.unk_94 = tmpl->vars.raw.unk_94;
+        obj->vars.mojo.p[0] = tmpl->vars.mojo.p[0];
+        obj->vars.mojo.p[1] = tmpl->vars.mojo.p[1];
+        obj->vars.mojo.p[2] = tmpl->vars.mojo.p[2];
+        obj->vars.mojo.p[3] = tmpl->vars.mojo.p[3];
+        obj->vars.mojo.p[4] = tmpl->vars.mojo.p[4];
+        obj->vars.mojo.p[5] = tmpl->vars.mojo.p[5];
+        obj->vars.mojo.p[6] = tmpl->vars.mojo.p[6];
+        obj->vars.mojo.p[7] = tmpl->vars.mojo.p[7];
+        obj->vars.mojo.p[8] = tmpl->vars.mojo.p[8];
+        obj->vars.mojo.p[9] = tmpl->vars.mojo.p[9];
+        obj->vars.mojo.p[10] = tmpl->vars.mojo.p[10];
+        obj->vars.mojo.cullRange = tmpl->vars.mojo.cullRange;
+        obj->vars.mojo.particleKind = tmpl->vars.mojo.particleKind;
+        obj->vars.mojo.extra[0] = tmpl->vars.mojo.extra[0];
+        obj->vars.mojo.extra[1] = tmpl->vars.mojo.extra[1];
+        obj->vars.mojo.extra[2] = tmpl->vars.mojo.extra[2];
+        obj->vars.mojo.extra[3] = tmpl->vars.mojo.extra[3];
+        obj->vars.mojo.dropItem = tmpl->vars.mojo.dropItem;
+        obj->vars.mojo.extra88 = tmpl->vars.mojo.extra88;
+        obj->vars.mojo.floorKind = tmpl->vars.mojo.floorKind;
+        obj->vars.mojo.dropAmount = tmpl->vars.mojo.dropAmount;
         obj->update = tmpl->update;
         obj->draw = tmpl->draw;
         obj->renderState = tmpl->renderState;
@@ -215,29 +215,29 @@ void Obj_CopyProps(Object *obj, Object *tmpl) {
         obj->prevPos[2] = 0.0f;
         obj->vel[0] = obj->vel[1] = obj->vel[2] = 0.0f;
         obj->accel[0] = obj->accel[1] = obj->accel[2] = 0.0f;
-        obj->vars.raw.unk_2C = 0;
+        obj->vars.mojo.p[0] = 0;
         obj->update = obj->draw = Obj_NoOp;
         obj->health = obj->maxHealth = 100;
-        obj->vars.raw.unk_30 = 0;
-        obj->vars.raw.unk_34 = 0;
-        obj->vars.raw.unk_38 = 0;
-        obj->vars.raw.unk_3C = 0;
-        obj->vars.raw.unk_40 = 0;
-        obj->vars.raw.unk_44 = 0;
-        obj->vars.raw.unk_48 = 0;
-        obj->vars.raw.unk_4C.w = 0;
-        obj->vars.raw.unk_50 = 0;
-        obj->vars.raw.unk_54 = 0;
-        obj->vars.raw.unk_58 = 0;
-        obj->vars.raw.unk_5C = 0;
-        obj->vars.raw.unk_60 = 0;
-        obj->vars.raw.unk_64 = 0;
-        obj->vars.raw.unk_68 = 0;
-        obj->vars.raw.unk_6C = 0;
-        obj->vars.raw.unk_84 = 0;
-        obj->vars.raw.unk_88 = 0;
-        obj->vars.raw.unk_8C = 0;
-        obj->vars.raw.unk_94 = 0;
+        obj->vars.mojo.p[1] = 0;
+        obj->vars.mojo.p[2] = 0;
+        obj->vars.mojo.p[3] = 0;
+        obj->vars.mojo.p[4] = 0;
+        obj->vars.mojo.p[5] = 0;
+        obj->vars.mojo.p[6] = 0;
+        obj->vars.mojo.p[7] = 0;
+        obj->vars.mojo.p[8] = 0;
+        obj->vars.mojo.p[9] = 0;
+        obj->vars.mojo.p[10] = 0;
+        obj->vars.mojo.cullRange = 0;
+        obj->vars.mojo.particleKind = 0;
+        obj->vars.mojo.extra[0] = 0;
+        obj->vars.mojo.extra[1] = 0;
+        obj->vars.mojo.extra[2] = 0;
+        obj->vars.mojo.extra[3] = 0;
+        obj->vars.mojo.dropItem = 0;
+        obj->vars.mojo.extra88 = 0;
+        obj->vars.mojo.floorKind = 0;
+        obj->vars.mojo.dropAmount = 0;
         obj->collision = 0;
         obj->unk_C8 = 0;
         obj->radius = 0.0f;
@@ -249,7 +249,7 @@ void Obj_CopyProps(Object *obj, Object *tmpl) {
 }
 
 /* Applies a property (chunk 0x03: key, value) to the template. Key 4 is the object kind; keys
- * 11..21 are the parameters unk_2C..unk_54 (a value of 0 keeps the current one). */
+ * 11..21 are the parameters p0..p10 (a value of 0 keeps the current one). */
 void Mojo_SetProperty(Object *tmpl, MojoChunk *chunk) {
     s32 value = chunk->u.prop.value;
     Object *sfx;
@@ -266,14 +266,14 @@ void Mojo_SetProperty(Object *tmpl, MojoChunk *chunk) {
                 case 0x63: /* BARREL, MILKCAN, STONE* */
                     Throwable_Init(tmpl);
                     tmpl->health = tmpl->maxHealth = 200;
-                    tmpl->vars.raw.unk_2C = 500;
+                    tmpl->vars.throwable.weight = 500;
                     tmpl->collision = 1;
                     break;
                 case 0x62: /* VINECLIM */
                     tmpl->type = 0x22;
                     tmpl->health = tmpl->maxHealth = 100;
-                    tmpl->vars.raw.unk_50 = 0;
-                    tmpl->vars.raw.unk_4C.w = 0;
+                    tmpl->vars.actor.throwHeading = 0;
+                    tmpl->vars.actor.hold.w = 0;
                     tmpl->attachMtx = NULL;
                     tmpl->collision = 1;
                     break;
@@ -282,16 +282,16 @@ void Mojo_SetProperty(Object *tmpl, MojoChunk *chunk) {
                     break;
                 case 0x5F: /* FADUMMY */
                     Dummy_Init(tmpl);
-                    tmpl->vars.raw.unk_60 = -5;
-                    tmpl->vars.raw.unk_68 = 70;
-                    tmpl->vars.raw.unk_6C = value;
+                    tmpl->vars.dummy.knockState = -5;
+                    tmpl->vars.dummy.slideFrames = 70;
+                    tmpl->vars.dummy.group = value;
                     break;
                 case 0x5E:
                 case 0x60: /* FADUMMY */
                     Dummy_Init(tmpl);
-                    tmpl->vars.raw.unk_6C = value;
+                    tmpl->vars.dummy.group = value;
                     break;
-                case 0x5D: /* FOTENT*: spawns the actor type in unk_50 */
+                case 0x5D: /* FOTENT*: spawns the actor type in p9 */
                     tmpl->update = Spawner_Update;
                     tmpl->collision = 1;
                     tmpl->type = 0x40;
@@ -339,8 +339,8 @@ void Mojo_SetProperty(Object *tmpl, MojoChunk *chunk) {
                     tmpl->update = Warp_Update;
                     tmpl->draw = Obj_NoOp;
                     tmpl->collision = 0;
-                    tmpl->vars.raw.unk_7C = 0;
-                    tmpl->vars.raw.unk_80 = 0;
+                    tmpl->vars.mojo.notCopied[0] = 0;
+                    tmpl->vars.mojo.notCopied[1] = 0;
                     tmpl->vars.raw.unk_84 = 5;
                     break;
                 case 0x52: /* CHEST */
@@ -365,48 +365,48 @@ void Mojo_SetProperty(Object *tmpl, MojoChunk *chunk) {
                 case 0x4E:
                     tmpl->update = (void *)ParticleGen_Create;
                     tmpl->type = 0;
-                    tmpl->vars.raw.unk_5C = 0x4E;
+                    tmpl->vars.mojo.particleKind = 0x4E;
                     break;
                 case 0x4D:
                     tmpl->update = (void *)ParticleGen_Create;
                     tmpl->type = 0;
-                    tmpl->vars.raw.unk_5C = 0x4D;
+                    tmpl->vars.mojo.particleKind = 0x4D;
                     break;
                 case 0x4C:
                     tmpl->update = (void *)ParticleGen_Create;
                     tmpl->type = 0;
-                    tmpl->vars.raw.unk_5C = 0x4C;
+                    tmpl->vars.mojo.particleKind = 0x4C;
                     break;
                 case 0x4B: /* MIST */
                     tmpl->update = (void *)ParticleGen_Create;
                     tmpl->type = 0;
-                    tmpl->vars.raw.unk_5C = 0x4B;
+                    tmpl->vars.mojo.particleKind = 0x4B;
                     break;
                 case 0x4A: /* MNTARGT* */
                     tmpl->type = 0x1C;
                     tmpl->update = MnemTarget_Update;
                     tmpl->draw = (void *)Obj_DrawModelF;
-                    tmpl->vars.raw.unk_7C = 0x95;
+                    tmpl->vars.mojo.notCopied[0] = 0x95;
                     tmpl->health = 0x95;
                     tmpl->maxHealth = 0x95;
                     tmpl->height = 0.0f;
-                    tmpl->vars.raw.unk_30 = 0;
+                    tmpl->vars.mojo.p[1] = 0;
                     break;
                 case 0x49: /* MNSPOUT* */
                     tmpl->type = 0x1D;
                     tmpl->update = MnemSpout_Update;
                     tmpl->draw = (void *)Obj_DrawModelF;
-                    tmpl->vars.raw.unk_7C = 0x95;
+                    tmpl->vars.mojo.notCopied[0] = 0x95;
                     tmpl->health = 0x95;
                     tmpl->maxHealth = 0x95;
                     tmpl->height = 0.0f;
-                    tmpl->vars.raw.unk_30 = 0;
+                    tmpl->vars.mojo.p[1] = 0;
                     break;
                 case 0x48: /* MNDOOR* */
                     tmpl->type = 0x59;
                     tmpl->update = MnemDoor_Update;
                     tmpl->draw = (void *)Obj_DrawModelF;
-                    tmpl->vars.raw.unk_30 = 0;
+                    tmpl->vars.mojo.p[1] = 0;
                     sfx = SoundEmitter_Create(0x1D, 2, 5000);
                     tmpl->sound = sfx;
                     sfx->vars.raw.unk_90 = 0;
@@ -415,8 +415,8 @@ void Mojo_SetProperty(Object *tmpl, MojoChunk *chunk) {
                     tmpl->type = 0x5A;
                     tmpl->update = MnemWater_Update;
                     tmpl->draw = (void *)Obj_DrawModelF;
-                    tmpl->vars.raw.unk_30 = 0;
-                    tmpl->vars.raw.unk_34 = 0;
+                    tmpl->vars.mojo.p[1] = 0;
+                    tmpl->vars.mojo.p[2] = 0;
                     break;
                 case 0x45:
                     tmpl->type = 0x3C;
@@ -452,15 +452,15 @@ void Mojo_SetProperty(Object *tmpl, MojoChunk *chunk) {
             break;
         case 11:
             if (value != 0) {
-                tmpl->vars.raw.unk_2C = value;
+                tmpl->vars.mojo.p[0] = value;
             }
             break;
         case 12:
             if (value != 0) {
-                tmpl->vars.raw.unk_30 = value;
+                tmpl->vars.mojo.p[1] = value;
             }
             if (tmpl->type == 0x20) {
-                switch (tmpl->vars.raw.unk_30) {
+                switch (tmpl->vars.throwable.kind) {
                     case 1:
                         tmpl->radius = 200.0f;
                         tmpl->height = 300.0f;
@@ -492,126 +492,126 @@ void Mojo_SetProperty(Object *tmpl, MojoChunk *chunk) {
             break;
         case 13:
             if (value != 0) {
-                tmpl->vars.raw.unk_34 = value;
+                tmpl->vars.mojo.p[2] = value;
             }
             break;
         case 14:
             if (value != 0) {
-                tmpl->vars.raw.unk_38 = value;
+                tmpl->vars.mojo.p[3] = value;
             }
             break;
         case 15:
             if (value != 0) {
-                tmpl->vars.raw.unk_3C = value;
+                tmpl->vars.mojo.p[4] = value;
             }
             break;
         case 16:
             if (value != 0) {
-                tmpl->vars.raw.unk_40 = value;
+                tmpl->vars.mojo.p[5] = value;
             }
             break;
         case 17:
             if (value != 0) {
-                tmpl->vars.raw.unk_44 = value;
+                tmpl->vars.mojo.p[6] = value;
             }
             break;
         case 18:
             if (value != 0) {
-                tmpl->vars.raw.unk_48 = value;
+                tmpl->vars.mojo.p[7] = value;
             }
             break;
         case 19:
             if (value != 0) {
-                tmpl->vars.raw.unk_4C.w = value;
+                tmpl->vars.mojo.p[8] = value;
             }
             break;
         case 20:
             if (value != 0) {
-                tmpl->vars.raw.unk_50 = value;
+                tmpl->vars.mojo.p[9] = value;
             }
             break;
         case 21:
             if (value != 0) {
-                tmpl->vars.raw.unk_54 = value;
+                tmpl->vars.mojo.p[10] = value;
             }
             break;
         case 6:
             switch (value) {
                 case 0:
-                    tmpl->vars.raw.unk_84 = 0x53;
-                    tmpl->vars.raw.unk_94 = 5;
+                    tmpl->vars.mojo.dropItem = 0x53;
+                    tmpl->vars.mojo.dropAmount = 5;
                     break;
                 case 1:
-                    tmpl->vars.raw.unk_84 = 0x54;
+                    tmpl->vars.mojo.dropItem = 0x54;
                     break;
                 case 2:
-                    tmpl->vars.raw.unk_84 = 0x57;
+                    tmpl->vars.mojo.dropItem = 0x57;
                     break;
                 case 3:
-                    tmpl->vars.raw.unk_84 = 0x55;
+                    tmpl->vars.mojo.dropItem = 0x55;
                     break;
                 case 4:
-                    tmpl->vars.raw.unk_84 = 0x56;
+                    tmpl->vars.mojo.dropItem = 0x56;
                     break;
                 case 15:
-                    tmpl->vars.raw.unk_84 = 0x59;
+                    tmpl->vars.mojo.dropItem = 0x59;
                     break;
                 case 16:
-                    tmpl->vars.raw.unk_84 = 0x5A;
+                    tmpl->vars.mojo.dropItem = 0x5A;
                     break;
                 case 17:
-                    tmpl->vars.raw.unk_84 = 0x5B;
+                    tmpl->vars.mojo.dropItem = 0x5B;
                     break;
                 case 18:
-                    tmpl->vars.raw.unk_84 = 0x5C;
+                    tmpl->vars.mojo.dropItem = 0x5C;
                     break;
                 case 5:
-                    tmpl->vars.raw.unk_84 = 0x58;
-                    tmpl->vars.raw.unk_94 = 0x12;
+                    tmpl->vars.mojo.dropItem = 0x58;
+                    tmpl->vars.mojo.dropAmount = 0x12;
                     break;
                 case 6:
-                    tmpl->vars.raw.unk_84 = 0x58;
-                    tmpl->vars.raw.unk_94 = 0x13;
+                    tmpl->vars.mojo.dropItem = 0x58;
+                    tmpl->vars.mojo.dropAmount = 0x13;
                     break;
                 case 7:
-                    tmpl->vars.raw.unk_84 = 0x58;
-                    tmpl->vars.raw.unk_94 = 0x14;
+                    tmpl->vars.mojo.dropItem = 0x58;
+                    tmpl->vars.mojo.dropAmount = 0x14;
                     break;
                 case 8:
-                    tmpl->vars.raw.unk_84 = 0x58;
-                    tmpl->vars.raw.unk_94 = 0x15;
+                    tmpl->vars.mojo.dropItem = 0x58;
+                    tmpl->vars.mojo.dropAmount = 0x15;
                     break;
                 case 9:
-                    tmpl->vars.raw.unk_84 = 0x58;
-                    tmpl->vars.raw.unk_94 = 0x16;
+                    tmpl->vars.mojo.dropItem = 0x58;
+                    tmpl->vars.mojo.dropAmount = 0x16;
                     break;
                 case 10:
-                    tmpl->vars.raw.unk_84 = 0x58;
-                    tmpl->vars.raw.unk_94 = 0x17;
+                    tmpl->vars.mojo.dropItem = 0x58;
+                    tmpl->vars.mojo.dropAmount = 0x17;
                     break;
                 case 11:
-                    tmpl->vars.raw.unk_84 = 0x58;
-                    tmpl->vars.raw.unk_94 = 0x18;
+                    tmpl->vars.mojo.dropItem = 0x58;
+                    tmpl->vars.mojo.dropAmount = 0x18;
                     break;
                 case 12:
-                    tmpl->vars.raw.unk_84 = 0x58;
-                    tmpl->vars.raw.unk_94 = 0x19;
+                    tmpl->vars.mojo.dropItem = 0x58;
+                    tmpl->vars.mojo.dropAmount = 0x19;
                     break;
                 case 13:
-                    tmpl->vars.raw.unk_84 = 0x58;
-                    tmpl->vars.raw.unk_94 = 0x1A;
+                    tmpl->vars.mojo.dropItem = 0x58;
+                    tmpl->vars.mojo.dropAmount = 0x1A;
                     break;
                 case 14:
-                    tmpl->vars.raw.unk_84 = 0x58;
-                    tmpl->vars.raw.unk_94 = 0x1B;
+                    tmpl->vars.mojo.dropItem = 0x58;
+                    tmpl->vars.mojo.dropAmount = 0x1B;
                     break;
                 case 19:
-                    tmpl->vars.raw.unk_84 = 0x53;
-                    tmpl->vars.raw.unk_94 = 10;
+                    tmpl->vars.mojo.dropItem = 0x53;
+                    tmpl->vars.mojo.dropAmount = 10;
                     break;
                 case 20:
-                    tmpl->vars.raw.unk_84 = 0x53;
-                    tmpl->vars.raw.unk_94 = 0x14;
+                    tmpl->vars.mojo.dropItem = 0x53;
+                    tmpl->vars.mojo.dropAmount = 0x14;
                     break;
             }
             break;
@@ -672,7 +672,7 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                 /* start of the scenery objects */
                 Obj_CopyProps(&tmpl, NULL);
                 tmpl.draw = (void *)func_80014044;
-                tmpl.vars.raw.unk_58 = gDefaultDrawRange;
+                tmpl.vars.mojo.cullRange = gDefaultDrawRange;
                 tmpl.renderState = RenderState_Pack(0, 1, 0, 3, gFogEnabled, 0, 1, 0);
                 tmpl.type = 0x48;
                 tmpl.collision = 1;
@@ -698,9 +698,9 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                     obj = Obj_CreateModel(slot);
                     Obj_CopyProps(obj, &tmpl);
                     if (obj->update == Spawner_Update) {
-                        actor_type_load(obj->vars.raw.unk_50);
-                        if (obj->vars.raw.unk_40 != 0) {
-                            obj->health = obj->maxHealth = obj->vars.raw.unk_40;
+                        actor_type_load(obj->vars.spawner.actorType);
+                        if (obj->vars.spawner.health != 0) {
+                            obj->health = obj->maxHealth = obj->vars.spawner.health;
                         }
                         if (!loadedSlot3F) {
                             loadedSlot3F = TRUE;
@@ -715,20 +715,20 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                     }
                 }
                 if ((flags & 9) == 9) {
-                    obj->vars.raw.unk_8C = -998;
+                    obj->vars.prop.floorKind = -998;
                 }
                 if (tmpl.update == (void *)Fire_Create) {
-                    if (tmpl.vars.raw.unk_38 != 0) {
-                        obj = Fire_Create(chunk->u.vec[0], chunk->u.vec[1], chunk->u.vec[2], tmpl.vars.raw.unk_2C,
-                                            tmpl.vars.raw.unk_30, tmpl.vars.raw.unk_34, tmpl.vars.raw.unk_38, tmpl.vars.raw.unk_3C);
+                    if (tmpl.vars.mojo.p[3] != 0) {
+                        obj = Fire_Create(chunk->u.vec[0], chunk->u.vec[1], chunk->u.vec[2], tmpl.vars.mojo.p[0],
+                                            tmpl.vars.mojo.p[1], tmpl.vars.mojo.p[2], tmpl.vars.mojo.p[3], tmpl.vars.mojo.p[4]);
                     } else {
                         obj = NULL;
-                        Fire_Create(chunk->u.vec[0], chunk->u.vec[1], chunk->u.vec[2], tmpl.vars.raw.unk_2C, tmpl.vars.raw.unk_30,
-                                      tmpl.vars.raw.unk_34, tmpl.vars.raw.unk_38, tmpl.vars.raw.unk_3C);
+                        Fire_Create(chunk->u.vec[0], chunk->u.vec[1], chunk->u.vec[2], tmpl.vars.mojo.p[0], tmpl.vars.mojo.p[1],
+                                      tmpl.vars.mojo.p[2], tmpl.vars.mojo.p[3], tmpl.vars.mojo.p[4]);
                     }
                 }
                 if (tmpl.update == MovingTrap_Update) {
-                    obj->vars.raw.unk_80 = -1;
+                    obj->vars.actor.sector = -1;
                     Obj_UpdateSector(obj, obj->worldPos[0], obj->worldPos[2]);
                     sfx = SoundEmitter_Create(0x1D, 2, 2000);
                     obj->sound = sfx;
@@ -741,12 +741,12 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                     func_8001B018(0x67, RES(0x1E0, 0x1E2), 0, 0);
                 }
                 if (flags & 2) {
-                    obj->vars.raw.unk_8C = -999;
+                    obj->vars.prop.floorKind = -999;
                 }
                 if (sMojoStoreNextObject != 0) {
                     sMojoStoreNextObject = 0;
                     if (gCurrentArea == 0xB) {
-                        gMojoObjectSlot = SLOT(D_801517D8) + obj->vars.raw.unk_38;
+                        gMojoObjectSlot = SLOT(D_801517D8) + obj->vars.mojo.p[3];
                     }
                     *gMojoObjectSlot = obj;
                 }
@@ -757,7 +757,7 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                 Obj_CopyProps(&tmpl, NULL);
                 inObjects = TRUE;
                 tmpl.draw = (void *)func_80014044;
-                tmpl.vars.raw.unk_58 = gDefaultDrawRange;
+                tmpl.vars.mojo.cullRange = gDefaultDrawRange;
                 tmpl.renderState = RenderState_Pack(0, 1, 0, 3, gFogEnabled, 0, 1, 0);
                 tmpl.type = 3;
                 tmpl.collision = 1;
@@ -782,23 +782,23 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                     obj->worldPos[0] = chunk->u.vec[0];
                     obj->worldPos[1] = chunk->u.vec[1];
                     obj->worldPos[2] = chunk->u.vec[2];
-                    if (tmpl.vars.raw.unk_50 == 0x63) {
+                    if (tmpl.vars.mojo.p[9] == 0x63) {
                         gOlympusBlockWarp = obj;
-                    } else if (tmpl.vars.raw.unk_50 == 0x62) {
+                    } else if (tmpl.vars.mojo.p[9] == 0x62) {
                         gGosWarp = obj;
-                    } else if (tmpl.vars.raw.unk_50 == 0x61) {
+                    } else if (tmpl.vars.mojo.p[9] == 0x61) {
                         gOlympusPedWarp0 = obj;
-                    } else if (tmpl.vars.raw.unk_50 == 0x60) {
+                    } else if (tmpl.vars.mojo.p[9] == 0x60) {
                         gOlympusPedWarp1 = obj;
-                    } else if (tmpl.vars.raw.unk_50 == 0x5F) {
+                    } else if (tmpl.vars.mojo.p[9] == 0x5F) {
                         gOlympusPedWarp2 = obj;
-                    } else if (tmpl.vars.raw.unk_50 == 0x5E) {
+                    } else if (tmpl.vars.mojo.p[9] == 0x5E) {
                         gOlympusPedWarp3 = obj;
-                    } else if (tmpl.vars.raw.unk_50 == 0x5D) {
+                    } else if (tmpl.vars.mojo.p[9] == 0x5D) {
                         gOlympusKeyWarp = obj;
-                    } else if (tmpl.vars.raw.unk_50 == 0x5C) {
+                    } else if (tmpl.vars.mojo.p[9] == 0x5C) {
                         gOlympusBraxWarp = obj;
-                    } else if (tmpl.vars.raw.unk_34 != 0) {
+                    } else if (tmpl.vars.mojo.p[2] != 0) {
                         func_8007CFC8(obj->worldPos);
                     }
                 } else if (tmpl.type == 0x3C) {
@@ -813,26 +813,26 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                     Obj_CopyProps(obj, &tmpl);
                 }
                 if (tmpl.update == (void *)Fire_Create) {
-                    if (tmpl.vars.raw.unk_38 != 0) {
-                        obj = Fire_Create(chunk->u.vec[0], chunk->u.vec[1], chunk->u.vec[2], tmpl.vars.raw.unk_2C,
-                                            tmpl.vars.raw.unk_30, tmpl.vars.raw.unk_34, tmpl.vars.raw.unk_38, tmpl.vars.raw.unk_3C);
+                    if (tmpl.vars.mojo.p[3] != 0) {
+                        obj = Fire_Create(chunk->u.vec[0], chunk->u.vec[1], chunk->u.vec[2], tmpl.vars.mojo.p[0],
+                                            tmpl.vars.mojo.p[1], tmpl.vars.mojo.p[2], tmpl.vars.mojo.p[3], tmpl.vars.mojo.p[4]);
                     } else {
                         obj = NULL;
-                        Fire_Create(chunk->u.vec[0], chunk->u.vec[1], chunk->u.vec[2], tmpl.vars.raw.unk_2C, tmpl.vars.raw.unk_30,
-                                      tmpl.vars.raw.unk_34, tmpl.vars.raw.unk_38, tmpl.vars.raw.unk_3C);
+                        Fire_Create(chunk->u.vec[0], chunk->u.vec[1], chunk->u.vec[2], tmpl.vars.mojo.p[0], tmpl.vars.mojo.p[1],
+                                      tmpl.vars.mojo.p[2], tmpl.vars.mojo.p[3], tmpl.vars.mojo.p[4]);
                     }
                 }
                 if (tmpl.update == (void *)SoundEmitter_Create) {
-                    obj = SoundEmitter_Create(tmpl.vars.raw.unk_34, tmpl.vars.raw.unk_44, tmpl.vars.raw.unk_38);
+                    obj = SoundEmitter_Create(tmpl.vars.mojo.p[2], tmpl.vars.mojo.p[6], tmpl.vars.mojo.p[3]);
                     obj->worldPos[0] = chunk->u.vec[0];
                     obj->worldPos[1] = chunk->u.vec[1];
                     obj->worldPos[2] = chunk->u.vec[2];
-                    obj->vars.raw.unk_2C = tmpl.vars.raw.unk_2C;
-                    obj->vars.raw.unk_30 = tmpl.vars.raw.unk_30;
-                    obj->vars.raw.unk_34 = tmpl.vars.raw.unk_34;
-                    obj->vars.raw.unk_38 = tmpl.vars.raw.unk_38;
-                    obj->vars.raw.unk_5C = tmpl.vars.raw.unk_3C;
-                    obj->vars.raw.unk_60 = tmpl.vars.raw.unk_40;
+                    obj->vars.raw.unk_2C = tmpl.vars.mojo.p[0];
+                    obj->vars.raw.unk_30 = tmpl.vars.mojo.p[1];
+                    obj->vars.raw.unk_34 = tmpl.vars.mojo.p[2];
+                    obj->vars.raw.unk_38 = tmpl.vars.mojo.p[3];
+                    obj->vars.raw.unk_5C = tmpl.vars.mojo.p[4];
+                    obj->vars.raw.unk_60 = tmpl.vars.mojo.p[5];
                     extra = 0;
                     if (obj->vars.raw.unk_5C != 0 || obj->vars.raw.unk_60 != 0) {
                         r = guRandom();
@@ -840,8 +840,8 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                     }
                     if (obj->vars.raw.unk_30 == 0) {
                         obj->vars.raw.unk_8C = 0;
-                    } else if (tmpl.vars.raw.unk_48 != 0) {
-                        obj->vars.raw.unk_8C = tmpl.vars.raw.unk_48 * 100;
+                    } else if (tmpl.vars.mojo.p[7] != 0) {
+                        obj->vars.raw.unk_8C = tmpl.vars.mojo.p[7] * 100;
                     } else {
                         obj->vars.raw.unk_8C = (obj->vars.raw.unk_30 + extra) * 100;
                     }
@@ -852,7 +852,7 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                     spawnPos[2] = chunk->u.vec[2];
                 }
                 if (tmpl.update == MovingTrap_Update) {
-                    obj->vars.raw.unk_80 = -1;
+                    obj->vars.actor.sector = -1;
                     Obj_UpdateSector(obj, obj->worldPos[0], obj->worldPos[2]);
                     sfx = SoundEmitter_Create(0x1D, 2, 2000);
                     obj->sound = sfx;
@@ -865,17 +865,17 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                     func_8001B018(0x67, RES(0x1E0, 0x1E2), 0, 0);
                 }
                 if (tmpl.type == 0x1E) {
-                    if (obj->vars.raw.unk_6C == 0x5E) {
+                    if (obj->vars.dummy.group == 0x5E) {
                         gDummyRunCount++;
-                    } else if (obj->vars.raw.unk_6C == 0x5F) {
+                    } else if (obj->vars.dummy.group == 0x5F) {
                         gDummyThrowCount++;
                         DazeFx_Spawn(obj);
                     }
                 }
                 if (tmpl.update == Spawner_Update) {
-                    actor_type_load(obj->vars.raw.unk_50);
-                    if (obj->vars.raw.unk_40 != 0) {
-                        obj->health = obj->maxHealth = obj->vars.raw.unk_40;
+                    actor_type_load(obj->vars.spawner.actorType);
+                    if (obj->vars.spawner.health != 0) {
+                        obj->health = obj->maxHealth = obj->vars.spawner.health;
                     }
                     if (!loadedSlot3F) {
                         loadedSlot3F = TRUE;
@@ -888,8 +888,8 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                         Resource_LoadSka(15, RES(0x811, 0x7F1), 0);
                     }
                 } else if (tmpl.type == 0x40) {
-                    obj->health = obj->maxHealth = obj->vars.raw.unk_40;
-                    if (obj->vars.raw.unk_44 == 1) {
+                    obj->health = obj->maxHealth = obj->vars.breakable.health;
+                    if (obj->vars.breakable.debrisKind == 1) {
                         if (!loadedSlot3C) {
                             loadedSlot3C = TRUE;
                             func_8003F874(0);
@@ -897,7 +897,7 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                             func_8003F874(1);
                             Resource_LoadSka(9, RES(0x6EB, 0x6CC), 0);
                         }
-                    } else if (obj->vars.raw.unk_44 == 2 && !loadedSlot3D) {
+                    } else if (obj->vars.breakable.debrisKind == 2 && !loadedSlot3D) {
                         loadedSlot3D = TRUE;
                         func_8003F874(0);
                         Resource_LoadModel(0x3D, RES(0x6EC, 0x6CD));
@@ -915,19 +915,19 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                     gGenObjCameras[gGenObjCameraCount++] = obj;
                 }
                 if (flags & 2) {
-                    obj->vars.raw.unk_8C = -999;
+                    obj->vars.prop.floorKind = -999;
                 }
                 flags = 0;
                 if (sMojoStoreNextObject != 0) {
                     /* named objects of the story scripts, by area and parameter 1 */
                     switch (gCurrentArea) {
                         case 5:
-                            if (obj->vars.raw.unk_30 == 1) {
+                            if (obj->vars.mojo.p[1] == 1) {
                                 gMojoObjectSlot = SLOT(D_80151E58);
                             }
                             break;
                         case 2:
-                            switch (obj->vars.raw.unk_30) {
+                            switch (obj->vars.mojo.p[1]) {
                                 case 0: gMojoObjectSlot = SLOT(gTraycusGate0); break;
                                 case 1: gMojoObjectSlot = SLOT(gTraycusGate1); break;
                                 case 2: gMojoObjectSlot = SLOT(gTraycusGate2); break;
@@ -936,13 +936,13 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                             }
                             break;
                         case 0x1A:
-                            switch (obj->vars.raw.unk_30) {
+                            switch (obj->vars.mojo.p[1]) {
                                 case 5: gMojoObjectSlot = SLOT(gMill1); break;
                                 case 6: gMojoObjectSlot = SLOT(gMill2); break;
                             }
                             break;
                         case 1:
-                            switch (obj->vars.raw.unk_30) {
+                            switch (obj->vars.mojo.p[1]) {
                                 case 0: gMojoObjectSlot = SLOT(gForestKeyhole); break;
                                 case 1: gMojoObjectSlot = SLOT(gForestDoor1L); break;
                                 case 2: gMojoObjectSlot = SLOT(gForestDoor1R); break;
@@ -956,7 +956,7 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                             }
                             break;
                         case 0x17:
-                            switch (obj->vars.raw.unk_30) {
+                            switch (obj->vars.mojo.p[1]) {
                                 case 0: gMojoObjectSlot = SLOT(gAstrGong0); break;
                                 case 1: gMojoObjectSlot = SLOT(gAstrGong1); break;
                                 case 2: gMojoObjectSlot = SLOT(gAstrGong2); break;
@@ -965,7 +965,7 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                             }
                             break;
                         case 0x36:
-                            switch (obj->vars.raw.unk_30) {
+                            switch (obj->vars.mojo.p[1]) {
                                 case 0: gMojoObjectSlot = SLOT(gGrypStatue0); break;
                                 case 1: gMojoObjectSlot = SLOT(gGrypStatue1); break;
                                 case 2: gMojoObjectSlot = SLOT(gGrypStatue2); break;
@@ -984,7 +984,7 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                             }
                             break;
                         case 0x12:
-                            switch (obj->vars.raw.unk_30) {
+                            switch (obj->vars.mojo.p[1]) {
                                 case 1: gMojoObjectSlot = SLOT(gOlympusBlock1); break;
                                 case 2: gMojoObjectSlot = SLOT(gOlympusBlock2); break;
                                 case 3: gMojoObjectSlot = SLOT(gOlympusBlock3); break;
@@ -1000,7 +1000,7 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                             }
                             break;
                         case 0x32:
-                            switch (obj->vars.raw.unk_30) {
+                            switch (obj->vars.mojo.p[1]) {
                                 case 0: gMojoObjectSlot = SLOT(gGosPedestal0); break;
                                 case 1: gMojoObjectSlot = SLOT(gGosPedestal1); break;
                                 case 2: gMojoObjectSlot = SLOT(gGosPedestal2); break;
@@ -1013,7 +1013,7 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                             gMojoObjectSlot = SLOT(gAresLairObjects) + slotIndex++;
                             break;
                         case 0xB:
-                            gMojoObjectSlot = SLOT(D_801517D8) + obj->vars.raw.unk_38;
+                            gMojoObjectSlot = SLOT(D_801517D8) + obj->vars.mojo.p[3];
                             break;
                     }
                     *gMojoObjectSlot = obj;
@@ -1034,9 +1034,9 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                     spawnRot[0] = chunk->u.vec[0] * -0xFFFF / 360;
                     spawnRot[1] = chunk->u.vec[1] * -0xFFFF / 360;
                     spawnRot[2] = chunk->u.vec[2] * 0xFFFF / 360;
-                    ParticleGen_Create(tmpl.vars.raw.unk_5C, spawnPos, spawnRot, tmpl.vars.raw.unk_2C, tmpl.vars.raw.unk_30,
-                                  tmpl.vars.raw.unk_34, (Object *)tmpl.vars.raw.unk_38, (Object *)tmpl.vars.raw.unk_3C, tmpl.vars.raw.unk_40,
-                                  tmpl.vars.raw.unk_44, tmpl.vars.raw.unk_48, (void *)tmpl.vars.raw.unk_4C.w, tmpl.vars.raw.unk_50);
+                    ParticleGen_Create(tmpl.vars.mojo.particleKind, spawnPos, spawnRot, tmpl.vars.mojo.p[0], tmpl.vars.mojo.p[1],
+                                  tmpl.vars.mojo.p[2], (Object *)tmpl.vars.mojo.p[3], (Object *)tmpl.vars.mojo.p[4], tmpl.vars.mojo.p[5],
+                                  tmpl.vars.mojo.p[6], tmpl.vars.mojo.p[7], (void *)tmpl.vars.mojo.p[8], tmpl.vars.mojo.p[9]);
                 } else if (obj != NULL) {
                     obj->rotX = chunk->u.vec[0] * -0xFFFF / 360;
                     obj->rotY = chunk->u.vec[1] * -0xFFFF / 360;
@@ -1130,11 +1130,11 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                 actor = actor_spawn(actorType, chunk->u.vec[0], chunk->u.vec[1], chunk->u.vec[2]);
                 if (actor != NULL) {
                     Actor_SetParams(actor, &tmpl, actorType);
-                    actor->vars.raw.unk_80 = -1;
+                    actor->vars.actor.sector = -1;
                     Obj_UpdateSector(actor, chunk->u.vec[0], chunk->u.vec[2]);
                     D_800BDD58 = 0;
                     obj = actor;
-                    if (gCurrentArea == 0xC && actor->vars.raw.unk_48 == 1) {
+                    if (gCurrentArea == 0xC && actor->vars.actor.variant == 1) {
                         actor->shadowSize = 0.0f;
                     } else {
                         gShadowObjects[gShadowCount++] = actor;
@@ -1862,71 +1862,71 @@ void Actor_SetParams(Object *obj, Object *tmpl, s32 type) {
             break;
         case 0x25:
         case 0x26:
-            *(MojoParams *)&obj->vars.raw.unk_2C = *(MojoParams *)&tmpl->vars.raw.unk_2C;
+            *(MojoParams *)obj->vars.mojo.p = *(MojoParams *)tmpl->vars.mojo.p;
             return;
         default:
             p2C = 100, health = 100, p34 = 0, p38 = 100, p40 = 1, p44 = 0, p54 = 300;
             break;
     }
     if (tmpl != NULL) {
-        if (tmpl->vars.raw.unk_2C > 0) {
-            obj->vars.raw.unk_2C = tmpl->vars.raw.unk_2C;
+        if (tmpl->vars.mojo.p[0] > 0) {
+            obj->vars.actor.weight = tmpl->vars.mojo.p[0];
         } else {
-            obj->vars.raw.unk_2C = p2C;
+            obj->vars.actor.weight = p2C;
         }
-        if (tmpl->vars.raw.unk_30 > 0) {
-            obj->health = tmpl->vars.raw.unk_30;
-            obj->maxHealth = tmpl->vars.raw.unk_30;
+        if (tmpl->vars.mojo.p[1] > 0) {
+            obj->health = tmpl->vars.mojo.p[1];
+            obj->maxHealth = tmpl->vars.mojo.p[1];
         } else {
             obj->health = health;
             obj->maxHealth = health;
         }
-        obj->vars.raw.unk_34 = tmpl->vars.raw.unk_34;
-        if (tmpl->vars.raw.unk_38 > 0) {
-            obj->vars.raw.unk_38 = tmpl->vars.raw.unk_38;
+        obj->vars.actor.spawnGroup = tmpl->vars.mojo.p[2];
+        if (tmpl->vars.mojo.p[3] > 0) {
+            obj->vars.actor.knockdownDamage = tmpl->vars.mojo.p[3];
         } else {
-            obj->vars.raw.unk_38 = p38;
+            obj->vars.actor.knockdownDamage = p38;
         }
-        if ((s32)tmpl->vars.raw.unk_40 > 0) {
-            obj->vars.raw.unk_40 = tmpl->vars.raw.unk_40;
+        if (tmpl->vars.mojo.p[5] > 0) {
+            obj->vars.actor.wanderRadius = tmpl->vars.mojo.p[5];
         } else {
-            obj->vars.raw.unk_40 = p40;
+            obj->vars.actor.wanderRadius = p40;
         }
-        if (tmpl->vars.raw.unk_44 > 0) {
-            obj->vars.raw.unk_44 = tmpl->vars.raw.unk_44;
+        if (tmpl->vars.mojo.p[6] > 0) {
+            obj->vars.actor.speed = tmpl->vars.mojo.p[6];
         } else {
-            obj->vars.raw.unk_44 = p44;
+            obj->vars.actor.speed = p44;
         }
         if (type == 0x13 || type == 0x2B || type == 0x34 || type == 0x2C || type == 0x2D ||
             type == 0x33 || type == 0x1C || type == 0x1D || type == 0x1E || type == 0x2A) {
-            obj->vars.raw.unk_48 = tmpl->vars.raw.unk_48;
+            obj->vars.actor.variant = tmpl->vars.mojo.p[7];
         }
-        if (tmpl->vars.raw.unk_54 > 0) {
-            obj->vars.raw.unk_54 = tmpl->vars.raw.unk_54;
+        if (tmpl->vars.mojo.p[10] > 0) {
+            obj->vars.actor.range = tmpl->vars.mojo.p[10];
         } else {
-            obj->vars.raw.unk_54 = p54;
+            obj->vars.actor.range = p54;
         }
-        v = tmpl->vars.raw.unk_84;
+        v = tmpl->vars.mojo.dropItem;
         if (v <= 0) {
             v = -1;
         }
-        obj->vars.raw.unk_84 = v;
-        if (tmpl->vars.raw.unk_94 > 0) {
-            obj->vars.raw.unk_94 = tmpl->vars.raw.unk_94;
+        obj->vars.actor.dropItem = v;
+        if (tmpl->vars.mojo.dropAmount > 0) {
+            obj->vars.actor.dropAmount = tmpl->vars.mojo.dropAmount;
         } else {
-            obj->vars.raw.unk_94 = 0;
+            obj->vars.actor.dropAmount = 0;
         }
         obj->unk_C8 = tmpl->unk_C8;
     } else {
-        obj->vars.raw.unk_34 = p34;
-        obj->vars.raw.unk_2C = p2C;
+        obj->vars.actor.spawnGroup = p34;
+        obj->vars.actor.weight = p2C;
         obj->health = health;
         obj->maxHealth = health;
-        obj->vars.raw.unk_38 = p38;
-        obj->vars.raw.unk_40 = p40;
-        obj->vars.raw.unk_44 = p44;
-        obj->vars.raw.unk_54 = p54;
-        obj->vars.raw.unk_84 = -1;
+        obj->vars.actor.knockdownDamage = p38;
+        obj->vars.actor.wanderRadius = p40;
+        obj->vars.actor.speed = p44;
+        obj->vars.actor.range = p54;
+        obj->vars.actor.dropItem = -1;
         obj->unk_C8 = 0;
     }
 }
