@@ -75,6 +75,9 @@ root, untracked.
   `tools/tu_split.py` / `tools/tu_owner.py` / `tools/sect_split.py` (TU boundary evidence,
   per-function review sheets, applying cuts, data owners, per-TU `.rodata`/`.data` pieces), `tools/string_xref.py` (string → function), `tools/src_check.py` (library
   source + patch vs ROM), `tools/bss_lib.py` (library `.bss` names, owners and scope from the objects), `tools/rsc.py index|extract|diff|types` (resource archive; entry types in `docs/resources.md`).
+- Field renames: `tools/field_rename.py MAP.tsv` (`Struct old new why` lines; renames the member in
+  `atlas/include` and fixes only the accesses the compiler reports, all versions, with and without
+  `NON_MATCHING`). Comments that mention the old name are not updated.
 - Asset extraction: `tools/assets/extract.py [-v ver|all] [images|audio|all]` (ROM assets →
   `assets/extract/<ver>/`: original bytes plus PNG / AIFC + WAV where a standard format exists;
   `docs/assets.md`).

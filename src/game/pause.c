@@ -8,11 +8,11 @@
 #include "src/game/resource.h"
 #include "src/game/rsc.h"
 #include "src/game/rumble.h"
-#include "src/game/tu_0A450.h"
-#include "src/game/tu_13540.h"
-#include "src/game/tu_1C7E0.h"
+#include "src/game/game.h"
+#include "src/game/objdraw.h"
+#include "src/game/mathutil.h"
 #include "src/game/draw2d.h"
-#include "src/game/tu_26510.h"
+#include "src/game/motion.h"
 #include "src/game/iolaus.h"
 #include "src/game/hercules.h"
 #include "src/game/serena.h"
@@ -93,51 +93,50 @@ extern s32 D_80152564;            /* draw black behind the pause screen (set whe
 extern s32 D_80152568;            /* fade step of the pause screen */
 extern s32 gInventoryPage[INV_SLOTS]; /* item in each inventory slot, -1 = empty */
 
-extern s32 D_800BDA30;
 extern s32 gLanguage; /* language */
 
-extern Unk_800B7810 gPauseMenu; /* PAUSED */
-extern Unk_800B7810 gLevelSelect1; /* LEVEL SELECT 1 */
-extern Unk_800B7810 gLevelSelect2; /* LEVEL SELECT 2 */
-extern Unk_800B7810 gLevelSelect3; /* LEVEL SELECT 3 */
+extern PauseMenu gPauseMenu; /* PAUSED */
+extern PauseMenu gLevelSelect1; /* LEVEL SELECT 1 */
+extern PauseMenu gLevelSelect2; /* LEVEL SELECT 2 */
+extern PauseMenu gLevelSelect3; /* LEVEL SELECT 3 */
 
-/* Per-frame function (unk_170) of the pause object: opens the pause screens on START and handles
+/* Per-frame function (update) of the pause object: opens the pause screens on START and handles
  * their input. */
 void Pause_Update(Object *obj) {
-    Unk_800B7810 *menu;
+    PauseMenu *menu;
     s32 ok;
     s32 moved;
 
     switch (gPauseScreen) {
         case PAUSE_NONE:
 #if defined(VERSION_P2000)
-            if (D_800BDE10 == 0 && D_800BDDD0 == 0 && D_800BCCD0 == 0 &&
-                (((gContPressed[0] & L_TRIG) && D_800BCC58 == 0x2C) ||
-                 ((gContPressed[0] & START_BUTTON) && D_800BCC58 != 0x2C))) {
+            if (gGameOver == 0 && gDemoPlaying == 0 && gDialogActive == 0 &&
+                (((gContPressed[0] & L_TRIG) && gCurrentArea == 0x2C) ||
+                 ((gContPressed[0] & START_BUTTON) && gCurrentArea != 0x2C))) {
 #else
-            if (D_800BDE10 == 0 && D_800BDDD0 == 0 && D_800BCCD0 == 0 && (gContPressed[0] & START_BUTTON) &&
-                D_800BCC58 != 0x2C) {
+            if (gGameOver == 0 && gDemoPlaying == 0 && gDialogActive == 0 && (gContPressed[0] & START_BUTTON) &&
+                gCurrentArea != 0x2C) {
 #endif
                 ok = TRUE;
 #if defined(VERSION_P2000)
                 /* area 0x2C: opened with L, whatever the player is doing */
-                if (D_800BCC58 != 0x2C)
+                if (gCurrentArea != 0x2C)
 #endif
-                switch (D_800BD2D0->unk_10) {
+                switch (gPlayer->vid) {
                     case 1:
                     case 2:
-                        if (D_800BD2D0->unk_170 != Hercules_Update) {
+                        if (gPlayer->update != Hercules_Update) {
                             ok = FALSE;
                         }
                         break;
                     case 3:
                     case 4:
-                        if (D_800BD2D0->unk_170 != Iolaus_Update) {
+                        if (gPlayer->update != Iolaus_Update) {
                             ok = FALSE;
                         }
                         break;
                     case 5:
-                        if (D_800BD2D0->unk_170 != Serena_Update) {
+                        if (gPlayer->update != Serena_Update) {
                             ok = FALSE;
                         }
                         break;
@@ -149,7 +148,7 @@ void Pause_Update(Object *obj) {
                     gPauseScreen = 1;
                     obj->unk_84 = (s32)&gPauseMenu;
                     obj->unk_48 = 0;
-                    obj->update = PauseMenu_Draw;
+                    obj->draw = PauseMenu_Draw;
 #else
                     Rumble_StopNow(0);
                     obj->unk_48 = 0;
@@ -179,7 +178,7 @@ void Pause_Update(Object *obj) {
                 obj->unk_7C = NEXT_STATS;
                 D_80152568 = 0x20;
             } else if (Obj_TickTimer(obj)) {
-                obj->unk_20 = 0;
+                obj->timer = 0;
                 if ((gContPressed[0] & L_CBUTTONS) || gContStickX[0] < -30 || (gContPressed[0] & L_JPAD)) {
                     moved = TRUE;
                     if (--obj->unk_78 < 0) {
@@ -195,7 +194,7 @@ void Pause_Update(Object *obj) {
                     if (moved) {
                         Audio_PlaySfxAt(SFX_MOVE, 0, 0.0f, NULL, 0);
                     }
-                    obj->unk_20 = 18;
+                    obj->timer = 18;
                 } else if ((gContPressed[0] & R_CBUTTONS) || gContStickX[0] > 30 || (gContPressed[0] & R_JPAD)) {
                     moved = TRUE;
                     if (++obj->unk_78 >= INV_SLOTS) {
@@ -211,7 +210,7 @@ void Pause_Update(Object *obj) {
                     if (moved) {
                         Audio_PlaySfxAt(SFX_MOVE, 0, 0.0f, NULL, 0);
                     }
-                    obj->unk_20 = 18;
+                    obj->timer = 18;
                 } else if ((gContPressed[0] & U_CBUTTONS) || gContStickY[0] > 30 || (gContPressed[0] & U_JPAD)) {
                     moved = TRUE;
                     obj->unk_78 -= 4;
@@ -227,7 +226,7 @@ void Pause_Update(Object *obj) {
                     if (moved) {
                         Audio_PlaySfxAt(SFX_MOVE, 0, 0.0f, NULL, 0);
                     }
-                    obj->unk_20 = 18;
+                    obj->timer = 18;
                 } else if ((gContPressed[0] & D_CBUTTONS) || gContStickY[0] < -30 || (gContPressed[0] & D_JPAD)) {
                     obj->unk_78 += 4;
                     moved = TRUE;
@@ -243,11 +242,11 @@ void Pause_Update(Object *obj) {
                     if (moved) {
                         Audio_PlaySfxAt(SFX_MOVE, 0, 0.0f, NULL, 0);
                     }
-                    obj->unk_20 = 18;
+                    obj->timer = 18;
                 } else if (gContPressed[0] & A_BUTTON) {
                     if (gInventoryPage[obj->unk_78] != -1) {
                         gIconTable[SLOT_HUD_ITEM] = 0;
-                        gDialogVars.unk_C8 = gInventoryPage[obj->unk_78];
+                        gDialogVars.currentItem = gInventoryPage[obj->unk_78];
                         Audio_PlaySfxAt(SFX_SELECT, 0, 0.0f, NULL, 0);
                     } else {
                         Audio_PlaySfxAt(SFX_REFUSE, 0, 0.0f, NULL, 0);
@@ -296,22 +295,22 @@ void Pause_Update(Object *obj) {
         case 3:
         case 4:
         default:
-            menu = (Unk_800B7810 *)obj->unk_84;
+            menu = (PauseMenu *)obj->unk_84;
             if (gContPressed[0] & START_BUTTON) {
                 obj->priority = -1;
-                obj->update = Obj_NoOp;
+                obj->draw = Obj_NoOp;
                 gPauseScreen = PAUSE_NONE;
                 D_80152568 = 0x100;
             } else if (gContPressed[0] & A_BUTTON) {
                 Audio_PlaySfxAt(SFX_PAUSE, 0, 0.0f, NULL, 0);
                 menu->items[obj->unk_48].func(obj);
             } else if (Obj_TickTimer(obj)) {
-                obj->unk_20 = 0;
+                obj->timer = 0;
                 if ((gContPressed[0] & D_CBUTTONS) || gContStickY[0] < -30 || (gContPressed[0] & D_JPAD)) {
-                    obj->unk_20 = 18;
+                    obj->timer = 18;
                     obj->unk_48++;
                 } else if ((gContPressed[0] & U_CBUTTONS) || gContStickY[0] > 30 || (gContPressed[0] & U_JPAD)) {
-                    obj->unk_20 = 18;
+                    obj->timer = 18;
                     obj->unk_48--;
                 }
             }
@@ -325,16 +324,16 @@ void Pause_Update(Object *obj) {
     }
 }
 
-/* Leaves the pause screens: reloads the common resources, allocates D_801525A4 again and restores
+/* Leaves the pause screens: reloads the common resources, allocates gPauseHeapReserve again and restores
  * the field of view. */
 void Pause_Close(Object *obj) {
-    func_8000CAC8();
+    Hud_LoadPictures();
 #if defined(VERSION_PAL)
-    D_801525A4 = malloc(0x208B0);
+    gPauseHeapReserve = malloc(0x208B0);
 #else
-    D_801525A4 = malloc(0x1D9C0);
+    gPauseHeapReserve = malloc(0x1D9C0);
 #endif
-    obj->update = Obj_NoOp;
+    obj->draw = Obj_NoOp;
     gPauseScreen = PAUSE_NONE;
     obj->priority = -1;
     gCameraFov = gPauseSavedFov;
@@ -351,7 +350,7 @@ void Pause_OpenMap(Object *obj) {
 
     Resource_FreeTag(3);
     DelayLoop();
-    free(D_801525A4);
+    free(gPauseHeapReserve);
     gPauseSavedFov = gCameraFov;
     gCameraFov = 45.0f;
     SetAllocTag(3);
@@ -397,7 +396,7 @@ void Pause_OpenMap(Object *obj) {
         Tlut_SetAlphaAll(rsc_get_data(gIconTable[SLOT_TITLE + 1]));
     }
 #endif
-    switch (D_800BD2D0->unk_10) {
+    switch (gPlayer->vid) {
         case 1:
         case 2:
             gIconTable[SLOT_MAP_MARKER] = Resource_Load(RES(0x49C, 0x47E));
@@ -413,10 +412,10 @@ void Pause_OpenMap(Object *obj) {
     SetAllocTag(1);
     gPauseScreen = PAUSE_MAP;
     obj->priority = 13;
-    obj->update = Pause_DrawMap;
+    obj->draw = Pause_DrawMap;
     obj->unk_78 = -1;
     obj->unk_7C = 1;
-    obj->unk_18 = 0;
+    obj->alpha = 0;
 }
 
 /* Fills gInventoryPage with the owned items of inventory page unk_94 (rows of 4). */
@@ -433,7 +432,7 @@ void Inventory_FillPage(Object *obj) {
     owned = 0;
     slot = 0;
     for (i = 0; i < ITEM_COUNT; i++) {
-        if (gItems[i][3] != 0 && gItems[i][0] > 0) {
+        if (gItems[i].inInventory != 0 && gItems[i].count > 0) {
             owned++;
             if (obj->unk_94 * 4 < owned) {
                 gInventoryPage[slot] = i;
@@ -459,7 +458,7 @@ void Pause_OpenInventory(Object *obj) {
 
     Resource_FreeTag(3);
     DelayLoop();
-    free(D_801525A4);
+    free(gPauseHeapReserve);
     gPauseSavedFov = gCameraFov;
     gCameraFov = 45.0f;
     SetAllocTag(3);
@@ -504,11 +503,11 @@ void Pause_OpenInventory(Object *obj) {
 #endif
     obj->unk_90 = 0;
     for (item = 0; item < ITEM_COUNT; item++) {
-        if (gItems[item][3] != 0) {
-            if (gItems[item][0] > 0) {
+        if (gItems[item].inInventory != 0) {
+            if (gItems[item].count > 0) {
                 obj->unk_90++;
             }
-            Item_LoadIcon(gItems[item][5], item);
+            Item_LoadIcon(gItems[item].icon, item);
         }
     }
     gIconTable[SLOT_ARROW_UP] = Resource_Load(RES(0x19E, 0x1A0));
@@ -518,10 +517,10 @@ void Pause_OpenInventory(Object *obj) {
     SetAllocTag(1);
     gPauseScreen = PAUSE_INVENTORY;
     obj->priority = 13;
-    obj->update = Pause_DrawInventory;
+    obj->draw = Pause_DrawInventory;
     obj->unk_78 = 0;
     obj->unk_7C = 1;
-    obj->unk_18 = 0;
+    obj->alpha = 0;
     obj->unk_94 = 0;
     Inventory_FillPage(obj);
 }
@@ -535,7 +534,7 @@ void Pause_OpenStats(Object *obj) {
 
     Resource_FreeTag(3);
     DelayLoop();
-    free(D_801525A4);
+    free(gPauseHeapReserve);
     gPauseSavedFov = gCameraFov;
     gCameraFov = 45.0f;
     SetAllocTag(3);
@@ -578,7 +577,7 @@ void Pause_OpenStats(Object *obj) {
         Tlut_SetAlphaAll(rsc_get_data(gIconTable[SLOT_TITLE + 1]));
     }
 #endif
-    /* Icons (slots gItems[i][5]) of the medallions (items 12-17), rings (36-41) and hearts (9-11, 55) */
+    /* Icons (slots gItems[i].icon) of the medallions (items 12-17), rings (36-41) and hearts (9-11, 55) */
     gIconTable[45] = Resource_Load(RES(0x5F8, 0x5D9));
     gIconTable[46] = Resource_Load(RES(0x5F7, 0x5D8));
     Tlut_ClearAlphaAt(rsc_get_data(gIconTable[46]), 0);
@@ -628,7 +627,7 @@ void Pause_OpenStats(Object *obj) {
     gIconTable[SLOT_ICON_ITEM55 + 1] = Resource_Load(RES(0x547, 0x528));
     Tlut_SetAlphaAll(rsc_get_data(gIconTable[SLOT_ICON_ITEM55 + 1]));
     gIconTable[0] = Resource_Load(RES(0x496, 0x478));
-    switch (D_800BD2D0->unk_10) {
+    switch (gPlayer->vid) {
         case 1:
         case 2:
             gIconTable[SLOT_PORTRAIT] = Resource_Load(RES(0x499, 0x47B));
@@ -648,15 +647,15 @@ void Pause_OpenStats(Object *obj) {
     SetAllocTag(1);
     gPauseScreen = PAUSE_STATS;
     obj->priority = 13;
-    obj->update = Pause_DrawStats;
+    obj->draw = Pause_DrawStats;
     obj->unk_78 = -1;
     obj->unk_7C = 1;
-    obj->unk_18 = 0;
+    obj->alpha = 0;
 }
 
 /* Debug menu entry: goes to the area of the selected level-select entry. */
 void LevelSelect_Go(Object *obj) {
-    s32 area = ((Unk_800B7810 *)obj->unk_84)->items[obj->unk_48].arg;
+    s32 area = ((PauseMenu *)obj->unk_84)->items[obj->unk_48].arg;
 
     D_800BDA30 = 1;
     Area_SelectPlayerType(area, -1);
@@ -664,7 +663,7 @@ void LevelSelect_Go(Object *obj) {
     obj->priority = -1;
     D_800BDA30 = 0;
     gPauseScreen = PAUSE_NONE;
-    obj->update = Obj_NoOp;
+    obj->draw = Obj_NoOp;
 }
 
 /* Debug menu entry "Level Select 1" */
@@ -673,7 +672,7 @@ void Pause_LevelSelect1(Object *obj) {
     gPauseScreen = 2;
     obj->unk_84 = (s32)&gLevelSelect1;
     obj->unk_48 = 0;
-    obj->update = PauseMenu_Draw;
+    obj->draw = PauseMenu_Draw;
 }
 
 /* Debug menu entry "Level Select 2" */
@@ -682,7 +681,7 @@ void Pause_LevelSelect2(Object *obj) {
     gPauseScreen = 3;
     obj->unk_84 = (s32)&gLevelSelect2;
     obj->unk_48 = 0;
-    obj->update = PauseMenu_Draw;
+    obj->draw = PauseMenu_Draw;
 }
 
 /* Debug menu entry "Level Select 3" */
@@ -691,12 +690,12 @@ void Pause_LevelSelect3(Object *obj) {
     gPauseScreen = 4;
     obj->unk_84 = (s32)&gLevelSelect3;
     obj->unk_48 = 0;
-    obj->update = PauseMenu_Draw;
+    obj->draw = PauseMenu_Draw;
 }
 
 /* Draws the debug menu obj->unk_84 with entry unk_48 highlighted. */
 void PauseMenu_Draw(Object *obj) {
-    Unk_800B7810 *menu = (Unk_800B7810 *)obj->unk_84;
+    PauseMenu *menu = (PauseMenu *)obj->unk_84;
     s32 i;
 
     Text_SetFont(0);
@@ -721,16 +720,16 @@ void PauseMenu_Draw(Object *obj) {
 }
 
 /* Frees the resources of the Vital Statistics screen. */
-void func_800778E0(Object *obj) {
+void Pause_FreeStats(Object *obj) {
     Resource_FreeTag(3);
     DelayLoop();
 }
 
-/* Draws the icon of item (w x h, slot gItems[item][5]) at (x, y) when the player has it. */
+/* Draws the icon of item (w x h, slot gItems[item].icon) at (x, y) when the player has it. */
 #define DRAW_ITEM_ICON(item, x, y, w, h)                                                        \
-    if (gItems[item][0] > 0) {                                                              \
-        DrawImageCI8(rsc_get_data(gIconTable[gItems[item][5]]),                             \
-                     rsc_get_data(gIconTable[gItems[item][5] + 1]), x, y, 0, 0, 0, w, h, color); \
+    if (gItems[item].count > 0) {                                                               \
+        DrawImageCI8(rsc_get_data(gIconTable[gItems[item].icon]),                               \
+                     rsc_get_data(gIconTable[gItems[item].icon + 1]), x, y, 0, 0, 0, w, h, color); \
     }
 
 /* Vital Statistics screen update: draws it while visible and fades to the next screen. */
@@ -743,9 +742,9 @@ void Pause_DrawStats(Object *obj) {
         color[0] = color[2] = color[1] = 0;
         DrawScreenGourQuad(0, 0, 320, 240, color, color, color, color, 4);
     }
-    if (obj->unk_18 > 32) {
+    if (obj->alpha > 32) {
         color[0] = color[2] = color[1] = 0xFF;
-        color[3] = obj->unk_18;
+        color[3] = obj->alpha;
         DrawImageCI8(rsc_get_data(gIconTable[SLOT_STATS_BG]), rsc_get_data(gIconTable[SLOT_STATS_BG + 1]), 0, 0, 1, 0, 0, 320, 240, color);
 #if defined(VERSION_PAL)
         if (gLanguage != 0) {
@@ -780,19 +779,19 @@ void Pause_DrawStats(Object *obj) {
         DRAW_ITEM_ICON(55, 45, 45, 32, 32);
         /* player health and its bar */
         Text_SetFont(1);
-        sprintf(buf, "%d / %d", D_800BD2D0->unk_B4, D_800BD2D0->unk_B8);
-        func_8001F28C(0, 0, 0, obj->unk_18);
+        sprintf(buf, "%d / %d", gPlayer->health, gPlayer->maxHealth);
+        func_8001F28C(0, 0, 0, obj->alpha);
         Text_SetPos(141, 140);
         Text_PutsCentered(buf);
-        func_8001F28C(196, 196, 0, obj->unk_18);
+        func_8001F28C(196, 196, 0, obj->alpha);
         Text_SetPos(140, 139);
         Text_PutsCentered(buf);
-        Hud_DrawHealthBar(96, 146, (f32)D_800BD2D0->unk_B4 / (f32)D_800BD2D0->unk_B8, 0, obj->unk_18);
-        sprintf(buf, "%d", gItems[1][0]);
-        func_8001F28C(0, 0, 0, obj->unk_18);
+        Hud_DrawHealthBar(96, 146, (f32)gPlayer->health / (f32)gPlayer->maxHealth, 0, obj->alpha);
+        sprintf(buf, "%d", gItems[1].count);
+        func_8001F28C(0, 0, 0, obj->alpha);
         Text_SetPos(172, 164);
         Text_PutsCentered(buf);
-        func_8001F28C(255, 255, 255, obj->unk_18);
+        func_8001F28C(255, 255, 255, obj->alpha);
         Text_SetPos(171, 163);
         Text_PutsCentered(buf);
     }
@@ -800,43 +799,43 @@ void Pause_DrawStats(Object *obj) {
         case 0:
         case 1:
         case NEXT_STATS:
-            obj->unk_18 += D_80152568;
-            if (obj->unk_18 >= 255) {
-                obj->unk_18 = 255;
+            obj->alpha += D_80152568;
+            if (obj->alpha >= 255) {
+                obj->alpha = 255;
             }
             break;
         case NEXT_RESUME:
-            if (obj->unk_18 <= 0) {
-                obj->unk_18 = 0;
-                func_800778E0(obj);
+            if (obj->alpha <= 0) {
+                obj->alpha = 0;
+                Pause_FreeStats(obj);
                 Pause_Close(obj);
             } else {
-                obj->unk_18 -= D_80152568;
+                obj->alpha -= D_80152568;
             }
             break;
         case NEXT_INVENTORY:
-            if (obj->unk_18 <= 0) {
-                obj->unk_18 = 0;
-                func_800778E0(obj);
+            if (obj->alpha <= 0) {
+                obj->alpha = 0;
+                Pause_FreeStats(obj);
                 Pause_OpenInventory(obj);
             } else {
-                obj->unk_18 -= D_80152568;
+                obj->alpha -= D_80152568;
             }
             break;
         case NEXT_MAP:
-            if (obj->unk_18 <= 0) {
-                obj->unk_18 = 0;
-                func_800778E0(obj);
+            if (obj->alpha <= 0) {
+                obj->alpha = 0;
+                Pause_FreeStats(obj);
                 Pause_OpenMap(obj);
             } else {
-                obj->unk_18 -= D_80152568;
+                obj->alpha -= D_80152568;
             }
             break;
     }
 }
 
 /* Frees the resources of the map screen. */
-void func_800784AC(void) {
+void Pause_FreeMap(void) {
     Resource_FreeTag(3);
     DelayLoop();
 }
@@ -853,8 +852,8 @@ void Pause_DrawMap(Object *obj) {
         DrawScreenGourQuad(0, 0, 320, 240, color, color, color, color, 4);
     }
     color[0] = color[2] = color[1] = 0xFF;
-    color[3] = obj->unk_18;
-    if (obj->unk_18 > 32) {
+    color[3] = obj->alpha;
+    if (obj->alpha > 32) {
         DrawImageCI8(rsc_get_data(gIconTable[SLOT_MAP_BG]), rsc_get_data(gIconTable[SLOT_MAP_BG + 1]), 0, 0, 1, 0, 0, 328, 230, color);
 #if defined(VERSION_PAL)
         if (gLanguage != 0) {
@@ -867,7 +866,7 @@ void Pause_DrawMap(Object *obj) {
         } else if (gContHeld & Z_TRIG) {
             DrawImageCI8(rsc_get_data(gIconTable[SLOT_TAB_Z]), rsc_get_data(gIconTable[SLOT_TAB_Z + 1]), 54, 197, 0, 0, 0, 64, 36, color);
         }
-        switch (D_800BCC58) {
+        switch (gCurrentArea) {
             case 0x00:
             case 0x3B:
                 x = 90;
@@ -968,8 +967,8 @@ void Pause_DrawMap(Object *obj) {
                 y = 0;
                 break;
         }
-        if (obj->unk_18 >= 255) {
-            color[3] = func_8001C6E4(0x7F, D_800A952C * 0x300) - 0x80;
+        if (obj->alpha >= 255) {
+            color[3] = MulCos(0x7F, gTimeTicks * 0x300) - 0x80;
             DrawImage(rsc_get_data(gIconTable[SLOT_MAP_MARKER]), x, y, 0, 0, 0, 0, color);
         }
     }
@@ -977,43 +976,43 @@ void Pause_DrawMap(Object *obj) {
         case 0:
         case 1:
         case NEXT_MAP:
-            obj->unk_18 += D_80152568;
-            if (obj->unk_18 >= 255) {
-                obj->unk_18 = 255;
+            obj->alpha += D_80152568;
+            if (obj->alpha >= 255) {
+                obj->alpha = 255;
             }
             break;
         case NEXT_RESUME:
-            if (obj->unk_18 <= 0) {
-                obj->unk_18 = 0;
-                func_800784AC();
+            if (obj->alpha <= 0) {
+                obj->alpha = 0;
+                Pause_FreeMap();
                 Pause_Close(obj);
             } else {
-                obj->unk_18 -= D_80152568;
+                obj->alpha -= D_80152568;
             }
             break;
         case NEXT_INVENTORY:
-            if (obj->unk_18 <= 0) {
-                obj->unk_18 = 0;
-                func_800784AC();
+            if (obj->alpha <= 0) {
+                obj->alpha = 0;
+                Pause_FreeMap();
                 Pause_OpenInventory(obj);
             } else {
-                obj->unk_18 -= D_80152568;
+                obj->alpha -= D_80152568;
             }
             break;
         case NEXT_STATS:
-            if (obj->unk_18 <= 0) {
-                obj->unk_18 = 0;
-                func_800784AC();
+            if (obj->alpha <= 0) {
+                obj->alpha = 0;
+                Pause_FreeMap();
                 Pause_OpenStats(obj);
             } else {
-                obj->unk_18 -= D_80152568;
+                obj->alpha -= D_80152568;
             }
             break;
     }
 }
 
 /* Frees the resources of the inventory screen. */
-void func_8007888C(Object *obj) {
+void Pause_FreeInventory(Object *obj) {
     Resource_FreeTag(3);
     DelayLoop();
 }
@@ -1086,8 +1085,8 @@ void Pause_DrawInventory(Object *obj) {
         DrawScreenGourQuad(0, 0, 320, 240, color, color, color, color, 4);
     }
     color[0] = color[2] = color[1] = 0xFF;
-    color[3] = obj->unk_18;
-    if (obj->unk_18 > 32) {
+    color[3] = obj->alpha;
+    if (obj->alpha > 32) {
         DrawImageCI8(rsc_get_data(gIconTable[SLOT_INV_BG]), rsc_get_data(gIconTable[SLOT_INV_BG + 1]), 0, 0, 1, 0, 0, 320, 240, color);
 #if defined(VERSION_PAL)
         if (gLanguage != 0) {
@@ -1109,66 +1108,66 @@ void Pause_DrawInventory(Object *obj) {
         for (i = 0; i < INV_SLOTS; i++) {
             if (gInventoryPage[i] != -1) {
                 Inventory_SlotPos(i, &x, &y);
-                DrawImageCI8(rsc_get_data(gIconTable[gItems[gInventoryPage[i]][5]]),
-                             rsc_get_data(gIconTable[gItems[gInventoryPage[i]][5] + 1]), x, y, 0, 0, 0, 32, 32, color);
+                DrawImageCI8(rsc_get_data(gIconTable[gItems[gInventoryPage[i]].icon]),
+                             rsc_get_data(gIconTable[gItems[gInventoryPage[i]].icon + 1]), x, y, 0, 0, 0, 32, 32, color);
                 if (i == obj->unk_78) {
                     Text_SetFont(0);
-                    func_8001F28C(0, 0, 0, obj->unk_18);
+                    func_8001F28C(0, 0, 0, obj->alpha);
                     Text_SetPos(161, 209);
-                    Text_PutsCentered(gItemTable[gInventoryPage[obj->unk_78]][0]);
-                    func_8001F28C(0, 255, 128, obj->unk_18);
+                    Text_PutsCentered(gItems[gInventoryPage[obj->unk_78]].name);
+                    func_8001F28C(0, 255, 128, obj->alpha);
                     Text_SetPos(160, 208);
-                    Text_PutsCentered(gItemTable[gInventoryPage[obj->unk_78]][0]);
+                    Text_PutsCentered(gItems[gInventoryPage[obj->unk_78]].name);
                 }
-                if (gDialogVars.unk_C8 == gInventoryPage[i]) {
-                    Inventory_DrawCurrentMark(x + 2, y + 2, obj->unk_18);
+                if (gDialogVars.currentItem == gInventoryPage[i]) {
+                    Inventory_DrawCurrentMark(x + 2, y + 2, obj->alpha);
                 }
             }
         }
         Inventory_SlotPos(obj->unk_78, &x, &y);
-        Inventory_DrawCursor(x, y, obj->unk_18);
+        Inventory_DrawCursor(x, y, obj->alpha);
     }
     switch (obj->unk_7C) {
         case 0:
         case 1:
         case NEXT_INVENTORY:
-            obj->unk_18 += D_80152568;
-            if (obj->unk_18 >= 255) {
-                obj->unk_18 = 255;
+            obj->alpha += D_80152568;
+            if (obj->alpha >= 255) {
+                obj->alpha = 255;
             }
             break;
         case NEXT_RESUME:
-            if (obj->unk_18 <= 0) {
-                obj->unk_18 = 0;
-                func_8007888C(obj);
+            if (obj->alpha <= 0) {
+                obj->alpha = 0;
+                Pause_FreeInventory(obj);
                 Pause_Close(obj);
             } else {
-                obj->unk_18 -= D_80152568;
+                obj->alpha -= D_80152568;
             }
             break;
         case NEXT_MAP:
-            if (obj->unk_18 <= 0) {
-                obj->unk_18 = 0;
-                func_8007888C(obj);
+            if (obj->alpha <= 0) {
+                obj->alpha = 0;
+                Pause_FreeInventory(obj);
                 Pause_OpenMap(obj);
             } else {
-                obj->unk_18 -= D_80152568;
+                obj->alpha -= D_80152568;
             }
             break;
         case NEXT_STATS:
-            if (obj->unk_18 <= 0) {
-                obj->unk_18 = 0;
-                func_8007888C(obj);
+            if (obj->alpha <= 0) {
+                obj->alpha = 0;
+                Pause_FreeInventory(obj);
                 Pause_OpenStats(obj);
             } else {
-                obj->unk_18 -= D_80152568;
+                obj->alpha -= D_80152568;
             }
             break;
     }
 }
 
 /* Color component cycling with the frame counter; phase 0x4000 = a quarter turn. */
-#define CYCLE(phase) ((func_8001C69C((D_800BDE08 << 11) + (phase)) >> 8) - 0x80)
+#define CYCLE(phase) ((func_8001C69C((gFrameCount << 11) + (phase)) >> 8) - 0x80)
 
 /* Draws the inventory cursor: a 3-pixel frame around the 32x32 slot at (x, y) in cycling colors. */
 void Inventory_DrawCursor(s32 x, s32 y, s32 alpha) {

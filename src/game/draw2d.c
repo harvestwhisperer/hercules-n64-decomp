@@ -4,12 +4,12 @@
 #include "src/game/memory.h"
 #include "src/game/renderstate.h"
 #include "src/game/resource.h"
-#include "src/game/tu_0A450.h"
-#include "src/game/tu_13540.h"
-#include "src/game/tu_1C7E0.h"
+#include "src/game/game.h"
+#include "src/game/objdraw.h"
+#include "src/game/mathutil.h"
 #include "src/game/draw2d.h"
-#include "src/game/tu_23C40.h"
-#include "src/game/tu_304C0.h"
+#include "src/game/texstate.h"
+#include "src/game/actor.h"
 #include "src/game/vecmath.h"
 #include "types/rsc.h"
 #include "types/unknown.h"
@@ -20,26 +20,25 @@
 #define FONT0_GLYPHS 108
 #endif
 
-extern s32 gFontId;            /* current font id, -1 = none */
-extern Unk_800B4390 gFont0;   /* font 0: 16x12 glyphs from ' ' */
-extern Unk_800B4390 gFontDigits;   /* font 1: 8x10 digits " +-./0-9" */
+extern Font gFont0;   /* font 0: 16x12 glyphs from ' ' */
+extern Font gFontDigits;   /* font 1: 8x10 digits " +-./0-9" */
 extern s32 gFontWidth;            /* current font: cell width */
 extern s32 gFontHeight;            /* current font: cell height */
 extern s32 D_800B43C0;            /* current font: unk_4 */
 extern s32 gTextR;            /* text color red */
 extern s32 gTextB;            /* text color blue */
 extern s32 gTextG;            /* text color green */
-extern s16 D_800B43E8;            /* dissolve: random s offset of the current tile */
-extern s16 D_800B43EA;            /* dissolve: random t offset of the current tile */
-extern s32 D_800B43EC;            /* panorama: texture s scroll */
-extern s32 D_800B43F0;            /* panorama: texture t scroll */
-extern s32 D_80103940;            /* dissolve: TLUT entries stepped so far (0..255) */
-extern s32 D_80103944;            /* dissolve: pattern image resource id */
-extern s32 D_80103948;            /* dissolve: TLUT resource id */
-extern s32 D_8010394C;            /* dissolve: direction (1 show entries, 0 hide them) */
-extern s32 D_80103950;            /* dissolve: TLUT entries per 10 ms */
-extern s32 D_80103954;            /* background scroll s */
-extern s32 D_80103958;            /* background scroll t */
+extern s16 sDissolveOfsS;            /* dissolve: random s offset of the current tile */
+extern s16 sDissolveOfsT;            /* dissolve: random t offset of the current tile */
+extern s32 sPanoramaScrollS;            /* panorama: texture s scroll */
+extern s32 sPanoramaScrollT;            /* panorama: texture t scroll */
+extern s32 sDissolveStep;            /* dissolve: TLUT entries stepped so far (0..255) */
+extern s32 sDissolveImage;            /* dissolve: pattern image resource id */
+extern s32 sDissolveTlut;            /* dissolve: TLUT resource id */
+extern s32 sDissolveDir;            /* dissolve: direction (1 show entries, 0 hide them) */
+extern s32 sDissolveSpeed;            /* dissolve: TLUT entries per 10 ms */
+extern s32 sTileScrollS;            /* background scroll s */
+extern s32 sTileScrollT;            /* background scroll t */
 extern u8 gGlyphWidths[256];        /* current font: glyph widths */
 extern u8 *gFontGlyphs;            /* current font: glyph cells */
 extern s32 gTextX;            /* text cursor x */
@@ -288,10 +287,10 @@ void DrawScrollingTile(s32 id, s32 dsdx, s32 dtdy, s32 arg3) {
                                 G_TX_WRAP, G_TX_WRAP, 5, 5, G_TX_NOLOD, G_TX_NOLOD);
             break;
     }
-    gDPSetTileSize(gDisplayListHead++, G_TX_RENDERTILE, D_80103954, D_80103958, D_80103954 + 32,
-                   D_80103958 + 32);
-    D_80103954 += 3;
-    D_80103958 -= 2;
+    gDPSetTileSize(gDisplayListHead++, G_TX_RENDERTILE, sTileScrollS, sTileScrollT, sTileScrollS + 32,
+                   sTileScrollT + 32);
+    sTileScrollS += 3;
+    sTileScrollT -= 2;
     gSPTextureRectangle(gDisplayListHead++, 0, 0, width << 2, height << 2, G_TX_RENDERTILE, 0, 0,
                         dsdx, dtdy);
 }
@@ -328,7 +327,7 @@ void DrawI8Mask(s32 id, s32 x0, s32 y0, s32 x1, s32 y1) {
 /* Dissolve: a 64x32 CI8 pattern tiled over the screen with random offsets every frame, whose
  * TLUT entries are shown or hidden one by one through their alpha bit.
  * cmd 1 starts (dir 1: from all hidden, entries shown in turn; 0: entries hidden in turn),
- * 0 steps by D_80103950 entries per 10 ms and draws, 2 only draws, 3 hides all entries.
+ * 0 steps by sDissolveSpeed entries per 10 ms and draws, 2 only draws, 3 hides all entries.
  * Returns 1 once all entries are shown, 2 once all are hidden, else 0.
  * Register allocation differs: the ROM keeps the result on the stack and 0x04000400 in $fp. */
 #ifdef NON_MATCHING
@@ -347,11 +346,11 @@ s32 Dissolve_Update(s32 imageId, s32 tlutId, s32 dir, s32 speed, s32 cmd) {
     s32 color;
 
     if (cmd == 1) {
-        D_80103940 = 0;
-        D_80103944 = imageId;
-        D_80103948 = tlutId;
-        D_8010394C = dir;
-        D_80103950 = speed;
+        sDissolveStep = 0;
+        sDissolveImage = imageId;
+        sDissolveTlut = tlutId;
+        sDissolveDir = dir;
+        sDissolveSpeed = speed;
         if (dir == 1) {
             tlut = rsc_get_data(tlutId);
             for (i = 0; i < 255; i++) {
@@ -360,8 +359,8 @@ s32 Dissolve_Update(s32 imageId, s32 tlutId, s32 dir, s32 speed, s32 cmd) {
             }
         }
     } else if (cmd == 3) {
-        D_80103940 = 0;
-        tlut = rsc_get_data(D_80103948);
+        sDissolveStep = 0;
+        tlut = rsc_get_data(sDissolveTlut);
         for (i = 0; i < 255; i++) {
             color = tlut[i] & ~1;
             tlut[i] = color;
@@ -369,27 +368,27 @@ s32 Dissolve_Update(s32 imageId, s32 tlutId, s32 dir, s32 speed, s32 cmd) {
         return;
     }
     width = 64;
-    texels = rsc_get_data(D_80103944);
+    texels = rsc_get_data(sDissolveImage);
     result = 0;
-    tlut = rsc_get_data(D_80103948);
+    tlut = rsc_get_data(sDissolveTlut);
     height = 32;
     if (cmd != 2) {
-        steps = D_80103950 * D_800A9528 / 10 + 1;
+        steps = sDissolveSpeed * gDeltaTicks / 10 + 1;
         for (i = 0; i < steps; i++) {
-            D_80103940++;
-            if (D_80103940 >= 256) {
-                D_80103940 = 0;
-                if (D_8010394C == 1) {
+            sDissolveStep++;
+            if (sDissolveStep >= 256) {
+                sDissolveStep = 0;
+                if (sDissolveDir == 1) {
                     result = 1;
-                } else if (D_8010394C == 0) {
+                } else if (sDissolveDir == 0) {
                     result = 2;
                 }
             }
-            if (D_8010394C == 1) {
-                tlut[D_80103940] |= 1;
-            } else if (D_8010394C == 0) {
-                color = tlut[255 - D_80103940] & ~1;
-                tlut[255 - D_80103940] = color;
+            if (sDissolveDir == 1) {
+                tlut[sDissolveStep] |= 1;
+            } else if (sDissolveDir == 0) {
+                color = tlut[255 - sDissolveStep] & ~1;
+                tlut[255 - sDissolveStep] = color;
             }
         }
     }
@@ -419,10 +418,10 @@ s32 Dissolve_Update(s32 imageId, s32 tlutId, s32 dir, s32 speed, s32 cmd) {
     y1 = height;
     for (row = 0; row < 8; row++) {
         for (col = 0; col < 5; col++) {
-            D_800B43E8 = RandRange(-63, 63);
-            D_800B43EA = RandRange(-31, 31);
-            gDPSetTileSize(gDisplayListHead++, G_TX_RENDERTILE, D_800B43E8, D_800B43EA,
-                           D_800B43E8 + width, D_800B43EA + height);
+            sDissolveOfsS = RandRange(-63, 63);
+            sDissolveOfsT = RandRange(-31, 31);
+            gDPSetTileSize(gDisplayListHead++, G_TX_RENDERTILE, sDissolveOfsS, sDissolveOfsT,
+                           sDissolveOfsS + width, sDissolveOfsT + height);
             gSPTextureRectangle(gDisplayListHead++, (col * width) << 2, y0 << 2,
                                 ((col + 1) * width) << 2, y1 << 2, G_TX_RENDERTILE, 0, 0,
                                 1 << 10, 1 << 10);
@@ -744,7 +743,7 @@ s32 DrawImage(RscImage *image, s32 x, s32 y, s32 z, s32 firstRow, s32 rows, s32 
 
 /* Draws a sprite object as a double-sided textured quad of its image's size (CI4 with a 16-color
  * TLUT, RGBA16 or RGBA32; at most 32x32 for TMEM), turned by the object's angles: color
- * (unk_2C, unk_30, unk_34), alpha unk_38 or unk_18 when below 255, origin at the bottom edge when
+ * (unk_2C, unk_30, unk_34), alpha unk_38 or alpha when below 255, origin at the bottom edge when
  * unk_5C is set, culled beyond unk_58 on any view axis. A scale x of -99 scales the sprite with
  * the camera distance divided by |unk_3C|. */
 void Draw3DSpriteTex32x32x32Max(Object *obj) {
@@ -768,18 +767,18 @@ void Draw3DSpriteTex32x32x32Max(Object *obj) {
     s32 z;
     f32 dist;
 
-    base = func_80011070(4);
+    base = DynVtx_Begin(4);
     if (base == -1) {
-        DebugPrintf("Draw3DSpriteTex32x32x32Max() no more vtxs. Used:(%d)\n", D_800C81C8 - D_800CC1E8);
+        DebugPrintf("Draw3DSpriteTex32x32x32Max() no more vtxs. Used:(%d)\n", gDynVtxTop - gDynVtxFrameBase);
         return;
     }
-    if (obj->unk_18 <= 0 || obj->unk_38 <= 0 || obj->unk_1C == 0) {
+    if (obj->alpha <= 0 || obj->unk_38 <= 0 || obj->image == 0) {
         return;
     }
-    rel[0] = obj->unk_FC[0] - gCamera->unk_FC[0];
-    rel[1] = obj->unk_FC[1] - gCamera->unk_FC[1];
-    rel[2] = obj->unk_FC[2] - gCamera->unk_FC[2];
-    Mtx3_MulVec(view, D_800BDA68, rel);
+    rel[0] = obj->worldPos[0] - gCamera->worldPos[0];
+    rel[1] = obj->worldPos[1] - gCamera->worldPos[1];
+    rel[2] = obj->worldPos[2] - gCamera->worldPos[2];
+    Mtx3_MulVec(view, gViewRot, rel);
     if (obj->unk_58 > 0) {
         if (fabsf(view[0]) > obj->unk_58) {
             return;
@@ -796,12 +795,12 @@ void Draw3DSpriteTex32x32x32Max(Object *obj) {
     g = obj->unk_30;
     b = obj->unk_34;
     Obj_SetDrawState(obj);
-    if (obj->unk_18 < 255) {
-        a = obj->unk_18;
+    if (obj->alpha < 255) {
+        a = obj->alpha;
     }
     gDPSetDepthSource(gDisplayListHead, G_ZS_PIXEL);
     gDisplayListHead++;
-    image = rsc_get_data(obj->unk_1C);
+    image = rsc_get_data(obj->image);
     width = image->width;
     height = image->height;
     depth = image->depth;
@@ -829,7 +828,7 @@ void Draw3DSpriteTex32x32x32Max(Object *obj) {
             break;
     }
     if (obj->scale[0] == -99.0f) {
-        dist = Vec3_Distance(gCamera->unk_FC, obj->unk_FC);
+        dist = Vec3_Distance(gCamera->worldPos, obj->worldPos);
         dist /= fabsf(obj->unk_3C);
         scale[0] = scale[1] = scale[2] = dist;
     } else {
@@ -838,10 +837,10 @@ void Draw3DSpriteTex32x32x32Max(Object *obj) {
         scale[2] = obj->scale[2];
     }
     Mtx3_Identity(rotA);
-    Mtx3_RotateY(rotB, rotA, (u16)obj->unk_8 * 3.1415927f / 32768.0f);
-    Mtx3_RotateX(rotA, rotB, (u16)obj->unk_4 * 3.1415927f / 32768.0f);
-    Mtx3_RotateZ(rotB, rotA, (u16)obj->unk_C * 3.1415927f / 32768.0f);
-    func_8001727C(view, rotB, obj->unk_60, scale);
+    Mtx3_RotateY(rotB, rotA, (u16)obj->rotY * 3.1415927f / 32768.0f);
+    Mtx3_RotateX(rotA, rotB, (u16)obj->rotX * 3.1415927f / 32768.0f);
+    Mtx3_RotateZ(rotB, rotA, (u16)obj->rotZ * 3.1415927f / 32768.0f);
+    RotMat_Load(view, rotB, obj->unk_60, scale);
     z = 0;
     if (obj->unk_5C != 0) {
         top = height;
@@ -850,46 +849,46 @@ void Draw3DSpriteTex32x32x32Max(Object *obj) {
         top = height >> 1;
         bottom = -top;
     }
-    D_800C81D0[base].v.ob[0] = -(width >> 1);
-    D_800C81D0[base].v.ob[1] = top;
-    D_800C81D0[base].v.ob[2] = z;
-    D_800C81D0[base].v.cn[0] = r;
-    D_800C81D0[base].v.cn[1] = g;
-    D_800C81D0[base].v.cn[2] = b;
-    D_800C81D0[base].v.cn[3] = a;
-    D_800C81D0[base].v.tc[0] = 0;
-    D_800C81D0[base].v.tc[1] = 0;
-    D_800C81D0[base + 1].v.ob[0] = width >> 1;
-    D_800C81D0[base + 1].v.ob[1] = top;
-    D_800C81D0[base + 1].v.ob[2] = z;
-    D_800C81D0[base + 1].v.cn[0] = r;
-    D_800C81D0[base + 1].v.cn[1] = g;
-    D_800C81D0[base + 1].v.cn[2] = b;
-    D_800C81D0[base + 1].v.cn[3] = a;
-    D_800C81D0[base + 1].v.tc[0] = width << 6;
-    D_800C81D0[base + 1].v.tc[1] = 0;
-    D_800C81D0[base + 2].v.ob[0] = -(width >> 1);
-    D_800C81D0[base + 2].v.ob[1] = bottom;
-    D_800C81D0[base + 2].v.ob[2] = z;
-    D_800C81D0[base + 2].v.cn[0] = r;
-    D_800C81D0[base + 2].v.cn[1] = g;
-    D_800C81D0[base + 2].v.cn[2] = b;
-    D_800C81D0[base + 2].v.cn[3] = a;
-    D_800C81D0[base + 2].v.tc[0] = 0;
-    D_800C81D0[base + 2].v.tc[1] = height << 6;
-    D_800C81D0[base + 3].v.ob[0] = width >> 1;
-    D_800C81D0[base + 3].v.ob[1] = bottom;
-    D_800C81D0[base + 3].v.ob[2] = z;
-    D_800C81D0[base + 3].v.cn[0] = r;
-    D_800C81D0[base + 3].v.cn[1] = g;
-    D_800C81D0[base + 3].v.cn[2] = b;
-    D_800C81D0[base + 3].v.cn[3] = a;
-    D_800C81D0[base + 3].v.tc[0] = width << 6;
-    D_800C81D0[base + 3].v.tc[1] = height << 6;
-    gSPVertex(gDisplayListHead++, &D_800C81D0[base], 4, 0);
+    gDynVtx[base].v.ob[0] = -(width >> 1);
+    gDynVtx[base].v.ob[1] = top;
+    gDynVtx[base].v.ob[2] = z;
+    gDynVtx[base].v.cn[0] = r;
+    gDynVtx[base].v.cn[1] = g;
+    gDynVtx[base].v.cn[2] = b;
+    gDynVtx[base].v.cn[3] = a;
+    gDynVtx[base].v.tc[0] = 0;
+    gDynVtx[base].v.tc[1] = 0;
+    gDynVtx[base + 1].v.ob[0] = width >> 1;
+    gDynVtx[base + 1].v.ob[1] = top;
+    gDynVtx[base + 1].v.ob[2] = z;
+    gDynVtx[base + 1].v.cn[0] = r;
+    gDynVtx[base + 1].v.cn[1] = g;
+    gDynVtx[base + 1].v.cn[2] = b;
+    gDynVtx[base + 1].v.cn[3] = a;
+    gDynVtx[base + 1].v.tc[0] = width << 6;
+    gDynVtx[base + 1].v.tc[1] = 0;
+    gDynVtx[base + 2].v.ob[0] = -(width >> 1);
+    gDynVtx[base + 2].v.ob[1] = bottom;
+    gDynVtx[base + 2].v.ob[2] = z;
+    gDynVtx[base + 2].v.cn[0] = r;
+    gDynVtx[base + 2].v.cn[1] = g;
+    gDynVtx[base + 2].v.cn[2] = b;
+    gDynVtx[base + 2].v.cn[3] = a;
+    gDynVtx[base + 2].v.tc[0] = 0;
+    gDynVtx[base + 2].v.tc[1] = height << 6;
+    gDynVtx[base + 3].v.ob[0] = width >> 1;
+    gDynVtx[base + 3].v.ob[1] = bottom;
+    gDynVtx[base + 3].v.ob[2] = z;
+    gDynVtx[base + 3].v.cn[0] = r;
+    gDynVtx[base + 3].v.cn[1] = g;
+    gDynVtx[base + 3].v.cn[2] = b;
+    gDynVtx[base + 3].v.cn[3] = a;
+    gDynVtx[base + 3].v.tc[0] = width << 6;
+    gDynVtx[base + 3].v.tc[1] = height << 6;
+    gSPVertex(gDisplayListHead++, &gDynVtx[base], 4, 0);
     gSP1Quadrangle(gDisplayListHead++, 0, 1, 3, 2, 0);
     gSP1Quadrangle(gDisplayListHead++, 2, 3, 1, 0, 0);
-    func_800110C4(4);
+    DynVtx_Commit(4);
 }
 
 /* Draws the 512x152 CI8 panorama (texels after a 16-byte header) at row y in 38 strips of 4 rows,
@@ -906,9 +905,9 @@ void DrawScrollingPanorama(u8 *image, u16 *tlut, s32 y) {
     RenderState_Set(RenderState_Pack(0, 0, 0, 2, 0, 0, 1, 1));
     gDPSetCombineMode(gDisplayListHead++, G_CC_DECALRGBA, G_CC_DECALRGBA);
     gDPSetRenderMode(gDisplayListHead++, G_RM_XLU_SURF, G_RM_XLU_SURF2);
-    D_800B43EC += 2;
-    gDPSetTileSize(gDisplayListHead++, G_TX_RENDERTILE, D_800B43EC, D_800B43F0, D_800B43EC + 32,
-                   D_800B43F0 + 32);
+    sPanoramaScrollS += 2;
+    gDPSetTileSize(gDisplayListHead++, G_TX_RENDERTILE, sPanoramaScrollS, sPanoramaScrollT, sPanoramaScrollS + 32,
+                   sPanoramaScrollT + 32);
     gDPLoadTLUT_pal256(gDisplayListHead++, tlut);
     gDPSetTextureLUT(gDisplayListHead++, G_TT_RGBA16);
     TexState_Set(0x69);

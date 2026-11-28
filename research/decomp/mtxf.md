@@ -8,16 +8,16 @@ libultra). The atlas already had tentative `mtxf_*` names; the code confirms the
 
 Evidence: `sinf`/`cosf` calls and the matrix element pattern; `mtxf_premul` copies a 64-byte
 local back with a word loop (a struct assignment); the camera (`Camera_UpdateFollow`,
-`func_8002B520`) builds its view rotation with `mtxf_rotate_y`, `mtxf_rotate_x`, `mtxf_premul`.
+`Camera_RaysBlocked`) builds its view rotation with `mtxf_rotate_y`, `mtxf_rotate_x`, `mtxf_premul`.
 
 ## Functions
 
 | Function | What | Callers | Status | Proposed name |
 |---|---|---|---|---|
-| `mtxf_rotate_x` | m = rotation about x (`m[1][2] = s`, `m[2][1] = -s`) | camera `Camera_UpdateFollow`, `func_8002B520` | matching | — (keep) |
+| `mtxf_rotate_x` | m = rotation about x (`m[1][2] = s`, `m[2][1] = -s`) | camera `Camera_UpdateFollow`, `Camera_RaysBlocked` | matching | — (keep) |
 | `mtxf_rotate_y` | m = rotation about y (`m[0][2] = -s`, `m[2][0] = s`) | camera (2), `func_8007D018`, `Player_FindAimTarget` | matching | — |
 | `mtxf_premul` | m = a * m via a temp and a struct copy | camera (2) | matching | — |
-| `mtxf_get_translation` | out = m[3][0..2] | `Obj_GetMtxWorldPos`, `func_8003EF08` | matching | — |
+| `mtxf_get_translation` | out = m[3][0..2] | `Obj_GetMtxWorldPos`, `Obj_DrawAttached` | matching | — |
 | `mtxf_mul` | out = a * b, written out (16 sums) | `mtxf_premul` | matching | — |
 
 ## Proposed renames
@@ -39,3 +39,10 @@ local back with a word loop (a struct assignment); the camera (`Camera_UpdateFol
   is SN gcc's block move for a 64-byte struct assignment (float element copies would use
   `lwc1/swc1`).
 - The two `1.0f` constants (`D_80004210`, `D_80004214`) are one per function (asn64 pools per use).
+
+## Identification pass
+
+- `src/game/matrix` (`MATRIX.c`): the table is the "ROT_MATS" of its overflow message
+  (`gRotMats` → `gRotMats`); its loaders → `RotMat_LoadIdentity`, `RotMat_Load`,
+  `RotMat_LoadObj`, `RotMat_LoadObjF`, `RotMat_Build` (rename map). `vecmath`'s
+  `Mtx3_FlushTiny` → `Mtx3_FlushTiny`.

@@ -67,15 +67,15 @@ segments:
     subsegments:
       # .rodata per TU (tools/sect_split.py)
       - [0x1040, .rodata, lib/libsn/src/host_io]
-      - [0x1070, .rodata, src/game/tu_0A450]
+      - [0x1070, .rodata, src/game/game]
       - [0x17F0, .rodata, src/game/memory]
-      - [0x1890, .rodata, src/game/tu_11E80]
-      - [0x1A20, .rodata, src/game/tu_13540]
+      - [0x1890, .rodata, src/game/dlconv]
+      - [0x1A20, .rodata, src/game/objdraw]
       - [0x1B60, .rodata, src/game/matrix]
       - [0x1BE0, .rodata, src/game/object]
       - [0x1C40, .rodata, src/game/main]
       - [0x1E90, .rodata, src/game/resource]
-      - [0x1F60, .rodata, src/game/tu_1C7E0]
+      - [0x1F60, .rodata, src/game/mathutil]
       - [0x2010, .rodata, src/game/heap]
       - [0x2090, .rodata, src/game/rsc]
       - [0x20C0, .rodata, src/game/cont]
@@ -84,14 +84,14 @@ segments:
       - [0x2170, .rodata, src/game/sprintf]
       - [0x2290, .rodata, src/game/audio]
       - [0x2400, .rodata, src/game/rumble]
-      - [0x2420, .rodata, src/game/tu_26510]
+      - [0x2420, .rodata, src/game/motion]
       - [0x2440, .rodata, src/game/vecmath]
-      - [0x2470, .rodata, src/game/tu_272F0]
+      - [0x2470, .rodata, src/game/setup]
       - [0x2480, .rodata, src/game/fade]
       - [0x24B0, .rodata, src/game/save]
       - [0x24F0, .rodata, src/game/camera]
       - [0x26E0, .rodata, src/game/collision]
-      - [0x27E0, .rodata, src/game/tu_304C0]
+      - [0x27E0, .rodata, src/game/actor]
       - [0x2CC0, .rodata, src/game/level]
       - [0x33A0, .rodata, src/game/model]
       - [0x3850, .rodata, src/game/ska]
@@ -101,21 +101,21 @@ segments:
       - [0x3CD0, .rodata, src/game/cyclops]
       - [0x3E80, .rodata, src/game/ares]
       - [0x4860, .rodata, src/game/thief]
-      - [0x4930, .rodata, src/game/tu_54760]
-      - [0x49C0, .rodata, src/game/tu_56610]
+      - [0x4930, .rodata, src/game/quadruped]
+      - [0x49C0, .rodata, src/game/satyr]
       - [0x4B10, .rodata, src/game/npc]
       - [0x4D70, .rodata, src/game/geometry]
       - [0x4E10, .rodata, src/game/mtxf]
       - [0x4E20, .rodata, src/game/mojo]
-      - [0x5790, .rodata, src/game/tu_63160]
+      - [0x5790, .rodata, src/game/pushblock]
       - [0x57C0, .rodata, src/game/quat]
       - [0x5850, .rodata, src/game/dialog]
-      - [0x5BB0, .rodata, src/game/tu_66480]
+      - [0x5BB0, .rodata, src/game/trigger]
       - [0x5BC0, .rodata, src/game/iolaus]
       - [0x62E0, .rodata, src/game/hercules]
       - [0x6FC0, .rodata, src/game/serena]
       - [0x7480, .rodata, src/game/pause]
-      - [0x7660, .rodata, src/game/tu_7A8B0]
+      - [0x7660, .rodata, src/game/effects]
       - [0x7F20, .rodata, src/game/witch]
       - [0x7F50, .rodata, src/game/harpy]
       - [0x7FB0, .rodata, lib/libmus/src/player]
@@ -148,36 +148,36 @@ segments:
       # game code
       - [0x8C90, c, lib/libsn/src/host_io]
       - [0x9BD0, hasm, lib/libsn/src/tu_09BD0]
-      - [0xA450, c, src/game/tu_0A450]
+      - [0xA450, c, src/game/game]
       - [0x11C70, c, src/game/memory]
-      - [0x11E80, c, src/game/tu_11E80]
-      - [0x13540, c, src/game/tu_13540]
+      - [0x11E80, c, src/game/dlconv]
+      - [0x13540, c, src/game/objdraw]
       - [0x17620, c, src/game/renderstate]
       - [0x17D20, c, src/game/matrix]
       - [0x18AA0, c, src/game/object]
       - [0x19450, c, src/game/main]
       - [0x1B7A0, c, src/game/resource]
-      - [0x1C7E0, c, src/game/tu_1C7E0]
+      - [0x1C7E0, c, src/game/mathutil]
       - [0x1D580, c, src/game/heap]
       - [0x1DB90, c, src/game/rsc]
       - [0x1DEA0, c, src/game/cont]
       - [0x1F3B0, c, src/game/string]
       - [0x1FCA0, c, src/game/draw2d]
-      - [0x23C40, c, src/game/tu_23C40]
+      - [0x23C40, c, src/game/texstate]
       - [0x24080, c, src/game/sprintf]
       - [0x24270, c, src/game/audio]
-      - [0x25AE0, c, src/game/tu_25AE0]
+      - [0x25AE0, c, src/game/spritetex]
       - [0x26130, c, src/game/rumble]
-      - [0x26510, c, src/game/tu_26510]
+      - [0x26510, c, src/game/motion]
       - [0x26930, c, src/game/vecmath]
-      - [0x27150, c, src/game/tu_27150]
-      - [0x272F0, c, src/game/tu_272F0]
+      - [0x27150, c, src/game/lights]
+      - [0x272F0, c, src/game/setup]
       - [0x27750, c, src/game/fade]
       - [0x27EE0, c, src/game/zlib_hook]
       - [0x27F10, c, src/game/save]
       - [0x2ABE0, c, src/game/camera]
       - [0x2E080, c, src/game/collision]
-      - [0x304C0, c, src/game/tu_304C0]
+      - [0x304C0, c, src/game/actor]
       - [0x36210, c, src/game/level]
       - [0x3E260, c, src/game/model]
       - [0x42CF0, c, src/game/ska]
@@ -187,23 +187,23 @@ segments:
       - [0x4A0E0, c, src/game/cyclops]
       - [0x4C350, c, src/game/ares]
       - [0x525B0, c, src/game/thief]
-      - [0x54760, c, src/game/tu_54760]
-      - [0x56610, c, src/game/tu_56610]
+      - [0x54760, c, src/game/quadruped]
+      - [0x56610, c, src/game/satyr]
       - [0x593F0, c, src/game/npc]
       - [0x5CF90, c, src/game/geometry]
       - [0x5E9E0, c, src/game/mtxf]
       - [0x5EF90, c, src/game/mojo]
-      - [0x63160, c, src/game/tu_63160]
+      - [0x63160, c, src/game/pushblock]
       - [0x63690, c, src/game/quat]
       - [0x63E70, c, src/game/dialog]
-      - [0x66480, c, src/game/tu_66480]
+      - [0x66480, c, src/game/trigger]
       - [0x66C50, c, src/game/iolaus]
       - [0x6BA50, c, src/game/hercules]
       - [0x72FD0, c, src/game/serena]
       - [0x77150, c, src/game/pause]
       - [0x79F10, c, src/game/sched]
-      - [0x7A5D0, c, src/game/tu_7A5D0]
-      - [0x7A8B0, c, src/game/tu_7A8B0]
+      - [0x7A5D0, c, src/game/gfxtask]
+      - [0x7A8B0, c, src/game/effects]
       - [0x84A90, c, src/game/witch]
       - [0x85C10, c, src/game/harpy]
       # RSP: rspboot, then each microcode's text (its data is a databin piece in .data)
@@ -395,26 +395,26 @@ segments:
       - [0xA8BF0, c, lib/gcc/src/libgcc]
       # .data per TU (tools/sect_split.py)
       - [0xA9230, data, lib/libsn/src/host_io]
-      - [0xA9280, data, src/game/tu_0A450]
+      - [0xA9280, data, src/game/game]
       - [0xA92C0, data, src/game/memory]
-      - [0xA92F0, data, src/game/tu_11E80]
+      - [0xA92F0, data, src/game/dlconv]
       - [0xA9390, data, src/game/renderstate]
       - [0xA9490, data, src/game/object]
       - [0xA94B0, data, src/game/main]
       - [0xAD2F0, data, src/game/resource]
-      - [0xAEAD0, data, src/game/tu_1C7E0]
+      - [0xAEAD0, data, src/game/mathutil]
       - [0xAEBE0, data, src/game/heap]
       - [0xAEBF0, data, src/game/rsc]
       - [0xAEC00, data, src/game/cont]
       - [0xAEC90, data, src/game/string]
       - [0xB4B30, data, src/game/draw2d]
-      - [0xB5000, data, src/game/tu_23C40]
+      - [0xB5000, data, src/game/texstate]
       - [0xB5040, data, src/game/audio]
       - [0xB5740, data, src/game/rumble]
       - [0xB57C0, data, src/game/fade]
       - [0xB57D0, data, src/game/save]
       - [0xB5840, data, src/game/camera]
-      - [0xB6080, data, src/game/tu_304C0]
+      - [0xB6080, data, src/game/actor]
       - [0xB6090, data, src/game/level]
       - [0xB66B0, data, src/game/model]
       - [0xB66C0, data, src/game/ska]
@@ -430,8 +430,8 @@ segments:
       - [0xB7700, data, src/game/serena]
       - [0xB8650, data, src/game/pause]
       - [0xB8D30, data, src/game/sched]
-      - [0xB8D40, data, src/game/tu_7A5D0]
-      - [0xB8D60, data, src/game/tu_7A8B0]
+      - [0xB8D40, data, src/game/gfxtask]
+      - [0xB8D60, data, src/game/effects]
       - [0xB8DB0, databin, rsp/gspF3DEX_fifo]
       - [0xB95A0, databin, rsp/gspF3DEX2_Rej_fifo]
       - [0xB99B0, databin, rsp/gspF3DEX2_fifo]
@@ -470,9 +470,9 @@ segments:
       - [0xBCBA0, data, lib/libultra/src/rmon/rmonmain]
       - [0xBCBB0, data, lib/libultra/src/sched/sched]
       - { start: 0xBCBC0, type: bss, vram: 0x800BBFC0, name: lib/libsn/src/host_io }
-      - { start: 0xBCBC0, type: bss, vram: 0x800BC970, name: src/game/tu_0A450 }
+      - { start: 0xBCBC0, type: bss, vram: 0x800BC970, name: src/game/game }
       - { start: 0xBCBC0, type: bss, vram: 0x800C81C0, name: src/game/memory }
-      - { start: 0xBCBC0, type: bss, vram: 0x800CD990, name: src/game/tu_13540 }
+      - { start: 0xBCBC0, type: bss, vram: 0x800CD990, name: src/game/objdraw }
       - { start: 0xBCBC0, type: bss, vram: 0x800CDBD0, name: src/game/object }
       - { start: 0xBCBC0, type: bss, vram: 0x800EBA00, name: src/game/main }
       - { start: 0xBCBC0, type: bss, vram: 0x800F2F10, name: src/game/resource }
@@ -486,25 +486,25 @@ segments:
       - { start: 0xBCBC0, type: bss, vram: 0x80145E80, name: src/game/zlib_hook }
       - { start: 0xBCBC0, type: bss, vram: 0x80145F10, name: src/game/camera }
       - { start: 0xBCBC0, type: bss, vram: 0x80146030, name: src/game/collision }
-      - { start: 0xBCBC0, type: bss, vram: 0x80146060, name: src/game/tu_304C0 }
+      - { start: 0xBCBC0, type: bss, vram: 0x80146060, name: src/game/actor }
       - { start: 0xBCBC0, type: bss, vram: 0x80146110, name: src/game/level }
       - { start: 0xBCBC0, type: bss, vram: 0x80146180, name: src/game/ska }
       - { start: 0xBCBC0, type: bss, vram: 0x80146550, name: src/game/mnem }
       - { start: 0xBCBC0, type: bss, vram: 0x80146560, name: src/game/minotaur }
       - { start: 0xBCBC0, type: bss, vram: 0x80146570, name: src/game/ares }
-      - { start: 0xBCBC0, type: bss, vram: 0x80146580, name: src/game/tu_56610 }
+      - { start: 0xBCBC0, type: bss, vram: 0x80146580, name: src/game/satyr }
       - { start: 0xBCBC0, type: bss, vram: 0x801465A0, name: src/game/npc }
       - { start: 0xBCBC0, type: bss, vram: 0x801466B0, name: src/game/geometry }
       - { start: 0xBCBC0, type: bss, vram: 0x8014FFD0, name: src/game/mojo }
       - { start: 0xBCBC0, type: bss, vram: 0x801500C0, name: src/game/dialog }
-      - { start: 0xBCBC0, type: bss, vram: 0x801517C0, name: src/game/tu_66480 }
+      - { start: 0xBCBC0, type: bss, vram: 0x801517C0, name: src/game/trigger }
       - { start: 0xBCBC0, type: bss, vram: 0x80151F40, name: src/game/iolaus }
       - { start: 0xBCBC0, type: bss, vram: 0x80152170, name: src/game/hercules }
       - { start: 0xBCBC0, type: bss, vram: 0x801524F0, name: src/game/serena }
       - { start: 0xBCBC0, type: bss, vram: 0x80152560, name: src/game/pause }
       - { start: 0xBCBC0, type: bss, vram: 0x801525B0, name: src/game/sched }
-      - { start: 0xBCBC0, type: bss, vram: 0x801585B0, name: src/game/tu_7A5D0 }
-      - { start: 0xBCBC0, type: bss, vram: 0x8017A840, name: src/game/tu_7A8B0 }
+      - { start: 0xBCBC0, type: bss, vram: 0x801585B0, name: src/game/gfxtask }
+      - { start: 0xBCBC0, type: bss, vram: 0x8017A840, name: src/game/effects }
       - { start: 0xBCBC0, type: bss, vram: 0x8017A8F0, name: src/tu_8DA70 }
       - { start: 0xBCBC0, type: bss, vram: 0x8017A900, name: lib/libmus/src/player }
       - { start: 0xBCBC0, type: bss, vram: 0x8017A970, name: lib/libmus/src/player_fx }

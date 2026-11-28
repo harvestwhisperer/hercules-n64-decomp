@@ -3,9 +3,9 @@
 
 extern u32 gScRetraceCount;        /* retrace counter */
 extern OSViMode osViModeTable[]; /* VI mode table */
-extern u64 D_801525B0[0x400]; /* graphics thread stack */
-extern u64 D_801545B0[0x400]; /* audio thread stack */
-extern u64 D_801565B0[0x400]; /* event thread stack */
+extern u64 sScGfxStack[0x400]; /* graphics thread stack */
+extern u64 sScAudioStack[0x400]; /* audio thread stack */
+extern u64 sScEventStack[0x400]; /* event thread stack */
 
 /* Sets up the queues, the VI manager and events (screen blanked), and starts the three threads. */
 void scCreate(Sched *sc, u8 viMode, u8 numFields) {
@@ -31,11 +31,11 @@ void scCreate(Sched *sc, u8 viMode, u8 numFields) {
     osSetEventMesg(OS_EVENT_SP, &sc->rspQ, (OSMesg)SC_RSP_DONE_MSG);
     osSetEventMesg(OS_EVENT_DP, &sc->rdpQ, (OSMesg)SC_RDP_DONE_MSG);
 
-    osCreateThread(&sc->eventThread, 19, scEventThread, sc, D_801565B0 + ARRAY_COUNT(D_801565B0), 120);
+    osCreateThread(&sc->eventThread, 19, scEventThread, sc, sScEventStack + ARRAY_COUNT(sScEventStack), 120);
     osStartThread(&sc->eventThread);
-    osCreateThread(&sc->audioThread, 18, scAudioThread, sc, D_801545B0 + ARRAY_COUNT(D_801545B0), 110);
+    osCreateThread(&sc->audioThread, 18, scAudioThread, sc, sScAudioStack + ARRAY_COUNT(sScAudioStack), 110);
     osStartThread(&sc->audioThread);
-    osCreateThread(&sc->gfxThread, 17, scGfxThread, sc, D_801525B0 + ARRAY_COUNT(D_801525B0), 100);
+    osCreateThread(&sc->gfxThread, 17, scGfxThread, sc, sScGfxStack + ARRAY_COUNT(sScGfxStack), 100);
     osStartThread(&sc->gfxThread);
 }
 

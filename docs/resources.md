@@ -33,16 +33,16 @@ dialog prefix and per `strings` set (no second English), 3 more models and 1 mor
   pointer (`NULL guid(%d) %s %d` with `RESOURCE.c` if it is not loaded). The slot's `tag` is the
   current allocation tag (`SetAllocTag`/`GetAllocTag`); `Resource_FreeTag(tag)` frees every
   resource with that tag.
-- Model slots (0x267): `Resource_LoadModel(slot, id)` / `func_8001B018` / `func_8001B068` load a
+- Model slots (0x267): `Resource_LoadModel(slot, id)` / `func_8001B018` / `ModelSlot_LoadWithGeom` load a
   `model` into its own buffer and convert it (`Model_Convert`, or `Model_ConvertMode2` when the mode
   argument is 2), keeping per-slot bounds, display list and vertex pointers (`gModelSlotDL`,
-  `D_800F4BE8`…, `D_800F95B0`, `D_800F8240`, `D_800F6F00`). Loading a resource already in a slot
+  `gModelSlotBoundsMin`…, `gModelSlotVtx`, `gModelSlotTriBounds`, `gModelSlotTris`). Loading a resource already in a slot
   copies the slot.
 - Animation slots: `Resource_LoadSka(slot, id, x)` loads a `ska` into `gSkaSlots[slot]` (16 bytes
   per slot); `Resource_GetSka(slot)` returns its data for `ska_load`.
 
 Every `Resource_LoadModel` call site passes a `model` ID and every `Resource_LoadSka` call site a `ska`
-ID (constant arguments in `actor_type_load`, `Game_LoadSharedResources`, `func_8000CBF8`, `Mojo_LoadLevel`…).
+ID (constant arguments in `actor_type_load`, `Game_LoadSharedResources`, `Breakables_LoadModels`, `Mojo_LoadLevel`…).
 
 ## `model` (RSP model, version `0x0103`)
 
@@ -103,7 +103,7 @@ without checking it. Chunk types seen: 0x01–0x04, 0x10–0x13, 0x1F–0x24, 0x
 - 0x13: load the level's texture bank (`TexBank_Set`, the second `gLevelTable` ID).
 - 0x11/0x21/0x22: an object. +04 `char name[10]`, whose first character selects the handling
   (`#` `@` `(` `'` point lists via `Sector_Load` with modes 0/1/2/3, `$` `%` `~` model slots
-  via `func_8001B068`), +0E u16 model resource ID. `rsc.py types` names models after these
+  via `ModelSlot_LoadWithGeom`), +0E u16 model resource ID. `rsc.py types` names models after these
   objects.
 - 0x12: a position (s32 x, y, z) for the object being built.
 
@@ -162,7 +162,7 @@ the draw calls' `width`/`height` arguments and match every size exactly (us IDs)
 | `0x13380` | 328×240 | 456, 875, 1464, 1671 | `FrontEnd_Init`/`FrontEnd_Draw`, `StoryPicture_Draw`, save screens: full-screen backgrounds |
 | `0x12C00` | 320×240 | 1385, 2157 | pause screens (`Pause_DrawStats`, `Pause_DrawInventory`) |
 | `0x126B0` | 328×230 | 1500 | pause screen `Pause_DrawMap` |
-| `0x13000` | 512×152 | 2114 | `DrawScrollingPanorama`: title panorama, 38 strips of 4 rows, texels from +0x10, S scrolled by 2 per frame (`D_800B43EC`) |
+| `0x13000` | 512×152 | 2114 | `DrawScrollingPanorama`: title panorama, 38 strips of 4 rows, texels from +0x10, S scrolled by 2 per frame (`sPanoramaScrollS`) |
 | `0x99C0` | 328×120 | 1897–1936 | story pictures (below) |
 | `0x5300` | 256×83 | 1993 | dialog box (`Dialog_Update`) |
 | `0x3CC0`, `0x2820` | 96×162, 96×107 | 1672, 2116 | save menus (`DevScreen_Draw`, `Legal_Draw`) |
@@ -183,11 +183,11 @@ the draw calls' `width`/`height` arguments and match every size exactly (us IDs)
 | `0x100` | 16×16 | 413, 414, 1408–1418 (even) | pause icons |
 
 Icons (high): `gIconTable` is an icon table of resource IDs, `[k]` the image and `[k + 1]` its
-TLUT. `Item_LoadIcon(k)` loads item icons (immediate IDs in a switch), `func_8000CAC8` and
+TLUT. `Item_LoadIcon(k)` loads item icons (immediate IDs in a switch), `Hud_LoadPictures` and
 `Pause_OpenStats` the rest; the pause screens draw `gIconTable[icon]` with `gIconTable[icon + 1]` at
 32×32, 32×19 or 16×16. The item table `gItemTable` (91 × 0x18 bytes) holds the name pointer at +0
 and the icon index at +4. Indices 15–21 (us 367–374 without 372) share TLUT 372 at index 22 and
-are drawn 32×32 by `Hud_Update` as `gIconTable[D_800BD2D0->unk34]`. us 1330 and 1399 are
+are drawn 32×32 by `Hud_Update` as `gIconTable[gPlayer->unk34]`. us 1330 and 1399 are
 32×32 icons that no code loads (inferred from size and content).
 
 Story pictures (high): `gStoryPictureIds` holds 41 IDs: us 456, then 1897–1936. `StoryPicture_Update` (an

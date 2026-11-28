@@ -49,7 +49,7 @@ lib/libsn/src/host_io host_lock candidate libsn C part (host I/O, debug monitor)
 
 These names need libsn source/header confirmation before `atlas.py rename`. Use descriptive notes for the rest. `8BE0` is a strlen clone (keep it static/private).
 
-## src/game/tu_0A450 (us A450-11C70)
+## src/game/game (us A450-11C70)
 
 **Purpose.** Game-session/level manager, about 30 KB:
 - player setup: `Area_Enter` "Unknown player type:%d"; `Player_Switch` "Unknown player idx free/set:%d"
@@ -59,7 +59,7 @@ These names need libsn source/header confirmation before `atlas.py rename`. Use 
 - object position save/restore helpers: `B6C8`/`B6FC`/`B75C`, used by about 20 TUs
 
 ```
-src/game/tu_0A450 DelayLoop candidate pad; no cut
+src/game/game DelayLoop candidate pad; no cut
 ```
 
 **Cuts.** None (medium-high confidence). Only 2 of 68 functions are aligned in all versions.
@@ -67,7 +67,7 @@ src/game/tu_0A450 DelayLoop candidate pad; no cut
 - `Hud_DrawHealthBar`: reject. The code before and after it is cross-linked by single-caller helpers:
   - `Hud_Create` is called only by `A418`.
   - `Area_MakeDialogNames`, `F0D8`, `F208` and `F264` are called only by `9F54`.
-  - `func_8000CBF8` is called only by `99A8`; `CAC8` is called by `99A8`/`10938`.
+  - `Breakables_LoadModels` is called only by `99A8`; `CAC8` is called by `99A8`/`10938`.
   - `DelayLoop` is called by `C1B4`/`DB3C`/`F0D8`/`10938`.
 
   A cut would force all of these to be cross-file globals.
@@ -76,33 +76,33 @@ src/game/tu_0A450 DelayLoop candidate pad; no cut
 
 ## src/game/memory (us 11C70-11E80, MEMORY.c)
 
-**Purpose.** Per-frame dynamic vertex stack and buffers. The vertex index is `D_800C81C8` (max 0x400). The functions:
-- `func_80011070`: room check, "USING TOO MANY VERTICIES"
-- `func_800110C4`: allocate, "Dynamic Vertex stack overrun … MEMORY.c"
-- `func_80011120`: allocates two 0x18000 buffers via `malloc` into `D_800CC1D0..E4`
-- `func_800111A8`: per-frame reset of the vertex stack, of `D_800CC1E8..F4`/`D_800CCB70..78`, and of rot_num `rot_num` ("rot_num overflow")
+**Purpose.** Per-frame dynamic vertex stack and buffers. The vertex index is `gDynVtxTop` (max 0x400). The functions:
+- `DynVtx_Begin`: room check, "USING TOO MANY VERTICIES"
+- `DynVtx_Commit`: allocate, "Dynamic Vertex stack overrun … MEMORY.c"
+- `Memory_Init`: allocates two 0x18000 buffers via `malloc` into `gDisplayListLimits..E4`
+- `Memory_BeginFrame`: per-frame reset of the vertex stack, of `gDynVtxFrameBase..F4`/`D_800CCB70..78`, and of rot_num `rot_num` ("rot_num overflow")
 
 ```
-src/game/memory func_80011070 candidate pad MEMORY.c __FILE__ string (func_800110C4); no cut
+src/game/memory DynVtx_Begin candidate pad MEMORY.c __FILE__ string (DynVtx_Commit); no cut
 ```
 
 **Cuts.** None (high confidence).
-- `func_80011120`: reject. `111A8` (`no`, so it would go with `11120`) resets `D_800C81C8` and `D_800CC1E8`, the exact state of `11070`/`110C4`. The .bss cluster `D_800CC1D0–D_800CC1F4` is shared by `11070`, `11120` and `111A8`, and its rodata `D_80000C70` sits right after the MEMORY.c strings.
+- `Memory_Init`: reject. `111A8` (`no`, so it would go with `11120`) resets `gDynVtxTop` and `gDynVtxFrameBase`, the exact state of `11070`/`110C4`. The .bss cluster `gDisplayListLimits–D_800CC1F4` is shared by `11070`, `11120` and `111A8`, and its rodata `D_80000C70` sits right after the MEMORY.c strings.
 
 **Note.** `D_800A86E0` (.data, between memory's `D_800A86C0` and tu_11E80's `D_800A86F8`) is used only by `RenderState_Set` in tu_13540. That is fine if it is a global defined in MEMORY.c or the tu_11E80 file. `owners.tsv` marks it as a conflict.
 
-## src/game/tu_11E80 (us 11E80-13540)
+## src/game/dlconv (us 11E80-13540)
 
 **Purpose.** Five structurally identical converters from a model command stream (u16 opcodes `0x70xx`) to F3DEX2 GBI. They emit `0x01` G_VTX, `0x05` G_TRI1 and `0x06` G_TRI2, plus `E200001C` othermode. Each has one jump table (`jtbl_80000C90…DD0`). None is referenced from code or data, so they are dead code linked in. `func_80011280` uses `D_800A86F8..8700`; three of them call `func_8001AFE0`/`B038` (tu_1B7A0).
 
 ```
-src/game/tu_11E80 func_80011280 candidate pad; no cut
+src/game/dlconv func_80011280 candidate pad; no cut
 ```
 
 **Cuts.** None (medium-high confidence).
 - `func_80012080`: reject. It is the 4th of five variants of the same routine, with the same switch skeleton, and its callee set matches `1176C`/`11B6C`. The 0x50-byte jump tables are naturally 16-aligned, so rodata says nothing.
 
-## src/game/tu_13540 (us 13540-18AA0)
+## src/game/objdraw (us 13540-18AA0)
 
 **Purpose.** 2D/3D draw primitives on the dynamic vertex stack. The `__FUNCTION__`-style messages name four of them:
 - `DrawTrailEffect` "DrawTrailEffect() no more vtxs"
@@ -114,14 +114,14 @@ Then comes render-state setup:
 - `RenderState_Pack` packs render flags (called about 100 times from 19 TUs); `RenderState_Set` applies them as combine/othermode/texture DL commands
 - `RenderState_Apply` resets the cached state
 
-Then MATRIX.c (matrix pool `D_800BDEA8`, count rot_num `rot_num`, max 0x140).
+Then MATRIX.c (matrix pool `gRotMats`, count rot_num `rot_num`, max 0x140).
 
-Correction to the brief/roadmap: the MATRIX.c users are `func_80017128`, `func_8001727C`, `func_8001751C` and `func_80017A50`; there is no `func_8001724C`. All four pass "MAX NUMBER OF ROT_MATS EXCCEDED %d MAX=%d %s %d" (`D_80000F60`) and "D:/Dev/Hercules/MATRIX.c" (`D_80000F94`), with `__LINE__` 0x93, 0xCC, …, 0x1AB (monotonic). `string_xref.tsv` misses `D_80000F94` because splat emitted it as `.word`.
+Correction to the brief/roadmap: the MATRIX.c users are `RotMat_LoadIdentity`, `RotMat_Load`, `RotMat_LoadObj` and `RotMat_LoadObjF`; there is no `func_8001724C`. All four pass "MAX NUMBER OF ROT_MATS EXCCEDED %d MAX=%d %s %d" (`D_80000F60`) and "D:/Dev/Hercules/MATRIX.c" (`D_80000F94`), with `__LINE__` 0x93, 0xCC, …, 0x1AB (monotonic). `string_xref.tsv` misses `D_80000F94` because splat emitted it as `.word`.
 
 ```
-src/game/tu_13540 Obj_InViewRange candidate pad; Draw* primitives (DrawTrailEffect, DrawScreenGourQuad, Draw3DSprite, DrawGourBall)
-src/game/renderstate RenderState_Apply candidate render-state setup; own .data run gCombineModes-D_800A8876 used only by 16A20/16B58
-src/game/matrix func_80017120 candidate MATRIX.c __FILE__ (func_80017128..80017A50); rodata starts 16-aligned at D_80000F60
+src/game/objdraw Obj_InViewRange candidate pad; Draw* primitives (DrawTrailEffect, DrawScreenGourQuad, Draw3DSprite, DrawGourBall)
+src/game/renderstate RenderState_Apply candidate render-state setup; own .data run gCombineModes-sTexGenScale used only by 16A20/16B58
+src/game/matrix func_80017120 candidate MATRIX.c __FILE__ (RotMat_LoadIdentity..80017A50); rodata starts 16-aligned at D_80000F60
 ```
 
 **Cut at `func_80017120` → `src/game/matrix` (MATRIX.c): high confidence.**
@@ -129,15 +129,15 @@ src/game/matrix func_80017120 candidate MATRIX.c __FILE__ (func_80017128..80017A
 - The first MATRIX user `17128` is `no`, so the object must start at or before it. `func_80017120` is an empty function (`jr ra; nop`) called only by `727C`/`751C`/`7A50`, i.e. a static stub of the MATRIX file.
 - The functions before it (`17098`, `170E0`) are display-list helpers of the draw code, with callers `15A28` and tu_1FCA0.
 - `__LINE__` 147 for the first error site leaves room for the includes plus the stub.
-- The file ends at the TU end, `func_80017CFC` (float matrix → `Mtx` s15.16 conversion, guMtxF2L-like), which fits MATRIX.c.
+- The file ends at the TU end, `RotMat_Build` (float matrix → `Mtx` s15.16 conversion, guMtxF2L-like), which fits MATRIX.c.
 - MATRIX has no .data of its own; it uses only the shared `gDisplayListIndex`.
 
 **Cut at `RenderState_Apply` → `src/game/renderstate`: medium confidence.**
-- .data: the run `gCombineModes–D_800A8876` (combine-mode and othermode tables plus cached-state words initialised to −1) is used only by `16A20`/`16B58`. The preceding draw code (`12940..164B8`, about 13 KB) uses no .data at all. Words `D_800A8768–8794` (inside the region `owners.tsv` gives to tu_11E80's `D_800A8700`) look like more combine-mode entries of the same tables. That suggests this group's .data starts around `0x800A8760`, right after tu_11E80's.
+- .data: the run `gCombineModes–sTexGenScale` (combine-mode and othermode tables plus cached-state words initialised to −1) is used only by `16A20`/`16B58`. The preceding draw code (`12940..164B8`, about 13 KB) uses no .data at all. Words `D_800A8768–8794` (inside the region `owners.tsv` gives to tu_11E80's `D_800A8700`) look like more combine-mode entries of the same tables. That suggests this group's .data starts around `0x800A8760`, right after tu_11E80's.
 - Call locality and subsystem:
   - `16A20` is called only by `16B58`, which directly follows it: a static helper at the head of its file.
   - The group (`16A20`, `16B0C`, `16B58`, `17098`, `170E0`) is a render-state API used by 19 TUs.
-  - The functions before it are consumers (Draw*) that share the vertex-stack globals `D_800C81C8`/`D_800C81D0..DF` with MEMORY.c.
+  - The functions before it are consumers (Draw*) that share the vertex-stack globals `gDynVtxTop`/`gDynVtx..DF` with MEMORY.c.
 - Counter: the Draw* functions are the main in-TU callers of `16B58`, and there is no string or rodata to confirm the boundary.
 
 **Rejected:** `RenderState_ClearPrimDepth` would split it from its twin `RenderState_SetPrimDepth` (`no`); both are set-prim-depth/othermode DL emitters with the same callers (`15A28`, tu_1FCA0:5 each).
@@ -150,7 +150,7 @@ src/game/matrix func_80017120 candidate MATRIX.c __FILE__ (func_80017128..80017A
 | Draw3DSprite | `Draw3DSprite` | "Draw3DSprite() no more vtxs" |
 | DrawGourBall | `DrawGourBall` | "DrawGourBall() no more vtxs" |
 | rot_num | `rot_num` (or `gRotNum`) | "rot_num overflow" in memory `111A8`, which resets it; incremented/checked against 0x140 ("MAX NUMBER OF ROT_MATS") in MATRIX.c |
-| D_800C81C8 | dynamic vertex stack index (note only) | "Dynamic Vertex stack overrun stack=%d max=%d" in `110C4` |
+| gDynVtxTop | dynamic vertex stack index (note only) | "Dynamic Vertex stack overrun stack=%d max=%d" in `110C4` |
 | func_80017120 | keep placeholder | empty stub, no evidence for a name |
 
 The rodata typo "EXCCEDED" and "VERTICIES" are as in the ROM.

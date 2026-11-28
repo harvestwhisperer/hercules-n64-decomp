@@ -10,9 +10,9 @@ Evidence:
   `gCameraPresets` to the mode table); `"couldn't find sector.id:%d\n"` (sector lookup before it);
   `"Unknown camera target object!\n"` / `"Unknown camera target obj99\n"` (`Camera_UpdateFollow`).
 - The camera is the object `gCamera` (callers in main, dialog, braxis, mnem, level and the player TUs tu_6BA50, tu_66C50 and serena pass it to
-  `Camera_SetMode(gCamera, mode, ...)`); `D_800BDB38` is its checkpoint copy (saved into the save
+  `Camera_SetMode(gCamera, mode, ...)`); `gSavedCamera` is its checkpoint copy (saved into the save
   file by `Save_WriteSlot`, restored by main with `unk_170 = gCameraModes[unk_28].unk_0`).
-- `.data` table `gCameraModes`: 20 entries of 0x34 bytes (`Unk_800B4C40`), one per mode; entry 0 is
+- `.data` table `gCameraModes`: 20 entries of 0x34 bytes (`CameraMode`), one per mode; entry 0 is
   the per-frame function (stored in the camera's `unk_170`), the rest are copied into the camera
   by `Camera_SetMode`. Functions in it: `Camera_UpdateFollow` (default follow camera), `func_8002A230`,
   `func_80029FE0`, `func_8002BD70`, `func_8002C6B4` (mode 11), `func_8002CB28`,
@@ -33,12 +33,12 @@ first-frame flag; `unk_E4/E8/EC` (mode 0) player position as ints.
 
 Data of the TU: `gCameraModes` mode table; `D_800B5050` (Vec3f) point the camera looks at while
 `D_800B53F8` is set (also read by tu_0A450 and tu_72FD0), `D_800B5074` its frame countdown;
-`D_800B505C/60` preset thresholds; `D_800B5064` blocked-frame count; `D_800B5068`; `D_800B506C`
-mode to return to; `D_800B5078` (player hidden by `Player_TakeControl` in modes 7/8);
-`gCameraPresets[10]` presets; `D_800B5144`, `D_800B5204`, `D_800B52C4` (f32[16][3] camera offsets);
-`D_800B5384` current offsets; `D_800B5388` (f32[9][3] ray offsets); `D_800B53FC`.
-`.bss`: `D_80145F10` (f32[3] smoothed target, `func_8002BD70`), `D_80145FC0..CC` (four
-distances by player speed), `D_80145FD0` (f32[3] clear camera position for mode 11).
+`sCameraTurnMinSpeed/60` preset thresholds; `sCameraBlockedFrames` blocked-frame count; `D_800B5068`; `sCameraReturnMode`
+mode to return to; `sCameraTookControl` (player hidden by `Player_TakeControl` in modes 7/8);
+`gCameraPresets[10]` presets; `sCameraOffsetsDefault`, `sCameraOffsetsAlt`, `sCameraOffsetsBehind` (f32[16][3] camera offsets);
+`sCameraOffsets` current offsets; `sCameraRayOffsets` (f32[9][3] ray offsets); `D_800B53FC`.
+`.bss`: `sCameraSmoothTarget` (f32[3] smoothed target, `func_8002BD70`), `D_80145FC0..CC` (four
+distances by player speed), `sCameraClearPos` (f32[3] clear camera position for mode 11).
 
 ## Functions
 
@@ -49,22 +49,22 @@ distances by player speed), `D_80145FD0` (f32[3] clear camera position for mode 
 | `func_8002A3A0` | is the point behind the player (first distance, +300 up) in clear view of the player (`Collision_SegmentBlocked`) | `Camera_UpdateFollow` | matching | — |
 | `Camera_UpdateFollow` | default follow mode fn: mode changes (7/8 look-behind, 9 free, C-button view via `func_8002C4B4`), distance by player speed, quaternion slerp orbit, pull-in via `func_8002B1D8` | table | NON_MATCHING: the two turn-rate divisions (`unk_48/32768`, table `unk_2C/32768`) are scheduled in the other order (17 insns) | `Camera_UpdateFollow` (tentative) |
 | `func_8002B1D8` | view test from camera to aim; when blocked tries 16 offsets, returns 0 clear / 1 none helps (mode 2) / 2 offset found (mode 11) / 3 | `Camera_UpdateFollow` | matching | — |
-| `func_8002B520` | casts 9 rays (`D_800B5388`, rotated to the view) from `from` to `to` with `Collision_SegmentBlocked`; returns 0 or 1 + blocked ray; optional matrix and first ray start out | `func_8002B1D8`, `func_8002C4B4` | matching | — |
+| `Camera_RaysBlocked` | casts 9 rays (`sCameraRayOffsets`, rotated to the view) from `from` to `to` with `Collision_SegmentBlocked`; returns 0 or 1 + blocked ray; optional matrix and first ray start out | `func_8002B1D8`, `func_8002C4B4` | matching | — |
 | `Camera_SetMode` | switch camera mode: copies the table entry, sets `unk_170`, player target, distances | ~30 (main, dialog, braxis, mnem, level, tu_0A450, player TUs tu_6BA50/tu_66C50/serena) | NON_MATCHING: ROM's compare trees test 7, then `< 8`, before 9 / 13; plain if/else gives a shorter tree | `Camera_SetMode` (tentative) |
 | `func_8002BD70` | mode fn: camera at `unk_80`, looks at a 1/4-smoothed `unk_2C` | table | matching | — |
 | `func_8002BFF4` | mode fn: camera beyond the player seen from `gBoss`, looks at the boss; fov 55 | table | matching | — |
 | `func_8002C1C8` | mode fn (18): eases to the player, turning until each angle is within 12 | table | matching | — |
 | `func_8002C4B4` | places the camera behind a target, pulling in until the view is clear; returns 0 | `Camera_UpdateFollow` | matching | — |
-| `func_8002C6B4` | mode 11 fn: moves to `D_80145FD0`, then back to the previous mode (9 with button 0x2000) | table | matching | — |
+| `func_8002C6B4` | mode 11 fn: moves to `sCameraClearPos`, then back to the previous mode (9 with button 0x2000) | table | matching | — |
 | `func_8002CB28` | mode fn: camera at `unk_80` looking at `unk_2C`; area 18 stops the blocking object | table | matching | — |
 | `func_8002CD58` | FALSE for modes 3,4,5,8,12,18 | `Serena_Actions` | matching | — |
-| `Camera_Save` | save camera object + globals to the checkpoint copies | `Warp_Update`, `func_80019684`, `func_8002CFDC` | matching | `Camera_Save` (tentative) |
-| `Camera_Restore` | restore them | `Game_Update`, `Warp_Update`, `func_80019684` | matching | `Camera_Restore` (tentative) |
-| `func_8002CFDC` | save, then switch to the area camera object (`gGenObjCameras[]`) with `unk_2C == id` (not in area 44) | `Game_Update` | matching | — |
-| `func_8002D0CC` | fixed-camera fn: views from the object turned around | `func_8002CFDC`, `FrontEnd_Update`, `StoryPicture_Init` | matching | — |
+| `Camera_Save` | save camera object + globals to the checkpoint copies | `Warp_Update`, `Area_ChangeStep`, `Camera_UseAreaCamera` | matching | `Camera_Save` (tentative) |
+| `Camera_Restore` | restore them | `Game_Update`, `Warp_Update`, `Area_ChangeStep` | matching | `Camera_Restore` (tentative) |
+| `Camera_UseAreaCamera` | save, then switch to the area camera object (`gGenObjCameras[]`) with `unk_2C == id` (not in area 44) | `Game_Update` | matching | — |
+| `Camera_UpdateFixed` | fixed-camera fn: views from the object turned around | `Camera_UseAreaCamera`, `FrontEnd_Update`, `StoryPicture_Init` | matching | — |
 | `Camera_SetSectorPreset` | find sector by id in `gSectors`, `ModifyCamera(sector.unk_10)` | player TUs: `Iolaus_UpdateSector` (tu_66C50), `Hercules_UpdateSector` (tu_6BA50), `Serena_UpdateSector` | matching | `Camera_SetSectorPreset` (tentative) |
 | `ModifyCamera` | apply preset 0-9 to the mode table (entries 2, 7, 9) and the camera | `Camera_SetSectorPreset`, `Area_Enter`, the same three player functions | matching | (named) |
-| `func_8002D430` | mode 2, fov 45 | `Iolaus_Actions` (tu_66C50), `Hercules_Actions` (tu_6BA50) | matching | — |
+| `Camera_ResetDefault` | mode 2, fov 45 | `Iolaus_Actions` (tu_66C50), `Hercules_Actions` (tu_6BA50) | matching | — |
 
 ## Proposed renames
 
@@ -86,15 +86,15 @@ distances by player speed), `D_80145FD0` (f32[3] clear camera position for mode 
   `gContPressed[4]`), read as `[0]`; `func_8002A230`, `Cont_Read` and `Dialog_Update` match.
 - `D_800BDA34`: changed in `tu_0A450.h` from `s32` to `f32` (stored with `swc1` by the camera, passed
   as a float argument to `func_8000A8E8`; main.c's `= 0` still matches). Please confirm.
-- Sizes: `gCameraModes` 0x410 (`Unk_800B4C40[20]`), `D_800B5050` 0xC (`Vec3f`), `gCameraPresets` 0xC8
-  (`Unk_800B507C[10]`), `D_800B5144`/`D_800B5204`/`D_800B52C4` 0xC0 each (`f32[16][3]`),
-  `D_800B5388` 0x6C (`f32[9][3]`; `D_800B538C`, `D_800B5390` are inside it), `D_80145F10` 0xC
-  (`D_80145F14`/`D_80145F18` are its elements), `D_80145FD0` 0xC.
-- Made in this pass (pad splits/new types, layout unchanged): `Unk_800B4C40` fields in place of
-  `pad_4`; new `Unk_800B507C`; `Object.unk_E4/E8/EC` (+ `pad_F0`) and `Object.unk_160[3]` (player's
+- Sizes: `gCameraModes` 0x410 (`CameraMode[20]`), `D_800B5050` 0xC (`Vec3f`), `gCameraPresets` 0xC8
+  (`CameraPreset[10]`), `sCameraOffsetsDefault`/`sCameraOffsetsAlt`/`sCameraOffsetsBehind` 0xC0 each (`f32[16][3]`),
+  `sCameraRayOffsets` 0x6C (`f32[9][3]`; `D_800B538C`, `D_800B5390` are inside it), `sCameraSmoothTarget` 0xC
+  (`D_80145F14`/`D_80145F18` are its elements), `sCameraClearPos` 0xC.
+- Made in this pass (pad splits/new types, layout unchanged): `CameraMode` fields in place of
+  `pad_4`; new `CameraPreset`; `Object.unk_E4/E8/EC` (+ `pad_F0`) and `Object.unk_160[3]` (player's
   previous position: the camera uses `Vec3_Distance(unk_160, unk_FC)` as speed).
 - New prototypes: `Camera_SetViewRotation(Object *)` in tu_13540.h, `Collision_SegmentBlocked(f32 *, f32 *)` in
-  collision.h (returns nonzero when the segment is blocked; sets `D_800BD9D4` to the hit
+  collision.h (returns nonzero when the segment is blocked; sets `gSegmentHitObject` to the hit
   object), new header `tu_72FD0.h` with `Player_FindAimTarget(Object *, s32, s32)`.
 
 ## Version differences
@@ -114,3 +114,17 @@ None (no camera function differs in `research/version_map/`); all four versions 
 - `func_8002C6B4`: one `dist` variable for two square roots; a two-way call argument is two calls.
 - Unused locals pad several frames (`f32 unused[3]`, `f32 unused1[4]`, `f32 unused2[12]`).
 - `Camera_UpdateFollow` transforms with `+ (f64)m[3][i]` (double add of the translation row).
+
+## Identification pass (data)
+
+- Mode table (ROM dump): `unk_4` is 13, 0 or -1 (`>= 0`: target `Obj_FindType(13)`); `unk_8/C/10`
+  the aim offset (0, 300 or 180..349, 0); `unk_14[4]` distances; `unk_24` pitch, `unk_28` yaw
+  (0x8000 = behind); `unk_2C` turn rate (0x8000 = 1); `unk_30` turn angle (0x5400 typical).
+  Field names in the fields map (`CameraMode` → `CameraMode`, `CameraPreset` → `CameraPreset`).
+- Preset `unk_10`/`unk_12` (30/10 or 1/0) go to `sCameraTurnMinSpeed` (minimum player speed for turning)
+  and `sCameraTurnIdleFrames` (frames of slow movement, counted in `D_800BC9E4` by the player TUs).
+- `D_80145FC0..CC` stay four scalars: as an `s32[4]` five camera functions stop matching.
+- Sizes: `gCameraModes` 0x410, `gCameraPresets` 0xC8, `D_800B5050` 0xC, the three offset tables
+  0xC0, `sCameraRayOffsets` 0x6C, `sCameraSmoothTarget`/`sCameraClearPos` 0xC.
+- `D_800B53F8` (set by B for 80 frames, when blocked, in modes 7/8; holds the distance and
+  the look point `D_800B5050`) and `D_800B53FC` are not named: their purpose is not clear enough.

@@ -2,9 +2,9 @@
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | Witch_Create | 80083E90 | 0x150 | - | - | mojo:1 | Witch_Update | tu_17620 tu_3E260 | 3 | -
 open ro ALIGN us | Witch_Update | 80083FE0 | 0x5E8 | - | Witch_Create Witch_Hurt | tu_304C0:1 | Witch_Rise Witch_Sink Witch_Defeated | audio collision random tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 tu_7A8B0 | 2 | -
-no | func_800845C8 | 800845C8 | 0xB0 | - | Witch_Hurt Witch_Contact | - | - | audio random | 0 | -
-no | Witch_Hurt | 80084678 | 0x318 | - | Witch_Contact | - | Witch_Update func_800845C8 Witch_Sink | audio collision random tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 tu_7A8B0 | 1 | -
+no | Witch_PlayHitSounds | 800845C8 | 0xB0 | - | Witch_Hurt Witch_Contact | - | - | audio random | 0 | -
+no | Witch_Hurt | 80084678 | 0x318 | - | Witch_Contact | - | Witch_Update Witch_PlayHitSounds Witch_Sink | audio collision random tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 tu_7A8B0 | 1 | -
 open ro ALIGN us | Witch_Rise | 80084990 | 0x54 | - | Witch_Update | - | - | - | 0 | -
 no | Witch_Sink | 800849E4 | 0x64 | - | Witch_Update Witch_Hurt Witch_Defeated | - | - | - | 0 | -
 no | Witch_Defeated | 80084A48 | 0xA8 | - | Witch_Update Witch_Contact | - | Witch_Sink | tu_3E260 | 0 | -
-open ro ALIGN us | Witch_Contact | 80084AF0 | 0x520 | - | - | tu_304C0:2 tu_56610:1 tu_66C50:1 tu_6BA50:2 tu_72FD0:2 | func_800845C8 Witch_Hurt Witch_Defeated | audio random tu_1C7E0 tu_304C0 tu_7A8B0 vecmath | 3 | -
+open ro ALIGN us | Witch_Contact | 80084AF0 | 0x520 | - | - | tu_304C0:2 tu_56610:1 tu_66C50:1 tu_6BA50:2 tu_72FD0:2 | Witch_PlayHitSounds Witch_Hurt Witch_Defeated | audio random tu_1C7E0 tu_304C0 tu_7A8B0 vecmath | 3 | -

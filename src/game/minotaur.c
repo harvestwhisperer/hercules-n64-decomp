@@ -4,12 +4,12 @@
 #include "src/game/dialog.h"
 #include "src/game/minotaur.h"
 #include "src/game/renderstate.h"
-#include "src/game/tu_0A450.h"
-#include "src/game/tu_1C7E0.h"
-#include "src/game/tu_26510.h"
-#include "src/game/tu_304C0.h"
+#include "src/game/game.h"
+#include "src/game/mathutil.h"
+#include "src/game/motion.h"
+#include "src/game/actor.h"
 #include "src/game/model.h"
-#include "src/game/tu_7A8B0.h"
+#include "src/game/effects.h"
 
 /* Minotaur (object type 0x15). Packed state words: unk_44 = walk timer << 16 | turn timer,
  * unk_74 = state timer << 16 | state, unk_48 low half = angle from the player.
@@ -28,26 +28,26 @@ Object *Minotaur_Create(s32 x, s32 y, s32 z, s32 model) {
     Object *trail;
 
     obj->priority = 2;
-    obj->unk_18 = 0xFF;
-    obj->unk_FC[0] = x;
-    obj->unk_FC[1] = y;
+    obj->alpha = 0xFF;
+    obj->worldPos[0] = x;
+    obj->worldPos[1] = y;
     obj->unk_6C = x;
     obj->unk_70 = z;
-    obj->unk_FC[2] = z;
-    obj->unk_138 = y;
+    obj->worldPos[2] = z;
+    obj->floorY = y;
     obj->unk_2C = 2000;
     obj->unk_84 = -1;
     obj->unk_48 = 0;
     obj->unk_44 = 0;
-    obj->unk_170 = Minotaur_Update;
+    obj->update = Minotaur_Update;
     obj->unk_34 = 0;
     obj->unk_74 = 0;
     obj->unk_4C.w = 0;
     obj->unk_28 = 0;
-    obj->unk_14 = RenderState_Pack(1, 1, 2, 3, 0, 0, 1, 0);
+    obj->renderState = RenderState_Pack(1, 1, 2, 3, 0, 0, 1, 0);
     obj->type = 0x15;
-    obj->unk_AC = &D_800BDD40;
-    obj->unk_B4 = obj->unk_B8 = 2000;
+    obj->attachMtx = &gHercGrabRootMtx;
+    obj->health = obj->maxHealth = 2000;
     obj->scale[0] = 16.0f;
     obj->scale[1] = 16.0f;
     obj->scale[2] = 16.0f;
@@ -61,13 +61,13 @@ Object *Minotaur_Create(s32 x, s32 y, s32 z, s32 model) {
     end[1] = 10000.0f;
     end[2] = 0.0f;
     color[2] = 0;
-    trail = TrailEffect_Create(&D_800BDCE8, start, end, color, 4);
+    trail = TrailEffect_Create(&gMinotaurAxeMtx, start, end, color, 4);
     obj->unk_7C = (s32)trail;
     trail->priority = 8;
     ModelActor_SetAnim(obj, 0x95, 0xA0);
-    obj->unk_128 = 100.0f;
-    obj->unk_12C = 500.0f;
-    obj->unk_130 = 200.0f;
+    obj->radius = 100.0f;
+    obj->height = 500.0f;
+    obj->shadowSize = 200.0f;
     return obj;
 }
 
@@ -75,27 +75,27 @@ Object *Minotaur_Create(s32 x, s32 y, s32 z, s32 model) {
  * the area's song (if the battle song was started), frees the trail and itself and starts the
  * area's DLMINO_* dialog if the player is alive. */
 void Minotaur_Defeated(Object *obj) {
-    if (obj->unk_170 != Minotaur_Defeated) {
-        Audio_PlaySfxAt(guRandom() % 3 + 0x5E, 1, 6000.0f, obj->unk_FC, 0);
+    if (obj->update != Minotaur_Defeated) {
+        Audio_PlaySfxAt(guRandom() % 3 + 0x5E, 1, 6000.0f, obj->worldPos, 0);
         ModelActor_SetAnim(obj, 0x99, 0x80);
-        obj->unk_170 = Minotaur_Defeated;
-        Audio_SetMusicFade(-(D_800BD464 / 23));
+        obj->update = Minotaur_Defeated;
+        Audio_SetMusicFade(-(gMusicVolume / 23));
     }
     if ((D_800B5B00 = ModelActor_AnimOnce(obj)) == 1) {
         obj->priority = 8;
-        obj->unk_18 -= 6;
+        obj->alpha -= 6;
     }
-    if (obj->unk_18 <= 0) {
+    if (obj->alpha <= 0) {
         if (obj->unk_9C != 0) {
-            func_800243E0(D_800BCC58);
+            Audio_PlayAreaSong(gCurrentArea);
             obj->unk_9C = 0;
         }
-        obj->unk_18 = 1;
+        obj->alpha = 1;
         Obj_DropItem(obj);
         ((Object *)obj->unk_7C)->destroy((Object *)obj->unk_7C);
         obj->destroy(obj);
-        if (D_800BD2D0->unk_B4 > 0) {
-            switch (D_800BCC58) {
+        if (gPlayer->health > 0) {
+            switch (gCurrentArea) {
                 case 0x17:
                     Dialog_LoadByName("DLMINO_ASTRLAIR");
                     break;
@@ -111,7 +111,7 @@ void Minotaur_Defeated(Object *obj) {
 }
 
 /* Wanders around (homeX, homeZ): walks with random turns while within `radius`, heads back
- * home when outside it; faces the player instead while unk_B0 <= 5000 and the player's
+ * home when outside it; faces the player instead while dist <= 5000 and the player's
  * unk_44 > 30. */
 void Minotaur_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
     s32 walkTimer;
@@ -129,9 +129,9 @@ void Minotaur_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
     facing = obj->unk_48 & 0xFFFF;
     state = obj->unk_74 & 0xFFFF;
 
-    if (obj->unk_B0 <= 5000 && D_800BD2D0->unk_44 > 30) {
-        facing = atan2s(obj->unk_FC[0] - D_800BD2D0->unk_FC[0], obj->unk_FC[2] - D_800BD2D0->unk_FC[2]) & 0xFFFF;
-        obj->unk_8 = AngleApproach((facing + 0x8000) & 0xFFFF, obj->unk_8 & 0xFFFF, 6);
+    if (obj->dist <= 5000 && gPlayer->unk_44 > 30) {
+        facing = atan2s(obj->worldPos[0] - gPlayer->worldPos[0], obj->worldPos[2] - gPlayer->worldPos[2]) & 0xFFFF;
+        obj->rotY = AngleApproach((facing + 0x8000) & 0xFFFF, obj->rotY & 0xFFFF, 6);
         ModelActor_SetAnim(obj, 0x94, 0xA0);
         obj->unk_48 = (hi48 << 16) | facing;
         return;
@@ -141,35 +141,35 @@ void Minotaur_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
         if (state == 4) {
             ModelActor_SetAnim(obj, 0x94, 0xA0);
         } else {
-            ModelActor_SetAnim(obj, obj->unk_A4, 0xA0);
+            ModelActor_SetAnim(obj, obj->anim, 0xA0);
         }
-        if (obj->unk_A4 == 0x94) {
-            dx = obj->unk_FC[0] - homeX;
-            dz = obj->unk_FC[2] - homeZ;
+        if (obj->anim == 0x94) {
+            dx = obj->worldPos[0] - homeX;
+            dz = obj->worldPos[2] - homeZ;
             dist = sqrtf(dx * dx + dz * dz);
             if (turnTimer != 0) {
                 turnTimer--;
-                obj->unk_8 = AngleApproach((D_80146560 + 0x8000) & 0xFFFF, obj->unk_8 & 0xFFFF, 15);
+                obj->rotY = AngleApproach((D_80146560 + 0x8000) & 0xFFFF, obj->rotY & 0xFFFF, 15);
             } else if (dist > radius) {
                 turnTimer = RandRange(190, 400);
                 D_80146560 = atan2s(dx, dz) & 0xFFFF;
-                obj->unk_8 = AngleApproach((D_80146560 + 0x8000) & 0xFFFF, obj->unk_8 & 0xFFFF, 10);
+                obj->rotY = AngleApproach((D_80146560 + 0x8000) & 0xFFFF, obj->rotY & 0xFFFF, 10);
             } else {
                 turnTimer = RandRange(90, 170);
-                D_80146560 = (obj->unk_8 + RandRange(0, 0xFFFF)) & 0xFFFF;
-                obj->unk_8 = AngleApproach((D_80146560 + 0x8000) & 0xFFFF, obj->unk_8 & 0xFFFF, 15);
+                D_80146560 = (obj->rotY + RandRange(0, 0xFFFF)) & 0xFFFF;
+                obj->rotY = AngleApproach((D_80146560 + 0x8000) & 0xFFFF, obj->rotY & 0xFFFF, 15);
             }
-            obj->vel[0] = func_8001C724(120, obj->unk_8) * 2;
-            obj->vel[2] = func_8001C6E4(120, obj->unk_8) * 2;
+            obj->vel[0] = MulSin(120, obj->rotY) * 2;
+            obj->vel[2] = MulCos(120, obj->rotY) * 2;
             Obj_ApplyVelocity(obj);
             if (Obj_InSectorKind(obj, 4)) {
                 func_8000B730(obj);
             }
         }
     } else if (state == 3) {
-        if (obj->unk_A4 == 0x97) {
+        if (obj->anim == 0x97) {
             ModelActor_SetAnim(obj, 0x94, 0xA0);
-            D_80146560 = (obj->unk_8 + 0x8000) & 0xFFFF;
+            D_80146560 = (obj->rotY + 0x8000) & 0xFFFF;
             turnTimer = RandRange(130, 160);
             walkTimer = RandRange(30, 40);
         } else {
@@ -189,18 +189,18 @@ void Minotaur_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
         }
         walkTimer = RandRange(20, 110);
     }
-    if (state == 3 && obj->unk_A4 == 0x95) {
+    if (state == 3 && obj->anim == 0x95) {
         obj->unk_74 &= 0xFFFF0000;
     }
     if (guRandom() % 240 == 0) {
-        Audio_PlaySfxAt(guRandom() % 2 + 0x64, 1, 5000.0f, obj->unk_FC, 0);
+        Audio_PlaySfxAt(guRandom() % 2 + 0x64, 1, 5000.0f, obj->worldPos, 0);
     }
     obj->unk_48 = (hi48 << 16) | facing;
     obj->unk_44 = (walkTimer << 16) | turnTimer;
 }
 
 /* Fights the player at distance `dist`: runs at them beyond 900; within 900, while the
- * player's unk_C4 < 0x1000, lunges (0x98, beyond 400) or swings (0x96); otherwise turns
+ * player's viewAngle < 0x1000, lunges (0x98, beyond 400) or swings (0x96); otherwise turns
  * towards them. */
 void Minotaur_Fight(Object *obj, s32 dist) {
     s32 walkTimer;
@@ -217,50 +217,50 @@ void Minotaur_Fight(Object *obj, s32 dist) {
     turnTimer = obj->unk_44 & 0xFFFF;
 
     if (dist > 900) {
-        dx = obj->unk_FC[0] - D_800BD2D0->unk_FC[0];
-        dz = obj->unk_FC[2] - D_800BD2D0->unk_FC[2];
+        dx = obj->worldPos[0] - gPlayer->worldPos[0];
+        dz = obj->worldPos[2] - gPlayer->worldPos[2];
         ModelActor_SetAnim(obj, 0x97, 0x100);
         angle = atan2s(dx, dz) & 0xFFFF;
-        obj->unk_8 = AngleApproach((angle + 0x8000) & 0xFFFF, obj->unk_8 & 0xFFFF, 3);
-        obj->vel[0] = func_8001C724(800, obj->unk_8);
-        obj->vel[2] = func_8001C6E4(800, obj->unk_8);
+        obj->rotY = AngleApproach((angle + 0x8000) & 0xFFFF, obj->rotY & 0xFFFF, 3);
+        obj->vel[0] = MulSin(800, obj->rotY);
+        obj->vel[2] = MulCos(800, obj->rotY);
         Obj_ApplyVelocity(obj);
         if (Obj_InSectorKind(obj, 4)) {
             func_8000B730(obj);
         }
     } else if (dist > 400) {
-        if (D_800BD2D0->unk_C4 < 0x1000) {
-            obj->vel[0] = func_8001C724(800, obj->unk_8);
-            obj->vel[2] = func_8001C6E4(800, obj->unk_8);
+        if (gPlayer->viewAngle < 0x1000) {
+            obj->vel[0] = MulSin(800, obj->rotY);
+            obj->vel[2] = MulCos(800, obj->rotY);
             Obj_ApplyVelocity(obj);
-            func_8003FD98(obj, 0x98, 0x100);
-            Audio_PlaySfxAt(guRandom() % 2 + 0x66, 1, 5000.0f, obj->unk_FC, 0);
+            ModelActor_StartAnim(obj, 0x98, 0x100);
+            Audio_PlaySfxAt(guRandom() % 2 + 0x66, 1, 5000.0f, obj->worldPos, 0);
             ((Object *)obj->unk_7C)->unk_50 = -40;
             if (Obj_InSectorKind(obj, 4)) {
                 func_8000B730(obj);
             }
         } else {
-            dx = obj->unk_FC[0] - D_800BD2D0->unk_FC[0];
-            dz = obj->unk_FC[2] - D_800BD2D0->unk_FC[2];
+            dx = obj->worldPos[0] - gPlayer->worldPos[0];
+            dz = obj->worldPos[2] - gPlayer->worldPos[2];
             ModelActor_SetAnim(obj, 0x94, 0xA0);
             angle = atan2s(dx, dz) & 0xFFFF;
-            obj->unk_8 = AngleApproach((angle + 0x8000) & 0xFFFF, obj->unk_8 & 0xFFFF, 10);
+            obj->rotY = AngleApproach((angle + 0x8000) & 0xFFFF, obj->rotY & 0xFFFF, 10);
             if (guRandom() % 160 == 0) {
-                Audio_PlaySfxAt(guRandom() % 2 + 0x64, 1, 5000.0f, obj->unk_FC, 0);
+                Audio_PlaySfxAt(guRandom() % 2 + 0x64, 1, 5000.0f, obj->worldPos, 0);
             }
         }
-    } else if (D_800BD2D0->unk_C4 < 0x1000) {
+    } else if (gPlayer->viewAngle < 0x1000) {
         ModelActor_SetAnim(obj, 0x96, 0x180);
         if (guRandom() & 1) {
-            Audio_PlaySfxAt(guRandom() % 3 + 0x68, 1, 5000.0f, obj->unk_FC, 0);
+            Audio_PlaySfxAt(guRandom() % 3 + 0x68, 1, 5000.0f, obj->worldPos, 0);
         }
         ((Object *)obj->unk_7C)->unk_50 = -40;
     } else {
-        angle = atan2s(obj->unk_FC[0] - D_800BD2D0->unk_FC[0], obj->unk_FC[2] - D_800BD2D0->unk_FC[2]) & 0xFFFF;
-        obj->unk_8 = AngleApproach((angle + 0x8000) & 0xFFFF, obj->unk_8 & 0xFFFF, 10);
+        angle = atan2s(obj->worldPos[0] - gPlayer->worldPos[0], obj->worldPos[2] - gPlayer->worldPos[2]) & 0xFFFF;
+        obj->rotY = AngleApproach((angle + 0x8000) & 0xFFFF, obj->rotY & 0xFFFF, 10);
         ModelActor_SetAnim(obj, 0x94, 0xA0);
         if (guRandom() % 160 == 0) {
-            Audio_PlaySfxAt(guRandom() % 2 + 0x64, 1, 5000.0f, obj->unk_FC, 0);
+            Audio_PlaySfxAt(guRandom() % 2 + 0x64, 1, 5000.0f, obj->worldPos, 0);
         }
     }
     obj->unk_48 = (hi48 << 16) | lo48;
@@ -269,50 +269,50 @@ void Minotaur_Fight(Object *obj, s32 dist) {
 
 /* Hit sounds: the player's cry (by player type) and the Minotaur's grunt. */
 void Minotaur_PlayHitSounds(Object *obj) {
-    if (D_800BD2D0->unk_10 == 3 || D_800BD2D0->unk_10 == 4) {
-        Audio_PlaySfxAt(guRandom() % 4 + 0x7E, 1, 4000.0f, obj->unk_FC, 0);
-    } else if (D_800BD2D0->unk_10 == 1 || D_800BD2D0->unk_10 == 2) {
-        Audio_PlaySfxAt(guRandom() % 2 + 0x72, 0, 4000.0f, obj->unk_FC, 0);
+    if (gPlayer->vid == 3 || gPlayer->vid == 4) {
+        Audio_PlaySfxAt(guRandom() % 4 + 0x7E, 1, 4000.0f, obj->worldPos, 0);
+    } else if (gPlayer->vid == 1 || gPlayer->vid == 2) {
+        Audio_PlaySfxAt(guRandom() % 2 + 0x72, 0, 4000.0f, obj->worldPos, 0);
     }
-    Audio_PlaySfxAt(guRandom() % 3 + 0x61, 1, 5000.0f, obj->unk_FC, 0);
+    Audio_PlaySfxAt(guRandom() % 3 + 0x61, 1, 5000.0f, obj->worldPos, 0);
 }
 
 /* Hurt: hurt animation, hit sounds and a hit effect; back to Minotaur_Update when it ends. */
 void Minotaur_Hurt(Object *obj) {
     s32 done;
 
-    if (obj->unk_170 != Minotaur_Hurt) {
+    if (obj->update != Minotaur_Hurt) {
         ModelActor_SetAnim(obj, guRandom() % 2 + 0x9C, 0x100);
         Minotaur_PlayHitSounds(obj);
-        obj->unk_170 = Minotaur_Hurt;
-        ParticleGen_Create(6, (s32)obj->unk_FC, 0, 16, 16, 0, (Object *)11,
-                      (Object *)(s32)(D_800BD2D0->unk_12C - 50.0f), 300, 150, -1300, (void *)15, 1);
+        obj->update = Minotaur_Hurt;
+        ParticleGen_Create(6, obj->worldPos, 0, 16, 16, 0, (Object *)11,
+                      (Object *)(s32)(gPlayer->height - 50.0f), 300, 150, -1300, (void *)15, 1);
     }
     Obj_SavePos(obj);
     done = ModelActor_AnimOnce(obj);
     obj->unk_68 = 0;
     if (done == 1) {
-        obj->unk_170 = Minotaur_Update;
+        obj->update = Minotaur_Update;
     }
 }
 
 /* Knocked down: recovers health (+5 per frame, up to a third of the maximum) for unk_68
  * frames, then returns to Minotaur_Update. */
 void Minotaur_KnockedDown(Object *obj) {
-    if (obj->unk_170 != Minotaur_KnockedDown) {
-        obj->unk_170 = Minotaur_KnockedDown;
+    if (obj->update != Minotaur_KnockedDown) {
+        obj->update = Minotaur_KnockedDown;
         Minotaur_PlayHitSounds(obj);
     }
     Obj_SavePos(obj);
     ModelActor_AnimLoop(obj);
     ModelActor_SetAnim(obj, 0x9E, 0x190);
     obj->unk_58 = 0;
-    obj->unk_B4 += 5;
-    if (obj->unk_B4 > obj->unk_B8 / 3) {
-        obj->unk_B4 = obj->unk_B8 / 3;
+    obj->health += 5;
+    if (obj->health > obj->maxHealth / 3) {
+        obj->health = obj->maxHealth / 3;
     }
     if (obj->unk_68-- <= 0) {
-        obj->unk_170 = Minotaur_Update;
+        obj->update = Minotaur_Update;
     }
 }
 
@@ -342,21 +342,21 @@ void Minotaur_TurnToPlayer(Object *obj) {
     }
     obj->unk_74 = (stateTimer << 16) | state;
     if (turnTimer != 0) {
-        heading = obj->unk_8 & 0xFFFF;
+        heading = obj->rotY & 0xFFFF;
         turnTimer--;
         if (D_800B5B04 + 0x2000 >= heading && heading >= D_800B5B04 - 0x2000) {
             turnTimer = 0;
         } else {
-            obj->unk_8 = AngleApproach(D_800B5B04 & 0xFFFF, heading, 10);
+            obj->rotY = AngleApproach(D_800B5B04 & 0xFFFF, heading, 10);
             ModelActor_SetAnim(obj, 0x94, 0xA0);
         }
     } else {
-        D_800B5B04 = atan2s(obj->unk_FC[0] - D_800BD2D0->unk_FC[0], obj->unk_FC[2] - D_800BD2D0->unk_FC[2]) & 0xFFFF;
-        obj->unk_8 = AngleApproach((D_800B5B04 + 0x8000) & 0xFFFF, obj->unk_8 & 0xFFFF, 6);
+        D_800B5B04 = atan2s(obj->worldPos[0] - gPlayer->worldPos[0], obj->worldPos[2] - gPlayer->worldPos[2]) & 0xFFFF;
+        obj->rotY = AngleApproach((D_800B5B04 + 0x8000) & 0xFFFF, obj->rotY & 0xFFFF, 6);
         ModelActor_SetAnim(obj, 0x94, 0xA0);
     }
     if (guRandom() % 240 == 0) {
-        Audio_PlaySfxAt(guRandom() % 2 + 0x64, 1, 5000.0f, obj->unk_FC, 0);
+        Audio_PlaySfxAt(guRandom() % 2 + 0x64, 1, 5000.0f, obj->worldPos, 0);
     }
     obj->unk_44 = (hi44 << 16) | turnTimer;
 }
@@ -371,13 +371,13 @@ void Minotaur_Update(Object *obj) {
     s32 dist;
     s32 angle;
 
-    if (obj->unk_B4 <= 0) {
+    if (obj->health <= 0) {
         Minotaur_Defeated(obj);
         return;
     }
     Obj_SavePos(obj);
     obj->unk_68 = 0;
-    obj->unk_E0 = 0;
+    obj->spellHit = 0;
     if (obj->unk_58 != 0) {
         obj->unk_58 -= 2;
         if (obj->unk_58 < 0) {
@@ -386,29 +386,29 @@ void Minotaur_Update(Object *obj) {
     }
 
     trail = (Object *)obj->unk_7C;
-    switch (obj->unk_A4) {
+    switch (obj->anim) {
         case 0x98:
-            if (!(obj->unk_124 < 12.0f) && obj->unk_124 < 21.0f) {
+            if (!(obj->animTime < 12.0f) && obj->animTime < 21.0f) {
                 if (trail->unk_50 != -40) {
                     trail->unk_50 = 0xFFFF;
                 }
             } else if (trail->unk_50 == -40) {
                 trail->unk_50 = -60;
             }
-            if (!(obj->unk_124 < 14.0f) && obj->unk_124 < 17.0f) {
-                Audio_PlaySfxAt(0x2F, 0, 4000.0f, obj->unk_FC, 0);
+            if (!(obj->animTime < 14.0f) && obj->animTime < 17.0f) {
+                Audio_PlaySfxAt(0x2F, 0, 4000.0f, obj->worldPos, 0);
             }
             break;
         case 0x96:
-            if (!(obj->unk_124 < 20.0f) && obj->unk_124 < 41.0f) {
+            if (!(obj->animTime < 20.0f) && obj->animTime < 41.0f) {
                 if (trail->unk_50 != -40) {
                     trail->unk_50 = 0xFFFF;
                 }
             } else if (trail->unk_50 == -40) {
                 trail->unk_50 = -60;
             }
-            if (!(obj->unk_124 < 21.0f) && obj->unk_124 < 24.0f) {
-                Audio_PlaySfxAt(0x2F, 0, 4000.0f, obj->unk_FC, 0);
+            if (!(obj->animTime < 21.0f) && obj->animTime < 24.0f) {
+                Audio_PlaySfxAt(0x2F, 0, 4000.0f, obj->worldPos, 0);
             }
             break;
         default:
@@ -418,86 +418,86 @@ void Minotaur_Update(Object *obj) {
             break;
     }
 
-    if (obj->unk_A4 == 0xA4 || obj->unk_A4 == 0xA2) {
+    if (obj->anim == 0xA4 || obj->anim == 0xA2) {
         done = ModelActor_AnimOnce(obj);
     } else {
         done = ModelActor_AnimLoop(obj);
     }
 
     if (!done) {
-        switch (obj->unk_A4) {
+        switch (obj->anim) {
             case 0x96:
             case 0x9A:
                 return;
             case 0x98:
-                obj->vel[0] = func_8001C724(700, obj->unk_8);
-                obj->vel[2] = func_8001C6E4(700, obj->unk_8);
+                obj->vel[0] = MulSin(700, obj->rotY);
+                obj->vel[2] = MulCos(700, obj->rotY);
                 Obj_ApplyVelocity(obj);
                 if (Obj_InSectorKind(obj, 4)) {
                     func_8000B730(obj);
                 }
-                gFloorY = obj->unk_138;
+                gFloorY = obj->floorY;
                 Obj_MoveAndLand(obj, 0);
-                obj->unk_FC[1] = obj->unk_138 = gFloorY;
+                obj->worldPos[1] = obj->floorY = gFloorY;
                 Actor_FloorHazard(obj);
                 Obj_BumpActors(obj, 150, 300, 150, 150, 0);
-                if (obj->unk_124 >= 17.0f && obj->unk_124 < 20.0f) {
+                if (obj->animTime >= 17.0f && obj->animTime < 20.0f) {
                     if (D_800BDCE0 != 0) {
                         Actor_PlayFootstep(obj, 0x4D);
                     } else if (gFloorObject != NULL) {
                         Actor_PlayFootstep(obj, gFloorObject->unk_D8);
                     } else {
-                        Actor_PlayFootstep(obj, D_800BCCCC);
+                        Actor_PlayFootstep(obj, gFootstepSfx);
                     }
                 }
                 return;
             case 0xA2:
             case 0xA4:
-                angle = atan2s(obj->unk_FC[0] - D_800BD2D0->unk_FC[0], obj->unk_FC[2] - D_800BD2D0->unk_FC[2]) & 0xFFFF;
-                obj->unk_8 = AngleApproach((angle + 0x8000) & 0xFFFF, obj->unk_8 & 0xFFFF, 6);
+                angle = atan2s(obj->worldPos[0] - gPlayer->worldPos[0], obj->worldPos[2] - gPlayer->worldPos[2]) & 0xFFFF;
+                obj->rotY = AngleApproach((angle + 0x8000) & 0xFFFF, obj->rotY & 0xFFFF, 6);
                 return;
         }
-    } else if (obj->unk_A4 == 0xA4) {
+    } else if (obj->anim == 0xA4) {
         if (obj->unk_90 != 0) {
             obj->unk_90--;
-            angle = atan2s(obj->unk_FC[0] - D_800BD2D0->unk_FC[0], obj->unk_FC[2] - D_800BD2D0->unk_FC[2]) & 0xFFFF;
-            obj->unk_8 = AngleApproach((angle + 0x8000) & 0xFFFF, obj->unk_8 & 0xFFFF, 6);
+            angle = atan2s(obj->worldPos[0] - gPlayer->worldPos[0], obj->worldPos[2] - gPlayer->worldPos[2]) & 0xFFFF;
+            obj->rotY = AngleApproach((angle + 0x8000) & 0xFFFF, obj->rotY & 0xFFFF, 6);
         } else {
             ModelActor_SetAnim(obj, 0xA2, 0x180);
         }
         return;
-    } else if (obj->unk_A4 == 0xA2) {
-        Audio_PlaySfxAt(guRandom() % 2 + 0x66, 1, 5000.0f, obj->unk_FC, 0);
+    } else if (obj->anim == 0xA2) {
+        Audio_PlaySfxAt(guRandom() % 2 + 0x66, 1, 5000.0f, obj->worldPos, 0);
         ModelActor_SetAnim(obj, 0xA1, 0x100);
         obj->unk_90 = RandRange(25, 90);
         return;
-    } else if (D_800BD2D0->unk_B4 <= 0) {
-        switch (obj->unk_A4) {
+    } else if (gPlayer->health <= 0) {
+        switch (obj->anim) {
             case 0x96:
             case 0x98:
             case 0xA1:
                 ModelActor_SetAnim(obj, 0x9A, 0x100);
-                Audio_PlaySfxAt(guRandom() % 2 + 0x66, 1, 5000.0f, obj->unk_FC, 0);
+                Audio_PlaySfxAt(guRandom() % 2 + 0x66, 1, 5000.0f, obj->worldPos, 0);
                 return;
         }
     }
 
-    if (obj->unk_A4 == 0xA1) {
-        obj->vel[0] = func_8001C724(800, obj->unk_8);
-        obj->vel[2] = func_8001C6E4(800, obj->unk_8);
+    if (obj->anim == 0xA1) {
+        obj->vel[0] = MulSin(800, obj->rotY);
+        obj->vel[2] = MulCos(800, obj->rotY);
         Obj_ApplyVelocity(obj);
         if (Obj_InSectorKind(obj, 4)) {
             func_8000B730(obj);
         }
-        gFloorY = obj->unk_138;
+        gFloorY = obj->floorY;
         Obj_MoveAndLand(obj, 0);
-        obj->unk_FC[1] = obj->unk_138 = gFloorY;
+        obj->worldPos[1] = obj->floorY = gFloorY;
         Actor_FloorHazard(obj);
         Obj_BumpActors(obj, 200, 500, 200, 200, 0);
         if (gFloorObject != NULL) {
             Minotaur_Footsteps(obj, gFloorObject->unk_D8);
         } else {
-            Minotaur_Footsteps(obj, D_800BCCCC);
+            Minotaur_Footsteps(obj, gFootstepSfx);
         }
         if (obj->unk_90 != 0) {
             obj->unk_90--;
@@ -507,20 +507,20 @@ void Minotaur_Update(Object *obj) {
         return;
     }
 
-    if (D_800BD2D0->unk_B4 <= 0 && Obj_Distance(obj, D_800BD2D0, 1, 1) < 5100) {
+    if (gPlayer->health <= 0 && Obj_Distance(obj, gPlayer, 1, 1) < 5100) {
         dist = 5100;
     } else {
-        dist = Obj_Distance(obj, D_800BD2D0, 1, 1);
+        dist = Obj_Distance(obj, gPlayer, 1, 1);
     }
     if (Actor_OutOfRange(obj, dist, 5000)) {
         return;
     }
     if (dist > 5000) {
         Minotaur_Wander(obj, obj->unk_40, obj->unk_6C, obj->unk_70);
-        gFloorY = obj->unk_138;
+        gFloorY = obj->floorY;
         Obj_MoveAndLand(obj, 1);
     } else {
-        if (Obj_InView(obj, D_800BD2D0, 0x5000, 1)) {
+        if (Obj_InView(obj, gPlayer, 0x5000, 1)) {
             if (obj->unk_9C == 0) {
                 obj->unk_9C = 1;
                 Audio_SendCmd(4, 0);
@@ -532,12 +532,12 @@ void Minotaur_Update(Object *obj) {
         } else {
             Minotaur_TurnToPlayer(obj);
         }
-        gFloorY = obj->unk_138;
+        gFloorY = obj->floorY;
         Obj_MoveAndLand(obj, 0);
     }
-    obj->unk_FC[1] = obj->unk_138 = gFloorY;
+    obj->worldPos[1] = obj->floorY = gFloorY;
     Actor_FloorHazard(obj);
-    if (gWallObject != 0) {
+    if (gWallObject != NULL) {
         obj->unk_44 &= 0xFFFF0000;
     }
     Obj_BumpActors(obj, 150, 300, 150, 150, 0);
@@ -545,12 +545,12 @@ void Minotaur_Update(Object *obj) {
         Minotaur_Footsteps(obj, gFloorObject->unk_D8);
         if (gFloorObject->unk_8C == -999) {
             obj->unk_48 = 0;
-            if (D_800BD2D0->unk_B4 > 0) {
+            if (gPlayer->health > 0) {
                 Obj_TakeDamage(NULL, obj, 99999);
             }
         }
     } else {
-        Minotaur_Footsteps(obj, D_800BCCCC);
+        Minotaur_Footsteps(obj, gFootstepSfx);
     }
 }
 
@@ -573,34 +573,34 @@ s32 Minotaur_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 da
     s32 d;
     s32 dist;
 
-    if ((obj->unk_4C.w & 0xFFFF) > 0 || obj->unk_B4 <= 0) {
+    if ((obj->unk_4C.w & 0xFFFF) > 0 || obj->health <= 0) {
         return 0;
     }
     if (other != NULL) {
-        if (other->unk_10 == 1 || other->unk_10 == 2) {
-            if (other->unk_7C != 0 || D_800BCCD0 != 0) {
+        if (other->vid == 1 || other->vid == 2) {
+            if (other->unk_7C != 0 || gDialogActive != 0) {
                 shielded = TRUE;
             }
-        } else if (other->unk_10 == 3 || other->unk_10 == 4) {
-            if (other->unk_50 != 0 || D_800BCCD0 != 0) {
+        } else if (other->vid == 3 || other->vid == 4) {
+            if (other->unk_50 != 0 || gDialogActive != 0) {
                 shielded = TRUE;
             }
-        } else if (other->unk_10 == 5) {
-            if (D_800BCCD0 != 0) {
+        } else if (other->vid == 5) {
+            if (gDialogActive != 0) {
                 shielded = TRUE;
             }
         }
 
-        if (obj->unk_170 != func_80034F4C) {
-            switch (obj->unk_A4) {
+        if (obj->update != Actor_SpellHitUpdate) {
+            switch (obj->anim) {
                 case 0x98:
-                    if (!(obj->unk_124 < 15.0f) && obj->unk_124 < 20.0f && D_800C818C == 0) {
+                    if (!(obj->animTime < 15.0f) && obj->animTime < 20.0f && gPlayerInvulnTimer == 0) {
                         if (Obj_CanHit(obj, other, 0x3900, 900)) {
-                            if ((obj->unk_DC == 0) & !shielded) {
-                                Audio_PlaySfxAt(guRandom() % 3 + 0x82, 1, 4000.0f, obj->unk_FC, 0);
-                                obj->unk_DC = 4;
-                                ParticleGen_Create(6, (s32)other->unk_FC, 0, 16, 16, 0, (Object *)11,
-                                              (Object *)(s32)(other->unk_12C - 50.0f), 300, 150, -1300,
+                            if ((obj->cooldown == 0) & !shielded) {
+                                Audio_PlaySfxAt(guRandom() % 3 + 0x82, 1, 4000.0f, obj->worldPos, 0);
+                                obj->cooldown = 4;
+                                ParticleGen_Create(6, other->worldPos, 0, 16, 16, 0, (Object *)11,
+                                              (Object *)(s32)(other->height - 50.0f), 300, 150, -1300,
                                               (void *)15, 1);
                             }
                             other->unk_28 = 0xAA;
@@ -617,15 +617,15 @@ s32 Minotaur_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 da
                     }
                     break;
                 case 0x96:
-                    if (((!(obj->unk_124 < 21.0f) && obj->unk_124 < 33.0f)
-                         || (!(obj->unk_124 < 36.0f) && obj->unk_124 < 41.0f))
-                        && D_800C818C == 0) {
+                    if (((!(obj->animTime < 21.0f) && obj->animTime < 33.0f)
+                         || (!(obj->animTime < 36.0f) && obj->animTime < 41.0f))
+                        && gPlayerInvulnTimer == 0) {
                         if (Obj_CanHit(obj, other, 0x7000, 400)) {
-                            if ((obj->unk_DC == 0) & !shielded) {
-                                Audio_PlaySfxAt(guRandom() % 3 + 0x82, 1, 4000.0f, obj->unk_FC, 0);
-                                obj->unk_DC = 9;
-                                ParticleGen_Create(6, (s32)other->unk_FC, 0, 16, 16, 0, (Object *)11,
-                                              (Object *)(s32)(other->unk_12C - 50.0f), 300, 150, -1300,
+                            if ((obj->cooldown == 0) & !shielded) {
+                                Audio_PlaySfxAt(guRandom() % 3 + 0x82, 1, 4000.0f, obj->worldPos, 0);
+                                obj->cooldown = 9;
+                                ParticleGen_Create(6, other->worldPos, 0, 16, 16, 0, (Object *)11,
+                                              (Object *)(s32)(other->height - 50.0f), 300, 150, -1300,
                                               (void *)15, 1);
                             }
                             other->unk_28 = 0xAA;
@@ -642,14 +642,14 @@ s32 Minotaur_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 da
                     }
                     break;
                 case 0xA1:
-                    if (D_800C818C == 0) {
+                    if (gPlayerInvulnTimer == 0) {
                         pushOther = FALSE;
                         if (Obj_CanHit(obj, other, 0x8000, 300)) {
-                            if ((obj->unk_DC == 0) & !shielded) {
-                                Audio_PlaySfxAt(0x3C, 0, 4000.0f, obj->unk_FC, 0);
-                                obj->unk_DC = 8;
-                                ParticleGen_Create(6, (s32)other->unk_FC, 0, 16, 16, 0, (Object *)11,
-                                              (Object *)(s32)(other->unk_12C - 50.0f), 300, 150, -1300,
+                            if ((obj->cooldown == 0) & !shielded) {
+                                Audio_PlaySfxAt(0x3C, 0, 4000.0f, obj->worldPos, 0);
+                                obj->cooldown = 8;
+                                ParticleGen_Create(6, other->worldPos, 0, 16, 16, 0, (Object *)11,
+                                              (Object *)(s32)(other->height - 50.0f), 300, 150, -1300,
                                               (void *)15, 1);
                             }
                             other->unk_28 = 0xAA;
@@ -681,7 +681,7 @@ s32 Minotaur_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 da
         sizeY = 500;
         sizeZ = 200;
         minDist = 200;
-        d = other->unk_FC[0] - obj->unk_FC[0];
+        d = other->worldPos[0] - obj->worldPos[0];
         d = ABS(d);
         if (d > sizeX) {
             if (damage == 0 || d > range[0]) {
@@ -689,7 +689,7 @@ s32 Minotaur_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 da
             }
             push = FALSE;
         }
-        d = other->unk_FC[2] - obj->unk_FC[2];
+        d = other->worldPos[2] - obj->worldPos[2];
         d = ABS(d);
         if (d > sizeZ) {
             if (damage == 0 || d > range[2]) {
@@ -697,7 +697,7 @@ s32 Minotaur_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 da
             }
             push = FALSE;
         }
-        d = other->unk_FC[1] - obj->unk_FC[1];
+        d = other->worldPos[1] - obj->worldPos[1];
         d = ABS(d);
         if (d > sizeY) {
             if (damage == 0 || d > range[1]) {
@@ -724,7 +724,7 @@ s32 Minotaur_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 da
     if (damage == 0) {
         return result;
     }
-    if (!func_8003382C(other, obj, arg7, 0x8000)) {
+    if (!Obj_InHitArc(other, obj, arg7, 0x8000)) {
         return result;
     }
     if (Minotaur_TryBlock(obj)) {
@@ -735,7 +735,7 @@ s32 Minotaur_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 da
     obj->unk_44 = obj->unk_48 = 0;
     obj->unk_74 = (obj->unk_74 & 0xFFFF0000) | 3;
     if (Obj_TakeDamage(other, obj, damage)) {
-        obj->unk_B4 = 1;
+        obj->health = 1;
         if (obj->unk_68 <= 0) {
             DazeFx_Spawn(obj);
             obj->unk_68 = 260;
@@ -752,7 +752,7 @@ s32 Minotaur_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 da
 INCLUDE_ASM("src/game/minotaur", Minotaur_Collide);
 #endif
 
-/* Footsteps: plays `sfx` (-1: D_800BCCCC) and `sfx + 1` at the two step frames of the walk
+/* Footsteps: plays `sfx` (-1: gFootstepSfx) and `sfx + 1` at the two step frames of the walk
  * (0x94), run (0x97) and rush (0xA1) animations; unk_D8 = step 2 played << 16 | step 1 played. */
 void Minotaur_Footsteps(Object *obj, s32 sfx) {
     s32 bank = 0;
@@ -769,10 +769,10 @@ void Minotaur_Footsteps(Object *obj, s32 sfx) {
     first = obj->unk_D8 & 0xFFFF;
     second = (u32)obj->unk_D8 >> 16;
     if (fx == -1) {
-        fx = D_800BCCCC;
+        fx = gFootstepSfx;
     }
     step1 = 0.0f;
-    switch (obj->unk_A4) {
+    switch (obj->anim) {
         case 0x94:
             step1 = 7.0f;
             step2 = 23.0f;
@@ -790,28 +790,28 @@ void Minotaur_Footsteps(Object *obj, s32 sfx) {
         bank = 1;
     }
     if (step1 > 0.0f) {
-        if (obj->unk_124 >= step1 && (obj->unk_124 < step2) & (first == 0)) {
+        if (obj->animTime >= step1 && (obj->animTime < step2) & (first == 0)) {
             first = 1;
             second = 0;
-            Audio_PlaySfxAt(fx, bank, 6000.0f, obj->unk_FC, 0);
+            Audio_PlaySfxAt(fx, bank, 6000.0f, obj->worldPos, 0);
         }
-        if ((obj->unk_124 >= step2 || obj->unk_124 < step1) && second == 0) {
+        if ((obj->animTime >= step2 || obj->animTime < step1) && second == 0) {
             first = 0;
             second = 1;
-            Audio_PlaySfxAt(fx + 1, bank, 6000.0f, obj->unk_FC, 0);
+            Audio_PlaySfxAt(fx + 1, bank, 6000.0f, obj->worldPos, 0);
         }
         obj->unk_D8 = (second << 16) | first;
     }
 }
 
-/* Called when hit: unless unk_E0 is set or it is hurt (0x9C/0x9D), ignores the hit during 0xA4
+/* Called when hit: unless spellHit is set or it is hurt (0x9C/0x9D), ignores the hit during 0xA4
  * and 0xA1/0xA2 (effect and sound in 0xA2), otherwise one time in four starts 0xA4 (with the
  * effect and sound); returns 1 when the hit is ignored (blocked). */
 s32 Minotaur_TryBlock(Object *obj) {
     s32 anim;
 
-    if (obj->unk_E0 == 0) {
-        anim = obj->unk_A4;
+    if (obj->spellHit == 0) {
+        anim = obj->anim;
         if (anim == 0xA4) {
             return 1;
         }
@@ -824,14 +824,14 @@ s32 Minotaur_TryBlock(Object *obj) {
             }
             ModelActor_SetAnim(obj, 0xA4, 0x180);
             obj->unk_90 = guRandom() % 8;
-            func_8007D724(obj->unk_FC[0], D_800BD2D0->unk_FC[1] + D_800BD2D0->unk_12C - 50.0f, obj->unk_FC[2]);
-            Audio_PlaySfxAt(guRandom() % 2 + 0x86, 0, 4000.0f, obj->unk_FC, 0);
+            Spark_Create(obj->worldPos[0], gPlayer->worldPos[1] + gPlayer->height - 50.0f, obj->worldPos[2]);
+            Audio_PlaySfxAt(guRandom() % 2 + 0x86, 0, 4000.0f, obj->worldPos, 0);
             return 1;
         }
-        if (anim == 0xA2 && obj->unk_DC == 0) {
-            func_8007D724(obj->unk_FC[0], D_800BD2D0->unk_FC[1] + D_800BD2D0->unk_12C - 50.0f, obj->unk_FC[2]);
-            Audio_PlaySfxAt(guRandom() % 2 + 0x86, 0, 4000.0f, obj->unk_FC, 0);
-            obj->unk_DC = 3;
+        if (anim == 0xA2 && obj->cooldown == 0) {
+            Spark_Create(obj->worldPos[0], gPlayer->worldPos[1] + gPlayer->height - 50.0f, obj->worldPos[2]);
+            Audio_PlaySfxAt(guRandom() % 2 + 0x86, 0, 4000.0f, obj->worldPos, 0);
+            obj->cooldown = 3;
         }
         return 1;
     }

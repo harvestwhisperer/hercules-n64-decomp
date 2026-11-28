@@ -1,7 +1,7 @@
 """Turn an INCLUDE_RODATA stub into a typed C definition (used by `tools/gen_c.py --typed`).
 
 The type comes from the symbol's `extern` declaration in atlas/include, or from `--type` for
-file-local data (e.g. `f32[3]`, `char[]`, `Unk_800B4A54[18]`). Struct layouts are read from the
+file-local data (e.g. `f32[3]`, `char[]`, `SongEntry[18]`). Struct layouts are read from the
 atlas's own typedefs (one field per line, `/* 0xOFF */` comments checked). The values are decoded
 from every version's ROM at the symbol's address; pointers become the atlas names of their targets.
 The definition is compiled with cc1n64 for every version and its .rodata compared with the ROM

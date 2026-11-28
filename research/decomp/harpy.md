@@ -25,7 +25,7 @@ Evidence:
   0x28 death, 0x29 falling, 0x2A fly back, 0x2B hurt.
 - Sounds: bank 1 0x21 death, 0x22/0x23 hurt cry, 0x1F/0x20 attack screech; bank 0
   0x72/0x73 when its attack hits; wing beats through `Obj_PlayAnimCycleSfx` (0x8E/0x8F for 0x23 and
-  0x2A, 0x8C/0x8D for 0x25). `func_800858B4` is `func_800845C8` with range 6000.
+  0x2A, 0x8C/0x8D for 0x25). `Harpy_PlayHitSounds` is `Witch_PlayHitSounds` with range 6000.
 
 States (`unk_74`): 0 hover: 1 in 40 frames (within 5800 of the player) swoop if
 `Obj_TakeAttackSlot`, else 1 in 16 wander; otherwise 1 in 56 wander. 1 fly to the wander point
@@ -34,17 +34,17 @@ States (`unk_74`): 0 hover: 1 in 40 frames (within 5800 of the player) swoop if
 attack (state 3, animation 0x25, screech); after 29 frames give up (state 4). 3 attack:
 keep following the player; when the animation ends, new wander point, state 4. 4 fly back to
 the wander point with animation 0x2A, then state 0. `unk_D4 != 0` forces a swoop (cleared when
-the swoop starts); while `D_800BCCD0` is set it only hovers.
+the swoop starts); while `gDialogActive` is set it only hovers.
 
 ## Functions
 
 | Function | What | Callers | Status | Proposed name |
 |---|---|---|---|---|
 | `Harpy_Create` | create at (x, y, z) (above); state `Harpy_Update`, animation 0x23 | `actor_spawn` (type 35) | NON_MATCHING: scheduling of the first stores, as `Witch_Create` / `Braxis_Create` | `Harpy_Create` (tentative) |
-| `Harpy_Defeated` | defeated: death sound once, count in `D_800BDD5C[unk_34]`; sub-state `unk_8C` 0 death animation, 1 fall at -600 until `Obj_MoveAndLand(obj, 1)` reports the floor (or `gFloorObject`), set y to floor + 75 and `Actor_PlayFootstep(obj, 0x4D / gFloorObject->unk_D8 / D_800BCCCC)`; 2 lying animation, fade `unk_18` by 6, then `Obj_DropItem` and destroy | `Harpy_Update`, `Harpy_Contact` (also as `unk_170`) | matching | `Harpy_Defeated` (tentative) |
+| `Harpy_Defeated` | defeated: death sound once, count in `gSfxVolume[unk_34]`; sub-state `unk_8C` 0 death animation, 1 fall at -600 until `Obj_MoveAndLand(obj, 1)` reports the floor (or `gFloorObject`), set y to floor + 75 and `Actor_PlayFootstep(obj, 0x4D / gFloorObject->unk_D8 / gFootstepSfx)`; 2 lying animation, fade `unk_18` by 6, then `Obj_DropItem` and destroy | `Harpy_Update`, `Harpy_Contact` (also as `unk_170`) | matching | `Harpy_Defeated` (tentative) |
 | `Harpy_PickWanderPoint` | wander point: home + `RandRange(-1000, 1000)` per axis into `unk_78/7C/80` | `Harpy_Update` | matching | `Harpy_PickWanderPoint` (tentative) |
-| `Harpy_Update` | main state machine (above); `Actor_OutOfRange(obj, dist, 5800)` → `Obj_ReleaseAttackSlot` unless `unk_D4`; dist at least 5900 when the player is dead | `unk_170` (from `Harpy_Create`, `Harpy_Hurt`, `tu_304C0/func_80034F4C`) | matching | `Harpy_Update` (tentative) |
-| `func_800858B4` | impact sound by player character type, range 6000 | `Harpy_Hurt`, `Harpy_Contact` | matching | — |
+| `Harpy_Update` | main state machine (above); `Actor_OutOfRange(obj, dist, 5800)` → `Obj_ReleaseAttackSlot` unless `unk_D4`; dist at least 5900 when the player is dead | `unk_170` (from `Harpy_Create`, `Harpy_Hurt`, `tu_304C0/Actor_SpellHitUpdate`) | matching | `Harpy_Update` (tentative) |
+| `Harpy_PlayHitSounds` | impact sound by player character type, range 6000 | `Harpy_Hurt`, `Harpy_Contact` | matching | — |
 | `Harpy_Hurt` | hurt: cry, animation 0x2B, impact sound, hit effect at itself; back to `Harpy_Update` when the animation ends | `Harpy_Contact` | matching | `Harpy_Hurt` (tentative) |
 | `Harpy_Contact` | contact with `other`, same arguments and result bits as `Witch_Contact`; attack in animation 0x25 hits with 26; limits all 100; no `canHit` condition | same nine call sites as `Witch_Contact` | NON_MATCHING: register allocation (the four limits in separate saved registers in the ROM) | `Harpy_Contact` (tentative) |
 | `Obj_PlayAnimCycleSfx` | animation-cycle sounds: per animation (0x23, 0x2A, 0x25, and Braxis' 0x36 with bank 2, range 12000, fx 0x3F) a window [start, end) of animation time (`unk_124`); plays `fx` on entering it and `fx + 1` on leaving it; `unk_D8` keeps the two played flags (low/high halfword, -1 reset to 0) | `Harpy_Update`, `Braxis_Update` | matching | `Obj_PlayAnimCycleSfx` (tentative) |
@@ -71,7 +71,7 @@ the swoop starts); while `D_800BCCD0` is set it only hovers.
 - `Object.unk_D8`: two halfword flags of `Obj_PlayAnimCycleSfx` (`u32` use; -1 = uninitialised);
   `Object.unk_D4`: swoop request; `Object.unk_88`: swoop frame count (comment says "sound
   emitter: effect bank 0-2"; per-type reuse).
-- New data types (file-local): `D_800BCCCC` `s32` (default argument of `Actor_PlayFootstep` on
+- New data types (file-local): `gFootstepSfx` `s32` (default argument of `Actor_PlayFootstep` on
   landing), `gHarpy` `Object *`.
 
 ## Toolchain / matching notes

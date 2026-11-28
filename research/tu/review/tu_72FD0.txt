@@ -15,7 +15,7 @@ no | Serena_UpdateSector | 800744D8 | 0x258 | - | Serena_Update | - | Serena_Wal
 open ro ALIGN us | Serena_Actions | 80074730 | 0xB40 | - | Serena_Update | - | - | ares audio braxis camera minotaur npc random tu_0A450 tu_26130 tu_26510 tu_304C0 tu_3E260 tu_4A0E0 tu_525B0 tu_54760 tu_56610 tu_7A8B0 tu_84A90 tu_85C10 | 8 | -
 open ro ALIGN us | Serena_ScanContacts | 80075270 | 0x5DC | - | Serena_Update | - | Serena_TakeHit | ares audio minotaur npc random tu_18AA0 tu_304C0 tu_4A0E0 tu_525B0 tu_54760 tu_56610 tu_84A90 tu_85C10 | 2 | -
 no | Serena_TakeHit | 8007584C | 0xF4 | - | Serena_ScanContacts | tu_0A450:1 tu_56610:1 tu_7A8B0:1 | - | tu_304C0 tu_3E260 | 0 | -
-open ro ok | func_80075940 | 80075940 | 0x60 | - | - | tu_0A450:1 | - | collision tu_3E260 | 0 | -
+open ro ok | Serena_LockedUpdate | 80075940 | 0x60 | - | - | tu_0A450:1 | - | collision tu_3E260 | 0 | -
 open ro ok | Serena_WalkPath | 800759A0 | 0x208 | - | Serena_UpdateSector Serena_InitPath | tu_0A450:4 | Serena_Update Serena_Footsteps | camera collision sqrtf tu_0A450 tu_1C7E0 tu_26510 tu_3E260 | 1 | -
 no | Serena_InitPath | 80075BA8 | 0x240 | - | Serena_Create Serena_Init | - | Serena_WalkPath | - | 12 | -
 no | Player_FindAimTarget | 80075DE8 | 0x3F0 | - | - | camera:1 | - | tu_18AA0 tu_304C0 tu_5E9E0 vecmath | 6 | -

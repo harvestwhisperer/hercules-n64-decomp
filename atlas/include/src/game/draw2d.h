@@ -5,6 +5,7 @@
 #include "types/object.h"
 #include "types/rsc.h"
 
+extern s32 gFontId; /* current font (Text_SetFont), -1 = none */
 extern void (*gTextCharFunc)(u8 c); /* draws one character of the current font (Text_PutChar) */
 
 void Text_SetFont(s32 font);

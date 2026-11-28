@@ -4,10 +4,10 @@ START | Mtx3_RotateX | 80025D30 | 0x90 | - | - | tu_13540:4 tu_1FCA0:1 | Mtx3_Mu
 ? ro ALIGN us | Mtx3_RotateY | 80025DC0 | 0x90 | - | - | tu_13540:5 tu_1FCA0:1 | Mtx3_Mul | cosf sinf | 1 | -
 ? ro ALIGN us | Mtx3_RotateZ | 80025E50 | 0x90 | - | - | tu_13540:6 tu_1FCA0:1 tu_7A8B0:3 | Mtx3_Mul | cosf sinf | 1 | -
 ? ro ALIGN us | Mtx3_Identity | 80025EE0 | 0x30 | - | - | tu_13540:7 tu_1FCA0:1 tu_7A8B0:3 | - | - | 1 | -
-open ro ok | func_80025F10 | 80025F10 | 0x98 | - | Mtx3_Mul | - | fabsf | - | 1 | -
-? ro ALIGN us | fabsf | 80025FA8 | 0x28 | - | Vec3_Normalize func_80025F10 | ares:1 collision:3 geometry:1 npc:1 tu_0A450:1 tu_13540:8 tu_1FCA0:1 tu_304C0:5 tu_3E260:1 tu_4A0E0:1 tu_525B0:1 tu_54760:1 tu_56610:1 tu_63160:1 tu_72FD0:1 tu_7A8B0:3 tu_84A90:1 tu_85C10:1 | - | - | 0 | -
+open ro ok | Mtx3_FlushTiny | 80025F10 | 0x98 | - | Mtx3_Mul | - | fabsf | - | 1 | -
+? ro ALIGN us | fabsf | 80025FA8 | 0x28 | - | Vec3_Normalize Mtx3_FlushTiny | ares:1 collision:3 geometry:1 npc:1 tu_0A450:1 tu_13540:8 tu_1FCA0:1 tu_304C0:5 tu_3E260:1 tu_4A0E0:1 tu_525B0:1 tu_54760:1 tu_56610:1 tu_63160:1 tu_72FD0:1 tu_7A8B0:3 tu_84A90:1 tu_85C10:1 | - | - | 0 | -
 ? ro ALIGN us | Mtx3_MulVec | 80025FD0 | 0x94 | - | - | tu_13540:10 tu_1FCA0:1 tu_26510:1 tu_3E260:2 tu_72FD0:1 tu_7A8B0:3 | - | - | 0 | -
-? ro ALIGN us | Mtx3_Mul | 80026064 | 0x1FC | - | Mtx3_RotateX Mtx3_RotateY Mtx3_RotateZ | matrix:2 | func_80025F10 | - | 0 | -
+? ro ALIGN us | Mtx3_Mul | 80026064 | 0x1FC | - | Mtx3_RotateX Mtx3_RotateY Mtx3_RotateZ | matrix:2 | Mtx3_FlushTiny | - | 0 | -
 ? ro ALIGN us | Vec3_Cross | 80026260 | 0x68 | - | Vec3_TriNormal | collision:3 | - | - | 0 | -
 ? ro ALIGN us | Vec3_Length | 800262C8 | 0x54 | - | - | tu_56610:1 | - | sqrtf | 0 | -
 ? ro ALIGN us | Vec3_Dot | 8002631C | 0x30 | - | - | collision:3 tu_0A450:1 tu_56610:1 | - | - | 0 | -

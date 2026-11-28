@@ -4,11 +4,11 @@
 #include "src/game/audio.h"
 #include "types/unknown.h"
 #include "src/game/sched.h"
-#include "src/game/tu_0A450.h"
+#include "src/game/game.h"
 #include "src/game/object.h"
 #include "src/game/main.h"
-#include "src/game/tu_1C7E0.h"
-#include "src/game/tu_26510.h"
+#include "src/game/mathutil.h"
+#include "src/game/motion.h"
 
 /* Audio banks in the ROM (splat segment symbols). */
 extern u8 audio_bank1_ptr_ROM_START[];
@@ -34,60 +34,59 @@ extern u8 audio_bank4_tbl_ROM_END[];
 extern s32 gSfxVolumes0[];
 extern s32 gSfxVolumes1[];
 extern s32 gSfxVolumes2[];
-extern Unk_800B4A54 gSongTable[18]; /* songs */
+extern SongEntry gSongTable[18]; /* songs */
 extern musSched gMusSchedCallbacks;          /* libmus scheduler callbacks */
-extern s32 D_800B4B38;               /* reverb of the next command-6 effect */
+extern s32 sSfxNextReverb;               /* reverb of the next command-6 effect */
 
-extern s32 D_80103A74;              /* volume of the next command-6 effect */
-extern s32 D_80103A78;              /* pan of the next command-6/7 effect */
-extern musHandle D_80103A7C;        /* effect started by command 8 */
+extern s32 sSfxNextVolume;              /* volume of the next command-6 effect */
+extern s32 sSfxNextPan;              /* pan of the next command-6/7 effect */
+extern musHandle sSfxHandle;        /* effect started by command 8 */
 extern musHandle gSongHandle;        /* playing song */
 extern s32 gCurSong;              /* loaded song, -1 = none */
 extern s32 gSongTempo;              /* song tempo */
 extern OSThread gAudioThread;         /* audio thread, followed by its 0x800-byte stack */
-extern Unk_80104440 gAudioCmdRing[16]; /* command ring; its address is the stack top */
-extern s32 D_801044C0;              /* next command slot */
+extern ThreadCmd gAudioCmdRing[16]; /* command ring; its address is the stack top */
+extern s32 sAudioCmdNext;              /* next command slot */
 extern s32 D_801044C4;
 extern s32 D_801044C8;
-extern ScClient D_801044D0;
-extern OSMesgQueue D_801044E0; /* scheduler messages */
-extern OSMesgQueue D_80104500; /* audio task done */
-extern OSMesg D_80104520[4];
-extern OSMesg D_80104530[4];
-extern u8 D_80104540[];        /* effect bank 0 (bank2_tbl) */
-extern u8 D_80105510[];        /* effect bank 1 (bank3_tbl) */
-extern u8 D_80106578[];        /* effect bank 2 (bank4_tbl) */
-extern u8 D_80107008[];        /* bank2 pointer table */
-extern u8 D_8010D4D0[];        /* bank3 pointer table */
-extern u8 D_801137A8[];        /* bank4 pointer table */
+extern ScClient sAudioSchedClient;
+extern OSMesgQueue sAudioRetraceQueue; /* scheduler messages */
+extern OSMesgQueue sAudioTaskDoneQueue; /* audio task done */
+extern OSMesg sAudioRetraceMesgBuf[4];
+extern OSMesg sAudioTaskDoneMesgBuf[4];
+extern u8 sSfxBank0[];        /* effect bank 0 (bank2_tbl) */
+extern u8 sSfxBank1[];        /* effect bank 1 (bank3_tbl) */
+extern u8 sSfxBank2[];        /* effect bank 2 (bank4_tbl) */
+extern u8 sSfxPtrBank0[];        /* bank2 pointer table */
+extern u8 sSfxPtrBank1[];        /* bank3 pointer table */
+extern u8 sSfxPtrBank2[];        /* bank4 pointer table */
 extern u8 gSongBuffer[];        /* loaded song */
 extern u8 gAudioHeap[];        /* libmus heap */
 extern OSMesgQueue gAudioCmdQueue; /* commands for the audio thread */
 extern u8 gMusicPtrBank[];        /* bank1 (music) pointer table */
-extern OSMesg D_80145378[16];
+extern OSMesg sAudioCmdMesgBuf[16];
 
-extern s32 D_800BD464; /* music volume */
-extern s32 D_800BDA2C; /* music volume change per frame */
-extern s32 D_800BDD5C; /* effects volume */
-extern s32 D_800C8128; /* effects volume change per frame */
+extern s32 gMusicFadeStep; /* music volume change per frame */
+extern s32 gSfxVolume; /* effects volume */
+extern s32 gSfxFadeStep; /* effects volume change per frame */
 
 /* Starts the audio thread and its command queue. */
 void Audio_Init(void) {
     D_801044C4 = 0;
-    D_801044C0 = 0;
-    osCreateMesgQueue(&gAudioCmdQueue, D_80145378, 16);
+    sAudioCmdNext = 0;
+    osCreateMesgQueue(&gAudioCmdQueue, sAudioCmdMesgBuf, 16);
     osCreateThread(&gAudioThread, 4, Audio_ThreadMain, NULL, gAudioCmdRing, 15);
     osStartThread(&gAudioThread);
 }
 
 /* Posts a command to the audio thread. */
 void Audio_SendCmd(s32 cmd, s32 arg) {
-    gAudioCmdRing[D_801044C0].arg = arg;
-    gAudioCmdRing[D_801044C0].cmd = cmd;
-    osSendMesg(&gAudioCmdQueue, &gAudioCmdRing[D_801044C0], OS_MESG_BLOCK);
-    D_801044C0++;
-    if (D_801044C0 == 16) {
-        D_801044C0 = 0;
+    gAudioCmdRing[sAudioCmdNext].arg = arg;
+    gAudioCmdRing[sAudioCmdNext].cmd = cmd;
+    osSendMesg(&gAudioCmdQueue, &gAudioCmdRing[sAudioCmdNext], OS_MESG_BLOCK);
+    sAudioCmdNext++;
+    if (sAudioCmdNext == 16) {
+        sAudioCmdNext = 0;
     }
 }
 
@@ -96,7 +95,7 @@ void Audio_SendCmd(s32 cmd, s32 arg) {
  * loop, reaches the shared emitter code by other paths and has 8 more bytes of frame). */
 #ifdef NON_MATCHING
 void Audio_ThreadMain(void *arg) {
-    Unk_80104440 *msg;
+    ThreadCmd *msg;
     Object *obj;
     s32 cmd;
     s32 val;
@@ -147,36 +146,36 @@ void Audio_ThreadMain(void *arg) {
                 }
                 break;
             case 5:
-                MusFxBankSetSingle(D_80104540);
+                MusFxBankSetSingle(sSfxBank0);
                 MusStartEffect(val);
                 break;
             case 6: /* effect of the current bank with the volume, pan and reverb of 10, 11, 12 */
-                MusHandleSetReverb(MusStartEffect2(val, D_80103A74, D_80103A78, 0, -1), D_800B4B38);
-                D_800B4B38 = 0;
+                MusHandleSetReverb(MusStartEffect2(val, sSfxNextVolume, sSfxNextPan, 0, -1), sSfxNextReverb);
+                sSfxNextReverb = 0;
                 break;
             case 7:
-                MusFxBankSetSingle(D_80104540);
-                MusHandleSetReverb(MusStartEffect2(val, gSfxVolumes0[val], D_80103A78, 0, -1),
-                                   D_800B4B38);
-                D_800B4B38 = 0;
+                MusFxBankSetSingle(sSfxBank0);
+                MusHandleSetReverb(MusStartEffect2(val, gSfxVolumes0[val], sSfxNextPan, 0, -1),
+                                   sSfxNextReverb);
+                sSfxNextReverb = 0;
                 break;
             case 8:
-                MusFxBankSetSingle(D_80104540);
-                D_80103A7C = MusStartEffect(val);
+                MusFxBankSetSingle(sSfxBank0);
+                sSfxHandle = MusStartEffect(val);
                 break;
             case 9:
-                if (D_80103A7C != 0) {
-                    MusHandleStop(D_80103A7C, 0);
+                if (sSfxHandle != 0) {
+                    MusHandleStop(sSfxHandle, 0);
                 }
                 break;
             case 10:
-                D_80103A74 = val;
+                sSfxNextVolume = val;
                 break;
             case 11:
-                D_80103A78 = val;
+                sSfxNextPan = val;
                 break;
             case 12:
-                D_800B4B38 = val;
+                sSfxNextReverb = val;
                 break;
             case 13:
                 gSongTempo = val;
@@ -202,11 +201,11 @@ void Audio_ThreadMain(void *arg) {
                 if (obj->unk_40 == 0) {
                     if (obj->unk_30 == 0) {
                         if (obj->unk_88 == 0) {
-                            MusFxBankSetSingle(D_80104540);
+                            MusFxBankSetSingle(sSfxBank0);
                         } else if (obj->unk_88 == 1) {
-                            MusFxBankSetSingle(D_80105510);
+                            MusFxBankSetSingle(sSfxBank1);
                         } else {
-                            MusFxBankSetSingle(D_80106578);
+                            MusFxBankSetSingle(sSfxBank2);
                         }
                         obj->unk_40 = MusStartEffect2(obj->unk_54, obj->unk_50, obj->unk_4C.w, 0, -1);
                         goto set_reverb;
@@ -216,11 +215,11 @@ void Audio_ThreadMain(void *arg) {
                 }
                 if (Obj_TickTimer(obj)) {
                     if (obj->unk_88 == 0) {
-                        MusFxBankSetSingle(D_80104540);
+                        MusFxBankSetSingle(sSfxBank0);
                     } else if (obj->unk_88 == 1) {
-                        MusFxBankSetSingle(D_80105510);
+                        MusFxBankSetSingle(sSfxBank1);
                     } else {
-                        MusFxBankSetSingle(D_80106578);
+                        MusFxBankSetSingle(sSfxBank2);
                     }
                     obj->unk_40 = MusStartEffect2(obj->unk_54, obj->unk_50, obj->unk_4C.w, 0, -1);
                     extra = 0;
@@ -228,9 +227,9 @@ void Audio_ThreadMain(void *arg) {
                         extra = guRandom() % obj->unk_60 + 1;
                     }
                     if (obj->unk_30 != 0) {
-                        obj->unk_20 = (obj->unk_30 + extra) * 100;
+                        obj->timer = (obj->unk_30 + extra) * 100;
                     } else {
-                        obj->unk_20 = 0;
+                        obj->timer = 0;
                     }
                 }
                 goto set_reverb;
@@ -242,8 +241,8 @@ void Audio_ThreadMain(void *arg) {
                 if (obj->unk_40 == 0) {
                     obj->unk_40 = 0;
                 } else {
-                    D_80103A7C = MusHandleAsk(obj->unk_40);
-                    if (D_80103A7C == 0) {
+                    sSfxHandle = MusHandleAsk(obj->unk_40);
+                    if (sSfxHandle == 0) {
                         obj->unk_40 = 0;
                         goto set_reverb;
                     }
@@ -266,11 +265,11 @@ void Audio_ThreadMain(void *arg) {
                 break;
             case 20: /* select the effect bank */
                 if (val == 0) {
-                    MusFxBankSetSingle(D_80104540);
+                    MusFxBankSetSingle(sSfxBank0);
                 } else if (val == 1) {
-                    MusFxBankSetSingle(D_80105510);
+                    MusFxBankSetSingle(sSfxBank1);
                 } else {
-                    MusFxBankSetSingle(D_80106578);
+                    MusFxBankSetSingle(sSfxBank2);
                 }
                 break;
             case 21:
@@ -295,12 +294,12 @@ void Audio_PlaySfxAt(s32 fx, s32 bank, f32 range, f32 *pos, s32 reverb) {
     s32 base;
 
     if (range > 0.0f) {
-        dx = D_800BD36C->unk_FC[0] - pos[0];
-        dz = D_800BD36C->unk_FC[2] - pos[2];
-        dy = D_800BD36C->unk_FC[1] - pos[1];
+        dx = D_800BD36C->worldPos[0] - pos[0];
+        dz = D_800BD36C->worldPos[2] - pos[2];
+        dy = D_800BD36C->worldPos[1] - pos[1];
         angle = atan2s(dx, dz);
         dist = sqrtf(dx * dx + dy * dy + dz * dz);
-        pan = 0x80 - func_8001C724(0x80, D_800BD350[2] - angle);
+        pan = 0x80 - MulSin(0x80, D_800BD350[2] - angle);
         if (pan < 0) {
             pan = 0;
         }
@@ -366,7 +365,7 @@ void SoundEmitter_Update(Object *obj) {
         goto stop;
     }
     if (obj->unk_8C != 0) {
-        obj->unk_8C -= D_800A9528;
+        obj->unk_8C -= gDeltaTicks;
         if (obj->unk_8C > 0) {
             return;
         }
@@ -375,12 +374,12 @@ void SoundEmitter_Update(Object *obj) {
     dist = 0.0f;
     pan = 0x80;
     if (obj->unk_38 != 0) {
-        dx = D_800BD36C->unk_FC[0] - obj->unk_FC[0];
-        dz = D_800BD36C->unk_FC[2] - obj->unk_FC[2];
-        dy = D_800BD36C->unk_FC[1] - obj->unk_FC[1];
+        dx = D_800BD36C->worldPos[0] - obj->worldPos[0];
+        dz = D_800BD36C->worldPos[2] - obj->worldPos[2];
+        dy = D_800BD36C->worldPos[1] - obj->worldPos[1];
         angle = atan2s(dx, dz);
         dist = sqrtf(dx * dx + dy * dy + dz * dz);
-        pan = func_8001C724(0x80, D_800BD350[2] - angle) + 0x80;
+        pan = MulSin(0x80, D_800BD350[2] - angle) + 0x80;
         if (pan < 0) {
             pan = 0;
         }
@@ -430,9 +429,9 @@ void SoundEmitter_Update(Object *obj) {
         extra = guRandom() % obj->unk_60 + 1;
     }
     if (obj->unk_30 != 0) {
-        obj->unk_20 = (obj->unk_30 + extra) * 100;
+        obj->timer = (obj->unk_30 + extra) * 100;
     } else {
-        obj->unk_20 = 0;
+        obj->timer = 0;
     }
 stop:
     obj->unk_54 = -1;
@@ -445,8 +444,8 @@ Object *SoundEmitter_Create(s32 fx, s32 bank, s32 range) {
     Object *obj = Obj_Create(0x5B, 0, 0, 0);
 
     obj->unk_90 = TRUE;
-    obj->unk_170 = SoundEmitter_Update;
-    obj->update = Obj_NoOp;
+    obj->update = SoundEmitter_Update;
+    obj->draw = Obj_NoOp;
     obj->unk_2C = 0;
     obj->unk_30 = 0;
     obj->unk_34 = fx;
@@ -461,7 +460,7 @@ Object *SoundEmitter_Create(s32 fx, s32 bank, s32 range) {
 }
 
 /* Plays the song of an area (0-63); areas without one keep the current song. */
-void func_800243E0(s32 area) {
+void Audio_PlayAreaSong(s32 area) {
     switch (area) {
         case 0:
         case 50:
@@ -542,11 +541,11 @@ void PiDmaRead(u32 devAddr, void *dramAddr, s32 size, s32 pri) {
         }
         osInvalDCache(dramAddr, len);
         if (pri) {
-            osPiStartDma(&mb, OS_MESG_PRI_HIGH, OS_READ, devAddr, dramAddr, len, &D_800F0E30);
+            osPiStartDma(&mb, OS_MESG_PRI_HIGH, OS_READ, devAddr, dramAddr, len, &gDmaMesgQueue);
         } else {
-            osPiStartDma(&mb, OS_MESG_PRI_NORMAL, OS_READ, devAddr, dramAddr, len, &D_800F0E30);
+            osPiStartDma(&mb, OS_MESG_PRI_NORMAL, OS_READ, devAddr, dramAddr, len, &gDmaMesgQueue);
         }
-        osRecvMesg(&D_800F0E30, &msg, OS_MESG_BLOCK);
+        osRecvMesg(&gDmaMesgQueue, &msg, OS_MESG_BLOCK);
         devAddr += len;
         size -= len;
         dramAddr = (u8 *)dramAddr + len;
@@ -599,46 +598,46 @@ void Audio_InitMusic(void) {
 void Audio_LoadFxBanks(void) {
     while (osPiGetStatus() != 0) {
     }
-    PiDmaRead(CART(audio_bank2_ptr_ROM_START), D_80107008,
+    PiDmaRead(CART(audio_bank2_ptr_ROM_START), sSfxPtrBank0,
               CART(audio_bank2_ptr_ROM_END) - CART(audio_bank2_ptr_ROM_START), 1);
     while (osPiGetStatus() != 0) {
     }
-    PiDmaRead(CART(audio_bank2_tbl_ROM_START), D_80104540,
+    PiDmaRead(CART(audio_bank2_tbl_ROM_START), sSfxBank0,
               CART(audio_bank2_tbl_ROM_END) - CART(audio_bank2_tbl_ROM_START), 1);
-    MusPtrBankInitialize(D_80107008, (void *)CART(audio_bank2_wave_ROM_START));
-    MusFxBankInitialize(D_80104540);
-    MusFxBankSetPtrBank(D_80104540, D_80107008);
+    MusPtrBankInitialize(sSfxPtrBank0, (void *)CART(audio_bank2_wave_ROM_START));
+    MusFxBankInitialize(sSfxBank0);
+    MusFxBankSetPtrBank(sSfxBank0, sSfxPtrBank0);
 
     while (osPiGetStatus() != 0) {
     }
-    PiDmaRead(CART(audio_bank3_ptr_ROM_START), D_8010D4D0,
+    PiDmaRead(CART(audio_bank3_ptr_ROM_START), sSfxPtrBank1,
               CART(audio_bank3_ptr_ROM_END) - CART(audio_bank3_ptr_ROM_START), 1);
     while (osPiGetStatus() != 0) {
     }
-    PiDmaRead(CART(audio_bank3_tbl_ROM_START), D_80105510,
+    PiDmaRead(CART(audio_bank3_tbl_ROM_START), sSfxBank1,
               CART(audio_bank3_tbl_ROM_END) - CART(audio_bank3_tbl_ROM_START), 1);
-    MusPtrBankInitialize(D_8010D4D0, (void *)CART(audio_bank3_wave_ROM_START));
-    MusFxBankInitialize(D_80105510);
-    MusFxBankSetPtrBank(D_80105510, D_8010D4D0);
+    MusPtrBankInitialize(sSfxPtrBank1, (void *)CART(audio_bank3_wave_ROM_START));
+    MusFxBankInitialize(sSfxBank1);
+    MusFxBankSetPtrBank(sSfxBank1, sSfxPtrBank1);
 
     while (osPiGetStatus() != 0) {
     }
-    PiDmaRead(CART(audio_bank4_ptr_ROM_START), D_801137A8,
+    PiDmaRead(CART(audio_bank4_ptr_ROM_START), sSfxPtrBank2,
               CART(audio_bank4_ptr_ROM_END) - CART(audio_bank4_ptr_ROM_START), 1);
     while (osPiGetStatus() != 0) {
     }
-    PiDmaRead(CART(audio_bank4_tbl_ROM_START), D_80106578,
+    PiDmaRead(CART(audio_bank4_tbl_ROM_START), sSfxBank2,
               CART(audio_bank4_tbl_ROM_END) - CART(audio_bank4_tbl_ROM_START), 1);
-    MusPtrBankInitialize(D_801137A8, (void *)CART(audio_bank4_wave_ROM_START));
-    MusFxBankInitialize(D_80106578);
-    MusFxBankSetPtrBank(D_80106578, D_801137A8);
+    MusPtrBankInitialize(sSfxPtrBank2, (void *)CART(audio_bank4_wave_ROM_START));
+    MusFxBankInitialize(sSfxBank2);
+    MusFxBankSetPtrBank(sSfxBank2, sSfxPtrBank2);
 }
 
 /* libmus scheduler 'install' callback: registers with the game scheduler. */
 void Audio_SchedInstall(void) {
-    osCreateMesgQueue(&D_801044E0, D_80104520, 4);
-    osCreateMesgQueue(&D_80104500, D_80104530, 4);
-    scAddClient(&gSched, &D_801044D0, &D_801044E0);
+    osCreateMesgQueue(&sAudioRetraceQueue, sAudioRetraceMesgBuf, 4);
+    osCreateMesgQueue(&sAudioTaskDoneQueue, sAudioTaskDoneMesgBuf, 4);
+    scAddClient(&gSched, &sAudioSchedClient, &sAudioRetraceQueue);
 }
 
 /* libmus scheduler 'waitframe' callback: waits for a retrace, dropping missed ones. */
@@ -646,8 +645,8 @@ void Audio_SchedWaitFrame(void) {
     s16 *msg;
 
     do {
-        osRecvMesg(&D_801044E0, (OSMesg *)&msg, OS_MESG_BLOCK);
-        osRecvMesg(&D_801044E0, NULL, OS_MESG_NOBLOCK);
+        osRecvMesg(&sAudioRetraceQueue, (OSMesg *)&msg, OS_MESG_BLOCK);
+        osRecvMesg(&sAudioRetraceQueue, NULL, OS_MESG_NOBLOCK);
     } while (*msg != SC_CLIENT_RETRACE_MSG);
 }
 
@@ -661,7 +660,7 @@ void Audio_SchedDoTask(musTask *task) {
     t.list.t.ucode = task->ucode;
     t.list.t.ucode_data = task->ucode_data;
     t.next = NULL;
-    t.msgQ = &D_80104500;
+    t.msgQ = &sAudioTaskDoneQueue;
     t.msg = &msg;
     t.list.t.type = M_AUDTASK;
     t.list.t.ucode_boot = (u64 *)rspbootTextStart;
@@ -676,72 +675,72 @@ void Audio_SchedDoTask(musTask *task) {
     t.list.t.yield_data_ptr = NULL;
     t.list.t.yield_data_size = 0;
     osSendMesg(scGetAudioTaskQ(&gSched), &t, OS_MESG_BLOCK);
-    osRecvMesg(&D_80104500, NULL, OS_MESG_BLOCK);
+    osRecvMesg(&sAudioTaskDoneQueue, NULL, OS_MESG_BLOCK);
 }
 
 /* Fades music and effects out over frames frames. */
 void Audio_FadeOut(s32 frames) {
     s32 step;
 
-    step = D_800BD464 / frames;
+    step = gMusicVolume / frames;
     if (step == 0) {
-        step = D_800BD464;
+        step = gMusicVolume;
     }
     Audio_SetMusicFade(-step);
-    step = D_800BDD5C / frames;
+    step = gSfxVolume / frames;
     if (step == 0) {
-        step = D_800BDD5C;
+        step = gSfxVolume;
     }
     Audio_SetSfxFade(-step);
 }
 
 /* Starts a music volume fade by step per frame (stops the song first if step reaches the ceiling). */
 void Audio_SetMusicFade(s32 step) {
-    if (step >= D_800BDA1C) {
+    if (step >= gMusicVolumeMax) {
         Audio_SendCmd(4, 0);
     }
-    D_800BDA2C = step;
+    gMusicFadeStep = step;
     Audio_UpdateMusicFade();
 }
 
 /* Per-frame music fade: ends at the ceiling, or below 16 by stopping the song. */
 void Audio_UpdateMusicFade(void) {
-    if (D_800BDA2C != 0) {
-        D_800BD464 += D_800BDA2C;
-        if (D_800BD464 >= D_800BDA1C) {
-            D_800BDA2C = 0;
-            D_800BD464 = D_800BDA1C;
-        } else if (D_800BD464 < 16) {
-            D_800BDA2C = 0;
-            D_800BD464 = 15;
+    if (gMusicFadeStep != 0) {
+        gMusicVolume += gMusicFadeStep;
+        if (gMusicVolume >= gMusicVolumeMax) {
+            gMusicFadeStep = 0;
+            gMusicVolume = gMusicVolumeMax;
+        } else if (gMusicVolume < 16) {
+            gMusicFadeStep = 0;
+            gMusicVolume = 15;
             Audio_SendCmd(4, 0);
         }
-        Audio_SendCmd(0, D_800BD464);
+        Audio_SendCmd(0, gMusicVolume);
     }
 }
 
 /* Starts an effects volume fade by step per frame (mutes first if step reaches the ceiling). */
 void Audio_SetSfxFade(s32 step) {
-    if (step >= D_800C7FA0) {
+    if (step >= gSfxVolumeMax) {
         Audio_SendCmd(1, 0);
     }
-    D_800C8128 = step;
+    gSfxFadeStep = step;
     Audio_UpdateSfxFade();
 }
 
 /* Per-frame effects fade: ends at the ceiling, or below 16 after muting. */
 void Audio_UpdateSfxFade(void) {
-    if (D_800C8128 != 0) {
-        D_800BDD5C += D_800C8128;
-        if (D_800BDD5C >= D_800C7FA0) {
-            D_800C8128 = 0;
-            D_800BDD5C = D_800C7FA0;
-        } else if (D_800BDD5C < 16) {
-            D_800C8128 = 0;
-            D_800BDD5C = 15;
+    if (gSfxFadeStep != 0) {
+        gSfxVolume += gSfxFadeStep;
+        if (gSfxVolume >= gSfxVolumeMax) {
+            gSfxFadeStep = 0;
+            gSfxVolume = gSfxVolumeMax;
+        } else if (gSfxVolume < 16) {
+            gSfxFadeStep = 0;
+            gSfxVolume = 15;
             Audio_SendCmd(1, 0);
         }
-        Audio_SendCmd(1, D_800BDD5C);
+        Audio_SendCmd(1, gSfxVolume);
     }
 }
 
@@ -752,7 +751,7 @@ void Audio_MuteSfxNow(void) {
 
 /* Restores the effects volume to its ceiling at once. */
 void Audio_RestoreSfxVolumeNow(void) {
-    MusSetMasterVolume(MUSFLAG_EFFECTS, D_800C7FA0);
+    MusSetMasterVolume(MUSFLAG_EFFECTS, gSfxVolumeMax);
 }
 
 /* Stops the song at once (not through the audio thread). */

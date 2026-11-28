@@ -4,7 +4,7 @@
 #include "ultra64.h"
 #include "types/object.h"
 
-extern void (*D_800B6ADC)(Object *obj); /* spell: effect started after the wind-up (Hercules_Spells) */
+extern void (*sMagicEffect)(Object *obj); /* spell: effect started after the wind-up (Hercules_Spells) */
 
 void Hercules_LoadModel(s32 type);
 void Hercules_LoadPlayer(s32 type);
@@ -15,7 +15,7 @@ Object *Hercules_Create(s32 slot);
 Object *Hercules_Init(Object *obj);
 void Hercules_Die(Object *obj);
 void Hercules_AnimMove(Object *obj);
-s32 func_8006C794(Object *obj);
+s32 Hercules_EndLift(Object *obj);
 s32 Hercules_Attack(Object *obj);
 void Hercules_Actions(Object *obj, s32 animDone);
 void Hercules_Jump(Object *obj);
@@ -26,7 +26,7 @@ void func_80070424(Object *obj);
 void func_8007059C(Object *obj);
 void Hercules_Spells(Object *obj);
 s32 Hercules_TakeHit(Object *attacker, Object *obj, s32 health);
-void func_80071684(Object *obj);
+void Hercules_LockedUpdate(Object *obj);
 void Hercules_WalkPath(Object *obj);
 void Hercules_InitPaths(Object *obj);
 void Hercules_Footsteps(Object *obj, s32 surface, s32 bank);

@@ -33,7 +33,7 @@ Evidence:
 | `quatslerp` (80063064) | Slerp a->b at t (clamped to [0, 1]) along the shorter arc; linear blend when 1 - cos < 0.0001. | `Camera_UpdateFollow` | matching | — (keep, tentative) |
 
 Callees outside the TU: `sinf`, `cosf` (libultra), `DebugPrintf` (printf-style debug print),
-`atanf` (`src/game/tu_1C7E0`).
+`atanf` (`src/game/mathutil`).
 
 ## Proposed renames
 

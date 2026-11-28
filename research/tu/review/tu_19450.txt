@@ -2,27 +2,27 @@
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | boot | 80018850 | 0x9C | - | - | - | idle | createthread initialize pirawread startthread | 0 | -
 ? ro ok | idle | 800188EC | 0x100 | - | boot | - | mainproc prenmi_proc | createmesgqueue createthread pimgr seteventmesg setthreadpri startthread | 0 | -
-no | func_800189EC | 800189EC | 0x48 | - | prenmi_proc | - | - | - | 0 | -
-? ro ok | prenmi_proc | 80018A34 | 0xA8 | - | idle | - | func_800189EC | audio recvmesg tu_1DEA0 viblack visetyscale | 1 | -
-? ro ALIGN us | mainproc | 80018ADC | 0x1BC | - | idle | - | fatal_error Game_Update SetClearColor Gfx_BeginFrame func_8001A9F0 func_8001AA30 func_8001AA58 | audio createmesgqueue resource sched tu_1DB90 tu_1DEA0 tu_26130 tu_272F0 tu_7A5D0 viblack visetspecial | 2 | CODE TOO BIG
-no | Game_Update | 80018C98 | 0x2E8 | - | mainproc | - | Mempak_RunCommand func_80019684 Frame_Advance func_8001AB4C | audio camera level tu_0A450 tu_18AA0 tu_1C7E0 tu_1DEA0 | 4 | -
+no | ViMode_RestorePal | 800189EC | 0x48 | - | prenmi_proc | - | - | - | 0 | -
+? ro ok | prenmi_proc | 80018A34 | 0xA8 | - | idle | - | ViMode_RestorePal | audio recvmesg tu_1DEA0 viblack visetyscale | 1 | -
+? ro ALIGN us | mainproc | 80018ADC | 0x1BC | - | idle | - | fatal_error Game_Update SetClearColor Gfx_BeginFrame Game_Reset func_8001AA30 Viewport_Reset | audio createmesgqueue resource sched tu_1DB90 tu_1DEA0 tu_26130 tu_272F0 tu_7A5D0 viblack visetspecial | 2 | CODE TOO BIG
+no | Game_Update | 80018C98 | 0x2E8 | - | mainproc | - | Mempak_RunCommand Area_ChangeStep Frame_Advance ScreenShake_End | audio camera level tu_0A450 tu_18AA0 tu_1C7E0 tu_1DEA0 | 4 | -
 open ro ALIGN us | Mempak_RunCommand | 80018F80 | 0x13C | - | Game_Update | - | fatal_error Checkpoint_Restore | tu_1DEA0 | 2 | bad mempak command id:%d\n
 no | Checkpoint_Restore | 800190BC | 0x4DC | - | Mempak_RunCommand | - | - | fade tu_0A450 tu_18AA0 | 1 | -
-no | func_80019598 | 80019598 | 0xEC | - | - | level:1 | - | fade tu_0A450 | 0 | -
-no | func_80019684 | 80019684 | 0x28C | - | Game_Update | - | - | camera fade tu_0A450 | 0 | -
-open ro ok | Frame_Advance | 80019910 | 0x1FC | - | Game_Update | - | Gfx_BeginFrame Gfx_EndFrame func_8001A23C Time_ElapsedMs | tu_272F0 | 6 | -
-no | SetClearColor | 80019B0C | 0x20 | - | fatal_error func_8001A9F0 mainproc | level:2 save:1 tu_0A450:1 | - | - | 0 | -
+no | Area_Load | 80019598 | 0xEC | - | - | level:1 | - | fade tu_0A450 | 0 | -
+no | Area_ChangeStep | 80019684 | 0x28C | - | Game_Update | - | - | camera fade tu_0A450 | 0 | -
+open ro ok | Frame_Advance | 80019910 | 0x1FC | - | Game_Update | - | Gfx_BeginFrame Gfx_EndFrame Gfx_LoadProjection Time_ElapsedMs | tu_272F0 | 6 | -
+no | SetClearColor | 80019B0C | 0x20 | - | fatal_error Game_Reset mainproc | level:2 save:1 tu_0A450:1 | - | - | 0 | -
 no | Gfx_BeginFrame | 80019B2C | 0x5CC | - | fatal_error Frame_Advance mainproc | - | - | memory tu_1C7E0 virtualtophysical | 0 | -
 no | Gfx_EndFrame | 8001A0F8 | 0x144 | - | fatal_error Frame_Advance | - | Time_ElapsedMs | fade tu_7A5D0 writebackdcacheall | 0 | -
-no | func_8001A23C | 8001A23C | 0x104 | - | fatal_error Frame_Advance | - | - | perspective | 1 | -
+no | Gfx_LoadProjection | 8001A23C | 0x104 | - | fatal_error Frame_Advance | - | - | perspective | 1 | -
 open ro ALIGN us | Time_ElapsedMs | 8001A340 | 0xBC | - | Frame_Advance Gfx_EndFrame | - | - | dp gettime | 0 | -
 no | DebugPrintf | 8001A3FC | 0x18 | - | fatal_error | memory:1 quat:2 tu_13540:4 tu_18AA0:1 tu_1FCA0:1 tu_3E260:2 | - | - | 0 | -
-? ro ALIGN us | fatal_error | 8001A414 | 0x238 | - | Mempak_RunCommand mainproc | camera:3 dialog:7 geometry:3 level:4 matrix:4 memory:2 mojo:2 resource:5 ska:1 tu_0A450:2 tu_13540:2 tu_18AA0:2 tu_1D580:4 tu_1DB90:1 tu_1DEA0:2 tu_1FCA0:1 tu_304C0:1 tu_3E260:4 tu_56610:1 tu_66C50:1 tu_6BA50:1 tu_72FD0:1 tu_7A8B0:3 | SetClearColor Gfx_BeginFrame Gfx_EndFrame func_8001A23C DebugPrintf | fade string tu_1FCA0 tu_272F0 | 1 | \n\n%s\n\n
-no | func_8001A64C | 8001A64C | 0x32C | - | - | tu_13540:1 | - | lookathil lookatref perspective | 2 | -
-no | func_8001A978 | 8001A978 | 0x78 | - | - | tu_17620:1 | - | - | 0 | -
-open ro ok | func_8001A9F0 | 8001A9F0 | 0x40 | - | mainproc | - | SetClearColor | resource tu_18AA0 | 0 | -
+? ro ALIGN us | fatal_error | 8001A414 | 0x238 | - | Mempak_RunCommand mainproc | camera:3 dialog:7 geometry:3 level:4 matrix:4 memory:2 mojo:2 resource:5 ska:1 tu_0A450:2 tu_13540:2 tu_18AA0:2 tu_1D580:4 tu_1DB90:1 tu_1DEA0:2 tu_1FCA0:1 tu_304C0:1 tu_3E260:4 tu_56610:1 tu_66C50:1 tu_6BA50:1 tu_72FD0:1 tu_7A8B0:3 | SetClearColor Gfx_BeginFrame Gfx_EndFrame Gfx_LoadProjection DebugPrintf | fade string tu_1FCA0 tu_272F0 | 1 | \n\n%s\n\n
+no | Gfx_SetupView | 8001A64C | 0x32C | - | - | tu_13540:1 | - | lookathil lookatref perspective | 2 | -
+no | Gfx_SetHiliteTile | 8001A978 | 0x78 | - | - | tu_17620:1 | - | - | 0 | -
+open ro ok | Game_Reset | 8001A9F0 | 0x40 | - | mainproc | - | SetClearColor | resource tu_18AA0 | 0 | -
 open ro ok | func_8001AA30 | 8001AA30 | 0x28 | - | mainproc | - | - | resource tu_272F0 | 0 | -
-no | func_8001AA58 | 8001AA58 | 0x68 | - | mainproc | - | - | visetmode visetspecial | 0 | -
+no | Viewport_Reset | 8001AA58 | 0x68 | - | mainproc | - | - | visetmode visetspecial | 0 | -
 open ro ok | ScreenShake | 8001AAC0 | 0x8C | - | - | tu_0A450:1 tu_46700:1 tu_4A0E0:2 tu_7A8B0:1 | - | tu_1C7E0 tu_26130 | 0 | -
-no | func_8001AB4C | 8001AB4C | 0x38 | - | Game_Update | - | - | - | 0 | -
-no | func_8001AB84 | 8001AB84 | 0x1C | - | - | tu_66C50:1 tu_6BA50:1 | - | - | 0 | -
+no | ScreenShake_End | 8001AB4C | 0x38 | - | Game_Update | - | - | - | 0 | -
+no | ScreenShake_GetLast | 8001AB84 | 0x1C | - | - | tu_66C50:1 tu_6BA50:1 | - | - | 0 | -

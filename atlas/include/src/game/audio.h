@@ -13,7 +13,7 @@ void Audio_PlaySfxAt(s32 fx, s32 bank, f32 range, f32 *pos, s32 reverb);
 void SoundEmitter_Remove(Object *obj);
 void SoundEmitter_Update(Object *obj);
 Object *SoundEmitter_Create(s32 fx, s32 bank, s32 range);
-void func_800243E0(s32 area);
+void Audio_PlayAreaSong(s32 area);
 void PiDmaRead(u32 devAddr, void *dramAddr, s32 size, s32 pri);
 void Audio_LoadSong(s32 song, void *dst);
 void Audio_InitMusic(void);

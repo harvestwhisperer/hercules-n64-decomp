@@ -13,15 +13,15 @@
 #include "src/game/resource.h"
 #include "src/game/sched.h"
 #include "src/game/string.h"
-#include "src/game/tu_0A450.h"
+#include "src/game/game.h"
 #include "src/game/main.h"
-#include "src/game/tu_1C7E0.h"
+#include "src/game/mathutil.h"
 #include "src/game/rsc.h"
 #include "src/game/cont.h"
 #include "src/game/draw2d.h"
 #include "src/game/rumble.h"
-#include "src/game/tu_272F0.h"
-#include "src/game/tu_7A5D0.h"
+#include "src/game/setup.h"
+#include "src/game/gfxtask.h"
 #include "types/unknown.h"
 
 /* Two 320x240 16-bit framebuffers, then the Z buffer; code and .bss must end below it. */
@@ -33,85 +33,84 @@
 #define AREA_IN_RANGES(a) (IN_RANGE(a, 0x18, 0x2C) || IN_RANGE(a, 0x37, 0x3C))
 
 /* Threads */
-extern OSThread D_800EBA00;     /* idle thread */
-extern u64 D_800EBBB0[0x1000 / 8]; /* idle thread stack */
-extern OSThread D_800ECBB0;     /* main thread */
-extern u64 D_800ECD60[0x2000 / 8]; /* main thread stack */
-extern OSMesg D_800EED60[8];    /* PI manager command messages */
-extern OSMesgQueue D_800EED80;  /* PI manager command queue */
-extern OSThread D_800EEDA0;     /* pre-NMI thread */
-extern u64 D_800EEF50[0x400 / 8]; /* pre-NMI thread stack */
-extern OSMesgQueue D_800EF350;  /* pre-NMI event queue */
-extern OSMesg D_800EF368[1];
+extern OSThread sIdleThread;     /* idle thread */
+extern u64 sIdleStack[0x1000 / 8]; /* idle thread stack */
+extern OSThread sMainThread;     /* main thread */
+extern u64 sMainStack[0x2000 / 8]; /* main thread stack */
+extern OSMesg sPiMesgBuf[8];    /* PI manager command messages */
+extern OSMesgQueue sPiMesgQueue;  /* PI manager command queue */
+extern OSThread sPreNmiThread;     /* pre-NMI thread */
+extern u64 sPreNmiStack[0x400 / 8]; /* pre-NMI thread stack */
+extern OSMesgQueue sPreNmiQueue;  /* pre-NMI event queue */
+extern OSMesg sPreNmiMesgBuf[1];
 
 /* Frame state */
-extern s32 D_800A9518;          /* milliseconds since the previous frame (at least 1) */
-extern s32 D_800A9520;          /* a graphics task has been sent */
-extern s32 D_800A9544;          /* restart requested */
-extern s32 D_800A954C;          /* area change step (0..2) */
-extern s32 D_800A9550;          /* D_800A9518, at most 1000 */
-extern s32 D_800A955C;          /* clear color red */
-extern s32 D_800A9560;          /* clear color blue */
-extern s32 D_800A9564;          /* clear color green */
-extern Vp D_800A9568[2];        /* [0]: the game's viewport */
-extern Gfx D_800A9200[];
-extern Gfx D_800A9240[];        /* RDP setup */
-extern u16 D_800A9314[256];     /* palette loaded every frame */
-extern u8 *D_800F0388;          /* display list limit */
+extern s32 sFrameMs;          /* milliseconds since the previous frame (at least 1) */
+extern s32 sGfxTaskSent;          /* a graphics task has been sent */
+extern s32 sRestartRequested;          /* restart requested */
+extern s32 sAreaChangeStep;          /* area change step (0..2) */
+extern s32 sFrameMsCapped;          /* sFrameMs, at most 1000 */
+extern s32 sClearRed;          /* clear color red */
+extern s32 sClearBlue;          /* clear color blue */
+extern s32 sClearGreen;          /* clear color green */
+extern Vp sViewports[2];        /* [0]: the game's viewport */
+extern Gfx sRspInitDL[];
+extern Gfx sRdpInitDL[];        /* RDP setup */
+extern u16 sFrameTlut[256];     /* palette loaded every frame */
+extern u8 *sDisplayListLimit;          /* display list limit */
 extern u32 D_800F0A10;
-extern u32 D_800F0E18;          /* NTSC LPN1 mode xScale at startup */
-extern u32 D_800F0E1C;          /* NTSC LPN1 mode yScale at startup */
-extern u32 D_800F0E20;          /* fill color of the clear */
-extern u16 D_800F0E24;          /* perspective normalization */
-extern s32 D_800F0E28;          /* screen shake amplitude */
-extern OSTime D_800F0E48;       /* time of the previous frame (ns) */
-extern Unk_800F1A98 D_800F1A98;
-extern s32 D_800F1D78;          /* display list size in bytes */
-extern Gfx *D_800F1D84;         /* display list start */
-extern OSMesg D_800F1D90[1];
+extern u32 sNtscXScale;          /* NTSC LPN1 mode xScale at startup */
+extern u32 sNtscYScale;          /* NTSC LPN1 mode yScale at startup */
+extern u32 sClearFillColor;          /* fill color of the clear */
+extern u16 sPerspNorm;          /* perspective normalization */
+extern s32 sShakeAmplitude;          /* screen shake amplitude */
+extern OSTime sLastFrameTime;       /* time of the previous frame (ns) */
+extern ViewMatrices sViewMatrices;
+extern s32 sDisplayListSize;          /* display list size in bytes */
+extern Gfx *gDisplayListStart;         /* display list start */
+extern OSMesg sDmaMesgBuf[1];
 extern u32 D_800F1DB8;
-extern ScTask D_800F1DC0[2];    /* graphics tasks, by framebuffer */
-extern Unk_800F1A98 *D_800F1E78;
+extern ScTask sGfxTasks[2];    /* graphics tasks, by framebuffer */
+extern ViewMatrices *sCurViewMatrices;
 extern void *D_800F1E80;        /* base of segment 1 */
-extern s32 D_800F1E90;          /* ms: frame finished */
-extern s32 D_800F1E94;          /* ms: previous frame sent */
-extern s32 D_800F1E98;          /* ms: frame sent */
-extern u32 D_800F1E9C;          /* PAL LPN1 mode registers at startup (vStart, yScale) */
-extern u32 D_800F1EA0;
-extern u32 D_800F1EA4;
-extern u32 D_800F1EA8;
-extern s32 D_800F1EAC;          /* ms: frame build time */
-extern s32 D_800F1EB0;          /* frames per second */
-extern s32 D_800F1EB4;          /* ms: between frames sent */
-extern s32 D_800F1EB8;          /* ms: waiting for the previous task */
-extern OSTime D_800F1EC0;
+extern s32 sFrameDoneMs;          /* ms: frame finished */
+extern s32 sPrevSendMs;          /* ms: previous frame sent */
+extern s32 sSendMs;          /* ms: frame sent */
+extern u32 sPalVStart0;          /* PAL LPN1 mode registers at startup (vStart, yScale) */
+extern u32 sPalVStart1;
+extern u32 sPalYScale0;
+extern u32 sPalYScale1;
+extern s32 sFrameBuildMs;          /* ms: frame build time */
+extern s32 sFps;          /* frames per second */
+extern s32 sFrameIntervalMs;          /* ms: between frames sent */
+extern s32 sFrameWaitMs;          /* ms: waiting for the previous task */
+extern OSTime sPrevFrameTime;
 extern u32 D_800F1EC8;
-extern s32 D_800F2EE8;          /* screen shake amplitude of the last shake */
+extern s32 sLastShakeAmplitude;          /* screen shake amplitude of the last shake */
 
 /* Globals of other objects (owner unknown) */
 extern s32 D_800BCC78;
 extern s32 D_800BCCB0;          /* near plane */
-extern f32 D_800BCCC0[3];       /* reflection look-at point */
-extern f32 D_800BCCD8[3];       /* reflection up vector */
-extern f32 D_800BCCF0;          /* 120 / tan(field of view) */
+extern f32 gReflectAt[3];       /* reflection look-at point */
+extern f32 gReflectUp[3];       /* reflection up vector */
 extern s32 D_800BD2E0;
-extern f32 D_800BD470[3];       /* reflection eye */
+extern f32 gReflectEye[3];       /* reflection eye */
 extern s32 D_800BDA14;
-extern s32 D_800BDA2C;          /* music fade active */
+extern s32 gMusicFadeStep;          /* music fade active */
 extern s32 D_800BDA8C;
-extern Object D_800BDB38;
+extern Object gSavedCamera;
 extern s32 D_800BDCD8;
 extern s32 D_800BDD4C;
 extern f32 D_800BDDB8[3];
 extern s32 D_800BDDCC, D_800BDDD4, D_800BDDD8, D_800BDDDC;
 extern s32 D_800BDE9C;          /* use the reflection look-at */
 extern s32 D_800C7EB4;
-extern s32 D_800C8128;          /* effects fade active */
+extern s32 gSfxFadeStep;          /* effects fade active */
 extern s32 D_800C8170;
-extern s32 D_800C8178;          /* far plane */
-extern s32 D_800C8190;          /* checkpoint to restore */
+extern s32 gFarPlane;          /* far plane */
+extern s32 gSaveSlot;          /* checkpoint to restore */
 extern s32 D_800C8194;
-extern Unk_80150860 gSaveFile[];
+extern SaveSlot gSaveFile[];
 extern u8 main_BSS_END[];
 
 /* Starts the idle thread (entry point after the boot stub). */
@@ -137,45 +136,45 @@ void boot(void *arg) {
     }
 #endif
 #if defined(VERSION_PAL)
-    osCreateThread(&D_800EBA00, 1, idle, NULL, D_800EBBB0 + ARRAY_COUNT(D_800EBBB0), 10);
+    osCreateThread(&sIdleThread, 1, idle, NULL, sIdleStack + ARRAY_COUNT(sIdleStack), 10);
 #else
-    osCreateThread(&D_800EBA00, 1, idle, NULL, D_800EBBB0 + ARRAY_COUNT(D_800EBBB0), OS_PRIORITY_IDLE);
+    osCreateThread(&sIdleThread, 1, idle, NULL, sIdleStack + ARRAY_COUNT(sIdleStack), OS_PRIORITY_IDLE);
 #endif
-    osStartThread(&D_800EBA00);
+    osStartThread(&sIdleThread);
 }
 
 /* Idle thread: starts the PI manager, the main thread and the pre-NMI thread, then idles. */
 void idle(void *arg) {
 #if defined(VERSION_PAL)
-    osCreateMesgQueue(&D_800EF350, D_800EF368, ARRAY_COUNT(D_800EF368));
-    osSetEventMesg(OS_EVENT_PRENMI, &D_800EF350, (OSMesg)SC_PRE_NMI_MSG);
-    osCreateThread(&D_800EEDA0, 25, prenmi_proc, NULL, D_800EEF50 + ARRAY_COUNT(D_800EEF50), 127);
-    osStartThread(&D_800EEDA0);
+    osCreateMesgQueue(&sPreNmiQueue, sPreNmiMesgBuf, ARRAY_COUNT(sPreNmiMesgBuf));
+    osSetEventMesg(OS_EVENT_PRENMI, &sPreNmiQueue, (OSMesg)SC_PRE_NMI_MSG);
+    osCreateThread(&sPreNmiThread, 25, prenmi_proc, NULL, sPreNmiStack + ARRAY_COUNT(sPreNmiStack), 127);
+    osStartThread(&sPreNmiThread);
     DelayLoop();
     DelayLoop();
-    osCreatePiManager(OS_PRIORITY_PIMGR, &D_800EED80, D_800EED60, ARRAY_COUNT(D_800EED60));
-    osCreateThread(&D_800ECBB0, 3, mainproc, arg, D_800ECD60 + ARRAY_COUNT(D_800ECD60), 14);
-    osStartThread(&D_800ECBB0);
+    osCreatePiManager(OS_PRIORITY_PIMGR, &sPiMesgQueue, sPiMesgBuf, ARRAY_COUNT(sPiMesgBuf));
+    osCreateThread(&sMainThread, 3, mainproc, arg, sMainStack + ARRAY_COUNT(sMainStack), 14);
+    osStartThread(&sMainThread);
 #else
-    osCreatePiManager(OS_PRIORITY_PIMGR, &D_800EED80, D_800EED60, ARRAY_COUNT(D_800EED60));
-    osCreateThread(&D_800ECBB0, 3, mainproc, arg, D_800ECD60 + ARRAY_COUNT(D_800ECD60), 14);
-    osStartThread(&D_800ECBB0);
-    osCreateMesgQueue(&D_800EF350, D_800EF368, ARRAY_COUNT(D_800EF368));
-    osSetEventMesg(OS_EVENT_PRENMI, &D_800EF350, (OSMesg)SC_PRE_NMI_MSG);
-    osCreateThread(&D_800EEDA0, 25, prenmi_proc, NULL, D_800EEF50 + ARRAY_COUNT(D_800EEF50), 125);
-    osStartThread(&D_800EEDA0);
+    osCreatePiManager(OS_PRIORITY_PIMGR, &sPiMesgQueue, sPiMesgBuf, ARRAY_COUNT(sPiMesgBuf));
+    osCreateThread(&sMainThread, 3, mainproc, arg, sMainStack + ARRAY_COUNT(sMainStack), 14);
+    osStartThread(&sMainThread);
+    osCreateMesgQueue(&sPreNmiQueue, sPreNmiMesgBuf, ARRAY_COUNT(sPreNmiMesgBuf));
+    osSetEventMesg(OS_EVENT_PRENMI, &sPreNmiQueue, (OSMesg)SC_PRE_NMI_MSG);
+    osCreateThread(&sPreNmiThread, 25, prenmi_proc, NULL, sPreNmiStack + ARRAY_COUNT(sPreNmiStack), 125);
+    osStartThread(&sPreNmiThread);
 #endif
     osSetThreadPri(NULL, OS_PRIORITY_IDLE);
     while (TRUE) {
     }
 }
 
-/* Writes D_800F1E9C..D_800F1EA8 back into the PAL LPN1 video mode's vStart and yScale. */
-void func_800189EC(void) {
-    osViModeTable[OS_VI_PAL_LPN1].fldRegs[0].vStart = D_800F1E9C;
-    osViModeTable[OS_VI_PAL_LPN1].fldRegs[1].vStart = D_800F1EA0;
-    osViModeTable[OS_VI_PAL_LPN1].fldRegs[0].yScale = D_800F1EA4;
-    osViModeTable[OS_VI_PAL_LPN1].fldRegs[1].yScale = D_800F1EA8;
+/* Writes sPalVStart0..sPalYScale1 back into the PAL LPN1 video mode's vStart and yScale. */
+void ViMode_RestorePal(void) {
+    osViModeTable[OS_VI_PAL_LPN1].fldRegs[0].vStart = sPalVStart0;
+    osViModeTable[OS_VI_PAL_LPN1].fldRegs[1].vStart = sPalVStart1;
+    osViModeTable[OS_VI_PAL_LPN1].fldRegs[0].yScale = sPalYScale0;
+    osViModeTable[OS_VI_PAL_LPN1].fldRegs[1].yScale = sPalYScale1;
 }
 
 /* Pre-NMI thread: on reset, silences audio, restores the video mode and blanks the screen. */
@@ -189,8 +188,8 @@ void prenmi_proc(void *arg) {
 
     while (TRUE) {
 #if defined(VERSION_PAL)
-        osRecvMesg(&D_800EF350, NULL, OS_MESG_BLOCK);
-        func_800189EC();
+        osRecvMesg(&sPreNmiQueue, NULL, OS_MESG_BLOCK);
+        ViMode_RestorePal();
         osViSetYScale(1.0f);
         osViBlack(TRUE);
         gPreNmi = TRUE;
@@ -202,7 +201,7 @@ void prenmi_proc(void *arg) {
         DelayLoop();
         __osSpSetPc(0);
 #else
-        osRecvMesg(&D_800EF350, &msg, OS_MESG_BLOCK);
+        osRecvMesg(&sPreNmiQueue, &msg, OS_MESG_BLOCK);
         for (i = 0; i < 4; i++) {
             Rumble_StopNow(i);
         }
@@ -212,7 +211,7 @@ void prenmi_proc(void *arg) {
         Audio_StopSongNow();
         Audio_StopSongNow();
         Audio_StopSongNow();
-        func_800189EC();
+        ViMode_RestorePal();
         osViSetYScale(1.0f);
         osViBlack(TRUE);
 #endif
@@ -226,20 +225,20 @@ void prenmi_proc(void *arg) {
  * addresses fldRegs[0].vStart directly). */
 INCLUDE_ASM("src/game/main", mainproc);
 #else
-/* Main thread: initializes the game, then runs frames; restarts when D_800A9544 is set. */
+/* Main thread: initializes the game, then runs frames; restarts when sRestartRequested is set. */
 void mainproc(void *arg) {
     SetAllocTag(0x10);
     gFramebuffers[0] = (u16 *)FRAMEBUFFER0;
     gFramebuffers[1] = (u16 *)FRAMEBUFFER1;
-    osCreateMesgQueue(&D_800F0E30, D_800F1D90, ARRAY_COUNT(D_800F1D90));
-    D_800F0E18 = osViModeTable[OS_VI_NTSC_LPN1].comRegs.xScale;
-    D_800F0E1C = osViModeTable[OS_VI_NTSC_LPN1].fldRegs[0].yScale;
-    func_8001AA58(FALSE);
+    osCreateMesgQueue(&gDmaMesgQueue, sDmaMesgBuf, ARRAY_COUNT(sDmaMesgBuf));
+    sNtscXScale = osViModeTable[OS_VI_NTSC_LPN1].comRegs.xScale;
+    sNtscYScale = osViModeTable[OS_VI_NTSC_LPN1].fldRegs[0].yScale;
+    Viewport_Reset(FALSE);
 #if defined(VERSION_PAL)
-    D_800F1E9C = osViModeTable[OS_VI_PAL_LPN1].fldRegs[0].vStart;
-    D_800F1EA0 = osViModeTable[OS_VI_PAL_LPN1].fldRegs[1].vStart;
-    D_800F1EA4 = osViModeTable[OS_VI_PAL_LPN1].fldRegs[0].yScale;
-    D_800F1EA8 = osViModeTable[OS_VI_PAL_LPN1].fldRegs[1].yScale;
+    sPalVStart0 = osViModeTable[OS_VI_PAL_LPN1].fldRegs[0].vStart;
+    sPalVStart1 = osViModeTable[OS_VI_PAL_LPN1].fldRegs[1].vStart;
+    sPalYScale0 = osViModeTable[OS_VI_PAL_LPN1].fldRegs[0].yScale;
+    sPalYScale1 = osViModeTable[OS_VI_PAL_LPN1].fldRegs[1].yScale;
     osViModeTable[OS_VI_PAL_LPN1].fldRegs[0].vStart = 0x3B0258;
     osViModeTable[OS_VI_PAL_LPN1].fldRegs[1].vStart = 0x3B0258;
     osViModeTable[OS_VI_PAL_LPN1].fldRegs[0].yScale = 0x380;
@@ -270,14 +269,14 @@ void mainproc(void *arg) {
     func_800266F0();
     func_800269B8();
     Gfx_BeginFrame(FALSE);
-    func_80026818();
+    Fog_Apply();
     SetClearColor(0, 0, 0);
     while (TRUE) {
-        while (!D_800A9544) {
+        while (!sRestartRequested) {
             Game_Update();
         }
-        D_800A9544 = FALSE;
-        func_8001A9F0();
+        sRestartRequested = FALSE;
+        Game_Reset();
         func_8001AA30();
     }
 }
@@ -288,9 +287,9 @@ void Game_Update(void) {
     s32 type;
     s32 mode;
 
-    if (D_800BCCD0 == 0 && D_800BDDD0 == 0 && (gContPressed[0] & 1) && gPauseScreen == 0 &&
-        D_800BCC58 != 0x2C && D_800BCC58 != 0x31) {
-        type = D_800BD2D0->unk_10;
+    if (gDialogActive == 0 && gDemoPlaying == 0 && (gContPressed[0] & 1) && gPauseScreen == 0 &&
+        gCurrentArea != 0x2C && gCurrentArea != 0x31) {
+        type = gPlayer->vid;
         mode = gCamera->unk_28 + 1;
         if (type == 5) {
             D_800BDA34 = 0;
@@ -304,10 +303,10 @@ void Game_Update(void) {
                 mode = 666;
             }
         } else {
-            if (D_800BD2D0->unk_48 == -1) {
+            if (gPlayer->unk_48 == -1) {
                 mode = 666;
             }
-            if ((type == 1 || type == 2) && D_800BD2D0->unk_3C != 0) {
+            if ((type == 1 || type == 2) && gPlayer->unk_3C != 0) {
                 mode = 666;
             }
             if (mode != 666 && IN_RANGE(gCamera->unk_28, 1, 4)) {
@@ -326,71 +325,71 @@ void Game_Update(void) {
     }
     D_800BCCF0 = 120.0f / tanf(gCameraFov * (f64)3.1415927f / 180.0);
     gAimTarget.obj = NULL;
-    if (gDialogVars.unk_8C >= 0) {
-        func_8002CFDC(gDialogVars.unk_8C);
-        gDialogVars.unk_8C = -1;
+    if (gDialogVars.cameraCut >= 0) {
+        Camera_UseAreaCamera(gDialogVars.cameraCut);
+        gDialogVars.cameraCut = -1;
     }
-    if (gDialogVars.unk_90) {
-        gDialogVars.unk_90 = FALSE;
+    if (gDialogVars.cameraRestore) {
+        gDialogVars.cameraRestore = FALSE;
         Camera_Restore();
     }
-    if (gDialogVars.unk_9C) {
-        Mempak_RunCommand(gDialogVars.unk_9C);
+    if (gDialogVars.mempakCommand) {
+        Mempak_RunCommand(gDialogVars.mempakCommand);
     }
-    if (D_800BDDD0) {
+    if (gDemoPlaying) {
         Demo_Update();
     }
-    if (D_800BDA2C) {
+    if (gMusicFadeStep) {
         Audio_UpdateMusicFade();
     }
-    if (D_800C8128) {
+    if (gSfxFadeStep) {
         Audio_UpdateSfxFade();
     }
-    if (gDialogVars.unk_B4) {
-        Story_Command(gDialogVars.unk_B4);
+    if (gDialogVars.storyCommand) {
+        Story_Command(gDialogVars.storyCommand);
     }
-    if (D_800BDDC8) {
-        Player_Switch(NULL, NULL, 0, D_800BDDC8);
+    if (gPlayerSwitchState) {
+        Player_Switch(NULL, NULL, 0, gPlayerSwitchState);
     }
-    if (gDialogVars.unk_C0 >= 0) {
-        func_80019684(gDialogVars.unk_C0);
+    if (gDialogVars.warpArea >= 0) {
+        Area_ChangeStep(gDialogVars.warpArea);
     }
-    func_8001AB4C();
+    ScreenShake_End();
     Cont_Read(0);
-    func_800183FC();
-    Obj_UpdateAll();
+    Obj_RunUpdates();
+    Obj_DrawAll();
     Frame_Advance();
     if (D_800BDD4C) {
         D_800BDD4C = 0;
     }
 }
 
-/* Runs a mempak command and stores its result in gDialogVars.unk_A0. */
+/* Runs a mempak command and stores its result in gDialogVars.mempakResult. */
 void Mempak_RunCommand(s32 cmd) {
     switch (cmd) {
         case 1:
-            gDialogVars.unk_A0 = func_8001E378();
+            gDialogVars.mempakResult = Mempak_CheckPak();
             break;
         case 3:
-            gDialogVars.unk_A0 = Mempak_SaveCheckpoint();
+            gDialogVars.mempakResult = Mempak_SaveCheckpoint();
             break;
         case 5:
-            gDialogVars.unk_A0 = func_8001E454();
+            gDialogVars.mempakResult = Mempak_CheckSave();
             break;
         case 7:
-            gDialogVars.unk_A0 = func_8001E5C8();
+            gDialogVars.mempakResult = Mempak_CheckRumble();
             break;
         case 9:
-            gDialogVars.unk_A0 = func_8001E604();
+            gDialogVars.mempakResult = Mempak_Repair();
             break;
         case 15:
-            gDialogVars.unk_A0 = func_8001E6A4();
+            gDialogVars.mempakResult = Mempak_ClearDamaged();
             break;
         case 16:
-            gDialogVars.unk_A0 = func_8001E6B4();
+            gDialogVars.mempakResult = Mempak_ClearFlags();
             break;
         case 20:
-            gDialogVars.unk_A0 = Mempak_KillPak(20);
+            gDialogVars.mempakResult = Mempak_KillPak(20);
             break;
         case 100:
             Checkpoint_Restore();
@@ -399,53 +398,53 @@ void Mempak_RunCommand(s32 cmd) {
             Rumble_Reinit(0);
             break;
         default:
-            fatal_error("bad mempak command id:%d\n", gDialogVars.unk_9C);
+            fatal_error("bad mempak command id:%d\n", gDialogVars.mempakCommand);
             break;
     }
-    gDialogVars.unk_9C = 0;
+    gDialogVars.mempakCommand = 0;
 }
 
-/* Restores the game state from checkpoint D_800C8190 and fades in. */
+/* Restores the game state from checkpoint gSaveSlot and fades in. */
 void Checkpoint_Restore(void) {
-    s32 slot = D_800C8190;
+    s32 slot = gSaveSlot;
     s32 i;
 
-    gDialogVars.unk_68 = gSaveFile[slot].unk_14;
-    D_800BD450[0] = gSaveFile[slot].unk_18[0];
-    D_800BD450[1] = gSaveFile[slot].unk_18[1];
-    D_800BD450[2] = gSaveFile[slot].unk_18[2];
-    D_800BD2D0 = NULL;
-    D_800BCCB8 = gDialogVars.unk_68;
-    Area_Enter(gSaveFile[slot].unk_10, 1);
-    switch (D_800BD2D0->unk_10) {
+    gDialogVars.playerType = gSaveFile[slot].playerType;
+    gPlayerHealthByType[0] = gSaveFile[slot].health[0];
+    gPlayerHealthByType[1] = gSaveFile[slot].health[1];
+    gPlayerHealthByType[2] = gSaveFile[slot].health[2];
+    gPlayer = NULL;
+    gPlayerType = gDialogVars.playerType;
+    Area_Enter(gSaveFile[slot].area, 1);
+    switch (gPlayer->vid) {
         case 1:
         case 2:
-            D_800BD2D0->unk_B4 = gSaveFile[slot].unk_18[0];
+            gPlayer->health = gSaveFile[slot].health[0];
             break;
         case 3:
         case 4:
-            D_800BD2D0->unk_B4 = gSaveFile[slot].unk_18[1];
+            gPlayer->health = gSaveFile[slot].health[1];
             break;
         case 5:
-            D_800BD2D0->unk_B4 = gSaveFile[slot].unk_18[2];
+            gPlayer->health = gSaveFile[slot].health[2];
             break;
     }
-    D_800BD2D0->unk_FC[0] = gSaveFile[slot].unk_24[0];
-    D_800BD2D0->unk_FC[1] = gSaveFile[slot].unk_24[1];
-    D_800BD2D0->unk_FC[2] = gSaveFile[slot].unk_24[2];
-    D_800BD2D0->unk_4 = gSaveFile[slot].unk_30;
-    D_800BD2D0->unk_8 = gSaveFile[slot].unk_34;
-    D_800BD2D0->unk_C = gSaveFile[slot].unk_38;
-    D_800BD2D0->unk_64 = D_800BD2D0->unk_FC[1];
+    gPlayer->worldPos[0] = gSaveFile[slot].pos[0];
+    gPlayer->worldPos[1] = gSaveFile[slot].pos[1];
+    gPlayer->worldPos[2] = gSaveFile[slot].pos[2];
+    gPlayer->rotX = gSaveFile[slot].unk_30;
+    gPlayer->rotY = gSaveFile[slot].heading;
+    gPlayer->rotZ = gSaveFile[slot].unk_38;
+    gPlayer->unk_64 = gPlayer->worldPos[1];
     for (i = 0; i < 91; i++) {
-        gItems[i][0] = gSaveFile[slot].unk_44[i];
+        gItems[i].count = gSaveFile[slot].itemCounts[i];
     }
-    gDialogVars = *&gSaveFile[slot].unk_1B0;
-    D_800BDB38 = *&gSaveFile[slot].unk_320;
-    D_800BDB38.unk_2C = (s32)D_800BD2D0;
-    D_800BDB38.update = Obj_NoOp;
-    D_800BDB38.unk_170 = gCameraModes[D_800BDB38.unk_28].unk_0;
-    D_800BDB38.destroy = Obj_Free;
+    gDialogVars = *&gSaveFile[slot].dialogVars;
+    gSavedCamera = *&gSaveFile[slot].camera;
+    gSavedCamera.unk_2C = (s32)gPlayer;
+    gSavedCamera.draw = Obj_NoOp;
+    gSavedCamera.update = gCameraModes[gSavedCamera.unk_28].update;
+    gSavedCamera.destroy = Obj_Free;
     D_800C8194 = gSaveFile[slot].unk_4B8;
     D_800BDDB8[0] = gSaveFile[slot].unk_4BC[0];
     D_800BDDB8[1] = gSaveFile[slot].unk_4BC[1];
@@ -460,7 +459,7 @@ void Checkpoint_Restore(void) {
     D_800BDA8C = gSaveFile[slot].unk_4E4;
     D_800BDCD8 = gSaveFile[slot].unk_4E8;
     D_800BDDB0 = TRUE;
-    if (AREA_IN_RANGES(gSaveFile[slot].unk_10)) {
+    if (AREA_IN_RANGES(gSaveFile[slot].area)) {
         gFadeState = 7;
         Fade_Start(0, 2);
     } else {
@@ -469,12 +468,12 @@ void Checkpoint_Restore(void) {
     }
 }
 
-/* Loads an area (keeping the state saved in gDialogVars.unk_B8 if set) and fades in. */
-void func_80019598(s32 area) {
-    if (gDialogVars.unk_B8 >= 0) {
+/* Loads an area (keeping the state saved in gDialogVars.storyWarp if set) and fades in. */
+void Area_Load(s32 area) {
+    if (gDialogVars.storyWarp >= 0) {
         Area_Enter(area, 0);
-        Player_WarpTo(gDialogVars.unk_B8);
-        gDialogVars.unk_B8 = -1;
+        Player_WarpTo(gDialogVars.storyWarp);
+        gDialogVars.storyWarp = -1;
     } else {
         Area_Enter(area, 1);
     }
@@ -486,15 +485,15 @@ void func_80019598(s32 area) {
         Fade_Start(0, 0);
     }
     D_800BCC78 = 0;
-    Player_GiveControl(D_800BD2D0);
-    gDialogVars.unk_AC = -1;
+    Player_GiveControl(gPlayer);
+    gDialogVars.storyArg = -1;
 }
 
 /* Area change in steps over several frames: fade out, load the area, fade in. */
-void func_80019684(s32 area) {
+void Area_ChangeStep(s32 area) {
     s32 resetCamera = FALSE;
 
-    switch (D_800A954C) {
+    switch (sAreaChangeStep) {
         case 0:
             gFadeState = 0;
             if (AREA_IN_RANGES(area)) {
@@ -502,21 +501,21 @@ void func_80019684(s32 area) {
             } else {
                 Fade_Start(1, 0);
             }
-            Player_TakeControl(D_800BD2D0);
-            D_800A954C = 1;
+            Player_TakeControl(gPlayer);
+            sAreaChangeStep = 1;
             break;
         case 1:
             if (gFadeState == 2 || gFadeState == 7) {
                 if (AREA_IN_RANGES(area)) {
                     gCamera->type = 7;
                     Camera_Save();
-                } else if (AREA_IN_RANGES(D_800BCC58)) {
+                } else if (AREA_IN_RANGES(gCurrentArea)) {
                     resetCamera = TRUE;
                 }
-                Area_SelectPlayerType(area, D_800BD2D0->unk_10);
-                if (gDialogVars.unk_BC >= 0) {
+                Area_SelectPlayerType(area, gPlayer->vid);
+                if (gDialogVars.warpPoint >= 0) {
                     Area_Enter(area, 0);
-                    Player_WarpTo(gDialogVars.unk_BC);
+                    Player_WarpTo(gDialogVars.warpPoint);
                 } else {
                     Area_Enter(area, 1);
                 }
@@ -530,16 +529,16 @@ void func_80019684(s32 area) {
                     gFadeState = 2;
                     Fade_Start(0, 0);
                 }
-                D_800A954C = 2;
+                sAreaChangeStep = 2;
             }
             break;
         case 2:
             if (gFadeState == 0) {
                 D_800BCC78 = 0;
-                Player_GiveControl(D_800BD2D0);
-                gDialogVars.unk_BC = -1;
-                gDialogVars.unk_C0 = -1;
-                D_800A954C = 0;
+                Player_GiveControl(gPlayer);
+                gDialogVars.warpPoint = -1;
+                gDialogVars.warpArea = -1;
+                sAreaChangeStep = 0;
             }
             break;
     }
@@ -549,42 +548,42 @@ void func_80019684(s32 area) {
 void Frame_Advance(void) {
     Gfx_EndFrame();
     Gfx_BeginFrame(FALSE);
-    func_8001A23C(D_800F1E78);
-    D_800F1EC0 = D_800F0E48;
-    D_800A9518 = Time_ElapsedMs(&D_800F0E48);
-    gDeltaTime = (f32)D_800A9518 / 1000.0;
+    Gfx_LoadProjection(sCurViewMatrices);
+    sPrevFrameTime = sLastFrameTime;
+    sFrameMs = Time_ElapsedMs(&sLastFrameTime);
+    gDeltaTime = (f32)sFrameMs / 1000.0;
     if (gDeltaTime < 0.01) {
         gDeltaTime = 0.01f;
     }
     if (gDeltaTime > 0.2) {
         gDeltaTime = 0.2f;
     }
-    if (D_800A9518 <= 0) {
-        D_800A9518 = 1;
+    if (sFrameMs <= 0) {
+        sFrameMs = 1;
     }
-    D_800F1EB0 = (s32)(f32)(1000.0 / (f32)D_800A9518) + 0.5;
-    D_800A9550 = D_800A9518;
-    if (D_800A9518 > 1000) {
-        D_800A9550 = 1000;
+    sFps = (s32)(f32)(1000.0 / (f32)sFrameMs) + 0.5;
+    sFrameMsCapped = sFrameMs;
+    if (sFrameMs > 1000) {
+        sFrameMsCapped = 1000;
     }
-    D_800A9554 = (D_800A9550 + 8) >> 4;
-    if (D_800A9554 <= 0) {
-        D_800A9554 = 1;
+    gDeltaFrames = (sFrameMsCapped + 8) >> 4;
+    if (gDeltaFrames <= 0) {
+        gDeltaFrames = 1;
     }
-    D_800BDE08++;
-    D_800A9528 = D_800A9518 / 10;
-    if (D_800A9528 > 10) {
-        D_800A9528 = 10;
+    gFrameCount++;
+    gDeltaTicks = sFrameMs / 10;
+    if (gDeltaTicks > 10) {
+        gDeltaTicks = 10;
     }
-    D_800A952C += D_800A9528;
-    func_80026818();
+    gTimeTicks += gDeltaTicks;
+    Fog_Apply();
 }
 
 /* Sets the color the framebuffer is cleared to. */
 void SetClearColor(s32 r, s32 g, s32 b) {
-    D_800A955C = r;
-    D_800A9564 = g;
-    D_800A9560 = b;
+    sClearRed = r;
+    sClearGreen = g;
+    sClearBlue = b;
 }
 
 /* Starts the frame's display list: segments, RSP/RDP setup, lights, Z and color clear.
@@ -592,31 +591,31 @@ void SetClearColor(s32 r, s32 g, s32 b) {
 void Gfx_BeginFrame(s32 messageBox) {
     s32 fb;
 
-    D_800F1E78 = &D_800F1A98;
-    func_800111A8(gDisplayListIndex);
+    sCurViewMatrices = &sViewMatrices;
+    Memory_BeginFrame(gDisplayListIndex);
     fb = gDisplayListIndex;
-    D_800F1D84 = (Gfx *)D_800CC1E0[fb];
-    D_800F0388 = D_800CC1D0[fb];
+    gDisplayListStart = (Gfx *)gDisplayListBuffers[fb];
+    sDisplayListLimit = gDisplayListLimits[fb];
     gDisplayListIndex = fb ^ 1;
-    gDisplayListHead = D_800F1D84;
+    gDisplayListHead = gDisplayListStart;
     gSPSegment(gDisplayListHead++, 0, 0);
     gSPSegment(gDisplayListHead++, 1, osVirtualToPhysical(D_800F1E80));
     gDPPipelineMode(gDisplayListHead++, G_PM_NPRIMITIVE);
-    gSPViewport(gDisplayListHead++, &D_800A9568[0]);
-    gSPDisplayList(gDisplayListHead++, D_800A9240);
-    gSPDisplayList(gDisplayListHead++, D_800A9200);
+    gSPViewport(gDisplayListHead++, &sViewports[0]);
+    gSPDisplayList(gDisplayListHead++, sRdpInitDL);
+    gSPDisplayList(gDisplayListHead++, sRspInitDL);
     gSPNumLights(gDisplayListHead++, NUMLIGHTS_2);
-    gSPLight(gDisplayListHead++, &D_800A9598[gDisplayListIndex], 1);
-    gSPLight(gDisplayListHead++, &D_800A95B8[gDisplayListIndex], 2);
-    gSPLightColor(gDisplayListHead++, LIGHT_3, D_800F2EEC);
+    gSPLight(gDisplayListHead++, &gLight1[gDisplayListIndex], 1);
+    gSPLight(gDisplayListHead++, &gLight2[gDisplayListIndex], 2);
+    gSPLightColor(gDisplayListHead++, LIGHT_3, gAmbientColor);
     gSPNumLights(gDisplayListHead++, NUMLIGHTS_2);
-    D_800A9568[1].vp.vtrans[0] = RandRange(-6, 6) + 640;
-    D_800A9568[1].vp.vtrans[1] = RandRange(-6, 6) + 480;
+    sViewports[1].vp.vtrans[0] = RandRange(-6, 6) + 640;
+    sViewports[1].vp.vtrans[1] = RandRange(-6, 6) + 480;
     gSPClipRatio(gDisplayListHead++, FRUSTRATIO_2);
     gDPSetScissor(gDisplayListHead++, G_SC_NON_INTERLACE, 0, 0, 320, 240);
     gSPSetGeometryMode(gDisplayListHead++, G_ZBUFFER);
     gDPSetTextureFilter(gDisplayListHead++, G_TF_POINT);
-    gDPLoadTLUT_pal256(gDisplayListHead++, D_800A9314);
+    gDPLoadTLUT_pal256(gDisplayListHead++, sFrameTlut);
     gDPSetDepthImage(gDisplayListHead++, OS_K0_TO_PHYSICAL(ZBUFFER));
     gDPSetCycleType(gDisplayListHead++, G_CYC_FILL);
     gDPSetColorImage(gDisplayListHead++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 320, OS_K0_TO_PHYSICAL(ZBUFFER));
@@ -626,11 +625,11 @@ void Gfx_BeginFrame(s32 messageBox) {
     gDPSetCycleType(gDisplayListHead++, G_CYC_FILL);
     gDPSetColorImage(gDisplayListHead++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 320,
                      OS_K0_TO_PHYSICAL(gFramebuffers[gFramebufferIndex]));
-    D_800F0E20 = GPACK_RGBA5551(D_800A955C, D_800A9564, D_800A9560, 1) << 16 |
-                 GPACK_RGBA5551(D_800A955C, D_800A9564, D_800A9560, 1);
-    gDPSetFillColor(gDisplayListHead++, D_800F0E20);
+    sClearFillColor = GPACK_RGBA5551(sClearRed, sClearGreen, sClearBlue, 1) << 16 |
+                 GPACK_RGBA5551(sClearRed, sClearGreen, sClearBlue, 1);
+    gDPSetFillColor(gDisplayListHead++, sClearFillColor);
     if (!messageBox) {
-        if (D_800A9310) {
+        if (gClearFramebuffer) {
             gDPFillRectangle(gDisplayListHead++, 0, 0, 319, 239);
         }
     } else {
@@ -651,29 +650,29 @@ void Gfx_EndFrame(void) {
     gDPFullSync(gDisplayListHead++);
     gSPEndDisplayList(gDisplayListHead++);
     osWritebackDCacheAll();
-    D_800F1E90 = Time_ElapsedMs(NULL);
-    if (!D_800A9520) {
-        D_800A9520 = TRUE;
+    sFrameDoneMs = Time_ElapsedMs(NULL);
+    if (!sGfxTaskSent) {
+        sGfxTaskSent = TRUE;
     } else {
         Gfx_WaitFrame();
     }
-    D_800F1EAC = D_800F1E90 - D_800F1E94;
+    sFrameBuildMs = sFrameDoneMs - sPrevSendMs;
     now = Time_ElapsedMs(NULL);
-    D_800F1E98 = now;
-    D_800F1EB4 = now - D_800F1E94;
-    D_800F1EB8 = now - D_800F1E90;
-    D_800F1E94 = now;
-    D_800F1D78 = (u8 *)gDisplayListHead - (u8 *)D_800F1D84;
-    Gfx_SendTask(&D_800F1DC0[gFramebufferIndex], D_800F1D84, D_800F1D78, 0, SC_SWAPBUFFER);
+    sSendMs = now;
+    sFrameIntervalMs = now - sPrevSendMs;
+    sFrameWaitMs = now - sFrameDoneMs;
+    sPrevSendMs = now;
+    sDisplayListSize = (u8 *)gDisplayListHead - (u8 *)gDisplayListStart;
+    Gfx_SendTask(&sGfxTasks[gFramebufferIndex], gDisplayListStart, sDisplayListSize, 0, SC_SWAPBUFFER);
 }
 
 /* Loads the projection: perspective, then the view matrix. */
-void func_8001A23C(Unk_800F1A98 *m) {
+void Gfx_LoadProjection(ViewMatrices *m) {
     s32 unused[10];
 
-    guPerspective(&m->persp[gFramebufferIndex], &D_800F0E24, gCameraFov, -4.0f / 3.0f, D_800BCCB0, D_800C8178,
+    guPerspective(&m->persp[gFramebufferIndex], &sPerspNorm, gCameraFov, -4.0f / 3.0f, D_800BCCB0, gFarPlane,
                   1.0f);
-    gSPPerspNormalize(gDisplayListHead++, D_800F0E24);
+    gSPPerspNormalize(gDisplayListHead++, sPerspNorm);
     gSPMatrix(gDisplayListHead++, OS_K0_TO_PHYSICAL(&m->persp[gFramebufferIndex]),
               G_MTX_PROJECTION | G_MTX_LOAD | G_MTX_NOPUSH);
     gSPMatrix(gDisplayListHead++, OS_K0_TO_PHYSICAL(&m->view[gFramebufferIndex]),
@@ -764,8 +763,8 @@ void fatal_error(char *fmt, ...) {
     Text_SetFont(0);
     for (i = 0; i < 3; i++) {
         Gfx_BeginFrame(TRUE);
-        func_8001A23C(D_800F1E78);
-        func_80026818();
+        Gfx_LoadProjection(sCurViewMatrices);
+        Fog_Apply();
         Text_SetPos(30, 20);
         func_8001F28C(255, 255, 255, 255);
         Text_Puts(buf);
@@ -777,40 +776,40 @@ void fatal_error(char *fmt, ...) {
 
 /* Builds the frame's view (look-at with specular highlight, or the reflection look-at) and
  * projection matrices. */
-void func_8001A64C(void) {
+void Gfx_SetupView(void) {
     s32 unused[10];
     f32 lx, ly, lz;
 
-    lx = D_800A9598[gFramebufferIndex].l.dir[0];
-    ly = D_800A9598[gFramebufferIndex].l.dir[1];
-    lz = D_800A9598[gFramebufferIndex].l.dir[2];
-    guPerspective(&D_800F1E78->persp[gFramebufferIndex], &D_800F0E24, gCameraFov, -4.0f / 3.0f, D_800BCCB0,
-                  D_800C8178, 1.0f);
-    guLookAtHilite(&D_800F1E78->view[gFramebufferIndex], &D_800F1E78->lookAt[gFramebufferIndex],
-                   &D_800F1E78->hilite[gFramebufferIndex], 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 100.0f, 0.0f, 1.0f, 0.0f,
+    lx = gLight1[gFramebufferIndex].l.dir[0];
+    ly = gLight1[gFramebufferIndex].l.dir[1];
+    lz = gLight1[gFramebufferIndex].l.dir[2];
+    guPerspective(&sCurViewMatrices->persp[gFramebufferIndex], &sPerspNorm, gCameraFov, -4.0f / 3.0f, D_800BCCB0,
+                  gFarPlane, 1.0f);
+    guLookAtHilite(&sCurViewMatrices->view[gFramebufferIndex], &sCurViewMatrices->lookAt[gFramebufferIndex],
+                   &sCurViewMatrices->hilite[gFramebufferIndex], 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 100.0f, 0.0f, 1.0f, 0.0f,
                    lx, ly, lz, 100.0f, 0.0f, 0.0f, 32, 32);
     if (D_800BDE9C) {
-        guLookAtReflect(&D_800F1E78->reflMtx[gFramebufferIndex], &D_800F1E78->reflLookAt[gFramebufferIndex],
-                        D_800BD470[0], D_800BD470[1], D_800BD470[2], D_800BCCC0[0], D_800BCCC0[1],
-                        D_800BCCC0[2], D_800BCCD8[0], D_800BCCD8[1], D_800BCCD8[2]);
-        gSPLookAt(gDisplayListHead++, &D_800F1E78->reflLookAt[gFramebufferIndex]);
+        guLookAtReflect(&sCurViewMatrices->reflMtx[gFramebufferIndex], &sCurViewMatrices->reflLookAt[gFramebufferIndex],
+                        gReflectEye[0], gReflectEye[1], gReflectEye[2], gReflectAt[0], gReflectAt[1],
+                        gReflectAt[2], gReflectUp[0], gReflectUp[1], gReflectUp[2]);
+        gSPLookAt(gDisplayListHead++, &sCurViewMatrices->reflLookAt[gFramebufferIndex]);
     } else {
-        gSPLookAt(gDisplayListHead++, &D_800F1E78->lookAt[gFramebufferIndex]);
+        gSPLookAt(gDisplayListHead++, &sCurViewMatrices->lookAt[gFramebufferIndex]);
     }
-    gSPPerspNormalize(gDisplayListHead++, D_800F0E24);
-    gSPMatrix(gDisplayListHead++, OS_K0_TO_PHYSICAL(&D_800F1E78->persp[gFramebufferIndex]),
+    gSPPerspNormalize(gDisplayListHead++, sPerspNorm);
+    gSPMatrix(gDisplayListHead++, OS_K0_TO_PHYSICAL(&sCurViewMatrices->persp[gFramebufferIndex]),
               G_MTX_PROJECTION | G_MTX_LOAD | G_MTX_NOPUSH);
-    gSPMatrix(gDisplayListHead++, OS_K0_TO_PHYSICAL(&D_800F1E78->view[gFramebufferIndex]),
+    gSPMatrix(gDisplayListHead++, OS_K0_TO_PHYSICAL(&sCurViewMatrices->view[gFramebufferIndex]),
               G_MTX_PROJECTION | G_MTX_MUL | G_MTX_NOPUSH);
 }
 
 /* Sets tile 0's size for the specular highlight texture (32x32). */
-void func_8001A978(void) {
-    gDPSetHilite1Tile(gDisplayListHead++, 0, &D_800F1E78->hilite[gFramebufferIndex], 32, 32);
+void Gfx_SetHiliteTile(void) {
+    gDPSetHilite1Tile(gDisplayListHead++, 0, &sCurViewMatrices->hilite[gFramebufferIndex], 32, 32);
 }
 
 /* Restart: destroys all objects and frees the level's resources. */
-void func_8001A9F0(void) {
+void Game_Reset(void) {
     Obj_DestroyAll();
     Obj_ResetPool();
     Resource_FreeAll();
@@ -823,11 +822,11 @@ void func_8001AA30(void) {
 }
 
 /* Resets the viewport to the full 320x240 screen; with setMode, also the NTSC LPN1 video mode. */
-void func_8001AA58(s32 setMode) {
-    D_800A9568[0].vp.vscale[0] = 640;
-    D_800A9568[0].vp.vtrans[0] = 640;
-    D_800A9568[0].vp.vscale[1] = 480;
-    D_800A9568[0].vp.vtrans[1] = 480;
+void Viewport_Reset(s32 setMode) {
+    sViewports[0].vp.vscale[0] = 640;
+    sViewports[0].vp.vtrans[0] = 640;
+    sViewports[0].vp.vscale[1] = 480;
+    sViewports[0].vp.vtrans[1] = 480;
     if (setMode) {
         osViSetMode(&osViModeTable[OS_VI_NTSC_LPN1]);
         osViSetSpecialFeatures(OS_VI_GAMMA_OFF);
@@ -837,22 +836,22 @@ void func_8001AA58(s32 setMode) {
 
 /* Shakes the screen by up to amplitude pixels (quarter pixels of the viewport) this frame. */
 void ScreenShake(s32 amplitude) {
-    D_800A9568[0].vp.vtrans[0] = RandRange(-amplitude, amplitude) + 640;
-    D_800A9568[0].vp.vtrans[1] = RandRange(-amplitude, amplitude) + 480;
-    D_800F0E28 = amplitude;
+    sViewports[0].vp.vtrans[0] = RandRange(-amplitude, amplitude) + 640;
+    sViewports[0].vp.vtrans[1] = RandRange(-amplitude, amplitude) + 480;
+    sShakeAmplitude = amplitude;
     Rumble_SendCmd(3, 0);
     Rumble_SendCmd(2, 2);
     Rumble_SendCmd(4, 0);
 }
 
 /* Ends this frame's screen shake. */
-void func_8001AB4C(void) {
-    D_800A9568[0].vp.vtrans[0] = 640;
-    D_800A9568[0].vp.vtrans[1] = 480;
-    D_800F2EE8 = D_800F0E28;
-    D_800F0E28 = 0;
+void ScreenShake_End(void) {
+    sViewports[0].vp.vtrans[0] = 640;
+    sViewports[0].vp.vtrans[1] = 480;
+    sLastShakeAmplitude = sShakeAmplitude;
+    sShakeAmplitude = 0;
 }
 
-s32 func_8001AB84(void) {
-    return D_800F2EE8;
+s32 ScreenShake_GetLast(void) {
+    return sLastShakeAmplitude;
 }

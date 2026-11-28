@@ -35,7 +35,7 @@ changes):
 | 7 | `PakFull_State` | `PakFull_Draw` | "Controller Pak is full": Retry (−6) / Manage (+1) / Continue (+2) |
 | 8 | `NoteMenu_State` | `NoteMenu_Draw` | note manager; EXIT → −7 (1) |
 | 9 | `PakNotice_State` | `PakNotice_Draw` | Rumble Pak / Controller Pak notice, START → +1 |
-| 10 | `RumbleInsert_State` | `RumbleInsert_Draw` | "insert a Rumble Pak now": Don't use / Use (needs `func_8001E5C8() == 14`) |
+| 10 | `RumbleInsert_State` | `RumbleInsert_Draw` | "insert a Rumble Pak now": Don't use / Use (needs `Mempak_CheckRumble() == 14`) |
 | 11 | `func_800288EC` | — | pulsing red clear color until A/START; skipped when `D_800B4BBC` is 0, which nothing writes (rumble `.data`, 0): never shown |
 | 12 | `Legal_State` | `Legal_Draw` | legal screen with picture 2116 (96×107), object type 1 drawing `func_80027340` |
 | 13 | `DevScreen_State` | `DevScreen_Draw` | developer screen with picture 1672 (96×162), then fade out (`Fade_Start(1, 1)`, waits for `gFadeState == 5`) |
@@ -56,7 +56,7 @@ Other data: `gMenuResIds` (tu_0A450 `.bss`) is an array of 40 resource IDs (free
 Controller/Pak globals used (tu_1DEA0): `gContHeld` held buttons, `gContPressed` pressed buttons,
 `gContStickX`/`gContStickY` stick x/y (all written by `Cont_Read` from `osContGetReadData`),
 `gPakNoteErr[16]` note in use (0) and `gPakNotes` `OSPfsState[16]` (file_size >> 8 = pages,
-`ext_name`, `game_name`), `D_800AE040` free bytes.
+`ext_name`, `game_name`), `gPakFreeBytes` free bytes.
 
 ## Functions
 
@@ -96,7 +96,7 @@ Controller/Pak globals used (tu_1DEA0): `gContHeld` held buttons, `gContPressed`
 | `Menu_SetItemColor(obj, item)` | text color red (175,0,0) if selected, else grey (80,80,80) (`Text_SetColor`) | draw functions | matching | `Menu_SetItemColor` (tentative) |
 | `PakNotice_Draw` | draw: Rumble/Controller Pak notice | update | matching | `PakNotice_Draw` (tentative) |
 | `NoteMenu_Draw` | note manager: draws the 16 notes (number, name, ext, pages), pages free; A asks to delete a used note, B confirms (`Pak_DeleteNote`) | update | NON_MATCHING: loop induction variables | `NoteMenu_Draw` (tentative) |
-| `Save_WriteSlot(slot)` | fills save slot `slot` (magic, area, player type/state, position, item words of `gItems`, `gDialogVars`, `D_800BDB38`, 13 more globals, language) and writes it if a pak is in | `FrontEnd_MenuUpdate`, `Mempak_SaveCheckpoint` | NON_MATCHING: one register (`$s2`) | `Save_WriteSlot` (tentative) |
+| `Save_WriteSlot(slot)` | fills save slot `slot` (magic, area, player type/state, position, item words of `gItems`, `gDialogVars`, `gSavedCamera`, 13 more globals, language) and writes it if a pak is in | `FrontEnd_MenuUpdate`, `Mempak_SaveCheckpoint` | NON_MATCHING: one register (`$s2`) | `Save_WriteSlot` (tentative) |
 | `Save_ReadFile` | reads the save file (or clears it), fixes empty slots, takes the language | `PakCheck_State` | NON_MATCHING: return copy scheduled earlier | `Save_ReadFile` (tentative) |
 | `RegionLockout_Draw` (PAL) | "This game is not designed / for use on this system." | update | matching | (keep) |
 | `RegionCheck_State` (PAL) | state 0: clears the fog color; non-PAL TV (`osTvType != OS_TV_PAL`) → lockout screen, else +1 | table | matching | (keep) |
@@ -132,16 +132,16 @@ TU id: keep `src/game/save` (it also holds the boot legal/developer screens; no 
 
 - Applied at merge: `gContPressed` is `s32[4]` and every user reads `[0]`; `Unk_80150870` is gone and `Checkpoint_Restore` uses `gSaveFile[slot]`.
 - **`gContPressed` (tu_1DEA0) is an array**: `extern s32 gContPressed[4];` (pressed buttons; probably per
-  controller, with `gContHeld`/`D_801033B0` the same shape: `D_80103390`, the 0x18-byte queue
-  `gSiMesgQueue` and `D_801033D0` fit between them). With that declaration and `gContPressed[0]` in
+  controller, with `gContHeld`/`sContPrevButtons` the same shape: `sPakPlugged`, the 0x18-byte queue
+  `gSiMesgQueue` and `sPakNameBuf` fit between them). With that declaration and `gContPressed[0]` in
   this file, `PakNotice_State`, `PakRepairOk_State`, `NoteMenu_State` and `Menu_MoveCursor` match (tested:
   the ROM keeps the address in `$s1` across a call and does not move the load above stores through
   object pointers). `main.c` uses `gContPressed & 1` and would need `[0]`.
-- **Save slot struct**: new `Unk_80150860` (`types/unknown.h`, 0x520, header + all fields) is the
+- **Save slot struct**: new `SaveSlot` (`types/unknown.h`, 0x520, header + all fields) is the
   slot as the code addresses it: `Save_WriteSlot` derives the file pointer from `&slot.unk_320 − 0x320`,
   so all accesses use one base symbol (`gSaveFile`). `Unk_80150870` (`D_80150870[slot]`, main's
   `Checkpoint_Restore`) is the same data seen from +0x10 and its last 0x10 bytes are the next slot's
-  magic. Proposal: drop `Unk_80150870`, use `Unk_80150860 gSaveFile[3]` in main.c
+  magic. Proposal: drop `Unk_80150870`, use `SaveSlot gSaveFile[3]` in main.c
   (`D_80150870[slot].unk_X` → `gSaveFile[slot].unk_(X+0x10)`), and remove/alias the `D_80150870`
   label. Sizes: `gSaveFile` 0xF60.
 - `Object.unk_1C` split out of `pad_1C` (s32: resource ID drawn by `func_80027340`).
@@ -154,7 +154,7 @@ TU id: keep `src/game/save` (it also holds the boot legal/developer screens; no 
 - `sSaveMenuStates` is declared `void *[]` (lint rejects a function-pointer array extern in `src/`).
 
 Headers touched outside this TU: `tu_1DEA0.h` (14 prototypes), `tu_1FCA0.h` (8 prototypes),
-`tu_0A450.h` (`Game_Start`), `types/object.h` (`unk_1C`), `types/unknown.h` (`Unk_80150860`).
+`tu_0A450.h` (`Game_Start`), `types/object.h` (`unk_1C`), `types/unknown.h` (`SaveSlot`).
 
 ## Version differences (for `docs/version_diffs.md`)
 
@@ -181,3 +181,11 @@ Headers touched outside this TU: `tu_1DEA0.h` (14 prototypes), `tu_1FCA0.h` (8 p
 - In `Legal_State`/`DevScreen_State` the resource ID is assigned right after `type`, before the
   `update`/`priority` stores.
 - `Save_ReadFile` has a 0x100-byte unused local (frame 0x120).
+
+## Identification pass (data)
+
+`SaveSlot` → proposed `SaveSlot`: +0x10 area, +0x14 player type, +0x18 health per player type,
++0x24 position, +0x30..0x38 player `unk_4/unk_8/unk_C` (+0x34 heading), +0x3C/+0x40 effects/music
+volume bars (13/7 by default, `FrontEnd_MenuUpdate`), +0x44 `gItems[i][0]` for 91 items, +0x1B0
+`gDialogVars`, +0x320 the camera object copy `gSavedCamera`, +0x4B8..0x4E8 the camera checkpoint
+globals of camera.c, +0x4EC language, 0x30 bytes unused.

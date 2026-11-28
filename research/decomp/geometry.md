@@ -8,27 +8,27 @@ objects near a segment into a "subset" buffer, and intersects a segment with tha
 - Strings: `"Subset buffer overflow"` (Geom_GatherSubset, at 4000 candidates), `"intersections array
   overflow!"` (Geom_IntersectSegment, at 128 hits), `"RSP decode error"` (Geom_BuildModelTris, unknown command in
   a model's command stream).
-- **Triangles** (`Unk_800F6F00`, 8 bytes): `u16 v[3]` vertex indices with the lowest vertex (by y)
+- **Triangles** (`GeomTri`, 8 bytes): `u16 v[3]` vertex indices with the lowest vertex (by y)
   first, `u16 flags`: 1 = floor (|normal y| >= 0.65 and normal y >= 0), 4 = wall (|normal y| < 0.65),
   0x8000 = hit (set by Geom_IntersectSegment with flag 2); bits 14-15 are cleared when built. Per triangle
   also 4 bytes of xz bounds `s8 {x min, x max, z min, z max}` in units of 128 (`>> 7` of the s16
-  vertex coordinates). Both buffers belong to the model slot: `D_800F6F00[slot]` and
-  `D_800F8240[slot]` (src/game/resource, reserved by `func_8001B068` after the display list),
-  counted by `D_800F78A0[slot]`; vertices `D_800F95B0[slot]` (`Vtx`, `ob[]` read); slot bounding box
-  `D_800F4BE8[slot]` (min) / `D_800F2F10[slot]` (max), `s32[3]`.
-- **Model command stream** (`Unk_8001B5A4.commands`, decoded by Geom_BuildModelTris): byte opcodes, 0xFF
+  vertex coordinates). Both buffers belong to the model slot: `gModelSlotTris[slot]` and
+  `gModelSlotTriBounds[slot]` (src/game/resource, reserved by `ModelSlot_LoadWithGeom` after the display list),
+  counted by `gModelSlotTriCount[slot]`; vertices `gModelSlotVtx[slot]` (`Vtx`, `ob[]` read); slot bounding box
+  `gModelSlotBoundsMin[slot]` (min) / `gModelSlotBoundsMax[slot]` (max), `s32[3]`.
+- **Model command stream** (`ModelHeader.commands`, decoded by Geom_BuildModelTris): byte opcodes, 0xFF
   ends. 0: 3 bytes; 1: vertex load, 2 bytes, `cmd[1] & 0x3F` = vertex count (the following
   triangles index from the running sum of earlier loads); 2, 3: 6 bytes; 4: one triangle, 3 bytes,
   the 16-bit `cmd[1] << 8 | cmd[2]` holds three 5-bit vertex indices; 5: two triangles, 5 bytes;
-  6: 8 bytes. Matches the display-list compaction in `func_8001B068` (src/game/resource), which
+  6: 8 bytes. Matches the display-list compaction in `ModelSlot_LoadWithGeom` (src/game/resource), which
   sizes the buffers from the same stream.
-- **Subset** (`gGeomSubset`, `Unk_801466B0[4000]`, count `gGeomSubsetCount`): `{Object *obj; u16 tri}`.
+- **Subset** (`gGeomSubset`, `GeomCandidate[4000]`, count `gGeomSubsetCount`): `{Object *obj; u16 tri}`.
   Geom_GatherSubset walks the object pool (`Obj_First(0)`..`Obj_End(0)`) and takes objects with
   `unk_C0` 1 or -1, `type != 0` and both triangle buffers of model slot `obj->unk_10`; the segment
   box is made object-relative (`obj->unk_FC` = world position) and tested against the slot box
   (x, z) and then each triangle's xz bounds. It also keeps the world box of the segment in
   `gGeomSubsetMin` (min) / `gGeomSubsetMax` (max), `f32[3]` each.
-- **Hits** (`gGeomHits`, `Unk_8014E3B0[128]`, count `gGeomHitCount`): `{valid, start y - hit y (object
+- **Hits** (`gGeomHits`, `GeomHit[128]`, count `gGeomHitCount`): `{valid, start y - hit y (object
   space), unit normal, t, world point, object-space point, obj, tri}` (0x38 bytes). Geom_IntersectSegment
   tests each subset triangle: y-range reject using the lowest vertex, plane crossing from the front
   (`d0 >= 0 > d1`; flag 0x10 also from behind), `t` in [0, 1], then the point inside all three
@@ -41,7 +41,7 @@ objects near a segment into a "subset" buffer, and intersects a segment with tha
   `Obj_CollideWalls`, which then read `gGeomSubset`/`gGeomSubsetCount` themselves) and src/game/ska
   `Shadow_Draw`; always with a third argument 1, which is unused. `Geom_CastDown` from
   `Shadow_Draw` (the object shadow, see object.md), which reads the hit's world y
-  (`D_8014E3CC` = `gGeomHits[0].pos.y`). `Geom_BuildModelTris` from `func_8001B068`.
+  (`D_8014E3CC` = `gGeomHits[0].pos.y`). `Geom_BuildModelTris` from `ModelSlot_LoadWithGeom`.
 - Data owned: `.data` `gGeomSubsetCount` (subset count), `gGeomHitCount` (hit count), `gGeomMarkedCount` (marked
   count); the piece runs on to `0x800B5CEF` with 0x34 zero bytes, an identity 4x4 float matrix at
   `0x800B5CA0` and 0x10 zero bytes, none referenced from any code (an unused static, or mojo's data
@@ -55,7 +55,7 @@ objects near a segment into a "subset" buffer, and intersects a segment with tha
 |---|---|---|---|---|
 | `Geom_GatherSubset` | gather subset triangles of solid objects near segment a-b; keep its box | collision `Obj_MoveAndLand`, `Collision_SegmentBlocked`, `Obj_CollideWalls`; ska `Shadow_Draw` | matching | `Geom_GatherSubset` (tentative) |
 | `Geom_CastDown` | segment from pos 100000 units straight down, Geom_IntersectSegment | ska `Shadow_Draw` | matching | `Geom_CastDown` (tentative) |
-| `Geom_BuildModelTris` | decode a model's command stream into collision triangles + bounds | resource `func_8001B068` | NON_MATCHING: command loop layout (ROM jumps to a bottom test; ours tests at the top) | `Geom_BuildModelTris` (tentative) |
+| `Geom_BuildModelTris` | decode a model's command stream into collision triangles + bounds | resource `ModelSlot_LoadWithGeom` | NON_MATCHING: command loop layout (ROM jumps to a bottom test; ours tests at the top) | `Geom_BuildModelTris` (tentative) |
 | `Geom_IntersectSegment` | segment-triangle intersection over the subset, hit records | `Geom_CastDown` | matching | `Geom_IntersectSegment` (tentative) |
 | `Geom_InitTri` | fill one collision triangle: bounds, lowest-first order, floor/wall flags | `Geom_BuildModelTris` | matching | `Geom_InitTri` (tentative) |
 
@@ -77,21 +77,21 @@ objects near a segment into a "subset" buffer, and intersects a segment with tha
 
 ## Proposed atlas changes
 
-- `src/game/resource` collision tables: resource.c declares `D_800F8240`/`D_800F6F00` as `u8 *[]`
-  and `D_800F95B0` as `s32[]`; geometry.c declares them locally as `s8 (*[])[4]`,
-  `Unk_800F6F00 *[]` and `Vtx *[]`. Better: move them (with `D_800F78A0`, `D_800F2F10`,
-  `D_800F4BE8`) into `resource.h` with these types, and give `Geom_BuildModelTris` typed parameters
-  `(Unk_8001B5A4 *model, s8 (*bounds)[4], Unk_800F6F00 *tris)` (resource.c currently passes `u8 *`).
-- Sizes: `gGeomSubset` 0x7D00 (`Unk_801466B0[4000]`; `D_801466B4` is `.tri` of entry 0),
-  `gGeomHits` 0x1C00 (`Unk_8014E3B0[128]`; `D_8014E3B4..D_8014E3E4` are fields of entry 0, and
+- `src/game/resource` collision tables: resource.c declares `gModelSlotTriBounds`/`gModelSlotTris` as `u8 *[]`
+  and `gModelSlotVtx` as `s32[]`; geometry.c declares them locally as `s8 (*[])[4]`,
+  `GeomTri *[]` and `Vtx *[]`. Better: move them (with `gModelSlotTriCount`, `gModelSlotBoundsMax`,
+  `gModelSlotBoundsMin`) into `resource.h` with these types, and give `Geom_BuildModelTris` typed parameters
+  `(ModelHeader *model, s8 (*bounds)[4], GeomTri *tris)` (resource.c currently passes `u8 *`).
+- Sizes: `gGeomSubset` 0x7D00 (`GeomCandidate[4000]`; `D_801466B4` is `.tri` of entry 0),
+  `gGeomHits` 0x1C00 (`GeomHit[128]`; `D_8014E3B4..D_8014E3E4` are fields of entry 0, and
   ska reads `D_8014E3CC` = `[0].pos.y`), `gGeomSubsetMin`/`gGeomSubsetMax` `f32[3]` (0xC; `D_8014FFB4`/`B8`
   are fields). The field labels can go once collision/ska are C.
 - `Object` (types/object.h): `unk_10` is used here as the model slot index into the resource
   tables (its comment says "type at creation"); `unk_C0` 1 or -1 marks an object whose triangles
   collide.
 - New types in `types/unknown.h`: `Vec3f` (`{f32 x, y, z}`, copyable by assignment; generic, may
-  deserve its own header), `Unk_800F6F00` (triangle), `Unk_801466B0` (subset entry),
-  `Unk_8014E3B0` (hit).
+  deserve its own header), `GeomTri` (triangle), `GeomCandidate` (subset entry),
+  `GeomHit` (hit).
 - Header `src/game/geometry.h`: prototypes of all five functions and `gGeomSubsetCount`, `gGeomSubset`,
   `gGeomHits`.
 
@@ -116,10 +116,18 @@ objects near a segment into a "subset" buffer, and intersects a segment with tha
   duplicated at the top (gcc's loop rotation), and a `goto`-into-`do`/`while` form gets the
   preloop load cross-jumped into the bottom one (4 instructions differ). The empty string after
   "RSP decode error" in `.rodata` is not referenced by the code; it may come from a call that was
-  compiled out. Typed parameters (`s8 (*)[4]`, `Unk_800F6F00 *` with `*bounds++, tris++` as call
+  compiled out. Typed parameters (`s8 (*)[4]`, `GeomTri *` with `*bounds++, tris++` as call
   arguments) give the ROM's register allocation and argument order.
 - decomp-permuter (about 25 minutes on Geom_BuildModelTris, from the typed `while ((op = *cmd) != 0xFF)`
   form) got the ROM's loop layout only through changes that alter what the code does
   (`op = cmd[1] << 8` truncated to a `u8`, an inline helper returning a truncated byte,
   `volatile` temporaries). It points to the loop not being treated as a loop by gcc (no hoisting
   of the jump-table address in the ROM, as in a `goto` loop). No valid match found.
+
+## Identification pass (data)
+
+- Type names proposed: `GeomTri` (`GeomTri`), `GeomCandidate` (`GeomCandidate`), `GeomHit`
+  (`GeomHit`). Sizes: `gGeomSubset` 0x7D00, `gGeomHits` 0x1C00, `gGeomSubsetMin/Max` 0xC.
+- `Geom_BuildModelTris` keeps `u8 *` parameters until `src/game/resource` declares its model
+  tables typed (`gModelSlotTriBounds` `s8 (*[])[4]`, `gModelSlotTris` `GeomTri *[]`, `gModelSlotVtx`
+  `Vtx *[]`; reported to the resource owner).

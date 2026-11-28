@@ -1,71 +1,71 @@
-# src/game/tu_304C0  us 304C0-36210  69 functions
+# src/game/actor  us 304C0-36210  69 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
-START | Obj_Distance | 8002F8C0 | 0xCC | - | Obj_CanHit func_80031238 Obj_FindNearest LockOn_Next Obj_BumpActors Pickup_Contact func_80033938 func_80033A1C func_800349A0 | ares:3 braxis:1 minotaur:2 npc:11 tu_0A450:4 tu_3E260:1 tu_46700:1 tu_4A0E0:3 tu_525B0:2 tu_54760:2 tu_56610:9 tu_66480:1 tu_66C50:2 tu_6BA50:3 tu_72FD0:4 tu_7A8B0:2 tu_84A90:2 tu_85C10:2 | - | sqrtf | 0 | -
+START | Obj_Distance | 8002F8C0 | 0xCC | - | Obj_CanHit Obj_FindNearestInCone Obj_FindNearest LockOn_Next Obj_BumpActors Pickup_Contact Chest_Contact Fire_Contact Solid_Contact | ares:3 braxis:1 minotaur:2 npc:11 tu_0A450:4 tu_3E260:1 tu_46700:1 tu_4A0E0:3 tu_525B0:2 tu_54760:2 tu_56610:9 tu_66480:1 tu_66C50:2 tu_6BA50:3 tu_72FD0:4 tu_7A8B0:2 tu_84A90:2 tu_85C10:2 | - | sqrtf | 0 | -
 no | Obj_DistanceXZ | 8002F98C | 0x64 | - | - | npc:1 tu_66480:1 | - | sqrtf | 0 | -
 open ro ok | Obj_DistanceTo | 8002F9F0 | 0x78 | - | Obj_MoveTowards | tu_66480:1 | - | sqrtf | 0 | -
 no | Vec3_Distance | 8002FA68 | 0x6C | - | - | camera:2 tu_0A450:3 tu_1FCA0:1 tu_26510:1 tu_56610:2 tu_66C50:1 tu_6BA50:1 tu_72FD0:1 tu_7A8B0:7 | - | sqrtf | 0 | -
-no | Obj_PushOut | 8002FAD4 | 0x108 | - | Obj_BumpActors func_80033938 func_800349A0 | ares:1 minotaur:1 npc:2 tu_4A0E0:1 tu_525B0:1 tu_54760:1 tu_56610:1 tu_84A90:1 tu_85C10:1 | Actor_FloorHazard | collision tu_0A450 | 0 | -
+no | Obj_PushOut | 8002FAD4 | 0x108 | - | Obj_BumpActors Chest_Contact Solid_Contact | ares:1 minotaur:1 npc:2 tu_4A0E0:1 tu_525B0:1 tu_54760:1 tu_56610:1 tu_84A90:1 tu_85C10:1 | Actor_FloorHazard | collision tu_0A450 | 0 | -
 no | PushBlock_Init | 8002FBDC | 0x50 | - | - | level:1 mojo:1 | - | tu_63160 | 2 | -
-no | Throwable_Init | 8002FC2C | 0x60 | - | - | mojo:1 | func_80035330 | - | 3 | -
+no | Throwable_Init | 8002FC2C | 0x60 | - | - | mojo:1 | Throwable_Update | - | 3 | -
 no | Throwable_Fly | 8002FC8C | 0x720 | - | Carried_Update | - | Actor_FloorHazard | audio collision tu_0A450 tu_18AA0 tu_1C7E0 tu_3E260 tu_7A8B0 | 15 | -
 no | Obj_PickUp | 800303AC | 0xBC | - | - | tu_46700:1 tu_6BA50:1 | Carried_Update | ares tu_3E260 | 2 | -
-no | Obj_Release | 80030468 | 0x120 | - | Obj_PutDown | tu_6BA50:1 | func_80034908 | ares minotaur tu_13540 tu_18AA0 tu_3E260 tu_4A0E0 tu_525B0 tu_56610 | 1 | -
-no | Obj_PutDown | 80030588 | 0xF4 | - | Carried_Update | tu_6BA50:4 | Obj_Release func_800347F4 | audio | 0 | -
+no | Obj_Release | 80030468 | 0x120 | - | Obj_PutDown | tu_6BA50:1 | Obj_FallToFloor | ares minotaur tu_13540 tu_18AA0 tu_3E260 tu_4A0E0 tu_525B0 tu_56610 | 1 | -
+no | Obj_PutDown | 80030588 | 0xF4 | - | Carried_Update | tu_6BA50:4 | Obj_Release Actor_PlaceInFront | audio | 0 | -
 no | Obj_Throw | 8003067C | 0x1A8 | - | - | tu_6BA50:1 | Obj_TakeDamage | ares tu_13540 tu_3E260 | 2 | -
 no | Carried_Update | 80030824 | 0x6CC | - | Obj_PickUp | - | Throwable_Fly Obj_PutDown Obj_InView Obj_BumpActors Actor_FloorHazard Obj_CanMoveBack Obj_CanMoveForward | ares collision minotaur npc tu_18AA0 tu_26510 tu_3E260 tu_525B0 tu_56610 | 2 | -
-open ro ALIGN us | func_80030EF0 | 80030EF0 | 0x78 | - | - | tu_72FD0:1 | - | tu_1C7E0 tu_26510 | 0 | -
-no | Obj_InView | 80030F68 | 0x134 | - | Carried_Update Obj_FacingEachOther func_80031238 func_8003382C func_80034248 | ares:3 braxis:1 minotaur:1 npc:1 tu_0A450:1 tu_4A0E0:2 tu_525B0:2 tu_54760:2 tu_56610:1 tu_66480:1 tu_66C50:2 tu_6BA50:2 tu_72FD0:3 tu_7A8B0:8 | - | collision tu_1C7E0 tu_26510 | 0 | -
+open ro ALIGN us | Obj_SideOf | 80030EF0 | 0x78 | - | - | tu_72FD0:1 | - | tu_1C7E0 tu_26510 | 0 | -
+no | Obj_InView | 80030F68 | 0x134 | - | Carried_Update Obj_FacingEachOther Obj_FindNearestInCone Obj_InHitArc Actor_HeldUpdate | ares:3 braxis:1 minotaur:1 npc:1 tu_0A450:1 tu_4A0E0:2 tu_525B0:2 tu_54760:2 tu_56610:1 tu_66480:1 tu_66C50:2 tu_6BA50:2 tu_72FD0:3 tu_7A8B0:8 | - | collision tu_1C7E0 tu_26510 | 0 | -
 no | PointInCone | 8003109C | 0x60 | - | Actor_Wander | ares:1 tu_525B0:1 | - | tu_1C7E0 tu_26510 | 0 | -
 no | Obj_CanHit | 800310FC | 0xB8 | - | - | ares:1 minotaur:1 tu_4A0E0:1 tu_525B0:2 tu_54760:1 tu_84A90:1 tu_85C10:1 | Obj_Distance | tu_1C7E0 tu_26510 | 0 | -
 no | Obj_FacingEachOther | 800311B4 | 0x84 | - | - | tu_4A0E0:1 tu_66480:1 tu_66C50:1 tu_6BA50:2 tu_72FD0:1 | Obj_InView | - | 0 | -
-no | func_80031238 | 80031238 | 0x148 | - | - | tu_66C50:3 tu_6BA50:4 | Obj_Distance Obj_InView | tu_18AA0 | 0 | -
+no | Obj_FindNearestInCone | 80031238 | 0x148 | - | - | tu_66C50:3 tu_6BA50:4 | Obj_Distance Obj_InView | tu_18AA0 | 0 | -
 open ro ALIGN us | Obj_FindNearest | 80031380 | 0xF4 | - | - | tu_56610:1 tu_66C50:1 tu_6BA50:1 tu_72FD0:1 | Obj_Distance | collision tu_18AA0 | 0 | -
 no | LockOn_Next | 80031474 | 0x1B0 | - | - | tu_72FD0:1 | Obj_Distance LockOn_Sort | tu_18AA0 | 0 | -
 no | LockOn_Sort | 80031624 | 0xFC | - | LockOn_Next | - | LockOn_Swap | - | 0 | -
 open ro ALIGN us | LockOn_Swap | 80031720 | 0x50 | - | LockOn_Sort | - | - | - | 0 | -
-open ro ALIGN us | Obj_TakeDamage | 80031770 | 0x154 | - | Obj_Throw Obj_BumpActors Spawner_Contact func_8003266C func_80033A1C func_800349A0 Actor_FloorHazard | ares:2 minotaur:2 npc:1 tu_0A450:3 tu_4A0E0:1 tu_525B0:1 tu_54760:1 tu_56610:2 tu_66C50:3 tu_6BA50:3 tu_72FD0:2 tu_7A8B0:1 tu_84A90:1 tu_85C10:1 | - | tu_26130 | 1 | -
+open ro ALIGN us | Obj_TakeDamage | 80031770 | 0x154 | - | Obj_Throw Obj_BumpActors Spawner_Contact ScriptObj_Contact Fire_Contact Solid_Contact Actor_FloorHazard | ares:2 minotaur:2 npc:1 tu_0A450:3 tu_4A0E0:1 tu_525B0:1 tu_54760:1 tu_56610:2 tu_66C50:3 tu_6BA50:3 tu_72FD0:2 tu_7A8B0:1 tu_84A90:1 tu_85C10:1 | - | tu_26130 | 1 | -
 no | DazeFx_Spawn | 800318C4 | 0xF0 | - | - | ares:1 minotaur:1 mojo:1 tu_525B0:1 tu_56610:1 | DazeFx_Update | tu_17620 tu_1C7E0 tu_272F0 | 1 | -
-no | DazeFx_Update | 800319B4 | 0xFC | - | DazeFx_Spawn | - | func_80034248 | tu_18AA0 | 0 | -
+no | DazeFx_Update | 800319B4 | 0xFC | - | DazeFx_Spawn | - | Actor_HeldUpdate | tu_18AA0 | 0 | -
 open ro ok | Obj_BumpActors | 80031AB0 | 0x494 | - | Carried_Update Actor_Wander | ares:1 minotaur:1 tu_4A0E0:1 tu_525B0:1 tu_54760:3 tu_56610:1 tu_84A90:2 tu_85C10:1 | Obj_Distance Obj_PushOut Obj_TakeDamage | ares minotaur npc tu_18AA0 tu_4A0E0 tu_525B0 tu_54760 tu_56610 tu_84A90 tu_85C10 vecmath | 2 | -
 no | Obj_TurnToward | 80031F44 | 0x6C | - | Spawner_Update | ares:5 braxis:1 dialog:1 npc:4 tu_46700:1 tu_4A0E0:1 tu_525B0:2 tu_54760:2 tu_66C50:3 tu_6BA50:4 tu_72FD0:1 tu_84A90:2 tu_85C10:1 | - | tu_1C7E0 tu_26510 | 0 | -
-open ro ok | Spawner_Update | 80031FB0 | 0x1D4 | - | Spawner_Contact func_80035278 | mojo:2 tu_6BA50:1 tu_7A8B0:1 | Obj_TurnToward Obj_UpdateSector | mojo | 0 | -
-no | func_80032184 | 80032184 | 0x120 | - | Spawner_Contact | - | func_800322A4 | tu_17620 tu_3E260 | 1 | -
-no | func_800322A4 | 800322A4 | 0x140 | - | func_80032184 | - | - | audio tu_3E260 | 2 | -
-no | func_800323E4 | 800323E4 | 0xB8 | - | Spawner_Contact func_8003266C | - | Obj_DropItem func_80033B34 | - | 0 | -
-no | Spawner_Contact | 8003249C | 0x1D0 | - | func_80035278 | tu_56610:1 tu_66C50:1 tu_6BA50:2 tu_72FD0:1 | Obj_TakeDamage Spawner_Update func_80032184 func_800323E4 | audio random tu_18AA0 | 0 | -
-no | func_8003266C | 8003266C | 0x18C | - | - | tu_66C50:1 tu_6BA50:1 tu_72FD0:1 | Obj_TakeDamage func_800323E4 func_8003382C | audio level | 0 | -
+open ro ok | Spawner_Update | 80031FB0 | 0x1D4 | - | Spawner_Contact Breakable_SpellHitUpdate | mojo:2 tu_6BA50:1 tu_7A8B0:1 | Obj_TurnToward Obj_UpdateSector | mojo | 0 | -
+no | Spawner_CreateModel | 80032184 | 0x120 | - | Spawner_Contact | - | SpawnerModel_Update | tu_17620 tu_3E260 | 1 | -
+no | SpawnerModel_Update | 800322A4 | 0x140 | - | Spawner_CreateModel | - | - | audio tu_3E260 | 2 | -
+no | Spawner_Destroyed | 800323E4 | 0xB8 | - | Spawner_Contact ScriptObj_Contact | - | Obj_DropItem Obj_SpawnDebris | - | 0 | -
+no | Spawner_Contact | 8003249C | 0x1D0 | - | Breakable_SpellHitUpdate | tu_56610:1 tu_66C50:1 tu_6BA50:2 tu_72FD0:1 | Obj_TakeDamage Spawner_Update Spawner_CreateModel Spawner_Destroyed | audio random tu_18AA0 | 0 | -
+no | ScriptObj_Contact | 8003266C | 0x18C | - | - | tu_66C50:1 tu_6BA50:1 tu_72FD0:1 | Obj_TakeDamage Spawner_Destroyed Obj_InHitArc | audio level | 0 | -
 ? ro ALIGN us | ObjectisInSector | 800327F8 | 0x168 | - | Actor_Wander | ares:1 tu_525B0:1 tu_56610:4 | - | tu_19450 | 1 | ObjectisInSector(): Couldn't find sector id:%d\n
 open ro ALIGN us | Obj_InSectorKind | 80032960 | 0x158 | - | Actor_Wander | ares:5 minotaur:3 tu_525B0:4 tu_54760:3 | - | - | 0 | -
 no | PointInSector | 80032AB8 | 0xE4 | - | Obj_UpdateSector | - | - | - | 0 | -
 no | Obj_UpdateSector | 80032B9C | 0x108 | - | Spawner_Update | mojo:1 tu_66C50:1 tu_6BA50:1 tu_72FD0:1 | PointInSector | - | 0 | -
-no | func_80032CA4 | 80032CA4 | 0x124 | - | Pickup_Update | - | - | collision tu_0A450 | 4 | -
-no | Pickup_Update | 80032DC8 | 0xA0 | - | Obj_DropItem | - | func_80032CA4 | tu_0A450 tu_18AA0 | 0 | -
-no | Obj_DropItem | 80032E68 | 0x150 | - | func_800323E4 | ares:1 minotaur:1 tu_0A450:1 tu_525B0:1 tu_54760:1 tu_56610:1 tu_85C10:1 | Pickup_Update | audio random tu_17620 tu_272F0 | 2 | -
+no | Pickup_Bounce | 80032CA4 | 0x124 | - | Pickup_Update | - | - | collision tu_0A450 | 4 | -
+no | Pickup_Update | 80032DC8 | 0xA0 | - | Obj_DropItem | - | Pickup_Bounce | tu_0A450 tu_18AA0 | 0 | -
+no | Obj_DropItem | 80032E68 | 0x150 | - | Spawner_Destroyed | ares:1 minotaur:1 tu_0A450:1 tu_525B0:1 tu_54760:1 tu_56610:1 tu_85C10:1 | Pickup_Update | audio random tu_17620 tu_272F0 | 2 | -
 no | Pickup_Contact | 80032FB8 | 0x874 | - | - | tu_66C50:1 tu_6BA50:1 tu_72FD0:1 | Obj_Distance | audio dialog random sprintf vecmath | 13 | %d Dinars || +100 Health || +200 Health || +300 Health || +450 Health || Silver Key || DLKEY || Earth Potion || Fire Potion || Lightning Potion || Ice Potion
-no | func_8003382C | 8003382C | 0x94 | - | func_8003266C func_800349A0 | ares:1 minotaur:1 npc:1 tu_4A0E0:1 tu_525B0:1 tu_54760:1 tu_56610:1 tu_84A90:1 tu_85C10:1 | Obj_InView | - | 0 | -
+no | Obj_InHitArc | 8003382C | 0x94 | - | ScriptObj_Contact Solid_Contact | ares:1 minotaur:1 npc:1 tu_4A0E0:1 tu_525B0:1 tu_54760:1 tu_56610:1 tu_84A90:1 tu_85C10:1 | Obj_InView | - | 0 | -
 open ro ok | Obj_TakeAttackSlot | 800338C0 | 0x4C | - | - | ares:1 tu_525B0:1 tu_54760:1 tu_84A90:1 tu_85C10:1 | - | - | 0 | -
-no | Obj_ReleaseAttackSlot | 8003390C | 0x2C | - | Actor_Grabbed func_80034EFC | ares:8 tu_525B0:5 tu_54760:5 tu_84A90:2 tu_85C10:2 | - | - | 0 | -
-no | func_80033938 | 80033938 | 0xE4 | - | - | tu_66C50:1 tu_6BA50:1 tu_72FD0:1 | Obj_Distance Obj_PushOut | vecmath | 0 | -
-no | func_80033A1C | 80033A1C | 0x118 | - | - | tu_66C50:1 tu_6BA50:1 tu_72FD0:1 | Obj_Distance Obj_TakeDamage | vecmath | 0 | -
-no | func_80033B34 | 80033B34 | 0x144 | - | func_800323E4 | - | func_80033C78 | audio tu_17620 tu_3E260 | 1 | -
-no | func_80033C78 | 80033C78 | 0x58 | - | func_80033B34 | - | - | tu_3E260 | 0 | -
+no | Obj_ReleaseAttackSlot | 8003390C | 0x2C | - | Actor_Grabbed Actor_SpellHit | ares:8 tu_525B0:5 tu_54760:5 tu_84A90:2 tu_85C10:2 | - | - | 0 | -
+no | Chest_Contact | 80033938 | 0xE4 | - | - | tu_66C50:1 tu_6BA50:1 tu_72FD0:1 | Obj_Distance Obj_PushOut | vecmath | 0 | -
+no | Fire_Contact | 80033A1C | 0x118 | - | - | tu_66C50:1 tu_6BA50:1 tu_72FD0:1 | Obj_Distance Obj_TakeDamage | vecmath | 0 | -
+no | Obj_SpawnDebris | 80033B34 | 0x144 | - | Spawner_Destroyed | - | Debris_Update | audio tu_17620 tu_3E260 | 1 | -
+no | Debris_Update | 80033C78 | 0x58 | - | Obj_SpawnDebris | - | - | tu_3E260 | 0 | -
 open ro ALIGN us | Obj_UpdateVisible | 80033CD0 | 0xA4 | - | Actor_OutOfRange | - | - | collision tu_26510 | 0 | -
 no | Actor_OutOfRange | 80033D74 | 0x70 | - | - | ares:2 minotaur:1 npc:7 tu_46700:1 tu_4A0E0:1 tu_525B0:1 tu_54760:1 tu_56610:1 tu_66C50:1 tu_6BA50:1 tu_72FD0:1 tu_84A90:1 tu_85C10:1 | Obj_UpdateVisible | - | 0 | -
 no | Actor_Wander | 80033DE4 | 0x374 | - | - | ares:1 | ObjectisInSector PointInCone Obj_BumpActors Obj_InSectorKind Actor_FloorHazard | collision tu_0A450 tu_1C7E0 tu_26510 tu_3E260 | 0 | -
-no | Actor_Grabbed | 80034158 | 0xF0 | - | - | tu_6BA50:1 | Obj_ReleaseAttackSlot func_80034248 | ares tu_3E260 | 0 | -
-no | func_80034248 | 80034248 | 0x3BC | - | DazeFx_Update Actor_Grabbed | - | Obj_InView func_800347F4 Obj_CanMoveBack Obj_CanMoveForward | ares minotaur npc tu_13540 tu_18AA0 tu_26510 tu_3E260 tu_525B0 | 0 | -
+no | Actor_Grabbed | 80034158 | 0xF0 | - | - | tu_6BA50:1 | Obj_ReleaseAttackSlot Actor_HeldUpdate | ares tu_3E260 | 0 | -
+no | Actor_HeldUpdate | 80034248 | 0x3BC | - | DazeFx_Update Actor_Grabbed | - | Obj_InView Actor_PlaceInFront Obj_CanMoveBack Obj_CanMoveForward | ares minotaur npc tu_13540 tu_18AA0 tu_26510 tu_3E260 tu_525B0 | 0 | -
 no | Actor_HeldHit | 80034604 | 0x1D0 | - | - | tu_6BA50:1 | Actor_Release | audio random tu_18AA0 tu_1C7E0 tu_3E260 tu_7A8B0 | 1 | -
 no | Actor_Release | 800347D4 | 0x20 | - | Actor_HeldHit | tu_6BA50:4 | - | - | 0 | -
-no | func_800347F4 | 800347F4 | 0x114 | - | Obj_PutDown func_80034248 | - | Actor_FloorHazard | collision tu_0A450 tu_1C7E0 | 0 | -
-no | func_80034908 | 80034908 | 0x98 | - | Obj_Release | - | - | collision tu_0A450 tu_18AA0 tu_26510 | 1 | -
-open ro ok | func_800349A0 | 800349A0 | 0x334 | - | - | tu_66C50:1 tu_6BA50:1 tu_72FD0:1 | Obj_Distance Obj_PushOut Obj_TakeDamage func_8003382C | tu_18AA0 tu_7A8B0 vecmath | 1 | -
+no | Actor_PlaceInFront | 800347F4 | 0x114 | - | Obj_PutDown Actor_HeldUpdate | - | Actor_FloorHazard | collision tu_0A450 tu_1C7E0 | 0 | -
+no | Obj_FallToFloor | 80034908 | 0x98 | - | Obj_Release | - | - | collision tu_0A450 tu_18AA0 tu_26510 | 1 | -
+open ro ok | Solid_Contact | 800349A0 | 0x334 | - | - | tu_66C50:1 tu_6BA50:1 tu_72FD0:1 | Obj_Distance Obj_PushOut Obj_TakeDamage Obj_InHitArc | tu_18AA0 tu_7A8B0 vecmath | 1 | -
 no | Actor_PlayFootstep | 80034CD4 | 0xA8 | - | - | minotaur:1 tu_54760:2 tu_56610:2 tu_66C50:1 tu_6BA50:1 tu_72FD0:1 tu_85C10:1 | - | audio | 0 | -
 no | Obj_MoveTowards | 80034D7C | 0x180 | - | - | npc:1 tu_85C10:1 | Obj_DistanceTo | sqrtf tu_1C7E0 tu_26510 | 0 | -
-no | func_80034EFC | 80034EFC | 0x34 | - | - | tu_6BA50:1 | Obj_ReleaseAttackSlot func_80034F4C | - | 0 | -
-open ro ok | func_80034F30 | 80034F30 | 0x1C | - | - | tu_6BA50:1 | func_80035278 | - | 0 | -
-no | func_80034F4C | 80034F4C | 0x32C | - | func_80034EFC | minotaur:1 tu_4A0E0:2 tu_525B0:1 tu_54760:1 tu_84A90:1 tu_85C10:1 | - | minotaur random tu_1C7E0 tu_4A0E0 tu_525B0 tu_54760 tu_56610 tu_84A90 tu_85C10 | 1 | -
-no | func_80035278 | 80035278 | 0xB8 | - | func_80034F30 | - | Spawner_Update Spawner_Contact | random tu_1C7E0 | 0 | -
-open ro ALIGN us | func_80035330 | 80035330 | 0xEC | - | Throwable_Init | - | - | audio tu_0A450 tu_18AA0 tu_3E260 | 0 | -
-no | Actor_FloorHazard | 8003541C | 0x60 | - | Obj_PushOut Throwable_Fly Carried_Update Actor_Wander func_800347F4 | ares:2 minotaur:1 tu_525B0:2 tu_54760:2 | Obj_TakeDamage | tu_0A450 | 0 | -
-no | Obj_CanMoveBack | 8003547C | 0xD4 | - | Carried_Update func_80034248 | ares:2 tu_525B0:3 tu_56610:2 tu_66C50:1 tu_6BA50:1 | - | collision tu_1C7E0 | 1 | -
-open ro ALIGN us | Obj_CanMoveForward | 80035550 | 0xC0 | - | Carried_Update func_80034248 | ares:2 tu_525B0:3 tu_56610:2 tu_66C50:2 tu_6BA50:2 | - | collision tu_1C7E0 | 1 | -
+no | Actor_SpellHit | 80034EFC | 0x34 | - | - | tu_6BA50:1 | Obj_ReleaseAttackSlot Actor_SpellHitUpdate | - | 0 | -
+open ro ok | Breakable_SpellHit | 80034F30 | 0x1C | - | - | tu_6BA50:1 | Breakable_SpellHitUpdate | - | 0 | -
+no | Actor_SpellHitUpdate | 80034F4C | 0x32C | - | Actor_SpellHit | minotaur:1 tu_4A0E0:2 tu_525B0:1 tu_54760:1 tu_84A90:1 tu_85C10:1 | - | minotaur random tu_1C7E0 tu_4A0E0 tu_525B0 tu_54760 tu_56610 tu_84A90 tu_85C10 | 1 | -
+no | Breakable_SpellHitUpdate | 80035278 | 0xB8 | - | Breakable_SpellHit | - | Spawner_Update Spawner_Contact | random tu_1C7E0 | 0 | -
+open ro ALIGN us | Throwable_Update | 80035330 | 0xEC | - | Throwable_Init | - | - | audio tu_0A450 tu_18AA0 tu_3E260 | 0 | -
+no | Actor_FloorHazard | 8003541C | 0x60 | - | Obj_PushOut Throwable_Fly Carried_Update Actor_Wander Actor_PlaceInFront | ares:2 minotaur:1 tu_525B0:2 tu_54760:2 | Obj_TakeDamage | tu_0A450 | 0 | -
+no | Obj_CanMoveBack | 8003547C | 0xD4 | - | Carried_Update Actor_HeldUpdate | ares:2 tu_525B0:3 tu_56610:2 tu_66C50:1 tu_6BA50:1 | - | collision tu_1C7E0 | 1 | -
+open ro ALIGN us | Obj_CanMoveForward | 80035550 | 0xC0 | - | Carried_Update Actor_HeldUpdate | ares:2 tu_525B0:3 tu_56610:2 tu_66C50:2 tu_6BA50:2 | - | collision tu_1C7E0 | 1 | -

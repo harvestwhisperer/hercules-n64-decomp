@@ -19,20 +19,20 @@ Evidence:
 - All creators are called from `mojo/actor_spawn` (one switch case each); `func_8005C028`
   from `mojo/Mojo_LoadLevel`. Every creator makes the object with `ModelActor_Create(model, x, y,
   z)` (model = slot 0x27..0x37), stores it in `D_800BCA38[model]` (object of each model slot)
-  and most also in `D_80145F70[n]`, the array `DialogCam.obj` indexes (dialog camera targets).
+  and most also in `gDialogCamTargets[n]`, the array `DialogCam.obj` indexes (dialog camera targets).
 - Object types 0x28..0x37, 0x3B..0x3D; `Npc_PushOut` (push the player out of an NPC) has a
   per-type box for exactly these types.
 - Dialog variables (`gDialogVars`, `s32[0x5C]`): word 0 selects Chiron's path (> 0) or
   wandering (< 0), word 1 is advanced when he ends a path, words 0x17/0x18 drive the cat and the
   "DLLG" NPC, word 0x33 the mayor's glow, word 0x34 places Chiron at (-2826, 67, 3098).
 - `gItems[4][0]` (label `D_800B6088`, item 4's count) parks the cat once owned.
-- Footsteps: `Npc_Footsteps` maps a ground type (`gFloorObject->unk_D8` or `D_800BCCCC`) to a
+- Footsteps: `Npc_Footsteps` maps a ground type (`gFloorObject->unk_D8` or `gFootstepSfx`) to a
   step sound pair and plays them at frames 8 and 24 of the walk animation 0x136.
 
-`.data` owned: `gChironDialogs` (Chiron dialog by area), `D_800B5C40` (s32[3], the cat's target
--7800, 1800, 1600), `D_800B5C4C`/`D_800B5C50` (footstep flags). `.bss` owned: `D_801465A0`
-(s32[3] cat home), `D_801465B0` (s32[3] home → target, y unused), `gChironPaths` (two
-`Unk_801465C0` paths of Chiron), `D_801466A0` (cat home heading). The nine `Vec3f` constants
+`.data` owned: `gChironDialogs` (Chiron dialog by area), `gCatTarget` (s32[3], the cat's target
+-7800, 1800, 1600), `gNpcStepAPlayed`/`gNpcStepBPlayed` (footstep flags). `.bss` owned: `gCatHome`
+(s32[3] cat home), `gCatHomeToTarget` (s32[3] home → target, y unused), `gChironPaths` (two
+`WalkPath` paths of Chiron), `gCatHomeHeading` (cat home heading). The nine `Vec3f` constants
 `D_80003F84..D_80003FE4` are Chiron's path points (static const in `Chiron_Create`).
 
 ## Functions
@@ -51,13 +51,13 @@ Evidence:
 | `func_800597B4` | create NPC model 0x2B, type 0x2D (no trigger) | `actor_spawn` | NON_MATCHING: store scheduling | — |
 | `Cat_Create` | create the cat (model 0x2C, type 0x2E) | `actor_spawn` | NON_MATCHING: store scheduling | `Cat_Create` (tentative) |
 | `Cat_Update` | cat state machine (runs off when approached) | object `unk_170` | NON_MATCHING: frame 0x10 smaller, registers | `Cat_Update` (tentative) |
-| `func_80059EBC` | init a townsperson object (type 0x1E) | `mojo/Mojo_SetProperty` | NON_MATCHING: store scheduling | — |
-| `Townsperson_Hit` | attack on a townsperson: push out, hit test, knock over | `tu_304C0/Obj_BumpActors`, `Arrow_Update`, `Iolaus_ScanContacts`, `Hercules_ScanContacts`, `Hercules_Spells`, `Serena_Actions`, `Serena_ScanContacts` | NON_MATCHING: block layout of the early returns, registers | `Townsperson_Hit` (tentative) |
-| `Townsperson_KnockOver` | knocked over: slide, tip over, count for the 0x5E/0x5F trigger groups, fade | `Townsperson_Hit`, `tu_304C0/Carried_Update`, `func_80034248` | matching | `Townsperson_KnockOver` (tentative) |
-| `Obj_FadeOut` | fade out and destroy | `Townsperson_KnockOver` | matching | `Obj_FadeOut` (tentative) |
+| `Dummy_Init` | init a townsperson object (type 0x1E) | `mojo/Mojo_SetProperty` | NON_MATCHING: store scheduling | — |
+| `Dummy_Hit` | attack on a townsperson: push out, hit test, knock over | `tu_304C0/Obj_BumpActors`, `Arrow_Update`, `Iolaus_ScanContacts`, `Hercules_ScanContacts`, `Hercules_Spells`, `Serena_Actions`, `Serena_ScanContacts` | NON_MATCHING: block layout of the early returns, registers | `Dummy_Hit` (tentative) |
+| `Dummy_KnockOver` | knocked over: slide, tip over, count for the 0x5E/0x5F trigger groups, fade | `Dummy_Hit`, `tu_304C0/Carried_Update`, `Actor_HeldUpdate` | matching | `Dummy_KnockOver` (tentative) |
+| `Obj_FadeOut` | fade out and destroy | `Dummy_KnockOver` | matching | `Obj_FadeOut` (tentative) |
 | `func_8005A608` | create NPC model 0x2D, type 0x2F (no behaviour) | `actor_spawn` | NON_MATCHING: store scheduling | — |
-| `func_8005A724` | create NPC model 0x2E, type 0x30, "DLLG_START" | `actor_spawn` | NON_MATCHING: store scheduling | — |
-| `func_8005A884` | "DLLG" NPC update | object `unk_170` | matching | — |
+| `LittleGirl_Create` | create NPC model 0x2E, type 0x30, "DLLG_START" | `actor_spawn` | NON_MATCHING: store scheduling | — |
+| `LittleGirl_Update` | "DLLG" NPC update | object `unk_170` | matching | — |
 | `Mayor_Create` | create the mayor (model 0x2F, type 0x32) with glow, light, sound | `actor_spawn` | NON_MATCHING: store scheduling | `Mayor_Create` (tentative) |
 | `Npc_Update` | shared talking-NPC update (late trigger, mayor glow fade, idle anim) | object `unk_170` | matching | `Npc_Update` (tentative) |
 | `Hephaestus_Create` | create Hephaestus (model 0x30, type 0x33) | `actor_spawn` | NON_MATCHING: store scheduling | `Hephaestus_Create` (tentative) |
@@ -72,7 +72,7 @@ Evidence:
 | `func_8005BACC` | roaming animal: pick one of 4 points, walk (`Obj_MoveTowards`) | object `unk_170` | NON_MATCHING: `% 4` temp register (2 insns) | — |
 | `func_8005BC8C` | create hopping animal (model 0x32, type 0x3B) | `actor_spawn` | NON_MATCHING: store scheduling | — |
 | `func_8005BDD0` | hopping animal | object `unk_170` | matching | — |
-| `func_8005C028` | create small animal (slot 0x34 via `func_80026748`, type 0x3C) | `Mojo_LoadLevel` | NON_MATCHING: store scheduling | — |
+| `func_8005C028` | create small animal (slot 0x34 via `Obj_CreateModel`, type 0x3C) | `Mojo_LoadLevel` | NON_MATCHING: store scheduling | — |
 | `func_8005C128` | small animal: home / flee / random walk | object `unk_170` | matching | — |
 
 Totals: 35 functions, 12 matching, 23 NON_MATCHING (C kept under `NON_MATCHING`).
@@ -103,8 +103,8 @@ in `Hephaestus_Talk` (`Dialog_CanStart(0)`).
 | `Farmer_Create` | `Farmer_Create` | tentative | "DLFARMR_START" |
 | `Npc_Update` | `Npc_Update` | tentative | shared `unk_170` of 8 NPCs |
 | `Npc_PushOut` | `Npc_PushOut` | tentative | per-NPC-type box, `Obj_PushOut` |
-| `Townsperson_Hit` | `Townsperson_Hit` | tentative | hit sound, `Obj_TakeDamage`, knock-over |
-| `Townsperson_KnockOver` | `Townsperson_KnockOver` | tentative | slides and tips `unk_4` to ±0x4000 |
+| `Dummy_Hit` | `Dummy_Hit` | tentative | hit sound, `Obj_TakeDamage`, knock-over |
+| `Dummy_KnockOver` | `Dummy_KnockOver` | tentative | slides and tips `unk_4` to ±0x4000 |
 | `Obj_FadeOut` | `Obj_FadeOut` | tentative | `unk_18 -= 6`, then `destroy` |
 | `Npc_Footsteps` | `Npc_Footsteps` | tentative | step sounds at frames 8/24 |
 | `gChironDialogs` | `gChironDialogs` | tentative | "DLCHER_*" by area |
@@ -113,13 +113,13 @@ in `Hephaestus_Talk` (`Dialog_CanStart(0)`).
 
 ## Proposed atlas changes
 
-- `Unk_801506F0` (`gDialogVars`): pads split into `unk_0`, `unk_4` (D_801506F4), `unk_5C`
+- `DialogVars` (`gDialogVars`): pads split into `unk_0`, `unk_4` (D_801506F4), `unk_5C`
   (D_8015074C), `unk_60` (D_80150750), `unk_CC` (D_801507BC), `unk_D0` (D_801507C0); offsets and
   size unchanged (done here, in `types/unknown.h`).
-- New `Unk_801465C0` (path: `s32 count; Vec3f pts[9]`, 0x70) in `types/unknown.h`;
-  `gChironPaths` is `Unk_801465C0[2]` (size 0xE0); `D_801465A0` / `D_801465B0` are `s32[3]`
+- New `WalkPath` (path: `s32 count; Vec3f pts[9]`, 0x70) in `types/unknown.h`;
+  `gChironPaths` is `WalkPath[2]` (size 0xE0); `gCatHome` / `gCatHomeToTarget` are `s32[3]`
   (atlas has `D_801465A8`/`D_801465B8` as separate labels: remove or keep as interior).
-- `D_800B5C40` is `s32[3]` (0xC; atlas `D_800B5C48` is its `[2]`).
+- `gCatTarget` is `s32[3]` (0xC; atlas `D_800B5C48` is its `[2]`).
 - `D_800B6088` is `gItems[4][0]` (interior label of `gItems`).
 - `Obj_DistanceXZ` takes `(Object *obj, f32 x, f32 z)` (asm moves `$a1`/`$a2` to FPRs), not
   `s32`. Not changed here: `tu_66480/Trigger_Update` (C, matching) passes `Trigger.unk_14`/`unk_1C`
@@ -128,11 +128,11 @@ in `Hephaestus_Talk` (`Dialog_CanStart(0)`).
   C (`Cat_Update`, NON_MATCHING) calls it with ints until then.
 - `.rodata` of `src/game/npc` starts at 0x80003EF0 (US; others shifted alike): the two "DLCHER_"
   strings of `gChironDialogs` belong to this TU (currently inside `tu_56610`'s `D_80003EE8`).
-- `D_80151818`, `D_8015181C`, `D_8015186C`, `D_80151870`, `D_80151874`, `D_80151E68`,
-  `D_80151E70`, `D_80151EE8`, `D_80151F00`: trigger indices and counters of the knock-over
+- `gTrigChironPoint8`, `gTrigChironFail`, `gTrigChironSucceed`, `gDummyThrowCount`, `gDummyRunCount`, `gDummyThrowDown`,
+  `gDummyRunDown`, `gTrigChironDummyThrowDone`, `gDummyRunTimer`: trigger indices and counters of the knock-over
   groups (also used by `Level_SetupEnvironment`, `Mojo_LoadLevel`, `Farm_InitScripts`,
   `Hud_Update`); owner unknown, declared `extern` in `npc.c` for now.
-- `D_800BCA38` (`Object *[]`, by model slot) and `D_80145F70` (`Object *[]`, dialog camera
+- `D_800BCA38` (`Object *[]`, by model slot) and `gDialogCamTargets` (`Object *[]`, dialog camera
   targets) have no owner header yet; declared in `npc.c` like `dialog.c`/`mnem.c` do.
 
 Version diff line (for `docs/version_diffs.md`): `Hephaestus_Talk` — PAL passes 0 to
@@ -147,9 +147,23 @@ Version diff line (for `docs/version_diffs.md`): `Hephaestus_Talk` — PAL passe
   same pattern does match, so some source detail is still missing.
 - A call whose argument differs by branch is two calls (`Chiron_Update`, `Scribe_Create`).
 - `Npc_Footsteps` matched only with the parameter copied into a local (`fx = ground`).
-- `Townsperson_KnockOver`: `obj->unk_60 == -1 || obj->unk_60 == -2` gives the ROM's unsigned range test;
+- `Dummy_KnockOver`: `obj->unk_60 == -1 || obj->unk_60 == -2` gives the ROM's unsigned range test;
   `boost + 1000` written in both calls (not `boost += 1000`) fixed the register choice.
 - `Chiron_WalkPath`: index the global path array directly (`gChironPaths[path].pts[i]`), not through
   a pointer.
-- `Townsperson_Hit`: the 150/150/500 limits are `s32` variables (500 is loaded as an int from
+- `Dummy_Hit`: the 150/150/500 limits are `s32` variables (500 is loaded as an int from
   `.rodata` and converted); `(w & 0xFFFF) > 0` gives `lhu` + `bgtz`.
+
+## Identification pass (data)
+
+- `LittleGirl_Create`/`LittleGirl_Update`: the little girl (DLLG dialogs: "What's wrong, little girl?",
+  "My name's Sherrius"), who lost Lucy the cat; she cries until dialog var 0x18 (GIVE_CAT).
+- "Townsperson" = the training dummy: `Dummy_Init` is called only for MOJO FADUMMY objects
+  (kinds 0x5E-0x60, the only type 0x1E objects). Group 0x5F dummies (`gDummyThrowCount` counted by
+  `Mojo_LoadLevel`, `gDummyThrowDown` knocked over) fire DLCHER_DUMMY_THROW_DONE; group 0x5E
+  (`gDummyRunCount`/`gDummyRunDown`) fire DLCHER_SUCCEED while `gDummyRunTimer` ("Time Left") runs.
+- Cat: `gCatTarget` target, `gCatHome` home, `gCatHomeToTarget` home→target, `gCatHomeHeading` home heading;
+  footsteps `gNpcStepAPlayed`/`gNpcStepBPlayed`. Sizes filled (`gChironDialogs` 0x100, `gChironPaths` 0xE0).
+- `WalkPath` is also `gSerenaPath`'s type: proposed `WalkPath`.
+- No evidence names the creators of models 0x2B, 0x2D, 0x37 or the three animals (models
+  without names in the archive); kept as placeholders.

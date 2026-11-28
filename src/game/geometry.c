@@ -4,14 +4,10 @@
 #include "src/game/object.h"
 #include "src/game/main.h"
 #include "src/game/vecmath.h"
+#include "src/game/resource.h"
 
 /* Collision data of each model slot (src/game/resource). */
-extern s32 D_800F2F10[][3];          /* bounding box maximum */
-extern s32 D_800F4BE8[][3];          /* bounding box minimum */
-extern Unk_800F6F00 *D_800F6F00[];   /* triangles */
-extern s32 D_800F78A0[];             /* triangle count */
-extern s8 (*D_800F8240[])[4];        /* per triangle: x min, x max, z min, z max, in units of 128 */
-extern Vtx *D_800F95B0[];            /* vertices */
+extern s8 (*gModelSlotTriBounds[])[4];        /* per triangle: x min, x max, z min, z max, in units of 128 */
 
 extern s32 gGeomHitCount; /* intersections found by the last Geom_IntersectSegment */
 extern s32 gGeomMarkedCount; /* triangles marked as hit (flag 2) */
@@ -64,15 +60,15 @@ void Geom_GatherSubset(Vec3f *a, Vec3f *b, s32 arg2) {
     first = Obj_First(0);
     end = Obj_End(0);
     for (obj = first; obj <= end; obj++) {
-        if ((obj->unk_C0 == 1 || obj->unk_C0 == -1) && obj->type != 0 &&
-            D_800F6F00[obj->unk_10] != NULL && D_800F8240[obj->unk_10] != NULL) {
+        if ((obj->collision == 1 || obj->collision == -1) && obj->type != 0 &&
+            gModelSlotTris[obj->vid] != NULL && gModelSlotTriBounds[obj->vid] != NULL) {
             /* The segment's box in object space. */
-            la[0] = a->x - obj->unk_FC[0];
-            la[1] = a->y - obj->unk_FC[1];
-            la[2] = a->z - obj->unk_FC[2];
-            lb[0] = b->x - obj->unk_FC[0];
-            lb[1] = b->y - obj->unk_FC[1];
-            lb[2] = b->z - obj->unk_FC[2];
+            la[0] = a->x - obj->worldPos[0];
+            la[1] = a->y - obj->worldPos[1];
+            la[2] = a->z - obj->worldPos[2];
+            lb[0] = b->x - obj->worldPos[0];
+            lb[1] = b->y - obj->worldPos[1];
+            lb[2] = b->z - obj->worldPos[2];
             if (la[0] < lb[0]) {
                 lo[0] = la[0];
                 hi[0] = lb[0];
@@ -95,15 +91,15 @@ void Geom_GatherSubset(Vec3f *a, Vec3f *b, s32 arg2) {
                 hi[2] = la[2];
             }
 
-            slot = obj->unk_10;
-            if (D_800F2F10[slot][0] >= lo[0] && hi[0] >= D_800F4BE8[slot][0] &&
-                lo[2] <= D_800F2F10[slot][2] && hi[2] >= D_800F4BE8[slot][2]) {
+            slot = obj->vid;
+            if (gModelSlotBoundsMax[slot][0] >= lo[0] && hi[0] >= gModelSlotBoundsMin[slot][0] &&
+                lo[2] <= gModelSlotBoundsMax[slot][2] && hi[2] >= gModelSlotBoundsMin[slot][2]) {
                 loX = lo[0] >> 7;
                 hiX = hi[0] >> 7;
                 loZ = lo[2] >> 7;
                 hiZ = hi[2] >> 7;
-                count = D_800F78A0[slot];
-                bounds = D_800F8240[slot];
+                count = gModelSlotTriCount[slot];
+                bounds = gModelSlotTriBounds[slot];
                 for (i = 0; i < count; i++) {
                     if (bounds[i][1] >= loX && hiX >= bounds[i][0] &&
                         bounds[i][3] >= loZ && hiZ >= bounds[i][2]) {
@@ -130,21 +126,21 @@ s32 Geom_CastDown(Vec3f *pos, s32 flags) {
     return Geom_IntersectSegment(pos, &end, flags);
 }
 
-/* Builds a model's collision triangles (bounds, and records for D_800F6F00) from the
+/* Builds a model's collision triangles (bounds, and records for gModelSlotTris) from the
  * triangle commands of its command stream. Not matching: the ROM's command loop jumps to its
  * test at the bottom. */
 #ifdef NON_MATCHING
-void Geom_BuildModelTris(Unk_8001B5A4 *model, u8 *arg1, u8 *arg2) {
+void Geom_BuildModelTris(ModelHeader *model, u8 *arg1, u8 *arg2) {
     s32 idx[3];
     u8 *cmd;
     s32 base;
     s32 count;
     u32 packed;
     s8 (*bounds)[4];
-    Unk_800F6F00 *tris;
+    GeomTri *tris;
 
     bounds = (s8 (*)[4])arg1;
-    tris = (Unk_800F6F00 *)arg2;
+    tris = (GeomTri *)arg2;
     cmd = model->commands;
     base = 0;
     count = 0;
@@ -171,7 +167,7 @@ void Geom_BuildModelTris(Unk_8001B5A4 *model, u8 *arg1, u8 *arg2) {
                 idx[1] = (packed & 0x1F) + base;
                 packed >>= 5;
                 idx[2] = (packed & 0x1F) + base;
-                Geom_InitTri((Vtx *)model->vertices, idx, *bounds++, tris++);
+                Geom_InitTri(model->vertices, idx, *bounds++, tris++);
                 cmd += 3;
                 break;
             case 5:
@@ -182,14 +178,14 @@ void Geom_BuildModelTris(Unk_8001B5A4 *model, u8 *arg1, u8 *arg2) {
                 idx[1] = (packed & 0x1F) + base;
                 packed >>= 5;
                 idx[2] = (packed & 0x1F) + base;
-                Geom_InitTri((Vtx *)model->vertices, idx, *bounds++, tris++);
+                Geom_InitTri(model->vertices, idx, *bounds++, tris++);
                 packed = cmd[4] | (cmd[3] << 8);
                 idx[0] = (packed & 0x1F) + base;
                 packed >>= 5;
                 idx[1] = (packed & 0x1F) + base;
                 packed >>= 5;
                 idx[2] = (packed & 0x1F) + base;
-                Geom_InitTri((Vtx *)model->vertices, idx, *bounds++, tris++);
+                Geom_InitTri(model->vertices, idx, *bounds++, tris++);
                 cmd += 5;
                 break;
             case 6:
@@ -221,7 +217,7 @@ s32 Geom_IntersectSegment(Vec3f *start, Vec3f *end, s32 flags) {
     Vec3f n;           /* triangle normal */
     Vec3f e1;
     Vec3f e2;
-    Unk_8014E3B0 best; /* nearest hit so far (flag 1) */
+    GeomHit best; /* nearest hit so far (flag 1) */
     Vec3f d;
     Vec3f c0;          /* edge x dir, per edge */
     Vec3f c1;
@@ -230,8 +226,8 @@ s32 Geom_IntersectSegment(Vec3f *start, Vec3f *end, s32 flags) {
     s32 j;
     Object *obj;
     Object *lastObj;
-    Unk_800F6F00 *tris;
-    Unk_800F6F00 *tri;
+    GeomTri *tris;
+    GeomTri *tri;
     Vtx *verts;
     f32 len;
     f32 len2;
@@ -253,12 +249,12 @@ s32 Geom_IntersectSegment(Vec3f *start, Vec3f *end, s32 flags) {
     for (i = 0; i < gGeomSubsetCount; i++) {
         obj = gGeomSubset[i].obj;
         if (obj != lastObj) {
-            la.x = start->x - obj->unk_FC[0];
-            la.y = start->y - obj->unk_FC[1];
-            la.z = start->z - obj->unk_FC[2];
-            lb.x = end->x - obj->unk_FC[0];
-            lb.y = end->y - obj->unk_FC[1];
-            lb.z = end->z - obj->unk_FC[2];
+            la.x = start->x - obj->worldPos[0];
+            la.y = start->y - obj->worldPos[1];
+            la.z = start->z - obj->worldPos[2];
+            lb.x = end->x - obj->worldPos[0];
+            lb.y = end->y - obj->worldPos[1];
+            lb.z = end->z - obj->worldPos[2];
             dir.x = lb.x - la.x;
             dir.y = lb.y - la.y;
             dir.z = lb.z - la.z;
@@ -288,8 +284,8 @@ s32 Geom_IntersectSegment(Vec3f *start, Vec3f *end, s32 flags) {
                 hi.z = la.z;
             }
             lastObj = obj;
-            tris = D_800F6F00[obj->unk_10];
-            verts = D_800F95B0[obj->unk_10];
+            tris = gModelSlotTris[obj->vid];
+            verts = gModelSlotVtx[obj->vid];
         }
 
         tri = &tris[gGeomSubset[i].tri];
@@ -406,9 +402,9 @@ s32 Geom_IntersectSegment(Vec3f *start, Vec3f *end, s32 flags) {
         }
 
         /* hitLocal is only set by the plane test above */
-        hitWorld.x = hitLocal.x + obj->unk_FC[0];
-        hitWorld.y = hitLocal.y + obj->unk_FC[1];
-        hitWorld.z = hitLocal.z + obj->unk_FC[2];
+        hitWorld.x = hitLocal.x + obj->worldPos[0];
+        hitWorld.y = hitLocal.y + obj->worldPos[1];
+        hitWorld.z = hitLocal.z + obj->worldPos[2];
         if (flags & 1) {
             best.valid = 1;
             best.unk_04 = start->y - hitLocal.y;
@@ -483,7 +479,7 @@ s32 Geom_IntersectSegment(Vec3f *start, Vec3f *end, s32 flags) {
 
 /* Fills a collision triangle from three vertex indices: its xz bounds (in units of 128), its
  * vertices starting from the lowest one, and floor (1) or wall (4) flags from its normal. */
-void Geom_InitTri(Vtx *vtx, s32 *idx, s8 *bounds, Unk_800F6F00 *tri) {
+void Geom_InitTri(Vtx *vtx, s32 *idx, s8 *bounds, GeomTri *tri) {
     f32 e1[3];
     f32 e2[3];
     f32 n[3];

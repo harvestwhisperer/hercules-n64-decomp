@@ -1,8 +1,8 @@
 #include "common.h"
 #include "src/game/matrix.h"
-#include "src/game/tu_0A450.h"
+#include "src/game/game.h"
 #include "src/game/main.h"
-#include "src/game/tu_1C7E0.h"
+#include "src/game/mathutil.h"
 #include "src/game/vecmath.h"
 
 static const char D_80000F60[] = "MAX NUMBER OF ROT_MATS EXCCEDED %d MAX=%d %s %d\n";
@@ -13,8 +13,8 @@ void func_80017120(void) {
 }
 
 /* Loads an identity matrix. */
-s32 func_80017128(void) {
-    s16 *p = (s16 *)&D_800BDEA8[rot_num][gDisplayListIndex];
+s32 RotMat_LoadIdentity(void) {
+    s16 *p = (s16 *)&gRotMats[rot_num][gDisplayListIndex];
 
     p[0] = 1; p[1] = 0; p[2] = 0; p[3] = 0;
     p[4] = 0; p[5] = 1; p[6] = 0; p[7] = 0;
@@ -25,7 +25,7 @@ s32 func_80017128(void) {
     p[4] = 0; p[5] = 0; p[6] = 0; p[7] = 0;
     p[8] = 0; p[9] = 0; p[10] = 0; p[11] = 0;
     p[12] = 0; p[13] = 0; p[14] = 0; p[15] = 0;
-    gSPMatrix(gDisplayListHead++, OS_K0_TO_PHYSICAL(&D_800BDEA8[rot_num][gDisplayListIndex]),
+    gSPMatrix(gDisplayListHead++, OS_K0_TO_PHYSICAL(&gRotMats[rot_num][gDisplayListIndex]),
               G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
     rot_num++;
     if (rot_num >= 0x140) {
@@ -35,8 +35,8 @@ s32 func_80017128(void) {
     return rot_num - 1;
 }
 
-/* Loads translation * scale * rotation (rotated by D_800BDA68 first if arg2). */
-s32 func_8001727C(f32 *pos, f32 rot[3][3], s32 arg2, f32 *scale) {
+/* Loads translation * scale * rotation (rotated by gViewRot first if arg2). */
+s32 RotMat_Load(f32 *pos, f32 rot[3][3], s32 arg2, f32 *scale) {
     f32 tmp[3][3];
     f32 mf[4][4];
     f32 (*m)[3];
@@ -48,7 +48,7 @@ s32 func_8001727C(f32 *pos, f32 rot[3][3], s32 arg2, f32 *scale) {
     if (pos[1] < -32767.0f) { pos[1] = -32767.0f; func_80017120(); }
     if (pos[2] < -32767.0f) { pos[2] = -32767.0f; func_80017120(); }
     if (arg2) {
-        Mtx3_Mul(tmp, D_800BDA68, rot);
+        Mtx3_Mul(tmp, gViewRot, rot);
         m = tmp;
     } else {
         m = rot;
@@ -69,8 +69,8 @@ s32 func_8001727C(f32 *pos, f32 rot[3][3], s32 arg2, f32 *scale) {
     mf[3][1] = pos[1];
     mf[3][2] = pos[2];
     mf[3][3] = 1.0f;
-    guMtxF2L(mf, &D_800BDEA8[rot_num][gDisplayListIndex]);
-    gSPMatrix(gDisplayListHead++, OS_K0_TO_PHYSICAL(&D_800BDEA8[rot_num][gDisplayListIndex]),
+    guMtxF2L(mf, &gRotMats[rot_num][gDisplayListIndex]);
+    gSPMatrix(gDisplayListHead++, OS_K0_TO_PHYSICAL(&gRotMats[rot_num][gDisplayListIndex]),
               G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
     rot_num++;
     if (rot_num >= 0x140) {
@@ -81,7 +81,7 @@ s32 func_8001727C(f32 *pos, f32 rot[3][3], s32 arg2, f32 *scale) {
 }
 
 /* Fixed-point version for an object: rotation in Q15, scale 256 = 1.0, obj->mtx set. */
-s32 func_8001751C(Object *obj, s32 rot[3][3], s32 arg2) {
+s32 RotMat_LoadObj(Object *obj, s32 rot[3][3], s32 arg2) {
     s32 tmp[3][3];
     s32 scaled[3][3];
     s32 s[3];
@@ -90,12 +90,12 @@ s32 func_8001751C(Object *obj, s32 rot[3][3], s32 arg2) {
     s32 uniform = 0;
     s16 *p;
 
-    if (obj->pos[0] > 32767.0f) { obj->pos[0] = 32767.0f; func_80017120(); }
-    if (obj->pos[1] > 32767.0f) { obj->pos[1] = 32767.0f; func_80017120(); }
-    if (obj->pos[2] > 32767.0f) { obj->pos[2] = 32767.0f; func_80017120(); }
-    if (obj->pos[0] < -32767.0f) { obj->pos[0] = -32767.0f; func_80017120(); }
-    if (obj->pos[1] < -32767.0f) { obj->pos[1] = -32767.0f; func_80017120(); }
-    if (obj->pos[2] < -32767.0f) { obj->pos[2] = -32767.0f; func_80017120(); }
+    if (obj->viewPos[0] > 32767.0f) { obj->viewPos[0] = 32767.0f; func_80017120(); }
+    if (obj->viewPos[1] > 32767.0f) { obj->viewPos[1] = 32767.0f; func_80017120(); }
+    if (obj->viewPos[2] > 32767.0f) { obj->viewPos[2] = 32767.0f; func_80017120(); }
+    if (obj->viewPos[0] < -32767.0f) { obj->viewPos[0] = -32767.0f; func_80017120(); }
+    if (obj->viewPos[1] < -32767.0f) { obj->viewPos[1] = -32767.0f; func_80017120(); }
+    if (obj->viewPos[2] < -32767.0f) { obj->viewPos[2] = -32767.0f; func_80017120(); }
     s[0] = obj->scale[0];
     s[1] = obj->scale[1];
     s[2] = obj->scale[2];
@@ -114,7 +114,7 @@ s32 func_8001751C(Object *obj, s32 rot[3][3], s32 arg2) {
         m[2][2] = (rot[2][2] * s[2]) >> 8;
     }
     if (arg2) {
-        Mtx3i_Mul(out, D_800BD370, m);
+        Mtx3i_Mul(out, gViewRoti, m);
     } else {
         out = m;
     }
@@ -129,7 +129,7 @@ s32 func_8001751C(Object *obj, s32 rot[3][3], s32 arg2) {
         out[2][1] = (out[2][1] * s[1]) >> 8;
         out[2][2] = (out[2][2] * s[2]) >> 8;
     }
-    p = (s16 *)&D_800BDEA8[rot_num][gDisplayListIndex];
+    p = (s16 *)&gRotMats[rot_num][gDisplayListIndex];
     p[0] = out[0][0] >> 15;
     p[1] = out[1][0] >> 15;
     p[2] = out[2][0] >> 15;
@@ -142,9 +142,9 @@ s32 func_8001751C(Object *obj, s32 rot[3][3], s32 arg2) {
     p[9] = out[1][2] >> 15;
     p[10] = out[2][2] >> 15;
     p[11] = 0;
-    p[12] = obj->pos[0];
-    p[13] = obj->pos[1];
-    p[14] = obj->pos[2];
+    p[12] = obj->viewPos[0];
+    p[13] = obj->viewPos[1];
+    p[14] = obj->viewPos[2];
     p[15] = 1;
     p += 16;
     p[0] = out[0][0] * 2;
@@ -163,9 +163,9 @@ s32 func_8001751C(Object *obj, s32 rot[3][3], s32 arg2) {
     p[13] = 0;
     p[14] = 0;
     p[15] = 0;
-    gSPMatrix(gDisplayListHead++, OS_K0_TO_PHYSICAL(&D_800BDEA8[rot_num][gDisplayListIndex]),
+    gSPMatrix(gDisplayListHead++, OS_K0_TO_PHYSICAL(&gRotMats[rot_num][gDisplayListIndex]),
               G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
-    obj->mtx = &D_800BDEA8[rot_num][gDisplayListIndex];
+    obj->mtx = &gRotMats[rot_num][gDisplayListIndex];
     rot_num++;
     if (rot_num >= 0x140) {
         fatal_error((char *)D_80000F60, rot_num, 0x140,
@@ -175,8 +175,8 @@ s32 func_8001751C(Object *obj, s32 rot[3][3], s32 arg2) {
 }
 
 #ifdef NON_MATCHING
-/* Float version of func_8001751C. Matches except for float register allocation. */
-s32 func_80017A50(Object *obj, f32 rot[3][3], s32 arg2) {
+/* Float version of RotMat_LoadObj. Matches except for float register allocation. */
+s32 RotMat_LoadObjF(Object *obj, f32 rot[3][3], s32 arg2) {
     f32 tmp[3][3];
     f32 mf[4][4];
     f32 (*m)[3];
@@ -184,14 +184,14 @@ s32 func_80017A50(Object *obj, f32 rot[3][3], s32 arg2) {
     f32 sy;
     f32 sz;
 
-    if (obj->pos[0] > 32767.0f) { obj->pos[0] = 32767.0f; func_80017120(); }
-    if (obj->pos[1] > 32767.0f) { obj->pos[1] = 32767.0f; func_80017120(); }
-    if (obj->pos[2] > 32767.0f) { obj->pos[2] = 32767.0f; func_80017120(); }
-    if (obj->pos[0] < -32767.0f) { obj->pos[0] = -32767.0f; func_80017120(); }
-    if (obj->pos[1] < -32767.0f) { obj->pos[1] = -32767.0f; func_80017120(); }
-    if (obj->pos[2] < -32767.0f) { obj->pos[2] = -32767.0f; func_80017120(); }
+    if (obj->viewPos[0] > 32767.0f) { obj->viewPos[0] = 32767.0f; func_80017120(); }
+    if (obj->viewPos[1] > 32767.0f) { obj->viewPos[1] = 32767.0f; func_80017120(); }
+    if (obj->viewPos[2] > 32767.0f) { obj->viewPos[2] = 32767.0f; func_80017120(); }
+    if (obj->viewPos[0] < -32767.0f) { obj->viewPos[0] = -32767.0f; func_80017120(); }
+    if (obj->viewPos[1] < -32767.0f) { obj->viewPos[1] = -32767.0f; func_80017120(); }
+    if (obj->viewPos[2] < -32767.0f) { obj->viewPos[2] = -32767.0f; func_80017120(); }
     if (arg2) {
-        Mtx3_Mul(tmp, D_800BDA68, rot);
+        Mtx3_Mul(tmp, gViewRot, rot);
         m = tmp;
     } else {
         m = rot;
@@ -211,14 +211,14 @@ s32 func_80017A50(Object *obj, f32 rot[3][3], s32 arg2) {
     mf[2][1] = sz * m[1][2];
     mf[2][2] = sz * m[2][2];
     mf[2][3] = 0;
-    mf[3][0] = obj->pos[0];
-    mf[3][1] = obj->pos[1];
-    mf[3][2] = obj->pos[2];
+    mf[3][0] = obj->viewPos[0];
+    mf[3][1] = obj->viewPos[1];
+    mf[3][2] = obj->viewPos[2];
     mf[3][3] = 1.0f;
-    guMtxF2L(mf, &D_800BDEA8[rot_num][gDisplayListIndex]);
-    gSPMatrix(gDisplayListHead++, OS_K0_TO_PHYSICAL(&D_800BDEA8[rot_num][gDisplayListIndex]),
+    guMtxF2L(mf, &gRotMats[rot_num][gDisplayListIndex]);
+    gSPMatrix(gDisplayListHead++, OS_K0_TO_PHYSICAL(&gRotMats[rot_num][gDisplayListIndex]),
               G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
-    obj->mtx = &D_800BDEA8[rot_num][gDisplayListIndex];
+    obj->mtx = &gRotMats[rot_num][gDisplayListIndex];
     rot_num++;
     if (rot_num >= 0x140) {
         fatal_error((char *)D_80000F60, rot_num, 0x140,
@@ -227,11 +227,11 @@ s32 func_80017A50(Object *obj, f32 rot[3][3], s32 arg2) {
     return rot_num - 1;
 }
 #else
-INCLUDE_ASM("src/game/matrix", func_80017A50);
+INCLUDE_ASM("src/game/matrix", RotMat_LoadObjF);
 #endif
 
 /* Writes a fixed-point matrix (Q15 rotation, translation `pos`) to `mtx` without loading it. */
-void func_80017CFC(s16 *p, s32 rot[3][3], s32 arg2, f32 *pos) {
+void RotMat_Build(s16 *p, s32 rot[3][3], s32 arg2, f32 *pos) {
     s32 tmp[3][3];
     s32 unused[3][3];
     s32 t[3];
@@ -241,7 +241,7 @@ void func_80017CFC(s16 *p, s32 rot[3][3], s32 arg2, f32 *pos) {
     t[1] = pos[1];
     t[2] = pos[2];
     if (arg2) {
-        Mtx3i_Mul(out, D_800BD370, rot);
+        Mtx3i_Mul(out, gViewRoti, rot);
     } else {
         out = rot;
     }

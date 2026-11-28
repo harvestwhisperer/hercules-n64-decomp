@@ -17,14 +17,14 @@ The game's heap: a first-fit allocator with 8-byte block headers over `main_BSS_
   (`Heap_Reserve`). `mainproc` checks `main_BSS_END` against `0x801DA800` ("CODE TOO BIG"). What lives
   in the reserved hole is not established here (0xE1000 = 6 × 320×240×16bpp, or 3 × 640×480×16bpp
   / 2 — a frame-buffer area is plausible but unproven).
-- Callers: `malloc` from ~20 game functions (incl. `func_80011120` in MEMORY.c), `free` from ~18,
+- Callers: `malloc` from ~20 game functions (incl. `Memory_Init` in MEMORY.c), `free` from ~18,
   `calloc` from zlib `zcalloc`, `free` from zlib `zcfree`; `Heap_GetLargestFree` from `ParticleGen_Update`;
-  `Heap_Shrink` from `func_8001B068`/`func_8001B828` (resource loader, shrink to used length);
+  `Heap_Shrink` from `ModelSlot_LoadWithGeom`/`ModelSlot_Load` (resource loader, shrink to used length);
   `Heap_FreeTag` from `Resource_FreeTag`. `Heap_GetFreeTotal` and `Heap_Check` have no callers
   (debug statistics).
 - Data owned: `.data` `sHeapInitialized` (initialised flag), `sHeapBytesUsed` (bytes allocated; followed by 8
   bytes of zero padding, the "pad" boundary); `.bss` `sHeapEnd` (heap end), `sHeapBytesFree` (bytes
-  free), `sHeapStart` (first block header), `D_8010118C` (largest header word, set by
+  free), `sHeapStart` (first block header), `sHeapLargestBlock` (largest header word, set by
   `Heap_Check`). Bookkeeping is approximate: `malloc` counts the rounded size only, headers of
   split blocks are not counted; `Heap_Reserve` counts 16 bytes of headers.
 - `.rodata`: the six strings above (`D_80001410..D_80001474`) plus 4 bytes of zero padding at
@@ -44,8 +44,8 @@ The game's heap: a first-fit allocator with 8-byte block headers over `main_BSS_
 | `Heap_Reserve` | carve a fixed allocated block at `ptr` (size bytes) out of the first free block (no tag written) | `Heap_Init` | matching (needs an unused 8-byte local for the frame) | `Heap_Reserve` (tentative) |
 | `Heap_FreeTag` | free all allocated blocks with a tag; restarts the walk after each free; returns count or -1 if the list does not end in -2 | `Resource_FreeTag` | matching | `Heap_FreeTag` (tentative) |
 | `Heap_Coalesce` | coalesce runs of adjacent free blocks | `free` | NON_MATCHING: register allocation (block/word in a0/a2 swapped) | `Heap_Coalesce` (tentative) |
-| `Heap_Shrink` | shrink an allocation to `size` bytes (fatal "OLD LENGTH TOO SMALL" if larger), re-tags it, frees the tail | `func_8001B068`, `func_8001B828` | NON_MATCHING: ROM keeps the header pointer in its own register; ours folds it into `ptr-8` | `Heap_Shrink` (tentative; it is a shrinking `realloc`) |
-| `Heap_Check` | walk all blocks, count them, record the largest raw header word in `D_8010118C`; -1 if corrupt | none | matching | `Heap_Check` (tentative) |
+| `Heap_Shrink` | shrink an allocation to `size` bytes (fatal "OLD LENGTH TOO SMALL" if larger), re-tags it, frees the tail | `ModelSlot_LoadWithGeom`, `ModelSlot_Load` | NON_MATCHING: ROM keeps the header pointer in its own register; ours folds it into `ptr-8` | `Heap_Shrink` (tentative; it is a shrinking `realloc`) |
+| `Heap_Check` | walk all blocks, count them, record the largest raw header word in `sHeapLargestBlock`; -1 if corrupt | none | matching | `Heap_Check` (tentative) |
 
 ## Proposed renames
 
@@ -65,7 +65,7 @@ The game's heap: a first-fit allocator with 8-byte block headers over `main_BSS_
 | `sHeapEnd` | `sHeapEnd` | tentative | set from `end & ~7` |
 | `sHeapBytesFree` | `sHeapBytesFree` | tentative | end-start at init, -= alloc, += free |
 | `sHeapStart` | `sHeapStart` | tentative | first block header; all walks start here |
-| `D_8010118C` | `sHeapLargestWord` | tentative | written only by `Heap_Check` |
+| `sHeapLargestBlock` | `sHeapLargestWord` | tentative | written only by `Heap_Check` |
 | `gAllocTag` (resource TU) | `gHeapTag` / `gAllocTag` | tentative | stored in each new block; set/get by `SetAllocTag`/`GetAllocTag`; purge by tag in `Resource_FreeTag` |
 | `D_80184FB0` | `main_BSS_END` (alias) | — | same address as the linker symbol `main_BSS_END` (us 0x80184FB0, p2000 0x801850F0); see below |
 | TU `src/game/heap` | `src/game/heap` | tentative | no file-name string; contents are the heap only |
@@ -78,7 +78,7 @@ The game's heap: a first-fit allocator with 8-byte block headers over `main_BSS_
   address; when it is written in C it should use `main_BSS_END` too. Ideally the generated asm would
   also say `main_BSS_END` (e.g. an atlas `const`/alias row), but that is a coordinator/tooling call.
 - `sHeapBytesUsed` size 4 (the next 8 bytes are object padding), `sHeapInitialized` size 4; `.bss`
-  `sHeapEnd..D_8010118C` 4 bytes each, all `static` scope in this TU.
+  `sHeapEnd..sHeapLargestBlock` 4 bytes each, all `static` scope in this TU.
 - No struct added: the header `{s32 size_free; s32 tag}` is used through `s32 *` (matching needed
   index/byte arithmetic that a struct would not express better). A future `HeapBlock` type could
   be added if other TUs walk the heap (none do).
@@ -102,3 +102,7 @@ The game's heap: a first-fit allocator with 8-byte block headers over `main_BSS_
   `addu v0,a1,zero; addiu v0,v0,8`).
 - `Heap_Reserve` has an 8-byte frame with nothing stored: matched with an unused `s32 unused[2]`
   local (a fake-match; the original probably had some dead local).
+
+## Identification pass (data)
+
+`sHeapLargestBlock` → `sHeapLargestBlock` (tentative): only written by `Heap_Check`, the largest header word.

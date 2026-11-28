@@ -6,7 +6,7 @@
 
 Object *Witch_Create(s32 x, s32 y, s32 z);
 void Witch_Update(Object *obj);
-void func_800845C8(Object *obj);
+void Witch_PlayHitSounds(Object *obj);
 void Witch_Hurt(Object *obj);
 void Witch_Rise(Object *obj, s32 step);
 void Witch_Sink(Object *obj, s32 step);

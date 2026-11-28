@@ -45,20 +45,20 @@ src/game/draw2d Text_SetFont candidate pad; font/text + 2D sprite drawing; no cu
 **Cuts.** None. The text and sprite parts look like different topics, but no legal boundary separates them.
 - `Text_PutInt`: reject (high). It is putint, printing through the text char callback `gTextCharFunc`, so it is
   text code. Every function between it and the sprite code is `no`. Also, `.data` `gTextG` (text colour,
-  used by `8001F21C`…) is directly followed by `D_800B43E8`/`D_800B43EA`, which `Dissolve_Update` uses (screen-shake
+  used by `8001F21C`…) is directly followed by `sDissolveOfsS`/`sDissolveOfsT`, which `Dissolve_Update` uses (screen-shake
   offsets). No 16-aligned .data boundary can fall between them.
 - `Tlut_ClearAlphaAt`, `Tlut_ClearAlphaAll`: reject (medium-high). These are palette alpha-bit helpers that belong with the CI sprite
-  blitters. On .data, `D_800B43EA` (`8001FF08`, before the cut) is directly followed by `D_800B43EC`/`D_800B43F0`, which only
+  blitters. On .data, `sDissolveOfsT` (`8001FF08`, before the cut) is directly followed by `sPanoramaScrollS`/`sPanoramaScrollT`, which only
   `DrawScrollingPanorama` uses (after the cut). There is no 16-aligned point between them.
 - Note: `.rodata` `D_80001520` is 16-aligned only because the string "Bad fontid:%d\n" happens to end there.
 
-## src/game/tu_23C40 (us 23C40-24080)
+## src/game/texstate (us 23C40-24080)
 
 **Purpose.** RDP render-mode switcher. `TexState_Set(mode, ...)` caches the current mode in `.data` `D_800B4408` and
 emits othermode/combine commands for mode ids 0x59/0x5B/0x69/0x6B. `TexState_Reset` resets the othermode state and
 calls it. No candidates.
 ```
-src/game/tu_23C40 TexState_Reset candidate pad; render-mode setter
+src/game/texstate TexState_Reset candidate pad; render-mode setter
 ```
 
 ## src/game/sprintf (us 24080-24270)
@@ -89,9 +89,9 @@ src/game/audio Audio_Init candidate pad; audio thread/driver over libmus; no cut
 **Cuts.** None.
 - `SoundEmitter_Create`: reject (high). It stores `&SoundEmitter_Remove` and `&SoundEmitter_Update` as object callbacks. Those two have no
   other reference anywhere, so they are static callbacks of this file.
-- `func_800243E0`, `PiDmaRead`, `Audio_LoadSong`: reject (high).
+- `Audio_PlayAreaSong`, `PiDmaRead`, `Audio_LoadSong`: reject (high).
   - `800245A0`, `8002461C` and `8002474C` are called only from the thread main `80023774`, which is itself only reachable from `80023670`.
-  - .data order also forbids these cuts. `D_800B4B38` (used only by `80023774`) lies after `gSongTable`…`gMusSchedCallbacks` (used by
+  - .data order also forbids these cuts. `sSfxNextReverb` (used only by `80023774`) lies after `gSongTable`…`gMusSchedCallbacks` (used by
     `800245A0`/`8002461C`), so `80023774` cannot be in an earlier object than the bank loaders.
 - `Audio_FadeOut`, `Audio_RestoreSfxVolumeNow`: reject (medium).
   - `80024DF4`/`80024E68` at the TU end are get/set accessors for `gSfxVolumes0`/`gSfxVolumes1`/`gSfxVolumes2`, which are the first .data of
@@ -99,12 +99,12 @@ src/game/audio Audio_Init candidate pad; audio thread/driver over libmus; no cut
   - `80024DA8` shares `.bss` `gSongHandle..88`, referenced only in this TU, with `80023774`.
   - Same subsystem: every function is a wrapper around the `800236F4` command queue.
 
-## src/game/tu_25AE0 (us 25AE0-26130)
+## src/game/spritetex (us 25AE0-26130)
 
 **Purpose.** One function, `LoadSpriteTex32(mode, ...)`. It emits texture-load/tile setup display lists for a few
 formats and calls the render-mode setter `TexState_Set`. It is called only from `tu_13540`. No candidates.
 ```
-src/game/tu_25AE0 LoadSpriteTex32 candidate pad; texture-load DL helper
+src/game/spritetex LoadSpriteTex32 candidate pad; texture-load DL helper
 ```
 
 ## src/game/rumble (us 26130-26510)
@@ -119,9 +119,9 @@ src/game/rumble Rumble_Init candidate pad; timer/worker thread; no cut
 ```
 
 **Cuts.** None (high). `Rumble_ThreadMain` is referenced only by `80025530`, which takes its address as the thread entry, so it is a static entry
-function. Both candidates would separate it from its creator. All three functions share `.bss` `D_80145D80`…`gRumbleQueue`.
+function. Both candidates would separate it from its creator. All three functions share `.bss` `sRumbleCmdRing`…`gRumbleQueue`.
 
-## src/game/tu_26510 (us 26510-27150)
+## src/game/motion (us 26510-27150)
 
 **Purpose.** Two different math files.
 1. Actor/motion helpers that use binary (u16) angles:
@@ -140,7 +140,7 @@ function. Both candidates would separate it from its creator. All three function
    - triangle normal (`800264BC`)
 
 ```
-src/game/tu_26510 AngleApproach candidate pad; actor motion/angle helpers
+src/game/motion AngleApproach candidate pad; actor motion/angle helpers
 src/game/vecmath Mtx3_RotateX candidate rodata (0x80001834-0x8000183F zero pad before D_80001840); 3x3 matrix/vec3 math
 ```
 
@@ -156,18 +156,18 @@ src/game/vecmath Mtx3_RotateX candidate rodata (0x80001834-0x8000183F zero pad b
 - **No use of the local vector helpers.** `80025C50` gets its distance from `tu_2E080`'s `Vec3_Distance`, not from the local
   sub/length helpers `8002644C`/`800262C8`. If it lived in the vec3 file it would likely use them.
 
-Rejected `ro ok`: `func_80025C50` (see above). Also `func_80025F10` (low): it would split the rotation builders from the
+Rejected `ro ok`: `func_80025C50` (see above). Also `Mtx3_FlushTiny` (low): it would split the rotation builders from the
 matrix multiply they call (`80026064`) inside one coherent matrix API, and it has no evidence of its own. Its only caller is `80026064`.
 
-## src/game/tu_27150 (us 27150-272F0)
+## src/game/lights (us 27150-272F0)
 
-**Purpose.** One function, `Lights_Set`. It reads the u8 RGB triple tables `D_800A9598`…`D_800A95D2` (.data, inside the
-`D_800A9528` frame-globals area) into `.bss` `D_800F2EEC`; this is likely colour/light presets. Called from `tu_13540` and `tu_2E080`. No candidates.
+**Purpose.** One function, `Lights_Set`. It reads the u8 RGB triple tables `gLight1`…`D_800A95D2` (.data, inside the
+`gDeltaTicks` frame-globals area) into `.bss` `gAmbientColor`; this is likely colour/light presets. Called from `tu_13540` and `tu_2E080`. No candidates.
 ```
-src/game/tu_27150 Lights_Set candidate pad; colour-table copy
+src/game/lights Lights_Set candidate pad; colour-table copy
 ```
 
-## src/game/tu_272F0 (us 272F0-27750)
+## src/game/setup (us 272F0-27750)
 
 **Purpose.** Game-state glue:
 - per-frame hooks (`800266F0` → `80026718`, which calls `tu_27F10`'s `80028C48`)
@@ -176,7 +176,7 @@ src/game/tu_27150 Lights_Set candidate pad; colour-table copy
 - resets ~40 globals (`800269B8`) and resets the camera/level struct `gDialogVars` (`80026940`)
 
 ```
-src/game/tu_272F0 func_800266F0 candidate pad; game-state glue (fog, global reset); no cut
+src/game/setup func_800266F0 candidate pad; game-state glue (fog, global reset); no cut
 ```
 
 Rejected `func_80026940` (low-medium). It is the partial-reset helper called by its successor `800269B8`, which does the full reset. Both are
@@ -256,11 +256,11 @@ src/game/camera func_80029FE0 candidate pad; camera system; no cut
 **Cuts.** None.
 - `func_8002A230`, `func_8002A3A0`: reject (medium-high). `80029FE0`/`8002A230` have no references other than the mode table
   `D_800B4CD4`. That table is in this TU's .data and used by `8002D22C`, which marks them as static mode callbacks of the same file.
-  They also write the same camera globals (`D_800BD2D0` fields, `gCameraFov`, `D_800C8170`, `D_800BDA34`) as the rest. The
+  They also write the same camera globals (`gPlayer` fields, `gCameraFov`, `D_800C8170`, `D_800BDA34`) as the rest. The
   16-aligned `D_80001900`/`D_80001910` arise only because there are exactly four floats per function.
 - `Camera_SetMode`: reject (high). `8002C4B4`, which has no external callers, is called from `8002A440` (before the cut). `8002B520`, which has no external callers,
   is called from `8002B1D8` (before) and `8002C4B4` (after).
-- `func_8002D430`: reject (medium). It is a two-line "reset camera to mode 2" wrapper. It sets `gCameraFov` like the mode handlers
+- `Camera_ResetDefault`: reject (medium). It is a two-line "reset camera to mode 2" wrapper. It sets `gCameraFov` like the mode handlers
   and calls `8002B800`. `D_80001AD0` is 16-aligned only because the preceding string ends there.
 
 ---
@@ -268,7 +268,7 @@ src/game/camera func_80029FE0 candidate pad; camera system; no cut
 ## Oddities for the coordinator
 
 - **.data ownership near `tu_23C40`.** `tu_23C40`'s first referenced .data label is `D_800B4408`, which is not 16-aligned. If .data pieces
-  are 16-aligned, `tu_23C40`'s .data starts at 0x800B4400, so `D_800B43F0` (tu_1FCA0) should be 0x10 bytes, not 0x18.
+  are 16-aligned, `tu_23C40`'s .data starts at 0x800B4400, so `sPanoramaScrollT` (tu_1FCA0) should be 0x10 bytes, not 0x18.
 - **`D_800B4BBC`.** It is referenced only by `tu_27F10` (`func_800288EC`), but it lies before `tu_27750`'s .data start
   (0x800B4BC0), together with the unreferenced words 0x800B4BA8…0x800B4BB8 (one holds 1). It is a global defined in some object
   from `tu_26130` to `tu_272F0`, possibly a 16-byte .data piece at 0x800B4BB0 belonging to `tu_26510`/`tu_27150`/`tu_272F0`. The owner is unknown.

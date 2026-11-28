@@ -5,7 +5,7 @@
 The playable character of player types 3 and 4 and his idle (NPC) form. Proposed TU name:
 **`src/game/iolaus`** (tentative). Evidence:
 
-- **Name table**: `Dialog_LayoutText` expands `%CURRNAME` from `D_800B5F98[language * 5 + player->unk_10]`;
+- **Name table**: `Dialog_LayoutText` expands `%CURRNAME` from `gPlayerNames[language * 5 + player->unk_10]`;
   entries 3 and 4 of every language are "Iolaus" (`Iolaus`, `Iolao`, `Iola\x83s`, `Iolus`,
   `KaIolaus`), 1–2 Hercules, 5 Serena. `unk_10` is the model slot = player type, and this TU's
   creators use slots 3/4 (`Iolaus_LoadPlayer`/`Iolaus_LoadModel` load model 0x5AB into slot 3 or 0x5AC
@@ -30,7 +30,7 @@ Iolaus fights with a staff: a three-hit combo B → B → B (`0x85`→`0x86`→`
 states 1–7, next hit accepted in a frame window), a spin attack on C-left (`0x89`), a jump attack
 for 130 health with B while jumping (`0x8A`), and the A attack `0x93` (A while moving into an
 enemy, or at a type 0x23 object). Each attack swings one of
-three trail effects (`TrailEffect_Create` along exported model node 28, `D_800BD2E8`): `unk_78`
+three trail effects (`TrailEffect_Create` along exported model node 28, `gIolausStaffMtx`): `unk_78`
 (0..2500 high), `unk_84` (0..5000), `unk_7C` (2500..5000). C-down guards (`0x8D`, `unk_50 = 1`,
 hits cost 10 health) and with the stick dodges backward/left/right (`0x8E`–`0x90`, recover
 `0x91`). A at a vine (object type 0x22) grabs it: climbing (`unk_48 = -1`, `unk_5C` height up to
@@ -53,7 +53,7 @@ Data owned: `.rodata` the three `DLIOLAS_*` strings, float pools, jump tables, `
 `"Camera index: %d referes to invalid path.\n"`, the walk-path points of areas 0x2E
 (`D_80005564`..`D_80005594`, 5 points) and 0x3C (`D_800055A0`, 14 points); `.data`
 `gIolausDialogs` (dialog per area), `D_800B69C4`/`D_800B69C8` (footstep flags); `.bss` `gIolausPaths`
-(three walk paths, `Unk_801465C0[3]`).
+(three walk paths, `WalkPath[3]`).
 
 ## Functions
 
@@ -63,7 +63,7 @@ Data owned: `.rodata` the three `DLIOLAS_*` strings, float pools, jump tables, `
 | `Iolaus_Destroy` | destroy handler: trails, then `ModelActor_Destroy` | `destroy` of the player form | matching | `Iolaus_Destroy` (tentative) |
 | `Iolaus_LoadPlayer` | alloc tag 7: 30 player animations, then as `Iolaus_LoadModel` | `tu_0A450/Area_Enter`, `Player_Switch` | matching (us, PAL `RES()`) | `Iolaus_LoadPlayer` (tentative) |
 | `Iolaus_LoadModel` | alloc tag 1: model 0x5AB (slot 3) or 0x5AC (slot 4), animations 0x73, 0x92, 0x7E | `level/Cave_InitScripts`, `Thrace_InitScripts` | matching (us, PAL) | `Iolaus_LoadModel` (tentative) |
-| `Iolaus_CreateNpc` | create the idle form (type 0x2A) in slot `slot` with the area's dialog trigger; dialog camera `D_80145F70[1]` | `level/Cave_InitScripts`, `Thrace_InitScripts` | NON_MATCHING: int→float conversions (actor-creator issue) | `Iolaus_CreateNpc` (tentative) |
+| `Iolaus_CreateNpc` | create the idle form (type 0x2A) in slot `slot` with the area's dialog trigger; dialog camera `gDialogCamTargets[1]` | `level/Cave_InitScripts`, `Thrace_InitScripts` | NON_MATCHING: int→float conversions (actor-creator issue) | `Iolaus_CreateNpc` (tentative) |
 | `Iolaus_InitNpc` | the same on an existing object (trails destroyed first) | `tu_0A450/Player_Switch` | NON_MATCHING: same | `Iolaus_InitNpc` (tentative) |
 | `Iolaus_NpcUpdate` | idle update: distance cull, land once, face the player, animation 0x92 | `unk_170` of the two above | matching | `Iolaus_NpcUpdate` (tentative) |
 | `Iolaus_Create` | create the player form (type 0xD, `unk_170 = Iolaus_Update`, health 1500, trails, paths) | `tu_0A450/Area_Enter` | NON_MATCHING: −1 constant / slot stores scheduled differently (as `Serena_Create`) | `Iolaus_Create` (tentative) |
@@ -77,8 +77,8 @@ Data owned: `.rodata` the three `DLIOLAS_*` strings, float pools, jump tables, `
 | `Iolaus_Update` | main player update (see the code comment) | `unk_170` (Create/Init/WalkPath); `tu_0A450/Player_GiveControl`, `Player_Slide`; tested by `Pause_Update` | matching | `Iolaus_Update` (tentative) |
 | `Iolaus_UpdateSector` | sector change (as `Serena_UpdateSector`; `ModifyCamera(0)`) | `Iolaus_Update` | matching | `Iolaus_UpdateSector` (tentative) |
 | `Iolaus_ScanContacts` | collision scan: staff hit boxes per attack frame window, contact handlers, guard, interaction icon (0x10/0x11 vine/0x12/0x15) | `Iolaus_Update` | NON_MATCHING: 2 constant loads + 2 range tests not cross-jumped | `Iolaus_ScanContacts` (tentative) |
-| `Iolaus_TakeHit` | hit taken: stagger 0x78 / knocked down at 175 (0x76/0x77) | `Iolaus_ScanContacts`, `tu_56610/Arrow_Update`, `tu_0A450/func_80010800`, `tu_7A8B0/func_800805C4` | matching | `Iolaus_TakeHit` (tentative) |
-| `func_8006A520` | update with the controls locked (trails fade, idle, floor) | `tu_0A450/Player_TakeControl` (as `unk_170`) | matching | — |
+| `Iolaus_TakeHit` | hit taken: stagger 0x78 / knocked down at 175 (0x76/0x77) | `Iolaus_ScanContacts`, `tu_56610/Arrow_Update`, `tu_0A450/func_80010800`, `tu_7A8B0/ParticleGen_UpdateShots` | matching | `Iolaus_TakeHit` (tentative) |
+| `Iolaus_LockedUpdate` | update with the controls locked (trails fade, idle, floor) | `tu_0A450/Player_TakeControl` (as `unk_170`) | matching | — |
 | `Iolaus_WalkPath` | walk the scripted path (anim 0x7C, speed 0x668) | `Iolaus_UpdateSector`, `Iolaus_InitPath`; `tu_0A450/Area_Enter`, `Player_WarpTo`, `Player_GiveControl`, `Warp_Update` | NON_MATCHING: float regs, camera-call arg order (as `Serena_WalkPath`) | `Iolaus_WalkPath` (tentative) |
 | `Iolaus_InitPath` | walk paths per area (0x2E: 3 paths; 0x3C: 14 points, starts walking) | `Iolaus_Create`, `Iolaus_Init` | matching | `Iolaus_InitPath` (tentative) |
 | `Iolaus_Footsteps` | footsteps by surface and animation (5000), vine (0x24/0x31), swim splashes | `Iolaus_Update`, `Iolaus_WalkPath` | C matches; kept `INCLUDE_ASM` (see the .rodata boundary below) | `Iolaus_Footsteps` (tentative) |
@@ -129,7 +129,7 @@ but cannot be enabled until the `.rodata` boundary moves). Readable C for all.
   literal replaces the stub).
 - `D_80004FE0` size 0x10 (done by `gen_c --typed`).
 - `gIolausDialogs`: `char *[]`, 0x104 bytes up to `D_800B69C4` (65 entries, or 64 + an unused word).
-- `gIolausPaths`: `Unk_801465C0[3]` (0x150); labels `D_80151F44`..`D_8015203C` are inside it.
+- `gIolausPaths`: `WalkPath[3]` (0x150); labels `D_80151F44`..`D_8015203C` are inside it.
   Area 0x3C's 14 points run from path 0 into path 1 (inside the array, harmless).
 - `D_80005564`, `D_80005570`, `D_8000557C`, `D_80005588`, `D_80005594`: `Vec3f` (size 0xC each,
   static); `D_800055A0`: `Vec3f[14]` (0xA8; labels `D_800055AC`..`D_8000563C` inside it, no longer
@@ -138,15 +138,15 @@ but cannot be enabled until the `.rodata` boundary moves). Readable C for all.
   does with `slti`/`bgtz`/`blez`): proposed `s32` instead of `u32` (check the sound-emitter users).
   `unk_78`, `unk_7C`, `unk_84`: `Object *` (trails); `unk_88` player stick magnitude; `unk_5C`/`unk_60`
   vine height / top (s32).
-- `D_80145F74` is `D_80145F70[1]` (Iolaus' dialog camera target), written as an array element.
+- `D_80145F74` is `gDialogCamTargets[1]` (Iolaus' dialog camera target), written as an array element.
 - `D_800BDA28` (`extern Object *`): wall object touched this frame (`= gWallObject`); passed to
-  `func_80081BA8`.
+  `HitEffect_Create`.
 - `Iolaus_Actions` is declared `s32` though it returns nothing: only an int-returning declaration
   keeps `$v0` live at the exit and reproduces the ROM's unfilled delay slot (see below).
 
-Prototypes added to other headers: `tu_304C0.h` `Object *func_80031238(Object *obj, s32 lo, s32 hi,
+Prototypes added to other headers: `tu_304C0.h` `Object *Obj_FindNearestInCone(Object *obj, s32 lo, s32 hi,
 s32 range, s32 angle, s32 anyAngle)` (nearest object of types lo..hi within range in the view
-cone; `anyAngle` falls back to the nearest outside it); `tu_7A8B0.h` `void func_80081BA8(Object *obj,
+cone; `anyAngle` falls back to the nearest outside it); `tu_7A8B0.h` `void HitEffect_Create(Object *obj,
 Object *target)` (attack swing effect).
 
 ## Version differences

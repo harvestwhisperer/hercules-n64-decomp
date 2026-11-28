@@ -4,7 +4,7 @@ START | Harpy_Create | 80085010 | 0x154 | - | - | mojo:1 | Harpy_Update | tu_176
 no | Harpy_Defeated | 80085164 | 0x20C | - | Harpy_Update Harpy_Contact | - | - | audio collision tu_0A450 tu_26510 tu_304C0 tu_3E260 | 2 | -
 open ro ALIGN us | Harpy_PickWanderPoint | 80085370 | 0x6C | - | Harpy_Update | - | - | tu_1C7E0 | 0 | -
 no | Harpy_Update | 800853DC | 0x4D8 | - | Harpy_Create Harpy_Hurt | tu_304C0:1 | Harpy_Defeated Harpy_PickWanderPoint Obj_PlayAnimCycleSfx | audio random tu_0A450 tu_304C0 tu_3E260 | 1 | -
-no | func_800858B4 | 800858B4 | 0xB8 | - | Harpy_Hurt Harpy_Contact | - | - | audio random | 0 | -
-no | Harpy_Hurt | 8008596C | 0x120 | - | Harpy_Contact | - | Harpy_Update func_800858B4 | audio random tu_3E260 tu_7A8B0 | 1 | -
-no | Harpy_Contact | 80085A8C | 0x44C | - | - | tu_304C0:2 tu_56610:1 tu_66C50:1 tu_6BA50:2 tu_72FD0:2 | Harpy_Defeated func_800858B4 Harpy_Hurt | audio random tu_304C0 tu_7A8B0 vecmath | 1 | -
+no | Harpy_PlayHitSounds | 800858B4 | 0xB8 | - | Harpy_Hurt Harpy_Contact | - | - | audio random | 0 | -
+no | Harpy_Hurt | 8008596C | 0x120 | - | Harpy_Contact | - | Harpy_Update Harpy_PlayHitSounds | audio random tu_3E260 tu_7A8B0 | 1 | -
+no | Harpy_Contact | 80085A8C | 0x44C | - | - | tu_304C0:2 tu_56610:1 tu_66C50:1 tu_6BA50:2 tu_72FD0:2 | Harpy_Defeated Harpy_PlayHitSounds Harpy_Hurt | audio random tu_304C0 tu_7A8B0 vecmath | 1 | -
 no | Obj_PlayAnimCycleSfx | 80085ED8 | 0x1F8 | - | Harpy_Update | braxis:1 | - | audio | 10 | -

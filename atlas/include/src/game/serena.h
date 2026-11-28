@@ -19,7 +19,7 @@ void Serena_UpdateSector(Object *obj);
 void Serena_Actions(Object *obj, s32 arg1);
 s32 Serena_ScanContacts(Object *obj);
 s32 Serena_TakeHit(Object *attacker, Object *obj, s32 health);
-void func_80075940(Object *obj);
+void Serena_LockedUpdate(Object *obj);
 void Serena_WalkPath(Object *obj);
 void Serena_InitPath(Object *obj);
 Object *Player_FindAimTarget(Object *viewer, s32 lo, s32 hi);

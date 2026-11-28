@@ -23,7 +23,7 @@ void Iolaus_Update(Object *obj);
 void Iolaus_UpdateSector(Object *obj);
 s32 Iolaus_ScanContacts(Object *obj);
 s32 Iolaus_TakeHit(Object *attacker, Object *obj, s32 health);
-void func_8006A520(Object *obj);
+void Iolaus_LockedUpdate(Object *obj);
 void Iolaus_WalkPath(Object *obj);
 void Iolaus_InitPath(Object *obj);
 void Iolaus_Footsteps(Object *obj, s32 surface, s32 bank);

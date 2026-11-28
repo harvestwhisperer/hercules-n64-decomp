@@ -12,30 +12,30 @@ no | Cont_Init | 8001D6D4 | 0xE0 | - | - | tu_19450:1 | Rumble_MotorThread Pak_I
 no | Pak_Identify | 8001D7B4 | 0x128 | - | Cont_Init | level:1 save:2 | Rumble_MotorOff | motor pfsinitpak | 0 | -
 no | Pak_GetFilesUsed | 8001D8DC | 0x28 | - | - | save:1 | Pak_Scan | - | 0 | -
 no | Cont_IsConnected | 8001D904 | 0x18 | - | - | save:1 | - | - | 0 | -
-no | Pak_IsPlugged | 8001D91C | 0x18 | - | Pak_PollPlugged func_8001E378 | save:2 | - | - | 0 | -
-no | Rumble_IsPresent | 8001D934 | 0x18 | - | Rumble_Probe func_8001E378 | - | - | - | 0 | -
-no | Pak_PollPlugged | 8001D94C | 0x50 | - | func_8001E378 func_8001E454 | level:1 save:2 | Pak_IsPlugged Pak_Lock Pak_Unlock | pfsisplug | 0 | -
-no | Rumble_Probe | 8001D99C | 0xE0 | - | Rumble_MotorOn func_8001E378 func_8001E454 func_8001E5C8 | - | Rumble_MotorOff Rumble_IsPresent Pak_Lock Pak_Unlock | motor pfsisplug | 0 | -
-no | Pak_ClearPlugged | 8001DA7C | 0x28 | - | func_8001E604 Mempak_KillPak | save:3 | - | - | 0 | -
-no | func_8001DAA4 | 8001DAA4 | 0x48 | - | - | - | - | motor | 0 | -
+no | Pak_IsPlugged | 8001D91C | 0x18 | - | Pak_PollPlugged Mempak_CheckPak | save:2 | - | - | 0 | -
+no | Rumble_IsPresent | 8001D934 | 0x18 | - | Rumble_Probe Mempak_CheckPak | - | - | - | 0 | -
+no | Pak_PollPlugged | 8001D94C | 0x50 | - | Mempak_CheckPak Mempak_CheckSave | level:1 save:2 | Pak_IsPlugged Pak_Lock Pak_Unlock | pfsisplug | 0 | -
+no | Rumble_Probe | 8001D99C | 0xE0 | - | Rumble_MotorOn Mempak_CheckPak Mempak_CheckSave Mempak_CheckRumble | - | Rumble_MotorOff Rumble_IsPresent Pak_Lock Pak_Unlock | motor pfsisplug | 0 | -
+no | Pak_ClearPlugged | 8001DA7C | 0x28 | - | Mempak_Repair Mempak_KillPak | save:3 | - | - | 0 | -
+no | Rumble_MotorInit | 8001DAA4 | 0x48 | - | - | - | - | motor | 0 | -
 no | Pak_Check | 8001DAEC | 0x58 | - | - | - | Pak_Lock Pak_Unlock | pfschecker | 0 | -
-no | Pak_Repair | 8001DB44 | 0x90 | - | func_8001E604 | save:1 | Pak_Lock Pak_Unlock Pak_FindSaveFile Pak_Scan | pfschecker | 0 | -
-no | Pak_Lock | 8001DBD4 | 0x38 | - | Pak_PollPlugged Rumble_Probe Pak_Check Pak_Repair Pak_WriteFile Pak_DeleteNote Pak_ReadFile Pak_FindSaveFile Mempak_SaveCheckpoint func_8001E454 func_8001E604 | save:1 | SiLock_Take | - | 0 | -
-no | Pak_Unlock | 8001DC0C | 0x38 | - | Pak_PollPlugged Rumble_Probe Pak_Check Pak_Repair Pak_WriteFile Pak_DeleteNote Pak_ReadFile Pak_FindSaveFile Mempak_SaveCheckpoint func_8001E454 func_8001E604 | save:1 | SiLock_Release | - | 0 | -
+no | Pak_Repair | 8001DB44 | 0x90 | - | Mempak_Repair | save:1 | Pak_Lock Pak_Unlock Pak_FindSaveFile Pak_Scan | pfschecker | 0 | -
+no | Pak_Lock | 8001DBD4 | 0x38 | - | Pak_PollPlugged Rumble_Probe Pak_Check Pak_Repair Pak_WriteFile Pak_DeleteNote Pak_ReadFile Pak_FindSaveFile Mempak_SaveCheckpoint Mempak_CheckSave Mempak_Repair | save:1 | SiLock_Take | - | 0 | -
+no | Pak_Unlock | 8001DC0C | 0x38 | - | Pak_PollPlugged Rumble_Probe Pak_Check Pak_Repair Pak_WriteFile Pak_DeleteNote Pak_ReadFile Pak_FindSaveFile Mempak_SaveCheckpoint Mempak_CheckSave Mempak_Repair | save:1 | SiLock_Release | - | 0 | -
 no | Pak_WriteFile | 8001DC44 | 0x188 | - | - | save:1 | Pak_Lock Pak_Unlock Pak_Scan Pak_EncodeName | pfsallocatefile pfsreadwritefile pfssearchfile tu_19450 | 2 | file exists
 no | Pak_DeleteNote | 8001DDCC | 0xE4 | - | - | save:1 | Pak_Lock Pak_Unlock Pak_DecodeName | pfsdeletefile pfsfilestate | 0 | -
 open ro SHARED D_800014C0 | Pak_ReadFile | 8001DEB0 | 0xD4 | - | - | save:1 | Pak_Lock Pak_Unlock Pak_EncodeName | pfsreadwritefile pfssearchfile string | 1 | -
-no | Pak_FindSaveFile | 8001DF84 | 0xDC | - | Pak_Repair Mempak_SaveCheckpoint func_8001E454 | - | Pak_Lock Pak_Unlock Pak_EncodeName | pfssearchfile | 2 | HERCULES
-open ro ALIGN us | Pak_Scan | 8001E060 | 0x178 | - | Pak_GetFilesUsed Pak_Repair Pak_WriteFile Mempak_SaveCheckpoint func_8001E454 func_8001E604 | - | - | pfsfilestate pfsfreeblocks pfsinitpak pfsisplug pfsnumfiles | 0 | -
+no | Pak_FindSaveFile | 8001DF84 | 0xDC | - | Pak_Repair Mempak_SaveCheckpoint Mempak_CheckSave | - | Pak_Lock Pak_Unlock Pak_EncodeName | pfssearchfile | 2 | HERCULES
+open ro ALIGN us | Pak_Scan | 8001E060 | 0x178 | - | Pak_GetFilesUsed Pak_Repair Pak_WriteFile Mempak_SaveCheckpoint Mempak_CheckSave Mempak_Repair | - | - | pfsfilestate pfsfreeblocks pfsinitpak pfsisplug pfsnumfiles | 0 | -
 no | Pak_EncodeName | 8001E1D8 | 0xBC | - | Pak_WriteFile Pak_ReadFile Pak_FindSaveFile | - | - | string | 0 | -
 no | Pak_DecodeName | 8001E294 | 0xA8 | - | Pak_DeleteNote | save:1 | - | string | 0 | -
 no | Pak_GetFreeBytes | 8001E33C | 0x3C | - | - | save:1 | SiLock_Take SiLock_Release | pfsfreeblocks | 0 | -
-no | func_8001E378 | 8001E378 | 0x54 | - | - | tu_19450:1 | Pak_IsPlugged Rumble_IsPresent Pak_PollPlugged Rumble_Probe | - | 0 | -
+no | Mempak_CheckPak | 8001E378 | 0x54 | - | - | tu_19450:1 | Pak_IsPlugged Rumble_IsPresent Pak_PollPlugged Rumble_Probe | - | 0 | -
 no | Mempak_SaveCheckpoint | 8001E3CC | 0x88 | - | - | tu_19450:1 | Pak_Lock Pak_Unlock Pak_FindSaveFile Pak_Scan | save | 0 | -
-no | func_8001E454 | 8001E454 | 0x174 | - | - | tu_19450:1 | Pak_PollPlugged Rumble_Probe Pak_Lock Pak_Unlock Pak_FindSaveFile Pak_Scan | - | 0 | -
-no | func_8001E5C8 | 8001E5C8 | 0x3C | - | - | save:1 tu_19450:1 | Rumble_Probe | - | 0 | -
-no | func_8001E604 | 8001E604 | 0xA0 | - | - | tu_19450:1 | Pak_ClearPlugged Pak_Repair Pak_Lock Pak_Unlock Pak_Scan | - | 0 | -
-no | func_8001E6A4 | 8001E6A4 | 0x10 | - | - | level:1 save:1 tu_19450:1 | - | - | 0 | -
-no | func_8001E6B4 | 8001E6B4 | 0x18 | - | - | tu_19450:1 | - | - | 0 | -
+no | Mempak_CheckSave | 8001E454 | 0x174 | - | - | tu_19450:1 | Pak_PollPlugged Rumble_Probe Pak_Lock Pak_Unlock Pak_FindSaveFile Pak_Scan | - | 0 | -
+no | Mempak_CheckRumble | 8001E5C8 | 0x3C | - | - | save:1 tu_19450:1 | Rumble_Probe | - | 0 | -
+no | Mempak_Repair | 8001E604 | 0xA0 | - | - | tu_19450:1 | Pak_ClearPlugged Pak_Repair Pak_Lock Pak_Unlock Pak_Scan | - | 0 | -
+no | Mempak_ClearDamaged | 8001E6A4 | 0x10 | - | - | level:1 save:1 tu_19450:1 | - | - | 0 | -
+no | Mempak_ClearFlags | 8001E6B4 | 0x18 | - | - | tu_19450:1 | - | - | 0 | -
 no | Mempak_KillPak | 8001E6CC | 0x4C | - | - | tu_19450:1 | Pak_ClearPlugged | tu_19450 | 1 | Bad KillPak command:%d\n
 no | Rumble_Reinit | 8001E718 | 0x98 | - | - | tu_19450:1 | Rumble_MotorOff | motor | 0 | -

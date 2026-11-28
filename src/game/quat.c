@@ -2,7 +2,7 @@
 #include "ultra64.h"
 #include "src/game/quat.h"
 #include "src/game/main.h"
-#include "src/game/tu_1C7E0.h"
+#include "src/game/mathutil.h"
 
 /* Builds a quaternion from three binary angles; `order` (0..2) picks the rotation order. */
 void eulertoquat(s32 x, s32 y, s32 z, f32 q[4], s32 order) {

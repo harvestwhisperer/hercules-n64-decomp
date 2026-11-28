@@ -11,12 +11,12 @@ no | Pause_LevelSelect1 | 8007770C | 0x34 | - | - | data:gPauseMenu:1 | PauseMen
 no | Pause_LevelSelect2 | 80077740 | 0x34 | - | - | data:gPauseMenu:1 | PauseMenu_Draw | - | 0 | -
 no | Pause_LevelSelect3 | 80077774 | 0x34 | - | - | data:gPauseMenu:1 | PauseMenu_Draw | - | 0 | -
 no | PauseMenu_Draw | 800777A8 | 0x138 | - | Pause_LevelSelect1 Pause_LevelSelect2 Pause_LevelSelect3 | - | - | tu_1FCA0 | 0 | -
-no | func_800778E0 | 800778E0 | 0x28 | - | Pause_DrawStats | - | - | resource tu_0A450 | 0 | -
-no | Pause_DrawStats | 80077908 | 0xBA4 | - | Pause_OpenStats | - | Pause_Close Pause_OpenMap Pause_OpenInventory func_800778E0 | resource sprintf tu_0A450 tu_13540 tu_1FCA0 | 3 | %d / %d || %d
-no | func_800784AC | 800784AC | 0x28 | - | Pause_DrawMap | - | - | resource tu_0A450 | 0 | -
-no | Pause_DrawMap | 800784D4 | 0x3B8 | - | Pause_OpenMap | - | Pause_Close Pause_OpenInventory Pause_OpenStats func_800784AC | resource tu_13540 tu_1C7E0 tu_1FCA0 | 2 | -
-no | func_8007888C | 8007888C | 0x28 | - | Pause_DrawInventory | - | - | resource tu_0A450 | 0 | -
+no | Pause_FreeStats | 800778E0 | 0x28 | - | Pause_DrawStats | - | - | resource tu_0A450 | 0 | -
+no | Pause_DrawStats | 80077908 | 0xBA4 | - | Pause_OpenStats | - | Pause_Close Pause_OpenMap Pause_OpenInventory Pause_FreeStats | resource sprintf tu_0A450 tu_13540 tu_1FCA0 | 3 | %d / %d || %d
+no | Pause_FreeMap | 800784AC | 0x28 | - | Pause_DrawMap | - | - | resource tu_0A450 | 0 | -
+no | Pause_DrawMap | 800784D4 | 0x3B8 | - | Pause_OpenMap | - | Pause_Close Pause_OpenInventory Pause_OpenStats Pause_FreeMap | resource tu_13540 tu_1C7E0 tu_1FCA0 | 2 | -
+no | Pause_FreeInventory | 8007888C | 0x28 | - | Pause_DrawInventory | - | - | resource tu_0A450 | 0 | -
 no | Inventory_SlotPos | 800788B4 | 0xE0 | - | Pause_DrawInventory | - | - | - | 1 | -
-no | Pause_DrawInventory | 80078994 | 0x560 | - | Pause_OpenInventory | - | Pause_Close Pause_OpenMap Pause_OpenStats func_8007888C Inventory_SlotPos Inventory_DrawCursor Inventory_DrawCurrentMark | resource tu_13540 tu_1FCA0 | 1 | -
+no | Pause_DrawInventory | 80078994 | 0x560 | - | Pause_OpenInventory | - | Pause_Close Pause_OpenMap Pause_OpenStats Pause_FreeInventory Inventory_SlotPos Inventory_DrawCursor Inventory_DrawCurrentMark | resource tu_13540 tu_1FCA0 | 1 | -
 no | Inventory_DrawCursor | 80078EF4 | 0x2FC | - | Pause_DrawInventory | - | - | tu_13540 tu_1C7E0 | 0 | -
 no | Inventory_DrawCurrentMark | 800791F0 | 0x120 | - | Pause_DrawInventory | - | - | tu_13540 | 0 | -

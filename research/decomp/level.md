@@ -11,11 +11,11 @@ indices) plus the front end, the attract demo and the story pictures/credits. Ev
   `tu_0A450/Area_Enter` around `Mojo_LoadLevel(gLevelTable[area].mojo_id, .texbank_id, 0)`
   (load sequence: environment, layout, scripts). Both are `switch (area)` with a jump table.
 - `Level_SetupEnvironment`: per area a sky object (type 0x49, model slot 0x77 from a per-area
-  resource, update `func_800145A8` = lighting/sky effect of tu_13540, `unk_8C` spin mode), fog
-  start and colour (`gFogNear`, `gFogR/G/B`), default draw range `D_800BDB30`, far plane
-  `D_800C8178` (25000 by default), the 15-word light block `gSceneLights` (ambient rgb, light 1
+  resource, update `Sky_Draw` = lighting/sky effect of tu_13540, `unk_8C` spin mode), fog
+  start and colour (`gFogNear`, `gFogR/G/B`), default draw range `gDefaultDrawRange`, far plane
+  `gFarPlane` (25000 by default), the 15-word light block `gSceneLights` (ambient rgb, light 1
   direction and rgb, light 2 direction and rgb, applied by `Lights_Set`), `SetClearColor`, the
-  default footstep sound `D_800BCCCC` (0x41/0x47/0x4B/0x8B/0x3D) and the player's `unk_90`.
+  default footstep sound `gFootstepSfx` (0x41/0x47/0x4B/0x8B/0x3D) and the player's `unk_90`.
   olympus/braxlair add a cloud layer (slot 0x78, `sky->unk_98`), gos loads slots 0x7B..0x80
   (the shrine models of `func_80038BC8`), olympus slots 0x81..0x84 (statue models),
   titlelev (0x2C) calls `FrontEnd_Init`. The rooms 0x18..0x2B/0x37..0x3B only set lights.
@@ -31,13 +31,13 @@ indices) plus the front end, the attract demo and the story pictures/credits. Ev
   the language menu `FrontEnd_LanguageMenuUpdate` (sets `gLanguage`). Their pictures live in `gMenuResIds[40]`
   (tu_0A450 `.bss`, shared with the save menu of `src/game/save`): every `D_800BD39C`..`D_800BD434`
   label of the old code is an element of it (the ROM addresses them relative to each other).
-- `Demo_Update` ("unknown demo state:%d\n", called by `main.c` while `D_800BDDD0`) cycles
+- `Demo_Update` ("unknown demo state:%d\n", called by `main.c` while `gDemoPlaying`) cycles
   demo1/demo2/demo3 with player types 2/3/5 and returns to titlelev (0x2C) on a button.
 - Story pictures: `Story_Command` ("Bad story command:%d\n", called by `main.c` with dialog
   variable 0x2D) drives `StoryPicture_Init/Update/Draw` (dialogs "DLSTR00_START".."DLSTR07_START"
   through `gStoryDialogs`, pictures `gStoryPictureIds`) and the credits (`Credits_Draw`).
   docs/resources.md already describes the pictures and credit strings.
-- `func_8003D4CC` (switch objects of `D_800BDCF0`, added by `Mojo_LoadLevel` chunk 0x42) is called
+- `func_8003D4CC` (switch objects of `gSwitchObjects`, added by `Mojo_LoadLevel` chunk 0x42) is called
   by `Level_InitScripts`, `dialog.c` and used as a marker value by `mojo.c`.
 - Owned data: `.data` `gCreditsStringsId`..`gStoryPictureIds` (credits state, `gLevelTable`, `D_800B599C`/
   `D_800B59B4` glow colours, front-end volume flags `D_800B59D0/2/4`, demo state
@@ -50,29 +50,29 @@ indices) plus the front end, the attract demo and the story pictures/credits. Ev
 |---|---|---|---|---|
 | `Level_SetupEnvironment` | per-area sky, fog, ranges, lights, clear colour, footstep sound (above) | `tu_0A450/Area_Enter` | NON_MATCHING: base register of `gSceneLights` in the first block | (keep) |
 | `Level_InitScripts` | per-area script setup dispatch (after `func_8003D4CC`) | `tu_0A450/Area_Enter` | matching | (keep) |
-| `func_800376F0` | `Obj_DestroyOutsideRange(4, 12)`; gets the area | `tu_0A450/func_8000F0D8` (area exit) | matching | — |
+| `func_800376F0` | `Obj_DestroyOutsideRange(4, 12)`; gets the area | `tu_0A450/Area_Leave` (area exit) | matching | — |
 | `Farm_InitScripts` | farm (0): Chiron's DLCHER_* triggers (START once, dialog variable 0x34), positions for POINT5/6/8 | `Level_InitScripts` | NON_MATCHING: needs `Trigger.unk_14..1C` as f32 | `Farm_InitScripts` (tentative) |
-| `AresLair_InitScripts` | areslair (0x2D): stops `D_80151F08[4]`, loads actor types 8, 2, 0x20–0x22, 0x32 | `Level_InitScripts` | matching | `AresLair_InitScripts` (tentative) |
-| `AstrLair_InitScripts` | astrlair (0x17): lift pair `D_80151EA0`/`D_80151F18`, sound 14 | `Level_InitScripts` | matching | `AstrLair_InitScripts` (tentative) |
+| `AresLair_InitScripts` | areslair (0x2D): stops `gAresLairObjects[4]`, loads actor types 8, 2, 0x20–0x22, 0x32 | `Level_InitScripts` | matching | `AresLair_InitScripts` (tentative) |
+| `AstrLair_InitScripts` | astrlair (0x17): lift pair `gAstrFire`/`gAstrDeath`, sound 14 | `Level_InitScripts` | matching | `AstrLair_InitScripts` (tentative) |
 | `func_80037CFC` | the lift pair's `unk_170`: up 200 while `unk_88` counts, then down | via `AstrLair_InitScripts` | NON_MATCHING: decrement of `unk_88` scheduled later | — |
 | `GrypLair_InitScripts` | gryplair (0x36): model 0x3E/ska 0xB, four sliding objects with sounds and ±6 velocities, the objects of `func_800382BC`/`func_80038308` | `Level_InitScripts` | matching (all versions) | `GrypLair_InitScripts` (tentative) |
-| `func_800381EC` | gryplair sliding object pushed (sound, raises the three risers by 600), slides ≤ 1000 | `tu_304C0/func_8003266C` (with `obj->unk_74`) | matching | — |
+| `func_800381EC` | gryplair sliding object pushed (sound, raises the three risers by 600), slides ≤ 1000 | `tu_304C0/ScriptObj_Contact` (with `obj->unk_74`) | matching | — |
 | `func_800382BC` | riser: up 3/frame while `unk_54` counts down by 3 | via `GrypLair_InitScripts` | matching | — |
 | `func_80038308` | riser 2: after 2400 sinks 600, waits 130, rises; stops with the boss (`gBoss->unk_B4`) | via `GrypLair_InitScripts` | matching | — |
 | `func_8003843C` | room3: `func_8003A2D8` on two objects; room24: NPC by player type | `Level_InitScripts` | matching | — |
-| `Traycus_InitScripts` | traycus (2): `func_8003A2D8` on `D_80151EDC` | `Level_InitScripts` | matching | `Traycus_InitScripts` (tentative) |
+| `Traycus_InitScripts` | traycus (2): `func_8003A2D8` on `gTraycusWheel` | `Level_InitScripts` | matching | `Traycus_InitScripts` (tentative) |
 | `Forest_InitScripts` | forest (1): slot 0x66, DLFORES_SWITCH1/2 triggers, the two gates (dialog variables 0x21/0x22) | `Level_InitScripts` | matching (all versions) | `Forest_InitScripts` (tentative) |
 | `Cave_InitScripts` | cave (0x2E): NPC for player types 1/3 | `Level_InitScripts` | matching | `Cave_InitScripts` (tentative) |
 | `Thrace_InitScripts` | thrace (7): NPC for player types 1/3 | `Level_InitScripts` | matching | `Thrace_InitScripts` (tentative) |
 | `Chasm_InitScripts` | chasm (5): active trigger calling `func_8003A194` | `Level_InitScripts` | matching | `Chasm_InitScripts` (tentative) |
 | `MnemLair_InitScripts` | mnemlair (0x14): trigger `func_800389E8`, DLHIND_MNEMLAIR_READ at (2841, 34), dialog variables 0x25/0x26 | `Level_InitScripts` | NON_MATCHING: needs `Trigger.unk_14..1C` as f32 | `MnemLair_InitScripts` (tentative) |
 | `func_800389E8` | mnemlair trigger callback: variable 0x25 0→1, 2→3 + camera mode 0x13 | trigger of `MnemLair_InitScripts` | matching | — |
-| `func_80038A48` | empty (seapath, 0xB) | `Level_InitScripts` | matching | — |
-| `func_80038A50` | empty (porticus, 0xC) | `Level_InitScripts` | matching | — |
-| `func_80038A58` | empty (forge, 0x15) | `Level_InitScripts` | matching | — |
-| `Gos_InitScripts` | gos (0x32): `func_80038BC8` on six shrines, `D_80151E74` waits for `D_80151EB4` | `Level_InitScripts` | matching | `Gos_InitScripts` (tentative) |
+| `Seapath_InitScripts` | empty (seapath, 0xB) | `Level_InitScripts` | matching | — |
+| `Porticus_InitScripts` | empty (porticus, 0xC) | `Level_InitScripts` | matching | — |
+| `Forge_InitScripts` | empty (forge, 0x15) | `Level_InitScripts` | matching | — |
+| `Gos_InitScripts` | gos (0x32): `func_80038BC8` on six shrines, `gGosWarp` waits for `gGosPedestal5` | `Level_InitScripts` | matching | `Gos_InitScripts` (tentative) |
 | `func_80038AE0` | when its target reaches state 1: sfx 0x5E at volume 225 and four effects 0x73–0x76 (`func_8007CE1C`), then `Warp_Update` | via `Gos_InitScripts` | matching | — |
-| `func_80038BC8` | gos shrine state machine (dialog variable 0x35 bit `unk_30`), spawns `func_8007A19C`/`ParticleGen_Create` | via `Gos_InitScripts` | matching | — |
+| `func_80038BC8` | gos shrine state machine (dialog variable 0x35 bit `unk_30`), spawns `LightningBolt_Create`/`ParticleGen_Create` | via `Gos_InitScripts` | matching | — |
 | `Olympus_InitScripts` | olympus (0x12): NPC, push blocks, pedestals, statues, watchers | `Level_InitScripts` | matching | `Olympus_InitScripts` (tentative) |
 | `func_80039528` | olympus pedestal (variable 0x36 bit `unk_30 - 5`) | via `Olympus_InitScripts` | matching | — |
 | `func_800397A4` | olympus statue (variable 0x36 bit `4 + unk_30 - 9`, variable 0x37) | via `Olympus_InitScripts` | matching | — |
@@ -83,14 +83,14 @@ indices) plus the front end, the attract demo and the story pictures/credits. Ev
 | `func_80039FD4` | effects while the push blocks are at 2/0/2 | via `Olympus_InitScripts` | NON_MATCHING: branch-free `&` of the three tests | — |
 | `func_8003A194` | chasm sequence (`D_800B59CC` step, restarted by `D_800A8684`) | trigger of `Chasm_InitScripts` | matching | — |
 | `func_8003A2D8` | spins `unk_C` while dialog variable 0x1B | via `func_8003843C`, `Traycus_InitScripts` | matching | — |
-| `func_8003A34C` | forest gate (`DIALOG_VARS[unk_3C]` opens, sets `DIALOG_VARS[unk_40]`) | via `Forest_InitScripts` | matching | — |
+| `ForestGate_Update` | forest gate (`DIALOG_VARS[unk_3C]` opens, sets `DIALOG_VARS[unk_40]`) | via `Forest_InitScripts` | matching | — |
 | `FrontEnd_Update` | front-end controller states 0/2/3/4/999 | `FrontEnd_Init` (`unk_170`) | matching (us, pal) | (keep) |
 | `FrontEnd_Draw` | front-end drawing (panorama, press start, main menu, language menu) | `FrontEnd_Init` (`update`) | matching (us, pal) | `FrontEnd_Draw` (tentative) |
-| `FrontEnd_LogoUpdate` | logo model flight, reflection vectors `D_800BD470`/`D_800BCCC0`/`D_800BCCD8` | `FrontEnd_Init` | matching | `FrontEnd_LogoUpdate` (tentative) |
-| `FrontEnd_PressStartUpdate` | "press start" picture; starts the demo after 1571 frames (`D_800BDDD0`) | `FrontEnd_Init` | matching | `FrontEnd_PressStartUpdate` (tentative) |
+| `FrontEnd_LogoUpdate` | logo model flight, reflection vectors `gReflectEye`/`gReflectAt`/`gReflectUp` | `FrontEnd_Init` | matching | `FrontEnd_LogoUpdate` (tentative) |
+| `FrontEnd_PressStartUpdate` | "press start" picture; starts the demo after 1571 frames (`gDemoPlaying`) | `FrontEnd_Init` | matching | `FrontEnd_PressStartUpdate` (tentative) |
 | `FrontEnd_MenuUpdate` | main menu: save slots, volumes, erase/start | `FrontEnd_Init` | NON_MATCHING: register allocation | `FrontEnd_MenuUpdate` (tentative) |
 | `FrontEnd_LanguageMenuUpdate` | language menu (6 languages) | `FrontEnd_Init` | NON_MATCHING (matches; shares the initializer `D_800025FC` with `FrontEnd_MenuUpdate`) | `FrontEnd_LanguageMenuUpdate` (tentative) |
-| `FrontEnd_Init` | creates the front end | `Level_SetupEnvironment` (titlelev 0x2C) | NON_MATCHING: reloads of `D_800A8680`, store order | (keep) |
+| `FrontEnd_Init` | creates the front end | `Level_SetupEnvironment` (titlelev 0x2C) | NON_MATCHING: reloads of `gFrontEndSkipIntro`, store order | (keep) |
 | `Demo_Update` | attract demo | `main.c` | matching | (keep) |
 | `StoryPicture_Init` | story sequence start (titlelev 0x31, actor, pictures 875/874/528) | `Story_Command(2)` | matching | (keep) |
 | `StoryPicture_Update` | story actor states 0/200/100/1/2/10/11/12 | `StoryPicture_Init` | matching | (keep) |
@@ -98,7 +98,7 @@ indices) plus the front end, the attract demo and the story pictures/credits. Ev
 | `Credits_Draw` | credits lines with shadow | `StoryPicture_Draw` | NON_MATCHING: register of the 168 constant | (keep) |
 | `Story_Command` | story commands 1–7 | `main.c` | matching | (keep) |
 | `func_8003D4CC` | removes switch objects whose bit is set in the area's dialog variable (0x38 labrinth, 0x3E rdthrace, 0x51 gigamaze), leaving their pressed model | `Level_InitScripts`, `dialog.c`, `mojo.c` (marker) | matching | — |
-| `func_8003D5F8` | replaces an object by a copy drawing model slot `slot` | `Forest_InitScripts`, `func_8003A34C`, `func_8003D4CC` | matching | `Obj_ReplaceModel` (tentative, weak) |
+| `func_8003D5F8` | replaces an object by a copy drawing model slot `slot` | `Forest_InitScripts`, `ForestGate_Update`, `func_8003D4CC` | matching | `Obj_ReplaceModel` (tentative, weak) |
 
 Counts: 51 functions, 42 matching (all four versions build), 9 `NON_MATCHING`.
 
@@ -143,13 +143,13 @@ Counts: 51 functions, 42 matching (all four versions build), 9 `NON_MATCHING`.
   prototypes.
 - `Object.unk_190` (`types/object.h`): `Object *` (attached sound emitter / child, also in
   `mnem.c`, `npc.c`); this TU uses `SOUND(obj)`.
-- `tu_66480.h`: the level-object slots are `Object *`, not `s32`: `D_80151828`, `D_80151830`,
-  `D_80151834`, `D_80151838`, `D_801517C8`, `D_801517CC`, `D_801517D0`, `D_801517EC`,
-  `D_801517F0`, `D_801517FC`, `D_8015183C`, `D_80151858`, `D_8015185C`, `D_80151860`,
-  `D_80151E58`, `D_80151E5C`, `D_80151E60`, `D_80151E6C`, `D_80151E7C`..`D_80151E98`,
-  `D_80151E9C`, `D_80151EA0`, `D_80151EA8`, `D_80151EAC`, `D_80151EB0`, `D_80151EB4`,
-  `D_80151EDC`, `D_80151F18`, `D_80151F1C`, `D_80151F20`, `D_80151F24`, `D_80151F28`,
-  `D_80151F30`; `D_80151F08` is `Object *[4]`. This TU casts with `OBJ()`/`SLOTS()` meanwhile;
+- `tu_66480.h`: the level-object slots are `Object *`, not `s32`: `gGrypStatue0`, `gGrypStatue1`,
+  `gGrypStatue2`, `gGrypStatue3`, `gGosPedestal0`, `gMill1`, `gMill2`, `gForestKeyhole`,
+  `gForestLever`, `gGosPedestal1`, `gGosPedestal3`, `gForestDoor1LOpen`, `gForestDoor2LOpen`, `gGosPedestal2`,
+  `D_80151E58`, `gForestDoor1ROpen`, `gForestDoor2ROpen`, `gGrypPlatform`, `gGrypLava1`..`gGrypHurt4`,
+  `D_80151E9C`, `gAstrFire`, `gGrypLava`, `gForestDoor1L`, `gForestDoor2L`, `gGosPedestal5`,
+  `gTraycusWheel`, `gAstrDeath`, `gGrypDeath`, `gOlympusBlockWarp`, `gForestDoor1R`, `gForestDoor2R`,
+  `gGosPedestal4`; `gAresLairObjects` is `Object *[4]`. This TU casts with `OBJ()`/`SLOTS()` meanwhile;
   `mojo.c` already declares several of the others as `Object *` locally.
 - `gSceneLights`: `s32[15]`, size 0x3C (`Lights_Set` block); declared locally in tu_13540.c and
   here — worth a header (tu_27150.h or the owner's).
@@ -159,15 +159,15 @@ Counts: 51 functions, 42 matching (all four versions build), 9 `NON_MATCHING`.
   +2 from `sDemoTimer`).
 - `D_800B599C`, `D_800B59B4`: `u8[6][4]` colours (RGBA) of the gos shrines and olympus
   statues; `gStoryDialogs`: `char *[8]`; `D_800B59D0/D2/D4/D6`: `s16`.
-- `Unk_801506F0` (gDialogVars): pads split for the words used here (`unk_7C`, `unk_84`,
+- `DialogVars` (gDialogVars): pads split for the words used here (`unk_7C`, `unk_84`,
   `unk_88`, `unk_98`, `unk_B0` story picture, `unk_D4`, `unk_DC`) — layout unchanged.
   Dialog variable numbers used: 0x1A (`unk_68`, player type), 0x1B (`unk_6C`), 0x1F (`unk_7C`),
   0x21/0x22 forest gates, 0x25/0x26 mnemlair, 0x27 (`unk_9C`, mempak command), 0x2B (`unk_AC`,
   story sequence / target area), 0x2C (`unk_B0`, story picture), 0x2D (`unk_B4`, story
   command), 0x34 (`unk_D0`), 0x35 gos shrines, 0x36/0x37 olympus, 0x38/0x3E/0x51 switch masks.
-- Headers touched: `level.h` (all prototypes), `tu_0A450.h` (`EnemyHealthBar_Create`, `func_8000BD38`,
-  `func_8000BDE8`), `tu_6BA50.h` (`Hercules_LoadModel`, `Hercules_CreateNpc`), `tu_66C50.h`
-  (`Iolaus_LoadModel`, `Iolaus_CreateNpc`), `tu_7A8B0.h` (`func_8007A19C`, `func_8007A8AC`,
+- Headers touched: `level.h` (all prototypes), `tu_0A450.h` (`EnemyHealthBar_Create`, `TargetMarker_Create`,
+  `CandidateMarker_Create`), `tu_6BA50.h` (`Hercules_LoadModel`, `Hercules_CreateNpc`), `tu_66C50.h`
+  (`Iolaus_LoadModel`, `Iolaus_CreateNpc`), `tu_7A8B0.h` (`LightningBolt_Create`, `Spell_AddObjects`,
   `func_8007CE1C`), `types/unknown.h` (gDialogVars pads).
 
 ## Version differences (line for docs/version_diffs.md)
@@ -190,7 +190,7 @@ Counts: 51 functions, 42 matching (all four versions build), 9 `NON_MATCHING`.
 - State machines: an explicit `case 999: break;` (or the other "done" value) is needed for the
   compare tree's pivot (`FrontEnd_LogoUpdate`, `FrontEnd_PressStartUpdate`, `FrontEnd_LanguageMenuUpdate`).
 - `controller->unk_2C = 3; state = 3;` (store first) keeps two separate constants as in the ROM.
-- `D_800BCCB8 = gDialogVars.unk_68 = n;` gives the ROM's store order.
+- `gPlayerType = gDialogVars.unk_68 = n;` gives the ROM's store order.
 - `gMenuResIds` must be indexed as the array (the ROM computes `&gMenuResIds[11]` from
   `&gMenuResIds[18]`); declaring the elements as separate symbols changes the stack frame of
   `FrontEnd_Draw` by 0x10.
@@ -202,3 +202,11 @@ Counts: 51 functions, 42 matching (all four versions build), 9 `NON_MATCHING`.
 - `Level_SetupEnvironment`: everything but the first block (default lights) matches; the ROM
   addresses `gSceneLights[0..8]` through one base register there and `[9..14]` absolutely.
   Separate scalars for `[9..14]`, statement orders and a pointer local did not reproduce it.
+
+## Identification pass (data)
+
+- `gFootstepSfx` default footstep sound, `gFarPlane` far plane, `gDefaultDrawRange` default draw range
+  (copied into each MOJO object's `unk_58`), `gReflectAt`/`gReflectUp`/`gReflectEye` reflection
+  look-at/up/eye (`guLookAtReflect`); `gLevelTable` (`LevelInfo[64]`, proposed `LevelInfo`) is
+  declared in `level.h`.
+- `Seapath_InitScripts`/`50`/`58`: the empty script setups of seapath, porticus and forge.

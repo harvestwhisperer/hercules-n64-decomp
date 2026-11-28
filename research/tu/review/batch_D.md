@@ -17,7 +17,7 @@ The trailing zero word of `jtbl_80002780`, before `0x800027A0`, is likewise unex
 ## src/game/collision (us 2E080-3E260)
 
 **Purpose.** The TU holds three groups:
-- **World collision.** Object-vs-geometry tests on AABBs. It uses collision buffers `D_800F6F00`/`D_800F95B0`/`gGeomSubset`/`D_801466B4` and the triangle arrays `D_800F2F10`/`D_800F4BE8`, the latter shared with the DL interpreters in `tu_3E260`.
+- **World collision.** Object-vs-geometry tests on AABBs. It uses collision buffers `gModelSlotTris`/`gModelSlotVtx`/`gGeomSubset`/`D_801466B4` and the triangle arrays `gModelSlotBoundsMax`/`gModelSlotBoundsMin`, the latter shared with the DL interpreters in `tu_3E260`.
 - **Object interaction / behaviour helpers.** These cover distances, facing, hit tests, pickups ("%d Dinars", "+100 Health", potions) and sectors ("ObjectisInSector()").
 - **Level module.** It contains:
   - the 64-entry level table `gLevelTable` (`{u32 res, u32 res, char name[12]}`: "farm", "forest", "traycus", …, "titlelev", "demo1"…);
@@ -27,11 +27,11 @@ The trailing zero word of `jtbl_80002780`, before `0x800027A0`, is likewise unex
 
 ```
 src/game/collision SwapF32 candidate world collision (AABB helpers + sweep tests)
-src/game/tu_304C0 Obj_Distance candidate rodata pad at 0x80001BDC; distance helpers + object interaction
+src/game/actor Obj_Distance candidate rodata pad at 0x80001BDC; distance helpers + object interaction
 src/game/level Level_SetupEnvironment candidate data pad after s16 sLockOnIndex; level table/setup/scripts/FE/demo/story
 ```
 
-### Cut 1: `Obj_Distance` → `src/game/tu_304C0`
+### Cut 1: `Obj_Distance` → `src/game/actor`
 
 There is high confidence that a cut lies at `8002F8C0` or `8002F9F0`, and medium confidence that it is exactly `8002F8C0`.
 
@@ -52,7 +52,7 @@ There is high confidence that a cut lies at `8002F8C0` or `8002F9F0`, and medium
   `5490`→`549C`→`599C`→`59B4`→`59CC` are contiguous and not 16-aligned. So the story variables, the level table and the level-script data are one object's `.data`, and nothing in it is referenced from before `80035610`.
 - **Call graph.** Only two in-TU calls cross this point, versus 12–39 at every other candidate after `8002F8C0`:
   - `80039054→8002FBDC`: `8002FBDC` is public, since `tu_5EF90` calls it.
-  - `8003266C→800381EC`: `800381EC` is a DL-level object callback that sits among the other level-script functions. It must be global, and `8003266C` already uses that level's common globals `D_80151828…`/`D_80151ED0…`.
+  - `8003266C→800381EC`: `800381EC` is a DL-level object callback that sits among the other level-script functions. It must be global, and `8003266C` already uses that level's common globals `gGrypStatue0…`/`gAstrGong0…`.
 - **Content.**
   - `80035610` is a switch over level ids 0–0x3F, setting fog/light colours per level. That matches the 64-entry level table, and case 0x2C ("titlelev", table entry 44) calls the FE setup `8003C4CC`.
   - `800375B0` is the sibling switch for per-level script init. Both `80035610` and `800375B0` are called once from `tu_0A450`.
@@ -62,10 +62,10 @@ There is high confidence that a cut lies at `8002F8C0` or `8002F9F0`, and medium
 - `8002E760`: reject (medium-high). `8002D5B4→8002EAF8` and `8002EAF8→8002D480`/`8002D494` would cross it, and all three callees are static-like. `8002EAF8`'s rodata (`1B9C`) also follows `8002E760`'s jump table without a gap.
 - `8002F9F0`: alternative to `8002F8C0` (see cut 1). It would split the distance-helper family.
 - `80030EF0`, `80031380`, `80031720`, `80031770`, `80031AB0`, `80031FB0`, `80032960`, `800338C0`, `800349A0`, `80034F30`: reject (medium-high). Static-like links span the whole middle group:
-  - `8002FC2C` installs `&func_80035330` as its update callback (`+0x170`); `80035330` has no other reference.
-  - `80030468` installs `&func_80034908`.
+  - `8002FC2C` installs `&Throwable_Update` as its update callback (`+0x170`); `80035330` has no other reference.
+  - `80030468` installs `&Obj_FallToFloor`.
   - `80030588` calls `800347F4`.
-  - `800319B4` installs `&func_80034248`.
+  - `800319B4` installs `&Actor_HeldUpdate`.
   - `800323E4` calls `80033B34`.
 
   Each candidate also has 12–39 crossing calls. The `.data` of the middle group is a single piece (`D_800B5410`? and `sLockOnIndex`).
@@ -81,7 +81,7 @@ There is high confidence that a cut lies at `8002F8C0` or `8002F9F0`, and medium
 
 **Other notes.**
 - `func_8003D4CC`/`func_8003D5F8` at the end of the level module are level helpers (kill flagged objects, spawn replacement). `8003D4CC` is public (`tu_5EF90`, `tu_63E70`).
-- `Obj_PushOutOfBox` (collision, called by `tu_0A450`) reads the triangle arrays `D_800F2F10`/`D_800F4BE8`, which `tu_3E260`'s DL interpreters fill. That is consistent with group A being collision.
+- `Obj_PushOutOfBox` (collision, called by `tu_0A450`) reads the triangle arrays `gModelSlotBoundsMax`/`gModelSlotBoundsMin`, which `tu_3E260`'s DL interpreters fill. That is consistent with group A being collision.
 
 ## src/game/model (us 3E260-42CF0)
 
@@ -89,7 +89,7 @@ There is high confidence that a cut lies at `8002F8C0` or `8002F9F0`, and medium
 - creation (`8003F8D4`: allocates the object, attaches an animation instance from `tu_42CF0` at `+0x178`, sets draw callback `8003D700`);
 - drawing with shadows (`8003D700`, "Too many shadows. Max %d");
 - animation frame/advance helpers (`8003F9E4`…`800400D8`, via `ska_anim_blend`/`ska_load`/`ska_anim_set_time`);
-- two display-list interpreters (`80040184` "BAD RSP COMMAND2", `800411C0` with "VTXLOAD"/"TRI"/"TLOD"/"BAD RSP COMMAND3") that fill the geometry buffers `D_800F2F10`/`D_800F4BE8`/`D_800F78A0`.
+- two display-list interpreters (`80040184` "BAD RSP COMMAND2", `800411C0` with "VTXLOAD"/"TRI"/"TLOD"/"BAD RSP COMMAND3") that fill the geometry buffers `gModelSlotBoundsMax`/`gModelSlotBoundsMin`/`gModelSlotTriCount`.
 
 ```
 src/game/model CheckRdramAddr candidate model actors: shadows/animation helpers/DL interpreters; no cut

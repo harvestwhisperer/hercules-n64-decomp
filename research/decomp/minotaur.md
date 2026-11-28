@@ -9,31 +9,31 @@ installed in `Object.unk_170`, its collision handler (called by the collision co
 Evidence:
 - Strings `"DLMINO_ASTRLAIR"`, `"DLMINO_GIGALAIR"`, `"DLMINO_LABRINTH"` (`.rodata` 0x80002FAC..),
   passed to `Dialog_LoadByName` by `Minotaur_Defeated` once the object has faded out, chosen by the
-  area id `D_800BCC58` (0x17, 0x16, 0x36) — one dialog per lair the boss appears in.
+  area id `gCurrentArea` (0x17, 0x16, 0x36) — one dialog per lair the boss appears in.
 - `mojo/actor_spawn` creates it for actor ids 0, 47 and 48 with models 0xA, 0xB, 0xC
   (`Minotaur_Create(x, y, z, model)`) and stores the result in `gBoss`, the same global it
   uses for Braxis (so `gBoss` is really "the current boss").
 - `Minotaur_Update` (main state) starts song 7 (`Audio_SendCmd(4, 0)`, `Audio_SendCmd(3, 7)`)
   the first time it faces the player (`unk_9C` flag); `Minotaur_Defeated` restores the area song
-  (`func_800243E0(D_800BCC58)`) when the fight ends.
-- `tu_304C0` sets `Minotaur_Update` as `unk_170` (in `Obj_Release`, `func_80034F4C`,
-  `Carried_Update`, `func_80034248`) and calls `Minotaur_Collide` directly from `Obj_BumpActors`
-  and `func_80034F4C`; other actor TUs call it too (tu_56610, tu_66C50, tu_6BA50, tu_72FD0).
+  (`Audio_PlayAreaSong(gCurrentArea)`) when the fight ends.
+- `tu_304C0` sets `Minotaur_Update` as `unk_170` (in `Obj_Release`, `Actor_SpellHitUpdate`,
+  `Carried_Update`, `Actor_HeldUpdate`) and calls `Minotaur_Collide` directly from `Obj_BumpActors`
+  and `Actor_SpellHitUpdate`; other actor TUs call it too (tu_56610, tu_66C50, tu_6BA50, tu_72FD0).
 - Health `unk_B4 = unk_B8 = 2000`, scale 16.0, collision sizes `unk_128/12C/130 =
   100/500/200`, `RenderState_Pack(1, 1, 2, 3, 0, 0, 1, 0)`, priority 2.
-- A trail effect object is created with `TrailEffect_Create(&D_800BDCE8, {0,7000,0}, {0,10000,0},
+- A trail effect object is created with `TrailEffect_Create(&gMinotaurAxeMtx, {0,7000,0}, {0,10000,0},
   {180,180,0,80}, 4)` (the `DrawTrailEffect` object of `tu_0A450`) and kept in `unk_7C`; its
   `unk_50` is set to -40 when an attack starts, 0xFFFF during the hit frames, -60 afterwards.
 
 Animations (`ModelActor_SetAnim(obj, anim, speed)`): 0x94 walk, 0x95 stand, 0x96 swing (hit frames
-21–33 and 36–41), 0x97 run, 0x98 lunge (`func_8003FD98`; hit frames 15–20, moves at 700),
+21–33 and 36–41), 0x97 run, 0x98 lunge (`ModelActor_StartAnim`; hit frames 15–20, moves at 700),
 0x99 death, 0x9A after a hit when the player is dead, 0x9C/0x9D hurt, 0x9E knocked down,
 0xA1 rush (moves at 800, hit frames always), 0xA2 block → rush transition, 0xA4 block.
 
 Sound effects (`Audio_PlaySfxAt`, bank 1 unless noted; by context only): 0x2F (bank 0) during
 lunge/swing frames, 0x3C (bank 0) rush hit, 0x5E–0x60 death, 0x61–0x63 when hurt, 0x64/0x65
 random idle (1/240 or 1/160 per frame), 0x66/0x67 lunge start and 0xA2 end, 0x68–0x6A swing
-start, 0x72/0x73 (bank 0) and 0x7E–0x81 by player type (`D_800BD2D0->unk_10` 1–2 / 3–4) when
+start, 0x72/0x73 (bank 0) and 0x7E–0x81 by player type (`gPlayer->unk_10` 1–2 / 3–4) when
 the Minotaur is hurt, 0x82–0x84 hit dealt, 0x86/0x87 (bank 0) block.
 
 Object fields used (offsets in `Object`): `unk_8` heading; `unk_14` render state; `unk_18`
@@ -44,7 +44,7 @@ radius; `unk_44` = walk timer << 16 | turn timer; `unk_48` low half = angle from
 frame); `unk_68` knock-down frames; `unk_6C`/`unk_70`/`unk_138` home x/z/y; `unk_74` = state
 timer << 16 | state (1/2 turning to the player, 3 fighting, 4 wandering); `unk_7C` trail
 object; `unk_84` = -1 at creation; `unk_90` frame counter for 0xA4/0xA1; `unk_9C` battle
-song started; `unk_A4` current animation; `unk_AC` = `&D_800BDD40` (matrix index written by
+song started; `unk_A4` current animation; `unk_AC` = `&gHercGrabRootMtx` (matrix index written by
 `ModelActor_Draw`); `unk_B0` (<= 5000: face the player while wandering); `unk_B4`/`unk_B8`
 health; `unk_D8` footstep flags (second << 16 | first, -1 = reset); `unk_DC` hit cooldown;
 `unk_E0` (cleared every frame by the main state; set: blocking disabled); `unk_124` animation
@@ -55,17 +55,17 @@ time; `unk_170` state.
 | Function | What | Callers | Status | Proposed name |
 |---|---|---|---|---|
 | `Minotaur_Create` | create at (x, y, z) with `model` (`ModelActor_Create`), fields above, trail object, animation 0x95; returns it | `actor_spawn` (models 0xA/0xB/0xC, stored in `gBoss`) | matching | `Minotaur_Create` (tentative) |
-| `Minotaur_Defeated` | defeated: death cry and animation 0x99, music fade (`Audio_SetMusicFade(-(D_800BD464 / 23))`); fades out after the animation, then area song, `Obj_DropItem`, destroys trail and self, `DLMINO_*` dialog by area if the player lives. Stores `ModelActor_AnimOnce`'s result in `D_800B5B00` (never read elsewhere) | `Minotaur_Update`, itself (`unk_170`) | matching | `Minotaur_Defeated` (tentative) |
+| `Minotaur_Defeated` | defeated: death cry and animation 0x99, music fade (`Audio_SetMusicFade(-(gMusicVolume / 23))`); fades out after the animation, then area song, `Obj_DropItem`, destroys trail and self, `DLMINO_*` dialog by area if the player lives. Stores `ModelActor_AnimOnce`'s result in `D_800B5B00` (never read elsewhere) | `Minotaur_Update`, itself (`unk_170`) | matching | `Minotaur_Defeated` (tentative) |
 | `Minotaur_Wander` | wander around home (`unk_6C`, `unk_70`) within `unk_40`: walks at 240 with random turns, heads home when outside; faces the player while `unk_B0 <= 5000` and `player->unk_44 > 30`; target heading in `D_80146560` | `Minotaur_Update`, `Minotaur_TurnToPlayer` | matching | `Minotaur_Wander` (tentative) |
 | `Minotaur_Fight` | fight at distance `dist`: run at the player beyond 900; else if `player->unk_C4 < 0x1000` lunge (0x98, 400..900) or swing (0x96); else turn to the player | `Minotaur_Update` | matching | `Minotaur_Fight` (tentative) |
 | `Minotaur_PlayHitSounds` | hit sounds: player cry by player type, then grunt | `Minotaur_Hurt`, `Minotaur_KnockedDown` | matching | `Minotaur_PlayHitSounds` (tentative) |
 | `Minotaur_Hurt` | hurt: random 0x9C/0x9D, hit sounds, hit effect `ParticleGen_Create(6, &obj->unk_FC, ...)`; back to `Minotaur_Update` when the animation ends | `Minotaur_Collide`, itself | matching | `Minotaur_Hurt` (tentative) |
 | `Minotaur_KnockedDown` | knocked down (0x9E): health +5 per frame up to `unk_B8 / 3`, for `unk_68` frames | `Minotaur_Collide`, itself | matching | `Minotaur_KnockedDown` (tentative) |
 | `Minotaur_TurnToPlayer` | turn to the player (state 2 for 40 frames, then 1) using `D_800B5B04` as target; from another state switches to wandering (state 4) | `Minotaur_Update` | matching | `Minotaur_TurnToPlayer` (tentative) |
-| `Minotaur_Update` | main state (see the summary): death check, trail flash and whoosh during attack frames, finish 0x98/0x96/0xA4/0xA2/0xA1, victory 0x9A when the player is dead, else wander / fight / turn by distance; ground snap (`gFloorY = unk_138; Obj_MoveAndLand; unk_FC[1] = unk_138 = gFloorY; Actor_FloorHazard`), `Obj_BumpActors` collision, footsteps (`gFloorObject->unk_D8`, else `D_800BCCCC`); dies when `gFloorObject->unk_8C == -999` (`Obj_TakeDamage(NULL, obj, 99999)`) | `Minotaur_Create`, `Minotaur_Hurt`, `Minotaur_KnockedDown` (as `unk_170`); tu_304C0 | matching | `Minotaur_Update` (tentative) |
-| `Minotaur_Collide` | collision with `other`: during attack frames hits it (`Obj_CanHit` cone/range test, sound + effect unless shielded or on cooldown, `Obj_TakeDamage(obj, other, 85/40/95)`); pushes apart (`Obj_PushOut`) within 200/500/200 and distance 200; when `damage` and `func_8003382C(other, obj, arg7, 0x8000)`: unless blocked (`Minotaur_TryBlock`) takes the hit → hurt, or knocked down at 0 health (health set to 1). Returns bit 0 = hit taken, bit 1 = hit dealt | tu_304C0 `Obj_BumpActors`, `func_80034F4C`; tu_56610, tu_66C50, tu_6BA50, tu_72FD0 | NON_MATCHING: argument registers (`s5`/`s6`/`s7`), the three size limits share one register in our build, abs() branch shape | `Minotaur_Collide` (tentative) |
+| `Minotaur_Update` | main state (see the summary): death check, trail flash and whoosh during attack frames, finish 0x98/0x96/0xA4/0xA2/0xA1, victory 0x9A when the player is dead, else wander / fight / turn by distance; ground snap (`gFloorY = unk_138; Obj_MoveAndLand; unk_FC[1] = unk_138 = gFloorY; Actor_FloorHazard`), `Obj_BumpActors` collision, footsteps (`gFloorObject->unk_D8`, else `gFootstepSfx`); dies when `gFloorObject->unk_8C == -999` (`Obj_TakeDamage(NULL, obj, 99999)`) | `Minotaur_Create`, `Minotaur_Hurt`, `Minotaur_KnockedDown` (as `unk_170`); tu_304C0 | matching | `Minotaur_Update` (tentative) |
+| `Minotaur_Collide` | collision with `other`: during attack frames hits it (`Obj_CanHit` cone/range test, sound + effect unless shielded or on cooldown, `Obj_TakeDamage(obj, other, 85/40/95)`); pushes apart (`Obj_PushOut`) within 200/500/200 and distance 200; when `damage` and `Obj_InHitArc(other, obj, arg7, 0x8000)`: unless blocked (`Minotaur_TryBlock`) takes the hit → hurt, or knocked down at 0 health (health set to 1). Returns bit 0 = hit taken, bit 1 = hit dealt | tu_304C0 `Obj_BumpActors`, `Actor_SpellHitUpdate`; tu_56610, tu_66C50, tu_6BA50, tu_72FD0 | NON_MATCHING: argument registers (`s5`/`s6`/`s7`), the three size limits share one register in our build, abs() branch shape | `Minotaur_Collide` (tentative) |
 | `Minotaur_Footsteps` | footsteps: plays `sfx` and `sfx + 1` at the two step frames of 0x94 (7/23), 0x97 (13/29), 0xA1 (12/28); bank 1 for sfx 0x8B; state in `unk_D8` | `Minotaur_Update` | matching | `Minotaur_Footsteps` (tentative) |
-| `Minotaur_TryBlock` | block check when hit (see the summary); effect `func_8007D724(x, player y + player->unk_12C - 50, z)` | `Minotaur_Collide` | matching | `Minotaur_TryBlock` (tentative) |
+| `Minotaur_TryBlock` | block check when hit (see the summary); effect `Spark_Create(x, player y + player->unk_12C - 50, z)` | `Minotaur_Collide` | matching | `Minotaur_TryBlock` (tentative) |
 
 ## Proposed renames
 
@@ -102,12 +102,12 @@ time; `unk_170` state.
 - `D_80002F90` (`.rodata`, 0xFA000000): the anonymous initializer of `u8 color[4]` in
   `Minotaur_Create`; the label no longer exists in the build (the row can be dropped or noted).
 - New prototypes added (other TUs' headers): `tu_0A450.h` `func_8000B730`, `TrailEffect_Create`
-  (returns the trail object), externs `D_800BCCCC` (default footstep sfx), `D_800BDCE0`,
-  `D_800BDCE8`, `D_800BDD40` (matrix indices, like `D_800C81AC`), `D_800C818C`; `tu_304C0.h`
+  (returns the trail object), externs `gFootstepSfx` (default footstep sfx), `D_800BDCE0`,
+  `gMinotaurAxeMtx`, `gHercGrabRootMtx` (matrix indices, like `gBraxisJawMtxLocal`), `gPlayerInvulnTimer`; `tu_304C0.h`
   `Obj_PushOut`, `Obj_CanHit`, `Obj_TakeDamage(attacker, target, damage)` (returns 1 when
   the target's health reaches 0), `DazeFx_Spawn`, `Obj_BumpActors`, `Obj_InSectorKind`,
-  `Obj_DropItem`, `func_8003382C`, `Actor_OutOfRange`, `Actor_PlayFootstep`, `func_80034F4C`,
-  `Actor_FloorHazard`; `tu_3E260.h` `func_8003FD98`; `tu_7A8B0.h` `func_8007D724(x, y, z)`.
+  `Obj_DropItem`, `Obj_InHitArc`, `Actor_OutOfRange`, `Actor_PlayFootstep`, `Actor_SpellHitUpdate`,
+  `Actor_FloorHazard`; `tu_3E260.h` `ModelActor_StartAnim`; `tu_7A8B0.h` `Spark_Create(x, y, z)`.
 - Data of this TU (kept as generated pieces): `D_800B5B00` (s32, last `ModelActor_AnimOnce` result
   of the death animation), `D_800B5B04` (s32, target angle in `Minotaur_TurnToPlayer`; `D_800B5B06` is
   its low half read by `lhu`), `D_80146560` (`.bss` s32, wander target angle).

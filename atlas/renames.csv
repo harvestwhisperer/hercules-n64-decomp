@@ -966,7 +966,7 @@ date,old,new,reason
 2026-11-27,func_8005A5C4,Obj_FadeOut,"unk_18 -= 6 per frame, then destroys the object"
 2026-11-27,func_8005B264,Npc_Footsteps,step sounds at animation frames 8 and 24
 2026-11-27,D_800B5B40,gChironDialogs,Chiron's trigger dialog name by area (DLCHER_*)
-2026-11-27,D_801465C0,gChironPaths,Chiron's walking paths (Unk_801465C0[2])
+2026-11-27,D_801465C0,gChironPaths,Chiron's walking paths (WalkPath[2])
 2026-11-27,src/game/tu_525B0,src/game/thief,"thief enemy: ""5 Dinars stolen!"", takes 5 dinars from gItems[1][0]"
 2026-11-27,src/game/tu_4A0E0,src/game/cyclops,"Cyclops boss: DLCYKE_* dialog, cykelair level, @CYCLOPS model, spawned into gBoss"
 2026-11-27,func_8005E390,Mojo_SetDrawClass,MOJO chunk 0x04 / property 3: draw class to update function and render state
@@ -1190,7 +1190,7 @@ date,old,new,reason
 2026-11-27,func_8003541C,Actor_FloorHazard,damaging floor under an actor
 2026-11-27,func_8003547C,Obj_CanMoveBack,free space behind
 2026-11-27,func_80035550,Obj_CanMoveForward,free space ahead
-2026-11-27,D_80146078,gLockOnList,"lock-on candidates, Unk_80146078[10]"
+2026-11-27,D_80146078,gLockOnList,"lock-on candidates, LockOnEntry[10]"
 2026-11-27,D_800B5480,sLockOnIndex,current lock-on entry
 2026-11-27,D_801460E0,sThrowSpeed,throw speed
 2026-11-27,D_80146060,sThrowStrength,throw strength
@@ -1240,3 +1240,615 @@ date,old,new,reason
 2026-11-27,func_80083D6C,Ambient_InitArea,per-area weather or ambient particles (from Area_Enter)
 2026-11-27,src/game/tu_6BA50,src/game/hercules,"player types 1-2, ""Hercules"" in the %CURRNAME table; DLHERC_* dialogs; models 0x49A/0x49B"
 2026-11-27,src/game/tu_66C50,src/game/iolaus,"player types 3-4, ""Iolaus"" in the %CURRNAME table; DLIOLAS_* dialogs; io* textures"
+2026-11-27,D_800BD2D0,gPlayer,"fatal_error ""Uknown player->vid for face:(%d)"" prints D_800BD2D0->unk_10 (Dialog_Update); the controlled character everywhere"
+2026-11-27,D_800BD348,gEnemyHealthBar,EnemyHealthBar_Create stores its object; Obj_TakeDamage fills target/health/max/160 frames
+2026-11-27,D_800BD2E4,gShadowCount,"entries in gShadowObjects; ""Too many shadows. Max %d"" checks it (ModelActor_Draw)"
+2026-11-27,D_800BD9D4,gSegmentHitObject,object whose triangle Collision_SegmentBlocked hit
+2026-11-27,D_800BDE50,gLastFloorObject,"floor object of Obj_MoveAndLand, not cleared when no floor is found (unlike gFloorObject)"
+2026-11-27,Obj_UpdateAll,Obj_DrawAll,"calls each object's +0x16C draw callback by priority, then drop shadows"
+2026-11-27,func_800183FC,Obj_RunUpdates,"calls each object's +0x170 update callback, cooldown and hit-window counters"
+2026-11-27,func_80030EF0,Obj_SideOf,"stores other's angle from obj's heading in unk_C4, returns its sign (Serena_TakeHit)"
+2026-11-27,func_80031238,Obj_FindNearestInCone,"nearest type-range object inside the heading cone, else optionally behind"
+2026-11-27,func_80032184,Spawner_CreateModel,creates the FOTENT model (slot 0x3F) at the spawner on its first hit
+2026-11-27,func_800322A4,SpawnerModel_Update,"hurt animations of the spawner model by health, fades out at 0"
+2026-11-27,func_800323E4,Spawner_Destroyed,unk_170 of a destroyed spawner: debris model or fade + item drop
+2026-11-27,func_8003266C,ScriptObj_Contact,contact handler of type 0x41 (MOJO kind 0x5A story objects)
+2026-11-27,func_80032CA4,Pickup_Bounce,bouncing motion of a dropped pickup (Pickup_Update)
+2026-11-27,func_8003382C,Obj_InHitArc,whether attacker a faces b (front/behind) for a hit
+2026-11-27,func_80033938,Chest_Contact,contact handler of type 0x39 (MOJO CHEST): solid cylinder radius 150
+2026-11-27,func_80033A1C,Fire_Contact,"contact handler of type 0x3E (MOJO FIRE, func_8007D2B8): 25 damage in range"
+2026-11-27,func_80033B34,Obj_SpawnDebris,"spawns a model at src, plays one animation and sfx 0x7A, fades (spawner debris)"
+2026-11-27,func_80033C78,Debris_Update,unk_170 of Obj_SpawnDebris objects: fade and destroy after the animation
+2026-11-27,func_80034248,Actor_HeldUpdate,"unk_170 of an actor grabbed by the player (Actor_Grabbed), hold states 5/6/7"
+2026-11-27,func_800347F4,Actor_PlaceInFront,puts the held object on the floor in front of the holder
+2026-11-27,func_80034908,Obj_FallToFloor,"falls at -300 until landed, then becomes solid (Obj_Release)"
+2026-11-27,func_800349A0,Solid_Contact,contact handler of static solid objects by size class unk_30
+2026-11-27,func_80034EFC,Actor_SpellHit,Hercules_Spells: pending damage + flicker via Actor_SpellHitUpdate
+2026-11-27,func_80034F30,Breakable_SpellHit,Hercules_Spells: same for breakables/spawners
+2026-11-27,func_80034F4C,Actor_SpellHitUpdate,"flickers, then applies the pending damage through the type's contact handler"
+2026-11-27,func_80035278,Breakable_SpellHitUpdate,same through Spawner_Contact
+2026-11-27,func_80035330,Throwable_Update,unk_170 of Throwable_Init objects (type 0x20): breaks when destroyed
+2026-11-27,func_80025A6C,Obj_ApplyVelocityDt,pos += vel * gDeltaTime (Obj_ApplyVelocity uses frame ticks / 100)
+2026-11-27,func_80026748,Obj_CreateModel,"Obj_Create(1) drawing the model slot passed in (func_80012AB8, ModelSlot_GetDL)"
+2026-11-27,func_80026818,Fog_Apply,emits gDPSetFogColor/gSPFogPosition from gFog* when gFogEnabled (also selects font 0)
+2026-11-27,D_800BDEA8,gRotMats,"model matrix table Mtx[0x140][2] of the ""MAX NUMBER OF ROT_MATS"" check (matrix.c), indexed by rot_num"
+2026-11-27,D_800BDA68,gViewRot,camera view rotation f32[3][3] built by Camera_SetViewRotation; inverse is gViewRotInv
+2026-11-27,D_800BD370,gViewRoti,1.15 fixed-point copy of gViewRot (Mtx3i_*) built by Camera_SetViewRotation
+2026-11-27,D_800BD358,gPlayerNodePos,"world position of a player node matrix (Obj_GetMtxWorldPos in func_80012CE0), followed by tu_7A8B0 glows"
+2026-11-27,D_800BDB28,gHercWeaponMtx,"rot-mat index of node 2 ""!Weapon"" of models 0x49A/0x49B (Hercules, slots 1/2), after placement"
+2026-11-27,D_800BCC54,gHercSheathMtx,"rot-mat index of node 1 ""!Sheath"" of the Hercules models, after placement"
+2026-11-27,D_800BDD40,gHercGrabRootMtx,"rot-mat index of node 0 ""!GrabRoot"" of the Hercules models; actors set unk_AC to it to be drawn there (grabbed)"
+2026-11-27,D_800BCD04,gHercWeaponMtxLocal,"node 2 ""!Weapon"" of the Hercules models, model space (exported before placement)"
+2026-11-27,D_800BD354,gHercSheathMtxLocal,"node 1 ""!Sheath"" of the Hercules models, model space; type 0x20 objects re-pose around it"
+2026-11-27,D_800BD2E8,gIolausStaffMtx,"rot-mat index of node 28 ""Staff00"" of models 0x5AB/0x5AC (Iolaus, slots 3/4); staff trails use it"
+2026-11-27,D_800BDD54,gMnemPalmMtx,"node 1 ""!Bip01 Palm R"" of model 0x834 (Mnemosyne, slot 6), after placement; held rock attaches to it"
+2026-11-27,D_800BD460,gMnemPalmMtxLocal,"node 1 ""!Bip01 Palm R"" of the Mnemosyne model, model space"
+2026-11-27,D_800BDAC0,gMnemHeadMtxLocal,"node 2 ""Bip01 Head"" of the Mnemosyne model, model space"
+2026-11-27,D_800C81AC,gBraxisJawMtxLocal,"node 1 ""Bip01 Jaw"" of model 0x1D0 (Braxis, slot 9), model space"
+2026-11-27,D_800BDCE8,gMinotaurAxeMtx,"node 0 ""BattleAxe_Mesh"" of models 0x610-0x612 (Minotaur, slots 10-12); axe trail"
+2026-11-27,D_800BCC80,gActorSheathMtx,"node ""!Sheath"" (0, or 8 in models with hair nodes) of the armed-humanoid models (slots 14-32)"
+2026-11-27,D_800BDCE4,gActorWeaponMtx,"node ""!Weapon"" (1 or 9) of the armed-humanoid models; weapon objects and trails attach to it"
+2026-11-27,D_800CD990,sLightningActive,set while Sky_Draw's lightning flash (mode 3) runs
+2026-11-27,D_800CD994,sTexScrollS,texture scroll s of the last func_80015190 object
+2026-11-27,D_800CD998,sTexScrollT,texture scroll t of the last func_80015190 object
+2026-11-27,D_800CD9A8,sSavedAmbient,gSceneLights ambient color saved by SceneLights_Save
+2026-11-27,D_800CD9AC,sSavedLight1Color,gSceneLights light 1 color saved by SceneLights_Save
+2026-11-27,D_800CD9B0,sTintR,"scene tint red (255 = none), passed to the tinted object of Sky_Draw"
+2026-11-27,D_800CD9B4,sTintG,scene tint green
+2026-11-27,D_800CD9B8,sTintB,scene tint blue
+2026-11-27,D_80103940,sDissolveStep,Dissolve_Update: TLUT entries switched so far
+2026-11-27,D_80103944,sDissolveImage,Dissolve_Update: pattern image resource
+2026-11-27,D_80103948,sDissolveTlut,Dissolve_Update: TLUT resource
+2026-11-27,D_8010394C,sDissolveDir,"Dissolve_Update: 1 shows entries, 0 hides them"
+2026-11-27,D_80103950,sDissolveSpeed,Dissolve_Update: TLUT entries per 10 ms
+2026-11-27,D_800B43E8,sDissolveOfsS,Dissolve_Update: random s offset of the tile pattern
+2026-11-27,D_800B43EA,sDissolveOfsT,Dissolve_Update: random t offset of the tile pattern
+2026-11-27,D_80103954,sTileScrollS,DrawScrollingTile scroll s (+3 per call)
+2026-11-27,D_80103958,sTileScrollT,DrawScrollingTile scroll t (-2 per call)
+2026-11-27,D_800B43EC,sPanoramaScrollS,DrawScrollingPanorama texture s scroll (+2 per frame)
+2026-11-27,D_800B43F0,sPanoramaScrollT,DrawScrollingPanorama texture t scroll
+2026-11-27,D_800A8876,sTexGenScale,gSPTexture scale of RenderState_Set texture-generation mode 1 (0x7C0)
+2026-11-27,D_801785F0,sGfxClient,ScClient registered by Gfx_InitClient (scAddClient)
+2026-11-27,D_80178600,sGfxClientMsgs,OSMesg[8] buffer of gGfxClientQ
+2026-11-27,D_801785F8,sGfxDoneMsg,"s16[2] message (4) of a finished non-swapping graphics task, per frame buffer"
+2026-11-27,D_8017865C,sGfxSwapDoneMsg,"s16[2] message (2) of a finished swapping graphics task, per frame buffer"
+2026-11-27,D_80178660,sGfxTaskCount,"graphics tasks sent, modulo 8 (Gfx_SendTask)"
+2026-11-27,D_800B506C,sCameraReturnMode,"mode the camera returns to after mode 11 (previous mode, 7 becomes 2)"
+2026-11-27,D_800B5064,sCameraBlockedFrames,frames the view to the aim point has been blocked (func_8002B1D8)
+2026-11-27,D_800B5078,sCameraTookControl,set while modes 7/8 hold the player (Player_TakeControl / Player_GiveControl)
+2026-11-27,D_800B505C,sCameraTurnMinSpeed,"player speed below which the follow camera stops turning (preset unk_10, 30)"
+2026-11-27,D_800B5060,sCameraTurnIdleFrames,slow frames (D_800BC9E4) after which the follow camera turns anyway (preset unk_12)
+2026-11-27,D_800B5384,sCameraOffsets,current table of 16 retry offsets of func_8002B1D8 (D_800B5144 or D_800B5204)
+2026-11-27,D_800B5144,sCameraOffsetsDefault,"f32[16][3] retry offsets, default presets"
+2026-11-27,D_800B5204,sCameraOffsetsAlt,"f32[16][3] retry offsets, presets 1 and 6"
+2026-11-27,D_800B52C4,sCameraOffsetsBehind,f32[16][3] retry offsets when the camera faces away from the player
+2026-11-27,D_800B5388,sCameraRayOffsets,f32[9][3] ray offsets of Camera_RaysBlocked
+2026-11-27,D_80145FD0,sCameraClearPos,"clear camera position found by func_8002B1D8 / func_8002C4B4, target of mode 11"
+2026-11-27,D_80145F10,sCameraSmoothTarget,target position smoothed by 1/4 per frame (func_8002BD70)
+2026-11-27,func_8003EF08,Obj_DrawAttached,draws an object's model at the rot-mat index *unk_AC (attached to another model's node)
+2026-11-27,func_8003F3F4,ModelActor_DrawAttached,skinned model drawn at the rot-mat index *unk_AC; exports held-item nodes
+2026-11-27,func_8003FB64,ModelActor_AnimSetFraction,sets the animation to fraction t of its length
+2026-11-27,func_8003FC00,ModelActor_AnimSetRange,"sets the animation to the position of value in [lo, hi]"
+2026-11-27,func_8003FD98,ModelActor_StartAnim,starts an animation from 0 without blend unless already playing
+2026-11-27,func_8003FED4,ModelActor_RewindAnim,restarts the current animation (unk_A4) from 0
+2026-11-27,func_8003FF54,ModelActor_SwitchAnim,switches animation keeping the animation time
+2026-11-27,func_80040014,ModelActor_SwitchAnimBlend,"switches animation at time + offset, blending"
+2026-11-27,func_800400D8,ModelActor_SetAnimAt,"starts an animation at a given time, blending"
+2026-11-27,func_80017128,RotMat_LoadIdentity,"next rot mat = identity, gSPMatrix load (""MAX NUMBER OF ROT_MATS"")"
+2026-11-27,func_8001727C,RotMat_Load,"next rot mat from position, f32 rotation and scale, gSPMatrix load"
+2026-11-27,func_8001751C,RotMat_LoadObj,"next rot mat from an object's view position, 1.15 rotation and scale; sets obj->mtx"
+2026-11-27,func_80017A50,RotMat_LoadObjF,float-rotation twin of RotMat_LoadObj
+2026-11-27,func_80017CFC,RotMat_Build,writes a fixed-point Mtx from a 1.15 rotation and position without loading it
+2026-11-27,func_80025F10,Mtx3_FlushTiny,zeroes elements below 1e-5 (upper-left 2x2) before Mtx3_Mul
+2026-11-27,func_800799D0,Gfx_InitTaskMsgs,sets the task-done message values and the task counter (Gfx_InitClient)
+2026-11-27,func_80012AB8,Obj_DrawModel,draw callback: display list at the object's 1.15 rotation within 16000 of the camera
+2026-11-27,func_80012E64,Obj_DrawModelF,draw callback: same with float rotation
+2026-11-27,func_80012CE0,Obj_FollowPlayerNode,places the object at the world position of the player's node *unk_AC
+2026-11-27,func_80013090,Obj_DrawModelAnimTex,draw callback with an animated image texture list (unk_40) and texture scroll
+2026-11-27,func_80015190,Obj_DrawModelScroll,draw callback with alpha and scrolling texture (unk_34/38)
+2026-11-27,func_800145A8,Sky_Draw,"draw callback: camera-centred spinning object and scene light effects (dim, flicker, lightning)"
+2026-11-27,func_80016044,Obj_DrawDisc,draw callback: flat triangle-fan disc of unk_38 segments
+2026-11-27,func_8002B520,Camera_RaysBlocked,"casts 9 rays from->to with Collision_SegmentBlocked, returns the first blocked"
+2026-11-27,func_8002D430,Camera_ResetDefault,camera to mode 2 with a 45 degree field of view
+2026-11-27,func_8002D0CC,Camera_UpdateFixed,fixed camera function: views from the camera object turned around
+2026-11-27,func_8002CFDC,Camera_UseAreaCamera,saves the camera and switches to the area camera object (gGenObjCameras) with that id
+2026-11-27,func_8001C6E4,MulCos,(v * coss(angle)) >> 15
+2026-11-27,func_8001C724,MulSin,(v * sins(angle)) >> 15
+2026-11-27,func_8005A724,LittleGirl_Create,trigger DLLG_START; DLLG dialogs: the little girl (Sherrius) and her cat
+2026-11-27,func_8005A884,LittleGirl_Update,update of LittleGirl_Create; cries until dialog var 0x18 (GIVE_CAT)
+2026-11-27,func_80059EBC,Dummy_Init,"called only for MOJO FADUMMY objects (kinds 0x5E-0x60), type 0x1E"
+2026-11-27,Townsperson_Hit,Dummy_Hit,hit on a type 0x1E object = FADUMMY training dummy
+2026-11-27,Townsperson_KnockOver,Dummy_KnockOver,counts knocked dummies for DLCHER_DUMMY_THROW_DONE / DLCHER_SUCCEED
+2026-11-27,func_80065E6C,Story_ClearObjects,clears the story-script object slots Mojo_LoadLevel fills
+2026-11-27,D_800B5F98,gPlayerNames,%CURRNAME table [language*5 + player type]; label 4 bytes before it
+2026-11-27,D_801500C0,gDialogAnimObj,object animated by a DialogAnim
+2026-11-27,D_80150240,gDialogTextTmp,scratch copy of text before a %TOKEN% in Dialog_LayoutText
+2026-11-27,D_80145F70,gDialogCamTargets,DialogCam.obj/obj2 index it; NPC/player creators fill it
+2026-11-27,D_800BDDC4,gDialogBoxLoaded,dialog box image loaded for Dialog.unk_4 + 28; -1 none
+2026-11-27,D_800B5C40,gCatTarget,where the cat runs to (Cat_Update)
+2026-11-27,D_801465A0,gCatHome,cat home position (Cat_Update)
+2026-11-27,D_801465B0,gCatHomeToTarget,gCatTarget - gCatHome (Cat_Update)
+2026-11-27,D_801466A0,gCatHomeHeading,cat heading at home (Cat_Update)
+2026-11-27,D_800B5C4C,gNpcStepAPlayed,first footstep of the walk cycle played (Npc_Footsteps)
+2026-11-27,D_800B5C50,gNpcStepBPlayed,second footstep played (Npc_Footsteps)
+2026-11-27,D_801517C8,gGosPedestal0,MOJO object: gos GOSPDSTL p1 0
+2026-11-27,D_801517FC,gGosPedestal1,MOJO object: gos GOSPDSTL p1 1
+2026-11-27,D_80151860,gGosPedestal2,MOJO object: gos GOSPDSTL p1 2
+2026-11-27,D_8015183C,gGosPedestal3,MOJO object: gos GOSPDSTL p1 3
+2026-11-27,D_80151F30,gGosPedestal4,MOJO object: gos GOSPDSTL p1 4
+2026-11-27,D_80151EB4,gGosPedestal5,MOJO object: gos GOSPDSTL p1 5
+2026-11-27,D_801517CC,gMill1,MOJO object: room3 MILL1
+2026-11-27,D_801517D0,gMill2,MOJO object: room3 MILL2
+2026-11-27,D_801517EC,gForestKeyhole,"MOJO object: forest FOKEYHOL, trigger DLFORES_SWITCH1"
+2026-11-27,D_801517F0,gForestLever,"MOJO object: forest RDLEVRUP, trigger DLFORES_SWITCH2"
+2026-11-27,D_80151EAC,gForestDoor1L,MOJO object: forest FODOR1LC
+2026-11-27,D_80151F24,gForestDoor1R,MOJO object: forest FODOR1RC
+2026-11-27,D_80151858,gForestDoor1LOpen,MOJO object: forest FODOR1LO
+2026-11-27,D_80151E5C,gForestDoor1ROpen,MOJO object: forest FODOR1RO
+2026-11-27,D_80151EB0,gForestDoor2L,MOJO object: forest FODOR2LC
+2026-11-27,D_80151F28,gForestDoor2R,MOJO object: forest FODOR2RC
+2026-11-27,D_8015185C,gForestDoor2LOpen,MOJO object: forest FODOR2LO
+2026-11-27,D_80151E60,gForestDoor2ROpen,MOJO object: forest FODOR2RO
+2026-11-27,D_801517F4,gTraycusGate0,MOJO object: traycus TRCGATE0
+2026-11-27,D_80151EEC,gTraycusGate1,MOJO object: traycus TRCGATE1
+2026-11-27,D_80151EF4,gTraycusGate2,MOJO object: traycus TRCGATE2
+2026-11-27,D_801517F8,gTraycusGate3,MOJO object: traycus TRCGATE3
+2026-11-27,D_80151EDC,gTraycusWheel,MOJO object: traycus TRWHEEL
+2026-11-27,D_80151EE0,gOlympusKey0,MOJO object: olympus OLKEY1 p1 9
+2026-11-27,D_80151864,gOlympusKey1,MOJO object: olympus OLKEY1 p1 10
+2026-11-27,D_80151E64,gOlympusKey2,MOJO object: olympus OLKEY1 p1 11
+2026-11-27,D_80151804,gOlympusKey3,MOJO object: olympus OLKEY1 p1 12
+2026-11-27,D_80151F38,gOlympusPedestal0,"MOJO object: olympus OLPED1 p1 5, gem bit 0"
+2026-11-27,D_80151E54,gOlympusPedestal1,"MOJO object: olympus OLPED2 p1 6, gem bit 1"
+2026-11-27,D_80151EA4,gOlympusPedestal2,"MOJO object: olympus OLPED2 p1 7, gem bit 2"
+2026-11-27,D_8015182C,gOlympusPedestal3,"MOJO object: olympus OLPED1 p1 8, gem bit 3"
+2026-11-27,D_80151840,gOlympusPedWarp0,MOJO object: olympus WARP p9 0x61 at pedestal 0; unk_5C = gOlympusPedestal0
+2026-11-27,D_80151844,gOlympusPedWarp1,MOJO object: olympus WARP p9 0x60 at pedestal 1
+2026-11-27,D_80151848,gOlympusPedWarp2,MOJO object: olympus WARP p9 0x5F at pedestal 2
+2026-11-27,D_8015184C,gOlympusPedWarp3,MOJO object: olympus WARP p9 0x5E at pedestal 3
+2026-11-27,D_80151850,gOlympusKeyWarp,MOJO object: olympus WARP p9 0x5D at OLWARP1
+2026-11-27,D_80151854,gOlympusBraxWarp,MOJO object: olympus WARP p9 0x5C to area 0x33 braxlair
+2026-11-27,D_80151E78,gOlympusWarp1,MOJO object: olympus OLWARP1
+2026-11-27,D_80151EF0,gOlympusBlock1,MOJO object: olympus OLBLOCK p1 1
+2026-11-27,D_80151EF8,gOlympusBlock2,MOJO object: olympus OLBLOCK p1 2
+2026-11-27,D_80151EFC,gOlympusBlock3,MOJO object: olympus OLBLOCK p1 3
+2026-11-27,D_80151F20,gOlympusBlockWarp,MOJO object: olympus WARP p9 0x63 next to the OLBLOCK row
+2026-11-27,D_80151E74,gGosWarp,MOJO object: gos WARP p9 0x62 (to olympus)
+2026-11-27,D_80151828,gGrypStatue0,MOJO object: gryplair GRSTATUE p1 0
+2026-11-27,D_80151830,gGrypStatue1,MOJO object: gryplair GRSTATUE p1 1
+2026-11-27,D_80151834,gGrypStatue2,MOJO object: gryplair GRSTATUE p1 2
+2026-11-27,D_80151838,gGrypStatue3,MOJO object: gryplair GRSTATUE p1 3
+2026-11-27,D_80151E7C,gGrypLava1,MOJO object: gryplair -GRLAVA1
+2026-11-27,D_80151E80,gGrypLava2,MOJO object: gryplair -GRLAVA2
+2026-11-27,D_80151E84,gGrypLava3,MOJO object: gryplair -GRLAVA3
+2026-11-27,D_80151E88,gGrypLava4,MOJO object: gryplair -GRLAVA4
+2026-11-27,D_80151EA8,gGrypLava,MOJO object: gryplair -GRLAVA
+2026-11-27,D_80151F1C,gGrypDeath,MOJO object: gryplair $GRDETH
+2026-11-27,D_80151E6C,gGrypPlatform,MOJO object: gryplair GRPLAT
+2026-11-27,D_80151E8C,gGrypHurt1,MOJO object: gryplair $GRHURT1
+2026-11-27,D_80151E90,gGrypHurt2,MOJO object: gryplair $GRHURT2
+2026-11-27,D_80151E94,gGrypHurt3,MOJO object: gryplair $GRHURT3
+2026-11-27,D_80151E98,gGrypHurt4,MOJO object: gryplair $GRHURT4
+2026-11-27,D_80151ED0,gAstrGong0,MOJO object: astrlair )ALGONG0
+2026-11-27,D_80151ED4,gAstrGong1,MOJO object: astrlair )ALGONG1
+2026-11-27,D_80151ED8,gAstrGong2,MOJO object: astrlair )ALGONG2
+2026-11-27,D_80151EA0,gAstrFire,MOJO object: astrlair -ALFIRE
+2026-11-27,D_80151F18,gAstrDeath,MOJO object: astrlair $ALDETH
+2026-11-27,D_80151F08,gAresLairObjects,MOJO object: areslair -OBJECT x4 (kind 0x5A)
+2026-11-27,D_801517C4,gTrigChironThrow,Trigger_Add index of dialog DLCHER_THROW
+2026-11-27,D_801517D4,gTrigChironDummyThrow,Trigger_Add index of dialog DLCHER_DUMMY_THROW
+2026-11-27,D_80151808,gTrigChironDummy1,Trigger_Add index of dialog DLCHER_DUMMY1
+2026-11-27,D_8015180C,gTrigChironDummy2,Trigger_Add index of dialog DLCHER_DUMMY2
+2026-11-27,D_80151810,gTrigChironPoint5,Trigger_Add index of dialog DLCHER_POINT5
+2026-11-27,D_80151814,gTrigChironPoint6,Trigger_Add index of dialog DLCHER_POINT6
+2026-11-27,D_80151818,gTrigChironPoint8,Trigger_Add index of dialog DLCHER_POINT8
+2026-11-27,D_8015181C,gTrigChironFail,Trigger_Add index of dialog DLCHER_FAIL
+2026-11-27,D_80151820,gTrigChironLadder,Trigger_Add index of dialog DLCHER_LADDER
+2026-11-27,D_8015186C,gTrigChironSucceed,Trigger_Add index of dialog DLCHER_SUCCEED
+2026-11-27,D_80151EB8,gTrigChironGrab,Trigger_Add index of dialog DLCHER_GRAB
+2026-11-27,D_80151EBC,gTrigChironDummyGrab,Trigger_Add index of dialog DLCHER_DUMMY_GRAB
+2026-11-27,D_80151EC0,gTrigChironSmallRock,Trigger_Add index of dialog DLCHER_SMALL_ROCK
+2026-11-27,D_80151EC4,gTrigChironRocksDone,Trigger_Add index of dialog DLCHER_ROCKS_DONE
+2026-11-27,D_80151EC8,gTrigChironLift,Trigger_Add index of dialog DLCHER_LIFT
+2026-11-27,D_80151ECC,gTrigChironDropRock,Trigger_Add index of dialog DLCHER_DROP_ROCK
+2026-11-27,D_80151EE8,gTrigChironDummyThrowDone,Trigger_Add index of dialog DLCHER_DUMMY_THROW_DONE
+2026-11-27,D_80151F2C,gTrigChironMeter,Trigger_Add index of dialog DLCHER_METER
+2026-11-27,D_80151F34,gTrigChironKick,Trigger_Add index of dialog DLCHER_KICK
+2026-11-27,D_80151EE4,gTrigMnemLairRead,Trigger_Add index of dialog DLHIND_MNEMLAIR_READ
+2026-11-27,D_80151870,gDummyThrowCount,Mojo_LoadLevel counts FADUMMY kind 0x5F; all down fire DLCHER_DUMMY_THROW_DONE
+2026-11-27,D_80151E68,gDummyThrowDown,kind 0x5F dummies knocked over (Dummy_KnockOver)
+2026-11-27,D_80151874,gDummyRunCount,Mojo_LoadLevel counts FADUMMY kind 0x5E; all down in time fire DLCHER_SUCCEED
+2026-11-27,D_80151E70,gDummyRunDown,kind 0x5E dummies knocked over (Dummy_KnockOver)
+2026-11-27,D_80151F00,gDummyRunTimer,"""Time Left:"" HUD frames (400); 0 fires DLCHER_FAIL"
+2026-11-27,func_800189EC,ViMode_RestorePal,writes the saved vStart/yScale back into osViModeTable[OS_VI_PAL_LPN1] (prenmi_proc)
+2026-11-27,func_80019598,Area_Load,Area_Enter (warp to gDialogVars.unk_B8 if set) + fade in; called by level
+2026-11-27,func_80019684,Area_ChangeStep,"three-step area change over frames: fade out, Area_Enter, fade in (step in D_800A954C)"
+2026-11-27,func_8001A23C,Gfx_LoadProjection,guPerspective + gSPPerspNormalize + projection/view gSPMatrix
+2026-11-27,func_8001A64C,Gfx_SetupView,guPerspective + guLookAtHilite / guLookAtReflect into the view matrix block
+2026-11-27,func_8001A978,Gfx_SetHiliteTile,"only gDPSetHilite1Tile(tile 0, 32x32)"
+2026-11-27,func_8001A9F0,Game_Reset,Obj_DestroyAll + Obj_ResetPool + Resource_FreeAll; mainproc restart path
+2026-11-27,func_8001AA58,Viewport_Reset,viewport 0 back to 320x240 full screen; optional NTSC LPN1 mode
+2026-11-27,func_8001AB4C,ScreenShake_End,"recentres viewport 0, keeps the amplitude, clears the shake (every frame)"
+2026-11-27,func_8001AB84,ScreenShake_GetLast,returns the amplitude of the last frame's ScreenShake
+2026-11-27,D_800A9200,sRspInitDL,"static Gfx[8]: geometry mode, texture off, lights/lookat MoveMem (SGI rspinit_dl pattern)"
+2026-11-27,D_800A9240,sRdpInitDL,static Gfx[0x1A]: othermode/scissor setup (SGI rdpinit_dl pattern)
+2026-11-27,D_800A9310,gClearFramebuffer,"Gfx_BeginFrame fills the colour image only while set (save, tu_0A450 toggle it)"
+2026-11-27,D_800A9314,sFrameTlut,u16[256] loaded with gDPLoadTLUT_pal256 every frame
+2026-11-27,D_800A9518,sFrameMs,"ms since the previous frame (Time_ElapsedMs), at least 1"
+2026-11-27,D_800A9520,sGfxTaskSent,set after the first graphics task; afterwards Gfx_EndFrame waits for the previous one
+2026-11-27,D_800A9528,gDeltaTicks,"frame time in 10 ms units, at most 10 (12 TUs count timers down with it)"
+2026-11-27,D_800A952C,gTimeTicks,running sum of gDeltaTicks; phase of sin/cos colour pulses in 5 TUs
+2026-11-27,D_800A9544,sRestartRequested,"mainproc's loop runs Game_Update until it is set, then restarts"
+2026-11-27,D_800A954C,sAreaChangeStep,state 0..2 of Area_ChangeStep
+2026-11-27,D_800A9550,sFrameMsCapped,sFrameMs capped at 1000
+2026-11-27,D_800A9554,gDeltaFrames,"frame time in 16 ms units, at least 1 (dialog, fade, camera, serena)"
+2026-11-27,D_800A955C,sClearRed,SetClearColor r
+2026-11-27,D_800A9560,sClearBlue,SetClearColor b
+2026-11-27,D_800A9564,sClearGreen,SetClearColor g
+2026-11-27,D_800A9568,sViewports,"Vp[2]: [0] the game viewport (shake), [1] jittered +-6 each frame"
+2026-11-27,D_800A9598,gLight1,"Light[2] by display list buffer, gSPLight(..., 1); tu_27150 sets it"
+2026-11-27,D_800A95B8,gLight2,"Light[2] by display list buffer, gSPLight(..., 2)"
+2026-11-27,D_800EBA00,sIdleThread,"osCreateThread(id 1, idle)"
+2026-11-27,D_800EBBB0,sIdleStack,idle thread stack (0x1000)
+2026-11-27,D_800ECBB0,sMainThread,"osCreateThread(id 3, mainproc)"
+2026-11-27,D_800ECD60,sMainStack,main thread stack (0x2000)
+2026-11-27,D_800EED60,sPiMesgBuf,osCreatePiManager message buffer (8)
+2026-11-27,D_800EED80,sPiMesgQueue,osCreatePiManager command queue
+2026-11-27,D_800EEDA0,sPreNmiThread,"osCreateThread(id 25, prenmi_proc)"
+2026-11-27,D_800EEF50,sPreNmiStack,pre-NMI thread stack (0x400)
+2026-11-27,D_800EF350,sPreNmiQueue,osSetEventMesg(OS_EVENT_PRENMI) queue
+2026-11-27,D_800EF368,sPreNmiMesgBuf,its OSMesg[1]
+2026-11-27,D_800F0388,sDisplayListLimit,copied from D_800CC1D0[buffer] when a frame starts
+2026-11-27,D_800F0E18,sNtscXScale,osViModeTable[OS_VI_NTSC_LPN1].comRegs.xScale saved at startup
+2026-11-27,D_800F0E1C,sNtscYScale,osViModeTable[OS_VI_NTSC_LPN1].fldRegs[0].yScale saved at startup
+2026-11-27,D_800F0E20,sClearFillColor,GPACK_RGBA5551 pair of the clear colour for gDPSetFillColor
+2026-11-27,D_800F0E24,sPerspNorm,"guPerspective perspNorm output, gSPPerspNormalize"
+2026-11-27,D_800F0E28,sShakeAmplitude,ScreenShake amplitude this frame
+2026-11-27,D_800F0E30,gDmaMesgQueue,PI DMA completion queue (PiDmaRead in audio)
+2026-11-27,D_800F0E48,sLastFrameTime,"OSTime (ns) of the previous frame, Time_ElapsedMs(&...)"
+2026-11-27,D_800F1A98,sViewMatrices,the only Unk_800F1A98 (projection/view/lookat/hilite matrices)
+2026-11-27,D_800F1D78,sDisplayListSize,bytes of the frame's display list (Gfx_SendTask size)
+2026-11-27,D_800F1D84,gDisplayListStart,start of the frame's display list (Gfx_SendTask)
+2026-11-27,D_800F1D90,sDmaMesgBuf,OSMesg[1] of gDmaMesgQueue
+2026-11-27,D_800F1DC0,sGfxTasks,"ScTask[2] by framebuffer, Gfx_SendTask"
+2026-11-27,D_800F1E78,sCurViewMatrices,pointer to sViewMatrices used by the view/projection functions
+2026-11-27,D_800F1E90,sFrameDoneMs,ms when the display list was closed
+2026-11-27,D_800F1E94,sPrevSendMs,ms when the previous task was sent
+2026-11-27,D_800F1E98,sSendMs,ms when this task was sent
+2026-11-27,D_800F1E9C,sPalVStart0,PAL LPN1 fldRegs[0].vStart saved (PAL mainproc)
+2026-11-27,D_800F1EA0,sPalVStart1,PAL LPN1 fldRegs[1].vStart saved
+2026-11-27,D_800F1EA4,sPalYScale0,PAL LPN1 fldRegs[0].yScale saved
+2026-11-27,D_800F1EA8,sPalYScale1,PAL LPN1 fldRegs[1].yScale saved
+2026-11-27,D_800F1EAC,sFrameBuildMs,ms between two frame closes
+2026-11-27,D_800F1EB0,sFps,"1000 / frame ms, rounded"
+2026-11-27,D_800F1EB4,sFrameIntervalMs,ms between two tasks sent
+2026-11-27,D_800F1EB8,sFrameWaitMs,ms waited for the previous task
+2026-11-27,D_800F1EC0,sPrevFrameTime,copy of sLastFrameTime before the update
+2026-11-27,D_800F2EE8,sLastShakeAmplitude,ScreenShake_GetLast
+2026-11-27,D_800F2EEC,gAmbientColor,gSPLightColor(LIGHT_3) each frame; tu_27150 sets it
+2026-11-27,D_800C8190,gSaveSlot,"checkpoint slot: Checkpoint_Restore reads, Mempak_SaveCheckpoint writes gSaveFile[it]; level selects it"
+2026-11-27,D_800BDB38,gSavedCamera,"Object copy of *gCamera (Camera_Save/Camera_Restore), saved in the checkpoint"
+2026-11-27,D_800C81C8,gDynVtxTop,"""Dynamic Vertex stack overrun stack=%d"" (MEMORY.c)"
+2026-11-27,D_800C81D0,gDynVtx,"Vtx[0x400] dynamic vertex stack, two halves of 0x200"
+2026-11-27,D_800CC1E8,gDynVtxFrameBase,"top at frame start; ""no more vtxs. Used:(%d)"" = top - it"
+2026-11-27,D_800CC1D0,gDisplayListLimits,ends of gDisplayListBuffers less 1000 bytes
+2026-11-27,D_800CC1E0,gDisplayListBuffers,"two 0x18000 malloc buffers, the frame display lists (Gfx_BeginFrame)"
+2026-11-27,func_80011070,DynVtx_Begin,"returns the top if count more vertices fit (""USING TOO MANY VERTICIES"")"
+2026-11-27,func_800110C4,DynVtx_Commit,"advances the top by count (""Dynamic Vertex stack overrun"")"
+2026-11-27,func_80011120,Memory_Init,"MEMORY.c: allocates the two display list buffers, Resource_Init"
+2026-11-27,func_800111A8,Memory_BeginFrame,"MEMORY.c per-frame reset (rot_num, vertex stack half) from Gfx_BeginFrame"
+2026-11-27,D_800F2F10,gModelSlotBoundsMax,"s32[0x267][3], Model_Convert max of vertices"
+2026-11-27,D_800F4BE8,gModelSlotBoundsMin,"s32[0x267][3], Model_Convert min of vertices"
+2026-11-27,D_800F6F00,gModelSlotTris,collision triangles per model slot (Geom_BuildModelTris)
+2026-11-27,D_800F78A0,gModelSlotTriCount,triangle count per model slot (Model_Convert)
+2026-11-27,D_800F8240,gModelSlotTriBounds,per triangle x/z bounds per model slot (geometry)
+2026-11-27,D_800F95B0,gModelSlotVtx,Vtx * per model slot (Model_Convert)
+2026-11-27,func_8001B068,ModelSlot_LoadWithGeom,"as ModelSlot_Load, plus (withBuffers) collision triangles via Geom_BuildModelTris and the DL move"
+2026-11-27,func_8001B828,ModelSlot_Load,"loads model resource into a slot, Model_Convert(Mode2), Heap_Shrink; Resource_LoadModel wraps it"
+2026-11-27,D_800AE004,sRumblePakFound,"per port, set when osMotorInit succeeds"
+2026-11-27,D_800AE024,gPakDamaged,PFS_ERR_ID_FATAL / PFS_ERR_INCONSISTENT; save tests it
+2026-11-27,D_800AE028,gPakReady,osPfsInitPak succeeded; level/save clear it
+2026-11-27,D_800AE02C,sSiLockCreated,SiLock_Init done
+2026-11-27,D_800AE030,sRumbleProbeFrame,frame of the last rumble pak probe (300-frame interval)
+2026-11-27,D_800AE03C,sPakFilesUsed,osPfsNumFiles result
+2026-11-27,D_800AE040,gPakFreeBytes,osPfsFreeBlocks result; save NoteMenu
+2026-11-27,D_800AE044,sPakChanged,PFS_ERR_NEW_PACK
+2026-11-27,D_800AE048,sPakNoSaveFile,osPfsFindFile PFS_ERR_INVALID
+2026-11-27,D_800AE04C,sPakLockHeld,Pak_Lock/Pak_Unlock nesting flag
+2026-11-27,D_800AE084,sPakRepairTried,set by the repair command; damaged result 10 instead of 8
+2026-11-27,D_801011A0,sMotorMesgBuf,OSMesg of the motor command queue
+2026-11-27,D_801011B0,sMotorThread,"osCreateThread(id 8, Rumble_MotorThread)"
+2026-11-27,D_80101360,sMotorStack,motor thread stack (0x2000)
+2026-11-27,D_80103360,sContStatus,osContInit status OSContStatus[4]
+2026-11-27,D_80103370,sSiLockMesgBuf,OSMesg[4] of the SI lock
+2026-11-27,D_80103390,sPakPlugged,osPfsIsPlug bit pattern
+2026-11-27,D_801033B0,sContPrevButtons,controller 0 buttons of the previous Cont_Read
+2026-11-27,D_801033D0,sPakNameBuf,Pak_EncodeName/Pak_DecodeName output (0x100)
+2026-11-27,D_80103510,sContConnected,osContInit bit pattern; Cont_Read returns it
+2026-11-27,D_80103518,sSiLockQueue,SI lock (one message = free)
+2026-11-27,D_801038F0,sMotorCmd,the MotorCmd posted by Rumble_MotorOn/Off
+2026-11-27,D_801038FC,sSiMesgBuf,OSMesg of gSiMesgQueue
+2026-11-27,D_80103900,sMotorQueue,motor command queue (Rumble_MotorThread)
+2026-11-27,D_80103918,gRumbleMotorOn,per port: motor started; rumble thread reads it
+2026-11-27,D_80103928,sContPads,osContGetReadData OSContPad[4]
+2026-11-27,D_80146064,gZLatch,Cont_Read sets it on a Z press; player updates consume it
+2026-11-27,func_8001DAA4,Rumble_MotorInit,only osMotorInit(port) under the SI queue; unused
+2026-11-27,func_8001E378,Mempak_CheckPak,"mempak cmd 1: 4 rumble pak, 5 Controller Pak, 2 none"
+2026-11-27,func_8001E454,Mempak_CheckSave,mempak cmd 5: Controller Pak + save file state (3/5/8/10/11/12/13)
+2026-11-27,func_8001E5C8,Mempak_CheckRumble,"mempak cmd 7: 14 rumble pak, else 6"
+2026-11-27,func_8001E604,Mempak_Repair,mempak cmd 9: Pak_Repair + rescan
+2026-11-27,func_8001E6A4,Mempak_ClearDamaged,mempak cmd 15: clears the damaged flag
+2026-11-27,func_8001E6B4,Mempak_ClearFlags,mempak cmd 16: clears the repair and damaged flags
+2026-11-27,func_800243E0,Audio_PlayAreaSong,"song for area (callers pass D_800BCC58 / Area_Enter's area), cmd 3"
+2026-11-27,D_800B4B38,sSfxNextReverb,reverb of the next command-6 effect (cmd 12)
+2026-11-27,D_80103A74,sSfxNextVolume,volume of the next command-6 effect (cmd 10)
+2026-11-27,D_80103A78,sSfxNextPan,pan of the next command-6/7 effect (cmd 11)
+2026-11-27,D_80103A7C,sSfxHandle,musHandle of cmd 8 effect / MusHandleAsk scratch
+2026-11-27,D_80103C40,sAudioStack,audio thread stack (0x800) after gAudioThread
+2026-11-27,D_801044C0,sAudioCmdNext,next slot of gAudioCmdRing
+2026-11-27,D_801044D0,sAudioSchedClient,scAddClient client (Audio_SchedInstall)
+2026-11-27,D_801044E0,sAudioRetraceQueue,scheduler retrace messages (Audio_SchedWaitFrame)
+2026-11-27,D_80104500,sAudioTaskDoneQueue,ScTask.msgQ of the audio task (Audio_SchedDoTask)
+2026-11-27,D_80104520,sAudioRetraceMesgBuf,OSMesg[4]
+2026-11-27,D_80104530,sAudioTaskDoneMesgBuf,OSMesg[4]
+2026-11-27,D_80104540,sSfxBank0,"bank2_tbl, MusFxBankInitialize / MusFxBankSetSingle(0)"
+2026-11-27,D_80105510,sSfxBank1,bank3_tbl
+2026-11-27,D_80106578,sSfxBank2,bank4_tbl
+2026-11-27,D_80107008,sSfxPtrBank0,"bank2 pointer table, MusPtrBankInitialize"
+2026-11-27,D_8010D4D0,sSfxPtrBank1,bank3 pointer table
+2026-11-27,D_801137A8,sSfxPtrBank2,bank4 pointer table
+2026-11-27,D_80145378,sAudioCmdMesgBuf,OSMesg[16] of gAudioCmdQueue
+2026-11-27,D_800BD464,gMusicVolume,"cmd 0 MusSetMasterVolume(SONGS) value, stepped by the music fade"
+2026-11-27,D_800BDA1C,gMusicVolumeMax,"music fade ceiling (set 0x26F0 by save, level options)"
+2026-11-27,D_800BDA2C,gMusicFadeStep,music volume change per frame (Audio_SetMusicFade)
+2026-11-27,D_800BDD5C,gSfxVolume,"cmd 1 MusSetMasterVolume(EFFECTS) value, stepped by the effects fade"
+2026-11-27,D_800C7FA0,gSfxVolumeMax,effects fade ceiling (0x4850)
+2026-11-27,D_800C8128,gSfxFadeStep,effects volume change per frame (Audio_SetSfxFade)
+2026-11-27,D_800BDD60,gSpawnGroupKills,"s32[8]: enemies of spawn group n (Object.unk_34 = n, 1..8) killed, [n-1]++; Spawner_Update consumes"
+2026-11-27,D_800B4B40,sRumbleOffTicks,pulse off time (gRumblePulseTimes[0][strength])
+2026-11-27,D_800B4B44,sRumbleOnTicks,pulse on time (gRumblePulseTimes[1][strength])
+2026-11-27,D_800B4B98,sRumblePhaseTicks,ticks left in the current pulse phase
+2026-11-27,D_800B4B9C,sRumbleActive,cmd 4 start / cmd 5 stop
+2026-11-27,D_800B4BA0,sRumbleTicksLeft,"cmd 2 duration, counted down per 25 ms tick"
+2026-11-27,D_800B4BA4,sRumblePulsed,cmd 3: pulsed instead of continuous
+2026-11-27,D_801453D0,sRumbleThread,"osCreateThread(id 5, Rumble_ThreadMain)"
+2026-11-27,D_80145580,sRumbleStack,rumble thread stack (0x800)
+2026-11-27,D_80145D80,sRumbleCmdRing,ThreadCmd[4]; its address is the stack top
+2026-11-27,D_80145DA0,sRumbleCmdNext,next slot of the ring
+2026-11-27,D_80145DA8,sRumbleTickMsg,"{0, 0} message of the 25 ms timer"
+2026-11-27,D_80145DB0,sRumblePort,controller port of the motor (always 0)
+2026-11-27,D_80145DB8,sRumbleMesgBuf,OSMesg[4] of gRumbleQueue
+2026-11-27,D_80145DC8,sRumbleTimer,"OSTimer, 25 ms repeating"
+2026-11-27,D_801525B0,sScGfxStack,scCreate gfxThread stack
+2026-11-27,D_801545B0,sScAudioStack,scCreate audioThread stack
+2026-11-27,D_801565B0,sScEventStack,scCreate eventThread stack
+2026-11-27,D_8010118C,sHeapLargestBlock,largest block header word found by Heap_Check
+2026-11-27,D_800B5CF0,sMojoStoreNextObject,next object built is stored through gMojoObjectSlot
+2026-11-27,D_800B5CF4,sMojoChestModelSlot,"model slot for ModelActor_Create of the next object (chests 0x3A/0x3B), -1 none"
+2026-11-27,D_8014FFD0,sMojoModelMode,mode argument of the template's model load (0 or 2)
+2026-11-27,D_800BDCF0,gSwitchObjects,objects with update func_8003D4CC; level removes those whose dialog-variable bit is set
+2026-11-27,D_800BCC8C,gSwitchObjectCount,entries in gSwitchObjects
+2026-11-27,func_80079CB0,LightningSpell_Create,"Hercules_Spells C-button for gItems[61] (""Lightning Potion"" in the pickup message) installs it"
+2026-11-27,func_80079DC8,LightningSpell_Update,unk_170 of LightningSpell_Create's object; bolts to every target
+2026-11-27,func_8007A19C,LightningBolt_Create,beam from caster to each target of the lightning spell (also level scripts)
+2026-11-27,func_8007A36C,LightningBolt_Update,update set by LightningBolt_Create
+2026-11-27,func_8007A510,SpellGlow_Create,glow at the caster for the lightning (kind 0x50) and ice (0x4F) spells
+2026-11-27,func_8007A668,SpellGlow_Update,update set by SpellGlow_Create
+2026-11-27,func_8007A740,Spell_FindEnemies,fills the spell target list with live enemies in range and view
+2026-11-27,func_8007A8AC,Spell_AddObjects,appends type 3/0x48 objects in range and view to the spell target list
+2026-11-27,func_8007A9BC,FireSpellRing_Create,spinning ring on the player created by FireSpell_Create
+2026-11-27,func_8007AB04,FireSpellRing_Update,update set by FireSpellRing_Create
+2026-11-27,func_8007ABB8,IceSpell_Create,"Hercules_Spells C-button for gItems[62] (""Ice Potion"")"
+2026-11-27,func_8007AC8C,IceSpell_Update,unk_170 of IceSpell_Create's object
+2026-11-27,func_8007AFA8,IceBlock_Create,"object on each ice-spell target; its model 0x4EE has texture ""ice2"""
+2026-11-27,func_8007B0CC,IceBlock_Update,update set by IceBlock_Create
+2026-11-27,func_8007B208,IceBeam_Create,beam from caster to each ice-spell target
+2026-11-27,func_8007B3B0,IceBeam_Update,update set by IceBeam_Create
+2026-11-27,func_8007B4B8,Shockwave_Create,"expanding ring with ScreenShake, from the Earth Potion (gItems[59]) falling-rock update"
+2026-11-27,func_8007B6B8,Shockwave_Update,"grows, shakes the screen, fades"
+2026-11-27,func_8007B798,CyclopsShockwave_Update,Shockwave_Update without shake; only for CyclopsShockwave_Create's object
+2026-11-27,func_8007B848,FireSpell_Create,"Hercules_Spells C-button for gItems[60] (""Fire Potion""); column model 0x3A2 texture ""fyring1bit"""
+2026-11-27,func_8007BAD0,FireSpell_Update,update set by FireSpell_Create
+2026-11-27,func_8007BC94,Weather_Create,"creates the snow/rain object (areas 8 and 9, Ambient_InitArea)"
+2026-11-27,func_8007BF64,Weather_SetState,sets the weather state and drift
+2026-11-27,func_8007BFAC,Weather_Update,weather object pre-update: wind and intensity fade
+2026-11-27,func_8007C344,Weather_Draw,weather draw callback: one quad per cell
+2026-11-27,func_8007D2B8,Fire_Create,"creator of the MOJO ""FIRE"" marker (object kind 0x51)"
+2026-11-27,func_8007D66C,Spark_Update,update of the Spark/HitSpark sprites (animate and grow)
+2026-11-27,func_8007D6C4,Spark_Draw,draw of the Spark/HitSpark sprites (sprite plus glow)
+2026-11-27,func_8007D724,Spark_Create,growing spark sprite on blocked blows (Minotaur/Cyclops/type-0x18 block with the clang) and player hits
+2026-11-27,func_8007D8E0,HitSpark_Create,spark sprite of a melee hit (HitEffect_Create)
+2026-11-27,func_8007DA5C,Ripple_Create,ripple ring on the water surface under an object
+2026-11-27,func_8007DBB8,WadeRipple_Hide,hides the wading ripple gWadeRipple
+2026-11-27,func_8007DBE4,WadeRipple_Show,shows the wading ripple under an object
+2026-11-27,func_8007DE30,Splash_Update,update set by Splash_Create
+2026-11-27,func_8007DF00,Splash_Create,water splash behind an object (player water floor)
+2026-11-27,func_8007E11C,Ripple_Update,update set by Ripple_Create
+2026-11-27,func_8007E1C0,Sprite_Animate,steps unk_3C through gIconTable[unk_40..unk_44] into the sprite image
+2026-11-27,func_8007E7B4,ParticleGen_UpdateRise,pgen type 0x4E updater (particles rise and fade)
+2026-11-27,func_8007ECC8,ParticleGen_UpdateBounce,"pgen type 0x4D updater (thrown, bounce)"
+2026-11-27,func_8007F070,ParticleGen_UpdateRing,pgen type 1 updater (circling ring)
+2026-11-27,func_8007F4BC,ParticleGen_UpdateSmoke,"pgen types 0x4B/0x4C updater (rise, spin, grow, fade)"
+2026-11-27,func_8007F948,ParticleGen_UpdateDust,pgen type 3 updater (one particle per frame along the heading)
+2026-11-27,func_8007FD20,ParticleGen_UpdateSparks,pgen type 4 updater (falling spinning sparks)
+2026-11-27,func_800800E4,ParticleGen_UpdateOwnerBurst,pgen types 2/10/12 updater (burst at the owner object)
+2026-11-27,func_800805C4,ParticleGen_UpdateShots,pgen types 7/8 updater (boss shots that damage the player)
+2026-11-27,func_80080EF0,ParticleGen_UpdateBurst,pgen types 5/6/11 updater (burst at the generator)
+2026-11-27,func_80081BA8,HitEffect_Create,"melee hit: rumble, hit sound, spark or pgen 0xB; kept in gHitEffect"
+2026-11-27,func_80082800,Ambient_SetMode,sets the ambient fade mode and drift (called by Ambient_Update)
+2026-11-27,func_80082A7C,AmbientParticle_Drift,ambient mover: drift at a random speed
+2026-11-27,func_80082C58,AmbientParticle_Circle,ambient mover: sinusoidal circling
+2026-11-27,func_80082E50,AmbientParticle_Fall,ambient mover: fall and sway (leaves)
+2026-11-27,func_80083C58,CyclopsShockwave_Create,shock wave created by Cyclops getting up; model slot 0x6C and gCyclopsShockwaveImage loaded by the Cyclops actor type
+2026-11-27,D_800BCC60,gSpellTargets,Object *[5] filled by Spell_FindEnemies/Spell_AddObjects
+2026-11-27,D_800BDA08,gSpellTargetCount,entries in gSpellTargets
+2026-11-27,D_800BDE60,gSpellEffects,"Object *[17] effects a spell (or level script) created, ended by type"
+2026-11-27,D_800BDA90,gSpellGlowImage,image resource of the SpellGlow object
+2026-11-27,D_8017A8A0,gSpellEffectCount,live ring/column/shock-wave objects; alloc tag 0xD freed at 0
+2026-11-27,D_8017A8E0,gHitEffect,the one live HitEffect_Create pgen
+2026-11-27,D_8017A8E8,sLightningBoltImages,s32[2] images (res 0x804/0x805) of LightningBolt_Create
+2026-11-27,D_8017A8C0,sIceBeamImage,image (res 0x4ED) of IceBeam_Create
+2026-11-27,D_8017A8BC,sShockwaveImage,image (res 0x31D) of Shockwave_Create
+2026-11-27,D_8017A8A8,sFireSpellImages,s32[5] images (res 0x406..0x40A) of FireSpell_Create
+2026-11-27,D_8017A850,sFireSpellRingImage,image (res 0x3A3) of FireSpellRing_Create
+2026-11-27,D_8017A858,gCyclopsShockwaveImage,"image (res 0x31D) of CyclopsShockwave_Create, loaded by actor_type_load (Cyclops)"
+2026-11-27,D_800BD9D8,gWeatherState,"0 off, 1 steady, 2 changing; Weather_SetState"
+2026-11-27,D_800C81A0,gWeatherDrift,f32[3] drift velocity of the weather object
+2026-11-27,D_800BD2D4,gSectorWeather,"weather intensity of the player's sector (sector kind 3), target of Weather_Update's fade"
+2026-11-27,D_800B8160,sWeatherWindAngle,rotating wind angle of Weather_Update in areas 8/9
+2026-11-27,D_8017A89C,sWeatherCells,f32 (*)[3] 15x15 cell offsets of the weather object
+2026-11-27,D_800BD680,gAmbientMode,ambient fade mode set by Ambient_Create/Ambient_SetMode
+2026-11-27,D_800C8180,gAmbientDrift,f32[3] drift velocity of the ambient particles
+2026-11-27,D_800B8194,sAmbientWindAngle,area 9 wind direction in Ambient_Update
+2026-11-27,D_8017A880,sAmbientParticles,AmbientParticle array of the ambient object
+2026-11-27,D_800B8164,sAmbientKinds,u8[32] particle kind by random index masked with the kinds wanted
+2026-11-27,D_800B8184,sAmbientKind8Colors,u8[4][4] RGBA colours of ambient kind 8
+2026-11-27,D_8017A840,sAmbientKind4Frames,s32[4] texture frames of ambient kind 4
+2026-11-27,D_8017A860,sAmbientKind8Frames,s32[4] texture frames of ambient kind 8
+2026-11-27,D_8017A870,sAmbientKind10Frames,s32[4] texture frames of ambient kind 0x10
+2026-11-27,D_8017A888,sAmbientKind1Frames,s32[5] texture frames of ambient kind 1
+2026-11-27,D_8017A8C8,sAmbientKind2Frames,s32[6] texture frames of ambient kind 2
+2026-11-27,D_800BDCDC,gWadeRipple,persistent wading ripple object of WadeRipple_Show/Hide
+2026-11-27,func_800524BC,Thief_PlayHitSounds,"impact cry by player type, as Minotaur_PlayHitSounds"
+2026-11-27,func_800845C8,Witch_PlayHitSounds,"impact sound by player type, as Minotaur_PlayHitSounds"
+2026-11-27,func_800858B4,Harpy_PlayHitSounds,"impact sound by player type, as Minotaur_PlayHitSounds"
+2026-11-27,func_80075940,Serena_LockedUpdate,"unk_170 while the controls are locked (tu_0A450): animation 0x62, stays on the floor"
+2026-11-27,func_8005676C,Satyr_Create,"actor 13 creator; model 1882 textures sy* (syhorn, syhoof, sytail, syfur) = satyr; Serena's own are hn* (hind) and borrow sybow/syface"
+2026-11-27,func_800568DC,Satyr_Update,"main state machine (""Unknown AI state:%d"")"
+2026-11-27,func_80056B28,Satyr_Defeated,"death animation, fade, kill counter, destroy"
+2026-11-27,func_80056CDC,Satyr_PlayHitSounds,as Minotaur_PlayHitSounds
+2026-11-27,func_80056D8C,Satyr_Hurt,as Minotaur_Hurt
+2026-11-27,func_80056E68,Satyr_KnockedDown,"slide, fall, get up, lie"
+2026-11-27,func_80057144,Satyr_Collide,"collision handler, signature of Cyclops_Collide"
+2026-11-27,func_80058634,Satyr_Footsteps,as Minotaur_Footsteps
+2026-11-27,func_80055A10,Satyr_InitRanges,sets the distance-class limits after each level load
+2026-11-27,func_80055A50,Satyr_DistanceClass,next state class from the distance to the player
+2026-11-27,func_80055AC8,Satyr_Stand,AI state 0: stand
+2026-11-27,func_80055B04,Satyr_Walk,"AI state 1: walk, turn back at its sector's edge"
+2026-11-27,func_80055C60,Satyr_FacePlayer,AI state 2: stand facing the player
+2026-11-27,func_80055CFC,Satyr_Charge,AI state 3: run at the player
+2026-11-27,func_80055E18,Satyr_Shoot,AI state 4: draw and release an arrow (Arrow_Create)
+2026-11-27,func_80056038,Satyr_BackOff,"AI state 5: player too close, run along the player's heading"
+2026-11-27,func_80056138,Satyr_ShootClose,AI state 10: shoot while the player is close
+2026-11-27,func_800566D4,Satyr_Turn,"AI state 8: turn to unk_6C, then state unk_7C"
+2026-11-27,func_80056464,Satyr_Stranded,"AI state 11: off its sector, shoot within range or stand"
+2026-11-27,D_800BCC58,gCurrentArea,Area_Enter sets it to the area entered; compared with gLevelTable indices everywhere
+2026-11-27,D_800BCCB8,gPlayerType,"Area_Enter creates the player of this type (""Unknown player type:%d""); set by Area_SelectPlayerType"
+2026-11-27,D_800BD450,gPlayerHealthByType,"health kept per player type (1-2, 3-4, 5) by Area_Enter/Player_Switch; saved in SaveSlot"
+2026-11-27,D_800BDE08,gFrameCount,incremented once per frame by main; parity used for blinking
+2026-11-27,D_800BCCD0,gDialogActive,"set by Dialog_LoadByName, cleared by DisplayDialog on close; blocks pause, AI and camera"
+2026-11-27,D_800BDDD0,gDemoPlaying,"set by the front end when the attract demo starts, cleared by Demo_Update; main runs Demo_Update while set"
+2026-11-27,D_800BDB24,gDemoEnded,set when the demo walk path ends or a button is pressed; Demo_Update then fades out
+2026-11-27,D_800BDE10,gGameOver,set by GameOver_Update; Hud_Update fades to the game-over picture while set
+2026-11-27,D_800BCCE8,gDinarEffect,"object made by func_8000992C: dinar images, pickup/theft sounds; drawn next to the dinar count"
+2026-11-27,D_800BCA34,gCandidateMarker,second target marker (type 0x43): players put the lock-on candidate in its unk_54
+2026-11-27,D_800BCCA4,gSectorCamera,gGenObjCameras entry (unk_30 1) of the sector the player is in; set by Area_Enter/Warp_Update
+2026-11-27,D_800BDD20,gSectorCameraTarget,player followed by gSectorCamera (set with it)
+2026-11-27,D_800C818C,gPlayerInvulnTimer,Obj_TakeDamage ignores hits on the player while set; ModelActor_Draw counts it down
+2026-11-27,D_800BD9DC,gPlayerInvulnBlink,player blinks while gPlayerInvulnTimer counts down (ModelActor_Draw); set with it
+2026-11-27,D_800BDD44,gAPressed,set each frame by the player updates from gContPressed[0] & A_BUTTON
+2026-11-27,D_800BDB2C,gFallTimer,frames of falling (Hercules); -50 after the fall scream; reset per area
+2026-11-27,D_800BDB30,gDefaultDrawRange,set per area by Level_SetupEnvironment; mojo copies it into each object's draw range unk_58
+2026-11-27,D_800BC9B0,sPickupItem,"item model shown on pickup (func_8000DB80), cleared by its destroy function"
+2026-11-27,D_800BDEA0,gMnemAimTarget,MnemTarget_Update sets the target of the current Mnemosyne fight step; Serena locks onto it in camera mode 0x13
+2026-11-27,D_801525A4,gPauseHeapReserve,"0x1D9C0 (PAL 0x208B0) bytes malloc'd by Area_Enter, freed while a pause screen or the game over needs the room"
+2026-11-27,D_800A8680,gFrontEndSkipIntro,set by GameOver_Update; FrontEnd_Init skips the logo intro while set
+2026-11-27,D_800BC970,sSwitchOldPlayer,Player_Switch state: player being replaced
+2026-11-27,D_800BC974,sSwitchNewPlayer,Player_Switch state: NPC becoming the player
+2026-11-27,D_800BC980,sSwitchOldPos,Player_Switch state: old player position
+2026-11-27,D_800BC990,sSwitchNewPos,Player_Switch state: new player position
+2026-11-27,D_800BC99C,sSwitchOldType,"Player_Switch: ""Unknown player idx free:%d"""
+2026-11-27,D_800BC9A0,sSwitchNewType,"Player_Switch: ""Unknown player idx set:%d"""
+2026-11-27,D_800BC9A4,sSwitchOldHeading,Player_Switch state: old player unk_8
+2026-11-27,D_800BC9A8,sSwitchNewHeading,Player_Switch state: new player unk_8
+2026-11-27,D_800BDDC8,gPlayerSwitchState,"Player_Switch stores its returned state (0, 2) here; read by main/dialog"
+2026-11-27,D_800A868C,sGaugeDrainStep,"func_8000BF78 drain amount, grows every 32 frames"
+2026-11-27,D_800A8690,sBackAttackTimer,Player_ChooseAttack: frames since a back attack (10)
+2026-11-27,D_800A8694,sStickQuadrantTimers,Player_ChooseAttack: 10-frame timer per stick quadrant
+2026-11-27,D_800A86A4,sWarpInPointId,Warp_Update: warp-in point of the door being used
+2026-11-27,D_800A86A8,sWarpFadeState,Warp_Update: fade state the door waits for
+2026-11-27,D_800A86AC,sSlideOnFlat,Player_Slide: reached flat ground
+2026-11-27,D_800A86B0,sSlideStickMoved,Player_Slide: stick left its quadrant
+2026-11-27,D_800A86B4,sSlideStickAngle,Player_Slide: stick angle at the start
+2026-11-27,D_800A86B8,sSlideStickStrength,Player_Slide: stick strength at the start
+2026-11-27,D_800BC9AC,sSlideStickQuadrant,Player_Slide: stick quadrant at the start
+2026-11-27,D_800A86BC,sGameOverTimer,"GameOver_Update frame counter (black at 110, restart at 120)"
+2026-11-27,D_800BCCCC,gFootstepSfx,default footstep sound set per area by Level_SetupEnvironment (0x41/0x47/0x4B/0x8B/0x3D)
+2026-11-27,D_800C8178,gFarPlane,"far plane set per area by Level_SetupEnvironment (25000 default), used by main's perspective"
+2026-11-27,D_800BCCC0,gReflectAt,reflection look-at point (guLookAtReflect in main; front-end logo)
+2026-11-27,D_800BCCD8,gReflectUp,reflection up vector (guLookAtReflect)
+2026-11-27,D_800BD470,gReflectEye,reflection eye (guLookAtReflect)
+2026-11-27,D_800BD9E8,gDialogNameBuf,"sprintf target of ""DLOBJ_%s_%d"" etc. before Dialog_LoadByName (players)"
+2026-11-27,D_80146070,gStickAngle,"iatan2(gContStickX[0], gContStickY[0]) each frame (player updates)"
+2026-11-27,D_80146074,gStickWorldAngle,gCamera->unk_8 + gStickAngle
+2026-11-27,D_801460DC,gJumpRequest,Serena_Jump/Hercules: R pressed (2 = high jump with L in p2000)
+2026-11-27,D_801460EC,gZPressed,Z pressed this frame (latched by cont.c through D_80146064)
+2026-11-27,D_801460D0,gZHeldFrames,frames Z (0x2000) has been held
+2026-11-27,D_801460F0,gBHeldFrames,frames B (0x4000) has been held
+2026-11-27,D_800BD9C8,gZPressFrame,gFrameCount of the last Z press (u16)
+2026-11-27,D_800BDAC4,gZPrevPressFrame,gFrameCount of the Z press before (u16): double tap
+2026-11-27,D_800B6AD0,sMagicWindup,Hercules_Spells: wind-up frames before the magic item's effect
+2026-11-27,D_800B6AD4,sMagicStarted,Hercules_Spells: effect function already called
+2026-11-27,D_800B6AD8,sMagicDamage,Hercules_Spells: damage of the magic item
+2026-11-27,D_800B6ADC,sMagicEffect,Hercules_Spells: effect function called after the wind-up
+2026-11-27,D_800B6AE0,sMagicDuration,Hercules_Spells: frames the magic lasts (unk_8C)
+2026-11-27,D_800B6AE4,sMagicRange,Hercules_Spells: range around the player
+2026-11-27,func_8000989C,DinarEffect_Update,per-frame function of gDinarEffect (coins drop with sound unk_80)
+2026-11-27,func_8000992C,DinarEffect_Create,creates gDinarEffect (dinar images gIconTable[23..26])
+2026-11-27,func_8000BD38,TargetMarker_Create,"creates gTargetMarker (type 0x44, TargetMarker_Update)"
+2026-11-27,func_8000BDE8,CandidateMarker_Create,"creates gCandidateMarker (type 0x43, TargetMarker_Update)"
+2026-11-27,func_8000BBC0,TrailEffect_Destroy,destroy function set by TrailEffect_Create: frees its two buffers
+2026-11-27,func_8000C764,Player_DropLockOn,"clears the player's target unk_54 and gTargetMarker's, plays the type's unlock animation"
+2026-11-27,func_8000CAC8,Hud_LoadPictures,loads the HUD pictures into gIconTable (tag 3); called again after game over/pause
+2026-11-27,func_8000CBF8,Breakables_LoadModels,loads model slots 0x40-0x4A and skas 3-6 and creates the hidden actors gItemModelActors (breakable kinds and their break pieces)
+2026-11-27,func_8000D550,Obj_FadeOutUpdate,"set by func_8000D5E0: waits, lowers alpha unk_18, destroys at 0"
+2026-11-27,func_8000D5E0,Obj_StartFadeOut,makes an object fade out after `delay` by `step` per frame
+2026-11-27,func_8000D5F8,PickupItem_Update,item model shown in front of the camera on pickup
+2026-11-27,func_8000DB3C,PickupItem_Destroy,destroy function of the pickup item (frees sPickupItem)
+2026-11-27,func_8000DB80,PickupItem_Create,"creates the pickup item (type 8), called by Item_ShowPickup"
+2026-11-27,func_8000F0D8,Area_Leave,"frees the current area's resources (Area_Enter, before loading the next)"
+2026-11-27,func_8000F264,Area_ResetState,resets the per-area globals before Mojo_LoadLevel
+2026-11-27,func_8000C058,LevelBounds_Reset,"empties gLevelBoundsMin/Max (mojo, before loading)"
+2026-11-27,func_8000C0A0,LevelBounds_AddModel,grows gLevelBoundsMin/Max by a model slot's box at a position
+2026-11-27,func_8000F6D0,MnemTarget_FallenUpdate,update of a fallen MnemTarget (hidden near the player)
+2026-11-27,func_8000A724,Hud_DrawLiftGauge,"vertical gauge of gLiftGauge / 100000, drawn while the player lifts an object (unk_3C -99)"
+2026-11-27,func_8000FF98,Obj_SubtractHealth,"unk_B4 -= damage, not below 0"
+2026-11-27,func_80071684,Hercules_LockedUpdate,per-frame function Player_TakeControl sets for types 1/2
+2026-11-27,func_8006A520,Iolaus_LockedUpdate,per-frame function Player_TakeControl sets for types 3/4
+2026-11-27,func_8006C794,Hercules_EndLift,ends the lift animations 0x154/0x155 at the current frame
+2026-11-27,func_800778E0,Pause_FreeStats,frees the Vital Statistics screen resources
+2026-11-27,func_800784AC,Pause_FreeMap,frees the map screen resources
+2026-11-27,func_8007888C,Pause_FreeInventory,frees the inventory screen resources
+2026-11-27,func_80038A48,Seapath_InitScripts,"Level_InitScripts case 0xB ""seapath"" (empty)"
+2026-11-27,func_80038A50,Porticus_InitScripts,"Level_InitScripts case 0xC ""porticus"" (empty)"
+2026-11-27,func_80038A58,Forge_InitScripts,"Level_InitScripts case 0x15 ""forge"" (empty)"
+2026-11-27,func_8003A34C,ForestGate_Update,forest gate set up by Forest_InitScripts (opens on DIALOG_VARS[unk_3C])
+2026-11-27,D_800C817C,gLiftGauge,"Hercules lifting: A mashed fills it up to 100000 (func_8000BF78), drawn by func_8000A724"
+2026-11-27,func_8000BF78,LiftGauge_Step,"steps gLiftGauge: refills on A, drains otherwise (only caller: Hercules lifting)"
+2026-11-27,gItemModelActors,gBreakableActors,"not item models: [kind] drawn for type 0x20 breakables (func_8003EF08), [8 + kind]/[7] their break pieces (Throwable_Fly)"
+2026-11-27,func_80053B60,Quadruped_Create,"tu_54760 creator; 25-node four-legged rig (Box01 Fr/Bk Hip/Thigh/Ankle/Hoof, Tail1-3); species not named anywhere"
+2026-11-27,func_80053CEC,Quadruped_Defeated,as Minotaur_Defeated
+2026-11-27,func_80053F14,Quadruped_Wander,as Minotaur_Wander
+2026-11-27,func_800544E0,Quadruped_Fight,run or leap at the player
+2026-11-27,func_800547BC,Quadruped_PlayHitSounds,as Minotaur_PlayHitSounds
+2026-11-27,func_80054890,Quadruped_Hurt,as Minotaur_Hurt
+2026-11-27,func_80054B8C,Quadruped_TurnToPlayer,as Minotaur_TurnToPlayer
+2026-11-27,func_80054D70,Quadruped_Update,main state (unk_170)
+2026-11-27,func_80055308,Quadruped_Contact,"contact handler, signature of Thief_Contact"
+2026-11-27,func_80055848,Quadruped_Footsteps,as Minotaur_Footsteps
+2026-11-27,src/game/tu_56610,src/game/satyr,"tentative: archer model 1882 textures sy* (horn, hoof, tail, fur, bow, quiver); Serena borrows only sybow/syface (her own are hn*); also holds the shared arrow object"
+2026-11-27,src/game/tu_7A8B0,src/game/effects,"tentative: visual effects only (pgen/ptmgr particle generator, amb ambient particles, weather, potion spell effects, water ripples, sparks)"
+2026-11-27,src/game/tu_0A450,src/game/game,tentative: Game_Start / Game_LoadSharedResources / Area_Enter / HUD / player switching; the game-session layer between main and the actors
+2026-11-27,src/game/tu_304C0,src/game/actor,"tentative: shared actor toolkit (distances, view cones, damage, carrying/throwing, spawners, pickups, sectors) used by every actor TU"
+2026-11-27,src/game/tu_26510,src/game/motion,"tentative: object motion (velocity/accel by frame time), angle easing/wrapping, world-to-screen"
+2026-11-27,src/game/tu_63160,src/game/pushblock,"tentative: one function, PushBlock_Update (type 0x23 CRATE/OLBLOCK/OLSTATUE)"
+2026-11-27,src/game/tu_27150,src/game/lights,"tentative: one function, Lights_Set (scene lights for Gfx_BeginFrame)"
+2026-11-27,src/game/tu_13540,src/game/objdraw,"tentative: object draw callbacks (Obj_DrawModel...), immediate-mode draw helpers with ""<Name>() no more vtxs"" strings, camera view rotation"
+2026-11-27,src/game/tu_23C40,src/game/texstate,"tentative: the whole TU is TexState_Reset/TexState_Set, the RDP texture state cache"
+2026-11-27,src/game/tu_25AE0,src/game/spritetex,"tentative: one function, LoadSpriteTex32 (32x32 sprite texture loads for Draw3DSprite)"
+2026-11-27,src/game/tu_7A5D0,src/game/gfxtask,"tentative: scheduler client that builds and sends the graphics OSTask (Gfx_InitClient, Gfx_WaitFrame, Gfx_SendTask)"
+2026-11-27,src/game/tu_1C7E0,src/game/mathutil,"tentative: random numbers, float/integer arctangents, 1.15 fixed-point rotation matrices; float side is vecmath"
+2026-11-27,src/game/tu_66480,src/game/trigger,Trigger_Add/Trigger_Update and the gTriggers table (tentative)
+2026-11-27,src/game/tu_11E80,src/game/dlconv,tentative: five unused converters from 16-bit command streams to F3DEX2 display lists
+2026-11-27,src/game/tu_272F0,src/game/setup,"tentative: frame-start fog, resets of level state, creators of the fixed objects (camera, save menu, model objects)"
+2026-11-27,src/game/tu_54760,src/game/quadruped,"tentative: four-legged enemy, 25-node rig with Fr/Bk hip, thigh, ankle, hoof and tail nodes; species not named in the ROM"

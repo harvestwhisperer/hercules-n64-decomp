@@ -81,14 +81,14 @@ it to `scGetAudioTaskQ`), `tu_7A5D0/Gfx_InitClient` (adds a client, stores `scGe
   unreferenced).
 - **sched `.bss` boundary looks wrong.** The labels are the *tops* of three 0x2000 stacks
   (`osCreateThread` gets the stack end): graphics stack 0x801525B0-0x801545B0 (label
-  `D_801545B0`), audio 0x801545B0-0x801565B0 (`D_801565B0`), event 0x801565B0-0x801585B0
+  `sScAudioStack`), audio 0x801545B0-0x801565B0 (`sScEventStack`), event 0x801565B0-0x801585B0
   (`gRdpFifoBuffer`). So sched's `.bss` most likely starts at 0x801525B0 (pause's last label is
-  `D_801525A4`, 4 bytes), i.e. the `pause` bss piece currently swallows the graphics stack, and
+  `gPauseHeapReserve`, 4 bytes), i.e. the `pause` bss piece currently swallows the graphics stack, and
   sched's piece ends at 0x801585B0 (correct). `gRdpFifoBuffer` itself correctly belongs to
   `tu_7A5D0` (RDP output buffer, 0x20000, `OSTask.output_buff`..`output_buff_size`), which
-  coincides with the event stack's top. Rows to consider: a `D_801525B0` bss row
-  (tu `src/game/sched`, size 0x2000, graphics stack); sizes 0x2000 for `D_801545B0`
-  (audio stack) and `D_801565B0` (event stack) — note each label then names the *next* stack.
+  coincides with the event stack's top. Rows to consider: a `sScGfxStack` bss row
+  (tu `src/game/sched`, size 0x2000, graphics stack); sizes 0x2000 for `sScAudioStack`
+  (audio stack) and `sScEventStack` (event stack) — note each label then names the *next* stack.
   The C uses the existing labels as stack tops, so it does not depend on this.
 
 ## Toolchain / matching notes
@@ -97,3 +97,8 @@ it to `scGetAudioTaskQ`), `tu_7A5D0/Gfx_InitClient` (adds a client, stores `scGe
   `prenmiMsg` store is written last among the field inits (it lands in the first `jal`'s delay
   slot); in the audio thread `msg` is declared before `task` (zero-init store order).
 - Thread entries are declared `void f(void *arg)` and cast to `Sched *` inside; no effect on code.
+
+## Identification pass (data)
+
+Stacks named by their `osCreateThread` use (tentative): `sScGfxStack` (`sScGfxStack`),
+`sScAudioStack` (`sScAudioStack`), `sScEventStack` (`sScEventStack`). `gSched` sized 0x680.

@@ -13,7 +13,7 @@ extern s32 gContStickY[4];       /* stick y ([0]: controller 0) */
 extern s32 gPakNoteErr[16];
 extern OSPfsState gPakNotes[16];
 
-extern s32 D_80103918[MAXCONTROLLERS]; /* per controller: rumble motor running */
+extern s32 gRumbleMotorOn[MAXCONTROLLERS]; /* per controller: rumble motor running */
 
 void SiLock_Init(void);
 void SiLock_Take(void);
@@ -32,7 +32,7 @@ s32 Rumble_IsPresent(s32 port);
 s32 Pak_PollPlugged(s32 port);
 s32 Rumble_Probe(s32 port);
 void Pak_ClearPlugged(s32 port);
-s32 func_8001DAA4(s32 port);
+s32 Rumble_MotorInit(s32 port);
 s32 Pak_Check(s32 port);
 s32 Pak_Repair(s32 port);
 void Pak_Lock(void);
@@ -45,13 +45,13 @@ s32 Pak_Scan(s32 init);
 char *Pak_EncodeName(char *src);
 char *Pak_DecodeName(u8 *src, s32 len);
 s32 Pak_GetFreeBytes(void);
-s32 func_8001E378(void);
+s32 Mempak_CheckPak(void);
 s32 Mempak_SaveCheckpoint(void);
-s32 func_8001E454(void);
-s32 func_8001E5C8(void);
-s32 func_8001E604(void);
-s32 func_8001E6A4(void);
-s32 func_8001E6B4(void);
+s32 Mempak_CheckSave(void);
+s32 Mempak_CheckRumble(void);
+s32 Mempak_Repair(void);
+s32 Mempak_ClearDamaged(void);
+s32 Mempak_ClearFlags(void);
 s32 Mempak_KillPak(s32 cmd);
 s32 Rumble_Reinit(s32 port);
 

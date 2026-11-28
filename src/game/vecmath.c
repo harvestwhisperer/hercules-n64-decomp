@@ -64,7 +64,7 @@ void Mtx3_Identity(f32 m[3][3]) {
 }
 
 /* Flushes tiny elements to zero; only the upper-left 2x2 (the loops stop at 2). */
-void func_80025F10(f32 m[3][3]) {
+void Mtx3_FlushTiny(f32 m[3][3]) {
     s32 i;
     s32 j;
 
@@ -93,8 +93,8 @@ void Mtx3_MulVec(f32 *out, f32 m[3][3], f32 *v) {
 
 /* out = a * b (flushes tiny elements of a and b first) */
 void Mtx3_Mul(f32 out[3][3], f32 a[3][3], f32 b[3][3]) {
-    func_80025F10(a);
-    func_80025F10(b);
+    Mtx3_FlushTiny(a);
+    Mtx3_FlushTiny(b);
     out[0][0] = a[0][0] * b[0][0] + a[0][1] * b[1][0] + a[0][2] * b[2][0];
     out[0][1] = a[0][0] * b[0][1] + a[0][1] * b[1][1] + a[0][2] * b[2][1];
     out[0][2] = a[0][0] * b[0][2] + a[0][1] * b[1][2] + a[0][2] * b[2][2];

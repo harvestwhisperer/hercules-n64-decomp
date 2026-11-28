@@ -1,6 +1,6 @@
 #include "common.h"
 #include "src/game/string.h"
-#include "src/game/tu_26510.h"
+#include "src/game/motion.h"
 
 extern char sDigitChars[]; /* "0123456789ABCDEF" */
 

@@ -9,13 +9,13 @@
 #include "src/game/rumble.h"
 #include "src/game/save.h"
 #include "src/game/string.h"
-#include "src/game/tu_0A450.h"
-#include "src/game/tu_13540.h"
+#include "src/game/game.h"
+#include "src/game/objdraw.h"
 #include "src/game/cont.h"
 #include "src/game/draw2d.h"
-#include "src/game/tu_26510.h"
-#include "src/game/tu_272F0.h"
-#include "src/game/tu_304C0.h"
+#include "src/game/motion.h"
+#include "src/game/setup.h"
+#include "src/game/actor.h"
 #include "src/game/model.h"
 
 /* Dialog variables: the words of gDialogVars. */
@@ -23,17 +23,25 @@
 #define DIALOG_VAR_COUNT 0x5C
 #define ITEM_COUNT 91
 
+/* gIconTable slots of the dialog images. */
+#define SLOT_HUD_ITEM 13    /* icon of the current item, 0 = load it again */
+#define SLOT_BOX_TLUT 31    /* dialog box TLUT */
+#define SLOT_BOX 34         /* dialog box image */
+#define SLOT_MORE 37        /* "more" marker */
+#define SLOT_END 38         /* "end" marker */
+#define SLOT_CHOICE 39      /* choice marker */
+
 extern s32 gDialogFileRsc;              /* resource of the loaded dialog file, -1 = none */
 extern DialogPrefix gDialogPrefixes[];   /* dialog name prefixes, ended by "POOPY" */
 extern s32 gDialogFaceIds[];        /* face image resource, by face */
 extern s32 gDialogFaceTlutIds[];    /* face TLUT resource, by face */
-extern char *D_800B5F98[];          /* %CURRNAME: player name at [language * 5 + player type (1-5)] */
+extern char *gPlayerNames[];          /* %CURRNAME: player name at [language * 5 + player type (1-5)] */
 extern s16 gDialogTypeChars;              /* characters shown of the line being typed out */
 extern s16 gDialogTypeLine;              /* line being typed out */
-extern Object *D_801500C0;          /* object being animated by the dialog */
+extern Object *gDialogAnimObj;          /* object being animated by the dialog */
 extern DialogFile *gDialogFile;      /* loaded dialog file */
 extern char gDialogText[0x100];      /* text with its %TOKENS% expanded */
-extern char D_80150240[0x100];
+extern char gDialogTextTmp[0x100];
 extern DialogLine gDialogLines[10];   /* laid-out text lines */
 extern Dialog *gDialogs;          /* dialogs of the loaded file */
 extern s32 gDialogFaceTlutRsc[29];          /* dialog face TLUT resources, -1 = not loaded */
@@ -41,23 +49,11 @@ extern char D_80004E2C[];           /* "" */
 
 extern Object *D_800BCA38[];
 extern s32 D_800BCC78;
-extern Object *D_800BCCA4;
-extern s32 D_800BCEBC;
-extern s32 D_800BCF04;              /* dialog box TLUT resource */
-extern s32 D_800BCF10;              /* dialog box image resource */
-extern s32 D_800BCF1C;              /* "more" marker resource */
-extern s32 D_800BCF20;              /* "end" marker resource */
-extern s32 D_800BCF24;              /* choice marker resource */
 extern s32 gDialogBoxShown;              /* a dialog box is shown */
 extern s32 D_800BDB20;
-extern Object *D_800BDD20;
-extern s32 D_800BDDC4;              /* dialog box loaded for this unk_4 + 28; -1 = none */
-extern s32 D_800BDE08;
+extern s32 gDialogBoxLoaded;              /* dialog box loaded for this unk_4 + 28; -1 = none */
 extern s32 gLanguage;              /* language */
-extern Object *gDialogObj;          /* dialog object (Dialog_CreateObject) */
-extern Object *D_80145F70[];
 #if defined(VERSION_PAL)
-extern s32 D_pal_800BE008;
 #endif
 
 /* Sets the item names from the string table of the current language. */
@@ -71,7 +67,7 @@ void Items_LoadNames(void) {
     names = rsc_get_data(Resource_Load(gLanguage + 1322));
 #endif
     for (i = 0; i < ITEM_COUNT; i++) {
-        gItemTable[i][0] = Strings_Get(names, i);
+        gItems[i].name = Strings_Get(names, i);
     }
 }
 
@@ -79,15 +75,15 @@ void Items_LoadNames(void) {
 Object *Dialog_CreateObject(void) {
     Object *obj = func_800267EC();
 
-    obj->update = Obj_NoOp;
-    obj->unk_170 = (void (*)(Object *))DisplayDialog;
+    obj->draw = Obj_NoOp;
+    obj->update = (void (*)(Object *))DisplayDialog;
     obj->priority = 13;
     obj->type = 10;
     obj->unk_30 = -1;
     obj->unk_2C = 0;
     obj->unk_34 = 0;
     obj->unk_38 = 0;
-    obj->unk_20 = 18;
+    obj->timer = 18;
     return obj;
 }
 
@@ -127,13 +123,13 @@ s32 Dialog_LoadByName(char *name) {
     tag = GetAllocTag();
     SetAllocTag(12);
 #if defined(VERSION_PAL)
-    D_800BCF1C = Resource_Load(0x7A8);
-    D_800BCF20 = Resource_Load(0x7A6);
-    D_800BCF24 = Resource_Load(0x7A5);
+    gIconTable[SLOT_MORE] = Resource_Load(0x7A8);
+    gIconTable[SLOT_END] = Resource_Load(0x7A6);
+    gIconTable[SLOT_CHOICE] = Resource_Load(0x7A5);
 #else
-    D_800BCF1C = Resource_Load(0x7C8);
-    D_800BCF20 = Resource_Load(0x7C6);
-    D_800BCF24 = Resource_Load(0x7C5);
+    gIconTable[SLOT_MORE] = Resource_Load(0x7C8);
+    gIconTable[SLOT_END] = Resource_Load(0x7C6);
+    gIconTable[SLOT_CHOICE] = Resource_Load(0x7C5);
 #endif
     SetAllocTag(tag);
     i = 0;
@@ -153,7 +149,7 @@ s32 Dialog_LoadByName(char *name) {
     Dialog_Relocate(gDialogFile);
     dialogs = gDialogFile->dialogs;
     gDialogObj->unk_30 = -1;
-    D_800BCCD0 = 1;
+    gDialogActive = 1;
 #if defined(VERSION_PAL)
     D_pal_800BE008 = 1;
 #endif
@@ -193,10 +189,10 @@ s32 DisplayDialog(Object *obj) {
         case 0:
             break;
         case 1:
-            obj->update = Dialog_Update;
+            obj->draw = Dialog_Update;
             break;
         case 2:
-            obj->update = Obj_NoOp;
+            obj->draw = Obj_NoOp;
             Resource_Free(gDialogFileRsc);
             gDialogFileRsc = -1;
             for (i = 0; i < 29; i++) {
@@ -207,15 +203,15 @@ s32 DisplayDialog(Object *obj) {
                 gDialogFaceRsc[i] = -1;
                 gDialogFaceTlutRsc[i] = -1;
             }
-            D_800BCCD0 = 0;
+            gDialogActive = 0;
             Resource_FreeTag(11);
             Resource_FreeTag(12);
-            D_800BDDC4 = -1;
+            gDialogBoxLoaded = -1;
             gDialogBoxShown = 0;
 #if defined(VERSION_PAL)
             D_pal_800BE008 = 0;
 #endif
-            obj->unk_7C = D_800BDE08;
+            obj->unk_7C = gFrameCount;
             func_8003D4CC();
             state = 0;
             break;
@@ -232,27 +228,27 @@ s32 DisplayDialog(Object *obj) {
 void Dialog_End(void) {
     s32 changed = FALSE;
 
-    if (D_800BCCB8 != gDialogVars.unk_68) {
+    if (gPlayerType != gDialogVars.playerType) {
         changed = TRUE;
-        D_800BDDC8 = 1;
-        Player_Switch(D_800BCA38[D_800BCCB8], D_801500C0, gDialogVars.unk_68, 1);
-        gDialogVars.unk_68 = D_800BCCB8;
+        gPlayerSwitchState = 1;
+        Player_Switch(D_800BCA38[gPlayerType], gDialogAnimObj, gDialogVars.playerType, 1);
+        gDialogVars.playerType = gPlayerType;
     }
     if (gDialogObj->unk_34 != 0) {
         gCamera->unk_2C = gDialogObj->unk_34;
     }
-    if (gDialogVars.unk_B4 == 0 && !changed) {
-        Player_GiveControl(D_800BD2D0);
+    if (gDialogVars.storyCommand == 0 && !changed) {
+        Player_GiveControl(gPlayer);
     }
     if (gCamera->unk_28 == 13) {
         D_800BDB20 = 1;
     } else {
-        D_800BD2D0->unk_18 = 0xFF;
+        gPlayer->alpha = 0xFF;
     }
-    if (D_800BCCA4 != NULL) {
-        D_800BDD20 = D_800BD2D0;
-        gCamera->unk_2C = (s32)D_800BD2D0;
-        gCamera->unk_80 = (s32)D_800BCCA4;
+    if (gSectorCamera != NULL) {
+        gSectorCameraTarget = gPlayer;
+        gCamera->unk_2C = (s32)gPlayer;
+        gCamera->unk_80 = (s32)gSectorCamera;
         Camera_SetMode(gCamera, 10, 0);
     } else if (gDialogObj->unk_38 != 0) {
         Camera_SetMode(gCamera, gDialogObj->unk_38, 1);
@@ -325,20 +321,20 @@ void Dialog_Update(Object *obj) {
             if (IN_RANGE(op->idx, 0, ITEM_COUNT)) {
                 if (op->mul != 99) {
                     if (op->idx == 2) {
-                        D_800BD2D0->unk_B4 += op->add;
+                        gPlayer->health += op->add;
                     } else {
-                        old = gItems[op->idx][0];
-                        if (gItems[op->idx][2] != 0) {
-                            gItems[op->idx][0] = old * op->mul + op->add;
+                        old = gItems[op->idx].count;
+                        if (gItems[op->idx].changeable != 0) {
+                            gItems[op->idx].count = old * op->mul + op->add;
                         }
                         op->mul = 99;
-                        if (old < gItems[op->idx][0] && gItems[op->idx][1] != 0) {
-                            Item_ShowPickup();
+                        if (old < gItems[op->idx].count && gItems[op->idx].showPickup != 0) {
+                            Item_ShowPickup(op->idx);
                         }
-                        if (gItems[op->idx][0] < old && gItems[op->idx][0] == -1 &&
-                            gDialogVars.unk_C8 == op->idx) {
-                            D_800BCEBC = 0;
-                            gDialogVars.unk_C8 = 0;
+                        if (gItems[op->idx].count < old && gItems[op->idx].count == -1 &&
+                            gDialogVars.currentItem == op->idx) {
+                            gIconTable[SLOT_HUD_ITEM] = 0;
+                            gDialogVars.currentItem = 0;
                         }
                     }
                 }
@@ -348,28 +344,28 @@ void Dialog_Update(Object *obj) {
         }
     }
     if (dlg->numPages > 0 || dlg->numChoices > 0 || gDialogBoxShown != 0) {
-        if (D_800BDDC4 != dlg->unk_4 + 28) {
-            D_800BDDC4 = dlg->unk_4 + 28;
+        if (gDialogBoxLoaded != dlg->unk_4 + 28) {
+            gDialogBoxLoaded = dlg->unk_4 + 28;
             Resource_FreeTag(11);
             tag = GetAllocTag();
             SetAllocTag(11);
 #if defined(VERSION_PAL)
-            D_800BCF04 = Resource_Load(0x7AA);
-            D_800BCF10 = Resource_Load(0x7A9);
+            gIconTable[SLOT_BOX_TLUT] = Resource_Load(0x7AA);
+            gIconTable[SLOT_BOX] = Resource_Load(0x7A9);
 #else
-            D_800BCF04 = Resource_Load(0x7CA);
-            D_800BCF10 = Resource_Load(0x7C9);
+            gIconTable[SLOT_BOX_TLUT] = Resource_Load(0x7CA);
+            gIconTable[SLOT_BOX] = Resource_Load(0x7C9);
 #endif
-            Tlut_ClearAlphaAt(rsc_get_data(D_800BCF04), 0xFF);
+            Tlut_ClearAlphaAt(rsc_get_data(gIconTable[SLOT_BOX_TLUT]), 0xFF);
             SetAllocTag(tag);
         }
         color[3] = 0x80;
         color[0] = color[1] = color[2] = 0;
         DrawScreenGourQuad(45, 138, 276, 214, color, color, color, color, 2);
-        DrawImageCI8Plain(rsc_get_data(D_800BCF10), rsc_get_data(D_800BCF04), 40, 135, 0, 0, 0, 256, 83);
+        DrawImageCI8Plain(rsc_get_data(gIconTable[SLOT_BOX]), rsc_get_data(gIconTable[SLOT_BOX_TLUT]), 40, 135, 0, 0, 0, 256, 83);
         if (IN_RANGE(dlg->face, 0, 29)) {
             if (dlg->face == 28) {
-                switch (D_800BD2D0->unk_10) {
+                switch (gPlayer->vid) {
                     case 1:
                     case 2:
                         dlg->face = 0;
@@ -382,7 +378,7 @@ void Dialog_Update(Object *obj) {
                         dlg->face = 15;
                         break;
                     default:
-                        fatal_error("Uknown player->vid for face:(%d)\n", D_800BD2D0->unk_10);
+                        fatal_error("Uknown player->vid for face:(%d)\n", gPlayer->vid);
                         break;
                 }
             }
@@ -411,16 +407,16 @@ void Dialog_Update(Object *obj) {
             }
             gDialogObj->unk_38 = 2;
             gDialogObj->unk_34 = gCamera->unk_2C;
-            target = D_80145F70[cams[i].obj];
+            target = gDialogCamTargets[cams[i].obj];
             if (target->type != 0x33) {
-                Obj_TurnToward(target, D_800BD2D0, 1);
+                Obj_TurnToward(target, gPlayer, 1);
             }
             gCamera->unk_80 = 0;
             if (IN_RANGE(cams[i].obj2, 0, 19)) {
-                gCamera->unk_80 = (s32)D_80145F70[cams[i].obj2];
+                gCamera->unk_80 = (s32)gDialogCamTargets[cams[i].obj2];
             }
             if (cams->mode == 13) {
-                D_800BD2D0->unk_18 = 0;
+                gPlayer->alpha = 0;
             }
             if (cams->mode == 10) {
                 gCamera->unk_34 = 0x226;
@@ -440,7 +436,7 @@ void Dialog_Update(Object *obj) {
         obj->unk_30 = cur;
         return;
     }
-    Player_TakeControl(D_800BD2D0);
+    Player_TakeControl(gPlayer);
     if (dlg->sfx > 0) {
         Audio_PlaySfxAt(dlg->sfx, dlg->sfxBank, 0, NULL, 0);
         dlg->sfx = -dlg->sfx;
@@ -449,17 +445,17 @@ void Dialog_Update(Object *obj) {
         anim = dlg->anims;
         for (i = 0; i < dlg->numAnims; i++) {
             if (anim[i].speed >= 0) {
-                D_801500C0 = D_800BCA38[anim[i].obj];
-                ModelActor_SetAnim(D_801500C0, anim[i].anim, anim[i].speed);
-                D_801500C0->unk_A0 = 1;
+                gDialogAnimObj = D_800BCA38[anim[i].obj];
+                ModelActor_SetAnim(gDialogAnimObj, anim[i].anim, anim[i].speed);
+                gDialogAnimObj->dialogAnim = 1;
                 if (anim[i].loops == 99) {
-                    ModelActor_AnimLoop(D_801500C0);
-                } else if (ModelActor_AnimOnce(D_801500C0) == 1) {
+                    ModelActor_AnimLoop(gDialogAnimObj);
+                } else if (ModelActor_AnimOnce(gDialogAnimObj) == 1) {
                     if (--anim[i].count <= 0) {
-                        D_801500C0->unk_A0 = 0;
+                        gDialogAnimObj->dialogAnim = 0;
                         anim[i].speed = -anim[i].speed;
                     } else {
-                        ModelActor_RestartAnim(D_801500C0, anim[i].anim, anim[i].speed);
+                        ModelActor_RestartAnim(gDialogAnimObj, anim[i].anim, anim[i].speed);
                     }
                 }
             }
@@ -468,9 +464,9 @@ void Dialog_Update(Object *obj) {
     if (dlg->numPages > 0 && dlg->page < dlg->numPages) {
         gDialogBoxShown = 1;
         if (dlg->page == dlg->numPages - 1 && dlg->numChoices <= 0 && dlg->next == -1) {
-            DrawImagePlain(rsc_get_data(D_800BCF20), 153, 208, 0, 0, 0, 0);
+            DrawImagePlain(rsc_get_data(gIconTable[SLOT_END]), 153, 208, 0, 0, 0, 0);
         } else {
-            DrawImagePlain(rsc_get_data(D_800BCF1C), 153, 208, 0, 0, 0, 0);
+            DrawImagePlain(rsc_get_data(gIconTable[SLOT_MORE]), 153, 208, 0, 0, 0, 0);
         }
         numLines = Dialog_LayoutText(dlg->pages[dlg->page], textX, 2, gDialogLines, 10);
         buttons = gContPressed;
@@ -537,20 +533,20 @@ void Dialog_Update(Object *obj) {
                         if (IN_RANGE(op->idx, 0, ITEM_COUNT)) {
                             if (op->mul != 99) {
                                 if (op->idx == 2) {
-                                    D_800BD2D0->unk_B4 += op->add;
+                                    gPlayer->health += op->add;
                                 } else {
-                                    old = gItems[op->idx][0];
-                                    if (gItems[op->idx][2] != 0) {
-                                        gItems[op->idx][0] = old * op->mul + op->add;
+                                    old = gItems[op->idx].count;
+                                    if (gItems[op->idx].changeable != 0) {
+                                        gItems[op->idx].count = old * op->mul + op->add;
                                     }
                                     op->mul = 99;
-                                    if (old < gItems[op->idx][0] && gItems[op->idx][1] != 0) {
-                                        Item_ShowPickup();
+                                    if (old < gItems[op->idx].count && gItems[op->idx].showPickup != 0) {
+                                        Item_ShowPickup(op->idx);
                                     }
-                                    if (gItems[op->idx][0] < old && gItems[op->idx][0] == -1 &&
-                                        gDialogVars.unk_C8 == op->idx) {
-                                        D_800BCEBC = 0;
-                                        gDialogVars.unk_C8 = 0;
+                                    if (gItems[op->idx].count < old && gItems[op->idx].count == -1 &&
+                                        gDialogVars.currentItem == op->idx) {
+                                        gIconTable[SLOT_HUD_ITEM] = 0;
+                                        gDialogVars.currentItem = 0;
                                     }
                                 }
                             }
@@ -563,19 +559,19 @@ void Dialog_Update(Object *obj) {
         }
     } else if (dlg->numChoices > 0) {
         gDialogBoxShown = 1;
-        DrawImagePlain(rsc_get_data(D_800BCF24), 153, 208, 0, 0, 0, 0);
+        DrawImagePlain(rsc_get_data(gIconTable[SLOT_CHOICE]), 153, 208, 0, 0, 0, 0);
         if (Obj_TickTimer(obj)) {
-            obj->unk_20 = 0;
+            obj->timer = 0;
             if (gContStickY[0] >= 31 || (gContPressed[0] & 0x800)) {
                 if (--dlg->choice < 0) {
                     dlg->choice = 0;
                 }
-                obj->unk_20 = 18;
+                obj->timer = 18;
             } else if (gContStickY[0] < -30 || (gContPressed[0] & 0x400)) {
                 if (++dlg->choice >= dlg->numChoices) {
                     dlg->choice = dlg->numChoices - 1;
                 }
-                obj->unk_20 = 18;
+                obj->timer = 18;
             }
         }
         numLines = Dialog_LayoutText(dlg->question, textX, 2, gDialogLines, 10);
@@ -647,19 +643,19 @@ void Dialog_Update(Object *obj) {
                 op = &choice->itemOps[i];
                 if (IN_RANGE(op->idx, 0, ITEM_COUNT)) {
                     if (op->idx == 2) {
-                        D_800BD2D0->unk_B4 += op->add;
+                        gPlayer->health += op->add;
                     } else {
-                        old = gItems[op->idx][0];
-                        if (gItems[op->idx][2] != 0) {
-                            gItems[op->idx][0] = old * op->mul + op->add;
+                        old = gItems[op->idx].count;
+                        if (gItems[op->idx].changeable != 0) {
+                            gItems[op->idx].count = old * op->mul + op->add;
                         }
-                        if (old < gItems[op->idx][0] && gItems[op->idx][1] != 0) {
-                            Item_ShowPickup();
+                        if (old < gItems[op->idx].count && gItems[op->idx].showPickup != 0) {
+                            Item_ShowPickup(op->idx);
                         }
-                        if (gItems[op->idx][0] < old && gItems[op->idx][0] == -1 &&
-                            gDialogVars.unk_C8 == op->idx) {
-                            D_800BCEBC = 0;
-                            gDialogVars.unk_C8 = 0;
+                        if (gItems[op->idx].count < old && gItems[op->idx].count == -1 &&
+                            gDialogVars.currentItem == op->idx) {
+                            gIconTable[SLOT_HUD_ITEM] = 0;
+                            gDialogVars.currentItem = 0;
                         }
                     }
                 } else {
@@ -714,7 +710,7 @@ s32 Dialog_LayoutText(char *str, s32 x, s32 align, DialogLine *lines, s32 maxLin
     char token[16];
     char *tok = token;
     char *out = gDialogText;
-    char *tmp = D_80150240;
+    char *tmp = gDialogTextTmp;
     s32 numLines = 0;
     s32 expanded = FALSE;
     char *src = str;
@@ -737,9 +733,9 @@ s32 Dialog_LayoutText(char *str, s32 x, s32 align, DialogLine *lines, s32 maxLin
         end = strchr(pct + 1, '%');
         memcpy(tok, pct, end - pct);
         if (strcmp(tok, "%CURRINV") == 0) {
-            strcat(out, gItemTable[gDialogVars.unk_C8][0]);
+            strcat(out, gItems[gDialogVars.currentItem].name);
         } else if (strcmp(tok, "%CURRNAME") == 0) {
-            strcat(out, D_800B5F98[gLanguage * 5 + D_800BD2D0->unk_10]);
+            strcat(out, gPlayerNames[gLanguage * 5 + gPlayer->vid]);
         } else {
             fatal_error("Bad token:(%s)\n", tok);
         }
@@ -834,7 +830,7 @@ s32 Dialog_EvalIf(DialogCond *cond) {
         if (!IN_RANGE(cond->idx, 0, ITEM_COUNT)) {
             fatal_error("dialogif inventory out of range:%d\n", cond->idx);
         }
-        left = gItems[cond->idx][0];
+        left = gItems[cond->idx].count;
     } else {
         fatal_error("Unknown dialogif itemtype:%d\n", cond->kind);
     }
@@ -923,7 +919,7 @@ void Dialog_Rearm(Dialog *dlg) {
     if (dlg->numAnims > 0) {
         anims = dlg->anims;
         for (i = 0; i < dlg->numAnims; i++) {
-            D_800BCA38[anims[i].obj]->unk_A0 = 0;
+            D_800BCA38[anims[i].obj]->dialogAnim = 0;
             anims[i].speed = ABS(anims[i].speed);
             anims[i].count = anims[i].loops;
         }
@@ -1012,19 +1008,19 @@ void Items_Reset(void) {
     s32 i;
 
     for (i = 0; i < ITEM_COUNT; i++) {
-        gItems[i][0] = 0;
+        gItems[i].count = 0;
     }
-    gItems[0][0] = 1;
-    gItems[1][0] = 100;
+    gItems[0].count = 1;
+    gItems[1].count = 100;
 }
 
 /* Whether a dialog may start: none is loaded, and a second has passed since the last one closed. */
 #if defined(VERSION_PAL)
 s32 Dialog_CanStart(s32 delay) {
-    s32 waited = 60 / D_800A9554 < D_800BDE08 - gDialogObj->unk_7C - delay;
+    s32 waited = 60 / gDeltaFrames < gFrameCount - gDialogObj->unk_7C - delay;
 #else
 s32 Dialog_CanStart(void) {
-    s32 waited = 60 / D_800A9554 < D_800BDE08 - gDialogObj->unk_7C;
+    s32 waited = 60 / gDeltaFrames < gFrameCount - gDialogObj->unk_7C;
 #endif
     s32 none = gDialogFileRsc >> 31; /* -1 when no dialog file is loaded */
 

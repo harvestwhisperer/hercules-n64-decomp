@@ -4,7 +4,7 @@
 #include "src/game/geometry.h"
 #include "src/game/heap.h"
 #include "src/game/string.h"
-#include "src/game/tu_0A450.h"
+#include "src/game/game.h"
 #include "src/game/main.h"
 #include "src/game/rsc.h"
 #include "src/game/model.h"
@@ -18,18 +18,11 @@
 extern s32 gSkaSlots[][4];     /* animation slots: [0] ska resource ID, [3] Resource_LoadSka arg2 */
 extern s32 D_800ADEB8[][2];     /* [0] resource ID, [1] flags (low 3 bits read) */
 
-extern s32 D_800F2F10[MODEL_SLOT_COUNT][3];
-extern s32 D_800F4BE8[MODEL_SLOT_COUNT][3];
-extern u8 *D_800F8240[MODEL_SLOT_COUNT];   /* model buffer after the display list, 4 bytes per D_800F78A0 */
-extern u8 *D_800F6F00[MODEL_SLOT_COUNT];   /* model buffer after D_800F8240, 8 bytes per D_800F78A0 */
 extern s32 *gTexBank;                    /* current level texture bank */
-extern s32 D_800F78A0[MODEL_SLOT_COUNT];
 extern Gfx *gModelSlotDL[MODEL_SLOT_COUNT];  /* model display list (after the model file) */
 extern s32 gTexBankBytes[4];                  /* bytes of texture banks loaded */
 extern s32 gModelBytes[4];                  /* bytes of model slot buffers kept */
-extern s32 D_800F95B0[MODEL_SLOT_COUNT];
-extern s32 gModelSlotRsc[MODEL_SLOT_COUNT];   /* resource ID loaded in each model slot */
-extern Unk_800FA8F0 gResources[RSC_SLOT_COUNT]; /* loaded resources, by resource ID */
+extern ResourceSlot gResources[RSC_SLOT_COUNT]; /* loaded resources, by resource ID */
 
 /* Clears the model slot tables. */
 void ModelSlots_Clear(void) {
@@ -39,7 +32,7 @@ void ModelSlots_Clear(void) {
 
 /* Loads model resource `id` into model slot `slot`. */
 s32 Resource_LoadModel(s32 slot, s32 id) {
-    func_8001B828(slot, id, 0, 0, 1);
+    ModelSlot_Load(slot, id, 0, 0, 1);
     return TRUE;
 }
 
@@ -170,7 +163,7 @@ void func_8001B010(void) {
 
 /* Loads model resource `id` into model slot `slot`, converted with Model_Convert. */
 void func_8001B018(s32 slot, s32 id, s32 arg2, s32 arg3) {
-    func_8001B828(slot, id, arg2, arg3, 0);
+    ModelSlot_Load(slot, id, arg2, arg3, 0);
 }
 
 void *func_8001B038(s32 i) {
@@ -179,33 +172,31 @@ void *func_8001B038(s32 i) {
 
 /* Copies model slot `from` into model slot `slot`. */
 #define MODEL_SLOT_COPY(slot, from)                         \
-    D_800F95B0[slot] = D_800F95B0[from];                    \
-    D_800F4BE8[slot][0] = D_800F4BE8[from][0];              \
-    D_800F4BE8[slot][1] = D_800F4BE8[from][1];              \
-    D_800F4BE8[slot][2] = D_800F4BE8[from][2];              \
-    D_800F2F10[slot][0] = D_800F2F10[from][0];              \
-    D_800F2F10[slot][1] = D_800F2F10[from][1];              \
-    D_800F2F10[slot][2] = D_800F2F10[from][2];              \
-    D_800F8240[slot] = D_800F8240[from];                    \
-    D_800F6F00[slot] = D_800F6F00[from];                    \
-    D_800F78A0[slot] = D_800F78A0[from]
+    gModelSlotVtx[slot] = gModelSlotVtx[from];                    \
+    gModelSlotBoundsMin[slot][0] = gModelSlotBoundsMin[from][0];              \
+    gModelSlotBoundsMin[slot][1] = gModelSlotBoundsMin[from][1];              \
+    gModelSlotBoundsMin[slot][2] = gModelSlotBoundsMin[from][2];              \
+    gModelSlotBoundsMax[slot][0] = gModelSlotBoundsMax[from][0];              \
+    gModelSlotBoundsMax[slot][1] = gModelSlotBoundsMax[from][1];              \
+    gModelSlotBoundsMax[slot][2] = gModelSlotBoundsMax[from][2];              \
+    gModelSlotTriBounds[slot] = gModelSlotTriBounds[from];                    \
+    gModelSlotTris[slot] = gModelSlotTris[from];                    \
+    gModelSlotTriCount[slot] = gModelSlotTriCount[from]
 
-#ifdef NON_MATCHING
 /*
  * Loads model resource `id` into model slot `slot` and converts it to a display list
  * (Model_ConvertMode2 if `mode` is 2, else Model_Convert). If `id` is already loaded the slot shares
- * the slot that holds it. With `withBuffers`, reserves the D_800F8240/D_800F6F00 buffers and
+ * the slot that holds it. With `withBuffers`, reserves the gModelSlotTriBounds/gModelSlotTris buffers and
  * fills them (Geom_BuildModelTris). The display list is then moved down over the command stream and
  * the heap block shrunk to fit. Returns `slot`.
- * Differs only in the register of the display list pointer stored after the model.
  */
-s32 func_8001B068(s32 slot, s32 id, s32 arg2, s32 arg3, s32 mode, s32 withBuffers) {
+s32 ModelSlot_LoadWithGeom(s32 slot, s32 id, s32 arg2, s32 arg3, s32 mode, s32 withBuffers) {
     u8 unused[0x20];
     s32 from;
     s32 i;
     s32 size;
     s32 extra;
-    Unk_8001B5A4 *model;
+    ModelHeader *model;
     u8 *end;
     u8 *cmds;
     s32 gap;
@@ -220,7 +211,7 @@ s32 func_8001B068(s32 slot, s32 id, s32 arg2, s32 arg3, s32 mode, s32 withBuffer
             }
         }
         if (from == -1) {
-            fatal_error(D_800012C0, id);
+            fatal_error((char *)D_800012C0, id);
         }
         MODEL_SLOT_COPY(slot, from);
         gModelSlotRsc[slot] = id;
@@ -253,23 +244,23 @@ s32 func_8001B068(s32 slot, s32 id, s32 arg2, s32 arg3, s32 mode, s32 withBuffer
     gap = (u8 *)gModelSlotDL[slot] - cmds;
     if (withBuffers) {
         end = (u8 *)ROUND_UP((s32)end, 4);
-        D_800F8240[slot] = end;
-        end += D_800F78A0[slot] * 4;
-        D_800F6F00[slot] = end;
-        end += D_800F78A0[slot] * 8;
-        Geom_BuildModelTris(model, D_800F8240[slot], D_800F6F00[slot]);
+        gModelSlotTriBounds[slot] = (void *)end;
+        end += gModelSlotTriCount[slot] * 4;
+        gModelSlotTris[slot] = (void *)end;
+        end += gModelSlotTriCount[slot] * 8;
+        Geom_BuildModelTris(model, (u8 *)gModelSlotTriBounds[slot], (u8 *)gModelSlotTris[slot]);
     } else {
-        D_800F8240[slot] = NULL;
-        D_800F6F00[slot] = NULL;
+        gModelSlotTriBounds[slot] = NULL;
+        gModelSlotTris[slot] = NULL;
     }
     if (end - ((u8 *)model + size) > extra) {
-        fatal_error(D_800012E0);
+        fatal_error((char *)D_800012E0);
     }
     if (gap > 0) {
         memmove((char *)cmds, (char *)gModelSlotDL[slot], end - (u8 *)gModelSlotDL[slot]);
         gModelSlotDL[slot] = (Gfx *)((u8 *)gModelSlotDL[slot] - gap);
-        D_800F8240[slot] -= gap;
-        D_800F6F00[slot] -= gap;
+        gModelSlotTriBounds[slot] = (void *)((u8 *)gModelSlotTriBounds[slot] - gap);
+        gModelSlotTris[slot] = (void *)((u8 *)gModelSlotTris[slot] - gap);
         end -= gap;
     }
     end = (u8 *)ROUND_UP((s32)end, 0x10);
@@ -277,9 +268,6 @@ s32 func_8001B068(s32 slot, s32 id, s32 arg2, s32 arg3, s32 mode, s32 withBuffer
     gModelBytes[0] += end - (u8 *)model;
     return slot;
 }
-#else
-INCLUDE_ASM("src/game/resource", func_8001B068);
-#endif
 
 /* Moves the points of sector `sector` by (dx, dz). */
 void Sector_Translate(s32 sector, s32 dx, s32 dz) {
@@ -302,14 +290,14 @@ void Sector_Translate(s32 sector, s32 dx, s32 dz) {
 /*
  * Loads sector `sector` from model resource `id`: vertex i of the polygon is the vertex whose
  * color byte 0 is i; (x, z) are kept and the polygon is closed by repeating the first point.
- * Vertex 0 gives the sector number and gSectors unk_0C, vertex 1 unk_10 (-1 for 0).
+ * Vertex 0 gives the sector number and gSectors weather, vertex 1 cameraPreset (-1 for 0).
  * Differs in the inner loop's vertex pointer registers.
  */
 void Sector_Load(s32 sector, s32 id, s32 arg2) {
     s32 found = FALSE;
     s32 size;
     s32 extra;
-    Unk_8001B5A4 *model;
+    ModelHeader *model;
     Vtx_t *verts;
     Vtx_t *vtx;
     s32 count;
@@ -324,16 +312,16 @@ void Sector_Load(s32 sector, s32 id, s32 arg2) {
     if (model->version != 0x103) {
         fatal_error("wrong rsp vers. Need:%d Is:%d\n", 0x103, model->version);
     }
-    model->textures += (u32)model;
+    model->textures = (ModelTexture *)((u8 *)model->textures + (u32)model);
     model->commands += (u32)model;
-    model->vertices += (u32)model;
-    model->nodes += (u32)model;
+    model->vertices = (Vtx *)((u8 *)model->vertices + (u32)model);
+    model->nodes = (ModelNode *)((u8 *)model->nodes + (u32)model);
     count = model->vtxCount + 1;
     verts = (Vtx_t *)model->vertices;
     points = malloc(count * 8);
     gSectors[sector].count = count;
     gSectors[sector].points = points;
-    gSectors[sector].unk_08 = arg2;
+    gSectors[sector].kind = arg2;
     gSectors[sector].id = 999;
     for (i = 0; i < count - 1; i++) {
         for (j = 0; j < count - 1; j++) {
@@ -345,14 +333,14 @@ void Sector_Load(s32 sector, s32 id, s32 arg2) {
                 switch (i) {
                     case 1:
                         if (vtx->cn[1] != 0) {
-                            gSectors[sector].unk_10 = vtx->cn[1];
+                            gSectors[sector].cameraPreset = vtx->cn[1];
                         } else {
-                            gSectors[sector].unk_10 = -1;
+                            gSectors[sector].cameraPreset = -1;
                         }
                         break;
                     case 0:
                         gSectors[sector].id = vtx->cn[1];
-                        gSectors[sector].unk_0C = vtx->cn[2];
+                        gSectors[sector].weather = vtx->cn[2];
                         break;
                 }
                 break;
@@ -372,16 +360,15 @@ void Sector_Load(s32 sector, s32 id, s32 arg2) {
 INCLUDE_ASM("src/game/resource", Sector_Load);
 #endif
 
-#ifdef NON_MATCHING
-/* func_8001B068 without the extra buffers or the display list move; returns at once if the slot
- * already holds `id`. Differs only in the register of the display list pointer. */
-s32 func_8001B828(s32 slot, s32 id, s32 arg2, s32 arg3, s32 mode) {
+/* ModelSlot_LoadWithGeom without the extra buffers or the display list move; returns at once if the slot
+ * already holds `id`. */
+s32 ModelSlot_Load(s32 slot, s32 id, s32 arg2, s32 arg3, s32 mode) {
     u8 unused[0x20];
     s32 from;
     s32 i;
     s32 size;
     s32 extra;
-    Unk_8001B5A4 *model;
+    ModelHeader *model;
     u8 *end;
 
     if (Resource_GetLoaded(id) != NULL) {
@@ -400,7 +387,7 @@ s32 func_8001B828(s32 slot, s32 id, s32 arg2, s32 arg3, s32 mode) {
             }
         }
         if (from == -1) {
-            fatal_error(D_800012C0, id);
+            fatal_error((char *)D_800012C0, id);
         }
         MODEL_SLOT_COPY(slot, from);
         gModelSlotRsc[slot] = id;
@@ -428,18 +415,15 @@ s32 func_8001B828(s32 slot, s32 id, s32 arg2, s32 arg3, s32 mode) {
             end = Model_ConvertMode2(slot, model, (u8 *)model + size);
             break;
     }
-    D_800F8240[slot] = NULL;
-    D_800F6F00[slot] = NULL;
+    gModelSlotTriBounds[slot] = NULL;
+    gModelSlotTris[slot] = NULL;
     if (end - ((u8 *)model + size) > extra) {
-        fatal_error(D_800012E0);
+        fatal_error((char *)D_800012E0);
     }
     Heap_Shrink(model, end - (u8 *)model);
     gModelBytes[0] += end - (u8 *)model;
     return slot;
 }
-#else
-INCLUDE_ASM("src/game/resource", func_8001B828);
-#endif
 
 /* Makes resource `id` the current level texture bank. */
 void TexBank_Set(s32 id) {

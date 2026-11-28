@@ -18,23 +18,23 @@ table terminator `POOPY`.
   priority 13, `update = Obj_NoOp`, `unk_170 = DisplayDialog`), called once by
   `tu_0A450/Game_Start`. Fields: `unk_2C` state (0 idle, 1 run, 2 close), `unk_30` current
   dialog index (-1 none), `unk_34` camera target saved by a dialog camera cut, `unk_38` camera mode
-  to restore, `unk_20` choice-input repeat timer (`Obj_TickTimer`), `unk_7C` frame (`D_800BDE08`)
+  to restore, `unk_20` choice-input repeat timer (`Obj_TickTimer`), `unk_7C` frame (`gFrameCount`)
   when the last dialog closed.
 - **Starting**: `Dialog_LoadByName(name)` (12 callers: triggers `tu_66480`, `braxis`, `ares`,
   `minotaur`, `npc`, `level/StoryPicture_Update`, ...) refuses while `Dialog_CanStart()` is false (a
-  dialog file is loaded, or less than `60 / D_800A9554` frames since the last one closed), loads the
+  dialog file is loaded, or less than `60 / gDeltaFrames` frames since the last one closed), loads the
   three marker images (tag 12), finds the name's prefix in `gDialogPrefixes` (`DialogPrefix`, 33 entries
   + "POOPY"), loads resource `rscBase + gLanguage` (language), relocates it (`Dialog_Relocate`),
-  sets `D_800BCCD0 = 1` and opens the dialog of that name (`unk_2C = 1`, `unk_30 = index`).
+  sets `gDialogActive = 1` and opens the dialog of that name (`unk_2C = 1`, `unk_30 = index`).
 - **Running**: `DisplayDialog` (object `unk_170`) turns state 1 into `update = Dialog_Update`, and
   state 2 into close: free the file, the faces (`gDialogFaceRsc`/`gDialogFaceTlutRsc`, 29 each), tags 11/12,
-  `D_800BDDC4 = -1`, `gDialogBoxShown = 0`, `unk_7C = D_800BDE08`, `func_8003D4CC()`, back to state 0.
+  `gDialogBoxLoaded = -1`, `gDialogBoxShown = 0`, `unk_7C = gFrameCount`, `func_8003D4CC()`, back to state 0.
 - **`Dialog_Update`** (the dialog `update`): returns while `D_800BCC78` (pause) is set; FOV 45;
   tests the dialog's conditions (`Dialog_EvalIf`, may switch dialog); a dialog with no pages applies
   its `next` and its variable/item changes at once; draws the box (256x83 image + TLUT loaded once
-  per `unk_4 + 28` into `D_800BDDC4`, tag 11) and the face (left at x 52 / text x 184, or right at
-  x 225 / text x 136; face 28 = the player's, by `D_800BD2D0->unk_10`: 1-2 → 0, 3-4 → 2, 5 → 15);
-  does the first camera cut (`D_80145F70[obj]`, `Camera_SetMode`); on a dialog change chains to it;
+  per `unk_4 + 28` into `gDialogBoxLoaded`, tag 11) and the face (left at x 52 / text x 184, or right at
+  x 225 / text x 136; face 28 = the player's, by `gPlayer->unk_10`: 1-2 → 0, 3-4 → 2, 5 → 15);
+  does the first camera cut (`gDialogCamTargets[obj]`, `Camera_SetMode`); on a dialog change chains to it;
   else stops the player (`Player_TakeControl`), plays the sound once, runs the animations
   (`D_800BCA38[obj]`, `ModelActor_SetAnim`/`ModelActor_AnimOnce`/`ModelActor_RestartAnim`), then either
   - shows the current page, typed out one character per frame (`gDialogTypeLine` line, `gDialogTypeChars`
@@ -45,8 +45,8 @@ table terminator `POOPY`.
     (`gContStickY` ±31) / D-pad (0x800 up, 0x400 down) move the selection; A applies the choice's
     changes and conditions and chains to its `next` or closes.
   State 2 calls `Dialog_End` (restore camera target `unk_34`, camera mode `unk_38` or the
-  `D_800BCCA4` mode-10 cut, player visible, `Player_GiveControl(player)` unless `gDialogVars.unk_B4`,
-  re-target `D_800BCA38[D_800BCCB8]` via `Player_Switch` when `D_800BCCB8` changed).
+  `gSectorCamera` mode-10 cut, player visible, `Player_GiveControl(player)` unless `gDialogVars.unk_B4`,
+  re-target `D_800BCA38[gPlayerType]` via `Player_Switch` when `gPlayerType` changed).
 - **Dialog variables**: `gDialogVars` is indexed as `s32[0x5C]` ("dialogtrigger"): `var = var * mul
   + add`. A dialog's own changes are applied once (`mul` lowered by 5000, below -998 = applied;
   `Dialog_Rearm` restores it when the dialog is left). Known words: `unk_68` (0x1A),
@@ -58,7 +58,7 @@ table terminator `POOPY`.
   clears `D_800BCEBC` and `unk_C8`. `Items_Reset` resets all counts, then item 0 = 1,
   item 1 = 100.
 - **Text layout**: `Dialog_LayoutText` expands `%CURRINV%` (current item name) and `%CURRNAME%`
-  (`D_800B5F98[language * 5 + player type]`; the label is 4 bytes before the table because player
+  (`gPlayerNames[language * 5 + player type]`; the label is 4 bytes before the table because player
   types are 1..5: its first word is `gDialogFaceTlutIds[29]`) into `gDialogText`, then word-wraps
   into `DialogLine gDialogLines[10]` (`text[0x50]`, `s16 x`) at 26 characters, aligned by mode
   (1 right of x, 2 centred, 4 left). `Dialog_LayoutChoices` lays out the choices the same way (27 chars).
@@ -115,7 +115,7 @@ Quirks kept as in the ROM:
 | `gDialogLines` | `gDialogLines` | tentative | laid-out lines |
 | `gDialogText` | `gDialogText` | tentative | expanded text |
 | `gDialogTypeChars` / `gDialogTypeLine` | `gDialogTypeChars` / `gDialogTypeLine` | tentative | typewriter state |
-| `D_800B5F98` | `gPlayerNames` (label = table − 4) | tentative | `%CURRNAME` |
+| `gPlayerNames` | `gPlayerNames` (label = table − 4) | tentative | `%CURRNAME` |
 | `gLanguage` | `gLanguage` | tentative | + resource IDs of items/dialogs, × 5 names |
 | `gDialogVars` | `gDialogVars` | tentative | "dialogtrigger" index 0..0x5B |
 | `gItems` | `gItems` | tentative | counts, names (`gItemTable` = word 4) |
@@ -126,9 +126,9 @@ Quirks kept as in the ROM:
 
 - New types (added, `types/unknown.h`): `DialogPrefix`, `DialogOp`, `DialogCond`, `DialogAnim`,
   `DialogCam`, `DialogChoice`, `Dialog`, `DialogFile`, `DialogLine` (names from the strings;
-  tentative). Split pads: `Unk_801506F0.unk_C8` (current item), `Object.unk_80` (camera second
+  tentative). Split pads: `DialogVars.unk_C8` (current item), `Object.unk_80` (camera second
   object, `Camera_SetMode` mode 10), `Object.unk_A0` (set while a dialog animates it).
-- `Unk_801506F0` is the dialog variable array: `s32[0x5C]` (dialog code indexes all of it). Suggest
+- `DialogVars` is the dialog variable array: `s32[0x5C]` (dialog code indexes all of it). Suggest
   a union with `s32 vars[0x5C]` (dialog.c uses `((s32 *)&gDialogVars)[i]` meanwhile).
 - `func_800267EC` (`tu_272F0`) returns the object: `Object *func_800267EC(void) { return
   Obj_Create(0x47, 0, 0, 0); }` (`Dialog_CreateObject` uses `$v0`); dialog.c casts until then.
@@ -140,9 +140,9 @@ Quirks kept as in the ROM:
   (0x888); then `gItemTable` (0x800B6038) is a field label, as are `D_800B602C`, `D_800B6030`,
   `D_800B6040` (= `[1].count`).
 - Sizes: `gDialogFaceRsc`, `gDialogFaceTlutRsc` `s32[29]` (0x74); `gDialogLines` `DialogLine[10]` (0x334;
-  `D_80150390` is `[0].x`); `gDialogText`, `D_80150240` `char[0x100]`; `gDialogPrefixes`
+  `D_80150390` is `[0].x`); `gDialogText`, `gDialogTextTmp` `char[0x100]`; `gDialogPrefixes`
   `DialogPrefix[34]` (0x198); `gDialogFaceTlutIds` has 30 entries (0x78; its last word is at
-  `D_800B5F98`). `gDialogFaceRsc` header type changed from `u8[0x74]` to `s32[29]`.
+  `gPlayerNames`). `gDialogFaceRsc` header type changed from `u8[0x74]` to `s32[29]`.
 - `D_800BCF04` is kept in `$s0` across a call (array element or struct member?); `D_800BCF04`,
   `D_800BCF10`, `D_800BCF1C`, `D_800BCF20`, `D_800BCF24` are dialog UI resource IDs (box TLUT,
   box image, "more", "end", choice markers).
@@ -177,3 +177,24 @@ Quirks kept as in the ROM:
 - `Dialog_Update`: same size class (0x1460 vs 0x1470), frame 0x150 matches; remaining differences
   are register choices in the change loops, the box-resource stores (`D_800BCF04` via `$s0`),
   the constant 28 in `$s0`, `lh` vs `lhu` around negations, and `gContPressed`'s address in `$a0`.
+
+## Identification pass (data)
+
+Evidence from the English dialog files (`tools/rsc.py extract`, every `DialogOp`/`DialogCond` on a
+variable listed by dialog name) and from the C users:
+- `DialogVars` (`gDialogVars`) = the 0x5C dialog variables (0x170 bytes, all of the struct).
+  Pads split into words; per-word evidence is in the struct comments (`types/unknown.h`). Proposed
+  type `DialogVars` and field names (`chironPath`, `playerType`, `storyCommand`, `mempakCommand`,
+  `warpArea`, `currentItem`, `olympusGems`, ...) are in the i7-script `fields.tsv`. Words with no
+  dialog or code use: 0x19, 0x1C (only reset), 0x20, 0x29, 0x2A, 0x3D, 0x3F, 0x41, 0x42, 0x45-0x50,
+  0x52, 0x54-0x5A.
+- `gItems` is `Item[91]` (new type: count, showPickup, changeable, inInventory, name, icon); the
+  old `gItemTable` label is `gItems[0].name`. Item 1 = dinars (thief steals 5), item 4 = Lucy the cat.
+- `D_800BCEBC`, `D_800BCF04`, `D_800BCF10`, `D_800BCF1C`, `D_800BCF20`, `D_800BCF24` are
+  `gIconTable[13/31/34/37/38/39]` (HUD item icon, box TLUT, box, "more", "end", choice marker);
+  dialog.c now indexes `gIconTable` (Dialog_Update NON_MATCHING diff 1060 → 1052).
+- `gDialogCamTargets` = `Object *[19]` dialog camera targets (DialogCam.obj/obj2 0..18), filled by the NPC
+  and player creators; cyclops/tu_56610/ares store through interior labels `D_80145F90` [8],
+  `D_80145F98` [10], `D_80145FA0` [12]. No atlas size: 0x4C makes p2000's auto label collide.
+- `gDialogAnimObj` the object a `DialogAnim` animates; `gDialogTextTmp` char[0x100] scratch of
+  `Dialog_LayoutText`; `gPlayerNames` `%CURRNAME` table (label 4 bytes early); `gDialogBoxLoaded` box loaded.

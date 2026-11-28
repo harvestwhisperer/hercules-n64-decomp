@@ -2,7 +2,7 @@
 #include "src/game/pause.h"
 #include "src/game/ska.h"
 #include "src/game/string.h"
-#include "src/game/tu_0A450.h"
+#include "src/game/game.h"
 #include "src/game/object.h"
 #include "src/game/main.h"
 
@@ -10,7 +10,6 @@ extern Object *sObjPoolLimit; /* last slot: in-use limit */
 extern Object *sObjPoolLast; /* last slot: high-water cap */
 extern Object *D_800CDBD0;
 extern Object *D_800EB9F8;
-extern Object *gShadowObjects[];
 
 /* Default object callback: does nothing. */
 void Obj_NoOp(Object *obj) {
@@ -98,32 +97,32 @@ Object *find_hole_after(Object *start) {
 
 /* Creates an object of `type` at (x, y, z) in a free slot, with no-op callbacks. */
 #ifdef NON_MATCHING
-/* The ROM stores update twice (0x170, 0x16C, 0x16C); here the second store is dropped and the
+/* The ROM stores draw twice (0x170, 0x16C, 0x16C); here the second store is dropped and the
  * stores are scheduled differently. */
 Object *Obj_Create(s32 type, s32 x, s32 y, s32 z) {
     Object *obj = find_hole();
 
     memset((char *)obj, 0, sizeof(Object));
     obj->type = type;
-    obj->unk_10 = type;
-    obj->unk_FC[0] = x;
-    obj->unk_FC[1] = y;
-    obj->unk_FC[2] = z;
+    obj->vid = type;
+    obj->worldPos[0] = x;
+    obj->worldPos[1] = y;
+    obj->worldPos[2] = z;
     obj->destroy = Obj_Free;
-    obj->unk_194 = 0x100;
+    obj->animSpeed = 0x100;
     obj->priority = 2;
-    obj->unk_B0 = 0xFFFF;
-    obj->unk_170 = Obj_NoOp;
+    obj->dist = 0xFFFF;
     obj->update = Obj_NoOp;
-    obj->update = Obj_NoOp;
-    obj->unk_C0 = 0;
-    obj->unk_D0 = 0;
-    obj->unk_D4 = 0;
-    obj->unk_B8 = 0;
+    obj->draw = Obj_NoOp;
+    obj->draw = Obj_NoOp;
+    obj->collision = 0;
+    obj->visible = 0;
+    obj->alerted = 0;
+    obj->maxHealth = 0;
     obj->unk_D8 = -1;
-    obj->unk_190 = 0;
-    obj->unk_DC = 0;
-    obj->unk_E0 = 0;
+    obj->sound = NULL;
+    obj->cooldown = 0;
+    obj->spellHit = 0;
     obj->scale[0] = 256.0f;
     obj->scale[1] = 256.0f;
     obj->scale[2] = 256.0f;
@@ -133,9 +132,9 @@ Object *Obj_Create(s32 type, s32 x, s32 y, s32 z) {
 INCLUDE_ASM("src/game/object", Obj_Create);
 #endif
 
-/* Runs every object's update in priority order 0..15 (type 9 not while paused), then
- * Shadow_Draw for D_800BD2D0 and the gShadowObjects list. */
-void Obj_UpdateAll(void) {
+/* Runs every object's draw in priority order 0..15 (type 9 not while paused), then
+ * Shadow_Draw for gPlayer and the gShadowObjects list. */
+void Obj_DrawAll(void) {
     Object *obj;
     s32 prio;
     s32 i;
@@ -144,49 +143,49 @@ void Obj_UpdateAll(void) {
         for (obj = gObjPoolStart; obj < gObjPoolEnd; obj++) {
             if (obj->type != 0 && obj->priority == prio) {
                 if (obj->type != 9 || gPauseScreen == 0) {
-                    obj->update(obj);
+                    obj->draw(obj);
                 }
             }
         }
     }
-    if (gPauseScreen == 0 && D_800BCCD0 == 0) {
-        if (D_800BD2D0 != NULL && D_800BD2D0->type != 0 && D_800BD2D0->unk_B4 > 0 &&
-            D_800BD2D0->unk_18 == 0xFF) {
-            Shadow_Draw(D_800BD2D0->unk_FC, D_800BD2D0->unk_130, 0);
+    if (gPauseScreen == 0 && gDialogActive == 0) {
+        if (gPlayer != NULL && gPlayer->type != 0 && gPlayer->health > 0 &&
+            gPlayer->alpha == 0xFF) {
+            Shadow_Draw(gPlayer->worldPos, gPlayer->shadowSize, 0);
         }
-        if (D_800BCCD0 == 0 && D_800BDE10 == 0) {
-            for (i = 0; i < D_800BD2E4; i++) {
+        if (gDialogActive == 0 && gGameOver == 0) {
+            for (i = 0; i < gShadowCount; i++) {
                 obj = gShadowObjects[i];
-                if (obj->type != 0 && obj->unk_B4 > 0 && obj->unk_18 > 0x40) {
-                    Shadow_Draw(obj->unk_FC, obj->unk_130, 0);
+                if (obj->type != 0 && obj->health > 0 && obj->alpha > 0x40) {
+                    Shadow_Draw(obj->worldPos, obj->shadowSize, 0);
                 }
             }
         }
     }
-    D_800BD2E4 = 0;
+    gShadowCount = 0;
 }
 
-/* Runs every object's unk_170 callback and its timers; while paused, only type 8's callback. */
-void func_800183FC(void) {
+/* Runs every object's update callback and its timers; while paused, only type 8's callback. */
+void Obj_RunUpdates(void) {
     Object *obj;
 
     if (gPauseScreen != 0) {
         for (obj = gObjPoolStart; obj < gObjPoolEnd; obj++) {
             if (obj->type == 8) {
-                obj->unk_170(obj);
+                obj->update(obj);
             }
         }
     } else {
         for (obj = gObjPoolStart; obj < gObjPoolEnd; obj++) {
             if (obj->type != 0) {
-                obj->unk_170(obj);
-                if (obj->unk_DC != 0) {
-                    obj->unk_DC--;
+                obj->update(obj);
+                if (obj->cooldown != 0) {
+                    obj->cooldown--;
                 }
-                if (obj->unk_BC != 0 && obj->unk_CC >= 3) {
-                    obj->unk_BC = 0;
+                if (obj->hitDamage != 0 && obj->hitFrames >= 3) {
+                    obj->hitDamage = 0;
                 }
-                obj->unk_CC++;
+                obj->hitFrames++;
             }
         }
     }
@@ -230,8 +229,8 @@ void Obj_DestroyAll(void) {
 /* Default destroy: resets the callbacks and frees the slot. */
 void Obj_Free(Object *obj) {
     if (obj->type != 0) {
+        obj->draw = Obj_NoOp;
         obj->update = Obj_NoOp;
-        obj->unk_170 = Obj_NoOp;
         obj->destroy = Obj_Free;
         gObjCount--;
     }
@@ -256,10 +255,10 @@ Object *Obj_FindType(s32 type, Object *prev) {
 }
 
 /* Next object after `prev` (from the start if NULL) with lo <= type < hi (any type if
- * either is 999999). Types 0x14..0x20 also need unk_18 > 0 and unk_4E < 2; with `flag`,
+ * either is 999999). Types 0x14..0x20 also need alpha > 0 and unk_4E < 2; with `flag`,
  * types 0x1F..0x23 are skipped. */
 #ifdef NON_MATCHING
-/* The ROM repeats the type tests in each branch, and its loop pointer for unk_18/unk_4E is
+/* The ROM repeats the type tests in each branch, and its loop pointer for alpha/unk_4E is
  * obj + 0x4C. */
 Object *Obj_FindTypeRange(s32 lo, s32 hi, Object *prev, s32 flag) {
     Object *obj;
@@ -282,7 +281,7 @@ Object *Obj_FindTypeRange(s32 lo, s32 hi, Object *prev, s32 flag) {
         if (obj->type < 0x14 || obj->type > 0x20) {
             return obj;
         }
-        if (obj->unk_18 > 0) {
+        if (obj->alpha > 0) {
             count = obj->unk_4C.h[1];
             if (count < 2) {
                 return obj;

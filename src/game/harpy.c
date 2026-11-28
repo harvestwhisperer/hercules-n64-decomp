@@ -2,12 +2,12 @@
 #include "src/game/audio.h"
 #include "src/game/collision.h"
 #include "src/game/renderstate.h"
-#include "src/game/tu_0A450.h"
-#include "src/game/tu_1C7E0.h"
-#include "src/game/tu_26510.h"
-#include "src/game/tu_304C0.h"
+#include "src/game/game.h"
+#include "src/game/mathutil.h"
+#include "src/game/motion.h"
+#include "src/game/actor.h"
 #include "src/game/model.h"
-#include "src/game/tu_7A8B0.h"
+#include "src/game/effects.h"
 #include "src/game/harpy.h"
 #include "src/game/vecmath.h"
 
@@ -17,7 +17,6 @@
  * 4 fly back; unk_88 counts the swoop frames, unk_8C is the death sub-state. */
 
 extern Object *gHarpy;
-extern s32 D_800BDD5C[];
 
 /* Creates a harpy at (x, y, z). */
 #ifdef NON_MATCHING
@@ -27,24 +26,24 @@ Object *Harpy_Create(s32 x, s32 y, s32 z) {
 
     gHarpy = obj;
     obj->priority = 2;
-    obj->unk_12C = 350.0f;
-    obj->unk_FC[0] = x;
-    obj->unk_FC[2] = z;
-    obj->unk_18 = 0xFF;
+    obj->height = 350.0f;
+    obj->worldPos[0] = x;
+    obj->worldPos[2] = z;
+    obj->alpha = 0xFF;
     obj->unk_84 = -1;
-    obj->unk_170 = Harpy_Update;
-    obj->unk_130 = 0.0f;
+    obj->update = Harpy_Update;
+    obj->shadowSize = 0.0f;
     obj->unk_68 = x;
     obj->unk_6C = y;
     obj->unk_70 = z;
-    obj->unk_138 = y;
+    obj->floorY = y;
     obj->unk_8C = 0;
     obj->unk_74 = 0;
     obj->unk_28 = 0;
-    obj->unk_128 = 110.0f;
-    obj->unk_FC[1] = y - obj->unk_12C;
-    obj->unk_14 = RenderState_Pack(1, 1, 2, 3, 0, 0, 1, 0);
-    obj->unk_B4 = obj->unk_B8 = 10000;
+    obj->radius = 110.0f;
+    obj->worldPos[1] = y - obj->height;
+    obj->renderState = RenderState_Pack(1, 1, 2, 3, 0, 0, 1, 0);
+    obj->health = obj->maxHealth = 10000;
     obj->type = 0x11;
     obj->scale[2] = obj->scale[1] = obj->scale[0] = 16.0f;
     ModelActor_SetAnim(obj, 0x23, 0x100);
@@ -59,18 +58,18 @@ INCLUDE_ASM("src/game/harpy", Harpy_Create);
 void Harpy_Defeated(Object *obj) {
     s32 done;
 
-    if (obj->unk_170 != Harpy_Defeated) {
-        Audio_PlaySfxAt(0x21, 1, 4000.0f, obj->unk_FC, 0);
-        obj->unk_170 = Harpy_Defeated;
+    if (obj->update != Harpy_Defeated) {
+        Audio_PlaySfxAt(0x21, 1, 4000.0f, obj->worldPos, 0);
+        obj->update = Harpy_Defeated;
     }
     if (obj->unk_34 > 0) {
-        D_800BDD5C[obj->unk_34]++;
+        gSpawnGroupKills[obj->unk_34 - 1]++;
         obj->unk_34 = 0;
     }
 
     switch (obj->unk_8C) {
         case 0:
-            func_8003FD98(obj, 0x28, 0x100);
+            ModelActor_StartAnim(obj, 0x28, 0x100);
             done = ModelActor_AnimOnce(obj);
             if (done == 1) {
                 obj->unk_8C = done;
@@ -84,29 +83,29 @@ void Harpy_Defeated(Object *obj) {
             obj->vel[0] = obj->vel[2] = 0.0f;
             obj->vel[1] = -600.0f;
             Obj_ApplyVelocity(obj);
-            gFloorY = obj->unk_138;
+            gFloorY = obj->floorY;
             done = Obj_MoveAndLand(obj, 1);
-            obj->unk_138 = gFloorY;
+            obj->floorY = gFloorY;
             if (done || gFloorObject != NULL) {
                 obj->unk_8C = 2;
-                obj->unk_FC[1] = gFloorY + 75.0f;
+                obj->worldPos[1] = gFloorY + 75.0f;
                 if (D_800BDCE0 != NULL) {
                     Actor_PlayFootstep(obj, 0x4D);
                 } else if (gFloorObject != NULL) {
                     Actor_PlayFootstep(obj, gFloorObject->unk_D8);
                 } else {
-                    Actor_PlayFootstep(obj, D_800BCCCC);
+                    Actor_PlayFootstep(obj, gFootstepSfx);
                 }
             }
             break;
 
         case 2:
-            func_8003FD98(obj, 0x24, 0x100);
+            ModelActor_StartAnim(obj, 0x24, 0x100);
             done = ModelActor_AnimOnce(obj);
             if (done == 1) {
-                obj->unk_18 -= 6;
-                if (obj->unk_18 <= 0) {
-                    obj->unk_18 = done;
+                obj->alpha -= 6;
+                if (obj->alpha <= 0) {
+                    obj->alpha = done;
                     Obj_DropItem(obj);
                     obj->destroy(obj);
                 }
@@ -127,37 +126,37 @@ void Harpy_Update(Object *obj) {
     s32 dist;
     s32 done;
 
-    if (obj->unk_B4 <= 0) {
+    if (obj->health <= 0) {
         Obj_ReleaseAttackSlot(obj);
         Harpy_Defeated(obj);
         return;
     }
     Obj_SavePos(obj);
-    obj->unk_E0 = 0;
-    if (obj->unk_A4 < 0x28 ? obj->unk_A4 >= 0x25 : FALSE) {
+    obj->spellHit = 0;
+    if (obj->anim < 0x28 ? obj->anim >= 0x25 : FALSE) {
         done = ModelActor_AnimOnce(obj);
     } else {
         done = ModelActor_AnimLoop(obj);
     }
 
     /* A dead player counts as at least 5900 away. */
-    if (D_800BD2D0->unk_B4 <= 0 && Obj_Distance(obj, D_800BD2D0, 1, 1) < 5900) {
+    if (gPlayer->health <= 0 && Obj_Distance(obj, gPlayer, 1, 1) < 5900) {
         dist = 5900;
     } else {
-        dist = Obj_Distance(obj, D_800BD2D0, 1, 1);
+        dist = Obj_Distance(obj, gPlayer, 1, 1);
     }
-    if (obj->unk_D4 == 0 && Actor_OutOfRange(obj, dist, 5800)) {
+    if (obj->alerted == 0 && Actor_OutOfRange(obj, dist, 5800)) {
         Obj_ReleaseAttackSlot(obj);
         return;
     }
     Obj_PlayAnimCycleSfx(obj);
-    Obj_TurnToward(obj, D_800BD2D0, 4);
-    if (D_800BCCD0 != 0) {
+    Obj_TurnToward(obj, gPlayer, 4);
+    if (gDialogActive != 0) {
         ModelActor_SetAnim(obj, 0x23, 0x100);
         return;
     }
-    if (obj->unk_D4 != 0) {
-        func_8003FD98(obj, 0x26, 0x100);
+    if (obj->alerted != 0) {
+        ModelActor_StartAnim(obj, 0x26, 0x100);
         obj->unk_74 = 2;
     }
 
@@ -167,7 +166,7 @@ void Harpy_Update(Object *obj) {
             if (dist < 5800) {
                 if (guRandom() % 40 == 0) {
                     if (Obj_TakeAttackSlot(obj)) {
-                        func_8003FD98(obj, 0x26, 0x100);
+                        ModelActor_StartAnim(obj, 0x26, 0x100);
                         obj->unk_74 = 2;
                     } else if (!(guRandom() & 0xF)) {
                         Harpy_PickWanderPoint(obj);
@@ -188,35 +187,35 @@ void Harpy_Update(Object *obj) {
             break;
 
         case 2:
-            if (obj->unk_A4 == 0x26) {
-                if (Obj_MoveTowards(obj, D_800BD2D0->unk_FC[0],
-                                  D_800BD2D0->unk_FC[1] + D_800BD2D0->unk_12C,
-                                  D_800BD2D0->unk_FC[2], 550, 1400, 0)) {
-                    func_8003FD98(obj, 0x27, 0x100);
+            if (obj->anim == 0x26) {
+                if (Obj_MoveTowards(obj, gPlayer->worldPos[0],
+                                  gPlayer->worldPos[1] + gPlayer->height,
+                                  gPlayer->worldPos[2], 550, 1400, 0)) {
+                    ModelActor_StartAnim(obj, 0x27, 0x100);
                     obj->unk_88 = 0;
-                    obj->unk_D4 = 0;
+                    obj->alerted = 0;
                 }
-            } else if (obj->unk_A4 == 0x27) {
+            } else if (obj->anim == 0x27) {
                 obj->unk_88++;
-                if (Obj_MoveTowards(obj, D_800BD2D0->unk_FC[0],
-                                  D_800BD2D0->unk_FC[1] + D_800BD2D0->unk_12C,
-                                  D_800BD2D0->unk_FC[2], 150, 1100, 0)) {
-                    func_8003FD98(obj, 0x25, 0x100);
+                if (Obj_MoveTowards(obj, gPlayer->worldPos[0],
+                                  gPlayer->worldPos[1] + gPlayer->height,
+                                  gPlayer->worldPos[2], 150, 1100, 0)) {
+                    ModelActor_StartAnim(obj, 0x25, 0x100);
                     obj->unk_74 = 3;
-                    Audio_PlaySfxAt(guRandom() % 2 + 0x1F, 1, 4000.0f, obj->unk_FC, 0);
+                    Audio_PlaySfxAt(guRandom() % 2 + 0x1F, 1, 4000.0f, obj->worldPos, 0);
                 } else if (obj->unk_88 >= 29) {
                     Obj_ReleaseAttackSlot(obj);
                     Harpy_PickWanderPoint(obj);
                     obj->unk_74 = 4;
                 }
             } else {
-                func_8003FD98(obj, 0x26, 0x100);
+                ModelActor_StartAnim(obj, 0x26, 0x100);
             }
             break;
 
         case 3:
-            Obj_MoveTowards(obj, D_800BD2D0->unk_FC[0], D_800BD2D0->unk_FC[1] + D_800BD2D0->unk_12C,
-                          D_800BD2D0->unk_FC[2], 150, 500, 0);
+            Obj_MoveTowards(obj, gPlayer->worldPos[0], gPlayer->worldPos[1] + gPlayer->height,
+                          gPlayer->worldPos[2], 150, 500, 0);
             if (done == 1) {
                 Obj_ReleaseAttackSlot(obj);
                 Harpy_PickWanderPoint(obj);
@@ -235,29 +234,29 @@ void Harpy_Update(Object *obj) {
 }
 
 /* Plays an impact sound that depends on the player character (types 1-2 and 3-4). */
-void func_800858B4(Object *obj) {
-    s32 type = D_800BD2D0->unk_10;
+void Harpy_PlayHitSounds(Object *obj) {
+    s32 type = gPlayer->vid;
 
     if (type == 3 || type == 4) {
-        Audio_PlaySfxAt(guRandom() % 4 + 0x7E, 1, 6000.0f, obj->unk_FC, 0);
+        Audio_PlaySfxAt(guRandom() % 4 + 0x7E, 1, 6000.0f, obj->worldPos, 0);
     } else if (type == 1 || type == 2) {
-        Audio_PlaySfxAt(guRandom() % 2 + 0x72, 0, 6000.0f, obj->unk_FC, 0);
+        Audio_PlaySfxAt(guRandom() % 2 + 0x72, 0, 6000.0f, obj->worldPos, 0);
     }
 }
 
 /* Hurt: cry, hurt animation and hit effect, then back to Harpy_Update when the animation
  * ends. */
 void Harpy_Hurt(Object *obj) {
-    if (obj->unk_170 != Harpy_Hurt) {
-        Audio_PlaySfxAt(guRandom() % 2 + 0x22, 1, 4000.0f, obj->unk_FC, 0);
-        func_8003FD98(obj, 0x2B, 0x100);
-        func_800858B4(obj);
-        obj->unk_170 = Harpy_Hurt;
-        ParticleGen_Create(6, (s32)obj->unk_FC, 0, 16, 16, 0, (Object *)11,
-                      (Object *)(s32)(obj->unk_12C - 50.0f), 300, 150, -1300, (void *)15, 1);
+    if (obj->update != Harpy_Hurt) {
+        Audio_PlaySfxAt(guRandom() % 2 + 0x22, 1, 4000.0f, obj->worldPos, 0);
+        ModelActor_StartAnim(obj, 0x2B, 0x100);
+        Harpy_PlayHitSounds(obj);
+        obj->update = Harpy_Hurt;
+        ParticleGen_Create(6, obj->worldPos, 0, 16, 16, 0, (Object *)11,
+                      (Object *)(s32)(obj->height - 50.0f), 300, 150, -1300, (void *)15, 1);
     }
     if (ModelActor_AnimOnce(obj) == 1) {
-        obj->unk_170 = Harpy_Update;
+        obj->update = Harpy_Update;
     }
 }
 
@@ -280,32 +279,32 @@ s32 Harpy_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
     f32 d;
     s32 dist;
 
-    if (obj->unk_B4 <= 0) {
+    if (obj->health <= 0) {
         return 0;
     }
     if (other != NULL) {
-        type = other->unk_10;
+        type = other->vid;
         if (type == 1 || type == 2) {
-            if (other->unk_7C != 0 || D_800BCCD0 != 0) {
+            if (other->unk_7C != 0 || gDialogActive != 0) {
                 busy = TRUE;
             }
         } else if (type == 3 || type == 4) {
-            if (other->unk_50 != 0 || D_800BCCD0 != 0) {
+            if (other->unk_50 != 0 || gDialogActive != 0) {
                 busy = TRUE;
             }
         } else if (type == 5) {
-            if (D_800BCCD0 != 0) {
+            if (gDialogActive != 0) {
                 busy = TRUE;
             }
         }
 
-        if (obj->unk_170 != func_80034F4C && obj->unk_A4 == 0x25 && D_800C818C == 0 &&
+        if (obj->update != Actor_SpellHitUpdate && obj->anim == 0x25 && gPlayerInvulnTimer == 0 &&
             Obj_CanHit(obj, other, 0x6000, 320)) {
-            if (obj->unk_DC == 0 && !busy) {
-                Audio_PlaySfxAt(guRandom() % 2 + 0x72, 0, 4000.0f, obj->unk_FC, 0);
-                obj->unk_DC = 4;
-                ParticleGen_Create(6, (s32)other->unk_FC, 0, 16, 16, 0, (Object *)11,
-                              (Object *)(s32)(other->unk_12C - 50.0f), 300, 150, -1300, (void *)15,
+            if (obj->cooldown == 0 && !busy) {
+                Audio_PlaySfxAt(guRandom() % 2 + 0x72, 0, 4000.0f, obj->worldPos, 0);
+                obj->cooldown = 4;
+                ParticleGen_Create(6, other->worldPos, 0, 16, 16, 0, (Object *)11,
+                              (Object *)(s32)(other->height - 50.0f), 300, 150, -1300, (void *)15,
                               1);
             }
             other->unk_28 = 0xAA;
@@ -321,21 +320,21 @@ s32 Harpy_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
         rangeY = 100;
         rangeZ = 100;
         rangeDist = 100;
-        d = other->unk_FC[0] - obj->unk_FC[0];
+        d = other->worldPos[0] - obj->worldPos[0];
         if (fabsf(d) > rangeX) {
             if (damage == 0 || fabsf(d) > range[0]) {
                 return result;
             }
             inRange = FALSE;
         }
-        d = other->unk_FC[2] - obj->unk_FC[2];
+        d = other->worldPos[2] - obj->worldPos[2];
         if (fabsf(d) > rangeZ) {
             if (damage == 0 || fabsf(d) > range[2]) {
                 return result;
             }
             inRange = FALSE;
         }
-        d = other->unk_FC[1] - obj->unk_FC[1];
+        d = other->worldPos[1] - obj->worldPos[1];
         if (fabsf(d) > rangeY) {
             if (damage == 0 || fabsf(d) > range[1]) {
                 return result;
@@ -359,13 +358,13 @@ s32 Harpy_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
         }
     }
 
-    if (damage != 0 && func_8003382C(other, obj, arg7, 0xA000)) {
+    if (damage != 0 && Obj_InHitArc(other, obj, arg7, 0xA000)) {
         obj->unk_28 = 0xC4;
         obj->unk_30 = arg5;
         Obj_ReleaseAttackSlot(obj);
         if (Obj_TakeDamage(other, obj, damage)) {
             obj->unk_28 = 0;
-            func_800858B4(obj);
+            Harpy_PlayHitSounds(obj);
             Harpy_Defeated(obj);
         } else {
             Harpy_Hurt(obj);
@@ -398,7 +397,7 @@ void Obj_PlayAnimCycleSfx(Object *obj) {
     playedIn = obj->unk_D8 & 0xFFFF;
     playedOut = (u32)obj->unk_D8 >> 16;
 
-    switch (obj->unk_A4) {
+    switch (obj->anim) {
         case 0x23:
             start = 14.0f;
             end = 34.0f;
@@ -427,15 +426,15 @@ void Obj_PlayAnimCycleSfx(Object *obj) {
     }
 
     if (start > 0.0f) {
-        if (obj->unk_124 >= start && obj->unk_124 < end && !playedIn) {
+        if (obj->animTime >= start && obj->animTime < end && !playedIn) {
             playedIn = TRUE;
             playedOut = FALSE;
-            Audio_PlaySfxAt(fx, bank, range, obj->unk_FC, 0);
+            Audio_PlaySfxAt(fx, bank, range, obj->worldPos, 0);
         }
-        if ((obj->unk_124 >= end || obj->unk_124 < start) && !playedOut) {
+        if ((obj->animTime >= end || obj->animTime < start) && !playedOut) {
             playedIn = FALSE;
             playedOut = TRUE;
-            Audio_PlaySfxAt(fx + 1, bank, range, obj->unk_FC, 0);
+            Audio_PlaySfxAt(fx + 1, bank, range, obj->worldPos, 0);
         }
         obj->unk_D8 = (playedOut << 16) | playedIn;
     }

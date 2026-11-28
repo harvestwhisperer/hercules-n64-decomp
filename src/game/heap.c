@@ -16,7 +16,7 @@ extern s32 sHeapBytesUsed;   /* bytes allocated */
 extern s32 sHeapEnd;   /* heap end */
 extern s32 sHeapBytesFree;   /* bytes free */
 extern s32 *sHeapStart;  /* first block header */
-extern s32 D_8010118C;   /* largest header word, set by Heap_Check */
+extern s32 sHeapLargestBlock;   /* largest header word, set by Heap_Check */
 extern u8 main_BSS_END[]; /* linker: end of .bss */
 
 #define HEAP_FREE 1
@@ -258,21 +258,21 @@ void *Heap_Shrink(void *ptr, u32 size) {
 INCLUDE_ASM("src/game/heap", Heap_Shrink);
 #endif
 
-/* Counts the blocks and records the largest header word in D_8010118C; returns the count, or -1
+/* Counts the blocks and records the largest header word in sHeapLargestBlock; returns the count, or -1
  * if the list end is corrupt. */
 s32 Heap_Check(void) {
     s32 *block = sHeapStart;
     s32 count = 0;
     s32 word;
 
-    D_8010118C = 0;
+    sHeapLargestBlock = 0;
     while (TRUE) {
         word = block[0];
         if (word < 0) {
             break;
         }
-        if (D_8010118C < word) {
-            D_8010118C = word;
+        if (sHeapLargestBlock < word) {
+            sHeapLargestBlock = word;
         }
         word >>= 2;
         block = (s32 *)((u8 *)&block[word] + 8);

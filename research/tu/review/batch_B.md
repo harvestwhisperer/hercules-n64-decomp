@@ -48,24 +48,24 @@ Obj_DestroyOutsideRange does not.
   (the debug and fatal printers, used from 18 TUs).
 - **`.data`.** The pool data is `sObjPoolLimit..sObjPoolLast`. `sObjPoolLast` is a plain word (only `lw`),
   then come 12 zero bytes, and `0x800A88B0` holds `DF000000 00000000` (gSPEndDisplayList). That
-  is the first of the display lists (`D_800A8D48..D_800A9240`) used by the frame code
+  is the first of the display lists (`D_800A8D48..sRdpInitDL`) used by the frame code
   `Gfx_BeginFrame`. So a new object's `.data` starts at `0x800A88B0`.
 
 ### Rejected `ro ok` candidates
 - `Obj_ResetPool`, `find_hole`, `find_hole_after`: pool reset, `find_hole` and `find_hole_after`.
   They use the same pool globals and `.data` as the rest of the pool group.
 - `Frame_Advance` (end of frame: timing, frame-rate scale `gDeltaTime`, then calls
-  `Gfx_EndFrame`/`Gfx_BeginFrame`/`func_8001A23C`): called only by the main loop `Game_Update`.
-  The `.data` contradicts a cut here. `D_800A9544` (main loop flag, `mainproc`) and
-  `D_800A954C` (`func_80019684`) sit between `gDisplayListIndex` and `gFramebufferIndex`/`D_800A9550`, which
+  `Gfx_EndFrame`/`Gfx_BeginFrame`/`Gfx_LoadProjection`): called only by the main loop `Game_Update`.
+  The `.data` contradicts a cut here. `sRestartRequested` (main loop flag, `mainproc`) and
+  `sAreaChangeStep` (`Area_ChangeStep`) sit between `gDisplayListIndex` and `gFramebufferIndex`/`sFrameMsCapped`, which
   the post-80019910 functions use. With a cut, the earlier object's data would follow the later
   object's data.
-- `func_8001A9F0`, `func_8001AA30`: called only by `mainproc` (the reset branch of the main
-  loop), so they are static-style helpers of the main object. `func_8001A9F0`'s `.data`
-  neighbourhood (`D_800A9568`) is not 16-aligned either.
-- `ScreenShake` (screen shake: random offsets into `D_800A9570/72`): `func_8001AA58` (VI init)
-  and `func_8001AB4C` (called only by the main loop) write the same `D_800A9570/72`. Also, `.data`
-  `D_800A9580..D_800A95B8`, used by `Gfx_BeginFrame`/`func_8001A64C` earlier in the object,
+- `Game_Reset`, `func_8001AA30`: called only by `mainproc` (the reset branch of the main
+  loop), so they are static-style helpers of the main object. `Game_Reset`'s `.data`
+  neighbourhood (`sViewports`) is not 16-aligned either.
+- `ScreenShake` (screen shake: random offsets into `D_800A9570/72`): `Viewport_Reset` (VI init)
+  and `ScreenShake_End` (called only by the main loop) write the same `D_800A9570/72`. Also, `.data`
+  `D_800A9580..gLight2`, used by `Gfx_BeginFrame`/`Gfx_SetupView` earlier in the object,
   lies after `D_800A9570`.
 - Not `ro ok`, but noted: `Mempak_RunCommand` (`bad mempak command id`) and `Time_ElapsedMs` are
   `ro ALIGN`.
@@ -108,12 +108,12 @@ Purpose: two objects.
 
 ```
 src/game/resource ModelSlots_Clear candidate pad; RESOURCE.c __FILE__ (rsc_get_data); resource table and texture slots
-src/game/tu_1C7E0 sign candidate data pad; math helpers (sign, guRandom range, atan2, sin/cos, rot matrices)
+src/game/mathutil sign candidate data pad; math helpers (sign, guRandom range, atan2, sin/cos, rot matrices)
 ```
 (The first line is the existing `tu_1B7A0` entry. Renaming it to `src/game/resource` is a
 `tu-rename` for the coordinator; keep `tu_1B7A0` if you prefer.)
 
-### Cut at sign → `src/game/tu_1C7E0`: **high**
+### Cut at sign → `src/game/mathutil`: **high**
 - **Purpose and call graph.** Everything before this point handles resource tables. It calls
   RSC loading (`Rsc_Read`/`Rsc_GetSize`), malloc and `fatal_error`. From `sign`
   on, the functions are pure math: `sign(x)`, `guRandom() % (hi-lo) + lo`, `guRandom`, a
@@ -135,11 +135,11 @@ src/game/tu_1C7E0 sign candidate data pad; math helpers (sign, guRandom range, a
 - `Resource_LoadModel`, `Resource_Init`, `Resource_GetSize`, `func_8001AFE0`, `func_8001B010`: all of
   them use the same resource table `gResources/F4/F8` or the slot tables `gModelSlotDL/gModelSlotRsc`
   as their neighbours. `ModelSlots_Clear` (the TU start) clears exactly the slot tables that
-  `func_8001B828` uses. The `.data` order (`gSkaSlots` used by AC0C, `D_800ADEB8/BC` used by
+  `ModelSlot_Load` uses. The `.data` order (`gSkaSlots` used by AC0C, `D_800ADEB8/BC` used by
   AFE0/B038, `gAllocTag` used by ACF4/AD8C) also interleaves across these candidates.
 - `TexBank_Set`: sets `gTexBank` from `rsc_get_data` and adds the size to `gTexBankBytes`.
-  Those `.bss` items sit inside the slot-table run (`D_800F78A0`, `gModelBytes` used by
-  `func_8001B828`), so it belongs to the same object.
+  Those `.bss` items sit inside the slot-table run (`gModelSlotTriCount`, `gModelBytes` used by
+  `ModelSlot_Load`), so it belongs to the same object.
 - `func_8001C280`, `func_8001C2A0`, `isqrt`, `Mtx3i_RotateZ`, `Mtx3i_Identity`,
   `func_8001C6C0`: all lie between the users of `sPi` (BCC8/C000/C164) and the user of
   `sTanTable` (`iatan`). `sTanTable` is not 16-aligned, so no object can start between
@@ -165,7 +165,7 @@ Purpose: the game heap, a first-fit allocator over `_end..0x803FFFF0` with 8-byt
 `{size|free, tag}`. It has free, free-bytes and largest-free statistics, `calloc`, `malloc`, the
 core allocator (`OUT OF MEMORY !!!`), heap init with a reserved hole at 0x801B5000, free-by-tag,
 coalesce, shrink (`OLD LENGTH TOO SMALL`) and a block-count walk. Globals: `.bss`
-`sHeapEnd..D_8010118C`, `.data` `sHeapInitialized/E4`.
+`sHeapEnd..sHeapLargestBlock`, `.data` `sHeapInitialized/E4`.
 
 ```
 src/game/heap free candidate pad; heap allocator (malloc/calloc/free strings, zlib zcalloc/zcfree callers)
@@ -197,7 +197,7 @@ Purpose: two objects.
    `Rsc_Swap16` bswap16), reads the entry count at cart `0xB00BCBC0` (`Too many files in .RSC`),
    loads one resource with PI DMA plus `uncompress` (`Rsc_Read`) and returns a resource size
    (`Rsc_GetSize`). `.bss` `sRscCount/94`, `.data` flag `sRscIndexLoaded`.
-2. Controllers and Controller Pak: the SI access mutex (`SiLock_Init`/`D_80103518`), the
+2. Controllers and Controller Pak: the SI access mutex (`SiLock_Init`/`sSiLockQueue`), the
    controller read thread, Rumble Pak (`osMotor*`), Controller Pak file I/O (`osPfs*`, the file
    name "HERCULES", `file exists`, `Bad KillPak command`) and the pak status queries used by
    tu_18AA0's main loop and tu_27F10.
@@ -215,11 +215,11 @@ src/game/cont SiLock_Init candidate data pad; controller/rumble/controller-pak (
   other plus malloc/free and tu_1B7A0, and are called from tu_1B7A0 and tu_18AA0. The controller
   functions call only each other plus libultra and the fatal printer.
 - **`.bss`.** RSC `sRscCount`/`sRscIndex` (2 words) are followed by an 8-byte gap, and the
-  controller `.bss` starts at the 16-aligned `D_801011A0` (an OSMesg buffer used by `Cont_Init`).
+  controller `.bss` starts at the 16-aligned `sMotorMesgBuf` (an OSMesg buffer used by `Cont_Init`).
   By comparison, tu_1D580's 4 words `sHeapEnd..8C` are packed with no gap.
 - **`.data`.** `sRscIndexLoaded` (the RSC "initialized" flag, word `lw`/`sw` only) is followed by
   12 zero bytes up to `0x800AE000`. The controller data starts there: an unreferenced word, then
-  `D_800AE004` (the per-channel `s32[4]`).
+  `sRumblePakFound` (the per-channel `s32[4]`).
 
 ### Rejected `ro ok` candidates
 - `Rsc_Swap16` (bswap16, unused), `Rsc_LoadIndex` (RSC init), `Rsc_Read` (load

@@ -1,28 +1,28 @@
-# src/game/tu_56610  us 56610-593F0  26 functions
+# src/game/satyr  us 56610-593F0  26 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
-START | func_80055A10 | 80055A10 | 0x40 | - | - | tu_0A450:1 | - | - | 0 | -
-open ro ok | func_80055A50 | 80055A50 | 0x78 | - | func_80055B04 func_80055C60 func_80055CFC func_80055E18 func_80056038 func_80056138 func_80056348 | - | - | - | 0 | -
-no | func_80055AC8 | 80055AC8 | 0x3C | - | func_800568DC | - | - | tu_3E260 | 0 | -
-no | func_80055B04 | 80055B04 | 0x15C | - | func_800568DC | - | func_80055A50 | random tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 0 | -
-open ro ok | func_80055C60 | 80055C60 | 0x9C | - | func_800568DC | - | func_80055A50 | tu_1C7E0 tu_304C0 tu_3E260 | 0 | -
-no | func_80055CFC | 80055CFC | 0x11C | - | func_800568DC | - | func_80055A50 | tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 0 | -
-no | func_80055E18 | 80055E18 | 0x220 | - | func_800568DC | - | func_80055A50 Arrow_Create | audio random tu_1C7E0 tu_304C0 tu_3E260 | 2 | -
-no | func_80056038 | 80056038 | 0x100 | - | func_800568DC | - | func_80055A50 | tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 0 | -
-no | func_80056138 | 80056138 | 0x210 | - | func_800568DC | - | func_80055A50 Arrow_Create | audio random tu_1C7E0 tu_304C0 tu_3E260 | 2 | -
-no | func_80056348 | 80056348 | 0x11C | - | func_800568DC | - | func_80055A50 | tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 0 | -
-no | func_80056464 | 80056464 | 0x234 | - | func_800568DC | - | Arrow_Create | audio random tu_1C7E0 tu_304C0 tu_3E260 | 2 | -
-no | func_80056698 | 80056698 | 0x3C | - | func_800568DC | - | - | tu_3E260 | 0 | -
-no | func_800566D4 | 800566D4 | 0x90 | - | func_800568DC | - | - | tu_26510 tu_3E260 | 0 | -
-no | func_80056764 | 80056764 | 0x8 | - | func_800568DC | - | - | - | 0 | -
-no | func_8005676C | 8005676C | 0x170 | - | - | mojo:1 | func_800568DC | tu_17620 tu_3E260 | 4 | -
-no | func_800568DC | 800568DC | 0x24C | - | func_8005676C func_80056D8C func_80056E68 | tu_304C0:3 | func_80055AC8 func_80055B04 func_80055C60 func_80055CFC func_80055E18 func_80056038 func_80056138 func_80056348 func_80056464 func_80056698 func_800566D4 func_80056764 func_80056B28 func_80058634 | collision tu_0A450 tu_19450 tu_304C0 | 2 | Unknown AI state:%d\n
-no | func_80056B28 | 80056B28 | 0x1B4 | - | func_800568DC func_80056E68 func_80057144 | - | - | tu_1C7E0 tu_304C0 tu_3E260 | 2 | -
-no | func_80056CDC | 80056CDC | 0xB0 | - | func_80056D8C func_80056E68 func_80057144 | - | - | audio random | 0 | -
-no | func_80056D8C | 80056D8C | 0xDC | - | func_80057144 | - | func_800568DC func_80056CDC | tu_3E260 tu_7A8B0 | 1 | -
-no | func_80056E68 | 80056E68 | 0x2DC | - | func_80057144 | - | func_800568DC func_80056B28 func_80056CDC | collision tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 2 | -
-no | func_80057144 | 80057144 | 0x3B4 | - | Arrow_Update | tu_304C0:2 tu_66C50:1 tu_6BA50:2 tu_72FD0:2 | func_80056B28 func_80056CDC func_80056D8C func_80056E68 | tu_304C0 vecmath | 0 | -
+START | Satyr_InitRanges | 80055A10 | 0x40 | - | - | tu_0A450:1 | - | - | 0 | -
+open ro ok | Satyr_DistanceClass | 80055A50 | 0x78 | - | Satyr_Walk Satyr_FacePlayer Satyr_Charge Satyr_Shoot Satyr_BackOff Satyr_ShootClose func_80056348 | - | - | - | 0 | -
+no | Satyr_Stand | 80055AC8 | 0x3C | - | Satyr_Update | - | - | tu_3E260 | 0 | -
+no | Satyr_Walk | 80055B04 | 0x15C | - | Satyr_Update | - | Satyr_DistanceClass | random tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 0 | -
+open ro ok | Satyr_FacePlayer | 80055C60 | 0x9C | - | Satyr_Update | - | Satyr_DistanceClass | tu_1C7E0 tu_304C0 tu_3E260 | 0 | -
+no | Satyr_Charge | 80055CFC | 0x11C | - | Satyr_Update | - | Satyr_DistanceClass | tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 0 | -
+no | Satyr_Shoot | 80055E18 | 0x220 | - | Satyr_Update | - | Satyr_DistanceClass Arrow_Create | audio random tu_1C7E0 tu_304C0 tu_3E260 | 2 | -
+no | Satyr_BackOff | 80056038 | 0x100 | - | Satyr_Update | - | Satyr_DistanceClass | tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 0 | -
+no | Satyr_ShootClose | 80056138 | 0x210 | - | Satyr_Update | - | Satyr_DistanceClass Arrow_Create | audio random tu_1C7E0 tu_304C0 tu_3E260 | 2 | -
+no | func_80056348 | 80056348 | 0x11C | - | Satyr_Update | - | Satyr_DistanceClass | tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 0 | -
+no | Satyr_Stranded | 80056464 | 0x234 | - | Satyr_Update | - | Arrow_Create | audio random tu_1C7E0 tu_304C0 tu_3E260 | 2 | -
+no | func_80056698 | 80056698 | 0x3C | - | Satyr_Update | - | - | tu_3E260 | 0 | -
+no | Satyr_Turn | 800566D4 | 0x90 | - | Satyr_Update | - | - | tu_26510 tu_3E260 | 0 | -
+no | func_80056764 | 80056764 | 0x8 | - | Satyr_Update | - | - | - | 0 | -
+no | Satyr_Create | 8005676C | 0x170 | - | - | mojo:1 | Satyr_Update | tu_17620 tu_3E260 | 4 | -
+no | Satyr_Update | 800568DC | 0x24C | - | Satyr_Create Satyr_Hurt Satyr_KnockedDown | tu_304C0:3 | Satyr_Stand Satyr_Walk Satyr_FacePlayer Satyr_Charge Satyr_Shoot Satyr_BackOff Satyr_ShootClose func_80056348 Satyr_Stranded func_80056698 Satyr_Turn func_80056764 Satyr_Defeated Satyr_Footsteps | collision tu_0A450 tu_19450 tu_304C0 | 2 | Unknown AI state:%d\n
+no | Satyr_Defeated | 80056B28 | 0x1B4 | - | Satyr_Update Satyr_KnockedDown Satyr_Collide | - | - | tu_1C7E0 tu_304C0 tu_3E260 | 2 | -
+no | Satyr_PlayHitSounds | 80056CDC | 0xB0 | - | Satyr_Hurt Satyr_KnockedDown Satyr_Collide | - | - | audio random | 0 | -
+no | Satyr_Hurt | 80056D8C | 0xDC | - | Satyr_Collide | - | Satyr_Update Satyr_PlayHitSounds | tu_3E260 tu_7A8B0 | 1 | -
+no | Satyr_KnockedDown | 80056E68 | 0x2DC | - | Satyr_Collide | - | Satyr_Update Satyr_Defeated Satyr_PlayHitSounds | collision tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 2 | -
+no | Satyr_Collide | 80057144 | 0x3B4 | - | Arrow_Update | tu_304C0:2 tu_66C50:1 tu_6BA50:2 tu_72FD0:2 | Satyr_Defeated Satyr_PlayHitSounds Satyr_Hurt Satyr_KnockedDown | tu_304C0 vecmath | 0 | -
 no | Arrow_Destroy | 800574F8 | 0x54 | - | Arrow_CreatePlayer Arrow_Create | - | - | tu_18AA0 | 0 | -
 no | Arrow_CreatePlayer | 8005754C | 0x480 | - | - | tu_72FD0:2 | Arrow_Destroy Arrow_Update | audio sqrtf tu_17620 tu_1C7E0 tu_272F0 tu_7A8B0 | 5 | -
-no | Arrow_Create | 800579CC | 0x338 | - | func_80055E18 func_80056138 func_80056464 | - | Arrow_Destroy Arrow_Update | sqrtf tu_17620 tu_1C7E0 tu_272F0 | 4 | -
-no | Arrow_Update | 80057D04 | 0x930 | - | Arrow_CreatePlayer Arrow_Create | - | func_80057144 | ares audio collision minotaur npc random sqrtf tu_0A450 tu_26510 tu_304C0 tu_4A0E0 tu_525B0 tu_54760 tu_66C50 tu_6BA50 tu_72FD0 tu_7A8B0 tu_84A90 tu_85C10 vecmath | 3 | -
-no | func_80058634 | 80058634 | 0x1BC | - | func_800568DC | - | - | audio | 4 | -
+no | Arrow_Create | 800579CC | 0x338 | - | Satyr_Shoot Satyr_ShootClose Satyr_Stranded | - | Arrow_Destroy Arrow_Update | sqrtf tu_17620 tu_1C7E0 tu_272F0 | 4 | -
+no | Arrow_Update | 80057D04 | 0x930 | - | Arrow_CreatePlayer Arrow_Create | - | Satyr_Collide | ares audio collision minotaur npc random sqrtf tu_0A450 tu_26510 tu_304C0 tu_4A0E0 tu_525B0 tu_54760 tu_66C50 tu_6BA50 tu_72FD0 tu_7A8B0 tu_84A90 tu_85C10 vecmath | 3 | -
+no | Satyr_Footsteps | 80058634 | 0x1BC | - | Satyr_Update | - | - | audio | 4 | -

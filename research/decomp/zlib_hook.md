@@ -9,7 +9,7 @@ vendored zlib (`lib/zlib`, ten call sites in `inflate`, `inflate_blocks`, `infla
 - `gZlibYield` (this TU's `.bss`) is never written in any of the four versions (only this
   function references it), so the hook never yields.
 - `.bss` piece: `D_80145E80` (8 bytes, unreferenced), `gZlibYield`, and `D_80145EEC` (global,
-  cleared by tu_0A450 `func_8000F264`; its `tu` column is blank, it falls into this piece by
+  cleared by tu_0A450 `Area_ResetState`; its `tu` column is blank, it falls into this piece by
   address).
 
 ## Functions

@@ -25,7 +25,7 @@ are `NON_MATCHING`.
   `.bss` `sRscCount` (entry count), `sRscIndex` (index pointer; the 0xC bss piece is 4 bytes +
   padding).
 - Callers: `mainproc` (`Rsc_LoadIndex` at boot), `src/game/resource`: `Resource_Read`,
-  `func_8001B068`, `Sector_Load`, `func_8001B828` (all `Rsc_GetSize` + `Rsc_Read`).
+  `ModelSlot_LoadWithGeom`, `Sector_Load`, `ModelSlot_Load` (all `Rsc_GetSize` + `Rsc_Read`).
   `Rsc_Swap16` and `Rsc_RawRead` have no callers.
 
 ## Functions (ROM order)

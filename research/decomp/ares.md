@@ -39,12 +39,12 @@ Evidence for Ares (model slot 0x16):
   `Ares_CopyVanish`), damage dealt doubled (`<< isAres` in `func_8004E72C`), detection range
   25000, own sounds (bank 2: 0x30-0x33 attack, 0x35/0x36 death, 0x37-0x39 hurt, 0x3A new
   wave, 0x3B summon).
-- In area 0x2D (`D_800BCC58`) every type-0x18 actor and thief killed increments
+- In area 0x2D (`gCurrentArea`) every type-0x18 actor and thief killed increments
   `gAresWaveKills`; `Ares_SummonWaves` waits for it to reach 4 per wave (thieves, then actors 0x20,
-  0x21, 0x22, 0x32 at the four points `D_80151F08[0..3]`), so area 0x2D is Ares' arena.
+  0x21, 0x22, 0x32 at the four points `gAresLairObjects[0..3]`), so area 0x2D is Ares' arena.
 
 Object fields (this actor): `unk_10` model slot; `unk_34` kill counter index
-(`D_800BDD5C[unk_34]++` when defeated; Ares regenerates 5 health/frame while < 0);
+(`gSfxVolume[unk_34]++` when defeated; Ares regenerates 5 health/frame while < 0);
 `unk_38` damage taken before being knocked down; `unk_3C`/`unk_6C` home z/x; `unk_40`
 wander radius; `unk_44` speed (130 = normal, 100 at creation); `unk_48` town person id;
 `unk_50` knock-back direction; `unk_54` dialog range; `unk_58` damage taken recently, or
@@ -62,8 +62,8 @@ first word used: Ares wave state 0-6); `.bss` `sAresCopy1`, `sAresCopy2` (Ares c
 
 | Function | What | Callers | Status | Proposed name |
 |---|---|---|---|---|
-| `func_8004B750` | draw: `ModelActor_Draw`, then the weapon (`func_8003EF08`) and its trail unless a town person is still waiting | `update` (set by the creator); tu_304C0 `Obj_Throw`, `Obj_Release` | matching | `Warrior_Draw` (tentative) |
-| `func_8004B7D8` | draw via `func_8003F3F4` plus the weapon | tu_304C0 `Obj_PickUp`, `Actor_Grabbed` | matching | — |
+| `func_8004B750` | draw: `ModelActor_Draw`, then the weapon (`Obj_DrawAttached`) and its trail unless a town person is still waiting | `update` (set by the creator); tu_304C0 `Obj_Throw`, `Obj_Release` | matching | `Warrior_Draw` (tentative) |
+| `func_8004B7D8` | draw via `ModelActor_DrawAttached` plus the weapon | tu_304C0 `Obj_PickUp`, `Actor_Grabbed` | matching | — |
 | `func_8004B80C` | create (x, y, z, weapon model, model slot): type 0x18, health 1, scale 16, sizes 200/300/125, weapon + trail (colour and detection range by model; 20000 in area 0x2D), anim base+0xBF | `actor_spawn` (actor 39 → `gBoss`), `Ares_Split` | NON_MATCHING: int→float conversion scheduling (known creator issue) | `Warrior_Create` (tentative) |
 | `func_8004BC6C` | defeated: fall anim (on back/front by `Obj_CanMoveBack`/`Obj_CanMoveForward`, else 0xC3), fade by 6, free self and weapon; counts the kill; Ares: copies vanish, `DLSTR06_ARES_DEFEATED` | `func_8004D368`, `func_8004DA10`, `func_8004E72C`, `func_80050934`, itself | matching | `Warrior_Defeated` (tentative) |
 | `func_8004BF44` | trail update: freed with the owner; drawn during attack anims | trail `unk_170` | matching | `WarriorTrail_Update` (tentative) |
@@ -76,7 +76,7 @@ first word used: Ares wave state 0-6); `.bss` `sAresCopy1`, `sAresCopy2` (Ares c
 | `func_8004DA10` | main state (see C comment) | creator / many states as `unk_170` | matching | `Warrior_Update` (tentative) |
 | `func_8004E72C` | collide with `other` (10 args; like `Cyclops_Collide` plus block chance) | tu_304C0 `Obj_BumpActors`; `Arrow_Update`, `Iolaus_ScanContacts`, `Hercules_ScanContacts`, `Serena_Actions`, `Serena_ScanContacts` | NON_MATCHING: block layout (0x1074 vs 0x12B0) | `Warrior_Collide` (tentative) |
 | `func_8004F9DC` | town person waiting for its dialog | creator (`unk_170`) | matching | `Warrior_WaitDialog` (tentative) |
-| `func_8004FCC8` | block check (1 in 3 for 0x14/Ares, else 1 in 4; spark `func_8007D724` + clang 0x86/0x87) | `func_8004E72C` | NON_MATCHING: obj/result `$s0`/`$s1` swap | `Warrior_TryBlock` (tentative) |
+| `func_8004FCC8` | block check (1 in 3 for 0x14/Ares, else 1 in 4; spark `Spark_Create` + clang 0x86/0x87) | `func_8004E72C` | NON_MATCHING: obj/result `$s0`/`$s1` swap | `Warrior_TryBlock` (tentative) |
 | `func_8004FE40` | choose an attack when close; returns 1 when it starts circling | `func_8004C5A8` | NON_MATCHING: block layout / tail merging | `Warrior_ChooseAttack` (tentative) |
 | `func_80050528` | forward movement during the attack animations | `func_8004DA10` | matching | — |
 | `func_8005075C` | grabbed by the player: held state `func_80050934` | tu_6BA50 `Hercules_Spells` (x2) | NON_MATCHING: one register move in the angle code | `Warrior_Grabbed` (tentative) |
@@ -103,7 +103,7 @@ evidence above.
 | old | new | status | evidence |
 |---|---|---|---|
 | `src/game/ares` (TU) | keep, or a family name such as `src/game/warrior` | tentative | Ares code + shared type-0x18 armed humanoid actor |
-| `Ares_SummonWaves` | `Ares_SummonWaves` | tentative | model 0x16 only; waves of four at `D_80151F08`, counter `gAresWaveKills` |
+| `Ares_SummonWaves` | `Ares_SummonWaves` | tentative | model 0x16 only; waves of four at `gAresLairObjects`, counter `gAresWaveKills` |
 | `Ares_Split` | `Ares_Split` | tentative | creates two model-0x16 copies |
 | `Ares_CopyVanish` | `Ares_CopyVanish` | tentative | copies fade and free themselves |
 | `func_8004BC6C` | `Warrior_Defeated` | tentative | death anim, `DLSTR06_ARES_DEFEATED` for Ares |
@@ -115,8 +115,8 @@ evidence above.
 
 ## Proposed atlas changes
 
-- `D_80151F08` (tu_66480 `.bss`): `Object *D_80151F08[4]` (Ares wave spawn points);
-  `tu_66480.h` declares it `s32`, so `ares.c` casts `((Object **)&D_80151F08)[i]`.
+- `gAresLairObjects` (tu_66480 `.bss`): `Object *gAresLairObjects[4]` (Ares wave spawn points);
+  `tu_66480.h` declares it `s32`, so `ares.c` casts `((Object **)&gAresLairObjects)[i]`.
 - `Object` field types used through casts here: `unk_5C` = weapon `Object *`; the weapon's
   `unk_50` = trail `Object *`; the trail's `unk_2C` = owner `Object *`. A union or
   `Object *` members would read better (same report as braxis for `unk_5C`/`unk_90`).
@@ -124,7 +124,7 @@ evidence above.
 - `gTriggers[i].done` / `.range` are what the ROM addresses as `D_80151880`/`D_80151888`
   (`gTriggers` + 8 / + 0x10); those two rows could be dropped or noted as fields.
 - Added prototypes (headers of other TUs): `func_8000BB28` (`Object *(s32 model)`,
-  weapon object), `D_800BD2D8`, `D_800BDD18` (tu_0A450.h); `func_8003EF08`, `func_8003F3F4`
+  weapon object), `D_800BD2D8`, `D_800BDD18` (tu_0A450.h); `Obj_DrawAttached`, `ModelActor_DrawAttached`
   (tu_3E260.h); `Actor_Wander(obj, walkAnim, standAnim, homeX, homeZ)` (tu_304C0.h);
   new `mojo.h` with `actor_spawn(actor, x, y, z)` and `Actor_SetParams(obj, arg1, actor)`.
 
@@ -154,3 +154,12 @@ evidence above.
   the `$s0`/`$s1` allocation of the whole `func_8004DA10`.
 - `func_8004D368`: the `unk_58` dispatch is an `if` chain (-1/-2 range test, -3, -4, -5),
   not a switch.
+
+## Identification pass
+
+Texture prefixes of the type-0x18 models: 0x42F `bar*` (barbarian), 0x430/0x432/0x433 `g*`,
+0x431 `goon*`, 0x7C3 `sold*` (soldier), 0x7AB `s*` with `shelms`, 0x199 `A*` (Ares), 0x648-0x64A
+`mn*` (townsmen), 0x64B `esk*`. Dialog: "Ares swooped down onto this town with his army of
+soldiers", "Ares' skeletal minions" (p1999). No single family name; the prefix stays open.
+`D_80145FA0` is `gDialogCamTargets[12]` (written as such); `D_80150760` must stay an array or struct
+(its address is kept in a register).

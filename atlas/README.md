@@ -79,7 +79,7 @@ Columns: `tu,category,us,p1999,p2000,pal,status,notes`
   subsegments and `<tu>.s` for `hasm` (hand-written asm, committed); generated `asm` TUs have no
   source yet. Use the original file name when known (`__FILE__` strings `MEMORY.c`, `MATRIX.c`,
   `RESOURCE.c` → `src/game/memory`, …; zlib → `lib/zlib/src/inflate`); otherwise
-  `<dir>/tu_<us .text rom offset, 5 hex digits>` (`src/game/tu_0A450`, `lib/libmus/src/player_fx`); or a descriptive name backed by evidence (strings,
+  `<dir>/tu_<us .text rom offset, 5 hex digits>` (`src/game/game`, `lib/libmus/src/player_fx`); or a descriptive name backed by evidence (strings,
   behaviour, another project), recorded in the journal and in `notes` ("tentative: ..." when
   weaker than a file-name string). Rename only with `atlas.py tu-rename OLD NEW "why"` (journaled
   in `renames.csv`; moves the source, rewrites configs, docs and `INCLUDE_ASM` folders).

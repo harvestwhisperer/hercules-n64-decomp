@@ -11,14 +11,14 @@ object as it stands.
 
 ---
 
-## src/game/tu_63160
+## src/game/pushblock
 
-Purpose: one actor update/AI routine (0x530; uses `guRandom`, the player pointer `D_800BD2D0`, the
-current level `D_800BCC58` with a special case for level 0x12, and the three actor slots
-`D_80151EF0/8/C`). Called from tu_2E080 (x2). No candidates.
+Purpose: one actor update/AI routine (0x530; uses `guRandom`, the player pointer `gPlayer`, the
+current level `gCurrentArea` with a special case for level 0x12, and the three actor slots
+`gOlympusBlock1/8/C`). Called from tu_2E080 (x2). No candidates.
 
 ```
-src/game/tu_63160 PushBlock_Update candidate pad; single actor-update function
+src/game/pushblock PushBlock_Update candidate pad; single actor-update function
 ```
 
 ## src/game/quat
@@ -60,16 +60,16 @@ Names (suggestions; each error string names its function):
   machine that calls the big runner Dialog_Update).
 - TU file name: `src/game/dialog` (behaviour + strings; no `__FILE__`).
 
-## src/game/tu_66480
+## src/game/trigger
 
 Purpose: level event-trigger list. `Trigger_Add` appends a trigger (type, params, object,
 callback) to the array at `gTriggers` (stride 0x3C, count `gTriggerCount`). It is called from 7 TUs,
 including all three level modules. `Trigger_Update` polls triggers by type (distance to the player,
-`D_8014606C` button/interaction flag, …). `func_80065E6C` resets level globals (called from tu_0A450).
+`D_8014606C` button/interaction flag, …). `Story_ClearObjects` resets level globals (called from tu_0A450).
 No candidates.
 
 ```
-src/game/tu_66480 Trigger_Update candidate pad; level trigger list (add/poll/reset)
+src/game/trigger Trigger_Update candidate pad; level trigger list (add/poll/reset)
 ```
 
 ## src/game/iolaus, src/game/hercules, src/game/serena — three level modules from one template
@@ -115,7 +115,7 @@ Rejected:
   6BA50 counterpart 8006F578 is `no`. High confidence it is not a cut.
 - `Iolaus_TakeHit`: only in-TU caller is 80069990, just before it. The 6BA50 counterpart 8007155C
   is `no`. Not a cut.
-- `func_8006A520`: counterpart 80071684 is `no`. Not a cut.
+- `Iolaus_LockedUpdate`: counterpart 80071684 is `no`. Not a cut.
 - `Iolaus_WalkPath`: it calls main 800680BC, is called by 80069738 and 8006A7E8 on both sides, and
   its counterpart 80071720 is `no`. Not a cut.
 
@@ -147,7 +147,7 @@ Rejected:
   80066D74 and 8006BB44 are `no`. Not a cut.
 - `Serena_Actions`: called only by 800730A8, so it is a static of main. Level-specific statics sit
   at this position in every module. Not a cut.
-- `func_80075940`, `Serena_WalkPath`: counterparts 80071684 and 80071720 are `no`. 800759A0 calls
+- `Serena_LockedUpdate`, `Serena_WalkPath`: counterparts 80071684 and 80071720 are `no`. 800759A0 calls
   main and is called by 800744D8 and 80075BA8 on both sides. Not a cut.
 
 Name for the template (suggestion only): these could become `src/game/level_<name>` once the
@@ -203,7 +203,7 @@ scRemoveClient ≈ `osScRemoveClient` (same body), scGetAudioTaskQ ≈ `osScGetC
 create-scheduler. Using the SDK names would claim identity with sched.c. Safer: `scAddClient`,
 `scRemoveClient`, `scGetAudioTaskQ`, `scCreate`. TU file: `src/game/sched` (behaviour only).
 
-## src/game/tu_7A5D0
+## src/game/gfxtask
 
 Purpose: graphics-task client of the tu_79F10 scheduler. Gfx_InitClient creates queue `gGfxClientQ`,
 registers it with scAddClient and caches the task queue via scGetGfxTaskQ. Gfx_SendTask fills an
@@ -213,10 +213,10 @@ flips the framebuffer index. Gfx_WaitFrame waits for the done messages. Its .dat
 `gGfxUcodes..D_800B814C` starts 16-aligned. No candidates.
 
 ```
-src/game/tu_7A5D0 func_800799D0 candidate pad; gfx task submit (scheduler client)
+src/game/gfxtask Gfx_InitTaskMsgs candidate pad; gfx task submit (scheduler client)
 ```
 
-## src/game/tu_7A8B0
+## src/game/effects
 
 Purpose: special effects. Effect-object spawners that set an update callback at `+0x170`, with
 the callbacks next to their spawners. The `pgen`/`ptmgr` particle generator dispatches 9 generator
@@ -225,21 +225,21 @@ types through ParticleGen_Create → ParticleGen_Update (strings `Unknown pgen t
 Ambient_Create (`Invalid amb type:%d\n`). Small level hooks are at the end.
 
 ```
-src/game/tu_7A8B0 func_80079CB0 candidate pad; effects: spawners + pgen/ptmgr particles + ambient
+src/game/effects LightningSpell_Create candidate pad; effects: spawners + pgen/ptmgr particles + ambient
 ```
 
 Rejected:
-- `func_8007BAD0`: update callback installed by func_8007B848 (`temp->unk170 = func_8007BAD0`),
+- `FireSpell_Update`: update callback installed by FireSpell_Create (`temp->unk170 = FireSpell_Update`),
   its only reference, which sits just before it. Not a cut (high).
-- `func_8007DE30`: update callback of func_8007DF00 (its only reference, right after it, and
-  8007DF00 cannot start a TU). A cut here would also strand func_8007E11C, the callback installed
-  only by func_8007DA5C before the cut, and func_8007E1C0, a frame-advance helper also called by
+- `Splash_Update`: update callback of Splash_Create (its only reference, right after it, and
+  8007DF00 cannot start a TU). A cut here would also strand Ripple_Update, the callback installed
+  only by Ripple_Create before the cut, and Sprite_Animate, a frame-advance helper also called by
   8007D2B8/8007D66C/8007DBE4 before the cut. They share the effect-object layout (+0xFC pos,
-  +0x154 scale, +0x170/+0x174 callbacks) and the `D_800A9528` frame-time scaling. Not a cut (high).
+  +0x154 scale, +0x170/+0x174 callbacks) and the `gDeltaTicks` frame-time scaling. Not a cut (high).
 
 Evidence that this is one object even though its parts look different: the last function
-Ambient_InitArea (called from tu_0A450) is the only caller of both func_8007BC94 (early effects part)
-and Ambient_Create (ambient part), and func_80083C58 is the only caller of func_8007B798. The
+Ambient_InitArea (called from tu_0A450) is the only caller of both Weather_Create (early effects part)
+and Ambient_Create (ambient part), and CyclopsShockwave_Create is the only caller of CyclopsShockwave_Update. The
 part boundaries 8007E248, 80081BA8 and 800820A4 are all `no` in .text anyway. Its .data
 800B8160–800B8194 starts 16-aligned.
 

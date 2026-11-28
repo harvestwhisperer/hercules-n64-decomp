@@ -64,7 +64,7 @@ Tools: `tools/tu_scan.py` (per-gap evidence, `research/tu/<block>_text.tsv`),
   (`research/tu/review.spec`). `MATRIX.c` is now `src/game/matrix`. Of the two `.rodata`-forced
   pairs, `boot` (boot) and `Mtx3_RotateX` (vector math) start TUs.
   Medium confidence: `src/game/renderstate` (render state), `src/game/zlib_hook` (zlib yield
-  hook), and the exact start of `src/game/tu_304C0` (`Obj_Distance`, or `Obj_DistanceTo`).
+  hook), and the exact start of `src/game/actor` (`Obj_Distance`, or `Obj_DistanceTo`).
   New evidence used: `.data` object padding (a lone word, then zeros to a 16-aligned start)
   and `.bss` gaps before a 16-aligned static; jump tables within one object are only
   8-aligned, so a 4-byte `.rodata` pad is no boundary but an 8-byte one is.
@@ -97,7 +97,8 @@ Tools: `tools/tu_scan.py` (per-gap evidence, `research/tu/<block>_text.tsv`),
   (`tools/src_check.py zlib`). Its pieces also fixed three `.rodata`/`.data` owners
   (`inflate_copyright`, the `z_errmsg` strings, `inflate_mask`) and gave libgcc's `__clz_tab`
   its own `.rodata` piece
-- [ ] identify `src/tu_8DA70` (one unreferenced function before libmus)
+- [ ] identify `src/tu_8DA70` (one unreferenced function before libmus, in C: stores its
+  argument in `.bss` and returns its square; no strings, no counterpart in libmus 3.14)
 - Evidence, strongest first:
   - inter-object padding: zero words after a function's last `jr $ra` slot up to a 16-byte
     boundary (43 in us `.text`; the linker zero-fills, verified in all versions). A pad is a
@@ -131,7 +132,7 @@ from the `ultralib` submodule (headers only); a TU's exported prototypes and glo
 `atlas/include/<tu>.h` (e.g. `atlas/include/src/game/memory.h`).
 
 - [x] `src/game/memory` in C (4 functions, all matching; `.data`/`.bss` still generated)
-- [x] `src/game/matrix` in C: 5 of 6 functions match; `func_80017A50` differs only in float
+- [x] `src/game/matrix` in C: 5 of 6 functions match; `RotMat_LoadObjF` differs only in float
   register allocation (C under `NON_MATCHING`, asm built). Model matrices are F3DEX2 `gSPMatrix`
   loads from `Mtx[0x140][2]` (index, frame buffer)
 - [x] `src/game/string` in C: all 23 helpers match (several loops are `goto` loops: the
@@ -144,7 +145,7 @@ from the `ultralib` submodule (headers only); a TU's exported prototypes and glo
   - `src/game/sched` 10/10: the game's scheduler, NuSystem `nusched.c` structure with SGI
     `sched.c`'s client API and messages (`types/sched.h`); its `.bss` is the three 0x2000 thread stacks
   - `src/game/quat` 5/5: quaternions (`eulertoquat`, `quatslerp`, ...), called by the camera only
-  - `src/game/tu_1C7E0` 20/22: random numbers, `atanf`/`atan2f`/`tanf`, integer `atan`, fixed-point
+  - `src/game/mathutil` 20/22: random numbers, `atanf`/`atan2f`/`tanf`, integer `atan`, fixed-point
     `Mtx3i_*`
   - `src/game/heap` 10/12: first-fit heap over `main_BSS_END..0x803FFFF0` with tagged blocks
   - `src/game/object` 13/15: the object pool, 300 `Object`s of 0x198 bytes (`types/object.h`)
@@ -174,12 +175,12 @@ from the `ultralib` submodule (headers only); a TU's exported prototypes and glo
   - bosses and enemies: `src/game/minotaur` 11/12, `src/game/mnem` 5/6, `src/game/witch` 6/8,
     `src/game/harpy` 6/8
   - `src/game/geometry` 4/5: collision triangles from model commands, segment/triangle tests
-- [ ] open from that pass: `D_800BDD5C` is the effects volume to `audio` (scalar) and the base of
+- [ ] open from that pass: `gSfxVolume` is the effects volume to `audio` (scalar) and the base of
   kill counters indexed by `Object.unk_34` to the enemies; `ParticleGen_Create`'s arguments depend on
   the effect type; `Object` fields are reused per object type (`unk_40`, `unk_7C`, `unk_80`, `unk_88`
   hold different things), which may want per-type unions; the harpy and witch call
   `Obj_PushOut` with three of its four arguments (no prototype in their original source);
-  the resource TU's model tables (`D_800F8240`, `D_800F6F00`, `D_800F95B0`, ...) deserve typed
+  the resource TU's model tables (`gModelSlotTriBounds`, `gModelSlotTris`, `gModelSlotVtx`, ...) deserve typed
   declarations in `resource.h` (`src/game/geometry` casts)
 - [x] fourth pass, six workers, 8 TUs, 136 functions: 92 match in every version, 44 are C under
   `NON_MATCHING`:
@@ -187,7 +188,7 @@ from the `ultralib` submodule (headers only); a TU's exported prototypes and glo
     menu and its level-select pages (opened only by p2000); PAL's localized titles
   - `src/game/camera` 19/21: camera modes (`gCameraModes`), follow camera, `ModifyCamera` presets,
     checkpoint copies; `src/game/collision` 6/7: floor landing, wall sliding, segment test
-  - `src/game/tu_13540` 13/20: object draw callbacks, immediate-mode draw helpers
+  - `src/game/objdraw` 13/20: object draw callbacks, immediate-mode draw helpers
   - enemies: `src/game/cyclops` 8/12 (boss), `src/game/thief` 8/11, `tu_54760` 7/10 (unnamed
     four-legged enemy)
   - `src/game/npc` 12/35: town NPCs and their dialog triggers; its 17 creators differ only in
@@ -199,7 +200,7 @@ from the `ultralib` submodule (headers only); a TU's exported prototypes and glo
   `gInventoryPage`, ...; element rows carry a note) until auto labels get a version prefix (below);
   `Obj_DistanceXZ`/`Obj_DistanceTo` take floats, which needs `Trigger.unk_14`..`unk_1C` as `f32`;
   npc's `.rodata` starts at us `0x80003EF0` (two "DLCHER_" strings now in `tu_56610`'s
-  `D_80003EE8`); draw callbacks stored in `Object.update` return `s32`; `func_8001A64C` is called
+  `D_80003EE8`); draw callbacks stored in `Object.update` return `s32`; `Gfx_SetupView` is called
   with three arguments by `Camera_SetViewRotation`
 - [x] fifth pass, six workers, 7 TUs, 137 functions: 97 match in every version, 40 are C under
   `NON_MATCHING`:
@@ -214,16 +215,16 @@ from the `ultralib` submodule (headers only); a TU's exported prototypes and glo
     bow and first-person aim (`Player_FindAimTarget`), her NPC form; its `.rodata` now starts at
     us `0x800063C0` (the `DLHIND_*` strings)
   - `src/game/ares` 17/25: the shared armed humanoid enemy (type 0x18, about 20 model slots) and
-    Ares (slot 0x16, `gBoss`): waves, split into three; `src/game/tu_56610` 17/26: a bow-carrying
+    Ares (slot 0x16, `gBoss`): waves, split into three; `src/game/satyr` 17/26: a bow-carrying
     enemy (actor 13, type 0x1B, model 1882 with `sy*` parts) and the shared arrow object
 - [ ] open from that pass: names for the type-0x18 enemy family (ares) and the tu_56610 archer
   (no string names them; its `sy*` parts share Serena's prefix); `tu_6BA50` is Hercules and
   `tu_66C50` Iolaus (models, textures); `Object` fields used through casts (`unk_2C`..`unk_54`
   eleven MOJO parameters, `unk_B4`/`unk_B8` health, `unk_AC` an `s32 *`, `unk_5C` weapon object);
-  `tu_66480.h` story slots `D_801517C8`..`D_80151F30` (and `D_80151F08`) hold `Object *`;
+  `tu_66480.h` story slots `gGosPedestal0`..`gGosPedestal4` (and `gAresLairObjects`) hold `Object *`;
   `gSerenaPath` (0x70 bytes) gets 11 points in area 0x3D, 0x18 bytes past its end (a game bug,
-  or the pause/serena `.bss` cut is later); `Unk_8001B5A4` fields (`nodes` → `Unk_800449F8 *`,
-  `textures` → `Unk_80040184 *`, display-list count, skeleton scale, root node); the resource TU's
+  or the pause/serena `.bss` cut is later); `ModelHeader` fields (`nodes` → `ModelNode *`,
+  `textures` → `ModelTexture *`, display-list count, skeleton scale, root node); the resource TU's
   model tables still want typed declarations in `resource.h`; `ModelActor_Draw` is written with
   macros where the ROM repeats ~30 fade cases
 - [x] sixth pass, six workers, 7 TUs, 306 functions: 253 match in every version, 53 are C under
@@ -242,15 +243,37 @@ from the `ultralib` submodule (headers only); a TU's exported prototypes and glo
     one `nop` between an `mfhi` hazard and a following `mul.s`/`mult`
   - `tools/assets/extract.py`: images (PNG, indexed PNG with the TLUT), texture banks, libmus
     samples (AIFC + WAV), effects and songs (raw), for every version (`docs/assets.md`)
-- [ ] open from that pass: `D_800BDD5C` is the effects volume in `audio.c` but a per-group kill
+- [ ] open from that pass: `gSfxVolume` is the effects volume in `audio.c` but a per-group kill
   counter array (`[unk_34]++`) in the enemy TUs; `tu_66480.h` level-object slots and
   `gWallObject` declared `s32` hold `Object *`; `Object.unk_190` is an `Object *`;
   `gSceneLights` and `gMenuResIds` are declared locally in two files each;
-  `func_8007E248`'s position/rotation parameters (`f32 *`, `s32 *`) are passed through casts;
+  `ParticleGen_Create`'s position/rotation parameters (`f32 *`, `s32 *`) are passed through casts;
   `Item_ShowPickup` takes the item (dialog.c calls it without); no internal TU boundary was found
   in `tu_304C0`, `tu_0A450` or `tu_7A8B0` (two unproven candidates in `tu_0A450`); assets: models,
   ska, mojo, dialog and strings are not extracted, songs not converted, p1999's headerless VADPCM
   has no codebook
+- [x] seventh pass (identification), six workers by subsystem: every game function is C;
+  596 symbol renames (tentative unless noted), 31 types named (`ModelHeader`, `ModelNode`,
+  `Ska*`, `CameraMode`, `Sector`, `SaveSlot`, `DialogVars`, `Particle`, `Item`, ...), 114 fields
+  renamed with `tools/field_rename.py` (compiler-driven, all versions with and without
+  `NON_MATCHING`), 16 TUs named (`game`, `actor`, `effects`, `objdraw`, `satyr`, `quadruped`,
+  `trigger`, ...); `tu_8DA70` stays unnamed. Closed from the sixth pass:
+  - `gSfxVolume` is only the effects volume; the enemies' kill counters are `gSpawnGroupKills[8]`
+    at the next word, indexed `[group - 1]` (GCC folds the `- 1` into the address)
+  - `Object.update` (0x16C) is the draw callback, now `draw`; the behaviour update at 0x170 is
+    `update`; `unk_190` (`sound`) and `gWallObject` are `Object *`, `unk_AC` (`attachMtx`) an
+    `s32 *` into `gRotMats`; story slots in `trigger.h` are `Object *`
+  - `ModelHeader` pointers are typed; the model slot tables are declared once in `resource.h`
+    (two `ModelSlot_*` loaders now match); `gSceneLights`, `gMenuResIds`, `gShadowObjects`,
+    `gLevelTable` and ~140 other duplicated local declarations removed
+  - `Item_ShowPickup(item)`; `gItems` is `Item[91]`; icon scalars are `gIconTable[]` entries
+- [ ] open from the seventh pass: `Object` fields `unk_2C`..`unk_9C` (MOJO parameters, meaning by
+  object type; several hold `Object *` for some types) want per-type unions; `gPauseMenu` lies in
+  serena's `.data` piece because pause's cut starts at `D_800B7A50` inside it (fix: tu
+  `src/game/pause`, size 0x248, drop the row, `sect_split.py`); `gContHeld` is a scalar but its
+  block is `[4]` like `gContPressed`; two apparent game bugs: the lightning spell writes 17 entries
+  into the 15-entry `gSpellEffects`, and area 0x3D's 11-point `gSerenaPath` runs into pause's
+  `gPauseSavedFov`; no names for the type-0x18 enemy family or the `quadruped` species
 - [ ] splat names its automatic labels from each version's own address, so a deleted row or a new
   size can make a version's auto label collide with an atlas name from another version (seen in
   p2000 and PAL); keep such rows until splat's auto names get a version prefix

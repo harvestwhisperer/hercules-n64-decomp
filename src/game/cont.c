@@ -4,7 +4,7 @@
 #include "src/game/main.h"
 #include "src/game/save.h"
 #include "src/game/string.h"
-#include "src/game/tu_0A450.h"
+#include "src/game/game.h"
 #include "types/unknown.h"
 
 /* Controller Pak file identity: company "60", game "NHCE" (PAL "NHCP"). */
@@ -15,84 +15,84 @@
 #define PAK_GAME_CODE 0x4E484345
 #endif
 
-extern s32 D_800AE004[MAXCONTROLLERS]; /* rumble pak found, per port */
+extern s32 sRumblePakFound[MAXCONTROLLERS]; /* rumble pak found, per port */
 extern s32 D_800AE014[MAXCONTROLLERS];
-extern s32 D_800AE024;      /* Controller Pak damaged or inconsistent */
-extern s32 D_800AE028;      /* Controller Pak initialised */
-extern s32 D_800AE02C;      /* SI lock queue created */
-extern s32 D_800AE030;      /* frame of the last rumble pak probe */
-extern s32 D_800AE03C;      /* Controller Pak: files used */
-extern s32 D_800AE040;      /* Controller Pak: free bytes */
-extern s32 D_800AE044;      /* Controller Pak changed */
-extern s32 D_800AE048;      /* save file not found */
-extern s32 D_800AE04C;      /* SI lock held by the Controller Pak functions */
+extern s32 gPakDamaged;      /* Controller Pak damaged or inconsistent */
+extern s32 gPakReady;      /* Controller Pak initialised */
+extern s32 sSiLockCreated;      /* SI lock queue created */
+extern s32 sRumbleProbeFrame;      /* frame of the last rumble pak probe */
+extern s32 sPakFilesUsed;      /* Controller Pak: files used */
+extern s32 gPakFreeBytes;      /* Controller Pak: free bytes */
+extern s32 sPakChanged;      /* Controller Pak changed */
+extern s32 sPakNoSaveFile;      /* save file not found */
+extern s32 sPakLockHeld;      /* SI lock held by the Controller Pak functions */
 extern char gPakCharTable[];   /* Controller Pak characters from code 15 on */
-extern s32 D_800AE084;
+extern s32 sPakRepairTried;
 
-extern OSMesg D_801011A0[];       /* motor command queue buffer */
-extern OSThread D_801011B0;       /* motor thread */
-extern u8 D_80101360[0x2000];     /* motor thread stack */
-extern OSContStatus D_80103360[MAXCONTROLLERS];
-extern OSMesg D_80103370[4];
-extern u8 D_80103390;             /* Controller Pak plugged, bit per port */
+extern OSMesg sMotorMesgBuf[];       /* motor command queue buffer */
+extern OSThread sMotorThread;       /* motor thread */
+extern u8 sMotorStack[0x2000];     /* motor thread stack */
+extern OSContStatus sContStatus[MAXCONTROLLERS];
+extern OSMesg sSiLockMesgBuf[4];
+extern u8 sPakPlugged;             /* Controller Pak plugged, bit per port */
 extern OSMesgQueue gSiMesgQueue;    /* SI events */
-extern u32 D_801033B0;            /* buttons held last frame */
-extern char D_801033D0[0x100];    /* file name conversion buffer */
-extern u8 D_80103510;             /* controller connected, bit per port */
-extern OSMesgQueue D_80103518;    /* SI lock (one message = free) */
+extern u32 sContPrevButtons;            /* buttons held last frame */
+extern char sPakNameBuf[0x100];    /* file name conversion buffer */
+extern u8 sContConnected;             /* controller connected, bit per port */
+extern OSMesgQueue sSiLockQueue;    /* SI lock (one message = free) */
 extern OSPfs gPfs[MAXCONTROLLERS];
-extern Unk_801038F0 D_801038F0;   /* motor command */
-extern OSMesg D_801038FC;
-extern OSMesgQueue D_80103900;    /* motor commands */
-extern OSContPad D_80103928[MAXCONTROLLERS];
+extern MotorCmd sMotorCmd;   /* motor command */
+extern OSMesg sSiMesgBuf;
+extern OSMesgQueue sMotorQueue;    /* motor commands */
+extern OSContPad sContPads[MAXCONTROLLERS];
 
-extern s32 D_800C8190;            /* checkpoint slot */
-extern s32 D_80146064;
+extern s32 gSaveSlot;            /* checkpoint slot */
+extern s32 gZLatch;
 
 /* Creates the SI lock queue, free. */
 void SiLock_Init(void) {
-    D_800AE02C = TRUE;
-    osCreateMesgQueue(&D_80103518, D_80103370, 4);
-    osSendMesg(&D_80103518, NULL, OS_MESG_NOBLOCK);
+    sSiLockCreated = TRUE;
+    osCreateMesgQueue(&sSiLockQueue, sSiLockMesgBuf, 4);
+    osSendMesg(&sSiLockQueue, NULL, OS_MESG_NOBLOCK);
 }
 
 /* Takes the SI lock (blocking). */
 void SiLock_Take(void) {
     OSMesg msg;
 
-    if (!D_800AE02C) {
+    if (!sSiLockCreated) {
         SiLock_Init();
     }
-    osRecvMesg(&D_80103518, &msg, OS_MESG_BLOCK);
+    osRecvMesg(&sSiLockQueue, &msg, OS_MESG_BLOCK);
 }
 
 /* Releases the SI lock. */
 void SiLock_Release(void) {
-    osSendMesg(&D_80103518, NULL, OS_MESG_NOBLOCK);
+    osSendMesg(&sSiLockQueue, NULL, OS_MESG_NOBLOCK);
 }
 
 /* Motor thread: starts or stops the rumble pak motor of a port on each command. */
 void Rumble_MotorThread(void *arg) {
-    Unk_801038F0 *msg;
+    MotorCmd *msg;
     s32 start;
     s32 port;
 
     while (TRUE) {
-        osRecvMesg(&D_80103900, (OSMesg *)&msg, OS_MESG_BLOCK);
+        osRecvMesg(&sMotorQueue, (OSMesg *)&msg, OS_MESG_BLOCK);
         SiLock_Take();
         start = msg->start;
         port = msg->port;
         switch (start) {
             case 1:
-                if (D_800AE004[port] && osMotorStart(&gPfs[port]) == 0) {
-                    D_80103918[port] = TRUE;
+                if (sRumblePakFound[port] && osMotorStart(&gPfs[port]) == 0) {
+                    gRumbleMotorOn[port] = TRUE;
                 }
                 break;
             case 0:
-                if (D_800AE004[port]) {
+                if (sRumblePakFound[port]) {
                     osMotorInit(&gSiMesgQueue, &gPfs[port], port);
                     if (osMotorStop(&gPfs[port]) == 0) {
-                        D_80103918[port] = FALSE;
+                        gRumbleMotorOn[port] = FALSE;
                     }
                 }
                 break;
@@ -104,25 +104,25 @@ void Rumble_MotorThread(void *arg) {
 /* Starts the motor of a port; at most every 300 frames first probes the rumble pak again,
  * and posts mempak command 101 when it is gone. */
 void Rumble_MotorOn(s32 port) {
-    if (D_800BDE08 - D_800AE030 > 300) {
-        D_800AE030 = D_800BDE08;
+    if (gFrameCount - sRumbleProbeFrame > 300) {
+        sRumbleProbeFrame = gFrameCount;
         Rumble_Probe(port);
-        if (D_800AE004[port] != 1) {
-            gDialogVars.unk_9C = 101;
+        if (sRumblePakFound[port] != 1) {
+            gDialogVars.mempakCommand = 101;
         }
     }
-    if (D_800AE004[port] == 1) {
-        D_801038F0.start = 1;
-        D_801038F0.port = port;
-        osSendMesg(&D_80103900, &D_801038F0, OS_MESG_BLOCK);
+    if (sRumblePakFound[port] == 1) {
+        sMotorCmd.start = 1;
+        sMotorCmd.port = port;
+        osSendMesg(&sMotorQueue, &sMotorCmd, OS_MESG_BLOCK);
     }
 }
 
 /* Stops the motor of a port. */
 void Rumble_MotorOff(s32 port) {
-    D_801038F0.start = 0;
-    D_801038F0.port = port;
-    osSendMesg(&D_80103900, &D_801038F0, OS_MESG_BLOCK);
+    sMotorCmd.start = 0;
+    sMotorCmd.port = port;
+    osSendMesg(&sMotorQueue, &sMotorCmd, OS_MESG_BLOCK);
 }
 
 /* Stops the motor of a port directly (pre-NMI). */
@@ -146,34 +146,34 @@ u8 Cont_Read(s32 port) {
     osContStartReadData(&gSiMesgQueue);
     osRecvMesg(&gSiMesgQueue, NULL, OS_MESG_BLOCK);
     SiLock_Release();
-    osContGetReadData(D_80103928);
-    if (D_80103510 & 1) {
+    osContGetReadData(sContPads);
+    if (sContConnected & 1) {
         u32 *prev;
 
-        buttons = D_80103928[0].button;
-        prev = &D_801033B0;
+        buttons = sContPads[0].button;
+        prev = &sContPrevButtons;
         gContHeld = buttons;
-        gContStickX[0] = D_80103928[0].stick_x;
-        gContStickY[0] = D_80103928[0].stick_y;
+        gContStickX[0] = sContPads[0].stick_x;
+        gContStickY[0] = sContPads[0].stick_y;
         gContPressed[0] = (buttons ^ *prev) & buttons;
         *prev = buttons;
     }
     if (gContPressed[0] & Z_TRIG) {
-        D_80146064 = TRUE;
+        gZLatch = TRUE;
     }
-    return D_80103510;
+    return sContConnected;
 }
 
 /* Initialises the controllers, the motor thread and the Controller Pak of port 0. */
 void Cont_Init(void) {
-    osCreateMesgQueue(&gSiMesgQueue, &D_801038FC, 1);
+    osCreateMesgQueue(&gSiMesgQueue, &sSiMesgBuf, 1);
     osSetEventMesg(OS_EVENT_SI, &gSiMesgQueue, (OSMesg)1);
-    osCreateMesgQueue(&D_80103900, D_801011A0, 1);
-    osCreateThread(&D_801011B0, 8, Rumble_MotorThread, NULL, D_80101360 + sizeof(D_80101360), 15);
-    osStartThread(&D_801011B0);
-    osContInit(&gSiMesgQueue, &D_80103510, D_80103360);
-    osPfsIsPlug(&gSiMesgQueue, &D_80103390);
-    D_800AE028 = FALSE;
+    osCreateMesgQueue(&sMotorQueue, sMotorMesgBuf, 1);
+    osCreateThread(&sMotorThread, 8, Rumble_MotorThread, NULL, sMotorStack + sizeof(sMotorStack), 15);
+    osStartThread(&sMotorThread);
+    osContInit(&gSiMesgQueue, &sContConnected, sContStatus);
+    osPfsIsPlug(&gSiMesgQueue, &sPakPlugged);
+    gPakReady = FALSE;
     Pak_Identify();
 }
 
@@ -183,28 +183,28 @@ s32 Pak_Identify(void) {
     s32 result = 0;
     s32 ret;
 
-    D_800AE004[port] = FALSE;
-    D_80103918[port] = FALSE;
+    sRumblePakFound[port] = FALSE;
+    gRumbleMotorOn[port] = FALSE;
     D_800AE014[port] = 0;
-    if (D_80103390 & (1 << port)) {
+    if (sPakPlugged & (1 << port)) {
         ret = osPfsInitPak(&gSiMesgQueue, &gPfs[port], port);
         if (ret == PFS_ERR_ID_FATAL || ret == PFS_ERR_DEVICE) {
             if (ret == PFS_ERR_ID_FATAL) {
-                D_800AE024 = TRUE;
+                gPakDamaged = TRUE;
                 result = 3;
             } else {
-                D_800AE024 = FALSE;
+                gPakDamaged = FALSE;
             }
-            D_80103390 &= ~(1 << port);
+            sPakPlugged &= ~(1 << port);
             if (osMotorInit(&gSiMesgQueue, &gPfs[port], port) == 0) {
                 result = 2;
                 Rumble_MotorOff(port);
-                D_800AE004[port] = TRUE;
-                D_800AE024 = FALSE;
+                sRumblePakFound[port] = TRUE;
+                gPakDamaged = FALSE;
             }
             return result;
         }
-        D_800AE028 = result = 1;
+        gPakReady = result = 1;
     }
     return result;
 }
@@ -212,28 +212,28 @@ s32 Pak_Identify(void) {
 /* Rescans the Controller Pak and returns the number of files used. */
 s32 Pak_GetFilesUsed(s32 init) {
     Pak_Scan(init);
-    return D_800AE03C;
+    return sPakFilesUsed;
 }
 
 /* Controller connected in a port. */
 s32 Cont_IsConnected(s32 port) {
-    return D_80103510 & (1 << port);
+    return sContConnected & (1 << port);
 }
 
 /* Controller Pak plugged in a port. */
 s32 Pak_IsPlugged(s32 port) {
-    return D_80103390 & (1 << port);
+    return sPakPlugged & (1 << port);
 }
 
 /* Rumble pak found in a port. */
 s32 Rumble_IsPresent(s32 port) {
-    return D_800AE004[port];
+    return sRumblePakFound[port];
 }
 
 /* Polls the pak bits and returns whether a pak is plugged in a port. */
 s32 Pak_PollPlugged(s32 port) {
     Pak_Lock();
-    osPfsIsPlug(&gSiMesgQueue, &D_80103390);
+    osPfsIsPlug(&gSiMesgQueue, &sPakPlugged);
     Pak_Unlock();
     return Pak_IsPlugged(port);
 }
@@ -241,25 +241,25 @@ s32 Pak_PollPlugged(s32 port) {
 /* Polls the pak bits and probes for a rumble pak in a port; returns whether one was found. */
 s32 Rumble_Probe(s32 port) {
     Pak_Lock();
-    osPfsIsPlug(&gSiMesgQueue, &D_80103390);
+    osPfsIsPlug(&gSiMesgQueue, &sPakPlugged);
     Pak_Unlock();
     if (osMotorInit(&gSiMesgQueue, &gPfs[port], port) == 0) {
         Rumble_MotorOff(port);
-        D_800AE004[port] = TRUE;
-        D_800AE024 = FALSE;
-        D_80103390 &= ~(1 << port);
+        sRumblePakFound[port] = TRUE;
+        gPakDamaged = FALSE;
+        sPakPlugged &= ~(1 << port);
     } else {
-        D_800AE004[port] = FALSE;
+        sRumblePakFound[port] = FALSE;
     }
     return Rumble_IsPresent(port);
 }
 
 /* Clears the pak bit of a port. */
 void Pak_ClearPlugged(s32 port) {
-    D_80103390 &= ~(1 << port);
+    sPakPlugged &= ~(1 << port);
 }
 
-s32 func_8001DAA4(s32 port) {
+s32 Rumble_MotorInit(s32 port) {
     return osMotorInit(&gSiMesgQueue, &gPfs[port], port);
 }
 
@@ -282,11 +282,11 @@ s32 Pak_Repair(s32 port) {
     Pak_Lock();
     Pak_Scan(TRUE);
     Pak_Unlock();
-    if (D_800AE024) {
+    if (gPakDamaged) {
         return TRUE;
     }
     Pak_FindSaveFile();
-    if (D_800AE024) {
+    if (gPakDamaged) {
         return TRUE;
     }
     return FALSE;
@@ -294,18 +294,18 @@ s32 Pak_Repair(s32 port) {
 
 /* Takes the SI lock unless already held. */
 void Pak_Lock(void) {
-    if (!D_800AE04C) {
+    if (!sPakLockHeld) {
         SiLock_Take();
     }
-    D_800AE04C = TRUE;
+    sPakLockHeld = TRUE;
 }
 
 /* Releases the SI lock if held. */
 void Pak_Unlock(void) {
-    if (D_800AE04C == TRUE) {
+    if (sPakLockHeld == TRUE) {
         SiLock_Release();
     }
-    D_800AE04C = FALSE;
+    sPakLockHeld = FALSE;
 }
 
 static const char D_800014C0[] = "";
@@ -388,19 +388,19 @@ s32 Pak_FindSaveFile(void) {
     ret = osPfsFindFile(&gPfs[0], PAK_COMPANY_CODE, PAK_GAME_CODE, (u8 *)Pak_EncodeName("HERCULES"), (u8 *)D_800014C0,
                         &fileNo);
     if (ret == PFS_ERR_NEW_PACK) {
-        D_800AE044 = TRUE;
+        sPakChanged = TRUE;
     } else {
-        D_800AE044 = FALSE;
+        sPakChanged = FALSE;
     }
     if (ret == PFS_ERR_INVALID) {
-        D_800AE048 = TRUE;
+        sPakNoSaveFile = TRUE;
     } else {
-        D_800AE048 = FALSE;
+        sPakNoSaveFile = FALSE;
     }
     if (ret == PFS_ERR_INCONSISTENT) {
-        D_800AE024 = TRUE;
+        gPakDamaged = TRUE;
     } else {
-        D_800AE024 = FALSE;
+        gPakDamaged = FALSE;
     }
     Pak_Unlock();
     return TRUE;
@@ -414,23 +414,23 @@ s32 Pak_Scan(s32 init) {
     s32 i;
     s32 result;
 
-    osPfsIsPlug(&gSiMesgQueue, &D_80103390);
+    osPfsIsPlug(&gSiMesgQueue, &sPakPlugged);
     if (init) {
-        D_800AE028 = FALSE;
+        gPakReady = FALSE;
         ret = osPfsInitPak(&gSiMesgQueue, &gPfs[0], 0);
         if (ret == PFS_ERR_ID_FATAL || ret == PFS_ERR_DEVICE) {
             if (ret == PFS_ERR_ID_FATAL) {
-                D_800AE024 = TRUE;
+                gPakDamaged = TRUE;
             } else {
-                D_800AE024 = FALSE;
+                gPakDamaged = FALSE;
             }
-            D_80103390 &= ~1;
+            sPakPlugged &= ~1;
             return FALSE;
         }
-        D_800AE024 = FALSE;
-        D_800AE028 = TRUE;
+        gPakDamaged = FALSE;
+        gPakReady = TRUE;
     }
-    ret = osPfsNumFiles(&gPfs[0], &maxFiles, &D_800AE03C);
+    ret = osPfsNumFiles(&gPfs[0], &maxFiles, &sPakFilesUsed);
     if (ret != 0) {
         if (ret == PFS_ERR_NEW_PACK) {
             return FALSE;
@@ -439,7 +439,7 @@ s32 Pak_Scan(s32 init) {
     for (i = 0; i < 16; i++) {
         gPakNoteErr[i] = osPfsFileState(&gPfs[0], i, &gPakNotes[i]);
     }
-    ret = osPfsFreeBlocks(&gPfs[0], &D_800AE040);
+    ret = osPfsFreeBlocks(&gPfs[0], &gPakFreeBytes);
     result = TRUE;
     if (ret != 0) {
         result = ret != PFS_ERR_NEW_PACK;
@@ -447,12 +447,12 @@ s32 Pak_Scan(s32 init) {
     return result;
 }
 
-/* Converts an ASCII name to Controller Pak characters in D_801033D0 (lower case as upper
+/* Converts an ASCII name to Controller Pak characters in sPakNameBuf (lower case as upper
  * case, unknown characters as code 0x30). */
 #ifdef NON_MATCHING
 /* Loop layout and the destination pointer copy differ. */
 char *Pak_EncodeName(char *src) {
-    char *dst = D_801033D0;
+    char *dst = sPakNameBuf;
     char *p;
     u8 c;
     u8 upper;
@@ -465,21 +465,21 @@ char *Pak_EncodeName(char *src) {
         p = (upper != 0) ? strchr(gPakCharTable, upper) : NULL;
         *dst++ = (p != NULL) ? p - gPakCharTable + 15 : 0x30;
     }
-    return D_801033D0;
+    return sPakNameBuf;
 }
 #else
 INCLUDE_ASM("src/game/cont", Pak_EncodeName);
 #endif
 
-/* Converts up to `len` Controller Pak characters to ASCII in D_801033D0. */
+/* Converts up to `len` Controller Pak characters to ASCII in sPakNameBuf. */
 #ifdef NON_MATCHING
 /* Register allocation of the source pointer and the counter differ. */
 char *Pak_DecodeName(u8 *src, s32 len) {
-    char *dst = D_801033D0;
+    char *dst = sPakNameBuf;
     s32 i;
     u8 c;
 
-    memset(D_801033D0, 0, sizeof(D_801033D0));
+    memset(sPakNameBuf, 0, sizeof(sPakNameBuf));
     for (i = 0; i < len; i++) {
         c = *src++;
         if (c == 0) {
@@ -488,7 +488,7 @@ char *Pak_DecodeName(u8 *src, s32 len) {
         *dst++ = (c >= 15 && c < 15 + 51) ? gPakCharTable[c - 15] : 0;
         *dst = '\0';
     }
-    return D_801033D0;
+    return sPakNameBuf;
 }
 #else
 INCLUDE_ASM("src/game/cont", Pak_DecodeName);
@@ -505,7 +505,7 @@ s32 Pak_GetFreeBytes(void) {
 }
 
 /* Mempak command 1: 4 rumble pak, 5 Controller Pak, 2 nothing in port 0. */
-s32 func_8001E378(void) {
+s32 Mempak_CheckPak(void) {
     s32 result;
 
     Pak_PollPlugged(0);
@@ -520,24 +520,24 @@ s32 func_8001E378(void) {
     return result;
 }
 
-/* Mempak command 3: saves checkpoint D_800C8190 and checks the save file; 17 if all is well,
+/* Mempak command 3: saves checkpoint gSaveSlot and checks the save file; 17 if all is well,
  * else 8. */
 #ifdef NON_MATCHING
-/* The final test of D_800AE024 branches the other way round. */
+/* The final test of gPakDamaged branches the other way round. */
 s32 Mempak_SaveCheckpoint(void) {
-    if (!D_800AE024) {
-        Save_WriteSlot(D_800C8190);
+    if (!gPakDamaged) {
+        Save_WriteSlot(gSaveSlot);
         Pak_Lock();
         Pak_Scan(TRUE);
         Pak_Unlock();
         Pak_FindSaveFile();
-        if (D_800AE044) {
+        if (sPakChanged) {
             return 8;
         }
-        if (D_800AE048) {
+        if (sPakNoSaveFile) {
             return 8;
         }
-        if (!D_800AE024) {
+        if (!gPakDamaged) {
             return 17;
         }
     }
@@ -548,19 +548,19 @@ INCLUDE_ASM("src/game/cont", Mempak_SaveCheckpoint);
 #endif
 
 /* Mempak command 5: checks port 0 for a usable Controller Pak and the save file. */
-s32 func_8001E454(void) {
+s32 Mempak_CheckSave(void) {
     s32 result = 0;
     s32 ok;
 
     if (Rumble_Probe(0)) {
-        D_800AE024 = FALSE;
+        gPakDamaged = FALSE;
         result = 4;
     } else if (!Pak_PollPlugged(0)) {
-        D_800AE024 = FALSE;
+        gPakDamaged = FALSE;
         result = 2;
-    } else if (D_800AE024) {
-        result = D_800AE084 ? 10 : 8;
-    } else if (!D_800AE028) {
+    } else if (gPakDamaged) {
+        result = sPakRepairTried ? 10 : 8;
+    } else if (!gPakReady) {
         result = 5;
         Pak_Lock();
         Pak_Scan(TRUE);
@@ -568,15 +568,15 @@ s32 func_8001E454(void) {
     } else {
         Pak_FindSaveFile();
         Pak_Lock();
-        ok = Pak_Scan(D_800AE044 | D_800AE048 | D_800AE024);
+        ok = Pak_Scan(sPakChanged | sPakNoSaveFile | gPakDamaged);
         Pak_Unlock();
-        if (D_800AE048) {
-            if (D_800AE040 / 256 < 16 || D_800AE03C == 16) {
+        if (sPakNoSaveFile) {
+            if (gPakFreeBytes / 256 < 16 || sPakFilesUsed == 16) {
                 result = 13;
             } else {
                 result = 12;
             }
-        } else if (D_800AE044) {
+        } else if (sPakChanged) {
             result = 11;
         } else if (ok) {
             result = 3;
@@ -586,11 +586,11 @@ s32 func_8001E454(void) {
 }
 
 /* Mempak command 7: 14 if a rumble pak is in port 0, else 6. */
-s32 func_8001E5C8(void) {
+s32 Mempak_CheckRumble(void) {
     s32 result;
 
     if (Rumble_Probe(0)) {
-        D_800AE084 = FALSE;
+        sPakRepairTried = FALSE;
         result = 14;
     } else {
         result = 6;
@@ -599,7 +599,7 @@ s32 func_8001E5C8(void) {
 }
 
 /* Mempak command 9: repairs the Controller Pak of port 0 (10 if still damaged, else 5). */
-s32 func_8001E604(void) {
+s32 Mempak_Repair(void) {
     s32 ok;
 
     if (Pak_Repair(0)) {
@@ -607,30 +607,30 @@ s32 func_8001E604(void) {
         Pak_Scan(TRUE);
         Pak_Unlock();
         Pak_ClearPlugged(0);
-        D_800AE084 = TRUE;
+        sPakRepairTried = TRUE;
         return 10;
     }
     Pak_Lock();
     ok = Pak_Scan(TRUE);
     Pak_Unlock();
     if (ok) {
-        D_800AE084 = TRUE;
+        sPakRepairTried = TRUE;
     } else {
-        D_800AE084 = FALSE;
+        sPakRepairTried = FALSE;
     }
     return 5;
 }
 
 /* Mempak command 15. */
-s32 func_8001E6A4(void) {
-    D_800AE024 = FALSE;
+s32 Mempak_ClearDamaged(void) {
+    gPakDamaged = FALSE;
     return 5;
 }
 
 /* Mempak command 16. */
-s32 func_8001E6B4(void) {
-    D_800AE084 = FALSE;
-    D_800AE024 = FALSE;
+s32 Mempak_ClearFlags(void) {
+    sPakRepairTried = FALSE;
+    gPakDamaged = FALSE;
     return 14;
 }
 
@@ -649,8 +649,8 @@ s32 Rumble_Reinit(s32 port) {
 
     if (osMotorInit(&gSiMesgQueue, &gPfs[port], port) == 0) {
         Rumble_MotorOff(port);
-        D_800AE004[port] = TRUE;
-        D_800AE024 = FALSE;
+        sRumblePakFound[port] = TRUE;
+        gPakDamaged = FALSE;
         found = TRUE;
     }
     return found;

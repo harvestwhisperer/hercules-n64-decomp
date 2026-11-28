@@ -5,10 +5,10 @@
 #include "src/game/resource.h"
 #include "src/game/ska.h"
 #include "src/game/string.h"
-#include "src/game/tu_0A450.h"
+#include "src/game/game.h"
 #include "types/unknown.h"
 
-/* SKA skeletal animation player (Unk_80042120): decodes the key stream of a `ska` resource
+/* SKA skeletal animation player (SkaAnim): decodes the key stream of a `ska` resource
  * (docs/resources.md) into node poses for a model, interpolates between keys and blends from
  * the previous animation; builds the node matrices; draws the drop shadow. */
 
@@ -17,11 +17,9 @@ extern f32 sIdentity3[3][3];
 extern s32 sShadowFrame;
 extern s32 sShadowVtxCount;
 extern Vtx sShadowVtx[2][30];
-extern Unk_800F6F00 *D_800F6F00[]; /* collision triangles, by model slot */
-extern Vtx *D_800F95B0[];          /* vertices, by model slot */
 
 /* Node `i` of a model, and of the animated model. */
-#define MODEL_NODE(model, i) (((Unk_800449F8 *)(model)->nodes)[i])
+#define MODEL_NODE(model, i) ((model)->nodes[i])
 #define SKA_NODE(anim, i) MODEL_NODE((anim)->model, i)
 
 /* Reports a SKA error (forwards to fatal_error). */
@@ -31,14 +29,14 @@ void ska_error(char *fmt, ...) {
 
 /* Sets up `anim` for `model`: allocates the per-node arrays and puts every node in its bind
  * pose. */
-void ska_anim_init(Unk_80042120 *anim, Unk_8001B5A4 *model) {
+void ska_anim_init(SkaAnim *anim, ModelHeader *model) {
     u8 *buf;
     s32 i;
 
     anim->data = NULL;
     anim->scaleRange = NULL;
     anim->model = model;
-    anim->transScale = 1.0 / model->unk_24;
+    anim->transScale = 1.0 / model->scale;
     anim->nodeCount = model->nodeCount;
     anim->time = 0.0f;
     anim->blend = 0.0f;
@@ -51,23 +49,23 @@ void ska_anim_init(Unk_80042120 *anim, Unk_8001B5A4 *model) {
     anim->keyStep = 1;
     anim->rotShift = 9;
     anim->keyIndex[0] = anim->keyIndex[1] = -1;
-    buf = malloc(anim->nodeCount * sizeof(Unk_8004263C) + anim->nodeCount * sizeof(Unk_8004263C) +
-                 anim->nodeCount * sizeof(Unk_80042F40) + anim->nodeCount * sizeof(Unk_80042D90) +
-                 anim->nodeCount * sizeof(Unk_80042D90) + anim->nodeCount * sizeof(Unk_8004263C) +
-                 anim->nodeCount * sizeof(Unk_8004263C));
-    anim->pose = (Unk_8004263C *)buf;
-    buf += anim->nodeCount * sizeof(Unk_8004263C);
-    anim->blendFrom = (Unk_8004263C *)buf;
-    buf += anim->nodeCount * sizeof(Unk_8004263C);
-    anim->chans = (Unk_80042F40 *)buf;
-    buf += anim->nodeCount * sizeof(Unk_80042F40);
-    anim->value = (Unk_80042D90 *)buf;
-    buf += anim->nodeCount * sizeof(Unk_80042D90);
-    anim->delta = (Unk_80042D90 *)buf;
-    buf += anim->nodeCount * sizeof(Unk_80042D90);
-    anim->keyPose[0] = (Unk_8004263C *)buf;
-    buf += anim->nodeCount * sizeof(Unk_8004263C);
-    anim->keyPose[1] = (Unk_8004263C *)buf;
+    buf = malloc(anim->nodeCount * sizeof(SkaPose) + anim->nodeCount * sizeof(SkaPose) +
+                 anim->nodeCount * sizeof(SkaChannel) + anim->nodeCount * sizeof(SkaKey) +
+                 anim->nodeCount * sizeof(SkaKey) + anim->nodeCount * sizeof(SkaPose) +
+                 anim->nodeCount * sizeof(SkaPose));
+    anim->pose = (SkaPose *)buf;
+    buf += anim->nodeCount * sizeof(SkaPose);
+    anim->blendFrom = (SkaPose *)buf;
+    buf += anim->nodeCount * sizeof(SkaPose);
+    anim->chans = (SkaChannel *)buf;
+    buf += anim->nodeCount * sizeof(SkaChannel);
+    anim->value = (SkaKey *)buf;
+    buf += anim->nodeCount * sizeof(SkaKey);
+    anim->delta = (SkaKey *)buf;
+    buf += anim->nodeCount * sizeof(SkaKey);
+    anim->keyPose[0] = (SkaPose *)buf;
+    buf += anim->nodeCount * sizeof(SkaPose);
+    anim->keyPose[1] = (SkaPose *)buf;
     for (i = 0; i < anim->nodeCount; i++) {
         anim->pose[i].scale[0] = anim->pose[i].scale[1] = anim->pose[i].scale[2] = 1.0f;
         anim->pose[i].rot[0] = SKA_NODE(anim, i).rot[0];
@@ -80,7 +78,7 @@ void ska_anim_init(Unk_80042120 *anim, Unk_8001B5A4 *model) {
 }
 
 /* Frees the per-node arrays of `anim`. */
-void ska_anim_free(Unk_80042120 *anim) {
+void ska_anim_free(SkaAnim *anim) {
     if (anim->pose != NULL) {
         free(anim->pose);
         anim->pose = NULL;
@@ -88,13 +86,13 @@ void ska_anim_free(Unk_80042120 *anim) {
 }
 
 /* Starts blending from the current pose over `frames` frames (0: no blend). */
-void ska_anim_blend(Unk_80042120 *anim, f32 frames) {
+void ska_anim_blend(SkaAnim *anim, f32 frames) {
     if (frames == 0.0) {
         anim->blend = 0.0f;
         anim->blendStep = 0.0f;
         return;
     }
-    memcpy((char *)anim->blendFrom, (char *)anim->pose, anim->nodeCount * sizeof(Unk_8004263C));
+    memcpy((char *)anim->blendFrom, (char *)anim->pose, anim->nodeCount * sizeof(SkaPose));
     anim->blend = frames;
     anim->blendStep = 1.0 / frames;
 }
@@ -102,7 +100,7 @@ void ska_anim_blend(Unk_80042120 *anim, f32 frames) {
 /* Starts animation `data` (a `ska` resource for this model) on `anim`: checks the version and
  * node count, reads the header and each node's channel code, rewinds to the first key and
  * sets the pose for frame 0. */
-void ska_load(Unk_80042120 *anim, Unk_80042438 *data) {
+void ska_load(SkaAnim *anim, SkaHeader *data) {
     s32 i;
     u32 code;
     s32 rotBits;
@@ -126,7 +124,7 @@ void ska_load(Unk_80042120 *anim, Unk_80042438 *data) {
     anim->rotShift = (data->shifts >> 4) + 1;
     anim->time = 0.0f;
     anim->bitPos = 0;
-    memset((char *)anim->chans, 0, anim->nodeCount * sizeof(Unk_80042F40));
+    memset((char *)anim->chans, 0, anim->nodeCount * sizeof(SkaChannel));
     for (i = 0; i < anim->nodeCount; i++) {
         if (anim->bitPos < 3) {
             code = (anim->bits[0] >> anim->bitPos) & 0x3F;
@@ -157,9 +155,9 @@ void ska_load(Unk_80042120 *anim, Unk_80042438 *data) {
  * from the end): decodes the two keys around it, keeping the last two decoded keys in
  * keyPose[], interpolates between them, then blends from blendFrom while `blend` frames are
  * left. Without an animation the pose is the model's bind pose. */
-void ska_anim_set_time(Unk_80042120 *anim, f32 time) {
-    Unk_8004263C *a;
-    Unk_8004263C *b;
+void ska_anim_set_time(SkaAnim *anim, f32 time) {
+    SkaPose *a;
+    SkaPose *b;
     s32 i;
     s32 key;
     s32 next;
@@ -286,16 +284,16 @@ void ska_anim_set_time(Unk_80042120 *anim, f32 time) {
 }
 
 /* Rewinds the key stream to the first key and resets the decoded values to the bind pose. */
-void ska_rewind(Unk_80042120 *anim) {
+void ska_rewind(SkaAnim *anim) {
     s32 i;
 
     anim->key = 0;
     anim->bits = anim->bitsStart;
     anim->bitPos = anim->bitPosStart;
     for (i = 0; i < anim->nodeCount; i++) {
-        anim->value[i].trans[0] = SKA_NODE(anim, i).trans[0] * anim->model->unk_24;
-        anim->value[i].trans[1] = SKA_NODE(anim, i).trans[1] * anim->model->unk_24;
-        anim->value[i].trans[2] = SKA_NODE(anim, i).trans[2] * anim->model->unk_24;
+        anim->value[i].trans[0] = SKA_NODE(anim, i).trans[0] * anim->model->scale;
+        anim->value[i].trans[1] = SKA_NODE(anim, i).trans[1] * anim->model->scale;
+        anim->value[i].trans[2] = SKA_NODE(anim, i).trans[2] * anim->model->scale;
         anim->value[i].rot[0] = SKA_NODE(anim, i).rot[0] * (1 << anim->rotShift) / 6.283185307179586;
         anim->value[i].rot[1] = SKA_NODE(anim, i).rot[1] * (1 << anim->rotShift) / 6.283185307179586;
         anim->value[i].rot[2] = SKA_NODE(anim, i).rot[2] * (1 << anim->rotShift) / 6.283185307179586;
@@ -359,7 +357,7 @@ void ska_rewind(Unk_80042120 *anim) {
  * the values. */
 #ifdef NON_MATCHING
 /* Written with generic bit-reading macros: the ROM's reader has a switch per residual width (1..7) with its own masks, so the code is about 0xA00 bytes longer. */
-void ska_decode_key(Unk_80042120 *anim, Unk_8004263C *out) {
+void ska_decode_key(SkaAnim *anim, SkaPose *out) {
     u8 *p;
     s32 bit;
     s32 scaleBits;
@@ -492,13 +490,13 @@ void ska_decode_key(Unk_80042120 *anim, Unk_8004263C *out) {
 INCLUDE_ASM("src/game/ska", ska_decode_key);
 #endif
 
-/* Builds the matrix of `node` (-1: the root, model->unk_0E) and, recursively, of its children
+/* Builds the matrix of `node` (-1: the root, model->rootNode) and, recursively, of its children
  * into mtx[node]: scale, rotation and translation are those of `parent` (the parent node's
  * accumulated pose, rotation matrix `parentRot`, NULL for none) plus the node's own from
  * `pose` (NULL: the bind pose). Rotations accumulate as angles (x, then y, then z). */
-void Model_BuildNodeMatrices(Unk_8001B5A4 *model, Unk_8004263C *pose, s32 node, Unk_8004263C *parent,
+void Model_BuildNodeMatrices(ModelHeader *model, SkaPose *pose, s32 node, SkaPose *parent,
                    f32 (*parentRot)[3], Mtx *mtx) {
-    Unk_8004263C cur;
+    SkaPose cur;
     f32 rot[3][3];
     f32 m[4][4];
     f32 tx;
@@ -516,7 +514,7 @@ void Model_BuildNodeMatrices(Unk_8001B5A4 *model, Unk_8004263C *pose, s32 node, 
     s32 i;
 
     if (node < 0) {
-        node = model->unk_0E;
+        node = model->rootNode;
     }
     if (parentRot == NULL) {
         parentRot = sIdentity3;
@@ -600,7 +598,7 @@ void Shadow_Draw(f32 *pos, f32 size, s32 flags) {
     f32 alpha[3];
     Object *obj;
     Vtx *verts;
-    Unk_800F6F00 *tri;
+    GeomTri *tri;
     f32 fade;
     f32 top;
     f32 minU;
@@ -676,14 +674,14 @@ void Shadow_Draw(f32 *pos, f32 size, s32 flags) {
         }
         if (gGeomSubset[i].obj != obj) {
             obj = gGeomSubset[i].obj;
-            rel.x = pos[0] - obj->unk_FC[0];
-            rel.y = pos[1] - obj->unk_FC[1];
-            rel.z = pos[2] - obj->unk_FC[2];
-            verts = D_800F95B0[obj->unk_10];
+            rel.x = pos[0] - obj->worldPos[0];
+            rel.y = pos[1] - obj->worldPos[1];
+            rel.z = pos[2] - obj->worldPos[2];
+            verts = gModelSlotVtx[obj->vid];
             gSPMatrix(gDisplayListHead++, OS_K0_TO_PHYSICAL(obj->mtx), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
             top = rel.y + 5.7;
         }
-        tri = &D_800F6F00[obj->unk_10][gGeomSubset[i].tri];
+        tri = &gModelSlotTris[obj->vid][gGeomSubset[i].tri];
         a.x = verts[tri->v[1]].v.ob[0] - verts[tri->v[0]].v.ob[0];
         a.y = verts[tri->v[1]].v.ob[1] - verts[tri->v[0]].v.ob[1];
         a.z = verts[tri->v[1]].v.ob[2] - verts[tri->v[0]].v.ob[2];

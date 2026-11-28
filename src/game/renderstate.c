@@ -12,7 +12,7 @@ extern s32 D_800A8818;
 extern Gfx gRenderModes[];   /* render modes, 1-cycle */
 extern Gfx gRenderModesFog[];   /* render modes, 2-cycle (fog) */
 extern s32 D_800A8870;
-extern u16 D_800A8876;     /* texture scale for texture mode 1 */
+extern u16 sTexGenScale;     /* texture scale for texture mode 1 */
 
 /* Emits a render state: pipe sync, all geometry mode bits cleared, cycle type, combine mode,
  * render mode, then the new geometry mode. */
@@ -74,14 +74,14 @@ void RenderState_Set(s32 mode) {
             gDPSetTexturePersp(gDisplayListHead++, G_TP_PERSP);
             gDPSetTextureLOD(gDisplayListHead++, G_TL_TILE);
             gDPSetTextureFilter(gDisplayListHead++, G_TF_BILERP);
-            gSPTexture(gDisplayListHead++, D_800A8876, D_800A8876, 0, G_TX_RENDERTILE, G_ON);
+            gSPTexture(gDisplayListHead++, sTexGenScale, sTexGenScale, 0, G_TX_RENDERTILE, G_ON);
             gDPLoadTextureBlock(gDisplayListHead++, D_800A88B8, G_IM_FMT_RGBA, G_IM_SIZ_16b, 32, 32, 0,
                                 G_TX_WRAP | G_TX_NOMIRROR, G_TX_WRAP | G_TX_NOMIRROR, 5, 5,
                                 G_TX_NOLOD, G_TX_NOLOD);
             break;
         case 2:
             state.geometryMode |= G_TEXTURE_GEN;
-            func_8001A978();
+            Gfx_SetHiliteTile();
             gSPTexture(gDisplayListHead++, 0x7C0, 0x7C0, 0, G_TX_RENDERTILE, G_ON);
             gDPSetPrimColor(gDisplayListHead++, 0, 0, 0xAF, 0x00, 0xAF, 0x12);
             gDPSetTextureLOD(gDisplayListHead++, G_TL_TILE);

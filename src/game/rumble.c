@@ -3,113 +3,113 @@
 #include "src/game/cont.h"
 #include "types/unknown.h"
 
-extern s32 D_800B4B40;        /* pulse: ticks the motor stays off */
-extern s32 D_800B4B44;        /* pulse: ticks the motor stays on */
+extern s32 sRumbleOffTicks;        /* pulse: ticks the motor stays off */
+extern s32 sRumbleOnTicks;        /* pulse: ticks the motor stays on */
 extern s32 gRumblePulseTimes[2][10]; /* off and on ticks per pulse strength 0..9 */
-extern s32 D_800B4B98;        /* pulse: ticks left in the current phase */
-extern s32 D_800B4B9C;        /* rumble running */
-extern s32 D_800B4BA0;        /* ticks left */
-extern s32 D_800B4BA4;        /* pulsed (otherwise continuous) */
+extern s32 sRumblePhaseTicks;        /* pulse: ticks left in the current phase */
+extern s32 sRumbleActive;        /* rumble running */
+extern s32 sRumbleTicksLeft;        /* ticks left */
+extern s32 sRumblePulsed;        /* pulsed (otherwise continuous) */
 
-extern OSThread D_801453D0;         /* thread, followed by its 0x800-byte stack */
-extern Unk_80104440 D_80145D80[4];  /* command ring; its address is the stack top */
-extern s32 D_80145DA0;              /* next command slot */
+extern OSThread sRumbleThread;         /* thread, followed by its 0x800-byte stack */
+extern ThreadCmd sRumbleCmdRing[4];  /* command ring; its address is the stack top */
+extern s32 sRumbleCmdNext;              /* next command slot */
 extern s32 D_80145DA4;
-extern Unk_80104440 D_80145DA8;     /* timer tick message (command 0) */
-extern s32 D_80145DB0;              /* controller port */
-extern OSMesg D_80145DB8[4];
-extern OSTimer D_80145DC8;
+extern ThreadCmd sRumbleTickMsg;     /* timer tick message (command 0) */
+extern s32 sRumblePort;              /* controller port */
+extern OSMesg sRumbleMesgBuf[4];
+extern OSTimer sRumbleTimer;
 extern OSMesgQueue gRumbleQueue;      /* commands and timer ticks */
 
 /* Starts the thread and its 25 ms tick. */
 void Rumble_Init(void) {
     D_80145DA4 = 0;
-    D_80145DA0 = 0;
-    D_80145DA8.cmd = 0;
-    D_80145DA8.arg = 0;
-    osCreateMesgQueue(&gRumbleQueue, D_80145DB8, 4);
-    osCreateThread(&D_801453D0, 5, Rumble_ThreadMain, NULL, D_80145D80, 15);
-    osStartThread(&D_801453D0);
-    osSetTimer(&D_80145DC8, OS_USEC_TO_CYCLES(25000), OS_USEC_TO_CYCLES(25000), &gRumbleQueue, &D_80145DA8);
+    sRumbleCmdNext = 0;
+    sRumbleTickMsg.cmd = 0;
+    sRumbleTickMsg.arg = 0;
+    osCreateMesgQueue(&gRumbleQueue, sRumbleMesgBuf, 4);
+    osCreateThread(&sRumbleThread, 5, Rumble_ThreadMain, NULL, sRumbleCmdRing, 15);
+    osStartThread(&sRumbleThread);
+    osSetTimer(&sRumbleTimer, OS_USEC_TO_CYCLES(25000), OS_USEC_TO_CYCLES(25000), &gRumbleQueue, &sRumbleTickMsg);
 }
 
 /* Posts a command: 1 = pulse strength, 2 = duration in ticks, 3 = pulsed, 4 = start, 5 = stop. */
 void Rumble_SendCmd(s32 cmd, s32 arg) {
-    D_80145D80[D_80145DA0].arg = arg;
-    D_80145D80[D_80145DA0].cmd = cmd;
-    osSendMesg(&gRumbleQueue, &D_80145D80[D_80145DA0], OS_MESG_BLOCK);
-    D_80145DA0++;
-    if (D_80145DA0 == 4) {
-        D_80145DA0 = 0;
+    sRumbleCmdRing[sRumbleCmdNext].arg = arg;
+    sRumbleCmdRing[sRumbleCmdNext].cmd = cmd;
+    osSendMesg(&gRumbleQueue, &sRumbleCmdRing[sRumbleCmdNext], OS_MESG_BLOCK);
+    sRumbleCmdNext++;
+    if (sRumbleCmdNext == 4) {
+        sRumbleCmdNext = 0;
     }
 }
 
 /* Runs the commands; on each tick switches the motor on or off and counts the duration down. */
 void Rumble_ThreadMain(void *arg) {
-    Unk_80104440 *msg;
+    ThreadCmd *msg;
     s32 cmd;
     s32 val;
 
     while (TRUE) {
         osRecvMesg(&gRumbleQueue, (OSMesg *)&msg, OS_MESG_BLOCK);
         cmd = msg->cmd;
-        D_80145DB0 = 0;
+        sRumblePort = 0;
         val = msg->arg;
         switch (cmd) {
             case 0:
-                if (!D_800B4B9C) {
+                if (!sRumbleActive) {
                     break;
                 }
-                if (--D_800B4BA0 != 0) {
-                    if (D_800B4BA4) {
-                        if (D_80103918[D_80145DB0]) {
-                            if (D_800B4B98 == 0) {
-                                Rumble_MotorOff(D_80145DB0);
-                                D_800B4B98 = D_800B4B40;
+                if (--sRumbleTicksLeft != 0) {
+                    if (sRumblePulsed) {
+                        if (gRumbleMotorOn[sRumblePort]) {
+                            if (sRumblePhaseTicks == 0) {
+                                Rumble_MotorOff(sRumblePort);
+                                sRumblePhaseTicks = sRumbleOffTicks;
                             } else {
-                                D_800B4B98--;
+                                sRumblePhaseTicks--;
                             }
                         } else {
-                            if (D_800B4B98 == 0) {
-                                Rumble_MotorOn(D_80145DB0);
-                                D_800B4B98 = D_800B4B44;
+                            if (sRumblePhaseTicks == 0) {
+                                Rumble_MotorOn(sRumblePort);
+                                sRumblePhaseTicks = sRumbleOnTicks;
                             } else {
-                                D_800B4B98--;
+                                sRumblePhaseTicks--;
                             }
                         }
-                    } else if (!D_80103918[D_80145DB0]) {
-                        Rumble_MotorOn(D_80145DB0);
+                    } else if (!gRumbleMotorOn[sRumblePort]) {
+                        Rumble_MotorOn(sRumblePort);
                     }
                 } else {
-                    D_800B4B9C = 0;
-                    D_800B4BA4 = 0;
-                    D_800B4BA0 = 0;
-                    D_800B4B98 = 0;
-                    D_800B4B44 = 0;
-                    D_800B4B40 = 0;
-                    Rumble_MotorOff(D_80145DB0);
+                    sRumbleActive = 0;
+                    sRumblePulsed = 0;
+                    sRumbleTicksLeft = 0;
+                    sRumblePhaseTicks = 0;
+                    sRumbleOnTicks = 0;
+                    sRumbleOffTicks = 0;
+                    Rumble_MotorOff(sRumblePort);
                 }
                 break;
             case 1:
-                D_800B4B40 = gRumblePulseTimes[0][val];
-                D_800B4B44 = gRumblePulseTimes[1][val];
+                sRumbleOffTicks = gRumblePulseTimes[0][val];
+                sRumbleOnTicks = gRumblePulseTimes[1][val];
                 break;
             case 2:
-                D_800B4BA0 = val;
+                sRumbleTicksLeft = val;
                 break;
             case 3:
-                D_800B4BA4 = val;
+                sRumblePulsed = val;
                 break;
             case 4:
-                D_800B4B9C = 1;
+                sRumbleActive = 1;
                 break;
             case 5:
-                D_800B4B9C = 0;
-                D_800B4BA0 = 0;
-                D_800B4BA4 = 0;
-                D_800B4B40 = 0;
-                D_800B4B44 = 0;
-                Rumble_MotorOff(D_80145DB0);
+                sRumbleActive = 0;
+                sRumbleTicksLeft = 0;
+                sRumblePulsed = 0;
+                sRumbleOffTicks = 0;
+                sRumbleOnTicks = 0;
+                Rumble_MotorOff(sRumblePort);
                 break;
             case 6:
                 break;

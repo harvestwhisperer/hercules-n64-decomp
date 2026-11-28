@@ -1,13 +1,13 @@
 # src/game/audio  us 24270-25AE0  25 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | Audio_Init | 80023670 | 0x84 | - | - | tu_19450:1 | Audio_ThreadMain | createmesgqueue createthread startthread | 0 | -
-? ro ok | Audio_SendCmd | 800236F4 | 0x80 | - | Audio_PlaySfxAt SoundEmitter_Remove SoundEmitter_Update func_800243E0 Audio_SetMusicFade Audio_UpdateMusicFade Audio_SetSfxFade Audio_UpdateSfxFade | level:4 minotaur:1 pause:2 save:1 tu_0A450:2 tu_46700:1 tu_4A0E0:1 | - | sendmesg | 0 | -
+? ro ok | Audio_SendCmd | 800236F4 | 0x80 | - | Audio_PlaySfxAt SoundEmitter_Remove SoundEmitter_Update Audio_PlayAreaSong Audio_SetMusicFade Audio_UpdateMusicFade Audio_SetSfxFade Audio_UpdateSfxFade | level:4 minotaur:1 pause:2 save:1 tu_0A450:2 tu_46700:1 tu_4A0E0:1 | - | sendmesg | 0 | -
 ? ro ok | Audio_ThreadMain | 80023774 | 0x5D4 | - | Audio_Init | - | Audio_LoadSong Audio_InitMusic Audio_LoadFxBanks | random recvmesg tu_26510 tu_8DA90 | 1 | -
 no | Audio_PlaySfxAt | 80023D48 | 0x298 | - | - | ares:11 braxis:3 dialog:1 fade:1 level:13 minotaur:9 npc:6 pause:1 save:14 tu_0A450:8 tu_304C0:11 tu_46700:4 tu_4A0E0:7 tu_525B0:5 tu_54760:7 tu_56610:7 tu_63160:1 tu_66C50:6 tu_6BA50:10 tu_72FD0:4 tu_7A8B0:5 tu_84A90:4 tu_85C10:6 | Audio_SendCmd | sqrtf tu_1C7E0 | 2 | -
 open ro ALIGN us | SoundEmitter_Remove | 80023FE0 | 0x40 | - | SoundEmitter_Create | - | Audio_SendCmd | tu_18AA0 | 0 | -
 open ro ALIGN us | SoundEmitter_Update | 80024020 | 0x320 | - | SoundEmitter_Create | - | Audio_SendCmd | random sqrtf tu_1C7E0 | 2 | -
 open ro ok | SoundEmitter_Create | 80024340 | 0xA0 | - | - | level:2 mojo:2 npc:1 tu_0A450:1 tu_46700:1 tu_7A8B0:2 | SoundEmitter_Remove SoundEmitter_Update | tu_18AA0 | 0 | -
-open ro ok | func_800243E0 | 800243E0 | 0xF0 | - | - | minotaur:1 tu_0A450:1 tu_46700:1 tu_4A0E0:1 | Audio_SendCmd | - | 1 | -
+open ro ok | Audio_PlayAreaSong | 800243E0 | 0xF0 | - | - | minotaur:1 tu_0A450:1 tu_46700:1 tu_4A0E0:1 | Audio_SendCmd | - | 1 | -
 ? ro ok | PiDmaRead | 800244D0 | 0xD0 | - | Audio_LoadSong Audio_InitMusic Audio_LoadFxBanks | tu_1DB90:2 | - | invaldcache pidma recvmesg | 0 | -
 open ro ok | Audio_LoadSong | 800245A0 | 0x7C | - | Audio_ThreadMain | - | PiDmaRead | pigetstat | 0 | -
 no | Audio_InitMusic | 8002461C | 0x130 | - | Audio_ThreadMain | - | PiDmaRead | pigetstat tu_8DA90 | 0 | -

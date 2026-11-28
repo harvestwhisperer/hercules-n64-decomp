@@ -12,7 +12,7 @@ Evidence:
 
 - Text: `"Bad fontid:%d\n"` (`Text_SetFont`). Two font descriptors in `.data`
   (`gFont0`, `gFontDigits`, `{s16 width, height, unk_4; u8 *glyphs; void (*putChar)(u8)}`,
-  new type `Unk_800B4390`): font 0 is 16x12 I8 cells starting at `' '` (`gFont0Glyphs`, 108
+  new type `Font`): font 0 is 16x12 I8 cells starting at `' '` (`gFont0Glyphs`, 108
   glyphs, 109 in PAL), font 1 is 8x10 digit cells (`gFontDigitsGlyphs`, 14 glyphs for
   `' ' '+' '-' '/' '0'-'9'`, 0x460 bytes = 14 x 8 x 10, data owned by this TU). The first row of
   each cell marks the glyph width (`Font_MeasureGlyphs` stores one past the first set pixel). The
@@ -27,10 +27,10 @@ Evidence:
   (`types/rsc.h`) headers for RGBA images; CI8 images are headerless.
 - The dissolve (`Dissolve_Update`): 64x32 CI8 pattern tiled 5x8 over the screen with random tile
   offsets (`RandRange`) every frame; its TLUT alpha bits are switched one entry at a time
-  (`D_80103940` counter, alpha compare threshold 100). Used only by `fade`.
+  (`sDissolveStep` counter, alpha compare threshold 100). Used only by `fade`.
 - `Draw3DSpriteTex32x32x32Max`: own `"Draw3DSpriteTex32x32x32Max() no more vtxs. Used:(%d)\n"`
-  string; vertices from the per-frame stack in `src/game/memory` (`func_80011070`,
-  `D_800C81D0`, `func_800110C4`), like the `Draw*` functions in `tu_13540`. Called only by
+  string; vertices from the per-frame stack in `src/game/memory` (`DynVtx_Begin`,
+  `gDynVtx`, `DynVtx_Commit`), like the `Draw*` functions in `tu_13540`. Called only by
   `tu_7A8B0` (6 object draw callbacks).
 
 TU name: the code is a 2D drawing / text module; no file-name string. Proposed (tentative)
@@ -53,7 +53,7 @@ part; the 3D sprite is the odd one out).
 | `Text_SetPos` | sets the text cursor | 9 TUs | matching | `Text_SetPos` (tentative) |
 | `Text_PutChar` | draws one character (the only `putChar` of both fonts, called through `gTextCharFunc`) | via pointer | matching | `Text_PutChar` (tentative) |
 | `Text_PutInt` | decimal number, `'-'` first when negative | save, tu_0A450 | matching | — |
-| `DrawScrollingTile` | full-screen 320x256 rectangle of a 32x32 RGBA16/32 image, wrapped, scrolled (+3, -2 per call, `D_80103954/58`) | save (`0x400, 0x400, 0x7FFF`; 4th arg unused) | matching | `DrawScrollingTile` (tentative) |
+| `DrawScrollingTile` | full-screen 320x256 rectangle of a 32x32 RGBA16/32 image, wrapped, scrolled (+3, -2 per call, `sTileScrollS/58`) | save (`0x400, 0x400, 0x7FFF`; 4th arg unused) | matching | `DrawScrollingTile` (tentative) |
 | `DrawI8Mask` | 64x64 I8 image window (x0,y0)-(x1,y1) stretched over 320x240, black where intensity passes alpha 100 | fade (`Fade_DrawEmblem`) | matching | `DrawI8Mask` (tentative) |
 | `Dissolve_Update` | dissolve: cmd 1 start, 0 step + draw, 2 draw, 3 reset; returns 1/2 when done | fade | NON_MATCHING: register allocation (ROM spills the result to the stack, keeps 0x04000400 in `$fp`) | `Dissolve_Update` (tentative) |
 | `Tlut_SetAlphaAll` | sets the alpha bit of all 256 TLUT colors | level, pause, save, tu_0A450 | matching | `Tlut_SetAlphaAll` (tentative) |
@@ -66,13 +66,13 @@ part; the 3D sprite is the odd one out).
 | `DrawImagePlain` | RGBA16/32 `RscImage`, rows, prim depth z (not scaled), zoom 0/1; returns width | dialog, tu_0A450 | matching | `DrawImagePlain` (tentative) |
 | `DrawImage` | same, texels x prim color `color[4]` (always) | level, pause, tu_0A450 | matching | (already named) |
 | `Draw3DSpriteTex32x32x32Max` | double-sided textured quad (CI4 + TLUT, RGBA16, RGBA32) turned by the object's angles; see code comment for fields | tu_7A8B0 (6) | matching | (named) |
-| `DrawScrollingPanorama` | 512x152 CI8 title panorama in 38 strips of 4 rows, s scroll +2 per frame (`D_800B43EC`) | level `FrontEnd_Draw` | NON_MATCHING: the ROM hoists the 0x04000400 texture-rectangle word out of the loop | (already named) |
+| `DrawScrollingPanorama` | 512x152 CI8 title panorama in 38 strips of 4 rows, s scroll +2 per frame (`sPanoramaScrollS`) | level `FrontEnd_Draw` | NON_MATCHING: the ROM hoists the 0x04000400 texture-rectangle word out of the loop | (already named) |
 
 Object fields used by `Draw3DSpriteTex32x32x32Max` (no changes made to `Object`): `unk_18` alpha
 override / visibility (> 0), `unk_1C` image resource, `unk_2C/30/34` color r/g/b (low byte),
 `unk_38` alpha (low byte, also must be > 0), `unk_3C` distance divisor for scale mode -99,
 `unk_58` view-axis cull range (0 = none), `unk_5C` origin at the bottom edge, `unk_60` passed to
-`func_8001727C`, `unk_4/8/C` angles (u16), `scale[3]`.
+`RotMat_Load`, `unk_4/8/C` angles (u16), `scale[3]`.
 
 Findings worth a look elsewhere:
 
@@ -115,12 +115,12 @@ Findings worth a look elsewhere:
 | `gTextX` / `gTextY` | `gTextX` / `gTextY` | tentative | cursor |
 | `gFontWidth` / `gFontHeight` | `gFontWidth` / `gFontHeight` | tentative | current cell size |
 | `gTextR` / `gTextG` / `gTextB` | `gTextR` / `gTextG` / `gTextB` | tentative | text color setters |
-| `Unk_800B4390` | `Font` | tentative | "Bad fontid" + layout |
+| `Font` | `Font` | tentative | "Bad fontid" + layout |
 | TU `src/game/draw2d` | `src/game/draw2d` | tentative | text + 2D blits + dissolve (behaviour only) |
 
 ## Proposed atlas changes
 
-- `gFont0` and `gFontDigits`: size 0x10, type `Unk_800B4390`; delete the field labels
+- `gFont0` and `gFontDigits`: size 0x10, type `Font`; delete the field labels
   `D_800B4392`, `D_800B4394`, `D_800B4398`, `D_800B439C`, `D_800B43A2`, `D_800B43A4`,
   `D_800B43A8`, `D_800B43AC` (the C reads them as struct members; they stay as labels in the
   generated `.data` only).
@@ -158,3 +158,13 @@ Findings worth a look elsewhere:
 - Draw functions returning `width` show up as `addu $v0, $s0, $zero` before the epilogue.
 - The prologue swap in `DrawImageCI8` / `DrawImageCI8Scaled` (last stack argument loaded before
   `width`) did not change with K&R definitions or local copies.
+
+## Identification pass (data)
+
+- `gFont0`/`gFontDigits` 0x10 each (`Font` → `Font`), `gFontDigitsGlyphs` 0x460,
+  `gGlyphWidths` 0x100. `Font.unk_4` (10 for font 0, 99 for the digits) is copied to `D_800B43C0`
+  and never read.
+- `gFontId` is declared once, in `draw2d.h` (`tu_272F0` resets it to -1).
+- Statics named in the rename map: dissolve state `sDissolveStep/Image/Tlut/Dir/Speed`
+  (`sDissolveStep..50`) and tile offsets `sDissolveOfsS/T` (`sDissolveOfsS/EA`); scrolls `sTileScrollS/T`
+  (`sTileScrollS/58`, `DrawScrollingTile`), `sPanoramaScrollS/T` (`sPanoramaScrollS/F0`).

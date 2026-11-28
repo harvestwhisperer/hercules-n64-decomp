@@ -2,8 +2,8 @@
 #include "src/game/audio.h"
 #include "src/game/fade.h"
 #include "src/game/resource.h"
-#include "src/game/tu_0A450.h"
-#include "src/game/tu_13540.h"
+#include "src/game/game.h"
+#include "src/game/objdraw.h"
 #include "src/game/main.h"
 #include "src/game/draw2d.h"
 
@@ -36,7 +36,7 @@
 #define FADE_QUAD_HELD 7
 #define FADE_QUAD_IN 8
 
-extern s32 D_800BDB24;
+extern s32 gDemoEnded;
 extern s32 gFadeLevel; /* fade level: 0 (clear) .. 255 (opaque) */
 extern f32 sFadeEmblemAngle; /* emblem rotation angle */
 
@@ -65,14 +65,14 @@ void Fade_Start(s32 out, s32 kind) {
             }
             break;
         case 1:
-            if (D_800BDDD0) {
-                if (D_800BDB24) {
+            if (gDemoPlaying) {
+                if (gDemoEnded) {
                     Audio_FadeOut(23);
                 } else {
-                    Audio_SetMusicFade(-(D_800BD464 / 14));
+                    Audio_SetMusicFade(-(gMusicVolume / 14));
                 }
             } else {
-                Audio_SetMusicFade(-(D_800BD464 / 23));
+                Audio_SetMusicFade(-(gMusicVolume / 23));
             }
             gFadeState = FADE_DISSOLVE;
             if (out) {
@@ -133,7 +133,7 @@ void Fade_Stop(void) {
 /* Advances the fade by one frame and draws it. */
 void Fade_Update(void) {
     u8 color[4] = { 0, 0, 0, 0 };
-    s32 step = D_800A9554;
+    s32 step = gDeltaFrames;
     s32 level;
 
     if (step > 17) {

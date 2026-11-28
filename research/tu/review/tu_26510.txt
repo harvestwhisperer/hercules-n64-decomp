@@ -1,10 +1,10 @@
-# src/game/tu_26510  us 26510-26930  10 functions
+# src/game/motion  us 26510-26930  10 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | AngleApproach | 80025910 | 0x78 | - | - | ares:3 braxis:1 camera:2 minotaur:4 npc:5 tu_304C0:3 tu_4A0E0:3 tu_525B0:3 tu_54760:3 tu_56610:1 tu_66C50:3 tu_6BA50:3 tu_72FD0:2 | WrapAngleS16 | - | 0 | -
 ? ro ok | WrapAngleS16 | 80025988 | 0x24 | - | AngleApproach | ares:3 camera:5 level:1 npc:1 tu_0A450:1 tu_304C0:6 tu_4A0E0:1 tu_525B0:1 tu_56610:1 tu_66C50:3 tu_6BA50:3 tu_72FD0:3 | - | - | 0 | -
 no | Obj_ApplyVelocity | 800259AC | 0x60 | - | - | ares:5 braxis:3 level:3 minotaur:3 npc:6 tu_0A450:2 tu_304C0:3 tu_46700:1 tu_4A0E0:3 tu_525B0:4 tu_54760:2 tu_56610:6 tu_63160:1 tu_7A8B0:1 tu_84A90:2 tu_85C10:1 | - | - | 1 | -
 no | Obj_ApplyAccel | 80025A0C | 0x60 | - | - | level:1 tu_0A450:1 tu_56610:1 tu_63160:1 | - | - | 1 | -
-no | func_80025A6C | 80025A6C | 0x48 | - | - | tu_0A450:1 tu_4A0E0:1 tu_66C50:2 tu_6BA50:3 tu_72FD0:2 | - | - | 0 | -
+no | Obj_ApplyVelocityDt | 80025A6C | 0x48 | - | - | tu_0A450:1 tu_4A0E0:1 tu_66C50:2 tu_6BA50:3 tu_72FD0:2 | - | - | 0 | -
 no | Obj_SetForwardSpeed | 80025AB4 | 0x60 | - | - | ares:1 tu_4A0E0:1 tu_66C50:3 tu_6BA50:3 tu_72FD0:2 | - | tu_1C7E0 | 0 | -
 no | Obj_TickTimer | 80025B14 | 0x1C | - | - | audio:1 dialog:1 level:2 pause:1 save:3 tu_13540:1 tu_6BA50:1 tu_7A8B0:4 | - | - | 0 | -
 ? ro ALIGN us | ipow | 80025B30 | 0x38 | - | - | string:1 | - | - | 0 | -

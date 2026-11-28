@@ -4,10 +4,10 @@ START | Thief_Create | 800519B0 | 0x198 | - | - | mojo:1 | Thief_Update | tu_176
 no | Thief_Defeated | 80051B48 | 0xB8 | - | Thief_KnockedDown Thief_Update Thief_Contact | - | - | tu_304C0 tu_3E260 | 0 | -
 open ro ok | Thief_Wander | 80051C00 | 0x4E0 | - | Thief_TurnToPlayer Thief_Update | - | - | sqrtf tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 0 | -
 open ro ok | Thief_Approach | 800520E0 | 0x3DC | - | Thief_Update | - | - | audio random tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 0 | -
-no | func_800524BC | 800524BC | 0xAC | - | Thief_Hurt Thief_KnockedDown Thief_Contact | - | - | audio random | 0 | -
-no | Thief_Hurt | 80052568 | 0x110 | - | Thief_Contact | - | func_800524BC Thief_Update | tu_3E260 tu_7A8B0 | 1 | -
-no | Thief_KnockedDown | 80052678 | 0x2DC | - | Thief_Contact | tu_304C0:1 | Thief_Defeated func_800524BC Thief_Update | collision tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 1 | -
+no | Thief_PlayHitSounds | 800524BC | 0xAC | - | Thief_Hurt Thief_KnockedDown Thief_Contact | - | - | audio random | 0 | -
+no | Thief_Hurt | 80052568 | 0x110 | - | Thief_Contact | - | Thief_PlayHitSounds Thief_Update | tu_3E260 tu_7A8B0 | 1 | -
+no | Thief_KnockedDown | 80052678 | 0x2DC | - | Thief_Contact | tu_304C0:1 | Thief_Defeated Thief_PlayHitSounds Thief_Update | collision tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 1 | -
 no | Thief_TurnToPlayer | 80052954 | 0x188 | - | Thief_Update | - | Thief_Wander | tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 0 | -
 no | Thief_Update | 80052ADC | 0x6F4 | - | Thief_Create Thief_Hurt Thief_KnockedDown | tu_304C0:4 | Thief_Defeated Thief_Wander Thief_Approach Thief_TurnToPlayer Thief_Footsteps | audio collision random tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 3 | 5 Dinars stolen!
-open ro ALIGN us | Thief_Contact | 800531D0 | 0x7A0 | - | - | tu_304C0:2 tu_56610:1 tu_66C50:1 tu_6BA50:2 tu_72FD0:2 | Thief_Defeated func_800524BC Thief_Hurt Thief_KnockedDown | audio random tu_26510 tu_304C0 tu_3E260 tu_7A8B0 vecmath | 8 | -
+open ro ALIGN us | Thief_Contact | 800531D0 | 0x7A0 | - | - | tu_304C0:2 tu_56610:1 tu_66C50:1 tu_6BA50:2 tu_72FD0:2 | Thief_Defeated Thief_PlayHitSounds Thief_Hurt Thief_KnockedDown | audio random tu_26510 tu_304C0 tu_3E260 tu_7A8B0 vecmath | 8 | -
 open ro ALIGN us | Thief_Footsteps | 80053970 | 0x1F0 | - | Thief_Update | - | - | audio | 6 | -

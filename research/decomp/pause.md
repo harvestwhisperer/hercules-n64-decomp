@@ -25,11 +25,11 @@ lists "Level Select 1/2/3" → `Pause_LevelSelect1`/`Pause_LevelSelect2`/`Pause_
 `Pause_OpenInventory`, "Map" → `Pause_OpenMap`, "Vital Statistics" → `Pause_OpenStats`. The three level
 select tables list areas by name ("Farm", "Forest Path", "Traycus", … "Room 25") with the area
 number in each entry; the entries run `LevelSelect_Go`, which calls `Area_SelectPlayerType(area, -1)` and
-`Area_Enter(area, 1)`. Menu layout (`Unk_800B7810`, 0x248 bytes): `s32 count; char title[0x14];
+`Area_Enter(area, 1)`. Menu layout (`PauseMenu`, 0x248 bytes): `s32 count; char title[0x14];
 { char name[0x14]; s32 arg; void (*func)(Object *); } items[20]`.
 
 Retail opens the Vital Statistics screen on START (not in area 0x2C, not during a dialog/demo:
-`D_800BDE10`, `D_800BDDD0`, `D_800BCCD0` all 0, and only while the player object's `unk_170` is
+`gGameOver`, `gDemoPlaying`, `gDialogActive` all 0, and only while the player object's `unk_170` is
 the function for its type `unk_10`: `Hercules_Update` for 1–2, `Iolaus_Update` for 3–4,
 `Serena_Update` for 5). Retail never references `gPauseMenu`, so the debug menu is
 unreachable there; p2000 opens it on START instead (and with L in area 0x2C).
@@ -39,30 +39,30 @@ Z → Inventory; Stats: R → Inventory, Z → Map); START resumes. The input ha
 `obj->unk_7C` (2 resume, 3 Stats, 4 Inventory, 5 Map) and the fade step `D_80152568` (0x20 when
 switching, 0x100 when opening/resuming) and `D_80152564` (1: draw a black quad behind the screen
 while switching). The draw function of the current screen fades `obj->unk_18` (alpha) in to 255,
-or out to 0 and then frees its resources (`func_800778E0`/`func_800784AC`/`func_8007888C`:
+or out to 0 and then frees its resources (`Pause_FreeStats`/`Pause_FreeMap`/`Pause_FreeInventory`:
 `Resource_FreeTag(3)` + `DelayLoop`) and opens the next screen. While held, R and Z show a
 64×36 tab image (resource us 1540/1542).
 
 Opening a screen (`Pause_OpenMap`, `Pause_OpenInventory`, `Pause_OpenStats`): `Resource_FreeTag(3)`,
-`DelayLoop()`, `free(D_801525A4)`, saves the field of view `gCameraFov` (as an integer in
+`DelayLoop()`, `free(gPauseHeapReserve)`, saves the field of view `gCameraFov` (as an integer in
 `gPauseSavedFov`) and sets it to 45, then loads the screen's images with alloc tag 3 into slots of
 `gIconTable` (an image's resource ID, then its TLUT's; `Tlut_ClearAlphaAt`/`Tlut_SetAlphaAll` fix the
-TLUT alpha). `Pause_Close` undoes it: `func_8000CAC8()` (reloads the common resources:
-`gIconTable[0..]`), `D_801525A4 = malloc(0x1D9C0)` (PAL 0x208B0), restores the field of view,
+TLUT alpha). `Pause_Close` undoes it: `Hud_LoadPictures()` (reloads the common resources:
+`gIconTable[0..]`), `gPauseHeapReserve = malloc(0x1D9C0)` (PAL 0x208B0), restores the field of view,
 clears `gIconTable[13]` (the HUD's current-item icon, reloaded by `Hud_Update` when 0) and
 sends audio command 0x16 (0x15 is sent on opening).
 
 Screens:
 - **Vital Statistics** (`Pause_DrawStats`): background (us 2157, 320×240), the player portrait by
-  player type (us 1177/1450/1206 + TLUT, 128×82), health "%d / %d" (`D_800BD2D0->unk_B4/unk_B8`)
+  player type (us 1177/1450/1206 + TLUT, 128×82), health "%d / %d" (`gPlayer->unk_B4/unk_B8`)
   with the bar `Hud_DrawHealthBar(96, 146, health / max, 0, alpha)`, the count of item 1 ("%d"), and the
   icons of the items the player has: the six medallions (items 12–17, "Medallion of Athena" …
   "Zeus"), the six rings (36–41) and the four boss hearts (9–11 "Heart of Asterius/Gryphus/
   Mnemosyne", 55 "Heart of Gigantus"); names from item-name resource us 1322.
 - **Map** (`Pause_DrawMap`): background (us 1500, 328×230); at full alpha the player marker
   (RGBA, by player type: us 1180/1448/1208) drawn with `DrawImage` at a position chosen by the
-  area `D_800BCC58` (a 0x3C-entry switch), its alpha pulsing with `func_8001C6E4(0x7F,
-  D_800A952C * 0x300)`.
+  area `gCurrentArea` (a 0x3C-entry switch), its alpha pulsing with `MulCos(0x7F,
+  gTimeTicks * 0x300)`.
 - **Inventory** (`Pause_DrawInventory`): background (us 1385, 320×240), a page of 12 slots (4×3,
   positions from `Inventory_SlotPos`) filled by `Inventory_FillPage` into `gInventoryPage[12]` (item numbers,
   -1 empty) from the items with `gItems[i][3] != 0` and `gItems[i][0] > 0`, skipping
@@ -70,7 +70,7 @@ Screens:
   `Pause_OpenInventory`, which also loads every listed item's icon with `Item_LoadIcon(gItems[i][5], i)`).
   Arrows (us 414/413, TLUT 412) show more rows above/below. `obj->unk_78` = cursor slot; its
   item's name (`gItemTable[item][0]`) is printed under the grid, `Inventory_DrawCursor` draws the cursor
-  (a frame in colors cycling with `D_800BDE08`), `Inventory_DrawCurrentMark` a white frame on the current item
+  (a frame in colors cycling with `gFrameCount`), `Inventory_DrawCurrentMark` a white frame on the current item
   `gDialogVars.unk_C8` (`D_801507B8`, "%CURRINV"). A on a filled slot makes it the current item
   (sfx 0x86, and clears `gIconTable[13]` so the HUD reloads the icon); on an empty slot sfx 0x88.
 
@@ -87,7 +87,7 @@ item's icon into it.
 | function | what it does | callers | status | proposed name |
 |---|---|---|---|---|
 | `Pause_Update` | per-frame input of the pause object (table above) | `unk_170` set by `Game_Start` | matching (all 4) | `Pause_Update` (tentative) |
-| `Pause_Close` | leave the pause screens (restore FOV, malloc `D_801525A4`, priority -1) | draw functions (resume) | matching | `Pause_Close` (tentative) |
+| `Pause_Close` | leave the pause screens (restore FOV, malloc `gPauseHeapReserve`, priority -1) | draw functions (resume) | matching | `Pause_Close` (tentative) |
 | `Pause_OpenMap` | open the Map screen | `gPauseMenu` "Map", stats/inventory draws | matching | `Pause_OpenMap` (named: menu string) |
 | `Inventory_FillPage` | fill `gInventoryPage` with the inventory page | `Pause_Update`, `Pause_OpenInventory` | NON_MATCHING: `li $a1,-1` / `li $v1,11` before the first loop come out swapped | `Inventory_FillPage` (tentative) |
 | `Pause_OpenInventory` | open the Inventory screen | `gPauseMenu` "Inventory", stats/map draws | matching | `Pause_OpenInventory` (named: menu string) |
@@ -97,11 +97,11 @@ item's icon into it.
 | `Pause_LevelSelect2` | open "LEVEL SELECT 2" | `gPauseMenu` "Level Select 2" | matching | `Pause_LevelSelect2` (named) |
 | `Pause_LevelSelect3` | open "LEVEL SELECT 3" | `gPauseMenu` "Level Select 3" | matching | `Pause_LevelSelect3` (named) |
 | `PauseMenu_Draw` | draw the debug menu `obj->unk_84`, entry `unk_48` highlighted | `update` of the debug menus | matching | `PauseMenu_Draw` (tentative) |
-| `func_800778E0` | free the Vital Statistics resources | `Pause_DrawStats` | matching | — |
+| `Pause_FreeStats` | free the Vital Statistics resources | `Pause_DrawStats` | matching | — |
 | `Pause_DrawStats` | Vital Statistics draw + fade | `update` (state 7) | matching | `Pause_DrawStats` (tentative) |
-| `func_800784AC` | free the Map resources (no argument) | `Pause_DrawMap` | matching | — |
+| `Pause_FreeMap` | free the Map resources (no argument) | `Pause_DrawMap` | matching | — |
 | `Pause_DrawMap` | Map draw + fade | `update` (state 6) | matching | `Pause_DrawMap` (tentative) |
-| `func_8007888C` | free the Inventory resources | `Pause_DrawInventory` | matching | — |
+| `Pause_FreeInventory` | free the Inventory resources | `Pause_DrawInventory` | matching | — |
 | `Inventory_SlotPos` | screen position of inventory slot 0–11 | `Pause_DrawInventory` | matching | `Inventory_SlotPos` (tentative) |
 | `Pause_DrawInventory` | Inventory draw + fade | `update` (state 5) | matching | `Pause_DrawInventory` (tentative) |
 | `Inventory_DrawCursor` | inventory cursor frame, cycling colors | `Pause_DrawInventory` | matching | `Inventory_DrawCursor` (tentative) |
@@ -125,7 +125,7 @@ item's icon into it.
 | `Inventory_DrawCurrentMark` | `Inventory_DrawCurrentMark` | tentative | frame where item == `gDialogVars.unk_C8` |
 | `gPauseMenu` | `gPauseMenu` | named | title "PAUSED" |
 | `gLevelSelect1` / `gLevelSelect2` / `gLevelSelect3` | `gLevelSelect1/2/3` | named | titles "LEVEL SELECT 1/2/3" |
-| `gPauseScreen` | `gPauseScreen` | tentative | screen state, tested by `Obj_UpdateAll` etc. |
+| `gPauseScreen` | `gPauseScreen` | tentative | screen state, tested by `Obj_DrawAll` etc. |
 | `gInventoryPage` | `gInventoryPage` | tentative | 12 item numbers of the shown page |
 | `gPauseSavedFov` | `gPauseSavedFov` | tentative | `gCameraFov` saved/restored |
 | `Item_LoadIcon` | `Item_LoadIcon` | tentative | `(slot, item)`: loads item's icon pair into `gIconTable[slot]` |
@@ -137,16 +137,16 @@ item's icon into it.
   `D_800BCFDC`, `D_800BD0D8`/`D_800BD0DC`, `D_800BD208`/`D_800BD20C`/`D_800BD210` and PAL
   `D_pal_800BD5E0`/`D_pal_800BD5E4` (= PAL `[78]`/`[79]`) are elements; the C here addresses them
   only as `gIconTable[...]`. I declared `extern s32 gIconTable[];` in `tu_0A450.h`.
-- `gPauseMenu` is the "PAUSED" menu table (0x248 bytes, type `Unk_800B7810`) and belongs to
+- `gPauseMenu` is the "PAUSED" menu table (0x248 bytes, type `PauseMenu`) and belongs to
   `src/game/pause` `.data` (currently attributed to `tu_72FD0` by position); `D_800B7A50`
   ("object start before the first referenced label") is its last 8 bytes, not an object start, so
   pause's `.data` starts at `gPauseMenu`. Sizes: `gPauseMenu`, `gLevelSelect1`, `gLevelSelect2`,
   `gLevelSelect3` 0x248 each.
 - `.bss`: `gInventoryPage` is `s32[12]` (size 0x30); `D_8015259C` is its element 11, not a symbol.
-  `D_801525A4` (size 0xC in the bss piece) is a `void *` (the rest is padding).
+  `gPauseHeapReserve` (size 0xC in the bss piece) is a `void *` (the rest is padding).
 - `gItems` (dialog.h): word 3 = listed in the inventory, word 5 = icon slot in `gIconTable`.
 - Prototypes added: `Hud_DrawHealthBar(s32 x, s32 y, f32 fraction, s32 arg3, s32 alpha)` (health
-  bar), `func_8000CAC8(void)`, `Item_LoadIcon(s32 slot, s32 item)` in `tu_0A450.h`;
+  bar), `Hud_LoadPictures(void)`, `Item_LoadIcon(s32 slot, s32 item)` in `tu_0A450.h`;
   `DrawImageCI8` (signature from `docs/resources.md`) and `DrawImage(image, x, y, ?, ?, ?, ?, u8
   *color)` in `tu_1FCA0.h`; new headers `tu_66C50.h`, `tu_6BA50.h`, `tu_72FD0.h` with
   `Iolaus_Update`/`Hercules_Update`/`Serena_Update` (`void (Object *)`, the player's `unk_170`).
@@ -160,7 +160,7 @@ item's icon into it.
   `update` = `PauseMenu_Draw`); retail opens Vital Statistics (`Pause_OpenStats`) and also calls
   `Rumble_StopNow(0)` and clears `unk_48` and `D_80152564`.
 - `Pause_OpenStats` (p1999, p2000): Vital Statistics background resources 0x86B/0x86A (us 0x86D/0x86C).
-- `Pause_Close` (PAL): `D_801525A4` is malloc'd with 0x208B0 bytes (us 0x1D9C0).
+- `Pause_Close` (PAL): `gPauseHeapReserve` is malloc'd with 0x208B0 bytes (us 0x1D9C0).
 - `Pause_OpenMap`, `Pause_OpenInventory`, `Pause_OpenStats` (PAL): renumbered resources, and a localized
   title of the screen (128×17 CI8 + TLUT, by `gLanguage` 1–5; none for 0) loaded into
   `gIconTable[78..79]`, which moves later slots (tabs, inventory, arrows, item 55's icon) up by 2.
@@ -178,7 +178,13 @@ item's icon into it.
   element (gcc's fixed-scalar vs varying-struct alias rule): `gIconTable[13] = 0`.
 - Unused locals for the frame: `char unused[32]` in `Pause_DrawInventory`, `s32 unused[2]` in
   `Inventory_DrawCursor`.
-- `func_800784AC` takes no argument (its call has no `$a0` setup), unlike its two siblings.
+- `Pause_FreeMap` takes no argument (its call has no `$a0` setup), unlike its two siblings.
 - `sprintf` here is the libultra `int` one (`sprintf.h` conflicts with `ultra64.h`).
 - `Inventory_FillPage` blocker: tried `do`/`while`, `--i`, pointer fill, separate loop variables in all
   declaration orders, index forms; the -1/11 constants stay in source order.
+
+## Identification pass (data)
+
+- `Pause_FreeStats` / `Pause_FreeMap` / `Pause_FreeInventory` free the resources of the stats, map and
+  inventory screens. `PauseMenu` (gPauseMenu, level selects) → proposed `PauseMenu`.
+- `gPauseMenu` belongs to this TU's `.data` but lies in serena's piece (see tu_0A450.md).

@@ -1,8 +1,8 @@
 # src/game/matrix  us 17D20-18AA0  6 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
-START | func_80017120 | 80017120 | 0x8 | - | func_8001727C func_8001751C func_80017A50 | - | - | - | 0 | -
-no | func_80017128 | 80017128 | 0x154 | - | - | tu_13540:3 | - | tu_19450 | 2 | -
-no | func_8001727C | 8001727C | 0x2A0 | - | - | tu_13540:2 tu_1FCA0:1 tu_7A8B0:3 | func_80017120 | mtxutil tu_19450 vecmath | 5 | -
-no | func_8001751C | 8001751C | 0x534 | - | - | tu_13540:6 | func_80017120 | tu_19450 tu_1C7E0 | 4 | -
-open ro SHARED D_80000F60 | func_80017A50 | 80017A50 | 0x2AC | - | - | tu_13540:3 | func_80017120 | mtxutil tu_19450 vecmath | 6 | -
-no | func_80017CFC | 80017CFC | 0x1A4 | - | - | tu_3E260:1 | - | tu_1C7E0 | 0 | -
+START | func_80017120 | 80017120 | 0x8 | - | RotMat_Load RotMat_LoadObj RotMat_LoadObjF | - | - | - | 0 | -
+no | RotMat_LoadIdentity | 80017128 | 0x154 | - | - | tu_13540:3 | - | tu_19450 | 2 | -
+no | RotMat_Load | 8001727C | 0x2A0 | - | - | tu_13540:2 tu_1FCA0:1 tu_7A8B0:3 | func_80017120 | mtxutil tu_19450 vecmath | 5 | -
+no | RotMat_LoadObj | 8001751C | 0x534 | - | - | tu_13540:6 | func_80017120 | tu_19450 tu_1C7E0 | 4 | -
+open ro SHARED D_80000F60 | RotMat_LoadObjF | 80017A50 | 0x2AC | - | - | tu_13540:3 | func_80017120 | mtxutil tu_19450 vecmath | 6 | -
+no | RotMat_Build | 80017CFC | 0x1A4 | - | - | tu_3E260:1 | - | tu_1C7E0 | 0 | -

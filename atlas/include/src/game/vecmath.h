@@ -8,7 +8,7 @@ void Mtx3_RotateX(f32 out[3][3], f32 in[3][3], f32 angle);
 void Mtx3_RotateY(f32 out[3][3], f32 in[3][3], f32 angle);
 void Mtx3_RotateZ(f32 out[3][3], f32 in[3][3], f32 angle);
 void Mtx3_Identity(f32 m[3][3]);
-void func_80025F10(f32 m[3][3]);
+void Mtx3_FlushTiny(f32 m[3][3]);
 f32 fabsf(f32 x);
 void Mtx3_MulVec(f32 *out, f32 m[3][3], f32 *v);
 void Mtx3_Mul(f32 out[3][3], f32 a[3][3], f32 b[3][3]);

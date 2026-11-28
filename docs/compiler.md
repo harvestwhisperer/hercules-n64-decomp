@@ -198,7 +198,7 @@ the label; `modern-asn64.py` does the same (`Obj_CollideWalls`).
 
 In `mfhi; mul.s; mult`, the one `nop` that asn64 puts before the `mult` covers both the HI/LO
 hazard and the `mul.s`/`mult` separation (`mfhi; mul.s; nop; mult`); `modern-asn64.py` no longer
-adds a second one (`func_8007F4BC`).
+adds a second one (`ParticleGen_UpdateSmoke`).
 
 **`.bss`**: cc1n64 emits a global without initializer as `.comm` and a static as `.lcomm`.
 `modern-asn64.py` turns both into the object's `.bss`: the statics in order (local symbols), then

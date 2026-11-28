@@ -163,32 +163,32 @@ Two alignment facts that help with judging cuts:
 
 4. Names: possibly `thief`, from the string. Low-medium.
 
-## src/game/tu_54760
+## src/game/quadruped
 
-1. Enemy actor, no strings: init func_80053B60, AI func_80054D70, update func_80055308
+1. Enemy actor, no strings: init Quadruped_Create, AI Quadruped_Update, update Quadruped_Contact
    (common caller set).
 
 2. Spec:
    ```
-   src/game/tu_54760 func_80053B60 candidate actor (no strings)
+   src/game/quadruped Quadruped_Create candidate actor (no strings)
    ```
 
-3. Rejected: func_80054D70 (`ro ok`). Init func_80053B60 calls func_80054D70. Static
-   func_80053CEC is called by func_80054D70/func_80055308, and func_80053F14 by
-   func_80054B8C/func_80054D70, so both sides are tied. High.
+3. Rejected: Quadruped_Update (`ro ok`). Init Quadruped_Create calls Quadruped_Update. Static
+   Quadruped_Defeated is called by Quadruped_Update/Quadruped_Contact, and Quadruped_Wander by
+   Quadruped_TurnToPlayer/Quadruped_Update, so both sides are tied. High.
 
-## src/game/tu_56610 → 3 TUs
+## src/game/satyr → 3 TUs
 
 1. Three unrelated blocks:
-   - func_80055A10..func_80058634: AI-state-machine actor ("Unknown AI state:%d\n" in
-     func_800568DC). Init func_8005676C; update func_80057144 (common caller set). Distance
-     classes come from func_80055A10/func_80055A50 (thresholds 1000/1700/5000/6000 in static
+   - Satyr_InitRanges..Satyr_Footsteps: AI-state-machine actor ("Unknown AI state:%d\n" in
+     Satyr_Update). Init Satyr_Create; update Satyr_Collide (common caller set). Distance
+     classes come from Satyr_InitRanges/Satyr_DistanceClass (thresholds 1000/1700/5000/6000 in static
      .bss `D_80146580-90`). Arrow_Update is a type switch into every actor's update.
    - Npc_PushOut..func_8005C128: town NPCs. Init per NPC, all spawned by tu_5EF90:
      `DLSALMO_SHOPPING`, Chiron (.data `gChironDialogs` -> `DLCHER_DIALOG`, `DLCHER_ALPSIUS`),
      `DLAPHRO_FIRSTCONTACT`, `DLSCRIB_FIRST`/`DLSCRIB_SAVE`, `DLCAT_START`, `DLLG_START`,
      `DLMAYOR_START`, `DLHEPH_START`, `DLBAKER_START`, `DLZEUS_START`, `DLFARMR_START`.
-     Shared talk helper Npc_Update; NPC update Townsperson_Hit; proximity check by NPC type
+     Shared talk helper Npc_Update; NPC update Dummy_Hit; proximity check by NPC type
      Npc_PushOut.
    - Geom_GatherSubset..Geom_InitTri: geometry/collision ("Subset buffer overflow",
      "intersections array overflow!", "RSP decode error"). Called from tu_2E080, tu_42CF0
@@ -196,7 +196,7 @@ Two alignment facts that help with judging cuts:
 
 2. Spec:
    ```
-   src/game/tu_56610 func_80055A10 candidate AI state-machine actor ("Unknown AI state")
+   src/game/satyr Satyr_InitRanges candidate AI state-machine actor ("Unknown AI state")
    src/game/npc Npc_PushOut candidate town NPCs (DLSALMO/DLCHER/DLMAYOR/... strings)
    src/game/geometry Geom_GatherSubset candidate geometry/collision (subset/intersections/RSP decode)
    ```
@@ -205,16 +205,16 @@ Two alignment facts that help with judging cuts:
    - Different subsystem: no AI or NPC calls, its own error strings.
    - No calls between it and the NPC block. Its callers are tu_2E080, tu_42CF0 and tu_1B7A0.
    - .data `gGeomSubsetCount` (Geom_GatherSubset/Geom_IntersectSegment) is 16-aligned after the NPC .data
-     (`D_800B5C4C/50`).
+     (`gNpcStepAPlayed/50`).
    - .rodata `D_80004170` is 16-aligned in all versions (pal `0x800041A0`).
    - Static .bss is far from the NPC block's (`8014E3B0..`, `8014FFB0..`).
 
    Cut at **Npc_PushOut: high** (between the AI block and the NPC block).
-   - .bss: the AI block's statics `D_80146580..D_80146593` (func_80055A10/A50/E18/56464) are
-     followed by 12 bytes of padding, and the NPC statics start at `D_801465A0`
+   - .bss: the AI block's statics `D_80146580..D_80146593` (Satyr_InitRanges/A50/E18/56464) are
+     followed by 12 bytes of padding, and the NPC statics start at `gCatHome`
      (Cat_Update, Chiron_Create, Chiron_WalkPath). That is a new 16-aligned piece between two
      4-byte variables, the same per-object pattern as tu_46700/tu_47E30/Ares just before. So an
-     object boundary lies between func_80056464 and Chiron_Create. Only Npc_PushOut and
+     object boundary lies between Satyr_Stranded and Chiron_Create. Only Npc_PushOut and
      Salmoneus_Create are `ro ok` there.
    - .rodata picks Npc_PushOut over Salmoneus_Create. The strings `DLCHER_ALPSIUS` (`0x3EF0`)
      and `DLCHER_DIALOG` (`0x3F00`) are pointed to only by .data `gChironDialogs`, which only
@@ -226,13 +226,13 @@ Two alignment facts that help with judging cuts:
    - Npc_PushOut switches on NPC type ids (0x27..0x3C). It shares the global
      `D_801507BC` only with NPC functions Mayor_Create and Npc_Update. It has no tie to the
      AI block.
-   - Calls: the only call between the two blocks is Arrow_Update → Townsperson_Hit, which is
+   - Calls: the only call between the two blocks is Arrow_Update → Dummy_Hit, which is
      non-static (also called from tu_2E080, tu_66C50, tu_6BA50, tu_72FD0).
 
    Rejected:
-   - func_80055A50 (`ro ok`): shares the static .bss thresholds `D_80146580-90` with
-     func_80055A10 (writer). Also static: only callers are func_80055B04..func_80056348. High.
-   - func_80055C60 (`ro ok`): static func_80055A50 (before) is called from both sides. High.
+   - Satyr_DistanceClass (`ro ok`): shares the static .bss thresholds `D_80146580-90` with
+     Satyr_InitRanges (writer). Also static: only callers are Satyr_Walk..func_80056348. High.
+   - Satyr_FacePlayer (`ro ok`): static Satyr_DistanceClass (before) is called from both sides. High.
    - Salmoneus_Create (`ro ok`): see above. The DLCHER .rodata/.data ties Npc_PushOut to
      Chiron_Create. Salmoneus_Create is an ordinary NPC init like the others, using the same
      per-NPC global pair pattern (`D_800BCAxx` / `D_80145Fxx`). High.
@@ -240,7 +240,7 @@ Two alignment facts that help with judging cuts:
      (Aphrodite_Create/595FC/597B4 vs Mayor_Create/5B41C/...). Chiron_Update (before) calls
      Npc_Footsteps (after). Cat_Update's .bss (`801465A0-B8`, `801466A0`) brackets
      Chiron_Create's (`801465C0-658`). High.
-   - Mayor_Create (`ro ok`): .data `D_800B5C40/48` (Cat_Update) and `D_800B5C4C/50`
+   - Mayor_Create (`ro ok`): .data `gCatTarget/48` (Cat_Update) and `gNpcStepAPlayed/50`
      (Npc_Footsteps) share a 16-byte block, and Npc_Update ties both sides. High.
 
    Oddity: Cat_Update reads `D_800B6088` (owners.tsv "conflict"). It is in tu_63E70's .data
@@ -248,8 +248,8 @@ Two alignment facts that help with judging cuts:
    folding it into `D_800B6040` rather than treating it as a label of its own.
 
 4. Names: tu_593F0 `npc` or `townfolk` (dialog-key strings). tu_5CF90 `collision` or `geometry`
-   (overflow strings; no `__FILE__` found). func_800568DC `ai_state_update` (string).
-   func_80055A10 `ai_range_init`, func_80055A50 `ai_range_class` (behaviour). Npc_Update is
+   (overflow strings; no `__FILE__` found). Satyr_Update `ai_state_update` (string).
+   Satyr_InitRanges `ai_range_init`, Satyr_DistanceClass `ai_range_class` (behaviour). Npc_Update is
    the shared NPC talk/start-dialog helper (behaviour; no name proposed). All low-medium.
 
 ## src/game/mtxf

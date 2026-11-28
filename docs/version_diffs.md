@@ -20,10 +20,10 @@ libultra's `spsetpc` at a different position (see below).
 ## Resource IDs (p1999, p2000 → us)
 
 The same 16 functions load resource IDs that are 2 lower in both prototypes (e.g. `0x808` → `0x80A`),
-matching the two extra entries in the retail resource archive: `Game_LoadSharedResources`, `func_8000CAC8`,
-`func_8000CBF8`, `NoController_State`, `Level_SetupEnvironment`, `GrypLair_InitScripts`, `FrontEnd_MenuUpdate`,
-`FrontEnd_Init`, `Mojo_LoadLevel`, `actor_type_load`, `Pause_OpenStats`, `func_8007A19C`,
-`func_8007A510`, `func_8007CE1C`, `func_8007DA5C`, `func_8007DBE4`.
+matching the two extra entries in the retail resource archive: `Game_LoadSharedResources`, `Hud_LoadPictures`,
+`Breakables_LoadModels`, `NoController_State`, `Level_SetupEnvironment`, `GrypLair_InitScripts`, `FrontEnd_MenuUpdate`,
+`FrontEnd_Init`, `Mojo_LoadLevel`, `actor_type_load`, `Pause_OpenStats`, `LightningBolt_Create`,
+`SpellGlow_Create`, `func_8007CE1C`, `Ripple_Create`, `WadeRipple_Show`.
 
 ## Data (p1999, p2000 → us)
 

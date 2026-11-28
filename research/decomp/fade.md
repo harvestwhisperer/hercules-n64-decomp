@@ -12,7 +12,7 @@ display list is closed):
 | state | meaning | per frame |
 |---|---|---|
 | 0 | none | level = 0 |
-| 1 / 2 / 3 | to black / black / from black (kind 0) | level += or -= 4 * step (`D_800A9554`, max 17) |
+| 1 / 2 / 3 | to black / black / from black (kind 0) | level += or -= 4 * step (`gDeltaFrames`, max 17) |
 | 4 / 5 | dissolve running / finished (kind 1) | `Dissolve_Update(0,0,0,0, 0)` steps, `(...,2)` draws |
 | 6 / 7 / 8 | out / held / in with a full-screen quad (kind 2) | as 1-3, then `DrawScreenGourQuad(0,0,320,240, black with alpha = level)` |
 
@@ -26,7 +26,7 @@ texels), scaled with the level, through `DrawI8Mask`. So a fade to black closes 
 The dissolve (kind 1) uses resources 1676 (64x32 CI8 "fade dissolve pattern") and 1675 (its
 TLUT) through `Dissolve_Update` (`tu_1FCA0`), which switches the TLUT alpha bits one colour per
 step; kind 1 also fades the music (`Audio_SetMusicFade(-(music volume / 14 or / 23))`, or
-`Audio_FadeOut(23)` when `D_800BDDD0 && D_800BDB24`) and plays effect 0x85. Kinds 0 and 2 call
+`Audio_FadeOut(23)` when `gDemoPlaying && gDemoEnded`) and plays effect 0x85. Kinds 0 and 2 call
 `Audio_FadeOut(23)` when fading out.
 
 Data owned: `gFadeState` (`.data` 0x800B4BC0, label 0xC bytes, only the first word used here),
@@ -38,7 +38,7 @@ Data owned: `gFadeState` (`.data` 0x800B4BC0, label 0xC bytes, only the first wo
 
 | function | what | callers | status | proposed name |
 |---|---|---|---|---|
-| `Fade_Start(out, kind)` | starts/ends a fade of kind 0/1/2 (table above) | `Demo_Update`, `StoryPicture_Update`, `Story_Command`, `Warp_Update`, `Checkpoint_Restore`, `func_80019598`, `func_80019684`, `DevScreen_State`, `FrontEnd_MenuUpdate` | matching | `Fade_Start` (tentative) |
+| `Fade_Start(out, kind)` | starts/ends a fade of kind 0/1/2 (table above) | `Demo_Update`, `StoryPicture_Update`, `Story_Command`, `Warp_Update`, `Checkpoint_Restore`, `Area_Load`, `Area_ChangeStep`, `DevScreen_State`, `FrontEnd_MenuUpdate` | matching | `Fade_Start` (tentative) |
 | `Fade_ResetDissolve` | resets the dissolve (`Dissolve_Update(pattern, tlut, 1, 48, 3)`), state 0 | `FrontEnd_LogoUpdate` | matching | `Fade_ResetDissolve` (tentative) |
 | `Fade_DrawBlack` | black full-screen rectangle at the fade level | `Fade_Update` | matching | `Fade_DrawBlack` (tentative) |
 | `Fade_Stop` | level 0, state 0 | `fatal_error` | matching | `Fade_Stop` (tentative) |
@@ -78,10 +78,10 @@ In C: one `#if defined(VERSION_PAL)` block of `RES_FADE_*` defines at the top of
 - `sFadeEmblemAngle`: f32, scope static.
 - Local macros in `fade.c`: `RES_FADE_*` (resource IDs per version), `DISSOLVE_*` (commands of
   `Dissolve_Update`'s 5th argument: 0 step, 1 start, 2 draw, 3 reset) and `FADE_*` state values.
-- Headers touched: `fade.h` (new), `tu_13540.h` (new: `func_80012AB8`, `DrawScreenGourQuad`),
+- Headers touched: `fade.h` (new), `tu_13540.h` (new: `Obj_DrawModel`, `DrawScreenGourQuad`),
   `tu_1FCA0.h` (new: `Text_SetFont`, `Text_SetColorAlpha`, `DrawI8Mask`, `Dissolve_Update`),
-  `resource.h` (`Resource_Load`), `tu_0A450.h` (`D_800BD464` music volume, `D_800BDDD0`),
-  `tu_19450.h` (`D_800A9554`).
+  `resource.h` (`Resource_Load`), `tu_0A450.h` (`gMusicVolume` music volume, `gDemoPlaying`),
+  `tu_19450.h` (`gDeltaFrames`).
 
 ## Toolchain / matching notes
 

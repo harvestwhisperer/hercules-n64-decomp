@@ -8,7 +8,7 @@ Object *Thief_Create(s32 x, s32 y, s32 z);
 void Thief_Defeated(Object *obj);
 void Thief_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ);
 void Thief_Approach(Object *obj, s32 dist);
-void func_800524BC(Object *obj);
+void Thief_PlayHitSounds(Object *obj);
 void Thief_Hurt(Object *obj);
 void Thief_KnockedDown(Object *obj);
 void Thief_TurnToPlayer(Object *obj);

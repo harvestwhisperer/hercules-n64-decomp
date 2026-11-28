@@ -7,8 +7,8 @@ open ro ok | Obj_ResetPool | 80017F00 | 0x50 | - | - | tu_19450:1 | - | - | 0 | 
 ? ro ok | find_hole | 80017F50 | 0x100 | - | Obj_Create | - | - | tu_19450 | 2 | last object used.\n || find_hole:no more OBJECTS\n
 ? ro ok | find_hole_after | 80018050 | 0xEC | - | - | - | - | tu_19450 | 1 | find_hole_after:no more OBJECTS\n
 no | Obj_Create | 8001813C | 0x108 | - | - | audio:1 save:3 tu_0A450:5 tu_272F0:2 tu_3E260:1 | find_hole Obj_NoOp Obj_Free | string | 1 | -
-no | Obj_UpdateAll | 80018244 | 0x1B8 | - | - | tu_19450:1 | - | ska | 0 | -
-no | func_800183FC | 800183FC | 0x10C | - | - | tu_19450:1 | - | - | 0 | -
+no | Obj_DrawAll | 80018244 | 0x1B8 | - | - | tu_19450:1 | - | ska | 0 | -
+no | Obj_RunUpdates | 800183FC | 0x10C | - | - | tu_19450:1 | - | - | 0 | -
 no | Obj_DestroyType | 80018508 | 0x78 | - | - | save:2 tu_0A450:1 | - | - | 0 | -
 open ro ok | Obj_DestroyOutsideRange | 80018580 | 0x8C | - | - | level:1 | - | - | 0 | -
 no | Obj_DestroyAll | 8001860C | 0x6C | - | - | tu_19450:1 | - | - | 0 | -

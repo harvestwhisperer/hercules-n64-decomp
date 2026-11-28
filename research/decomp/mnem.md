@@ -13,15 +13,15 @@ functions installed in `Object.unk_170`, plus the update of the rocks it throws.
   tu_0A450 `MnemSpout_Update` increments it and sets `gBoss->unk_170 = Mnem_Resume`;
   1 rise from 1450 units below (`unk_6C` = resting height) with screen shake, a looping sound
   emitter (`unk_190`) and a music change (`Audio_SendCmd(4, 0)`, `(3, 14)`) at the end;
-  2 choose an attack at random; 3 pick up a rock (`func_80026748(0x65)`, type 0x20, child model
+  2 choose an attack at random; 3 pick up a rock (`Obj_CreateModel(0x65)`, type 0x20, child model
   0x4C type 0x45) and throw it at the player (`Mnem_RockUpdate` update, heading/pitch from
   `atan2s`); 4 and 5 projectile attacks with `ParticleGen_Create(7, …, gBoss, player, 3100, 20,
-  player height - 100, &D_800BD460 / &D_800BDAC0, 32 / 26)`.
+  player height - 100, &gMnemPalmMtxLocal / &gMnemHeadMtxLocal, 32 / 26)`.
 - Animations: 0x2C at creation, 0x2D hurt, 0x2E rise, 0x2F/0x30/0x32 attacks, 0x31 death;
   0x2E–0x30 and 0x32 play once (`ModelActor_AnimOnce`), the others loop (`ModelActor_AnimLoop`).
 - Hurt (`Mnem_Hurt`): called by tu_0A450 `MnemTarget_Update`; 12-frame countdown `sMnemHurtTimer`
   (this TU's `.bss`) to the hurt cry; releases the held rock/projectile.
-- Resources: `func_8001B068(0x65, 0x6E8)` and `Resource_LoadModel(0x4C, 0x6E9)` (both models;
+- Resources: `ModelSlot_LoadWithGeom(0x65, 0x6E8)` and `Resource_LoadModel(0x4C, 0x6E9)` (both models;
   PAL `0x6C9`/`0x6CA`, the same entries — identical sha1 in the archive index).
 
 ## Functions
@@ -48,17 +48,17 @@ functions installed in `Object.unk_170`, plus the update of the rocks it throws.
 - `Object`: `pad_80` split into `s32 unk_80` (rock spin speed, added to `unk_C`) + `pad_84[4]`
   (done). `unk_4C` is used as an `Object *` here (held rock/projectile), `unk_78` and `unk_88`
   as child `Object *`, `unk_190` as the sound emitter `Object *`.
-- `Unk_801506F0`: `pad_94` split into `s32 unk_94` (`D_80150784`, counter that wakes this boss)
+- `DialogVars`: `pad_94` split into `s32 unk_94` (`D_80150784`, counter that wakes this boss)
   + `pad_98[4]` (done; the layout is unchanged).
 - Prototype fixes (done; both return a value that this TU uses): `ModelActor_AnimLoop` `void` → `s32`
   (1 when the looping animation wraps, like `ModelActor_AnimOnce`), `Obj_MoveAndLand` `void` → `s32`
   (non-zero on collision).
-- New prototypes: `func_8003FD98`, `ModelActor_RestartAnim` (tu_3E260, `(Object *, s32 anim, s32 speed)`),
+- New prototypes: `ModelActor_StartAnim`, `ModelActor_RestartAnim` (tu_3E260, `(Object *, s32 anim, s32 speed)`),
   `Obj_PickUp`, `Actor_OutOfRange` (tu_304C0), `Obj_GetMtxWorldPos`, `func_80014044` (tu_13540),
   `func_80010800` (tu_0A450). Signatures are from these call sites only.
 - `D_800BCA38`: `Object *[]` indexed by model slot (written here); no owner in the atlas.
-- `D_800BD460`, `D_800BDAC0`, `D_800BDD54`: passed by address as effect parameters
-  (`D_800BD460`'s first word is also passed by value to `Obj_GetMtxWorldPos`); declared `s32` here.
+- `gMnemPalmMtxLocal`, `gMnemHeadMtxLocal`, `gMnemPalmMtx`: passed by address as effect parameters
+  (`gMnemPalmMtxLocal`'s first word is also passed by value to `Obj_GetMtxWorldPos`); declared `s32` here.
 
 ## Version differences
 

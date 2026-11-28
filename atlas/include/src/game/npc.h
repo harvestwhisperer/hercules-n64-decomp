@@ -17,14 +17,14 @@ Object *Scribe_Create(s32 x, s32 y, s32 z);
 Object *func_800597B4(s32 x, s32 y, s32 z);
 Object *Cat_Create(s32 x, s32 y, s32 z);
 void Cat_Update(Object *obj);
-void func_80059EBC(Object *obj);
-s32 Townsperson_Hit(Object *obj, Object *attacker, s32 *range, s32 maxDist, s32 damage, s32 arg5,
+void Dummy_Init(Object *obj);
+s32 Dummy_Hit(Object *obj, Object *attacker, s32 *range, s32 maxDist, s32 damage, s32 arg5,
                   s32 arg6, s32 angle);
-void Townsperson_KnockOver(Object *obj);
+void Dummy_KnockOver(Object *obj);
 void Obj_FadeOut(Object *obj);
 Object *func_8005A608(s32 x, s32 y, s32 z);
-Object *func_8005A724(s32 x, s32 y, s32 z);
-void func_8005A884(Object *obj);
+Object *LittleGirl_Create(s32 x, s32 y, s32 z);
+void LittleGirl_Update(Object *obj);
 Object *Mayor_Create(s32 x, s32 y, s32 z);
 void Npc_Update(Object *obj);
 Object *Hephaestus_Create(s32 x, s32 y, s32 z);

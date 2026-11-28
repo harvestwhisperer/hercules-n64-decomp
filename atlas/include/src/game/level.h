@@ -3,6 +3,9 @@
 
 #include "ultra64.h"
 #include "types/object.h"
+#include "types/unknown.h"
+
+extern LevelInfo gLevelTable[64]; /* by area */
 
 void Level_SetupEnvironment(s32 area, s32 arg1);
 void Level_InitScripts(s32 area);
@@ -23,9 +26,9 @@ void Thrace_InitScripts(void);
 void Chasm_InitScripts(void);
 void MnemLair_InitScripts(void);
 void func_800389E8(Object *obj);
-void func_80038A48(void);
-void func_80038A50(void);
-void func_80038A58(void);
+void Seapath_InitScripts(void);
+void Porticus_InitScripts(void);
+void Forge_InitScripts(void);
 void Gos_InitScripts(void);
 void func_80038AE0(Object *obj);
 void func_80038BC8(Object *obj);
@@ -39,7 +42,7 @@ void func_80039F28(Object *obj);
 void func_80039FD4(Object *obj);
 void func_8003A194(Object *obj);
 void func_8003A2D8(Object *obj);
-void func_8003A34C(Object *obj);
+void ForestGate_Update(Object *obj);
 void FrontEnd_Update(Object *obj);
 void FrontEnd_Draw(Object *obj);
 void FrontEnd_LogoUpdate(Object *obj);

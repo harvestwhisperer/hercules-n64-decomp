@@ -1,22 +1,22 @@
-# src/game/tu_13540  us 13540-17620  20 functions
+# src/game/objdraw  us 13540-17620  20 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | Obj_InViewRange | 80012940 | 0x138 | - | Draw3DSprite | - | - | vecmath | 0 | -
-no | Obj_SetDrawState | 80012A78 | 0x40 | - | Draw3DSprite func_80012AB8 func_80012E64 func_80013090 func_80014044 func_800143B4 func_800145A8 func_80015190 func_80015450 func_80016044 | tu_1FCA0:1 tu_3E260:3 tu_7A8B0:3 | - | tu_17620 tu_23C40 | 0 | -
-no | func_80012AB8 | 80012AB8 | 0x228 | - | - | tu_0A450:2 tu_272F0:1 tu_7A8B0:2 | Obj_SetDrawState | matrix tu_19450 tu_1C7E0 tu_1FCA0 tu_23C40 vecmath | 2 | -
-open ro SHARED D_80000E20 | func_80012CE0 | 80012CE0 | 0x78 | - | - | tu_7A8B0:2 | Obj_GetMtxWorldPos | - | 0 | -
-no | Obj_GetMtxWorldPos | 80012D58 | 0x10C | - | func_80012CE0 func_80016044 | tu_304C0:1 tu_46700:1 tu_7A8B0:1 | - | mtxutil tu_5E9E0 vecmath | 2 | -
-no | func_80012E64 | 80012E64 | 0x22C | - | - | level:3 mojo:1 | Obj_SetDrawState | matrix tu_1FCA0 tu_23C40 vecmath | 3 | -
-open ro SHARED D_80000E20 | func_80013090 | 80013090 | 0x834 | - | - | tu_7A8B0:8 | Obj_SetDrawState | matrix resource tu_1FCA0 tu_23C40 tu_26510 vecmath | 2 | -
+no | Obj_SetDrawState | 80012A78 | 0x40 | - | Draw3DSprite Obj_DrawModel Obj_DrawModelF Obj_DrawModelAnimTex func_80014044 func_800143B4 Sky_Draw Obj_DrawModelScroll func_80015450 Obj_DrawDisc | tu_1FCA0:1 tu_3E260:3 tu_7A8B0:3 | - | tu_17620 tu_23C40 | 0 | -
+no | Obj_DrawModel | 80012AB8 | 0x228 | - | - | tu_0A450:2 tu_272F0:1 tu_7A8B0:2 | Obj_SetDrawState | matrix tu_19450 tu_1C7E0 tu_1FCA0 tu_23C40 vecmath | 2 | -
+open ro SHARED D_80000E20 | Obj_FollowPlayerNode | 80012CE0 | 0x78 | - | - | tu_7A8B0:2 | Obj_GetMtxWorldPos | - | 0 | -
+no | Obj_GetMtxWorldPos | 80012D58 | 0x10C | - | Obj_FollowPlayerNode Obj_DrawDisc | tu_304C0:1 tu_46700:1 tu_7A8B0:1 | - | mtxutil tu_5E9E0 vecmath | 2 | -
+no | Obj_DrawModelF | 80012E64 | 0x22C | - | - | level:3 mojo:1 | Obj_SetDrawState | matrix tu_1FCA0 tu_23C40 vecmath | 3 | -
+open ro SHARED D_80000E20 | Obj_DrawModelAnimTex | 80013090 | 0x834 | - | - | tu_7A8B0:8 | Obj_SetDrawState | matrix resource tu_1FCA0 tu_23C40 tu_26510 vecmath | 2 | -
 ? ro SHARED D_80000E20 | DrawTrailEffect | 800138C4 | 0x780 | - | - | ares:1 tu_0A450:1 | - | matrix memory mtxcatl string tu_17620 tu_19450 tu_23C40 | 2 | DrawTrailEffect() no more vtxs. Used:(%d)\n
 no | func_80014044 | 80014044 | 0x370 | - | - | level:3 mojo:2 tu_0A450:1 tu_304C0:3 tu_46700:1 | Obj_SetDrawState | matrix tu_19450 tu_1FCA0 tu_23C40 vecmath | 2 | -
 no | func_800143B4 | 800143B4 | 0x170 | - | - | mojo:1 | Obj_SetDrawState | matrix tu_1C7E0 tu_1FCA0 tu_23C40 vecmath | 0 | -
 no | SceneLights_Save | 80014524 | 0x84 | - | - | level:1 | - | - | 0 | -
-no | func_800145A8 | 800145A8 | 0xA4C | - | - | level:1 | Obj_SetDrawState | matrix random tu_1C7E0 tu_1FCA0 tu_27150 | 0 | -
+no | Sky_Draw | 800145A8 | 0xA4C | - | - | level:1 | Obj_SetDrawState | matrix random tu_1C7E0 tu_1FCA0 tu_27150 | 0 | -
 no | Camera_SetViewRotation | 80014FF4 | 0x19C | - | - | camera:9 tu_0A450:1 | - | tu_19450 tu_1C7E0 vecmath | 1 | -
-open ro ALIGN us | func_80015190 | 80015190 | 0x2C0 | - | - | collision:1 mojo:1 | Obj_SetDrawState | matrix tu_1C7E0 tu_1FCA0 tu_23C40 vecmath | 0 | -
+open ro ALIGN us | Obj_DrawModelScroll | 80015190 | 0x2C0 | - | - | collision:1 mojo:1 | Obj_SetDrawState | matrix tu_1C7E0 tu_1FCA0 tu_23C40 vecmath | 0 | -
 open ro ALIGN us | func_80015450 | 80015450 | 0x1E0 | - | - | mojo:1 | Obj_SetDrawState | matrix tu_1C7E0 tu_1FCA0 tu_23C40 vecmath | 0 | -
 ? ro ALIGN us | DrawScreenGourQuad | 80015630 | 0x3F8 | - | - | dialog:1 fade:1 pause:5 tu_0A450:1 | - | matrix memory tu_17620 tu_19450 tu_23C40 | 1 | DrawScreenGourQuad() no more vtxs. Used:(%d)\n
 no | DrawScreenRect | 80015A28 | 0x174 | - | - | tu_0A450:3 | - | tu_17620 | 0 | -
 ? ro ALIGN us | Draw3DSprite | 80015B9C | 0x4A8 | - | - | - | Obj_InViewRange Obj_SetDrawState | matrix memory resource tu_19450 tu_1C7E0 tu_25AE0 | 2 | Draw3DSprite() no more vtxs. Used:(%d)\n
-no | func_80016044 | 80016044 | 0x474 | - | - | tu_7A8B0:1 | Obj_SetDrawState Obj_GetMtxWorldPos | matrix tu_1C7E0 tu_23C40 vecmath | 2 | -
+no | Obj_DrawDisc | 80016044 | 0x474 | - | - | tu_7A8B0:1 | Obj_SetDrawState Obj_GetMtxWorldPos | matrix tu_1C7E0 tu_23C40 vecmath | 2 | -
 ? ro ALIGN us | DrawGourBall | 800164B8 | 0x568 | - | - | tu_7A8B0:2 | - | matrix memory tu_17620 tu_19450 tu_1C7E0 tu_23C40 vecmath | 4 | DrawGourBall() no more vtxs. Used:(%d)\n

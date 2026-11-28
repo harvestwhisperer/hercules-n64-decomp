@@ -9,18 +9,18 @@ no | Hercules_Create | 8006B884 | 0x168 | - | - | tu_0A450:1 | Hercules_Update H
 no | Hercules_Init | 8006B9EC | 0x158 | - | - | tu_0A450:1 | Hercules_Update Hercules_InitPaths | tu_17620 tu_3E260 | 4 | -
 no | Hercules_Die | 8006BB44 | 0x244 | - | Hercules_Update | - | - | audio camera random resource tu_0A450 tu_18AA0 tu_304C0 tu_3E260 | 2 | -
 no | Hercules_AnimMove | 8006BD88 | 0xA0C | - | Hercules_Update | - | - | audio random tu_1C7E0 tu_26130 tu_26510 tu_3E260 | 44 | -
-no | func_8006C794 | 8006C794 | 0xD4 | - | Hercules_Update | - | - | tu_304C0 tu_3E260 | 2 | -
+no | Hercules_EndLift | 8006C794 | 0xD4 | - | Hercules_Update | - | - | tu_304C0 tu_3E260 | 2 | -
 no | Hercules_Attack | 8006C868 | 0x440 | - | Hercules_Actions | - | - | audio random tu_0A450 tu_18AA0 tu_304C0 tu_3E260 | 0 | -
 no | Hercules_Actions | 8006CCA8 | 0xC60 | - | Hercules_Update | tu_0A450:1 | Hercules_Attack | audio camera random tu_0A450 tu_18AA0 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 5 | -
 no | Hercules_Jump | 8006D908 | 0x1A4 | - | Hercules_Update | tu_0A450:1 | - | audio tu_3E260 | 4 | -
-no | Hercules_Update | 8006DAAC | 0x1874 | - | Hercules_Create Hercules_Init Hercules_WalkPath | pause:1 tu_0A450:2 | Hercules_Die Hercules_AnimMove func_8006C794 Hercules_Actions Hercules_Jump Hercules_UpdateSector Hercules_ScanContacts Hercules_Spells Hercules_Footsteps | audio camera collision dialog random sprintf sqrtf string tu_0A450 tu_19450 tu_1C7E0 tu_26130 tu_26510 tu_304C0 tu_3E260 tu_66480 tu_7A8B0 | 24 | DLOBJ_%s_%d
+no | Hercules_Update | 8006DAAC | 0x1874 | - | Hercules_Create Hercules_Init Hercules_WalkPath | pause:1 tu_0A450:2 | Hercules_Die Hercules_AnimMove Hercules_EndLift Hercules_Actions Hercules_Jump Hercules_UpdateSector Hercules_ScanContacts Hercules_Spells Hercules_Footsteps | audio camera collision dialog random sprintf sqrtf string tu_0A450 tu_19450 tu_1C7E0 tu_26130 tu_26510 tu_304C0 tu_3E260 tu_66480 tu_7A8B0 | 24 | DLOBJ_%s_%d
 no | Hercules_UpdateSector | 8006F320 | 0x258 | - | Hercules_Update | - | Hercules_WalkPath | camera tu_19450 tu_304C0 | 1 | Camera index: %d referes to invalid path.\n
 no | Hercules_ScanContacts | 8006F578 | 0xEAC | - | Hercules_Update | - | Hercules_TakeHit | ares audio minotaur npc random tu_18AA0 tu_304C0 tu_4A0E0 tu_525B0 tu_54760 tu_56610 tu_7A8B0 tu_84A90 tu_85C10 | 20 | -
 no | func_80070424 | 80070424 | 0x178 | - | func_8007059C | - | - | collision random tu_0A450 tu_17620 tu_18AA0 tu_26510 tu_3E260 | 1 | -
 no | func_8007059C | 8007059C | 0x2AC | - | Hercules_Spells | - | func_80070424 | audio tu_17620 tu_1C7E0 tu_272F0 tu_7A8B0 | 0 | -
 no | Hercules_Spells | 80070848 | 0xD14 | - | Hercules_Update | - | func_8007059C | ares audio minotaur npc tu_26510 tu_304C0 tu_3E260 tu_4A0E0 tu_525B0 tu_54760 tu_56610 tu_7A8B0 tu_84A90 tu_85C10 | 2 | -
 no | Hercules_TakeHit | 8007155C | 0x128 | - | Hercules_ScanContacts | tu_0A450:1 tu_56610:1 tu_7A8B0:1 | - | random tu_304C0 tu_3E260 | 0 | -
-no | func_80071684 | 80071684 | 0x9C | - | - | tu_0A450:1 | - | collision tu_3E260 tu_66480 | 0 | -
+no | Hercules_LockedUpdate | 80071684 | 0x9C | - | - | tu_0A450:1 | - | collision tu_3E260 tu_66480 | 0 | -
 no | Hercules_WalkPath | 80071720 | 0x21C | - | Hercules_UpdateSector Hercules_InitPaths | tu_0A450:4 | Hercules_Update Hercules_Footsteps | camera collision sqrtf tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 1 | -
 no | Hercules_InitPaths | 8007193C | 0x7AC | - | Hercules_Create Hercules_Init | - | Hercules_WalkPath | - | 39 | -
 no | Hercules_Footsteps | 800720E8 | 0x2E8 | - | Hercules_Update Hercules_WalkPath | - | - | audio random | 17 | -

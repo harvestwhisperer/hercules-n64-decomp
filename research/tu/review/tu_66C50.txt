@@ -19,7 +19,7 @@ no | Iolaus_Update | 800680BC | 0x167C | - | Iolaus_Create Iolaus_Init Iolaus_Wa
 no | Iolaus_UpdateSector | 80069738 | 0x258 | - | Iolaus_Update | - | Iolaus_WalkPath | camera tu_19450 tu_304C0 | 1 | Camera index: %d referes to invalid path.\n
 open ro ALIGN us | Iolaus_ScanContacts | 80069990 | 0xAB0 | - | Iolaus_Update | - | Iolaus_TakeHit | ares audio minotaur npc random tu_18AA0 tu_304C0 tu_4A0E0 tu_525B0 tu_54760 tu_56610 tu_7A8B0 tu_84A90 tu_85C10 | 19 | -
 open ro ALIGN p2000 | Iolaus_TakeHit | 8006A440 | 0xE0 | - | Iolaus_ScanContacts | tu_0A450:1 tu_56610:1 tu_7A8B0:1 | - | tu_304C0 tu_3E260 | 0 | -
-open ro ALIGN p2000 | func_8006A520 | 8006A520 | 0xC0 | - | - | tu_0A450:1 | - | collision tu_3E260 | 0 | -
+open ro ALIGN p2000 | Iolaus_LockedUpdate | 8006A520 | 0xC0 | - | - | tu_0A450:1 | - | collision tu_3E260 | 0 | -
 open ro ALIGN p2000 | Iolaus_WalkPath | 8006A5E0 | 0x208 | - | Iolaus_UpdateSector Iolaus_InitPath | tu_0A450:4 | Iolaus_Update Iolaus_Footsteps | camera collision sqrtf tu_0A450 tu_1C7E0 tu_26510 tu_3E260 | 1 | -
 no | Iolaus_InitPath | 8006A7E8 | 0x390 | - | Iolaus_Create Iolaus_Init | - | Iolaus_WalkPath | - | 19 | -
 no | Iolaus_Footsteps | 8006AB78 | 0x2D8 | - | Iolaus_Update Iolaus_WalkPath | - | - | audio random | 16 | -
