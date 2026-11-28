@@ -1144,10 +1144,10 @@ void Arrow_Update(Object *arrow) {
                         case 0x1C:
                         case 0x1D:
                             Obj_SubtractHealth(target, 50);
-                            gEnemyHealthBar->vars.raw.unk_58 = (s32)target;
-                            gEnemyHealthBar->vars.raw.unk_5C = target->health;
-                            gEnemyHealthBar->vars.raw.unk_60 = target->maxHealth;
-                            gEnemyHealthBar->vars.raw.unk_64 = 160;
+                            gEnemyHealthBar->vars.enemyHealthBar.target = target;
+                            gEnemyHealthBar->vars.enemyHealthBar.health = target->health;
+                            gEnemyHealthBar->vars.enemyHealthBar.maxHealth = target->maxHealth;
+                            gEnemyHealthBar->vars.enemyHealthBar.timer = 160;
                             break;
                     }
                 } else {
@@ -1172,18 +1172,18 @@ void Arrow_Update(Object *arrow) {
         switch (target->vid) {
             case 1:
             case 2:
-                if (target->vars.raw.unk_84 != 0) {
+                if (target->vars.hercules.knockedDown != 0) {
                     arrow->destroy(arrow);
                 }
                 break;
             case 3:
             case 4:
-                if (target->vars.raw.unk_70 != 0) {
+                if (target->vars.iolaus.knockedDown != 0) {
                     arrow->destroy(arrow);
                 }
                 break;
             case 5:
-                if (target->vars.raw.unk_70 != 0) {
+                if (target->vars.serena.knockedDown != 0) {
                     arrow->destroy(arrow);
                 }
                 break;

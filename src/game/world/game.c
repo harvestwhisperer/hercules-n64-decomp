@@ -357,19 +357,19 @@ void Area_Enter(s32 area, s32 atStart) {
                 switch (gPlayer->vid) {
                     case 1:
                     case 2:
-                        gPlayer->vars.raw.unk_5C = 0;
-                        gPlayer->vars.raw.unk_60 = gGenObjCameras[i]->vars.raw.unk_38 - 1;
+                        gPlayer->vars.hercules.move.walk.point = 0;
+                        gPlayer->vars.hercules.move.walk.path = gGenObjCameras[i]->vars.raw.unk_38 - 1;
                         gPlayer->update = Hercules_WalkPath;
                         break;
                     case 3:
                     case 4:
-                        gPlayer->vars.raw.unk_8C = 0;
-                        gPlayer->vars.raw.unk_5C = gGenObjCameras[i]->vars.raw.unk_38 - 1;
+                        gPlayer->vars.iolaus.pathPoint = 0;
+                        gPlayer->vars.iolaus.move.path = gGenObjCameras[i]->vars.raw.unk_38 - 1;
                         gPlayer->update = Iolaus_WalkPath;
                         break;
                     case 5:
-                        gPlayer->vars.raw.unk_8C = 0;
-                        gPlayer->vars.raw.unk_5C = gGenObjCameras[i]->vars.raw.unk_38 - 1;
+                        gPlayer->vars.serena.pathPoint = 0;
+                        gPlayer->vars.serena.path = gGenObjCameras[i]->vars.raw.unk_38 - 1;
                         gPlayer->update = Serena_WalkPath;
                         break;
                 }
@@ -382,9 +382,9 @@ void Area_Enter(s32 area, s32 atStart) {
                 case 1:
                     gSectorCamera = cam;
                     gSectorCameraTarget = gPlayer;
-                    gCamera->vars.raw.unk_2C = (s32)gPlayer;
-                    gCamera->vars.raw.unk_80 = (s32)cam;
-                    gCamera->vars.raw.unk_34 = 0;
+                    gCamera->vars.camera.target = gPlayer;
+                    gCamera->vars.camera.eye = cam;
+                    gCamera->vars.camera.aimY = 0;
                     Camera_SetMode(gCamera, 10, 0);
                     break;
             }
@@ -608,7 +608,7 @@ void Hud_Update(Object *obj) {
     }
     DrawImageCI8Scaled(rsc_get_data(gIconTable[SLOT_HUD_ITEM]), rsc_get_data(gIconTable[SLOT_HUD_ITEM + 1]),
                        22, y + 2, 0, 0, 0, 32, 32, 0.5f);
-    if ((gPlayer->vid == 1 || gPlayer->vid == 2) && gPlayer->vars.raw.unk_3C != 0) {
+    if ((gPlayer->vid == 1 || gPlayer->vid == 2) && gPlayer->vars.hercules.magicMode != 0) {
         if (gPlayer->timer <= 0) {
             D_801460D4 = 0;
         }
@@ -875,8 +875,8 @@ Object *func_8000BB28(s32 model) {
 
 /* Destroy function of a trail effect: frees its two buffers. */
 void TrailEffect_Destroy(Object *obj) {
-    free((void *)obj->vars.raw.unk_34);
-    free((void *)obj->vars.raw.unk_40);
+    free(obj->vars.trail.ends);
+    free(obj->vars.trail.points);
     Obj_Free(obj);
 }
 
@@ -889,7 +889,7 @@ Object *TrailEffect_Create(s32 *mtxIndex, f32 *start, f32 *end, u8 *color, s32 c
     s32 r, g, b, a;
 
     obj->priority = 8;
-    obj->vars.raw.unk_30 = (s32)mtxIndex;
+    obj->vars.trail.mtxIndex = mtxIndex;
     points = malloc(6 * sizeof(f32));
     points[0] = start[0];
     points[1] = start[1];
@@ -898,23 +898,23 @@ Object *TrailEffect_Create(s32 *mtxIndex, f32 *start, f32 *end, u8 *color, s32 c
     points[4] = end[1];
     n = count * 2 + 2;
     points[5] = end[2];
-    obj->vars.raw.unk_34 = (s32)points;
+    obj->vars.trail.ends = (f32 (*)[3])points;
     if (n > 16) {
         n = 16;
     }
-    obj->vars.raw.unk_40 = (u32)malloc(n * 12);
-    obj->vars.raw.unk_44 = n;
+    obj->vars.trail.points = malloc(n * 12);
+    obj->vars.trail.pointCount = n;
     r = color[0];
     g = color[1];
     b = color[2];
     a = color[3];
-    obj->vars.raw.unk_50 = -50;
+    obj->vars.trail.command = -50;
     obj->draw = (void (*)(Object *))DrawTrailEffect;
-    obj->vars.raw.unk_4C.w = 0;
-    obj->vars.raw.unk_3C = 0;
+    obj->vars.trail.sampleCount = 0;
+    obj->vars.trail.fading = 0;
     obj->destroy = TrailEffect_Destroy;
-    obj->vars.raw.unk_48 = (r << 24) | (g << 16) | (b << 8) | a;
-    obj->vars.raw.unk_38 = a;
+    obj->vars.trail.color = (r << 24) | (g << 16) | (b << 8) | a;
+    obj->vars.trail.baseAlpha = a;
     return obj;
 }
 
@@ -1118,7 +1118,7 @@ void Player_Switch(Object *player, Object *other, s32 newType, s32 state) {
                     ModelActor_SetAnim(sSwitchNewPlayer, 0x62, 0x100);
                     break;
             }
-            gCamera->vars.raw.unk_2C = (s32)sSwitchOldPlayer;
+            gCamera->vars.camera.target = sSwitchOldPlayer;
             gCamera->unk_28 = -1;
             Camera_SetMode(gCamera, 2, 1);
             state = 2;
@@ -1197,7 +1197,7 @@ void Player_Switch(Object *player, Object *other, s32 newType, s32 state) {
             }
             gPlayerType = sSwitchNewType;
             gDialogVars.playerType = sSwitchNewType;
-            gCamera->vars.raw.unk_2C = (s32)gPlayer;
+            gCamera->vars.camera.target = gPlayer;
             gCamera->unk_28 = -1;
             Camera_SetMode(gCamera, 2, 0);
             D_800B5050.x = gPlayer->worldPos[0];
@@ -1983,19 +1983,19 @@ void Warp_Update(Object *obj) {
                         switch (gPlayer->vid) {
                             case 1:
                             case 2:
-                                gPlayer->vars.raw.unk_5C = 0;
-                                gPlayer->vars.raw.unk_60 = point->vars.warpInPoint.path - 1;
+                                gPlayer->vars.hercules.move.walk.point = 0;
+                                gPlayer->vars.hercules.move.walk.path = point->vars.warpInPoint.path - 1;
                                 gPlayer->update = Hercules_WalkPath;
                                 break;
                             case 3:
                             case 4:
-                                gPlayer->vars.raw.unk_8C = 0;
-                                gPlayer->vars.raw.unk_5C = point->vars.warpInPoint.path - 1;
+                                gPlayer->vars.iolaus.pathPoint = 0;
+                                gPlayer->vars.iolaus.move.path = point->vars.warpInPoint.path - 1;
                                 gPlayer->update = Iolaus_WalkPath;
                                 break;
                             case 5:
-                                gPlayer->vars.raw.unk_8C = 0;
-                                gPlayer->vars.raw.unk_5C = point->vars.warpInPoint.path - 1;
+                                gPlayer->vars.serena.pathPoint = 0;
+                                gPlayer->vars.serena.path = point->vars.warpInPoint.path - 1;
                                 gPlayer->update = Serena_WalkPath;
                                 break;
                         }
@@ -2015,9 +2015,9 @@ void Warp_Update(Object *obj) {
                             case 1:
                                 gSectorCamera = cam;
                                 gSectorCameraTarget = gPlayer;
-                                gCamera->vars.raw.unk_2C = (s32)gPlayer;
-                                gCamera->vars.raw.unk_80 = (s32)cam;
-                                gCamera->vars.raw.unk_34 = 0;
+                                gCamera->vars.camera.target = gPlayer;
+                                gCamera->vars.camera.eye = cam;
+                                gCamera->vars.camera.aimY = 0;
                                 Camera_SetMode(gCamera, 10, 0);
                                 break;
                         }
@@ -2030,7 +2030,7 @@ void Warp_Update(Object *obj) {
                     D_800BDDB0 = 0;
                     Camera_Restore();
                     if (gCurrentArea == 0x12) {
-                        gCamera->vars.raw.unk_2C = (s32)gPlayer;
+                        gCamera->vars.camera.target = gPlayer;
                     }
                 } else {
                     gCamera->unk_28 = -1;
@@ -2274,7 +2274,7 @@ void MovingTrap_Update(Object *obj) {
             if (obj->vars.movingTrap.waitTicks >= obj->vars.movingTrap.waitStart && (obj->vars.movingTrap.sector == gPlayer->vars.player.sector || obj->vars.movingTrap.sector == -1)) {
                 obj->vars.movingTrap.state = 3;
                 obj->vars.movingTrap.moved = 0;
-                obj->sound->vars.raw.unk_90 = 1;
+                obj->sound->vars.soundEmitter.enabled = 1;
             }
             break;
         case 3:
@@ -2306,7 +2306,7 @@ void MovingTrap_Update(Object *obj) {
                 }
                 obj->vars.movingTrap.state = 4;
                 obj->vars.movingTrap.waitTicks = 0;
-                obj->sound->vars.raw.unk_90 = 0;
+                obj->sound->vars.soundEmitter.enabled = 0;
             }
             obj->sound->worldPos[0] = obj->worldPos[0];
             obj->sound->worldPos[1] = obj->worldPos[1];
@@ -2320,7 +2320,7 @@ void MovingTrap_Update(Object *obj) {
             if (obj->vars.movingTrap.waitTicks >= obj->vars.movingTrap.waitFar) {
                 obj->vars.movingTrap.state = 5;
                 obj->vars.movingTrap.moved = 0;
-                obj->sound->vars.raw.unk_90 = 1;
+                obj->sound->vars.soundEmitter.enabled = 1;
             }
             break;
         case 5:
@@ -2348,7 +2348,7 @@ void MovingTrap_Update(Object *obj) {
                 *pos = start;
                 obj->vars.movingTrap.state = 2;
                 obj->vars.movingTrap.waitTicks = 0;
-                obj->sound->vars.raw.unk_90 = 0;
+                obj->sound->vars.soundEmitter.enabled = 0;
             }
             obj->sound->worldPos[0] = obj->worldPos[0];
             obj->sound->worldPos[1] = obj->worldPos[1];
@@ -2656,8 +2656,8 @@ void MnemSpout_Update(Object *obj) {
             break;
         case 2:
             shot = obj->vars.mnemSpout.shot;
-            if (gFrameCount - shot->vars.raw.unk_64 > 80) {
-                shot->vars.raw.unk_68 = 3;
+            if (gFrameCount - shot->vars.pgen.startFrame > 80) {
+                shot->vars.pgen.state = 3;
                 gDialogVars.mnemStep++;
                 gBoss->update = Mnem_Resume;
                 obj->update = Obj_NoOp;
@@ -2705,7 +2705,7 @@ void MnemDoor_Update(Object *obj) {
                 gDialogVars.mnemStep++;
             }
             if (obj->sound != NULL) {
-                obj->sound->vars.raw.unk_90 = 1;
+                obj->sound->vars.soundEmitter.enabled = 1;
             }
             if (obj->vars.mnemDoor.number == 1) {
                 obj->vars.mnemDoor.effect->vars.raw.unk_38 += 10;
@@ -2742,7 +2742,7 @@ void MnemDoor_Update(Object *obj) {
             }
             obj->update = Obj_NoOp;
             if (obj->sound != NULL) {
-                obj->sound->vars.raw.unk_90 = 0;
+                obj->sound->vars.soundEmitter.enabled = 0;
                 obj->sound->destroy(obj->sound);
             }
             Audio_PlaySfxAt(0x5C, 2, 7000.0f, obj->worldPos, 0);
@@ -3148,19 +3148,19 @@ void Player_WarpTo(s32 id) {
                 switch (gPlayer->vid) {
                     case 1:
                     case 2:
-                        gPlayer->vars.raw.unk_5C = 0;
-                        gPlayer->vars.raw.unk_60 = point->vars.warpInPoint.path - 1;
+                        gPlayer->vars.hercules.move.walk.point = 0;
+                        gPlayer->vars.hercules.move.walk.path = point->vars.warpInPoint.path - 1;
                         gPlayer->update = Hercules_WalkPath;
                         break;
                     case 3:
                     case 4:
-                        gPlayer->vars.raw.unk_8C = 0;
-                        gPlayer->vars.raw.unk_5C = point->vars.warpInPoint.path - 1;
+                        gPlayer->vars.iolaus.pathPoint = 0;
+                        gPlayer->vars.iolaus.move.path = point->vars.warpInPoint.path - 1;
                         gPlayer->update = Iolaus_WalkPath;
                         break;
                     case 5:
-                        gPlayer->vars.raw.unk_8C = 0;
-                        gPlayer->vars.raw.unk_5C = point->vars.warpInPoint.path - 1;
+                        gPlayer->vars.serena.pathPoint = 0;
+                        gPlayer->vars.serena.path = point->vars.warpInPoint.path - 1;
                         gPlayer->update = Serena_WalkPath;
                         break;
                 }
@@ -3179,9 +3179,9 @@ void Player_WarpTo(s32 id) {
                     case 1:
                         gSectorCamera = cam;
                         gSectorCameraTarget = gPlayer;
-                        gCamera->vars.raw.unk_2C = (s32)gPlayer;
-                        gCamera->vars.raw.unk_80 = (s32)cam;
-                        gCamera->vars.raw.unk_34 = 0;
+                        gCamera->vars.camera.target = gPlayer;
+                        gCamera->vars.camera.eye = cam;
+                        gCamera->vars.camera.aimY = 0;
                         Camera_SetMode(gCamera, 10, 0);
                         break;
                 }

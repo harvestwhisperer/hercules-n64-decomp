@@ -1079,7 +1079,7 @@ void Hercules_Actions(Object *obj, s32 animDone) {
     if (!(gFrameCount & 7)) {
         found = Obj_FindNearest(obj, 0xE, 0x38, 1400, 1, 0);
         if (found != NULL) {
-            gCandidateMarker->vars.raw.unk_54 = (s32)found;
+            gCandidateMarker->vars.targetMarker.target = found;
         }
     }
     if (obj->vars.hercules.lockTarget == NULL && (gCamera->unk_28 == 1 || gCamera->unk_28 == 6)) {
@@ -1547,13 +1547,13 @@ void Hercules_Update(Object *obj) {
             case 11:
                 /* lifting: A mashed fills gLiftGauge up to 100000 */
                 held = obj->vars.hercules.hold.carried;
-                if (held->vars.raw.unk_3C != -99 && ModelActor_AnimOnce(obj) == 1) {
+                if (held->vars.throwable.chironRock != -99 && ModelActor_AnimOnce(obj) == 1) {
                     gLiftGauge = 100000;
                 }
                 if (gLiftGauge >= 100000) {
                     obj->vars.hercules.carryState = 10;
                     obj->vars.hercules.lockTarget = NULL;
-                    gTargetMarker->vars.raw.unk_54 = 0;
+                    gTargetMarker->vars.targetMarker.target = 0;
                     offset = 0;
                     if (held->type == 0x20) {
                         if (held->vars.raw.unk_30 >= 0) {
@@ -1566,7 +1566,7 @@ void Hercules_Update(Object *obj) {
                     }
                     ModelActor_SetAnim(obj, offset + 0x15F, 0x100);
                     obj->vars.hercules.actionState = 0;
-                } else if (held->vars.raw.unk_3C == -99) {
+                } else if (held->vars.throwable.chironRock == -99) {
                     gLiftGauge = LiftGauge_Step(0, 0x8000, gLiftGauge, held->vars.actor.weight);
                     ModelActor_AnimSetFraction(obj, gLiftGauge / 100000.0f);
                 }
@@ -1845,7 +1845,7 @@ void Hercules_Update(Object *obj) {
         Obj_SavePos(obj);
         Hercules_Die(obj);
         if (gSkyObject != NULL) {
-            gSkyObject->vars.raw.unk_90 = 0;
+            gSkyObject->vars.sky.lightMode = 0;
         }
         obj->unk_28 = 0;
         if (obj->vars.hercules.hold.carried != NULL) {
@@ -1900,9 +1900,9 @@ void Hercules_UpdateSector(Object *obj) {
                         case 1:
                             gSectorCamera = cam;
                             gSectorCameraTarget = gPlayer;
-                            gCamera->vars.raw.unk_2C = (s32)gPlayer;
-                            gCamera->vars.raw.unk_80 = (s32)cam;
-                            gCamera->vars.raw.unk_34 = 0;
+                            gCamera->vars.camera.target = gPlayer;
+                            gCamera->vars.camera.eye = cam;
+                            gCamera->vars.camera.aimY = 0;
                             Camera_SetMode(gCamera, 0xA, 0);
                             break;
                     }
@@ -2297,18 +2297,18 @@ s32 Hercules_ScanContacts(Object *obj) {
         case 0x20:
             if (obj->vars.hercules.carryState != 0) {
                 obj->vars.hercules.interactIcon = 0x14;
-                if (gCurrentArea == 0 && sel->vars.raw.unk_3C == -1 && gTriggers[gTrigChironLift].activated == 0 &&
+                if (gCurrentArea == 0 && sel->vars.throwable.chironRock == -1 && gTriggers[gTrigChironLift].activated == 0 &&
                     gDialogVars.chironStep == 1) {
                     gTriggers[gTrigChironLift].activated = gDialogVars.chironStep;
                 }
                 break;
             }
             if (gCurrentArea == 0) {
-                if (sel->vars.raw.unk_3C == -99) {
+                if (sel->vars.throwable.chironRock == -99) {
                     if (gTriggers[gTrigChironGrab].activated == 0) {
                         gTriggers[gTrigChironGrab].activated = 1;
                     }
-                } else if (sel->vars.raw.unk_3C == -1) {
+                } else if (sel->vars.throwable.chironRock == -1) {
                     if (gTriggers[gTrigChironSmallRock].activated == 0) {
                         gTriggers[gTrigChironSmallRock].activated = 1;
                     }
@@ -2386,7 +2386,7 @@ void func_80070424(Object *obj) {
             actor->draw = ModelActor_Draw;
             actor->alpha = 0xFF;
             actor->update = func_8000E438;
-            actor->vars.raw.unk_2C = 0;
+            actor->vars.breakAnim.host = 0;
             obj->destroy(obj);
         } else {
             Obj_StartFadeOut(obj, 30, 10);
@@ -2675,7 +2675,7 @@ void Hercules_Spells(Object *obj) {
                 obj->vars.hercules.actionState = 7;
                 obj->timer = 300;
                 if (gSkyObject != NULL) {
-                    gSkyObject->vars.raw.unk_90 = 2;
+                    gSkyObject->vars.sky.lightMode = 2;
                 }
                 Audio_PlaySfxAt(0x90, 1, 6000.0f, obj->worldPos, 0);
                 D_800B53F8 = 1;
@@ -2701,7 +2701,7 @@ void Hercules_Spells(Object *obj) {
                 obj->vars.hercules.actionState = 7;
                 obj->timer = 300;
                 if (gSkyObject != NULL) {
-                    gSkyObject->vars.raw.unk_90 = 1;
+                    gSkyObject->vars.sky.lightMode = 1;
                 }
                 Audio_PlaySfxAt(0x8F, 1, 6000.0f, obj->worldPos, 0);
                 D_800B53F8 = 1;
@@ -2727,7 +2727,7 @@ void Hercules_Spells(Object *obj) {
                 obj->vars.hercules.actionState = 7;
                 obj->timer = 300;
                 if (gSkyObject != NULL) {
-                    gSkyObject->vars.raw.unk_90 = 1;
+                    gSkyObject->vars.sky.lightMode = 1;
                 }
                 Audio_PlaySfxAt(0x90, 1, 6000.0f, obj->worldPos, 0);
                 D_800B53F8 = 1;
@@ -2753,7 +2753,7 @@ void Hercules_Spells(Object *obj) {
                 obj->vars.hercules.actionState = 7;
                 obj->timer = 300;
                 if (gSkyObject != NULL) {
-                    gSkyObject->vars.raw.unk_90 = 3;
+                    gSkyObject->vars.sky.lightMode = 3;
                 }
                 D_800B53F8 = 1;
                 D_800B5050 = *(Vec3f *)gPlayer->worldPos;
@@ -2764,7 +2764,7 @@ void Hercules_Spells(Object *obj) {
         }
     }
     if (gSkyObject != NULL) {
-        gSkyObject->vars.raw.unk_90 = 0;
+        gSkyObject->vars.sky.lightMode = 0;
     }
 }
 

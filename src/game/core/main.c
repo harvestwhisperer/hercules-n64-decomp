@@ -307,7 +307,7 @@ void Game_Update(void) {
             if (gPlayer->vars.player.groundState == -1) {
                 mode = 666;
             }
-            if ((type == 1 || type == 2) && gPlayer->vars.raw.unk_3C != 0) {
+            if ((type == 1 || type == 2) && gPlayer->vars.hercules.magicMode != 0) {
                 mode = 666;
             }
             if (mode != 666 && IN_RANGE(gCamera->unk_28, 1, 4)) {
@@ -442,7 +442,7 @@ void Checkpoint_Restore(void) {
     }
     gDialogVars = *&gSaveFile[slot].dialogVars;
     gSavedCamera = *&gSaveFile[slot].camera;
-    gSavedCamera.vars.raw.unk_2C = (s32)gPlayer;
+    gSavedCamera.vars.camera.target = gPlayer;
     gSavedCamera.draw = Obj_NoOp;
     gSavedCamera.update = gCameraModes[gSavedCamera.unk_28].update;
     gSavedCamera.destroy = Obj_Free;

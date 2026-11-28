@@ -616,7 +616,7 @@ void Serena_Update(Object *obj) {
             obj->vel[2] = MulCos(obj->vars.serena.stickSpeed, gStickAngle);
         } else {
             obj->vars.serena.lockTarget = NULL;
-            gTargetMarker->vars.raw.unk_54 = 0;
+            gTargetMarker->vars.targetMarker.target = 0;
         }
     } else if (!busy) {
         if (!(gCamera->unk_28 == 3 || gCamera->unk_28 == 4)) {
@@ -963,9 +963,9 @@ void Serena_UpdateSector(Object *obj) {
                         case 1:
                             gSectorCamera = cam;
                             gSectorCameraTarget = gPlayer;
-                            gCamera->vars.raw.unk_2C = (s32)gPlayer;
-                            gCamera->vars.raw.unk_80 = (s32)cam;
-                            gCamera->vars.raw.unk_34 = 0;
+                            gCamera->vars.camera.target = gPlayer;
+                            gCamera->vars.camera.eye = cam;
+                            gCamera->vars.camera.aimY = 0;
                             Camera_SetMode(gCamera, 0xA, 0);
                             break;
                     }
@@ -1114,10 +1114,10 @@ void Serena_Actions(Object *obj, s32 animDone) {
                 case 0x1C:
                 case 0x1D:
                     Obj_SubtractHealth(target, 50);
-                    gEnemyHealthBar->vars.raw.unk_58 = (s32)target;
-                    gEnemyHealthBar->vars.raw.unk_5C = target->health;
-                    gEnemyHealthBar->vars.raw.unk_64 = 160;
-                    gEnemyHealthBar->vars.raw.unk_60 = target->maxHealth;
+                    gEnemyHealthBar->vars.enemyHealthBar.target = target;
+                    gEnemyHealthBar->vars.enemyHealthBar.health = target->health;
+                    gEnemyHealthBar->vars.enemyHealthBar.timer = 160;
+                    gEnemyHealthBar->vars.enemyHealthBar.maxHealth = target->maxHealth;
                     break;
                 case 0x13:
                     Obj_TakeDamage(NULL, target, damage);
@@ -1138,12 +1138,12 @@ void Serena_Actions(Object *obj, s32 animDone) {
     if (obj->vars.serena.lockTarget == NULL && !(gFrameCount & 7)) {
         found = Obj_FindNearest(obj, 0xE, 0x1F, 5000, 1, 0);
         if (found != NULL) {
-            gCandidateMarker->vars.raw.unk_54 = (s32)found;
+            gCandidateMarker->vars.targetMarker.target = found;
         }
     }
     if (60 / gDeltaFrames < gZHeldFrames) {
         obj->vars.serena.lockTarget = NULL;
-        gTargetMarker->vars.raw.unk_54 = 0;
+        gTargetMarker->vars.targetMarker.target = 0;
         obj->vars.serena.actionState = 0;
         if (func_8002CD58(gCamera->unk_28)) {
             Camera_SetMode(gCamera, 2, 0);
@@ -1163,25 +1163,25 @@ void Serena_Actions(Object *obj, s32 animDone) {
                         gLockOnList[i].dist = 5001;
                     }
                     obj->vars.serena.lockTarget = found;
-                    gTargetMarker->vars.raw.unk_54 = (s32)found;
-                    gCandidateMarker->vars.raw.unk_54 = 0;
+                    gTargetMarker->vars.targetMarker.target = found;
+                    gCandidateMarker->vars.targetMarker.target = 0;
                     ModelActor_SetAnim(obj, 0x62, 0x100);
                     obj->vars.serena.actionState = 0;
                     return;
                 }
                 obj->vars.serena.lockTarget = NULL;
-                gTargetMarker->vars.raw.unk_54 = 0;
-                gCandidateMarker->vars.raw.unk_54 = 0;
+                gTargetMarker->vars.targetMarker.target = 0;
+                gCandidateMarker->vars.targetMarker.target = 0;
                 obj->vars.serena.actionState = 0;
             } else {
                 found = LockOn_Next(obj, obj->vars.serena.lockTarget, 0xE, 0x38, 5000, 1);
                 if (found != NULL) {
                     obj->vars.serena.lockTarget = found;
-                    gTargetMarker->vars.raw.unk_54 = (s32)found;
-                    gCandidateMarker->vars.raw.unk_54 = 0;
+                    gTargetMarker->vars.targetMarker.target = found;
+                    gCandidateMarker->vars.targetMarker.target = 0;
                 } else {
                     obj->vars.serena.lockTarget = NULL;
-                    gTargetMarker->vars.raw.unk_54 = 0;
+                    gTargetMarker->vars.targetMarker.target = 0;
                     obj->vars.serena.actionState = 0;
                     Camera_SetMode(gCamera, 2, 0);
                 }

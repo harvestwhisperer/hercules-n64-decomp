@@ -387,11 +387,11 @@ void Minotaur_Update(Object *obj) {
     switch (obj->anim) {
         case 0x98:
             if (!(obj->animTime < 12.0f) && obj->animTime < 21.0f) {
-                if (trail->vars.raw.unk_50 != -40) {
-                    trail->vars.raw.unk_50 = 0xFFFF;
+                if (trail->vars.trail.command != -40) {
+                    trail->vars.trail.command = 0xFFFF;
                 }
-            } else if (trail->vars.raw.unk_50 == -40) {
-                trail->vars.raw.unk_50 = -60;
+            } else if (trail->vars.trail.command == -40) {
+                trail->vars.trail.command = -60;
             }
             if (!(obj->animTime < 14.0f) && obj->animTime < 17.0f) {
                 Audio_PlaySfxAt(0x2F, 0, 4000.0f, obj->worldPos, 0);
@@ -399,19 +399,19 @@ void Minotaur_Update(Object *obj) {
             break;
         case 0x96:
             if (!(obj->animTime < 20.0f) && obj->animTime < 41.0f) {
-                if (trail->vars.raw.unk_50 != -40) {
-                    trail->vars.raw.unk_50 = 0xFFFF;
+                if (trail->vars.trail.command != -40) {
+                    trail->vars.trail.command = 0xFFFF;
                 }
-            } else if (trail->vars.raw.unk_50 == -40) {
-                trail->vars.raw.unk_50 = -60;
+            } else if (trail->vars.trail.command == -40) {
+                trail->vars.trail.command = -60;
             }
             if (!(obj->animTime < 21.0f) && obj->animTime < 24.0f) {
                 Audio_PlaySfxAt(0x2F, 0, 4000.0f, obj->worldPos, 0);
             }
             break;
         default:
-            if (trail->vars.raw.unk_50 == -40) {
-                trail->vars.raw.unk_50 = -60;
+            if (trail->vars.trail.command == -40) {
+                trail->vars.trail.command = -60;
             }
             break;
     }
@@ -576,7 +576,7 @@ s32 Minotaur_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 da
     }
     if (other != NULL) {
         if (other->vid == 1 || other->vid == 2) {
-            if (other->vars.raw.unk_7C != 0 || gDialogActive != 0) {
+            if (other->vars.hercules.guarding != 0 || gDialogActive != 0) {
                 shielded = TRUE;
             }
         } else if (other->vid == 3 || other->vid == 4) {

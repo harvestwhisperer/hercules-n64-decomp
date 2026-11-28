@@ -44,10 +44,10 @@ Object *Mnem_Create(s32 x, s32 y, s32 z, s32 model) {
     obj->vars.mnem.state = 0;
 
     child = func_80081F48(NULL, NULL, 16, 12.0f);
-    child->vars.raw.unk_30 = 32;
-    child->vars.raw.unk_2C = 0xFF;
-    child->vars.raw.unk_34 = 0;
-    child->vars.raw.unk_5C = (s32)obj;
+    child->vars.disc.g = 32;
+    child->vars.disc.r = 0xFF;
+    child->vars.disc.b = 0;
+    child->vars.disc.parent = obj;
     child->attachMtx = &gMnemPalmMtxLocal;
     child->alpha = 0;
     obj->vars.mnem.palmGlow = child;

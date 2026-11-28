@@ -518,7 +518,7 @@ void SceneLights_Save(Object *obj) {
     sSavedLight1Color[0] = gSceneLights[6];
     sSavedLight1Color[1] = gSceneLights[7];
     sSavedLight1Color[2] = gSceneLights[8];
-    obj->vars.raw.unk_90 = 0;
+    obj->vars.sky.lightMode = 0;
 }
 
 #ifdef NON_MATCHING
@@ -535,7 +535,7 @@ s32 Sky_Draw(Object *obj) {
     s32 flash;
 
     Obj_SetDrawState(obj);
-    switch (obj->vars.raw.unk_90) {
+    switch (obj->vars.sky.lightMode) {
         case 0: {
             s32 restored;
 
@@ -584,14 +584,14 @@ s32 Sky_Draw(Object *obj) {
                 Lights_Set(gSceneLights);
                 SetPrimColor(sTintR, sTintG, sTintB, 255);
                 gDPSetCombineMode(gDisplayListHead++, G_CC_MODULATEIDECALA_PRIM, G_CC_MODULATEIDECALA_PRIM);
-                if (obj->vars.raw.unk_98 != 0) {
-                    ((Object *)obj->vars.raw.unk_98)->vars.raw.unk_94 = 1;
-                    ((Object *)obj->vars.raw.unk_98)->vars.raw.unk_64 = sTintR;
-                    ((Object *)obj->vars.raw.unk_98)->vars.raw.unk_68 = sTintG;
-                    ((Object *)obj->vars.raw.unk_98)->vars.raw.unk_6C = sTintB;
+                if (obj->vars.sky.tintTarget != 0) {
+                    obj->vars.sky.tintTarget->vars.sky.tinted = 1;
+                    obj->vars.sky.tintTarget->vars.sky.tintR = sTintR;
+                    obj->vars.sky.tintTarget->vars.sky.tintG = sTintG;
+                    obj->vars.sky.tintTarget->vars.sky.tintB = sTintB;
                 }
-            } else if (obj->vars.raw.unk_98 != 0) {
-                ((Object *)obj->vars.raw.unk_98)->vars.raw.unk_94 = 0;
+            } else if (obj->vars.sky.tintTarget != 0) {
+                obj->vars.sky.tintTarget->vars.sky.tinted = 0;
             }
             break;
         }
@@ -635,11 +635,11 @@ s32 Sky_Draw(Object *obj) {
             Lights_Set(gSceneLights);
             SetPrimColor(sTintR, sTintG, sTintB, 255);
             gDPSetCombineMode(gDisplayListHead++, G_CC_MODULATEIDECALA_PRIM, G_CC_MODULATEIDECALA_PRIM);
-            if (obj->vars.raw.unk_98 != 0) {
-                ((Object *)obj->vars.raw.unk_98)->vars.raw.unk_94 = 1;
-                ((Object *)obj->vars.raw.unk_98)->vars.raw.unk_64 = sTintR;
-                ((Object *)obj->vars.raw.unk_98)->vars.raw.unk_68 = sTintG;
-                ((Object *)obj->vars.raw.unk_98)->vars.raw.unk_6C = sTintB;
+            if (obj->vars.sky.tintTarget != 0) {
+                obj->vars.sky.tintTarget->vars.sky.tinted = 1;
+                obj->vars.sky.tintTarget->vars.sky.tintR = sTintR;
+                obj->vars.sky.tintTarget->vars.sky.tintG = sTintG;
+                obj->vars.sky.tintTarget->vars.sky.tintB = sTintB;
             }
             break;
         case 2:
@@ -670,11 +670,11 @@ s32 Sky_Draw(Object *obj) {
             Lights_Set(gSceneLights);
             SetPrimColor(gSceneLights[0], gSceneLights[1], gSceneLights[2], 255);
             gDPSetCombineMode(gDisplayListHead++, G_CC_MODULATEIDECALA_PRIM, G_CC_MODULATEIDECALA_PRIM);
-            if (obj->vars.raw.unk_98 != 0) {
-                ((Object *)obj->vars.raw.unk_98)->vars.raw.unk_94 = 1;
-                ((Object *)obj->vars.raw.unk_98)->vars.raw.unk_64 = gSceneLights[0];
-                ((Object *)obj->vars.raw.unk_98)->vars.raw.unk_68 = gSceneLights[1];
-                ((Object *)obj->vars.raw.unk_98)->vars.raw.unk_6C = gSceneLights[2];
+            if (obj->vars.sky.tintTarget != 0) {
+                obj->vars.sky.tintTarget->vars.sky.tinted = 1;
+                obj->vars.sky.tintTarget->vars.sky.tintR = gSceneLights[0];
+                obj->vars.sky.tintTarget->vars.sky.tintG = gSceneLights[1];
+                obj->vars.sky.tintTarget->vars.sky.tintB = gSceneLights[2];
             }
             break;
         case 3:
@@ -728,16 +728,16 @@ s32 Sky_Draw(Object *obj) {
             Lights_Set(gSceneLights);
             SetPrimColor(sTintR, sTintG, sTintB, 255);
             gDPSetCombineMode(gDisplayListHead++, G_CC_MODULATEIDECALA_PRIM, G_CC_MODULATEIDECALA_PRIM);
-            if (obj->vars.raw.unk_98 != 0) {
-                ((Object *)obj->vars.raw.unk_98)->vars.raw.unk_94 = 1;
-                ((Object *)obj->vars.raw.unk_98)->vars.raw.unk_64 = sTintR;
-                ((Object *)obj->vars.raw.unk_98)->vars.raw.unk_68 = sTintG;
-                ((Object *)obj->vars.raw.unk_98)->vars.raw.unk_6C = sTintB;
+            if (obj->vars.sky.tintTarget != 0) {
+                obj->vars.sky.tintTarget->vars.sky.tinted = 1;
+                obj->vars.sky.tintTarget->vars.sky.tintR = sTintR;
+                obj->vars.sky.tintTarget->vars.sky.tintG = sTintG;
+                obj->vars.sky.tintTarget->vars.sky.tintB = sTintB;
             }
             break;
         default:
-            if (obj->vars.raw.unk_98 == 0 && obj->vars.raw.unk_94 != 0) {
-                SetPrimColor(obj->vars.raw.unk_64, obj->vars.raw.unk_68, obj->vars.raw.unk_6C, 255);
+            if (obj->vars.sky.tintTarget == 0 && obj->vars.sky.tinted != 0) {
+                SetPrimColor(obj->vars.sky.tintR, obj->vars.sky.tintG, obj->vars.sky.tintB, 255);
                 gDPSetCombineMode(gDisplayListHead++, G_CC_MODULATEIDECALA_PRIM, G_CC_MODULATEIDECALA_PRIM);
             }
             break;
@@ -745,9 +745,9 @@ s32 Sky_Draw(Object *obj) {
     obj->viewPos[0] = 0.0f;
     obj->viewPos[2] = 0.0f;
     Mtx3i_Identity(rotA);
-    if (obj->vars.raw.unk_8C != 0) {
+    if (obj->vars.sky.spin != 0) {
         if (gPauseScreen == 0) {
-            obj->rotY = (obj->rotY + obj->vars.raw.unk_8C + RandRange(0, obj->vars.raw.unk_8C)) & 0xFFFF;
+            obj->rotY = (obj->rotY + obj->vars.sky.spin + RandRange(0, obj->vars.sky.spin)) & 0xFFFF;
         }
         Mtx3i_Identity(rotA);
         Mtx3i_RotateY(rotB, rotA, obj->rotY);

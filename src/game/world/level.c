@@ -1052,7 +1052,7 @@ void AstrLair_InitScripts(void) {
     sound->worldPos[0] = OBJ(gAstrFire)->worldPos[0];
     SOUND(OBJ(gAstrFire))->worldPos[1] = OBJ(gAstrFire)->worldPos[1];
     SOUND(OBJ(gAstrFire))->worldPos[2] = OBJ(gAstrFire)->worldPos[2];
-    SOUND(OBJ(gAstrFire))->vars.raw.unk_90 = 0;
+    SOUND(OBJ(gAstrFire))->vars.soundEmitter.enabled = 0;
     OBJ(gAstrFire)->update = func_80037CFC;
     OBJ(gAstrFire)->vars.astrLift.riseTimer = 0;
     OBJ(gAstrFire)->collision = 0;
@@ -1073,10 +1073,10 @@ void func_80037CFC(Object *obj) {
             if (obj->worldPos[1] > obj->vars.astrLift.baseY + 200) {
                 obj->worldPos[1] = obj->vars.astrLift.baseY + 200;
             } else {
-                SOUND(OBJ(gAstrFire))->vars.raw.unk_90 = 1;
+                SOUND(OBJ(gAstrFire))->vars.soundEmitter.enabled = 1;
             }
         } else {
-            SOUND(OBJ(gAstrFire))->vars.raw.unk_90 = 0;
+            SOUND(OBJ(gAstrFire))->vars.soundEmitter.enabled = 0;
         }
         obj = OBJ(gAstrDeath);
         if (obj->worldPos[1] < obj->vars.astrLift.baseY + 200) {
@@ -1091,10 +1091,10 @@ void func_80037CFC(Object *obj) {
             if (obj->worldPos[1] < obj->vars.astrLift.baseY) {
                 obj->worldPos[1] = obj->vars.astrLift.baseY;
             } else {
-                SOUND(OBJ(gAstrFire))->vars.raw.unk_90 = 1;
+                SOUND(OBJ(gAstrFire))->vars.soundEmitter.enabled = 1;
             }
         } else {
-            SOUND(OBJ(gAstrFire))->vars.raw.unk_90 = 0;
+            SOUND(OBJ(gAstrFire))->vars.soundEmitter.enabled = 0;
         }
         obj = OBJ(gAstrDeath);
         if (obj->worldPos[1] > obj->vars.astrLift.baseY) {
@@ -1127,23 +1127,23 @@ void GrypLair_InitScripts(void) {
 
     OBJ(gGrypStatue0)->maxHealth = 2000;
     OBJ(gGrypStatue0)->health = 2000;
-    OBJ(gGrypStatue0)->vars.raw.unk_74 = (s32)gGrypLava1;
-    OBJ(gGrypStatue0)->vars.raw.unk_44 = 3;
+    OBJ(gGrypStatue0)->vars.breakable.slider = gGrypLava1;
+    OBJ(gGrypStatue0)->vars.breakable.debrisKind = 3;
     OBJ(gGrypStatue0)->vars.actor.dropItem = -1;
     OBJ(gGrypStatue1)->maxHealth = 2000;
     OBJ(gGrypStatue1)->health = 2000;
-    OBJ(gGrypStatue1)->vars.raw.unk_74 = (s32)gGrypLava2;
-    OBJ(gGrypStatue1)->vars.raw.unk_44 = 3;
+    OBJ(gGrypStatue1)->vars.breakable.slider = gGrypLava2;
+    OBJ(gGrypStatue1)->vars.breakable.debrisKind = 3;
     OBJ(gGrypStatue1)->vars.actor.dropItem = -1;
     OBJ(gGrypStatue2)->maxHealth = 2000;
     OBJ(gGrypStatue2)->health = 2000;
-    OBJ(gGrypStatue2)->vars.raw.unk_74 = (s32)gGrypLava3;
-    OBJ(gGrypStatue2)->vars.raw.unk_44 = 3;
+    OBJ(gGrypStatue2)->vars.breakable.slider = gGrypLava3;
+    OBJ(gGrypStatue2)->vars.breakable.debrisKind = 3;
     OBJ(gGrypStatue2)->vars.actor.dropItem = -1;
     OBJ(gGrypStatue3)->maxHealth = 2000;
     OBJ(gGrypStatue3)->health = 2000;
-    OBJ(gGrypStatue3)->vars.raw.unk_74 = (s32)gGrypLava4;
-    OBJ(gGrypStatue3)->vars.raw.unk_44 = 3;
+    OBJ(gGrypStatue3)->vars.breakable.slider = gGrypLava4;
+    OBJ(gGrypStatue3)->vars.breakable.debrisKind = 3;
     OBJ(gGrypStatue3)->vars.actor.dropItem = -1;
 
     sound1 = SoundEmitter_Create(15, 0, 3000);
@@ -1152,7 +1152,7 @@ void GrypLair_InitScripts(void) {
     OBJ(gGrypLava1)->vars.grypSlider.startX = sound1->worldPos[0] = OBJ(gGrypLava1)->worldPos[0];
     sound1->worldPos[1] = OBJ(gGrypLava1)->worldPos[1];
     OBJ(gGrypLava1)->vars.grypSlider.startZ = sound1->worldPos[2] = OBJ(gGrypLava1)->worldPos[2];
-    sound1->vars.raw.unk_90 = 0;
+    sound1->vars.soundEmitter.enabled = 0;
     OBJ(gGrypLava1)->vel[0] = -6.0f;
     OBJ(gGrypLava1)->vel[2] = -6.0f;
     OBJ(gGrypLava1)->collision = 0;
@@ -1163,7 +1163,7 @@ void GrypLair_InitScripts(void) {
     OBJ(gGrypLava2)->vars.grypSlider.startX = sound2->worldPos[0] = OBJ(gGrypLava2)->worldPos[0];
     sound2->worldPos[1] = OBJ(gGrypLava2)->worldPos[1];
     OBJ(gGrypLava2)->vars.grypSlider.startZ = sound2->worldPos[2] = OBJ(gGrypLava2)->worldPos[2];
-    sound2->vars.raw.unk_90 = 0;
+    sound2->vars.soundEmitter.enabled = 0;
     OBJ(gGrypLava2)->vel[0] = -6.0f;
     OBJ(gGrypLava2)->vel[2] = 6.0f;
     OBJ(gGrypLava2)->collision = 0;
@@ -1174,7 +1174,7 @@ void GrypLair_InitScripts(void) {
     OBJ(gGrypLava3)->vars.grypSlider.startX = sound3->worldPos[0] = OBJ(gGrypLava3)->worldPos[0];
     sound3->worldPos[1] = OBJ(gGrypLava3)->worldPos[1];
     OBJ(gGrypLava3)->vars.grypSlider.startZ = sound3->worldPos[2] = OBJ(gGrypLava3)->worldPos[2];
-    sound3->vars.raw.unk_90 = 0;
+    sound3->vars.soundEmitter.enabled = 0;
     OBJ(gGrypLava3)->vel[0] = 6.0f;
     OBJ(gGrypLava3)->vel[2] = 6.0f;
     OBJ(gGrypLava3)->collision = 0;
@@ -1185,7 +1185,7 @@ void GrypLair_InitScripts(void) {
     OBJ(gGrypLava4)->vars.grypSlider.startX = sound4->worldPos[0] = OBJ(gGrypLava4)->worldPos[0];
     sound4->worldPos[1] = OBJ(gGrypLava4)->worldPos[1];
     OBJ(gGrypLava4)->vars.grypSlider.startZ = sound4->worldPos[2] = OBJ(gGrypLava4)->worldPos[2];
-    sound4->vars.raw.unk_90 = 0;
+    sound4->vars.soundEmitter.enabled = 0;
     OBJ(gGrypLava4)->vel[0] = 6.0f;
     OBJ(gGrypLava4)->vel[2] = -6.0f;
     OBJ(gGrypLava4)->collision = 0;
@@ -1196,7 +1196,7 @@ void GrypLair_InitScripts(void) {
     sound5->worldPos[0] = OBJ(gGrypLava)->worldPos[0];
     sound5->worldPos[1] = OBJ(gGrypLava)->worldPos[1];
     sound5->worldPos[2] = OBJ(gGrypLava)->worldPos[2];
-    sound5->vars.raw.unk_90 = 0;
+    sound5->vars.soundEmitter.enabled = 0;
     OBJ(gGrypLava)->vars.grypRiser.riseLeft = 0;
     OBJ(gGrypLava)->collision = 0;
     OBJ(gGrypDeath)->update = func_800382BC;
@@ -1209,7 +1209,7 @@ void GrypLair_InitScripts(void) {
     sound6->worldPos[0] = OBJ(gGrypPlatform)->worldPos[0];
     sound6->worldPos[1] = OBJ(gGrypPlatform)->worldPos[1];
     sound6->worldPos[2] = OBJ(gGrypPlatform)->worldPos[2];
-    sound6->vars.raw.unk_90 = 0;
+    sound6->vars.soundEmitter.enabled = 0;
     OBJ(gGrypPlatform)->vars.grypRiser.riseLeft = 0;
     OBJ(gGrypPlatform)->vars.grypRiser.state = 0;
     OBJ(gGrypPlatform)->vars.grypRiser.counter = 0;
@@ -1571,10 +1571,10 @@ void func_80038BC8(Object *obj) {
                 for (i = 0; i < count; i++) {
                     switch (gSpellEffects[i]->type) {
                         case 0x50:
-                            gSpellEffects[i]->vars.raw.unk_44 = 2;
+                            gSpellEffects[i]->vars.beam.state = 2;
                             break;
                         case 0x56:
-                            gSpellEffects[i]->vars.raw.unk_68 = 3;
+                            gSpellEffects[i]->vars.pgen.state = 3;
                             break;
                     }
                 }
@@ -1609,16 +1609,16 @@ void Olympus_InitScripts(void) {
     }
     PushBlock_Init(gOlympusBlock1);
     gOlympusBlock1->update = func_80039F28;
-    gOlympusBlock1->vars.raw.unk_94 = 1;
-    gOlympusBlock1->vars.raw.unk_98 = gOlympusBlock1->worldPos[1];
+    gOlympusBlock1->vars.pushBlock.olympus.zone = 1;
+    gOlympusBlock1->vars.pushBlock.maxY = gOlympusBlock1->worldPos[1];
     PushBlock_Init(gOlympusBlock2);
     gOlympusBlock2->update = func_80039F28;
-    gOlympusBlock2->vars.raw.unk_94 = 1;
-    gOlympusBlock2->vars.raw.unk_98 = gOlympusBlock2->worldPos[1];
+    gOlympusBlock2->vars.pushBlock.olympus.zone = 1;
+    gOlympusBlock2->vars.pushBlock.maxY = gOlympusBlock2->worldPos[1];
     PushBlock_Init(gOlympusBlock3);
     gOlympusBlock3->update = func_80039F28;
-    gOlympusBlock3->vars.raw.unk_94 = 1;
-    gOlympusBlock3->vars.raw.unk_98 = gOlympusBlock3->worldPos[1];
+    gOlympusBlock3->vars.pushBlock.olympus.zone = 1;
+    gOlympusBlock3->vars.pushBlock.maxY = gOlympusBlock3->worldPos[1];
     OBJ(gOlympusBlockWarp)->update = func_80039FD4;
     OBJ(gOlympusBlockWarp)->vars.warp.effects[0] = NULL;
     OBJ(gOlympusBlockWarp)->vars.warp.effects[1] = NULL;
@@ -1860,10 +1860,10 @@ void func_800397A4(Object *obj) {
                 for (i = 0; i < count; i++) {
                     switch (gSpellEffects[i]->type) {
                         case 0x50:
-                            gSpellEffects[i]->vars.raw.unk_44 = 2;
+                            gSpellEffects[i]->vars.beam.state = 2;
                             break;
                         case 0x56:
-                            gSpellEffects[i]->vars.raw.unk_68 = 3;
+                            gSpellEffects[i]->vars.pgen.state = 3;
                             break;
                     }
                 }
@@ -1959,17 +1959,17 @@ void func_80039E30(Object *obj) {
 void func_80039F28(Object *obj) {
     PushBlock_Update(obj);
     if (obj->worldPos[2] >= 3950.0f) {
-        if (obj->vars.raw.unk_94 != 2) {
-            obj->vars.raw.unk_94 = 2;
+        if (obj->vars.pushBlock.olympus.zone != 2) {
+            obj->vars.pushBlock.olympus.zone = 2;
             Audio_PlaySfxAt(0x3B, 0, 0.0f, NULL, 0);
         }
     } else if (obj->worldPos[2] <= 3410.0f) {
-        if (obj->vars.raw.unk_94 != 0) {
-            obj->vars.raw.unk_94 = 0;
+        if (obj->vars.pushBlock.olympus.zone != 0) {
+            obj->vars.pushBlock.olympus.zone = 0;
             Audio_PlaySfxAt(0x3B, 0, 0.0f, NULL, 0);
         }
     } else {
-        obj->vars.raw.unk_94 = 1;
+        obj->vars.pushBlock.olympus.zone = 1;
     }
 }
 
@@ -1982,7 +1982,7 @@ void func_80039FD4(Object *obj) {
     s32 volume;
     Object *effect;
 
-    if (gOlympusBlock1->vars.raw.unk_94 == 2 && gOlympusBlock2->vars.raw.unk_94 == 0 && gOlympusBlock3->vars.raw.unk_94 == 2) {
+    if (gOlympusBlock1->vars.pushBlock.olympus.zone == 2 && gOlympusBlock2->vars.pushBlock.olympus.zone == 0 && gOlympusBlock3->vars.pushBlock.olympus.zone == 2) {
         if (obj->vars.warp.effects[0] == NULL) {
             volume = Audio_GetSfxVolume(0, 0x5E);
             Audio_SetSfxVolume(0, 0x5E, 225);

@@ -170,7 +170,7 @@ s32 Throwable_Fly(Object *obj) {
         obj->vel[1] = vy;
         if (gPlayer->vid == 1 || gPlayer->vid == 2) {
             state = 3;
-            sThrowStrength = gPlayer->vars.raw.unk_88 / 82.0f;
+            sThrowStrength = gPlayer->vars.hercules.stickMag / 82.0f;
         } else {
             state = 3;
             sThrowStrength = 1.0f;
@@ -218,7 +218,7 @@ s32 Throwable_Fly(Object *obj) {
                 piece->draw = ModelActor_Draw;
                 piece->alpha = 0xFF;
                 piece->update = func_8000E438;
-                piece->vars.raw.unk_2C = (s32)obj;
+                piece->vars.breakAnim.host = obj;
                 piece->worldPos[0] = obj->worldPos[0];
                 piece->worldPos[1] = obj->worldPos[1];
                 piece->worldPos[2] = obj->worldPos[2];
@@ -337,9 +337,9 @@ void Obj_Release(Object *carrier) {
                 held->update = Cyclops_Update;
                 break;
             case 0x18:
-                if (held->vid == 0x16 && held->vars.raw.unk_9C == 1) {
+                if (held->vid == 0x16 && held->vars.warrior.phase.ares == 1) {
                     held->update = Ares_SummonWaves;
-                } else if (held->vid == 0x16 && held->vars.raw.unk_9C == 2) {
+                } else if (held->vid == 0x16 && held->vars.warrior.phase.ares == 2) {
                     held->update = Ares_Split;
                 } else {
                     held->update = func_8004DA10;
@@ -593,9 +593,9 @@ void Carried_Update(Object *obj) {
                 }
                 if (ModelActor_AnimOnce(obj) == 1) {
                     if (obj->vid == 0x16) {
-                        if (obj->vars.raw.unk_9C == 1) {
+                        if (obj->vars.warrior.phase.ares == 1) {
                             obj->update = Ares_SummonWaves;
-                        } else if (obj->vars.raw.unk_9C == 2) {
+                        } else if (obj->vars.warrior.phase.ares == 2) {
                             obj->update = Ares_Split;
                         } else {
                             obj->update = func_8004DA10;
@@ -889,7 +889,7 @@ s32 Obj_TakeDamage(Object *attacker, Object *target, s32 damage) {
             switch (target->vid) {
                 case 1:
                 case 2:
-                    if (target->vars.raw.unk_7C != 0) {
+                    if (target->vars.hercules.guarding != 0) {
                         return FALSE;
                     }
                     break;
@@ -912,10 +912,10 @@ s32 Obj_TakeDamage(Object *attacker, Object *target, s32 damage) {
             target->health = 0;
         }
         if (target->type != 0xD) {
-            gEnemyHealthBar->vars.raw.unk_58 = (s32)target;
-            gEnemyHealthBar->vars.raw.unk_5C = target->health;
-            gEnemyHealthBar->vars.raw.unk_60 = target->maxHealth;
-            gEnemyHealthBar->vars.raw.unk_64 = 160;
+            gEnemyHealthBar->vars.enemyHealthBar.target = target;
+            gEnemyHealthBar->vars.enemyHealthBar.health = target->health;
+            gEnemyHealthBar->vars.enemyHealthBar.maxHealth = target->maxHealth;
+            gEnemyHealthBar->vars.enemyHealthBar.timer = 160;
         }
         if (target->health == 0) {
             target->alpha = 0xFF;
@@ -1341,7 +1341,7 @@ s32 ScriptObj_Contact(Object *obj, Object *other, s32 damage, s32 arg3, s32 arg4
                     obj->cooldown = 9;
                 }
                 result |= 1;
-                ((Object *)gAstrFire)->vars.raw.unk_88 = 600;
+                ((Object *)gAstrFire)->vars.astrLift.riseTimer = 600;
             } else if (obj == (Object *)gGrypStatue0 || obj == (Object *)gGrypStatue1 || obj == (Object *)gGrypStatue2 ||
                        obj == (Object *)gGrypStatue3) {
                 obj->unk_28 = 0xC4;
@@ -1816,8 +1816,8 @@ s32 Fire_Contact(Object *obj, Object *other) {
     if (gPlayerInvulnTimer != 0) {
         return 0;
     }
-    range = obj->vars.raw.unk_7C;
-    height = obj->vars.raw.unk_80;
+    range = obj->vars.fire.hurtRadius;
+    height = obj->vars.fire.hurtHeight;
     if (fabsf(other->worldPos[0] - obj->worldPos[0]) > range) {
         return 0;
     }
@@ -1832,9 +1832,9 @@ s32 Fire_Contact(Object *obj, Object *other) {
     }
     if (Obj_TakeDamage(obj, other, 25)) {
         other->unk_28 = 0;
-        obj->vars.raw.unk_74 = 0;
-        obj->vars.raw.unk_78 = 0;
-        obj->vars.raw.unk_7C = 0;
+        obj->vars.fire.unk_74 = 0;
+        obj->vars.fire.unk_78 = 0;
+        obj->vars.fire.hurtRadius = 0;
     }
     return 2;
 }
@@ -2080,9 +2080,9 @@ void Actor_HeldUpdate(Object *obj) {
                 case 0x18:
                     obj->draw = func_8004B750;
                     if (obj->vid == 0x16) {
-                        if (obj->vars.raw.unk_9C == 1) {
+                        if (obj->vars.warrior.phase.ares == 1) {
                             obj->update = Ares_SummonWaves;
-                        } else if (obj->vars.raw.unk_9C == 2) {
+                        } else if (obj->vars.warrior.phase.ares == 2) {
                             obj->update = Ares_Split;
                         } else {
                             obj->update = func_8004DA10;
@@ -2109,16 +2109,16 @@ void Actor_HeldUpdate(Object *obj) {
             switch (obj->type) {
                 case 0x18:
                     obj->vars.actor.downTimer = 1;
-                    obj->vars.raw.unk_58 = -2;
+                    obj->vars.warrior.damageTaken = -2;
                     obj->vars.actor.throwHeading = gPlayer->rotY;
-                    obj->vars.raw.unk_70 = 1;
+                    obj->vars.warrior.flag.skipDaze = 1;
                     func_8004D368(obj);
                     break;
                 case 0x19:
                     obj->vars.actor.downTimer = 1;
-                    obj->vars.raw.unk_58 = -2;
+                    obj->vars.thief.damageTaken = -2;
                     obj->vars.actor.throwHeading = gPlayer->rotY;
-                    obj->vars.raw.unk_70 = 1;
+                    obj->vars.thief.skipDaze = 1;
                     Thief_KnockedDown(obj);
                     obj->update = Thief_KnockedDown;
                     break;
@@ -2462,7 +2462,7 @@ void Actor_SpellHitUpdate(Object *obj) {
                 }
                 break;
             case 0xF:
-                obj->vars.raw.unk_58 = 6;
+                obj->vars.quadruped.extraKnockbacks = 6;
                 Quadruped_Contact(obj, NULL, NULL, 0, obj->vars.actor.pendingDamage, 0x23, 0, 1);
                 if (obj->update == Actor_SpellHitUpdate) {
                     obj->update = Quadruped_Update;
@@ -2528,7 +2528,7 @@ void Throwable_Update(Object *obj) {
             piece->draw = ModelActor_Draw;
             piece->alpha = 0xFF;
             piece->update = func_8000E438;
-            piece->vars.raw.unk_2C = (s32)obj;
+            piece->vars.breakAnim.host = obj;
             piece->worldPos[0] = obj->worldPos[0];
             piece->worldPos[1] = obj->worldPos[1];
             piece->worldPos[2] = obj->worldPos[2];

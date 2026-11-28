@@ -409,7 +409,7 @@ void Mojo_SetProperty(Object *tmpl, MojoChunk *chunk) {
                     tmpl->vars.mojo.p[1] = 0;
                     sfx = SoundEmitter_Create(0x1D, 2, 5000);
                     tmpl->sound = sfx;
-                    sfx->vars.raw.unk_90 = 0;
+                    sfx->vars.soundEmitter.enabled = 0;
                     break;
                 case 0x47: /* MNGWATR* */
                     tmpl->type = 0x5A;
@@ -732,7 +732,7 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                     Obj_UpdateSector(obj, obj->worldPos[0], obj->worldPos[2]);
                     sfx = SoundEmitter_Create(0x1D, 2, 2000);
                     obj->sound = sfx;
-                    sfx->vars.raw.unk_90 = 0;
+                    sfx->vars.soundEmitter.enabled = 0;
                 }
                 if (tmpl.update == (void *)func_8003D4CC) {
                     obj->update = Obj_NoOp;
@@ -827,23 +827,23 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                     obj->worldPos[0] = chunk->u.vec[0];
                     obj->worldPos[1] = chunk->u.vec[1];
                     obj->worldPos[2] = chunk->u.vec[2];
-                    obj->vars.raw.unk_2C = tmpl.vars.mojo.p[0];
-                    obj->vars.raw.unk_30 = tmpl.vars.mojo.p[1];
-                    obj->vars.raw.unk_34 = tmpl.vars.mojo.p[2];
-                    obj->vars.raw.unk_38 = tmpl.vars.mojo.p[3];
-                    obj->vars.raw.unk_5C = tmpl.vars.mojo.p[4];
-                    obj->vars.raw.unk_60 = tmpl.vars.mojo.p[5];
+                    obj->vars.soundEmitter.reverbMax = tmpl.vars.mojo.p[0];
+                    obj->vars.soundEmitter.repeatDelay = tmpl.vars.mojo.p[1];
+                    obj->vars.soundEmitter.fx = tmpl.vars.mojo.p[2];
+                    obj->vars.soundEmitter.range = tmpl.vars.mojo.p[3];
+                    obj->vars.soundEmitter.randomRepeat = tmpl.vars.mojo.p[4];
+                    obj->vars.soundEmitter.randomRange = tmpl.vars.mojo.p[5];
                     extra = 0;
-                    if (obj->vars.raw.unk_5C != 0 || obj->vars.raw.unk_60 != 0) {
+                    if (obj->vars.soundEmitter.randomRepeat != 0 || obj->vars.soundEmitter.randomRange != 0) {
                         r = guRandom();
-                        extra = r % obj->vars.raw.unk_60 + (guRandom() % obj->vars.raw.unk_60 + obj->vars.raw.unk_60 * 2 + 1);
+                        extra = r % obj->vars.soundEmitter.randomRange + (guRandom() % obj->vars.soundEmitter.randomRange + obj->vars.soundEmitter.randomRange * 2 + 1);
                     }
-                    if (obj->vars.raw.unk_30 == 0) {
-                        obj->vars.raw.unk_8C = 0;
+                    if (obj->vars.soundEmitter.repeatDelay == 0) {
+                        obj->vars.soundEmitter.startDelay = 0;
                     } else if (tmpl.vars.mojo.p[7] != 0) {
-                        obj->vars.raw.unk_8C = tmpl.vars.mojo.p[7] * 100;
+                        obj->vars.soundEmitter.startDelay = tmpl.vars.mojo.p[7] * 100;
                     } else {
-                        obj->vars.raw.unk_8C = (obj->vars.raw.unk_30 + extra) * 100;
+                        obj->vars.soundEmitter.startDelay = (obj->vars.soundEmitter.repeatDelay + extra) * 100;
                     }
                 }
                 if (tmpl.update == (void *)ParticleGen_Create) {
@@ -856,7 +856,7 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                     Obj_UpdateSector(obj, obj->worldPos[0], obj->worldPos[2]);
                     sfx = SoundEmitter_Create(0x1D, 2, 2000);
                     obj->sound = sfx;
-                    sfx->vars.raw.unk_90 = 0;
+                    sfx->vars.soundEmitter.enabled = 0;
                 }
                 if (tmpl.update == (void *)func_8003D4CC) {
                     obj->update = Obj_NoOp;
@@ -1117,7 +1117,7 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
             case 0x52:
                 obj = Obj_CreateModel(0x4D);
                 obj->update = AreaExit_Update;
-                obj->vars.raw.unk_38 = chunk->u.value;
+                obj->vars.soundEmitter.range = chunk->u.value;
                 break;
             case 0x03:
                 Mojo_SetProperty(&tmpl, chunk);

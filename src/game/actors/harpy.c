@@ -284,7 +284,7 @@ s32 Harpy_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
     if (other != NULL) {
         type = other->vid;
         if (type == 1 || type == 2) {
-            if (other->vars.raw.unk_7C != 0 || gDialogActive != 0) {
+            if (other->vars.hercules.guarding != 0 || gDialogActive != 0) {
                 busy = TRUE;
             }
         } else if (type == 3 || type == 4) {

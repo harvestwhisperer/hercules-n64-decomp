@@ -435,7 +435,7 @@ draw:
             if (obj->unk_28 <= 0) {
                 obj->unk_28 = 0;
             }
-            if (obj->vid == 0x16 && obj->vars.raw.unk_9C < 0) {
+            if (obj->vid == 0x16 && obj->vars.warrior.phase.ares < 0) {
                 r = 0xFF;
                 g = 0x30;
                 b = 0x30;
@@ -498,9 +498,9 @@ void Obj_DrawAttached(Object *obj) {
     }
     mtx = &gRotMats[*obj->attachMtx][gDisplayListIndex];
     guScale(&scale, 16.0f, 16.0f, 16.0f);
-    if (obj->type == 0x20 && obj->vars.raw.unk_34 == 0) {
+    if (obj->type == 0x20 && obj->vars.throwable.ownDl == 0) {
         D_800BC9E8 = *(gRotMats[gHercSheathMtxLocal] + gDisplayListIndex);
-        owner = obj->vars.raw.unk_88 != 0 ? (Object *)obj->vars.raw.unk_88 : gBreakableActors[obj->vars.raw.unk_30];
+        owner = (s32)obj->vars.throwable.ownerModel != 0 ? obj->vars.throwable.ownerModel : gBreakableActors[obj->vars.throwable.kind];
         model = rsc_get_data(gModelSlotRsc[owner->vid]);
         nodes = owner->nodeMtx;
         count = model->nodeCount;

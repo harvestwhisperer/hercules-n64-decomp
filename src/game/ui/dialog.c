@@ -235,7 +235,7 @@ void Dialog_End(void) {
         gDialogVars.playerType = gPlayerType;
     }
     if (gDialogObj->vars.dialog.savedCamTarget != NULL) {
-        gCamera->vars.raw.unk_2C = (s32)gDialogObj->vars.dialog.savedCamTarget;
+        gCamera->vars.camera.target = gDialogObj->vars.dialog.savedCamTarget;
     }
     if (gDialogVars.storyCommand == 0 && !changed) {
         Player_GiveControl(gPlayer);
@@ -247,8 +247,8 @@ void Dialog_End(void) {
     }
     if (gSectorCamera != NULL) {
         gSectorCameraTarget = gPlayer;
-        gCamera->vars.raw.unk_2C = (s32)gPlayer;
-        gCamera->vars.raw.unk_80 = (s32)gSectorCamera;
+        gCamera->vars.camera.target = gPlayer;
+        gCamera->vars.camera.eye = gSectorCamera;
         Camera_SetMode(gCamera, 10, 0);
     } else if (gDialogObj->vars.dialog.restoreCamMode != 0) {
         Camera_SetMode(gCamera, gDialogObj->vars.dialog.restoreCamMode, 1);
@@ -406,22 +406,22 @@ void Dialog_Update(Object *obj) {
                 continue;
             }
             gDialogObj->vars.dialog.restoreCamMode = 2;
-            gDialogObj->vars.dialog.savedCamTarget = (Object *)gCamera->vars.raw.unk_2C;
+            gDialogObj->vars.dialog.savedCamTarget = gCamera->vars.camera.target;
             target = gDialogCamTargets[cams[i].obj];
             if (target->type != 0x33) {
                 Obj_TurnToward(target, gPlayer, 1);
             }
-            gCamera->vars.raw.unk_80 = 0;
+            gCamera->vars.camera.eye = 0;
             if (IN_RANGE(cams[i].obj2, 0, 19)) {
-                gCamera->vars.raw.unk_80 = (s32)gDialogCamTargets[cams[i].obj2];
+                gCamera->vars.camera.eye = gDialogCamTargets[cams[i].obj2];
             }
             if (cams->mode == 13) {
                 gPlayer->alpha = 0;
             }
             if (cams->mode == 10) {
-                gCamera->vars.raw.unk_34 = 0x226;
+                gCamera->vars.camera.aimY = 0x226;
             }
-            gCamera->vars.raw.unk_2C = (s32)target;
+            gCamera->vars.camera.target = target;
             gCamera->unk_28 = -1;
             Camera_SetMode(gCamera, cams->mode, 1);
             cams[i].mode = -cams[i].mode;

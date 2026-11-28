@@ -206,7 +206,7 @@ Object *func_8004B80C(s32 x, s32 y, s32 z, s32 weaponModel, s32 model) {
     }
     trail = TrailEffect_Create(&gActorWeaponMtx, start, end, color, 4);
     trail->update = func_8004BF44;
-    trail->vars.raw.unk_2C = (s32)obj;
+    trail->vars.trail.owner = obj;
     trail->draw = Obj_NoOp;
     weapon->vars.raw.unk_50 = (s32)trail;
     ModelActor_SetAnim(obj, obj->vars.warrior.animBase + 0xBF, 0xA0);
@@ -307,7 +307,7 @@ void func_8004BC6C(Object *obj) {
 /* Weapon trail (its unk_2C = owner): freed with its owner; drawn (unk_50 = 0xFFFF) during the
  * owner's attack animations unless unk_50 is -40, which other animations turn into -60. */
 void func_8004BF44(Object *trail) {
-    Object *owner = (Object *)trail->vars.raw.unk_2C;
+    Object *owner = trail->vars.trail.owner;
 
     if (owner == NULL || owner->health <= 0) {
         trail->destroy(trail);
@@ -328,14 +328,14 @@ void func_8004BF44(Object *trail) {
         case 0xFA:
         case 0xFB:
         case 0xFC:
-            if (trail->vars.raw.unk_50 == -40) {
+            if (trail->vars.trail.command == -40) {
                 break;
             }
-            trail->vars.raw.unk_50 = 0xFFFF;
+            trail->vars.trail.command = 0xFFFF;
             /* fallthrough */
         default:
-            if (trail->vars.raw.unk_50 == -40) {
-                trail->vars.raw.unk_50 = -60;
+            if (trail->vars.trail.command == -40) {
+                trail->vars.trail.command = -60;
             }
             break;
     }
@@ -1296,7 +1296,7 @@ s32 func_8004E72C(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
     }
     if (other != NULL) {
         if (other->vid == 1 || other->vid == 2) {
-            if (other->vars.raw.unk_7C != 0 || gDialogActive != 0) {
+            if (other->vars.hercules.guarding != 0 || gDialogActive != 0) {
                 shielded = TRUE;
             }
         } else if (other->vid == 3 || other->vid == 4) {

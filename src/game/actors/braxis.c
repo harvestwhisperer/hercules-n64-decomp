@@ -42,10 +42,10 @@ Object *Braxis_Create(s32 x, s32 y, s32 z) {
     obj->shadowSize = 2000.0f;
 
     child = func_80081F48(NULL, NULL, 16, 3.0f);
-    child->vars.raw.unk_2C = 0xFF;
-    child->vars.raw.unk_30 = 0;
-    child->vars.raw.unk_34 = 0;
-    child->vars.raw.unk_5C = (s32)obj;
+    child->vars.disc.r = 0xFF;
+    child->vars.disc.g = 0;
+    child->vars.disc.b = 0;
+    child->vars.disc.parent = obj;
     child->attachMtx = &gBraxisJawMtxLocal;
     child->alpha = 0;
     obj->vars.braxis.jawGlow = child;

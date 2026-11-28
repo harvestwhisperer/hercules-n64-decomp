@@ -800,7 +800,7 @@ lockon:
     if (!(gFrameCount & 7)) {
         found = Obj_FindNearest(obj, 0xE, 0x38, 1400, 1, 0);
         if (found != NULL) {
-            gCandidateMarker->vars.raw.unk_54 = (s32)found;
+            gCandidateMarker->vars.targetMarker.target = found;
         }
     }
     if (obj->vars.iolaus.lockTarget == NULL && (gCamera->unk_28 == 1 || gCamera->unk_28 == 6)) {
@@ -1519,9 +1519,9 @@ void Iolaus_UpdateSector(Object *obj) {
                         case 1:
                             gSectorCamera = cam;
                             gSectorCameraTarget = gPlayer;
-                            gCamera->vars.raw.unk_2C = (s32)gPlayer;
-                            gCamera->vars.raw.unk_80 = (s32)cam;
-                            gCamera->vars.raw.unk_34 = 0;
+                            gCamera->vars.camera.target = gPlayer;
+                            gCamera->vars.camera.eye = cam;
+                            gCamera->vars.camera.aimY = 0;
                             Camera_SetMode(gCamera, 0xA, 0);
                             break;
                     }

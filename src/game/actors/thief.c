@@ -541,10 +541,10 @@ void Thief_Update(Object *obj) {
                 }
                 /* Steals unless the player is protected (unk_84 for vid 1-2, else unk_70). */
                 if (gPlayer->vid == 1 || gPlayer->vid == 2) {
-                    if (gPlayer->vars.raw.unk_84 == 0) {
+                    if (gPlayer->vars.hercules.knockedDown == 0) {
                         goto steal;
                     }
-                } else if (gPlayer->vars.raw.unk_70 == 0) {
+                } else if (gPlayer->vars.iolaus.knockedDown == 0) {
                 steal:
                     Obj_ReleaseAttackSlot(obj);
                     obj->rotY &= 0x8000;
@@ -667,7 +667,7 @@ s32 Thief_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
         switch (other->vid) {
             case 1:
             case 2:
-                if (other->vars.raw.unk_7C != 0 || gDialogActive != 0) {
+                if (other->vars.hercules.guarding != 0 || gDialogActive != 0) {
                     shielded = TRUE;
                 }
                 break;
