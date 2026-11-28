@@ -189,3 +189,8 @@ Headers touched outside this TU: `tu_1DEA0.h` (14 prototypes), `tu_1FCA0.h` (8 p
 volume bars (13/7 by default, `FrontEnd_MenuUpdate`), +0x44 `gItems[i][0]` for 91 items, +0x1B0
 `gDialogVars`, +0x320 the camera object copy `gSavedCamera`, +0x4B8..0x4E8 the camera checkpoint
 globals of camera.c, +0x4EC language, 0x30 bytes unused.
+
+## Object view
+
+`saveMenu` (SaveMenuVars, `include/types/vars_world.h`) replaces the `state`/`states`/`cursor`/
+`entered` macros; `cursorTime` is 0x4C. 0x50, 0x54 and 0x7C stay on `vars.raw` (written only).

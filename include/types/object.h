@@ -87,6 +87,39 @@ typedef union ObjectVars {
     SerenaNpcVars serenaNpc;
     /* enemies (types/vars_enemy.h) */
     /* world, scripts and UI (types/vars_world.h) */
+    SkyVars sky;
+    AstrLiftVars astrLift;
+    GrypSliderVars grypSlider;
+    GrypRiserVars grypRiser;
+    MillVars mill;
+    ForestGateVars forestGate;
+    ChasmVars chasm;
+    ShrineVars shrine;
+    OlympusLiftVars olympusLift;
+    WarpVars warp;
+    WarpInPointVars warpInPoint;
+    FrontEndVars frontEnd;
+    FrontEndLogoVars frontEndLogo;
+    PressStartVars pressStart;
+    FrontEndMenuVars frontEndMenu;
+    StoryPictureVars storyPicture;
+    SwitchVars switchObj;
+    EnemyHealthBarVars enemyHealthBar;
+    AreaExitVars areaExit;
+    TargetMarkerVars targetMarker;
+    FallingBlockVars fallingBlock;
+    BreakOnApproachVars breakOnApproach;
+    FadeVars fade;
+    PickupItemVars pickupItem;
+    BreakAnimVars breakAnim;
+    MovingTrapVars movingTrap;
+    MnemTargetVars mnemTarget;
+    MnemSpoutVars mnemSpout;
+    MnemDoorVars mnemDoor;
+    MnemWaterVars mnemWater;
+    PauseVars pause;
+    DialogObjVars dialog;
+    SaveMenuVars saveMenu;
 } ObjectVars;
 SIZE_ASSERT(ObjectVars, 0x74);
 

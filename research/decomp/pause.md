@@ -188,3 +188,8 @@ item's icon into it.
 - `Pause_FreeStats` / `Pause_FreeMap` / `Pause_FreeInventory` free the resources of the stats, map and
   inventory screens. `PauseMenu` (gPauseMenu, level selects) → proposed `PauseMenu`.
 - `gPauseMenu` belongs to this TU's `.data` but lies in serena's piece (see tu_0A450.md).
+
+## Object view
+
+`pause` (PauseVars, `include/types/vars_world.h`): `menuSel`, `invSel`, `next`, `menu`, `invCount`,
+`invRow`.

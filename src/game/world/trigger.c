@@ -10,7 +10,7 @@ extern char D_80004FB0[];
 
 /* Tests the triggers of the given kind (0 = all) that have not fired; for each that fires,
  * starts its dialog and calls its callback. Kinds 3-7 never fire for player characters 1/2
- * while unk_4C or unk_50 is set. */
+ * while it carries an object (hold.carried) or is busy. */
 void Trigger_Update(s32 kind) {
     s32 i;
     s32 fire;
@@ -29,7 +29,7 @@ void Trigger_Update(s32 kind) {
                     fire = TRUE;
                 }
                 if ((gPlayer->vid == 1 || gPlayer->vid == 2) &&
-                    (gPlayer->vars.raw.unk_4C.w != 0 || gPlayer->vars.raw.unk_50 != 0)) {
+                    (gPlayer->vars.player.hold.carried != NULL || gPlayer->vars.player.busy != 0)) {
                     fire = FALSE;
                 }
             }
@@ -39,7 +39,7 @@ void Trigger_Update(s32 kind) {
                     fire = TRUE;
                 }
                 if ((gPlayer->vid == 1 || gPlayer->vid == 2) &&
-                    (gPlayer->vars.raw.unk_4C.w != 0 || gPlayer->vars.raw.unk_50 != 0)) {
+                    (gPlayer->vars.player.hold.carried != NULL || gPlayer->vars.player.busy != 0)) {
                     fire = FALSE;
                 }
             }
@@ -49,7 +49,7 @@ void Trigger_Update(s32 kind) {
                     fire = TRUE;
                 }
                 if ((gPlayer->vid == 1 || gPlayer->vid == 2) &&
-                    (gPlayer->vars.raw.unk_4C.w != 0 || gPlayer->vars.raw.unk_50 != 0)) {
+                    (gPlayer->vars.player.hold.carried != NULL || gPlayer->vars.player.busy != 0)) {
                     fire = FALSE;
                 }
             }
@@ -69,7 +69,7 @@ void Trigger_Update(s32 kind) {
                     }
                 }
                 if ((gPlayer->vid == 1 || gPlayer->vid == 2) &&
-                    (gPlayer->vars.raw.unk_4C.w != 0 || gPlayer->vars.raw.unk_50 != 0)) {
+                    (gPlayer->vars.player.hold.carried != NULL || gPlayer->vars.player.busy != 0)) {
                     fire = FALSE;
                 }
             }
@@ -81,7 +81,7 @@ void Trigger_Update(s32 kind) {
                     fire = TRUE;
                 }
                 if ((gPlayer->vid == 1 || gPlayer->vid == 2) &&
-                    (gPlayer->vars.raw.unk_4C.w != 0 || gPlayer->vars.raw.unk_50 != 0)) {
+                    (gPlayer->vars.player.hold.carried != NULL || gPlayer->vars.player.busy != 0)) {
                     fire = FALSE;
                 }
             }

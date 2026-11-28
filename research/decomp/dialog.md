@@ -198,3 +198,8 @@ variable listed by dialog name) and from the C users:
   `gDialogCamTargets+0x28` [10], `gDialogCamTargets+0x30` [12]. No atlas size: 0x4C makes p2000's auto label collide.
 - `gDialogAnimObj` the object a `DialogAnim` animates; `gDialogTextTmp` char[0x100] scratch of
   `Dialog_LayoutText`; `gPlayerNames` `%CURRNAME` table (label 4 bytes early); `gDialogBoxLoaded` box loaded.
+
+## Object view
+
+`dialog` (DialogObjVars, `include/types/vars_world.h`) on gDialogObj: `state`, `current`,
+`savedCamTarget`, `restoreCamMode`, `closedFrame`. Camera words stay on `vars.raw` (camera type).

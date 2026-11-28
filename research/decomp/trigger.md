@@ -79,3 +79,7 @@ Event triggers for level scripts, plus the clear of a block of level-state globa
   DLHIND_MNEMLAIR_READ). `Trigger.unk_C`: scripts set it to fire a kind-1 trigger; kinds 6/7 set it.
 - TU name proposal: `src/game/world/trigger` (tentative: `Trigger_Add`, `Trigger_Update`, `gTriggers`).
   `Story_ClearObjects` → `Story_ClearObjects` (tentative).
+
+## Object views
+
+Trigger_Update reads `player.hold.carried` and `player.busy`.

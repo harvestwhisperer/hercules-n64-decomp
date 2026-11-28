@@ -210,3 +210,17 @@ Counts: 51 functions, 42 matching (all four versions build), 9 `NON_MATCHING`.
   look-at/up/eye (`guLookAtReflect`); `gLevelTable` (`LevelInfo[64]`, proposed `LevelInfo`) is
   declared in `level.h`.
 - `Seapath_InitScripts`/`50`/`58`: the empty script setups of seapath, porticus and forge.
+
+## Object views (ObjectVars, `include/types/vars_world.h`)
+
+- `sky` (SkyVars: Level_SetupEnvironment sky and clouds, drawn by Sky_Draw), `astrLift`
+  (func_80037CFC), `grypSlider` (func_800381EC) and `grypRiser` (func_800382BC, func_80038308;
+  `riseLeft` is shared because func_800381EC adds 600 to all three), `mill`, `forestGate`, `chasm`,
+  `shrine` (func_80038BC8, func_80039528, func_800397A4: same offsets), `olympusLift`, `warp` (the
+  five scripted warps share WarpVars with Warp_Update: their words do not overlap), the front end
+  (`frontEnd` controller, `frontEndLogo`, `pressStart`, `frontEndMenu` for both menus),
+  `storyPicture`, `switchObj` (func_8003D4CC).
+- Left on `vars.raw`: sound emitters (`obj->sound` 0x90), gSpellEffects 0x44/0x68 (effects), olympus
+  push blocks 0x94/0x98 (toolkit's push block), gryp statues 0x44/0x74 (toolkit's ScriptObj_Contact
+  type; 0x84 uses `actor.dropItem`), the controller's 0x68 (set to 6, never read).
+- The forest switches pass MOJO p10 (`actor.range`) as their trigger range.
