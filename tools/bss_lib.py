@@ -5,9 +5,10 @@
 
 .bss is laid out in link order: each object's statics, then the commons it is the first to declare
 (16-aligned object starts; commons 8-aligned at most). Each library object's .bss comes from
-  libultra  the matching 2.0I libgultra.a built by decomp ultralib (default
-            external/ultralib/build/I/libgultra/libgultra.a): statics at their offsets; commons
-            (COM symbols) are placed separately, since the SN linker orders them its own way
+  libultra  the 2.0I libgultra.a the build links (ultralib submodule,
+            tools/setup/setup_ultralib.sh): statics at their offsets; commons (COM symbols) are
+            placed separately, since the SN linker orders them its own way. tools/ultralib.py
+            places every libultra symbol exactly, from the link layout and the ROM's relocations
   libmus    libmus 3.14 source + research/libmus patch, compiled like the game (tools/src_check.py);
             modern-asn64 lays out statics then commons exactly as the ROM has them
   zlib      zlib 1.0.8 source + research/zlib patch, same (skipped if the source is missing)
@@ -45,7 +46,7 @@ import atlas  # noqa: E402
 import data_map  # noqa: E402
 import src_check  # noqa: E402
 
-ULTRALIB = ROOT / "external/ultralib/build/I/libgultra/libgultra.a"
+ULTRALIB = ROOT / "ultralib/build/I/libgultra/libgultra.a"
 
 
 @dataclass

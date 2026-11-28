@@ -86,6 +86,7 @@ lib/zlib/src/inffast,lib,95640-959E0,95640-959E0,95780-95B20,95C60-96000,lib,inf
 lib/zlib/src/zutil,lib,959E0-95A60,959E0-95A60,95B20-95BA0,96000-96080,lib,"pad; zlibVersion returns ""1.0.8"", then zError/zcalloc/zcfree"
 lib/libultra/src/gu/sqrtf,lib,95A60-95A70,95A60-95A70,95BA0-95BB0,96080-96090,lib,libgultra 2.0I
 lib/libultra/src/gu/cosf,lib,95A70-95BC0,95A70-95BC0,95BB0-95D00,96090-961E0,lib,libgultra 2.0I
+lib/libultra/src/gu/libm_vals,lib,95BC0-95BC0,95BC0-95BC0,95D00-95D00,961E0-961E0,lib,libgultra 2.0I; data-only (.rodata __libm_qnan_f)
 lib/libultra/src/gu/coss,lib,95BC0-95BF0,95BC0-95BF0,95D00-95D30,961E0-96210,lib,libgultra 2.0I
 lib/libultra/src/gu/lookatref,lib,95BF0-961E0,95BF0-961E0,95D30-96320,96210-96800,lib,libgultra 2.0I
 lib/libultra/src/gu/lookathil,lib,961E0-96C40,961E0-96C40,96320-96D80,96800-97260,lib,libgultra 2.0I
@@ -98,7 +99,8 @@ lib/libultra/src/gu/sinf,lib,975B0-97750,975B0-97750,976F0-97890,97BD0-97D70,lib
 lib/libultra/src/gu/sins,lib,97750-977B0,97750-977B0,97890-978F0,97D70-97DD0,lib,libgultra 2.0I
 lib/libultra/src/gu/translate,lib,977B0-97880,977B0-97880,978F0-979C0,97DD0-97EA0,lib,libgultra 2.0I
 lib/libultra/src/gu/random,lib,97880-978B0,97880-978B0,979C0-979F0,97EA0-97ED0,lib,libgultra 2.0I
-lib/libultra/src/os/invaldcache,lib,978B0-979C0,978B0-979C0,979F0-97B00,97ED0-97FE0,lib,libgultra 2.0I; includes 0x60 zero padding before setintmask
+lib/libultra/src/os/invaldcache,lib,978B0-97960,978B0-97960,979F0-97AA0,97ED0-97F80,lib,libgultra 2.0I
+lib/libultra/src/os/parameters,lib,97960-979C0,97960-979C0,97AA0-97B00,97F80-97FE0,lib,libgultra 2.0I; 0x60 zero bytes of .text plus the absolute osTvType..osAppNMIBuffer
 lib/libultra/src/os/setintmask,lib,979C0-97A60,979C0-97A60,97B00-97BA0,97FE0-98080,lib,libgultra 2.0I
 lib/libultra/src/os/writebackdcacheall,lib,97A60-97A90,97A60-97A90,97BA0-97BD0,98080-980B0,lib,libgultra 2.0I
 lib/libultra/src/os/createmesgqueue,lib,97A90-97AC0,97A90-97AC0,97BD0-97C00,980B0-980E0,lib,libgultra 2.0I
@@ -173,6 +175,7 @@ lib/libultra/src/io/vigetcurrframebuf,lib,9E670-9E6B0,9E670-9E6B0,9E7B0-9E7F0,9E
 lib/libultra/src/io/vi,lib,9E6B0-9E7C0,9E6B0-9E7C0,9E7F0-9E900,9ECD0-9EDE0,lib,libgultra 2.0I
 lib/libultra/src/io/vigetnextframebuf,lib,9E7C0-9E800,9E7C0-9E800,9E900-9E940,9EDE0-9EE20,lib,libgultra 2.0I; identical-code candidate resolved: reads __osViNext->framep (D_800BB014)
 lib/libultra/src/io/vimgr,lib,9E800-9EB30,9E800-9EB30,9E940-9EC70,9EE20-9F150,lib,libgultra 2.0I
+lib/libultra/src/io/vitbl,lib,9EB30-9EB30,9EB30-9EB30,9EC70-9EC70,9F150-9F150,lib,libgultra 2.0I; data-only (.data osViModeTable)
 lib/libultra/src/os/getthreadpri,lib,9EB30-9EB50,9EB30-9EB50,9EC70-9EC90,9F150-9F170,lib,libgultra 2.0I
 lib/libultra/src/io/vigetcurrcontext,lib,9EB50-9EB60,9EB50-9EB60,9EC90-9ECA0,9F170-9F180,lib,libgultra 2.0I; identical-code candidate resolved: returns __osViCurr
 lib/libultra/src/io/visetevent,lib,9EB60-9EBC0,9EB60-9EBC0,9ECA0-9ED00,9F180-9F1E0,lib,libgultra 2.0I
@@ -205,6 +208,9 @@ lib/libultra/src/io/pfsnumfiles,lib,A2910-A2A10,A2910-A2A10,A2A50-A2B50,A2F30-A3
 lib/libultra/src/io/pfsinitpak,lib,A2A10-A2BE0,A2A10-A2BE0,A2B50-A2D20,A3030-A3200,lib,libgultra 2.0I
 lib/libultra/src/io/pfsgetstatus,lib,A2BE0-A2DD0,A2BE0-A2DD0,A2D20-A2F10,A3200-A33F0,lib,libgultra 2.0I
 lib/libultra/src/io/motor,lib,A2DD0-A3620,A2DD0-A3620,A2F10-A3760,A33F0-A3C40,lib,libgultra 2.0I
+lib/libultra/src/vimodes/vimodentsclan1,lib,A3620-A3620,A3620-A3620,A3760-A3760,A3C40-A3C40,lib,libgultra 2.0I; data-only (.data osViModeNtscLan1)
+lib/libultra/src/vimodes/vimodepallan1,lib,A3620-A3620,A3620-A3620,A3760-A3760,A3C40-A3C40,lib,libgultra 2.0I; data-only (.data osViModePalLan1)
+lib/libultra/src/vimodes/vimodempallan1,lib,A3620-A3620,A3620-A3620,A3760-A3760,A3C40-A3C40,lib,libgultra 2.0I; data-only (.data osViModeMpalLan1)
 lib/libultra/src/io/pigetstat,lib,A3620-A3630,A3620-A3630,A3760-A3770,A3C40-A3C50,lib,libgultra 2.0I
 lib/libultra/src/io/pirawread,lib,A3630-A3680,A3630-A3680,A3770-A37C0,A3C50-A3CA0,lib,libgultra 2.0I
 lib/libultra/src/io/pimgr,lib,A3680-A3930,A3680-A3930,A37C0-A3A70,A3CA0-A3F50,lib,libgultra 2.0I
@@ -219,8 +225,7 @@ lib/libultra/src/io/leointerrupt,lib,A3FB0-A4640,A3FB0-A4640,A40F0-A4780,A45D0-A
 lib/libultra/src/io/devmgr,lib,A4640-A4A00,A4640-A4A00,A4780-A4B40,A4C60-A5020,lib,libgultra 2.0I
 lib/libultra/src/os/resetglobalintmask,lib,A4A00-A4A50,A4A00-A4A50,A4B40-A4B90,A5020-A5070,lib,libgultra 2.0I
 lib/libultra/src/os/setglobalintmask,lib,A4A50-A4A90,A4A50-A4A90,A4B90-A4BD0,A5070-A50B0,lib,libgultra 2.0I
-lib/libultra/src/io/epirawread,lib,A4A90-A4BD0,A4A90-A4BD0,A4BD0-A4D10,A50B0-A51F0,lib,libgultra 2.0I
-lib/libultra/src/audio/heapcheck,lib,A4BD0-A4BE0,A4BD0-A4BE0,A4D10-A4D20,A51F0-A5200,lib,libgultra 2.0I
+lib/libultra/src/io/epirawread,lib,A4A90-A4BE0,A4A90-A4BE0,A4BD0-A4D20,A50B0-A5200,lib,libgultra 2.0I
 lib/libultra/src/io/epirawwrite,lib,A4BE0-A4D30,A4BE0-A4D30,A4D20-A4E70,A5200-A5350,lib,libgultra 2.0I
 lib/libultra/src/io/piacs,lib,A4D30-A4E20,A4D30-A4E20,A4E70-A4F60,A5350-A5440,lib,libgultra 2.0I; identical-code candidate resolved: getter called by pimgr
 lib/libultra/src/io/pidma,lib,A4E20-A4ED0,A4E20-A4ED0,A4F60-A5010,A5440-A54F0,lib,libgultra 2.0I
@@ -241,5 +246,5 @@ lib/libultra/src/libc/bcopy,lib,A7CB0-A7FD0,A7CB0-A7FD0,A7DF0-A8110,A82D0-A85F0,
 lib/libultra/src/libc/bzero,lib,A7FD0-A8070,A7FD0-A8070,A8110-A81B0,A85F0-A8690,lib,libgultra 2.0I
 lib/libultra/src/sched/sched,lib,A8070-A8B10,A8070-A8B10,A81B0-A8C50,A8690-A9130,lib,libgultra 2.0I
 lib/libultra/src/io/dpsetnextbuf,lib,A8B10-A8BB0,A8B10-A8BB0,A8C50-A8CF0,A9130-A91D0,lib,libgultra 2.0I
-lib/libultra/src/io/dp,lib,A8BB0-A8BF0,A8BB0-A8BF0,A8CF0-A8D30,A91D0-A9210,lib,libgultra 2.0I
-lib/gcc/src/libgcc,lib,A8BF0-A9230,A8BF0-A9230,A8D30-A9370,A9210-A9850,lib,libgcc 64-bit div/mod helpers
+lib/libultra/src/io/dp,lib,A8BB0-A8BD0,A8BB0-A8BD0,A8CF0-A8D10,A91D0-A91F0,lib,libgultra 2.0I
+lib/gcc/src/libgcc,lib,A8BD0-A9230,A8BD0-A9230,A8D10-A9370,A91F0-A9850,lib,libgcc 64-bit div/mod helpers

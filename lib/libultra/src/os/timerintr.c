@@ -1,9 +1,0 @@
-#include "common.h"
-
-INCLUDE_ASM("lib/libultra/src/os/timerintr", __osTimerServicesInit);
-
-INCLUDE_ASM("lib/libultra/src/os/timerintr", __osTimerInterrupt);
-
-INCLUDE_ASM("lib/libultra/src/os/timerintr", __osSetTimerIntr);
-
-INCLUDE_ASM("lib/libultra/src/os/timerintr", __osInsertTimer);

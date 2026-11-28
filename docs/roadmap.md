@@ -9,6 +9,13 @@ readable C, then byte-matching C. Every step keeps all four versions building by
 - [x] libgultra 2.0I objects identified (ultra64) and split per object
 - [x] compiler: SN cc1n64 2.7.2 Build 0001, `-O2 -G0`, asn64 (`docs/compiler.md`)
 - [x] resolve identical-code libultra objects from call sites and globals (all 157 identified)
+- [x] libultra linked from the `ultralib` submodule's libgultra 2.0I archive (`ultralib` segments,
+  `tools/ultralib.py`): 163 objects match the ROM in all four versions. Boundaries corrected on
+  the way: `audio/heapcheck` was the last two instructions of `epirawread` (same bytes as
+  `alHeapCheck`), `__udivdi3` is libgcc's first function (not `io/dp`'s), the 0x60 zero bytes
+  before `setintmask` are `os/parameters` (`osTvType`..., absolute), and the data-only objects
+  `libm_vals`, `vitbl` and `vimodentsclan1`/`vimodepallan1`/`vimodempallan1` sit in link order.
+  All libultra statics, globals and commons are named from the objects (status `lib`)
 - [x] `lib/libmus` confirmed via its command table (`Fstop`/`Fwave`) and bank format
 - [x] split `lib/libmus` block at its padding (see step 4)
 - [x] p2000: 1484/1505 functions byte-identical to us, so the same toolchain is implied
@@ -42,9 +49,8 @@ readable C, then byte-matching C. Every step keeps all four versions building by
 - [x] C wired: `cpp → cc1n64 → modern-asn64 → as`, versioned `INCLUDE_ASM`, `-DVERSION_*`
 - [x] every compiled TU is a C file of `INCLUDE_ASM` stubs (`tools/gen_c.py`): 203 in `src/`
   and `lib/*/src/`; 20 hand-written TUs are committed `hasm` sources (`boot/entry.s`, the libsn
-  run `lib/libsn/src/tu_09BD0.s`, 18 libultra `.s`)
-- [x] `lib/libultra/src/os/exceptasm` is `hasm` too: one committed `.s` with its `.text`,
-  `.rodata` (jump tables to local labels) and `.data`
+  run `lib/libsn/src/tu_09BD0.s`, 18 libultra `.s`; libultra has since been replaced by the
+  ultralib archive, step 1)
 
 ## 4. TU boundaries — in progress
 
@@ -75,10 +81,10 @@ Tools: `tools/tu_scan.py` (per-gap evidence, `research/tu/<block>_text.tsv`),
 - [x] `.bss` layout understood: per object, statics then the commons it declares first, in object
   order (`docs/rom_layout.md`); `modern-asn64` emits the same per-object layout
 - [x] library `.bss` named from the objects (`tools/bss_lib.py`): 119 symbols (libmus 46, zlib 5,
-  libultra 68), status `lib`, with size, TU and scope, identical offsets in all versions. 15 of
-  41 libultra commons stay unplaced because references cannot tell them apart (timerintr's
-  `__osBaseTimer`, `__osTimerCounter` and four profiler commons, initrdb's `__osRdb_IP6_Data/Size/Ct`,
-  readhost's two, motor's four buffers); their objects' regions are still known
+  libultra 68), status `lib`, with size, TU and scope, identical offsets in all versions. The 15
+  libultra commons references could not tell apart are now placed exactly from the ROM's
+  relocations of the linked objects (`tools/ultralib.py`); only `__osEepromTimer` is unreferenced
+  and keeps the gap it fills
 - [x] `.bss` cut per TU (`tools/sect_split.py`): 68 pieces, generated `bss` until a TU's C
   defines it
 - [x] zlib as real C: `lib/zlib/src` is the patched 1.0.8 source; its `.rodata`/`.data`/`.bss`
@@ -130,7 +136,7 @@ Tools: `tools/tu_scan.py` (per-gap evidence, `research/tu/<block>_text.tsv`),
 
 m2c baseline per function (`python3 <m2c>/m2c.py -t mips-gcc-c`), structs/prototypes/globals
 into headers (`include/types/`, `<tu>.h`) and `atlas/symbols.csv`, version differences as `#if` blocks. SDK types come
-from the `ultralib` submodule (headers only); a TU's exported prototypes and globals go in
+from the `ultralib` submodule (its headers; libultra itself is linked from its archive); a TU's exported prototypes and globals go in
 `<tu>.h` next to its source (e.g. `src/game/core/memory.h`).
 
 - [x] `src/game/core/memory` in C (4 functions, all matching; `.data`/`.bss` still generated)

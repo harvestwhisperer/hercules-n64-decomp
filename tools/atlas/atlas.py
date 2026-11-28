@@ -37,7 +37,7 @@ SCOPES = {"", "static", "global"}
 STATUSES = {"lib", "named", "tentative", "auto"}
 REN_FIELDS = ["date", "old", "new", "reason"]
 TU_FIELDS = ["tu", "category", *VERSIONS, "status", "notes"]
-CODE_TYPES = {"asm", "c", "hasm", "textbin"}
+CODE_TYPES = {"asm", "c", "hasm", "textbin", "ultralib"}
 
 # Trees that rename/reconcile rewrite. asm/ and build/ are regenerated, never edited.
 REWRITE_DIRS = ["src", "lib", "boot", "include", "docs", "research"]

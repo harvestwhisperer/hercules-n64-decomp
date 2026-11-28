@@ -30,7 +30,7 @@ all `.rodata`, then all `.text`, then all `.data`, then `.bss`. The configs cut 
 | `0x86CD0–0x86DA0` | `.text` | rspboot | +0x140 |
 | `0x86DA0–0x8DA70` | `.text` | RSP microcode text, six objects (table below) | +0x140 |
 | `0x8DA70–0x95A60` | `.text` | `src/tu_8DA70` (1 function), libmus 3.14-era objects `lib/libmus/src/{player,player_fx,aud_dma,aud_sched,aud_thread,aud_samples,lib_memory}` (`jumptable` at `.data` `0xBACB0`), then zlib 1.0.8 `lib/zlib/*` from `0x924B0` | +0x140 |
-| `0x95A60–0xA8BF0` | `.text` | libgultra 2.0I, 157 objects, all identified (see `atlas/tus.csv`) | +0x140 |
+| `0x95A60–0xA8BD0` | `.text` | libgultra 2.0I, 163 objects (5 data-only), linked from the ultralib archive (`atlas/tus.csv`) | +0x140 |
 | `0xA8BF0–0xA9230` | `.text` | libgcc (`__udivdi3` etc.) | +0x140 |
 | `0xA9230–0xBCBC0` | `.data` | per object, in the `.text` object order: libsn, game, RSP microcode data (`0xB8DB0–0xBACB0`), libmus, zlib, libultra | +0x140 |
 | vram `0x800BBFC0–0x80184FB0` | `.bss` | size `0xC8FF0` (same in all versions) | vram +0x140 |

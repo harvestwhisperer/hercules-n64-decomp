@@ -22,6 +22,7 @@ Requirements: `mips-linux-gnu-` binutils, Python 3, [wibo](https://github.com/de
 ```
 pip install --user -r tools/requirements.txt
 tools/setup/setup_sn.sh          # SN Systems toolchains (see the script for sources)
+tools/setup/setup_ultralib.sh    # libgultra 2.0I from the ultralib submodule (downloads its GCC)
 # place the ROMs in the repo root
 make all-versions                # split + build + verify every version
 ```
@@ -31,8 +32,9 @@ Single version: `make split VERSION=us && make -j VERSION=us` (`us`, `pal`, `p19
 Progress: `make progress VERSION=us` reports matched code for one version; `tools/progress.py`
 reports all four. Both need `make split` first.
 
-Layout: game code in `src/`, libraries in `lib/<lib>/src/` (libultra, libmus, zlib, gcc);
-`asm/<version>/` is generated per version and pulled in by `INCLUDE_ASM`.
+Layout: game code in `src/`, libraries in `lib/<lib>/src/` (libmus, zlib, gcc, libsn); libultra is
+linked from the `ultralib` submodule's libgultra 2.0I archive; `asm/<version>/` is generated per
+version and pulled in by `INCLUDE_ASM`.
 
 ## Documentation
 

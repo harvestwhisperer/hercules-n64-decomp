@@ -77,7 +77,7 @@ Columns: `tu,category,us,p1999,p2000,pal,status,notes`
   subsegment name in every config. `src/...` = game code, `lib/<lib>/src/...` = libraries
   (libultra in ultralib's directories: `lib/libultra/src/io/pimgr`). The file is `<tu>.c` for `c`
   subsegments and `<tu>.s` for `hasm` (hand-written asm, committed); generated `asm` TUs have no
-  source yet. Use the original file name when known (`__FILE__` strings `MEMORY.c`, `MATRIX.c`,
+  source yet; an `ultralib` TU is the archive member of that name (source in `ultralib/src/`). Use the original file name when known (`__FILE__` strings `MEMORY.c`, `MATRIX.c`,
   `RESOURCE.c` → `src/game/core/memory`, …; zlib → `lib/zlib/src/inflate`); otherwise
   `<dir>/tu_<us .text rom offset, 5 hex digits>` (`src/game/world/game`, `lib/libmus/src/player_fx`); or a descriptive name backed by evidence (strings,
   behaviour, another project), recorded in the journal and in `notes` ("tentative: ..." when
@@ -85,6 +85,8 @@ Columns: `tu,category,us,p1999,p2000,pal,status,notes`
   in `renames.csv`; moves the source, rewrites configs, docs and `INCLUDE_ASM` folders).
 - **us / p1999 / p2000 / pal** — `.text` ROM range `START-END` (hex). Blank = TU absent in that version
   (none so far: every TU is in all four; p1999's extra audio is an asset segment, not a TU).
+  A data-only object (libultra `vitbl`, three `vimodes`, `libm_vals`) has an empty range at its
+  place in link order (`9EB30-9EB30`).
   Must agree with the splat configs: `atlas.py tus [--fix]`, also enforced by `atlas.py lint`.
   A TU linked out of us order in another version says so in **notes**, `moved in <ver>: ...`
   (checked by `tus`/`lint`; only `spsetpc` in PAL).

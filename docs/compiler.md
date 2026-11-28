@@ -140,7 +140,13 @@ tools/compare_func.py -t sn272 research/compiler/probe_nonleaf.c Game_Init Model
 
 - **libgultra 2.0I** — the GCC-built libultra (`ultra64 identify --align 4 --min-size 8`; 148/149
   objects agree on 2.0I `libgultra.a`; the outlier is the tail of 2.0I `mtxcatf.o`).
-  rmon/kdebugserver are linked in.
+  rmon/kdebugserver are linked in. The build links the members of the 2.0I `libgultra.a` that
+  decompals/ultralib builds from source (the `ultralib` submodule, `MODERN_LD=1`, no original
+  archive needed): all 163 objects (158 with code, 5 data-only) equal the ROM in every version
+  outside relocated fields, and the link layout puts every referenced symbol at its ROM address
+  (`tools/ultralib.py check`). Only the commons need help: the SN linker placed each in the first
+  object that declares it, but in its own order, at most 8-aligned and once overlapping
+  (`__osProfileListEnd` inside `__osBaseTimer`), so the build defines them at their atlas addresses.
 - **libgcc** 64-bit division helpers at the end of `.text`.
 - **zlib 1.0.8** inflate side (string `inflate 1.0.8 Copyright 1995-1998 Mark Adler`), linked after
   libmus: `uncompr`, `inflate`, `adler32`, `infblock`, `infcodes`, `inftrees`, `infutil`, `inffast`, `zutil`.

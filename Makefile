@@ -7,7 +7,11 @@
 #
 # One codebase builds every version; VERSION selects config/<ver>/ and the -DVERSION_* macro.
 # C: src/ (game) and lib/<lib>/src/ (libraries), shared by all versions; INCLUDE_ASM pulls
-# asm/<ver>/nonmatchings/<tu>/<func>.s.
+# asm/<ver>/nonmatchings/<tu>/<func>.s. libultra is linked from the ultralib submodule's
+# libgultra 2.0I archive (tools/setup/setup_ultralib.sh).
+
+# no built-in rules: splat's .d files -include a .d per object, which `%: %.o` would try to make
+MAKEFLAGS += --no-builtin-rules
 
 VERSION ?= us
 VERSIONS := us p1999 p2000 pal
@@ -47,7 +51,7 @@ SPLAT   ?= splat
 
 ASFLAGS := -G0 -EB -march=vr4300 -mabi=32 -mips3 -Iinclude -I.
 LDFLAGS := -T $(LD_SCRIPT) -T config/n64_fixed_syms.ld -T $(CONFIG)/undefined_syms_auto.txt -T $(CONFIG)/undefined_funcs_auto.txt \
-           -Map $(LD_MAP) --no-check-sections
+           -T $(BUILD_DIR)/lib/libultra/labels.ld -Map $(LD_MAP) --no-check-sections
 
 # C: SN cc1n64 (GCC 2.7.2 Build 0001) -O2 -G0; asn64 syntax via modern-asn64 + GNU as (docs/compiler.md)
 CPP     := $(CROSS)cpp
@@ -94,11 +98,26 @@ $(BUILD_DIR)/%.o: %.s
 	@mkdir -p $(dir $@)
 	$(AS) $(ASFLAGS) -o $@ $<
 
+# libultra (splat segment type `ultralib`): the archive members, each with the commons the
+# atlas places in it, and labels.ld (tools/ultralib.py); one run writes every object of the version.
+ULTRALIB_A := ultralib/build/I/libgultra/libgultra.a
+ULTRALIB_STAMP := $(BUILD_DIR)/lib/libultra/objects.stamp
+$(ULTRALIB_A):
+	@echo "Missing $(ULTRALIB_A); run tools/setup/setup_ultralib.sh" && false
+
+$(ULTRALIB_STAMP): $(ULTRALIB_A) atlas/symbols.csv $(SPLAT_YAML) tools/ultralib.py
+	@mkdir -p $(dir $@)
+	$(PYTHON) tools/ultralib.py objs $(VERSION)
+	@touch $@
+
+$(BUILD_DIR)/lib/libultra/src/%.o: $(ULTRALIB_STAMP)
+	@:
+
 $(BUILD_DIR)/$(ASSET_DIR)/%.o: $(ASSET_DIR)/%.bin
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -I binary -O elf32-tradbigmips -B mips $< $@
 
-$(ELF): $(O_FILES) $(LD_SCRIPT)
+$(ELF): $(O_FILES) $(LD_SCRIPT) $(ULTRALIB_STAMP)
 	$(LD) $(LDFLAGS) -o $@
 
 $(ROM): $(ELF)

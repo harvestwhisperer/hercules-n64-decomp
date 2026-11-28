@@ -1,7 +1,7 @@
 #include "common.h"
 #include "stdarg.h"
 #include "PR/os_internal.h"
-#include "lib/libultra/src/io/pirawread.h"
+#include "PRinternal/piint.h" /* osPiRawReadIo */
 #include "src/game/core/audio.h"
 #include "src/game/gfx/camera.h"
 #include "src/game/ui/dialog.h"

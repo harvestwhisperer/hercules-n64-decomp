@@ -11,6 +11,7 @@ code falls in one class (RSP microcode is not counted):
     draft    built from asm, with C under NON_MATCHING
     asm      built from asm, no C
     hand     hand-written asm source (a committed .s)
+    ultralib linked from the ultralib submodule's libgultra archive (libultra, built from its source)
 
 Function totals come from the atlas.
 """
@@ -31,7 +32,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools/atlas"))
 import atlas  # noqa: E402
 
-CLASSES = ["matched", "draft", "asm", "hand"]
+CLASSES = ["matched", "draft", "asm", "hand", "ultralib"]
 ASM_INCLUDE = re.compile(r'\.include "(asm/\w+/nonmatchings/[^"]+\.s)"')
 C_STUB = re.compile(r'INCLUDE_ASM\(\s*"[^"]+"\s*,\s*(\w+)\s*\)')
 ASM_WORD = re.compile(r"\s*/\* [0-9A-F]+ [0-9A-F]{8} [0-9A-F]{8} \*/")
@@ -106,6 +107,8 @@ def measure(ver: str) -> Tus:
                     sys.exit(f"{ver}: {tu} includes more asm than its object or the atlas holds")
             elif (ROOT / f"{tu}.s").exists():
                 size["hand"], count["hand"] = obj.size, funcs[tu]
+            elif tu.startswith("lib/libultra/"):
+                size["ultralib"], count["ultralib"] = obj.size, funcs[tu]
             else:
                 sys.exit(f"{ver}: {tu} has .text but no .c or .s source")
             tus[tu] = (size, count)
@@ -133,15 +136,17 @@ def percent(size: Counter, kind: str = "matched") -> str:
 
 def report(ver: str, tus: Tus) -> None:
     print(f"\n== {ver}")
-    print(f"{'':14}{'code':>8}{'share of code bytes':>32} |{'functions':>30}")
-    heads = "".join(f"{k:>8}" for k in CLASSES)
-    print(f"{'area':14}{'bytes':>8}{heads} |{''.join(f'{k:>8}' for k in CLASSES[:3])}{'hand':>6}{'total':>7}")
+    print(f"{'':14}{'code':>8}{'share of code bytes':>40} |{'functions':>39}")
+    heads = "".join(f"{k:>9}" if k == "ultralib" else f"{k:>8}" for k in CLASSES)
+    print(f"{'area':14}{'bytes':>8}{heads} |{''.join(f'{k:>8}' for k in CLASSES[:3])}{'hand':>6}{'ultralib':>9}"
+          f"{'total':>7}")
     names = sorted({area(tu) for tu in tus}, key=lambda a: (a != "game", not a.startswith("lib/"), a))
     for name in [*names, None]:
         size, count = total(tus, name)
-        shares = "".join(f"{percent(size, k):>8}" for k in CLASSES)
+        shares = "".join(f"{percent(size, k):>9}" if k == "ultralib" else f"{percent(size, k):>8}" for k in CLASSES)
         numbers = "".join(f"{count[k]:8}" for k in CLASSES[:3])
-        print(f"{name or 'total':14}{sum(size.values()):8}{shares} |{numbers}{count['hand']:6}{sum(count.values()):7}")
+        print(f"{name or 'total':14}{sum(size.values()):8}{shares} |{numbers}{count['hand']:6}{count['ultralib']:9}"
+              f"{sum(count.values()):7}")
 
     game = {tu: v for tu, v in tus.items() if area(tu) == "game" and not v[1]["hand"]}
     states = Counter()
