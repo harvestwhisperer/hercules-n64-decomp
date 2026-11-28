@@ -80,3 +80,17 @@ is never read. Looks like an original bug; kept as is.
 - `Braxis_Create`: tried a local for `0xFF`, `child->unk_2C = obj->unk_18`, and all 720 orders
   of the first stores (best: 11 instructions off, registers right but scheduling wrong). Left
   NON_MATCHING.
+
+## Object vars view
+
+`vars.braxis` (BraxisVars, `include/types/vars_enemy.h`): Object offset, field, evidence.
+
+| off | field | evidence |
+|---|---|---|
+| 0x68 | attack | Braxis_Update |
+| 0x6C | homeX | create |
+| 0x70 | homeZ | create |
+| 0x74 | state | Braxis_Update switch |
+| 0x78 | turnTarget | Braxis_Update |
+| 0x7C | turnFrames | Braxis_Update |
+| 0x90 | jawGlow | create `unk_90 = (s32)child` |

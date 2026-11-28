@@ -180,3 +180,41 @@ Version diffs: none (all 26 functions `same` in p1999, p2000 and PAL).
   writes them as array elements.
 - `D_80146580..D_80146590`: the distance-class limits (atlas notes).
 - Kill counter: `gSpawnGroupKills[unk_34 - 1]` (see `research/decomp/thief.md`).
+
+## Object vars view
+
+`vars.satyr` (SatyrVars, `include/types/vars_enemy.h`): Object offset, field, evidence.
+
+| off | field | evidence |
+|---|---|---|
+| 0x2C | weight | create |
+| 0x30 | flashStep | Satyr_Collide `unk_30 = arg5` |
+| 0x34 | spawnGroup | Satyr_Defeated |
+| 0x38 | knockdownDamage | Satyr_Collide |
+| 0x3C | aiState | Satyr_Update `state = unk_3C; ... unk_3C = next` |
+| 0x40 | wanderRadius | Satyr_Create only |
+| 0x4C | hold | create 0; Satyr_Collide test |
+| 0x50 | throwHeading | Satyr_KnockedDown |
+| 0x58 | damageTaken | Satyr_KnockedDown |
+| 0x68 | downTimer | Satyr_KnockedDown |
+| 0x6C | turnTarget | Satyr_Walk writes, Satyr_Turn reads |
+| 0x70 | skipDaze | Satyr_Collide `= knockDown` |
+| 0x7C | stateAfterTurn | Satyr_Walk `unk_7C = 1`; Satyr_Turn `next = unk_7C` |
+| 0x80 | sector | ObjectisInSector(obj, unk_80) |
+| 0x84 | dropItem | create -1 |
+
+`vars.arrow` (ArrowVars, `include/types/vars_enemy.h`): Object offset, field, evidence.
+
+| off | field | evidence |
+|---|---|---|
+| 0x54 | unk_54 | Arrow_Create/Arrow_CreatePlayer |
+| 0x58 | aimHeight | toTarget[1] = target y + unk_58; also passed as particle height |
+| 0x5C | stuck | Arrow_Update |
+| 0x60 | fireFrame | `gFrameCount - unk_60 > 80` |
+| 0x64 | target | `target = (Object *)arrow->unk_64` |
+| 0x68 | hitRadius | `sqrtf(..) < arrow->unk_68` |
+| 0x6C | targetRotY | stuck: `rotY = unk_70 + (target->rotY - unk_6C)` |
+| 0x70 | rotYAtHit | as above |
+| 0x74 | shooter | creators |
+| 0x78 | trail | Arrow_CreatePlayer, Arrow_Destroy |
+| 0x8C | floorY | Arrow_Update `gFloorY = unk_8C; .. unk_8C = gFloorY` |

@@ -13,10 +13,7 @@
 #include "src/game/math/vecmath.h"
 
 /* Thief (model slot 0x13, object type 0x19): wanders around its home, runs at the player and
- * either attacks or steals 5 dinars and runs off fading out. Packed state words: unk_44 =
- * walk timer << 16 | turn timer, unk_48 low half = wander direction, unk_74 = state timer << 16
- * | state, unk_7C low half = direction to the player. unk_58 is the damage taken recently, or a
- * knock-down sub-state (-1 .. -5) while Thief_KnockedDown runs. */
+ * either attacks or steals 5 dinars and runs off fading out. Fields in vars.thief (ThiefVars). */
 
 extern s32 gAresWaveKills;
 
@@ -30,26 +27,26 @@ Object *Thief_Create(s32 x, s32 y, s32 z) {
     obj->alpha = 0xFF;
     obj->worldPos[0] = x;
     obj->worldPos[1] = y;
-    obj->vars.raw.unk_2C = 200;
-    obj->vars.raw.unk_6C = x;
-    obj->vars.raw.unk_3C = z;
+    obj->vars.thief.weight = 200;
+    obj->vars.thief.homeX = x;
+    obj->vars.thief.homeZ = z;
     obj->worldPos[2] = z;
-    obj->vars.raw.unk_48 = 0;
-    obj->vars.raw.unk_44 = 0;
-    obj->vars.raw.unk_34 = 0;
-    obj->vars.raw.unk_74 = 0;
-    obj->vars.raw.unk_4C.w = 0;
-    obj->vars.raw.unk_60 = 0;
+    obj->vars.thief.wanderHeading = 0;
+    obj->vars.thief.wanderTimers = 0;
+    obj->vars.thief.spawnGroup = 0;
+    obj->vars.thief.state = 0;
+    obj->vars.thief.hold.w = 0;
+    obj->vars.thief.cooldown.attack = 0;
     if (gCurrentArea == 0x2D) {
-        obj->vars.raw.unk_64 = 20000;
+        obj->vars.thief.fadeDist = 20000;
     } else {
-        obj->vars.raw.unk_64 = 2000;
+        obj->vars.thief.fadeDist = 2000;
     }
-    obj->vars.raw.unk_80 = -1;
-    obj->vars.raw.unk_84 = -1;
+    obj->vars.thief.sector = -1;
+    obj->vars.thief.dropItem = -1;
     obj->floorY = y;
     obj->unk_28 = 0;
-    obj->vars.raw.unk_90 = 0;
+    obj->vars.thief.attackSlots = 0;
     obj->update = Thief_Update;
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
     obj->type = 0x19;
@@ -68,13 +65,13 @@ Object *Thief_Create(s32 x, s32 y, s32 z) {
 INCLUDE_ASM("src/game/actors/thief", Thief_Create);
 #endif
 
-/* Defeated: once the animation ends counts it in gSpawnGroupKills[unk_34 - 1] and fades out; then
- * destroys itself (and counts it in gAresWaveKills in area 0x2D). */
+/* Defeated: once the animation ends counts it in gSpawnGroupKills[spawnGroup - 1] and fades
+ * out; then destroys itself (and counts it in gAresWaveKills in area 0x2D). */
 void Thief_Defeated(Object *obj) {
     if (ModelActor_AnimOnce(obj) == 1) {
-        if (obj->vars.raw.unk_34 > 0) {
-            gSpawnGroupKills[obj->vars.raw.unk_34 - 1]++;
-            obj->vars.raw.unk_34 = 0;
+        if (obj->vars.thief.spawnGroup > 0) {
+            gSpawnGroupKills[obj->vars.thief.spawnGroup - 1]++;
+            obj->vars.thief.spawnGroup = 0;
         }
         obj->priority = 8;
         obj->alpha -= 6;
@@ -90,7 +87,7 @@ void Thief_Defeated(Object *obj) {
 }
 
 /* Wanders around (homeX, homeZ) within `radius`, with random turns; turns back home when
- * it leaves its sector unk_80. Faces the player instead while within unk_64 of them. */
+ * it leaves its sector. Faces the player instead while within fadeDist of them. */
 void Thief_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
     s32 walkTimer;
     s32 turnTimer;
@@ -102,17 +99,17 @@ void Thief_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
     s32 dist;
 
     Obj_ReleaseAttackSlot(obj);
-    hi48 = (u32)obj->vars.raw.unk_48 >> 16;
-    facing = obj->vars.raw.unk_48 & 0xFFFF;
-    walkTimer = (u32)obj->vars.raw.unk_44 >> 16;
-    turnTimer = obj->vars.raw.unk_44 & 0xFFFF;
-    state = obj->vars.raw.unk_74 & 0xFFFF;
+    hi48 = (u32)obj->vars.thief.wanderHeading >> 16;
+    facing = obj->vars.thief.wanderHeading & 0xFFFF;
+    walkTimer = (u32)obj->vars.thief.wanderTimers >> 16;
+    turnTimer = obj->vars.thief.wanderTimers & 0xFFFF;
+    state = obj->vars.thief.state & 0xFFFF;
 
-    if (obj->dist <= obj->vars.raw.unk_64 && gPlayer->vars.raw.unk_44 > 30) {
+    if (obj->dist <= obj->vars.thief.fadeDist && gPlayer->vars.player.stickSpeed > 30) {
         facing = atan2s(obj->worldPos[0] - gPlayer->worldPos[0], obj->worldPos[2] - gPlayer->worldPos[2]) & 0xFFFF;
         obj->rotY = AngleApproach((facing + 0x8000) & 0xFFFF, obj->rotY & 0xFFFF, 8);
         ModelActor_SetAnim(obj, 0x112, 0x100);
-        obj->vars.raw.unk_48 = (hi48 << 16) | facing;
+        obj->vars.thief.wanderHeading = (hi48 << 16) | facing;
         return;
     }
     if (walkTimer > 0) {
@@ -138,11 +135,11 @@ void Thief_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
                 facing = (obj->rotY + RandRange(0, 0xFFFF)) & 0xFFFF;
                 obj->rotY = AngleApproach((facing + 0x8000) & 0xFFFF, obj->rotY & 0xFFFF, 15);
             }
-            if (obj->vars.raw.unk_80 >= 0) {
+            if (obj->vars.thief.sector >= 0) {
                 obj->vel[0] = MulSin(110, obj->rotY) * 2;
                 obj->vel[2] = MulCos(110, obj->rotY) * 2;
                 Obj_ApplyVelocity(obj);
-                if (ObjectisInSector(obj, obj->vars.raw.unk_80) ||
+                if (ObjectisInSector(obj, obj->vars.thief.sector) ||
                     PointInCone(obj->worldPos[0], obj->worldPos[2], (facing + 0x8000) & 0xFFFF, homeX, homeZ, 0x4000)) {
                     goto moved;
                 }
@@ -185,10 +182,10 @@ void Thief_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
         walkTimer = RandRange(20, 110);
     }
     if (state == 3 && obj->anim == 0x105) {
-        obj->vars.raw.unk_74 &= 0xFFFF0000;
+        obj->vars.thief.state &= 0xFFFF0000;
     }
-    obj->vars.raw.unk_48 = (hi48 << 16) | facing;
-    obj->vars.raw.unk_44 = (walkTimer << 16) | turnTimer;
+    obj->vars.thief.wanderHeading = (hi48 << 16) | facing;
+    obj->vars.thief.wanderTimers = (walkTimer << 16) | turnTimer;
 }
 
 /* Approaches the player at distance `dist`: runs at them (0x107) when there is a free path,
@@ -206,10 +203,10 @@ void Thief_Approach(Object *obj, s32 dist) {
     s32 lunge;
     s32 angle;
 
-    hi48 = (u32)obj->vars.raw.unk_48 >> 16;
-    lo48 = obj->vars.raw.unk_48 & 0xFFFF;
-    walkTimer = (u32)obj->vars.raw.unk_44 >> 16;
-    turnTimer = obj->vars.raw.unk_44 & 0xFFFF;
+    hi48 = (u32)obj->vars.thief.wanderHeading >> 16;
+    lo48 = obj->vars.thief.wanderHeading & 0xFFFF;
+    walkTimer = (u32)obj->vars.thief.wanderTimers >> 16;
+    turnTimer = obj->vars.thief.wanderTimers & 0xFFFF;
 
     if (dist > 800) {
         anim = 0x107;
@@ -228,8 +225,8 @@ void Thief_Approach(Object *obj, s32 dist) {
         } else {
             anim = 0x105;
             if (gPlayer->viewAngle >= 0xA80) {
-                if (obj->vars.raw.unk_60 == 0) {
-                    obj->vars.raw.unk_60 = RandRange(7, 15);
+                if (obj->vars.thief.cooldown.attack == 0) {
+                    obj->vars.thief.cooldown.attack = RandRange(7, 15);
                 }
                 anim = 0x112;
                 speed = 0x100;
@@ -273,7 +270,7 @@ void Thief_Approach(Object *obj, s32 dist) {
             obj->rotY = AngleApproach((angle + 0x8000) & 0xFFFF, obj->rotY & 0xFFFF, 15);
         }
     } else if (gPlayer->viewAngle < 0xA80) {
-        if (obj->vars.raw.unk_60 == 0) {
+        if (obj->vars.thief.cooldown.attack == 0) {
             if (gCurrentArea == 0x2D || RandRange(0, 6) != 0) {
                 anim = 0x106;
                 speed = 0x180;
@@ -284,8 +281,8 @@ void Thief_Approach(Object *obj, s32 dist) {
             }
         }
     } else {
-        if (obj->vars.raw.unk_60 == 0) {
-            obj->vars.raw.unk_60 = RandRange(7, 15);
+        if (obj->vars.thief.cooldown.attack == 0) {
+            obj->vars.thief.cooldown.attack = RandRange(7, 15);
         }
         anim = 0x112;
         speed = 0x100;
@@ -299,8 +296,8 @@ void Thief_Approach(Object *obj, s32 dist) {
             ModelActor_SetAnim(obj, anim, speed);
         }
     }
-    obj->vars.raw.unk_48 = (hi48 << 16) | lo48;
-    obj->vars.raw.unk_44 = (walkTimer << 16) | turnTimer;
+    obj->vars.thief.wanderHeading = (hi48 << 16) | lo48;
+    obj->vars.thief.wanderTimers = (walkTimer << 16) | turnTimer;
 }
 #else
 INCLUDE_ASM("src/game/actors/thief", Thief_Approach);
@@ -332,17 +329,18 @@ void Thief_Hurt(Object *obj) {
                       (Object *)(s32)(gPlayer->height - 50.0f), 300, 150, -1300, (void *)15, 1);
     }
     done = ModelActor_AnimOnce(obj);
-    obj->vars.raw.unk_68 = 0;
+    obj->vars.thief.downTimer = 0;
     if (done == 1) {
-        obj->vars.raw.unk_44 = obj->vars.raw.unk_48 = 0;
-        obj->vars.raw.unk_74 = (obj->vars.raw.unk_74 & 0xFFFF0000) | 3;
+        obj->vars.thief.wanderTimers = obj->vars.thief.wanderHeading = 0;
+        obj->vars.thief.state = (obj->vars.thief.state & 0xFFFF0000) | 3;
         ModelActor_RestartAnim(obj, 0x105, 0x100);
         obj->update = Thief_Update;
     }
 }
 
-/* Knocked down (unk_58: -1 backwards, -2 forwards): slides along unk_50 for unk_68 frames,
- * falls (-3), gets up (-4) or dies, then lies dazed for 70 frames (-5) unless unk_70 is set. */
+/* Knocked down (damageTaken: -1 backwards, -2 forwards): slides along throwHeading for
+ * downTimer frames, falls (-3), gets up (-4) or dies, then lies dazed for 70 frames (-5) unless
+ * skipDaze is set. */
 void Thief_KnockedDown(Object *obj) {
     s32 extra = 0;
 
@@ -352,19 +350,19 @@ void Thief_KnockedDown(Object *obj) {
     }
     Obj_SavePos(obj);
     Obj_ReleaseAttackSlot(obj);
-    if (obj->vars.raw.unk_58 == -1 || obj->vars.raw.unk_58 == -2) {
+    if (obj->vars.thief.damageTaken == -1 || obj->vars.thief.damageTaken == -2) {
         if (gPlayer->anim == 0x14F) {
             extra = 500;
         }
-        obj->vars.raw.unk_68--;
-        if (obj->vars.raw.unk_58 == -2) {
+        obj->vars.thief.downTimer--;
+        if (obj->vars.thief.damageTaken == -2) {
             ModelActor_SetAnim(obj, 0x10D, 0x100);
         } else {
             ModelActor_SetAnim(obj, 0x10A, 0x100);
         }
         ModelActor_AnimLoop(obj);
-        obj->vel[0] = MulSin(extra + 1200, obj->vars.raw.unk_50);
-        obj->vel[2] = MulCos(extra + 1200, obj->vars.raw.unk_50);
+        obj->vel[0] = MulSin(extra + 1200, obj->vars.thief.throwHeading);
+        obj->vel[2] = MulCos(extra + 1200, obj->vars.thief.throwHeading);
         Obj_ApplyVelocity(obj);
         if (Obj_InSectorKind(obj, 4)) {
             func_8000B730(obj);
@@ -373,49 +371,49 @@ void Thief_KnockedDown(Object *obj) {
         Obj_MoveAndLand(obj, 0);
         obj->worldPos[1] = obj->floorY = gFloorY;
         Actor_FloorHazard(obj);
-        if (obj->vars.raw.unk_68 <= 0) {
-            if (obj->vars.raw.unk_58 == -2 ? !Obj_CanMoveBack(obj) : Obj_CanMoveForward(obj)) {
+        if (obj->vars.thief.downTimer <= 0) {
+            if (obj->vars.thief.damageTaken == -2 ? !Obj_CanMoveBack(obj) : Obj_CanMoveForward(obj)) {
                 ModelActor_SetAnim(obj, 0x10F, 0x180);
             } else {
                 ModelActor_SetAnim(obj, 0x10E, 0x180);
             }
-            obj->vars.raw.unk_58 = -3;
+            obj->vars.thief.damageTaken = -3;
             obj->shadowSize = 0.0f;
         }
-    } else if (obj->vars.raw.unk_58 == -3) {
+    } else if (obj->vars.thief.damageTaken == -3) {
         if (ModelActor_AnimOnce(obj) == 1) {
             if (obj->health <= 0) {
                 obj->update = Thief_Defeated;
                 Thief_Defeated(obj);
                 return;
             }
-            obj->vars.raw.unk_58 = -4;
+            obj->vars.thief.damageTaken = -4;
             if (obj->anim == 0x10E) {
                 ModelActor_SetAnim(obj, 0x110, 0x100);
             } else {
                 ModelActor_SetAnim(obj, 0x111, 0x100);
             }
         }
-    } else if (obj->vars.raw.unk_58 == -4) {
+    } else if (obj->vars.thief.damageTaken == -4) {
         if (ModelActor_AnimOnce(obj) == 1) {
             obj->shadowSize = 120.0f;
-            if (obj->vars.raw.unk_70 != 0) {
-                obj->vars.raw.unk_68 = 0;
-                obj->vars.raw.unk_58 = 0;
+            if (obj->vars.thief.skipDaze != 0) {
+                obj->vars.thief.downTimer = 0;
+                obj->vars.thief.damageTaken = 0;
                 ModelActor_RestartAnim(obj, 0x105, 0x100);
                 obj->update = Thief_Update;
             } else {
-                obj->vars.raw.unk_58 = -5;
-                obj->vars.raw.unk_68 = 70;
+                obj->vars.thief.damageTaken = -5;
+                obj->vars.thief.downTimer = 70;
                 DazeFx_Spawn(obj);
             }
         }
-    } else if (obj->vars.raw.unk_58 == -5) {
-        obj->vars.raw.unk_68--;
+    } else if (obj->vars.thief.damageTaken == -5) {
+        obj->vars.thief.downTimer--;
         ModelActor_SetAnim(obj, 0x10C, 0x100);
         ModelActor_AnimLoop(obj);
-        if (obj->vars.raw.unk_68 == 0) {
-            obj->vars.raw.unk_58 = 0;
+        if (obj->vars.thief.downTimer == 0) {
+            obj->vars.thief.damageTaken = 0;
         }
     } else {
         ModelActor_RestartAnim(obj, 0x105, 0x100);
@@ -435,20 +433,20 @@ void Thief_TurnToPlayer(Object *obj) {
     s32 heading;
 
     Obj_ReleaseAttackSlot(obj);
-    toPlayer = obj->vars.raw.unk_7C & 0xFFFF;
-    turnTimer = obj->vars.raw.unk_44 & 0xFFFF;
-    state = obj->vars.raw.unk_74 & 0xFFFF;
-    stateTimer = (u32)obj->vars.raw.unk_74 >> 16;
-    hi7C = (u32)obj->vars.raw.unk_7C >> 16;
-    hi44 = (u32)obj->vars.raw.unk_44 >> 16;
+    toPlayer = obj->vars.thief.toPlayer & 0xFFFF;
+    turnTimer = obj->vars.thief.wanderTimers & 0xFFFF;
+    state = obj->vars.thief.state & 0xFFFF;
+    stateTimer = (u32)obj->vars.thief.state >> 16;
+    hi7C = (u32)obj->vars.thief.toPlayer >> 16;
+    hi44 = (u32)obj->vars.thief.wanderTimers >> 16;
     if (state == 3) {
         state = 2;
         stateTimer = 40;
         turnTimer = 0;
     } else {
         if (state != 2) {
-            obj->vars.raw.unk_74 = state = 4;
-            Thief_Wander(obj, obj->vars.raw.unk_40, obj->vars.raw.unk_6C, obj->vars.raw.unk_3C);
+            obj->vars.thief.state = state = 4;
+            Thief_Wander(obj, obj->vars.thief.wanderRadius, obj->vars.thief.homeX, obj->vars.thief.homeZ);
             return;
         }
         stateTimer--;
@@ -456,7 +454,7 @@ void Thief_TurnToPlayer(Object *obj) {
             state = 1;
         }
     }
-    obj->vars.raw.unk_74 = (stateTimer << 16) | state;
+    obj->vars.thief.state = (stateTimer << 16) | state;
     if (turnTimer != 0) {
         heading = obj->rotY & 0xFFFF;
         turnTimer--;
@@ -471,14 +469,14 @@ void Thief_TurnToPlayer(Object *obj) {
         obj->rotY = AngleApproach((toPlayer + 0x8000) & 0xFFFF, obj->rotY & 0xFFFF, 8);
         ModelActor_SetAnim(obj, 0x112, 0x100);
     }
-    obj->vars.raw.unk_7C = (hi7C << 16) | toPlayer;
-    obj->vars.raw.unk_44 = (hi44 << 16) | turnTimer;
+    obj->vars.thief.toPlayer = (hi7C << 16) | toPlayer;
+    obj->vars.thief.wanderTimers = (hi44 << 16) | turnTimer;
 }
 
 /* Main state: falls when killed (Thief_Defeated); finishes the lunge (0x108), attack (0x106,
  * swing sound) and steal (0x114) animations; a steal that reaches an unprotected player takes
  * 5 dinars and shows "5 Dinars stolen!", then the thief runs off (0x113) fading out and
- * destroys itself. Otherwise wanders beyond unk_64, approaches the player when facing them
+ * destroys itself. Otherwise wanders beyond fadeDist, approaches the player when facing them
  * (Thief_Approach) or turns to them (Thief_TurnToPlayer). */
 void Thief_Update(Object *obj) {
     s32 dist;
@@ -496,10 +494,10 @@ void Thief_Update(Object *obj) {
         return;
     }
     Obj_SavePos(obj);
-    obj->vars.raw.unk_68 = 0;
+    obj->vars.thief.downTimer = 0;
     obj->spellHit = 0;
-    if (obj->vars.raw.unk_58 <= 0 || (obj->vars.raw.unk_58 -= 2) < 0) {
-        obj->vars.raw.unk_58 = 0;
+    if (obj->vars.thief.damageTaken <= 0 || (obj->vars.thief.damageTaken -= 2) < 0) {
+        obj->vars.thief.damageTaken = 0;
     }
     if (!ModelActor_AnimLoop(obj)) {
         switch (obj->anim) {
@@ -534,14 +532,14 @@ void Thief_Update(Object *obj) {
                     ModelActor_SetAnim(obj, 0x109, 0xA0);
                     return;
                 }
-                obj->vars.raw.unk_60 = 15;
+                obj->vars.thief.cooldown.attack = 15;
                 ModelActor_SetAnim(obj, 0x105, 0x100);
                 break;
             case 0x114:
                 if (!Obj_CanHit(obj, gPlayer, 0x2000, 230)) {
                     break;
                 }
-                /* Steals unless the player is protected (unk_84 for types 1-2, else unk_70). */
+                /* Steals unless the player is protected (unk_84 for vid 1-2, else unk_70). */
                 if (gPlayer->vid == 1 || gPlayer->vid == 2) {
                     if (gPlayer->vars.raw.unk_84 == 0) {
                         goto steal;
@@ -551,7 +549,7 @@ void Thief_Update(Object *obj) {
                     Obj_ReleaseAttackSlot(obj);
                     obj->rotY &= 0x8000;
                     ModelActor_SetAnim(obj, 0x113, 0x100);
-                    obj->vars.raw.unk_60 = 0x80;
+                    obj->vars.thief.cooldown.fade = 0x80;
                     gItems[1].count -= 5;
                     gDinarEffect->vars.raw.unk_80 = 0x85;
                     gDinarEffect->vars.raw.unk_7C += 5;
@@ -571,23 +569,23 @@ void Thief_Update(Object *obj) {
         }
     }
 
-    if (obj->vars.raw.unk_60 != 0) {
-        obj->vars.raw.unk_60--;
+    if (obj->vars.thief.cooldown.attack != 0) {
+        obj->vars.thief.cooldown.attack--;
     }
-    if (gPlayer->health <= 0 && obj->vars.raw.unk_64 + 100 > Obj_Distance(obj, gPlayer, 1, 1)) {
-        dist = obj->vars.raw.unk_64 + 100;
+    if (gPlayer->health <= 0 && obj->vars.thief.fadeDist + 100 > Obj_Distance(obj, gPlayer, 1, 1)) {
+        dist = obj->vars.thief.fadeDist + 100;
     } else {
         dist = Obj_Distance(obj, gPlayer, 1, 1);
     }
-    if (Actor_OutOfRange(obj, dist, obj->vars.raw.unk_64)) {
+    if (Actor_OutOfRange(obj, dist, obj->vars.thief.fadeDist)) {
         Obj_ReleaseAttackSlot(obj);
         return;
     }
     if (obj->anim == 0x113) {
-        if (--obj->vars.raw.unk_60 < 0) {
-            obj->vars.raw.unk_60 = 0;
+        if (--obj->vars.thief.cooldown.fade < 0) {
+            obj->vars.thief.cooldown.fade = 0;
         }
-        obj->alpha = obj->vars.raw.unk_60;
+        obj->alpha = obj->vars.thief.cooldown.fade;
         obj->vel[0] = MulSin(800, obj->rotY);
         obj->vel[2] = MulCos(800, obj->rotY);
         Obj_ApplyVelocity(obj);
@@ -595,30 +593,30 @@ void Thief_Update(Object *obj) {
             func_8000B730(obj);
         }
         if (obj->alpha == 0) {
-            if (obj->vars.raw.unk_34 > 0) {
-                gSpawnGroupKills[obj->vars.raw.unk_34 - 1]++;
-                obj->vars.raw.unk_34 = 0;
+            if (obj->vars.thief.spawnGroup > 0) {
+                gSpawnGroupKills[obj->vars.thief.spawnGroup - 1]++;
+                obj->vars.thief.spawnGroup = 0;
             }
             obj->destroy(obj);
             return;
         }
     } else {
-        if (dist > obj->vars.raw.unk_64 && obj->alerted == 0) {
-            obj->vars.raw.unk_60 = 0;
-            Thief_Wander(obj, obj->vars.raw.unk_40, obj->vars.raw.unk_6C, obj->vars.raw.unk_3C);
+        if (dist > obj->vars.thief.fadeDist && obj->alerted == 0) {
+            obj->vars.thief.cooldown.attack = 0;
+            Thief_Wander(obj, obj->vars.thief.wanderRadius, obj->vars.thief.homeX, obj->vars.thief.homeZ);
             gFloorY = obj->floorY;
             Obj_MoveAndLand(obj, 1);
         } else {
             if (obj->alerted != 0 || Obj_InView(obj, gPlayer, 0x5000, 1)) {
-                if (obj->vars.raw.unk_9C == 0) {
-                    obj->vars.raw.unk_9C = 1;
+                if (obj->vars.thief.engaged == 0) {
+                    obj->vars.thief.engaged = 1;
                     Audio_PlaySfxAt(guRandom() % 4, 1, 4000.0f, obj->worldPos, 0);
                 }
-                obj->vars.raw.unk_44 = obj->vars.raw.unk_48 = 0;
-                obj->vars.raw.unk_74 = (obj->vars.raw.unk_74 & 0xFFFF0000) | 3;
+                obj->vars.thief.wanderTimers = obj->vars.thief.wanderHeading = 0;
+                obj->vars.thief.state = (obj->vars.thief.state & 0xFFFF0000) | 3;
                 Thief_Approach(obj, dist);
             } else {
-                obj->vars.raw.unk_60 = 0;
+                obj->vars.thief.cooldown.attack = 0;
                 Thief_TurnToPlayer(obj);
             }
             gFloorY = obj->floorY;
@@ -626,7 +624,7 @@ void Thief_Update(Object *obj) {
         }
         obj->worldPos[1] = obj->floorY = gFloorY;
         if (gWallObject != NULL) {
-            obj->vars.raw.unk_44 &= 0xFFFF0000;
+            obj->vars.thief.wanderTimers &= 0xFFFF0000;
         }
         Actor_FloorHazard(obj);
     }
@@ -641,8 +639,8 @@ void Thief_Update(Object *obj) {
 /* Collision with `other` (NULL: the player): during the lunge (0x108) and attack (0x106) hits
  * `other`; pushes the two apart when within range (not while knocked down); when `damage` is
  * non-zero and `other` hits it: dies (Thief_Defeated), is knocked down (Thief_KnockedDown) once the
- * damage taken reaches unk_38, or is hurt (Thief_Hurt). Returns bit 0 = took a hit, bit 1 =
- * hit `other`. */
+ * damage taken reaches knockdownDamage, or is hurt (Thief_Hurt). Returns bit 0 = took a hit,
+ * bit 1 = hit `other`. */
 #ifdef NON_MATCHING
 /* Register allocation differs (the ROM keeps canHit and pushOther on the stack), as in
  * Witch_Contact. */
@@ -662,7 +660,7 @@ s32 Thief_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
     s32 dist;
     s32 angle;
 
-    if ((obj->vars.raw.unk_4C.w & 0xFFFF) > 0 || obj->health <= 0) {
+    if ((obj->vars.thief.hold.w & 0xFFFF) > 0 || obj->health <= 0) {
         return 0;
     }
     if (other != NULL) {
@@ -675,7 +673,7 @@ s32 Thief_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
                 break;
             case 3:
             case 4:
-                if (other->vars.raw.unk_50 != 0 || gDialogActive != 0) {
+                if (other->vars.player.busy != 0 || gDialogActive != 0) {
                     shielded = TRUE;
                 }
                 break;
@@ -699,14 +697,14 @@ s32 Thief_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
                                           (void *)15, 1);
                         }
                         other->unk_28 = 0xAA;
-                        other->vars.raw.unk_30 = 40;
+                        other->vars.actor.flashStep = 40;
                         if (!Obj_TakeDamage(obj, other, 30)) {
                             result |= 2;
                         } else {
                             other->unk_28 = 0;
-                            obj->vars.raw.unk_74 = 0;
-                            obj->vars.raw.unk_44 = 0;
-                            obj->vars.raw.unk_48 = 0;
+                            obj->vars.thief.state = 0;
+                            obj->vars.thief.wanderTimers = 0;
+                            obj->vars.thief.wanderHeading = 0;
                         }
                     }
                     break;
@@ -721,14 +719,14 @@ s32 Thief_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
                                           (void *)15, 1);
                         }
                         other->unk_28 = 0xAA;
-                        other->vars.raw.unk_30 = 40;
+                        other->vars.actor.flashStep = 40;
                         if (!Obj_TakeDamage(obj, other, 20)) {
                             result |= 2;
                         } else {
                             other->unk_28 = 0;
-                            obj->vars.raw.unk_74 = 0;
-                            obj->vars.raw.unk_44 = 0;
-                            obj->vars.raw.unk_48 = 0;
+                            obj->vars.thief.state = 0;
+                            obj->vars.thief.wanderTimers = 0;
+                            obj->vars.thief.wanderHeading = 0;
                         }
                     }
                     break;
@@ -786,14 +784,14 @@ s32 Thief_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
         target = gPlayer;
     }
 
-    if (obj->update == Thief_KnockedDown && obj->vars.raw.unk_58 != -5) {
+    if (obj->update == Thief_KnockedDown && obj->vars.thief.damageTaken != -5) {
         canHit = FALSE;
     }
     if (damage != 0 && canHit && Obj_InHitArc(other, obj, arg8, 0x8000)) {
         obj->unk_28 = 0xC4;
-        obj->vars.raw.unk_30 = arg5;
-        obj->vars.raw.unk_44 = obj->vars.raw.unk_48 = 0;
-        obj->vars.raw.unk_74 = (obj->vars.raw.unk_74 & 0xFFFF0000) | 3;
+        obj->vars.thief.flashStep = arg5;
+        obj->vars.thief.wanderTimers = obj->vars.thief.wanderHeading = 0;
+        obj->vars.thief.state = (obj->vars.thief.state & 0xFFFF0000) | 3;
         if (!blocked) {
             if (Obj_TakeDamage(other, obj, damage)) {
                 Obj_ReleaseAttackSlot(obj);
@@ -813,22 +811,22 @@ s32 Thief_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
         } else {
             Obj_TakeDamage(other, obj, damage);
         }
-        if (obj->vars.raw.unk_58 >= obj->vars.raw.unk_38 || blocked) {
+        if (obj->vars.thief.damageTaken >= obj->vars.thief.knockdownDamage || blocked) {
             angle = WrapAngleS16(target->rotY - obj->rotY);
             angle = ABS(angle);
             angle = 0x4000 - angle;
-            obj->vars.raw.unk_68 = ABS(angle) >> 11;
+            obj->vars.thief.downTimer = ABS(angle) >> 11;
             if (Obj_InView(obj, target, 0x8000, 0)) {
-                obj->vars.raw.unk_58 = -2;
-                obj->vars.raw.unk_50 = (obj->rotY + 0x8000) & 0xFFFF;
+                obj->vars.thief.damageTaken = -2;
+                obj->vars.thief.throwHeading = (obj->rotY + 0x8000) & 0xFFFF;
             } else {
-                obj->vars.raw.unk_58 = -1;
-                obj->vars.raw.unk_50 = obj->rotY;
+                obj->vars.thief.damageTaken = -1;
+                obj->vars.thief.throwHeading = obj->rotY;
             }
-            obj->vars.raw.unk_70 = 0;
+            obj->vars.thief.skipDaze = 0;
             Thief_KnockedDown(obj);
-        } else if (obj->vars.raw.unk_58 == -5 || obj->vars.raw.unk_58 >= 0) {
-            obj->vars.raw.unk_58 += damage;
+        } else if (obj->vars.thief.damageTaken == -5 || obj->vars.thief.damageTaken >= 0) {
+            obj->vars.thief.damageTaken += damage;
             Thief_Hurt(obj);
         }
         result |= 1;

@@ -134,3 +134,26 @@ time; `unk_170` state.
   in `$a0`/`$a1`/`$a2` means the limits were variables (MIPS `sgt` only takes a register). With
   variables our build merges the two 200 limits into one register and keeps `bltzl` for abs;
   argument registers also differ. Left NON_MATCHING.
+
+## Object vars view
+
+`vars.minotaur` (MinotaurVars, `include/types/vars_enemy.h`): Object offset, field, evidence.
+
+| off | field | evidence |
+|---|---|---|
+| 0x2C | weight | create |
+| 0x30 | flashStep | Minotaur_Collide `= arg5` |
+| 0x34 | spawnGroup | create |
+| 0x40 | wanderRadius | radius argument of Minotaur_Wander |
+| 0x44 | wanderTimers | packed: walk timer << 16 \| turn timer (p6 lands here) |
+| 0x48 | wanderHeading | low half: heading / direction from the player; high half kept; zeroed on a deadly floor |
+| 0x4C | hold | create 0; Minotaur_Collide test |
+| 0x58 | damageTaken | Minotaur_Update |
+| 0x68 | downTimer | Minotaur_KnockedDown `unk_68-- <= 0` |
+| 0x6C | homeX | create |
+| 0x70 | homeZ | create |
+| 0x74 | state | packed: state timer << 16 \| state |
+| 0x7C | trail | create `unk_7C = (s32)trail` |
+| 0x84 | dropItem | create; Obj_DropItem |
+| 0x90 | actionTimer | Minotaur_TryBlock / Minotaur_Update |
+| 0x9C | battleSong | Minotaur_Update/Minotaur_Defeated |

@@ -89,3 +89,30 @@ strings, float constants, jump tables `jtbl_80003140` (main state) and `jtbl_800
 
 `D_800BCA38+0x34` is `D_800BCA38[13]` (model slot 13) and `gDialogCamTargets+0x20` is `gDialogCamTargets[8]`; the C writes
 them as array elements. `CyclopsShockwave_Create` (effects) is the Cyclops's shock wave when it gets up.
+
+## Object vars view
+
+`vars.cyclops` (CyclopsVars, `include/types/vars_enemy.h`): Object offset, field, evidence.
+
+| off | field | evidence |
+|---|---|---|
+| 0x2C | weight | create |
+| 0x30 | flashStep | Cyclops_Collide `= arg5`; Cyclops_TryBlock |
+| 0x34 | spawnGroup | create |
+| 0x38 | knockdownDamage | Cyclops_Collide |
+| 0x40 | wanderRadius | radius argument of Cyclops_Wander |
+| 0x44 | wanderTimers | packed: walk timer << 16 \| turn timer (p6 lands here via Actor_SetParams) |
+| 0x48 | wanderHeading | low half: heading / direction from the player; high half kept, unused |
+| 0x4C | hold | create 0 |
+| 0x50 | throwHeading | Cyclops_KnockedDown |
+| 0x54 | range | `unk_54 >= Obj_Distance(gPlayer, obj, 0, 1)` |
+| 0x58 | damageTaken | Cyclops_KnockedDown |
+| 0x5C | wakeState | Cyclops_Update |
+| 0x60 | homeX | create `= x` |
+| 0x68 | downTimer | Cyclops_KnockedDown |
+| 0x6C | dialogTrigger | create `= Trigger_Add(..)`; `gTriggers[unk_6C].activated = 1` |
+| 0x70 | homeZ | create `= z` |
+| 0x74 | state | packed: state timer << 16 \| state |
+| 0x78 | attackDelay | Cyclops_Fight |
+| 0x84 | dropItem | create |
+| 0x88 | battleSong | Cyclops_Update/Cyclops_Defeated |

@@ -63,6 +63,18 @@ typedef union ObjectVars {
     /* players (types/vars_player.h) */
     PlayerVars player;
     /* enemies (types/vars_enemy.h) */
+    WarriorVars warrior;
+    ThiefVars thief;
+    SatyrVars satyr;
+    ArrowVars arrow;
+    CyclopsVars cyclops;
+    MinotaurVars minotaur;
+    QuadrupedVars quadruped;
+    WitchVars witch;
+    HarpyVars harpy;
+    BraxisVars braxis;
+    MnemVars mnem;
+    MnemRockVars mnemRock;
     /* world, scripts and UI (types/vars_world.h) */
 } ObjectVars;
 SIZE_ASSERT(ObjectVars, 0x74);

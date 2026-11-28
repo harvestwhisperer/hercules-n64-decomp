@@ -107,3 +107,20 @@ or (1-5) `gDialogActive != 0` suppresses only the hit sound and effect, not the 
 - `if (x) var = 0;` on a flag compiles to `slt/negu/and` (the ROM's `push`/`canHit` updates).
 - `Witch_Contact`: tried range locals initialised at declaration, every order of the four
   assignments, and `s16`/`u16`/`s8`/`u8`/`u32`/`f64` types; none keeps four registers.
+
+## Object vars view
+
+`vars.witch` (WitchVars, `include/types/vars_enemy.h`): Object offset, field, evidence.
+
+| off | field | evidence |
+|---|---|---|
+| 0x30 | flashStep | Witch_Contact `= arg5` |
+| 0x34 | spawnGroup | Witch_Defeated |
+| 0x58 | damageTaken | Witch_Update decay; Witch_Contact |
+| 0x60 | attackDelay | Witch_Update |
+| 0x68 | restY | create `= y`; Witch_Rise/Witch_Sink |
+| 0x6C | homeX | create |
+| 0x70 | homeZ | create |
+| 0x74 | retreatFrames | Witch_Contact RandRange(30, 90); Witch_Hurt |
+| 0x7C | hurtState | Witch_Hurt |
+| 0x90 | attackSlots | create 0 |

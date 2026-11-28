@@ -105,3 +105,23 @@ none is proposed with confidence. If a name is wanted, `src/game/wolf` is the mo
 No resource text in us or p1999 names the creature (searched all dialog and string resources for
 animal names). Function names are offered only as an optional `Quadruped_*` set (rig evidence).
 The kill counter is `gSpawnGroupKills[unk_34 - 1]` (see `research/decomp/thief.md`).
+
+## Object vars view
+
+`vars.quadruped` (QuadrupedVars, `include/types/vars_enemy.h`): Object offset, field, evidence.
+
+| off | field | evidence |
+|---|---|---|
+| 0x2C | weight | create |
+| 0x30 | flashStep | Quadruped_Contact `= arg5` |
+| 0x34 | spawnGroup | Quadruped_Defeated |
+| 0x40 | wanderRadius | radius argument of Quadruped_Wander |
+| 0x44 | wanderTimers | packed: walk timer << 16 \| turn timer (p6 lands here) |
+| 0x48 | wanderHeading | low half: wander heading / direction to the player; high half kept |
+| 0x4C | hold | create 0; Quadruped_Contact test |
+| 0x58 | extraKnockbacks | Quadruped_Hurt/Quadruped_Defeated decrement |
+| 0x6C | homeX | create |
+| 0x70 | homeZ | create |
+| 0x74 | state | packed: state timer << 16 \| state |
+| 0x84 | dropItem | create; Obj_DropItem |
+| 0x90 | attackSlots | create 0 |

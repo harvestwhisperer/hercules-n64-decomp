@@ -79,8 +79,8 @@ first word used: Ares wave state 0-6); `.bss` `sAresCopy1`, `sAresCopy2` (Ares c
 | `func_8004FCC8` | block check (1 in 3 for 0x14/Ares, else 1 in 4; spark `Spark_Create` + clang 0x86/0x87) | `func_8004E72C` | NON_MATCHING: obj/result `$s0`/`$s1` swap | `Warrior_TryBlock` (tentative) |
 | `func_8004FE40` | choose an attack when close; returns 1 when it starts circling | `func_8004C5A8` | NON_MATCHING: block layout / tail merging | `Warrior_ChooseAttack` (tentative) |
 | `func_80050528` | forward movement during the attack animations | `func_8004DA10` | matching | — |
-| `func_8005075C` | grabbed by the player: held state `func_80050934` | tu_6BA50 `Hercules_Spells` (x2) | NON_MATCHING: one register move in the angle code | `Warrior_Grabbed` (tentative) |
-| `func_80050934` | held; on release takes damage `unk_7C` (dies or knocked down) | `func_8005075C`, `unk_170` | matching | — |
+| `func_8005075C` | hit by a spell (its `Actor_SpellHit`): stun flag `mode.stun.spellStun` = arg2 (`D_800B6AEC`), `flashStep` = arg3, damage in `mode.stun.damage`; state `func_80050934` | tu_6BA50 `Hercules_Spells` (x2, case 0x18) | NON_MATCHING: one register move in the angle code | `Warrior_SpellHit` (tentative; earlier proposal `Warrior_Grabbed` was wrong) |
+| `func_80050934` | spell-stunned (its `Actor_SpellHitUpdate`); once `mode.stun.spellStun` is cleared takes `mode.stun.damage` (dies or knocked down) | `func_8005075C`, `unk_170` | matching | `Warrior_SpellHitUpdate` (tentative) |
 | `func_80050A0C` | footsteps (like `Minotaur_Footsteps`, 4000 range) | `func_8004DA10`, `func_8004F9DC` | matching | `Warrior_Footsteps` (tentative) |
 | `Ares_SummonWaves` | Ares summons four waves, then splits | `func_8004D178`, `func_8004D368`, `func_8004DA10`, `unk_170`; tu_304C0 `Obj_Release`, `Carried_Update` | matching | `Ares_SummonWaves` (tentative) |
 | `Ares_Split` | Ares splits into three (copies walk off sideways 40 frames) | `Ares_SummonWaves`, `unk_170` | NON_MATCHING: constant registers / copy store order | `Ares_Split` (tentative) |
@@ -163,3 +163,38 @@ Texture prefixes of the type-0x18 models: 0x42F `bar*` (barbarian), 0x430/0x432/
 soldiers", "Ares' skeletal minions" (p1999). No single family name; the prefix stays open.
 `gDialogCamTargets+0x30` is `gDialogCamTargets[12]` (written as such); `gDialogVars+0x70` must stay an array or struct
 (its address is kept in a register).
+
+## Object vars view
+
+`vars.warrior` (WarriorVars, `include/types/vars_enemy.h`): Object offset, field, evidence.
+
+| off | field | evidence |
+|---|---|---|
+| 0x2C | weight | create =200; Actor_SetParams p0; Ares_Split copies it to the copies |
+| 0x30 | flashStep | collide `unk_30 = arg5`; func_8005075C `= arg3`; func_80050934/func_8004FCC8 test != -1 |
+| 0x34 | spawnGroup | func_8004BC6C kill count; func_8004DA10 `vid == 0x16 && unk_34 < 0` |
+| 0x38 | knockdownDamage | collide `unk_58 >= unk_38 \|\| knockDown`; Ares_Split copies |
+| 0x3C | homeZ | create `unk_3C = z`; homeZ argument of func_8004BFD8 / Actor_Wander |
+| 0x40 | wanderRadius | radius argument of func_8004BFD8; Ares_Split copies |
+| 0x44 | speed | `speed = unk_44 / 130.0f`; Ares_Split copies |
+| 0x48 | variant | Actor_SetParams copies p7 only for actor types 0x13 0x1C-0x1E 0x2A-0x2D 0x33 0x34 (all func_8004B80C models); func_8004F9DC |
+| 0x4C | hold | create 0; func_8004E72C first test |
+| 0x50 | throwHeading | collide/func_8005075C write; func_8004D368 `MulSin(slide, unk_50)` |
+| 0x54 | range | `gTriggers[unk_8C].range = unk_54`; `unk_54 >= dist`; Ares_Split copies |
+| 0x58 | damageTaken | func_8004DA10 decay; func_8004D368 phase switch |
+| 0x5C | weapon | create `unk_5C = (s32)weapon` |
+| 0x60 | attackCooldown | RandRange(8,20) after attacks; decremented in func_8004DA10 |
+| 0x64 | fadeDist | create switch on model |
+| 0x68 | downTimer | func_8004D368 countdown |
+| 0x6C | homeX | create `unk_6C = x` |
+| 0x70 | flag.skipDaze / flag.playerNear | collide `= knockDown`; func_80050934 `= 1`; func_8004F9DC `dist < 400` |
+| 0x74 | state | `(u32)unk_74 >> 16`, `unk_74 & 0xFFFF` |
+| 0x78 | mode.wander.timers / mode.stun.spellStun | Actor_Wander; func_8005075C `unk_78 = arg2`; func_80050934 `unk_78 == 0` |
+| 0x7C | mode.wander.heading / mode.stun.damage | `unk_7C & 0xFFFF`; func_8005075C `unk_7C = damage`; func_80050934 Obj_TakeDamage(.., unk_7C) |
+| 0x80 | sector | `ObjectisInSector(obj, unk_80)`; `unk_80 == -1` |
+| 0x84 | dropItem | create -1; Ares_Split copies get -1 |
+| 0x88 | animBase | `ModelActor_SetAnim(obj, obj->unk_88 + 0xBF, ..)` |
+| 0x8C | dialogTrigger | func_8004F9DC `unk_8C = Trigger_Add(..)`; gTriggers[unk_8C].done |
+| 0x90 | attackSlots | create 0 |
+| 0x98 | fight.move / fight.split | `unk_98 & 0xFFFF`, `>> 16`; Ares_Split `unk_98 = 40; unk_98--` |
+| 0x9C | phase.engaged / phase.ares | func_8004DA10 `unk_9C = 1`; Ares_SummonWaves/Ares_Split |

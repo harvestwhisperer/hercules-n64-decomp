@@ -12,9 +12,7 @@
 #include "src/game/gfx/effects.h"
 #include "src/game/actors/harpy.h"
 
-/* Braxis (model 9, object type 0x13). unk_74 is the state: 1 face the player and attack,
- * 2 close by, 3/4 turn left/right; unk_68 is the attack object from ParticleGen_Create, unk_90 a
- * child object from func_80081F48 shown while attacking. */
+/* Braxis (model 9, object type 0x13). Fields in vars.braxis (BraxisVars). */
 
 /* Creates Braxis at (x, y, z). */
 #ifdef NON_MATCHING
@@ -27,13 +25,13 @@ Object *Braxis_Create(s32 x, s32 y, s32 z) {
     obj->worldPos[1] = y;
     obj->worldPos[2] = z;
     obj->priority = 8;
-    obj->vars.raw.unk_74 = 3;
+    obj->vars.braxis.state = 3;
     obj->update = Braxis_Update;
     obj->alpha = 0xFF;
-    obj->vars.raw.unk_6C = x;
-    obj->vars.raw.unk_70 = z;
+    obj->vars.braxis.homeX = x;
+    obj->vars.braxis.homeZ = z;
     obj->floorY = y;
-    obj->vars.raw.unk_68 = 0;
+    obj->vars.braxis.attack = NULL;
     obj->unk_28 = 0;
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
     obj->health = obj->maxHealth = 10000;
@@ -50,7 +48,7 @@ Object *Braxis_Create(s32 x, s32 y, s32 z) {
     child->vars.raw.unk_5C = (s32)obj;
     child->attachMtx = &gBraxisJawMtxLocal;
     child->alpha = 0;
-    obj->vars.raw.unk_90 = (s32)child;
+    obj->vars.braxis.jawGlow = child;
     return obj;
 }
 #else
@@ -64,15 +62,15 @@ void Braxis_Defeated(Object *obj) {
     s32 done;
 
     obj->unk_28 = 0;
-    if (obj->vars.raw.unk_68 != 0) {
-        ((Object *)obj->vars.raw.unk_68)->vars.raw.unk_68 = 3;
-        obj->vars.raw.unk_68 = 0;
+    if (obj->vars.braxis.attack != NULL) {
+        obj->vars.braxis.attack->vars.raw.unk_68 = 3;
+        obj->vars.braxis.attack = NULL;
     }
     if (obj->update != Braxis_Defeated) {
         obj->update = Braxis_Defeated;
         ModelActor_SetAnim(obj, 0x3C, 0x100);
         Audio_PlaySfxAt(0x3E, 2, 16000.0f, obj->worldPos, 0);
-        child = (Object *)obj->vars.raw.unk_90;
+        child = obj->vars.braxis.jawGlow;
         if (child != NULL) {
             child->alpha = 0;
             child->destroy(child);
@@ -109,7 +107,7 @@ void Braxis_Defeated(Object *obj) {
  * Braxis_Update; goes to Braxis_Defeated when out of health. */
 void Braxis_Hurt(Object *obj) {
     if (obj->update != Braxis_Hurt) {
-        if (obj->vars.raw.unk_68 != 0) {
+        if (obj->vars.braxis.attack != NULL) {
             return;
         }
         if (obj->health <= 0) {
@@ -119,8 +117,8 @@ void Braxis_Hurt(Object *obj) {
         obj->update = Braxis_Hurt;
         ModelActor_SetAnim(obj, 0x3B, 0x100);
         Audio_PlaySfxAt(guRandom() % 3 + 0x43, 2, 16000.0f, obj->worldPos, 0);
-        if (obj->vars.raw.unk_90 != 0) {
-            ((Object *)obj->vars.raw.unk_90)->alpha = 0;
+        if (obj->vars.braxis.jawGlow != NULL) {
+            obj->vars.braxis.jawGlow->alpha = 0;
         }
     }
     obj->vel[0] = MulSin(0x60E, obj->rotY);
@@ -148,20 +146,20 @@ void Braxis_Update(Object *obj) {
     obj->vel[2] = MulCos(0xC1C, obj->rotY);
     Obj_ApplyVelocity(obj);
 
-    switch (obj->vars.raw.unk_74) {
+    switch (obj->vars.braxis.state) {
         case 1:
             Obj_TurnToward(obj, gPlayer, 4);
             if (dist < 1000) {
-                obj->vars.raw.unk_74 = 2;
+                obj->vars.braxis.state = 2;
                 ModelActor_SetAnim(obj, 0x36, 0x100);
                 Audio_PlaySfxAt(guRandom() % 2 + 0x41, 2, 8000.0f, obj->worldPos, 0);
             } else if (dist < 10000) {
                 ModelActor_SetAnim(obj, 0x39, 0x100);
-                if (obj->vars.raw.unk_68 == 0 && obj->animTime > 6.0f) {
+                if (obj->vars.braxis.attack == NULL && obj->animTime > 6.0f) {
                     Audio_PlaySfxAt(0x3C, 2, 16000.0f, obj->worldPos, 0);
-                    obj->vars.raw.unk_68 = (s32)ParticleGen_Create(7, 0, 0, 250, 6, 0, gBoss, gPlayer, 3600, 36,
+                    obj->vars.braxis.attack = ParticleGen_Create(7, 0, 0, 250, 6, 0, gBoss, gPlayer, 3600, 36,
                                                      gPlayer->height - 100.0f, &gBraxisJawMtxLocal, 48);
-                    ((Object *)obj->vars.raw.unk_90)->alpha = 0xFF;
+                    obj->vars.braxis.jawGlow->alpha = 0xFF;
                 }
             } else {
                 ModelActor_SetAnim(obj, 0x3A, 0x100);
@@ -170,22 +168,22 @@ void Braxis_Update(Object *obj) {
 
         case 2:
             ModelActor_SetAnim(obj, 0x36, 0x100);
-            if (obj->vars.raw.unk_68 != 0) {
-                ((Object *)obj->vars.raw.unk_90)->alpha = 0;
-                ((Object *)obj->vars.raw.unk_68)->vars.raw.unk_68 = 3;
-                obj->vars.raw.unk_68 = 0;
+            if (obj->vars.braxis.attack != NULL) {
+                obj->vars.braxis.jawGlow->alpha = 0;
+                obj->vars.braxis.attack->vars.raw.unk_68 = 3;
+                obj->vars.braxis.attack = NULL;
             }
             Obj_PlayAnimCycleSfx(obj);
             if (dist > 16000) {
                 if (guRandom() % 2) {
-                    obj->vars.raw.unk_74 = 3;
-                    obj->vars.raw.unk_78 = (obj->rotY - 0x4000) & 0xFFFF;
-                    obj->vars.raw.unk_7C = RandRange(120, 240);
+                    obj->vars.braxis.state = 3;
+                    obj->vars.braxis.turnTarget = (obj->rotY - 0x4000) & 0xFFFF;
+                    obj->vars.braxis.turnFrames = RandRange(120, 240);
                     ModelActor_SetAnim(obj, 0x37, 0x100);
                 } else {
-                    obj->vars.raw.unk_74 = 4;
-                    obj->vars.raw.unk_78 = (obj->rotY + 0x4000) & 0xFFFF;
-                    obj->vars.raw.unk_7C = RandRange(120, 240);
+                    obj->vars.braxis.state = 4;
+                    obj->vars.braxis.turnTarget = (obj->rotY + 0x4000) & 0xFFFF;
+                    obj->vars.braxis.turnFrames = RandRange(120, 240);
                     ModelActor_SetAnim(obj, 0x38, 0x100);
                 }
             }
@@ -193,39 +191,39 @@ void Braxis_Update(Object *obj) {
 
         case 3:
             ModelActor_SetAnim(obj, 0x37, 0x100);
-            if (obj->vars.raw.unk_68 != 0) {
-                ((Object *)obj->vars.raw.unk_90)->alpha = 0;
-                ((Object *)obj->vars.raw.unk_68)->vars.raw.unk_68 = 3;
-                obj->vars.raw.unk_68 = 0;
+            if (obj->vars.braxis.attack != NULL) {
+                obj->vars.braxis.jawGlow->alpha = 0;
+                obj->vars.braxis.attack->vars.raw.unk_68 = 3;
+                obj->vars.braxis.attack = NULL;
             }
-            /* Turns towards unk_7C (the remaining turn time) rather than unk_78. */
-            if (obj->vars.raw.unk_7C != 0) {
-                obj->rotY = AngleApproach(obj->vars.raw.unk_7C, obj->rotY, 16);
-                obj->vars.raw.unk_7C--;
+            /* Turns towards turnFrames (the remaining turn time) rather than turnTarget. */
+            if (obj->vars.braxis.turnFrames != 0) {
+                obj->rotY = AngleApproach(obj->vars.braxis.turnFrames, obj->rotY, 16);
+                obj->vars.braxis.turnFrames--;
             } else {
                 obj->rotY = (obj->rotY - 0x180) & 0xFFFF;
             }
             if (Obj_InView(obj, gPlayer, 0x2000, 0)) {
-                obj->vars.raw.unk_74 = 1;
+                obj->vars.braxis.state = 1;
                 ModelActor_SetAnim(obj, 0x3A, 0x100);
             }
             break;
 
         case 4:
             ModelActor_SetAnim(obj, 0x38, 0x100);
-            if (obj->vars.raw.unk_68 != 0) {
-                ((Object *)obj->vars.raw.unk_90)->alpha = 0;
-                ((Object *)obj->vars.raw.unk_68)->vars.raw.unk_68 = 3;
-                obj->vars.raw.unk_68 = 0;
+            if (obj->vars.braxis.attack != NULL) {
+                obj->vars.braxis.jawGlow->alpha = 0;
+                obj->vars.braxis.attack->vars.raw.unk_68 = 3;
+                obj->vars.braxis.attack = NULL;
             }
-            if (obj->vars.raw.unk_7C != 0) {
-                obj->rotY = AngleApproach(obj->vars.raw.unk_7C, obj->rotY, 16);
-                obj->vars.raw.unk_7C--;
+            if (obj->vars.braxis.turnFrames != 0) {
+                obj->rotY = AngleApproach(obj->vars.braxis.turnFrames, obj->rotY, 16);
+                obj->vars.braxis.turnFrames--;
             } else {
                 obj->rotY = (obj->rotY + 0x180) & 0xFFFF;
             }
             if (Obj_InView(obj, gPlayer, 0x2000, 0)) {
-                obj->vars.raw.unk_74 = 1;
+                obj->vars.braxis.state = 1;
                 ModelActor_SetAnim(obj, 0x3A, 0x100);
             }
             break;

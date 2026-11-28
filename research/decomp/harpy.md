@@ -82,3 +82,23 @@ the swoop starts); while `gDialogActive` is set it only hovers.
   the 0x36 case gives the ROM's scheduling.
 - Cross-jumped tails (wander in two branches of state 0, the give-up path shared by states 2
   and 3) are written out twice and merge as in the ROM.
+
+## Object vars view
+
+`vars.harpy` (HarpyVars, `include/types/vars_enemy.h`): Object offset, field, evidence.
+
+| off | field | evidence |
+|---|---|---|
+| 0x30 | flashStep | Harpy_Contact `= arg5` |
+| 0x34 | spawnGroup | Harpy_Defeated |
+| 0x68 | homeX | create `= x` |
+| 0x6C | homeY | create `= y` |
+| 0x70 | homeZ | create `= z` |
+| 0x74 | state | Harpy_Update switch |
+| 0x78 | wanderX | Harpy_PickWanderPoint; Obj_MoveTowards(obj, unk_78, unk_7C, unk_80, ..) |
+| 0x7C | wanderY | as above |
+| 0x80 | wanderZ | as above |
+| 0x84 | dropItem | create; Obj_DropItem |
+| 0x88 | swoopFrames | Harpy_Update |
+| 0x8C | deathState | Harpy_Defeated |
+| 0x90 | attackSlots | Harpy_Update |
