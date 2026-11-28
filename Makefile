@@ -28,6 +28,9 @@ VERSION_DEFINE_pal   := VERSION_PAL
 ifeq ($(BASEROM),)
 $(error Unknown VERSION '$(VERSION)'; expected one of: $(VERSIONS))
 endif
+ifeq ($(wildcard lib/libmus/src/player.c),)
+$(error Missing lib/libmus/src; run tools/setup/setup_libmus.py)
+endif
 
 BASENAME  := hercules.$(VERSION)
 BUILD_DIR := build/$(VERSION)
@@ -67,6 +70,9 @@ CFLAGS  := -quiet -G0 -O2
 $(BUILD_DIR)/src/%.o: CFLAGS += -fno-builtin
 # zlib is its own 1.0.8 source; lib/zlib/include has the few libc headers it includes
 $(BUILD_DIR)/lib/zlib/src/%.o: CPPFLAGS += -Ilib/zlib/include
+# libmus is its own 3.14 source (lib/libmus/README.md): <libaudio.h> from PR/, and the libultra 2.0I
+# name init_lpfilter (its makefile's USE_OLD_LIBRARY)
+$(BUILD_DIR)/lib/libmus/src/%.o: CPPFLAGS += -Iultralib/include/PR -D_OLD_AUDIO_LIBRARY
 C_ASFLAGS := -EB -march=vr4300 -mtune=vr4300 -G0 -I. -Iinclude
 
 # ---------------------------------------------------------------- sources

@@ -1,6 +1,5 @@
 #include "common.h"
 #include "PR/ucode.h"
-#include "lib/libmus/src/player.h"
 #include "src/game/core/audio.h"
 #include "types/audio.h"
 #include "src/game/core/sched.h"

@@ -13,7 +13,7 @@ identification; then readable C; then byte-matching C. Roadmap and status: `docs
 | `config/<ver>/symbol_addrs.txt` | generated from the atlas | **no** (`atlas.py gen`) |
 | `config/n64_fixed_syms.ld` | hardware regs / libultra fixed addresses | rarely |
 | `src/` | game code: one `.c` (or hand-written `.s`) per TU, shared by all versions, and its `<tu>.h` (prototypes, exported globals); `src/game/<group>/` folders (`core`, `math`, `gfx`, `world`, `ui`, `player`, `actors`) are our grouping: the ROM's `__FILE__` strings (`D:/Dev/Hercules/MEMORY.c`, ...) show a flat original | yes |
-| `lib/<lib>/src/` | library code (libmus, zlib, gcc, libsn) and headers, same rules; `lib/zlib` is the vendored, patched source | yes |
+| `lib/<lib>/src/` | library code (libmus, zlib, gcc, libsn) and headers, same rules; `lib/zlib` and `lib/libmus` are the patched original sources (they keep their own headers; libmus is gitignored, `tools/setup/setup_libmus.py` installs it) | yes |
 | `boot/entry.s` | SN startup stub (toolchain boilerplate, hand-written source) | rarely |
 | `include/` | `types/*.h` (all struct/union/enum/typedef bodies), `macros.h`; build headers `include_asm.h` (versioned `INCLUDE_ASM`), `common.h`, `macro.inc` | types: yes; build headers: rarely |
 | `ultralib/` | git submodule (decompals/ultralib): libultra SDK headers for C (`ultra64.h`, `BUILD_VERSION=VERSION_I`) and the source of the libgultra 2.0I archive the build links for libultra | no |
@@ -29,6 +29,7 @@ git submodule update --init                     # ultralib (SDK headers, libultr
 pip install --user -r tools/requirements.txt   # splat 0.50.1 etc. (Debian: add --break-system-packages)
 tools/setup/setup_sn.sh                         # SN toolchains into tools/sn/ (gitignored)
 tools/setup/setup_ultralib.sh                   # libgultra 2.0I in ultralib/build/ (downloads its GCC)
+tools/setup/setup_libmus.py                     # libmus source (proprietary, gitignored)
 make split VERSION=us && make VERSION=us        # also p1999, p2000, pal
 make all-versions                               # split + build + verify all four
 make progress VERSION=us                        # matched-code report; tools/progress.py = all four

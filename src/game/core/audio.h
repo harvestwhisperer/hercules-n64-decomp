@@ -2,7 +2,7 @@
 #define SRC_GAME_CORE_AUDIO_H
 
 #include "ultra64.h"
-#include "types/libmus.h"
+#include "lib/libmus/src/libmus.h"
 #include "types/object.h"
 
 /* Audio thread over libmus: other threads post commands (Audio_SendCmd), the thread runs them. */

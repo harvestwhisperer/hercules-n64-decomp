@@ -89,7 +89,8 @@ Tools: `tools/tu_scan.py` (per-gap evidence, `research/tu/<block>_text.tsv`),
   defines it
 - [x] zlib as real C: `lib/zlib/src` is the patched 1.0.8 source; its `.rodata`/`.data`/`.bss`
   come from the objects (first real C in the build)
-- [ ] libmus as real C (source not vendored yet)
+- [x] libmus as real C: `lib/libmus/src` is the 3.14 source with the three dated changes reverted;
+  its `.rodata`/`.data`/`.bss` come from the objects, all four versions match
 - [x] game `.bss` owners (`tools/tu_owner.py`): every label owned, 37 game/libsn pieces; scope
   `global` where certain (used by two TUs, or by a TU other than its owner): 657 game labels; the
   other 426 stay blank (static, or a common only its owner uses)
@@ -98,7 +99,7 @@ Tools: `tools/tu_scan.py` (per-gap evidence, `research/tu/<block>_text.tsv`),
   (`docs/compiler.md`). `.data` owners fixed from the archive (`player_fx` from `0x800BA170`,
   `aud_sched` has its own piece)
 - [x] libmus source reproduced: 3.14 minus three dated changes compiles to all seven objects
-  (`research/libmus/`); the C can replace the stubs once `.bss` is cut per TU
+  (`tools/setup/setup_libmus.py`)
 - [x] zlib confirmed: 1.0.8 plus ten yield-hook calls compiles to all nine objects
   (`tools/src_check.py zlib`). Its pieces also fixed three `.rodata`/`.data` owners
   (`inflate_copyright`, the `z_errmsg` strings, `inflate_mask`) and gave libgcc's `__clz_tab`
@@ -158,7 +159,7 @@ from the `ultralib` submodule (its headers; libultra itself is linked from its a
   - `src/game/core/heap` 10/12: first-fit heap over `main_BSS_END..0x803FFFF0` with tagged blocks
   - `src/game/world/object` 13/15: the object pool, 300 `Object`s of 0x198 bytes (`types/object.h`)
   - `src/game/core/audio` 24/25: audio command thread, songs, effect banks and sound emitters over libmus
-    (`types/libmus.h`, `lib/libmus/src/player.h`)
+    (`lib/libmus/src/libmus.h`)
 - [ ] open from that pass: what lives in the heap's permanently reserved `0x801B5000..0x80296000`;
   the audio thread's stack inside `gAudioThread` (thread 0x1B0 + stack 0x800) has no label
 - [x] second pass, six workers, 15 TUs, 110 functions: 103 match in every version, 7 are C under

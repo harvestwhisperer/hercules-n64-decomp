@@ -163,8 +163,9 @@ tools/compare_func.py -t sn272 research/compiler/probe_nonleaf.c Game_Init Model
   order as the 3.14 source); `player_fx`'s parameter tables are byte-identical to 3.14.
   **Hercules compiled libmus from source with the game's own compiler and flags** (SN cc1n64
   2.7.2, `-O2 -G0`): the 3.14 source, minus three changes dated in its comments, reproduces all
-  seven objects' `.text` word for word (`research/libmus/hercules-vs-3.14.patch`;
-  `tools/src_check.py libmus`).
+  seven objects' `.text` word for word (`tools/setup/setup_libmus.py` reverts them;
+  `tools/src_check.py libmus`). `lib/libmus/src` is that source (patched; `lib/libmus/README.md`),
+  built as real C with `-D_OLD_AUDIO_LIBRARY` (libultra 2.0I's `init_lpfilter`).
   So Hercules' libmus predates 98.12.15 (rest velocities in `__MusIntGetNewNote`), 99.01.12
   ("v3.13", `keep_count` in `__MusIntDmaSample`) and 99.01.29 (`env_count` check in
   `__MusIntProcessEnvelope`). The 3.14 archive differs more because it was built with `-O3`

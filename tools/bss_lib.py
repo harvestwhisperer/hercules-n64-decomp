@@ -9,7 +9,7 @@
             tools/setup/setup_ultralib.sh): statics at their offsets; commons (COM symbols) are
             placed separately, since the SN linker orders them its own way. tools/ultralib.py
             places every libultra symbol exactly, from the link layout and the ROM's relocations
-  libmus    libmus 3.14 source + research/libmus patch, compiled like the game (tools/src_check.py);
+  libmus    lib/libmus/src (tools/setup/setup_libmus.py), compiled like the game (tools/src_check.py);
             modern-asn64 lays out statics then commons exactly as the ROM has them
   zlib      zlib 1.0.8 source + research/zlib patch, same (skipped if the source is missing)
 Per version, each object's start is the 16-aligned address that puts the most references at the

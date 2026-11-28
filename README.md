@@ -23,6 +23,7 @@ Requirements: `mips-linux-gnu-` binutils, Python 3, [wibo](https://github.com/de
 pip install --user -r tools/requirements.txt
 tools/setup/setup_sn.sh          # SN Systems toolchains (see the script for sources)
 tools/setup/setup_ultralib.sh    # libgultra 2.0I from the ultralib submodule (downloads its GCC)
+tools/setup/setup_libmus.py      # downloads the libmus source
 # place the ROMs in the repo root
 make all-versions                # split + build + verify every version
 ```

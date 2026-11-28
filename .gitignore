@@ -21,6 +21,9 @@
 # Proprietary toolchain binaries (SN ccn64/asn64 etc.); fetched/copied by setup
 /tools/sn
 
+# Proprietary library source, installed by tools/setup/setup_libmus.py
+/lib/libmus/src
+
 # Python / editor noise
 __pycache__/
 *.pyc

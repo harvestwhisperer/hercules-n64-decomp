@@ -447,10 +447,10 @@ segments:
       - [0xB9DD0, databin, rsp/gspF3DLX2_Rej_fifo]
       - [0xBA1E0, databin, rsp/aspMain]
       - [0xBA4B0, databin, rsp/gspF3DLP_Rej_fifo]
-      - [0xBACB0, data, lib/libmus/src/player]
-      - [0xBAD70, data, lib/libmus/src/player_fx]
-      - [0xBAF80, data, lib/libmus/src/aud_sched]
-      - [0xBAF90, data, lib/libmus/src/aud_thread]
+      - [0xBACB0, .data, lib/libmus/src/player]
+      - [0xBAD70, .data, lib/libmus/src/player_fx]
+      - [0xBAF80, .data, lib/libmus/src/aud_sched]
+      - [0xBAF90, .data, lib/libmus/src/aud_thread]
       - [0xBAFA0, .data, lib/zlib/src/inftrees]
       - [0xBAFB0, .data, lib/zlib/src/infutil]
       - [0xBB000, .data, lib/zlib/src/zutil]
@@ -519,13 +519,13 @@ segments:
       - { start: 0xBCBC0, type: bss, vram: 0x801585B0, name: src/game/core/gfxtask }
       - { start: 0xBCBC0, type: bss, vram: 0x8017A840, name: src/game/gfx/effects }
       - { start: 0xBCBC0, type: bss, vram: 0x8017A8F0, name: src/tu_8DA70 }
-      - { start: 0xBCBC0, type: bss, vram: 0x8017A900, name: lib/libmus/src/player }
-      - { start: 0xBCBC0, type: bss, vram: 0x8017A970, name: lib/libmus/src/player_fx }
-      - { start: 0xBCBC0, type: bss, vram: 0x8017A9A0, name: lib/libmus/src/aud_dma }
-      - { start: 0xBCBC0, type: bss, vram: 0x8017A9E0, name: lib/libmus/src/aud_sched }
-      - { start: 0xBCBC0, type: bss, vram: 0x8017A9F0, name: lib/libmus/src/aud_thread }
-      - { start: 0xBCBC0, type: bss, vram: 0x8017AC00, name: lib/libmus/src/aud_samples }
-      - { start: 0xBCBC0, type: bss, vram: 0x8017AC10, name: lib/libmus/src/lib_memory }
+      - { start: 0xBCBC0, type: .bss, vram: 0x8017A900, name: lib/libmus/src/player }
+      - { start: 0xBCBC0, type: .bss, vram: 0x8017A970, name: lib/libmus/src/player_fx }
+      - { start: 0xBCBC0, type: .bss, vram: 0x8017A9A0, name: lib/libmus/src/aud_dma }
+      - { start: 0xBCBC0, type: .bss, vram: 0x8017A9E0, name: lib/libmus/src/aud_sched }
+      - { start: 0xBCBC0, type: .bss, vram: 0x8017A9F0, name: lib/libmus/src/aud_thread }
+      - { start: 0xBCBC0, type: .bss, vram: 0x8017AC00, name: lib/libmus/src/aud_samples }
+      - { start: 0xBCBC0, type: .bss, vram: 0x8017AC10, name: lib/libmus/src/lib_memory }
       - { start: 0xBCBC0, type: .bss, vram: 0x8017AC20, name: lib/zlib/src/inftrees }
       - { start: 0xBCBC0, type: .bss, vram: 0x8017BCC0, name: lib/libultra/src/os/initialize }
       - { start: 0xBCBC0, type: .bss, vram: 0x8017BCD0, name: lib/libultra/src/debug/kdebugserver }

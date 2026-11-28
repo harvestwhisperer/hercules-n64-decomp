@@ -137,9 +137,9 @@ Evidence:
   (16 `OSMesg`; the remaining 0x18 of the bss piece are unexplained).
 - Owners: `gMusicVolume`, `gMusicFadeStep`, `gSfxVolume`, `gSfxFadeStep` have no `tu`; they are written
   here (fades) and elsewhere; owner not determined.
-- New types (added): `types/libmus.h` (`musConfig` with the 3.14 `diskrom_handle`, `musTask`,
-  `musSched`, `musHandle`, `musBool`, `MUSFLAG_*`, written from the documented API) and
-  prototypes for the libmus public API in `lib/libmus/src/player.h`; in `include/types/`:
+- libmus API types and prototypes (`musConfig` with the 3.14 `diskrom_handle`, `musTask`,
+  `musSched`, `musHandle`, `musBool`, `MUSFLAG_*`): the library's own `lib/libmus/src/libmus.h`;
+  new types in `include/types/`:
   `Unk_8001813C` (the 0x198-byte game object, only the fields used here plus `pos` at 0xFC and
   the three callbacks at 0x16C–0x174), `ThreadCmd` (command), `SongEntry` (song entry),
   `Unk_80024A0C` (game scheduler task = `OSScTask` without timing fields, 0x58).

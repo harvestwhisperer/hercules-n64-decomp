@@ -12,11 +12,11 @@ if anything differs.
 
 Sources (not in this repo):
   libmus  libmus 3.14 lib-src, default external/libmus-3.14/lib-src, with ultralib
-          headers from external/ultralib/include
+          headers from external/ultralib/include (the patched copy is lib/libmus/src)
   zlib    zlib 1.0.8 (https://zlib.net/fossils/zlib-1.0.8.tar.gz, sha256
           a2a6982e7564f7caccd5584fc36d58ea1f1225087fde4940506883ee648e4d9e), unpacked; default
           ~/src/zlib-1.0.8 (the patched copy is lib/zlib/src). lib/zlib/include has the libc headers it needs.
-Patches: research/<lib>/hercules-vs-*.patch (what Hercules changed in the source).
+Patch: research/zlib/hercules-vs-1.0.8.patch (what Hercules changed in the source).
 """
 from __future__ import annotations
 
@@ -37,7 +37,7 @@ LIBS = {
         objects=["player", "player_fx", "aud_dma", "aud_sched", "aud_thread", "aud_samples", "lib_memory"],
         src=ROOT / "external/libmus-3.14/lib-src",
         include=[ROOT / "external/ultralib/include", ROOT / "external/ultralib/include/PR"],
-        patch=ROOT / "research/libmus/hercules-vs-3.14.patch",
+        patch=None,  # tools/setup/setup_libmus.py has made our changes
         tu="lib/libmus/src/"),
     "zlib": dict(
         objects=["uncompr", "inflate", "adler32", "infblock", "infcodes", "inftrees", "infutil", "inffast", "zutil"],
@@ -93,7 +93,7 @@ def build(lib: str, src_dir: Path, includes: list[Path], out: Path, patch: bool 
         if p.suffix in (".c", ".h"):
             p.chmod(0o644)
             p.write_bytes(p.read_bytes().replace(b"\r\n", b"\n"))
-    if patch:
+    if patch and cfg["patch"]:
         subprocess.run(["patch", "-s", "-p1", "-d", str(src), "-i", str(cfg["patch"])], check=True)
     objs = {}
     for o in cfg["objects"]:
