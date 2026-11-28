@@ -1,4 +1,4 @@
-# src/game/minotaur  us 47E30-4A0E0  12 functions
+# src/game/actors/minotaur  us 47E30-4A0E0  12 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | Minotaur_Create | 80047230 | 0x1E8 | - | - | mojo:1 | Minotaur_Update | tu_0A450 tu_17620 tu_3E260 | 7 | -
 no | Minotaur_Defeated | 80047418 | 0x1CC | - | Minotaur_Update | - | - | audio dialog random tu_304C0 tu_3E260 | 3 | DLMINO_ASTRLAIR || DLMINO_GIGALAIR || DLMINO_LABRINTH

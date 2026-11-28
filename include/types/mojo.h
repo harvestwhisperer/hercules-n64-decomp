@@ -5,7 +5,7 @@
 #include "macros.h"
 
 /* Chunk of a `mojo` level resource (docs/resources.md): after the "MOJO" magic, chunks follow
- * each other until type 0xFFFF. Parsed by Mojo_LoadLevel (src/game/mojo). */
+ * each other until type 0xFFFF. Parsed by Mojo_LoadLevel (src/game/world/mojo). */
 typedef struct MojoChunk {
     /* 0x00 */ u16 type;
     /* 0x02 */ u16 size; /* bytes, header included; bit 0 ignored */

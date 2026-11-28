@@ -1,4 +1,4 @@
-# src/game/iolaus  us 66C50-6BA50  23 functions
+# src/game/player/iolaus  us 66C50-6BA50  23 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | Iolaus_DestroyTrails | 80066050 | 0x6C | - | Iolaus_Destroy Iolaus_InitNpc | - | - | - | 0 | -
 no | Iolaus_Destroy | 800660BC | 0x30 | - | Iolaus_Create Iolaus_Init | - | Iolaus_DestroyTrails | tu_3E260 | 0 | -

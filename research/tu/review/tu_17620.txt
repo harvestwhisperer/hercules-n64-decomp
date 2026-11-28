@@ -1,4 +1,4 @@
-# src/game/renderstate  us 17620-17D20  5 functions
+# src/game/gfx/renderstate  us 17620-17D20  5 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | RenderState_Apply | 80016A20 | 0xEC | - | RenderState_Set | - | - | - | 0 | -
 no | RenderState_Pack | 80016B0C | 0x4C | - | - | ares:1 braxis:1 level:4 minotaur:1 mojo:2 npc:17 tu_0A450:7 tu_13540:3 tu_1FCA0:10 tu_272F0:1 tu_304C0:4 tu_3E260:1 tu_46700:2 tu_4A0E0:1 tu_525B0:1 tu_54760:1 tu_56610:3 tu_66C50:4 tu_6BA50:6 tu_72FD0:4 tu_7A8B0:20 tu_84A90:1 tu_85C10:1 | - | - | 0 | -

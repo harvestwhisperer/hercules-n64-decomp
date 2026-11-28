@@ -61,10 +61,10 @@ Tools: `tools/tu_scan.py` (per-gap evidence, `research/tu/<block>_text.tsv`),
   `.data` inferred, see `research/tu/owners.tsv`)
 - [x] semantic review of the 48 game TUs (`research/tu/review/batch_*.md`, per-function sheets
   from `tools/tu_evidence.py`): 12 more cuts in 9 TUs → `game` is 60 TUs
-  (`research/tu/review.spec`). `MATRIX.c` is now `src/game/matrix`. Of the two `.rodata`-forced
+  (`research/tu/review.spec`). `MATRIX.c` is now `src/game/math/matrix`. Of the two `.rodata`-forced
   pairs, `boot` (boot) and `Mtx3_RotateX` (vector math) start TUs.
-  Medium confidence: `src/game/renderstate` (render state), `src/game/zlib_hook` (zlib yield
-  hook), and the exact start of `src/game/actor` (`Obj_Distance`, or `Obj_DistanceTo`).
+  Medium confidence: `src/game/gfx/renderstate` (render state), `src/game/core/zlib_hook` (zlib yield
+  hook), and the exact start of `src/game/world/actor` (`Obj_Distance`, or `Obj_DistanceTo`).
   New evidence used: `.data` object padding (a lone word, then zeros to a 16-aligned start)
   and `.bss` gaps before a 16-aligned static; jump tables within one object are only
   8-aligned, so a 4-byte `.rodata` pad is no boundary but an 8-byte one is.
@@ -129,27 +129,27 @@ Tools: `tools/tu_scan.py` (per-gap evidence, `research/tu/<block>_text.tsv`),
 m2c baseline per function (`python3 <m2c>/m2c.py -t mips-gcc-c`), structs/prototypes/globals
 into headers (`include/types/`, `<tu>.h`) and `atlas/symbols.csv`, version differences as `#if` blocks. SDK types come
 from the `ultralib` submodule (headers only); a TU's exported prototypes and globals go in
-`<tu>.h` next to its source (e.g. `src/game/memory.h`).
+`<tu>.h` next to its source (e.g. `src/game/core/memory.h`).
 
-- [x] `src/game/memory` in C (4 functions, all matching; `.data`/`.bss` still generated)
-- [x] `src/game/matrix` in C: 5 of 6 functions match; `RotMat_LoadObjF` differs only in float
+- [x] `src/game/core/memory` in C (4 functions, all matching; `.data`/`.bss` still generated)
+- [x] `src/game/math/matrix` in C: 5 of 6 functions match; `RotMat_LoadObjF` differs only in float
   register allocation (C under `NON_MATCHING`, asm built). Model matrices are F3DEX2 `gSPMatrix`
   loads from `Mtx[0x140][2]` (index, frame buffer)
-- [x] `src/game/string` in C: all 23 helpers match (several loops are `goto` loops: the
-  original's loops were not rotated by GCC's loop optimizer). `src/game/sprintf` in C under
+- [x] `src/game/core/string` in C: all 23 helpers match (several loops are `goto` loops: the
+  original's loops were not rotated by GCC's loop optimizer). `src/game/core/sprintf` in C under
   `NON_MATCHING` (asm built); its `va_arg` is in `include/stdarg.h`
-- [x] `src/game/vecmath` in C: all 16 match. It showed the game is built with `-fno-builtin`
+- [x] `src/game/math/vecmath` in C: all 16 match. It showed the game is built with `-fno-builtin`
   and `sqrtf` → `__builtin_sqrtf` (`docs/compiler.md`)
 - [x] first parallel decomp pass, six TUs, readable C for every function (evidence per TU in
   `research/decomp/<tu>.md`); 82 of 89 functions match, the other 7 are C under `NON_MATCHING`:
-  - `src/game/sched` 10/10: the game's scheduler, NuSystem `nusched.c` structure with SGI
+  - `src/game/core/sched` 10/10: the game's scheduler, NuSystem `nusched.c` structure with SGI
     `sched.c`'s client API and messages (`types/sched.h`); its `.bss` is the three 0x2000 thread stacks
-  - `src/game/quat` 5/5: quaternions (`eulertoquat`, `quatslerp`, ...), called by the camera only
-  - `src/game/mathutil` 20/22: random numbers, `atanf`/`atan2f`/`tanf`, integer `atan`, fixed-point
+  - `src/game/math/quat` 5/5: quaternions (`eulertoquat`, `quatslerp`, ...), called by the camera only
+  - `src/game/math/mathutil` 20/22: random numbers, `atanf`/`atan2f`/`tanf`, integer `atan`, fixed-point
     `Mtx3i_*`
-  - `src/game/heap` 10/12: first-fit heap over `main_BSS_END..0x803FFFF0` with tagged blocks
-  - `src/game/object` 13/15: the object pool, 300 `Object`s of 0x198 bytes (`types/object.h`)
-  - `src/game/audio` 24/25: audio command thread, songs, effect banks and sound emitters over libmus
+  - `src/game/core/heap` 10/12: first-fit heap over `main_BSS_END..0x803FFFF0` with tagged blocks
+  - `src/game/world/object` 13/15: the object pool, 300 `Object`s of 0x198 bytes (`types/object.h`)
+  - `src/game/core/audio` 24/25: audio command thread, songs, effect banks and sound emitters over libmus
     (`types/libmus.h`, `lib/libmus/src/player.h`)
 - [ ] open from that pass: what lives in the heap's permanently reserved `0x801B5000..0x80296000`;
   the audio thread's stack inside `gAudioThread` (thread 0x1B0 + stack 0x800) has no label
@@ -157,41 +157,41 @@ from the `ultralib` submodule (headers only); a TU's exported prototypes and glo
   `NON_MATCHING` (PAL `mainproc` stays asm in PAL only). First C with version differences: PAL's
   `boot`, `idle`, `prenmi_proc`, `Gfx_WaitFrame`, `func_800269B8`, the fade resource IDs
   (`docs/version_diffs.md`):
-  - `src/game/main` 26/26 (PAL 25): boot, idle/main/pre-NMI threads, main loop, frame begin/end
-  - `src/game/resource` 24/27: resource table, model slots, ska slots, texture bank, sectors
-  - `src/game/rsc` 4/6 and `src/game/renderstate` 5/5: archive reader; packed render-mode word
-  - `src/game/rumble`, `tu_23C40` (texture-state cache), `tu_25AE0`, `tu_26510` (object motion
+  - `src/game/core/main` 26/26 (PAL 25): boot, idle/main/pre-NMI threads, main loop, frame begin/end
+  - `src/game/core/resource` 24/27: resource table, model slots, ska slots, texture bank, sectors
+  - `src/game/core/rsc` 4/6 and `src/game/gfx/renderstate` 5/5: archive reader; packed render-mode word
+  - `src/game/core/rumble`, `tu_23C40` (texture-state cache), `tu_25AE0`, `tu_26510` (object motion
     helpers): 16/16
-  - `src/game/fade` 6/6, `tu_272F0` 6/7, `tu_7A5D0` (graphics task sender) 4/4
-  - `src/game/braxis` 3/4 (the Braxis boss), `src/game/mtxf` 5/5, `tu_63160` (push block) 1/1,
+  - `src/game/gfx/fade` 6/6, `tu_272F0` 6/7, `tu_7A5D0` (graphics task sender) 4/4
+  - `src/game/actors/braxis` 3/4 (the Braxis boss), `src/game/math/mtxf` 5/5, `tu_63160` (push block) 1/1,
     `tu_66480` (event triggers) 3/3
 - [x] third pass, six workers, 10 TUs, 131 functions (+2 PAL-only): 114 match in every version,
   17 are C under `NON_MATCHING`:
-  - `src/game/save` 33/36 + PAL's 2: boot screens and the save / Controller Pak menu state machine,
+  - `src/game/ui/save` 33/36 + PAL's 2: boot screens and the save / Controller Pak menu state machine,
     the save file (3 slots of 0x520, `gSaveFile`)
-  - `src/game/dialog` 13/15: dialog files (`types/unknown.h` `Dialog*`), layout, conditions, choices
-  - `src/game/cont` 34/39: controllers, SI lock, rumble motor thread, Controller Pak file I/O;
-    `tu_27150` (`Lights_Set`) 1/1, `src/game/zlib_hook` 1/1
-  - bosses and enemies: `src/game/minotaur` 11/12, `src/game/mnem` 5/6, `src/game/witch` 6/8,
-    `src/game/harpy` 6/8
-  - `src/game/geometry` 4/5: collision triangles from model commands, segment/triangle tests
+  - `src/game/ui/dialog` 13/15: dialog files (`include/types/dialog.h` `Dialog*`), layout, conditions, choices
+  - `src/game/core/cont` 34/39: controllers, SI lock, rumble motor thread, Controller Pak file I/O;
+    `tu_27150` (`Lights_Set`) 1/1, `src/game/core/zlib_hook` 1/1
+  - bosses and enemies: `src/game/actors/minotaur` 11/12, `src/game/actors/mnem` 5/6, `src/game/actors/witch` 6/8,
+    `src/game/actors/harpy` 6/8
+  - `src/game/world/geometry` 4/5: collision triangles from model commands, segment/triangle tests
 - [ ] open from that pass: `gSfxVolume` is the effects volume to `audio` (scalar) and the base of
   kill counters indexed by `Object.unk_34` to the enemies; `ParticleGen_Create`'s arguments depend on
   the effect type; `Object` fields are reused per object type (`unk_40`, `unk_7C`, `unk_80`, `unk_88`
   hold different things), which may want per-type unions; the harpy and witch call
   `Obj_PushOut` with three of its four arguments (no prototype in their original source);
   the resource TU's model tables (`gModelSlotTriBounds`, `gModelSlotTris`, `gModelSlotVtx`, ...) deserve typed
-  declarations in `resource.h` (`src/game/geometry` casts)
+  declarations in `resource.h` (`src/game/world/geometry` casts)
 - [x] fourth pass, six workers, 8 TUs, 136 functions: 92 match in every version, 44 are C under
   `NON_MATCHING`:
-  - `src/game/pause` 19/20: pause screens (Vital Statistics, Inventory, Map), the "PAUSED" debug
+  - `src/game/ui/pause` 19/20: pause screens (Vital Statistics, Inventory, Map), the "PAUSED" debug
     menu and its level-select pages (opened only by p2000); PAL's localized titles
-  - `src/game/camera` 19/21: camera modes (`gCameraModes`), follow camera, `ModifyCamera` presets,
-    checkpoint copies; `src/game/collision` 6/7: floor landing, wall sliding, segment test
-  - `src/game/objdraw` 13/20: object draw callbacks, immediate-mode draw helpers
-  - enemies: `src/game/cyclops` 8/12 (boss), `src/game/thief` 8/11, `tu_54760` 7/10 (unnamed
+  - `src/game/gfx/camera` 19/21: camera modes (`gCameraModes`), follow camera, `ModifyCamera` presets,
+    checkpoint copies; `src/game/world/collision` 6/7: floor landing, wall sliding, segment test
+  - `src/game/gfx/objdraw` 13/20: object draw callbacks, immediate-mode draw helpers
+  - enemies: `src/game/actors/cyclops` 8/12 (boss), `src/game/actors/thief` 8/11, `tu_54760` 7/10 (unnamed
     four-legged enemy)
-  - `src/game/npc` 12/35: town NPCs and their dialog triggers; its 17 creators differ only in
+  - `src/game/actors/npc` 12/35: town NPCs and their dialog triggers; its 17 creators differ only in
     where the int → float conversions are scheduled among the field stores
   - `modern-asn64.py`: hazard `nop` between a compare and its `bc1*` across a label
 - [ ] open from that pass: the creators' conversion scheduling (npc, thief, `tu_54760`, witch,
@@ -204,18 +204,18 @@ from the `ultralib` submodule (headers only); a TU's exported prototypes and glo
   with three arguments by `Camera_SetViewRotation`
 - [x] fifth pass, six workers, 7 TUs, 137 functions: 97 match in every version, 40 are C under
   `NON_MATCHING`:
-  - `src/game/mojo` 6/7: the MOJO level loader (`Mojo_LoadLevel`, chunk table in
+  - `src/game/world/mojo` 6/7: the MOJO level loader (`Mojo_LoadLevel`, chunk table in
     `types/mojo.h`, all 54 us levels parse), actor types → creators, models and resources
     (`actor_type_load`, `actor_spawn`); PAL resource IDs via `RES(us, pal)`
-  - `src/game/model` (was `tu_3E260`) 17/23: RSP model → F3DEX2 converters, model actor
-    create/draw, the animation API (`ModelActor_SetAnim`, ~140 callers); `src/game/ska` 8/10: the
+  - `src/game/gfx/model` (was `tu_3E260`) 17/23: RSP model → F3DEX2 converters, model actor
+    create/draw, the animation API (`ModelActor_SetAnim`, ~140 callers); `src/game/gfx/ska` 8/10: the
     SKA bit-stream animation player, node matrices, drop shadow
-  - `src/game/draw2d` (was `tu_1FCA0`) 22/26: bitmap-font text, image blits, dissolve, TLUT helpers
-  - `src/game/serena` (was `tu_72FD0`) 10/20: player type 5 ("Serena" in the `%CURRNAME` table),
+  - `src/game/gfx/draw2d` (was `tu_1FCA0`) 22/26: bitmap-font text, image blits, dissolve, TLUT helpers
+  - `src/game/player/serena` (was `tu_72FD0`) 10/20: player type 5 ("Serena" in the `%CURRNAME` table),
     bow and first-person aim (`Player_FindAimTarget`), her NPC form; its `.rodata` now starts at
     us `0x800063C0` (the `DLHIND_*` strings)
-  - `src/game/ares` 17/25: the shared armed humanoid enemy (type 0x18, about 20 model slots) and
-    Ares (slot 0x16, `gBoss`): waves, split into three; `src/game/satyr` 17/26: a bow-carrying
+  - `src/game/actors/ares` 17/25: the shared armed humanoid enemy (type 0x18, about 20 model slots) and
+    Ares (slot 0x16, `gBoss`): waves, split into three; `src/game/actors/satyr` 17/26: a bow-carrying
     enemy (actor 13, type 0x1B, model 1882 with `sy*` parts) and the shared arrow object
 - [ ] open from that pass: names for the type-0x18 enemy family (ares) and the tu_56610 archer
   (no string names them; its `sy*` parts share Serena's prefix); `tu_6BA50` is Hercules and
@@ -229,10 +229,10 @@ from the `ultralib` submodule (headers only); a TU's exported prototypes and glo
   macros where the ROM repeats ~30 fade cases
 - [x] sixth pass, six workers, 7 TUs, 306 functions: 253 match in every version, 53 are C under
   `NON_MATCHING`:
-  - player characters: `src/game/hercules` (was `tu_6BA50`) 16/24, `src/game/iolaus` (was
+  - player characters: `src/game/player/hercules` (was `tu_6BA50`) 16/24, `src/game/player/iolaus` (was
     `tu_66C50`) 16/23 ("Hercules" types 1–2, "Iolaus" types 3–4 in the `%CURRNAME` table;
     `DLHERC_*` / `DLIOLAS_*` dialogs); hercules' `.rodata` now starts at us `0x800056E0`
-  - `src/game/level` 44/51: per-area scripts (`*_InitScripts`), front end, demo, story pictures,
+  - `src/game/world/level` 44/51: per-area scripts (`*_InitScripts`), front end, demo, story pictures,
     credits
   - `tu_304C0` 60/69: the shared actor toolkit (distances, view cones, lock-on, damage, carrying
     and throwing, spawners, pickups, sector tests)
@@ -270,10 +270,14 @@ from the `ultralib` submodule (headers only); a TU's exported prototypes and glo
 - [ ] open from the seventh pass: `Object` fields `unk_2C`..`unk_9C` (MOJO parameters, meaning by
   object type; several hold `Object *` for some types) want per-type unions; `gPauseMenu` lies in
   serena's `.data` piece because pause's cut starts at `D_800B7A50` inside it (fix: tu
-  `src/game/pause`, size 0x248, drop the row, `sect_split.py`); `gContHeld` is a scalar but its
+  `src/game/ui/pause`, size 0x248, drop the row, `sect_split.py`); `gContHeld` is a scalar but its
   block is `[4]` like `gContPressed`; two apparent game bugs: the lightning spell writes 17 entries
   into the 15-entry `gSpellEffects`, and area 0x3D's 11-point `gSerenaPath` runs into pause's
   `gPauseSavedFov`; no names for the type-0x18 enemy family or the `quadruped` species
+- [x] source layout: headers beside their sources (`src/game/<group>/<tu>.h`), types in
+  `include/types/`; game TUs grouped into `core`, `math`, `gfx`, `world`, `ui`, `player`, `actors`
+  for navigation only (the three `__FILE__` strings are `D:/Dev/Hercules/<NAME>.c`: the original
+  tree was flat at least for memory, matrix and resource)
 - [ ] splat names its automatic labels from each version's own address, so a deleted row or a new
   size can make a version's auto label collide with an atlas name from another version (seen in
   p2000 and PAL); keep such rows until splat's auto names get a version prefix

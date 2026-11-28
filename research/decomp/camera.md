@@ -1,4 +1,4 @@
-# src/game/camera — decompilation notes
+# src/game/gfx/camera — decompilation notes
 
 ## Summary
 

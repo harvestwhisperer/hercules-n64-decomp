@@ -1,9 +1,9 @@
-# src/game/cont — controllers, rumble pak and Controller Pak
+# src/game/core/cont — controllers, rumble pak and Controller Pak
 
 ## Summary
 
 The game's SI layer: controller init and reading, the rumble pak motor thread, and the Controller
-Pak (save file) functions behind the mempak commands of `Mempak_RunCommand` (src/game/main).
+Pak (save file) functions behind the mempak commands of `Mempak_RunCommand` (src/game/core/main).
 
 - **Evidence**: only libultra SI calls — `osContInit`, `osContStartReadData`/`osContGetReadData`,
   `osSetEventMesg(OS_EVENT_SI)`, `osPfsIsPlug`, `osPfsInitPak`, `osPfsChecker`, `osPfsFindFile`,
@@ -35,7 +35,7 @@ Pak (save file) functions behind the mempak commands of `Mempak_RunCommand` (src
   file missing (`PFS_ERR_INVALID`), `sPakFilesUsed` files used, `gPakFreeBytes` free bytes,
   `sPakRepairTried` set after a repair / repaired pak OK.
 - **Mempak commands** (results stored by `Mempak_RunCommand` in `gDialogVars.unk_A0`, read by
-  `src/game/save`): 1 `Mempak_CheckPak`, 3 `Mempak_SaveCheckpoint`, 5 `Mempak_CheckSave`, 7 `Mempak_CheckRumble`,
+  `src/game/ui/save`): 1 `Mempak_CheckPak`, 3 `Mempak_SaveCheckpoint`, 5 `Mempak_CheckSave`, 7 `Mempak_CheckRumble`,
   9 `Mempak_Repair`, 15 `Mempak_ClearDamaged`, 16 `Mempak_ClearFlags`, 20 `Mempak_KillPak` ("KillPak"),
   101 `Rumble_Reinit`. Results seen: 2 no pak, 3 save file found, 4 rumble pak, 5 Controller Pak
   (not yet initialised / OK after repair), 6 no rumble pak, 8 save failed or pak damaged,
@@ -121,7 +121,7 @@ Pak (save file) functions behind the mempak commands of `Mempak_RunCommand` (src
 | `gPakNotes` / `gPakNoteErr` | `gPakNotes` / `gPakNoteErr` | tentative | `osPfsFileState` output / result |
 | `gPakCharTable` | `gPakCharTable` | tentative | character table string |
 
-TU id: `src/game/cont` or `src/game/pak` (tentative; no file-name string).
+TU id: `src/game/core/cont` or `src/game/pak` (tentative; no file-name string).
 
 ## Proposed atlas changes
 

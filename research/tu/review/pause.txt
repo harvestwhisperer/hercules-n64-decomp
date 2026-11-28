@@ -1,4 +1,4 @@
-# src/game/pause  us 77150-79F10  20 functions
+# src/game/ui/pause  us 77150-79F10  20 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | Pause_Update | 80076550 | 0x6F8 | - | - | tu_0A450:1 | Inventory_FillPage Pause_OpenStats | audio tu_18AA0 tu_1DEA0 tu_26130 tu_26510 tu_66C50 tu_6BA50 tu_72FD0 | 2 | -
 no | Pause_Close | 80076C48 | 0x80 | - | Pause_DrawStats Pause_DrawMap Pause_DrawInventory | - | - | audio tu_0A450 tu_18AA0 tu_1D580 | 0 | -

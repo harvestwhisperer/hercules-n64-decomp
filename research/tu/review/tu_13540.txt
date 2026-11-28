@@ -1,4 +1,4 @@
-# src/game/objdraw  us 13540-17620  20 functions
+# src/game/gfx/objdraw  us 13540-17620  20 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | Obj_InViewRange | 80012940 | 0x138 | - | Draw3DSprite | - | - | vecmath | 0 | -
 no | Obj_SetDrawState | 80012A78 | 0x40 | - | Draw3DSprite Obj_DrawModel Obj_DrawModelF Obj_DrawModelAnimTex func_80014044 func_800143B4 Sky_Draw Obj_DrawModelScroll func_80015450 Obj_DrawDisc | tu_1FCA0:1 tu_3E260:3 tu_7A8B0:3 | - | tu_17620 tu_23C40 | 0 | -

@@ -1,4 +1,4 @@
-# src/game/mnem  us 46700-47630  6 functions
+# src/game/actors/mnem  us 46700-47630  6 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | Mnem_Create | 80045B00 | 0x1C0 | - | - | mojo:1 | Mnem_Update | resource tu_17620 tu_3E260 tu_7A8B0 | 3 | -
 open ro ALIGN us | Mnem_Defeated | 80045CC0 | 0x1A0 | - | Mnem_Update | - | - | audio camera dialog random tu_3E260 | 3 | DLHIND_MNEM_DEFEATED

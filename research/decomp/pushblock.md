@@ -1,4 +1,4 @@
-# src/game/pushblock — decompilation notes
+# src/game/world/pushblock — decompilation notes
 
 ## Summary
 
@@ -56,4 +56,4 @@ the first push (`unk_94`); others get gravity `accel[1] = -11500`.
 
 ## Identification pass
 
-TU name proposed: `src/game/pushblock` (its only function is the push-block update, type 0x23).
+TU name proposed: `src/game/world/pushblock` (its only function is the push-block update, type 0x23).

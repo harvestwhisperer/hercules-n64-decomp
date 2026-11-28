@@ -49,7 +49,7 @@ lib/libsn/src/host_io host_lock candidate libsn C part (host I/O, debug monitor)
 
 These names need libsn source/header confirmation before `atlas.py rename`. Use descriptive notes for the rest. `8BE0` is a strlen clone (keep it static/private).
 
-## src/game/game (us A450-11C70)
+## src/game/world/game (us A450-11C70)
 
 **Purpose.** Game-session/level manager, about 30 KB:
 - player setup: `Area_Enter` "Unknown player type:%d"; `Player_Switch` "Unknown player idx free/set:%d"
@@ -59,7 +59,7 @@ These names need libsn source/header confirmation before `atlas.py rename`. Use 
 - object position save/restore helpers: `B6C8`/`B6FC`/`B75C`, used by about 20 TUs
 
 ```
-src/game/game DelayLoop candidate pad; no cut
+src/game/world/game DelayLoop candidate pad; no cut
 ```
 
 **Cuts.** None (medium-high confidence). Only 2 of 68 functions are aligned in all versions.
@@ -74,7 +74,7 @@ src/game/game DelayLoop candidate pad; no cut
 
 **Names** (suggestions): keep placeholders. The strings give only partial roles (player setup, HUD); none names a function. Possible notes: `Hud_Update` "HUD draw (Time Left)"; `Area_MakeDialogNames` "build DLROOM/DLV/DLCHEST names".
 
-## src/game/memory (us 11C70-11E80, MEMORY.c)
+## src/game/core/memory (us 11C70-11E80, MEMORY.c)
 
 **Purpose.** Per-frame dynamic vertex stack and buffers. The vertex index is `gDynVtxTop` (max 0x400). The functions:
 - `DynVtx_Begin`: room check, "USING TOO MANY VERTICIES"
@@ -83,7 +83,7 @@ src/game/game DelayLoop candidate pad; no cut
 - `Memory_BeginFrame`: per-frame reset of the vertex stack, of `gDynVtxFrameBase..F4`/`D_800CCB70..78`, and of rot_num `rot_num` ("rot_num overflow")
 
 ```
-src/game/memory DynVtx_Begin candidate pad MEMORY.c __FILE__ string (DynVtx_Commit); no cut
+src/game/core/memory DynVtx_Begin candidate pad MEMORY.c __FILE__ string (DynVtx_Commit); no cut
 ```
 
 **Cuts.** None (high confidence).
@@ -91,18 +91,18 @@ src/game/memory DynVtx_Begin candidate pad MEMORY.c __FILE__ string (DynVtx_Comm
 
 **Note.** `D_800A86E0` (.data, between memory's `D_800A86C0` and tu_11E80's `D_800A86F8`) is used only by `RenderState_Set` in tu_13540. That is fine if it is a global defined in MEMORY.c or the tu_11E80 file. `owners.tsv` marks it as a conflict.
 
-## src/game/dlconv (us 11E80-13540)
+## src/game/gfx/dlconv (us 11E80-13540)
 
 **Purpose.** Five structurally identical converters from a model command stream (u16 opcodes `0x70xx`) to F3DEX2 GBI. They emit `0x01` G_VTX, `0x05` G_TRI1 and `0x06` G_TRI2, plus `E200001C` othermode. Each has one jump table (`jtbl_80000C90…DD0`). None is referenced from code or data, so they are dead code linked in. `func_80011280` uses `D_800A86F8..8700`; three of them call `func_8001AFE0`/`B038` (tu_1B7A0).
 
 ```
-src/game/dlconv func_80011280 candidate pad; no cut
+src/game/gfx/dlconv func_80011280 candidate pad; no cut
 ```
 
 **Cuts.** None (medium-high confidence).
 - `func_80012080`: reject. It is the 4th of five variants of the same routine, with the same switch skeleton, and its callee set matches `1176C`/`11B6C`. The 0x50-byte jump tables are naturally 16-aligned, so rodata says nothing.
 
-## src/game/objdraw (us 13540-18AA0)
+## src/game/gfx/objdraw (us 13540-18AA0)
 
 **Purpose.** 2D/3D draw primitives on the dynamic vertex stack. The `__FUNCTION__`-style messages name four of them:
 - `DrawTrailEffect` "DrawTrailEffect() no more vtxs"
@@ -119,12 +119,12 @@ Then MATRIX.c (matrix pool `gRotMats`, count rot_num `rot_num`, max 0x140).
 Correction to the brief/roadmap: the MATRIX.c users are `RotMat_LoadIdentity`, `RotMat_Load`, `RotMat_LoadObj` and `RotMat_LoadObjF`; there is no `func_8001724C`. All four pass "MAX NUMBER OF ROT_MATS EXCCEDED %d MAX=%d %s %d" (`D_80000F60`) and "D:/Dev/Hercules/MATRIX.c" (`D_80000F94`), with `__LINE__` 0x93, 0xCC, …, 0x1AB (monotonic). `string_xref.tsv` misses `D_80000F94` because splat emitted it as `.word`.
 
 ```
-src/game/objdraw Obj_InViewRange candidate pad; Draw* primitives (DrawTrailEffect, DrawScreenGourQuad, Draw3DSprite, DrawGourBall)
-src/game/renderstate RenderState_Apply candidate render-state setup; own .data run gCombineModes-sTexGenScale used only by 16A20/16B58
-src/game/matrix func_80017120 candidate MATRIX.c __FILE__ (RotMat_LoadIdentity..80017A50); rodata starts 16-aligned at D_80000F60
+src/game/gfx/objdraw Obj_InViewRange candidate pad; Draw* primitives (DrawTrailEffect, DrawScreenGourQuad, Draw3DSprite, DrawGourBall)
+src/game/gfx/renderstate RenderState_Apply candidate render-state setup; own .data run gCombineModes-sTexGenScale used only by 16A20/16B58
+src/game/math/matrix func_80017120 candidate MATRIX.c __FILE__ (RotMat_LoadIdentity..80017A50); rodata starts 16-aligned at D_80000F60
 ```
 
-**Cut at `func_80017120` → `src/game/matrix` (MATRIX.c): high confidence.**
+**Cut at `func_80017120` → `src/game/math/matrix` (MATRIX.c): high confidence.**
 - .rodata: the MATRIX.c labels start at `D_80000F60`, which is 16-aligned, directly after `DrawGourBall`'s last labels (`D_80000F54..F5C`). `D_80000F60`/`F94` are shared by all four MATRIX users, so they are one object.
 - The first MATRIX user `17128` is `no`, so the object must start at or before it. `func_80017120` is an empty function (`jr ra; nop`) called only by `727C`/`751C`/`7A50`, i.e. a static stub of the MATRIX file.
 - The functions before it (`17098`, `170E0`) are display-list helpers of the draw code, with callers `15A28` and tu_1FCA0.
@@ -132,7 +132,7 @@ src/game/matrix func_80017120 candidate MATRIX.c __FILE__ (RotMat_LoadIdentity..
 - The file ends at the TU end, `RotMat_Build` (float matrix → `Mtx` s15.16 conversion, guMtxF2L-like), which fits MATRIX.c.
 - MATRIX has no .data of its own; it uses only the shared `gDisplayListIndex`.
 
-**Cut at `RenderState_Apply` → `src/game/renderstate`: medium confidence.**
+**Cut at `RenderState_Apply` → `src/game/gfx/renderstate`: medium confidence.**
 - .data: the run `gCombineModes–sTexGenScale` (combine-mode and othermode tables plus cached-state words initialised to −1) is used only by `16A20`/`16B58`. The preceding draw code (`12940..164B8`, about 13 KB) uses no .data at all. Words `D_800A8768–8794` (inside the region `owners.tsv` gives to tu_11E80's `D_800A8700`) look like more combine-mode entries of the same tables. That suggests this group's .data starts around `0x800A8760`, right after tu_11E80's.
 - Call locality and subsystem:
   - `16A20` is called only by `16B58`, which directly follows it: a static helper at the head of its file.

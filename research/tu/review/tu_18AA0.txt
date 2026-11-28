@@ -1,4 +1,4 @@
-# src/game/object  us 18AA0-19450  15 functions
+# src/game/world/object  us 18AA0-19450  15 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | Obj_NoOp | 80017EA0 | 0x8 | - | Obj_Create Obj_Free | ares:1 audio:1 camera:1 dialog:2 level:11 mojo:4 npc:2 pause:3 save:2 tu_0A450:17 tu_19450:1 tu_304C0:11 tu_46700:2 tu_56610:1 tu_63160:1 tu_66C50:2 tu_6BA50:5 tu_72FD0:1 tu_7A8B0:13 | - | - | 0 | -
 no | Obj_First | 80017EA8 | 0x2C | - | - | geometry:1 tu_304C0:1 tu_66C50:1 tu_6BA50:1 tu_72FD0:1 | - | - | 0 | -

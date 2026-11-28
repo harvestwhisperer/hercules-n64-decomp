@@ -14,7 +14,7 @@ Every `open ro ok` candidate here has gap 0 and is 16-aligned in all four versio
 
 The trailing zero word of `jtbl_80002780`, before `0x800027A0`, is likewise unexplained and confirms the existing `tu_3E260` start. All three pads are present in every version (us/p1999 `0x80001BDC`, pal `0x80001C0C`).
 
-## src/game/collision (us 2E080-3E260)
+## src/game/world/collision (us 2E080-3E260)
 
 **Purpose.** The TU holds three groups:
 - **World collision.** Object-vs-geometry tests on AABBs. It uses collision buffers `gModelSlotTris`/`gModelSlotVtx`/`gGeomSubset`/`D_801466B4` and the triangle arrays `gModelSlotBoundsMax`/`gModelSlotBoundsMin`, the latter shared with the DL interpreters in `tu_3E260`.
@@ -26,12 +26,12 @@ The trailing zero word of `jtbl_80002780`, before `0x800027A0`, is likewise unex
   - the front end ("Unknown FE state"), the demo ("unknown demo state") and story ("Bad story command") state machines.
 
 ```
-src/game/collision SwapF32 candidate world collision (AABB helpers + sweep tests)
-src/game/actor Obj_Distance candidate rodata pad at 0x80001BDC; distance helpers + object interaction
-src/game/level Level_SetupEnvironment candidate data pad after s16 sLockOnIndex; level table/setup/scripts/FE/demo/story
+src/game/world/collision SwapF32 candidate world collision (AABB helpers + sweep tests)
+src/game/world/actor Obj_Distance candidate rodata pad at 0x80001BDC; distance helpers + object interaction
+src/game/world/level Level_SetupEnvironment candidate data pad after s16 sLockOnIndex; level table/setup/scripts/FE/demo/story
 ```
 
-### Cut 1: `Obj_Distance` → `src/game/actor`
+### Cut 1: `Obj_Distance` → `src/game/world/actor`
 
 There is high confidence that a cut lies at `8002F8C0` or `8002F9F0`, and medium confidence that it is exactly `8002F8C0`.
 
@@ -40,7 +40,7 @@ There is high confidence that a cut lies at `8002F8C0` or `8002F9F0`, and medium
 - **Content.** Group A works on boxes/vectors against world geometry, through `tu_26510`'s vector API. From `8002F8C0` on, the code works on object structs: position at `+0xFC/+0x100/+0x104`, callbacks at `+0x16C/+0x170`.
 - **Why `8002F8C0` over `8002F9F0`.** `8002F8C0` (obj–obj distance, caches it in `+0xB0`), `8002F98C` (obj–point 2D), `8002F9F0` (obj–point 3D) and `8002FA68` (point–point 3D) form one family of `sqrtf` distance helpers. A cut at `8002F9F0` would split the family.
 
-### Cut 2: `Level_SetupEnvironment` → `src/game/level` (high confidence)
+### Cut 2: `Level_SetupEnvironment` → `src/game/world/level` (high confidence)
 
 - **.data.** `sLockOnIndex` is the function-static `s16` round-robin counter of `LockOn_Next`; it is accessed only by `lh`/`sh`. Bytes `0x800B5482`–`0x800B548F` are zero, which is padding to 16. A new `.data` piece starts at `0x800B5490`. From there, `.data` runs with no 16-aligned break to `0x800B5AB0` (`tu_3E260`), in source order:
   - `gCreditsStringsId/94/98` (story text state, used only by `8003CE94`/`8003D298`);
@@ -83,7 +83,7 @@ There is high confidence that a cut lies at `8002F8C0` or `8002F9F0`, and medium
 - `func_8003D4CC`/`func_8003D5F8` at the end of the level module are level helpers (kill flagged objects, spawn replacement). `8003D4CC` is public (`tu_5EF90`, `tu_63E70`).
 - `Obj_PushOutOfBox` (collision, called by `tu_0A450`) reads the triangle arrays `gModelSlotBoundsMax`/`gModelSlotBoundsMin`, which `tu_3E260`'s DL interpreters fill. That is consistent with group A being collision.
 
-## src/game/model (us 3E260-42CF0)
+## src/game/gfx/model (us 3E260-42CF0)
 
 **Purpose.** Animated-model actor code:
 - creation (`8003F8D4`: allocates the object, attaches an animation instance from `tu_42CF0` at `+0x178`, sets draw callback `8003D700`);
@@ -92,7 +92,7 @@ There is high confidence that a cut lies at `8002F8C0` or `8002F9F0`, and medium
 - two display-list interpreters (`80040184` "BAD RSP COMMAND2", `800411C0` with "VTXLOAD"/"TRI"/"TLOD"/"BAD RSP COMMAND3") that fill the geometry buffers `gModelSlotBoundsMax`/`gModelSlotBoundsMin`/`gModelSlotTriCount`.
 
 ```
-src/game/model CheckRdramAddr candidate model actors: shadows/animation helpers/DL interpreters; no cut
+src/game/gfx/model CheckRdramAddr candidate model actors: shadows/animation helpers/DL interpreters; no cut
 ```
 
 **Cuts.** None proposed. Every candidate is crossed by static-like calls:

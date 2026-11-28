@@ -1,4 +1,4 @@
-# src/game/mtxf — decompilation notes
+# src/game/math/mtxf — decompilation notes
 
 ## Summary
 
@@ -24,14 +24,14 @@ local back with a word loop (a struct assignment); the camera (`Camera_UpdateFol
 
 | old | new | status | evidence |
 |---|---|---|---|
-| `src/game/mtxf` (TU) | `src/game/mtxf` | tentative | the TU is exactly the five `mtxf_*` functions |
+| `src/game/math/mtxf` (TU) | `src/game/math/mtxf` | tentative | the TU is exactly the five `mtxf_*` functions |
 | `MtxF` (type) | `MtxF` | tentative | 4x4 float matrix wrapper used for struct copy |
 
 ## Proposed atlas changes
 
-- New type `MtxF { f32 m[4][4]; }` (size 0x40) in `types/unknown.h`, needed for the
+- New type `MtxF { f32 m[4][4]; }` (size 0x40) in `include/types/math.h`, needed for the
   struct copy in `mtxf_premul`.
-- New header `src/game/mtxf.h` with the five prototypes.
+- New header `src/game/math/mtxf.h` with the five prototypes.
 
 ## Toolchain / matching notes
 
@@ -42,7 +42,7 @@ local back with a word loop (a struct assignment); the camera (`Camera_UpdateFol
 
 ## Identification pass
 
-- `src/game/matrix` (`MATRIX.c`): the table is the "ROT_MATS" of its overflow message
+- `src/game/math/matrix` (`MATRIX.c`): the table is the "ROT_MATS" of its overflow message
   (`gRotMats` → `gRotMats`); its loaders → `RotMat_LoadIdentity`, `RotMat_Load`,
   `RotMat_LoadObj`, `RotMat_LoadObjF`, `RotMat_Build` (rename map). `vecmath`'s
   `Mtx3_FlushTiny` → `Mtx3_FlushTiny`.

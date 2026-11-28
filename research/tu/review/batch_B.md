@@ -14,7 +14,7 @@ the same pattern (`D_800ADFD0` table, `sHeapBytesUsed`, then the next object at 
 
 ---
 
-## src/game/object
+## src/game/world/object
 
 Purpose: two objects.
 1. A pool allocator for game objects: slots of 0x198 bytes in `.bss` `sObjPool`, with the
@@ -24,11 +24,11 @@ Purpose: two objects.
    frame timing and perspective setup, the fatal-error screen printer and VI setup.
 
 ```
-src/game/object Obj_NoOp candidate pad; object pool (0x198-byte slots), find_hole strings
-src/game/main boot candidate rodata; boot/idle/main threads and main loop (entry stub calls boot)
+src/game/world/object Obj_NoOp candidate pad; object pool (0x198-byte slots), find_hole strings
+src/game/core/main boot candidate rodata; boot/idle/main threads and main loop (entry stub calls boot)
 ```
 
-### Cut at boot → `src/game/main`: **high**
+### Cut at boot → `src/game/core/main`: **high**
 Of the two candidates the earlier `.rodata` analysis left open, boot starts the TU and
 Obj_DestroyOutsideRange does not.
 - **`.rodata` (this is what forces a cut somewhere in the range).** `D_80001034` is `.float 256`
@@ -91,12 +91,12 @@ from tu_13540, so the owner "conflict" in `owners.tsv` is expected and not a bou
 - `fatal_error` → `fatal_error` (printf-like): it formats `%d/%x/%s/%c` into a buffer, prints
   through `DebugPrintf` with `"\n\n%s\n\n"`, draws the text for 3 frames and hangs.
   `DebugPrintf` is an empty printf-style debug stub (fmt plus varargs), called from 5 other TUs.
-- File name: `src/game/main` would fit the content, but no `__FILE__` string supports it. Keep
+- File name: `src/game/core/main` would fit the content, but no `__FILE__` string supports it. Keep
   `tu_19450`.
 
 ---
 
-## src/game/resource
+## src/game/core/resource
 
 Purpose: two objects.
 1. RESOURCE.c (`__FILE__` `D:/Dev/Hercules/RESOURCE.c` at line 0x14B in `rsc_get_data`). This is
@@ -107,13 +107,13 @@ Purpose: two objects.
    fixed-point s16 rotation matrices, sins/coss wrappers and a table atan2.
 
 ```
-src/game/resource ModelSlots_Clear candidate pad; RESOURCE.c __FILE__ (rsc_get_data); resource table and texture slots
-src/game/mathutil sign candidate data pad; math helpers (sign, guRandom range, atan2, sin/cos, rot matrices)
+src/game/core/resource ModelSlots_Clear candidate pad; RESOURCE.c __FILE__ (rsc_get_data); resource table and texture slots
+src/game/math/mathutil sign candidate data pad; math helpers (sign, guRandom range, atan2, sin/cos, rot matrices)
 ```
-(The first line is the existing `tu_1B7A0` entry. Renaming it to `src/game/resource` is a
+(The first line is the existing `tu_1B7A0` entry. Renaming it to `src/game/core/resource` is a
 `tu-rename` for the coordinator; keep `tu_1B7A0` if you prefer.)
 
-### Cut at sign → `src/game/mathutil`: **high**
+### Cut at sign → `src/game/math/mathutil`: **high**
 - **Purpose and call graph.** Everything before this point handles resource tables. It calls
   RSC loading (`Rsc_Read`/`Rsc_GetSize`), malloc and `fatal_error`. From `sign`
   on, the functions are pure math: `sign(x)`, `guRandom() % (hi-lo) + lo`, `guRandom`, a
@@ -154,12 +154,12 @@ src/game/mathutil sign candidate data pad; math helpers (sign, guRandom range, a
 - `sign` → `sign`, `abs` → `abs` (static, used only by `iatan2`),
   `tanf` → `tanf`, `atan2f` → `atan2f` (quadrant fix-up with π `sPi`). All
   are behaviour-based. Keep the placeholders if behaviour alone is not enough evidence.
-- New TU file name: no `__FILE__` string. Something like `src/game/mathutil` would fit, but keep
+- New TU file name: no `__FILE__` string. Something like `src/game/math/mathutil` would fit, but keep
   `tu_1C7E0`.
 
 ---
 
-## src/game/heap
+## src/game/core/heap
 
 Purpose: the game heap, a first-fit allocator over `_end..0x803FFFF0` with 8-byte headers
 `{size|free, tag}`. It has free, free-bytes and largest-free statistics, `calloc`, `malloc`, the
@@ -168,7 +168,7 @@ coalesce, shrink (`OLD LENGTH TOO SMALL`) and a block-count walk. Globals: `.bss
 `sHeapEnd..sHeapLargestBlock`, `.data` `sHeapInitialized/E4`.
 
 ```
-src/game/heap free candidate pad; heap allocator (malloc/calloc/free strings, zlib zcalloc/zcfree callers)
+src/game/core/heap free candidate pad; heap allocator (malloc/calloc/free strings, zlib zcalloc/zcfree callers)
 ```
 
 ### Rejected `ro ok` candidates
@@ -190,7 +190,7 @@ src/game/heap free candidate pad; heap allocator (malloc/calloc/free strings, zl
 
 ---
 
-## src/game/rsc
+## src/game/core/rsc
 
 Purpose: two objects.
 1. The `.RSC` archive loader. It byte-swaps the little-endian header (`Rsc_Swap32` bswap32,
@@ -203,11 +203,11 @@ Purpose: two objects.
    tu_18AA0's main loop and tu_27F10.
 
 ```
-src/game/rsc Rsc_Swap32 candidate pad; .RSC archive loader (PI read, uncompress)
-src/game/cont SiLock_Init candidate data pad; controller/rumble/controller-pak (cont*, osMotor*, osPfs*, "HERCULES")
+src/game/core/rsc Rsc_Swap32 candidate pad; .RSC archive loader (PI read, uncompress)
+src/game/core/cont SiLock_Init candidate data pad; controller/rumble/controller-pak (cont*, osMotor*, osPfs*, "HERCULES")
 ```
 
-### Cut at SiLock_Init → `src/game/cont`: **high**
+### Cut at SiLock_Init → `src/game/core/cont`: **high**
 - **Subsystem.** Before the cut, the code uses PI only (`osPiGetStatus`, `osPiRawReadIo`, the
   DMA helper in tu_24270, `uncompress`). After it, the code uses SI only (`osContReadData`,
   `osMotorInit/Stop`, `osPfsIsPlug/InitPak/AllocateFile/ReadWriteFile/SearchFile/DeleteFile/...`).

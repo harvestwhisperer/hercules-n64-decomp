@@ -1,4 +1,4 @@
-# src/game/dialog — dialog system and item table
+# src/game/ui/dialog — dialog system and item table
 
 ## Summary
 
@@ -124,7 +124,7 @@ Quirks kept as in the ROM:
 
 ## Proposed atlas changes
 
-- New types (added, `types/unknown.h`): `DialogPrefix`, `DialogOp`, `DialogCond`, `DialogAnim`,
+- New types (added, `include/types/dialog.h`): `DialogPrefix`, `DialogOp`, `DialogCond`, `DialogAnim`,
   `DialogCam`, `DialogChoice`, `Dialog`, `DialogFile`, `DialogLine` (names from the strings;
   tentative). Split pads: `DialogVars.unk_C8` (current item), `Object.unk_80` (camera second
   object, `Camera_SetMode` mode 10), `Object.unk_A0` (set while a dialog animates it).
@@ -183,7 +183,7 @@ Quirks kept as in the ROM:
 Evidence from the English dialog files (`tools/rsc.py extract`, every `DialogOp`/`DialogCond` on a
 variable listed by dialog name) and from the C users:
 - `DialogVars` (`gDialogVars`) = the 0x5C dialog variables (0x170 bytes, all of the struct).
-  Pads split into words; per-word evidence is in the struct comments (`types/unknown.h`). Proposed
+  Pads split into words; per-word evidence is in the struct comments (`include/types/`). Proposed
   type `DialogVars` and field names (`chironPath`, `playerType`, `storyCommand`, `mempakCommand`,
   `warpArea`, `currentItem`, `olympusGems`, ...) are in the i7-script `fields.tsv`. Words with no
   dialog or code use: 0x19, 0x1C (only reset), 0x20, 0x29, 0x2A, 0x3D, 0x3F, 0x41, 0x42, 0x45-0x50,

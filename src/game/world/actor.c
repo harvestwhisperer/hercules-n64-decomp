@@ -1,0 +1,2581 @@
+#include "common.h"
+#include "src/game/actors/ares.h"
+#include "src/game/core/audio.h"
+#include "src/game/world/collision.h"
+#include "src/game/actors/cyclops.h"
+#include "src/game/ui/dialog.h"
+#include "src/game/actors/harpy.h"
+#include "src/game/core/main.h"
+#include "src/game/actors/minotaur.h"
+#include "src/game/gfx/model.h"
+#include "src/game/world/mojo.h"
+#include "src/game/actors/npc.h"
+#include "src/game/world/object.h"
+#include "src/game/gfx/renderstate.h"
+#include "src/game/core/rumble.h"
+#include "src/game/world/level.h"
+#include "src/game/actors/thief.h"
+#include "src/game/world/game.h"
+#include "src/game/gfx/objdraw.h"
+#include "src/game/math/mathutil.h"
+#include "src/game/world/motion.h"
+#include "src/game/world/setup.h"
+#include "src/game/world/actor.h"
+#include "src/game/actors/quadruped.h"
+#include "src/game/actors/satyr.h"
+#include "src/game/world/pushblock.h"
+#include "src/game/world/trigger.h"
+#include "src/game/gfx/effects.h"
+#include "src/game/math/vecmath.h"
+#include "src/game/actors/witch.h"
+#include "types/actor.h"
+#include "types/geometry.h"
+#include "types/math.h"
+
+extern s16 sLockOnIndex;
+extern Mtx D_800BC9E8;
+extern f32 sThrowStrength;
+extern f32 sThrowSpeed;
+
+/* Distance between two objects' positions, horizontal only unless `with3d`; stored in both
+ * objects' dist when `store`. NON_MATCHING: the ROM has a hazard nop after the first `mul.s`
+ * of each branch. */
+#ifdef NON_MATCHING
+s32 Obj_Distance(Object *a, Object *b, s32 with3d, s32 store) {
+    f32 dx = a->worldPos[0] - b->worldPos[0];
+    f32 dz = a->worldPos[2] - b->worldPos[2];
+    f32 dist;
+
+    if (!with3d) {
+        dist = sqrtf(dx * dx + dz * dz);
+    } else {
+        f32 dy = a->worldPos[1] - b->worldPos[1];
+        dist = sqrtf(dx * dx + dz * dz + dy * dy);
+    }
+    if (store) {
+        b->dist = a->dist = dist;
+    }
+    return dist;
+}
+#else
+INCLUDE_ASM("src/game/world/actor", Obj_Distance);
+#endif
+
+/* Horizontal distance from the object to (x, z). */
+s32 Obj_DistanceXZ(Object *obj, f32 x, f32 z) {
+    f32 dx = obj->worldPos[0] - x;
+    f32 dz = obj->worldPos[2] - z;
+
+    return sqrtf(dx * dx + dz * dz);
+}
+
+/* Distance from the object to (x, y, z). */
+s32 Obj_DistanceTo(Object *obj, f32 x, f32 y, f32 z) {
+    f32 dx = obj->worldPos[0] - x;
+    f32 dy = obj->worldPos[1] - y;
+    f32 dz = obj->worldPos[2] - z;
+
+    return sqrtf(dx * dx + dy * dy + dz * dz);
+}
+
+f32 Vec3_Distance(f32 *a, f32 *b) {
+    f32 dx = a[0] - b[0];
+    f32 dy = a[1] - b[1];
+    f32 dz = a[2] - b[2];
+
+    return sqrtf(dx * dx + dy * dy + dz * dz);
+}
+
+/* Puts `a` at `num / den` of its horizontal offset from `b` (pushes it out of `b`), lands it,
+ * and snaps it to the floor unless it is type 0x10. */
+void Obj_PushOut(Object *a, Object *b, s32 num, s32 den) {
+    if (den > 0) {
+        Obj_SavePos(a);
+        a->worldPos[0] = b->worldPos[0] + (f32)num * (a->worldPos[0] - b->worldPos[0]) / (f32)den;
+        a->worldPos[2] = b->worldPos[2] + (f32)num * (a->worldPos[2] - b->worldPos[2]) / (f32)den;
+        gFloorY = a->floorY;
+        Obj_MoveAndLand(a, 0);
+        a->floorY = gFloorY;
+        if (a->type != 0x10) {
+            if (a->type == 0x18 || a->type == 0x19 || a->type == 0xF || a->type == 0x15) {
+                Actor_FloorHazard(a);
+            }
+            a->worldPos[1] = gFloorY;
+        }
+    }
+}
+
+void PushBlock_Init(Object *obj) {
+    obj->type = 0x23;
+    obj->update = PushBlock_Update;
+    obj->health = obj->maxHealth = 100;
+    obj->unk_50 = 0;
+    obj->unk_4C.w = 0;
+    obj->attachMtx = NULL;
+    obj->collision = 1;
+    obj->radius = 175.0f;
+    obj->height = 300.0f;
+}
+
+/* Sets up an object as type 0x20 updated by Throwable_Update. */
+void Throwable_Init(Object *obj) {
+    obj->collision = 1;
+    obj->type = 0x20;
+    obj->attachMtx = &gHercGrabRootMtx;
+    obj->unk_84 = -1;
+    obj->unk_50 = 0;
+    obj->unk_4C.w = 0;
+    obj->update = Throwable_Update;
+    obj->floorY = 1.0f;
+    obj->radius = 150.0f;
+    obj->height = 300.0f;
+}
+
+/* Flight of a thrown object, by obj->unk_4C: 0 idle (returns 0), 1 held (returns 1), 2 launch
+ * (speed from the weight unk_2C, strength from the player), 3 in the air at heading unk_50
+ * (-999999: straight down) until it lands, then 5 frames of sliding; returns 2 while moving.
+ * On landing a type 0x20 object of kind unk_30 0..2 or 7 breaks into the piece model
+ * gBreakableActors[8 + kind] (gBreakableActors[7] for kind 7), and a splash or dust effect is
+ * spawned. */
+s32 Throwable_Fly(Object *obj) {
+    s32 state = obj->unk_4C.w;
+    u8 color[3];
+    s32 landed;
+
+    if (state == 0) {
+        return 0;
+    }
+    if (state == 1) {
+        return 1;
+    }
+    Obj_SavePos(obj);
+    if (sThrowSpeed == -1.0) {
+        s32 weight = obj->unk_2C;
+
+        if (weight < 200) {
+            weight = 200;
+        }
+        weight -= 200;
+        weight = weight / 9800.0f * 300.0f + 200.0f;
+        sThrowSpeed = 125.0f / weight;
+    }
+    if (state == 2) {
+        s32 vy;
+
+        vy = sThrowSpeed * 3800.0f;
+        obj->floorY = obj->worldPos[1] = obj->worldPos[1] + 1.0f;
+        if (vy < 0) {
+            vy = 0;
+        }
+        obj->vel[1] = vy;
+        if (gPlayer->vid == 1 || gPlayer->vid == 2) {
+            state = 3;
+            sThrowStrength = gPlayer->unk_88 / 82.0f;
+        } else {
+            state = 3;
+            sThrowStrength = 1.0f;
+        }
+        obj->unk_4C.w = state;
+    } else if (state == 3) {
+        if (obj->unk_50 != -999999) {
+            obj->vel[0] = MulSin((sThrowStrength * 3000.0f + 1500.0f) * sThrowSpeed, obj->unk_50);
+            obj->vel[2] = MulCos((sThrowStrength * 3000.0f + 1500.0f) * sThrowSpeed, obj->unk_50);
+            obj->worldPos[0] += obj->vel[0] * gDeltaTicks / 100.0f;
+            obj->worldPos[2] += obj->vel[2] * gDeltaTicks / 100.0f;
+        }
+        obj->vel[1] -= gDeltaTime * 11500.0f;
+        obj->worldPos[1] += obj->vel[1] * gDeltaTime;
+        gFloorY = obj->floorY;
+        landed = Obj_MoveAndLand(obj, 0);
+        obj->floorY = gFloorY;
+        if (gWallObject != NULL) {
+            obj->unk_50 = -999999;
+        }
+        if (obj->type == 0x18 || obj->type == 0x19 || obj->type == 0xF || obj->type == 0x15) {
+            Actor_FloorHazard(obj);
+        }
+        if (landed) {
+            obj->vel[1] = 0.0f;
+            state = (obj->unk_50 != -999999) ? 5 : 0;
+            obj->worldPos[1] = gFloorY;
+            if (obj->type == 0x20 && (obj->unk_30 < 3 || obj->unk_30 == 7)) {
+                Object *piece;
+
+                obj->draw = Obj_NoOp;
+                if (obj->unk_30 == 0 || obj->unk_30 == 7) {
+                    Audio_PlaySfxAt(0x7B, 0, 6000.0f, obj->worldPos, 0);
+                } else {
+                    Audio_PlaySfxAt(0x7A, 0, 6000.0f, obj->worldPos, 0);
+                }
+                obj->collision = 0;
+                if (obj->unk_30 < 3) {
+                    piece = gBreakableActors[8 + obj->unk_30];
+                    ModelActor_RestartAnim(piece, obj->unk_30 + 3, 0x100);
+                } else {
+                    piece = gBreakableActors[7];
+                    ModelActor_RestartAnim(piece, 6, 0x180);
+                }
+                piece->draw = ModelActor_Draw;
+                piece->alpha = 0xFF;
+                piece->update = func_8000E438;
+                piece->unk_2C = (s32)obj;
+                piece->worldPos[0] = obj->worldPos[0];
+                piece->worldPos[1] = obj->worldPos[1];
+                piece->worldPos[2] = obj->worldPos[2];
+                piece->rotY = obj->rotY;
+                piece->rotZ = obj->rotZ;
+                piece->rotX = obj->rotX;
+            }
+            if ((gFloorObject != NULL && gFloorObject->unk_8C == -998) || D_800BDCE0 != NULL) {
+                color[1] = 0xFF;
+                color[2] = 0xFF;
+                color[0] = 0xFF;
+                if (D_800BDCE0 != NULL) {
+                    color[0] = D_800BDCE0->unk_48;
+                    color[1] = D_800BDCE0->unk_4C.w;
+                    color[2] = D_800BDCE0->unk_50;
+                }
+                if (color[0] == 0 && color[1] == 0 && color[2] == 0) {
+                    color[0] = 0xFF;
+                    color[1] = 0xFF;
+                    color[2] = 0xFF;
+                }
+                Ripple_Create(obj, color);
+                Audio_PlaySfxAt(0x80, 0, 6000.0f, obj->worldPos, 0);
+                Splash_Create(obj, color, 1);
+            } else {
+                if (obj->type != 0x20 || obj->unk_30 >= 3) {
+                    Audio_PlaySfxAt(0x43, 0, 10000.0f, obj->worldPos, 0);
+                }
+                ParticleGen_Create(3, obj->worldPos, &obj->rotY, 4, 0, 0, (Object *)6,
+                              (Object *)obj->unk_2C, 0, 0xA0, 0, NULL, 0);
+            }
+        }
+        obj->unk_4C.w = state;
+    } else if (state >= 4) {
+        state--;
+        if (obj->unk_50 != -999999) {
+            obj->vel[0] = MulSin((sThrowStrength * 3000.0f + 1800.0f) * sThrowSpeed, obj->unk_50);
+            obj->vel[2] = MulCos((sThrowStrength * 3000.0f + 1800.0f) * sThrowSpeed, obj->unk_50);
+            obj->worldPos[0] += obj->vel[0] * gDeltaTicks / 100.0f;
+            obj->worldPos[2] += obj->vel[2] * gDeltaTicks / 100.0f;
+            gFloorY = obj->floorY;
+            Obj_MoveAndLand(obj, 0);
+            obj->floorY = gFloorY;
+            if (gWallObject != NULL) {
+                obj->unk_50 = -999999;
+                state = 0;
+            }
+            if (obj->type == 0x18 || obj->type == 0x19 || obj->type == 0xF || obj->type == 0x15) {
+                Actor_FloorHazard(obj);
+            }
+        } else {
+            state = 0;
+        }
+        if (state == 3) {
+            state = 0;
+        }
+        obj->unk_4C.w = state;
+    } else {
+        obj->unk_4C.w = state;
+    }
+    return 2;
+}
+
+/* `obj` is picked up by `carrier`: holding state 1, carried by Carried_Update, drawn by the
+ * model's own draw function. */
+void Obj_PickUp(Object *obj, Object *carrier) {
+    obj->unk_28 = 0;
+    if (obj->unk_2C == 0) {
+        obj->unk_2C = 200;
+    }
+    if (obj->unk_30 < 0) {
+        obj->unk_30 = 0;
+    }
+    obj->unk_4C.w = 1;
+    obj->update = Carried_Update;
+    obj->collision = 0;
+    carrier->unk_4C.w = (s32)obj;
+    sThrowSpeed = -1.0f;
+    switch (obj->type) {
+        case 0x1E:
+        case 0x20:
+            obj->anim = -1;
+            obj->draw = Obj_DrawAttached;
+            break;
+        case 0x18:
+            obj->unk_68 = 0;
+            obj->draw = func_8004B7D8;
+            break;
+        case 0x19:
+        case 0x1B:
+            obj->unk_68 = 0;
+            obj->draw = ModelActor_DrawAttached;
+            break;
+        default:
+            obj->draw = ModelActor_DrawAttached;
+            break;
+    }
+}
+
+/* Releases the object `carrier` holds: it gets its own update function back by type. */
+void Obj_Release(Object *carrier) {
+    Object *held = (Object *)carrier->unk_4C.w;
+
+    if (held == NULL) {
+        carrier->unk_4C.w = 0;
+    } else {
+        held->collision = 0;
+        held->unk_4C.w = 0;
+        carrier->unk_4C.w = 0;
+        held->draw = ModelActor_Draw;
+        switch (held->type) {
+            case 0x15:
+                held->update = Minotaur_Update;
+                break;
+            case 0x16:
+                held->update = Cyclops_Update;
+                break;
+            case 0x18:
+                if (held->vid == 0x16 && held->unk_9C == 1) {
+                    held->update = Ares_SummonWaves;
+                } else if (held->vid == 0x16 && held->unk_9C == 2) {
+                    held->update = Ares_Split;
+                } else {
+                    held->update = func_8004DA10;
+                }
+                held->draw = func_8004B750;
+                break;
+            case 0x19:
+                held->update = Thief_Update;
+                break;
+            case 0x1B:
+                held->update = Satyr_Update;
+                break;
+            case 0x1E:
+            case 0x20:
+                held->update = Obj_FallToFloor;
+                held->draw = (void (*)(Object *))func_80014044;
+                break;
+            default:
+                held->update = Obj_NoOp;
+                held->draw = (void (*)(Object *))func_80014044;
+                break;
+        }
+    }
+}
+
+/* Puts down what `carrier` holds (Obj_Release); `throwIt` throws it (Actor_PlaceInFront). In area 0,
+ * an object with unk_3C == -99 marks the current trigger when gDialogVars.chironStep is 1. */
+void Obj_PutDown(Object *carrier, s32 throwIt) {
+    Object *held = (Object *)carrier->unk_4C.w;
+
+    if (held == NULL) {
+        carrier->unk_4C.w = 0;
+        return;
+    }
+    if (gCurrentArea == 0 && held->unk_3C == -99) {
+        if (gTriggers[gTrigChironDropRock].activated == 0 && gDialogVars.chironStep == 1) {
+            gTriggers[gTrigChironDropRock].activated = gDialogVars.chironStep;
+        }
+    }
+    Obj_Release(carrier);
+    if (held->type == 0x20 && held->unk_30 == 2) {
+        Audio_PlaySfxAt(0x7A, 0, 6000.0f, carrier->worldPos, 0);
+    }
+    if (throwIt) {
+        Actor_PlaceInFront(carrier, held);
+    }
+}
+
+/* Throws the object `carrier` holds: it starts its flight (state 2 of Throwable_Fly) from the
+ * carrier's hand (or from the carrier's position raised by its height, for type 0x20), heading
+ * the carrier's way, and becomes gThrownObject. Carried actors take damage from the throw. */
+void Obj_Throw(Object *carrier) {
+    s32 heldW = carrier->unk_4C.w;
+    s32 height = 0;
+
+    if (heldW != 0) {
+        Object *held = (Object *)heldW;
+
+        held->unk_4C.w = 2;
+        held->draw = ModelActor_Draw;
+        switch (held->type) {
+            case 0x20:
+                held->draw = (void (*)(Object *))func_80014044;
+                height = carrier->height;
+                break;
+            case 0x1E:
+                held->draw = (void (*)(Object *))func_80014044;
+                held->shadowSize = 0.0f;
+                break;
+            case 0x15:
+            case 0x19:
+            case 0x1B:
+                Obj_TakeDamage(carrier, held, 200);
+                break;
+            case 0x18:
+                switch (held->vid) {
+                    case 0xE:
+                    case 0xF:
+                    case 0x10:
+                    case 0x11:
+                    case 0x12:
+                    case 0x16:
+                    case 0x17:
+                    case 0x18:
+                    case 0x19:
+                    case 0x1A:
+                    case 0x1B:
+                    case 0x1C:
+                    case 0x1D:
+                    case 0x1E:
+                    case 0x1F:
+                    case 0x20:
+                        Obj_TakeDamage(carrier, held, 300);
+                        break;
+                    case 0x14:
+                        Obj_TakeDamage(carrier, held, 400);
+                        break;
+                    case 0x15:
+                        Obj_TakeDamage(carrier, held, 500);
+                        break;
+                }
+                held->draw = func_8004B750;
+                break;
+        }
+        if (height == -1) {
+            Obj_GetMtxWorldPos(carrier, held->worldPos, &D_800BC9E8, 0);
+        } else {
+            held->worldPos[0] = carrier->worldPos[0];
+            held->worldPos[1] = carrier->worldPos[1] + height;
+            held->worldPos[2] = carrier->worldPos[2];
+        }
+        held->unk_50 = carrier->rotY;
+        gThrownObject = held;
+        held->rotY = (carrier->rotY - 0x8000) & 0xFFFF;
+        carrier->unk_4C.w = 0;
+    }
+}
+
+/* Per-frame update of a carried or thrown object (update while carried). While it flies
+ * (Throwable_Fly) carried actors play their held/thrown animations and hit what they meet
+ * (Obj_BumpActors); the Minotaur regains health and breaks free when unk_68 runs out. Once it
+ * stops, each actor type gets up and returns to its own update. */
+void Carried_Update(Object *obj) {
+    s32 result;
+    s32 damage;
+
+    if ((obj->unk_4C.w & 0xFFFF) > 0) {
+        result = Throwable_Fly(obj);
+        switch (obj->type) {
+            case 0x15:
+                obj->health += 5;
+                if (obj->health > obj->maxHealth) {
+                    obj->health = obj->maxHealth;
+                }
+                if (obj->unk_68 != 0) {
+                    obj->unk_68--;
+                    ModelActor_AnimLoop(obj);
+                    if (result == 2) {
+                        ModelActor_SetAnim(obj, 0x9F, 0x190);
+                        Obj_BumpActors(obj, 200, 200, 200, 200, 1000);
+                    } else if (obj->unk_68 < 40) {
+                        ModelActor_SetAnim(obj, 0x9B, 0x190);
+                    } else {
+                        ModelActor_SetAnim(obj, 0xA3, 0x100);
+                    }
+                } else {
+                    Obj_PutDown(gPlayer, 1);
+                }
+                break;
+            case 0x18:
+                ModelActor_AnimLoop(obj);
+                if (result == 2) {
+                    ModelActor_SetAnim(obj, obj->unk_88 + 0xCB, 0x190);
+                    switch (obj->vid) {
+                        case 0xE:
+                        case 0xF:
+                        case 0x10:
+                        case 0x11:
+                        case 0x12:
+                        case 0x16:
+                        case 0x17:
+                        case 0x18:
+                        case 0x19:
+                        case 0x1A:
+                        case 0x1B:
+                        case 0x1C:
+                        case 0x1D:
+                        case 0x1E:
+                        case 0x1F:
+                        case 0x20:
+                            damage = 500;
+                            break;
+                        case 0x14:
+                        case 0x15:
+                            damage = 800;
+                            break;
+                    }
+                    Obj_BumpActors(obj, 100, 100, 100, 100, damage);
+                } else {
+                    ModelActor_SetAnim(obj, obj->unk_88 + 0xC6, 0x190);
+                }
+                break;
+            case 0x19:
+                ModelActor_AnimLoop(obj);
+                if (result == 2) {
+                    ModelActor_SetAnim(obj, 0x10D, 0x100);
+                    Obj_BumpActors(obj, 100, 100, 100, 100, 400);
+                } else {
+                    ModelActor_SetAnim(obj, 0x10A, 0x100);
+                }
+                break;
+            case 0x1B:
+                ModelActor_AnimLoop(obj);
+                if (result == 2) {
+                    ModelActor_SetAnim(obj, 0x132, 0x100);
+                    Obj_BumpActors(obj, 100, 100, 100, 100, 600);
+                } else {
+                    ModelActor_SetAnim(obj, 0x12F, 0x100);
+                }
+                break;
+            default:
+                if (result == 2) {
+                    Obj_BumpActors(obj, 150, 150, 150, 150, obj->unk_2C * 2);
+                }
+                break;
+        }
+    } else {
+        obj->collision = 0;
+        switch (obj->type) {
+            case 0x1B:
+                if (obj->health <= 0) {
+                    if (Obj_CanMoveBack(obj)) {
+                        ModelActor_SetAnim(obj, 0x12D, 300);
+                    } else {
+                        ModelActor_SetAnim(obj, 0x12E, 300);
+                    }
+                } else {
+                    if (Obj_CanMoveBack(obj)) {
+                        ModelActor_SetAnim(obj, 0x129, 300);
+                    } else {
+                        ModelActor_SetAnim(obj, 0x12A, 300);
+                    }
+                }
+                if (ModelActor_AnimOnce(obj) == 1) {
+                    obj->update = Satyr_Update;
+                }
+                break;
+            case 0x15:
+                gFloorY = obj->floorY;
+                Obj_MoveAndLand(obj, 0);
+                obj->floorY = gFloorY;
+                ModelActor_SetAnim(obj, 0xA0, 0x100);
+                if (ModelActor_AnimOnce(obj) == 1) {
+                    obj->update = Minotaur_Update;
+                    Actor_FloorHazard(obj);
+                }
+                break;
+            case 0x18:
+                if (obj->health <= 0) {
+                    if (Obj_CanMoveBack(obj)) {
+                        ModelActor_SetAnim(obj, obj->unk_88 + 0xCC, 0x180);
+                    } else {
+                        ModelActor_SetAnim(obj, obj->unk_88 + 0xCD, 0x180);
+                    }
+                } else {
+                    if (Obj_CanMoveBack(obj)) {
+                        ModelActor_SetAnim(obj, obj->unk_88 + 0xCE, 0x100);
+                    } else {
+                        ModelActor_SetAnim(obj, obj->unk_88 + 0xCF, 0x100);
+                    }
+                }
+                if (ModelActor_AnimOnce(obj) == 1) {
+                    if (obj->vid == 0x16) {
+                        if (obj->unk_9C == 1) {
+                            obj->update = Ares_SummonWaves;
+                        } else if (obj->unk_9C == 2) {
+                            obj->update = Ares_Split;
+                        } else {
+                            obj->update = func_8004DA10;
+                        }
+                    } else {
+                        obj->update = func_8004DA10;
+                    }
+                }
+                break;
+            case 0x19:
+                if (obj->health <= 0) {
+                    if (Obj_CanMoveBack(obj)) {
+                        ModelActor_SetAnim(obj, 0x10E, 0x180);
+                    } else {
+                        ModelActor_SetAnim(obj, 0x10F, 0x180);
+                    }
+                } else {
+                    if (Obj_CanMoveBack(obj)) {
+                        ModelActor_SetAnim(obj, 0x110, 0x100);
+                    } else {
+                        ModelActor_SetAnim(obj, 0x111, 0x100);
+                    }
+                }
+                if (ModelActor_AnimOnce(obj) == 1) {
+                    obj->update = Thief_Update;
+                }
+                break;
+            case 0x20:
+                if (gCurrentArea == 0 && obj->unk_3C == -1 &&
+                    (gDialogVars.chironStep == 1 || gDialogVars.chironStep == 2)) {
+                    if (++gDialogVars.rocksThrown >= 8) {
+                        gTriggers[gTrigChironRocksDone].activated = 1;
+                    }
+                    if (gTriggers[gTrigChironThrow].activated == 0 && gDialogVars.chironStep == 1) {
+                        gTriggers[gTrigChironThrow].activated = gDialogVars.chironStep;
+                    }
+                }
+                obj->update = Obj_NoOp;
+                break;
+            case 0x1E: {
+                s32 diff;
+                s32 offset;
+
+                obj->update = Obj_NoOp;
+                obj->health = 0;
+                diff = WrapAngleS16(obj->unk_50 - obj->rotY);
+                offset = 0x4000 - ABS(diff);
+                obj->unk_68 = ABS(offset) >> 11;
+                if (Obj_InView(obj, gPlayer, 0x8000, 0) ? !Obj_CanMoveBack(obj)
+                                                               : Obj_CanMoveForward(obj)) {
+                    obj->unk_60 = -1;
+                    obj->unk_50 = obj->rotY;
+                } else {
+                    obj->unk_60 = -2;
+                    obj->unk_50 = (obj->rotY + 0x8000) & 0xFFFF;
+                }
+                Dummy_KnockOver(obj);
+                obj->update = Dummy_KnockOver;
+                break;
+            }
+            default:
+                obj->update = Obj_NoOp;
+                break;
+        }
+        obj->vel[1] = 0.0f;
+    }
+}
+
+/* Stores in other->viewAngle the angle of `other` seen from `obj`, relative to obj's heading;
+ * returns whether it is on the positive side (0 when `other` has no health left). */
+s32 Obj_SideOf(Object *obj, Object *other) {
+    s32 angle;
+
+    if (other->health > 0) {
+        angle = WrapAngleS16(atan2s(other->worldPos[0] - obj->worldPos[0], other->worldPos[2] - obj->worldPos[2]) -
+                             obj->rotY);
+        other->viewAngle = angle;
+        return angle >= 0;
+    }
+    return 0;
+}
+
+/* Whether `target` lies within the cone `fov` wide around obj's heading (the absolute angle is
+ * stored in target->viewAngle) and, if `checkSight`, nothing blocks the line between their heads
+ * (positions raised by height). A target with max health but none left only counts as type
+ * 0x16. */
+/* The absolute angle is kept in another register; the cone test branches the other way. */
+#ifdef NON_MATCHING
+s32 Obj_InView(Object *obj, Object *target, s32 fov, s32 checkSight) {
+    s32 angle;
+
+    if (target->maxHealth <= 0 || target->type == 0x16 || target->health > 0) {
+        angle = WrapAngleS16(atan2s(target->worldPos[0] - obj->worldPos[0], target->worldPos[2] - obj->worldPos[2]) -
+                             obj->rotY);
+        angle = ABS(angle);
+        target->viewAngle = angle;
+        if (fov >> 1 < angle) {
+            return 0;
+        }
+        if (checkSight) {
+            obj->worldPos[1] += obj->height;
+            target->worldPos[1] += target->height;
+            if (Collision_SegmentBlocked((Vec3f *)obj->worldPos, (Vec3f *)target->worldPos)) {
+                obj->worldPos[1] -= obj->height;
+                target->worldPos[1] -= target->height;
+                return 0;
+            }
+            obj->worldPos[1] -= obj->height;
+            target->worldPos[1] -= target->height;
+        }
+        return 1;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("src/game/world/actor", Obj_InView);
+#endif
+
+/* $s0/$s1 allocation of angle and range differs. */
+#ifdef NON_MATCHING
+/* Whether (targetX, targetZ) lies within the cone of width `range` (16-bit angle) around
+ * `angle` as seen from (x, z). */
+s32 PointInCone(f32 x, f32 z, s32 angle, f32 targetX, f32 targetZ, s32 range) {
+    angle = WrapAngleS16(atan2s(targetX - x, targetZ - z) - angle);
+    if (angle < 0) {
+        angle = -angle;
+    }
+    return (range >> 1) >= angle;
+}
+#else
+INCLUDE_ASM("src/game/world/actor", PointInCone);
+#endif
+
+/* Whether `target` is alive, within `dist` (3D) of `obj` and inside the cone of width `angle`
+ * around obj's heading. */
+s32 Obj_CanHit(Object *obj, Object *target, s32 angle, s32 dist) {
+    s32 diff;
+
+    if (target->health <= 0 || dist < Obj_Distance(target, obj, 1, 0)) {
+        return FALSE;
+    }
+    diff = WrapAngleS16(atan2s(target->worldPos[0] - obj->worldPos[0], target->worldPos[2] - obj->worldPos[2]) - obj->rotY);
+    return ABS(diff) <= (angle >> 1);
+}
+
+/* Whether `obj` and `target` face each other (each within the other's cone of width `angle`). */
+s32 Obj_FacingEachOther(Object *obj, Object *target, s32 angle) {
+    if (target == NULL || obj == NULL) {
+        return FALSE;
+    }
+    if (!Obj_InView(obj, target, angle, 0) || !Obj_InView(target, obj, angle, 0)) {
+        return FALSE;
+    }
+    return TRUE;
+}
+
+/* Saved-register allocation differs (obj, best, bestBehindDist). */
+#ifdef NON_MATCHING
+/* Nearest object of type lo..hi within `range` (horizontal) inside obj's cone of width `angle`;
+ * when there is none and `orBehind`, the nearest one within `range` outside the cone. */
+Object *Obj_FindNearestInCone(Object *obj, s32 lo, s32 hi, s32 range, s32 angle, s32 orBehind) {
+    Object *best = NULL;
+    Object *cur = NULL;
+    Object *bestBehind = NULL;
+    s32 bestBehindDist = range + 1;
+    s32 bestDist = bestBehindDist;
+    s32 dist;
+
+    while ((cur = Obj_FindTypeRange(lo, hi, cur, 0)) != NULL) {
+        if (Obj_InView(obj, cur, angle, 0)) {
+            dist = Obj_Distance(cur, obj, 0, 0);
+            if (dist < range && dist < bestDist) {
+                best = cur;
+                bestDist = dist;
+            }
+        } else if (best == NULL) {
+            dist = Obj_Distance(cur, obj, 0, 0);
+            if (dist < range && dist < bestBehindDist) {
+                bestBehind = cur;
+                bestBehindDist = dist;
+            }
+        }
+    }
+    if (orBehind) {
+        if (best == NULL) {
+            return bestBehind;
+        }
+    }
+    return best;
+}
+#else
+INCLUDE_ASM("src/game/world/actor", Obj_FindNearestInCone);
+#endif
+
+/* Nearest object of type lo..hi within `range` (horizontal) of `obj`; Obj_FindTypeRange's
+ * flag is `arg4`; with `checkLine`, only objects not hidden behind a wall. */
+Object *Obj_FindNearest(Object *obj, s32 lo, s32 hi, s32 range, s32 arg4, s32 checkLine) {
+    Object *best = NULL;
+    Object *cur = NULL;
+    s32 bestDist = range + 1;
+    s32 dist;
+
+    while ((cur = Obj_FindTypeRange(lo, hi, cur, arg4)) != NULL) {
+        if (checkLine && Collision_SegmentBlocked((Vec3f *)obj->worldPos, (Vec3f *)cur->worldPos)) {
+            continue;
+        }
+        dist = Obj_Distance(cur, obj, 0, 0);
+        if (dist < range && dist < bestDist) {
+            best = cur;
+            bestDist = dist;
+        }
+    }
+    return best;
+}
+
+/* Lock-on cycling: collects the objects of type lo..hi within `range` of `obj` into
+ * gLockOnList sorted by distance, then returns the next one after the previous choice (the
+ * nearest when the nearest changed or the list wrapped). */
+Object *LockOn_Next(Object *obj, Object *current, s32 lo, s32 hi, s32 range, s32 arg5) {
+    Object *prevNearest;
+    Object *cur = NULL;
+    s32 count = 0;
+    s32 i;
+    s32 dist;
+
+    prevNearest = gLockOnList[0].obj;
+    for (i = 0; i < 10; i++) {
+        gLockOnList[i].obj = NULL;
+        gLockOnList[i].dist = range + 1;
+    }
+    Obj_Distance(current, obj, 0, 0);
+    while ((cur = Obj_FindTypeRange(lo, hi, cur, arg5)) != NULL) {
+        dist = Obj_Distance(cur, obj, 0, 0);
+        if (dist < range) {
+            gLockOnList[count].obj = cur;
+            gLockOnList[count].dist = dist;
+            count++;
+        }
+    }
+    if (count >= 2) {
+        LockOn_Sort(gLockOnList, 0, count);
+        if (gLockOnList[0].obj != prevNearest || ++sLockOnIndex >= count) {
+            sLockOnIndex = 0;
+        }
+        return gLockOnList[sLockOnIndex].obj;
+    }
+    return gLockOnList[0].obj;
+}
+
+/* Quicksort of list[left..right] by distance (K&R qsort). */
+void LockOn_Sort(LockOnEntry *list, s32 left, s32 right) {
+    s32 i;
+    s32 last;
+
+    if (left < right) {
+        LockOn_Swap(list, left, (left + right) >> 1);
+        last = left;
+        for (i = left + 1; i <= right; i++) {
+            if (list[i].dist < list[left].dist) {
+                LockOn_Swap(list, ++last, i);
+            }
+        }
+        LockOn_Swap(list, left, last);
+        LockOn_Sort(list, left, last - 1);
+        LockOn_Sort(list, last + 1, right);
+    }
+}
+
+/* Swaps list[i] and list[j]. */
+void LockOn_Swap(LockOnEntry *list, s32 i, s32 j) {
+    LockOnEntry tmp;
+
+    tmp.obj = list[i].obj;
+    tmp.dist = list[i].dist;
+    list[i].obj = list[j].obj;
+    list[i].dist = list[j].dist;
+    list[j].obj = tmp.obj;
+    list[j].dist = tmp.dist;
+}
+
+/* `attacker` hits `target` for `damage`: unless the target is the player and is invulnerable
+ * (gPlayerInvulnTimer, or shielded per character), rumbles for the player, lowers health (not
+ * below 0) and shows the enemy health bar (not for type 0xD). Returns TRUE when the hit kills. */
+s32 Obj_TakeDamage(Object *attacker, Object *target, s32 damage) {
+    D_801460E8 = 0;
+    if (target->health > 0) {
+        if (target == gPlayer) {
+            if (gPlayerInvulnTimer != 0) {
+                return FALSE;
+            }
+            switch (target->vid) {
+                case 1:
+                case 2:
+                    if (target->unk_7C != 0) {
+                        return FALSE;
+                    }
+                    break;
+                case 3:
+                case 4:
+                    if (target->unk_50 != 0) {
+                        return FALSE;
+                    }
+                    break;
+                case 5:
+                default:
+                    break;
+            }
+            Rumble_SendCmd(3, 0);
+            Rumble_SendCmd(2, 3);
+            Rumble_SendCmd(4, 0);
+        }
+        target->health -= damage;
+        if (target->health < 0) {
+            target->health = 0;
+        }
+        if (target->type != 0xD) {
+            gEnemyHealthBar->unk_58 = (s32)target;
+            gEnemyHealthBar->unk_5C = target->health;
+            gEnemyHealthBar->unk_60 = target->maxHealth;
+            gEnemyHealthBar->unk_64 = 160;
+        }
+        if (target->health == 0) {
+            target->alpha = 0xFF;
+            return TRUE;
+        }
+        if (target->hitDamage != 0) {
+            target->hitFrames--;
+        } else {
+            target->hitFrames = 0;
+        }
+        target->hitDamage -= damage;
+    }
+    return FALSE;
+}
+
+/* The type == 0x1E test branches the other way. */
+#ifdef NON_MATCHING
+/* Spawns the spinning daze effect (slot 0x52, type 0x45) above `obj`; its height depends on
+ * obj's type. */
+void DazeFx_Spawn(Object *obj) {
+    Object *fx = Obj_CreateModel(0x52);
+
+    fx->update = DazeFx_Update;
+    fx->renderState = RenderState_Pack(1, 1, 2, 3, 0, 0, 1, 0);
+    fx->type = 0x45;
+    fx->unk_54 = (s32)obj;
+    fx->alpha = 0xFF;
+    fx->scale[0] += 128.0f;
+    fx->scale[1] += 128.0f;
+    fx->scale[2] += 128.0f;
+    fx->rotY = RandRange(0, 0xFFFF);
+    if (obj->type < 0x15) {
+        fx->unk_50 = 330;
+    } else if (obj->type < 0x17) {
+        fx->unk_50 = 450;
+    } else if (obj->type == 0x1E) {
+        fx->unk_50 = 380;
+    } else {
+        fx->unk_50 = 330;
+    }
+}
+#else
+INCLUDE_ASM("src/game/world/actor", DazeFx_Spawn);
+#endif
+
+/* Daze effect update: spins above its owner (unk_54) and destroys itself once the owner is
+ * dead, gone, locked on by the player, or no longer dazed. */
+void DazeFx_Update(Object *obj) {
+    Object *owner = (Object *)obj->unk_54;
+    s32 done = FALSE;
+
+    if (owner != NULL) {
+        if (owner->health <= 0 || gPlayer->unk_4C.w == (s32)owner || owner->update == Actor_HeldUpdate ||
+            owner->alpha == 0 || owner->draw == Obj_NoOp) {
+            done = TRUE;
+        }
+    }
+    if (obj->unk_54 == 0) {
+        done = TRUE;
+    } else {
+        obj->rotY = (obj->rotY + 0x1100) & 0xFFFF;
+        obj->worldPos[0] = owner->worldPos[0];
+        obj->worldPos[1] = owner->worldPos[1] + (f32)obj->unk_50;
+        obj->worldPos[2] = owner->worldPos[2];
+        if (owner->type == 0x1E) {
+            if (owner->unk_60 >= 0) {
+                done = TRUE;
+            }
+        } else if (owner->unk_68 <= 0) {
+            done = TRUE;
+        }
+    }
+    if (done) {
+        obj->destroy(obj);
+    }
+}
+
+/* Register allocation differs: the ROM walks &other->worldPos[1] and keeps TRUE in $t0. */
+#ifdef NON_MATCHING
+/* Every other frame, finds the first actor (types 0xF..0x1E, 0x26..0x37, 0x3E) other than `obj`
+ * whose position is within obj's box (half sizes `rangeX`, `rangeY`, `rangeZ`) and horizontal
+ * distance `dist`, each widened by the actor's size; pushes it out of obj and applies the
+ * actor's contact handler with `damage` (type 0x3E instead hurts obj). Returns that actor. */
+Object *Obj_BumpActors(Object *obj, s32 rangeX, s32 rangeY, s32 rangeZ, s32 dist, s32 damage) {
+    Object *other;
+    Object *end;
+    s32 boxX;
+    s32 boxY;
+    s32 boxZ;
+    s32 radius;
+    s32 d;
+
+    if (gFrameCount & 1) {
+        return NULL;
+    }
+    other = Obj_First(0);
+    end = Obj_End(0);
+    for (; other <= end; other++) {
+        if (other == obj) {
+            continue;
+        }
+        switch (other->type) {
+            case 0x16:
+                boxX = rangeX + 250;
+                boxY = rangeY + 250;
+                boxZ = rangeZ + 250;
+                radius = dist + 250;
+                break;
+            case 0x15:
+            case 0x19:
+                boxX = rangeX + 150;
+                boxY = rangeY + 150;
+                boxZ = rangeZ + 150;
+                radius = dist + 150;
+                break;
+            case 0xF:
+                boxX = rangeX + 100;
+                boxY = rangeY + 50;
+                boxZ = rangeZ + 100;
+                radius = dist + 100;
+                break;
+            case 0x10:
+            case 0x11:
+            case 0x18:
+            case 0x1B:
+            case 0x1E:
+                boxX = rangeX + 100;
+                boxY = rangeY + 100;
+                boxZ = rangeZ + 100;
+                radius = dist + 100;
+                break;
+            case 0x3E:
+                boxX = rangeX;
+                boxY = rangeY;
+                radius = dist;
+                boxZ = rangeZ;
+                break;
+            default:
+                if (!IN_RANGE(other->type, 0x26, 0x38)) {
+                    continue;
+                }
+                boxX = rangeX + 200;
+                boxY = rangeY + 200;
+                boxZ = rangeZ + 200;
+                radius = dist + 200;
+                break;
+        }
+        if ((f32)boxX < fabsf(obj->worldPos[0] - other->worldPos[0])) {
+            continue;
+        }
+        if ((f32)boxZ < fabsf(obj->worldPos[2] - other->worldPos[2])) {
+            continue;
+        }
+        if ((f32)boxY < fabsf(obj->worldPos[1] - other->worldPos[1])) {
+            continue;
+        }
+        d = Obj_Distance(obj, other, 0, 0);
+        if (radius < d) {
+            continue;
+        }
+        Obj_PushOut(other, obj, radius, d);
+        switch (other->type) {
+            case 0x15:
+                Minotaur_Collide(other, NULL, NULL, 0, damage, 0x23, 0, TRUE);
+                break;
+            case 0x16:
+                Cyclops_Collide(other, NULL, NULL, 0, damage, 0x23, 0, TRUE, TRUE);
+                break;
+            case 0x18:
+                func_8004E72C(other, NULL, NULL, 0, damage, 0x23, 0, TRUE, TRUE, 0);
+                break;
+            case 0x19:
+                Thief_Contact(other, NULL, NULL, 0, damage, 0x23, 0, TRUE, TRUE);
+                break;
+            case 0xF:
+                Quadruped_Contact(other, NULL, NULL, 0, damage, 0x23, 0, TRUE);
+                break;
+            case 0x1E:
+                Dummy_Hit(other, NULL, NULL, 0, damage, 0x23, 0, TRUE);
+                break;
+            case 0x1B:
+                Satyr_Collide(other, NULL, NULL, 0, damage, 0x23, 0, TRUE, TRUE);
+                break;
+            case 0x10:
+                Witch_Contact(other, NULL, NULL, 0, damage, 0x23, 0, TRUE);
+                break;
+            case 0x11:
+                Harpy_Contact(other, NULL, NULL, 0, damage, 0x23, 0, TRUE);
+                break;
+            case 0x3E:
+                if (Obj_TakeDamage(other, obj, 25)) {
+                    obj->unk_28 = 0;
+                }
+                break;
+        }
+        return other;
+    }
+    return NULL;
+}
+#else
+INCLUDE_ASM("src/game/world/actor", Obj_BumpActors);
+#endif
+
+/* Turns obj's heading toward `target` by AngleApproach steps of `speed`. */
+void Obj_TurnToward(Object *obj, Object *target, s32 speed) {
+    s32 angle = atan2s(obj->worldPos[0] - target->worldPos[0], obj->worldPos[2] - target->worldPos[2]) & 0xFFFF;
+
+    obj->rotY = AngleApproach((angle + 0x8000) & 0xFFFF, obj->rotY & 0xFFFF, speed);
+}
+
+/* Actor spawner (FOTENT*, type 0x40): state unk_9C 0 waits until spawn group unk_34 has a kill
+ * to replace (gSpawnGroupKills[unk_34 - 1]), 1 waits 105 frames, 2 spawns actor type unk_50 at
+ * (unk_44, y, unk_4C) with the spawner's overrides and turns it to the player; unk_3C is the
+ * number of spawns left (state 3 = done). */
+void Spawner_Update(Object *obj) {
+    Object *actor;
+
+    switch (obj->unk_9C) {
+        case 0:
+            if (gSpawnGroupKills[obj->unk_34 - 1] >= 0) {
+                gSpawnGroupKills[obj->unk_34 - 1]--;
+                obj->unk_98 = 105;
+                obj->unk_9C = 1;
+                obj->unk_3C--;
+            }
+            break;
+        case 1:
+            if (obj->unk_98 != 0) {
+                obj->unk_98--;
+            } else {
+                obj->unk_9C = 2;
+            }
+            break;
+        case 2:
+            actor = actor_spawn(obj->unk_50, obj->unk_44, obj->worldPos[1], obj->unk_4C.w);
+            if (actor != NULL) {
+                actor->collision = 0;
+                Actor_SetParams(actor, NULL, obj->unk_50);
+                if (obj->unk_2C != 0) {
+                    actor->unk_2C = obj->unk_2C;
+                }
+                if (obj->unk_30 != 0) {
+                    actor->health = obj->unk_30;
+                    actor->maxHealth = obj->unk_30;
+                }
+                actor->unk_34 = obj->unk_34;
+                if (obj->unk_38 != 0) {
+                    actor->unk_38 = obj->unk_38;
+                }
+                if (obj->unk_54 != 0) {
+                    actor->unk_54 = obj->unk_54;
+                }
+                actor->unk_84 = 0x53;
+                switch (obj->unk_50) {
+                    case 2:
+                    case 0x32:
+                        actor->unk_94 = 10;
+                        break;
+                    case 0x22:
+                        actor->unk_94 = 20;
+                        break;
+                    default:
+                        actor->unk_94 = 5;
+                        break;
+                }
+                actor->unk_80 = -1;
+                Obj_UpdateSector(actor, obj->unk_44, obj->unk_4C.w);
+                Obj_TurnToward(actor, gPlayer, 1);
+            }
+            if (obj->unk_3C <= 0) {
+                obj->unk_9C = 3;
+            } else {
+                obj->unk_9C = 0;
+            }
+            break;
+    }
+}
+
+/* Creates the model actor in slot 0x3F at `src`'s position (type 0x45, update SpawnerModel_Update),
+ * with src's rotX/rotZ and health, heading from src's unk_48 in degrees, animation 12. */
+Object *Spawner_CreateModel(Object *src) {
+    Object *obj = ModelActor_Create(0x3F, src->worldPos[0], src->worldPos[1], src->worldPos[2]);
+
+    obj->renderState = RenderState_Pack(0, 1, 2, 3, 0, 0, 1, 0);
+    obj->rotZ = src->rotZ;
+    obj->rotX = src->rotX;
+    obj->rotY = src->unk_48 * -0xFFFF / 360;
+    obj->collision = 0;
+    obj->scale[0] = 256.0f;
+    obj->scale[1] = 256.0f;
+    obj->scale[2] = 256.0f;
+    obj->priority = 2;
+    obj->type = 0x45;
+    obj->update = SpawnerModel_Update;
+    obj->health = src->health;
+    obj->maxHealth = src->maxHealth;
+    ModelActor_SetAnim(obj, 12, 0x100);
+    return obj;
+}
+
+/* Wrecked spawner model: plays the damage animation once per hit (0xC..0xE by remaining
+ * health, 0xF and a crash sound at 0), then fades out and is destroyed after the collapse. */
+void SpawnerModel_Update(Object *obj) {
+    if (obj->unk_64 == 0) {
+        obj->unk_64 = ModelActor_AnimOnce(obj);
+    } else if (obj->unk_60 != 0) {
+        obj->unk_60 = 0;
+        obj->unk_64 = 0;
+        if (obj->health == 0) {
+            ModelActor_SetAnim(obj, 0xF, 0x100);
+            Audio_PlaySfxAt(0x40, 2, 5000.0f, obj->worldPos, 0);
+        } else {
+            f32 max = obj->maxHealth;
+
+            if ((s32)(max / 3.0f) >= obj->health) {
+                ModelActor_SetAnim(obj, 0xE, 0x100);
+            } else if ((s32)(max * 0.66f) >= obj->health) {
+                ModelActor_SetAnim(obj, 0xD, 0x100);
+            } else {
+                ModelActor_RestartAnim(obj, 0xC, 0x100);
+            }
+        }
+    }
+    if (obj->unk_64 == 1 && obj->anim == 0xF) {
+        obj->priority = 7;
+        obj->alpha -= 6;
+        if (obj->alpha <= 0) {
+            obj->alpha = 0;
+            obj->destroy(obj);
+        }
+    }
+}
+
+/* Destroyed spawner: kinds 1..3 (unk_44) leave debris model 0x3C..0x3E; otherwise fades out,
+ * drops its item and is destroyed. */
+void Spawner_Destroyed(Object *obj) {
+    obj->collision = 0;
+    if (obj->unk_44 == 1) {
+        Obj_SpawnDebris(obj, 0x3C, 9);
+        obj->destroy(obj);
+    } else if (obj->unk_44 == 2) {
+        Obj_SpawnDebris(obj, 0x3D, 10);
+        obj->destroy(obj);
+    } else if (obj->unk_44 == 3) {
+        Obj_SpawnDebris(obj, 0x3E, 11);
+        obj->destroy(obj);
+    } else {
+        obj->priority = 8;
+        obj->alpha -= 6;
+        if (obj->alpha < 0) {
+            obj->alpha = 0;
+            Obj_DropItem(obj);
+            obj->destroy(obj);
+        }
+    }
+}
+
+/* Hit handler of the spawner (Spawner_Update): creates its damage model on the first hit, takes
+ * `damage` from `other`; destroyed → Spawner_Destroyed, else the model plays its hurt animation. */
+/* NON_MATCHING: the ROM loads unk_8C into $v0 and copies it to $v1 in the first branch. */
+#ifdef NON_MATCHING
+s32 Spawner_Contact(Object *obj, Object *other, s32 damage, s32 arg3, s32 arg4) {
+    s32 result = 0;
+
+    if (damage != 0 && (other == NULL || gWallObject == obj)) {
+        obj->unk_28 = 0xC4;
+        obj->unk_88 = arg3;
+        if (obj->update == Spawner_Update && obj->unk_8C == 0) {
+            obj->draw = Obj_NoOp;
+            obj->unk_8C = (s32)Spawner_CreateModel(obj);
+        }
+        if (Obj_TakeDamage(other, obj, damage)) {
+            Object *model;
+
+            if (obj->cooldown == 0) {
+                Audio_PlaySfxAt(guRandom() % 2 + 0x80, 1, 5000.0f, obj->worldPos, 0);
+                obj->cooldown = 5;
+            }
+            if ((model = (Object *)obj->unk_8C) != NULL) {
+                model->unk_28 = 0;
+                model->unk_30 = arg3;
+                model->unk_60 = 1;
+                model->health = 0;
+            }
+            obj->unk_28 = 0;
+            obj->update = Spawner_Destroyed;
+            Spawner_Destroyed(obj);
+        } else if (obj->unk_8C != 0) {
+            Object *model;
+
+            if (obj->cooldown == 0) {
+                Audio_PlaySfxAt(guRandom() % 2 + 0x80, 1, 5000.0f, obj->worldPos, 0);
+                obj->cooldown = 5;
+            }
+            model = (Object *)obj->unk_8C;
+            model->unk_28 = 0x94;
+            model->unk_30 = arg3;
+            model->unk_60 = 1;
+            model->health = obj->health;
+        }
+        result |= 1;
+        return result;
+    }
+}
+#else
+INCLUDE_ASM("src/game/world/actor", Spawner_Contact);
+#endif
+
+/* Hit handler of the level objects held in gAstrGong0..gAstrGong2 (only flinch, set
+ * gAstrFire's unk_88 to 600) and gGrypStatue0..gGrypStatue3 (take damage; when destroyed call
+ * func_800381EC(unk_74) and Spawner_Destroyed). Needs `other` to face `obj` (Obj_InHitArc). */
+s32 ScriptObj_Contact(Object *obj, Object *other, s32 damage, s32 arg3, s32 arg4) {
+    s32 result = 0;
+    s32 killed;
+
+    if (damage != 0 && gWallObject == obj) {
+        if (Obj_InHitArc(other, obj, arg4, 0xA000)) {
+            if (obj == (Object *)gAstrGong0 || obj == (Object *)gAstrGong1 || obj == (Object *)gAstrGong2) {
+                obj->unk_28 = 0xC4;
+                obj->unk_88 = arg3;
+                if (obj->cooldown == 0) {
+                    Audio_PlaySfxAt(0x16, 2, 6000.0f, other->worldPos, 0);
+                    obj->cooldown = 9;
+                }
+                result |= 1;
+                ((Object *)gAstrFire)->unk_88 = 600;
+            } else if (obj == (Object *)gGrypStatue0 || obj == (Object *)gGrypStatue1 || obj == (Object *)gGrypStatue2 ||
+                       obj == (Object *)gGrypStatue3) {
+                obj->unk_28 = 0xC4;
+                obj->unk_88 = arg3;
+                killed = Obj_TakeDamage(other, obj, damage);
+                result |= 1;
+                if (killed) {
+                    func_800381EC((Object *)obj->unk_74);
+                    obj->unk_28 = 0;
+                    obj->update = Spawner_Destroyed;
+                    Spawner_Destroyed(obj);
+                }
+            }
+        }
+        return result;
+    }
+}
+
+/* Whether the object's (x, z) lies inside sector number `sector` (even-odd test against the
+ * sector's polygon). */
+s32 ObjectisInSector(Object *obj, s32 sector) {
+    s32 pt[2];
+    Sector *found;
+    s32 (*prev)[2];
+    s32 (*cur)[2];
+    s32 ok = FALSE;
+    s32 i;
+    s32 inside = 0;
+    s32 above;
+    s32 curAbove;
+
+    for (i = 0; i < gSectorMax; i++) {
+        if (i == sector) {
+            ok = TRUE;
+            found = &gSectors[i];
+            break;
+        }
+    }
+    if (!ok) {
+        fatal_error("ObjectisInSector(): Couldn't find sector id:%d\n");
+    }
+    pt[0] = obj->worldPos[0];
+    pt[1] = obj->worldPos[2];
+    prev = found->points;
+    above = pt[1] >= prev[0][1];
+    for (i = 1; i < found->count; i++) {
+        cur = &found->points[i];
+        curAbove = pt[1] >= cur[0][1];
+        if (above != curAbove) {
+            if (((cur[0][1] - pt[1]) * (prev[0][0] - cur[0][0]) >= (cur[0][0] - pt[0]) * (prev[0][1] - cur[0][1])) == curAbove) {
+                inside = !inside;
+            }
+        }
+        prev = cur;
+        above = curAbove;
+    }
+    return inside;
+}
+
+/* Whether the object's (x, z) lies inside any sector whose kind is `kind`. */
+s32 Obj_InSectorKind(Object *obj, s32 kind) {
+    s32 pt[2];
+    Sector *s;
+    s32 (*prev)[2];
+    s32 (*cur)[2];
+    s32 i;
+    s32 j;
+    s32 inside = 0;
+    s32 above;
+    s32 curAbove;
+
+    for (i = 0; i < gSectorMax; i++) {
+        if (gSectors[i].kind == kind) {
+            s = &gSectors[i];
+            pt[0] = obj->worldPos[0];
+            pt[1] = obj->worldPos[2];
+            prev = s->points;
+            above = pt[1] >= prev[0][1];
+            for (j = 1; j < s->count; j++) {
+                cur = &s->points[j];
+                curAbove = pt[1] >= cur[0][1];
+                if (above != curAbove) {
+                    if (((cur[0][1] - pt[1]) * (prev[0][0] - cur[0][0]) >= (cur[0][0] - pt[0]) * (prev[0][1] - cur[0][1])) == curAbove) {
+                        inside = !inside;
+                    }
+                }
+                prev = cur;
+                above = curAbove;
+            }
+            if (inside) {
+                return inside;
+            }
+        }
+    }
+    return inside;
+}
+
+/* Whether (x, z) lies inside sector `sector`. */
+s32 PointInSector(s32 x, s32 z, s32 sector) {
+    s32 pt[2];
+    Sector *s = &gSectors[sector];
+    s32 (*prev)[2];
+    s32 (*cur)[2];
+    s32 j;
+    s32 inside;
+    s32 above;
+    s32 curAbove;
+
+    pt[0] = x;
+    pt[1] = z;
+    prev = s->points;
+    inside = 0;
+    above = pt[1] >= prev[0][1];
+    for (j = 1; j < s->count; j++) {
+        cur = &s->points[j];
+        curAbove = pt[1] >= cur[0][1];
+        if (above != curAbove) {
+            if (((cur[0][1] - pt[1]) * (prev[0][0] - cur[0][0]) >= (cur[0][0] - pt[0]) * (prev[0][1] - cur[0][1])) == curAbove) {
+                inside = !inside;
+            }
+        }
+        prev = cur;
+        above = curAbove;
+    }
+    return inside;
+}
+
+/* Stores in obj->unk_80 the first sector containing (x, z): sectors of kind 4 are skipped, the
+ * player also skips kind 2 (and gets -1 when outside the first candidate), other objects only
+ * consider kind 0. */
+void Obj_UpdateSector(Object *obj, s32 x, s32 z) {
+    s32 i;
+
+    for (i = 0; i < gSectorMax; i++) {
+        if (gSectors[i].kind != 4) {
+            if (obj == gPlayer) {
+                if (gSectors[i].kind != 2) {
+                    if (PointInSector(x, z, i)) {
+                        obj->unk_80 = i;
+                        return;
+                    }
+                    obj->unk_80 = -1;
+                }
+            } else if (gSectors[i].kind == 0 && PointInSector(x, z, i)) {
+                obj->unk_80 = i;
+                return;
+            }
+        }
+    }
+}
+
+/* Moves a bouncing pickup: gravity plus `bounce` / 4 upward, horizontal velocity, landing; on
+ * landing it bounces again at 3/4 of `bounce`. Returns the new bounce speed. */
+/* NON_MATCHING: the ROM stores vel[1] and reloads it, and allocates obj/bounce to $s1/$s0. */
+#ifdef NON_MATCHING
+s32 Pickup_Bounce(Object *obj, s32 bounce) {
+    f32 ticks;
+    f32 dx;
+    f32 dz;
+    s32 landed;
+
+    Obj_SavePos(obj);
+    ticks = gDeltaTicks;
+    dx = obj->vel[0] * ticks / 100.0f;
+    dz = obj->vel[2] * ticks / 100.0f;
+    obj->vel[1] = obj->vel[1] + (f32)(bounce >> 2) * gDeltaTime - gDeltaTime * 11500.0f;
+    obj->worldPos[1] += obj->vel[1] * gDeltaTime;
+    obj->worldPos[0] += dx;
+    obj->worldPos[2] += dz;
+    gFloorY = obj->floorY;
+    landed = Obj_MoveAndLand(obj, 0);
+    obj->floorY = gFloorY;
+    if (landed) {
+        obj->worldPos[1] = gFloorY + 1.0f;
+        bounce = bounce * 0.75;
+        obj->vel[1] = bounce;
+    }
+    return bounce;
+}
+#else
+INCLUDE_ASM("src/game/world/actor", Pickup_Bounce);
+#endif
+
+/* Pickup update: spins; counts down its lifetime (unk_54 > 0) and fades out at 0; a pickup with
+ * lifetime 0 is taken (Obj_StartFadeOut); bounces while unk_40 > 100. */
+void Pickup_Update(Object *obj) {
+    obj->rotY = (obj->rotY + 0x300) & 0xFFFF;
+    if (obj->unk_54 > 0) {
+        obj->unk_54--;
+        if (obj->unk_54 == 0) {
+            Obj_StartFadeOut(obj, 0, 0x20);
+            return;
+        }
+    } else if (obj->unk_54 == 0) {
+        obj->draw = Obj_NoOp;
+        Obj_StartFadeOut(obj, 0, 0x100);
+        return;
+    }
+    if ((s32)obj->unk_40 > 100) {
+        obj->unk_40 = Pickup_Bounce(obj, obj->unk_40);
+    }
+}
+
+/* Drops the object's item (object slot unk_84, amount unk_94) at its position as a bouncing
+ * pickup (type 0x46); dinars (0x53) or an amount of 0 vanish after 200 frames. */
+void Obj_DropItem(Object *obj) {
+    Object *item;
+
+    if (obj != NULL && obj->unk_84 != -1) {
+        item = Obj_CreateModel(obj->unk_84);
+        item->renderState = RenderState_Pack(0, 1, 2, 3, 0, 0, 1, 0);
+        item->type = 0x46;
+        item->update = Pickup_Update;
+        item->worldPos[0] = obj->worldPos[0];
+        item->worldPos[1] = obj->worldPos[1];
+        item->worldPos[2] = obj->worldPos[2];
+        item->shadowSize = 100.0f;
+        item->health = 100;
+        item->unk_40 = 0xB22;
+        item->dist = 1;
+        item->vel[1] = 2850.0f;
+        item->alpha = 0xFF;
+        item->floorY = item->worldPos[1];
+        if (obj->unk_94 != 0) {
+            item->unk_58 = obj->unk_94;
+            if (obj->unk_84 != 0x53) {
+                item->unk_54 = -1;
+            } else {
+                item->unk_54 = 200;
+            }
+        } else {
+            item->unk_54 = 200;
+        }
+        Audio_PlaySfxAt(guRandom() % 2 + 0x91, 1, 6000.0f, item->worldPos, 0);
+    }
+}
+
+/* Pickup touched by `other` (the player) within 100: applies item vid (0x53 dinars, 0x54..0x57
+ * health, 0x58 silver key, 0x59..0x5C potions) with its on-screen message and sound. */
+s32 Pickup_Contact(Object *obj, Object *other) {
+    s32 range;
+    s32 dist;
+    s32 *count;
+
+    if (obj->unk_54 == 0) {
+        return 0;
+    }
+    range = 100;
+    if (fabsf(other->worldPos[0] - obj->worldPos[0]) > range) {
+        return 0;
+    }
+    if (fabsf(other->worldPos[2] - obj->worldPos[2]) > range) {
+        return 0;
+    }
+    if (fabsf(other->worldPos[1] - obj->worldPos[1]) > range) {
+        return 0;
+    }
+    dist = Obj_Distance(other, obj, FALSE, FALSE);
+    obj->dist = 1;
+    if (dist > range) {
+        return 0;
+    }
+    switch (obj->vid) {
+        case 0x53:
+            gItems[1].count += obj->unk_58;
+            gDinarEffect->unk_80 = 0x5B;
+            gDinarEffect->unk_7C += 5;
+            gDinarEffect->worldPos[0] = other->worldPos[0];
+            gDinarEffect->worldPos[1] = other->worldPos[1];
+            gDinarEffect->worldPos[2] = other->worldPos[2];
+            gMessageTimer = 45;
+            sprintf(gMessageText, "%d Dinars", obj->unk_58);
+            gMessageColor[0] = 0xFF;
+            gMessageColor[1] = 0xFF;
+            gMessageColor[2] = 0xFF;
+            obj->unk_54 = 0;
+            break;
+        case 0x55:
+            gMessageColor[0] = 0x30;
+            gMessageColor[1] = 0xFF;
+            gMessageColor[2] = 0x30;
+            gMessageTimer = 45;
+            gPlayer->health += 100;
+            if (gPlayer->health >= gPlayer->maxHealth) {
+                gPlayer->health = gPlayer->maxHealth;
+                __builtin_strcpy(gMessageText, "Full Health");
+            } else {
+                __builtin_strcpy(gMessageText, "+100 Health");
+            }
+            obj->unk_54 = 0;
+            Audio_PlaySfxAt(0x5D, 0, 4000.0f, other->worldPos, 0);
+            break;
+        case 0x57:
+            gMessageColor[0] = 0x30;
+            gMessageColor[1] = 0xFF;
+            gMessageColor[2] = 0x30;
+            gMessageTimer = 45;
+            gPlayer->health += 200;
+            if (gPlayer->health >= gPlayer->maxHealth) {
+                gPlayer->health = gPlayer->maxHealth;
+                __builtin_strcpy(gMessageText, "Full Health");
+            } else {
+                __builtin_strcpy(gMessageText, "+200 Health");
+            }
+            obj->unk_54 = 0;
+            Audio_PlaySfxAt(0x5C, 0, 4000.0f, other->worldPos, 0);
+            break;
+        case 0x56:
+            gMessageColor[0] = 0x30;
+            gMessageColor[1] = 0xFF;
+            gMessageColor[2] = 0x30;
+            gMessageTimer = 45;
+            gPlayer->health += 300;
+            if (gPlayer->health >= gPlayer->maxHealth) {
+                gPlayer->health = gPlayer->maxHealth;
+                __builtin_strcpy(gMessageText, "Full Health");
+            } else {
+                __builtin_strcpy(gMessageText, "+300 Health");
+            }
+            obj->unk_54 = 0;
+            Audio_PlaySfxAt(guRandom() % 2 + 0x88, 1, 4000.0f, other->worldPos, 0);
+            break;
+        case 0x54:
+            gMessageColor[0] = 0x30;
+            gMessageColor[1] = 0xFF;
+            gMessageColor[2] = 0x30;
+            gMessageTimer = 45;
+            gPlayer->health += 450;
+            if (gPlayer->health >= gPlayer->maxHealth) {
+                gPlayer->health = gPlayer->maxHealth;
+                __builtin_strcpy(gMessageText, "Full Health");
+            } else {
+                __builtin_strcpy(gMessageText, "+450 Health");
+            }
+            obj->unk_54 = 0;
+            Audio_PlaySfxAt(0x8A, 1, 4000.0f, other->worldPos, 0);
+            break;
+        case 0x58:
+            __builtin_strcpy(gMessageText, "Silver Key");
+            gMessageColor[0] = 0x80;
+            gMessageColor[1] = 0x80;
+            gMessageColor[2] = 0xC4;
+            gMessageTimer = 45;
+            obj->unk_54 = 0;
+            gItems[obj->unk_58].count = -1;
+            Audio_PlaySfxAt(0x5E, 0, 4000.0f, other->worldPos, 0);
+            Dialog_LoadByName("DLKEY");
+            return 0;
+        case 0x59:
+            __builtin_strcpy(gMessageText, "Earth Potion");
+            gMessageColor[0] = 0x80;
+            gMessageColor[1] = 0x80;
+            gMessageColor[2] = 0xC4;
+            obj->unk_54 = 0;
+            gMessageTimer = 45;
+            gItems[59].count++;
+            Audio_PlaySfxAt(0x5E, 0, 4000.0f, other->worldPos, 0);
+            break;
+        case 0x5A:
+            __builtin_strcpy(gMessageText, "Fire Potion");
+            gMessageColor[0] = 0x80;
+            gMessageColor[1] = 0x80;
+            gMessageColor[2] = 0xC4;
+            obj->unk_54 = 0;
+            gMessageTimer = 45;
+            gItems[60].count++;
+            Audio_PlaySfxAt(0x5E, 0, 4000.0f, other->worldPos, 0);
+            break;
+        case 0x5B:
+            __builtin_strcpy(gMessageText, "Lightning Potion");
+            gMessageColor[0] = 0x80;
+            gMessageColor[1] = 0x80;
+            gMessageColor[2] = 0xC4;
+            obj->unk_54 = 0;
+            gMessageTimer = 45;
+            gItems[61].count++;
+            Audio_PlaySfxAt(0x5E, 0, 4000.0f, other->worldPos, 0);
+            break;
+        case 0x5C:
+            __builtin_strcpy(gMessageText, "Ice Potion");
+            gMessageColor[0] = 0x80;
+            gMessageColor[1] = 0x80;
+            gMessageColor[2] = 0xC4;
+            obj->unk_54 = 0;
+            gMessageTimer = 45;
+            gItems[62].count++;
+            Audio_PlaySfxAt(0x5E, 0, 4000.0f, other->worldPos, 0);
+            break;
+    }
+    return 0;
+}
+
+/* Whether attacker `a` can hit `b`: arc test Obj_InView with half of `angle` while
+ * D_801460C8 is 0; `dir` 0 = in front, 1 = always, else from behind. A NULL attacker always hits. */
+s32 Obj_InHitArc(Object *a, Object *b, s32 dir, s32 angle) {
+    s32 heading;
+    s32 result;
+
+    if (a != NULL) {
+        if (D_801460C8 == 0) {
+            angle >>= 1;
+        }
+        if (dir == 0) {
+            return Obj_InView(a, b, angle, 0);
+        }
+        if (dir != 1) {
+            heading = a->rotY;
+            a->rotY = (heading + 0x8000) & 0xFFFF;
+            result = Obj_InView(a, b, angle, 0);
+            a->rotY = heading;
+            return result;
+        }
+        /* dir 1 returns nothing; callers get the 1 left in $v0 */
+    } else {
+        return TRUE;
+    }
+}
+
+/* Takes one of the player's attacker slots (player->unk_90) unless the object holds one already
+ * or has alerted set; returns whether the object may attack. */
+s32 Obj_TakeAttackSlot(Object *obj) {
+    if (obj->alerted != 0) {
+        return TRUE;
+    }
+    if (obj->unk_90 > 0) {
+        return TRUE;
+    }
+    if (gPlayer->unk_90 > 0) {
+        obj->unk_90 = 1;
+        gPlayer->unk_90--;
+        return TRUE;
+    }
+    return FALSE;
+}
+
+/* Gives the object's attacker slot back to the player. */
+void Obj_ReleaseAttackSlot(Object *obj) {
+    if (obj->unk_90 != 0) {
+        gPlayer->unk_90++;
+        obj->unk_90 = 0;
+    }
+}
+
+/* Solid cylinder of radius 150: pushes `other` out of `obj`. */
+s32 Chest_Contact(Object *obj, Object *other) {
+    s32 range = 150;
+    s32 dist;
+
+    if (fabsf(other->worldPos[0] - obj->worldPos[0]) > range) {
+        return 0;
+    }
+    if (fabsf(other->worldPos[2] - obj->worldPos[2]) > range) {
+        return 0;
+    }
+    if (fabsf(other->worldPos[1] - obj->worldPos[1]) > range) {
+        return 0;
+    }
+    dist = Obj_Distance(other, obj, FALSE, FALSE);
+    if (dist <= range) {
+        Obj_PushOut(other, obj, range, dist);
+    }
+    return 0;
+}
+
+/* Damaging zone: when `other` is within unk_7C horizontally and unk_80 vertically (and
+ * gPlayerInvulnTimer is clear), deals 25 damage; on a hit it disarms itself (unk_74/78/7C = 0).
+ * Returns 2 when in range. */
+s32 Fire_Contact(Object *obj, Object *other) {
+    s32 range;
+    s32 height;
+
+    if (gPlayerInvulnTimer != 0) {
+        return 0;
+    }
+    range = obj->unk_7C;
+    height = obj->unk_80;
+    if (fabsf(other->worldPos[0] - obj->worldPos[0]) > range) {
+        return 0;
+    }
+    if (fabsf(other->worldPos[2] - obj->worldPos[2]) > range) {
+        return 0;
+    }
+    if (fabsf(other->worldPos[1] - obj->worldPos[1]) > height) {
+        return 0;
+    }
+    if (Obj_Distance(other, obj, FALSE, FALSE) > range) {
+        return 0;
+    }
+    if (Obj_TakeDamage(obj, other, 25)) {
+        other->unk_28 = 0;
+        obj->unk_74 = 0;
+        obj->unk_78 = 0;
+        obj->unk_7C = 0;
+    }
+    return 2;
+}
+
+/* Spawns model `model` at `src`'s position with `src`'s rotX/rotZ, facing `src->unk_48`
+ * degrees (clockwise), plays animation `anim` once and fades out (Debris_Update). */
+void Obj_SpawnDebris(Object *src, s32 model, s32 anim) {
+    Object *obj = ModelActor_Create(model, src->worldPos[0], src->worldPos[1], src->worldPos[2]);
+
+    obj->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
+    obj->rotZ = src->rotZ;
+    obj->rotX = src->rotX;
+    obj->rotY = src->unk_48 * -0xFFFF / 360;
+    obj->collision = 0;
+    obj->priority = 2;
+    obj->scale[0] = 256.0f;
+    obj->scale[1] = 256.0f;
+    obj->scale[2] = 256.0f;
+    obj->unk_60 = 0;
+    obj->unk_64 = 1;
+    obj->type = 0x45;
+    obj->update = Debris_Update;
+    ModelActor_SetAnim(obj, anim, 0x100);
+    Audio_PlaySfxAt(0x7A, 0, 9000.0f, obj->worldPos, 0);
+}
+
+/* Once the animation has ended: fades out by 6 per frame, then destroys the object. */
+void Debris_Update(Object *obj) {
+    if (ModelActor_AnimOnce(obj) == 1) {
+        obj->priority = 7;
+        obj->alpha -= 6;
+        if (obj->alpha <= 0) {
+            obj->alpha = 0;
+            obj->destroy(obj);
+        }
+    }
+}
+
+/* Sets and returns visible: the object is within 16000 (dist), on screen, and the segment
+ * from the camera to its top (worldPos + height up) is not blocked. */
+s32 Obj_UpdateVisible(Object *obj) {
+    s32 screen[2];
+    s32 unused[2];
+    f32 top[3];
+    s32 visible;
+
+    if (obj->dist > 16000) {
+        visible = FALSE;
+    } else {
+        WorldToScreen(obj->worldPos, screen);
+        if (IN_RANGE(screen[0], 0, 320) && IN_RANGE(screen[1], 0, 240)) {
+            top[0] = obj->worldPos[0];
+            top[1] = obj->worldPos[1] + obj->height;
+            top[2] = obj->worldPos[2];
+            visible = !Collision_SegmentBlocked((Vec3f *)gCamera->worldPos, (Vec3f *)top);
+        } else {
+            visible = FALSE;
+        }
+    }
+    return obj->visible = visible;
+}
+
+/* Out of range: returns 1 when `dist` exceeds `range + 1300` and the object is not visible
+ * (always in camera modes other than 4, clearing visible); 0 while alerted is set. */
+s32 Actor_OutOfRange(Object *obj, s32 dist, s32 range) {
+    if (obj->alerted != 0) {
+        return 0;
+    }
+    if (dist > range + 1300) {
+        if (gCamera->unk_28 == 4) {
+            return 1 - Obj_UpdateVisible(obj);
+        }
+        obj->visible = 0;
+        return 1;
+    }
+    obj->visible = 1;
+    return 0;
+}
+
+/* Idle wander around (homeX, homeZ): unk_78 = timer << 16 | turn countdown, unk_7C = wander
+ * heading. While the timer runs and `walkAnim` plays, steers towards the heading (a new random
+ * one every 50..100 frames) at speed 240, heads back home when it leaves sector unk_80 facing
+ * away from home, and stops (`standAnim`) on Obj_InSectorKind(obj, 4). When the timer expires,
+ * picks walk (1/2, 10..90 frames) or stand (10..80 frames). Walking lands on the floor and
+ * resolves contacts. */
+void Actor_Wander(Object *obj, s32 walkAnim, s32 standAnim, s32 homeX, s32 homeZ) {
+    s32 heading = obj->unk_7C & 0xFFFF;
+    s32 timer = (u32)obj->unk_78 >> 16;
+    s32 turn = obj->unk_78 & 0xFFFF;
+    f32 hz;
+    f32 hx;
+    s32 dx;
+    s32 dz;
+
+    if (timer > 0) {
+        timer--;
+        if (obj->anim == walkAnim) {
+            if (turn != 0) {
+                turn--;
+                obj->rotY = AngleApproach((heading + 0x8000) & 0xFFFF, obj->rotY & 0xFFFF, 15);
+            } else {
+                turn = RandRange(50, 100);
+                heading = (obj->rotY + RandRange(0, 0xFFFF)) & 0xFFFF;
+                obj->rotY = AngleApproach((heading + 0x8000) & 0xFFFF, obj->rotY & 0xFFFF, 15);
+            }
+            obj->vel[0] = MulSin(120, obj->rotY) * 2;
+            obj->vel[2] = MulCos(120, obj->rotY) * 2;
+            Obj_ApplyVelocity(obj);
+            if (!ObjectisInSector(obj, obj->unk_80)) {
+                hz = homeZ;
+                hx = homeX;
+                if (!PointInCone(obj->worldPos[0], obj->worldPos[2], (heading + 0x8000) & 0xFFFF, hx, hz,
+                                   0x4000)) {
+                    dx = obj->worldPos[0] - hx;
+                    dz = obj->worldPos[2] - hz;
+                    turn = RandRange(100, 210);
+                    heading = atan2s(dx, dz) & 0xFFFF;
+                    obj->rotY = AngleApproach((heading + 0x8000) & 0xFFFF, obj->rotY & 0xFFFF, 10);
+                    Obj_RestorePos(obj);
+                    obj->vel[0] = MulSin(120, obj->rotY) * 2;
+                    obj->vel[2] = MulCos(120, obj->rotY) * 2;
+                    Obj_ApplyVelocity(obj);
+                }
+            }
+            if (Obj_InSectorKind(obj, 4)) {
+                func_8000B730(obj);
+                ModelActor_SetAnim(obj, standAnim, 0xA0);
+            }
+        }
+    } else {
+        if (RandRange(1, 6) >= 4) {
+            ModelActor_SetAnim(obj, walkAnim, 0xA0);
+            timer = RandRange(10, 90);
+        } else {
+            ModelActor_SetAnim(obj, standAnim, 0xA0);
+            turn = 0;
+            timer = RandRange(10, 80);
+        }
+    }
+    obj->unk_7C = heading;
+    obj->unk_78 = (timer << 16) | turn;
+    if (obj->anim == walkAnim) {
+        gFloorY = obj->floorY;
+        Obj_MoveAndLand(obj, 1);
+        obj->floorY = gFloorY;
+        obj->worldPos[1] = gFloorY;
+        if (gWallObject != NULL) {
+            obj->unk_78 &= 0xFFFF0000;
+        }
+        if (obj->type == 0x18 || obj->type == 0x19 || obj->type == 0xF || obj->type == 0x15) {
+            Actor_FloorHazard(obj);
+        }
+        Obj_BumpActors(obj, 100, 100, 100, 100, 0);
+    }
+}
+
+/* Grabbed by `holder` (holder->unk_38 = obj): clears unk_28, makes the object
+ * idle with Actor_HeldUpdate as update, and per type sets the draw and animation. */
+void Actor_Grabbed(Object *obj, Object *holder) {
+    obj->unk_28 = 0;
+    if (obj->unk_30 < 0) {
+        obj->unk_30 = 0;
+    }
+    Obj_ReleaseAttackSlot(obj);
+    obj->unk_4C.w = 1;
+    obj->update = Actor_HeldUpdate;
+    obj->collision = 0;
+    holder->unk_38 = (s32)obj;
+    switch (obj->type) {
+        case 0x18:
+            obj->draw = func_8004B7D8;
+            ModelActor_SetAnim(obj, obj->unk_88 + 0xD5, 0x180);
+            return;
+        case 0x19:
+            ModelActor_SetAnim(obj, 0x115, 0x180);
+            break;
+        case 0x1B:
+            ModelActor_SetAnim(obj, 0x12F, 0x100);
+            break;
+    }
+    obj->draw = ModelActor_DrawAttached;
+}
+
+/* Held object's update: when its animation ends (or health has run out) acts on the hold
+ * state unk_4C (5 thrown/let go after the last hit, 6 dropped, 7 knocked down): puts it back
+ * in front of the player and restores its per-type update. */
+void Actor_HeldUpdate(Object *obj) {
+
+    if (ModelActor_AnimOnce(obj) == 1 || obj->health <= 0) {
+        if (obj->unk_4C.w == 5) {
+            obj->draw = ModelActor_Draw;
+            obj->collision = 0;
+            obj->unk_4C.w = 0;
+            switch (obj->type) {
+                case 0x15:
+                    Actor_PlaceInFront(gPlayer, obj);
+                    obj->update = Minotaur_Update;
+                    break;
+                case 0x18:
+                    obj->draw = func_8004B750;
+                    /* fallthrough */
+                case 0x19:
+                    obj->unk_4C.w = 7;
+                    break;
+                case 0x1E: {
+                    s32 diff;
+                    s32 side;
+
+                    Actor_PlaceInFront(gPlayer, obj);
+                    obj->draw = (void *)func_80014044;
+                    obj->collision = 1;
+                    obj->update = Obj_NoOp;
+                    obj->health = 0;
+                    diff = WrapAngleS16(obj->unk_50 - obj->rotY);
+                    side = 0x4000 - ABS(diff);
+                    obj->unk_68 = ABS(side) >> 11;
+                    if (Obj_InView(obj, gPlayer, 0x8000, 0) ? !Obj_CanMoveBack(obj)
+                                                                  : Obj_CanMoveForward(obj)) {
+                        obj->unk_60 = -1;
+                        obj->unk_50 = obj->rotY;
+                    } else {
+                        obj->unk_60 = -2;
+                        obj->unk_50 = (obj->rotY + 0x8000) & 0xFFFF;
+                    }
+                    Dummy_KnockOver(obj);
+                    obj->update = Dummy_KnockOver;
+                    break;
+                }
+                default:
+                    Actor_PlaceInFront(gPlayer, obj);
+                    obj->update = Obj_NoOp;
+                    break;
+            }
+        } else if (obj->unk_4C.w == 6) {
+            obj->collision = 0;
+            obj->draw = ModelActor_Draw;
+            obj->unk_4C.w = 0;
+            Actor_PlaceInFront(gPlayer, obj);
+            switch (obj->type) {
+                case 0x15:
+                    obj->update = Minotaur_Update;
+                    break;
+                case 0x18:
+                    obj->draw = func_8004B750;
+                    if (obj->vid == 0x16) {
+                        if (obj->unk_9C == 1) {
+                            obj->update = Ares_SummonWaves;
+                        } else if (obj->unk_9C == 2) {
+                            obj->update = Ares_Split;
+                        } else {
+                            obj->update = func_8004DA10;
+                        }
+                    } else {
+                        obj->update = func_8004DA10;
+                    }
+                    break;
+                case 0x19:
+                    obj->update = Thief_Update;
+                    break;
+                case 0x1E:
+                    obj->draw = (void *)func_80014044;
+                    obj->collision = 1;
+                    obj->update = Obj_NoOp;
+                    break;
+                default:
+                    obj->update = Obj_NoOp;
+                    break;
+            }
+        } else if (obj->unk_4C.w == 7) {
+            obj->unk_4C.w = 0;
+            Actor_PlaceInFront(gPlayer, obj);
+            switch (obj->type) {
+                case 0x18:
+                    obj->unk_68 = 1;
+                    obj->unk_58 = -2;
+                    obj->unk_50 = gPlayer->rotY;
+                    obj->unk_70 = 1;
+                    func_8004D368(obj);
+                    break;
+                case 0x19:
+                    obj->unk_68 = 1;
+                    obj->unk_58 = -2;
+                    obj->unk_50 = gPlayer->rotY;
+                    obj->unk_70 = 1;
+                    Thief_KnockedDown(obj);
+                    obj->update = Thief_KnockedDown;
+                    break;
+            }
+        }
+    }
+}
+
+/* A hit on the object `holder` holds (holder->unk_38): counts it in the held object's unk_4C
+ * (the fifth releases it, Actor_Release), plays its hurt animation and sound, and spawns the
+ * hit effect 150 in front of the holder. */
+void Actor_HeldHit(Object *holder) {
+    Object *held = (Object *)holder->unk_38;
+    s32 released = FALSE;
+    f32 pos[3];
+
+    if (++held->unk_4C.w == 5) {
+        released = TRUE;
+        Actor_Release(holder);
+    }
+    switch (held->type) {
+        case 0x15:
+            ModelActor_RestartAnim(held, 0x9C, 0x100);
+            break;
+        case 0x18:
+            if (!released) {
+                ModelActor_RestartAnim(held, held->unk_88 + 0xD6, 0x100);
+                Audio_PlaySfxAt(guRandom() % 2 + 0x72, 0, 4000.0f, held->worldPos, 0);
+            }
+            break;
+        case 0x19:
+            if (!released) {
+                ModelActor_RestartAnim(held, 0x116, 0x100);
+                Audio_PlaySfxAt(guRandom() % 2 + 0x72, 0, 4000.0f, held->worldPos, 0);
+            }
+            break;
+        default:
+            held->update = Obj_NoOp;
+            break;
+    }
+    pos[0] = holder->worldPos[0] + MulSin(150, holder->rotY);
+    pos[1] = held->worldPos[1];
+    pos[2] = holder->worldPos[2] + MulCos(150, holder->rotY);
+    ParticleGen_Create(6, pos, 0, 16, 16, 0, (Object *)11, (Object *)(s32)(held->height / 2.0f), 300,
+                  150, -1300, (void *)15, 1);
+}
+
+/* Lets go of the held object (holder->unk_38): hold state 6 (dropped) unless it is being
+ * thrown (5). */
+void Actor_Release(Object *holder) {
+    Object *held = (Object *)holder->unk_38;
+
+    if (held->unk_4C.w != 5) {
+        held->unk_4C.w = 6;
+    }
+    holder->unk_38 = 0;
+}
+
+/* Puts `held` on the floor in front of `holder` (200 + held->unk_2C / 32 away), facing it,
+ * stopped. */
+void Actor_PlaceInFront(Object *holder, Object *held) {
+    Obj_SavePos(held);
+    held->worldPos[0] = holder->worldPos[0] + MulSin((held->unk_2C >> 5) + 200, holder->rotY);
+    held->worldPos[1] = holder->worldPos[1];
+    held->worldPos[2] = holder->worldPos[2] + MulCos((held->unk_2C >> 5) + 200, holder->rotY);
+    gFloorY = held->floorY;
+    held->rotY = (holder->rotY - 0x8000) & 0xFFFF;
+    held->collision = 0;
+    held->vel[0] = held->vel[1] = held->vel[2] = 0.0f;
+    Obj_MoveAndLand(held, 0);
+    held->floorY = gFloorY;
+    held->worldPos[1] = gFloorY;
+    if (held->type == 0x18 || held->type == 0x19 || held->type == 0xF || held->type == 0x15) {
+        Actor_FloorHazard(held);
+    }
+}
+
+/* Falls at 300 until it lands on the floor or an object, then stops (Obj_NoOp, collision = 1). */
+void Obj_FallToFloor(Object *obj) {
+    s32 landed;
+
+    Obj_SavePos(obj);
+    obj->vel[0] = obj->vel[2] = 0.0f;
+    obj->vel[1] = -300.0f;
+    Obj_ApplyVelocity(obj);
+    gFloorY = obj->floorY;
+    landed = Obj_MoveAndLand(obj, 1);
+    obj->floorY = gFloorY;
+    obj->worldPos[1] = gFloorY;
+    if (landed || gFloorObject != NULL) {
+        obj->update = Obj_NoOp;
+        obj->collision = 1;
+    }
+}
+
+/* Contact between `other` and this solid object: per size class unk_30, `other` is pushed out
+ * when within the class's x/z/y extents and distance; with `damage` (unk_30 7 only) it is also
+ * hit (Obj_TakeDamage) when facing the object. Outside the extents but within `range` (x, y,
+ * z) and `maxDist` it is not pushed. Returns 1 when a hit was dealt; bails out (no value)
+ * while the object is inactive (draw Obj_NoOp). */
+/* Register allocation differs: the y extent and the distance limit swap $s2/$s3. */
+#ifdef NON_MATCHING
+s32 Solid_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damage) {
+    s32 result = 0;
+    s32 push = TRUE;
+    s32 sizeX;
+    s32 size;
+    s32 sizeZ;
+    s32 sizeY;
+    f32 d;
+    s32 dist;
+
+    if (obj->unk_4C.w != 0) {
+        return 0;
+    }
+    if (obj->draw == Obj_NoOp) {
+        return;
+    }
+    switch (obj->unk_30) {
+        case 0:
+            sizeX = 100;
+            sizeY = 70;
+            sizeZ = 100;
+            size = 100;
+            break;
+        case 1:
+            sizeX = 250;
+            sizeY = 250;
+            sizeZ = 250;
+            size = 250;
+            break;
+        case 2:
+            sizeX = 400;
+            sizeY = 400;
+            sizeZ = 400;
+            size = 400;
+            break;
+        case 3:
+            sizeX = 75;
+            sizeY = 200;
+            sizeZ = 75;
+            size = 75;
+            break;
+        case 4:
+            sizeX = 100;
+            sizeY = 300;
+            sizeZ = 100;
+            size = 100;
+            break;
+        case 5:
+            sizeX = 150;
+            sizeY = 700;
+            sizeZ = 150;
+            size = 150;
+            break;
+        case 6:
+            sizeX = 110;
+            sizeY = 150;
+            sizeZ = 110;
+            size = 110;
+            break;
+        case 7:
+            sizeX = 50;
+            sizeY = 200;
+            sizeZ = 50;
+            size = 50;
+            break;
+        default:
+            sizeX = 100;
+            sizeY = 50;
+            sizeZ = 100;
+            size = 100;
+            break;
+    }
+    d = other->worldPos[0] - obj->worldPos[0];
+    if (fabsf(d) > sizeX) {
+        if (!damage) {
+            return result;
+        }
+        if (fabsf(d) > range[0]) {
+            return result;
+        }
+        push = FALSE;
+    }
+    d = other->worldPos[2] - obj->worldPos[2];
+    if (fabsf(d) > sizeZ) {
+        if (!damage) {
+            return result;
+        }
+        if (fabsf(d) > range[2]) {
+            return result;
+        }
+        push = FALSE;
+    }
+    d = other->worldPos[1] - obj->worldPos[1];
+    if (fabsf(d) > sizeY) {
+        if (!damage) {
+            return result;
+        }
+        if (fabsf(d) > range[1]) {
+            return result;
+        }
+        push = FALSE;
+    }
+    dist = Obj_Distance(other, obj, 1, 0);
+    if (dist > size) {
+        if (!damage) {
+            return result;
+        }
+        if (dist > maxDist) {
+            return result;
+        }
+        push = FALSE;
+    }
+    if (push) {
+        Obj_PushOut(other, obj, size, dist);
+    }
+    if (damage) {
+        if (obj->unk_30 != 7) {
+            return result;
+        }
+        if (Obj_InHitArc(other, obj, 0, 0xA000)) {
+            Obj_TakeDamage(other, obj, damage);
+            result |= 1;
+            if (gWallObject != obj) {
+                HitEffect_Create(other, obj);
+            }
+        }
+    }
+    return result;
+}
+#else
+INCLUDE_ASM("src/game/world/actor", Solid_Contact);
+#endif
+
+/* Plays the sound of a hit with weapon/effect kind `kind` at the object (default 0x43). */
+void Actor_PlayFootstep(Object *obj, s32 kind) {
+    s32 sfx = 0x43;
+
+    switch (kind) {
+        case 0x3D:
+            break;
+        case 0x4D:
+            sfx = 0x80;
+            break;
+        case 0x41:
+        case 0x47:
+            sfx = 0x44;
+            break;
+        case 0x4B:
+            sfx = 0x45;
+            break;
+        case 0x8B:
+            sfx = 0x46;
+            break;
+    }
+    Audio_PlaySfxAt(sfx, 0, 5000.0f, obj->worldPos, 0);
+}
+
+/* Moves towards (x, y, z) at `speed` (turning by `turn` steps per frame and pitching when
+ * `turn` is non-zero) while farther than `minDist`; returns 1 once within it. */
+s32 Obj_MoveTowards(Object *obj, f32 x, f32 y, f32 z, s32 minDist, s32 speed, s32 turn) {
+    f32 dx;
+    f32 dz;
+    f32 dy;
+    f32 horiz;
+    s32 yaw;
+    s32 pitch;
+
+    if (Obj_DistanceTo(obj, x, y, z) <= minDist) {
+        return 1;
+    }
+    dx = obj->worldPos[0] - x;
+    dz = obj->worldPos[2] - z;
+    dy = obj->worldPos[1] - y;
+    horiz = sqrtf(dx * dx + dz * dz);
+    yaw = (atan2s(dx, dz) + 0x8000) & 0xFFFF;
+    if (turn) {
+        yaw = AngleApproach(yaw, obj->rotY, turn);
+        obj->rotY = yaw;
+    }
+    pitch = (atan2s(dy, horiz) + 0x8000) & 0xFFFF;
+    if (turn) {
+        obj->rotX = (pitch + 0x8000) & 0xFFFF;
+    }
+    obj->vel[0] = MulSin(speed, yaw);
+    obj->vel[1] = MulSin(speed, pitch);
+    obj->vel[2] = MulCos(speed, yaw);
+    Obj_ApplyVelocity(obj);
+    return 0;
+}
+
+/* Stuns the actor: update = Actor_SpellHitUpdate with `damage` pending in unk_98 (unk_78 = 1). */
+void Actor_SpellHit(Object *obj, s32 damage) {
+    obj->update = Actor_SpellHitUpdate;
+    obj->unk_78 = 1;
+    obj->unk_98 = damage;
+    Obj_ReleaseAttackSlot(obj);
+}
+
+/* Like Actor_SpellHit for an object handled by Breakable_SpellHitUpdate. */
+void Breakable_SpellHit(Object *obj, s32 damage) {
+    obj->update = Breakable_SpellHitUpdate;
+    obj->unk_78 = 1;
+    obj->unk_98 = damage;
+}
+
+/* Stunned enemy: shakes (unk_28 random 130..190 one frame in three) until unk_78 is cleared,
+ * then takes the pending damage unk_98 through the type's contact function and goes back to
+ * its update. */
+void Actor_SpellHitUpdate(Object *obj) {
+    if (obj->unk_30 != -1) {
+        if (guRandom() % 3 == 0) {
+            obj->unk_28 = RandRange(130, 190);
+        } else {
+            obj->unk_28 = 0;
+        }
+    }
+    if (obj->unk_78 == 0) {
+        switch (obj->type) {
+            case 0x15:
+                Minotaur_Collide(obj, NULL, NULL, 0, obj->unk_98, 0x23, 0, 1);
+                if (obj->update == Actor_SpellHitUpdate) {
+                    obj->update = Minotaur_Update;
+                }
+                break;
+            case 0x16:
+                if (gDialogVars.cyclopsState != 2) {
+                    obj->update = Cyclops_Update;
+                } else {
+                    Cyclops_Collide(obj, NULL, NULL, 0, obj->unk_98, 0x23, 0, 1, 1);
+                    if (obj->update == Actor_SpellHitUpdate) {
+                        obj->update = Cyclops_Update;
+                    }
+                }
+                break;
+            case 0x19:
+                Thief_Contact(obj, NULL, NULL, 0, obj->unk_98, 0x23, 0, 1, 1);
+                if (obj->update == Actor_SpellHitUpdate) {
+                    obj->update = Thief_Update;
+                }
+                break;
+            case 0xF:
+                obj->unk_58 = 6;
+                Quadruped_Contact(obj, NULL, NULL, 0, obj->unk_98, 0x23, 0, 1);
+                if (obj->update == Actor_SpellHitUpdate) {
+                    obj->update = Quadruped_Update;
+                }
+                break;
+            case 0x1B:
+                Satyr_Collide(obj, NULL, NULL, 0, obj->unk_98, 0x23, 0, 1, 1);
+                if (obj->update == Actor_SpellHitUpdate) {
+                    obj->update = Satyr_Update;
+                }
+                break;
+            case 0x10:
+                Witch_Contact(obj, NULL, NULL, 0, obj->unk_98, 0x23, 0, 1);
+                if (obj->update == Actor_SpellHitUpdate) {
+                    obj->update = Witch_Update;
+                }
+                break;
+            case 0x11:
+                Harpy_Contact(obj, NULL, NULL, 0, obj->unk_98, 0x23, 0, 1);
+                if (obj->update == Actor_SpellHitUpdate) {
+                    obj->update = Harpy_Update;
+                }
+                break;
+        }
+        obj->unk_28 = 0;
+        obj->unk_30 = 0;
+    }
+}
+
+/* Stunned breakable object: shakes like Actor_SpellHitUpdate (unless unk_88 is -1), then takes the
+ * pending damage (Spawner_Contact) and switches to Spawner_Update once broken (unk_50). */
+void Breakable_SpellHitUpdate(Object *obj) {
+    if (obj->unk_88 != -1) {
+        if (guRandom() % 3 == 0) {
+            obj->unk_28 = RandRange(130, 190);
+        } else {
+            obj->unk_28 = 0;
+        }
+    }
+    if (obj->unk_78 == 0) {
+        obj->unk_28 = 0;
+        obj->unk_30 = 0;
+        Spawner_Contact(obj, NULL, obj->unk_98, 0x23, 1);
+        if (obj->unk_50 != 0) {
+            obj->update = Spawner_Update;
+        }
+    }
+}
+
+/* Breakable object of kind 7 (Throwable_Init): once its health is gone and the piece
+ * model gBreakableActors[7] is free, deactivates itself and starts the piece animation
+ * (func_8000E438) at its place. */
+void Throwable_Update(Object *obj) {
+    Object *piece;
+
+    if (obj->unk_30 == 7) {
+        piece = gBreakableActors[7];
+        if (obj->health <= 0 && piece->update == Obj_NoOp) {
+            obj->update = obj->draw = piece->update;
+            obj->collision = 0;
+            Audio_PlaySfxAt(0x7B, 0, 6000.0f, obj->worldPos, 0);
+            ModelActor_RestartAnim(piece, 6, 0x180);
+            piece->draw = ModelActor_Draw;
+            piece->alpha = 0xFF;
+            piece->update = func_8000E438;
+            piece->unk_2C = (s32)obj;
+            piece->worldPos[0] = obj->worldPos[0];
+            piece->worldPos[1] = obj->worldPos[1];
+            piece->worldPos[2] = obj->worldPos[2];
+            piece->rotY = obj->rotY;
+            piece->rotZ = obj->rotZ;
+            piece->rotX = obj->rotX;
+        }
+    }
+}
+
+/* Applies the effect of the floor object stood on (gFloorObject->unk_8C): -999 kills the
+ * object (99999 damage), -998 calls func_8000B75C. */
+void Actor_FloorHazard(Object *obj) {
+    if (gFloorObject != NULL) {
+        if (gFloorObject->unk_8C == -999) {
+            Obj_TakeDamage(NULL, obj, 99999);
+        } else if (gFloorObject->unk_8C == -998) {
+            func_8000B75C(obj);
+        }
+    }
+}
+
+/* Returns whether the way back is clear: no wall between the object's middle (height / 2
+ * up) and the point height behind it. */
+s32 Obj_CanMoveBack(Object *obj) {
+    f32 mid[3];
+    f32 back[3];
+
+    mid[0] = obj->worldPos[0];
+    mid[1] = obj->worldPos[1] + obj->height / 2.0f;
+    mid[2] = obj->worldPos[2];
+    back[0] = obj->worldPos[0] + MulSin(obj->height, (obj->rotY + 0x8000) & 0xFFFF);
+    back[1] = mid[1];
+    back[2] = obj->worldPos[2] + MulCos(obj->height, (obj->rotY + 0x8000) & 0xFFFF);
+    return !Collision_SegmentBlocked((Vec3f *)back, (Vec3f *)mid);
+}
+
+/* Returns whether the way ahead is clear: like Obj_CanMoveBack for the point height in front. */
+s32 Obj_CanMoveForward(Object *obj) {
+    f32 mid[3];
+    f32 front[3];
+
+    mid[0] = obj->worldPos[0];
+    mid[1] = obj->worldPos[1] + obj->height / 2.0f;
+    mid[2] = obj->worldPos[2];
+    front[0] = obj->worldPos[0] + MulSin(obj->height, obj->rotY);
+    front[1] = mid[1];
+    front[2] = obj->worldPos[2] + MulCos(obj->height, obj->rotY);
+    return !Collision_SegmentBlocked((Vec3f *)front, (Vec3f *)mid);
+}

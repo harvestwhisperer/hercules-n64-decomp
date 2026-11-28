@@ -1,4 +1,4 @@
-# src/game/ska  us 42CF0-46700  10 functions
+# src/game/gfx/ska  us 42CF0-46700  10 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | ska_error | 800420F0 | 0x30 | - | ska_load | - | - | tu_19450 | 0 | -
 ? ro ok | ska_anim_init | 80042120 | 0x250 | - | - | tu_3E260:1 | - | tu_1D580 | 2 | -

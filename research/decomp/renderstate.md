@@ -1,4 +1,4 @@
-# src/game/renderstate — render-state API (packed mode word → RDP/RSP state)
+# src/game/gfx/renderstate — render-state API (packed mode word → RDP/RSP state)
 
 ## Summary
 
@@ -39,13 +39,13 @@ Evidence (all from the emitted F3DEX2 words; decoded with ultralib's `gbi.h`):
   - `D_800A8790` (8 zero bytes before the first table) is unreferenced.
 - Owned `.data` also holds `D_800A8810`, `D_800A8814`, `D_800A8818` (+4 pad), `D_800A8870`,
   `D_800A8874` (`s16`, 0), `sTexGenScale` (`u16` 0x7C0), then words up to the next TU.
-- External data: `D_800A86E0` (`.data` of `src/game/memory`, set to the texture-gen mode 1 or 0),
-  `D_800A88B8` (`.data` of `src/game/main`, the texture buffer, also referenced from a display
+- External data: `D_800A86E0` (`.data` of `src/game/core/memory`, set to the texture-gen mode 1 or 0),
+  `D_800A88B8` (`.data` of `src/game/core/main`, the texture buffer, also referenced from a display
   list at `0x800A8D0C`).
 - Callers: `RenderState_Pack` from ~100 sites in ~25 TUs (npc, level, mojo, actors…; the result is
   stored for later `RenderState_Set` calls); `RenderState_Set`, `RenderState_SetPrimDepth` and `RenderState_ClearPrimDepth`
-  from the draw code in `src/game/objdraw` (`Obj_SetDrawState`, `DrawScreenRect`) and
-  `src/game/draw2d` (`DrawImage`, `DrawImageCI8`, `DrawGourBall`, `DrawScreenGourQuad`,
+  from the draw code in `src/game/gfx/objdraw` (`Obj_SetDrawState`, `DrawScreenRect`) and
+  `src/game/gfx/draw2d` (`DrawImage`, `DrawImageCI8`, `DrawGourBall`, `DrawScreenGourQuad`,
   `DrawScrollingPanorama`, `DrawTrailEffect`, `Text_PutChar`, …).
 
 ## Functions (ROM order)
@@ -72,7 +72,7 @@ Evidence (all from the emitted F3DEX2 words; decoded with ultralib's `gbi.h`):
 | `gRenderModes` | `gRenderModes` | tentative | `G_SETOTHERMODE_L` render modes |
 | `gRenderModesFog` | `gRenderModesFog` | tentative | fog render modes |
 | `RenderState` | `RenderState` | tentative | `{combine, renderMode, geometryMode, cycleType}` |
-| TU `src/game/renderstate` | `src/game/renderstate` | tentative | whole TU is this API (no file-name string) |
+| TU `src/game/gfx/renderstate` | `src/game/gfx/renderstate` | tentative | whole TU is this API (no file-name string) |
 
 ## Proposed atlas changes
 
@@ -82,7 +82,7 @@ Evidence (all from the emitted F3DEX2 words; decoded with ultralib's `gbi.h`):
 - Sizes: `gCombineModes` 0x38 (7 `Gfx`), `gCombineModesFog` 0x40 (8 `Gfx`), `gRenderModes` 0x28,
   `gRenderModesFog` 0x28, `D_800A8810`/`D_800A8814`/`D_800A8870` 0x4, `D_800A8818` 0x4 (+4 pad),
   `sTexGenScale` 0x2.
-- New struct `RenderState` in `types/unknown.h` (0x18 bytes, `SIZE_ASSERT`).
+- New struct `RenderState` in `include/types/gfx.h` (0x18 bytes, `SIZE_ASSERT`).
 - Added `extern s32 D_800A86E0` to `memory.h`, `extern u8 D_800A88B8[]` and
   `Gfx_SetHiliteTile(void)` to `tu_19450.h`.
 

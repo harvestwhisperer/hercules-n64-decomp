@@ -1,4 +1,4 @@
-# src/game/ares — decompilation notes
+# src/game/actors/ares — decompilation notes
 
 ## Summary
 
@@ -102,7 +102,7 @@ evidence above.
 
 | old | new | status | evidence |
 |---|---|---|---|
-| `src/game/ares` (TU) | keep, or a family name such as `src/game/warrior` | tentative | Ares code + shared type-0x18 armed humanoid actor |
+| `src/game/actors/ares` (TU) | keep, or a family name such as `src/game/warrior` | tentative | Ares code + shared type-0x18 armed humanoid actor |
 | `Ares_SummonWaves` | `Ares_SummonWaves` | tentative | model 0x16 only; waves of four at `gAresLairObjects`, counter `gAresWaveKills` |
 | `Ares_Split` | `Ares_Split` | tentative | creates two model-0x16 copies |
 | `Ares_CopyVanish` | `Ares_CopyVanish` | tentative | copies fade and free themselves |

@@ -1,4 +1,4 @@
-# src/game/level  us 36210-3E260  51 functions
+# src/game/world/level  us 36210-3E260  51 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | Level_SetupEnvironment | 80035610 | 0x1FA0 | - | - | tu_0A450:1 | FrontEnd_Init | dialog mojo resource tu_0A450 tu_13540 tu_17620 tu_19450 tu_27150 tu_272F0 | 20 | -
 ? ro ok | Level_InitScripts | 800375B0 | 0x140 | - | - | tu_0A450:1 | Farm_InitScripts AresLair_InitScripts AstrLair_InitScripts GrypLair_InitScripts func_8003843C Traycus_InitScripts Forest_InitScripts Cave_InitScripts Thrace_InitScripts Chasm_InitScripts MnemLair_InitScripts Seapath_InitScripts Porticus_InitScripts Forge_InitScripts Gos_InitScripts Olympus_InitScripts func_8003D4CC | - | 1 | -

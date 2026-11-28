@@ -1,4 +1,4 @@
-# src/game/actor  us 304C0-36210  69 functions
+# src/game/world/actor  us 304C0-36210  69 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | Obj_Distance | 8002F8C0 | 0xCC | - | Obj_CanHit Obj_FindNearestInCone Obj_FindNearest LockOn_Next Obj_BumpActors Pickup_Contact Chest_Contact Fire_Contact Solid_Contact | ares:3 braxis:1 minotaur:2 npc:11 tu_0A450:4 tu_3E260:1 tu_46700:1 tu_4A0E0:3 tu_525B0:2 tu_54760:2 tu_56610:9 tu_66480:1 tu_66C50:2 tu_6BA50:3 tu_72FD0:4 tu_7A8B0:2 tu_84A90:2 tu_85C10:2 | - | sqrtf | 0 | -
 no | Obj_DistanceXZ | 8002F98C | 0x64 | - | - | npc:1 tu_66480:1 | - | sqrtf | 0 | -

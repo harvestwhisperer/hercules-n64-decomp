@@ -1,4 +1,4 @@
-# src/game/model  us 3E260-42CF0  23 functions
+# src/game/gfx/model  us 3E260-42CF0  23 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | CheckRdramAddr | 8003D660 | 0x58 | - | ModelActor_Draw ModelActor_DrawAttached | - | - | tu_19450 | 2 | below 0x%x || above 0x%x
 no | SkaAnim_Create | 8003D6B8 | 0x48 | - | ModelActor_Create | - | - | ska tu_1D580 | 0 | -

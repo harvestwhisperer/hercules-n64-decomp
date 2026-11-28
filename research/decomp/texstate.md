@@ -1,4 +1,4 @@
-# src/game/texstate — RDP texture state cache
+# src/game/gfx/texstate — RDP texture state cache
 
 ## Summary
 
@@ -56,4 +56,4 @@ perspective, TLUT type and `gSPTexture` on/off.
 
 ## Identification pass
 
-- TU name proposed: `src/game/texstate` (the TU is the texture state cache).
+- TU name proposed: `src/game/gfx/texstate` (the TU is the texture state cache).

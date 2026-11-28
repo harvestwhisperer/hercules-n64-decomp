@@ -1,4 +1,4 @@
-# src/game/geometry  us 5CF90-5E9E0  5 functions
+# src/game/world/geometry  us 5CF90-5E9E0  5 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | Geom_GatherSubset | 8005C390 | 0x424 | - | - | collision:3 ska:1 | - | tu_18AA0 tu_19450 | 1 | Subset buffer overflow
 no | Geom_CastDown | 8005C7B4 | 0x50 | - | - | ska:1 | Geom_IntersectSegment | - | 1 | -

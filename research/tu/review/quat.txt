@@ -1,4 +1,4 @@
-# src/game/quat  us 63690-63E70  5 functions
+# src/game/math/quat  us 63690-63E70  5 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | eulertoquat | 80062A90 | 0x280 | - | - | camera:1 | - | cosf sinf tu_19450 | 4 | bad eulertoquat() type\n
 ? ro ALIGN us | quattomatrix | 80062D10 | 0x124 | - | - | camera:1 | - | - | 2 | -

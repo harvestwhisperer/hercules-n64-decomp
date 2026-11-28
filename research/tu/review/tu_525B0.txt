@@ -1,4 +1,4 @@
-# src/game/thief  us 525B0-54760  11 functions
+# src/game/actors/thief  us 525B0-54760  11 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | Thief_Create | 800519B0 | 0x198 | - | - | mojo:1 | Thief_Update | tu_17620 tu_3E260 | 4 | -
 no | Thief_Defeated | 80051B48 | 0xB8 | - | Thief_KnockedDown Thief_Update Thief_Contact | - | - | tu_304C0 tu_3E260 | 0 | -

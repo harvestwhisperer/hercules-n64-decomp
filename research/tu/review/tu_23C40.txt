@@ -1,4 +1,4 @@
-# src/game/texstate  us 23C40-24080  2 functions
+# src/game/gfx/texstate  us 23C40-24080  2 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | TexState_Reset | 80023040 | 0xF8 | - | - | tu_272F0:1 | TexState_Set | - | 0 | -
 no | TexState_Set | 80023138 | 0x348 | - | TexState_Reset | tu_13540:12 tu_1FCA0:11 tu_25AE0:1 tu_3E260:3 tu_7A8B0:3 | - | - | 0 | -

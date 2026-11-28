@@ -1,4 +1,4 @@
-# `src/game/effects` (us 0x7A8B0-0x84A90, 66 functions)
+# `src/game/gfx/effects` (us 0x7A8B0-0x84A90, 66 functions)
 
 ## Summary
 
@@ -134,8 +134,8 @@ No internal TU boundary is supported:
 
 ## Types
 
-- `Particle` (0x44): particle of a pgen (`types/unknown.h`).
-- `AmbientParticle` (0x44): ambient particle (`types/unknown.h`). A different layout from
+- `Particle` (0x44): particle of a pgen (`include/types/effects.h`).
+- `AmbientParticle` (0x44): ambient particle (`include/types/effects.h`). A different layout from
   `Particle` (it has an update pointer at 0x2C and frame list at 0x30; the pgen particle has
   accel + vel there).
 

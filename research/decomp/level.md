@@ -1,4 +1,4 @@
-# src/game/level — per-area setup and scripts, front end, demo, story pictures
+# src/game/world/level — per-area setup and scripts, front end, demo, story pictures
 
 ## Summary
 
@@ -29,7 +29,7 @@ indices) plus the front end, the attract demo and the story pictures/credits. Ev
   ("unknown level (%d) in gamefile[%d]\n", the three save slots of `gSaveFile`, effects/music
   volume bars stored in each slot's `unk_3C`/`unk_40` and applied through `Audio_SendCmd(1/0)`),
   the language menu `FrontEnd_LanguageMenuUpdate` (sets `gLanguage`). Their pictures live in `gMenuResIds[40]`
-  (tu_0A450 `.bss`, shared with the save menu of `src/game/save`): every `D_800BD39C`..`D_800BD434`
+  (tu_0A450 `.bss`, shared with the save menu of `src/game/ui/save`): every `D_800BD39C`..`D_800BD434`
   label of the old code is an element of it (the ROM addresses them relative to each other).
 - `Demo_Update` ("unknown demo state:%d\n", called by `main.c` while `gDemoPlaying`) cycles
   demo1/demo2/demo3 with player types 2/3/5 and returns to titlelev (0x2C) on a button.
@@ -134,7 +134,7 @@ Counts: 51 functions, 42 matching (all four versions build), 9 `NON_MATCHING`.
 
 ## Proposed atlas changes
 
-- `Trigger` (`types/unknown.h`): `unk_14`, `unk_18`, `unk_1C` are `f32` (trigger position x, y, z;
+- `Trigger` (`include/types/dialog.h`): `unk_14`, `unk_18`, `unk_1C` are `f32` (trigger position x, y, z;
   kind 4 tests x/z, kind 5 x/y/z). Farm and mnemlair store floats there (`swc1`), and
   `Obj_DistanceXZ(Object *, f32, f32)` / `Obj_DistanceTo(Object *, f32, f32, f32)` (tu_304C0)
   receive them in `$a1..$a3` (O32: floats after an int argument go in integer registers). With
@@ -168,7 +168,7 @@ Counts: 51 functions, 42 matching (all four versions build), 9 `NON_MATCHING`.
 - Headers touched: `level.h` (all prototypes), `tu_0A450.h` (`EnemyHealthBar_Create`, `TargetMarker_Create`,
   `CandidateMarker_Create`), `tu_6BA50.h` (`Hercules_LoadModel`, `Hercules_CreateNpc`), `tu_66C50.h`
   (`Iolaus_LoadModel`, `Iolaus_CreateNpc`), `tu_7A8B0.h` (`LightningBolt_Create`, `Spell_AddObjects`,
-  `func_8007CE1C`), `types/unknown.h` (gDialogVars pads).
+  `func_8007CE1C`), `include/types/` (gDialogVars pads).
 
 ## Version differences (line for docs/version_diffs.md)
 

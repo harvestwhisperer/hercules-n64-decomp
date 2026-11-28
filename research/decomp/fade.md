@@ -1,4 +1,4 @@
-# `src/game/fade` (us 0x27750-0x27EE0, 6 functions)
+# `src/game/gfx/fade` (us 0x27750-0x27EE0, 6 functions)
 
 ## Summary
 

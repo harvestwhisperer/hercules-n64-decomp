@@ -1,4 +1,4 @@
-# `src/game/draw2d` (us 0x1FCA0-0x23C40, 26 functions)
+# `src/game/gfx/draw2d` (us 0x1FCA0-0x23C40, 26 functions)
 
 ## Summary
 
@@ -29,12 +29,12 @@ Evidence:
   offsets (`RandRange`) every frame; its TLUT alpha bits are switched one entry at a time
   (`sDissolveStep` counter, alpha compare threshold 100). Used only by `fade`.
 - `Draw3DSpriteTex32x32x32Max`: own `"Draw3DSpriteTex32x32x32Max() no more vtxs. Used:(%d)\n"`
-  string; vertices from the per-frame stack in `src/game/memory` (`DynVtx_Begin`,
+  string; vertices from the per-frame stack in `src/game/core/memory` (`DynVtx_Begin`,
   `gDynVtx`, `DynVtx_Commit`), like the `Draw*` functions in `tu_13540`. Called only by
   `tu_7A8B0` (6 object draw callbacks).
 
 TU name: the code is a 2D drawing / text module; no file-name string. Proposed (tentative)
-`src/game/draw2d` (or `src/game/text` if the coordinator prefers naming by its first, largest
+`src/game/gfx/draw2d` (or `src/game/text` if the coordinator prefers naming by its first, largest
 part; the 3D sprite is the odd one out).
 
 ## Functions (ROM order)
@@ -116,7 +116,7 @@ Findings worth a look elsewhere:
 | `gFontWidth` / `gFontHeight` | `gFontWidth` / `gFontHeight` | tentative | current cell size |
 | `gTextR` / `gTextG` / `gTextB` | `gTextR` / `gTextG` / `gTextB` | tentative | text color setters |
 | `Font` | `Font` | tentative | "Bad fontid" + layout |
-| TU `src/game/draw2d` | `src/game/draw2d` | tentative | text + 2D blits + dissolve (behaviour only) |
+| TU `src/game/gfx/draw2d` | `src/game/gfx/draw2d` | tentative | text + 2D blits + dissolve (behaviour only) |
 
 ## Proposed atlas changes
 

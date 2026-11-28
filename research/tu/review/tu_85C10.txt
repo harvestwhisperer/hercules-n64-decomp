@@ -1,4 +1,4 @@
-# src/game/harpy  us 85C10-86CD0  8 functions
+# src/game/actors/harpy  us 85C10-86CD0  8 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | Harpy_Create | 80085010 | 0x154 | - | - | mojo:1 | Harpy_Update | tu_17620 tu_3E260 | 3 | -
 no | Harpy_Defeated | 80085164 | 0x20C | - | Harpy_Update Harpy_Contact | - | - | audio collision tu_0A450 tu_26510 tu_304C0 tu_3E260 | 2 | -

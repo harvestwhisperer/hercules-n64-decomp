@@ -1,4 +1,4 @@
-# src/game/mojo  us 5EF90-63160  7 functions
+# src/game/world/mojo  us 5EF90-63160  7 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | Mojo_SetDrawClass | 8005E390 | 0x36C | - | Mojo_LoadLevel | - | - | tu_13540 tu_17620 tu_18AA0 | 1 | -
 no | Obj_CopyProps | 8005E6FC | 0x284 | - | Mojo_LoadLevel | level:1 | - | tu_18AA0 | 1 | -

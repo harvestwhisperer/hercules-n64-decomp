@@ -1,8 +1,8 @@
-# src/game/quat
+# src/game/math/quat
 
 ## Summary
 
-Five quaternion routines, all called from `Camera_UpdateFollow` (`src/game/camera`), which turns two
+Five quaternion routines, all called from `Camera_UpdateFollow` (`src/game/gfx/camera`), which turns two
 pairs of binary angles into quaternions, slerps each pair, multiplies the results and converts the
 product to a 4x4 float matrix (`eulertoquat` x4, `quatslerp` x2, `quatmul`, `quattomatrix`).
 
@@ -33,7 +33,7 @@ Evidence:
 | `quatslerp` (80063064) | Slerp a->b at t (clamped to [0, 1]) along the shorter arc; linear blend when 1 - cos < 0.0001. | `Camera_UpdateFollow` | matching | — (keep, tentative) |
 
 Callees outside the TU: `sinf`, `cosf` (libultra), `DebugPrintf` (printf-style debug print),
-`atanf` (`src/game/mathutil`).
+`atanf` (`src/game/math/mathutil`).
 
 ## Proposed renames
 
@@ -41,7 +41,7 @@ Callees outside the TU: `sinf`, `cosf` (libultra), `DebugPrintf` (printf-style d
 |---|---|---|---|
 | `atanf` | `atanf` | tentative | `arccos` computes acos(x) as `atanf(sqrt(1 - x*x) / x)`; `atan2f` (8001C000) calls it with `y / x` after folding signs into quadrant flags. Single float in, float out. |
 
-The TU id `src/game/quat` and the three `tentative` function names are confirmed by the code
+The TU id `src/game/math/quat` and the three `tentative` function names are confirmed by the code
 (quaternion maths, shapes match the classic routines); status could move from `candidate` to
 `split` for the TU, and the function names may stay `tentative` (no string for them).
 
@@ -54,8 +54,8 @@ The TU id `src/game/quat` and the three `tentative` function names are confirmed
   `"Iolus"`, `"H&rcules"`, `"Iola\x83s"`, `"Iolao"`, `"Ercole"`, `"Hercule"`, `"Serena"`,
   `"Iolaus"`, `"Hercules"`: character names in several languages) is not referenced by any code;
   it is referenced only by pointers in `.data` at ROM 0xB6B9C-0xB6C24, inside the
-  `src/game/dialog` `.data` piece (starts 0xB6910). So it is `dialog`'s `.rodata`, emitted before
-  its first string `"POOPY"` (0x80004CC0). Proposed: add `D_80004C50` (rodata, tu `src/game/dialog`,
+  `src/game/ui/dialog` `.data` piece (starts 0xB6910). So it is `dialog`'s `.rodata`, emitted before
+  its first string `"POOPY"` (0x80004CC0). Proposed: add `D_80004C50` (rodata, tu `src/game/ui/dialog`,
   pal 80004C80; same offsets in p1999/p2000) and rerun `tools/tu_owner.py --apply &&
   tools/sect_split.py`, which moves the quat/dialog `.rodata` cut from 0x58C0 to 0x5850 (us). Then
   quat's stub is only the 8-byte pad `D_80004C48`, which may disappear once the linker aligns

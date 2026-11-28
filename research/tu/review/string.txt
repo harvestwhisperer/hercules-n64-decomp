@@ -1,4 +1,4 @@
-# src/game/string  us 1F3B0-1FCA0  23 functions
+# src/game/core/string  us 1F3B0-1FCA0  23 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | strcmp | 8001E7B0 | 0x34 | - | - | dialog:2 | - | - | 0 | -
 ? ro ok | strlen | 8001E7E4 | 0x20 | - | - | dialog:3 sprintf:1 tu_0A450:1 tu_19450:1 tu_66480:1 | - | - | 0 | -

@@ -1,8 +1,8 @@
-# src/game/collision — object movement against the world: floor, walls, segment test
+# src/game/world/collision — object movement against the world: floor, walls, segment test
 
 ## Summary
 
-Moves game objects against the collision triangles gathered by src/game/geometry. Evidence:
+Moves game objects against the collision triangles gathered by src/game/world/geometry. Evidence:
 
 - Every function that is not a small box helper calls `Geom_GatherSubset` (geometry) with a box
   around a move, then walks `gGeomSubset`, rebuilding each candidate triangle in world space
@@ -73,7 +73,7 @@ Behaviour details worth keeping:
 
 - Done (pad split, offsets kept): `Object.unk_134` f32 (surface y of an `unk_C0 == -1` object
   found below), `Object.unk_13C[3]` f32 floor normal, `Object.unk_160[3]` f32 previous position.
-- New type `Box3f` (`{Vec3f min; Vec3f max;}`, 0x18) in `types/unknown.h`; a name like
+- New type `Box3f` (`{Vec3f min; Vec3f max;}`, 0x18) in `include/types/math.h`; a name like
   `Box3f` would fit.
 - Types: `gFloorNormal` and `gWallNormal` are `f32[3]` (the following `D_800C7ECC`/`D0` and
   `D_800BCC9C`/`A0` rows are their elements); `gWallObject` holds an `Object *` (tu_0A450.h

@@ -1,0 +1,453 @@
+#include "common.h"
+#include "src/game/core/audio.h"
+#include "src/game/world/collision.h"
+#include "src/game/gfx/renderstate.h"
+#include "src/game/world/game.h"
+#include "src/game/math/mathutil.h"
+#include "src/game/world/motion.h"
+#include "src/game/world/actor.h"
+#include "src/game/gfx/model.h"
+#include "src/game/gfx/effects.h"
+#include "src/game/actors/witch.h"
+#include "src/game/math/vecmath.h"
+
+/* Witch enemy (model slot 0x21, object type 0x10). It rises out of the ground to its spawn
+ * height unk_68 and sinks back down by up to height. unk_58 is the damage taken recently,
+ * unk_60 the delay to the next attack, unk_74 the frames left to retreat after a hit, unk_7C
+ * the hurt sub-state. */
+
+extern Object *gWitch;
+
+/* Creates a witch at (x, y, z), sunk below y. */
+#ifdef NON_MATCHING
+/* Scheduling of the first stores differs (as in Braxis_Create). */
+Object *Witch_Create(s32 x, s32 y, s32 z) {
+    Object *obj = ModelActor_Create(0x21, x, y, z);
+
+    gWitch = obj;
+    obj->priority = 2;
+    obj->height = 350.0f;
+    obj->worldPos[0] = x;
+    obj->worldPos[2] = z;
+    obj->alpha = 0xFF;
+    obj->update = Witch_Update;
+    obj->shadowSize = 0.0f;
+    obj->unk_6C = x;
+    obj->unk_68 = y;
+    obj->unk_70 = z;
+    obj->floorY = y;
+    obj->unk_90 = 0;
+    obj->unk_58 = 0;
+    obj->unk_60 = 0;
+    obj->unk_28 = 0;
+    obj->radius = 110.0f;
+    obj->worldPos[1] = y - obj->height;
+    obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
+    obj->health = obj->maxHealth = 10000;
+    obj->type = 0x10;
+    obj->scale[2] = obj->scale[1] = obj->scale[0] = 16.0f;
+    ModelActor_SetAnim(obj, 0x20, 0x100);
+    return obj;
+}
+#else
+INCLUDE_ASM("src/game/actors/witch", Witch_Create);
+#endif
+
+/* Main state: rises and attacks when the player is close, sinks when far away, and drifts
+ * forward while moving. */
+void Witch_Update(Object *obj) {
+    u8 color[3];
+    s32 dist;
+    s32 moving = FALSE;
+    s32 done;
+
+    if (obj->health <= 0) {
+        Obj_ReleaseAttackSlot(obj);
+        obj->update = Witch_Defeated;
+        Witch_Defeated(obj);
+        return;
+    }
+    Obj_SavePos(obj);
+    obj->spellHit = 0;
+    if (obj->unk_58 > 0) {
+        obj->unk_58 -= 2;
+        if (obj->unk_58 < 0) {
+            obj->unk_58 = 0;
+        }
+    }
+
+    if (obj->anim == 0x21) {
+        /* Attacking. */
+        Obj_TurnToward(obj, gPlayer, 4);
+        done = ModelActor_AnimOnce(obj);
+        if (obj->cooldown == 0 && !(obj->animTime < 22.0f) && obj->animTime < 25.0f) {
+            Audio_PlaySfxAt(guRandom() % 2 + 0x76, 0, 4000.0f, obj->worldPos, 0);
+            obj->cooldown = 3;
+        }
+        if (!(gFrameCount & 0xF) && guRandom() % 3 == 0) {
+            Audio_PlaySfxAt(0x5D, 2, 4000.0f, obj->worldPos, 0);
+        }
+        obj->vel[0] = MulSin(320, obj->rotY);
+        obj->vel[2] = MulCos(320, obj->rotY);
+        Obj_ApplyVelocity(obj);
+        gFloorY = obj->floorY;
+        Obj_MoveAndLand(obj, 0);
+        obj->floorY = gFloorY;
+        if (D_800BDCE0 != NULL) {
+            color[0] = D_800BDCE0->unk_48;
+            color[1] = D_800BDCE0->unk_4C.w;
+            color[2] = D_800BDCE0->unk_50;
+            if (color[0] == 0 && color[1] == 0 && color[2] == 0) {
+                color[2] = color[1] = color[0] = 0xFF;
+            }
+            if (!(gFrameCount & 1)) {
+                Ripple_Create(obj, color);
+            }
+        }
+        Obj_BumpActors(obj, 100, 100, 100, 100, 0);
+        if (obj->worldPos[1] > obj->unk_68) {
+            func_8000B75C(obj);
+            obj->worldPos[1] = obj->unk_68;
+        } else if (obj->worldPos[1] < obj->unk_68 - obj->height) {
+            func_8000B75C(obj);
+            obj->worldPos[1] = obj->unk_68 - obj->height;
+        }
+        if (!done) {
+            return;
+        }
+    } else {
+        ModelActor_AnimLoop(obj);
+    }
+
+    /* A dead player counts as at least 3100 away. */
+    if (gPlayer->health <= 0 && Obj_Distance(obj, gPlayer, 1, 1) < 3100) {
+        dist = 3100;
+    } else {
+        dist = Obj_Distance(obj, gPlayer, 1, 1);
+    }
+    if (Actor_OutOfRange(obj, dist, 3000)) {
+        Obj_ReleaseAttackSlot(obj);
+        return;
+    }
+    Obj_TurnToward(obj, gPlayer, 4);
+
+    if (dist <= 320) {
+        if (obj->unk_60 != 0) {
+            obj->unk_60--;
+        }
+        Witch_Rise(obj, 24);
+        if (obj->unk_60 == 0) {
+            ModelActor_RestartAnim(obj, 0x21, 0x180);
+            obj->unk_60 = RandRange(16, 36);
+        } else {
+            ModelActor_SetAnim(obj, 0x20, 0x100);
+        }
+    } else {
+        if (dist <= 1400) {
+            if (Obj_TakeAttackSlot(obj)) {
+                moving = TRUE;
+                Witch_Rise(obj, 16);
+            }
+        } else {
+            moving = TRUE;
+            Witch_Sink(obj, 24);
+        }
+        if (gPlayer->health <= 0) {
+            moving = FALSE;
+            Witch_Sink(obj, 8);
+        }
+        if (moving) {
+            if (!(gFrameCount & 0xF) && guRandom() % 3 == 0) {
+                Audio_PlaySfxAt(0x5D, 2, 4000.0f, obj->worldPos, 0);
+            }
+            ModelActor_SetAnim(obj, 0x20, 0x100);
+            obj->vel[0] = MulSin(600, obj->rotY);
+            obj->vel[2] = MulCos(600, obj->rotY);
+            Obj_ApplyVelocity(obj);
+            gFloorY = obj->floorY;
+            Obj_MoveAndLand(obj, 0);
+            obj->floorY = gFloorY;
+            if (D_800BDCE0 != NULL) {
+                color[0] = D_800BDCE0->unk_48;
+                color[1] = D_800BDCE0->unk_4C.w;
+                color[2] = D_800BDCE0->unk_50;
+                if (color[0] == 0 && color[1] == 0 && color[2] == 0) {
+                    color[2] = color[1] = color[0] = 0xFF;
+                }
+                if (!(gFrameCount & 1)) {
+                    Ripple_Create(obj, color);
+                }
+            }
+        }
+    }
+    Obj_BumpActors(obj, 100, 100, 100, 100, 0);
+    if (obj->worldPos[1] > obj->unk_68) {
+        func_8000B75C(obj);
+        obj->worldPos[1] = obj->unk_68;
+    } else if (obj->worldPos[1] < obj->unk_68 - obj->height) {
+        func_8000B75C(obj);
+        obj->worldPos[1] = obj->unk_68 - obj->height;
+    }
+}
+
+/* Plays an impact sound that depends on the player character (types 1-2 and 3-4). */
+void Witch_PlayHitSounds(Object *obj) {
+    s32 type = gPlayer->vid;
+
+    if (type == 3 || type == 4) {
+        Audio_PlaySfxAt(guRandom() % 4 + 0x7E, 1, 4000.0f, obj->worldPos, 0);
+    } else if (type == 1 || type == 2) {
+        Audio_PlaySfxAt(guRandom() % 2 + 0x72, 0, 4000.0f, obj->worldPos, 0);
+    }
+}
+
+/* Hurt: hurt animation and hit effect, then retreats backwards while sinking for unk_74
+ * frames before returning to Witch_Update. */
+void Witch_Hurt(Object *obj) {
+    u8 color[3];
+    s32 done;
+
+    if (obj->update != Witch_Hurt) {
+        ModelActor_StartAnim(obj, 0x22, 0x100);
+        Witch_PlayHitSounds(obj);
+        obj->update = Witch_Hurt;
+        obj->unk_7C = 0;
+        ParticleGen_Create(6, obj->worldPos, 0, 16, 16, 0, (Object *)11,
+                      (Object *)(s32)(obj->height - 50.0f), 300, 150, -1300, (void *)15, 1);
+    }
+
+    switch (obj->unk_7C) {
+        case 0:
+            done = ModelActor_AnimOnce(obj);
+            if (done == 1) {
+                ModelActor_SetAnim(obj, 0x20, 0x100);
+                obj->unk_7C = done;
+            }
+            break;
+
+        case 1:
+            ModelActor_AnimLoop(obj);
+            if (obj->unk_74 != 0) {
+                Obj_SavePos(obj);
+                Witch_Sink(obj, 32);
+                obj->unk_74--;
+                Obj_TurnToward(obj, gPlayer, 4);
+                if (!(gFrameCount & 0xF) && guRandom() % 3 == 0) {
+                    Audio_PlaySfxAt(0x5D, 2, 4000.0f, obj->worldPos, 0);
+                }
+                obj->vel[0] = MulSin(700, (obj->rotY + 0x8000) & 0xFFFF);
+                obj->vel[2] = MulCos(700, (obj->rotY + 0x8000) & 0xFFFF);
+                Obj_ApplyVelocity(obj);
+                gFloorY = obj->floorY;
+                Obj_MoveAndLand(obj, 0);
+                obj->floorY = gFloorY;
+                if (D_800BDCE0 != NULL) {
+                    color[0] = D_800BDCE0->unk_48;
+                    color[1] = D_800BDCE0->unk_4C.w;
+                    color[2] = D_800BDCE0->unk_50;
+                    if (color[0] == 0 && color[1] == 0 && color[2] == 0) {
+                        color[2] = color[1] = color[0] = 0xFF;
+                    }
+                    if (!(gFrameCount & 1)) {
+                        Ripple_Create(obj, color);
+                    }
+                }
+                Obj_BumpActors(obj, 100, 100, 100, 100, 0);
+                if (obj->worldPos[1] > obj->unk_68) {
+                    func_8000B75C(obj);
+                    obj->worldPos[1] = obj->unk_68;
+                } else if (obj->worldPos[1] < obj->unk_68 - obj->height) {
+                    func_8000B75C(obj);
+                    obj->worldPos[1] = obj->unk_68 - obj->height;
+                }
+            } else {
+                obj->update = Witch_Update;
+            }
+            break;
+    }
+}
+
+/* Rises by step, up to the spawn height. */
+void Witch_Rise(Object *obj, s32 step) {
+    if (obj->worldPos[1] < obj->unk_68) {
+        obj->worldPos[1] += step;
+        if (obj->worldPos[1] > obj->unk_68) {
+            obj->worldPos[1] = obj->unk_68;
+        }
+        obj->floorY = obj->worldPos[1];
+    }
+}
+
+/* Sinks by step, down to height below the spawn height. */
+void Witch_Sink(Object *obj, s32 step) {
+    if (obj->worldPos[1] > obj->unk_68 - obj->height) {
+        obj->worldPos[1] -= step;
+        if (obj->worldPos[1] < obj->unk_68 - obj->height) {
+            obj->worldPos[1] = obj->unk_68 - obj->height;
+        }
+        obj->floorY = obj->worldPos[1];
+    }
+}
+
+/* Defeated: counts the kill, plays the hurt animation, then sinks into the ground and
+ * destroys itself. */
+void Witch_Defeated(Object *obj) {
+    if (obj->unk_34 > 0) {
+        gSpawnGroupKills[obj->unk_34 - 1]++;
+        obj->unk_34 = 0;
+    }
+    ModelActor_SetAnim(obj, 0x22, 0x100);
+    if (ModelActor_AnimOnce(obj) == 1) {
+        Witch_Sink(obj, 16);
+        if (obj->worldPos[1] == obj->unk_68 - obj->height) {
+            obj->destroy(obj);
+        }
+    }
+}
+
+/* Contact between the witch and `other` (a player character, or NULL). During its attack
+ * animation the witch's attack hits `other` (Obj_TakeDamage with 95). Within 200 (x, z),
+ * 600 (y) and distance 200 the pair goes to Obj_PushOut, in the order chosen by `push`;
+ * `range` (x, y, z) and `maxDist` extend those limits when `damage` is given. When risen and
+ * not retreating the witch then takes `damage` from `other`: defeated, or hurt.
+ * Returns bit 0 when the witch was hit, bit 1 when its attack hit `other`. */
+#ifdef NON_MATCHING
+/* Register allocation differs: the ROM keeps the four range limits in separate saved
+ * registers and spills arguments instead. */
+s32 Witch_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damage, s32 arg5,
+                  s32 push, s32 arg7) {
+    s32 canHit = TRUE;
+    s32 inRange = TRUE;
+    s32 result = 0;
+    s32 busy = FALSE;
+    s32 type;
+    s32 rangeX;
+    s32 rangeY;
+    s32 rangeZ;
+    s32 rangeDist;
+    f32 d;
+    s32 dist;
+
+    if (obj->health <= 0) {
+        return 0;
+    }
+    if (other != NULL) {
+        type = other->vid;
+        if (type == 1 || type == 2) {
+            if (other->unk_7C != 0 || gDialogActive != 0) {
+                busy = TRUE;
+            }
+        } else if (type == 3 || type == 4) {
+            if (other->unk_50 != 0 || gDialogActive != 0) {
+                busy = TRUE;
+            }
+        } else if (type == 5) {
+            if (gDialogActive != 0) {
+                busy = TRUE;
+            }
+        }
+
+        if (obj->update != Actor_SpellHitUpdate) {
+            switch (obj->anim) {
+                case 0x21:
+                    /* The attack lands between animation times 25 and 33. */
+                    if (!(obj->animTime < 25.0) && obj->animTime < 33.0 && gPlayerInvulnTimer == 0 &&
+                        Obj_CanHit(obj, other, 0x6000, 320)) {
+                        if (obj->cooldown == 0 && !busy) {
+                            Audio_PlaySfxAt(guRandom() % 2 + 0x72, 0, 4000.0f, obj->worldPos, 0);
+                            obj->cooldown = 4;
+                            ParticleGen_Create(6, other->worldPos, 0, 16, 16, 0, (Object *)11,
+                                          (Object *)(s32)(other->height - 50.0f), 300, 150,
+                                          -1300, (void *)15, 1);
+                        }
+                        other->unk_28 = 0xAA;
+                        other->unk_30 = 40;
+                        if (Obj_TakeDamage(obj, other, 95) == 0) {
+                            result |= 2;
+                        } else {
+                            other->unk_28 = 0;
+                        }
+                    }
+                    break;
+
+                case 0x20:
+                    if (obj->health <= 0) {
+                        push = FALSE;
+                    }
+                    break;
+            }
+        }
+
+        rangeX = 200;
+        rangeY = 600;
+        rangeZ = 200;
+        rangeDist = 200;
+        d = other->worldPos[0] - obj->worldPos[0];
+        if (fabsf(d) > rangeX) {
+            if (damage == 0 || fabsf(d) > range[0]) {
+                return result;
+            }
+            inRange = FALSE;
+        }
+        d = other->worldPos[2] - obj->worldPos[2];
+        if (fabsf(d) > rangeZ) {
+            if (damage == 0 || fabsf(d) > range[2]) {
+                return result;
+            }
+            inRange = FALSE;
+        }
+        d = other->worldPos[1] - obj->worldPos[1];
+        if (fabsf(d) > rangeY) {
+            if (damage == 0 || fabsf(d) > range[1]) {
+                return result;
+            }
+            inRange = FALSE;
+        }
+        dist = Obj_Distance(other, obj, 0, 0);
+        if (dist > rangeDist) {
+            if (damage == 0 || dist > maxDist) {
+                return result;
+            }
+            inRange = FALSE;
+        }
+        if (inRange) {
+            /* Called with three arguments: $a3 is left as it is. */
+            if (push) {
+                ((void (*)())Obj_PushOut)(obj, other, rangeDist);
+            } else {
+                ((void (*)())Obj_PushOut)(other, obj, rangeDist);
+            }
+        }
+    }
+
+    if (obj->worldPos[1] < obj->unk_68) {
+        canHit = FALSE;
+    }
+    if (obj->unk_74 > 0) {
+        canHit = FALSE;
+    }
+    if (damage != 0 && canHit && Obj_InHitArc(other, obj, arg7, 0xA000)) {
+        obj->unk_28 = 0xC4;
+        obj->unk_30 = arg5;
+        Obj_ReleaseAttackSlot(obj);
+        if (Obj_TakeDamage(other, obj, damage)) {
+            obj->unk_28 = 0;
+            obj->update = Witch_Defeated;
+            Witch_PlayHitSounds(obj);
+            Witch_Defeated(obj);
+        } else {
+            obj->unk_58 += damage;
+            if (obj->unk_58 < 60) {
+                obj->unk_74 = 0;
+            } else {
+                obj->unk_74 = RandRange(30, 90);
+            }
+            Witch_Hurt(obj);
+        }
+        result |= 1;
+    }
+    return result;
+}
+#else
+INCLUDE_ASM("src/game/actors/witch", Witch_Contact);
+#endif

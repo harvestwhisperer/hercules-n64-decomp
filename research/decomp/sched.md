@@ -1,4 +1,4 @@
-# `src/game/sched` (us 0x79F10-0x7A5D0, 10 functions + 2 nops of padding)
+# `src/game/core/sched` (us 0x79F10-0x7A5D0, 10 functions + 2 nops of padding)
 
 ## Summary
 
@@ -87,7 +87,7 @@ it to `scGetAudioTaskQ`), `tu_7A5D0/Gfx_InitClient` (adds a client, stores `scGe
   sched's piece ends at 0x801585B0 (correct). `gRdpFifoBuffer` itself correctly belongs to
   `tu_7A5D0` (RDP output buffer, 0x20000, `OSTask.output_buff`..`output_buff_size`), which
   coincides with the event stack's top. Rows to consider: a `sScGfxStack` bss row
-  (tu `src/game/sched`, size 0x2000, graphics stack); sizes 0x2000 for `sScAudioStack`
+  (tu `src/game/core/sched`, size 0x2000, graphics stack); sizes 0x2000 for `sScAudioStack`
   (audio stack) and `sScEventStack` (event stack) — note each label then names the *next* stack.
   The C uses the existing labels as stack tops, so it does not depend on this.
 

@@ -1,4 +1,4 @@
-# src/game/save  us 27F10-2ABE0  38 functions  (not in us: RegionLockout_Draw, RegionCheck_State)
+# src/game/ui/save  us 27F10-2ABE0  38 functions  (not in us: RegionLockout_Draw, RegionCheck_State)
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | SaveMenu_Step | 80027310 | 0x30 | - | NoController_State PakNotice_State RumbleInsert_State PakCheck_State NoPak_State PakDamaged_State PakRepairAsk_State PakRepairOk_State PakRepairFailed_State PakFull_State NoteMenu_State func_800288EC Legal_State DevScreen_State SaveMenu_Create | - | - | - | 0 | -
 open ro ok | func_80027340 | 80027340 | 0x2C | - | Legal_State DevScreen_State | - | - | tu_1FCA0 | 0 | -

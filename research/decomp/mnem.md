@@ -1,8 +1,8 @@
-# src/game/mnem — the "MNEM" boss
+# src/game/actors/mnem — the "MNEM" boss
 
 ## Summary
 
-A boss object (type 0x12) in the style of `src/game/braxis`: create / update / defeated / hurt
+A boss object (type 0x12) in the style of `src/game/actors/braxis`: create / update / defeated / hurt
 functions installed in `Object.unk_170`, plus the update of the rocks it throws.
 
 - **Identity**: `Mnem_Defeated` starts the dialog `"DLHIND_MNEM_DEFEATED"` when it dies (the ROM
@@ -40,7 +40,7 @@ functions installed in `Object.unk_170`, plus the update of the rocks it throws.
 | old | new | status | evidence |
 |---|---|---|---|
 | `Mnem_Create` … `Mnem_RockUpdate` | `Mnem_*` as above | tentative | dialog `"DLHIND_MNEM_DEFEATED"` started on death |
-| TU `src/game/mnem` | `src/game/mnem` | tentative | same |
+| TU `src/game/actors/mnem` | `src/game/actors/mnem` | tentative | same |
 | `sMnemHurtTimer` | `sMnemHurtTimer` | tentative | 12-frame countdown in `Mnem_Hurt` |
 
 ## Proposed atlas changes

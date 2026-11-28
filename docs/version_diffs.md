@@ -75,7 +75,7 @@ Reproduce with `tools/version_map.py pal` (`research/version_map/us_pal.tsv`) an
 `tools/rsc.py diff us pal`.
 
 - PAL-only: `RegionLockout_Draw` (prints "This game is not designed / for use on this system.",
-  a region-lockout screen) and `RegionCheck_State`. Both are appended to the end of `src/game/save`
+  a region-lockout screen) and `RegionCheck_State`. Both are appended to the end of `src/game/ui/save`
   (no padding before the first; it is not 16-aligned), so PAL adds code to an existing TU.
 - Changed (22): boot path `boot`, `idle`, `prenmi_proc`, `mainproc`;
   `Hud_Update`, `func_800269B8`, `Legal_State`, `FrontEnd_Update`, `FrontEnd_Draw`,

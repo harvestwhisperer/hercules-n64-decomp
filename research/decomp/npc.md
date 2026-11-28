@@ -1,4 +1,4 @@
-# src/game/npc — town NPCs and small animals
+# src/game/actors/npc — town NPCs and small animals
 
 ## Summary
 
@@ -115,8 +115,8 @@ in `Hephaestus_Talk` (`Dialog_CanStart(0)`).
 
 - `DialogVars` (`gDialogVars`): pads split into `unk_0`, `unk_4` (D_801506F4), `unk_5C`
   (D_8015074C), `unk_60` (D_80150750), `unk_CC` (D_801507BC), `unk_D0` (D_801507C0); offsets and
-  size unchanged (done here, in `types/unknown.h`).
-- New `WalkPath` (path: `s32 count; Vec3f pts[9]`, 0x70) in `types/unknown.h`;
+  size unchanged (done here, in `include/types/`).
+- New `WalkPath` (path: `s32 count; Vec3f pts[9]`, 0x70) in `include/types/`;
   `gChironPaths` is `WalkPath[2]` (size 0xE0); `gCatHome` / `gCatHomeToTarget` are `s32[3]`
   (atlas has `D_801465A8`/`D_801465B8` as separate labels: remove or keep as interior).
 - `gCatTarget` is `s32[3]` (0xC; atlas `D_800B5C48` is its `[2]`).
@@ -126,7 +126,7 @@ in `Hephaestus_Talk` (`Dialog_CanStart(0)`).
   unconverted, so those fields are `f32` (kind 4/5 trigger point); fix the prototype and the
   `Trigger` field types together (and `Obj_DistanceTo` likewise with `unk_14/18/1C`). The cat's
   C (`Cat_Update`, NON_MATCHING) calls it with ints until then.
-- `.rodata` of `src/game/npc` starts at 0x80003EF0 (US; others shifted alike): the two "DLCHER_"
+- `.rodata` of `src/game/actors/npc` starts at 0x80003EF0 (US; others shifted alike): the two "DLCHER_"
   strings of `gChironDialogs` belong to this TU (currently inside `tu_56610`'s `D_80003EE8`).
 - `gTrigChironPoint8`, `gTrigChironFail`, `gTrigChironSucceed`, `gDummyThrowCount`, `gDummyRunCount`, `gDummyThrowDown`,
   `gDummyRunDown`, `gTrigChironDummyThrowDone`, `gDummyRunTimer`: trigger indices and counters of the knock-over

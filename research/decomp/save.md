@@ -1,4 +1,4 @@
-# src/game/save — boot screens, Controller Pak menus and the save file
+# src/game/ui/save — boot screens, Controller Pak menus and the save file
 
 us 0x27F10–0x2ABE0 (`SaveMenu_Step`–`Save_ReadFile`, 36 functions; PAL adds 2 at the end).
 All 36 us functions are written as C: 29 match in all four versions, 7 are `NON_MATCHING` (below). The PAL-only
@@ -126,7 +126,7 @@ Controller/Pak globals used (tu_1DEA0): `gContHeld` held buttons, `gContPressed`
 | `gMenuResIds` | `gMenuResIds` | tentative | 40 resource IDs freed by `Game_Start` |
 | `gLanguage` | `gLanguage` | tentative | `1954 + gLanguage` system strings, 7 languages (`docs/resources.md`), saved per slot |
 
-TU id: keep `src/game/save` (it also holds the boot legal/developer screens; no file-name string).
+TU id: keep `src/game/ui/save` (it also holds the boot legal/developer screens; no file-name string).
 
 ## Proposed atlas changes
 
@@ -137,7 +137,7 @@ TU id: keep `src/game/save` (it also holds the boot legal/developer screens; no 
   this file, `PakNotice_State`, `PakRepairOk_State`, `NoteMenu_State` and `Menu_MoveCursor` match (tested:
   the ROM keeps the address in `$s1` across a call and does not move the load above stores through
   object pointers). `main.c` uses `gContPressed & 1` and would need `[0]`.
-- **Save slot struct**: new `SaveSlot` (`types/unknown.h`, 0x520, header + all fields) is the
+- **Save slot struct**: new `SaveSlot` (`include/types/save.h`, 0x520, header + all fields) is the
   slot as the code addresses it: `Save_WriteSlot` derives the file pointer from `&slot.unk_320 − 0x320`,
   so all accesses use one base symbol (`gSaveFile`). `Unk_80150870` (`D_80150870[slot]`, main's
   `Checkpoint_Restore`) is the same data seen from +0x10 and its last 0x10 bytes are the next slot's
@@ -154,7 +154,7 @@ TU id: keep `src/game/save` (it also holds the boot legal/developer screens; no 
 - `sSaveMenuStates` is declared `void *[]` (lint rejects a function-pointer array extern in `src/`).
 
 Headers touched outside this TU: `tu_1DEA0.h` (14 prototypes), `tu_1FCA0.h` (8 prototypes),
-`tu_0A450.h` (`Game_Start`), `types/object.h` (`unk_1C`), `types/unknown.h` (`SaveSlot`).
+`tu_0A450.h` (`Game_Start`), `types/object.h` (`unk_1C`), `include/types/save.h` (`SaveSlot`).
 
 ## Version differences (for `docs/version_diffs.md`)
 

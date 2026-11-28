@@ -1,4 +1,4 @@
-# src/game/setup  us 272F0-27750  7 functions
+# src/game/world/setup  us 272F0-27750  7 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | func_800266F0 | 800266F0 | 0x28 | - | - | tu_19450:1 | func_80026718 | memory | 0 | -
 no | func_80026718 | 80026718 | 0x30 | - | func_800266F0 | tu_19450:1 | - | save tu_0A450 | 0 | -

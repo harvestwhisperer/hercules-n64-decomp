@@ -1,4 +1,4 @@
-# src/game/resource  us 1B7A0-1C7E0  27 functions
+# src/game/core/resource  us 1B7A0-1C7E0  27 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | ModelSlots_Clear | 8001ABA0 | 0x40 | - | - | tu_19450:1 | - | string | 0 | -
 open ro ok | Resource_LoadModel | 8001ABE0 | 0x2C | - | - | level:1 mojo:2 tu_0A450:2 tu_46700:1 tu_66C50:2 tu_6BA50:2 tu_72FD0:2 | ModelSlot_Load | - | 0 | -

@@ -1,4 +1,4 @@
-# src/game/quadruped — decompilation notes
+# src/game/actors/quadruped — decompilation notes
 
 ## Summary
 

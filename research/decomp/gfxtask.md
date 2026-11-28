@@ -1,4 +1,4 @@
-# `src/game/gfxtask` (us 0x7A5D0-0x7A8B0, 4 functions)
+# `src/game/core/gfxtask` (us 0x7A5D0-0x7A8B0, 4 functions)
 
 ## Summary
 
@@ -6,7 +6,7 @@ The game's graphics task sender: a scheduler client that builds the frame's grap
 and waits for frames to be shown. All 4 functions are C and match in all four versions (PAL's
 `Gfx_WaitFrame` included, with `#if defined(VERSION_PAL)`).
 
-Evidence: `scAddClient` / `scGetGfxTaskQ` / `osSendMesg` to that queue (`src/game/sched`);
+Evidence: `scAddClient` / `scGetGfxTaskQ` / `osSendMesg` to that queue (`src/game/core/sched`);
 `Gfx_SendTask` fills an `OSTask` exactly like the SDK examples: `M_GFXTASK`,
 `OS_TASK_DP_WAIT | OS_TASK_LOADABLE`, `rspbootTextStart..End`, ucode/ucode_data from the table
 `gGfxUcodes` (one entry: `gspF3DEX2_fifoTextStart` / `gspF3DEX2_fifoDataStart`),
@@ -61,7 +61,7 @@ sends the frame with `Gfx_SendTask(task, dl, size, 0, SC_SWAPBUFFER)`).
 
 ## Proposed atlas changes
 
-- Sizes/types: `gGfxUcodes` `GfxUcode[1]` (new type in `types/unknown.h`: `{u64 *text;
+- Sizes/types: `gGfxUcodes` `GfxUcode[1]` (new type in `include/types/gfx.h`: `{u64 *text;
   u64 *data;}`, size 8); `sGfxSwapDoneMsg`, `sGfxDoneMsg` `s16[2]` (size 4); `sGfxClient`
   `ScClient` (8); `sGfxClientMsgs` `OSMesg[8]` (0x20); `gGfxTaskQ` `OSMesgQueue *` (4);
   `gGfxClientQ` `OSMesgQueue` (0x18); `sGfxTaskCount` s32; `gRdpFifoBuffer` `u64[0x4000]`.
@@ -71,7 +71,7 @@ sends the frame with `Gfx_SendTask(task, dl, size, 0, SC_SWAPBUFFER)`).
   buffer are unreferenced). Candidates for deletion.
 - `gPreNmi`: s32 (the label runs 0x21C0 to the next object); declared global in
   `tu_7A5D0.h` under `VERSION_PAL` (written by `tu_19450/prenmi_proc`).
-- Headers touched: `tu_7A5D0.h` (new), `types/unknown.h` (`GfxUcode`), `tu_19450.h`
+- Headers touched: `tu_7A5D0.h` (new), `include/types/gfx.h` (`GfxUcode`), `tu_19450.h`
   (`gFramebufferIndex`, `gFramebuffers` frame buffers).
 
 ## Toolchain / matching notes
@@ -85,4 +85,4 @@ sends the frame with `Gfx_SendTask(task, dl, size, 0, SC_SWAPBUFFER)`).
 
 - Statics named in the rename map: `sGfxClient`, `sGfxClientMsgs`, `sGfxDoneMsg`,
   `sGfxSwapDoneMsg`, `sGfxTaskCount`; `Gfx_InitTaskMsgs` → `Gfx_InitTaskMsgs`. Sizes filled.
-- TU name proposed: `src/game/gfxtask`.
+- TU name proposed: `src/game/core/gfxtask`.

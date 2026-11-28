@@ -78,8 +78,8 @@ Columns: `tu,category,us,p1999,p2000,pal,status,notes`
   (libultra in ultralib's directories: `lib/libultra/src/io/pimgr`). The file is `<tu>.c` for `c`
   subsegments and `<tu>.s` for `hasm` (hand-written asm, committed); generated `asm` TUs have no
   source yet. Use the original file name when known (`__FILE__` strings `MEMORY.c`, `MATRIX.c`,
-  `RESOURCE.c` → `src/game/memory`, …; zlib → `lib/zlib/src/inflate`); otherwise
-  `<dir>/tu_<us .text rom offset, 5 hex digits>` (`src/game/game`, `lib/libmus/src/player_fx`); or a descriptive name backed by evidence (strings,
+  `RESOURCE.c` → `src/game/core/memory`, …; zlib → `lib/zlib/src/inflate`); otherwise
+  `<dir>/tu_<us .text rom offset, 5 hex digits>` (`src/game/world/game`, `lib/libmus/src/player_fx`); or a descriptive name backed by evidence (strings,
   behaviour, another project), recorded in the journal and in `notes` ("tentative: ..." when
   weaker than a file-name string). Rename only with `atlas.py tu-rename OLD NEW "why"` (journaled
   in `renames.csv`; moves the source, rewrites configs, docs and `INCLUDE_ASM` folders).
@@ -90,10 +90,13 @@ Columns: `tu,category,us,p1999,p2000,pal,status,notes`
 
 ## Headers
 
-- `include/types/<topic>.h` — the only struct/union/enum/typedef definitions, grouped by subsystem.
-- `<tu>.h` next to the TU's source (`src/game/camera.h`, `lib/libmus/src/player.h`) — the only
+- `include/types/<topic>.h` — the only struct/union/enum/typedef definitions, grouped by subsystem
+  (`object`, `model`, `ska`, `gfx`, `math`, `geometry`, `camera`, `dialog`, `actor`, `effects`, `audio`,
+  `save`, `pause`, `resource`, `rsc`, `sched`, `mojo`, `libmus`). A new type, named or `Unk_<vram>`,
+  goes in the topic header of the subsystem that uses it; each header includes the ones it needs.
+- `<tu>.h` next to the TU's source (`src/game/gfx/camera.h`, `lib/libmus/src/player.h`) — the only
   prototypes of a TU's non-static functions, and its exported globals. Included by path from
-  the repo root: `#include "src/game/camera.h"`, `#include "types/object.h"`.
+  the repo root: `#include "src/game/gfx/camera.h"`, `#include "types/object.h"`.
 - `include/macros.h` — `SIZE_ASSERT`, `OFFSET_ASSERT`, `ARRAY_COUNT`.
 
 Conventions:

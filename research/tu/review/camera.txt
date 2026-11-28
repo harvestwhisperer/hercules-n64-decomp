@@ -1,4 +1,4 @@
-# src/game/camera  us 2ABE0-2E080  21 functions
+# src/game/gfx/camera  us 2ABE0-2E080  21 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | func_80029FE0 | 80029FE0 | 0x250 | - | - | data:D_800B4CD4:1 | - | tu_0A450 tu_13540 tu_1C7E0 tu_26510 tu_72FD0 | 4 | -
 open ro ok | func_8002A230 | 8002A230 | 0x170 | - | - | data:D_800B4CD4:1 | - | tu_0A450 tu_13540 tu_1C7E0 tu_26510 | 4 | -

@@ -1,8 +1,8 @@
-# src/game/cyclops — Cyclops boss actor (object type 0x16)
+# src/game/actors/cyclops — Cyclops boss actor (object type 0x16)
 
 ## Summary
 
-A boss actor laid out exactly like src/game/minotaur (create, defeated, wander, fight,
+A boss actor laid out exactly like src/game/actors/minotaur (create, defeated, wander, fight,
 turn-to-player, hit sounds, hurt, main state, knock-back, block, collide, footsteps), mostly the
 same code with other animations, sizes and sounds. Evidence for "Cyclops":
 
@@ -60,7 +60,7 @@ strings, float constants, jump tables `jtbl_80003140` (main state) and `jtbl_800
 
 | old | new | status | evidence |
 |---|---|---|---|
-| TU `src/game/cyclops` | `src/game/cyclops` | tentative | DLCYKE_* strings, `cykelair` level, `@CYCLOPS` model |
+| TU `src/game/actors/cyclops` | `src/game/actors/cyclops` | tentative | DLCYKE_* strings, `cykelair` level, `@CYCLOPS` model |
 | functions above | `Cyclops_*` as in the table | tentative | structure identical to minotaur.c |
 | `D_800B5B10` | — | | written only |
 

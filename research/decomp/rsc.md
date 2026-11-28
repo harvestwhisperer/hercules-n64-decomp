@@ -1,4 +1,4 @@
-# src/game/rsc — resource archive (.RSC) reader
+# src/game/core/rsc — resource archive (.RSC) reader
 
 ## Summary
 
@@ -9,7 +9,7 @@ are `NON_MATCHING`.
 
 - String: `"(%d):Too many files in .RSC num=%d max set=%d\n"` (`D_80001490`, the TU's only
   `.rodata`), reported through `fatal_error` when the archive count exceeds `0x8B6`. `0x8B6` is also
-  the slot count of the resource table `gResources` in `src/game/resource` (`docs/resources.md`).
+  the slot count of the resource table `gResources` in `src/game/core/resource` (`docs/resources.md`).
   The first `%d` is the return value of `osPiRawReadIo`.
 - Index load (`Rsc_LoadIndex`): waits for the PI (`osPiGetStatus`), reads the first word of the archive
   with `osPiRawReadIo(CART(rsc_ROM_START))`, byte-swaps it (the archive is little-endian, built on
@@ -24,7 +24,7 @@ are `NON_MATCHING`.
 - Data owned: `.data` `sRscIndexLoaded` (index-loaded flag; 0x10 bytes in the piece, the rest padding),
   `.bss` `sRscCount` (entry count), `sRscIndex` (index pointer; the 0xC bss piece is 4 bytes +
   padding).
-- Callers: `mainproc` (`Rsc_LoadIndex` at boot), `src/game/resource`: `Resource_Read`,
+- Callers: `mainproc` (`Rsc_LoadIndex` at boot), `src/game/core/resource`: `Resource_Read`,
   `ModelSlot_LoadWithGeom`, `Sector_Load`, `ModelSlot_Load` (all `Rsc_GetSize` + `Rsc_Read`).
   `Rsc_Swap16` and `Rsc_RawRead` have no callers.
 
@@ -52,7 +52,7 @@ are `NON_MATCHING`.
 | `sRscIndexLoaded` | `sRscIndexLoaded` | tentative | set to 1 after the index load, tested on entry |
 | `sRscCount` | `sRscCount` | tentative | entry count from the header |
 | `sRscIndex` | `sRscIndex` | tentative | `malloc`'d `RscEntry[count]` |
-| TU `src/game/rsc` | `src/game/rsc` | tentative | `.RSC` string; whole TU is the archive reader (no `__FILE__` string) |
+| TU `src/game/core/rsc` | `src/game/core/rsc` | tentative | `.RSC` string; whole TU is the archive reader (no `__FILE__` string) |
 
 ## Proposed atlas changes
 

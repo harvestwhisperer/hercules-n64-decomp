@@ -1,4 +1,4 @@
-# src/game/mtxf  us 5E9E0-5EF90  5 functions
+# src/game/math/mtxf  us 5E9E0-5EF90  5 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | mtxf_rotate_x | 8005DDE0 | 0x90 | - | - | camera:2 | - | cosf sinf | 1 | -
 ? ro ALIGN us | mtxf_rotate_y | 8005DE70 | 0x90 | - | - | camera:2 tu_72FD0:1 tu_7A8B0:1 | - | cosf sinf | 1 | -

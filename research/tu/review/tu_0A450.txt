@@ -1,4 +1,4 @@
-# src/game/game  us A450-11C70  68 functions
+# src/game/world/game  us A450-11C70  68 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | DelayLoop | 80009850 | 0x4C | - | Player_Switch PickupItem_Destroy Area_Leave GameOver_Update | level:1 pause:6 tu_66C50:1 tu_6BA50:1 tu_72FD0:1 | - | tu_1C7E0 | 0 | -
 no | DinarEffect_Update | 8000989C | 0x90 | - | DinarEffect_Create | - | - | audio tu_7A8B0 | 0 | -

@@ -1,10 +1,10 @@
-# src/game/model — model actors: creation, animation control, drawing, RSP model conversion
+# src/game/gfx/model — model actors: creation, animation control, drawing, RSP model conversion
 
 ## Summary
 
 The TU owns everything between a model resource and a drawn, animated actor:
 
-1. **RSP model conversion** (`Model_Convert`, `Model_ConvertMode2`): called only by `src/game/resource`
+1. **RSP model conversion** (`Model_Convert`, `Model_ConvertMode2`): called only by `src/game/core/resource`
    (`ModelSlot_LoadWithGeom`, `ModelSlot_Load`) after a `model` resource is read into a model slot buffer.
    Strings: `wrong rsp vers. Need:%d Is:%d` (version `0x103`), `-1 tbk index` (texture bank index
    of -1), `BAD RSP COMMAND2` / `BAD RSP COMMAND3`, debug prints `MTXLOAD`, `VTXLOAD num=%d
@@ -47,7 +47,7 @@ The TU owns everything between a model resource and a drawn, animated actor:
    instead re-pose their owner's skeleton around `gHercSheathMtxLocal`). Matrices go to segment 1
    (`gSPSegment(1, …)` = `0xDB060004`), which the converted display lists' `gSPMatrix` read.
 
-The TU name `src/game/model` (tentative) fits: model actor objects, their animation interface,
+The TU name `src/game/gfx/model` (tentative) fits: model actor objects, their animation interface,
 their drawing and the model resource converter. No `__FILE__` string.
 
 Data: `.data` `D_800B5AB0` (= 1). `.rodata`: strings, float/double pools and jump tables of
@@ -101,7 +101,7 @@ nodes `D_800BD368`/`D_800C8198` to `D_800BD300`/`D_800C8130`.
 
 | old | new | status | evidence |
 |---|---|---|---|
-| TU `src/game/model` | `src/game/model` | tentative | model actor create/destroy/draw, animation API, RSP model converter (strings above) |
+| TU `src/game/gfx/model` | `src/game/gfx/model` | tentative | model actor create/destroy/draw, animation API, RSP model converter (strings above) |
 | `CheckRdramAddr` | `CheckRdramAddr` | tentative | `below 0x%x` / `above 0x%x`, bounds 0x80000000/0x80400000 |
 | `SkaAnim_Create` | `SkaAnim_Create` | tentative | malloc(0x60) + `ska_anim_init` |
 | `ModelActor_Destroy` | `ModelActor_Destroy` | tentative | installed as `destroy` by the creator; frees the actor's buffers |
@@ -120,7 +120,7 @@ nodes `D_800BD368`/`D_800C8198` to `D_800BD300`/`D_800C8130`.
 - **Prototype changes made in `tu_3E260.h`** (own header): `Model_ConvertMode2(s32 slot,
   ModelHeader *model, u8 *dl)` — it reads the display list start from `$a2`; both resource
   callers leave `(u8 *)model + size` in `$a2` (set for the `gModelSlotDL` store). The
-  `NON_MATCHING` bodies in `src/game/resource.c` (lines 248, 428) must pass `(u8 *)model + size`
+  `NON_MATCHING` bodies in `src/game/core/resource.c` (lines 248, 428) must pass `(u8 *)model + size`
   as third argument. `ModelActor_SetAnimAt`/`ModelActor_SwitchAnimBlend` last parameter is `f32 blend` (passed on to
   `ska_anim_blend`; the one C caller passes 0). `func_80042004` is `Gfx *(Gfx *, s32)`.
 - `Object` (pad splits only, made): `unk_A8` (s32, animation), `unk_178` (`SkaAnim *`),
@@ -130,16 +130,16 @@ nodes `D_800BD368`/`D_800C8198` to `D_800BD300`/`D_800C8130`.
 - `ModelHeader` (not made): `vertices` → `Vtx *`, `nodes` → `Unk_800411C0 *`, `textures` →
   `ModelTexture *`; `unk_08` is the display-list count (`#dls=%d`); `unk_24` the skeleton scale
   (copied into `ModelNode.scale`); `unk_0E` the root node (`Model_BuildNodeMatrices` with node -1).
-- New types in `types/unknown.h` (made): `ModelNode` (node transform: scale, translation,
+- New types in `include/types/model.h` (made): `ModelNode` (node transform: scale, translation,
   rotation; 0x24), `SkaAnim` (skeletal animation state, 0x60: `ska` +0x00, `model` +0x10,
   `frame` +0x1C, `pose` +0x20), `Unk_800411C0` (model node, 0x28), `ModelTexture` (model texture
-  entry, 0xC). **The ska worker (src/game/ska) may define the first two too; merge into one.**
+  entry, 0xC). **The ska worker (src/game/gfx/ska) may define the first two too; merge into one.**
 - `ska.h` (made): prototypes for `ska_anim_init`, `ska_anim_free`, `ska_anim_blend(anim, f32
   blend)`, `ska_load`, `ska_anim_set_time(anim, f32 frame)`, `Model_BuildNodeMatrices(model, pose, node, xf,
   f32 (*rot)[3], Mtx *out)` (6 arguments; `rot` NULL = `sIdentity3`).
 - `resource.h` (made): `extern s32 gModelSlotRsc[0x267]`. Worth adding there too: `gModelSlotBoundsMax`,
   `gModelSlotBoundsMin` (`s32 [0x267][3]` bbox max/min), `gModelSlotTriCount` (triangle count), `gModelSlotVtx`
-  (vertices; `src/game/resource.c` declares it `s32`, collision.c and this TU `Vtx *`).
+  (vertices; `src/game/core/resource.c` declares it `s32`, collision.c and this TU `Vtx *`).
 - Globals declared locally here that other TUs also use (candidates for `tu_0A450.h` or the
   owner's header): `gActorSheathMtx`, `gActorWeaponMtx` (held-item node matrix indices), `gHercSheathMtxLocal`,
   `D_800BC9E8` (`Mtx`), `gBreakableActors` (`Object *[]`), `gShadowObjects` (`Object *[]`, shadow
@@ -181,7 +181,7 @@ Line for `docs/version_diffs.md`: none (no differences).
   `BattleAxe_Mesh`; the 23-node armed-humanoid models 0 `!Sheath`, 1 `!Weapon`, the 31-node ones
   (hair nodes first) 8 `!Sheath`, 9 `!Weapon`. Exports before `guMtxCatL` with the object matrix
   are model space (`...Local` names in the rename map), after it view space.
-- `gRotMats` is the "ROT_MATS" table of `src/game/matrix` (`Mtx[0x140][2]`, index `rot_num`).
+- `gRotMats` is the "ROT_MATS" table of `src/game/math/matrix` (`Mtx[0x140][2]`, index `rot_num`).
 - `D_800B5AB0` / `func_8003F874`: always set to 0 or 1 (41 calls each) around model loads; with 1,
   mode-2 RGBA16 textures load twice their height. No name proposed.
 - `D_800BD368` / `D_800C8198` (node indices of model 0x79) are never written by any C: always 0.

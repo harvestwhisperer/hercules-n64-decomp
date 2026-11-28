@@ -1,9 +1,9 @@
-# src/game/hercules — Hercules (player types 1–2, model slots 1–2)
+# src/game/player/hercules — Hercules (player types 1–2, model slots 1–2)
 
 ## Summary
 
 The playable character Hercules (player types 1 and 2) and his idle (NPC) form. Proposed TU
-name: **`src/game/hercules`** (tentative). Evidence:
+name: **`src/game/player/hercules`** (tentative). Evidence:
 
 - **Name table**: `%CURRNAME` (`dialog.c`, `gPlayerNames[gLanguage * 5 + player type]`) gives
   "Hercules" for types 1 and 2 (French "Hercule"), "Iolaus" for 3–4, "Serena" for 5.
@@ -22,7 +22,7 @@ name: **`src/game/hercules`** (tentative). Evidence:
   `gSerenaDialogs`) points at `DLHERC_FOREST` (area 1), `DLHERC_RUINS` (3), `DLHERC_CHASM` (5),
   `DLHERC_RDTHRACE` (6), `DLHERC_THRACE` (7), `DLHERC_SEAPATH` (11, 58), `DLHERC_PORTICUS` (12),
   `DLHERC_OLYMPUS` (18), `DLHERC_CAVE` (46) — the dialog trigger of the idle form.
-- **Structure** parallels `src/game/serena` function for function (load model, load player,
+- **Structure** parallels `src/game/player/serena` function for function (load model, load player,
   create/init idle form, idle update, create/init player form, death, ..., jump, main update,
   sector change, actions, contact scan, hit taken, locked update, scripted walk, walk paths,
   footsteps), with Hercules-only parts: punch combos and kicks, grabbing enemies, lifting,
@@ -93,7 +93,7 @@ Totals: 24 functions, 16 matching, 8 NON_MATCHING (readable C for all).
 
 | old | new | status | evidence |
 |---|---|---|---|
-| TU `src/game/hercules` | `src/game/hercules` | tentative | `%CURRNAME` "Hercules" for player types 1–2; `DLHERC_*` dialog table; model nodes `!Weapon`/`!Sheath`, `h*` textures; paths keyed on types 1–2 (`Pause_Update`, `func_8000BF04`) |
+| TU `src/game/player/hercules` | `src/game/player/hercules` | tentative | `%CURRNAME` "Hercules" for player types 1–2; `DLHERC_*` dialog table; model nodes `!Weapon`/`!Sheath`, `h*` textures; paths keyed on types 1–2 (`Pause_Update`, `func_8000BF04`) |
 | `Hercules_LoadModel` | `Hercules_LoadModel` | tentative | as `Serena_LoadModel` |
 | `Hercules_LoadPlayer` | `Hercules_LoadPlayer` | tentative | as `Serena_LoadPlayer` |
 | `Hercules_CreateNpc` | `Hercules_CreateNpc` | tentative | type 0x27, `DLHERC_*` trigger |

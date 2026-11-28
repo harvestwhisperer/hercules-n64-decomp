@@ -1,4 +1,4 @@
-# src/game/memory — MEMORY.c (display list buffers, dynamic vertex stack)
+# src/game/core/memory — MEMORY.c (display list buffers, dynamic vertex stack)
 
 File name from `"D:/Dev/Hercules/MEMORY.c"` in `DynVtx_Commit`.
 

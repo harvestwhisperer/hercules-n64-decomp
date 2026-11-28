@@ -1,4 +1,4 @@
-# src/game/dlconv — unused command-stream → F3DEX2 display-list converters
+# src/game/gfx/dlconv — unused command-stream → F3DEX2 display-list converters
 
 ## Summary
 
@@ -28,7 +28,7 @@ from here: `func_8001B038(i)` (`rsc_get_data(D_800ADEB8[i][0])`, the texture) an
 `func_8001AFE0(i)` (`D_800ADEB8[i][1] & 7`, the texture's render class); `D_800ADEB8` holds a
 single zero entry in the ROM (`research/decomp/resource.md`). It looks like an earlier
 model/terrain path that the `0x103` RSP model format and `Model_Convert` replaced
-(`src/game/model`), but nothing in the ROM confirms that.
+(`src/game/gfx/model`), but nothing in the ROM confirms that.
 
 Per function:
 
@@ -65,7 +65,7 @@ argument that equals the flag).
     its elements `[0][1]` and `[0][2]` and are no longer referenced.
   - `0x800A8728..0x800A8790` (inside the `D_800A8700` label today): unreferenced words, among them
     `gsDPSetCombineMode(G_CC_SHADE, G_CC_SHADE)` and `gsDPSetRenderMode(G_RM_AA_ZB_XLU_SURF, ...)`
-    pairs and `0x00220005`. Whether they belong to this object or to `src/game/renderstate` (whose
+    pairs and `0x00220005`. Whether they belong to this object or to `src/game/gfx/renderstate` (whose
     data starts at `0x800A8790` with 8 unreferenced zero bytes) is not settled.
 
 ## Functions
@@ -81,7 +81,7 @@ argument that equals the flag).
 ## Proposed renames
 
 None. The behaviour is clear but nothing (strings, callers, another project) gives these
-functions or the TU an original name; a descriptive TU name such as `src/game/dlconv` would be
+functions or the TU an original name; a descriptive TU name such as `src/game/gfx/dlconv` would be
 purely invented. If a name is wanted later, all five share one purpose ("command stream to
 display list") and differ only in the `0x7012` command.
 
@@ -90,8 +90,8 @@ display list") and differ only in the `0x7012` command.
 - `D_800A86F8`: size `0x30`, type `s32[4][3]` (light 1 colors, scope static).
 - `D_800A86FC`, `D_800A8700`: delete (elements of `D_800A86F8`); add a label at `0x800A8728`
   (size `0x68`) for the unreferenced rest of the object's `.data`, or move it to
-  `src/game/renderstate` if that object turns out to own it.
-- `func_8001B038`, `func_8001AFE0` (`src/game/resource`): their only callers are these unused
+  `src/game/gfx/renderstate` if that object turns out to own it.
+- `func_8001B038`, `func_8001AFE0` (`src/game/core/resource`): their only callers are these unused
   functions, so they are dead too.
 - No `docs/version_diffs.md` line (no version differences).
 
@@ -120,4 +120,4 @@ display list") and differ only in the `0x7012` command.
 
 - TU stays unnamed: no string, caller or sibling evidence for these dead converters.
 - `D_800A86F8` keeps no `size`: a 0x30 size makes splat's PAL auto label `D_800A8D48` collide
-  with the us-named `D_800A8D48` of `src/game/main`.
+  with the us-named `D_800A8D48` of `src/game/core/main`.

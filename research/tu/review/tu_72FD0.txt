@@ -1,4 +1,4 @@
-# src/game/serena  us 72FD0-77150  20 functions
+# src/game/player/serena  us 72FD0-77150  20 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | Serena_LoadModel | 800723D0 | 0x5C | - | - | level:2 | - | resource tu_3E260 | 0 | -
 no | Serena_LoadPlayer | 8007242C | 0x214 | - | - | tu_0A450:2 | - | resource tu_1FCA0 tu_3E260 | 0 | -

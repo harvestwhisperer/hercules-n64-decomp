@@ -1,4 +1,4 @@
-# src/game/vecmath  us 26930-27150  16 functions
+# src/game/math/vecmath  us 26930-27150  16 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | Mtx3_RotateX | 80025D30 | 0x90 | - | - | tu_13540:4 tu_1FCA0:1 | Mtx3_Mul | cosf sinf | 1 | -
 ? ro ALIGN us | Mtx3_RotateY | 80025DC0 | 0x90 | - | - | tu_13540:5 tu_1FCA0:1 | Mtx3_Mul | cosf sinf | 1 | -

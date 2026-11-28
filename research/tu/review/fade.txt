@@ -1,4 +1,4 @@
-# src/game/fade  us 27750-27EE0  6 functions
+# src/game/gfx/fade  us 27750-27EE0  6 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | Fade_Start | 80026B50 | 0x268 | - | - | level:4 save:1 tu_0A450:1 tu_19450:3 | - | audio resource tu_1FCA0 | 0 | -
 no | Fade_ResetDissolve | 80026DB8 | 0x58 | - | - | level:1 | - | resource tu_1FCA0 | 0 | -

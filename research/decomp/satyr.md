@@ -1,4 +1,4 @@
-# src/game/satyr — decompilation notes
+# src/game/actors/satyr — decompilation notes
 
 ## Summary
 
@@ -109,7 +109,7 @@ Applied: the `Arrow_*` names. Not applied: `Satyr_*` and the TU name `satyr` (no
 
 | old | new | status | evidence |
 |---|---|---|---|
-| `src/game/satyr` (TU) | `src/game/satyr` | tentative | archer model 1882 named `sy*` (horn, hoof, tail, fur, bow, quiver); also holds the shared arrow object |
+| `src/game/actors/satyr` (TU) | `src/game/actors/satyr` | tentative | archer model 1882 named `sy*` (horn, hoof, tail, fur, bow, quiver); also holds the shared arrow object |
 | `Satyr_Create` | `Satyr_Create` | tentative | `actor_spawn` id 13; type 0x1B |
 | `Satyr_Update` | `Satyr_Update` | tentative | main state; "Unknown AI state" |
 | `Satyr_Defeated` | `Satyr_Defeated` | tentative | death animation, destroy |
@@ -137,7 +137,7 @@ alternative.)
 - `gEnemyHealthBar` (`tu_0A450` `.bss`) is an `Object *` (created with `Obj_Create` in
   `EnemyHealthBar_Create`): the enemy health bar (`unk_58` enemy, `unk_5C`/`unk_60` health/max, `unk_64`
   frames shown). Added to `tu_0A450.h`.
-- `D_800BCEF4` (`tu_0A450`): drop shadow texture resource (used by `src/game/ska`). Added to
+- `D_800BCEF4` (`tu_0A450`): drop shadow texture resource (used by `src/game/gfx/ska`). Added to
   `tu_0A450.h`.
 - `D_800BDA94` (`s32[]`, by `unk_C8`) and `gSfxVolume` (`s32[]`, by `unk_34`; also in thief, witch,
   harpy, tu_54760): per-level enemy flags/counters, owner unknown, declared locally.

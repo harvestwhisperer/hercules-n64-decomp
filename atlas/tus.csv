@@ -2,64 +2,64 @@ tu,category,us,p1999,p2000,pal,status,notes
 boot/entry,boot,1000-1040,1000-1040,1000-1040,1000-1040,split,SN startup stub
 lib/libsn/src/host_io,lib,8C90-9BD0,8C90-9BD0,8CA0-9BE0,8D10-9C50,lib,SN libsn host I/O (C)
 lib/libsn/src/tu_09BD0,lib,9BD0-A450,9BD0-A450,9BE0-A460,9C50-A4D0,lib,SN libsn hand-written asm
-src/game/game,game,A450-11C70,A450-11C70,A460-11C80,A4D0-11D10,candidate,"pad; area entry, player switching, HUD, warps, chests, traps, Mnemosyne objects, game over"
-src/game/memory,game,11C70-11E80,11C70-11E80,11C80-11E90,11D10-11F20,candidate,pad MEMORY.c __FILE__ string (func_800110C4)
-src/game/dlconv,game,11E80-13540,11E80-13540,11E90-13550,11F20-135E0,candidate,"pad; display-list builder from s16 command streams, unused (no caller in any version)"
-src/game/objdraw,game,13540-17620,13540-17620,13550-17630,135E0-176C0,candidate,pad; object draw callbacks and immediate-mode draw helpers
-src/game/renderstate,game,17620-17D20,17620-17D20,17630-17D30,176C0-17DC0,candidate,"semantic review (medium): tentative: render-state API, packed mode word to GBI state, with its own .data tables"
-src/game/matrix,game,17D20-18AA0,17D20-18AA0,17D30-18AB0,17DC0-18B40,candidate,MATRIX.c __FILE__ (func_80017128 func_8001727C func_8001751C func_80017A50); .rodata starts 16-aligned at D_80000F60
-src/game/object,game,18AA0-19450,18AA0-19450,18AB0-19460,18B40-194F0,candidate,"pad; object pool: 300 x 0x198 Object slots (find_hole, ""no more OBJECTS"")"
-src/game/main,game,19450-1B7A0,19450-1B7A0,19460-1B7B0,194F0-1B860,candidate,".rodata pad before 0x80001040 and .data pad before 0x800A88B0; tentative: boot, idle/main/pre-NMI threads, main loop, frame begin/end"
-src/game/resource,game,1B7A0-1C7E0,1B7A0-1C7E0,1B7B0-1C7F0,1B860-1C8A0,candidate,"name: __FILE__ D:/Dev/Hercules/RESOURCE.c in func_8001AF54; pad; resource table, model/ska slots, texture bank, sectors"
-src/game/mathutil,game,1C7E0-1D580,1C7E0-1D580,1C7F0-1D590,1C8A0-1D640,candidate,".data pad before 0x800ADED0; math helpers: guRandom wrappers, atanf/atan2f/tanf, fixed-point Mtx3i, integer atan"
-src/game/heap,game,1D580-1DB90,1D580-1DB90,1D590-1DBA0,1D640-1DC50,candidate,"pad; tentative: game heap, first-fit with tagged blocks (""OUT OF MEMORY !!!"")"
-src/game/rsc,game,1DB90-1DEA0,1DB90-1DEA0,1DBA0-1DEB0,1DC50-1DF60,candidate,"pad; tentative: .RSC archive reader (index load, DMA + uncompress)"
-src/game/cont,game,1DEA0-1F3B0,1DEA0-1F3B0,1DEB0-1F3C0,1DF60-1F470,candidate,.data pad after D_800ADFF0 and .bss gap; controllers/rumble/Controller Pak
-src/game/string,game,1F3B0-1FCA0,1F3B0-1FCA0,1F3C0-1FCB0,1F470-1FD60,candidate,tentative: game-private string/ctype library; pad
-src/game/draw2d,game,1FCA0-23C40,1FCA0-23C40,1FCB0-23C50,1FD60-23D00,candidate,"tentative: 2D drawing (bitmap font: Bad fontid; image blits, dissolve, TLUT alpha); pad"
-src/game/texstate,game,23C40-24080,23C40-24080,23C50-24090,23D00-24140,candidate,pad; RDP texture-state cache (emits only changed settings)
-src/game/sprintf,game,24080-24270,24080-24270,24090-24280,24140-24330,candidate,tentative: game-private sprintf; pad
-src/game/audio,game,24270-25AE0,24270-25AE0,24280-25AF0,24330-25BA0,candidate,"tentative: audio command thread, songs, effect banks and sound emitters over libmus; pad"
-src/game/spritetex,game,25AE0-26130,25AE0-26130,25AF0-26140,25BA0-261F0,candidate,pad; one function: 32x32 sprite texture load
-src/game/rumble,game,26130-26510,26130-26510,26140-26520,261F0-265D0,candidate,pad; tentative: rumble-pak pulse thread on a 25 ms timer
-src/game/motion,game,26510-26930,26510-26930,26520-26940,265D0-269F0,candidate,"pad; object motion and angle helpers, world-to-screen projection"
-src/game/vecmath,game,26930-27150,26930-27150,26940-27160,269F0-27210,candidate,tentative: float vec3 and 3x3 matrix math; .rodata pad 0x80001834-0x8000183F; float vec3/3x3 matrix math
-src/game/lights,game,27150-272F0,27150-272F0,27160-27300,27210-273B0,candidate,pad
-src/game/setup,game,272F0-27750,272F0-27750,27300-27760,273B0-27810,candidate,"pad; fog setup, level-state resets, object creators"
-src/game/fade,game,27750-27EE0,27750-27EE0,27760-27EF0,27810-27FA0,candidate,"tentative: screen-fade state machine (black, dissolve, full-screen quad); pad"
-src/game/zlib_hook,game,27EE0-27F10,27EE0-27F10,27EF0-27F20,27FA0-27FD0,candidate,semantic review (medium): zlib yield hook called only from zlib
-src/game/save,game,27F10-2ABE0,27F10-2ABE0,27F20-2ABF0,27FD0-2AD60,candidate,tentative: save / Controller Pak state machine; pad pal appends func_pal_8002A08C/8002A0F8 at its end
-src/game/camera,game,2ABE0-2E080,2ABE0-2E080,2ABF0-2E090,2AD60-2E200,candidate,tentative: camera modes; ModifyCamera string; pad
-src/game/collision,game,2E080-304C0,2E080-304C0,2E090-304D0,2E200-30640,candidate,"tentative: world collision (AABB helpers, sweep tests); pad; world collision"
-src/game/actor,game,304C0-36210,304C0-36210,304D0-36220,30640-36390,candidate,".rodata zero word at 0x80001BDC (cut is here or at Obj_DistanceTo); shared actor toolkit: distances, view cones, lock-on, damage, carrying and throwing, spawners, pickups, sector tests"
-src/game/level,game,36210-3E260,36210-3E260,36220-3E270,36390-3E4E0,candidate,"tentative: level table, per-level setup, scripts, front end, demo, story; .data pad after D_800B5480; level table/setup/scripts/front end/demo/story"
-src/game/model,game,3E260-42CF0,3E260-42CF0,3E270-42D00,3E4E0-42F70,candidate,"tentative: model converters (wrong rsp vers; MTXLOAD/VTXLOAD/TRI), model actor and animation API; pad"
-src/game/ska,game,42CF0-46700,42CF0-46700,42D00-46710,42F70-46980,candidate,"tentative: SKA animation player (ska strings), node matrices, drop shadow; pad"
-src/game/mnem,game,46700-47630,46700-47630,46710-47640,46980-478B0,candidate,pad
-src/game/braxis,game,47630-47E30,47630-47E30,47640-47E40,478B0-480B0,candidate,tentative: Braxis boss (DLSTR04_BRAXIS_DEFEATED); pad
-src/game/minotaur,game,47E30-4A0E0,47E30-4A0E0,47E40-4A0F0,480B0-4A360,candidate,tentative: Minotaur actor (strings); rodata
-src/game/cyclops,game,4A0E0-4C350,4A0E0-4C350,4A0F0-4C360,4A360-4C5D0,candidate,"pad; Cyclops boss actor (DLCYKE_* dialog, @CYCLOPS model)"
-src/game/ares,game,4C350-525B0,4C350-525B0,4C360-525C0,4C5D0-52830,candidate,"tentative: shared armed humanoid enemy (type 0x18) and Ares (DLSTR06_ARES_DEFEATED, gBoss); .rodata D_80003280 and .data D_800B5B20 16-aligned"
-src/game/thief,game,525B0-54760,525B0-54760,525C0-54770,52830-549E0,candidate,"pad; thief enemy (""5 Dinars stolen!"")"
-src/game/quadruped,game,54760-56610,54760-56610,54770-56620,549E0-56890,candidate,pad; four-legged leaping enemy (models 2184/2056/1986)
-src/game/satyr,game,56610-593F0,56610-593F0,56620-59400,56890-59670,candidate,"pad; bow-carrying enemy (actor 13, type 0x1B) and the shared arrow object (type 0x4A)"
-src/game/npc,game,593F0-5CF90,593F0-5CF90,59400-5CFA0,59670-5D210,candidate,"tentative: town NPCs (dialog keys, Chiron); .bss pad before 0x801465A0; NPCs (Chiron dialog)"
-src/game/geometry,game,5CF90-5E9E0,5CF90-5E9E0,5CFA0-5E9F0,5D210-5EC60,candidate,"tentative: geometry/intersection buffers (Subset buffer overflow, intersections array overflow); .rodata D_80004170 and .data D_800B5C60 16-aligned; geometry/collision buffers"
-src/game/mtxf,game,5E9E0-5EF90,5E9E0-5EF90,5E9F0-5EFA0,5EC60-5F210,candidate,pad; tentative: the five mtxf_* 4x4 float matrix helpers
-src/game/mojo,game,5EF90-63160,5EF90-63160,5EFA0-63170,5F210-633E0,candidate,tentative: MOJO level loader (Undefined type in mojo!); actor types to creators and resources; pad
-src/game/pushblock,game,63160-63690,63160-63690,63170-636A0,633E0-63910,candidate,pad; push-block object update
-src/game/quat,game,63690-63E70,63690-63E70,636A0-63E80,63910-640F0,candidate,"tentative: quaternion math (eulertoquat, arccos; the rest follow Graphics Gems); pad"
-src/game/dialog,game,63E70-66480,63E70-66480,63E80-66490,640F0-66710,candidate,"tentative: dialog system (ChainDialog, DisplayDialog); pad"
-src/game/trigger,game,66480-66C50,66480-66C50,66490-66C60,66710-66EE0,candidate,pad; event trigger table (25 entries) that starts dialogs
-src/game/iolaus,game,66C50-6BA50,66C50-6BA50,66C60-6BAB0,66EE0-6BCE0,candidate,tentative: player types 3-4 (Iolaus in the %CURRNAME table; DLIOLAS_* dialogs; io* textures); pad
-src/game/hercules,game,6BA50-72FD0,6BA50-72FD0,6BAB0-73090,6BCE0-73290,candidate,tentative: player types 1-2 (Hercules in the %CURRNAME table; DLHERC_* dialogs); pad
-src/game/serena,game,72FD0-77150,72FD0-77150,73090-77260,73290-77410,candidate,tentative: player type 5 (Serena in the %CURRNAME table; DLHIND_* dialogs); pad
-src/game/pause,game,77150-79F10,77150-79F10,77260-7A050,77410-7A4E0,candidate,"tentative: pause menu (PAUSED, Level Select, Inventory, Map strings); pad"
-src/game/sched,game,79F10-7A5D0,79F10-7A5D0,7A050-7A710,7A4E0-7ABA0,candidate,tentative: game scheduler with NuSystem nusched.c structure and SGI sched.c client API/messages; the SGI scheduler itself is lib/libultra/src/sched/sched; pad
-src/game/gfxtask,game,7A5D0-7A8B0,7A5D0-7A8B0,7A710-7A9F0,7ABA0-7AED0,candidate,"pad; graphics task sender (scheduler client, F3DEX2 fifo task)"
-src/game/effects,game,7A8B0-84A90,7A8B0-84A90,7A9F0-84BD0,7AED0-850B0,candidate,"pad; visual effects: particle generator (Unknown pgen type), ambient particles (Invalid amb type), weather, special-attack effects"
-src/game/witch,game,84A90-85C10,84A90-85C10,84BD0-85D50,850B0-86230,candidate,rodata
-src/game/harpy,game,85C10-86CD0,85C10-86CD0,85D50-86E10,86230-872F0,candidate,pad
+src/game/world/game,game,A450-11C70,A450-11C70,A460-11C80,A4D0-11D10,candidate,"pad; area entry, player switching, HUD, warps, chests, traps, Mnemosyne objects, game over"
+src/game/core/memory,game,11C70-11E80,11C70-11E80,11C80-11E90,11D10-11F20,candidate,pad MEMORY.c __FILE__ string (func_800110C4)
+src/game/gfx/dlconv,game,11E80-13540,11E80-13540,11E90-13550,11F20-135E0,candidate,"pad; display-list builder from s16 command streams, unused (no caller in any version)"
+src/game/gfx/objdraw,game,13540-17620,13540-17620,13550-17630,135E0-176C0,candidate,pad; object draw callbacks and immediate-mode draw helpers
+src/game/gfx/renderstate,game,17620-17D20,17620-17D20,17630-17D30,176C0-17DC0,candidate,"semantic review (medium): tentative: render-state API, packed mode word to GBI state, with its own .data tables"
+src/game/math/matrix,game,17D20-18AA0,17D20-18AA0,17D30-18AB0,17DC0-18B40,candidate,MATRIX.c __FILE__ (func_80017128 func_8001727C func_8001751C func_80017A50); .rodata starts 16-aligned at D_80000F60
+src/game/world/object,game,18AA0-19450,18AA0-19450,18AB0-19460,18B40-194F0,candidate,"pad; object pool: 300 x 0x198 Object slots (find_hole, ""no more OBJECTS"")"
+src/game/core/main,game,19450-1B7A0,19450-1B7A0,19460-1B7B0,194F0-1B860,candidate,".rodata pad before 0x80001040 and .data pad before 0x800A88B0; tentative: boot, idle/main/pre-NMI threads, main loop, frame begin/end"
+src/game/core/resource,game,1B7A0-1C7E0,1B7A0-1C7E0,1B7B0-1C7F0,1B860-1C8A0,candidate,"name: __FILE__ D:/Dev/Hercules/RESOURCE.c in func_8001AF54; pad; resource table, model/ska slots, texture bank, sectors"
+src/game/math/mathutil,game,1C7E0-1D580,1C7E0-1D580,1C7F0-1D590,1C8A0-1D640,candidate,".data pad before 0x800ADED0; math helpers: guRandom wrappers, atanf/atan2f/tanf, fixed-point Mtx3i, integer atan"
+src/game/core/heap,game,1D580-1DB90,1D580-1DB90,1D590-1DBA0,1D640-1DC50,candidate,"pad; tentative: game heap, first-fit with tagged blocks (""OUT OF MEMORY !!!"")"
+src/game/core/rsc,game,1DB90-1DEA0,1DB90-1DEA0,1DBA0-1DEB0,1DC50-1DF60,candidate,"pad; tentative: .RSC archive reader (index load, DMA + uncompress)"
+src/game/core/cont,game,1DEA0-1F3B0,1DEA0-1F3B0,1DEB0-1F3C0,1DF60-1F470,candidate,.data pad after D_800ADFF0 and .bss gap; controllers/rumble/Controller Pak
+src/game/core/string,game,1F3B0-1FCA0,1F3B0-1FCA0,1F3C0-1FCB0,1F470-1FD60,candidate,tentative: game-private string/ctype library; pad
+src/game/gfx/draw2d,game,1FCA0-23C40,1FCA0-23C40,1FCB0-23C50,1FD60-23D00,candidate,"tentative: 2D drawing (bitmap font: Bad fontid; image blits, dissolve, TLUT alpha); pad"
+src/game/gfx/texstate,game,23C40-24080,23C40-24080,23C50-24090,23D00-24140,candidate,pad; RDP texture-state cache (emits only changed settings)
+src/game/core/sprintf,game,24080-24270,24080-24270,24090-24280,24140-24330,candidate,tentative: game-private sprintf; pad
+src/game/core/audio,game,24270-25AE0,24270-25AE0,24280-25AF0,24330-25BA0,candidate,"tentative: audio command thread, songs, effect banks and sound emitters over libmus; pad"
+src/game/gfx/spritetex,game,25AE0-26130,25AE0-26130,25AF0-26140,25BA0-261F0,candidate,pad; one function: 32x32 sprite texture load
+src/game/core/rumble,game,26130-26510,26130-26510,26140-26520,261F0-265D0,candidate,pad; tentative: rumble-pak pulse thread on a 25 ms timer
+src/game/world/motion,game,26510-26930,26510-26930,26520-26940,265D0-269F0,candidate,"pad; object motion and angle helpers, world-to-screen projection"
+src/game/math/vecmath,game,26930-27150,26930-27150,26940-27160,269F0-27210,candidate,tentative: float vec3 and 3x3 matrix math; .rodata pad 0x80001834-0x8000183F; float vec3/3x3 matrix math
+src/game/gfx/lights,game,27150-272F0,27150-272F0,27160-27300,27210-273B0,candidate,pad
+src/game/world/setup,game,272F0-27750,272F0-27750,27300-27760,273B0-27810,candidate,"pad; fog setup, level-state resets, object creators"
+src/game/gfx/fade,game,27750-27EE0,27750-27EE0,27760-27EF0,27810-27FA0,candidate,"tentative: screen-fade state machine (black, dissolve, full-screen quad); pad"
+src/game/core/zlib_hook,game,27EE0-27F10,27EE0-27F10,27EF0-27F20,27FA0-27FD0,candidate,semantic review (medium): zlib yield hook called only from zlib
+src/game/ui/save,game,27F10-2ABE0,27F10-2ABE0,27F20-2ABF0,27FD0-2AD60,candidate,tentative: save / Controller Pak state machine; pad pal appends func_pal_8002A08C/8002A0F8 at its end
+src/game/gfx/camera,game,2ABE0-2E080,2ABE0-2E080,2ABF0-2E090,2AD60-2E200,candidate,tentative: camera modes; ModifyCamera string; pad
+src/game/world/collision,game,2E080-304C0,2E080-304C0,2E090-304D0,2E200-30640,candidate,"tentative: world collision (AABB helpers, sweep tests); pad; world collision"
+src/game/world/actor,game,304C0-36210,304C0-36210,304D0-36220,30640-36390,candidate,".rodata zero word at 0x80001BDC (cut is here or at Obj_DistanceTo); shared actor toolkit: distances, view cones, lock-on, damage, carrying and throwing, spawners, pickups, sector tests"
+src/game/world/level,game,36210-3E260,36210-3E260,36220-3E270,36390-3E4E0,candidate,"tentative: level table, per-level setup, scripts, front end, demo, story; .data pad after D_800B5480; level table/setup/scripts/front end/demo/story"
+src/game/gfx/model,game,3E260-42CF0,3E260-42CF0,3E270-42D00,3E4E0-42F70,candidate,"tentative: model converters (wrong rsp vers; MTXLOAD/VTXLOAD/TRI), model actor and animation API; pad"
+src/game/gfx/ska,game,42CF0-46700,42CF0-46700,42D00-46710,42F70-46980,candidate,"tentative: SKA animation player (ska strings), node matrices, drop shadow; pad"
+src/game/actors/mnem,game,46700-47630,46700-47630,46710-47640,46980-478B0,candidate,pad
+src/game/actors/braxis,game,47630-47E30,47630-47E30,47640-47E40,478B0-480B0,candidate,tentative: Braxis boss (DLSTR04_BRAXIS_DEFEATED); pad
+src/game/actors/minotaur,game,47E30-4A0E0,47E30-4A0E0,47E40-4A0F0,480B0-4A360,candidate,tentative: Minotaur actor (strings); rodata
+src/game/actors/cyclops,game,4A0E0-4C350,4A0E0-4C350,4A0F0-4C360,4A360-4C5D0,candidate,"pad; Cyclops boss actor (DLCYKE_* dialog, @CYCLOPS model)"
+src/game/actors/ares,game,4C350-525B0,4C350-525B0,4C360-525C0,4C5D0-52830,candidate,"tentative: shared armed humanoid enemy (type 0x18) and Ares (DLSTR06_ARES_DEFEATED, gBoss); .rodata D_80003280 and .data D_800B5B20 16-aligned"
+src/game/actors/thief,game,525B0-54760,525B0-54760,525C0-54770,52830-549E0,candidate,"pad; thief enemy (""5 Dinars stolen!"")"
+src/game/actors/quadruped,game,54760-56610,54760-56610,54770-56620,549E0-56890,candidate,pad; four-legged leaping enemy (models 2184/2056/1986)
+src/game/actors/satyr,game,56610-593F0,56610-593F0,56620-59400,56890-59670,candidate,"pad; bow-carrying enemy (actor 13, type 0x1B) and the shared arrow object (type 0x4A)"
+src/game/actors/npc,game,593F0-5CF90,593F0-5CF90,59400-5CFA0,59670-5D210,candidate,"tentative: town NPCs (dialog keys, Chiron); .bss pad before 0x801465A0; NPCs (Chiron dialog)"
+src/game/world/geometry,game,5CF90-5E9E0,5CF90-5E9E0,5CFA0-5E9F0,5D210-5EC60,candidate,"tentative: geometry/intersection buffers (Subset buffer overflow, intersections array overflow); .rodata D_80004170 and .data D_800B5C60 16-aligned; geometry/collision buffers"
+src/game/math/mtxf,game,5E9E0-5EF90,5E9E0-5EF90,5E9F0-5EFA0,5EC60-5F210,candidate,pad; tentative: the five mtxf_* 4x4 float matrix helpers
+src/game/world/mojo,game,5EF90-63160,5EF90-63160,5EFA0-63170,5F210-633E0,candidate,tentative: MOJO level loader (Undefined type in mojo!); actor types to creators and resources; pad
+src/game/world/pushblock,game,63160-63690,63160-63690,63170-636A0,633E0-63910,candidate,pad; push-block object update
+src/game/math/quat,game,63690-63E70,63690-63E70,636A0-63E80,63910-640F0,candidate,"tentative: quaternion math (eulertoquat, arccos; the rest follow Graphics Gems); pad"
+src/game/ui/dialog,game,63E70-66480,63E70-66480,63E80-66490,640F0-66710,candidate,"tentative: dialog system (ChainDialog, DisplayDialog); pad"
+src/game/world/trigger,game,66480-66C50,66480-66C50,66490-66C60,66710-66EE0,candidate,pad; event trigger table (25 entries) that starts dialogs
+src/game/player/iolaus,game,66C50-6BA50,66C50-6BA50,66C60-6BAB0,66EE0-6BCE0,candidate,tentative: player types 3-4 (Iolaus in the %CURRNAME table; DLIOLAS_* dialogs; io* textures); pad
+src/game/player/hercules,game,6BA50-72FD0,6BA50-72FD0,6BAB0-73090,6BCE0-73290,candidate,tentative: player types 1-2 (Hercules in the %CURRNAME table; DLHERC_* dialogs); pad
+src/game/player/serena,game,72FD0-77150,72FD0-77150,73090-77260,73290-77410,candidate,tentative: player type 5 (Serena in the %CURRNAME table; DLHIND_* dialogs); pad
+src/game/ui/pause,game,77150-79F10,77150-79F10,77260-7A050,77410-7A4E0,candidate,"tentative: pause menu (PAUSED, Level Select, Inventory, Map strings); pad"
+src/game/core/sched,game,79F10-7A5D0,79F10-7A5D0,7A050-7A710,7A4E0-7ABA0,candidate,tentative: game scheduler with NuSystem nusched.c structure and SGI sched.c client API/messages; the SGI scheduler itself is lib/libultra/src/sched/sched; pad
+src/game/core/gfxtask,game,7A5D0-7A8B0,7A5D0-7A8B0,7A710-7A9F0,7ABA0-7AED0,candidate,"pad; graphics task sender (scheduler client, F3DEX2 fifo task)"
+src/game/gfx/effects,game,7A8B0-84A90,7A8B0-84A90,7A9F0-84BD0,7AED0-850B0,candidate,"pad; visual effects: particle generator (Unknown pgen type), ambient particles (Invalid amb type), weather, special-attack effects"
+src/game/actors/witch,game,84A90-85C10,84A90-85C10,84BD0-85D50,850B0-86230,candidate,rodata
+src/game/actors/harpy,game,85C10-86CD0,85C10-86CD0,85D50-86E10,86230-872F0,candidate,pad
 rsp/rspboot,rsp,86CD0-86DA0,86CD0-86DA0,86E10-86EE0,872F0-873C0,split,rspboot text (0xD0)
 rsp/gspF3DEX_fifo,rsp,86DA0-881D0,86DA0-881D0,86EE0-88310,873C0-887F0,lib,"data string F3DEX 1.23 (no .NoN tag); clears DPC xbus (fifo, not xbus); text 0x1430 from its overlay table; unreferenced"
 rsp/gspF3DEX2_Rej_fifo,rsp,881D0-89360,881D0-89360,88310-894A0,887F0-89980,lib,data string F3DEX.Rej fifo 2.06; unreferenced

@@ -1,4 +1,4 @@
-# src/game/effects  us 7A8B0-84A90  66 functions
+# src/game/gfx/effects  us 7A8B0-84A90  66 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | LightningSpell_Create | 80079CB0 | 0x118 | - | - | tu_6BA50:1 | LightningSpell_Update Spell_FindEnemies Spell_AddObjects | audio tu_13540 tu_272F0 | 0 | -
 no | LightningSpell_Update | 80079DC8 | 0x3D4 | - | LightningSpell_Create | - | LightningBolt_Create SpellGlow_Create ParticleGen_Create func_80081F48 | resource | 2 | -

@@ -1,4 +1,4 @@
-# src/game/zlib_hook — zlib yield hook
+# src/game/core/zlib_hook — zlib yield hook
 
 ## Summary
 
@@ -23,9 +23,9 @@ vendored zlib (`lib/zlib`, ten call sites in `inflate`, `inflate_blocks`, `infla
 | old | new | status | evidence |
 |---|---|---|---|
 | `gZlibYield` | `gZlibYield` | tentative | flag tested by the hook |
-| TU `src/game/zlib_hook` | `src/game/zlib_hook` | tentative | only function is the zlib hook |
+| TU `src/game/core/zlib_hook` | `src/game/core/zlib_hook` | tentative | only function is the zlib hook |
 
 ## Proposed atlas changes
 
-- New header `src/game/zlib_hook.h` (`void zlib_YieldHook(void)`); `lib/zlib`
+- New header `src/game/core/zlib_hook.h` (`void zlib_YieldHook(void)`); `lib/zlib`
   keeps its own `OF(())` declaration in `zutil.h`.

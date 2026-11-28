@@ -1,4 +1,4 @@
-# src/game/minotaur — decompilation notes
+# src/game/actors/minotaur — decompilation notes
 
 ## Summary
 

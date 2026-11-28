@@ -1,4 +1,4 @@
-# src/game/audio  us 24270-25AE0  25 functions
+# src/game/core/audio  us 24270-25AE0  25 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | Audio_Init | 80023670 | 0x84 | - | - | tu_19450:1 | Audio_ThreadMain | createmesgqueue createthread startthread | 0 | -
 ? ro ok | Audio_SendCmd | 800236F4 | 0x80 | - | Audio_PlaySfxAt SoundEmitter_Remove SoundEmitter_Update Audio_PlayAreaSong Audio_SetMusicFade Audio_UpdateMusicFade Audio_SetSfxFade Audio_UpdateSfxFade | level:4 minotaur:1 pause:2 save:1 tu_0A450:2 tu_46700:1 tu_4A0E0:1 | - | sendmesg | 0 | -

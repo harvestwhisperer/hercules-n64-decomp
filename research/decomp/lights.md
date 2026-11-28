@@ -1,9 +1,9 @@
-# src/game/lights — scene lights setter
+# src/game/gfx/lights — scene lights setter
 
 ## Summary
 
 One function that copies a 15-word lighting block into the two scene lights and the ambient
-color used by `Gfx_BeginFrame` (src/game/main): `gSPLight(&gLight1[buf], 1)`,
+color used by `Gfx_BeginFrame` (src/game/core/main): `gSPLight(&gLight1[buf], 1)`,
 `gSPLight(&gLight2[buf], 2)`, `gSPLightColor(LIGHT_3, gAmbientColor)`.
 
 - Layout of the block (`s32[15]`, the callers pass `gSceneLights`): `[0..2]` ambient r, g, b
@@ -31,7 +31,7 @@ color used by `Gfx_BeginFrame` (src/game/main): `gSPLight(&gLight1[buf], 1)`,
 
 - The labels `D_800A9599`…`D_800A95D2` (bytes of `gLight1[2]`/`gLight2[2]`, `Light`) are
   field addresses, not symbols; their `tu` column is blank.
-- New header `src/game/lights.h`.
+- New header `src/game/gfx/lights.h`.
 
 ## Toolchain / matching notes
 
@@ -41,4 +41,4 @@ color used by `Gfx_BeginFrame` (src/game/main): `gSPLight(&gLight1[buf], 1)`,
 
 ## Identification pass
 
-TU name proposed: `src/game/lights` (its only function is `Lights_Set`).
+TU name proposed: `src/game/gfx/lights` (its only function is `Lights_Set`).

@@ -1,9 +1,9 @@
-# src/game/iolaus — Iolaus (player types 3 and 4, model slots 3 and 4)
+# src/game/player/iolaus — Iolaus (player types 3 and 4, model slots 3 and 4)
 
 ## Summary
 
 The playable character of player types 3 and 4 and his idle (NPC) form. Proposed TU name:
-**`src/game/iolaus`** (tentative). Evidence:
+**`src/game/player/iolaus`** (tentative). Evidence:
 
 - **Name table**: `Dialog_LayoutText` expands `%CURRNAME` from `gPlayerNames[language * 5 + player->unk_10]`;
   entries 3 and 4 of every language are "Iolaus" (`Iolaus`, `Iolao`, `Iola\x83s`, `Iolus`,
@@ -20,7 +20,7 @@ The playable character of player types 3 and 4 and his idle (NPC) form. Proposed
 - **Player type 3–4 update**: `Pause_Update` accepts START only while the player's `unk_170` is
   `Iolaus_Update` (types 3–4), `Hercules_Update` (1–2) or `Serena_Update` (5).
 
-Structure (ROM order), the same as `src/game/serena` with Iolaus-specific parts: trail cleanup and
+Structure (ROM order), the same as `src/game/player/serena` with Iolaus-specific parts: trail cleanup and
 destroy handler; resource loading (player animations + model, model only); idle form (create /
 convert / update); player form (create / convert, each with three trail effects); death; the
 animation-driven movement; combo continuation; attack input; actions; jump; main update; sector
@@ -90,7 +90,7 @@ but cannot be enabled until the `.rodata` boundary moves). Readable C for all.
 
 | old | new | status | evidence |
 |---|---|---|---|
-| TU `src/game/iolaus` | `src/game/iolaus` | tentative | `%CURRNAME` table types 3–4 = Iolaus; `io*` textures of models 0x5AB/0x5AC; `DLIOLAS_*` dialogs |
+| TU `src/game/player/iolaus` | `src/game/player/iolaus` | tentative | `%CURRNAME` table types 3–4 = Iolaus; `io*` textures of models 0x5AB/0x5AC; `DLIOLAS_*` dialogs |
 | `Iolaus_DestroyTrails` | `Iolaus_DestroyTrails` | tentative | destroys `unk_78/7C/84` (trail objects from `TrailEffect_Create`) |
 | `Iolaus_Destroy` | `Iolaus_Destroy` | tentative | player form's `destroy` |
 | `Iolaus_LoadPlayer` | `Iolaus_LoadPlayer` | tentative | as `Serena_LoadPlayer` |
@@ -123,7 +123,7 @@ but cannot be enabled until the `.rodata` boundary moves). Readable C for all.
   `D_800056D0` (us/p1999 0x800056D4, p2000 0x800056DC, PAL 0x80005704); the `DLHERC_*` strings from
   0x800056E0 (p2000 0x800056E0, PAL 0x80005710) are referenced only by tu_6BA50's `.data`
   (`0x800B6A18` → 0x800056EC, `0x800B6A88` → 0x800056E0) and start 16-aligned (12 bytes of pad in
-  us, 4 in p2000: an object boundary). Proposed: new label `D_800056E0` (owner `src/game/hercules`;
+  us, 4 in p2000: an object boundary). Proposed: new label `D_800056E0` (owner `src/game/player/hercules`;
   us/p1999 800056E0, p2000 800056E0, PAL 80005710), tu_6BA50's `.rodata` cut there, `D_800056D0`
   size 4. Then remove the `NON_MATCHING` guard of `Iolaus_Footsteps` (its C matches; its `27.0f`
   literal replaces the stub).

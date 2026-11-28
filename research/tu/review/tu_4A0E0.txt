@@ -1,4 +1,4 @@
-# src/game/cyclops  us 4A0E0-4C350  12 functions
+# src/game/actors/cyclops  us 4A0E0-4C350  12 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | Cyclops_Create | 800494E0 | 0x234 | - | - | mojo:1 | Cyclops_Update | tu_17620 tu_3E260 tu_66480 | 8 | DLCYKE_AWAKEN
 no | Cyclops_Defeated | 80049714 | 0x30C | - | Cyclops_Update Cyclops_Collide | - | Cyclops_Update | audio collision dialog tu_0A450 tu_19450 tu_26510 tu_304C0 tu_3E260 | 8 | DLCYKE_DEFEATED

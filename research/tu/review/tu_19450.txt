@@ -1,4 +1,4 @@
-# src/game/main  us 19450-1B7A0  26 functions
+# src/game/core/main  us 19450-1B7A0  26 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | boot | 80018850 | 0x9C | - | - | - | idle | createthread initialize pirawread startthread | 0 | -
 ? ro ok | idle | 800188EC | 0x100 | - | boot | - | mainproc prenmi_proc | createmesgqueue createthread pimgr seteventmesg setthreadpri startthread | 0 | -

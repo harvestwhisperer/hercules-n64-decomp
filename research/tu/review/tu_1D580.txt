@@ -1,4 +1,4 @@
-# src/game/heap  us 1D580-1DB90  12 functions
+# src/game/core/heap  us 1D580-1DB90  12 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | free | 8001C980 | 0x64 | - | Heap_FreeTag Heap_Shrink | pause:3 resource:4 ska:1 tu_0A450:2 tu_1DB90:1 tu_3E260:2 tu_7A8B0:2 zutil:1 | Heap_Coalesce | - | 0 | -
 no | Heap_GetFreeTotal | 8001C9E4 | 0x50 | - | - | - | - | - | 0 | -

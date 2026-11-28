@@ -1,4 +1,4 @@
-# src/game/heap — game heap allocator
+# src/game/core/heap — game heap allocator
 
 ## Summary
 
@@ -9,7 +9,7 @@ The game's heap: a first-fit allocator with 8-byte block headers over `main_BSS_
 - Block header (two words before the returned pointer): word 0 = data size in bytes (multiple of 8)
   with bit 0 set when the block is free; word 1 = the tag `gAllocTag` at allocation time (0 when
   free). The list ends with a header word of `-2` (`0xFFFFFFFE`).
-- Tag: `gAllocTag` (`.data` of `src/game/resource`) is set by `SetAllocTag` and read by
+- Tag: `gAllocTag` (`.data` of `src/game/core/resource`) is set by `SetAllocTag` and read by
   `GetAllocTag`; `Resource_FreeTag(tag)` frees the resource table entries with that tag, then calls
   `Heap_FreeTag(tag)` to free every heap block with that tag. So tags group allocations by owner.
 - Lazy init: the first allocation calls `Heap_Init(main_BSS_END, 0x803FFFF0)`. The heap then
@@ -68,7 +68,7 @@ The game's heap: a first-fit allocator with 8-byte block headers over `main_BSS_
 | `sHeapLargestBlock` | `sHeapLargestWord` | tentative | written only by `Heap_Check` |
 | `gAllocTag` (resource TU) | `gHeapTag` / `gAllocTag` | tentative | stored in each new block; set/get by `SetAllocTag`/`GetAllocTag`; purge by tag in `Resource_FreeTag` |
 | `D_80184FB0` | `main_BSS_END` (alias) | — | same address as the linker symbol `main_BSS_END` (us 0x80184FB0, p2000 0x801850F0); see below |
-| TU `src/game/heap` | `src/game/heap` | tentative | no file-name string; contents are the heap only |
+| TU `src/game/core/heap` | `src/game/core/heap` | tentative | no file-name string; contents are the heap only |
 
 ## Proposed atlas changes
 
@@ -82,8 +82,8 @@ The game's heap: a first-fit allocator with 8-byte block headers over `main_BSS_
 - No struct added: the header `{s32 size_free; s32 tag}` is used through `s32 *` (matching needed
   index/byte arithmetic that a struct would not express better). A future `HeapBlock` type could
   be added if other TUs walk the heap (none do).
-- New header declarations: `src/game/heap.h` (all 12 prototypes),
-  `extern s32 gAllocTag` added to `src/game/resource.h`.
+- New header declarations: `src/game/core/heap.h` (all 12 prototypes),
+  `extern s32 gAllocTag` added to `src/game/core/resource.h`.
 
 ## Toolchain / matching notes
 

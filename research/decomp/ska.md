@@ -1,4 +1,4 @@
-# src/game/ska — decompilation notes
+# src/game/gfx/ska — decompilation notes
 
 ## Summary
 
@@ -94,7 +94,7 @@ the node offset rotated by the parent's R and scaled by the parent's scale; one 
 
 ## Proposed atlas changes
 
-- New types in `types/unknown.h`: `SkaAnim` (player, 0x60), `SkaHeader` (`ska` header),
+- New types in `include/types/ska.h`: `SkaAnim` (player, 0x60), `SkaHeader` (`ska` header),
   `SkaChannel` (node channel flags), `SkaKey` (key values, s32), `SkaPose` (pose),
   `ModelNode` (model node). Suggested names: `SkaAnim`, `SkaHeader`, `SkaChannel`,
   `SkaKey`, `SkaPose`, `ModelNode`.

@@ -1,4 +1,4 @@
-# src/game/audio — decompilation notes
+# src/game/core/audio — decompilation notes
 
 ## Summary
 
@@ -139,7 +139,7 @@ Evidence:
   here (fades) and elsewhere; owner not determined.
 - New types (added): `types/libmus.h` (`musConfig` with the 3.14 `diskrom_handle`, `musTask`,
   `musSched`, `musHandle`, `musBool`, `MUSFLAG_*`, written from the documented API) and
-  prototypes for the libmus public API in `lib/libmus/src/player.h`; in `types/unknown.h`:
+  prototypes for the libmus public API in `lib/libmus/src/player.h`; in `include/types/`:
   `Unk_8001813C` (the 0x198-byte game object, only the fields used here plus `pos` at 0xFC and
   the three callbacks at 0x16C–0x174), `ThreadCmd` (command), `SongEntry` (song entry),
   `Unk_80024A0C` (game scheduler task = `OSScTask` without timing fields, 0x58).

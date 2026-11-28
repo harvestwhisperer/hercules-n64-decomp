@@ -1,4 +1,4 @@
-# src/game/quadruped  us 54760-56610  10 functions
+# src/game/actors/quadruped  us 54760-56610  10 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | Quadruped_Create | 80053B60 | 0x18C | - | - | mojo:1 | Quadruped_Update | tu_17620 tu_3E260 | 3 | -
 no | Quadruped_Defeated | 80053CEC | 0x228 | - | Quadruped_Update Quadruped_Contact | - | - | audio collision tu_1C7E0 tu_304C0 tu_3E260 | 4 | -

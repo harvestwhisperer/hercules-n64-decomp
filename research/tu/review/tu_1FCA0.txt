@@ -1,4 +1,4 @@
-# src/game/draw2d  us 1FCA0-23C40  26 functions
+# src/game/gfx/draw2d  us 1FCA0-23C40  26 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | Text_SetFont | 8001F0A0 | 0xE8 | - | - | dialog:1 level:1 pause:3 save:12 tu_0A450:1 tu_19450:1 tu_272F0:1 | Font_MeasureGlyphs | tu_19450 | 1 | Bad fontid:%d\n
 ? ro ok | Text_Puts | 8001F188 | 0x4C | - | - | dialog:1 level:2 save:1 tu_0A450:1 tu_19450:1 | - | - | 0 | -

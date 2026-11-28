@@ -1,4 +1,4 @@
-# src/game/sched  us 79F10-7A5D0  10 functions
+# src/game/core/sched  us 79F10-7A5D0  10 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | scCreate | 80079310 | 0x1F0 | - | - | tu_19450:1 | scEventThread scAudioThread scGfxThread | createmesgqueue createthread seteventmesg startthread viblack vimgr visetevent visetmode | 0 | -
 ? ro ok | scGetAudioTaskQ | 80079500 | 0x8 | - | - | audio:1 | - | - | 0 | -

@@ -1,4 +1,4 @@
-# src/game/spritetex — 32x32 sprite texture loader
+# src/game/gfx/spritetex — 32x32 sprite texture loader
 
 ## Summary
 
@@ -45,4 +45,4 @@ None.
 
 ## Identification pass
 
-- TU name proposed: `src/game/spritetex` (its only function loads sprite textures).
+- TU name proposed: `src/game/gfx/spritetex` (its only function loads sprite textures).

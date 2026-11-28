@@ -1,4 +1,4 @@
-# src/game/game — decompilation notes
+# src/game/world/game — decompilation notes
 
 ## Summary
 

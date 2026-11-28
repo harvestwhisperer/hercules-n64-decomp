@@ -1,4 +1,4 @@
-# src/game/pause — pause screens (Vital Statistics, Inventory, Map) and the debug menu
+# src/game/ui/pause — pause screens (Vital Statistics, Inventory, Map) and the debug menu
 
 us 0x77150–0x79F10 (`Pause_Update`–`Inventory_DrawCurrentMark`, 20 functions). All 20 are written as C:
 19 match in all four versions, `Inventory_FillPage` is `NON_MATCHING` (2 instructions scheduled in
@@ -138,7 +138,7 @@ item's icon into it.
   `D_pal_800BD5E0`/`D_pal_800BD5E4` (= PAL `[78]`/`[79]`) are elements; the C here addresses them
   only as `gIconTable[...]`. I declared `extern s32 gIconTable[];` in `tu_0A450.h`.
 - `gPauseMenu` is the "PAUSED" menu table (0x248 bytes, type `PauseMenu`) and belongs to
-  `src/game/pause` `.data` (currently attributed to `tu_72FD0` by position); `D_800B7A50`
+  `src/game/ui/pause` `.data` (currently attributed to `tu_72FD0` by position); `D_800B7A50`
   ("object start before the first referenced label") is its last 8 bytes, not an object start, so
   pause's `.data` starts at `gPauseMenu`. Sizes: `gPauseMenu`, `gLevelSelect1`, `gLevelSelect2`,
   `gLevelSelect3` 0x248 each.

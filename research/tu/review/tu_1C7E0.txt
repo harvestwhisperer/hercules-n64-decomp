@@ -1,4 +1,4 @@
-# src/game/mathutil  us 1C7E0-1D580  22 functions
+# src/game/math/mathutil  us 1C7E0-1D580  22 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | sign | 8001BBE0 | 0x14 | - | - | tu_63160:1 tu_72FD0:1 | - | - | 0 | -
 no | RandRange | 8001BBF4 | 0xB4 | - | - | ares:7 braxis:1 minotaur:2 npc:4 tu_0A450:1 tu_13540:1 tu_19450:2 tu_1FCA0:1 tu_304C0:4 tu_46700:1 tu_4A0E0:2 tu_525B0:2 tu_54760:1 tu_56610:4 tu_66C50:1 tu_6BA50:2 tu_7A8B0:19 tu_84A90:2 tu_85C10:1 | - | random | 0 | -

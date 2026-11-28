@@ -1,4 +1,4 @@
-# src/game/braxis — decompilation notes
+# src/game/actors/braxis — decompilation notes
 
 ## Summary
 

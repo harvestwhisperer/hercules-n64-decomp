@@ -1,4 +1,4 @@
-# src/game/object — object pool
+# src/game/world/object — object pool
 
 ## Summary
 
@@ -57,7 +57,7 @@ and is moved to an FPR; it writes the display list), probably the object shadow;
 
 | old | new | status | evidence |
 |---|---|---|---|
-| src/game/object (TU) | src/game/object | tentative | "find_hole:no more OBJECTS" strings; whole TU is the object pool (alloc/create/update/destroy/search); `.text` and `.data`/`.bss` all pool |
+| src/game/world/object (TU) | src/game/world/object | tentative | "find_hole:no more OBJECTS" strings; whole TU is the object pool (alloc/create/update/destroy/search); `.text` and `.data`/`.bss` all pool |
 | Obj_NoOp | obj_null_func | tentative | empty; default +0x16C/+0x170 callback |
 | Obj_First | obj_first | tentative | returns the pool start for the iteration loops |
 | Obj_End | obj_end | tentative | returns the high-water mark for the iteration loops |
@@ -81,7 +81,7 @@ and is moved to an FPR; it writes the display list), probably the object shadow;
 
 ## Proposed atlas changes
 
-- **Struct**: `Unk_800CDBD8` (new, `types/unknown.h`, size 0x198 asserted) is the same type as
+- **Struct**: `Unk_800CDBD8` (new, `include/types/`, size 0x198 asserted) is the same type as
   `Unk_8001751C` (pos 0x148, scale 0x154 with 256 = 1.0, mtx 0x184; `Unk_8001751C` is only the
   first 0x188 bytes). Merge: make `Unk_8001751C`'s users (matrix.h/.c) use one definition
   (keep whichever name; `Unk_800CDBD8` is named after the pool global). Not done here because it
@@ -98,7 +98,7 @@ and is moved to an FPR; it writes the display list), probably the object shadow;
   0x800A8890..0x800A88A3 + 12 bytes padding; the next object starts at `0x800A88B0`
   (`gsSPEndDisplayList`), followed by `D_800A88B8`, `D_800A8D48`, `D_800A8DD0` (owner column
   blank, used by tu_17620 code and tu_19450 data). Add `D_800A88B0` as tu_19450's `.data`
-  start and set those labels' `tu` to `src/game/main`; then `tu_owner.py --apply &&
+  start and set those labels' `tu` to `src/game/core/main`; then `tu_owner.py --apply &&
   sect_split.py`. Currently the generated `object.data.s` piece runs to 0x800A8E50.
 
 ## Toolchain / matching notes

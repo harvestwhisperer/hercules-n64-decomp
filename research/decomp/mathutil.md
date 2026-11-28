@@ -1,4 +1,4 @@
-# `src/game/mathutil` — math helpers
+# `src/game/math/mathutil` — math helpers
 
 ## Summary
 
@@ -36,7 +36,7 @@ Evidence:
 | `sign` | -1/0/1 by sign of `x` | `PushBlock_Update`, `Serena_Update` | matching | (keep) |
 | `RandRange` | `guRandom() % (max - min) + min`, random int in [min(a,b), max(a,b)); divides by zero when a == b | 58 game functions (AI/effects: `MnemTarget_Update`, `Sky_Draw`, …) | matching | `RandRange` (tentative) |
 | `Rand` | `return guRandom();` | `func_80039528`, `func_80039BCC`, `Weather_Create`, `Weather_Draw`, `Ambient_Create`, `Ambient_Draw` | matching | `Rand` (tentative, low) |
-| `atanf` | `atanf`: Taylor series to x^11; \|x\| >= 1 via pi/2 - atan(1/x); \|x\| > 0.5 halved with atan(x) = 2 atan(x / (1 + sqrt(1 + x^2))) | `atan2f`, `arccos` (`src/game/quat`) | NON_MATCHING: float register allocation only (x in $f14 vs $f16, x^2 in $f4 vs $f14); instruction sequence and rodata identical | `atanf` (tentative; fits `tanf`/`atan2f`) |
+| `atanf` | `atanf`: Taylor series to x^11; \|x\| >= 1 via pi/2 - atan(1/x); \|x\| > 0.5 halved with atan(x) = 2 atan(x / (1 + sqrt(1 + x^2))) | `atan2f`, `arccos` (`src/game/math/quat`) | NON_MATCHING: float register allocation only (x in $f14 vs $f16, x^2 in $f4 vs $f14); instruction sequence and rodata identical | `atanf` (tentative; fits `tanf`/`atan2f`) |
 | `atan2f` | atan2(y, x) in radians, range [0, 2 pi) (not the C library's (-pi, pi]); quadrant switch around `atanf(|y|/|x|)` | `atan2s` only | matching | (keep) |
 | `atan2s` | `(u16)(atan2f(y, x) * 65536 / (2 pi))`: atan2 as 16-bit angle | 57 game functions | matching | `atan2s` (tentative; sins/coss-style angle) |
 | `abs` | integer absolute value | `iatan2` | matching | (keep) |
@@ -113,5 +113,5 @@ but `vecmath` already holds the float side; no strong proposal.
 
 ## Identification pass
 
-- TU name proposed: `src/game/mathutil` (random numbers, arctangents, 1.15 matrices).
+- TU name proposed: `src/game/math/mathutil` (random numbers, arctangents, 1.15 matrices).
 - `MulCos`/`MulSin` → `MulCos`/`MulSin` (rename map).

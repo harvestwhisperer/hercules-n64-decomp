@@ -1,4 +1,4 @@
-# src/game/satyr  us 56610-593F0  26 functions
+# src/game/actors/satyr  us 56610-593F0  26 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | Satyr_InitRanges | 80055A10 | 0x40 | - | - | tu_0A450:1 | - | - | 0 | -
 open ro ok | Satyr_DistanceClass | 80055A50 | 0x78 | - | Satyr_Walk Satyr_FacePlayer Satyr_Charge Satyr_Shoot Satyr_BackOff Satyr_ShootClose func_80056348 | - | - | - | 0 | -

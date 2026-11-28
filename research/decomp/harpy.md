@@ -1,4 +1,4 @@
-# src/game/harpy — decompilation notes
+# src/game/actors/harpy — decompilation notes
 
 ## Summary
 
@@ -53,7 +53,7 @@ the swoop starts); while `gDialogActive` is set it only hovers.
 
 | old | new | status | evidence |
 |---|---|---|---|
-| TU `src/game/harpy` | `src/game/harpy` | tentative | model 1135 textures `hp*`, `feathers`, `hpwng*`, bird-leg nodes; type-35 spawner and loader |
+| TU `src/game/actors/harpy` | `src/game/actors/harpy` | tentative | model 1135 textures `hp*`, `feathers`, `hpwng*`, bird-leg nodes; type-35 spawner and loader |
 | `Harpy_Create` | `Harpy_Create` | tentative | `actor_spawn` create call, model slot 0x22 |
 | `Harpy_Defeated` | `Harpy_Defeated` | tentative | health <= 0 state, fall, fade, destroy |
 | `Harpy_PickWanderPoint` | `Harpy_PickWanderPoint` | tentative | random point around home |

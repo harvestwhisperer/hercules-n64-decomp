@@ -1,4 +1,4 @@
-# src/game/witch — decompilation notes
+# src/game/actors/witch — decompilation notes
 
 ## Summary
 
@@ -62,7 +62,7 @@ or (1-5) `gDialogActive != 0` suppresses only the hit sound and effect, not the 
 
 | old | new | status | evidence |
 |---|---|---|---|
-| TU `src/game/witch` | `src/game/witch` | tentative | model 1941 textures `witch01`..`witch20`; type-31 spawner and loader |
+| TU `src/game/actors/witch` | `src/game/actors/witch` | tentative | model 1941 textures `witch01`..`witch20`; type-31 spawner and loader |
 | `Witch_Create` | `Witch_Create` | tentative | `actor_spawn` create call, model slot 0x21 |
 | `Witch_Update` | `Witch_Update` | tentative | main per-frame state |
 | `Witch_Hurt` | `Witch_Hurt` | tentative | hurt animation, retreat, back to main state |

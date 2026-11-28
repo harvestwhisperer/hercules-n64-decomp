@@ -1,4 +1,4 @@
-# src/game/geometry — collision triangles, candidate subset, segment intersection
+# src/game/world/geometry — collision triangles, candidate subset, segment intersection
 
 ## Summary
 
@@ -13,14 +13,14 @@ objects near a segment into a "subset" buffer, and intersects a segment with tha
   0x8000 = hit (set by Geom_IntersectSegment with flag 2); bits 14-15 are cleared when built. Per triangle
   also 4 bytes of xz bounds `s8 {x min, x max, z min, z max}` in units of 128 (`>> 7` of the s16
   vertex coordinates). Both buffers belong to the model slot: `gModelSlotTris[slot]` and
-  `gModelSlotTriBounds[slot]` (src/game/resource, reserved by `ModelSlot_LoadWithGeom` after the display list),
+  `gModelSlotTriBounds[slot]` (src/game/core/resource, reserved by `ModelSlot_LoadWithGeom` after the display list),
   counted by `gModelSlotTriCount[slot]`; vertices `gModelSlotVtx[slot]` (`Vtx`, `ob[]` read); slot bounding box
   `gModelSlotBoundsMin[slot]` (min) / `gModelSlotBoundsMax[slot]` (max), `s32[3]`.
 - **Model command stream** (`ModelHeader.commands`, decoded by Geom_BuildModelTris): byte opcodes, 0xFF
   ends. 0: 3 bytes; 1: vertex load, 2 bytes, `cmd[1] & 0x3F` = vertex count (the following
   triangles index from the running sum of earlier loads); 2, 3: 6 bytes; 4: one triangle, 3 bytes,
   the 16-bit `cmd[1] << 8 | cmd[2]` holds three 5-bit vertex indices; 5: two triangles, 5 bytes;
-  6: 8 bytes. Matches the display-list compaction in `ModelSlot_LoadWithGeom` (src/game/resource), which
+  6: 8 bytes. Matches the display-list compaction in `ModelSlot_LoadWithGeom` (src/game/core/resource), which
   sizes the buffers from the same stream.
 - **Subset** (`gGeomSubset`, `GeomCandidate[4000]`, count `gGeomSubsetCount`): `{Object *obj; u16 tri}`.
   Geom_GatherSubset walks the object pool (`Obj_First(0)`..`Obj_End(0)`) and takes objects with
@@ -37,8 +37,8 @@ objects near a segment into a "subset" buffer, and intersects a segment with tha
   stale from an earlier triangle). Flags: 1 keep only the nearest hit (smallest `t`, stored in
   `gGeomHits[0]`; the count still counts every hit), 2 set triangle flag 0x8000 and count it in
   `gGeomMarkedCount`, 4 floors only, 8 no floors, 0x10 two-sided.
-- Callers into the TU: `Geom_GatherSubset` from src/game/collision (`Obj_MoveAndLand`, `Collision_SegmentBlocked`,
-  `Obj_CollideWalls`, which then read `gGeomSubset`/`gGeomSubsetCount` themselves) and src/game/ska
+- Callers into the TU: `Geom_GatherSubset` from src/game/world/collision (`Obj_MoveAndLand`, `Collision_SegmentBlocked`,
+  `Obj_CollideWalls`, which then read `gGeomSubset`/`gGeomSubsetCount` themselves) and src/game/gfx/ska
   `Shadow_Draw`; always with a third argument 1, which is unused. `Geom_CastDown` from
   `Shadow_Draw` (the object shadow, see object.md), which reads the hit's world y
   (`D_8014E3CC` = `gGeomHits[0].pos.y`). `Geom_BuildModelTris` from `ModelSlot_LoadWithGeom`.
@@ -77,7 +77,7 @@ objects near a segment into a "subset" buffer, and intersects a segment with tha
 
 ## Proposed atlas changes
 
-- `src/game/resource` collision tables: resource.c declares `gModelSlotTriBounds`/`gModelSlotTris` as `u8 *[]`
+- `src/game/core/resource` collision tables: resource.c declares `gModelSlotTriBounds`/`gModelSlotTris` as `u8 *[]`
   and `gModelSlotVtx` as `s32[]`; geometry.c declares them locally as `s8 (*[])[4]`,
   `GeomTri *[]` and `Vtx *[]`. Better: move them (with `gModelSlotTriCount`, `gModelSlotBoundsMax`,
   `gModelSlotBoundsMin`) into `resource.h` with these types, and give `Geom_BuildModelTris` typed parameters
@@ -89,10 +89,10 @@ objects near a segment into a "subset" buffer, and intersects a segment with tha
 - `Object` (types/object.h): `unk_10` is used here as the model slot index into the resource
   tables (its comment says "type at creation"); `unk_C0` 1 or -1 marks an object whose triangles
   collide.
-- New types in `types/unknown.h`: `Vec3f` (`{f32 x, y, z}`, copyable by assignment; generic, may
+- New types in `include/types/math.h`: `Vec3f` (`{f32 x, y, z}`, copyable by assignment; generic, may
   deserve its own header), `GeomTri` (triangle), `GeomCandidate` (subset entry),
   `GeomHit` (hit).
-- Header `src/game/geometry.h`: prototypes of all five functions and `gGeomSubsetCount`, `gGeomSubset`,
+- Header `src/game/world/geometry.h`: prototypes of all five functions and `gGeomSubsetCount`, `gGeomSubset`,
   `gGeomHits`.
 
 ## Toolchain / matching notes
@@ -128,6 +128,6 @@ objects near a segment into a "subset" buffer, and intersects a segment with tha
 
 - Type names proposed: `GeomTri` (`GeomTri`), `GeomCandidate` (`GeomCandidate`), `GeomHit`
   (`GeomHit`). Sizes: `gGeomSubset` 0x7D00, `gGeomHits` 0x1C00, `gGeomSubsetMin/Max` 0xC.
-- `Geom_BuildModelTris` keeps `u8 *` parameters until `src/game/resource` declares its model
+- `Geom_BuildModelTris` keeps `u8 *` parameters until `src/game/core/resource` declares its model
   tables typed (`gModelSlotTriBounds` `s8 (*[])[4]`, `gModelSlotTris` `GeomTri *[]`, `gModelSlotVtx`
   `Vtx *[]`; reported to the resource owner).

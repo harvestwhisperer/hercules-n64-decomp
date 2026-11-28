@@ -1,4 +1,4 @@
-# src/game/rsc  us 1DB90-1DEA0  6 functions
+# src/game/core/rsc  us 1DB90-1DEA0  6 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | Rsc_Swap32 | 8001CF90 | 0x40 | - | Rsc_LoadIndex | - | - | - | 0 | -
 open ro ok | Rsc_Swap16 | 8001CFD0 | 0x20 | - | - | - | - | - | 0 | -

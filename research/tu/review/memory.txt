@@ -1,4 +1,4 @@
-# src/game/memory  us 11C70-11E80  4 functions
+# src/game/core/memory  us 11C70-11E80  4 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | DynVtx_Begin | 80011070 | 0x54 | - | - | tu_13540:4 tu_1FCA0:1 | - | tu_19450 | 1 | !!!!! WARNING !!!!!  USING TOO MANY VERTICIES\n
 no | DynVtx_Commit | 800110C4 | 0x5C | - | - | tu_13540:4 tu_1FCA0:1 | - | tu_19450 | 2 | Dynamic Vertex stack overrun stack=%d max=%d %s  || D:/Dev/Hercules/MEMORY.c

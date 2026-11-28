@@ -1,4 +1,4 @@
-# src/game/objdraw — object draw callbacks and immediate-mode effects
+# src/game/gfx/objdraw — object draw callbacks and immediate-mode effects
 
 ## Summary
 
@@ -16,11 +16,11 @@ Object draw routines and a few immediate-mode drawing helpers. Evidence:
   `TexState_Set(-1)`. They return TRUE when drawn, FALSE when culled.
 - Translucency: `gDPSetRenderMode(G_RM_AA_ZB_XLU_SURF, ...)`, `SetPrimColor(r, g, b, a)` (prim
   color) and a texel-alpha × prim-alpha combiner, used when `obj->unk_18` (alpha) < 255.
-- Dynamic vertices come from the per-frame stack in `src/game/memory` (`DynVtx_Begin` checks
+- Dynamic vertices come from the per-frame stack in `src/game/core/memory` (`DynVtx_Begin` checks
   room, `gDynVtx[]`, `DynVtx_Commit` commits).
 - `Camera_SetViewRotation` builds the view rotation (`gViewRoti` fixed point, `gViewRot` float, and
   the inverse `gViewRotInv`) from the camera object's angles and is called by every camera mode in
-  `src/game/camera`.
+  `src/game/gfx/camera`.
 - Owned `.bss`: `sLightningActive` (lightning flash active), `sTexScrollS`/`sTexScrollT` (last texture
   scroll s/t of `Obj_DrawModelScroll`), `sSavedAmbient[3]` / `sSavedLight1Color[3]` (saved ambient and light 1
   colors, bytes) and `sTintR`/`B4`/`B8` (tint r/g/b, 255 = none).
@@ -107,4 +107,4 @@ Object draw routines and a few immediate-mode drawing helpers. Evidence:
 - View rotation: `gViewRot` → `gViewRot`, `gViewRoti` → `gViewRoti` (with `gViewRotInv`).
 - `Sky_Draw` (→ `Sky_Draw`): draws itself centred on the camera horizontally, spun about y
   (a sky), and runs the scene light effects.
-- TU name proposed: `src/game/objdraw` (draw callbacks and immediate-mode helpers).
+- TU name proposed: `src/game/gfx/objdraw` (draw callbacks and immediate-mode helpers).

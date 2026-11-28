@@ -25,7 +25,7 @@ the audio banks (as AIFC/WAV) of a version: `docs/assets.md`.
 p1999 and p2000 have the us set minus two `model` entries. PAL has 6 instead of 7 entries per
 dialog prefix and per `strings` set (no second English), 3 more models and 1 more image.
 
-## Loading (`src/game/resource`, RESOURCE.c)
+## Loading (`src/game/core/resource`, RESOURCE.c)
 
 - `gResources`: 0x8B6 slots of `{void *data; s32 size; s32 tag}`, indexed by resource ID.
 - `Resource_Load(id)` loads a resource on demand (`Resource_Read`: size from `Rsc_GetSize`,
@@ -81,7 +81,7 @@ extra data. 177 models are 4-vertex placement markers (mostly 0xE0 bytes: `FIRE`
 
 ## `ska` (skeletal animation, version 1.00)
 
-`ska_load` (`src/game/ska`) checks `SKA is version %d.%02d - expecting version %d.%02d` and
+`ska_load` (`src/game/gfx/ska`) checks `SKA is version %d.%02d - expecting version %d.%02d` and
 `SKA has %d nodes - parser has %d nodes`.
 
 ```
@@ -96,7 +96,7 @@ extra data. 177 models are 4-vertex placement markers (mostly 0xE0 bytes: `FIRE`
 ## `mojo` (level layout)
 
 `"MOJO"`, then chunks `{u16 type; u16 length (bytes, header included, bit 0 ignored); ...}`
-until type `0xFFFF`. Parsed by `Mojo_LoadLevel` (`src/game/mojo`), which starts after the magic
+until type `0xFFFF`. Parsed by `Mojo_LoadLevel` (`src/game/world/mojo`), which starts after the magic
 without checking it. Chunk types seen: 0x01–0x04, 0x10–0x13, 0x1F–0x24, 0x2F, 0x30, 0x31, 0x33,
 0x3F, 0x50–0x53, 0x5F. Known from the parser:
 
@@ -118,7 +118,7 @@ entry: u8 format; u8 (flags?); u8 log2 width; u8 log2 height; u8 tlut colors - 1
 ```
 
 `TexBank_Set` keeps the bank (`gTexBank`); `TexBank_Get(i)` returns entry `i`. Entry
-format (high: the model converters' texture command in `src/game/model`, sizes all fit):
+format (high: the model converters' texture command in `src/game/gfx/model`, sizes all fit):
 1 = CI4 and 3 = CI8, each with a TLUT of `byte4 + 1` colors at +8 and the texels after it
 padded to a multiple of 4 colors (`+8 + ((byte4 + 4) & ~3) * 2`); 4 = RGBA16, 5 = RGBA32,
 texels at +8. Byte 1 bit 1 is passed to `func_80042004`. One bank (`titlelev`) is empty
@@ -218,7 +218,7 @@ the same entries but never load them.
 `i8` (high): two entries are drawn as `G_IM_FMT_I` 8-bit textures without TLUT: us 1952
 (`0x100`, 16×16, loaded by `Game_LoadSharedResources` into `D_800BCEF4`, textured triangles in
 `Shadow_Draw`) and us 1489 (`0x1000`, 64×64, loaded and drawn with `DrawI8Mask` by
-`Fade_DrawEmblem` in `src/game/fade`). `rsc.py` recognises them by content hash.
+`Fade_DrawEmblem` in `src/game/gfx/fade`). `rsc.py` recognises them by content hash.
 
 ## `strings`
 
@@ -240,7 +240,7 @@ NUL-separated string tables, one entry per language (`base + gLanguage`; 7 in us
   `PakCheck_State` and `FrontEnd_MenuUpdate` load `1954 + language`. 55 strings (51 in the seventh,
   English set 1960): the warning and
   licence text, missing-controller, Controller Pak and Rumble Pak messages, the note manager and
-  file select (`Select File`, `Delete File`, `Cancel` = 52–54); read by the `src/game/save`
+  file select (`Select File`, `Delete File`, `Cancel` = 52–54); read by the `src/game/ui/save`
   screens (`PakDamaged_Draw`, `NoController_Draw`, `Legal_Draw`, `DevScreen_Draw`, …) and the file
   select `FrontEnd_Draw`.
 

@@ -25,7 +25,7 @@ Two alignment facts that help with judging cuts:
 
 ---
 
-## src/game/ska
+## src/game/gfx/ska
 
 1. SKA skeletal animation: loads and checks a SKA ("SKA is version %d.%02d - expecting version",
    "SKA has %d nodes - parser has %d nodes", ska_load), sets up and frees the animation
@@ -36,7 +36,7 @@ Two alignment facts that help with judging cuts:
 
 2. Spec:
    ```
-   src/game/ska ska_error candidate SKA animation (SKA version/node strings)
+   src/game/gfx/ska ska_error candidate SKA animation (SKA version/node strings)
    ```
 
 3. Rejected:
@@ -50,13 +50,13 @@ Two alignment facts that help with judging cuts:
      `sShadowFrame` (Shadow_Draw) sit inside one 16-byte-aligned run. AC8 and AF8 are not
      16-aligned, so these three functions share an object. High.
 
-4. Names (suggestions): TU `src/game/ska` (strings); ska_load `ska_parse` or `ska_load`
+4. Names (suggestions): TU `src/game/gfx/ska` (strings); ska_load `ska_parse` or `ska_load`
    (checks version and node count, then calls the ska_anim_set_time parser); ska_error
    `ska_error` (variadic stub that forwards to fatal_error); ska_anim_init `ska_anim_init`,
    ska_anim_free `ska_anim_free` (paired alloc/free of the 0xE4*nodes block). The last two are
    behaviour-based, medium.
 
-## src/game/mnem
+## src/game/actors/mnem
 
 1. A boss/enemy actor: init Mnem_Create (spawned by tu_5EF90 actor_spawn), state machine
    Mnem_Update, "defeated" helper Mnem_Defeated (string `DLHIND_MNEM_DEFEATED`), two entry
@@ -64,7 +64,7 @@ Two alignment facts that help with judging cuts:
 
 2. Spec:
    ```
-   src/game/mnem Mnem_Create candidate actor (DLHIND_MNEM_DEFEATED)
+   src/game/actors/mnem Mnem_Create candidate actor (DLHIND_MNEM_DEFEATED)
    ```
 
 3. Rejected: Mnem_Update (`ro ok`). Mnem_Defeated, the static "defeated" helper before it,
@@ -72,14 +72,14 @@ Two alignment facts that help with judging cuts:
 
 4. Names: possibly `hind` (dialog key prefix DLHIND). Low, identity not confirmed.
 
-## src/game/braxis
+## src/game/actors/braxis
 
 1. Boss actor Braxis: init Braxis_Create (tu_5EF90), "defeated" helper Braxis_Defeated
    (`DLSTR04_BRAXIS_DEFEATED`), state machine Braxis_Update, entry Braxis_Hurt (tu_72FD0).
 
 2. Spec:
    ```
-   src/game/braxis Braxis_Create candidate Braxis actor (DLSTR04_BRAXIS_DEFEATED)
+   src/game/actors/braxis Braxis_Create candidate Braxis actor (DLSTR04_BRAXIS_DEFEATED)
    ```
 
 3. Rejected: Braxis_Hurt (`ro ok`). Static helper Braxis_Defeated (before the cut) is called
@@ -88,7 +88,7 @@ Two alignment facts that help with judging cuts:
 
 4. Names: TU `braxis` (string), medium.
 
-## src/game/minotaur
+## src/game/actors/minotaur
 
 1. Minotaur actor (`DLMINO_ASTRLAIR`, `DLMINO_GIGALAIR`, `DLMINO_LABRINTH` in Minotaur_Defeated):
    init Minotaur_Create, AI Minotaur_Update, update Minotaur_Collide (called from tu_2E080, tu_56610,
@@ -98,7 +98,7 @@ Two alignment facts that help with judging cuts:
 
 2. Spec:
    ```
-   src/game/minotaur Minotaur_Create candidate Minotaur actor (DLMINO_* strings)
+   src/game/actors/minotaur Minotaur_Create candidate Minotaur actor (DLMINO_* strings)
    ```
 
 3. Rejected:
@@ -111,7 +111,7 @@ Two alignment facts that help with judging cuts:
 
 4. Names: TU `minotaur` (strings), medium.
 
-## src/game/cyclops → 2 TUs
+## src/game/actors/cyclops → 2 TUs
 
 1. Two boss actors, each with the standard layout (init called from tu_5EF90 actor_spawn,
    then helpers, then an update called by the common actor-update caller set):
@@ -123,8 +123,8 @@ Two alignment facts that help with judging cuts:
 
 2. Spec:
    ```
-   src/game/cyclops Cyclops_Create candidate actor DLCYKE (Cyclops?)
-   src/game/ares func_8004B750 candidate Ares actor (DLSTR06_ARES_DEFEATED)
+   src/game/actors/cyclops Cyclops_Create candidate actor DLCYKE (Cyclops?)
+   src/game/actors/ares func_8004B750 candidate Ares actor (DLSTR06_ARES_DEFEATED)
    ```
 
 3. Cut at func_8004B750: **high**.
@@ -146,7 +146,7 @@ Two alignment facts that help with judging cuts:
 4. Names: `ares` for tu_4C350 (string), medium. `cyclops` for tu_4A0E0 is a guess from "CYKE";
    low, keep `tu_4A0E0` unless the game script confirms it.
 
-## src/game/thief
+## src/game/actors/thief
 
 1. Enemy actor that steals money ("5 Dinars stolen!" in Thief_Update): init Thief_Create,
    AI Thief_Update, update Thief_Contact (common caller set). Shares the common global
@@ -154,7 +154,7 @@ Two alignment facts that help with judging cuts:
 
 2. Spec:
    ```
-   src/game/thief Thief_Create candidate thief actor ("5 Dinars stolen!")
+   src/game/actors/thief Thief_Create candidate thief actor ("5 Dinars stolen!")
    ```
 
 3. Rejected: Thief_Wander and Thief_Approach (`ro ok`). Static Thief_Defeated (before both) is
@@ -163,21 +163,21 @@ Two alignment facts that help with judging cuts:
 
 4. Names: possibly `thief`, from the string. Low-medium.
 
-## src/game/quadruped
+## src/game/actors/quadruped
 
 1. Enemy actor, no strings: init Quadruped_Create, AI Quadruped_Update, update Quadruped_Contact
    (common caller set).
 
 2. Spec:
    ```
-   src/game/quadruped Quadruped_Create candidate actor (no strings)
+   src/game/actors/quadruped Quadruped_Create candidate actor (no strings)
    ```
 
 3. Rejected: Quadruped_Update (`ro ok`). Init Quadruped_Create calls Quadruped_Update. Static
    Quadruped_Defeated is called by Quadruped_Update/Quadruped_Contact, and Quadruped_Wander by
    Quadruped_TurnToPlayer/Quadruped_Update, so both sides are tied. High.
 
-## src/game/satyr → 3 TUs
+## src/game/actors/satyr → 3 TUs
 
 1. Three unrelated blocks:
    - Satyr_InitRanges..Satyr_Footsteps: AI-state-machine actor ("Unknown AI state:%d\n" in
@@ -196,9 +196,9 @@ Two alignment facts that help with judging cuts:
 
 2. Spec:
    ```
-   src/game/satyr Satyr_InitRanges candidate AI state-machine actor ("Unknown AI state")
-   src/game/npc Npc_PushOut candidate town NPCs (DLSALMO/DLCHER/DLMAYOR/... strings)
-   src/game/geometry Geom_GatherSubset candidate geometry/collision (subset/intersections/RSP decode)
+   src/game/actors/satyr Satyr_InitRanges candidate AI state-machine actor ("Unknown AI state")
+   src/game/actors/npc Npc_PushOut candidate town NPCs (DLSALMO/DLCHER/DLMAYOR/... strings)
+   src/game/world/geometry Geom_GatherSubset candidate geometry/collision (subset/intersections/RSP decode)
    ```
 
 3. Cut at **Geom_GatherSubset: high**.
@@ -252,7 +252,7 @@ Two alignment facts that help with judging cuts:
    Satyr_InitRanges `ai_range_init`, Satyr_DistanceClass `ai_range_class` (behaviour). Npc_Update is
    the shared NPC talk/start-dialog helper (behaviour; no name proposed). All low-medium.
 
-## src/game/mtxf
+## src/game/math/mtxf
 
 1. Small f32 4x4 matrix helpers: mtxf_rotate_x builds a rotation about X (rows
    `[1 0 0 0][0 c s 0][0 -s c 0][0 0 0 1]`), mtxf_rotate_y a rotation about Y,
@@ -261,7 +261,7 @@ Two alignment facts that help with judging cuts:
 
 2. Spec:
    ```
-   src/game/mtxf mtxf_rotate_x candidate f32 matrix helpers
+   src/game/math/mtxf mtxf_rotate_x candidate f32 matrix helpers
    ```
 
 3. Rejected: mtxf_premul (`ro ok`). It is the same small matrix-utility family (ordinary
@@ -272,7 +272,7 @@ Two alignment facts that help with judging cuts:
    `mtxf_mul` (only caller mtxf_premul, likely static), mtxf_premul `mtxf_premul`,
    mtxf_get_translation `mtxf_get_translation`. Medium (clear behaviour).
 
-## src/game/mojo
+## src/game/world/mojo
 
 1. MOJO level/object loader. Mojo_LoadLevel (called from tu_0A450) walks level objects ("Too
    many warpin points.  Max %d.", "Too many GENOBJ cameras:%d", "Too many shadows. Max %d").
@@ -283,7 +283,7 @@ Two alignment facts that help with judging cuts:
 
 2. Spec:
    ```
-   src/game/mojo Mojo_SetDrawClass candidate MOJO level loader + actor type tables
+   src/game/world/mojo Mojo_SetDrawClass candidate MOJO level loader + actor type tables
    ```
 
 3. Rejected:

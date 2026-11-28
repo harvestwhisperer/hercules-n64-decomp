@@ -13,7 +13,7 @@ shifted; probe once cross-version function mapping exists).
 | KMC GCC 2.7.2 + KMC as 2.6 | 1/3 (`li.s` → `lui/mtc1`) | 0/3 |
 | egcs 1.1.1 + GNU as | 0/3 | 0/3 |
 
-**Game code is built with `-fno-builtin`**: 33 functions outside `src/game/vecmath` call the
+**Game code is built with `-fno-builtin`**: 33 functions outside `src/game/math/vecmath` call the
 game's own `fabsf` (`jal`), and no game code has `abs.s`, which GCC's builtin `fabsf` would
 inline wherever a prototype is visible. Yet all 45 `sqrtf` calls are the builtin's expansion
 (`sqrt.s`, with a `sqrtf` call only for NaN), so the game mapped `sqrtf` to `__builtin_sqrtf`
@@ -53,7 +53,7 @@ inline wherever a prototype is visible. Yet all 45 `sqrtf` calls are the builtin
   differently from a scalar: when one global's loads move across stores through pointers, try
   declaring it as an array;
 - struct parameters (`Vec3f *a`, then `a->x`) let gcc assume a load through them cannot alias a
-  scalar global, which moves global stores into FP-compare delay slots (`src/game/geometry`);
+  scalar global, which moves global stores into FP-compare delay slots (`src/game/world/geometry`);
 - declaring a local in the inner block that uses it changes its stack slot; one temporary per
   normalisation, and `t = a - b; t = a / t;` rather than `a / (a - b)`, follow the ROM's spills;
 - `angle = atan2s(...) & 0xFFFF;` as its own statement before using `angle + 0x8000`;
@@ -183,7 +183,7 @@ The real asn64 cannot read splat's GNU-syntax `INCLUDE_ASM` bodies, so mixed C/a
 go through `modern-asn64.py` (paperboy-n64 does the same). `compare_func.py` uses the same path by
 default; `--as asn64` runs the real Psy-Q ASN64 2.56, which is close but not the game's exact
 assembler: it splits `s.d $f20` (a callee-saved FP register pair) into two `swc1`, while the ROM
-has one `sdc1`, as GNU as emits (`src/game/matrix`).
+has one `sdc1`, as GNU as emits (`src/game/math/matrix`).
 
 **asn64 expansions added to `modern-asn64.py`**: an indexed load from a symbol (`lw $4,sym($2)`)
 is built in `$at` (`lui $at,%hi(sym); addu $at,$at,$2; lw $4,%lo(sym)($at)`); GNU as would use

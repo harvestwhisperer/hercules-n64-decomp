@@ -1,4 +1,4 @@
-# src/game/resource — resource table, model/ska slots, sectors, texture bank (RESOURCE.c)
+# src/game/core/resource — resource table, model/ska slots, sectors, texture bank (RESOURCE.c)
 
 ## Summary
 
@@ -9,7 +9,7 @@ the level texture bank, and loads level sectors from `#` models.
 
 - Resource table `gResources`: 0x8B6 × `ResourceSlot {void *data; s32 size; s32 tag}`, indexed by
   resource ID. Filled by `Resource_SetLoaded` (called from `Rsc_Read`, the archive reader in
-  `src/game/rsc`, after inflating), so `Resource_Read` (size via `Rsc_GetSize`, `malloc`,
+  `src/game/core/rsc`, after inflating), so `Resource_Read` (size via `Rsc_GetSize`, `malloc`,
   `Rsc_Read`) need not store anything itself. `tag` = `gAllocTag` at load time;
   `Resource_FreeTag(tag)` frees the resources with that tag and then `Heap_FreeTag(tag)`.
 - Allocation tag `gAllocTag` (`.data`): set by `SetAllocTag` (27 callers: level/dialog/front-end
@@ -18,7 +18,7 @@ the level texture bank, and loads level sectors from `#` models.
   right after the model file in the same heap block; `ModelSlot_GetDL` returns it and callers store it
   at object `+0x17C`), and per-slot data copied when a slot is instanced: `gModelSlotVtx`,
   `gModelSlotBoundsMin[3]`, `gModelSlotBoundsMax[3]`, `gModelSlotTriBounds`, `gModelSlotTris`, `gModelSlotTriCount` (set by the converters
-  `Model_Convert`/`Model_ConvertMode2` in `src/game/model`; `gModelSlotTriCount[slot]` sizes the two optional
+  `Model_Convert`/`Model_ConvertMode2` in `src/game/gfx/model`; `gModelSlotTriCount[slot]` sizes the two optional
   buffers `gModelSlotTriBounds` (4 bytes each) and `gModelSlotTris` (8 bytes each) filled by `Geom_BuildModelTris`).
   Loading a resource that is already loaded copies the slot that holds it ("Instancing failed on
   file: %d" if none does). A fresh load mallocs `size + extra` (`extra` = `0x1C00`, or
@@ -32,7 +32,7 @@ the level texture bank, and loads level sectors from `#` models.
 - Texture bank: `TexBank_Set(id)` keeps `rsc_get_data(id)` in `gTexBank` and adds the resource size
   to `gTexBankBytes`; `TexBank_Get(i)` = bank + (word `i+1` rounded down to 4) — the bank starts with a
   table of byte offsets.
-- Sectors (`gSectors`, 24 bytes each, in `src/game/game`'s `.bss`; `gSectorMax` is the last valid
+- Sectors (`gSectors`, 24 bytes each, in `src/game/world/game`'s `.bss`; `gSectorMax` is the last valid
   index, bound `gSectorMax + 1`): `Sector_Load(sector, id, arg)` loads a `#` model, checks version
   `0x103` ("wrong rsp vers. Need:%d Is:%d"), relocates the header offsets, and builds a closed
   polygon of `(x, z)` points: point `i` is the vertex whose color byte 0 (`Vtx.cn[0]`) is `i`
@@ -56,7 +56,7 @@ the level texture bank, and loads level sectors from `#` models.
 | `ModelSlots_Clear` | `memset` 0 of `gModelSlotDL` and `gModelSlotRsc` (0x99C bytes each) | `func_8001AA30` | matching | `ModelSlots_Clear` (tentative) |
 | `Resource_LoadModel` | `ModelSlot_Load(slot, id, 0, 0, 1)`, returns 1 | 12 (actor/level loaders) | matching | (keep) |
 | `Resource_LoadSka` | ska slot = `Resource_Load(id)`, word 3 = arg2; returns 1 | 13 | matching | (keep) |
-| `Resource_GetSka` | `rsc_get_data` of a ska slot | 7 in `src/game/model` (`ModelActor_SetAnim`…`ModelActor_SetAnimAt`) | matching | `Resource_GetSka` (tentative) |
+| `Resource_GetSka` | `rsc_get_data` of a ska slot | 7 in `src/game/gfx/model` (`ModelActor_SetAnim`…`ModelActor_SetAnimAt`) | matching | `Resource_GetSka` (tentative) |
 | `Resource_Read` | size, `malloc`, read+inflate (`Rsc_Read`), returns data and size | `Resource_Load` | matching | `Resource_Read` (tentative) |
 | `Resource_SetLoaded` | stores data/size/`gAllocTag` in the resource table | `Rsc_Read` | matching | `Resource_SetLoaded` (tentative) |
 | `Resource_Free` | frees one resource, clears data and tag | `DisplayDialog`, `StoryPicture_Update`, 3 more | matching | `Resource_Free` (tentative) |
@@ -120,7 +120,7 @@ The `D_800FA8F4`/`D_800FA8F8`, `D_800AC704`, `D_800ADEBC`, `D_800F2F14`/`F18`,
 
 ## Proposed atlas changes
 
-- New types added to `types/unknown.h`: `ResourceSlot` (resource table entry, 0xC), `Sector`
+- New types added to `include/types/`: `ResourceSlot` (resource table entry, 0xC), `Sector`
   (sector, 0x18), `ModelHeader` (RSP model header, 0x28, from `docs/resources.md`; descriptive names
   could be `RscEntry`, `Sector`, `RspModel` once accepted).
 - `tu_0A450.h`: added `extern s32 gSectorMax;` and `extern Sector gSectors[];`.
@@ -132,11 +132,11 @@ The `D_800FA8F4`/`D_800FA8F8`, `D_800AC704`, `D_800ADEBC`, `D_800F2F14`/`F18`,
 
 ## Other headers touched
 
-- `src/game/rsc.h` (new here): `Rsc_Read(s32 id, void *dst)`,
+- `src/game/core/rsc.h` (new here): `Rsc_Read(s32 id, void *dst)`,
   `Rsc_GetSize(s32 id)` (the rest of that TU's prototypes were added with it).
-- `src/game/model.h` (new): `u8 *Model_Convert(s32 slot, ModelHeader *model, u8 *dl)`,
+- `src/game/gfx/model.h` (new): `u8 *Model_Convert(s32 slot, ModelHeader *model, u8 *dl)`,
   `u8 *Model_ConvertMode2(s32 slot, ModelHeader *model)`.
-- `src/game/geometry.h` (new): `void Geom_BuildModelTris(ModelHeader *model, u8 *, u8 *)`.
+- `src/game/world/geometry.h` (new): `void Geom_BuildModelTris(ModelHeader *model, u8 *, u8 *)`.
 
 ## Toolchain / matching notes
 

@@ -1,4 +1,4 @@
-# `src/game/setup` (us 0x272F0-0x27750, 7 functions)
+# `src/game/world/setup` (us 0x272F0-0x27750, 7 functions)
 
 ## Summary
 
@@ -52,13 +52,13 @@ Written as `#if defined(VERSION_PAL) D_pal_800BE008 = 0; #endif`; the NON_MATCHI
 
 - Delete rows `D_800BDE5F`, `D_800BDE17`, `D_800BDE0F`: low bytes of the s32 fog colour words
   (byte loads of `x & 0xFF`), no references left.
-- `memset` (`string.h` + `src/game/string.c`): `c` should be `s32`, not `char`. The ROM's
+- `memset` (`string.h` + `src/game/core/string.c`): `c` should be `s32`, not `char`. The ROM's
   callers pass -1 (`addiu $a1, $zero, -1`), which an unsigned-`char` prototype makes 0xFF;
   `memset` itself still matches with `s32 c` (checked with `compare_func`). With that change
   `func_800269B8` is down to one scheduling difference.
 - `gDialogVars` (dialog `.bss`): a 0x170-byte block; `D_8015075C` (+0x6C), `D_801507A8` (+0xB8),
   `D_801507AC` (+0xBC), `D_801507B0` (+0xC0), `D_801507C8` (+0xD8) lie inside it (their `tu`
-  column is blank; they belong to `src/game/dialog`). `gDialogFaceRsc`: 0x74 bytes.
+  column is blank; they belong to `src/game/ui/dialog`). `gDialogFaceRsc`: 0x74 bytes.
 - `Object` (`types/object.h`): split pads (no layout change): `unk_08` (s32), `unk_14` (s32,
   flags from `RenderState_Pack`), `unk_A4` (s32), `unk_17C` (`void *`, model slot data from
   `ModelSlot_GetDL`).

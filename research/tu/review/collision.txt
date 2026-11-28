@@ -1,4 +1,4 @@
-# src/game/collision  us 2E080-304C0  7 functions
+# src/game/world/collision  us 2E080-304C0  7 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | SwapF32 | 8002D480 | 0x14 | - | Obj_MoveAndLand Obj_CollideWalls | - | - | - | 0 | -
 no | Box_Translate | 8002D494 | 0x58 | - | Obj_MoveAndLand Obj_CollideWalls | - | - | - | 0 | -

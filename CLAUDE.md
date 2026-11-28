@@ -12,7 +12,7 @@ identification; then readable C; then byte-matching C. Roadmap and status: `docs
 | `config/<ver>/splat.<ver>.yaml` | ROM splits per version | yes |
 | `config/<ver>/symbol_addrs.txt` | generated from the atlas | **no** (`atlas.py gen`) |
 | `config/n64_fixed_syms.ld` | hardware regs / libultra fixed addresses | rarely |
-| `src/` | game code: one `.c` (or hand-written `.s`) per TU, shared by all versions, and its `<tu>.h` (prototypes, exported globals) | yes |
+| `src/` | game code: one `.c` (or hand-written `.s`) per TU, shared by all versions, and its `<tu>.h` (prototypes, exported globals); `src/game/<group>/` folders (`core`, `math`, `gfx`, `world`, `ui`, `player`, `actors`) are our grouping: the ROM's `__FILE__` strings (`D:/Dev/Hercules/MEMORY.c`, ...) show a flat original | yes |
 | `lib/<lib>/src/` | library code (libultra, libmus, zlib, gcc) and headers, same rules; `lib/zlib` is the vendored, patched source | yes |
 | `boot/entry.s` | SN startup stub (toolchain boilerplate, hand-written source) | rarely |
 | `include/` | `types/*.h` (all struct/union/enum/typedef bodies), `macros.h`; build headers `include_asm.h` (versioned `INCLUDE_ASM`), `common.h`, `macro.inc` | types: yes; build headers: rarely |

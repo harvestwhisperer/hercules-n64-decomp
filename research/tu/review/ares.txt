@@ -1,4 +1,4 @@
-# src/game/ares  us 4C350-525B0  25 functions
+# src/game/actors/ares  us 4C350-525B0  25 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | func_8004B750 | 8004B750 | 0x88 | - | func_8004B80C | tu_304C0:3 | func_8004F9DC | tu_13540 tu_3E260 | 0 | -
 no | func_8004B7D8 | 8004B7D8 | 0x34 | - | - | tu_304C0:2 | - | tu_3E260 | 0 | -

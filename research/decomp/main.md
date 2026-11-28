@@ -1,4 +1,4 @@
-# `src/game/main` (us 0x19450-0x1B7A0, 26 functions + 3 nops of padding)
+# `src/game/core/main` (us 0x19450-0x1B7A0, 26 functions + 3 nops of padding)
 
 ## Summary
 
@@ -109,19 +109,19 @@ TUs, `Gfx_SetupView` from tu_13540, `Area_Load` from level; the frame functions 
 | `gDeltaTime` | `gDeltaTime` | tentative | frame time in s, clamped 0.01..0.2 |
 | `sRestartRequested` | `gRestartRequested` | tentative | main loop restarts on it |
 | `sIdleStack`/`sMainStack`/`sPreNmiStack` | `sIdleStack`/`sMainStack`/`sPreNmiStack` | tentative | thread stacks |
-| TU `src/game/main` | `src/game/main` | tentative | boot/idle/main threads and main loop; no file-name string |
+| TU `src/game/core/main` | `src/game/core/main` | tentative | boot/idle/main threads and main loop; no file-name string |
 
 ## Proposed atlas changes
 
 - `types/object.h`: pads split into `unk_4`, `unk_8`, `unk_C`, `unk_28` (s32), `unk_64` (s32;
   set from `(s32)unk_FC[1]`) — done here (offsets and SIZE_ASSERT unchanged).
-- `types/unknown.h` (new): `ViewMatrices` (0x2E0 camera matrices), `Unk_80150870` (0x520
+- `include/types/gfx.h` (new): `ViewMatrices` (0x2E0 camera matrices), `Unk_80150870` (0x520
   checkpoint; since merged into the save slot `SaveSlot`), `DialogVars` (0x170 progress block: the labels `D_801506F4`..`D_80150858` are its
   fields — proven by the 0x170 struct copy and by the base-register address CSE the ROM uses for
   them), `Unk_800BCCE4` (camera state, fields 0x0/0x28), `CameraMode` (0x34 camera table entry).
 - `dialog.h` (new): `gDialogVars` is `DialogVars`; `D_80150758`/`D_801507A4` are its fields
   (`unk_68`/`unk_B4`), as are `D_8015077C`, `D_80150780`, `D_8015078C`, `D_80150790`,
-  `D_8015079C`, `D_801507A8`..`D_801507B0` (tu blank in the atlas; should be `src/game/dialog`).
+  `D_8015079C`, `D_801507A8`..`D_801507B0` (tu blank in the atlas; should be `src/game/ui/dialog`).
 - `tu_0A450.h`: `gPlayerHealthByType` is `s32[3]` (D_800BD454/458 are elements); unknown-owner
   `D_800BDDB8` is `f32[3]`, `gReflectEye`, `gReflectAt`, `gReflectUp` are `f32[3]` (evidence:
   unhoisted load/store order and `lw` loads for the float args).

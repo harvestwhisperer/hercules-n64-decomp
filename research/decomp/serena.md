@@ -1,9 +1,9 @@
-# src/game/serena — Serena, the Golden Hind (player type 5, model slot 5)
+# src/game/player/serena — Serena, the Golden Hind (player type 5, model slot 5)
 
 ## Summary
 
 The playable character of player type 5 and her idle (NPC) form. Proposed TU name:
-**`src/game/serena`** (tentative). Evidence:
+**`src/game/player/serena`** (tentative). Evidence:
 
 - **Model**: both creators use model slot 5 (`ModelActor_Create(5, ...)`), loaded by
   `Serena_LoadModel` as resource us 0x4B7 (1207, PAL 0x499). Its node names (`tools/rsc.py`
@@ -84,7 +84,7 @@ Totals: 20 functions, 10 matching, 10 NON_MATCHING (readable C for all).
 
 | old | new | status | evidence |
 |---|---|---|---|
-| TU `src/game/serena` | `src/game/serena` | tentative | model 1207 nodes `Doetail`/`Bow`, textures `sy*`; `DLHIND_*` dialog table; player type 5 |
+| TU `src/game/player/serena` | `src/game/player/serena` | tentative | model 1207 nodes `Doetail`/`Bow`, textures `sy*`; `DLHIND_*` dialog table; player type 5 |
 | `Serena_LoadModel` | `Serena_LoadModel` | tentative | loads model slot 5 + 2 shared animations |
 | `Serena_LoadPlayer` | `Serena_LoadPlayer` | tentative | player animations + HUD + model |
 | `Serena_CreateNpc` | `Serena_CreateNpc` | tentative | type 0x31, dialog trigger |
@@ -123,7 +123,7 @@ is Iolaus.
   "DLHIND_ROOM24", `D_800063D0` "DLHIND_FORGE", `D_800063E0` "DLHIND_OLYMPUS", `D_800063F0`
   "DLHIND_SEAPATH" (owner `tu_72FD0`; `D_800063BC` size 4).
 - `gAimTarget` (`tu_0A450.h`: `extern s32`) is a 0x18-byte record, now `AimTarget` in
-  `types/unknown.h` (`obj`, `dist`, `box`, `unk_0C`, `x0/y0/x1/y1`); this TU reaches it through a
+  `include/types/` (`obj`, `dist`, `box`, `unk_0C`, `x0/y0/x1/y1`); this TU reaches it through a
   cast. Proposed: `extern AimTarget gAimTarget;` (main.c's `gAimTarget = 0` becomes
   `gAimTarget.obj = NULL`); `D_800BDD30` is its `box` field.
 - `gSerenaPath`: `WalkPath` (0x70; `.bss` size). Area 0x3D's path has 11 points, so

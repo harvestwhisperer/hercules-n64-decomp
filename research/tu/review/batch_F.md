@@ -11,24 +11,24 @@ object as it stands.
 
 ---
 
-## src/game/pushblock
+## src/game/world/pushblock
 
 Purpose: one actor update/AI routine (0x530; uses `guRandom`, the player pointer `gPlayer`, the
 current level `gCurrentArea` with a special case for level 0x12, and the three actor slots
 `gOlympusBlock1/8/C`). Called from tu_2E080 (x2). No candidates.
 
 ```
-src/game/pushblock PushBlock_Update candidate pad; single actor-update function
+src/game/world/pushblock PushBlock_Update candidate pad; single actor-update function
 ```
 
-## src/game/quat
+## src/game/math/quat
 
 Purpose: quaternion math. Euler→quaternion, quaternion→4x4 matrix, quaternion multiply, a static
 `arccos`, and slerp. All entry points are called only from tu_2ABE0. No candidates (80062D10 is
 `ro ALIGN us`, the rest `no`).
 
 ```
-src/game/quat eulertoquat candidate pad; quaternion math (eulertoquat/arccos strings)
+src/game/math/quat eulertoquat candidate pad; quaternion math (eulertoquat/arccos strings)
 ```
 
 Names (suggestions):
@@ -40,9 +40,9 @@ Names (suggestions):
   product a*b→c), `quatslerp` (slerp: dot<0 negation, clamped t, calls arccos/sinf). The
   behaviour is clear, but the original names are unknown. Use `quattomatrix`/`quatmul`/`quatslerp`
   only if the coordinator accepts names derived from behaviour in eulertoquat's naming style.
-- TU file name: `src/game/quat` would be reasonable (behaviour only, no `__FILE__`).
+- TU file name: `src/game/math/quat` would be reasonable (behaviour only, no `__FILE__`).
 
-## src/game/dialog
+## src/game/ui/dialog
 
 Purpose: dialog/conversation system. Dialog table `gItemTable` (0x5B entries, stride 0x18,
 filled by Items_LoadNames from a resource). Its .data run 800B5D10–800B68B2 is used only by this TU.
@@ -51,16 +51,16 @@ Strings: `Unknown dialog prefix`, `ChainDialog() idx out of range`,
 token expansion, `Too many choices`. Every non-start function is `no`. No candidates.
 
 ```
-src/game/dialog Items_LoadNames candidate pad; dialog system (ChainDialog/DisplayDialog strings)
+src/game/ui/dialog Items_LoadNames candidate pad; dialog system (ChainDialog/DisplayDialog strings)
 ```
 
 Names (suggestions; each error string names its function):
 - `ChainDialog` → `ChainDialog` (`ChainDialog() idx out of range:%d\n`).
 - `DisplayDialog` → `DisplayDialog` (`Unknown DisplayDialog state:%d\n`; the DisplayDialog state
   machine that calls the big runner Dialog_Update).
-- TU file name: `src/game/dialog` (behaviour + strings; no `__FILE__`).
+- TU file name: `src/game/ui/dialog` (behaviour + strings; no `__FILE__`).
 
-## src/game/trigger
+## src/game/world/trigger
 
 Purpose: level event-trigger list. `Trigger_Add` appends a trigger (type, params, object,
 callback) to the array at `gTriggers` (stride 0x3C, count `gTriggerCount`). It is called from 7 TUs,
@@ -69,10 +69,10 @@ including all three level modules. `Trigger_Update` polls triggers by type (dist
 No candidates.
 
 ```
-src/game/trigger Trigger_Update candidate pad; level trigger list (add/poll/reset)
+src/game/world/trigger Trigger_Update candidate pad; level trigger list (add/poll/reset)
 ```
 
-## src/game/iolaus, src/game/hercules, src/game/serena — three level modules from one template
+## src/game/player/iolaus, src/game/player/hercules, src/game/player/serena — three level modules from one template
 
 These three TUs are per-level "stage" modules with the same function layout. All three have the
 `DLOBJ_%s_%d` and `Camera index: %d referes to invalid path.\n` strings. Each starts with a
@@ -102,12 +102,12 @@ least one of the other two modules. Each module's .data block also starts 16-ali
 its TU (800B68C0, 800B69D0, 800B6B00) and is used only by that TU. Reading: three objects, one per
 level module, no internal cuts.
 
-### src/game/iolaus
+### src/game/player/iolaus
 
 Level module for levels 3/4.
 
 ```
-src/game/iolaus Iolaus_DestroyTrails candidate pad; level module (levels 3/4), same template as tu_6BA50/tu_72FD0
+src/game/player/iolaus Iolaus_DestroyTrails candidate pad; level module (levels 3/4), same template as tu_6BA50/tu_72FD0
 ```
 
 Rejected:
@@ -119,12 +119,12 @@ Rejected:
 - `Iolaus_WalkPath`: it calls main 800680BC, is called by 80069738 and 8006A7E8 on both sides, and
   its counterpart 80071720 is `no`. Not a cut.
 
-### src/game/hercules
+### src/game/player/hercules
 
 Level module for levels 1/2.
 
 ```
-src/game/hercules Hercules_LoadModel candidate pad; level module (levels 1/2), same template as tu_66C50/tu_72FD0
+src/game/player/hercules Hercules_LoadModel candidate pad; level module (levels 1/2), same template as tu_66C50/tu_72FD0
 ```
 
 Rejected:
@@ -132,13 +132,13 @@ Rejected:
   together in all three modules. Not a cut.
 - `Hercules_CreateNpc`: spawn pair. Its 66C50 counterpart 800663F4 is `no`. Not a cut.
 
-### src/game/serena
+### src/game/player/serena
 
 Level module for level 5. It also has `Player_FindAimTarget`, called by tu_2ABE0, with a big float
 table at `D_800B6C0C`.
 
 ```
-src/game/serena Serena_LoadModel candidate pad; level module (level 5), same template as tu_66C50/tu_6BA50
+src/game/player/serena Serena_LoadModel candidate pad; level module (level 5), same template as tu_66C50/tu_6BA50
 ```
 
 Rejected:
@@ -153,7 +153,7 @@ Rejected:
 Name for the template (suggestion only): these could become `src/game/level_<name>` once the
 level ids 1–5 are tied to level names (the pause-menu Level Select table in tu_77150 lists them).
 
-## src/game/pause
+## src/game/ui/pause
 
 Purpose: pause menu. Its .data (unlabelled, starting at 800B7810) holds menu entries with labels
 and handler pointers: `PAUSED`, `Level Select 1/2/3`, `Inventory` → Pause_OpenInventory, `Map` →
@@ -162,7 +162,7 @@ Pause_OpenMap, `Vital Statistics` → Pause_OpenStats, plus three debug level-se
 all point to LevelSelect_Go. Every non-start function is `no`. No candidates.
 
 ```
-src/game/pause Pause_Update candidate pad; pause menu (PAUSED / Level Select / Inventory / Map / Vital Statistics)
+src/game/ui/pause Pause_Update candidate pad; pause menu (PAUSED / Level Select / Inventory / Map / Vital Statistics)
 ```
 
 Odd: in us `D_800B780C` is a single word of tu_72FD0 (read and written by Serena_Footsteps), but the
@@ -173,9 +173,9 @@ applies in the other versions: check with `data_map.py`.
 
 Names (suggestions): `Pause_LevelSelect1`/`Pause_LevelSelect2`/`Pause_LevelSelect3` open Level Select 1/2/3
 (each a 0x34 wrapper around PauseMenu_Draw, stored next to those labels). LevelSelect_Go is the
-level-select item handler. TU file name `src/game/pause` or `src/game/pausemenu` (based on strings).
+level-select item handler. TU file name `src/game/ui/pause` or `src/game/pausemenu` (based on strings).
 
-## src/game/sched
+## src/game/core/sched
 
 Purpose: the game's own RCP/VI scheduler (separate from libultra `sched` at A8070). It is
 derived from the SGI demo `sched.c` design: VI/SP/DP event messages 666/667/668 (0x29A–0x29C) and
@@ -185,7 +185,7 @@ PRE-NMI 669 (0x29D), a client list guarded by `osSetIntMask`, and `osViSetMode(&
 (fields up to +0x678). Its .data `gScRetraceCount` (retrace counter) is this TU's only .data.
 
 ```
-src/game/sched scCreate candidate pad; game scheduler (3 threads, client list, 666-669 msgs)
+src/game/core/sched scCreate candidate pad; game scheduler (3 threads, client list, 666-669 msgs)
 ```
 
 Rejected (all `ro ok`; this TU has no rodata, so .rodata gives no evidence and the judgment rests
@@ -201,9 +201,9 @@ Names (suggestions; behaviour equals SGI `sched.c`, but the code is a modified c
 them `named` with a note rather than `lib`): scAddClient ≈ `osScAddClient` (same body),
 scRemoveClient ≈ `osScRemoveClient` (same body), scGetAudioTaskQ ≈ `osScGetCmdQ`, scCreate ≈
 create-scheduler. Using the SDK names would claim identity with sched.c. Safer: `scAddClient`,
-`scRemoveClient`, `scGetAudioTaskQ`, `scCreate`. TU file: `src/game/sched` (behaviour only).
+`scRemoveClient`, `scGetAudioTaskQ`, `scCreate`. TU file: `src/game/core/sched` (behaviour only).
 
-## src/game/gfxtask
+## src/game/core/gfxtask
 
 Purpose: graphics-task client of the tu_79F10 scheduler. Gfx_InitClient creates queue `gGfxClientQ`,
 registers it with scAddClient and caches the task queue via scGetGfxTaskQ. Gfx_SendTask fills an
@@ -213,10 +213,10 @@ flips the framebuffer index. Gfx_WaitFrame waits for the done messages. Its .dat
 `gGfxUcodes..D_800B814C` starts 16-aligned. No candidates.
 
 ```
-src/game/gfxtask Gfx_InitTaskMsgs candidate pad; gfx task submit (scheduler client)
+src/game/core/gfxtask Gfx_InitTaskMsgs candidate pad; gfx task submit (scheduler client)
 ```
 
-## src/game/effects
+## src/game/gfx/effects
 
 Purpose: special effects. Effect-object spawners that set an update callback at `+0x170`, with
 the callbacks next to their spawners. The `pgen`/`ptmgr` particle generator dispatches 9 generator
@@ -225,7 +225,7 @@ types through ParticleGen_Create → ParticleGen_Update (strings `Unknown pgen t
 Ambient_Create (`Invalid amb type:%d\n`). Small level hooks are at the end.
 
 ```
-src/game/effects LightningSpell_Create candidate pad; effects: spawners + pgen/ptmgr particles + ambient
+src/game/gfx/effects LightningSpell_Create candidate pad; effects: spawners + pgen/ptmgr particles + ambient
 ```
 
 Rejected:
@@ -243,7 +243,7 @@ and Ambient_Create (ambient part), and CyclopsShockwave_Create is the only calle
 part boundaries 8007E248, 80081BA8 and 800820A4 are all `no` in .text anyway. Its .data
 800B8160–800B8194 starts 16-aligned.
 
-## src/game/witch and src/game/harpy — two actor modules from one template
+## src/game/actors/witch and src/game/actors/harpy — two actor modules from one template
 
 Each is one actor type. A spawn function calls `ModelActor_Create(0x21|0x22, x, y, z)`, sets the
 type (0x10/0x11), stores the instance in `gWitch`/`gHarpy`, and installs an AI callback
@@ -254,10 +254,10 @@ existing tu_84A90 start at 80083E90, which has no padding in any version (eviden
 only). Neither TU has `ro ok` candidates.
 
 ```
-src/game/witch Witch_Create candidate rodata; actor module (type 0x10, spawn id 0x21)
+src/game/actors/witch Witch_Create candidate rodata; actor module (type 0x10, spawn id 0x21)
 ```
 ```
-src/game/harpy Harpy_Create candidate pad; actor module (type 0x11, spawn id 0x22)
+src/game/actors/harpy Harpy_Create candidate pad; actor module (type 0x11, spawn id 0x22)
 ```
 
 **Library check for tu_85C10** (last game TU before rspboot at 86CD0): **no library code.** All 8

@@ -1,4 +1,4 @@
-# src/game/motion  us 26510-26930  10 functions
+# src/game/world/motion  us 26510-26930  10 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | AngleApproach | 80025910 | 0x78 | - | - | ares:3 braxis:1 camera:2 minotaur:4 npc:5 tu_304C0:3 tu_4A0E0:3 tu_525B0:3 tu_54760:3 tu_56610:1 tu_66C50:3 tu_6BA50:3 tu_72FD0:2 | WrapAngleS16 | - | 0 | -
 ? ro ok | WrapAngleS16 | 80025988 | 0x24 | - | AngleApproach | ares:3 camera:5 level:1 npc:1 tu_0A450:1 tu_304C0:6 tu_4A0E0:1 tu_525B0:1 tu_56610:1 tu_66C50:3 tu_6BA50:3 tu_72FD0:3 | - | - | 0 | -

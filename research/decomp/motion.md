@@ -1,4 +1,4 @@
-# src/game/motion — object motion and angle helpers
+# src/game/world/motion — object motion and angle helpers
 
 ## Summary
 
@@ -66,4 +66,4 @@ integer power, world-to-screen projection, and a direction/distance helper.
 ## Identification pass
 
 - `Obj_ApplyVelocityDt` = `Obj_ApplyVelocity` with `gDeltaTime` instead of frame ticks / 100
-  (`Obj_ApplyVelocityDt` proposed). TU name proposed: `src/game/motion` (tentative).
+  (`Obj_ApplyVelocityDt` proposed). TU name proposed: `src/game/world/motion` (tentative).

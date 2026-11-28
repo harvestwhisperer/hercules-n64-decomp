@@ -1,4 +1,4 @@
-# src/game/npc  us 593F0-5CF90  35 functions
+# src/game/actors/npc  us 593F0-5CF90  35 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | Npc_PushOut | 800587F0 | 0x190 | - | - | tu_66C50:1 tu_6BA50:1 tu_72FD0:1 | - | tu_304C0 | 1 | -
 open ro ALIGN us | Salmoneus_Create | 80058980 | 0x158 | - | - | mojo:1 | Salmoneus_Update | tu_17620 tu_3E260 tu_66480 | 3 | DLSALMO_SHOPPING

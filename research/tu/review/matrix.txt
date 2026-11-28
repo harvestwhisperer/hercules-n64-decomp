@@ -1,4 +1,4 @@
-# src/game/matrix  us 17D20-18AA0  6 functions
+# src/game/math/matrix  us 17D20-18AA0  6 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | func_80017120 | 80017120 | 0x8 | - | RotMat_Load RotMat_LoadObj RotMat_LoadObjF | - | - | - | 0 | -
 no | RotMat_LoadIdentity | 80017128 | 0x154 | - | - | tu_13540:3 | - | tu_19450 | 2 | -

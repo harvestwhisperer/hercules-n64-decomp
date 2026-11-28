@@ -1,4 +1,4 @@
-# src/game/thief — decompilation notes
+# src/game/actors/thief — decompilation notes
 
 ## Summary
 
@@ -79,7 +79,7 @@ cooldown; `unk_D8` footstep flags; `unk_34` index into the counters `gSfxVolume`
 
 | old | new | status | evidence |
 |---|---|---|---|
-| TU `src/game/thief` | `src/game/thief` | tentative | `"5 Dinars stolen!"`; takes 5 from the dinar count `gItems[1][0]` |
+| TU `src/game/actors/thief` | `src/game/actors/thief` | tentative | `"5 Dinars stolen!"`; takes 5 from the dinar count `gItems[1][0]` |
 | `Thief_Create` | `Thief_Create` | tentative | `actor_spawn` id 8 create call, model slot 0x13 |
 | `Thief_Defeated` | `Thief_Defeated` | tentative | health <= 0 state, kill count, fade and destroy |
 | `Thief_Wander` | `Thief_Wander` | tentative | as `Minotaur_Wander` |

@@ -1,4 +1,4 @@
-# src/game/cont  us 1DEA0-1F3B0  39 functions
+# src/game/core/cont  us 1DEA0-1F3B0  39 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | SiLock_Init | 8001D2A0 | 0x58 | - | SiLock_Take | - | - | createmesgqueue sendmesg | 0 | -
 no | SiLock_Take | 8001D2F8 | 0x40 | - | Rumble_MotorThread Cont_Read Pak_Lock Pak_GetFreeBytes | - | SiLock_Init | recvmesg | 0 | -

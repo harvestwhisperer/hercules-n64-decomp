@@ -1,4 +1,4 @@
-# src/game/actor — shared actor helpers
+# src/game/world/actor — shared actor helpers
 
 69 functions (plus 12 `.rodata` stubs that are now compiler output), all in C: 57 match, 12 are
 `NON_MATCHING` (3 of those match once `Obj_DistanceXZ`/`Obj_DistanceTo` take `f32`, see below).
@@ -250,7 +250,7 @@ TU id: none proposed (see "TU boundary").
 ## Proposed atlas changes
 
 - **`Obj_DistanceXZ` → `s32 (Object *obj, f32 x, f32 z)`, `Obj_DistanceTo` → `s32 (Object *obj, f32 x,
-  f32 y, f32 z)`** together with `Trigger.unk_14/unk_18/unk_1C` → `f32` (`types/unknown.h`;
+  f32 y, f32 z)`** together with `Trigger.unk_14/unk_18/unk_1C` → `f32` (`include/types/dialog.h`;
   `Trigger_Update` passes them unconverted, `mtc1 $a1`). Then remove the `#ifdef NON_MATCHING` around
   `Obj_DistanceXZ`, `Obj_DistanceTo` and `Obj_MoveTowards` (all three match with it, checked); npc
   `Cat_Update` (NON_MATCHING) passes ints and should pass floats.
@@ -355,4 +355,4 @@ Nothing to add: the TU is identical in all four versions.
   (always 0: hit arcs always halved). The rest of this object's `.bss` (`gZLatch`..`D_80146104`)
   are commons of the player code (button and stick state, readable object `D_801460CC`, ...);
   `D_8014606C` = A pressed this frame (`gContPressed & 0x8000`), read by Trigger_Update.
-- TU name proposed: `src/game/actor` (tentative; behaviour, no file-name string).
+- TU name proposed: `src/game/world/actor` (tentative; behaviour, no file-name string).

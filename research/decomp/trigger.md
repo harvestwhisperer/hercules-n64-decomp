@@ -1,4 +1,4 @@
-# src/game/trigger — decompilation notes
+# src/game/world/trigger — decompilation notes
 
 ## Summary
 
@@ -43,13 +43,13 @@ Event triggers for level scripts, plus the clear of a block of level-state globa
 
 ## Proposed atlas changes
 
-- New type `Trigger` (0x3C) in `types/unknown.h`; `gTriggers` is `Trigger[25]`,
+- New type `Trigger` (0x3C) in `include/types/dialog.h`; `gTriggers` is `Trigger[25]`,
   size 0x5DC. The labels `D_8015187C`..`D_801518B0` are fields of element 0 (other TUs index them
   with `idx * 0x3C`); they can go once those TUs use the struct.
 - `.rodata`: `D_80004FB0` is only `""` (then 15 bytes of object padding). The string at
   0x80004FC0, `"DLIOLAS_THRACE"`, is referenced only from `tu_66C50`'s `.data`
   (`0x800B68DC`), so `tu_66C50`'s `.rodata` piece should start at ROM 0x5BC0 (us; config line
-  `[0x5BD0, .rodata, src/game/iolaus]` → `0x5BC0`), with a `D_80004FC0` label; then `D_80004FB0`
+  `[0x5BD0, .rodata, src/game/player/iolaus]` → `0x5BC0`), with a `D_80004FC0` label; then `D_80004FB0`
   gets size 0x1 / type `char[]`. Not changed here (config). Check other versions likewise.
 - Header `tu_66480.h` exports the level-state words used by other TUs (all `s32` for now;
   `gOlympusBlock1/EF8/EFC` are `Object *`: compared with an object in `PushBlock_Update`).
@@ -77,5 +77,5 @@ Event triggers for level scripts, plus the clear of a block of level-state globa
   `D_80151E9C`) has no level in us (`gLevelTable[4]` mojo id -1).
 - Trigger indices: the dialog name passed to `Trigger_Add` (`Farm_InitScripts`: DLCHER_*; mnemlair
   DLHIND_MNEMLAIR_READ). `Trigger.unk_C`: scripts set it to fire a kind-1 trigger; kinds 6/7 set it.
-- TU name proposal: `src/game/trigger` (tentative: `Trigger_Add`, `Trigger_Update`, `gTriggers`).
+- TU name proposal: `src/game/world/trigger` (tentative: `Trigger_Add`, `Trigger_Update`, `gTriggers`).
   `Story_ClearObjects` → `Story_ClearObjects` (tentative).

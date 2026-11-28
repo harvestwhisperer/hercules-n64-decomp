@@ -1,4 +1,4 @@
-# src/game/braxis  us 47630-47E30  4 functions
+# src/game/actors/braxis  us 47630-47E30  4 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | Braxis_Create | 80046A30 | 0x180 | - | - | mojo:1 | Braxis_Update | tu_17620 tu_3E260 tu_7A8B0 | 3 | -
 open ro ALIGN us | Braxis_Defeated | 80046BB0 | 0x180 | - | Braxis_Hurt Braxis_Update | - | - | audio camera dialog tu_0A450 tu_26510 tu_3E260 | 4 | DLSTR04_BRAXIS_DEFEATED

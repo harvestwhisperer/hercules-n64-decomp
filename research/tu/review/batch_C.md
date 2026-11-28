@@ -11,7 +11,7 @@ The PAL-only functions belong to `tu_27F10`'s single object, which has no cuts.
 
 ---
 
-## src/game/string (us 1F3B0-1FCA0)
+## src/game/core/string (us 1F3B0-1FCA0)
 
 **Purpose.** The game's own string/ctype library, with non-standard return values (memcpy/memset return the
 end pointer). The functions are: strcmp, strlen, memcpy, strchr, memmove, memset, strcpy, strncpy, strcat, stricmp, strnicmp, strncmp,
@@ -19,7 +19,7 @@ itoa (digit table `sDigitChars` = "0123456789ABCDEF..."), ftoa (uses ipow `ipow`
 isdigit, toupper, tolower, strlwr, strupr, atoi and atof (.rodata 1.0, -1.0, 48.0).
 
 ```
-src/game/string strcmp candidate pad; private string/ctype library; no cut
+src/game/core/string strcmp candidate pad; private string/ctype library; no cut
 ```
 
 **Cuts.** None.
@@ -29,7 +29,7 @@ src/game/string strcmp candidate pad; private string/ctype library; no cut
 - `ftoa` (ftoa): reject. It shares the digit table `sDigitChars` with itoa `itoa` just before it,
   and it continues the same number-to-string pair. The .data has one owner run (`sDigitChars` only).
 
-## src/game/draw2d (us 1FCA0-23C40)
+## src/game/gfx/draw2d (us 1FCA0-23C40)
 
 **Purpose.** 2D text and sprite drawing:
 - font select (`Text_SetFont`, "Bad fontid:%d\n"), with fonts 0/1 described in `.data` `gFont0`/`gFontDigits` (bitmaps `gFont0Glyphs`, `gFontDigitsGlyphs`)
@@ -39,7 +39,7 @@ src/game/string strcmp candidate pad; private string/ctype library; no cut
 - `Draw3DSpriteTex32x32x32Max` "Draw3DSpriteTex32x32x32Max() no more vtxs"
 
 ```
-src/game/draw2d Text_SetFont candidate pad; font/text + 2D sprite drawing; no cut
+src/game/gfx/draw2d Text_SetFont candidate pad; font/text + 2D sprite drawing; no cut
 ```
 
 **Cuts.** None. The text and sprite parts look like different topics, but no legal boundary separates them.
@@ -52,24 +52,24 @@ src/game/draw2d Text_SetFont candidate pad; font/text + 2D sprite drawing; no cu
   `DrawScrollingPanorama` uses (after the cut). There is no 16-aligned point between them.
 - Note: `.rodata` `D_80001520` is 16-aligned only because the string "Bad fontid:%d\n" happens to end there.
 
-## src/game/texstate (us 23C40-24080)
+## src/game/gfx/texstate (us 23C40-24080)
 
 **Purpose.** RDP render-mode switcher. `TexState_Set(mode, ...)` caches the current mode in `.data` `D_800B4408` and
 emits othermode/combine commands for mode ids 0x59/0x5B/0x69/0x6B. `TexState_Reset` resets the othermode state and
 calls it. No candidates.
 ```
-src/game/texstate TexState_Reset candidate pad; render-mode setter
+src/game/gfx/texstate TexState_Reset candidate pad; render-mode setter
 ```
 
-## src/game/sprintf (us 24080-24270)
+## src/game/core/sprintf (us 24080-24270)
 
 **Purpose.** A single minimal `sprintf`. It scans for '%', switches on (c - '2') over 0x47 cases (`jtbl_80001570`),
 and uses strlen/memcpy/memmove/itoa from `tu_1F3B0`. No candidates.
 ```
-src/game/sprintf sprintf candidate pad; sprintf
+src/game/core/sprintf sprintf candidate pad; sprintf
 ```
 
-## src/game/audio (us 24270-25AE0)
+## src/game/core/audio (us 24270-25AE0)
 
 **Purpose.** Audio driver over libmus. It contains:
 - the audio thread: create `80023670`, main loop `80023774` (calls 15 libmus functions in `tu_8DA90`)
@@ -83,7 +83,7 @@ src/game/sprintf sprintf candidate pad; sprintf
 - per-sound parameter tables `gSfxVolumes0`/`gSfxVolumes1`/`gSfxVolumes2`, accessed through get/set `80024DF4`/`80024E68`
 
 ```
-src/game/audio Audio_Init candidate pad; audio thread/driver over libmus; no cut
+src/game/core/audio Audio_Init candidate pad; audio thread/driver over libmus; no cut
 ```
 
 **Cuts.** None.
@@ -99,15 +99,15 @@ src/game/audio Audio_Init candidate pad; audio thread/driver over libmus; no cut
   - `80024DA8` shares `.bss` `gSongHandle..88`, referenced only in this TU, with `80023774`.
   - Same subsystem: every function is a wrapper around the `800236F4` command queue.
 
-## src/game/spritetex (us 25AE0-26130)
+## src/game/gfx/spritetex (us 25AE0-26130)
 
 **Purpose.** One function, `LoadSpriteTex32(mode, ...)`. It emits texture-load/tile setup display lists for a few
 formats and calls the render-mode setter `TexState_Set`. It is called only from `tu_13540`. No candidates.
 ```
-src/game/spritetex LoadSpriteTex32 candidate pad; texture-load DL helper
+src/game/gfx/spritetex LoadSpriteTex32 candidate pad; texture-load DL helper
 ```
 
-## src/game/rumble (us 26130-26510)
+## src/game/core/rumble (us 26130-26510)
 
 **Purpose.** A second worker thread (priority 5) driven by a periodic `osSetTimer`. The parts are:
 - start: `80025530`
@@ -115,13 +115,13 @@ src/game/spritetex LoadSpriteTex32 candidate pad; texture-load DL helper
 - thread main: `80025690`, which runs a `jtbl_80001800` switch and dispatches to the `tu_1DB90` resource/pak messengers `Rumble_MotorOn`/`Rumble_MotorOff`
 
 ```
-src/game/rumble Rumble_Init candidate pad; timer/worker thread; no cut
+src/game/core/rumble Rumble_Init candidate pad; timer/worker thread; no cut
 ```
 
 **Cuts.** None (high). `Rumble_ThreadMain` is referenced only by `80025530`, which takes its address as the thread entry, so it is a static entry
 function. Both candidates would separate it from its creator. All three functions share `.bss` `sRumbleCmdRing`…`gRumbleQueue`.
 
-## src/game/motion (us 26510-27150)
+## src/game/world/motion (us 26510-27150)
 
 **Purpose.** Two different math files.
 1. Actor/motion helpers that use binary (u16) angles:
@@ -140,8 +140,8 @@ function. Both candidates would separate it from its creator. All three function
    - triangle normal (`800264BC`)
 
 ```
-src/game/motion AngleApproach candidate pad; actor motion/angle helpers
-src/game/vecmath Mtx3_RotateX candidate rodata (0x80001834-0x8000183F zero pad before D_80001840); 3x3 matrix/vec3 math
+src/game/world/motion AngleApproach candidate pad; actor motion/angle helpers
+src/game/math/vecmath Mtx3_RotateX candidate rodata (0x80001834-0x8000183F zero pad before D_80001840); 3x3 matrix/vec3 math
 ```
 
 **Cut at `Mtx3_RotateX`: high confidence.** Exactly one of `80025C50`/`80025D30` must start an object, and it is `80025D30`.
@@ -159,15 +159,15 @@ src/game/vecmath Mtx3_RotateX candidate rodata (0x80001834-0x8000183F zero pad b
 Rejected `ro ok`: `func_80025C50` (see above). Also `Mtx3_FlushTiny` (low): it would split the rotation builders from the
 matrix multiply they call (`80026064`) inside one coherent matrix API, and it has no evidence of its own. Its only caller is `80026064`.
 
-## src/game/lights (us 27150-272F0)
+## src/game/gfx/lights (us 27150-272F0)
 
 **Purpose.** One function, `Lights_Set`. It reads the u8 RGB triple tables `gLight1`…`D_800A95D2` (.data, inside the
 `gDeltaTicks` frame-globals area) into `.bss` `gAmbientColor`; this is likely colour/light presets. Called from `tu_13540` and `tu_2E080`. No candidates.
 ```
-src/game/lights Lights_Set candidate pad; colour-table copy
+src/game/gfx/lights Lights_Set candidate pad; colour-table copy
 ```
 
-## src/game/setup (us 272F0-27750)
+## src/game/world/setup (us 272F0-27750)
 
 **Purpose.** Game-state glue:
 - per-frame hooks (`800266F0` → `80026718`, which calls `tu_27F10`'s `80028C48`)
@@ -176,13 +176,13 @@ src/game/lights Lights_Set candidate pad; colour-table copy
 - resets ~40 globals (`800269B8`) and resets the camera/level struct `gDialogVars` (`80026940`)
 
 ```
-src/game/setup func_800266F0 candidate pad; game-state glue (fog, global reset); no cut
+src/game/world/setup func_800266F0 candidate pad; game-state glue (fog, global reset); no cut
 ```
 
 Rejected `func_80026940` (low-medium). It is the partial-reset helper called by its successor `800269B8`, which does the full reset. Both are
 "reset globals" code, and there is no .data, string or caller evidence that separates it from the earlier functions.
 
-## src/game/fade (us 27750-27F10)
+## src/game/gfx/fade (us 27750-27F10)
 
 **Purpose.** A screen fade/transition state machine. The parts are:
 - the state is `.data` `gFadeState` (0…8)
@@ -194,8 +194,8 @@ Rejected `func_80026940` (low-medium). It is the partial-reset helper called by 
 The TU also contains `zlib_YieldHook`, a zlib inflate yield hook.
 
 ```
-src/game/fade Fade_Start candidate pad; screen fade state machine
-src/game/zlib_hook zlib_YieldHook candidate zlib yield hook: called only from infblock/infcodes/inflate/inftrees; osYieldThread
+src/game/gfx/fade Fade_Start candidate pad; screen fade state machine
+src/game/core/zlib_hook zlib_YieldHook candidate zlib yield hook: called only from infblock/infcodes/inflate/inftrees; osYieldThread
 ```
 
 **Cut at `zlib_YieldHook`: medium confidence.**
@@ -212,14 +212,14 @@ Rejected `Fade_DrawBlack` (medium). It is drawn only by `80026EFC`, and `80026EF
 `80026B50`/`80026DB8` set. .data does not decide this one: `gFadeState` is a widely shared global, so the fade-start half could
 reference it externally.
 
-## src/game/save (us 27F10-2ABE0; PAL 27FD0-2AD60)
+## src/game/ui/save (us 27F10-2ABE0; PAL 27FD0-2AD60)
 
 **Purpose.** A save/Controller-Pak boot flow and menu. It is a state machine whose handler table is `.data` `sSaveMenuStates` (16 function pointers,
 dispatched by `SaveMenu_Create`, which `tu_272F0` calls every frame). It uses the text API of `tu_1FCA0` heavily and the pak functions of `tu_1DB90`.
 Its strings are "********", "hercdatafile44", and "HERCULES" (note name).
 
 ```
-src/game/save SaveMenu_Step candidate pad; save/Controller-Pak state machine (+ PAL region lockout); no cut
+src/game/ui/save SaveMenu_Step candidate pad; save/Controller-Pak state machine (+ PAL region lockout); no cut
 ```
 
 **Cuts.** None (high). Static helpers with no caller outside this TU span the whole range:
@@ -239,7 +239,7 @@ The table `sSaveMenuStates` also points into both halves. So `80027340`, `800277
 - **.data.** PAL prepends `RegionCheck_State` as entry 0 of this TU's own state table `sSaveMenuStates`. The check runs as the first
   state: if `osTvType != 0` it shows the lockout text, otherwise it advances via the TU-local helper `SaveMenu_Step`.
 
-## src/game/camera (us 2ABE0-2E080)
+## src/game/gfx/camera (us 2ABE0-2E080)
 
 **Purpose.** The camera system. It has:
 - camera mode handlers, kept in `.data` tables `gCameraModes`/`D_800B4C70`/`D_800B4CD4`/`D_800B4E28`/`D_800B4F0C`
@@ -250,7 +250,7 @@ The table `sSaveMenuStates` also points into both halves. So `80027340`, `800277
 - shared FOV/scale global `gCameraFov`
 
 ```
-src/game/camera func_80029FE0 candidate pad; camera system; no cut
+src/game/gfx/camera func_80029FE0 candidate pad; camera system; no cut
 ```
 
 **Cuts.** None.

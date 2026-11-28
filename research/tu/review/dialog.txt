@@ -1,4 +1,4 @@
-# src/game/dialog  us 63E70-66480  15 functions
+# src/game/ui/dialog  us 63E70-66480  15 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | Items_LoadNames | 80063270 | 0x7C | - | - | level:1 | - | resource save | 0 | -
 no | Dialog_CreateObject | 800632EC | 0x60 | - | - | tu_0A450:1 | DisplayDialog | tu_18AA0 tu_272F0 | 0 | -

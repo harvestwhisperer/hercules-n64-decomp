@@ -1,4 +1,4 @@
-# src/game/mojo — decompilation notes
+# src/game/world/mojo — decompilation notes
 
 ## Summary
 
@@ -30,7 +30,7 @@ Owned data (kept as generated pieces):
 
 Note: research/decomp/camera.md lists "mojo" callers of `ModifyCamera`, `Camera_SetSectorPreset`,
 `Camera_ResetDefault` and `func_8002CD58` (`Serena_Actions`); none of them is in this TU (no `jal` to
-any of them in `src/game/mojo`). `Serena_Actions` is in `tu_72FD0`.
+any of them in `src/game/world/mojo`). `Serena_Actions` is in `tu_72FD0`.
 
 ## MOJO level format (as parsed by Mojo_LoadLevel)
 
@@ -215,7 +215,7 @@ Only immediates differ (research/version_map: `imm` for `Mojo_LoadLevel` and `ac
 Written once with `RES(us, pal)`: p1999/p2000 = us − 2 for IDs ≥ 2006, PAL its own IDs.
 Line for docs/version_diffs.md (PAL section):
 - `Mojo_LoadLevel` (11 IDs) and `actor_type_load` (all 226 model/ska IDs) use PAL archive IDs:
-  +1/+2 up to 0x228, −0x1E/−0x1F/−0x20 from 0x31C on; `RES(us, pal)` in `src/game/mojo.c`.
+  +1/+2 up to 0x228, −0x1E/−0x1F/−0x20 from 0x31C on; `RES(us, pal)` in `src/game/world/mojo.c`.
 
 ## Toolchain / matching notes
 
