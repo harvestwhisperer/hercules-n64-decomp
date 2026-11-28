@@ -170,10 +170,10 @@ void ModelActor_Draw(Object *obj) {
         case 17:
         case 18:
             gActorSheathMtx = gActorWeaponMtx = -1;
-            DISTANCE_FADE(obj->vars.raw.unk_64);
+            DISTANCE_FADE(obj->vars.actor.fadeDist);
             SOLID_WITH_SHADOW();
         case 19:
-            if (fade && obj->dist > obj->vars.raw.unk_64 + FADE_LENGTH) {
+            if (fade && obj->dist > obj->vars.actor.fadeDist + FADE_LENGTH) {
                 goto cull;
             }
             if (obj->anim == 0x113) {
@@ -183,12 +183,12 @@ void ModelActor_Draw(Object *obj) {
                 }
                 goto draw;
             }
-            if (fade && obj->dist > obj->vars.raw.unk_64) {
+            if (fade && obj->dist > obj->vars.actor.fadeDist) {
                 if (obj->priority == 2) {
                     obj->priority = 3;
                     return;
                 }
-                obj->alpha = 255 - (s32)((f32)(obj->dist - obj->vars.raw.unk_64) / FADE_LENGTH * 255.0f);
+                obj->alpha = 255 - (s32)((f32)(obj->dist - obj->vars.actor.fadeDist) / FADE_LENGTH * 255.0f);
                 goto draw;
             }
             SOLID_WITH_SHADOW();
@@ -425,13 +425,13 @@ draw:
         gDPSetCombineLERP(gDisplayListHead++, TEXEL0, 0, SHADE, 0, TEXEL0, 0, PRIMITIVE, 0, TEXEL0, 0, SHADE, 0,
                           TEXEL0, 0, PRIMITIVE, 0);
     } else if (obj->unk_28 != 0) {
-        /* hit flash: blend towards the primitive color by unk_28, fading by unk_30 per frame */
-        if (obj->vars.raw.unk_30 == -1) {
+        /* hit flash: blend towards the primitive color by unk_28, fading by flashStep per frame */
+        if (obj->vars.actor.flashStep == -1) {
             r = 0;
             g = 0xAA;
             b = 0xAA;
         } else {
-            obj->unk_28 -= obj->vars.raw.unk_30;
+            obj->unk_28 -= obj->vars.actor.flashStep;
             if (obj->unk_28 <= 0) {
                 obj->unk_28 = 0;
             }
@@ -782,7 +782,7 @@ INCLUDE_ASM("src/game/gfx/model", ModelActor_AnimSetRange);
 #endif
 
 /* Starts animation `anim` (ska slot) at `speed` unless it is already playing; the actor's own
- * animation (`unk_88 + 0xC0`) plays at double speed, and model 9 blends over 8 frames. */
+ * animation (`animBase + 0xC0`) plays at double speed, and model 9 blends over 8 frames. */
 void ModelActor_SetAnim(Object *obj, s32 anim, s32 speed) {
     SkaAnim *state;
     void *ska;
@@ -793,7 +793,7 @@ void ModelActor_SetAnim(Object *obj, s32 anim, s32 speed) {
     if (state == NULL) {
         return;
     }
-    if (anim == obj->vars.raw.unk_88 + 0xC0) {
+    if (anim == obj->vars.actor.animBase + 0xC0) {
         obj->animSpeed = speed * 2;
     } else {
         obj->animSpeed = speed;
@@ -869,7 +869,7 @@ void ModelActor_SwitchAnim(Object *obj, s32 anim, s32 speed) {
     if (state == NULL) {
         return;
     }
-    if (anim == obj->vars.raw.unk_88 + 0xC0) {
+    if (anim == obj->vars.actor.animBase + 0xC0) {
         obj->animSpeed = speed * 2;
     } else {
         obj->animSpeed = speed;

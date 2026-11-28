@@ -59,7 +59,23 @@ typedef union ObjectVars {
     PropVars prop;
     /* effects (types/vars_effect.h) */
     SpriteVars sprite;
+    FireVars fire;
+    Sprite3DVars sprite3D;
     AnimTexVars animTex;
+    SpellVars spell;
+    BeamVars beam;
+    SpellGlowVars spellGlow;
+    FireSpellRingVars fireSpellRing;
+    ShockwaveVars shockwave;
+    FireSpellVars fireSpell;
+    IceBlockVars iceBlock;
+    WeatherVars weather;
+    TexTurnVars texTurn;
+    DiscVars disc;
+    TrailVars trail;
+    ParticleGenVars pgen;
+    AmbientVars ambient;
+    SoundEmitterVars soundEmitter;
     /* players (types/vars_player.h) */
     PlayerVars player;
     /* enemies (types/vars_enemy.h) */

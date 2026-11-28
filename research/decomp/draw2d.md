@@ -168,3 +168,8 @@ Findings worth a look elsewhere:
 - Statics named in the rename map: dissolve state `sDissolveStep/Image/Tlut/Dir/Speed`
   (`sDissolveStep..50`) and tile offsets `sDissolveOfsS/T` (`sDissolveOfsS/EA`); scrolls `sTileScrollS/T`
   (`sTileScrollS/58`, `DrawScrollingTile`), `sPanoramaScrollS/T` (`sPanoramaScrollS/F0`).
+
+## Object views
+
+`Draw3DSpriteTex32x32x32Max` reads its sprite through `vars.sprite` (`types/vars_effect.h`); the
+word `frame` (0x3C) doubles as the distance divisor when scale x is -99 (no object found using it).

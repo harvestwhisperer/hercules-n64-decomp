@@ -187,3 +187,10 @@ Evidence:
   `sAudioCmdNext`, `sAudioCmdMesgBuf`, `sAudioSchedClient`, `sAudioRetraceQueue`,
   `sAudioTaskDoneQueue` and their buffers; `Audio_PlayAreaSong` (`Audio_PlayAreaSong`, callers pass the
   area). Types: `ThreadCmd` → `ThreadCmd` (shared with rumble), `SongEntry` → `SongEntry`.
+
+## Object views
+
+Sound emitters (`SoundEmitter_Create`, type 0x5B) are `vars.soundEmitter`
+(`types/vars_effect.h`), used by `SoundEmitter_Update`, `SoundEmitter_Remove` and the audio
+thread's command 17. `randomRepeat` (0x5C) is only tested together with `randomRange` (0x60):
+with 0x5C set and 0x60 zero, `guRandom() % randomRange` divides by zero.
