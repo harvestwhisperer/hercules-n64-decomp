@@ -1,10 +1,11 @@
 # SN libsn debug-monitor exception layer (hand-written): hooks the CPU exception vectors, saves
 # and restores the full CPU context around host_monitor_service, and answers the monitor's
-# service calls (`break 1` to `break 1, 8`: break codes 0x400-0x408). host_context (host_io
-# .bss) holds the context: GPR n at n*8, the k0 saved in ErrorEPC at 0xD0, lo/hi at 0x100/0x108,
-# the resume PC at 0x110, COP0 register n at 0x118 + n*8, FPRs from 0x218, FCR0/FCR31 at
-# 0x318/0x31C, the stop reason at 0x320, the saved $at/$v0 at 0x328/0x330, the exception-code
-# mask at 0x338 and the in-monitor flag at 0x33C.
+# service calls (`break 1` to `break 1, 8`: break codes 0x400-0x408). The context is host_context
+# (host_io .bss, a HostContext from include/types/libsn.h): GPR n at n*8, the k0 saved in ErrorEPC
+# at 0xD0, lo/hi at 0x100/0x108, the resume PC at 0x110, COP0 register n at 0x118 + n*8, FPRs
+# from 0x218, FCR0/FCR31 at 0x318/0x31C, the stop reason (`running`) at 0x320, `armed` at 0x322,
+# the saved $at/$v0 at 0x328/0x330, the exception-code mask at 0x338 and the in-monitor flag at
+# 0x33C.
 
 .include "macro.inc"
 

@@ -1,7 +1,7 @@
 tu,category,us,p1999,p2000,pal,status,notes
 boot/entry,boot,1000-1040,1000-1040,1000-1040,1000-1040,split,SN startup stub
 lib/libsn/src/host_io,lib,8C90-9BD0,8C90-9BD0,8CA0-9BE0,8D10-9C50,lib,SN libsn host I/O (C)
-lib/libsn/src/tu_09BD0,lib,9BD0-A450,9BD0-A450,9BE0-A460,9C50-A4D0,lib,SN libsn hand-written asm
+lib/libsn/src/host_exc,lib,9BD0-A450,9BD0-A450,9BE0-A460,9C50-A4D0,lib,SN libsn hand-written asm
 src/game/world/game,game,A450-11C70,A450-11C70,A460-11C80,A4D0-11D10,candidate,"pad; area entry, player switching, HUD, warps, chests, traps, Mnemosyne objects, game over"
 src/game/core/memory,game,11C70-11E80,11C70-11E80,11C80-11E90,11D10-11F20,candidate,pad MEMORY.c __FILE__ string (func_800110C4)
 src/game/gfx/dlconv,game,11E80-13540,11E80-13540,11E90-13550,11F20-135E0,candidate,"pad; display-list builder from s16 command streams, unused (no caller in any version)"

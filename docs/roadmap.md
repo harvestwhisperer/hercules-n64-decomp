@@ -49,7 +49,7 @@ readable C, then byte-matching C. Every step keeps all four versions building by
 - [x] C wired: `cpp → cc1n64 → modern-asn64 → as`, versioned `INCLUDE_ASM`, `-DVERSION_*`
 - [x] every compiled TU is a C file of `INCLUDE_ASM` stubs (`tools/gen_c.py`): 203 in `src/`
   and `lib/*/src/`; 20 hand-written TUs are committed `hasm` sources (`boot/entry.s`, the libsn
-  run `lib/libsn/src/tu_09BD0.s`, 18 libultra `.s`; libultra has since been replaced by the
+  run `lib/libsn/src/host_exc.s`, 18 libultra `.s`; libultra has since been replaced by the
   ultralib archive, step 1)
 
 ## 4. TU boundaries — in progress
@@ -74,7 +74,7 @@ Tools: `tools/tu_scan.py` (per-gap evidence, `research/tu/<block>_text.tsv`),
   New evidence used: `.data` object padding (a lone word, then zeros to a 16-aligned start)
   and `.bss` gaps before a 16-aligned static; jump tables within one object are only
   8-aligned, so a 4-byte `.rodata` pad is no boundary but an 8-byte one is.
-- [x] libsn moved out of the game code: `lib/libsn/src/host_io` (C) and `lib/libsn/src/tu_09BD0`
+- [x] libsn moved out of the game code: `lib/libsn/src/host_io` (C) and `lib/libsn/src/host_exc`
   (hand-written) (`docs/compiler.md`)
 - [x] names from the review applied through the journal: 23 TU ids (one from `RESOURCE.c`, the
   rest `tentative`), 140 symbols (16 `named` from their own messages, the rest `tentative`)
@@ -106,7 +106,7 @@ Tools: `tools/tu_scan.py` (per-gap evidence, `research/tu/<block>_text.tsv`),
   its own `.rodata` piece
 - [x] libsn and libgcc as real C: `lib/libsn/src/host_io.c` (25 functions,
   all match; `host_mem_map` in C) and `lib/gcc/src/libgcc.c` (GCC 2.7.2
-  `libgcc2.c` `L_udivdi3`, built with `-fno-inline`); the hand-written `tu_09BD0.s` is commented
+  `libgcc2.c` `L_udivdi3`, built with `-fno-inline`); the hand-written `host_exc.s` is commented
   and its routines named (`tentative`)
 - [ ] identify `src/tu_8DA70` (one unreferenced function before libmus, in C: stores its
   argument in `.bss` and returns its square; no strings, no counterpart in libmus 3.14)

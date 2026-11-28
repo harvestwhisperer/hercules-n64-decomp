@@ -2,7 +2,7 @@
 # start evidence: pad = zero padding before it in some version; rodata = .rodata object padding
 # (research/tu/game_text.tsv, tools/tu_scan.py). All may still hold pad-less splits.
 lib/libsn/src/host_io func_80008090 candidate start; compiled code
-lib/libsn/src/tu_09BD0 func_80008FD0 candidate hand-written run (libsn exception/host-I/O, cache loops); may be several .s objects
+lib/libsn/src/host_exc func_80008FD0 candidate hand-written run (libsn exception/host-I/O, cache loops); may be several .s objects
 src/game/world/game func_80009850 candidate pad
 src/game/core/memory func_80011070 candidate pad MEMORY.c __FILE__ string (func_800110C4)
 src/game/gfx/dlconv func_80011280 candidate pad

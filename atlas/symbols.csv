@@ -2007,15 +2007,15 @@ host_fclose,func,80008D6C,80008D6C,80008D7C,80008DEC,,lib/libsn/src/host_io,,ten
 host_fread,func,80008DD4,80008DD4,80008DE4,80008E54,,lib/libsn/src/host_io,,tentative,
 host_fwrite,func,80008E98,80008E98,80008EA8,80008F18,,lib/libsn/src/host_io,,tentative,
 host_fseek,func,80008F60,80008F60,80008F70,80008FE0,,lib/libsn/src/host_io,,tentative,
-host_vector_stubs,func,80008FD0,80008FD0,80008FE0,80009050,,lib/libsn/src/tu_09BD0,,tentative,
-host_install_vectors,func,80009040,80009040,80009050,800090C0,,lib/libsn/src/tu_09BD0,,tentative,
-host_dcache_flush,func,800090EC,800090EC,800090FC,8000916C,,lib/libsn/src/tu_09BD0,,tentative,
-host_icache_invalidate,func,80009108,80009108,80009118,80009188,,lib/libsn/src/tu_09BD0,,tentative,
-host_get_sr,func,80009124,80009124,80009134,800091A4,,lib/libsn/src/tu_09BD0,,tentative,
-host_set_sr,func,80009130,80009130,80009140,800091B0,,lib/libsn/src/tu_09BD0,,tentative,
-host_exc_handler,func,8000913C,8000913C,8000914C,800091BC,,lib/libsn/src/tu_09BD0,,tentative,
-host_restore_vectors,func,80009488,80009488,80009498,80009508,,lib/libsn/src/tu_09BD0,,tentative,
-host_save_context,func,8000954C,8000954C,8000955C,800095CC,,lib/libsn/src/tu_09BD0,,tentative,
+host_vector_stubs,func,80008FD0,80008FD0,80008FE0,80009050,,lib/libsn/src/host_exc,,tentative,
+host_install_vectors,func,80009040,80009040,80009050,800090C0,,lib/libsn/src/host_exc,,tentative,
+host_dcache_flush,func,800090EC,800090EC,800090FC,8000916C,,lib/libsn/src/host_exc,,tentative,
+host_icache_invalidate,func,80009108,80009108,80009118,80009188,,lib/libsn/src/host_exc,,tentative,
+host_get_sr,func,80009124,80009124,80009134,800091A4,,lib/libsn/src/host_exc,,tentative,
+host_set_sr,func,80009130,80009130,80009140,800091B0,,lib/libsn/src/host_exc,,tentative,
+host_exc_handler,func,8000913C,8000913C,8000914C,800091BC,,lib/libsn/src/host_exc,,tentative,
+host_restore_vectors,func,80009488,80009488,80009498,80009508,,lib/libsn/src/host_exc,,tentative,
+host_save_context,func,8000954C,8000954C,8000955C,800095CC,,lib/libsn/src/host_exc,,tentative,
 DelayLoop,func,80009850,80009850,80009860,800098D0,,src/game/world/game,,tentative,
 DinarEffect_Update,func,8000989C,8000989C,800098AC,8000991C,,src/game/world/game,,tentative,
 DinarEffect_Create,func,8000992C,8000992C,8000993C,800099AC,,src/game/world/game,,tentative,
@@ -3777,11 +3777,12 @@ dp_busy,data,800BBFB4,800BBFB4,800BC0F4,800BC5D4,0x4,lib/libultra/src/sched/sche
 dpCount,data,800BBFB8,800BBFB8,800BC0F8,800BC5D8,0x4,lib/libultra/src/sched/sched,static,lib,
 sched_firsttime,data,800BBFBC,800BBFBC,800BC0FC,800BC5DC,0x4,lib/libultra/src/sched/sched,static,lib,
 spin_count,bss,800BBFC0,800BBFC0,800BC100,800BC5E0,0x4,lib/libsn/src/host_io,global,tentative,
-host_context,bss,800BBFD0,800BBFD0,800BC110,800BC5F0,,,global,tentative,SN monitor saved CPU context (GPR n at n*8; to +0x33C); D_800BC308 = +0x338
-D_800BC148,bss,800BC148,800BC148,800BC288,800BC768,,lib/libsn/src/host_io,,auto,host_context+0x178: saved CP0 Status (exception handler ld/mtc0 $12); MON_HALT clears its IE bit
+host_context,bss,800BBFD0,800BBFD0,800BC110,800BC5F0,,,global,tentative,"HostContext (include/types/libsn.h, 0x340): CPU context of the SN monitor; host_saved_sr, host_monitor_running/armed and host_exc_mask are aliases of fields the code reaches by symbol"
+host_saved_sr,bss,800BC148,800BC148,800BC288,800BC768,,lib/libsn/src/host_io,,tentative,"host_context+0x178 = cop0[C0_SR].w[0], the upper half of the saved Status; MON_HALT clears its bit 0, which has no effect (the handler restores Status with ld/mtc0, which takes the low half)"
 host_monitor_running,bss,800BC2F0,800BC2F0,800BC430,800BC910,,lib/libsn/src/host_io,,tentative,"u8 monitor flag: 1 at host_iface_init, 0 on MON_HALT/MON_CLEAR; status bits 16-23"
 host_monitor_armed,bss,800BC2F2,800BC2F2,800BC432,800BC912,,lib/libsn/src/host_io,,tentative,"u8 monitor armed: 0xFF at init/MON_ARM, 0 on MON_DISARM/HALT/CLEAR; host_monitor_service returns only when set"
 host_exc_mask,bss,800BC308,800BC308,800BC448,800BC928,,,global,tentative,
+host_monitor_stack,bss,800BC310,800BC310,800BC450,800BC930,0x640,lib/libsn/src/host_io,,tentative,"stack of the SN monitor: host_exc_handler sets $sp to its end (D_800BC950, the start of game.c .bss) before calling host_monitor_service"
 D_800BC950,bss,800BC950,800BC950,800BCA90,800BCF70,,,global,auto,
 sSwitchOldPlayer,bss,800BC970,800BC970,800BCAB0,800BCF90,0x4,src/game/world/game,,tentative,
 sSwitchNewPlayer,bss,800BC974,800BC974,800BCAB4,800BCF94,0x4,src/game/world/game,,tentative,

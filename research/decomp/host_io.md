@@ -2,13 +2,13 @@
 
 25 functions, all in C, all matching in the four versions (no `NON_MATCHING`). `host_mem_map`
 (`.data`) and the `host_monitor_service` jump table (`.rodata`) are compiler output; `.bss` stays a
-generated piece (`spin_count`, `D_800BC148`, `host_monitor_running`, `host_monitor_armed` are externs). The code is
+generated piece (`spin_count`, `host_saved_sr`, `host_monitor_running`, `host_monitor_armed` are externs). The code is
 identical in us, pal, p1999 and p2000 (only addresses differ).
 
 ## What it is
 
 SN Systems' development library, linked into the retail game and never called by game code: the
-only callers are the hand-written monitor in `lib/libsn/src/tu_09BD0.s` (its exception handler
+only callers are the hand-written monitor in `lib/libsn/src/host_exc.s` (its exception handler
 calls `host_monitor_service`, and its `break 1, 8` service call returns the address of
 `host_iface_init`). It talks
 to the development host through registers at the top of the dev cartridge's address space:
@@ -55,10 +55,12 @@ All functions match; the forms that were needed:
 - `host_fread`/`host_fwrite`: `size < 0x8000 ? size : 0x8000`, `u8 *` buffer parameter advanced
   in place, `total = 0` after `host_lock`.
 
-## Name proposals (not applied)
+## host_context
 
-- `host_monitor_armed` -> monitor armed flag, `host_monitor_running` -> monitor running flag
-  (evidence in the atlas notes).
-- `D_800BC148` is `host_context + 0x178`, the saved CP0 Status that the handler restores
-  (`ld $t0, 0x178($k0)` / `mtc0 $t0, $12`); better as a field of a `host_context` struct.
-- `host_get_sr` / `host_set_sr` are `mfc0`/`mtc0 $12` (CP0 Status), not an interrupt mask.
+`host_context` is a `HostContext` (`include/types/libsn.h`, 0x340 bytes; layout from
+`host_save_context` / `host_exc_handler` in `host_exc.s`). The C reaches three of its fields
+through their own symbols: `host_saved_sr` (+0x178), `host_monitor_running` (+0x320) and
+`host_monitor_armed` (+0x322). Written as `host_context.<field>`, gcc keeps the field addresses
+(symbol + offset) in saved registers across `host_monitor_service`'s loop, and the ROM doesn't.
+`host_saved_sr` is the upper half of the saved 64-bit Status, so `MON_HALT` clearing its bit 0
+doesn't change the Status the handler restores (`ld`/`mtc0` take the low half).

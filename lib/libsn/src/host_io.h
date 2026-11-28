@@ -7,6 +7,9 @@
 /* Address map the host may peek and poke, ascending by lastAddr, ending at 0xFFFFFFFF. */
 extern HostMemRegion host_mem_map[9];
 
+/* CPU context saved by the monitor's exception handler (lib/libsn/src/host_exc.s). */
+extern HostContext host_context;
+
 s32 host_lock(void);
 void host_unlock(s32 wasEnabled);
 void pi_write32(u32 addr, u32 value);

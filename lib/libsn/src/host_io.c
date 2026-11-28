@@ -2,7 +2,7 @@
  * monitor's command loop. */
 #include "common.h"
 #include "lib/libsn/src/host_io.h"
-#include "lib/libsn/src/tu_09BD0.h"
+#include "lib/libsn/src/host_exc.h"
 
 /* Host channel registers in the dev cartridge's address space. */
 #define HOST_RESULT     0xB1FFFFDC /* result of the last game -> host command */
@@ -54,9 +54,12 @@
 #define SR_IE 1 /* CP0 Status interrupt enable */
 
 extern volatile s32 spin_count;
-extern u32 D_800BC148; /* Status register saved in host_context (+0x178) */
-extern u8 host_monitor_running; /* set by host_iface_init, cleared by MON_HALT / MON_CLEAR */
-extern u8 host_monitor_armed;   /* 0xFF while the monitor is armed */
+/* Fields of host_context the code reaches through their own symbols (as the ROM's code does):
+ * the upper half of cop0[C0_SR] (so clearing its IE bit leaves the restored Status unchanged),
+ * running and armed. */
+extern u32 host_saved_sr;
+extern u8 host_monitor_running;
+extern u8 host_monitor_armed;
 
 HostMemRegion host_mem_map[9] = {
     { 0x7FFFFFFF, 0 },
@@ -235,7 +238,7 @@ void host_xfer_regions(s32 mode) {
     u32 access;
 
     if (addr > 0xEFFFFFFF) {
-        addr += (u32)host_context - HOST_CONTEXT_ADDR;
+        addr += (u32)&host_context - HOST_CONTEXT_ADDR;
     }
     while (remaining != 0) {
         i = 0;
@@ -316,7 +319,7 @@ void host_monitor_service(void) {
             case MON_HALT:
                 host_monitor_running = 0;
                 host_monitor_armed = 0;
-                D_800BC148 &= ~SR_IE;
+                host_saved_sr &= ~SR_IE;
                 host_set_sr(host_get_sr() & ~SR_IE);
                 break;
             case MON_CLEAR:

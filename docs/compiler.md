@@ -132,8 +132,8 @@ tools/compare_func.py -t sn272 research/compiler/probe_nonleaf.c Game_Init Model
   put the stack restore in the slot.
 - **libsn**: `host_lock` (`x = getSR(); setSR(x & ~1); return x & 1;`, first function of
   `lib/libsn/src/host_io`) is SN host-I/O code. The whole object is libsn, and so is the hand-written run
-  after it, `lib/libsn/src/tu_09BD0.s`. `host_io` is C compiled like the
-  game (all 25 functions match; `research/decomp/host_io.md`); `tu_09BD0.s` is the SN monitor's
+  after it, `lib/libsn/src/host_exc.s`. `host_io` is C compiled like the
+  game (all 25 functions match; `research/decomp/host_io.md`); `host_exc.s` is the SN monitor's
   exception layer (vector hooks, context save/restore, `break 1` service calls), commented in place.
 - `-G0`: only 3 `$gp`-relative accesses in all of game text.
 - Source paths in strings: `D:/Dev/Hercules/MEMORY.c`, `MATRIX.c`, `RESOURCE.c` (Windows-hosted build).

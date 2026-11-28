@@ -154,7 +154,7 @@ segments:
       - [0x8C80, .rodata, lib/libultra/src/sched/sched]
       # game code
       - [0x8CA0, c, lib/libsn/src/host_io]
-      - [0x9BE0, hasm, lib/libsn/src/tu_09BD0]
+      - [0x9BE0, hasm, lib/libsn/src/host_exc]
       - [0xA460, c, src/game/world/game]
       - [0x11C80, c, src/game/core/memory]
       - [0x11E90, c, src/game/gfx/dlconv]

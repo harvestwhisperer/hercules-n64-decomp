@@ -4245,10 +4245,11 @@ __rmonRcpAtBreak = 0x80180DF0; // size:0x1
 __rmonUtilityBuffer = 0x80180E00; // size:0x100
 __rmonMQ = 0x80185110; // size:0x18
 
-// ---- .bss: static or common not known yet (212) ----
-D_800BC148 = 0x800BC768;
+// ---- .bss: static or common not known yet (213) ----
+host_saved_sr = 0x800BC768;
 host_monitor_running = 0x800BC910;
 host_monitor_armed = 0x800BC912;
+host_monitor_stack = 0x800BC930; // size:0x640
 sSwitchOldPlayer = 0x800BCF90; // size:0x4
 sSwitchNewPlayer = 0x800BCF94; // size:0x4
 sSwitchOldPos = 0x800BCFA0; // size:0xC
