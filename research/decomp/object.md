@@ -17,7 +17,7 @@ Evidence:
   | label | init | use |
   |---|---|---|
   | `sObjPoolLimit` | `&D_800EB860` (slot 299) | limit: `fatal_error` once the high-water mark reaches it |
-  | `gObjCount` | 0 | objects in use (also read by tu_56610 `func_800574F8`) |
+  | `gObjCount` | 0 | objects in use (also read by tu_56610 `Arrow_Destroy`) |
   | `gObjPoolStart` | `&sObjPool` (slot 0) | first slot (also tu_6BA50, tu_7A8B0) |
   | `gObjPoolEnd` | `&sObjPool` | high-water mark: one past the last slot ever used (also tu_6BA50, tu_7A8B0) |
   | `sObjPoolLast` | `&D_800EB860` (slot 299) | cap for the high-water mark ("last object used") |
@@ -41,7 +41,7 @@ Evidence:
 | find_hole | first free slot; past the mark raises it (capped at `sObjPoolLast`, prints "last object used."); fatal if mark ≥ limit; count++ | Obj_Create | matching | (named already) |
 | find_hole_after | the same, starting at the given slot, no debug print | none in code (unused) | matching | (named already) |
 | Obj_Create | create: find_hole, memset 0x198, type (+0x10 copy), position (+0xFC, from ints), priority 2, scale 256, default callbacks, misc defaults | save, tu_3E260, tu_0A450, tu_272F0, audio (12 sites) | NON_MATCHING: ROM stores +0x16C twice (0x170,0x16C,0x16C) and holds Obj_NoOp in $a0; cc1n64 drops the duplicate or orders 0x16C,0x170,0x16C; store scheduling differs | obj_create (tentative) |
-| Obj_UpdateAll | update pass: priorities 0..15, live objects of that priority call +0x16C (type 9 skipped while paused); then, unless paused or `D_800BCCD0`, `func_80044E80(&o->unk_FC, o->unk_130, 0)` for `D_800BD2D0` (if `unk_18 == 0xFF`) and for each of the `D_800BD2E4` objects in `D_800C7ED8` (if `unk_18 > 0x40`, and `D_800BDE10 == 0`); clears `D_800BD2E4` | tu_19450 Game_Update | matching | obj_update_all (tentative) |
+| Obj_UpdateAll | update pass: priorities 0..15, live objects of that priority call +0x16C (type 9 skipped while paused); then, unless paused or `D_800BCCD0`, `Shadow_Draw(&o->unk_FC, o->unk_130, 0)` for `D_800BD2D0` (if `unk_18 == 0xFF`) and for each of the `D_800BD2E4` objects in `gShadowObjects` (if `unk_18 > 0x40`, and `D_800BDE10 == 0`); clears `D_800BD2E4` | tu_19450 Game_Update | matching | obj_update_all (tentative) |
 | func_800183FC | per-frame pass: paused → +0x170 of type 8 only; else for live objects +0x170, `unk_DC` countdown, clear `unk_BC` once `unk_CC ≥ 3`, `unk_CC++` | tu_19450 Game_Update | matching | — |
 | Obj_DestroyType | destroy all objects of a type (+0x174, then type = 0) | save, tu_0A450 | matching | obj_destroy_type (tentative) |
 | Obj_DestroyOutsideRange | call +0x174 on every slot whose type is outside [lo, hi] (free slots too when lo > 0) | level func_800376F0 | matching | obj_destroy_outside (tentative) |
@@ -50,7 +50,7 @@ Evidence:
 | Obj_FindType | next object after `prev` (or from the start) whose type equals `type` (999999 = any slot) | tu_0A450, camera | matching | obj_find_type (tentative) |
 | Obj_FindTypeRange | next object after `prev` with lo ≤ type < hi (999999 in either = any); types 0x14..0x20 also need `unk_18 > 0 && unk_4E < 2`; with `flag`, types 0x1F..0x23 skipped | tu_304C0 (3), tu_72FD0 | NON_MATCHING: ROM duplicates the type tests per `flag` branch and bases the loop pointer for 0x18/0x4E at obj+0x4C | obj_find_range (tentative) |
 
-`func_80044E80` (ska) draws something at a position with a float size (its arg1 arrives in a GPR
+`Shadow_Draw` (ska) draws something at a position with a float size (its arg1 arrives in a GPR
 and is moved to an FPR; it writes the display list), probably the object shadow; not named here.
 
 ## Proposed renames
@@ -88,7 +88,7 @@ and is moved to an FPR; it writes the display list), probably the object shadow;
   changes an existing struct.
 - `D_800BD2D0` (tu_0A450, the player object per earlier review notes) is typed
   `Unk_800CDBD8 *` in `tu_0A450.h`: it is tested with the same fields as pool objects.
-- `D_800C7ED8` (owner blank/conflict): array of `Unk_800CDBD8 *`, `D_800BD2E4` entries;
+- `gShadowObjects` (owner blank/conflict): array of `Unk_800CDBD8 *`, `D_800BD2E4` entries;
   declared file-local `extern` in object.c for now; belongs in its owner's header.
 - `.bss` sizes/scope: `D_800CDBD0` size 0x4 static, `D_800EB9F8` size 0x4 static,
   `sObjPool` size 0x1DE20 (whole pool; `D_800EB860` is slot 299, labelled only because `.data`

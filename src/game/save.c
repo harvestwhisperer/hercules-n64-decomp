@@ -11,7 +11,7 @@
 #include "src/game/tu_0A450.h"
 #include "src/game/tu_1C7E0.h"
 #include "src/game/cont.h"
-#include "src/game/tu_1FCA0.h"
+#include "src/game/draw2d.h"
 #include "src/game/tu_26510.h"
 #include "src/game/save.h"
 #include "types/unknown.h"
@@ -119,15 +119,15 @@ extern s32 gFogB;
 
 /* The background of every menu screen. */
 #define DRAW_MENU_BG()                                                                 \
-    func_800206C8(rsc_get_data(gMenuResIds[RSLOT_MENU_BG]),                             \
+    DrawImageCI8Plain(rsc_get_data(gMenuResIds[RSLOT_MENU_BG]),                             \
                   rsc_get_data(gMenuResIds[RSLOT_MENU_TLUT]), 0, 0, 1, 0, 0, 328, 240)
 
 #define SET_MENU_TEXT_COLOR() \
-    func_8001F1D4(sMenuTextColor[0], sMenuTextColor[1], sMenuTextColor[2], sMenuTextColor[3])
+    SetPrimColor(sMenuTextColor[0], sMenuTextColor[1], sMenuTextColor[2], sMenuTextColor[3])
 
 /* Centered line `n` of gSystemStrings at y. */
 #define MENU_LINE(y, n)            \
-    func_8001F3E4(160, y);         \
+    Text_SetPos(160, y);         \
     Text_PutsCentered(Strings_Get(gSystemStrings, n))
 
 /* Menu item `item` (highlighted when selected) showing line `n` at y. */
@@ -146,7 +146,7 @@ void SaveMenu_Step(Object *obj, s32 step) {
 
 /* Draws the full-screen picture obj->unk_1C. */
 void func_80027340(Object *obj) {
-    func_8001F8BC(obj->unk_1C, 0x400, 0x400, 0x7FFF);
+    DrawScrollingTile(obj->unk_1C, 0x400, 0x400, 0x7FFF);
 }
 
 /* State: loads the menu pictures; stays on the no-controller screen without controller 1. */
@@ -154,7 +154,7 @@ void NoController_State(Object *obj) {
     SetAllocTag(14);
     gMenuResIds[RSLOT_MENU_BG] = Resource_Load(RES_MENU_BG);
     gMenuResIds[RSLOT_MENU_TLUT] = Resource_Load(RES_MENU_TLUT);
-    func_800205C8(rsc_get_data(gMenuResIds[RSLOT_MENU_TLUT]));
+    Tlut_SetAlphaAll(rsc_get_data(gMenuResIds[RSLOT_MENU_TLUT]));
     gMenuResIds[RSLOT_LEGAL_PIC] = Resource_Load(RES_LEGAL_PIC);
     gMenuResIds[RSLOT_LEGAL_TLUT] = gMenuResIds[RSLOT_MENU_TLUT];
     gMenuResIds[RSLOT_DEV_PIC] = Resource_Load(RES_DEV_PIC);
@@ -630,7 +630,7 @@ void NoController_Draw(Object *obj) {
 /* Legal screen. */
 void Legal_Draw(Object *obj) {
     DRAW_MENU_BG();
-    func_800206C8(rsc_get_data(gMenuResIds[RSLOT_LEGAL_PIC]),
+    DrawImageCI8Plain(rsc_get_data(gMenuResIds[RSLOT_LEGAL_PIC]),
                   rsc_get_data(gMenuResIds[RSLOT_LEGAL_TLUT]), 109, 17, 1, 0, 0, 96, 107);
     SET_MENU_TEXT_COLOR();
     Text_SetFont(0);
@@ -647,7 +647,7 @@ void Legal_Draw(Object *obj) {
 /* Developer screen. */
 void DevScreen_Draw(Object *obj) {
     DRAW_MENU_BG();
-    func_800206C8(rsc_get_data(gMenuResIds[RSLOT_DEV_PIC]),
+    DrawImageCI8Plain(rsc_get_data(gMenuResIds[RSLOT_DEV_PIC]),
                   rsc_get_data(gMenuResIds[RSLOT_DEV_TLUT]), 109, 34, 1, 0, 0, 96, 162);
     Text_SetFont(0);
     MENU_LINE(206, 14); /* Developed by Player 1, Inc. */
@@ -681,9 +681,9 @@ void Menu_MoveCursor(Object *obj, s32 count) {
 /* Text color of menu item `item`: red when selected, grey otherwise. */
 void Menu_SetItemColor(Object *obj, s32 item) {
     if (obj->cursor == item) {
-        func_8001F21C(175, 0, 0);
+        Text_SetColor(175, 0, 0);
     } else {
-        func_8001F21C(80, 80, 80);
+        Text_SetColor(80, 80, 80);
     }
 }
 
@@ -716,21 +716,21 @@ void NoteMenu_Draw(Object *obj) {
     SET_MENU_TEXT_COLOR();
     Text_SetFont(0);
     MENU_LINE(18, 38); /* Controller Pak menu */
-    func_8001F3E4(50, 28);
+    Text_SetPos(50, 28);
     Text_Puts(Strings_Get(gSystemStrings, 39)); /* Note Name */
-    func_8001F3E4(224, 28);
+    Text_SetPos(224, 28);
     Text_Puts(Strings_Get(gSystemStrings, 40)); /* Ext */
-    func_8001F3E4(245, 28);
+    Text_SetPos(245, 28);
     Text_Puts(Strings_Get(gSystemStrings, 41)); /* Pages */
 #if defined(VERSION_PAL)
-    func_8001F3E4(150, 202);
+    Text_SetPos(150, 202);
 #else
-    func_8001F3E4(180, 202);
+    Text_SetPos(180, 202);
 #endif
     Text_Puts(Strings_Get(gSystemStrings, 42)); /* Pages Free */
-    func_8001F3E4(265, 202);
+    Text_SetPos(265, 202);
     Text_PutInt(Pak_GetFreeBytes() / 256);
-    func_8001F3E4(160, 212);
+    Text_SetPos(160, 212);
     if (!sNoteDeleteAsked) {
         if (obj->cursor < 16) {
             Text_PutsCentered(Strings_Get(gSystemStrings, 43)); /* Press A Button to delete note */
@@ -741,29 +741,29 @@ void NoteMenu_Draw(Object *obj) {
     } else {
         Text_PutsCentered(Strings_Get(gSystemStrings, 45)); /* Press B Button to confirm deletion */
     }
-    func_8001F21C(255, 255, 255);
+    Text_SetColor(255, 255, 255);
     for (i = 0, y = 40; i < 16; i++, y += 10) {
         Menu_SetItemColor(obj, i);
-        func_8001F3E4(33, y);
+        Text_SetPos(33, y);
         Text_PutInt(i + 1);
         if (gPakNoteErr[i] == 0) {
-            func_8001F3E4(50, y);
+            Text_SetPos(50, y);
             name = Pak_DecodeName(gPakNotes[i].game_name, 16);
             if (name[0] == '\0') {
                 name = "********";
             }
             Text_Puts(name);
-            func_8001F3E4(230, y);
+            Text_SetPos(230, y);
             Text_Puts(Pak_DecodeName(gPakNotes[i].ext_name, 1));
-            func_8001F3E4(245, y);
+            Text_SetPos(245, y);
             Text_PutInt(gPakNotes[i].file_size >> 8);
         } else {
-            func_8001F3E4(50, y);
+            Text_SetPos(50, y);
             Text_Puts(Strings_Get(gSystemStrings, 46)); /* EMPTY NOTE */
         }
     }
     Menu_SetItemColor(obj, 16);
-    func_8001F3E4(40, 202);
+    Text_SetPos(40, 202);
     Text_Puts(Strings_Get(gSystemStrings, 47)); /* EXIT */
 
     Menu_MoveCursor(obj, 17);
@@ -912,9 +912,9 @@ INCLUDE_RODATA("src/game/save", jtbl_800018D8);
 void RegionLockout_Draw(Object *obj) {
     Text_SetFont(0);
     func_8001F28C(255, 255, 255, 255);
-    func_8001F3E4(160, 106);
+    Text_SetPos(160, 106);
     Text_PutsCentered("This game is not designed");
-    func_8001F3E4(160, 120);
+    Text_SetPos(160, 120);
     Text_PutsCentered("for use on this system.");
 }
 

@@ -18,7 +18,7 @@
 #include "src/game/tu_1C7E0.h"
 #include "src/game/rsc.h"
 #include "src/game/cont.h"
-#include "src/game/tu_1FCA0.h"
+#include "src/game/draw2d.h"
 #include "src/game/rumble.h"
 #include "src/game/tu_272F0.h"
 #include "src/game/tu_7A5D0.h"
@@ -325,7 +325,7 @@ void Game_Update(void) {
         }
     }
     D_800BCCF0 = 120.0f / tanf(gCameraFov * (f64)3.1415927f / 180.0);
-    D_800BDD28 = 0;
+    gAimTarget.obj = NULL;
     if (gDialogVars.unk_8C >= 0) {
         func_8002CFDC(gDialogVars.unk_8C);
         gDialogVars.unk_8C = -1;
@@ -766,7 +766,7 @@ void fatal_error(char *fmt, ...) {
         Gfx_BeginFrame(TRUE);
         func_8001A23C(D_800F1E78);
         func_80026818();
-        func_8001F3E4(30, 20);
+        Text_SetPos(30, 20);
         func_8001F28C(255, 255, 255, 255);
         Text_Puts(buf);
         Gfx_EndFrame();

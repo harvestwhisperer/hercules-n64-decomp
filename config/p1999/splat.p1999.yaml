@@ -80,7 +80,7 @@ segments:
       - [0x2090, .rodata, src/game/rsc]
       - [0x20C0, .rodata, src/game/cont]
       - [0x2100, .rodata, src/game/string]
-      - [0x2110, .rodata, src/game/tu_1FCA0]
+      - [0x2110, .rodata, src/game/draw2d]
       - [0x2170, .rodata, src/game/sprintf]
       - [0x2290, .rodata, src/game/audio]
       - [0x2400, .rodata, src/game/rumble]
@@ -93,7 +93,7 @@ segments:
       - [0x26E0, .rodata, src/game/collision]
       - [0x27E0, .rodata, src/game/tu_304C0]
       - [0x2CC0, .rodata, src/game/level]
-      - [0x33A0, .rodata, src/game/tu_3E260]
+      - [0x33A0, .rodata, src/game/model]
       - [0x3850, .rodata, src/game/ska]
       - [0x3AB0, .rodata, src/game/mnem]
       - [0x3B50, .rodata, src/game/braxis]
@@ -113,7 +113,7 @@ segments:
       - [0x5BB0, .rodata, src/game/tu_66480]
       - [0x5BC0, .rodata, src/game/tu_66C50]
       - [0x6360, .rodata, src/game/tu_6BA50]
-      - [0x7000, .rodata, src/game/tu_72FD0]
+      - [0x6FC0, .rodata, src/game/serena]
       - [0x7480, .rodata, src/game/pause]
       - [0x7660, .rodata, src/game/tu_7A8B0]
       - [0x7F20, .rodata, src/game/witch]
@@ -162,7 +162,7 @@ segments:
       - [0x1DB90, c, src/game/rsc]
       - [0x1DEA0, c, src/game/cont]
       - [0x1F3B0, c, src/game/string]
-      - [0x1FCA0, c, src/game/tu_1FCA0]
+      - [0x1FCA0, c, src/game/draw2d]
       - [0x23C40, c, src/game/tu_23C40]
       - [0x24080, c, src/game/sprintf]
       - [0x24270, c, src/game/audio]
@@ -179,7 +179,7 @@ segments:
       - [0x2E080, c, src/game/collision]
       - [0x304C0, c, src/game/tu_304C0]
       - [0x36210, c, src/game/level]
-      - [0x3E260, c, src/game/tu_3E260]
+      - [0x3E260, c, src/game/model]
       - [0x42CF0, c, src/game/ska]
       - [0x46700, c, src/game/mnem]
       - [0x47630, c, src/game/braxis]
@@ -199,7 +199,7 @@ segments:
       - [0x66480, c, src/game/tu_66480]
       - [0x66C50, c, src/game/tu_66C50]
       - [0x6BA50, c, src/game/tu_6BA50]
-      - [0x72FD0, c, src/game/tu_72FD0]
+      - [0x72FD0, c, src/game/serena]
       - [0x77150, c, src/game/pause]
       - [0x79F10, c, src/game/sched]
       - [0x7A5D0, c, src/game/tu_7A5D0]
@@ -407,7 +407,7 @@ segments:
       - [0xAEBF0, data, src/game/rsc]
       - [0xAEC00, data, src/game/cont]
       - [0xAEC90, data, src/game/string]
-      - [0xB4B30, data, src/game/tu_1FCA0]
+      - [0xB4B30, data, src/game/draw2d]
       - [0xB5000, data, src/game/tu_23C40]
       - [0xB5040, data, src/game/audio]
       - [0xB5740, data, src/game/rumble]
@@ -416,7 +416,7 @@ segments:
       - [0xB5840, data, src/game/camera]
       - [0xB6080, data, src/game/tu_304C0]
       - [0xB6090, data, src/game/level]
-      - [0xB66B0, data, src/game/tu_3E260]
+      - [0xB66B0, data, src/game/model]
       - [0xB66C0, data, src/game/ska]
       - [0xB6700, data, src/game/minotaur]
       - [0xB6710, data, src/game/cyclops]
@@ -427,7 +427,7 @@ segments:
       - [0xB6910, data, src/game/dialog]
       - [0xB74C0, data, src/game/tu_66C50]
       - [0xB75D0, data, src/game/tu_6BA50]
-      - [0xB7700, data, src/game/tu_72FD0]
+      - [0xB7700, data, src/game/serena]
       - [0xB8650, data, src/game/pause]
       - [0xB8D30, data, src/game/sched]
       - [0xB8D40, data, src/game/tu_7A5D0]
@@ -479,7 +479,7 @@ segments:
       - { start: 0xBCBC0, type: bss, vram: 0x80101180, name: src/game/heap }
       - { start: 0xBCBC0, type: bss, vram: 0x80101190, name: src/game/rsc }
       - { start: 0xBCBC0, type: bss, vram: 0x801011A0, name: src/game/cont }
-      - { start: 0xBCBC0, type: bss, vram: 0x80103940, name: src/game/tu_1FCA0 }
+      - { start: 0xBCBC0, type: bss, vram: 0x80103940, name: src/game/draw2d }
       - { start: 0xBCBC0, type: bss, vram: 0x80103A70, name: src/game/audio }
       - { start: 0xBCBC0, type: bss, vram: 0x801453D0, name: src/game/rumble }
       - { start: 0xBCBC0, type: bss, vram: 0x80145E40, name: src/game/fade }
@@ -500,7 +500,7 @@ segments:
       - { start: 0xBCBC0, type: bss, vram: 0x801517C0, name: src/game/tu_66480 }
       - { start: 0xBCBC0, type: bss, vram: 0x80151F40, name: src/game/tu_66C50 }
       - { start: 0xBCBC0, type: bss, vram: 0x80152170, name: src/game/tu_6BA50 }
-      - { start: 0xBCBC0, type: bss, vram: 0x801524F0, name: src/game/tu_72FD0 }
+      - { start: 0xBCBC0, type: bss, vram: 0x801524F0, name: src/game/serena }
       - { start: 0xBCBC0, type: bss, vram: 0x80152560, name: src/game/pause }
       - { start: 0xBCBC0, type: bss, vram: 0x801525B0, name: src/game/sched }
       - { start: 0xBCBC0, type: bss, vram: 0x801585B0, name: src/game/tu_7A5D0 }

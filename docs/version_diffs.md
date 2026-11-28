@@ -47,10 +47,11 @@ carries `audio/p1999_extra` (nine further banks, 12.7 MB).
 
 ## Code present only in p2000
 
-- `func_80067F3C`, `func_8006D908`, `func_80072F54` (+20, +23, +20 insns): the same block in each —
+- `func_80067F3C`, `func_8006D908`, `Serena_Jump` (+20, +23, +20 insns): the same block in each —
   test bit `0x20` of a global flag word, clear it and set a global mode variable to 2; later, when
   that mode is 2, store a different float into field `0x10C` of the object. Retail stores one
-  constant unconditionally.
+  constant unconditionally. In `Serena_Jump` (player type 5) L sets the flag, and a jump started
+  with it gets vertical speed 7600 instead of 2700.
 - `Pause_Update` (+12 insns): START (or L in area 0x2C, then without the player-state check)
   opens the debug menu "PAUSED" `gPauseMenu` as screen 1 (`priority` 13, `unk_84` = the table,
   `unk_48` = 0, `update` = `PauseMenu_Draw`); retail opens Vital Statistics (`Pause_OpenStats`) and
@@ -120,6 +121,11 @@ Reproduce with `tools/version_map.py pal` (`research/version_map/us_pal.tsv`) an
   → `0x7A5`–`0x7AA`), `Items_LoadNames` (item names 1322 → 1292). Not resource IDs:
   `Pak_WriteFile`, `Pak_ReadFile`, `Pak_FindSaveFile` use the Controller Pak game code "NHCP"
   (us "NHCE"); `NoteMenu_Draw` draws "Pages Free" at x = 150 (us 180).
+- Also immediates only: `Mojo_LoadLevel` (11 resource IDs) and `actor_type_load` (all 226 model and
+  ska IDs) use PAL archive IDs (+1/+2 up to 0x228, −0x1E/−0x1F/−0x20 from 0x31C on), as do
+  `Serena_LoadPlayer` and the ares animation loaders `func_8005154C`, `func_8005175C` (30 lower);
+  written once with `RES(us, pal)` / `SKA(id)` macros. `Text_SetFont` (draw2d) measures 109
+  glyphs of font 0 (us 108).
 - Link order: libultra `spsetpc.o` sits before `sptask.o` (us: after `spsetstat.o`).
 - Data: PAL-only strings `D_pal_800018EC`/`D_pal_80001908` (lockout message), jump tables and
   floats of the changed `0x80076CC8` cluster (`jtbl_pal_800068E8`…), bss `D_pal_800BD5E0`,

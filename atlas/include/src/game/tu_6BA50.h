@@ -5,5 +5,6 @@
 #include "types/object.h"
 
 void func_8006DAAC(Object *obj);
+s32 func_8007155C(Object *attacker, Object *target, s32 health);
 
 #endif

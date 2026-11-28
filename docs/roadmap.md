@@ -201,6 +201,31 @@ from the `ultralib` submodule (headers only); a TU's exported prototypes and glo
   npc's `.rodata` starts at us `0x80003EF0` (two "DLCHER_" strings now in `tu_56610`'s
   `D_80003EE8`); draw callbacks stored in `Object.update` return `s32`; `func_8001A64C` is called
   with three arguments by `Camera_SetViewRotation`
+- [x] fifth pass, six workers, 7 TUs, 137 functions: 97 match in every version, 40 are C under
+  `NON_MATCHING`:
+  - `src/game/mojo` 6/7: the MOJO level loader (`Mojo_LoadLevel`, chunk table in
+    `types/mojo.h`, all 54 us levels parse), actor types → creators, models and resources
+    (`actor_type_load`, `actor_spawn`); PAL resource IDs via `RES(us, pal)`
+  - `src/game/model` (was `tu_3E260`) 17/23: RSP model → F3DEX2 converters, model actor
+    create/draw, the animation API (`ModelActor_SetAnim`, ~140 callers); `src/game/ska` 8/10: the
+    SKA bit-stream animation player, node matrices, drop shadow
+  - `src/game/draw2d` (was `tu_1FCA0`) 22/26: bitmap-font text, image blits, dissolve, TLUT helpers
+  - `src/game/serena` (was `tu_72FD0`) 10/20: player type 5 ("Serena" in the `%CURRNAME` table),
+    bow and first-person aim (`Player_FindAimTarget`), her NPC form; its `.rodata` now starts at
+    us `0x800063C0` (the `DLHIND_*` strings)
+  - `src/game/ares` 17/25: the shared armed humanoid enemy (type 0x18, about 20 model slots) and
+    Ares (slot 0x16, `gBoss`): waves, split into three; `src/game/tu_56610` 17/26: a bow-carrying
+    enemy (actor 13, type 0x1B, model 1882 with `sy*` parts) and the shared arrow object
+- [ ] open from that pass: names for the type-0x18 enemy family (ares) and the tu_56610 archer
+  (no string names them; its `sy*` parts share Serena's prefix); `tu_6BA50` is Hercules and
+  `tu_66C50` Iolaus (models, textures); `Object` fields used through casts (`unk_2C`..`unk_54`
+  eleven MOJO parameters, `unk_B4`/`unk_B8` health, `unk_AC` an `s32 *`, `unk_5C` weapon object);
+  `tu_66480.h` story slots `D_801517C8`..`D_80151F30` (and `D_80151F08`) hold `Object *`;
+  `gSerenaPath` (0x70 bytes) gets 11 points in area 0x3D, 0x18 bytes past its end (a game bug,
+  or the pause/serena `.bss` cut is later); `Unk_8001B5A4` fields (`nodes` → `Unk_800449F8 *`,
+  `textures` → `Unk_80040184 *`, display-list count, skeleton scale, root node); the resource TU's
+  model tables still want typed declarations in `resource.h`; `ModelActor_Draw` is written with
+  macros where the ROM repeats ~30 fade cases
 - [ ] splat names its automatic labels from each version's own address, so a deleted row or a new
   size can make a version's auto label collide with an atlas name from another version (seen in
   p2000 and PAL); keep such rows until splat's auto names get a version prefix

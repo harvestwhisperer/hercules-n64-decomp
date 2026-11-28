@@ -10,7 +10,7 @@
 #include "src/game/string.h"
 #include "src/game/tu_0A450.h"
 #include "src/game/tu_1C7E0.h"
-#include "src/game/tu_1FCA0.h"
+#include "src/game/draw2d.h"
 #include "src/game/tu_23C40.h"
 #include "src/game/tu_25AE0.h"
 #include "src/game/tu_26510.h"
@@ -18,7 +18,7 @@
 #include "types/rsc.h"
 #include "src/game/vecmath.h"
 
-extern Object *D_800C7ED8[];
+extern Object *gShadowObjects[];
 extern f32 D_800BD358[3];
 extern s32 gSceneLights[15];
 extern s32 D_800CD990;     /* lightning flash running */
@@ -69,7 +69,7 @@ void Obj_SetDrawState(Object *obj) {
 }
 
 /* Draws the object's display list (fixed-point rotation), translucent when unk_18 < 255;
- * type 0x46 objects are also queued in D_800C7ED8. FALSE when beyond 16000 of the camera. */
+ * type 0x46 objects are also queued in gShadowObjects. FALSE when beyond 16000 of the camera. */
 s32 func_80012AB8(Object *obj) {
     s32 rotA[3][3];
     s32 rotB[3][3];
@@ -89,7 +89,7 @@ s32 func_80012AB8(Object *obj) {
         return FALSE;
     }
     if (obj->type == 0x46) {
-        D_800C7ED8[D_800BD2E4] = obj;
+        gShadowObjects[D_800BD2E4] = obj;
         if (++D_800BD2E4 > 50) {
             fatal_error("Too many shadows. Max %d\n", 50);
         }
@@ -102,7 +102,7 @@ s32 func_80012AB8(Object *obj) {
     Obj_SetDrawState(obj);
     if (obj->unk_18 < 255) {
         gDPSetRenderMode(gDisplayListHead++, G_RM_AA_ZB_XLU_SURF, G_RM_AA_ZB_XLU_SURF2);
-        func_8001F1D4(255, 255, 255, obj->unk_18);
+        SetPrimColor(255, 255, 255, obj->unk_18);
         gDPSetCombineLERP(gDisplayListHead++, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, TEXEL0,
                           TEXEL0, 0, PRIMITIVE, 0);
     }
@@ -173,7 +173,7 @@ s32 func_80012E64(Object *obj) {
     Obj_SetDrawState(obj);
     if (obj->unk_18 < 255) {
         gDPSetRenderMode(gDisplayListHead++, G_RM_AA_ZB_XLU_SURF, G_RM_AA_ZB_XLU_SURF2);
-        func_8001F1D4(255, 255, 255, obj->unk_18);
+        SetPrimColor(255, 255, 255, obj->unk_18);
         gDPSetCombineLERP(gDisplayListHead++, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, TEXEL0,
                           TEXEL0, 0, PRIMITIVE, 0);
     }
@@ -268,7 +268,7 @@ s32 func_80013090(Object *obj) {
     }
     if (obj->unk_18 < 255) {
         gDPSetRenderMode(gDisplayListHead++, G_RM_AA_ZB_XLU_SURF, G_RM_AA_ZB_XLU_SURF2);
-        func_8001F1D4(obj->unk_68, obj->unk_6C, obj->unk_70, obj->unk_18);
+        SetPrimColor(obj->unk_68, obj->unk_6C, obj->unk_70, obj->unk_18);
         gDPSetCombineMode(gDisplayListHead++, G_CC_MODULATERGBA_PRIM, G_CC_MODULATERGBA_PRIM);
     }
     gSPDisplayList(gDisplayListHead++, obj->unk_17C);
@@ -405,7 +405,7 @@ INCLUDE_ASM("src/game/tu_13540", DrawTrailEffect);
 /* Draws the object's display list (float rotation) when within unk_58 (1..32000, else 32000)
  * of the camera: translucent when unk_18 < 255 or with alpha unk_54 when unk_C8 is -1, else
  * shaded by unk_28 (fading by unk_88 per frame; -1 = fixed cyan). Type 0x1E objects are also
- * queued in D_800C7ED8. */
+ * queued in gShadowObjects. */
 s32 func_80014044(Object *obj) {
     f32 rotA[3][3];
     f32 rotB[3][3];
@@ -437,29 +437,29 @@ s32 func_80014044(Object *obj) {
     Obj_SetDrawState(obj);
     if (obj->unk_18 < 255) {
         gDPSetRenderMode(gDisplayListHead++, G_RM_AA_ZB_XLU_SURF, G_RM_AA_ZB_XLU_SURF2);
-        func_8001F1D4(255, 255, 255, obj->unk_18);
+        SetPrimColor(255, 255, 255, obj->unk_18);
         gDPSetCombineLERP(gDisplayListHead++, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, COMBINED,
                           0, 0, 0, COMBINED);
     } else if (alpha > 0 && obj->unk_C8 == -1) {
         gDPSetRenderMode(gDisplayListHead++, G_RM_AA_ZB_XLU_SURF, G_RM_AA_ZB_XLU_SURF2);
-        func_8001F1D4(255, 255, 255, alpha);
+        SetPrimColor(255, 255, 255, alpha);
         gDPSetCombineLERP(gDisplayListHead++, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, COMBINED,
                           0, 0, 0, COMBINED);
     } else if (obj->unk_28 != 0) {
         if (obj->unk_88 == -1) {
-            func_8001F1D4(0, 170, 170, obj->unk_28);
+            SetPrimColor(0, 170, 170, obj->unk_28);
         } else {
             obj->unk_28 -= obj->unk_88;
             if (obj->unk_28 <= 0) {
                 obj->unk_28 = 0;
             }
-            func_8001F1D4(obj->unk_28, obj->unk_28, obj->unk_28, 255);
+            SetPrimColor(obj->unk_28, obj->unk_28, obj->unk_28, 255);
         }
         gDPSetCombineLERP(gDisplayListHead++, TEXEL0, 0, SHADE, PRIMITIVE, 0, 0, 0, TEXEL0, 0, 0, 0, COMBINED,
                           0, 0, 0, COMBINED);
     }
     if (obj->type == 0x1E) {
-        D_800C7ED8[D_800BD2E4] = obj;
+        gShadowObjects[D_800BD2E4] = obj;
         if (++D_800BD2E4 > 50) {
             fatal_error("Too many shadows. Max %d\n", 50);
         }
@@ -490,7 +490,7 @@ s32 func_800143B4(Object *obj) {
 
     Obj_SetDrawState(obj);
     c = 255 - (func_8001C6E4(127, D_800A952C * 400) + 128) / 2;
-    func_8001F1D4(c, c, c, obj->unk_18);
+    SetPrimColor(c, c, c, obj->unk_18);
     gDPSetCombineLERP(gDisplayListHead++, PRIMITIVE, 0, TEXEL0, 0, PRIMITIVE, 0, TEXEL0, 0, PRIMITIVE, 0, TEXEL0,
                       0, PRIMITIVE, 0, TEXEL0, 0);
     d[0] = obj->unk_FC[0] - gCamera->unk_FC[0];
@@ -582,7 +582,7 @@ s32 func_800145A8(Object *obj) {
                     D_800CD9B8 = 255;
                 }
                 Lights_Set(gSceneLights);
-                func_8001F1D4(D_800CD9B0, D_800CD9B4, D_800CD9B8, 255);
+                SetPrimColor(D_800CD9B0, D_800CD9B4, D_800CD9B8, 255);
                 gDPSetCombineMode(gDisplayListHead++, G_CC_MODULATEIDECALA_PRIM, G_CC_MODULATEIDECALA_PRIM);
                 if (obj->unk_98 != 0) {
                     ((Object *)obj->unk_98)->unk_94 = 1;
@@ -633,7 +633,7 @@ s32 func_800145A8(Object *obj) {
                 D_800CD9B8 = 0x30;
             }
             Lights_Set(gSceneLights);
-            func_8001F1D4(D_800CD9B0, D_800CD9B4, D_800CD9B8, 255);
+            SetPrimColor(D_800CD9B0, D_800CD9B4, D_800CD9B8, 255);
             gDPSetCombineMode(gDisplayListHead++, G_CC_MODULATEIDECALA_PRIM, G_CC_MODULATEIDECALA_PRIM);
             if (obj->unk_98 != 0) {
                 ((Object *)obj->unk_98)->unk_94 = 1;
@@ -668,7 +668,7 @@ s32 func_800145A8(Object *obj) {
                 gSceneLights[8] = 0x30;
             }
             Lights_Set(gSceneLights);
-            func_8001F1D4(gSceneLights[0], gSceneLights[1], gSceneLights[2], 255);
+            SetPrimColor(gSceneLights[0], gSceneLights[1], gSceneLights[2], 255);
             gDPSetCombineMode(gDisplayListHead++, G_CC_MODULATEIDECALA_PRIM, G_CC_MODULATEIDECALA_PRIM);
             if (obj->unk_98 != 0) {
                 ((Object *)obj->unk_98)->unk_94 = 1;
@@ -726,7 +726,7 @@ s32 func_800145A8(Object *obj) {
                 D_800CD9B8 = 0x30;
             }
             Lights_Set(gSceneLights);
-            func_8001F1D4(D_800CD9B0, D_800CD9B4, D_800CD9B8, 255);
+            SetPrimColor(D_800CD9B0, D_800CD9B4, D_800CD9B8, 255);
             gDPSetCombineMode(gDisplayListHead++, G_CC_MODULATEIDECALA_PRIM, G_CC_MODULATEIDECALA_PRIM);
             if (obj->unk_98 != 0) {
                 ((Object *)obj->unk_98)->unk_94 = 1;
@@ -737,7 +737,7 @@ s32 func_800145A8(Object *obj) {
             break;
         default:
             if (obj->unk_98 == 0 && obj->unk_94 != 0) {
-                func_8001F1D4(obj->unk_64, obj->unk_68, obj->unk_6C, 255);
+                SetPrimColor(obj->unk_64, obj->unk_68, obj->unk_6C, 255);
                 gDPSetCombineMode(gDisplayListHead++, G_CC_MODULATEIDECALA_PRIM, G_CC_MODULATEIDECALA_PRIM);
             }
             break;
@@ -836,7 +836,7 @@ s32 func_80015190(Object *obj) {
     }
     alpha = obj->unk_54 < 0 ? 0 : (obj->unk_54 > 255 ? 255 : obj->unk_54);
     obj->unk_54 = alpha;
-    func_8001F1D4(255, 255, 255, alpha);
+    SetPrimColor(255, 255, 255, alpha);
     Obj_SetDrawState(obj);
     Mtx3i_Identity(rotA);
     Mtx3i_RotateY(rotB, rotA, obj->unk_8);
@@ -903,7 +903,7 @@ s32 func_80015450(Object *obj) {
     }
     alpha = obj->unk_54 < 0 ? 0 : (obj->unk_54 > 255 ? 255 : obj->unk_54);
     obj->unk_54 = alpha;
-    func_8001F1D4(255, 255, 255, alpha);
+    SetPrimColor(255, 255, 255, alpha);
     Obj_SetDrawState(obj);
     Mtx3i_Identity(rotA);
     Mtx3i_RotateY(rotB, rotA, obj->unk_8);

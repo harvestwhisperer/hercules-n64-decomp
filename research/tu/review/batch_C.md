@@ -29,25 +29,25 @@ src/game/string strcmp candidate pad; private string/ctype library; no cut
 - `ftoa` (ftoa): reject. It shares the digit table `sDigitChars` with itoa `itoa` just before it,
   and it continues the same number-to-string pair. The .data has one owner run (`sDigitChars` only).
 
-## src/game/tu_1FCA0 (us 1FCA0-23C40)
+## src/game/draw2d (us 1FCA0-23C40)
 
 **Purpose.** 2D text and sprite drawing:
-- font select (`Text_SetFont`, "Bad fontid:%d\n"), with fonts 0/1 described in `.data` `D_800B4390`/`D_800B43A0` (bitmaps `D_800AE0B0`, `D_800B3F30`)
-- the per-character draw callback `gTextCharFunc` → `func_8001F3FC`, plus puts/centered puts/putint, text position and colour
+- font select (`Text_SetFont`, "Bad fontid:%d\n"), with fonts 0/1 described in `.data` `gFont0`/`gFontDigits` (bitmaps `gFont0Glyphs`, `gFontDigitsGlyphs`)
+- the per-character draw callback `gTextCharFunc` → `Text_PutChar`, plus puts/centered puts/putint, text position and colour
 - textured rectangle and sprite blits (CI8 with TLUT, RGBA)
 - palette alpha-bit helpers (`800205C8`…`80020680`)
 - `Draw3DSpriteTex32x32x32Max` "Draw3DSpriteTex32x32x32Max() no more vtxs"
 
 ```
-src/game/tu_1FCA0 Text_SetFont candidate pad; font/text + 2D sprite drawing; no cut
+src/game/draw2d Text_SetFont candidate pad; font/text + 2D sprite drawing; no cut
 ```
 
 **Cuts.** None. The text and sprite parts look like different topics, but no legal boundary separates them.
 - `Text_PutInt`: reject (high). It is putint, printing through the text char callback `gTextCharFunc`, so it is
-  text code. Every function between it and the sprite code is `no`. Also, `.data` `D_800B43E4` (text colour,
-  used by `8001F21C`…) is directly followed by `D_800B43E8`/`D_800B43EA`, which `func_8001FF08` uses (screen-shake
+  text code. Every function between it and the sprite code is `no`. Also, `.data` `gTextG` (text colour,
+  used by `8001F21C`…) is directly followed by `D_800B43E8`/`D_800B43EA`, which `Dissolve_Update` uses (screen-shake
   offsets). No 16-aligned .data boundary can fall between them.
-- `func_800205F0`, `func_80020680`: reject (medium-high). These are palette alpha-bit helpers that belong with the CI sprite
+- `Tlut_ClearAlphaAt`, `Tlut_ClearAlphaAll`: reject (medium-high). These are palette alpha-bit helpers that belong with the CI sprite
   blitters. On .data, `D_800B43EA` (`8001FF08`, before the cut) is directly followed by `D_800B43EC`/`D_800B43F0`, which only
   `DrawScrollingPanorama` uses (after the cut). There is no 16-aligned point between them.
 - Note: `.rodata` `D_80001520` is 16-aligned only because the string "Bad fontid:%d\n" happens to end there.
@@ -284,8 +284,8 @@ src/game/camera func_80029FE0 candidate pad; camera system; no cut
 | `Draw3DSpriteTex32x32x32Max` | `Draw3DSpriteTex32x32x32Max` | its own error string "Draw3DSpriteTex32x32x32Max() no more vtxs" |
 | `ModifyCamera` | `ModifyCamera` | its own error string "ModifyCamera idx out of range:%d" |
 | `Text_SetFont` | `Text_SetFont` | switches font id 0/1, "Bad fontid:%d\n" |
-| `Text_Puts` / `Text_PutsCentered` / `Text_PutInt` | `Text_Puts` / `Text_PutsCentered` / `Text_PutInt` | loop over the char callback `gTextCharFunc`; the centred one subtracts half of `func_8001F2C4` (string width) |
-| `gTextCharFunc` | `gTextCharFunc` | char draw callback (`func_8001F3FC`) installed by font select |
+| `Text_Puts` / `Text_PutsCentered` / `Text_PutInt` | `Text_Puts` / `Text_PutsCentered` / `Text_PutInt` | loop over the char callback `gTextCharFunc`; the centred one subtracts half of `Text_GetWidth` (string width) |
+| `gTextCharFunc` | `gTextCharFunc` | char draw callback (`Text_PutChar`) installed by font select |
 | `sprintf` | `sprintf` (game-private) | '%' scan plus a switch on conversion chars; uses itoa/strlen |
 | `tu_1F3B0` functions | strcmp, strlen, memcpy, strchr, memmove, memset, strcpy, strncpy, strcat, stricmp, strnicmp, strncmp, itoa, ftoa, isprint, isalpha, isdigit, toupper, tolower, strlwr, strupr, atoi, atof (in ROM order `8001E7B0`…`8001EF7C`) | clear behaviour (m2c). Note memcpy/memset return the end pointer, so a project prefix may be preferable to libc names |
 | `sDigitChars` | `sDigitChars` | "0123456789ABCDEF" used by itoa/ftoa |

@@ -969,3 +969,105 @@ date,old,new,reason
 2026-11-27,D_801465C0,gChironPaths,Chiron's walking paths (Unk_801465C0[2])
 2026-11-27,src/game/tu_525B0,src/game/thief,"thief enemy: ""5 Dinars stolen!"", takes 5 dinars from gItems[1][0]"
 2026-11-27,src/game/tu_4A0E0,src/game/cyclops,"Cyclops boss: DLCYKE_* dialog, cykelair level, @CYCLOPS model, spawned into gBoss"
+2026-11-27,func_8005E390,Mojo_SetDrawClass,MOJO chunk 0x04 / property 3: draw class to update function and render state
+2026-11-27,func_8005E6FC,Obj_CopyProps,"copies 42 Object fields from the MOJO template, or resets them for a NULL source"
+2026-11-27,func_8005E980,Mojo_SetProperty,"""Undefined type in mojo!""; MOJO chunk 0x03 key/value"
+2026-11-27,func_800621A0,Actor_SetParams,per-actor-type defaults against the MOJO parameters
+2026-11-27,D_8014FFE0,gActorTypeLoaded,"set per type by actor_type_load, cleared per level"
+2026-11-27,D_8014FFD4,gMojoObjectSlot,*D_8014FFD4 = obj for named MOJO objects
+2026-11-27,D_800BDAD0,gWarpInPoints,"""Too many warpin points.  Max %d."" (20)"
+2026-11-27,D_800BD468,gWarpInCount,"""Too many warpin points.  Max %d."""
+2026-11-27,D_800BDE28,gGenObjCameras,"""Too many GENOBJ cameras:%d"" (10)"
+2026-11-27,D_800BDEA4,gGenObjCameraCount,"""Too many GENOBJ cameras:%d"""
+2026-11-27,D_800C7ED8,gShadowObjects,"""Too many shadows. Max %d"" (50)"
+2026-11-27,func_80050C44,Ares_SummonWaves,model 0x16 (Ares) only: waves of four at the D_80151F08 spawn points
+2026-11-27,func_800511C4,Ares_Split,creates two model-0x16 copies
+2026-11-27,func_800514CC,Ares_CopyVanish,the copies fade out and free themselves
+2026-11-27,D_800B5B20,gAresWave,wave state 0-6 of Ares_SummonWaves
+2026-11-27,D_80146570,sAresCopy1,first copy made by Ares_Split
+2026-11-27,D_80146574,sAresCopy2,second copy made by Ares_Split
+2026-11-27,D_80151F3C,gAresWaveKills,"kills in the Ares arena (area 0x2D), compared with 4"
+2026-11-27,func_8001F1D4,SetPrimColor,gDPSetPrimColor from four arguments
+2026-11-27,func_8001F21C,Text_SetColor,sets the text colour gTextR/G/B
+2026-11-27,func_8001F254,Text_SetColorAlpha,text colour with alpha
+2026-11-27,func_8001F2C4,Text_GetWidth,sums gGlyphWidths over a string
+2026-11-27,func_8001F304,Font_MeasureGlyphs,reads each glyph cell's width marker row into gGlyphWidths
+2026-11-27,func_8001F3E4,Text_SetPos,sets gTextX/gTextY
+2026-11-27,func_8001F3FC,Text_PutChar,draws one glyph at gTextX/gTextY and advances
+2026-11-27,func_8001F8BC,DrawScrollingTile,tiled texture rectangle with a scroll offset
+2026-11-27,func_8001FB88,DrawI8Mask,I8 texture rectangle
+2026-11-27,func_8001FF08,Dissolve_Update,"dissolve fade: tiled CI8 pattern with random offsets, TLUT alpha switched per entry"
+2026-11-27,func_800205C8,Tlut_SetAlphaAll,sets bit 0 of every TLUT entry
+2026-11-27,func_800205F0,Tlut_ClearAlphaAt,clears bit 0 of one TLUT entry
+2026-11-27,func_80020638,Tlut_SetAlphaOnly,sets bit 0 of one entry only
+2026-11-27,func_80020680,Tlut_ClearAlphaAll,clears bit 0 of every TLUT entry
+2026-11-27,func_800206C8,DrawImageCI8Plain,CI8 image blit without the extras of DrawImageCI8
+2026-11-27,func_80020B0C,DrawImageCI8Scaled,scaled CI8 image blit
+2026-11-27,func_80021470,DrawImagePlain,RGBA image blit
+2026-11-27,D_800BDA20,gFontId,"""Bad fontid""; selects gFont0 or gFontDigits"
+2026-11-27,D_800B4390,gFont0,font 0 descriptor (16x12 glyphs)
+2026-11-27,D_800B43A0,gFontDigits,font 1 descriptor (8x10 digits)
+2026-11-27,D_800B3F30,gFontDigitsGlyphs,glyph cells of gFontDigits
+2026-11-27,D_800AE0B0,gFont0Glyphs,glyph cells of gFont0
+2026-11-27,D_80103960,gGlyphWidths,per-glyph widths measured by Font_MeasureGlyphs
+2026-11-27,D_80103A60,gFontGlyphs,glyph cells of the current font
+2026-11-27,D_80103A64,gTextX,text cursor x
+2026-11-27,D_80103A68,gTextY,text cursor y
+2026-11-27,D_800B43B0,gFontWidth,current font glyph width
+2026-11-27,D_800B43B4,gFontHeight,current font glyph height
+2026-11-27,D_800B43DC,gTextR,text colour red
+2026-11-27,D_800B43E4,gTextG,text colour green
+2026-11-27,D_800B43E0,gTextB,text colour blue
+2026-11-27,func_8003D660,CheckRdramAddr,"""below 0x%x"" / ""above 0x%x"", bounds 0x80000000/0x80400000"
+2026-11-27,func_8003D6B8,SkaAnim_Create,mallocs and initialises the ska player of a model
+2026-11-27,func_8003F884,ModelActor_Destroy,model actor destroy
+2026-11-27,func_8003F8D4,ModelActor_Create,model actor create
+2026-11-27,func_8003F9E4,ModelActor_AnimLoop,"advances the animation, wrapping"
+2026-11-27,func_8003FA90,ModelActor_AnimOnce,"advances the animation, stopping at the end"
+2026-11-27,func_8003FCD4,ModelActor_SetAnim,"starts an animation (unk_A4/unk_A8, ska_load); ~140 callers"
+2026-11-27,func_8003FE34,ModelActor_RestartAnim,restarts the current animation
+2026-11-27,func_80040184,Model_Convert,"RSP model to F3DEX2 display list (""wrong rsp vers"", ""BAD RSP COMMAND2"", MTXLOAD/VTXLOAD/TRI)"
+2026-11-27,func_800411C0,Model_ConvertMode2,"mode-2 model to display list (""BAD RSP COMMAND3"")"
+2026-11-27,func_8004200C,Obj_OutsideCameraBox,camera-space position; 1 when beyond range
+2026-11-27,D_800F95A4,gModelTriCount,triangles counted by the model converters
+2026-11-27,func_800423AC,ska_anim_blend,saves the pose to blend from for N frames
+2026-11-27,func_8004263C,ska_anim_set_time,pose for a frame; time read back into obj->unk_124
+2026-11-27,func_80042D90,ska_rewind,"stream back to the first key, values to the bind pose"
+2026-11-27,func_80042F40,ska_decode_key,reads one key from the ska bit stream
+2026-11-27,func_800449F8,Model_BuildNodeMatrices,"per-node guMtxF2L, recursive over the children"
+2026-11-27,func_80044E80,Shadow_Draw,shadow texture projected on the ground under objects
+2026-11-27,D_800B5AC0,sSkaDefaultScaleRange,"{1, 0}, used when the ska header has no scale range"
+2026-11-27,D_800B5AC8,sIdentity3,"3x3 identity, default parent rotation of Model_BuildNodeMatrices"
+2026-11-27,D_800B5AF8,sShadowFrame,display list index of the shadow vertex buffer
+2026-11-27,D_80146180,sShadowVtxCount,shadow vertices used this frame
+2026-11-27,D_80146190,sShadowVtx,"shadow vertices, Vtx[2][30]"
+2026-11-27,func_800574F8,Arrow_Destroy,arrow (type 0x4A) destroy
+2026-11-27,func_800579CC,Arrow_Create,"arrow projectile, type 0x4A"
+2026-11-27,func_8005754C,Arrow_CreatePlayer,"arrow fired by player type 5 (aim, trail)"
+2026-11-27,func_80057D04,Arrow_Update,"arrow flight, hit dispatch to collision handlers, sticks"
+2026-11-27,func_800723D0,Serena_LoadModel,"player type 5 = ""Serena"" in the %CURRNAME table D_800B5F98; loads model slot 5"
+2026-11-27,func_8007242C,Serena_LoadPlayer,player type 5 setup
+2026-11-27,func_80072640,Serena_CreateNpc,Serena as an NPC
+2026-11-27,func_800727D4,Serena_InitNpc,NPC form init
+2026-11-27,func_80072964,Serena_NpcUpdate,NPC form update
+2026-11-27,func_80072A68,Serena_Create,player type 5 creator
+2026-11-27,func_80072BBC,Serena_Init,player type 5 init
+2026-11-27,func_80072D10,Serena_Die,player death
+2026-11-27,func_80072E70,Serena_AimPitch,bow aim pitch toward a target
+2026-11-27,func_80072F54,Serena_Jump,jump
+2026-11-27,func_800730A8,Serena_Update,main player update (Pause_Update tests it for player type 5)
+2026-11-27,func_800744D8,Serena_UpdateSector,sector tracking
+2026-11-27,func_80074730,Serena_Actions,"button actions: bow draw, aim, fire"
+2026-11-27,func_80075270,Serena_ScanContacts,collision scan against actors
+2026-11-27,func_8007584C,Serena_TakeHit,damage taken
+2026-11-27,func_800759A0,Serena_WalkPath,NPC walks gSerenaPath
+2026-11-27,func_80075BA8,Serena_InitPath,sets up gSerenaPath for the area
+2026-11-27,func_80075DE8,Player_FindAimTarget,first-person aim target into gAimTarget; also called by the camera
+2026-11-27,func_800761D8,Serena_Footsteps,footstep sounds
+2026-11-27,D_800BDD28,gAimTarget,aim target record set by Player_FindAimTarget
+2026-11-27,D_800B6B04,gSerenaDialogs,DLHIND_* dialog names per area
+2026-11-27,D_800B6C04,gAimBoxes,"aim boxes (head, body) per actor type"
+2026-11-27,D_801524F0,gSerenaPath,path walked by Serena_WalkPath
+2026-11-27,src/game/tu_3E260,src/game/model,"model actor TU: RSP model converters (""wrong rsp vers"", MTXLOAD/VTXLOAD/TRI), model actor create/draw/animation API"
+2026-11-27,src/game/tu_1FCA0,src/game/draw2d,"2D drawing: bitmap font text (""Bad fontid""), image blits, dissolve, TLUT alpha helpers"
+2026-11-27,src/game/tu_72FD0,src/game/serena,"player type 5, ""Serena"" in the %CURRNAME table D_800B5F98; DLHIND_* dialogs (the Golden Hind)"

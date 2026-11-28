@@ -31,7 +31,7 @@ number in each entry; the entries run `LevelSelect_Go`, which calls `func_80009E
 Retail opens the Vital Statistics screen on START (not in area 0x2C, not during a dialog/demo:
 `D_800BDE10`, `D_800BDDD0`, `D_800BCCD0` all 0, and only while the player object's `unk_170` is
 the function for its type `unk_10`: `func_8006DAAC` for 1–2, `func_800680BC` for 3–4,
-`func_800730A8` for 5). Retail never references `gPauseMenu`, so the debug menu is
+`Serena_Update` for 5). Retail never references `gPauseMenu`, so the debug menu is
 unreachable there; p2000 opens it on START instead (and with L in area 0x2C).
 
 Screen switching: R and Z cycle the three screens (Inventory: R → Map, Z → Stats; Map: R → Stats,
@@ -46,7 +46,7 @@ or out to 0 and then frees its resources (`func_800778E0`/`func_800784AC`/`func_
 Opening a screen (`Pause_OpenMap`, `Pause_OpenInventory`, `Pause_OpenStats`): `Resource_FreeTag(3)`,
 `func_80009850()`, `free(D_801525A4)`, saves the field of view `gCameraFov` (as an integer in
 `gPauseSavedFov`) and sets it to 45, then loads the screen's images with alloc tag 3 into slots of
-`gIconTable` (an image's resource ID, then its TLUT's; `func_800205F0`/`func_800205C8` fix the
+`gIconTable` (an image's resource ID, then its TLUT's; `Tlut_ClearAlphaAt`/`Tlut_SetAlphaAll` fix the
 TLUT alpha). `Pause_Close` undoes it: `func_8000CAC8()` (reloads the common resources:
 `gIconTable[0..]`), `D_801525A4 = malloc(0x1D9C0)` (PAL 0x208B0), restores the field of view,
 clears `gIconTable[13]` (the HUD's current-item icon, reloaded by `func_8000AA30` when 0) and
@@ -149,7 +149,7 @@ item's icon into it.
   bar), `func_8000CAC8(void)`, `Item_LoadIcon(s32 slot, s32 item)` in `tu_0A450.h`;
   `DrawImageCI8` (signature from `docs/resources.md`) and `DrawImage(image, x, y, ?, ?, ?, ?, u8
   *color)` in `tu_1FCA0.h`; new headers `tu_66C50.h`, `tu_6BA50.h`, `tu_72FD0.h` with
-  `func_800680BC`/`func_8006DAAC`/`func_800730A8` (`void (Object *)`, the player's `unk_170`).
+  `func_800680BC`/`func_8006DAAC`/`Serena_Update` (`void (Object *)`, the player's `unk_170`).
 - PAL-only bss `D_pal_800BD5E0`/`D_pal_800BD5E4` have a blank `tu`: they are `gIconTable[78..79]`
   (tu_0A450).
 

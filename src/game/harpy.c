@@ -6,7 +6,7 @@
 #include "src/game/tu_1C7E0.h"
 #include "src/game/tu_26510.h"
 #include "src/game/tu_304C0.h"
-#include "src/game/tu_3E260.h"
+#include "src/game/model.h"
 #include "src/game/tu_7A8B0.h"
 #include "src/game/harpy.h"
 #include "src/game/vecmath.h"
@@ -23,7 +23,7 @@ extern s32 D_800BDD5C[];
 #ifdef NON_MATCHING
 /* Scheduling of the first stores differs, as in Witch_Create. */
 Object *Harpy_Create(s32 x, s32 y, s32 z) {
-    Object *obj = func_8003F8D4(0x22, x, y, z);
+    Object *obj = ModelActor_Create(0x22, x, y, z);
 
     gHarpy = obj;
     obj->priority = 2;
@@ -47,7 +47,7 @@ Object *Harpy_Create(s32 x, s32 y, s32 z) {
     obj->unk_B4 = obj->unk_B8 = 10000;
     obj->type = 0x11;
     obj->scale[2] = obj->scale[1] = obj->scale[0] = 16.0f;
-    func_8003FCD4(obj, 0x23, 0x100);
+    ModelActor_SetAnim(obj, 0x23, 0x100);
     return obj;
 }
 #else
@@ -71,15 +71,15 @@ void Harpy_Defeated(Object *obj) {
     switch (obj->unk_8C) {
         case 0:
             func_8003FD98(obj, 0x28, 0x100);
-            done = func_8003FA90(obj);
+            done = ModelActor_AnimOnce(obj);
             if (done == 1) {
                 obj->unk_8C = done;
             }
             break;
 
         case 1:
-            func_8003FCD4(obj, 0x29, 0x100);
-            func_8003F9E4(obj);
+            ModelActor_SetAnim(obj, 0x29, 0x100);
+            ModelActor_AnimLoop(obj);
             func_8000B6C8(obj);
             obj->vel[0] = obj->vel[2] = 0.0f;
             obj->vel[1] = -600.0f;
@@ -102,7 +102,7 @@ void Harpy_Defeated(Object *obj) {
 
         case 2:
             func_8003FD98(obj, 0x24, 0x100);
-            done = func_8003FA90(obj);
+            done = ModelActor_AnimOnce(obj);
             if (done == 1) {
                 obj->unk_18 -= 6;
                 if (obj->unk_18 <= 0) {
@@ -135,9 +135,9 @@ void Harpy_Update(Object *obj) {
     func_8000B6C8(obj);
     obj->unk_E0 = 0;
     if (obj->unk_A4 < 0x28 ? obj->unk_A4 >= 0x25 : FALSE) {
-        done = func_8003FA90(obj);
+        done = ModelActor_AnimOnce(obj);
     } else {
-        done = func_8003F9E4(obj);
+        done = ModelActor_AnimLoop(obj);
     }
 
     /* A dead player counts as at least 5900 away. */
@@ -153,7 +153,7 @@ void Harpy_Update(Object *obj) {
     Obj_PlayAnimCycleSfx(obj);
     func_80031F44(obj, D_800BD2D0, 4);
     if (D_800BCCD0 != 0) {
-        func_8003FCD4(obj, 0x23, 0x100);
+        ModelActor_SetAnim(obj, 0x23, 0x100);
         return;
     }
     if (obj->unk_D4 != 0) {
@@ -163,7 +163,7 @@ void Harpy_Update(Object *obj) {
 
     switch (obj->unk_74) {
         case 0:
-            func_8003FCD4(obj, 0x23, 0x100);
+            ModelActor_SetAnim(obj, 0x23, 0x100);
             if (dist < 5800) {
                 if (guRandom() % 40 == 0) {
                     if (func_800338C0(obj)) {
@@ -181,7 +181,7 @@ void Harpy_Update(Object *obj) {
             break;
 
         case 1:
-            func_8003FCD4(obj, 0x23, 0x100);
+            ModelActor_SetAnim(obj, 0x23, 0x100);
             if (func_80034D7C(obj, obj->unk_78, obj->unk_7C, obj->unk_80, 200, 500, 0)) {
                 obj->unk_74 = 0;
             }
@@ -225,7 +225,7 @@ void Harpy_Update(Object *obj) {
             break;
 
         case 4:
-            func_8003FCD4(obj, 0x2A, 0x100);
+            ModelActor_SetAnim(obj, 0x2A, 0x100);
             if (func_80034D7C(obj, obj->unk_78, obj->unk_7C, obj->unk_80, 200, 700, 0)) {
                 obj->unk_74 = 0;
             }
@@ -256,7 +256,7 @@ void Harpy_Hurt(Object *obj) {
         func_8007E248(6, (s32)obj->unk_FC, 0, 16, 16, 0, (Object *)11,
                       (Object *)(s32)(obj->unk_12C - 50.0f), 300, 150, -1300, (void *)15, 1);
     }
-    if (func_8003FA90(obj) == 1) {
+    if (ModelActor_AnimOnce(obj) == 1) {
         obj->unk_170 = Harpy_Update;
     }
 }

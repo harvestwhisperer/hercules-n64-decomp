@@ -72,7 +72,7 @@ No candidates.
 src/game/tu_66480 Trigger_Update candidate pad; level trigger list (add/poll/reset)
 ```
 
-## src/game/tu_66C50, src/game/tu_6BA50, src/game/tu_72FD0 — three level modules from one template
+## src/game/tu_66C50, src/game/tu_6BA50, src/game/serena — three level modules from one template
 
 These three TUs are per-level "stage" modules with the same function layout. All three have the
 `DLOBJ_%s_%d` and `Camera index: %d referes to invalid path.\n` strings. Each starts with a
@@ -132,22 +132,22 @@ Rejected:
   together in all three modules. Not a cut.
 - `func_8006B460`: spawn pair. Its 66C50 counterpart 800663F4 is `no`. Not a cut.
 
-### src/game/tu_72FD0
+### src/game/serena
 
-Level module for level 5. It also has `func_80075DE8`, called by tu_2ABE0, with a big float
+Level module for level 5. It also has `Player_FindAimTarget`, called by tu_2ABE0, with a big float
 table at `D_800B6C0C`.
 
 ```
-src/game/tu_72FD0 func_800723D0 candidate pad; level module (level 5), same template as tu_66C50/tu_6BA50
+src/game/serena Serena_LoadModel candidate pad; level module (level 5), same template as tu_66C50/tu_6BA50
 ```
 
 Rejected:
-- `func_80072640`: its counterparts 800663F4 (`no`) and 8006B460 (0.76/0.80) mean no cut.
-- `func_80072D10`: called only by main func_800730A8, so it is a static of main. Counterparts
+- `Serena_CreateNpc`: its counterparts 800663F4 (`no`) and 8006B460 (0.76/0.80) mean no cut.
+- `Serena_Die`: called only by main Serena_Update, so it is a static of main. Counterparts
   80066D74 and 8006BB44 are `no`. Not a cut.
-- `func_80074730`: called only by 800730A8, so it is a static of main. Level-specific statics sit
+- `Serena_Actions`: called only by 800730A8, so it is a static of main. Level-specific statics sit
   at this position in every module. Not a cut.
-- `func_80075940`, `func_800759A0`: counterparts 80071684 and 80071720 are `no`. 800759A0 calls
+- `func_80075940`, `Serena_WalkPath`: counterparts 80071684 and 80071720 are `no`. 800759A0 calls
   main and is called by 800744D8 and 80075BA8 on both sides. Not a cut.
 
 Name for the template (suggestion only): these could become `src/game/level_<name>` once the
@@ -165,7 +165,7 @@ all point to LevelSelect_Go. Every non-start function is `no`. No candidates.
 src/game/pause Pause_Update candidate pad; pause menu (PAUSED / Level Select / Inventory / Map / Vital Statistics)
 ```
 
-Odd: in us `D_800B780C` is a single word of tu_72FD0 (read and written by func_800761D8), but the
+Odd: in us `D_800B780C` is a single word of tu_72FD0 (read and written by Serena_Footsteps), but the
 splat label runs 800B780C–800B7A58 and swallows the start of tu_77150's menu table at
 **800B7810**. That address is 16-aligned and is the right .data start for tu_77150. A data label
 `gPauseMenu` (owner tu_77150) should be added so that `D_800B780C` is 4 bytes. The same likely
@@ -245,7 +245,7 @@ part boundaries 8007E248, 80081BA8 and 800820A4 are all `no` in .text anyway. It
 
 ## src/game/witch and src/game/harpy — two actor modules from one template
 
-Each is one actor type. A spawn function calls `func_8003F8D4(0x21|0x22, x, y, z)`, sets the
+Each is one actor type. A spawn function calls `ModelActor_Create(0x21|0x22, x, y, z)`, sets the
 type (0x10/0x11), stores the instance in `gWitch`/`gHarpy`, and installs an AI callback
 (80083FE0 / 800853DC). There is a damage/hit handler called from tu_2E080, tu_56610 and the three
 level modules (80084AF0 / 80085A8C), plus random-wander helpers (800845C8 ≈ 800858B4, 0.98).

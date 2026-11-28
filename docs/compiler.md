@@ -78,6 +78,17 @@ inline wherever a prototype is visible. Yet all 45 `sqrtf` calls are the builtin
   `lhu` + `bgtz`;
 - an argument that differs per branch around one call is two calls in the source; a parameter
   copied into a local (`fx = ground`) can fix the prologue order.
+- jump-table values that the ROM sends to the epilogue (or the end of the `switch`) are explicit
+  empty `case` labels; without them the table starts higher or shrinks, and only the full build
+  notices (relocations are masked);
+- a compare tree `== 0x1A; < 0x1B; == 0x19` is a three-case `switch` with two empty cases; GNU
+  case ranges (`case 1 ... 4:`) reproduce range trees;
+- `x - (flag != 0)` is turned into branches unless the comparison is its own variable first;
+- `width + 1` as a variable divisor gives `div`, a constant gives a reciprocal multiply;
+- `*(table[i] + j)` reproduces the ROM's address order for struct copies where `table[i][j]` does
+  not;
+- a local `debug = 0` before a loop keeps in-loop `DebugPrintf` calls as dead code while prints
+  before the loop are folded away (their strings stay unreferenced in `.rodata`).
 - `compare_func.py` adds `-fno-builtin` only for files under `src/`: scratch copies elsewhere need
   `--opt="-O2 -fno-builtin"`.
 
@@ -93,7 +104,7 @@ Reproduce (after `tools/setup/setup_sn.sh` and `make VERSION=us`):
 
 ```
 tools/compare_func.py -t sn272 research/compiler/probe_float.c   Mtx3_Identity Vec3_Dot Vec3_Scale
-tools/compare_func.py -t sn272 research/compiler/probe_nonleaf.c func_800266F0 func_8003F884 func_8007CFC8
+tools/compare_func.py -t sn272 research/compiler/probe_nonleaf.c func_800266F0 ModelActor_Destroy func_8007CFC8
 ```
 
 ## Evidence from the ROM before probing

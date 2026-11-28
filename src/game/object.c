@@ -10,7 +10,7 @@ extern Object *sObjPoolLimit; /* last slot: in-use limit */
 extern Object *sObjPoolLast; /* last slot: high-water cap */
 extern Object *D_800CDBD0;
 extern Object *D_800EB9F8;
-extern Object *D_800C7ED8[];
+extern Object *gShadowObjects[];
 
 /* Default object callback: does nothing. */
 void Obj_NoOp(Object *obj) {
@@ -134,7 +134,7 @@ INCLUDE_ASM("src/game/object", Obj_Create);
 #endif
 
 /* Runs every object's update in priority order 0..15 (type 9 not while paused), then
- * func_80044E80 for D_800BD2D0 and the D_800C7ED8 list. */
+ * Shadow_Draw for D_800BD2D0 and the gShadowObjects list. */
 void Obj_UpdateAll(void) {
     Object *obj;
     s32 prio;
@@ -152,13 +152,13 @@ void Obj_UpdateAll(void) {
     if (gPauseScreen == 0 && D_800BCCD0 == 0) {
         if (D_800BD2D0 != NULL && D_800BD2D0->type != 0 && D_800BD2D0->unk_B4 > 0 &&
             D_800BD2D0->unk_18 == 0xFF) {
-            func_80044E80(D_800BD2D0->unk_FC, D_800BD2D0->unk_130, 0);
+            Shadow_Draw(D_800BD2D0->unk_FC, D_800BD2D0->unk_130, 0);
         }
         if (D_800BCCD0 == 0 && D_800BDE10 == 0) {
             for (i = 0; i < D_800BD2E4; i++) {
-                obj = D_800C7ED8[i];
+                obj = gShadowObjects[i];
                 if (obj->type != 0 && obj->unk_B4 > 0 && obj->unk_18 > 0x40) {
-                    func_80044E80(obj->unk_FC, obj->unk_130, 0);
+                    Shadow_Draw(obj->unk_FC, obj->unk_130, 0);
                 }
             }
         }

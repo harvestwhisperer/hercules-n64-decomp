@@ -7,7 +7,7 @@
 #include "src/game/tu_0A450.h"
 #include "src/game/main.h"
 #include "src/game/rsc.h"
-#include "src/game/tu_3E260.h"
+#include "src/game/model.h"
 
 #define RSC_SLOT_COUNT 0x8B6   /* resource slots, indexed by resource ID */
 #define MODEL_SLOT_COUNT 0x267 /* model slots */
@@ -168,7 +168,7 @@ Gfx *ModelSlot_GetDL(s32 slot) {
 void func_8001B010(void) {
 }
 
-/* Loads model resource `id` into model slot `slot`, converted with func_80040184. */
+/* Loads model resource `id` into model slot `slot`, converted with Model_Convert. */
 void func_8001B018(s32 slot, s32 id, s32 arg2, s32 arg3) {
     func_8001B828(slot, id, arg2, arg3, 0);
 }
@@ -193,7 +193,7 @@ void *func_8001B038(s32 i) {
 #ifdef NON_MATCHING
 /*
  * Loads model resource `id` into model slot `slot` and converts it to a display list
- * (func_800411C0 if `mode` is 2, else func_80040184). If `id` is already loaded the slot shares
+ * (Model_ConvertMode2 if `mode` is 2, else Model_Convert). If `id` is already loaded the slot shares
  * the slot that holds it. With `withBuffers`, reserves the D_800F8240/D_800F6F00 buffers and
  * fills them (Geom_BuildModelTris). The display list is then moved down over the command stream and
  * the heap block shrunk to fit. Returns `slot`.
@@ -242,10 +242,10 @@ s32 func_8001B068(s32 slot, s32 id, s32 arg2, s32 arg3, s32 mode, s32 withBuffer
         case 0:
         case 1:
         default:
-            end = func_80040184(slot, model, (u8 *)model + size);
+            end = Model_Convert(slot, model, (u8 *)model + size);
             break;
         case 2:
-            end = func_800411C0(slot, model);
+            end = Model_ConvertMode2(slot, model, (u8 *)model + size);
             break;
     }
 
@@ -422,10 +422,10 @@ s32 func_8001B828(s32 slot, s32 id, s32 arg2, s32 arg3, s32 mode) {
         case 0:
         case 1:
         default:
-            end = func_80040184(slot, model, (u8 *)model + size);
+            end = Model_Convert(slot, model, (u8 *)model + size);
             break;
         case 2:
-            end = func_800411C0(slot, model);
+            end = Model_ConvertMode2(slot, model, (u8 *)model + size);
             break;
     }
     D_800F8240[slot] = NULL;

@@ -14,12 +14,12 @@ Evidence:
   named `witch01`..`witch20` (node and texture name tables, `docs/resources.md` model
   layout). The name "witch" comes only from those texture names; the legless model fits the
   behaviour of rising out of the ground and sinking back.
-- `Witch_Create` creates it with `func_8003F8D4(0x21, x, y, z)`: type 0x10, priority 2,
+- `Witch_Create` creates it with `ModelActor_Create(0x21, x, y, z)`: type 0x10, priority 2,
   health `unk_B4 = unk_B8 = 10000`, scale 16, `unk_128 = 110`, `unk_12C = 350` (how far it
   sinks below its spawn height), `RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0)`. It starts 350
   below its spawn height (`unk_68 = y`, `unk_6C = x`, `unk_70 = z`) and stores itself in
   `gWitch`, which nothing reads.
-- Animations: 0x20 idle/move, 0x21 attack (started at speed 0x180 with `func_8003FE34`),
+- Animations: 0x20 idle/move, 0x21 attack (started at speed 0x180 with `ModelActor_RestartAnim`),
   0x22 hurt and defeated.
 - Sounds (`Audio_PlaySfxAt`): bank 0 0x76/0x77 in the attack swing (animation time 22..25,
   once per attack via `unk_DC`), bank 2 0x5D random ambient (1 in 3 every 16 frames while
@@ -53,7 +53,7 @@ times (written out each time; the ROM has three copies).
 | `Witch_Rise` | rise by `step` up to `unk_68`; copy to `unk_138` | `Witch_Update` | matching | `Witch_Rise` (tentative) |
 | `Witch_Sink` | sink by `step` down to `unk_68 - unk_12C`; copy to `unk_138` | `Witch_Update`, `Witch_Hurt`, `Witch_Defeated` | matching | `Witch_Sink` (tentative) |
 | `Witch_Defeated` | defeated: count it in `D_800BDD5C[unk_34]`, animation 0x22; then sink 16 per frame and destroy itself at the bottom | `Witch_Update`, `Witch_Contact` (also as `unk_170`) | matching | `Witch_Defeated` (tentative) |
-| `Witch_Contact` | contact with `other` (player character or NULL), args `(obj, other, s32 range[3], maxDist, damage, arg5, push, arg7)`: attack hit on `other` (animation 0x21, time 25..33, `func_800310FC(obj, other, 0x6000, 320)`, not while `D_800C818C`; `other->unk_28 = 0xAA`, `unk_30 = 40`, `func_80031770(obj, other, 95)`), range limits 200/600/200 and distance 200 → `func_8002FAD4`; then, if risen and `unk_74 == 0` and `func_8003382C(other, obj, arg7, 0xA000)`: `unk_28 = 0xC4`, `unk_30 = arg5`, `func_80031770(other, obj, damage)` → defeated or hurt. Returns bit 0 hit taken, bit 1 attack landed | `tu_304C0/func_80031AB0`, `tu_304C0/func_80034F4C`, `tu_56610/func_80057D04`, `tu_66C50/func_80069990`, `tu_6BA50/func_8006F578`, `tu_6BA50/func_80070848` (x2), `tu_72FD0/func_80074730`, `tu_72FD0/func_80075270` | NON_MATCHING: register allocation (ROM: the four limits 200/600/200/200 each in its own saved register, `range`/`maxDist`/`push`/`canHit` spilled; ours: constants merged or rematerialised, frame 0x70 instead of 0x88) | `Witch_Contact` (tentative) |
+| `Witch_Contact` | contact with `other` (player character or NULL), args `(obj, other, s32 range[3], maxDist, damage, arg5, push, arg7)`: attack hit on `other` (animation 0x21, time 25..33, `func_800310FC(obj, other, 0x6000, 320)`, not while `D_800C818C`; `other->unk_28 = 0xAA`, `unk_30 = 40`, `func_80031770(obj, other, 95)`), range limits 200/600/200 and distance 200 → `func_8002FAD4`; then, if risen and `unk_74 == 0` and `func_8003382C(other, obj, arg7, 0xA000)`: `unk_28 = 0xC4`, `unk_30 = arg5`, `func_80031770(other, obj, damage)` → defeated or hurt. Returns bit 0 hit taken, bit 1 attack landed | `tu_304C0/func_80031AB0`, `tu_304C0/func_80034F4C`, `tu_56610/Arrow_Update`, `tu_66C50/func_80069990`, `tu_6BA50/func_8006F578`, `tu_6BA50/func_80070848` (x2), `tu_72FD0/Serena_Actions`, `tu_72FD0/Serena_ScanContacts` | NON_MATCHING: register allocation (ROM: the four limits 200/600/200/200 each in its own saved register, `range`/`maxDist`/`push`/`canHit` spilled; ours: constants merged or rematerialised, frame 0x70 instead of 0x88) | `Witch_Contact` (tentative) |
 
 `busy` in the contact handlers: `other->unk_10` 1-2 with `unk_7C != 0`, 3-4 with `unk_50 != 0`,
 or (1-5) `D_800BCCD0 != 0` suppresses only the hit sound and effect, not the hit itself.
@@ -79,11 +79,11 @@ or (1-5) `D_800BCCD0 != 0` suppresses only the hit sound and effect, not the hit
 - Prototypes added (from the call sites): `tu_304C0.h` `func_8002FAD4`, `func_800310FC`,
   `func_80031770`, `func_80031AB0`, `func_80032E68`, `func_8003382C`, `func_800338C0`,
   `func_8003390C`, `func_80033D74`, `func_80034CD4`, `func_80034D7C`, `func_80034F4C`;
-  `tu_3E260.h` `func_8003FD98`, `func_8003FE34` (same `(obj, anim, speed)` shape as
-  `func_8003FCD4`); `tu_0A450.h` `func_8000B75C`; `tu_7A8B0.h` `func_8007DA5C(obj, u8 *rgb)`.
+  `tu_3E260.h` `func_8003FD98`, `ModelActor_RestartAnim` (same `(obj, anim, speed)` shape as
+  `ModelActor_SetAnim`); `tu_0A450.h` `func_8000B75C`; `tu_7A8B0.h` `func_8007DA5C(obj, u8 *rgb)`.
 - Existing prototypes changed (return value used by `tu_85C10`, both return in `$v0` in their
   asm): `collision.h` `Obj_MoveAndLand` `void` → `s32` (nonzero when it landed on the floor);
-  `tu_3E260.h` `func_8003F9E4` `void` → `s32` (same kind of flag as `func_8003FA90`).
+  `tu_3E260.h` `ModelActor_AnimLoop` `void` → `s32` (same kind of flag as `ModelActor_AnimOnce`).
 - `func_8007E248`: type 6 (hit effect) passes a position pointer as `arg1`, 11 as `owner` and a
   height (`unk_12C - 50`, truncated) as `target`; the C casts. The prototype's `owner`/`target`
   names fit only some types; `arg1` should be a pointer (`f32 *pos`).

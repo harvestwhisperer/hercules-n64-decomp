@@ -12,7 +12,7 @@ src/game/resource func_8001ABA0 candidate pad holds RESOURCE.c __FILE__ user (fu
 src/game/heap func_8001C980 candidate pad
 src/game/rsc func_8001CF90 candidate pad
 src/game/string func_8001E7B0 candidate pad
-src/game/tu_1FCA0 func_8001F0A0 candidate pad
+src/game/draw2d func_8001F0A0 candidate pad
 src/game/tu_23C40 func_80023040 candidate pad
 src/game/sprintf func_80023480 candidate pad
 src/game/audio func_80023670 candidate pad
@@ -25,7 +25,7 @@ src/game/fade func_80026B50 candidate pad
 src/game/save func_80027310 candidate pad pal appends func_pal_8002A08C/8002A0F8 at its end
 src/game/camera func_80029FE0 candidate pad
 src/game/collision func_8002D480 candidate pad
-src/game/tu_3E260 func_8003D660 candidate pad
+src/game/model func_8003D660 candidate pad
 src/game/ska func_800420F0 candidate pad
 src/game/mnem func_80045B00 candidate pad
 src/game/braxis func_80046A30 candidate pad
@@ -42,7 +42,7 @@ src/game/dialog func_80063270 candidate pad
 src/game/tu_66480 func_80065880 candidate pad
 src/game/tu_66C50 func_80066050 candidate pad
 src/game/tu_6BA50 func_8006AE50 candidate pad
-src/game/tu_72FD0 func_800723D0 candidate pad
+src/game/serena func_800723D0 candidate pad
 src/game/pause func_80076550 candidate pad
 src/game/sched func_80079310 candidate pad
 src/game/tu_7A5D0 func_800799D0 candidate pad

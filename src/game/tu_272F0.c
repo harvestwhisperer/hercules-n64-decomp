@@ -9,7 +9,7 @@
 #include "src/game/tu_13540.h"
 #include "src/game/renderstate.h"
 #include "src/game/main.h"
-#include "src/game/tu_1FCA0.h"
+#include "src/game/draw2d.h"
 #include "src/game/tu_23C40.h"
 #include "src/game/tu_272F0.h"
 #include "src/game/tu_7A8B0.h"
@@ -25,7 +25,7 @@ extern s32 D_800BDD58;
 extern s32 D_800BCC88;
 extern s32 D_800BDDC4;
 extern s32 D_800BD9D8;
-extern s32 D_800BDA20;
+extern s32 gFontId;
 extern s32 D_800BDE9C;
 extern s32 D_800C8190;
 extern f32 D_800C81A0;
@@ -117,7 +117,7 @@ void func_800269B8(void) {
     D_800BCC88 = 1;
     D_800BDDC4 = -1;
     D_800BD9D8 = 0;
-    D_800BDA20 = -1;
+    gFontId = -1;
     D_8017A8A0 = 0;
     D_800BDEA0 = 0;
     D_800BDE9C = 0;

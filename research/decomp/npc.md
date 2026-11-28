@@ -17,7 +17,7 @@ Evidence:
   strings sit at 0x80003EF0/0x80003F00, i.e. this TU's `.rodata` starts there, not at the
   configured 0x80003F10).
 - All creators are called from `mojo/actor_spawn` (one switch case each); `func_8005C028`
-  from `mojo/Mojo_LoadLevel`. Every creator makes the object with `func_8003F8D4(model, x, y,
+  from `mojo/Mojo_LoadLevel`. Every creator makes the object with `ModelActor_Create(model, x, y,
   z)` (model = slot 0x27..0x37), stores it in `D_800BCA38[model]` (object of each model slot)
   and most also in `D_80145F70[n]`, the array `DialogCam.obj` indexes (dialog camera targets).
 - Object types 0x28..0x37, 0x3B..0x3D; `Npc_PushOut` (push the player out of an NPC) has a
@@ -39,7 +39,7 @@ Evidence:
 
 | Function | What | Callers | Status | Proposed name |
 |---|---|---|---|---|
-| `Npc_PushOut` | push `other` out of an NPC's box/radius (per-type sizes) | `tu_66C50/func_80069990`, `func_8006F578`, `func_80075270` | NON_MATCHING: abs temp in `$v1` instead of `$v0` | `Npc_PushOut` (tentative) |
+| `Npc_PushOut` | push `other` out of an NPC's box/radius (per-type sizes) | `tu_66C50/func_80069990`, `func_8006F578`, `Serena_ScanContacts` | NON_MATCHING: abs temp in `$v1` instead of `$v0` | `Npc_PushOut` (tentative) |
 | `Salmoneus_Create` | create Salmoneus (model 0x28, type 0x29), "DLSALMO_SHOPPING" | `actor_spawn` | NON_MATCHING: store scheduling | `Salmoneus_Create` (tentative) |
 | `Salmoneus_Update` | Salmoneus update | object `unk_170` | matching | `Salmoneus_Update` (tentative) |
 | `Chiron_Create` | create Chiron (model 0x27, type 0x28), his paths, `update = ModelActor_Draw` | `actor_spawn` | NON_MATCHING: store scheduling (paths and rest match) | `Chiron_Create` (tentative) |
@@ -51,8 +51,8 @@ Evidence:
 | `func_800597B4` | create NPC model 0x2B, type 0x2D (no trigger) | `actor_spawn` | NON_MATCHING: store scheduling | — |
 | `Cat_Create` | create the cat (model 0x2C, type 0x2E) | `actor_spawn` | NON_MATCHING: store scheduling | `Cat_Create` (tentative) |
 | `Cat_Update` | cat state machine (runs off when approached) | object `unk_170` | NON_MATCHING: frame 0x10 smaller, registers | `Cat_Update` (tentative) |
-| `func_80059EBC` | init a townsperson object (type 0x1E) | `mojo/func_8005E980` | NON_MATCHING: store scheduling | — |
-| `Townsperson_Hit` | attack on a townsperson: push out, hit test, knock over | `tu_304C0/func_80031AB0`, `func_80057D04`, `func_80069990`, `func_8006F578`, `func_80070848`, `func_80074730`, `func_80075270` | NON_MATCHING: block layout of the early returns, registers | `Townsperson_Hit` (tentative) |
+| `func_80059EBC` | init a townsperson object (type 0x1E) | `mojo/Mojo_SetProperty` | NON_MATCHING: store scheduling | — |
+| `Townsperson_Hit` | attack on a townsperson: push out, hit test, knock over | `tu_304C0/func_80031AB0`, `Arrow_Update`, `func_80069990`, `func_8006F578`, `func_80070848`, `Serena_Actions`, `Serena_ScanContacts` | NON_MATCHING: block layout of the early returns, registers | `Townsperson_Hit` (tentative) |
 | `Townsperson_KnockOver` | knocked over: slide, tip over, count for the 0x5E/0x5F trigger groups, fade | `Townsperson_Hit`, `tu_304C0/func_80030824`, `func_80034248` | matching | `Townsperson_KnockOver` (tentative) |
 | `Obj_FadeOut` | fade out and destroy | `Townsperson_KnockOver` | matching | `Obj_FadeOut` (tentative) |
 | `func_8005A608` | create NPC model 0x2D, type 0x2F (no behaviour) | `actor_spawn` | NON_MATCHING: store scheduling | — |
@@ -140,7 +140,7 @@ Version diff line (for `docs/version_diffs.md`): `Hephaestus_Talk` — PAL passe
 
 ## Toolchain / matching notes
 
-- Creators: every `func_8003F8D4` creator differs only in where the scheduler puts the three
+- Creators: every `ModelActor_Create` creator differs only in where the scheduler puts the three
   `mtc1/cvt.s.w` of x/y/z relative to the first integer field stores (ROM: right after the
   `priority` store, before e.g. `unk_18`). No natural statement order reproduces it (hill-climb
   over store orders reaches 2 diffs only with nonsensical orders); `Minotaur_Create` with the

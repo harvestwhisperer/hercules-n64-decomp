@@ -25,18 +25,18 @@ Evidence:
   Model 424 is a biped (`Bip01` rig, 17 nodes) with 21 textures named `ba*` (`baface`,
   `bachest`, `balegbk`, `babootsd`, ...) and `iohair`; "ba" may stand for "bandit" (unconfirmed).
 - In area 0x2D the thief's aggro range is 20000 instead of 2000 and each one killed increments
-  `D_80151F3C`, which the Ares TU (`ares/func_80050C44`) resets and compares with 4 (waves of
+  `gAresWaveKills`, which the Ares TU (`ares/Ares_SummonWaves`) resets and compares with 4 (waves of
   four), and `ares/func_8004BC6C` increments the same way: the Ares arena spawns thieves as
   minions.
 - `tu_304C0` installs `Thief_Update` as `unk_170` (`func_80034248`, `func_80034F4C`), calls and
   installs `Thief_KnockedDown` (`func_80034248`), and the attack code calls `Thief_Contact` directly
-  (`func_80031AB0`, `func_80034F4C`, `tu_56610/func_80057D04`, `tu_66C50/func_80069990`,
-  `tu_6BA50/func_8006F578`, `tu_6BA50/func_80070848` x2, `tu_72FD0/func_80074730`).
+  (`func_80031AB0`, `func_80034F4C`, `tu_56610/Arrow_Update`, `tu_66C50/func_80069990`,
+  `tu_6BA50/func_8006F578`, `tu_6BA50/func_80070848` x2, `tu_72FD0/Serena_Actions`).
 - No `.data`/`.bss`; all `.rodata` belongs to single functions.
 
-Creation: `func_8003F8D4(0x13, x, y, z)`, priority 2, `unk_18` 0xFF, health `unk_B4 = unk_B8 = 1`,
+Creation: `ModelActor_Create(0x13, x, y, z)`, priority 2, `unk_18` 0xFF, health `unk_B4 = unk_B8 = 1`,
 scale 16, sizes `unk_128/12C/130 = 200/300/120`, `RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0)`,
-`unk_AC = &D_800BDD40`, `unk_80 = unk_84 = -1`, animation 0x105 via `func_8003FE34`.
+`unk_AC = &D_800BDD40`, `unk_80 = unk_84 = -1`, animation 0x105 via `ModelActor_RestartAnim`.
 
 Animations: 0x104 walk (speed 0x11E), 0x105 stand, 0x106 attack (0x180, hits at times 23..32,
 swing sound 0x33 at 18..21), 0x107 run (800), 0x108 lunge (`func_8003FD98`, moves at 700, hits
@@ -64,7 +64,7 @@ cooldown; `unk_D8` footstep flags; `unk_34` index into the counters `D_800BDD5C`
 | Function | What | Callers | Status | Proposed name |
 |---|---|---|---|---|
 | `Thief_Create` | create at (x, y, z) (above); state `Thief_Update` | `actor_spawn` (id 8) | NON_MATCHING: scheduling of the first stores (as `Witch_Create`, `Harpy_Create`) | `Thief_Create` (tentative) |
-| `Thief_Defeated` | defeated: when the animation ends count in `D_800BDD5C[unk_34]`, priority 8, fade by 6; at 0 `func_80032E68`, destroy, `D_80151F3C++` in area 0x2D | `Thief_Update`, `Thief_KnockedDown`, `Thief_Contact` (also as `unk_170`) | matching | `Thief_Defeated` (tentative) |
+| `Thief_Defeated` | defeated: when the animation ends count in `D_800BDD5C[unk_34]`, priority 8, fade by 6; at 0 `func_80032E68`, destroy, `gAresWaveKills++` in area 0x2D | `Thief_Update`, `Thief_KnockedDown`, `Thief_Contact` (also as `unk_170`) | matching | `Thief_Defeated` (tentative) |
 | `Thief_Wander` | wander around (homeX, homeZ) within radius: walk 0x104 at 110*2 with random turns, head home when outside the radius or out of sector `unk_80` (`func_8003109C` cone test, `func_8000B6FC` undo); faces the player while within `unk_64` and `player->unk_44 > 30` | `Thief_Update`, `Thief_TurnToPlayer` | matching | `Thief_Wander` (tentative) |
 | `Thief_Approach` | approach the player at `dist`: beyond 800 run (0x107) at 800 when `func_800338C0`; 230..800 run or (1/37) lunge 0x108; within 230 attack 0x106 or (1/7, not area 0x2D) steal 0x114; faces the player (0x112) while `player->unk_C4 >= 0xA80` | `Thief_Update` | NON_MATCHING: `anim = 0x107` lands in the call's delay slot instead of the branch's | `Thief_Approach` (tentative) |
 | `func_800524BC` | hit sound by player type (1-2: 0x72/0x73 bank 0; 3-4: 0x7E..0x81 bank 1) | `Thief_Hurt`, `Thief_KnockedDown`, `Thief_Contact` | matching | — |
@@ -110,7 +110,7 @@ cooldown; `unk_D8` footstep flags; `unk_34` index into the counters `D_800BDD5C`
   `ObjectisInSector(Object *, s32 sector)`, `func_8003547C(Object *)`, `func_80035550(Object *)`.
 - `D_800BDD5C`: used as `s32 []` indexed by `unk_34`, as in witch/harpy (still declared
   `extern s32` "effects volume" in `audio.c`/`save.c`; unresolved, declared locally here).
-- `D_80151F3C`: thief kills in area 0x2D (Ares waves); declared locally.
+- `gAresWaveKills`: thief kills in area 0x2D (Ares waves); declared locally.
 - `Object` fields used here are all existing named/`unk_` fields; no layout change needed.
 
 ## Toolchain / matching notes

@@ -1,5 +1,5 @@
 /* Compiler-identification probe: non-leaf game functions (prologue/epilogue, delay-slot fill).
- * Run: tools/compare_func.py -t <toolchain> research/compiler/probe_nonleaf.c func_800266F0 func_8003F884 func_8007CFC8 */
+ * Run: tools/compare_func.py -t <toolchain> research/compiler/probe_nonleaf.c func_800266F0 ModelActor_Destroy func_8007CFC8 */
 
 void func_80011120(void);
 void func_80026718(void);
@@ -13,7 +13,7 @@ void func_800266F0(void) {
     func_80026718();
 }
 
-void func_8003F884(char *obj) {
+void ModelActor_Destroy(char *obj) {
     free(*(void **)(obj + 0x188));
     ska_anim_free(*(void **)(obj + 0x178));
     free(*(void **)(obj + 0x178));

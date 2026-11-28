@@ -25,7 +25,7 @@ Evidence:
   {180,180,0,80}, 4)` (the `DrawTrailEffect` object of `tu_0A450`) and kept in `unk_7C`; its
   `unk_50` is set to -40 when an attack starts, 0xFFFF during the hit frames, -60 afterwards.
 
-Animations (`func_8003FCD4(obj, anim, speed)`): 0x94 walk, 0x95 stand, 0x96 swing (hit frames
+Animations (`ModelActor_SetAnim(obj, anim, speed)`): 0x94 walk, 0x95 stand, 0x96 swing (hit frames
 21–33 and 36–41), 0x97 run, 0x98 lunge (`func_8003FD98`; hit frames 15–20, moves at 700),
 0x99 death, 0x9A after a hit when the player is dead, 0x9C/0x9D hurt, 0x9E knocked down,
 0xA1 rush (moves at 800, hit frames always), 0xA2 block → rush transition, 0xA4 block.
@@ -54,8 +54,8 @@ time; `unk_170` state.
 
 | Function | What | Callers | Status | Proposed name |
 |---|---|---|---|---|
-| `Minotaur_Create` | create at (x, y, z) with `model` (`func_8003F8D4`), fields above, trail object, animation 0x95; returns it | `actor_spawn` (models 0xA/0xB/0xC, stored in `gBoss`) | matching | `Minotaur_Create` (tentative) |
-| `Minotaur_Defeated` | defeated: death cry and animation 0x99, music fade (`Audio_SetMusicFade(-(D_800BD464 / 23))`); fades out after the animation, then area song, `func_80032E68`, destroys trail and self, `DLMINO_*` dialog by area if the player lives. Stores `func_8003FA90`'s result in `D_800B5B00` (never read elsewhere) | `Minotaur_Update`, itself (`unk_170`) | matching | `Minotaur_Defeated` (tentative) |
+| `Minotaur_Create` | create at (x, y, z) with `model` (`ModelActor_Create`), fields above, trail object, animation 0x95; returns it | `actor_spawn` (models 0xA/0xB/0xC, stored in `gBoss`) | matching | `Minotaur_Create` (tentative) |
+| `Minotaur_Defeated` | defeated: death cry and animation 0x99, music fade (`Audio_SetMusicFade(-(D_800BD464 / 23))`); fades out after the animation, then area song, `func_80032E68`, destroys trail and self, `DLMINO_*` dialog by area if the player lives. Stores `ModelActor_AnimOnce`'s result in `D_800B5B00` (never read elsewhere) | `Minotaur_Update`, itself (`unk_170`) | matching | `Minotaur_Defeated` (tentative) |
 | `Minotaur_Wander` | wander around home (`unk_6C`, `unk_70`) within `unk_40`: walks at 240 with random turns, heads home when outside; faces the player while `unk_B0 <= 5000` and `player->unk_44 > 30`; target heading in `D_80146560` | `Minotaur_Update`, `Minotaur_TurnToPlayer` | matching | `Minotaur_Wander` (tentative) |
 | `Minotaur_Fight` | fight at distance `dist`: run at the player beyond 900; else if `player->unk_C4 < 0x1000` lunge (0x98, 400..900) or swing (0x96); else turn to the player | `Minotaur_Update` | matching | `Minotaur_Fight` (tentative) |
 | `Minotaur_PlayHitSounds` | hit sounds: player cry by player type, then grunt | `Minotaur_Hurt`, `Minotaur_KnockedDown` | matching | `Minotaur_PlayHitSounds` (tentative) |
@@ -93,7 +93,7 @@ time; `unk_170` state.
   trail `Object *`; `unk_44`/`unk_48`/`unk_74`/`unk_D8` are pairs of 16-bit halves here (the C
   uses `(u32)x >> 16` / `x & 0xFFFF`, which is what the ROM's `srl`/`andi` and `lhu 0x76`/
   `lhu 0xA` loads need); `unk_40` is `u32` ("libmus handle") but holds the wander radius.
-- Prototype changed (existing, in `tu_3E260.h`): `func_8003F9E4` returns `s32` (1 when the
+- Prototype changed (existing, in `tu_3E260.h`): `ModelActor_AnimLoop` returns `s32` (1 when the
   animation wrapped; the ROM function returns it in `$v0` and `Minotaur_Update` uses it).
 - `func_8007E248` (`tu_7A8B0.h`): its arguments depend on `arg0`; type 6 (hit effect) is called
   as `(6, &obj->unk_FC, 0, 16, 16, 0, 11, (s32)(y - 50.0f), 300, 150, -1300, 15, 1)`, so
@@ -108,7 +108,7 @@ time; `unk_170` state.
   the target's health reaches 0), `func_800318C4`, `func_80031AB0`, `func_80032960`,
   `func_80032E68`, `func_8003382C`, `func_80033D74`, `func_80034CD4`, `func_80034F4C`,
   `func_8003541C`; `tu_3E260.h` `func_8003FD98`; `tu_7A8B0.h` `func_8007D724(x, y, z)`.
-- Data of this TU (kept as generated pieces): `D_800B5B00` (s32, last `func_8003FA90` result
+- Data of this TU (kept as generated pieces): `D_800B5B00` (s32, last `ModelActor_AnimOnce` result
   of the death animation), `D_800B5B04` (s32, target angle in `Minotaur_TurnToPlayer`; `D_800B5B06` is
   its low half read by `lhu`), `D_80146560` (`.bss` s32, wander target angle).
 - No version differences (all twelve functions `same` in p1999, p2000, pal).
@@ -120,7 +120,7 @@ time; `unk_170` state.
   statement `angle = atan2s(...) & 0xFFFF;` first. `(u16)` casts drop the `andi`.
 - `obj->unk_8 & 0xFFFF` compiles to `lhu 0xA(obj)` and `D_800B5B04 & 0xFFFF` to
   `lhu D_800B5B04+2` (splat's `D_800B5B06`).
-- Cross-jumped calls again: `func_8003FCD4(obj, state == 4 ? 0x94 : x, ...)`, the footstep
+- Cross-jumped calls again: `ModelActor_SetAnim(obj, state == 4 ? 0x94 : x, ...)`, the footstep
   sfx ternary and the `Obj_MoveAndLand(obj, 1/0)` ground snap are if/else with two calls; the
   three `AngleApproach` calls in `Minotaur_Wander` likewise.
 - `Minotaur_TurnToPlayer`: `obj->unk_74 = state = 4;` puts the state in `$t0` as in the ROM.

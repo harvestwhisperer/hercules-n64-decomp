@@ -14,7 +14,7 @@ void Thief_KnockedDown(Object *obj);
 void Thief_TurnToPlayer(Object *obj);
 void Thief_Update(Object *obj);
 s32 Thief_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damage, s32 arg5,
-                  s32 pushOther, s32 arg7);
+                  s32 pushOther, s32 arg7, s32 arg8);
 void Thief_Footsteps(Object *obj, s32 sfx);
 
 #endif

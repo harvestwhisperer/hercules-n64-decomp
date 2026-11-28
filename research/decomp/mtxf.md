@@ -15,7 +15,7 @@ local back with a word loop (a struct assignment); the camera (`Camera_UpdateFol
 | Function | What | Callers | Status | Proposed name |
 |---|---|---|---|---|
 | `mtxf_rotate_x` | m = rotation about x (`m[1][2] = s`, `m[2][1] = -s`) | camera `Camera_UpdateFollow`, `func_8002B520` | matching | — (keep) |
-| `mtxf_rotate_y` | m = rotation about y (`m[0][2] = -s`, `m[2][0] = s`) | camera (2), `func_8007D018`, `func_80075DE8` | matching | — |
+| `mtxf_rotate_y` | m = rotation about y (`m[0][2] = -s`, `m[2][0] = s`) | camera (2), `func_8007D018`, `Player_FindAimTarget` | matching | — |
 | `mtxf_premul` | m = a * m via a temp and a struct copy | camera (2) | matching | — |
 | `mtxf_get_translation` | out = m[3][0..2] | `Obj_GetMtxWorldPos`, `func_8003EF08` | matching | — |
 | `mtxf_mul` | out = a * b, written out (16 sums) | `mtxf_premul` | matching | — |

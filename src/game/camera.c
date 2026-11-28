@@ -12,7 +12,7 @@
 #include "src/game/tu_1C7E0.h"
 #include "src/game/tu_26510.h"
 #include "src/game/tu_304C0.h"
-#include "src/game/tu_72FD0.h"
+#include "src/game/serena.h"
 
 /* Camera state saved with a checkpoint (copied by Camera_Save / Camera_Restore). */
 extern Object D_800BDB38;
@@ -34,8 +34,8 @@ extern Object *D_800BD9D4; /* object hit by Collision_SegmentBlocked */
 extern s32 D_800BDD50;
 extern s32 D_800C8170;
 extern s32 D_801460D0;
-extern Object *D_800BDE28[]; /* camera objects of the area */
-extern s32 D_800BDEA4;       /* entries in D_800BDE28 */
+extern Object *gGenObjCameras[]; /* camera objects of the area */
+extern s32 gGenObjCameraCount;       /* entries in gGenObjCameras */
 
 extern s32 D_800B505C;
 extern s32 D_800B5060;
@@ -89,7 +89,7 @@ void func_80029FE0(Object *cam) {
     cam->unk_4 = AngleApproach(D_800BD2D0->unk_4, cam->unk_4, 2);
     cam->unk_8 = AngleApproach(D_800BD2D0->unk_8, cam->unk_8, 3);
     Camera_SetViewRotation(cam);
-    func_80075DE8(cam, 14, 30);
+    Player_FindAimTarget(cam, 14, 30);
     cam->unk_4 = WrapAngleS16(cam->unk_4);
 }
 
@@ -1049,9 +1049,9 @@ void func_8002CFDC(s32 id) {
     }
     gCamera->type = 7;
     Camera_Save();
-    for (i = 0; i < D_800BDEA4; i++) {
-        if (D_800BDE28[i]->unk_2C == id) {
-            *gCamera = *D_800BDE28[i];
+    for (i = 0; i < gGenObjCameraCount; i++) {
+        if (gGenObjCameras[i]->unk_2C == id) {
+            *gCamera = *gGenObjCameras[i];
             gCamera->type = 7;
             gCamera->unk_170 = func_8002D0CC;
             return;

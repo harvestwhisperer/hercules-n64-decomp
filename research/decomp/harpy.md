@@ -16,7 +16,7 @@ Evidence:
   textures `hpchest`, `hpback`, `hpneck`, `hpface`, `hphair1/2`, `hptail`, `feathers`,
   `hpwngin1..3`, `hpwngot1..3` (wing inside/outside). "hp" + feathers + wings + bird legs
   reads as harpy; the name is an inference from those texture names.
-- `Harpy_Create`: `func_8003F8D4(0x22, x, y, z)`, type 0x11, priority 2, health 10000,
+- `Harpy_Create`: `ModelActor_Create(0x22, x, y, z)`, type 0x11, priority 2, health 10000,
   scale 16, `unk_128 = 110`, `unk_12C = 350`, `RenderState_Pack(1, 1, 2, 3, 0, 0, 1, 0)`,
   home `unk_68/6C/70 = x/y/z`, `unk_84 = -1`; stored in `gHarpy` (written only).
 - It flies: `func_80034D7C(obj, x, y, z, a, b, 0)` (returns nonzero on arrival) moves it
@@ -66,7 +66,7 @@ the swoop starts); while `D_800BCCD0` is set it only hovers.
 ## Proposed atlas changes
 
 - See `tu_84A90.md` for the `Object` pad split (`unk_58`, `unk_80`, `unk_84`), the added
-  prototypes and the two return-type changes (`Obj_MoveAndLand`, `func_8003F9E4` → `s32`), both
+  prototypes and the two return-type changes (`Obj_MoveAndLand`, `ModelActor_AnimLoop` → `s32`), both
   needed here.
 - `Object.unk_D8`: two halfword flags of `Obj_PlayAnimCycleSfx` (`u32` use; -1 = uninitialised);
   `Object.unk_D4`: swoop request; `Object.unk_88`: swoop frame count (comment says "sound

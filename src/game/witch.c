@@ -6,7 +6,7 @@
 #include "src/game/tu_1C7E0.h"
 #include "src/game/tu_26510.h"
 #include "src/game/tu_304C0.h"
-#include "src/game/tu_3E260.h"
+#include "src/game/model.h"
 #include "src/game/tu_7A8B0.h"
 #include "src/game/witch.h"
 #include "src/game/vecmath.h"
@@ -23,7 +23,7 @@ extern s32 D_800BDD5C[];
 #ifdef NON_MATCHING
 /* Scheduling of the first stores differs (as in Braxis_Create). */
 Object *Witch_Create(s32 x, s32 y, s32 z) {
-    Object *obj = func_8003F8D4(0x21, x, y, z);
+    Object *obj = ModelActor_Create(0x21, x, y, z);
 
     gWitch = obj;
     obj->priority = 2;
@@ -47,7 +47,7 @@ Object *Witch_Create(s32 x, s32 y, s32 z) {
     obj->unk_B4 = obj->unk_B8 = 10000;
     obj->type = 0x10;
     obj->scale[2] = obj->scale[1] = obj->scale[0] = 16.0f;
-    func_8003FCD4(obj, 0x20, 0x100);
+    ModelActor_SetAnim(obj, 0x20, 0x100);
     return obj;
 }
 #else
@@ -80,7 +80,7 @@ void Witch_Update(Object *obj) {
     if (obj->unk_A4 == 0x21) {
         /* Attacking. */
         func_80031F44(obj, D_800BD2D0, 4);
-        done = func_8003FA90(obj);
+        done = ModelActor_AnimOnce(obj);
         if (obj->unk_DC == 0 && !(obj->unk_124 < 22.0f) && obj->unk_124 < 25.0f) {
             Audio_PlaySfxAt(guRandom() % 2 + 0x76, 0, 4000.0f, obj->unk_FC, 0);
             obj->unk_DC = 3;
@@ -117,7 +117,7 @@ void Witch_Update(Object *obj) {
             return;
         }
     } else {
-        func_8003F9E4(obj);
+        ModelActor_AnimLoop(obj);
     }
 
     /* A dead player counts as at least 3100 away. */
@@ -138,10 +138,10 @@ void Witch_Update(Object *obj) {
         }
         Witch_Rise(obj, 24);
         if (obj->unk_60 == 0) {
-            func_8003FE34(obj, 0x21, 0x180);
+            ModelActor_RestartAnim(obj, 0x21, 0x180);
             obj->unk_60 = RandRange(16, 36);
         } else {
-            func_8003FCD4(obj, 0x20, 0x100);
+            ModelActor_SetAnim(obj, 0x20, 0x100);
         }
     } else {
         if (dist <= 1400) {
@@ -161,7 +161,7 @@ void Witch_Update(Object *obj) {
             if (!(D_800BDE08 & 0xF) && guRandom() % 3 == 0) {
                 Audio_PlaySfxAt(0x5D, 2, 4000.0f, obj->unk_FC, 0);
             }
-            func_8003FCD4(obj, 0x20, 0x100);
+            ModelActor_SetAnim(obj, 0x20, 0x100);
             obj->vel[0] = func_8001C724(600, obj->unk_8);
             obj->vel[2] = func_8001C6E4(600, obj->unk_8);
             Obj_ApplyVelocity(obj);
@@ -219,15 +219,15 @@ void Witch_Hurt(Object *obj) {
 
     switch (obj->unk_7C) {
         case 0:
-            done = func_8003FA90(obj);
+            done = ModelActor_AnimOnce(obj);
             if (done == 1) {
-                func_8003FCD4(obj, 0x20, 0x100);
+                ModelActor_SetAnim(obj, 0x20, 0x100);
                 obj->unk_7C = done;
             }
             break;
 
         case 1:
-            func_8003F9E4(obj);
+            ModelActor_AnimLoop(obj);
             if (obj->unk_74 != 0) {
                 func_8000B6C8(obj);
                 Witch_Sink(obj, 32);
@@ -297,8 +297,8 @@ void Witch_Defeated(Object *obj) {
         D_800BDD5C[obj->unk_34]++;
         obj->unk_34 = 0;
     }
-    func_8003FCD4(obj, 0x22, 0x100);
-    if (func_8003FA90(obj) == 1) {
+    ModelActor_SetAnim(obj, 0x22, 0x100);
+    if (ModelActor_AnimOnce(obj) == 1) {
         Witch_Sink(obj, 16);
         if (obj->unk_FC[1] == obj->unk_68 - obj->unk_12C) {
             obj->destroy(obj);

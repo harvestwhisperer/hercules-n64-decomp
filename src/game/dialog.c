@@ -12,11 +12,11 @@
 #include "src/game/tu_0A450.h"
 #include "src/game/tu_13540.h"
 #include "src/game/cont.h"
-#include "src/game/tu_1FCA0.h"
+#include "src/game/draw2d.h"
 #include "src/game/tu_26510.h"
 #include "src/game/tu_272F0.h"
 #include "src/game/tu_304C0.h"
-#include "src/game/tu_3E260.h"
+#include "src/game/model.h"
 
 /* Dialog variables: the words of gDialogVars. */
 #define DIALOG_VARS ((s32 *)&gDialogVars)
@@ -98,7 +98,7 @@ s32 Dialog_LoadFace(s32 face) {
     }
     gDialogFaceRsc[face] = Resource_Load(gDialogFaceIds[face]);
     gDialogFaceTlutRsc[face] = Resource_Load(gDialogFaceTlutIds[face]);
-    func_800205F0(rsc_get_data(gDialogFaceTlutRsc[face]), 0xFF);
+    Tlut_ClearAlphaAt(rsc_get_data(gDialogFaceTlutRsc[face]), 0xFF);
     return TRUE;
 }
 
@@ -360,13 +360,13 @@ void Dialog_Update(Object *obj) {
             D_800BCF04 = Resource_Load(0x7CA);
             D_800BCF10 = Resource_Load(0x7C9);
 #endif
-            func_800205F0(rsc_get_data(D_800BCF04), 0xFF);
+            Tlut_ClearAlphaAt(rsc_get_data(D_800BCF04), 0xFF);
             SetAllocTag(tag);
         }
         color[3] = 0x80;
         color[0] = color[1] = color[2] = 0;
         DrawScreenGourQuad(45, 138, 276, 214, color, color, color, color, 2);
-        func_800206C8(rsc_get_data(D_800BCF10), rsc_get_data(D_800BCF04), 40, 135, 0, 0, 0, 256, 83);
+        DrawImageCI8Plain(rsc_get_data(D_800BCF10), rsc_get_data(D_800BCF04), 40, 135, 0, 0, 0, 256, 83);
         if (IN_RANGE(dlg->face, 0, 29)) {
             if (dlg->face == 28) {
                 switch (D_800BD2D0->unk_10) {
@@ -390,12 +390,12 @@ void Dialog_Update(Object *obj) {
             if (dlg->faceRight <= 0) {
                 textX = 184;
                 choiceX = 184;
-                func_800206C8(rsc_get_data(gDialogFaceRsc[dlg->face]), rsc_get_data(gDialogFaceTlutRsc[dlg->face]), 52,
+                DrawImageCI8Plain(rsc_get_data(gDialogFaceRsc[dlg->face]), rsc_get_data(gDialogFaceTlutRsc[dlg->face]), 52,
                               143, 0, 0, 0, 48, 65);
             } else {
                 textX = 136;
                 choiceX = 136;
-                func_800206C8(rsc_get_data(gDialogFaceRsc[dlg->face]), rsc_get_data(gDialogFaceTlutRsc[dlg->face]), 225,
+                DrawImageCI8Plain(rsc_get_data(gDialogFaceRsc[dlg->face]), rsc_get_data(gDialogFaceTlutRsc[dlg->face]), 225,
                               143, 0, 0, 0, 48, 65);
             }
         } else {
@@ -450,16 +450,16 @@ void Dialog_Update(Object *obj) {
         for (i = 0; i < dlg->numAnims; i++) {
             if (anim[i].speed >= 0) {
                 D_801500C0 = D_800BCA38[anim[i].obj];
-                func_8003FCD4(D_801500C0, anim[i].anim, anim[i].speed);
+                ModelActor_SetAnim(D_801500C0, anim[i].anim, anim[i].speed);
                 D_801500C0->unk_A0 = 1;
                 if (anim[i].loops == 99) {
-                    func_8003F9E4(D_801500C0);
-                } else if (func_8003FA90(D_801500C0) == 1) {
+                    ModelActor_AnimLoop(D_801500C0);
+                } else if (ModelActor_AnimOnce(D_801500C0) == 1) {
                     if (--anim[i].count <= 0) {
                         D_801500C0->unk_A0 = 0;
                         anim[i].speed = -anim[i].speed;
                     } else {
-                        func_8003FE34(D_801500C0, anim[i].anim, anim[i].speed);
+                        ModelActor_RestartAnim(D_801500C0, anim[i].anim, anim[i].speed);
                     }
                 }
             }
@@ -468,9 +468,9 @@ void Dialog_Update(Object *obj) {
     if (dlg->numPages > 0 && dlg->page < dlg->numPages) {
         gDialogBoxShown = 1;
         if (dlg->page == dlg->numPages - 1 && dlg->numChoices <= 0 && dlg->next == -1) {
-            func_80021470(rsc_get_data(D_800BCF20), 153, 208, 0, 0, 0, 0);
+            DrawImagePlain(rsc_get_data(D_800BCF20), 153, 208, 0, 0, 0, 0);
         } else {
-            func_80021470(rsc_get_data(D_800BCF1C), 153, 208, 0, 0, 0, 0);
+            DrawImagePlain(rsc_get_data(D_800BCF1C), 153, 208, 0, 0, 0, 0);
         }
         numLines = Dialog_LayoutText(dlg->pages[dlg->page], textX, 2, gDialogLines, 10);
         buttons = gContPressed;
@@ -480,9 +480,9 @@ void Dialog_Update(Object *obj) {
             }
             gDialogTypeLine = numLines;
         }
-        func_8001F1D4(30, 30, 30, 255);
+        SetPrimColor(30, 30, 30, 255);
         for (i = 0, y = 145; i < numLines; i++, y += 10) {
-            func_8001F3E4(gDialogLines[i].x + 2, y + 2);
+            Text_SetPos(gDialogLines[i].x + 2, y + 2);
             if (i < gDialogTypeLine) {
                 Text_Puts(gDialogLines[i].text);
             } else if (i == gDialogTypeLine) {
@@ -490,9 +490,9 @@ void Dialog_Update(Object *obj) {
                 Text_Puts(buf);
             }
         }
-        func_8001F1D4(220, 220, 220, 255);
+        SetPrimColor(220, 220, 220, 255);
         for (i = 0, y = 145; i < numLines; i++, y += 10) {
-            func_8001F3E4(gDialogLines[i].x, y);
+            Text_SetPos(gDialogLines[i].x, y);
             if (i < gDialogTypeLine) {
                 Text_Puts(gDialogLines[i].text);
             } else if (i == gDialogTypeLine) {
@@ -563,7 +563,7 @@ void Dialog_Update(Object *obj) {
         }
     } else if (dlg->numChoices > 0) {
         gDialogBoxShown = 1;
-        func_80021470(rsc_get_data(D_800BCF24), 153, 208, 0, 0, 0, 0);
+        DrawImagePlain(rsc_get_data(D_800BCF24), 153, 208, 0, 0, 0, 0);
         if (Obj_TickTimer(obj)) {
             obj->unk_20 = 0;
             if (gContStickY[0] >= 31 || (gContPressed[0] & 0x800)) {
@@ -586,9 +586,9 @@ void Dialog_Update(Object *obj) {
             }
             gDialogTypeLine = numLines;
         }
-        func_8001F1D4(30, 30, 30, 255);
+        SetPrimColor(30, 30, 30, 255);
         for (i = 0, y = 145; i < numLines; i++, y += 10) {
-            func_8001F3E4(gDialogLines[i].x + 2, y + 2);
+            Text_SetPos(gDialogLines[i].x + 2, y + 2);
             if (i < gDialogTypeLine) {
                 Text_Puts(gDialogLines[i].text);
             } else if (i == gDialogTypeLine) {
@@ -596,9 +596,9 @@ void Dialog_Update(Object *obj) {
                 Text_Puts(buf);
             }
         }
-        func_8001F1D4(50, 220, 120, 255);
+        SetPrimColor(50, 220, 120, 255);
         for (i = 0, y = 145; i < numLines; i++, y += 10) {
-            func_8001F3E4(gDialogLines[i].x, y);
+            Text_SetPos(gDialogLines[i].x, y);
             if (i < gDialogTypeLine) {
                 Text_Puts(gDialogLines[i].text);
             } else if (i == gDialogTypeLine) {
@@ -615,18 +615,18 @@ void Dialog_Update(Object *obj) {
             showChoices = TRUE;
             y = 145 + (i + 1) * 10;
             numLines = Dialog_LayoutChoices(dlg, choiceX, 2, gDialogLines, 10);
-            func_8001F1D4(30, 30, 30, 255);
+            SetPrimColor(30, 30, 30, 255);
             for (i = 0; i < numLines; i++) {
-                func_8001F3E4(gDialogLines[i].x + 2, y + i * 10 + 2);
+                Text_SetPos(gDialogLines[i].x + 2, y + i * 10 + 2);
                 Text_Puts(gDialogLines[i].text);
             }
             for (i = 0; i < numLines; i++) {
                 if (i == dlg->choice) {
-                    func_8001F1D4(200, 200, 50, 255);
+                    SetPrimColor(200, 200, 50, 255);
                 } else {
-                    func_8001F1D4(90, 90, 90, 255);
+                    SetPrimColor(90, 90, 90, 255);
                 }
-                func_8001F3E4(gDialogLines[i].x, y + i * 10);
+                Text_SetPos(gDialogLines[i].x, y + i * 10);
                 Text_Puts(gDialogLines[i].text);
             }
         }
@@ -772,13 +772,13 @@ s32 Dialog_LayoutText(char *str, s32 x, s32 align, DialogLine *lines, s32 maxLin
         start = cut;
         switch (align) {
             case 1:
-                lines[numLines].x = x - func_8001F2C4(lines[numLines].text);
+                lines[numLines].x = x - Text_GetWidth(lines[numLines].text);
                 break;
             case 4:
                 lines[numLines].x = x;
                 break;
             case 2:
-                lines[numLines].x = x - (func_8001F2C4(lines[numLines].text) >> 1);
+                lines[numLines].x = x - (Text_GetWidth(lines[numLines].text) >> 1);
                 break;
         }
         numLines++;
@@ -805,10 +805,10 @@ s32 Dialog_LayoutChoices(Dialog *dlg, s32 x, s32 align, DialogLine *lines, s32 m
         strncpy(lines[i].text, ((DialogChoice *)((u8 *)dlg->choices + (i << 5)))->text, 27);
         switch (align) {
             case 1:
-                lines[i].x = x - func_8001F2C4(lines[i].text);
+                lines[i].x = x - Text_GetWidth(lines[i].text);
                 break;
             case 2:
-                lines[i].x = x - (func_8001F2C4(lines[i].text) >> 1);
+                lines[i].x = x - (Text_GetWidth(lines[i].text) >> 1);
                 break;
             case 4:
                 lines[i].x = x;

@@ -33,7 +33,7 @@ dialog prefix and per `strings` set (no second English), 3 more models and 1 mor
   current allocation tag (`SetAllocTag`/`GetAllocTag`); `Resource_FreeTag(tag)` frees every
   resource with that tag.
 - Model slots (0x267): `Resource_LoadModel(slot, id)` / `func_8001B018` / `func_8001B068` load a
-  `model` into its own buffer and convert it (`func_80040184`, or `func_800411C0` when the mode
+  `model` into its own buffer and convert it (`Model_Convert`, or `Model_ConvertMode2` when the mode
   argument is 2), keeping per-slot bounds, display list and vertex pointers (`gModelSlotDL`,
   `D_800F4BE8`…, `D_800F95B0`, `D_800F8240`, `D_800F6F00`). Loading a resource already in a slot
   copies the slot.
@@ -45,7 +45,7 @@ ID (constant arguments in `actor_type_load`, `func_800099A8`, `func_8000CBF8`, `
 
 ## `model` (RSP model, version `0x0103`)
 
-Checked by `func_80040184`, `func_800411C0` and `Sector_Load` (`wrong rsp vers. Need:%d Is:%d`,
+Checked by `Model_Convert`, `Model_ConvertMode2` and `Sector_Load` (`wrong rsp vers. Need:%d Is:%d`,
 need `0x103`). The loaders relocate the offsets below, then translate the command stream into
 F3DEX2 display-list words appended after the file.
 
@@ -141,16 +141,16 @@ dialog (0x4C bytes): +00 name offset ("DLCAT_START"), then (count, offset) pairs
 u32 width; u32 height; u32 bpp (16 = RGBA16, 32 = RGBA32); u32 (≤ width; unknown); texels
 ```
 
-Read by `DrawImage` (+0 width, +4 height, switch on +8), `func_8001F8BC` and
+Read by `DrawImage` (+0 width, +4 height, switch on +8), `DrawScrollingTile` and
 `Draw3DSprite` (+8 selects 16/32-bit). Sizes match `0x10 + width·height·bpp/8` for all 117.
 
 ## `tlut`, `ci8` and `i8` (headerless 8-bit images)
 
 `DrawImageCI8(texels, tlut, x, y, ?, first_row, rows, width, height, u8 rgba[4])` draws a CI8
 image with a 256-color RGBA16 TLUT (`G_IM_FMT_CI`, `G_IM_SIZ_8b` tiles), `rows` rows (all if 0)
-starting at row `first_row`; `func_800206C8` takes the same arguments without the color.
-`func_80020B0C` (scaled), `func_8001FF08` and `DrawScrollingPanorama` also draw CI8. `func_800205C8` /
-`func_800205F0` set/clear the alpha bit of all 256 colors. Callers pass `rsc_get_data` of a `ci8`
+starting at row `first_row`; `DrawImageCI8Plain` takes the same arguments without the color.
+`DrawImageCI8Scaled` (scaled), `Dissolve_Update` and `DrawScrollingPanorama` also draw CI8. `Tlut_SetAlphaAll` /
+`Tlut_ClearAlphaAt` set/clear the alpha bit of all 256 colors. Callers pass `rsc_get_data` of a `ci8`
 ID and of a `tlut` ID, usually the one just before it (some TLUTs are shared). The dimensions are
 the draw calls' `width`/`height` arguments and match every size exactly (us IDs):
 
@@ -174,7 +174,7 @@ the draw calls' `width`/`height` arguments and match every size exactly (us IDs)
 | `0xA20` | 144×18 | 1945–1951 | `1945 + language`: "PLEASE SELECT A FILE" title (`func_8003A6F4`) |
 | `0x900` | 64×36 | 1540, 1542 | pause tabs |
 | `0x880` | 128×17 | 1298–1304, 1502–1510, 1727–1733 (even) | localized pause titles, PAL only (below) |
-| `0x800` | 64×32 | 1676 | `func_8001FF08`: fade dissolve; the TLUT's alpha bits are switched one color per step |
+| `0x800` | 64×32 | 1676 | `Dissolve_Update`: fade dissolve; the TLUT's alpha bits are switched one color per step |
 | `0x400` | 32×32 | 367–374, 537, 539, 1306–1446 | icons (below) |
 | `0x260` | 32×19 | 1528–1538 (even) | pause icons |
 | `0x100` | 16×16 | 413, 414, 1408–1418 (even) | pause icons |
@@ -200,7 +200,7 @@ select it (inferred).
 
 Dialog faces (high): `gDialogFaceIds`/`gDialogFaceTlutIds` are 30 face/TLUT ID pairs (us 803–853 with
 802–852; 851 and 827 serve several entries). `Dialog_LoadFace(i)` loads pair `i` into
-`gDialogFaceRsc[i]`/`gDialogFaceTlutRsc[i]` on first use; `Dialog_Update` draws it with `func_800206C8`, 48×65,
+`gDialogFaceRsc[i]`/`gDialogFaceTlutRsc[i]` on first use; `Dialog_Update` draws it with `DrawImageCI8Plain`, 48×65,
 at x = 52 or 225, y = 143. The index comes from a switch on the speaker that fails with
 `Uknown player->vid for face:(%d)`. `DisplayDialog` frees them.
 
@@ -214,7 +214,7 @@ the same entries but never load them.
 
 `i8` (high): two entries are drawn as `G_IM_FMT_I` 8-bit textures without TLUT: us 1952
 (`0x100`, 16×16, loaded by `func_800099A8` into `D_800BCEF4`, textured triangles in
-`func_80044E80`) and us 1489 (`0x1000`, 64×64, loaded and drawn with `func_8001FB88` by
+`Shadow_Draw`) and us 1489 (`0x1000`, 64×64, loaded and drawn with `DrawI8Mask` by
 `Fade_DrawEmblem` in `src/game/fade`). `rsc.py` recognises them by content hash.
 
 ## `strings`

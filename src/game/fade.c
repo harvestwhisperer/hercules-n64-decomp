@@ -5,7 +5,7 @@
 #include "src/game/tu_0A450.h"
 #include "src/game/tu_13540.h"
 #include "src/game/main.h"
-#include "src/game/tu_1FCA0.h"
+#include "src/game/draw2d.h"
 
 /* Resources: the dissolve pattern (64x32 CI8) and its palette, and the 64x64 I8 "H" emblem
  * that masks the middle of a fade to black. */
@@ -19,7 +19,7 @@
 #define RES_FADE_EMBLEM 0x5D1
 #endif
 
-/* Commands of func_8001FF08 (dissolve). */
+/* Commands of Dissolve_Update (dissolve). */
 #define DISSOLVE_STEP 0
 #define DISSOLVE_START 1
 #define DISSOLVE_DRAW 2
@@ -76,10 +76,10 @@ void Fade_Start(s32 out, s32 kind) {
             }
             gFadeState = FADE_DISSOLVE;
             if (out) {
-                func_8001FF08(Resource_Load(RES_FADE_PATTERN), Resource_Load(RES_FADE_TLUT), 1, 14,
+                Dissolve_Update(Resource_Load(RES_FADE_PATTERN), Resource_Load(RES_FADE_TLUT), 1, 14,
                               DISSOLVE_START);
             } else {
-                func_8001FF08(Resource_Load(RES_FADE_PATTERN), Resource_Load(RES_FADE_TLUT), 0, 14,
+                Dissolve_Update(Resource_Load(RES_FADE_PATTERN), Resource_Load(RES_FADE_TLUT), 0, 14,
                               DISSOLVE_START);
             }
             Audio_PlaySfxAt(0x85, 1, 0.0f, NULL, 0);
@@ -109,7 +109,7 @@ void Fade_Start(s32 out, s32 kind) {
 
 /* Resets the dissolve and ends any fade. */
 void Fade_ResetDissolve(void) {
-    func_8001FF08(Resource_Load(RES_FADE_PATTERN), Resource_Load(RES_FADE_TLUT), 1, 48,
+    Dissolve_Update(Resource_Load(RES_FADE_PATTERN), Resource_Load(RES_FADE_TLUT), 1, 48,
                   DISSOLVE_RESET);
     gFadeState = FADE_NONE;
 }
@@ -118,7 +118,7 @@ void Fade_ResetDissolve(void) {
 void Fade_DrawBlack(void) {
     gDPPipeSync(gDisplayListHead++);
     gDPSetAlphaCompare(gDisplayListHead++, G_AC_NONE);
-    func_8001F254(0, 0, 0, gFadeLevel);
+    Text_SetColorAlpha(0, 0, 0, gFadeLevel);
     gDPSetCombineMode(gDisplayListHead++, G_CC_PRIMITIVE, G_CC_PRIMITIVE);
     gDPSetRenderMode(gDisplayListHead++, G_RM_CLD_SURF, G_RM_CLD_SURF2);
     gDPFillRectangle(gDisplayListHead++, 0, 0, 319, 239);
@@ -162,14 +162,14 @@ void Fade_Update(void) {
             }
             break;
         case FADE_DISSOLVE:
-            if (func_8001FF08(0, 0, 0, 0, DISSOLVE_STEP) == 1) {
+            if (Dissolve_Update(0, 0, 0, 0, DISSOLVE_STEP) == 1) {
                 gFadeState = FADE_DISSOLVE_DONE;
-            } else if (func_8001FF08(0, 0, 0, 0, DISSOLVE_STEP) == 2) {
+            } else if (Dissolve_Update(0, 0, 0, 0, DISSOLVE_STEP) == 2) {
                 gFadeState = FADE_NONE;
             }
             break;
         case FADE_DISSOLVE_DONE:
-            func_8001FF08(0, 0, 0, 0, DISSOLVE_DRAW);
+            Dissolve_Update(0, 0, 0, 0, DISSOLVE_DRAW);
             break;
         case FADE_QUAD_OUT:
             gFadeLevel += step * 4;
@@ -237,5 +237,5 @@ void Fade_DrawEmblem(void) {
     sinf(sFadeEmblemAngle);
     sinf(sFadeEmblemAngle);
     cosf(sFadeEmblemAngle);
-    func_8001FB88(id, lo, lo, hi, hi);
+    DrawI8Mask(id, lo, lo, hi, hi);
 }

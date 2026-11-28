@@ -63,7 +63,7 @@ Controller/Pak globals used (tu_1DEA0): `gContHeld` held buttons, `gContPressed`
 | function | what | callers | status | proposed name |
 |---|---|---|---|---|
 | `SaveMenu_Step(obj, step)` | state += step; entered = 1; cursor = 0; `unk_170` = table[state] | all states, `SaveMenu_Create` | matching | `SaveMenu_Step` (tentative) |
-| `func_80027340(obj)` | update of the picture object: `func_8001F8BC(obj->unk_1C, 0x400, 0x400, 0x7FFF)` | (pointer) `Legal_State`, `DevScreen_State` | matching | — |
+| `func_80027340(obj)` | update of the picture object: `DrawScrollingTile(obj->unk_1C, 0x400, 0x400, 0x7FFF)` | (pointer) `Legal_State`, `DevScreen_State` | matching | — |
 | `NoController_State` | state 0 (above) | table | matching | `NoController_State` (tentative) |
 | `PakNotice_State` | state 9 | table | matching (with `gContPressed[4]`) | `PakNotice_State` (tentative) |
 | `RumbleInsert_State` | state 10 | table | matching | `RumbleInsert_State` (tentative) |
@@ -93,7 +93,7 @@ Controller/Pak globals used (tu_1DEA0): `gContHeld` held buttons, `gContPressed`
 | `Legal_Draw` | draw: legal screen | update | matching | `Legal_Draw` (tentative) |
 | `DevScreen_Draw` | draw: developer screen | update | matching | `DevScreen_Draw` (tentative) |
 | `Menu_MoveCursor(obj, count)` | cursor up/down (D-pad or stick ±30) with wrap, sound 0x2B, 25-tick repeat; centred stick allows the next move at once | menu states, `NoteMenu_Draw` | matching (with `gContPressed[4]`) | `Menu_MoveCursor` (tentative) |
-| `Menu_SetItemColor(obj, item)` | text color red (175,0,0) if selected, else grey (80,80,80) (`func_8001F21C`) | draw functions | matching | `Menu_SetItemColor` (tentative) |
+| `Menu_SetItemColor(obj, item)` | text color red (175,0,0) if selected, else grey (80,80,80) (`Text_SetColor`) | draw functions | matching | `Menu_SetItemColor` (tentative) |
 | `PakNotice_Draw` | draw: Rumble/Controller Pak notice | update | matching | `PakNotice_Draw` (tentative) |
 | `NoteMenu_Draw` | note manager: draws the 16 notes (number, name, ext, pages), pages free; A asks to delete a used note, B confirms (`Pak_DeleteNote`) | update | NON_MATCHING: loop induction variables | `NoteMenu_Draw` (tentative) |
 | `Save_WriteSlot(slot)` | fills save slot `slot` (magic, area, player type/state, position, item words of `gItems`, `gDialogVars`, `D_800BDB38`, 13 more globals, language) and writes it if a pak is in | `func_8003B684`, `Mempak_SaveCheckpoint` | NON_MATCHING: one register (`$s2`) | `Save_WriteSlot` (tentative) |
@@ -117,7 +117,7 @@ Controller/Pak globals used (tu_1DEA0): `gContHeld` held buttons, `gContPressed`
 | `DevScreen_Draw` / `DevScreen_State` | `DevScreen_Draw` / `DevScreen_State` | tentative | string 14 |
 | `NoController_Draw` / `NoController_State` | `NoController_Draw` / `NoController_State` | tentative | strings 6–10 |
 | other draw/state pairs | see the table | tentative | their strings |
-| `sMenuTextColor` | `sMenuTextColor` | tentative | `func_8001F1D4` rgba of every menu |
+| `sMenuTextColor` | `sMenuTextColor` | tentative | `SetPrimColor` rgba of every menu |
 | `gSystemStringsId` | `gSystemStringsId` | tentative | resource ID of `gSystemStrings` |
 | `sSaveFileRead` | `sSaveFileRead` | tentative | set by `Save_ReadFile` |
 | `sFirstPakCheck` | `sFirstPakCheck` | tentative | START held at the first check opens the note manager |

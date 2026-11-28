@@ -14,7 +14,7 @@
 #include "src/game/tu_26510.h"
 #include "src/game/tu_272F0.h"
 #include "src/game/tu_304C0.h"
-#include "src/game/tu_3E260.h"
+#include "src/game/model.h"
 #include "src/game/tu_7A8B0.h"
 #include "types/unknown.h"
 
@@ -32,7 +32,7 @@ extern s32 sMnemHurtTimer; /* countdown to the hurt cry */
 
 /* Creates the boss at (x, y, z) with model `model`, 1450 units below its resting height. */
 Object *Mnem_Create(s32 x, s32 y, s32 z, s32 model) {
-    Object *obj = func_8003F8D4(model, x, y, z);
+    Object *obj = ModelActor_Create(model, x, y, z);
     Object *child;
 
     D_800BCA38[model] = obj;
@@ -61,7 +61,7 @@ Object *Mnem_Create(s32 x, s32 y, s32 z, s32 model) {
     obj->unk_B4 = obj->unk_B8 = 10000;
     obj->type = 0x12;
     obj->scale[2] = obj->scale[1] = obj->scale[0] = 32.0f;
-    func_8003FCD4(obj, 0x2C, 0x100);
+    ModelActor_SetAnim(obj, 0x2C, 0x100);
     obj->unk_12C = obj->unk_128 = 300.0f;
     obj->unk_130 = 200.0f;
 #if defined(VERSION_PAL)
@@ -80,7 +80,7 @@ void Mnem_Defeated(Object *obj) {
     Object *other;
 
     if (obj->unk_170 != Mnem_Defeated) {
-        func_8003FCD4(obj, 0x31, 0x100);
+        ModelActor_SetAnim(obj, 0x31, 0x100);
         Audio_PlaySfxAt(0x15, 1, 7000.0f, obj->unk_FC, 0);
         Audio_PlaySfxAt(guRandom() % 3 + 0x11, 2, 7000.0f, obj->unk_FC, 0);
         obj->unk_170 = Mnem_Defeated;
@@ -102,7 +102,7 @@ void Mnem_Defeated(Object *obj) {
             }
         }
     }
-    if (func_8003FA90(obj) == 1) {
+    if (ModelActor_AnimOnce(obj) == 1) {
         gCameraFov = 45.0f;
         gCamera->unk_28 = -1;
         Camera_SetMode(gCamera, 2, 1);
@@ -134,10 +134,10 @@ void Mnem_Update(Object *obj) {
         case 0x2F:
         case 0x30:
         case 0x32:
-            done = func_8003FA90(obj);
+            done = ModelActor_AnimOnce(obj);
             break;
         default:
-            done = func_8003F9E4(obj);
+            done = ModelActor_AnimLoop(obj);
             break;
     }
     if (func_80033D74(obj,
@@ -171,7 +171,7 @@ void Mnem_Update(Object *obj) {
                     Audio_SendCmd(4, 0);
                     Audio_SendCmd(3, 14);
                 }
-                func_8003FCD4(obj, 0x2E, 0xC4);
+                ModelActor_SetAnim(obj, 0x2E, 0xC4);
                 if (obj->unk_DC == 0 && !(obj->unk_124 < 26.0f) && obj->unk_124 < 30.0f) {
                     Audio_PlaySfxAt(0x1B, 1, 8000.0f, obj->unk_FC, 0);
                     obj->unk_DC = 4;
@@ -187,16 +187,16 @@ void Mnem_Update(Object *obj) {
             switch (guRandom() % 3) {
                 case 0:
                     obj->unk_68 = 3;
-                    func_8003FE34(obj, 0x30, 0x100);
+                    ModelActor_RestartAnim(obj, 0x30, 0x100);
                     Audio_PlaySfxAt(0xF, 2, 7000.0f, obj->unk_FC, 0);
                     break;
                 case 1:
                     obj->unk_68 = 4;
-                    func_8003FE34(obj, 0x2F, 0x100);
+                    ModelActor_RestartAnim(obj, 0x2F, 0x100);
                     break;
                 case 2:
                     obj->unk_68 = 5;
-                    func_8003FE34(obj, 0x32, 0x100);
+                    ModelActor_RestartAnim(obj, 0x32, 0x100);
                     break;
             }
             break;
@@ -234,7 +234,7 @@ void Mnem_Update(Object *obj) {
                 rock->unk_28 = 0;
                 rock->unk_18 = 0xFF;
                 func_800303AC(rock, obj);
-                child = func_8003F8D4(0x4C, 0, 0, 0);
+                child = ModelActor_Create(0x4C, 0, 0, 0);
                 child->unk_14 = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
                 child->unk_170 = Obj_NoOp;
                 child->update = Obj_NoOp;
@@ -318,7 +318,7 @@ void Mnem_Hurt(Object *obj) {
         ((Object *)obj->unk_78)->unk_18 = 0;
     }
     if (sMnemHurtTimer != 0 && --sMnemHurtTimer == 0) {
-        func_8003FCD4(obj, 0x2D, 0x100);
+        ModelActor_SetAnim(obj, 0x2D, 0x100);
         Audio_PlaySfxAt(guRandom() % 4 + 0x16, 1, 7000.0f, obj->unk_FC, 0);
         Audio_PlaySfxAt(0x14, 2, 7000.0f, obj->unk_FC, 0);
     }
@@ -334,7 +334,7 @@ void Mnem_Hurt(Object *obj) {
             held->destroy(held);
         }
     }
-    func_8003F9E4(obj);
+    ModelActor_AnimLoop(obj);
 }
 
 /* Back to choosing an attack (set by tu_0A450 when the boss is hit). */

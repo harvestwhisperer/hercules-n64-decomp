@@ -10,12 +10,12 @@
 #include "src/game/tu_26510.h"
 #include "src/game/tu_272F0.h"
 #include "src/game/tu_304C0.h"
-#include "src/game/tu_3E260.h"
+#include "src/game/model.h"
 #include "src/game/tu_66480.h"
 #include "src/game/tu_7A8B0.h"
 #include "src/game/vecmath.h"
 
-/* Town NPCs and animals. Each is created in its model slot (func_8003F8D4), kept in
+/* Town NPCs and animals. Each is created in its model slot (ModelActor_Create), kept in
  * D_800BCA38[model] and, when dialogs point the camera at it, in D_80145F70; most add a
  * proximity trigger (Trigger_Add kind 6) that starts their dialog and keep its range at
  * unk_54. */
@@ -139,7 +139,7 @@ INCLUDE_ASM("src/game/npc", Npc_PushOut);
  * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
 #ifdef NON_MATCHING
 Object *Salmoneus_Create(s32 x, s32 y, s32 z) {
-    Object *obj = func_8003F8D4(0x28, x, y, z);
+    Object *obj = ModelActor_Create(0x28, x, y, z);
 
     D_800BCA38[0x28] = obj;
     D_80145F70[3] = obj;
@@ -159,7 +159,7 @@ Object *Salmoneus_Create(s32 x, s32 y, s32 z) {
     obj->scale[1] = 16.0f;
     obj->scale[2] = 16.0f;
     obj->unk_130 = 150.0f;
-    func_8003FCD4(obj, 0x137, 0x100);
+    ModelActor_SetAnim(obj, 0x137, 0x100);
     obj->unk_6C = Trigger_Add(obj, 6, 1, 400, 1, "DLSALMO_SHOPPING", NULL);
     return obj;
 }
@@ -176,8 +176,8 @@ void Salmoneus_Update(Object *obj) {
         if (obj->unk_A0 == 1) {
             obj->unk_A0 = 0;
         } else {
-            func_8003F9E4(obj);
-            func_8003FCD4(obj, 0x137, 0x100);
+            ModelActor_AnimLoop(obj);
+            ModelActor_SetAnim(obj, 0x137, 0x100);
         }
     }
 }
@@ -214,7 +214,7 @@ INCLUDE_RODATA("src/game/npc", D_80003FE4);
  * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
 #ifdef NON_MATCHING
 Object *Chiron_Create(s32 x, s32 y, s32 z) {
-    Object *obj = func_8003F8D4(0x27, x, y, z);
+    Object *obj = ModelActor_Create(0x27, x, y, z);
 
     D_800BCA38[0x27] = obj;
     D_80145F70[2] = obj;
@@ -243,7 +243,7 @@ Object *Chiron_Create(s32 x, s32 y, s32 z) {
     obj->scale[0] = 17.0f;
     obj->scale[1] = 17.0f;
     obj->scale[2] = 17.0f;
-    func_8003FCD4(obj, 0x135, 0x100);
+    ModelActor_SetAnim(obj, 0x135, 0x100);
     obj->unk_6C = Trigger_Add(obj, 6, 1, 400, 1, gChironDialogs[D_800BCC58], NULL);
     gChironPaths[0].count = 5;
     gChironPaths[0].pts[0] = sChironPath1[0];
@@ -287,8 +287,8 @@ void Chiron_Update(Object *obj) {
             Chiron_Wander(obj, obj->unk_40, obj->unk_60, obj->unk_3C);
         } else {
             func_80031F44(obj, D_800BD2D0, 4);
-            func_8003FCD4(obj, 0x135, 0x100);
-            func_8003F9E4(obj);
+            ModelActor_SetAnim(obj, 0x135, 0x100);
+            ModelActor_AnimLoop(obj);
         }
         if (gFloorObject != NULL) {
             Npc_Footsteps(obj, gFloorObject->unk_D8);
@@ -315,8 +315,8 @@ void Chiron_WalkPath(Object *obj) {
         }
     }
     obj->unk_8 = AngleApproach(((atan2s(dx, dz) & 0xFFFF) + 0x8000) & 0xFFFF, obj->unk_8 & 0xFFFF, 4);
-    func_8003FCD4(obj, 0x136, 0x140);
-    func_8003F9E4(obj);
+    ModelActor_SetAnim(obj, 0x136, 0x140);
+    ModelActor_AnimLoop(obj);
     obj->vel[0] = func_8001C724(128, obj->unk_8) * 8;
     obj->vel[2] = func_8001C6E4(128, obj->unk_8) * 8;
     Obj_ApplyVelocity(obj);
@@ -369,16 +369,16 @@ void Chiron_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
         }
     } else {
         if (RandRange(1, 6) >= 4) {
-            func_8003FCD4(obj, 0x136, 0xA0);
+            ModelActor_SetAnim(obj, 0x136, 0xA0);
         } else {
-            func_8003FCD4(obj, 0x135, 0x100);
+            ModelActor_SetAnim(obj, 0x135, 0x100);
             turnTimer = 0;
         }
         walkTimer = RandRange(20, 70);
     }
     obj->unk_48 = (hi48 << 16) | heading;
     obj->unk_44 = (walkTimer << 16) | turnTimer;
-    func_8003F9E4(obj);
+    ModelActor_AnimLoop(obj);
 }
 #else
 INCLUDE_ASM("src/game/npc", Chiron_Wander);
@@ -388,7 +388,7 @@ INCLUDE_ASM("src/game/npc", Chiron_Wander);
  * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
 #ifdef NON_MATCHING
 Object *Aphrodite_Create(s32 x, s32 y, s32 z) {
-    Object *obj = func_8003F8D4(0x29, x, y, z);
+    Object *obj = ModelActor_Create(0x29, x, y, z);
 
     D_800BCA38[0x29] = obj;
     D_80145F70[4] = obj;
@@ -410,7 +410,7 @@ Object *Aphrodite_Create(s32 x, s32 y, s32 z) {
     obj->scale[1] = 16.0f;
     obj->scale[2] = 16.0f;
     obj->unk_130 = 125.0f;
-    func_8003FCD4(obj, 0x58, 0x100);
+    ModelActor_SetAnim(obj, 0x58, 0x100);
     obj->unk_6C = Trigger_Add(obj, 6, 1, 400, 1, "DLAPHRO_FIRSTCONTACT", NULL);
     return obj;
 }
@@ -423,7 +423,7 @@ INCLUDE_ASM("src/game/npc", Aphrodite_Create);
  * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
 #ifdef NON_MATCHING
 Object *Scribe_Create(s32 x, s32 y, s32 z) {
-    Object *obj = func_8003F8D4(0x2A, x, y, z);
+    Object *obj = ModelActor_Create(0x2A, x, y, z);
 
     D_800BCA38[0x2A] = obj;
     D_80145F70[5] = obj;
@@ -452,7 +452,7 @@ Object *Scribe_Create(s32 x, s32 y, s32 z) {
     obj->scale[1] = 16.0f;
     obj->scale[2] = 16.0f;
     obj->unk_130 = 125.0f;
-    func_8003FCD4(obj, 0x5C, 0x100);
+    ModelActor_SetAnim(obj, 0x5C, 0x100);
     if (D_800BCC58 == 0x3B) {
         obj->unk_6C = Trigger_Add(obj, 6, 1, 400, 1, "DLSCRIB_FIRST", NULL);
     } else {
@@ -468,7 +468,7 @@ INCLUDE_ASM("src/game/npc", Scribe_Create);
  * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
 #ifdef NON_MATCHING
 Object *func_800597B4(s32 x, s32 y, s32 z) {
-    Object *obj = func_8003F8D4(0x2B, x, y, z);
+    Object *obj = ModelActor_Create(0x2B, x, y, z);
 
     D_800BCA38[0x2B] = obj;
     D_80145F70[6] = obj;
@@ -490,7 +490,7 @@ Object *func_800597B4(s32 x, s32 y, s32 z) {
     obj->scale[1] = 16.0f;
     obj->scale[2] = 16.0f;
     obj->unk_130 = 130.0f;
-    func_8003FCD4(obj, 0x55, 0x100);
+    ModelActor_SetAnim(obj, 0x55, 0x100);
     return obj;
 }
 #else
@@ -501,7 +501,7 @@ INCLUDE_ASM("src/game/npc", func_800597B4);
  * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
 #ifdef NON_MATCHING
 Object *Cat_Create(s32 x, s32 y, s32 z) {
-    Object *obj = func_8003F8D4(0x2C, x, y, z);
+    Object *obj = ModelActor_Create(0x2C, x, y, z);
 
     D_800BCA38[0x2C] = obj;
     D_80145F70[7] = obj;
@@ -524,7 +524,7 @@ Object *Cat_Create(s32 x, s32 y, s32 z) {
     obj->unk_130 = 100.0f;
     obj->unk_6C = Trigger_Add(obj, 3, 0, 300, 0, "DLCAT_START", NULL);
     obj->unk_7C = 0;
-    func_8003FCD4(obj, 0x53, 0x100);
+    ModelActor_SetAnim(obj, 0x53, 0x100);
     return obj;
 }
 #else
@@ -540,7 +540,7 @@ INCLUDE_ASM("src/game/npc", Cat_Create);
 void Cat_Update(Object *obj) {
     u32 state = obj->unk_58;
 
-    func_8003F9E4(obj);
+    ModelActor_AnimLoop(obj);
     if (gItems[4][0] != 0) {
         obj->update = Obj_NoOp;
         obj->unk_FC[1] = 0.0f;
@@ -570,7 +570,7 @@ void Cat_Update(Object *obj) {
                     D_801465B0[2] = D_800B5C40[2] - D_801465A0[2];
                     state = 1;
                     obj->unk_8 = atan2s(D_801465B0[0], D_801465B0[2]);
-                    func_8003FCD4(obj, 0x54, 0x200);
+                    ModelActor_SetAnim(obj, 0x54, 0x200);
                     obj->unk_58 = state;
                     return;
                 }
@@ -585,7 +585,7 @@ void Cat_Update(Object *obj) {
             obj->vel[2] = func_8001C6E4(1100, obj->unk_8);
             Obj_ApplyVelocity(obj);
             if (func_8002F98C(obj, D_800B5C40[0], D_800B5C40[2]) < 100) {
-                func_8003FCD4(obj, 0x53, 0x100);
+                ModelActor_SetAnim(obj, 0x53, 0x100);
                 state = 2;
             }
             break;
@@ -594,7 +594,7 @@ void Cat_Update(Object *obj) {
             if (func_8002F8C0(obj, D_800BD2D0, 0, 1) > 2500) {
                 state = 3;
                 obj->unk_8 = atan2s(-D_801465B0[0], -D_801465B0[2]);
-                func_8003FCD4(obj, 0x54, 0x200);
+                ModelActor_SetAnim(obj, 0x54, 0x200);
                 obj->unk_58 = state;
                 return;
             }
@@ -613,7 +613,7 @@ void Cat_Update(Object *obj) {
                 obj->unk_FC[1] = D_801465A0[1];
                 obj->unk_FC[2] = D_801465A0[2];
                 obj->unk_8 = D_801466A0;
-                func_8003FCD4(obj, 0x53, 0x100);
+                ModelActor_SetAnim(obj, 0x53, 0x100);
                 obj->unk_58 = state;
                 return;
             }
@@ -855,7 +855,7 @@ void Obj_FadeOut(Object *obj) {
  * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
 #ifdef NON_MATCHING
 Object *func_8005A608(s32 x, s32 y, s32 z) {
-    Object *obj = func_8003F8D4(0x2D, x, y, z);
+    Object *obj = ModelActor_Create(0x2D, x, y, z);
 
     D_800BCA38[0x2D] = obj;
     obj->priority = 2;
@@ -885,7 +885,7 @@ INCLUDE_ASM("src/game/npc", func_8005A608);
  * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
 #ifdef NON_MATCHING
 Object *func_8005A724(s32 x, s32 y, s32 z) {
-    Object *obj = func_8003F8D4(0x2E, x, y, z);
+    Object *obj = ModelActor_Create(0x2E, x, y, z);
 
     D_800BCA38[0x2E] = obj;
     D_80145F70[9] = obj;
@@ -906,7 +906,7 @@ Object *func_8005A724(s32 x, s32 y, s32 z) {
     obj->scale[1] = 16.0f;
     obj->scale[2] = 16.0f;
     obj->unk_130 = 110.0f;
-    func_8003FCD4(obj, 0x4F, 0x100);
+    ModelActor_SetAnim(obj, 0x4F, 0x100);
     obj->unk_6C = Trigger_Add(obj, 6, 1, 400, 1, "DLLG_START", NULL);
     return obj;
 }
@@ -925,15 +925,15 @@ void func_8005A884(Object *obj) {
             obj->unk_A0 = 0;
             return;
         }
-        func_8003F9E4(obj);
+        ModelActor_AnimLoop(obj);
         if (gDialogVars.unk_60 == 0) {
-            func_8003FCD4(obj, 0x52, 0x100);
+            ModelActor_SetAnim(obj, 0x52, 0x100);
             if (obj->unk_DC == 0 && !(guRandom() & 3)) {
                 Audio_PlaySfxAt(0x1D, 1, 4000.0f, obj->unk_FC, 0);
                 obj->unk_DC = RandRange(120, 220);
             }
         } else {
-            func_8003FCD4(obj, 0x4F, 0x100);
+            ModelActor_SetAnim(obj, 0x4F, 0x100);
         }
     }
 }
@@ -943,7 +943,7 @@ void func_8005A884(Object *obj) {
  * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
 #ifdef NON_MATCHING
 Object *Mayor_Create(s32 x, s32 y, s32 z) {
-    Object *obj = func_8003F8D4(0x2F, x, y, z);
+    Object *obj = ModelActor_Create(0x2F, x, y, z);
     f32 fx = x;
     f32 fy = y;
     f32 fz = z;
@@ -971,7 +971,7 @@ Object *Mayor_Create(s32 x, s32 y, s32 z) {
     obj->scale[1] = 16.0f;
     obj->scale[2] = 16.0f;
     obj->unk_130 = 125.0f;
-    func_8003FCD4(obj, 0x46, 0x100);
+    ModelActor_SetAnim(obj, 0x46, 0x100);
     obj->unk_6C = Trigger_Add(obj, 6, 1, 400, 1, "DLMAYOR_START", NULL);
     if (gDialogVars.unk_CC == 0) {
         child = func_80083B1C(0x70);
@@ -1042,8 +1042,8 @@ void Npc_Update(Object *obj) {
     if (obj->unk_A0 == 1) {
         obj->unk_A0 = 0;
     } else if (obj->unk_90 != 0) {
-        func_8003FCD4(obj, obj->unk_90, 0x100);
-        func_8003F9E4(obj);
+        ModelActor_SetAnim(obj, obj->unk_90, 0x100);
+        ModelActor_AnimLoop(obj);
     }
 }
 
@@ -1051,7 +1051,7 @@ void Npc_Update(Object *obj) {
  * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
 #ifdef NON_MATCHING
 Object *Hephaestus_Create(s32 x, s32 y, s32 z) {
-    Object *obj = func_8003F8D4(0x30, x, y, z);
+    Object *obj = ModelActor_Create(0x30, x, y, z);
 
     D_800BCA38[0x30] = obj;
     D_80145F70[0x12] = obj;
@@ -1072,7 +1072,7 @@ Object *Hephaestus_Create(s32 x, s32 y, s32 z) {
     obj->scale[0] = 16.0f;
     obj->scale[1] = 16.0f;
     obj->scale[2] = 16.0f;
-    func_8003FCD4(obj, 0x44, 0x100);
+    ModelActor_SetAnim(obj, 0x44, 0x100);
     obj->unk_6C = Trigger_Add(obj, 6, 1, 400, 0, NULL, Hephaestus_Talk);
     return obj;
 }
@@ -1105,25 +1105,25 @@ void Hephaestus_Update(Object *obj) {
             return;
         }
         if (D_800BCCD0 != 0) {
-            func_8003F9E4(obj);
-            func_8003FCD4(obj, 0x42, 0x100);
+            ModelActor_AnimLoop(obj);
+            ModelActor_SetAnim(obj, 0x42, 0x100);
             return;
         }
-        if (func_8003FA90(obj) != 0) {
+        if (ModelActor_AnimOnce(obj) != 0) {
             switch (obj->unk_A4) {
                 case 0x44:
                     if (guRandom() % 3 == 0) {
-                        func_8003FE34(obj, 0x45, 0x100);
+                        ModelActor_RestartAnim(obj, 0x45, 0x100);
                     } else {
-                        func_8003FE34(obj, 0x44, 0x100);
+                        ModelActor_RestartAnim(obj, 0x44, 0x100);
                     }
                     break;
                 case 0x43:
                 case 0x45:
-                    func_8003FE34(obj, 0x44, 0x100);
+                    ModelActor_RestartAnim(obj, 0x44, 0x100);
                     break;
                 default:
-                    func_8003FCD4(obj, 0x43, 0x100);
+                    ModelActor_SetAnim(obj, 0x43, 0x100);
                     obj->unk_8 = AngleApproach(obj->unk_88, obj->unk_8, 6);
                     break;
             }
@@ -1147,12 +1147,12 @@ void Hephaestus_Talk(Object *obj) {
         }
         obj->unk_170 = Hephaestus_Talk;
         func_8000E3A4(D_800BD2D0);
-        func_8003FCD4(obj, 0x40, 0x100);
+        ModelActor_SetAnim(obj, 0x40, 0x100);
     }
     dx = obj->unk_FC[0] - D_800BD2D0->unk_FC[0];
     dz = obj->unk_FC[2] - D_800BD2D0->unk_FC[2];
     obj->unk_8 = AngleApproach(((atan2s(dx, dz) & 0xFFFF) + 0xC000) & 0xFFFF, obj->unk_8, 6);
-    if (func_8003FA90(obj) != 0) {
+    if (ModelActor_AnimOnce(obj) != 0) {
         obj->unk_8 = AngleApproach(((atan2s(dx, dz) & 0xFFFF) + 0xC000) & 0xFFFF, obj->unk_8, 1);
         obj->unk_170 = Hephaestus_Update;
         if (Dialog_LoadByName("DLHEPH_START") == 0) {
@@ -1216,7 +1216,7 @@ void Npc_Footsteps(Object *obj, s32 ground) {
  * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
 #ifdef NON_MATCHING
 Object *Baker_Create(s32 x, s32 y, s32 z) {
-    Object *obj = func_8003F8D4(0x31, x, y, z);
+    Object *obj = ModelActor_Create(0x31, x, y, z);
 
     D_800BCA38[0x31] = obj;
     D_80145F70[0xE] = obj;
@@ -1238,7 +1238,7 @@ Object *Baker_Create(s32 x, s32 y, s32 z) {
     obj->scale[1] = 16.0f;
     obj->scale[2] = 16.0f;
     obj->unk_130 = 125.0f;
-    func_8003FCD4(obj, 0x1A, 0x100);
+    ModelActor_SetAnim(obj, 0x1A, 0x100);
     obj->unk_6C = Trigger_Add(obj, 6, 1, 400, 1, "DLBAKER_START", NULL);
     return obj;
 }
@@ -1250,7 +1250,7 @@ INCLUDE_ASM("src/game/npc", Baker_Create);
  * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
 #ifdef NON_MATCHING
 Object *Zeus_Create(s32 x, s32 y, s32 z) {
-    Object *obj = func_8003F8D4(0x35, x, y, z);
+    Object *obj = ModelActor_Create(0x35, x, y, z);
 
     D_800BCA38[0x35] = obj;
     D_80145F70[0xF] = obj;
@@ -1272,7 +1272,7 @@ Object *Zeus_Create(s32 x, s32 y, s32 z) {
     obj->scale[1] = 16.0f;
     obj->scale[2] = 16.0f;
     obj->unk_130 = 125.0f;
-    func_8003FCD4(obj, 0x18, 0x100);
+    ModelActor_SetAnim(obj, 0x18, 0x100);
     obj->unk_6C = Trigger_Add(obj, 6, 1, 400, 1, "DLZEUS_START", NULL);
     return obj;
 }
@@ -1284,7 +1284,7 @@ INCLUDE_ASM("src/game/npc", Zeus_Create);
  * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
 #ifdef NON_MATCHING
 Object *Farmer_Create(s32 x, s32 y, s32 z) {
-    Object *obj = func_8003F8D4(0x36, x, y, z);
+    Object *obj = ModelActor_Create(0x36, x, y, z);
 
     D_800BCA38[0x36] = obj;
     D_80145F70[0x10] = obj;
@@ -1306,7 +1306,7 @@ Object *Farmer_Create(s32 x, s32 y, s32 z) {
     obj->scale[1] = 16.0f;
     obj->scale[2] = 16.0f;
     obj->unk_130 = 125.0f;
-    func_8003FCD4(obj, 0x10, 0x100);
+    ModelActor_SetAnim(obj, 0x10, 0x100);
     obj->unk_6C = Trigger_Add(obj, 6, 1, 400, 1, "DLFARMR_START", NULL);
     return obj;
 }
@@ -1319,7 +1319,7 @@ INCLUDE_ASM("src/game/npc", Farmer_Create);
  * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
 #ifdef NON_MATCHING
 Object *func_8005B854(s32 x, s32 y, s32 z) {
-    Object *obj = func_8003F8D4(0x37, x, y, z);
+    Object *obj = ModelActor_Create(0x37, x, y, z);
 
     D_800BCA38[0x37] = obj;
     D_80145F70[0x11] = obj;
@@ -1342,7 +1342,7 @@ Object *func_8005B854(s32 x, s32 y, s32 z) {
     obj->scale[1] = 16.0f;
     obj->scale[2] = 16.0f;
     obj->unk_130 = 125.0f;
-    func_8003FCD4(obj, 0x14, 0x100);
+    ModelActor_SetAnim(obj, 0x14, 0x100);
     return obj;
 }
 #else
@@ -1354,7 +1354,7 @@ INCLUDE_ASM("src/game/npc", func_8005B854);
  * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
 #ifdef NON_MATCHING
 Object *func_8005B994(s32 x, s32 y, s32 z) {
-    Object *obj = func_8003F8D4(0x33, x, y, z);
+    Object *obj = ModelActor_Create(0x33, x, y, z);
 
     D_800BCA38[0x33] = obj;
     obj->priority = 2;
@@ -1379,7 +1379,7 @@ Object *func_8005B994(s32 x, s32 y, s32 z) {
     obj->scale[0] = 16.0f;
     obj->scale[1] = 16.0f;
     obj->scale[2] = 16.0f;
-    func_8003FCD4(obj, 0x1F, 0x100);
+    ModelActor_SetAnim(obj, 0x1F, 0x100);
     return obj;
 }
 #else
@@ -1428,8 +1428,8 @@ void func_8005BACC(Object *obj) {
                 break;
         }
     }
-    if (func_8003FA90(obj) != 0 && !(guRandom() & 1)) {
-        func_8003FE34(obj, 0x1F, 0x100);
+    if (ModelActor_AnimOnce(obj) != 0 && !(guRandom() & 1)) {
+        ModelActor_RestartAnim(obj, 0x1F, 0x100);
     }
     if (func_80034D7C(obj, obj->unk_64, obj->unk_68, obj->unk_6C, 600, 900, 24)) {
         obj->unk_5C = 1;
@@ -1443,7 +1443,7 @@ INCLUDE_ASM("src/game/npc", func_8005BACC);
  * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
 #ifdef NON_MATCHING
 Object *func_8005BC8C(s32 x, s32 y, s32 z) {
-    Object *obj = func_8003F8D4(0x32, x, y, z);
+    Object *obj = ModelActor_Create(0x32, x, y, z);
 
     D_800BCA38[0x32] = obj;
     obj->priority = 2;
@@ -1469,7 +1469,7 @@ Object *func_8005BC8C(s32 x, s32 y, s32 z) {
     obj->scale[2] = 16.0f;
     obj->unk_128 = 50.0f;
     obj->unk_12C = 50.0f;
-    func_8003FCD4(obj, 0x1E, 0x100);
+    ModelActor_SetAnim(obj, 0x1E, 0x100);
     return obj;
 }
 #else
@@ -1487,7 +1487,7 @@ void func_8005BDD0(Object *obj) {
 
     if (func_80033D74(obj, dist, 2200) == 0) {
         func_8000B6C8(obj);
-        done = func_8003FA90(obj);
+        done = ModelActor_AnimOnce(obj);
         if (done == 1 && obj->unk_7C == 0) {
             obj->vel[0] = func_8001C724(1100, obj->unk_8);
             obj->vel[2] = func_8001C6E4(1100, obj->unk_8);
@@ -1498,7 +1498,7 @@ void func_8005BDD0(Object *obj) {
         }
         obj->unk_7C = done;
         if (done != 0 && (guRandom() % 60 == 0 || dist < 300)) {
-            func_8003FE34(obj, 0x1E, 0x100);
+            ModelActor_RestartAnim(obj, 0x1E, 0x100);
             if (dist < 300) {
                 obj->unk_8 = atan2s(obj->unk_FC[0] - D_800BD2D0->unk_FC[0], obj->unk_FC[2] - D_800BD2D0->unk_FC[2]) & 0xFFFF;
             } else {

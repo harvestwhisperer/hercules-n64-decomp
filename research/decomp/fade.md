@@ -13,18 +13,18 @@ display list is closed):
 |---|---|---|
 | 0 | none | level = 0 |
 | 1 / 2 / 3 | to black / black / from black (kind 0) | level += or -= 4 * step (`D_800A9554`, max 17) |
-| 4 / 5 | dissolve running / finished (kind 1) | `func_8001FF08(0,0,0,0, 0)` steps, `(...,2)` draws |
+| 4 / 5 | dissolve running / finished (kind 1) | `Dissolve_Update(0,0,0,0, 0)` steps, `(...,2)` draws |
 | 6 / 7 / 8 | out / held / in with a full-screen quad (kind 2) | as 1-3, then `DrawScreenGourQuad(0,0,320,240, black with alpha = level)` |
 
 For states 1-3 the level is drawn by `Fade_DrawBlack` (a black `gDPFillRectangle(0,0,319,239)`
 with primitive alpha = level, `G_RM_CLD_SURF`, `G_CC_PRIMITIVE`) when it is below 10 or 255, or
 at 246 and above (forced to 255 while drawing); in between, `Fade_DrawEmblem` draws resource 1489
 (us), a 64x64 I8 image of a letter "H" (the Hercules emblem; checked by rendering the extracted
-texels), scaled with the level, through `func_8001FB88`. So a fade to black closes in through an
+texels), scaled with the level, through `DrawI8Mask`. So a fade to black closes in through an
 "H"-shaped mask.
 
 The dissolve (kind 1) uses resources 1676 (64x32 CI8 "fade dissolve pattern") and 1675 (its
-TLUT) through `func_8001FF08` (`tu_1FCA0`), which switches the TLUT alpha bits one colour per
+TLUT) through `Dissolve_Update` (`tu_1FCA0`), which switches the TLUT alpha bits one colour per
 step; kind 1 also fades the music (`Audio_SetMusicFade(-(music volume / 14 or / 23))`, or
 `Audio_FadeOut(23)` when `D_800BDDD0 && D_800BDB24`) and plays effect 0x85. Kinds 0 and 2 call
 `Audio_FadeOut(23)` when fading out.
@@ -39,7 +39,7 @@ Data owned: `gFadeState` (`.data` 0x800B4BC0, label 0xC bytes, only the first wo
 | function | what | callers | status | proposed name |
 |---|---|---|---|---|
 | `Fade_Start(out, kind)` | starts/ends a fade of kind 0/1/2 (table above) | `Demo_Update`, `StoryPicture_Update`, `Story_Command`, `func_8000DCF0`, `Checkpoint_Restore`, `func_80019598`, `func_80019684`, `DevScreen_State`, `func_8003B684` | matching | `Fade_Start` (tentative) |
-| `Fade_ResetDissolve` | resets the dissolve (`func_8001FF08(pattern, tlut, 1, 48, 3)`), state 0 | `func_8003B250` | matching | `Fade_ResetDissolve` (tentative) |
+| `Fade_ResetDissolve` | resets the dissolve (`Dissolve_Update(pattern, tlut, 1, 48, 3)`), state 0 | `func_8003B250` | matching | `Fade_ResetDissolve` (tentative) |
 | `Fade_DrawBlack` | black full-screen rectangle at the fade level | `Fade_Update` | matching | `Fade_DrawBlack` (tentative) |
 | `Fade_Stop` | level 0, state 0 | `fatal_error` | matching | `Fade_Stop` (tentative) |
 | `Fade_Update` | per-frame fade update and draw | `Gfx_EndFrame` | matching | `Fade_Update` (tentative) |
@@ -62,7 +62,7 @@ In C: one `#if defined(VERSION_PAL)` block of `RES_FADE_*` defines at the top of
 | old | new | status | evidence |
 |---|---|---|---|
 | `Fade_Start` | `Fade_Start` | tentative | sets `gFadeState` 1/3/4/6/8 by kind; starts dissolve/music fade |
-| `Fade_ResetDissolve` | `Fade_ResetDissolve` | tentative | `func_8001FF08` command 3, state 0 |
+| `Fade_ResetDissolve` | `Fade_ResetDissolve` | tentative | `Dissolve_Update` command 3, state 0 |
 | `Fade_DrawBlack` | `Fade_DrawBlack` | tentative | black fill rectangle, alpha = level |
 | `Fade_Stop` | `Fade_Stop` | tentative | level 0, state 0 (called by `fatal_error`) |
 | `Fade_Update` | `Fade_Update` | tentative | state machine above, once per frame |
@@ -77,9 +77,9 @@ In C: one `#if defined(VERSION_PAL)` block of `RES_FADE_*` defines at the top of
 - `gFadeLevel`: s32, size 4 (`.bss` piece is 0x40).
 - `sFadeEmblemAngle`: f32, scope static.
 - Local macros in `fade.c`: `RES_FADE_*` (resource IDs per version), `DISSOLVE_*` (commands of
-  `func_8001FF08`'s 5th argument: 0 step, 1 start, 2 draw, 3 reset) and `FADE_*` state values.
+  `Dissolve_Update`'s 5th argument: 0 step, 1 start, 2 draw, 3 reset) and `FADE_*` state values.
 - Headers touched: `fade.h` (new), `tu_13540.h` (new: `func_80012AB8`, `DrawScreenGourQuad`),
-  `tu_1FCA0.h` (new: `Text_SetFont`, `func_8001F254`, `func_8001FB88`, `func_8001FF08`),
+  `tu_1FCA0.h` (new: `Text_SetFont`, `Text_SetColorAlpha`, `DrawI8Mask`, `Dissolve_Update`),
   `resource.h` (`Resource_Load`), `tu_0A450.h` (`D_800BD464` music volume, `D_800BDDD0`),
   `tu_19450.h` (`D_800A9554`).
 

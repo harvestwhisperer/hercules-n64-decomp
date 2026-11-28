@@ -33,7 +33,7 @@ Evidence:
 
 | Function | What it does | Callers | Status | Proposed name |
 |---|---|---|---|---|
-| `sign` | -1/0/1 by sign of `x` | `PushBlock_Update`, `func_800730A8` | matching | (keep) |
+| `sign` | -1/0/1 by sign of `x` | `PushBlock_Update`, `Serena_Update` | matching | (keep) |
 | `RandRange` | `guRandom() % (max - min) + min`, random int in [min(a,b), max(a,b)); divides by zero when a == b | 58 game functions (AI/effects: `func_8000F40C`, `func_800145A8`, …) | matching | `RandRange` (tentative) |
 | `Rand` | `return guRandom();` | `func_80039528`, `func_80039BCC`, `func_8007BC94`, `func_8007C344`, `func_800820A4`, `func_8008302C` | matching | `Rand` (tentative, low) |
 | `atanf` | `atanf`: Taylor series to x^11; \|x\| >= 1 via pi/2 - atan(1/x); \|x\| > 0.5 halved with atan(x) = 2 atan(x / (1 + sqrt(1 + x^2))) | `atan2f`, `arccos` (`src/game/quat`) | NON_MATCHING: float register allocation only (x in $f14 vs $f16, x^2 in $f4 vs $f14); instruction sequence and rodata identical | `atanf` (tentative; fits `tanf`/`atan2f`) |
@@ -54,7 +54,7 @@ Evidence:
 | `func_8001C6E4` | `(v * coss(angle)) >> 15` | 65 game functions | matching | `MulCos` (tentative) |
 | `func_8001C724` | `(v * sins(angle)) >> 15` | 64 game functions | matching | `MulSin` (tentative) |
 | `iatan` | arctan of t/0x7FFF (\|t\| <= 0x7FFF) as 16-bit angle: binary search in `sTanTable`, 0x80 per entry, result ±0..0x2000 | `iatan2` only | NON_MATCHING: `i` and the table address swap registers ($v1/$a2); everything else (incl. the 8-byte frame) matches with the `goto` loop | `atans` (tentative) |
-| `iatan2` | integer atan2(y, x) as 16-bit angle 0..0x10000 via `iatan` of the smaller/larger ratio and a quadrant switch | `func_8000FFB4`, `func_800680BC`, `func_8006DAAC`, `func_800730A8` | matching | `atan2i` (tentative) |
+| `iatan2` | integer atan2(y, x) as 16-bit angle 0..0x10000 via `iatan` of the smaller/larger ratio and a quadrant switch | `func_8000FFB4`, `func_800680BC`, `func_8006DAAC`, `Serena_Update` | matching | `atan2i` (tentative) |
 
 ## Proposed renames
 

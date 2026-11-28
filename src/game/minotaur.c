@@ -8,7 +8,7 @@
 #include "src/game/tu_1C7E0.h"
 #include "src/game/tu_26510.h"
 #include "src/game/tu_304C0.h"
-#include "src/game/tu_3E260.h"
+#include "src/game/model.h"
 #include "src/game/tu_7A8B0.h"
 
 /* Minotaur (object type 0x15). Packed state words: unk_44 = walk timer << 16 | turn timer,
@@ -24,7 +24,7 @@ Object *Minotaur_Create(s32 x, s32 y, s32 z, s32 model) {
     f32 start[3];
     f32 end[3];
     u8 color[4] = { 0xFA, 0, 0, 0 };
-    Object *obj = func_8003F8D4(model, x, y, z);
+    Object *obj = ModelActor_Create(model, x, y, z);
     Object *trail;
 
     obj->priority = 2;
@@ -64,7 +64,7 @@ Object *Minotaur_Create(s32 x, s32 y, s32 z, s32 model) {
     trail = func_8000BC04(&D_800BDCE8, start, end, color, 4);
     obj->unk_7C = (s32)trail;
     trail->priority = 8;
-    func_8003FCD4(obj, 0x95, 0xA0);
+    ModelActor_SetAnim(obj, 0x95, 0xA0);
     obj->unk_128 = 100.0f;
     obj->unk_12C = 500.0f;
     obj->unk_130 = 200.0f;
@@ -77,11 +77,11 @@ Object *Minotaur_Create(s32 x, s32 y, s32 z, s32 model) {
 void Minotaur_Defeated(Object *obj) {
     if (obj->unk_170 != Minotaur_Defeated) {
         Audio_PlaySfxAt(guRandom() % 3 + 0x5E, 1, 6000.0f, obj->unk_FC, 0);
-        func_8003FCD4(obj, 0x99, 0x80);
+        ModelActor_SetAnim(obj, 0x99, 0x80);
         obj->unk_170 = Minotaur_Defeated;
         Audio_SetMusicFade(-(D_800BD464 / 23));
     }
-    if ((D_800B5B00 = func_8003FA90(obj)) == 1) {
+    if ((D_800B5B00 = ModelActor_AnimOnce(obj)) == 1) {
         obj->priority = 8;
         obj->unk_18 -= 6;
     }
@@ -132,16 +132,16 @@ void Minotaur_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
     if (obj->unk_B0 <= 5000 && D_800BD2D0->unk_44 > 30) {
         facing = atan2s(obj->unk_FC[0] - D_800BD2D0->unk_FC[0], obj->unk_FC[2] - D_800BD2D0->unk_FC[2]) & 0xFFFF;
         obj->unk_8 = AngleApproach((facing + 0x8000) & 0xFFFF, obj->unk_8 & 0xFFFF, 6);
-        func_8003FCD4(obj, 0x94, 0xA0);
+        ModelActor_SetAnim(obj, 0x94, 0xA0);
         obj->unk_48 = (hi48 << 16) | facing;
         return;
     }
     if (walkTimer > 0) {
         walkTimer--;
         if (state == 4) {
-            func_8003FCD4(obj, 0x94, 0xA0);
+            ModelActor_SetAnim(obj, 0x94, 0xA0);
         } else {
-            func_8003FCD4(obj, obj->unk_A4, 0xA0);
+            ModelActor_SetAnim(obj, obj->unk_A4, 0xA0);
         }
         if (obj->unk_A4 == 0x94) {
             dx = obj->unk_FC[0] - homeX;
@@ -168,22 +168,22 @@ void Minotaur_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
         }
     } else if (state == 3) {
         if (obj->unk_A4 == 0x97) {
-            func_8003FCD4(obj, 0x94, 0xA0);
+            ModelActor_SetAnim(obj, 0x94, 0xA0);
             D_80146560 = (obj->unk_8 + 0x8000) & 0xFFFF;
             turnTimer = RandRange(130, 160);
             walkTimer = RandRange(30, 40);
         } else {
-            func_8003FCD4(obj, 0x95, 0xA0);
+            ModelActor_SetAnim(obj, 0x95, 0xA0);
             walkTimer = RandRange(20, 50);
         }
     } else {
         if (RandRange(1, 6) >= 3) {
-            func_8003FCD4(obj, 0x94, 0xA0);
+            ModelActor_SetAnim(obj, 0x94, 0xA0);
         } else {
             if (state == 4) {
-                func_8003FCD4(obj, 0x94, 0xA0);
+                ModelActor_SetAnim(obj, 0x94, 0xA0);
             } else {
-                func_8003FCD4(obj, 0x95, 0xA0);
+                ModelActor_SetAnim(obj, 0x95, 0xA0);
             }
             turnTimer = 0;
         }
@@ -219,7 +219,7 @@ void Minotaur_Fight(Object *obj, s32 dist) {
     if (dist > 900) {
         dx = obj->unk_FC[0] - D_800BD2D0->unk_FC[0];
         dz = obj->unk_FC[2] - D_800BD2D0->unk_FC[2];
-        func_8003FCD4(obj, 0x97, 0x100);
+        ModelActor_SetAnim(obj, 0x97, 0x100);
         angle = atan2s(dx, dz) & 0xFFFF;
         obj->unk_8 = AngleApproach((angle + 0x8000) & 0xFFFF, obj->unk_8 & 0xFFFF, 3);
         obj->vel[0] = func_8001C724(800, obj->unk_8);
@@ -242,7 +242,7 @@ void Minotaur_Fight(Object *obj, s32 dist) {
         } else {
             dx = obj->unk_FC[0] - D_800BD2D0->unk_FC[0];
             dz = obj->unk_FC[2] - D_800BD2D0->unk_FC[2];
-            func_8003FCD4(obj, 0x94, 0xA0);
+            ModelActor_SetAnim(obj, 0x94, 0xA0);
             angle = atan2s(dx, dz) & 0xFFFF;
             obj->unk_8 = AngleApproach((angle + 0x8000) & 0xFFFF, obj->unk_8 & 0xFFFF, 10);
             if (guRandom() % 160 == 0) {
@@ -250,7 +250,7 @@ void Minotaur_Fight(Object *obj, s32 dist) {
             }
         }
     } else if (D_800BD2D0->unk_C4 < 0x1000) {
-        func_8003FCD4(obj, 0x96, 0x180);
+        ModelActor_SetAnim(obj, 0x96, 0x180);
         if (guRandom() & 1) {
             Audio_PlaySfxAt(guRandom() % 3 + 0x68, 1, 5000.0f, obj->unk_FC, 0);
         }
@@ -258,7 +258,7 @@ void Minotaur_Fight(Object *obj, s32 dist) {
     } else {
         angle = atan2s(obj->unk_FC[0] - D_800BD2D0->unk_FC[0], obj->unk_FC[2] - D_800BD2D0->unk_FC[2]) & 0xFFFF;
         obj->unk_8 = AngleApproach((angle + 0x8000) & 0xFFFF, obj->unk_8 & 0xFFFF, 10);
-        func_8003FCD4(obj, 0x94, 0xA0);
+        ModelActor_SetAnim(obj, 0x94, 0xA0);
         if (guRandom() % 160 == 0) {
             Audio_PlaySfxAt(guRandom() % 2 + 0x64, 1, 5000.0f, obj->unk_FC, 0);
         }
@@ -282,14 +282,14 @@ void Minotaur_Hurt(Object *obj) {
     s32 done;
 
     if (obj->unk_170 != Minotaur_Hurt) {
-        func_8003FCD4(obj, guRandom() % 2 + 0x9C, 0x100);
+        ModelActor_SetAnim(obj, guRandom() % 2 + 0x9C, 0x100);
         Minotaur_PlayHitSounds(obj);
         obj->unk_170 = Minotaur_Hurt;
         func_8007E248(6, (s32)obj->unk_FC, 0, 16, 16, 0, (Object *)11,
                       (Object *)(s32)(D_800BD2D0->unk_12C - 50.0f), 300, 150, -1300, (void *)15, 1);
     }
     func_8000B6C8(obj);
-    done = func_8003FA90(obj);
+    done = ModelActor_AnimOnce(obj);
     obj->unk_68 = 0;
     if (done == 1) {
         obj->unk_170 = Minotaur_Update;
@@ -304,8 +304,8 @@ void Minotaur_KnockedDown(Object *obj) {
         Minotaur_PlayHitSounds(obj);
     }
     func_8000B6C8(obj);
-    func_8003F9E4(obj);
-    func_8003FCD4(obj, 0x9E, 0x190);
+    ModelActor_AnimLoop(obj);
+    ModelActor_SetAnim(obj, 0x9E, 0x190);
     obj->unk_58 = 0;
     obj->unk_B4 += 5;
     if (obj->unk_B4 > obj->unk_B8 / 3) {
@@ -348,12 +348,12 @@ void Minotaur_TurnToPlayer(Object *obj) {
             turnTimer = 0;
         } else {
             obj->unk_8 = AngleApproach(D_800B5B04 & 0xFFFF, heading, 10);
-            func_8003FCD4(obj, 0x94, 0xA0);
+            ModelActor_SetAnim(obj, 0x94, 0xA0);
         }
     } else {
         D_800B5B04 = atan2s(obj->unk_FC[0] - D_800BD2D0->unk_FC[0], obj->unk_FC[2] - D_800BD2D0->unk_FC[2]) & 0xFFFF;
         obj->unk_8 = AngleApproach((D_800B5B04 + 0x8000) & 0xFFFF, obj->unk_8 & 0xFFFF, 6);
-        func_8003FCD4(obj, 0x94, 0xA0);
+        ModelActor_SetAnim(obj, 0x94, 0xA0);
     }
     if (guRandom() % 240 == 0) {
         Audio_PlaySfxAt(guRandom() % 2 + 0x64, 1, 5000.0f, obj->unk_FC, 0);
@@ -419,9 +419,9 @@ void Minotaur_Update(Object *obj) {
     }
 
     if (obj->unk_A4 == 0xA4 || obj->unk_A4 == 0xA2) {
-        done = func_8003FA90(obj);
+        done = ModelActor_AnimOnce(obj);
     } else {
-        done = func_8003F9E4(obj);
+        done = ModelActor_AnimLoop(obj);
     }
 
     if (!done) {
@@ -463,12 +463,12 @@ void Minotaur_Update(Object *obj) {
             angle = atan2s(obj->unk_FC[0] - D_800BD2D0->unk_FC[0], obj->unk_FC[2] - D_800BD2D0->unk_FC[2]) & 0xFFFF;
             obj->unk_8 = AngleApproach((angle + 0x8000) & 0xFFFF, obj->unk_8 & 0xFFFF, 6);
         } else {
-            func_8003FCD4(obj, 0xA2, 0x180);
+            ModelActor_SetAnim(obj, 0xA2, 0x180);
         }
         return;
     } else if (obj->unk_A4 == 0xA2) {
         Audio_PlaySfxAt(guRandom() % 2 + 0x66, 1, 5000.0f, obj->unk_FC, 0);
-        func_8003FCD4(obj, 0xA1, 0x100);
+        ModelActor_SetAnim(obj, 0xA1, 0x100);
         obj->unk_90 = RandRange(25, 90);
         return;
     } else if (D_800BD2D0->unk_B4 <= 0) {
@@ -476,7 +476,7 @@ void Minotaur_Update(Object *obj) {
             case 0x96:
             case 0x98:
             case 0xA1:
-                func_8003FCD4(obj, 0x9A, 0x100);
+                ModelActor_SetAnim(obj, 0x9A, 0x100);
                 Audio_PlaySfxAt(guRandom() % 2 + 0x66, 1, 5000.0f, obj->unk_FC, 0);
                 return;
         }
@@ -502,7 +502,7 @@ void Minotaur_Update(Object *obj) {
         if (obj->unk_90 != 0) {
             obj->unk_90--;
         } else {
-            func_8003FCD4(obj, 0x95, 0xA0);
+            ModelActor_SetAnim(obj, 0x95, 0xA0);
         }
         return;
     }
@@ -822,7 +822,7 @@ s32 Minotaur_TryBlock(Object *obj) {
             if (guRandom() & 3) {
                 return 0;
             }
-            func_8003FCD4(obj, 0xA4, 0x180);
+            ModelActor_SetAnim(obj, 0xA4, 0x180);
             obj->unk_90 = guRandom() % 8;
             func_8007D724(obj->unk_FC[0], D_800BD2D0->unk_FC[1] + D_800BD2D0->unk_12C - 50.0f, obj->unk_FC[2]);
             Audio_PlaySfxAt(guRandom() % 2 + 0x86, 0, 4000.0f, obj->unk_FC, 0);

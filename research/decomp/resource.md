@@ -18,7 +18,7 @@ the level texture bank, and loads level sectors from `#` models.
   right after the model file in the same heap block; `ModelSlot_GetDL` returns it and callers store it
   at object `+0x17C`), and per-slot data copied when a slot is instanced: `D_800F95B0`,
   `D_800F4BE8[3]`, `D_800F2F10[3]`, `D_800F8240`, `D_800F6F00`, `D_800F78A0` (set by the converters
-  `func_80040184`/`func_800411C0` in `src/game/tu_3E260`; `D_800F78A0[slot]` sizes the two optional
+  `Model_Convert`/`Model_ConvertMode2` in `src/game/model`; `D_800F78A0[slot]` sizes the two optional
   buffers `D_800F8240` (4 bytes each) and `D_800F6F00` (8 bytes each) filled by `Geom_BuildModelTris`).
   Loading a resource that is already loaded copies the slot that holds it ("Instancing failed on
   file: %d" if none does). A fresh load mallocs `size + extra` (`extra` = `0x1C00`, or
@@ -56,7 +56,7 @@ the level texture bank, and loads level sectors from `#` models.
 | `ModelSlots_Clear` | `memset` 0 of `gModelSlotDL` and `gModelSlotRsc` (0x99C bytes each) | `func_8001AA30` | matching | `ModelSlots_Clear` (tentative) |
 | `Resource_LoadModel` | `func_8001B828(slot, id, 0, 0, 1)`, returns 1 | 12 (actor/level loaders) | matching | (keep) |
 | `Resource_LoadSka` | ska slot = `Resource_Load(id)`, word 3 = arg2; returns 1 | 13 | matching | (keep) |
-| `Resource_GetSka` | `rsc_get_data` of a ska slot | 7 in `src/game/tu_3E260` (`func_8003FCD4`…`func_800400D8`) | matching | `Resource_GetSka` (tentative) |
+| `Resource_GetSka` | `rsc_get_data` of a ska slot | 7 in `src/game/model` (`ModelActor_SetAnim`…`func_800400D8`) | matching | `Resource_GetSka` (tentative) |
 | `Resource_Read` | size, `malloc`, read+inflate (`Rsc_Read`), returns data and size | `Resource_Load` | matching | `Resource_Read` (tentative) |
 | `Resource_SetLoaded` | stores data/size/`gAllocTag` in the resource table | `Rsc_Read` | matching | `Resource_SetLoaded` (tentative) |
 | `Resource_Free` | frees one resource, clears data and tag | `DisplayDialog`, `StoryPicture_Update`, 3 more | matching | `Resource_Free` (tentative) |
@@ -70,7 +70,7 @@ the level texture bank, and loads level sectors from `#` models.
 | `rsc_get_data` | data pointer; fatal `NULL guid` if `id < 0` or not loaded | many | matching | `Resource_GetData` (named: RESOURCE.c string) — optional |
 | `Resource_GetSize` | size of a resource | `TexBank_Set` | matching | `Resource_GetSize` (tentative) |
 | `func_8001AFE0` | `D_800ADEB8[i][1] & 7` | `func_80012080` | matching | — |
-| `ModelSlot_GetDL` | display list of a model slot | `func_8000B8E8`, `func_80026748`, `func_8003F8D4` (store at object `+0x17C`) | matching | `ModelSlot_GetDL` (tentative) |
+| `ModelSlot_GetDL` | display list of a model slot | `func_8000B8E8`, `func_80026748`, `ModelActor_Create` (store at object `+0x17C`) | matching | `ModelSlot_GetDL` (tentative) |
 | `func_8001B010` | empty | `func_8000F0D8` | matching | — |
 | `func_8001B018` | `func_8001B828(slot, id, a2, a3, 0)` | 16 | matching | — |
 | `func_8001B038` | `rsc_get_data(D_800ADEB8[i][0])` | `func_8001176C`, `func_80011B6C`, `func_80012080` | matching | — |
@@ -79,7 +79,7 @@ the level texture bank, and loads level sectors from `#` models.
 | `Sector_Load` | loads a sector polygon from a `#` model | `Mojo_LoadLevel` | NON_MATCHING: inner loop keeps the vertex pointer in one register where the ROM keeps a copy (`v1 = a1`) and increments at the loop end | `Sector_Load` (tentative) |
 | `func_8001B828` | model slot load (convert, shrink); returns early if the slot already holds `id` | `Resource_LoadModel`, `func_8001B018` | NON_MATCHING: same register difference as `func_8001B068` (4 insns) | — |
 | `TexBank_Set` | current texture bank = resource data; adds its size to `gTexBankBytes` | `Mojo_LoadLevel` | matching | (keep) |
-| `TexBank_Get` | entry `i` of the bank | `func_80040184`, `func_800411C0` | matching | (keep) |
+| `TexBank_Get` | entry `i` of the bank | `Model_Convert`, `Model_ConvertMode2` | matching | (keep) |
 
 27 functions: 24 matching, 3 NON_MATCHING (C kept under `#ifdef NON_MATCHING`). All four versions
 build OK; no function of this TU differs between versions (`research/version_map/us_*.tsv`: all
@@ -134,8 +134,8 @@ The `D_800FA8F4`/`D_800FA8F8`, `D_800AC704`, `D_800ADEBC`, `D_800F2F14`/`F18`,
 
 - `atlas/include/src/game/rsc.h` (new here): `Rsc_Read(s32 id, void *dst)`,
   `Rsc_GetSize(s32 id)` (the rest of that TU's prototypes were added with it).
-- `atlas/include/src/game/tu_3E260.h` (new): `u8 *func_80040184(s32 slot, Unk_8001B5A4 *model, u8 *dl)`,
-  `u8 *func_800411C0(s32 slot, Unk_8001B5A4 *model)`.
+- `atlas/include/src/game/model.h` (new): `u8 *Model_Convert(s32 slot, Unk_8001B5A4 *model, u8 *dl)`,
+  `u8 *Model_ConvertMode2(s32 slot, Unk_8001B5A4 *model)`.
 - `atlas/include/src/game/geometry.h` (new): `void Geom_BuildModelTris(Unk_8001B5A4 *model, u8 *, u8 *)`.
 
 ## Toolchain / matching notes

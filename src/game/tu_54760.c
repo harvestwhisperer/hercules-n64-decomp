@@ -7,7 +7,7 @@
 #include "src/game/tu_1C7E0.h"
 #include "src/game/tu_26510.h"
 #include "src/game/tu_304C0.h"
-#include "src/game/tu_3E260.h"
+#include "src/game/model.h"
 #include "src/game/tu_54760.h"
 #include "src/game/tu_7A8B0.h"
 #include "src/game/vecmath.h"
@@ -23,7 +23,7 @@ extern s32 D_800BDD5C[];
 #ifdef NON_MATCHING
 /* Scheduling of the first stores differs (as in Witch_Create). */
 Object *func_80053B60(s32 x, s32 y, s32 z, s32 model) {
-    Object *obj = func_8003F8D4(model, x, y, z);
+    Object *obj = ModelActor_Create(model, x, y, z);
 
     obj->priority = 2;
     obj->unk_FC[0] = x;
@@ -55,7 +55,7 @@ Object *func_80053B60(s32 x, s32 y, s32 z, s32 model) {
     obj->scale[0] = 16.0f;
     obj->scale[1] = 16.0f;
     obj->scale[2] = 16.0f;
-    func_8003FCD4(obj, 0x118, 0x100);
+    ModelActor_SetAnim(obj, 0x118, 0x100);
     obj->unk_128 = 200.0f;
     obj->unk_12C = 150.0f;
     obj->unk_130 = 200.0f;
@@ -76,7 +76,7 @@ void func_80053CEC(Object *obj) {
         obj->unk_170 = func_80053CEC;
         Audio_PlaySfxAt(0x76, 1, 4000.0f, obj->unk_FC, 0);
     }
-    done = func_8003FA90(obj);
+    done = ModelActor_AnimOnce(obj);
     if (obj->unk_58 != 0) {
         obj->unk_58--;
     }
@@ -139,13 +139,13 @@ void func_80053F14(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
         obj->unk_8 = AngleApproach((facing + 0x8000) & 0xFFFF, obj->unk_8 & 0xFFFF, 4);
         switch (guRandom() % 3) {
             case 0:
-                func_8003FCD4(obj, 0x117, 0x140);
+                ModelActor_SetAnim(obj, 0x117, 0x140);
                 break;
             case 1:
-                func_8003FCD4(obj, 0x120, 0x140);
+                ModelActor_SetAnim(obj, 0x120, 0x140);
                 break;
             case 2:
-                func_8003FCD4(obj, 0x121, 0x140);
+                ModelActor_SetAnim(obj, 0x121, 0x140);
                 break;
         }
         obj->unk_48 = (hi48 << 16) | facing;
@@ -175,57 +175,57 @@ void func_80053F14(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
             if (func_80032960(obj, 4)) {
                 func_8000B730(obj);
                 func_80031F44(obj, D_800BD2D0, 4);
-                func_8003FCD4(obj, 0x118, 0x100);
+                ModelActor_SetAnim(obj, 0x118, 0x100);
             }
         }
     } else if (state == 3) {
         if (obj->unk_A4 == 0x11A) {
             switch (guRandom() % 3) {
                 case 0:
-                    func_8003FCD4(obj, 0x117, 0x140);
+                    ModelActor_SetAnim(obj, 0x117, 0x140);
                     break;
                 case 1:
-                    func_8003FCD4(obj, 0x120, 0x140);
+                    ModelActor_SetAnim(obj, 0x120, 0x140);
                     break;
                 case 2:
-                    func_8003FCD4(obj, 0x121, 0x140);
+                    ModelActor_SetAnim(obj, 0x121, 0x140);
                     break;
             }
             facing = (obj->unk_8 + 0x8000) & 0xFFFF;
             turnTimer = RandRange(130, 160);
             walkTimer = RandRange(30, 40);
         } else {
-            func_8003FCD4(obj, 0x118, 0x100);
+            ModelActor_SetAnim(obj, 0x118, 0x100);
             walkTimer = RandRange(20, 50);
         }
     } else {
         if (RandRange(1, 6) >= 4) {
             switch (guRandom() % 3) {
                 case 0:
-                    func_8003FCD4(obj, 0x117, 0x140);
+                    ModelActor_SetAnim(obj, 0x117, 0x140);
                     break;
                 case 1:
-                    func_8003FCD4(obj, 0x120, 0x140);
+                    ModelActor_SetAnim(obj, 0x120, 0x140);
                     break;
                 case 2:
-                    func_8003FCD4(obj, 0x121, 0x140);
+                    ModelActor_SetAnim(obj, 0x121, 0x140);
                     break;
             }
         } else {
             if (state == 4) {
                 switch (guRandom() % 3) {
                     case 0:
-                        func_8003FCD4(obj, 0x117, 0x140);
+                        ModelActor_SetAnim(obj, 0x117, 0x140);
                         break;
                     case 1:
-                        func_8003FCD4(obj, 0x120, 0x140);
+                        ModelActor_SetAnim(obj, 0x120, 0x140);
                         break;
                     case 2:
-                        func_8003FCD4(obj, 0x121, 0x140);
+                        ModelActor_SetAnim(obj, 0x121, 0x140);
                         break;
                 }
             } else {
-                func_8003FCD4(obj, 0x118, 0x100);
+                ModelActor_SetAnim(obj, 0x118, 0x100);
             }
             turnTimer = 0;
         }
@@ -312,7 +312,7 @@ void func_800544E0(Object *obj, s32 dist) {
         if (leap) {
             func_8003FD98(obj, anim, speed);
         } else {
-            func_8003FCD4(obj, anim, speed);
+            ModelActor_SetAnim(obj, anim, speed);
         }
     }
     obj->unk_48 = (hi48 << 16) | lo48;
@@ -349,7 +349,7 @@ void func_80054890(Object *obj) {
         func_8007E248(6, (s32)obj->unk_FC, 0, 16, 16, 0, (Object *)11,
                       (Object *)(s32)(obj->unk_12C - 50.0f), 300, 150, -1300, (void *)15, 1);
     }
-    done = func_8003FA90(obj);
+    done = ModelActor_AnimOnce(obj);
     if (obj->unk_A4 == 0x11D) {
         if (!(obj->unk_124 < 7.0f) && obj->unk_124 < 21.0f) {
             obj->vel[0] = func_8001C724(1600, (obj->unk_8 + 0x8000) & 0xFFFF);
@@ -377,7 +377,7 @@ void func_80054890(Object *obj) {
             func_8003FD98(obj, 0x11E, 0x100);
         } else {
             obj->unk_170 = func_80054D70;
-            func_8003FCD4(obj, 0x118, 0x100);
+            ModelActor_SetAnim(obj, 0x118, 0x100);
         }
     }
 }
@@ -429,13 +429,13 @@ void func_80054B8C(Object *obj) {
         obj->unk_8 = AngleApproach((toPlayer + 0x8000) & 0xFFFF, obj->unk_8 & 0xFFFF, 4);
         switch (guRandom() % 3) {
             case 0:
-                func_8003FCD4(obj, 0x117, 0x140);
+                ModelActor_SetAnim(obj, 0x117, 0x140);
                 break;
             case 1:
-                func_8003FCD4(obj, 0x120, 0x140);
+                ModelActor_SetAnim(obj, 0x120, 0x140);
                 break;
             case 2:
-                func_8003FCD4(obj, 0x121, 0x140);
+                ModelActor_SetAnim(obj, 0x121, 0x140);
                 break;
         }
     }
@@ -459,7 +459,7 @@ void func_80054D70(Object *obj) {
     }
     func_8000B6C8(obj);
     obj->unk_E0 = 0;
-    if (!func_8003F9E4(obj)) {
+    if (!ModelActor_AnimLoop(obj)) {
         switch (obj->unk_A4) {
             case 0x119:
                 if (!(obj->unk_124 < 6.0f) && obj->unk_124 < 25.0f) {
@@ -511,7 +511,7 @@ void func_80054D70(Object *obj) {
         return;
     }
     if (D_800BCCD0 != 0) {
-        func_8003FCD4(obj, 0x118, 0x100);
+        ModelActor_SetAnim(obj, 0x118, 0x100);
         return;
     }
     if (obj->unk_D4 == 0 && dist > range) {

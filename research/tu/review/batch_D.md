@@ -83,16 +83,16 @@ There is high confidence that a cut lies at `8002F8C0` or `8002F9F0`, and medium
 - `func_8003D4CC`/`func_8003D5F8` at the end of the level module are level helpers (kill flagged objects, spawn replacement). `8003D4CC` is public (`tu_5EF90`, `tu_63E70`).
 - `Obj_PushOutOfBox` (collision, called by `tu_0A450`) reads the triangle arrays `D_800F2F10`/`D_800F4BE8`, which `tu_3E260`'s DL interpreters fill. That is consistent with group A being collision.
 
-## src/game/tu_3E260 (us 3E260-42CF0)
+## src/game/model (us 3E260-42CF0)
 
 **Purpose.** Animated-model actor code:
 - creation (`8003F8D4`: allocates the object, attaches an animation instance from `tu_42CF0` at `+0x178`, sets draw callback `8003D700`);
 - drawing with shadows (`8003D700`, "Too many shadows. Max %d");
-- animation frame/advance helpers (`8003F9E4`…`800400D8`, via `func_800423AC`/`ska_load`/`func_8004263C`);
+- animation frame/advance helpers (`8003F9E4`…`800400D8`, via `ska_anim_blend`/`ska_load`/`ska_anim_set_time`);
 - two display-list interpreters (`80040184` "BAD RSP COMMAND2", `800411C0` with "VTXLOAD"/"TRI"/"TLOD"/"BAD RSP COMMAND3") that fill the geometry buffers `D_800F2F10`/`D_800F4BE8`/`D_800F78A0`.
 
 ```
-src/game/tu_3E260 func_8003D660 candidate model actors: shadows/animation helpers/DL interpreters; no cut
+src/game/model CheckRdramAddr candidate model actors: shadows/animation helpers/DL interpreters; no cut
 ```
 
 **Cuts.** None proposed. Every candidate is crossed by static-like calls:
@@ -117,7 +117,7 @@ src/game/tu_3E260 func_8003D660 candidate model actors: shadows/animation helper
 | `Demo_Update` | `Demo_Update` (tentative) | "unknown demo state:%d\n" |
 | `Story_Command` | `Story_Command` (tentative) | "Bad story command:%d\n"; commands 1–7 |
 | `ModelActor_Draw` | `ModelActor_Draw` (tentative) | installed as `+0x16C` by `8003F8D4`; "Too many shadows. Max %d\n" |
-| `func_80040184` / `func_800411C0` | DL interpreter 2 / 3 (tentative) | "BAD RSP COMMAND2" / "BAD RSP COMMAND3", "VTXLOAD num=%d…", "TRI %d,%d,%d" |
+| `Model_Convert` / `Model_ConvertMode2` | DL interpreter 2 / 3 (tentative) | "BAD RSP COMMAND2" / "BAD RSP COMMAND3", "VTXLOAD num=%d…", "TRI %d,%d,%d" |
 | `func_8002F8C0`, `func_8002F98C`, `func_8002F9F0`, `Vec3_Distance` | obj–obj distance, obj–point 2D, obj–point 3D, vec3 distance | m2c: sqrtf of the position deltas at `+0xFC/+0x100/+0x104` |
 
 TU file names (suggestions only, no `__FILE__` strings found):

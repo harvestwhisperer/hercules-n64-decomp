@@ -3,10 +3,10 @@
 START | ska_error | 800420F0 | 0x30 | - | ska_load | - | - | tu_19450 | 0 | -
 ? ro ok | ska_anim_init | 80042120 | 0x250 | - | - | tu_3E260:1 | - | tu_1D580 | 2 | -
 ? ro ok | ska_anim_free | 80042370 | 0x3C | - | - | tu_3E260:1 | - | tu_1D580 | 0 | -
-no | func_800423AC | 800423AC | 0x8C | - | - | tu_3E260:7 | - | string | 1 | -
-? ro ALIGN us | ska_load | 80042438 | 0x204 | - | - | tu_3E260:7 | func_8004263C func_80042D90 ska_error | string | 2 | SKA is version %d.%02d - expecting version %d.%0 || SKA has %d nodes - parser has %d nodes
-no | func_8004263C | 8004263C | 0x754 | - | ska_load | tu_3E260:9 | func_80042D90 func_80042F40 | - | 5 | -
-open ro ALIGN us | func_80042D90 | 80042D90 | 0x1B0 | - | func_8004263C func_80042F40 ska_load | - | - | - | 1 | -
-open ro ok | func_80042F40 | 80042F40 | 0x1AB8 | - | func_8004263C | - | func_80042D90 | - | 10 | -
-no | func_800449F8 | 800449F8 | 0x488 | - | - | tu_3E260:3 | - | cosf mtxutil sinf | 1 | -
-open ro ok | func_80044E80 | 80044E80 | 0xC80 | - | - | tu_18AA0:1 | - | geometry resource | 19 | -
+no | ska_anim_blend | 800423AC | 0x8C | - | - | tu_3E260:7 | - | string | 1 | -
+? ro ALIGN us | ska_load | 80042438 | 0x204 | - | - | tu_3E260:7 | ska_anim_set_time ska_rewind ska_error | string | 2 | SKA is version %d.%02d - expecting version %d.%0 || SKA has %d nodes - parser has %d nodes
+no | ska_anim_set_time | 8004263C | 0x754 | - | ska_load | tu_3E260:9 | ska_rewind ska_decode_key | - | 5 | -
+open ro ALIGN us | ska_rewind | 80042D90 | 0x1B0 | - | ska_anim_set_time ska_decode_key ska_load | - | - | - | 1 | -
+open ro ok | ska_decode_key | 80042F40 | 0x1AB8 | - | ska_anim_set_time | - | ska_rewind | - | 10 | -
+no | Model_BuildNodeMatrices | 800449F8 | 0x488 | - | - | tu_3E260:3 | - | cosf mtxutil sinf | 1 | -
+open ro ok | Shadow_Draw | 80044E80 | 0xC80 | - | - | tu_18AA0:1 | - | geometry resource | 19 | -

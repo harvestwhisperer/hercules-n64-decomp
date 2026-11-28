@@ -1,0 +1,232 @@
+# src/game/mojo — decompilation notes
+
+## Summary
+
+The level loader for `mojo` resources ("MOJO" chunk files, docs/resources.md), plus the
+per-actor-type resource loader and actor factory it calls. 7 functions, all C: 6 match in every
+version, `Mojo_LoadLevel` is `NON_MATCHING`.
+
+Evidence:
+- `fatal_error("Undefined type in mojo!\n")` in `Mojo_SetProperty` (the property handler);
+  `Mojo_LoadLevel`'s own errors: `Too many warpin points.  Max %d.` (20), `Too many GENOBJ
+  cameras:%d` (10), `Too many shadows. Max %d` (50).
+- Only caller of `Mojo_LoadLevel`: `tu_0A450/func_80009F54` (level start) with
+  `gLevelTable[area].mojo_id`, `.texbank_id` and 0. `actor_type_load` is also called from
+  `level/Level_SetupEnvironment` and `level/func_80037BE0` (6 types); `actor_spawn` +
+  `Actor_SetParams` from `ares/Ares_SummonWaves` (5 times); `Obj_CopyProps` from
+  `level/func_8003D5F8` (clones an object into a new model object).
+- All 54 `mojo` resources of the us archive parse with the layout below (checked with a script on
+  `tools/rsc.py extract` output; counts below are over all of them).
+
+Owned data (kept as generated pieces):
+- `.data`: `D_800B5CF0` (store the next object through `gMojoObjectSlot`; set by object kinds 0x5A and
+  0x55), `D_800B5CF4` (= -1; model slot for the next 0x24 object, set by kinds 0x52/0x4F to
+  0x3A/0x3B, used through `ModelActor_Create` and reset), `D_800B5CF8`, `D_800B5CFC`, `D_800B5D00`
+  (+0xC bytes; only zeroed by `Mojo_LoadLevel`, nothing reads them).
+- `.bss`: `D_8014FFD0` (mode argument of `func_8001B068`, set by the draw class), `gMojoObjectSlot`
+  (`Object **`, where the next object goes), `gActorTypeLoaded[0x35]` (actor type resources loaded;
+  `D_801500B0` is only its element 0x34, the start pointer of the clearing loop).
+- `.rodata`: the jump tables and floats of the functions, the four strings.
+
+Note: research/decomp/camera.md lists "mojo" callers of `ModifyCamera`, `Camera_SetSectorPreset`,
+`func_8002D430` and `func_8002CD58` (`Serena_Actions`); none of them is in this TU (no `jal` to
+any of them in `src/game/mojo`). `Serena_Actions` is in `tu_72FD0`.
+
+## MOJO level format (as parsed by Mojo_LoadLevel)
+
+`"MOJO"`, then chunks `{u16 type; u16 size; ...}` (size in bytes including the 4-byte header,
+bit 0 ignored) until type 0xFFFF; `MojoChunk` in `atlas/include/types/mojo.h`. Objects are built
+in a template `Object` on the stack (`tmpl`), reset by chunk 0x01 and copied into each new object
+by `Obj_CopyProps`.
+
+| type | body | action |
+|---|---|---|
+| 0x01 | — | new object: reset the template, type 0x48 (3 after chunk 0x20), draw class 0, `unk_C0 = 1`, current object = NULL |
+| 0x02 | s32 x, y, z (degrees) | rotation of the current object (`unk_4/8/C` = -x, -y, z × 65535 / 360); for `func_8007E248` spawners: call it with the last position and this rotation |
+| 0x03 | s32 key, value | property (`Mojo_SetProperty`, table below) |
+| 0x04 | s32 class | draw class (`Mojo_SetDrawClass`, table below) |
+| 0x10 | — | start of the scenery section: reset, opaque, type 0x48 |
+| 0x11, 0x21, 0x22 | char name[10], u16 model ID | model of the template; name characters below |
+| 0x12 | s32 x, y, z | scenery position: one copy of the template (`func_80026748(slot)`), or translate the sector just loaded |
+| 0x13 | 16 bytes (name) | `TexBank_Set(Resource_Load(texBankId))` (the level table's bank, not the chunk's data) |
+| 0x1F, 0x2F, 0x30, 0x3F, 0x50, 0x5F | — | ignored (section ends / starts) |
+| 0x20 | — | start of the object section: reset, opaque, type 3 |
+| 0x24 | s32 x, y, z | object position: create one object of the template's kind (below) |
+| 0x31 | s32 actor type | `actor_type_load(type)`; remembered for 0x33 |
+| 0x33 | s32 x, y, z | `actor_spawn(type, x, y, z)`, `Actor_SetParams` (parameters from the template), shadow list `gShadowObjects` |
+| 0x51 | 8 bytes | unless `noPlayerStart`: the current object is the player (`D_800BD2D0`) |
+| 0x52 | s32 value | `func_80026748(0x4D)` with `unk_170 = func_8000B780`, `unk_38 = value` |
+| 0x53 | s32 x, y, z | unless `noPlayerStart`: player position, `unk_138 = y - 50` |
+
+Section order in the levels: 0x50 0x01 0x51 0x53 0x5F (player), 0x10 ... 0x1F (scenery:
+0x13 texture bank, then 0x01/0x11/0x12 groups), 0x20 ... 0x2F (objects: 0x01/0x04/0x21/0x03/0x24/
+0x02 groups), 0x30 ... 0x3F (actors: 0x31/0x03/0x33).
+
+Object name characters (chunks 0x11/0x21/0x22):
+- `name[0]` or `name[2]` `)`: draw class 7 (cut-out). `name[0]` `-`: `unk_C0 = 0`.
+- `name[2]` `_` `{` `}` `[` `]`: `unk_D8` = 0x3D, 0x41, 0x47, 0x8B, 0x4B.
+- `name[0]` `%` (flag 1: copies get `update = unk_170 = Obj_NoOp`), `~` (flag 9: the same and
+  `unk_8C = -998`), `$` (flag 2: `unk_8C = -999`): load the model into the next level model slot
+  (`func_8001B068(0x86 + n, id, 0, 0, D_8014FFD0, tmpl.unk_C0)`).
+- `name[0]` `#` `(` `@` `'`, or `name[2]` `'`: a sector / point list, `Sector_Load(gSectorMax, id,
+  0/2/1/3/4)` (flag 4: each 0x12 then does `Sector_Translate(gSectorMax++, x, z)`).
+- Anything else: load the model into the next level model slot unless a model slot is pending
+  (`D_800B5CF4`).
+
+Property keys (chunk 0x03, `Mojo_SetProperty`):
+- 3: the draw class again (same values as the 0x04 chunks); 5: the actor type again (same values
+  as the 0x31 chunks). Both ignored here, as are the unused keys 0..2 and 8..10.
+- 4: object kind (table below). 6: `unk_84`/`unk_94` pair from a 21-entry table. 7: `unk_C8`.
+- 11..21: the eleven parameters `unk_2C`..`unk_54`, each only when the value is non-zero. Key 12
+  also sets `unk_128`/`unk_12C` (200/300, 300/350, 120/300, 120/500, 150/300) for type 0x20.
+
+Object kinds (key 4), with the MOJO object names that use them:
+
+| kind | names | effect |
+|---|---|---|
+| 0x41 | -OBJECT | sound emitter, only once `D_8015075C` is set (else type 0) |
+| 0x42 | BUTTNOUT, RDLEVRUP | marker `func_8003D4CC`: `unk_170 = Obj_NoOp`, added to `D_800BDCF0`, model slots 0x66/0x67 get 0x6CE/0x1E0 |
+| 0x43 / 0x44 | CAWATR*, FOWATR*, -C)LVINE / -C)DVINE, )TRBOLDR | type 0 (not created) unless / while `D_8015075C` |
+| 0x45 | — | type 0x3C: `func_8005C028(x, y, z)` (npc TU) |
+| 0x46 | SOUND, -OBJECT | sound emitter (`SoundEmitter_Create(p2, p6, p3)`, p0..p3 copied, start delay `unk_8C` from p1, p4, p5, p7) |
+| 0x47 | MNGWATR1-6 | type 0x5A, `func_8000FCA0`, drawn by `func_80012E64` |
+| 0x48 | MNDOOR1-4 | type 0x59, `func_8000F908`, own sound emitter (0x1D, bank 2, range 5000) |
+| 0x49 | MNSPOUT1-4 | type 0x1D, `func_8000F72C` |
+| 0x4A | MNTARGT1-6 | type 0x1C, `func_8000F40C` |
+| 0x4B-0x4E | MIST, -OBJECT | marker `func_8007E248`: a spawner called at chunk 0x02 with the parameters; `unk_5C` = kind |
+| 0x4F / 0x52 | )CHEST | type 0x39 with model slot 0x3B / 0x3A (`ModelActor_Create`), `func_8000E54C`, `ModelActor_Draw`; `Trigger_Add(obj, 7, 1, p10 + 100, 0, D_800BCD08[p7])` |
+| 0x50 | LBBLADE*, LBSLAB*, LBSPIK* | marker `func_8000E750`: `func_80032B9C`, own sound emitter (range 2000) |
+| 0x51 | FIRE, -OBJECT | marker `func_8007D2B8`: creates the object itself from x, y, z and p0..p4 |
+| 0x53 | WARP, CUBE | type 0x4C (`func_800267EC`), `func_8000DCF0`; p9 0x5C..0x63 store it in `D_80151854`..`D_80151F20` |
+| 0x54 | WARP, CUBE | type 0x4B: warp-in point (`gWarpInPoints`, max 20) |
+| 0x55 | — | in area 0xB: store the object in `D_801517D8[p3]` |
+| 0x56 | — | `unk_170 = func_8000D170` |
+| 0x57 | CAMERA | type 0x3F: GENOBJ camera (`gGenObjCameras`, max 10) |
+| 0x59 | — | `D_800BDD58 = 1` |
+| 0x5A | GOSPDSTL, GRSTATUE, OLKEY1, OLBLOCK, OLPED1/2 | store the object in a story-script global chosen by area and p1 (tables in `Mojo_LoadLevel`) |
+| 0x5B, 0x5C | CRCKWAL1/2, )ROCKWAL | type 0x40, health = p5; p6 = 1/2 load model slot 0x3C/0x3D (0x6EA/0x6EC) with ska 9/10 |
+| 0x5D | )FOTENT1/2 | type 0x40, `func_80031FB0`; loads actor type p9 and model slot 0x3F (ID 0x813) with ska 12..15 |
+| 0x5E-0x60 | FADUMMY | `func_80059EBC` (npc TU), `unk_6C` = kind |
+| 0x61 | CRATE, OLSTATUE, OLBLOCK | `PushBlock_Init` |
+| 0x62 | VINECLIM | type 0x22 |
+| 0x63 | BARREL, MILKCAN, STONE1-3 | `func_8002FC2C`, health 200, p0 = 500 |
+
+(p0..p10 = `unk_2C`..`unk_54`, keys 11..21.)
+
+Draw classes (chunk 0x04 / `Mojo_SetDrawClass`; render modes from research/decomp/renderstate.md):
+0 opaque (`func_80014044`), 1 not drawn (`Obj_NoOp`, priority -1), 2 translucent, 3 translucent
+pulsing (`func_800143B4`), 7 cut-out, 11 cloud with a 32×32 tile (`func_80015450`), 4/5/6/12
+scrolling cloud-mode texture (`func_80015190`, t scroll 4 / 1 / every 2nd frame / every 2nd frame
+opaque). Classes used by the levels: 1, 2, 5, 6, 7, 11, 12.
+
+## Actor types (actor_type_load / actor_spawn / Actor_SetParams)
+
+| type | creator (actor_spawn) | model slot | resources (us) |
+|---|---|---|---|
+| 0x00, 0x2F, 0x30 | `Minotaur_Create(.., 10/11/12)`, gBoss | 10-12 | 0x610-0x612, skas 0x94-0xA4 |
+| 0x01 | `Cyclops_Create`, gBoss | 13 | 0x228, skas 0xA5-0xB8; slot 0x6C = 0x31C; `D_8017A858 = Resource_Load(0x31D)` |
+| 0x02, 0x07, 0x0F, 0x20-0x22, 0x32 | `func_8004B80C(.., 0x5D + rand, slot)` (0x02 fixed 0x5E) | 14-18, 20, 21 | skas 0xB9/0xBF shared; then `func_8005175C` (more skas) |
+| 0x27 | `func_8004B80C(.., 0x5D, 22)`, gBoss | 22 | 0x199 |
+| 0x1C-0x1E, 0x2A | `func_8004B80C(.., 0x5D + rand % 5, slot)` | 29-32 | + skas 0xDD-0xE0 (types 0x1C..0x2A) |
+| 0x13, 0x2B, 0x34, 0x2C, 0x2D | `func_8004B80C(.., 0x5D + rand % 5 or % 3, slot)` | 23-27 | skas 0xE7, 0xE1, 0x101-0x103 |
+| 0x33 | `func_8004B80C(.., 0x5D, 28)` | 28 | same + `func_8005154C` |
+| 0x03, 0x11, 0x2E | `func_80053B60(.., 0x23/0x24/0x25)` (tu_54760) | 35-37 | skas 0x117-0x123 |
+| 0x08 | `Thief_Create` | 19 | skas 0x104-0x116 |
+| 0x1F | `Witch_Create` | 33 | skas 0x20-0x22 |
+| 0x0D | `func_8005676C` (tu_56610) | 38 | skas 0x124-0x134 |
+| 0x04, 0x05, 0x09, 0x0A, 0x0C | Chiron, Salmoneus, Aphrodite, Scribe, Cat | 39-42, 44 | |
+| 0x0B, 0x0E, 0x10 | `func_800597B4`, `func_8005A608`, `func_8005A724` (npc) | —, —, 46 | |
+| 0x15, 0x17, 0x24, 0x28, 0x29 | Mayor, Hephaestus, Baker, Zeus, Farmer | 47, 48, 49, 53, 54 | |
+| 0x31, 0x26, 0x25 | `func_8005B854`, `func_8005B994`, `func_8005BC8C` (npc) | 55, 51, 50 | |
+| 0x16 | `func_8000D298(.., 0x38)` | 56 | |
+| 0x18 | `Braxis_Create`, gBoss | 9 | |
+| 0x19-0x1B | `Mnem_Create(.., 6/7/8)`, gBoss | 6 (0x19 only) | skas 0x2C-0x2E shared |
+| 0x23 | `Harpy_Create` | 34 | |
+
+The fifth argument of `func_8004B80C` is the model slot that `actor_type_load` filled; the fourth
+is 0x5D plus a random 0..2 or 0..4 (a skin choice, unconfirmed). Types used by the levels' 0x31
+chunks (decimal): 0-5, 7-10, 12, 13, 15-17, 19, 21, 23-25, 28-35, 37-39, 41, 42, 44, 46-49. Type
+0x27 is in the `func_8005175C` group of `actor_type_load` too.
+
+`Actor_SetParams` defaults (p0 / health / p2 / p3 / p5 / p6 / p10; template values > 0 win):
+Minotaur 1000/2000/0/300/50/0/300, thief 100/200/0/50/300/0/300, `func_8004B80C` types
+200/300/0/100/300/100..150/300 (0x07: 300/500/0/150/300/135/300, 0x0F/0x27:
+250/600/0/200/300/150/300), tu_54760 types p10 = 1, Braxis health 1000, type 0x16 all 0,
+default 100/100/0/100/1/0/300; p7 (`unk_48`) is copied only for types 0x13, 0x1C-0x1E,
+0x2A-0x2D, 0x33, 0x34. Types 0x25/0x26 copy all eleven parameters (`MojoParams`).
+
+## Functions (ROM order)
+
+| Function | What | Callers | Status | Proposed name |
+|---|---|---|---|---|
+| `Mojo_SetDrawClass` | template draw class: update function, `RenderState_Pack`, priority, scroll, `D_8014FFD0` | `Mojo_LoadLevel` (chunks 0x04, 0x01, names with `)`) | matching | `Mojo_SetDrawClass` (tentative) |
+| `Obj_CopyProps` | copy an object's properties into another (42 fields), or reset them when the source is NULL | `Mojo_LoadLevel`, `level/func_8003D5F8` | matching | `Obj_CopyProps` (tentative) |
+| `Mojo_SetProperty` | apply a MOJO property (key, value) to the template | `Mojo_LoadLevel` (chunk 0x03) | matching | `Mojo_SetProperty` (tentative; "mojo" string) |
+| `Mojo_LoadLevel` | parse a MOJO level and create its objects | `tu_0A450/func_80009F54` | NON_MATCHING: register allocation / block layout (ROM keeps the constant 1 in `$fp`, a second chunk pointer in `$s3`, frame 0x260 vs 0x248, 0x174 bytes longer) | — (keep) |
+| `actor_type_load` | load an actor type's model and animations once per level | `Mojo_LoadLevel`, level | matching (all versions) | `Actor_LoadType` (tentative, optional) |
+| `actor_spawn` | create an actor of a type at x, y, z; bosses also in `gBoss` | `Mojo_LoadLevel`, ares | matching | `Actor_Spawn` (tentative, optional) |
+| `Actor_SetParams` | set an actor's parameters from the template or the type's defaults | `Mojo_LoadLevel`, ares | matching | `Actor_SetParams` (tentative) |
+
+## Proposed renames
+
+| old | new | status | evidence |
+|---|---|---|---|
+| `Mojo_SetDrawClass` | `Mojo_SetDrawClass` | tentative | chunk 0x04 / property 3 value → update function + render state |
+| `Obj_CopyProps` | `Obj_CopyProps` | tentative | copies 42 Object fields, or resets them (NULL source) |
+| `Mojo_SetProperty` | `Mojo_SetProperty` | tentative | "Undefined type in mojo!"; chunk 0x03 key/value |
+| `Actor_SetParams` | `Actor_SetParams` | tentative | per-actor-type defaults vs MOJO parameters |
+| `gActorTypeLoaded` | `gActorTypeLoaded` | tentative | set per type by `actor_type_load`, cleared per level |
+| `gMojoObjectSlot` | `gMojoObjectSlot` | tentative | `*gMojoObjectSlot = obj` for named objects |
+| `gWarpInPoints` | `gWarpInPoints` | tentative | "Too many warpin points.  Max %d." (20) |
+| `gWarpInCount` | `gWarpInCount` | tentative | same |
+| `gGenObjCameras` | `gGenObjCameras` | tentative | "Too many GENOBJ cameras:%d" (10) |
+| `gGenObjCameraCount` | `gGenObjCameraCount` | tentative | same |
+| `gShadowObjects` | `gShadowObjects` | tentative | "Too many shadows. Max %d" (50); `D_800BD2E4` its count |
+
+`actor_type_load` / `actor_spawn` could become `Actor_LoadType` / `Actor_Spawn` for the
+project's style; their current names are already tentative.
+
+## Proposed atlas changes
+
+- New type `MojoChunk` and `MojoParams` (`atlas/include/types/mojo.h`, added).
+- `Object` (existing, not changed): `unk_2C`..`unk_54` are eleven generic parameters set by MOJO
+  keys 11..21 and copied as one 0x2C-byte block by `Actor_SetParams` — they could become
+  `s32 params[11]` (the sound emitter's and other per-type names would then be comments).
+  `unk_B4`/`unk_B8` are health / max health (template key 12 → `unk_30` → health).
+  `unk_40` is declared `u32` but compared `> 0` signed in `Actor_SetParams` (cast in the C).
+- `func_8007E248` (tu_7A8B0.h): args 1 and 2 are `f32 *pos` and `s32 *rot` (now `s32`, cast).
+- `tu_66480.h` declares the story-script object slots (`D_801517C8`..`D_80151F30`,
+  `D_80151F08`, `D_801517D8` arrays) as `s32`; they hold `Object *` (`D_80151F08`, `D_801517D8`
+  are arrays indexed by a counter / `unk_38`). `Mojo_LoadLevel` casts through `SLOT()`.
+- `func_8003D4CC` (level.h, `void (void)`) is used only as an `unk_170` marker value here.
+- Sizes: `gActorTypeLoaded` 0xD4 (0x35 words; `D_801500B0` is its last element), `gWarpInPoints` 0x50,
+  `gGenObjCameras` 0x28, `gShadowObjects` 0xC8.
+- New prototypes added: `ares.h` (new: `func_8004B80C`, `func_8005154C`, `func_8005175C`),
+  `tu_56610.h` (new: `func_8005676C`), `tu_0A450.h` (`func_8000B780`, `func_8000C058`,
+  `func_8000C0A0`, `func_8000D170`, `func_8000D298`, `func_8000DCF0`, `func_8000E54C`,
+  `func_8000E750`, `func_8000F40C`, `func_8000F72C`, `func_8000F908`, `func_8000FCA0`),
+  `tu_304C0.h` (`PushBlock_Init`, `func_8002FC2C`, `func_80031FB0`, `func_80032B9C`),
+  `tu_3E260.h` (`func_8003F874`, sets `D_800B5AB0`), `tu_7A8B0.h` (`func_8007CFC8`,
+  `func_8007D2B8`).
+
+## Version differences
+
+Only immediates differ (research/version_map: `imm` for `Mojo_LoadLevel` and `actor_type_load`).
+Written once with `RES(us, pal)`: p1999/p2000 = us − 2 for IDs ≥ 2006, PAL its own IDs.
+Line for docs/version_diffs.md (PAL section):
+- `Mojo_LoadLevel` (11 IDs) and `actor_type_load` (all 226 model/ska IDs) use PAL archive IDs:
+  +1/+2 up to 0x228, −0x1E/−0x1F/−0x20 from 0x31C on; `RES(us, pal)` in `src/game/mojo.c`.
+
+## Toolchain / matching notes
+
+- `Mojo_SetProperty`: the key switch starts at 0 in the ROM (keys 0..3 jump to the end): listing
+  `case 0: case 3:` as empty cases restores the table base.
+- `actor_type_load`: the 0x19..0x1B inner switch is a 3-case tree (`== 0x1A`, `< 0x1B`, `== 0x19`)
+  with empty cases 0x1A and 0x1B; with only 0x19/0x1A gcc emits a linear test and jump
+  optimisation deletes the 0x1A branch. The `type - 0x1C < 15` unsigned test is a plain
+  `type >= 0x1C && type < 0x2B` here.
+- `Actor_SetParams`: `Object.unk_40` is `u32`; `> 0` needs a cast to `s32` (else `beql` instead of
+  `blezl`). Every case sets the unused-looking `p34 = 0`, as the ROM keeps it in `$v0`.
+- `Mojo_LoadLevel`: the ROM's jump table covers chunk types 1..0x65 (ours stops at 0x53); the chunk
+  loop is not rotated. Tried: `while (TRUE) { if (type == 0xFFFF) break; ...}` and an empty
+  `case 0x65` — still ~1540 instructions differ.

@@ -18,7 +18,7 @@ functions installed in `Object.unk_170`, plus the update of the rocks it throws.
   `atan2s`); 4 and 5 projectile attacks with `func_8007E248(7, …, gBoss, player, 3100, 20,
   player height - 100, &D_800BD460 / &D_800BDAC0, 32 / 26)`.
 - Animations: 0x2C at creation, 0x2D hurt, 0x2E rise, 0x2F/0x30/0x32 attacks, 0x31 death;
-  0x2E–0x30 and 0x32 play once (`func_8003FA90`), the others loop (`func_8003F9E4`).
+  0x2E–0x30 and 0x32 play once (`ModelActor_AnimOnce`), the others loop (`ModelActor_AnimLoop`).
 - Hurt (`Mnem_Hurt`): called by tu_0A450 `func_8000F40C`; 12-frame countdown `sMnemHurtTimer`
   (this TU's `.bss`) to the hurt cry; releases the held rock/projectile.
 - Resources: `func_8001B068(0x65, 0x6E8)` and `Resource_LoadModel(0x4C, 0x6E9)` (both models;
@@ -50,10 +50,10 @@ functions installed in `Object.unk_170`, plus the update of the rocks it throws.
   as child `Object *`, `unk_190` as the sound emitter `Object *`.
 - `Unk_801506F0`: `pad_94` split into `s32 unk_94` (`D_80150784`, counter that wakes this boss)
   + `pad_98[4]` (done; the layout is unchanged).
-- Prototype fixes (done; both return a value that this TU uses): `func_8003F9E4` `void` → `s32`
-  (1 when the looping animation wraps, like `func_8003FA90`), `Obj_MoveAndLand` `void` → `s32`
+- Prototype fixes (done; both return a value that this TU uses): `ModelActor_AnimLoop` `void` → `s32`
+  (1 when the looping animation wraps, like `ModelActor_AnimOnce`), `Obj_MoveAndLand` `void` → `s32`
   (non-zero on collision).
-- New prototypes: `func_8003FD98`, `func_8003FE34` (tu_3E260, `(Object *, s32 anim, s32 speed)`),
+- New prototypes: `func_8003FD98`, `ModelActor_RestartAnim` (tu_3E260, `(Object *, s32 anim, s32 speed)`),
   `func_800303AC`, `func_80033D74` (tu_304C0), `Obj_GetMtxWorldPos`, `func_80014044` (tu_13540),
   `func_80010800` (tu_0A450). Signatures are from these call sites only.
 - `D_800BCA38`: `Object *[]` indexed by model slot (written here); no owner in the atlas.

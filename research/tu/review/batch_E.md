@@ -9,7 +9,7 @@ Result: 3 cuts (tu_4A0E0 at func_8004B750; tu_56610 at Npc_PushOut and Geom_Gath
 
 `tools/tu_evidence.py` `ro_feasible` compares the 16-aligned boundary with the **start** of the
 earlier part's last .rodata label, not its end. So a later part whose first label is not
-16-aligned can still get "ro ok". Example: `func_800621A0` (tu_5EF90) is marked `ro ok`, but its
+16-aligned can still get "ro ok". Example: `Actor_SetParams` (tu_5EF90) is marked `ro ok`, but its
 `jtbl_80004AB8` follows `jtbl_800049E0` (actor_spawn, 53 entries + one zero word of 8-byte
 padding) directly, at `0x80004AB8`, which is not 16-aligned (us/p1999/p2000; pal `0x80004AE8`).
 A safer test: the later part's lowest label is 16-aligned and is at or above the end of the
@@ -29,10 +29,10 @@ Two alignment facts that help with judging cuts:
 
 1. SKA skeletal animation: loads and checks a SKA ("SKA is version %d.%02d - expecting version",
    "SKA has %d nodes - parser has %d nodes", ska_load), sets up and frees the animation
-   player's per-node arrays (ska_anim_init / ska_anim_free), blends (func_800423AC), evaluates
-   keyframes (func_80042F40), builds node matrices (func_800449F8: sinf/cosf/mtxutil) and draws
-   (func_80044E80, called from tu_18AA0, uses tu_56610 collision-subset code). Static .bss
-   `80146180-8014619F`; .data `D_800B5AC0/AC8/AF8`.
+   player's per-node arrays (ska_anim_init / ska_anim_free), blends (ska_anim_blend), evaluates
+   keyframes (ska_decode_key), builds node matrices (Model_BuildNodeMatrices: sinf/cosf/mtxutil) and draws
+   (Shadow_Draw, called from tu_18AA0, uses tu_56610 collision-subset code). Static .bss
+   `80146180-8014619F`; .data `sSkaDefaultScaleRange/AC8/AF8`.
 
 2. Spec:
    ```
@@ -45,13 +45,13 @@ Two alignment facts that help with judging cuts:
      belongs to the SKA file as a static error helper. Confidence high.
    - ska_anim_free (`ro ok`): 0x3C free function that undoes ska_anim_init (frees `unk20`). It
      cannot be split from its init. High.
-   - func_80042F40 and func_80044E80 (`ro ok`): **ruled out by .data**. `D_800B5AC0`
-     (ska_load, 8 bytes), `D_800B5AC8` (func_800449F8, a 3x4 identity matrix) and
-     `D_800B5AF8` (func_80044E80) sit inside one 16-byte-aligned run. AC8 and AF8 are not
+   - ska_decode_key and Shadow_Draw (`ro ok`): **ruled out by .data**. `sSkaDefaultScaleRange`
+     (ska_load, 8 bytes), `sIdentity3` (Model_BuildNodeMatrices, a 3x4 identity matrix) and
+     `sShadowFrame` (Shadow_Draw) sit inside one 16-byte-aligned run. AC8 and AF8 are not
      16-aligned, so these three functions share an object. High.
 
 4. Names (suggestions): TU `src/game/ska` (strings); ska_load `ska_parse` or `ska_load`
-   (checks version and node count, then calls the func_8004263C parser); ska_error
+   (checks version and node count, then calls the ska_anim_set_time parser); ska_error
    `ska_error` (variadic stub that forwards to fatal_error); ska_anim_init `ska_anim_init`,
    ska_anim_free `ska_anim_free` (paired alloc/free of the 0xE4*nodes block). The last two are
    behaviour-based, medium.
@@ -118,8 +118,8 @@ Two alignment facts that help with judging cuts:
    - Cyclops_Create..Cyclops_Footsteps: **Cyclops?** (`DLCYKE_AWAKEN`, `DLCYKE_DEFEATED`), update
      Cyclops_Collide, .data `D_800B5B10`.
    - func_8004B750..func_8005175C: **Ares** (`DLSTR06_ARES_DEFEATED` in func_8004BC6C), init
-     func_8004B80C, update func_8004E72C, .data `D_800B5B20`, static .bss
-     `D_80146570/74`.
+     func_8004B80C, update func_8004E72C, .data `gAresWave`, static .bss
+     `sAresCopy1/74`.
 
 2. Spec:
    ```
@@ -132,7 +132,7 @@ Two alignment facts that help with judging cuts:
      (both called from tu_5EF90) and its own update (both called from tu_2E080, tu_56610,
      tu_66C50, tu_6BA50, tu_72FD0), so they are two parallel copies of the actor layout.
    - Strings and dialog keys differ (DLCYKE_* vs DLSTR06_ARES_*).
-   - .data: Cyclops `D_800B5B10` (16 bytes), then Ares `D_800B5B20`, which starts 16-aligned.
+   - .data: Cyclops `D_800B5B10` (16 bytes), then Ares `gAresWave`, which starts 16-aligned.
      .bss: only Ares has statics (`80146570`, its own 16-aligned piece).
    - .rodata: Cyclops ends with `D_80003278` (to `0x3280` with a zero word at `0x327C`). Ares
      starts at `D_80003280`, 16-aligned in all four versions (pal `0x800032B0`).
@@ -150,7 +150,7 @@ Two alignment facts that help with judging cuts:
 
 1. Enemy actor that steals money ("5 Dinars stolen!" in Thief_Update): init Thief_Create,
    AI Thief_Update, update Thief_Contact (common caller set). Shares the common global
-   `D_80151F3C` with Ares.
+   `gAresWaveKills` with Ares.
 
 2. Spec:
    ```
@@ -183,7 +183,7 @@ Two alignment facts that help with judging cuts:
    - func_80055A10..func_80058634: AI-state-machine actor ("Unknown AI state:%d\n" in
      func_800568DC). Init func_8005676C; update func_80057144 (common caller set). Distance
      classes come from func_80055A10/func_80055A50 (thresholds 1000/1700/5000/6000 in static
-     .bss `D_80146580-90`). func_80057D04 is a type switch into every actor's update.
+     .bss `D_80146580-90`). Arrow_Update is a type switch into every actor's update.
    - Npc_PushOut..func_8005C128: town NPCs. Init per NPC, all spawned by tu_5EF90:
      `DLSALMO_SHOPPING`, Chiron (.data `gChironDialogs` -> `DLCHER_DIALOG`, `DLCHER_ALPSIUS`),
      `DLAPHRO_FIRSTCONTACT`, `DLSCRIB_FIRST`/`DLSCRIB_SAVE`, `DLCAT_START`, `DLLG_START`,
@@ -226,7 +226,7 @@ Two alignment facts that help with judging cuts:
    - Npc_PushOut switches on NPC type ids (0x27..0x3C). It shares the global
      `D_801507BC` only with NPC functions Mayor_Create and Npc_Update. It has no tie to the
      AI block.
-   - Calls: the only call between the two blocks is func_80057D04 → Townsperson_Hit, which is
+   - Calls: the only call between the two blocks is Arrow_Update → Townsperson_Hit, which is
      non-static (also called from tu_2E080, tu_66C50, tu_6BA50, tu_72FD0).
 
    Rejected:
@@ -276,23 +276,23 @@ Two alignment facts that help with judging cuts:
 
 1. MOJO level/object loader. Mojo_LoadLevel (called from tu_0A450) walks level objects ("Too
    many warpin points.  Max %d.", "Too many GENOBJ cameras:%d", "Too many shadows. Max %d").
-   func_8005E980 decodes MOJO entries ("Undefined type in mojo!"). Three switches on actor type
-   (< 0x35): actor_type_load loads per-type assets once (flag array `D_8014FFE0`), actor_spawn
+   Mojo_SetProperty decodes MOJO entries ("Undefined type in mojo!"). Three switches on actor type
+   (< 0x35): actor_type_load loads per-type assets once (flag array `gActorTypeLoaded`), actor_spawn
    spawns by type (calls every actor/NPC init in tu_46700..tu_56610, tu_84A90, tu_85C10), and
-   func_800621A0 sets per-type fields.
+   Actor_SetParams sets per-type fields.
 
 2. Spec:
    ```
-   src/game/mojo func_8005E390 candidate MOJO level loader + actor type tables
+   src/game/mojo Mojo_SetDrawClass candidate MOJO level loader + actor type tables
    ```
 
 3. Rejected:
-   - func_800621A0 (`ro ok`, **false positive**): its `jtbl_80004AB8` is not 16-aligned in
+   - Actor_SetParams (`ro ok`, **false positive**): its `jtbl_80004AB8` is not 16-aligned in
      any version and directly follows actor_spawn's jump table plus an 8-alignment pad. It
      cannot start an object. Certain.
    - actor_spawn (`ro ok`): .rodata-feasible (`jtbl_800049E0` at `0x49E0`), but the only
      evidence is purpose. actor_type_load (`no`, cannot start a TU) is the same kind of
-     type-switch as actor_spawn/func_800621A0, and func_800621A0 must stay with
+     type-switch as actor_spawn/Actor_SetParams, and Actor_SetParams must stay with
      actor_spawn. A cut would split that type-switch group. No .data/.bss supports it.
      Low; recommend no cut.
 

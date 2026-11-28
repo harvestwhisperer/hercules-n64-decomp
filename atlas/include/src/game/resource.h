@@ -4,6 +4,7 @@
 #include "ultra64.h"
 
 extern s32 gAllocTag; /* tag stored in each new heap block */
+extern s32 gModelSlotRsc[0x267]; /* resource ID loaded in each model slot */
 
 void ModelSlots_Clear(void);
 s32 Resource_LoadModel(s32 slot, s32 id);

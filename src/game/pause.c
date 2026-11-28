@@ -11,11 +11,11 @@
 #include "src/game/tu_0A450.h"
 #include "src/game/tu_13540.h"
 #include "src/game/tu_1C7E0.h"
-#include "src/game/tu_1FCA0.h"
+#include "src/game/draw2d.h"
 #include "src/game/tu_26510.h"
 #include "src/game/tu_66C50.h"
 #include "src/game/tu_6BA50.h"
-#include "src/game/tu_72FD0.h"
+#include "src/game/serena.h"
 #include "src/game/pause.h"
 #include "types/unknown.h"
 
@@ -137,7 +137,7 @@ void Pause_Update(Object *obj) {
                         }
                         break;
                     case 5:
-                        if (D_800BD2D0->unk_170 != func_800730A8) {
+                        if (D_800BD2D0->unk_170 != Serena_Update) {
                             ok = FALSE;
                         }
                         break;
@@ -357,13 +357,13 @@ void Pause_OpenMap(Object *obj) {
     SetAllocTag(3);
     gIconTable[SLOT_TAB_R] = Resource_Load(RES(0x604, 0x5E5));
     gIconTable[SLOT_TAB_R + 1] = Resource_Load(RES(0x603, 0x5E4));
-    func_800205F0(rsc_get_data(gIconTable[SLOT_TAB_R + 1]), 0xFF);
+    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[SLOT_TAB_R + 1]), 0xFF);
     gIconTable[SLOT_TAB_Z] = Resource_Load(RES(0x606, 0x5E7));
     gIconTable[SLOT_TAB_Z + 1] = Resource_Load(RES(0x605, 0x5E6));
-    func_800205F0(rsc_get_data(gIconTable[SLOT_TAB_Z + 1]), 0xFF);
+    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[SLOT_TAB_Z + 1]), 0xFF);
     gIconTable[SLOT_MAP_BG] = Resource_Load(RES(0x5DC, 0x5BD));
     gIconTable[SLOT_MAP_BG + 1] = Resource_Load(RES(0x5DB, 0x5BC));
-    func_800205C8(rsc_get_data(gIconTable[SLOT_MAP_BG + 1]));
+    Tlut_SetAlphaAll(rsc_get_data(gIconTable[SLOT_MAP_BG + 1]));
 #if defined(VERSION_PAL)
     switch (gLanguage) {
         case 0:
@@ -394,7 +394,7 @@ void Pause_OpenMap(Object *obj) {
     if (title != 0) {
         gIconTable[SLOT_TITLE] = Resource_Load(title);
         gIconTable[SLOT_TITLE + 1] = Resource_Load(tlut);
-        func_800205C8(rsc_get_data(gIconTable[SLOT_TITLE + 1]));
+        Tlut_SetAlphaAll(rsc_get_data(gIconTable[SLOT_TITLE + 1]));
     }
 #endif
     switch (D_800BD2D0->unk_10) {
@@ -465,13 +465,13 @@ void Pause_OpenInventory(Object *obj) {
     SetAllocTag(3);
     gIconTable[SLOT_TAB_R] = Resource_Load(RES(0x604, 0x5E5));
     gIconTable[SLOT_TAB_R + 1] = Resource_Load(RES(0x603, 0x5E4));
-    func_800205F0(rsc_get_data(gIconTable[SLOT_TAB_R + 1]), 0xFF);
+    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[SLOT_TAB_R + 1]), 0xFF);
     gIconTable[SLOT_TAB_Z] = Resource_Load(RES(0x606, 0x5E7));
     gIconTable[SLOT_TAB_Z + 1] = Resource_Load(RES(0x605, 0x5E6));
-    func_800205F0(rsc_get_data(gIconTable[SLOT_TAB_Z + 1]), 0xFF);
+    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[SLOT_TAB_Z + 1]), 0xFF);
     gIconTable[SLOT_INV_BG] = Resource_Load(RES(0x569, 0x54A));
     gIconTable[SLOT_INV_BG + 1] = Resource_Load(RES(0x568, 0x549));
-    func_800205C8(rsc_get_data(gIconTable[SLOT_INV_BG + 1]));
+    Tlut_SetAlphaAll(rsc_get_data(gIconTable[SLOT_INV_BG + 1]));
 #if defined(VERSION_PAL)
     switch (gLanguage) {
         case 0:
@@ -499,7 +499,7 @@ void Pause_OpenInventory(Object *obj) {
     if (title != 0) {
         gIconTable[SLOT_TITLE] = Resource_Load(title);
         gIconTable[SLOT_TITLE + 1] = Resource_Load(tlut);
-        func_800205C8(rsc_get_data(gIconTable[SLOT_TITLE + 1]));
+        Tlut_SetAlphaAll(rsc_get_data(gIconTable[SLOT_TITLE + 1]));
     }
 #endif
     obj->unk_90 = 0;
@@ -514,7 +514,7 @@ void Pause_OpenInventory(Object *obj) {
     gIconTable[SLOT_ARROW_UP] = Resource_Load(RES(0x19E, 0x1A0));
     gIconTable[SLOT_ARROW_DOWN] = Resource_Load(RES(0x19D, 0x19F));
     gIconTable[SLOT_ARROW_TLUT] = Resource_Load(RES(0x19C, 0x19E));
-    func_800205F0(rsc_get_data(gIconTable[SLOT_ARROW_TLUT]), 0);
+    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[SLOT_ARROW_TLUT]), 0);
     SetAllocTag(1);
     gPauseScreen = PAUSE_INVENTORY;
     obj->priority = 13;
@@ -541,13 +541,13 @@ void Pause_OpenStats(Object *obj) {
     SetAllocTag(3);
     gIconTable[SLOT_TAB_R] = Resource_Load(RES(0x604, 0x5E5));
     gIconTable[SLOT_TAB_R + 1] = Resource_Load(RES(0x603, 0x5E4));
-    func_800205F0(rsc_get_data(gIconTable[SLOT_TAB_R + 1]), 0xFF);
+    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[SLOT_TAB_R + 1]), 0xFF);
     gIconTable[SLOT_TAB_Z] = Resource_Load(RES(0x606, 0x5E7));
     gIconTable[SLOT_TAB_Z + 1] = Resource_Load(RES(0x605, 0x5E6));
-    func_800205F0(rsc_get_data(gIconTable[SLOT_TAB_Z + 1]), 0xFF);
+    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[SLOT_TAB_Z + 1]), 0xFF);
     gIconTable[SLOT_STATS_BG] = Resource_Load(RES_STATS_BG);
     gIconTable[SLOT_STATS_BG + 1] = Resource_Load(RES_STATS_TLUT);
-    func_800205C8(rsc_get_data(gIconTable[SLOT_STATS_BG + 1]));
+    Tlut_SetAlphaAll(rsc_get_data(gIconTable[SLOT_STATS_BG + 1]));
 #if defined(VERSION_PAL)
     switch (gLanguage) {
         case 0:
@@ -575,58 +575,58 @@ void Pause_OpenStats(Object *obj) {
     if (title != 0) {
         gIconTable[SLOT_TITLE] = Resource_Load(title);
         gIconTable[SLOT_TITLE + 1] = Resource_Load(tlut);
-        func_800205C8(rsc_get_data(gIconTable[SLOT_TITLE + 1]));
+        Tlut_SetAlphaAll(rsc_get_data(gIconTable[SLOT_TITLE + 1]));
     }
 #endif
     /* Icons (slots gItems[i][5]) of the medallions (items 12-17), rings (36-41) and hearts (9-11, 55) */
     gIconTable[45] = Resource_Load(RES(0x5F8, 0x5D9));
     gIconTable[46] = Resource_Load(RES(0x5F7, 0x5D8));
-    func_800205F0(rsc_get_data(gIconTable[46]), 0);
+    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[46]), 0);
     gIconTable[47] = Resource_Load(RES(0x600, 0x5E1));
     gIconTable[48] = Resource_Load(RES(0x5FF, 0x5E0));
-    func_800205F0(rsc_get_data(gIconTable[48]), 0);
+    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[48]), 0);
     gIconTable[49] = Resource_Load(RES(0x5FE, 0x5DF));
     gIconTable[50] = Resource_Load(RES(0x5FD, 0x5DE));
-    func_800205F0(rsc_get_data(gIconTable[50]), 0);
+    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[50]), 0);
     gIconTable[51] = Resource_Load(RES(0x5FA, 0x5DB));
     gIconTable[52] = Resource_Load(RES(0x5F9, 0x5DA));
-    func_800205F0(rsc_get_data(gIconTable[52]), 0);
+    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[52]), 0);
     gIconTable[53] = Resource_Load(RES(0x5FC, 0x5DD));
     gIconTable[54] = Resource_Load(RES(0x5FB, 0x5DC));
-    func_800205F0(rsc_get_data(gIconTable[54]), 0);
+    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[54]), 0);
     gIconTable[55] = Resource_Load(RES(0x602, 0x5E3));
     gIconTable[56] = Resource_Load(RES(0x601, 0x5E2));
-    func_800205F0(rsc_get_data(gIconTable[56]), 0);
+    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[56]), 0);
     gIconTable[57] = Resource_Load(RES(0x580, 0x561));
     gIconTable[58] = Resource_Load(RES(0x57F, 0x560));
-    func_800205F0(rsc_get_data(gIconTable[58]), 0);
+    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[58]), 0);
     gIconTable[59] = Resource_Load(RES(0x588, 0x569));
     gIconTable[60] = Resource_Load(RES(0x587, 0x568));
-    func_800205F0(rsc_get_data(gIconTable[60]), 0);
+    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[60]), 0);
     gIconTable[61] = Resource_Load(RES(0x586, 0x567));
     gIconTable[62] = Resource_Load(RES(0x585, 0x566));
-    func_800205F0(rsc_get_data(gIconTable[62]), 0);
+    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[62]), 0);
     gIconTable[63] = Resource_Load(RES(0x582, 0x563));
     gIconTable[64] = Resource_Load(RES(0x581, 0x562));
-    func_800205F0(rsc_get_data(gIconTable[64]), 0);
+    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[64]), 0);
     gIconTable[65] = Resource_Load(RES(0x584, 0x565));
     gIconTable[66] = Resource_Load(RES(0x583, 0x564));
-    func_800205F0(rsc_get_data(gIconTable[66]), 0);
+    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[66]), 0);
     gIconTable[67] = Resource_Load(RES(0x58A, 0x56B));
     gIconTable[68] = Resource_Load(RES(0x589, 0x56A));
-    func_800205F0(rsc_get_data(gIconTable[68]), 0);
+    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[68]), 0);
     gIconTable[69] = Resource_Load(RES(0x542, 0x523));
     gIconTable[70] = Resource_Load(RES(0x541, 0x522));
-    func_800205C8(rsc_get_data(gIconTable[70]));
+    Tlut_SetAlphaAll(rsc_get_data(gIconTable[70]));
     gIconTable[71] = Resource_Load(RES(0x546, 0x527));
     gIconTable[72] = Resource_Load(RES(0x545, 0x526));
-    func_800205C8(rsc_get_data(gIconTable[72]));
+    Tlut_SetAlphaAll(rsc_get_data(gIconTable[72]));
     gIconTable[73] = Resource_Load(RES(0x544, 0x525));
     gIconTable[74] = Resource_Load(RES(0x543, 0x524));
-    func_800205C8(rsc_get_data(gIconTable[74]));
+    Tlut_SetAlphaAll(rsc_get_data(gIconTable[74]));
     gIconTable[SLOT_ICON_ITEM55] = Resource_Load(RES(0x548, 0x529));
     gIconTable[SLOT_ICON_ITEM55 + 1] = Resource_Load(RES(0x547, 0x528));
-    func_800205C8(rsc_get_data(gIconTable[SLOT_ICON_ITEM55 + 1]));
+    Tlut_SetAlphaAll(rsc_get_data(gIconTable[SLOT_ICON_ITEM55 + 1]));
     gIconTable[0] = Resource_Load(RES(0x496, 0x478));
     switch (D_800BD2D0->unk_10) {
         case 1:
@@ -644,7 +644,7 @@ void Pause_OpenStats(Object *obj) {
             gIconTable[SLOT_PORTRAIT + 1] = Resource_Load(RES(0x4B5, 0x497));
             break;
     }
-    func_800205F0(rsc_get_data(gIconTable[SLOT_PORTRAIT + 1]), 0xFF);
+    Tlut_ClearAlphaAt(rsc_get_data(gIconTable[SLOT_PORTRAIT + 1]), 0xFF);
     SetAllocTag(1);
     gPauseScreen = PAUSE_STATS;
     obj->priority = 13;
@@ -700,21 +700,21 @@ void PauseMenu_Draw(Object *obj) {
     s32 i;
 
     Text_SetFont(0);
-    func_8001F21C(0, 0, 0);
-    func_8001F3E4(161, 21);
+    Text_SetColor(0, 0, 0);
+    Text_SetPos(161, 21);
     Text_PutsCentered(menu->title);
-    func_8001F21C(255, 255, 255);
-    func_8001F3E4(160, 20);
+    Text_SetColor(255, 255, 255);
+    Text_SetPos(160, 20);
     Text_PutsCentered(menu->title);
     for (i = 0; i < menu->count; i++) {
-        func_8001F3E4(161, 36 + i * 10);
-        func_8001F21C(0, 0, 0);
+        Text_SetPos(161, 36 + i * 10);
+        Text_SetColor(0, 0, 0);
         Text_PutsCentered(menu->items[i].name);
-        func_8001F3E4(160, 35 + i * 10);
+        Text_SetPos(160, 35 + i * 10);
         if (i == obj->unk_48) {
-            func_8001F21C(0xFF, 0xFF, 0xFF);
+            Text_SetColor(0xFF, 0xFF, 0xFF);
         } else {
-            func_8001F21C(0x77, 0x77, 0x77);
+            Text_SetColor(0x77, 0x77, 0x77);
         }
         Text_PutsCentered(menu->items[i].name);
     }
@@ -782,18 +782,18 @@ void Pause_DrawStats(Object *obj) {
         Text_SetFont(1);
         sprintf(buf, "%d / %d", D_800BD2D0->unk_B4, D_800BD2D0->unk_B8);
         func_8001F28C(0, 0, 0, obj->unk_18);
-        func_8001F3E4(141, 140);
+        Text_SetPos(141, 140);
         Text_PutsCentered(buf);
         func_8001F28C(196, 196, 0, obj->unk_18);
-        func_8001F3E4(140, 139);
+        Text_SetPos(140, 139);
         Text_PutsCentered(buf);
         func_8000A570(96, 146, (f32)D_800BD2D0->unk_B4 / (f32)D_800BD2D0->unk_B8, 0, obj->unk_18);
         sprintf(buf, "%d", gItems[1][0]);
         func_8001F28C(0, 0, 0, obj->unk_18);
-        func_8001F3E4(172, 164);
+        Text_SetPos(172, 164);
         Text_PutsCentered(buf);
         func_8001F28C(255, 255, 255, obj->unk_18);
-        func_8001F3E4(171, 163);
+        Text_SetPos(171, 163);
         Text_PutsCentered(buf);
     }
     switch (obj->unk_7C) {
@@ -1114,10 +1114,10 @@ void Pause_DrawInventory(Object *obj) {
                 if (i == obj->unk_78) {
                     Text_SetFont(0);
                     func_8001F28C(0, 0, 0, obj->unk_18);
-                    func_8001F3E4(161, 209);
+                    Text_SetPos(161, 209);
                     Text_PutsCentered(gItemTable[gInventoryPage[obj->unk_78]][0]);
                     func_8001F28C(0, 255, 128, obj->unk_18);
-                    func_8001F3E4(160, 208);
+                    Text_SetPos(160, 208);
                     Text_PutsCentered(gItemTable[gInventoryPage[obj->unk_78]][0]);
                 }
                 if (gDialogVars.unk_C8 == gInventoryPage[i]) {

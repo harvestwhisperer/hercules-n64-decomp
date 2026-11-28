@@ -9,7 +9,7 @@ Evidence:
 - String `"ModifyCamera idx out of range:%d\n"` names `ModifyCamera` (applies one of 10 presets
   `gCameraPresets` to the mode table); `"couldn't find sector.id:%d\n"` (sector lookup before it);
   `"Unknown camera target object!\n"` / `"Unknown camera target obj99\n"` (`Camera_UpdateFollow`).
-- The camera is the object `gCamera` (callers in main, dialog, braxis, mnem and mojo pass it to
+- The camera is the object `gCamera` (callers in main, dialog, braxis, mnem, level and the player TUs tu_6BA50, tu_66C50 and serena pass it to
   `Camera_SetMode(gCamera, mode, ...)`); `D_800BDB38` is its checkpoint copy (saved into the save
   file by `Save_WriteSlot`, restored by main with `unk_170 = gCameraModes[unk_28].unk_0`).
 - `.data` table `gCameraModes`: 20 entries of 0x34 bytes (`Unk_800B4C40`), one per mode; entry 0 is
@@ -50,21 +50,21 @@ distances by player speed), `D_80145FD0` (f32[3] clear camera position for mode 
 | `Camera_UpdateFollow` | default follow mode fn: mode changes (7/8 look-behind, 9 free, C-button view via `func_8002C4B4`), distance by player speed, quaternion slerp orbit, pull-in via `func_8002B1D8` | table | NON_MATCHING: the two turn-rate divisions (`unk_48/32768`, table `unk_2C/32768`) are scheduled in the other order (17 insns) | `Camera_UpdateFollow` (tentative) |
 | `func_8002B1D8` | view test from camera to aim; when blocked tries 16 offsets, returns 0 clear / 1 none helps (mode 2) / 2 offset found (mode 11) / 3 | `Camera_UpdateFollow` | matching | — |
 | `func_8002B520` | casts 9 rays (`D_800B5388`, rotated to the view) from `from` to `to` with `Collision_SegmentBlocked`; returns 0 or 1 + blocked ray; optional matrix and first ray start out | `func_8002B1D8`, `func_8002C4B4` | matching | — |
-| `Camera_SetMode` | switch camera mode: copies the table entry, sets `unk_170`, player target, distances | ~30 (main, dialog, braxis, mnem, mojo, ...) | NON_MATCHING: ROM's compare trees test 7, then `< 8`, before 9 / 13; plain if/else gives a shorter tree | `Camera_SetMode` (tentative) |
+| `Camera_SetMode` | switch camera mode: copies the table entry, sets `unk_170`, player target, distances | ~30 (main, dialog, braxis, mnem, level, tu_0A450, player TUs tu_6BA50/tu_66C50/serena) | NON_MATCHING: ROM's compare trees test 7, then `< 8`, before 9 / 13; plain if/else gives a shorter tree | `Camera_SetMode` (tentative) |
 | `func_8002BD70` | mode fn: camera at `unk_80`, looks at a 1/4-smoothed `unk_2C` | table | matching | — |
 | `func_8002BFF4` | mode fn: camera beyond the player seen from `gBoss`, looks at the boss; fov 55 | table | matching | — |
 | `func_8002C1C8` | mode fn (18): eases to the player, turning until each angle is within 12 | table | matching | — |
 | `func_8002C4B4` | places the camera behind a target, pulling in until the view is clear; returns 0 | `Camera_UpdateFollow` | matching | — |
 | `func_8002C6B4` | mode 11 fn: moves to `D_80145FD0`, then back to the previous mode (9 with button 0x2000) | table | matching | — |
 | `func_8002CB28` | mode fn: camera at `unk_80` looking at `unk_2C`; area 18 stops the blocking object | table | matching | — |
-| `func_8002CD58` | FALSE for modes 3,4,5,8,12,18 | mojo `func_80074730` | matching | — |
+| `func_8002CD58` | FALSE for modes 3,4,5,8,12,18 | `Serena_Actions` | matching | — |
 | `Camera_Save` | save camera object + globals to the checkpoint copies | `func_8000DCF0`, `func_80019684`, `func_8002CFDC` | matching | `Camera_Save` (tentative) |
 | `Camera_Restore` | restore them | `Game_Update`, `func_8000DCF0`, `func_80019684` | matching | `Camera_Restore` (tentative) |
-| `func_8002CFDC` | save, then switch to the area camera object (`D_800BDE28[]`) with `unk_2C == id` (not in area 44) | `Game_Update` | matching | — |
+| `func_8002CFDC` | save, then switch to the area camera object (`gGenObjCameras[]`) with `unk_2C == id` (not in area 44) | `Game_Update` | matching | — |
 | `func_8002D0CC` | fixed-camera fn: views from the object turned around | `func_8002CFDC`, `FrontEnd_Update`, `StoryPicture_Init` | matching | — |
-| `Camera_SetSectorPreset` | find sector by id in `gSectors`, `ModifyCamera(sector.unk_10)` | mojo (3) | matching | `Camera_SetSectorPreset` (tentative) |
-| `ModifyCamera` | apply preset 0-9 to the mode table (entries 2, 7, 9) and the camera | `Camera_SetSectorPreset`, `func_80009F54`, mojo | matching | (named) |
-| `func_8002D430` | mode 2, fov 45 | mojo (2) | matching | — |
+| `Camera_SetSectorPreset` | find sector by id in `gSectors`, `ModifyCamera(sector.unk_10)` | player TUs: `func_80069738` (tu_66C50), `func_8006F320` (tu_6BA50), `Serena_UpdateSector` | matching | `Camera_SetSectorPreset` (tentative) |
+| `ModifyCamera` | apply preset 0-9 to the mode table (entries 2, 7, 9) and the camera | `Camera_SetSectorPreset`, `func_80009F54`, the same three player functions | matching | (named) |
+| `func_8002D430` | mode 2, fov 45 | `func_800679D4` (tu_66C50), `func_8006CCA8` (tu_6BA50) | matching | — |
 
 ## Proposed renames
 
@@ -95,7 +95,7 @@ distances by player speed), `D_80145FD0` (f32[3] clear camera position for mode 
   previous position: the camera uses `Vec3_Distance(unk_160, unk_FC)` as speed).
 - New prototypes: `Camera_SetViewRotation(Object *)` in tu_13540.h, `Collision_SegmentBlocked(f32 *, f32 *)` in
   collision.h (returns nonzero when the segment is blocked; sets `D_800BD9D4` to the hit
-  object), new header `tu_72FD0.h` with `func_80075DE8(Object *, s32, s32)`.
+  object), new header `tu_72FD0.h` with `Player_FindAimTarget(Object *, s32, s32)`.
 
 ## Version differences
 

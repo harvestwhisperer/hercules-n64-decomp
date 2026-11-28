@@ -36,7 +36,7 @@ table terminator `POOPY`.
   x 225 / text x 136; face 28 = the player's, by `D_800BD2D0->unk_10`: 1-2 → 0, 3-4 → 2, 5 → 15);
   does the first camera cut (`D_80145F70[obj]`, `Camera_SetMode`); on a dialog change chains to it;
   else stops the player (`func_8000E3A4`), plays the sound once, runs the animations
-  (`D_800BCA38[obj]`, `func_8003FCD4`/`func_8003FA90`/`func_8003FE34`), then either
+  (`D_800BCA38[obj]`, `ModelActor_SetAnim`/`ModelActor_AnimOnce`/`ModelActor_RestartAnim`), then either
   - shows the current page, typed out one character per frame (`gDialogTypeLine` line, `gDialogTypeChars`
     characters; A (bit 0x8000 of `gContPressed`) shows it all, then advances), with a "more" or
     "end" marker; after the last page chains to `next` or closes (state 2) and applies the
@@ -146,9 +146,9 @@ Quirks kept as in the ROM:
 - `D_800BCF04` is kept in `$s0` across a call (array element or struct member?); `D_800BCF04`,
   `D_800BCF10`, `D_800BCF1C`, `D_800BCF20`, `D_800BCF24` are dialog UI resource IDs (box TLUT,
   box image, "more", "end", choice markers).
-- Prototypes added to other headers: `tu_1FCA0.h` (`func_8001F1D4`, `func_8001F2C4`,
-  `func_800205F0`, `func_800206C8`, `func_80021470`), `save.h` (`Strings_Get`), `tu_3E260.h`
-  (`func_8003FE34`), `level.h` (`func_8003D4CC`), `tu_0A450.h` (`func_8000D78C`).
+- Prototypes added to other headers: `tu_1FCA0.h` (`SetPrimColor`, `Text_GetWidth`,
+  `Tlut_ClearAlphaAt`, `DrawImageCI8Plain`, `DrawImagePlain`), `save.h` (`Strings_Get`), `tu_3E260.h`
+  (`ModelActor_RestartAnim`), `level.h` (`func_8003D4CC`), `tu_0A450.h` (`func_8000D78C`).
 
 ## Version differences (line for `docs/version_diffs.md`)
 

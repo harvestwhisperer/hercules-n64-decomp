@@ -367,4 +367,133 @@ typedef struct Unk_800B7810 {
 } Unk_800B7810;
 SIZE_ASSERT(Unk_800B7810, 0x248);
 
+/* Model node (docs/resources.md "model", node table at Unk_8001B5A4.nodes): bind pose and
+ * children, read by the SKA player (src/game/ska). */
+typedef struct Unk_800449F8 {
+    /* 0x00 */ u8 *name;
+    /* 0x04 */ s16 unk_04;
+    /* 0x06 */ s16 childCount;
+    /* 0x08 */ s16 *children;  /* node indices */
+    /* 0x0C */ u8 pad_0C[0x4];
+    /* 0x10 */ f32 trans[3];
+    /* 0x1C */ f32 rot[3];     /* radians */
+} Unk_800449F8;
+SIZE_ASSERT(Unk_800449F8, 0x28);
+
+/* SKA node pose (src/game/ska): scale, rotation (radians), translation. */
+typedef struct Unk_8004263C {
+    /* 0x00 */ f32 scale[3];
+    /* 0x0C */ f32 rot[3];
+    /* 0x18 */ f32 trans[3];
+} Unk_8004263C;
+SIZE_ASSERT(Unk_8004263C, 0x24);
+
+/* SKA node key values in stream units (src/game/ska): scale, rotation (2pi / (1 << rotShift)),
+ * translation (model units). */
+typedef struct Unk_80042D90 {
+    /* 0x00 */ s32 scale[3];
+    /* 0x0C */ s32 rot[3];
+    /* 0x18 */ s32 trans[3];
+} Unk_80042D90;
+SIZE_ASSERT(Unk_80042D90, 0x24);
+
+/* `ska` resource header (docs/resources.md), followed by the bit stream: a 6-bit channel code
+ * per node, then the keys. */
+typedef struct Unk_80042438 {
+    /* 0x0 */ u16 version;   /* 0x0100 */
+    /* 0x2 */ u16 keyCount;
+    /* 0x4 */ u16 nodeCount;
+    /* 0x6 */ u8 shifts;     /* low nibble: frames per key - 1; high nibble: rotation shift - 1 */
+    /* 0x7 */ u8 flags;      /* bit 0: scale keys, and scaleRange follows */
+    /* 0x8 */ f32 scaleRange[2];
+} Unk_80042438;
+SIZE_ASSERT(Unk_80042438, 0x10);
+
+/* SKA node channel flags, from the 6-bit code per node at the start of the stream (ska_load). */
+typedef struct Unk_80042F40 {
+    /* 0x0 */ s32 hasScale; /* code bit 5 */
+    /* 0x4 */ s32 hasTrans; /* code bit 4 */
+    /* 0x8 */ s32 rotBits;  /* code bits 0-3, 15 meaning 17: largest rotation delta width */
+} Unk_80042F40;
+SIZE_ASSERT(Unk_80042F40, 0xC);
+
+/* SKA animation player (src/game/ska; Object.unk_178, 0x60 bytes from malloc): the decoder
+ * state of one `ska` resource on one model, and the node pose it produces. The per-node arrays
+ * share one malloc block of 0xE4 bytes per node. */
+typedef struct Unk_80042120 {
+    /* 0x00 */ Unk_80042438 *data; /* `ska` resource */
+    /* 0x04 */ f32 *scaleRange;   /* scale = [0] + value * [1]: header +08, else sSkaDefaultScaleRange */
+    /* 0x08 */ s32 keyStep;       /* frames per key (header +06 low nibble + 1) */
+    /* 0x0C */ s32 rotShift;      /* rotation unit 2pi / (1 << rotShift) (header +06 high nibble + 1) */
+    /* 0x10 */ Unk_8001B5A4 *model;
+    /* 0x14 */ f32 transScale;    /* 1 / model->unk_24 */
+    /* 0x18 */ s32 nodeCount;
+    /* 0x1C */ f32 time;          /* frame of the current pose */
+    /* 0x20 */ Unk_8004263C *pose;
+    /* 0x24 */ f32 blend;         /* frames left blending from blendFrom */
+    /* 0x28 */ f32 blendStep;     /* 1 / initial blend frames */
+    /* 0x2C */ Unk_8004263C *blendFrom;
+    /* 0x30 */ u8 *bits;          /* key stream read position */
+    /* 0x34 */ s32 bitPos;
+    /* 0x38 */ u8 *bitsStart;     /* first key */
+    /* 0x3C */ s32 bitPosStart;
+    /* 0x40 */ s32 key;           /* next key to decode */
+    /* 0x44 */ Unk_80042F40 *chans;
+    /* 0x48 */ Unk_80042D90 *value;
+    /* 0x4C */ Unk_80042D90 *delta;
+    /* 0x50 */ Unk_8004263C *keyPose[2]; /* decoded keys keyIndex[0], keyIndex[1] */
+    /* 0x58 */ s32 keyIndex[2];   /* -1: none */
+} Unk_80042120;
+SIZE_ASSERT(Unk_80042120, 0x60);
+
+/* Font descriptor (src/game/draw2d gFont0 16x12, gFontDigits 8x10 digits): I8 glyph cells of
+ * width x height, the first row of each cell marks the glyph's width (see Font_MeasureGlyphs). */
+typedef struct Unk_800B4390 {
+    /* 0x0 */ s16 width;
+    /* 0x2 */ s16 height;
+    /* 0x4 */ s16 unk_4;
+    /* 0x8 */ u8 *glyphs;
+    /* 0xC */ void (*putChar)(u8 c);
+} Unk_800B4390;
+SIZE_ASSERT(Unk_800B4390, 0x10);
+
+/* Model texture (Unk_8001B5A4.textures): `data` is an offset in the model, or 0 and `bankIndex`
+ * selects an entry of the level texture bank (TexBank_Get). The data starts with the texture
+ * bank entry header: u8 format, u8 flags, u8 log2 width, u8 log2 height, u8 TLUT colors - 1. */
+typedef struct Unk_80040184 {
+    /* 0x00 */ char *name;
+    /* 0x04 */ u8 *data;
+    /* 0x08 */ s16 bankIndex;
+    /* 0x0A */ u8 pad_0A[0x2];
+} Unk_80040184;
+SIZE_ASSERT(Unk_80040184, 0xC);
+
+/* Aim target of the first-person view (gAimTarget, chosen by Player_FindAimTarget in src/game/serena). */
+typedef struct Unk_800BDD28 {
+    /* 0x00 */ Object *obj;
+    /* 0x04 */ s32 dist;   /* func_8002F8C0 distance to the viewer */
+    /* 0x08 */ s32 box;    /* aim box of the object hit: 0 head, 1 body */
+    /* 0x0C */ s32 unk_0C;
+    /* 0x10 */ s16 x0;     /* screen rectangle of the box */
+    /* 0x12 */ s16 y0;
+    /* 0x14 */ s16 x1;
+    /* 0x16 */ s16 y1;
+} Unk_800BDD28;
+SIZE_ASSERT(Unk_800BDD28, 0x18);
+
+/* Lock-on candidate (D_80146078[10]). */
+typedef struct Unk_80146078 {
+    /* 0x0 */ Object *obj;
+    /* 0x4 */ s16 dist;
+} Unk_80146078;
+SIZE_ASSERT(Unk_80146078, 0x8);
+
+/* Level table entry (gLevelTable[64]): MOJO and texture bank resources of an area, and its name. */
+typedef struct Unk_800B549C {
+    /* 0x00 */ s32 mojoId;
+    /* 0x04 */ s32 texBankId;
+    /* 0x08 */ char name[12];
+} Unk_800B549C;
+SIZE_ASSERT(Unk_800B549C, 0x14);
+
 #endif

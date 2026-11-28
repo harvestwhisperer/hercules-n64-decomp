@@ -1,0 +1,125 @@
+# src/game/ska — decompilation notes
+
+## Summary
+
+The SKA skeletal animation player: per object (`Object.unk_178`, a 0x60-byte `Unk_80042120`
+allocated by `tu_3E260/SkaAnim_Create`), it decodes the key stream of a `ska` resource into node
+poses for the object's model, interpolates between keys, blends from the previous animation,
+and builds the node matrices. The object also holds the drop shadow (`Shadow_Draw`), which
+shares the TU's `.data` run (`sSkaDefaultScaleRange/AC8/AF8`, see `research/tu/review/batch_E.md`).
+All 10 functions are in C; 8 match, 2 are `NON_MATCHING`.
+
+Evidence:
+- Strings `"SKA is version %d.%02d - expecting version %d.%02d"` and
+  `"SKA has %d nodes - parser has %d nodes"` in `ska_load`, through `ska_error` (a variadic stub
+  calling `fatal_error(fmt)`).
+- `tu_3E260` drives it: `SkaAnim_Create` = `malloc(0x60)` + `ska_anim_init(anim, model)`;
+  `ModelActor_Destroy` → `ska_anim_free`; the animation setters (`ModelActor_SetAnim(obj, anim, speed)`
+  and six siblings) call `ska_anim_blend(anim, obj->unk_10 == 9 ? 8.0 : 0)` (blend 8 frames for
+  object type 9) and `ska_load(anim, Resource_GetSka(slot))`, then copy `anim->time` to
+  `obj->unk_124`; the frame advancers (`ModelActor_AnimLoop`, `ModelActor_AnimOnce`, …) call
+  `ska_anim_set_time(anim, time)`; `ModelActor_Draw`, `func_8003EF08`, `func_8003F3F4` call
+  `Model_BuildNodeMatrices(model, pose, -1, …)`.
+- `sinf`/`cosf`/`guMtxF2L` in `Model_BuildNodeMatrices`; the 3×3 identity `sIdentity3`.
+- `Shadow_Draw` is called by `Obj_UpdateAll` for the player and the `gShadowObjects` list with
+  `(obj->unk_FC, obj->unk_130, 0)`; it uses `Geom_GatherSubset`/`Geom_CastDown`, the collision
+  triangles `D_800F6F00`/`D_800F95B0` and builds GBI commands with its own `Vtx` buffer
+  `sShadowVtx[2][30]` (`.bss`).
+
+### `ska` resource format (from the decoder; complements `docs/resources.md`)
+
+```
++00 u16 version     0x0100
++02 u16 keyCount
++04 u16 nodeCount   must equal the model's node count
++06 u8  low nibble + 1 = frames per key (keyStep); high nibble + 1 = rotShift
++07 u8  flags; bit 0: scale keys present, and +08 holds f32 scaleRange[2]
++08/+10 bit stream (LSB first within each byte)
+```
+
+Stream: one 6-bit code per node (bit 5: node has scale keys, bit 4: translation keys, bits 0–3:
+largest rotation width, 15 meaning 17), then `keyCount` keys. A key: [4-bit scale width, only
+with flag bit 0], 4-bit rotation width, 4-bit translation width (15 → 17 each); then per node:
+- scale (flag bit 0, node bit 5, width ≠ 0): 1 presence bit, then 3 signed values;
+- rotation (width > 0): 3-bit axis mask, then per set axis a signed value of
+  `min(width, node width)` bits, nonnegative values stored minus one (zero is never coded);
+- translation (node bit 4, width ≠ 0): 1 presence bit, then 3 signed values.
+Keys 0 and 1 give the per-node delta directly; later keys add to the delta (second
+differences); the delta is added to the running values, which start at the bind pose
+(`ska_rewind`). Units: scale `scaleRange[0] + v * scaleRange[1]` (default 1 + v·0),
+rotation `v * 2π / (1 << rotShift)` radians, translation `v / model->unk_24`.
+After the last key the stream rewinds. Frame `t` is key `t / keyStep`, interpolated linearly
+with the next key; times wrap over `keyCount - 1` keys.
+
+### Model nodes (as read here; `Unk_800449F8`, 0x28 bytes, `Unk_8001B5A4.nodes`)
+
+`+06 s16 childCount`, `+08 s16 *children`, `+10 f32 trans[3]`, `+1C f32 rot[3]` (radians); the
+model header's `+0E s16` is the root node and `+24 f32` the translation scale.
+`Model_BuildNodeMatrices` accumulates rotations as Euler angles (no matrix product): a node's
+rotation is parent angles + own angles, `R = Rz·Ry·Rx` in row-vector form (row 0
+`cy·cz, cy·sz, -sy`), each row scaled by the accumulated scale; translation is the parent's plus
+the node offset rotated by the parent's R and scaled by the parent's scale; one `Mtx` per node at
+`mtx[node]`.
+
+## Functions
+
+| Function | What | Callers | Status | Proposed name |
+|---|---|---|---|---|
+| `ska_error` | variadic stub → `fatal_error(fmt)` | `ska_load` | matching | (keep) |
+| `ska_anim_init` | `(anim, model)`: one `malloc` of 0xE4 per node for pose, blendFrom, chans, value, delta, keyPose[2]; bind pose; keyStep 1, rotShift 9 | `tu_3E260/SkaAnim_Create` | matching | (keep) |
+| `ska_anim_free` | frees the node arrays | `tu_3E260/ModelActor_Destroy` | matching | (keep) |
+| `ska_anim_blend` | `(anim, frames)`: start a blend from the current pose (copies pose to blendFrom), 0 = none | `tu_3E260` `ModelActor_SetAnim`, `func_8003FD98`, `ModelActor_RestartAnim`, `func_8003FED4`, `func_8003FF54`, `func_80040014`, `func_800400D8` | matching | `ska_anim_blend` (tentative) |
+| `ska_load` | `(anim, data)`: checks, header, channel codes, rewind, pose at frame 0 | same seven | matching | (keep) |
+| `ska_anim_set_time` | `(anim, time)`: pose at a frame (bind pose without data), two-key cache, blend | `tu_3E260` `ModelActor_AnimLoop`, `ModelActor_AnimOnce`, `func_8003FB64`, `func_8003FC00`, `ModelActor_RestartAnim`…`func_800400D8`; `ska_load` | matching | `ska_anim_set_time` (tentative) |
+| `ska_rewind` | rewind the stream; values = bind pose in stream units | `ska_load`, `ska_anim_set_time`, `ska_decode_key` | matching | `ska_rewind` (tentative) |
+| `ska_decode_key` | decode the next key (format above) into `value[]`, optionally into a pose | `ska_anim_set_time` | NON_MATCHING: generic bit-reader macros; the ROM's reader has a `switch` per residual width (1–7, nine jump tables `jtbl_80002CF0`…`jtbl_80002DF0`), ~0xA00 bytes larger | `ska_decode_key` (tentative) |
+| `Model_BuildNodeMatrices` | node matrices, recursive (above) | `tu_3E260` `ModelActor_Draw`, `func_8003EF08`, `func_8003F3F4`; itself | matching | `Model_BuildNodeMatrices` (tentative) |
+| `Shadow_Draw` | drop shadow `(pos, size, flags)`: 16×16 I8 texture `D_800BCEF4`, up to 9 upward triangles per frame within `size`, alpha from height above the ground (`gGeomHits[0].pos.y`, not with flags bit 1) and depth, fog with bit 0 | `object/Obj_UpdateAll` | NON_MATCHING: display-list store scheduling around `rsc_get_data` and in the per-object setup | `Shadow_Draw` (tentative) |
+
+## Proposed renames
+
+| old | new | status | evidence |
+|---|---|---|---|
+| `ska_anim_blend` | `ska_anim_blend` | tentative | saves the pose to blendFrom for N frames |
+| `ska_anim_set_time` | `ska_anim_set_time` | tentative | pose for a frame; `time` read back into `obj->unk_124` |
+| `ska_rewind` | `ska_rewind` | tentative | stream back to the first key, values to bind pose |
+| `ska_decode_key` | `ska_decode_key` | tentative | reads one key of the bit stream |
+| `Model_BuildNodeMatrices` | `Model_BuildNodeMatrices` | tentative | per-node `guMtxF2L`, recursive over children |
+| `Shadow_Draw` | `Shadow_Draw` | tentative | shadow texture projected on the ground below objects |
+| `sSkaDefaultScaleRange` | `sSkaDefaultScaleRange` | tentative | {1, 0}, used when the header has no scale range |
+| `sIdentity3` | `sIdentity3` | tentative | 3×3 identity, default parent rotation |
+| `sShadowFrame` | `sShadowFrame` | tentative | display list index of the shadow vertex buffer, -1 initially |
+| `sShadowVtxCount` | `sShadowVtxCount` | tentative | vertices used this frame (≤ 27) |
+| `sShadowVtx` | `sShadowVtx` | tentative | `Vtx[2][30]`, per display list buffer |
+
+## Proposed atlas changes
+
+- New types in `types/unknown.h`: `Unk_80042120` (player, 0x60), `Unk_80042438` (`ska` header),
+  `Unk_80042F40` (node channel flags), `Unk_80042D90` (key values, s32), `Unk_8004263C` (pose),
+  `Unk_800449F8` (model node). Suggested names: `SkaAnim`, `SkaHeader`, `SkaChannel`,
+  `SkaKey`, `SkaPose`, `ModelNode`.
+- `Object`: `pad_178` → `Unk_80042120 *unk_178` (the SKA player; `tu_3E260`).
+- `Unk_8001B5A4`: `unk_0E` is the root node index; `nodes` could be `Unk_800449F8 *` (the code
+  casts it through `MODEL_NODE`).
+- `.bss`: `sShadowVtx` is `Vtx[2][30]` (0x3C0); `D_80146192`…`D_8014619F` are interior labels
+  (fields of element 0) — keep as interior or remove; `sShadowVtxCount` is an `s32` padded to 0x10.
+- `.data`: `sSkaDefaultScaleRange` `f32[2]`, `sIdentity3` `f32[3][3]`, `sShadowFrame` `s32` (= -1).
+- `D_8014E3CC` is `gGeomHits[0].pos.y`; `D_801466B4` is `gGeomSubset[0].tri` (interior labels).
+- `D_800BCEF4` (`tu_0A450`): drop shadow texture resource, added to `tu_0A450.h`.
+- `Shadow_Draw`'s existing prototype names its third argument `arg2`; now `flags` (bit 0
+  fog, bit 1 no height fade).
+
+## Toolchain / matching notes
+
+- `ska_anim_init`: the malloc size written as the sum of the seven array sizes, and the arrays
+  carved from one `u8 *` cursor, match.
+- `ska_load`: `u32` channel code (`srl`), and the rotation width compared from a local.
+- `ska_anim_set_time`: the negative-time wrap matched only as
+  `(keyCount - 1) - (-key % (keyCount - 1))`; the next key as `next < keyCount ? next : 0`.
+- `Model_BuildNodeMatrices`: the three parent-space translation terms computed into temporaries before the
+  three `+=` reproduce the ROM's schedule; a structure copy `cur = *parent` gives the 4-word
+  copy loop.
+- `Shadow_Draw`: half the size is an `f64`; the GBI order is combine before alpha compare;
+  the triangle is `gSP1Triangle(…, 0, 2, 1, 0)`.
+
+Version diffs: none (all 10 functions `same` in p1999, p2000 and PAL).

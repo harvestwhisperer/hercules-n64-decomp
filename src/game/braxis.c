@@ -8,7 +8,7 @@
 #include "src/game/tu_1C7E0.h"
 #include "src/game/tu_26510.h"
 #include "src/game/tu_304C0.h"
-#include "src/game/tu_3E260.h"
+#include "src/game/model.h"
 #include "src/game/tu_7A8B0.h"
 #include "src/game/harpy.h"
 
@@ -20,7 +20,7 @@
 #ifdef NON_MATCHING
 /* Callee-saved register allocation and scheduling of the first stores differ. */
 Object *Braxis_Create(s32 x, s32 y, s32 z) {
-    Object *obj = func_8003F8D4(9, x, y, z);
+    Object *obj = ModelActor_Create(9, x, y, z);
     Object *child;
 
     obj->unk_FC[0] = x;
@@ -39,7 +39,7 @@ Object *Braxis_Create(s32 x, s32 y, s32 z) {
     obj->unk_B4 = obj->unk_B8 = 10000;
     obj->type = 0x13;
     obj->scale[2] = obj->scale[1] = obj->scale[0] = 32.0f;
-    func_8003FCD4(obj, 0x36, 0x100);
+    ModelActor_SetAnim(obj, 0x36, 0x100);
     obj->unk_12C = obj->unk_128 = 300.0f;
     obj->unk_130 = 2000.0f;
 
@@ -70,7 +70,7 @@ void Braxis_Defeated(Object *obj) {
     }
     if (obj->unk_170 != Braxis_Defeated) {
         obj->unk_170 = Braxis_Defeated;
-        func_8003FCD4(obj, 0x3C, 0x100);
+        ModelActor_SetAnim(obj, 0x3C, 0x100);
         Audio_PlaySfxAt(0x3E, 2, 16000.0f, obj->unk_FC, 0);
         child = (Object *)obj->unk_90;
         if (child != NULL) {
@@ -81,13 +81,13 @@ void Braxis_Defeated(Object *obj) {
     func_8000B6C8(obj);
     obj->vel[0] = obj->vel[2] = 0.0f;
     if (obj->unk_A4 == 0x3C) {
-        done = func_8003FA90(obj);
+        done = ModelActor_AnimOnce(obj);
         obj->vel[1] = -300.0f;
         if (done == 1) {
             func_8003FF54(obj, 0x3D, 0x100);
         }
     } else {
-        func_8003F9E4(obj);
+        ModelActor_AnimLoop(obj);
         obj->priority = 8;
         obj->vel[1] = -900.0f;
         obj->unk_18 -= 3;
@@ -117,7 +117,7 @@ void Braxis_Hurt(Object *obj) {
             return;
         }
         obj->unk_170 = Braxis_Hurt;
-        func_8003FCD4(obj, 0x3B, 0x100);
+        ModelActor_SetAnim(obj, 0x3B, 0x100);
         Audio_PlaySfxAt(guRandom() % 3 + 0x43, 2, 16000.0f, obj->unk_FC, 0);
         if (obj->unk_90 != 0) {
             ((Object *)obj->unk_90)->unk_18 = 0;
@@ -127,7 +127,7 @@ void Braxis_Hurt(Object *obj) {
     obj->vel[1] = 0.0f;
     obj->vel[2] = func_8001C6E4(0x60E, obj->unk_8);
     Obj_ApplyVelocity(obj);
-    if (func_8003FA90(obj)) {
+    if (ModelActor_AnimOnce(obj)) {
         obj->unk_170 = Braxis_Update;
     }
 }
@@ -141,7 +141,7 @@ void Braxis_Update(Object *obj) {
         return;
     }
     func_8000B6C8(obj);
-    func_8003F9E4(obj);
+    ModelActor_AnimLoop(obj);
     dist = func_8002F8C0(obj, D_800BD2D0, 0, 1);
     obj->vel[0] = func_8001C724(0xC1C, obj->unk_8);
     obj->vel[1] = 0.0f;
@@ -153,10 +153,10 @@ void Braxis_Update(Object *obj) {
             func_80031F44(obj, D_800BD2D0, 4);
             if (dist < 1000) {
                 obj->unk_74 = 2;
-                func_8003FCD4(obj, 0x36, 0x100);
+                ModelActor_SetAnim(obj, 0x36, 0x100);
                 Audio_PlaySfxAt(guRandom() % 2 + 0x41, 2, 8000.0f, obj->unk_FC, 0);
             } else if (dist < 10000) {
-                func_8003FCD4(obj, 0x39, 0x100);
+                ModelActor_SetAnim(obj, 0x39, 0x100);
                 if (obj->unk_68 == 0 && obj->unk_124 > 6.0f) {
                     Audio_PlaySfxAt(0x3C, 2, 16000.0f, obj->unk_FC, 0);
                     obj->unk_68 = (s32)func_8007E248(7, 0, 0, 250, 6, 0, gBoss, D_800BD2D0, 3600, 36,
@@ -164,12 +164,12 @@ void Braxis_Update(Object *obj) {
                     ((Object *)obj->unk_90)->unk_18 = 0xFF;
                 }
             } else {
-                func_8003FCD4(obj, 0x3A, 0x100);
+                ModelActor_SetAnim(obj, 0x3A, 0x100);
             }
             break;
 
         case 2:
-            func_8003FCD4(obj, 0x36, 0x100);
+            ModelActor_SetAnim(obj, 0x36, 0x100);
             if (obj->unk_68 != 0) {
                 ((Object *)obj->unk_90)->unk_18 = 0;
                 ((Object *)obj->unk_68)->unk_68 = 3;
@@ -181,18 +181,18 @@ void Braxis_Update(Object *obj) {
                     obj->unk_74 = 3;
                     obj->unk_78 = (obj->unk_8 - 0x4000) & 0xFFFF;
                     obj->unk_7C = RandRange(120, 240);
-                    func_8003FCD4(obj, 0x37, 0x100);
+                    ModelActor_SetAnim(obj, 0x37, 0x100);
                 } else {
                     obj->unk_74 = 4;
                     obj->unk_78 = (obj->unk_8 + 0x4000) & 0xFFFF;
                     obj->unk_7C = RandRange(120, 240);
-                    func_8003FCD4(obj, 0x38, 0x100);
+                    ModelActor_SetAnim(obj, 0x38, 0x100);
                 }
             }
             break;
 
         case 3:
-            func_8003FCD4(obj, 0x37, 0x100);
+            ModelActor_SetAnim(obj, 0x37, 0x100);
             if (obj->unk_68 != 0) {
                 ((Object *)obj->unk_90)->unk_18 = 0;
                 ((Object *)obj->unk_68)->unk_68 = 3;
@@ -207,12 +207,12 @@ void Braxis_Update(Object *obj) {
             }
             if (func_80030F68(obj, D_800BD2D0, 0x2000, 0)) {
                 obj->unk_74 = 1;
-                func_8003FCD4(obj, 0x3A, 0x100);
+                ModelActor_SetAnim(obj, 0x3A, 0x100);
             }
             break;
 
         case 4:
-            func_8003FCD4(obj, 0x38, 0x100);
+            ModelActor_SetAnim(obj, 0x38, 0x100);
             if (obj->unk_68 != 0) {
                 ((Object *)obj->unk_90)->unk_18 = 0;
                 ((Object *)obj->unk_68)->unk_68 = 3;
@@ -226,7 +226,7 @@ void Braxis_Update(Object *obj) {
             }
             if (func_80030F68(obj, D_800BD2D0, 0x2000, 0)) {
                 obj->unk_74 = 1;
-                func_8003FCD4(obj, 0x3A, 0x100);
+                ModelActor_SetAnim(obj, 0x3A, 0x100);
             }
             break;
     }

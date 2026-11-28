@@ -51,8 +51,8 @@ typedef struct Object {
     /* 0x098 */ s32 unk_98;
     /* 0x09C */ s32 unk_9C;
     /* 0x0A0 */ s32 unk_A0;        /* set while a dialog animates the object */
-    /* 0x0A4 */ s32 unk_A4;        /* current animation (func_8003FCD4; -1 after func_8003F8D4) */
-    /* 0x0A8 */ u8 pad_A8[0x4];
+    /* 0x0A4 */ s32 unk_A4;        /* current animation (ModelActor_SetAnim; -1 after ModelActor_Create) */
+    /* 0x0A8 */ s32 unk_A8;        /* animation started last (ModelActor_SetAnim; player: previous animation) */
     /* 0x0AC */ void *unk_AC;
     /* 0x0B0 */ s32 unk_B0;
     /* 0x0B4 */ s32 unk_B4;
@@ -74,7 +74,7 @@ typedef struct Object {
     /* 0x0FC */ f32 unk_FC[3];     /* world position (set at creation; sound distance, shadow) */
     /* 0x108 */ f32 vel[3];        /* per 100 ticks; added to unk_FC by Obj_ApplyVelocity */
     /* 0x114 */ f32 accel[3];      /* per 100 ticks; added to vel by Obj_ApplyAccel */
-    /* 0x120 */ u8 pad_120[0x4];
+    /* 0x120 */ f32 unk_120;       /* player: reach of the collision scan (Serena_ScanContacts) */
     /* 0x124 */ f32 unk_124;
     /* 0x128 */ f32 unk_128;
     /* 0x12C */ f32 unk_12C;
@@ -88,13 +88,14 @@ typedef struct Object {
     /* 0x16C */ void (*update)(struct Object *obj);  /* per frame, by priority */
     /* 0x170 */ void (*unk_170)(struct Object *obj); /* per frame, before the updates */
     /* 0x174 */ void (*destroy)(struct Object *obj); /* default Obj_Free frees the slot */
-    /* 0x178 */ u8 pad_178[0x4];
+    /* 0x178 */ struct Unk_80042120 *unk_178; /* skeletal animation state (SkaAnim_Create) */
     /* 0x17C */ void *unk_17C;     /* model slot data (ModelSlot_GetDL) */
     /* 0x180 */ u8 pad_180[0x4];
     /* 0x184 */ Mtx *mtx;
-    /* 0x188 */ u8 pad_188[0x8];
+    /* 0x188 */ Mtx *unk_188;      /* node matrices [2][node count] from malloc (func_8003F3F4) */
+    /* 0x18C */ u8 pad_18C[0x4];
     /* 0x190 */ s32 unk_190;
-    /* 0x194 */ s32 unk_194;
+    /* 0x194 */ s32 unk_194;       /* animation speed, 256 = normal (ModelActor_SetAnim) */
 } Object;
 SIZE_ASSERT(Object, 0x198);
 

@@ -28,13 +28,13 @@ same code with other animations, sizes and sounds. Evidence for "Cyclops":
   `u8[4] {0xFA,0,0,0}` from `.rodata` `D_800030D0`/`DC`/`E8`, then rewritten) are the
   Minotaur's trail-effect arguments left in place without the trail call.
 
-Animations (`func_8003FCD4`/`func_8003FD98`): 0xA5 walk, 0xA6 stand, 0xA7 attack (hit frames
+Animations (`ModelActor_SetAnim`/`func_8003FD98`): 0xA5 walk, 0xA6 stand, 0xA7 attack (hit frames
 5–16), 0xA8 run (moves at 1000), 0xA9 defeated fall (hits 26–51), 0xAA celebrate when the player
 dies, 0xAB hurt, 0xAC knocked back, 0xAD face the player, 0xAE fall, 0xAF/0xB2 wake up, 0xB1
 asleep, 0xB3 get up / stomp (hits 31–70, screen shake), 0xB5/0xB6 after defeat, 0xB7 attack
 (hits 21–31), 0xB8 block / counter (hits 36–44).
 
-Data owned: `.data` `D_800B5B10` (16 zero bytes; `[0]` = result of `func_8003FA90` in the
+Data owned: `.data` `D_800B5B10` (16 zero bytes; `[0]` = result of `ModelActor_AnimOnce` in the
 defeated state, written only); `.rodata` 0x800030D0..0x8000327F (local-array initializers,
 strings, float constants, jump tables `jtbl_80003140` (main state) and `jtbl_800031C8` (still in
 `Cyclops_Collide`'s asm)).
@@ -53,7 +53,7 @@ strings, float constants, jump tables `jtbl_80003140` (main state) and `jtbl_800
 | `Cyclops_Update` | main state (see summary) | `Cyclops_Create` / `Cyclops_Defeated` / `Cyclops_Hurt` / `Cyclops_KnockedDown` / `Cyclops_Collide` (as `unk_170`); tu_304C0 `func_80030468`, `func_80034F4C` | matching | `Cyclops_Update` (tentative) |
 | `Cyclops_KnockedDown` | knocked back: slide 1200 (+500 while player anim 0x14F) along `unk_50` for `unk_68` frames, fall 0xAE, get up 0xB3 (effect `func_80083C58(0x6C)` at its position) | `Cyclops_Collide` | matching | `Cyclops_KnockedBack` (tentative) |
 | `Cyclops_TryBlock` | block check: 0xB8 ignores, blocks while player `unk_C4 < 0xB00` (effect `func_8007D724`, sound 0x86/0x87) | `Cyclops_Collide` | matching | `Cyclops_TryBlock` (tentative) |
-| `Cyclops_Collide` | collide with `other` (9 args; same role as `Minotaur_Collide` plus `knockDown`, `arg8` angle for `func_8003382C`) | tu_304C0 `func_80031AB0`, `func_80034F4C`; `func_80057D04`, `func_80069990`, `func_8006F578`, `func_80070848`, `func_80074730`, `func_80075270` | NON_MATCHING: readable logic, ROM layout not reproduced (0x730 vs 0x860) | `Cyclops_Collide` (tentative) |
+| `Cyclops_Collide` | collide with `other` (9 args; same role as `Minotaur_Collide` plus `knockDown`, `arg8` angle for `func_8003382C`) | tu_304C0 `func_80031AB0`, `func_80034F4C`; `Arrow_Update`, `func_80069990`, `func_8006F578`, `func_80070848`, `Serena_Actions`, `Serena_ScanContacts` | NON_MATCHING: readable logic, ROM layout not reproduced (0x730 vs 0x860) | `Cyclops_Collide` (tentative) |
 | `Cyclops_Footsteps` | footsteps (0xA8, 0xAD; 0xB1 sfx 0x10/0x11 bank 1; 0xA5 has no first step frame, so silent — original bug) | `Cyclops_Update` (sfx 0x3C when on a floor object) | NON_MATCHING: obj/fx `$s0`/`$s1` swap | `Cyclops_Footsteps` (tentative) |
 
 ## Proposed renames

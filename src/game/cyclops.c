@@ -8,7 +8,7 @@
 #include "src/game/tu_1C7E0.h"
 #include "src/game/tu_26510.h"
 #include "src/game/tu_304C0.h"
-#include "src/game/tu_3E260.h"
+#include "src/game/model.h"
 #include "src/game/cyclops.h"
 #include "src/game/tu_66480.h"
 #include "src/game/tu_7A8B0.h"
@@ -28,7 +28,7 @@ Object *Cyclops_Create(s32 x, s32 y, s32 z) {
     s32 start[3] = { 0, 0, 1 };
     s32 end[3] = { 0, 0, 300 };
     u8 color[4] = { 0xFA, 0, 0, 0 };
-    Object *obj = func_8003F8D4(0xD, x, y, z);
+    Object *obj = ModelActor_Create(0xD, x, y, z);
 
     D_800BCA6C[0] = obj;
     D_80145F90[0] = obj;
@@ -68,7 +68,7 @@ Object *Cyclops_Create(s32 x, s32 y, s32 z) {
     color[1] = 180;
     color[2] = 0;
     color[3] = 0x90;
-    func_8003FCD4(obj, 0xB1, 0x100);
+    ModelActor_SetAnim(obj, 0xB1, 0x100);
     obj->unk_6C = Trigger_Add(obj, 1, 0, 0, 0, "DLCYKE_AWAKEN", NULL);
     obj->unk_128 = 175.0f;
     obj->unk_12C = 700.0f;
@@ -82,13 +82,13 @@ Object *Cyclops_Create(s32 x, s32 y, s32 z) {
  * restores its health and returns to Cyclops_Update. */
 void Cyclops_Defeated(Object *obj) {
     if (obj->unk_170 != Cyclops_Defeated) {
-        func_8003FCD4(obj, 0xA9, 0x80);
+        ModelActor_SetAnim(obj, 0xA9, 0x80);
         obj->unk_170 = Cyclops_Defeated;
         Audio_PlaySfxAt(5, 1, 6000.0f, obj->unk_FC, 0);
         Audio_PlaySfxAt(6, 1, 6000.0f, obj->unk_FC, 0);
         Audio_SetMusicFade(-(D_800BD464 / 23));
     }
-    D_800B5B10 = func_8003FA90(obj);
+    D_800B5B10 = ModelActor_AnimOnce(obj);
     if (obj->unk_A4 == 0xA9) {
         if (!(obj->unk_124 < 17.0) && obj->unk_124 < 35.0) {
             Obj_SetForwardSpeed(obj, -0x180);
@@ -113,12 +113,12 @@ void Cyclops_Defeated(Object *obj) {
         switch (obj->unk_A4) {
             case 0xA9:
                 if (D_800BDD44 != 0 && obj->unk_54 >= func_8002F8C0(D_800BD2D0, obj, 0, 1)) {
-                    func_8003FCD4(obj, 0xB6, 0x100);
+                    ModelActor_SetAnim(obj, 0xB6, 0x100);
                     func_8000E3A4(D_800BD2D0);
                 }
                 break;
             case 0xB6:
-                func_8003FCD4(obj, 0xB5, 0x100);
+                ModelActor_SetAnim(obj, 0xB5, 0x100);
                 break;
             case 0xB5:
                 if (D_800BD2D0->unk_B4 > 0) {
@@ -156,16 +156,16 @@ void Cyclops_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
     if (obj->unk_B0 <= 5000 && D_800BD2D0->unk_44 > 30) {
         facing = atan2s(obj->unk_FC[0] - D_800BD2D0->unk_FC[0], obj->unk_FC[2] - D_800BD2D0->unk_FC[2]) & 0xFFFF;
         obj->unk_8 = AngleApproach((facing + 0x8000) & 0xFFFF, obj->unk_8, 10);
-        func_8003FCD4(obj, 0xAD, 0x100);
+        ModelActor_SetAnim(obj, 0xAD, 0x100);
         obj->unk_48 = (hi48 << 16) | facing;
         return;
     }
     if (walkTimer > 0) {
         walkTimer--;
         if (state == 4) {
-            func_8003FCD4(obj, 0xA5, 0xA0);
+            ModelActor_SetAnim(obj, 0xA5, 0xA0);
         } else {
-            func_8003FCD4(obj, obj->unk_A4, 0xA0);
+            ModelActor_SetAnim(obj, obj->unk_A4, 0xA0);
         }
         if (obj->unk_A4 == 0xA5) {
             dx = obj->unk_FC[0] - homeX;
@@ -189,7 +189,7 @@ void Cyclops_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
         }
     } else if (state == 3) {
         if (obj->unk_A4 == 0xA8) {
-            func_8003FCD4(obj, 0xA5, 0xA0);
+            ModelActor_SetAnim(obj, 0xA5, 0xA0);
             facing = (obj->unk_8 + 0x8000) & 0xFFFF;
             turnTimer = RandRange(130, 160);
             walkTimer = RandRange(30, 40);
@@ -199,10 +199,10 @@ void Cyclops_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
         }
     } else {
         if (RandRange(1, 6) >= 3) {
-            func_8003FCD4(obj, 0xA5, 0xA0);
+            ModelActor_SetAnim(obj, 0xA5, 0xA0);
         } else {
             if (state == 4) {
-                func_8003FCD4(obj, 0xA5, 0xA0);
+                ModelActor_SetAnim(obj, 0xA5, 0xA0);
             } else {
                 func_8003FD98(obj, 0xA6, 0x80);
             }
@@ -252,7 +252,7 @@ void Cyclops_Fight(Object *obj, s32 dist) {
         func_8003FD98(obj, 0xA7, 0x180);
         obj->unk_78 = RandRange(26, 50);
     } else if (obj->unk_78 == 0 && D_800BD2D0->unk_C4 < 0x3800) {
-        func_8003FCD4(obj, 0xB7, 0x180);
+        ModelActor_SetAnim(obj, 0xB7, 0x180);
         obj->unk_78 = RandRange(20, 38);
     } else {
         facing = atan2s(obj->unk_FC[0] - D_800BD2D0->unk_FC[0], obj->unk_FC[2] - D_800BD2D0->unk_FC[2]) & 0xFFFF;
@@ -260,7 +260,7 @@ void Cyclops_Fight(Object *obj, s32 dist) {
         if (obj->unk_A4 != 0xAD && (guRandom() & 1)) {
             Audio_PlaySfxAt(0xA, 1, 5000.0f, obj->unk_FC, 0);
         }
-        func_8003FCD4(obj, 0xAD, 0x100);
+        ModelActor_SetAnim(obj, 0xAD, 0x100);
         if (obj->unk_78 != 0) {
             obj->unk_78--;
         }
@@ -305,12 +305,12 @@ void Cyclops_TurnToPlayer(Object *obj) {
             turnTimer = 0;
         } else {
             obj->unk_8 = AngleApproach(facing, heading, 10);
-            func_8003FCD4(obj, 0xAD, 0x100);
+            ModelActor_SetAnim(obj, 0xAD, 0x100);
         }
     } else {
         facing = atan2s(obj->unk_FC[0] - D_800BD2D0->unk_FC[0], obj->unk_FC[2] - D_800BD2D0->unk_FC[2]) & 0xFFFF;
         obj->unk_8 = AngleApproach((facing + 0x8000) & 0xFFFF, obj->unk_8 & 0xFFFF, 8);
-        func_8003FCD4(obj, 0xAD, 0x100);
+        ModelActor_SetAnim(obj, 0xAD, 0x100);
     }
     obj->unk_48 = (hi48 << 16) | facing;
     obj->unk_44 = (hi44 << 16) | turnTimer;
@@ -341,7 +341,7 @@ void Cyclops_Hurt(Object *obj) {
         Cyclops_PlayHitSounds(obj);
         obj->unk_170 = Cyclops_Hurt;
     }
-    done = func_8003FA90(obj);
+    done = ModelActor_AnimOnce(obj);
     obj->unk_68 = 0;
     if (done == 1) {
         obj->unk_170 = Cyclops_Update;
@@ -367,7 +367,7 @@ void Cyclops_Update(Object *obj) {
         obj->unk_A0 = 0;
         return;
     }
-    if (!func_8003F9E4(obj)) {
+    if (!ModelActor_AnimLoop(obj)) {
         switch (obj->unk_A4) {
             case 0xA7:
                 if (obj->unk_DC == 0) {
@@ -399,7 +399,7 @@ void Cyclops_Update(Object *obj) {
             case 0xB7:
             case 0xB8:
                 Audio_PlaySfxAt(0x12, 1, 5000.0f, obj->unk_FC, 0);
-                func_8003FCD4(obj, 0xAA, 0x100);
+                ModelActor_SetAnim(obj, 0xAA, 0x100);
                 return;
         }
     }
@@ -422,10 +422,10 @@ void Cyclops_Update(Object *obj) {
         /* waking up */
         switch (obj->unk_A4) {
             case 0xB1:
-                func_8003FCD4(obj, 0xB2, 0x100);
+                ModelActor_SetAnim(obj, 0xB2, 0x100);
                 break;
             case 0xB2:
-                func_8003FCD4(obj, 0xAF, 0x100);
+                ModelActor_SetAnim(obj, 0xAF, 0x100);
                 break;
             case 0xAF:
                 func_8003FD98(obj, 0xA6, 0x80);
@@ -457,7 +457,7 @@ void Cyclops_Update(Object *obj) {
     } else {
         switch (D_8015075C) {
             case 0:
-                func_8003FCD4(obj, 0xA6, 0x80);
+                ModelActor_SetAnim(obj, 0xA6, 0x80);
                 gFloorY = obj->unk_138;
                 Obj_MoveAndLand(obj, 1);
                 obj->unk_FC[1] = obj->unk_138 = gFloorY;
@@ -495,7 +495,7 @@ void Cyclops_Update(Object *obj) {
                 func_80031AB0(obj, 200, 500, 200, 200, 0);
                 break;
             case 3:
-                func_8003FCD4(obj, 0xB5, 0x100);
+                ModelActor_SetAnim(obj, 0xB5, 0x100);
                 gFloorY = obj->unk_138;
                 Obj_MoveAndLand(obj, 1);
                 obj->unk_FC[1] = obj->unk_138 = gFloorY;
@@ -525,8 +525,8 @@ void Cyclops_KnockedDown(Object *obj) {
             extra = 500;
         }
         obj->unk_68--;
-        func_8003FCD4(obj, 0xAC, 0x100);
-        func_8003F9E4(obj);
+        ModelActor_SetAnim(obj, 0xAC, 0x100);
+        ModelActor_AnimLoop(obj);
         obj->vel[0] = func_8001C724(extra + 1200, obj->unk_50);
         obj->vel[2] = func_8001C6E4(extra + 1200, obj->unk_50);
         Obj_ApplyVelocity(obj);
@@ -534,12 +534,12 @@ void Cyclops_KnockedDown(Object *obj) {
         Obj_MoveAndLand(obj, 0);
         obj->unk_FC[1] = obj->unk_138 = gFloorY;
         if (obj->unk_68 <= 0) {
-            func_8003FCD4(obj, 0xAE, 0x100);
+            ModelActor_SetAnim(obj, 0xAE, 0x100);
             obj->unk_58 = -3;
         }
     } else if (obj->unk_58 == -3) {
         /* falling */
-        done = func_8003FA90(obj);
+        done = ModelActor_AnimOnce(obj);
         if (obj->unk_DC == 0) {
             if (!(obj->unk_124 < 19.0f) && obj->unk_124 < 23.0f) {
                 Audio_PlaySfxAt(0xB, 1, 5000.0f, obj->unk_FC, 0);
@@ -551,13 +551,13 @@ void Cyclops_KnockedDown(Object *obj) {
             }
         }
         if (done == 1) {
-            func_8003FCD4(obj, 0xB3, 0x180);
+            ModelActor_SetAnim(obj, 0xB3, 0x180);
             Audio_PlaySfxAt(0x12, 1, 5000.0f, obj->unk_FC, 0);
             obj->unk_58 = -4;
         }
     } else if (obj->unk_58 == -4) {
         /* getting up */
-        done = func_8003FA90(obj);
+        done = ModelActor_AnimOnce(obj);
         if (obj->unk_DC == 0) {
             if (!(obj->unk_124 < 26.0f) && obj->unk_124 < 30.0f) {
                 Audio_PlaySfxAt(0x37, 0, 4000.0f, obj->unk_FC, 0);
@@ -792,7 +792,7 @@ s32 Cyclops_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 dam
         return result;
     }
     if (Cyclops_TryBlock(obj)) {
-        func_8003FCD4(obj, 0xB8, 0x100);
+        ModelActor_SetAnim(obj, 0xB8, 0x100);
         obj->unk_170 = Cyclops_Update;
         return result;
     }
