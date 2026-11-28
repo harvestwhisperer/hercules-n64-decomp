@@ -927,36 +927,36 @@ us_vram	name	section	tu	basis	referenced_by
 80003D18	D_80003D18	rodata	src/game/actors/thief	ref	src/game/actors/thief
 80003D1C	D_80003D1C	rodata	src/game/actors/thief	ref	src/game/actors/thief
 80003D20	D_80003D20	rodata	src/game/actors/thief	ref	src/game/actors/thief
-80003D30	D_80003D30	rodata	src/game/actors/quadruped	ref	src/game/actors/quadruped
-80003D34	D_80003D34	rodata	src/game/actors/quadruped	ref	src/game/actors/quadruped
-80003D38	D_80003D38	rodata	src/game/actors/quadruped	ref	src/game/actors/quadruped
-80003D3C	D_80003D3C	rodata	src/game/actors/quadruped	ref	src/game/actors/quadruped
-80003D40	D_80003D40	rodata	src/game/actors/quadruped	ref	src/game/actors/quadruped
-80003D44	D_80003D44	rodata	src/game/actors/quadruped	ref	src/game/actors/quadruped
-80003D48	D_80003D48	rodata	src/game/actors/quadruped	ref	src/game/actors/quadruped
-80003D4C	D_80003D4C	rodata	src/game/actors/quadruped	ref	src/game/actors/quadruped
-80003D50	D_80003D50	rodata	src/game/actors/quadruped	ref	src/game/actors/quadruped
-80003D54	D_80003D54	rodata	src/game/actors/quadruped	ref	src/game/actors/quadruped
-80003D58	D_80003D58	rodata	src/game/actors/quadruped	ref	src/game/actors/quadruped
-80003D5C	D_80003D5C	rodata	src/game/actors/quadruped	ref	src/game/actors/quadruped
-80003D60	D_80003D60	rodata	src/game/actors/quadruped	ref	src/game/actors/quadruped
-80003D64	D_80003D64	rodata	src/game/actors/quadruped	ref	src/game/actors/quadruped
-80003D68	D_80003D68	rodata	src/game/actors/quadruped	ref	src/game/actors/quadruped
-80003D6C	D_80003D6C	rodata	src/game/actors/quadruped	ref	src/game/actors/quadruped
-80003D70	D_80003D70	rodata	src/game/actors/quadruped	ref	src/game/actors/quadruped
-80003D74	D_80003D74	rodata	src/game/actors/quadruped	ref	src/game/actors/quadruped
-80003D78	D_80003D78	rodata	src/game/actors/quadruped	ref	src/game/actors/quadruped
-80003D7C	D_80003D7C	rodata	src/game/actors/quadruped	ref	src/game/actors/quadruped
-80003D80	D_80003D80	rodata	src/game/actors/quadruped	ref	src/game/actors/quadruped
-80003D84	D_80003D84	rodata	src/game/actors/quadruped	ref	src/game/actors/quadruped
-80003D88	D_80003D88	rodata	src/game/actors/quadruped	ref	src/game/actors/quadruped
-80003D90	D_80003D90	rodata	src/game/actors/quadruped	ref	src/game/actors/quadruped
-80003D98	D_80003D98	rodata	src/game/actors/quadruped	ref	src/game/actors/quadruped
-80003DA0	D_80003DA0	rodata	src/game/actors/quadruped	ref	src/game/actors/quadruped
-80003DA4	D_80003DA4	rodata	src/game/actors/quadruped	ref	src/game/actors/quadruped
-80003DA8	D_80003DA8	rodata	src/game/actors/quadruped	ref	src/game/actors/quadruped
-80003DAC	D_80003DAC	rodata	src/game/actors/quadruped	ref	src/game/actors/quadruped
-80003DB0	D_80003DB0	rodata	src/game/actors/quadruped	ref	src/game/actors/quadruped
+80003D30	D_80003D30	rodata	src/game/actors/wolf	ref	src/game/actors/wolf
+80003D34	D_80003D34	rodata	src/game/actors/wolf	ref	src/game/actors/wolf
+80003D38	D_80003D38	rodata	src/game/actors/wolf	ref	src/game/actors/wolf
+80003D3C	D_80003D3C	rodata	src/game/actors/wolf	ref	src/game/actors/wolf
+80003D40	D_80003D40	rodata	src/game/actors/wolf	ref	src/game/actors/wolf
+80003D44	D_80003D44	rodata	src/game/actors/wolf	ref	src/game/actors/wolf
+80003D48	D_80003D48	rodata	src/game/actors/wolf	ref	src/game/actors/wolf
+80003D4C	D_80003D4C	rodata	src/game/actors/wolf	ref	src/game/actors/wolf
+80003D50	D_80003D50	rodata	src/game/actors/wolf	ref	src/game/actors/wolf
+80003D54	D_80003D54	rodata	src/game/actors/wolf	ref	src/game/actors/wolf
+80003D58	D_80003D58	rodata	src/game/actors/wolf	ref	src/game/actors/wolf
+80003D5C	D_80003D5C	rodata	src/game/actors/wolf	ref	src/game/actors/wolf
+80003D60	D_80003D60	rodata	src/game/actors/wolf	ref	src/game/actors/wolf
+80003D64	D_80003D64	rodata	src/game/actors/wolf	ref	src/game/actors/wolf
+80003D68	D_80003D68	rodata	src/game/actors/wolf	ref	src/game/actors/wolf
+80003D6C	D_80003D6C	rodata	src/game/actors/wolf	ref	src/game/actors/wolf
+80003D70	D_80003D70	rodata	src/game/actors/wolf	ref	src/game/actors/wolf
+80003D74	D_80003D74	rodata	src/game/actors/wolf	ref	src/game/actors/wolf
+80003D78	D_80003D78	rodata	src/game/actors/wolf	ref	src/game/actors/wolf
+80003D7C	D_80003D7C	rodata	src/game/actors/wolf	ref	src/game/actors/wolf
+80003D80	D_80003D80	rodata	src/game/actors/wolf	ref	src/game/actors/wolf
+80003D84	D_80003D84	rodata	src/game/actors/wolf	ref	src/game/actors/wolf
+80003D88	D_80003D88	rodata	src/game/actors/wolf	ref	src/game/actors/wolf
+80003D90	D_80003D90	rodata	src/game/actors/wolf	ref	src/game/actors/wolf
+80003D98	D_80003D98	rodata	src/game/actors/wolf	ref	src/game/actors/wolf
+80003DA0	D_80003DA0	rodata	src/game/actors/wolf	ref	src/game/actors/wolf
+80003DA4	D_80003DA4	rodata	src/game/actors/wolf	ref	src/game/actors/wolf
+80003DA8	D_80003DA8	rodata	src/game/actors/wolf	ref	src/game/actors/wolf
+80003DAC	D_80003DAC	rodata	src/game/actors/wolf	ref	src/game/actors/wolf
+80003DB0	D_80003DB0	rodata	src/game/actors/wolf	ref	src/game/actors/wolf
 80003DC0	D_80003DC0	rodata	src/game/actors/satyr	ref	src/game/actors/satyr
 80003DC4	D_80003DC4	rodata	src/game/actors/satyr	ref	src/game/actors/satyr
 80003DC8	D_80003DC8	rodata	src/game/actors/satyr	ref	src/game/actors/satyr
@@ -990,6 +990,8 @@ us_vram	name	section	tu	basis	referenced_by
 80003EE0	D_80003EE0	rodata	src/game/actors/satyr	ref	src/game/actors/satyr
 80003EE4	D_80003EE4	rodata	src/game/actors/satyr	ref	src/game/actors/satyr
 80003EE8	D_80003EE8	rodata	src/game/actors/satyr	ref	src/game/actors/satyr
+80003EF0	D_80003EF0	rodata	src/game/actors/npc	edge	
+80003F00	D_80003F00	rodata	src/game/actors/npc	inside	
 80003F10	jtbl_80003F10	rodata	src/game/actors/npc	ref	src/game/actors/npc
 80003F68	D_80003F68	rodata	src/game/actors/npc	ref	src/game/actors/npc
 80003F7C	D_80003F7C	rodata	src/game/actors/npc	ref	src/game/actors/npc
@@ -2032,7 +2034,7 @@ us_vram	name	section	tu	basis	referenced_by
 800A951C	D_800A951C	data	src/game/core/main	inside	
 800A9520	sGfxTaskSent	data	src/game/core/main	ref	src/game/core/main
 800A9524	D_800A9524	data	src/game/core/main	inside	
-800A9528	gDeltaTicks	data	src/game/core/main	ref	src/game/actors/quadruped src/game/core/audio src/game/core/main src/game/gfx/draw2d src/game/gfx/effects src/game/player/hercules src/game/player/iolaus src/game/player/serena src/game/world/actor src/game/world/game src/game/world/level src/game/world/motion
+800A9528	gDeltaTicks	data	src/game/core/main	ref	src/game/actors/wolf src/game/core/audio src/game/core/main src/game/gfx/draw2d src/game/gfx/effects src/game/player/hercules src/game/player/iolaus src/game/player/serena src/game/world/actor src/game/world/game src/game/world/level src/game/world/motion
 800A952C	gTimeTicks	data	src/game/core/main	ref	src/game/core/main src/game/gfx/objdraw src/game/ui/pause src/game/ui/save src/game/world/level
 800A9530	D_800A9530	data	src/game/core/main	inside	
 800A9540	gDisplayListIndex	data	src/game/core/main	ref	src/game/core/main src/game/gfx/model src/game/gfx/objdraw src/game/gfx/ska src/game/math/matrix
@@ -2041,7 +2043,7 @@ us_vram	name	section	tu	basis	referenced_by
 800A954C	sAreaChangeStep	data	src/game/core/main	ref	src/game/core/main
 800A9550	sFrameMsCapped	data	src/game/core/main	ref	src/game/core/main
 800A9554	gDeltaFrames	data	src/game/core/main	ref	src/game/core/main src/game/gfx/camera src/game/gfx/fade src/game/player/serena src/game/ui/dialog
-800A9558	gDeltaTime	data	src/game/core/main	ref	src/game/actors/quadruped src/game/core/main src/game/gfx/model src/game/player/hercules src/game/player/iolaus src/game/player/serena src/game/world/actor src/game/world/game src/game/world/motion
+800A9558	gDeltaTime	data	src/game/core/main	ref	src/game/actors/wolf src/game/core/main src/game/gfx/model src/game/player/hercules src/game/player/iolaus src/game/player/serena src/game/world/actor src/game/world/game src/game/world/motion
 800A955C	sClearRed	data	src/game/core/main	ref	src/game/core/main
 800A9560	sClearBlue	data	src/game/core/main	ref	src/game/core/main
 800A9564	sClearGreen	data	src/game/core/main	ref	src/game/core/main
@@ -2052,7 +2054,7 @@ us_vram	name	section	tu	basis	referenced_by
 800A95D8	D_800A95D8	data	src/game/core/main	edge	
 800AC6F0	D_800AC6F0	data	src/game/core/resource	edge	
 800AC6F8	gSkaSlots	data	src/game/core/resource	ref	src/game/core/resource
-800ADEB8	D_800ADEB8	data	src/game/core/resource	ref	src/game/core/resource
+800ADEB8	gTexList	data	src/game/core/resource	ref	src/game/core/resource
 800ADEBC	D_800ADEBC	data	src/game/core/resource	ref	src/game/core/resource
 800ADEC0	gAllocTag	data	src/game/core/resource	ref	src/game/core/heap src/game/core/resource
 800ADEC4	D_800ADEC4	data	src/game/core/resource	edge	
@@ -2173,7 +2175,7 @@ us_vram	name	section	tu	basis	referenced_by
 800B59E0	gStoryDialogs	data	src/game/world/level	ref	src/game/world/level
 800B5A00	gStoryPictureIds	data	src/game/world/level	ref	src/game/world/level
 800B5AA4	D_800B5AA4	data	src/game/world/level	edge	
-800B5AB0	D_800B5AB0	data	src/game/gfx/model	ref	src/game/gfx/model
+800B5AB0	gModelRgba16Repeat	data	src/game/gfx/model	ref	src/game/gfx/model
 800B5AB4	D_800B5AB4	data	src/game/gfx/model	edge	
 800B5AC0	sSkaDefaultScaleRange	data	src/game/gfx/ska	ref	src/game/gfx/ska
 800B5AC8	sIdentity3	data	src/game/gfx/ska	ref	src/game/gfx/ska
@@ -2399,7 +2401,7 @@ us_vram	name	section	tu	basis	referenced_by
 800BCC78	D_800BCC78	bss	src/game/world/game	conflict	src/game/core/main src/game/ui/dialog src/game/world/level src/game/world/setup
 800BCC7C	D_800BCC7C	bss	src/game/world/game	conflict	src/game/player/serena
 800BCC80	gActorSheathMtx	bss	src/game/world/game	conflict	src/game/gfx/model
-800BCC84	gFloorY	bss	src/game/world/game	ref	src/game/actors/ares src/game/actors/cyclops src/game/actors/harpy src/game/actors/minotaur src/game/actors/mnem src/game/actors/npc src/game/actors/quadruped src/game/actors/satyr src/game/actors/thief src/game/actors/witch src/game/player/hercules src/game/player/iolaus src/game/player/serena src/game/world/actor src/game/world/collision src/game/world/game src/game/world/pushblock
+800BCC84	gFloorY	bss	src/game/world/game	ref	src/game/actors/ares src/game/actors/cyclops src/game/actors/harpy src/game/actors/minotaur src/game/actors/mnem src/game/actors/npc src/game/actors/satyr src/game/actors/thief src/game/actors/witch src/game/actors/wolf src/game/player/hercules src/game/player/iolaus src/game/player/serena src/game/world/actor src/game/world/collision src/game/world/game src/game/world/pushblock
 800BCC88	D_800BCC88	bss	src/game/world/game	conflict	src/game/world/setup
 800BCC8C	gSwitchObjectCount	bss	src/game/world/game	ref	src/game/world/game src/game/world/level src/game/world/mojo
 800BCC90	gTargetMarker	bss	src/game/world/game	ref	src/game/player/hercules src/game/player/serena src/game/world/game
@@ -2413,22 +2415,22 @@ us_vram	name	section	tu	basis	referenced_by
 800BCCB8	gPlayerType	bss	src/game/world/game	ref	src/game/core/main src/game/ui/dialog src/game/world/game src/game/world/level
 800BCCBC	D_800BCCBC	bss	src/game/world/game	inside	
 800BCCC0	gReflectAt	bss	src/game/world/game	conflict	src/game/core/main src/game/world/level
-800BCCCC	gFootstepSfx	bss	src/game/world/game	conflict	src/game/actors/ares src/game/actors/cyclops src/game/actors/harpy src/game/actors/minotaur src/game/actors/npc src/game/actors/quadruped src/game/actors/satyr src/game/actors/thief src/game/player/hercules src/game/player/iolaus src/game/player/serena src/game/world/level
-800BCCD0	gDialogActive	bss	src/game/world/game	ref	src/game/actors/ares src/game/actors/harpy src/game/actors/minotaur src/game/actors/npc src/game/actors/quadruped src/game/actors/satyr src/game/actors/thief src/game/actors/witch src/game/core/main src/game/gfx/camera src/game/player/iolaus src/game/ui/dialog src/game/ui/pause src/game/world/game src/game/world/level src/game/world/object src/game/world/setup
+800BCCCC	gFootstepSfx	bss	src/game/world/game	conflict	src/game/actors/ares src/game/actors/cyclops src/game/actors/harpy src/game/actors/minotaur src/game/actors/npc src/game/actors/satyr src/game/actors/thief src/game/actors/wolf src/game/player/hercules src/game/player/iolaus src/game/player/serena src/game/world/level
+800BCCD0	gDialogActive	bss	src/game/world/game	ref	src/game/actors/ares src/game/actors/harpy src/game/actors/minotaur src/game/actors/npc src/game/actors/satyr src/game/actors/thief src/game/actors/witch src/game/actors/wolf src/game/core/main src/game/gfx/camera src/game/player/iolaus src/game/ui/dialog src/game/ui/pause src/game/world/game src/game/world/level src/game/world/object src/game/world/setup
 800BCCD2	D_800BCCD2	bss	src/game/world/game	inside	
 800BCCD8	gReflectUp	bss	src/game/world/game	conflict	src/game/core/main src/game/world/level
 800BCCE4	gCamera	bss	src/game/world/game	ref	src/game/actors/braxis src/game/actors/mnem src/game/actors/satyr src/game/core/main src/game/gfx/camera src/game/gfx/draw2d src/game/gfx/effects src/game/gfx/model src/game/gfx/objdraw src/game/player/hercules src/game/player/iolaus src/game/player/serena src/game/ui/dialog src/game/world/actor src/game/world/game src/game/world/level src/game/world/motion
 800BCCE8	gDinarEffect	bss	src/game/world/game	ref	src/game/actors/thief src/game/world/actor src/game/world/game
-800BCCEC	gWallObject	bss	src/game/world/game	conflict	src/game/actors/ares src/game/actors/cyclops src/game/actors/minotaur src/game/actors/quadruped src/game/actors/satyr src/game/actors/thief src/game/player/hercules src/game/player/iolaus src/game/player/serena src/game/world/actor src/game/world/collision src/game/world/pushblock
+800BCCEC	gWallObject	bss	src/game/world/game	conflict	src/game/actors/ares src/game/actors/cyclops src/game/actors/minotaur src/game/actors/satyr src/game/actors/thief src/game/actors/wolf src/game/player/hercules src/game/player/iolaus src/game/player/serena src/game/world/actor src/game/world/collision src/game/world/pushblock
 800BCCF0	D_800BCCF0	bss	src/game/world/game	conflict	src/game/core/main src/game/player/serena src/game/world/motion src/game/world/setup
 800BCCF4	gCameraFov	bss	src/game/world/game	ref	src/game/actors/braxis src/game/actors/mnem src/game/actors/satyr src/game/core/main src/game/gfx/camera src/game/ui/dialog src/game/ui/pause src/game/world/game
 800BCCF8	D_800BCCF8	bss	src/game/world/game	inside	
 800BCD04	gHercWeaponMtxLocal	bss	src/game/world/game	conflict	src/game/gfx/effects src/game/gfx/model
 800BCD08	gChestDialogNames	bss	src/game/world/game	ref	src/game/world/game src/game/world/mojo
 800BCE88	gIconTable	bss	src/game/world/game	ref	src/game/gfx/effects src/game/gfx/ska src/game/player/hercules src/game/player/serena src/game/ui/dialog src/game/ui/pause src/game/world/game
-800BD2D0	gPlayer	bss	src/game/world/game	ref	src/game/actors/ares src/game/actors/braxis src/game/actors/cyclops src/game/actors/harpy src/game/actors/minotaur src/game/actors/mnem src/game/actors/npc src/game/actors/quadruped src/game/actors/satyr src/game/actors/thief src/game/actors/witch src/game/core/main src/game/gfx/camera src/game/gfx/effects src/game/gfx/model src/game/gfx/objdraw src/game/player/hercules src/game/player/iolaus src/game/player/serena src/game/ui/dialog src/game/ui/pause src/game/ui/save src/game/world/actor src/game/world/collision src/game/world/game src/game/world/level src/game/world/mojo src/game/world/object src/game/world/pushblock src/game/world/trigger
+800BD2D0	gPlayer	bss	src/game/world/game	ref	src/game/actors/ares src/game/actors/braxis src/game/actors/cyclops src/game/actors/harpy src/game/actors/minotaur src/game/actors/mnem src/game/actors/npc src/game/actors/satyr src/game/actors/thief src/game/actors/witch src/game/actors/wolf src/game/core/main src/game/gfx/camera src/game/gfx/effects src/game/gfx/model src/game/gfx/objdraw src/game/player/hercules src/game/player/iolaus src/game/player/serena src/game/ui/dialog src/game/ui/pause src/game/ui/save src/game/world/actor src/game/world/collision src/game/world/game src/game/world/level src/game/world/mojo src/game/world/object src/game/world/pushblock src/game/world/trigger
 800BD2D4	gSectorWeather	bss	src/game/world/game	conflict	src/game/gfx/effects src/game/player/hercules src/game/player/iolaus src/game/player/serena src/game/world/setup
-800BD2D8	D_800BD2D8	bss	src/game/world/game	ref	src/game/actors/ares src/game/world/game src/game/world/mojo
+800BD2D8	gWarriorAnimSet1Loaded	bss	src/game/world/game	ref	src/game/actors/ares src/game/world/game src/game/world/mojo
 800BD2DC	gFogNear	bss	src/game/world/game	conflict	src/game/world/level src/game/world/setup
 800BD2E0	D_800BD2E0	bss	src/game/world/game	conflict	src/game/core/main src/game/gfx/camera src/game/ui/save
 800BD2E4	gShadowCount	bss	src/game/world/game	ref	src/game/gfx/model src/game/gfx/objdraw src/game/world/game src/game/world/mojo src/game/world/object
@@ -2478,7 +2480,7 @@ us_vram	name	section	tu	basis	referenced_by
 800BD9DC	gPlayerInvulnBlink	bss	src/game/world/game	ref	src/game/gfx/model src/game/player/hercules src/game/player/iolaus src/game/player/serena src/game/world/game
 800BD9E0	D_800BD9E0	bss	src/game/world/game	inside	
 800BD9E8	gDialogNameBuf	bss	src/game/world/game	conflict	src/game/player/hercules src/game/player/iolaus src/game/player/serena
-800BDA00	gFloorObject	bss	src/game/world/game	ref	src/game/actors/ares src/game/actors/cyclops src/game/actors/harpy src/game/actors/minotaur src/game/actors/npc src/game/actors/quadruped src/game/actors/satyr src/game/actors/thief src/game/player/hercules src/game/player/iolaus src/game/player/serena src/game/world/actor src/game/world/collision src/game/world/game src/game/world/pushblock
+800BDA00	gFloorObject	bss	src/game/world/game	ref	src/game/actors/ares src/game/actors/cyclops src/game/actors/harpy src/game/actors/minotaur src/game/actors/npc src/game/actors/satyr src/game/actors/thief src/game/actors/wolf src/game/player/hercules src/game/player/iolaus src/game/player/serena src/game/world/actor src/game/world/collision src/game/world/game src/game/world/pushblock
 800BDA04	D_800BDA04	bss	src/game/world/game	conflict	src/game/player/serena
 800BDA08	gSpellTargetCount	bss	src/game/world/game	conflict	src/game/gfx/effects src/game/player/hercules src/game/world/level
 800BDA0C	D_800BDA0C	bss	src/game/world/game	conflict	src/game/gfx/camera src/game/world/setup
@@ -2520,7 +2522,7 @@ us_vram	name	section	tu	basis	referenced_by
 800BDCE8	gMinotaurAxeMtx	bss	src/game/world/game	conflict	src/game/actors/minotaur src/game/gfx/model
 800BDCEC	D_800BDCEC	bss	src/game/world/game	inside	
 800BDCF0	gSwitchObjects	bss	src/game/world/game	conflict	src/game/world/level src/game/world/mojo
-800BDD18	D_800BDD18	bss	src/game/world/game	ref	src/game/actors/ares src/game/world/game
+800BDD18	gWarriorAnimSet2Loaded	bss	src/game/world/game	ref	src/game/actors/ares src/game/world/game
 800BDD1C	gMessageTimer	bss	src/game/world/game	ref	src/game/actors/thief src/game/world/actor src/game/world/game
 800BDD20	gSectorCameraTarget	bss	src/game/world/game	ref	src/game/player/hercules src/game/player/iolaus src/game/player/serena src/game/ui/dialog src/game/world/game
 800BDD24	D_800BDD24	bss	src/game/world/game	inside	
@@ -2532,7 +2534,7 @@ us_vram	name	section	tu	basis	referenced_by
 800BDD50	D_800BDD50	bss	src/game/world/game	ref	src/game/gfx/camera src/game/world/game
 800BDD54	gMnemPalmMtx	bss	src/game/world/game	conflict	src/game/actors/mnem src/game/gfx/model
 800BDD58	D_800BDD58	bss	src/game/world/game	conflict	src/game/actors/satyr src/game/world/mojo src/game/world/setup
-800BDD5C	gSfxVolume	bss	src/game/world/game	conflict	src/game/actors/ares src/game/actors/harpy src/game/actors/quadruped src/game/actors/satyr src/game/actors/thief src/game/actors/witch src/game/core/audio src/game/ui/save src/game/world/actor src/game/world/level
+800BDD5C	gSfxVolume	bss	src/game/world/game	conflict	src/game/actors/ares src/game/actors/harpy src/game/actors/satyr src/game/actors/thief src/game/actors/witch src/game/actors/wolf src/game/core/audio src/game/ui/save src/game/world/actor src/game/world/level
 800BDD60	gSpawnGroupKills	bss	src/game/world/game	ref	src/game/world/game
 800BDD80	D_800BDD80	bss	src/game/world/game	inside	
 800BDDB0	D_800BDDB0	bss	src/game/world/game	ref	src/game/core/main src/game/world/game src/game/world/setup
@@ -2578,7 +2580,7 @@ us_vram	name	section	tu	basis	referenced_by
 800C8178	gFarPlane	bss	src/game/world/game	conflict	src/game/core/main src/game/world/level src/game/world/setup
 800C817C	gLiftGauge	bss	src/game/world/game	ref	src/game/player/hercules src/game/player/iolaus src/game/player/serena src/game/world/game
 800C8180	gAmbientDrift	bss	src/game/world/game	conflict	src/game/gfx/effects
-800C818C	gPlayerInvulnTimer	bss	src/game/world/game	ref	src/game/actors/ares src/game/actors/cyclops src/game/actors/harpy src/game/actors/minotaur src/game/actors/quadruped src/game/actors/satyr src/game/actors/thief src/game/actors/witch src/game/gfx/effects src/game/gfx/model src/game/player/hercules src/game/player/iolaus src/game/player/serena src/game/world/actor src/game/world/game
+800C818C	gPlayerInvulnTimer	bss	src/game/world/game	ref	src/game/actors/ares src/game/actors/cyclops src/game/actors/harpy src/game/actors/minotaur src/game/actors/satyr src/game/actors/thief src/game/actors/witch src/game/actors/wolf src/game/gfx/effects src/game/gfx/model src/game/player/hercules src/game/player/iolaus src/game/player/serena src/game/world/actor src/game/world/game
 800C8190	gSaveSlot	bss	src/game/world/game	conflict	src/game/core/cont src/game/core/main src/game/gfx/objdraw src/game/world/level src/game/world/setup
 800C8194	D_800C8194	bss	src/game/world/game	conflict	src/game/core/main src/game/gfx/camera src/game/ui/save
 800C8198	D_800C8198	bss	src/game/world/game	conflict	src/game/gfx/model

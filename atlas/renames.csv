@@ -2024,3 +2024,14 @@ date,old,new,reason
 2026-11-27,D_800BDD18,gWarriorAnimSet2Loaded,set by Warrior_LoadAnimSet2 once its ska slots are loaded; cleared with the level
 2026-11-27,D_800ADEB8,gTexList,"[resource ID, flags] pairs read by TexList_GetData / TexList_GetRenderClass"
 2026-11-27,D_800B5AB0,gModelRgba16Repeat,set by Model_SetRgba16Repeat; RGBA16 loads in Model_ConvertMode2 take value + 1 stacked images
+2026-11-28,src/game/actors/quadruped,src/game/actors/wolf,"tentative: canine models (pointed ears, snout, fangs, bushy tail, paw pads; brown in rdthrace, grey in smpass, skeleton in astrmaze); no string names it"
+2026-11-28,Quadruped_Create,Wolf_Create,"wolf: canine models (rdthrace, smpass) and a wolf skeleton (astrmaze)"
+2026-11-28,Quadruped_Defeated,Wolf_Defeated,"wolf: canine models (rdthrace, smpass) and a wolf skeleton (astrmaze)"
+2026-11-28,Quadruped_Wander,Wolf_Wander,"wolf: canine models (rdthrace, smpass) and a wolf skeleton (astrmaze)"
+2026-11-28,Quadruped_Fight,Wolf_Fight,"wolf: canine models (rdthrace, smpass) and a wolf skeleton (astrmaze)"
+2026-11-28,Quadruped_PlayHitSounds,Wolf_PlayHitSounds,"wolf: canine models (rdthrace, smpass) and a wolf skeleton (astrmaze)"
+2026-11-28,Quadruped_Hurt,Wolf_Hurt,"wolf: canine models (rdthrace, smpass) and a wolf skeleton (astrmaze)"
+2026-11-28,Quadruped_TurnToPlayer,Wolf_TurnToPlayer,"wolf: canine models (rdthrace, smpass) and a wolf skeleton (astrmaze)"
+2026-11-28,Quadruped_Update,Wolf_Update,"wolf: canine models (rdthrace, smpass) and a wolf skeleton (astrmaze)"
+2026-11-28,Quadruped_Contact,Wolf_Contact,"wolf: canine models (rdthrace, smpass) and a wolf skeleton (astrmaze)"
+2026-11-28,Quadruped_Footsteps,Wolf_Footsteps,"wolf: canine models (rdthrace, smpass) and a wolf skeleton (astrmaze)"

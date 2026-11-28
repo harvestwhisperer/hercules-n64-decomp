@@ -26,7 +26,7 @@
 #include "src/game/world/motion.h"
 #include "src/game/world/setup.h"
 #include "src/game/world/actor.h"
-#include "src/game/actors/quadruped.h"
+#include "src/game/actors/wolf.h"
 #include "src/game/actors/satyr.h"
 #include "src/game/world/trigger.h"
 #include "src/game/player/hercules.h"
@@ -2098,7 +2098,7 @@ s32 Hercules_ScanContacts(Object *obj) {
                 hit = Thief_Contact(o, obj, range, reach, damage, force, push, knockDown, flag);
                 break;
             case 0xF:
-                hit = Quadruped_Contact(o, obj, range, reach, damage, force, push, flag);
+                hit = Wolf_Contact(o, obj, range, reach, damage, force, push, flag);
                 break;
             case 0x1E:
                 hit = Dummy_Hit(o, obj, range, reach, damage, force, push, flag);
@@ -2502,8 +2502,8 @@ void Hercules_Spells(Object *obj) {
                             o->spellHit = 1;
                             o->vars.actor.flashStep = D_800B6AF0;
                             if (D_800B6AEC == 0) {
-                                o->vars.quadruped.extraKnockbacks = sMagicDuration;
-                                Quadruped_Contact(o, NULL, NULL, 0, sMagicDamage, 35, 0, 1);
+                                o->vars.wolf.extraKnockbacks = sMagicDuration;
+                                Wolf_Contact(o, NULL, NULL, 0, sMagicDamage, 35, 0, 1);
                             } else {
                                 Actor_SpellHit(o, sMagicDamage);
                             }
@@ -2611,8 +2611,8 @@ void Hercules_Spells(Object *obj) {
                 case 0xF:
                     o->vars.actor.flashStep = D_800B6AF0;
                     if (D_800B6AEC == 0) {
-                        o->vars.quadruped.extraKnockbacks = sMagicDuration;
-                        Quadruped_Contact(o, NULL, NULL, 0, sMagicDamage, 35, 0, 1);
+                        o->vars.wolf.extraKnockbacks = sMagicDuration;
+                        Wolf_Contact(o, NULL, NULL, 0, sMagicDamage, 35, 0, 1);
                     } else {
                         Actor_SpellHit(o, sMagicDamage);
                     }

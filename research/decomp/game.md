@@ -310,10 +310,10 @@ Names for the remaining placeholders (all tentative). Callers from the C and the
   shows the target pitch and the green bar the current one. The rest of that HUD block is the aim reticle.
 - `Obj_RestorePosKeepY`: `Obj_RestorePos` without y: restores x, z and the
   rotation from `prevPos` / `savedRot*`. Called after a move into a sector of kind 4
-  (`Obj_InSectorKind(obj, 4)`) in thief, minotaur, quadruped, actor and ares.
+  (`Obj_InSectorKind(obj, 4)`) in thief, minotaur, wolf, actor and ares.
 - `Obj_RestorePosKeepRot`: `Obj_RestorePos` without the rotation. Callers:
   `MovingTrap_Update` (player pushed by the trap), `Actor_FloorHazard` (floor kind -998), witch
-  (height limits), ares, `Serena_Update`, `Quadruped_Fight`.
+  (height limits), ares, `Serena_Update`, `Wolf_Fight`.
 - `AreaExit_Draw`: empty `draw` callback. `AreaExit_Update` sets it, with
   priority 7, while the player is within 700, but overwrites it with `Obj_NoOp` unless the player
   is within 350, which is the frame the area is entered. So it only marks a triggered exit.

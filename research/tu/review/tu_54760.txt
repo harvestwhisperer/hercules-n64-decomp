@@ -1,12 +1,12 @@
-# src/game/actors/quadruped  us 54760-56610  10 functions
+# src/game/actors/wolf  us 54760-56610  10 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
-START | Quadruped_Create | 80053B60 | 0x18C | - | - | mojo:1 | Quadruped_Update | tu_17620 tu_3E260 | 3 | -
-no | Quadruped_Defeated | 80053CEC | 0x228 | - | Quadruped_Update Quadruped_Contact | - | - | audio collision tu_1C7E0 tu_304C0 tu_3E260 | 4 | -
-no | Quadruped_Wander | 80053F14 | 0x5CC | - | Quadruped_TurnToPlayer Quadruped_Update | - | - | random sqrtf tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 0 | -
-open ro ALIGN us | Quadruped_Fight | 800544E0 | 0x2DC | - | Quadruped_Update | - | - | audio random tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 1 | -
-no | Quadruped_PlayHitSounds | 800547BC | 0xD4 | - | Quadruped_Hurt Quadruped_Contact | - | - | audio random | 1 | -
-open ro ALIGN us | Quadruped_Hurt | 80054890 | 0x2FC | - | Quadruped_Contact | - | Quadruped_PlayHitSounds Quadruped_Update | audio collision random tu_0A450 tu_1C7E0 tu_304C0 tu_3E260 tu_7A8B0 | 7 | -
-no | Quadruped_TurnToPlayer | 80054B8C | 0x1E4 | - | Quadruped_Update | - | Quadruped_Wander | random tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 0 | -
-open ro ok | Quadruped_Update | 80054D70 | 0x598 | - | Quadruped_Create Quadruped_Hurt | tu_304C0:1 | Quadruped_Defeated Quadruped_Wander Quadruped_Fight Quadruped_TurnToPlayer Quadruped_Footsteps | audio collision random tu_0A450 tu_1C7E0 tu_304C0 tu_3E260 | 7 | -
-no | Quadruped_Contact | 80055308 | 0x540 | - | - | tu_304C0:2 tu_56610:1 tu_66C50:1 tu_6BA50:2 tu_72FD0:2 | Quadruped_Defeated Quadruped_PlayHitSounds Quadruped_Hurt | audio random tu_304C0 tu_3E260 tu_7A8B0 vecmath | 3 | -
-no | Quadruped_Footsteps | 80055848 | 0x1C8 | - | Quadruped_Update | - | - | audio | 4 | -
+START | Wolf_Create | 80053B60 | 0x18C | - | - | mojo:1 | Wolf_Update | tu_17620 tu_3E260 | 3 | -
+no | Wolf_Defeated | 80053CEC | 0x228 | - | Wolf_Update Wolf_Contact | - | - | audio collision tu_1C7E0 tu_304C0 tu_3E260 | 4 | -
+no | Wolf_Wander | 80053F14 | 0x5CC | - | Wolf_TurnToPlayer Wolf_Update | - | - | random sqrtf tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 0 | -
+open ro ALIGN us | Wolf_Fight | 800544E0 | 0x2DC | - | Wolf_Update | - | - | audio random tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 1 | -
+no | Wolf_PlayHitSounds | 800547BC | 0xD4 | - | Wolf_Hurt Wolf_Contact | - | - | audio random | 1 | -
+open ro ALIGN us | Wolf_Hurt | 80054890 | 0x2FC | - | Wolf_Contact | - | Wolf_PlayHitSounds Wolf_Update | audio collision random tu_0A450 tu_1C7E0 tu_304C0 tu_3E260 tu_7A8B0 | 7 | -
+no | Wolf_TurnToPlayer | 80054B8C | 0x1E4 | - | Wolf_Update | - | Wolf_Wander | random tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 0 | -
+open ro ok | Wolf_Update | 80054D70 | 0x598 | - | Wolf_Create Wolf_Hurt | tu_304C0:1 | Wolf_Defeated Wolf_Wander Wolf_Fight Wolf_TurnToPlayer Wolf_Footsteps | audio collision random tu_0A450 tu_1C7E0 tu_304C0 tu_3E260 | 7 | -
+no | Wolf_Contact | 80055308 | 0x540 | - | - | tu_304C0:2 tu_56610:1 tu_66C50:1 tu_6BA50:2 tu_72FD0:2 | Wolf_Defeated Wolf_PlayHitSounds Wolf_Hurt | audio random tu_304C0 tu_3E260 tu_7A8B0 vecmath | 3 | -
+no | Wolf_Footsteps | 80055848 | 0x1C8 | - | Wolf_Update | - | - | audio | 4 | -

@@ -20,7 +20,7 @@
 #include "src/game/world/setup.h"
 #include "src/game/world/actor.h"
 #include "src/game/gfx/model.h"
-#include "src/game/actors/quadruped.h"
+#include "src/game/actors/wolf.h"
 #include "src/game/actors/satyr.h"
 #include "src/game/world/trigger.h"
 #include "src/game/gfx/effects.h"
@@ -1155,7 +1155,7 @@ INCLUDE_ASM("src/game/world/mojo", Mojo_LoadLevel);
 /* Loads the models and animations of an actor type once per level (chunk 0x31). Each type has
  * a model slot and a range of animation slots; some animation sets are shared between types.
  * Types without a comment are created by Warrior_Create (2, 7, 0xF, 0x13, 0x1C-0x1E, 0x20-0x22,
- * 0x27, 0x2A-0x2D, 0x32-0x34) or Quadruped_Create (3, 0x11, 0x2E); see actor_spawn. */
+ * 0x27, 0x2A-0x2D, 0x32-0x34) or Wolf_Create (3, 0x11, 0x2E); see actor_spawn. */
 void actor_type_load(s32 type) {
     s32 needsExtra = FALSE;
 
@@ -1666,13 +1666,13 @@ Object *actor_spawn(s32 type, s32 x, s32 y, s32 z) {
             obj = Witch_Create(x, y, z);
             break;
         case 0x03:
-            obj = Quadruped_Create(x, y, z, 0x23);
+            obj = Wolf_Create(x, y, z, 0x23);
             break;
         case 0x11:
-            obj = Quadruped_Create(x, y, z, 0x24);
+            obj = Wolf_Create(x, y, z, 0x24);
             break;
         case 0x2E:
-            obj = Quadruped_Create(x, y, z, 0x25);
+            obj = Wolf_Create(x, y, z, 0x25);
             break;
         case 0x0D:
             obj = Satyr_Create(x, y, z);

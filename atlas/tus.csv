@@ -41,7 +41,7 @@ src/game/actors/minotaur,game,47E30-4A0E0,47E30-4A0E0,47E40-4A0F0,480B0-4A360,ca
 src/game/actors/cyclops,game,4A0E0-4C350,4A0E0-4C350,4A0F0-4C360,4A360-4C5D0,candidate,"pad; Cyclops boss actor (DLCYKE_* dialog, @CYCLOPS model)"
 src/game/actors/ares,game,4C350-525B0,4C350-525B0,4C360-525C0,4C5D0-52830,candidate,"tentative: shared armed humanoid enemy (type 0x18) and Ares (DLSTR06_ARES_DEFEATED, gBoss); .rodata D_80003280 and .data D_800B5B20 16-aligned"
 src/game/actors/thief,game,525B0-54760,525B0-54760,525C0-54770,52830-549E0,candidate,"pad; thief enemy (""5 Dinars stolen!"")"
-src/game/actors/quadruped,game,54760-56610,54760-56610,54770-56620,549E0-56890,candidate,pad; four-legged leaping enemy (models 2184/2056/1986)
+src/game/actors/wolf,game,54760-56610,54760-56610,54770-56620,549E0-56890,candidate,pad; four-legged leaping enemy (models 2184/2056/1986)
 src/game/actors/satyr,game,56610-593F0,56610-593F0,56620-59400,56890-59670,candidate,"pad; bow-carrying enemy (actor 13, type 0x1B) and the shared arrow object (type 0x4A)"
 src/game/actors/npc,game,593F0-5CF90,593F0-5CF90,59400-5CFA0,59670-5D210,candidate,"tentative: town NPCs (dialog keys, Chiron); .bss pad before 0x801465A0; NPCs (Chiron dialog)"
 src/game/world/geometry,game,5CF90-5E9E0,5CF90-5E9E0,5CFA0-5E9F0,5D210-5EC60,candidate,"tentative: geometry/intersection buffers (Subset buffer overflow, intersections array overflow); .rodata D_80004170 and .data D_800B5C60 16-aligned; geometry/collision buffers"

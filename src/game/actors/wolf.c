@@ -8,39 +8,38 @@
 #include "src/game/world/motion.h"
 #include "src/game/world/actor.h"
 #include "src/game/gfx/model.h"
-#include "src/game/actors/quadruped.h"
+#include "src/game/actors/wolf.h"
 #include "src/game/gfx/effects.h"
 #include "src/game/math/vecmath.h"
 
-/* Leaping enemy (model slot 0x23, 0x24 or 0x25, object type 0xF): wanders around its home,
- * runs at the player and attacks with a leap (0x119). Fields in vars.quadruped
- * (QuadrupedVars). */
+/* Wolf (model slot 0x23 brown, 0x24 skeleton or 0x25 grey; object type 0xF): wanders around
+ * its home, runs at the player and attacks with a leap (0x119). Fields in vars.wolf (WolfVars). */
 
 
 /* Creates the enemy with model `model` at (x, y, z). */
 #ifdef NON_MATCHING
 /* Scheduling of the first stores differs (as in Witch_Create). */
-Object *Quadruped_Create(s32 x, s32 y, s32 z, s32 model) {
+Object *Wolf_Create(s32 x, s32 y, s32 z, s32 model) {
     Object *obj = ModelActor_Create(model, x, y, z);
 
     obj->priority = 2;
     obj->worldPos[0] = x;
     obj->alpha = 0xFF;
-    obj->vars.quadruped.weight = 200;
-    obj->vars.quadruped.dropItem = -1;
-    obj->update = Quadruped_Update;
-    obj->vars.quadruped.homeX = x;
+    obj->vars.wolf.weight = 200;
+    obj->vars.wolf.dropItem = -1;
+    obj->update = Wolf_Update;
+    obj->vars.wolf.homeX = x;
     obj->worldPos[1] = y;
-    obj->vars.quadruped.homeZ = z;
+    obj->vars.wolf.homeZ = z;
     obj->worldPos[2] = z;
-    obj->vars.quadruped.wanderHeading = 0;
-    obj->vars.quadruped.wanderTimers = 0;
-    obj->vars.quadruped.spawnGroup = 0;
-    obj->vars.quadruped.state = 0;
-    obj->vars.quadruped.hold.w = 0;
+    obj->vars.wolf.wanderHeading = 0;
+    obj->vars.wolf.wanderTimers = 0;
+    obj->vars.wolf.spawnGroup = 0;
+    obj->vars.wolf.state = 0;
+    obj->vars.wolf.hold.w = 0;
     obj->floorY = y;
-    obj->vars.quadruped.extraKnockbacks = 0;
-    obj->vars.quadruped.attackSlots = 0;
+    obj->vars.wolf.extraKnockbacks = 0;
+    obj->vars.wolf.attackSlots = 0;
     obj->unk_28 = 0;
     if (model == 0x24) {
         obj->renderState = RenderState_Pack(1, 1, 2, 3, 0, 0, 1, 0);
@@ -60,23 +59,23 @@ Object *Quadruped_Create(s32 x, s32 y, s32 z, s32 model) {
     return obj;
 }
 #else
-INCLUDE_ASM("src/game/actors/quadruped", Quadruped_Create);
+INCLUDE_ASM("src/game/actors/wolf", Wolf_Create);
 #endif
 
 /* Defeated: death animation 0x11B and cry, thrown backwards (falling) between animation times
  * 7 and 21; when the animation ends counts it in gSpawnGroupKills[spawnGroup - 1], then (after
  * extraKnockbacks more runs) fades out and destroys itself. */
-void Quadruped_Defeated(Object *obj) {
+void Wolf_Defeated(Object *obj) {
     s32 done;
 
-    if (obj->update != Quadruped_Defeated) {
+    if (obj->update != Wolf_Defeated) {
         ModelActor_StartAnim(obj, 0x11B, 0x100);
-        obj->update = Quadruped_Defeated;
+        obj->update = Wolf_Defeated;
         Audio_PlaySfxAt(0x76, 1, 4000.0f, obj->worldPos, 0);
     }
     done = ModelActor_AnimOnce(obj);
-    if (obj->vars.quadruped.extraKnockbacks != 0) {
-        obj->vars.quadruped.extraKnockbacks--;
+    if (obj->vars.wolf.extraKnockbacks != 0) {
+        obj->vars.wolf.extraKnockbacks--;
     }
     if (!(obj->animTime < 7.0f) && obj->animTime < 21.0f) {
         obj->vel[0] = MulSin(1200, (obj->rotY + 0x8000) & 0xFFFF);
@@ -91,11 +90,11 @@ void Quadruped_Defeated(Object *obj) {
         Obj_BumpActors(obj, 100, 50, 100, 100, 0);
     }
     if (done == 1) {
-        if (obj->vars.quadruped.spawnGroup > 0) {
-            gSpawnGroupKills[obj->vars.quadruped.spawnGroup - 1]++;
-            obj->vars.quadruped.spawnGroup = 0;
+        if (obj->vars.wolf.spawnGroup > 0) {
+            gSpawnGroupKills[obj->vars.wolf.spawnGroup - 1]++;
+            obj->vars.wolf.spawnGroup = 0;
         }
-        if (obj->vars.quadruped.extraKnockbacks == 0) {
+        if (obj->vars.wolf.extraKnockbacks == 0) {
             obj->priority = 8;
             obj->alpha -= 6;
         }
@@ -110,7 +109,7 @@ void Quadruped_Defeated(Object *obj) {
 /* Wanders around (homeX, homeZ) within `radius` with random turns, using one of the three walk
  * animations (0x117, 0x120, 0x121); faces the player instead while within 2400 (1600 for model
  * 0x24) of them. */
-void Quadruped_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
+void Wolf_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
     s32 walkTimer;
     s32 turnTimer;
     s32 hi48;
@@ -122,11 +121,11 @@ void Quadruped_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
     s32 dist;
 
     Obj_ReleaseAttackSlot(obj);
-    hi48 = (u32)obj->vars.quadruped.wanderHeading >> 16;
-    facing = obj->vars.quadruped.wanderHeading & 0xFFFF;
-    walkTimer = (u32)obj->vars.quadruped.wanderTimers >> 16;
-    turnTimer = obj->vars.quadruped.wanderTimers & 0xFFFF;
-    state = obj->vars.quadruped.state & 0xFFFF;
+    hi48 = (u32)obj->vars.wolf.wanderHeading >> 16;
+    facing = obj->vars.wolf.wanderHeading & 0xFFFF;
+    walkTimer = (u32)obj->vars.wolf.wanderTimers >> 16;
+    turnTimer = obj->vars.wolf.wanderTimers & 0xFFFF;
+    state = obj->vars.wolf.state & 0xFFFF;
     range = 2400;
     if (obj->vid == 0x24) {
         range = 1600;
@@ -146,7 +145,7 @@ void Quadruped_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
                 ModelActor_SetAnim(obj, 0x121, 0x140);
                 break;
         }
-        obj->vars.quadruped.wanderHeading = (hi48 << 16) | facing;
+        obj->vars.wolf.wanderHeading = (hi48 << 16) | facing;
         return;
     }
     if (walkTimer > 0) {
@@ -230,10 +229,10 @@ void Quadruped_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
         walkTimer = RandRange(20, 110);
     }
     if (state == 3 && obj->anim == 0x118) {
-        obj->vars.quadruped.state &= 0xFFFF0000;
+        obj->vars.wolf.state &= 0xFFFF0000;
     }
-    obj->vars.quadruped.wanderHeading = (hi48 << 16) | facing;
-    obj->vars.quadruped.wanderTimers = (walkTimer << 16) | turnTimer;
+    obj->vars.wolf.wanderHeading = (hi48 << 16) | facing;
+    obj->vars.wolf.wanderTimers = (walkTimer << 16) | turnTimer;
 }
 
 /* Fights the player at distance `dist`: beyond 500 runs at them (0x11A) when there is a free
@@ -242,7 +241,7 @@ void Quadruped_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
 #ifdef NON_MATCHING
 /* anim = 0x11A lands in the delay slot of the Obj_TakeAttackSlot call instead of the branch after it,
  * and the 4000.0f argument of the leap cry is loaded earlier. */
-void Quadruped_Fight(Object *obj, s32 dist) {
+void Wolf_Fight(Object *obj, s32 dist) {
     s32 hi48;
     s32 lo48;
     s32 walkTimer;
@@ -252,10 +251,10 @@ void Quadruped_Fight(Object *obj, s32 dist) {
     s32 leap;
     s32 angle;
 
-    hi48 = (u32)obj->vars.quadruped.wanderHeading >> 16;
-    lo48 = obj->vars.quadruped.wanderHeading & 0xFFFF;
-    walkTimer = (u32)obj->vars.quadruped.wanderTimers >> 16;
-    turnTimer = obj->vars.quadruped.wanderTimers & 0xFFFF;
+    hi48 = (u32)obj->vars.wolf.wanderHeading >> 16;
+    lo48 = obj->vars.wolf.wanderHeading & 0xFFFF;
+    walkTimer = (u32)obj->vars.wolf.wanderTimers >> 16;
+    turnTimer = obj->vars.wolf.wanderTimers & 0xFFFF;
 
     if (dist > 500) {
         anim = 0x11A;
@@ -313,15 +312,15 @@ void Quadruped_Fight(Object *obj, s32 dist) {
             ModelActor_SetAnim(obj, anim, speed);
         }
     }
-    obj->vars.quadruped.wanderHeading = (hi48 << 16) | lo48;
-    obj->vars.quadruped.wanderTimers = (walkTimer << 16) | turnTimer;
+    obj->vars.wolf.wanderHeading = (hi48 << 16) | lo48;
+    obj->vars.wolf.wanderTimers = (walkTimer << 16) | turnTimer;
 }
 #else
-INCLUDE_ASM("src/game/actors/quadruped", Quadruped_Fight);
+INCLUDE_ASM("src/game/actors/wolf", Wolf_Fight);
 #endif
 
 /* Hurt cry (0x76) and the player's impact sound, by player character type (3-4 and 1-2). */
-void Quadruped_PlayHitSounds(Object *obj) {
+void Wolf_PlayHitSounds(Object *obj) {
     s32 type;
 
     Audio_PlaySfxAt(0x76, 1, 4000.0f, obj->worldPos, 0);
@@ -335,15 +334,15 @@ void Quadruped_PlayHitSounds(Object *obj) {
 
 /* Hurt: cry and hit effect; while knocked back (0x11D) is thrown backwards between animation
  * times 7 and 21 and lands (Actor_PlayFootstep) at 19..24; then recovers (0x11E) and returns to
- * Quadruped_Update. */
-void Quadruped_Hurt(Object *obj) {
+ * Wolf_Update. */
+void Wolf_Hurt(Object *obj) {
     s32 done;
 
     Obj_SavePos(obj);
     Obj_ReleaseAttackSlot(obj);
-    if (obj->update != Quadruped_Hurt) {
-        Quadruped_PlayHitSounds(obj);
-        obj->update = Quadruped_Hurt;
+    if (obj->update != Wolf_Hurt) {
+        Wolf_PlayHitSounds(obj);
+        obj->update = Wolf_Hurt;
         ParticleGen_Create(6, obj->worldPos, 0, 16, 16, 0, (Object *)11,
                       (Object *)(s32)(obj->height - 50.0f), 300, 150, -1300, (void *)15, 1);
     }
@@ -368,21 +367,21 @@ void Quadruped_Hurt(Object *obj) {
         }
     }
     if (done == 1) {
-        if (obj->vars.quadruped.extraKnockbacks != 0) {
-            obj->vars.quadruped.extraKnockbacks--;
+        if (obj->vars.wolf.extraKnockbacks != 0) {
+            obj->vars.wolf.extraKnockbacks--;
         } else if (obj->anim == 0x11D) {
             Audio_PlaySfxAt(guRandom() % 2 + 0x79, 1, 4000.0f, obj->worldPos, 0);
             ModelActor_StartAnim(obj, 0x11E, 0x100);
         } else {
-            obj->update = Quadruped_Update;
+            obj->update = Wolf_Update;
             ModelActor_SetAnim(obj, 0x118, 0x100);
         }
     }
 }
 
 /* Player out of reach: turns towards the player (state 2 for 40 frames, then 1) with a random
- * walk animation; from other states goes back to wandering (state 4, Quadruped_Wander). */
-void Quadruped_TurnToPlayer(Object *obj) {
+ * walk animation; from other states goes back to wandering (state 4, Wolf_Wander). */
+void Wolf_TurnToPlayer(Object *obj) {
     s32 toPlayer;
     s32 turnTimer;
     s32 state;
@@ -392,20 +391,20 @@ void Quadruped_TurnToPlayer(Object *obj) {
     s32 heading;
 
     Obj_ReleaseAttackSlot(obj);
-    toPlayer = obj->vars.quadruped.wanderHeading & 0xFFFF;
-    turnTimer = obj->vars.quadruped.wanderTimers & 0xFFFF;
-    state = obj->vars.quadruped.state & 0xFFFF;
-    stateTimer = (u32)obj->vars.quadruped.state >> 16;
-    hi48 = (u32)obj->vars.quadruped.wanderHeading >> 16;
-    hi44 = (u32)obj->vars.quadruped.wanderTimers >> 16;
+    toPlayer = obj->vars.wolf.wanderHeading & 0xFFFF;
+    turnTimer = obj->vars.wolf.wanderTimers & 0xFFFF;
+    state = obj->vars.wolf.state & 0xFFFF;
+    stateTimer = (u32)obj->vars.wolf.state >> 16;
+    hi48 = (u32)obj->vars.wolf.wanderHeading >> 16;
+    hi44 = (u32)obj->vars.wolf.wanderTimers >> 16;
     if (state == 3) {
         state = 2;
         stateTimer = 40;
         turnTimer = 0;
     } else {
         if (state != 2) {
-            obj->vars.quadruped.state = state = 4;
-            Quadruped_Wander(obj, obj->vars.quadruped.wanderRadius, obj->vars.quadruped.homeX, obj->vars.quadruped.homeZ);
+            obj->vars.wolf.state = state = 4;
+            Wolf_Wander(obj, obj->vars.wolf.wanderRadius, obj->vars.wolf.homeX, obj->vars.wolf.homeZ);
             return;
         }
         stateTimer--;
@@ -413,7 +412,7 @@ void Quadruped_TurnToPlayer(Object *obj) {
             state = 1;
         }
     }
-    obj->vars.quadruped.state = (stateTimer << 16) | state;
+    obj->vars.wolf.state = (stateTimer << 16) | state;
     if (turnTimer != 0) {
         heading = obj->rotY & 0xFFFF;
         turnTimer--;
@@ -437,22 +436,22 @@ void Quadruped_TurnToPlayer(Object *obj) {
                 break;
         }
     }
-    obj->vars.quadruped.wanderHeading = (hi48 << 16) | toPlayer;
-    obj->vars.quadruped.wanderTimers = (hi44 << 16) | turnTimer;
+    obj->vars.wolf.wanderHeading = (hi48 << 16) | toPlayer;
+    obj->vars.wolf.wanderTimers = (hi44 << 16) | turnTimer;
 }
 
-/* Main state: dies when killed (Quadruped_Defeated); finishes the leap (0x119: flies forward with
+/* Main state: dies when killed (Wolf_Defeated); finishes the leap (0x119: flies forward with
  * gravity between animation times 6 and 25, lands at 24..29) and the cheer after killing the
  * player (0x11C); otherwise wanders beyond its range (2400, 1600 for model 0x24), fights the
- * player when facing them (Quadruped_Fight) or turns to them (Quadruped_TurnToPlayer), with random
+ * player when facing them (Wolf_Fight) or turns to them (Wolf_TurnToPlayer), with random
  * growls. */
-void Quadruped_Update(Object *obj) {
+void Wolf_Update(Object *obj) {
     s32 range;
     s32 dist;
 
     if (obj->health <= 0) {
         Obj_ReleaseAttackSlot(obj);
-        Quadruped_Defeated(obj);
+        Wolf_Defeated(obj);
         return;
     }
     Obj_SavePos(obj);
@@ -516,7 +515,7 @@ void Quadruped_Update(Object *obj) {
         if (!(guRandom() & 0xFF)) {
             Audio_PlaySfxAt(guRandom() % 2 + 0x77, 1, 6000.0f, obj->worldPos, 0);
         }
-        Quadruped_Wander(obj, obj->vars.quadruped.wanderRadius, obj->vars.quadruped.homeX, obj->vars.quadruped.homeZ);
+        Wolf_Wander(obj, obj->vars.wolf.wanderRadius, obj->vars.wolf.homeX, obj->vars.wolf.homeZ);
         gFloorY = obj->floorY;
         Obj_MoveAndLand(obj, 1);
     } else {
@@ -524,14 +523,14 @@ void Quadruped_Update(Object *obj) {
             if (!(guRandom() & 0xFF)) {
                 Audio_PlaySfxAt(guRandom() % 3 + 0x7B, 1, 4000.0f, obj->worldPos, 0);
             }
-            obj->vars.quadruped.wanderTimers = obj->vars.quadruped.wanderHeading = 0;
-            obj->vars.quadruped.state = (obj->vars.quadruped.state & 0xFFFF0000) | 3;
-            Quadruped_Fight(obj, dist);
+            obj->vars.wolf.wanderTimers = obj->vars.wolf.wanderHeading = 0;
+            obj->vars.wolf.state = (obj->vars.wolf.state & 0xFFFF0000) | 3;
+            Wolf_Fight(obj, dist);
         } else {
             if (!(guRandom() & 0xFF)) {
                 Audio_PlaySfxAt(guRandom() % 2 + 0x79, 1, 4000.0f, obj->worldPos, 0);
             }
-            Quadruped_TurnToPlayer(obj);
+            Wolf_TurnToPlayer(obj);
         }
         gFloorY = obj->floorY;
         Obj_MoveAndLand(obj, 0);
@@ -539,24 +538,24 @@ void Quadruped_Update(Object *obj) {
     obj->worldPos[1] = obj->floorY = gFloorY;
     Actor_FloorHazard(obj);
     if (gWallObject != NULL) {
-        obj->vars.quadruped.wanderTimers &= 0xFFFF0000;
+        obj->vars.wolf.wanderTimers &= 0xFFFF0000;
     }
     Obj_BumpActors(obj, 100, 50, 100, 100, 0);
     if (gFloorObject != NULL) {
-        Quadruped_Footsteps(obj, gFloorObject->unk_D8);
+        Wolf_Footsteps(obj, gFloorObject->unk_D8);
     } else {
-        Quadruped_Footsteps(obj, gFootstepSfx);
+        Wolf_Footsteps(obj, gFootstepSfx);
     }
 }
 
 /* Collision with `other` (NULL: the player): the leap (0x119, animation times 8..19) hits
  * `other`; pushes the two apart when within range (`other` is not pushed during 0x11B/0x11E);
- * when `damage` is non-zero and `other` hits it: dies (Quadruped_Defeated) or is hurt
- * (Quadruped_Hurt): knocked back (0x11D, from frame 11) during a leap, else 0x122/0x123 by
+ * when `damage` is non-zero and `other` hits it: dies (Wolf_Defeated) or is hurt
+ * (Wolf_Hurt): knocked back (0x11D, from frame 11) during a leap, else 0x122/0x123 by
  * whether the player is in front. Returns bit 0 = took a hit, bit 1 = hit `other`. */
 #ifdef NON_MATCHING
 /* Register allocation differs, as in Witch_Contact. */
-s32 Quadruped_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damage, s32 arg5,
+s32 Wolf_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damage, s32 arg5,
                   s32 pushOther, s32 arg7) {
     s32 push = TRUE;
     s32 result = 0;
@@ -569,7 +568,7 @@ s32 Quadruped_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 d
     f32 d;
     s32 dist;
 
-    if ((obj->vars.quadruped.hold.w & 0xFFFF) > 0 || obj->health <= 0) {
+    if ((obj->vars.wolf.hold.w & 0xFFFF) > 0 || obj->health <= 0) {
         return 0;
     }
     if (other != NULL) {
@@ -606,9 +605,9 @@ s32 Quadruped_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 d
                             result |= 2;
                         } else {
                             other->unk_28 = 0;
-                            obj->vars.quadruped.state = 0;
-                            obj->vars.quadruped.wanderTimers = 0;
-                            obj->vars.quadruped.wanderHeading = 0;
+                            obj->vars.wolf.state = 0;
+                            obj->vars.wolf.wanderTimers = 0;
+                            obj->vars.wolf.wanderHeading = 0;
                         }
                     }
                     break;
@@ -662,14 +661,14 @@ s32 Quadruped_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 d
 
     if (damage != 0 && Obj_InHitArc(other, obj, arg7, 0x8000)) {
         obj->unk_28 = 0x80;
-        obj->vars.quadruped.flashStep = arg5;
-        obj->vars.quadruped.wanderTimers = obj->vars.quadruped.wanderHeading = 0;
-        obj->vars.quadruped.state = (obj->vars.quadruped.state & 0xFFFF0000) | 3;
+        obj->vars.wolf.flashStep = arg5;
+        obj->vars.wolf.wanderTimers = obj->vars.wolf.wanderHeading = 0;
+        obj->vars.wolf.state = (obj->vars.wolf.state & 0xFFFF0000) | 3;
         if (Obj_TakeDamage(other, obj, damage)) {
             Obj_ReleaseAttackSlot(obj);
             obj->unk_28 = 0;
-            Quadruped_PlayHitSounds(obj);
-            Quadruped_Defeated(obj);
+            Wolf_PlayHitSounds(obj);
+            Wolf_Defeated(obj);
         } else {
             if (obj->anim == 0x119) {
                 ModelActor_SetAnimAt(obj, 0x11D, 0x100, 11.0f, 0);
@@ -678,20 +677,20 @@ s32 Quadruped_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 d
             } else {
                 ModelActor_StartAnim(obj, 0x122, 0x100);
             }
-            Quadruped_Hurt(obj);
+            Wolf_Hurt(obj);
         }
         result |= 1;
     }
     return result;
 }
 #else
-INCLUDE_ASM("src/game/actors/quadruped", Quadruped_Contact);
+INCLUDE_ASM("src/game/actors/wolf", Wolf_Contact);
 #endif
 
 /* Footsteps: plays `sfx` (-1: gFootstepSfx) and `sfx + 1` at the two step frames of the walk
  * (0x117, 0x120, 0x121) and run (0x11A) animations; unk_D8 = step 2 played << 16 | step 1
  * played. */
-void Quadruped_Footsteps(Object *obj, s32 sfx) {
+void Wolf_Footsteps(Object *obj, s32 sfx) {
     s32 bank = 0;
     s32 fx;
     s32 first;

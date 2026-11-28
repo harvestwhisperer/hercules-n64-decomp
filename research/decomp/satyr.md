@@ -19,7 +19,7 @@ Evidence:
   `Serena_Update`/`Serena_Actions` with aim -1/-2/-3 or 0) create type 0x4A objects from model
   slot 0x62 (`Obj_CreateModel(0x62)`); `Arrow_Update` is their update and dispatches a hit to the
   target type's collision handler: 0x15 `Minotaur_Collide`, 0x16 `Cyclops_Collide`, 0x18
-  `Warrior_Collide` (ares), 0x19 `Thief_Contact`, 0x0F `Quadruped_Contact` (tu_54760), 0x1E
+  `Warrior_Collide` (ares), 0x19 `Thief_Contact`, 0x0F `Wolf_Contact` (tu_54760), 0x1E
   `Dummy_Hit`, 0x1B this TU's `Satyr_Collide`, 0x10 `Witch_Contact`, 0x11
   `Harpy_Contact`; the player (type 0x0D) takes `Obj_TakeDamage(arrow, player, 50)` and then the
   character's own hit reaction (`Hercules_TakeHit` types 1–2, `Iolaus_TakeHit` 3–4, `Serena_TakeHit` 5);

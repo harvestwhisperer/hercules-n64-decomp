@@ -32,7 +32,7 @@ src/game/actors/braxis func_80046A30 candidate pad
 src/game/actors/minotaur func_80047230 candidate rodata
 src/game/actors/cyclops func_800494E0 candidate pad
 src/game/actors/thief func_800519B0 candidate pad
-src/game/actors/quadruped func_80053B60 candidate pad
+src/game/actors/wolf func_80053B60 candidate pad
 src/game/actors/satyr func_80055A10 candidate pad
 src/game/math/mtxf func_8005DDE0 candidate pad
 src/game/world/mojo func_8005E390 candidate pad

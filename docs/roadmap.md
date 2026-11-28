@@ -258,7 +258,7 @@ from the `ultralib` submodule (headers only); a TU's exported prototypes and glo
   596 symbol renames (tentative unless noted), 31 types named (`ModelHeader`, `ModelNode`,
   `Ska*`, `CameraMode`, `Sector`, `SaveSlot`, `DialogVars`, `Particle`, `Item`, ...), 114 fields
   renamed with `tools/field_rename.py` (compiler-driven, all versions with and without
-  `NON_MATCHING`), 16 TUs named (`game`, `actor`, `effects`, `objdraw`, `satyr`, `quadruped`,
+  `NON_MATCHING`), 16 TUs named (`game`, `actor`, `effects`, `objdraw`, `satyr`, `wolf`,
   `trigger`, ...); `tu_8DA70` stays unnamed. Closed from the sixth pass:
   - `gSfxVolume` is only the effects volume; the enemies' kill counters are `gSpawnGroupKills[8]`
     at the next word, indexed `[group - 1]` (GCC folds the `- 1` into the address)
@@ -269,9 +269,10 @@ from the `ultralib` submodule (headers only); a TU's exported prototypes and glo
     (two `ModelSlot_*` loaders now match); `gSceneLights`, `gMenuResIds`, `gShadowObjects`,
     `gLevelTable` and ~140 other duplicated local declarations removed
   - `Item_ShowPickup(item)`; `gItems` is `Item[91]`; icon scalars are `gIconTable[]` entries
-- [ ] open from the seventh pass: no name for the `quadruped` species (the type-0x18 family is
-  `Warrior_*`, tentative, after its `WarriorVars` view); probable game bugs are collected in
-  `docs/game_bugs.md`
+- [x] open from the seventh pass: the type-0x18 family is `Warrior_*` (tentative, after its
+  `WarriorVars` view); the four-legged enemy is a wolf (`src/game/actors/wolf`, `Wolf_*`,
+  `WolfVars`; tentative, from its canine models: brown, grey and a skeleton); probable game bugs
+  are collected in `docs/game_bugs.md`
 - [x] naming pass for the remaining game placeholders (six read-only workers): 110 of 118
   functions named (all tentative; evidence in each TU's `research/decomp/<tu>.md`, "Naming
   pass"), 8 kept with their partial evidence in the atlas notes (empty hooks, the unknown type-6

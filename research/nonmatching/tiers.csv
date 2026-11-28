@@ -21,9 +21,9 @@ src/game/actors/npc.c,Chiron_Wander,A,equivalent,,reg-s-perm,heading and walkTim
 src/game/actors/npc.c,Dummy_Hit,C,equivalent,,block-order cross-jump reg-s-perm insn-select branch-invert,block layout of the early returns and register allocation; logic identical
 src/game/actors/npc.c,Dummy_Init,B,equivalent,,const-materialize sched-other,ROM materializes 100 in $v1 and &gHercGrabRootMtx in $v0 early; the store order is identical
 src/game/actors/npc.c,Bird_Update,A,equivalent,,reg-temp,quotient temp of the signed `% 4` in $a1 instead of $v0 (2 rows)
-src/game/actors/quadruped.c,Quadruped_Contact,C,equivalent,,reg-extra-sreg frame const-materialize cascade,Frame 0x70 vs 0x78: ROM copies pushOther into a stack local; limits in $s regs; regs permuted throughout
-src/game/actors/quadruped.c,Quadruped_Create,A,equivalent,,sched-other float-conv,x/y/z conversions scheduled after the first int stores
-src/game/actors/quadruped.c,Quadruped_Fight,B,equivalent,,sched-delay-slot sched-other,anim = 0x11A fills the jal delay slot (ROM: beqz delay slot); lui 0x457A hoisted
+src/game/actors/wolf.c,Wolf_Contact,C,equivalent,,reg-extra-sreg frame const-materialize cascade,Frame 0x70 vs 0x78: ROM copies pushOther into a stack local; limits in $s regs; regs permuted throughout
+src/game/actors/wolf.c,Wolf_Create,A,equivalent,,sched-other float-conv,x/y/z conversions scheduled after the first int stores
+src/game/actors/wolf.c,Wolf_Fight,B,equivalent,,sched-delay-slot sched-other,anim = 0x11A fills the jal delay slot (ROM: beqz delay slot); lui 0x457A hoisted
 src/game/actors/satyr.c,Arrow_Update,B,equivalent,,sched-store-order insn-select,Hit block: worldPos[1] store scheduled after the velocity clear; D_800BDA34 = 0.0f stored from $f2 instead of $zero
 src/game/actors/satyr.c,Satyr_Collide,C,equivalent,,reg-extra-sreg const-materialize frame cascade,ROM keeps the 200/500 limits in $s2/$s5/$s6 and a stack slot; ours rematerializes them (rodata int + cvt)
 src/game/actors/satyr.c,Satyr_Create,A,equivalent,,sched-other float-conv,Scheduling of the x/y/z int->float conversions among the field stores

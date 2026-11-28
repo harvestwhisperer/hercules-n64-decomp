@@ -23,7 +23,7 @@
 #include "src/game/math/mathutil.h"
 #include "src/game/world/motion.h"
 #include "src/game/world/actor.h"
-#include "src/game/actors/quadruped.h"
+#include "src/game/actors/wolf.h"
 #include "src/game/actors/satyr.h"
 #include "src/game/world/trigger.h"
 #include "src/game/gfx/effects.h"
@@ -1699,7 +1699,7 @@ s32 Iolaus_ScanContacts(Object *obj) {
                 hit = Thief_Contact(o, obj, range, reach, damage, arg5, pushOther, knockDown, arg8);
                 break;
             case 0xF:
-                hit = Quadruped_Contact(o, obj, range, reach, damage, arg5, pushOther, arg8);
+                hit = Wolf_Contact(o, obj, range, reach, damage, arg5, pushOther, arg8);
                 break;
             case 0x1E:
                 hit = Dummy_Hit(o, obj, range, reach, damage, arg5, pushOther, arg8);

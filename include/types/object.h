@@ -112,7 +112,7 @@ typedef union ObjectVars {
     ArrowVars arrow;
     CyclopsVars cyclops;
     MinotaurVars minotaur;
-    QuadrupedVars quadruped;
+    WolfVars wolf;
     WitchVars witch;
     HarpyVars harpy;
     BraxisVars braxis;

@@ -222,8 +222,8 @@ typedef struct MinotaurVars {
 } MinotaurVars;
 SIZE_ASSERT(MinotaurVars, 0x74);
 
-/* Four-legged leaping enemy (type 0xF, Quadruped_Create). */
-typedef struct QuadrupedVars {
+/* Wolf (type 0xF, Wolf_Create). */
+typedef struct WolfVars {
     /* 0x02C */ s32 weight; /* MOJO p0; 200 at creation */
     /* 0x030 */ s32 flashStep; /* hit flash fade per frame */
     /* 0x034 */ s32 spawnGroup; /* MOJO p2: counted in gSpawnGroupKills on death */
@@ -248,8 +248,8 @@ typedef struct QuadrupedVars {
     /* 0x094 */ s32 dropAmount; /* amount of the dropped item */
     /* 0x098 */ s32 pendingDamage; /* damage applied when a spell stun ends */
     /* 0x09C */ u8 pad_9C[0x4];
-} QuadrupedVars;
-SIZE_ASSERT(QuadrupedVars, 0x74);
+} WolfVars;
+SIZE_ASSERT(WolfVars, 0x74);
 
 /* Witch (type 0x10, Witch_Create): rises from and sinks into the water. */
 typedef struct WitchVars {

@@ -16,7 +16,7 @@
 #include "src/game/world/setup.h"
 #include "src/game/world/actor.h"
 #include "src/game/gfx/model.h"
-#include "src/game/actors/quadruped.h"
+#include "src/game/actors/wolf.h"
 #include "src/game/actors/satyr.h"
 #include "src/game/player/iolaus.h"
 #include "src/game/player/hercules.h"
@@ -1078,7 +1078,7 @@ void Arrow_Update(Object *arrow) {
                             Thief_Contact(target, NULL, NULL, 0, 50, 20, 0, 0, 1);
                             break;
                         case 0x0F:
-                            Quadruped_Contact(target, NULL, NULL, 0, 50, 20, 0, 1);
+                            Wolf_Contact(target, NULL, NULL, 0, 50, 20, 0, 1);
                             break;
                         case 0x1E:
                             Dummy_Hit(target, NULL, NULL, 0, 50, 20, 0, 1);

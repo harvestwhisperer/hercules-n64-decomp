@@ -149,7 +149,7 @@ permuting of statements.
 field stores, the original stores `priority`, `alpha`, then the position (`worldPos`, `floorY`),
 then the other fields. A field that copies the position is a chained assignment. This fixed 17 npc
 functions; the matching `Cyclops_Create` has the same order. The same diff is open in
-`Braxis_Create`, `Thief_Create`, `Satyr_Create`, `Quadruped_Create`, `Harpy_Create`,
+`Braxis_Create`, `Thief_Create`, `Satyr_Create`, `Wolf_Create`, `Harpy_Create`,
 `Witch_Create`, `SpellGlow_Create` and the player `*_Create`/`*_Init` functions. Braxis drops from
 91 to 14 differing rows with the ROM's order.
 
@@ -211,7 +211,7 @@ block, invert the condition (`Player_Slide`).
 ROM calls it once. Put the result in a temp first (`Serena_Update`).
 
 **A frame bigger than ours.** A local that copies an argument (`s32 doPush = pushOther;`) gives
-the ROM's stack copy (`Quadruped_Contact`, 333 → 275 rows), and `s32 unused[4]` gives the
+the ROM's stack copy (`Wolf_Contact`, 333 → 275 rows), and `s32 unused[4]` gives the
 `Cat_Update` frame.
 
 **Signedness of bit-packing code.** Where the ROM uses `sra` and keeps `& 0xFF` / `& 0xFE00` masks,
@@ -227,8 +227,8 @@ because one solution would apply to several functions.
   `Fire_Create`, `ParticleGen_UpdateShots`), and `$f2`/`$f4` swap in the player `*_CreateNpc`.
 - **Saved-register limits in the Contact/Collide family.** The ROM keeps the 200/500 size limits
   in `$s` registers and some flags in stack slots, where ours uses constants and `.rodata`
-  (Satyr, Quadruped, Thief, Harpy, Witch).
-- **Delay-slot choice after `Obj_TakeAttackSlot`.** `Quadruped_Fight` and `Thief_Approach` fill it
+  (Satyr, Wolf, Thief, Harpy, Witch).
+- **Delay-slot choice after `Obj_TakeAttackSlot`.** `Wolf_Fight` and `Thief_Approach` fill it
   with the `anim` store; the ROM uses the next branch's slot.
 - **Strength reduction.** Ours makes pointer induction variables where the ROM indexes with
   `i*4` / `i*0x20` (`NoteMenu_Draw`, `Save_WriteSlot`, `Sector_Load`).

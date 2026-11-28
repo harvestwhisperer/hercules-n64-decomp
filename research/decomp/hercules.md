@@ -76,8 +76,8 @@ weight, downTimer, hold, range, flashStep, floorKind; `vars.prop.flashStep` on t
 `vars.sprite.hitAnim` on `gHitEffect`). Other objects: liftable 0x20 `vars.throwable`
 (`kind`, `liftKind`), climbable 0x22 `vars.climbable`, push block 0x23 `vars.pushBlock`, type 0x40
 kick `vars.breakable` (`spellStun`, `actorHealth`, `actorType`), readables 3/0x48 `vars.readable`,
-GENOBJ cameras `vars.genObjCamera`, floor surface `vars.surface.color[]`, the spell on Quadrupeds
-`vars.quadruped.extraKnockbacks`, the grab markers `vars.actor.damageTaken` / `vars.dummy.knockState`
+GENOBJ cameras `vars.genObjCamera`, floor surface `vars.surface.color[]`, the spell on wolves
+`vars.wolf.extraKnockbacks`, the grab markers `vars.actor.damageTaken` / `vars.dummy.knockState`
 == -5. `PlayerVars` now also names 0x3C `magicMode` and 0x64 `unk_64` (main.c, written only).
 
 ## Functions

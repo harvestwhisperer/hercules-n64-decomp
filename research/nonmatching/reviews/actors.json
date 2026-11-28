@@ -1,7 +1,7 @@
 [
  {
-  "file": "src/game/actors/quadruped.c",
-  "func": "Quadruped_Contact",
+  "file": "src/game/actors/wolf.c",
+  "func": "Wolf_Contact",
   "tier": "C",
   "equivalence": "equivalent",
   "tags": [
@@ -19,8 +19,8 @@
   "notes": "Comment ('register allocation') is incomplete: frame size and instruction count also differ."
  },
  {
-  "file": "src/game/actors/quadruped.c",
-  "func": "Quadruped_Create",
+  "file": "src/game/actors/wolf.c",
+  "func": "Wolf_Create",
   "tier": "A",
   "equivalence": "equivalent",
   "tags": [
@@ -36,8 +36,8 @@
   "notes": ""
  },
  {
-  "file": "src/game/actors/quadruped.c",
-  "func": "Quadruped_Fight",
+  "file": "src/game/actors/wolf.c",
+  "func": "Wolf_Fight",
   "tier": "B",
   "equivalence": "equivalent",
   "tags": [
@@ -99,7 +99,7 @@
   ],
   "summary": "ROM keeps the 200/500 limits in $s2/$s5/$s6 and a stack slot; ours rematerializes them (rodata int + cvt)",
   "detail": "Checked statement by statement with m2c: same X(0xFC)/Z(0x104)/Y(0x100) order, range[] read as int + cvt.s.w, dist via Vec3_Distance truncated, Obj_PushOut arg order by pushOther, hittable &= -(unk_58 == -5), InHitArc/TakeDamage/InView/KnockedDown/Hurt sequence and the result |= 1. Frame 0x60 (ROM) vs 0x48 (ours); ours loads the int limits from .rodata (lwc1+cvt) where the ROM uses mtc1 of saved regs. No symref differences.",
-  "fix_hint": "Limits must stay live in registers: see the pushOther stack-copy finding in Quadruped_Contact; the ROM spills hittable/hitter/maxDist to stack and keeps sizeX/sizeZ/minDist in $s regs",
+  "fix_hint": "Limits must stay live in registers: see the pushOther stack-copy finding in Wolf_Contact; the ROM spills hittable/hitter/maxDist to stack and keeps sizeX/sizeZ/minDist in $s regs",
   "fix_tried": "",
   "fix_found": "",
   "comment_accurate": true,
@@ -116,11 +116,11 @@
   ],
   "summary": "Scheduling of the x/y/z int->float conversions among the field stores",
   "detail": "8005682C..80056864: same multiset; ROM converts x and y, stores worldPos[0], converts z, then the int stores (type, unk_2C...); ours interleaves differently. Also li 0xFF / li 1 order at 800567D8.",
-  "fix_hint": "Recurring creator pattern (Satyr/Quadruped/Thief/npc *_Create, Witch_Create): no recipe found",
+  "fix_hint": "Recurring creator pattern (Satyr/Wolf/Thief/npc *_Create, Witch_Create): no recipe found",
   "fix_tried": "Grouping worldPos[0..2] stores together: worse (19 rows).",
   "fix_found": "",
   "comment_accurate": true,
-  "notes": "Same pattern in Quadruped_Create and Thief_Create (and the npc.c creators per their comments)."
+  "notes": "Same pattern in Wolf_Create and Thief_Create (and the npc.c creators per their comments)."
  },
  {
   "file": "src/game/actors/satyr.c",
@@ -212,8 +212,8 @@
    "sched-delay-slot"
   ],
   "summary": "anim = 0x107 in the jal delay slot instead of the beqz delay slot",
-  "detail": "80052134/8005213C only (2 rows). Same shape as Quadruped_Fight.",
-  "fix_hint": "See Quadruped_Fight",
+  "detail": "80052134/8005213C only (2 rows). Same shape as Wolf_Fight.",
+  "fix_hint": "See Wolf_Fight",
   "fix_tried": "",
   "fix_found": "",
   "comment_accurate": true,
@@ -233,7 +233,7 @@
   ],
   "summary": "ROM cross-jumps the 0x108/0x106 hit tails into one Obj_TakeDamage call (a2 = 30 / 20); ours has two calls",
   "detail": "symref ours-only jal Obj_TakeDamage explained: ROM case 0x106 ends `j .L80053408; addiu a2,zero,0x14` into case 0x108's `other->unk_28 = 0xAA; unk_30 = 40; Obj_TakeDamage(obj, other, a2)` tail; case 0x108 sets a2 = 0x1E. ROM still has the `blocked` branch's TakeDamage (blocked is a constant 0). Rest checked with m2c: shield switch, CanHit(0x3900,460)/(0x7000,230), 0x10A..0x111 -> pushOther = 0 (stack copy at 0x54), X/Z/Y/dist tests with 200/200/500/200, canHit &= -(unk_58 == -5) (ours writes it as an if; same result), InView ? !CanMoveBack : CanMoveForward -> 0x10F/0x10E, shadowSize = 0, knock-down angle |0x4000 - |wrap(dy)|| >> 11, Hurt path. Same behavior.",
-  "fix_hint": "Shared hit tail with a damage local (e.g. `hitDamage = 30;` / `= 20;` then one `other->unk_28 = 0xAA; ... Obj_TakeDamage(obj, other, hitDamage)` reached by goto or a common block); local copy of pushOther as in Quadruped_Contact; write canHit as `canHit &= -(obj->unk_58 == -5)` like Satyr_Collide.",
+  "fix_hint": "Shared hit tail with a damage local (e.g. `hitDamage = 30;` / `= 20;` then one `other->unk_28 = 0xAA; ... Obj_TakeDamage(obj, other, hitDamage)` reached by goto or a common block); local copy of pushOther as in Wolf_Contact; write canHit as `canHit &= -(obj->unk_58 == -5)` like Satyr_Collide.",
   "fix_tried": "",
   "fix_found": "",
   "comment_accurate": false,

@@ -26,7 +26,7 @@
 #include "src/game/world/motion.h"
 #include "src/game/world/actor.h"
 #include "src/game/gfx/model.h"
-#include "src/game/actors/quadruped.h"
+#include "src/game/actors/wolf.h"
 #include "src/game/actors/satyr.h"
 #include "src/game/world/trigger.h"
 #include "src/game/gfx/effects.h"
@@ -1097,7 +1097,7 @@ void Serena_Actions(Object *obj, s32 animDone) {
                     Thief_Contact(target, NULL, NULL, 0, damage, 20, 0, 0, 1);
                     break;
                 case 0xF:
-                    Quadruped_Contact(target, NULL, NULL, 0, damage, 20, 0, 1);
+                    Wolf_Contact(target, NULL, NULL, 0, damage, 20, 0, 1);
                     break;
                 case 0x1E:
                     Dummy_Hit(target, NULL, NULL, 0, damage, 20, 0, 1);
@@ -1284,7 +1284,7 @@ s32 Serena_ScanContacts(Object *obj) {
                     hit = Thief_Contact(o, obj, range, reach, damage, arg5, 0, 0, flag);
                     break;
                 case 0xF:
-                    hit = Quadruped_Contact(o, obj, range, reach, damage, arg5, 0, flag);
+                    hit = Wolf_Contact(o, obj, range, reach, damage, arg5, 0, flag);
                     break;
                 case 0x1E:
                     hit = Dummy_Hit(o, obj, range, reach, damage, arg5, 0, flag);

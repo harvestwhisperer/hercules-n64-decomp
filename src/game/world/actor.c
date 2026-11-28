@@ -21,7 +21,7 @@
 #include "src/game/world/motion.h"
 #include "src/game/world/setup.h"
 #include "src/game/world/actor.h"
-#include "src/game/actors/quadruped.h"
+#include "src/game/actors/wolf.h"
 #include "src/game/actors/satyr.h"
 #include "src/game/world/pushblock.h"
 #include "src/game/world/trigger.h"
@@ -1084,7 +1084,7 @@ Object *Obj_BumpActors(Object *obj, s32 rangeX, s32 rangeY, s32 rangeZ, s32 dist
                 Thief_Contact(other, NULL, NULL, 0, damage, 0x23, 0, TRUE, TRUE);
                 break;
             case 0xF:
-                Quadruped_Contact(other, NULL, NULL, 0, damage, 0x23, 0, TRUE);
+                Wolf_Contact(other, NULL, NULL, 0, damage, 0x23, 0, TRUE);
                 break;
             case 0x1E:
                 Dummy_Hit(other, NULL, NULL, 0, damage, 0x23, 0, TRUE);
@@ -2456,10 +2456,10 @@ void Actor_SpellHitUpdate(Object *obj) {
                 }
                 break;
             case 0xF:
-                obj->vars.quadruped.extraKnockbacks = 6;
-                Quadruped_Contact(obj, NULL, NULL, 0, obj->vars.actor.pendingDamage, 0x23, 0, 1);
+                obj->vars.wolf.extraKnockbacks = 6;
+                Wolf_Contact(obj, NULL, NULL, 0, obj->vars.actor.pendingDamage, 0x23, 0, 1);
                 if (obj->update == Actor_SpellHitUpdate) {
-                    obj->update = Quadruped_Update;
+                    obj->update = Wolf_Update;
                 }
                 break;
             case 0x1B:

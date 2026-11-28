@@ -163,19 +163,19 @@ Two alignment facts that help with judging cuts:
 
 4. Names: possibly `thief`, from the string. Low-medium.
 
-## src/game/actors/quadruped
+## src/game/actors/wolf
 
-1. Enemy actor, no strings: init Quadruped_Create, AI Quadruped_Update, update Quadruped_Contact
+1. Enemy actor, no strings: init Wolf_Create, AI Wolf_Update, update Wolf_Contact
    (common caller set).
 
 2. Spec:
    ```
-   src/game/actors/quadruped Quadruped_Create candidate actor (no strings)
+   src/game/actors/wolf Wolf_Create candidate actor (no strings)
    ```
 
-3. Rejected: Quadruped_Update (`ro ok`). Init Quadruped_Create calls Quadruped_Update. Static
-   Quadruped_Defeated is called by Quadruped_Update/Quadruped_Contact, and Quadruped_Wander by
-   Quadruped_TurnToPlayer/Quadruped_Update, so both sides are tied. High.
+3. Rejected: Wolf_Update (`ro ok`). Init Wolf_Create calls Wolf_Update. Static
+   Wolf_Defeated is called by Wolf_Update/Wolf_Contact, and Wolf_Wander by
+   Wolf_TurnToPlayer/Wolf_Update, so both sides are tied. High.
 
 ## src/game/actors/satyr → 3 TUs
 
