@@ -101,7 +101,7 @@ time; `unk_170` state.
   a generic `s32`/`void *` signature would read better.
 - `D_80002F90` (`.rodata`, 0xFA000000): the anonymous initializer of `u8 color[4]` in
   `Minotaur_Create`; the label no longer exists in the build (the row can be dropped or noted).
-- New prototypes added (other TUs' headers): `tu_0A450.h` `func_8000B730`, `TrailEffect_Create`
+- New prototypes added (other TUs' headers): `tu_0A450.h` `Obj_RestorePosKeepY`, `TrailEffect_Create`
   (returns the trail object), externs `gFootstepSfx` (default footstep sfx), `D_800BDCE0`,
   `gMinotaurAxeMtx`, `gHercGrabRootMtx` (matrix indices, like `gBraxisJawMtxLocal`), `gPlayerInvulnTimer`; `tu_304C0.h`
   `Obj_PushOut`, `Obj_CanHit`, `Obj_TakeDamage(attacker, target, damage)` (returns 1 when

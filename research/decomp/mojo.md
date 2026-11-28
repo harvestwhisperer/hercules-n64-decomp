@@ -14,7 +14,7 @@ Evidence:
   `gLevelTable[area].mojo_id`, `.texbank_id` and 0. `actor_type_load` is also called from
   `level/Level_SetupEnvironment` and `level/AresLair_InitScripts` (6 types); `actor_spawn` +
   `Actor_SetParams` from `ares/Ares_SummonWaves` (5 times); `Obj_CopyProps` from
-  `level/func_8003D5F8` (clones an object into a new model object).
+  `level/Obj_ReplaceModel` (clones an object into a new model object).
 - All 54 `mojo` resources of the us archive parse with the layout below (checked with a script on
   `tools/rsc.py extract` output; counts below are over all of them).
 
@@ -29,7 +29,7 @@ Owned data (kept as generated pieces):
 - `.rodata`: the jump tables and floats of the functions, the four strings.
 
 Note: research/decomp/camera.md lists "mojo" callers of `ModifyCamera`, `Camera_SetSectorPreset`,
-`Camera_ResetDefault` and `func_8002CD58` (`Serena_Actions`); none of them is in this TU (no `jal` to
+`Camera_ResetDefault` and `Camera_CanLockOn` (`Serena_Actions`); none of them is in this TU (no `jal` to
 any of them in `src/game/world/mojo`). `Serena_Actions` is in `tu_72FD0`.
 
 ## MOJO level format (as parsed by Mojo_LoadLevel)
@@ -85,9 +85,9 @@ Object kinds (key 4), with the MOJO object names that use them:
 | kind | names | effect |
 |---|---|---|
 | 0x41 | -OBJECT | sound emitter, only once `gDialogVars+0x6C` is set (else type 0) |
-| 0x42 | BUTTNOUT, RDLEVRUP | marker `func_8003D4CC`: `unk_170 = Obj_NoOp`, added to `gSwitchObjects`, model slots 0x66/0x67 get 0x6CE/0x1E0 |
+| 0x42 | BUTTNOUT, RDLEVRUP | marker `SwitchObj_RemovePressed`: `unk_170 = Obj_NoOp`, added to `gSwitchObjects`, model slots 0x66/0x67 get 0x6CE/0x1E0 |
 | 0x43 / 0x44 | CAWATR*, FOWATR*, -C)LVINE / -C)DVINE, )TRBOLDR | type 0 (not created) unless / while `gDialogVars+0x6C` |
-| 0x45 | — | type 0x3C: `func_8005C028(x, y, z)` (npc TU) |
+| 0x45 | — | type 0x3C: `Critter_Create(x, y, z)` (npc TU) |
 | 0x46 | SOUND, -OBJECT | sound emitter (`SoundEmitter_Create(p2, p6, p3)`, p0..p3 copied, start delay `unk_8C` from p1, p4, p5, p7) |
 | 0x47 | MNGWATR1-6 | type 0x5A, `MnemWater_Update`, drawn by `Obj_DrawModelF` |
 | 0x48 | MNDOOR1-4 | type 0x59, `MnemDoor_Update`, own sound emitter (0x1D, bank 2, range 5000) |
@@ -97,10 +97,10 @@ Object kinds (key 4), with the MOJO object names that use them:
 | 0x4F / 0x52 | )CHEST | type 0x39 with model slot 0x3B / 0x3A (`ModelActor_Create`), `Chest_Update`, `ModelActor_Draw`; `Trigger_Add(obj, 7, 1, p10 + 100, 0, gChestDialogNames[p7])` |
 | 0x50 | LBBLADE*, LBSLAB*, LBSPIK* | marker `MovingTrap_Update`: `Obj_UpdateSector`, own sound emitter (range 2000) |
 | 0x51 | FIRE, -OBJECT | marker `Fire_Create`: creates the object itself from x, y, z and p0..p4 |
-| 0x53 | WARP, CUBE | type 0x4C (`func_800267EC`), `Warp_Update`; p9 0x5C..0x63 store it in `gOlympusBraxWarp`..`gOlympusBlockWarp` |
+| 0x53 | WARP, CUBE | type 0x4C (`Obj_CreateGeneric` makes a type 0x47 object, `Obj_CopyProps` sets 0x4C), `Warp_Update`; p9 0x5C..0x63 store it in `gOlympusBraxWarp`..`gOlympusBlockWarp` |
 | 0x54 | WARP, CUBE | type 0x4B: warp-in point (`gWarpInPoints`, max 20) |
 | 0x55 | — | in area 0xB: store the object in `D_801517D8[p3]` |
-| 0x56 | — | `unk_170 = func_8000D170` |
+| 0x56 | — | `unk_170 = FallingBlock_Update` |
 | 0x57 | CAMERA | type 0x3F: GENOBJ camera (`gGenObjCameras`, max 10) |
 | 0x59 | — | `D_800BDD58 = 1` |
 | 0x5A | GOSPDSTL, GRSTATUE, OLKEY1, OLBLOCK, OLPED1/2 | store the object in a story-script global chosen by area and p1 (tables in `Mojo_LoadLevel`) |
@@ -114,8 +114,8 @@ Object kinds (key 4), with the MOJO object names that use them:
 (p0..p10 = `unk_2C`..`unk_54`, keys 11..21.)
 
 Draw classes (chunk 0x04 / `Mojo_SetDrawClass`; render modes from research/decomp/renderstate.md):
-0 opaque (`func_80014044`), 1 not drawn (`Obj_NoOp`, priority -1), 2 translucent, 3 translucent
-pulsing (`func_800143B4`), 7 cut-out, 11 cloud with a 32×32 tile (`func_80015450`), 4/5/6/12
+0 opaque (`Obj_DrawModelProp`), 1 not drawn (`Obj_NoOp`, priority -1), 2 translucent, 3 translucent
+pulsing (`Obj_DrawModelPulse`), 7 cut-out, 11 cloud with a 32×32 tile (`Obj_DrawModelTile32`), 4/5/6/12
 scrolling cloud-mode texture (`Obj_DrawModelScroll`, t scroll 4 / 1 / every 2nd frame / every 2nd frame
 opaque). Classes used by the levels: 1, 2, 5, 6, 7, 11, 12.
 
@@ -125,11 +125,11 @@ opaque). Classes used by the levels: 1, 2, 5, 6, 7, 11, 12.
 |---|---|---|---|
 | 0x00, 0x2F, 0x30 | `Minotaur_Create(.., 10/11/12)`, gBoss | 10-12 | 0x610-0x612, skas 0x94-0xA4 |
 | 0x01 | `Cyclops_Create`, gBoss | 13 | 0x228, skas 0xA5-0xB8; slot 0x6C = 0x31C; `gCyclopsShockwaveImage = Resource_Load(0x31D)` |
-| 0x02, 0x07, 0x0F, 0x20-0x22, 0x32 | `func_8004B80C(.., 0x5D + rand, slot)` (0x02 fixed 0x5E) | 14-18, 20, 21 | skas 0xB9/0xBF shared; then `func_8005175C` (more skas) |
-| 0x27 | `func_8004B80C(.., 0x5D, 22)`, gBoss | 22 | 0x199 |
-| 0x1C-0x1E, 0x2A | `func_8004B80C(.., 0x5D + rand % 5, slot)` | 29-32 | + skas 0xDD-0xE0 (types 0x1C..0x2A) |
-| 0x13, 0x2B, 0x34, 0x2C, 0x2D | `func_8004B80C(.., 0x5D + rand % 5 or % 3, slot)` | 23-27 | skas 0xE7, 0xE1, 0x101-0x103 |
-| 0x33 | `func_8004B80C(.., 0x5D, 28)` | 28 | same + `func_8005154C` |
+| 0x02, 0x07, 0x0F, 0x20-0x22, 0x32 | `Warrior_Create(.., 0x5D + rand, slot)` (0x02 fixed 0x5E) | 14-18, 20, 21 | skas 0xB9/0xBF shared; then `Warrior_LoadAnimSet1` (more skas) |
+| 0x27 | `Warrior_Create(.., 0x5D, 22)`, gBoss | 22 | 0x199 |
+| 0x1C-0x1E, 0x2A | `Warrior_Create(.., 0x5D + rand % 5, slot)` | 29-32 | + skas 0xDD-0xE0 (types 0x1C..0x2A) |
+| 0x13, 0x2B, 0x34, 0x2C, 0x2D | `Warrior_Create(.., 0x5D + rand % 5 or % 3, slot)` | 23-27 | skas 0xE7, 0xE1, 0x101-0x103 |
+| 0x33 | `Warrior_Create(.., 0x5D, 28)` | 28 | same + `Warrior_LoadAnimSet2` |
 | 0x03, 0x11, 0x2E | `Quadruped_Create(.., 0x23/0x24/0x25)` (tu_54760) | 35-37 | skas 0x117-0x123 |
 | 0x08 | `Thief_Create` | 19 | skas 0x104-0x116 |
 | 0x1F | `Witch_Create` | 33 | skas 0x20-0x22 |
@@ -137,19 +137,19 @@ opaque). Classes used by the levels: 1, 2, 5, 6, 7, 11, 12.
 | 0x04, 0x05, 0x09, 0x0A, 0x0C | Chiron, Salmoneus, Aphrodite, Scribe, Cat | 39-42, 44 | |
 | 0x0B, 0x0E, 0x10 | `func_800597B4`, `func_8005A608`, `LittleGirl_Create` (npc) | —, —, 46 | |
 | 0x15, 0x17, 0x24, 0x28, 0x29 | Mayor, Hephaestus, Baker, Zeus, Farmer | 47, 48, 49, 53, 54 | |
-| 0x31, 0x26, 0x25 | `func_8005B854`, `func_8005B994`, `func_8005BC8C` (npc) | 55, 51, 50 | |
-| 0x16 | `func_8000D298(.., 0x38)` | 56 | |
+| 0x31, 0x26, 0x25 | `Tailor_Create`, `Bird_Create`, `Frog_Create` (npc) | 55, 51, 50 | |
+| 0x16 | `CollapsingHut_Create(.., 0x38)` | 56 | |
 | 0x18 | `Braxis_Create`, gBoss | 9 | |
 | 0x19-0x1B | `Mnem_Create(.., 6/7/8)`, gBoss | 6 (0x19 only) | skas 0x2C-0x2E shared |
 | 0x23 | `Harpy_Create` | 34 | |
 
-The fifth argument of `func_8004B80C` is the model slot that `actor_type_load` filled; the fourth
+The fifth argument of `Warrior_Create` is the model slot that `actor_type_load` filled; the fourth
 is 0x5D plus a random 0..2 or 0..4 (a skin choice, unconfirmed). Types used by the levels' 0x31
 chunks (decimal): 0-5, 7-10, 12, 13, 15-17, 19, 21, 23-25, 28-35, 37-39, 41, 42, 44, 46-49. Type
-0x27 is in the `func_8005175C` group of `actor_type_load` too.
+0x27 is in the `Warrior_LoadAnimSet1` group of `actor_type_load` too.
 
 `Actor_SetParams` defaults (p0 / health / p2 / p3 / p5 / p6 / p10; template values > 0 win):
-Minotaur 1000/2000/0/300/50/0/300, thief 100/200/0/50/300/0/300, `func_8004B80C` types
+Minotaur 1000/2000/0/300/50/0/300, thief 100/200/0/50/300/0/300, `Warrior_Create` types
 200/300/0/100/300/100..150/300 (0x07: 300/500/0/150/300/135/300, 0x0F/0x27:
 250/600/0/200/300/150/300), tu_54760 types p10 = 1, Braxis health 1000, type 0x16 all 0,
 default 100/100/0/100/1/0/300; p7 (`unk_48`) is copied only for types 0x13, 0x1C-0x1E,
@@ -160,7 +160,7 @@ default 100/100/0/100/1/0/300; p7 (`unk_48`) is copied only for types 0x13, 0x1C
 | Function | What | Callers | Status | Proposed name |
 |---|---|---|---|---|
 | `Mojo_SetDrawClass` | template draw class: update function, `RenderState_Pack`, priority, scroll, `sMojoModelMode` | `Mojo_LoadLevel` (chunks 0x04, 0x01, names with `)`) | matching | `Mojo_SetDrawClass` (tentative) |
-| `Obj_CopyProps` | copy an object's properties into another (42 fields), or reset them when the source is NULL | `Mojo_LoadLevel`, `level/func_8003D5F8` | matching | `Obj_CopyProps` (tentative) |
+| `Obj_CopyProps` | copy an object's properties into another (42 fields), or reset them when the source is NULL | `Mojo_LoadLevel`, `level/Obj_ReplaceModel` | matching | `Obj_CopyProps` (tentative) |
 | `Mojo_SetProperty` | apply a MOJO property (key, value) to the template | `Mojo_LoadLevel` (chunk 0x03) | matching | `Mojo_SetProperty` (tentative; "mojo" string) |
 | `Mojo_LoadLevel` | parse a MOJO level and create its objects | `tu_0A450/Area_Enter` | NON_MATCHING: register allocation / block layout (ROM keeps the constant 1 in `$fp`, a second chunk pointer in `$s3`, frame 0x260 vs 0x248, 0x174 bytes longer) | — (keep) |
 | `actor_type_load` | load an actor type's model and animations once per level | `Mojo_LoadLevel`, level | matching (all versions) | `Actor_LoadType` (tentative, optional) |
@@ -198,15 +198,15 @@ project's style; their current names are already tentative.
 - `tu_66480.h` declares the story-script object slots (`gGosPedestal0`..`gGosPedestal4`,
   `gAresLairObjects`, `D_801517D8` arrays) as `s32`; they hold `Object *` (`gAresLairObjects`, `D_801517D8`
   are arrays indexed by a counter / `unk_38`). `Mojo_LoadLevel` casts through `SLOT()`.
-- `func_8003D4CC` (level.h, `void (void)`) is used only as an `unk_170` marker value here.
+- `SwitchObj_RemovePressed` (level.h, `void (void)`) is used only as an `unk_170` marker value here.
 - Sizes: `gActorTypeLoaded` 0xD4 (0x35 words; `gActorTypeLoaded+0xD0` is its last element), `gWarpInPoints` 0x50,
   `gGenObjCameras` 0x28, `gShadowObjects` 0xC8.
-- New prototypes added: `ares.h` (new: `func_8004B80C`, `func_8005154C`, `func_8005175C`),
+- New prototypes added: `ares.h` (new: `Warrior_Create`, `Warrior_LoadAnimSet2`, `Warrior_LoadAnimSet1`),
   `tu_56610.h` (new: `Satyr_Create`), `tu_0A450.h` (`AreaExit_Update`, `LevelBounds_Reset`,
-  `LevelBounds_AddModel`, `func_8000D170`, `func_8000D298`, `Warp_Update`, `Chest_Update`,
+  `LevelBounds_AddModel`, `FallingBlock_Update`, `CollapsingHut_Create`, `Warp_Update`, `Chest_Update`,
   `MovingTrap_Update`, `MnemTarget_Update`, `MnemSpout_Update`, `MnemDoor_Update`, `MnemWater_Update`),
   `tu_304C0.h` (`PushBlock_Init`, `Throwable_Init`, `Spawner_Update`, `Obj_UpdateSector`),
-  `tu_3E260.h` (`func_8003F874`, sets `D_800B5AB0`), `tu_7A8B0.h` (`func_8007CFC8`,
+  `tu_3E260.h` (`Model_SetRgba16Repeat`, sets `gModelRgba16Repeat`), `tu_7A8B0.h` (`WarpFx_Create`,
   `Fire_Create`).
 
 ## Version differences
@@ -235,7 +235,7 @@ Line for docs/version_diffs.md (PAL section):
 
 Names proposed (tentative): `sMojoStoreNextObject` (`sMojoStoreNextObject`), `sMojoChestModelSlot`
 (`sMojoChestModelSlot`), `sMojoModelMode` (`sMojoModelMode`), `gSwitchObjects`/`gSwitchObjectCount`
-(`gSwitchObjects`/`gSwitchObjectCount`, the objects with update `func_8003D4CC`, filtered by level).
+(`gSwitchObjects`/`gSwitchObjectCount`, the objects with update `SwitchObj_RemovePressed`, filtered by level).
 Not identified: `D_800B5CF8..D_800B5D00` (only cleared), `D_800BDD58` (set by kind 0x59, cleared by
 actor chunks, read by the archer creator in tu_56610). `gDialogVars+0x6C` is `gDialogVars` + 0x6C.
 

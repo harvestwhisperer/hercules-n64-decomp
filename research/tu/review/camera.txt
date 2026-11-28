@@ -1,19 +1,19 @@
 # src/game/gfx/camera  us 2ABE0-2E080  21 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
-START | func_80029FE0 | 80029FE0 | 0x250 | - | - | data:D_800B4CD4:1 | - | tu_0A450 tu_13540 tu_1C7E0 tu_26510 tu_72FD0 | 4 | -
-open ro ok | func_8002A230 | 8002A230 | 0x170 | - | - | data:D_800B4CD4:1 | - | tu_0A450 tu_13540 tu_1C7E0 tu_26510 | 4 | -
-open ro ok | func_8002A3A0 | 8002A3A0 | 0xA0 | - | Camera_UpdateFollow | - | - | collision tu_1C7E0 | 1 | -
-open ro ALIGN us | Camera_UpdateFollow | 8002A440 | 0xD98 | - | - | data:gCameraModes:1 data:D_800B4C70:1 data:D_800B4CD4:1 data:D_800B4E28:1 data:D_800B4F0C:1 | func_8002A3A0 func_8002B1D8 Camera_SetMode func_8002C4B4 | quat sqrtf tu_0A450 tu_13540 tu_19450 tu_1C7E0 tu_26510 tu_304C0 tu_5E9E0 | 7 | Unknown camera target obj99\n || Unknown camera target object!\n
-no | func_8002B1D8 | 8002B1D8 | 0x348 | - | Camera_UpdateFollow | - | Camera_RaysBlocked Camera_SetMode | tu_0A450 tu_26510 | 3 | -
-open ro ALIGN us | Camera_RaysBlocked | 8002B520 | 0x2E0 | - | func_8002B1D8 func_8002C4B4 | - | - | collision sqrtf tu_1C7E0 tu_5E9E0 | 2 | -
-open ro ok | Camera_SetMode | 8002B800 | 0x570 | - | Camera_UpdateFollow func_8002B1D8 func_8002C6B4 Camera_ResetDefault | braxis:1 dialog:2 level:1 tu_0A450:4 tu_19450:1 tu_46700:1 tu_66C50:5 tu_6BA50:5 tu_72FD0:5 | - | tu_0A450 tu_18AA0 | 3 | -
-open ro ALIGN us | func_8002BD70 | 8002BD70 | 0x284 | - | - | data:D_800B4E28:1 | - | sqrtf tu_0A450 tu_13540 tu_1C7E0 | 2 | -
-no | func_8002BFF4 | 8002BFF4 | 0x1D4 | - | - | data:D_800B4F0C:1 | - | sqrtf tu_0A450 tu_13540 tu_1C7E0 | 1 | -
-no | func_8002C1C8 | 8002C1C8 | 0x2EC | - | - | data:D_800B4F0C:1 | - | sqrtf tu_0A450 tu_13540 tu_1C7E0 tu_26510 | 1 | -
-no | func_8002C4B4 | 8002C4B4 | 0x200 | - | Camera_UpdateFollow | - | Camera_RaysBlocked | cosf sinf | 6 | -
-no | func_8002C6B4 | 8002C6B4 | 0x474 | - | - | data:D_800B4E28:1 | Camera_SetMode | sqrtf tu_0A450 tu_13540 tu_1C7E0 tu_304C0 | 9 | -
-no | func_8002CB28 | 8002CB28 | 0x230 | - | - | data:D_800B4E28:1 | - | collision sqrtf tu_0A450 tu_13540 tu_18AA0 tu_1C7E0 | 1 | -
-no | func_8002CD58 | 8002CD58 | 0x34 | - | - | tu_72FD0:1 | - | - | 1 | -
+START | Camera_UpdateAim | 80029FE0 | 0x250 | - | - | data:D_800B4CD4:1 | - | tu_0A450 tu_13540 tu_1C7E0 tu_26510 tu_72FD0 | 4 | -
+open ro ok | Camera_UpdateFirstPerson | 8002A230 | 0x170 | - | - | data:D_800B4CD4:1 | - | tu_0A450 tu_13540 tu_1C7E0 tu_26510 | 4 | -
+open ro ok | Camera_BehindPlayerClear | 8002A3A0 | 0xA0 | - | Camera_UpdateFollow | - | - | collision tu_1C7E0 | 1 | -
+open ro ALIGN us | Camera_UpdateFollow | 8002A440 | 0xD98 | - | - | data:gCameraModes:1 data:D_800B4C70:1 data:D_800B4CD4:1 data:D_800B4E28:1 data:D_800B4F0C:1 | Camera_BehindPlayerClear Camera_ResolveBlockedView Camera_SetMode Camera_FindClearBehind | quat sqrtf tu_0A450 tu_13540 tu_19450 tu_1C7E0 tu_26510 tu_304C0 tu_5E9E0 | 7 | Unknown camera target obj99\n || Unknown camera target object!\n
+no | Camera_ResolveBlockedView | 8002B1D8 | 0x348 | - | Camera_UpdateFollow | - | Camera_RaysBlocked Camera_SetMode | tu_0A450 tu_26510 | 3 | -
+open ro ALIGN us | Camera_RaysBlocked | 8002B520 | 0x2E0 | - | Camera_ResolveBlockedView Camera_FindClearBehind | - | - | collision sqrtf tu_1C7E0 tu_5E9E0 | 2 | -
+open ro ok | Camera_SetMode | 8002B800 | 0x570 | - | Camera_UpdateFollow Camera_ResolveBlockedView Camera_UpdateMoveToClear Camera_ResetDefault | braxis:1 dialog:2 level:1 tu_0A450:4 tu_19450:1 tu_46700:1 tu_66C50:5 tu_6BA50:5 tu_72FD0:5 | - | tu_0A450 tu_18AA0 | 3 | -
+open ro ALIGN us | Camera_UpdateFromEyeSmooth | 8002BD70 | 0x284 | - | - | data:D_800B4E28:1 | - | sqrtf tu_0A450 tu_13540 tu_1C7E0 | 2 | -
+no | Camera_UpdateBoss | 8002BFF4 | 0x1D4 | - | - | data:D_800B4F0C:1 | - | sqrtf tu_0A450 tu_13540 tu_1C7E0 | 1 | -
+no | Camera_UpdateApproach | 8002C1C8 | 0x2EC | - | - | data:D_800B4F0C:1 | - | sqrtf tu_0A450 tu_13540 tu_1C7E0 tu_26510 | 1 | -
+no | Camera_FindClearBehind | 8002C4B4 | 0x200 | - | Camera_UpdateFollow | - | Camera_RaysBlocked | cosf sinf | 6 | -
+no | Camera_UpdateMoveToClear | 8002C6B4 | 0x474 | - | - | data:D_800B4E28:1 | Camera_SetMode | sqrtf tu_0A450 tu_13540 tu_1C7E0 tu_304C0 | 9 | -
+no | Camera_UpdateFromEye | 8002CB28 | 0x230 | - | - | data:D_800B4E28:1 | - | collision sqrtf tu_0A450 tu_13540 tu_18AA0 tu_1C7E0 | 1 | -
+no | Camera_CanLockOn | 8002CD58 | 0x34 | - | - | tu_72FD0:1 | - | - | 1 | -
 no | Camera_Save | 8002CD8C | 0x128 | - | Camera_UseAreaCamera | tu_0A450:1 tu_19450:1 | - | - | 0 | -
 no | Camera_Restore | 8002CEB4 | 0x128 | - | - | tu_0A450:1 tu_19450:2 | - | - | 0 | -
 no | Camera_UseAreaCamera | 8002CFDC | 0xF0 | - | - | tu_19450:1 | Camera_Save Camera_UpdateFixed | - | 0 | -

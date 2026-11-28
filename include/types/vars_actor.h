@@ -78,7 +78,7 @@ typedef struct WanderVars {
 } WanderVars;
 SIZE_ASSERT(WanderVars, 0x74);
 
-/* MOJO display-list objects drawn by func_80014044, Obj_DrawModelScroll or func_80015450. */
+/* MOJO display-list objects drawn by Obj_DrawModelProp, Obj_DrawModelScroll or Obj_DrawModelTile32. */
 typedef struct PropVars {
     /* 0x02C */ s32 weight; /* MOJO p0 */
     /* 0x030 */ u8 pad_30[0x4];
@@ -154,7 +154,7 @@ typedef struct PushBlockVars {
     /* 0x064 */ u8 pad_64[0x30];
     /* 0x094 */ union {
         s32 noGravity; /* other blocks in area 0x12: set by the first push, which has no gravity */
-        s32 zone; /* gOlympusBlock1..3: z zone 0 / 1 / 2 (func_80039F28) */
+        s32 zone; /* gOlympusBlock1..3: z zone 0 / 1 / 2 (OlympusBlock_Update) */
     } olympus;
     /* 0x098 */ s32 maxY; /* gOlympusBlock1..3: start y; the block is put back when it rises above it */
     /* 0x09C */ s32 pushHeading; /* heading of the push (16-bit angle) */
@@ -222,7 +222,7 @@ typedef struct BreakableVars {
     /* 0x04C */ u8 pad_4C[0x4];
     /* 0x050 */ s32 actorType; /* MOJO p9: non-zero = a spawner (back to Spawner_Update after a spell stun) */
     /* 0x054 */ u8 pad_54[0x20];
-    /* 0x074 */ struct Object *slider; /* gGrypStatue0..3: object started (func_800381EC) when it breaks */
+    /* 0x074 */ struct Object *slider; /* gGrypStatue0..3: object started (GrypSlider_Update) when it breaks */
     /* 0x078 */ s32 spellStun; /* 1 while frozen by a spell */
     /* 0x07C */ u8 pad_7C[0x8];
     /* 0x084 */ s32 dropItem;
@@ -285,14 +285,14 @@ typedef struct CameraVars {
     /* 0x05C */ s32 wantedDist; /* by the player's speed (D_80145FC0..CC) */
     /* 0x060 */ s32 turnAngle; /* heading difference before it turns behind the player */
     /* 0x064 */ s32 prevMode;
-    /* 0x068 */ s32 jumpToClear; /* mode 11: move to sCameraClearPos at once (func_8002C4B4 result, always 0) */
+    /* 0x068 */ s32 jumpToClear; /* mode 11: move to sCameraClearPos at once (Camera_FindClearBehind result, always 0) */
     /* 0x06C */ s32 pitchSettled; /* mode 18: pitch within 12 */
     /* 0x070 */ s32 yawSettled; /* mode 18: yaw within 12 */
     /* 0x074 */ u8 pad_74[0x4];
     /* 0x078 */ s32 lookHeight; /* height above the target looked at (modes 10, 12, 18) */
     /* 0x07C */ s32 backZ; /* mode 18: z distance behind the player */
     /* 0x080 */ struct Object *eye; /* object the camera sits at (modes 10, 12: GENOBJ camera, dialog) */
-    /* 0x084 */ s32 firstFrame; /* set by a mode change: func_8002BD70 snaps its smoothed target */
+    /* 0x084 */ s32 firstFrame; /* set by a mode change: Camera_UpdateFromEyeSmooth snaps its smoothed target */
     /* 0x088 */ u8 pad_88[0x18];
 } CameraVars;
 SIZE_ASSERT(CameraVars, 0x74);
@@ -406,7 +406,7 @@ typedef struct CatVars {
 } CatVars;
 SIZE_ASSERT(CatVars, 0x74);
 
-/* Roaming animal (type 0x3D, func_8005B994; actor type 0x26 copies all MOJO parameters over 0x2C..0x54):
+/* Roaming animal (type 0x3D, Bird_Create; actor type 0x26 copies all MOJO parameters over 0x2C..0x54):
  * walks between its start point and three waypoints. */
 typedef struct RoamerVars {
     /* 0x02C */ s32 point[3][3]; /* MOJO p0..p8: waypoints 1..3 (x, y, z) */
@@ -423,7 +423,7 @@ typedef struct RoamerVars {
 } RoamerVars;
 SIZE_ASSERT(RoamerVars, 0x74);
 
-/* Hopping animal (type 0x3B, func_8005BC8C). */
+/* Hopping animal (type 0x3B, Frog_Create). */
 typedef struct HopperVars {
     /* 0x02C */ s32 weight; /* 200 (then MOJO p0: actor type 0x25 copies all MOJO parameters) */
     /* 0x030 */ u8 pad_30[0x28];
@@ -435,7 +435,7 @@ typedef struct HopperVars {
 } HopperVars;
 SIZE_ASSERT(HopperVars, 0x74);
 
-/* Small animal (type 0x3C, func_8005C028). */
+/* Small animal (type 0x3C, Critter_Create). */
 typedef struct CritterVars {
     /* 0x02C */ s32 weight; /* 200 */
     /* 0x030 */ u8 pad_30[0x28];

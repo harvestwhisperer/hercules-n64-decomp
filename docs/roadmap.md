@@ -157,7 +157,7 @@ from the `ultralib` submodule (headers only); a TU's exported prototypes and glo
   the audio thread's stack inside `gAudioThread` (thread 0x1B0 + stack 0x800) has no label
 - [x] second pass, six workers, 15 TUs, 110 functions: 103 match in every version, 7 are C under
   `NON_MATCHING` (PAL `mainproc` stays asm in PAL only). First C with version differences: PAL's
-  `boot`, `idle`, `prenmi_proc`, `Gfx_WaitFrame`, `func_800269B8`, the fade resource IDs
+  `boot`, `idle`, `prenmi_proc`, `Gfx_WaitFrame`, `Game_InitGlobals`, the fade resource IDs
   (`docs/version_diffs.md`):
   - `src/game/core/main` 26/26 (PAL 25): boot, idle/main/pre-NMI threads, main loop, frame begin/end
   - `src/game/core/resource` 24/27: resource table, model slots, ska slots, texture bank, sectors
@@ -269,8 +269,14 @@ from the `ultralib` submodule (headers only); a TU's exported prototypes and glo
     (two `ModelSlot_*` loaders now match); `gSceneLights`, `gMenuResIds`, `gShadowObjects`,
     `gLevelTable` and ~140 other duplicated local declarations removed
   - `Item_ShowPickup(item)`; `gItems` is `Item[91]`; icon scalars are `gIconTable[]` entries
-- [ ] open from the seventh pass: no names for the type-0x18 enemy family or the `quadruped`
-  species; probable game bugs are collected in `docs/game_bugs.md`
+- [ ] open from the seventh pass: no name for the `quadruped` species (the type-0x18 family is
+  `Warrior_*`, tentative, after its `WarriorVars` view); probable game bugs are collected in
+  `docs/game_bugs.md`
+- [x] naming pass for the remaining game placeholders (six read-only workers): 110 of 118
+  functions named (all tentative; evidence in each TU's `research/decomp/<tu>.md`, "Naming
+  pass"), 8 kept with their partial evidence in the atlas notes (empty hooks, the unknown type-6
+  object, two unused NPC creators); 4 data labels named with them (`gWarriorAnimSet1Loaded`,
+  `gWarriorAnimSet2Loaded`, `gTexList`, `gModelRgba16Repeat`). Library placeholders not done yet
 - [x] source layout: headers beside their sources (`src/game/<group>/<tu>.h`), types in
   `include/types/`; game TUs grouped into `core`, `math`, `gfx`, `world`, `ui`, `player`, `actors`
   for navigation only (the three `__FILE__` strings are `D:/Dev/Hercules/<NAME>.c`: the original

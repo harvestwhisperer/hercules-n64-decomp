@@ -16,9 +16,9 @@ no | Hercules_Jump | 8006D908 | 0x1A4 | - | Hercules_Update | tu_0A450:1 | - | a
 no | Hercules_Update | 8006DAAC | 0x1874 | - | Hercules_Create Hercules_Init Hercules_WalkPath | pause:1 tu_0A450:2 | Hercules_Die Hercules_AnimMove Hercules_EndLift Hercules_Actions Hercules_Jump Hercules_UpdateSector Hercules_ScanContacts Hercules_Spells Hercules_Footsteps | audio camera collision dialog random sprintf sqrtf string tu_0A450 tu_19450 tu_1C7E0 tu_26130 tu_26510 tu_304C0 tu_3E260 tu_66480 tu_7A8B0 | 24 | DLOBJ_%s_%d
 no | Hercules_UpdateSector | 8006F320 | 0x258 | - | Hercules_Update | - | Hercules_WalkPath | camera tu_19450 tu_304C0 | 1 | Camera index: %d referes to invalid path.\n
 no | Hercules_ScanContacts | 8006F578 | 0xEAC | - | Hercules_Update | - | Hercules_TakeHit | ares audio minotaur npc random tu_18AA0 tu_304C0 tu_4A0E0 tu_525B0 tu_54760 tu_56610 tu_7A8B0 tu_84A90 tu_85C10 | 20 | -
-no | func_80070424 | 80070424 | 0x178 | - | func_8007059C | - | - | collision random tu_0A450 tu_17620 tu_18AA0 tu_26510 tu_3E260 | 1 | -
-no | func_8007059C | 8007059C | 0x2AC | - | Hercules_Spells | - | func_80070424 | audio tu_17620 tu_1C7E0 tu_272F0 tu_7A8B0 | 0 | -
-no | Hercules_Spells | 80070848 | 0xD14 | - | Hercules_Update | - | func_8007059C | ares audio minotaur npc tu_26510 tu_304C0 tu_3E260 tu_4A0E0 tu_525B0 tu_54760 tu_56610 tu_7A8B0 tu_84A90 tu_85C10 | 2 | -
+no | RockPiece_Update | 80070424 | 0x178 | - | EarthSpell_Create | - | - | collision random tu_0A450 tu_17620 tu_18AA0 tu_26510 tu_3E260 | 1 | -
+no | EarthSpell_Create | 8007059C | 0x2AC | - | Hercules_Spells | - | RockPiece_Update | audio tu_17620 tu_1C7E0 tu_272F0 tu_7A8B0 | 0 | -
+no | Hercules_Spells | 80070848 | 0xD14 | - | Hercules_Update | - | EarthSpell_Create | ares audio minotaur npc tu_26510 tu_304C0 tu_3E260 tu_4A0E0 tu_525B0 tu_54760 tu_56610 tu_7A8B0 tu_84A90 tu_85C10 | 2 | -
 no | Hercules_TakeHit | 8007155C | 0x128 | - | Hercules_ScanContacts | tu_0A450:1 tu_56610:1 tu_7A8B0:1 | - | random tu_304C0 tu_3E260 | 0 | -
 no | Hercules_LockedUpdate | 80071684 | 0x9C | - | - | tu_0A450:1 | - | collision tu_3E260 tu_66480 | 0 | -
 no | Hercules_WalkPath | 80071720 | 0x21C | - | Hercules_UpdateSector Hercules_InitPaths | tu_0A450:4 | Hercules_Update Hercules_Footsteps | camera collision sqrtf tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 1 | -

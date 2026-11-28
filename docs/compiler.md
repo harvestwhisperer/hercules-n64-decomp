@@ -116,7 +116,7 @@ Reproduce (after `tools/setup/setup_sn.sh` and `make VERSION=us`):
 
 ```
 tools/compare_func.py -t sn272 research/compiler/probe_float.c   Mtx3_Identity Vec3_Dot Vec3_Scale
-tools/compare_func.py -t sn272 research/compiler/probe_nonleaf.c func_800266F0 ModelActor_Destroy func_8007CFC8
+tools/compare_func.py -t sn272 research/compiler/probe_nonleaf.c Game_Init ModelActor_Destroy WarpFx_Create
 ```
 
 ## Evidence from the ROM before probing

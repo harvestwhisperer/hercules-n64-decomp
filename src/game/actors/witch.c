@@ -104,10 +104,10 @@ void Witch_Update(Object *obj) {
         }
         Obj_BumpActors(obj, 100, 100, 100, 100, 0);
         if (obj->worldPos[1] > obj->vars.witch.restY) {
-            func_8000B75C(obj);
+            Obj_RestorePosKeepRot(obj);
             obj->worldPos[1] = obj->vars.witch.restY;
         } else if (obj->worldPos[1] < obj->vars.witch.restY - obj->height) {
-            func_8000B75C(obj);
+            Obj_RestorePosKeepRot(obj);
             obj->worldPos[1] = obj->vars.witch.restY - obj->height;
         }
         if (!done) {
@@ -180,10 +180,10 @@ void Witch_Update(Object *obj) {
     }
     Obj_BumpActors(obj, 100, 100, 100, 100, 0);
     if (obj->worldPos[1] > obj->vars.witch.restY) {
-        func_8000B75C(obj);
+        Obj_RestorePosKeepRot(obj);
         obj->worldPos[1] = obj->vars.witch.restY;
     } else if (obj->worldPos[1] < obj->vars.witch.restY - obj->height) {
-        func_8000B75C(obj);
+        Obj_RestorePosKeepRot(obj);
         obj->worldPos[1] = obj->vars.witch.restY - obj->height;
     }
 }
@@ -252,10 +252,10 @@ void Witch_Hurt(Object *obj) {
                 }
                 Obj_BumpActors(obj, 100, 100, 100, 100, 0);
                 if (obj->worldPos[1] > obj->vars.witch.restY) {
-                    func_8000B75C(obj);
+                    Obj_RestorePosKeepRot(obj);
                     obj->worldPos[1] = obj->vars.witch.restY;
                 } else if (obj->worldPos[1] < obj->vars.witch.restY - obj->height) {
-                    func_8000B75C(obj);
+                    Obj_RestorePosKeepRot(obj);
                     obj->worldPos[1] = obj->vars.witch.restY - obj->height;
                 }
             } else {

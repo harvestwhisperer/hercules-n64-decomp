@@ -21,7 +21,7 @@ The TU owns everything between a model resource and a drawn, animated actor:
    2, 6, 7 load nothing. `Model_Convert` also emits `gDPSetAlphaCompare(G_AC_THRESHOLD)` and a
    zero blend color first, skips texture loads in model slots 0x6A..0x71 and ST edits in slot 0x85.
    `Model_ConvertMode2` (model mode 2) omits the tile sizes, forces 32x32 wrap masks for RGBA, loads
-   RGBA16 textures `D_800B5AB0 + 1` times as tall (set by `func_8003F874` from `Mojo_LoadLevel`,
+   RGBA16 textures `gModelRgba16Repeat + 1` times as tall (set by `Model_SetRgba16Repeat` from `Mojo_LoadLevel`,
    `actor_type_load`, …) and RGBA32 as 32x32.
    The unreferenced strings `version=%x`, `flags=%d`, `#vtxs=%d`, `#dls=%d`, `#textures=%d`,
    `#nodes=%d` (`D_80002B6C`, first in `Model_ConvertMode2`'s `.rodata`) are debug prints of the
@@ -50,7 +50,7 @@ The TU owns everything between a model resource and a drawn, animated actor:
 The TU name `src/game/gfx/model` (tentative) fits: model actor objects, their animation interface,
 their drawing and the model resource converter. No `__FILE__` string.
 
-Data: `.data` `D_800B5AB0` (= 1). `.rodata`: strings, float/double pools and jump tables of
+Data: `.data` `gModelRgba16Repeat` (= 1). `.rodata`: strings, float/double pools and jump tables of
 the functions; `D_80002B00`/`D_80002B20`/`D_80002B30` (strings shared by the two converters) and
 `D_80002B6C` (folded debug strings) stay `INCLUDE_RODATA` stubs while the converters are
 `INCLUDE_ASM`.
@@ -64,9 +64,9 @@ No version differences (all 23 functions `same` in p1999, p2000, PAL).
 | `CheckRdramAddr` | fatal error unless the address is in RDRAM `0x80000000..0x80400000` (`below 0x%x` / `above 0x%x`) | `ModelActor_Draw`, `ModelActor_DrawAttached` (model data) | matching | `CheckRdramAddr` (tentative) |
 | `SkaAnim_Create` | malloc 0x60 + `ska_anim_init(anim, model)` | `ModelActor_Create` | matching | `SkaAnim_Create` (tentative) |
 | `ModelActor_Draw` | model actor update/draw (above) | `ModelActor_Create` (as `update`); also stored as `update` by creators (npc, tu_54760, …) | NON_MATCHING: written with macros for the 30 per-slot fade cases; the ROM repeats the code per case (C 0x14B8 bytes vs 0x1808) | (keep) |
-| `Obj_DrawAttached` | draw an object's model at its matrix ×16; type 0x20 with `unk_34 == 0` draws its owner's (`unk_88` or `gBreakableActors[unk_30]`) skeleton re-posed at `gHercSheathMtxLocal` | `Obj_PickUp`, `func_8004B750`, `func_8004B7D8` | matching | `Obj_DrawModel` (tentative) |
-| `ModelActor_DrawAttached` | skinned draw with held-item nodes 0/1 (slots 14-18, 20-22, 29-32) or 8/9 (23-28) exported to `gActorSheathMtx`/`gActorWeaponMtx` | `Obj_PickUp`, `Actor_Grabbed`, `func_8004B7D8` | NON_MATCHING: store order of `gActorSheathMtx` and `rot_num` (4 insns) | `ModelActor_DrawSkinned` (tentative) |
-| `func_8003F874` | sets `D_800B5AB0` (RGBA16 texture repeat count − 1 for mode-2 conversion) | `Mojo_LoadLevel`, `actor_type_load`, `Game_LoadSharedResources`, `Breakables_LoadModels` and 7 more | matching | — |
+| `Obj_DrawAttached` | draw an object's model at its matrix ×16; type 0x20 with `unk_34 == 0` draws its owner's (`unk_88` or `gBreakableActors[unk_30]`) skeleton re-posed at `gHercSheathMtxLocal` | `Obj_PickUp`, `Warrior_Draw`, `Warrior_DrawHeld` | matching | `Obj_DrawModel` (tentative) |
+| `ModelActor_DrawAttached` | skinned draw with held-item nodes 0/1 (slots 14-18, 20-22, 29-32) or 8/9 (23-28) exported to `gActorSheathMtx`/`gActorWeaponMtx` | `Obj_PickUp`, `Actor_Grabbed`, `Warrior_DrawHeld` | NON_MATCHING: store order of `gActorSheathMtx` and `rot_num` (4 insns) | `ModelActor_DrawSkinned` (tentative) |
+| `Model_SetRgba16Repeat` | sets `gModelRgba16Repeat` (RGBA16 texture repeat count − 1 for mode-2 conversion) | `Mojo_LoadLevel`, `actor_type_load`, `Game_LoadSharedResources`, `Breakables_LoadModels` and 7 more | matching | — |
 | `ModelActor_Destroy` | destroy: free node matrices, `ska_anim_free`, free anim, `Obj_Free` | `ModelActor_Create` (as `destroy`), `Iolaus_Destroy` | matching | `ModelActor_Destroy` (tentative) |
 | `ModelActor_Create` | create a model actor for model slot at (x, y, z) | about 45 (creators, `Mojo_LoadLevel`) | matching | `ModelActor_Create` (tentative) |
 | `ModelActor_AnimLoop` | advance looping animation; 1 on wrap | about 60 | matching | `ModelActor_AnimLoop` (tentative) |
@@ -76,7 +76,7 @@ No version differences (all 23 functions `same` in p1999, p2000, PAL).
 | `ModelActor_SetAnim` | start animation unless playing (double speed for `unk_88 + 0xC0`, model 9 blends 8 frames) | about 140 | matching | `ModelActor_SetAnim` (tentative) |
 | `ModelActor_StartAnim` | start animation from 0 without blend unless playing | 36 | matching | — |
 | `ModelActor_RestartAnim` | restart animation from 0 | 34 | matching | `ModelActor_RestartAnim` (tentative) |
-| `ModelActor_RewindAnim` | rewind the current animation | `func_8000E438` | matching | — |
+| `ModelActor_RewindAnim` | rewind the current animation | `BreakAnim_Update` | matching | — |
 | `ModelActor_SwitchAnim` | switch animation keeping the time | 13 | matching | — |
 | `ModelActor_SwitchAnimBlend` | switch animation at time + offset with blend | 5 | matching | — |
 | `ModelActor_SetAnimAt` | start animation at a time with blend | 8 | matching | — |
@@ -182,7 +182,7 @@ Line for `docs/version_diffs.md`: none (no differences).
   (hair nodes first) 8 `!Sheath`, 9 `!Weapon`. Exports before `guMtxCatL` with the object matrix
   are model space (`...Local` names in the rename map), after it view space.
 - `gRotMats` is the "ROT_MATS" table of `src/game/math/matrix` (`Mtx[0x140][2]`, index `rot_num`).
-- `D_800B5AB0` / `func_8003F874`: always set to 0 or 1 (41 calls each) around model loads; with 1,
+- `gModelRgba16Repeat` / `Model_SetRgba16Repeat`: always set to 0 or 1 (41 calls each) around model loads; with 1,
   mode-2 RGBA16 textures load twice their height. No name proposed.
 - `D_800BD368` / `D_800C8198` (node indices of model 0x79) are never written by any C: always 0.
 - Function names proposed (rename map): `Obj_DrawAttached`, `ModelActor_DrawAttached` (both draw
@@ -196,3 +196,19 @@ Line for `docs/version_diffs.md`: none (no differences).
 `ModelActor_SetAnim` / `ModelActor_SwitchAnim` `vars.actor.animBase` (0x88) (`types/vars_actor.h`).
 Model slot 0x2A (the scribe) tests `vars.npc.distanceFade` (0x78); `Obj_DrawAttached` reads a type
 0x20 object's `vars.throwable` `ownDl`, `ownerModel`, `kind`.
+
+## Naming pass (remaining placeholders)
+
+- `Model_SetRgba16Repeat` (tentative). Sets `gModelRgba16Repeat` (`.data`, initial
+  1): `Model_ConvertMode2` loads RGBA16 textures `gModelRgba16Repeat + 1` times their height. About 40
+  callers bracket model loads with `(0)` ... `(1)` (`Hercules_LoadModel`, `actor_type_load`,
+  `Mojo_LoadLevel` spawner/cracked-wall models, `Game_LoadSharedResources`, `serena`, `iolaus`,
+  `level`), but every bracketed load is `Resource_LoadModel` (mode 1 → `Model_Convert`, which
+  never reads the variable); the only mode-2 loads (`Mojo_LoadLevel`, scrolling/cloud draw
+  classes) happen outside the brackets with the value 1. The calls have no effect.
+  `gModelRgba16Repeat` could become `gModelRgba16Repeat` (not renamed here).
+- `func_80042004` — kept. `Gfx *(Gfx *dl, s32 flags)` returning `dl`: an empty display-list
+  hook. `Model_Convert` calls it with -1 after the alpha-compare / blend-color prelude and with
+  texture byte 1 bit 1 (`textures[idx].data[1] & 2`) after each texture load command;
+  `Model_ConvertMode2` does not call it. Probably a per-texture render-mode hook whose body was
+  compiled out; nothing says what the flag meant.

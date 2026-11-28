@@ -18,7 +18,7 @@ stays `INCLUDE_ASM` for PAL only (readable PAL C under `NON_MATCHING`).
   filter on, `Audio_Init`, gfx client (`Gfx_InitClient`), `Rumble_Init`, then
   `"CODE TOO BIG"` if `main_BSS_END` > 0x801DA800 (the Z buffer address used by the frame start).
   Main loop: `Game_Update` per frame until `sRestartRequested` (restart), then
-  `Game_Reset` (destroy objects, free level resources) + `func_8001AA30`.
+  `Game_Reset` (destroy objects, free level resources) + `Game_Reinit`.
 - **Frame**: `Game_Update` (one game frame) ends with `Frame_Advance`: `Gfx_EndFrame` ends the
   display list (`gDPFullSync`/`gSPEndDisplayList`), writes back the cache, waits for the previous
   task (`Gfx_WaitFrame`, from the 2nd frame) and sends `ScTask sGfxTasks[fb]` with
@@ -81,7 +81,7 @@ TUs, `Gfx_SetupView` from tu_13540, `Area_Load` from level; the frame functions 
 | 8001A64C | `Gfx_SetupView` | build view matrices (hilite / reflection) + projection | tu_13540 | matching | `Gfx_SetupView` (tentative) |
 | 8001A978 | `Gfx_SetHiliteTile` | `gDPSetHilite1Tile` for tile 0 | tu_17620 | matching | `Gfx_SetHiliteTile` (tentative) |
 | 8001A9F0 | `Game_Reset` | restart: destroy objects, reset pool, free resources, black | mainproc | matching | — |
-| 8001AA30 | `func_8001AA30` | `ModelSlots_Clear` + `func_80026718` | mainproc | matching | — |
+| 8001AA30 | `Game_Reinit` | `ModelSlots_Clear` + `Game_CreateBaseObjects` | mainproc | matching | — |
 | 8001AA58 | `Viewport_Reset` | reset viewport 320x240; arg: NTSC LPN1 mode + features | mainproc | matching | `Viewport_Reset` (tentative) |
 | 8001AAC0 | `ScreenShake` | screen shake by ±amplitude + worker commands | tu_0A450, tu_46700, tu_4A0E0, tu_7A8B0 | matching | `ScreenShake` (tentative) |
 | 8001AB4C | `ScreenShake_End` | end shake (per frame) | Game_Update | matching | `ScreenShake_End` (tentative) |
@@ -138,7 +138,7 @@ TUs, `Gfx_SetupView` from tu_13540, `Area_Load` from level; the frame functions 
 - Signatures added from evidence in new headers: `camera.h`, `dialog.h`, `fade.h`, `level.h`,
   `tu_1DB90.h`, `tu_1DEA0.h`, `tu_1FCA0.h`, `tu_26130.h`, `tu_272F0.h`, `tu_7A5D0.h`,
   `lib/libultra/src/io/pirawread.h` (`osPiRawReadIo` is not in the 2.0I public headers);
-  additions to `resource.h`, `tu_0A450.h`. `func_8001F28C` takes 4 args (callers pass r,g,b,a;
+  additions to `resource.h`, `tu_0A450.h`. `Text_SetColorRGBA` takes 4 args (callers pass r,g,b,a;
   body uses 3); `Player_Switch` takes 4 (the 4th is `gPlayerSwitchState`).
 
 ## Version differences (line for `docs/version_diffs.md`, PAL section)
@@ -210,3 +210,11 @@ the 0x1020 bytes after `sPreNmiMesgBuf`, `ViewMatrices.pad_100` (0xC0, room for 
 Game_Update uses `player.groundState`; the player's 0x3C is `hercules.magicMode` (under the vid
 test) and 0x64 `player.unk_64` (set to worldPos[1] on a save load, never read); `gSavedCamera` uses
 `vars.camera`.
+
+## Naming pass (remaining placeholders)
+
+- `Game_Reinit` (tentative): `ModelSlots_Clear()` + `Game_CreateBaseObjects()` (setup:
+  `SaveMenu_Create`, `func_8000BE98` = `Obj_Create(6)`, `Camera_Create`). Only caller `mainproc`,
+  right after `Game_Reset` when `sRestartRequested` is set: `Game_Reset` destroys the objects and
+  frees the resources, this clears the model slots and re-creates the persistent objects (the
+  start-up path does the same through `Game_Init` = `Memory_Init` + `Game_CreateBaseObjects`).

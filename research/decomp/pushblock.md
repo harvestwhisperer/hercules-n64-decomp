@@ -4,7 +4,7 @@
 
 One function: the per-frame callback (`unk_170`) of object type 0x23, a pushable object
 (block/crate). Set up by `PushBlock_Init` (`tu_304C0`: type 0x23, `unk_170 = PushBlock_Update`, health
-100, `unk_128 = 175`, `unk_12C = 300`, `unk_C0 = 1`), also called directly by `level/func_80039F28`.
+100, `unk_128 = 175`, `unk_12C = 300`, `unk_C0 = 1`), also called directly by `level/OlympusBlock_Update`.
 
 Behaviour (evidence for "pushed"): while `unk_30` is set, `unk_60` counts down; when it reaches 1
 the object gets velocity `0x600` along heading `unk_9C` (`MulSin`/`MulCos`,
@@ -27,7 +27,7 @@ the first push (`unk_94`); others get gravity `accel[1] = -11500`.
 
 | Function | What | Callers | Status | Proposed name |
 |---|---|---|---|---|
-| `PushBlock_Update` | pushable object per-frame update (above) | `unk_170` from `PushBlock_Init`; `level/func_80039F28` | matching | `PushBlock_Update` (tentative) |
+| `PushBlock_Update` | pushable object per-frame update (above) | `unk_170` from `PushBlock_Init`; `level/OlympusBlock_Update` | matching | `PushBlock_Update` (tentative) |
 
 ## Proposed renames
 
@@ -62,4 +62,4 @@ TU name proposed: `src/game/world/pushblock` (its only function is the push-bloc
 
 `PushBlockVars` (`vars.pushBlock`): `pushRequested`, `sliding`, `pushDelay`, `pushHeading` (set by the
 player push code), `olympus` sub-union at 0x94 (`noGravity` here; `zone` for gOlympusBlock1..3 in
-level.c func_80039F28), `maxY`. gFloorObject is read through `PropVars.floorKind`.
+level.c OlympusBlock_Update), `maxY`. gFloorObject is read through `PropVars.floorKind`.

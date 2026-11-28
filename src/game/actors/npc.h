@@ -33,12 +33,12 @@ void Npc_Footsteps(Object *obj, s32 ground);
 Object *Baker_Create(s32 x, s32 y, s32 z);
 Object *Zeus_Create(s32 x, s32 y, s32 z);
 Object *Farmer_Create(s32 x, s32 y, s32 z);
-Object *func_8005B854(s32 x, s32 y, s32 z);
-Object *func_8005B994(s32 x, s32 y, s32 z);
-void func_8005BACC(Object *obj);
-Object *func_8005BC8C(s32 x, s32 y, s32 z);
-void func_8005BDD0(Object *obj);
-Object *func_8005C028(s32 x, s32 y, s32 z);
-void func_8005C128(Object *obj);
+Object *Tailor_Create(s32 x, s32 y, s32 z);
+Object *Bird_Create(s32 x, s32 y, s32 z);
+void Bird_Update(Object *obj);
+Object *Frog_Create(s32 x, s32 y, s32 z);
+void Frog_Update(Object *obj);
+Object *Critter_Create(s32 x, s32 y, s32 z);
+void Critter_Update(Object *obj);
 
 #endif

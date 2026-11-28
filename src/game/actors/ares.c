@@ -37,11 +37,11 @@ extern s32 gAresWaveKills;          /* enemies of the current wave defeated */
 
 /* Draws the actor, then its weapon (and the weapon's trail while alive); town people still
  * waiting for their dialog draw no weapon. */
-void func_8004B750(Object *obj) {
+void Warrior_Draw(Object *obj) {
     Object *weapon;
 
     ModelActor_Draw(obj);
-    if (obj->vid >= 0x17 && obj->vid < 0x21 && obj->update == func_8004F9DC) {
+    if (obj->vid >= 0x17 && obj->vid < 0x21 && obj->update == Warrior_WaitDialog) {
         return;
     }
     weapon = obj->vars.warrior.weapon;
@@ -55,7 +55,7 @@ void func_8004B750(Object *obj) {
 }
 
 /* Draws the actor (ModelActor_DrawAttached) and its weapon. */
-void func_8004B7D8(Object *obj) {
+void Warrior_DrawHeld(Object *obj) {
     Object *weapon = obj->vars.warrior.weapon;
 
     ModelActor_DrawAttached(obj);
@@ -66,7 +66,7 @@ void func_8004B7D8(Object *obj) {
  * with a trail effect. */
 #ifdef NON_MATCHING
 /* The int-to-float conversions of x, y, z are scheduled differently. */
-Object *func_8004B80C(s32 x, s32 y, s32 z, s32 weaponModel, s32 model) {
+Object *Warrior_Create(s32 x, s32 y, s32 z, s32 weaponModel, s32 model) {
     f32 start[3] = { 0.0f, 0.0f, 1.0f };
     f32 end[3] = { 0.0f, 0.0f, 300.0f };
     u8 color[4] = { 0xFA, 0, 0, 0 };
@@ -103,12 +103,12 @@ Object *func_8004B80C(s32 x, s32 y, s32 z, s32 weaponModel, s32 model) {
             obj->vars.warrior.animBase = 0x28;
         }
         if (model != 0x1C) {
-            obj->update = func_8004F9DC;
+            obj->update = Warrior_WaitDialog;
         } else {
-            obj->update = func_8004DA10;
+            obj->update = Warrior_Update;
         }
     } else {
-        obj->update = func_8004DA10;
+        obj->update = Warrior_Update;
     }
     obj->unk_28 = 0;
     if (model == 0x15 || model == 0x20 || model == 0xE || model == 0x19) {
@@ -119,13 +119,13 @@ Object *func_8004B80C(s32 x, s32 y, s32 z, s32 weaponModel, s32 model) {
     obj->health = obj->maxHealth = 1;
     obj->type = 0x18;
     obj->attachMtx = &gHercGrabRootMtx;
-    obj->draw = func_8004B750;
+    obj->draw = Warrior_Draw;
     obj->vars.warrior.dialogTrigger = -1;
     obj->scale[0] = 16.0f;
     obj->scale[1] = 16.0f;
     obj->scale[2] = 16.0f;
 
-    weapon = func_8000BB28(weaponModel);
+    weapon = Weapon_Create(weaponModel);
     weapon->priority = obj->priority;
     weapon->attachMtx = &gActorWeaponMtx;
     obj->vars.warrior.weapon = weapon;
@@ -205,7 +205,7 @@ Object *func_8004B80C(s32 x, s32 y, s32 z, s32 weaponModel, s32 model) {
         obj->vars.warrior.fadeDist = 20000;
     }
     trail = TrailEffect_Create(&gActorWeaponMtx, start, end, color, 4);
-    trail->update = func_8004BF44;
+    trail->update = WarriorTrail_Update;
     trail->vars.trail.owner = obj;
     trail->draw = Obj_NoOp;
     weapon->vars.weapon.trail = trail;
@@ -222,14 +222,14 @@ INCLUDE_RODATA("src/game/actors/ares", D_8000328C);
 
 INCLUDE_RODATA("src/game/actors/ares", D_80003298);
 
-INCLUDE_ASM("src/game/actors/ares", func_8004B80C);
+INCLUDE_ASM("src/game/actors/ares", Warrior_Create);
 #endif
 
 /* Defeated: fall animation (on the back or front when it lands that way, else 0xC3), then
  * fades out and frees itself and its weapon. Counts the kill (gSpawnGroupKills[spawnGroup - 1],
  * and in area 0x2D the Ares wave counter); Ares makes its copies fade too and starts
  * "DLSTR06_ARES_DEFEATED" if the player is alive. */
-void func_8004BC6C(Object *obj) {
+void Warrior_Defeated(Object *obj) {
     s32 isAres = FALSE;
     s32 done;
     Object *weapon;
@@ -240,12 +240,12 @@ void func_8004BC6C(Object *obj) {
                 sAresCopy1->update = Ares_CopyVanish;
                 sAresCopy2->update = Ares_CopyVanish;
             }
-            if (obj->update != func_8004BC6C) {
-                obj->update = func_8004BC6C;
+            if (obj->update != Warrior_Defeated) {
+                obj->update = Warrior_Defeated;
                 Audio_PlaySfxAt(guRandom() % 2 + 0x35, 2, 6000.0f, obj->worldPos, 0);
             }
-        } else if (obj->update != func_8004BC6C) {
-            obj->update = func_8004BC6C;
+        } else if (obj->update != Warrior_Defeated) {
+            obj->update = Warrior_Defeated;
             if (obj->vid == 0x15) {
                 Audio_PlaySfxAt(0x54, 2, 5000.0f, obj->worldPos, 0);
             }
@@ -306,7 +306,7 @@ void func_8004BC6C(Object *obj) {
 
 /* Weapon trail (its owner = the warrior): freed with its owner; drawn (command 0xFFFF) during the
  * owner's attack animations unless command is -40, which other animations turn into -60. */
-void func_8004BF44(Object *trail) {
+void WarriorTrail_Update(Object *trail) {
     Object *owner = trail->vars.trail.owner;
 
     if (owner == NULL || owner->health <= 0) {
@@ -346,7 +346,7 @@ void func_8004BF44(Object *trail) {
  * the player's stickSpeed > 30. */
 #ifdef NON_MATCHING
 /* Callee-saved register allocation differs (obj/radius and the two timers swap $s registers). */
-void func_8004BFD8(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
+void Warrior_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
     f32 speed = obj->vars.warrior.speed / 130.0f;
     s32 walkTimer;
     s32 turnTimer;
@@ -421,7 +421,7 @@ void func_8004BFD8(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
                 Obj_ApplyVelocity(obj);
             }
             if (Obj_InSectorKind(obj, 4)) {
-                func_8000B730(obj);
+                Obj_RestorePosKeepY(obj);
                 Obj_TurnToward(obj, gPlayer, 4);
                 animSpeed = 0xA0;
                 anim = obj->vars.warrior.animBase + 0xBF;
@@ -460,15 +460,15 @@ void func_8004BFD8(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
     obj->vars.warrior.mode.wander.timers = (walkTimer << 16) | turnTimer;
 }
 #else
-INCLUDE_ASM("src/game/actors/ares", func_8004BFD8);
+INCLUDE_ASM("src/game/actors/ares", Warrior_Wander);
 #endif
 
 /* Fights the player at distance `dist`: runs at them beyond 900; between 265 and 900
  * approaches, circles (moves 3/4/5: back, left, right) or lunges (0xD3/0xD4) while the
- * player's viewAngle < 0xA80; closer, attacks (func_8004FE40) or turns towards the player. */
+ * player's viewAngle < 0xA80; closer, attacks (Warrior_ChooseAttack) or turns towards the player. */
 #ifdef NON_MATCHING
 /* Register allocation and the sharing of the RandRange tails in move 0 differ. */
-void func_8004C5A8(Object *obj, s32 dist) {
+void Warrior_Fight(Object *obj, s32 dist) {
     s32 anim;
     s32 animSpeed = 0;
     s32 lunge = FALSE;
@@ -518,7 +518,7 @@ void func_8004C5A8(Object *obj, s32 dist) {
                             move = 2;
                             timer = RandRange(5, 10);
                         }
-                        func_8000B75C(obj);
+                        Obj_RestorePosKeepRot(obj);
                     } else {
                         timer = RandRange(5, 10);
                     }
@@ -626,7 +626,7 @@ void func_8004C5A8(Object *obj, s32 dist) {
         timer = 0;
         move = 0;
         if (gPlayer->viewAngle < 0xA80) {
-            if (func_8004FE40(obj, speed)) {
+            if (Warrior_ChooseAttack(obj, speed)) {
                 timer = (u32)obj->vars.warrior.fight.move >> 16;
                 move = obj->vars.warrior.fight.move & 0xFFFF;
             }
@@ -645,7 +645,7 @@ void func_8004C5A8(Object *obj, s32 dist) {
         }
     }
     if (Obj_InSectorKind(obj, 4)) {
-        func_8000B730(obj);
+        Obj_RestorePosKeepY(obj);
         Obj_TurnToward(obj, gPlayer, 4);
         if (guRandom() % 100 != 0) {
             animSpeed = 0xA0;
@@ -669,12 +669,12 @@ void func_8004C5A8(Object *obj, s32 dist) {
     obj->vars.warrior.fight.move = (timer << 16) | move;
 }
 #else
-INCLUDE_ASM("src/game/actors/ares", func_8004C5A8);
+INCLUDE_ASM("src/game/actors/ares", Warrior_Fight);
 #endif
 
 /* Hit sounds: the player's cry (by player type; fixed for models 0x14/0x15) and the
  * actor's own cry by model. */
-void func_8004CF28(Object *obj) {
+void Warrior_PlayHitSounds(Object *obj) {
     s32 fx;
     s32 bank = 0;
 
@@ -710,22 +710,22 @@ void func_8004CF28(Object *obj) {
 }
 
 /* Hurt: hurt animation, hit sounds and a hit effect; when it ends goes back to
- * func_8004DA10. Ares at half health or less starts summoning (Ares_SummonWaves) instead. */
-void func_8004D178(Object *obj) {
+ * Warrior_Update. Ares at half health or less starts summoning (Ares_SummonWaves) instead. */
+void Warrior_Hurt(Object *obj) {
     f32 speed = obj->vars.warrior.speed / 130.0f;
     s32 done;
     s32 anim;
 
     Obj_SavePos(obj);
-    if (obj->update != func_8004D178) {
+    if (obj->update != Warrior_Hurt) {
         if (obj->vid == 0x16 && obj->vars.warrior.phase.ares == 0 && obj->maxHealth / 2 >= obj->health) {
             Ares_SummonWaves(obj);
             return;
         }
         anim = guRandom() % 2 + 0xC7;
         ModelActor_SetAnim(obj, obj->vars.warrior.animBase + anim, speed * 128.0f);
-        func_8004CF28(obj);
-        obj->update = func_8004D178;
+        Warrior_PlayHitSounds(obj);
+        obj->update = Warrior_Hurt;
         ParticleGen_Create(6, obj->worldPos, 0, 16, 16, 0, (Object *)11, (Object *)(s32)(obj->height - 50.0f),
                       300, 150, -1300, (void *)15, 1);
     }
@@ -741,27 +741,27 @@ void func_8004D178(Object *obj) {
             } else if (obj->vars.warrior.phase.ares == 2) {
                 obj->update = Ares_Split;
             } else {
-                obj->update = func_8004DA10;
+                obj->update = Warrior_Update;
             }
         }
         /* Overrides Ares' choice above. */
-        obj->update = func_8004DA10;
+        obj->update = Warrior_Update;
     }
 }
 
 /* Knocked down: slides along throwHeading (back or forward, damageTaken -1/-2) for downTimer
- * frames, falls (0xCC/0xCD, damageTaken -3), gets up (0xCE/0xCF, -4); dies (func_8004BC6C) if out
+ * frames, falls (0xCC/0xCD, damageTaken -3), gets up (0xCE/0xCF, -4); dies (Warrior_Defeated) if out
  * of health; then stays dazed for 70 frames (0xCA, -5) unless flag.skipDaze is set. Cries when
  * falling far. */
-void func_8004D368(Object *obj) {
+void Warrior_KnockedDown(Object *obj) {
     s32 extra = 0;
     f32 speed = obj->vars.warrior.speed / 130.0f;
     s32 slide;
     s32 done;
 
-    if (obj->update != func_8004D368) {
-        obj->update = func_8004D368;
-        func_8004CF28(obj);
+    if (obj->update != Warrior_KnockedDown) {
+        obj->update = Warrior_KnockedDown;
+        Warrior_PlayHitSounds(obj);
     }
     Obj_SavePos(obj);
     Obj_ReleaseAttackSlot(obj);
@@ -786,7 +786,7 @@ void func_8004D368(Object *obj) {
         obj->vel[2] = MulCos(slide, obj->vars.warrior.throwHeading);
         Obj_ApplyVelocity(obj);
         if (Obj_InSectorKind(obj, 4)) {
-            func_8000B730(obj);
+            Obj_RestorePosKeepY(obj);
         }
         gFloorY = obj->floorY;
         Obj_MoveAndLand(obj, 0);
@@ -809,7 +809,7 @@ void func_8004D368(Object *obj) {
     } else if (obj->vars.warrior.damageTaken == -3) {
         if (ModelActor_AnimOnce(obj) == 1) {
             if (obj->health <= 0) {
-                func_8004BC6C(obj);
+                Warrior_Defeated(obj);
                 return;
             }
             obj->vars.warrior.damageTaken = -4;
@@ -830,7 +830,7 @@ void func_8004D368(Object *obj) {
                 } else if (obj->vid == 0x16 && obj->vars.warrior.phase.ares == 2) {
                     obj->update = Ares_Split;
                 } else {
-                    obj->update = func_8004DA10;
+                    obj->update = Warrior_Update;
                 }
             } else {
                 obj->vars.warrior.damageTaken = -5;
@@ -851,7 +851,7 @@ void func_8004D368(Object *obj) {
         } else if (obj->vid == 0x16 && obj->vars.warrior.phase.ares == 2) {
             obj->update = Ares_Split;
         } else {
-            obj->update = func_8004DA10;
+            obj->update = Warrior_Update;
         }
     }
     if (obj->worldPos[1] - obj->floorY > 1300.0f) {
@@ -866,8 +866,8 @@ void func_8004D368(Object *obj) {
 }
 
 /* Player out of reach: stands turning towards the player (state 2 for 40 frames, then 1);
- * from other states goes back to wandering (state 4, func_8004BFD8). */
-void func_8004D82C(Object *obj) {
+ * from other states goes back to wandering (state 4, Warrior_Wander). */
+void Warrior_TurnToPlayer(Object *obj) {
     f32 speed = obj->vars.warrior.speed / 130.0f;
     s32 facing;
     s32 turnTimer;
@@ -890,7 +890,7 @@ void func_8004D82C(Object *obj) {
         turnTimer = 0;
     } else if (state != 2) {
         obj->vars.warrior.state = state = 4;
-        func_8004BFD8(obj, obj->vars.warrior.wanderRadius, obj->vars.warrior.homeX, obj->vars.warrior.homeZ);
+        Warrior_Wander(obj, obj->vars.warrior.wanderRadius, obj->vars.warrior.homeX, obj->vars.warrior.homeZ);
         return;
     } else {
         stateTimer--;
@@ -928,17 +928,17 @@ void func_8004D82C(Object *obj) {
 
 /* Main state: finishes attack moves (moving during the lunges 0xD1-0xD4/0xDB with
  * footsteps, swing sounds), celebrates when the player is dead, otherwise wanders
- * (func_8004BFD8) beyond fadeDist, fights (func_8004C5A8) when facing the player or alerted
- * (alerted), else turns to them (func_8004D82C). The first time it engages, a war cry by
+ * (Warrior_Wander) beyond fadeDist, fights (Warrior_Fight) when facing the player or alerted
+ * (alerted), else turns to them (Warrior_TurnToPlayer). The first time it engages, a war cry by
  * model. Ares regenerates 5 health per frame while spawnGroup < 0 and starts summoning
  * (Ares_SummonWaves) at half health. */
-void func_8004DA10(Object *obj) {
+void Warrior_Update(Object *obj) {
     s32 done;
     s32 dist;
 
     if (obj->health <= 0) {
         Obj_ReleaseAttackSlot(obj);
-        func_8004BC6C(obj);
+        Warrior_Defeated(obj);
         return;
     }
     if (obj->vid == 0x16) {
@@ -994,7 +994,7 @@ void func_8004DA10(Object *obj) {
             done = ModelActor_AnimLoop(obj);
             break;
     }
-    func_80050528(obj);
+    Warrior_AttackMove(obj);
 
     if (!done) {
         switch (obj->anim) {
@@ -1008,13 +1008,13 @@ void func_8004DA10(Object *obj) {
                 Actor_FloorHazard(obj);
                 Obj_BumpActors(obj, 150, 300, 150, 150, 0);
                 if (obj->vid == 0x14) {
-                    func_80050A0C(obj, 0x49, 0);
+                    Warrior_Footsteps(obj, 0x49, 0);
                 } else if (obj->vid == 0x15) {
-                    func_80050A0C(obj, 0x5A, 2);
+                    Warrior_Footsteps(obj, 0x5A, 2);
                 } else if (gFloorObject != NULL) {
-                    func_80050A0C(obj, gFloorObject->unk_D8, 0);
+                    Warrior_Footsteps(obj, gFloorObject->unk_D8, 0);
                 } else {
-                    func_80050A0C(obj, gFootstepSfx, 0);
+                    Warrior_Footsteps(obj, gFootstepSfx, 0);
                 }
                 if (obj->cooldown == 0
                     && ((obj->animTime >= 13.0f && obj->animTime <= 16.0f)
@@ -1041,13 +1041,13 @@ void func_8004DA10(Object *obj) {
                 Actor_FloorHazard(obj);
                 Obj_BumpActors(obj, 150, 300, 150, 150, 0);
                 if (obj->vid == 0x14) {
-                    func_80050A0C(obj, 0x49, 0);
+                    Warrior_Footsteps(obj, 0x49, 0);
                 } else if (obj->vid == 0x15) {
-                    func_80050A0C(obj, 0x5A, 2);
+                    Warrior_Footsteps(obj, 0x5A, 2);
                 } else if (gFloorObject != NULL) {
-                    func_80050A0C(obj, gFloorObject->unk_D8, 0);
+                    Warrior_Footsteps(obj, gFloorObject->unk_D8, 0);
                 } else {
-                    func_80050A0C(obj, gFootstepSfx, 0);
+                    Warrior_Footsteps(obj, gFootstepSfx, 0);
                 }
                 if (obj->cooldown == 0
                     && ((obj->animTime >= 7.0f && obj->animTime <= 11.0f)
@@ -1089,13 +1089,13 @@ void func_8004DA10(Object *obj) {
                 Actor_FloorHazard(obj);
                 Obj_BumpActors(obj, 150, 300, 150, 150, 0);
                 if (obj->vid == 0x14) {
-                    func_80050A0C(obj, 0x49, 0);
+                    Warrior_Footsteps(obj, 0x49, 0);
                 } else if (obj->vid == 0x15) {
-                    func_80050A0C(obj, 0x5A, 2);
+                    Warrior_Footsteps(obj, 0x5A, 2);
                 } else if (gFloorObject != NULL) {
-                    func_80050A0C(obj, gFloorObject->unk_D8, 0);
+                    Warrior_Footsteps(obj, gFloorObject->unk_D8, 0);
                 } else {
-                    func_80050A0C(obj, gFootstepSfx, 0);
+                    Warrior_Footsteps(obj, gFootstepSfx, 0);
                 }
                 if (obj->cooldown == 0) {
                     if (obj->anim == 0xD4 || obj->anim == 0xFC) {
@@ -1210,7 +1210,7 @@ void func_8004DA10(Object *obj) {
     if (dist > obj->vars.warrior.fadeDist && obj->alerted == 0) {
         obj->vars.warrior.fight.move = 0;
         obj->vars.warrior.attackCooldown = 0;
-        func_8004BFD8(obj, obj->vars.warrior.wanderRadius, obj->vars.warrior.homeX, obj->vars.warrior.homeZ);
+        Warrior_Wander(obj, obj->vars.warrior.wanderRadius, obj->vars.warrior.homeX, obj->vars.warrior.homeZ);
         gFloorY = obj->floorY;
         Obj_MoveAndLand(obj, 1);
     } else {
@@ -1230,11 +1230,11 @@ void func_8004DA10(Object *obj) {
             obj->vars.warrior.mode.wander.heading = 0;
             obj->vars.warrior.mode.wander.timers = 0;
             obj->vars.warrior.state = (obj->vars.warrior.state & 0xFFFF0000) | 3;
-            func_8004C5A8(obj, dist);
+            Warrior_Fight(obj, dist);
         } else {
             obj->vars.warrior.fight.move = 0;
             obj->vars.warrior.attackCooldown = 0;
-            func_8004D82C(obj);
+            Warrior_TurnToPlayer(obj);
         }
         gFloorY = obj->floorY;
         Obj_MoveAndLand(obj, 0);
@@ -1246,13 +1246,13 @@ void func_8004DA10(Object *obj) {
     Actor_FloorHazard(obj);
     Obj_BumpActors(obj, 100, 100, 100, 100, 0);
     if (obj->vid == 0x14) {
-        func_80050A0C(obj, 0x49, 0);
+        Warrior_Footsteps(obj, 0x49, 0);
     } else if (obj->vid == 0x15) {
-        func_80050A0C(obj, 0x5A, 2);
+        Warrior_Footsteps(obj, 0x5A, 2);
     } else if (gFloorObject != NULL) {
-        func_80050A0C(obj, gFloorObject->unk_D8, 0);
+        Warrior_Footsteps(obj, gFloorObject->unk_D8, 0);
     } else {
-        func_80050A0C(obj, gFootstepSfx, 0);
+        Warrior_Footsteps(obj, gFootstepSfx, 0);
     }
     if (obj->worldPos[1] - obj->floorY > 1300.0f) {
         if (obj->vid == 0x15) {
@@ -1266,12 +1266,12 @@ void func_8004DA10(Object *obj) {
 /* Collision with `other` (called from tu_304C0 and the player's attacks): during attack
  * animations hits `other` (sound by weapon model, hit effect, damage doubled for Ares,
  * knock-back); pushes the two apart within range; when `damage` is non-zero and `other` hits
- * it: may block (canBlock, func_8004FCC8), else takes the damage: dies (func_8004BC6C),
- * is knocked down (func_8004D368) once the damage taken reaches knockdownDamage or when `knockDown`
- * is set, else is hurt (func_8004D178). Returns bit 0 = took a hit, bit 1 = hit `other`. */
+ * it: may block (canBlock, Warrior_TryBlock), else takes the damage: dies (Warrior_Defeated),
+ * is knocked down (Warrior_KnockedDown) once the damage taken reaches knockdownDamage or when `knockDown`
+ * is set, else is hurt (Warrior_Hurt). Returns bit 0 = took a hit, bit 1 = hit `other`. */
 #ifdef NON_MATCHING
 /* Block layout differs (the ROM sets the size limits on each exit path; 0x1074 vs 0x12B0). */
-s32 func_8004E72C(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damage, s32 arg5,
+s32 Warrior_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damage, s32 arg5,
                   s32 pushOther, s32 knockDown, s32 arg8, s32 canBlock) {
     s32 result = 0;
     s32 push = TRUE;
@@ -1310,7 +1310,7 @@ s32 func_8004E72C(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
         }
         attacker = other;
 
-        if (obj->update != func_80050934) {
+        if (obj->update != Warrior_SpellHitUpdate) {
             switch (obj->anim) {
                 case 0xC0:
                 case 0xE8:
@@ -1572,7 +1572,7 @@ s32 func_8004E72C(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
             }
             push = FALSE;
         }
-        if (obj->update != func_80050934 && obj->anim != 0xDD && obj->anim != 0x101) {
+        if (obj->update != Warrior_SpellHitUpdate && obj->anim != 0xDD && obj->anim != 0x101) {
             obj->vars.warrior.mode.wander.timers = 0;
             obj->vars.warrior.mode.wander.heading = 0;
         }
@@ -1582,7 +1582,7 @@ s32 func_8004E72C(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
         if (obj->update == Ares_CopyVanish) {
             pushOther = FALSE;
         }
-        if (obj->update == func_8004F9DC) {
+        if (obj->update == Warrior_WaitDialog) {
             pushOther = FALSE;
         }
         if (push) {
@@ -1596,14 +1596,14 @@ s32 func_8004E72C(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
         attacker = gPlayer;
     }
 
-    if (obj->update == Ares_CopyVanish || obj->update == func_8004F9DC) {
+    if (obj->update == Ares_CopyVanish || obj->update == Warrior_WaitDialog) {
         return result;
     }
-    if (obj->update == func_8004D368 && obj->vars.warrior.damageTaken != -5) {
+    if (obj->update == Warrior_KnockedDown && obj->vars.warrior.damageTaken != -5) {
         canHurt = FALSE;
     }
     if (damage != 0 && canHurt && Obj_InHitArc(other, obj, arg8, 0xA000)) {
-        if (canBlock && func_8004FCC8(obj)) {
+        if (canBlock && Warrior_TryBlock(obj)) {
             ModelActor_SetAnim(obj, obj->vars.warrior.animBase + 0xD0, 0x100);
             return result;
         }
@@ -1622,8 +1622,8 @@ s32 func_8004E72C(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
             if (Obj_TakeDamage(other, obj, damage)) {
                 Obj_ReleaseAttackSlot(obj);
                 obj->unk_28 = 0;
-                func_8004CF28(obj);
-                func_8004BC6C(obj);
+                Warrior_PlayHitSounds(obj);
+                Warrior_Defeated(obj);
                 result |= 1;
                 return result;
             }
@@ -1648,25 +1648,25 @@ s32 func_8004E72C(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
                 obj->vars.warrior.throwHeading = obj->rotY;
             }
             obj->vars.warrior.flag.skipDaze = knockDown;
-            func_8004D368(obj);
+            Warrior_KnockedDown(obj);
         } else if (obj->vars.warrior.damageTaken == -5 || obj->vars.warrior.damageTaken >= 0) {
             obj->vars.warrior.damageTaken += damage;
-            func_8004D178(obj);
+            Warrior_Hurt(obj);
         }
         result |= 1;
     }
     return result;
 }
 #else
-INCLUDE_ASM("src/game/actors/ares", func_8004E72C);
+INCLUDE_ASM("src/game/actors/ares", Warrior_Collide);
 #endif
 
 /* Town person waiting for its dialog: adds its dialog trigger (name D_800C7FA8[variant])
  * once, stands (0xDD, 0x101 for models 0x17-0x1C) or walks around home (Actor_Wander)
  * unless the player came within 400; registers itself as dialog object when within range.
- * Turns hostile (func_8004DA10, loading its animations) when the dialog sets gDialogVars.unk_70 to
+ * Turns hostile (Warrior_Update, loading its animations) when the dialog sets gDialogVars.unk_70 to
  * its variant. */
-void func_8004F9DC(Object *obj) {
+void Warrior_WaitDialog(Object *obj) {
     s32 dist;
     s32 anim;
 
@@ -1695,14 +1695,14 @@ void func_8004F9DC(Object *obj) {
         return;
     }
     if (gDialogVars.unk_70 == obj->vars.warrior.variant) {
-        obj->update = func_8004DA10;
+        obj->update = Warrior_Update;
         gDialogVars.unk_70 = -1;
         gTriggers[obj->vars.warrior.dialogTrigger].done = 1;
         if (obj->vid >= 0x17) {
             if (obj->vid < 0x1D) {
-                func_8005154C();
+                Warrior_LoadAnimSet2();
             } else if (obj->vid < 0x21) {
-                func_8005175C();
+                Warrior_LoadAnimSet1();
             }
         }
     } else {
@@ -1714,13 +1714,13 @@ void func_8004F9DC(Object *obj) {
         if (obj->vars.warrior.sector != -1 && gDialogActive == 0 && obj->vars.warrior.flag.playerNear == 0) {
             Actor_Wander(obj, obj->vars.warrior.animBase + 0xB9, anim, obj->vars.warrior.homeX, obj->vars.warrior.homeZ);
             if (obj->vid == 0x14) {
-                func_80050A0C(obj, 0x49, 0);
+                Warrior_Footsteps(obj, 0x49, 0);
             } else if (obj->vid == 0x15) {
-                func_80050A0C(obj, 0x5A, 2);
+                Warrior_Footsteps(obj, 0x5A, 2);
             } else if (gFloorObject != NULL) {
-                func_80050A0C(obj, gFloorObject->unk_D8, 0);
+                Warrior_Footsteps(obj, gFloorObject->unk_D8, 0);
             } else {
-                func_80050A0C(obj, gFootstepSfx, 0);
+                Warrior_Footsteps(obj, gFootstepSfx, 0);
             }
         } else {
             ModelActor_RestartAnim(obj, anim, 0xA0);
@@ -1733,11 +1733,11 @@ void func_8004F9DC(Object *obj) {
 }
 
 /* Called when hit: returns 1 when the hit is blocked. Already blocking (0xD0) or splitting
- * always blocks; dazed, stunned (func_80050934), flashStep == -1, spellHit or hurt never; otherwise
+ * always blocks; dazed, stunned (Warrior_SpellHitUpdate), flashStep == -1, spellHit or hurt never; otherwise
  * one time in three (models 0x14, Ares) or four blocks, with a spark and a clang. */
 #ifdef NON_MATCHING
 /* obj and the result swap $s0/$s1. */
-s32 func_8004FCC8(Object *obj) {
+s32 Warrior_TryBlock(Object *obj) {
     s32 blocked;
 
     if (obj->anim == obj->vars.warrior.animBase + 0xD0) {
@@ -1746,7 +1746,7 @@ s32 func_8004FCC8(Object *obj) {
     if (obj->update == Ares_Split) {
         return 1;
     }
-    if (obj->vars.warrior.damageTaken != -5 && obj->vars.warrior.flashStep != -1 && obj->update != func_80050934 && obj->spellHit == 0
+    if (obj->vars.warrior.damageTaken != -5 && obj->vars.warrior.flashStep != -1 && obj->update != Warrior_SpellHitUpdate && obj->spellHit == 0
         && (obj->anim < obj->vars.warrior.animBase + 0xC7 || obj->anim >= obj->vars.warrior.animBase + 0xCA)) {
         if (obj->vid == 0x14 || obj->vid == 0x16) {
             blocked = guRandom() % 3 == 0;
@@ -1763,7 +1763,7 @@ s32 func_8004FCC8(Object *obj) {
     return 0;
 }
 #else
-INCLUDE_ASM("src/game/actors/ares", func_8004FCC8);
+INCLUDE_ASM("src/game/actors/ares", Warrior_TryBlock);
 #endif
 
 /* Picks an attack when close to the player. Models 0xE-0x12/0x17-0x20: lunge 0xD1, swings
@@ -1773,7 +1773,7 @@ INCLUDE_ASM("src/game/actors/ares", func_8004FCC8);
  * model. */
 #ifdef NON_MATCHING
 /* Block layout and tail merging of the animation/shout calls differ. */
-s32 func_8004FE40(Object *obj, f32 speed) {
+s32 Warrior_ChooseAttack(Object *obj, f32 speed) {
     s32 circling = FALSE;
     s32 timer;
     s32 move;
@@ -1892,12 +1892,12 @@ s32 func_8004FE40(Object *obj, f32 speed) {
     return circling;
 }
 #else
-INCLUDE_ASM("src/game/actors/ares", func_8004FE40);
+INCLUDE_ASM("src/game/actors/ares", Warrior_ChooseAttack);
 #endif
 
 /* Moves forward during the attack animations (lunges 0xD1/0xDB early, 0xD2 late, the dashes
  * 0xD3/0xD4 at speed 2500 in their first 9 frames, stopping at walls). */
-void func_80050528(Object *obj) {
+void Warrior_AttackMove(Object *obj) {
     f32 speed = obj->vars.warrior.speed / 130.0f;
 
     switch (obj->anim) {
@@ -1908,7 +1908,7 @@ void func_80050528(Object *obj) {
             }
             Obj_ApplyVelocity(obj);
             if (Obj_InSectorKind(obj, 4)) {
-                func_8000B730(obj);
+                Obj_RestorePosKeepY(obj);
             }
             break;
         case 0xD2:
@@ -1918,7 +1918,7 @@ void func_80050528(Object *obj) {
             }
             Obj_ApplyVelocity(obj);
             if (Obj_InSectorKind(obj, 4)) {
-                func_8000B730(obj);
+                Obj_RestorePosKeepY(obj);
             }
             break;
         case 0xD3:
@@ -1929,7 +1929,7 @@ void func_80050528(Object *obj) {
                 Obj_SetForwardSpeed(obj, speed * 2500.0f);
                 Obj_ApplyVelocity(obj);
                 if (Obj_InSectorKind(obj, 4)) {
-                    func_8000B730(obj);
+                    Obj_RestorePosKeepY(obj);
                     Obj_TurnToward(obj, gPlayer, 4);
                     if (guRandom() % 100 == 0) {
                         if (guRandom() % 3 == 0) {
@@ -1949,18 +1949,18 @@ void func_80050528(Object *obj) {
             }
             Obj_ApplyVelocity(obj);
             if (Obj_InSectorKind(obj, 4)) {
-                func_8000B730(obj);
+                Obj_RestorePosKeepY(obj);
             }
             break;
     }
 }
 
-/* Hit by a spell (Hercules_Spells): frozen in func_80050934 (damage `damage`, 1 for Ares)
+/* Hit by a spell (Hercules_Spells): frozen in Warrior_SpellHitUpdate (damage `damage`, 1 for Ares)
  * until mode.stun.spellStun is cleared, facing away from or towards the player; `arg3` != -1
  * plays a struggle animation (0xD7/0xD8). */
 #ifdef NON_MATCHING
 /* One extra register move in the angle computation. */
-void func_8005075C(Object *obj, s32 damage, s32 arg2, s32 arg3) {
+void Warrior_SpellHit(Object *obj, s32 damage, s32 arg2, s32 arg3) {
     s32 angle;
     s32 diff;
 
@@ -1973,7 +1973,7 @@ void func_8005075C(Object *obj, s32 damage, s32 arg2, s32 arg3) {
                 gTriggers[obj->vars.warrior.dialogTrigger].done = 1;
             }
         }
-        obj->update = func_80050934;
+        obj->update = Warrior_SpellHitUpdate;
         obj->vars.warrior.state = (obj->vars.warrior.state & 0xFFFF0000) | 3;
         if (obj->vid == 0x16) {
             obj->vars.warrior.mode.stun.damage = 1;
@@ -2001,17 +2001,17 @@ void func_8005075C(Object *obj, s32 damage, s32 arg2, s32 arg3) {
         if (arg3 != -1) {
             ModelActor_SetAnim(obj, guRandom() % 2 + 0xD7 + obj->vars.warrior.animBase, 0x100);
         }
-        func_80050934(obj);
+        Warrior_SpellHitUpdate(obj);
     }
 }
 #else
-INCLUDE_ASM("src/game/actors/ares", func_8005075C);
+INCLUDE_ASM("src/game/actors/ares", Warrior_SpellHit);
 #endif
 
 /* Spell-stunned: flashes (unk_28) and animates while flashStep != -1; once released
- * (mode.stun.spellStun == 0) takes mode.stun.damage: dies (func_8004BC6C) or is knocked down
- * (func_8004D368). */
-void func_80050934(Object *obj) {
+ * (mode.stun.spellStun == 0) takes mode.stun.damage: dies (Warrior_Defeated) or is knocked down
+ * (Warrior_KnockedDown). */
+void Warrior_SpellHitUpdate(Object *obj) {
     if (obj->vars.warrior.flashStep != -1) {
         if (guRandom() % 3 == 0) {
             obj->unk_28 = RandRange(130, 190);
@@ -2026,20 +2026,20 @@ void func_80050934(Object *obj) {
         if (Obj_TakeDamage(gPlayer, obj, obj->vars.warrior.mode.stun.damage)) {
             Obj_ReleaseAttackSlot(obj);
             obj->unk_28 = 0;
-            func_8004BC6C(obj);
+            Warrior_Defeated(obj);
             return;
         }
         obj->vars.warrior.mode.stun.damage = 0;
         obj->vars.warrior.mode.stun.spellStun = 0;
         obj->vars.warrior.flag.skipDaze = 1;
-        func_8004D368(obj);
+        Warrior_KnockedDown(obj);
     }
 }
 
 /* Footsteps: plays `sfx` (-1: gFootstepSfx; bank 1 for 0x8B) and `sfx + 1` at the two step
  * frames of the walk/run/strafe and lunge animations; unk_D8 = step 2 played << 16 | step 1
  * played. */
-void func_80050A0C(Object *obj, s32 sfx, s32 bank) {
+void Warrior_Footsteps(Object *obj, s32 sfx, s32 bank) {
     s32 fx;
     s32 first;
     s32 second;
@@ -2265,7 +2265,7 @@ void Ares_Split(Object *obj) {
         obj->update = Ares_Split;
         obj->health = obj->maxHealth;
 
-        copy = func_8004B80C(obj->worldPos[0], obj->worldPos[1], obj->worldPos[2], 0x5D, 0x16);
+        copy = Warrior_Create(obj->worldPos[0], obj->worldPos[1], obj->worldPos[2], 0x5D, 0x16);
         copy->update = Ares_Split;
         copy->rotY = obj->rotY;
         copy->health = obj->health;
@@ -2280,7 +2280,7 @@ void Ares_Split(Object *obj) {
         copy->vars.warrior.range = obj->vars.warrior.range;
         sAresCopy1 = copy;
 
-        copy = func_8004B80C(obj->worldPos[0], obj->worldPos[1], obj->worldPos[2], 0x5D, 0x16);
+        copy = Warrior_Create(obj->worldPos[0], obj->worldPos[1], obj->worldPos[2], 0x5D, 0x16);
         copy->update = Ares_Split;
         copy->rotY = obj->rotY;
         copy->health = obj->health;
@@ -2305,7 +2305,7 @@ void Ares_Split(Object *obj) {
         if (obj->vars.warrior.phase.ares > 0) {
             obj->vars.warrior.phase.ares = 3;
         }
-        obj->update = func_8004DA10;
+        obj->update = Warrior_Update;
     }
     ModelActor_SetAnim(obj, 0xBF, 0xA0);
     ModelActor_AnimLoop(obj);
@@ -2320,7 +2320,7 @@ void Ares_Split(Object *obj) {
         }
         Obj_ApplyVelocity(obj);
         if (Obj_InSectorKind(obj, 4)) {
-            func_8000B730(obj);
+            Obj_RestorePosKeepY(obj);
         }
         gFloorY = obj->floorY;
         Obj_MoveAndLand(obj, 0);
@@ -2354,8 +2354,8 @@ void Ares_CopyVanish(Object *obj) {
 }
 
 /* Loads animation set 2 (slots 0xE2-0x100, for models 0x17-0x1C) once. */
-void func_8005154C(void) {
-    if (D_800BDD18 == 0) {
+void Warrior_LoadAnimSet2(void) {
+    if (gWarriorAnimSet2Loaded == 0) {
         Resource_LoadSka(0xE2, SKA(0x403), 0);
         Resource_LoadSka(0xE3, SKA(0x402), 0);
         Resource_LoadSka(0xE4, SKA(0x404), 0);
@@ -2386,13 +2386,13 @@ void func_8005154C(void) {
         Resource_LoadSka(0xFF, SKA(0x3EC), 0);
         Resource_LoadSka(0x100, SKA(0x3ED), 0);
         Resource_LoadSka(0xEC, SKA(0x3FE), 0);
-        D_800BDD18 = 1;
+        gWarriorAnimSet2Loaded = 1;
     }
 }
 
 /* Loads animation set 1 (slots 0xBA-0xDC) once. */
-void func_8005175C(void) {
-    if (D_800BD2D8 == 0) {
+void Warrior_LoadAnimSet1(void) {
+    if (gWarriorAnimSet1Loaded == 0) {
         Resource_LoadSka(0xBA, SKA(0x461), 0);
         Resource_LoadSka(0xBB, SKA(0x460), 0);
         Resource_LoadSka(0xBC, SKA(0x462), 0);
@@ -2427,6 +2427,6 @@ void func_8005175C(void) {
         Resource_LoadSka(0xDB, SKA(0x410), 0);
         Resource_LoadSka(0xDC, SKA(0x411), 0);
         Resource_LoadSka(0xC4, SKA(0x45C), 0);
-        D_800BD2D8 = 1;
+        gWarriorAnimSet1Loaded = 1;
     }
 }

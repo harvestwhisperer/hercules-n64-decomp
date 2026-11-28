@@ -66,20 +66,20 @@ typedef struct DialogVars {
     /* 0x0D4 */ s32 gosPedestals;     /* gos pedestal bits (DLOBJ GOS_n_GOT) */
     /* 0x0D8 */ s32 olympusGems;     /* olympus gems: bits 0-3 taken (TAKE_*_GEM), 4-7 placed (ACT_*_GEM) */
     /* 0x0DC */ s32 olympusSwitch;     /* olympus switch (OLY_6..9_YES test 1; DLHIND_OLYMPUS_SWITCH_YES sets 0x5C) */
-    /* 0x0E0 */ s32 labyrinthSwitches; /* bits of DLOBJ_LABRINTH_n; switches func_8003D4CC leaves pressed */
+    /* 0x0E0 */ s32 labyrinthSwitches; /* bits of DLOBJ_LABRINTH_n; switches SwitchObj_RemovePressed leaves pressed */
     /* 0x0E4 */ s32 unk_E4;     /* DLROOM_11 pie bit */
     /* 0x0E8 */ s32 chironLessons;     /* bits: DLCHER_SMALL_ROCK, ROCKS_DONE, KICK, LADDER, POINT6, POINT8; 0x40 DLSCRIB_FIRST */
     /* 0x0EC */ s32 forestChests;      /* bits of DLCHEST_FOREST_2..4 */
     /* 0x0F0 */ s32 unk_F0;     /* bits: DLOBJ_ROOM1_1, DLROOM_6 (bear), TR_0_UNLOCK, DLVTRAY_7 */
     /* 0x0F4 */ s32 unk_F4;
-    /* 0x0F8 */ s32 rdthraceSwitches;  /* bits of DLOBJ_RDTHRACE_n; switches func_8003D4CC leaves pressed */
+    /* 0x0F8 */ s32 rdthraceSwitches;  /* bits of DLOBJ_RDTHRACE_n; switches SwitchObj_RemovePressed leaves pressed */
     /* 0x0FC */ s32 unk_FC;
     /* 0x100 */ s32 unk_100;    /* DLOBJ_SMPASS_1/2 switch */
     /* 0x104 */ s32 unk_104[2];
     /* 0x10C */ s32 unk_10C;    /* bits: DLOBJ_PORTICUS_1, DLVPORT 9 net */
     /* 0x110 */ s32 unk_110;    /* DLOBJ BRAX_HERC / BRAX_HIND bit, set by DLSTR04 */
     /* 0x114 */ s32 unk_114[12];
-    /* 0x144 */ s32 gigamazeSwitches;  /* bits of DLOBJ_GIGAMAZE_n; switches func_8003D4CC leaves pressed */
+    /* 0x144 */ s32 gigamazeSwitches;  /* bits of DLOBJ_GIGAMAZE_n; switches SwitchObj_RemovePressed leaves pressed */
     /* 0x148 */ s32 unk_148;
     /* 0x14C */ s32 unk_14C;    /* DLHEPH CHECK_DIALOG */
     /* 0x150 */ s32 unk_150[7];

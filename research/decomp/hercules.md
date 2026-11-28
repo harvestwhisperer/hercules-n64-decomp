@@ -8,8 +8,8 @@ name: **`src/game/player/hercules`** (tentative). Evidence:
 - **Name table**: `%CURRNAME` (`dialog.c`, `gPlayerNames[gLanguage * 5 + player type]`) gives
   "Hercules" for types 1 and 2 (French "Hercule"), "Iolaus" for 3–4, "Serena" for 5.
 - **Player type → this TU**: `Pause_Update` accepts START for types 1–2 only while the player's
-  `unk_170` is `Hercules_Update`; `tu_0A450/func_8000BF04` (landing) calls `Hercules_Actions(obj, 0)`
-  for types 1–2 (types 3–4 call `tu_66C50`, 5 `Serena_Actions`); `level/func_8003843C`,
+  `unk_170` is `Hercules_Update`; `tu_0A450/Player_Land` (landing) calls `Hercules_Actions(obj, 0)`
+  for types 1–2 (types 3–4 call `tu_66C50`, 5 `Serena_Actions`); `level/Rooms_InitScripts`,
   `Olympus_InitScripts`, `Cave_InitScripts`, `Thrace_InitScripts` call `Hercules_LoadModel(1)` and
   `Hercules_CreateNpc(1, x, y, z)` for the idle form.
 - **Models**: `Hercules_LoadModel`/`Hercules_LoadPlayer` load model slot 1 = resource us 0x49A (1178, PAL
@@ -28,7 +28,7 @@ name: **`src/game/player/hercules`** (tentative). Evidence:
   footsteps), with Hercules-only parts: punch combos and kicks, grabbing enemies, lifting,
   carrying and throwing objects, climbing (object type 0x22), pushing blocks (0x23), dodges, and
   the magic items on the C buttons (`Hercules_Spells`, one of them the falling-rocks effect
-  `func_8007059C`).
+  `EarthSpell_Create`).
 
 Player object fields used here (behaviour only; Serena's in `serena.md`): `unk_2C` 0/1/2 picks
 the B+R attack, 2 also enables grabbing, climbing and pushing (a strength level?); `unk_38` object
@@ -62,7 +62,7 @@ duration, range, mode flags), `D_800B6AF8`/`D_800B6AFC` (footstep flags); `.bss`
 
 `include/types/vars_player.h`: `vars.hercules` (`HerculesVars`, the player form), `vars.herculesNpc`
 (`HerculesNpcVars`, type 0x27 from `Hercules_CreateNpc`/`Hercules_InitNpc`) and `vars.rockPiece`
-(`RockPieceVars`, the falling-rocks spell pieces of `func_8007059C`). Old → new: `unk_2C`
+(`RockPieceVars`, the falling-rocks spell pieces of `EarthSpell_Create`). Old → new: `unk_2C`
 attackChoice, `unk_30` flashStep, `unk_34` interactIcon, `unk_38` heldActor, `unk_3C` magicMode,
 `unk_40` actionState, `unk_44` stickSpeed, `unk_48` groundState, `unk_4C.w` hold.carried, `unk_50`
 carryState (`PlayerVars.busy`), `unk_54` lockTarget, `unk_5C`/`unk_60` move.climb.height/top or
@@ -84,8 +84,8 @@ GENOBJ cameras `vars.genObjCamera`, floor surface `vars.surface.color[]`, the sp
 
 | Function | What | Callers | Status | Proposed name |
 |---|---|---|---|---|
-| `Hercules_LoadModel` | alloc tag 1: model of player type `type` (1: slot 1 = 0x49A, else slot 2 = 0x49B), idle animation 0x156 | `level/func_8003843C`, `Cave_InitScripts`, `Thrace_InitScripts`, `Olympus_InitScripts` | matching (PAL `RES()`) | `Hercules_LoadModel` (tentative) |
-| `Hercules_LoadPlayer` | alloc tag 5: 60 player animations (0x13B..0x17B), four `func_8001B018` slots 0x59–0x5C, five HUD image/TLUT pairs `gIconTable+0xC..gIconTable+0x30` (`Tlut_ClearAlphaAt`), then the same as `Hercules_LoadModel` | `tu_0A450/Area_Enter`, `Player_Switch` | matching (PAL `RES()`) | `Hercules_LoadPlayer` (tentative) |
+| `Hercules_LoadModel` | alloc tag 1: model of player type `type` (1: slot 1 = 0x49A, else slot 2 = 0x49B), idle animation 0x156 | `level/Rooms_InitScripts`, `Cave_InitScripts`, `Thrace_InitScripts`, `Olympus_InitScripts` | matching (PAL `RES()`) | `Hercules_LoadModel` (tentative) |
+| `Hercules_LoadPlayer` | alloc tag 5: 60 player animations (0x13B..0x17B), four `Resource_LoadModelMode0` slots 0x59–0x5C, five HUD image/TLUT pairs `gIconTable+0xC..gIconTable+0x30` (`Tlut_ClearAlphaAt`), then the same as `Hercules_LoadModel` | `tu_0A450/Area_Enter`, `Player_Switch` | matching (PAL `RES()`) | `Hercules_LoadPlayer` (tentative) |
 | `Hercules_CreateNpc` | create the idle form (type 0x27) in slot `slot` at (x, y, z), dialog trigger `gHerculesDialogs[area]`, health 2000, `gDialogCamTargets[0]` | `level/*` (as `Hercules_LoadModel`) | NON_MATCHING: int→float scheduling (8 insns, the known creator issue) | `Hercules_CreateNpc` (tentative) |
 | `Hercules_InitNpc` | the same on an existing object | `tu_0A450/Player_Switch` | matching | `Hercules_InitNpc` (tentative) |
 | `Hercules_NpcUpdate` | idle update: distance cull, land once, face the player, animation 0x156 unless a dialog animates | `unk_170` of the two above | matching | `Hercules_NpcUpdate` (tentative) |
@@ -95,15 +95,15 @@ GENOBJ cameras `vars.genObjCamera`, floor surface `vars.surface.color[]`, the sp
 | `Hercules_AnimMove` | movement step of the current animation: punch lunges and swing sounds 0x76/0x77, climbing (±128·dt), climb over, charged-B move, kicks, dodges 0x178–0x17A | `Hercules_Update` | matching | `Hercules_AnimMove` (tentative) |
 | `Hercules_EndLift` | ends a combo step (state 2: 0x154 → 3, 4: 0x155 → 7) at the current frame, turns to the nearest enemy when `D_801460C8` | `Hercules_Update` | matching | — |
 | `Hercules_Attack` | attack input: throw the held object (0x174), C-left 0x170, charged B 0x14C/0x14D, B+R specials 0x171/0x150, plain punch 0x153, grab attack 0x175 (`Actor_Grabbed`); returns 1 when an action starts | `Hercules_Actions` | matching | `Hercules_Attack` (tentative) |
-| `Hercules_Actions` | actions after the animation step: C-down dodges, attacks, A: throw/lift/raise/grab enemies/pick up (0x20)/climb (0x22)/push (0x23), grab timeout, lock-on candidate, movement animations | `Hercules_Update`, `tu_0A450/func_8000BF04` (types 1–2) | NON_MATCHING: `$v1`/`$a0` swapped, scheduling (size 0xC44 vs 0xC60) | `Hercules_Actions` (tentative) |
+| `Hercules_Actions` | actions after the animation step: C-down dodges, attacks, A: throw/lift/raise/grab enemies/pick up (0x20)/climb (0x22)/push (0x23), grab timeout, lock-on candidate, movement animations | `Hercules_Update`, `tu_0A450/Player_Land` (types 1–2) | NON_MATCHING: `$v1`/`$a0` swapped, scheduling (size 0xC44 vs 0xC60) | `Hercules_Actions` (tentative) |
 | `Hercules_Jump` | jump: R (not in areas 0x18–0x2B/0x37–0x3B, nothing in hand, not dodging), vel 3800, sound 0x2D, animation 0x13C; gravity 11500 (−475 while jumping, none while climbing). p2000: L high jump 7600 | `Hercules_Update`, `tu_0A450/Player_Slide` | matching (us, p2000) | `Hercules_Jump` (tentative) |
 | `Hercules_Update` | main player update (see the code comment): buttons, stick, busy states, contacts, jump, turning, climbing, combo windows, lifting (A mashed via `LiftGauge_Step`), getting up, floor handling, death, triggers, sectors, `DLOBJ_%s_%d` | `unk_170`; tested by `Pause_Update`, `tu_0A450/Player_Slide`, `Player_GiveControl` | matching | `Hercules_Update` (tentative) |
 | `Hercules_UpdateSector` | sector change (camera paths: `unk_60` path, `unk_5C` point; `ModifyCamera(0)`), string `"Camera index: %d referes to invalid path.\n"` | `Hercules_Update` | matching | `Hercules_UpdateSector` (tentative) |
 | `Hercules_ScanContacts` | collision scan with the attack of the current animation (damage/reach per punch, kick, special, swing of the held object), contact handlers, hit sounds, guarded hits (10 chip damage), `Hercules_TakeHit`, then the interaction icon in `unk_34` (grab 0xF/0x14, townsperson/Cyclops 0x10, climb 0x11, push 0x12, read 0x15 → `D_801460CC`); area-0 triggers | `Hercules_Update` | NON_MATCHING: register allocation only (`sel` vs `reach`) | `Hercules_ScanContacts` (tentative) |
-| `func_80070424` | update of a falling piece: falls; on landing either becomes a model actor (slot `unk_30*2 + 0x41`, animation `unk_30 + 3`, update `func_8000E438`) or rests (`Obj_StartFadeOut(obj, 30, 10)`) | `unk_170` from `func_8007059C` | matching | — |
-| `func_8007059C` | falling rocks: `Shockwave_Create` effect, 6 pieces of slot 0x64 and 8 of 0x63 (type 0x45) dropped above the camera around `obj`, sound 0x17 bank 2 | `Hercules_Spells` (C-left spell) | NON_MATCHING: store scheduling (13 insns) | — |
-| `Hercules_Spells` | magic items on the C buttons in magic mode (`unk_3C`): C-up item 60 (0x16E, `FireSpell_Create`), C-down 62 (0x16F, `IceSpell_Create`), C-left 59 (0x16C, `func_8007059C`), C-right 61 (0x16D, `LightningSpell_Create`); wind-up, duration, damage and range in `sMagicWindup..D_800B6AF0`; hits enemies in range or in view (`gSpellTargets`) once; no charge: sound 0x80 | `Hercules_Update` | matching (all versions) | `Hercules_Spells` (tentative, behaviour only) |
-| `Hercules_TakeHit` | hit taken: drops/releases held objects, stagger 0x14A/0x14B adding damage to `unk_68`; at 200 knocked down 0x13E/0x13F (`unk_84`) | `Hercules_ScanContacts`, `tu_56610/Arrow_Update`, `tu_0A450/func_80010800`, `tu_7A8B0/ParticleGen_UpdateShots` | NON_MATCHING: separate constant 1 (as `Serena_TakeHit`) | `Hercules_TakeHit` (tentative) |
+| `RockPiece_Update` | update of a falling piece: falls; on landing either becomes a model actor (slot `unk_30*2 + 0x41`, animation `unk_30 + 3`, update `BreakAnim_Update`) or rests (`Obj_StartFadeOut(obj, 30, 10)`) | `unk_170` from `EarthSpell_Create` | matching | — |
+| `EarthSpell_Create` | falling rocks: `Shockwave_Create` effect, 6 pieces of slot 0x64 and 8 of 0x63 (type 0x45) dropped above the camera around `obj`, sound 0x17 bank 2 | `Hercules_Spells` (C-left spell) | NON_MATCHING: store scheduling (13 insns) | — |
+| `Hercules_Spells` | magic items on the C buttons in magic mode (`unk_3C`): C-up item 60 (0x16E, `FireSpell_Create`), C-down 62 (0x16F, `IceSpell_Create`), C-left 59 (0x16C, `EarthSpell_Create`), C-right 61 (0x16D, `LightningSpell_Create`); wind-up, duration, damage and range in `sMagicWindup..D_800B6AF0`; hits enemies in range or in view (`gSpellTargets`) once; no charge: sound 0x80 | `Hercules_Update` | matching (all versions) | `Hercules_Spells` (tentative, behaviour only) |
+| `Hercules_TakeHit` | hit taken: drops/releases held objects, stagger 0x14A/0x14B adding damage to `unk_68`; at 200 knocked down 0x13E/0x13F (`unk_84`) | `Hercules_ScanContacts`, `tu_56610/Arrow_Update`, `tu_0A450/Obj_HitPlayerInRange`, `tu_7A8B0/ParticleGen_UpdateShots` | NON_MATCHING: separate constant 1 (as `Serena_TakeHit`) | `Hercules_TakeHit` (tentative) |
 | `Hercules_LockedUpdate` | update with the controls locked: idle 0x156, stay on the floor, `Trigger_Update(1)` | `tu_0A450/Player_TakeControl` (as `unk_170`) | matching | — |
 | `Hercules_WalkPath` | walk the scripted path `gHerculesPaths[unk_60]`, point `unk_5C` (run 0x159, speed 0x616); at the end give control back (one point early in a demo, then `gDemoEnded = 1`) | `unk_170` from `Hercules_UpdateSector`, `Hercules_InitPaths`; `tu_0A450/Area_Enter`, `Player_WarpTo`, `Player_GiveControl`, `Warp_Update` | NON_MATCHING: dx/dz float registers, camera call argument order (as `Serena_WalkPath`) | `Hercules_WalkPath` (tentative) |
 | `Hercules_InitPaths` | walk paths per area (0: 2 paths, 0x2E: 3, 0xC: 2, 1: 6, 2: 2, 0x30: 1 path of 9 points, starts walking) | `Hercules_Create`, `Hercules_Init` | matching | `Hercules_InitPaths` (tentative) |
@@ -115,7 +115,7 @@ Totals: 24 functions, 16 matching, 8 NON_MATCHING (readable C for all).
 
 | old | new | status | evidence |
 |---|---|---|---|
-| TU `src/game/player/hercules` | `src/game/player/hercules` | tentative | `%CURRNAME` "Hercules" for player types 1–2; `DLHERC_*` dialog table; model nodes `!Weapon`/`!Sheath`, `h*` textures; paths keyed on types 1–2 (`Pause_Update`, `func_8000BF04`) |
+| TU `src/game/player/hercules` | `src/game/player/hercules` | tentative | `%CURRNAME` "Hercules" for player types 1–2; `DLHERC_*` dialog table; model nodes `!Weapon`/`!Sheath`, `h*` textures; paths keyed on types 1–2 (`Pause_Update`, `Player_Land`) |
 | `Hercules_LoadModel` | `Hercules_LoadModel` | tentative | as `Serena_LoadModel` |
 | `Hercules_LoadPlayer` | `Hercules_LoadPlayer` | tentative | as `Serena_LoadPlayer` |
 | `Hercules_CreateNpc` | `Hercules_CreateNpc` | tentative | type 0x27, `DLHERC_*` trigger |
@@ -126,7 +126,7 @@ Totals: 24 functions, 16 matching, 8 NON_MATCHING (readable C for all).
 | `Hercules_Die` | `Hercules_Die` | tentative | death update, game over |
 | `Hercules_AnimMove` | `Hercules_AnimMove` | tentative | per-animation movement |
 | `Hercules_Attack` | `Hercules_Attack` | tentative | attack input |
-| `Hercules_Actions` | `Hercules_Actions` | tentative | `func_8000BF04` calls it like `Serena_Actions` |
+| `Hercules_Actions` | `Hercules_Actions` | tentative | `Player_Land` calls it like `Serena_Actions` |
 | `Hercules_Jump` | `Hercules_Jump` | tentative | as `Serena_Jump` (same p2000 block) |
 | `Hercules_Update` | `Hercules_Update` | tentative | player `unk_170` for types 1–2 |
 | `Hercules_UpdateSector` | `Hercules_UpdateSector` | tentative | as `Serena_UpdateSector` |
@@ -162,7 +162,7 @@ Totals: 24 functions, 16 matching, 8 NON_MATCHING (readable C for all).
   `unk_84` knocked down, `unk_88` stick magnitude, `unk_8C` spell frames left; see the summary.
 - Prototypes added to other headers (signatures from the callers): `tu_0A450.h`
   `LiftGauge_Step(cont, button, value, weight)`, `Obj_StartFadeOut(obj, s32, s32)`,
-  `func_8000E438(obj)`; `tu_304C0.h` `Obj_Release(obj)`, `Obj_PutDown(obj, s32)`,
+  `BreakAnim_Update(obj)`; `tu_304C0.h` `Obj_Release(obj)`, `Obj_PutDown(obj, s32)`,
   `Obj_Throw(obj)`, `Obj_FindNearestInCone(obj, lo, hi, range, angle, s32)` → `Object *`,
   `Actor_Grabbed(obj, other)`, `Actor_HeldHit(obj)`, `Actor_Release(obj)`,
   `Actor_SpellHit(obj, damage)`, `Breakable_SpellHit(obj, damage)`; `tu_7A8B0.h` `LightningSpell_Create(obj)`,
@@ -182,13 +182,13 @@ Totals: 24 functions, 16 matching, 8 NON_MATCHING (readable C for all).
   `gBreakableActors+0x1C` having `update == Obj_NoOp`". The function is NON_MATCHING in every version
   (register allocation); the PAL block compiles to the ROM's instructions.
 - `Hercules_LoadModel`, `Hercules_LoadPlayer`: PAL resource IDs (`RES(us, pal)`): animations and models
-  −0x1E, `func_8001B018` slots −0x1F, images +2/−0x1E/−0x1F/−0x20.
+  −0x1E, `Resource_LoadModelMode0` slots −0x1F, images +2/−0x1E/−0x1F/−0x20.
 
 ## Toolchain / matching notes
 
 - `Hercules_EndLift`: the shared tail (`D_801460C8` test, `Obj_FindNearestInCone`) is written in both
   branches; one shared tail with a state variable is laid out differently.
-- `func_80070424`: `landed = Obj_MoveAndLand(); obj->unk_138 = gFloorY; if (landed)` (m2c
+- `RockPiece_Update`: `landed = Obj_MoveAndLand(); obj->unk_138 = gFloorY; if (landed)` (m2c
   moves the store before the call).
 - `Hercules_Init`, `Hercules_Create`: unused `s32 unused[2]` for the ROM's 8 extra frame bytes.
 - `Hercules_Update` (fork A): 0x98 frame from `s32 unused1[16]; u8 color[3]; s32 unused2[7];`;
@@ -218,3 +218,15 @@ Totals: 24 functions, 16 matching, 8 NON_MATCHING (readable C for all).
 - `D_801460xx` input state shared by the three player TUs: `gStickAngle` stick angle, `gStickWorldAngle`
   in the world, `gJumpRequest` jump request, `gZPressed` Z pressed, `gZHeldFrames`/`gBHeldFrames` frames
   Z/B held, `gZPressFrame`/`gZPrevPressFrame` frames of the last two Z presses.
+
+## Naming pass (remaining placeholders)
+
+- `EarthSpell_Create` (tentative). `sMagicEffect` of the C-left spell in
+  `Hercules_Spells` (item 59, "Earth Potion" in `Pickup_Contact`; casting animation 0x16C):
+  `Shockwave_Create(obj)`, 6 large (slot 0x64) and 8 small (0x63) rock pieces (type 0x45) dropped
+  from up to 2300 above the camera within ±900 of the caster, sound 0x17 bank 2. Named like
+  `FireSpell_Create` / `IceSpell_Create` / `LightningSpell_Create` (effects).
+- `RockPiece_Update` (tentative). Update of those pieces (`rockPiece` view):
+  gravity 11500/s², on landing 1 in 2 becomes a shatter model actor (slot `kind * 2 + 0x41`,
+  animation `kind + 3`, update `BreakAnim_Update`) and destroys itself, else fades
+  (`Obj_StartFadeOut(obj, 30, 10)`).

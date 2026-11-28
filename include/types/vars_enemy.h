@@ -11,7 +11,7 @@
 
 struct Object;
 
-/* Armed humanoid enemy (type 0x18, func_8004B80C): soldiers, town people and Ares (vid 0x16). */
+/* Armed humanoid enemy (type 0x18, Warrior_Create): soldiers, town people and Ares (vid 0x16). */
 typedef struct WarriorVars {
     /* 0x02C */ s32 weight; /* MOJO p0; 200 at creation */
     /* 0x030 */ s32 flashStep; /* hit flash fade per frame; -1 = spell-stunned: steady tint, no struggle */
@@ -25,7 +25,7 @@ typedef struct WarriorVars {
     /* 0x050 */ s32 throwHeading; /* knock-back slide heading; also the generic throw heading */
     /* 0x054 */ s32 range; /* MOJO p10: town person's dialog trigger range */
     /* 0x058 */ s32 damageTaken; /* damage taken recently (decays 2 per frame), or knock-down phase -1..-5 */
-    /* 0x05C */ struct Object *weapon; /* weapon object (func_8000BB28) drawn in its hand */
+    /* 0x05C */ struct Object *weapon; /* weapon object (Weapon_Create) drawn in its hand */
     /* 0x060 */ s32 attackCooldown; /* frames before it may attack again */
     /* 0x064 */ s32 fadeDist; /* detection range (Actor_OutOfRange); model.c starts the distance fade here */
     /* 0x068 */ s32 downTimer; /* knock-down slide frames, then 70 dazed frames */
@@ -41,7 +41,7 @@ typedef struct WarriorVars {
             s32 heading; /* low half: wander heading / turn target (WanderVars.heading) */
         } wander;
         struct {
-            s32 spellStun; /* spell-stunned (func_8005075C): non-zero until the spell ends */
+            s32 spellStun; /* spell-stunned (Warrior_SpellHit): non-zero until the spell ends */
             s32 damage; /* damage taken when it ends (ActorVars.pendingDamage) */
         } stun;
     } mode;
@@ -52,7 +52,7 @@ typedef struct WarriorVars {
     /* 0x090 */ s32 attackSlots; /* holds one of the player's attacker slots */
     /* 0x094 */ s32 dropAmount; /* amount of the dropped item */
     /* 0x098 */ union {
-        s32 move; /* fight timer << 16 | fight move (func_8004C5A8) */
+        s32 move; /* fight timer << 16 | fight move (Warrior_Fight) */
         s32 split; /* Ares_Split: frames left of the split walk */
     } fight;
     /* 0x09C */ union {
@@ -62,11 +62,11 @@ typedef struct WarriorVars {
 } WarriorVars;
 SIZE_ASSERT(WarriorVars, 0x74);
 
-/* Weapon of an armed enemy (func_8000BB28 static model, type 0x42): drawn in the warrior's hand
- * (func_8004B750). */
+/* Weapon of an armed enemy (Weapon_Create static model, type 0x42): drawn in the warrior's hand
+ * (Warrior_Draw). */
 typedef struct WeaponVars {
     /* 0x02C */ u8 pad_2C[0x18];
-    /* 0x044 */ s32 unk_44; /* 1 from func_8000BB28, never read */
+    /* 0x044 */ s32 unk_44; /* 1 from Weapon_Create, never read */
     /* 0x048 */ u8 pad_48[0x8];
     /* 0x050 */ struct Object *trail; /* its trail effect (TrailEffect_Create), drawn with it */
     /* 0x054 */ u8 pad_54[0x4C];
@@ -312,7 +312,7 @@ typedef struct BraxisVars {
     /* 0x078 */ s32 turnTarget; /* heading to turn to in states 3/4 (written only) */
     /* 0x07C */ s32 turnFrames; /* frames left to turn in states 3/4 */
     /* 0x080 */ u8 pad_80[0x10];
-    /* 0x090 */ struct Object *jawGlow; /* glow disc (func_80081F48) on the jaw (not ActorVars.attackSlots) */
+    /* 0x090 */ struct Object *jawGlow; /* glow disc (GlowDisc_Create) on the jaw (not ActorVars.attackSlots) */
     /* 0x094 */ u8 pad_94[0xC];
 } BraxisVars;
 SIZE_ASSERT(BraxisVars, 0x74);
@@ -328,7 +328,7 @@ typedef struct MnemVars {
     /* 0x068 */ s32 state; /* 0 waiting, 1 rising, 2 choose an attack, 3 throw a rock, 4/5 projectile attacks */
     /* 0x06C */ s32 restY; /* y it rises to */
     /* 0x070 */ u8 pad_70[0x8];
-    /* 0x078 */ struct Object *palmGlow; /* glow disc (func_80081F48) on the palm, shown during attack 4 */
+    /* 0x078 */ struct Object *palmGlow; /* glow disc (GlowDisc_Create) on the palm, shown during attack 4 */
     /* 0x07C */ u8 pad_7C[0x24];
 } MnemVars;
 SIZE_ASSERT(MnemVars, 0x74);
@@ -340,13 +340,13 @@ typedef struct MnemRockVars {
     /* 0x034 */ u8 pad_34[0x18];
     /* 0x04C */ ObjectHold hold; /* 1 held (Obj_PickUp), 2 thrown */
     /* 0x050 */ s32 speed; /* flight speed along rotY / rotX (not ActorVars.throwHeading) */
-    /* 0x054 */ s32 alpha; /* PropVars.alpha (func_80014044) */
+    /* 0x054 */ s32 alpha; /* PropVars.alpha (Obj_DrawModelProp) */
     /* 0x058 */ u8 pad_58[0x14];
     /* 0x06C */ s32 unk_6C; /* written 0 on impact, never read */
     /* 0x070 */ u8 pad_70[0x10];
     /* 0x080 */ s32 spin; /* rotZ added per frame */
     /* 0x084 */ u8 pad_84[0x4];
-    /* 0x088 */ struct Object *ownerModel; /* model drawn while carried (type 0x45); PropVars.flashStep to func_80014044 */
+    /* 0x088 */ struct Object *ownerModel; /* model drawn while carried (type 0x45); PropVars.flashStep to Obj_DrawModelProp */
     /* 0x08C */ u8 pad_8C[0x14];
 } MnemRockVars;
 SIZE_ASSERT(MnemRockVars, 0x74);

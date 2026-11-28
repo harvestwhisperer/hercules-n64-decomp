@@ -44,7 +44,7 @@ Evidence:
 | Obj_DrawAll | update pass: priorities 0..15, live objects of that priority call +0x16C (type 9 skipped while paused); then, unless paused or `gDialogActive`, `Shadow_Draw(&o->unk_FC, o->unk_130, 0)` for `gPlayer` (if `unk_18 == 0xFF`) and for each of the `gShadowCount` objects in `gShadowObjects` (if `unk_18 > 0x40`, and `gGameOver == 0`); clears `gShadowCount` | tu_19450 Game_Update | matching | obj_update_all (tentative) |
 | Obj_RunUpdates | per-frame pass: paused → +0x170 of type 8 only; else for live objects +0x170, `unk_DC` countdown, clear `unk_BC` once `unk_CC ≥ 3`, `unk_CC++` | tu_19450 Game_Update | matching | — |
 | Obj_DestroyType | destroy all objects of a type (+0x174, then type = 0) | save, tu_0A450 | matching | obj_destroy_type (tentative) |
-| Obj_DestroyOutsideRange | call +0x174 on every slot whose type is outside [lo, hi] (free slots too when lo > 0) | level func_800376F0 | matching | obj_destroy_outside (tentative) |
+| Obj_DestroyOutsideRange | call +0x174 on every slot whose type is outside [lo, hi] (free slots too when lo > 0) | level Level_DestroyObjects | matching | obj_destroy_outside (tentative) |
 | Obj_DestroyAll | destroy all live objects | tu_19450 Game_Reset | matching | obj_destroy_all (tentative) |
 | Obj_Free | default destroy: if live, callbacks back to defaults and count--; type = 0 | stored by Obj_Create; called directly by tu_56610, audio, tu_3E260, tu_0A450, tu_7A8B0, tu_19450 | matching | obj_free (tentative) |
 | Obj_FindType | next object after `prev` (or from the start) whose type equals `type` (999999 = any slot) | tu_0A450, camera | matching | obj_find_type (tentative) |

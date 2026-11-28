@@ -267,8 +267,8 @@ void mainproc(void *arg) {
     }
     gCameraFov = 45.0f;
     Rsc_LoadIndex();
-    func_800266F0();
-    func_800269B8();
+    Game_Init();
+    Game_InitGlobals();
     Gfx_BeginFrame(FALSE);
     Fog_Apply();
     SetClearColor(0, 0, 0);
@@ -278,7 +278,7 @@ void mainproc(void *arg) {
         }
         sRestartRequested = FALSE;
         Game_Reset();
-        func_8001AA30();
+        Game_Reinit();
     }
 }
 #endif
@@ -767,7 +767,7 @@ void fatal_error(char *fmt, ...) {
         Gfx_LoadProjection(sCurViewMatrices);
         Fog_Apply();
         Text_SetPos(30, 20);
-        func_8001F28C(255, 255, 255, 255);
+        Text_SetColorRGBA(255, 255, 255, 255);
         Text_Puts(buf);
         Gfx_EndFrame();
     }
@@ -817,9 +817,9 @@ void Game_Reset(void) {
     SetClearColor(0, 0, 0);
 }
 
-void func_8001AA30(void) {
+void Game_Reinit(void) {
     ModelSlots_Clear();
-    func_80026718();
+    Game_CreateBaseObjects();
 }
 
 /* Resets the viewport to the full 320x240 screen; with setMode, also the NTSC LPN1 video mode. */

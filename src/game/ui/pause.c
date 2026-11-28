@@ -780,18 +780,18 @@ void Pause_DrawStats(Object *obj) {
         /* player health and its bar */
         Text_SetFont(1);
         sprintf(buf, "%d / %d", gPlayer->health, gPlayer->maxHealth);
-        func_8001F28C(0, 0, 0, obj->alpha);
+        Text_SetColorRGBA(0, 0, 0, obj->alpha);
         Text_SetPos(141, 140);
         Text_PutsCentered(buf);
-        func_8001F28C(196, 196, 0, obj->alpha);
+        Text_SetColorRGBA(196, 196, 0, obj->alpha);
         Text_SetPos(140, 139);
         Text_PutsCentered(buf);
         Hud_DrawHealthBar(96, 146, (f32)gPlayer->health / (f32)gPlayer->maxHealth, 0, obj->alpha);
         sprintf(buf, "%d", gItems[1].count);
-        func_8001F28C(0, 0, 0, obj->alpha);
+        Text_SetColorRGBA(0, 0, 0, obj->alpha);
         Text_SetPos(172, 164);
         Text_PutsCentered(buf);
-        func_8001F28C(255, 255, 255, obj->alpha);
+        Text_SetColorRGBA(255, 255, 255, obj->alpha);
         Text_SetPos(171, 163);
         Text_PutsCentered(buf);
     }
@@ -1112,10 +1112,10 @@ void Pause_DrawInventory(Object *obj) {
                              rsc_get_data(gIconTable[gItems[gInventoryPage[i]].icon + 1]), x, y, 0, 0, 0, 32, 32, color);
                 if (i == obj->vars.pause.invSel) {
                     Text_SetFont(0);
-                    func_8001F28C(0, 0, 0, obj->alpha);
+                    Text_SetColorRGBA(0, 0, 0, obj->alpha);
                     Text_SetPos(161, 209);
                     Text_PutsCentered(gItems[gInventoryPage[obj->vars.pause.invSel]].name);
-                    func_8001F28C(0, 255, 128, obj->alpha);
+                    Text_SetColorRGBA(0, 255, 128, obj->alpha);
                     Text_SetPos(160, 208);
                     Text_PutsCentered(gItems[gInventoryPage[obj->vars.pause.invSel]].name);
                 }
@@ -1167,7 +1167,7 @@ void Pause_DrawInventory(Object *obj) {
 }
 
 /* Color component cycling with the frame counter; phase 0x4000 = a quarter turn. */
-#define CYCLE(phase) ((func_8001C69C((gFrameCount << 11) + (phase)) >> 8) - 0x80)
+#define CYCLE(phase) ((isin((gFrameCount << 11) + (phase)) >> 8) - 0x80)
 
 /* Draws the inventory cursor: a 3-pixel frame around the 32x32 slot at (x, y) in cycling colors. */
 void Inventory_DrawCursor(s32 x, s32 y, s32 alpha) {

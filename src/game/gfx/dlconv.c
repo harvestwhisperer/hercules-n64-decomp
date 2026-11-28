@@ -2,7 +2,7 @@
 #include "src/game/gfx/dlconv.h"
 #include "src/game/core/resource.h"
 
-/* Light 1 colors (r, g, b) selected by command 0x7012 in func_80011280. */
+/* Light 1 colors (r, g, b) selected by command 0x7012 in DlConv_LightColor. */
 extern s32 D_800A86F8[4][3];
 
 /*
@@ -11,7 +11,7 @@ extern s32 D_800A86F8[4][3];
  * consecutive triangles become one G_TRI2. Command 0x7012 sets light 1 to color `D_800A86F8[i & 3]`
  * and lights 2 and 3 to black. Returns the end of the display list.
  */
-Gfx *func_80011280(s16 *cmd, Vtx *vtx, Gfx *dl) {
+Gfx *DlConv_LightColor(s16 *cmd, Vtx *vtx, Gfx *dl) {
     s32 alpha = 0x80;
     s32 vtxIndex = 0;
     s32 i;
@@ -72,10 +72,10 @@ Gfx *func_80011280(s16 *cmd, Vtx *vtx, Gfx *dl) {
 }
 
 /*
- * As func_80011280 without triangle pairing, vertex alpha 0xA0; command 0x7012 loads texture
- * `func_8001B038(i + texBase)` as 32x32 RGBA32.
+ * As DlConv_LightColor without triangle pairing, vertex alpha 0xA0; command 0x7012 loads texture
+ * `TexList_GetData(i + texBase)` as 32x32 RGBA32.
  */
-Gfx *func_8001176C(s16 *cmd, Vtx *vtx, Gfx *dl, s32 texBase) {
+Gfx *DlConv_TexRGBA32(s16 *cmd, Vtx *vtx, Gfx *dl, s32 texBase) {
     s32 alpha = 0xA0;
     s32 vtxIndex = 0;
     s32 i;
@@ -109,7 +109,7 @@ Gfx *func_8001176C(s16 *cmd, Vtx *vtx, Gfx *dl, s32 texBase) {
             case 0x12: /* 0x7012 i: texture */
                 tex = *cmd++;
                 gDPPipeSync(dl++);
-                gDPLoadTextureBlock(dl++, func_8001B038(tex + texBase), G_IM_FMT_RGBA, G_IM_SIZ_32b, 32, 32, 0,
+                gDPLoadTextureBlock(dl++, TexList_GetData(tex + texBase), G_IM_FMT_RGBA, G_IM_SIZ_32b, 32, 32, 0,
                                     G_TX_WRAP | G_TX_NOMIRROR, G_TX_WRAP | G_TX_NOMIRROR, 5, 5, G_TX_NOLOD,
                                     G_TX_NOLOD);
                 break;
@@ -121,10 +121,10 @@ Gfx *func_8001176C(s16 *cmd, Vtx *vtx, Gfx *dl, s32 texBase) {
 }
 
 /*
- * As func_80011280 (vertex alpha 0x80, triangle pairing); command 0x7012 loads texture
- * `func_8001B038((i & 0x3F) + texBase)` as 32x32 RGBA16.
+ * As DlConv_LightColor (vertex alpha 0x80, triangle pairing); command 0x7012 loads texture
+ * `TexList_GetData((i & 0x3F) + texBase)` as 32x32 RGBA16.
  */
-Gfx *func_80011B6C(s16 *cmd, Vtx *vtx, Gfx *dl, s32 texBase) {
+Gfx *DlConv_TexRGBA16(s16 *cmd, Vtx *vtx, Gfx *dl, s32 texBase) {
     s32 alpha = 0x80;
     s32 vtxIndex = 0;
     s32 i;
@@ -167,7 +167,7 @@ Gfx *func_80011B6C(s16 *cmd, Vtx *vtx, Gfx *dl, s32 texBase) {
             case 0x12: /* 0x7012 i: texture */
                 tex = *cmd++ & 0x3F;
                 gDPPipeSync(dl++);
-                gDPLoadTextureBlock(dl++, func_8001B038(tex + texBase), G_IM_FMT_RGBA, G_IM_SIZ_16b, 32, 32, 0,
+                gDPLoadTextureBlock(dl++, TexList_GetData(tex + texBase), G_IM_FMT_RGBA, G_IM_SIZ_16b, 32, 32, 0,
                                     G_TX_WRAP | G_TX_NOMIRROR, G_TX_WRAP | G_TX_NOMIRROR, 5, 5, G_TX_NOLOD,
                                     G_TX_NOLOD);
                 break;
@@ -179,11 +179,11 @@ Gfx *func_80011B6C(s16 *cmd, Vtx *vtx, Gfx *dl, s32 texBase) {
 }
 
 /*
- * As func_80011B6C, with the texture index unmasked; starts with the opaque render mode and
+ * As DlConv_TexRGBA16, with the texture index unmasked; starts with the opaque render mode and
  * after each texture load switches to the render mode of the texture's type
- * (func_8001AFE0: 0 opaque, 1 texture edge, 2 translucent) when it changes.
+ * (TexList_GetRenderClass: 0 opaque, 1 texture edge, 2 translucent) when it changes.
  */
-Gfx *func_80012080(s16 *cmd, Vtx *vtx, Gfx *dl, s32 texBase) {
+Gfx *DlConv_TexRenderMode(s16 *cmd, Vtx *vtx, Gfx *dl, s32 texBase) {
     s32 alpha = 0x80;
     s32 mode = 0;
     s32 vtxIndex;
@@ -229,10 +229,10 @@ Gfx *func_80012080(s16 *cmd, Vtx *vtx, Gfx *dl, s32 texBase) {
             case 0x12: /* 0x7012 i: texture */
                 tex = *cmd++;
                 gDPPipeSync(dl++);
-                gDPLoadTextureBlock(dl++, func_8001B038(tex + texBase), G_IM_FMT_RGBA, G_IM_SIZ_16b, 32, 32, 0,
+                gDPLoadTextureBlock(dl++, TexList_GetData(tex + texBase), G_IM_FMT_RGBA, G_IM_SIZ_16b, 32, 32, 0,
                                     G_TX_WRAP | G_TX_NOMIRROR, G_TX_WRAP | G_TX_NOMIRROR, 5, 5, G_TX_NOLOD,
                                     G_TX_NOLOD);
-                type = func_8001AFE0(tex + texBase);
+                type = TexList_GetRenderClass(tex + texBase);
                 if (type == 1) {
                     if (mode != type) {
                         gDPSetRenderMode(dl++, G_RM_AA_ZB_TEX_EDGE, G_RM_AA_ZB_TEX_EDGE2);
@@ -259,8 +259,8 @@ Gfx *func_80012080(s16 *cmd, Vtx *vtx, Gfx *dl, s32 texBase) {
     }
 }
 
-/* As func_8001176C (vertex alpha 0x80) with command 0x7012 skipped. */
-Gfx *func_80012648(s16 *cmd, Vtx *vtx, Gfx *dl) {
+/* As DlConv_TexRGBA32 (vertex alpha 0x80) with command 0x7012 skipped. */
+Gfx *DlConv_Plain(s16 *cmd, Vtx *vtx, Gfx *dl) {
     s32 alpha = 0x80;
     s32 vtxIndex = 0;
     s32 i;

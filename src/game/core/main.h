@@ -42,7 +42,7 @@ void fatal_error(char *fmt, ...);
 void Gfx_SetupView(void);
 void Gfx_SetHiliteTile(void);
 void Game_Reset(void);
-void func_8001AA30(void);
+void Game_Reinit(void);
 void Viewport_Reset(s32 setMode);
 void ScreenShake(s32 amplitude);
 void ScreenShake_End(void);

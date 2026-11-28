@@ -268,7 +268,7 @@ typedef struct WeatherVars {
 } WeatherVars;
 SIZE_ASSERT(WeatherVars, 0x74);
 
-/* func_8007CE1C's model layers (type 0x54, model slots 0x73..0x76): pulsing alpha, turning texture. */
+/* WarpFx_CreateLayer's model layers (type 0x54, model slots 0x73..0x76): pulsing alpha, turning texture. */
 typedef struct TexTurnVars {
     /* 0x02C */ s32 lastFrame; /* gFrameCount of the last texture turn (once per frame) */
     /* 0x030 */ s32 texAngle; /* last turn angle (written only) */
@@ -281,7 +281,7 @@ typedef struct TexTurnVars {
 } TexTurnVars;
 SIZE_ASSERT(TexTurnVars, 0x74);
 
-/* func_80081F48's glow disc drawn by Obj_DrawDisc: a fan fading from the centre colour to black. */
+/* GlowDisc_Create's glow disc drawn by Obj_DrawDisc: a fan fading from the centre colour to black. */
 typedef struct DiscVars {
     /* 0x02C */ s32 r; /* centre colour */
     /* 0x030 */ s32 g;
@@ -291,7 +291,7 @@ typedef struct DiscVars {
     /* 0x058 */ s32 cullRange; /* view-axis cull range */
     /* 0x05C */ struct Object *parent; /* object it follows (at its model matrix *attachMtx when set); NULL = own position */
     /* 0x060 */ u8 pad_60[0x18];
-    /* 0x078 */ Vtx *vtxBuf; /* fan vertices, double-buffered (freed by func_80081F10) */
+    /* 0x078 */ Vtx *vtxBuf; /* fan vertices, double-buffered (freed by GlowDisc_Destroy) */
     /* 0x07C */ u8 pad_7C[0x24];
 } DiscVars;
 SIZE_ASSERT(DiscVars, 0x74);

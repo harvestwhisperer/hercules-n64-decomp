@@ -14,6 +14,6 @@ void Obj_SetForwardSpeed(Object *obj, s32 speed);
 s32 Obj_TickTimer(Object *obj);
 s32 ipow(s32 base, s32 exp);
 void WorldToScreen(f32 *pos, s32 *out);
-f32 func_80025C50(f32 *from, f32 *to, f32 *delta, s32 *angles);
+f32 Vec3_AimAngles(f32 *from, f32 *to, f32 *delta, s32 *angles);
 
 #endif

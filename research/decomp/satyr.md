@@ -19,7 +19,7 @@ Evidence:
   `Serena_Update`/`Serena_Actions` with aim -1/-2/-3 or 0) create type 0x4A objects from model
   slot 0x62 (`Obj_CreateModel(0x62)`); `Arrow_Update` is their update and dispatches a hit to the
   target type's collision handler: 0x15 `Minotaur_Collide`, 0x16 `Cyclops_Collide`, 0x18
-  `func_8004E72C` (ares), 0x19 `Thief_Contact`, 0x0F `Quadruped_Contact` (tu_54760), 0x1E
+  `Warrior_Collide` (ares), 0x19 `Thief_Contact`, 0x0F `Quadruped_Contact` (tu_54760), 0x1E
   `Dummy_Hit`, 0x1B this TU's `Satyr_Collide`, 0x10 `Witch_Contact`, 0x11
   `Harpy_Contact`; the player (type 0x0D) takes `Obj_TakeDamage(arrow, player, 50)` and then the
   character's own hit reaction (`Hercules_TakeHit` types 1–2, `Iolaus_TakeHit` 3–4, `Serena_TakeHit` 5);
@@ -38,10 +38,10 @@ State machine (`Satyr_Update`, state in `unk_3C`, each state returns the next):
 | 3 | `Satyr_Charge` | run (0x131) at the player at 500 (class 3); off-sector → 6 or 11 |
 | 4 | `Satyr_Shoot` | shoot (class 4): draw 0x126 at a random speed 0x80–0xC0, release 0x127 → `Arrow_Create` |
 | 5 | `Satyr_BackOff` | too close (class 5): run along the player's heading; off-sector → turn around, 10, or 11 |
-| 6 | `func_80056348` | as 3 with the standing animation |
-| 7 | `func_80056698` | walk on the spot |
+| 6 | `Satyr_ChargeBlocked` | as 3 with the standing animation |
+| 7 | `Satyr_WalkInPlace` | walk on the spot |
 | 8 | `Satyr_Turn` | turn to `unk_6C` (`AngleApproach` step 5), then state `unk_7C` |
-| 9 | `func_80056764` | nothing |
+| 9 | `Satyr_Freeze` | nothing |
 | 10 | `Satyr_ShootClose` | shoot while class 5 |
 | 11 | `Satyr_Stranded` | shoot while within 6000, else stand; never leaves (stranded off-sector) |
 
@@ -85,11 +85,11 @@ stuck-in target dies (`unk_B4 <= 0`, or player `unk_84` / `unk_70` set). A hit s
 | `Satyr_Shoot` | state 4, shoot | `Satyr_Update` | NON_MATCHING: class and done flag swap `$s1`/`$s2` | `Satyr_Shoot` (tentative) |
 | `Satyr_BackOff` | state 5, back off | `Satyr_Update` | matching | — |
 | `Satyr_ShootClose` | state 10, shoot when close | `Satyr_Update` | NON_MATCHING: as `Satyr_Shoot` | — |
-| `func_80056348` | state 6 | `Satyr_Update` | NON_MATCHING: as `Satyr_Charge` | — |
+| `Satyr_ChargeBlocked` | state 6 | `Satyr_Update` | NON_MATCHING: as `Satyr_Charge` | — |
 | `Satyr_Stranded` | state 11, shoot or stand | `Satyr_Update` | NON_MATCHING: one FP register in the atan2s arguments | — |
-| `func_80056698` | state 7 | `Satyr_Update` | matching | — |
+| `Satyr_WalkInPlace` | state 7 | `Satyr_Update` | matching | — |
 | `Satyr_Turn` | state 8, turn | `Satyr_Update` | matching | — |
-| `func_80056764` | state 9 | `Satyr_Update` | matching | — |
+| `Satyr_Freeze` | state 9 | `Satyr_Update` | matching | — |
 | `Satyr_Create` | create at (x, y, z): model slot 0x26, type 0x1B, priority 1, health 1, sizes 200/300/125, scale 16, `RenderState_Pack(1,1,0,3,0,0,1,0)`, state 1 | `mojo/actor_spawn` (id 13) | NON_MATCHING: int→float conversion scheduling (known creator issue) | `Satyr_Create` (tentative) |
 | `Satyr_Update` | main update (`unk_170`): dialog/defeat checks, `Actor_OutOfRange` range check (dead player ≥ 6600), state dispatch, ground snap, `Obj_BumpActors(obj,100,100,100,100,0)`, footsteps | itself via `unk_170`; `tu_304C0` `Obj_Release`, `Carried_Update`, `Actor_SpellHitUpdate`; this TU | matching | `Satyr_Update` (tentative) |
 | `Satyr_Defeated` | defeated: death animation (0x12D/0x12E if `Obj_CanMoveBack`/`Obj_CanMoveForward`, 7 in 8, else 0x124), thud (`Actor_PlayFootstep`) frames 18–23, fade, counters, destroy | `Satyr_Update`, `Satyr_KnockedDown`, `Satyr_Collide` | matching | `Satyr_Defeated` (tentative) |
@@ -146,7 +146,7 @@ alternative.)
   the same `INCLUDE_RODATA` stub (`docs/roadmap.md` already lists it).
 - Header prototypes added for callees: `tu_304C0.h` `Obj_FindNearest`, `Spawner_Contact`;
   `tu_0A450.h` `Obj_SubtractHealth`; `tu_66C50.h` `Iolaus_TakeHit`; `tu_6BA50.h` `Hercules_TakeHit`;
-  `tu_72FD0.h` `Serena_TakeHit`; new `ares.h` with `func_8004E72C` (ten arguments).
+  `tu_72FD0.h` `Serena_TakeHit`; new `ares.h` with `Warrior_Collide` (ten arguments).
 
 ## Toolchain / matching notes
 
@@ -221,3 +221,16 @@ Version diffs: none (all 26 functions `same` in p1999, p2000 and PAL).
 
 Other objects: a player arrow's trail generator is stopped with `vars.pgen.spawnTotal = 1`
 (ParticleGen_Update counts it down to state 3).
+
+## Naming pass (remaining placeholders)
+
+- `Satyr_ChargeBlocked` (tentative). AI state 6, entered only from
+  `Satyr_Charge` when a step left its sector and the restored position is inside. Same code as
+  `Satyr_Charge` with the standing animation 0x12B: while class 3 it keeps stepping at the player,
+  restoring the position and staying in 6 while blocked; back to 3 once a step stays inside the
+  sector, 11 if the restored position is outside, else the distance class.
+- `Satyr_WalkInPlace` (tentative). AI state 7: loops the walk animation 0x134,
+  no movement, returns 7. Unreachable: no state returns 7 except itself and `Satyr_Create` starts
+  in 1.
+- `Satyr_Freeze` (tentative). AI state 9: returns 9 and does nothing (no
+  animation step, no movement). Unreachable like state 7.

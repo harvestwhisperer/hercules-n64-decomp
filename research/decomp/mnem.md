@@ -54,8 +54,8 @@ functions installed in `Object.unk_170`, plus the update of the rocks it throws.
   (1 when the looping animation wraps, like `ModelActor_AnimOnce`), `Obj_MoveAndLand` `void` → `s32`
   (non-zero on collision).
 - New prototypes: `ModelActor_StartAnim`, `ModelActor_RestartAnim` (tu_3E260, `(Object *, s32 anim, s32 speed)`),
-  `Obj_PickUp`, `Actor_OutOfRange` (tu_304C0), `Obj_GetMtxWorldPos`, `func_80014044` (tu_13540),
-  `func_80010800` (tu_0A450). Signatures are from these call sites only.
+  `Obj_PickUp`, `Actor_OutOfRange` (tu_304C0), `Obj_GetMtxWorldPos`, `Obj_DrawModelProp` (tu_13540),
+  `Obj_HitPlayerInRange` (tu_0A450). Signatures are from these call sites only.
 - `D_800BCA38`: `Object *[]` indexed by model slot (written here); no owner in the atlas.
 - `gMnemPalmMtxLocal`, `gMnemHeadMtxLocal`, `gMnemPalmMtx`: passed by address as effect parameters
   (`gMnemPalmMtxLocal`'s first word is also passed by value to `Obj_GetMtxWorldPos`); declared `s32` here.

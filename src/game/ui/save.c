@@ -134,7 +134,7 @@ void SaveMenu_Step(Object *obj, s32 step) {
 }
 
 /* Draws the full-screen picture obj->image. */
-void func_80027340(Object *obj) {
+void ScrollingBackdrop_Draw(Object *obj) {
     DrawScrollingTile(obj->image, 0x400, 0x400, 0x7FFF);
 }
 
@@ -489,7 +489,7 @@ void NoteMenu_State(Object *obj) {
 }
 
 /* State: pulses the clear color red until A or START (skipped when D_800B4BBC is 0). */
-void func_800288EC(Object *obj) {
+void WaitButton_State(Object *obj) {
     if (obj->vars.saveMenu.entered && !D_800B4BBC) {
         SaveMenu_Step(obj, 1);
         return;
@@ -520,7 +520,7 @@ void Legal_State(Object *obj) {
         pic = Obj_Create(1, 0, 0, 0);
         pic->type = 1;
         pic->image = gMenuResIds[RSLOT_LEGAL_PIC];
-        pic->draw = func_80027340;
+        pic->draw = ScrollingBackdrop_Draw;
         pic->priority = -1;
         gClearFramebuffer = FALSE;
         SetAllocTag(1);
@@ -558,7 +558,7 @@ void DevScreen_State(Object *obj) {
         pic = Obj_Create(1, 0, 0, 0);
         pic->type = 1;
         pic->image = gMenuResIds[RSLOT_DEV_PIC];
-        pic->draw = func_80027340;
+        pic->draw = ScrollingBackdrop_Draw;
         pic->priority = -1;
         gClearFramebuffer = FALSE;
         SetAllocTag(1);
@@ -900,7 +900,7 @@ INCLUDE_RODATA("src/game/ui/save", jtbl_800018D8);
 /* Shown instead of the menus on a console that is not PAL. */
 void RegionLockout_Draw(Object *obj) {
     Text_SetFont(0);
-    func_8001F28C(255, 255, 255, 255);
+    Text_SetColorRGBA(255, 255, 255, 255);
     Text_SetPos(160, 106);
     Text_PutsCentered("This game is not designed");
     Text_SetPos(160, 120);

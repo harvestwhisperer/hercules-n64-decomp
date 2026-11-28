@@ -406,7 +406,7 @@ INCLUDE_ASM("src/game/gfx/objdraw", DrawTrailEffect);
  * of the camera (PropVars): translucent when alpha < 255 or with vars alpha when unk_C8 is -1,
  * else shaded by unk_28 (fading by flashStep per frame; -1 = fixed cyan). Type 0x1E objects are also
  * queued in gShadowObjects. */
-s32 func_80014044(Object *obj) {
+s32 Obj_DrawModelProp(Object *obj) {
     f32 rotA[3][3];
     f32 rotB[3][3];
     f32 d[3];
@@ -481,7 +481,7 @@ s32 func_80014044(Object *obj) {
 }
 
 /* Draws the object's display list (fixed-point rotation) with a pulsing grey tint. */
-s32 func_800143B4(Object *obj) {
+s32 Obj_DrawModelPulse(Object *obj) {
     s32 rotA[3][3];
     s32 rotB[3][3];
     s32 unused[3][3];
@@ -877,7 +877,7 @@ INCLUDE_ASM("src/game/gfx/objdraw", Obj_DrawModelScroll);
 
 /* Draws the object's display list (fixed-point rotation) with vars alpha (PropVars, clamped to
  * 0..255) and a 32x32 render tile; within cullRange (1..32000, else 32000) of the camera. */
-s32 func_80015450(Object *obj) {
+s32 Obj_DrawModelTile32(Object *obj) {
     s32 rotA[3][3];
     s32 rotB[3][3];
     f32 d[3];

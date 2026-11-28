@@ -1,16 +1,16 @@
 /* Compiler-identification probe: non-leaf game functions (prologue/epilogue, delay-slot fill).
- * Run: tools/compare_func.py -t <toolchain> research/compiler/probe_nonleaf.c func_800266F0 ModelActor_Destroy func_8007CFC8 */
+ * Run: tools/compare_func.py -t <toolchain> research/compiler/probe_nonleaf.c Game_Init ModelActor_Destroy WarpFx_Create */
 
 void Memory_Init(void);
-void func_80026718(void);
+void Game_CreateBaseObjects(void);
 void free(void *);
 void ska_anim_free(void *);
 void Obj_Free(void *);
-void func_8007CE1C(void *, int);
+void WarpFx_CreateLayer(void *, int);
 
-void func_800266F0(void) {
+void Game_Init(void) {
     Memory_Init();
-    func_80026718();
+    Game_CreateBaseObjects();
 }
 
 void ModelActor_Destroy(char *obj) {
@@ -20,9 +20,9 @@ void ModelActor_Destroy(char *obj) {
     Obj_Free(obj);
 }
 
-void func_8007CFC8(void *arg0) {
-    func_8007CE1C(arg0, 0x73);
-    func_8007CE1C(arg0, 0x74);
-    func_8007CE1C(arg0, 0x75);
-    func_8007CE1C(arg0, 0x76);
+void WarpFx_Create(void *arg0) {
+    WarpFx_CreateLayer(arg0, 0x73);
+    WarpFx_CreateLayer(arg0, 0x74);
+    WarpFx_CreateLayer(arg0, 0x75);
+    WarpFx_CreateLayer(arg0, 0x76);
 }

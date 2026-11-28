@@ -7,11 +7,11 @@
 #include "types/geometry.h"
 
 extern s32 gFrontEndSkipIntro;           /* back at the front end: FrontEnd_Init skips its intro */
-extern s32 D_800A8684;           /* restarts the chasm sequence of level func_8003A194 when > 0 */
+extern s32 D_800A8684;           /* restarts the chasm sequence of level Chasm_TriggerUpdate when > 0 */
 extern Object *gCandidateMarker;       /* second target marker (type 0x43, CandidateMarker_Create) */
 extern s32 gCurrentArea;           /* current area (gLevelTable index) */
 extern Object *D_800BCC74;       /* object the player is pushed by (crushes it, MovingTrap_Update); wall object hit by the current attack */
-extern Object *gSpellTargets[5];    /* enemies in view, gSpellTargetCount of them (filled by level func_80038BC8) */
+extern Object *gSpellTargets[5];    /* enemies in view, gSpellTargetCount of them (filled by level GosPedestal_Update) */
 extern f32 gFloorY;
 extern s32 gSwitchObjectCount;
 extern Object *gTargetMarker;       /* target marker of the player (type 0x44, TargetMarker_Create) */
@@ -32,7 +32,7 @@ extern char gChestDialogNames[16][0x18]; /* chest dialog names "DLCHEST_<area>_<
 extern Object *D_800BCA38[33];   /* object of each model slot */
 extern s32 gIconTable[274];         /* resource IDs of images and their TLUTs; [gItems[i].icon], [+1]: item i's icon */
 extern Object *gPlayer;       /* player object */
-extern s32 D_800BD2D8;           /* animation set of func_8005175C loaded */
+extern s32 gWarriorAnimSet1Loaded;           /* animation set of Warrior_LoadAnimSet1 loaded */
 extern s32 gShadowCount;           /* entries in gShadowObjects */
 extern s32 D_800BD2EC;
 extern s32 gMessageColor[3];        /* on-screen message colour (R, G, B) */
@@ -56,7 +56,7 @@ extern s32 D_800BDA30;
 extern f32 D_800BDA34;           /* camera pitch, 0 (-7000) to 1 (9000) */
 extern Object *gBreakableActors[11];   /* hidden model actors of the breakable objects (Breakables_LoadModels): [kind] for kinds 0..7, [8 + kind] break pieces of kinds 0..2 ([7] is kind 7's) */
 extern f32 gViewRot[3][3];     /* float rotation */
-extern s32 D_800BDA98[10];       /* cleared on entering an area (Area_ResetState); [0] read by level func_8003A194 */
+extern s32 D_800BDA98[10];       /* cleared on entering an area (Area_ResetState); [0] read by level Chasm_TriggerUpdate */
 extern Object *gBoss;
 extern Object *gWarpInPoints[];  /* warp-in points of the area (door destinations, WarpInPointVars.id) */
 extern s32 gFallTimer;           /* fall timer; -50 after the fall scream */
@@ -64,7 +64,7 @@ extern s32 gDefaultDrawRange;           /* default draw range of the area (PropV
 extern Object *gWadeRipple;       /* wading ripple (Sprite_Animate) */
 extern Object *D_800BDCE0;       /* object under the actor, set by the collision code */
 extern s32 gMinotaurAxeMtx;
-extern s32 D_800BDD18;           /* animation set of func_8005154C loaded */
+extern s32 gWarriorAnimSet2Loaded;           /* animation set of Warrior_LoadAnimSet2 loaded */
 extern s32 gMessageTimer;           /* message frames left */
 extern Object *gSectorCameraTarget;       /* player the sector camera gSectorCamera follows */
 extern AimTarget gAimTarget; /* first-person aim target (Player_FindAimTarget) */
@@ -101,28 +101,28 @@ void Game_LoadSharedResources(void);
 void Area_SelectPlayerType(s32 area, s32 playerType);
 void Area_Enter(s32 area, s32 atStart);
 void Game_Start(void);
-void func_8000A548(void);
+void Game_FreeSharedResources(void);
 void Hud_DrawHealthBar(s32 x, s32 y, f32 fraction, s32 small, s32 alpha);
 void EnemyHealthBar_Create(void);
 void Hud_DrawLiftGauge(s32 x, s32 y, f32 fraction);
-void func_8000A8E8(s32 x, s32 y, f32 front, f32 back);
+void Hud_DrawAimGauge(s32 x, s32 y, f32 front, f32 back);
 void Hud_Update(Object *obj);
 void Hud_Create(void);
 void Obj_SavePos(Object *obj);
 void Obj_RestorePos(Object *obj);
-void func_8000B730(Object *obj);
-void func_8000B75C(Object *obj);
-void func_8000B778(Object *obj);
+void Obj_RestorePosKeepY(Object *obj);
+void Obj_RestorePosKeepRot(Object *obj);
+void AreaExit_Draw(Object *obj);
 void AreaExit_Update(Object *obj);
 void TargetMarker_Update(Object *obj);
-Object *func_8000BB28(s32 model);
+Object *Weapon_Create(s32 model);
 void TrailEffect_Destroy(Object *obj);
 Object *TrailEffect_Create(s32 *mtxIndex, f32 *start, f32 *end, u8 *color, s32 count);
 Object *TargetMarker_Create(void);
 Object *CandidateMarker_Create(void);
 void func_8000BE98(void);
 void Camera_Create(void);
-void func_8000BF04(Object *obj, f32 floorY);
+void Player_Land(Object *obj, f32 floorY);
 s32 LiftGauge_Step(s32 port, s32 mode, s32 value, s32 rate);
 void LevelBounds_Reset(void);
 void LevelBounds_AddModel(s32 slot, s32 x, s32 y, s32 z);
@@ -131,9 +131,9 @@ void Player_DropLockOn(Object *obj);
 void Player_ChooseAttack(Object *obj, Object *target);
 void Hud_LoadPictures(void);
 void Breakables_LoadModels(void);
-void func_8000D170(Object *obj);
-Object *func_8000D298(s32 x, s32 y, s32 z, s32 model);
-void func_8000D45C(Object *obj);
+void FallingBlock_Update(Object *obj);
+Object *CollapsingHut_Create(s32 x, s32 y, s32 z, s32 model);
+void CollapsingHut_Update(Object *obj);
 void Obj_FadeOutUpdate(Object *obj);
 void Obj_StartFadeOut(Object *obj, s32 delay, s32 step);
 void PickupItem_Update(Object *obj);
@@ -143,7 +143,7 @@ Object *PickupItem_Create(s32 slot);
 void Warp_Update(Object *obj);
 void Player_GiveControl(Object *obj);
 void Player_TakeControl(Object *obj);
-void func_8000E438(Object *obj);
+void BreakAnim_Update(Object *obj);
 void Chest_Update(Object *obj);
 void Area_MakeDialogNames(s32 area);
 void MovingTrap_Update(Object *obj);
@@ -157,7 +157,7 @@ void MnemDoor_Update(Object *obj);
 void MnemWater_Update(Object *obj);
 void Obj_SubtractHealth(Object *obj, s32 damage);
 void Player_Slide(Object *obj);
-void func_80010800(Object *obj, Object *target);
+void Obj_HitPlayerInRange(Object *obj, Object *target);
 void GameOver_Update(Object *obj);
 void func_80010AB8(void);
 void Player_WarpTo(s32 id);

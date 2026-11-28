@@ -124,7 +124,7 @@ void Text_SetColorAlpha(s32 r, s32 g, s32 b, s32 a) {
 }
 
 /* Sets the text color and alpha. */
-void func_8001F28C(s32 r, s32 g, s32 b, s32 a) {
+void Text_SetColorRGBA(s32 r, s32 g, s32 b, s32 a) {
     gTextR = r;
     gTextG = g;
     gTextB = b;
@@ -310,7 +310,7 @@ void DrawI8Mask(s32 id, s32 x0, s32 y0, s32 x1, s32 y1) {
     gDPSetAlphaCompare(gDisplayListHead++, G_AC_THRESHOLD);
     gDPSetBlendColor(gDisplayListHead++, 0, 0, 0, 100);
     gDPSetCycleType(gDisplayListHead++, G_CYC_1CYCLE);
-    func_8001F28C(0, 0, 0, 255);
+    Text_SetColorRGBA(0, 0, 0, 255);
     gSPTexture(gDisplayListHead++, 0x8000, 0x8000, 0, G_TX_RENDERTILE, G_ON);
     gDPSetTexturePersp(gDisplayListHead++, G_TP_NONE);
     gDPSetTextureLUT(gDisplayListHead++, G_TT_NONE);

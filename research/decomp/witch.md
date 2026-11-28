@@ -35,7 +35,7 @@ frames to the next attack while the player is within 320, `unk_7C` hurt sub-stat
 attack-sound countdown, `unk_34` index into the counter array `gSfxVolume` (incremented once
 on defeat), `unk_138` floor height passed through `gFloorY` to `Obj_MoveAndLand`.
 After each move it clamps `unk_FC[1]` between `unk_68 - unk_12C` and `unk_68` and calls
-`func_8000B75C` when clamping.
+`Obj_RestorePosKeepRot` when clamping.
 
 Floor tint: after `Obj_MoveAndLand`, if `D_800BDCE0` (an `Object *` set by the collision code
 from the `gGeomSubset` list) is set, its `unk_48`/`unk_4C`/`unk_50` are used as an RGB colour
@@ -80,7 +80,7 @@ or (1-5) `gDialogActive != 0` suppresses only the hit sound and effect, not the 
   `Obj_TakeDamage`, `Obj_BumpActors`, `Obj_DropItem`, `Obj_InHitArc`, `Obj_TakeAttackSlot`,
   `Obj_ReleaseAttackSlot`, `Actor_OutOfRange`, `Actor_PlayFootstep`, `Obj_MoveTowards`, `Actor_SpellHitUpdate`;
   `tu_3E260.h` `ModelActor_StartAnim`, `ModelActor_RestartAnim` (same `(obj, anim, speed)` shape as
-  `ModelActor_SetAnim`); `tu_0A450.h` `func_8000B75C`; `tu_7A8B0.h` `Ripple_Create(obj, u8 *rgb)`.
+  `ModelActor_SetAnim`); `tu_0A450.h` `Obj_RestorePosKeepRot`; `tu_7A8B0.h` `Ripple_Create(obj, u8 *rgb)`.
 - Existing prototypes changed (return value used by `tu_85C10`, both return in `$v0` in their
   asm): `collision.h` `Obj_MoveAndLand` `void` → `s32` (nonzero when it landed on the floor);
   `tu_3E260.h` `ModelActor_AnimLoop` `void` → `s32` (same kind of flag as `ModelActor_AnimOnce`).

@@ -69,7 +69,7 @@ void Mojo_SetDrawClass(Object *tmpl, s32 kind) {
     tmpl->vars.prop.cullRange = gDefaultDrawRange;
     switch (kind) {
         case 0: /* opaque model */
-            tmpl->draw = (void *)func_80014044;
+            tmpl->draw = (void *)Obj_DrawModelProp;
             tmpl->renderState = RenderState_Pack(0, 1, 0, 3, gFogEnabled, 0, 1, 0);
             tmpl->priority = 2;
             tmpl->alpha = 0xFF;
@@ -80,14 +80,14 @@ void Mojo_SetDrawClass(Object *tmpl, s32 kind) {
             break;
         case 3: /* translucent, pulsing grey */
             tmpl->renderState = RenderState_Pack(0, 1, 1, 3, gFogEnabled, 0, 2, 0);
-            tmpl->draw = (void *)func_800143B4;
+            tmpl->draw = (void *)Obj_DrawModelPulse;
             tmpl->priority = 7;
             tmpl->alpha = 0x20;
             break;
         case 2: /* translucent */
             tmpl->renderState = RenderState_Pack(0, 1, 1, 3, gFogEnabled, 0, 1, 0);
             tmpl->priority = 7;
-            tmpl->draw = (void *)func_80014044;
+            tmpl->draw = (void *)Obj_DrawModelProp;
             tmpl->unk_C8 = -1;
             break;
         case 7: /* cut-out (names with ')') */
@@ -96,9 +96,9 @@ void Mojo_SetDrawClass(Object *tmpl, s32 kind) {
         case 11: /* cloud, drawn with a 32x32 tile */
             sMojoModelMode = 2;
             tmpl->renderState = RenderState_Pack(0, 1, 4, 6, 0, 0, 1, 0);
-            tmpl->draw = (void *)func_80014044;
+            tmpl->draw = (void *)Obj_DrawModelProp;
             tmpl->priority = 7;
-            tmpl->draw = (void *)func_80015450;
+            tmpl->draw = (void *)Obj_DrawModelTile32;
             tmpl->alpha = 0xFF;
             tmpl->vars.prop.cullRange = gDefaultDrawRange;
             break;
@@ -322,7 +322,7 @@ void Mojo_SetProperty(Object *tmpl, MojoChunk *chunk) {
                     tmpl->update = tmpl->draw = Obj_NoOp;
                     break;
                 case 0x56:
-                    tmpl->update = func_8000D170;
+                    tmpl->update = FallingBlock_Update;
                     break;
                 case 0x55:
                     if (gCurrentArea == 0xB) {
@@ -432,7 +432,7 @@ void Mojo_SetProperty(Object *tmpl, MojoChunk *chunk) {
                     }
                     break;
                 case 0x42: /* BUTTNOUT, RDLEVRUP */
-                    tmpl->update = (void *)func_8003D4CC;
+                    tmpl->update = (void *)SwitchObj_RemovePressed;
                     break;
                 case 0x41: /* sound emitter once the cyclops state is set */
                     if (gDialogVars.cyclopsState == 0) {
@@ -671,7 +671,7 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
             case 0x10:
                 /* start of the scenery objects */
                 Obj_CopyProps(&tmpl, NULL);
-                tmpl.draw = (void *)func_80014044;
+                tmpl.draw = (void *)Obj_DrawModelProp;
                 tmpl.vars.mojo.cullRange = gDefaultDrawRange;
                 tmpl.renderState = RenderState_Pack(0, 1, 0, 3, gFogEnabled, 0, 1, 0);
                 tmpl.type = 0x48;
@@ -704,9 +704,9 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                         }
                         if (!loadedSlot3F) {
                             loadedSlot3F = TRUE;
-                            func_8003F874(0);
+                            Model_SetRgba16Repeat(0);
                             Resource_LoadModel(0x3F, RES(0x813, 0x7F3));
-                            func_8003F874(1);
+                            Model_SetRgba16Repeat(1);
                             Resource_LoadSka(12, RES(0x812, 0x7F2), 0);
                             Resource_LoadSka(13, RES(0x80F, 0x7EF), 0);
                             Resource_LoadSka(14, RES(0x810, 0x7F0), 0);
@@ -734,11 +734,11 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                     obj->sound = sfx;
                     sfx->vars.soundEmitter.enabled = 0;
                 }
-                if (tmpl.update == (void *)func_8003D4CC) {
+                if (tmpl.update == (void *)SwitchObj_RemovePressed) {
                     obj->update = Obj_NoOp;
                     gSwitchObjects[gSwitchObjectCount++] = obj;
-                    func_8001B018(0x66, RES(0x6CE, 0x6AF), 0, 0);
-                    func_8001B018(0x67, RES(0x1E0, 0x1E2), 0, 0);
+                    Resource_LoadModelMode0(0x66, RES(0x6CE, 0x6AF), 0, 0);
+                    Resource_LoadModelMode0(0x67, RES(0x1E0, 0x1E2), 0, 0);
                 }
                 if (flags & 2) {
                     obj->vars.prop.floorKind = -999;
@@ -756,7 +756,7 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                 /* start of the interactive objects */
                 Obj_CopyProps(&tmpl, NULL);
                 inObjects = TRUE;
-                tmpl.draw = (void *)func_80014044;
+                tmpl.draw = (void *)Obj_DrawModelProp;
                 tmpl.vars.mojo.cullRange = gDefaultDrawRange;
                 tmpl.renderState = RenderState_Pack(0, 1, 0, 3, gFogEnabled, 0, 1, 0);
                 tmpl.type = 3;
@@ -769,7 +769,7 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                 tmpl.worldPos[2] = chunk->u.vec[2];
                 tmpl.floorY = chunk->u.vec[1];
                 if (tmpl.type == 0x4B) {
-                    obj = func_800267EC();
+                    obj = Obj_CreateGeneric();
                     gWarpInPoints[gWarpInCount++] = obj;
                     if (gWarpInCount > 20) {
                         fatal_error("Too many warpin points.  Max %d.\n", 20);
@@ -778,7 +778,7 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                     obj->worldPos[1] = chunk->u.vec[1];
                     obj->worldPos[2] = chunk->u.vec[2];
                 } else if (tmpl.type == 0x4C) {
-                    obj = func_800267EC();
+                    obj = Obj_CreateGeneric();
                     obj->worldPos[0] = chunk->u.vec[0];
                     obj->worldPos[1] = chunk->u.vec[1];
                     obj->worldPos[2] = chunk->u.vec[2];
@@ -799,10 +799,10 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                     } else if (tmpl.vars.mojo.p[9] == 0x5C) {
                         gOlympusBraxWarp = obj;
                     } else if (tmpl.vars.mojo.p[2] != 0) {
-                        func_8007CFC8(obj->worldPos);
+                        WarpFx_Create(obj->worldPos);
                     }
                 } else if (tmpl.type == 0x3C) {
-                    obj = func_8005C028(chunk->u.vec[0], chunk->u.vec[1], chunk->u.vec[2]);
+                    obj = Critter_Create(chunk->u.vec[0], chunk->u.vec[1], chunk->u.vec[2]);
                 } else if (sMojoChestModelSlot >= 0) {
                     obj = ModelActor_Create(sMojoChestModelSlot, 0, 0, 0);
                     sMojoChestModelSlot = -1;
@@ -858,11 +858,11 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                     obj->sound = sfx;
                     sfx->vars.soundEmitter.enabled = 0;
                 }
-                if (tmpl.update == (void *)func_8003D4CC) {
+                if (tmpl.update == (void *)SwitchObj_RemovePressed) {
                     obj->update = Obj_NoOp;
                     gSwitchObjects[gSwitchObjectCount++] = obj;
-                    func_8001B018(0x66, RES(0x6CE, 0x6AF), 0, 0);
-                    func_8001B018(0x67, RES(0x1E0, 0x1E2), 0, 0);
+                    Resource_LoadModelMode0(0x66, RES(0x6CE, 0x6AF), 0, 0);
+                    Resource_LoadModelMode0(0x67, RES(0x1E0, 0x1E2), 0, 0);
                 }
                 if (tmpl.type == 0x1E) {
                     if (obj->vars.dummy.group == 0x5E) {
@@ -879,9 +879,9 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                     }
                     if (!loadedSlot3F) {
                         loadedSlot3F = TRUE;
-                        func_8003F874(0);
+                        Model_SetRgba16Repeat(0);
                         Resource_LoadModel(0x3F, RES(0x813, 0x7F3));
-                        func_8003F874(1);
+                        Model_SetRgba16Repeat(1);
                         Resource_LoadSka(12, RES(0x812, 0x7F2), 0);
                         Resource_LoadSka(13, RES(0x80F, 0x7EF), 0);
                         Resource_LoadSka(14, RES(0x810, 0x7F0), 0);
@@ -892,16 +892,16 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                     if (obj->vars.breakable.debrisKind == 1) {
                         if (!loadedSlot3C) {
                             loadedSlot3C = TRUE;
-                            func_8003F874(0);
+                            Model_SetRgba16Repeat(0);
                             Resource_LoadModel(0x3C, RES(0x6EA, 0x6CB));
-                            func_8003F874(1);
+                            Model_SetRgba16Repeat(1);
                             Resource_LoadSka(9, RES(0x6EB, 0x6CC), 0);
                         }
                     } else if (obj->vars.breakable.debrisKind == 2 && !loadedSlot3D) {
                         loadedSlot3D = TRUE;
-                        func_8003F874(0);
+                        Model_SetRgba16Repeat(0);
                         Resource_LoadModel(0x3D, RES(0x6EC, 0x6CD));
-                        func_8003F874(1);
+                        Model_SetRgba16Repeat(1);
                         Resource_LoadSka(10, RES(0x6ED, 0x6CE), 0);
                     }
                 }
@@ -1154,7 +1154,7 @@ INCLUDE_ASM("src/game/world/mojo", Mojo_LoadLevel);
 
 /* Loads the models and animations of an actor type once per level (chunk 0x31). Each type has
  * a model slot and a range of animation slots; some animation sets are shared between types.
- * Types without a comment are created by func_8004B80C (2, 7, 0xF, 0x13, 0x1C-0x1E, 0x20-0x22,
+ * Types without a comment are created by Warrior_Create (2, 7, 0xF, 0x13, 0x1C-0x1E, 0x20-0x22,
  * 0x27, 0x2A-0x2D, 0x32-0x34) or Quadruped_Create (3, 0x11, 0x2E); see actor_spawn. */
 void actor_type_load(s32 type) {
     s32 needsExtra = FALSE;
@@ -1167,7 +1167,7 @@ void actor_type_load(s32 type) {
         case 0x00:
         case 0x2F:
         case 0x30: /* Minotaur */
-            func_8003F874(0);
+            Model_SetRgba16Repeat(0);
             switch (type) {
                 case 0x00:
                     Resource_LoadModel(10, RES(0x610, 0x5F1));
@@ -1179,7 +1179,7 @@ void actor_type_load(s32 type) {
                     Resource_LoadModel(12, RES(0x612, 0x5F3));
                     break;
             }
-            func_8003F874(1);
+            Model_SetRgba16Repeat(1);
             Resource_LoadSka(0x94, RES(0x64C, 0x62D), 0);
             Resource_LoadSka(0x95, RES(0x644, 0x625), 0);
             Resource_LoadSka(0x96, RES(0x5E8, 0x5C9), 0);
@@ -1199,9 +1199,9 @@ void actor_type_load(s32 type) {
             Resource_LoadSka(0xA4, RES(0x5F4, 0x5D5), 0);
             break;
         case 0x01: /* Cyclops */
-            func_8003F874(0);
+            Model_SetRgba16Repeat(0);
             Resource_LoadModel(13, RES(0x228, 0x229));
-            func_8003F874(1);
+            Model_SetRgba16Repeat(1);
             Resource_LoadSka(0xA5, RES(0x227, 0x228), 0);
             Resource_LoadSka(0xA6, RES(0x220, 0x221), 0);
             Resource_LoadSka(0xA7, RES(0x1F2, 0x1F4), 0);
@@ -1222,7 +1222,7 @@ void actor_type_load(s32 type) {
             Resource_LoadSka(0xB6, RES(0x1FE, 0x200), 0);
             Resource_LoadSka(0xB7, RES(0x20C, 0x20E), 0);
             Resource_LoadSka(0xB8, RES(0x1F8, 0x1FA), 0);
-            func_8001B018(0x6C, RES(0x31C, 0x2FC), 0, 0);
+            Resource_LoadModelMode0(0x6C, RES(0x31C, 0x2FC), 0, 0);
             gCyclopsShockwaveImage = Resource_Load(RES(0x31D, 0x2FD));
             break;
         case 0x02:
@@ -1239,7 +1239,7 @@ void actor_type_load(s32 type) {
         case 0x1D:
         case 0x1E:
         case 0x2A:
-            func_8003F874(0);
+            Model_SetRgba16Repeat(0);
             switch (type) {
                 case 0x02:
                     Resource_LoadModel(14, RES(0x42F, 0x411));
@@ -1278,7 +1278,7 @@ void actor_type_load(s32 type) {
                     Resource_LoadModel(22, RES(0x199, 0x19B));
                     break;
             }
-            func_8003F874(1);
+            Model_SetRgba16Repeat(1);
             if (type >= 0x1C && type < 0x2B && D_800BD2EC == 0) {
                 Resource_LoadSka(0xDD, RES(0x456, 0x438), 0);
                 Resource_LoadSka(0xDE, RES(0x459, 0x43B), 0);
@@ -1291,14 +1291,14 @@ void actor_type_load(s32 type) {
                 Resource_LoadSka(0xBF, RES(0x455, 0x437), 0);
                 D_800BCCAC = 1;
             }
-            if (needsExtra && D_800BD2D8 == 0) {
-                func_8005175C();
+            if (needsExtra && gWarriorAnimSet1Loaded == 0) {
+                Warrior_LoadAnimSet1();
             }
             break;
         case 0x08: /* Thief */
-            func_8003F874(0);
+            Model_SetRgba16Repeat(0);
             Resource_LoadModel(19, RES(0x1A8, 0x1AA));
-            func_8003F874(1);
+            Model_SetRgba16Repeat(1);
             Resource_LoadSka(0x104, RES(0x1E5, 0x1E7), 0);
             Resource_LoadSka(0x105, RES(0x1BE, 0x1C0), 0);
             Resource_LoadSka(0x106, RES(0x1AD, 0x1AF), 0);
@@ -1320,9 +1320,9 @@ void actor_type_load(s32 type) {
             Resource_LoadSka(0x116, RES(0x1C5, 0x1C7), 0);
             break;
         case 0x1F: /* Witch */
-            func_8003F874(0);
+            Model_SetRgba16Repeat(0);
             Resource_LoadModel(33, RES(0x795, 0x776));
-            func_8003F874(1);
+            Model_SetRgba16Repeat(1);
             Resource_LoadSka(0x20, RES(0x7AA, 0x78A), 0);
             Resource_LoadSka(0x21, RES(0x7A1, 0x782), 0);
             Resource_LoadSka(0x22, RES(0x7A9, 0x789), 0);
@@ -1330,7 +1330,7 @@ void actor_type_load(s32 type) {
         case 0x03:
         case 0x11:
         case 0x2E:
-            func_8003F874(0);
+            Model_SetRgba16Repeat(0);
             switch (type) {
                 case 0x03:
                     Resource_LoadModel(35, RES(0x888, 0x868));
@@ -1342,7 +1342,7 @@ void actor_type_load(s32 type) {
                     Resource_LoadModel(37, RES(0x7C2, 0x7A2));
                     break;
             }
-            func_8003F874(1);
+            Model_SetRgba16Repeat(1);
             if (D_800BCCB4 == 0) {
                 Resource_LoadSka(0x117, RES(0x88A, 0x86A), 0);
                 Resource_LoadSka(0x118, RES(0x887, 0x867), 0);
@@ -1360,9 +1360,9 @@ void actor_type_load(s32 type) {
             }
             break;
         case 0x0D: /* Satyr_Create */
-            func_8003F874(0);
+            Model_SetRgba16Repeat(0);
             Resource_LoadModel(38, RES(0x75A, 0x73B));
-            func_8003F874(1);
+            Model_SetRgba16Repeat(1);
             Resource_LoadSka(0x124, RES(0x749, 0x72A), 0);
             Resource_LoadSka(0x125, RES(0x74A, 0x72B), 0);
             Resource_LoadSka(0x126, RES(0x74B, 0x72C), 0);
@@ -1382,69 +1382,69 @@ void actor_type_load(s32 type) {
             Resource_LoadSka(0x134, RES(0x759, 0x73A), 0);
             break;
         case 0x04: /* Chiron */
-            func_8003F874(0);
+            Model_SetRgba16Repeat(0);
             Resource_LoadModel(39, RES(0x202, 0x204));
-            func_8003F874(1);
+            Model_SetRgba16Repeat(1);
             Resource_LoadSka(0x135, RES(0x207, 0x209), 0);
             Resource_LoadSka(0x136, RES(0x208, 0x20A), 0);
             break;
         case 0x05: /* Salmoneus */
-            func_8003F874(0);
+            Model_SetRgba16Repeat(0);
             Resource_LoadModel(40, RES(0x743, 0x724));
-            func_8003F874(1);
+            Model_SetRgba16Repeat(1);
             Resource_LoadSka(0x137, RES(0x744, 0x725), 0);
             Resource_LoadSka(0x138, RES(0x747, 0x728), 0);
             Resource_LoadSka(0x139, RES(0x745, 0x726), 0);
             Resource_LoadSka(0x13A, RES(0x746, 0x727), 0);
             break;
         case 0x09: /* Aphrodite */
-            func_8003F874(0);
+            Model_SetRgba16Repeat(0);
             Resource_LoadModel(41, RES(0x194, 0x196));
-            func_8003F874(1);
+            Model_SetRgba16Repeat(1);
             Resource_LoadSka(0x58, RES(0x177, 0x179), 0);
             Resource_LoadSka(0x59, RES(0x1A6, 0x1A8), 0);
             Resource_LoadSka(0x5A, RES(0x1A4, 0x1A6), 0);
             Resource_LoadSka(0x5B, RES(0x1A5, 0x1A7), 0);
             break;
         case 0x0A: /* Scribe */
-            func_8003F874(0);
+            Model_SetRgba16Repeat(0);
             Resource_LoadModel(42, RES(0x791, 0x772));
-            func_8003F874(1);
+            Model_SetRgba16Repeat(1);
             Resource_LoadSka(0x5C, RES(0x792, 0x773), 0);
             Resource_LoadSka(0x5D, RES(0x793, 0x774), 0);
             Resource_LoadSka(0x5E, RES(0x794, 0x775), 0);
             break;
         case 0x0B: /* func_800597B4 */
-            func_8003F874(0);
-            func_8003F874(1);
+            Model_SetRgba16Repeat(0);
+            Model_SetRgba16Repeat(1);
             Resource_LoadSka(0x55, RES(0x200, 0x202), 0);
             Resource_LoadSka(0x57, RES(0x201, 0x203), 0);
             Resource_LoadSka(0x56, RES(0x1FF, 0x201), 0);
             break;
         case 0x0C: /* Cat */
-            func_8003F874(0);
+            Model_SetRgba16Repeat(0);
             Resource_LoadModel(44, RES(0x1EF, 0x1F1));
-            func_8003F874(1);
+            Model_SetRgba16Repeat(1);
             Resource_LoadSka(0x53, RES(0x1F0, 0x1F2), 0);
             Resource_LoadSka(0x54, RES(0x1F1, 0x1F3), 0);
             break;
         case 0x0E: /* func_8005A608 */
-            func_8003F874(0);
-            func_8003F874(1);
+            Model_SetRgba16Repeat(0);
+            Model_SetRgba16Repeat(1);
             break;
         case 0x10: /* LittleGirl_Create */
-            func_8003F874(0);
+            Model_SetRgba16Repeat(0);
             Resource_LoadModel(46, RES(0x5D4, 0x5B5));
-            func_8003F874(1);
+            Model_SetRgba16Repeat(1);
             Resource_LoadSka(0x4F, RES(0x5D3, 0x5B4), 0);
             Resource_LoadSka(0x50, RES(0x5D6, 0x5B7), 0);
             Resource_LoadSka(0x51, RES(0x5D5, 0x5B6), 0);
             Resource_LoadSka(0x52, RES(0x5D2, 0x5B3), 0);
             break;
         case 0x15: /* Mayor */
-            func_8003F874(0);
+            Model_SetRgba16Repeat(0);
             Resource_LoadModel(47, RES(0x5F1, 0x5D2));
-            func_8003F874(1);
+            Model_SetRgba16Repeat(1);
             Resource_LoadSka(0x46, RES(0x5EB, 0x5CC), 0);
             Resource_LoadSka(0x47, RES(0x5F2, 0x5D3), 0);
             Resource_LoadSka(0x48, RES(0x5EA, 0x5CB), 0);
@@ -1456,9 +1456,9 @@ void actor_type_load(s32 type) {
             Resource_LoadSka(0x4E, RES(0x5EE, 0x5CF), 0);
             break;
         case 0x17: /* Hephaestus */
-            func_8003F874(0);
+            Model_SetRgba16Repeat(0);
             Resource_LoadModel(48, RES(0x49D, 0x47F));
-            func_8003F874(1);
+            Model_SetRgba16Repeat(1);
             Resource_LoadSka(0x3E, RES(0x49E, 0x480), 0);
             Resource_LoadSka(0x3F, RES(0x4A2, 0x484), 0);
             Resource_LoadSka(0x40, RES(0x4A3, 0x485), 0);
@@ -1474,7 +1474,7 @@ void actor_type_load(s32 type) {
         case 0x2D:
         case 0x33:
         case 0x34:
-            func_8003F874(0);
+            Model_SetRgba16Repeat(0);
             switch (type) {
                 case 0x13:
                     Resource_LoadModel(23, RES(0x3EF, 0x3D1));
@@ -1495,26 +1495,26 @@ void actor_type_load(s32 type) {
                     Resource_LoadModel(28, RES(0x42E, 0x410));
                     break;
             }
-            func_8003F874(1);
+            Model_SetRgba16Repeat(1);
             Resource_LoadSka(0xE7, RES(0x3F7, 0x3D9), 0);
             Resource_LoadSka(0xE1, RES(0x401, 0x3E3), 0);
             Resource_LoadSka(0x101, RES(0x3F8, 0x3DA), 0);
             Resource_LoadSka(0x102, RES(0x3FC, 0x3DE), 0);
             Resource_LoadSka(0x103, RES(0x3FD, 0x3DF), 0);
             if (type == 0x33) {
-                func_8005154C();
+                Warrior_LoadAnimSet2();
             }
             break;
-        case 0x16: /* func_8000D298 */
-            func_8003F874(0);
+        case 0x16: /* CollapsingHut_Create */
+            Model_SetRgba16Repeat(0);
             Resource_LoadModel(56, RES(0x4DF, 0x4C1));
-            func_8003F874(1);
+            Model_SetRgba16Repeat(1);
             Resource_LoadSka(2, RES(0x4E0, 0x4C2), 0);
             break;
         case 0x18: /* Braxis */
-            func_8003F874(0);
+            Model_SetRgba16Repeat(0);
             Resource_LoadModel(9, RES(0x1D0, 0x1D2));
-            func_8003F874(1);
+            Model_SetRgba16Repeat(1);
             Resource_LoadSka(0x36, RES(0x1ED, 0x1EF), 0);
             Resource_LoadSka(0x37, RES(0x1EB, 0x1ED), 0);
             Resource_LoadSka(0x38, RES(0x1EC, 0x1EE), 0);
@@ -1527,11 +1527,11 @@ void actor_type_load(s32 type) {
         case 0x19:
         case 0x1A:
         case 0x1B: /* Mnem */
-            func_8003F874(0);
+            Model_SetRgba16Repeat(0);
             switch (type) {
                 case 0x19:
                     Resource_LoadModel(6, RES(0x834, 0x814));
-                    func_8003F874(1);
+                    Model_SetRgba16Repeat(1);
                     Resource_LoadSka(0x31, RES(0x835, 0x815), 0);
                     Resource_LoadSka(0x32, RES(0x836, 0x816), 0);
                     Resource_LoadSka(0x2F, RES(0x837, 0x817), 0);
@@ -1550,9 +1550,9 @@ void actor_type_load(s32 type) {
             }
             break;
         case 0x23: /* Harpy */
-            func_8003F874(0);
+            Model_SetRgba16Repeat(0);
             Resource_LoadModel(34, RES(0x46F, 0x451));
-            func_8003F874(1);
+            Model_SetRgba16Repeat(1);
             Resource_LoadSka(0x23, RES(0x46E, 0x450), 0);
             Resource_LoadSka(0x24, RES(0x467, 0x449), 0);
             Resource_LoadSka(0x25, RES(0x466, 0x448), 0);
@@ -1564,49 +1564,49 @@ void actor_type_load(s32 type) {
             Resource_LoadSka(0x2B, RES(0x46D, 0x44F), 0);
             break;
         case 0x24: /* Baker */
-            func_8003F874(0);
+            Model_SetRgba16Repeat(0);
             Resource_LoadModel(49, RES(0x1A7, 0x1A9));
-            func_8003F874(1);
+            Model_SetRgba16Repeat(1);
             Resource_LoadSka(0x1A, RES(0x1C4, 0x1C6), 0);
             Resource_LoadSka(0x1B, RES(0x1C7, 0x1C9), 0);
             Resource_LoadSka(0x1D, RES(0x1C6, 0x1C8), 0);
             Resource_LoadSka(0x1C, RES(0x1C3, 0x1C5), 0);
             break;
         case 0x28: /* Zeus */
-            func_8003F874(0);
+            Model_SetRgba16Repeat(0);
             Resource_LoadModel(53, RES(0x88E, 0x86E));
-            func_8003F874(1);
+            Model_SetRgba16Repeat(1);
             Resource_LoadSka(0x18, RES(0x88F, 0x86F), 0);
             Resource_LoadSka(0x19, RES(0x890, 0x870), 0);
             break;
         case 0x29: /* Farmer */
-            func_8003F874(0);
+            Model_SetRgba16Repeat(0);
             Resource_LoadModel(54, RES(0x367, 0x349));
-            func_8003F874(1);
+            Model_SetRgba16Repeat(1);
             Resource_LoadSka(0x10, RES(0x385, 0x367), 0);
             Resource_LoadSka(0x11, RES(0x3DC, 0x3BE), 0);
             Resource_LoadSka(0x12, RES(0x3DD, 0x3BF), 0);
             Resource_LoadSka(0x13, RES(0x376, 0x358), 0);
             break;
-        case 0x31: /* func_8005B854 */
-            func_8003F874(0);
+        case 0x31: /* Tailor_Create */
+            Model_SetRgba16Repeat(0);
             Resource_LoadModel(55, RES(0x809, 0x7E9));
-            func_8003F874(1);
+            Model_SetRgba16Repeat(1);
             Resource_LoadSka(0x14, RES(0x833, 0x813), 0);
             Resource_LoadSka(0x15, RES(0x86A, 0x84A), 0);
             Resource_LoadSka(0x16, RES(0x869, 0x849), 0);
             Resource_LoadSka(0x17, RES(0x814, 0x7F4), 0);
             break;
-        case 0x26: /* func_8005B994 */
-            func_8003F874(0);
+        case 0x26: /* Bird_Create */
+            Model_SetRgba16Repeat(0);
             Resource_LoadModel(51, RES(0x1BF, 0x1C1));
-            func_8003F874(1);
+            Model_SetRgba16Repeat(1);
             Resource_LoadSka(0x1F, RES(0x1C0, 0x1C2), 0);
             break;
-        case 0x25: /* func_8005BC8C */
-            func_8003F874(0);
+        case 0x25: /* Frog_Create */
+            Model_SetRgba16Repeat(0);
             Resource_LoadModel(50, RES(0x3DA, 0x3BC));
-            func_8003F874(1);
+            Model_SetRgba16Repeat(1);
             Resource_LoadSka(0x1E, RES(0x3DB, 0x3BD), 0);
             break;
     }
@@ -1635,28 +1635,28 @@ Object *actor_spawn(s32 type, s32 x, s32 y, s32 z) {
             gBoss = obj;
             break;
         case 0x02:
-            obj = func_8004B80C(x, y, z, 0x5E, 14);
+            obj = Warrior_Create(x, y, z, 0x5E, 14);
             break;
         case 0x20:
-            obj = func_8004B80C(x, y, z, guRandom() % 3 + 0x5D, 15);
+            obj = Warrior_Create(x, y, z, guRandom() % 3 + 0x5D, 15);
             break;
         case 0x21:
-            obj = func_8004B80C(x, y, z, guRandom() % 3 + 0x5D, 16);
+            obj = Warrior_Create(x, y, z, guRandom() % 3 + 0x5D, 16);
             break;
         case 0x22:
-            obj = func_8004B80C(x, y, z, guRandom() % 3 + 0x5D, 17);
+            obj = Warrior_Create(x, y, z, guRandom() % 3 + 0x5D, 17);
             break;
         case 0x32:
-            obj = func_8004B80C(x, y, z, guRandom() % 3 + 0x5D, 18);
+            obj = Warrior_Create(x, y, z, guRandom() % 3 + 0x5D, 18);
             break;
         case 0x07:
-            obj = func_8004B80C(x, y, z, guRandom() % 3 + 0x5D, 20);
+            obj = Warrior_Create(x, y, z, guRandom() % 3 + 0x5D, 20);
             break;
         case 0x0F:
-            obj = func_8004B80C(x, y, z, guRandom() % 3 + 0x5D, 21);
+            obj = Warrior_Create(x, y, z, guRandom() % 3 + 0x5D, 21);
             break;
         case 0x27:
-            obj = func_8004B80C(x, y, z, 0x5D, 22);
+            obj = Warrior_Create(x, y, z, 0x5D, 22);
             gBoss = obj;
             break;
         case 0x08:
@@ -1708,37 +1708,37 @@ Object *actor_spawn(s32 type, s32 x, s32 y, s32 z) {
             obj = Hephaestus_Create(x, y, z);
             break;
         case 0x13:
-            obj = func_8004B80C(x, y, z, guRandom() % 5 + 0x5D, 23);
+            obj = Warrior_Create(x, y, z, guRandom() % 5 + 0x5D, 23);
             break;
         case 0x2B:
-            obj = func_8004B80C(x, y, z, guRandom() % 5 + 0x5D, 24);
+            obj = Warrior_Create(x, y, z, guRandom() % 5 + 0x5D, 24);
             break;
         case 0x34:
-            obj = func_8004B80C(x, y, z, guRandom() % 5 + 0x5D, 25);
+            obj = Warrior_Create(x, y, z, guRandom() % 5 + 0x5D, 25);
             break;
         case 0x2C:
-            obj = func_8004B80C(x, y, z, guRandom() % 3 + 0x5D, 26);
+            obj = Warrior_Create(x, y, z, guRandom() % 3 + 0x5D, 26);
             break;
         case 0x2D:
-            obj = func_8004B80C(x, y, z, guRandom() % 3 + 0x5D, 27);
+            obj = Warrior_Create(x, y, z, guRandom() % 3 + 0x5D, 27);
             break;
         case 0x33:
-            obj = func_8004B80C(x, y, z, 0x5D, 28);
+            obj = Warrior_Create(x, y, z, 0x5D, 28);
             break;
         case 0x1C:
-            obj = func_8004B80C(x, y, z, guRandom() % 5 + 0x5D, 29);
+            obj = Warrior_Create(x, y, z, guRandom() % 5 + 0x5D, 29);
             break;
         case 0x1D:
-            obj = func_8004B80C(x, y, z, guRandom() % 5 + 0x5D, 30);
+            obj = Warrior_Create(x, y, z, guRandom() % 5 + 0x5D, 30);
             break;
         case 0x1E:
-            obj = func_8004B80C(x, y, z, guRandom() % 5 + 0x5D, 31);
+            obj = Warrior_Create(x, y, z, guRandom() % 5 + 0x5D, 31);
             break;
         case 0x2A:
-            obj = func_8004B80C(x, y, z, guRandom() % 5 + 0x5D, 32);
+            obj = Warrior_Create(x, y, z, guRandom() % 5 + 0x5D, 32);
             break;
         case 0x16:
-            obj = func_8000D298(x, y, z, 0x38);
+            obj = CollapsingHut_Create(x, y, z, 0x38);
             break;
         case 0x18:
             obj = Braxis_Create(x, y, z);
@@ -1769,13 +1769,13 @@ Object *actor_spawn(s32 type, s32 x, s32 y, s32 z) {
             obj = Farmer_Create(x, y, z);
             break;
         case 0x31:
-            obj = func_8005B854(x, y, z);
+            obj = Tailor_Create(x, y, z);
             break;
         case 0x26:
-            obj = func_8005B994(x, y, z);
+            obj = Bird_Create(x, y, z);
             break;
         case 0x25:
-            obj = func_8005BC8C(x, y, z);
+            obj = Frog_Create(x, y, z);
             break;
         default:
             obj = NULL;

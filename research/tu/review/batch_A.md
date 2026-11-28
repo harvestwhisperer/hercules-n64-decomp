@@ -93,14 +93,14 @@ src/game/core/memory DynVtx_Begin candidate pad MEMORY.c __FILE__ string (DynVtx
 
 ## src/game/gfx/dlconv (us 11E80-13540)
 
-**Purpose.** Five structurally identical converters from a model command stream (u16 opcodes `0x70xx`) to F3DEX2 GBI. They emit `0x01` G_VTX, `0x05` G_TRI1 and `0x06` G_TRI2, plus `E200001C` othermode. Each has one jump table (`jtbl_80000C90…DD0`). None is referenced from code or data, so they are dead code linked in. `func_80011280` uses `D_800A86F8..8700`; three of them call `func_8001AFE0`/`B038` (tu_1B7A0).
+**Purpose.** Five structurally identical converters from a model command stream (u16 opcodes `0x70xx`) to F3DEX2 GBI. They emit `0x01` G_VTX, `0x05` G_TRI1 and `0x06` G_TRI2, plus `E200001C` othermode. Each has one jump table (`jtbl_80000C90…DD0`). None is referenced from code or data, so they are dead code linked in. `DlConv_LightColor` uses `D_800A86F8..8700`; three of them call `TexList_GetRenderClass`/`B038` (tu_1B7A0).
 
 ```
-src/game/gfx/dlconv func_80011280 candidate pad; no cut
+src/game/gfx/dlconv DlConv_LightColor candidate pad; no cut
 ```
 
 **Cuts.** None (medium-high confidence).
-- `func_80012080`: reject. It is the 4th of five variants of the same routine, with the same switch skeleton, and its callee set matches `1176C`/`11B6C`. The 0x50-byte jump tables are naturally 16-aligned, so rodata says nothing.
+- `DlConv_TexRenderMode`: reject. It is the 4th of five variants of the same routine, with the same switch skeleton, and its callee set matches `1176C`/`11B6C`. The 0x50-byte jump tables are naturally 16-aligned, so rodata says nothing.
 
 ## src/game/gfx/objdraw (us 13540-18AA0)
 

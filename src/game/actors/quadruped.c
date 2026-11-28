@@ -171,7 +171,7 @@ void Quadruped_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
             obj->vel[2] = MulCos(180, obj->rotY) * 2;
             Obj_ApplyVelocity(obj);
             if (Obj_InSectorKind(obj, 4)) {
-                func_8000B730(obj);
+                Obj_RestorePosKeepY(obj);
                 Obj_TurnToward(obj, gPlayer, 4);
                 ModelActor_SetAnim(obj, 0x118, 0x100);
             }
@@ -267,7 +267,7 @@ void Quadruped_Fight(Object *obj, s32 dist) {
             obj->vel[2] = MulCos(1200, obj->rotY);
             Obj_ApplyVelocity(obj);
             if (Obj_InSectorKind(obj, 4)) {
-                func_8000B730(obj);
+                Obj_RestorePosKeepY(obj);
                 Obj_TurnToward(obj, gPlayer, 4);
                 anim = 0x118;
                 speed = 0x100;
@@ -299,7 +299,7 @@ void Quadruped_Fight(Object *obj, s32 dist) {
             leap = TRUE;
             obj->vel[1] = 1900.0f;
         }
-        func_8000B75C(obj);
+        Obj_RestorePosKeepRot(obj);
     } else {
         anim = 0x117;
         speed = 0x8C;
@@ -469,7 +469,7 @@ void Quadruped_Update(Object *obj) {
                     obj->worldPos[1] += obj->vel[1] * gDeltaTime;
                     obj->worldPos[2] += obj->vel[2] * gDeltaTicks / 100.0f;
                     if (Obj_InSectorKind(obj, 4)) {
-                        func_8000B730(obj);
+                        Obj_RestorePosKeepY(obj);
                     }
                     gFloorY = obj->floorY;
                     Obj_MoveAndLand(obj, 0);

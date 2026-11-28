@@ -156,7 +156,7 @@ src/game/math/vecmath Mtx3_RotateX candidate rodata (0x80001834-0x8000183F zero 
 - **No use of the local vector helpers.** `80025C50` gets its distance from `tu_2E080`'s `Vec3_Distance`, not from the local
   sub/length helpers `8002644C`/`800262C8`. If it lived in the vec3 file it would likely use them.
 
-Rejected `ro ok`: `func_80025C50` (see above). Also `Mtx3_FlushTiny` (low): it would split the rotation builders from the
+Rejected `ro ok`: `Vec3_AimAngles` (see above). Also `Mtx3_FlushTiny` (low): it would split the rotation builders from the
 matrix multiply they call (`80026064`) inside one coherent matrix API, and it has no evidence of its own. Its only caller is `80026064`.
 
 ## src/game/gfx/lights (us 27150-272F0)
@@ -176,10 +176,10 @@ src/game/gfx/lights Lights_Set candidate pad; colour-table copy
 - resets ~40 globals (`800269B8`) and resets the camera/level struct `gDialogVars` (`80026940`)
 
 ```
-src/game/world/setup func_800266F0 candidate pad; game-state glue (fog, global reset); no cut
+src/game/world/setup Game_Init candidate pad; game-state glue (fog, global reset); no cut
 ```
 
-Rejected `func_80026940` (low-medium). It is the partial-reset helper called by its successor `800269B8`, which does the full reset. Both are
+Rejected `Game_ResetProgress` (low-medium). It is the partial-reset helper called by its successor `800269B8`, which does the full reset. Both are
 "reset globals" code, and there is no .data, string or caller evidence that separates it from the earlier functions.
 
 ## src/game/gfx/fade (us 27750-27F10)
@@ -226,7 +226,7 @@ src/game/ui/save SaveMenu_Step candidate pad; save/Controller-Pak state machine 
 - `SaveMenu_Step`: callers `8002736C`…`80028C48`, plus PAL `RegionCheck_State`
 - `Menu_SetItemColor`: `800275AC`…`800294A8`
 - `Menu_MoveCursor`: `80027508`…`800294A8`
-- `func_80027340`: `800289F0`, `80028B00`
+- `ScrollingBackdrop_Draw`: `800289F0`, `80028B00`
 - `Save_ReadFile`: called by `80027700`
 
 The table `sSaveMenuStates` also points into both halves. So `80027340`, `80027700`, `80027A90`, `80027C10`, `80027E80`, `80027F30`,
@@ -250,11 +250,11 @@ The table `sSaveMenuStates` also points into both halves. So `80027340`, `800277
 - shared FOV/scale global `gCameraFov`
 
 ```
-src/game/gfx/camera func_80029FE0 candidate pad; camera system; no cut
+src/game/gfx/camera Camera_UpdateAim candidate pad; camera system; no cut
 ```
 
 **Cuts.** None.
-- `func_8002A230`, `func_8002A3A0`: reject (medium-high). `80029FE0`/`8002A230` have no references other than the mode table
+- `Camera_UpdateFirstPerson`, `Camera_BehindPlayerClear`: reject (medium-high). `80029FE0`/`8002A230` have no references other than the mode table
   `D_800B4CD4`. That table is in this TU's .data and used by `8002D22C`, which marks them as static mode callbacks of the same file.
   They also write the same camera globals (`gPlayer` fields, `gCameraFov`, `D_800C8170`, `D_800BDA34`) as the rest. The
   16-aligned `D_80001900`/`D_80001910` arise only because there are exactly four floats per function.
@@ -269,7 +269,7 @@ src/game/gfx/camera func_80029FE0 candidate pad; camera system; no cut
 
 - **.data ownership near `tu_23C40`.** `tu_23C40`'s first referenced .data label is `D_800B4408`, which is not 16-aligned. If .data pieces
   are 16-aligned, `tu_23C40`'s .data starts at 0x800B4400, so `sPanoramaScrollT` (tu_1FCA0) should be 0x10 bytes, not 0x18.
-- **`D_800B4BBC`.** It is referenced only by `tu_27F10` (`func_800288EC`), but it lies before `tu_27750`'s .data start
+- **`D_800B4BBC`.** It is referenced only by `tu_27F10` (`WaitButton_State`), but it lies before `tu_27750`'s .data start
   (0x800B4BC0), together with the unreferenced words 0x800B4BA8…0x800B4BB8 (one holds 1). It is a global defined in some object
   from `tu_26130` to `tu_272F0`, possibly a 16-byte .data piece at 0x800B4BB0 belonging to `tu_26510`/`tu_27150`/`tu_272F0`. The owner is unknown.
 - **`D_80145EEC`.** In .bss it lies between the `tu_27750` and `tu_2ABE0` runs, but it is referenced only from `tu_0A450`. So it is not a

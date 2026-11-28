@@ -34,7 +34,7 @@ dialog prefix and per `strings` set (no second English), 3 more models and 1 mor
   pointer (`NULL guid(%d) %s %d` with `RESOURCE.c` if it is not loaded). The slot's `tag` is the
   current allocation tag (`SetAllocTag`/`GetAllocTag`); `Resource_FreeTag(tag)` frees every
   resource with that tag.
-- Model slots (0x267): `Resource_LoadModel(slot, id)` / `func_8001B018` / `ModelSlot_LoadWithGeom` load a
+- Model slots (0x267): `Resource_LoadModel(slot, id)` / `Resource_LoadModelMode0` / `ModelSlot_LoadWithGeom` load a
   `model` into its own buffer and convert it (`Model_Convert`, or `Model_ConvertMode2` when the mode
   argument is 2), keeping per-slot bounds, display list and vertex pointers (`gModelSlotDL`,
   `gModelSlotBoundsMin`…, `gModelSlotVtx`, `gModelSlotTriBounds`, `gModelSlotTris`). Loading a resource already in a slot
@@ -113,7 +113,7 @@ nodes, and loads exactly `vertex count` vertices. An unreferenced string
   screen, and `RenderState_Set` culls `G_CULL_FRONT`. The front-end title model (us 2110) reads
   "HERCULES" only when mirrored.
 - Mode 2 (`Model_ConvertMode2`, MOJO objects of draw classes 4, 5, 6, 11 and 12: scrolling
-  water and clouds) loads RGBA16 textures `D_800B5AB0 + 1` heights tall and RGBA32 ones as 32×32,
+  water and clouds) loads RGBA16 textures `gModelRgba16Repeat + 1` heights tall and RGBA32 ones as 32×32,
   both with 32×32 wrap masks, and omits the alpha-compare prelude.
 - Texture bank (high): 543 models (us) take some textures from the bank (`TexBank_Get`), which
   is the bank of the level being loaded. Every such model that a MOJO places is placed by levels

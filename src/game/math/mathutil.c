@@ -123,8 +123,8 @@ f32 tanf(f32 x) {
 /* out = in * rotation about X by a 16-bit angle; 1.15 fixed-point matrices. */
 void Mtx3i_RotateX(s32 out[3][3], s32 in[3][3], s32 angle) {
     s32 r[3][3];
-    s32 c = func_8001C6C0(angle);
-    s32 s = func_8001C69C(angle);
+    s32 c = icos(angle);
+    s32 s = isin(angle);
 
     r[0][0] = 0x7FFF;
     r[0][1] = 0;
@@ -138,8 +138,8 @@ void Mtx3i_RotateX(s32 out[3][3], s32 in[3][3], s32 angle) {
     Mtx3i_Mul(out, in, r);
 }
 
-/* x >> shift, rounding toward +infinity. */
-s32 func_8001C280(s32 x, s32 shift) {
+/* x >> shift, rounding away from zero. */
+s32 DivPow2Away(s32 x, s32 shift) {
     if (x > 0) {
         x = -(-x >> shift);
     } else {
@@ -149,7 +149,7 @@ s32 func_8001C280(s32 x, s32 shift) {
 }
 
 /* x >> shift, rounding toward zero. */
-s32 func_8001C2A0(s32 x, s32 shift) {
+s32 DivPow2(s32 x, s32 shift) {
     if (x < 0) {
         x = -(-x >> shift);
     } else {
@@ -169,8 +169,8 @@ s32 isqrt(s32 x) {
 /* out = in * rotation about Y by a 16-bit angle; 1.15 fixed-point matrices. */
 void Mtx3i_RotateY(s32 out[3][3], s32 in[3][3], s32 angle) {
     s32 r[3][3];
-    s32 c = func_8001C6C0(angle);
-    s32 s = func_8001C69C(angle);
+    s32 c = icos(angle);
+    s32 s = isin(angle);
 
     r[0][0] = c;
     r[0][1] = 0;
@@ -187,8 +187,8 @@ void Mtx3i_RotateY(s32 out[3][3], s32 in[3][3], s32 angle) {
 /* out = in * rotation about Z by a 16-bit angle; 1.15 fixed-point matrices. */
 void Mtx3i_RotateZ(s32 out[3][3], s32 in[3][3], s32 angle) {
     s32 r[3][3];
-    s32 c = func_8001C6C0(angle);
-    s32 s = func_8001C69C(angle);
+    s32 c = icos(angle);
+    s32 s = isin(angle);
 
     r[0][0] = c;
     r[0][1] = -s;
@@ -222,11 +222,11 @@ void Mtx3i_Identity(s32 m[3][3]) {
     m[0][2] = 0; m[1][2] = 0; m[2][2] = 0x7FFF;
 }
 
-s32 func_8001C69C(s32 angle) {
+s32 isin(s32 angle) {
     return sins(angle);
 }
 
-s32 func_8001C6C0(s32 angle) {
+s32 icos(s32 angle) {
     return coss(angle);
 }
 

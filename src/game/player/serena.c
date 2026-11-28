@@ -91,9 +91,9 @@ extern WalkPath gSerenaPath[1];  /* scripted walk path; area 0x3D's 11 points ru
 /* Loads the model and the two animations shared by both forms. */
 void Serena_LoadModel(void) {
     SetAllocTag(1);
-    func_8003F874(0);
+    Model_SetRgba16Repeat(0);
     Resource_LoadModel(5, RES(0x4B7, 0x499));
-    func_8003F874(1);
+    Model_SetRgba16Repeat(1);
     Resource_LoadSka(0x5F, RES(0x490, 0x472), 0);
     Resource_LoadSka(0x62, RES(0x483, 0x465), 0);
 }
@@ -128,9 +128,9 @@ void Serena_LoadPlayer(void) {
     gIconTable[ICON(0xE8)] = Resource_Load(RES(0x21A, 0x21B));
     Tlut_ClearAlphaAt(rsc_get_data(gIconTable[ICON(0xE8)]), 0);
     SetAllocTag(1);
-    func_8003F874(0);
+    Model_SetRgba16Repeat(0);
     Resource_LoadModel(5, RES(0x4B7, 0x499));
-    func_8003F874(1);
+    Model_SetRgba16Repeat(1);
     Resource_LoadSka(0x5F, RES(0x490, 0x472), 0);
     Resource_LoadSka(0x62, RES(0x483, 0x465), 0);
 }
@@ -646,7 +646,7 @@ void Serena_Update(Object *obj) {
         dx = obj->worldPos[0] - gBoss->worldPos[0];
         dz = obj->worldPos[2] - gBoss->worldPos[2];
         if (sqrtf(dx * dx + dz * dz) > 4000.0f) {
-            func_8000B75C(obj);
+            Obj_RestorePosKeepRot(obj);
             speed = MulSin(obj->vars.serena.stickSpeed * 19, gStickAngle);
             speed = ABS(speed);
             angle = gCamera->rotY + sign(gContStickX[0]) * 0x3E00;
@@ -879,7 +879,7 @@ void Serena_Update(Object *obj) {
                 Rumble_SendCmd(4, 0);
                 ModelActor_StartAnim(obj, 0x62, 0x100);
             }
-            func_8000BF04(obj, obj->floorY);
+            Player_Land(obj, obj->floorY);
         } else if (obj->vars.serena.actionState == 0 && obj->worldPos[1] - obj->floorY > 500.0f) {
             if (obj->vars.serena.groundState == 0) {
                 obj->vars.serena.groundState = 1;
@@ -1091,7 +1091,7 @@ void Serena_Actions(Object *obj, s32 animDone) {
                     Cyclops_Collide(target, NULL, NULL, 0, damage, 20, 0, 0, 1);
                     break;
                 case 0x18:
-                    func_8004E72C(target, NULL, NULL, 0, damage, 20, 0, 0, 1, 1);
+                    Warrior_Collide(target, NULL, NULL, 0, damage, 20, 0, 0, 1, 1);
                     break;
                 case 0x19:
                     Thief_Contact(target, NULL, NULL, 0, damage, 20, 0, 0, 1);
@@ -1145,11 +1145,11 @@ void Serena_Actions(Object *obj, s32 animDone) {
         obj->vars.serena.lockTarget = NULL;
         gTargetMarker->vars.targetMarker.target = 0;
         obj->vars.serena.actionState = 0;
-        if (func_8002CD58(gCamera->unk_28)) {
+        if (Camera_CanLockOn(gCamera->unk_28)) {
             Camera_SetMode(gCamera, 2, 0);
         }
     } else if (gZPressed != 0) {
-        if (func_8002CD58(gCamera->unk_28)) {
+        if (Camera_CanLockOn(gCamera->unk_28)) {
             if (obj->vars.serena.lockTarget == NULL) {
                 if (found == NULL) {
                     found = Obj_FindNearest(obj, 0xE, 0x1F, 5000, 1, 0);
@@ -1279,7 +1279,7 @@ s32 Serena_ScanContacts(Object *obj) {
                     hit = Cyclops_Collide(o, obj, range, reach, damage, arg5, 0, 0, flag);
                     break;
                 case 0x18:
-                    hit = func_8004E72C(o, obj, range, reach, damage, arg5, 0, 0, flag, 1);
+                    hit = Warrior_Collide(o, obj, range, reach, damage, arg5, 0, 0, flag, 1);
                     break;
                 case 0x19:
                     hit = Thief_Contact(o, obj, range, reach, damage, arg5, 0, 0, flag);

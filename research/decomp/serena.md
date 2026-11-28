@@ -31,7 +31,7 @@ main update `Serena_Update` (the player object's `unk_170`) with its helpers (se
 actions, collision scan, hit taken), the locked-control and scripted-walk updates, walk-path
 setup, the first-person aim selection (also called by the camera's first-person mode) and
 footsteps. The layout follows the other player TUs (`tu_66C50`, `tu_6BA50`): the same call
-sequence (`Trigger_Update`, `iatan2`, `func_8000BF04`, rumble) appears in `Iolaus_Update` and
+sequence (`Trigger_Update`, `iatan2`, `Player_Land`, rumble) appears in `Iolaus_Update` and
 `Hercules_Update`.
 
 Player object fields used here: `unk_40` action state (7 busy: stagger/shot/death, 9 → 7 when hit,
@@ -68,9 +68,9 @@ readables `vars.readable`, GENOBJ cameras `vars.genObjCamera`, floor surface `va
 
 | Function | What | Callers | Status | Proposed name |
 |---|---|---|---|---|
-| `Serena_LoadModel` | alloc tag 1: model slot 5 (0x4B7), animations 0x5F, 0x62 | `level/func_8003843C`, `level/Olympus_InitScripts` | matching | `Serena_LoadModel` (tentative) |
+| `Serena_LoadModel` | alloc tag 1: model slot 5 (0x4B7), animations 0x5F, 0x62 | `level/Rooms_InitScripts`, `level/Olympus_InitScripts` | matching | `Serena_LoadModel` (tentative) |
 | `Serena_LoadPlayer` | alloc tag 9: 18 player animations, HUD images `gIconTable+0x38C..gIconTable+0x3A0` (two TLUTs through `Tlut_ClearAlphaAt`), then the same as `Serena_LoadModel` (inlined by hand) | `tu_0A450/Area_Enter`, `Player_Switch` | matching (PAL IDs with `RES()`) | `Serena_LoadPlayer` (tentative) |
-| `Serena_CreateNpc` | create the idle form (type 0x31) at (x, y, z) with the area's `gSerenaDialogs` dialog trigger; slot `D_800BCA38[5]`, dialog camera `gDialogCamTargets[11]` | `level/func_8003843C`, `level/Olympus_InitScripts` (when the player is another character) | NON_MATCHING: int→float conversion scheduling (8 insns) | `Serena_CreateNpc` (tentative) |
+| `Serena_CreateNpc` | create the idle form (type 0x31) at (x, y, z) with the area's `gSerenaDialogs` dialog trigger; slot `D_800BCA38[5]`, dialog camera `gDialogCamTargets[11]` | `level/Rooms_InitScripts`, `level/Olympus_InitScripts` (when the player is another character) | NON_MATCHING: int→float conversion scheduling (8 insns) | `Serena_CreateNpc` (tentative) |
 | `Serena_InitNpc` | the same on an existing object (`D_800BCA38[obj->unk_10]`) | `tu_0A450/Player_Switch` | NON_MATCHING: same (8 insns) | `Serena_InitNpc` (tentative) |
 | `Serena_NpcUpdate` | idle update: distance cull, land once, face the player, animation 0x62 unless a dialog animates | `unk_170` of the two above | matching | `Serena_NpcUpdate` (tentative) |
 | `Serena_Create` | create the player form (type 0xD, `unk_170 = Serena_Update`, health 1500), set up the walk path | `tu_0A450/Area_Enter` | NON_MATCHING: `-1` constant and slot stores scheduled differently (14 insns) | `Serena_Create` (tentative) |
@@ -82,11 +82,11 @@ readables `vars.readable`, GENOBJ cameras `vars.genObjCamera`, floor surface `va
 | `Serena_UpdateSector` | sector change: camera-path sectors (kind 1: walk path / fixed camera), kind 3 sets `gSectorWeather`, `Camera_SetSectorPreset`; leaving all sectors restores the follow camera. String `"Camera index: %d referes to invalid path.\n"` | `Serena_Update` | matching | `Serena_UpdateSector` (tentative) |
 | `Serena_Actions` | actions: bow (aim/shoot), first-person shot with damage per target type, Z lock-on (`Obj_FindNearest` nearest, `LockOn_Next` next, held 1 s releases), movement animation | `Serena_Update` | NON_MATCHING: layout; `Thief_Contact` arity (below) | `Serena_Actions` (tentative) |
 | `Serena_ScanContacts` | collision scan over the object pool: enemy contact handlers, hurt sound + `Serena_TakeHit`, interaction target icon (`unk_34`: 0x10 townsperson, 0x12 type 0x39, 0x15 readable 3/0x48 → `D_801460CC`) | `Serena_Update` | NON_MATCHING: registers; `Thief_Contact` arity | `Serena_ScanContacts` (tentative) |
-| `Serena_TakeHit` | hit taken: stagger 0x6B and accumulate damage; at 300 knocked down (0x6C front / 0x6D, `Obj_SideOf`) | `Serena_ScanContacts`, `tu_56610/Arrow_Update`, `tu_0A450/func_80010800`, `tu_7A8B0/ParticleGen_UpdateShots` | NON_MATCHING: return value register (30 insns) | `Serena_TakeHit` (tentative) |
+| `Serena_TakeHit` | hit taken: stagger 0x6B and accumulate damage; at 300 knocked down (0x6C front / 0x6D, `Obj_SideOf`) | `Serena_ScanContacts`, `tu_56610/Arrow_Update`, `tu_0A450/Obj_HitPlayerInRange`, `tu_7A8B0/ParticleGen_UpdateShots` | NON_MATCHING: return value register (30 insns) | `Serena_TakeHit` (tentative) |
 | `Serena_LockedUpdate` | update with the controls locked: idle animation, stay on the floor | `tu_0A450/Player_TakeControl` (as `unk_170`) | matching | — |
 | `Serena_WalkPath` | walk the scripted path (speed 0x616, run anim 0x61); at the end hand control back (one point early in a demo, then `gDemoEnded = 1`) | `unk_170` from `Serena_UpdateSector`, `Serena_InitPath`; `tu_0A450/Area_Enter`, `Player_WarpTo`, `Player_GiveControl`, `Warp_Update` | NON_MATCHING: float regs, call-arg order (11 insns) | `Serena_WalkPath` (tentative) |
 | `Serena_InitPath` | walk path per area (0x14: 1 point; 0x3D: 11 points, starts walking) | `Serena_Create`, `Serena_Init` | matching | `Serena_InitPath` (tentative) |
-| `Player_FindAimTarget` | first-person aim target: project each object's two aim boxes, keep the nearest box covering the screen centre in `gAimTarget`; returns the object | `camera/func_80029FE0` (types 14..29) | NON_MATCHING: aim pointer copy + store scheduling (layout and frame match) | `Player_FindAimTarget` (tentative) |
+| `Player_FindAimTarget` | first-person aim target: project each object's two aim boxes, keep the nearest box covering the screen centre in `gAimTarget`; returns the object | `camera/Camera_UpdateAim` (types 14..29) | NON_MATCHING: aim pointer copy + store scheduling (layout and frame match) | `Player_FindAimTarget` (tentative) |
 | `Serena_Footsteps` | footsteps by surface and animation (5000 range), swim splashes | `Serena_Update`, `Serena_WalkPath` | matching | `Serena_Footsteps` (tentative) |
 
 Totals: 20 functions, 10 matching, 10 NON_MATCHING (readable C for all).
@@ -165,15 +165,15 @@ is Iolaus.
 - `Tlut_ClearAlphaAt` is called with `rsc_get_data(...)` of a TLUT resource (fits `u16 *tlut`).
 
 Prototypes added to other headers (signatures from the callees' argument use):
-`tu_0A450.h` `func_8000BF04(Object *, f32 floorY)`, `Player_DropLockOn(Object *)`,
+`tu_0A450.h` `Player_Land(Object *, f32 floorY)`, `Player_DropLockOn(Object *)`,
 `Player_ChooseAttack(Object *, Object *target)`, `Obj_SubtractHealth(Object *, s32 damage)` (health -=, clamp
 0), `Player_Slide(Object *)`, `GameOver_Update(Object *)`; `tu_304C0.h` `Obj_SideOf`,
 `Obj_FindNearest`, `LockOn_Next`, `Spawner_Contact`, `ScriptObj_Contact`, `Obj_UpdateSector(obj, x, z)`
 (finds the sector, sets `unk_80`), `Pickup_Contact`, `Chest_Contact`, `Fire_Contact`,
-`Solid_Contact`; `tu_3E260.h` `func_8003F874(s32)`, `ModelActor_AnimSetRange(obj, value, min, max)`,
+`Solid_Contact`; `tu_3E260.h` `Model_SetRgba16Repeat(s32)`, `ModelActor_AnimSetRange(obj, value, min, max)`,
 `ModelActor_SwitchAnimBlend(obj, anim, speed, s32, f32)`; `tu_7A8B0.h` `WadeRipple_Hide(void)`,
 `WadeRipple_Show(obj, u8 *color)`, `Splash_Create(obj, u8 *color, s32)`; new `ares.h`
-(`func_8004E72C`, 10 args) and `tu_56610.h` (`Satyr_Collide`, 9 args; `Arrow_CreatePlayer(owner,
+(`Warrior_Collide`, 10 args) and `tu_56610.h` (`Satyr_Collide`, 9 args; `Arrow_CreatePlayer(owner,
 target, s32)` fires the arrow).
 
 ## Version differences

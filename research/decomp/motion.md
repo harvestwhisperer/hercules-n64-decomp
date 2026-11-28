@@ -31,7 +31,7 @@ integer power, world-to-screen projection, and a direction/distance helper.
 | `Obj_TickTimer(obj)` | `obj->unk_20 -= dt; return obj->unk_20 <= 0` | 14 | matching | `Obj_TickTimer` (tentative) |
 | `ipow` | integer power by repeated multiply | `ftoa` (string) | matching | (already named) |
 | `WorldToScreen(pos, out)` | world point -> screen x, y, depth (s32[3]) | tu_304C0 `Obj_UpdateVisible`, tu_7A8B0 `Weather_Draw` | matching | `WorldToScreen` (tentative) |
-| `func_80025C50(from, to, delta, angles)` | `delta = to - from`; angles = {-atan2s(dy, horiz), atan2s(dx, dz), 0}; returns `Vec3_Distance(from, to)` (distance) | tu_7A8B0 `LightningBolt_Update`, `IceBeam_Update` | matching | — |
+| `Vec3_AimAngles(from, to, delta, angles)` | `delta = to - from`; angles = {-atan2s(dy, horiz), atan2s(dx, dz), 0}; returns `Vec3_Distance(from, to)` (distance) | tu_7A8B0 `LightningBolt_Update`, `IceBeam_Update` | matching | — |
 
 ## Proposed renames
 
@@ -67,3 +67,11 @@ integer power, world-to-screen projection, and a direction/distance helper.
 
 - `Obj_ApplyVelocityDt` = `Obj_ApplyVelocity` with `gDeltaTime` instead of frame ticks / 100
   (`Obj_ApplyVelocityDt` proposed). TU name proposed: `src/game/world/motion` (tentative).
+
+## Naming pass (remaining placeholders)
+
+- `Vec3_AimAngles` (`Vec3_AimAngles(from, to, delta, angles)`): sets `delta = to - from`,
+  `angles = { -atan2s(dy, horizontal), atan2s(dx, dz), 0 }` (pitch, yaw, roll as s16 angles), returns
+  `Vec3_Distance(from, to)`. Callers: `LightningBolt_Update` and `IceBeam_Update` (effects). Both
+  aim the beam from its owner at the target's aim height: rotX/rotY from the angles, the z scale from the
+  distance.

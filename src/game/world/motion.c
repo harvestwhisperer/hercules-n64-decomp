@@ -101,7 +101,7 @@ void WorldToScreen(f32 *pos, s32 *out) {
 }
 
 /* delta = to - from; angles = { pitch, yaw, 0 } of delta; returns the distance. */
-f32 func_80025C50(f32 *from, f32 *to, f32 *delta, s32 *angles) {
+f32 Vec3_AimAngles(f32 *from, f32 *to, f32 *delta, s32 *angles) {
     f32 horiz;
 
     delta[0] = to[0] - from[0];

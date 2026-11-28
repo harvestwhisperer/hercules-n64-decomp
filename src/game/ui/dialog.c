@@ -73,7 +73,7 @@ void Items_LoadNames(void) {
 
 /* Creates the dialog object; DisplayDialog runs it. */
 Object *Dialog_CreateObject(void) {
-    Object *obj = func_800267EC();
+    Object *obj = Obj_CreateGeneric();
 
     obj->draw = Obj_NoOp;
     obj->update = (void (*)(Object *))DisplayDialog;
@@ -212,7 +212,7 @@ s32 DisplayDialog(Object *obj) {
             D_pal_800BE008 = 0;
 #endif
             obj->vars.dialog.closedFrame = gFrameCount;
-            func_8003D4CC();
+            SwitchObj_RemovePressed();
             state = 0;
             break;
         default:

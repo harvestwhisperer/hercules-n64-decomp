@@ -28,7 +28,7 @@ table terminator `POOPY`.
   sets `gDialogActive = 1` and opens the dialog of that name (`unk_2C = 1`, `unk_30 = index`).
 - **Running**: `DisplayDialog` (object `unk_170`) turns state 1 into `update = Dialog_Update`, and
   state 2 into close: free the file, the faces (`gDialogFaceRsc`/`gDialogFaceTlutRsc`, 29 each), tags 11/12,
-  `gDialogBoxLoaded = -1`, `gDialogBoxShown = 0`, `unk_7C = gFrameCount`, `func_8003D4CC()`, back to state 0.
+  `gDialogBoxLoaded = -1`, `gDialogBoxShown = 0`, `unk_7C = gFrameCount`, `SwitchObj_RemovePressed()`, back to state 0.
 - **`Dialog_Update`** (the dialog `update`): returns while `D_800BCC78` (pause) is set; FOV 45;
   tests the dialog's conditions (`Dialog_EvalIf`, may switch dialog); a dialog with no pages applies
   its `next` and its variable/item changes at once; draws the box (256x83 image + TLUT loaded once
@@ -130,7 +130,7 @@ Quirks kept as in the ROM:
   object, `Camera_SetMode` mode 10), `Object.unk_A0` (set while a dialog animates it).
 - `DialogVars` is the dialog variable array: `s32[0x5C]` (dialog code indexes all of it). Suggest
   a union with `s32 vars[0x5C]` (dialog.c uses `((s32 *)&gDialogVars)[i]` meanwhile).
-- `func_800267EC` (`tu_272F0`) returns the object: `Object *func_800267EC(void) { return
+- `Obj_CreateGeneric` (`tu_272F0`) returns the object: `Object *Obj_CreateGeneric(void) { return
   Obj_Create(0x47, 0, 0, 0); }` (`Dialog_CreateObject` uses `$v0`); dialog.c casts until then.
 - `Object.unk_170` callbacks return a value (`DisplayDialog` returns TRUE in `$v0`): type
   `s32 (*)(Object *)`? dialog.c casts.
@@ -148,7 +148,7 @@ Quirks kept as in the ROM:
   box image, "more", "end", choice markers).
 - Prototypes added to other headers: `tu_1FCA0.h` (`SetPrimColor`, `Text_GetWidth`,
   `Tlut_ClearAlphaAt`, `DrawImageCI8Plain`, `DrawImagePlain`), `save.h` (`Strings_Get`), `tu_3E260.h`
-  (`ModelActor_RestartAnim`), `level.h` (`func_8003D4CC`), `tu_0A450.h` (`Item_ShowPickup`).
+  (`ModelActor_RestartAnim`), `level.h` (`SwitchObj_RemovePressed`), `tu_0A450.h` (`Item_ShowPickup`).
 
 ## Version differences (line for `docs/version_diffs.md`)
 

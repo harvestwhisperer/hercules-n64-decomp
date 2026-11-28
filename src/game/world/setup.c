@@ -38,13 +38,13 @@ extern s32 D_800BDA0C;
 #if defined(VERSION_PAL)
 #endif
 
-void func_800266F0(void) {
+void Game_Init(void) {
     Memory_Init();
-    func_80026718();
+    Game_CreateBaseObjects();
 }
 
 /* Creates the objects of types 5, 6 and 7. */
-void func_80026718(void) {
+void Game_CreateBaseObjects(void) {
     SaveMenu_Create();
     func_8000BE98();
     Camera_Create();
@@ -63,7 +63,7 @@ Object *Obj_CreateModel(s32 slot) {
     return obj;
 }
 
-Object *func_800267EC(void) {
+Object *Obj_CreateGeneric(void) {
     return Obj_Create(0x47, 0, 0, 0);
 }
 
@@ -78,7 +78,7 @@ void Fog_Apply(void) {
 }
 
 /* Clears the 0x170-byte block gDialogVars. */
-void func_80026940(void) {
+void Game_ResetProgress(void) {
     gPlayerHealthByType[0] = 2000;
     gPlayerHealthByType[1] = 1500;
     gPlayerHealthByType[2] = 1500;
@@ -95,7 +95,7 @@ void func_80026940(void) {
 #ifdef NON_MATCHING
 /* The store to gFogEnabled is scheduled before the four zero stores; memset's `c` needs to
  * be an s32 (the ROM passes -1, not 0xFF). */
-void func_800269B8(void) {
+void Game_InitGlobals(void) {
     gFogNear = 992;
     gFogB = 0x40;
     gFogEnabled = 1;
@@ -136,8 +136,8 @@ void func_800269B8(void) {
 #if defined(VERSION_PAL)
     D_pal_800BE008 = 0;
 #endif
-    func_80026940();
+    Game_ResetProgress();
 }
 #else
-INCLUDE_ASM("src/game/world/setup", func_800269B8);
+INCLUDE_ASM("src/game/world/setup", Game_InitGlobals);
 #endif

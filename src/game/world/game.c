@@ -116,7 +116,7 @@ void DinarEffect_Update(Object *obj) {
 
 /* Creates the dinar effect object gDinarEffect. */
 void DinarEffect_Create(void) {
-    Object *obj = func_800267EC();
+    Object *obj = Obj_CreateGeneric();
 
     obj->type = 0xB;
     obj->priority = 13;
@@ -136,26 +136,26 @@ void DinarEffect_Create(void) {
  * and creates the dinar effect. */
 void Game_LoadSharedResources(void) {
     gIconTable[27] = Resource_Load(RES(0x7A0, 0x781));
-    func_8001B018(0x4E, RES(0x80A, 0x7EA), 0, 0);
-    func_8001B018(0x4F, RES(0x80B, 0x7EB), 0, 0);
-    func_8001B018(0x50, RES(0x80C, 0x7EC), 0, 0);
-    func_8001B018(0x51, RES(0x80D, 0x7ED), 0, 0);
-    func_8001B018(0x52, RES(0x807, 0x7E7), 0, 0);
-    func_8001B018(0x5D, RES(0x4DB, 0x4BD), 0, 0);
-    func_8001B018(0x5E, RES(0x470, 0x452), 0, 0);
-    func_8001B018(0x5F, RES(0x5D9, 0x5BA), 0, 0);
-    func_8001B018(0x60, RES(0x1D4, 0x1D6), 0, 0);
-    func_8001B018(0x61, RES(0x4CD, 0x4AF), 0, 0);
-    func_8001B018(0x62, RES(0x748, 0x729), 0, 0);
+    Resource_LoadModelMode0(0x4E, RES(0x80A, 0x7EA), 0, 0);
+    Resource_LoadModelMode0(0x4F, RES(0x80B, 0x7EB), 0, 0);
+    Resource_LoadModelMode0(0x50, RES(0x80C, 0x7EC), 0, 0);
+    Resource_LoadModelMode0(0x51, RES(0x80D, 0x7ED), 0, 0);
+    Resource_LoadModelMode0(0x52, RES(0x807, 0x7E7), 0, 0);
+    Resource_LoadModelMode0(0x5D, RES(0x4DB, 0x4BD), 0, 0);
+    Resource_LoadModelMode0(0x5E, RES(0x470, 0x452), 0, 0);
+    Resource_LoadModelMode0(0x5F, RES(0x5D9, 0x5BA), 0, 0);
+    Resource_LoadModelMode0(0x60, RES(0x1D4, 0x1D6), 0, 0);
+    Resource_LoadModelMode0(0x61, RES(0x4CD, 0x4AF), 0, 0);
+    Resource_LoadModelMode0(0x62, RES(0x748, 0x729), 0, 0);
     ModelSlot_LoadWithGeom(0x63, RES(0x7F7, 0x7D7), 0, 0, 0, 1);
     ModelSlot_LoadWithGeom(0x64, RES(0x7F8, 0x7D8), 0, 0, 0, 1);
-    func_8001B018(0x4D, RES(0x224, 0x225), 0, 0);
-    func_8001B018(0x53, RES(0x6BB, 0x69C), 0, 0);
-    func_8001B018(0x54, RES(0x6BD, 0x69E), 0, 0);
-    func_8001B018(0x55, RES(0x6B9, 0x69A), 0, 0);
-    func_8001B018(0x56, RES(0x6BA, 0x69B), 0, 0);
-    func_8001B018(0x57, RES(0x6B8, 0x699), 0, 0);
-    func_8001B018(0x58, RES(0x5B4, 0x595), 0, 0);
+    Resource_LoadModelMode0(0x4D, RES(0x224, 0x225), 0, 0);
+    Resource_LoadModelMode0(0x53, RES(0x6BB, 0x69C), 0, 0);
+    Resource_LoadModelMode0(0x54, RES(0x6BD, 0x69E), 0, 0);
+    Resource_LoadModelMode0(0x55, RES(0x6B9, 0x69A), 0, 0);
+    Resource_LoadModelMode0(0x56, RES(0x6BA, 0x69B), 0, 0);
+    Resource_LoadModelMode0(0x57, RES(0x6B8, 0x699), 0, 0);
+    Resource_LoadModelMode0(0x58, RES(0x5B4, 0x595), 0, 0);
     gIconTable[ICON(0x10D)] = Resource_Load(RES(0x87E, 0x85E));
     gIconTable[ICON(0x105)] = Resource_Load(RES(0x876, 0x856));
     gIconTable[ICON(0x106)] = Resource_Load(RES(0x877, 0x857));
@@ -197,10 +197,10 @@ void Game_LoadSharedResources(void) {
     gIconTable[ICON(0x102)] = Resource_Load(RES(0x399, 0x37B));
     gIconTable[ICON(0x103)] = Resource_Load(RES(0x39A, 0x37C));
     gIconTable[ICON(0x104)] = Resource_Load(RES(0x39B, 0x37D));
-    func_8003F874(0);
+    Model_SetRgba16Repeat(0);
     Resource_LoadModel(0x3A, RES(0x203, 0x205));
     Resource_LoadModel(0x3B, RES(0x204, 0x206));
-    func_8003F874(1);
+    Model_SetRgba16Repeat(1);
     Resource_LoadSka(7, RES(0x206, 0x208), 0);
     Resource_LoadSka(8, RES(0x205, 0x207), 0);
     Hud_LoadPictures();
@@ -451,7 +451,7 @@ void Game_Start(void) {
 }
 
 /* Destroys every object of type 0 and frees the resources of tag 0. */
-void func_8000A548(void) {
+void Game_FreeSharedResources(void) {
     Obj_DestroyType(0);
     Resource_FreeTag(0);
 }
@@ -525,7 +525,7 @@ INCLUDE_RODATA("src/game/world/game", D_800005D8);
 /* Draws two vertical bars in the frame gIconTable[2]: `back` in red behind `front` in green. */
 /* NON_MATCHING: $s4/$s5 swapped */
 #ifdef NON_MATCHING
-void func_8000A8E8(s32 x, s32 y, f32 front, f32 back) {
+void Hud_DrawAimGauge(s32 x, s32 y, f32 front, f32 back) {
     u8 red[4] = { 0xA1, 0x0F, 0x00, 0xFF };
     u8 green[4] = { 0x00, 0xBF, 0x0F, 0xC0 };
     s32 base = y + 77;
@@ -538,7 +538,7 @@ void func_8000A8E8(s32 x, s32 y, f32 front, f32 back) {
     DrawImagePlain(rsc_get_data(gIconTable[2]), x, y, 1, 0, 0, 0);
 }
 #else
-INCLUDE_ASM("src/game/world/game", func_8000A8E8);
+INCLUDE_ASM("src/game/world/game", Hud_DrawAimGauge);
 #endif
 
 /* Draws the count of an elemental item (gItems row) over its icon, with a black shadow. */
@@ -548,12 +548,12 @@ INCLUDE_ASM("src/game/world/game", func_8000A8E8);
                           rsc_get_data(gIconTable[(slot) + 1]), 238, 16, 1, 0, 0, 64, 64);    \
         if (gItems[row].count >= 2) {                                                             \
             sprintf(buf, "%d", gItems[row].count);                                                \
-            func_8001F28C(0, 0, 0, 255);                                                          \
+            Text_SetColorRGBA(0, 0, 0, 255);                                                          \
             Text_SetPos((x) + 1, (y) + 1);                                                        \
             Text_PutsCentered(buf);                                                               \
             Text_SetPos((x) - 1, (y) - 1);                                                        \
             Text_PutsCentered(buf);                                                               \
-            func_8001F28C(255, 255, 255, 255);                                                    \
+            Text_SetColorRGBA(255, 255, 255, 255);                                                    \
             Text_SetPos(x, y);                                                                    \
             Text_PutsCentered(buf);                                                               \
         }                                                                                         \
@@ -573,9 +573,9 @@ void Hud_Update(Object *obj) {
     if (gCurrentArea == 0x2C || gCurrentArea == 0x30 || gCurrentArea == 0x3C || gCurrentArea == 0x3D ||
         gCurrentArea == 0x3E || gCurrentArea == 0x3F || gCurrentArea == 0x31) {
         Hud_DrawHealthBar(18, 12, (f32)gPlayer->health / (f32)gPlayer->maxHealth, 0, 0);
-        func_8001F28C(255, 255, 255, 255);
+        Text_SetColorRGBA(255, 255, 255, 255);
         Text_SetFont(0);
-        func_8001F28C(0, 0, 0, 0);
+        Text_SetColorRGBA(0, 0, 0, 0);
         return;
     }
     if (gGameOver != 0) {
@@ -628,7 +628,7 @@ void Hud_Update(Object *obj) {
         }
     }
     if (gPlayer->vid == 5 && gDialogActive == 0) {
-        func_8000A8E8(275, 113, D_800BDA34, D_800BCCA8);
+        Hud_DrawAimGauge(275, 113, D_800BDA34, D_800BCCA8);
         if (gCamera->unk_28 == 4) {
             if (gAimTarget.obj != NULL) {
                 if (gAimTarget.box == 0) {
@@ -668,33 +668,33 @@ void Hud_Update(Object *obj) {
     DrawImagePlain(rsc_get_data(gDinarEffect->image), 42, y + 2, 0, 0, 0, 0);
     Text_SetFont(1);
     sprintf(buf, "%d", gItems[1].count);
-    func_8001F28C(0, 0, 0, 255);
+    Text_SetColorRGBA(0, 0, 0, 255);
     Text_SetPos(69, y + 5);
     Text_PutsCentered(buf);
-    func_8001F28C(255, 255, 255, 255);
+    Text_SetColorRGBA(255, 255, 255, 255);
     Text_SetPos(68, y + 4);
     Text_PutsCentered(buf);
     if (gMessageTimer != 0) {
         Text_SetFont(0);
-        func_8001F28C(0, 0, 0, 255);
+        Text_SetColorRGBA(0, 0, 0, 255);
         Text_SetPos(161, 21);
         Text_PutsCentered(gMessageText);
-        func_8001F28C(gMessageColor[0], gMessageColor[1], gMessageColor[2], 255);
+        Text_SetColorRGBA(gMessageColor[0], gMessageColor[1], gMessageColor[2], 255);
         Text_SetPos(160, 20);
         Text_PutsCentered(gMessageText);
         gMessageTimer--;
     }
-    func_8001F28C(255, 255, 255, 255);
+    Text_SetColorRGBA(255, 255, 255, 255);
     Text_SetFont(0);
     if (gCurrentArea == 0 && gTriggers[gTrigChironPoint8].done != 0 && gDialogVars.chironTimer == 1 && gDialogActive == 0 &&
         gTriggers[gTrigChironSucceed].done == 0 && gTriggers[gTrigChironFail].done == 0) {
         if (gDummyRunTimer > 0) {
             Text_SetFont(0);
-            func_8001F28C(0, 0, 0, 255);
+            Text_SetColorRGBA(0, 0, 0, 255);
             Text_SetPos(21, 151);
             Text_Puts("Time Left: ");
             Text_PutInt(gDummyRunTimer);
-            func_8001F28C(255, 255, 255, 255);
+            Text_SetColorRGBA(255, 255, 255, 255);
             Text_SetPos(20, 150);
             Text_Puts("Time Left: ");
             Text_PutInt(gDummyRunTimer);
@@ -735,7 +735,7 @@ void Obj_RestorePos(Object *obj) {
 }
 
 /* Restores x, z and rotX..rotZ saved by Obj_SavePos, keeping the height. */
-void func_8000B730(Object *obj) {
+void Obj_RestorePosKeepY(Object *obj) {
     obj->worldPos[0] = obj->prevPos[0];
     obj->worldPos[2] = obj->prevPos[2];
     obj->rotX = obj->savedRotX;
@@ -744,14 +744,14 @@ void func_8000B730(Object *obj) {
 }
 
 /* Restores the position saved by Obj_SavePos. */
-void func_8000B75C(Object *obj) {
+void Obj_RestorePosKeepRot(Object *obj) {
     obj->worldPos[0] = obj->prevPos[0];
     obj->worldPos[1] = obj->prevPos[1];
     obj->worldPos[2] = obj->prevPos[2];
 }
 
 /* Does nothing (draw of a used area exit). */
-void func_8000B778(Object *obj) {
+void AreaExit_Draw(Object *obj) {
 }
 
 /* Update of an area exit (mojo kind 0x52, model slot 0x4D; `area`: area entered): within 700 of the
@@ -762,7 +762,7 @@ void AreaExit_Update(Object *obj) {
     f32 dy = obj->worldPos[1] - gPlayer->worldPos[1];
 
     if (fabsf(dx) < 700.0 && fabsf(dy) < 700.0 && fabsf(dz) < 700.0) {
-        obj->draw = func_8000B778;
+        obj->draw = AreaExit_Draw;
         obj->priority = 7;
     }
     if (fabsf(dx) < 350.0 && fabsf(dy) < 350.0 && fabsf(dz) < 350.0) {
@@ -821,7 +821,7 @@ void TargetMarker_Update(Object *obj) {
                 height = 400;
                 break;
             case 0x18:
-                lockable = target->update == func_8004F9DC;
+                lockable = target->update == Warrior_WaitDialog;
                 break;
             case 0x16:
                 height = 850;
@@ -858,7 +858,7 @@ void TargetMarker_Update(Object *obj) {
 }
 
 /* Creates a static model object (type 0x42) of model slot `model` at scale 1. */
-Object *func_8000BB28(s32 model) {
+Object *Weapon_Create(s32 model) {
     Object *obj = Obj_CreateModel(model);
 
     obj->update = Obj_NoOp;
@@ -883,7 +883,7 @@ void TrailEffect_Destroy(Object *obj) {
 /* Creates a trail effect (drawn by DrawTrailEffect) between the points `start` and `end` of
  * the model matrix `mtxIndex`, `count` segments long (at most 16 points) in `color`. */
 Object *TrailEffect_Create(s32 *mtxIndex, f32 *start, f32 *end, u8 *color, s32 count) {
-    Object *obj = func_800267EC();
+    Object *obj = Obj_CreateGeneric();
     f32 *points;
     s32 n;
     s32 r, g, b, a;
@@ -965,7 +965,7 @@ void Camera_Create(void) {
 
 /* Lands an object on the floor at `floorY`: stops its fall and, for a player that was falling
  * (groundState > 0), runs the landing of its player type. */
-void func_8000BF04(Object *obj, f32 floorY) {
+void Player_Land(Object *obj, f32 floorY) {
     obj->worldPos[1] = floorY;
     obj->vel[1] = 0.0f;
     if (obj->vars.player.groundState > 0) {
@@ -1356,7 +1356,7 @@ void Hud_LoadPictures(void) {
 void Breakables_LoadModels(void) {
     Object *obj;
 
-    func_8003F874(0);
+    Model_SetRgba16Repeat(0);
     Resource_LoadModel(0x40, RES(0x7FA, 0x7DA));
     Resource_LoadModel(0x41, RES(0x7FD, 0x7DD));
     Resource_LoadModel(0x42, RES(0x7FB, 0x7DB));
@@ -1368,7 +1368,7 @@ void Breakables_LoadModels(void) {
     Resource_LoadModel(0x48, RES(0x853, 0x833));
     Resource_LoadModel(0x49, RES(0x60D, 0x5EE));
     Resource_LoadModel(0x4A, RES(0x1AA, 0x1AC));
-    func_8003F874(1);
+    Model_SetRgba16Repeat(1);
     Resource_LoadSka(3, RES(0x7FE, 0x7DE), 0);
     Resource_LoadSka(4, RES(0x800, 0x7E0), 0);
     Resource_LoadSka(5, RES(0x802, 0x7E2), 0);
@@ -1489,9 +1489,9 @@ void Breakables_LoadModels(void) {
  * once when range <= 0) it shakes the screen and starts the rumble sound; after delay
  * frames it moves by step per frame for moveFrames frames while shaking; then it stops the
  * sound and, with breakHealth > 0, becomes a breakable object (type 0x40) of that health. */
-void func_8000D170(Object *obj) {
+void FallingBlock_Update(Object *obj) {
     if (obj->update == Obj_NoOp) {
-        obj->update = func_8000D170;
+        obj->update = FallingBlock_Update;
     }
     if (obj->vars.fallingBlock.countdown != 0) {
         if (obj->vars.fallingBlock.countdown >= 3) {
@@ -1517,8 +1517,8 @@ void func_8000D170(Object *obj) {
 }
 
 /* Creates a model actor (type 0x48) of model slot `model` at (x, y, z). Model 0x38 also gets
- * its breaking piece (model slot 0x39) and breaks when the player comes near (func_8000D45C). */
-Object *func_8000D298(s32 x, s32 y, s32 z, s32 model) {
+ * its breaking piece (model slot 0x39) and breaks when the player comes near (CollapsingHut_Update). */
+Object *CollapsingHut_Create(s32 x, s32 y, s32 z, s32 model) {
     Object *obj = ModelActor_Create(model, x, y, z);
     Object *piece;
     f32 fx, fy, fz;
@@ -1542,7 +1542,7 @@ Object *func_8000D298(s32 x, s32 y, s32 z, s32 model) {
     obj->scale[2] = 1.0f;
     if (model == 0x38) {
         ModelActor_SetAnim(obj, 2, 0x100);
-        obj->update = func_8000D45C;
+        obj->update = CollapsingHut_Update;
         ModelSlot_LoadWithGeom(0x39, RES(0x4E1, 0x4C3), 0, 0, 0, 1);
         piece = Obj_CreateModel(0x39);
         piece->draw = Obj_NoOp;
@@ -1559,12 +1559,12 @@ Object *func_8000D298(s32 x, s32 y, s32 z, s32 model) {
     return obj;
 }
 
-/* Per-frame function of model 0x38 (func_8000D298): when the player comes within range it
+/* Per-frame function of model 0x38 (CollapsingHut_Create): when the player comes within range it
  * plays its animation once with sound 0x39; at the end it is replaced by its `piece`,
  * which fades out (Obj_StartFadeOut). */
 /* NON_MATCHING: the ROM stores the piece's collision from a copy of the return value, not 1 */
 #ifdef NON_MATCHING
-void func_8000D45C(Object *obj) {
+void CollapsingHut_Update(Object *obj) {
     Object *piece;
     s32 done;
 
@@ -1572,7 +1572,7 @@ void func_8000D45C(Object *obj) {
         done = ModelActor_AnimOnce(obj);
         if (done == 1) {
             piece = obj->vars.breakOnApproach.piece;
-            piece->draw = (void (*)(Object *))func_80014044;
+            piece->draw = (void (*)(Object *))Obj_DrawModelProp;
             piece->collision = done;
             piece->rotX = obj->rotX;
             piece->rotY = obj->rotY;
@@ -1589,7 +1589,7 @@ void func_8000D45C(Object *obj) {
     }
 }
 #else
-INCLUDE_ASM("src/game/world/game", func_8000D45C);
+INCLUDE_ASM("src/game/world/game", CollapsingHut_Update);
 #endif
 
 /* Fade-out (set by Obj_StartFadeOut): waits fadeDelay frames, then lowers the alpha by fadeStep
@@ -1669,47 +1669,47 @@ void Item_ShowPickup(s32 item) {
     SetAllocTag(4);
     switch (item) {
         case 0x3:
-            func_8001B018(0x69, RES(0x521, 0x503), 0, 0);
+            Resource_LoadModelMode0(0x69, RES(0x521, 0x503), 0, 0);
             break;
         case 0x4:
-            func_8001B018(0x69, RES(0x524, 0x506), 0, 0);
+            Resource_LoadModelMode0(0x69, RES(0x524, 0x506), 0, 0);
             break;
         case 0x5:
-            func_8001B018(0x69, RES(0x572, 0x553), 0, 0);
+            Resource_LoadModelMode0(0x69, RES(0x572, 0x553), 0, 0);
             break;
         case 0x6:
-            func_8001B018(0x69, RES(0x592, 0x573), 0, 0);
+            Resource_LoadModelMode0(0x69, RES(0x592, 0x573), 0, 0);
             break;
         case 0x7:
-            func_8001B018(0x69, RES(0x5A1, 0x582), 0, 0);
+            Resource_LoadModelMode0(0x69, RES(0x5A1, 0x582), 0, 0);
             break;
         case 0xC:
-            func_8001B018(0x69, RES(0x55F, 0x540), 0, 0);
+            Resource_LoadModelMode0(0x69, RES(0x55F, 0x540), 0, 0);
             break;
         case 0xD:
-            func_8001B018(0x69, RES(0x560, 0x541), 0, 0);
+            Resource_LoadModelMode0(0x69, RES(0x560, 0x541), 0, 0);
             break;
         case 0xE:
-            func_8001B018(0x69, RES(0x561, 0x542), 0, 0);
+            Resource_LoadModelMode0(0x69, RES(0x561, 0x542), 0, 0);
             break;
         case 0xF:
-            func_8001B018(0x69, RES(0x562, 0x543), 0, 0);
+            Resource_LoadModelMode0(0x69, RES(0x562, 0x543), 0, 0);
             break;
         case 0x10:
-            func_8001B018(0x69, RES(0x563, 0x544), 0, 0);
+            Resource_LoadModelMode0(0x69, RES(0x563, 0x544), 0, 0);
             break;
         case 0x11:
-            func_8001B018(0x69, RES(0x564, 0x545), 0, 0);
+            Resource_LoadModelMode0(0x69, RES(0x564, 0x545), 0, 0);
             break;
         case 0x12:
-            func_8001B018(0x69, RES(0x549, 0x52A), 0, 0);
+            Resource_LoadModelMode0(0x69, RES(0x549, 0x52A), 0, 0);
             break;
         case 0x13:
         case 0x14:
-            func_8001B018(0x69, RES(0x554, 0x535), 0, 0);
+            Resource_LoadModelMode0(0x69, RES(0x554, 0x535), 0, 0);
             break;
         case 0x38:
-            func_8001B018(0x69, RES(0x58D, 0x56E), 0, 0);
+            Resource_LoadModelMode0(0x69, RES(0x58D, 0x56E), 0, 0);
             break;
         case 0x15:
         case 0x16:
@@ -1724,68 +1724,68 @@ void Item_ShowPickup(s32 item) {
         case 0x42:
         case 0x43:
         case 0x45:
-            func_8001B018(0x69, RES(0x557, 0x538), 0, 0);
+            Resource_LoadModelMode0(0x69, RES(0x557, 0x538), 0, 0);
             break;
         case 0x1C:
-            func_8001B018(0x69, RES(0x525, 0x507), 0, 0);
+            Resource_LoadModelMode0(0x69, RES(0x525, 0x507), 0, 0);
             break;
         case 0x1D:
-            func_8001B018(0x69, RES(0x51E, 0x500), 0, 0);
+            Resource_LoadModelMode0(0x69, RES(0x51E, 0x500), 0, 0);
             break;
         case 0x1E:
         case 0x44:
-            func_8001B018(0x69, RES(0x54C, 0x52D), 0, 0);
+            Resource_LoadModelMode0(0x69, RES(0x54C, 0x52D), 0, 0);
             break;
         case 0x20:
-            func_8001B018(0x69, RES(0x59E, 0x57F), 0, 0);
+            Resource_LoadModelMode0(0x69, RES(0x59E, 0x57F), 0, 0);
             break;
         case 0x21:
-            func_8001B018(0x69, RES(0x591, 0x572), 0, 0);
+            Resource_LoadModelMode0(0x69, RES(0x591, 0x572), 0, 0);
             break;
         case 0x22:
-            func_8001B018(0x69, RES(0x528, 0x50A), 0, 0);
+            Resource_LoadModelMode0(0x69, RES(0x528, 0x50A), 0, 0);
             break;
         case 0x23:
-            func_8001B018(0x69, RES(0x55A, 0x53B), 0, 0);
+            Resource_LoadModelMode0(0x69, RES(0x55A, 0x53B), 0, 0);
             break;
         case 0x24:
-            func_8001B018(0x69, RES(0x579, 0x55A), 0, 0);
+            Resource_LoadModelMode0(0x69, RES(0x579, 0x55A), 0, 0);
             break;
         case 0x25:
-            func_8001B018(0x69, RES(0x57A, 0x55B), 0, 0);
+            Resource_LoadModelMode0(0x69, RES(0x57A, 0x55B), 0, 0);
             break;
         case 0x26:
-            func_8001B018(0x69, RES(0x57B, 0x55C), 0, 0);
+            Resource_LoadModelMode0(0x69, RES(0x57B, 0x55C), 0, 0);
             break;
         case 0x27:
-            func_8001B018(0x69, RES(0x57C, 0x55D), 0, 0);
+            Resource_LoadModelMode0(0x69, RES(0x57C, 0x55D), 0, 0);
             break;
         case 0x28:
-            func_8001B018(0x69, RES(0x57D, 0x55E), 0, 0);
+            Resource_LoadModelMode0(0x69, RES(0x57D, 0x55E), 0, 0);
             break;
         case 0x29:
-            func_8001B018(0x69, RES(0x57E, 0x55F), 0, 0);
+            Resource_LoadModelMode0(0x69, RES(0x57E, 0x55F), 0, 0);
             break;
         case 0x32:
-            func_8001B018(0x69, RES(0x598, 0x579), 0, 0);
+            Resource_LoadModelMode0(0x69, RES(0x598, 0x579), 0, 0);
             break;
         case 0x31:
-            func_8001B018(0x69, RES(0x59B, 0x57C), 0, 0);
+            Resource_LoadModelMode0(0x69, RES(0x59B, 0x57C), 0, 0);
             break;
         case 0x34:
-            func_8001B018(0x69, RES(0x5A4, 0x585), 0, 0);
+            Resource_LoadModelMode0(0x69, RES(0x5A4, 0x585), 0, 0);
             break;
         case 0x33:
-            func_8001B018(0x69, RES(0x5A7, 0x588), 0, 0);
+            Resource_LoadModelMode0(0x69, RES(0x5A7, 0x588), 0, 0);
             break;
         case 0x2E:
-            func_8001B018(0x69, RES(0x590, 0x571), 0, 0);
+            Resource_LoadModelMode0(0x69, RES(0x590, 0x571), 0, 0);
             break;
         case 0x2F:
-            func_8001B018(0x69, RES(0x590, 0x571), 0, 0);
+            Resource_LoadModelMode0(0x69, RES(0x590, 0x571), 0, 0);
             break;
         case 0x30:
-            func_8001B018(0x69, RES(0x575, 0x556), 0, 0);
+            Resource_LoadModelMode0(0x69, RES(0x575, 0x556), 0, 0);
             break;
         case 0x3B:
             renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
@@ -1804,29 +1804,29 @@ void Item_ShowPickup(s32 item) {
             slot = 0x5C;
             break;
         case 0x2A:
-            func_8001B018(0x69, RES(0x51B, 0x4FD), 0, 0);
+            Resource_LoadModelMode0(0x69, RES(0x51B, 0x4FD), 0, 0);
             break;
         case 0x2B:
             renderState = RenderState_Pack(1, 1, 2, 3, 0, 0, 1, 0);
-            func_8001B018(0x69, RES(0x567, 0x548), 0, 0);
+            Resource_LoadModelMode0(0x69, RES(0x567, 0x548), 0, 0);
             break;
         case 0x2C:
-            func_8001B018(0x69, RES(0x56F, 0x550), 0, 0);
+            Resource_LoadModelMode0(0x69, RES(0x56F, 0x550), 0, 0);
             break;
         case 0x2D:
-            func_8001B018(0x69, RES(0x56C, 0x54D), 0, 0);
+            Resource_LoadModelMode0(0x69, RES(0x56C, 0x54D), 0, 0);
             break;
         case 0x47:
-            func_8001B018(0x69, RES(0x53E, 0x51F), 0, 0);
+            Resource_LoadModelMode0(0x69, RES(0x53E, 0x51F), 0, 0);
             break;
         case 0x48:
-            func_8001B018(0x69, RES(0x535, 0x516), 0, 0);
+            Resource_LoadModelMode0(0x69, RES(0x535, 0x516), 0, 0);
             break;
         case 0x49:
-            func_8001B018(0x69, RES(0x538, 0x519), 0, 0);
+            Resource_LoadModelMode0(0x69, RES(0x538, 0x519), 0, 0);
             break;
         case 0x4A:
-            func_8001B018(0x69, RES(0x53B, 0x51C), 0, 0);
+            Resource_LoadModelMode0(0x69, RES(0x53B, 0x51C), 0, 0);
             break;
         default:
             SetAllocTag(tag);
@@ -2098,7 +2098,7 @@ void Player_TakeControl(Object *obj) {
 
 /* Update of an object playing a one-shot animation on the object `host` (copying its position
  * and rotation): at the end it fades out by 10 per frame, then destroys both. */
-void func_8000E438(Object *obj) {
+void BreakAnim_Update(Object *obj) {
     Object *host = NULL;
 
     if (obj->vars.breakAnim.host != NULL) {
@@ -2359,7 +2359,7 @@ void MovingTrap_Update(Object *obj) {
         x = gPlayer->worldPos[0];
         y = gPlayer->worldPos[1];
         z = gPlayer->worldPos[2];
-        func_8000B75C(gPlayer);
+        Obj_RestorePosKeepRot(gPlayer);
         if (Obj_PushOutOfBox(gPlayer, obj)) {
             if (crushes && gPlayerInvulnTimer == 0 && !Obj_TakeDamage(NULL, gPlayer, obj->vars.movingTrap.damage)) {
                 CRUSH_PLAYER();
@@ -2412,7 +2412,7 @@ void Area_Leave(void) {
     D_800A8684 = 1;
     gIconTable[SLOT_HUD_ITEM] = 0;
     func_8001B010();
-    func_800376F0(gCurrentArea);
+    Level_DestroyObjects(gCurrentArea);
     DelayLoop();
     Resource_FreeTag(gCurrentArea + 0x11);
     gBreakableActors[0]->nodeMtx = NULL;
@@ -2486,8 +2486,8 @@ void Area_ResetState(void) {
     D_800BCCAC = 0;
     D_800BD2EC = 0;
     D_800BCCB4 = 0;
-    D_800BD2D8 = 0;
-    D_800BDD18 = 0;
+    gWarriorAnimSet1Loaded = 0;
+    gWarriorAnimSet2Loaded = 0;
     memset((char *)gTriggers, 0, sizeof(gTriggers));
     memset((char *)D_800BDA98, 0, 0x28);
     gSectorMax = 0;
@@ -3054,7 +3054,7 @@ INCLUDE_ASM("src/game/world/game", Player_Slide);
 /* Hits `target` (a player) from `obj` when it is alive and within 450: 360 damage through
  * Obj_TakeDamage, else the hit reaction of its player type; plays sound 0x1A on a hit at most
  * every 5 frames (cooldown). */
-void func_80010800(Object *obj, Object *target) {
+void Obj_HitPlayerInRange(Object *obj, Object *target) {
     s32 health;
     s32 hit;
 
@@ -3117,7 +3117,7 @@ void GameOver_Update(Object *obj) {
         DelayLoop();
         Hud_LoadPictures();
         gPlayer = NULL;
-        func_80026940();
+        Game_ResetProgress();
         gFrontEndSkipIntro = 1;
         Area_Enter(0x2C, 1);
     }

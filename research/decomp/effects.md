@@ -11,17 +11,17 @@ Visual effects: the player's attack effects (beams, glows, shock wave, column), 
 Evidence:
 - Strings: "Unknown pgen type(a):(%d)\n" (`ParticleGen_Create`), "Unknown pgen type(b):(%d)\n" and
   "Unknown ptmgr state:(%d)\n" (`ParticleGen_Update`), "Invalid amb type:%d\n" (`Ambient_Create`).
-- Every creator builds an `Object` (`Obj_CreateModel(slot)` with a model slot, or `func_800267EC`)
+- Every creator builds an `Object` (`Obj_CreateModel(slot)` with a model slot, or `Obj_CreateGeneric`)
   and sets `unk_170` (pre-update) to its update in this TU; textures and models load under
   alloc tag 0xD (`SetAllocTag`, freed with `Resource_FreeTag(0xD)`), draws use
   `Obj_DrawModelAnimTex` (animated image list), `Obj_DrawModel`, `Obj_FollowPlayerNode` or the TU's own draw
   routines (`Weather_Draw` weather, `ParticleGen_Draw` pgen, `Ambient_Draw` ambient), which emit
   `gDPLoadTextureBlock` + `gSP1Quadrangle` camera-facing quads.
 - Callers: the player state handler `tu_6BA50/Hercules_Spells` (special attacks with animations
-  0x16D/0x16F, `LightningSpell_Create`, `IceSpell_Create`, `FireSpell_Create`; `func_8007059C` →
+  0x16D/0x16F, `LightningSpell_Create`, `IceSpell_Create`, `FireSpell_Create`; `EarthSpell_Create` →
   `Shockwave_Create`), the enemies and bosses (`ParticleGen_Create` has ~30 callers: ares, braxis,
   minotaur, mnem, harpy, thief, witch, serena, mojo, ...), `serena` (water floor: ripples and
-  splashes `Ripple_Create`/`WadeRipple_Show`/`Splash_Create`), `mojo` (`func_8007CFC8`,
+  splashes `Ripple_Create`/`WadeRipple_Show`/`Splash_Create`), `mojo` (`WarpFx_Create`,
   `Fire_Create`), `level` (beams `LightningBolt_Create`/`Spell_AddObjects`), and
   `tu_0A450/Area_Enter` (area setup → `Ambient_InitArea`).
 
@@ -30,7 +30,7 @@ particle kinds), `sAmbientKind8Colors` (four RGBA colours for ambient kind 8; `s
 inside it), `sAmbientWindAngle` (area 9 ambient wind angle). `.bss` `sAmbientKind4Frames..sLightningBoltImages+0x4`: image
 lists of the effect objects (see the per-function table) and the ambient frame lists; globals
 `gCyclopsShockwaveImage`, `gSpellEffectCount` (count of live column/shock-wave/ring objects; also read by
-`tu_272F0/func_800269B8`), `gHitEffect` (current hit effect, read by tu_66C50, tu_0A450,
+`tu_272F0/Game_InitGlobals`), `gHitEffect` (current hit effect, read by tu_66C50, tu_0A450,
 tu_6BA50).
 
 ### One object or several?
@@ -40,11 +40,11 @@ No internal TU boundary is supported:
   listed in `research/tu/review/tu_7A8B0.txt`, and all but `FireSpell_Update`/`Splash_Update` fail
   the `.rodata` alignment test in us.
 - `.rodata` runs continuously in function order. The 12 zero bytes `D_80006C84` (once taken for
-  inter-object padding) are the `{0, 0, 0}` initializer of a local array in `func_8007D018`; the
+  inter-object padding) are the `{0, 0, 0}` initializer of a local array in `WarpFx_Update`; the
   C emits them in place and the build matches.
 - `.bss`: the statics of the ambient code (`sAmbientKind4Frames..84C`, `860..89C`, `8C8..8DC`) are
   interleaved with statics used by the player effects (`850`, `8A8..8C0`, `8E8/8EC`), the
-  weather (`89C`) and `func_80083B1C` (`854`) — one object's `.bss`.
+  weather (`89C`) and `MayorGlow_Create` (`854`) — one object's `.bss`.
 - Calls cross the whole range (ambient → weather `Weather_Create`, spark `HitSpark_Create`, pgen
   `ParticleGen_Create`, `CyclopsShockwave_Update`).
 
@@ -53,13 +53,13 @@ No internal TU boundary is supported:
 | function | what | callers | status | proposed name |
 |---|---|---|---|---|
 | `LightningSpell_Create(caster)` | player effect object (type 0x58, `unk_170 = LightningSpell_Update`, draw `Obj_FollowPlayerNode`, `unk_AC = &gHercWeaponMtxLocal`); gathers targets into `gSpellTargets` (`Spell_FindEnemies` range 2400, then `Spell_AddObjects` range 10000), sounds 0x65/0x19 at the caster | `tu_6BA50/Hercules_Spells` (player state handler) | matching | — |
-| `LightningSpell_Update(obj)` | its `unk_170`: state 0 waits for `unk_34`; 1 creates per target a beam (`LightningBolt_Create`), a pgen (type 2) and a `func_80081F48` burst at the target, plus a glow (`SpellGlow_Create(0x50)`) and a pgen on itself, all listed in `gSpellEffects` (at most 15 + 2); 2 lasts while the player (`gPlayer`) plays animation 0x16D and its `unk_124` < 64; 3 ends every listed effect by type (0x47 destroy, 0x50 / 0x52 `unk_44` = 2 / 1, 0x56 `unk_68` = 3), clears `unk_78` of enemy types 0xF..0x40 targets, frees alloc tag 0xD after `unk_3C` frames | (update) | matching | — |
-| `LightningBolt_Create(owner, target)` | beam object: loads model slot 0x6E (res 0x31F) and two images (`sLightningBoltImages[2]`, res 0x804/0x805) under alloc tag 0xD; type 0x50, draw `Obj_DrawModelAnimTex`; `unk_74`/`unk_78` = owner/target, `unk_7C` = aim height by target type (100/75/220/150/50) | `LightningSpell_Update`, `level/func_80038BC8`, `level/func_800397A4` | matching (all four; `RES()`) | — |
-| `LightningBolt_Update(obj)` | beam update: `func_80025C50` from owner to the target's aim point gives the angles (`unk_4`, `unk_8`) and length (`scale[2]` = dist / 750 * 256); random roll / width / frame delay every 16..35 frames; red tint pulses with `sinf(frame)`; state 2 destroys | (update) | matching | — |
+| `LightningSpell_Update(obj)` | its `unk_170`: state 0 waits for `unk_34`; 1 creates per target a beam (`LightningBolt_Create`), a pgen (type 2) and a `GlowDisc_Create` burst at the target, plus a glow (`SpellGlow_Create(0x50)`) and a pgen on itself, all listed in `gSpellEffects` (at most 15 + 2); 2 lasts while the player (`gPlayer`) plays animation 0x16D and its `unk_124` < 64; 3 ends every listed effect by type (0x47 destroy, 0x50 / 0x52 `unk_44` = 2 / 1, 0x56 `unk_68` = 3), clears `unk_78` of enemy types 0xF..0x40 targets, frees alloc tag 0xD after `unk_3C` frames | (update) | matching | — |
+| `LightningBolt_Create(owner, target)` | beam object: loads model slot 0x6E (res 0x31F) and two images (`sLightningBoltImages[2]`, res 0x804/0x805) under alloc tag 0xD; type 0x50, draw `Obj_DrawModelAnimTex`; `unk_74`/`unk_78` = owner/target, `unk_7C` = aim height by target type (100/75/220/150/50) | `LightningSpell_Update`, `level/GosPedestal_Update`, `level/OlympusKey_Update` | matching (all four; `RES()`) | — |
+| `LightningBolt_Update(obj)` | beam update: `Vec3_AimAngles` from owner to the target's aim point gives the angles (`unk_4`, `unk_8`) and length (`scale[2]` = dist / 750 * 256); random roll / width / frame delay every 16..35 frames; red tint pulses with `sinf(frame)`; state 2 destroys | (update) | matching | — |
 | `SpellGlow_Create(kind)` | glow object at `gPlayerNodePos` (type 0x52, slot 0x71, res 0x7CB; image 0x6BC for kind 0x50 else 0x885 in `gSpellGlowImage`); alpha 0x80/0x50 | `LightningSpell_Update`, `IceSpell_Update` | NON_MATCHING: constant 1 kept in `$s2` (all versions identical otherwise) | — |
 | `SpellGlow_Update(obj)` | glow update: follows `gPlayerNodePos`; kind 0x50 pulses red; state 1 destroys | (update) | matching | — |
-| `Spell_FindEnemies(self, range, angle, arg3)` | clears `gSpellTargets[5]` and fills it with live enemies (type 0xE..0x1E or 0x40, `unk_B4` > 0, `unk_4C.h[1]` < 2 unless 0x40, `unk_170` not `func_8004F9DC`) with `Obj_Distance` < range and `Obj_InView(self, obj, angle, arg3)`; returns the count | `LightningSpell_Create`, `IceSpell_Create` | matching (the limit 2 is a variable: `slti` on an `lhu`) | — |
-| `Spell_AddObjects(self, range, angle, arg3, count)` | appends type 3 / 0x48 objects to `gSpellTargets` after `count` | `LightningSpell_Create`, `level/func_80038BC8`, `level/func_800397A4` | matching | — |
+| `Spell_FindEnemies(self, range, angle, arg3)` | clears `gSpellTargets[5]` and fills it with live enemies (type 0xE..0x1E or 0x40, `unk_B4` > 0, `unk_4C.h[1]` < 2 unless 0x40, `unk_170` not `Warrior_WaitDialog`) with `Obj_Distance` < range and `Obj_InView(self, obj, angle, arg3)`; returns the count | `LightningSpell_Create`, `IceSpell_Create` | matching (the limit 2 is a variable: `slti` on an `lhu`) | — |
+| `Spell_AddObjects(self, range, angle, arg3, count)` | appends type 3 / 0x48 objects to `gSpellTargets` after `count` | `LightningSpell_Create`, `level/GosPedestal_Update`, `level/OlympusKey_Update` | matching | — |
 | `FireSpellRing_Create(tint)` | spinning ring on the player (type 0x51, slot 0x6F, image `sFireSpellRingImage`), `unk_7C` = object whose alpha it copies | `FireSpell_Create` | matching | — |
 | `FireSpellRing_Update(obj)` | ring update: follows the player, `unk_8 -= 0x600`, copies the tint object's alpha to alpha and RGB; after 100 frames destroys itself and drops `gSpellEffectCount` (frees tag 0xD at 0) | (update) | matching | — |
 | `IceSpell_Create(caster)` | second player effect object (type 0x58, `unk_170 = IceSpell_Update`), sound 0x8E, targets from `Spell_FindEnemies` (2400) | `tu_6BA50/Hercules_Spells` | matching | — |
@@ -68,7 +68,7 @@ No internal TU boundary is supported:
 | `IceBlock_Update(obj)` | state 1 follows the target and raises alpha (max 254), setting the target's `unk_28` to min(alpha, 170); state 2 counts `unk_54` down, then (sound 0x8D, owner `unk_DC` = 9 if set) decrements the owner's `unk_44`, clears the target's `unk_78`, destroys itself; sets the player's `unk_20` = 15 every frame | (update) | matching | — |
 | `IceBeam_Create(owner, target)` | beam like `LightningBolt_Create` (type 0x4F, slot 0x6D, res 0x4EF, image `sIceBeamImage[1]` res 0x4ED) | `IceSpell_Update` | matching (`RES()`; `sIceBeamImage` is an array: its address stays in `$s1`) | — |
 | `IceBeam_Update(obj)` | its update, like `LightningBolt_Update` without the random roll | (update) | matching | — |
-| `Shockwave_Create(caster)` | shock wave (type 0x4E, slot 0x6B, res 0x31C, image `sShockwaveImage` res 0x31D) 50 above the caster with a sound emitter (fx 0x15) in `unk_190`; counted in `gSpellEffectCount` | `tu_6BA50/func_8007059C` | matching (`RES()`) | — |
+| `Shockwave_Create(caster)` | shock wave (type 0x4E, slot 0x6B, res 0x31C, image `sShockwaveImage` res 0x31D) 50 above the caster with a sound emitter (fx 0x15) in `unk_190`; counted in `gSpellEffectCount` | `tu_6BA50/EarthSpell_Create` | matching (`RES()`) | — |
 | `Shockwave_Update(obj)` | shock-wave update: grows x by 5.2, y by 2, `ScreenShake(10)`, alpha falls with size; at size `unk_3C` destroys itself and its emitter | (update) | matching | — |
 | `CyclopsShockwave_Update(obj)` | the same without the screen shake and `gSpellEffectCount` | `CyclopsShockwave_Create` | matching | — |
 | `FireSpell_Create(caster)` | column (type 0x4D, slot 0x6A, res 0x3A2, five images `sFireSpellImages[5]` 0x406..0x40A) at the caster, plus the ring (`FireSpellRing_Create`, slot 0x6F res 0x5DA, image `sFireSpellRingImage` res 0x3A3), sound 0x18 | `tu_6BA50/Hercules_Spells` | matching (`RES()`) | — |
@@ -77,10 +77,10 @@ No internal TU boundary is supported:
 | `Weather_SetState(state, vel)` | sets the weather state `gWeatherState` and drift `gWeatherDrift` | `Weather_Update` | matching | — |
 | `Weather_Update(obj)` | weather update: rotating wind in areas 8/9, intensity fades toward the sector's `gSectorWeather` | (update) | matching | — |
 | `Weather_Draw(obj)` | weather draw: one textured quad per visible cell, cells wrap around the camera; returns 1 | (draw) | NON_MATCHING: register allocation | — |
-| `func_8007CE1C(pos, slot)` | creates one model layer object (slots 0x73..0x76) at pos | `func_8007CFC8`, `level` | matching (`RES()`) | — |
-| `func_8007CFC8(pos)` | creates the four layers | `mojo` | matching | — |
-| `func_8007D018(obj)` | layer update: faces the camera, pulses alpha, rotates the model's texture coordinates | (update) | matching | — |
-| `func_8007D258(obj)` | draw: sprite plus orange glow (`Draw3DSpriteTex32x32x32Max`, `DrawGourBall`) | (draw) | matching | — |
+| `WarpFx_CreateLayer(pos, slot)` | creates one model layer object (slots 0x73..0x76) at pos | `WarpFx_Create`, `level` | matching (`RES()`) | — |
+| `WarpFx_Create(pos)` | creates the four layers | `mojo` | matching | — |
+| `WarpFx_Update(obj)` | layer update: faces the camera, pulses alpha, rotates the model's texture coordinates | (update) | matching | — |
+| `Sprite_DrawGlow(obj)` | draw: sprite plus orange glow (`Draw3DSpriteTex32x32x32Max`, `DrawGourBall`) | (draw) | matching | — |
 | `Fire_Create(x, y, z, w, h, arg5, arg6, big)` | flame sprite object (type 0x3E) | `mojo` | NON_MATCHING: int→float scheduling (creator issue) | — |
 | `Spark_Update(obj)` | animates (`Sprite_Animate`) and grows a sprite | (update) | matching | — |
 | `Spark_Draw(obj)` | draw: sprite plus pale glow | (draw) | matching | — |
@@ -106,8 +106,8 @@ No internal TU boundary is supported:
 | `ParticleGen_UpdateBurst(obj)` | types 5/6/11: burst at the generator, fades over `unk_38` frames; returns 2 when none is alive | `ParticleGen_Update` | matching | — |
 | `ParticleGen_Draw(obj)` | pgen draw: per live particle a view-space cull, RGBA16/32 texture load, 4 Vtx rolled by `Mtx3_RotateZ`, `gSP1Quadrangle(0, 3, 2, 1)` | (draw) | NON_MATCHING: register allocation | `ParticleGen_Draw` (tentative) |
 | `HitEffect_Create(obj, target)` | melee hit effect: rumble, hit sound by target type, then a spark burst (`HitSpark_Create`) or pgen type 0xB, kept in `gHitEffect` (one at a time) | tu_304C0, tu_66C50, tu_6BA50 | matching | — |
-| `func_80081F10(obj)` | destroy of the `func_80081F48` object: frees `unk_78`, `Obj_Free` | (destroy) | matching | — |
-| `func_80081F48(pos, color, count, scale)` | type 0x47 object drawn by `Obj_DrawDisc`: colour (default white), scale, zeroed buffer of (count + 1) × 32 bytes | `LightningSpell_Update`, braxis, level, npc, tu_46700 | matching | — |
+| `GlowDisc_Destroy(obj)` | destroy of the `GlowDisc_Create` object: frees `unk_78`, `Obj_Free` | (destroy) | matching | — |
+| `GlowDisc_Create(pos, color, count, scale)` | type 0x47 object drawn by `Obj_DrawDisc`: colour (default white), scale, zeroed buffer of (count + 1) × 32 bytes | `LightningSpell_Update`, braxis, level, npc, tu_46700 | matching | — |
 | `Ambient_Create(mode, kinds, grid)` | ambient particle field (type 0x5C): grid × grid 0x44-byte particles (`AmbientParticle`) in a 0x860 × 800 box; kinds 1/2/4/8/0x10 drawn from `sAmbientKinds` under the `kinds` mask, each with its texture frames in `.bss` and a random mover; waits on `osPiGetStatus` first; unknown kind → "Invalid amb type" | `Ambient_InitArea` | matching (`RES()`, PAL only) | `Ambient_Create` (tentative) |
 | `Ambient_SetMode(mode, vel)` | sets the ambient fade mode `gAmbientMode` (4 = keep) and drift `gAmbientDrift` | `Ambient_Update` | matching | — |
 | `Ambient_Update(obj)` | ambient pre-update: area 9 wind (`sAmbientWindAngle`), fade by mode, each particle's update, switches `update` between `Obj_NoOp` and the draw | (pre-update) | matching | `Ambient_Update` (tentative) |
@@ -115,7 +115,7 @@ No internal TU boundary is supported:
 | `AmbientParticle_Circle(p)` | mover: sinusoidal circling | `Ambient_Update` | matching | — |
 | `AmbientParticle_Fall(p)` | mover: falling and swaying (leaves); adds both the sin and cos terms to `pos[0]` (pos[2] probably meant) | `Ambient_Update` | NON_MATCHING: float register allocation | — |
 | `Ambient_Draw(obj)` | ambient draw: `G_RM_XLU_SURF`, textures cached by (frame, kind), camera-space quads wrapping around the camera; returns 1 | (draw) | NON_MATCHING: register allocation and scheduling | `Ambient_Draw` (tentative) |
-| `func_80083B1C(slot)` | model object type 0x51 (model 0x5DA, image 0x3A3 in `D_8017A854`) | npc | matching (`RES()`) | — |
+| `MayorGlow_Create(slot)` | model object type 0x51 (model 0x5DA, image 0x3A3 in `D_8017A854`) | npc | matching (`RES()`) | — |
 | `CyclopsShockwave_Create(slot)` | model object type 0x4E, pre-update `CyclopsShockwave_Update`, sound emitter 0x15, image `gCyclopsShockwaveImage` (loaded by `Mojo_LoadLevel`) | tu_4A0E0 | matching | — |
 | `Ambient_InitArea(area)` | per-area ambient start: areas 8/9 weather (`Weather_Create`), others `Ambient_Create(1, kinds, grid)` | `tu_0A450/Area_Enter` | matching | `Ambient_InitArea` (tentative) |
 
@@ -123,14 +123,14 @@ No internal TU boundary is supported:
 
 - PAL loads different resource IDs (its archive is numbered differently, mostly 0x1E..0x20 lower)
   in `LightningBolt_Create`, `SpellGlow_Create`, `IceBlock_Create`, `IceBeam_Create`, `Shockwave_Create`,
-  `FireSpell_Create`, `Weather_Create`, `func_8007CE1C`, `Fire_Create`, `Spark_Create`,
+  `FireSpell_Create`, `Weather_Create`, `WarpFx_CreateLayer`, `Fire_Create`, `Spark_Create`,
   `HitSpark_Create`, `Ripple_Create`, `WadeRipple_Show`, `Splash_Create`, `ParticleGen_Create`,
-  `Ambient_Create`, `func_80083B1C` (`RES(us, pal)`); p1999/p2000 lower IDs ≥ 2006 by 2
-  (`LightningBolt_Create`, `SpellGlow_Create`, `func_8007CE1C`, `Ripple_Create`, `WadeRipple_Show`, as listed).
+  `Ambient_Create`, `MayorGlow_Create` (`RES(us, pal)`); p1999/p2000 lower IDs ≥ 2006 by 2
+  (`LightningBolt_Create`, `SpellGlow_Create`, `WarpFx_CreateLayer`, `Ripple_Create`, `WadeRipple_Show`, as listed).
 - PAL: the `gIconTable` slots used by `Fire_Create`, `Spark_Create`, `HitSpark_Create`,
   `Ripple_Create`, `WadeRipple_Show`, `Splash_Create` are 2 higher (`ICON(us)`).
 - `docs/version_diffs.md`'s summary list for p1999/p2000 is complete for this TU; the PAL-only
-  immediates of `Ambient_Create` and `func_80083B1C` are not mentioned there yet.
+  immediates of `Ambient_Create` and `MayorGlow_Create` are not mentioned there yet.
 
 ## Types
 
@@ -204,7 +204,7 @@ Potion" → 60, `0x5B` "Lightning Potion" → 61, `0x5C` "Ice Potion" → 62). S
   `IceBlock_Create`/`IceBlock_Update` on each target (model 0x4EE, texture `ice2`: an ice block).
 - Fire (60): `FireSpell_Create`/`FireSpell_Update` (model 0x3A2, texture `fyring1bit`) plus the ring
   `FireSpellRing_Create`/`FireSpellRing_Update`.
-- Earth (59): `hercules/func_8007059C` (falling rocks) creates the shock wave `Shockwave_Create`.
+- Earth (59): `hercules/EarthSpell_Create` (falling rocks) creates the shock wave `Shockwave_Create`.
 - `CyclopsShockwave_Create` + `CyclopsShockwave_Update`: the Cyclops's shock wave when it gets up (slot 0x6C = 0x31C
   and `gCyclopsShockwaveImage` = 0x31D are loaded by the Cyclops actor type).
 
@@ -231,12 +231,41 @@ of the header and in the phase-1 tables (creators, updates and draw callbacks of
 |---|---|
 | `sprite` | sprites of `Draw3DSpriteTex32x32x32Max` / `Sprite_Animate`: `Spark_Create`, `HitSpark_Create`, `Ripple_Create`, `WadeRipple_Show`, `Splash_Create` (`hitAnim` 0x90 is the same word as in `pgen`: `gHitEffect` is either) |
 | `fire` | `Fire_Create` (sprite words plus the `Fire_Contact` damage zone) |
-| `animTex` | models of `Obj_DrawModelAnimTex` (`func_80083B1C`); its per-type views repeat its names: `beam` (`LightningBolt_Create`, `IceBeam_Create`), `spellGlow`, `fireSpellRing`, `shockwave` (`Shockwave_Create`, `CyclopsShockwave_Create`), `fireSpell` |
+| `animTex` | models of `Obj_DrawModelAnimTex` (`MayorGlow_Create`); its per-type views repeat its names: `beam` (`LightningBolt_Create`, `IceBeam_Create`), `spellGlow`, `fireSpellRing`, `shockwave` (`Shockwave_Create`, `CyclopsShockwave_Create`), `fireSpell` |
 | `spell` | `LightningSpell_Create`, `IceSpell_Create` (`ready` set by `Obj_FollowPlayerNode`) |
 | `iceBlock`, `weather`, `ambient` | `IceBlock_Create`, `Weather_Create`, `Ambient_Create` |
-| `texTurn` | `func_8007CE1C` layers |
-| `disc` | `func_80081F48` (drawn by `Obj_DrawDisc`) |
+| `texTurn` | `WarpFx_CreateLayer` layers |
+| `disc` | `GlowDisc_Create` (drawn by `Obj_DrawDisc`) |
 | `pgen` | `ParticleGen_Create`: words 0x38..0x50 are the union `cfg` with one member per updater (`rise`, `bounce`, `ring`, `smoke`, `dust`, `sparks`, `ownerBurst`, `shots`, `burst`) and `args` for the create call; 0x34 is `spawn.interval`, or `spawn.dustCount` for type 3 |
 
 Enemies hit by a spell use the shared `actor` view (`spellStun`, `hold`). `HitEffect_Create`
 reads a type 0x20 object's 0x30 as `vars.throwable.kind`.
+
+## Naming pass (remaining placeholders)
+
+- `WarpFx_CreateLayer`: loads model slot `slot` (0x73..0x76, resources
+  0x870..0x873 us) and creates a type-0x54 model object 200 above `pos` with update
+  `WarpFx_Update` and a per-layer alpha pulse (8, 0, 11, -6). Callers: `WarpFx_Create` and five
+  places in `level` (`GosWarp_Update` and the other script warps), which store the four layers in
+  `vars.warp.effects[0..3]` of a warp object before running `Warp_Update`.
+- `WarpFx_Create`: the four layers at `pos`. Caller: `Mojo_LoadLevel`, for a
+  WARP object (template type 0x4C) that is none of the named Olympus/GoS warps and has `p[2] != 0`.
+- `WarpFx_Update`: update of the layers (`TexTurnVars`): faces the camera, pulses
+  alpha, turns the model's texture coordinates by `texTurn` once per frame. Set only by
+  `WarpFx_CreateLayer`.
+- `Sprite_DrawGlow`: `Draw3DSpriteTex32x32x32Max` plus an orange (0xFF, 0x10, 0)
+  `DrawGourBall` of 6 segments. Unreferenced in all four versions (no `jal`, no `%hi/%lo`, no
+  pointer word in the ROM). Same shape as `Spark_Draw` (blue glow), and like `Spark_Draw` it sits
+  just before its object's creator, here `Fire_Create`, whose objects draw with plain
+  `Draw3DSpriteTex32x32x32Max`: possibly a flame draw that was replaced, but nothing ties it to
+  fire, so the name says only what it draws.
+- `GlowDisc_Destroy`: `destroy` of the `GlowDisc_Create` object: frees
+  `vars.disc.vtxBuf`, `Obj_Free`.
+- `GlowDisc_Create`: type-0x47 object drawn by `Obj_DrawDisc` (`DiscVars`, a fan
+  fading from the centre colour to black), colour (default white), scale, `count` segments, vertex
+  buffer `(count + 1) * 32` bytes. Callers: `LightningSpell_Update` (bursts at targets), `level`
+  (glows on models, `glow` locals), `Mayor_Create` (`vars.npc.light`), `braxis`, `mnem`.
+- `MayorGlow_Create`: loads model 0x5DA (the fire-spell ring model) in `slot` and
+  image 0x3A3 into `D_8017A854`, creates a type-0x51 `Obj_DrawModelAnimTex` object tinted
+  (0x39, 0x7B, 0xC6), scrolling texture, scale 20, no update. Only caller: `Mayor_Create` (slot
+  0x70), stored as `vars.npc.glow` while `gDialogVars.mayorGem == 0`; `Npc_Update` fades it out.

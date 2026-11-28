@@ -71,12 +71,12 @@ extern s32 sAmbientKind8Frames[4];     /* kind 8 animation frames */
 extern s32 sAmbientKind10Frames[4];     /* kind 0x10 animation frames */
 extern s32 sAmbientKind1Frames[5];     /* kind 1 animation frames */
 extern s32 sAmbientKind2Frames[6];     /* kind 2 animation frames */
-extern s32 D_8017A854[1];    /* texture list of the func_80083B1C object */
+extern s32 D_8017A854[1];    /* texture list of the MayorGlow_Create object */
 
 /* Player effect (type 0x58, update LightningSpell_Update): collects up to five targets, enemies within
  * 2400 of the player, then objects of type 3/0x48 within 10000, and plays two sounds. */
 Object *LightningSpell_Create(Object *caster) {
-    Object *obj = func_800267EC();
+    Object *obj = Obj_CreateGeneric();
     s32 count;
 
     obj->priority = 3;
@@ -101,7 +101,7 @@ Object *LightningSpell_Create(Object *caster) {
 }
 
 /* State machine of LightningSpell_Create: 0 waits for ready, 1 links a beam (LightningBolt_Create), a pgen and
- * a func_80081F48 burst to every target, 2 runs while the player plays animation 0x16D (until
+ * a GlowDisc_Create burst to every target, 2 runs while the player plays animation 0x16D (until
  * animTime reaches 64), 3 ends all effects (gSpellEffects) and frees alloc tag 0xD. */
 void LightningSpell_Update(Object *obj) {
     s32 state = obj->vars.spell.state;
@@ -129,7 +129,7 @@ void LightningSpell_Update(Object *obj) {
                         pos[0] = gSpellTargets[i]->worldPos[0];
                         pos[1] = gSpellTargets[i]->worldPos[1] + effect->vars.beam.aimHeight;
                         pos[2] = gSpellTargets[i]->worldPos[2];
-                        gSpellEffects[count++] = func_80081F48(pos, NULL, 12, 3.0f);
+                        gSpellEffects[count++] = GlowDisc_Create(pos, NULL, 12, 3.0f);
                     }
                 }
                 gSpellEffects[count++] = SpellGlow_Create(0x50);
@@ -196,7 +196,7 @@ Object *LightningBolt_Create(Object *owner, Object *target) {
     Object *obj;
 
     SetAllocTag(0xD);
-    func_8001B018(0x6E, RES(0x31F, 0x301), 0, 0);
+    Resource_LoadModelMode0(0x6E, RES(0x31F, 0x301), 0, 0);
     sLightningBoltImages[0] = Resource_Load(RES(0x804, 0x7E4));
     sLightningBoltImages[1] = Resource_Load(RES(0x805, 0x7E5));
     SetAllocTag(tag);
@@ -270,7 +270,7 @@ void LightningBolt_Update(Object *obj) {
             pos[0] = target->worldPos[0];
             pos[1] = target->worldPos[1] + obj->vars.beam.aimHeight;
             pos[2] = target->worldPos[2];
-            dist = func_80025C50(owner->worldPos, pos, delta, angles);
+            dist = Vec3_AimAngles(owner->worldPos, pos, delta, angles);
             obj->worldPos[0] = owner->worldPos[0];
             obj->worldPos[1] = owner->worldPos[1];
             obj->worldPos[2] = owner->worldPos[2];
@@ -303,7 +303,7 @@ Object *SpellGlow_Create(s32 kind) {
     s32 alpha;
 
     SetAllocTag(0xD);
-    func_8001B018(0x71, RES(0x7CB, 0x7AB), 0, 0);
+    Resource_LoadModelMode0(0x71, RES(0x7CB, 0x7AB), 0, 0);
     id = RES(0x885, 0x865);
     if (kind == 0x50) {
         id = RES(0x6BC, 0x69D);
@@ -377,7 +377,7 @@ s32 Spell_FindEnemies(Object *self, s32 range, s32 angle, s32 arg3) {
     count = 0;
     for (obj = gObjPoolStart; obj < gObjPoolEnd; obj++) {
         if ((IN_RANGE(obj->type, 0xE, 0x1F) || obj->type == 0x40) && obj->health > 0 &&
-            (obj->type == 0x40 || obj->vars.actor.hold.h[1] < maxRank) && obj->update != func_8004F9DC &&
+            (obj->type == 0x40 || obj->vars.actor.hold.h[1] < maxRank) && obj->update != Warrior_WaitDialog &&
             Obj_Distance(obj, self, 1, 0) < range && Obj_InView(self, obj, angle, arg3)) {
             if (count >= 5) {
                 return count;
@@ -473,7 +473,7 @@ Object *IceSpell_Create(Object *caster) {
     Object *obj;
 
     Audio_PlaySfxAt(0x8E, 1, 6000.0f, caster->worldPos, 0);
-    obj = func_800267EC();
+    obj = Obj_CreateGeneric();
     obj->priority = 3;
     obj->update = IceSpell_Update;
     obj->draw = Obj_FollowPlayerNode;
@@ -578,7 +578,7 @@ Object *IceBlock_Create(Object *target, Object *owner) {
     Object *obj;
 
     SetAllocTag(0xD);
-    func_8001B018(0x72, RES(0x4EE, 0x4D0), 0, 0);
+    Resource_LoadModelMode0(0x72, RES(0x4EE, 0x4D0), 0, 0);
     SetAllocTag(tag);
     obj = Obj_CreateModel(0x72);
     obj->update = IceBlock_Update;
@@ -643,7 +643,7 @@ Object *IceBeam_Create(Object *owner, Object *target) {
     Object *obj;
 
     SetAllocTag(0xD);
-    func_8001B018(0x6D, RES(0x4EF, 0x4D1), 0, 0);
+    Resource_LoadModelMode0(0x6D, RES(0x4EF, 0x4D1), 0, 0);
     sIceBeamImage[0] = Resource_Load(RES(0x4ED, 0x4CF));
     SetAllocTag(tag);
     obj = Obj_CreateModel(0x6D);
@@ -713,7 +713,7 @@ void IceBeam_Update(Object *obj) {
             pos[0] = target->worldPos[0];
             pos[1] = target->worldPos[1] + obj->vars.beam.aimHeight;
             pos[2] = target->worldPos[2];
-            dist = func_80025C50(owner->worldPos, pos, delta, angles) / 750.0f;
+            dist = Vec3_AimAngles(owner->worldPos, pos, delta, angles) / 750.0f;
             obj->worldPos[0] = owner->worldPos[0];
             obj->worldPos[1] = owner->worldPos[1];
             obj->worldPos[2] = owner->worldPos[2];
@@ -745,7 +745,7 @@ Object *Shockwave_Create(Object *caster) {
     for (i = 0; i < 1; i++) {
         tag = GetAllocTag();
         SetAllocTag(0xD);
-        func_8001B018(0x6B, RES(0x31C, 0x2FE), 0, 0);
+        Resource_LoadModelMode0(0x6B, RES(0x31C, 0x2FE), 0, 0);
         sShockwaveImage[0] = Resource_Load(RES(0x31D, 0x2FF));
         SetAllocTag(tag);
         obj = Obj_CreateModel(0x6B);
@@ -834,13 +834,13 @@ Object *FireSpell_Create(Object *caster) {
     for (i = 0; i < 1; i++) {
         tag = GetAllocTag();
         SetAllocTag(0xD);
-        func_8001B018(0x6A, RES(0x3A2, 0x384), 0, 0);
+        Resource_LoadModelMode0(0x6A, RES(0x3A2, 0x384), 0, 0);
         sFireSpellImages[0] = Resource_Load(RES(0x406, 0x3E8));
         sFireSpellImages[1] = Resource_Load(RES(0x407, 0x3E9));
         sFireSpellImages[2] = Resource_Load(RES(0x408, 0x3EA));
         sFireSpellImages[3] = Resource_Load(RES(0x409, 0x3EB));
         sFireSpellImages[4] = Resource_Load(RES(0x40A, 0x3EC));
-        func_8001B018(0x6F, RES(0x5DA, 0x5BB), 0, 0);
+        Resource_LoadModelMode0(0x6F, RES(0x5DA, 0x5BB), 0, 0);
         sFireSpellRingImage = Resource_Load(RES(0x3A3, 0x385));
         SetAllocTag(tag);
         obj = Obj_CreateModel(0x6A);
@@ -953,7 +953,7 @@ void Weather_Create(s32 state, f32 *vel, s32 kind, s32 intensity) {
     gWeatherDrift[2] = vel[2];
 
     opaque = 0xFF;
-    obj = func_800267EC();
+    obj = Obj_CreateGeneric();
     obj->priority = 8;
     obj->update = Weather_Update;
     obj->renderState = RenderState_Pack(0, 1, 1, 3, 0, 0, 1, 0);
@@ -1319,30 +1319,30 @@ INCLUDE_ASM("src/game/gfx/effects", Weather_Draw);
 #endif
 
 /* Creates model layer slot (0x73..0x76) 200 above pos; its alpha pulses at its own rate. */
-Object *func_8007CE1C(f32 *pos, s32 slot) {
+Object *WarpFx_CreateLayer(f32 *pos, s32 slot) {
     Object *obj;
     s32 spin;
 
     switch (slot) {
         case 0x73:
-            func_8001B018(0x73, RES(0x870, 0x850), 0, 0);
+            Resource_LoadModelMode0(0x73, RES(0x870, 0x850), 0, 0);
             spin = 8;
             break;
         case 0x74:
-            func_8001B018(0x74, RES(0x871, 0x851), 0, 0);
+            Resource_LoadModelMode0(0x74, RES(0x871, 0x851), 0, 0);
             spin = 0;
             break;
         case 0x75:
-            func_8001B018(0x75, RES(0x872, 0x852), 0, 0);
+            Resource_LoadModelMode0(0x75, RES(0x872, 0x852), 0, 0);
             spin = 11;
             break;
         case 0x76:
-            func_8001B018(0x76, RES(0x873, 0x853), 0, 0);
+            Resource_LoadModelMode0(0x76, RES(0x873, 0x853), 0, 0);
             spin = -6;
             break;
     }
     obj = Obj_CreateModel(slot);
-    obj->update = func_8007D018;
+    obj->update = WarpFx_Update;
     obj->renderState = RenderState_Pack(0, 1, 1, 3, 0, 0, 1, 0);
     obj->type = 0x54;
     obj->draw = (void (*)(Object *))Obj_DrawModel;
@@ -1369,17 +1369,17 @@ Object *func_8007CE1C(f32 *pos, s32 slot) {
 }
 
 /* Creates the four layers 0x73..0x76 at pos. */
-void func_8007CFC8(f32 *pos) {
-    func_8007CE1C(pos, 0x73);
-    func_8007CE1C(pos, 0x74);
-    func_8007CE1C(pos, 0x75);
-    func_8007CE1C(pos, 0x76);
+void WarpFx_Create(f32 *pos) {
+    WarpFx_CreateLayer(pos, 0x73);
+    WarpFx_CreateLayer(pos, 0x74);
+    WarpFx_CreateLayer(pos, 0x75);
+    WarpFx_CreateLayer(pos, 0x76);
 }
 
 
 /* Faces the camera, pulses its alpha by pulseShift, and turns the texture coordinates of its
  * model by angle texTurn around the texture centre, once per frame whenever its timer fires. */
-void func_8007D018(Object *obj) {
+void WarpFx_Update(Object *obj) {
     f32 m[4][4];
     f32 in[3] = { 0.0f, 0.0f, 0.0f };
     f32 out[3];
@@ -1431,7 +1431,7 @@ void func_8007D018(Object *obj) {
 }
 
 /* Draws the sprite with a small orange glow. */
-void func_8007D258(Object *obj) {
+void Sprite_DrawGlow(Object *obj) {
     u8 color[4];
 
     Draw3DSpriteTex32x32x32Max(obj);
@@ -1480,7 +1480,7 @@ Object *Fire_Create(f32 x, f32 y, f32 z, s32 w, s32 h, s32 arg5, s32 arg6, s32 b
         gIconTable[ICON(0x103)] = Resource_Load(RES(0x39A, 0x37C));
         gIconTable[ICON(0x104)] = Resource_Load(RES(0x39B, 0x37D));
     }
-    obj = func_800267EC();
+    obj = Obj_CreateGeneric();
     obj->type = 0x3E;
     obj->renderState = RenderState_Pack(0, 1, 1, 3, 0, 0, 2, 0);
     obj->update = Sprite_Animate;
@@ -1573,7 +1573,7 @@ Object *Spark_Create(f32 x, f32 y, f32 z) {
         gIconTable[ICON(0xEF)] = Resource_Load(RES(0x50F, 0x4F1));
         gIconTable[ICON(0xF0)] = Resource_Load(RES(0x510, 0x4F2));
     }
-    obj = func_800267EC();
+    obj = Obj_CreateGeneric();
     obj->renderState = RenderState_Pack(0, 1, 1, 3, 0, 0, 2, 0);
     obj->priority = 15;
     obj->update = Spark_Update;
@@ -1613,7 +1613,7 @@ Object *HitSpark_Create(f32 x, f32 y, f32 z) {
         gIconTable[ICON(0xF3)] = Resource_Load(RES(0x4BB, 0x49D));
         gIconTable[ICON(0xF4)] = Resource_Load(RES(0x4BC, 0x49E));
     }
-    obj = func_800267EC();
+    obj = Obj_CreateGeneric();
     obj->renderState = RenderState_Pack(0, 1, 1, 3, 0, 0, 2, 0);
     obj->priority = 15;
     obj->update = Spark_Update;
@@ -1651,7 +1651,7 @@ void Ripple_Create(Object *obj, u8 *color) {
     if (gIconTable[ICON(0x10D)] == 0) {
         gIconTable[ICON(0x10D)] = Resource_Load(RES(0x87E, 0x85E));
     }
-    ring = func_800267EC();
+    ring = Obj_CreateGeneric();
     ring->renderState = RenderState_Pack(0, 1, 1, 3, 0, 0, 2, 0);
     ring->priority = 7;
     ring->update = Ripple_Update;
@@ -1701,7 +1701,7 @@ void WadeRipple_Show(Object *obj, u8 *color) {
         gIconTable[ICON(0x10C)] = Resource_Load(RES(0x87D, 0x85D));
     }
     if (gWadeRipple == NULL) {
-        gWadeRipple = func_800267EC();
+        gWadeRipple = Obj_CreateGeneric();
         gWadeRipple->renderState = RenderState_Pack(0, 1, 1, 3, 0, 0, 2, 0);
         gWadeRipple->priority = 7;
         gWadeRipple->update = Sprite_Animate;
@@ -1773,7 +1773,7 @@ void Splash_Create(Object *obj, u8 *color, s32 high) {
         gIconTable[ICON(0x110)] = Resource_Load(RES(0x7CE, 0x7AE));
         gIconTable[ICON(0x111)] = Resource_Load(RES(0x7CF, 0x7AF));
     }
-    splash = func_800267EC();
+    splash = Obj_CreateGeneric();
     splash->renderState = RenderState_Pack(0, 1, 1, 3, 0, 0, 2, 0);
     splash->priority = 8;
     splash->update = Splash_Update;
@@ -1849,7 +1849,7 @@ void Sprite_Animate(Object *obj) {
  * in textures. */
 Object *ParticleGen_Create(s32 type, f32 *pos, s32 *rot, s32 count, s32 arg4, s32 arg5, Object *owner,
                            Object *target, s32 arg8, s32 arg9, s32 arg10, void *arg11, s32 arg12) {
-    Object *obj = func_800267EC();
+    Object *obj = Obj_CreateGeneric();
     f32 scale;
 
     obj->renderState = RenderState_Pack(0, 1, 1, 3, 0, 0, 2, 0);
@@ -3223,21 +3223,21 @@ void HitEffect_Create(Object *obj, Object *target) {
     }
 }
 
-/* Destroys a func_80081F48 object: frees its buffer. */
-void func_80081F10(Object *obj) {
+/* Destroys a GlowDisc_Create object: frees its buffer. */
+void GlowDisc_Destroy(Object *obj) {
     free(obj->vars.disc.vtxBuf);
     Obj_Free(obj);
 }
 
 /* Creates a type-0x47 object drawn by Obj_DrawDisc at pos, with colour rgba (default white),
  * scale and a zeroed buffer of (count + 1) * 32 bytes in vtxBuf. */
-Object *func_80081F48(f32 *pos, u8 *color, s32 count, f32 scale) {
+Object *GlowDisc_Create(f32 *pos, u8 *color, s32 count, f32 scale) {
     Object *obj;
     s32 size;
     void *buf;
 
-    obj = func_800267EC();
-    obj->destroy = func_80081F10;
+    obj = Obj_CreateGeneric();
+    obj->destroy = GlowDisc_Destroy;
     obj->type = 0x47;
     obj->priority = 7;
     obj->renderState = RenderState_Pack(0, 1, 1, 1, 0, 0, 2, 0);
@@ -3290,7 +3290,7 @@ void Ambient_Create(s32 mode, s32 kinds, s32 grid) {
     gAmbientDrift[0] = 0.0f;
     gAmbientDrift[1] = 0.0f;
     gAmbientDrift[2] = 0.0f;
-    obj = func_800267EC();
+    obj = Obj_CreateGeneric();
     obj->priority = 10;
     obj->update = Ambient_Update;
     obj->renderState = RenderState_Pack(0, 1, 1, 3, 0, 0, 1, 0);
@@ -3880,10 +3880,10 @@ INCLUDE_ASM("src/game/gfx/effects", Ambient_Draw);
 
 /* Creates the slot's model object (resource 0x5DA) drawn by Obj_DrawModelAnimTex, with texture
  * resource 0x3A3; type 0x51. */
-Object *func_80083B1C(s32 slot) {
+Object *MayorGlow_Create(s32 slot) {
     Object *obj;
 
-    func_8001B018(slot, RES(0x5DA, 0x5BB), 0, 0);
+    Resource_LoadModelMode0(slot, RES(0x5DA, 0x5BB), 0, 0);
     D_8017A854[0] = Resource_Load(RES(0x3A3, 0x385));
     obj = Obj_CreateModel(slot);
     obj->renderState = RenderState_Pack(0, 1, 1, 3, 0, 0, 1, 0);

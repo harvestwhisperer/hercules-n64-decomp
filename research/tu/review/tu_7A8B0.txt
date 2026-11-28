@@ -1,7 +1,7 @@
 # src/game/gfx/effects  us 7A8B0-84A90  66 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | LightningSpell_Create | 80079CB0 | 0x118 | - | - | tu_6BA50:1 | LightningSpell_Update Spell_FindEnemies Spell_AddObjects | audio tu_13540 tu_272F0 | 0 | -
-no | LightningSpell_Update | 80079DC8 | 0x3D4 | - | LightningSpell_Create | - | LightningBolt_Create SpellGlow_Create ParticleGen_Create func_80081F48 | resource | 2 | -
+no | LightningSpell_Update | 80079DC8 | 0x3D4 | - | LightningSpell_Create | - | LightningBolt_Create SpellGlow_Create ParticleGen_Create GlowDisc_Create | resource | 2 | -
 no | LightningBolt_Create | 8007A19C | 0x1D0 | - | LightningSpell_Update | level:2 | LightningBolt_Update | resource tu_13540 tu_17620 tu_1C7E0 tu_272F0 | 2 | -
 no | LightningBolt_Update | 8007A36C | 0x1A4 | - | LightningBolt_Create | - | - | sinf tu_1C7E0 tu_26510 | 5 | -
 open ro ALIGN us | SpellGlow_Create | 8007A510 | 0x158 | - | LightningSpell_Update IceSpell_Update | - | SpellGlow_Update | resource tu_13540 tu_17620 tu_272F0 | 1 | -
@@ -25,10 +25,10 @@ no | Weather_Create | 8007BC94 | 0x2D0 | - | Ambient_InitArea | - | Weather_Upda
 no | Weather_SetState | 8007BF64 | 0x48 | - | Weather_Update | - | - | - | 0 | -
 no | Weather_Update | 8007BFAC | 0x398 | - | Weather_Create | - | Weather_SetState Weather_Draw | cosf sinf tu_0A450 tu_18AA0 tu_26510 | 13 | -
 no | Weather_Draw | 8007C344 | 0xAD8 | - | Weather_Update | - | - | cosf matrix resource sinf tu_13540 tu_1C7E0 tu_23C40 tu_26510 vecmath | 10 | -
-no | func_8007CE1C | 8007CE1C | 0x1AC | - | func_8007CFC8 | level:5 | func_8007D018 | resource tu_13540 tu_17620 tu_272F0 | 2 | -
-no | func_8007CFC8 | 8007CFC8 | 0x50 | - | - | mojo:1 | func_8007CE1C | - | 0 | -
-no | func_8007D018 | 8007D018 | 0x240 | - | func_8007CE1C | - | - | resource tu_1C7E0 tu_26510 tu_5E9E0 | 4 | -
-no | func_8007D258 | 8007D258 | 0x60 | - | - | - | - | tu_13540 tu_1FCA0 | 1 | -
+no | WarpFx_CreateLayer | 8007CE1C | 0x1AC | - | WarpFx_Create | level:5 | WarpFx_Update | resource tu_13540 tu_17620 tu_272F0 | 2 | -
+no | WarpFx_Create | 8007CFC8 | 0x50 | - | - | mojo:1 | WarpFx_CreateLayer | - | 0 | -
+no | WarpFx_Update | 8007D018 | 0x240 | - | WarpFx_CreateLayer | - | - | resource tu_1C7E0 tu_26510 tu_5E9E0 | 4 | -
+no | Sprite_DrawGlow | 8007D258 | 0x60 | - | - | - | - | tu_13540 tu_1FCA0 | 1 | -
 no | Fire_Create | 8007D2B8 | 0x3B4 | - | - | mojo:2 | Sprite_Animate | resource tu_17620 tu_1C7E0 tu_1FCA0 tu_272F0 | 12 | -
 no | Spark_Update | 8007D66C | 0x58 | - | Spark_Create HitSpark_Create | - | Sprite_Animate | - | 0 | -
 no | Spark_Draw | 8007D6C4 | 0x60 | - | Spark_Create HitSpark_Create | - | - | tu_13540 tu_1FCA0 | 1 | -
@@ -54,8 +54,8 @@ no | ParticleGen_UpdateShots | 800805C4 | 0x92C | - | ParticleGen_Update | - | P
 open ro ALIGN us | ParticleGen_UpdateBurst | 80080EF0 | 0x42C | - | ParticleGen_Update | - | ParticleGen_Draw | tu_1C7E0 | 4 | -
 no | ParticleGen_Draw | 8008131C | 0x88C | - | ParticleGen_UpdateRise ParticleGen_UpdateBounce ParticleGen_UpdateRing ParticleGen_UpdateSmoke ParticleGen_UpdateDust ParticleGen_UpdateSparks ParticleGen_UpdateOwnerBurst ParticleGen_UpdateShots ParticleGen_UpdateBurst | - | - | matrix resource tu_13540 tu_23C40 vecmath | 4 | -
 no | HitEffect_Create | 80081BA8 | 0x368 | - | - | tu_304C0:1 tu_66C50:1 tu_6BA50:1 | HitSpark_Create ParticleGen_Create | audio random tu_1C7E0 tu_26130 tu_304C0 | 3 | -
-open ro ALIGN us | func_80081F10 | 80081F10 | 0x38 | - | func_80081F48 | - | - | tu_18AA0 tu_1D580 | 0 | -
-no | func_80081F48 | 80081F48 | 0x15C | - | LightningSpell_Update | braxis:1 level:3 npc:1 tu_46700:1 | func_80081F10 | string tu_13540 tu_17620 tu_1D580 tu_272F0 | 0 | -
+open ro ALIGN us | GlowDisc_Destroy | 80081F10 | 0x38 | - | GlowDisc_Create | - | - | tu_18AA0 tu_1D580 | 0 | -
+no | GlowDisc_Create | 80081F48 | 0x15C | - | LightningSpell_Update | braxis:1 level:3 npc:1 tu_46700:1 | GlowDisc_Destroy | string tu_13540 tu_17620 tu_1D580 tu_272F0 | 0 | -
 no | Ambient_Create | 800820A4 | 0x75C | - | Ambient_InitArea | - | Ambient_Update AmbientParticle_Drift AmbientParticle_Circle AmbientParticle_Fall Ambient_Draw | pigetstat resource string tu_17620 tu_19450 tu_1C7E0 tu_1D580 tu_272F0 | 5 | Invalid amb type:%d\n
 open ro ALIGN us | Ambient_SetMode | 80082800 | 0x40 | - | Ambient_Update | - | - | - | 0 | -
 open ro ALIGN us | Ambient_Update | 80082840 | 0x23C | - | Ambient_Create | - | Ambient_SetMode Ambient_Draw | cosf sinf tu_0A450 tu_18AA0 tu_26510 | 4 | -
@@ -63,6 +63,6 @@ no | AmbientParticle_Drift | 80082A7C | 0x1DC | - | Ambient_Create | - | - | tu_
 no | AmbientParticle_Circle | 80082C58 | 0x1F8 | - | Ambient_Create | - | - | cosf sinf tu_1C7E0 | 3 | -
 open ro ALIGN us | AmbientParticle_Fall | 80082E50 | 0x1DC | - | Ambient_Create | - | - | cosf sinf tu_1C7E0 | 3 | -
 no | Ambient_Draw | 8008302C | 0xAF0 | - | Ambient_Create Ambient_Update | - | - | cosf matrix resource sinf tu_13540 tu_1C7E0 tu_23C40 vecmath | 7 | -
-no | func_80083B1C | 80083B1C | 0x13C | - | - | npc:1 | - | resource tu_13540 tu_17620 tu_272F0 | 1 | -
+no | MayorGlow_Create | 80083B1C | 0x13C | - | - | npc:1 | - | resource tu_13540 tu_17620 tu_272F0 | 1 | -
 no | CyclopsShockwave_Create | 80083C58 | 0x114 | - | - | tu_4A0E0:1 | CyclopsShockwave_Update | audio tu_13540 tu_17620 tu_272F0 | 1 | -
 no | Ambient_InitArea | 80083D6C | 0x124 | - | - | tu_0A450:1 | Weather_Create Ambient_Create | - | 3 | -

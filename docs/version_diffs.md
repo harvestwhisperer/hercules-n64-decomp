@@ -23,7 +23,7 @@ The same 16 functions load resource IDs that are 2 lower in both prototypes (e.g
 matching the two extra entries in the retail resource archive: `Game_LoadSharedResources`, `Hud_LoadPictures`,
 `Breakables_LoadModels`, `NoController_State`, `Level_SetupEnvironment`, `GrypLair_InitScripts`, `FrontEnd_MenuUpdate`,
 `FrontEnd_Init`, `Mojo_LoadLevel`, `actor_type_load`, `Pause_OpenStats`, `LightningBolt_Create`,
-`SpellGlow_Create`, `func_8007CE1C`, `Ripple_Create`, `WadeRipple_Show`.
+`SpellGlow_Create`, `WarpFx_CreateLayer`, `Ripple_Create`, `WadeRipple_Show`.
 
 ## Data (p1999, p2000 → us)
 
@@ -78,7 +78,7 @@ Reproduce with `tools/version_map.py pal` (`research/version_map/us_pal.tsv`) an
   a region-lockout screen) and `RegionCheck_State`. Both are appended to the end of `src/game/ui/save`
   (no padding before the first; it is not 16-aligned), so PAL adds code to an existing TU.
 - Changed (22): boot path `boot`, `idle`, `prenmi_proc`, `mainproc`;
-  `Hud_Update`, `func_800269B8`, `Legal_State`, `FrontEnd_Update`, `FrontEnd_Draw`,
+  `Hud_Update`, `Game_InitGlobals`, `Legal_State`, `FrontEnd_Update`, `FrontEnd_Draw`,
   `FrontEnd_MenuUpdate`, `Hephaestus_Talk`, `Dialog_LoadByName`, `DisplayDialog`, `Dialog_CanStart`,
   `Hercules_ScanContacts`; a cluster `Pause_OpenMap`–`Gfx_WaitFrame` (7 functions, mostly larger in PAL).
   Characterized so far (written as `#if defined(VERSION_PAL)` in C):
@@ -100,7 +100,7 @@ Reproduce with `tools/version_map.py pal` (`research/version_map/us_pal.tsv`) an
     `__osSpSetPc(0)`.
   - `Gfx_WaitFrame` spins forever on the scheduler's pre-NMI message, and after each wait also
     while `gPreNmi` is set: PAL sends no graphics task once reset is pressed.
-  - `func_800269B8` also clears `D_pal_800BE008`, a PAL-only dialog flag in `tu_0A450`'s `.bss`
+  - `Game_InitGlobals` also clears `D_pal_800BE008`, a PAL-only dialog flag in `tu_0A450`'s `.bss`
     that PAL's `Dialog_LoadByName`, `DisplayDialog` and `Hud_Update` set and read.
   - `Legal_State` shows the legal screen for 300 ticks and then waits for A/START; us shows it
     for 500 ticks, goes on by itself, and accepts A/START after the first 100 ticks.
@@ -132,7 +132,7 @@ Reproduce with `tools/version_map.py pal` (`research/version_map/us_pal.tsv`) an
   (us "NHCE"); `NoteMenu_Draw` draws "Pages Free" at x = 150 (us 180).
 - Also immediates only: `Mojo_LoadLevel` (11 resource IDs) and `actor_type_load` (all 226 model and
   ska IDs) use PAL archive IDs (+1/+2 up to 0x228, −0x1E/−0x1F/−0x20 from 0x31C on), as do
-  `Serena_LoadPlayer` and the ares animation loaders `func_8005154C`, `func_8005175C` (30 lower);
+  `Serena_LoadPlayer` and the ares animation loaders `Warrior_LoadAnimSet2`, `Warrior_LoadAnimSet1` (30 lower);
   written once with `RES(us, pal)` / `SKA(id)` macros. `Text_SetFont` (draw2d) measures 109
   glyphs of font 0 (us 108).
 - Also resource IDs (`RES(us, pal)`): the player TUs `hercules`, `iolaus` (loaders: animations
@@ -141,7 +141,7 @@ Reproduce with `tools/version_map.py pal` (`research/version_map/us_pal.tsv`) an
   `Item_ShowPickup`, `GameOver_Update`, `Item_LoadIcon`, ...; the game-over picture is
   `gIconTable[84]` in PAL, 82 elsewhere; `Area_Enter` allocates 0x208B0 for the pause screens,
   us 0x1D9C0); the effects TU `tu_7A8B0` (17 functions, including `ParticleGen_Create`,
-  `Ambient_Create`, `func_80083B1C`; six of them also move `gIconTable` slots up by 2).
+  `Ambient_Create`, `MayorGlow_Create`; six of them also move `gIconTable` slots up by 2).
 - Link order: libultra `spsetpc.o` sits before `sptask.o` (us: after `spsetstat.o`).
 - Data: PAL-only strings `D_pal_800018EC`/`D_pal_80001908` (lockout message), jump tables and
   floats of the changed `0x80076CC8` cluster (`jtbl_pal_800068E8`…), bss `D_pal_800BD5E0`,

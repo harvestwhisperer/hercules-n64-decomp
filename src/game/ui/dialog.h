@@ -6,9 +6,9 @@
 #include "types/dialog.h"
 
 extern Item gItems[91];
-extern s32 gDialogFaceRsc[29];     /* dialog face resources, -1 = not loaded; filled with 0xFF by func_800269B8 */
+extern s32 gDialogFaceRsc[29];     /* dialog face resources, -1 = not loaded; filled with 0xFF by Game_InitGlobals */
 extern Object *gDialogCamTargets[19];  /* dialog camera targets (DialogCam.obj, .obj2), set by their creators */
-extern DialogVars gDialogVars; /* 0x170-byte state block, reset by func_80026940; dialog variables 0..0x5B */
+extern DialogVars gDialogVars; /* 0x170-byte state block, reset by Game_ResetProgress; dialog variables 0..0x5B */
 
 void Items_LoadNames(void);
 Object *Dialog_CreateObject(void);

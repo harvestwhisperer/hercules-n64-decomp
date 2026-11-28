@@ -46,7 +46,7 @@ part; the 3D sprite is the odd one out).
 | `SetPrimColor` | `gDPSetPrimColor(0, 0, r, g, b, a)` | dialog, level, save, tu_13540, tu_3E260, this TU | matching | `SetPrimColor` (tentative) |
 | `Text_SetColor` | text color r, g, b (globals `gTextR/E4/E0`) + prim color, alpha 255 | pause, save | matching | `Text_SetColor` (tentative) |
 | `Text_SetColorAlpha` | same with alpha | fade | matching | `Text_SetColorAlpha` (tentative) |
-| `func_8001F28C` | identical copy of `Text_SetColorAlpha` | main, pause, save, tu_0A450, `DrawI8Mask` | matching | — (duplicate) |
+| `Text_SetColorRGBA` | identical copy of `Text_SetColorAlpha` | main, pause, save, tu_0A450, `DrawI8Mask` | matching | — (duplicate) |
 | `Text_GetWidth` | string width in pixels (sum of glyph widths, chars `' '`..`'~'`) | dialog `Dialog_LayoutText`, level `Credits_Draw`, `Text_PutsCentered` | matching | `Text_GetWidth` (tentative) |
 | `Font_MeasureGlyphs` | glyph widths from each cell's first row | `Text_SetFont` | matching | `Font_MeasureGlyphs` (tentative) |
 | `Text_PutsCentered` | moves the cursor left by half the width, then as `Text_Puts` | pause, save, tu_0A450 | matching | — |
@@ -173,3 +173,10 @@ Findings worth a look elsewhere:
 
 `Draw3DSpriteTex32x32x32Max` reads its sprite through `vars.sprite` (`types/vars_effect.h`); the
 word `frame` (0x3C) doubles as the distance divisor when scale x is -99 (no object found using it).
+
+## Naming pass (remaining placeholders)
+
+- `Text_SetColorRGBA` (tentative): byte-for-byte the same body as
+  `Text_SetColorAlpha` (`gTextR/G/B` + `SetPrimColor(r, g, b, a)`). Callers: `fatal_error` (main),
+  `RegionLockout_Draw` (save), `Hud_Update` and its element counts (game, black shadow then white
+  text), `DrawI8Mask`. A duplicate function; the name only has to differ from its twin.

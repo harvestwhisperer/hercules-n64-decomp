@@ -16,7 +16,7 @@ Evidence:
   `gChironDialogs[area]` (64 pointers; area 0 → "DLCHER_DIALOG", area 12 → "DLCHER_ALPSUS"; both
   strings sit at 0x80003EF0/0x80003F00, i.e. this TU's `.rodata` starts there, not at the
   configured 0x80003F10).
-- All creators are called from `mojo/actor_spawn` (one switch case each); `func_8005C028`
+- All creators are called from `mojo/actor_spawn` (one switch case each); `Critter_Create`
   from `mojo/Mojo_LoadLevel`. Every creator makes the object with `ModelActor_Create(model, x, y,
   z)` (model = slot 0x27..0x37), stores it in `D_800BCA38[model]` (object of each model slot)
   and most also in `gDialogCamTargets[n]`, the array `DialogCam.obj` indexes (dialog camera targets).
@@ -67,13 +67,13 @@ Evidence:
 | `Baker_Create` | create the baker (model 0x31, type 0x34) | `actor_spawn` | NON_MATCHING: store scheduling | `Baker_Create` (tentative) |
 | `Zeus_Create` | create Zeus (model 0x35, type 0x35) | `actor_spawn` | NON_MATCHING: store scheduling | `Zeus_Create` (tentative) |
 | `Farmer_Create` | create the farmer (model 0x36, type 0x36) | `actor_spawn` | NON_MATCHING: store scheduling | `Farmer_Create` (tentative) |
-| `func_8005B854` | create NPC model 0x37, type 0x37 (trigger `D_800C7FA8[unk_48]` later) | `actor_spawn` | NON_MATCHING: store scheduling | — |
-| `func_8005B994` | create roaming animal (model 0x33, type 0x3D) | `actor_spawn` | NON_MATCHING: store scheduling | — |
-| `func_8005BACC` | roaming animal: pick one of 4 points, walk (`Obj_MoveTowards`) | object `unk_170` | NON_MATCHING: `% 4` temp register (2 insns) | — |
-| `func_8005BC8C` | create hopping animal (model 0x32, type 0x3B) | `actor_spawn` | NON_MATCHING: store scheduling | — |
-| `func_8005BDD0` | hopping animal | object `unk_170` | matching | — |
-| `func_8005C028` | create small animal (slot 0x34 via `Obj_CreateModel`, type 0x3C) | `Mojo_LoadLevel` | NON_MATCHING: store scheduling | — |
-| `func_8005C128` | small animal: home / flee / random walk | object `unk_170` | matching | — |
+| `Tailor_Create` | create NPC model 0x37, type 0x37 (trigger `D_800C7FA8[unk_48]` later) | `actor_spawn` | NON_MATCHING: store scheduling | — |
+| `Bird_Create` | create roaming animal (model 0x33, type 0x3D) | `actor_spawn` | NON_MATCHING: store scheduling | — |
+| `Bird_Update` | roaming animal: pick one of 4 points, walk (`Obj_MoveTowards`) | object `unk_170` | NON_MATCHING: `% 4` temp register (2 insns) | — |
+| `Frog_Create` | create hopping animal (model 0x32, type 0x3B) | `actor_spawn` | NON_MATCHING: store scheduling | — |
+| `Frog_Update` | hopping animal | object `unk_170` | matching | — |
+| `Critter_Create` | create small animal (slot 0x34 via `Obj_CreateModel`, type 0x3C) | `Mojo_LoadLevel` | NON_MATCHING: store scheduling | — |
+| `Critter_Update` | small animal: home / flee / random walk | object `unk_170` | matching | — |
 
 Totals: 35 functions, 12 matching, 23 NON_MATCHING (C kept under `NON_MATCHING`).
 
@@ -174,3 +174,40 @@ Views in `include/types/vars_actor.h`: `NpcVars` (talk-trigger NPCs, Npc_Update;
 are `Object *`), `HephaestusVars` (`workHeading`), `ChironVars`, `CatVars`, `DummyVars` (townsperson),
 `RoamerVars` (type 0x3D: `point[3][3]` overlays MOJO p0..p8), `HopperVars`, `CritterVars`. Evidence: the
 creators' stores and the update functions in this file.
+
+## Naming pass (remaining placeholders)
+
+- `Tailor_Create` (tentative). Creator of actor type 0x31 (model slot 0x37, res
+  0x809; skas 0x14..0x17), object type 0x37, `Npc_Update` with a late trigger. Spawned only in
+  `room2` (area 25, mojo 1796; same in all versions). `Area_MakeDialogNames` names area 25's
+  dialogs `DLROOM_2_<i>`; `DLROOM_2_0` (res 675, `assets/extract/us/dialog/0675_dialog_DLROOM_en.txt`) starts "Welcome
+  to my tailor shop, Hercules.", sets `camera target 17` (= its `gDialogCamTargets[0x11]`) and
+  `animate actor 55 anim 21` (= model slot 0x37, ska 0x15), and sells the leather coats. Model
+  textures `smshrtf`, `smvest`, `smface`, ... (shared `c*` hand textures with the baker).
+- `Bird_Create` (tentative). Creator of actor type 0x26 (model slot 0x33, res
+  0x1BF: 9 `Box`/`dummy` nodes, one texture `mbird`; ska 0x1F), object type 0x3D (`roamer` view),
+  no shadow. Spawned in `farm` only.
+- `Bird_Update` (tentative). Its update: on arrival picks one of the other three
+  of its four points (start + MOJO p0..p8) and flies there with `Obj_MoveTowards(.., 600, 900,
+  24)` (non-zero turn = pitches too); replays animation 0x1F at random.
+- `Frog_Create` (tentative). Creator of actor type 0x25 (model slot 0x32, res
+  0x3DA: textures `fbottom`, `fback`, `flegs`; `fback` is green skin with an eye; ska 0x1E),
+  object type 0x3B (`hopper` view), radius/height 50. Spawned in `cave` and `farm`.
+- `Frog_Update` (tentative). Its update: 1100-unit hops (one per animation
+  0x1E), a new hop 1 in 60 frames or with the player within 300: away from the player, back
+  towards home beyond 1000, else a random heading.
+- `Critter_Create` (tentative, behaviour only). Creator of MOJO object kind 0x45
+  (`Mojo_LoadLevel`; type 0x3C, `critter` view) from model slot 0x34 (`Obj_CreateModel`, not a
+  model actor). No loader fills slot 0x34 and no level in any version uses kind 0x45, so what the
+  animal is cannot be told. `Obj_CopyProps` right after the creator also overwrites its home
+  and update (docs/game_bugs.md).
+- `Critter_Update` (tentative). Its update: runs home beyond 600 from it, away
+  from the player within 300, else every 20..60 frames picks a random heading and walks (1 in 3)
+  or stands; it moves backwards relative to `rotY` (heading + 0x8000).
+- `func_800597B4` — kept. Creator of actor type 0x0B: model slot 0x2B, object type 0x2D,
+  `Npc_Update`, idle animation 0x55, `gDialogCamTargets[6]`, no trigger. `actor_type_load` case
+  0x0B loads only skas 0x55..0x57 (res 0x1FF..0x201, 16 nodes) and no model; no level (any
+  version) spawns type 0x0B and no dialog targets camera 6 or actor 43. A cut NPC.
+- `func_8005A608` — kept. Creator of actor type 0x0E: model slot 0x2D, object type 0x2F, update
+  `Obj_NoOp`, no camera target or trigger; `actor_type_load` case 0x0E loads nothing; no level
+  spawns it. A cut NPC.

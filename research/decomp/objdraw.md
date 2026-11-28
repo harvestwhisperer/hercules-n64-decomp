@@ -8,7 +8,7 @@ Object draw routines and a few immediate-mode drawing helpers. Evidence:
   `DrawScreenGourQuad`, `Draw3DSprite` and `DrawGourBall`; the same message style is used by
   `Draw3DSpriteTex32x32x32Max` (tu_1FCA0), so the drawing code is spread over several TUs.
 - Most functions are `Object` callbacks stored in `obj->update` (0x16C) by `level`
-  (`Level_SetupEnvironment`, `func_80038BC8`, ...), `tu_7A8B0`, `mojo`, `mnem`, `camera`,
+  (`Level_SetupEnvironment`, `GosPedestal_Update`, ...), `tu_7A8B0`, `mojo`, `mnem`, `camera`,
   `tu_0A450`. They share one shape: camera-relative position (`unk_FC - gCamera->unk_FC`)
   rotated into view space by `gViewRot` and stored in `obj->pos`, a per-axis range test,
   `Obj_SetDrawState` (texture/render state), a rotation matrix (`Mtx3i_*` fixed point or `Mtx3_*`
@@ -36,19 +36,19 @@ Object draw routines and a few immediate-mode drawing helpers. Evidence:
 | `Obj_GetMtxWorldPos` | world position of a model matrix's translation (`Mtx *` or index into `gRotMats`), turned by the object's heading | `Mnem_Update`, tu_304C0, tu_7A8B0, here | matching | `Obj_GetMtxWorldPos` (tentative) |
 | `Obj_DrawModelF` | model draw, float rotation, 16000 range | update ptr (level, mojo) | matching | `Obj_DrawModelF` (tentative) |
 | `Obj_DrawModelAnimTex` | model draw with animated RGBA16/32 image texture (`unk_40` list of resource ids, `unk_2C` frame, `unk_30` count, `unk_48` delay), texture scroll `unk_54/58` by `unk_5C/60`, tint `unk_68..70` | update ptr (tu_7A8B0) | matching | — |
-| `DrawTrailEffect` | ribbon trail behind two points in a model matrix: ring buffer of positions, double-sided quads, fading alpha; `unk_50` commands -50/0xFFFF/-60 | `func_8004B750` (ares), `TrailEffect_Create` | NON_MATCHING: register allocation/scheduling (8 bytes more frame in ROM) | named (string) |
-| `func_80014044` | model draw, float rotation, range `unk_58`; alpha `unk_54` when `unk_C8 == -1`, else shade fade `unk_28` by `unk_88`; queues type 0x1E in `gShadowObjects` | update ptr (level, mojo, mnem, tu_0A450, tu_304C0) | matching | — |
-| `func_800143B4` | model draw (fixed point) with pulsing grey prim color (`MulCos(127, gTimeTicks * 400)`) | update ptr (mojo) | matching | — |
+| `DrawTrailEffect` | ribbon trail behind two points in a model matrix: ring buffer of positions, double-sided quads, fading alpha; `unk_50` commands -50/0xFFFF/-60 | `Warrior_Draw` (ares), `TrailEffect_Create` | NON_MATCHING: register allocation/scheduling (8 bytes more frame in ROM) | named (string) |
+| `Obj_DrawModelProp` | model draw, float rotation, range `unk_58`; alpha `unk_54` when `unk_C8 == -1`, else shade fade `unk_28` by `unk_88`; queues type 0x1E in `gShadowObjects` | update ptr (level, mojo, mnem, tu_0A450, tu_304C0) | matching | — |
+| `Obj_DrawModelPulse` | model draw (fixed point) with pulsing grey prim color (`MulCos(127, gTimeTicks * 400)`) | update ptr (mojo) | matching | — |
 | `SceneLights_Save` | saves ambient/light 1 colors of `gSceneLights` into `sSavedAmbient/AC`, resets tint to 255, clears `unk_90` | `Level_SetupEnvironment` | matching | `SceneLights_Save` (tentative) |
 | `Sky_Draw` | lighting effect object: mode `unk_90` 0 restore, 1 dim, 2 flicker, 3 lightning (`guRandom`), `Lights_Set(gSceneLights)`; passes tint to `unk_98`; draws itself camera-centred, spun by `unk_8C` | update ptr (`Level_SetupEnvironment`, 20 sites) | NON_MATCHING: `&&` result in `$a0` instead of `$v0` (rest identical) | — |
 | `Camera_SetViewRotation` | view rotation from camera angles → `gViewRoti`, `gViewRot`, `gViewRotInv`; then `Gfx_SetupView` | 9 camera modes, `Camera_Create` | matching | `Camera_SetViewRotation` (tentative) |
 | `Obj_DrawModelScroll` | model draw with alpha `unk_54`, texture scroll `unk_3C/40` by `unk_34/38` (negative = every n frames) | update ptr (collision, mojo) | NON_MATCHING: gcc merges the two scroll adds | — |
-| `func_80015450` | model draw with alpha `unk_54` and a 32×32 render tile | update ptr (mojo) | matching | — |
+| `Obj_DrawModelTile32` | model draw with alpha `unk_54` and a 32×32 render tile | update ptr (mojo) | matching | — |
 | `DrawScreenGourQuad` | screen quad with four Gouraud corner colors at a prim depth | dialog, fade, pause, tu_0A450 | NON_MATCHING: return value built in `$a0` | named (string) |
 | `DrawScreenRect` | `gDPFillRectangle` in one prim color at a prim depth | `Hud_DrawHealthBar/A724/A8E8` | matching | `DrawScreenRect` (tentative) |
 | `Draw3DSprite` | textured square sprite (image resource `unk_1C`), billboard mode `unk_3C` 0..4 | no direct reference found | NON_MATCHING: color bytes via `lbu`, reg alloc | named (string) |
 | `Obj_DrawDisc` | flat disc (triangle fan, `unk_38` segments) at an object or a parent's model matrix, double-buffered vertices at `unk_78` | update ptr (tu_7A8B0) | NON_MATCHING: reg alloc of vertex pointers | — |
-| `DrawGourBall` | camera-facing Gouraud disc on the dynamic vertex stack (args pos, rgba, segments, angle, scale) | `func_8007D258`, `Spark_Draw` | NON_MATCHING: reg alloc, store schedule | named (string) |
+| `DrawGourBall` | camera-facing Gouraud disc on the dynamic vertex stack (args pos, rgba, segments, angle, scale) | `Sprite_DrawGlow`, `Spark_Draw` | NON_MATCHING: reg alloc, store schedule | named (string) |
 
 ## Proposed renames
 
@@ -81,7 +81,7 @@ Object draw routines and a few immediate-mode drawing helpers. Evidence:
 - `gSceneLights` is `s32[15]`; `gSceneLights+0x4`, `gSceneLights+0x8`, `gSceneLights+0x18`..`A8` are its elements
   1, 2, 6..8 (not separate symbols). `gPlayerNodePos` is `f32[3]` (`gPlayerNodePos+0x4/60` are elements).
 - Sizes: `sSavedAmbient`, `sSavedLight1Color` u8[3]; `gViewRotInv` f32[3][3] (0x24).
-- `DrawScreenGourQuad` returns s32 (header updated); `func_80014044`, `Obj_DrawModel` return s32.
+- `DrawScreenGourQuad` returns s32 (header updated); `Obj_DrawModelProp`, `Obj_DrawModel` return s32.
 
 ## Toolchain / matching notes
 
@@ -114,6 +114,27 @@ Object draw routines and a few immediate-mode drawing helpers. Evidence:
 Draw callbacks read their objects through the `ObjectVars` views: `Obj_DrawModelAnimTex` →
 `animTex`, `DrawTrailEffect` → `trail` (`TrailEffect_Create`, game.c), `Obj_DrawDisc` → `disc`,
 `Draw3DSprite` → `sprite3D`, `Obj_FollowPlayerNode` → `spell.ready` (all `types/vars_effect.h`);
-`func_80014044`, `Obj_DrawModelScroll`, `func_80015450` → the shared `prop` view
+`Obj_DrawModelProp`, `Obj_DrawModelScroll`, `Obj_DrawModelTile32` → the shared `prop` view
 (`types/vars_actor.h`). `Sky_Draw` and `SceneLights_Save` (sky objects of `Level_SetupEnvironment`)
 use `sky` (SkyVars, `types/vars_world.h`).
+
+## Naming pass (remaining placeholders)
+
+Naming pass (remaining placeholders):
+
+- `Obj_DrawModelProp` (tentative). The default draw of display-list props:
+  float rotation, cull range `prop.cullRange` (1..32000, else 32000), translucent with
+  `obj->alpha` < 255 or with `prop.alpha` when `unk_C8 == -1`, else a hit-flash shade from
+  `unk_28` fading by `prop.flashStep` (-1 = fixed cyan); type 0x1E objects go into
+  `gShadowObjects`. Stored as `draw` by `Mojo_SetDrawClass` (classes 0 opaque, 2 translucent),
+  `Mojo_LoadLevel`, the level door scripts, `Obj_Release`/`Obj_Throw`/`Actor_HeldUpdate`
+  (throwables and townspeople), `game.c` pieces and Mnemosyne's rock. Kept in the
+  `Obj_DrawModel*` family of the file; `Prop_Draw` is the alternative if the view name should
+  lead.
+- `Obj_DrawModelPulse` (tentative). Fixed-point rotation, no culling, prim
+  color grey `255 - (MulCos(127, gTimeTicks * 400) + 128) / 2` with `obj->alpha`. Only user:
+  `Mojo_SetDrawClass` class 3 (translucent pulsing; alpha 0x20, priority 7). No level uses
+  class 3 (research/decomp/mojo.md).
+- `Obj_DrawModelTile32` (tentative). As `Obj_DrawModelScroll` without the
+  scroll: `prop.alpha` clamped 0..255, render tile fixed at (0, 0)-(32, 32). Only user:
+  `Mojo_SetDrawClass` class 11 (cloud render mode, model mode 2).

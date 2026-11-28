@@ -90,13 +90,13 @@ extern WalkPath gHerculesPaths[8];  /* scripted walk paths */
 /* Loads the model of player type `type` (1: slot 1, else slot 2) and the idle animation. */
 void Hercules_LoadModel(s32 type) {
     SetAllocTag(1);
-    func_8003F874(0);
+    Model_SetRgba16Repeat(0);
     if (type == 1) {
         Resource_LoadModel(1, RES(0x49A, 0x47C));
     } else {
         Resource_LoadModel(2, RES(0x49B, 0x47D));
     }
-    func_8003F874(1);
+    Model_SetRgba16Repeat(1);
     Resource_LoadSka(0x156, RES(0x4D8, 0x4BA), 0);
 }
 
@@ -164,10 +164,10 @@ void Hercules_LoadPlayer(s32 type) {
     Resource_LoadSka(0x169, RES(0x4C7, 0x4A9), 0);
     Resource_LoadSka(0x16A, RES(0x47C, 0x45E), 0);
     Resource_LoadSka(0x16B, RES(0x47A, 0x45C), 0);
-    func_8001B018(0x59, RES(0x690, 0x671), 0, 0);
-    func_8001B018(0x5A, RES(0x691, 0x672), 0, 0);
-    func_8001B018(0x5B, RES(0x692, 0x673), 0, 0);
-    func_8001B018(0x5C, RES(0x68F, 0x670), 0, 0);
+    Resource_LoadModelMode0(0x59, RES(0x690, 0x671), 0, 0);
+    Resource_LoadModelMode0(0x5A, RES(0x691, 0x672), 0, 0);
+    Resource_LoadModelMode0(0x5B, RES(0x692, 0x673), 0, 0);
+    Resource_LoadModelMode0(0x5C, RES(0x68F, 0x670), 0, 0);
     gIconTable[3] = Resource_Load(RES(0x1E3, 0x1E5));
     gIconTable[4] = Resource_Load(RES(0x1E2, 0x1E4));
     Tlut_ClearAlphaAt(rsc_get_data(gIconTable[4]), 0x6C);
@@ -184,13 +184,13 @@ void Hercules_LoadPlayer(s32 type) {
     gIconTable[12] = Resource_Load(RES(0x31A, 0x2FA));
     Tlut_ClearAlphaAt(rsc_get_data(gIconTable[12]), 0);
     SetAllocTag(1);
-    func_8003F874(0);
+    Model_SetRgba16Repeat(0);
     if (type == 1) {
         Resource_LoadModel(1, RES(0x49A, 0x47C));
     } else {
         Resource_LoadModel(2, RES(0x49B, 0x47D));
     }
-    func_8003F874(1);
+    Model_SetRgba16Repeat(1);
     Resource_LoadSka(0x156, RES(0x4D8, 0x4BA), 0);
 }
 
@@ -1810,7 +1810,7 @@ void Hercules_Update(Object *obj) {
                 ModelActor_StartAnim(obj, 0x142, 0x100);
                 obj->vars.hercules.actionState = 7;
             }
-            func_8000BF04(obj, obj->floorY);
+            Player_Land(obj, obj->floorY);
         } else if ((obj->vars.hercules.actionState == 0 || obj->vars.hercules.guarding != 0) && obj->worldPos[1] - obj->floorY > 500.0f) {
             if (obj->vars.hercules.groundState == 0) {
                 obj->vars.hercules.groundState = 1;
@@ -2092,7 +2092,7 @@ s32 Hercules_ScanContacts(Object *obj) {
                 hit = Cyclops_Collide(o, obj, range, reach, damage, force, push, knockDown, flag);
                 break;
             case 0x18:
-                hit = func_8004E72C(o, obj, range, reach, damage, force, push, knockDown, flag, canBlock);
+                hit = Warrior_Collide(o, obj, range, reach, damage, force, push, knockDown, flag, canBlock);
                 break;
             case 0x19:
                 hit = Thief_Contact(o, obj, range, reach, damage, force, push, knockDown, flag);
@@ -2243,7 +2243,7 @@ s32 Hercules_ScanContacts(Object *obj) {
     }
     switch (sel->type) {
         case 0x18:
-            if (sel->update == func_8004F9DC) {
+            if (sel->update == Warrior_WaitDialog) {
                 obj->vars.hercules.interactIcon = 0x10;
                 break;
             }
@@ -2360,9 +2360,9 @@ s32 Hercules_ScanContacts(Object *obj) {
 INCLUDE_ASM("src/game/player/hercules", Hercules_ScanContacts);
 #endif
 
-/* Update of a falling piece (func_8007059C): falls; on landing either turns into a model actor
- * (slot kind * 2 + 0x41, animation kind + 3, update func_8000E438) or rests (Obj_StartFadeOut). */
-void func_80070424(Object *obj) {
+/* Update of a falling piece (EarthSpell_Create): falls; on landing either turns into a model actor
+ * (slot kind * 2 + 0x41, animation kind + 3, update BreakAnim_Update) or rests (Obj_StartFadeOut). */
+void RockPiece_Update(Object *obj) {
     Object *actor;
     s32 landed;
 
@@ -2385,7 +2385,7 @@ void func_80070424(Object *obj) {
             ModelActor_RestartAnim(actor, obj->vars.rockPiece.kind + 3, 0x100);
             actor->draw = ModelActor_Draw;
             actor->alpha = 0xFF;
-            actor->update = func_8000E438;
+            actor->update = BreakAnim_Update;
             actor->vars.breakAnim.host = 0;
             obj->destroy(obj);
         } else {
@@ -2395,10 +2395,10 @@ void func_80070424(Object *obj) {
 }
 
 /* Drops 6 pieces of model slot 0x64 and 8 of slot 0x63 (object type 0x45, update
- * func_80070424) from above the camera around `obj`, with Shockwave_Create's effect and sound 0x17. */
+ * RockPiece_Update) from above the camera around `obj`, with Shockwave_Create's effect and sound 0x17. */
 #ifdef NON_MATCHING
 /* NON_MATCHING: store scheduling of the piece fields (13 instructions). */
-void func_8007059C(Object *obj) {
+void EarthSpell_Create(Object *obj) {
     Object *piece;
     s32 i;
 
@@ -2413,7 +2413,7 @@ void func_8007059C(Object *obj) {
         piece->priority = 2;
         piece->vars.rockPiece.kind = 1;
         piece->alpha = 0xFF;
-        piece->update = func_80070424;
+        piece->update = RockPiece_Update;
         piece->floorY = piece->worldPos[1];
         piece->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
         piece->type = 0x45;
@@ -2429,7 +2429,7 @@ void func_8007059C(Object *obj) {
         piece->worldPos[1] = gCamera->worldPos[1] + RandRange(10, 2300);
         piece->worldPos[2] = obj->worldPos[2] + RandRange(-900, 900);
         piece->priority = 2;
-        piece->update = func_80070424;
+        piece->update = RockPiece_Update;
         piece->vars.rockPiece.kind = 0;
         piece->alpha = 0xFF;
         piece->floorY = piece->worldPos[1];
@@ -2442,7 +2442,7 @@ void func_8007059C(Object *obj) {
     Audio_PlaySfxAt(0x17, 2, 7000.0f, obj->worldPos, 0);
 }
 #else
-INCLUDE_ASM("src/game/player/hercules", func_8007059C);
+INCLUDE_ASM("src/game/player/hercules", EarthSpell_Create);
 #endif
 
 /* Magic items on the C buttons (in magic mode magicMode, standing, not carrying): C-up item 60,
@@ -2484,9 +2484,9 @@ void Hercules_Spells(Object *obj) {
                             }
                             break;
                         case 0x18:
-                            if (o->update != func_8004F9DC) {
+                            if (o->update != Warrior_WaitDialog) {
                                 o->spellHit = 1;
-                                func_8005075C(o, sMagicDamage, D_800B6AEC, D_800B6AF0);
+                                Warrior_SpellHit(o, sMagicDamage, D_800B6AEC, D_800B6AF0);
                             }
                             break;
                         case 0x19:
@@ -2596,8 +2596,8 @@ void Hercules_Spells(Object *obj) {
                     break;
                 case 0x18:
                     o->vars.actor.flashStep = D_800B6AF0;
-                    if (o->update != func_8004F9DC) {
-                        func_8005075C(o, sMagicDamage, D_800B6AEC, D_800B6AF0);
+                    if (o->update != Warrior_WaitDialog) {
+                        Warrior_SpellHit(o, sMagicDamage, D_800B6AEC, D_800B6AF0);
                     }
                     break;
                 case 0x19:
@@ -2722,7 +2722,7 @@ void Hercules_Spells(Object *obj) {
                 D_800B6AF0 = 0;
                 D_800B6AE8 = 1;
                 sMagicStarted = 0;
-                sMagicEffect = func_8007059C;
+                sMagicEffect = EarthSpell_Create;
                 ModelActor_SetAnim(obj, 0x16C, 0xC4);
                 obj->vars.hercules.actionState = 7;
                 obj->timer = 300;

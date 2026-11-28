@@ -231,11 +231,11 @@ otherwise they are relative to the bind pose (model scale 1) and the JSON says s
 
 Which model (`index.tsv` `model`, `model_evidence`, `models_seen`): `ska_load` requires the
 model's node count. The tool scans the version's code for calls of `Resource_LoadSka` and the
-model loaders (`Resource_LoadModel`, `func_8001B018`, `ModelSlot_LoadWithGeom`,
+model loaders (`Resource_LoadModel`, `Resource_LoadModelMode0`, `ModelSlot_LoadWithGeom`,
 `ModelSlot_Load`) with a constant ID in `$a1` (function addresses from the atlas), and takes the
 nearest model load with that node count in the same function (`actor_type_load` cases,
-`Hercules_LoadPlayer`, …), else around a call of that function (`func_8005175C` and
-`func_8005154C` from `actor_type_load`), else in the same TU. Without a code reference, a node
+`Hercules_LoadPlayer`, …), else around a call of that function (`Warrior_LoadAnimSet1` and
+`Warrior_LoadAnimSet2` from `actor_type_load`), else in the same TU. Without a code reference, a node
 count that only one skeleton has (same node names and parents) gives the model. In every version
 358 of 389 animations get a model (283 from the same function, 64 through a caller, 11 by node
 count); the other 31 have no constant-ID load and share their node count with several

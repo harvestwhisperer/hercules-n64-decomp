@@ -4,7 +4,7 @@ START | boot | 80018850 | 0x9C | - | - | - | idle | createthread initialize pira
 ? ro ok | idle | 800188EC | 0x100 | - | boot | - | mainproc prenmi_proc | createmesgqueue createthread pimgr seteventmesg setthreadpri startthread | 0 | -
 no | ViMode_RestorePal | 800189EC | 0x48 | - | prenmi_proc | - | - | - | 0 | -
 ? ro ok | prenmi_proc | 80018A34 | 0xA8 | - | idle | - | ViMode_RestorePal | audio recvmesg tu_1DEA0 viblack visetyscale | 1 | -
-? ro ALIGN us | mainproc | 80018ADC | 0x1BC | - | idle | - | fatal_error Game_Update SetClearColor Gfx_BeginFrame Game_Reset func_8001AA30 Viewport_Reset | audio createmesgqueue resource sched tu_1DB90 tu_1DEA0 tu_26130 tu_272F0 tu_7A5D0 viblack visetspecial | 2 | CODE TOO BIG
+? ro ALIGN us | mainproc | 80018ADC | 0x1BC | - | idle | - | fatal_error Game_Update SetClearColor Gfx_BeginFrame Game_Reset Game_Reinit Viewport_Reset | audio createmesgqueue resource sched tu_1DB90 tu_1DEA0 tu_26130 tu_272F0 tu_7A5D0 viblack visetspecial | 2 | CODE TOO BIG
 no | Game_Update | 80018C98 | 0x2E8 | - | mainproc | - | Mempak_RunCommand Area_ChangeStep Frame_Advance ScreenShake_End | audio camera level tu_0A450 tu_18AA0 tu_1C7E0 tu_1DEA0 | 4 | -
 open ro ALIGN us | Mempak_RunCommand | 80018F80 | 0x13C | - | Game_Update | - | fatal_error Checkpoint_Restore | tu_1DEA0 | 2 | bad mempak command id:%d\n
 no | Checkpoint_Restore | 800190BC | 0x4DC | - | Mempak_RunCommand | - | - | fade tu_0A450 tu_18AA0 | 1 | -
@@ -21,7 +21,7 @@ no | DebugPrintf | 8001A3FC | 0x18 | - | fatal_error | memory:1 quat:2 tu_13540:
 no | Gfx_SetupView | 8001A64C | 0x32C | - | - | tu_13540:1 | - | lookathil lookatref perspective | 2 | -
 no | Gfx_SetHiliteTile | 8001A978 | 0x78 | - | - | tu_17620:1 | - | - | 0 | -
 open ro ok | Game_Reset | 8001A9F0 | 0x40 | - | mainproc | - | SetClearColor | resource tu_18AA0 | 0 | -
-open ro ok | func_8001AA30 | 8001AA30 | 0x28 | - | mainproc | - | - | resource tu_272F0 | 0 | -
+open ro ok | Game_Reinit | 8001AA30 | 0x28 | - | mainproc | - | - | resource tu_272F0 | 0 | -
 no | Viewport_Reset | 8001AA58 | 0x68 | - | mainproc | - | - | visetmode visetspecial | 0 | -
 open ro ok | ScreenShake | 8001AAC0 | 0x8C | - | - | tu_0A450:1 tu_46700:1 tu_4A0E0:2 tu_7A8B0:1 | - | tu_1C7E0 tu_26130 | 0 | -
 no | ScreenShake_End | 8001AB4C | 0x38 | - | Game_Update | - | - | - | 0 | -

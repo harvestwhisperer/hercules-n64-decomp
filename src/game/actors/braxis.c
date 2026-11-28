@@ -41,7 +41,7 @@ Object *Braxis_Create(s32 x, s32 y, s32 z) {
     obj->height = obj->radius = 300.0f;
     obj->shadowSize = 2000.0f;
 
-    child = func_80081F48(NULL, NULL, 16, 3.0f);
+    child = GlowDisc_Create(NULL, NULL, 16, 3.0f);
     child->vars.disc.r = 0xFF;
     child->vars.disc.g = 0;
     child->vars.disc.b = 0;

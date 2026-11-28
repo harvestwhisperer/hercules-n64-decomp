@@ -161,7 +161,7 @@ void Minotaur_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
             obj->vel[2] = MulCos(120, obj->rotY) * 2;
             Obj_ApplyVelocity(obj);
             if (Obj_InSectorKind(obj, 4)) {
-                func_8000B730(obj);
+                Obj_RestorePosKeepY(obj);
             }
         }
     } else if (state == 3) {
@@ -224,7 +224,7 @@ void Minotaur_Fight(Object *obj, s32 dist) {
         obj->vel[2] = MulCos(800, obj->rotY);
         Obj_ApplyVelocity(obj);
         if (Obj_InSectorKind(obj, 4)) {
-            func_8000B730(obj);
+            Obj_RestorePosKeepY(obj);
         }
     } else if (dist > 400) {
         if (gPlayer->viewAngle < 0x1000) {
@@ -235,7 +235,7 @@ void Minotaur_Fight(Object *obj, s32 dist) {
             Audio_PlaySfxAt(guRandom() % 2 + 0x66, 1, 5000.0f, obj->worldPos, 0);
             obj->vars.minotaur.trail->vars.trail.command = -40;
             if (Obj_InSectorKind(obj, 4)) {
-                func_8000B730(obj);
+                Obj_RestorePosKeepY(obj);
             }
         } else {
             dx = obj->worldPos[0] - gPlayer->worldPos[0];
@@ -432,7 +432,7 @@ void Minotaur_Update(Object *obj) {
                 obj->vel[2] = MulCos(700, obj->rotY);
                 Obj_ApplyVelocity(obj);
                 if (Obj_InSectorKind(obj, 4)) {
-                    func_8000B730(obj);
+                    Obj_RestorePosKeepY(obj);
                 }
                 gFloorY = obj->floorY;
                 Obj_MoveAndLand(obj, 0);
@@ -485,7 +485,7 @@ void Minotaur_Update(Object *obj) {
         obj->vel[2] = MulCos(800, obj->rotY);
         Obj_ApplyVelocity(obj);
         if (Obj_InSectorKind(obj, 4)) {
-            func_8000B730(obj);
+            Obj_RestorePosKeepY(obj);
         }
         gFloorY = obj->floorY;
         Obj_MoveAndLand(obj, 0);

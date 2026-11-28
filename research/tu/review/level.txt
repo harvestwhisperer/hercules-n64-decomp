@@ -1,41 +1,41 @@
 # src/game/world/level  us 36210-3E260  51 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | Level_SetupEnvironment | 80035610 | 0x1FA0 | - | - | tu_0A450:1 | FrontEnd_Init | dialog mojo resource tu_0A450 tu_13540 tu_17620 tu_19450 tu_27150 tu_272F0 | 20 | -
-? ro ok | Level_InitScripts | 800375B0 | 0x140 | - | - | tu_0A450:1 | Farm_InitScripts AresLair_InitScripts AstrLair_InitScripts GrypLair_InitScripts func_8003843C Traycus_InitScripts Forest_InitScripts Cave_InitScripts Thrace_InitScripts Chasm_InitScripts MnemLair_InitScripts Seapath_InitScripts Porticus_InitScripts Forge_InitScripts Gos_InitScripts Olympus_InitScripts func_8003D4CC | - | 1 | -
-open ro ALIGN us | func_800376F0 | 800376F0 | 0x24 | - | - | tu_0A450:1 | - | tu_18AA0 | 0 | -
+? ro ok | Level_InitScripts | 800375B0 | 0x140 | - | - | tu_0A450:1 | Farm_InitScripts AresLair_InitScripts AstrLair_InitScripts GrypLair_InitScripts Rooms_InitScripts Traycus_InitScripts Forest_InitScripts Cave_InitScripts Thrace_InitScripts Chasm_InitScripts MnemLair_InitScripts Seapath_InitScripts Porticus_InitScripts Forge_InitScripts Gos_InitScripts Olympus_InitScripts SwitchObj_RemovePressed | - | 1 | -
+open ro ALIGN us | Level_DestroyObjects | 800376F0 | 0x24 | - | - | tu_0A450:1 | - | tu_18AA0 | 0 | -
 no | Farm_InitScripts | 80037714 | 0x4CC | - | Level_InitScripts | - | - | tu_66480 | 28 | DLCHER_START || DLCHER_GRAB || DLCHER_METER || DLCHER_DROP_ROCK || DLCHER_SMALL_ROCK || DLCHER_LIFT || DLCHER_THROW || DLCHER_ROCKS_DONE || DLCHER_KICK || DLCHER_LADDER || DLCHER_POINT5 || DLCHER_POINT6 || DLCHER_DUMMY1 || DLCHER_DUMMY2 || DLCHER_DUMMY_GRAB || DLCHER_DUMMY_THROW || DLCHER_DUMMY_THROW_DONE || DLCHER_POINT8 || DLCHER_SUCCEED || DLCHER_FAIL
 open ro ALIGN us | AresLair_InitScripts | 80037BE0 | 0x84 | - | Level_InitScripts | - | - | mojo tu_18AA0 | 0 | -
-no | AstrLair_InitScripts | 80037C64 | 0x98 | - | Level_InitScripts | - | func_80037CFC | audio | 0 | -
-no | func_80037CFC | 80037CFC | 0x1A8 | - | AstrLair_InitScripts | - | - | - | 4 | -
-no | GrypLair_InitScripts | 80037EA4 | 0x348 | - | Level_InitScripts | - | func_800382BC func_80038308 | audio resource tu_3E260 | 2 | -
-no | func_800381EC | 800381EC | 0xD0 | - | - | tu_304C0:1 | - | - | 0 | -
-no | func_800382BC | 800382BC | 0x4C | - | GrypLair_InitScripts | - | - | - | 1 | -
-no | func_80038308 | 80038308 | 0x134 | - | GrypLair_InitScripts | - | - | tu_18AA0 | 2 | -
-no | func_8003843C | 8003843C | 0xC8 | - | Level_InitScripts | - | func_8003A2D8 | tu_6BA50 tu_72FD0 | 0 | -
-no | Traycus_InitScripts | 80038504 | 0x1C | - | Level_InitScripts | - | func_8003A2D8 | - | 0 | -
-open ro ALIGN us | Forest_InitScripts | 80038520 | 0x254 | - | Level_InitScripts | - | ForestGate_Update func_8003D5F8 | resource tu_13540 tu_18AA0 tu_66480 | 2 | DLFORES_SWITCH1 || DLFORES_SWITCH2
+no | AstrLair_InitScripts | 80037C64 | 0x98 | - | Level_InitScripts | - | AstrFire_Update | audio | 0 | -
+no | AstrFire_Update | 80037CFC | 0x1A8 | - | AstrLair_InitScripts | - | - | - | 4 | -
+no | GrypLair_InitScripts | 80037EA4 | 0x348 | - | Level_InitScripts | - | GrypRiser_Update GrypPlatform_Update | audio resource tu_3E260 | 2 | -
+no | GrypSlider_Update | 800381EC | 0xD0 | - | - | tu_304C0:1 | - | - | 0 | -
+no | GrypRiser_Update | 800382BC | 0x4C | - | GrypLair_InitScripts | - | - | - | 1 | -
+no | GrypPlatform_Update | 80038308 | 0x134 | - | GrypLair_InitScripts | - | - | tu_18AA0 | 2 | -
+no | Rooms_InitScripts | 8003843C | 0xC8 | - | Level_InitScripts | - | Mill_Update | tu_6BA50 tu_72FD0 | 0 | -
+no | Traycus_InitScripts | 80038504 | 0x1C | - | Level_InitScripts | - | Mill_Update | - | 0 | -
+open ro ALIGN us | Forest_InitScripts | 80038520 | 0x254 | - | Level_InitScripts | - | ForestGate_Update Obj_ReplaceModel | resource tu_13540 tu_18AA0 tu_66480 | 2 | DLFORES_SWITCH1 || DLFORES_SWITCH2
 no | Cave_InitScripts | 80038774 | 0x84 | - | Level_InitScripts | - | - | tu_66C50 tu_6BA50 | 0 | -
 no | Thrace_InitScripts | 800387F8 | 0x88 | - | Level_InitScripts | - | - | tu_66C50 tu_6BA50 | 0 | -
-open ro ALIGN us | Chasm_InitScripts | 80038880 | 0x74 | - | Level_InitScripts | - | func_8003A194 | tu_66480 | 0 | -
-no | MnemLair_InitScripts | 800388F4 | 0xF4 | - | Level_InitScripts | - | func_800389E8 | tu_272F0 tu_66480 | 3 | DLHIND_MNEMLAIR_READ
-no | func_800389E8 | 800389E8 | 0x60 | - | MnemLair_InitScripts | - | - | camera | 0 | -
+open ro ALIGN us | Chasm_InitScripts | 80038880 | 0x74 | - | Level_InitScripts | - | Chasm_TriggerUpdate | tu_66480 | 0 | -
+no | MnemLair_InitScripts | 800388F4 | 0xF4 | - | Level_InitScripts | - | MnemLair_TriggerUpdate | tu_272F0 tu_66480 | 3 | DLHIND_MNEMLAIR_READ
+no | MnemLair_TriggerUpdate | 800389E8 | 0x60 | - | MnemLair_InitScripts | - | - | camera | 0 | -
 no | Seapath_InitScripts | 80038A48 | 0x8 | - | Level_InitScripts | - | - | - | 0 | -
 open ro ALIGN us | Porticus_InitScripts | 80038A50 | 0x8 | - | Level_InitScripts | - | - | - | 0 | -
 no | Forge_InitScripts | 80038A58 | 0x8 | - | Level_InitScripts | - | - | - | 0 | -
-open ro ALIGN us | Gos_InitScripts | 80038A60 | 0x80 | - | Level_InitScripts | - | func_80038AE0 func_80038BC8 | - | 0 | -
-open ro ALIGN us | func_80038AE0 | 80038AE0 | 0xE8 | - | Gos_InitScripts | - | - | audio tu_0A450 tu_7A8B0 | 0 | -
-no | func_80038BC8 | 80038BC8 | 0x48C | - | Gos_InitScripts | - | - | audio tu_0A450 tu_13540 tu_17620 tu_18AA0 tu_272F0 tu_7A8B0 | 10 | -
-no | Olympus_InitScripts | 80039054 | 0x4D4 | - | Level_InitScripts | - | func_80039528 func_800397A4 func_80039BCC func_80039D50 func_80039E30 func_80039F28 func_80039FD4 | tu_13540 tu_17620 tu_18AA0 tu_272F0 tu_304C0 tu_6BA50 tu_72FD0 | 1 | -
-no | func_80039528 | 80039528 | 0x27C | - | Olympus_InitScripts | - | - | audio random tu_0A450 tu_18AA0 tu_1C7E0 tu_26510 tu_7A8B0 | 6 | -
-no | func_800397A4 | 800397A4 | 0x428 | - | Olympus_InitScripts | - | - | audio tu_0A450 tu_13540 tu_7A8B0 | 9 | -
-no | func_80039BCC | 80039BCC | 0x184 | - | Olympus_InitScripts | - | - | audio tu_1C7E0 tu_26510 tu_7A8B0 | 2 | -
-open ro ALIGN us | func_80039D50 | 80039D50 | 0xE0 | - | Olympus_InitScripts | - | - | audio tu_0A450 tu_7A8B0 | 0 | -
-open ro ALIGN us | func_80039E30 | 80039E30 | 0xF8 | - | Olympus_InitScripts | - | - | audio tu_0A450 tu_7A8B0 | 0 | -
-no | func_80039F28 | 80039F28 | 0xAC | - | Olympus_InitScripts | - | - | audio tu_63160 | 2 | -
-no | func_80039FD4 | 80039FD4 | 0x1C0 | - | Olympus_InitScripts | - | - | audio tu_0A450 tu_7A8B0 | 0 | -
-no | func_8003A194 | 8003A194 | 0x144 | - | Chasm_InitScripts | - | - | tu_13540 tu_18AA0 | 1 | -
-no | func_8003A2D8 | 8003A2D8 | 0x74 | - | func_8003843C Traycus_InitScripts | - | - | - | 0 | -
-no | ForestGate_Update | 8003A34C | 0x234 | - | Forest_InitScripts | - | func_8003D5F8 | audio tu_0A450 tu_13540 tu_18AA0 tu_26510 | 0 | -
+open ro ALIGN us | Gos_InitScripts | 80038A60 | 0x80 | - | Level_InitScripts | - | GosWarp_Update GosPedestal_Update | - | 0 | -
+open ro ALIGN us | GosWarp_Update | 80038AE0 | 0xE8 | - | Gos_InitScripts | - | - | audio tu_0A450 tu_7A8B0 | 0 | -
+no | GosPedestal_Update | 80038BC8 | 0x48C | - | Gos_InitScripts | - | - | audio tu_0A450 tu_13540 tu_17620 tu_18AA0 tu_272F0 tu_7A8B0 | 10 | -
+no | Olympus_InitScripts | 80039054 | 0x4D4 | - | Level_InitScripts | - | OlympusPedestal_Update OlympusKey_Update OlympusKeyWarp_Update OlympusBraxWarp_Update OlympusPedWarp_Update OlympusBlock_Update OlympusBlockWarp_Update | tu_13540 tu_17620 tu_18AA0 tu_272F0 tu_304C0 tu_6BA50 tu_72FD0 | 1 | -
+no | OlympusPedestal_Update | 80039528 | 0x27C | - | Olympus_InitScripts | - | - | audio random tu_0A450 tu_18AA0 tu_1C7E0 tu_26510 tu_7A8B0 | 6 | -
+no | OlympusKey_Update | 800397A4 | 0x428 | - | Olympus_InitScripts | - | - | audio tu_0A450 tu_13540 tu_7A8B0 | 9 | -
+no | OlympusKeyWarp_Update | 80039BCC | 0x184 | - | Olympus_InitScripts | - | - | audio tu_1C7E0 tu_26510 tu_7A8B0 | 2 | -
+open ro ALIGN us | OlympusBraxWarp_Update | 80039D50 | 0xE0 | - | Olympus_InitScripts | - | - | audio tu_0A450 tu_7A8B0 | 0 | -
+open ro ALIGN us | OlympusPedWarp_Update | 80039E30 | 0xF8 | - | Olympus_InitScripts | - | - | audio tu_0A450 tu_7A8B0 | 0 | -
+no | OlympusBlock_Update | 80039F28 | 0xAC | - | Olympus_InitScripts | - | - | audio tu_63160 | 2 | -
+no | OlympusBlockWarp_Update | 80039FD4 | 0x1C0 | - | Olympus_InitScripts | - | - | audio tu_0A450 tu_7A8B0 | 0 | -
+no | Chasm_TriggerUpdate | 8003A194 | 0x144 | - | Chasm_InitScripts | - | - | tu_13540 tu_18AA0 | 1 | -
+no | Mill_Update | 8003A2D8 | 0x74 | - | Rooms_InitScripts Traycus_InitScripts | - | - | - | 0 | -
+no | ForestGate_Update | 8003A34C | 0x234 | - | Forest_InitScripts | - | Obj_ReplaceModel | audio tu_0A450 tu_13540 tu_18AA0 tu_26510 | 0 | -
 ? ro ALIGN us | FrontEnd_Update | 8003A580 | 0x174 | - | FrontEnd_Init | - | - | audio camera tu_18AA0 tu_19450 | 3 | Unknown FE state:%d\n
 no | FrontEnd_Draw | 8003A6F4 | 0xB5C | - | FrontEnd_Init | - | - | resource save sinf tu_1FCA0 | 21 | -
 no | FrontEnd_LogoUpdate | 8003B250 | 0x300 | - | FrontEnd_Init | - | - | audio cosf fade sinf sqrtf tu_26510 | 11 | -
@@ -49,5 +49,5 @@ no | StoryPicture_Update | 8003CBDC | 0x2B8 | - | StoryPicture_Init | - | StoryP
 no | StoryPicture_Draw | 8003CE94 | 0x2D0 | - | StoryPicture_Update | - | Credits_Draw | resource tu_1FCA0 | 1 | -
 no | Credits_Draw | 8003D164 | 0x134 | - | StoryPicture_Draw | - | - | tu_1FCA0 | 0 | -
 ? ro ALIGN us | Story_Command | 8003D298 | 0x234 | - | - | tu_19450:1 | StoryPicture_Init | fade resource save string tu_0A450 tu_19450 | 2 | Bad story command:%d\n
-no | func_8003D4CC | 8003D4CC | 0x12C | - | Level_InitScripts | dialog:1 mojo:2 | func_8003D5F8 | - | 0 | -
-no | func_8003D5F8 | 8003D5F8 | 0x68 | - | Forest_InitScripts ForestGate_Update func_8003D4CC | - | - | mojo tu_18AA0 tu_272F0 | 0 | -
+no | SwitchObj_RemovePressed | 8003D4CC | 0x12C | - | Level_InitScripts | dialog:1 mojo:2 | Obj_ReplaceModel | - | 0 | -
+no | Obj_ReplaceModel | 8003D5F8 | 0x68 | - | Forest_InitScripts ForestGate_Update SwitchObj_RemovePressed | - | - | mojo tu_18AA0 tu_272F0 | 0 | -

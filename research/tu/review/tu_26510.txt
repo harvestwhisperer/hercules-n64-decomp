@@ -9,4 +9,4 @@ no | Obj_SetForwardSpeed | 80025AB4 | 0x60 | - | - | ares:1 tu_4A0E0:1 tu_66C50:
 no | Obj_TickTimer | 80025B14 | 0x1C | - | - | audio:1 dialog:1 level:2 pause:1 save:3 tu_13540:1 tu_6BA50:1 tu_7A8B0:4 | - | - | 0 | -
 ? ro ALIGN us | ipow | 80025B30 | 0x38 | - | - | string:1 | - | - | 0 | -
 no | WorldToScreen | 80025B68 | 0xE8 | - | - | tu_304C0:1 tu_7A8B0:1 | - | vecmath | 3 | -
-open ro ok | func_80025C50 | 80025C50 | 0xE0 | - | - | tu_7A8B0:2 | - | sqrtf tu_1C7E0 tu_304C0 | 0 | -
+open ro ok | Vec3_AimAngles | 80025C50 | 0xE0 | - | - | tu_7A8B0:2 | - | sqrtf tu_1C7E0 tu_304C0 | 0 | -

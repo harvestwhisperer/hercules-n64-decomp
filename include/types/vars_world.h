@@ -27,7 +27,7 @@ typedef struct SkyVars {
 } SkyVars;
 SIZE_ASSERT(SkyVars, 0x74);
 
-/* astrlair fire lift and death floor (gAstrFire, gAstrDeath; func_80037CFC). */
+/* astrlair fire lift and death floor (gAstrFire, gAstrDeath; AstrFire_Update). */
 typedef struct AstrLiftVars {
     /* 0x02C */ u8 pad_2C[0x50];
     /* 0x07C */ s32 baseY; /* rest y; the lift rises to baseY + 200 */
@@ -37,7 +37,7 @@ typedef struct AstrLiftVars {
 } AstrLiftVars;
 SIZE_ASSERT(AstrLiftVars, 0x74);
 
-/* gryplair lava sliders gGrypLava1..4 (func_800381EC, started by a broken statue). */
+/* gryplair lava sliders gGrypLava1..4 (GrypSlider_Update, started by a broken statue). */
 typedef struct GrypSliderVars {
     /* 0x02C */ u8 pad_2C[0x38];
     /* 0x064 */ s32 startX; /* start x; slides until 1000 from it */
@@ -48,7 +48,7 @@ typedef struct GrypSliderVars {
 } GrypSliderVars;
 SIZE_ASSERT(GrypSliderVars, 0x74);
 
-/* gryplair rising lava, death floor (func_800382BC) and platform (func_80038308). */
+/* gryplair rising lava, death floor (GrypRiser_Update) and platform (GrypPlatform_Update). */
 typedef struct GrypRiserVars {
     /* 0x02C */ u8 pad_2C[0x28];
     /* 0x054 */ s32 riseLeft; /* height to rise: +600 per slider started; risers rise 3 per frame, the platform acts at 2400 */
@@ -59,7 +59,7 @@ typedef struct GrypRiserVars {
 } GrypRiserVars;
 SIZE_ASSERT(GrypRiserVars, 0x74);
 
-/* Mill wheels and the traycus wheel (gMill1, gMill2, gTraycusWheel; func_8003A2D8). */
+/* Mill wheels and the traycus wheel (gMill1, gMill2, gTraycusWheel; Mill_Update). */
 typedef struct MillVars {
     /* 0x02C */ u8 pad_2C[0x8];
     /* 0x034 */ s32 spinMode; /* rotZ spin: 0 -0x100, 1 -0x280, 2 +0x280 per frame */
@@ -84,7 +84,7 @@ typedef struct ForestGateVars {
 } ForestGateVars;
 SIZE_ASSERT(ForestGateVars, 0x74);
 
-/* Chasm object D_80151E9C (trigger callback func_8003A194). */
+/* Chasm object D_80151E9C (trigger callback Chasm_TriggerUpdate). */
 typedef struct ChasmVars {
     /* 0x02C */ u8 pad_2C[0x4];
     /* 0x030 */ struct Object *link; /* object swapped in when the sequence ends (D_80151E58) */
@@ -95,14 +95,14 @@ typedef struct ChasmVars {
 } ChasmVars;
 SIZE_ASSERT(ChasmVars, 0x74);
 
-/* Gos pedestals and olympus pedestals and statues (func_80038BC8, func_80039528, func_800397A4). */
+/* Gos pedestals and olympus pedestals and statues (GosPedestal_Update, OlympusPedestal_Update, OlympusKey_Update). */
 typedef struct ShrineVars {
     /* 0x02C */ u8 pad_2C[0x4];
     /* 0x030 */ s32 index; /* MOJO p1: named-object slot id, picks the model slot and the gem bit */
     /* 0x034 */ u8 pad_34[0x20];
     /* 0x054 */ s32 state; /* 0/1/2/10 */
     /* 0x058 */ struct Object *model; /* spinning gem model (type 0x45) */
-    /* 0x05C */ struct Object *glow; /* glow object (func_80081F48) */
+    /* 0x05C */ struct Object *glow; /* glow object (GlowDisc_Create) */
     /* 0x060 */ s32 baseY; /* y when raising/sinking starts */
     /* 0x064 */ s32 effectCount; /* objects spawned into gSpellEffects */
     /* 0x068 */ u8 pad_68[0x4];
@@ -111,7 +111,7 @@ typedef struct ShrineVars {
 } ShrineVars;
 SIZE_ASSERT(ShrineVars, 0x74);
 
-/* Olympus lift platform gOlympusWarp1, raised by func_80039BCC. */
+/* Olympus lift platform gOlympusWarp1, raised by OlympusKeyWarp_Update. */
 typedef struct OlympusLiftVars {
     /* 0x02C */ u8 pad_2C[0x34];
     /* 0x060 */ s32 baseY; /* y before rising (rises to baseY + 700) */
@@ -120,7 +120,7 @@ typedef struct OlympusLiftVars {
 SIZE_ASSERT(OlympusLiftVars, 0x74);
 
 /* Warps (type 0x4C, MOJO kind 0x53; Warp_Update) and the scripted warps that end in it
- * (func_80038AE0, func_80039BCC, func_80039D50, func_80039E30, func_80039FD4). */
+ * (GosWarp_Update, OlympusKeyWarp_Update, OlympusBraxWarp_Update, OlympusPedWarp_Update, OlympusBlockWarp_Update). */
 typedef struct WarpVars {
     /* 0x02C */ s32 area; /* MOJO p0: area it leads to */
     /* 0x030 */ s32 warpInId; /* MOJO p1: warp-in point (and GENOBJ camera) to arrive at */
@@ -130,13 +130,13 @@ typedef struct WarpVars {
     /* 0x054 */ s32 range; /* MOJO p10: player distance that starts it */
     /* 0x058 */ s32 fxStarted; /* script: sound and effects started */
     /* 0x05C */ struct Object *watched; /* script: shrine, pedestal or lift platform it waits for */
-    /* 0x060 */ struct Object *statue; /* script: statue that takes the pedestal's model (func_80039E30) */
+    /* 0x060 */ struct Object *statue; /* script: statue that takes the pedestal's model (OlympusPedWarp_Update) */
     /* 0x064 */ u8 pad_64[0x18];
     /* 0x07C */ s32 state; /* 0 wait, 1 fade start, 2 wait for the fade, 3 arrive */
     /* 0x080 */ u8 pad_80[0x4];
     /* 0x084 */ s32 unk_84; /* 5 in the MOJO template (Mojo_SetProperty), never read */
     /* 0x088 */ u8 pad_88[0x4];
-    /* 0x08C */ struct Object *effects[4]; /* script: effect objects 0x73..0x76 (func_8007CE1C) */
+    /* 0x08C */ struct Object *effects[4]; /* script: effect objects 0x73..0x76 (WarpFx_CreateLayer) */
     /* 0x09C */ u8 pad_9C[0x4];
 } WarpVars;
 SIZE_ASSERT(WarpVars, 0x74);
@@ -248,7 +248,7 @@ typedef struct StoryPictureVars {
 } StoryPictureVars;
 SIZE_ASSERT(StoryPictureVars, 0x74);
 
-/* Area switch objects (gSwitchObjects, MOJO kind 0x42; func_8003D4CC). */
+/* Area switch objects (gSwitchObjects, MOJO kind 0x42; SwitchObj_RemovePressed). */
 typedef struct SwitchVars {
     /* 0x02C */ s32 pressedModel; /* MOJO p0: model left in its place: 0 slot 0x66, 1 slot 0x67 */
     /* 0x030 */ s32 varMask; /* MOJO p1: bits of the area's gDialogVars word that remove it */
@@ -284,7 +284,7 @@ typedef struct TargetMarkerVars {
 } TargetMarkerVars;
 SIZE_ASSERT(TargetMarkerVars, 0x74);
 
-/* Falling blocks (MOJO kind 0x56; func_8000D170). */
+/* Falling blocks (MOJO kind 0x56; FallingBlock_Update). */
 typedef struct FallingBlockVars {
     /* 0x02C */ s32 shake; /* screen shake strength */
     /* 0x030 */ s32 moveFrames; /* frames left moving */
@@ -300,7 +300,7 @@ typedef struct FallingBlockVars {
 } FallingBlockVars;
 SIZE_ASSERT(FallingBlockVars, 0x74);
 
-/* Model 0x38 that breaks when the player comes near (func_8000D298, func_8000D45C). */
+/* Model 0x38 that breaks when the player comes near (CollapsingHut_Create, CollapsingHut_Update). */
 typedef struct BreakOnApproachVars {
     /* 0x02C */ u8 pad_2C[0x28];
     /* 0x054 */ s32 range; /* player distance that starts it */
@@ -328,7 +328,7 @@ typedef struct PickupItemVars {
 } PickupItemVars;
 SIZE_ASSERT(PickupItemVars, 0x74);
 
-/* Breaking animation of a breakable (type 0xB, Breakables_LoadModels; func_8000E438). */
+/* Breaking animation of a breakable (type 0xB, Breakables_LoadModels; BreakAnim_Update). */
 typedef struct BreakAnimVars {
     /* 0x02C */ struct Object *host; /* object it plays on, destroyed at the end; NULL none */
     /* 0x030 */ u8 pad_30[0x70];

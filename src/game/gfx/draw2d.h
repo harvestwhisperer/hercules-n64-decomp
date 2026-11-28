@@ -13,7 +13,7 @@ void Text_Puts(char *s);
 void SetPrimColor(s32 r, s32 g, s32 b, s32 a);
 void Text_SetColor(s32 r, s32 g, s32 b);
 void Text_SetColorAlpha(s32 r, s32 g, s32 b, s32 a);
-void func_8001F28C(s32 r, s32 g, s32 b, s32 a);
+void Text_SetColorRGBA(s32 r, s32 g, s32 b, s32 a);
 s32 Text_GetWidth(char *s);
 void Font_MeasureGlyphs(u8 *glyphs, s32 width, s32 height, s32 count);
 void Text_PutsCentered(char *s);

@@ -31,7 +31,7 @@ for a number of ticks.
   `ScreenShake`, tu_304C0 `Obj_TakeDamage`, tu_66C50 `Iolaus_Update`, tu_6BA50
   `Hercules_AnimMove`/`Hercules_Update`, tu_72FD0 `Serena_Update`/`Serena_Actions`, tu_7A8B0 `HitEffect_Create`).
 - Data owned: `.data` `sRumbleOffTicks..sRumblePulsed` (state, strength tables); the piece also holds
-  `0x800B4BA8..0x800B4BBF` (`0,0,0,0,1` and `D_800B4BBC`, read by `func_800288EC` in src/game/ui/save):
+  `0x800B4BA8..0x800B4BBF` (`0,0,0,0,1` and `D_800B4BBC`, read by `WaitButton_State` in src/game/ui/save):
   probably the next object's data, not checked. `.bss` `0x801453D0..0x80145E00`: thread + stack
   (0x9B0), ring, index, counter, timer message, port, `OSMesg[4]`, `OSTimer`, `OSMesgQueue`
   (`gRumbleQueue` is sized 0x58 by splat; the queue is 0x18, the rest is padding up to `fade`'s

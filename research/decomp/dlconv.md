@@ -24,31 +24,31 @@ The flag of every triangle is its first vertex, the same convention as `Model_Co
 **No callers in any version.** No `jal` to any of the five functions, no `%hi/%lo` reference, and
 no word in any of the four ROMs equals one of their addresses (or `D_800A86F8`), so this is dead code
 that was linked in. Its only external links are two resource helpers that are themselves used only
-from here: `func_8001B038(i)` (`rsc_get_data(D_800ADEB8[i][0])`, the texture) and
-`func_8001AFE0(i)` (`D_800ADEB8[i][1] & 7`, the texture's render class); `D_800ADEB8` holds a
+from here: `TexList_GetData(i)` (`rsc_get_data(gTexList[i][0])`, the texture) and
+`TexList_GetRenderClass(i)` (`gTexList[i][1] & 7`, the texture's render class); `gTexList` holds a
 single zero entry in the ROM (`research/decomp/resource.md`). It looks like an earlier
 model/terrain path that the `0x103` RSP model format and `Model_Convert` replaced
 (`src/game/gfx/model`), but nothing in the ROM confirms that.
 
 Per function:
 
-- `func_80011280(cmd, vtx, dl)`: alpha 0x80, triangle pairing, `0x7012 i` = `gDPPipeSync`,
+- `DlConv_LightColor(cmd, vtx, dl)`: alpha 0x80, triangle pairing, `0x7012 i` = `gDPPipeSync`,
   lights 3 and 2 black (`gSPLightColor`, `G_MW_LIGHTCOL` offsets 0x30/0x34/0x18/0x1C), light 1 =
   `D_800A86F8[i & 3]` packed as `r << 24 | g << 16 | b << 8`.
-- `func_8001176C(cmd, vtx, dl, texBase)`: alpha 0xA0, no pairing, `0x7012 i` = `gDPPipeSync` +
-  `gDPLoadTextureBlock(func_8001B038(i + texBase), RGBA, 32b, 32, 32, wrap, masks 5/5)`.
-- `func_80011B6C(cmd, vtx, dl, texBase)`: alpha 0x80, pairing, `0x7012 i` = the same load with
+- `DlConv_TexRGBA32(cmd, vtx, dl, texBase)`: alpha 0xA0, no pairing, `0x7012 i` = `gDPPipeSync` +
+  `gDPLoadTextureBlock(TexList_GetData(i + texBase), RGBA, 32b, 32, 32, wrap, masks 5/5)`.
+- `DlConv_TexRGBA16(cmd, vtx, dl, texBase)`: alpha 0x80, pairing, `0x7012 i` = the same load with
   `(i & 0x3F) + texBase` as RGBA16 32x32.
-- `func_80012080(cmd, vtx, dl, texBase)`: starts with `gDPSetRenderMode(G_RM_AA_ZB_OPA_SURF,
+- `DlConv_TexRenderMode(cmd, vtx, dl, texBase)`: starts with `gDPSetRenderMode(G_RM_AA_ZB_OPA_SURF,
   G_RM_AA_ZB_OPA_SURF2)`; pairing; `0x7012 i` = RGBA16 32x32 load of `i + texBase`, then
-  `func_8001AFE0(i + texBase)` picks the render mode (0 `AA_ZB_OPA_SURF`, 1 `AA_ZB_TEX_EDGE`,
+  `TexList_GetRenderClass(i + texBase)` picks the render mode (0 `AA_ZB_OPA_SURF`, 1 `AA_ZB_TEX_EDGE`,
   2 `AA_ZB_XLU_SURF`), emitted only when it changes.
-- `func_80012648(cmd, vtx, dl)`: alpha 0x80, no pairing, `0x7012` operand skipped.
+- `DlConv_Plain(cmd, vtx, dl)`: alpha 0x80, no pairing, `0x7012` operand skipped.
 
-**Triangle-pairing quirk.** `func_80011280` and `func_80011B6C` emit
+**Triangle-pairing quirk.** `DlConv_LightColor` and `DlConv_TexRGBA16` emit
 `gSP2Triangles(dl++, a, b, c, d, e, f, a, d)`: the first triangle gets flag `d` and the second is
 `(e, f, a)` with flag `d`, i.e. the arguments are passed as if the macro were `(v00, v01, v02, v10,
-v11, v12, flag0, flag1)`. `func_80012080` has the correct `gSP2Triangles(dl++, a, b, c, a, d, e,
+v11, v12, flag0, flag1)`. `DlConv_TexRenderMode` has the correct `gSP2Triangles(dl++, a, b, c, a, d, e,
 f, d)`. Both are what the ROM computes (the flag tests in the generated code fold to the
 argument that equals the flag).
 
@@ -72,11 +72,11 @@ argument that equals the flag).
 
 | Function | What | Callers | Status | Proposed name |
 |---|---|---|---|---|
-| `func_80011280` | command stream → DL, light-color command | none | matching (all versions) | — |
-| `func_8001176C` | command stream → DL, RGBA32 texture command, alpha 0xA0 | none | matching (all versions) | — |
-| `func_80011B6C` | command stream → DL, RGBA16 texture command (index & 0x3F) | none | matching (all versions) | — |
-| `func_80012080` | command stream → DL, RGBA16 texture command + render-mode switching | none | matching (all versions) | — |
-| `func_80012648` | command stream → DL, no texture/light command | none | matching (all versions) | — |
+| `DlConv_LightColor` | command stream → DL, light-color command | none | matching (all versions) | — |
+| `DlConv_TexRGBA32` | command stream → DL, RGBA32 texture command, alpha 0xA0 | none | matching (all versions) | — |
+| `DlConv_TexRGBA16` | command stream → DL, RGBA16 texture command (index & 0x3F) | none | matching (all versions) | — |
+| `DlConv_TexRenderMode` | command stream → DL, RGBA16 texture command + render-mode switching | none | matching (all versions) | — |
+| `DlConv_Plain` | command stream → DL, no texture/light command | none | matching (all versions) | — |
 
 ## Proposed renames
 
@@ -91,7 +91,7 @@ display list") and differ only in the `0x7012` command.
 - `D_800A86F8+0x4`, `D_800A86F8+0x8`: delete (elements of `D_800A86F8`); add a label at `0x800A8728`
   (size `0x68`) for the unreferenced rest of the object's `.data`, or move it to
   `src/game/gfx/renderstate` if that object turns out to own it.
-- `func_8001B038`, `func_8001AFE0` (`src/game/core/resource`): their only callers are these unused
+- `TexList_GetData`, `TexList_GetRenderClass` (`src/game/core/resource`): their only callers are these unused
   functions, so they are dead too.
 - No `docs/version_diffs.md` line (no version differences).
 
@@ -109,15 +109,33 @@ display list") and differ only in the `0x7012` command.
   (red << 24)` give the ROM's load order `[0] [1] [2]` with the OR order `[2] [1] [0]`.
 - A separate index variable for `0x7012` (`idx = *cmd++ & 3`) keeps it in `$v1`; reusing the loop
   counter `i` moves it to `$a1`.
-- `func_80011B6C` compares the next command with `lhu` (`(u16)*cmd == 0x7003`), the other two
+- `DlConv_TexRGBA16` compares the next command with `lhu` (`(u16)*cmd == 0x7003`), the other two
   pairing functions with `lh` (`*cmd == 0x7003`).
 - `if (type == 1) { if (mode != type) ... }` gives the ROM's branches; `type == 1 && mode != 1`
   becomes `xori/sltiu/and` set-on-condition code. The `mode = n` store comes after the
   `gDPSetRenderMode`.
-- `func_80012080`: `vtxIndex = 0` after the first `gDPSetRenderMode` reproduces the prologue order.
+- `DlConv_TexRenderMode`: `vtxIndex = 0` after the first `gDPSetRenderMode` reproduces the prologue order.
 
 ## Identification pass
 
-- TU stays unnamed: no string, caller or sibling evidence for these dead converters.
+- TU named `dlconv` from behaviour (no string, caller or sibling evidence for these dead converters).
 - `D_800A86F8` keeps no `size`: a 0x30 size makes splat's PAL auto label `D_800A8D48` collide
   with the us-named `D_800A8D48` of `src/game/core/main`.
+
+## Naming pass (remaining placeholders)
+
+Naming pass: the five converters get `DlConv_` names (the TU's tentative id) after the one
+thing that tells them apart, the handling of command `0x7012`. All tentative: no caller, string or
+other project names them.
+
+- `DlConv_LightColor`: `0x7012 i` = `gDPPipeSync`, lights 3 and 2 black, light 1 =
+  `D_800A86F8[i & 3]`; vertex alpha 0x80; pairs triangles. No callers.
+- `DlConv_TexRGBA32`: `0x7012 i` = 32x32 RGBA32 load of `TexList_GetData(i + texBase)`;
+  vertex alpha 0xA0; no pairing. No callers.
+- `DlConv_TexRGBA16`: `0x7012 i` = 32x32 RGBA16 load of `(i & 0x3F) + texBase`;
+  alpha 0x80; pairing. No callers.
+- `DlConv_TexRenderMode`: as `DlConv_TexRGBA16` (index unmasked), plus a render-mode
+  switch by the texture's class (`TexList_GetRenderClass`: opaque / texture edge / translucent) when it
+  changes. No callers.
+- `DlConv_Plain`: `0x7012` operand skipped (no texture, no light); alpha 0x80; no
+  pairing. No callers.

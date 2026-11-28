@@ -263,7 +263,7 @@ INCLUDE_ASM("src/game/actors/satyr", Satyr_ShootClose);
 /* State 6: as state 3 with the standing animation. */
 #ifdef NON_MATCHING
 /* Register allocation: the class and the heading swap $s1/$s2. */
-s32 func_80056348(Object *obj) {
+s32 Satyr_ChargeBlocked(Object *obj) {
     s32 next;
     s32 angle;
 
@@ -290,7 +290,7 @@ s32 func_80056348(Object *obj) {
     return next;
 }
 #else
-INCLUDE_ASM("src/game/actors/satyr", func_80056348);
+INCLUDE_ASM("src/game/actors/satyr", Satyr_ChargeBlocked);
 #endif
 
 /* State 11 (left its sector): shoots at the player (as state 4) while within D_80146588,
@@ -332,7 +332,7 @@ INCLUDE_ASM("src/game/actors/satyr", Satyr_Stranded);
 #endif
 
 /* State 7: walks on the spot. */
-s32 func_80056698(Object *obj) {
+s32 Satyr_WalkInPlace(Object *obj) {
     ModelActor_SetAnim(obj, 0x134, 0x100);
     ModelActor_AnimLoop(obj);
     return 7;
@@ -361,7 +361,7 @@ s32 Satyr_Turn(Object *obj) {
 }
 
 /* State 9: does nothing. */
-s32 func_80056764(Object *obj) {
+s32 Satyr_Freeze(Object *obj) {
     return 9;
 }
 
@@ -454,16 +454,16 @@ void Satyr_Update(Object *obj) {
             next = Satyr_BackOff(obj);
             break;
         case 6:
-            next = func_80056348(obj);
+            next = Satyr_ChargeBlocked(obj);
             break;
         case 7:
-            next = func_80056698(obj);
+            next = Satyr_WalkInPlace(obj);
             break;
         case 8:
             next = Satyr_Turn(obj);
             break;
         case 9:
-            next = func_80056764(obj);
+            next = Satyr_Freeze(obj);
             break;
         case 10:
             next = Satyr_ShootClose(obj);
@@ -1095,7 +1095,7 @@ void Arrow_Update(Object *arrow) {
                             Cyclops_Collide(target, NULL, NULL, 0, 50, 20, 0, 0, 1);
                             break;
                         case 0x18:
-                            func_8004E72C(target, NULL, NULL, 0, 50, 20, 0, 0, 1, 1);
+                            Warrior_Collide(target, NULL, NULL, 0, 50, 20, 0, 0, 1, 1);
                             break;
                         case 0x19:
                             Thief_Contact(target, NULL, NULL, 0, 50, 20, 0, 0, 1);

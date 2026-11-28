@@ -1,7 +1,7 @@
 # src/game/ui/save  us 27F10-2ABE0  38 functions  (not in us: RegionLockout_Draw, RegionCheck_State)
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
-START | SaveMenu_Step | 80027310 | 0x30 | - | NoController_State PakNotice_State RumbleInsert_State PakCheck_State NoPak_State PakDamaged_State PakRepairAsk_State PakRepairOk_State PakRepairFailed_State PakFull_State NoteMenu_State func_800288EC Legal_State DevScreen_State SaveMenu_Create | - | - | - | 0 | -
-open ro ok | func_80027340 | 80027340 | 0x2C | - | Legal_State DevScreen_State | - | - | tu_1FCA0 | 0 | -
+START | SaveMenu_Step | 80027310 | 0x30 | - | NoController_State PakNotice_State RumbleInsert_State PakCheck_State NoPak_State PakDamaged_State PakRepairAsk_State PakRepairOk_State PakRepairFailed_State PakFull_State NoteMenu_State WaitButton_State Legal_State DevScreen_State SaveMenu_Create | - | - | - | 0 | -
+open ro ok | ScrollingBackdrop_Draw | 80027340 | 0x2C | - | Legal_State DevScreen_State | - | - | tu_1FCA0 | 0 | -
 no | NoController_State | 8002736C | 0x128 | - | - | data:sSaveMenuStates:1 | SaveMenu_Step NoController_Draw | resource tu_1DEA0 tu_1FCA0 | 0 | -
 no | PakNotice_State | 80027494 | 0x74 | - | - | data:sSaveMenuStates:1 | SaveMenu_Step PakNotice_Draw | audio | 0 | -
 no | RumbleInsert_State | 80027508 | 0xA4 | - | - | data:sSaveMenuStates:1 | SaveMenu_Step RumbleInsert_Draw SaveMenu_DrawBackground Menu_MoveCursor | audio tu_1DEA0 | 0 | -
@@ -22,10 +22,10 @@ no | PakFull_Draw | 800285CC | 0x1F0 | - | PakFull_State | - | Strings_Get Menu_
 no | SaveMenu_DrawBackground | 800287BC | 0x70 | - | RumbleInsert_State PakCheck_State NoPak_State PakDamaged_State PakRepairAsk_State PakRepairOk_State PakRepairFailed_State PakFull_State NoteMenu_State | - | - | resource tu_1FCA0 | 0 | -
 no | Strings_Get | 8002882C | 0x44 | - | RumbleInsert_Draw NoPak_Draw PakDamaged_Draw PakRepairAsk_Draw PakRepairOk_Draw PakRepairFailed_Draw PakFull_Draw NoController_Draw Legal_Draw DevScreen_Draw PakNotice_Draw NoteMenu_Draw | dialog:1 level:2 | - | - | 0 | -
 open ro ok | NoteMenu_State | 80028870 | 0x7C | - | - | data:sSaveMenuStates:1 | SaveMenu_Step SaveMenu_DrawBackground NoteMenu_Draw | audio | 0 | -
-no | func_800288EC | 800288EC | 0xC8 | - | - | data:sSaveMenuStates:1 | SaveMenu_Step | audio tu_19450 tu_1C7E0 | 0 | -
+no | WaitButton_State | 800288EC | 0xC8 | - | - | data:sSaveMenuStates:1 | SaveMenu_Step | audio tu_19450 tu_1C7E0 | 0 | -
 no | SaveMenu_End | 800289B4 | 0x3C | - | - | data:sSaveMenuStates:1 | - | tu_0A450 tu_18AA0 | 0 | -
-open ro ok | Legal_State | 800289F0 | 0x110 | - | - | data:sSaveMenuStates:1 | SaveMenu_Step func_80027340 Legal_Draw | audio resource tu_18AA0 tu_26510 | 0 | -
-no | DevScreen_State | 80028B00 | 0x148 | - | - | data:sSaveMenuStates:1 | SaveMenu_Step func_80027340 DevScreen_Draw | fade resource tu_18AA0 tu_26510 | 0 | -
+open ro ok | Legal_State | 800289F0 | 0x110 | - | - | data:sSaveMenuStates:1 | SaveMenu_Step ScrollingBackdrop_Draw Legal_Draw | audio resource tu_18AA0 tu_26510 | 0 | -
+no | DevScreen_State | 80028B00 | 0x148 | - | - | data:sSaveMenuStates:1 | SaveMenu_Step ScrollingBackdrop_Draw DevScreen_Draw | fade resource tu_18AA0 tu_26510 | 0 | -
 no | SaveMenu_Create | 80028C48 | 0xA8 | - | - | tu_272F0:1 | SaveMenu_Step | string tu_18AA0 | 0 | -
 no | NoController_Draw | 80028CF0 | 0x178 | - | NoController_State | - | Strings_Get | resource tu_1FCA0 | 0 | -
 no | Legal_Draw | 80028E68 | 0x218 | - | Legal_State | - | Strings_Get | resource tu_1FCA0 | 0 | -

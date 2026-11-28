@@ -80,7 +80,7 @@ There is high confidence that a cut lies at `8002F8C0` or `8002F9F0`, and medium
   - The story's own variables `gCreditsStringsId-98` sit in the level-table piece, so story code (after `8003A580`) would reference another object's data.
 
 **Other notes.**
-- `func_8003D4CC`/`func_8003D5F8` at the end of the level module are level helpers (kill flagged objects, spawn replacement). `8003D4CC` is public (`tu_5EF90`, `tu_63E70`).
+- `SwitchObj_RemovePressed`/`Obj_ReplaceModel` at the end of the level module are level helpers (kill flagged objects, spawn replacement). `8003D4CC` is public (`tu_5EF90`, `tu_63E70`).
 - `Obj_PushOutOfBox` (collision, called by `tu_0A450`) reads the triangle arrays `gModelSlotBoundsMax`/`gModelSlotBoundsMin`, which `tu_3E260`'s DL interpreters fill. That is consistent with group A being collision.
 
 ## src/game/gfx/model (us 3E260-42CF0)
@@ -99,7 +99,7 @@ src/game/gfx/model CheckRdramAddr candidate model actors: shadows/animation help
 - `8003D700`: reject (high). `8003D660` (pointer range check, "below/above 0x%x") is called only by `8003D700`/`8003F3F4`, and `8003D6B8` only by `8003F8D4`. Both would be stranded before the cut.
 - `8003FA90`: reject (high).
   - `8003D700→8004200C` crosses it; `8004200C` is static-like (camera-relative visibility test) at the TU end.
-  - The function-static flag `D_800B5AB0` is set by `8003F874` and read by `800411C0`. It is `tu_3E260`'s only `.data`: one word followed by 12 zero bytes up to `tu_42CF0`'s piece, so it is static to one object.
+  - The function-static flag `gModelRgba16Repeat` is set by `8003F874` and read by `800411C0`. It is `tu_3E260`'s only `.data`: one word followed by 12 zero bytes up to `tu_42CF0`'s piece, so it is static to one object.
   - `8003FA90` is the clamped twin of `8003F9E4`.
 - `8003FC00`: reject (high). Same reasons, and it sits in the middle of the `+0x178` animation helper family.
 - `80040184` is `no` and `800411C0` is `ro SHARED`, so the DL interpreters cannot start their own object either.

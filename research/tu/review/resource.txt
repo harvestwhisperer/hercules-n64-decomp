@@ -14,16 +14,16 @@ no | Resource_FreeAll | 8001AE34 | 0x6C | - | - | tu_19450:1 | - | tu_1D580 | 0 
 open ro ok | Resource_Init | 8001AEA0 | 0x44 | - | - | memory:1 | - | - | 0 | -
 no | Resource_Load | 8001AEE4 | 0x50 | - | Resource_LoadSka ModelSlot_LoadWithGeom ModelSlot_Load | dialog:4 fade:3 level:6 mojo:2 pause:3 save:2 tu_0A450:4 tu_6BA50:1 tu_72FD0:1 tu_7A8B0:15 | Resource_Read | - | 0 | -
 no | Resource_GetLoaded | 8001AF34 | 0x20 | - | ModelSlot_LoadWithGeom ModelSlot_Load | - | - | - | 0 | -
-? ro ok | rsc_get_data | 8001AF54 | 0x6C | - | Resource_GetSka func_8001B038 TexBank_Set | dialog:4 level:7 mojo:1 pause:6 save:15 ska:1 tu_0A450:7 tu_13540:2 tu_1FCA0:4 tu_3E260:4 tu_6BA50:1 tu_72FD0:1 tu_7A8B0:4 | - | tu_19450 | 2 | NULL guid(%d) %s %d || D:/Dev/Hercules/RESOURCE.c
+? ro ok | rsc_get_data | 8001AF54 | 0x6C | - | Resource_GetSka TexList_GetData TexBank_Set | dialog:4 level:7 mojo:1 pause:6 save:15 ska:1 tu_0A450:7 tu_13540:2 tu_1FCA0:4 tu_3E260:4 tu_6BA50:1 tu_72FD0:1 tu_7A8B0:4 | - | tu_19450 | 2 | NULL guid(%d) %s %d || D:/Dev/Hercules/RESOURCE.c
 open ro ok | Resource_GetSize | 8001AFC0 | 0x20 | - | TexBank_Set | - | - | - | 0 | -
-open ro ok | func_8001AFE0 | 8001AFE0 | 0x18 | - | - | tu_11E80:1 | - | - | 0 | -
+open ro ok | TexList_GetRenderClass | 8001AFE0 | 0x18 | - | - | tu_11E80:1 | - | - | 0 | -
 no | ModelSlot_GetDL | 8001AFF8 | 0x18 | - | - | tu_0A450:1 tu_272F0:1 tu_3E260:1 | - | - | 0 | -
 open ro ok | func_8001B010 | 8001B010 | 0x8 | - | - | tu_0A450:1 | - | - | 0 | -
-no | func_8001B018 | 8001B018 | 0x20 | - | - | level:3 mojo:2 tu_0A450:2 tu_6BA50:1 tu_7A8B0:8 | ModelSlot_Load | - | 0 | -
-no | func_8001B038 | 8001B038 | 0x30 | - | - | tu_11E80:3 | rsc_get_data | - | 0 | -
+no | Resource_LoadModelMode0 | 8001B018 | 0x20 | - | - | level:3 mojo:2 tu_0A450:2 tu_6BA50:1 tu_7A8B0:8 | ModelSlot_Load | - | 0 | -
+no | TexList_GetData | 8001B038 | 0x30 | - | - | tu_11E80:3 | rsc_get_data | - | 0 | -
 no | ModelSlot_LoadWithGeom | 8001B068 | 0x47C | - | - | mojo:1 tu_0A450:2 tu_46700:1 | Resource_Load Resource_GetLoaded | geometry string tu_19450 tu_1D580 tu_1DB90 tu_3E260 | 2 | -
 no | Sector_Translate | 8001B4E4 | 0xC0 | - | - | mojo:1 | - | tu_19450 | 1 | Sector out of range:%d\n
 no | Sector_Load | 8001B5A4 | 0x284 | - | - | mojo:1 | - | tu_19450 tu_1D580 tu_1DB90 | 2 | wrong rsp vers. Need:%d Is:%d\n || Sector[%d] pt %d not found!\n
-no | ModelSlot_Load | 8001B828 | 0x348 | - | Resource_LoadModel func_8001B018 | - | Resource_Load Resource_GetLoaded | tu_19450 tu_1D580 tu_1DB90 tu_3E260 | 2 | -
+no | ModelSlot_Load | 8001B828 | 0x348 | - | Resource_LoadModel Resource_LoadModelMode0 | - | Resource_Load Resource_GetLoaded | tu_19450 tu_1D580 tu_1DB90 tu_3E260 | 2 | -
 open ro ok | TexBank_Set | 8001BB70 | 0x4C | - | - | mojo:1 | Resource_GetSize rsc_get_data | - | 0 | -
 no | TexBank_Get | 8001BBBC | 0x24 | - | - | tu_3E260:2 | - | - | 0 | -

@@ -2,7 +2,7 @@
 
 TUs: tu_42CF0, tu_46700, tu_47630, tu_47E30, tu_4A0E0, tu_525B0, tu_54760, tu_56610, tu_5E9E0, tu_5EF90.
 
-Result: 3 cuts (tu_4A0E0 at func_8004B750; tu_56610 at Npc_PushOut and Geom_GatherSubset). All other
+Result: 3 cuts (tu_4A0E0 at Warrior_Draw; tu_56610 at Npc_PushOut and Geom_GatherSubset). All other
 `ro ok` candidates are rejected.
 
 ## Tool issue (affects every batch)
@@ -117,17 +117,17 @@ Two alignment facts that help with judging cuts:
    then helpers, then an update called by the common actor-update caller set):
    - Cyclops_Create..Cyclops_Footsteps: **Cyclops?** (`DLCYKE_AWAKEN`, `DLCYKE_DEFEATED`), update
      Cyclops_Collide, .data `D_800B5B10`.
-   - func_8004B750..func_8005175C: **Ares** (`DLSTR06_ARES_DEFEATED` in func_8004BC6C), init
-     func_8004B80C, update func_8004E72C, .data `gAresWave`, static .bss
+   - Warrior_Draw..Warrior_LoadAnimSet1: **Ares** (`DLSTR06_ARES_DEFEATED` in Warrior_Defeated), init
+     Warrior_Create, update Warrior_Collide, .data `gAresWave`, static .bss
      `sAresCopy1/74`.
 
 2. Spec:
    ```
    src/game/actors/cyclops Cyclops_Create candidate actor DLCYKE (Cyclops?)
-   src/game/actors/ares func_8004B750 candidate Ares actor (DLSTR06_ARES_DEFEATED)
+   src/game/actors/ares Warrior_Draw candidate Ares actor (DLSTR06_ARES_DEFEATED)
    ```
 
-3. Cut at func_8004B750: **high**.
+3. Cut at Warrior_Draw: **high**.
    - Calls: no call in either direction between the two groups. Each group has its own init
      (both called from tu_5EF90) and its own update (both called from tu_2E080, tu_56610,
      tu_66C50, tu_6BA50, tu_72FD0), so they are two parallel copies of the actor layout.
@@ -184,7 +184,7 @@ Two alignment facts that help with judging cuts:
      Satyr_Update). Init Satyr_Create; update Satyr_Collide (common caller set). Distance
      classes come from Satyr_InitRanges/Satyr_DistanceClass (thresholds 1000/1700/5000/6000 in static
      .bss `D_80146580-90`). Arrow_Update is a type switch into every actor's update.
-   - Npc_PushOut..func_8005C128: town NPCs. Init per NPC, all spawned by tu_5EF90:
+   - Npc_PushOut..Critter_Update: town NPCs. Init per NPC, all spawned by tu_5EF90:
      `DLSALMO_SHOPPING`, Chiron (.data `gChironDialogs` -> `DLCHER_DIALOG`, `DLCHER_ALPSIUS`),
      `DLAPHRO_FIRSTCONTACT`, `DLSCRIB_FIRST`/`DLSCRIB_SAVE`, `DLCAT_START`, `DLLG_START`,
      `DLMAYOR_START`, `DLHEPH_START`, `DLBAKER_START`, `DLZEUS_START`, `DLFARMR_START`.
@@ -231,7 +231,7 @@ Two alignment facts that help with judging cuts:
 
    Rejected:
    - Satyr_DistanceClass (`ro ok`): shares the static .bss thresholds `D_80146580-90` with
-     Satyr_InitRanges (writer). Also static: only callers are Satyr_Walk..func_80056348. High.
+     Satyr_InitRanges (writer). Also static: only callers are Satyr_Walk..Satyr_ChargeBlocked. High.
    - Satyr_FacePlayer (`ro ok`): static Satyr_DistanceClass (before) is called from both sides. High.
    - Salmoneus_Create (`ro ok`): see above. The DLCHER .rodata/.data ties Npc_PushOut to
      Chiron_Create. Salmoneus_Create is an ordinary NPC init like the others, using the same

@@ -133,13 +133,13 @@ void Iolaus_LoadPlayer(s32 type) {
     Resource_LoadSka(0x8C, RES(0x5B2, 0x593), 0);
     Resource_LoadSka(0x93, RES(0x5AD, 0x58E), 0);
     SetAllocTag(1);
-    func_8003F874(0);
+    Model_SetRgba16Repeat(0);
     if (type == 3) {
         Resource_LoadModel(3, RES(0x5AB, 0x58C));
     } else {
         Resource_LoadModel(4, RES(0x5AC, 0x58D));
     }
-    func_8003F874(1);
+    Model_SetRgba16Repeat(1);
     Resource_LoadSka(0x73, RES(0x504, 0x4E6), 0);
     Resource_LoadSka(0x92, RES(0x5AF, 0x590), 0);
     Resource_LoadSka(0x7E, RES(0x5B1, 0x592), 0);
@@ -148,13 +148,13 @@ void Iolaus_LoadPlayer(s32 type) {
 /* Loads the model of `type` (3 or 4) and the three animations shared by both forms. */
 void Iolaus_LoadModel(s32 type) {
     SetAllocTag(1);
-    func_8003F874(0);
+    Model_SetRgba16Repeat(0);
     if (type == 3) {
         Resource_LoadModel(3, RES(0x5AB, 0x58C));
     } else {
         Resource_LoadModel(4, RES(0x5AC, 0x58D));
     }
-    func_8003F874(1);
+    Model_SetRgba16Repeat(1);
     Resource_LoadSka(0x73, RES(0x504, 0x4E6), 0);
     Resource_LoadSka(0x92, RES(0x5AF, 0x590), 0);
     Resource_LoadSka(0x7E, RES(0x5B1, 0x592), 0);
@@ -1439,7 +1439,7 @@ animated:
                 ModelActor_StartAnim(obj, 0x7B, 0x100);
                 obj->vars.iolaus.actionState = 7;
             }
-            func_8000BF04(obj, obj->floorY);
+            Player_Land(obj, obj->floorY);
         } else if ((obj->vars.iolaus.actionState == 0 || obj->vars.iolaus.guarding != 0) && obj->worldPos[1] - obj->floorY > 500.0f) {
             if (obj->vars.iolaus.groundState == 0) {
                 obj->vars.iolaus.groundState = 1;
@@ -1692,7 +1692,7 @@ s32 Iolaus_ScanContacts(Object *obj) {
                 hit = Cyclops_Collide(o, obj, range, reach, damage, arg5, pushOther, knockDown, arg8);
                 break;
             case 0x18:
-                hit = func_8004E72C(o, obj, range, reach, damage, arg5, pushOther, knockDown, arg8,
+                hit = Warrior_Collide(o, obj, range, reach, damage, arg5, pushOther, knockDown, arg8,
                                     canBlock);
                 break;
             case 0x19:
@@ -1811,7 +1811,7 @@ s32 Iolaus_ScanContacts(Object *obj) {
     if (sel != NULL) {
         switch (sel->type) {
             case 0x18:
-                if (sel->update == func_8004F9DC) {
+                if (sel->update == Warrior_WaitDialog) {
                     obj->vars.iolaus.interactIcon = 0x10;
                 }
                 break;

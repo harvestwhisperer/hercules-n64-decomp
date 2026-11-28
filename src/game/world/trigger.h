@@ -90,8 +90,8 @@ extern s32 gTrigChironPoint6;          /* DLCHER_POINT6 */
 extern s32 gTrigChironPoint8;          /* DLCHER_POINT8: starts the timed run */
 extern s32 gTrigChironFail;          /* DLCHER_FAIL */
 extern s32 gTrigChironLadder;          /* DLCHER_LADDER */
-extern s32 D_80151824;          /* mnemlair: callback func_800389E8 */
-extern s32 D_80151868;          /* area 5: callback func_8003A194 */
+extern s32 D_80151824;          /* mnemlair: callback MnemLair_TriggerUpdate */
+extern s32 D_80151868;          /* area 5: callback Chasm_TriggerUpdate */
 extern s32 gTrigChironSucceed;          /* DLCHER_SUCCEED */
 extern s32 gTrigChironGrab;          /* DLCHER_GRAB */
 extern s32 gTrigChironDummyGrab;          /* DLCHER_DUMMY_GRAB */

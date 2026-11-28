@@ -87,12 +87,12 @@ cameras `vars.genObjCamera`, floor surface `vars.surface.color[]`, Cyclops `vars
 | `Iolaus_AnimMove` | movement driven by animation frame: combo steps/turn/hop, ledge climb, vine climb by stick, dodges | `Iolaus_Update` | matching | `Iolaus_AnimMove` (tentative) |
 | `Iolaus_ComboNext` | combo continuation (state 2/4/6 → next hit, face nearest enemy) | `Iolaus_Update` | matching | `Iolaus_ComboNext` (tentative) |
 | `Iolaus_Attack` | attack input (spin, dash, jump attack, first combo hit); returns busy | `Iolaus_Actions` | NON_MATCHING: final `unk_48 != 1` test (11 insns) | `Iolaus_Attack` (tentative) |
-| `Iolaus_Actions` | actions: guard/dodge, attacks, grab vine / use type 0x23, lock-on mark, movement animations | `Iolaus_Update`, `tu_0A450/func_8000BF04` | matching | `Iolaus_Actions` (tentative) |
+| `Iolaus_Actions` | actions: guard/dodge, attacks, grab vine / use type 0x23, lock-on mark, movement animations | `Iolaus_Update`, `tu_0A450/Player_Land` | matching | `Iolaus_Actions` (tentative) |
 | `Iolaus_Jump` | jump: R, vel 3800, gravity 11500 − 475 while jumping, none climbing; p2000 L high jump 7600 | `Iolaus_Update`, `tu_0A450/Player_Slide` | matching (us, p2000) | `Iolaus_Jump` (tentative) |
 | `Iolaus_Update` | main player update (see the code comment) | `unk_170` (Create/Init/WalkPath); `tu_0A450/Player_GiveControl`, `Player_Slide`; tested by `Pause_Update` | matching | `Iolaus_Update` (tentative) |
 | `Iolaus_UpdateSector` | sector change (as `Serena_UpdateSector`; `ModifyCamera(0)`) | `Iolaus_Update` | matching | `Iolaus_UpdateSector` (tentative) |
 | `Iolaus_ScanContacts` | collision scan: staff hit boxes per attack frame window, contact handlers, guard, interaction icon (0x10/0x11 vine/0x12/0x15) | `Iolaus_Update` | NON_MATCHING: 2 constant loads + 2 range tests not cross-jumped | `Iolaus_ScanContacts` (tentative) |
-| `Iolaus_TakeHit` | hit taken: stagger 0x78 / knocked down at 175 (0x76/0x77) | `Iolaus_ScanContacts`, `tu_56610/Arrow_Update`, `tu_0A450/func_80010800`, `tu_7A8B0/ParticleGen_UpdateShots` | matching | `Iolaus_TakeHit` (tentative) |
+| `Iolaus_TakeHit` | hit taken: stagger 0x78 / knocked down at 175 (0x76/0x77) | `Iolaus_ScanContacts`, `tu_56610/Arrow_Update`, `tu_0A450/Obj_HitPlayerInRange`, `tu_7A8B0/ParticleGen_UpdateShots` | matching | `Iolaus_TakeHit` (tentative) |
 | `Iolaus_LockedUpdate` | update with the controls locked (trails fade, idle, floor) | `tu_0A450/Player_TakeControl` (as `unk_170`) | matching | — |
 | `Iolaus_WalkPath` | walk the scripted path (anim 0x7C, speed 0x668) | `Iolaus_UpdateSector`, `Iolaus_InitPath`; `tu_0A450/Area_Enter`, `Player_WarpTo`, `Player_GiveControl`, `Warp_Update` | NON_MATCHING: float regs, camera-call arg order (as `Serena_WalkPath`) | `Iolaus_WalkPath` (tentative) |
 | `Iolaus_InitPath` | walk paths per area (0x2E: 3 paths; 0x3C: 14 points, starts walking) | `Iolaus_Create`, `Iolaus_Init` | matching | `Iolaus_InitPath` (tentative) |

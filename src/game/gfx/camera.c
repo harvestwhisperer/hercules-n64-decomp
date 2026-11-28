@@ -52,9 +52,9 @@ extern f32 sCameraSmoothTarget[3];
 extern s32 D_80145FC0, D_80145FC4, D_80145FC8, D_80145FCC;
 extern f32 sCameraClearPos[3];
 
-/* Per-frame function: the stick turns the player (pitch -7000..9000); the camera eases to the
- * player's head and angles. */
-void func_80029FE0(Object *cam) {
+/* Per-frame function: the stick turns the player (pitch -7000..9000); the camera moves to the
+ * player's head (y + 300) and eases to its angles. */
+void Camera_UpdateAim(Object *cam) {
     s32 stick;
     s32 mag;
     f32 fov;
@@ -81,9 +81,9 @@ void func_80029FE0(Object *cam) {
     }
     D_800C8170 = -gPlayer->rotX;
     D_800BDA34 = (gPlayer->rotX - -7000.0f) / 16000.0f;
-    cam->worldPos[0] += func_8001C280(gPlayer->worldPos[0] - cam->worldPos[0], 0);
-    cam->worldPos[1] += func_8001C280(gPlayer->worldPos[1] + 300.0f - cam->worldPos[1], 0);
-    cam->worldPos[2] += func_8001C280(gPlayer->worldPos[2] - cam->worldPos[2], 0);
+    cam->worldPos[0] += DivPow2Away(gPlayer->worldPos[0] - cam->worldPos[0], 0);
+    cam->worldPos[1] += DivPow2Away(gPlayer->worldPos[1] + 300.0f - cam->worldPos[1], 0);
+    cam->worldPos[2] += DivPow2Away(gPlayer->worldPos[2] - cam->worldPos[2], 0);
     cam->rotX = AngleApproach(gPlayer->rotX, cam->rotX, 2);
     cam->rotY = AngleApproach(gPlayer->rotY, cam->rotY, 3);
     Camera_SetViewRotation(cam);
@@ -93,11 +93,11 @@ void func_80029FE0(Object *cam) {
 
 /* Per-frame function: the stick turns the player (pitch -7000..9000); the camera sits at the
  * player's head and eases to its angles. */
-void func_8002A230(Object *cam) {
+void Camera_UpdateFirstPerson(Object *cam) {
     Obj_SavePos(cam);
     gCameraFov = 40.0f;
-    gPlayer->rotY += func_8001C2A0(gContStickX[0], 3) * 80;
-    gPlayer->rotX -= func_8001C2A0(gContStickY[0], 3) * 80;
+    gPlayer->rotY += DivPow2(gContStickX[0], 3) * 80;
+    gPlayer->rotX -= DivPow2(gContStickY[0], 3) * 80;
     if (gPlayer->rotX < -7000) {
         gPlayer->rotX = -7000;
     }
@@ -117,7 +117,7 @@ void func_8002A230(Object *cam) {
 
 /* Whether the point behind the player at the first camera distance has a clear view of the
  * player. */
-s32 func_8002A3A0(void) {
+s32 Camera_BehindPlayerClear(void) {
     f32 pos[3];
 
     pos[0] = gPlayer->worldPos[0] + MulSin(-D_80145FC0, gPlayer->rotY);
@@ -129,7 +129,7 @@ s32 func_8002A3A0(void) {
 /* Per-frame function of the follow modes (camera table default): picks the camera distance and the
  * turn rate from the mode and the player's speed, handles the mode changes (look-behind 7/8, free
  * 9, the C-button view), orbits around the target with quaternion slerps towards the wanted pitch
- * (pitch) and yaw (yaw + target heading), and pulls in when func_8002B1D8 finds the
+ * (pitch) and yaw (yaw + target heading), and pulls in when Camera_ResolveBlockedView finds the
  * view blocked.
  * NON_MATCHING: the two turn-rate divisions are scheduled in the other order (17 instructions). */
 #ifdef NON_MATCHING
@@ -229,7 +229,7 @@ void Camera_UpdateFollow(Object *cam) {
                 if (!D_800B53F8) {
                     if (gCamera->unk_28 == 2) {
                         Camera_SetMode(gCamera, 7, 0);
-                        if (!func_8002A3A0()) {
+                        if (!Camera_BehindPlayerClear()) {
                             D_800B5068 = 1;
                         }
                     } else {
@@ -245,7 +245,7 @@ void Camera_UpdateFollow(Object *cam) {
                     } else {
                         fatal_error("Unknown camera target obj99\n");
                     }
-                    cam->vars.camera.jumpToClear = func_8002C4B4(gCamera->worldPos, target, sCameraClearPos);
+                    cam->vars.camera.jumpToClear = Camera_FindClearBehind(gCamera->worldPos, target, sCameraClearPos);
                     Camera_SetMode(gCamera, 11, 0);
                     D_800B5050 = *(Vec3f *)gPlayer->worldPos;
                 }
@@ -378,7 +378,7 @@ void Camera_UpdateFollow(Object *cam) {
     cam->worldPos[0] = out[0] + aim[0];
     cam->worldPos[1] = out[1] + aim[1];
     cam->worldPos[2] = out[2] + aim[2];
-    if (!gDialogActive && func_8002B1D8(gCamera->worldPos, aim, speed) >= 2) {
+    if (!gDialogActive && Camera_ResolveBlockedView(gCamera->worldPos, aim, speed) >= 2) {
         Obj_RestorePos(cam);
         out[0] = cam->worldPos[0] - aim[0];
         out[1] = cam->worldPos[1] - aim[1];
@@ -404,7 +404,7 @@ INCLUDE_ASM("src/game/gfx/camera", Camera_UpdateFollow);
  * from the player), scaled by dist / 70 (0.55..1). Returns 0 when clear; 2 when an offset is clear
  * (its first ray start goes to sCameraClearPos; unless D_800B53FC, the camera switches to mode 11);
  * 1 when none is (the camera returns to mode 2); 3 when blocked with D_800B53FC == 1. */
-s32 func_8002B1D8(f32 *from, f32 *to, s32 dist) {
+s32 Camera_ResolveBlockedView(f32 *from, f32 *to, s32 dist) {
     f32 start[3];
     f32 ofs[3];
     f32 p[3];
@@ -686,7 +686,7 @@ INCLUDE_ASM("src/game/gfx/camera", Camera_SetMode);
 #endif
 
 /* Per-frame function: camera at the object eye, looking at a smoothed position of target. */
-void func_8002BD70(Object *cam) {
+void Camera_UpdateFromEyeSmooth(Object *cam) {
     Object *target = cam->vars.camera.target;
     Object *eye = cam->vars.camera.eye;
     f32 d[3];
@@ -731,7 +731,7 @@ void func_8002BD70(Object *cam) {
 }
 
 /* Per-frame function: camera beyond the player as seen from the boss, looking at the boss. */
-void func_8002BFF4(Object *cam) {
+void Camera_UpdateBoss(Object *cam) {
     Object *boss;
     Object *player;
     s32 camY;
@@ -773,7 +773,7 @@ void func_8002BFF4(Object *cam) {
 
 /* Per-frame function: camera eases towards the player, turning to face it until each angle has
  * settled. */
-void func_8002C1C8(Object *cam) {
+void Camera_UpdateApproach(Object *cam) {
     Object *player = gPlayer;
     s32 pitchSettled = cam->vars.camera.pitchSettled;
     s32 yawSettled = cam->vars.camera.yawSettled;
@@ -835,7 +835,7 @@ void func_8002C1C8(Object *cam) {
 /* Places the camera behind target at the first camera distance, pulled in by 100 per try (down to
  * 90) until Camera_RaysBlocked finds the view clear; if it is still blocked at 90, raises the camera
  * 200 instead. Always returns 0. */
-s32 func_8002C4B4(f32 *alt, Object *target, f32 *out) {
+s32 Camera_FindClearBehind(f32 *alt, Object *target, f32 *out) {
     f32 unused[3];
     f32 base[3];
     f32 dist;
@@ -870,10 +870,10 @@ s32 func_8002C4B4(f32 *alt, Object *target, f32 *out) {
 }
 
 /* Per-frame function of mode 11: moves the camera towards sCameraClearPos (the clear position found by
- * func_8002B1D8) while looking at the target. Once there, returns to the previous mode (mode 9 when
+ * Camera_ResolveBlockedView) while looking at the target. Once there, returns to the previous mode (mode 9 when
  * button 0x2000 is held outside the demo); a goal more than 4000 from the aim point is pulled 3/4
  * of the way towards it. */
-void func_8002C6B4(Object *cam) {
+void Camera_UpdateMoveToClear(Object *cam) {
     Object *target = cam->vars.camera.target;
     f32 v[3];
     f32 d[3];
@@ -947,7 +947,7 @@ void func_8002C6B4(Object *cam) {
 
 /* Per-frame function: camera at the object eye, looking at target. In area 18, an object that
  * blocks the view of the player is stopped (draw Obj_NoOp, collision = 0). */
-void func_8002CB28(Object *cam) {
+void Camera_UpdateFromEye(Object *cam) {
     Object *target = cam->vars.camera.target;
     Object *eye = cam->vars.camera.eye;
     f32 d[3];
@@ -986,7 +986,7 @@ void func_8002CB28(Object *cam) {
     Camera_SetViewRotation(cam);
 }
 
-s32 func_8002CD58(s32 mode) {
+s32 Camera_CanLockOn(s32 mode) {
     s32 ret = TRUE;
 
     switch (mode) {

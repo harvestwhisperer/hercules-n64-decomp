@@ -2,10 +2,10 @@
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | Text_SetFont | 8001F0A0 | 0xE8 | - | - | dialog:1 level:1 pause:3 save:12 tu_0A450:1 tu_19450:1 tu_272F0:1 | Font_MeasureGlyphs | tu_19450 | 1 | Bad fontid:%d\n
 ? ro ok | Text_Puts | 8001F188 | 0x4C | - | - | dialog:1 level:2 save:1 tu_0A450:1 tu_19450:1 | - | - | 0 | -
-no | SetPrimColor | 8001F1D4 | 0x48 | - | Text_SetColor Text_SetColorAlpha func_8001F28C DrawImageCI8 DrawImage | dialog:1 level:2 save:11 tu_13540:8 tu_3E260:2 | - | - | 0 | -
+no | SetPrimColor | 8001F1D4 | 0x48 | - | Text_SetColor Text_SetColorAlpha Text_SetColorRGBA DrawImageCI8 DrawImage | dialog:1 level:2 save:11 tu_13540:8 tu_3E260:2 | - | - | 0 | -
 no | Text_SetColor | 8001F21C | 0x38 | - | - | pause:1 save:2 | SetPrimColor | - | 0 | -
 no | Text_SetColorAlpha | 8001F254 | 0x38 | - | - | fade:1 | SetPrimColor | - | 0 | -
-no | func_8001F28C | 8001F28C | 0x38 | - | DrawI8Mask | pause:2 tu_0A450:1 tu_19450:1 | SetPrimColor | - | 0 | -
+no | Text_SetColorRGBA | 8001F28C | 0x38 | - | DrawI8Mask | pause:2 tu_0A450:1 tu_19450:1 | SetPrimColor | - | 0 | -
 no | Text_GetWidth | 8001F2C4 | 0x40 | - | Text_PutsCentered | dialog:2 level:1 | - | - | 0 | -
 no | Font_MeasureGlyphs | 8001F304 | 0x70 | - | Text_SetFont | - | - | - | 0 | -
 ? ro ok | Text_PutsCentered | 8001F374 | 0x70 | - | - | pause:3 save:12 tu_0A450:1 | Text_GetWidth | - | 0 | -
@@ -13,7 +13,7 @@ no | Text_SetPos | 8001F3E4 | 0x18 | - | - | dialog:1 level:2 pause:3 save:12 tu
 no | Text_PutChar | 8001F3FC | 0x3F4 | - | - | data:D_800B439C:1 data:D_800B43AC:1 data:gTextCharFunc:1 | - | tu_17620 tu_23C40 | 0 | -
 ? ro ok | Text_PutInt | 8001F7F0 | 0xCC | - | - | save:1 tu_0A450:1 | - | - | 0 | -
 no | DrawScrollingTile | 8001F8BC | 0x2CC | - | - | save:1 | - | resource tu_17620 tu_23C40 | 0 | -
-no | DrawI8Mask | 8001FB88 | 0x380 | - | - | fade:1 | func_8001F28C | resource tu_17620 tu_23C40 | 0 | -
+no | DrawI8Mask | 8001FB88 | 0x380 | - | - | fade:1 | Text_SetColorRGBA | resource tu_17620 tu_23C40 | 0 | -
 no | Dissolve_Update | 8001FF08 | 0x6C0 | - | - | fade:3 | - | resource tu_17620 tu_1C7E0 tu_23C40 | 0 | -
 no | Tlut_SetAlphaAll | 800205C8 | 0x28 | - | - | level:3 pause:3 save:1 tu_0A450:1 | - | - | 0 | -
 open ro ok | Tlut_ClearAlphaAt | 800205F0 | 0x48 | - | - | dialog:2 pause:3 tu_0A450:2 tu_6BA50:1 tu_72FD0:1 | - | - | 0 | -

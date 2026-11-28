@@ -4,12 +4,12 @@
 #include "ultra64.h"
 #include "types/object.h"
 
-void func_800266F0(void);
-void func_80026718(void);
+void Game_Init(void);
+void Game_CreateBaseObjects(void);
 Object *Obj_CreateModel(s32 slot);
-Object *func_800267EC(void);
+Object *Obj_CreateGeneric(void);
 void Fog_Apply(void);
-void func_80026940(void);
-void func_800269B8(void);
+void Game_ResetProgress(void);
+void Game_InitGlobals(void);
 
 #endif

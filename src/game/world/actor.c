@@ -217,7 +217,7 @@ s32 Throwable_Fly(Object *obj) {
                 }
                 piece->draw = ModelActor_Draw;
                 piece->alpha = 0xFF;
-                piece->update = func_8000E438;
+                piece->update = BreakAnim_Update;
                 piece->vars.breakAnim.host = obj;
                 piece->worldPos[0] = obj->worldPos[0];
                 piece->worldPos[1] = obj->worldPos[1];
@@ -305,7 +305,7 @@ void Obj_PickUp(Object *obj, Object *carrier) {
             break;
         case 0x18:
             obj->vars.actor.downTimer = 0;
-            obj->draw = func_8004B7D8;
+            obj->draw = Warrior_DrawHeld;
             break;
         case 0x19:
         case 0x1B:
@@ -342,9 +342,9 @@ void Obj_Release(Object *carrier) {
                 } else if (held->vid == 0x16 && held->vars.warrior.phase.ares == 2) {
                     held->update = Ares_Split;
                 } else {
-                    held->update = func_8004DA10;
+                    held->update = Warrior_Update;
                 }
-                held->draw = func_8004B750;
+                held->draw = Warrior_Draw;
                 break;
             case 0x19:
                 held->update = Thief_Update;
@@ -355,11 +355,11 @@ void Obj_Release(Object *carrier) {
             case 0x1E:
             case 0x20:
                 held->update = Obj_FallToFloor;
-                held->draw = (void (*)(Object *))func_80014044;
+                held->draw = (void (*)(Object *))Obj_DrawModelProp;
                 break;
             default:
                 held->update = Obj_NoOp;
-                held->draw = (void (*)(Object *))func_80014044;
+                held->draw = (void (*)(Object *))Obj_DrawModelProp;
                 break;
         }
     }
@@ -402,11 +402,11 @@ void Obj_Throw(Object *carrier) {
         held->draw = ModelActor_Draw;
         switch (held->type) {
             case 0x20:
-                held->draw = (void (*)(Object *))func_80014044;
+                held->draw = (void (*)(Object *))Obj_DrawModelProp;
                 height = carrier->height;
                 break;
             case 0x1E:
-                held->draw = (void (*)(Object *))func_80014044;
+                held->draw = (void (*)(Object *))Obj_DrawModelProp;
                 held->shadowSize = 0.0f;
                 break;
             case 0x15:
@@ -441,7 +441,7 @@ void Obj_Throw(Object *carrier) {
                         Obj_TakeDamage(carrier, held, 500);
                         break;
                 }
-                held->draw = func_8004B750;
+                held->draw = Warrior_Draw;
                 break;
         }
         if (height == -1) {
@@ -598,10 +598,10 @@ void Carried_Update(Object *obj) {
                         } else if (obj->vars.warrior.phase.ares == 2) {
                             obj->update = Ares_Split;
                         } else {
-                            obj->update = func_8004DA10;
+                            obj->update = Warrior_Update;
                         }
                     } else {
-                        obj->update = func_8004DA10;
+                        obj->update = Warrior_Update;
                     }
                 }
                 break;
@@ -1085,7 +1085,7 @@ Object *Obj_BumpActors(Object *obj, s32 rangeX, s32 rangeY, s32 rangeZ, s32 dist
                 Cyclops_Collide(other, NULL, NULL, 0, damage, 0x23, 0, TRUE, TRUE);
                 break;
             case 0x18:
-                func_8004E72C(other, NULL, NULL, 0, damage, 0x23, 0, TRUE, TRUE, 0);
+                Warrior_Collide(other, NULL, NULL, 0, damage, 0x23, 0, TRUE, TRUE, 0);
                 break;
             case 0x19:
                 Thief_Contact(other, NULL, NULL, 0, damage, 0x23, 0, TRUE, TRUE);
@@ -1326,7 +1326,7 @@ INCLUDE_ASM("src/game/world/actor", Spawner_Contact);
 
 /* Hit handler of the level objects held in gAstrGong0..gAstrGong2 (only flinch, set
  * gAstrFire's rise timer to 600) and gGrypStatue0..gGrypStatue3 (take damage; when destroyed call
- * func_800381EC(slider) and Spawner_Destroyed). Needs `other` to face `obj` (Obj_InHitArc). */
+ * GrypSlider_Update(slider) and Spawner_Destroyed). Needs `other` to face `obj` (Obj_InHitArc). */
 s32 ScriptObj_Contact(Object *obj, Object *other, s32 damage, s32 arg3, s32 arg4) {
     s32 result = 0;
     s32 killed;
@@ -1349,7 +1349,7 @@ s32 ScriptObj_Contact(Object *obj, Object *other, s32 damage, s32 arg3, s32 arg4
                 killed = Obj_TakeDamage(other, obj, damage);
                 result |= 1;
                 if (killed) {
-                    func_800381EC(obj->vars.breakable.slider);
+                    GrypSlider_Update(obj->vars.breakable.slider);
                     obj->unk_28 = 0;
                     obj->update = Spawner_Destroyed;
                     Spawner_Destroyed(obj);
@@ -1961,7 +1961,7 @@ void Actor_Wander(Object *obj, s32 walkAnim, s32 standAnim, s32 homeX, s32 homeZ
                 }
             }
             if (Obj_InSectorKind(obj, 4)) {
-                func_8000B730(obj);
+                Obj_RestorePosKeepY(obj);
                 ModelActor_SetAnim(obj, standAnim, 0xA0);
             }
         }
@@ -2006,7 +2006,7 @@ void Actor_Grabbed(Object *obj, Object *holder) {
     holder->vars.player.heldActor = obj;
     switch (obj->type) {
         case 0x18:
-            obj->draw = func_8004B7D8;
+            obj->draw = Warrior_DrawHeld;
             ModelActor_SetAnim(obj, obj->vars.actor.animBase + 0xD5, 0x180);
             return;
         case 0x19:
@@ -2035,7 +2035,7 @@ void Actor_HeldUpdate(Object *obj) {
                     obj->update = Minotaur_Update;
                     break;
                 case 0x18:
-                    obj->draw = func_8004B750;
+                    obj->draw = Warrior_Draw;
                     /* fallthrough */
                 case 0x19:
                     obj->vars.actor.hold.w = 7;
@@ -2045,7 +2045,7 @@ void Actor_HeldUpdate(Object *obj) {
                     s32 side;
 
                     Actor_PlaceInFront(gPlayer, obj);
-                    obj->draw = (void *)func_80014044;
+                    obj->draw = (void *)Obj_DrawModelProp;
                     obj->collision = 1;
                     obj->update = Obj_NoOp;
                     obj->health = 0;
@@ -2079,24 +2079,24 @@ void Actor_HeldUpdate(Object *obj) {
                     obj->update = Minotaur_Update;
                     break;
                 case 0x18:
-                    obj->draw = func_8004B750;
+                    obj->draw = Warrior_Draw;
                     if (obj->vid == 0x16) {
                         if (obj->vars.warrior.phase.ares == 1) {
                             obj->update = Ares_SummonWaves;
                         } else if (obj->vars.warrior.phase.ares == 2) {
                             obj->update = Ares_Split;
                         } else {
-                            obj->update = func_8004DA10;
+                            obj->update = Warrior_Update;
                         }
                     } else {
-                        obj->update = func_8004DA10;
+                        obj->update = Warrior_Update;
                     }
                     break;
                 case 0x19:
                     obj->update = Thief_Update;
                     break;
                 case 0x1E:
-                    obj->draw = (void *)func_80014044;
+                    obj->draw = (void *)Obj_DrawModelProp;
                     obj->collision = 1;
                     obj->update = Obj_NoOp;
                     break;
@@ -2113,7 +2113,7 @@ void Actor_HeldUpdate(Object *obj) {
                     obj->vars.warrior.damageTaken = -2;
                     obj->vars.actor.throwHeading = gPlayer->rotY;
                     obj->vars.warrior.flag.skipDaze = 1;
-                    func_8004D368(obj);
+                    Warrior_KnockedDown(obj);
                     break;
                 case 0x19:
                     obj->vars.actor.downTimer = 1;
@@ -2515,7 +2515,7 @@ void Breakable_SpellHitUpdate(Object *obj) {
 
 /* Breakable object of kind 7 (Throwable_Init): once its health is gone and the piece
  * model gBreakableActors[7] is free, deactivates itself and starts the piece animation
- * (func_8000E438) at its place. */
+ * (BreakAnim_Update) at its place. */
 void Throwable_Update(Object *obj) {
     Object *piece;
 
@@ -2528,7 +2528,7 @@ void Throwable_Update(Object *obj) {
             ModelActor_RestartAnim(piece, 6, 0x180);
             piece->draw = ModelActor_Draw;
             piece->alpha = 0xFF;
-            piece->update = func_8000E438;
+            piece->update = BreakAnim_Update;
             piece->vars.breakAnim.host = obj;
             piece->worldPos[0] = obj->worldPos[0];
             piece->worldPos[1] = obj->worldPos[1];
@@ -2541,13 +2541,13 @@ void Throwable_Update(Object *obj) {
 }
 
 /* Applies the effect of the floor object stood on (gFloorObject floorKind): -999 kills the
- * object (99999 damage), -998 calls func_8000B75C. */
+ * object (99999 damage), -998 calls Obj_RestorePosKeepRot. */
 void Actor_FloorHazard(Object *obj) {
     if (gFloorObject != NULL) {
         if (gFloorObject->vars.prop.floorKind == -999) {
             Obj_TakeDamage(NULL, obj, 99999);
         } else if (gFloorObject->vars.prop.floorKind == -998) {
-            func_8000B75C(obj);
+            Obj_RestorePosKeepRot(obj);
         }
     }
 }

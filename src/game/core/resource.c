@@ -18,7 +18,7 @@
 #define ROUND_UP(x, n) (((x) & ((n) - 1)) ? ((x) & ~((n) - 1)) + (n) : (x))
 
 extern s32 gSkaSlots[][4];     /* animation slots: [0] ska resource ID, [3] Resource_LoadSka arg2 */
-extern s32 D_800ADEB8[][2];     /* [0] resource ID, [1] flags (low 3 bits read) */
+extern s32 gTexList[][2];     /* [0] resource ID, [1] flags (low 3 bits read) */
 
 extern s32 *gTexBank;                    /* current level texture bank */
 extern Gfx *gModelSlotDL[MODEL_SLOT_COUNT];  /* model display list (after the model file) */
@@ -151,8 +151,8 @@ s32 Resource_GetSize(s32 id) {
     return gResources[id].size;
 }
 
-s32 func_8001AFE0(s32 i) {
-    return D_800ADEB8[i][1] & 7;
+s32 TexList_GetRenderClass(s32 i) {
+    return gTexList[i][1] & 7;
 }
 
 /* Returns the display list of model slot `slot`. */
@@ -164,12 +164,12 @@ void func_8001B010(void) {
 }
 
 /* Loads model resource `id` into model slot `slot`, converted with Model_Convert. */
-void func_8001B018(s32 slot, s32 id, s32 arg2, s32 arg3) {
+void Resource_LoadModelMode0(s32 slot, s32 id, s32 arg2, s32 arg3) {
     ModelSlot_Load(slot, id, arg2, arg3, 0);
 }
 
-void *func_8001B038(s32 i) {
-    return rsc_get_data(D_800ADEB8[i][0]);
+void *TexList_GetData(s32 i) {
+    return rsc_get_data(gTexList[i][0]);
 }
 
 /* Copies model slot `from` into model slot `slot`. */

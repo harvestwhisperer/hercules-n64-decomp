@@ -9,7 +9,7 @@ extern s32 gSystemStringsId;         /* resource ID of gSystemStrings */
 extern char *gSystemStrings;   /* system messages of the current language */
 
 void SaveMenu_Step(Object *obj, s32 step);
-void func_80027340(Object *obj);
+void ScrollingBackdrop_Draw(Object *obj);
 void NoController_State(Object *obj);
 void PakNotice_State(Object *obj);
 void RumbleInsert_State(Object *obj);
@@ -30,7 +30,7 @@ void PakFull_Draw(Object *obj);
 void SaveMenu_DrawBackground(Object *obj);
 char *Strings_Get(char *table, s32 n);
 void NoteMenu_State(Object *obj);
-void func_800288EC(Object *obj);
+void WaitButton_State(Object *obj);
 void SaveMenu_End(Object *obj);
 void Legal_State(Object *obj);
 void DevScreen_State(Object *obj);

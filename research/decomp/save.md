@@ -6,7 +6,7 @@ All 36 us functions are written as C: 29 match in all four versions, 7 are `NON_
 
 ## Summary
 
-One object (type 5, priority 15, created by `SaveMenu_Create` from `func_80026718`) runs a state
+One object (type 5, priority 15, created by `SaveMenu_Create` from `Game_CreateBaseObjects`) runs a state
 machine over the table `sSaveMenuStates` (`.data`, NULL-terminated): `unk_30` = state index,
 `unk_34` = table, `unk_38` = menu cursor, `unk_3C` = "state entered" flag; `SaveMenu_Step(obj, step)`
 moves `step` entries on, sets the entered flag, clears the cursor and stores the state function in
@@ -36,8 +36,8 @@ changes):
 | 8 | `NoteMenu_State` | `NoteMenu_Draw` | note manager; EXIT → −7 (1) |
 | 9 | `PakNotice_State` | `PakNotice_Draw` | Rumble Pak / Controller Pak notice, START → +1 |
 | 10 | `RumbleInsert_State` | `RumbleInsert_Draw` | "insert a Rumble Pak now": Don't use / Use (needs `Mempak_CheckRumble() == 14`) |
-| 11 | `func_800288EC` | — | pulsing red clear color until A/START; skipped when `D_800B4BBC` is 0, which nothing writes (rumble `.data`, 0): never shown |
-| 12 | `Legal_State` | `Legal_Draw` | legal screen with picture 2116 (96×107), object type 1 drawing `func_80027340` |
+| 11 | `WaitButton_State` | — | pulsing red clear color until A/START; skipped when `D_800B4BBC` is 0, which nothing writes (rumble `.data`, 0): never shown |
+| 12 | `Legal_State` | `Legal_Draw` | legal screen with picture 2116 (96×107), object type 1 drawing `ScrollingBackdrop_Draw` |
 | 13 | `DevScreen_State` | `DevScreen_Draw` | developer screen with picture 1672 (96×162), then fade out (`Fade_Start(1, 1)`, waits for `gFadeState == 5`) |
 | 14 | `SaveMenu_End` | `Obj_NoOp` | end: frees the 40 resource IDs (`Game_Start`) |
 
@@ -63,7 +63,7 @@ Controller/Pak globals used (tu_1DEA0): `gContHeld` held buttons, `gContPressed`
 | function | what | callers | status | proposed name |
 |---|---|---|---|---|
 | `SaveMenu_Step(obj, step)` | state += step; entered = 1; cursor = 0; `unk_170` = table[state] | all states, `SaveMenu_Create` | matching | `SaveMenu_Step` (tentative) |
-| `func_80027340(obj)` | update of the picture object: `DrawScrollingTile(obj->unk_1C, 0x400, 0x400, 0x7FFF)` | (pointer) `Legal_State`, `DevScreen_State` | matching | — |
+| `ScrollingBackdrop_Draw(obj)` | update of the picture object: `DrawScrollingTile(obj->unk_1C, 0x400, 0x400, 0x7FFF)` | (pointer) `Legal_State`, `DevScreen_State` | matching | — |
 | `NoController_State` | state 0 (above) | table | matching | `NoController_State` (tentative) |
 | `PakNotice_State` | state 9 | table | matching (with `gContPressed[4]`) | `PakNotice_State` (tentative) |
 | `RumbleInsert_State` | state 10 | table | matching | `RumbleInsert_State` (tentative) |
@@ -84,11 +84,11 @@ Controller/Pak globals used (tu_1DEA0): `gContHeld` held buttons, `gContPressed`
 | `SaveMenu_DrawBackground` | draw: background only | update | matching | `SaveMenu_DrawBackground` (tentative) |
 | `Strings_Get(table, n)` | n-th NUL-terminated string | `FrontEnd_Draw`, `Items_LoadNames`, `Story_Command`, this TU | matching | (keep) |
 | `NoteMenu_State` | state 8 | table | matching (with `gContPressed[4]`) | `NoteMenu_State` (tentative) |
-| `func_800288EC` | state 11 (never reached) | table | matching | — |
+| `WaitButton_State` | state 11 (never reached) | table | matching | — |
 | `SaveMenu_End` | state 14 | table | matching | `SaveMenu_End` (tentative) |
 | `Legal_State` | state 12 | table | matching (all versions; PAL `#if`) | `Legal_State` (tentative) |
 | `DevScreen_State` | state 13 | table | matching | `DevScreen_State` (tentative) |
-| `SaveMenu_Create` | creates the object, clears `gMenuResIds` | `func_80026718` | matching | `SaveMenu_Create` (tentative) |
+| `SaveMenu_Create` | creates the object, clears `gMenuResIds` | `Game_CreateBaseObjects` | matching | `SaveMenu_Create` (tentative) |
 | `NoController_Draw` | draw: no controller | update | matching | `NoController_Draw` (tentative) |
 | `Legal_Draw` | draw: legal screen | update | matching | `Legal_Draw` (tentative) |
 | `DevScreen_Draw` | draw: developer screen | update | matching | `DevScreen_Draw` (tentative) |
@@ -144,7 +144,7 @@ TU id: keep `src/game/ui/save` (it also holds the boot legal/developer screens; 
   magic. Proposal: drop `Unk_80150870`, use `SaveSlot gSaveFile[3]` in main.c
   (`gSaveFile+0x10[slot].unk_X` → `gSaveFile[slot].unk_(X+0x10)`), and remove/alias the `gSaveFile+0x10`
   label. Sizes: `gSaveFile` 0xF60.
-- `Object.unk_1C` split out of `pad_1C` (s32: resource ID drawn by `func_80027340`).
+- `Object.unk_1C` split out of `pad_1C` (s32: resource ID drawn by `ScrollingBackdrop_Draw`).
 - For this object type, `Object.unk_30/34/38/3C` are state index / state table (pointer stored in
   the `s32 unk_34`) / cursor / entered flag; the C uses local `#define`s and a cast. A union or
   pointer type for `unk_34` would remove the cast.
@@ -194,3 +194,14 @@ globals of camera.c, +0x4EC language, 0x30 bytes unused.
 
 `saveMenu` (SaveMenuVars, `include/types/vars_world.h`) replaces the `state`/`states`/`cursor`/
 `entered` macros; `cursorTime` is 0x4C. 0x50, 0x54 and 0x7C are `unk_50`/`unk_54`/`unk_7C` (written only).
+
+## Naming pass (remaining placeholders)
+
+- `ScrollingBackdrop_Draw`: `DrawScrollingTile(obj->image, 0x400, 0x400,
+  0x7FFF)`, i.e. the whole screen tiled with a 32x32 image that scrolls every frame. It is the
+  `draw` of the type-1 object `Legal_State` and `DevScreen_State` create (`image` = picture
+  2116/1672, priority -1, `gClearFramebuffer = FALSE`: it covers the screen behind the text).
+- `WaitButton_State`: state 11 of `sSaveMenuStates`. Skipped at once unless
+  `D_800B4BBC` is set (nothing writes it, `.data` 0: never shown); otherwise pulses the clear colour
+  red (`MulCos(64, gTimeTicks * 800) + 128`) and goes on at A/START (`SFX_SELECT`). Draws nothing
+  itself; purpose unknown (a debug pause?), so the name only states the behaviour.

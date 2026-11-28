@@ -1,27 +1,27 @@
 # src/game/actors/ares  us 4C350-525B0  25 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
-START | func_8004B750 | 8004B750 | 0x88 | - | func_8004B80C | tu_304C0:3 | func_8004F9DC | tu_13540 tu_3E260 | 0 | -
-no | func_8004B7D8 | 8004B7D8 | 0x34 | - | - | tu_304C0:2 | - | tu_3E260 | 0 | -
-no | func_8004B80C | 8004B80C | 0x460 | - | Ares_Split | mojo:1 | func_8004B750 func_8004BF44 func_8004DA10 func_8004F9DC | tu_0A450 tu_17620 tu_18AA0 tu_3E260 | 10 | -
-no | func_8004BC6C | 8004BC6C | 0x2D8 | - | func_8004D368 func_8004DA10 func_8004E72C func_80050934 | - | Ares_CopyVanish | audio dialog random tu_1C7E0 tu_304C0 tu_3E260 | 1 | DLSTR06_ARES_DEFEATED
-no | func_8004BF44 | 8004BF44 | 0x94 | - | func_8004B80C | - | - | - | 1 | -
-no | func_8004BFD8 | 8004BFD8 | 0x5D0 | - | func_8004D82C func_8004DA10 | - | - | sqrtf tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 12 | -
-no | func_8004C5A8 | 8004C5A8 | 0x980 | - | func_8004DA10 | - | func_8004FE40 | audio random tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 24 | -
-no | func_8004CF28 | 8004CF28 | 0x250 | - | func_8004D178 func_8004D368 func_8004E72C | - | - | audio random | 1 | -
-no | func_8004D178 | 8004D178 | 0x1F0 | - | func_8004E72C | - | func_8004CF28 func_8004DA10 Ares_SummonWaves Ares_Split | random tu_0A450 tu_3E260 tu_7A8B0 | 3 | -
-no | func_8004D368 | 8004D368 | 0x4C4 | - | func_8004E72C func_80050934 | tu_304C0:1 | func_8004BC6C func_8004CF28 func_8004DA10 Ares_SummonWaves Ares_Split | audio collision random tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 4 | -
-no | func_8004D82C | 8004D82C | 0x1E4 | - | func_8004DA10 | - | func_8004BFD8 | tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 5 | -
-open ro ALIGN us | func_8004DA10 | 8004DA10 | 0xD1C | - | func_8004B80C func_8004D178 func_8004D368 func_8004F9DC Ares_Split | tu_304C0:3 | func_8004BC6C func_8004BFD8 func_8004C5A8 func_8004D82C func_80050528 func_80050A0C Ares_SummonWaves | audio collision random tu_0A450 tu_1C7E0 tu_304C0 tu_3E260 | 27 | -
-no | func_8004E72C | 8004E72C | 0x12B0 | - | - | tu_304C0:1 tu_56610:1 tu_66C50:1 tu_6BA50:1 tu_72FD0:2 | func_8004BC6C func_8004CF28 func_8004D178 func_8004D368 func_8004F9DC func_8004FCC8 func_80050934 Ares_SummonWaves Ares_Split Ares_CopyVanish | audio random tu_26510 tu_304C0 tu_3E260 tu_7A8B0 vecmath | 34 | -
-no | func_8004F9DC | 8004F9DC | 0x2EC | - | func_8004B750 func_8004B80C func_8004E72C | tu_0A450:1 tu_66C50:1 tu_6BA50:2 tu_7A8B0:1 | func_8004DA10 func_80050A0C func_8005154C func_8005175C | tu_0A450 tu_304C0 tu_3E260 tu_66480 | 0 | -
-no | func_8004FCC8 | 8004FCC8 | 0x178 | - | func_8004E72C | - | func_80050934 Ares_Split | audio random tu_7A8B0 | 1 | -
-open ro ALIGN us | func_8004FE40 | 8004FE40 | 0x6E8 | - | func_8004C5A8 | - | - | audio random tu_1C7E0 tu_3E260 | 13 | -
-no | func_80050528 | 80050528 | 0x234 | - | func_8004DA10 | - | - | random tu_0A450 tu_26510 tu_304C0 tu_3E260 | 9 | -
-no | func_8005075C | 8005075C | 0x1D8 | - | - | tu_6BA50:1 | func_80050934 Ares_SummonWaves Ares_Split Ares_CopyVanish | random tu_26510 tu_304C0 tu_3E260 | 0 | -
-no | func_80050934 | 80050934 | 0xD8 | - | func_8004E72C func_8004FCC8 func_8005075C | - | func_8004BC6C func_8004D368 | random tu_1C7E0 tu_304C0 tu_3E260 | 0 | -
-no | func_80050A0C | 80050A0C | 0x238 | - | func_8004DA10 func_8004F9DC | - | - | audio | 17 | -
-no | Ares_SummonWaves | 80050C44 | 0x580 | - | func_8004D178 func_8004D368 func_8004DA10 func_8004E72C func_8005075C | tu_304C0:3 | Ares_Split | audio mojo tu_304C0 tu_3E260 | 1 | -
-no | Ares_Split | 800511C4 | 0x308 | - | func_8004D178 func_8004D368 func_8004E72C func_8004FCC8 func_8005075C Ares_SummonWaves | tu_304C0:3 | func_8004B80C func_8004DA10 | audio collision tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 0 | -
-no | Ares_CopyVanish | 800514CC | 0x80 | - | func_8004BC6C func_8004E72C func_8005075C | - | - | - | 0 | -
-no | func_8005154C | 8005154C | 0x210 | - | func_8004F9DC | mojo:1 | - | resource | 0 | -
-no | func_8005175C | 8005175C | 0x254 | - | func_8004F9DC | mojo:1 | - | resource | 0 | -
+START | Warrior_Draw | 8004B750 | 0x88 | - | Warrior_Create | tu_304C0:3 | Warrior_WaitDialog | tu_13540 tu_3E260 | 0 | -
+no | Warrior_DrawHeld | 8004B7D8 | 0x34 | - | - | tu_304C0:2 | - | tu_3E260 | 0 | -
+no | Warrior_Create | 8004B80C | 0x460 | - | Ares_Split | mojo:1 | Warrior_Draw WarriorTrail_Update Warrior_Update Warrior_WaitDialog | tu_0A450 tu_17620 tu_18AA0 tu_3E260 | 10 | -
+no | Warrior_Defeated | 8004BC6C | 0x2D8 | - | Warrior_KnockedDown Warrior_Update Warrior_Collide Warrior_SpellHitUpdate | - | Ares_CopyVanish | audio dialog random tu_1C7E0 tu_304C0 tu_3E260 | 1 | DLSTR06_ARES_DEFEATED
+no | WarriorTrail_Update | 8004BF44 | 0x94 | - | Warrior_Create | - | - | - | 1 | -
+no | Warrior_Wander | 8004BFD8 | 0x5D0 | - | Warrior_TurnToPlayer Warrior_Update | - | - | sqrtf tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 12 | -
+no | Warrior_Fight | 8004C5A8 | 0x980 | - | Warrior_Update | - | Warrior_ChooseAttack | audio random tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 24 | -
+no | Warrior_PlayHitSounds | 8004CF28 | 0x250 | - | Warrior_Hurt Warrior_KnockedDown Warrior_Collide | - | - | audio random | 1 | -
+no | Warrior_Hurt | 8004D178 | 0x1F0 | - | Warrior_Collide | - | Warrior_PlayHitSounds Warrior_Update Ares_SummonWaves Ares_Split | random tu_0A450 tu_3E260 tu_7A8B0 | 3 | -
+no | Warrior_KnockedDown | 8004D368 | 0x4C4 | - | Warrior_Collide Warrior_SpellHitUpdate | tu_304C0:1 | Warrior_Defeated Warrior_PlayHitSounds Warrior_Update Ares_SummonWaves Ares_Split | audio collision random tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 4 | -
+no | Warrior_TurnToPlayer | 8004D82C | 0x1E4 | - | Warrior_Update | - | Warrior_Wander | tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 5 | -
+open ro ALIGN us | Warrior_Update | 8004DA10 | 0xD1C | - | Warrior_Create Warrior_Hurt Warrior_KnockedDown Warrior_WaitDialog Ares_Split | tu_304C0:3 | Warrior_Defeated Warrior_Wander Warrior_Fight Warrior_TurnToPlayer Warrior_AttackMove Warrior_Footsteps Ares_SummonWaves | audio collision random tu_0A450 tu_1C7E0 tu_304C0 tu_3E260 | 27 | -
+no | Warrior_Collide | 8004E72C | 0x12B0 | - | - | tu_304C0:1 tu_56610:1 tu_66C50:1 tu_6BA50:1 tu_72FD0:2 | Warrior_Defeated Warrior_PlayHitSounds Warrior_Hurt Warrior_KnockedDown Warrior_WaitDialog Warrior_TryBlock Warrior_SpellHitUpdate Ares_SummonWaves Ares_Split Ares_CopyVanish | audio random tu_26510 tu_304C0 tu_3E260 tu_7A8B0 vecmath | 34 | -
+no | Warrior_WaitDialog | 8004F9DC | 0x2EC | - | Warrior_Draw Warrior_Create Warrior_Collide | tu_0A450:1 tu_66C50:1 tu_6BA50:2 tu_7A8B0:1 | Warrior_Update Warrior_Footsteps Warrior_LoadAnimSet2 Warrior_LoadAnimSet1 | tu_0A450 tu_304C0 tu_3E260 tu_66480 | 0 | -
+no | Warrior_TryBlock | 8004FCC8 | 0x178 | - | Warrior_Collide | - | Warrior_SpellHitUpdate Ares_Split | audio random tu_7A8B0 | 1 | -
+open ro ALIGN us | Warrior_ChooseAttack | 8004FE40 | 0x6E8 | - | Warrior_Fight | - | - | audio random tu_1C7E0 tu_3E260 | 13 | -
+no | Warrior_AttackMove | 80050528 | 0x234 | - | Warrior_Update | - | - | random tu_0A450 tu_26510 tu_304C0 tu_3E260 | 9 | -
+no | Warrior_SpellHit | 8005075C | 0x1D8 | - | - | tu_6BA50:1 | Warrior_SpellHitUpdate Ares_SummonWaves Ares_Split Ares_CopyVanish | random tu_26510 tu_304C0 tu_3E260 | 0 | -
+no | Warrior_SpellHitUpdate | 80050934 | 0xD8 | - | Warrior_Collide Warrior_TryBlock Warrior_SpellHit | - | Warrior_Defeated Warrior_KnockedDown | random tu_1C7E0 tu_304C0 tu_3E260 | 0 | -
+no | Warrior_Footsteps | 80050A0C | 0x238 | - | Warrior_Update Warrior_WaitDialog | - | - | audio | 17 | -
+no | Ares_SummonWaves | 80050C44 | 0x580 | - | Warrior_Hurt Warrior_KnockedDown Warrior_Update Warrior_Collide Warrior_SpellHit | tu_304C0:3 | Ares_Split | audio mojo tu_304C0 tu_3E260 | 1 | -
+no | Ares_Split | 800511C4 | 0x308 | - | Warrior_Hurt Warrior_KnockedDown Warrior_Collide Warrior_TryBlock Warrior_SpellHit Ares_SummonWaves | tu_304C0:3 | Warrior_Create Warrior_Update | audio collision tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 0 | -
+no | Ares_CopyVanish | 800514CC | 0x80 | - | Warrior_Defeated Warrior_Collide Warrior_SpellHit | - | - | - | 0 | -
+no | Warrior_LoadAnimSet2 | 8005154C | 0x210 | - | Warrior_WaitDialog | mojo:1 | - | resource | 0 | -
+no | Warrior_LoadAnimSet1 | 8005175C | 0x254 | - | Warrior_WaitDialog | mojo:1 | - | resource | 0 | -

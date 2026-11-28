@@ -20,7 +20,7 @@ no | func_8005A608 | 8005A608 | 0x11C | - | - | mojo:1 | - | tu_17620 tu_18AA0 t
 no | LittleGirl_Create | 8005A724 | 0x160 | - | - | mojo:1 | LittleGirl_Update | tu_17620 tu_3E260 tu_66480 | 3 | DLLG_START
 no | LittleGirl_Update | 8005A884 | 0x11C | - | LittleGirl_Create | - | - | audio random tu_0A450 tu_1C7E0 tu_304C0 tu_3E260 | 0 | -
 open ro ok | Mayor_Create | 8005A9A0 | 0x230 | - | - | mojo:1 | Npc_Update | audio tu_17620 tu_3E260 tu_66480 tu_7A8B0 | 3 | DLMAYOR_START
-open ro ALIGN us | Npc_Update | 8005ABD0 | 0x1AC | - | Aphrodite_Create Scribe_Create func_800597B4 Mayor_Create Baker_Create Zeus_Create Farmer_Create func_8005B854 | - | - | audio tu_0A450 tu_304C0 tu_3E260 tu_66480 | 0 | -
+open ro ALIGN us | Npc_Update | 8005ABD0 | 0x1AC | - | Aphrodite_Create Scribe_Create func_800597B4 Mayor_Create Baker_Create Zeus_Create Farmer_Create Tailor_Create | - | - | audio tu_0A450 tu_304C0 tu_3E260 tu_66480 | 0 | -
 no | Hephaestus_Create | 8005AD7C | 0x168 | - | - | mojo:1 | Hephaestus_Update Hephaestus_Talk | tu_17620 tu_3E260 tu_66480 | 2 | -
 no | Hephaestus_Update | 8005AEE4 | 0x250 | - | Hephaestus_Create Hephaestus_Talk | - | - | audio random tu_26510 tu_304C0 tu_3E260 | 2 | -
 no | Hephaestus_Talk | 8005B134 | 0x130 | - | Hephaestus_Create | - | Hephaestus_Update | dialog tu_0A450 tu_1C7E0 tu_26510 tu_3E260 | 1 | DLHEPH_START
@@ -28,10 +28,10 @@ no | Npc_Footsteps | 8005B264 | 0x1B8 | - | Chiron_Update | - | - | audio | 2 | 
 no | Baker_Create | 8005B41C | 0x168 | - | - | mojo:1 | Npc_Update | tu_17620 tu_3E260 tu_66480 | 3 | DLBAKER_START
 no | Zeus_Create | 8005B584 | 0x168 | - | - | mojo:1 | Npc_Update | tu_17620 tu_3E260 tu_66480 | 3 | DLZEUS_START
 no | Farmer_Create | 8005B6EC | 0x168 | - | - | mojo:1 | Npc_Update | tu_17620 tu_3E260 tu_66480 | 3 | DLFARMR_START
-no | func_8005B854 | 8005B854 | 0x140 | - | - | mojo:1 | Npc_Update | tu_17620 tu_3E260 | 2 | -
-no | func_8005B994 | 8005B994 | 0x138 | - | - | mojo:1 | func_8005BACC | tu_17620 tu_3E260 | 1 | -
-no | func_8005BACC | 8005BACC | 0x1C0 | - | func_8005B994 | - | - | random tu_0A450 tu_304C0 tu_3E260 | 0 | -
-no | func_8005BC8C | 8005BC8C | 0x144 | - | - | mojo:1 | func_8005BDD0 | tu_17620 tu_3E260 | 2 | -
-open ro ALIGN us | func_8005BDD0 | 8005BDD0 | 0x258 | - | func_8005BC8C | - | - | collision random sqrtf tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 1 | -
-no | func_8005C028 | 8005C028 | 0x100 | - | - | mojo:1 | func_8005C128 | tu_17620 tu_272F0 | 1 | -
-no | func_8005C128 | 8005C128 | 0x268 | - | func_8005C028 | - | - | collision random sqrtf tu_0A450 tu_1C7E0 tu_26510 tu_304C0 | 1 | -
+no | Tailor_Create | 8005B854 | 0x140 | - | - | mojo:1 | Npc_Update | tu_17620 tu_3E260 | 2 | -
+no | Bird_Create | 8005B994 | 0x138 | - | - | mojo:1 | Bird_Update | tu_17620 tu_3E260 | 1 | -
+no | Bird_Update | 8005BACC | 0x1C0 | - | Bird_Create | - | - | random tu_0A450 tu_304C0 tu_3E260 | 0 | -
+no | Frog_Create | 8005BC8C | 0x144 | - | - | mojo:1 | Frog_Update | tu_17620 tu_3E260 | 2 | -
+open ro ALIGN us | Frog_Update | 8005BDD0 | 0x258 | - | Frog_Create | - | - | collision random sqrtf tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 1 | -
+no | Critter_Create | 8005C028 | 0x100 | - | - | mojo:1 | Critter_Update | tu_17620 tu_272F0 | 1 | -
+no | Critter_Update | 8005C128 | 0x268 | - | Critter_Create | - | - | collision random sqrtf tu_0A450 tu_1C7E0 tu_26510 tu_304C0 | 1 | -

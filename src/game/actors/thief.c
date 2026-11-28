@@ -153,7 +153,7 @@ void Thief_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
             Obj_ApplyVelocity(obj);
         moved:
             if (Obj_InSectorKind(obj, 4)) {
-                func_8000B730(obj);
+                Obj_RestorePosKeepY(obj);
                 Obj_TurnToward(obj, gPlayer, 4);
                 ModelActor_SetAnim(obj, 0x105, 0x100);
             }
@@ -218,7 +218,7 @@ void Thief_Approach(Object *obj, s32 dist) {
             obj->vel[2] = MulCos(800, obj->rotY);
             Obj_ApplyVelocity(obj);
             if (Obj_InSectorKind(obj, 4)) {
-                func_8000B730(obj);
+                Obj_RestorePosKeepY(obj);
                 Obj_TurnToward(obj, gPlayer, 4);
                 anim = 0x105;
             }
@@ -253,7 +253,7 @@ void Thief_Approach(Object *obj, s32 dist) {
                 obj->vel[2] = MulCos(800, obj->rotY);
                 Obj_ApplyVelocity(obj);
                 if (Obj_InSectorKind(obj, 4)) {
-                    func_8000B730(obj);
+                    Obj_RestorePosKeepY(obj);
                     Obj_TurnToward(obj, gPlayer, 4);
                     anim = 0x105;
                     speed = 0x100;
@@ -365,7 +365,7 @@ void Thief_KnockedDown(Object *obj) {
         obj->vel[2] = MulCos(extra + 1200, obj->vars.thief.throwHeading);
         Obj_ApplyVelocity(obj);
         if (Obj_InSectorKind(obj, 4)) {
-            func_8000B730(obj);
+            Obj_RestorePosKeepY(obj);
         }
         gFloorY = obj->floorY;
         Obj_MoveAndLand(obj, 0);
@@ -506,7 +506,7 @@ void Thief_Update(Object *obj) {
                 obj->vel[2] = MulCos(700, obj->rotY);
                 Obj_ApplyVelocity(obj);
                 if (Obj_InSectorKind(obj, 4)) {
-                    func_8000B730(obj);
+                    Obj_RestorePosKeepY(obj);
                 }
                 gFloorY = obj->floorY;
                 Obj_MoveAndLand(obj, 0);
@@ -590,7 +590,7 @@ void Thief_Update(Object *obj) {
         obj->vel[2] = MulCos(800, obj->rotY);
         Obj_ApplyVelocity(obj);
         if (Obj_InSectorKind(obj, 4)) {
-            func_8000B730(obj);
+            Obj_RestorePosKeepY(obj);
         }
         if (obj->alpha == 0) {
             if (obj->vars.thief.spawnGroup > 0) {

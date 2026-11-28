@@ -39,9 +39,9 @@ the level texture bank, and loads level sectors from `#` models.
   ("Sector[%d] pt %d not found!"); point 0's `cn[1]`/`cn[2]` give the sector number (`+0x00`, 999
   until set) and `+0x0C`, point 1's `cn[1]` gives `+0x10` (-1 when 0). `Sector_Translate` translates
   a sector's points ("Sector out of range:%d"). Both are called only from `Mojo_LoadLevel`.
-- `D_800ADEB8` (`.data`, 8 bytes, zero): read as `[i][0]` (resource ID → `rsc_get_data`,
-  `func_8001B038`) and `[i][1] & 7` (`func_8001AFE0`) with a variable index by `func_8001176C`,
-  `func_80011B6C`, `func_80012080`; the next word is already `gAllocTag`, so only index 0 lies in this
+- `gTexList` (`.data`, 8 bytes, zero): read as `[i][0]` (resource ID → `rsc_get_data`,
+  `TexList_GetData`) and `[i][1] & 7` (`TexList_GetRenderClass`) with a variable index by `DlConv_TexRGBA32`,
+  `DlConv_TexRGBA16`, `DlConv_TexRenderMode`; the next word is already `gAllocTag`, so only index 0 lies in this
   table. Purpose unknown.
 - `.rodata`: `"NULL guid(%d) %s %d"`, `"D:/Dev/Hercules/RESOURCE.c"` (rsc_get_data);
   `D_800012C0` `"Instancing failed on file: %d"` and `D_800012E0` `"RSP decode exceeds available
@@ -53,7 +53,7 @@ the level texture bank, and loads level sectors from `#` models.
 
 | Function | What | Callers | Status | Proposed name |
 |---|---|---|---|---|
-| `ModelSlots_Clear` | `memset` 0 of `gModelSlotDL` and `gModelSlotRsc` (0x99C bytes each) | `func_8001AA30` | matching | `ModelSlots_Clear` (tentative) |
+| `ModelSlots_Clear` | `memset` 0 of `gModelSlotDL` and `gModelSlotRsc` (0x99C bytes each) | `Game_Reinit` | matching | `ModelSlots_Clear` (tentative) |
 | `Resource_LoadModel` | `ModelSlot_Load(slot, id, 0, 0, 1)`, returns 1 | 12 (actor/level loaders) | matching | (keep) |
 | `Resource_LoadSka` | ska slot = `Resource_Load(id)`, word 3 = arg2; returns 1 | 13 | matching | (keep) |
 | `Resource_GetSka` | `rsc_get_data` of a ska slot | 7 in `src/game/gfx/model` (`ModelActor_SetAnim`…`ModelActor_SetAnimAt`) | matching | `Resource_GetSka` (tentative) |
@@ -69,15 +69,15 @@ the level texture bank, and loads level sectors from `#` models.
 | `Resource_GetLoaded` | data pointer of a resource or NULL (used as "is loaded") | `ModelSlot_LoadWithGeom`, `ModelSlot_Load` | matching | `Resource_GetLoaded` (tentative) |
 | `rsc_get_data` | data pointer; fatal `NULL guid` if `id < 0` or not loaded | many | matching | `Resource_GetData` (named: RESOURCE.c string) — optional |
 | `Resource_GetSize` | size of a resource | `TexBank_Set` | matching | `Resource_GetSize` (tentative) |
-| `func_8001AFE0` | `D_800ADEB8[i][1] & 7` | `func_80012080` | matching | — |
+| `TexList_GetRenderClass` | `gTexList[i][1] & 7` | `DlConv_TexRenderMode` | matching | — |
 | `ModelSlot_GetDL` | display list of a model slot | `TargetMarker_Update`, `Obj_CreateModel`, `ModelActor_Create` (store at object `+0x17C`) | matching | `ModelSlot_GetDL` (tentative) |
 | `func_8001B010` | empty | `Area_Leave` | matching | — |
-| `func_8001B018` | `ModelSlot_Load(slot, id, a2, a3, 0)` | 16 | matching | — |
-| `func_8001B038` | `rsc_get_data(D_800ADEB8[i][0])` | `func_8001176C`, `func_80011B6C`, `func_80012080` | matching | — |
-| `ModelSlot_LoadWithGeom` | model slot load with display-list compaction and optional `gModelSlotTriBounds`/`gModelSlotTris` buffers (6th arg) | `Mojo_LoadLevel`, `Game_LoadSharedResources`, `func_8000D298`, `Mnem_Create` | matching (all 4) | `ModelSlot_LoadWithGeom` (tentative) |
+| `Resource_LoadModelMode0` | `ModelSlot_Load(slot, id, a2, a3, 0)` | 16 | matching | — |
+| `TexList_GetData` | `rsc_get_data(gTexList[i][0])` | `DlConv_TexRGBA32`, `DlConv_TexRGBA16`, `DlConv_TexRenderMode` | matching | — |
+| `ModelSlot_LoadWithGeom` | model slot load with display-list compaction and optional `gModelSlotTriBounds`/`gModelSlotTris` buffers (6th arg) | `Mojo_LoadLevel`, `Game_LoadSharedResources`, `CollapsingHut_Create`, `Mnem_Create` | matching (all 4) | `ModelSlot_LoadWithGeom` (tentative) |
 | `Sector_Translate` | translates sector points by (dx, dz) | `Mojo_LoadLevel` | matching | `Sector_Translate` (tentative) |
 | `Sector_Load` | loads a sector polygon from a `#` model | `Mojo_LoadLevel` | NON_MATCHING: inner loop keeps the vertex pointer in one register where the ROM keeps a copy (`v1 = a1`) and increments at the loop end | `Sector_Load` (tentative) |
-| `ModelSlot_Load` | model slot load (convert, shrink); returns early if the slot already holds `id` | `Resource_LoadModel`, `func_8001B018` | matching (all 4) | `ModelSlot_Load` (tentative) |
+| `ModelSlot_Load` | model slot load (convert, shrink); returns early if the slot already holds `id` | `Resource_LoadModel`, `Resource_LoadModelMode0` | matching (all 4) | `ModelSlot_Load` (tentative) |
 | `TexBank_Set` | current texture bank = resource data; adds its size to `gTexBankBytes` | `Mojo_LoadLevel` | matching | (keep) |
 | `TexBank_Get` | entry `i` of the bank | `Model_Convert`, `Model_ConvertMode2` | matching | (keep) |
 
@@ -170,5 +170,23 @@ The `gResources+0x4`/`gResources+0x8`, `gSkaSlots+0xC`, `D_800ADEBC`, `gModelSlo
 - With these types `ModelSlot_LoadWithGeom` and `ModelSlot_Load` match in all four versions (no longer
   `NON_MATCHING`). Proposed names `ModelSlot_LoadWithGeom` / `ModelSlot_Load` (tentative).
 - `ResourceSlot` → `ResourceSlot` (data/size/tag per resource ID).
-- `D_800ADEB8` (texture list read by `func_8001AFE0`/`func_8001B038`, tu_11E80) holds one zero entry
+- `gTexList` (texture list read by `TexList_GetRenderClass`/`TexList_GetData`, tu_11E80) holds one zero entry
   in `.data`; not named.
+
+## Naming pass (remaining placeholders)
+
+- `TexList_GetRenderClass` (tentative): `gTexList[i][1] & 7`. Only caller the
+  dead converter `DlConv_TexRenderMode` (dlconv), which uses the result 0/1/2 to pick
+  `G_RM_AA_ZB_OPA_SURF` / `G_RM_AA_ZB_TEX_EDGE` / `G_RM_AA_ZB_XLU_SURF` for the texture just loaded.
+  Dead code (no caller of the converters in any version); `gTexList` holds a single zero entry.
+- `func_8001B010` (kept): empty; only caller `Area_Leave` (between the HUD item reset and
+  `Level_DestroyObjects(gCurrentArea)`). No effect, no string: nothing to name it by.
+- `Resource_LoadModelMode0` (tentative): `ModelSlot_Load(slot, id, arg2, arg3, 0)`,
+  no return value. ~100 callers (game, level, mojo, effects, hercules), all with `arg2 = arg3 = 0`
+  (both unused by `ModelSlot_Load`). `Resource_LoadModel` is the same with mode 1 and returns TRUE;
+  `ModelSlot_Load` converts modes 0 and 1 identically (`Model_Convert`), so the two loaders behave
+  the same.
+- `TexList_GetData` (tentative): `rsc_get_data(gTexList[i][0])`; the result is
+  loaded with `gDPLoadTextureBlock` as a 32x32 RGBA texture by `DlConv_TexRGBA32`, `DlConv_TexRGBA16`,
+  `DlConv_TexRenderMode` (dlconv, dead). With these two names `gTexList` would be `gTexList`
+  (`{resource ID, render class}` pairs).

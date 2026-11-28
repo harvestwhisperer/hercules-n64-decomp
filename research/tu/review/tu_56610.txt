@@ -1,7 +1,7 @@
 # src/game/actors/satyr  us 56610-593F0  26 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | Satyr_InitRanges | 80055A10 | 0x40 | - | - | tu_0A450:1 | - | - | 0 | -
-open ro ok | Satyr_DistanceClass | 80055A50 | 0x78 | - | Satyr_Walk Satyr_FacePlayer Satyr_Charge Satyr_Shoot Satyr_BackOff Satyr_ShootClose func_80056348 | - | - | - | 0 | -
+open ro ok | Satyr_DistanceClass | 80055A50 | 0x78 | - | Satyr_Walk Satyr_FacePlayer Satyr_Charge Satyr_Shoot Satyr_BackOff Satyr_ShootClose Satyr_ChargeBlocked | - | - | - | 0 | -
 no | Satyr_Stand | 80055AC8 | 0x3C | - | Satyr_Update | - | - | tu_3E260 | 0 | -
 no | Satyr_Walk | 80055B04 | 0x15C | - | Satyr_Update | - | Satyr_DistanceClass | random tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 0 | -
 open ro ok | Satyr_FacePlayer | 80055C60 | 0x9C | - | Satyr_Update | - | Satyr_DistanceClass | tu_1C7E0 tu_304C0 tu_3E260 | 0 | -
@@ -9,13 +9,13 @@ no | Satyr_Charge | 80055CFC | 0x11C | - | Satyr_Update | - | Satyr_DistanceClas
 no | Satyr_Shoot | 80055E18 | 0x220 | - | Satyr_Update | - | Satyr_DistanceClass Arrow_Create | audio random tu_1C7E0 tu_304C0 tu_3E260 | 2 | -
 no | Satyr_BackOff | 80056038 | 0x100 | - | Satyr_Update | - | Satyr_DistanceClass | tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 0 | -
 no | Satyr_ShootClose | 80056138 | 0x210 | - | Satyr_Update | - | Satyr_DistanceClass Arrow_Create | audio random tu_1C7E0 tu_304C0 tu_3E260 | 2 | -
-no | func_80056348 | 80056348 | 0x11C | - | Satyr_Update | - | Satyr_DistanceClass | tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 0 | -
+no | Satyr_ChargeBlocked | 80056348 | 0x11C | - | Satyr_Update | - | Satyr_DistanceClass | tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 0 | -
 no | Satyr_Stranded | 80056464 | 0x234 | - | Satyr_Update | - | Arrow_Create | audio random tu_1C7E0 tu_304C0 tu_3E260 | 2 | -
-no | func_80056698 | 80056698 | 0x3C | - | Satyr_Update | - | - | tu_3E260 | 0 | -
+no | Satyr_WalkInPlace | 80056698 | 0x3C | - | Satyr_Update | - | - | tu_3E260 | 0 | -
 no | Satyr_Turn | 800566D4 | 0x90 | - | Satyr_Update | - | - | tu_26510 tu_3E260 | 0 | -
-no | func_80056764 | 80056764 | 0x8 | - | Satyr_Update | - | - | - | 0 | -
+no | Satyr_Freeze | 80056764 | 0x8 | - | Satyr_Update | - | - | - | 0 | -
 no | Satyr_Create | 8005676C | 0x170 | - | - | mojo:1 | Satyr_Update | tu_17620 tu_3E260 | 4 | -
-no | Satyr_Update | 800568DC | 0x24C | - | Satyr_Create Satyr_Hurt Satyr_KnockedDown | tu_304C0:3 | Satyr_Stand Satyr_Walk Satyr_FacePlayer Satyr_Charge Satyr_Shoot Satyr_BackOff Satyr_ShootClose func_80056348 Satyr_Stranded func_80056698 Satyr_Turn func_80056764 Satyr_Defeated Satyr_Footsteps | collision tu_0A450 tu_19450 tu_304C0 | 2 | Unknown AI state:%d\n
+no | Satyr_Update | 800568DC | 0x24C | - | Satyr_Create Satyr_Hurt Satyr_KnockedDown | tu_304C0:3 | Satyr_Stand Satyr_Walk Satyr_FacePlayer Satyr_Charge Satyr_Shoot Satyr_BackOff Satyr_ShootClose Satyr_ChargeBlocked Satyr_Stranded Satyr_WalkInPlace Satyr_Turn Satyr_Freeze Satyr_Defeated Satyr_Footsteps | collision tu_0A450 tu_19450 tu_304C0 | 2 | Unknown AI state:%d\n
 no | Satyr_Defeated | 80056B28 | 0x1B4 | - | Satyr_Update Satyr_KnockedDown Satyr_Collide | - | - | tu_1C7E0 tu_304C0 tu_3E260 | 2 | -
 no | Satyr_PlayHitSounds | 80056CDC | 0xB0 | - | Satyr_Hurt Satyr_KnockedDown Satyr_Collide | - | - | audio random | 0 | -
 no | Satyr_Hurt | 80056D8C | 0xDC | - | Satyr_Collide | - | Satyr_Update Satyr_PlayHitSounds | tu_3E260 tu_7A8B0 | 1 | -

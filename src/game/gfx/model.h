@@ -11,7 +11,7 @@ SkaAnim *SkaAnim_Create(ModelHeader *model);
 void ModelActor_Draw(Object *obj);
 void Obj_DrawAttached(Object *obj);
 void ModelActor_DrawAttached(Object *obj);
-void func_8003F874(s32 arg0);
+void Model_SetRgba16Repeat(s32 arg0);
 void ModelActor_Destroy(Object *obj);
 Object *ModelActor_Create(s32 model, s32 x, s32 y, s32 z);
 s32 ModelActor_AnimLoop(Object *obj);

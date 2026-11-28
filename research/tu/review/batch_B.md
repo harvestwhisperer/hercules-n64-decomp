@@ -60,7 +60,7 @@ Obj_DestroyOutsideRange does not.
   `sAreaChangeStep` (`Area_ChangeStep`) sit between `gDisplayListIndex` and `gFramebufferIndex`/`sFrameMsCapped`, which
   the post-80019910 functions use. With a cut, the earlier object's data would follow the later
   object's data.
-- `Game_Reset`, `func_8001AA30`: called only by `mainproc` (the reset branch of the main
+- `Game_Reset`, `Game_Reinit`: called only by `mainproc` (the reset branch of the main
   loop), so they are static-style helpers of the main object. `Game_Reset`'s `.data`
   neighbourhood (`sViewports`) is not 16-aligned either.
 - `ScreenShake` (screen shake: random offsets into `D_800A9570/72`): `Viewport_Reset` (VI init)
@@ -132,16 +132,16 @@ src/game/math/mathutil sign candidate data pad; math helpers (sign, guRandom ran
   at `sign`, which is itself math (`sign`) and is called from tu_63160/tu_72FD0.
 
 ### Rejected `ro ok` candidates
-- `Resource_LoadModel`, `Resource_Init`, `Resource_GetSize`, `func_8001AFE0`, `func_8001B010`: all of
+- `Resource_LoadModel`, `Resource_Init`, `Resource_GetSize`, `TexList_GetRenderClass`, `func_8001B010`: all of
   them use the same resource table `gResources/F4/F8` or the slot tables `gModelSlotDL/gModelSlotRsc`
   as their neighbours. `ModelSlots_Clear` (the TU start) clears exactly the slot tables that
-  `ModelSlot_Load` uses. The `.data` order (`gSkaSlots` used by AC0C, `D_800ADEB8/BC` used by
+  `ModelSlot_Load` uses. The `.data` order (`gSkaSlots` used by AC0C, `gTexList/BC` used by
   AFE0/B038, `gAllocTag` used by ACF4/AD8C) also interleaves across these candidates.
 - `TexBank_Set`: sets `gTexBank` from `rsc_get_data` and adds the size to `gTexBankBytes`.
   Those `.bss` items sit inside the slot-table run (`gModelSlotTriCount`, `gModelBytes` used by
   `ModelSlot_Load`), so it belongs to the same object.
-- `func_8001C280`, `func_8001C2A0`, `isqrt`, `Mtx3i_RotateZ`, `Mtx3i_Identity`,
-  `func_8001C6C0`: all lie between the users of `sPi` (BCC8/C000/C164) and the user of
+- `DivPow2Away`, `DivPow2`, `isqrt`, `Mtx3i_RotateZ`, `Mtx3i_Identity`,
+  `icos`: all lie between the users of `sPi` (BCC8/C000/C164) and the user of
   `sTanTable` (`iatan`). `sTanTable` is not 16-aligned, so no object can start between
   them. Also, X/Y/Z rotations C1F4/C314/C3A0 are a matching set that share C42C/C69C/C6C0.
 

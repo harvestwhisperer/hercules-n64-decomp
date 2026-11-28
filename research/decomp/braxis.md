@@ -27,7 +27,7 @@ decremented by 3 per frame while dying, destroyed at <= 0 (fade/visibility; the 
 object `gCamera` keeps its mode there: `Camera_SetMode` returns early when `unk_28 == mode`, so
 Braxis writes -1 to force the change); `unk_68` attack object (its own `unk_68 = 3` stops it);
 `unk_6C`/`unk_70` spawn x/z; `unk_74` state; `unk_78` turn target heading; `unk_7C` turn frames
-left; `unk_90` child object (from `func_80081F48(NULL, NULL, 16, 3.0f)`: type 0x47, `unk_5C =`
+left; `unk_90` child object (from `GlowDisc_Create(NULL, NULL, 16, 3.0f)`: type 0x47, `unk_5C =`
 Braxis, `unk_AC = &gBraxisJawMtxLocal`, a matrix index written by `ModelActor_Draw`); `unk_A4` current
 animation; `unk_B4` health; `unk_FC` position; `vel`; `unk_124` (copied from the skeleton at
 animation change; > 6.0 gates the attack: animation time); `unk_138` spawn y; `unk_170` state;

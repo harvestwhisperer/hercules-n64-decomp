@@ -43,7 +43,7 @@ Object *Mnem_Create(s32 x, s32 y, s32 z, s32 model) {
     obj->floorY = y;
     obj->vars.mnem.state = 0;
 
-    child = func_80081F48(NULL, NULL, 16, 12.0f);
+    child = GlowDisc_Create(NULL, NULL, 16, 12.0f);
     child->vars.disc.g = 32;
     child->vars.disc.r = 0xFF;
     child->vars.disc.b = 0;
@@ -244,7 +244,7 @@ void Mnem_Update(Object *obj) {
                 /* Throws the rock at the player. */
                 rock = obj->vars.mnem.hold.carried;
                 rock->vars.mnemRock.hold.w = 2;
-                rock->draw = func_80014044;
+                rock->draw = Obj_DrawModelProp;
                 Obj_GetMtxWorldPos(obj, rock->worldPos, 0, gMnemPalmMtxLocal);
                 d[0] = gPlayer->worldPos[0] - rock->worldPos[0];
                 d[1] = gPlayer->worldPos[1] - 100.0f - rock->worldPos[1];
@@ -355,7 +355,7 @@ void Mnem_RockUpdate(Object *obj) {
     gFloorY = obj->floorY;
     hit = Obj_MoveAndLand(obj, 0);
     obj->floorY = gFloorY;
-    func_80010800(obj, gPlayer);
+    Obj_HitPlayerInRange(obj, gPlayer);
     if (hit) {
         Audio_PlaySfxAt(0x10, 2, 7000.0f, obj->worldPos, 0);
         obj->vel[1] = 0.0f;

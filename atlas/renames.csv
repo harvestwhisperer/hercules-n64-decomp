@@ -1910,3 +1910,117 @@ date,old,new,reason
 2026-11-27,src/game/effects,src/game/gfx/effects,source layout: grouped by subsystem (the ROM's __FILE__ paths show a flat original)
 2026-11-27,src/game/witch,src/game/actors/witch,source layout: grouped by subsystem (the ROM's __FILE__ paths show a flat original)
 2026-11-27,src/game/harpy,src/game/actors/harpy,source layout: grouped by subsystem (the ROM's __FILE__ paths show a flat original)
+2026-11-27,func_8000A548,Game_FreeSharedResources,uncalled; frees alloc tag 0 (game-lifetime tag of Game_Start/Game_LoadSharedResources) and destroys type-0 objects
+2026-11-27,func_8000A8E8,Hud_DrawAimGauge,Hud_Update draws it for Serena (vid 5): aim pitch D_800BDA34 over target pitch D_800BCCA8
+2026-11-27,func_8000B730,Obj_RestorePosKeepY,Obj_RestorePos without the y coordinate
+2026-11-27,func_8000B75C,Obj_RestorePosKeepRot,Obj_RestorePos without the rotation
+2026-11-27,func_8000B778,AreaExit_Draw,empty draw set by AreaExit_Update when the player is near
+2026-11-27,func_8000BB28,Weapon_Create,static model type 0x42; only caller func_8004B80C stores it as the warrior's weapon (WeaponVars)
+2026-11-27,func_8000BF04,Player_Land,"called by the three player updates on landing: y = floor, vel y 0, landing action, groundState 0"
+2026-11-27,func_8000D170,FallingBlock_Update,update set by MOJO kind 0x56: moves by step per frame with screen shake and rumble once the player is near; FallingBlockVars
+2026-11-27,func_8000D298,CollapsingHut_Create,"actor type 0x16 creator, model 0x38 (us 0x4DF: nodes leg01/02 roof01 wall01-04 walldoor, textures hut2_*) and its piece"
+2026-11-27,func_8000D45C,CollapsingHut_Update,"update of CollapsingHut_Create's model: plays its animation once when the player is near, then its piece fades"
+2026-11-27,func_8000E438,BreakAnim_Update,"update of a breakable's break-piece animation (Throwable_Fly, Throwable_Update, Hercules rocks); BreakAnimVars"
+2026-11-27,func_80010800,Obj_HitPlayerInRange,"hits the player within 450 for 360 (Obj_TakeDamage, per-type TakeHit); Mnem_RockUpdate"
+2026-11-27,func_80025C50,Vec3_AimAngles,"delta to - from, pitch/yaw of it, returns the distance; beams aim owner to target"
+2026-11-27,func_800376F0,Level_DestroyObjects,"Area_Leave(gCurrentArea) counterpart of Level_SetupEnvironment/InitScripts; Obj_DestroyOutsideRange(4, 12)"
+2026-11-27,func_80037CFC,AstrFire_Update,"update of astrlair -ALFIRE (gAstrFire): rises 200 with $ALDETH while the gong timer runs, then sinks"
+2026-11-27,func_800381EC,GrypSlider_Update,gryplair -GRLAVA1..4 slider: installed on first call from ScriptObj_Contact when a GRSTATUE breaks
+2026-11-27,func_800382BC,GrypRiser_Update,update of gryplair -GRLAVA/$GRDETH: rises 3/frame while riseLeft counts
+2026-11-27,func_80038308,GrypPlatform_Update,update of gryplair GRPLAT (gGrypPlatform): sinks/waits/rises once riseLeft reaches 2400
+2026-11-27,func_8003843C,Rooms_InitScripts,"Level_InitScripts case room3 (0x1A, MILL1/2) and room24 (0x3A, NPC)"
+2026-11-27,func_800389E8,MnemLair_TriggerUpdate,per-frame callback of the always-active mnemlair trigger; steps dialog var 0x25 (mnemStep)
+2026-11-27,func_80038AE0,GosWarp_Update,update of gos WARP p9 0x62 (gGosWarp): effects + Warp_Update once gGosPedestal5 is done
+2026-11-27,func_80038BC8,GosPedestal_Update,"update of the six gos GOSPDSTL (gGosPedestal0..5), dialog var 0x35 bits"
+2026-11-27,func_80039528,OlympusPedestal_Update,update of olympus OLPED1/2 (gOlympusPedestal0..3): sinks 200 when its gem bit of var 0x36 is set
+2026-11-27,func_800397A4,OlympusKey_Update,"update of olympus OLKEY1 (gOlympusKey0..3), gem bits 4..7 of var 0x36"
+2026-11-27,func_80039BCC,OlympusKeyWarp_Update,update of olympus WARP p9 0x5D (gOlympusKeyWarp): raises OLWARP1 700 when var 0x36 is 0xFF
+2026-11-27,func_80039D50,OlympusBraxWarp_Update,update of olympus WARP p9 0x5C to braxlair (gOlympusBraxWarp): active when var 0x37 is 0x5C
+2026-11-27,func_80039E30,OlympusPedWarp_Update,update of olympus WARPs p9 0x5E..0x61 (gOlympusPedWarp0..3): active once their pedestal is done
+2026-11-27,func_80039F28,OlympusBlock_Update,update of olympus OLBLOCK (gOlympusBlock1..3): PushBlock_Update + z zone 0/1/2
+2026-11-27,func_80039FD4,OlympusBlockWarp_Update,update of olympus WARP p9 0x63 (gOlympusBlockWarp): active while the blocks are at zones 2/0/2
+2026-11-27,func_8003A194,Chasm_TriggerUpdate,per-frame callback of the always-active chasm (area 5) trigger; tilts the object to 90 degrees
+2026-11-27,func_8003A2D8,Mill_Update,update of room3 MILL1/MILL2 and traycus TRWHEEL: spins rotZ while var 0x1B is set
+2026-11-27,func_8003D4CC,SwitchObj_RemovePressed,"removes gSwitchObjects whose bit is set in the area's switch var, leaves the pressed model"
+2026-11-27,func_8003D5F8,Obj_ReplaceModel,"creates an Obj_CreateModel(slot) copy with obj's props and rotation, hides obj"
+2026-11-27,func_8004B750,Warrior_Draw,"type-0x18 draw callback (creator, Obj_Throw/Obj_Release): ModelActor_Draw + weapon and trail"
+2026-11-27,func_8004B7D8,Warrior_DrawHeld,draw set for type 0x18 by Obj_PickUp/Actor_Grabbed: ModelActor_DrawAttached + weapon
+2026-11-27,func_8004B80C,Warrior_Create,"creator of object type 0x18 (actor_spawn, Ares_Split): weapon, trail, anim base"
+2026-11-27,func_8004BC6C,Warrior_Defeated,"death anim, fade, frees self+weapon, kill count; DLSTR06_ARES_DEFEATED for model 0x16"
+2026-11-27,func_8004BF44,WarriorTrail_Update,update of the weapon trail (TrailEffect_Create in Warrior_Create); freed with its owner
+2026-11-27,func_8004BFD8,Warrior_Wander,wanders around home within radius/sector; same shape as Minotaur_Wander
+2026-11-27,func_8004C5A8,Warrior_Fight,"fights the player by distance (run, circle, lunge, attack); like Minotaur_Fight"
+2026-11-27,func_8004CF28,Warrior_PlayHitSounds,player cry by player type + own cry by model; like Minotaur_PlayHitSounds
+2026-11-27,func_8004D178,Warrior_Hurt,"hurt anim 0xC7/0xC8, hit sounds and effect; like Minotaur_Hurt"
+2026-11-27,func_8004D368,Warrior_KnockedDown,"slide, fall, get up, dazed; dies if out of health; like Minotaur_KnockedDown"
+2026-11-27,func_8004D82C,Warrior_TurnToPlayer,turns towards the player or goes back to wandering; like Minotaur_TurnToPlayer
+2026-11-27,func_8004DA10,Warrior_Update,"main update (state dispatch: wander/fight/turn, attack finishing); like Minotaur_Update"
+2026-11-27,func_8004E72C,Warrior_Collide,collision/hit handler called by Obj_BumpActors and player attacks; like Minotaur_Collide
+2026-11-27,func_8004F9DC,Warrior_WaitDialog,"town person update: adds its dialog trigger, turns hostile when gDialogVars.unk_70 == variant"
+2026-11-27,func_8004FCC8,Warrior_TryBlock,returns 1 when a hit is blocked (spark + clang); like Minotaur_TryBlock
+2026-11-27,func_8004FE40,Warrior_ChooseAttack,picks lunge/swing/special/circling when close (from Warrior_Fight)
+2026-11-27,func_80050528,Warrior_AttackMove,forward speed during attack anims 0xD1-0xD4/0xDB; like Hercules_AnimMove
+2026-11-27,func_8005075C,Warrior_SpellHit,type-0x18 case of Hercules_Spells; per-type Actor_SpellHit
+2026-11-27,func_80050934,Warrior_SpellHitUpdate,"stunned until spellStun cleared, then dies or is knocked down; per-type Actor_SpellHitUpdate"
+2026-11-27,func_80050A0C,Warrior_Footsteps,step sounds at the walk/run anim step frames; like Minotaur_Footsteps
+2026-11-27,func_8005154C,Warrior_LoadAnimSet2,loads ska slots 0xE2-0x100 once (flag D_800BDD18); anim base 0x28
+2026-11-27,func_8005175C,Warrior_LoadAnimSet1,loads ska slots 0xBA-0xDC once (flag D_800BD2D8); anim base 0
+2026-11-27,func_8001AA30,Game_Reinit,"after Game_Reset on restart: ModelSlots_Clear + re-creates the persistent objects (types 5, 6, 7)"
+2026-11-27,func_8001AFE0,TexList_GetRenderClass,D_800ADEB8[i][1] & 7; picks opaque/tex-edge/translucent render mode in dlconv func_80012080
+2026-11-27,func_8001B038,TexList_GetData,rsc_get_data(D_800ADEB8[i][0]); loaded as a 32x32 texture by the dlconv converters
+2026-11-27,func_8001B018,Resource_LoadModelMode0,"ModelSlot_Load(slot, id, a2, a3, mode 0); Resource_LoadModel passes mode 1 (same conversion)"
+2026-11-27,func_8001C280,DivPow2Away,x >> shift with the magnitude rounded up (away from zero)
+2026-11-27,func_8001C2A0,DivPow2,x >> shift rounded toward zero (C signed division by 1 << shift)
+2026-11-27,func_8001C69C,isin,returns libultra sins(angle); sine of the Mtx3i_Rotate* matrices
+2026-11-27,func_8001C6C0,icos,returns libultra coss(angle); cosine of the Mtx3i_Rotate* matrices
+2026-11-27,func_8001F28C,Text_SetColorRGBA,same body as Text_SetColorAlpha; sets gTextR/G/B + prim color before text
+2026-11-27,func_80029FE0,Camera_UpdateAim,"camera mode 4 (Serena only): stick turns the player, fov 27, Player_FindAimTarget"
+2026-11-27,func_8002A230,Camera_UpdateFirstPerson,"camera mode 3: camera at the player's head (+300), stick turns the player, fov 40"
+2026-11-27,func_8002A3A0,Camera_BehindPlayerClear,Collision_SegmentBlocked from the point behind the player to the player == 0
+2026-11-27,func_8002B1D8,Camera_ResolveBlockedView,counts blocked frames; tries 16 offsets for a clear view; mode 11 / mode 2
+2026-11-27,func_8002BD70,Camera_UpdateFromEyeSmooth,"camera mode 10 (sector/dialog camera): at vars.camera.eye, looks at a 1/4-smoothed target"
+2026-11-27,func_8002BFF4,Camera_UpdateBoss,"camera mode 19 (mnemlair trigger): beyond the player as seen from gBoss, looks at gBoss, fov 55"
+2026-11-27,func_8002C1C8,Camera_UpdateApproach,"camera mode 18: eases to the player, turning to face it until pitch/yaw settle"
+2026-11-27,func_8002C4B4,Camera_FindClearBehind,"writes a camera position behind target, pulled in until Camera_RaysBlocked is clear"
+2026-11-27,func_8002C6B4,Camera_UpdateMoveToClear,"camera mode 11: moves to sCameraClearPos, then back to sCameraReturnMode / 9"
+2026-11-27,func_8002CB28,Camera_UpdateFromEye,"camera mode 12 (deaths, GENOBJ camera kind 0): at vars.camera.eye, looks at target"
+2026-11-27,func_8002CD58,Camera_CanLockOn,"FALSE for modes 3,4,5,8,12,18; gates the Z lock-on camera switch in Serena_Actions"
+2026-11-27,func_80011280,DlConv_LightColor,unused command-stream to F3DEX2 converter; command 0x7012 sets light colors (D_800A86F8)
+2026-11-27,func_8001176C,DlConv_TexRGBA32,unused command-stream converter; 0x7012 loads a 32x32 RGBA32 texture
+2026-11-27,func_80011B6C,DlConv_TexRGBA16,unused command-stream converter; 0x7012 loads a 32x32 RGBA16 texture (index & 0x3F)
+2026-11-27,func_80012080,DlConv_TexRenderMode,unused command-stream converter; RGBA16 texture load plus render mode by texture class (func_8001AFE0)
+2026-11-27,func_80012648,DlConv_Plain,"unused command-stream converter; 0x7012 operand skipped, no texture or light"
+2026-11-27,func_800266F0,Game_Init,called once by mainproc: Memory_Init then Game_CreateBaseObjects
+2026-11-27,func_80026718,Game_CreateBaseObjects,"creates the save-menu (5), type-6 and camera (7) objects at boot and after each restart (func_8001AA30)"
+2026-11-27,func_800267EC,Obj_CreateGeneric,Obj_Create(0x47) at the origin; 21 callers set their own callbacks/position
+2026-11-27,func_80026940,Game_ResetProgress,resets per-type player health and gDialogVars (both saved per slot); new game and after game over
+2026-11-27,func_800269B8,Game_InitGlobals,"called once by mainproc at boot: fog defaults, ~35 level globals, gDialogFaceRsc, Game_ResetProgress"
+2026-11-27,func_80027340,ScrollingBackdrop_Draw,draw of the legal/developer screen backdrop object: DrawScrollingTile(obj->image) full screen
+2026-11-27,func_800288EC,WaitButton_State,save-menu state 11 (unreached): pulses red clear color until A/START
+2026-11-27,func_8007CE1C,WarpFx_CreateLayer,creates one of the four warp effect layers (models 0x73..0x76) stored in vars.warp.effects
+2026-11-27,func_8007CFC8,WarpFx_Create,creates the four warp layers; mojo warp (type 0x4C) with p[2] != 0
+2026-11-27,func_8007D018,WarpFx_Update,"update of the warp layers: faces camera, pulses alpha, turns texture coords"
+2026-11-27,func_8007D258,Sprite_DrawGlow,unreferenced draw: sprite plus an orange DrawGourBall (same shape as Spark_Draw)
+2026-11-27,func_80081F10,GlowDisc_Destroy,"destroy callback of GlowDisc_Create: frees vars.disc.vtxBuf, Obj_Free"
+2026-11-27,func_80081F48,GlowDisc_Create,"creates a colored glow disc drawn by Obj_DrawDisc (DiscVars); level, npc, braxis, mnem, lightning"
+2026-11-27,func_80083B1C,MayorGlow_Create,"only caller Mayor_Create (vars.npc.glow, while mayorGem is 0): fire-ring model 0x5DA tinted blue"
+2026-11-27,func_80014044,Obj_DrawModelProp,"default prop draw (MOJO draw classes 0/2, doors, throwables, mnem rock): PropVars cullRange, alpha, hit-flash shade"
+2026-11-27,func_800143B4,Obj_DrawModelPulse,MOJO draw class 3: model draw with grey prim color pulsing by MulCos(gTimeTicks*400)
+2026-11-27,func_80015450,Obj_DrawModelTile32,MOJO draw class 11: model draw with PropVars alpha and a fixed 0..32 render tile (Obj_DrawModelScroll without scroll)
+2026-11-27,func_8003F874,Model_SetRgba16Repeat,"sets D_800B5AB0, the RGBA16 load height multiplier-1 of Model_ConvertMode2"
+2026-11-27,func_80056348,Satyr_ChargeBlocked,"satyr AI state 6, entered when Satyr_Charge leaves its sector: charge with standing anim until back in sector"
+2026-11-27,func_80056698,Satyr_WalkInPlace,satyr AI state 7 (unreachable): loops walk anim 0x134 without moving
+2026-11-27,func_80056764,Satyr_Freeze,"satyr AI state 9 (unreachable): returns 9, no animation or movement"
+2026-11-27,func_8005B854,Tailor_Create,actor type 0x31 in room2; dialog DLROOM_2_0 'Welcome to my tailor shop' targets camera 17 / actor 55 = its gDialogCamTargets[0x11] / slot 0x37
+2026-11-27,func_8005B994,Bird_Create,actor type 0x26 (farm) creator; model 0x1BF texture 'mbird'; flies between 4 points
+2026-11-27,func_8005BACC,Bird_Update,"update of Bird_Create's object: picks one of 4 waypoints, Obj_MoveTowards with pitch"
+2026-11-27,func_8005BC8C,Frog_Create,"actor type 0x25 (cave, farm) creator; model 0x3DA textures fback/flegs/fbottom (green, frog eye); hops"
+2026-11-27,func_8005BDD0,Frog_Update,"update of Frog_Create's object: hops away from player, home, or randomly"
+2026-11-27,func_8005C028,Critter_Create,"creator of MOJO kind 0x45 (type 0x3C, CritterVars); slot 0x34 never loaded, kind unused by any level"
+2026-11-27,func_8005C128,Critter_Update,"update of Critter_Create's object: stays near home, flees the player, random walk"
+2026-11-27,func_8007059C,EarthSpell_Create,sMagicEffect of C-left item 59 ('Earth Potion'): shock wave + falling rock pieces
+2026-11-27,func_80070424,RockPiece_Update,"update of EarthSpell_Create's rock pieces (RockPieceVars): fall, then shatter actor or fade"
+2026-11-27,D_800BD2D8,gWarriorAnimSet1Loaded,set by Warrior_LoadAnimSet1 once its ska slots are loaded; cleared with the level
+2026-11-27,D_800BDD18,gWarriorAnimSet2Loaded,set by Warrior_LoadAnimSet2 once its ska slots are loaded; cleared with the level
+2026-11-27,D_800ADEB8,gTexList,"[resource ID, flags] pairs read by TexList_GetData / TexList_GetRenderClass"
+2026-11-27,D_800B5AB0,gModelRgba16Repeat,set by Model_SetRgba16Repeat; RGBA16 loads in Model_ConvertMode2 take value + 1 stacked images

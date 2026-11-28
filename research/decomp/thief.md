@@ -26,7 +26,7 @@ Evidence:
   `bachest`, `balegbk`, `babootsd`, ...) and `iohair`; "ba" may stand for "bandit" (unconfirmed).
 - In area 0x2D the thief's aggro range is 20000 instead of 2000 and each one killed increments
   `gAresWaveKills`, which the Ares TU (`ares/Ares_SummonWaves`) resets and compares with 4 (waves of
-  four), and `ares/func_8004BC6C` increments the same way: the Ares arena spawns thieves as
+  four), and `ares/Warrior_Defeated` increments the same way: the Ares arena spawns thieves as
   minions.
 - `tu_304C0` installs `Thief_Update` as `unk_170` (`Actor_HeldUpdate`, `Actor_SpellHitUpdate`), calls and
   installs `Thief_KnockedDown` (`Actor_HeldUpdate`), and the attack code calls `Thief_Contact` directly

@@ -969,7 +969,7 @@ Object *Mayor_Create(s32 x, s32 y, s32 z) {
     ModelActor_SetAnim(obj, 0x46, 0x100);
     obj->vars.npc.triggerIndex = Trigger_Add(obj, 6, 1, 400, 1, "DLMAYOR_START", NULL);
     if (gDialogVars.mayorGem == 0) {
-        child = func_80083B1C(0x70);
+        child = MayorGlow_Create(0x70);
         child->worldPos[0] = fx;
         child->worldPos[1] = y + 20;
         child->worldPos[2] = fz;
@@ -978,7 +978,7 @@ Object *Mayor_Create(s32 x, s32 y, s32 z) {
         color[1] = 0;
         color[2] = 0xFF;
         color[0] = 0xFF;
-        child = func_80081F48(NULL, color, 16, 16.0f);
+        child = GlowDisc_Create(NULL, color, 16, 16.0f);
         child->worldPos[0] = fx;
         child->worldPos[1] = y + 100;
         child->worldPos[2] = fz;
@@ -1313,7 +1313,7 @@ INCLUDE_ASM("src/game/actors/npc", Farmer_Create);
  * update (lateTrigger = -1, dialog D_800C7FA8[dialogIndex]).
  * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
 #ifdef NON_MATCHING
-Object *func_8005B854(s32 x, s32 y, s32 z) {
+Object *Tailor_Create(s32 x, s32 y, s32 z) {
     Object *obj = ModelActor_Create(0x37, x, y, z);
 
     D_800BCA38[0x37] = obj;
@@ -1341,14 +1341,14 @@ Object *func_8005B854(s32 x, s32 y, s32 z) {
     return obj;
 }
 #else
-INCLUDE_ASM("src/game/actors/npc", func_8005B854);
+INCLUDE_ASM("src/game/actors/npc", Tailor_Create);
 #endif
 
 /* Creates a roaming animal (model 0x33, type 0x3D) at (x, y, z); it walks between its start
  * (startX, startY, startZ) and three points set by its spawner (point).
  * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
 #ifdef NON_MATCHING
-Object *func_8005B994(s32 x, s32 y, s32 z) {
+Object *Bird_Create(s32 x, s32 y, s32 z) {
     Object *obj = ModelActor_Create(0x33, x, y, z);
 
     D_800BCA38[0x33] = obj;
@@ -1366,7 +1366,7 @@ Object *func_8005B994(s32 x, s32 y, s32 z) {
     obj->unk_28 = 0;
     obj->vars.roamer.arrived = 1;
     obj->vars.roamer.pointIndex = 0;
-    obj->update = func_8005BACC;
+    obj->update = Bird_Update;
     obj->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
     obj->health = obj->maxHealth = 1;
     obj->type = 0x3D;
@@ -1378,14 +1378,14 @@ Object *func_8005B994(s32 x, s32 y, s32 z) {
     return obj;
 }
 #else
-INCLUDE_ASM("src/game/actors/npc", func_8005B994);
+INCLUDE_ASM("src/game/actors/npc", Bird_Create);
 #endif
 
 /* Roaming animal: on arrival (arrived) picks one of the other three points (pointIndex),
  * copies it to target and walks there (Obj_MoveTowards).
  * NON_MATCHING: one temporary of the `% 4` in $a1 instead of $v0. */
 #ifdef NON_MATCHING
-void func_8005BACC(Object *obj) {
+void Bird_Update(Object *obj) {
     s32 next;
 
     Obj_Distance(obj, gPlayer, 1, 1);
@@ -1431,13 +1431,13 @@ void func_8005BACC(Object *obj) {
     }
 }
 #else
-INCLUDE_ASM("src/game/actors/npc", func_8005BACC);
+INCLUDE_ASM("src/game/actors/npc", Bird_Update);
 #endif
 
 /* Creates a hopping animal (model 0x32, type 0x3B) at (x, y, z), home (home).
  * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
 #ifdef NON_MATCHING
-Object *func_8005BC8C(s32 x, s32 y, s32 z) {
+Object *Frog_Create(s32 x, s32 y, s32 z) {
     Object *obj = ModelActor_Create(0x32, x, y, z);
 
     D_800BCA38[0x32] = obj;
@@ -1454,7 +1454,7 @@ Object *func_8005BC8C(s32 x, s32 y, s32 z) {
     obj->floorY = y;
     obj->vars.hopper.hopDone = 0;
     obj->unk_28 = 0;
-    obj->update = func_8005BDD0;
+    obj->update = Frog_Update;
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
     obj->health = obj->maxHealth = 1;
     obj->type = 0x3B;
@@ -1468,13 +1468,13 @@ Object *func_8005BC8C(s32 x, s32 y, s32 z) {
     return obj;
 }
 #else
-INCLUDE_ASM("src/game/actors/npc", func_8005BC8C);
+INCLUDE_ASM("src/game/actors/npc", Frog_Create);
 #endif
 
 /* Hopping animal: moves while a hop runs; after a hop, hops again sometimes (1 in 60) or
  * always with the player within 300: away from the player when near, back home when farther
  * than 1000 from it, else in a random direction. */
-void func_8005BDD0(Object *obj) {
+void Frog_Update(Object *obj) {
     s32 dist = Obj_Distance(obj, gPlayer, 1, 1);
     s32 done;
     f32 dx;
@@ -1513,7 +1513,7 @@ void func_8005BDD0(Object *obj) {
  * (home).
  * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
 #ifdef NON_MATCHING
-Object *func_8005C028(s32 x, s32 y, s32 z) {
+Object *Critter_Create(s32 x, s32 y, s32 z) {
     Object *obj = Obj_CreateModel(0x34);
 
     obj->priority = 2;
@@ -1527,7 +1527,7 @@ Object *func_8005C028(s32 x, s32 y, s32 z) {
     obj->worldPos[2] = z;
     obj->floorY = y;
     obj->unk_28 = 0;
-    obj->update = func_8005C128;
+    obj->update = Critter_Update;
     obj->renderState = RenderState_Pack(1, 1, 2, 3, 0, 0, 1, 0);
     obj->health = obj->maxHealth = 1;
     obj->type = 0x3C;
@@ -1537,12 +1537,12 @@ Object *func_8005C028(s32 x, s32 y, s32 z) {
     return obj;
 }
 #else
-INCLUDE_ASM("src/game/actors/npc", func_8005C028);
+INCLUDE_ASM("src/game/actors/npc", Critter_Create);
 #endif
 
 /* Small animal: runs home when farther than 600 from it, away from the player within 300,
  * else every 20..60 frames picks a random heading and walks (1 in 3) or stands. */
-void func_8005C128(Object *obj) {
+void Critter_Update(Object *obj) {
     s32 dist = Obj_Distance(obj, gPlayer, 1, 1);
     f32 dx;
     f32 dz;

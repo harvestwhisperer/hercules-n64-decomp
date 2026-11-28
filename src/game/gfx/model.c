@@ -20,7 +20,7 @@
 
 #define MODEL_VERSION 0x103
 
-extern s32 D_800B5AB0;              /* multiplies the RGBA16 texture load size by D_800B5AB0 + 1 */
+extern s32 gModelRgba16Repeat;              /* multiplies the RGBA16 texture load size by gModelRgba16Repeat + 1 */
 extern s32 gModelTriCount;              /* triangles emitted by the current model conversion */
 extern s32 gActorSheathMtx;              /* matrix index of the first held-item node (-1: none) */
 extern s32 gActorWeaponMtx;              /* matrix index of the second held-item node (-1: none) */
@@ -641,8 +641,8 @@ void ModelActor_DrawAttached(Object *obj) {
 INCLUDE_ASM("src/game/gfx/model", ModelActor_DrawAttached);
 #endif
 
-void func_8003F874(s32 arg0) {
-    D_800B5AB0 = arg0;
+void Model_SetRgba16Repeat(s32 arg0) {
+    gModelRgba16Repeat = arg0;
 }
 
 /* Destroy callback of a model actor: frees its buffer and animation state, then the object. */
@@ -1151,7 +1151,7 @@ INCLUDE_RODATA("src/game/gfx/model", D_80002B6C);
 /*
  * Model conversion for model mode 2 (ModelSlot_LoadWithGeom): as Model_Convert, without the alpha compare
  * and blend color prelude, the per-slot exceptions and the texture tile sizes; RGBA16 textures
- * load D_800B5AB0 + 1 times their height and RGBA32 textures are 32x32, both with 32x32 wrap
+ * load gModelRgba16Repeat + 1 times their height and RGBA32 textures are 32x32, both with 32x32 wrap
  * masks. Debug prints (disabled) describe each command.
  */
 u8 *Model_ConvertMode2(s32 slot, ModelHeader *model, u8 *dlStart) {
@@ -1354,12 +1354,12 @@ u8 *Model_ConvertMode2(s32 slot, ModelHeader *model, u8 *dlStart) {
                         gDPLoadTLUT_pal256(dl++, texels);
                         gDPSetTextureLUT(dl++, G_TT_RGBA16);
                         break;
-                    case 4: /* RGBA16, D_800B5AB0 + 1 images stacked */
+                    case 4: /* RGBA16, gModelRgba16Repeat + 1 images stacked */
                         gDPSetTextureImage(dl++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 1, texels);
                         gDPSetTile(dl++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 0, 0, G_TX_LOADTILE, 0, 0, 5,
                                    G_TX_NOLOD, 0, 5, G_TX_NOLOD);
                         gDPLoadSync(dl++);
-                        gDPLoadBlock(dl++, G_TX_LOADTILE, 0, 0, width * (height * (D_800B5AB0 + 1)) - 1,
+                        gDPLoadBlock(dl++, G_TX_LOADTILE, 0, 0, width * (height * (gModelRgba16Repeat + 1)) - 1,
                                      CALC_DXT(width, G_IM_SIZ_16b_BYTES));
                         gDPPipeSync(dl++);
                         gDPSetTile(dl++, G_IM_FMT_RGBA, G_IM_SIZ_16b, (width * 2 + 7) >> 3, 0,

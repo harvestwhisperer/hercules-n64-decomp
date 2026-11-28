@@ -68,12 +68,12 @@ extern f32 gReflectEye[3];        /* reflection eye */
 /* Level objects and trigger indices (set by the MOJO loader and the scripts) */
 
 /* Shrines, statues and switches */
-extern s32 gSpellTargetCount;           /* objects spawned by func_80038BC8, at most 4 */
-extern Object *gSpellEffects[15];   /* objects spawned by func_80038BC8 */
+extern s32 gSpellTargetCount;           /* objects spawned by GosPedestal_Update, at most 4 */
+extern Object *gSpellEffects[15];   /* objects spawned by GosPedestal_Update */
 extern u8 D_800B599C[][4];       /* glow colors of the gos shrines */
 extern u8 D_800B59B4[][4];       /* glow colors of the olympus pedestals and statues */
-extern s32 D_800B59CC;           /* step of func_8003A194 */
-extern Object *gSwitchObjects[];     /* switch objects (func_8003D4CC) */
+extern s32 D_800B59CC;           /* step of Chasm_TriggerUpdate */
+extern Object *gSwitchObjects[];     /* switch objects (SwitchObj_RemovePressed) */
 
 /* Front end */
 extern s32 gLanguage;
@@ -170,7 +170,7 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
 
     switch (area) {
         case 0x00: /* farm */
-            func_8001B018(0x77, RES(0x60B, 0x5EC), 0, 0);
+            Resource_LoadModelMode0(0x77, RES(0x60B, 0x5EC), 0, 0);
             sky = Obj_CreateModel(0x77);
             gSkyObject = sky;
             sky->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
@@ -204,7 +204,7 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             break;
         case 0x03: /* ruins */
         case 0x3C: /* demo2 */
-            func_8001B018(0x77, RES(0x321, 0x303), 0, 0);
+            Resource_LoadModelMode0(0x77, RES(0x321, 0x303), 0, 0);
             sky = Obj_CreateModel(0x77);
             gSkyObject = sky;
             sky->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
@@ -233,7 +233,7 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             gPlayer->vars.player.attackerSlots = 2;
             break;
         case 0x04: /* nespa */
-            func_8001B018(0x77, RES(0x653, 0x634), 0, 0);
+            Resource_LoadModelMode0(0x77, RES(0x653, 0x634), 0, 0);
             sky = Obj_CreateModel(0x77);
             gSkyObject = sky;
             sky->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
@@ -262,7 +262,7 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             break;
         case 0x01: /* forest */
         case 0x2E: /* cave */
-            func_8001B018(0x77, RES(0x60B, 0x5EC), 0, 0);
+            Resource_LoadModelMode0(0x77, RES(0x60B, 0x5EC), 0, 0);
             sky = Obj_CreateModel(0x77);
             gSkyObject = sky;
             sky->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
@@ -292,7 +292,7 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             break;
         case 0x02: /* traycus */
         case 0x2F: /* cykelair */
-            func_8001B018(0x77, RES(0x60B, 0x5EC), 0, 0);
+            Resource_LoadModelMode0(0x77, RES(0x60B, 0x5EC), 0, 0);
             sky = Obj_CreateModel(0x77);
             gSkyObject = sky;
             sky->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
@@ -320,7 +320,7 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             SetClearColor(57, 123, 198);
             break;
         case 0x05: /* chasm */
-            func_8001B018(0x77, RES(0x60B, 0x5EC), 0, 0);
+            Resource_LoadModelMode0(0x77, RES(0x60B, 0x5EC), 0, 0);
             sky = Obj_CreateModel(0x77);
             gSkyObject = sky;
             sky->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
@@ -349,7 +349,7 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             SetClearColor(57, 123, 198);
             break;
         case 0x06: /* rdthrace */
-            func_8001B018(0x77, RES(0x640, 0x621), 0, 0);
+            Resource_LoadModelMode0(0x77, RES(0x640, 0x621), 0, 0);
             sky = Obj_CreateModel(0x77);
             gSkyObject = sky;
             sky->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
@@ -379,7 +379,7 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             gPlayer->vars.player.attackerSlots = 1;
             break;
         case 0x07: /* thrace */
-            func_8001B018(0x77, RES(0x60B, 0x5EC), 0, 0);
+            Resource_LoadModelMode0(0x77, RES(0x60B, 0x5EC), 0, 0);
             sky = Obj_CreateModel(0x77);
             gSkyObject = sky;
             sky->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
@@ -408,7 +408,7 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             SetClearColor(57, 123, 198);
             break;
         case 0x08: /* smpass */
-            func_8001B018(0x77, RES(0x803, 0x7E3), 0, 0);
+            Resource_LoadModelMode0(0x77, RES(0x803, 0x7E3), 0, 0);
             sky = Obj_CreateModel(0x77);
             gSkyObject = sky;
             sky->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
@@ -438,7 +438,7 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             gPlayer->vars.player.attackerSlots = 2;
             break;
         case 0x09: /* alpsius */
-            func_8001B018(0x77, RES(0x803, 0x7E3), 0, 0);
+            Resource_LoadModelMode0(0x77, RES(0x803, 0x7E3), 0, 0);
             sky = Obj_CreateModel(0x77);
             gSkyObject = sky;
             sky->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
@@ -466,7 +466,7 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             SetClearColor(99, 99, 132);
             break;
         case 0x0A: /* graves */
-            func_8001B018(0x77, RES(0x653, 0x634), 0, 0);
+            Resource_LoadModelMode0(0x77, RES(0x653, 0x634), 0, 0);
             sky = Obj_CreateModel(0x77);
             gSkyObject = sky;
             sky->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
@@ -495,7 +495,7 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             SetClearColor(19, 34, 96);
             break;
         case 0x14: /* mnemlair */
-            func_8001B018(0x77, RES(0x31E, 0x300), 0, 0);
+            Resource_LoadModelMode0(0x77, RES(0x31E, 0x300), 0, 0);
             sky = Obj_CreateModel(0x77);
             gSkyObject = sky;
             sky->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
@@ -524,7 +524,7 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             SetClearColor(41, 16, 16);
             break;
         case 0x15: /* forge */
-            func_8001B018(0x77, RES(0x803, 0x7E3), 0, 0);
+            Resource_LoadModelMode0(0x77, RES(0x803, 0x7E3), 0, 0);
             sky = Obj_CreateModel(0x77);
             gSkyObject = sky;
             sky->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
@@ -553,7 +553,7 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             SetClearColor(99, 99, 132);
             break;
         case 0x0B: /* seapath */
-            func_8001B018(0x77, RES(0x640, 0x621), 0, 0);
+            Resource_LoadModelMode0(0x77, RES(0x640, 0x621), 0, 0);
             sky = Obj_CreateModel(0x77);
             gSkyObject = sky;
             sky->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
@@ -582,7 +582,7 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             gPlayer->vars.player.attackerSlots = 3;
             break;
         case 0x0C: /* porticus */
-            func_8001B018(0x77, RES(0x60B, 0x5EC), 0, 0);
+            Resource_LoadModelMode0(0x77, RES(0x60B, 0x5EC), 0, 0);
             sky = Obj_CreateModel(0x77);
             gSkyObject = sky;
             sky->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
@@ -611,7 +611,7 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             SetClearColor(57, 123, 198);
             break;
         case 0x0D: /* tantalus */
-            func_8001B018(0x77, RES(0x653, 0x634), 0, 0);
+            Resource_LoadModelMode0(0x77, RES(0x653, 0x634), 0, 0);
             sky = Obj_CreateModel(0x77);
             gSkyObject = sky;
             sky->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
@@ -662,15 +662,15 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             SetClearColor(0, 0, 0);
             break;
         case 0x12: /* olympus */
-            func_8001B018(0x81, RES(0x416, 0x3F8), 0, 0);
-            func_8001B018(0x82, RES(0x413, 0x3F5), 0, 0);
-            func_8001B018(0x83, RES(0x414, 0x3F6), 0, 0);
-            func_8001B018(0x84, RES(0x415, 0x3F7), 0, 0);
+            Resource_LoadModelMode0(0x81, RES(0x416, 0x3F8), 0, 0);
+            Resource_LoadModelMode0(0x82, RES(0x413, 0x3F5), 0, 0);
+            Resource_LoadModelMode0(0x83, RES(0x414, 0x3F6), 0, 0);
+            Resource_LoadModelMode0(0x84, RES(0x415, 0x3F7), 0, 0);
             gPlayer->vars.player.attackerSlots = 3;
             /* fallthrough */
         case 0x33: /* braxlair */
-            func_8001B018(0x77, RES(0x640, 0x621), 0, 0);
-            func_8001B018(0x78, RES(0x683, 0x664), 0, 0);
+            Resource_LoadModelMode0(0x77, RES(0x640, 0x621), 0, 0);
+            Resource_LoadModelMode0(0x78, RES(0x683, 0x664), 0, 0);
             sky = Obj_CreateModel(0x77);
             gSkyObject = sky;
             sky->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
@@ -733,7 +733,7 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
         case 0x17: /* astrlair */
         case 0x34: /* astrmaze */
         case 0x35: /* gigamaze */
-            func_8001B018(0x77, RES(0x653, 0x634), 0, 0);
+            Resource_LoadModelMode0(0x77, RES(0x653, 0x634), 0, 0);
             sky = Obj_CreateModel(0x77);
             gSkyObject = sky;
             sky->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
@@ -826,7 +826,7 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
         case 0x3D: /* demo3 */
         case 0x3E: /* demo4 */
         case 0x3F: /* demo5 */
-            func_8001B018(0x77, RES(0x60B, 0x5EC), 0, 0);
+            Resource_LoadModelMode0(0x77, RES(0x60B, 0x5EC), 0, 0);
             sky = Obj_CreateModel(0x77);
             gSkyObject = sky;
             sky->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
@@ -854,7 +854,7 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             SetClearColor(57, 123, 198);
             break;
         case 0x32: /* gos */
-            func_8001B018(0x77, RES(0x60B, 0x5EC), 0, 0);
+            Resource_LoadModelMode0(0x77, RES(0x60B, 0x5EC), 0, 0);
             sky = Obj_CreateModel(0x77);
             gSkyObject = sky;
             sky->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
@@ -881,12 +881,12 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             Lights_Set(gSceneLights);
             gFootstepSfx = 0x41;
             SetClearColor(57, 123, 198);
-            func_8001B018(0x7B, RES(0x55F, 0x540), 0, 0);
-            func_8001B018(0x7C, RES(0x563, 0x544), 0, 0);
-            func_8001B018(0x7D, RES(0x561, 0x542), 0, 0);
-            func_8001B018(0x7E, RES(0x562, 0x543), 0, 0);
-            func_8001B018(0x7F, RES(0x560, 0x541), 0, 0);
-            func_8001B018(0x80, RES(0x564, 0x545), 0, 0);
+            Resource_LoadModelMode0(0x7B, RES(0x55F, 0x540), 0, 0);
+            Resource_LoadModelMode0(0x7C, RES(0x563, 0x544), 0, 0);
+            Resource_LoadModelMode0(0x7D, RES(0x561, 0x542), 0, 0);
+            Resource_LoadModelMode0(0x7E, RES(0x562, 0x543), 0, 0);
+            Resource_LoadModelMode0(0x7F, RES(0x560, 0x541), 0, 0);
+            Resource_LoadModelMode0(0x80, RES(0x564, 0x545), 0, 0);
             break;
         case 0x18 ... 0x2B: /* room1..room20 */
         case 0x37 ... 0x3B: /* room21..room25 */
@@ -931,7 +931,7 @@ INCLUDE_ASM("src/game/world/level", Level_SetupEnvironment);
 
 /* Sets up the area's scripted objects and dialog triggers after the level is loaded. */
 void Level_InitScripts(s32 area) {
-    func_8003D4CC();
+    SwitchObj_RemovePressed();
     switch (area) {
         case 0x00: /* farm */
             Farm_InitScripts();
@@ -968,7 +968,7 @@ void Level_InitScripts(s32 area) {
             break;
         case 0x1A: /* room3 */
         case 0x3A: /* room24 */
-            func_8003843C(area);
+            Rooms_InitScripts(area);
             break;
         case 0x17: /* astrlair */
             AstrLair_InitScripts();
@@ -986,7 +986,7 @@ void Level_InitScripts(s32 area) {
 }
 
 /* Leaving the area: destroys the objects whose type is outside 4..12. */
-void func_800376F0(s32 area) {
+void Level_DestroyObjects(s32 area) {
     Obj_DestroyOutsideRange(4, 12);
 }
 
@@ -1044,7 +1044,7 @@ void AresLair_InitScripts(void) {
 }
 
 /* astrlair: the two lifts gAstrFire and gAstrDeath remember their lower y; the first gets
- * a sound and func_80037CFC. */
+ * a sound and AstrFire_Update. */
 void AstrLair_InitScripts(void) {
     Object *sound = SoundEmitter_Create(14, 0, 0);
 
@@ -1053,7 +1053,7 @@ void AstrLair_InitScripts(void) {
     SOUND(OBJ(gAstrFire))->worldPos[1] = OBJ(gAstrFire)->worldPos[1];
     SOUND(OBJ(gAstrFire))->worldPos[2] = OBJ(gAstrFire)->worldPos[2];
     SOUND(OBJ(gAstrFire))->vars.soundEmitter.enabled = 0;
-    OBJ(gAstrFire)->update = func_80037CFC;
+    OBJ(gAstrFire)->update = AstrFire_Update;
     OBJ(gAstrFire)->vars.astrLift.riseTimer = 0;
     OBJ(gAstrFire)->collision = 0;
     OBJ(gAstrFire)->vars.astrLift.baseY = OBJ(gAstrFire)->worldPos[1];
@@ -1065,7 +1065,7 @@ void AstrLair_InitScripts(void) {
  * sound plays while the first one moves. */
 /* NON_MATCHING: the decrement of riseTimer is scheduled after the first compare. */
 #ifdef NON_MATCHING
-void func_80037CFC(Object *obj) {
+void AstrFire_Update(Object *obj) {
     if (obj->vars.astrLift.riseTimer != 0) {
         obj->vars.astrLift.riseTimer--;
         if (obj->worldPos[1] < obj->vars.astrLift.baseY + 200) {
@@ -1106,12 +1106,12 @@ void func_80037CFC(Object *obj) {
     }
 }
 #else
-INCLUDE_ASM("src/game/world/level", func_80037CFC);
+INCLUDE_ASM("src/game/world/level", AstrFire_Update);
 #endif
 
 /* gryplair: loads model 0x3E and ska 0xB, links the four objects gGrypStatue0..gGrypStatue3 to
  * the four sliding objects gGrypLava1..gGrypLava4 (each with a sound, moving diagonally by 6 from
- * its start x/z), and sets up the objects of func_800382BC and func_80038308. */
+ * its start x/z), and sets up the objects of GrypRiser_Update and GrypPlatform_Update. */
 void GrypLair_InitScripts(void) {
     Object *sound1;
     Object *sound2;
@@ -1120,9 +1120,9 @@ void GrypLair_InitScripts(void) {
     Object *sound5;
     Object *sound6;
 
-    func_8003F874(0);
+    Model_SetRgba16Repeat(0);
     Resource_LoadModel(0x3E, RES(0x7F5, 0x7D5));
-    func_8003F874(1);
+    Model_SetRgba16Repeat(1);
     Resource_LoadSka(0xB, RES(0x7F6, 0x7D6), 0);
 
     OBJ(gGrypStatue0)->maxHealth = 2000;
@@ -1190,7 +1190,7 @@ void GrypLair_InitScripts(void) {
     OBJ(gGrypLava4)->vel[2] = -6.0f;
     OBJ(gGrypLava4)->collision = 0;
 
-    OBJ(gGrypLava)->update = func_800382BC;
+    OBJ(gGrypLava)->update = GrypRiser_Update;
     sound5 = SoundEmitter_Create(14, 0, 0);
     OBJ(gGrypLava)->sound = sound5;
     sound5->worldPos[0] = OBJ(gGrypLava)->worldPos[0];
@@ -1199,11 +1199,11 @@ void GrypLair_InitScripts(void) {
     sound5->vars.soundEmitter.enabled = 0;
     OBJ(gGrypLava)->vars.grypRiser.riseLeft = 0;
     OBJ(gGrypLava)->collision = 0;
-    OBJ(gGrypDeath)->update = func_800382BC;
+    OBJ(gGrypDeath)->update = GrypRiser_Update;
     OBJ(gGrypDeath)->sound = NULL;
     OBJ(gGrypDeath)->vars.grypRiser.riseLeft = 0;
 
-    OBJ(gGrypPlatform)->update = func_80038308;
+    OBJ(gGrypPlatform)->update = GrypPlatform_Update;
     sound6 = SoundEmitter_Create(0x1D, 2, 0);
     OBJ(gGrypPlatform)->sound = sound6;
     sound6->worldPos[0] = OBJ(gGrypPlatform)->worldPos[0];
@@ -1216,13 +1216,13 @@ void GrypLair_InitScripts(void) {
 }
 
 /* gryplair sliding object (update): on its first call starts its sound and raises the
- * riseLeft of the three objects of func_800382BC/func_80038308 by 600; slides by its velocity
+ * riseLeft of the three objects of GrypRiser_Update/GrypPlatform_Update by 600; slides by its velocity
  * (moving its `hurt` object along) until it is 1000 from its start x. */
-void func_800381EC(Object *obj) {
+void GrypSlider_Update(Object *obj) {
     s32 dist;
 
-    if (obj->update != func_800381EC) {
-        obj->update = func_800381EC;
+    if (obj->update != GrypSlider_Update) {
+        obj->update = GrypSlider_Update;
         SOUND(obj)->vars.soundEmitter.enabled = 1;
         OBJ(gGrypLava)->vars.grypRiser.riseLeft += 600;
         OBJ(gGrypDeath)->vars.grypRiser.riseLeft += 600;
@@ -1243,7 +1243,7 @@ void func_800381EC(Object *obj) {
 }
 
 /* Rises by 3 per frame while riseLeft counts down by 3, with its sound on. */
-void func_800382BC(Object *obj) {
+void GrypRiser_Update(Object *obj) {
     if (obj->vars.grypRiser.riseLeft != 0) {
         obj->vars.grypRiser.riseLeft -= 3;
         obj->worldPos[1] += 3.0f;
@@ -1257,7 +1257,7 @@ void func_800382BC(Object *obj) {
 
 /* Once riseLeft reaches 2400: sinks 600 (5 per frame), waits 130 frames, rises 600 again, with
  * its sound while moving; stops when the boss is gone or beaten. */
-void func_80038308(Object *obj) {
+void GrypPlatform_Update(Object *obj) {
     if (obj->vars.grypRiser.riseLeft >= 2400) {
         switch (obj->vars.grypRiser.state) {
             case 0:
@@ -1295,14 +1295,14 @@ void func_80038308(Object *obj) {
     }
 }
 
-/* room3: starts func_8003A2D8 on gMill1/gMill2. room24: places an NPC by player
+/* room3: starts Mill_Update on gMill1/gMill2. room24: places an NPC by player
  * type. */
-void func_8003843C(s32 area) {
+void Rooms_InitScripts(s32 area) {
     switch (area) {
         case 0x1A:
-            OBJ(gMill1)->update = func_8003A2D8;
+            OBJ(gMill1)->update = Mill_Update;
             OBJ(gMill1)->vars.mill.spinMode = 2;
-            OBJ(gMill2)->update = func_8003A2D8;
+            OBJ(gMill2)->update = Mill_Update;
             OBJ(gMill2)->vars.mill.spinMode = 1;
             break;
         case 0x3A:
@@ -1317,16 +1317,16 @@ void func_8003843C(s32 area) {
     }
 }
 
-/* traycus: starts func_8003A2D8 on gTraycusWheel. */
+/* traycus: starts Mill_Update on gTraycusWheel. */
 void Traycus_InitScripts(void) {
-    OBJ(gTraycusWheel)->update = func_8003A2D8;
+    OBJ(gTraycusWheel)->update = Mill_Update;
     OBJ(gTraycusWheel)->vars.mill.spinMode = 0;
 }
 
 /* forest: model slot 0x66, the two switch triggers, and the two gates gForestDoor1L/gForestDoor2L
  * (ForestGate_Update) or, once opened (dialog variables 0x21/0x22), their open state. */
 void Forest_InitScripts(void) {
-    func_8001B018(0x66, RES(0x6CE, 0x6AF), 0, 0);
+    Resource_LoadModelMode0(0x66, RES(0x6CE, 0x6AF), 0, 0);
     Trigger_Add(OBJ(gForestKeyhole), 6, 1, OBJ(gForestKeyhole)->vars.actor.range, 0, "DLFORES_SWITCH1", NULL);
     Trigger_Add(OBJ(gForestLever), 6, 1, OBJ(gForestLever)->vars.actor.range, 0, "DLFORES_SWITCH2", NULL);
     if (gDialogVars.forestGate1 == 0) {
@@ -1349,9 +1349,9 @@ void Forest_InitScripts(void) {
         OBJ(gForestDoor1L)->collision = 0;
         OBJ(gForestDoor1R)->collision = 0;
         OBJ(gForestDoor1LOpen)->collision = 1;
-        OBJ(gForestDoor1LOpen)->draw = (void *)func_80014044;
+        OBJ(gForestDoor1LOpen)->draw = (void *)Obj_DrawModelProp;
         OBJ(gForestDoor1ROpen)->collision = 1;
-        OBJ(gForestDoor1ROpen)->draw = (void *)func_80014044;
+        OBJ(gForestDoor1ROpen)->draw = (void *)Obj_DrawModelProp;
     }
     if (gDialogVars.forestGate2 == 0) {
         OBJ(gForestDoor2L)->update = ForestGate_Update;
@@ -1367,15 +1367,15 @@ void Forest_InitScripts(void) {
         OBJ(gForestDoor2ROpen)->draw = Obj_NoOp;
         OBJ(gForestDoor2ROpen)->collision = 0;
     } else {
-        func_8003D5F8(OBJ(gForestLever), 0x66);
+        Obj_ReplaceModel(OBJ(gForestLever), 0x66);
         OBJ(gForestDoor2L)->draw = Obj_NoOp;
         OBJ(gForestDoor2R)->draw = Obj_NoOp;
         OBJ(gForestDoor2L)->collision = 0;
         OBJ(gForestDoor2R)->collision = 0;
         OBJ(gForestDoor2LOpen)->collision = 1;
-        OBJ(gForestDoor2LOpen)->draw = (void *)func_80014044;
+        OBJ(gForestDoor2LOpen)->draw = (void *)Obj_DrawModelProp;
         OBJ(gForestDoor2ROpen)->collision = 1;
-        OBJ(gForestDoor2ROpen)->draw = (void *)func_80014044;
+        OBJ(gForestDoor2ROpen)->draw = (void *)Obj_DrawModelProp;
     }
 }
 
@@ -1401,17 +1401,17 @@ void Thrace_InitScripts(void) {
     }
 }
 
-/* chasm: D_80151E9C links D_80151E58 and gets an active trigger calling func_8003A194. */
+/* chasm: D_80151E9C links D_80151E58 and gets an active trigger calling Chasm_TriggerUpdate. */
 void Chasm_InitScripts(void) {
     OBJ(D_80151E9C)->vars.chasm.link = D_80151E58;
-    D_80151868 = Trigger_Add(OBJ(D_80151E9C), 1, 1, 0, 0, NULL, func_8003A194);
+    D_80151868 = Trigger_Add(OBJ(D_80151E9C), 1, 1, 0, 0, NULL, Chasm_TriggerUpdate);
     gTriggers[D_80151868].activated = 1;
 }
 
-/* mnemlair: an active trigger calling func_800389E8, the "DLHIND_MNEMLAIR_READ" trigger
+/* mnemlair: an active trigger calling MnemLair_TriggerUpdate, the "DLHIND_MNEMLAIR_READ" trigger
  * at (2841, 34), and reset of dialog variables 0x25/0x26 unless 0x25 is 20. */
 void MnemLair_InitScripts(void) {
-    D_80151824 = Trigger_Add(func_800267EC(), 1, 1, 0, 0, NULL, func_800389E8);
+    D_80151824 = Trigger_Add(Obj_CreateGeneric(), 1, 1, 0, 0, NULL, MnemLair_TriggerUpdate);
     gTriggers[D_80151824].activated = 1;
     gTrigMnemLairRead = Trigger_Add(NULL, 4, 0, 200, 0, "DLHIND_MNEMLAIR_READ", NULL);
     gTriggers[gTrigMnemLairRead].x = 2841.0f;
@@ -1423,7 +1423,7 @@ void MnemLair_InitScripts(void) {
 }
 
 /* mnemlair trigger: dialog variable 0x25 goes 0 -> 1, and 2 -> 3 with camera mode 0x13. */
-void func_800389E8(Object *obj) {
+void MnemLair_TriggerUpdate(Object *obj) {
     switch (gDialogVars.mnemStep) {
         case 0:
             gDialogVars.mnemStep = 1;
@@ -1444,15 +1444,15 @@ void Porticus_InitScripts(void) {
 void Forge_InitScripts(void) {
 }
 
-/* gos: func_80038BC8 on six objects; gGosWarp waits for gGosPedestal5 (func_80038AE0). */
+/* gos: GosPedestal_Update on six objects; gGosWarp waits for gGosPedestal5 (GosWarp_Update). */
 void Gos_InitScripts(void) {
-    OBJ(gGosPedestal0)->update = func_80038BC8;
-    OBJ(gGosPedestal1)->update = func_80038BC8;
-    OBJ(gGosPedestal2)->update = func_80038BC8;
-    OBJ(gGosPedestal3)->update = func_80038BC8;
-    OBJ(gGosPedestal4)->update = func_80038BC8;
-    OBJ(gGosPedestal5)->update = func_80038BC8;
-    gGosWarp->update = func_80038AE0;
+    OBJ(gGosPedestal0)->update = GosPedestal_Update;
+    OBJ(gGosPedestal1)->update = GosPedestal_Update;
+    OBJ(gGosPedestal2)->update = GosPedestal_Update;
+    OBJ(gGosPedestal3)->update = GosPedestal_Update;
+    OBJ(gGosPedestal4)->update = GosPedestal_Update;
+    OBJ(gGosPedestal5)->update = GosPedestal_Update;
+    gGosWarp->update = GosWarp_Update;
     gGosWarp->vars.warp.effects[0] = NULL;
     gGosWarp->vars.warp.effects[1] = NULL;
     gGosWarp->vars.warp.effects[2] = NULL;
@@ -1463,7 +1463,7 @@ void Gos_InitScripts(void) {
 
 /* Once the shrine `watched` is done: plays sfx 0x5E once at volume 225 and creates four
  * effect objects 0x73..0x76 at its position; then Warp_Update each frame. */
-void func_80038AE0(Object *obj) {
+void GosWarp_Update(Object *obj) {
     s32 volume;
 
     if (obj->vars.warp.watched != NULL && obj->vars.warp.watched->vars.shrine.done == 1) {
@@ -1473,10 +1473,10 @@ void func_80038AE0(Object *obj) {
             Audio_SetSfxVolume(0, 0x5E, 225);
             Audio_PlaySfxAt(0x5E, 0, 0.0f, NULL, 0);
             Audio_SetSfxVolume(0, 0x5E, volume);
-            obj->vars.warp.effects[0] = func_8007CE1C(obj->worldPos, 0x73);
-            obj->vars.warp.effects[1] = func_8007CE1C(obj->worldPos, 0x74);
-            obj->vars.warp.effects[2] = func_8007CE1C(obj->worldPos, 0x75);
-            obj->vars.warp.effects[3] = func_8007CE1C(obj->worldPos, 0x76);
+            obj->vars.warp.effects[0] = WarpFx_CreateLayer(obj->worldPos, 0x73);
+            obj->vars.warp.effects[1] = WarpFx_CreateLayer(obj->worldPos, 0x74);
+            obj->vars.warp.effects[2] = WarpFx_CreateLayer(obj->worldPos, 0x75);
+            obj->vars.warp.effects[3] = WarpFx_CreateLayer(obj->worldPos, 0x76);
         }
         Warp_Update(obj);
     }
@@ -1487,7 +1487,7 @@ void func_80038AE0(Object *obj) {
  * 1 waits for that bit, then raises the model, adds the glow, spawns up to four objects
  * (LightningBolt_Create) and an attack (ParticleGen_Create) and plays two sounds; 2 grows the glow to 6x,
  * then puts the spawned objects of types 0x50/0x56 into their next state; 10 spins the model. */
-void func_80038BC8(Object *obj) {
+void GosPedestal_Update(Object *obj) {
     s32 state = obj->vars.shrine.state;
     Object *model = obj->vars.shrine.model;
     Object *glow = obj->vars.shrine.glow;
@@ -1523,7 +1523,7 @@ void func_80038BC8(Object *obj) {
                 obj->collision = 0;
                 model->worldPos[1] = obj->worldPos[1] + 200.0f;
                 model->draw = (void *)Obj_DrawModelF;
-                glow = func_80081F48(model->worldPos, D_800B599C[index], 16, 6.0f);
+                glow = GlowDisc_Create(model->worldPos, D_800B599C[index], 16, 6.0f);
                 glow->worldPos[1] += 30.0f;
                 obj->vars.shrine.glow = glow;
                 if (index == 5) {
@@ -1539,7 +1539,7 @@ void func_80038BC8(Object *obj) {
                 Player_TakeControl(gPlayer);
                 model->worldPos[1] = obj->worldPos[1] + 200.0f;
                 model->draw = (void *)Obj_DrawModelF;
-                glow = func_80081F48(model->worldPos, D_800B599C[index], 16, 0.1f);
+                glow = GlowDisc_Create(model->worldPos, D_800B599C[index], 16, 0.1f);
                 glow->worldPos[1] += 30.0f;
                 obj->vars.shrine.glow = glow;
                 obj->vars.shrine.baseY = obj->worldPos[1];
@@ -1592,10 +1592,10 @@ void func_80038BC8(Object *obj) {
     obj->vars.shrine.state = state;
 }
 
-/* olympus: an NPC for player types 5 and 1, the three push blocks (func_80039F28), and the
- * objects of the statue puzzle: four pedestals (func_80039528) and four statues (func_800397A4)
- * sharing a model each (slots 0x81..0x84), their four watchers (func_80039E30), and the objects
- * of func_80039FD4, func_80039BCC and func_80039D50. */
+/* olympus: an NPC for player types 5 and 1, the three push blocks (OlympusBlock_Update), and the
+ * objects of the statue puzzle: four pedestals (OlympusPedestal_Update) and four statues (OlympusKey_Update)
+ * sharing a model each (slots 0x81..0x84), their four watchers (OlympusPedWarp_Update), and the objects
+ * of OlympusBlockWarp_Update, OlympusKeyWarp_Update and OlympusBraxWarp_Update. */
 void Olympus_InitScripts(void) {
     Object *model;
     s32 i;
@@ -1608,30 +1608,30 @@ void Olympus_InitScripts(void) {
         Serena_CreateNpc(1350, 1725, -3100)->rotY = 0;
     }
     PushBlock_Init(gOlympusBlock1);
-    gOlympusBlock1->update = func_80039F28;
+    gOlympusBlock1->update = OlympusBlock_Update;
     gOlympusBlock1->vars.pushBlock.olympus.zone = 1;
     gOlympusBlock1->vars.pushBlock.maxY = gOlympusBlock1->worldPos[1];
     PushBlock_Init(gOlympusBlock2);
-    gOlympusBlock2->update = func_80039F28;
+    gOlympusBlock2->update = OlympusBlock_Update;
     gOlympusBlock2->vars.pushBlock.olympus.zone = 1;
     gOlympusBlock2->vars.pushBlock.maxY = gOlympusBlock2->worldPos[1];
     PushBlock_Init(gOlympusBlock3);
-    gOlympusBlock3->update = func_80039F28;
+    gOlympusBlock3->update = OlympusBlock_Update;
     gOlympusBlock3->vars.pushBlock.olympus.zone = 1;
     gOlympusBlock3->vars.pushBlock.maxY = gOlympusBlock3->worldPos[1];
-    OBJ(gOlympusBlockWarp)->update = func_80039FD4;
+    OBJ(gOlympusBlockWarp)->update = OlympusBlockWarp_Update;
     OBJ(gOlympusBlockWarp)->vars.warp.effects[0] = NULL;
     OBJ(gOlympusBlockWarp)->vars.warp.effects[1] = NULL;
     OBJ(gOlympusBlockWarp)->vars.warp.effects[2] = NULL;
     OBJ(gOlympusBlockWarp)->vars.warp.effects[3] = NULL;
-    gOlympusPedestal0->update = func_80039528;
-    gOlympusPedestal1->update = func_80039528;
-    gOlympusPedestal2->update = func_80039528;
-    gOlympusPedestal3->update = func_80039528;
-    gOlympusKey0->update = func_800397A4;
-    gOlympusKey1->update = func_800397A4;
-    gOlympusKey2->update = func_800397A4;
-    gOlympusKey3->update = func_800397A4;
+    gOlympusPedestal0->update = OlympusPedestal_Update;
+    gOlympusPedestal1->update = OlympusPedestal_Update;
+    gOlympusPedestal2->update = OlympusPedestal_Update;
+    gOlympusPedestal3->update = OlympusPedestal_Update;
+    gOlympusKey0->update = OlympusKey_Update;
+    gOlympusKey1->update = OlympusKey_Update;
+    gOlympusKey2->update = OlympusKey_Update;
+    gOlympusKey3->update = OlympusKey_Update;
 
     for (i = 0; i < 4; i++) {
         model = Obj_CreateModel(i + 0x81);
@@ -1670,7 +1670,7 @@ void Olympus_InitScripts(void) {
         model->collision = 0;
     }
 
-    gOlympusPedWarp0->update = func_80039E30;
+    gOlympusPedWarp0->update = OlympusPedWarp_Update;
     gOlympusPedWarp0->vars.warp.effects[0] = NULL;
     gOlympusPedWarp0->vars.warp.effects[1] = NULL;
     gOlympusPedWarp0->vars.warp.effects[2] = NULL;
@@ -1681,7 +1681,7 @@ void Olympus_InitScripts(void) {
     if ((gDialogVars.olympusGems >> (gOlympusPedestal0->vars.shrine.index - 5)) & 1) {
         gOlympusPedestal0->vars.shrine.done = 1;
     }
-    gOlympusPedWarp1->update = func_80039E30;
+    gOlympusPedWarp1->update = OlympusPedWarp_Update;
     gOlympusPedWarp1->vars.warp.effects[0] = NULL;
     gOlympusPedWarp1->vars.warp.effects[1] = NULL;
     gOlympusPedWarp1->vars.warp.effects[2] = NULL;
@@ -1692,7 +1692,7 @@ void Olympus_InitScripts(void) {
     if ((gDialogVars.olympusGems >> (gOlympusPedestal1->vars.shrine.index - 5)) & 1) {
         gOlympusPedestal1->vars.shrine.done = 1;
     }
-    gOlympusPedWarp2->update = func_80039E30;
+    gOlympusPedWarp2->update = OlympusPedWarp_Update;
     gOlympusPedWarp2->vars.warp.effects[0] = NULL;
     gOlympusPedWarp2->vars.warp.effects[1] = NULL;
     gOlympusPedWarp2->vars.warp.effects[2] = NULL;
@@ -1703,7 +1703,7 @@ void Olympus_InitScripts(void) {
     if ((gDialogVars.olympusGems >> (gOlympusPedestal2->vars.shrine.index - 5)) & 1) {
         gOlympusPedestal2->vars.shrine.done = 1;
     }
-    gOlympusPedWarp3->update = func_80039E30;
+    gOlympusPedWarp3->update = OlympusPedWarp_Update;
     gOlympusPedWarp3->vars.warp.effects[0] = NULL;
     gOlympusPedWarp3->vars.warp.effects[1] = NULL;
     gOlympusPedWarp3->vars.warp.effects[2] = NULL;
@@ -1714,7 +1714,7 @@ void Olympus_InitScripts(void) {
     if ((gDialogVars.olympusGems >> (gOlympusPedestal3->vars.shrine.index - 5)) & 1) {
         gOlympusPedestal3->vars.shrine.done = 1;
     }
-    gOlympusKeyWarp->update = func_80039BCC;
+    gOlympusKeyWarp->update = OlympusKeyWarp_Update;
     gOlympusKeyWarp->vars.warp.effects[0] = NULL;
     gOlympusKeyWarp->vars.warp.effects[1] = NULL;
     gOlympusKeyWarp->vars.warp.effects[2] = NULL;
@@ -1724,7 +1724,7 @@ void Olympus_InitScripts(void) {
     if (gDialogVars.olympusGems == 0xFF) {
         gOlympusWarp1->vars.olympusLift.baseY = gOlympusWarp1->worldPos[1];
     }
-    gOlympusBraxWarp->update = func_80039D50;
+    gOlympusBraxWarp->update = OlympusBraxWarp_Update;
     gOlympusBraxWarp->vars.warp.effects[0] = NULL;
     gOlympusBraxWarp->vars.warp.effects[1] = NULL;
     gOlympusBraxWarp->vars.warp.effects[2] = NULL;
@@ -1736,7 +1736,7 @@ void Olympus_InitScripts(void) {
  * dialog variable 0x36 is set, else puts its model above it with a glow (state 1); 1 spins the
  * model until the bit is set, then removes the glow and starts sinking (state 2); 2 sinks by
  * 200 with rumbling sounds (state 10 when down). */
-void func_80039528(Object *obj) {
+void OlympusPedestal_Update(Object *obj) {
     s32 bit = obj->vars.shrine.index - 5;
     s32 state = obj->vars.shrine.state;
     Object *glow = obj->vars.shrine.glow;
@@ -1752,7 +1752,7 @@ void func_80039528(Object *obj) {
                 model->worldPos[0] = obj->worldPos[0];
                 model->worldPos[1] = obj->worldPos[1] + 200.0f;
                 model->worldPos[2] = obj->worldPos[2];
-                glow = func_80081F48(model->worldPos, D_800B59B4[bit], 16, 6.0f);
+                glow = GlowDisc_Create(model->worldPos, D_800B59B4[bit], 16, 6.0f);
                 state = 1;
                 glow->worldPos[1] += 30.0f;
                 obj->vars.shrine.glow = glow;
@@ -1787,12 +1787,12 @@ void func_80039528(Object *obj) {
     obj->vars.shrine.state = state;
 }
 
-/* olympus statue (update), by `state`, like func_80038BC8 with bit 4 + (index - 9) of
+/* olympus statue (update), by `state`, like GosPedestal_Update with bit 4 + (index - 9) of
  * dialog variable 0x36 and raised by 200 while dialog variable 0x37 is 1: 0 places its model and
  * glow when the bit is set (state 10), else state 1; 1 waits for the bit, then raises the model
  * with a glow, spawns up to four objects and an attack, plays two sounds (state 2); 2 grows the
  * glow to 6x, then puts the spawned objects into their next state; 10 spins the model. */
-void func_800397A4(Object *obj) {
+void OlympusKey_Update(Object *obj) {
     s32 state = obj->vars.shrine.state;
     s32 index = obj->vars.shrine.index - 9;
     Object *glow = obj->vars.shrine.glow;
@@ -1812,7 +1812,7 @@ void func_800397A4(Object *obj) {
                 model->worldPos[1] = obj->worldPos[1] + 200.0f;
                 model->worldPos[2] = obj->worldPos[2];
                 model->draw = (void *)Obj_DrawModelF;
-                glow = func_80081F48(model->worldPos, D_800B59B4[index], 16, 6.0f);
+                glow = GlowDisc_Create(model->worldPos, D_800B59B4[index], 16, 6.0f);
                 state = 10;
                 glow->worldPos[1] += 30.0f;
                 obj->vars.shrine.glow = glow;
@@ -1828,7 +1828,7 @@ void func_800397A4(Object *obj) {
                 model->worldPos[1] = obj->worldPos[1] + 200.0f;
                 model->worldPos[2] = obj->worldPos[2];
                 model->draw = (void *)Obj_DrawModelF;
-                glow = func_80081F48(model->worldPos, D_800B59B4[index], 16, 0.1f);
+                glow = GlowDisc_Create(model->worldPos, D_800B59B4[index], 16, 0.1f);
                 glow->worldPos[1] += 30.0f;
                 obj->vars.shrine.glow = glow;
                 obj->vars.shrine.baseY = obj->worldPos[1];
@@ -1881,7 +1881,7 @@ void func_800397A4(Object *obj) {
 
 /* olympus lift watcher (update): once dialog variable 0x36 is 0xFF the platform `watched` rises at
  * 80 with rumbling until 700 above its start, then a sound and four effect objects (once). */
-void func_80039BCC(Object *obj) {
+void OlympusKeyWarp_Update(Object *obj) {
     Object *platform = obj->vars.warp.watched;
     s32 volume;
 
@@ -1896,10 +1896,10 @@ void func_80039BCC(Object *obj) {
                 Audio_SetSfxVolume(0, 0x5E, 225);
                 Audio_PlaySfxAt(0x5E, 0, 0.0f, NULL, 0);
                 Audio_SetSfxVolume(0, 0x5E, volume);
-                obj->vars.warp.effects[0] = func_8007CE1C(obj->worldPos, 0x73);
-                obj->vars.warp.effects[1] = func_8007CE1C(obj->worldPos, 0x74);
-                obj->vars.warp.effects[2] = func_8007CE1C(obj->worldPos, 0x75);
-                obj->vars.warp.effects[3] = func_8007CE1C(obj->worldPos, 0x76);
+                obj->vars.warp.effects[0] = WarpFx_CreateLayer(obj->worldPos, 0x73);
+                obj->vars.warp.effects[1] = WarpFx_CreateLayer(obj->worldPos, 0x74);
+                obj->vars.warp.effects[2] = WarpFx_CreateLayer(obj->worldPos, 0x75);
+                obj->vars.warp.effects[3] = WarpFx_CreateLayer(obj->worldPos, 0x76);
                 Audio_PlaySfxAt(0x3B, 0, 0.0f, NULL, 0);
             }
         } else if ((Rand() & 7) == 3) {
@@ -1912,7 +1912,7 @@ void func_80039BCC(Object *obj) {
 
 /* Once dialog variable 0x37 is 0x5C: a sound and four effect objects (once), then
  * Warp_Update each frame. */
-void func_80039D50(Object *obj) {
+void OlympusBraxWarp_Update(Object *obj) {
     s32 volume;
 
     if (gDialogVars.olympusSwitch == 0x5C) {
@@ -1922,10 +1922,10 @@ void func_80039D50(Object *obj) {
             Audio_SetSfxVolume(0, 0x5E, 225);
             Audio_PlaySfxAt(0x5E, 0, 0.0f, NULL, 0);
             Audio_SetSfxVolume(0, 0x5E, volume);
-            obj->vars.warp.effects[0] = func_8007CE1C(obj->worldPos, 0x73);
-            obj->vars.warp.effects[1] = func_8007CE1C(obj->worldPos, 0x74);
-            obj->vars.warp.effects[2] = func_8007CE1C(obj->worldPos, 0x75);
-            obj->vars.warp.effects[3] = func_8007CE1C(obj->worldPos, 0x76);
+            obj->vars.warp.effects[0] = WarpFx_CreateLayer(obj->worldPos, 0x73);
+            obj->vars.warp.effects[1] = WarpFx_CreateLayer(obj->worldPos, 0x74);
+            obj->vars.warp.effects[2] = WarpFx_CreateLayer(obj->worldPos, 0x75);
+            obj->vars.warp.effects[3] = WarpFx_CreateLayer(obj->worldPos, 0x76);
         }
         Warp_Update(obj);
     }
@@ -1933,7 +1933,7 @@ void func_80039D50(Object *obj) {
 
 /* Pedestal watcher: once its pedestal `watched` is down (shrine `done`), a sound and four effect
  * objects (once; the `statue` takes the pedestal's model), then Warp_Update each frame. */
-void func_80039E30(Object *obj) {
+void OlympusPedWarp_Update(Object *obj) {
     Object *pedestal = obj->vars.warp.watched;
     s32 volume;
 
@@ -1944,10 +1944,10 @@ void func_80039E30(Object *obj) {
             Audio_SetSfxVolume(0, 0x5E, 225);
             Audio_PlaySfxAt(0x5E, 0, 0.0f, NULL, 0);
             Audio_SetSfxVolume(0, 0x5E, volume);
-            obj->vars.warp.effects[0] = func_8007CE1C(obj->worldPos, 0x73);
-            obj->vars.warp.effects[1] = func_8007CE1C(obj->worldPos, 0x74);
-            obj->vars.warp.effects[2] = func_8007CE1C(obj->worldPos, 0x75);
-            obj->vars.warp.effects[3] = func_8007CE1C(obj->worldPos, 0x76);
+            obj->vars.warp.effects[0] = WarpFx_CreateLayer(obj->worldPos, 0x73);
+            obj->vars.warp.effects[1] = WarpFx_CreateLayer(obj->worldPos, 0x74);
+            obj->vars.warp.effects[2] = WarpFx_CreateLayer(obj->worldPos, 0x75);
+            obj->vars.warp.effects[3] = WarpFx_CreateLayer(obj->worldPos, 0x76);
             obj->vars.warp.statue->vars.shrine.model = pedestal->vars.shrine.model;
         }
         Warp_Update(obj);
@@ -1956,7 +1956,7 @@ void func_80039E30(Object *obj) {
 
 /* olympus push block (update): olympus.zone is 2 past z 3950, 0 before z 3410, else 1; a sound when
  * it reaches either end. */
-void func_80039F28(Object *obj) {
+void OlympusBlock_Update(Object *obj) {
     PushBlock_Update(obj);
     if (obj->worldPos[2] >= 3950.0f) {
         if (obj->vars.pushBlock.olympus.zone != 2) {
@@ -1978,7 +1978,7 @@ void func_80039F28(Object *obj) {
 /* NON_MATCHING: the ROM evaluates the three tests without branches, as
  * (a == 2) & -(b == 0) & -(c == 2). */
 #ifdef NON_MATCHING
-void func_80039FD4(Object *obj) {
+void OlympusBlockWarp_Update(Object *obj) {
     s32 volume;
     Object *effect;
 
@@ -1988,10 +1988,10 @@ void func_80039FD4(Object *obj) {
             Audio_SetSfxVolume(0, 0x5E, 225);
             Audio_PlaySfxAt(0x5E, 0, 0.0f, NULL, 0);
             Audio_SetSfxVolume(0, 0x5E, volume);
-            obj->vars.warp.effects[0] = func_8007CE1C(obj->worldPos, 0x73);
-            obj->vars.warp.effects[1] = func_8007CE1C(obj->worldPos, 0x74);
-            obj->vars.warp.effects[2] = func_8007CE1C(obj->worldPos, 0x75);
-            obj->vars.warp.effects[3] = func_8007CE1C(obj->worldPos, 0x76);
+            obj->vars.warp.effects[0] = WarpFx_CreateLayer(obj->worldPos, 0x73);
+            obj->vars.warp.effects[1] = WarpFx_CreateLayer(obj->worldPos, 0x74);
+            obj->vars.warp.effects[2] = WarpFx_CreateLayer(obj->worldPos, 0x75);
+            obj->vars.warp.effects[3] = WarpFx_CreateLayer(obj->worldPos, 0x76);
         }
         Warp_Update(obj);
     } else if (obj->vars.warp.effects[0] != NULL) {
@@ -2014,13 +2014,13 @@ void func_80039FD4(Object *obj) {
     }
 }
 #else
-INCLUDE_ASM("src/game/world/level", func_80039FD4);
+INCLUDE_ASM("src/game/world/level", OlympusBlockWarp_Update);
 #endif
 
 /* chasm trigger callback, by step D_800B59CC (restarted when D_800A8684 > 0): 0 swaps in the
  * object and hides its `link`; 1 waits for D_800BDA98[0] and [1]; 2 tilts it (rotX) at
  * a growing speed to 0x3FFF; 3 swaps back to the link and records the frame in `doneFrame`. */
-void func_8003A194(Object *obj) {
+void Chasm_TriggerUpdate(Object *obj) {
     Object *link;
 
     if (D_800A8684 > 0) {
@@ -2030,7 +2030,7 @@ void func_8003A194(Object *obj) {
     switch (D_800B59CC) {
         case 0:
             link = obj->vars.chasm.link;
-            obj->draw = (void *)func_80014044;
+            obj->draw = (void *)Obj_DrawModelProp;
             obj->collision = 1;
             D_800B59CC = 1;
             link->draw = Obj_NoOp;
@@ -2057,7 +2057,7 @@ void func_8003A194(Object *obj) {
             obj->draw = Obj_NoOp;
             D_800B59CC = 4;
             obj->collision = 0;
-            link->draw = (void *)func_80014044;
+            link->draw = (void *)Obj_DrawModelProp;
             link->collision = 1;
             obj->vars.chasm.doneFrame = gFrameCount;
             break;
@@ -2067,7 +2067,7 @@ void func_8003A194(Object *obj) {
 }
 
 /* Spins rotZ while dialog variable 0x1B is set: by -0x100, -0x280 or +0x280 for `spinMode` 0..2. */
-void func_8003A2D8(Object *obj) {
+void Mill_Update(Object *obj) {
     if (gDialogVars.cyclopsState != 0) {
         switch (obj->vars.mill.spinMode) {
             case 0:
@@ -2095,7 +2095,7 @@ void ForestGate_Update(Object *obj) {
     switch (obj->vars.forestGate.step) {
         case 0:
             if (DIALOG_VARS[obj->vars.forestGate.openVar] != 0) {
-                func_8003D5F8(OBJ(gForestLever), 0x66);
+                Obj_ReplaceModel(OBJ(gForestLever), 0x66);
                 Player_TakeControl(gPlayer);
                 other = obj->vars.forestGate.otherHalf;
                 obj->collision = 0;
@@ -2119,10 +2119,10 @@ void ForestGate_Update(Object *obj) {
                     other->draw = Obj_NoOp;
                     open1 = obj->vars.forestGate.openLeft;
                     open1->collision = 1;
-                    open1->draw = (void *)func_80014044;
+                    open1->draw = (void *)Obj_DrawModelProp;
                     open2 = obj->vars.forestGate.openRight;
                     open2->collision = 1;
-                    open2->draw = (void *)func_80014044;
+                    open2->draw = (void *)Obj_DrawModelProp;
                 }
             } else {
                 obj->rotY = WrapAngleS16(obj->rotY - 0x200);
@@ -2136,10 +2136,10 @@ void ForestGate_Update(Object *obj) {
                     other->draw = Obj_NoOp;
                     open1 = obj->vars.forestGate.openLeft;
                     open1->collision = 1;
-                    open1->draw = (void *)func_80014044;
+                    open1->draw = (void *)Obj_DrawModelProp;
                     open2 = obj->vars.forestGate.openRight;
                     open2->collision = 1;
-                    open2->draw = (void *)func_80014044;
+                    open2->draw = (void *)Obj_DrawModelProp;
                 }
             }
             break;
@@ -2726,7 +2726,7 @@ void FrontEnd_MenuUpdate(Object *obj) {
         case 7:
             if (gSaveFile[gSaveSlot].area == 0) {
                 Items_Reset();
-                func_80026940();
+                Game_ResetProgress();
                 gDialogVars.playerType = 1;
                 gPlayerType = 1;
                 gDialogVars.storyArg = state;
@@ -2892,7 +2892,7 @@ void FrontEnd_Init(void) {
     Object *languageMenu;
 
     SetAllocTag(14);
-    func_8001B018(0x85, RES(0x83E, 0x81E), 0, 0);
+    Resource_LoadModelMode0(0x85, RES(0x83E, 0x81E), 0, 0);
     gMenuResIds[RSLOT_PANORAMA] = Resource_Load(RES(0x842, 0x822));
     gMenuResIds[RSLOT_PANORAMA_TLUT] = Resource_Load(RES(0x841, 0x821));
     Tlut_SetAlphaAll(MENU_RSC(RSLOT_PANORAMA_TLUT));
@@ -2905,11 +2905,11 @@ void FrontEnd_Init(void) {
     gMenuResIds[RSLOT_LANG_TLUT] = Resource_Load(RES(0x5B7, 0x598));
     Tlut_SetAlphaAll(MENU_RSC(RSLOT_LANG_TLUT));
 
-    controller = func_800267EC();
+    controller = Obj_CreateGeneric();
     logo = Obj_CreateModel(0x85);
-    intro = func_800267EC();
-    menu = func_800267EC();
-    languageMenu = func_800267EC();
+    intro = Obj_CreateGeneric();
+    menu = Obj_CreateGeneric();
+    languageMenu = Obj_CreateGeneric();
 
     controller->update = FrontEnd_Update;
     controller->draw = FrontEnd_Draw;
@@ -3068,7 +3068,7 @@ void StoryPicture_Init(s32 story) {
 
     Area_Enter(0x31, 1);
     D_800BCC78 = 1;
-    obj = func_800267EC();
+    obj = Obj_CreateGeneric();
     obj->update = StoryPicture_Update;
     gStoryPictureObj = obj;
     obj->draw = Obj_NoOp;
@@ -3318,7 +3318,7 @@ void Story_Command(s32 cmd) {
 /* Removes the switch objects of gSwitchObjects whose bits (`varMask`) are set in the area's dialog
  * variable (0x38 in labrinth, 0x3E in rdthrace, 0x51 in gigamaze), leaving their
  * pressed model (slot 0x66 or 0x67 by `pressedModel`) in place. */
-void func_8003D4CC(void) {
+void SwitchObj_RemovePressed(void) {
     s32 var;
     s32 i;
     Object *obj;
@@ -3344,10 +3344,10 @@ void func_8003D4CC(void) {
             gSwitchObjects[i] = NULL;
             switch (obj->vars.switchObj.pressedModel) {
                 case 0:
-                    func_8003D5F8(obj, 0x66);
+                    Obj_ReplaceModel(obj, 0x66);
                     break;
                 case 1:
-                    func_8003D5F8(obj, 0x67);
+                    Obj_ReplaceModel(obj, 0x67);
                     break;
             }
             obj->destroy(obj);
@@ -3356,8 +3356,8 @@ void func_8003D4CC(void) {
 }
 
 /* Replaces `obj` by a copy drawing model slot `slot` (same properties and rotation); `obj`
- * stops updating. */
-void func_8003D5F8(Object *obj, s32 slot) {
+ * stops drawing but keeps updating. */
+void Obj_ReplaceModel(Object *obj, s32 slot) {
     Object *copy = Obj_CreateModel(slot);
 
     Obj_CopyProps(copy, obj);

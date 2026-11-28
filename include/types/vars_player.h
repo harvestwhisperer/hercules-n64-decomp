@@ -100,7 +100,7 @@ typedef struct HerculesNpcVars {
 } HerculesNpcVars;
 SIZE_ASSERT(HerculesNpcVars, 0x74);
 
-/* Rock piece of the falling-rocks spell (func_8007059C; type 0x45, update func_80070424). */
+/* Rock piece of the falling-rocks spell (EarthSpell_Create; type 0x45, update RockPiece_Update). */
 typedef struct RockPieceVars {
     /* 0x02C */ u8 pad_2C[0x4];
     /* 0x030 */ s32 kind; /* 0 small (model 0x63), 1 large (0x64): shatter model kind*2 + 0x41 */
