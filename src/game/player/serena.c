@@ -143,7 +143,7 @@ INCLUDE_RODATA("src/game/player/serena", D_80006400);
 Object *Serena_CreateNpc(s32 x, s32 y, s32 z) {
     Object *obj = ModelActor_Create(5, 0, 1551, 0);
 
-    D_800BCA38[5] = obj;
+    gModelSlotObj[5] = obj;
     gDialogCamTargets[11] = obj;
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
     obj->worldPos[0] = x;
@@ -173,7 +173,7 @@ Object *Serena_CreateNpc(s32 x, s32 y, s32 z) {
 
 /* Turns `obj` (created elsewhere in model slot obj->vid) into the idle form at (x, y, z). */
 Object *Serena_InitNpc(Object *obj, s32 x, s32 y, s32 z) {
-    D_800BCA38[obj->vid] = obj;
+    gModelSlotObj[obj->vid] = obj;
     gDialogCamTargets[11] = obj;
     obj->draw = ModelActor_Draw;
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
@@ -233,7 +233,7 @@ Object *Serena_Create(void) {
     Object *obj = ModelActor_Create(5, 0, 1551, 0);
 
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
-    D_800BCA38[5] = obj;
+    gModelSlotObj[5] = obj;
     gDialogCamTargets[11] = obj;
     obj->priority = 1;
     obj->anim = -1;
@@ -276,7 +276,7 @@ Object *Serena_Init(Object *obj) {
     D_801460D8 = -1;
     D_80146104 = 0;
     gZPressed = 0;
-    D_800BCA38[obj->vid] = obj;
+    gModelSlotObj[obj->vid] = obj;
     gDialogCamTargets[11] = obj;
     obj->update = Serena_Update;
     obj->type = 0xD;

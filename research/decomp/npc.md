@@ -18,7 +18,7 @@ Evidence:
   configured 0x80003F10).
 - All creators are called from `mojo/actor_spawn` (one switch case each); `Critter_Create`
   from `mojo/Mojo_LoadLevel`. Every creator makes the object with `ModelActor_Create(model, x, y,
-  z)` (model = slot 0x27..0x37), stores it in `D_800BCA38[model]` (object of each model slot)
+  z)` (model = slot 0x27..0x37), stores it in `gModelSlotObj[model]` (object of each model slot)
   and most also in `gDialogCamTargets[n]`, the array `DialogCam.obj` indexes (dialog camera targets).
 - Object types 0x28..0x37, 0x3B..0x3D; `Npc_PushOut` (push the player out of an NPC) has a
   per-type box for exactly these types.
@@ -132,7 +132,7 @@ in `Hephaestus_Talk` (`Dialog_CanStart(0)`).
   `gDummyRunDown`, `gTrigChironDummyThrowDone`, `gDummyRunTimer`: trigger indices and counters of the knock-over
   groups (also used by `Level_SetupEnvironment`, `Mojo_LoadLevel`, `Farm_InitScripts`,
   `Hud_Update`); owner unknown, declared `extern` in `npc.c` for now.
-- `D_800BCA38` (`Object *[]`, by model slot) and `gDialogCamTargets` (`Object *[]`, dialog camera
+- `gModelSlotObj` (`Object *[]`, by model slot) and `gDialogCamTargets` (`Object *[]`, dialog camera
   targets) have no owner header yet; declared in `npc.c` like `dialog.c`/`mnem.c` do.
 
 Version diff line (for `docs/version_diffs.md`): `Hephaestus_Talk` — PAL passes 0 to

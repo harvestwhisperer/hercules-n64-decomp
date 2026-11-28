@@ -176,7 +176,7 @@ Version diffs: none (all 26 functions `same` in p1999, p2000 and PAL).
   (`hnskinsd`, `hnhoof`, ...: the hind) and borrows only `sybow`, `sybow2`, `syface` from it. With
   the horn, hoof, tail and fur textures this supports `satyr` (tentative; no text names it in any
   version's resources).
-- `D_800BCAD0` is `D_800BCA38[38]` (model slot 0x26) and `gDialogCamTargets+0x28` is `gDialogCamTargets[10]`; the C
+- `D_800BCAD0` is `gModelSlotObj[38]` (model slot 0x26) and `gDialogCamTargets+0x28` is `gDialogCamTargets[10]`; the C
   writes them as array elements.
 - `D_80146580..D_80146590`: the distance-class limits (atlas notes).
 - Kill counter: `gSpawnGroupKills[unk_34 - 1]` (see `research/decomp/thief.md`).

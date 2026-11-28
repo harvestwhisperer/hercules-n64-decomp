@@ -70,8 +70,8 @@ readables `vars.readable`, GENOBJ cameras `vars.genObjCamera`, floor surface `va
 |---|---|---|---|---|
 | `Serena_LoadModel` | alloc tag 1: model slot 5 (0x4B7), animations 0x5F, 0x62 | `level/Rooms_InitScripts`, `level/Olympus_InitScripts` | matching | `Serena_LoadModel` (tentative) |
 | `Serena_LoadPlayer` | alloc tag 9: 18 player animations, HUD images `gIconTable+0x38C..gIconTable+0x3A0` (two TLUTs through `Tlut_ClearAlphaAt`), then the same as `Serena_LoadModel` (inlined by hand) | `tu_0A450/Area_Enter`, `Player_Switch` | matching (PAL IDs with `RES()`) | `Serena_LoadPlayer` (tentative) |
-| `Serena_CreateNpc` | create the idle form (type 0x31) at (x, y, z) with the area's `gSerenaDialogs` dialog trigger; slot `D_800BCA38[5]`, dialog camera `gDialogCamTargets[11]` | `level/Rooms_InitScripts`, `level/Olympus_InitScripts` (when the player is another character) | NON_MATCHING: int→float conversion scheduling (8 insns) | `Serena_CreateNpc` (tentative) |
-| `Serena_InitNpc` | the same on an existing object (`D_800BCA38[obj->unk_10]`) | `tu_0A450/Player_Switch` | NON_MATCHING: same (8 insns) | `Serena_InitNpc` (tentative) |
+| `Serena_CreateNpc` | create the idle form (type 0x31) at (x, y, z) with the area's `gSerenaDialogs` dialog trigger; slot `gModelSlotObj[5]`, dialog camera `gDialogCamTargets[11]` | `level/Rooms_InitScripts`, `level/Olympus_InitScripts` (when the player is another character) | NON_MATCHING: int→float conversion scheduling (8 insns) | `Serena_CreateNpc` (tentative) |
+| `Serena_InitNpc` | the same on an existing object (`gModelSlotObj[obj->unk_10]`) | `tu_0A450/Player_Switch` | NON_MATCHING: same (8 insns) | `Serena_InitNpc` (tentative) |
 | `Serena_NpcUpdate` | idle update: distance cull, land once, face the player, animation 0x62 unless a dialog animates | `unk_170` of the two above | matching | `Serena_NpcUpdate` (tentative) |
 | `Serena_Create` | create the player form (type 0xD, `unk_170 = Serena_Update`, health 1500), set up the walk path | `tu_0A450/Area_Enter` | NON_MATCHING: `-1` constant and slot stores scheduled differently (14 insns) | `Serena_Create` (tentative) |
 | `Serena_Init` | the same on an existing object | `tu_0A450/Player_Switch` | matching | `Serena_Init` (tentative) |
@@ -145,8 +145,8 @@ is Iolaus.
 - `gSerenaDialogs` size 0x100 (`char *[64]`); `gAimBoxes` `f32[][2][8][3]` (labels `D_800B6C08`,
   `D_800B6C0C` are inside it); `D_80006764` `Vec3f[1]`, `D_80006770` `Vec3f[11]` (labels
   `D_80006770+0xC`..`D_80006770+0x78` are inside it and no longer emitted).
-- `gDialogCamTargets+0x2C` is `gDialogCamTargets[11]` (dialog camera target of this character) and `D_800BCA38+0x14` is
-  `D_800BCA38[5]`; both written as array elements here.
+- `gDialogCamTargets+0x2C` is `gDialogCamTargets[11]` (dialog camera target of this character) and `gModelSlotObj+0x14` is
+  `gModelSlotObj[5]`; both written as array elements here.
 - `Object`: split pads `unk_A8` (previous animation), `unk_120` (f32, scan reach), `unk_178`
   (`void *`, animation state `Unk_80074730`: `u16 *unk_0` header with the frame count at [1],
   `f32 unk_1C` current frame). New types in `unknown.h`: `AimTarget`, `Unk_80074730`,
@@ -198,7 +198,7 @@ target, s32)` fires the arrow).
   (`s32 sfx = surface;`), which fixes the prologue save order.
 - `Player_FindAimTarget`'s 0x18-byte gap below its locals is an unused `f32 unused[6]` declared before
   the vectors; after that only the aim pointer copy (`$v0` → `$s7`) and store scheduling differ.
-- Stores to `gDialogCamTargets[11]`/`D_800BCA38[slot]` as array elements fixed `Serena_Init`.
+- Stores to `gDialogCamTargets[11]`/`gModelSlotObj[slot]` as array elements fixed `Serena_Init`.
 - `Serena_TakeHit` returns an uninitialised value when the health is already 0 (the ROM returns the
   loaded `unk_B4`).
 - `Player_FindAimTarget` never resets its depth sum between boxes (the first box starts from an

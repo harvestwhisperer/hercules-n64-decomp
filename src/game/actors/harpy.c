@@ -19,7 +19,7 @@
 Object *Harpy_Create(s32 x, s32 y, s32 z) {
     Object *obj = ModelActor_Create(0x22, x, y, z);
 
-    D_800BCA38[0x22] = obj;
+    gModelSlotObj[0x22] = obj;
     obj->shadowSize = 0.0f;
     obj->priority = 2;
     obj->alpha = 0xFF;

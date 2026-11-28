@@ -231,7 +231,7 @@ void Dialog_End(void) {
     if (gPlayerType != gDialogVars.playerType) {
         changed = TRUE;
         gPlayerSwitchState = 1;
-        Player_Switch(D_800BCA38[gPlayerType], gDialogAnimObj, gDialogVars.playerType, 1);
+        Player_Switch(gModelSlotObj[gPlayerType], gDialogAnimObj, gDialogVars.playerType, 1);
         gDialogVars.playerType = gPlayerType;
     }
     if (gDialogObj->vars.dialog.savedCamTarget != NULL) {
@@ -445,7 +445,7 @@ void Dialog_Update(Object *obj) {
         anim = dlg->anims;
         for (i = 0; i < dlg->numAnims; i++) {
             if (anim[i].speed >= 0) {
-                gDialogAnimObj = D_800BCA38[anim[i].obj];
+                gDialogAnimObj = gModelSlotObj[anim[i].obj];
                 ModelActor_SetAnim(gDialogAnimObj, anim[i].anim, anim[i].speed);
                 gDialogAnimObj->dialogAnim = 1;
                 if (anim[i].loops == 99) {
@@ -919,7 +919,7 @@ void Dialog_Rearm(Dialog *dlg) {
     if (dlg->numAnims > 0) {
         anims = dlg->anims;
         for (i = 0; i < dlg->numAnims; i++) {
-            D_800BCA38[anims[i].obj]->dialogAnim = 0;
+            gModelSlotObj[anims[i].obj]->dialogAnim = 0;
             anims[i].speed = ABS(anims[i].speed);
             anims[i].count = anims[i].loops;
         }

@@ -28,7 +28,7 @@ functions installed in `Object.unk_170`, plus the update of the rocks it throws.
 
 | Function | What | Callers | Status | Proposed name |
 |---|---|---|---|---|
-| `Mnem_Create` | create at (x, y, z) with a model slot; glow child; stores into `D_800BCA38[model]` | `actor_spawn` | matching (us, pal) | `Mnem_Create` (tentative) |
+| `Mnem_Create` | create at (x, y, z) with a model slot; glow child; stores into `gModelSlotObj[model]` | `actor_spawn` | matching (us, pal) | `Mnem_Create` (tentative) |
 | `Mnem_Defeated` | defeated: death anim, cries, stop music; at the end free, reset camera, dialog | `Mnem_Update` | matching | `Mnem_Defeated` (tentative) |
 | `Mnem_Update` | main update / state machine | `unk_170` (from `Mnem_Create`, `Mnem_Resume`) | NON_MATCHING: scheduling of the rock set-up stores (10 insns) | `Mnem_Update` (tentative) |
 | `Mnem_Hurt` | hurt | tu_0A450 `MnemTarget_Update` | matching | `Mnem_Hurt` (tentative) |
@@ -56,7 +56,7 @@ functions installed in `Object.unk_170`, plus the update of the rocks it throws.
 - New prototypes: `ModelActor_StartAnim`, `ModelActor_RestartAnim` (tu_3E260, `(Object *, s32 anim, s32 speed)`),
   `Obj_PickUp`, `Actor_OutOfRange` (tu_304C0), `Obj_GetMtxWorldPos`, `Obj_DrawModelProp` (tu_13540),
   `Obj_HitPlayerInRange` (tu_0A450). Signatures are from these call sites only.
-- `D_800BCA38`: `Object *[]` indexed by model slot (written here); no owner in the atlas.
+- `gModelSlotObj`: `Object *[]` indexed by model slot (written here); no owner in the atlas.
 - `gMnemPalmMtxLocal`, `gMnemHeadMtxLocal`, `gMnemPalmMtx`: passed by address as effect parameters
   (`gMnemPalmMtxLocal`'s first word is also passed by value to `Obj_GetMtxWorldPos`); declared `s32` here.
 

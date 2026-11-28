@@ -347,7 +347,7 @@ Object *Satyr_Create(s32 x, s32 y, s32 z) {
     Object *obj = ModelActor_Create(0x26, x, y, z);
 
     if (D_800BDD58 > 0) {
-        D_800BCA38[38] = obj;
+        gModelSlotObj[38] = obj;
         gDialogCamTargets[10] = obj;
     }
     obj->priority = 1;

@@ -72,7 +72,7 @@ Object *Warrior_Create(s32 x, s32 y, s32 z, s32 weaponModel, s32 model) {
     Object *weapon;
     Object *trail;
 
-    D_800BCA38[model] = obj;
+    gModelSlotObj[model] = obj;
     obj->priority = 2;
     obj->alpha = 0xFF;
     obj->worldPos[0] = obj->vars.warrior.homeX = x;
@@ -1674,7 +1674,7 @@ void Warrior_WaitDialog(Object *obj) {
         Obj_TurnToward(obj, gPlayer, 6);
     }
     if (obj->vars.warrior.range >= dist) {
-        D_800BCA38[obj->vid] = obj;
+        gModelSlotObj[obj->vid] = obj;
         gDialogCamTargets[12] = obj;
     }
     if (obj->dialogAnim == 1) {

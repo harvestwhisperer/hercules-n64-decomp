@@ -18,7 +18,7 @@ Evidence:
   health `unk_B4 = unk_B8 = 10000`, scale 16, `unk_128 = 110`, `unk_12C = 350` (how far it
   sinks below its spawn height), `RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0)`. It starts 350
   below its spawn height (`unk_68 = y`, `unk_6C = x`, `unk_70 = z`) and stores itself in
-  `gWitch`, which nothing reads.
+  `gModelSlotObj[0x21]` (its model slot), which nothing reads.
 - Animations: 0x20 idle/move, 0x21 attack (started at speed 0x180 with `ModelActor_RestartAnim`),
   0x22 hurt and defeated.
 - Sounds (`Audio_PlaySfxAt`): bank 0 0x76/0x77 in the attack swing (animation time 22..25,
@@ -70,7 +70,6 @@ or (1-5) `gDialogActive != 0` suppresses only the hit sound and effect, not the 
 | `Witch_Sink` | `Witch_Sink` | tentative | lowers `unk_FC[1]` by up to `unk_12C` |
 | `Witch_Defeated` | `Witch_Defeated` | tentative | health <= 0 state, kill count, self-destroy |
 | `Witch_Contact` | `Witch_Contact` | tentative | per-type contact/hit handler called by the attack code |
-| `gWitch` | `gWitch` | tentative | last created witch (written only) |
 
 ## Proposed atlas changes
 
@@ -92,7 +91,7 @@ or (1-5) `gDialogActive != 0` suppresses only the hit sound and effect, not the 
   resolved (declared locally in both TUs as `extern s32 gSfxVolume[];`).
 - New data types (declared file-locally): `D_800BDCE0` `Object *` (object under the actor from
   the collision code; `unk_48`/`unk_4C`/`unk_50` RGB), `gPlayerInvulnTimer` `s32` (no enemy attack
-  while set), `gWitch` `Object *`.
+  while set), `gModelSlotObj[0x21]` `Object *` (the per-model-slot object table).
 
 ## Toolchain / matching notes
 

@@ -121,7 +121,7 @@ Checks that find this kind of bug:
 
 | function(s) | change |
 |---|---|
-| 17 npc.c `*_Create` (Salmoneus, Chiron, Aphrodite, Scribe, Cat, LittleGirl, Mayor, Hephaestus, Baker, Zeus, Farmer, Tailor, Bird, Frog, Critter, `func_800597B4`, `func_8005A608`) | after the `D_800BCA38`/`gDialogCamTargets` stores: `priority`, `alpha`, `worldPos[0..2]`, `floorY = y`, then the rest; a home position that copies x/y/z is chained: `obj->worldPos[0] = obj->vars.chiron.homeX = x;` |
+| 17 npc.c `*_Create` (Salmoneus, Chiron, Aphrodite, Scribe, Cat, LittleGirl, Mayor, Hephaestus, Baker, Zeus, Farmer, Tailor, Bird, Frog, Critter, `func_800597B4`, `func_8005A608`) | after the `gModelSlotObj`/`gDialogCamTargets` stores: `priority`, `alpha`, `worldPos[0..2]`, `floorY = y`, then the rest; a home position that copies x/y/z is chained: `obj->worldPos[0] = obj->vars.chiron.homeX = x;` |
 | `Npc_PushOut` | `if (ABS((s32)(other->worldPos[i] - npc->worldPos[i])) > rangeN) return;` per axis, no local `d` |
 | `Satyr_Charge`, `Satyr_ChargeBlocked` | `obj->rotY = angle = atan2s(...);` |
 | `Satyr_Shoot`, `Satyr_ShootClose` | `(done = ModelActor_AnimOnce(obj)) == 1` in the else-if |
@@ -134,7 +134,7 @@ Checks that find this kind of bug:
 | `Serena_ScanContacts` | signed readable test, `IN_RANGE` for both type ranges, Iolaus' declaration order with a `first` variable, `bonus = 100` before the `Obj_Distance` call |
 | `Pak_EncodeName` | `do { c = *src++; if (c == 0) break; ... } while (c != 0);`, the output code stored through `p` |
 | `Warrior_Create`, `Braxis_Create`, `Satyr_Create`, `Wolf_Create`, `Thief_Create` | the Create store order (below); `floorY` placed to give each converted value the ROM's `$f` register |
-| `Harpy_Create`, `Witch_Create` | the Create store order, `shadowSize` before `priority`, and the slot store written `D_800BCA38[0x22]` / `[0x21]` |
+| `Harpy_Create`, `Witch_Create` | the Create store order, `shadowSize` before `priority`, and the slot store written `gModelSlotObj[0x22]` / `[0x21]` |
 | `Hercules_Create`, `Serena_Create`, `Iolaus_Create` | `priority = 1; anim = -1;` right after the `gDialogCamTargets[]` store; Iolaus writes each trail into its field and reads it back (`obj->vars.iolaus.trailX = TrailEffect_Create(...); obj->vars.iolaus.trailX->priority = 8;`), no temporary |
 | `Iolaus_Init` | the same trail form, no temporary |
 | `Hercules_CreateNpc`, `Serena_CreateNpc`, `Serena_InitNpc` | `floorY = y` right after `worldPos[2] = z` |

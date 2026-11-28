@@ -18,7 +18,7 @@
 #include "types/math.h"
 
 /* Town NPCs and animals. Each is created in its model slot (ModelActor_Create), kept in
- * D_800BCA38[model] and, when dialogs point the camera at it, in gDialogCamTargets; most add a
+ * gModelSlotObj[model] and, when dialogs point the camera at it, in gDialogCamTargets; most add a
  * proximity trigger (Trigger_Add kind 6) that starts their dialog and keep its range at
  * range. */
 
@@ -116,7 +116,7 @@ void Npc_PushOut(Object *npc, Object *other) {
 Object *Salmoneus_Create(s32 x, s32 y, s32 z) {
     Object *obj = ModelActor_Create(0x28, x, y, z);
 
-    D_800BCA38[0x28] = obj;
+    gModelSlotObj[0x28] = obj;
     gDialogCamTargets[3] = obj;
     obj->priority = 2;
     obj->alpha = 0xFF;
@@ -174,7 +174,7 @@ static const Vec3f sChironPath2[4] = {
 Object *Chiron_Create(s32 x, s32 y, s32 z) {
     Object *obj = ModelActor_Create(0x27, x, y, z);
 
-    D_800BCA38[0x27] = obj;
+    gModelSlotObj[0x27] = obj;
     gDialogCamTargets[2] = obj;
     obj->priority = 2;
     obj->alpha = 0xFF;
@@ -341,7 +341,7 @@ INCLUDE_ASM("src/game/actors/npc", Chiron_Wander);
 Object *Aphrodite_Create(s32 x, s32 y, s32 z) {
     Object *obj = ModelActor_Create(0x29, x, y, z);
 
-    D_800BCA38[0x29] = obj;
+    gModelSlotObj[0x29] = obj;
     gDialogCamTargets[4] = obj;
     obj->priority = 2;
     obj->alpha = 0xFF;
@@ -371,7 +371,7 @@ Object *Aphrodite_Create(s32 x, s32 y, s32 z) {
 Object *Scribe_Create(s32 x, s32 y, s32 z) {
     Object *obj = ModelActor_Create(0x2A, x, y, z);
 
-    D_800BCA38[0x2A] = obj;
+    gModelSlotObj[0x2A] = obj;
     gDialogCamTargets[5] = obj;
     if (gCurrentArea == 0x31) {
         obj->vars.npc.distanceFade = 0;
@@ -411,7 +411,7 @@ Object *Scribe_Create(s32 x, s32 y, s32 z) {
 Object *func_800597B4(s32 x, s32 y, s32 z) {
     Object *obj = ModelActor_Create(0x2B, x, y, z);
 
-    D_800BCA38[0x2B] = obj;
+    gModelSlotObj[0x2B] = obj;
     gDialogCamTargets[6] = obj;
     obj->priority = 2;
     obj->alpha = 0xFF;
@@ -439,7 +439,7 @@ Object *func_800597B4(s32 x, s32 y, s32 z) {
 Object *Cat_Create(s32 x, s32 y, s32 z) {
     Object *obj = ModelActor_Create(0x2C, x, y, z);
 
-    D_800BCA38[0x2C] = obj;
+    gModelSlotObj[0x2C] = obj;
     gDialogCamTargets[7] = obj;
     obj->priority = 2;
     obj->alpha = 0xFF;
@@ -791,7 +791,7 @@ void Obj_FadeOut(Object *obj) {
 Object *func_8005A608(s32 x, s32 y, s32 z) {
     Object *obj = ModelActor_Create(0x2D, x, y, z);
 
-    D_800BCA38[0x2D] = obj;
+    gModelSlotObj[0x2D] = obj;
     obj->priority = 2;
     obj->alpha = 0xFF;
     obj->worldPos[0] = x;
@@ -816,7 +816,7 @@ Object *func_8005A608(s32 x, s32 y, s32 z) {
 Object *LittleGirl_Create(s32 x, s32 y, s32 z) {
     Object *obj = ModelActor_Create(0x2E, x, y, z);
 
-    D_800BCA38[0x2E] = obj;
+    gModelSlotObj[0x2E] = obj;
     gDialogCamTargets[9] = obj;
     obj->priority = 2;
     obj->alpha = 0xFF;
@@ -875,7 +875,7 @@ Object *Mayor_Create(s32 x, s32 y, s32 z) {
     Object *sound;
     u8 color[3];
 
-    D_800BCA38[0x2F] = obj;
+    gModelSlotObj[0x2F] = obj;
     gDialogCamTargets[0xD] = obj;
     obj->priority = 2;
     obj->alpha = 0xFF;
@@ -972,7 +972,7 @@ void Npc_Update(Object *obj) {
 Object *Hephaestus_Create(s32 x, s32 y, s32 z) {
     Object *obj = ModelActor_Create(0x30, x, y, z);
 
-    D_800BCA38[0x30] = obj;
+    gModelSlotObj[0x30] = obj;
     gDialogCamTargets[0x12] = obj;
     obj->priority = 2;
     obj->alpha = 0xFF;
@@ -1132,7 +1132,7 @@ void Npc_Footsteps(Object *obj, s32 ground) {
 Object *Baker_Create(s32 x, s32 y, s32 z) {
     Object *obj = ModelActor_Create(0x31, x, y, z);
 
-    D_800BCA38[0x31] = obj;
+    gModelSlotObj[0x31] = obj;
     gDialogCamTargets[0xE] = obj;
     obj->priority = 2;
     obj->alpha = 0xFF;
@@ -1161,7 +1161,7 @@ Object *Baker_Create(s32 x, s32 y, s32 z) {
 Object *Zeus_Create(s32 x, s32 y, s32 z) {
     Object *obj = ModelActor_Create(0x35, x, y, z);
 
-    D_800BCA38[0x35] = obj;
+    gModelSlotObj[0x35] = obj;
     gDialogCamTargets[0xF] = obj;
     obj->priority = 2;
     obj->alpha = 0xFF;
@@ -1190,7 +1190,7 @@ Object *Zeus_Create(s32 x, s32 y, s32 z) {
 Object *Farmer_Create(s32 x, s32 y, s32 z) {
     Object *obj = ModelActor_Create(0x36, x, y, z);
 
-    D_800BCA38[0x36] = obj;
+    gModelSlotObj[0x36] = obj;
     gDialogCamTargets[0x10] = obj;
     obj->priority = 2;
     obj->alpha = 0xFF;
@@ -1220,7 +1220,7 @@ Object *Farmer_Create(s32 x, s32 y, s32 z) {
 Object *Tailor_Create(s32 x, s32 y, s32 z) {
     Object *obj = ModelActor_Create(0x37, x, y, z);
 
-    D_800BCA38[0x37] = obj;
+    gModelSlotObj[0x37] = obj;
     gDialogCamTargets[0x11] = obj;
     obj->priority = 2;
     obj->alpha = 0xFF;
@@ -1250,7 +1250,7 @@ Object *Tailor_Create(s32 x, s32 y, s32 z) {
 Object *Bird_Create(s32 x, s32 y, s32 z) {
     Object *obj = ModelActor_Create(0x33, x, y, z);
 
-    D_800BCA38[0x33] = obj;
+    gModelSlotObj[0x33] = obj;
     obj->priority = 2;
     obj->alpha = 0xFF;
     obj->worldPos[0] = obj->vars.roamer.startX = x;
@@ -1331,7 +1331,7 @@ INCLUDE_ASM("src/game/actors/npc", Bird_Update);
 Object *Frog_Create(s32 x, s32 y, s32 z) {
     Object *obj = ModelActor_Create(0x32, x, y, z);
 
-    D_800BCA38[0x32] = obj;
+    gModelSlotObj[0x32] = obj;
     obj->priority = 2;
     obj->alpha = 0xFF;
     obj->worldPos[0] = obj->vars.hopper.home[0] = x;

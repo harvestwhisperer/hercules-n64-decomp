@@ -23,7 +23,7 @@ Evidence for the actor family:
   `Warrior_LoadAnimSet1` for its actors 2, 7, 15, 32, 33, 34, 39, 50.
 - Models 0x17-0x20 (except 0x1C) start as town people (`Warrior_WaitDialog`): they add a dialog
   trigger named `D_800C7FA8[unk_48]` (`Trigger_Add(obj, 6, 1, 400, 1, ...)`), register
-  themselves in `D_800BCA38[model]` / `gDialogCamTargets+0x30` (dialog object tables) and turn hostile
+  themselves in `gModelSlotObj[model]` / `gDialogCamTargets+0x30` (dialog object tables) and turn hostile
   (`unk_170 = Warrior_Update`, loading their animation set) when a dialog sets
   `gDialogVars+0x70` to their `unk_48`.
 

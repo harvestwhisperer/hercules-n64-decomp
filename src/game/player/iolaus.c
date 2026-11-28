@@ -170,7 +170,7 @@ const char D_80004FE0[] = "DLIOLAS_NOVINES";
 Object *Iolaus_CreateNpc(s32 slot, s32 x, s32 y, s32 z) {
     Object *obj = ModelActor_Create(slot, x, y, z);
 
-    D_800BCA38[slot] = obj;
+    gModelSlotObj[slot] = obj;
     gDialogCamTargets[1] = obj;
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
     obj->worldPos[0] = x;
@@ -206,7 +206,7 @@ Object *Iolaus_CreateNpc(s32 slot, s32 x, s32 y, s32 z) {
 /* Turns `obj` (created elsewhere in model slot obj->vid) into the idle form at (x, y, z). */
 Object *Iolaus_InitNpc(Object *obj, s32 x, s32 y, s32 z) {
     Iolaus_DestroyTrails(obj);
-    D_800BCA38[obj->vid] = obj;
+    gModelSlotObj[obj->vid] = obj;
     gDialogCamTargets[1] = obj;
     obj->draw = ModelActor_Draw;
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
@@ -276,7 +276,7 @@ Object *Iolaus_Create(s32 slot) {
 
     obj->destroy = Iolaus_Destroy;
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
-    D_800BCA38[slot] = obj;
+    gModelSlotObj[slot] = obj;
     gDialogCamTargets[1] = obj;
     obj->priority = 1;
     obj->anim = -1;
@@ -346,7 +346,7 @@ Object *Iolaus_Init(Object *obj) {
     D_801460D8 = -1;
     D_80146104 = 0;
     gZPressed = 0;
-    D_800BCA38[obj->vid] = obj;
+    gModelSlotObj[obj->vid] = obj;
     gDialogCamTargets[1] = obj;
     obj->update = Iolaus_Update;
     obj->type = 0xD;

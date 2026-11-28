@@ -29,7 +29,7 @@
    "sched-other",
    "const-materialize"
   ],
-  "summary": "ROM loads the -1 constant early (0x8006B900, before the D_800BCA38[slot]/gDialogCamTargets stores); ours loads it just before its first use.",
+  "summary": "ROM loads the -1 constant early (0x8006B900, before the gModelSlotObj[slot]/gDialogCamTargets stores); ours loads it just before its first use.",
   "detail": "The same 90 instructions in a different order between 0x8006B900 and 0x8006B944; the store order and values are the same.",
   "fix_hint": "",
   "fix_tried": "",

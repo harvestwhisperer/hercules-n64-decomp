@@ -18,7 +18,7 @@ Evidence:
   reads as harpy; the name is an inference from those texture names.
 - `Harpy_Create`: `ModelActor_Create(0x22, x, y, z)`, type 0x11, priority 2, health 10000,
   scale 16, `unk_128 = 110`, `unk_12C = 350`, `RenderState_Pack(1, 1, 2, 3, 0, 0, 1, 0)`,
-  home `unk_68/6C/70 = x/y/z`, `unk_84 = -1`; stored in `gHarpy` (written only).
+  home `unk_68/6C/70 = x/y/z`, `unk_84 = -1`; stored in `gModelSlotObj[0x22]` (its model slot; written only).
 - It flies: `Obj_MoveTowards(obj, x, y, z, a, b, 0)` (returns nonzero on arrival) moves it
   toward a point; the swoop aims at the player's position plus `unk_12C` in y.
 - Animations: 0x23 hover, 0x24 lying dead, 0x25 attack, 0x26 swoop start, 0x27 swoop,
@@ -61,7 +61,6 @@ the swoop starts); while `gDialogActive` is set it only hovers.
 | `Harpy_Hurt` | `Harpy_Hurt` | tentative | hurt animation and cry |
 | `Harpy_Contact` | `Harpy_Contact` | tentative | per-type contact/hit handler |
 | `Obj_PlayAnimCycleSfx` | `Obj_PlayAnimCycleSfx` | tentative | sound pair per animation window; shared with Braxis |
-| `gHarpy` | `gHarpy` | tentative | last created harpy (written only) |
 
 ## Proposed atlas changes
 
@@ -72,7 +71,7 @@ the swoop starts); while `gDialogActive` is set it only hovers.
   `Object.unk_D4`: swoop request; `Object.unk_88`: swoop frame count (comment says "sound
   emitter: effect bank 0-2"; per-type reuse).
 - New data types (file-local): `gFootstepSfx` `s32` (default argument of `Actor_PlayFootstep` on
-  landing), `gHarpy` `Object *`.
+  landing), `gModelSlotObj[0x22]` `Object *` (the per-model-slot object table).
 
 ## Toolchain / matching notes
 

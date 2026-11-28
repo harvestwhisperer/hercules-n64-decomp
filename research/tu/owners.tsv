@@ -2361,27 +2361,8 @@ us_vram	name	section	tu	basis	referenced_by
 800BCA28	D_800BCA28	bss	src/game/world/game	inside	
 800BCA30	D_800BCA30	bss	src/game/world/game	conflict	src/game/ui/save src/game/world/setup
 800BCA34	gCandidateMarker	bss	src/game/world/game	ref	src/game/player/hercules src/game/player/iolaus src/game/player/serena src/game/world/game
-800BCA38	D_800BCA38	bss	src/game/world/game	conflict	src/game/actors/ares src/game/actors/cyclops src/game/actors/mnem src/game/player/hercules src/game/player/iolaus src/game/player/serena src/game/ui/dialog
-800BCABC	gWitch	bss	src/game/world/game	conflict	src/game/actors/witch
-800BCAC0	gHarpy	bss	src/game/world/game	conflict	src/game/actors/harpy
-800BCAC4	D_800BCAC4	bss	src/game/world/game	inside	
-800BCAD0	D_800BCAD0	bss	src/game/world/game	conflict	src/game/actors/satyr
-800BCAD4	D_800BCAD4	bss	src/game/world/game	conflict	src/game/actors/npc
-800BCAD8	D_800BCAD8	bss	src/game/world/game	conflict	src/game/actors/npc
-800BCADC	D_800BCADC	bss	src/game/world/game	conflict	src/game/actors/npc
-800BCAE0	D_800BCAE0	bss	src/game/world/game	conflict	src/game/actors/npc
-800BCAE4	D_800BCAE4	bss	src/game/world/game	conflict	src/game/actors/npc
-800BCAE8	D_800BCAE8	bss	src/game/world/game	conflict	src/game/actors/npc
-800BCAEC	D_800BCAEC	bss	src/game/world/game	conflict	src/game/actors/npc
-800BCAF0	D_800BCAF0	bss	src/game/world/game	conflict	src/game/actors/npc
-800BCAF4	D_800BCAF4	bss	src/game/world/game	conflict	src/game/actors/npc
-800BCAF8	D_800BCAF8	bss	src/game/world/game	conflict	src/game/actors/npc
-800BCAFC	D_800BCAFC	bss	src/game/world/game	conflict	src/game/actors/npc
-800BCB00	D_800BCB00	bss	src/game/world/game	conflict	src/game/actors/npc
-800BCB04	D_800BCB04	bss	src/game/world/game	conflict	src/game/actors/npc
-800BCB0C	D_800BCB0C	bss	src/game/world/game	conflict	src/game/actors/npc
-800BCB10	D_800BCB10	bss	src/game/world/game	conflict	src/game/actors/npc
-800BCB14	D_800BCB14	bss	src/game/world/game	conflict	src/game/actors/npc
+800BCA38	gModelSlotObj	bss	src/game/world/game	conflict	src/game/actors/ares src/game/actors/cyclops src/game/actors/harpy src/game/actors/mnem src/game/actors/npc src/game/actors/satyr src/game/actors/witch src/game/player/hercules src/game/player/iolaus src/game/player/serena src/game/ui/dialog
+800BCB18	D_800BCB18	bss	src/game/world/game	inside	
 800BCC54	gHercSheathMtx	bss	src/game/world/game	conflict	src/game/gfx/model
 800BCC58	gCurrentArea	bss	src/game/world/game	ref	src/game/actors/ares src/game/actors/cyclops src/game/actors/minotaur src/game/actors/mnem src/game/actors/npc src/game/actors/thief src/game/core/main src/game/gfx/camera src/game/gfx/effects src/game/player/hercules src/game/player/iolaus src/game/player/serena src/game/ui/pause src/game/ui/save src/game/world/actor src/game/world/game src/game/world/level src/game/world/mojo src/game/world/pushblock src/game/world/setup
 800BCC5C	D_800BCC5C	bss	src/game/world/game	inside	

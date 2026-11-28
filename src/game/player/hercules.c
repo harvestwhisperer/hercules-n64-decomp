@@ -202,7 +202,7 @@ INCLUDE_RODATA("src/game/player/hercules", D_80005760);
 Object *Hercules_CreateNpc(s32 slot, s32 x, s32 y, s32 z) {
     Object *obj = ModelActor_Create(slot, x, y, z);
 
-    D_800BCA38[slot] = obj;
+    gModelSlotObj[slot] = obj;
     gDialogCamTargets[0] = obj;
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
     obj->worldPos[0] = x;
@@ -235,7 +235,7 @@ Object *Hercules_CreateNpc(s32 slot, s32 x, s32 y, s32 z) {
 
 /* Turns `obj` (created elsewhere in model slot obj->vid) into the idle form at (x, y, z). */
 Object *Hercules_InitNpc(Object *obj, s32 x, s32 y, s32 z) {
-    D_800BCA38[obj->vid] = obj;
+    gModelSlotObj[obj->vid] = obj;
     gDialogCamTargets[0] = obj;
     obj->draw = ModelActor_Draw;
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
@@ -299,7 +299,7 @@ Object *Hercules_Create(s32 slot) {
     Object *obj = ModelActor_Create(slot, 0, 1551, 0);
 
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
-    D_800BCA38[slot] = obj;
+    gModelSlotObj[slot] = obj;
     gDialogCamTargets[0] = obj;
     obj->priority = 1;
     obj->anim = -1;
@@ -347,7 +347,7 @@ Object *Hercules_Init(Object *obj) {
     D_801460D8 = -1;
     D_80146104 = 0;
     gZPressed = 0;
-    D_800BCA38[obj->vid] = obj;
+    gModelSlotObj[obj->vid] = obj;
     gDialogCamTargets[0] = obj;
     obj->update = Hercules_Update;
     obj->type = 0xD;

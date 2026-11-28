@@ -114,7 +114,7 @@ typedef struct DialogCond {
 } DialogCond;
 SIZE_ASSERT(DialogCond, 0xC);
 
-/* Dialog animation of an object of D_800BCA38. */
+/* Dialog animation of an object of gModelSlotObj. */
 typedef struct DialogAnim {
     /* 0x0 */ s16 obj;
     /* 0x2 */ s16 anim;

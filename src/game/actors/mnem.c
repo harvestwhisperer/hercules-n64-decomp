@@ -33,7 +33,7 @@ Object *Mnem_Create(s32 x, s32 y, s32 z, s32 model) {
     Object *obj = ModelActor_Create(model, x, y, z);
     Object *child;
 
-    D_800BCA38[model] = obj;
+    gModelSlotObj[model] = obj;
     obj->priority = 2;
     obj->alpha = 0xFF;
     obj->worldPos[0] = x;

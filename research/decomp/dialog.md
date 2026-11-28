@@ -36,7 +36,7 @@ table terminator `POOPY`.
   x 225 / text x 136; face 28 = the player's, by `gPlayer->unk_10`: 1-2 → 0, 3-4 → 2, 5 → 15);
   does the first camera cut (`gDialogCamTargets[obj]`, `Camera_SetMode`); on a dialog change chains to it;
   else stops the player (`Player_TakeControl`), plays the sound once, runs the animations
-  (`D_800BCA38[obj]`, `ModelActor_SetAnim`/`ModelActor_AnimOnce`/`ModelActor_RestartAnim`), then either
+  (`gModelSlotObj[obj]`, `ModelActor_SetAnim`/`ModelActor_AnimOnce`/`ModelActor_RestartAnim`), then either
   - shows the current page, typed out one character per frame (`gDialogTypeLine` line, `gDialogTypeChars`
     characters; A (bit 0x8000 of `gContPressed`) shows it all, then advances), with a "more" or
     "end" marker; after the last page chains to `next` or closes (state 2) and applies the
@@ -46,7 +46,7 @@ table terminator `POOPY`.
     changes and conditions and chains to its `next` or closes.
   State 2 calls `Dialog_End` (restore camera target `unk_34`, camera mode `unk_38` or the
   `gSectorCamera` mode-10 cut, player visible, `Player_GiveControl(player)` unless `gDialogVars.unk_B4`,
-  re-target `D_800BCA38[gPlayerType]` via `Player_Switch` when `gPlayerType` changed).
+  re-target `gModelSlotObj[gPlayerType]` via `Player_Switch` when `gPlayerType` changed).
 - **Dialog variables**: `gDialogVars` is indexed as `s32[0x5C]` ("dialogtrigger"): `var = var * mul
   + add`. A dialog's own changes are applied once (`mul` lowered by 5000, below -998 = applied;
   `Dialog_Rearm` restores it when the dialog is left). Known words: `unk_68` (0x1A),

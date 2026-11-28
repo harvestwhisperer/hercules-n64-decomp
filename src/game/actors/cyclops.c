@@ -26,7 +26,7 @@ Object *Cyclops_Create(s32 x, s32 y, s32 z) {
     u8 color[4] = { 0xFA, 0, 0, 0 };
     Object *obj = ModelActor_Create(0xD, x, y, z);
 
-    D_800BCA38[13] = obj;
+    gModelSlotObj[13] = obj;
     gDialogCamTargets[8] = obj;
     obj->priority = 2;
     obj->alpha = 0xFF;

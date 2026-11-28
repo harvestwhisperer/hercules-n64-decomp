@@ -2115,3 +2115,4 @@ date,old,new,reason
 2026-11-28,D_800BBFB4,dp_busy,libultra 2.0I sched/sched.o: dp_busy
 2026-11-28,D_800BBFB8,dpCount,libultra 2.0I sched/sched.o: dpCount
 2026-11-28,D_800BBFBC,sched_firsttime,libultra 2.0I sched/sched.o: firsttime.21
+2026-11-28,D_800BCA38,gModelSlotObj,"object of each model slot: Create functions store their instance at their model slot index, dialog code reads it back by slot"
