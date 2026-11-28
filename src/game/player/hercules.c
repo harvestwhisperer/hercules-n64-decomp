@@ -1929,8 +1929,8 @@ void Hercules_UpdateSector(Object *obj) {
  * 0x174): enemy contact handlers (hit sound, hit taken: Hercules_TakeHit, or a guarded hit while
  * guarding), then the nearest object to interact with in front and its icon in interactIcon. */
 #ifdef NON_MATCHING
-/* NON_MATCHING: register allocation: `sel` is spilled to the stack instead of `reach` (code
- * otherwise the same). */
+/* NON_MATCHING: register allocation: `sel` is spilled to the stack instead of `reach`, which
+ * changes the frame layout and block arrangement throughout (0x18 bytes shorter). */
 s32 Hercules_ScanContacts(Object *obj) {
     s32 range[3];
     Object *first;
@@ -2145,7 +2145,7 @@ s32 Hercules_ScanContacts(Object *obj) {
                 sfx = 0x75;
                 break;
             default:
-                if (o->type >= 0x26 && o->type < 0x3D) {
+                if (IN_RANGE(o->type, 0x26, 0x3D)) {
                     Npc_PushOut(o, obj);
                 }
                 break;
@@ -2181,7 +2181,7 @@ s32 Hercules_ScanContacts(Object *obj) {
         if (obj->vars.hercules.carryState != 0) {
             continue;
         }
-        if (o->type >= 0x14 && o->type < 0x3A) {
+        if (IN_RANGE(o->type, 0x14, 0x3A)) {
             if (o->type == 0x39) {
                 dist = Obj_Distance(obj, o, 1, 1);
                 if ((dist <= o->vars.actor.range + 100) & (dist < best)) {
@@ -2772,45 +2772,39 @@ void Hercules_Spells(Object *obj) {
  * grabbed one; staggers (animation 0x14A or 0x14B) adding the damage to knockdownDamage; from 200
  * accumulated, knocked down (0x13E or 0x13F by the direction of the hit). Returns 1 when knocked
  * down or already down. */
-#ifdef NON_MATCHING
-/* NON_MATCHING: the ROM keeps a separate constant 1 for the knockedDown store (as in
- * Serena_TakeHit). */
 s32 Hercules_TakeHit(Object *attacker, Object *obj, s32 health) {
     s32 ret;
 
     if (obj->vars.hercules.heldActor != NULL) {
         Actor_Release(obj);
     }
-    ret = 1;
-    if (obj->vars.hercules.knockedDown == 0) {
-        if (obj->vars.hercules.hold.carried != NULL) {
-            Obj_PutDown(obj, 1);
-        }
-        if (obj->vars.hercules.knockdownDamage >= 200) {
-            if (Obj_InView(obj, attacker, 0x8000, 0) ? !Obj_CanMoveBack(obj) : Obj_CanMoveForward(obj)) {
-                ModelActor_SetAnim(obj, 0x13E, 0x100);
-            } else {
-                ModelActor_SetAnim(obj, 0x13F, 0x100);
-            }
-            ret = 1;
-            obj->vars.hercules.knockdownDamage = 0;
-            obj->vars.hercules.knockedDown = 1;
-        } else {
-            obj->vars.hercules.knockdownDamage += health - obj->health;
-            if (guRandom() & 1) {
-                ModelActor_SetAnim(obj, 0x14A, 0x100);
-            } else {
-                ModelActor_SetAnim(obj, 0x14B, 0x100);
-            }
-            ret = 0;
-        }
-        obj->vars.hercules.actionState = 7;
+    if (obj->vars.hercules.knockedDown != 0) {
+        return 1;
     }
+    if (obj->vars.hercules.hold.carried != NULL) {
+        Obj_PutDown(obj, 1);
+    }
+    if (obj->vars.hercules.knockdownDamage >= 200) {
+        if (Obj_InView(obj, attacker, 0x8000, 0) ? !Obj_CanMoveBack(obj) : Obj_CanMoveForward(obj)) {
+            ModelActor_SetAnim(obj, 0x13E, 0x100);
+        } else {
+            ModelActor_SetAnim(obj, 0x13F, 0x100);
+        }
+        obj->vars.hercules.knockdownDamage = 0;
+        obj->vars.hercules.knockedDown = 1;
+        ret = 1;
+    } else {
+        obj->vars.hercules.knockdownDamage += health - obj->health;
+        if (guRandom() & 1) {
+            ModelActor_SetAnim(obj, 0x14A, 0x100);
+        } else {
+            ModelActor_SetAnim(obj, 0x14B, 0x100);
+        }
+        ret = 0;
+    }
+    obj->vars.hercules.actionState = 7;
     return ret;
 }
-#else
-INCLUDE_ASM("src/game/player/hercules", Hercules_TakeHit);
-#endif
 
 /* Update with the controls locked: unless lifting, holding a grabbed object or climbing, plays
  * animation 0x156 (not in water), stays on the floor and updates the triggers. */

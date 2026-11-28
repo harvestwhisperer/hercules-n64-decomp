@@ -124,8 +124,6 @@ s32 Satyr_FacePlayer(Object *obj) {
 
 /* State 3: runs towards the player; on leaving its sector steps back (state 6), or state 11
  * when still outside. */
-#ifdef NON_MATCHING
-/* Register allocation: the class and the heading swap $s1/$s2. */
 s32 Satyr_Charge(Object *obj) {
     s32 next;
     s32 angle;
@@ -134,9 +132,8 @@ s32 Satyr_Charge(Object *obj) {
     ModelActor_AnimLoop(obj);
     next = Satyr_DistanceClass(Obj_Distance(obj, gPlayer, 1, 1));
     if (next == 3) {
-        angle = atan2s(gPlayer->worldPos[0] - obj->worldPos[0],
-                       gPlayer->worldPos[2] - obj->worldPos[2]);
-        obj->rotY = angle;
+        obj->rotY = angle = atan2s(gPlayer->worldPos[0] - obj->worldPos[0],
+                                   gPlayer->worldPos[2] - obj->worldPos[2]);
         obj->vel[0] = MulSin(500, angle);
         obj->vel[2] = MulCos(500, obj->rotY);
         Obj_ApplyVelocity(obj);
@@ -152,24 +149,18 @@ s32 Satyr_Charge(Object *obj) {
     }
     return next;
 }
-#else
-INCLUDE_ASM("src/game/actors/satyr", Satyr_Charge);
-#endif
 
 /* State 4: shoots at the player: draws (0x126, random speed; creak in frames 20..24), then
  * releases (0x127) an arrow (Arrow_Create). */
-#ifdef NON_MATCHING
-/* Register allocation: the class and the animation-done flag swap $s1/$s2. */
 s32 Satyr_Shoot(Object *obj) {
     s32 next;
+    s32 done;
     s32 dist;
 
     dist = gPlayer->health > 0 ? Obj_Distance(obj, gPlayer, 1, 1) : 99999;
     next = Satyr_DistanceClass(dist);
     if (next == 4 || next == D_8014658C) {
         if (obj->anim == 0x126 || obj->anim != 0x127) {
-            s32 done;
-
             if (obj->anim != 0x126) {
                 ModelActor_SetAnim(obj, 0x126, RandRange(0x80, 0xC0));
             }
@@ -183,7 +174,7 @@ s32 Satyr_Shoot(Object *obj) {
                 Audio_PlaySfxAt(guRandom() % 2 + 0x28, 0, 5000.0f, obj->worldPos, 0);
                 Arrow_Create(obj, gPlayer);
             }
-        } else if (obj->anim == 0x127 && ModelActor_AnimOnce(obj) == 1) {
+        } else if (obj->anim == 0x127 && (done = ModelActor_AnimOnce(obj)) == 1) {
             ModelActor_RestartAnim(obj, 0x126, RandRange(0x80, 0xC0));
         }
         obj->rotY = atan2s(gPlayer->worldPos[0] - obj->worldPos[0],
@@ -191,9 +182,6 @@ s32 Satyr_Shoot(Object *obj) {
     }
     return next;
 }
-#else
-INCLUDE_ASM("src/game/actors/satyr", Satyr_Shoot);
-#endif
 
 /* State 5: runs away along the player's heading; on leaving its sector turns around and
  * shoots (state 10), or state 11 when still outside. */
@@ -223,8 +211,6 @@ s32 Satyr_BackOff(Object *obj) {
 }
 
 /* State 10: shoots at the player (as state 4) while too close (class 5). */
-#ifdef NON_MATCHING
-/* Register allocation: the class and the animation-done flag swap $s1/$s2. */
 s32 Satyr_ShootClose(Object *obj) {
     s32 next;
     s32 done;
@@ -248,7 +234,7 @@ s32 Satyr_ShootClose(Object *obj) {
                 Audio_PlaySfxAt(guRandom() % 2 + 0x28, 0, 5000.0f, obj->worldPos, 0);
                 Arrow_Create(obj, gPlayer);
             }
-        } else if (obj->anim == 0x127 && ModelActor_AnimOnce(obj) == 1) {
+        } else if (obj->anim == 0x127 && (done = ModelActor_AnimOnce(obj)) == 1) {
             ModelActor_RestartAnim(obj, 0x126, RandRange(0x80, 0xC0));
         }
         obj->rotY = atan2s(gPlayer->worldPos[0] - obj->worldPos[0],
@@ -256,13 +242,8 @@ s32 Satyr_ShootClose(Object *obj) {
     }
     return next;
 }
-#else
-INCLUDE_ASM("src/game/actors/satyr", Satyr_ShootClose);
-#endif
 
 /* State 6: as state 3 with the standing animation. */
-#ifdef NON_MATCHING
-/* Register allocation: the class and the heading swap $s1/$s2. */
 s32 Satyr_ChargeBlocked(Object *obj) {
     s32 next;
     s32 angle;
@@ -271,9 +252,8 @@ s32 Satyr_ChargeBlocked(Object *obj) {
     ModelActor_AnimLoop(obj);
     next = Satyr_DistanceClass(Obj_Distance(obj, gPlayer, 1, 1));
     if (next == 3) {
-        angle = atan2s(gPlayer->worldPos[0] - obj->worldPos[0],
-                       gPlayer->worldPos[2] - obj->worldPos[2]);
-        obj->rotY = angle;
+        obj->rotY = angle = atan2s(gPlayer->worldPos[0] - obj->worldPos[0],
+                                   gPlayer->worldPos[2] - obj->worldPos[2]);
         obj->vel[0] = MulSin(500, angle);
         obj->vel[2] = MulCos(500, obj->rotY);
         Obj_ApplyVelocity(obj);
@@ -289,9 +269,6 @@ s32 Satyr_ChargeBlocked(Object *obj) {
     }
     return next;
 }
-#else
-INCLUDE_ASM("src/game/actors/satyr", Satyr_ChargeBlocked);
-#endif
 
 /* State 11 (left its sector): shoots at the player (as state 4) while within D_80146588,
  * else stands; always faces the player and stays in state 11. */

@@ -449,27 +449,28 @@ s32 Pak_Scan(s32 init) {
 
 /* Converts an ASCII name to Controller Pak characters in sPakNameBuf (lower case as upper
  * case, unknown characters as code 0x30). */
-#ifdef NON_MATCHING
-/* Loop layout and the destination pointer copy differ. */
 char *Pak_EncodeName(char *src) {
     char *dst = sPakNameBuf;
     char *p;
     u8 c;
     u8 upper;
 
-    while ((c = *src++) != 0) {
+    do {
+        c = *src++;
+        if (c == 0) {
+            break;
+        }
         upper = c;
         if (c >= 'a' && c <= 'z') {
             upper = c - 0x20;
         }
         p = (upper != 0) ? strchr(gPakCharTable, upper) : NULL;
-        *dst++ = (p != NULL) ? p - gPakCharTable + 15 : 0x30;
-    }
+        /* p now holds the output code */
+        p = (p != NULL) ? (char *)(p - gPakCharTable + 15) : (char *)0x30;
+        *dst++ = (s32)p;
+    } while (c != 0);
     return sPakNameBuf;
 }
-#else
-INCLUDE_ASM("src/game/core/cont", Pak_EncodeName);
-#endif
 
 /* Converts up to `len` Controller Pak characters to ASCII in sPakNameBuf. */
 #ifdef NON_MATCHING

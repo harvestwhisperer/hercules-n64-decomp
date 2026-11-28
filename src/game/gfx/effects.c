@@ -1762,8 +1762,6 @@ void Splash_Update(Object *obj) {
 
 /* Creates a water splash behind obj (frames 0x7CC..0x7CF in gIconTable[0x10E..0x111]), coloured
  * by color, 50 higher when high is set. */
-#ifdef NON_MATCHING
-/* Register allocation of the constant 1 in the final stores differs. */
 void Splash_Create(Object *obj, u8 *color, s32 high) {
     Object *splash;
 
@@ -1796,19 +1794,16 @@ void Splash_Create(Object *obj, u8 *color, s32 high) {
     splash->vars.sprite.r = color[0];
     splash->vars.sprite.g = color[1];
     splash->vars.sprite.b = color[2];
+    splash->vars.sprite.bottomOrigin = 1;
     splash->vars.sprite.a = 0xFF;
     splash->vars.sprite.cullRange = 12000;
     splash->vars.sprite.frame = ICON(0x10E);
     splash->vars.sprite.firstFrame = ICON(0x10E);
     splash->vars.sprite.lastFrame = ICON(0x111);
-    splash->vars.sprite.bottomOrigin = 1;
     splash->vars.sprite.worldAligned = 0;
     splash->vars.sprite.oneShot = 1;
     splash->vars.sprite.frameTicks = 13;
 }
-#else
-INCLUDE_ASM("src/game/gfx/effects", Splash_Create);
-#endif
 
 /* Ripple ring: drifts, fades by 8 a frame and grows; destroyed when transparent. */
 void Ripple_Update(Object *obj) {

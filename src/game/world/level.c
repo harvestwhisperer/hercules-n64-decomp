@@ -3233,13 +3233,13 @@ void StoryPicture_Draw(Object *obj) {
 
 /* Draws the `count` credits lines of gCreditsLines centered, 10 pixels apart around y = 168, first
  * as a dark shadow one pixel down-right, then in white; alpha from color[3]. */
-/* NON_MATCHING: the ROM keeps 168 in the register later used for the line counter. */
-#ifdef NON_MATCHING
 void Credits_Draw(s32 count, u8 *color) {
-    s32 y = 168 - count * 5;
+    s32 y;
     s32 i;
     s32 x;
 
+    i = 168;
+    y = i - count * 5;
     SetPrimColor(74, 35, 15, color[3]);
     for (i = 0; i < count; i++) {
         x = 160 - (Text_GetWidth(gCreditsLines[i]) >> 1);
@@ -3252,9 +3252,6 @@ void Credits_Draw(s32 count, u8 *color) {
         Text_Puts(gCreditsLines[i]);
     }
 }
-#else
-INCLUDE_ASM("src/game/world/level", Credits_Draw);
-#endif
 
 /* Runs story command `cmd` (from dialog variable 0x2D, which it clears): 1 fades out; 2 starts
  * story sequence dialog variable 0x2B once black; 3 ends the story pictures; 4 changes to the

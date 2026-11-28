@@ -118,7 +118,7 @@ SIZE_ASSERT(SurfaceVars, 0x74);
  * (D_801460CC; Hercules, Iolaus and Serena interaction scans). */
 typedef struct ReadableVars {
     /* 0x02C */ u8 pad_2C[0x14];
-    /* 0x040 */ u32 dialog; /* MOJO p5: dialog number; 0 = not readable (u32: the scans test it unsigned) */
+    /* 0x040 */ s32 dialog; /* MOJO p5: dialog number; 0 = not readable */
     /* 0x044 */ u8 pad_44[0x8];
     /* 0x04C */ s32 anyAngle; /* MOJO p8: readable without facing it */
     /* 0x050 */ s32 range; /* MOJO p9: read range; 0 = not readable */

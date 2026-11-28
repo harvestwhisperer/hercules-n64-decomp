@@ -1797,7 +1797,7 @@ s32 Iolaus_ScanContacts(Object *obj) {
                     }
                 }
             }
-        } else if ((o->type == 0x48 || o->type == 3) && (s32)o->vars.readable.dialog > 0 && o->vars.readable.range > 0) {
+        } else if ((o->type == 0x48 || o->type == 3) && o->vars.readable.dialog > 0 && o->vars.readable.range > 0) {
             dist = Vec3_Distance(obj->worldPos, o->worldPos);
             if ((dist <= o->vars.readable.range) & (dist <= best)) {
                 if (o->vars.readable.anyAngle != 0 || Obj_InView(obj, o, 0x5000, 0)) {

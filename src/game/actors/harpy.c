@@ -263,8 +263,8 @@ void Harpy_Hurt(Object *obj) {
  * the harpy's attack (animation 0x25) hits with 26, the limits are 100, and the harpy can
  * be hit at any time. */
 #ifdef NON_MATCHING
-/* Register allocation differs: the ROM keeps the four range limits in separate saved
- * registers and spills arguments instead. */
+/* NON_MATCHING: the ROM branches where ours uses sltu/or for `damage == 0 || x > lim`,
+ * keeps the range limits in separate saved registers and spills arguments. */
 s32 Harpy_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damage, s32 arg5,
                   s32 push, s32 arg7) {
     s32 inRange = TRUE;
@@ -348,11 +348,10 @@ s32 Harpy_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
             inRange = FALSE;
         }
         if (inRange) {
-            /* Called with three arguments: $a3 is left as it is. */
             if (push) {
-                ((void (*)())Obj_PushOut)(obj, other, rangeDist);
+                Obj_PushOut(obj, other, rangeDist, dist);
             } else {
-                ((void (*)())Obj_PushOut)(other, obj, rangeDist);
+                Obj_PushOut(other, obj, rangeDist, dist);
             }
         }
     }

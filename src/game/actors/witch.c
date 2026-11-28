@@ -310,8 +310,8 @@ void Witch_Defeated(Object *obj) {
  * not retreating the witch then takes `damage` from `other`: defeated, or hurt.
  * Returns bit 0 when the witch was hit, bit 1 when its attack hit `other`. */
 #ifdef NON_MATCHING
-/* Register allocation differs: the ROM keeps the four range limits in separate saved
- * registers and spills arguments instead. */
+/* NON_MATCHING: the ROM branches where ours uses sltu/or for `damage == 0 || x > lim`,
+ * keeps the range limits in separate saved registers and spills arguments. */
 s32 Witch_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damage, s32 arg5,
                   s32 push, s32 arg7) {
     s32 canHit = TRUE;
@@ -409,11 +409,10 @@ s32 Witch_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
             inRange = FALSE;
         }
         if (inRange) {
-            /* Called with three arguments: $a3 is left as it is. */
             if (push) {
-                ((void (*)())Obj_PushOut)(obj, other, rangeDist);
+                Obj_PushOut(obj, other, rangeDist, dist);
             } else {
-                ((void (*)())Obj_PushOut)(other, obj, rangeDist);
+                Obj_PushOut(other, obj, rangeDist, dist);
             }
         }
     }

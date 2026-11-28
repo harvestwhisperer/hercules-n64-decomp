@@ -518,28 +518,17 @@ void Hud_DrawLiftGauge(s32 x, s32 y, f32 fraction) {
     DrawImagePlain(rsc_get_data(gIconTable[2]), x, y, 1, 0, 0, 0);
 }
 
-INCLUDE_RODATA("src/game/world/game", D_800005D4);
-
-INCLUDE_RODATA("src/game/world/game", D_800005D8);
-
 /* Draws two vertical bars in the frame gIconTable[2]: `back` in red behind `front` in green. */
-/* NON_MATCHING: $s4/$s5 swapped */
-#ifdef NON_MATCHING
 void Hud_DrawAimGauge(s32 x, s32 y, f32 front, f32 back) {
     u8 red[4] = { 0xA1, 0x0F, 0x00, 0xFF };
     u8 green[4] = { 0x00, 0xBF, 0x0F, 0xC0 };
     s32 base = y + 77;
     s32 bottom = y + 75;
-    s32 right = x + 9;
-    s32 left = x + 2;
 
-    DrawScreenRect(left, base - (s32)(back * 77.0f) + 2, right, bottom, 4, red);
-    DrawScreenRect(left, base - (s32)(front * 77.0f) + 2, right, bottom, 3, green);
+    DrawScreenRect(x + 2, base - (s32)(back * 77.0f) + 2, x + 9, bottom, 4, red);
+    DrawScreenRect(x + 2, base - (s32)(front * 77.0f) + 2, x + 9, bottom, 3, green);
     DrawImagePlain(rsc_get_data(gIconTable[2]), x, y, 1, 0, 0, 0);
 }
-#else
-INCLUDE_ASM("src/game/world/game", Hud_DrawAimGauge);
-#endif
 
 /* Draws the count of an elemental item (gItems row) over its icon, with a black shadow. */
 #define DRAW_ELEMENT(row, slot, x, y)                                                                     \
@@ -2863,8 +2852,6 @@ void Obj_SubtractHealth(Object *obj, s32 damage) {
  * normal); then it plays its walk or run animation by stick strength until the stick leaves
  * the quadrant it held when the slide started (sSlideStickQuadrant) or is released, and gets its
  * normal per-frame function back. */
-/* NON_MATCHING: velocity and position loads and stores are scheduled differently */
-#ifdef NON_MATCHING
 void Player_Slide(Object *obj) {
     s32 cancel = FALSE;
     s32 quadrant;
@@ -3022,8 +3009,8 @@ void Player_Slide(Object *obj) {
         obj->vel[0] = gDeltaTime * obj->vel[0];
         obj->vel[1] = gDeltaTime * obj->vel[1];
         obj->vel[2] = gDeltaTime * obj->vel[2];
-        obj->worldPos[1] += obj->vel[1];
         obj->worldPos[0] += obj->vel[0];
+        obj->worldPos[1] += obj->vel[1];
         obj->worldPos[2] += obj->vel[2];
         Obj_ApplyVelocityDt(obj);
         gFloorY = obj->floorY;
@@ -3035,21 +3022,18 @@ void Player_Slide(Object *obj) {
         obj->floorNormal[0] = gFloorNormal[0];
         obj->floorNormal[1] = gFloorNormal[1];
         obj->floorNormal[2] = gFloorNormal[2];
-        if (!landed && gFloorObject == NULL) {
-            obj->floorNormal[0] = 0.0f;
-            obj->floorNormal[1] = 0.0f;
-            obj->floorNormal[2] = 0.0f;
-        } else {
+        if (landed || gFloorObject != NULL) {
             obj->worldPos[1] = gFloorY;
             if (gFloorObject == NULL || obj->floorNormal[1] >= 0.8) {
                 sSlideOnFlat = 1;
             }
+        } else {
+            obj->floorNormal[0] = 0.0f;
+            obj->floorNormal[1] = 0.0f;
+            obj->floorNormal[2] = 0.0f;
         }
     }
 }
-#else
-INCLUDE_ASM("src/game/world/game", Player_Slide);
-#endif
 
 /* Hits `target` (a player) from `obj` when it is alive and within 450: 360 damage through
  * Obj_TakeDamage, else the hit reaction of its player type; plays sound 0x1A on a hit at most

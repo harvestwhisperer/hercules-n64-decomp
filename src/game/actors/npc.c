@@ -23,10 +23,10 @@
  * range. */
 
 extern char *gChironDialogs[64];  /* Chiron's trigger dialog, by area */
-extern f32 gCatTarget[3];     /* where the cat runs to (x, y, z) */
+extern s32 gCatTarget[3];     /* where the cat runs to (x, y, z) */
 extern s32 gNpcStepAPlayed;        /* first footstep of the cycle played */
 extern s32 gNpcStepBPlayed;        /* second footstep of the cycle played */
-extern f32 gCatHome[3];     /* cat home position (x, y, z) */
+extern s32 gCatHome[3];     /* cat home position (x, y, z) */
 extern s32 gCatHomeToTarget[3];     /* cat home to target (x, y unused, z) */
 extern WalkPath gChironPaths[2];
 extern s32 gCatHomeHeading;        /* cat home heading */
@@ -36,15 +36,12 @@ INCLUDE_RODATA("src/game/actors/npc", D_80003EF0);
 INCLUDE_RODATA("src/game/actors/npc", D_80003F00);
 
 /* Keeps `other` out of `npc`: when within the NPC's box (x, z, then y) and radius, pushes it
- * out to the radius.
- * NON_MATCHING: abs temporaries get $v1 instead of $v0. */
-#ifdef NON_MATCHING
+ * out to the radius. */
 void Npc_PushOut(Object *npc, Object *other) {
     s32 rangeX;
     s32 rangeY;
     s32 rangeZ;
     s32 radius;
-    s32 d;
     s32 dist;
 
     switch (npc->type) {
@@ -100,25 +97,13 @@ void Npc_PushOut(Object *npc, Object *other) {
             radius = 200;
             break;
     }
-    d = other->worldPos[0] - npc->worldPos[0];
-    if (d < 0) {
-        d = -d;
-    }
-    if (d > rangeX) {
+    if (ABS((s32)(other->worldPos[0] - npc->worldPos[0])) > rangeX) {
         return;
     }
-    d = other->worldPos[2] - npc->worldPos[2];
-    if (d < 0) {
-        d = -d;
-    }
-    if (d > rangeZ) {
+    if (ABS((s32)(other->worldPos[2] - npc->worldPos[2])) > rangeZ) {
         return;
     }
-    d = other->worldPos[1] - npc->worldPos[1];
-    if (d < 0) {
-        d = -d;
-    }
-    if (d > rangeY) {
+    if (ABS((s32)(other->worldPos[1] - npc->worldPos[1])) > rangeY) {
         return;
     }
     dist = Obj_Distance(other, npc, 0, 0);
@@ -126,25 +111,20 @@ void Npc_PushOut(Object *npc, Object *other) {
         Obj_PushOut(other, npc, radius, dist);
     }
 }
-#else
-INCLUDE_ASM("src/game/actors/npc", Npc_PushOut);
-#endif
 
-/* Creates Salmoneus (model 0x28, type 0x29) at (x, y, z); trigger "DLSALMO_SHOPPING".
- * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
-#ifdef NON_MATCHING
+/* Creates Salmoneus (model 0x28, type 0x29) at (x, y, z); trigger "DLSALMO_SHOPPING". */
 Object *Salmoneus_Create(s32 x, s32 y, s32 z) {
     Object *obj = ModelActor_Create(0x28, x, y, z);
 
     D_800BCA38[0x28] = obj;
     gDialogCamTargets[3] = obj;
     obj->priority = 2;
-    obj->worldPos[0] = x;
     obj->alpha = 0xFF;
-    obj->vars.npc.weight = 200;
+    obj->worldPos[0] = x;
     obj->worldPos[1] = y;
     obj->worldPos[2] = z;
     obj->floorY = y;
+    obj->vars.npc.weight = 200;
     obj->unk_28 = 0;
     obj->update = Salmoneus_Update;
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
@@ -158,9 +138,6 @@ Object *Salmoneus_Create(s32 x, s32 y, s32 z) {
     obj->vars.npc.triggerIndex = Trigger_Add(obj, 6, 1, 400, 1, "DLSALMO_SHOPPING", NULL);
     return obj;
 }
-#else
-INCLUDE_ASM("src/game/actors/npc", Salmoneus_Create);
-#endif
 
 /* Salmoneus: idle animation, facing the player. */
 void Salmoneus_Update(Object *obj) {
@@ -177,7 +154,6 @@ void Salmoneus_Update(Object *obj) {
     }
 }
 
-#ifdef NON_MATCHING
 /* Chiron's two walking paths. */
 static const Vec3f sChironPath1[5] = {
     { -1633.0f, 0.0f, -995.0f },
@@ -192,37 +168,22 @@ static const Vec3f sChironPath2[4] = {
     { -2922.0f, 0.0f, 4071.0f },
     { -2826.0f, 0.0f, 3098.0f },
 };
-#else
-INCLUDE_RODATA("src/game/actors/npc", D_80003F84);
-INCLUDE_RODATA("src/game/actors/npc", D_80003F90);
-INCLUDE_RODATA("src/game/actors/npc", D_80003F9C);
-INCLUDE_RODATA("src/game/actors/npc", D_80003FA8);
-INCLUDE_RODATA("src/game/actors/npc", D_80003FB4);
-INCLUDE_RODATA("src/game/actors/npc", D_80003FC0);
-INCLUDE_RODATA("src/game/actors/npc", D_80003FCC);
-INCLUDE_RODATA("src/game/actors/npc", D_80003FD8);
-INCLUDE_RODATA("src/game/actors/npc", D_80003FE4);
-#endif
 
 /* Creates Chiron (model 0x27, type 0x28) at (x, y, z), home (homeX, homeZ); his trigger's
- * dialog depends on the area (gChironDialogs). Sets up his two paths (dialog variable 0).
- * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
-#ifdef NON_MATCHING
+ * dialog depends on the area (gChironDialogs). Sets up his two paths (dialog variable 0). */
 Object *Chiron_Create(s32 x, s32 y, s32 z) {
     Object *obj = ModelActor_Create(0x27, x, y, z);
 
     D_800BCA38[0x27] = obj;
     gDialogCamTargets[2] = obj;
     obj->priority = 2;
-    obj->worldPos[0] = x;
     obj->alpha = 0xFF;
+    obj->worldPos[0] = obj->vars.chiron.homeX = x;
+    obj->worldPos[1] = y;
+    obj->worldPos[2] = obj->vars.chiron.homeZ = z;
+    obj->floorY = y;
     obj->vars.chiron.weight = 1000;
     obj->vars.chiron.sector = -1;
-    obj->vars.chiron.homeX = x;
-    obj->worldPos[1] = y;
-    obj->vars.chiron.homeZ = z;
-    obj->worldPos[2] = z;
-    obj->floorY = y;
     obj->vars.chiron.wanderHeading = 0;
     obj->vars.chiron.wanderTimers = 0;
     obj->vars.chiron.spawnGroup = 0;
@@ -263,9 +224,6 @@ Object *Chiron_Create(s32 x, s32 y, s32 z) {
     obj->shadowSize = 200.0f;
     return obj;
 }
-#else
-INCLUDE_ASM("src/game/actors/npc", Chiron_Create);
-#endif
 
 /* Chiron: walks the path selected by dialog variable 0 (> 0), wanders around home (< 0) or
  * stands facing the player (0); plays his steps for the ground below him. */
@@ -379,22 +337,20 @@ void Chiron_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
 INCLUDE_ASM("src/game/actors/npc", Chiron_Wander);
 #endif
 
-/* Creates Aphrodite (model 0x29, type 0x2B) at (x, y, z); trigger "DLAPHRO_FIRSTCONTACT".
- * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
-#ifdef NON_MATCHING
+/* Creates Aphrodite (model 0x29, type 0x2B) at (x, y, z); trigger "DLAPHRO_FIRSTCONTACT". */
 Object *Aphrodite_Create(s32 x, s32 y, s32 z) {
     Object *obj = ModelActor_Create(0x29, x, y, z);
 
     D_800BCA38[0x29] = obj;
     gDialogCamTargets[4] = obj;
     obj->priority = 2;
-    obj->worldPos[0] = x;
     obj->alpha = 0xFF;
-    obj->vars.npc.sector = -1;
-    obj->vars.npc.weight = 200;
+    obj->worldPos[0] = x;
     obj->worldPos[1] = y;
     obj->worldPos[2] = z;
     obj->floorY = y;
+    obj->vars.npc.sector = -1;
+    obj->vars.npc.weight = 200;
     obj->unk_28 = 0;
     obj->update = Npc_Update;
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
@@ -409,14 +365,9 @@ Object *Aphrodite_Create(s32 x, s32 y, s32 z) {
     obj->vars.npc.triggerIndex = Trigger_Add(obj, 6, 1, 400, 1, "DLAPHRO_FIRSTCONTACT", NULL);
     return obj;
 }
-#else
-INCLUDE_ASM("src/game/actors/npc", Aphrodite_Create);
-#endif
 
 /* Creates the scribe (model 0x2A, type 0x2C) at (x, y, z), hidden in area 0x31; trigger
- * "DLSCRIB_FIRST" in area 0x3B, else "DLSCRIB_SAVE".
- * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
-#ifdef NON_MATCHING
+ * "DLSCRIB_FIRST" in area 0x3B, else "DLSCRIB_SAVE". */
 Object *Scribe_Create(s32 x, s32 y, s32 z) {
     Object *obj = ModelActor_Create(0x2A, x, y, z);
 
@@ -432,11 +383,11 @@ Object *Scribe_Create(s32 x, s32 y, s32 z) {
         obj->priority = 2;
     }
     obj->worldPos[0] = x;
-    obj->vars.npc.sector = -1;
-    obj->vars.npc.weight = 200;
     obj->worldPos[1] = y;
     obj->worldPos[2] = z;
     obj->floorY = y;
+    obj->vars.npc.sector = -1;
+    obj->vars.npc.weight = 200;
     obj->unk_28 = 0;
     obj->update = Npc_Update;
     obj->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
@@ -455,26 +406,21 @@ Object *Scribe_Create(s32 x, s32 y, s32 z) {
     }
     return obj;
 }
-#else
-INCLUDE_ASM("src/game/actors/npc", Scribe_Create);
-#endif
 
-/* Creates an NPC (model 0x2B, type 0x2D) at (x, y, z), without a trigger.
- * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
-#ifdef NON_MATCHING
+/* Creates an NPC (model 0x2B, type 0x2D) at (x, y, z), without a trigger. */
 Object *func_800597B4(s32 x, s32 y, s32 z) {
     Object *obj = ModelActor_Create(0x2B, x, y, z);
 
     D_800BCA38[0x2B] = obj;
     gDialogCamTargets[6] = obj;
     obj->priority = 2;
-    obj->worldPos[0] = x;
     obj->alpha = 0xFF;
-    obj->vars.npc.sector = -1;
-    obj->vars.npc.weight = 200;
+    obj->worldPos[0] = x;
     obj->worldPos[1] = y;
     obj->worldPos[2] = z;
     obj->floorY = y;
+    obj->vars.npc.sector = -1;
+    obj->vars.npc.weight = 200;
     obj->unk_28 = 0;
     obj->update = Npc_Update;
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
@@ -488,25 +434,20 @@ Object *func_800597B4(s32 x, s32 y, s32 z) {
     ModelActor_SetAnim(obj, 0x55, 0x100);
     return obj;
 }
-#else
-INCLUDE_ASM("src/game/actors/npc", func_800597B4);
-#endif
 
-/* Creates the cat (model 0x2C, type 0x2E) at (x, y, z); trigger kind 3 "DLCAT_START".
- * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
-#ifdef NON_MATCHING
+/* Creates the cat (model 0x2C, type 0x2E) at (x, y, z); trigger kind 3 "DLCAT_START". */
 Object *Cat_Create(s32 x, s32 y, s32 z) {
     Object *obj = ModelActor_Create(0x2C, x, y, z);
 
     D_800BCA38[0x2C] = obj;
     gDialogCamTargets[7] = obj;
     obj->priority = 2;
-    obj->worldPos[0] = x;
     obj->alpha = 0xFF;
-    obj->vars.cat.sector = -1;
+    obj->worldPos[0] = x;
     obj->worldPos[1] = y;
     obj->worldPos[2] = z;
     obj->floorY = y;
+    obj->vars.cat.sector = -1;
     obj->unk_28 = 0;
     obj->update = Cat_Update;
     obj->vars.cat.state = 0;
@@ -522,18 +463,17 @@ Object *Cat_Create(s32 x, s32 y, s32 z) {
     ModelActor_SetAnim(obj, 0x53, 0x100);
     return obj;
 }
-#else
-INCLUDE_ASM("src/game/actors/npc", Cat_Create);
-#endif
 
 /* The cat (state): 0 sits at home; when the player comes near it runs to gCatTarget
  * (1), waits there until the player is far (2), runs home (3; back to 1 if the player comes
  * near). With dialog variable 0x17 set it stays (5) until the player comes near, then clears
  * variable 0x18 (6). Once item 4 is owned it is parked out of the way.
- * NON_MATCHING: stack frame 0x10 smaller, register allocation. */
+ * NON_MATCHING: cross-jumping differs: ours merges the atan2s/SetAnim tails of cases 0 and 2,
+ * the ROM merges the SetAnim tail with case 3's return home; delay slots, registers. */
 #ifdef NON_MATCHING
 void Cat_Update(Object *obj) {
     u32 state = obj->vars.cat.state;
+    s32 unused[4];
 
     ModelActor_AnimLoop(obj);
     if (gItems[4].count != 0) {
@@ -846,21 +786,19 @@ void Obj_FadeOut(Object *obj) {
     }
 }
 
-/* Creates an NPC (model 0x2D, type 0x2F) at (x, y, z), without behaviour or trigger.
- * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
-#ifdef NON_MATCHING
+/* Creates an NPC (model 0x2D, type 0x2F) at (x, y, z), without behaviour or trigger. */
 Object *func_8005A608(s32 x, s32 y, s32 z) {
     Object *obj = ModelActor_Create(0x2D, x, y, z);
 
     D_800BCA38[0x2D] = obj;
     obj->priority = 2;
-    obj->worldPos[0] = x;
     obj->alpha = 0xFF;
-    obj->vars.npc.sector = -1;
-    obj->vars.npc.weight = 200;
+    obj->worldPos[0] = x;
     obj->worldPos[1] = y;
     obj->worldPos[2] = z;
     obj->floorY = y;
+    obj->vars.npc.sector = -1;
+    obj->vars.npc.weight = 200;
     obj->unk_28 = 0;
     obj->update = Obj_NoOp;
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
@@ -872,26 +810,21 @@ Object *func_8005A608(s32 x, s32 y, s32 z) {
     obj->shadowSize = 125.0f;
     return obj;
 }
-#else
-INCLUDE_ASM("src/game/actors/npc", func_8005A608);
-#endif
 
-/* Creates an NPC (model 0x2E, type 0x30) at (x, y, z); trigger "DLLG_START".
- * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
-#ifdef NON_MATCHING
+/* Creates an NPC (model 0x2E, type 0x30) at (x, y, z); trigger "DLLG_START". */
 Object *LittleGirl_Create(s32 x, s32 y, s32 z) {
     Object *obj = ModelActor_Create(0x2E, x, y, z);
 
     D_800BCA38[0x2E] = obj;
     gDialogCamTargets[9] = obj;
     obj->priority = 2;
-    obj->worldPos[0] = x;
     obj->alpha = 0xFF;
-    obj->vars.npc.sector = -1;
-    obj->vars.npc.weight = 200;
+    obj->worldPos[0] = x;
     obj->worldPos[1] = y;
     obj->worldPos[2] = z;
     obj->floorY = y;
+    obj->vars.npc.sector = -1;
+    obj->vars.npc.weight = 200;
     obj->unk_28 = 0;
     obj->update = LittleGirl_Update;
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
@@ -905,9 +838,6 @@ Object *LittleGirl_Create(s32 x, s32 y, s32 z) {
     obj->vars.npc.triggerIndex = Trigger_Add(obj, 6, 1, 400, 1, "DLLG_START", NULL);
     return obj;
 }
-#else
-INCLUDE_ASM("src/game/actors/npc", LittleGirl_Create);
-#endif
 
 /* The "DLLG" NPC: animation 0x52 with an occasional sound 0x1D while dialog variable 0x18 is
  * 0, else animation 0x4F. */
@@ -934,9 +864,7 @@ void LittleGirl_Update(Object *obj) {
 }
 
 /* Creates the mayor (model 0x2F, type 0x32) at (x, y, z); trigger "DLMAYOR_START". While
- * dialog variable 0x33 is 0 he has a glow (glow), a light (light) and a sound (sound).
- * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
-#ifdef NON_MATCHING
+ * dialog variable 0x33 is 0 he has a glow (glow), a light (light) and a sound (sound). */
 Object *Mayor_Create(s32 x, s32 y, s32 z) {
     Object *obj = ModelActor_Create(0x2F, x, y, z);
     f32 fx = x;
@@ -950,12 +878,12 @@ Object *Mayor_Create(s32 x, s32 y, s32 z) {
     gDialogCamTargets[0xD] = obj;
     obj->priority = 2;
     obj->alpha = 0xFF;
-    obj->vars.npc.sector = -1;
-    obj->vars.npc.weight = 200;
     obj->worldPos[0] = fx;
     obj->worldPos[1] = fy;
     obj->worldPos[2] = fz;
     obj->floorY = fy;
+    obj->vars.npc.sector = -1;
+    obj->vars.npc.weight = 200;
     obj->unk_28 = 0;
     obj->update = Npc_Update;
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
@@ -994,9 +922,6 @@ Object *Mayor_Create(s32 x, s32 y, s32 z) {
     }
     return obj;
 }
-#else
-INCLUDE_ASM("src/game/actors/npc", Mayor_Create);
-#endif
 
 /* Shared update of the talking NPCs: adds the trigger of dialog D_800C7FA8[dialogIndex] once
  * (lateTrigger = -1); the mayor's glow and light fade out once dialog variable 0x33 is 1; faces
@@ -1042,21 +967,19 @@ void Npc_Update(Object *obj) {
     }
 }
 
-/* Creates Hephaestus (model 0x30, type 0x33) at (x, y, z); his trigger calls Hephaestus_Talk.
- * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
-#ifdef NON_MATCHING
+/* Creates Hephaestus (model 0x30, type 0x33) at (x, y, z); his trigger calls Hephaestus_Talk. */
 Object *Hephaestus_Create(s32 x, s32 y, s32 z) {
     Object *obj = ModelActor_Create(0x30, x, y, z);
 
     D_800BCA38[0x30] = obj;
     gDialogCamTargets[0x12] = obj;
     obj->priority = 2;
+    obj->alpha = 0xFF;
     obj->worldPos[0] = x;
     obj->worldPos[1] = y;
-    obj->alpha = 0xFF;
+    obj->worldPos[2] = z;
     obj->vars.hephaestus.sector = -1;
     obj->vars.hephaestus.weight = 200;
-    obj->worldPos[2] = z;
     obj->vars.hephaestus.workHeading = -100000;
     obj->unk_28 = 0;
     obj->update = Hephaestus_Update;
@@ -1071,9 +994,6 @@ Object *Hephaestus_Create(s32 x, s32 y, s32 z) {
     obj->vars.hephaestus.triggerIndex = Trigger_Add(obj, 6, 1, 400, 0, NULL, Hephaestus_Talk);
     return obj;
 }
-#else
-INCLUDE_ASM("src/game/actors/npc", Hephaestus_Create);
-#endif
 
 /* Hephaestus at work: keeps his heading (workHeading, the first one), strikes (animation 0x44,
  * hammer sound in frames 14..17) or pauses (0x43, 0x45); idle (0x42) while a dialog runs. */
@@ -1207,22 +1127,20 @@ void Npc_Footsteps(Object *obj, s32 ground) {
     }
 }
 
-/* Creates the baker (model 0x31, type 0x34) at (x, y, z); trigger "DLBAKER_START".
- * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
-#ifdef NON_MATCHING
+/* Creates the baker (model 0x31, type 0x34) at (x, y, z); trigger "DLBAKER_START". */
 Object *Baker_Create(s32 x, s32 y, s32 z) {
     Object *obj = ModelActor_Create(0x31, x, y, z);
 
     D_800BCA38[0x31] = obj;
     gDialogCamTargets[0xE] = obj;
     obj->priority = 2;
-    obj->worldPos[0] = x;
     obj->alpha = 0xFF;
-    obj->vars.npc.sector = -1;
-    obj->vars.npc.weight = 200;
+    obj->worldPos[0] = x;
     obj->worldPos[1] = y;
     obj->worldPos[2] = z;
     obj->floorY = y;
+    obj->vars.npc.sector = -1;
+    obj->vars.npc.weight = 200;
     obj->unk_28 = 0;
     obj->update = Npc_Update;
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
@@ -1237,26 +1155,21 @@ Object *Baker_Create(s32 x, s32 y, s32 z) {
     obj->vars.npc.triggerIndex = Trigger_Add(obj, 6, 1, 400, 1, "DLBAKER_START", NULL);
     return obj;
 }
-#else
-INCLUDE_ASM("src/game/actors/npc", Baker_Create);
-#endif
 
-/* Creates Zeus (model 0x35, type 0x35) at (x, y, z); trigger "DLZEUS_START".
- * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
-#ifdef NON_MATCHING
+/* Creates Zeus (model 0x35, type 0x35) at (x, y, z); trigger "DLZEUS_START". */
 Object *Zeus_Create(s32 x, s32 y, s32 z) {
     Object *obj = ModelActor_Create(0x35, x, y, z);
 
     D_800BCA38[0x35] = obj;
     gDialogCamTargets[0xF] = obj;
     obj->priority = 2;
-    obj->worldPos[0] = x;
     obj->alpha = 0xFF;
-    obj->vars.npc.sector = -1;
-    obj->vars.npc.weight = 200;
+    obj->worldPos[0] = x;
     obj->worldPos[1] = y;
     obj->worldPos[2] = z;
     obj->floorY = y;
+    obj->vars.npc.sector = -1;
+    obj->vars.npc.weight = 200;
     obj->unk_28 = 0;
     obj->update = Npc_Update;
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
@@ -1271,26 +1184,21 @@ Object *Zeus_Create(s32 x, s32 y, s32 z) {
     obj->vars.npc.triggerIndex = Trigger_Add(obj, 6, 1, 400, 1, "DLZEUS_START", NULL);
     return obj;
 }
-#else
-INCLUDE_ASM("src/game/actors/npc", Zeus_Create);
-#endif
 
-/* Creates the farmer (model 0x36, type 0x36) at (x, y, z); trigger "DLFARMR_START".
- * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
-#ifdef NON_MATCHING
+/* Creates the farmer (model 0x36, type 0x36) at (x, y, z); trigger "DLFARMR_START". */
 Object *Farmer_Create(s32 x, s32 y, s32 z) {
     Object *obj = ModelActor_Create(0x36, x, y, z);
 
     D_800BCA38[0x36] = obj;
     gDialogCamTargets[0x10] = obj;
     obj->priority = 2;
-    obj->worldPos[0] = x;
     obj->alpha = 0xFF;
-    obj->vars.npc.sector = -1;
-    obj->vars.npc.weight = 200;
+    obj->worldPos[0] = x;
     obj->worldPos[1] = y;
     obj->worldPos[2] = z;
     obj->floorY = y;
+    obj->vars.npc.sector = -1;
+    obj->vars.npc.weight = 200;
     obj->unk_28 = 0;
     obj->update = Npc_Update;
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
@@ -1305,28 +1213,23 @@ Object *Farmer_Create(s32 x, s32 y, s32 z) {
     obj->vars.npc.triggerIndex = Trigger_Add(obj, 6, 1, 400, 1, "DLFARMR_START", NULL);
     return obj;
 }
-#else
-INCLUDE_ASM("src/game/actors/npc", Farmer_Create);
-#endif
 
 /* Creates an NPC (model 0x37, type 0x37) at (x, y, z); its trigger is added on its first
- * update (lateTrigger = -1, dialog D_800C7FA8[dialogIndex]).
- * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
-#ifdef NON_MATCHING
+ * update (lateTrigger = -1, dialog D_800C7FA8[dialogIndex]). */
 Object *Tailor_Create(s32 x, s32 y, s32 z) {
     Object *obj = ModelActor_Create(0x37, x, y, z);
 
     D_800BCA38[0x37] = obj;
     gDialogCamTargets[0x11] = obj;
     obj->priority = 2;
-    obj->worldPos[0] = x;
     obj->alpha = 0xFF;
-    obj->vars.npc.sector = -1;
-    obj->vars.npc.lateTrigger = -1;
-    obj->vars.npc.weight = 200;
+    obj->worldPos[0] = x;
     obj->worldPos[1] = y;
     obj->worldPos[2] = z;
     obj->floorY = y;
+    obj->vars.npc.sector = -1;
+    obj->vars.npc.lateTrigger = -1;
+    obj->vars.npc.weight = 200;
     obj->unk_28 = 0;
     obj->update = Npc_Update;
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
@@ -1340,29 +1243,21 @@ Object *Tailor_Create(s32 x, s32 y, s32 z) {
     ModelActor_SetAnim(obj, 0x14, 0x100);
     return obj;
 }
-#else
-INCLUDE_ASM("src/game/actors/npc", Tailor_Create);
-#endif
 
 /* Creates a roaming animal (model 0x33, type 0x3D) at (x, y, z); it walks between its start
- * (startX, startY, startZ) and three points set by its spawner (point).
- * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
-#ifdef NON_MATCHING
+ * (startX, startY, startZ) and three points set by its spawner (point). */
 Object *Bird_Create(s32 x, s32 y, s32 z) {
     Object *obj = ModelActor_Create(0x33, x, y, z);
 
     D_800BCA38[0x33] = obj;
     obj->priority = 2;
-    obj->worldPos[0] = x;
     obj->alpha = 0xFF;
-    obj->vars.roamer.sector = -1;
-    obj->vars.roamer.startX = x;
-    obj->vars.roamer.point[0][0] = 200;
-    obj->vars.roamer.startY = y;
-    obj->worldPos[1] = y;
-    obj->vars.roamer.startZ = z;
-    obj->worldPos[2] = z;
+    obj->worldPos[0] = obj->vars.roamer.startX = x;
+    obj->worldPos[1] = obj->vars.roamer.startY = y;
+    obj->worldPos[2] = obj->vars.roamer.startZ = z;
     obj->floorY = y;
+    obj->vars.roamer.sector = -1;
+    obj->vars.roamer.point[0][0] = 200;
     obj->unk_28 = 0;
     obj->vars.roamer.arrived = 1;
     obj->vars.roamer.pointIndex = 0;
@@ -1377,9 +1272,6 @@ Object *Bird_Create(s32 x, s32 y, s32 z) {
     ModelActor_SetAnim(obj, 0x1F, 0x100);
     return obj;
 }
-#else
-INCLUDE_ASM("src/game/actors/npc", Bird_Create);
-#endif
 
 /* Roaming animal: on arrival (arrived) picks one of the other three points (pointIndex),
  * copies it to target and walks there (Obj_MoveTowards).
@@ -1434,24 +1326,19 @@ void Bird_Update(Object *obj) {
 INCLUDE_ASM("src/game/actors/npc", Bird_Update);
 #endif
 
-/* Creates a hopping animal (model 0x32, type 0x3B) at (x, y, z), home (home).
- * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
-#ifdef NON_MATCHING
+/* Creates a hopping animal (model 0x32, type 0x3B) at (x, y, z), home (home). */
 Object *Frog_Create(s32 x, s32 y, s32 z) {
     Object *obj = ModelActor_Create(0x32, x, y, z);
 
     D_800BCA38[0x32] = obj;
     obj->priority = 2;
-    obj->worldPos[0] = x;
     obj->alpha = 0xFF;
+    obj->worldPos[0] = obj->vars.hopper.home[0] = x;
+    obj->worldPos[1] = obj->vars.hopper.home[1] = y;
+    obj->worldPos[2] = obj->vars.hopper.home[2] = z;
+    obj->floorY = y;
     obj->vars.hopper.sector = -1;
     obj->vars.hopper.weight = 200;
-    obj->vars.hopper.home[0] = x;
-    obj->vars.hopper.home[1] = y;
-    obj->worldPos[1] = y;
-    obj->vars.hopper.home[2] = z;
-    obj->worldPos[2] = z;
-    obj->floorY = y;
     obj->vars.hopper.hopDone = 0;
     obj->unk_28 = 0;
     obj->update = Frog_Update;
@@ -1467,9 +1354,6 @@ Object *Frog_Create(s32 x, s32 y, s32 z) {
     ModelActor_SetAnim(obj, 0x1E, 0x100);
     return obj;
 }
-#else
-INCLUDE_ASM("src/game/actors/npc", Frog_Create);
-#endif
 
 /* Hopping animal: moves while a hop runs; after a hop, hops again sometimes (1 in 60) or
  * always with the player within 300: away from the player when near, back home when farther
@@ -1510,22 +1394,17 @@ void Frog_Update(Object *obj) {
 }
 
 /* Creates a small animal in model slot 0x34 (type 0x3C) at (x, y, z), home
- * (home).
- * NON_MATCHING: the x/y/z conversions are scheduled after other field stores. */
-#ifdef NON_MATCHING
+ * (home). */
 Object *Critter_Create(s32 x, s32 y, s32 z) {
     Object *obj = Obj_CreateModel(0x34);
 
     obj->priority = 2;
-    obj->worldPos[0] = x;
     obj->alpha = 0xFF;
-    obj->vars.critter.weight = 200;
-    obj->vars.critter.home[0] = x;
-    obj->vars.critter.home[1] = y;
-    obj->worldPos[1] = y;
-    obj->vars.critter.home[2] = z;
-    obj->worldPos[2] = z;
+    obj->worldPos[0] = obj->vars.critter.home[0] = x;
+    obj->worldPos[1] = obj->vars.critter.home[1] = y;
+    obj->worldPos[2] = obj->vars.critter.home[2] = z;
     obj->floorY = y;
+    obj->vars.critter.weight = 200;
     obj->unk_28 = 0;
     obj->update = Critter_Update;
     obj->renderState = RenderState_Pack(1, 1, 2, 3, 0, 0, 1, 0);
@@ -1536,9 +1415,6 @@ Object *Critter_Create(s32 x, s32 y, s32 z) {
     obj->height = 50.0f;
     return obj;
 }
-#else
-INCLUDE_ASM("src/game/actors/npc", Critter_Create);
-#endif
 
 /* Small animal: runs home when farther than 600 from it, away from the player within 300,
  * else every 20..60 frames picks a random heading and walks (1 in 3) or stands. */

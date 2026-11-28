@@ -6,6 +6,7 @@
 #include "src/game/gfx/renderstate.h"
 #include "src/game/world/game.h"
 #include "src/game/math/mathutil.h"
+#include "src/game/math/vecmath.h"
 #include "src/game/world/motion.h"
 #include "src/game/world/actor.h"
 #include "src/game/gfx/model.h"
@@ -620,7 +621,9 @@ s32 Cyclops_TryBlock(Object *obj) {
  * (gDialogVars.cyclopsState 2) and when `other` hits it with `damage`, blocks (Cyclops_TryBlock, 0xB8), dies
  * (Cyclops_Defeated), is knocked back (Cyclops_KnockedDown, when its damageTaken reaches
  * knockdownDamage or with `knockDown`) or is hurt (Cyclops_Hurt). Returns bit 0 = took a hit,
- * bit 1 = hit `other`. Not matching: written after the ROM's logic, not its code layout. */
+ * bit 1 = hit `other`. NON_MATCHING: layout only; ours merges the five attack-hit tails into
+ * shared Obj_TakeDamage calls, the ROM sets each case's sizes after its hit block and repeats
+ * the TakeDamage/PlayHitSounds/Defeated sequence for each knockDown branch. */
 #ifdef NON_MATCHING
 s32 Cyclops_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damage, s32 arg5,
                   s32 pushOther, s32 knockDown, s32 arg8) {

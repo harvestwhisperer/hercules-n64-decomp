@@ -1238,25 +1238,24 @@ INCLUDE_ASM("src/game/player/serena", Serena_Actions);
  * townspeople (hit taken: hurt sound, Serena_TakeHit), then the nearest object to interact with
  * in front: townspeople (icon 0x10), 0x39 (0x12, with a larger range for every object after it)
  * or a readable object of type 3/0x48 (0x15, D_801460CC). Sets the icon in interactIcon. */
-#ifdef NON_MATCHING
-/* NON_MATCHING: register allocation. */
 s32 Serena_ScanContacts(Object *obj) {
+    Object *end;
     s32 best = 9999;
-    s32 bonus = 0;
+    s32 health;
+    Object *sel;
+    Object *first;
     s32 range[3];
     Object *o;
-    Object *end;
-    Object *sel;
     s32 reach;
     s32 damage;
     s32 arg5;
     s32 flag;
     s32 hit;
-    s32 health;
+    s32 bonus = 0;
     s32 dist;
 
     D_801460CC = NULL;
-    o = Obj_First(0);
+    first = Obj_First(0);
     end = Obj_End(0);
     flag = 0;
     damage = 0;
@@ -1265,10 +1264,10 @@ s32 Serena_ScanContacts(Object *obj) {
     range[2] = 0;
     arg5 = 0;
     reach = 50;
-    if (obj->anim >= 0x70 || obj->anim < 0x6C) {
+    if (!(obj->anim < 0x70 ? obj->anim >= 0x6C : FALSE)) {
         obj->scanReach = reach;
         sel = NULL;
-        for (; o <= end; o++) {
+        for (o = first; o <= end; o++) {
             hit = 0;
             health = obj->health;
             switch (o->type) {
@@ -1318,7 +1317,7 @@ s32 Serena_ScanContacts(Object *obj) {
                     hit = Solid_Contact(o, obj, range, reach, 0);
                     break;
                 default:
-                    if (o->type >= 0x26 && o->type < 0x3D) {
+                    if (IN_RANGE(o->type, 0x26, 0x3D)) {
                         Npc_PushOut(o, obj);
                     }
                     break;
@@ -1336,10 +1335,10 @@ s32 Serena_ScanContacts(Object *obj) {
             if (obj->vars.serena.busy != 0) {
                 continue;
             }
-            if (o->type >= 0x14 && o->type < 0x3A) {
+            if (IN_RANGE(o->type, 0x14, 0x3A)) {
                 if (o->type == 0x39) {
-                    dist = Obj_Distance(obj, o, 1, 0);
                     bonus = 100;
+                    dist = Obj_Distance(obj, o, 1, 0);
                     if ((dist < o->vars.actor.range + 100) & (dist < best)) {
                         if (Obj_FacingEachOther(obj, o, 0x5000)) {
                             best = dist;
@@ -1399,49 +1398,41 @@ s32 Serena_ScanContacts(Object *obj) {
     }
     return 0;
 }
-#else
-INCLUDE_ASM("src/game/player/serena", Serena_ScanContacts);
-#endif
 
 /* Hit taken from `attacker` (health before the hit `health`): stagger (animation 0x6B), adding
  * the damage to knockdownDamage; from 300 accumulated, knocked down (0x6C from the front, else 0x6D).
- * Returns 1 when knocked down or already down. */
-#ifdef NON_MATCHING
-/* NON_MATCHING: the return value is built in $v1 with a separate constant 1. */
+ * Returns 1 when knocked down or already down; with no health left it has no return value. */
 s32 Serena_TakeHit(Object *attacker, Object *obj, s32 health) {
     s32 ret;
 
     if (obj->health > 0) {
-        ret = 1;
-        if (obj->vars.serena.knockedDown == 0) {
-            if (obj->vars.serena.knockdownDamage >= 300) {
-                D_800BDA34 = 0.0f;
-                D_800C8170 = -0x2000;
-                if (Obj_SideOf(obj, attacker)) {
-                    ModelActor_SetAnim(obj, 0x6C, 0x100);
-                } else {
-                    ModelActor_SetAnim(obj, 0x6D, 0x100);
-                }
-                ret = 1;
-                gPlayerInvulnTimer = 60;
-                gPlayerInvulnBlink = 1;
-                obj->vars.serena.knockdownDamage = 0;
-                obj->vars.serena.knockedDown = 1;
-            } else {
-                D_800BDA34 = 0.0f;
-                D_800C8170 = -0x2000;
-                obj->vars.serena.knockdownDamage += health - obj->health;
-                ModelActor_SetAnim(obj, 0x6B, 0x100);
-                ret = 0;
-            }
-            obj->vars.serena.actionState = 7;
+        if (obj->vars.serena.knockedDown != 0) {
+            return 1;
         }
+        if (obj->vars.serena.knockdownDamage >= 300) {
+            D_800BDA34 = 0.0f;
+            D_800C8170 = -0x2000;
+            if (Obj_SideOf(obj, attacker)) {
+                ModelActor_SetAnim(obj, 0x6C, 0x100);
+            } else {
+                ModelActor_SetAnim(obj, 0x6D, 0x100);
+            }
+            gPlayerInvulnTimer = 60;
+            gPlayerInvulnBlink = 1;
+            obj->vars.serena.knockdownDamage = 0;
+            obj->vars.serena.knockedDown = 1;
+            ret = 1;
+        } else {
+            D_800BDA34 = 0.0f;
+            D_800C8170 = -0x2000;
+            obj->vars.serena.knockdownDamage += health - obj->health;
+            ModelActor_SetAnim(obj, 0x6B, 0x100);
+            ret = 0;
+        }
+        obj->vars.serena.actionState = 7;
+        return ret;
     }
-    return ret;
 }
-#else
-INCLUDE_ASM("src/game/player/serena", Serena_TakeHit);
-#endif
 
 /* Update while the controls are locked: plays animation 0x62 and stays on the floor. */
 void Serena_LockedUpdate(Object *obj) {

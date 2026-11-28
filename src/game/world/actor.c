@@ -38,9 +38,7 @@ extern f32 sThrowStrength;
 extern f32 sThrowSpeed;
 
 /* Distance between two objects' positions, horizontal only unless `with3d`; stored in both
- * objects' dist when `store`. NON_MATCHING: the ROM has a hazard nop after the first `mul.s`
- * of each branch. */
-#ifdef NON_MATCHING
+ * objects' dist when `store`. */
 s32 Obj_Distance(Object *a, Object *b, s32 with3d, s32 store) {
     f32 dx = a->worldPos[0] - b->worldPos[0];
     f32 dz = a->worldPos[2] - b->worldPos[2];
@@ -57,9 +55,6 @@ s32 Obj_Distance(Object *a, Object *b, s32 with3d, s32 store) {
     }
     return dist;
 }
-#else
-INCLUDE_ASM("src/game/world/actor", Obj_Distance);
-#endif
 
 /* Horizontal distance from the object to (x, z). */
 s32 Obj_DistanceXZ(Object *obj, f32 x, f32 z) {
@@ -931,8 +926,6 @@ s32 Obj_TakeDamage(Object *attacker, Object *target, s32 damage) {
     return FALSE;
 }
 
-/* The type == 0x1E test branches the other way. */
-#ifdef NON_MATCHING
 /* Spawns the spinning daze effect (slot 0x52, type 0x45) above `obj`; its height depends on
  * obj's type. */
 void DazeFx_Spawn(Object *obj) {
@@ -947,19 +940,19 @@ void DazeFx_Spawn(Object *obj) {
     fx->scale[1] += 128.0f;
     fx->scale[2] += 128.0f;
     fx->rotY = RandRange(0, 0xFFFF);
-    if (obj->type < 0x15) {
-        fx->vars.dazeFx.height = 330;
-    } else if (obj->type < 0x17) {
-        fx->vars.dazeFx.height = 450;
-    } else if (obj->type == 0x1E) {
-        fx->vars.dazeFx.height = 380;
-    } else {
-        fx->vars.dazeFx.height = 330;
+    switch (obj->type) {
+        case 0x15:
+        case 0x16:
+            fx->vars.dazeFx.height = 450;
+            break;
+        case 0x1E:
+            fx->vars.dazeFx.height = 380;
+            break;
+        default:
+            fx->vars.dazeFx.height = 330;
+            break;
     }
 }
-#else
-INCLUDE_ASM("src/game/world/actor", DazeFx_Spawn);
-#endif
 
 /* Daze effect update: spins above its owner and destroys itself once the owner is
  * dead, gone, locked on by the player, or no longer dazed. */

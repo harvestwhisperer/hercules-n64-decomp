@@ -103,6 +103,8 @@ SkaAnim *SkaAnim_Create(ModelHeader *model) {
  * translucent when fading or flashing (unk_28) when hit. The player (gPlayer) blinks while
  * gPlayerInvulnTimer counts down and is hidden in camera modes 3 and 4.
  */
+/* NON_MATCHING: the ROM has separate copies of blocks this C shares via goto (the player block in
+ * cases 3/4, case 21's body, the solid/shadow tails). */
 void ModelActor_Draw(Object *obj) {
     s32 rotA[3][3];
     s32 rotB[3][3];
@@ -415,12 +417,12 @@ draw:
     }
     Obj_SetDrawState(obj);
     if (alpha != -1) {
-        gDPSetRenderMode(gDisplayListHead++, G_RM_ZB_XLU_SURF, G_RM_ZB_XLU_SURF2);
+        gDPSetRenderMode(gDisplayListHead++, G_RM_ZB_CLD_SURF, G_RM_ZB_CLD_SURF2);
         SetPrimColor(0xFF, 0xFF, 0xFF, alpha);
         gDPSetCombineLERP(gDisplayListHead++, TEXEL0, 0, SHADE, 0, TEXEL0, 0, PRIMITIVE, 0, TEXEL0, 0, SHADE, 0,
                           TEXEL0, 0, PRIMITIVE, 0);
     } else if (obj->alpha < 0xFF) {
-        gDPSetRenderMode(gDisplayListHead++, G_RM_ZB_XLU_SURF, G_RM_ZB_XLU_SURF2);
+        gDPSetRenderMode(gDisplayListHead++, G_RM_ZB_CLD_SURF, G_RM_ZB_CLD_SURF2);
         SetPrimColor(0xFF, 0xFF, 0xFF, obj->alpha);
         gDPSetCombineLERP(gDisplayListHead++, TEXEL0, 0, SHADE, 0, TEXEL0, 0, PRIMITIVE, 0, TEXEL0, 0, SHADE, 0,
                           TEXEL0, 0, PRIMITIVE, 0);
