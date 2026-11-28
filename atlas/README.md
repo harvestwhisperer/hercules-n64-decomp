@@ -97,6 +97,12 @@ Columns: `tu,category,us,p1999,p2000,pal,status,notes`
   (`object`, `model`, `ska`, `gfx`, `math`, `geometry`, `camera`, `dialog`, `actor`, `effects`, `audio`,
   `save`, `pause`, `resource`, `rsc`, `sched`, `mojo`, `libmus`). A new type, named or `Unk_<vram>`,
   goes in the topic header of the subsystem that uses it; each header includes the ones it needs.
+- `include/types/vars_{actor,effect,player,enemy,world}.h` — the views of `Object`'s per-type words
+  0x2C..0x9F (`ObjectVars vars`, in `object.h`): one `<Type>Vars` struct per object layout, each
+  spanning the whole block with Object offsets in comments and pad names, plus shared views
+  (`mojo`, `actor`, `wander`, `prop`, `sprite`, `animTex`, `player`) for code that handles any
+  object. Access with the full path (`obj->vars.satyr.target`); `vars.raw` keeps the old
+  `unk_XX` names for a word nobody understands yet.
 - `<tu>.h` next to the TU's source (`src/game/gfx/camera.h`, `lib/libmus/src/player.h`) — the only
   prototypes of a TU's non-static functions, and its exported globals. Included by path from
   the repo root: `#include "src/game/gfx/camera.h"`, `#include "types/object.h"`.

@@ -269,11 +269,8 @@ from the `ultralib` submodule (headers only); a TU's exported prototypes and glo
     (two `ModelSlot_*` loaders now match); `gSceneLights`, `gMenuResIds`, `gShadowObjects`,
     `gLevelTable` and ~140 other duplicated local declarations removed
   - `Item_ShowPickup(item)`; `gItems` is `Item[91]`; icon scalars are `gIconTable[]` entries
-- [ ] open from the seventh pass: `Object` fields `unk_2C`..`unk_9C` (MOJO parameters, meaning by
-  object type; several hold `Object *` for some types) want per-type unions; two apparent game
-  bugs: the lightning spell writes 17 entries into the 15-entry `gSpellEffects`, and area 0x3D's
-  11-point `gSerenaPath` (`WalkPath`, 9 points) runs 0x18 bytes into pause's `gPauseSavedFov`; no
-  names for the type-0x18 enemy family or the `quadruped` species
+- [ ] open from the seventh pass: no names for the type-0x18 enemy family or the `quadruped`
+  species; probable game bugs are collected in `docs/game_bugs.md`
 - [x] source layout: headers beside their sources (`src/game/<group>/<tu>.h`), types in
   `include/types/`; game TUs grouped into `core`, `math`, `gfx`, `world`, `ui`, `player`, `actors`
   for navigation only (the three `__FILE__` strings are `D:/Dev/Hercules/<NAME>.c`: the original
@@ -299,6 +296,17 @@ from the `ultralib` submodule (headers only); a TU's exported prototypes and glo
   - kept as casts on purpose: the 3-argument `Obj_PushOut` calls (harpy, witch), the
     3-argument `Gfx_SetupView` call, three `s32` draw callbacks (35 others are `void`), and
     `ParticleGen_Create`'s per-type arguments: the original code calls them that way
+- [x] `Object` per-type words: `unk_2C`..`unk_9C` are the union `ObjectVars vars` with 98 views
+  (`include/types/vars_*.h`): shared ones for code that handles any object (`actor`, `mojo`,
+  `prop`, `sprite`, `animTex`, `player`, ...) and one per object layout, keyed by creator,
+  update or draw callback (the `type` value does not select a layout). Five research workers
+  mapped every word per type, five rewrote their TUs, one finished the cross-group rest: no
+  `vars.raw` access is left. cc1n64 output is byte-identical for every file in all versions,
+  with and without `NON_MATCHING`
+- [x] asset extraction for every resource family (`docs/assets.md`): models (glTF with textures,
+  node hierarchy and skin), SKA animations (JSON; glTF on their model for 358 of 389), MOJO
+  levels (JSON), dialog scripts and strings (text, the font's own glyph table), songs (MIDI and
+  a bank1 SoundFont)
 
 ## 6. Humanized C
 
