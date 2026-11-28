@@ -12,8 +12,8 @@ content, call graph and .data/.rodata evidence, not padding.
 - a busy delay on the first .bss word `spin_count`: `816C`
 - byte and block copy/fill between RAM and the dev-cart window `0xB1FE0000`/`0xB1FF0000`: `81B4`…`8650`
 - region transfer driven by the address-range table `host_mem_map` (the first .data label): `86C4`
-- stub init, which installs the exception vector via `host_iface_subinit`: `8874`
-- the debugger command loop, called from the asm exception handler `func_8000913C`. It owns the first .rodata label, `jtbl_80000440`: `88E0`
+- stub init, which installs the exception vector via `host_install_vectors`: `8874`
+- the debugger command loop, called from the asm exception handler `host_exc_handler`. It owns the first .rodata label, `jtbl_80000440`: `88E0`
 - host call (writes `0xB1FFFFE0..EC` and polls): `8B0C`
 - private strlen: `8BE0`
 - host file API with command codes 0x101…0x707: `8C00`…`8F60`

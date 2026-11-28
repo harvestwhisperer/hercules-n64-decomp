@@ -66,7 +66,7 @@ the pause-menu table `gPauseMenu` directly; retail does not.
 
 ## Not a code difference
 
-- `func_8000913C` (libsn, hand-written asm) embeds a jump table in `.text`; its absolute entries
+- `host_exc_handler` (libsn, hand-written asm) embeds a jump table in `.text`; its absolute entries
   differ only by the +0x10 layout shift.
 
 ## PAL (pal vs us)

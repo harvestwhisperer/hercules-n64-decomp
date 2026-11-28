@@ -132,7 +132,9 @@ tools/compare_func.py -t sn272 research/compiler/probe_nonleaf.c Game_Init Model
   put the stack restore in the slot.
 - **libsn**: `host_lock` (`x = getSR(); setSR(x & ~1); return x & 1;`, first function of
   `lib/libsn/src/host_io`) is SN host-I/O code. The whole object is libsn, and so is the hand-written run
-  after it, `lib/libsn/src/tu_09BD0.s`.
+  after it, `lib/libsn/src/tu_09BD0.s`. `host_io` is C compiled like the
+  game (all 25 functions match; `research/decomp/host_io.md`); `tu_09BD0.s` is the SN monitor's
+  exception layer (vector hooks, context save/restore, `break 1` service calls), commented in place.
 - `-G0`: only 3 `$gp`-relative accesses in all of game text.
 - Source paths in strings: `D:/Dev/Hercules/MEMORY.c`, `MATRIX.c`, `RESOURCE.c` (Windows-hosted build).
 
@@ -147,7 +149,11 @@ tools/compare_func.py -t sn272 research/compiler/probe_nonleaf.c Game_Init Model
   (`tools/ultralib.py check`). Only the commons need help: the SN linker placed each in the first
   object that declares it, but in its own order, at most 8-aligned and once overlapping
   (`__osProfileListEnd` inside `__osBaseTimer`), so the build defines them at their atlas addresses.
-- **libgcc** 64-bit division helpers at the end of `.text`.
+- **libgcc** 64-bit division at the end of `.text`: `__udivdi3`, `__udivmoddi4` and `__clz_tab`,
+  the `L_udivdi3` member of GCC 2.7.2's `libgcc2.c`. **Compiled from source like the game**
+  (`lib/gcc/src/libgcc.c`) with `-fno-inline`, which leaves the `static inline __udivmoddi4` as a
+  separate function after `__udivdi3`, and with the `umul_ppmm` whose asm string holds the
+  `mflo`/`mfhi` (the 2.7.2 `longlong.h` form with `=l`/`=h` outputs schedules them apart).
 - **zlib 1.0.8** inflate side (string `inflate 1.0.8 Copyright 1995-1998 Mark Adler`), linked after
   libmus: `uncompr`, `inflate`, `adler32`, `infblock`, `infcodes`, `inftrees`, `infutil`, `inffast`, `zutil`.
   **Compiled from source like the game**: zlib 1.0.8 plus ten calls to the game's

@@ -405,7 +405,7 @@ segments:
       # libgcc (64-bit division helpers)
       - [0xA91F0, c, lib/gcc/src/libgcc]
       # .data per TU (tools/sect_split.py)
-      - [0xA9850, data, lib/libsn/src/host_io]
+      - [0xA9850, .data, lib/libsn/src/host_io]
       - [0xA98A0, data, src/game/world/game]
       - [0xA98E0, data, src/game/core/memory]
       - [0xA9910, data, src/game/gfx/dlconv]

@@ -73,6 +73,8 @@ $(BUILD_DIR)/lib/zlib/src/%.o: CPPFLAGS += -Ilib/zlib/include
 # libmus is its own 3.14 source (lib/libmus/README.md): <libaudio.h> from PR/, and the libultra 2.0I
 # name init_lpfilter (its makefile's USE_OLD_LIBRARY)
 $(BUILD_DIR)/lib/libmus/src/%.o: CPPFLAGS += -Iultralib/include/PR -D_OLD_AUDIO_LIBRARY
+# libgcc was built without inlining: __udivmoddi4 is a separate function after __udivdi3
+$(BUILD_DIR)/lib/gcc/src/%.o: CFLAGS += -fno-inline
 C_ASFLAGS := -EB -march=vr4300 -mtune=vr4300 -G0 -I. -Iinclude
 
 # ---------------------------------------------------------------- sources

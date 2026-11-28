@@ -2121,7 +2121,7 @@ date,old,new,reason
 2026-11-28,D_80000F94,sMatrixFileName,"string ""D:/Dev/Hercules/MATRIX.c"" (__FILE__ arg of the four RotMat_* fatal_error calls)"
 2026-11-28,D_800012C0,sInstancingFailedFmt,"string ""Instancing failed on file: %d"" (fatal_error in two resource.c loaders)"
 2026-11-28,D_800012E0,sRspDecodeNoMemMsg,"string ""RSP decode exceeds available memory"" (fatal_error in two resource.c loaders)"
-2026-11-28,D_800014C0,sPakExtName, passed as ext_name to every osPfsFindFile/osPfsAllocateFile in cont.c (libultra signature)
+2026-11-28,D_800014C0,sPakExtName,passed as ext_name to every osPfsFindFile/osPfsAllocateFile in cont.c (libultra signature)
 2026-11-28,D_800A8684,gChasmRestart,set to 1 by Area_Leave; Chasm_TriggerUpdate resets its step (D_800B59CC) to 0 and clears it when > 0
 2026-11-28,D_800B59CC,sChasmStep,"state of Chasm_TriggerUpdate (0 swap in, 1 wait, 2 tilt, 3 swap back, 4 done); only level.c"
 2026-11-28,D_80151868,gTrigChasm,"gTriggers index returned by Trigger_Add(..., Chasm_TriggerUpdate) in Chasm_InitScripts (same pattern as gTrigMnemLairRead)"
@@ -2236,3 +2236,16 @@ date,old,new,reason
 2026-11-28,D_pal_800BE008,gInteractIconReady,"PAL only: set by Dialog_LoadByName and when Dialog_CanStart(-2), cleared when the dialog closes; game.c draws the interaction icon only while set"
 2026-11-28,D_800BBFC0,spin_count,libsn spin_delay: volatile counter counted from 0 up to the argument
 2026-11-28,D_800A8630,host_mem_map,"libsn host_xfer_regions: table of {u32 lastAddr; u32 access} (8-byte stride: 7FFFFFFF/0, 803FFFFF/3, 9FFFFFFF/0, A03FFFFF/3, A3FFFFFF/0, A4001FFF/B, AFFFFFFF/0, B1FDFFFF/7, FFFFFFFF/0) searched for the region holding an address"
+2026-11-28,func_800A7FF0,__udivmoddi4,GCC 2.7.2 libgcc2.c (L_udivdi3): the static inline division core __udivdi3 calls
+2026-11-28,func_80008FD0,host_vector_stubs,"SN monitor: code copied over the exception vectors 0x80000180/0x80000000 by host_install_vectors, jumps to the exception handler"
+2026-11-28,host_iface_subinit,host_install_vectors,"copies host_vector_stubs over the exception vectors (saving the originals), flushes caches, sets the exception mask"
+2026-11-28,func_800090EC,host_dcache_flush,cache Index_Writeback_Invalidate_D over the whole 8 KB data cache
+2026-11-28,func_80009108,host_icache_invalidate,cache Index_Invalidate_I over the whole 16 KB instruction cache
+2026-11-28,func_8000913C,host_exc_handler,"exception handler the vector stubs jump to: break service calls, saves context, runs host_monitor_service, eret"
+2026-11-28,func_80009488,host_restore_vectors,copies the saved original exception vector words back (break 0x405 service)
+2026-11-28,func_8000954C,host_save_context,"saves GPRs, COP0, FPU registers and the resume PC into host_context"
+2026-11-28,D_800BC308,host_exc_mask,"host_context+0x338: bit n set = exception code n stops in the monitor (set to ~0x801 by host_install_vectors, by break 0x406)"
+2026-11-28,D_800BC2F2,host_monitor_armed,"set to 0xFF by host_iface_init and monitor command 0x14, cleared by 0x12/0x13/0x15; host_monitor_service returns only while it is set"
+2026-11-28,D_800BC2F0,host_monitor_running,"set to 1 by host_iface_init, cleared by monitor commands 0x12/0x13, reported in status bits 16-23"
+2026-11-28,int_mask_get,host_get_sr,"mfc0 $v0, $12: returns the COP0 Status register"
+2026-11-28,int_mask_set,host_set_sr,"mtc0 $a0, $12: sets the COP0 Status register"

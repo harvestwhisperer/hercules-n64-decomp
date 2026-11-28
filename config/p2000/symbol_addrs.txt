@@ -990,15 +990,15 @@ host_fclose = 0x80008D7C; // type:func
 host_fread = 0x80008DE4; // type:func
 host_fwrite = 0x80008EA8; // type:func
 host_fseek = 0x80008F70; // type:func
-func_80008FD0 = 0x80008FE0; // type:func
-host_iface_subinit = 0x80009050; // type:func
-func_800090EC = 0x800090FC; // type:func
-func_80009108 = 0x80009118; // type:func
-int_mask_get = 0x80009134; // type:func
-int_mask_set = 0x80009140; // type:func
-func_8000913C = 0x8000914C; // type:func
-func_80009488 = 0x80009498; // type:func
-func_8000954C = 0x8000955C; // type:func
+host_vector_stubs = 0x80008FE0; // type:func
+host_install_vectors = 0x80009050; // type:func
+host_dcache_flush = 0x800090FC; // type:func
+host_icache_invalidate = 0x80009118; // type:func
+host_get_sr = 0x80009134; // type:func
+host_set_sr = 0x80009140; // type:func
+host_exc_handler = 0x8000914C; // type:func
+host_restore_vectors = 0x80009498; // type:func
+host_save_context = 0x8000955C; // type:func
 Fstop = 0x8008CFD0; // type:func
 Fwave = 0x8008CFF0; // type:func
 Fport = 0x8008D020; // type:func
@@ -1484,7 +1484,7 @@ __scSchedule = 0x800A7E30; // type:func size:0x214
 osDpSetNextBuffer = 0x800A8050; // type:func size:0x98
 __osDpDeviceBusy = 0x800A80F0; // type:func size:0x18
 __udivdi3 = 0x800A8110; // type:func
-func_800A7FF0 = 0x800A8130; // type:func
+__udivmoddi4 = 0x800A8130; // type:func
 
 // ---- .rodata (1966) ----
 jtbl_80000440 = 0x80000440;
@@ -3872,7 +3872,7 @@ inPointer = 0x801850E8; // size:0x4
 // ---- .bss: common (global) (370) ----
 spin_count = 0x800BC100; // size:0x4
 host_context = 0x800BC110;
-D_800BC308 = 0x800BC448;
+host_exc_mask = 0x800BC448;
 D_800BC950 = 0x800BCA90;
 gViewRotInv = 0x800BCB00; // size:0x24
 gStickIdleFrames = 0x800BCB24; // size:0x4
@@ -4243,8 +4243,8 @@ __rmonMQ = 0x80184C30; // size:0x18
 
 // ---- .bss: static or common not known yet (210) ----
 D_800BC148 = 0x800BC288;
-D_800BC2F0 = 0x800BC430;
-D_800BC2F2 = 0x800BC432;
+host_monitor_running = 0x800BC430;
+host_monitor_armed = 0x800BC432;
 sSwitchOldPlayer = 0x800BCAB0; // size:0x4
 sSwitchNewPlayer = 0x800BCAB4; // size:0x4
 sSwitchOldPos = 0x800BCAC0; // size:0xC

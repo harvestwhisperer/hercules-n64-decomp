@@ -58,7 +58,7 @@ Tools: `tools/tu_scan.py` (per-gap evidence, `research/tu/<block>_text.tsv`),
 `tools/tu_evidence.py` (per-function review sheets, `research/tu/review/`), `tools/tu_split.py`
 (apply a spec to every config, `research/tu/*.spec`), `tools/tu_owner.py` (`.rodata`/`.data` owners).
 
-- [x] hand-written run split off the libsn C object at `func_80008FD0` (compiled and hand-written
+- [x] hand-written run split off the libsn C object at `host_vector_stubs` (compiled and hand-written
   code cannot share an object): `game` is now 48 TUs
 - [x] first cut: `game` → 47 TUs (44 padding starts, 2 from `.rodata` object padding:
   `Minotaur_Create`, `Witch_Create`); `lib/libmus` block → 1 stray object, 6 libmus objects and
@@ -104,6 +104,10 @@ Tools: `tools/tu_scan.py` (per-gap evidence, `research/tu/<block>_text.tsv`),
   (`tools/src_check.py zlib`). Its pieces also fixed three `.rodata`/`.data` owners
   (`inflate_copyright`, the `z_errmsg` strings, `inflate_mask`) and gave libgcc's `__clz_tab`
   its own `.rodata` piece
+- [x] libsn and libgcc as real C: `lib/libsn/src/host_io.c` (25 functions,
+  all match; `host_mem_map` in C) and `lib/gcc/src/libgcc.c` (GCC 2.7.2
+  `libgcc2.c` `L_udivdi3`, built with `-fno-inline`); the hand-written `tu_09BD0.s` is commented
+  and its routines named (`tentative`)
 - [ ] identify `src/tu_8DA70` (one unreferenced function before libmus, in C: stores its
   argument in `.bss` and returns its square; no strings, no counterpart in libmus 3.14)
 - Evidence, strongest first:
