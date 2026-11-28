@@ -12,9 +12,7 @@
 #include "src/game/math/vecmath.h"
 
 /* Witch enemy (model slot 0x21, object type 0x10). It rises out of the ground to its spawn
- * height unk_68 and sinks back down by up to height. unk_58 is the damage taken recently,
- * unk_60 the delay to the next attack, unk_74 the frames left to retreat after a hit, unk_7C
- * the hurt sub-state. */
+ * height (restY) and sinks back down by up to height. Fields in vars.witch (WitchVars). */
 
 extern Object *gWitch;
 
@@ -32,13 +30,13 @@ Object *Witch_Create(s32 x, s32 y, s32 z) {
     obj->alpha = 0xFF;
     obj->update = Witch_Update;
     obj->shadowSize = 0.0f;
-    obj->vars.raw.unk_6C = x;
-    obj->vars.raw.unk_68 = y;
-    obj->vars.raw.unk_70 = z;
+    obj->vars.witch.homeX = x;
+    obj->vars.witch.restY = y;
+    obj->vars.witch.homeZ = z;
     obj->floorY = y;
-    obj->vars.raw.unk_90 = 0;
-    obj->vars.raw.unk_58 = 0;
-    obj->vars.raw.unk_60 = 0;
+    obj->vars.witch.attackSlots = 0;
+    obj->vars.witch.damageTaken = 0;
+    obj->vars.witch.attackDelay = 0;
     obj->unk_28 = 0;
     obj->radius = 110.0f;
     obj->worldPos[1] = y - obj->height;
@@ -69,10 +67,10 @@ void Witch_Update(Object *obj) {
     }
     Obj_SavePos(obj);
     obj->spellHit = 0;
-    if (obj->vars.raw.unk_58 > 0) {
-        obj->vars.raw.unk_58 -= 2;
-        if (obj->vars.raw.unk_58 < 0) {
-            obj->vars.raw.unk_58 = 0;
+    if (obj->vars.witch.damageTaken > 0) {
+        obj->vars.witch.damageTaken -= 2;
+        if (obj->vars.witch.damageTaken < 0) {
+            obj->vars.witch.damageTaken = 0;
         }
     }
 
@@ -105,12 +103,12 @@ void Witch_Update(Object *obj) {
             }
         }
         Obj_BumpActors(obj, 100, 100, 100, 100, 0);
-        if (obj->worldPos[1] > obj->vars.raw.unk_68) {
+        if (obj->worldPos[1] > obj->vars.witch.restY) {
             func_8000B75C(obj);
-            obj->worldPos[1] = obj->vars.raw.unk_68;
-        } else if (obj->worldPos[1] < obj->vars.raw.unk_68 - obj->height) {
+            obj->worldPos[1] = obj->vars.witch.restY;
+        } else if (obj->worldPos[1] < obj->vars.witch.restY - obj->height) {
             func_8000B75C(obj);
-            obj->worldPos[1] = obj->vars.raw.unk_68 - obj->height;
+            obj->worldPos[1] = obj->vars.witch.restY - obj->height;
         }
         if (!done) {
             return;
@@ -132,13 +130,13 @@ void Witch_Update(Object *obj) {
     Obj_TurnToward(obj, gPlayer, 4);
 
     if (dist <= 320) {
-        if (obj->vars.raw.unk_60 != 0) {
-            obj->vars.raw.unk_60--;
+        if (obj->vars.witch.attackDelay != 0) {
+            obj->vars.witch.attackDelay--;
         }
         Witch_Rise(obj, 24);
-        if (obj->vars.raw.unk_60 == 0) {
+        if (obj->vars.witch.attackDelay == 0) {
             ModelActor_RestartAnim(obj, 0x21, 0x180);
-            obj->vars.raw.unk_60 = RandRange(16, 36);
+            obj->vars.witch.attackDelay = RandRange(16, 36);
         } else {
             ModelActor_SetAnim(obj, 0x20, 0x100);
         }
@@ -181,12 +179,12 @@ void Witch_Update(Object *obj) {
         }
     }
     Obj_BumpActors(obj, 100, 100, 100, 100, 0);
-    if (obj->worldPos[1] > obj->vars.raw.unk_68) {
+    if (obj->worldPos[1] > obj->vars.witch.restY) {
         func_8000B75C(obj);
-        obj->worldPos[1] = obj->vars.raw.unk_68;
-    } else if (obj->worldPos[1] < obj->vars.raw.unk_68 - obj->height) {
+        obj->worldPos[1] = obj->vars.witch.restY;
+    } else if (obj->worldPos[1] < obj->vars.witch.restY - obj->height) {
         func_8000B75C(obj);
-        obj->worldPos[1] = obj->vars.raw.unk_68 - obj->height;
+        obj->worldPos[1] = obj->vars.witch.restY - obj->height;
     }
 }
 
@@ -201,8 +199,8 @@ void Witch_PlayHitSounds(Object *obj) {
     }
 }
 
-/* Hurt: hurt animation and hit effect, then retreats backwards while sinking for unk_74
- * frames before returning to Witch_Update. */
+/* Hurt: hurt animation and hit effect, then retreats backwards while sinking for
+ * retreatFrames frames before returning to Witch_Update. */
 void Witch_Hurt(Object *obj) {
     u8 color[3];
     s32 done;
@@ -211,26 +209,26 @@ void Witch_Hurt(Object *obj) {
         ModelActor_StartAnim(obj, 0x22, 0x100);
         Witch_PlayHitSounds(obj);
         obj->update = Witch_Hurt;
-        obj->vars.raw.unk_7C = 0;
+        obj->vars.witch.hurtState = 0;
         ParticleGen_Create(6, obj->worldPos, 0, 16, 16, 0, (Object *)11,
                       (Object *)(s32)(obj->height - 50.0f), 300, 150, -1300, (void *)15, 1);
     }
 
-    switch (obj->vars.raw.unk_7C) {
+    switch (obj->vars.witch.hurtState) {
         case 0:
             done = ModelActor_AnimOnce(obj);
             if (done == 1) {
                 ModelActor_SetAnim(obj, 0x20, 0x100);
-                obj->vars.raw.unk_7C = done;
+                obj->vars.witch.hurtState = done;
             }
             break;
 
         case 1:
             ModelActor_AnimLoop(obj);
-            if (obj->vars.raw.unk_74 != 0) {
+            if (obj->vars.witch.retreatFrames != 0) {
                 Obj_SavePos(obj);
                 Witch_Sink(obj, 32);
-                obj->vars.raw.unk_74--;
+                obj->vars.witch.retreatFrames--;
                 Obj_TurnToward(obj, gPlayer, 4);
                 if (!(gFrameCount & 0xF) && guRandom() % 3 == 0) {
                     Audio_PlaySfxAt(0x5D, 2, 4000.0f, obj->worldPos, 0);
@@ -253,12 +251,12 @@ void Witch_Hurt(Object *obj) {
                     }
                 }
                 Obj_BumpActors(obj, 100, 100, 100, 100, 0);
-                if (obj->worldPos[1] > obj->vars.raw.unk_68) {
+                if (obj->worldPos[1] > obj->vars.witch.restY) {
                     func_8000B75C(obj);
-                    obj->worldPos[1] = obj->vars.raw.unk_68;
-                } else if (obj->worldPos[1] < obj->vars.raw.unk_68 - obj->height) {
+                    obj->worldPos[1] = obj->vars.witch.restY;
+                } else if (obj->worldPos[1] < obj->vars.witch.restY - obj->height) {
                     func_8000B75C(obj);
-                    obj->worldPos[1] = obj->vars.raw.unk_68 - obj->height;
+                    obj->worldPos[1] = obj->vars.witch.restY - obj->height;
                 }
             } else {
                 obj->update = Witch_Update;
@@ -269,10 +267,10 @@ void Witch_Hurt(Object *obj) {
 
 /* Rises by step, up to the spawn height. */
 void Witch_Rise(Object *obj, s32 step) {
-    if (obj->worldPos[1] < obj->vars.raw.unk_68) {
+    if (obj->worldPos[1] < obj->vars.witch.restY) {
         obj->worldPos[1] += step;
-        if (obj->worldPos[1] > obj->vars.raw.unk_68) {
-            obj->worldPos[1] = obj->vars.raw.unk_68;
+        if (obj->worldPos[1] > obj->vars.witch.restY) {
+            obj->worldPos[1] = obj->vars.witch.restY;
         }
         obj->floorY = obj->worldPos[1];
     }
@@ -280,10 +278,10 @@ void Witch_Rise(Object *obj, s32 step) {
 
 /* Sinks by step, down to height below the spawn height. */
 void Witch_Sink(Object *obj, s32 step) {
-    if (obj->worldPos[1] > obj->vars.raw.unk_68 - obj->height) {
+    if (obj->worldPos[1] > obj->vars.witch.restY - obj->height) {
         obj->worldPos[1] -= step;
-        if (obj->worldPos[1] < obj->vars.raw.unk_68 - obj->height) {
-            obj->worldPos[1] = obj->vars.raw.unk_68 - obj->height;
+        if (obj->worldPos[1] < obj->vars.witch.restY - obj->height) {
+            obj->worldPos[1] = obj->vars.witch.restY - obj->height;
         }
         obj->floorY = obj->worldPos[1];
     }
@@ -292,14 +290,14 @@ void Witch_Sink(Object *obj, s32 step) {
 /* Defeated: counts the kill, plays the hurt animation, then sinks into the ground and
  * destroys itself. */
 void Witch_Defeated(Object *obj) {
-    if (obj->vars.raw.unk_34 > 0) {
-        gSpawnGroupKills[obj->vars.raw.unk_34 - 1]++;
-        obj->vars.raw.unk_34 = 0;
+    if (obj->vars.witch.spawnGroup > 0) {
+        gSpawnGroupKills[obj->vars.witch.spawnGroup - 1]++;
+        obj->vars.witch.spawnGroup = 0;
     }
     ModelActor_SetAnim(obj, 0x22, 0x100);
     if (ModelActor_AnimOnce(obj) == 1) {
         Witch_Sink(obj, 16);
-        if (obj->worldPos[1] == obj->vars.raw.unk_68 - obj->height) {
+        if (obj->worldPos[1] == obj->vars.witch.restY - obj->height) {
             obj->destroy(obj);
         }
     }
@@ -338,7 +336,7 @@ s32 Witch_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
                 busy = TRUE;
             }
         } else if (type == 3 || type == 4) {
-            if (other->vars.raw.unk_50 != 0 || gDialogActive != 0) {
+            if (other->vars.player.busy != 0 || gDialogActive != 0) {
                 busy = TRUE;
             }
         } else if (type == 5) {
@@ -361,7 +359,7 @@ s32 Witch_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
                                           -1300, (void *)15, 1);
                         }
                         other->unk_28 = 0xAA;
-                        other->vars.raw.unk_30 = 40;
+                        other->vars.actor.flashStep = 40;
                         if (Obj_TakeDamage(obj, other, 95) == 0) {
                             result |= 2;
                         } else {
@@ -420,15 +418,15 @@ s32 Witch_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
         }
     }
 
-    if (obj->worldPos[1] < obj->vars.raw.unk_68) {
+    if (obj->worldPos[1] < obj->vars.witch.restY) {
         canHit = FALSE;
     }
-    if (obj->vars.raw.unk_74 > 0) {
+    if (obj->vars.witch.retreatFrames > 0) {
         canHit = FALSE;
     }
     if (damage != 0 && canHit && Obj_InHitArc(other, obj, arg7, 0xA000)) {
         obj->unk_28 = 0xC4;
-        obj->vars.raw.unk_30 = arg5;
+        obj->vars.witch.flashStep = arg5;
         Obj_ReleaseAttackSlot(obj);
         if (Obj_TakeDamage(other, obj, damage)) {
             obj->unk_28 = 0;
@@ -436,11 +434,11 @@ s32 Witch_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
             Witch_PlayHitSounds(obj);
             Witch_Defeated(obj);
         } else {
-            obj->vars.raw.unk_58 += damage;
-            if (obj->vars.raw.unk_58 < 60) {
-                obj->vars.raw.unk_74 = 0;
+            obj->vars.witch.damageTaken += damage;
+            if (obj->vars.witch.damageTaken < 60) {
+                obj->vars.witch.retreatFrames = 0;
             } else {
-                obj->vars.raw.unk_74 = RandRange(30, 90);
+                obj->vars.witch.retreatFrames = RandRange(30, 90);
             }
             Witch_Hurt(obj);
         }

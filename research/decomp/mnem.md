@@ -76,3 +76,28 @@ Line for `docs/version_diffs.md` (PAL immediates): `Mnem_Create` loads resources
   of comparisons is folded into `or`); the distance argument of `Actor_OutOfRange` is a ternary in
   the call; the rock's delta vector is an `f32[3]` on the stack (separate locals take
   `$f20`–`$f26`).
+
+## Object vars view
+
+`vars.mnem` (MnemVars, `include/types/vars_enemy.h`): Object offset, field, evidence.
+
+| off | field | evidence |
+|---|---|---|
+| 0x4C | hold | Mnem_Update `unk_4C.w = (s32)ParticleGen_Create(..)`; Obj_PickUp(rock, obj) |
+| 0x50 | unk_50 | Mnem_Update `obj->unk_50 = 0` |
+| 0x68 | state | Mnem_Update switch; Mnem_Resume |
+| 0x6C | restY | create `= y`; Mnem_Update (s32: lwc1+cvt.s.w) |
+| 0x78 | palmGlow | create `unk_78 = (s32)child` |
+
+`vars.mnemRock` (MnemRockVars, `include/types/vars_enemy.h`): Object offset, field, evidence.
+
+| off | field | evidence |
+|---|---|---|
+| 0x2C | weight | Mnem_Update |
+| 0x30 | kind | Mnem_Update |
+| 0x4C | hold | Mnem_Update |
+| 0x50 | speed | Mnem_RockUpdate `MulSin(unk_50, rotY)` |
+| 0x54 | alpha | Mnem_Update |
+| 0x6C | unk_6C | Mnem_RockUpdate |
+| 0x80 | spin | Mnem_RockUpdate |
+| 0x88 | ownerModel | rock->unk_88 = (s32)child |

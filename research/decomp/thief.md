@@ -142,3 +142,32 @@ after it, `gSpawnGroupKills[unk_34 - 1]` (GCC folds the -1 into the address, so 
 `gSfxVolume`). `tu_0A450`'s clearing loop runs from `D_800BDD7C` (= `gSpawnGroupKills[7]`) down. The
 enemy TUs now use `gSpawnGroupKills` (new atlas row); `Spawner_Update` and `tu_0A450` still use the old
 form. `Thief_PlayHitSounds` plays the impact cry like `Minotaur_PlayHitSounds`.
+
+## Object vars view
+
+`vars.thief` (ThiefVars, `include/types/vars_enemy.h`): Object offset, field, evidence.
+
+| off | field | evidence |
+|---|---|---|
+| 0x2C | weight | create =200 |
+| 0x30 | flashStep | Thief_Contact `unk_30 = arg5` |
+| 0x34 | spawnGroup | `gSpawnGroupKills[unk_34 - 1]++` |
+| 0x38 | knockdownDamage | Thief_Contact `unk_58 >= unk_38` |
+| 0x3C | homeZ | create `= z`; homeZ argument of Thief_Wander |
+| 0x40 | wanderRadius | radius argument of Thief_Wander |
+| 0x44 | wanderTimers | `(u32)unk_44 >> 16`, `unk_44 & 0xFFFF` |
+| 0x48 | wanderHeading | `unk_48 & 0xFFFF` |
+| 0x4C | hold | create 0 |
+| 0x50 | throwHeading | Thief_KnockedDown `MulSin(.., unk_50)` |
+| 0x58 | damageTaken | Thief_KnockedDown phase switch |
+| 0x60 | cooldown.attack / cooldown.fade | Thief_Approach RandRange(7,15); Thief_Update `alpha = unk_60` |
+| 0x64 | fadeDist | create |
+| 0x68 | downTimer | Thief_KnockedDown |
+| 0x6C | homeX | create `= x` |
+| 0x70 | skipDaze | Thief_KnockedDown `unk_70 != 0` |
+| 0x74 | state | packed: state timer << 16 \| state (2 turning, 3 engaged, 4 wandering) |
+| 0x7C | toPlayer | `unk_7C & 0xFFFF` |
+| 0x80 | sector | ObjectisInSector(obj, unk_80) |
+| 0x84 | dropItem | create -1; Obj_DropItem in Thief_Defeated |
+| 0x90 | attackSlots | create 0 |
+| 0x9C | engaged | Thief_Update `if (unk_9C == 0) { unk_9C = 1; sfx }` |

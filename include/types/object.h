@@ -86,6 +86,18 @@ typedef union ObjectVars {
     SerenaVars serena;
     SerenaNpcVars serenaNpc;
     /* enemies (types/vars_enemy.h) */
+    WarriorVars warrior;
+    ThiefVars thief;
+    SatyrVars satyr;
+    ArrowVars arrow;
+    CyclopsVars cyclops;
+    MinotaurVars minotaur;
+    QuadrupedVars quadruped;
+    WitchVars witch;
+    HarpyVars harpy;
+    BraxisVars braxis;
+    MnemVars mnem;
+    MnemRockVars mnemRock;
     /* world, scripts and UI (types/vars_world.h) */
     SkyVars sky;
     AstrLiftVars astrLift;

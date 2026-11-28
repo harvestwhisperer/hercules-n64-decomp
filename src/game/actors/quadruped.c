@@ -13,9 +13,8 @@
 #include "src/game/math/vecmath.h"
 
 /* Leaping enemy (model slot 0x23, 0x24 or 0x25, object type 0xF): wanders around its home,
- * runs at the player and attacks with a leap (0x119). Packed state words: unk_44 = walk timer
- * << 16 | turn timer, unk_48 low half = wander direction / direction to the player, unk_74 =
- * state timer << 16 | state. unk_58 is the number of extra knock-back animations to play. */
+ * runs at the player and attacks with a leap (0x119). Fields in vars.quadruped
+ * (QuadrupedVars). */
 
 
 /* Creates the enemy with model `model` at (x, y, z). */
@@ -27,21 +26,21 @@ Object *Quadruped_Create(s32 x, s32 y, s32 z, s32 model) {
     obj->priority = 2;
     obj->worldPos[0] = x;
     obj->alpha = 0xFF;
-    obj->vars.raw.unk_2C = 200;
-    obj->vars.raw.unk_84 = -1;
+    obj->vars.quadruped.weight = 200;
+    obj->vars.quadruped.dropItem = -1;
     obj->update = Quadruped_Update;
-    obj->vars.raw.unk_6C = x;
+    obj->vars.quadruped.homeX = x;
     obj->worldPos[1] = y;
-    obj->vars.raw.unk_70 = z;
+    obj->vars.quadruped.homeZ = z;
     obj->worldPos[2] = z;
-    obj->vars.raw.unk_48 = 0;
-    obj->vars.raw.unk_44 = 0;
-    obj->vars.raw.unk_34 = 0;
-    obj->vars.raw.unk_74 = 0;
-    obj->vars.raw.unk_4C.w = 0;
+    obj->vars.quadruped.wanderHeading = 0;
+    obj->vars.quadruped.wanderTimers = 0;
+    obj->vars.quadruped.spawnGroup = 0;
+    obj->vars.quadruped.state = 0;
+    obj->vars.quadruped.hold.w = 0;
     obj->floorY = y;
-    obj->vars.raw.unk_58 = 0;
-    obj->vars.raw.unk_90 = 0;
+    obj->vars.quadruped.extraKnockbacks = 0;
+    obj->vars.quadruped.attackSlots = 0;
     obj->unk_28 = 0;
     if (model == 0x24) {
         obj->renderState = RenderState_Pack(1, 1, 2, 3, 0, 0, 1, 0);
@@ -65,8 +64,8 @@ INCLUDE_ASM("src/game/actors/quadruped", Quadruped_Create);
 #endif
 
 /* Defeated: death animation 0x11B and cry, thrown backwards (falling) between animation times
- * 7 and 21; when the animation ends counts it in gSpawnGroupKills[unk_34 - 1], then (after unk_58 more
- * runs) fades out and destroys itself. */
+ * 7 and 21; when the animation ends counts it in gSpawnGroupKills[spawnGroup - 1], then (after
+ * extraKnockbacks more runs) fades out and destroys itself. */
 void Quadruped_Defeated(Object *obj) {
     s32 done;
 
@@ -76,8 +75,8 @@ void Quadruped_Defeated(Object *obj) {
         Audio_PlaySfxAt(0x76, 1, 4000.0f, obj->worldPos, 0);
     }
     done = ModelActor_AnimOnce(obj);
-    if (obj->vars.raw.unk_58 != 0) {
-        obj->vars.raw.unk_58--;
+    if (obj->vars.quadruped.extraKnockbacks != 0) {
+        obj->vars.quadruped.extraKnockbacks--;
     }
     if (!(obj->animTime < 7.0f) && obj->animTime < 21.0f) {
         obj->vel[0] = MulSin(1200, (obj->rotY + 0x8000) & 0xFFFF);
@@ -92,11 +91,11 @@ void Quadruped_Defeated(Object *obj) {
         Obj_BumpActors(obj, 100, 50, 100, 100, 0);
     }
     if (done == 1) {
-        if (obj->vars.raw.unk_34 > 0) {
-            gSpawnGroupKills[obj->vars.raw.unk_34 - 1]++;
-            obj->vars.raw.unk_34 = 0;
+        if (obj->vars.quadruped.spawnGroup > 0) {
+            gSpawnGroupKills[obj->vars.quadruped.spawnGroup - 1]++;
+            obj->vars.quadruped.spawnGroup = 0;
         }
-        if (obj->vars.raw.unk_58 == 0) {
+        if (obj->vars.quadruped.extraKnockbacks == 0) {
             obj->priority = 8;
             obj->alpha -= 6;
         }
@@ -123,17 +122,17 @@ void Quadruped_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
     s32 dist;
 
     Obj_ReleaseAttackSlot(obj);
-    hi48 = (u32)obj->vars.raw.unk_48 >> 16;
-    facing = obj->vars.raw.unk_48 & 0xFFFF;
-    walkTimer = (u32)obj->vars.raw.unk_44 >> 16;
-    turnTimer = obj->vars.raw.unk_44 & 0xFFFF;
-    state = obj->vars.raw.unk_74 & 0xFFFF;
+    hi48 = (u32)obj->vars.quadruped.wanderHeading >> 16;
+    facing = obj->vars.quadruped.wanderHeading & 0xFFFF;
+    walkTimer = (u32)obj->vars.quadruped.wanderTimers >> 16;
+    turnTimer = obj->vars.quadruped.wanderTimers & 0xFFFF;
+    state = obj->vars.quadruped.state & 0xFFFF;
     range = 2400;
     if (obj->vid == 0x24) {
         range = 1600;
     }
 
-    if (obj->dist <= range && gPlayer->vars.raw.unk_44 > 30) {
+    if (obj->dist <= range && gPlayer->vars.player.stickSpeed > 30) {
         facing = atan2s(obj->worldPos[0] - gPlayer->worldPos[0], obj->worldPos[2] - gPlayer->worldPos[2]) & 0xFFFF;
         obj->rotY = AngleApproach((facing + 0x8000) & 0xFFFF, obj->rotY & 0xFFFF, 4);
         switch (guRandom() % 3) {
@@ -147,7 +146,7 @@ void Quadruped_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
                 ModelActor_SetAnim(obj, 0x121, 0x140);
                 break;
         }
-        obj->vars.raw.unk_48 = (hi48 << 16) | facing;
+        obj->vars.quadruped.wanderHeading = (hi48 << 16) | facing;
         return;
     }
     if (walkTimer > 0) {
@@ -231,10 +230,10 @@ void Quadruped_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
         walkTimer = RandRange(20, 110);
     }
     if (state == 3 && obj->anim == 0x118) {
-        obj->vars.raw.unk_74 &= 0xFFFF0000;
+        obj->vars.quadruped.state &= 0xFFFF0000;
     }
-    obj->vars.raw.unk_48 = (hi48 << 16) | facing;
-    obj->vars.raw.unk_44 = (walkTimer << 16) | turnTimer;
+    obj->vars.quadruped.wanderHeading = (hi48 << 16) | facing;
+    obj->vars.quadruped.wanderTimers = (walkTimer << 16) | turnTimer;
 }
 
 /* Fights the player at distance `dist`: beyond 500 runs at them (0x11A) when there is a free
@@ -253,10 +252,10 @@ void Quadruped_Fight(Object *obj, s32 dist) {
     s32 leap;
     s32 angle;
 
-    hi48 = (u32)obj->vars.raw.unk_48 >> 16;
-    lo48 = obj->vars.raw.unk_48 & 0xFFFF;
-    walkTimer = (u32)obj->vars.raw.unk_44 >> 16;
-    turnTimer = obj->vars.raw.unk_44 & 0xFFFF;
+    hi48 = (u32)obj->vars.quadruped.wanderHeading >> 16;
+    lo48 = obj->vars.quadruped.wanderHeading & 0xFFFF;
+    walkTimer = (u32)obj->vars.quadruped.wanderTimers >> 16;
+    turnTimer = obj->vars.quadruped.wanderTimers & 0xFFFF;
 
     if (dist > 500) {
         anim = 0x11A;
@@ -314,8 +313,8 @@ void Quadruped_Fight(Object *obj, s32 dist) {
             ModelActor_SetAnim(obj, anim, speed);
         }
     }
-    obj->vars.raw.unk_48 = (hi48 << 16) | lo48;
-    obj->vars.raw.unk_44 = (walkTimer << 16) | turnTimer;
+    obj->vars.quadruped.wanderHeading = (hi48 << 16) | lo48;
+    obj->vars.quadruped.wanderTimers = (walkTimer << 16) | turnTimer;
 }
 #else
 INCLUDE_ASM("src/game/actors/quadruped", Quadruped_Fight);
@@ -369,8 +368,8 @@ void Quadruped_Hurt(Object *obj) {
         }
     }
     if (done == 1) {
-        if (obj->vars.raw.unk_58 != 0) {
-            obj->vars.raw.unk_58--;
+        if (obj->vars.quadruped.extraKnockbacks != 0) {
+            obj->vars.quadruped.extraKnockbacks--;
         } else if (obj->anim == 0x11D) {
             Audio_PlaySfxAt(guRandom() % 2 + 0x79, 1, 4000.0f, obj->worldPos, 0);
             ModelActor_StartAnim(obj, 0x11E, 0x100);
@@ -393,20 +392,20 @@ void Quadruped_TurnToPlayer(Object *obj) {
     s32 heading;
 
     Obj_ReleaseAttackSlot(obj);
-    toPlayer = obj->vars.raw.unk_48 & 0xFFFF;
-    turnTimer = obj->vars.raw.unk_44 & 0xFFFF;
-    state = obj->vars.raw.unk_74 & 0xFFFF;
-    stateTimer = (u32)obj->vars.raw.unk_74 >> 16;
-    hi48 = (u32)obj->vars.raw.unk_48 >> 16;
-    hi44 = (u32)obj->vars.raw.unk_44 >> 16;
+    toPlayer = obj->vars.quadruped.wanderHeading & 0xFFFF;
+    turnTimer = obj->vars.quadruped.wanderTimers & 0xFFFF;
+    state = obj->vars.quadruped.state & 0xFFFF;
+    stateTimer = (u32)obj->vars.quadruped.state >> 16;
+    hi48 = (u32)obj->vars.quadruped.wanderHeading >> 16;
+    hi44 = (u32)obj->vars.quadruped.wanderTimers >> 16;
     if (state == 3) {
         state = 2;
         stateTimer = 40;
         turnTimer = 0;
     } else {
         if (state != 2) {
-            obj->vars.raw.unk_74 = state = 4;
-            Quadruped_Wander(obj, obj->vars.raw.unk_40, obj->vars.raw.unk_6C, obj->vars.raw.unk_70);
+            obj->vars.quadruped.state = state = 4;
+            Quadruped_Wander(obj, obj->vars.quadruped.wanderRadius, obj->vars.quadruped.homeX, obj->vars.quadruped.homeZ);
             return;
         }
         stateTimer--;
@@ -414,7 +413,7 @@ void Quadruped_TurnToPlayer(Object *obj) {
             state = 1;
         }
     }
-    obj->vars.raw.unk_74 = (stateTimer << 16) | state;
+    obj->vars.quadruped.state = (stateTimer << 16) | state;
     if (turnTimer != 0) {
         heading = obj->rotY & 0xFFFF;
         turnTimer--;
@@ -438,8 +437,8 @@ void Quadruped_TurnToPlayer(Object *obj) {
                 break;
         }
     }
-    obj->vars.raw.unk_48 = (hi48 << 16) | toPlayer;
-    obj->vars.raw.unk_44 = (hi44 << 16) | turnTimer;
+    obj->vars.quadruped.wanderHeading = (hi48 << 16) | toPlayer;
+    obj->vars.quadruped.wanderTimers = (hi44 << 16) | turnTimer;
 }
 
 /* Main state: dies when killed (Quadruped_Defeated); finishes the leap (0x119: flies forward with
@@ -517,7 +516,7 @@ void Quadruped_Update(Object *obj) {
         if (!(guRandom() & 0xFF)) {
             Audio_PlaySfxAt(guRandom() % 2 + 0x77, 1, 6000.0f, obj->worldPos, 0);
         }
-        Quadruped_Wander(obj, obj->vars.raw.unk_40, obj->vars.raw.unk_6C, obj->vars.raw.unk_70);
+        Quadruped_Wander(obj, obj->vars.quadruped.wanderRadius, obj->vars.quadruped.homeX, obj->vars.quadruped.homeZ);
         gFloorY = obj->floorY;
         Obj_MoveAndLand(obj, 1);
     } else {
@@ -525,8 +524,8 @@ void Quadruped_Update(Object *obj) {
             if (!(guRandom() & 0xFF)) {
                 Audio_PlaySfxAt(guRandom() % 3 + 0x7B, 1, 4000.0f, obj->worldPos, 0);
             }
-            obj->vars.raw.unk_44 = obj->vars.raw.unk_48 = 0;
-            obj->vars.raw.unk_74 = (obj->vars.raw.unk_74 & 0xFFFF0000) | 3;
+            obj->vars.quadruped.wanderTimers = obj->vars.quadruped.wanderHeading = 0;
+            obj->vars.quadruped.state = (obj->vars.quadruped.state & 0xFFFF0000) | 3;
             Quadruped_Fight(obj, dist);
         } else {
             if (!(guRandom() & 0xFF)) {
@@ -540,7 +539,7 @@ void Quadruped_Update(Object *obj) {
     obj->worldPos[1] = obj->floorY = gFloorY;
     Actor_FloorHazard(obj);
     if (gWallObject != NULL) {
-        obj->vars.raw.unk_44 &= 0xFFFF0000;
+        obj->vars.quadruped.wanderTimers &= 0xFFFF0000;
     }
     Obj_BumpActors(obj, 100, 50, 100, 100, 0);
     if (gFloorObject != NULL) {
@@ -570,7 +569,7 @@ s32 Quadruped_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 d
     f32 d;
     s32 dist;
 
-    if ((obj->vars.raw.unk_4C.w & 0xFFFF) > 0 || obj->health <= 0) {
+    if ((obj->vars.quadruped.hold.w & 0xFFFF) > 0 || obj->health <= 0) {
         return 0;
     }
     if (other != NULL) {
@@ -580,7 +579,7 @@ s32 Quadruped_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 d
                 shielded = TRUE;
             }
         } else if (type == 3 || type == 4) {
-            if (other->vars.raw.unk_50 != 0 || gDialogActive != 0) {
+            if (other->vars.player.busy != 0 || gDialogActive != 0) {
                 shielded = TRUE;
             }
         } else if (type == 5) {
@@ -602,14 +601,14 @@ s32 Quadruped_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 d
                                           (void *)15, 1);
                         }
                         other->unk_28 = 0xAA;
-                        other->vars.raw.unk_30 = 40;
+                        other->vars.actor.flashStep = 40;
                         if (!Obj_TakeDamage(obj, other, 14)) {
                             result |= 2;
                         } else {
                             other->unk_28 = 0;
-                            obj->vars.raw.unk_74 = 0;
-                            obj->vars.raw.unk_44 = 0;
-                            obj->vars.raw.unk_48 = 0;
+                            obj->vars.quadruped.state = 0;
+                            obj->vars.quadruped.wanderTimers = 0;
+                            obj->vars.quadruped.wanderHeading = 0;
                         }
                     }
                     break;
@@ -663,9 +662,9 @@ s32 Quadruped_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 d
 
     if (damage != 0 && Obj_InHitArc(other, obj, arg7, 0x8000)) {
         obj->unk_28 = 0x80;
-        obj->vars.raw.unk_30 = arg5;
-        obj->vars.raw.unk_44 = obj->vars.raw.unk_48 = 0;
-        obj->vars.raw.unk_74 = (obj->vars.raw.unk_74 & 0xFFFF0000) | 3;
+        obj->vars.quadruped.flashStep = arg5;
+        obj->vars.quadruped.wanderTimers = obj->vars.quadruped.wanderHeading = 0;
+        obj->vars.quadruped.state = (obj->vars.quadruped.state & 0xFFFF0000) | 3;
         if (Obj_TakeDamage(other, obj, damage)) {
             Obj_ReleaseAttackSlot(obj);
             obj->unk_28 = 0;

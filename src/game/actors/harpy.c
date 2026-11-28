@@ -12,9 +12,8 @@
 #include "src/game/math/vecmath.h"
 
 /* Harpy enemy (model slot 0x22, object type 0x11). It hovers around its spawn point
- * (unk_68, unk_6C, unk_70), flies to random points near it (unk_78, unk_7C, unk_80) and
- * swoops at the player. unk_74 is the state: 0 hover, 1 fly to the point, 2 swoop, 3 attack,
- * 4 fly back; unk_88 counts the swoop frames, unk_8C is the death sub-state. */
+ * (homeX/Y/Z), flies to random points near it (wanderX/Y/Z) and swoops at the player. Fields in
+ * vars.harpy (HarpyVars). */
 
 extern Object *gHarpy;
 
@@ -30,15 +29,15 @@ Object *Harpy_Create(s32 x, s32 y, s32 z) {
     obj->worldPos[0] = x;
     obj->worldPos[2] = z;
     obj->alpha = 0xFF;
-    obj->vars.raw.unk_84 = -1;
+    obj->vars.harpy.dropItem = -1;
     obj->update = Harpy_Update;
     obj->shadowSize = 0.0f;
-    obj->vars.raw.unk_68 = x;
-    obj->vars.raw.unk_6C = y;
-    obj->vars.raw.unk_70 = z;
+    obj->vars.harpy.homeX = x;
+    obj->vars.harpy.homeY = y;
+    obj->vars.harpy.homeZ = z;
     obj->floorY = y;
-    obj->vars.raw.unk_8C = 0;
-    obj->vars.raw.unk_74 = 0;
+    obj->vars.harpy.deathState = 0;
+    obj->vars.harpy.state = 0;
     obj->unk_28 = 0;
     obj->radius = 110.0f;
     obj->worldPos[1] = y - obj->height;
@@ -62,17 +61,17 @@ void Harpy_Defeated(Object *obj) {
         Audio_PlaySfxAt(0x21, 1, 4000.0f, obj->worldPos, 0);
         obj->update = Harpy_Defeated;
     }
-    if (obj->vars.raw.unk_34 > 0) {
-        gSpawnGroupKills[obj->vars.raw.unk_34 - 1]++;
-        obj->vars.raw.unk_34 = 0;
+    if (obj->vars.harpy.spawnGroup > 0) {
+        gSpawnGroupKills[obj->vars.harpy.spawnGroup - 1]++;
+        obj->vars.harpy.spawnGroup = 0;
     }
 
-    switch (obj->vars.raw.unk_8C) {
+    switch (obj->vars.harpy.deathState) {
         case 0:
             ModelActor_StartAnim(obj, 0x28, 0x100);
             done = ModelActor_AnimOnce(obj);
             if (done == 1) {
-                obj->vars.raw.unk_8C = done;
+                obj->vars.harpy.deathState = done;
             }
             break;
 
@@ -87,7 +86,7 @@ void Harpy_Defeated(Object *obj) {
             done = Obj_MoveAndLand(obj, 1);
             obj->floorY = gFloorY;
             if (done || gFloorObject != NULL) {
-                obj->vars.raw.unk_8C = 2;
+                obj->vars.harpy.deathState = 2;
                 obj->worldPos[1] = gFloorY + 75.0f;
                 if (D_800BDCE0 != NULL) {
                     Actor_PlayFootstep(obj, 0x4D);
@@ -116,9 +115,9 @@ void Harpy_Defeated(Object *obj) {
 
 /* Picks a random point within 1000 of the spawn point. */
 void Harpy_PickWanderPoint(Object *obj) {
-    obj->vars.raw.unk_78 = obj->vars.raw.unk_68 + RandRange(-1000, 1000);
-    obj->vars.raw.unk_7C = obj->vars.raw.unk_6C + RandRange(-1000, 1000);
-    obj->vars.raw.unk_80 = obj->vars.raw.unk_70 + RandRange(-1000, 1000);
+    obj->vars.harpy.wanderX = obj->vars.harpy.homeX + RandRange(-1000, 1000);
+    obj->vars.harpy.wanderY = obj->vars.harpy.homeY + RandRange(-1000, 1000);
+    obj->vars.harpy.wanderZ = obj->vars.harpy.homeZ + RandRange(-1000, 1000);
 }
 
 /* Main state machine (see the states above). */
@@ -157,32 +156,32 @@ void Harpy_Update(Object *obj) {
     }
     if (obj->alerted != 0) {
         ModelActor_StartAnim(obj, 0x26, 0x100);
-        obj->vars.raw.unk_74 = 2;
+        obj->vars.harpy.state = 2;
     }
 
-    switch (obj->vars.raw.unk_74) {
+    switch (obj->vars.harpy.state) {
         case 0:
             ModelActor_SetAnim(obj, 0x23, 0x100);
             if (dist < 5800) {
                 if (guRandom() % 40 == 0) {
                     if (Obj_TakeAttackSlot(obj)) {
                         ModelActor_StartAnim(obj, 0x26, 0x100);
-                        obj->vars.raw.unk_74 = 2;
+                        obj->vars.harpy.state = 2;
                     } else if (!(guRandom() & 0xF)) {
                         Harpy_PickWanderPoint(obj);
-                        obj->vars.raw.unk_74 = 1;
+                        obj->vars.harpy.state = 1;
                     }
                 } else if (guRandom() % 56 == 0) {
                     Harpy_PickWanderPoint(obj);
-                    obj->vars.raw.unk_74 = 1;
+                    obj->vars.harpy.state = 1;
                 }
             }
             break;
 
         case 1:
             ModelActor_SetAnim(obj, 0x23, 0x100);
-            if (Obj_MoveTowards(obj, obj->vars.raw.unk_78, obj->vars.raw.unk_7C, obj->vars.raw.unk_80, 200, 500, 0)) {
-                obj->vars.raw.unk_74 = 0;
+            if (Obj_MoveTowards(obj, obj->vars.harpy.wanderX, obj->vars.harpy.wanderY, obj->vars.harpy.wanderZ, 200, 500, 0)) {
+                obj->vars.harpy.state = 0;
             }
             break;
 
@@ -192,21 +191,21 @@ void Harpy_Update(Object *obj) {
                                   gPlayer->worldPos[1] + gPlayer->height,
                                   gPlayer->worldPos[2], 550, 1400, 0)) {
                     ModelActor_StartAnim(obj, 0x27, 0x100);
-                    obj->vars.raw.unk_88 = 0;
+                    obj->vars.harpy.swoopFrames = 0;
                     obj->alerted = 0;
                 }
             } else if (obj->anim == 0x27) {
-                obj->vars.raw.unk_88++;
+                obj->vars.harpy.swoopFrames++;
                 if (Obj_MoveTowards(obj, gPlayer->worldPos[0],
                                   gPlayer->worldPos[1] + gPlayer->height,
                                   gPlayer->worldPos[2], 150, 1100, 0)) {
                     ModelActor_StartAnim(obj, 0x25, 0x100);
-                    obj->vars.raw.unk_74 = 3;
+                    obj->vars.harpy.state = 3;
                     Audio_PlaySfxAt(guRandom() % 2 + 0x1F, 1, 4000.0f, obj->worldPos, 0);
-                } else if (obj->vars.raw.unk_88 >= 29) {
+                } else if (obj->vars.harpy.swoopFrames >= 29) {
                     Obj_ReleaseAttackSlot(obj);
                     Harpy_PickWanderPoint(obj);
-                    obj->vars.raw.unk_74 = 4;
+                    obj->vars.harpy.state = 4;
                 }
             } else {
                 ModelActor_StartAnim(obj, 0x26, 0x100);
@@ -219,14 +218,14 @@ void Harpy_Update(Object *obj) {
             if (done == 1) {
                 Obj_ReleaseAttackSlot(obj);
                 Harpy_PickWanderPoint(obj);
-                obj->vars.raw.unk_74 = 4;
+                obj->vars.harpy.state = 4;
             }
             break;
 
         case 4:
             ModelActor_SetAnim(obj, 0x2A, 0x100);
-            if (Obj_MoveTowards(obj, obj->vars.raw.unk_78, obj->vars.raw.unk_7C, obj->vars.raw.unk_80, 200, 700, 0)) {
-                obj->vars.raw.unk_74 = 0;
+            if (Obj_MoveTowards(obj, obj->vars.harpy.wanderX, obj->vars.harpy.wanderY, obj->vars.harpy.wanderZ, 200, 700, 0)) {
+                obj->vars.harpy.state = 0;
             }
             break;
     }
@@ -289,7 +288,7 @@ s32 Harpy_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
                 busy = TRUE;
             }
         } else if (type == 3 || type == 4) {
-            if (other->vars.raw.unk_50 != 0 || gDialogActive != 0) {
+            if (other->vars.player.busy != 0 || gDialogActive != 0) {
                 busy = TRUE;
             }
         } else if (type == 5) {
@@ -308,7 +307,7 @@ s32 Harpy_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
                               1);
             }
             other->unk_28 = 0xAA;
-            other->vars.raw.unk_30 = 40;
+            other->vars.actor.flashStep = 40;
             if (Obj_TakeDamage(obj, other, 26) == 0) {
                 result |= 2;
             } else {
@@ -360,7 +359,7 @@ s32 Harpy_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
 
     if (damage != 0 && Obj_InHitArc(other, obj, arg7, 0xA000)) {
         obj->unk_28 = 0xC4;
-        obj->vars.raw.unk_30 = arg5;
+        obj->vars.harpy.flashStep = arg5;
         Obj_ReleaseAttackSlot(obj);
         if (Obj_TakeDamage(other, obj, damage)) {
             obj->unk_28 = 0;
