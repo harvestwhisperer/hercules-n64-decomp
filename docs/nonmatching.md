@@ -84,18 +84,18 @@ block and is allocated first) from a near-tie in priority (`Solid_Contact`: 0.42
 `suspect` or `different`. `fix` is `match` (a C change gives a full `.text` match, tested on a
 copy), `partial`, or `tool` (fixed in the toolchain emulation).
 
-### Snapshot (2026-11-28, 92 functions)
+### Snapshot (2026-11-28, 91 functions)
 
 | tier | count |
 |---|---|
 | T0 | 1 |
 | A | 15 |
-| B | 32 |
+| B | 31 |
 | C | 44 |
 | D | 0 |
 | E | 0 |
 
-The review covered 167 functions. 75 of them now match with the fixes below, and the 8
+The review covered 167 functions. 76 of them now match with the fixes below, and the 8
 behaviour differences are fixed in the C; those six functions that still don't match are tier C.
 
 The most common tags are:
@@ -163,7 +163,7 @@ Checks that find this kind of bug:
 | `Hercules_CreateNpc`, `Serena_CreateNpc`, `Serena_InitNpc` | `floorY = y` right after `worldPos[2] = z` |
 | `Iolaus_CreateNpc`, `Iolaus_InitNpc` | `worldPos[0..2]` and `floorY` right after `renderState` |
 | `EarthSpell_Create` | both loops store `kind, priority, alpha, update, floorY` in that order |
-| `iatan`, `Hercules_Footsteps`, `Cyclops_Footsteps` | one block wrapped in `do { ... } while (0);` (permuter): the search after the sign flip; `step2 = 30.0f; bank = 2;` in `case 0x176`; the second-step `if` body |
+| `iatan`, `Hercules_Footsteps`, `Cyclops_Footsteps`, `AstrFire_Update` | one block wrapped in `do { ... } while (0);` (permuter, `nm_wrapscan.py`): the search after the sign flip; `step2 = 30.0f; bank = 2;` in `case 0x176`; the second-step `if` body; `riseTimer--` |
 | `Warrior_Wander` | `do { anim = obj->anim; walkTimer--; } while (0);`, the heading fields read before the timers, `MulSin/MulCos(speed * 120.0f, ...)` passed directly in the sector branch |
 | `Satyr_KnockedDown` | `s16 speed = 0;` (permuter; the values are 0..1700) |
 | `Bird_Update` | the `% 4` result through a temporary: `pick = (...) % 4; next = pick; switch (next)` |

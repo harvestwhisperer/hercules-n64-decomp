@@ -52,38 +52,60 @@ def score(src: str, ver: str, func: str, tmpdir: Path, k: int) -> tuple[str, int
     return line, int(m.group(1)) if m else 10**6
 
 
+def scan(text: str, func: str, a) -> tuple[int, list]:
+    """Score every wrap of `func` in `text`; returns (base, [(differ, line, n, new_text)]) best first."""
+    lines = text.split("\n")
+    start, end = func_lines(lines, func)
+    ok = [i for i in range(start + 1, end) if wrappable(lines[i])]
+    variants = []
+    for i in ok:
+        for n in range(1, a.span + 1):
+            run = list(range(i, i + n))
+            if any(j not in ok for j in run):
+                break
+            ind = lines[i][:len(lines[i]) - len(lines[i].lstrip())]
+            new = lines[:i] + [ind + "do {"] + ["    " + lines[j] for j in run] + [ind + "} while (0);"] + lines[i + n:]
+            variants.append((i + 1, n, "\n".join(new)))
+    with tempfile.TemporaryDirectory(dir=ROOT / "build/wrapscan") as td:
+        _, base = score(text, a.version, func, Path(td), -1)
+        with ThreadPoolExecutor(a.j) as ex:
+            res = list(ex.map(lambda kv: score(kv[1][2], a.version, func, Path(td), kv[0]), enumerate(variants)))
+    return base, sorted(((r[1], v[0], v[1], v[2]) for v, r in zip(variants, res)), key=lambda x: x[:3])
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("-v", "--version", default="us")
     ap.add_argument("--span", type=int, default=2, help="wrap runs of 1..SPAN statements (default 2)")
+    ap.add_argument("--greedy", type=int, default=1, metavar="N",
+                    help="apply the best wrap and rescan, up to N wraps; the result is written to "
+                         "build/wrapscan/<func>.c (default 1: scan only)")
     ap.add_argument("-j", type=int, default=8)
     ap.add_argument("c_file", type=Path)
     ap.add_argument("funcs", nargs="+")
     a = ap.parse_args()
-    text = (ROOT / a.c_file).read_text()
-    lines = text.split("\n")
     (ROOT / "build/wrapscan").mkdir(parents=True, exist_ok=True)
+    orig = (ROOT / a.c_file).read_text()
     for func in a.funcs:
-        start, end = func_lines(lines, func)
-        ok = [i for i in range(start + 1, end) if wrappable(lines[i])]
-        variants = []
-        for i in ok:
-            for n in range(1, a.span + 1):
-                run = list(range(i, i + n))
-                if any(j not in ok for j in run):
-                    break
-                ind = lines[i][:len(lines[i]) - len(lines[i].lstrip())]
-                new = lines[:i] + [ind + "do {"] + ["    " + lines[j] for j in run] + [ind + "} while (0);"] + lines[i + n:]
-                variants.append((i + 1, n, "\n".join(new)))
-        with tempfile.TemporaryDirectory(dir=ROOT / "build/wrapscan") as td:
-            base_line, base = score(text, a.version, func, Path(td), -1)
-            with ThreadPoolExecutor(a.j) as ex:
-                res = list(ex.map(lambda kv: score(kv[1][2], a.version, func, Path(td), kv[0]), enumerate(variants)))
-        print(f"{func}: base {base} differing ({len(variants)} variants)")
-        better = sorted((r[1], v[0], v[1]) for v, r in zip(variants, res) if r[1] < base)
-        for d, ln, n in better[:15]:
-            tag = "MATCH" if d == 0 else f"{d} differ"
-            print(f"  {tag:10} line {ln}{'-%d' % (ln + n - 1) if n > 1 else ''}: {lines[ln - 1].strip()[:80]}")
+        text = orig
+        for rnd in range(a.greedy):
+            lines = text.split("\n")
+            base, res = scan(text, func, a)
+            better = [r for r in res if r[0] < base]
+            if rnd == 0:
+                print(f"{func}: base {base} differing ({len(res)} variants)")
+            for d, ln, n, _ in (better[:15] if a.greedy == 1 else better[:1]):
+                tag = "MATCH" if d == 0 else f"{d} differ"
+                print(f"  {tag:10} line {ln}{'-%d' % (ln + n - 1) if n > 1 else ''}: {lines[ln - 1].strip()[:80]}")
+            if a.greedy == 1 or not better:
+                break
+            text = better[0][3]
+            if better[0][0] == 0:
+                break
+        if a.greedy > 1 and text != orig:
+            out = ROOT / "build/wrapscan" / f"{func}.c"
+            out.write_text(text)
+            print(f"  -> {out.relative_to(ROOT)}")
     return 0
 
 

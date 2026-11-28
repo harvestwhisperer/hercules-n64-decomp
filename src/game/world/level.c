@@ -1063,11 +1063,11 @@ void AstrLair_InitScripts(void) {
 
 /* Lift pair: while riseTimer counts down both rise to 200 above their lower y, then sink back; the
  * sound plays while the first one moves. */
-/* NON_MATCHING: the decrement of riseTimer is scheduled after the first compare. */
-#ifdef NON_MATCHING
 void AstrFire_Update(Object *obj) {
     if (obj->vars.astrLift.riseTimer != 0) {
-        obj->vars.astrLift.riseTimer--;
+        do {
+            obj->vars.astrLift.riseTimer--;
+        } while (0);
         if (obj->worldPos[1] < obj->vars.astrLift.baseY + 200) {
             obj->worldPos[1] += 1.0f;
             if (obj->worldPos[1] > obj->vars.astrLift.baseY + 200) {
@@ -1105,9 +1105,6 @@ void AstrFire_Update(Object *obj) {
         }
     }
 }
-#else
-INCLUDE_ASM("src/game/world/level", AstrFire_Update);
-#endif
 
 /* gryplair: loads model 0x3E and ska 0xB, links the four objects gGrypStatue0..gGrypStatue3 to
  * the four sliding objects gGrypLava1..gGrypLava4 (each with a sound, moving diagonally by 6 from
