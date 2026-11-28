@@ -73,7 +73,6 @@ extern Object *gSpellEffects[15];   /* objects spawned by func_80038BC8 */
 extern u8 D_800B599C[][4];       /* glow colors of the gos shrines */
 extern u8 D_800B59B4[][4];       /* glow colors of the olympus pedestals and statues */
 extern s32 D_800B59CC;           /* step of func_8003A194 */
-extern s32 D_800BDA9C;
 extern Object *gSwitchObjects[];     /* switch objects (func_8003D4CC) */
 
 /* Front end */
@@ -2019,7 +2018,7 @@ INCLUDE_ASM("src/game/world/level", func_80039FD4);
 #endif
 
 /* chasm trigger callback, by step D_800B59CC (restarted when D_800A8684 > 0): 0 swaps in the
- * object and hides its link unk_30; 1 waits for D_800BDA98 and D_800BDA9C; 2 tilts it (rotX) at
+ * object and hides its link unk_30; 1 waits for D_800BDA98[0] and [1]; 2 tilts it (rotX) at
  * a growing speed to 0x3FFF; 3 swaps back to the link and records the frame in unk_6C. */
 void func_8003A194(Object *obj) {
     Object *link;
@@ -2039,7 +2038,7 @@ void func_8003A194(Object *obj) {
             obj->unk_68 = 0;
             break;
         case 1:
-            if (D_800BDA98[0] > 0 && D_800BDA9C > 0) {
+            if (D_800BDA98[0] > 0 && D_800BDA98[1] > 0) {
                 D_800B59CC = 2;
             }
             break;
@@ -2624,16 +2623,16 @@ void FrontEnd_MenuUpdate(Object *obj) {
                 if (gContStickX[0] < -30) {
                     dx = -1;
                     obj->timer = 9;
-                } else if (gContHeld & L_JPAD) {
+                } else if (gContHeld[0] & L_JPAD) {
                     dx = -1;
                     obj->timer = 9;
-                } else if (gContStickX[0] > 30 || (gContHeld & R_JPAD)) {
+                } else if (gContStickX[0] > 30 || (gContHeld[0] & R_JPAD)) {
                     dx = 1;
                     obj->timer = 9;
-                } else if (gContStickY[0] > 30 || (gContHeld & U_JPAD)) {
+                } else if (gContStickY[0] > 30 || (gContHeld[0] & U_JPAD)) {
                     dy = -1;
                     obj->timer = 9;
-                } else if (gContStickY[0] < -30 || (gContHeld & D_JPAD)) {
+                } else if (gContStickY[0] < -30 || (gContHeld[0] & D_JPAD)) {
                     dy = 1;
                     obj->timer = 9;
                 }
@@ -2829,10 +2828,10 @@ void FrontEnd_LanguageMenuUpdate(Object *obj) {
         case 1:
             if (Obj_TickTimer(obj)) {
                 obj->timer = 0;
-                if (gContStickY[0] > 30 || (gContHeld & U_JPAD)) {
+                if (gContStickY[0] > 30 || (gContHeld[0] & U_JPAD)) {
                     dy = -1;
                     obj->timer = 9;
-                } else if (gContStickY[0] < -30 || (gContHeld & D_JPAD)) {
+                } else if (gContStickY[0] < -30 || (gContHeld[0] & D_JPAD)) {
                     dy = 1;
                     obj->timer = 9;
                 }
@@ -3031,7 +3030,7 @@ void Demo_Update(void) {
             sDemoState = 3;
             break;
         case 3:
-            if (gDemoEnded != 0 || (gContHeld & (A_BUTTON | B_BUTTON | START_BUTTON))) {
+            if (gDemoEnded != 0 || (gContHeld[0] & (A_BUTTON | B_BUTTON | START_BUTTON))) {
                 gDemoEnded = 1;
                 Fade_Start(1, 1);
                 SetClearColor(0, 0, 0);

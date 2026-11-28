@@ -233,16 +233,16 @@ Identified while writing the C (types used in the `.c` / header):
 ## Identification pass (data)
 
 Changes made (all versions match):
-- `D_800BD214`..`D_800BD2CC` are `gIconTable[0xE3..0x111]` (us slots; `ICON()` adds 2 in PAL from
+- `gIconTable+0x38C`..`gIconTable+0x444` are `gIconTable[0xE3..0x111]` (us slots; `ICON()` adds 2 in PAL from
   slot 78): `Game_LoadSharedResources` fills the sprite frames that `tu_7A8B0` reads as
   `gIconTable[ICON(n)]` (0xE9-0xF0, 0xF1-0xF4, 0xF5-0x104 flames, 0x105-0x10C wading ripple, 0x10D
   ring, 0x10E-0x111), `Serena_LoadPlayer` the aim reticles/gauges 0xE3-0xE8; Hercules' magic item
-  icons `D_800BCE94`..`D_800BCEB8` are `gIconTable[3..12]`. The C now indexes the table.
+  icons `gIconTable+0xC`..`gIconTable+0x30` are `gIconTable[3..12]`. The C now indexes the table.
 - `gSfxVolume` is only the effects volume (audio, save, level); the per-group kill counters are a
   separate `s32 gSpawnGroupKills[8]` indexed `[group - 1]` (enemies count kills, `Spawner_Update`
   replaces them, `Area_ResetState` clears all 8). Same code: the compiler folds the `- 1` into the
   relocation, which splat shows as `gSfxVolume`.
-- `D_800BDA54` / `D_800BDA58[3]` are `gBreakableActors[7]` / `[8..10]`. The array is not item
+- `gBreakableActors+0x1C` / `gBreakableActors+0x20[3]` are `gBreakableActors[7]` / `[8..10]`. The array is not item
   models: `Breakables_LoadModels` creates one hidden actor per breakable-object model (slots 0x40-0x4A):
   `[kind]` for kinds 0..7 (drawn re-posed for type 0x20 objects by `Obj_DrawAttached`), `[8 + kind]`
   the break pieces of kinds 0..2 and `[7]` that of kind 7 (`Throwable_Fly`, `Throwable_Update`).
@@ -275,5 +275,5 @@ piece: the pause piece starts at the made-up `D_800B7A50` (0x240 into `gPauseMen
 not built here).
 
 Sizes: a size whose end is not a label makes splat emit a pad label named from each version's own
-address, which can collide with an atlas name of another version (PAL `D_800BCFAC` with
+address, which can collide with an atlas name of another version (PAL `gIconTable+0x124` with
 `sSwitchOldPos` sized 0xC); such sizes were left blank.

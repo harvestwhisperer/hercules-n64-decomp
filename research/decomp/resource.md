@@ -114,8 +114,8 @@ build OK; no function of this TU differs between versions (`research/version_map
 | `gSectors` | `gSectors` | tentative | sector table (also used by `ObjectisInSector`) |
 | `gSectorMax` | `gSectorMax` | tentative | last valid sector index |
 
-The `D_800FA8F4`/`D_800FA8F8`, `D_800AC704`, `D_800ADEBC`, `D_800F2F14`/`F18`,
-`D_800F4BEC`/`F0`, `D_800BD6CC`…`D_800BD6DC` labels are fields of the arrays above (other
+The `gResources+0x4`/`gResources+0x8`, `gSkaSlots+0xC`, `D_800ADEBC`, `gModelSlotBoundsMax+0x4`/`F18`,
+`gModelSlotBoundsMin+0x4`/`F0`, `D_800BD6CC`…`D_800BD6DC` labels are fields of the arrays above (other
 `INCLUDE_ASM` code still references some of them by label).
 
 ## Proposed atlas changes

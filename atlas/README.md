@@ -83,8 +83,11 @@ Columns: `tu,category,us,p1999,p2000,pal,status,notes`
   behaviour, another project), recorded in the journal and in `notes` ("tentative: ..." when
   weaker than a file-name string). Rename only with `atlas.py tu-rename OLD NEW "why"` (journaled
   in `renames.csv`; moves the source, rewrites configs, docs and `INCLUDE_ASM` folders).
-- **us / p1999 / p2000 / pal** — `.text` ROM range `START-END` (hex). Blank = TU absent in that version.
+- **us / p1999 / p2000 / pal** — `.text` ROM range `START-END` (hex). Blank = TU absent in that version
+  (none so far: every TU is in all four; p1999's extra audio is an asset segment, not a TU).
   Must agree with the splat configs: `atlas.py tus [--fix]`, also enforced by `atlas.py lint`.
+  A TU linked out of us order in another version says so in **notes**, `moved in <ver>: ...`
+  (checked by `tus`/`lint`; only `spsetpc` in PAL).
 - **status** — `coarse` (block not yet split into TUs), `candidate` (boundaries/identity
   unconfirmed), `split` (boundaries confirmed), `lib` (identified library object).
 

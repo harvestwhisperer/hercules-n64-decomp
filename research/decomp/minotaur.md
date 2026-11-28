@@ -109,7 +109,7 @@ time; `unk_170` state.
   `Obj_DropItem`, `Obj_InHitArc`, `Actor_OutOfRange`, `Actor_PlayFootstep`, `Actor_SpellHitUpdate`,
   `Actor_FloorHazard`; `tu_3E260.h` `ModelActor_StartAnim`; `tu_7A8B0.h` `Spark_Create(x, y, z)`.
 - Data of this TU (kept as generated pieces): `D_800B5B00` (s32, last `ModelActor_AnimOnce` result
-  of the death animation), `D_800B5B04` (s32, target angle in `Minotaur_TurnToPlayer`; `D_800B5B06` is
+  of the death animation), `D_800B5B04` (s32, target angle in `Minotaur_TurnToPlayer`; `D_800B5B04+0x2` is
   its low half read by `lhu`), `D_80146560` (`.bss` s32, wander target angle).
 - No version differences (all twelve functions `same` in p1999, p2000, pal).
 
@@ -119,7 +119,7 @@ time; `unk_170` state.
   as one expression loads `lhu 0xA` before the `andi`; the ROM order comes from a separate
   statement `angle = atan2s(...) & 0xFFFF;` first. `(u16)` casts drop the `andi`.
 - `obj->unk_8 & 0xFFFF` compiles to `lhu 0xA(obj)` and `D_800B5B04 & 0xFFFF` to
-  `lhu D_800B5B04+2` (splat's `D_800B5B06`).
+  `lhu D_800B5B04+2` (splat's `D_800B5B04+0x2`).
 - Cross-jumped calls again: `ModelActor_SetAnim(obj, state == 4 ? 0x94 : x, ...)`, the footstep
   sfx ternary and the `Obj_MoveAndLand(obj, 1/0)` ground snap are if/else with two calls; the
   three `AngleApproach` calls in `Minotaur_Wander` likewise.

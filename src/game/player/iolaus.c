@@ -44,8 +44,6 @@
 #endif
 
 /* Owned by other objects */
-extern Object *D_800BCA38[];        /* object of each model slot */
-extern s32 D_8015075C;
 extern Object *D_801460CC;          /* readable object in front of the player */
 extern Object *D_800BDA28;          /* wall object touched this frame */
 extern char gDialogNameBuf[];           /* dialog name buffer */
@@ -193,7 +191,7 @@ Object *Iolaus_CreateNpc(s32 slot, s32 x, s32 y, s32 z) {
     obj->scale[1] = 16.0f;
     obj->scale[2] = 16.0f;
     if (gCurrentArea == 0x2E) {
-        if (D_8015075C == 3) {
+        if (gDialogVars.cyclopsState == 3) {
             obj->unk_6C = Trigger_Add(obj, 6, 1, 400, 1, (char *)D_80004FD0, NULL);
         } else {
             obj->unk_6C = Trigger_Add(obj, 6, 1, 400, 1, (char *)D_80004FE0, NULL);
@@ -235,7 +233,7 @@ Object *Iolaus_InitNpc(Object *obj, s32 x, s32 y, s32 z) {
     obj->scale[1] = 16.0f;
     obj->scale[2] = 16.0f;
     if (gCurrentArea == 0x2E) {
-        if (D_8015075C == 3) {
+        if (gDialogVars.cyclopsState == 3) {
             obj->unk_6C = Trigger_Add(obj, 6, 1, 400, 1, (char *)D_80004FD0, NULL);
         } else {
             obj->unk_6C = Trigger_Add(obj, 6, 1, 400, 1, (char *)D_80004FE0, NULL);
@@ -668,7 +666,7 @@ s32 Iolaus_Attack(Object *obj) {
                 }
             }
         }
-        if (D_801460FC != 0 && (gContHeld & 0x4000)) {
+        if (D_801460FC != 0 && (gContHeld[0] & 0x4000)) {
             if (obj->unk_2C == 0 && gJumpRequest != 0 && obj->health >= 131) {
                 Obj_TakeDamage(NULL, obj, 130);
                 ModelActor_StartAnim(obj, 0x8A, 0x2D0);
@@ -715,7 +713,7 @@ s32 Iolaus_Actions(Object *obj, s32 animDone) {
     Object *found;
 
     Player_ChooseAttack(obj, NULL);
-    if ((gContHeld & 4) && obj->unk_48 != -2 && obj->unk_48 != 1) {
+    if ((gContHeld[0] & 4) && obj->unk_48 != -2 && obj->unk_48 != 1) {
         obj->unk_50 = 1;
         obj->vel[0] = obj->vel[1] = obj->vel[2] = 0.0f;
         if (obj->unk_44 >= 26 && gCamera->unk_28 != 3) {
@@ -757,7 +755,7 @@ s32 Iolaus_Actions(Object *obj, s32 animDone) {
     if (obj->unk_48 == -2) {
         return;
     }
-    if (gContHeld & 0x8000) {
+    if (gContHeld[0] & 0x8000) {
         target = Obj_FindNearestInCone(obj, 0xE, 0x38, 1400, 0x5000, 1);
         Player_ChooseAttack(obj, target);
         if (target != NULL) {
@@ -922,7 +920,7 @@ void Iolaus_Update(Object *obj) {
         D_8014606C = 0;
         gAPressed = 0;
     }
-    if ((gContHeld & 0x4000) && obj->unk_50 == 0) {
+    if ((gContHeld[0] & 0x4000) && obj->unk_50 == 0) {
         gBHeldFrames++;
     } else {
         gBHeldFrames = 0;
@@ -935,7 +933,7 @@ void Iolaus_Update(Object *obj) {
     } else {
         gZPressed = 0;
     }
-    if (gContHeld & 0x2000) {
+    if (gContHeld[0] & 0x2000) {
         gZHeldFrames++;
     } else {
         gZHeldFrames = 0;

@@ -14,9 +14,12 @@ The game's heap: a first-fit allocator with 8-byte block headers over `main_BSS_
   `Heap_FreeTag(tag)` to free every heap block with that tag. So tags group allocations by owner.
 - Lazy init: the first allocation calls `Heap_Init(main_BSS_END, 0x803FFFF0)`. The heap then
   reserves `0x801B5000..0x80296000` (0xE1000 bytes) as a permanently allocated block
-  (`Heap_Reserve`). `mainproc` checks `main_BSS_END` against `0x801DA800` ("CODE TOO BIG"). What lives
-  in the reserved hole is not established here (0xE1000 = 6 × 320×240×16bpp, or 3 × 640×480×16bpp
-  / 2 — a frame-buffer area is plausible but unproven).
+  (`Heap_Reserve`). `mainproc` checks `main_BSS_END` against `0x801DA800` ("CODE TOO BIG"). The hole is
+  six 320×240 16-bit buffers (6 × 0x25800 = 0xE1000): slot 1 `0x801DA800` is the Z buffer, slots
+  2–3 `0x80200000`/`0x80225800` the two framebuffers (`mainproc`, `main.c`); slots 0
+  (`0x801B5000`), 4 and 5 (`0x8024B000..0x80296000`) are referenced by no code in any version
+  (only `Heap_Init` builds `0x801B5000`): reserved but unused. The "CODE TOO BIG" check compares
+  `main_BSS_END` with the Z buffer, not with the reservation start, so `.bss` may run into slot 0.
 - Callers: `malloc` from ~20 game functions (incl. `Memory_Init` in MEMORY.c), `free` from ~18,
   `calloc` from zlib `zcalloc`, `free` from zlib `zcfree`; `Heap_GetLargestFree` from `ParticleGen_Update`;
   `Heap_Shrink` from `ModelSlot_LoadWithGeom`/`ModelSlot_Load` (resource loader, shrink to used length);

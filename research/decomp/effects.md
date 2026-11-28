@@ -26,8 +26,8 @@ Evidence:
   `tu_0A450/Area_Enter` (area setup → `Ambient_InitArea`).
 
 Data owned: `.data` `sWeatherWindAngle` (weather wind angle), `sAmbientKinds` (32-byte table of ambient
-particle kinds), `sAmbientKind8Colors` (four RGBA colours for ambient kind 8; `D_800B8185..87` are bytes
-inside it), `sAmbientWindAngle` (area 9 ambient wind angle). `.bss` `sAmbientKind4Frames..D_8017A8EC`: image
+particle kinds), `sAmbientKind8Colors` (four RGBA colours for ambient kind 8; `sAmbientKind8Colors+0x1..87` are bytes
+inside it), `sAmbientWindAngle` (area 9 ambient wind angle). `.bss` `sAmbientKind4Frames..sLightningBoltImages+0x4`: image
 lists of the effect objects (see the per-function table) and the ambient frame lists; globals
 `gCyclopsShockwaveImage`, `gSpellEffectCount` (count of live column/shock-wave/ring objects; also read by
 `tu_272F0/func_800269B8`), `gHitEffect` (current hit effect, read by tu_66C50, tu_0A450,
@@ -156,13 +156,13 @@ The TU itself has no name evidence (`effects`/`fx` would be descriptive only).
 ## Proposed atlas changes
 
 - Sizes: `gSpellTargets` 0x14 (`Object *[5]`, effect targets), `sLightningBoltImages` 0x8 (`s32[2]`, so
-  `D_8017A8EC` is its element 1, not a symbol), `sFireSpellImages` 0x14 (`s32[5]`), `sIceBeamImage`,
+  `sLightningBoltImages+0x4` is its element 1, not a symbol), `sFireSpellImages` 0x14 (`s32[5]`), `sIceBeamImage`,
   `sShockwaveImage`, `D_8017A854` `s32[1]` (their addresses stay in saved registers), the ambient
   frame lists `sAmbientKind4Frames[4]`, `sAmbientKind8Frames[4]`, `sAmbientKind10Frames[4]`, `sAmbientKind1Frames[5]`,
-  `sAmbientKind2Frames[6]`; `sAmbientKinds` 0x20 (`u8[32]`), `sAmbientKind8Colors` 0x10 (`u8[16]`; `D_800B8185..87` are
+  `sAmbientKind2Frames[6]`; `sAmbientKinds` 0x20 (`u8[32]`), `sAmbientKind8Colors` 0x10 (`u8[16]`; `sAmbientKind8Colors+0x1..87` are
   bytes inside it).
-- `D_800BD22C`, `D_800BD24C`, `D_800BD25C`, `D_800BD27C`, `D_800BD29C`, `D_800BD2BC`,
-  `D_800BD2C0` are `gIconTable[0xE9]`, `[0xF1]`, `[0xF5]`, `[0xFD]`, `[0x105]`, `[0x10D]`,
+- `gIconTable+0x3A4`, `gIconTable+0x3C4`, `gIconTable+0x3D4`, `gIconTable+0x3F4`, `gIconTable+0x414`, `gIconTable+0x434`,
+  `gIconTable+0x438` are `gIconTable[0xE9]`, `[0xF1]`, `[0xF5]`, `[0xFD]`, `[0x105]`, `[0x10D]`,
   `[0x10E]` (PAL index + 2); the C indexes `gIconTable` instead.
 - Notes: `gSectorWeather` weather intensity of the sector, `gWeatherState` weather state (0 off,
   1 steady, 2 changing), `gWeatherDrift` weather drift (`f32[3]`), `sWeatherCells` weather cell grid,
@@ -214,7 +214,7 @@ entries, two past the end into `D_800BDE9C`/`gMnemAimTarget`), `gSpellGlowImage`
 `gWadeRipple` wading ripple, `gWeatherState`/`gWeatherDrift`/`gSectorWeather`/`sWeatherWindAngle`/`sWeatherCells`
 weather state/drift/sector intensity/wind/cells, `gAmbientMode`/`gAmbientDrift`/`sAmbientWindAngle`/
 `sAmbientParticles`/`sAmbientKinds`/`sAmbientKind8Colors` ambient mode/drift/wind/particles/kinds/colours, the
-image lists `sAmbientKind4Frames..D_8017A8EC` (inner labels noted as elements).
+image lists `sAmbientKind4Frames..sLightningBoltImages+0x4` (inner labels noted as elements).
 
 `ParticleGen_Create` now takes `f32 *pos, s32 *rot, s32 count` (callers lost their `(s32)` casts).
 `Particle` → `Particle`, `AmbientParticle` → `AmbientParticle` proposed; their `scaleX/Y`,

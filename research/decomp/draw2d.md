@@ -121,8 +121,8 @@ Findings worth a look elsewhere:
 ## Proposed atlas changes
 
 - `gFont0` and `gFontDigits`: size 0x10, type `Font`; delete the field labels
-  `D_800B4392`, `D_800B4394`, `D_800B4398`, `D_800B439C`, `D_800B43A2`, `D_800B43A4`,
-  `D_800B43A8`, `D_800B43AC` (the C reads them as struct members; they stay as labels in the
+  `gFont0+0x2`, `gFont0+0x4`, `gFont0+0x8`, `gFont0+0xC`, `gFontDigits+0x2`, `gFontDigits+0x4`,
+  `gFontDigits+0x8`, `gFontDigits+0xC` (the C reads them as struct members; they stay as labels in the
   generated `.data` only).
 - `gFontDigitsGlyphs`: size 0x460 (`u8[14][10][8]`). `gGlyphWidths`: `u8[256]`.
 - `gFontHeight` is a 0xC label: only its first word (font height) is read; the next two words

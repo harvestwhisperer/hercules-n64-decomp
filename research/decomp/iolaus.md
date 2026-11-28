@@ -16,7 +16,7 @@ The playable character of player types 3 and 4 and his idle (NPC) form. Proposed
 - **Dialogs**: the TU's only strings are `"DLIOLAS_THRACE"`, `"DLIOLAS_VINES"`, `"DLIOLAS_NOVINES"`;
   the `.data` table `gIolausDialogs` (dialog of the idle form per area, like `gSerenaDialogs`) points at
   them (area 0: NOVINES, 1: VINES, 2–6: NOVINES, 7: THRACE). In area 0x2E the idle form picks VINES when
-  `D_8015075C == 3`, else NOVINES.
+  `gDialogVars+0x6C == 3`, else NOVINES.
 - **Player type 3–4 update**: `Pause_Update` accepts START only while the player's `unk_170` is
   `Iolaus_Update` (types 3–4), `Hercules_Update` (1–2) or `Serena_Update` (5).
 
@@ -129,16 +129,16 @@ but cannot be enabled until the `.rodata` boundary moves). Readable C for all.
   literal replaces the stub).
 - `D_80004FE0` size 0x10 (done by `gen_c --typed`).
 - `gIolausDialogs`: `char *[]`, 0x104 bytes up to `D_800B69C4` (65 entries, or 64 + an unused word).
-- `gIolausPaths`: `WalkPath[3]` (0x150); labels `D_80151F44`..`D_8015203C` are inside it.
+- `gIolausPaths`: `WalkPath[3]` (0x150); labels `gIolausPaths+0x4`..`gIolausPaths+0xFC` are inside it.
   Area 0x3C's 14 points run from path 0 into path 1 (inside the array, harmless).
 - `D_80005564`, `D_80005570`, `D_8000557C`, `D_80005588`, `D_80005594`: `Vec3f` (size 0xC each,
-  static); `D_800055A0`: `Vec3f[14]` (0xA8; labels `D_800055AC`..`D_8000563C` inside it, no longer
+  static); `D_800055A0`: `Vec3f[14]` (0xA8; labels `D_800055A0+0xC`..`D_800055A0+0x9C` inside it, no longer
   emitted).
 - `Object`: `unk_40` is used signed here (`(s32)` casts for `> 0` / `< 11` / `> 0` tests that the ROM
   does with `slti`/`bgtz`/`blez`): proposed `s32` instead of `u32` (check the sound-emitter users).
   `unk_78`, `unk_7C`, `unk_84`: `Object *` (trails); `unk_88` player stick magnitude; `unk_5C`/`unk_60`
   vine height / top (s32).
-- `D_80145F74` is `gDialogCamTargets[1]` (Iolaus' dialog camera target), written as an array element.
+- `gDialogCamTargets+0x4` is `gDialogCamTargets[1]` (Iolaus' dialog camera target), written as an array element.
 - `D_800BDA28` (`extern Object *`): wall object touched this frame (`= gWallObject`); passed to
   `HitEffect_Create`.
 - `Iolaus_Actions` is declared `s32` though it returns nothing: only an int-returning declaration

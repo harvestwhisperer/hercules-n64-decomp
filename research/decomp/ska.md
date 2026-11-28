@@ -74,7 +74,7 @@ the node offset rotated by the parent's R and scaled by the parent's scale; one 
 | `ska_rewind` | rewind the stream; values = bind pose in stream units | `ska_load`, `ska_anim_set_time`, `ska_decode_key` | matching | `ska_rewind` (tentative) |
 | `ska_decode_key` | decode the next key (format above) into `value[]`, optionally into a pose | `ska_anim_set_time` | NON_MATCHING: generic bit-reader macros; the ROM's reader has a `switch` per residual width (1–7, nine jump tables `jtbl_80002CF0`…`jtbl_80002DF0`), ~0xA00 bytes larger | `ska_decode_key` (tentative) |
 | `Model_BuildNodeMatrices` | node matrices, recursive (above) | `tu_3E260` `ModelActor_Draw`, `Obj_DrawAttached`, `ModelActor_DrawAttached`; itself | matching | `Model_BuildNodeMatrices` (tentative) |
-| `Shadow_Draw` | drop shadow `(pos, size, flags)`: 16×16 I8 texture `D_800BCEF4`, up to 9 upward triangles per frame within `size`, alpha from height above the ground (`gGeomHits[0].pos.y`, not with flags bit 1) and depth, fog with bit 0 | `object/Obj_DrawAll` | NON_MATCHING: display-list store scheduling around `rsc_get_data` and in the per-object setup | `Shadow_Draw` (tentative) |
+| `Shadow_Draw` | drop shadow `(pos, size, flags)`: 16×16 I8 texture `gIconTable+0x6C`, up to 9 upward triangles per frame within `size`, alpha from height above the ground (`gGeomHits[0].pos.y`, not with flags bit 1) and depth, fog with bit 0 | `object/Obj_DrawAll` | NON_MATCHING: display-list store scheduling around `rsc_get_data` and in the per-object setup | `Shadow_Draw` (tentative) |
 
 ## Proposed renames
 
@@ -101,11 +101,11 @@ the node offset rotated by the parent's R and scaled by the parent's scale; one 
 - `Object`: `pad_178` → `SkaAnim *unk_178` (the SKA player; `tu_3E260`).
 - `ModelHeader`: `unk_0E` is the root node index; `nodes` could be `ModelNode *` (the code
   casts it through `MODEL_NODE`).
-- `.bss`: `sShadowVtx` is `Vtx[2][30]` (0x3C0); `D_80146192`…`D_8014619F` are interior labels
+- `.bss`: `sShadowVtx` is `Vtx[2][30]` (0x3C0); `sShadowVtx+0x2`…`sShadowVtx+0xF` are interior labels
   (fields of element 0) — keep as interior or remove; `sShadowVtxCount` is an `s32` padded to 0x10.
 - `.data`: `sSkaDefaultScaleRange` `f32[2]`, `sIdentity3` `f32[3][3]`, `sShadowFrame` `s32` (= -1).
-- `D_8014E3CC` is `gGeomHits[0].pos.y`; `D_801466B4` is `gGeomSubset[0].tri` (interior labels).
-- `D_800BCEF4` (`tu_0A450`): drop shadow texture resource, added to `tu_0A450.h`.
+- `gGeomHits+0x1C` is `gGeomHits[0].pos.y`; `gGeomSubset+0x4` is `gGeomSubset[0].tri` (interior labels).
+- `gIconTable+0x6C` (`tu_0A450`): drop shadow texture resource, added to `tu_0A450.h`.
 - `Shadow_Draw`'s existing prototype names its third argument `arg2`; now `flags` (bit 0
   fog, bit 1 no height fade).
 

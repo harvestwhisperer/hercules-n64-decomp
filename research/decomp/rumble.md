@@ -61,8 +61,8 @@ for a number of ticks.
 ## Proposed atlas changes
 
 - Sizes/types: `gRumblePulseTimes` `s32[2][10]` (0x50); `sRumbleThread` `OSThread` + `u8[0x800]` stack (0x9B0,
-  as splat has it; the stack has no label); `sRumbleCmdRing` `ThreadCmd[4]` (0x20; `D_80145D84` is
-  `sRumbleCmdRing[0].arg`); `sRumbleTickMsg` `ThreadCmd` (0x8; `D_80145DAC` is its `.arg`);
+  as splat has it; the stack has no label); `sRumbleCmdRing` `ThreadCmd[4]` (0x20; `sRumbleCmdRing+0x4` is
+  `sRumbleCmdRing[0].arg`); `sRumbleTickMsg` `ThreadCmd` (0x8; `sRumbleTickMsg+0x4` is its `.arg`);
   `sRumbleMesgBuf` `OSMesg[4]`; `sRumbleTimer` `OSTimer`; `gRumbleQueue` `OSMesgQueue` (0x18).
 - `ThreadCmd` (`include/types/audio.h`, "Audio thread command") is now also the rumble command:
   its comment could say so, or it could get a shared name (`{cmd, arg}` thread command).

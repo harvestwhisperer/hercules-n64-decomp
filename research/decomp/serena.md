@@ -58,7 +58,7 @@ from 0xF, two boxes (head, body) of 8 corners), `D_800B7808`/`D_800B780C` (foots
 | Function | What | Callers | Status | Proposed name |
 |---|---|---|---|---|
 | `Serena_LoadModel` | alloc tag 1: model slot 5 (0x4B7), animations 0x5F, 0x62 | `level/func_8003843C`, `level/Olympus_InitScripts` | matching | `Serena_LoadModel` (tentative) |
-| `Serena_LoadPlayer` | alloc tag 9: 18 player animations, HUD images `D_800BD214..D_800BD228` (two TLUTs through `Tlut_ClearAlphaAt`), then the same as `Serena_LoadModel` (inlined by hand) | `tu_0A450/Area_Enter`, `Player_Switch` | matching (PAL IDs with `RES()`) | `Serena_LoadPlayer` (tentative) |
+| `Serena_LoadPlayer` | alloc tag 9: 18 player animations, HUD images `gIconTable+0x38C..gIconTable+0x3A0` (two TLUTs through `Tlut_ClearAlphaAt`), then the same as `Serena_LoadModel` (inlined by hand) | `tu_0A450/Area_Enter`, `Player_Switch` | matching (PAL IDs with `RES()`) | `Serena_LoadPlayer` (tentative) |
 | `Serena_CreateNpc` | create the idle form (type 0x31) at (x, y, z) with the area's `gSerenaDialogs` dialog trigger; slot `D_800BCA38[5]`, dialog camera `gDialogCamTargets[11]` | `level/func_8003843C`, `level/Olympus_InitScripts` (when the player is another character) | NON_MATCHING: int→float conversion scheduling (8 insns) | `Serena_CreateNpc` (tentative) |
 | `Serena_InitNpc` | the same on an existing object (`D_800BCA38[obj->unk_10]`) | `tu_0A450/Player_Switch` | NON_MATCHING: same (8 insns) | `Serena_InitNpc` (tentative) |
 | `Serena_NpcUpdate` | idle update: distance cull, land once, face the player, animation 0x62 unless a dialog animates | `unk_170` of the two above | matching | `Serena_NpcUpdate` (tentative) |
@@ -125,7 +125,7 @@ is Iolaus.
 - `gAimTarget` (`tu_0A450.h`: `extern s32`) is a 0x18-byte record, now `AimTarget` in
   `include/types/` (`obj`, `dist`, `box`, `unk_0C`, `x0/y0/x1/y1`); this TU reaches it through a
   cast. Proposed: `extern AimTarget gAimTarget;` (main.c's `gAimTarget = 0` becomes
-  `gAimTarget.obj = NULL`); `D_800BDD30` is its `box` field.
+  `gAimTarget.obj = NULL`); `gAimTarget+0x8` is its `box` field.
 - `gSerenaPath`: `WalkPath` (0x70; `.bss` size). Area 0x3D's path has 11 points, so
   `Serena_InitPath` writes 0x18 bytes past it, over `gPauseSavedFov`, `D_80152564`, `D_80152568`,
   `D_8015256C`, `gInventoryPage`, `0x80152574` (pause `.bss`): either a real overflow (harmless,
@@ -133,14 +133,14 @@ is Iolaus.
   later than 0x80152560 (pause's `.bss` is still a generated piece). Unresolved.
 - `gSerenaDialogs` size 0x100 (`char *[64]`); `gAimBoxes` `f32[][2][8][3]` (labels `D_800B6C08`,
   `D_800B6C0C` are inside it); `D_80006764` `Vec3f[1]`, `D_80006770` `Vec3f[11]` (labels
-  `D_8000677C`..`D_800067E8` are inside it and no longer emitted).
-- `D_80145F9C` is `gDialogCamTargets[11]` (dialog camera target of this character) and `D_800BCA4C` is
+  `D_80006770+0xC`..`D_80006770+0x78` are inside it and no longer emitted).
+- `gDialogCamTargets+0x2C` is `gDialogCamTargets[11]` (dialog camera target of this character) and `D_800BCA38+0x14` is
   `D_800BCA38[5]`; both written as array elements here.
 - `Object`: split pads `unk_A8` (previous animation), `unk_120` (f32, scan reach), `unk_178`
   (`void *`, animation state `Unk_80074730`: `u16 *unk_0` header with the frame count at [1],
   `f32 unk_1C` current frame). New types in `unknown.h`: `AimTarget`, `Unk_80074730`,
   `LockOnEntry` (lock-on candidate `{Object *obj; s16 dist;}`, `gLockOnList[10]`),
-  `LevelInfo` (`gLevelTable` entry `{mojoId, texBankId, char name[12]}`; `D_800B54A4` is
+  `LevelInfo` (`gLevelTable` entry `{mojoId, texBankId, char name[12]}`; `gLevelTable+0x8` is
   `gLevelTable[0].name`).
 - **`Thief_Contact` arity**: every call site (all 9: `tu_56610/Arrow_Update`,
   `tu_66C50/Iolaus_ScanContacts`, `tu_304C0/Obj_BumpActors`, `Actor_SpellHitUpdate`, `tu_6BA50/Hercules_ScanContacts`,
@@ -198,5 +198,5 @@ target, s32)` fires the arrow).
 `gSerenaPath` really is 0x70 bytes: pause's first `.bss` label `gPauseSavedFov` (0x80152560) is
 referenced by pause itself, so the cut is right and the 11-point path of area 0x3D writes 0x18
 bytes into pause's `.bss` (`gPauseSavedFov`, `D_80152564`, `D_80152568`, `D_8015256C`,
-`gInventoryPage[0..1]`; the same distance in every version). `D_801524F4..D_80152554` are its
+`gInventoryPage[0..1]`; the same distance in every version). `gSerenaPath+0x4..gSerenaPath+0x64` are its
 points (atlas notes). `Serena_LockedUpdate` is the locked-controls update set by `tu_0A450`.

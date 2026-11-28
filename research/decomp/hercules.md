@@ -63,7 +63,7 @@ duration, range, mode flags), `D_800B6AF8`/`D_800B6AFC` (footstep flags); `.bss`
 | Function | What | Callers | Status | Proposed name |
 |---|---|---|---|---|
 | `Hercules_LoadModel` | alloc tag 1: model of player type `type` (1: slot 1 = 0x49A, else slot 2 = 0x49B), idle animation 0x156 | `level/func_8003843C`, `Cave_InitScripts`, `Thrace_InitScripts`, `Olympus_InitScripts` | matching (PAL `RES()`) | `Hercules_LoadModel` (tentative) |
-| `Hercules_LoadPlayer` | alloc tag 5: 60 player animations (0x13B..0x17B), four `func_8001B018` slots 0x59–0x5C, five HUD image/TLUT pairs `D_800BCE94..D_800BCEB8` (`Tlut_ClearAlphaAt`), then the same as `Hercules_LoadModel` | `tu_0A450/Area_Enter`, `Player_Switch` | matching (PAL `RES()`) | `Hercules_LoadPlayer` (tentative) |
+| `Hercules_LoadPlayer` | alloc tag 5: 60 player animations (0x13B..0x17B), four `func_8001B018` slots 0x59–0x5C, five HUD image/TLUT pairs `gIconTable+0xC..gIconTable+0x30` (`Tlut_ClearAlphaAt`), then the same as `Hercules_LoadModel` | `tu_0A450/Area_Enter`, `Player_Switch` | matching (PAL `RES()`) | `Hercules_LoadPlayer` (tentative) |
 | `Hercules_CreateNpc` | create the idle form (type 0x27) in slot `slot` at (x, y, z), dialog trigger `gHerculesDialogs[area]`, health 2000, `gDialogCamTargets[0]` | `level/*` (as `Hercules_LoadModel`) | NON_MATCHING: int→float scheduling (8 insns, the known creator issue) | `Hercules_CreateNpc` (tentative) |
 | `Hercules_InitNpc` | the same on an existing object | `tu_0A450/Player_Switch` | matching | `Hercules_InitNpc` (tentative) |
 | `Hercules_NpcUpdate` | idle update: distance cull, land once, face the player, animation 0x156 unless a dialog animates | `unk_170` of the two above | matching | `Hercules_NpcUpdate` (tentative) |
@@ -127,13 +127,13 @@ Totals: 24 functions, 16 matching, 8 NON_MATCHING (readable C for all).
   TU's `.rodata` should start there (owner `tu_6BA50`; new labels per string, `D_80005760` goes).
   Then the strings can be written in C with `gHerculesDialogs`.
 - `gHerculesDialogs`: `char *[64]` (0x100); `gHerculesPaths`: `WalkPath[8]` (0x380; labels
-  `D_80152174`..`D_801523A4` are inside it); `D_8000602C`..`D_800061E8`: `Vec3f` each (0xC),
+  `gHerculesPaths+0x4`..`gHerculesPaths+0x234` are inside it); `D_8000602C`..`D_800061E8`: `Vec3f` each (0xC),
   now `static const` in C.
 - `sMagicEffect` (`void (*)(Object *)`) is declared in `tu_6BA50.h`: `atlas.py lint` reads a
   function-pointer `extern` in `src/` as a prototype.
 - `D_800BCC74` is an `Object *` (wall hit by the attack); `gHitEffect` an `Object *`.
-- `D_801506F4` is `gDialogVars.unk_4`; `D_80151880`/`D_80151884` are `gTriggers[i]` fields
-  (stride 0x3C); `D_800B65B0`/`C8`/`E0`/`F8` are `gItems[59..62][0]` (no longer referenced as
+- `gDialogVars+0x4` is `gDialogVars.unk_4`; `gTriggers+0x8`/`gTriggers+0xC` are `gTriggers[i]` fields
+  (stride 0x3C); `gItems+0x588`/`C8`/`E0`/`F8` are `gItems[59..62][0]` (no longer referenced as
   labels).
 - `Object` (report only, no layout change): for the player, `unk_38` held object, `unk_4C.w`
   grabbed/lifted `Object *` (the union's `w` is used as a pointer), `unk_7C` dodge/guard,
@@ -156,8 +156,8 @@ Totals: 24 functions, 16 matching, 8 NON_MATCHING (readable C for all).
   in us and p2000.
 - `Hercules_ScanContacts` (PAL +10 insns, `#if defined(VERSION_PAL)`): proposed line: "`Hercules_ScanContacts`
   (Hercules' collision scan): the push icon for a type-0x20 object checks `gThrownObject` (a
-  type-0x20 object of the same `unk_30` group: 0–2, or 7) instead of `D_800BDA58[unk_30]` /
-  `D_800BDA54` having `update == Obj_NoOp`". The function is NON_MATCHING in every version
+  type-0x20 object of the same `unk_30` group: 0–2, or 7) instead of `gBreakableActors+0x20[unk_30]` /
+  `gBreakableActors+0x1C` having `update == Obj_NoOp`". The function is NON_MATCHING in every version
   (register allocation); the PAL block compiles to the ROM's instructions.
 - `Hercules_LoadModel`, `Hercules_LoadPlayer`: PAL resource IDs (`RES(us, pal)`): animations and models
   −0x1E, `func_8001B018` slots −0x1F, images +2/−0x1E/−0x1F/−0x20.
@@ -188,7 +188,7 @@ Totals: 24 functions, 16 matching, 8 NON_MATCHING (readable C for all).
 
 ## Identification pass (data)
 
-- `D_800BCE94`..`D_800BCEB8` are `gIconTable[3..12]` (magic item icons and TLUTs), now indexed.
+- `gIconTable+0xC`..`gIconTable+0x30` are `gIconTable[3..12]` (magic item icons and TLUTs), now indexed.
 - `sMagicWindup`..`D_800B6AF0` (`.data`): the armed magic item of `Hercules_Spells` (wind-up frames,
   started, damage, effect function `sMagicEffect`, duration, range, hit-all flag, state/unk_30 values).
 - `Hercules_LockedUpdate` is the update `Player_TakeControl` sets for types 1/2 (controls locked);

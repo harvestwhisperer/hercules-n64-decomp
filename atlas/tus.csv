@@ -164,7 +164,7 @@ lib/libultra/src/io/ai,lib,9E2A0-9E2C0,9E2A0-9E2C0,9E3E0-9E400,9E8C0-9E8E0,lib,l
 lib/libultra/src/io/sptask,lib,9E2C0-9E500,9E2C0-9E500,9E400-9E640,9E910-9EB50,lib,libgultra 2.0I
 lib/libultra/src/io/sp,lib,9E500-9E520,9E500-9E520,9E640-9E660,9EB50-9EB70,lib,libgultra 2.0I
 lib/libultra/src/io/spsetstat,lib,9E520-9E530,9E520-9E530,9E660-9E670,9EB70-9EB80,lib,libgultra 2.0I
-lib/libultra/src/io/spsetpc,lib,9E530-9E560,9E530-9E560,9E670-9E6A0,9E8E0-9E910,lib,libgultra 2.0I
+lib/libultra/src/io/spsetpc,lib,9E530-9E560,9E530-9E560,9E670-9E6A0,9E8E0-9E910,lib,"libgultra 2.0I; moved in pal: linked before sptask (us, p1999, p2000: after spsetstat)"
 lib/libultra/src/io/sprawdma,lib,9E560-9E5F0,9E560-9E5F0,9E6A0-9E730,9EB80-9EC10,lib,libgultra 2.0I
 lib/libultra/src/io/sptaskyield,lib,9E5F0-9E610,9E5F0-9E610,9E730-9E750,9EC10-9EC30,lib,libgultra 2.0I
 lib/libultra/src/io/sptaskyielded,lib,9E610-9E660,9E610-9E660,9E750-9E7A0,9EC30-9EC80,lib,libgultra 2.0I

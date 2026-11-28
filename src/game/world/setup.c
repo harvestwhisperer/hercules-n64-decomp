@@ -27,9 +27,6 @@ extern s32 gDialogBoxLoaded;
 extern s32 gWeatherState;
 extern s32 D_800BDE9C;
 extern s32 gSaveSlot;
-extern f32 gWeatherDrift;
-extern f32 D_800C81A4;
-extern f32 D_800C81A8;
 extern s32 gLanguage;
 extern s32 gDemoEnded;
 extern s32 gMusicFadeStep; /* music volume change per frame */
@@ -119,7 +116,7 @@ void func_800269B8(void) {
     gMnemAimTarget = NULL;
     D_800BDE9C = 0;
     gSaveSlot = 0;
-    gWeatherDrift = D_800C81A4 = D_800C81A8 = 0.0f;
+    gWeatherDrift[0] = gWeatherDrift[1] = gWeatherDrift[2] = 0.0f;
     D_800BCCF0 = 1.0f;
     memset((char *)gDialogFaceRsc, -1, sizeof(gDialogFaceRsc));
     gDemoPlaying = 0;

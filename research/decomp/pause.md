@@ -69,14 +69,14 @@ Screens:
   `obj->unk_94 * 4` of them (`unk_94` = first row shown, `unk_90` = items owned, counted by
   `Pause_OpenInventory`, which also loads every listed item's icon with `Item_LoadIcon(gItems[i][5], i)`).
   Arrows (us 414/413, TLUT 412) show more rows above/below. `obj->unk_78` = cursor slot; its
-  item's name (`gItemTable[item][0]`) is printed under the grid, `Inventory_DrawCursor` draws the cursor
+  item's name (`gItems+0x10[item][0]`) is printed under the grid, `Inventory_DrawCursor` draws the cursor
   (a frame in colors cycling with `gFrameCount`), `Inventory_DrawCurrentMark` a white frame on the current item
-  `gDialogVars.unk_C8` (`D_801507B8`, "%CURRINV"). A on a filled slot makes it the current item
+  `gDialogVars.unk_C8` (`gDialogVars+0xC8`, "%CURRINV"). A on a filled slot makes it the current item
   (sfx 0x86, and clears `gIconTable[13]` so the HUD reloads the icon); on an empty slot sfx 0x88.
 
 `gIconTable` (tu_0A450 `.bss`, us 0x800BCE88) is one array: `Pause_DrawStats` addresses
 `gIconTable[gItems[i][5]]` relative to the register holding `&gIconTable[43]` (CSE of a related
-address, only possible within one object), `Pause_Update` only matches with `D_800BCEBC` written
+address, only possible within one object), `Pause_Update` only matches with `gIconTable+0x34` written
 as an array element (`gIconTable[13]`: the store then keeps its place before the loads through
 `obj`), and in PAL every slot from 78 on moves up by 2 because the PAL title takes 78–79.
 `gItems[i][5]` is the item's icon slot (pairs: image, TLUT), `Item_LoadIcon(slot, item)` loads the
@@ -132,9 +132,9 @@ item's icon into it.
 
 ## Proposed atlas changes
 
-- `gIconTable`: an `s32` array (us 0x800BCE88; at least up to `[228]` in PAL). `D_800BCE8C`,
-  `D_800BCEBC` (= `[13]`, the HUD current-item icon, 0 = reload), `D_800BCEC0`, `D_800BCF2C`…
-  `D_800BCFDC`, `D_800BD0D8`/`D_800BD0DC`, `D_800BD208`/`D_800BD20C`/`D_800BD210` and PAL
+- `gIconTable`: an `s32` array (us 0x800BCE88; at least up to `[228]` in PAL). `gIconTable+0x4`,
+  `gIconTable+0x34` (= `[13]`, the HUD current-item icon, 0 = reload), `gIconTable+0x38`, `gIconTable+0xA4`…
+  `gIconTable+0x154`, `gIconTable+0x250`/`gIconTable+0x254`, `gIconTable+0x380`/`gIconTable+0x384`/`gIconTable+0x388` and PAL
   `D_pal_800BD5E0`/`D_pal_800BD5E4` (= PAL `[78]`/`[79]`) are elements; the C here addresses them
   only as `gIconTable[...]`. I declared `extern s32 gIconTable[];` in `tu_0A450.h`.
 - `gPauseMenu` is the "PAUSED" menu table (0x248 bytes, type `PauseMenu`) and belongs to
@@ -142,7 +142,7 @@ item's icon into it.
   ("object start before the first referenced label") is its last 8 bytes, not an object start, so
   pause's `.data` starts at `gPauseMenu`. Sizes: `gPauseMenu`, `gLevelSelect1`, `gLevelSelect2`,
   `gLevelSelect3` 0x248 each.
-- `.bss`: `gInventoryPage` is `s32[12]` (size 0x30); `D_8015259C` is its element 11, not a symbol.
+- `.bss`: `gInventoryPage` is `s32[12]` (size 0x30); `gInventoryPage+0x2C` is its element 11, not a symbol.
   `gPauseHeapReserve` (size 0xC in the bss piece) is a `void *` (the rest is padding).
 - `gItems` (dialog.h): word 3 = listed in the inventory, word 5 = icon slot in `gIconTable`.
 - Prototypes added: `Hud_DrawHealthBar(s32 x, s32 y, f32 fraction, s32 arg3, s32 alpha)` (health

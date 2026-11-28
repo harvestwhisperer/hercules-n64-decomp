@@ -118,7 +118,7 @@ Reproduce with `tools/version_map.py pal` (`research/version_map/us_pal.tsv`) an
     100 does not fade the music in and also frees the language menu's resources
     (`gMenuResIds[24..37]`); `FrontEnd_LanguageMenuUpdate` language IDs +2.
   - `Hercules_ScanContacts`: the push icon for a type-0x20 object checks `gThrownObject` (a
-    type-0x20 object of the same `unk_30` group) instead of `D_800BDA58[unk_30]` / `D_800BDA54`
+    type-0x20 object of the same `unk_30` group) instead of `gBreakableActors+0x20[unk_30]` / `gBreakableActors+0x1C`
     having `update == Obj_NoOp`.
 - Immediates only (57): mostly resource IDs that moved with the archive changes. Characterized:
   `Fade_Start` and `Fade_ResetDissolve` (dissolve pattern and TLUT `0x68C`/`0x68B` → `0x66D`/`0x66C`),

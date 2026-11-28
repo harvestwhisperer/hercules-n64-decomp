@@ -78,8 +78,8 @@ Object draw routines and a few immediate-mode drawing helpers. Evidence:
 - `Gfx_SetupView` (main.h `void(void)`) is called with three s32 (camera position, truncated)
   from `Camera_SetViewRotation`; the C uses a function-pointer cast. The prototype could become
   `void Gfx_SetupView(s32 x, s32 y, s32 z)` with unused parameters.
-- `gSceneLights` is `s32[15]`; `D_800BD68C`, `D_800BD690`, `D_800BD6A0`..`A8` are its elements
-  1, 2, 6..8 (not separate symbols). `gPlayerNodePos` is `f32[3]` (`D_800BD35C/60` are elements).
+- `gSceneLights` is `s32[15]`; `gSceneLights+0x4`, `gSceneLights+0x8`, `gSceneLights+0x18`..`A8` are its elements
+  1, 2, 6..8 (not separate symbols). `gPlayerNodePos` is `f32[3]` (`gPlayerNodePos+0x4/60` are elements).
 - Sizes: `sSavedAmbient`, `sSavedLight1Color` u8[3]; `gViewRotInv` f32[3][3] (0x24).
 - `DrawScreenGourQuad` returns s32 (header updated); `func_80014044`, `Obj_DrawModel` return s32.
 

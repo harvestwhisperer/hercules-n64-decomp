@@ -23,7 +23,6 @@
  * unk_4C until thrown), 4 and 5 two projectile attacks (ParticleGen_Create, also held in unk_4C).
  * unk_78 is a glow child object, sound a sound emitter while rising. */
 
-extern Object *D_800BCA38[]; /* object of each model slot */
 extern s32 gMnemPalmMtxLocal;
 extern s32 gMnemHeadMtxLocal;
 extern s32 gMnemPalmMtx;

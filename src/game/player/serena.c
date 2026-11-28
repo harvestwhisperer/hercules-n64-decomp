@@ -56,7 +56,6 @@
 #endif
 
 /* Owned by other objects */
-extern Object *D_800BCA38[];        /* object of each model slot */
 extern s32 gSectorWeather;
 extern s32 gDemoEnded;
 extern s32 D_800BDA04;              /* pitch to the locked target, -1 for none */
@@ -514,7 +513,7 @@ void Serena_Update(Object *obj) {
         gAPressed = 0;
         D_8014606C = 0;
     }
-    if (gContHeld & 0x4000) {
+    if (gContHeld[0] & 0x4000) {
         gBHeldFrames++;
     } else {
         gBHeldFrames = 0;
@@ -528,7 +527,7 @@ void Serena_Update(Object *obj) {
         } else {
             gZPressed = 0;
         }
-        if (gContHeld & 0x2000) {
+        if (gContHeld[0] & 0x2000) {
             gZHeldFrames++;
         } else {
             gZHeldFrames = 0;

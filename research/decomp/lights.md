@@ -29,7 +29,7 @@ color used by `Gfx_BeginFrame` (src/game/core/main): `gSPLight(&gLight1[buf], 1)
 
 ## Proposed atlas changes
 
-- The labels `D_800A9599`…`D_800A95D2` (bytes of `gLight1[2]`/`gLight2[2]`, `Light`) are
+- The labels `gLight1+0x1`…`gLight2+0x1A` (bytes of `gLight1[2]`/`gLight2[2]`, `Light`) are
   field addresses, not symbols; their `tu` column is blank.
 - New header `src/game/gfx/lights.h`.
 

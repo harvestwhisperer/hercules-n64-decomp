@@ -41,7 +41,7 @@ objects near a segment into a "subset" buffer, and intersects a segment with tha
   `Obj_CollideWalls`, which then read `gGeomSubset`/`gGeomSubsetCount` themselves) and src/game/gfx/ska
   `Shadow_Draw`; always with a third argument 1, which is unused. `Geom_CastDown` from
   `Shadow_Draw` (the object shadow, see object.md), which reads the hit's world y
-  (`D_8014E3CC` = `gGeomHits[0].pos.y`). `Geom_BuildModelTris` from `ModelSlot_LoadWithGeom`.
+  (`gGeomHits+0x1C` = `gGeomHits[0].pos.y`). `Geom_BuildModelTris` from `ModelSlot_LoadWithGeom`.
 - Data owned: `.data` `gGeomSubsetCount` (subset count), `gGeomHitCount` (hit count), `gGeomMarkedCount` (marked
   count); the piece runs on to `0x800B5CEF` with 0x34 zero bytes, an identity 4x4 float matrix at
   `0x800B5CA0` and 0x10 zero bytes, none referenced from any code (an unused static, or mojo's data
@@ -82,9 +82,9 @@ objects near a segment into a "subset" buffer, and intersects a segment with tha
   `GeomTri *[]` and `Vtx *[]`. Better: move them (with `gModelSlotTriCount`, `gModelSlotBoundsMax`,
   `gModelSlotBoundsMin`) into `resource.h` with these types, and give `Geom_BuildModelTris` typed parameters
   `(ModelHeader *model, s8 (*bounds)[4], GeomTri *tris)` (resource.c currently passes `u8 *`).
-- Sizes: `gGeomSubset` 0x7D00 (`GeomCandidate[4000]`; `D_801466B4` is `.tri` of entry 0),
-  `gGeomHits` 0x1C00 (`GeomHit[128]`; `D_8014E3B4..D_8014E3E4` are fields of entry 0, and
-  ska reads `D_8014E3CC` = `[0].pos.y`), `gGeomSubsetMin`/`gGeomSubsetMax` `f32[3]` (0xC; `D_8014FFB4`/`B8`
+- Sizes: `gGeomSubset` 0x7D00 (`GeomCandidate[4000]`; `gGeomSubset+0x4` is `.tri` of entry 0),
+  `gGeomHits` 0x1C00 (`GeomHit[128]`; `gGeomHits+0x4..gGeomHits+0x34` are fields of entry 0, and
+  ska reads `gGeomHits+0x1C` = `[0].pos.y`), `gGeomSubsetMin`/`gGeomSubsetMax` `f32[3]` (0xC; `gGeomSubsetMin+0x4`/`B8`
   are fields). The field labels can go once collision/ska are C.
 - `Object` (types/object.h): `unk_10` is used here as the model slot index into the resource
   tables (its comment says "type at creation"); `unk_C0` 1 or -1 marks an object whose triangles

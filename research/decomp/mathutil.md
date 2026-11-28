@@ -18,8 +18,8 @@ Evidence:
   - `sPi` = `0x40490FDA` = 3.1415925f (pi, one ulp below the correctly rounded float
     pi). Used by `atanf`, `atan2f`, `atan2s` only.
   - `sTanTable`: `s32[65]`, `sTanTable[i]` ≈ `tan(i * pi / 256) * 0x8000`, i = 0..64
-    (0, 0x192, 0x324, … 0x7CE4, 0x7FFF). `D_800ADED8` (= `&sTanTable[1]`) and
-    `D_800ADFD0` (= `&sTanTable[63]`) are interior labels created by splat from
+    (0, 0x192, 0x324, … 0x7CE4, 0x7FFF). `sTanTable+0x4` (= `&sTanTable[1]`) and
+    `sTanTable+0xFC` (= `&sTanTable[63]`) are interior labels created by splat from
     `%hi/%lo(sTanTable+4)` / `+0xFC` relocations in `iatan`, not separate symbols.
   - 0x800ADFD8–0x800ADFE0: two zero words, end-of-object padding.
 - `.rodata` (0x80001360–0x80001410): float/double literals of `atanf` (1.0, -1.0, 0.5,
@@ -80,7 +80,7 @@ but `vecmath` already holds the float side; no strong proposal.
 ## Proposed atlas changes
 
 - `sTanTable`: size `0x104` (`s32[65]`), scope `static` candidate (only this TU uses it).
-- `D_800ADED8`, `D_800ADFD0`: interior labels of `sTanTable` (`[1]`, `[63]`). Delete the rows
+- `sTanTable+0x4`, `sTanTable+0xFC`: interior labels of `sTanTable` (`[1]`, `[63]`). Delete the rows
   once `iatan` is C (while it is `INCLUDE_ASM` splat recreates them from its relocs).
 - `sPi`: `f32`, size `0x4`, scope `static` candidate (only this TU references it).
 - No struct types needed; matrices are plain `s32[3][3]` (1.15 fixed point).

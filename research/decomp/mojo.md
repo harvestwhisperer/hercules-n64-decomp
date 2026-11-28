@@ -25,7 +25,7 @@ Owned data (kept as generated pieces):
   (+0xC bytes; only zeroed by `Mojo_LoadLevel`, nothing reads them).
 - `.bss`: `sMojoModelMode` (mode argument of `ModelSlot_LoadWithGeom`, set by the draw class), `gMojoObjectSlot`
   (`Object **`, where the next object goes), `gActorTypeLoaded[0x35]` (actor type resources loaded;
-  `D_801500B0` is only its element 0x34, the start pointer of the clearing loop).
+  `gActorTypeLoaded+0xD0` is only its element 0x34, the start pointer of the clearing loop).
 - `.rodata`: the jump tables and floats of the functions, the four strings.
 
 Note: research/decomp/camera.md lists "mojo" callers of `ModifyCamera`, `Camera_SetSectorPreset`,
@@ -84,9 +84,9 @@ Object kinds (key 4), with the MOJO object names that use them:
 
 | kind | names | effect |
 |---|---|---|
-| 0x41 | -OBJECT | sound emitter, only once `D_8015075C` is set (else type 0) |
+| 0x41 | -OBJECT | sound emitter, only once `gDialogVars+0x6C` is set (else type 0) |
 | 0x42 | BUTTNOUT, RDLEVRUP | marker `func_8003D4CC`: `unk_170 = Obj_NoOp`, added to `gSwitchObjects`, model slots 0x66/0x67 get 0x6CE/0x1E0 |
-| 0x43 / 0x44 | CAWATR*, FOWATR*, -C)LVINE / -C)DVINE, )TRBOLDR | type 0 (not created) unless / while `D_8015075C` |
+| 0x43 / 0x44 | CAWATR*, FOWATR*, -C)LVINE / -C)DVINE, )TRBOLDR | type 0 (not created) unless / while `gDialogVars+0x6C` |
 | 0x45 | — | type 0x3C: `func_8005C028(x, y, z)` (npc TU) |
 | 0x46 | SOUND, -OBJECT | sound emitter (`SoundEmitter_Create(p2, p6, p3)`, p0..p3 copied, start delay `unk_8C` from p1, p4, p5, p7) |
 | 0x47 | MNGWATR1-6 | type 0x5A, `MnemWater_Update`, drawn by `Obj_DrawModelF` |
@@ -199,7 +199,7 @@ project's style; their current names are already tentative.
   `gAresLairObjects`, `D_801517D8` arrays) as `s32`; they hold `Object *` (`gAresLairObjects`, `D_801517D8`
   are arrays indexed by a counter / `unk_38`). `Mojo_LoadLevel` casts through `SLOT()`.
 - `func_8003D4CC` (level.h, `void (void)`) is used only as an `unk_170` marker value here.
-- Sizes: `gActorTypeLoaded` 0xD4 (0x35 words; `D_801500B0` is its last element), `gWarpInPoints` 0x50,
+- Sizes: `gActorTypeLoaded` 0xD4 (0x35 words; `gActorTypeLoaded+0xD0` is its last element), `gWarpInPoints` 0x50,
   `gGenObjCameras` 0x28, `gShadowObjects` 0xC8.
 - New prototypes added: `ares.h` (new: `func_8004B80C`, `func_8005154C`, `func_8005175C`),
   `tu_56610.h` (new: `Satyr_Create`), `tu_0A450.h` (`AreaExit_Update`, `LevelBounds_Reset`,
@@ -237,4 +237,4 @@ Names proposed (tentative): `sMojoStoreNextObject` (`sMojoStoreNextObject`), `sM
 (`sMojoChestModelSlot`), `sMojoModelMode` (`sMojoModelMode`), `gSwitchObjects`/`gSwitchObjectCount`
 (`gSwitchObjects`/`gSwitchObjectCount`, the objects with update `func_8003D4CC`, filtered by level).
 Not identified: `D_800B5CF8..D_800B5D00` (only cleared), `D_800BDD58` (set by kind 0x59, cleared by
-actor chunks, read by the archer creator in tu_56610). `D_8015075C` is `gDialogVars` + 0x6C.
+actor chunks, read by the archer creator in tu_56610). `gDialogVars+0x6C` is `gDialogVars` + 0x6C.

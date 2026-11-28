@@ -165,7 +165,7 @@ void Camera_UpdateFollow(Object *cam) {
     if (60 / gDeltaFrames * 2 < gZHeldFrames && !gDemoPlaying && !cam->unk_58) {
         Camera_SetMode(gCamera, 9, 0);
     }
-    if (gContHeld & 0x4000) {
+    if (gContHeld[0] & 0x4000) {
         D_800B53F8 = 1;
         D_800B5050 = *(Vec3f *)gPlayer->worldPos;
         D_800B5074 = 80;
@@ -201,7 +201,7 @@ void Camera_UpdateFollow(Object *cam) {
             angle = WrapAngleS16(cam->rotY - gPlayer->rotY);
             diff = ABS(angle);
             if (diff < 0x200) {
-                if (!gDialogActive && (gContHeld & 0x2000) && !gDemoPlaying) {
+                if (!gDialogActive && (gContHeld[0] & 0x2000) && !gDemoPlaying) {
                     Camera_SetMode(gCamera, 9, 0);
                     return;
                 }
@@ -214,7 +214,7 @@ void Camera_UpdateFollow(Object *cam) {
             }
             break;
         case 9:
-            if (!(gContHeld & 0x2000) && !gDemoPlaying) {
+            if (!(gContHeld[0] & 0x2000) && !gDemoPlaying) {
                 Camera_SetMode(gCamera, 2, 0);
                 return;
             }
@@ -224,7 +224,7 @@ void Camera_UpdateFollow(Object *cam) {
             angle = WrapAngleS16(cam->rotY - gPlayer->rotY);
             diff = ABS(angle);
             if (gPlayer->unk_48 != 1 && (gPlayer->unk_40 == 0 || gPlayer->unk_40 == 8) &&
-                !gDialogActive && !gFadeState && (gContHeld & 0x2000) && !gDemoPlaying &&
+                !gDialogActive && !gFadeState && (gContHeld[0] & 0x2000) && !gDemoPlaying &&
                 !(D_800BDA0C == 8 || D_800BDA0C == 9)) {
                 if (!D_800B53F8) {
                     if (gCamera->unk_28 == 2) {
@@ -927,7 +927,7 @@ void func_8002C6B4(Object *cam) {
         sCameraClearPos[2] = cam->worldPos[2] + (aim[2] - cam->worldPos[2]) * 0.75;
     } else if (dist < 0.5f) {
         D_800B5068 = 0;
-        if ((gContHeld & 0x2000) && !gDemoPlaying) {
+        if ((gContHeld[0] & 0x2000) && !gDemoPlaying) {
             Camera_SetMode(cam, 9, 0);
         } else {
             Camera_SetMode(cam, sCameraReturnMode, 0);

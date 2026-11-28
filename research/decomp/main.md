@@ -39,7 +39,7 @@ stays `INCLUDE_ASM` for PAL only (readable PAL C under `NON_MATCHING`).
   then draws it three frames in a cleared box (20,10)-(300,60) with the text functions of
   `tu_1FCA0` and hangs.
 - **Mempak commands** (`Mempak_RunCommand`): string `"bad mempak command id:%d\n"`; pending command
-  `gDialogVars.unk_9C` (label `D_8015078C`), result `.unk_A0` (`D_80150790`); commands 1,3,5,7,9,
+  `gDialogVars.unk_9C` (label `gDialogVars+0x9C`), result `.unk_A0` (`gDialogVars+0xA0`); commands 1,3,5,7,9,
   15,16,20 call `tu_1DEA0` functions, 100 restores a checkpoint (`Checkpoint_Restore`), 101
   `Rumble_Reinit(0)`.
 - **Areas / checkpoints**: `Area_ChangeStep` changes area over three steps (fade out; load with
@@ -116,21 +116,21 @@ TUs, `Gfx_SetupView` from tu_13540, `Area_Load` from level; the frame functions 
 - `types/object.h`: pads split into `unk_4`, `unk_8`, `unk_C`, `unk_28` (s32), `unk_64` (s32;
   set from `(s32)unk_FC[1]`) — done here (offsets and SIZE_ASSERT unchanged).
 - `include/types/gfx.h` (new): `ViewMatrices` (0x2E0 camera matrices), `Unk_80150870` (0x520
-  checkpoint; since merged into the save slot `SaveSlot`), `DialogVars` (0x170 progress block: the labels `D_801506F4`..`D_80150858` are its
+  checkpoint; since merged into the save slot `SaveSlot`), `DialogVars` (0x170 progress block: the labels `gDialogVars+0x4`..`D_80150858` are its
   fields — proven by the 0x170 struct copy and by the base-register address CSE the ROM uses for
   them), `Unk_800BCCE4` (camera state, fields 0x0/0x28), `CameraMode` (0x34 camera table entry).
-- `dialog.h` (new): `gDialogVars` is `DialogVars`; `D_80150758`/`D_801507A4` are its fields
-  (`unk_68`/`unk_B4`), as are `D_8015077C`, `D_80150780`, `D_8015078C`, `D_80150790`,
-  `D_8015079C`, `D_801507A8`..`D_801507B0` (tu blank in the atlas; should be `src/game/ui/dialog`).
-- `tu_0A450.h`: `gPlayerHealthByType` is `s32[3]` (D_800BD454/458 are elements); unknown-owner
+- `dialog.h` (new): `gDialogVars` is `DialogVars`; `gDialogVars+0x68`/`gDialogVars+0xB4` are its fields
+  (`unk_68`/`unk_B4`), as are `gDialogVars+0x8C`, `gDialogVars+0x90`, `gDialogVars+0x9C`, `gDialogVars+0xA0`,
+  `gDialogVars+0xAC`, `gDialogVars+0xB8`..`gDialogVars+0xC0` (tu blank in the atlas; should be `src/game/ui/dialog`).
+- `tu_0A450.h`: `gPlayerHealthByType` is `s32[3]` (gPlayerHealthByType+0x4/458 are elements); unknown-owner
   `D_800BDDB8` is `f32[3]`, `gReflectEye`, `gReflectAt`, `gReflectUp` are `f32[3]` (evidence:
   unhoisted load/store order and `lw` loads for the float args).
 - `memory.h`: the comments of `gDisplayListLimits`/`gDisplayListBuffers` are swapped: `gDisplayListBuffers[i]` is the
   malloc'd 0x18000 buffer (the display list start), `gDisplayListLimits[i]` its end less 1000 (limit,
   copied to `sDisplayListLimit`).
-- Data of this TU (still generated pieces): `sViewports` is `Vp[2]` (`D_800A956A`, `D_800A9570`,
-  `D_800A9572`, `D_800A9580`, `D_800A9582` are fields); `gLight1`/`gLight2` are `Light[2]`
-  (`D_800A9599`.. are byte fields); `sRspInitDL`/`sRdpInitDL` are `Gfx[]`; `sFrameTlut` is
+- Data of this TU (still generated pieces): `sViewports` is `Vp[2]` (`sViewports+0x2`, `sViewports+0x8`,
+  `sViewports+0xA`, `sViewports+0x18`, `sViewports+0x1A` are fields); `gLight1`/`gLight2` are `Light[2]`
+  (`gLight1+0x1`.. are byte fields); `sRspInitDL`/`sRdpInitDL` are `Gfx[]`; `sFrameTlut` is
   `u16[256]` palette; `sGfxTasks` is `ScTask[2]`; `sViewMatrices` is `ViewMatrices`.
 - libultra data labels `D_800BB060`, `D_800BB06C`, `D_800BB4CC`, `D_800BB4D0`, `D_800BB4E0`,
   `D_800BB4E4` are `osViModeTable[0].comRegs.xScale`, `[0].fldRegs[0].yScale`,

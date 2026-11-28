@@ -752,9 +752,9 @@ void Pause_DrawStats(Object *obj) {
                          color);
         }
 #endif
-        if (gContHeld & R_TRIG) {
+        if (gContHeld[0] & R_TRIG) {
             DrawImageCI8(rsc_get_data(gIconTable[SLOT_TAB_R]), rsc_get_data(gIconTable[SLOT_TAB_R + 1]), 243, 7, 0, 0, 0, 64, 36, color);
-        } else if (gContHeld & Z_TRIG) {
+        } else if (gContHeld[0] & Z_TRIG) {
             DrawImageCI8(rsc_get_data(gIconTable[SLOT_TAB_Z]), rsc_get_data(gIconTable[SLOT_TAB_Z + 1]), 45, 7, 0, 0, 0, 64, 36, color);
         }
         DrawImageCI8(rsc_get_data(gIconTable[SLOT_PORTRAIT]), rsc_get_data(gIconTable[SLOT_PORTRAIT + 1]), 95, 55, 0, 0, 0, 128, 82, color);
@@ -861,9 +861,9 @@ void Pause_DrawMap(Object *obj) {
                          color);
         }
 #endif
-        if (gContHeld & R_TRIG) {
+        if (gContHeld[0] & R_TRIG) {
             DrawImageCI8(rsc_get_data(gIconTable[SLOT_TAB_R]), rsc_get_data(gIconTable[SLOT_TAB_R + 1]), 240, 197, 0, 0, 0, 64, 36, color);
-        } else if (gContHeld & Z_TRIG) {
+        } else if (gContHeld[0] & Z_TRIG) {
             DrawImageCI8(rsc_get_data(gIconTable[SLOT_TAB_Z]), rsc_get_data(gIconTable[SLOT_TAB_Z + 1]), 54, 197, 0, 0, 0, 64, 36, color);
         }
         switch (gCurrentArea) {
@@ -1094,9 +1094,9 @@ void Pause_DrawInventory(Object *obj) {
                          color);
         }
 #endif
-        if (gContHeld & R_TRIG) {
+        if (gContHeld[0] & R_TRIG) {
             DrawImageCI8(rsc_get_data(gIconTable[SLOT_TAB_R]), rsc_get_data(gIconTable[SLOT_TAB_R + 1]), 243, 7, 0, 0, 0, 64, 36, color);
-        } else if (gContHeld & Z_TRIG) {
+        } else if (gContHeld[0] & Z_TRIG) {
             DrawImageCI8(rsc_get_data(gIconTable[SLOT_TAB_Z]), rsc_get_data(gIconTable[SLOT_TAB_Z + 1]), 45, 7, 0, 0, 0, 64, 36, color);
         }
         if (obj->unk_94 != 0) {

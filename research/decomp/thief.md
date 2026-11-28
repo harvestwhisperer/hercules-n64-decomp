@@ -13,7 +13,7 @@ Evidence:
   (0x114) reaches the player, together with `gItems[1][0] -= 5` (clamped at 0), message colour
   `gMessageColor[] = {0xFF, 0x30, 0x30}` and message time `gMessageTimer = 45`. `tu_304C0/Pickup_Contact`
   writes the same three globals with `sprintf(gMessageText, "%d Dinars", ...)` when dinars are
-  picked up and adds to the same word, so `gItems[1][0]` (`D_800B6040`) is the dinar count and
+  picked up and adds to the same word, so `gItems[1][0]` (`gItems+0x18`) is the dinar count and
   `gMessageText`/`gMessageColor`/`gMessageTimer` are the pickup message. Both also update the effect
   object `gDinarEffect` (`unk_7C += 5`, `unk_80` = 0x5B on pickup, 0x85 on theft, position = player).
 - The steal is skipped when the player is protected (`unk_84` for player types 1-2, `unk_70` for
@@ -90,21 +90,21 @@ cooldown; `unk_D8` footstep flags; `unk_34` index into the counters `gSfxVolume`
 | `Thief_Update` | `Thief_Update` | tentative | main per-frame state |
 | `Thief_Contact` | `Thief_Contact` | tentative | contact/hit handler called by the attack code |
 | `Thief_Footsteps` | `Thief_Footsteps` | tentative | as `Minotaur_Footsteps` |
-| `D_800B6040` | (alias of `gItems[1][0]`) | — | used here as `gItems[1][0]`; label could be dropped or noted as the dinar count |
+| `gItems+0x18` | (alias of `gItems[1][0]`) | — | used here as `gItems[1][0]`; label could be dropped or noted as the dinar count |
 | `gMessageText` | `gMessageText` | tentative | `"%d Dinars"` / `"5 Dinars stolen!"` written there |
 | `gMessageColor` | `gMessageColor` | tentative | R, G, B written together with the text |
 | `gMessageTimer` | `gMessageTimer` | tentative | 45 frames written together with the text |
 
 ## Proposed atlas changes
 
-- `D_800B6040` is `gItems[1][0]` (`gItems` at 0x800B6028, 0x18-byte rows): the dinar count.
+- `gItems+0x18` is `gItems[1][0]` (`gItems` at 0x800B6028, 0x18-byte rows): the dinar count.
   This TU writes it as `gItems[1][0]` (the ROM keeps the address in a register as for an array
   element); the label stays for `tu_304C0` / `tu_0A450` asm.
 - Declared in `tu_0A450.h` (new, no previous declaration): `Object *gDinarEffect`,
   `char gMessageText[]`, `s32 gMessageColor[3]`, `s32 gMessageTimer`. `gMessageColor` is declared as an
-  array covering `D_800BD2F4`/`D_800BD2F8` (size 0xC): the ROM orders the colour stores after the
+  array covering `gMessageColor+0x4`/`gMessageColor+0x8` (size 0xC): the ROM orders the colour stores after the
   `memcpy` into `gMessageText`, which gcc only does when they are array (in-struct) accesses. If
-  accepted, give `gMessageColor` size 0xC and drop or alias the `D_800BD2F4`/`D_800BD2F8` rows.
+  accepted, give `gMessageColor` size 0xC and drop or alias the `gMessageColor+0x4`/`gMessageColor+0x8` rows.
 - Prototypes added: `tu_304C0.h` `PointInCone(f32 x, f32 z, s32 angle, f32 targetX, f32 targetZ,
   s32 range)` (true when the direction to the target is within `range / 2` of `angle`),
   `ObjectisInSector(Object *, s32 sector)`, `Obj_CanMoveBack(Object *)`, `Obj_CanMoveForward(Object *)`.

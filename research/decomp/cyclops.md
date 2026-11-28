@@ -18,11 +18,11 @@ same code with other animations, sizes and sounds. Evidence for "Cyclops":
   then on its end `DLCYKE_DEFEATED`, health restored, back to the main state. It starts asleep
   (0xB1) until the player (with `gAPressed` set, within `unk_54`, facing it,
   `Obj_FacingEachOther`) wakes it; it then talks (`unk_5C` 2: `Obj_TurnToward`, sets
-  `gTriggers[unk_6C].unk_C`) and its behaviour follows `D_8015075C` (dialog `.bss`, set to 3 by
+  `gTriggers[unk_6C].unk_C`) and its behaviour follows `gDialogVars+0x6C` (dialog `.bss`, set to 3 by
   `Cyclops_Defeated`): 0 stands, 1 `Obj_TurnToward(obj, player, 8)`, 2 fights, 3 plays 0xB5.
 - Create: model 0xD, `unk_B4 = unk_B8 = 1` (health 1), scale 16, sizes `unk_128/12C/130 = 175/700/400`,
   `RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0)`, home `unk_60`/`unk_70`/`unk_138`, priority 2.
-  Also stored in `D_800BCA6C` and `D_80145F90` (camera `.bss`), both written as array
+  Also stored in `D_800BCA38+0x34` and `gDialogCamTargets+0x20` (camera `.bss`), both written as array
   elements (`[0]`) to match the scheduling.
 - Three unused local arrays in the create function (`s32[3] {0,0,1}`, `s32[3] {0,0,300}`,
   `u8[4] {0xFA,0,0,0}` from `.rodata` `D_800030D0`/`DC`/`E8`, then rewritten) are the
@@ -66,7 +66,7 @@ strings, float constants, jump tables `jtbl_80003140` (main state) and `jtbl_800
 
 ## Proposed atlas changes
 
-- `D_800BCA6C`, `D_80145F90`: written as `Object *` array elements here (`extern Object *X[]`,
+- `D_800BCA38+0x34`, `gDialogCamTargets+0x20`: written as `Object *` array elements here (`extern Object *X[]`,
   file-local); their owners (tu_0A450 / camera) should say what they are.
 - `Cyclops_Collide` takes 9 arguments (`Minotaur_Collide`'s 8 plus `arg8`, passed to
   `Obj_InHitArc`); prototype in the new `tu_4A0E0.h`.
@@ -87,5 +87,5 @@ strings, float constants, jump tables `jtbl_80003140` (main state) and `jtbl_800
 
 ## Identification pass
 
-`D_800BCA6C` is `D_800BCA38[13]` (model slot 13) and `D_80145F90` is `gDialogCamTargets[8]`; the C writes
+`D_800BCA38+0x34` is `D_800BCA38[13]` (model slot 13) and `gDialogCamTargets+0x20` is `gDialogCamTargets[8]`; the C writes
 them as array elements. `CyclopsShockwave_Create` (effects) is the Cyclops's shock wave when it gets up.

@@ -25,6 +25,7 @@
 #include "src/game/world/trigger.h"
 #include "src/game/gfx/effects.h"
 #include "src/game/actors/witch.h"
+#include "src/game/ui/dialog.h"
 
 /* MOJO level loader. A level resource is a list of chunks (types/mojo.h). Objects are built in a
  * template Object: chunk 0x01 resets it, 0x04 sets its draw class, 0x03 sets properties and
@@ -53,7 +54,6 @@ extern s32 gActorTypeLoaded[0x35]; /* actor types whose resources are loaded */
 
 extern Object *gSwitchObjects[];
 extern s32 D_800BDD58;
-extern s32 D_8015075C;
 
 /* Sets the template's draw class (chunk 0x04, also property 3): update (draw) function, render
  * state, priority. Render-state modes: 0 opaque, 1 translucent, 2 cut-out, 4 cloud. */
@@ -421,21 +421,21 @@ void Mojo_SetProperty(Object *tmpl, MojoChunk *chunk) {
                 case 0x45:
                     tmpl->type = 0x3C;
                     break;
-                case 0x44: /* removed while D_8015075C is set */
-                    if (D_8015075C != 0) {
+                case 0x44: /* removed while the cyclops state is set */
+                    if (gDialogVars.cyclopsState != 0) {
                         tmpl->type = 0;
                     }
                     break;
-                case 0x43: /* removed until D_8015075C is set */
-                    if (D_8015075C == 0) {
+                case 0x43: /* removed until the cyclops state is set */
+                    if (gDialogVars.cyclopsState == 0) {
                         tmpl->type = 0;
                     }
                     break;
                 case 0x42: /* BUTTNOUT, RDLEVRUP */
                     tmpl->update = (void *)func_8003D4CC;
                     break;
-                case 0x41: /* sound emitter once D_8015075C is set */
-                    if (D_8015075C == 0) {
+                case 0x41: /* sound emitter once the cyclops state is set */
+                    if (gDialogVars.cyclopsState == 0) {
                         tmpl->type = 0;
                         break;
                     }

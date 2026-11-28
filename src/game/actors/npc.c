@@ -22,7 +22,6 @@
  * proximity trigger (Trigger_Add kind 6) that starts their dialog and keep its range at
  * unk_54. */
 
-extern Object *D_800BCA38[];  /* object of each model slot */
 extern char *gChironDialogs[64];  /* Chiron's trigger dialog, by area */
 extern f32 gCatTarget[3];     /* where the cat runs to (x, y, z) */
 extern s32 gNpcStepAPlayed;        /* first footstep of the cycle played */
@@ -31,6 +30,10 @@ extern f32 gCatHome[3];     /* cat home position (x, y, z) */
 extern s32 gCatHomeToTarget[3];     /* cat home to target (x, y unused, z) */
 extern WalkPath gChironPaths[2];
 extern s32 gCatHomeHeading;        /* cat home heading */
+
+INCLUDE_RODATA("src/game/actors/npc", D_80003EF0);
+
+INCLUDE_RODATA("src/game/actors/npc", D_80003F00);
 
 /* Keeps `other` out of `npc`: when within the NPC's box (x, z, then y) and radius, pushes it
  * out to the radius.

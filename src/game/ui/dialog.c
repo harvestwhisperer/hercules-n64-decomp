@@ -36,7 +36,7 @@ extern s32 gDialogFileRsc;              /* resource of the loaded dialog file, -
 extern DialogPrefix gDialogPrefixes[];   /* dialog name prefixes, ended by "POOPY" */
 extern s32 gDialogFaceIds[];        /* face image resource, by face */
 extern s32 gDialogFaceTlutIds[];    /* face TLUT resource, by face */
-extern char *gPlayerNames[];          /* %CURRNAME: player name at [language * 5 + player type (1-5)] */
+extern char *gPlayerNames[35];         /* %CURRNAME: player name at [language * 5 + player type (1-5) - 1] */
 extern s16 gDialogTypeChars;              /* characters shown of the line being typed out */
 extern s16 gDialogTypeLine;              /* line being typed out */
 extern Object *gDialogAnimObj;          /* object being animated by the dialog */
@@ -48,7 +48,6 @@ extern Dialog *gDialogs;          /* dialogs of the loaded file */
 extern s32 gDialogFaceTlutRsc[29];          /* dialog face TLUT resources, -1 = not loaded */
 extern char D_80004E2C[];           /* "" */
 
-extern Object *D_800BCA38[];
 extern s32 D_800BCC78;
 extern s32 gDialogBoxShown;              /* a dialog box is shown */
 extern s32 D_800BDB20;
@@ -736,7 +735,7 @@ s32 Dialog_LayoutText(char *str, s32 x, s32 align, DialogLine *lines, s32 maxLin
         if (strcmp(tok, "%CURRINV") == 0) {
             strcat(out, gItems[gDialogVars.currentItem].name);
         } else if (strcmp(tok, "%CURRNAME") == 0) {
-            strcat(out, gPlayerNames[gLanguage * 5 + gPlayer->vid]);
+            strcat(out, gPlayerNames[gLanguage * 5 + gPlayer->vid - 1]);
         } else {
             fatal_error("Bad token:(%s)\n", tok);
         }

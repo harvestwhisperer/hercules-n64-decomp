@@ -93,7 +93,6 @@ extern s32 D_800BDDCC, D_800BDDD4, D_800BDDD8, D_800BDDDC;
 extern s32 gLanguage;          /* language */
 extern s32 D_800C7EB4;
 extern s32 D_800C8194;
-extern s32 D_8015078C;
 extern SaveSlot gSaveFile[3]; /* save file */
 
 /* Controller and Controller Pak state (tu_1DEA0) */
@@ -229,7 +228,7 @@ void PakCheck_State(Object *obj) {
             Pak_Unlock();
             if (D_800B4BD0 != 0) {
                 Save_ReadFile();
-                D_8015078C = 0;
+                gDialogVars.mempakCommand = 0;
             } else {
                 SAVE_CLEAR();
             }
@@ -241,7 +240,7 @@ void PakCheck_State(Object *obj) {
             } else if (full) {
                 SaveMenu_Step(obj, 6);
             } else {
-                if ((gContHeld & START_BUTTON) && sFirstPakCheck) {
+                if ((gContHeld[0] & START_BUTTON) && sFirstPakCheck) {
                     Audio_PlaySfxAt(SFX_SELECT, 0, 0.0f, NULL, 0);
                     SaveMenu_Step(obj, 7);
                 } else {

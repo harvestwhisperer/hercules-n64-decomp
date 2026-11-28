@@ -631,7 +631,7 @@ void Hud_Update(Object *obj) {
         func_8000A8E8(275, 113, D_800BDA34, D_800BCCA8);
         if (gCamera->unk_28 == 4) {
             if (gAimTarget.obj != NULL) {
-                if (D_800BDD30 == 0) {
+                if (gAimTarget.box == 0) {
                     aimColor[0] = 0xF0;
                     aimColor[1] = 0xF0;
                     aimColor[2] = 0x28;

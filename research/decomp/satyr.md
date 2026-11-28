@@ -57,7 +57,7 @@ blow (`Satyr_Collide`'s `knockDown`); `unk_38` damage threshold for a knock-down
 by a dialog (skips one update); `unk_C8` index into `D_800BDA94` (1 dying, 2 dead); `unk_34`
 counter index into `gSfxVolume`; health `unk_B4 = unk_B8 = 1` (one hit). When `D_800BDD58 > 0`
 (set by `mojo/Mojo_SetProperty`, cleared by `Mojo_LoadLevel`) the creator stores the archer in
-`D_800BCAD0` and `D_80145F98` (no other users).
+`D_800BCAD0` and `gDialogCamTargets+0x28` (no other users).
 
 Arrow fields: `unk_64` target (NULL: nearest from `Obj_FindNearest(arrow, 14, 30, 1000, 1, 0)`
 each frame, not `gBoss`); `unk_58` aim height above the target's origin (225 player types 1–4,
@@ -137,7 +137,7 @@ alternative.)
 - `gEnemyHealthBar` (`tu_0A450` `.bss`) is an `Object *` (created with `Obj_Create` in
   `EnemyHealthBar_Create`): the enemy health bar (`unk_58` enemy, `unk_5C`/`unk_60` health/max, `unk_64`
   frames shown). Added to `tu_0A450.h`.
-- `D_800BCEF4` (`tu_0A450`): drop shadow texture resource (used by `src/game/gfx/ska`). Added to
+- `gIconTable+0x6C` (`tu_0A450`): drop shadow texture resource (used by `src/game/gfx/ska`). Added to
   `tu_0A450.h`.
 - `D_800BDA94` (`s32[]`, by `unk_C8`) and `gSfxVolume` (`s32[]`, by `unk_34`; also in thief, witch,
   harpy, tu_54760): per-level enemy flags/counters, owner unknown, declared locally.
@@ -176,7 +176,7 @@ Version diffs: none (all 26 functions `same` in p1999, p2000 and PAL).
   (`hnskinsd`, `hnhoof`, ...: the hind) and borrows only `sybow`, `sybow2`, `syface` from it. With
   the horn, hoof, tail and fur textures this supports `satyr` (tentative; no text names it in any
   version's resources).
-- `D_800BCAD0` is `D_800BCA38[38]` (model slot 0x26) and `D_80145F98` is `gDialogCamTargets[10]`; the C
+- `D_800BCAD0` is `D_800BCA38[38]` (model slot 0x26) and `gDialogCamTargets+0x28` is `gDialogCamTargets[10]`; the C
   writes them as array elements.
 - `D_80146580..D_80146590`: the distance-class limits (atlas notes).
 - Kill counter: `gSpawnGroupKills[unk_34 - 1]` (see `research/decomp/thief.md`).

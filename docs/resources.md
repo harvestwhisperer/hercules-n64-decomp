@@ -126,7 +126,7 @@ texels at +8. Byte 1 bit 1 is passed to `func_80042004`. One bank (`titlelev`) i
 
 ## `dialog`
 
-`Dialog_LoadByName` finds the dialog name prefix in `D_800B5D18` (`{s32 id; char prefix[8]}`, ends
+`Dialog_LoadByName` finds the dialog name prefix in `gDialogPrefixes+0x4` (`{s32 id; char prefix[8]}`, ends
 with `POOPY`), loads `id + gLanguage` (the language index) and relocates it with
 `Dialog_Relocate`. One ID per language: en, fr, de, it, nl, es, and in us/p1999/p2000 a seventh
 English copy that carries a label for every line (layout of an earlier script; inferred).
@@ -185,15 +185,15 @@ the draw calls' `width`/`height` arguments and match every size exactly (us IDs)
 Icons (high): `gIconTable` is an icon table of resource IDs, `[k]` the image and `[k + 1]` its
 TLUT. `Item_LoadIcon(k)` loads item icons (immediate IDs in a switch), `Hud_LoadPictures` and
 `Pause_OpenStats` the rest; the pause screens draw `gIconTable[icon]` with `gIconTable[icon + 1]` at
-32×32, 32×19 or 16×16. The item table `gItemTable` (91 × 0x18 bytes) holds the name pointer at +0
+32×32, 32×19 or 16×16. The item table `gItems+0x10` (91 × 0x18 bytes) holds the name pointer at +0
 and the icon index at +4. Indices 15–21 (us 367–374 without 372) share TLUT 372 at index 22 and
 are drawn 32×32 by `Hud_Update` as `gIconTable[gPlayer->unk34]`. us 1330 and 1399 are
 32×32 icons that no code loads (inferred from size and content).
 
 Story pictures (high): `gStoryPictureIds` holds 41 IDs: us 456, then 1897–1936. `StoryPicture_Update` (an
 actor set up by `StoryPicture_Init`, which loads frame 875 and TLUTs 874 and 528) loads
-`gStoryPictureIds[n]` when a dialog script sets the picture number `n` (`D_801507A0`; the dialogs are
-`gStoryDialogs`, `DLSTR00_START`…`DLSTR07_START`; the writer of `D_801507A0` is not traced) and
+`gStoryPictureIds[n]` when a dialog script sets the picture number `n` (`gDialogVars+0xB0`; the dialogs are
+`gStoryDialogs`, `DLSTR00_START`…`DLSTR07_START`; the writer of `gDialogVars+0xB0` is not traced) and
 cross-fades from the previous one. `StoryPicture_Draw` draws 120 rows of frame 875 from row 121 at y = 120,
 then the picture at the top with TLUT 874: 328×120, or 328×240 for picture 0 (numbers ≥ 41, past
 the table, would use TLUT 528 at full height). The 39 `0x99C0`
@@ -216,7 +216,7 @@ background) into `D_pal_800BD5E0`/`D_pal_800BD5E4`; the pause draw functions dra
 the same entries but never load them.
 
 `i8` (high): two entries are drawn as `G_IM_FMT_I` 8-bit textures without TLUT: us 1952
-(`0x100`, 16×16, loaded by `Game_LoadSharedResources` into `D_800BCEF4`, textured triangles in
+(`0x100`, 16×16, loaded by `Game_LoadSharedResources` into `gIconTable+0x6C`, textured triangles in
 `Shadow_Draw`) and us 1489 (`0x1000`, 64×64, loaded and drawn with `DrawI8Mask` by
 `Fade_DrawEmblem` in `src/game/gfx/fade`). `rsc.py` recognises them by content hash.
 
@@ -232,7 +232,7 @@ NUL-separated string tables, one entry per language (`base + gLanguage`; 7 in us
   `StoryPicture_Draw` draws the group over the story picture with `Credits_Draw`: centered lines
   10 px apart, a dark shadow (`0x4A, 0x23, 0x0F`) then white.
 - Item names, us 1322–1328 (high): `Items_LoadNames` (called by `Level_SetupEnvironment`) stores
-  string `i` of `1322 + language` as the name pointer of item `i` of `gItemTable`, `i` < 91. The
+  string `i` of `1322 + language` as the name pointer of item `i` of `gItems+0x10`, `i` < 91. The
   tables hold 87 strings (the last ones `@`); items 87–90 get empty strings from the entry's zero
   padding (inferred).
 - System messages, us 1954–1960 (high): not only the legal screen. `gSystemStringsId`/`gSystemStrings`

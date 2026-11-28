@@ -29,7 +29,7 @@ indices) plus the front end, the attract demo and the story pictures/credits. Ev
   ("unknown level (%d) in gamefile[%d]\n", the three save slots of `gSaveFile`, effects/music
   volume bars stored in each slot's `unk_3C`/`unk_40` and applied through `Audio_SendCmd(1/0)`),
   the language menu `FrontEnd_LanguageMenuUpdate` (sets `gLanguage`). Their pictures live in `gMenuResIds[40]`
-  (tu_0A450 `.bss`, shared with the save menu of `src/game/ui/save`): every `D_800BD39C`..`D_800BD434`
+  (tu_0A450 `.bss`, shared with the save menu of `src/game/ui/save`): every `gMenuResIds+0x4`..`gMenuResIds+0x9C`
   label of the old code is an element of it (the ROM addresses them relative to each other).
 - `Demo_Update` ("unknown demo state:%d\n", called by `main.c` while `gDemoPlaying`) cycles
   demo1/demo2/demo3 with player types 2/3/5 and returns to titlelev (0x2C) on a button.
@@ -153,7 +153,7 @@ Counts: 51 functions, 42 matching (all four versions build), 9 `NON_MATCHING`.
   `mojo.c` already declares several of the others as `Object *` locally.
 - `gSceneLights`: `s32[15]`, size 0x3C (`Lights_Set` block); declared locally in tu_13540.c and
   here — worth a header (tu_27150.h or the owner's).
-- `gMenuResIds[40]` (size 0xA0): declared locally in save.c and here; `D_800BD39C`..`D_800BD434`
+- `gMenuResIds[40]` (size 0xA0): declared locally in save.c and here; `gMenuResIds+0x4`..`gMenuResIds+0x9C`
   rows are its elements (slots listed as `RSLOT_*` in level.c) and could be dropped or noted.
 - `sDemoTimer`: size 2 (`s16`); new row `sDemoIndex` (`s16`, demo index) added (all versions,
   +2 from `sDemoTimer`).

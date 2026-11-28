@@ -7,7 +7,7 @@ Event triggers for level scripts, plus the clear of a block of level-state globa
 - A table of 25 triggers `gTriggers` (`Trigger`, 0x3C bytes each) with count
   `gTriggerCount`. `Trigger_Add` appends one (`obj, kind, repeat, range, unused, dialog name,
   callback`) and returns its index; level code (`MnemLair_InitScripts`, `npc`, `ares`, `mojo`,
-  `tu_66C50`, `tu_6BA50`) adds them and pokes fields directly (`D_80151884[idx] = 1`).
+  `tu_66C50`, `tu_6BA50`) adds them and pokes fields directly (`gTriggers+0xC[idx] = 1`).
 - `Trigger_Update(kind)` tests every not-yet-fired trigger of that kind (0 = all) against the
   player `gPlayer`; a fired trigger starts its dialog (`Dialog_LoadByName`, and clears bit
   0x8000 of `gContPressed`, the A button, so the press is consumed) and calls `callback(obj)`.
@@ -44,7 +44,7 @@ Event triggers for level scripts, plus the clear of a block of level-state globa
 ## Proposed atlas changes
 
 - New type `Trigger` (0x3C) in `include/types/dialog.h`; `gTriggers` is `Trigger[25]`,
-  size 0x5DC. The labels `D_8015187C`..`D_801518B0` are fields of element 0 (other TUs index them
+  size 0x5DC. The labels `gTriggers+0x4`..`gTriggers+0x38` are fields of element 0 (other TUs index them
   with `idx * 0x3C`); they can go once those TUs use the struct.
 - `.rodata`: `D_80004FB0` is only `""` (then 15 bytes of object padding). The string at
   0x80004FC0, `"DLIOLAS_THRACE"`, is referenced only from `tu_66C50`'s `.data`

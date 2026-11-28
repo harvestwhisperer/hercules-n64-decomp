@@ -24,7 +24,7 @@ No `.data`/`.bss`; `.rodata` is the pooled `1.0f` of `func_800269B8` (`D_8000187
 | `Obj_CreateModel(slot)` | `Obj_Create(1)` drawing model slot `slot`: update `Obj_DrawModel`, `unk_17C = ModelSlot_GetDL(slot)` (model slot data), `unk_10 = slot`, `unk_A4 = -1`, `unk_14 = RenderState_Pack(0,1,0,2, fog on, 0,1,0)` flags; returns the object | 30 callers (`FrontEnd_Init`, `Level_SetupEnvironment`, `Mojo_LoadLevel`, …) | matching | `Obj_CreateModel` (tentative, weak) |
 | `func_800267EC` | `Obj_Create(0x47, 0, 0, 0)` | 19 callers (`FrontEnd_Init`, `Mojo_LoadLevel`, `StoryPicture_Init`, …) | matching | — |
 | `Fog_Apply` | `Text_SetFont(0)`; fog colour + position commands when fog is on; `TexState_Reset()` | `mainproc`, `Frame_Advance`, `fatal_error` | matching | `Fog_Apply` (tentative) |
-| `func_80026940` | `gPlayerHealthByType = 2000`, `D_800BD454 = D_800BD458 = 1500`; clears the 0x170-byte block `gDialogVars` (dialog bss), sets three of its words to -1 | `GameOver_Update`, `FrontEnd_MenuUpdate` | matching | — |
+| `func_80026940` | `gPlayerHealthByType = 2000`, `gPlayerHealthByType+0x4 = gPlayerHealthByType+0x8 = 1500`; clears the 0x170-byte block `gDialogVars` (dialog bss), sets three of its words to -1 | `GameOver_Update`, `FrontEnd_MenuUpdate` | matching | — |
 | `func_800269B8` | resets fog and ~35 level globals, fills `gDialogFaceRsc` (0x74 bytes) with 0xFF, calls `func_80026940` | `mainproc` | NON_MATCHING: memset prototype + one store scheduled early | — |
 
 ## PAL difference (for `docs/version_diffs.md`)
@@ -56,8 +56,8 @@ Written as `#if defined(VERSION_PAL) D_pal_800BE008 = 0; #endif`; the NON_MATCHI
   callers pass -1 (`addiu $a1, $zero, -1`), which an unsigned-`char` prototype makes 0xFF;
   `memset` itself still matches with `s32 c` (checked with `compare_func`). With that change
   `func_800269B8` is down to one scheduling difference.
-- `gDialogVars` (dialog `.bss`): a 0x170-byte block; `D_8015075C` (+0x6C), `D_801507A8` (+0xB8),
-  `D_801507AC` (+0xBC), `D_801507B0` (+0xC0), `D_801507C8` (+0xD8) lie inside it (their `tu`
+- `gDialogVars` (dialog `.bss`): a 0x170-byte block; `gDialogVars+0x6C` (+0x6C), `gDialogVars+0xB8` (+0xB8),
+  `gDialogVars+0xBC` (+0xBC), `gDialogVars+0xC0` (+0xC0), `gDialogVars+0xD8` (+0xD8) lie inside it (their `tu`
   column is blank; they belong to `src/game/ui/dialog`). `gDialogFaceRsc`: 0x74 bytes.
 - `Object` (`types/object.h`): split pads (no layout change): `unk_08` (s32), `unk_14` (s32,
   flags from `RenderState_Pack`), `unk_A4` (s32), `unk_17C` (`void *`, model slot data from
@@ -74,7 +74,7 @@ Written as `#if defined(VERSION_PAL) D_pal_800BE008 = 0; #endif`; the NON_MATCHI
 ## Toolchain / matching notes
 
 - `gDPSetFogColor` with s32 variables reproduces the ROM's `lbu` of the low byte.
-- Floats: `gWeatherDrift = D_800C81A4 = D_800C81A8 = 0.0f;` gives the ROM's `mtc1 $zero` +
+- Floats: `gWeatherDrift = gWeatherDrift+0x4 = gWeatherDrift+0x8 = 0.0f;` gives the ROM's `mtc1 $zero` +
   `swc1` (three separate `= 0.0f` become `sw $zero`).
 - `func_800269B8` blockers: (1) memset's `char c` (above); (2) the store of 1 to `gFogEnabled`:
   placing `gFogEnabled = 1;` right after `gFogB = 0x40;` gets the register allocation

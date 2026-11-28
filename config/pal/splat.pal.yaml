@@ -35,6 +35,8 @@ options:
   # each function's .rodata goes into its INCLUDE_ASM file, so a C TU's object carries its .rodata
   migrate_rodata_to_functions: True
   o_as_suffix: True
+  # auto labels carry the version (D_pal_<vram>), so they never collide with atlas names
+  symbol_name_format: pal_$VRAM
   header_encoding: ASCII
   string_encoding: ASCII
   libultra_symbols: True
@@ -103,7 +105,7 @@ segments:
       - [0x4890, .rodata, src/game/actors/thief]
       - [0x4960, .rodata, src/game/actors/quadruped]
       - [0x49F0, .rodata, src/game/actors/satyr]
-      - [0x4B40, .rodata, src/game/actors/npc]
+      - [0x4B20, .rodata, src/game/actors/npc]
       - [0x4DA0, .rodata, src/game/world/geometry]
       - [0x4E40, .rodata, src/game/math/mtxf]
       - [0x4E50, .rodata, src/game/world/mojo]
@@ -409,7 +411,7 @@ segments:
       - [0xAF2B0, data, src/game/core/string]
       - [0xB5150, data, src/game/gfx/draw2d]
       - [0xB5620, data, src/game/gfx/texstate]
-      - [0xB5660, data, src/game/core/audio]
+      - [0xB5660, .data, src/game/core/audio]
       - [0xB5D60, data, src/game/core/rumble]
       - [0xB5DE0, data, src/game/gfx/fade]
       - [0xB5DF0, data, src/game/ui/save]
@@ -428,7 +430,7 @@ segments:
       - [0xB7AE0, data, src/game/player/iolaus]
       - [0xB7BF0, data, src/game/player/hercules]
       - [0xB7D20, data, src/game/player/serena]
-      - [0xB8C70, data, src/game/ui/pause]
+      - [0xB8A30, data, src/game/ui/pause]
       - [0xB9350, data, src/game/core/sched]
       - [0xB9360, data, src/game/core/gfxtask]
       - [0xB9380, data, src/game/gfx/effects]
@@ -556,7 +558,7 @@ segments:
   - [0xD8F480, bin, audio/bank4_ptr]
   - [0xD93300, bin, audio/bank4_wave]
   - [0xFC67C0, bin, audio/bank4_tbl]
-  # 18 blobs listed as (cart start, cart end, 0) in .data table D_800B4A54 (us; pal +0x620); suspected sequences
+  # 18 songs (gSongTable in src/game/core/audio.c)
   - [0xFC7200, bin, audio/seq_00]
   - [0xFCA2D0, bin, audio/seq_01]
   - [0xFCABA0, bin, audio/seq_02]

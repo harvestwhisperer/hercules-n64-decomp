@@ -9,6 +9,7 @@
     atlas.py rename --map FILE       same for many: TSV lines `old new status why` (status named|tentative|lib)
     atlas.py reconcile               re-apply every journaled rename to the tree (idempotent)
     atlas.py tus [--fix]             check tus.csv .text ranges against every splat config (--fix fills blanks)
+                                     and that TUs linked out of us order carry "moved in <ver>" in notes
     atlas.py tu-rename OLD NEW "why" rename a TU id (= its source path) everywhere, journaled;
                                      or: tu-rename --map FILE (TSV lines `old new why`)
 
@@ -18,6 +19,7 @@ from __future__ import annotations
 
 import csv
 import datetime
+import difflib
 import re
 import sys
 from pathlib import Path
@@ -194,6 +196,7 @@ def cmd_lint() -> int:
         for tu in cfg:
             if tu not in known:
                 errs.append(f"tus.csv: config/{ver} TU {tu} missing from tus.csv")
+    errs += tu_order_problems(read_csv(TUS, TU_FIELDS))
 
     for w in warns:
         print("warn:", w)
@@ -307,6 +310,23 @@ def config_text_ranges(ver: str) -> dict[str, str]:
     return out
 
 
+def tu_order_problems(rows: list[dict]) -> list[str]:
+    """TUs whose .text lies out of us link order in another version (outside the longest common
+    order) must say so in notes: `moved in <ver>`. TUs absent from a version have a blank range."""
+    def order(ver):
+        return [r["tu"] for r in sorted((r for r in rows if r[ver] and r["us"]),
+                                        key=lambda r: int(r[ver].split("-")[0], 16))]
+    notes = {r["tu"]: r["notes"] for r in rows}
+    us, out = order("us"), []
+    for ver in VERSIONS:
+        other = order(ver)
+        for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, us, other, autojunk=False).get_opcodes():
+            for tu in other[j1:j2] if tag in ("insert", "replace") else []:
+                if f"moved in {ver}" not in notes[tu]:
+                    out.append(f"tus.csv: {tu} is linked out of us order in {ver}; add `moved in {ver}: ...` to notes")
+    return out
+
+
 def cmd_tus(fix: bool) -> int:
     rows = read_csv(TUS, TU_FIELDS)
     by_tu = {r["tu"]: r for r in rows}
@@ -332,6 +352,9 @@ def cmd_tus(fix: bool) -> int:
             if r[ver] and r["tu"] not in cfg:
                 print(f"{ver}: {r['tu']} has range {r[ver]} in tus.csv but no code subsegment in config")
                 problems += 1
+    for msg in tu_order_problems(rows):
+        print(msg)
+        problems += 1
     if fix:
         write_csv(TUS, TU_FIELDS, rows)
     print(f"tus: {problems} problem(s){f', {filled} range(s) filled' if fix else ''}")

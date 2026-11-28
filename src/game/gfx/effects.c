@@ -58,7 +58,6 @@ extern s32 sShockwaveImage[1];
 extern s32 sFireSpellImages[5];
 extern s32 gSectorWeather;     /* weather intensity of the current sector (0..255) */
 extern s32 gWeatherState;     /* weather state: 0 off, 1 steady, 2 fading */
-extern f32 gWeatherDrift[3];  /* weather drift velocity */
 extern s32 sWeatherWindAngle;     /* weather wind angle */
 extern f32 (*sWeatherCells)[3]; /* 15 x 15 grid of weather cell offsets */
 extern s32 gAmbientMode;       /* ambient fade: 0 off, 1 on, 2 fading out, 3 fading in */

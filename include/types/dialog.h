@@ -27,46 +27,45 @@ SIZE_ASSERT(Trigger, 0x3C);
 /* Dialog variables ("dialogtrigger" 0..0x5B, src/game/ui/dialog .bss gDialogVars): the game's story
  * state, read and changed by the dialog scripts (DialogOp, DialogCond) and by the level scripts;
  * saved in and restored from a checkpoint. Dialog code indexes it as s32[0x5C]. Comments name the
- * dialogs (docs/resources.md "dialog") that set or test a word. The atlas labels
- * D_801506F4..D_801507CC are its fields. */
+ * dialogs (docs/resources.md "dialog") that set or test a word. */
 typedef struct DialogVars {
     /* 0x000 */ s32 chironPath;      /* Chiron's path (1, 2), 0 = stand, < 0 = wander; DLCHER_START 1, DLCHER_THROW 2 */
-    /* 0x004 */ s32 chironStep;      /* D_801506F4: advanced when Chiron ends a path; 1/2 arm the DLCHER lesson triggers */
-    /* 0x008 */ s32 chironTimer;      /* D_801506F8: DLCHER_POINT8 sets 1: the "Time Left" race runs */
+    /* 0x004 */ s32 chironStep;      /* advanced when Chiron ends a path; 1/2 arm the DLCHER lesson triggers */
+    /* 0x008 */ s32 chironTimer;      /* DLCHER_POINT8 sets 1: the "Time Left" race runs */
     /* 0x00C */ s32 areaVars[20];  /* variables 3..22, cleared on entering an area (Area_ResetState) */
-    /* 0x05C */ s32 catSearch;     /* D_8015074C: DLLG "I'll find your cat" sets 1; DLCAT_START tests it */
-    /* 0x060 */ s32 catReturned;     /* D_80150750: DLLG GIVE_CAT sets 1; cleared when the player reaches the cat */
+    /* 0x05C */ s32 catSearch;     /* DLLG "I'll find your cat" sets 1; DLCAT_START tests it */
+    /* 0x060 */ s32 catReturned;     /* DLLG GIVE_CAT sets 1; cleared when the player reaches the cat */
     /* 0x064 */ s32 unk_64;
-    /* 0x068 */ s32 playerType;     /* D_80150758: player type (1, 3, 5 set by the DLHERC/DLIOLAS/DLHIND switch dialogs) */
+    /* 0x068 */ s32 playerType;     /* player type (1, 3, 5 set by the DLHERC/DLIOLAS/DLHIND switch dialogs) */
     /* 0x06C */ s32 cyclopsState;     /* cyclops: DLCYKE_AWAKEN_7 sets 2, DLCYKE_DEFEATED_6 3 */
-    /* 0x070 */ s32 unk_70;     /* D_80150760: -1 on entering an area */
-    /* 0x074 */ s32 chestOpen;     /* D_80150764: chest (unk_48) to play animation 7; set by DLCHEST_*_OPEN */
-    /* 0x078 */ s32 chestClose;     /* D_80150768: chest (unk_48) to play animation 8; set on the next page */
-    /* 0x07C */ s32 rocksThrown;     /* D_8015076C: rocks thrown in Chiron's lesson (8 fire DLCHER_ROCKS_DONE) */
+    /* 0x070 */ s32 unk_70;     /* unk_48 of the town person a dialog turns hostile; -1 on entering an area */
+    /* 0x074 */ s32 chestOpen;     /* chest (unk_48) to play animation 7; set by DLCHEST_*_OPEN */
+    /* 0x078 */ s32 chestClose;     /* chest (unk_48) to play animation 8; set on the next page */
+    /* 0x07C */ s32 rocksThrown;     /* rocks thrown in Chiron's lesson (8 fire DLCHER_ROCKS_DONE) */
     /* 0x080 */ s32 unk_80;
-    /* 0x084 */ s32 forestGate1;     /* D_80150774: forest gate 1 open; DLFORES_SWITCH1 tests it */
-    /* 0x088 */ s32 forestGate2;     /* D_80150778: forest gate 2 open; DLFORES_SWITCH2 tests it */
-    /* 0x08C */ s32 cameraCut;     /* D_8015077C: area camera (unk_2C) to cut to, -1 = none (Camera_UseAreaCamera) */
-    /* 0x090 */ s32 cameraRestore;     /* D_80150780: restore the camera (Camera_Restore) */
-    /* 0x094 */ s32 mnemStep;     /* D_80150784: Mnemosyne fight step; DLHIND_MNEMLAIR_READ sets 2 */
-    /* 0x098 */ s32 mnemPillars;     /* D_80150788: pillars raised in the Mnemosyne fight */
-    /* 0x09C */ s32 mempakCommand;     /* D_8015078C: pending mempak command (DLSCRIB_S_* dialogs) */
-    /* 0x0A0 */ s32 mempakResult;     /* D_80150790: result of the last mempak command */
+    /* 0x084 */ s32 forestGate1;     /* forest gate 1 open; DLFORES_SWITCH1 tests it */
+    /* 0x088 */ s32 forestGate2;     /* forest gate 2 open; DLFORES_SWITCH2 tests it */
+    /* 0x08C */ s32 cameraCut;     /* area camera (unk_2C) to cut to, -1 = none (Camera_UseAreaCamera) */
+    /* 0x090 */ s32 cameraRestore;     /* restore the camera (Camera_Restore) */
+    /* 0x094 */ s32 mnemStep;     /* Mnemosyne fight step; DLHIND_MNEMLAIR_READ sets 2 */
+    /* 0x098 */ s32 mnemPillars;     /* pillars raised in the Mnemosyne fight */
+    /* 0x09C */ s32 mempakCommand;     /* pending mempak command (DLSCRIB_S_* dialogs) */
+    /* 0x0A0 */ s32 mempakResult;     /* result of the last mempak command */
     /* 0x0A4 */ s32 unk_A4;
     /* 0x0A8 */ s32 unk_A8;
-    /* 0x0AC */ s32 storyArg;     /* D_8015079C: story command argument: story sequence (2) or area (4); DLSTR*, DLMINO_* */
-    /* 0x0B0 */ s32 storyPicture;     /* D_801507A0: story picture number (DLSTR*_START ...), -1 = none */
-    /* 0x0B4 */ s32 storyCommand;     /* D_801507A4: pending story command (Story_Command) */
-    /* 0x0B8 */ s32 storyWarp;     /* D_801507A8: warp point after a story area change, -1 = none */
-    /* 0x0BC */ s32 warpPoint;     /* D_801507AC: warp point of the next area change (DLOBJ *_WARP / *_ENTER), -1 = none */
-    /* 0x0C0 */ s32 warpArea;     /* D_801507B0: area to change to; -1 = none */
+    /* 0x0AC */ s32 storyArg;     /* story command argument: story sequence (2) or area (4); DLSTR*, DLMINO_* */
+    /* 0x0B0 */ s32 storyPicture;     /* story picture number (DLSTR*_START ...), -1 = none */
+    /* 0x0B4 */ s32 storyCommand;     /* pending story command (Story_Command) */
+    /* 0x0B8 */ s32 storyWarp;     /* warp point after a story area change, -1 = none */
+    /* 0x0BC */ s32 warpPoint;     /* warp point of the next area change (DLOBJ *_WARP / *_ENTER), -1 = none */
+    /* 0x0C0 */ s32 warpArea;     /* area to change to; -1 = none */
     /* 0x0C4 */ s32 counter;    /* frame counter of the dialogs (TR_11_TIMER, DLSTR06 credits C1..C25) */
-    /* 0x0C8 */ s32 currentItem;     /* D_801507B8: current item (%CURRINV in dialog text) */
-    /* 0x0CC */ s32 mayorGem;     /* D_801507BC: DLMAYOR GOT_GEM sets 1: the mayor's glow fades (absent when set at creation) */
-    /* 0x0D0 */ s32 chironStarted;     /* D_801507C0: DLCHER_START trigger added; Chiron starts at (-2826, 67, 3098) */
-    /* 0x0D4 */ s32 gosPedestals;     /* D_801507C4: gos pedestal bits (DLOBJ GOS_n_GOT) */
-    /* 0x0D8 */ s32 olympusGems;     /* D_801507C8: olympus gems: bits 0-3 taken (TAKE_*_GEM), 4-7 placed (ACT_*_GEM) */
-    /* 0x0DC */ s32 olympusSwitch;     /* D_801507CC: olympus switch (OLY_6..9_YES test 1; DLHIND_OLYMPUS_SWITCH_YES sets 0x5C) */
+    /* 0x0C8 */ s32 currentItem;     /* current item (%CURRINV in dialog text) */
+    /* 0x0CC */ s32 mayorGem;     /* DLMAYOR GOT_GEM sets 1: the mayor's glow fades (absent when set at creation) */
+    /* 0x0D0 */ s32 chironStarted;     /* DLCHER_START trigger added; Chiron starts at (-2826, 67, 3098) */
+    /* 0x0D4 */ s32 gosPedestals;     /* gos pedestal bits (DLOBJ GOS_n_GOT) */
+    /* 0x0D8 */ s32 olympusGems;     /* olympus gems: bits 0-3 taken (TAKE_*_GEM), 4-7 placed (ACT_*_GEM) */
+    /* 0x0DC */ s32 olympusSwitch;     /* olympus switch (OLY_6..9_YES test 1; DLHIND_OLYMPUS_SWITCH_YES sets 0x5C) */
     /* 0x0E0 */ s32 labyrinthSwitches; /* bits of DLOBJ_LABRINTH_n; switches func_8003D4CC leaves pressed */
     /* 0x0E4 */ s32 unk_E4;     /* DLROOM_11 pie bit */
     /* 0x0E8 */ s32 chironLessons;     /* bits: DLCHER_SMALL_ROCK, ROCKS_DONE, KICK, LADDER, POINT6, POINT8; 0x40 DLSCRIB_FIRST */

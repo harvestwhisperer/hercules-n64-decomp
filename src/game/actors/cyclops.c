@@ -18,8 +18,6 @@
  * unk_74 = state timer << 16 | state. */
 
 extern s32 D_800B5B10;
-extern Object *D_800BCA38[]; /* object of each model slot */
-extern s32 D_8015075C;
 
 /* Creates the Cyclops (model 0xD) at (x, y, z), with the DLCYKE_AWAKEN trigger. */
 Object *Cyclops_Create(s32 x, s32 y, s32 z) {
@@ -120,7 +118,7 @@ void Cyclops_Defeated(Object *obj) {
                 break;
             case 0xB5:
                 if (gPlayer->health > 0) {
-                    D_8015075C = 3;
+                    gDialogVars.cyclopsState = 3;
                     Dialog_LoadByName("DLCYKE_DEFEATED");
                     obj->update = Cyclops_Update;
                     obj->health = obj->maxHealth;
@@ -348,7 +346,7 @@ void Cyclops_Hurt(Object *obj) {
 
 /* Main state. Finishes attack sounds (0xA7, 0xB7); celebrates (0xAA) when the player dies
  * during an attack. Asleep (0xB1) until the player, close enough, wakes it (unk_5C 1: 0xB2,
- * 0xAF), then talks (unk_5C 2, sets its trigger's activated); afterwards acts by D_8015075C:
+ * 0xAF), then talks (unk_5C 2, sets its trigger's activated); afterwards acts by gDialogVars.cyclopsState:
  * 0 stands, 1 Obj_TurnToward(8), 2 fights (battle song 8; wanders beyond 5000, fights when
  * facing the player, else turns to them), 3 plays 0xB5. */
 void Cyclops_Update(Object *obj) {
@@ -453,7 +451,7 @@ void Cyclops_Update(Object *obj) {
         Obj_MoveAndLand(obj, 1);
         obj->worldPos[1] = obj->floorY = gFloorY;
     } else {
-        switch (D_8015075C) {
+        switch (gDialogVars.cyclopsState) {
             case 0:
                 ModelActor_SetAnim(obj, 0xA6, 0x80);
                 gFloorY = obj->floorY;
@@ -619,7 +617,7 @@ s32 Cyclops_TryBlock(Object *obj) {
 /* Collision with `other` (called from tu_304C0 and other actor TUs): during attack
  * animations hits `other` (0xA9 fall 50, 0xA7 100, 0xB7 50, 0xB3 stomp 50 with a screen
  * shake, 0xB8 45); pushes the two apart within the animation's box; while fighting
- * (D_8015075C 2) and when `other` hits it with `damage`, blocks (Cyclops_TryBlock, 0xB8), dies
+ * (gDialogVars.cyclopsState 2) and when `other` hits it with `damage`, blocks (Cyclops_TryBlock, 0xB8), dies
  * (Cyclops_Defeated), is knocked back (Cyclops_KnockedDown, when its damage taken unk_58 reaches
  * unk_38 or with `knockDown`) or is hurt (Cyclops_Hurt). Returns bit 0 = took a hit, bit 1 =
  * hit `other`. Not matching: written after the ROM's logic, not its code layout. */
@@ -769,7 +767,7 @@ s32 Cyclops_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 dam
             push = FALSE;
         }
         if (push) {
-            if (pushOther && D_8015075C == 2) {
+            if (pushOther && gDialogVars.cyclopsState == 2) {
                 Obj_PushOut(obj, other, minDist, dist);
             } else {
                 Obj_PushOut(other, obj, minDist, dist);
@@ -783,7 +781,7 @@ s32 Cyclops_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 dam
     if (obj->update == Cyclops_KnockedDown) {
         hittable = FALSE;
     }
-    if (damage == 0 || !hittable || D_8015075C != 2) {
+    if (damage == 0 || !hittable || gDialogVars.cyclopsState != 2) {
         return result;
     }
     if (!Obj_InHitArc(other, obj, arg8, 0x8000)) {

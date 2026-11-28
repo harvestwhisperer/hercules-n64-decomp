@@ -44,7 +44,7 @@ changes):
 Save file: `gSaveFile`, 3 slots of 0x520 bytes (0xF60, read whole by `Pak_ReadFile("HERCULES", …)`
 in `Save_ReadFile`, one slot written by `Pak_WriteFile("HERCULES", &slot, 0x520, slot)` in
 `Save_WriteSlot`). A slot starts with the 16-byte magic `"hercdatafile44"`, then the checkpoint that
-`Checkpoint_Restore` (main) reads as `D_80150870[slot]`. An empty slot (area ≤ 0) gets `13`/`7` in
+`Checkpoint_Restore` (main) reads as `gSaveFile+0x10[slot]`. An empty slot (area ≤ 0) gets `13`/`7` in
 words +0x3C/+0x40 and language 0; the language (`gLanguage`) is stored in each slot (+0x4EC) and
 taken from the last non-empty slot when the file is read.
 
@@ -139,10 +139,10 @@ TU id: keep `src/game/ui/save` (it also holds the boot legal/developer screens; 
   object pointers). `main.c` uses `gContPressed & 1` and would need `[0]`.
 - **Save slot struct**: new `SaveSlot` (`include/types/save.h`, 0x520, header + all fields) is the
   slot as the code addresses it: `Save_WriteSlot` derives the file pointer from `&slot.unk_320 − 0x320`,
-  so all accesses use one base symbol (`gSaveFile`). `Unk_80150870` (`D_80150870[slot]`, main's
+  so all accesses use one base symbol (`gSaveFile`). `Unk_80150870` (`gSaveFile+0x10[slot]`, main's
   `Checkpoint_Restore`) is the same data seen from +0x10 and its last 0x10 bytes are the next slot's
   magic. Proposal: drop `Unk_80150870`, use `SaveSlot gSaveFile[3]` in main.c
-  (`D_80150870[slot].unk_X` → `gSaveFile[slot].unk_(X+0x10)`), and remove/alias the `D_80150870`
+  (`gSaveFile+0x10[slot].unk_X` → `gSaveFile[slot].unk_(X+0x10)`), and remove/alias the `gSaveFile+0x10`
   label. Sizes: `gSaveFile` 0xF60.
 - `Object.unk_1C` split out of `pad_1C` (s32: resource ID drawn by `func_80027340`).
 - For this object type, `Object.unk_30/34/38/3C` are state index / state table (pointer stored in

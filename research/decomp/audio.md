@@ -128,8 +128,8 @@ Evidence:
 
 - `gAudioThread` (`0x9B0`) is `OSThread` (0x1B0) + the 0x800-byte stack: add a `sAudioStack` stack
   label (size 0x800) and size `gAudioThread` 0x1B0.
-- `D_80104444` is the `arg` field of the ring `gAudioCmdRing` (16 × 8 = 0x80; give `gAudioCmdRing`
-  size 0x80); `D_800B4A58`/`D_800B4A5C` are fields of `gSongTable` (size 0xD8). Rows for the
+- `gAudioCmdRing+0x4` is the `arg` field of the ring `gAudioCmdRing` (16 × 8 = 0x80; give `gAudioCmdRing`
+  size 0x80); `gSongTable+0x4`/`gSongTable+0x8` are fields of `gSongTable` (size 0xD8). Rows for the
   field labels could go once the data is in C.
 - Sizes: `gSfxVolumes0` 0x248, `gSfxVolumes1` 0x254, `gSfxVolumes2` 0x178, `gMusSchedCallbacks` 0xC,
   `sSfxNextReverb` 4 (`D_800B4B3C` padding), `sAudioSchedClient` 8 (`OSScClient`), `sAudioRetraceQueue`/`sAudioTaskDoneQueue`

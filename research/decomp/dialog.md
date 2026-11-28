@@ -52,10 +52,10 @@ table terminator `POOPY`.
   `Dialog_Rearm` restores it when the dialog is left). Known words: `unk_68` (0x1A),
   `unk_B4` (0x2D) pending story command, `unk_C8` (0x32) current item (`%CURRINV`).
 - **Items**: `gItems[91]`, 0x18 bytes: `[0]` count, `[1]` nonzero = a rise calls
-  `Item_ShowPickup`, `[2]` nonzero = count may change, `[4]` name (`gItemTable` is this word; set by
+  `Item_ShowPickup`, `[2]` nonzero = count may change, `[4]` name (`gItems+0x10` is this word; set by
   `Items_LoadNames` from strings resource `1322 + language`), `[5]` icon (per atlas note). Item 2 is
   not counted: changes go to the player's `unk_B4`. A count dropping to -1 for the current item
-  clears `D_800BCEBC` and `unk_C8`. `Items_Reset` resets all counts, then item 0 = 1,
+  clears `gIconTable+0x34` and `unk_C8`. `Items_Reset` resets all counts, then item 0 = 1,
   item 1 = 100.
 - **Text layout**: `Dialog_LayoutText` expands `%CURRINV%` (current item name) and `%CURRNAME%`
   (`gPlayerNames[language * 5 + player type]`; the label is 4 bytes before the table because player
@@ -118,7 +118,7 @@ Quirks kept as in the ROM:
 | `gPlayerNames` | `gPlayerNames` (label = table − 4) | tentative | `%CURRNAME` |
 | `gLanguage` | `gLanguage` | tentative | + resource IDs of items/dialogs, × 5 names |
 | `gDialogVars` | `gDialogVars` | tentative | "dialogtrigger" index 0..0x5B |
-| `gItems` | `gItems` | tentative | counts, names (`gItemTable` = word 4) |
+| `gItems` | `gItems` | tentative | counts, names (`gItems+0x10` = word 4) |
 | `gDialogBoxShown` | `gDialogBoxShown` | tentative | set while a box is drawn, cleared on close |
 | `gContStickY` | `gStickY` | tentative | ±31 moves the choice |
 
@@ -137,14 +137,14 @@ Quirks kept as in the ROM:
 - `strlen`: dialog compares its result unsigned (`sltu`/`sltiu`); the original prototype was
   probably `size_t`/unsigned. dialog.c casts to `u32`.
 - `gItems`: struct `{s32 count; s32 unk_4; s32 unk_8; s32 unk_C; char *name; s32 icon;}` [91]
-  (0x888); then `gItemTable` (0x800B6038) is a field label, as are `D_800B602C`, `D_800B6030`,
-  `D_800B6040` (= `[1].count`).
+  (0x888); then `gItems+0x10` (0x800B6038) is a field label, as are `gItems+0x4`, `gItems+0x8`,
+  `gItems+0x18` (= `[1].count`).
 - Sizes: `gDialogFaceRsc`, `gDialogFaceTlutRsc` `s32[29]` (0x74); `gDialogLines` `DialogLine[10]` (0x334;
-  `D_80150390` is `[0].x`); `gDialogText`, `gDialogTextTmp` `char[0x100]`; `gDialogPrefixes`
+  `gDialogLines+0x50` is `[0].x`); `gDialogText`, `gDialogTextTmp` `char[0x100]`; `gDialogPrefixes`
   `DialogPrefix[34]` (0x198); `gDialogFaceTlutIds` has 30 entries (0x78; its last word is at
   `gPlayerNames`). `gDialogFaceRsc` header type changed from `u8[0x74]` to `s32[29]`.
-- `D_800BCF04` is kept in `$s0` across a call (array element or struct member?); `D_800BCF04`,
-  `D_800BCF10`, `D_800BCF1C`, `D_800BCF20`, `D_800BCF24` are dialog UI resource IDs (box TLUT,
+- `gIconTable+0x7C` is kept in `$s0` across a call (array element or struct member?); `gIconTable+0x7C`,
+  `gIconTable+0x88`, `gIconTable+0x94`, `gIconTable+0x98`, `gIconTable+0x9C` are dialog UI resource IDs (box TLUT,
   box image, "more", "end", choice markers).
 - Prototypes added to other headers: `tu_1FCA0.h` (`SetPrimColor`, `Text_GetWidth`,
   `Tlut_ClearAlphaAt`, `DrawImageCI8Plain`, `DrawImagePlain`), `save.h` (`Strings_Get`), `tu_3E260.h`
@@ -175,7 +175,7 @@ Quirks kept as in the ROM:
   `search = cut` at the top (lands in the `bnel` delay slot). Remaining: ROM computes
   `gDialogText` into `$v0` then copies to `$s4` (one instruction more).
 - `Dialog_Update`: same size class (0x1460 vs 0x1470), frame 0x150 matches; remaining differences
-  are register choices in the change loops, the box-resource stores (`D_800BCF04` via `$s0`),
+  are register choices in the change loops, the box-resource stores (`gIconTable+0x7C` via `$s0`),
   the constant 28 in `$s0`, `lh` vs `lhu` around negations, and `gContPressed`'s address in `$a0`.
 
 ## Identification pass (data)
@@ -189,12 +189,12 @@ variable listed by dialog name) and from the C users:
   dialog or code use: 0x19, 0x1C (only reset), 0x20, 0x29, 0x2A, 0x3D, 0x3F, 0x41, 0x42, 0x45-0x50,
   0x52, 0x54-0x5A.
 - `gItems` is `Item[91]` (new type: count, showPickup, changeable, inInventory, name, icon); the
-  old `gItemTable` label is `gItems[0].name`. Item 1 = dinars (thief steals 5), item 4 = Lucy the cat.
-- `D_800BCEBC`, `D_800BCF04`, `D_800BCF10`, `D_800BCF1C`, `D_800BCF20`, `D_800BCF24` are
+  old `gItems+0x10` label is `gItems[0].name`. Item 1 = dinars (thief steals 5), item 4 = Lucy the cat.
+- `gIconTable+0x34`, `gIconTable+0x7C`, `gIconTable+0x88`, `gIconTable+0x94`, `gIconTable+0x98`, `gIconTable+0x9C` are
   `gIconTable[13/31/34/37/38/39]` (HUD item icon, box TLUT, box, "more", "end", choice marker);
   dialog.c now indexes `gIconTable` (Dialog_Update NON_MATCHING diff 1060 → 1052).
 - `gDialogCamTargets` = `Object *[19]` dialog camera targets (DialogCam.obj/obj2 0..18), filled by the NPC
-  and player creators; cyclops/tu_56610/ares store through interior labels `D_80145F90` [8],
-  `D_80145F98` [10], `D_80145FA0` [12]. No atlas size: 0x4C makes p2000's auto label collide.
+  and player creators; cyclops/tu_56610/ares store through interior labels `gDialogCamTargets+0x20` [8],
+  `gDialogCamTargets+0x28` [10], `gDialogCamTargets+0x30` [12]. No atlas size: 0x4C makes p2000's auto label collide.
 - `gDialogAnimObj` the object a `DialogAnim` animates; `gDialogTextTmp` char[0x100] scratch of
   `Dialog_LayoutText`; `gPlayerNames` `%CURRNAME` table (label 4 bytes early); `gDialogBoxLoaded` box loaded.

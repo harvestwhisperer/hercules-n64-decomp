@@ -75,7 +75,7 @@ Behaviour details worth keeping:
   found below), `Object.unk_13C[3]` f32 floor normal, `Object.unk_160[3]` f32 previous position.
 - New type `Box3f` (`{Vec3f min; Vec3f max;}`, 0x18) in `include/types/math.h`; a name like
   `Box3f` would fit.
-- Types: `gFloorNormal` and `gWallNormal` are `f32[3]` (the following `D_800C7ECC`/`D0` and
+- Types: `gFloorNormal` and `gWallNormal` are `f32[3]` (the following `gFloorNormal+0x4`/`D0` and
   `D_800BCC9C`/`A0` rows are their elements); `gWallObject` holds an `Object *` (tu_0A450.h
   declares `s32`; I store `(s32)other`), `D_800BDA10`, `gLastFloorObject`, `gSegmentHitObject` are `Object *`
   (declared file-locally here; tu blank in the atlas, `.bss` of tu_0A450 by address).

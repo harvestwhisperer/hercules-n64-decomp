@@ -9,7 +9,7 @@ functions installed in `Object.unk_170`, plus the update of the rocks it throws.
   also has `"DLHIND_MNEMLAIR_READ"`), the same pattern as Braxis
   (`"DLSTR04_BRAXIS_DEFEATED"`). `mojo/actor_spawn` creates it with `Mnem_Create(x, y, z,
   model)` (model slot 6, 7 or 8) and stores it in `gBoss`, the shared boss pointer.
-- **States** (`unk_68`): 0 wait until `gDialogVars.unk_94` (label `D_80150784`) reaches 7 —
+- **States** (`unk_68`): 0 wait until `gDialogVars.unk_94` (label `gDialogVars+0x94`) reaches 7 —
   tu_0A450 `MnemSpout_Update` increments it and sets `gBoss->unk_170 = Mnem_Resume`;
   1 rise from 1450 units below (`unk_6C` = resting height) with screen shake, a looping sound
   emitter (`unk_190`) and a music change (`Audio_SendCmd(4, 0)`, `(3, 14)`) at the end;
@@ -48,7 +48,7 @@ functions installed in `Object.unk_170`, plus the update of the rocks it throws.
 - `Object`: `pad_80` split into `s32 unk_80` (rock spin speed, added to `unk_C`) + `pad_84[4]`
   (done). `unk_4C` is used as an `Object *` here (held rock/projectile), `unk_78` and `unk_88`
   as child `Object *`, `unk_190` as the sound emitter `Object *`.
-- `DialogVars`: `pad_94` split into `s32 unk_94` (`D_80150784`, counter that wakes this boss)
+- `DialogVars`: `pad_94` split into `s32 unk_94` (`gDialogVars+0x94`, counter that wakes this boss)
   + `pad_98[4]` (done; the layout is unchanged).
 - Prototype fixes (done; both return a value that this TU uses): `ModelActor_AnimLoop` `void` → `s32`
   (1 when the looping animation wraps, like `ModelActor_AnimOnce`), `Obj_MoveAndLand` `void` → `s32`

@@ -586,7 +586,7 @@ void Model_BuildNodeMatrices(ModelHeader *model, SkaPose *pose, s32 node, SkaPos
 }
 
 /* Drop shadow of an object at `pos`, `size` wide: projects the 16x16 shadow texture
- * (resource D_800BCEF4) on the upward-facing collision triangles under it (Geom_GatherSubset
+ * (resource gIconTable[27]) on the upward-facing collision triangles under it (Geom_GatherSubset
  * within `size` and 1000 below, Geom_CastDown for the ground height), fading with the height
  * above the ground (not with `flags` bit 1) and with each vertex's depth; fog on with bit 0.
  * At most 9 triangles per frame (sShadowVtxCount vertices of sShadowVtx[gDisplayListIndex]). */
@@ -667,7 +667,7 @@ void Shadow_Draw(f32 *pos, f32 size, s32 flags) {
                       0);
     gDPSetAlphaCompare(gDisplayListHead++, G_AC_THRESHOLD);
     gDPSetBlendColor(gDisplayListHead++, 128, 128, 128, 20);
-    gDPLoadTextureBlock(gDisplayListHead++, rsc_get_data(D_800BCEF4), G_IM_FMT_I, G_IM_SIZ_8b, 16, 16, 0,
+    gDPLoadTextureBlock(gDisplayListHead++, rsc_get_data(gIconTable[27]), G_IM_FMT_I, G_IM_SIZ_8b, 16, 16, 0,
                         G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMASK, G_TX_NOMASK,
                         G_TX_NOLOD, G_TX_NOLOD);
 

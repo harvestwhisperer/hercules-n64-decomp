@@ -141,7 +141,7 @@ void *Heap_Alloc(s32 size) {
 }
 
 /* Makes [start, end) (rounded inwards to 8) one free block and the end marker, then reserves
- * 0x801B5000-0x80296000. */
+ * 0x801B5000-0x80296000: six 320x240 16-bit buffers (the Z buffer and both framebuffers among them). */
 void Heap_Init(void *start, void *end) {
     s32 *heap = (s32 *)(((u32)start + 7) & ~7);
     s32 *block;

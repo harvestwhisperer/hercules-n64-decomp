@@ -4,7 +4,7 @@
 #include "ultra64.h"
 
 /* Controller 0 input, updated by Cont_Read once per frame. */
-extern s32 gContHeld;          /* buttons held */
+extern s32 gContHeld[4];          /* buttons held */
 extern s32 gContPressed[4];       /* buttons pressed this frame ([0]: controller 0) */
 extern s32 gContStickX[4];       /* stick x ([0]: controller 0) */
 extern s32 gContStickY[4];       /* stick y ([0]: controller 0) */

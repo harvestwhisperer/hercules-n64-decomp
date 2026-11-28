@@ -36,7 +36,7 @@ extern OSContStatus sContStatus[MAXCONTROLLERS];
 extern OSMesg sSiLockMesgBuf[4];
 extern u8 sPakPlugged;             /* Controller Pak plugged, bit per port */
 extern OSMesgQueue gSiMesgQueue;    /* SI events */
-extern u32 sContPrevButtons;            /* buttons held last frame */
+extern u32 sContPrevButtons[4];            /* buttons held last frame */
 extern char sPakNameBuf[0x100];    /* file name conversion buffer */
 extern u8 sContConnected;             /* controller connected, bit per port */
 extern OSMesgQueue sSiLockQueue;    /* SI lock (one message = free) */
@@ -151,8 +151,8 @@ u8 Cont_Read(s32 port) {
         u32 *prev;
 
         buttons = sContPads[0].button;
-        prev = &sContPrevButtons;
-        gContHeld = buttons;
+        prev = &sContPrevButtons[0];
+        gContHeld[0] = buttons;
         gContStickX[0] = sContPads[0].stick_x;
         gContStickY[0] = sContPads[0].stick_y;
         gContPressed[0] = (buttons ^ *prev) & buttons;

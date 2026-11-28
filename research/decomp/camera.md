@@ -88,8 +88,8 @@ distances by player speed), `sCameraClearPos` (f32[3] clear camera position for 
   as a float argument to `func_8000A8E8`; main.c's `= 0` still matches). Please confirm.
 - Sizes: `gCameraModes` 0x410 (`CameraMode[20]`), `D_800B5050` 0xC (`Vec3f`), `gCameraPresets` 0xC8
   (`CameraPreset[10]`), `sCameraOffsetsDefault`/`sCameraOffsetsAlt`/`sCameraOffsetsBehind` 0xC0 each (`f32[16][3]`),
-  `sCameraRayOffsets` 0x6C (`f32[9][3]`; `D_800B538C`, `D_800B5390` are inside it), `sCameraSmoothTarget` 0xC
-  (`D_80145F14`/`D_80145F18` are its elements), `sCameraClearPos` 0xC.
+  `sCameraRayOffsets` 0x6C (`f32[9][3]`; `sCameraRayOffsets+0x4`, `sCameraRayOffsets+0x8` are inside it), `sCameraSmoothTarget` 0xC
+  (`sCameraSmoothTarget+0x4`/`sCameraSmoothTarget+0x8` are its elements), `sCameraClearPos` 0xC.
 - Made in this pass (pad splits/new types, layout unchanged): `CameraMode` fields in place of
   `pad_4`; new `CameraPreset`; `Object.unk_E4/E8/EC` (+ `pad_F0`) and `Object.unk_160[3]` (player's
   previous position: the camera uses `Vec3_Distance(unk_160, unk_FC)` as speed).

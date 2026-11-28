@@ -23,9 +23,9 @@ Evidence for the actor family:
   `func_8005175C` for its actors 2, 7, 15, 32, 33, 34, 39, 50.
 - Models 0x17-0x20 (except 0x1C) start as town people (`func_8004F9DC`): they add a dialog
   trigger named `D_800C7FA8[unk_48]` (`Trigger_Add(obj, 6, 1, 400, 1, ...)`), register
-  themselves in `D_800BCA38[model]` / `D_80145FA0` (dialog object tables) and turn hostile
+  themselves in `D_800BCA38[model]` / `gDialogCamTargets+0x30` (dialog object tables) and turn hostile
   (`unk_170 = func_8004DA10`, loading their animation set) when a dialog sets
-  `D_80150760` to their `unk_48`.
+  `gDialogVars+0x70` to their `unk_48`.
 
 Evidence for Ares (model slot 0x16):
 - `actor_spawn` stores only the actor-39 result (model 0x16, weapon 0x5D) in `gBoss`.
@@ -121,7 +121,7 @@ evidence above.
   `unk_50` = trail `Object *`; the trail's `unk_2C` = owner `Object *`. A union or
   `Object *` members would read better (same report as braxis for `unk_5C`/`unk_90`).
 - `gAresWave`: size 0x20 (`s32[8]`, only `[0]` used).
-- `gTriggers[i].done` / `.range` are what the ROM addresses as `D_80151880`/`D_80151888`
+- `gTriggers[i].done` / `.range` are what the ROM addresses as `gTriggers+0x8`/`gTriggers+0x10`
   (`gTriggers` + 8 / + 0x10); those two rows could be dropped or noted as fields.
 - Added prototypes (headers of other TUs): `func_8000BB28` (`Object *(s32 model)`,
   weapon object), `D_800BD2D8`, `D_800BDD18` (tu_0A450.h); `Obj_DrawAttached`, `ModelActor_DrawAttached`
@@ -147,7 +147,7 @@ evidence above.
   temporary (`anim = guRandom() % 2 + 0xC7; ... obj->unk_88 + anim`) reproduces it.
 - Two-case switch whose second case is trivial (`func_8004CF28`): case order 0x14, 0x15,
   default gives the ROM's `beq` / `beql` layout.
-- `D_80145FA0` and `D_80150760` as array elements (`[0]`) keep their stores in place
+- `gDialogCamTargets+0x30` and `gDialogVars+0x70` as array elements (`[0]`) keep their stores in place
   (`func_8004F9DC`).
 - Repeating the floor snap in each branch (`Obj_MoveAndLand(obj, 1)` / `(obj, 0)`) instead of
   a `fallOnly` variable, and `obj->unk_64 + 100 > Obj_Distance(...)` operand order, fixed
@@ -161,5 +161,5 @@ Texture prefixes of the type-0x18 models: 0x42F `bar*` (barbarian), 0x430/0x432/
 0x431 `goon*`, 0x7C3 `sold*` (soldier), 0x7AB `s*` with `shelms`, 0x199 `A*` (Ares), 0x648-0x64A
 `mn*` (townsmen), 0x64B `esk*`. Dialog: "Ares swooped down onto this town with his army of
 soldiers", "Ares' skeletal minions" (p1999). No single family name; the prefix stays open.
-`D_80145FA0` is `gDialogCamTargets[12]` (written as such); `D_80150760` must stay an array or struct
+`gDialogCamTargets+0x30` is `gDialogCamTargets[12]` (written as such); `gDialogVars+0x70` must stay an array or struct
 (its address is kept in a register).

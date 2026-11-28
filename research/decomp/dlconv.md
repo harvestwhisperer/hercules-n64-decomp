@@ -61,9 +61,9 @@ argument that equals the flag).
 - `.data` (`0x800A86F0..0x800A8790`, kept as the generated piece):
   - `D_800A86F0`: `{0xFF, 0xFFFFFFFF}`, unreferenced.
   - `D_800A86F8`: `s32[4][3]` light colors, all four entries `{200, 0, 0}` (red). Declared
-    `extern s32 D_800A86F8[4][3]` in the `.c`; the split labels `D_800A86FC` and `D_800A8700` are
+    `extern s32 D_800A86F8[4][3]` in the `.c`; the split labels `D_800A86F8+0x4` and `D_800A86F8+0x8` are
     its elements `[0][1]` and `[0][2]` and are no longer referenced.
-  - `0x800A8728..0x800A8790` (inside the `D_800A8700` label today): unreferenced words, among them
+  - `0x800A8728..0x800A8790` (inside the `D_800A86F8+0x8` label today): unreferenced words, among them
     `gsDPSetCombineMode(G_CC_SHADE, G_CC_SHADE)` and `gsDPSetRenderMode(G_RM_AA_ZB_XLU_SURF, ...)`
     pairs and `0x00220005`. Whether they belong to this object or to `src/game/gfx/renderstate` (whose
     data starts at `0x800A8790` with 8 unreferenced zero bytes) is not settled.
@@ -88,7 +88,7 @@ display list") and differ only in the `0x7012` command.
 ## Proposed atlas changes
 
 - `D_800A86F8`: size `0x30`, type `s32[4][3]` (light 1 colors, scope static).
-- `D_800A86FC`, `D_800A8700`: delete (elements of `D_800A86F8`); add a label at `0x800A8728`
+- `D_800A86F8+0x4`, `D_800A86F8+0x8`: delete (elements of `D_800A86F8`); add a label at `0x800A8728`
   (size `0x68`) for the unreferenced rest of the object's `.data`, or move it to
   `src/game/gfx/renderstate` if that object turns out to own it.
 - `func_8001B038`, `func_8001AFE0` (`src/game/core/resource`): their only callers are these unused

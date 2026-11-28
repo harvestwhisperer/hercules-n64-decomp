@@ -77,5 +77,6 @@ void Ambient_InitArea(s32 area);
 extern s32 gSpellEffectCount;          /* live spell effect objects (ring, column, shock wave); frees alloc tag 0xD at 0 */
 extern s32 gCyclopsShockwaveImage;          /* texture of the CyclopsShockwave_Create object, loaded by Mojo_LoadLevel */
 extern Object *gHitEffect; /* current hit effect of HitEffect_Create */
+extern f32 gWeatherDrift[3];  /* weather drift velocity */
 
 #endif

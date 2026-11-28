@@ -37,10 +37,9 @@ extern s32 D_80146588;
 extern s32 D_8014658C;
 extern s32 D_80146590;
 extern s32 D_800BDD58;
-extern Object *D_800BCA38[]; /* object of each model slot */
 extern s32 D_800BDA94[];
 extern s32 D_800C8170; /* aiming pitch (16-bit angle) */
-extern f32 D_80003EE8; /* 18.0f; its .rodata stub also holds the npc strings after it */
+extern const f32 D_80003EE8; /* 18.0f, defined after the last function */
 
 /* Sets the distance limits of the AI's distance classes (on level load; `area` unused). */
 void Satyr_InitRanges(s32 area) {
@@ -1256,4 +1255,4 @@ void Satyr_Footsteps(Object *obj, s32 sfx) {
     }
 }
 
-INCLUDE_RODATA("src/game/actors/satyr", D_80003EE8);
+const f32 D_80003EE8 = 18.0f;

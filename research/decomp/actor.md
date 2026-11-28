@@ -63,7 +63,7 @@ sectors, AI helpers) but call each other across all of them (e.g. `Obj_PushOut` 
 - `Obj_PushOut` — moves `a` to `b + num/den * (a - b)` horizontally (pushes it out of `b`), lands it (`Obj_MoveAndLand`, `gFloorY` in `unk_138`), snaps y to the floor unless type 0x10; types 0x18/0x19/0xF/0x15 also get `Actor_FloorHazard`. Callers: all `*_Contact`/`*_Collide` actor hit functions, `Npc_PushOut`, `Obj_BumpActors`, `Chest_Contact`, `Solid_Contact`. matching. Proposed `Obj_PushOut` (tentative).
 - `PushBlock_Init` — type 0x23, `unk_170 = PushBlock_Update`, health 100/100, `unk_C0 = 1`, size 175/300. Callers: `Mojo_SetProperty` (kind 0x61 CRATE, OLSTATUE, OLBLOCK), `Olympus_InitScripts`. matching (name already tentative).
 - `Throwable_Init` — type 0x20 throwable: `unk_AC = &gHercGrabRootMtx`, `unk_84 = -1`, `unk_170 = Throwable_Update`, `unk_138 = 1`, size 150/300. Caller: `Mojo_SetProperty` kind 0x63 (BARREL, MILKCAN, STONE1-3; health 200, p0 = `unk_2C` = 500 weight). matching. Proposed `Throwable_Init` (tentative).
-- `Throwable_Fly` — flight of a thrown/carried object by `unk_4C` state: 0 idle → 0, 1 held → 1, 2 launch (speed factor `sThrowSpeed = 125 / (200 + 300 * (weight - 200) / 9800)`, computed once per throw, `-1.0` = unset; strength `sThrowStrength = player->unk_88 / 82` for player types 1/2, else 1; upward speed `3800 * factor`), 3 airborne at heading `unk_50` (`-999999` = no horizontal motion, set on hitting a wall), gravity 11500, lands via `Obj_MoveAndLand`; then 5 frames of sliding (states 5..4). On landing: type 0x20 kinds 0..2 and 7 break (sfx 0x7B for kinds 0/7, 0x7A otherwise; `update = Obj_NoOp`; piece model `D_800BDA58[kind]` with anim kind+3 or `D_800BDA54` anim 6 placed at the object, `unk_170 = func_8000E438`, `unk_2C` = the object); landing on water (`gFloorObject->unk_8C == -998` or `D_800BDCE0`) gives a splash (`Ripple_Create`/`Splash_Create`, colour from `D_800BDCE0` unk_48/4C/50, sfx 0x80), else dust (`ParticleGen_Create(3, ...)`, sfx 0x43 except breaking kinds). Returns 2 while moving. Caller: `Carried_Update`. matching. Proposed `Throwable_Fly` (tentative).
+- `Throwable_Fly` — flight of a thrown/carried object by `unk_4C` state: 0 idle → 0, 1 held → 1, 2 launch (speed factor `sThrowSpeed = 125 / (200 + 300 * (weight - 200) / 9800)`, computed once per throw, `-1.0` = unset; strength `sThrowStrength = player->unk_88 / 82` for player types 1/2, else 1; upward speed `3800 * factor`), 3 airborne at heading `unk_50` (`-999999` = no horizontal motion, set on hitting a wall), gravity 11500, lands via `Obj_MoveAndLand`; then 5 frames of sliding (states 5..4). On landing: type 0x20 kinds 0..2 and 7 break (sfx 0x7B for kinds 0/7, 0x7A otherwise; `update = Obj_NoOp`; piece model `gBreakableActors+0x20[kind]` with anim kind+3 or `gBreakableActors+0x1C` anim 6 placed at the object, `unk_170 = func_8000E438`, `unk_2C` = the object); landing on water (`gFloorObject->unk_8C == -998` or `D_800BDCE0`) gives a splash (`Ripple_Create`/`Splash_Create`, colour from `D_800BDCE0` unk_48/4C/50, sfx 0x80), else dust (`ParticleGen_Create(3, ...)`, sfx 0x43 except breaking kinds). Returns 2 while moving. Caller: `Carried_Update`. matching. Proposed `Throwable_Fly` (tentative).
 - `Obj_PickUp(obj, carrier)` — `carrier` picks `obj` up: `unk_28 = 0`, weight default 200, kind ≥ 0, state 1, `unk_170 = Carried_Update`, `carrier->unk_4C = obj`, `sThrowSpeed = -1`; draw function by type (0x1E/0x20 `Obj_DrawAttached` with `unk_A4 = -1`, 0x18 `func_8004B7D8`, else `ModelActor_DrawAttached`; `unk_68 = 0` for 0x18/0x19/0x1B). Callers: `Mnem_Update`, `Hercules_Actions` (player). matching. Proposed `Obj_PickUp` (tentative).
 - `Obj_Release(carrier)` — releases the held object: clears `unk_C0`/`unk_4C` and the carrier's `unk_4C`, `update = ModelActor_Draw`, `unk_170` back to its type's update (0x15 `Minotaur_Update`, 0x16 `Cyclops_Update`, 0x18 Ares (`Ares_SummonWaves`/`Ares_Split` for unk_10 0x16 with unk_9C 1/2) or `func_8004DA10` with `update = func_8004B750`, 0x19 `Thief_Update`, 0x1B `Satyr_Update`, 0x1E/0x20 `Obj_FallToFloor` + `update = func_80014044`, else `Obj_NoOp` + `func_80014044`). Callers: `Obj_PutDown`, `Hercules_Update`. matching. Proposed `Obj_Release` (tentative).
 - `Obj_PutDown(carrier, throwIt)` — puts down the held object (`Obj_Release`); in area 0 an object with `unk_3C == -99` sets `gTriggers[gTrigChironDropRock].unk_C` when `gDialogVars.unk_4 == 1`; type 0x20 kind 2 plays sfx 0x7A at the carrier; `throwIt` → `Actor_PlaceInFront(carrier, held)`. Callers: `Carried_Update`, `Hercules_Actions`, `Hercules_Update`, `Hercules_TakeHit`, `Hercules_WalkPath`. matching. Proposed `Obj_PutDown` (tentative).
@@ -183,7 +183,7 @@ sectors, AI helpers) but call each other across all of them (e.g. `Obj_PushOut` 
 - Breakable_SpellHit — same for Breakable_SpellHitUpdate (no Obj_ReleaseAttackSlot); callers: tu_6BA50/Hercules_Spells; matching; —.
 - Actor_SpellHitUpdate — while unk_78 is set: flickers unk_28 (RandRange(130,190) one frame in three, unless unk_30 == -1); when unk_78 clears: applies pending damage unk_98 through the type's contact function with no other object (0x15 Minotaur_Collide, 0x16 Cyclops_Collide only when gDialogVars.unk_6C == 2 else Cyclops_Update, 0x19 Thief_Contact, 0xF Quadruped_Contact with unk_58 = 6, 0x1B Satyr_Collide, 0x10 Witch_Contact, 0x11 Harpy_Contact; arg5 0x23) and restores the type's unk_170 if still itself; unk_28 = unk_30 = 0; callers: Actor_SpellHit (pointer), contact functions compare unk_170 with it (cyclops, harpy, minotaur, thief, tu_54760, witch); matching; —.
 - Breakable_SpellHitUpdate — the same for breakable objects: flicker unless unk_88 == -1, then unk_28 = unk_30 = 0, Spawner_Contact(obj, NULL, unk_98, 0x23, 1), unk_170 = Spawner_Update when unk_50 set; callers: Breakable_SpellHit (pointer); matching; —.
-- Throwable_Update — unk_170 of Throwable_Init's objects (type 0x20): class unk_30 7 with unk_B4 <= 0 and the piece model D_800BDA54 idle (unk_170 Obj_NoOp): deactivates itself (update/unk_170 = Obj_NoOp, unk_C0 = 0), sfx 0x7B, and starts D_800BDA54 at its place (anim 6, ModelActor_Draw, unk_18 0xFF, unk_170 func_8000E438, unk_2C = obj); callers: Throwable_Init (pointer); matching; —.
+- Throwable_Update — unk_170 of Throwable_Init's objects (type 0x20): class unk_30 7 with unk_B4 <= 0 and the piece model gBreakableActors+0x1C idle (unk_170 Obj_NoOp): deactivates itself (update/unk_170 = Obj_NoOp, unk_C0 = 0), sfx 0x7B, and starts gBreakableActors+0x1C at its place (anim 6, ModelActor_Draw, unk_18 0xFF, unk_170 func_8000E438, unk_2C = obj); callers: Throwable_Init (pointer); matching; —.
 - Actor_FloorHazard — floor hazard: gFloorObject->unk_8C == -999 kills (Obj_TakeDamage(NULL, obj, 99999)), -998 calls func_8000B75C; callers: tu_304C0 Obj_PushOut/Throwable_Fly/Carried_Update/Actor_Wander/Actor_PlaceInFront, ares.c, minotaur.c, tu_54760.c, thief.c; matching; proposed `Actor_FloorHazard` (tentative).
 - Obj_CanMoveBack — 1 when the segment from the object's middle (unk_12C/2 up) to the point unk_12C behind it (heading + 0x8000) is not blocked; callers: Thief_Contact, tu_304C0 Carried_Update/Actor_HeldUpdate, tu_56610/Satyr_KnockedDown, tu_66C50/Iolaus_TakeHit, tu_6BA50/Hercules_TakeHit, ares.c; matching; proposed `Obj_CanMoveBack` (tentative).
 - Obj_CanMoveForward — same for the point unk_12C in front; callers: Thief_Contact, tu_304C0 Carried_Update/Actor_HeldUpdate, tu_56610, tu_66C50 Iolaus_Die/Iolaus_TakeHit, tu_6BA50 Hercules_Die/Hercules_TakeHit, ares.c; matching; proposed `Obj_CanMoveForward` (tentative).
@@ -266,12 +266,12 @@ TU id: none proposed (see "TU boundary").
 - `D_800BC9E8` (Mtx copy of a model matrix): declared file-local here and in model.c; belongs in a
   header.
 - `func_80014044` (tu_13540.h) returns `s32` but is stored as an `update` function.
-- Data rows: `sLockOnIndex` s16 (size 0x2); `gLockOnList` `LockOnEntry[10]` (size 0x50; `D_8014607C`
-  is `gLockOnList[0].dist`); `sThrowStrength`, `sThrowSpeed` f32; `D_800BDA58` `Object *[3]` (tu_0A450);
-  `D_800BD6D0` = `gSectors[0].unk_08`; `D_800BD2F4/F8` = `gMessageColor[1]/[2]`; `D_800B6040` =
-  `gItems[1][0]`, `D_800B65B0/65C8/65E0/65F8` = `gItems[59..62][0]` (earth/fire/lightning/ice
-  potions); `D_80151884` = `gTriggers[0].unk_C`; `D_8015075C` = `gDialogVars.unk_6C`,
-  `D_8015076C` = `gDialogVars.unk_7C`; `D_80001F3C` (ObjectisInSector string) no longer a label.
+- Data rows: `sLockOnIndex` s16 (size 0x2); `gLockOnList` `LockOnEntry[10]` (size 0x50; `gLockOnList+0x4`
+  is `gLockOnList[0].dist`); `sThrowStrength`, `sThrowSpeed` f32; `gBreakableActors+0x20` `Object *[3]` (tu_0A450);
+  `D_800BD6D0` = `gSectors[0].unk_08`; `gMessageColor+0x4/F8` = `gMessageColor[1]/[2]`; `gItems+0x18` =
+  `gItems[1][0]`, `gItems+0x588/65C8/65E0/65F8` = `gItems[59..62][0]` (earth/fire/lightning/ice
+  potions); `gTriggers+0xC` = `gTriggers[0].unk_C`; `gDialogVars+0x6C` = `gDialogVars.unk_6C`,
+  `gDialogVars+0x7C` = `gDialogVars.unk_7C`; `D_80001F3C` (ObjectisInSector string) no longer a label.
 - `Sector.unk_08` (gSectors): sector kind (0 normal, 2 not for the player, 4 ignored).
 - Object field uses (comments, no layout change): `unk_4C` carrier → carried object / carried
   object → throw state; `unk_38` holder → held actor; `unk_2C` weight of throwables (MOJO p0),
@@ -283,7 +283,7 @@ TU id: none proposed (see "TU boundary").
   (0x40): `unk_8C` damage model, `unk_9C` state, `unk_98` timer, `unk_3C` spawns left, `unk_34`
   group, `unk_50` actor type, `unk_44`/`unk_4C` spawn x/z.
 - Added (worker additions, no layout change): `gDialogVars` pad split at 0x7C (`unk_7C`, label
-  `D_8015076C`); externs `D_800BDA54`, `D_800BDA58[3]`, prototypes `func_8000E438`,
+  `gDialogVars+0x7C`); externs `gBreakableActors+0x1C`, `gBreakableActors+0x20[3]`, prototypes `func_8000E438`,
   `Obj_StartFadeOut` (tu_0A450.h); `gTrigChironThrow`, `gTrigChironRocksDone`, `gTrigChironDropRock` (tu_66480.h, gTriggers
   indices); `func_800381EC` (level.h); `HitEffect_Create` (tu_7A8B0.h).
 
@@ -350,7 +350,7 @@ Nothing to add: the TU is identical in all four versions.
   creates type 0x3E; `Fire_Contact` deals its 25 damage), 0x41 = story objects (MOJO kind 0x5A).
 - `Actor_SpellHit`/`Breakable_SpellHit` are only called by `Hercules_Spells`: spell hits applied after a
   flicker (`Actor_SpellHitUpdate`/`Breakable_SpellHitUpdate`).
-- `.bss` sizes: `gLockOnList` 0x50 (`LockOnEntry[10]`, `D_8014607C` = `[0].dist`), `sThrowStrength`,
+- `.bss` sizes: `gLockOnList` 0x50 (`LockOnEntry[10]`, `gLockOnList+0x4` = `[0].dist`), `sThrowStrength`,
   `sThrowSpeed`, `gThrownObject`, `D_801460C8`, `D_801460E8` 4 each. `D_801460C8` is never written
   (always 0: hit arcs always halved). The rest of this object's `.bss` (`gZLatch`..`D_80146104`)
   are commons of the player code (button and stick state, readable object `D_801460CC`, ...);

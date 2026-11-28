@@ -23,7 +23,7 @@ extern s32 D_800ADEB8[][2];     /* [0] resource ID, [1] flags (low 3 bits read) 
 extern s32 *gTexBank;                    /* current level texture bank */
 extern Gfx *gModelSlotDL[MODEL_SLOT_COUNT];  /* model display list (after the model file) */
 extern s32 gTexBankBytes[4];                  /* bytes of texture banks loaded */
-extern s32 gModelBytes[4];                  /* bytes of model slot buffers kept */
+extern s32 gModelBytes[1];                  /* bytes of model slot buffers kept */
 extern ResourceSlot gResources[RSC_SLOT_COUNT]; /* loaded resources, by resource ID */
 
 /* Clears the model slot tables. */

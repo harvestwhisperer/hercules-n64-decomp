@@ -33,8 +33,8 @@ readable C, then byte-matching C. Every step keeps all four versions building by
 - [x] map `.rodata`/`.data`/`.bss` labels across versions (`tools/data_map.py`): all 3,707 us
   labels named once in the atlas; 3,701–3,707 paired per version, version-only labels tagged
   (`D_pal_…`); every data label in every version now comes from the atlas
-- [ ] cart addresses in the songs table (`gSongTable`) still resolve to per-version
-  `D_B0…` auto symbols; tie them to the audio segments' ROM symbols
+- [x] cart addresses in the songs table: `audio`'s `.data` is C, `gSongTable` entries are
+  `CART(audio_seq_NN_ROM_START/END)`, the same segment symbols the bank loaders use
 
 ## 3. Matching build — done
 
@@ -122,7 +122,9 @@ Tools: `tools/tu_scan.py` (per-gap evidence, `research/tu/<block>_text.tsv`),
   first referenced label got atlas rows (notes "object start ...")
 - [x] per-ucode split of RSP text/data: six microcodes, `textbin` + `databin` each
   (`docs/rom_layout.md`); `.data` owners of `rsp/` TUs are kept by `tu_owner.py`
-- [ ] record TUs added/dropped/moved per version in `atlas/tus.csv`
+- [x] TUs added/dropped/moved per version in `atlas/tus.csv`: none added or dropped (blank range =
+  absent); the one move (PAL links `spsetpc` before `sptask`) is in its notes as `moved in pal`,
+  which `atlas.py tus`/`lint` require for any TU out of us order
 
 ## 5. Decompilation and atlas building
 
@@ -268,19 +270,35 @@ from the `ultralib` submodule (headers only); a TU's exported prototypes and glo
     `gLevelTable` and ~140 other duplicated local declarations removed
   - `Item_ShowPickup(item)`; `gItems` is `Item[91]`; icon scalars are `gIconTable[]` entries
 - [ ] open from the seventh pass: `Object` fields `unk_2C`..`unk_9C` (MOJO parameters, meaning by
-  object type; several hold `Object *` for some types) want per-type unions; `gPauseMenu` lies in
-  serena's `.data` piece because pause's cut starts at `D_800B7A50` inside it (fix: tu
-  `src/game/ui/pause`, size 0x248, drop the row, `sect_split.py`); `gContHeld` is a scalar but its
-  block is `[4]` like `gContPressed`; two apparent game bugs: the lightning spell writes 17 entries
-  into the 15-entry `gSpellEffects`, and area 0x3D's 11-point `gSerenaPath` runs into pause's
-  `gPauseSavedFov`; no names for the type-0x18 enemy family or the `quadruped` species
+  object type; several hold `Object *` for some types) want per-type unions; two apparent game
+  bugs: the lightning spell writes 17 entries into the 15-entry `gSpellEffects`, and area 0x3D's
+  11-point `gSerenaPath` (`WalkPath`, 9 points) runs 0x18 bytes into pause's `gPauseSavedFov`; no
+  names for the type-0x18 enemy family or the `quadruped` species
 - [x] source layout: headers beside their sources (`src/game/<group>/<tu>.h`), types in
   `include/types/`; game TUs grouped into `core`, `math`, `gfx`, `world`, `ui`, `player`, `actors`
   for navigation only (the three `__FILE__` strings are `D:/Dev/Hercules/<NAME>.c`: the original
   tree was flat at least for memory, matrix and resource)
-- [ ] splat names its automatic labels from each version's own address, so a deleted row or a new
-  size can make a version's auto label collide with an atlas name from another version (seen in
-  p2000 and PAL); keep such rows until splat's auto names get a version prefix
+- [x] open items closed after the seventh pass:
+  - auto labels carry the version in p1999, p2000 and PAL (`symbol_name_format: pal_$VRAM`, so
+    `D_pal_…`, `func_p2000_…`), the same tags as the atlas' version-only rows: a version's auto
+    label can no longer collide with an atlas name
+  - arrays and structs are one atlas row each: 556 sizes filled from the C declarations (`sizeof`
+    from the cross compiler, all agreeing with the sizes already there), 477 field/element rows
+    deleted (splat writes `gWallNormal + 0x4`), C that used them by name now uses the field
+    (`gDialogVars.cyclopsState`, `gAimTarget.box`, `gIconTable[27]`); `tools/tu_owner.py` weighs
+    each label by the distinct addresses a TU references in it, so owners do not depend on how
+    the atlas splits a struct. `D_800F3ED0` stays: `entry.s` uses it as the boot stack top
+  - `gPlayerNames` starts 4 bytes later (`0x800B5F9C`, `char *[35]`, indexed `[lang * 5 + type - 1]`):
+    the old label was the last of 30 face TLUT IDs; `gPauseMenu` is pause's (its `.data` piece
+    starts at it); `gContHeld` and `sContPrevButtons` are `[4]` like `gContPressed`;
+    `gWeatherDrift` is one `f32[3]` (declared in `effects.h`)
+  - npc's `.rodata` starts at us `0x80003EF0`: the `DLCHER_ALPSIUS`/`DLCHER_DIALOG` strings
+    (`gChironDialogs`) have rows; satyr's 18.0f before them is C
+  - the heap's reserved `0x801B5000..0x80296000` is six 320×240 16-bit buffers: the Z buffer and
+    both framebuffers, three slots no code uses; the audio stack is `sAudioStack`
+  - kept as casts on purpose: the 3-argument `Obj_PushOut` calls (harpy, witch), the
+    3-argument `Gfx_SetupView` call, three `s32` draw callbacks (35 others are `void`), and
+    `ParticleGen_Create`'s per-type arguments: the original code calls them that way
 
 ## 6. Humanized C
 

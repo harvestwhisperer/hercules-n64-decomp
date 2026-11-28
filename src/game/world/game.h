@@ -29,8 +29,8 @@ extern Object *gWallObject;     /* owner of the wall triangle hit by Obj_MoveAnd
 extern f32 D_800BCCF0;           /* projection scale (focal length in pixels) */
 extern f32 gCameraFov;           /* field of view (degrees) */
 extern char gChestDialogNames[16][0x18]; /* chest dialog names "DLCHEST_<area>_<i>" (Area_MakeDialogNames) */
-extern s32 gIconTable[];         /* resource IDs of images and their TLUTs; [gItems[i].icon], [+1]: item i's icon */
-extern s32 D_800BCEF4;           /* drop shadow texture (resource ID) */
+extern Object *D_800BCA38[33];   /* object of each model slot */
+extern s32 gIconTable[274];         /* resource IDs of images and their TLUTs; [gItems[i].icon], [+1]: item i's icon */
 extern Object *gPlayer;       /* player object */
 extern s32 D_800BD2D8;           /* animation set of func_8005175C loaded */
 extern s32 gShadowCount;           /* entries in gShadowObjects */
@@ -45,8 +45,6 @@ extern s32 gViewRoti[3][3];     /* fixed-point (Q15) rotation */
 extern s32 gMenuResIds[40];      /* resource IDs of the front end and the menus */
 extern char gMessageText[];        /* on-screen message text ("%d Dinars", "5 Dinars stolen!") */
 extern s32 gPlayerHealthByType[3];        /* by player type: 1-2, 3-4, 5 */
-extern s32 D_800BD454;
-extern s32 D_800BD458;
 extern s32 gMusicVolume;           /* music volume */
 extern s32 gWarpInCount;         /* entries in gWarpInPoints */
 extern Sector gSectors[]; /* sectors */
@@ -70,7 +68,6 @@ extern s32 D_800BDD18;           /* animation set of func_8005154C loaded */
 extern s32 gMessageTimer;           /* message frames left */
 extern Object *gSectorCameraTarget;       /* player the sector camera gSectorCamera follows */
 extern AimTarget gAimTarget; /* first-person aim target (Player_FindAimTarget) */
-extern s32 D_800BDD30;
 extern s32 gHercGrabRootMtx;
 extern s32 gAPressed;           /* A pressed this frame (player updates) */
 extern s32 D_800BDD50;

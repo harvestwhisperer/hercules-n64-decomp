@@ -10,17 +10,17 @@ helpers and searches by type. 15 functions, identical code in all four versions.
 Evidence:
 - Strings (`.rodata` 0x80000FE0..): `"last object used.\n"` (debug print via `DebugPrintf`),
   `"find_hole:no more OBJECTS\n"`, `"find_hole_after:no more OBJECTS\n"` (via `fatal_error`).
-- `.bss` (all only referenced here): `sObjPool` (0x1DC88) + `D_800EB860` (0x198) = 0x1DE20 =
+- `.bss` (all only referenced here): `sObjPool` (0x1DC88) + `sObjPool+0x1DC88` (0x198) = 0x1DE20 =
   300 × 0x198: the pool. `D_800CDBD0` and `D_800EB9F8` (4 bytes each) sit just before/after it;
   nothing ever writes them, so they stay NULL.
 - `.data` (0x800A8890..0x800A88A3, five words):
   | label | init | use |
   |---|---|---|
-  | `sObjPoolLimit` | `&D_800EB860` (slot 299) | limit: `fatal_error` once the high-water mark reaches it |
+  | `sObjPoolLimit` | `&sObjPool+0x1DC88` (slot 299) | limit: `fatal_error` once the high-water mark reaches it |
   | `gObjCount` | 0 | objects in use (also read by tu_56610 `Arrow_Destroy`) |
   | `gObjPoolStart` | `&sObjPool` (slot 0) | first slot (also tu_6BA50, tu_7A8B0) |
   | `gObjPoolEnd` | `&sObjPool` | high-water mark: one past the last slot ever used (also tu_6BA50, tu_7A8B0) |
-  | `sObjPoolLast` | `&D_800EB860` (slot 299) | cap for the high-water mark ("last object used") |
+  | `sObjPoolLast` | `&sObjPool+0x1DC88` (slot 299) | cap for the high-water mark ("last object used") |
 - Slot free ⇔ `type == 0`. Type 999999 (0xF423F) is a wildcard in the searches.
 - Callbacks per object: +0x16C update (by priority), +0x170 per-frame callback (runs before the
   updates; while paused, `gPauseScreen != 0`, only for type 8), +0x174 destroy (default
@@ -91,7 +91,7 @@ and is moved to an FPR; it writes the display list), probably the object shadow;
 - `gShadowObjects` (owner blank/conflict): array of `Unk_800CDBD8 *`, `gShadowCount` entries;
   declared file-local `extern` in object.c for now; belongs in its owner's header.
 - `.bss` sizes/scope: `D_800CDBD0` size 0x4 static, `D_800EB9F8` size 0x4 static,
-  `sObjPool` size 0x1DE20 (whole pool; `D_800EB860` is slot 299, labelled only because `.data`
+  `sObjPool` size 0x1DE20 (whole pool; `sObjPool+0x1DC88` is slot 299, labelled only because `.data`
   points at it) static.
 - `.data` scope: `sObjPoolLimit`, `sObjPoolLast` static; `gObjCount`, `gObjPoolStart`, `gObjPoolEnd` global.
 - **`.data` cut** (already argued in `research/tu/review/batch_B.md`): this TU's `.data` is only
@@ -143,7 +143,7 @@ Field uses were collected by compiling every game C file with the members of `Ob
 - 0x180 and 0x18C: no access in any game code (pads).
 - Type changes made: `unk_190` → `Object *`, `unk_AC` → `s32 *`, `unk_17C` → `Gfx *`; casts
   removed in the users. `gWallObject` (tu_0A450.h) → `Object *`.
-- `.bss`: `sObjPool` is the whole 300-slot pool (size 0x1DE20; `D_800EB860` = slot 299, kept as a
+- `.bss`: `sObjPool` is the whole 300-slot pool (size 0x1DE20; `sObjPool+0x1DC88` = slot 299, kept as a
   label because `.data` points at it). `D_800CDBD0` / `D_800EB9F8` are never written (NULL).
 - Globals: `gPlayer` is the player object (the "player->vid" string), `gShadowCount` the
   `gShadowObjects` count ("Too many shadows. Max %d"), `gShadowObjects` is `Object *[50]` (0xC8).

@@ -25,7 +25,7 @@ Evidence:
 - Dialog variables (`gDialogVars`, `s32[0x5C]`): word 0 selects Chiron's path (> 0) or
   wandering (< 0), word 1 is advanced when he ends a path, words 0x17/0x18 drive the cat and the
   "DLLG" NPC, word 0x33 the mayor's glow, word 0x34 places Chiron at (-2826, 67, 3098).
-- `gItems[4][0]` (label `D_800B6088`, item 4's count) parks the cat once owned.
+- `gItems[4][0]` (label `gItems+0x60`, item 4's count) parks the cat once owned.
 - Footsteps: `Npc_Footsteps` maps a ground type (`gFloorObject->unk_D8` or `gFootstepSfx`) to a
   step sound pair and plays them at frames 8 and 24 of the walk animation 0x136.
 
@@ -113,14 +113,14 @@ in `Hephaestus_Talk` (`Dialog_CanStart(0)`).
 
 ## Proposed atlas changes
 
-- `DialogVars` (`gDialogVars`): pads split into `unk_0`, `unk_4` (D_801506F4), `unk_5C`
-  (D_8015074C), `unk_60` (D_80150750), `unk_CC` (D_801507BC), `unk_D0` (D_801507C0); offsets and
+- `DialogVars` (`gDialogVars`): pads split into `unk_0`, `unk_4` (gDialogVars+0x4), `unk_5C`
+  (gDialogVars+0x5C), `unk_60` (gDialogVars+0x60), `unk_CC` (gDialogVars+0xCC), `unk_D0` (gDialogVars+0xD0); offsets and
   size unchanged (done here, in `include/types/`).
 - New `WalkPath` (path: `s32 count; Vec3f pts[9]`, 0x70) in `include/types/`;
   `gChironPaths` is `WalkPath[2]` (size 0xE0); `gCatHome` / `gCatHomeToTarget` are `s32[3]`
-  (atlas has `D_801465A8`/`D_801465B8` as separate labels: remove or keep as interior).
-- `gCatTarget` is `s32[3]` (0xC; atlas `D_800B5C48` is its `[2]`).
-- `D_800B6088` is `gItems[4][0]` (interior label of `gItems`).
+  (atlas has `gCatHome+0x8`/`gCatHomeToTarget+0x8` as separate labels: remove or keep as interior).
+- `gCatTarget` is `s32[3]` (0xC; atlas `gCatTarget+0x8` is its `[2]`).
+- `gItems+0x60` is `gItems[4][0]` (interior label of `gItems`).
 - `Obj_DistanceXZ` takes `(Object *obj, f32 x, f32 z)` (asm moves `$a1`/`$a2` to FPRs), not
   `s32`. Not changed here: `tu_66480/Trigger_Update` (C, matching) passes `Trigger.unk_14`/`unk_1C`
   unconverted, so those fields are `f32` (kind 4/5 trigger point); fix the prototype and the

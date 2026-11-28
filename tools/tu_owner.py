@@ -8,8 +8,10 @@ object order as .text (libgcc's .rodata precedes libultra's). .rodata is file-lo
 referenced from code belongs to the referencing TU. .data can be referenced from any TU.
 
 Assignment (per section, us): labels in address order get TUs in .text order, never going back
-(dynamic programming). Score: +1 per label assigned to a TU that references it; a TU change at a
-label that is not 16-aligned costs 0.5 (objects start 16-aligned; a reference outweighs it). Per label:
+(dynamic programming). Score: per label, the number of distinct addresses in it that the assigned TU
+references (a struct or array used field by field counts once per field, whether or not the atlas
+splits it into labels); a TU change at a label that is not 16-aligned costs 0.5 (objects start
+16-aligned; a reference outweighs it). Per label:
   ref        assigned TU references it (rodata: the only TU that does)
   inside     unreferenced, with the same TU on both sides
   edge       unreferenced, between two different TUs (owner uncertain)
@@ -52,13 +54,14 @@ def hasm_without_bss() -> set[str]:
 
 
 def assign(labels, users, order):
-    """Monotone TU assignment maximizing agreement with references."""
+    """Monotone TU assignment maximizing agreement with references. users[i]: TU -> distinct
+    addresses referenced in label i."""
     n, m = len(labels), len(order)
     NEG = -10 ** 9
     best = [[NEG] * m for _ in range(n)]
     back = [[0] * m for _ in range(n)]
     for j in range(m):
-        best[0][j] = int(order[j] in users[0])
+        best[0][j] = len(users[0].get(order[j], ()))
     for i in range(1, n):
         aligned = labels[i].vram % 16 == 0
         run_j, run_v = 0, NEG  # max over k < j of best[i-1][k]
@@ -69,7 +72,7 @@ def assign(labels, users, order):
                 best[i][j], back[i][j] = stay, j
             else:
                 best[i][j], back[i][j] = move, run_j
-            best[i][j] += int(order[j] in users[i])
+            best[i][j] += len(users[i].get(order[j], ()))
             if best[i - 1][j] > run_v:
                 run_v, run_j = best[i - 1][j], j
     j = max(range(m), key=lambda k: best[n - 1][k])
@@ -101,15 +104,15 @@ def main() -> int:
         w = csv.writer(fh, delimiter="\t", lineterminator="\n")
         w.writerow(["us_vram", "name", "section", "tu", "basis", "referenced_by"])
         for kind in ("rodata", "data", "bss"):
-            users = collections.defaultdict(set)
+            users = collections.defaultdict(lambda: collections.defaultdict(set))  # label -> TU -> addresses
             for f, ins in V.funcs.items():
                 for _, t in ins:
                     lab = V.label_of(t)
                     if lab and lab.kind == kind and f in tu_of:
-                        users[lab.vram].add(tu_of[f])
+                        users[lab.vram][tu_of[f]].add(t)
             labs = [l for l in V.labels if l.kind == kind and l.vram not in rsp_owned]
             lines = [[f"{l.vram:08X}", l.name, kind, rsp_owned[l.vram], "rsp",  # owner: microcode layout
-                      " ".join(sorted(users.get(l.vram, set())))]
+                      " ".join(sorted(users.get(l.vram, {})))]
                      for l in V.labels if l.kind == kind and l.vram in rsp_owned]
             kind_order = order
             if kind == "bss":
@@ -117,8 +120,9 @@ def main() -> int:
                 labs = [l for l in labs if l.vram < lib_start]
                 first_lib = min(i for i, t in enumerate(order) if t.startswith("lib/libmus/"))
                 kind_order = [t for t in order[:first_lib] if t not in hasm_without_bss()]
-            us = [users.get(l.vram, set()) for l in labs]
-            own = assign(labs, us, kind_order)
+            weights = [users.get(l.vram, {}) for l in labs]
+            own = assign(labs, weights, kind_order)
+            us = [set(wt) for wt in weights]
             c = collections.Counter()
             for i, (lab, t) in enumerate(zip(labs, own)):
                 if us[i]:

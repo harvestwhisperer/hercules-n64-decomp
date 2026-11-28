@@ -48,7 +48,6 @@
 #endif
 
 /* Owned by other objects */
-extern Object *D_800BCA38[];        /* object of each model slot */
 extern s32 gSectorWeather;
 extern s32 gDemoEnded;
 extern s32 D_80146068;              /* climbing animation speed */
@@ -694,7 +693,7 @@ s32 Hercules_Attack(Object *obj) {
             obj->unk_40 = 7;
             return 1;
         }
-        if (!(gContHeld & 0x4000)) {
+        if (!(gContHeld[0] & 0x4000)) {
             return 0;
         }
         if (obj->unk_2C == 0 && gBHeldFrames >= 5) {
@@ -818,7 +817,7 @@ void Hercules_Actions(Object *obj, s32 animDone) {
     Player_ChooseAttack(obj, NULL);
 
     /* C-down: dodge (back flip, side rolls) */
-    if ((gContHeld & 4) && obj->unk_4C.w == 0 && obj->unk_48 != -2 && obj->unk_48 != 1 && obj->unk_3C == 0 &&
+    if ((gContHeld[0] & 4) && obj->unk_4C.w == 0 && obj->unk_48 != -2 && obj->unk_48 != 1 && obj->unk_3C == 0 &&
         obj->unk_38 == 0) {
         obj->unk_7C = 1;
         obj->vel[0] = obj->vel[1] = obj->vel[2] = 0.0f;
@@ -898,7 +897,7 @@ void Hercules_Actions(Object *obj, s32 animDone) {
     }
 
     /* A: grab, lift and throw */
-    if ((gContHeld & 0x8000) || starting || holding) {
+    if ((gContHeld[0] & 0x8000) || starting || holding) {
         if (gAPressed != 0 && obj->unk_50 == 1) {
             /* throw */
             ModelActor_SetAnim(obj, step + 0x15A, 0x200);
@@ -1249,7 +1248,7 @@ void Hercules_Update(Object *obj) {
         }
         D_801460E8 = 0;
     }
-    if ((gContHeld & 0xC000) && obj->unk_8C == 0) {
+    if ((gContHeld[0] & 0xC000) && obj->unk_8C == 0) {
         obj->unk_3C = 0;
     } else if (obj->unk_3C == 0 && (gContPressed[0] & 8)) {
         obj->unk_3C = 1;
@@ -1262,7 +1261,7 @@ void Hercules_Update(Object *obj) {
         gAPressed = 0;
         D_8014606C = 0;
     }
-    if ((gContHeld & 0x4000) && obj->unk_50 == 0 && obj->unk_7C == 0) {
+    if ((gContHeld[0] & 0x4000) && obj->unk_50 == 0 && obj->unk_7C == 0) {
         gBHeldFrames++;
     } else {
         gBHeldFrames = 0;
@@ -1285,7 +1284,7 @@ void Hercules_Update(Object *obj) {
     } else {
         gZPressed = 0;
     }
-    if (gContHeld & 0x2000) {
+    if (gContHeld[0] & 0x2000) {
         gZHeldFrames++;
     } else {
         gZHeldFrames = 0;

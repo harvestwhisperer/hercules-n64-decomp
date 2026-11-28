@@ -125,16 +125,16 @@ TU id: `src/game/core/cont` or `src/game/pak` (tentative; no file-name string).
 
 ## Proposed atlas changes
 
-- `D_800AE041` is not a symbol: `gPakCharTable[c - 15]` in `Pak_DecodeName` folds to
+- `gPakFreeBytes+0x1` is not a symbol: `gPakCharTable[c - 15]` in `Pak_DecodeName` folds to
   `gPakCharTable - 15` = `0x800AE041`. `gPakFreeBytes` is an `s32` (free bytes, 4 bytes). Delete the row.
 - Types/sizes: `sMotorMesgBuf` `OSMesg[1]` (+pad, 0x10); `sMotorThread` `OSThread` 0x1B0 (new row
   `sMotorStack` `u8[0x2000]` stack added); `sContStatus` `OSContStatus[4]`; `sSiLockMesgBuf`
   `OSMesg[4]`; `sPakPlugged`/`sContConnected` `u8`; `gSiMesgQueue`/`sSiLockQueue`/`sMotorQueue`
   `OSMesgQueue`; `sPakNameBuf` `char[0x100]`; `gPakNoteErr` `s32[16]`; `gPfs` `OSPfs[4]`;
-  `gPakNotes` `OSPfsState[16]` (0x200: `D_801036F4`, `D_801036F8`, `D_801036FA`, `D_801036FE`
+  `gPakNotes` `OSPfsState[16]` (0x200: `gPakNotes+0x4`, `gPakNotes+0x8`, `gPakNotes+0xA`, `gPakNotes+0xE`
   are fields of entry 0 — `game_code`, `company_code`, `ext_name`, `game_name`); `sMotorCmd`
-  `MotorCmd` (new type; `D_801038F4` is `.port`); `sSiMesgBuf` `OSMesg`; `gRumbleMotorOn`
-  `s32[4]`; `sContPads` `OSContPad[4]` (`D_8010392A`/`B` are `[0].stick_x/stick_y`).
+  `MotorCmd` (new type; `sMotorCmd+0x4` is `.port`); `sSiMesgBuf` `OSMesg`; `gRumbleMotorOn`
+  `s32[4]`; `sContPads` `OSContPad[4]` (`sContPads+0x2`/`B` are `[0].stick_x/stick_y`).
 - `gContHeld`, `sContPrevButtons`, `gContPressed`, `gContStickX`, `gContStickY` are 0x10 each: probably
   `s32[4]` per controller, only `[0]` used (kept as `s32` scalars in the header because other TUs
   use them that way).

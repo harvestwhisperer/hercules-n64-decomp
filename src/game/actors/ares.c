@@ -29,9 +29,7 @@
 extern s32 gAresWave;          /* Ares wave state */
 extern Object *sAresCopy1;      /* Ares copies */
 extern Object *sAresCopy2;
-extern Object *D_800BCA38[];    /* object of each model slot */
 extern s32 gActorWeaponMtx;
-extern s32 D_80150760[];   /* unk_48 of the town person the dialog turns hostile */
 extern s32 gAresWaveKills;          /* enemies of the current wave defeated */
 
 #if defined(VERSION_PAL)
@@ -1668,7 +1666,7 @@ INCLUDE_ASM("src/game/actors/ares", func_8004E72C);
 /* Town person waiting for its dialog: adds its dialog trigger (name D_800C7FA8[unk_48])
  * once, stands (0xDD, 0x101 for models 0x17-0x1C) or walks around home (Actor_Wander)
  * unless the player came within 400; registers itself as dialog object when within unk_54.
- * Turns hostile (func_8004DA10, loading its animations) when the dialog sets D_80150760 to
+ * Turns hostile (func_8004DA10, loading its animations) when the dialog sets gDialogVars.unk_70 to
  * its unk_48. */
 void func_8004F9DC(Object *obj) {
     s32 dist;
@@ -1698,9 +1696,9 @@ void func_8004F9DC(Object *obj) {
         obj->dialogAnim = 0;
         return;
     }
-    if (D_80150760[0] == obj->unk_48) {
+    if (gDialogVars.unk_70 == obj->unk_48) {
         obj->update = func_8004DA10;
-        D_80150760[0] = -1;
+        gDialogVars.unk_70 = -1;
         gTriggers[obj->unk_8C].done = 1;
         if (obj->vid >= 0x17) {
             if (obj->vid < 0x1D) {
