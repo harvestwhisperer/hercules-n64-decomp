@@ -6,19 +6,22 @@ regenerated at will). It is not under `assets/<ver>/` because `make split` empti
 (splat's `asset_path`) before writing its own `.bin` segments.
 
 ```
-python3 tools/assets/extract.py [-v us|pal|p1999|p2000|all] [images|audio|all] [-o DIR]
+python3 tools/assets/extract.py [-v us|pal|p1999|p2000|all] [KIND ...|all] [-o DIR]
 ```
 
-Defaults: `-v us`, `all`. A full run of all four versions takes about 1.5 minutes (VADPCM
-decoding in pure Python). The exit status is 1 if any asset could not be converted (listed at
-the end). ROM offsets come from `config/<ver>/splat.<ver>.yaml` (top-level segments: `rsc`,
-`audio/bankN_ptr|wave|tbl`, `audio/seq_NN`, `audio/p1999_extra`) and table addresses from
-`atlas/symbols.csv`; the tool has no version-specific offsets. Dependencies: `n64img`, `pypng`
-and `PyYAML`, all installed with splat (`tools/requirements.txt`).
+Kinds: `images`, `audio`, `songs`, `mojo`, `dialog`, `strings`. Defaults: `-v us`, `all`. A full
+run of all four versions takes about 3 minutes (VADPCM decoding in pure Python). The exit status
+is 1 if any asset could not be converted (listed at the end). ROM offsets come from
+`config/<ver>/splat.<ver>.yaml` (top-level segments: `rsc`, `audio/bankN_ptr|wave|tbl`,
+`audio/seq_NN`, `audio/p1999_extra`) and table addresses from `atlas/symbols.csv`; the tool has
+no version-specific offsets. A few code tables are read from the C in `src/` (named below).
+Dependencies: `n64img`, `pypng` and `PyYAML`, all installed with splat
+(`tools/requirements.txt`); the MIDI, SoundFont and JSON writers are plain Python.
 
 Modules: `romdata.py` (ROM, splat segments, atlas lookups; the archive through `tools/rsc.py`),
 `images.py`, `audio.py`, `vadpcm.py` (bank parser, VADPCM decoder, AIFC/WAV writers, ported from
-hm64-decomp's `tools/libhm64/audio/wavetable`).
+hm64-decomp's `tools/libhm64/audio/wavetable`), `songs.py`, `mojo.py`, `dialog.py`,
+`strings.py` (also the font's text decoding, shared with `dialog.py`).
 
 ## Images (`assets/extract/<ver>/images/`)
 
@@ -67,8 +70,6 @@ Formats: `docs/resources.md` ("Audio banks"), `vadpcm.py` docstring.
   `VAPC` compression, `VADPCMCODES`/`VADPCMLOOPS` application chunks) and `samples/<n>.wav`
   (decoded 16-bit mono; the loop as a `smpl` chunk, play count 0 = forever). `samples.tsv`
   gives offset, size, sample count, seconds, codebook order/predictors, loop, base note, detune.
-- `seq/seq_NN.bin`: the 18 libmus songs, raw, cut to `gSongTable`'s end address (checked against
-  the segments). No MIDI conversion.
 - p1999 only, `p1999_extra/`: the nine single-sample banks found by their magics, paired with the
   WaveTables block their sample fills (`bank_<ptr rom>/`, same files as above), and the data with
   no bank header, raw: `unbanked_10E0000.bin` (headerless VADPCM and a small table) and
@@ -81,6 +82,99 @@ its base note, and `Audio_InitMusic` sets `syn_output_rate = 22050`, so every WA
 are not used by any code, so their rate is unknown; 22050 Hz is an assumption there (one of them,
 `bank_180EC50`, has base note 12).
 
+## Songs (`assets/extract/<ver>/songs/`)
+
+Format: `docs/resources.md` ("Songs"); the interpreter in `songs.py` follows libmus 3.14's
+`player.c`/`player_commands.c`.
+
+- `seq_NN.bin`: the 18 libmus songs, raw, cut to `gSongTable`'s end address (checked against the
+  segments).
+- `seq_NN.mid`: Standard MIDI File, format 1, 48 ticks per quarter note (a libmus tick). Track 0
+  holds the song name, the tempo (`Ftempo`, nominal bpm) and `loopStart`/`loopEnd` markers;
+  then one track per libmus channel, on MIDI channels 0–8 and 10–15 (channel 9, General MIDI
+  percussion, only for a 16th channel: `seq_17`). Every song loops forever, so the file is one
+  pass, ending where each channel's endless `Fnext` jumps back (all channels end on the master
+  track's length; checked). Mapping: program change (with bank select CC0 = sample >> 7) =
+  **bank1 sample number** (`Fwave` through the song's wave table), note = libmus note + 12 (note
+  48, a sample's own rate, is MIDI 60), velocity = the note's velocity, CC7 = the channel volume
+  stream (one value per tick), CC10 = `Fpan` / 2, CC91 = `Freverb`. Note off: at the envelope's
+  release point (`Fcutoff` ticks after the start, or `Fendit` ticks before the end), or when the
+  next note starts.
+- `bank1.sf2`: SoundFont 2 of the music bank, so the MIDI files play with their own
+  instruments: preset bank `n >> 7`, program `n & 0x7F` = bank1 sample `n` (the same decoded
+  PCM as `sound/bank1/samples/<n>.wav`), root key 60, 22050 Hz, the bank's loop. No synthesizer
+  was available to audition the result; the files were checked by parsing them back.
+- `index.tsv`: per song ROM offset, size, channels, waves, bpm, length in ticks and 4/4 bars,
+  notes, and where the game plays it: `Audio_PlayAreaSong`'s area → song switch (areas named
+  from `gLevelTable`) and the other `Audio_SendCmd(3, n)` calls, read from the C in `src/`.
+- `waves.tsv`: each song's wave table: song wave → bank1 sample, and the channels that play it.
+
+Not carried over (MIDI has no equivalent, or the songs do not use it): the per-note ADSR
+envelopes (`Fenvelope`, the song's `env_table`) and the release tail after note off; vibrato,
+wobble, portamento, pitch-bend streams, drum maps, random commands (none used; the converter
+reports them in `index.tsv` if a song had them). Tempo is the nominal bpm (the player's integer
+`channel_tempo` makes 133 bpm about 132.7 at 60 Hz).
+
+## Levels (`assets/extract/<ver>/mojo/`)
+
+Format: `docs/resources.md` ("mojo") and `research/decomp/mojo.md` (the full chunk, property,
+kind and draw-class tables). Each `mojo` resource is written as `<id>_mojo_<level>.bin` (raw)
+and `.json`, named after `gLevelTable` (`areas` lists every area that loads it, with its texture
+bank). The JSON follows `Mojo_LoadLevel`: `sections` (`player`, `scenery`, `objects`, `actors`)
+hold groups, one per template (chunk 0x01, or a new 0x31 actor type):
+
+- model chunk: `chunk`, `name`, `model` (resource ID; `model_type` is its `rsc.py` type, always
+  `model`), `loading` (what the name's first/third character makes the loader do: level model
+  slot, `Sector_Load` point list and mode, …) and `name_effects` (cut-out, no collision, `unk_D8`);
+- `draw_class` (chunk 0x04) with its meaning; `properties` (every 0x03 chunk in order: key, its
+  meaning, value), `kind` (property 4) with its meaning;
+- actors: `actor_type` (chunk 0x31) and `actor`, the creator `actor_spawn` calls for it (read from
+  `src/game/world/mojo.c`);
+- `params`: the eleven parameters p0–p10 in effect when the instances were created (the template
+  keeps them until the next reset, so an instance lists its own when they differ);
+- `instances`: `position` (s32 x, y, z) and `rotation` (degrees, chunk 0x02); story-script objects
+  (kinds 0x5A/0x55) also get `stored_in`, the variable `Mojo_LoadLevel` stores them in for the
+  level's area and p1 (read from its switch in `src/game/world/mojo.c`: `gForestDoor1L`, …).
+
+`index.tsv` lists ID, ROM offset, size, level, areas, texture banks and the number of groups.
+Every chunk of every level is decoded; an unknown chunk would be kept as hex in `unread_chunks`
+and reported.
+
+## Dialog (`assets/extract/<ver>/dialog/`)
+
+Format: `docs/resources.md` ("dialog"), `include/types/dialog.h`. Each `dialog` resource is
+written as `<id>_dialog_<prefix>_<lang>.bin` (raw) and `.txt`, a script listing each dialog as
+`Dialog_Update` interprets it:
+
+```
+[2] DLCAT_GETCAT
+    face player left
+    animate actor 3 anim 126 speed 256 once
+    page 1: "Come here, Lucy."
+    after the last page: give item 4 ("Lucy the Cat") = 1
+    goto [3] DLCAT_GETCAT_2
+```
+
+Lines, in order: face (`gDialogFaceIds` index; `player` = 28, chosen by the player character) and
+side, box, conditions (`if var 23 (catSearch) == 1: goto [n] NAME`; variables named from
+`DialogVars` in `include/types/dialog.h`, items from the item-name strings of the file's
+language; a right-hand item is the item's index, as in `if var 50 (currentItem) == item 18
+("Medium-Sized Key")`), the changes when there are no pages, camera cut (only the first entry is
+used), sound, animations, pages, the changes after the last page, `goto` (`next`) or the question
+and choices with their own changes, conditions and target, `end`. Changes print as `= n`, `+= n`
+or `= x * mul + add`. The game's quirks are spelled out where a file triggers them (a right-hand
+variable reference that is always out of range, unused extra camera entries, pages with choices).
+Text is decoded with the font table (`docs/resources.md` "strings"). `index.tsv`: ID, ROM offset,
+size, prefix, language, dialog count, bytes outside the font.
+
+## Strings (`assets/extract/<ver>/strings/`)
+
+Each `strings` resource is written as `<id>_strings_<set>_<lang>.bin` (raw) and `.txt`: UTF-8,
+one line per string, `<index>\t<text>`, the index being `Strings_Get`'s `n`. Sets: `credits`,
+`items`, `system` (`docs/resources.md`); a set is a run of consecutive `strings` entries, one
+per language, named in archive order after the us runs (us 529, 1322, 1954). Bytes are decoded
+with the font table; bytes past the font are decoded as Windows-1252 and listed in `index.tsv`.
+
 ## Counts (each version)
 
 | | us | pal | p1999 | p2000 |
@@ -88,15 +182,19 @@ are not used by any code, so their rate is unknown; 22050 Hz is an assumption th
 | image resources (.bin) / PNG | 489 / 439 | 490 / 440 | 489 / 439 | 489 / 439 |
 | texbank entries / PNG | 1246 / 1246 | 1246 / 1246 | 1246 / 1246 | 1246 / 1246 |
 | samples / WAV | 577 / 577 | 577 / 577 | 586 / 586 | 577 / 577 |
-| songs (raw) | 18 | 18 | 18 | 18 |
+| songs (.bin) / MIDI; bank1 SoundFont | 18 / 18; 1 | 18 / 18; 1 | 18 / 18; 1 | 18 / 18; 1 |
+| levels (`mojo`) / JSON; object groups | 54 / 54; 1719 | 54 / 54; 1724 | 54 / 54; 1714 | 54 / 54; 1714 |
+| dialog files / scripts; dialogs | 231 / 231; 9940 | 198 / 198; 8975 | 231 / 231; 9940 | 231 / 231; 9940 |
+| strings entries / text; strings | 21 / 21; 1424 | 18 / 18; 1224 | 21 / 21; 1424 | 21 / 21; 1424 |
 
-(The 50 `texbank` resources have no PNG of their own; their entries do.)
+(The 50 `texbank` resources have no PNG of their own; their entries do. The `mojo`, `dialog` and
+`strings` counts equal `research/assets/<ver>_rsc_types.tsv`.)
 
 ## Raw only, and gaps
 
-- Not extracted by this tool: `model`, `ska`, `mojo`, `dialog`, `strings` and the leftovers
-  (engine formats with no common equivalent; `tools/rsc.py extract` writes every resource raw).
-- Songs: libmus song format, raw; no MIDI conversion.
+- Not extracted by this tool: `model`, `ska` and the leftovers (engine formats with no common
+  equivalent; `tools/rsc.py extract` writes every resource raw).
+- Songs: the MIDI files leave out the libmus envelopes (above).
 - The headerless VADPCM in `p1999_extra/unbanked_10E0000.bin` is not decoded (no codebook).
 - No font was identified among the archive images; fonts elsewhere in the ROM are not extracted.
 - Sound effects are extracted per sample; the effect scripts (`fxdata`) that play them are not

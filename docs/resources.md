@@ -97,15 +97,25 @@ extra data. 177 models are 4-vertex placement markers (mostly 0xE0 bytes: `FIRE`
 
 `"MOJO"`, then chunks `{u16 type; u16 length (bytes, header included, bit 0 ignored); ...}`
 until type `0xFFFF`. Parsed by `Mojo_LoadLevel` (`src/game/world/mojo`), which starts after the magic
-without checking it. Chunk types seen: 0x01–0x04, 0x10–0x13, 0x1F–0x24, 0x2F, 0x30, 0x31, 0x33,
-0x3F, 0x50–0x53, 0x5F. Known from the parser:
+without checking it. Chunk types in the levels (all versions): 0x01–0x04, 0x10–0x13, 0x1F, 0x20,
+0x21, 0x24, 0x2F, 0x30, 0x31, 0x33, 0x3F, 0x50, 0x51, 0x53, 0x5F; the loader also handles 0x22
+and 0x52, which no level uses. Every chunk is described in `research/decomp/mojo.md` (chunk table,
+property keys, object kinds, draw classes, actor types); in short:
 
-- 0x13: load the level's texture bank (`TexBank_Set`, the second `gLevelTable` ID).
-- 0x11/0x21/0x22: an object. +04 `char name[10]`, whose first character selects the handling
-  (`#` `@` `(` `'` point lists via `Sector_Load` with modes 0/1/2/3, `$` `%` `~` model slots
-  via `ModelSlot_LoadWithGeom`), +0E u16 model resource ID. `rsc.py types` names models after these
-  objects.
-- 0x12: a position (s32 x, y, z) for the object being built.
+- Sections: 0x50…0x5F player start, 0x10…0x1F scenery, 0x20…0x2F objects, 0x30…0x3F actors.
+  Inside a section, 0x01 resets the object template (`tmpl`), then 0x04 (draw class), the model
+  chunk or 0x31 (actor type) and 0x03 properties (`s32 key, value`) build it, and each position
+  chunk (0x12 scenery, 0x24 object, 0x33 actor, 0x53 player; `s32 x, y, z`) creates one instance,
+  rotated by a following 0x02 (`s32` degrees). The template is reset only by 0x01, 0x10 and 0x20,
+  so actor groups that repeat 0x31/0x03/0x33 without 0x01 keep the earlier parameters.
+- 0x11/0x21/0x22 (20 bytes): `char name[10]` (its first and third characters select the
+  handling: `#` `@` `(` `'` point lists via `Sector_Load` modes 0/1/2/3, third character `'`
+  mode 4, `$` `%` `~` model slot variants, `)` cut-out, `-` no collision), `u16` model resource
+  ID, 4 zero bytes. `rsc.py types` names models after these objects.
+- 0x13 (20 bytes): `TexBank_Set` of the level table's bank (`gLevelTable[area].texbank_id`); the
+  chunk's own 16 bytes, the level name (`alpsius`), are not read.
+- 0x51 (12 bytes): the current object is the player (`gPlayer`); its 8 bytes are zero and unread.
+- 0x03 keys 11–21 are the eleven parameters p0–p10 (`MojoParams`), each set only when non-zero.
 
 `gLevelTable` (us `0x800B549C`): 64 × `{s32 mojo_id; s32 texbank_id; char name[12]}`.
 
@@ -126,17 +136,30 @@ texels at +8. Byte 1 bit 1 is passed to `func_80042004`. One bank (`titlelev`) i
 
 ## `dialog`
 
-`Dialog_LoadByName` finds the dialog name prefix in `gDialogPrefixes+0x4` (`{s32 id; char prefix[8]}`, ends
-with `POOPY`), loads `id + gLanguage` (the language index) and relocates it with
-`Dialog_Relocate`. One ID per language: en, fr, de, it, nl, es, and in us/p1999/p2000 a seventh
-English copy that carries a label for every line (layout of an earlier script; inferred).
+`Dialog_LoadByName` finds the dialog name prefix in `gDialogPrefixes` (`{s32 id; char prefix[8]}`, ends
+with `POOPY`), loads `id + gLanguage` (the language index), relocates it with
+`Dialog_Relocate` and opens the dialog whose name equals the full name. One ID per language: en,
+fr, de, it, nl, es, and in us/p1999/p2000 a seventh English copy (`en2`; PAL has none).
 
-```
-+00 s16 dialog count; +02 u16 (unknown); +04 u32 offset of the dialog table (8)
-dialog (0x4C bytes): +00 name offset ("DLCAT_START"), then (count, offset) pairs at
-+10/+14, +18/+1C, +20/+24, +28/+2C, +30/+34, +38/+3C (array of offsets), +40/+44/+48
-(array of 0x20-byte records with offsets at +00, +08, +10, +18)
-```
+Layout (`include/types/dialog.h`; every pointer is an offset from the file start until
+`Dialog_Relocate`): `DialogFile` `{s16 count; u16 (unknown); u32 dialogs}`, then `Dialog`s of
+0x4C bytes: name, box (`unk_4`), face (`gDialogFaceIds` index, 28 = the player's face, out of
+range = no face), face side, `next`, sound and bank, then (count, offset) pairs of `DialogOp`
+variable changes, `DialogOp` item changes, `DialogCond` conditions, `DialogAnim` animations,
+`DialogCam` camera cuts, pages (`char *[]`), and choices (question + `DialogChoice[]`, 0x20 bytes,
+each with its own changes, conditions and `next`). Ops are `value = value * mul + add` on a
+`gDialogVars` word or a `gItems` count (item 2: the player's health); conditions compare a
+variable or item count with a constant (`==` `<` `<=` `>` `>=` `&` `&&` `|` `||` `!=`) and jump
+to a dialog. `Dialog_Update` (`src/game/ui/dialog`) runs them; `tools/assets/extract.py dialog`
+writes each file as a script in that order (`docs/assets.md`).
+
+Names: in the six shipped languages only the dialogs started by name carry their full name
+(`DLAPHRO_FIRSTCONTACT`); dialogs reached only through `next`, conditions and choices are labelled
+by their suffix alone (`1`, `NEXT`), 501 of the 1493 us dialogs having a full name. `en2` has full
+names throughout but is an earlier script: 982 dialogs, different text and faces (us `DLAPHRO`:
+"Iolaus! Thank the gods!" with face 11 where `en` has "Thank the gods!" with face 12).
+
+Text uses the font 0 glyph table (below, `strings`).
 
 ## `image` (16-byte header)
 
@@ -225,6 +248,16 @@ the same entries but never load them.
 NUL-separated string tables, one entry per language (`base + gLanguage`; 7 in us/p1999/p2000,
 6 in PAL). `Strings_Get(table, n)` returns the `n`-th string.
 
+Text encoding (strings and dialog text): bytes are glyphs of font 0 (`gFont0Glyphs`, 16×12 I8
+cells; `Text_PutChar` draws byte `c` as cell `c - 0x20`). The cells are ASCII except for the
+accented letters, read from the cell images: `$` ê, `&` é, `<` è, `>` à, `[` ç, `]` ô, `^` û,
+`_` î, `` ` `` ñ, `{` È, `|` ò, `}` ù, `~` ì, 0x7F ¿, 0x80 ¡, 0x81 â, 0x82 ö, 0x83 ü, 0x84 ä,
+0x85 ß, 0x86 ó, 0x87 í, 0x88 á, 0x89 ú, 0x8A Ï, 0x8B ï, 0x8C œ (the last cell; `Text_SetFont`
+measures 108 cells in us/p1999/p2000, so 0x8C has no width there, 109 in PAL). A few texts hold
+bytes past the font, Windows-1252 left over from the source (0x93/0x94 quotes, 0x9C œ, 0xC1 Á,
+0xEB ë: us items fr/nl/es, system nl, some dialogs); the game draws them with cells past the
+font's end. The Spanish credits spell "Dise o" (the ñ was lost before the ROM).
+
 - Credits, us 529–535 (high): `Story_Command(5)` loads `529 + language` (`gCreditsStringsId`/
   `gCreditsStrings`); each `Story_Command(6)` takes the next of its 13 groups, whose first string
   starts with the line count (`4Programming`), into `gCreditsLines[]`/`gCreditsLineCount`;
@@ -292,3 +325,39 @@ NUL-separated string tables, one entry per language (`base + gLanguage`; 7 in us
     music beside the sequenced bank1 (inferred: the playback rate is not known, so 22.05 kHz is
     an assumption). `tools/assets/extract.py -v p1999 audio` extracts and decodes them
     (`docs/assets.md`).
+
+## Songs (`audio/seq_NN`, outside the archive)
+
+18 libmus songs, byte-identical in all versions, listed in `gSongTable` (`{cart start, cart
+end, size}`) and started with `MusStartSong` (`Audio_ThreadMain` command 3). Format from the
+libmus 3.14 source that Hercules' libmus was built from (`docs/compiler.md`; `player.c`,
+`player_commands.c`, `player.h` `song_t`):
+
+```
++00 u32 version (0x215)   +04 s32 num_channels (6..16)   +08 s32 num_waves
++0C u32 data_list, +10 volume_list, +14 pbend_list      u32[num_channels] offsets, 0 = none
++18 u32 env_table (7 bytes per envelope: speed, initial, attack speed, peak, decay speed,
+        sustain, release speed), +1C drum_table, +20 wave_table (u16[num_waves]: song wave ->
+        bank1 sample, 0xFFFF = none), +24 master_track, +28 flags, reserved[3]
+```
+
+Channel data: a byte ≥ 0x80 is a command (`jumptable[c & 0x7F]`, 0x80 `Fstop` … 0xAC
+`Flength0`, 45 slots), otherwise a note: note number (96 = rest), a velocity byte while velocity
+is on (≥ 0x80: becomes the default and turns it off), and a length in ticks unless `Flength`
+set a fixed one (≥ 0x80: 15 bits in two bytes). Volume streams hold one value per tick,
+run-length coded (`value | 0x80`, then count − 2 in one or two bytes); `Ffor`/`Fnext` save and
+restore the stream position with the data position. Timing: a channel advances `channel_tempo`
+per video frame and a tick is 256 units, so ticks run at `bpm × 96 / 120` per second (48 per
+quarter note); without `Ftempo` 96 per second (120 bpm). Pitch: `base_note = note + (basenote −
+48) + detune / 100 + transpose`, played at `2^(base_note / 12)` × the output rate (22050 Hz);
+`frequency > 2.0` is clamped and silences the note. Bank1's base notes and detunes are all 0, so
+note 48 plays a sample at its own rate.
+
+What the songs use (all 18): every channel and the master track are one `Ffor 255` … `Fnext`
+loop (forever); the master track holds the tempo (`Ftempo`) and one rest as long as the song.
+Commands used: `Fwave` (10204 times: the instruments are multi-sampled, the notes stay within
+41..59 and the sample changes with the pitch), `Fenvelope` (2 envelopes per song), `Fpan`,
+`Fvelon`, `Freverb`, `Flength`/`Flength0`, `Fendit` (1 tick), `Ffor`/`Fnext` (some finite inner
+loops), `Ftrans` (−12, twice), `Fport` (always 0, off), `Ftempo`. No pitch-bend streams, drum
+maps, vibrato, gotos or markers. `tools/assets/extract.py songs` converts them to MIDI
+(`docs/assets.md`).
