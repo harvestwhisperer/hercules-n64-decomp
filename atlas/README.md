@@ -1,16 +1,16 @@
 # Atlas
 
-The atlas is the **single source of truth** for everything shared across TUs and versions:
-symbol names and addresses, TU boundaries, struct/enum/typedef definitions, and function
-prototypes. Code in `src/`, the splat symbol files, and every session or subagent read from
-it; nothing else defines these things.
+The atlas is the **single source of truth** for symbol names and addresses and TU boundaries,
+across all versions. Code in `src/`, the splat symbol files, and every session or subagent read
+from it; nothing else defines these things. Types and prototypes live in headers with the same
+one-definition rule (below): shared types in `include/types/`, a TU's prototypes and exported
+globals in `<tu>.h` next to its source.
 
 | File | Holds | Edited by |
 |---|---|---|
 | `symbols.csv` | every named or mapped function/global, with its address in each version | hand (rows) / `atlas.py rename` (names) |
 | `tus.csv` | every translation unit and its ROM `.text` range in each version | hand |
 | `renames.csv` | append-only journal of every symbol and TU rename (`date,old,new,reason`) | `atlas.py rename` / `tu-rename` only |
-| `include/` | the only place structs/unions/enums/typedefs and non-static prototypes are defined | hand |
 
 Rows are seeded by `tools/version_map.py --apply` (functions) and `tools/data_map.py --apply`
 (data labels); both only add rows and fill blank addresses.
@@ -25,7 +25,7 @@ tools/atlas/atlas.py show <name|0xADDR>     look up before naming or declaring a
 tools/atlas/atlas.py gen                    regenerate config/<ver>/symbol_addrs.txt
 tools/atlas/atlas.py lint                   must pass before committing
 tools/atlas/atlas.py rename OLD NEW "why" [--tentative]
-                                            rename + journal + rewrite src/ lib/ boot/ include/ atlas/include/ docs/ research/
+                                            rename + journal + rewrite src/ lib/ boot/ include/ docs/ research/
 tools/atlas/atlas.py rename --map FILE      many at once: TSV `old new status why` (status named|tentative|lib)
 tools/atlas/atlas.py tu-rename OLD NEW "why"  rename a TU id (journaled too); or tu-rename --map FILE (TSV `old new why`)
 tools/atlas/atlas.py reconcile              re-apply all journaled renames (fixes stale references after merges)
@@ -88,11 +88,13 @@ Columns: `tu,category,us,p1999,p2000,pal,status,notes`
 - **status** — `coarse` (block not yet split into TUs), `candidate` (boundaries/identity
   unconfirmed), `split` (boundaries confirmed), `lib` (identified library object).
 
-## `include/`
+## Headers
 
-- `include/types/<topic>.h` — struct/union/enum/typedef definitions, grouped by subsystem.
-- `include/<tu>.h` — prototypes of a TU's non-static functions and its exported globals.
-- `macros.h` — `SIZE_ASSERT`, `OFFSET_ASSERT`, `ARRAY_COUNT`.
+- `include/types/<topic>.h` — the only struct/union/enum/typedef definitions, grouped by subsystem.
+- `<tu>.h` next to the TU's source (`src/game/camera.h`, `lib/libmus/src/player.h`) — the only
+  prototypes of a TU's non-static functions, and its exported globals. Included by path from
+  the repo root: `#include "src/game/camera.h"`, `#include "types/object.h"`.
+- `include/macros.h` — `SIZE_ASSERT`, `OFFSET_ASSERT`, `ARRAY_COUNT`.
 
 Conventions:
 
@@ -101,12 +103,12 @@ Conventions:
 - Unnamed struct types: `Unk_<us vram of a representative global or function>`.
 - Differences between versions: `#if defined(VERSION_P2000)` around the differing members, the
   same as in `src/` (see CLAUDE.md). A layout change across versions is still one definition.
-- `src/` files may hold `static` functions and file-local data, but no struct/union/enum bodies
-  and no `extern` prototypes (`atlas.py lint` enforces this).
+- `.c` files may hold `static` functions and file-local data, but no struct/union/enum bodies
+  and no `extern` prototypes (`atlas.py lint` enforces this for `src/`).
 
 ## Changing the atlas
 
-1. Look first: `atlas.py show`, and grep `atlas/include` for the type. Extend an existing
+1. Look first: `atlas.py show`, and grep `include/types` for the type. Extend an existing
    definition instead of creating a parallel one.
 2. Renames go through `atlas.py rename` / `tu-rename`, never by hand, so the journal stays
    complete and a wrong name can be renamed again cleanly (`reconcile` follows chains).

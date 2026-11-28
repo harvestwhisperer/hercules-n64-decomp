@@ -32,7 +32,7 @@ inline wherever a prototype is visible. Yet all 45 `sqrtf` calls are the builtin
 - cartridge addresses are `CART(<segment>_ROM_START)` from splat's segment symbols, and sizes use
   the segment's own `_ROM_END` (one source for every version).
 - `x >= a && x < b` is folded into one unsigned range test, which the ROM never has: write
-  `(x >= a ? x < b : FALSE)` (`IN_RANGE` in `atlas/include/macros.h`) or nested `if`s;
+  `(x >= a ? x < b : FALSE)` (`IN_RANGE` in `include/macros.h`) or nested `if`s;
 - `const char *` parameters let the compiler reuse `*p` loads; the game's prototypes use `char *`
   (`fatal_error`);
 - in `a = b = c;` the store to `b` comes first; `return x++;` keeps the new value in `$v1`;

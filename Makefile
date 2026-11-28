@@ -56,7 +56,7 @@ CC1     := wibo $(SN_DIR)/gcc-2.7.2-sn0001/cc1n64.exe
 ASN64   := $(PYTHON) tools/modern-asn64/modern-asn64.py
 CPPFLAGS := -nostdinc -undef -P -D__GNUC__=2 -D__OPTIMIZE__ -Dmips -D__mips__ -D__mips \
             -D_MIPS_SZINT=32 -D_MIPS_SZLONG=32 -D_LANGUAGE_C -D_MIPSEB -D__CHAR_UNSIGNED__ \
-            -D$(VERSION_DEFINE_$(VERSION)) -DBUILD_VERSION=VERSION_I -DF3DEX_GBI_2 -Iinclude -Iatlas/include \
+            -D$(VERSION_DEFINE_$(VERSION)) -DBUILD_VERSION=VERSION_I -DF3DEX_GBI_2 -Iinclude -I. \
             -Iultralib/include
 CFLAGS  := -quiet -G0 -O2
 # game code: no builtins (fabsf is always called, never abs.s); sqrtf -> __builtin_sqrtf in common.h

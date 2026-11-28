@@ -1,6 +1,6 @@
 """Turn an INCLUDE_RODATA stub into a typed C definition (used by `tools/gen_c.py --typed`).
 
-The type comes from the symbol's `extern` declaration in atlas/include, or from `--type` for
+The type comes from the symbol's `extern` declaration in a header, or from `--type` for
 file-local data (e.g. `f32[3]`, `char[]`, `SongEntry[18]`). Struct layouts are read from the
 atlas's own typedefs (one field per line, `/* 0xOFF */` comments checked). The values are decoded
 from every version's ROM at the symbol's address; pointers become the atlas names of their targets.
@@ -57,10 +57,21 @@ def norm(base: str) -> str:
     return f"{m[1]} {stars}" if stars else m[1]
 
 
+def header_files() -> list[Path]:
+    """The project's headers: shared types in include/, TU headers next to their sources."""
+    return [h for d in ("include", "src", "lib") for h in sorted((ROOT / d).rglob("*.h"))]
+
+
+def include_name(h: Path) -> str:
+    """The `#include` string for header h (include/ and the repo root are on the path)."""
+    inc = ROOT / "include"
+    return (h.relative_to(inc) if h.is_relative_to(inc) else h.relative_to(ROOT)).as_posix()
+
+
 def header_decl(name: str) -> tuple[Path, str, bool] | None:
-    """(header, 'type[dims]', has const) from an `extern` declaration in atlas/include."""
+    """(header, 'type[dims]', has const) from an `extern` declaration in a header."""
     pat = re.compile(rf"^\s*extern\s+(const\s+)?([\w\s\*]+?)\s*\b{re.escape(name)}\s*((?:\[[^\]]*\])*)\s*;", re.M)
-    for h in sorted((ROOT / "atlas/include").rglob("*.h")):
+    for h in header_files():
         m = pat.search(h.read_text())
         if m:
             return h, f"{m[2]}{m[3]}", bool(m[1])
@@ -72,16 +83,16 @@ class Layout:
 
     def __init__(self) -> None:
         self.structs: dict[str, list[tuple[int | None, str, str, list[int | None]]]] = {}
-        self.where: dict[str, str] = {}  # struct -> header, relative to atlas/include
+        self.where: dict[str, str] = {}  # struct -> its header's #include string
         self.asserts: dict[str, int] = {}
-        hdrs = sorted((ROOT / "atlas/include").rglob("*.h"))
+        hdrs = header_files()
         texts = [h.read_text() for h in hdrs]
         self.defines = {m[1]: m[2] for t in texts
                         for m in re.finditer(r"^#define\s+(\w+)\s+(0x[0-9A-Fa-f]+|\d+)\s*$", t, re.M)}
         for h, text in zip(hdrs, texts):
             for m in re.finditer(r"typedef\s+struct\s+(\w+)?\s*\{(.*?)\n\}\s*(\w+)\s*;", text, re.S):
                 self.structs[m[3]] = self._fields(m[2])
-                self.where[m[3]] = h.relative_to(ROOT / "atlas/include").as_posix()
+                self.where[m[3]] = include_name(h)
             for m in re.finditer(r"SIZE_ASSERT\(\s*(\w+)\s*,\s*(0x[0-9A-Fa-f]+|\d+)\s*\)", text):
                 self.asserts[m[1]] = int(m[2], 0)
 
@@ -347,12 +358,12 @@ def typed(name: str, type_arg: str | None, dry_run: bool) -> int:
     elif hdr:
         decl = hdr[1]
     else:
-        print(f"error: no `extern` for {name} in atlas/include; pass --type (file-local data) or declare it")
+        print(f"error: no `extern` for {name} in a header; pass --type (file-local data) or declare it")
         return 1
     if shared and not hdr:
         where = ", ".join(out_refs[:3]) or "atlas scope global"
         print(f"error: {name} is used outside {tu} ({where}): declare `extern const ...` for it in "
-              f"atlas/include/{tu}.h first")
+              f"{tu}.h first")
         return 1
     if hdr and not hdr[2]:
         print(f"error: the extern in {hdr[0].relative_to(ROOT)} lacks `const` (.rodata data must be const)")

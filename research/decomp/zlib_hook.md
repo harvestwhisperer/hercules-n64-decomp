@@ -27,5 +27,5 @@ vendored zlib (`lib/zlib`, ten call sites in `inflate`, `inflate_blocks`, `infla
 
 ## Proposed atlas changes
 
-- New header `atlas/include/src/game/zlib_hook.h` (`void zlib_YieldHook(void)`); `lib/zlib`
+- New header `src/game/zlib_hook.h` (`void zlib_YieldHook(void)`); `lib/zlib`
   keeps its own `OF(())` declaration in `zutil.h`.

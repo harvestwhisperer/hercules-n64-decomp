@@ -132,11 +132,11 @@ The `D_800FA8F4`/`D_800FA8F8`, `D_800AC704`, `D_800ADEBC`, `D_800F2F14`/`F18`,
 
 ## Other headers touched
 
-- `atlas/include/src/game/rsc.h` (new here): `Rsc_Read(s32 id, void *dst)`,
+- `src/game/rsc.h` (new here): `Rsc_Read(s32 id, void *dst)`,
   `Rsc_GetSize(s32 id)` (the rest of that TU's prototypes were added with it).
-- `atlas/include/src/game/model.h` (new): `u8 *Model_Convert(s32 slot, ModelHeader *model, u8 *dl)`,
+- `src/game/model.h` (new): `u8 *Model_Convert(s32 slot, ModelHeader *model, u8 *dl)`,
   `u8 *Model_ConvertMode2(s32 slot, ModelHeader *model)`.
-- `atlas/include/src/game/geometry.h` (new): `void Geom_BuildModelTris(ModelHeader *model, u8 *, u8 *)`.
+- `src/game/geometry.h` (new): `void Geom_BuildModelTris(ModelHeader *model, u8 *, u8 *)`.
 
 ## Toolchain / matching notes
 

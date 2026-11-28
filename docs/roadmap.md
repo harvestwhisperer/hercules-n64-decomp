@@ -127,9 +127,9 @@ Tools: `tools/tu_scan.py` (per-gap evidence, `research/tu/<block>_text.tsv`),
 ## 5. Decompilation and atlas building
 
 m2c baseline per function (`python3 <m2c>/m2c.py -t mips-gcc-c`), structs/prototypes/globals
-into `atlas/include` and `atlas/symbols.csv`, version differences as `#if` blocks. SDK types come
+into headers (`include/types/`, `<tu>.h`) and `atlas/symbols.csv`, version differences as `#if` blocks. SDK types come
 from the `ultralib` submodule (headers only); a TU's exported prototypes and globals go in
-`atlas/include/<tu>.h` (e.g. `atlas/include/src/game/memory.h`).
+`<tu>.h` next to its source (e.g. `src/game/memory.h`).
 
 - [x] `src/game/memory` in C (4 functions, all matching; `.data`/`.bss` still generated)
 - [x] `src/game/matrix` in C: 5 of 6 functions match; `RotMat_LoadObjF` differs only in float
@@ -150,7 +150,7 @@ from the `ultralib` submodule (headers only); a TU's exported prototypes and glo
   - `src/game/heap` 10/12: first-fit heap over `main_BSS_END..0x803FFFF0` with tagged blocks
   - `src/game/object` 13/15: the object pool, 300 `Object`s of 0x198 bytes (`types/object.h`)
   - `src/game/audio` 24/25: audio command thread, songs, effect banks and sound emitters over libmus
-    (`types/libmus.h`, `atlas/include/lib/libmus/src/player.h`)
+    (`types/libmus.h`, `lib/libmus/src/player.h`)
 - [ ] open from that pass: what lives in the heap's permanently reserved `0x801B5000..0x80296000`;
   the audio thread's stack inside `gAudioThread` (thread 0x1B0 + stack 0x800) has no label
 - [x] second pass, six workers, 15 TUs, 110 functions: 103 match in every version, 7 are C under

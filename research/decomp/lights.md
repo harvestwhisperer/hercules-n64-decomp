@@ -31,7 +31,7 @@ color used by `Gfx_BeginFrame` (src/game/main): `gSPLight(&gLight1[buf], 1)`,
 
 - The labels `D_800A9599`…`D_800A95D2` (bytes of `gLight1[2]`/`gLight2[2]`, `Light`) are
   field addresses, not symbols; their `tu` column is blank.
-- New header `atlas/include/src/game/lights.h`.
+- New header `src/game/lights.h`.
 
 ## Toolchain / matching notes
 

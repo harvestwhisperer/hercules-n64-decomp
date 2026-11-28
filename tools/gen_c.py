@@ -19,7 +19,7 @@ no INCLUDE_ASM/INCLUDE_RODATA left is complete and skipped (the ROM match checks
     tools/gen_c.py --typed SYM [--type TYPE] [--dry-run]
 
 replaces SYM's INCLUDE_RODATA stub with a typed C definition (tools/typed_rodata.py): the type from
-SYM's `extern` in atlas/include, or --type for file-local data (`f32[3]`, `char[]`, `Unk_X[4]`);
+SYM's `extern` in a header, or --type for file-local data (`f32[3]`, `char[]`, `Unk_X[4]`);
 values from every version's ROM, checked by compiling. Data used outside its TU must be declared
 `extern const` in the atlas first; file-local data becomes `static`.
 """

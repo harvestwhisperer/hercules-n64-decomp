@@ -31,7 +31,7 @@ local back with a word loop (a struct assignment); the camera (`Camera_UpdateFol
 
 - New type `MtxF { f32 m[4][4]; }` (size 0x40) in `types/unknown.h`, needed for the
   struct copy in `mtxf_premul`.
-- New header `atlas/include/src/game/mtxf.h` with the five prototypes.
+- New header `src/game/mtxf.h` with the five prototypes.
 
 ## Toolchain / matching notes
 

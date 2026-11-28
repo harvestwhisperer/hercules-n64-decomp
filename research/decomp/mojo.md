@@ -35,7 +35,7 @@ any of them in `src/game/mojo`). `Serena_Actions` is in `tu_72FD0`.
 ## MOJO level format (as parsed by Mojo_LoadLevel)
 
 `"MOJO"`, then chunks `{u16 type; u16 size; ...}` (size in bytes including the 4-byte header,
-bit 0 ignored) until type 0xFFFF; `MojoChunk` in `atlas/include/types/mojo.h`. Objects are built
+bit 0 ignored) until type 0xFFFF; `MojoChunk` in `include/types/mojo.h`. Objects are built
 in a template `Object` on the stack (`tmpl`), reset by chunk 0x01 and copied into each new object
 by `Obj_CopyProps`.
 
@@ -188,7 +188,7 @@ project's style; their current names are already tentative.
 
 ## Proposed atlas changes
 
-- New type `MojoChunk` and `MojoParams` (`atlas/include/types/mojo.h`, added).
+- New type `MojoChunk` and `MojoParams` (`include/types/mojo.h`, added).
 - `Object` (existing, not changed): `unk_2C`..`unk_54` are eleven generic parameters set by MOJO
   keys 11..21 and copied as one 0x2C-byte block by `Actor_SetParams` — they could become
   `s32 params[11]` (the sound emitter's and other per-type names would then be comments).

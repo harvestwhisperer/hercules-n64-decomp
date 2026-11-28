@@ -72,7 +72,7 @@ it to `scGetAudioTaskQ`), `tu_7A5D0/Gfx_InitClient` (adds a client, stores `scGe
 
 ## Proposed atlas changes
 
-- New types (added): `atlas/include/types/sched.h` — `Sched` (0x680), `ScTask` (0x58),
+- New types (added): `include/types/sched.h` — `Sched` (0x680), `ScTask` (0x58),
   `ScClient` (0x8), message/flag constants. `Sched` size: `gSched`..`D_800F0A10` = 0x680
   (last field 0x678, `OSThread` 8-alignment). `ScTask` size from the audio task built on the
   stack in `audio/Audio_SchedDoTask` (task at sp+0x10, its message word at sp+0x68).

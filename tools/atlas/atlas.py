@@ -27,7 +27,6 @@ ATLAS = ROOT / "atlas"
 SYMBOLS = ATLAS / "symbols.csv"
 TUS = ATLAS / "tus.csv"
 RENAMES = ATLAS / "renames.csv"
-HEADERS = ATLAS / "include"
 
 VERSIONS = ["us", "p1999", "p2000", "pal"]
 SYM_FIELDS = ["name", "kind", *VERSIONS, "size", "tu", "scope", "status", "notes"]
@@ -39,7 +38,7 @@ TU_FIELDS = ["tu", "category", *VERSIONS, "status", "notes"]
 CODE_TYPES = {"asm", "c", "hasm", "textbin"}
 
 # Trees that rename/reconcile rewrite. asm/ and build/ are regenerated, never edited.
-REWRITE_DIRS = ["src", "lib", "boot", "atlas/include", "include", "docs", "research"]
+REWRITE_DIRS = ["src", "lib", "boot", "include", "docs", "research"]
 REWRITE_EXT = {".c", ".h", ".inc", ".md", ".txt", ".s"}
 
 WORD = r"(?<![A-Za-z0-9_]){}(?![A-Za-z0-9_])"
@@ -160,17 +159,17 @@ def cmd_lint() -> int:
         if r["tu"] and r["tu"] not in tus:
             warns.append(f"{where}: tu {r['tu']!r} not in tus.csv")
 
-    # Types and prototypes live only in atlas/include. src/ may define file-local
-    # (static) things, but struct/union/enum bodies and extern prototypes are atlas-only.
-    for c in sorted((ROOT / "src").rglob("*.[ch]")):
+    # Types and prototypes live only in headers (include/types/, a TU's <tu>.h). A .c file may
+    # define file-local (static) things, but no struct/union/enum bodies or extern prototypes.
+    for c in sorted((ROOT / "src").rglob("*.c")):
         text = c.read_text(errors="replace")
         rel = c.relative_to(ROOT)
         for m in STRUCT_DEF.finditer(text):
             line = text.count("\n", 0, m.start()) + 1
-            errs.append(f"{rel}:{line}: struct/union/enum defined outside atlas/include")
+            errs.append(f"{rel}:{line}: struct/union/enum defined in a .c file (put it in a header)")
         for m in EXTERN_FUNC.finditer(text):
             line = text.count("\n", 0, m.start()) + 1
-            errs.append(f"{rel}:{line}: extern prototype outside atlas/include")
+            errs.append(f"{rel}:{line}: extern prototype in a .c file (put it in the TU header)")
 
     # Generated symbol files must be in sync.
     for ver in VERSIONS:
@@ -390,9 +389,9 @@ def cmd_tu_rename(items: list[tuple[str, str, str]]) -> int:
             changed += 1
     moved = 0
     for old, new in pairs:
-        # the TU's source, its atlas header and its decomp notes
+        # the TU's source, its header and its decomp notes
         for src, dst in ((ROOT / f"{old}.c", ROOT / f"{new}.c"), (ROOT / f"{old}.s", ROOT / f"{new}.s"),
-                         (ATLAS / "include" / f"{old}.h", ATLAS / "include" / f"{new}.h"),
+                         (ROOT / f"{old}.h", ROOT / f"{new}.h"),
                          (ROOT / "research/decomp" / f"{Path(old).name}.md",
                           ROOT / "research/decomp" / f"{Path(new).name}.md")):
             if src.exists():

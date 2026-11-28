@@ -68,7 +68,7 @@ def preprocess(src: Path, ver: str, out: Path) -> None:
     must(["cpp", "-P", "-undef", "-nostdinc", "-D__GNUC__=2", "-D__OPTIMIZE__", "-Dmips", "-D__mips__",
           "-D__mips", "-D_MIPS_SZINT=32", "-D_MIPS_SZLONG=32", "-D_LANGUAGE_C", "-D_MIPSEB",
           "-D__CHAR_UNSIGNED__", f"-D{VERSION_MACRO[ver]}", "-DBUILD_VERSION=VERSION_I", "-DF3DEX_GBI_2",
-          f"-I{ROOT/'include'}", f"-I{ROOT/'atlas/include'}", f"-I{ROOT/'ultralib/include'}",
+          f"-I{ROOT/'include'}", f"-I{ROOT}", f"-I{ROOT/'ultralib/include'}",
           str(src), "-o", str(out)], "cpp")
 
 

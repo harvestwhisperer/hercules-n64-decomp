@@ -56,13 +56,13 @@ are `NON_MATCHING`.
 
 ## Proposed atlas changes
 
-- New type `RscEntry` (`atlas/include/types/rsc.h`, 8 bytes `{u32 offset; u32 size;}`) — named
+- New type `RscEntry` (`include/types/rsc.h`, 8 bytes `{u32 offset; u32 size;}`) — named
   from the documented archive format and the `.RSC` string; rename to `Unk_80101194` if a
   placeholder is preferred.
 - Sizes: `sRscIndexLoaded` 0x4, `sRscCount` 0x4, `sRscIndex` 0x4 (the rest of each piece is padding).
 - Scope: `sRscIndexLoaded`, `sRscCount`, `sRscIndex` are only referenced here → `static`.
 - `D_80001490` is now an inline literal in `Rsc_LoadIndex` (the compiler emits it at the same place).
-- New header `atlas/include/lib/zlib/src/uncompr.h` with `uncompress` (u8/u32 stand-ins for zlib's
+- New header `lib/zlib/src/uncompr.h` with `uncompress` (u8/u32 stand-ins for zlib's
   `Bytef`/`uLongf`; the zlib headers clash with `ultra64.h`'s types).
 - `osPiRawReadIo` comes from ultralib's `PRinternal/piint.h` (2.0I maps `__osPiRawReadIo` to it;
   no public prototype exists).

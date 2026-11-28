@@ -82,8 +82,8 @@ The game's heap: a first-fit allocator with 8-byte block headers over `main_BSS_
 - No struct added: the header `{s32 size_free; s32 tag}` is used through `s32 *` (matching needed
   index/byte arithmetic that a struct would not express better). A future `HeapBlock` type could
   be added if other TUs walk the heap (none do).
-- New header declarations: `atlas/include/src/game/heap.h` (all 12 prototypes),
-  `extern s32 gAllocTag` added to `atlas/include/src/game/resource.h`.
+- New header declarations: `src/game/heap.h` (all 12 prototypes),
+  `extern s32 gAllocTag` added to `src/game/resource.h`.
 
 ## Toolchain / matching notes
 

@@ -8,14 +8,14 @@ identification; then readable C; then byte-matching C. Roadmap and status: `docs
 
 | Path | What | Edit? |
 |---|---|---|
-| `atlas/` | **source of truth**: `symbols.csv`, `tus.csv`, `renames.csv`, `include/` (all types + prototypes) | yes, per `atlas/README.md` |
+| `atlas/` | **source of truth** for names and addresses: `symbols.csv`, `tus.csv`, `renames.csv` | yes, per `atlas/README.md` |
 | `config/<ver>/splat.<ver>.yaml` | ROM splits per version | yes |
 | `config/<ver>/symbol_addrs.txt` | generated from the atlas | **no** (`atlas.py gen`) |
 | `config/n64_fixed_syms.ld` | hardware regs / libultra fixed addresses | rarely |
-| `src/` | game code: one `.c` (or hand-written `.s`) per TU, shared by all versions | yes |
-| `lib/<lib>/src/` | library code (libultra, libmus, zlib, gcc), same rules; `lib/zlib` is the vendored, patched source | yes |
+| `src/` | game code: one `.c` (or hand-written `.s`) per TU, shared by all versions, and its `<tu>.h` (prototypes, exported globals) | yes |
+| `lib/<lib>/src/` | library code (libultra, libmus, zlib, gcc) and headers, same rules; `lib/zlib` is the vendored, patched source | yes |
 | `boot/entry.s` | SN startup stub (toolchain boilerplate, hand-written source) | rarely |
-| `include/` | build headers: `include_asm.h` (versioned `INCLUDE_ASM`), `common.h`, `macro.inc` | rarely |
+| `include/` | `types/*.h` (all struct/union/enum/typedef bodies), `macros.h`; build headers `include_asm.h` (versioned `INCLUDE_ASM`), `common.h`, `macro.inc` | types: yes; build headers: rarely |
 | `ultralib/` | git submodule (decompals/ultralib): libultra SDK headers for C (`ultra64.h`, `BUILD_VERSION=VERSION_I`) | no |
 | `docs/` | compiler, ROM layout, versions, roadmap, version diffs | yes |
 | `research/` | raw tool output and probes backing the docs | yes |
@@ -41,9 +41,10 @@ root, untracked.
 
 1. **All four versions must still match** after any change to configs, asm handling, or
    linking: run `make all-versions` before committing.
-2. **The atlas is the only place** for struct/union/enum/typedef bodies, non-static prototypes,
-   symbol names and addresses. Read `atlas/README.md` before naming or declaring anything; look
-   up with `tools/atlas/atlas.py show`. `atlas.py lint` must pass.
+2. **The atlas is the only place** for symbol names and addresses; **headers** are the only place
+   for struct/union/enum/typedef bodies (`include/types/`) and non-static prototypes (`<tu>.h`).
+   Read `atlas/README.md` before naming or declaring anything; look up with
+   `tools/atlas/atlas.py show`. `atlas.py lint` must pass.
 3. **Renames only via `atlas.py rename` / `atlas.py tu-rename`** (journaled; `atlas.py reconcile`
    repairs stale names). Names from behaviour or another project get status `tentative`.
 4. **No unfounded names.** A descriptive name needs evidence (strings, library source, clear
@@ -76,7 +77,7 @@ root, untracked.
   per-function review sheets, applying cuts, data owners, per-TU `.rodata`/`.data` pieces), `tools/string_xref.py` (string → function), `tools/src_check.py` (library
   source + patch vs ROM), `tools/bss_lib.py` (library `.bss` names, owners and scope from the objects), `tools/rsc.py index|extract|diff|types` (resource archive; entry types in `docs/resources.md`).
 - Field renames: `tools/field_rename.py MAP.tsv` (`Struct old new why` lines; renames the member in
-  `atlas/include` and fixes only the accesses the compiler reports, all versions, with and without
+  its header and fixes only the accesses the compiler reports, all versions, with and without
   `NON_MATCHING`). Comments that mention the old name are not updated.
 - Asset extraction: `tools/assets/extract.py [-v ver|all] [images|audio|all]` (ROM assets →
   `assets/extract/<ver>/`: original bytes plus PNG / AIFC + WAV where a standard format exists;
@@ -108,7 +109,7 @@ root, untracked.
 3. m2c baseline: `python3 <m2c>/m2c.py -t mips-gcc-c --context <ctx.c> -f <func> <file.s>`.
    m2c output is a starting point (it can miss returns, types, args): get it compiling before
    humanizing, and re-check with `compare_func.py` as you rewrite.
-4. Types/prototypes discovered → `atlas/include`; symbols → `atlas/symbols.csv` with addresses for
+4. Types discovered → `include/types/`, prototypes → the TU's `<tu>.h`; symbols → `atlas/symbols.csv` with addresses for
    every version where the function exists (blank where absent).
 5. Implementation differences between versions → `#if` blocks + a line in `docs/version_diffs.md`.
 6. Evidence for what the TU and each function is (callers, strings, library calls, match status,

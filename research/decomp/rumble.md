@@ -66,7 +66,7 @@ for a number of ticks.
   `sRumbleMesgBuf` `OSMesg[4]`; `sRumbleTimer` `OSTimer`; `gRumbleQueue` `OSMesgQueue` (0x18).
 - `ThreadCmd` (`types/unknown.h`, "Audio thread command") is now also the rumble command:
   its comment could say so, or it could get a shared name (`{cmd, arg}` thread command).
-- New header `atlas/include/src/game/cont.h`: `gRumbleMotorOn[]`, `Rumble_MotorOn(s32 port)`,
+- New header `src/game/cont.h`: `gRumbleMotorOn[]`, `Rumble_MotorOn(s32 port)`,
   `Rumble_MotorOff(s32 port)` (both `void`; return values unused here).
 
 ## Toolchain / matching notes
