@@ -1,8 +1,8 @@
-"""libmus audio outside the resource archive: the four wave banks, the sound-effect tables, the
-songs, and (p1999 only) the unreferenced banks in `audio/p1999_extra`.
+"""libmus audio outside the resource archive: the four wave banks, the sound-effect tables and
+(p1999 only) the unreferenced banks in `audio/p1999_extra`. The songs are `songs.py`.
 
 Every bank is written raw (`ptr.bin`, `wave.bin`, `fx.bin`), every sample as an SDK-style
-VADPCM `.aifc` (original bytes + codebook + loop) and decoded to `.wav`. Songs stay raw.
+VADPCM `.aifc` (original bytes + codebook + loop) and decoded to `.wav`.
 Formats: docs/resources.md ("Audio banks"); output: docs/assets.md.
 """
 from __future__ import annotations
@@ -91,26 +91,6 @@ def main_banks(ver: str, out: Path, stats: dict) -> None:
         stats["problems"] += probs
 
 
-def songs(ver: str, out: Path, stats: dict) -> None:
-    """Raw libmus songs, one per `audio/seq_NN` segment, checked against gSongTable (start, end, 0)."""
-    segs = romdata.segments(ver)
-    sdir = out / "sound" / "seq"
-    sdir.mkdir(parents=True, exist_ok=True)
-    names = sorted(s for s in segs if re.fullmatch(r"audio/seq_\d+", s))
-    tab = romdata.sym_rom("gSongTable", ver)
-    for k, s in enumerate(names):
-        start, end = segs[s]
-        data = romdata.rom(ver)[start:end]
-        if tab is not None:
-            ts, te, _ = struct.unpack_from(">3I", romdata.rom(ver), tab + 12 * k)
-            if ts != start + 0xB0000000 or te > end + 0xB0000000:
-                stats["problems"].append(f"{s}: gSongTable[{k}] = 0x{ts:X}-0x{te:X}, segment 0x{start:X}")
-            else:
-                data = data[:te - ts]  # drop the alignment padding after the song
-        (sdir / f"{s.split('/')[1]}.bin").write_bytes(data)
-        stats["songs"] += 1
-
-
 def extra_banks(ver: str, out: Path, stats: dict) -> None:
     """Banks found by their magics in `audio/p1999_extra`. Each WaveTables block runs to the next
     magic; a block sits before or after its PtrTablesV2, so each PtrTablesV2 is paired with the
@@ -166,10 +146,9 @@ def extra_banks(ver: str, out: Path, stats: dict) -> None:
 
 
 def extract(ver: str, out: Path) -> dict:
-    stats = {"banks": 0, "extra_banks": 0, "samples": 0, "wav": 0, "effects": 0, "songs": 0, "problems": [],
+    stats = {"banks": 0, "extra_banks": 0, "samples": 0, "wav": 0, "effects": 0, "problems": [],
              "bank_rows": []}
     main_banks(ver, out, stats)
-    songs(ver, out, stats)
     extra_banks(ver, out, stats)
     with (out / "sound" / "banks.tsv").open("w", newline="") as fh:
         w = csv.writer(fh, delimiter="\t", lineterminator="\n")
