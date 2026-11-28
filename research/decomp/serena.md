@@ -53,6 +53,17 @@ Data owned: `.rodata` `"DLHIND_SAVE"`, float pools, jump tables, the two walk pa
 from 0xF, two boxes (head, body) of 8 corners), `D_800B7808`/`D_800B780C` (footstep flags);
 `.bss` `gSerenaPath` (the scripted walk path, `WalkPath`).
 
+## Object views (ObjectVars)
+
+`include/types/vars_player.h`: `vars.serena` (`SerenaVars`, the player form) and `vars.serenaNpc`
+(`SerenaNpcVars`, type 0x31). Old → new: `unk_34` interactIcon, `unk_3C` magicMode (only
+cleared), `unk_40` actionState, `unk_44` stickSpeed, `unk_48` groundState, `unk_50` busy (never
+set), `unk_54` lockTarget (also the aimed-at target), `unk_58` unk_58, `unk_5C` path, `unk_68`
+knockdownDamage, `unk_70` knockedDown, `unk_80` sector, `unk_8C` pathPoint, `unk_90`
+attackerSlots, `unk_9C` fell. NPC form: `unk_50` busy, `unk_54` range, `unk_6C` trigger, `unk_80`
+landed. Evidence: the field list in the summary above and the code. Still on `vars.raw`: markers,
+`gEnemyHealthBar`, cameras, readables, coloured ground.
+
 ## Functions
 
 | Function | What | Callers | Status | Proposed name |

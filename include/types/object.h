@@ -62,6 +62,13 @@ typedef union ObjectVars {
     AnimTexVars animTex;
     /* players (types/vars_player.h) */
     PlayerVars player;
+    HerculesVars hercules;
+    HerculesNpcVars herculesNpc;
+    RockPieceVars rockPiece;
+    IolausVars iolaus;
+    IolausNpcVars iolausNpc;
+    SerenaVars serena;
+    SerenaNpcVars serenaNpc;
     /* enemies (types/vars_enemy.h) */
     /* world, scripts and UI (types/vars_world.h) */
 } ObjectVars;
