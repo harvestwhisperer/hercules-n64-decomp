@@ -1,0 +1,491 @@
+[
+ {
+  "file": "src/game/actors/harpy.c",
+  "func": "Harpy_Contact",
+  "tier": "E",
+  "equivalence": "different",
+  "tags": [
+   "wrong-args",
+   "cross-jump",
+   "block-order",
+   "reg-s-perm",
+   "insn-select",
+   "frame"
+  ],
+  "summary": "ROM calls Obj_PushOut with dist as 4th argument ($a3); ours casts to a 3-arg call and leaves $a3 undefined",
+  "detail": "ROM: after Obj_Distance `addu $a3, $v0, $zero` keeps dist in $a3 through the compare and both Obj_PushOut calls (push / swapped order), so Obj_PushOut(a, b, rangeDist, dist) runs with den = dist (Obj_PushOut does nothing unless den > 0 and divides by it). Ours keeps dist in $v1 and never sets $a3 (whatever Obj_Distance left there). With `Obj_PushOut(..., rangeDist, dist)` our code also allocates dist to $a3 (checked in the compiled asm). Everything else matches m2c of the ROM (busy test, attack window, ParticleGen args, limits 100, hit/hurt paths); remaining diffs (191 aligned edits) are structural: `damage == 0 || x > lim` compiled to sltu/or vs ROM branches, ROM spills args (maxDist, push) to the stack and keeps the limits in separate saved registers.",
+  "fix_hint": "call `Obj_PushOut(obj, other, rangeDist, dist)` / `Obj_PushOut(other, obj, rangeDist, dist)`; then nested ifs instead of `||` in the range tests",
+  "fix_tried": "4-arg call: size unchanged (ROM 0x44C/0x514, ours 0x41C/0x4EC), dist now in $a3 as in the ROM",
+  "fix_found": "",
+  "comment_accurate": false,
+  "notes": "The in-code comment 'Called with three arguments: $a3 is left as it is' is wrong: $a3 is dist, a normal 4-arg call. Same bug in both TUs; worth grepping other *_Contact functions for the `((void (*)())Obj_PushOut)` cast."
+ },
+ {
+  "file": "src/game/actors/harpy.c",
+  "func": "Harpy_Create",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "sched-other",
+   "sched-store-order",
+   "cascade"
+  ],
+  "summary": "gHarpy is D_800BCA38[0x22]; as a scalar its store is scheduled late, and ours converts x/z/y after the int field stores",
+  "detail": "ROM stores gHarpy (= D_800BCA38+0x88, same address) right after ModelActor_Create, then priority, height, and converts worldPos[0]/[2] early; ours stores the scalar global mid-block and converts x/z/y after the unk_68..unk_8C stores. Same stores and values; scheduling only.",
+  "fix_hint": "write `D_800BCA38[0x22] = obj;` (array element keeps its place), then find the statement order for the position stores",
+  "fix_tried": "D_800BCA38[0x22] = obj puts the global store at the ROM's place (26 -> ~34 rows; the rest is conversion placement); alpha before worldPos; chained worldPos[0] = obj->unk_xx = x; hill-climb over statement order (best 13/11 rows, no match)",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": "Unlike the npc Creates the ROM keeps the C store order here and ours delays the conversions. gHarpy/gWitch are model slots 0x22/0x21 of D_800BCA38."
+ },
+ {
+  "file": "src/game/actors/npc.c",
+  "func": "Aphrodite_Create",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "sched-other",
+   "sched-store-order",
+   "cascade"
+  ],
+  "summary": "ours hoists mtc1/cvt.s.w of x above the global/priority stores and interleaves the alpha/unk_80/unk_2C stores differently; cause is the statement order of the position stores",
+  "detail": "20 aligned edits, same instruction multiset, same stores/values/addresses. ROM: global stores, sw priority, li 0xFF, then mtc1/cvt x,y,(z), swc1 worldPos[0], sw alpha... Ours issues mtc1/cvt x first and the alpha/0x80/0x2C stores earlier. Comes from source statement order (scheduler tie-break), as in the matching Cyclops_Create (priority, alpha, worldPos...).",
+  "fix_hint": "statement order: priority, alpha, worldPos[0..2], floorY, rest",
+  "fix_tried": "canonical reorder applied to all Create functions at once in a scratch copy; brute-force interleavings and hill-climb on statement order for the leftovers",
+  "fix_found": "Move `obj->alpha = 0xFF;` up to right after `obj->priority = 2;`, then `obj->worldPos[0] = x; obj->worldPos[1] = y; obj->worldPos[2] = z; obj->floorY = y;` directly after it; other field stores follow in their current order. MATCH in all four versions.",
+  "comment_accurate": true,
+  "notes": "Recipe (matches 16/16 npc *_Create in us/pal/p1999/p2000): after the D_800BCA38/gDialogCamTargets stores write obj->priority, obj->alpha, then obj->worldPos[0..2] and obj->floorY = y, then the remaining fields in their current order. When a field also gets x/y/z (home copies), chain it: obj->worldPos[0] = obj->unk_58 = x;. Full tested diff: exp/npc/npc_fix.patch"
+ },
+ {
+  "file": "src/game/actors/npc.c",
+  "func": "Baker_Create",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "sched-other",
+   "sched-store-order",
+   "cascade"
+  ],
+  "summary": "ours hoists mtc1/cvt.s.w of x above the global/priority stores and interleaves the alpha/unk_80/unk_2C stores differently; cause is the statement order of the position stores",
+  "detail": "20 aligned edits, same instruction multiset, same stores/values/addresses. ROM: global stores, sw priority, li 0xFF, then mtc1/cvt x,y,(z), swc1 worldPos[0], sw alpha... Ours issues mtc1/cvt x first and the alpha/0x80/0x2C stores earlier. Comes from source statement order (scheduler tie-break), as in the matching Cyclops_Create (priority, alpha, worldPos...).",
+  "fix_hint": "statement order: priority, alpha, worldPos[0..2], floorY, rest",
+  "fix_tried": "canonical reorder applied to all Create functions at once in a scratch copy; brute-force interleavings and hill-climb on statement order for the leftovers",
+  "fix_found": "Move `obj->alpha = 0xFF;` up to right after `obj->priority = 2;`, then `obj->worldPos[0] = x; obj->worldPos[1] = y; obj->worldPos[2] = z; obj->floorY = y;` directly after it; other field stores follow in their current order. MATCH in all four versions.",
+  "comment_accurate": true,
+  "notes": "Recipe (matches 16/16 npc *_Create in us/pal/p1999/p2000): after the D_800BCA38/gDialogCamTargets stores write obj->priority, obj->alpha, then obj->worldPos[0..2] and obj->floorY = y, then the remaining fields in their current order. When a field also gets x/y/z (home copies), chain it: obj->worldPos[0] = obj->unk_58 = x;. Full tested diff: exp/npc/npc_fix.patch"
+ },
+ {
+  "file": "src/game/actors/npc.c",
+  "func": "Cat_Create",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "sched-other",
+   "sched-store-order",
+   "cascade"
+  ],
+  "summary": "ours hoists mtc1/cvt.s.w of x above the global/priority stores and interleaves the alpha/unk_80/unk_2C stores differently; cause is the statement order of the position stores",
+  "detail": "16 aligned edits, same instruction multiset, same stores/values/addresses. ROM: global stores, sw priority, li 0xFF, then mtc1/cvt x,y,(z), swc1 worldPos[0], sw alpha... Ours issues mtc1/cvt x first and the alpha/0x80/0x2C stores earlier. Comes from source statement order (scheduler tie-break), as in the matching Cyclops_Create (priority, alpha, worldPos...).",
+  "fix_hint": "statement order: priority, alpha, worldPos[0..2], floorY, rest",
+  "fix_tried": "canonical reorder applied to all Create functions at once in a scratch copy; brute-force interleavings and hill-climb on statement order for the leftovers",
+  "fix_found": "Move `obj->alpha = 0xFF;` up to right after `obj->priority = 2;`, then `obj->worldPos[0] = x; obj->worldPos[1] = y; obj->worldPos[2] = z; obj->floorY = y;` directly after it; other field stores follow in their current order. MATCH in all four versions.",
+  "comment_accurate": true,
+  "notes": "Recipe (matches 16/16 npc *_Create in us/pal/p1999/p2000): after the D_800BCA38/gDialogCamTargets stores write obj->priority, obj->alpha, then obj->worldPos[0..2] and obj->floorY = y, then the remaining fields in their current order. When a field also gets x/y/z (home copies), chain it: obj->worldPos[0] = obj->unk_58 = x;. Full tested diff: exp/npc/npc_fix.patch"
+ },
+ {
+  "file": "src/game/actors/npc.c",
+  "func": "Cat_Update",
+  "tier": "E",
+  "equivalence": "different",
+  "tags": [
+   "type-width",
+   "float-conv",
+   "wrong-global",
+   "cross-jump",
+   "frame",
+   "sched-delay-slot"
+  ],
+  "summary": "gCatTarget and gCatHome are s32[3] in the ROM, f32[3] in ours: ours reads gCatTarget's int data as floats and stores untruncated floats in gCatHome",
+  "detail": "ROM .data gCatTarget (0x800B5C40) holds ints (-7800, 1800, 1600). ROM: gCatHome[i] = trunc.w.s(worldPos[i]) stored with swc1 (0x80059AC4..), gCatHomeToTarget[0] = gCatTarget[0] - (s32)worldPos[0] with lw/subu (case 0), Obj_DistanceXZ(obj, (f32)gCatTarget[0], (f32)gCatTarget[2]) via lwc1+cvt.s.w+mfc1 (case 1), and worldPos[i] = (f32)gCatHome[i] via cvt.s.w when back home (case 3). Ours declares both f32: case 0 subtracts gCatTarget's int bits read as floats (NaN/denormals), case 1 passes the raw int bits as float args to Obj_DistanceXZ, gCatHome keeps fractions and is copied back without conversion. The symref difference (ours-only ModelActor_SetAnim, ROM-only atan2s) is cross-jumping only: ours merges the atan2s+SetAnim tail of cases 0 and 2, the ROM keeps separate atan2s calls (different delay-slot state stores) and merges the SetAnim tail with case 3's home return (0x80059E5C). Frame: ROM 0x38, ours 0x28.",
+  "fix_hint": "declare `extern s32 gCatTarget[3]; extern s32 gCatHome[3];`; add an unused `s32 unused[4];` for the frame; then the remaining cross-jump/delay-slot layout (state = 1 is not hoisted into the bnez slot in case 0 in the ROM)",
+  "fix_tried": "s32 types: still 200 rows but the trunc/cvt sequences of the first ~70 rows match; plus `s32 unused[4]`: frame 0x38 matches, 195 rows left (layout of cases 0/2/3)",
+  "fix_found": "",
+  "comment_accurate": false,
+  "notes": "For the coordinator: type change of existing globals gCatTarget/gCatHome (f32 -> s32). The comment misses the type bug and the cross-jumping."
+ },
+ {
+  "file": "src/game/actors/npc.c",
+  "func": "Chiron_Create",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "sched-other",
+   "sched-store-order",
+   "cascade"
+  ],
+  "summary": "ours hoists mtc1/cvt.s.w of x above the global/priority stores and interleaves the alpha/unk_80/unk_2C stores differently; cause is the statement order of the position stores",
+  "detail": "20 aligned edits, same instruction multiset, same stores/values/addresses. ROM: global stores, sw priority, li 0xFF, then mtc1/cvt x,y,(z), swc1 worldPos[0], sw alpha... Ours issues mtc1/cvt x first and the alpha/0x80/0x2C stores earlier. Comes from source statement order (scheduler tie-break), as in the matching Cyclops_Create (priority, alpha, worldPos...). Order alone leaves 12 rows (s0/s1 swap for x/z, unk_60/unk_3C store order); the chained assignments fix them. The path struct copies were already identical.",
+  "fix_hint": "statement order: priority, alpha, worldPos[0..2], floorY, rest",
+  "fix_tried": "canonical reorder applied to all Create functions at once in a scratch copy; brute-force interleavings and hill-climb on statement order for the leftovers",
+  "fix_found": "Move `obj->alpha = 0xFF;` up to right after `obj->priority = 2;`, then `obj->worldPos[0] = x; obj->worldPos[1] = y; obj->worldPos[2] = z; obj->floorY = y;` directly after it; other field stores follow in their current order. MATCH in all four versions. Plus chained stores: obj->worldPos[0] = obj->unk_60 = x; obj->worldPos[2] = obj->unk_3C = z;.",
+  "comment_accurate": true,
+  "notes": "Recipe (matches 16/16 npc *_Create in us/pal/p1999/p2000): after the D_800BCA38/gDialogCamTargets stores write obj->priority, obj->alpha, then obj->worldPos[0..2] and obj->floorY = y, then the remaining fields in their current order. When a field also gets x/y/z (home copies), chain it: obj->worldPos[0] = obj->unk_58 = x;. Full tested diff: exp/npc/npc_fix.patch"
+ },
+ {
+  "file": "src/game/actors/npc.c",
+  "func": "Chiron_Wander",
+  "tier": "A",
+  "equivalence": "equivalent",
+  "tags": [
+   "reg-s-perm"
+  ],
+  "summary": "heading and walkTimer swap $s2/$s3",
+  "detail": "12 rows, all s2<->s3 renames (0x8005926C onward); instructions otherwise identical.",
+  "fix_hint": "different local/statement order or a temp for obj->unk_44/unk_48",
+  "fix_tried": "all 24 declaration orders x 4 orders of the four initial assignments: none better than 12",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/actors/npc.c",
+  "func": "Dummy_Hit",
+  "tier": "C",
+  "equivalence": "equivalent",
+  "tags": [
+   "block-order",
+   "cross-jump",
+   "reg-s-perm",
+   "insn-select",
+   "branch-invert"
+  ],
+  "summary": "block layout of the early returns and register allocation; logic identical",
+  "detail": "Checked against m2c of the ROM: lhu 0x4E > 0 test, health check, three fabsf axis tests (fabsf called twice each, limits 150/150/500, 500 from an int rodata word + cvt.s.w on both sides), Obj_Distance vs 150/maxDist, Obj_PushOut(attacker, obj, 150, dist), trigger gate, Obj_InHitArc(attacker, obj, angle, 0x8000), sfx, Obj_TakeDamage, (unk_60 == -5 | unk_60 == 0), abs diff >> 11, Obj_InView branch, Dummy_KnockOver: same calls/args/fields. 222 vs 223 insns from branch layout (ROM bc1t/bnez/blezl vs ours bc1f/blez/bnel).",
+  "fix_hint": "`!damage || ...` as nested ifs (branches instead of set-on-condition); compiler.md early-return layout patterns",
+  "fix_tried": "",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/actors/npc.c",
+  "func": "Dummy_Init",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "const-materialize",
+   "sched-other"
+  ],
+  "summary": "ROM materializes 100 in $v1 and &gHercGrabRootMtx in $v0 early; the store order is identical",
+  "detail": "0x80059ED8..: ROM `li v1,100` at the top and `lui/addiu v0, gHercGrabRootMtx` before the zero stores; ours loads 100 into v0 at its store and the address later. Same stores, same order, same values.",
+  "fix_hint": "temp variables or chained assignment for 100 / attachMtx",
+  "fix_tried": "`obj->unk_2C = obj->health = obj->maxHealth = 100;` (18 rows), `s32 hp = 100` temp (18), hill-climb over statement order (best 4 rows but changes the store order, so not valid)",
+  "fix_found": "",
+  "comment_accurate": false,
+  "notes": "Comment says field stores are scheduled in another order; they are not, only constant loads are."
+ },
+ {
+  "file": "src/game/actors/npc.c",
+  "func": "Farmer_Create",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "sched-other",
+   "sched-store-order",
+   "cascade"
+  ],
+  "summary": "ours hoists mtc1/cvt.s.w of x above the global/priority stores and interleaves the alpha/unk_80/unk_2C stores differently; cause is the statement order of the position stores",
+  "detail": "20 aligned edits, same instruction multiset, same stores/values/addresses. ROM: global stores, sw priority, li 0xFF, then mtc1/cvt x,y,(z), swc1 worldPos[0], sw alpha... Ours issues mtc1/cvt x first and the alpha/0x80/0x2C stores earlier. Comes from source statement order (scheduler tie-break), as in the matching Cyclops_Create (priority, alpha, worldPos...).",
+  "fix_hint": "statement order: priority, alpha, worldPos[0..2], floorY, rest",
+  "fix_tried": "canonical reorder applied to all Create functions at once in a scratch copy; brute-force interleavings and hill-climb on statement order for the leftovers",
+  "fix_found": "Move `obj->alpha = 0xFF;` up to right after `obj->priority = 2;`, then `obj->worldPos[0] = x; obj->worldPos[1] = y; obj->worldPos[2] = z; obj->floorY = y;` directly after it; other field stores follow in their current order. MATCH in all four versions.",
+  "comment_accurate": true,
+  "notes": "Recipe (matches 16/16 npc *_Create in us/pal/p1999/p2000): after the D_800BCA38/gDialogCamTargets stores write obj->priority, obj->alpha, then obj->worldPos[0..2] and obj->floorY = y, then the remaining fields in their current order. When a field also gets x/y/z (home copies), chain it: obj->worldPos[0] = obj->unk_58 = x;. Full tested diff: exp/npc/npc_fix.patch"
+ },
+ {
+  "file": "src/game/actors/npc.c",
+  "func": "Hephaestus_Create",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "sched-other",
+   "sched-store-order",
+   "cascade"
+  ],
+  "summary": "ours hoists mtc1/cvt.s.w of x above the global/priority stores and interleaves the alpha/unk_80/unk_2C stores differently; cause is the statement order of the position stores",
+  "detail": "16 aligned edits, same instruction multiset, same stores/values/addresses. ROM: global stores, sw priority, li 0xFF, then mtc1/cvt x,y,(z), swc1 worldPos[0], sw alpha... Ours issues mtc1/cvt x first and the alpha/0x80/0x2C stores earlier. Comes from source statement order (scheduler tie-break), as in the matching Cyclops_Create (priority, alpha, worldPos...). No floorY store here; order priority, alpha, worldPos[0..2], unk_80, unk_2C, unk_88.",
+  "fix_hint": "statement order: priority, alpha, worldPos[0..2], floorY, rest",
+  "fix_tried": "canonical reorder applied to all Create functions at once in a scratch copy; brute-force interleavings and hill-climb on statement order for the leftovers",
+  "fix_found": "Move `obj->alpha = 0xFF;` up to right after `obj->priority = 2;`, then `obj->worldPos[0] = x; obj->worldPos[1] = y; obj->worldPos[2] = z; obj->floorY = y;` directly after it; other field stores follow in their current order. MATCH in all four versions.",
+  "comment_accurate": true,
+  "notes": "Recipe (matches 16/16 npc *_Create in us/pal/p1999/p2000): after the D_800BCA38/gDialogCamTargets stores write obj->priority, obj->alpha, then obj->worldPos[0..2] and obj->floorY = y, then the remaining fields in their current order. When a field also gets x/y/z (home copies), chain it: obj->worldPos[0] = obj->unk_58 = x;. Full tested diff: exp/npc/npc_fix.patch"
+ },
+ {
+  "file": "src/game/actors/npc.c",
+  "func": "LittleGirl_Create",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "sched-other",
+   "sched-store-order",
+   "cascade"
+  ],
+  "summary": "ours hoists mtc1/cvt.s.w of x above the global/priority stores and interleaves the alpha/unk_80/unk_2C stores differently; cause is the statement order of the position stores",
+  "detail": "20 aligned edits, same instruction multiset, same stores/values/addresses. ROM: global stores, sw priority, li 0xFF, then mtc1/cvt x,y,(z), swc1 worldPos[0], sw alpha... Ours issues mtc1/cvt x first and the alpha/0x80/0x2C stores earlier. Comes from source statement order (scheduler tie-break), as in the matching Cyclops_Create (priority, alpha, worldPos...).",
+  "fix_hint": "statement order: priority, alpha, worldPos[0..2], floorY, rest",
+  "fix_tried": "canonical reorder applied to all Create functions at once in a scratch copy; brute-force interleavings and hill-climb on statement order for the leftovers",
+  "fix_found": "Move `obj->alpha = 0xFF;` up to right after `obj->priority = 2;`, then `obj->worldPos[0] = x; obj->worldPos[1] = y; obj->worldPos[2] = z; obj->floorY = y;` directly after it; other field stores follow in their current order. MATCH in all four versions.",
+  "comment_accurate": true,
+  "notes": "Recipe (matches 16/16 npc *_Create in us/pal/p1999/p2000): after the D_800BCA38/gDialogCamTargets stores write obj->priority, obj->alpha, then obj->worldPos[0..2] and obj->floorY = y, then the remaining fields in their current order. When a field also gets x/y/z (home copies), chain it: obj->worldPos[0] = obj->unk_58 = x;. Full tested diff: exp/npc/npc_fix.patch"
+ },
+ {
+  "file": "src/game/actors/npc.c",
+  "func": "Mayor_Create",
+  "tier": "A",
+  "equivalence": "equivalent",
+  "tags": [
+   "sched-other",
+   "sched-store-order"
+  ],
+  "summary": "mtc1/cvt of x/y/z scheduled after the alpha/unk_80/unk_2C stores in ours, before them in the ROM (reorder class)",
+  "detail": "8 aligned edits, same instruction multiset, same stores/values/addresses. ROM: global stores, sw priority, li 0xFF, then mtc1/cvt x,y,(z), swc1 worldPos[0], sw alpha... Ours issues mtc1/cvt x first and the alpha/0x80/0x2C stores earlier. Comes from source statement order (scheduler tie-break), as in the matching Cyclops_Create (priority, alpha, worldPos...).",
+  "fix_hint": "statement order: priority, alpha, worldPos[0..2], floorY, rest",
+  "fix_tried": "canonical reorder applied to all Create functions at once in a scratch copy; brute-force interleavings and hill-climb on statement order for the leftovers",
+  "fix_found": "Order `obj->alpha = 0xFF; obj->worldPos[0] = fx; obj->worldPos[1] = fy; obj->worldPos[2] = fz; obj->floorY = fy; obj->unk_80 = -1; obj->unk_2C = 200;` (position stores before unk_80/unk_2C). MATCH in all four versions.",
+  "comment_accurate": true,
+  "notes": "Recipe (matches 16/16 npc *_Create in us/pal/p1999/p2000): after the D_800BCA38/gDialogCamTargets stores write obj->priority, obj->alpha, then obj->worldPos[0..2] and obj->floorY = y, then the remaining fields in their current order. When a field also gets x/y/z (home copies), chain it: obj->worldPos[0] = obj->unk_58 = x;. Full tested diff: exp/npc/npc_fix.patch"
+ },
+ {
+  "file": "src/game/actors/npc.c",
+  "func": "Npc_PushOut",
+  "tier": "A",
+  "equivalence": "equivalent",
+  "tags": [
+   "reg-temp"
+  ],
+  "summary": "abs temporaries in $v1 instead of $v0 (3 spots)",
+  "detail": "0x800588D0/0x800588F8/0x80058920: mfc1/bltzl/negu use $v1 in ours, $v0 in ROM; otherwise identical.",
+  "fix_hint": "fold the abs into the comparison",
+  "fix_tried": "d = ABS(d) (12 rows), if (ABS(d) > r) (47), swapped compare operands (12), block-scoped d (12)",
+  "fix_found": "Replace each `d = other->worldPos[i] - npc->worldPos[i]; if (d < 0) { d = -d; } if (d > rangeN) { return; }` with `if (ABS((s32)(other->worldPos[i] - npc->worldPos[i])) > rangeN) { return; }` and drop the `s32 d;` local. MATCH in all four versions.",
+  "comment_accurate": true,
+  "notes": "The `ABS((s32)(a - b)) > lim` form may help other abs-of-truncated-float spots."
+ },
+ {
+  "file": "src/game/actors/npc.c",
+  "func": "Salmoneus_Create",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "sched-other",
+   "sched-store-order",
+   "cascade"
+  ],
+  "summary": "ours hoists mtc1/cvt.s.w of x above the global/priority stores and interleaves the alpha/unk_80/unk_2C stores differently; cause is the statement order of the position stores",
+  "detail": "16 aligned edits, same instruction multiset, same stores/values/addresses. ROM: global stores, sw priority, li 0xFF, then mtc1/cvt x,y,(z), swc1 worldPos[0], sw alpha... Ours issues mtc1/cvt x first and the alpha/0x80/0x2C stores earlier. Comes from source statement order (scheduler tie-break), as in the matching Cyclops_Create (priority, alpha, worldPos...).",
+  "fix_hint": "statement order: priority, alpha, worldPos[0..2], floorY, rest",
+  "fix_tried": "canonical reorder applied to all Create functions at once in a scratch copy; brute-force interleavings and hill-climb on statement order for the leftovers",
+  "fix_found": "Move `obj->alpha = 0xFF;` up to right after `obj->priority = 2;`, then `obj->worldPos[0] = x; obj->worldPos[1] = y; obj->worldPos[2] = z; obj->floorY = y;` directly after it; other field stores follow in their current order. MATCH in all four versions.",
+  "comment_accurate": true,
+  "notes": "Recipe (matches 16/16 npc *_Create in us/pal/p1999/p2000): after the D_800BCA38/gDialogCamTargets stores write obj->priority, obj->alpha, then obj->worldPos[0..2] and obj->floorY = y, then the remaining fields in their current order. When a field also gets x/y/z (home copies), chain it: obj->worldPos[0] = obj->unk_58 = x;. Full tested diff: exp/npc/npc_fix.patch"
+ },
+ {
+  "file": "src/game/actors/npc.c",
+  "func": "Scribe_Create",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "sched-other",
+   "sched-store-order",
+   "cascade"
+  ],
+  "summary": "ours hoists mtc1/cvt.s.w of x above the global/priority stores and interleaves the alpha/unk_80/unk_2C stores differently; cause is the statement order of the position stores",
+  "detail": "6 aligned edits, same instruction multiset, same stores/values/addresses. ROM: global stores, sw priority, li 0xFF, then mtc1/cvt x,y,(z), swc1 worldPos[0], sw alpha... Ours issues mtc1/cvt x first and the alpha/0x80/0x2C stores earlier. Comes from source statement order (scheduler tie-break), as in the matching Cyclops_Create (priority, alpha, worldPos...). Here the four position stores go right after the area if/else (before unk_80/unk_2C).",
+  "fix_hint": "statement order: priority, alpha, worldPos[0..2], floorY, rest",
+  "fix_tried": "canonical reorder applied to all Create functions at once in a scratch copy; brute-force interleavings and hill-climb on statement order for the leftovers",
+  "fix_found": "Move `obj->alpha = 0xFF;` up to right after `obj->priority = 2;`, then `obj->worldPos[0] = x; obj->worldPos[1] = y; obj->worldPos[2] = z; obj->floorY = y;` directly after it; other field stores follow in their current order. MATCH in all four versions.",
+  "comment_accurate": true,
+  "notes": "Recipe (matches 16/16 npc *_Create in us/pal/p1999/p2000): after the D_800BCA38/gDialogCamTargets stores write obj->priority, obj->alpha, then obj->worldPos[0..2] and obj->floorY = y, then the remaining fields in their current order. When a field also gets x/y/z (home copies), chain it: obj->worldPos[0] = obj->unk_58 = x;. Full tested diff: exp/npc/npc_fix.patch"
+ },
+ {
+  "file": "src/game/actors/npc.c",
+  "func": "Zeus_Create",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "sched-other",
+   "sched-store-order",
+   "cascade"
+  ],
+  "summary": "ours hoists mtc1/cvt.s.w of x above the global/priority stores and interleaves the alpha/unk_80/unk_2C stores differently; cause is the statement order of the position stores",
+  "detail": "20 aligned edits, same instruction multiset, same stores/values/addresses. ROM: global stores, sw priority, li 0xFF, then mtc1/cvt x,y,(z), swc1 worldPos[0], sw alpha... Ours issues mtc1/cvt x first and the alpha/0x80/0x2C stores earlier. Comes from source statement order (scheduler tie-break), as in the matching Cyclops_Create (priority, alpha, worldPos...).",
+  "fix_hint": "statement order: priority, alpha, worldPos[0..2], floorY, rest",
+  "fix_tried": "canonical reorder applied to all Create functions at once in a scratch copy; brute-force interleavings and hill-climb on statement order for the leftovers",
+  "fix_found": "Move `obj->alpha = 0xFF;` up to right after `obj->priority = 2;`, then `obj->worldPos[0] = x; obj->worldPos[1] = y; obj->worldPos[2] = z; obj->floorY = y;` directly after it; other field stores follow in their current order. MATCH in all four versions.",
+  "comment_accurate": true,
+  "notes": "Recipe (matches 16/16 npc *_Create in us/pal/p1999/p2000): after the D_800BCA38/gDialogCamTargets stores write obj->priority, obj->alpha, then obj->worldPos[0..2] and obj->floorY = y, then the remaining fields in their current order. When a field also gets x/y/z (home copies), chain it: obj->worldPos[0] = obj->unk_58 = x;. Full tested diff: exp/npc/npc_fix.patch"
+ },
+ {
+  "file": "src/game/actors/npc.c",
+  "func": "func_800597B4",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "sched-other",
+   "sched-store-order",
+   "cascade"
+  ],
+  "summary": "ours hoists mtc1/cvt.s.w of x above the global/priority stores and interleaves the alpha/unk_80/unk_2C stores differently; cause is the statement order of the position stores",
+  "detail": "20 aligned edits, same instruction multiset, same stores/values/addresses. ROM: global stores, sw priority, li 0xFF, then mtc1/cvt x,y,(z), swc1 worldPos[0], sw alpha... Ours issues mtc1/cvt x first and the alpha/0x80/0x2C stores earlier. Comes from source statement order (scheduler tie-break), as in the matching Cyclops_Create (priority, alpha, worldPos...).",
+  "fix_hint": "statement order: priority, alpha, worldPos[0..2], floorY, rest",
+  "fix_tried": "canonical reorder applied to all Create functions at once in a scratch copy; brute-force interleavings and hill-climb on statement order for the leftovers",
+  "fix_found": "Move `obj->alpha = 0xFF;` up to right after `obj->priority = 2;`, then `obj->worldPos[0] = x; obj->worldPos[1] = y; obj->worldPos[2] = z; obj->floorY = y;` directly after it; other field stores follow in their current order. MATCH in all four versions.",
+  "comment_accurate": true,
+  "notes": "Recipe (matches 16/16 npc *_Create in us/pal/p1999/p2000): after the D_800BCA38/gDialogCamTargets stores write obj->priority, obj->alpha, then obj->worldPos[0..2] and obj->floorY = y, then the remaining fields in their current order. When a field also gets x/y/z (home copies), chain it: obj->worldPos[0] = obj->unk_58 = x;. Full tested diff: exp/npc/npc_fix.patch"
+ },
+ {
+  "file": "src/game/actors/npc.c",
+  "func": "func_8005A608",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "sched-other",
+   "sched-store-order",
+   "cascade"
+  ],
+  "summary": "ours hoists mtc1/cvt.s.w of x above the global/priority stores and interleaves the alpha/unk_80/unk_2C stores differently; cause is the statement order of the position stores",
+  "detail": "16 aligned edits, same instruction multiset, same stores/values/addresses. ROM: global stores, sw priority, li 0xFF, then mtc1/cvt x,y,(z), swc1 worldPos[0], sw alpha... Ours issues mtc1/cvt x first and the alpha/0x80/0x2C stores earlier. Comes from source statement order (scheduler tie-break), as in the matching Cyclops_Create (priority, alpha, worldPos...).",
+  "fix_hint": "statement order: priority, alpha, worldPos[0..2], floorY, rest",
+  "fix_tried": "canonical reorder applied to all Create functions at once in a scratch copy; brute-force interleavings and hill-climb on statement order for the leftovers",
+  "fix_found": "Move `obj->alpha = 0xFF;` up to right after `obj->priority = 2;`, then `obj->worldPos[0] = x; obj->worldPos[1] = y; obj->worldPos[2] = z; obj->floorY = y;` directly after it; other field stores follow in their current order. MATCH in all four versions.",
+  "comment_accurate": true,
+  "notes": "Recipe (matches 16/16 npc *_Create in us/pal/p1999/p2000): after the D_800BCA38/gDialogCamTargets stores write obj->priority, obj->alpha, then obj->worldPos[0..2] and obj->floorY = y, then the remaining fields in their current order. When a field also gets x/y/z (home copies), chain it: obj->worldPos[0] = obj->unk_58 = x;. Full tested diff: exp/npc/npc_fix.patch"
+ },
+ {
+  "file": "src/game/actors/npc.c",
+  "func": "func_8005B854",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "sched-other",
+   "sched-store-order",
+   "cascade"
+  ],
+  "summary": "ours hoists mtc1/cvt.s.w of x above the global/priority stores and interleaves the alpha/unk_80/unk_2C stores differently; cause is the statement order of the position stores",
+  "detail": "17 aligned edits, same instruction multiset, same stores/values/addresses. ROM: global stores, sw priority, li 0xFF, then mtc1/cvt x,y,(z), swc1 worldPos[0], sw alpha... Ours issues mtc1/cvt x first and the alpha/0x80/0x2C stores earlier. Comes from source statement order (scheduler tie-break), as in the matching Cyclops_Create (priority, alpha, worldPos...).",
+  "fix_hint": "statement order: priority, alpha, worldPos[0..2], floorY, rest",
+  "fix_tried": "canonical reorder applied to all Create functions at once in a scratch copy; brute-force interleavings and hill-climb on statement order for the leftovers",
+  "fix_found": "Move `obj->alpha = 0xFF;` up to right after `obj->priority = 2;`, then `obj->worldPos[0] = x; obj->worldPos[1] = y; obj->worldPos[2] = z; obj->floorY = y;` directly after it; other field stores follow in their current order. MATCH in all four versions.",
+  "comment_accurate": true,
+  "notes": "Recipe (matches 16/16 npc *_Create in us/pal/p1999/p2000): after the D_800BCA38/gDialogCamTargets stores write obj->priority, obj->alpha, then obj->worldPos[0..2] and obj->floorY = y, then the remaining fields in their current order. When a field also gets x/y/z (home copies), chain it: obj->worldPos[0] = obj->unk_58 = x;. Full tested diff: exp/npc/npc_fix.patch"
+ },
+ {
+  "file": "src/game/actors/npc.c",
+  "func": "func_8005B994",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "sched-other",
+   "sched-store-order",
+   "cascade"
+  ],
+  "summary": "ours hoists mtc1/cvt.s.w of x above the global/priority stores and interleaves the alpha/unk_80/unk_2C stores differently; cause is the statement order of the position stores",
+  "detail": "16 aligned edits, same instruction multiset, same stores/values/addresses. ROM: global stores, sw priority, li 0xFF, then mtc1/cvt x,y,(z), swc1 worldPos[0], sw alpha... Ours issues mtc1/cvt x first and the alpha/0x80/0x2C stores earlier. Comes from source statement order (scheduler tie-break), as in the matching Cyclops_Create (priority, alpha, worldPos...).",
+  "fix_hint": "statement order: priority, alpha, worldPos[0..2], floorY, rest",
+  "fix_tried": "canonical reorder applied to all Create functions at once in a scratch copy; brute-force interleavings and hill-climb on statement order for the leftovers",
+  "fix_found": "Move `obj->alpha = 0xFF;` up to right after `obj->priority = 2;`, then `obj->worldPos[0] = x; obj->worldPos[1] = y; obj->worldPos[2] = z; obj->floorY = y;` directly after it; other field stores follow in their current order. MATCH in all four versions. Plus chained stores: obj->worldPos[0] = obj->unk_50 = x; obj->worldPos[1] = obj->unk_70 = y; obj->worldPos[2] = obj->unk_58 = z;.",
+  "comment_accurate": true,
+  "notes": "Recipe (matches 16/16 npc *_Create in us/pal/p1999/p2000): after the D_800BCA38/gDialogCamTargets stores write obj->priority, obj->alpha, then obj->worldPos[0..2] and obj->floorY = y, then the remaining fields in their current order. When a field also gets x/y/z (home copies), chain it: obj->worldPos[0] = obj->unk_58 = x;. Full tested diff: exp/npc/npc_fix.patch"
+ },
+ {
+  "file": "src/game/actors/npc.c",
+  "func": "func_8005BACC",
+  "tier": "A",
+  "equivalence": "equivalent",
+  "tags": [
+   "reg-temp"
+  ],
+  "summary": "quotient temp of the signed `% 4` in $a1 instead of $v0 (2 rows)",
+  "detail": "0x8005BB50/54: ours `sra a1,v0,2; sll v0,a1,2`, ROM `sra v0,v0,2; sll v0,v0,2`.",
+  "fix_hint": "split the expression / other temp layout",
+  "fix_tried": "`next = ...+1; next %= 4;` (10 rows), `next = unk_60 + rnd%3; next = (next+1)%4;` (2), extra parens (2), `next = rnd%3; next = (unk_60+next+1)%4` (14), `(unk_60 + 1 + rnd%3) % 4` (12)",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/actors/npc.c",
+  "func": "func_8005BC8C",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "sched-other",
+   "sched-store-order",
+   "cascade"
+  ],
+  "summary": "ours hoists mtc1/cvt.s.w of x above the global/priority stores and interleaves the alpha/unk_80/unk_2C stores differently; cause is the statement order of the position stores",
+  "detail": "16 aligned edits, same instruction multiset, same stores/values/addresses. ROM: global stores, sw priority, li 0xFF, then mtc1/cvt x,y,(z), swc1 worldPos[0], sw alpha... Ours issues mtc1/cvt x first and the alpha/0x80/0x2C stores earlier. Comes from source statement order (scheduler tie-break), as in the matching Cyclops_Create (priority, alpha, worldPos...).",
+  "fix_hint": "statement order: priority, alpha, worldPos[0..2], floorY, rest",
+  "fix_tried": "canonical reorder applied to all Create functions at once in a scratch copy; brute-force interleavings and hill-climb on statement order for the leftovers",
+  "fix_found": "Move `obj->alpha = 0xFF;` up to right after `obj->priority = 2;`, then `obj->worldPos[0] = x; obj->worldPos[1] = y; obj->worldPos[2] = z; obj->floorY = y;` directly after it; other field stores follow in their current order. MATCH in all four versions. Plus chained stores: obj->worldPos[0] = obj->unk_58 = x; obj->worldPos[1] = obj->unk_5C = y; obj->worldPos[2] = obj->unk_60 = z;.",
+  "comment_accurate": true,
+  "notes": "Recipe (matches 16/16 npc *_Create in us/pal/p1999/p2000): after the D_800BCA38/gDialogCamTargets stores write obj->priority, obj->alpha, then obj->worldPos[0..2] and obj->floorY = y, then the remaining fields in their current order. When a field also gets x/y/z (home copies), chain it: obj->worldPos[0] = obj->unk_58 = x;. Full tested diff: exp/npc/npc_fix.patch"
+ },
+ {
+  "file": "src/game/actors/npc.c",
+  "func": "func_8005C028",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "sched-other",
+   "sched-store-order",
+   "cascade"
+  ],
+  "summary": "ours hoists mtc1/cvt.s.w of x above the global/priority stores and interleaves the alpha/unk_80/unk_2C stores differently; cause is the statement order of the position stores",
+  "detail": "8 aligned edits, same instruction multiset, same stores/values/addresses. ROM: global stores, sw priority, li 0xFF, then mtc1/cvt x,y,(z), swc1 worldPos[0], sw alpha... Ours issues mtc1/cvt x first and the alpha/0x80/0x2C stores earlier. Comes from source statement order (scheduler tie-break), as in the matching Cyclops_Create (priority, alpha, worldPos...). Obj_CreateModel variant without globals; baseline class reorder.",
+  "fix_hint": "statement order: priority, alpha, worldPos[0..2], floorY, rest",
+  "fix_tried": "canonical reorder applied to all Create functions at once in a scratch copy; brute-force interleavings and hill-climb on statement order for the leftovers",
+  "fix_found": "Move `obj->alpha = 0xFF;` up to right after `obj->priority = 2;`, then `obj->worldPos[0] = x; obj->worldPos[1] = y; obj->worldPos[2] = z; obj->floorY = y;` directly after it; other field stores follow in their current order. MATCH in all four versions. Plus chained stores: obj->worldPos[0] = obj->unk_58 = x; obj->worldPos[1] = obj->unk_5C = y; obj->worldPos[2] = obj->unk_60 = z;.",
+  "comment_accurate": true,
+  "notes": "Recipe (matches 16/16 npc *_Create in us/pal/p1999/p2000): after the D_800BCA38/gDialogCamTargets stores write obj->priority, obj->alpha, then obj->worldPos[0..2] and obj->floorY = y, then the remaining fields in their current order. When a field also gets x/y/z (home copies), chain it: obj->worldPos[0] = obj->unk_58 = x;. Full tested diff: exp/npc/npc_fix.patch"
+ },
+ {
+  "file": "src/game/actors/witch.c",
+  "func": "Witch_Contact",
+  "tier": "E",
+  "equivalence": "different",
+  "tags": [
+   "wrong-args",
+   "cross-jump",
+   "block-order",
+   "reg-s-perm",
+   "insn-select",
+   "frame"
+  ],
+  "summary": "ROM calls Obj_PushOut with dist as 4th argument ($a3); ours casts to a 3-arg call and leaves $a3 undefined",
+  "detail": "ROM: after Obj_Distance `addu $a3, $v0, $zero` keeps dist in $a3 through the compare and both Obj_PushOut calls (push / swapped order), so Obj_PushOut(a, b, rangeDist, dist) runs with den = dist (Obj_PushOut does nothing unless den > 0 and divides by it). Ours keeps dist in $v1 and never sets $a3 (whatever Obj_Distance left there). With `Obj_PushOut(..., rangeDist, dist)` our code also allocates dist to $a3 (checked in the compiled asm). Everything else matches m2c of the ROM (busy test, attack window, ParticleGen args, limits 200/600/200, hit/hurt paths); remaining diffs (134 aligned edits) are structural: `damage == 0 || x > lim` compiled to sltu/or vs ROM branches, ROM spills args (maxDist, push) to the stack and keeps the limits in separate saved registers.",
+  "fix_hint": "call `Obj_PushOut(obj, other, rangeDist, dist)` / `Obj_PushOut(other, obj, rangeDist, dist)`; then nested ifs instead of `||` in the range tests",
+  "fix_tried": "4-arg call: size unchanged (ROM 0x44C/0x514, ours 0x41C/0x4EC), dist now in $a3 as in the ROM",
+  "fix_found": "",
+  "comment_accurate": false,
+  "notes": "The in-code comment 'Called with three arguments: $a3 is left as it is' is wrong: $a3 is dist, a normal 4-arg call. Same bug in both TUs; worth grepping other *_Contact functions for the `((void (*)())Obj_PushOut)` cast."
+ },
+ {
+  "file": "src/game/actors/witch.c",
+  "func": "Witch_Create",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "sched-other",
+   "sched-store-order",
+   "cascade"
+  ],
+  "summary": "gWitch is D_800BCA38[0x21]; as a scalar its store is scheduled late, and ours converts x/z/y after the int field stores",
+  "detail": "ROM stores gWitch (= D_800BCA38+0x84, same address) right after ModelActor_Create, then priority, height, and converts worldPos[0]/[2] early; ours stores the scalar global mid-block and converts x/z/y after the unk_68..unk_8C stores. Same stores and values; scheduling only.",
+  "fix_hint": "write `D_800BCA38[0x21] = obj;` (array element keeps its place), then find the statement order for the position stores",
+  "fix_tried": "D_800BCA38[0x21] = obj puts the global store at the ROM's place (27 -> ~34 rows; the rest is conversion placement); alpha before worldPos; chained worldPos[0] = obj->unk_xx = x; hill-climb over statement order (best 13/11 rows, no match)",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": "Unlike the npc Creates the ROM keeps the C store order here and ours delays the conversions. gHarpy/gWitch are model slots 0x22/0x21 of D_800BCA38."
+ }
+]

@@ -1,0 +1,320 @@
+[
+ {
+  "file": "src/game/player/hercules.c",
+  "func": "Hercules_Actions",
+  "tier": "C",
+  "equivalence": "likely-equivalent",
+  "tags": [
+   "block-order",
+   "cross-jump",
+   "reload",
+   "reg-temp",
+   "sched-store-order",
+   "cascade"
+  ],
+  "summary": "792 vs 785 insns. Structural layout differences: the grab-enemy vs pick-up-object blocks, the gThrownObject 'blocked' test (ROM reloads gThrownObject, the rom-only ref), the 0x157/0x176 select. Plus store-order swaps and $v1/$a0 renaming.",
+  "detail": "Compared m2c of the ROM asm and m2c of our object (spimdisasm, jump tables renamed) with variable names normalized: the only differences are (1) unk_40=7 vs the 0x37 constant order, (2) the unk_48=-1 store order among obj stores with no call between, (3) the grab block at the D_801460D8 0x15B/0x161/0x167 case, laid out differently but with the same conditions (type in [0x14,0x1F) -> unk_68>0 pickup else putdown; else anim s0+0x15C pickup), (4) the gThrownObject blocked test, same truth table (ROM 0x8006D500-0x8006D554 reloads gThrownObject at 0x8006D544), (5) the push-block stores unk_30=1/unk_60=5 moved before the li's, (6) (s0==0 || unk4C==NULL) laid out as nested ifs in the ROM, (7) the unk_48==-4 ? 0x176 : 0x157 select. Every call has the same args (m2c shows a spurious 4th arg on one SwitchAnim; $a3 is just live). I didn't check the hundreds of register-only rows one by one.",
+  "fix_hint": "Rewrite the blocked test as nested ifs on a cached `small = target->unk_30 < 3`, and use if/else for the 0x157/0x176 select. Separately, the grab block structure.",
+  "fix_tried": "",
+  "fix_found": "",
+  "comment_accurate": false,
+  "notes": "The comment says regalloc + scheduling only; there is a 7-insn size difference from block layout and cross-jumping. Method: a script in $S/exp/hercules-game/m2c_ours.py runs m2c on our own compiled object; ndiff.py diffs the m2c outputs with names normalized. Useful for other large functions."
+ },
+ {
+  "file": "src/game/player/hercules.c",
+  "func": "Hercules_Create",
+  "tier": "A",
+  "equivalence": "equivalent",
+  "tags": [
+   "sched-other",
+   "const-materialize"
+  ],
+  "summary": "ROM loads the -1 constant early (0x8006B900, before the D_800BCA38[slot]/gDialogCamTargets stores); ours loads it just before its first use.",
+  "detail": "The same 90 instructions in a different order between 0x8006B900 and 0x8006B944; the store order and values are the same.",
+  "fix_hint": "",
+  "fix_tried": "",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": "Same as Serena_Create, per the comment."
+ },
+ {
+  "file": "src/game/player/hercules.c",
+  "func": "Hercules_CreateNpc",
+  "tier": "A",
+  "equivalence": "equivalent",
+  "tags": [
+   "reg-float"
+  ],
+  "summary": "$f2/$f4 swapped between (f32)y and the 16.0f constant.",
+  "detail": "8 rows: 0x8006B4D8 lwc1 16.0f into $f4 (ROM) vs $f2 (ours); the cvt of y and the floorY/worldPos[1]/scale stores use the swapped registers. No scheduling difference.",
+  "fix_hint": "",
+  "fix_tried": "floorY = worldPos[1] = y: 23 rows (worse). A float temp fy for y: 8 rows (no change).",
+  "fix_found": "",
+  "comment_accurate": false,
+  "notes": "The comment says scheduling; it's only float register assignment. Same pattern as the other actor creators."
+ },
+ {
+  "file": "src/game/player/hercules.c",
+  "func": "Hercules_Footsteps",
+  "tier": "A",
+  "equivalence": "equivalent",
+  "tags": [
+   "reg-s-perm"
+  ],
+  "summary": "$s1/$s2 swapped between obj and bank.",
+  "detail": "Every differing row is an $s1/$s2 rename (prologue, bank assignments, animTime loads, call args).",
+  "fix_hint": "",
+  "fix_tried": "Moved the sfx declaration after step1/step2: no change. Used the parameter directly as sfx: 19 rows (worse).",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/player/hercules.c",
+  "func": "Hercules_ScanContacts",
+  "tier": "E",
+  "equivalence": "different",
+  "tags": [
+   "type-signedness",
+   "wrong-condition",
+   "reg-extra-sreg",
+   "frame",
+   "insn-select",
+   "cross-jump",
+   "switch-lowering",
+   "cascade"
+  ],
+  "summary": "o->unk_40 > 0 on a u32 field compiles to beqz (!= 0); the ROM tests signed > 0 (blez at 0x8006FFE8). The rest is codegen: reach spilled vs sel, range checks as sltiu instead of two slti, switch-4 tail sharing.",
+  "detail": "Type 0x48/3 branch: ROM 0x8006FFE4 lw v0,-0x14(s3) [o->unk_40]; blez v0 -> skip. Ours (same spot) lw; beqz. For unk_40 >= 0x80000000 the ROM skips the Vec3_Distance/select path and ours takes it. Object.unk_40 is u32 in include/types/object.h. The next test, unk_50 > 0, is s32 and matches. Other differences, checked through a normalized m2c diff: default case 'o->type >= 0x26 && < 0x3D' and the 'type >= 0x14 && < 0x3A' gate fold to (u32)(t-k) < n in ours but are two signed compares in the ROM (0x8006FD0C/0x8006FD18), equivalent for s32 type. ROM spills reach (0x32/0x12C... to sp) where ours spills sel. Switch(sel->type) layout: case 0x18 falls into the 0x15/0x19/0x1B handler with a different block arrangement, same logic. Trigger/gBreakableActors/gDialogVars accesses are the same addresses (D_80151880/84 = gTriggers+8/+0xC, D_800BDA54/58 = gBreakableActors[7]/[8]). Float ops match by count (c.lt.d x16, cvt.d.s x8).",
+  "fix_hint": "(s32)o->unk_40 > 0 (as iolaus.c writes it). Use IN_RANGE() for the two type range tests, which gives the ROM's two-compare form. The reach/sel spill choice remains.",
+  "fix_tried": "Cast alone: blez restored, size unchanged at 0xE84 (ROM 0xEAC), 897 rows. Cast + IN_RANGE for both range tests: 0xE94, 900 rows (cascade from the spill choice dominates).",
+  "fix_found": "",
+  "comment_accurate": false,
+  "notes": "Same bug as Serena_ScanContacts (coordinator lead confirmed here). The comment's 'code otherwise the same' is wrong. The bug is in the shared C, so it applies to all four versions; the PAL #if block is in the switch(sel->type) 0x20 case, unrelated."
+ },
+ {
+  "file": "src/game/player/hercules.c",
+  "func": "Hercules_TakeHit",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "const-materialize",
+   "cse",
+   "branch-invert"
+  ],
+  "summary": "ROM returns 1 straight from the unk_84 != 0 test (li v0,1 in the delay slot) and keeps separate 1s for ret and the unk_84 store; ours shares $v1 = 1.",
+  "detail": "ROM 0x80071590 bnez -> epilogue with v0=1; 0x80071610 li v1,1; li v0,1; sw v0,0x84. Ours shares $v1. Both return 1 / 0 the same way; all calls and stores match.",
+  "fix_hint": "Early return, and set ret after the flag stores.",
+  "fix_tried": "Only moving `ret = 1` after unk_84 = 1: 2 rows. Plus the early return: MATCH.",
+  "fix_found": "-    ret = 1;\n-    if (obj->unk_84 == 0) {\n+    if (obj->unk_84 != 0) {\n+        return 1;\n+    }\n+    {\n ...\n-            ret = 1;\n             obj->unk_68 = 0;\n             obj->unk_84 = 1;\n+            ret = 1;",
+  "comment_accurate": true,
+  "notes": "Verified MATCH with compare_func (us). Same shape as the coordinator's Serena_TakeHit recipe (early return + ret after the flag stores); here the final `return ret` stays."
+ },
+ {
+  "file": "src/game/player/hercules.c",
+  "func": "Hercules_WalkPath",
+  "tier": "A",
+  "equivalence": "equivalent",
+  "tags": [
+   "reg-float",
+   "sched-load-order",
+   "sched-other"
+  ],
+  "summary": "dx/dz operands come in swapped float registers (ROM loads the path z before worldPos[2]), and in the end branch gCamera is loaded before li a1,2.",
+  "detail": "0x80071758-0x8007179C: ROM sub.s f22,f0,f2 / f20,f0,f2 with worldPos in $f0; ours worldPos in $f2. Both compute worldPos - path point. 0x8007183C: argument setup order for Camera_SetMode(gCamera,2,0).",
+  "fix_hint": "",
+  "fix_tried": "",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": "Same as Serena_WalkPath, per the comment."
+ },
+ {
+  "file": "src/game/player/hercules.c",
+  "func": "func_8007059C",
+  "tier": "A",
+  "equivalence": "equivalent",
+  "tags": [
+   "sched-store-order",
+   "sched-load-order",
+   "reg-float",
+   "reg-temp"
+  ],
+  "summary": "In the second loop the alpha/update/unk_30 stores are scheduled differently, and in both loops worldPos[2]'s lwc1 is placed before/after a2=0.",
+  "detail": "0x80070644/0x80070768: lwc1 f4,0x104(s2) vs addu a2,zero order. 0x8007077C-0x800707A4: ROM stores update(0x170), unk_30(0x30), alpha(0x18); ours alpha, update, unk_30. Same values; no calls in between.",
+  "fix_hint": "",
+  "fix_tried": "alpha before update in loop 2: 10 rows (store order fixed, $f2/$f4 swapped instead). unk_30 before update: 12 rows.",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/world/game.c",
+  "func": "Area_MakeDialogNames",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "addr-calc",
+   "cse",
+   "reg-extra-sreg",
+   "frame",
+   "cascade"
+  ],
+  "summary": "In the first loop ROM keeps area*20 ($s5) and &gLevelTable[0].name ($s6) apart and recomputes their sum for strupr, which needs 2 more saved regs ($s7/$fp, frame 0x48); ours uses the hoisted sum $s4 for all three uses.",
+  "detail": "ROM 0x8000E688 'addu a0,s5,s6' for strupr while strlen uses $s4 (= s5+s6). Format strings (DLROOM_%d_%d, DLV%s_%d, DLCHEST_%s_%d), the room test (0x18..0x2B, 0x37..0x3B), the n = min(4, strlen) logic, the strncpy into a stack buffer, and the D_800C7FA8/gChestDialogNames strides of 0x18 all match.",
+  "fix_hint": "Write the strupr argument in a form that doesn't CSE with the strlen argument.",
+  "fix_tried": "strupr(gLevelTable[area].name + 0) and strupr(&gLevelTable[area].name[0]): no change (84 rows).",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/world/game.c",
+  "func": "Area_SelectPlayerType",
+  "tier": "C",
+  "equivalence": "equivalent",
+  "tags": [
+   "cross-jump",
+   "block-order",
+   "switch-lowering"
+  ],
+  "summary": "Ours merges the type=2/4/1/3 constant blocks of the first switch with the inner if/else blocks of the second; ROM keeps separate 'j end; li v0,K' blocks for the jump table (6 insns more).",
+  "detail": "Checked both paths in full: playerType==-1 jump table (types 5,2,4,1,3 for the same area cases) and the else branch (areas 8,9,0x15,0x2A: 1->2, 3->4; others: 2->1, 4->3; otherwise return). Stores go to gDialogVars+0x68 (0x80150758) and gPlayerType (0x800BCCB8) on both sides. Only block sharing/layout differs (ROM 0x80009EA4-0x80009EC0 holds four separate 'j 0x80009F3C; li' blocks; ours reuses the second switch's blocks).",
+  "fix_hint": "Something that prevents cross-jumping between the two switches (e.g. a different statement structure per switch); not found.",
+  "fix_tried": "Early return for type 5 in the first switch: no change (44 rows).",
+  "fix_found": "",
+  "comment_accurate": false,
+  "notes": "The comment has it backwards: ours shares MORE blocks than the ROM, not fewer."
+ },
+ {
+  "file": "src/game/world/game.c",
+  "func": "MnemWater_Update",
+  "tier": "C",
+  "equivalence": "equivalent",
+  "tags": [
+   "cross-jump",
+   "switch-lowering",
+   "reload",
+   "frame",
+   "reg-extra-sreg"
+  ],
+  "summary": "Different cross-jumping. Ours folds the second half of every step condition into one shared block with a single Audio_PlaySfxAt; ROM gives step 8 its own call and shares a different tail. ROM also keeps the second switch on unk_2C as a 13-entry jump table with all entries going to the same place; ours drops it (\u221246 insns in total).",
+  "detail": "Rom-only symrefs (5x gDialogVars.mnemPillars, 1x jal Audio_PlaySfxAt) are reload and duplication only. ROM reloads unk_2C after each pillars load (0x8000FD64 ...); ours keeps unk_2C in $a0 and passes the expected pillar count in $a1/$v0 to a shared tail (0x8000FE18). Every path checks the same (step, unk_2C, pillars) pairs: 8:(1,0)(2,1) 9:(3,2)(4,3) 11:(5,4)(6,5) 12:(7,6)(8,7) 14:(9,8)(10,9) 15:(11,10)(12,11) 17:(13,12)(14,13). The call is the same, (0x15, 2, 7000.0f, &worldPos, 0), then unk_30 = 1 (in step 8 the ROM stores $s1, which is 1 on both paths). Scale step 1024, cap 26880, unk_34 > 25 -> pillars++, update = Obj_NoOp: same.",
+  "fix_hint": "Give the empty switch(unk_2C) cases a body that survives jump-table expansion so the table is kept; split each step's condition into two separate ifs (the ROM's 'unk_30 = $s1' points to jump-equivalence CSE over separate conditions).",
+  "fix_tried": "",
+  "fix_found": "",
+  "comment_accurate": false,
+  "notes": "The comment only mentions the sound-call cross-jumping. The bigger difference is the second switch's jump table, which ours drops."
+ },
+ {
+  "file": "src/game/world/game.c",
+  "func": "MovingTrap_Update",
+  "tier": "A",
+  "equivalence": "equivalent",
+  "tags": [
+   "sched-load-order",
+   "reg-temp"
+  ],
+  "summary": "In both movement states ROM loads unk_70/unk_34 before the branch-likely abs of the moved distance; ours loads them after. Registers differ to match.",
+  "detail": "ROM 0x8000EA10-0x8000EA24 and 0x8000EBA0-0x8000EBB4: mfc1 v0; lw v1,0x70; lw a0,0x34; bltzl v0; negu; addu v1,v1,v0. Same operations, same order of operands. Nothing else differs (12 rows out of 610).",
+  "fix_hint": "An abs form that keeps the bltzl but lets the loads come before the branch.",
+  "fix_tried": "obj->unk_70 = moved + obj->unk_70: 10 rows (only the load order remains). ABS(moved) or the ?: forms hoist the loads but give bgez+move+negu instead of bltzl, size +8.",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/world/game.c",
+  "func": "Player_ChooseAttack",
+  "tier": "C",
+  "equivalence": "equivalent",
+  "tags": [
+   "reg-copy-timing",
+   "reg-temp",
+   "reload",
+   "cross-jump",
+   "cascade"
+  ],
+  "summary": "ROM copies target to $s1 only at its first use (delay slot at 0x8000C930), so inReach/dir go to $a2/$a3 instead of $a1/$a2; ours also reloads target->type for the ==0x1E test, and the ROM jumps back to a shared 'moving' block.",
+  "detail": "Checked statement by statement against the ROM asm: quadrant chain (signed IN_RANGE thresholds 0/0x4000/0x8000/0xC000/0x10000), sBackAttackTimer decrement, atan2s(target-obj)/WrapAngleS16(gStickAngle+gCamera->rotY-a), abs, dir = 1 / -(diff>0x5000), type ranges [0x1F,0x24) and ==0x1E -> Obj_InView(obj,target,0x5000,0), dist <= unk_54 && inReach -> 2, dir==1&&moving -> 5/4, dir==-1&&moving -> 3 + timer 10, else 1/0. All the same. ROM 0x8000C9C4 reuses $v1 for the 0x1E compare; ours reloads (0x8000C9C4 lw v1,0(s1)). ROM 0x8000CA34 branches back to 0x8000C9F8 for the moving test.",
+  "fix_hint": "Restructure the type test as (IN_RANGE(type,0x1F,0x24) || type == 0x1E) ? Obj_InView : TRUE, and find what delays the $s1 copy.",
+  "fix_tried": "Merged the type test into one condition: size 0x2C8 -> 0x2C4 (ROM 0x2D0), 175 rows; moved further away.",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": "The comment is right about the $s1 copy timing but doesn't mention the type reload or the block sharing."
+ },
+ {
+  "file": "src/game/world/game.c",
+  "func": "Player_Slide",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "reload",
+   "block-order",
+   "branch-likely",
+   "sched-store-order"
+  ],
+  "summary": "Ours reloads gFloorY for the worldPos[1] store (the ours-only gFloorY ref). The landed/gFloorObject if/else is laid out the other way round, and the worldPos[0]/[1] update order is swapped.",
+  "detail": "ROM 0x8001074C keeps gFloorY in $f2 and stores it to floorY and, at 0x8001079C, to worldPos[1]; ours reloads gFloorY. ROM 0x80010788 beql to the zeroing block placed at the end. All operations and constants (-7000, -1.1, 0.8 double) match.",
+  "fix_hint": "Invert the final if/else and swap the worldPos[0]/[1] updates.",
+  "fix_tried": "worldPos[1] = obj->floorY: 49 rows. Plus swapping worldPos[0]/[1]: 37 rows. Plus the inverted if: MATCH.",
+  "fix_found": "-        obj->worldPos[1] += obj->vel[1];\n-        obj->worldPos[0] += obj->vel[0];\n+        obj->worldPos[0] += obj->vel[0];\n+        obj->worldPos[1] += obj->vel[1];\n...\n-        if (!landed && gFloorObject == NULL) {\n-            obj->floorNormal[0] = 0.0f; obj->floorNormal[1] = 0.0f; obj->floorNormal[2] = 0.0f;\n-        } else {\n-            obj->worldPos[1] = gFloorY;\n-            if (gFloorObject == NULL || obj->floorNormal[1] >= 0.8) { sSlideOnFlat = 1; }\n-        }\n+        if (landed || gFloorObject != NULL) {\n+            obj->worldPos[1] = gFloorY;\n+            if (gFloorObject == NULL || obj->floorNormal[1] >= 0.8) { sSlideOnFlat = 1; }\n+        } else {\n+            obj->floorNormal[0] = 0.0f; obj->floorNormal[1] = 0.0f; obj->floorNormal[2] = 0.0f;\n+        }",
+  "comment_accurate": true,
+  "notes": "Verified MATCH with compare_func (us). With the inverted if, the then-block becomes the fall-through of the landed test, so cse (follow-jumps) keeps gFloorY in $f2."
+ },
+ {
+  "file": "src/game/world/game.c",
+  "func": "Player_Switch",
+  "tier": "C",
+  "equivalence": "equivalent",
+  "tags": [
+   "cse",
+   "reload",
+   "reg-copy-timing",
+   "branch-likely",
+   "cross-jump",
+   "sched-load-order"
+  ],
+  "summary": "Ours reloads sSwitchNewPos[1] for the worldPos[1] store in all three new-type cases (the three ours-only sSwitchNewPos+4 refs); ROM loads it once and stores floorY then worldPos[1]. State 1 also differs (player copied to $t0, vid reloaded, beql), and so does the gPlayer/health tail sharing.",
+  "detail": "ROM 0x8000C568.. (case 1/2): lwc1 sSwitchNewPos[0]; lw heading; swc1 0xFC; lwc1 sSwitchNewPos[1]; swc1 0x138; swc1 0x100; ... Ours reloads +4 after the floorY store because the store may alias the static. Same values: obj is a new object. State 1: ROM copies player to $t0 at entry, loads vid before the D_801460E8 store and reloads it for oldType (0x8000C1F8 lw a0,0x10(t0)); ours keeps it in $t0. The ROM shares the 'gPlayer = obj; obj->health = v1' tail (0x8000C684) across cases. All global stores and the call args match.",
+  "fix_hint": "obj->worldPos[1] = obj->floorY = sSwitchNewPos[1]; (removes 6 insns). The rest is the state-1 vid reload and tail sharing.",
+  "fix_tried": "The chained assignment in the 3 cases: 161 -> 158 diff rows, size 0x5D4 -> 0x5BC (ROM 0x5B0). Remaining: state-1 prologue/vid reload, obj kept in $v1 vs $v0, cross-jumped health tail.",
+  "fix_found": "",
+  "comment_accurate": false,
+  "notes": "The comment names the vid reload, which is real but minor; the main size difference is the sSwitchNewPos[1] CSE and tail sharing."
+ },
+ {
+  "file": "src/game/world/game.c",
+  "func": "func_8000A8E8",
+  "tier": "A",
+  "equivalence": "equivalent",
+  "tags": [
+   "reg-s-perm"
+  ],
+  "summary": "$s4/$s5 swapped between x+2 and x+9.",
+  "detail": "Only the six rows that hold left/right differ (0x8000A948-0x8000A9A4); the code is otherwise identical.",
+  "fix_hint": "Drop the left/right temporaries.",
+  "fix_tried": "Reordered the left/right declarations (no change); assigned them in statements (no change); inlined x + 2 / x + 9 into both DrawScreenRect calls: MATCH.",
+  "fix_found": "-    s32 right = x + 9;\n-    s32 left = x + 2;\n-    DrawScreenRect(left, base - (s32)(back * 77.0f) + 2, right, bottom, 4, red);\n-    DrawScreenRect(left, base - (s32)(front * 77.0f) + 2, right, bottom, 3, green);\n+    DrawScreenRect(x + 2, base - (s32)(back * 77.0f) + 2, x + 9, bottom, 4, red);\n+    DrawScreenRect(x + 2, base - (s32)(front * 77.0f) + 2, x + 9, bottom, 3, green);",
+  "comment_accurate": true,
+  "notes": "Verified with compare_func: MATCH."
+ },
+ {
+  "file": "src/game/world/game.c",
+  "func": "func_8000D45C",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "cse",
+   "extra-move",
+   "sched-store-order",
+   "cascade"
+  ],
+  "summary": "ROM copies the AnimOnce return to $v1 and stores it to piece->collision; ours stores the $s1 constant 1 (CSE from the jump equivalence). The rotY/rotZ/alpha store order differs too.",
+  "detail": "ROM 0x8000D488 addu v1,v0,zero; bne v1,s1; ... sw v1,0xC0(a0). Ours: bne v0,s1; sw s1,0xC0(a0). Both store 1. Stores to piece (draw=func_80014044, collision, rotX/Y/Z, alpha 255), Obj_StartFadeOut(piece,10,6), obj->draw=Obj_NoOp, obj->destroy(obj), and the else path (Obj_Distance(gPlayer,obj,0,1), sfx 0x39 at 5000.0f, unk_8C=1, AnimOnce) are the same.",
+  "fix_hint": "Keep the return value in a variable the compiler can't equate to the constant 1 (different comparison form or type).",
+  "fix_tried": "Swapped the rotZ/alpha store order: no change. if ((done = AnimOnce(obj)) == 1) plus the reorder: no change.",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ }
+]

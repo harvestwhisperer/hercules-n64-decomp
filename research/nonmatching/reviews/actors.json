@@ -1,0 +1,437 @@
+[
+ {
+  "file": "src/game/actors/quadruped.c",
+  "func": "Quadruped_Contact",
+  "tier": "C",
+  "equivalence": "equivalent",
+  "tags": [
+   "reg-extra-sreg",
+   "frame",
+   "const-materialize",
+   "cascade"
+  ],
+  "summary": "Frame 0x70 vs 0x78: ROM copies pushOther into a stack local; limits in $s regs; regs permuted throughout",
+  "detail": "m2c of the ROM matches our logic: shielded by vid (1/2 unk_7C, 3/4 unk_50, 5 dialog), anim 0x119 window 8..19 (double compares) -> CanHit(0x6000,500), sfx/particles, TakeDamage(14) -> |=2 or clear; 0x11B/0x11E -> no pushOther; X/Z/Y/dist tests; InHitArc -> unk_28 0x80 ... SetAnimAt(0x11D, 11.0f) / StartAnim 0x123/0x122 by Obj_InView(gPlayer, 0x5000). No symref differences.",
+  "fix_hint": "Introduce `s32 doPush = pushOther;` and modify/test the local",
+  "fix_tried": "`doPush = pushOther` local: frame becomes 0x78 and the ROM's `lw t0,0x90(sp); sw t0,0x44(sp)` prologue copy appears; diff 333 -> 275 rows (exp/actors/qc1.c). Register permutation remains.",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": "Comment ('register allocation') is incomplete: frame size and instruction count also differ."
+ },
+ {
+  "file": "src/game/actors/quadruped.c",
+  "func": "Quadruped_Create",
+  "tier": "A",
+  "equivalence": "equivalent",
+  "tags": [
+   "sched-other",
+   "float-conv"
+  ],
+  "summary": "x/y/z conversions scheduled after the first int stores",
+  "detail": "80053BA8..80053BE4: same multiset; ROM converts x,y, stores worldPos[0], converts z right after the priority store; ours later.",
+  "fix_hint": "Creator pattern, see Satyr_Create",
+  "fix_tried": "",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/actors/quadruped.c",
+  "func": "Quadruped_Fight",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "sched-delay-slot",
+   "sched-other"
+  ],
+  "summary": "anim = 0x11A fills the jal delay slot (ROM: beqz delay slot); lui 0x457A hoisted",
+  "detail": "80054530/80054538: ROM jal Obj_TakeAttackSlot; nop; beqz; addiu s2,0x11A. 800546B0: ours loads 4000.0f (lui a2) before the guRandom % 2 arithmetic, ROM after. `leap` is uninitialised on non-leap paths in both (same code).",
+  "fix_hint": "anim must be set after the call in a way that only reorg can move into the beqz slot",
+  "fix_tried": "anim = 0x11A moved into the then-branch: worse (155 rows). result stored to a local before `anim = 0x11A`: worse.",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": "Same delay-slot issue as Thief_Approach."
+ },
+ {
+  "file": "src/game/actors/satyr.c",
+  "func": "Arrow_Update",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "sched-store-order",
+   "insn-select"
+  ],
+  "summary": "Hit block: worldPos[1] store scheduled after the velocity clear; D_800BDA34 = 0.0f stored from $f2 instead of $zero",
+  "detail": "80058190..800581D4: same instructions reordered (ROM stores worldPos[0], worldPos[1], vel[2..0], unk_5C, worldPos[2] in source order). 800581E0: ROM sw $zero, D_800BDA34; ours swc1 $f2 (the CSE'd 0.0f). Bitwise the same store.",
+  "fix_hint": "D_800BDA34: other ROM sites (Serena_*) also use sw $zero; the ROM's 0.0 was not CSE'd with the vel chain's $f2.",
+  "fix_tried": "Diagnostic `*(s32 *)&D_800BDA34 = 0;` fixes that row only (remaining 18 rows are the store scheduling).",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/actors/satyr.c",
+  "func": "Satyr_Charge",
+  "tier": "A",
+  "equivalence": "equivalent",
+  "tags": [
+   "reg-s-perm",
+   "extra-move"
+  ],
+  "summary": "next/angle swap $s1/$s2; ROM routes atan2s result v0->a1->s2",
+  "detail": "ROM 80055D80: addu a1,v0; addu s2,a1; sw a1,8(s0) (value flows through the MulSin arg reg, then copied to the saved reg). Ours copies v0 to s1 first. Everything else identical.",
+  "fix_hint": "Chained assignment obj->rotY = angle = atan2s(...)",
+  "fix_tried": "Chained assignment (copy of satyr.c, exp/actors/satyr1.c): MATCH.",
+  "fix_found": "-        angle = atan2s(gPlayer->worldPos[0] - obj->worldPos[0],\n-                       gPlayer->worldPos[2] - obj->worldPos[2]);\n-        obj->rotY = angle;\n+        obj->rotY = angle = atan2s(gPlayer->worldPos[0] - obj->worldPos[0],\n+                       gPlayer->worldPos[2] - obj->worldPos[2]);\n         obj->vel[0] = MulSin(500, angle);",
+  "comment_accurate": true,
+  "notes": "Same fix also matches func_80056348. Matches the existing Satyr_BackOff idiom `obj->rotY = angle = gPlayer->rotY`."
+ },
+ {
+  "file": "src/game/actors/satyr.c",
+  "func": "Satyr_Collide",
+  "tier": "C",
+  "equivalence": "equivalent",
+  "tags": [
+   "reg-extra-sreg",
+   "const-materialize",
+   "frame",
+   "cascade"
+  ],
+  "summary": "ROM keeps the 200/500 limits in $s2/$s5/$s6 and a stack slot; ours rematerializes them (rodata int + cvt)",
+  "detail": "Checked statement by statement with m2c: same X(0xFC)/Z(0x104)/Y(0x100) order, range[] read as int + cvt.s.w, dist via Vec3_Distance truncated, Obj_PushOut arg order by pushOther, hittable &= -(unk_58 == -5), InHitArc/TakeDamage/InView/KnockedDown/Hurt sequence and the result |= 1. Frame 0x60 (ROM) vs 0x48 (ours); ours loads the int limits from .rodata (lwc1+cvt) where the ROM uses mtc1 of saved regs. No symref differences.",
+  "fix_hint": "Limits must stay live in registers: see the pushOther stack-copy finding in Quadruped_Contact; the ROM spills hittable/hitter/maxDist to stack and keeps sizeX/sizeZ/minDist in $s regs",
+  "fix_tried": "",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": "Contact/Collide family pattern: ROM limits are register-resident variables (not constant-propagated), flags/hitter spilled to stack."
+ },
+ {
+  "file": "src/game/actors/satyr.c",
+  "func": "Satyr_Create",
+  "tier": "A",
+  "equivalence": "equivalent",
+  "tags": [
+   "sched-other",
+   "float-conv"
+  ],
+  "summary": "Scheduling of the x/y/z int->float conversions among the field stores",
+  "detail": "8005682C..80056864: same multiset; ROM converts x and y, stores worldPos[0], converts z, then the int stores (type, unk_2C...); ours interleaves differently. Also li 0xFF / li 1 order at 800567D8.",
+  "fix_hint": "Recurring creator pattern (Satyr/Quadruped/Thief/npc *_Create, Witch_Create): no recipe found",
+  "fix_tried": "Grouping worldPos[0..2] stores together: worse (19 rows).",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": "Same pattern in Quadruped_Create and Thief_Create (and the npc.c creators per their comments)."
+ },
+ {
+  "file": "src/game/actors/satyr.c",
+  "func": "Satyr_KnockedDown",
+  "tier": "A",
+  "equivalence": "equivalent",
+  "tags": [
+   "reg-s-perm"
+  ],
+  "summary": "obj and speed/done swap $s0/$s1",
+  "detail": "57 rows, all $s0<->$s1 renames (obj in $s1, speed/done in $s0 in the ROM).",
+  "fix_hint": "Raise priority of speed/done or lower obj's; try the extra-reference trick",
+  "fix_tried": "Merging done into speed (one variable): no change.",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/actors/satyr.c",
+  "func": "Satyr_Shoot",
+  "tier": "A",
+  "equivalence": "equivalent",
+  "tags": [
+   "reg-s-perm"
+  ],
+  "summary": "next/done swap $s1/$s2",
+  "detail": "Only the $s1/$s2 names of the distance class and the animation-done flag differ (7 rows). Declaration order and reusing next for dist did not help.",
+  "fix_hint": "Give `done` more references so it outranks `next` in global-alloc priority",
+  "fix_tried": "1) declare done before next: no change. 2) next = dist; next = Satyr_DistanceClass(next): worse. 3) assign done in the else-if AnimOnce call: MATCH (exp/actors/sh4.c).",
+  "fix_found": "Hoist `s32 done;` to function scope (Satyr_Shoot only) and reuse it in the else-if:\n-        } else if (obj->anim == 0x127 && ModelActor_AnimOnce(obj) == 1) {\n+        } else if (obj->anim == 0x127 && (done = ModelActor_AnimOnce(obj)) == 1) {",
+  "comment_accurate": true,
+  "notes": "Recipe: extra reference to a local (assigning an otherwise-unused call result to it) raises its global-alloc priority and swaps $s regs."
+ },
+ {
+  "file": "src/game/actors/satyr.c",
+  "func": "Satyr_ShootClose",
+  "tier": "A",
+  "equivalence": "equivalent",
+  "tags": [
+   "reg-s-perm"
+  ],
+  "summary": "next/done swap $s1/$s2",
+  "detail": "Same as Satyr_Shoot (7 rows, names only).",
+  "fix_hint": "As Satyr_Shoot",
+  "fix_tried": "else-if `(done = ModelActor_AnimOnce(obj)) == 1`: MATCH (exp/actors/sh3.c).",
+  "fix_found": "-        } else if (obj->anim == 0x127 && ModelActor_AnimOnce(obj) == 1) {\n+        } else if (obj->anim == 0x127 && (done = ModelActor_AnimOnce(obj)) == 1) {",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/actors/satyr.c",
+  "func": "Satyr_Stranded",
+  "tier": "A",
+  "equivalence": "equivalent",
+  "tags": [
+   "reg-float"
+  ],
+  "summary": "atan2s z-delta uses $f2 instead of reusing $f0",
+  "detail": "ROM 8005666C/80056674: lwc1 $f0,0x104($v0); sub.s $f14,$f0,$f14 (f0 reused after the x subtract); ours uses $f2. Only 2 rows.",
+  "fix_hint": "Unknown; local-alloc choice in the final block",
+  "fix_tried": "dx/dz float temps; Object *p = gPlayer local; done-reuse trick from Satyr_Shoot: all still the same 2-row diff.",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": "The same atan2s(gPlayer-obj) idiom gives $f2 in Satyr_Shoot/FacePlayer, so the context, not the expression, decides."
+ },
+ {
+  "file": "src/game/actors/satyr.c",
+  "func": "func_80056348",
+  "tier": "A",
+  "equivalence": "equivalent",
+  "tags": [
+   "reg-s-perm",
+   "extra-move"
+  ],
+  "summary": "Same as Satyr_Charge: next/angle swap $s1/$s2",
+  "detail": "Identical shape to Satyr_Charge (standing anim 0x12B).",
+  "fix_hint": "Chained assignment obj->rotY = angle = atan2s(...)",
+  "fix_tried": "Same edit as Satyr_Charge (exp/actors/satyr1.c): MATCH.",
+  "fix_found": "-        angle = atan2s(gPlayer->worldPos[0] - obj->worldPos[0],\n-                       gPlayer->worldPos[2] - obj->worldPos[2]);\n-        obj->rotY = angle;\n+        obj->rotY = angle = atan2s(gPlayer->worldPos[0] - obj->worldPos[0],\n+                       gPlayer->worldPos[2] - obj->worldPos[2]);\n         obj->vel[0] = MulSin(500, angle);",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/actors/thief.c",
+  "func": "Thief_Approach",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "sched-delay-slot"
+  ],
+  "summary": "anim = 0x107 in the jal delay slot instead of the beqz delay slot",
+  "detail": "80052134/8005213C only (2 rows). Same shape as Quadruped_Fight.",
+  "fix_hint": "See Quadruped_Fight",
+  "fix_tried": "",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/actors/thief.c",
+  "func": "Thief_Contact",
+  "tier": "C",
+  "equivalence": "equivalent",
+  "tags": [
+   "cross-jump",
+   "reg-extra-sreg",
+   "frame",
+   "const-materialize",
+   "cascade"
+  ],
+  "summary": "ROM cross-jumps the 0x108/0x106 hit tails into one Obj_TakeDamage call (a2 = 30 / 20); ours has two calls",
+  "detail": "symref ours-only jal Obj_TakeDamage explained: ROM case 0x106 ends `j .L80053408; addiu a2,zero,0x14` into case 0x108's `other->unk_28 = 0xAA; unk_30 = 40; Obj_TakeDamage(obj, other, a2)` tail; case 0x108 sets a2 = 0x1E. ROM still has the `blocked` branch's TakeDamage (blocked is a constant 0). Rest checked with m2c: shield switch, CanHit(0x3900,460)/(0x7000,230), 0x10A..0x111 -> pushOther = 0 (stack copy at 0x54), X/Z/Y/dist tests with 200/200/500/200, canHit &= -(unk_58 == -5) (ours writes it as an if; same result), InView ? !CanMoveBack : CanMoveForward -> 0x10F/0x10E, shadowSize = 0, knock-down angle |0x4000 - |wrap(dy)|| >> 11, Hurt path. Same behavior.",
+  "fix_hint": "Shared hit tail with a damage local (e.g. `hitDamage = 30;` / `= 20;` then one `other->unk_28 = 0xAA; ... Obj_TakeDamage(obj, other, hitDamage)` reached by goto or a common block); local copy of pushOther as in Quadruped_Contact; write canHit as `canHit &= -(obj->unk_58 == -5)` like Satyr_Collide.",
+  "fix_tried": "",
+  "fix_found": "",
+  "comment_accurate": false,
+  "notes": "Existing comment only mentions register allocation; it misses the cross-jumped TakeDamage tail that the symref check flags."
+ },
+ {
+  "file": "src/game/actors/thief.c",
+  "func": "Thief_Create",
+  "tier": "A",
+  "equivalence": "equivalent",
+  "tags": [
+   "sched-other",
+   "float-conv"
+  ],
+  "summary": "x/y/z conversions scheduled among the first stores",
+  "detail": "80051A14..80051A24 and 80051A78..80051A80: same multiset, conversion order vs int stores.",
+  "fix_hint": "Creator pattern, see Satyr_Create",
+  "fix_tried": "",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/world/actor.c",
+  "func": "DazeFx_Spawn",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "branch-invert",
+   "switch-lowering"
+  ],
+  "summary": "type == 0x1E test branches the other way",
+  "detail": "8003198C: ROM beq type,0x1E with li 380 in the delay slot; ours bne. Values and stores identical.",
+  "fix_hint": "Write it as a switch with a case list",
+  "fix_tried": "if-chain with != 0x1E: no change. switch (0x15/0x16 -> 450, 0x1E -> 380, default 330): MATCH (exp/actors/dz2.c).",
+  "fix_found": "-    if (obj->type < 0x15) { 330 } else if (obj->type < 0x17) { 450 } else if (obj->type == 0x1E) { 380 } else { 330 }\n+    switch (obj->type) {\n+        case 0x15:\n+        case 0x16:\n+            fx->unk_50 = 450;\n+            break;\n+        case 0x1E:\n+            fx->unk_50 = 380;\n+            break;\n+        default:\n+            fx->unk_50 = 330;\n+            break;\n+    }",
+  "comment_accurate": true,
+  "notes": "Confirms the docs' 'range tree comes from a switch with case lists' rule."
+ },
+ {
+  "file": "src/game/world/actor.c",
+  "func": "Obj_BumpActors",
+  "tier": "C",
+  "equivalence": "equivalent",
+  "tags": [
+   "reg-extra-sreg",
+   "loop-shape",
+   "addr-calc",
+   "frame",
+   "cascade"
+  ],
+  "summary": "ROM keeps a second induction pointer (&other->worldPos[1]) and TRUE in $t0/stack; register assignment differs throughout",
+  "detail": "m2c of ROM: same size table per type (0x16 +250, 0x15/0x19 +150, 0xF +100/+50/+100, 0x10/0x11/0x18/0x1B/0x1E +100, 0x3E +0, 0x26..0x37 +200), X/Z/Y tests, Obj_Distance(obj, other), radius < d, Obj_PushOut(other, obj, radius, d), same handler calls with damage, 0x23, 0, TRUE(, TRUE) and the 0x3E TakeDamage(other, obj, 25). Stride 0x198 both. Ours saves $f20 (sdc1) where the ROM spills ints instead.",
+  "fix_hint": "ROM has a strength-reduced pointer to worldPos[1]; maybe the loop indexed through a float pointer or the original had a `s32 yes = TRUE` style local",
+  "fix_tried": "",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/world/actor.c",
+  "func": "Obj_Distance",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "nop-hazard",
+   "asm-tool"
+  ],
+  "summary": "mul.s/mul.s nop placed at the else-branch target instead of between the two muls (modern-asn64 bug)",
+  "detail": "cc1n64 emits `mul.s $f2; j $L7; mul.s $f0,$f6,$f6` (delay slot). ROM (asn64): mul.s f2; nop; mul.s f0; j; nop; $L2: mul.s f2. modern-asn64.py hoists the delay-slot mul.s before the j but checks prev_mul against the j (False), so no nop goes between the two muls; it then sets prev_mul=True, so the next mul.s at $L2 gets a spurious nop. C is likely already right.",
+  "fix_hint": "Fix tools/modern-asn64/modern-asn64.py (mul.s/mul.d and mult branch): when hoisting a delay-slot mul before its branch, insert the nop if the instruction before the branch was a mul, and leave prev_mul False afterwards (the slot now holds a nop).",
+  "fix_tried": "",
+  "fix_found": "",
+  "comment_accurate": false,
+  "notes": "New tag `asm-tool`: difference comes from the assembler emulation, not the C. May affect other functions with a mul.s in a branch delay slot after a mul.s."
+ },
+ {
+  "file": "src/game/world/actor.c",
+  "func": "Obj_FindNearestInCone",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "reg-s-perm",
+   "branch-likely"
+  ],
+  "summary": "obj/best/bestBehindDist permuted; tail uses beql",
+  "detail": "All renames except the tail: ROM `beqz orBehind; move v0,best; bnez best, end; nop; move v0,bestBehind`, ours beql.",
+  "fix_hint": "`if (orBehind) { if (best == NULL) best = bestBehind; } return best;`",
+  "fix_tried": "`orBehind && best == NULL` assignment: registers match the ROM, tail differs. Nested-if assignment: 3 rows left (beql vs bnez/nop) (exp/actors/fn2.c). Early `return best` form: 4 rows.",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": "Assigning best in the tail gives best an extra reference and fixes the $s permutation (same priority trick as Satyr_Shoot)."
+ },
+ {
+  "file": "src/game/world/actor.c",
+  "func": "Obj_InView",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "branch-invert",
+   "extra-move",
+   "insn-select",
+   "block-order"
+  ],
+  "summary": "abs written as bgez/move/negu (ROM bltzl/negu in place) and return-0 paths shared at the end",
+  "detail": "80030FDC: ROM bltzl v0; negu v0,v0 (abs in place in $v0); ours bgez + addu v1 + negu. 80030FF0: ROM `beqz` + separate `j epilogue; li v0,0`, ours bnez to a shared `li v0,0` block at the end.",
+  "fix_hint": "Early-return structure plus `if (angle < 0) angle = -angle;`",
+  "fix_tried": "if-negate only: bltzl but still copies to $v1. Early-return rewrite + if-negate: block layout matches, 1 extra `addu v1,v0` and its register cascade remain (exp/actors/iv2.c). Swapping the compare operands: no change.",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": "Same leftover `addu $v1,$v0` before the abs as PointInCone."
+ },
+ {
+  "file": "src/game/world/actor.c",
+  "func": "Pickup_Bounce",
+  "tier": "C",
+  "equivalence": "equivalent",
+  "tags": [
+   "reload",
+   "reg-s-perm",
+   "reg-float",
+   "sched-store-order",
+   "cascade"
+  ],
+  "summary": "ROM stores vel[1] and reloads it; obj/bounce swap $s0/$s1; FP regs and store order differ",
+  "detail": "Values match: dx = vel0*ticks/100, dz = vel2*ticks/100, vel1 += (bounce>>2)*dt - dt*11500, worldPos[1] += vel1*dt, worldPos[0] += dx, worldPos[2] += dz, landing sets worldPos[1] = gFloorY + 1, bounce = bounce * 0.75 (double), vel1 = bounce. Store order of worldPos[1] vs gFloorY differs (independent addresses).",
+  "fix_hint": "The reload suggests vel[1] was written and read in separate statements through something gcc can't CSE",
+  "fix_tried": "`obj->vel[1] += ...`: worse (68 rows).",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/world/actor.c",
+  "func": "PointInCone",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "reg-s-perm",
+   "extra-move"
+  ],
+  "summary": "angle/range swap $s0/$s1 and an extra move before the abs",
+  "detail": "800310D0: ours copies the WrapAngleS16 result to $s0 before bltzl/negu; ROM negates $v0 in place and computes `range >> 1` into range's own $s0 (sra s0,s0,1; slt s0,s0,v0).",
+  "fix_hint": "Shift range in place: `range >>= 1; return range >= diff;` with a separate diff local",
+  "fix_tried": "separate `diff` local: copy moves to $v1. diff local + `range >>= 1`: size matches, only $s0/$s1 swap left (8 rows, exp/actors/pc2.c). Param reuse + `range >>= 1`: worse.",
+  "fix_found": "",
+  "comment_accurate": false,
+  "notes": "Comment says only $s0/$s1 differ; there is also an extra move (size 0x64 vs 0x60)."
+ },
+ {
+  "file": "src/game/world/actor.c",
+  "func": "Solid_Contact",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "reg-s-perm",
+   "branch-likely"
+  ],
+  "summary": "sizeY/size swap $s2/$s3; bnel vs bnez at the maxDist test",
+  "detail": "Only renames plus 80034C1C (ROM bnez with `move v0,s5` in the slot, ours bnel). The `return;` (no value) path when draw == Obj_NoOp branches to the epilogue with $v0 = &Obj_NoOp (lui/addiu just before) in both: same returned value as the ROM.",
+  "fix_hint": "Raise priority of the distance limit (extra reference) or write `if (!damage || dist > maxDist)`",
+  "fix_tried": "Declaration order sizeX/sizeY/sizeZ/size: no change.",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": "Checked per coordinator: no-value return returns $v0 = Obj_NoOp address in ROM and ours (identical instruction stream)."
+ },
+ {
+  "file": "src/game/world/actor.c",
+  "func": "Spawner_Contact",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "extra-move",
+   "reg-temp",
+   "cascade"
+  ],
+  "summary": "ROM loads unk_8C into $v0 and copies it to $v1; ours loads straight into $v1 (one insn shorter)",
+  "detail": "8003258C: ROM lw v0,0x8C; beqz v0; addu v1,v0. All later rows are a +1 offset cascade (identical code). The no-damage path falls off the end in both (same code).",
+  "fix_hint": "Unknown; the value is probably held in an int variable then cast to Object *",
+  "fix_tried": "`if (obj->unk_8C != 0) { model = (Object *)obj->unk_8C; ...}`: no change. Function-scope model: no change.",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/world/collision.c",
+  "func": "Collision_SegmentBlocked",
+  "tier": "A",
+  "equivalence": "equivalent",
+  "tags": [
+   "reg-s-perm"
+  ],
+  "summary": "pass and a Vec3 address (sp+0x98) swap $s1/$s2",
+  "detail": "12 rows, renames only.",
+  "fix_hint": "Extra-reference trick on `pass`",
+  "fix_tried": "",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ }
+]

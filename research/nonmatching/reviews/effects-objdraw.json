@@ -1,0 +1,376 @@
+[
+ {
+  "file": "src/game/gfx/effects.c",
+  "func": "AmbientParticle_Fall",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "reg-float",
+   "reg-extra-sreg",
+   "frame"
+  ],
+  "summary": "Ours uses $f28 for sway (one more callee-saved FPR, frame 0x40 vs 0x38); ROM reuses $f22 (the 32768.0f) for dir after its last use.",
+  "detail": "Whole function shifted by the extra sdc1/ldc1. Literals (100, pi, 32768) identical; sway = unk_3C*sin(...)*delta/100, dir = unk_3E*pi/32768, pos[1] += vel*delta/100, pos[0] += sway*sinf(dir), pos[0] += sway*cosf(dir) (both into pos[0] in the ROM too).",
+  "fix_hint": "Write sway as one expression.",
+  "fix_tried": "1) `sway = p->unk_3C * sinf(...) * gDeltaTicks / 100.0f;` -> frame matches, 22 rows left (unk_3C now loaded after the sinf call, ROM before); 2) swap sway/dir declarations -> unchanged; 3) `sway *= sinf(..)` then `sway = sway * gDeltaTicks / 100.0f` -> unchanged.",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/gfx/effects.c",
+  "func": "Ambient_Draw",
+  "tier": "C",
+  "equivalence": "equivalent",
+  "tags": [
+   "reg-s-perm",
+   "addr-calc",
+   "loop-shape",
+   "frame",
+   "sched-other",
+   "cascade"
+  ],
+  "summary": "689 vs 700 insns: ROM keeps more pointers live in registers (particle pointer twice, vtx and vtx+0xA as separate induction pointers) and spills differently; float-op multiset identical.",
+  "detail": "Checked with m2c: render mode, camDelta, RotMat_Load, sinf/cosf*1000, frame/type cache + rsc_get_data(p->frames[p->frame]), texture block macros, rot/else corners, drift, x/z wrap (+-halfW + ahead, 2*(f32)halfW), y wrap (lo = -fieldH/2, fieldH + (Rand&0x1FF), fieldH + 0x200), colours, visibility test, vertices and quad, worldPos reset, return 1. Op-count differences only addiu/addu/lw/sw/nop.",
+  "fix_hint": "Same family as Weather_Draw: the ROM's two vertex induction pointers (vtx and &vtx->v.tc[1]) suggest a different vertex addressing form in the original.",
+  "fix_tried": "",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/gfx/effects.c",
+  "func": "Fire_Create",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "reg-float",
+   "sched-other",
+   "block-order",
+   "cascade"
+  ],
+  "summary": "Tail float scheduling differs (a kept in $f8 vs ROM $f4, literal loads/stores reordered) and the gCurrentArea==12 select is default+override in ours vs if/else with a j in ROM (ROM +1 insn).",
+  "detail": "8007D508-8007D5BC. Literal pool: 12 literals in the same order on both sides (ours 0x240..0x26C, ROM 0x6CA0..0x6CCC), so 80/150/1.0 pair up. fw,fh /= 10|20; a = fw/15|7.5; unk_7C = trunc(a*80); unk_80 = trunc(fh/b*150); scale[2] = 1.0 identical. ROM: bne v1,12 -> j over `li 0x4E20` / `li 0x2EE0`; ours: bne with li 0x2EE0 in the delay slot, li 0x4E20 fallthrough; both give 20000 for area 12.",
+  "fix_hint": "Float statement order in the size block; the unk_58 select depends on what fills the bne delay slot (ROM: swc1 scale[2]).",
+  "fix_tried": "Explicit if/else for unk_58 -> unchanged (77 rows).",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/gfx/effects.c",
+  "func": "IceSpell_Update",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "reg-s-perm",
+   "extra-move",
+   "reg-temp",
+   "cascade"
+  ],
+  "summary": "count/i swap $s1/$s2, and ours copies the IceBeam_Create result into $a3 (1 extra insn, size +4) before storing it.",
+  "detail": "8007AD50: ours `addu a3,v0` then uses a3 for the gSpellEffects store and the effect->unk_7C load; ROM uses $v0 directly (lw v1,0x7C(v0)). Rest is the $s1/$s2 permutation and register choice of the case-3 switch constants (a1/a2/t0 vs ROM a2/t0/a3; gSpellEffects pointer a0 vs a1). Stores, calls and args identical.",
+  "fix_hint": "Keep the effect pointer in $v0 (it is read for ParticleGen_Create's arg after being stored).",
+  "fix_tried": "1) `gSpellEffects[count++] = effect = IceBeam_Create(...)` -> unchanged; 2) plus declaring i before count -> unchanged.",
+  "fix_found": "",
+  "comment_accurate": false,
+  "notes": "Comment omits the extra move that causes the size difference."
+ },
+ {
+  "file": "src/game/gfx/effects.c",
+  "func": "ParticleGen_Draw",
+  "tier": "A",
+  "equivalence": "equivalent",
+  "tags": [
+   "reg-s-perm",
+   "reg-float",
+   "sched-load-order"
+  ],
+  "summary": "Vertex pointer / texture width swap $s2/$s3; one corner float temp $f6 vs $f4; arg reload order at entry.",
+  "detail": "80081364-80081380 (lw a0,0x94(sp) vs lw s2,0x78(a0) order), then pure renames.",
+  "fix_hint": "",
+  "fix_tried": "",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/gfx/effects.c",
+  "func": "ParticleGen_Update",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "reg-s-perm",
+   "block-order"
+  ],
+  "summary": "obj/size swap $s1/$s2; the `unk_78 == 0 -> state = 2` block is inline in ours but placed after the switch bodies (beqz forward) in ROM.",
+  "detail": "8007E664: ROM beqz to a `j end; li s0,2` block at 8007E72C; ours bnez over an inline `j; li s0,2`. The nine updater calls (jal order checked vs atlas: Rise, Bounce, Ring, Smoke, Dust, Sparks, OwnerBurst, Burst, Shots) and the cross-jumped fatal_error are the same; jump table is rodata (full build only).",
+  "fix_hint": "Restructure the null checks (goto to a common `state = 2`, or nest differently).",
+  "fix_tried": "`if (obj->unk_74 == 0 || obj->unk_78 == 0)` -> unchanged.",
+  "fix_found": "",
+  "comment_accurate": false,
+  "notes": "Comment only mentions the register swap, not the block placement."
+ },
+ {
+  "file": "src/game/gfx/effects.c",
+  "func": "ParticleGen_UpdateDust",
+  "tier": "A",
+  "equivalence": "equivalent",
+  "tags": [
+   "reg-s-perm",
+   "reg-float",
+   "sched-store-order"
+  ],
+  "summary": "count and the 1/100 magic constant swap $s6/$s7; float temporaries and the spawn-block store order differ.",
+  "detail": "8007F998, 8007FA3C-8007FB34 (spawn), 8007FBE4-8007FC70 (move). Same instruction multiset; spawn stores (pos[2], pos[1], scale, accel, angle) have the same values.",
+  "fix_hint": "",
+  "fix_tried": "",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/gfx/effects.c",
+  "func": "ParticleGen_UpdateRise",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "sched-other",
+   "reg-float",
+   "reload",
+   "cascade"
+  ],
+  "summary": "Position update block scheduled differently: ROM multiplies dx*gDeltaTicks before dz is truncated, stores pos[0], pos[2], pos[1] and reloads pos[1] for t; ours (C already reordered to pos[2] first) stores 0xC, 0x8, 0x4 and keeps pos[1] in a register.",
+  "detail": "All differences between 8007EA48 and 8007EB28. Op counts equal (4 add.s, same mults, magic 1/100 in $s7). The three position updates are independent, so the order is not observable.",
+  "fix_hint": "dx's product as its own statement before dz's RandRange; re-read p->pos[1] for t.",
+  "fix_tried": "1) pos[0] before pos[2] -> 154 rows, size -4; 2) `dx = dx * gDeltaTicks;` before dz -> 167 rows.",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/gfx/effects.c",
+  "func": "ParticleGen_UpdateShots",
+  "tier": "A",
+  "equivalence": "equivalent",
+  "tags": [
+   "frame",
+   "reg-float"
+  ],
+  "summary": "Stack spill slots of state/count/toSpawn permuted; `size = RandRange() + 3.0f` keeps the literal in $f2 instead of $f0 (twice).",
+  "detail": "Spill slots at 80080608..800806B0 and 80080E6C..80080EAC; float at 8008096C and 8008099C.",
+  "fix_hint": "Declaration order count, toSpawn, state; literal register still open.",
+  "fix_tried": "1) declare count before state -> count slot fixed; 2) `s32 count = obj->unk_2C; s32 toSpawn; s32 state = obj->unk_68;` (toSpawn removed from the later list) -> all spill slots match, 8 float rows left; 3) `3.0f + RandRange(..)` -> unchanged.",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": "Partial fix in exp/effects-objdraw/sh2.c: only the two literal-register swaps remain."
+ },
+ {
+  "file": "src/game/gfx/effects.c",
+  "func": "SpellGlow_Create",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "reg-extra-sreg",
+   "const-materialize",
+   "frame",
+   "branch-likely",
+   "sched-delay-slot",
+   "cascade"
+  ],
+  "summary": "Constant 1 CSE'd into $s2 across calls (extra saved reg, prologue shift); alpha select uses bne + li instead of ROM's li 0x50; beql; li 0x80.",
+  "detail": "Ours materialises 1 once into $s2 (delay slot of jal Resource_Load at 8007A55C, where ROM has a nop) and uses it for the 7th RenderState_Pack arg (sp+0x18) and obj->unk_30; ROM rematerialises 1 each time and saves no $s2 (ra at 0x28 vs 0x2C). At 8007A5CC ROM computes alpha as `li v0,0x50; beql s1,v0; li v0,0x80; sw v0,0x18(s0)` (the 0x50 constant reused as the default value); ours compares with v1=0x50 and stores later. All stores/args identical; no symref differences.",
+  "fix_hint": "Make the second 1 non-CSE-able (different expression/order for obj->unk_30) and write the alpha select so the compare constant is the default value.",
+  "fix_tried": "`if (kind == alpha) alpha = 0x80` (alpha preset 0x50) -> unchanged.",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/gfx/effects.c",
+  "func": "Splash_Create",
+  "tier": "A",
+  "equivalence": "equivalent",
+  "tags": [
+   "sched-store-order",
+   "reg-temp"
+  ],
+  "summary": "Constant 1 for unk_5C/unk_48 loaded late in $v0 instead of early in $v1 (store order 5C,48,60 vs ROM 5C,60,48).",
+  "detail": "8007E0B4-8007E0F4 only.",
+  "fix_hint": "",
+  "fix_tried": "1) `unk_48 = unk_5C = 1` -> unchanged; 2) order unk_5C, unk_48, unk_60 -> unchanged; 3) move `splash->unk_5C = 1;` up to right after `splash->unk_34 = color[2];` -> MATCH.",
+  "fix_found": "Move `splash->unk_5C = 1;` from after `splash->unk_44 = ICON(0x111);` to directly after `splash->unk_34 = color[2];` (keep `splash->unk_60 = 0; splash->unk_48 = 1;` where they are). compare_func: MATCH (exp/effects-objdraw/splash3.c). .text only; struct-field store order is checked by the full build.",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/gfx/effects.c",
+  "func": "Weather_Create",
+  "tier": "A",
+  "equivalence": "equivalent",
+  "tags": [
+   "sched-store-order",
+   "sched-load-order"
+  ],
+  "summary": "Only scheduling: obj->unk_5C store hoisted above the rot stores; 255.0f literal load vs image store ordered differently in the kind==0 branch.",
+  "detail": "8007BE2C-8007BE48: ours stores 0x5C first, ROM stores 0x8,0x4,0xC,0x54 then 0x5C,0x60 (source order). 8007BE64-8007BE88: ROM loads gSectorWeather then 255.0f and divides before `sw v0,0x1C`; ours loads 255.0f first. Same instruction multiset (baseline '.word' vs cvt.s.w is a disassembly artefact).",
+  "fix_hint": "Statement order of the obj field stores / temp for the gSectorWeather*2/255 scale.",
+  "fix_tried": "",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/gfx/effects.c",
+  "func": "Weather_Draw",
+  "tier": "C",
+  "equivalence": "equivalent",
+  "tags": [
+   "const-materialize",
+   "reg-s-perm",
+   "frame",
+   "addr-calc",
+   "loop-shape",
+   "cascade"
+  ],
+  "summary": "ROM uses an f32 zero variable (in $f26) for v[], the cell height tests and the respawn height; ours folds `0.0f + -400.0f` etc. (2 fewer add.s). Plus ROM keeps vtx in $s7 and a second induction pointer vtx+0xA; ours spills vtx.",
+  "detail": "Checked statement by statement against m2c + asm: camDelta, texture-load macros (tail cross-jumped in both), sinf/cosf*1000, streak atan2s, quad switch (case 2 breaks: asm 8007C960 jumps to 8007C97C; m2c's fallthrough rendering is wrong), else-branch quad, cell drift/wrap (+-1005 / 2010), Rand()&0x1FF +800/-400, visibility test, 4 vertices (ob/tc/cn), quad (0,3,2,1), worldPos reset. ROM-only add.s at ~8007CB44/8007CB78 are `$f26(0.0) + literal`; ROM stores $f26 into v[2] (sp+0x68) where ours stores $zero. ROM uses $s7 = vtx and $s0 = vtx+0xA (both += 0x40 per quad); ours spills vtx to sp+0xFC.",
+  "fix_hint": "Introduce `f32 baseY = 0.0f;` (as Ambient_Draw already has) and use it for `v[0] = v[1] = v[2] = baseY`, `v[2] = baseY` in the rotZ branch, `baseY + -400.0f`, `baseY + 1312.0f`, and `+ baseY` after the Rand() terms. Then work on the vertex-pointer induction variables.",
+  "fix_tried": "1) vtx[n + k] indexing with `n += 4`: 657 -> 635 diff rows, size still off. 2) baseY variable (exp/effects-objdraw/wd2.c): 657 -> 590 rows, 689/694 insns, float-op multiset now identical to ROM; remaining diffs are the vtx register/spill and the second pointer.",
+  "fix_found": "",
+  "comment_accurate": false,
+  "notes": "Comment misses the folded 0.0f variable, a real source-level difference."
+ },
+ {
+  "file": "src/game/gfx/objdraw.c",
+  "func": "Draw3DSprite",
+  "tier": "C",
+  "equivalence": "equivalent",
+  "tags": [
+   "extra-arg",
+   "type-width",
+   "frame",
+   "reg-s-perm",
+   "sched-other",
+   "cascade"
+  ],
+  "summary": "ROM calls LoadSpriteTex32 with a 4th argument (a3 = 0) that the 3-parameter callee ignores; ROM extracts the colour bytes from one lw with sra/andi where ours emits 3 lbu; base is spilled to the stack in ROM (frame 0xA0 vs 0x98) and 0x7C0 kept in $fp.",
+  "detail": "ROM 80015CB0: `jal LoadSpriteTex32; addu a3,zero,zero` (this is its only caller; spritetex.c's LoadSpriteTex32 has 3 params and matches, so behaviour is unchanged). Colours: ours lbu 0x3B/0x3A/0x39 = r/g/b, same values as ROM's x&0xFF, (x>>8)&0xFF, (x>>16)&0xFF. Vertex values, tc, alpha, gSPVertex(&gDynVtx[i-4]) and DynVtx_Commit(i-base) checked against m2c.",
+  "fix_hint": "Call as `((void (*)(s32, void *, void *, s32))LoadSpriteTex32)(depth, texels, NULL, 0)` (or an older 4-arg prototype); keep the colour word in a register (sra means signed s32).",
+  "fix_tried": "4-arg cast call -> 261 -> 251 rows (a3 now set), rest unchanged.",
+  "fix_found": "",
+  "comment_accurate": false,
+  "notes": "New tag `extra-arg`: ROM passes an extra zero argument; not a behaviour difference because the callee ignores $a3. Comment misses it and the base spill."
+ },
+ {
+  "file": "src/game/gfx/objdraw.c",
+  "func": "DrawGourBall",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "reg-s-perm",
+   "addr-calc",
+   "sched-store-order",
+   "cascade"
+  ],
+  "summary": "ROM re-copies n into its loop-counter register after the vertex loop (n in $fp, k in $s3) and computes vertex addresses through one reused index temp; ours keeps n separately and indexes gDynVtx[base + k].",
+  "detail": "Prologue 800164D4-80016518 (n/k/count registers), 800166E4-80016814 (vertex address computation), 800168AC (ROM `addu s3,fp`).",
+  "fix_hint": "`k = n;` after the vertex loop with k used in the triangle loop; vertices 1/2 via `i = base + 1; gDynVtx[i]...; i = base + 2; ...`.",
+  "fix_tried": "1) `k = n;` before the triangle loop, k used there -> prologue and copy match (68 rows); 2) plus `i = base + 1` / `i = base + 2` indexing for vertices 1 and 2 -> 29 rows: only a $s0/$s1 swap and the `a = 0` placement left.",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": "Partial fix in exp/effects-objdraw/gb2.c."
+ },
+ {
+  "file": "src/game/gfx/objdraw.c",
+  "func": "DrawScreenGourQuad",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "reg-temp",
+   "extra-move"
+  ],
+  "summary": "Return value `ret` lives in $a0 and is copied to $v0 at the end (1 extra insn); ROM sets $v0 directly.",
+  "detail": "80015990-800159F4 only.",
+  "fix_hint": "",
+  "fix_tried": "1) early `return TRUE` + trailing `return FALSE` -> much worse (block order/frame); 2) returns inside if/else -> same as 1; 3) declare ret first -> unchanged.",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/gfx/objdraw.c",
+  "func": "DrawTrailEffect",
+  "tier": "C",
+  "equivalence": "equivalent",
+  "tags": [
+   "reg-s-perm",
+   "frame",
+   "insn-select",
+   "sched-other",
+   "cascade"
+  ],
+  "summary": "Frame 0x70 vs 0x78 (ROM spills r = color>>24 as a byte at sp+0x47 and reloads it with lbu in the vertex loop); `((i-base)&1)==0` is sltiu in ROM, xori in ours; widespread register/schedule cascade.",
+  "detail": "Compared with m2c: -50 / 0xFFFF / -60 cases, memset(unk_40, 0, unk_44*12), mtx = &gRotMats[*unk_30][gDisplayListIndex], sampling loop, render state, colour split, fade (a >>= 1 when unk_3C), step = (a/n)*2 (signed div), second DynVtx_Begin(n), vertex loop (ROM uses a bitwise & of the two tests; no side effects so && is equivalent), switch fallthrough quads, DynVtx_Commit(n). Op diffs: ROM +1 lbu/+1 sb/+1 sltiu, ours +1 xori.",
+  "fix_hint": "Keep r so it spills (declaration/assignment order), and try `!((i - base) & 1)` for the parity test.",
+  "fix_tried": "`(((i - base) & 1) == 0) & (i != base)` -> identical output to the original.",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": "Both DynVtx_Begin calls (unk_44 at entry, n later) are in the ROM."
+ },
+ {
+  "file": "src/game/gfx/objdraw.c",
+  "func": "Obj_DrawDisc",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "extra-move",
+   "reg-s-perm",
+   "cascade"
+  ],
+  "summary": "ROM computes the vertex buffer pointer into $s5 and copies it to $s2 after the MulSin/MulCos calls (1 extra insn); ours keeps it in $s2 from the start and uses $s4 for `view`.",
+  "detail": "8001609C/800160AC (vtx computed), 80016290 (ROM `addu s2,s5`), then renames. The loop restarting at angle = 0 (vtx[3] repeats vtx[2]'s angle) is in the ROM too.",
+  "fix_hint": "Compute the buffer into `v` and assign `vtx = v;` just before the vtx[0] stores.",
+  "fix_tried": "`v = (Vtx *)obj->unk_78 + ...;` ... `vtx = v;` before the stores -> size and structure match, 56 rows of pure $s permutation left.",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": "Partial fix in exp/effects-objdraw/d1.c."
+ },
+ {
+  "file": "src/game/gfx/objdraw.c",
+  "func": "Obj_DrawModelScroll",
+  "tier": "C",
+  "equivalence": "equivalent",
+  "tags": [
+   "cross-jump",
+   "insn-select",
+   "reg-temp"
+  ],
+  "summary": "Texture scroll: ours merges `unk_3C += mask` and `+= speed` into one add block (cross-jump) and lowers ABS as bltzl/negu; ROM keeps separate adds sharing only the store and lowers ABS as bgez over negu (speed kept in $a0).",
+  "detail": "80015354-800153F0 (both scroll axes). ROM adds (gFrameCount & mask), which equals mask on that path; ABS(speed) with speed < 0 is -speed either way. No symref differences.",
+  "fix_hint": "Find a form that stops the add being shared (different value per branch, a different ABS form, or a temp).",
+  "fix_tried": "1) `+= gFrameCount & mask` -> identical output; 2) read obj->unk_34/unk_38 directly instead of `speed` -> identical output.",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/gfx/objdraw.c",
+  "func": "Sky_Draw",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "cross-jump",
+   "reg-temp",
+   "branch-likely",
+   "sched-delay-slot"
+  ],
+  "summary": "RotMat_LoadObj is one call in ours (ROM: one per branch, cross-jumped); the lights-restored && chain holds its value in $a0 (zero set once) instead of $v0 (zero in every delay slot); `guRandom() & 3` uses bnez vs ROM bnel.",
+  "detail": "80014624-800146EC (restored), 80014C38 (bnel), 80014F68-80014F84 (RotMat_LoadObj).",
+  "fix_hint": "Two RotMat_LoadObj calls in the if/else; for `restored`, find a form whose value shares the slt temp's register.",
+  "fix_tried": "1) `RotMat_LoadObj(obj, rotB, 1)` / `RotMat_LoadObj(obj, rotA, 1)` inside the if/else (drop `rot`) -> 46 -> 11 rows, size matches; 2) also move `restored` to function scope -> unchanged; 3) `if (!(... && ...))` without the variable -> much worse.",
+  "fix_found": "",
+  "comment_accurate": false,
+  "notes": "Partial fix in exp/effects-objdraw/sk1.c leaves only the restored $a0/$v0 issue and the bnel. Comment misses the cross-jump."
+ }
+]

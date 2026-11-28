@@ -1,0 +1,482 @@
+[
+ {
+  "file": "src/game/core/audio.c",
+  "func": "Audio_ThreadMain",
+  "tier": "C",
+  "equivalence": "equivalent",
+  "tags": [
+   "reg-extra-sreg",
+   "frame",
+   "block-order",
+   "cross-jump",
+   "const-materialize"
+  ],
+  "summary": "ROM hoists &gSongBuffer into $s3 (frame 0x40 vs 0x38) and lays out case 3 and case 18 differently; register-stripped diff only 29 edits.",
+  "detail": "Checked case by case against m2c of the ROM: case 0/1/2 share MusSetMasterVolume(2/1/3); case 3 song restart logic; case 4 cross-jumps to `gSongTempo = 0x80` at the loop head; case 6/7 share the MusStartEffect2/SetReverb tail; case 17 (unk_54==-1 stop, unk_40/unk_30/MusHandleAsk/Obj_TickTimer paths, bank by unk_88, timer = (unk_30+extra)*100); case 18 (unk_40==0 -> set volume with handle 0; MusHandleAsk -> sSfxHandle); 19 marker callback; 20 bank select. All match our C.",
+  "fix_hint": "Make gSongBuffer's address loop-invariant in a way gcc keeps in a register (e.g. a local `u8 *buf = gSongBuffer;` before the loop).",
+  "fix_tried": "",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/core/cont.c",
+  "func": "Mempak_SaveCheckpoint",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "branch-invert",
+   "cross-jump",
+   "reg-temp"
+  ],
+  "summary": "The final gPakDamaged test: ROM `beqz` with li 17 in the delay slot falling into the shared li 8; ours `bnez` + j.",
+  "detail": "8001E438-8001E458; size 0x90 vs 0x88. Same returns: 8 if damaged/changed/no save file, else 17.",
+  "fix_hint": "if (gPakDamaged) { return 8; } return 17; inside the block.",
+  "fix_tried": "`return gPakDamaged ? 8 : 17` (12 diffs); `if (gPakDamaged) return 8; return 17;` (4 diffs: last test becomes bnel and loads into $v1); `return 17` order swap (14); ternary after the two ifs (12).",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": "Closest: if (gPakDamaged) { return 8; } return 17; leaves only a bnel/$v1 difference."
+ },
+ {
+  "file": "src/game/core/cont.c",
+  "func": "Pak_DecodeName",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "reg-s-perm",
+   "reg-temp",
+   "extra-move"
+  ],
+  "summary": "ROM moves src to $a1 and reuses $s1 for the counter; ours keeps src in $s1, counter in $a0 and copies dst to $a2 before the increment.",
+  "detail": "8001E2C8-8001E310: same table lookup (gPakCharTable[c-15] via -0x1FBF = gPakCharTable-15), same *dst=0 in the loop-end delay slot, same exits. Instruction count equal.",
+  "fix_hint": "Write the store as `*dst = ...; dst++;` or index the source (`src[i]`) to change pseudo lifetimes.",
+  "fix_tried": "",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/core/cont.c",
+  "func": "Pak_EncodeName",
+  "tier": "C",
+  "equivalence": "equivalent",
+  "tags": [
+   "loop-shape",
+   "extra-move",
+   "reg-s-perm"
+  ],
+  "summary": "FIX FOUND: the ROM loop is a do/while with the c==0 exit at the top and a redundant `while (c != 0)` test, and the output code shares p's register.",
+  "detail": "ROM 8001E258 has a dead `beqz s0` after the store (c is kept in $s0 across strchr) = bottom test of a do-while. With the fix below compare_func reports MATCH (47 insns).",
+  "fix_hint": "",
+  "fix_tried": "do/while with break: loop matches, 3 insns of regalloc left; then *dst = ...; dst++ (worse); then if/else into `upper` (3 insns, a1 vs v0); then reuse `p` for the code: MATCH.",
+  "fix_found": "-    while ((c = *src++) != 0) {\n+    do {\n+        c = *src++;\n+        if (c == 0) {\n+            break;\n+        }\n         upper = c;\n         if (c >= 'a' && c <= 'z') {\n             upper = c - 0x20;\n         }\n         p = (upper != 0) ? strchr(gPakCharTable, upper) : NULL;\n-        *dst++ = (p != NULL) ? p - gPakCharTable + 15 : 0x30;\n-    }\n+        if (p != NULL) {\n+            p = (char *)(p - gPakCharTable + 15);\n+        } else {\n+            p = (char *)0x30;\n+        }\n+        *dst = (s32)p;\n+        dst++;\n+    } while (c != 0);",
+  "comment_accurate": true,
+  "notes": "Tier C for the committed C (structural loop shape); the fix above matches .text. The `p = (char *)...` reuse is ugly but matches; a cleaner variant might exist."
+ },
+ {
+  "file": "src/game/core/cont.c",
+  "func": "Pak_ReadFile",
+  "tier": "A",
+  "equivalence": "equivalent",
+  "tags": [
+   "reg-temp"
+  ],
+  "summary": "The final `ret == 0 ? size : 0` (sltiu/negu/and) is computed in $s0 instead of $v0.",
+  "detail": "8001DF5C-64 only.",
+  "fix_hint": "",
+  "fix_tried": "`ret != 0 ? 0 : size` (no change); `if (ret != 0) size = 0; return size;` (20 insns, worse); `if (ret == 0) return size; return 0;` (no change).",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/core/cont.c",
+  "func": "Pak_WriteFile",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "cse",
+   "const-materialize",
+   "reg-s-perm"
+  ],
+  "summary": "Ours stores the first osPfsFindFile result in $s0 and compares the second against it (gcc knows ret==5); the ROM compares both against PFS_ERR_INVALID held in $s6.",
+  "detail": "Both osPfsFindFile/osPfsAllocateFile/osPfsReadWriteFile calls have the same args (gPfs, 0x3630, 0x4E484345, name, D_800014C0, size*3, &fileNo; write offset slot*size); \"file exists\" string D_800014C4 same. Size 0x18C vs 0x188.",
+  "fix_hint": "Compare the second osPfsFindFile result through `ret = ...; if (ret == PFS_ERR_INVALID)`.",
+  "fix_tried": "Assigning the second find result to ret: size matches and only an $s permutation remains (21 insns: ROM slot=s0, &fileNo=s1, name=s2, size=s3; ours &fileNo=s0, name=s1, size=s2, slot=s3). A separate `err` variable for the first find: no change.",
+  "fix_found": "",
+  "comment_accurate": false,
+  "notes": "Comment blames the constant 5 register; the real cause is the CSE of ret==5 (fixed by w1 above)."
+ },
+ {
+  "file": "src/game/core/heap.c",
+  "func": "Heap_Coalesce",
+  "tier": "A",
+  "equivalence": "equivalent",
+  "tags": [
+   "reg-temp",
+   "sched-other"
+  ],
+  "summary": "Register renaming plus the merged size summed as ((run&~1)+8)+(word&~1) in the ROM vs (run&~1)+((word&~1)+8) in ours, and the block=run copy moved.",
+  "detail": "8001CE28-8001CE80; same instruction count, same loads/stores (run[0] = size|1, block advances by (size&~1)+8).",
+  "fix_hint": "Order of the operands in the size sum / where `block = run` is placed.",
+  "fix_tried": "word = ... ; block = run (no size var): worse (size 0x64); three operand orders of the sum: no match (best = current).",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/core/heap.c",
+  "func": "Heap_Shrink",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "addr-calc",
+   "cse",
+   "reg-s-perm",
+   "sched-store-order"
+  ],
+  "summary": "ROM keeps the header pointer (ptr-8) in its own register and stores through it, CSEs size+8; ours addresses via ptr-8 offsets.",
+  "detail": "8001CECC-8001CEF8: same stores (block[0]=size, block[1]=gAllocTag, tail[0]=(old-(size+8))|1, tail[1]=0) and free(tail+2) argument; `OLD LENGTH TOO SMALL` check identical.",
+  "fix_hint": "`size += 8` before tail computation brings it to 16 diffs; the remaining issue is gcc folding block=ptr-2 into ptr-relative offsets.",
+  "fix_tried": "`size += 8; tail = block + size; tail[0] = (old - size) | 1`: 16 diffs (from 19). Adding a gAllocTag temp stored after tail: 19 diffs.",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/core/main.c",
+  "func": "mainproc",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "cse",
+   "addr-calc",
+   "reg-extra-sreg",
+   "sched-store-order",
+   "frame"
+  ],
+  "summary": "PAL only (us/p1999/p2000 match): ours keeps &gSched in $s0 across scCreate/Gfx_InitClient and addresses the PAL mode fields with %lo; ROM rematerializes &gSched and uses a base register for fldRegs[0].vStart.",
+  "detail": "Symrefs: ours osViModeTable+0x490 vs ROM gSched (rematerialized) are benign. Verified PAL addresses: osViModeTable 0x800BB660; vStart0 0x800BBAF0 (+0x490), vStart1 +0x4A4, yScale0 +0x48C, yScale1 +0x4A0 saved to sPalVStart0/1, sPalYScale0/1 (0x800F24BC..C8) and overwritten with 0x3B0258 / 0x380, same order in both; scCreate(&gSched, OS_VI_PAL_LPN1=0xE, 1) same.",
+  "fix_hint": "ROM does not CSE &gSched: perhaps one of the two uses is spelled differently (cast/array element) in the original.",
+  "fix_tried": "",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": "Check with -v pal; the comment above the #if is accurate."
+ },
+ {
+  "file": "src/game/core/resource.c",
+  "func": "Sector_Load",
+  "tier": "C",
+  "equivalence": "equivalent",
+  "tags": [
+   "block-order",
+   "loop-shape",
+   "extra-move",
+   "reg-temp",
+   "cascade"
+  ],
+  "summary": "Inner vertex loop uses two pointer registers in the ROM (v1 = a1; a1 = v1 + 16) and places the case 0/1 bodies and the error call out of line.",
+  "detail": "Field offsets checked: gSectors[sector] id +0 (999 / cn[1]), count +4, kind +8, weather +0xC (cn[2]), cameraPreset +0x10 (cn[1] or -1), points +0x14; vertex cn[0] 0xC, ob[0]/ob[2] 0x0/0x4; error string args (gSectors[sector].id, i). Closing point copy and free(model) identical. Size 161 vs 160.",
+  "fix_hint": "Possibly `vtx = verts; for (j...) { ...; vtx++; }` with a separate pointer, or the switch written as if/else.",
+  "fix_tried": "",
+  "fix_found": "",
+  "comment_accurate": false,
+  "notes": "Comment mentions only the vertex pointer registers; the switch bodies and the found/fatal_error test are also laid out differently (block order)."
+ },
+ {
+  "file": "src/game/core/sprintf.c",
+  "func": "sprintf",
+  "tier": "C",
+  "equivalence": "equivalent",
+  "tags": [
+   "type-signedness",
+   "block-order",
+   "cross-jump",
+   "reload",
+   "frame",
+   "sched-other"
+  ],
+  "summary": "Width padding compare is unsigned in the ROM (sltu: strlen returns size_t) and signed in ours; literal chars are re-read in the ROM; per-case fmt loads/jumps are laid out differently (ROM 4 insns longer).",
+  "detail": "ROM 800235B8 `sltu v0, s0, v0` vs ours `slt`: values are strlen results (>= 0) and width 0..5, so identical in practice. ROM else-path (80023618) re-reads *fmt after fmt++ (`*p++ = *fmt++` style) while ours keeps the char in $a1 (bnel delay slot sb). ROM cases '2'..'5' each reload fmt (lw 0x34(sp)) before the shared skip. va_arg ((ap+7)&-4, lbu 3()), jump table cases C/c/s/d/x/2-5 same.",
+  "fix_hint": "Compare as `(u32)strlen(p) <= width` (or strlen returning u32 in this TU) and write the literal path as `if (*fmt != '%') { *p++ = *fmt++; continue; } fmt++; switch (*fmt)`.",
+  "fix_tried": "",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": "The comment is vague but correct."
+ },
+ {
+  "file": "src/game/gfx/camera.c",
+  "func": "Camera_SetMode",
+  "tier": "C",
+  "equivalence": "equivalent",
+  "tags": [
+   "switch-lowering",
+   "addr-calc",
+   "cse",
+   "cascade"
+  ],
+  "summary": "The mode==9 and mode==13 tests in the default case are compare trees (==7, <8, ==9 / ==7, <8, ==13) in the ROM, plain if/else in ours; ROM also recomputes mode*0x34 per path.",
+  "detail": "ROM 8002BC00 on: `if (mode == 7) goto else; if (mode < 8) goto else; if (mode != 9) goto else;` for both switches; mode 7 and all non-9/13 modes reach the same else code as ours. Table offsets verified: gCameraModes[9].dist[0] = 0x4E28 (0x4C54 + 9*0x34), [13].pitch = 0x4F08, dist[0..3] 0x4C54..0x4C60, pitch/yaw 0x4C64/0x4C68 match ours. ROM is 16 insns longer (re-derives mode*0x34 per branch).",
+  "fix_hint": "Write both as `switch (mode)` with case 9 / case 13 and an explicit (empty-bodied, shared with default) case 7; the ROM tree implies a node at 7 with a range test.",
+  "fix_tried": "switch with `case 9:` / `case 7: default:` (and same for 13): 82 insns differ (was 93), tree becomes ==7, ==9 without the <8 range test.",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/gfx/camera.c",
+  "func": "Camera_UpdateFollow",
+  "tier": "A",
+  "equivalence": "equivalent",
+  "tags": [
+   "sched-other",
+   "reg-float"
+  ],
+  "summary": "The two turn-rate divisions (unk_48/32768 and turnRate/32768) are scheduled in the other order around the sqrt NaN check.",
+  "detail": "8002AE18-8002AE5C (17 insns): ROM computes tYaw (f22) first then tPitch (f20) in the bc1t delay slot; ours computes tPitch first. Destination registers per variable agree; same 32768.0 literal.",
+  "fix_hint": "Try splitting into `tYaw = cam->unk_48; tYaw /= 32768.0f;` or moving the statements after the sqrtf.",
+  "fix_tried": "Swapping the order of the two statements: identical output (17 insns).",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/gfx/draw2d.c",
+  "func": "Dissolve_Update",
+  "tier": "C",
+  "equivalence": "equivalent",
+  "tags": [
+   "reg-extra-sreg",
+   "frame",
+   "const-materialize",
+   "block-order",
+   "reg-s-perm"
+  ],
+  "summary": "ROM spills `result` to the stack (frame 0x50) and keeps 0x04000400 in $fp; ours keeps result in $fp (frame 0x48) and rematerializes the constant in the draw loop.",
+  "detail": "Register-stripped diff 35 edits/432. Step loop: ROM `t9 = 1; if (dir == 1) goto st; if (dir != 0) skip; t9 = 2; st: sp24 = t9` vs ours if/else-if setting fp; same values. cmd==3 path (`return;` in an s32 function, -Wreturn-type warning): both versions leave the loop test result (slti v0,i,0xFF == 0) in $v0 and jump past the final result load (ROM j 0x80020594 skips `lw v0,0x24(sp)` at 0x80020590; ours j skips `addu v0,fp` at 0x8002058C), so both return 0. Immediates (G_SETTIMG/SETTILE/LOADBLOCK words, 0x6B, combiner, 0x04000400, RandRange bounds) identical as multisets.",
+  "fix_hint": "Register pressure: the ROM holds 0x04000400 in a callee-saved register across the RandRange calls; try a local `s32 scale = 0x04000400` used for the texrect step word, or more live values in the loop.",
+  "fix_tried": "",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": "The bare `return;` reproduces the ROM (v0 = 0 left by the loop test); the ROM was probably also written without a value, so replacing it with `return 0` may break the delay-slot nop."
+ },
+ {
+  "file": "src/game/gfx/draw2d.c",
+  "func": "DrawImageCI8",
+  "tier": "A",
+  "equivalence": "equivalent",
+  "tags": [
+   "sched-load-order",
+   "frame"
+  ],
+  "summary": "Prologue: the stack-argument loads of width (0x64) and color (0x6C) and their s0/s4 saves are emitted in the other order.",
+  "detail": "80020FF4-1000 only (4 insns, same registers).",
+  "fix_hint": "",
+  "fix_tried": "",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": "Same pattern as DrawImageCI8Scaled."
+ },
+ {
+  "file": "src/game/gfx/draw2d.c",
+  "func": "DrawImageCI8Scaled",
+  "tier": "A",
+  "equivalence": "equivalent",
+  "tags": [
+   "sched-load-order",
+   "frame"
+  ],
+  "summary": "Prologue: the stack-argument loads of width (0x64) and scale (0x6C) and their s0/f20 saves are emitted in the other order.",
+  "detail": "80020B30-3C only (4 insns, same registers).",
+  "fix_hint": "",
+  "fix_tried": "Copying scale into a local `f32 s = scale` at entry: no change.",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/gfx/draw2d.c",
+  "func": "DrawScrollingPanorama",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "const-materialize",
+   "reg-temp",
+   "cascade"
+  ],
+  "summary": "ROM hoists 0x04000400 (texrect step) out of the strip loop into $t1; ours materializes it (lui/ori) inside the loop; register renames follow.",
+  "detail": "80022E40-80022F54: ROM loads the constant before the loop and every hoisted constant shifts one $t register; ours loads it at 80022F4C in the loop. Same instruction count; all G_* words identical.",
+  "fix_hint": "Make the step word a variable/expression computed once before the loop.",
+  "fix_tried": "",
+  "fix_found": "",
+  "comment_accurate": null,
+  "notes": "No NON_MATCHING comment in the source."
+ },
+ {
+  "file": "src/game/math/mathutil.c",
+  "func": "atanf",
+  "tier": "A",
+  "equivalence": "equivalent",
+  "tags": [
+   "reg-float"
+  ],
+  "summary": "Pure float register allocation (f14/f16, f0/f2/f4 permuted).",
+  "detail": "Rename-consistency check over all 206 insns: consistent, the two conflicts are at block entries after `j` (f4<->f14 mapping carried from the other path). Operand order of every sub.s/div.s preserved.",
+  "fix_hint": "",
+  "fix_tried": "",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/math/mathutil.c",
+  "func": "iatan",
+  "tier": "A",
+  "equivalence": "equivalent",
+  "tags": [
+   "reg-temp"
+  ],
+  "summary": "The binary-search index and the table base swap $v1/$a2.",
+  "detail": "Rename-consistency check: 0 conflicts over 41 insns.",
+  "fix_hint": "",
+  "fix_tried": "",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/math/matrix.c",
+  "func": "RotMat_LoadObjF",
+  "tier": "A",
+  "equivalence": "equivalent",
+  "tags": [
+   "reg-float"
+  ],
+  "summary": "Pure float register allocation.",
+  "detail": "Rename-consistency check: 0 conflicts over 171 insns.",
+  "fix_hint": "",
+  "fix_tried": "",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/ui/dialog.c",
+  "func": "Dialog_LayoutText",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "reg-s-perm",
+   "reg-copy-timing",
+   "extra-move",
+   "sched-other",
+   "cascade"
+  ],
+  "summary": "ROM materializes gDialogText first and copies it to $s4 in the prologue; the rest is $s permutation fallout plus one moved copy.",
+  "detail": "Register-stripped diff: 17 edits in 215 insns. ROM 80064DDC: addiu sp; lui/addiu v0=gDialogText; addu s4,v0 (an extra register copy ours lacks); ours loads D_80004E2C first. Mid-function (80064FA4/80064FC0) a `cut = start` copy sits in a delay slot in ours and after the line-pointer computation in the ROM. Everything else is $s renaming (s3/s4/s5/s6 permuted). No symref/constant differences.",
+  "fix_hint": "Possibly `char *out = gDialogText;` initialised before `tmp`/token locals, or out used in place of gDialogText after the loop.",
+  "fix_tried": "",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": "Comment says only the prologue copy differs; the $s permutation across the body is fallout of that."
+ },
+ {
+  "file": "src/game/ui/dialog.c",
+  "func": "Dialog_Update",
+  "tier": "C",
+  "equivalence": "equivalent",
+  "tags": [
+   "reg-s-perm",
+   "reg-temp",
+   "loop-shape",
+   "insn-select",
+   "type-width",
+   "sched-delay-slot",
+   "branch-likely",
+   "cascade"
+  ],
+  "summary": "Register allocation throughout plus ~10 local codegen spots; register-stripped shape differs by only 44 of 1308 insns.",
+  "detail": "All 34 register-stripped hunks checked: (1) 80063DCC ROM steals li fp,0xA0 (textX=160) into a beql slot and keeps 0x1C in $s0; (2) 80063F58 ROM loads gCamera first and stores into gDialogObj via the second register (same fields 0x38=2, 0x34=gCamera->unk_2C); (3) 80064030/800640B0/80064178 ROM lh vs ours lhu before negu+sh of an s16 (x=-x): identical low 16 bits stored; (4) four `for (i = 0, y = 145; ...; y += 10)` loops: induction variables (y, text ptr +0x52) updated in a different order/registers; (5) 800649C0 ROM computes 145 + (i+1)*10 with the 10 in a register (mult t0,v1) where ours uses sll/addu; (6) 80064AE0 ROM tests ((gContPressed[0] >> 15) & 1) & showChoices as one AND, ours does andi 0x8000 + separate showChoices&1 test: same condition; (7) frame/epilogue fallout. No symref or constant differences (immediates multiset only differs by the li 0xA/0x91 of (5) and the stolen li 0xA0).",
+  "fix_hint": "y = 145 + (i + 1) * lineH with lineH a variable set to 10 (ROM mult with constant in reg); write the A-button/showChoices test as `(gContPressed[0] >> 15) & showChoices` style; declare the negated fields s16 (lh).",
+  "fix_tried": "",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": "The `mult` with a constant in a register suggests the multiplier was a variable in the source (CSE propagated the constant after expansion)."
+ },
+ {
+  "file": "src/game/ui/pause.c",
+  "func": "Inventory_FillPage",
+  "tier": "A",
+  "equivalence": "equivalent",
+  "tags": [
+   "sched-other",
+   "const-materialize"
+  ],
+  "summary": "li v1,11 and li a1,-1 before the clear loop are emitted in the other order.",
+  "detail": "80076E6C/70 only; same registers, same values.",
+  "fix_hint": "",
+  "fix_tried": "while-loop `gInventoryPage[i--] = -1` (no change); pointer `*page-- = -1` (worse, 4 insns); reordering local declarations (no change).",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/ui/save.c",
+  "func": "NoteMenu_Draw",
+  "tier": "C",
+  "equivalence": "equivalent",
+  "tags": [
+   "loop-shape",
+   "addr-calc",
+   "reg-extra-sreg",
+   "frame",
+   "cascade"
+  ],
+  "summary": "Note loop strength-reduced to pointer IVs in ours (7 saved regs, frame 0x48) vs ROM i*4 / i*0x20 offsets from %lo(sym) (5 saved regs, frame 0x40).",
+  "detail": "ROM-only symref D_801036FA = gPakNotes[0].ext_name (gPakNotes 0x801036F0 + 0xA): ROM forms &gPakNotes[i].ext_name as %lo(D_801036FA)+i*0x20; ours forms it as (&gPakNotes[i].game_name) - 4 in $s6 = +0xA. game_name +0xE (D_801036FE), file_size +0 (0x36F0+s1) and gPakNoteErr[i] (0x34D0 + i*4) all match. Pak_GetFreeBytes()/256 (bltzl/addiu 0xFF/sra 8) present in both. Prologue/epilogue and $s4/$s5 renaming are frame fallout. After the loop (800297B4 on) only obj register renames.",
+  "fix_hint": "Index the arrays with an explicit offset variable or `gPakNotes[i]` through a separately incremented byte offset to stop loop strength reduction (ROM keeps s1=i*0x20, s3=i*4).",
+  "fix_tried": "",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/ui/save.c",
+  "func": "Save_ReadFile",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "reg-copy-timing",
+   "sched-delay-slot"
+  ],
+  "summary": "The `return ok` copy (addu v0,s1) is scheduled earlier (into the j delay slot / before the clears) instead of after the last store.",
+  "detail": "80029F34: ours fills the j delay slot with addu v0,s1 where the ROM has nop; 80029F9C: ours copies v0 before the three language stores + gLanguage store, ROM after them. Stores (0x178C/0x126C/0xD4C language fields twice, gLanguage) identical.",
+  "fix_hint": "Try a single exit (`ok` assigned and returned once at the end, success path via goto) so the copy lands after the stores.",
+  "fix_tried": "",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/ui/save.c",
+  "func": "Save_WriteSlot",
+  "tier": "C",
+  "equivalence": "equivalent",
+  "tags": [
+   "loop-shape",
+   "cse",
+   "addr-calc",
+   "reg-extra-sreg",
+   "frame",
+   "branch-invert",
+   "cross-jump"
+  ],
+  "summary": "Item loop gets a pre-test (i preassigned in both paths), tail branch is inverted, and the ROM CSEs &gSaveFile[0].camera into $s2 and derives gSaveFile from it.",
+  "detail": "Symref gSaveFile (ours) vs gSaveFile+0x320 (ROM) is benign: ROM 8002992C lui/addiu s2=&gSaveFile[0].camera, then a1 = s2-0x320 = gSaveFile, a1 += slot*0x520 for Pak_WriteFile: same pointer. All stores checked by address: magic 0x860-0x86E, area 0x870, playerType 0x874, health 0x878-0x880, pos 0x884-0x88C, rot 0x890-0x898, items 0x8A4 + i*4 from gItems+i*0x18, dialogVars copy 0x170 bytes to 0xA10, camera 0x198 bytes to 0xB80, unk_4B8..language (0xD18..0xD4C) from D_800C8194, D_800BDDB8[0..2], D_800BDA14, D_800BD2E0, D_800C7EB4, D_800BDDCC/D4/D8/DC, D_800BDA8C, D_800BDCD8, gLanguage: identical mapping in our C. Structural: ours `i = 0; if (...) {...; i = 0;} for (; i < 91; ...)` keeps a loop pre-test (80029B78 slti/beqz) the ROM lacks; ROM ends with `beqz v0 -> return 0` where ours branches the other way.",
+  "fix_hint": "Use `for (i = 0; i < 91; i++)` (drop the two `i = 0` assignments) and `if (!Pak_IsPlugged(0)) return 0; return Pak_WriteFile(...)`. Remaining: the $s2 camera-address CSE (frame 0x20 with s2).",
+  "fix_tried": "Variant A (for (i = 0; ...) only): item loop now matches the ROM shape. Variant B (tail inversion only): tail still differs. A+B combined: whole function matches in shape except the ROM-only $s2 = &gSaveFile[0].camera (prologue save of s2, `addiu a1, s2, -0x320` in the Pak_IsPlugged delay slot).",
+  "fix_found": "",
+  "comment_accurate": false,
+  "notes": "Comment says only the $s2 camera pointer differs; the item-loop pre-test and the inverted final branch also differ (both fixable as above)."
+ }
+]

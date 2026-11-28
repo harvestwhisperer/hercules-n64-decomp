@@ -2,7 +2,7 @@
 """Compile a C file with a candidate toolchain and diff functions against the original ROM.
 
     tools/compare_func.py [-v us] [-t sn272|sn281|kmc|egcs] [--as asn64|modern] [-O FLAGS] [--show]
-                          file.c func [func ...]
+                          [-D NAME ...] file.c func [func ...]
 
 The C function names must match the ROM symbols (as in asm/<ver>/ and the built ELF).
 Relocated fields (hi16/lo16/jal targets) are masked on both sides, so references to
@@ -20,6 +20,7 @@ SN assembler paths (--as):
           assembler: it splits `s.d` into two swc1 where the ROM has sdc1)
 
 Pass flags with `--opt=...` (argparse rejects `-O -O1`), e.g. `--opt="-O2 -g"`.
+`-D NON_MATCHING` compiles the C under `#ifdef NON_MATCHING` instead of its INCLUDE_ASM.
 Exit status: 0 if every function matches, 1 otherwise.
 """
 from __future__ import annotations
@@ -63,13 +64,13 @@ def must(cmd: list[str], what: str) -> subprocess.CompletedProcess:
     return r
 
 
-def preprocess(src: Path, ver: str, out: Path) -> None:
+def preprocess(src: Path, ver: str, out: Path, defines: list[str] = ()) -> None:
     # same flags as the Makefile's CPPFLAGS
     must(["cpp", "-P", "-undef", "-nostdinc", "-D__GNUC__=2", "-D__OPTIMIZE__", "-Dmips", "-D__mips__",
           "-D__mips", "-D_MIPS_SZINT=32", "-D_MIPS_SZLONG=32", "-D_LANGUAGE_C", "-D_MIPSEB",
           "-D__CHAR_UNSIGNED__", f"-D{VERSION_MACRO[ver]}", "-DBUILD_VERSION=VERSION_I", "-DF3DEX_GBI_2",
           f"-I{ROOT/'include'}", f"-I{ROOT}", f"-I{ROOT/'ultralib/include'}",
-          str(src), "-o", str(out)], "cpp")
+          *(f"-D{d}" for d in defines), str(src), "-o", str(out)], "cpp")
 
 
 def compile_obj(tc: str, asm: str, opt: list[str], i_file: Path, tmp: Path) -> Path:
@@ -168,6 +169,8 @@ def main() -> int:
     ap.add_argument("--as", dest="asm", default="modern", choices=["asn64", "modern"],
                     help="SN assembler path (ignored for kmc/egcs)")
     ap.add_argument("-O", "--opt", default=None, help="optimization/codegen flags (default -O2; -O2 -fno-builtin for src/)")
+    ap.add_argument("-D", dest="defines", action="append", default=[], metavar="NAME",
+                    help="extra preprocessor define, e.g. -D NON_MATCHING")
     ap.add_argument("--show", action="store_true", help="print side-by-side even on match")
     ap.add_argument("--keep", action="store_true", help="keep temp dir and print its path")
     ap.add_argument("c_file", type=Path)
@@ -186,7 +189,7 @@ def main() -> int:
     (ROOT / "build/compare").mkdir(parents=True, exist_ok=True)
     tmp = Path(tempfile.mkdtemp(prefix="cmpfn_", dir=ROOT / "build/compare"))
     i_file = tmp / "in.i"
-    preprocess(a.c_file, a.version, i_file)
+    preprocess(a.c_file, a.version, i_file, a.defines)
     obj = compile_obj(a.toolchain, a.asm, opt, i_file, tmp)
     text, relocs = text_bytes_and_relocs(obj, tmp)
     our_syms = nm_sizes(obj)

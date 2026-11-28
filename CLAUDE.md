@@ -70,6 +70,10 @@ root, untracked.
   (`include/include_asm.h` sets `gp=64` around included asm so 64-bit `ld/sd` stay intact).
 - Check C against the ROM: `tools/compare_func.py [-v us] file.c func...` (default `-t sn272`,
   build's assembler path). It compares `.text` only; the full build also checks strings and data.
+  `-D NON_MATCHING` compiles the C under `#ifdef NON_MATCHING`.
+- Non-matching functions: `tools/nm_inventory.py` measures all of them per version; tiers, behaviour
+  differences and fix recipes are in `research/nonmatching/tiers.csv` and `docs/nonmatching.md`
+  (add a tier row when a function goes under `NON_MATCHING`, drop it when it matches).
 - Research tools: `tools/version_map.py <ver> [--apply]` (cross-version function mapping into the
   atlas), `tools/data_map.py [--apply]` (same for data/rodata/bss labels; run after functions are
   mapped and all versions are built), `tools/tu_scan.py` / `tools/tu_evidence.py` /

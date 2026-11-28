@@ -19,7 +19,8 @@ inline wherever a prototype is visible. Yet all 45 `sqrtf` calls are the builtin
 (`sqrt.s`, with a `sqrtf` call only for NaN), so the game mapped `sqrtf` to `__builtin_sqrtf`
 (`include/common.h`). The libraries (zlib, libmus) match with builtins on.
 
-**Matching patterns seen so far** (details in `research/decomp/*.md`):
+**Matching patterns seen so far** (details in `research/decomp/*.md`; recipes from the review of
+the non-matching functions are in `docs/nonmatching.md`):
 - many loops are not rotated: a test at the top and a `j` back is written `while (TRUE) { ...; if (...) break; ... }`
   or with `goto`; only `bgtzl`-style loops come from a plain `while`/`for`;
 - an empty 8-byte stack frame comes from an unused `s32 unused[2]` local;

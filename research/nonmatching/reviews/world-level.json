@@ -1,0 +1,225 @@
+[
+ {
+  "file": "src/game/world/geometry.c",
+  "func": "Geom_BuildModelTris",
+  "tier": "C",
+  "equivalence": "equivalent",
+  "tags": [
+   "loop-shape",
+   "reg-s-perm",
+   "frame",
+   "sched-other",
+   "cascade"
+  ],
+  "summary": "ROM enters the command loop with `j` to its test at the bottom (no rotation, no strength reduction); ours rotates it with a guard, adds a cmd+3 induction pointer and the jump-table base in $s7 (frame 0x48 vs 0x40).",
+  "detail": "ROM 0x8005C83C `j .L8005C9C0` test at bottom, *cmd preloaded before the jump and reloaded at 0x8005C9BC; ours: guarded rotated loop with $s0 = cmd+3 and $s1 = cmd, jump table address kept in $s7, two extra saved registers. Switch cases, Geom_InitTri arguments (vertices, idx, bounds pointer, tris) and the 5-bit index math are the same (checked case by case).",
+  "fix_hint": "Write the loop as `goto test; loop: switch ...; test: if (*cmd != 0xFF) goto loop;` (fixes frame and layout); remaining: bounds/tris $s2/$s3 swap, preheader load of *cmd before the jump, idx[0] stored before idx[2] is computed.",
+  "fix_tried": "goto-loop: 140 -> 121 diff, size 0x1EC vs ROM 0x1F4, frame 0x40 like the ROM; remaining differences are the $s2/$s3 swap and the scheduling of the index computation. Swapping the bounds/tris declarations on top: no change.",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/world/level.c",
+  "func": "Credits_Draw",
+  "tier": "A",
+  "equivalence": "equivalent",
+  "tags": [
+   "reg-s-perm",
+   "reg-copy-timing"
+  ],
+  "summary": "ROM loads 168 into $s1 (later the loop counter) and computes y from it; ours uses a temp and allocates $s4/$s5 the other way.",
+  "detail": "ROM 0x8003D17C addiu $s1, 0xA8; subu $s5, $s1, $v0. Ours: addiu $v1, 0xA8; subu $s4, ... Otherwise identical.",
+  "fix_hint": "Reuse i for the constant.",
+  "fix_tried": "Assigned 168 to i first and computed y from it: MATCH in us, pal, p1999, p2000 (.text).",
+  "fix_found": "-    s32 y = 168 - count * 5;\n+    s32 y;\n     s32 i;\n     s32 x;\n \n+    i = 168;\n+    y = i - count * 5;",
+  "comment_accurate": true,
+  "notes": "Recipe: a constant in the $s register later used by a loop counter means the source assigned the constant to that variable first."
+ },
+ {
+  "file": "src/game/world/level.c",
+  "func": "FrontEnd_Init",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "reload",
+   "sched-store-order",
+   "branch-invert"
+  ],
+  "summary": "ROM builds logo->worldPos[1] with an if/else (two lwc1 arms joined by j) and reloads gFrameCount/gFrontEndSkipIntro after the join; ours uses a select-like ternary and loads both globals once.",
+  "detail": "ROM 0x8003C6B8-0x8003C720: lw gFrameCount, lw gFrontEndSkipIntro, bnez -> lwc1 -384 / lwc1 640, join, sw 0xFC zero, swc1 0x100, 0x104, then reloads gFrameCount ($a1) and gFrontEndSkipIntro ($a2) for intro->unk_54 and the menu test. Ours: one load of each, conditional lwc1 overwrite, stores reordered. Same values stored to the same fields (semantic compare: only reload vs reuse).",
+  "fix_hint": "Write worldPos[1] as an if/else statement placed before `logo->worldPos[0] = 0.0f;`. Remaining: the ROM stores worldPos[1] once after the join (from $f0), as if a temporary were assigned in the arms.",
+  "fix_tried": "if/else on logo->worldPos[1]: 90 -> 23 diff (reloads now match); the if/else moved before worldPos[0] = 0.0f: 16 diff; float temp `y` set in if/else then stored: 88 diff (gcc turns it into a select).",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/world/level.c",
+  "func": "FrontEnd_LanguageMenuUpdate",
+  "tier": "T0",
+  "equivalence": "equivalent",
+  "tags": [
+   "rodata-shared"
+  ],
+  "summary": ".text matches in all four versions; it stays NON_MATCHING because its local initializer {255,255,255,255} is the pooled D_800025FC shared with FrontEnd_MenuUpdate.",
+  "detail": "Both ROM functions load D_800025FC (lwl/lwr at 0x8003C11C and 0x8003B6B0). While FrontEnd_MenuUpdate is INCLUDE_ASM (with INCLUDE_RODATA D_800025FC), a C FrontEnd_LanguageMenuUpdate would emit a second copy of the initializer and grow .rodata (docs/compiler.md).",
+  "fix_hint": "Enable together with FrontEnd_MenuUpdate (then drop the INCLUDE_RODATA D_800025FC).",
+  "fix_tried": "",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": "New tag rodata-shared: blocked by a .rodata literal shared with another function that is still asm."
+ },
+ {
+  "file": "src/game/world/level.c",
+  "func": "FrontEnd_MenuUpdate",
+  "tier": "C",
+  "equivalence": "equivalent",
+  "tags": [
+   "switch-lowering",
+   "reload",
+   "cross-jump",
+   "reg-extra-sreg",
+   "frame",
+   "cascade"
+  ],
+  "summary": "ROM dispatches `switch (state)` with a compare tree (ours: 101-entry jump table) and reloads gMusicVolume/gSfxVolumeMax after storing them; ours also needs $fp (constant 1 kept in $s2).",
+  "detail": "ROM 0x8003B7E0-0x8003B870: compare tree ==5, <6, ==2, <3, ==0, ==1, ==3, ==4, ==8, <9, ==6, ==7, ==100; ours sltiu 0x65 + jump table. ROM 0x8003B724-0x8003B738 and 0x8003B78C-0x8003B7A0: one store per volume global, then `lw $a1, gMusicVolume` / `lw $a1, gSfxVolumeMax` (the symref_rom_only entries); ours passes the computed value. ROM keeps state in $s0 and rematerializes 1 (case 8 Pak_Identify() == 1); ours keeps 1 in a saved register and spills $fp. Semantic compare (all calls with arguments, stores, branch conditions): only these differences.",
+  "fix_hint": "(1) add an empty `case 999: break;` to the state switch: with range 999 gcc builds the ROM's tree. (2) assign the globals in each branch: `if (musicLevel == 22) { gMusicVolume = 0x7FFF; gMusicVolumeMax = 0x7FFF; } else { gMusicVolume = musicLevel * 1424; gMusicVolumeMax = musicLevel * 1424; }` (same for sfx); the ROM cross-jumps the identical tails and reloads the global for Audio_SendCmd. (3) still open: the constant 1 in case 8 (state = 1 / Pak_Identify() == 1) that costs a saved register, and one bnel vs beqz/j at ROM 0x8003BBA4.",
+  "fix_tried": "Chained `gMusicVolumeMax = gMusicVolume = volume`: no change. Per-branch stores (2): reloads now match. Plus `case 999:` (1): dispatch tree matches. Together, reg-normalized differing insns go from 86 to 41 (us/pal/p1999/p2000 alike), size 0xA84 vs ROM 0xA78 (was 0xA00); what is left is $fp/$s-register permutation plus 3 local spots.",
+  "fix_found": "",
+  "comment_accurate": false,
+  "notes": "Comment only mentions register allocation; the main causes were switch lowering (jump table vs tree) and the volume reloads. Recipe: an empty case for a sentinel state value (999) changes the switch from a table to a tree."
+ },
+ {
+  "file": "src/game/world/level.c",
+  "func": "Level_SetupEnvironment",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "addr-calc",
+   "sched-store-order",
+   "const-materialize",
+   "cascade"
+  ],
+  "summary": "Identical except where gSceneLights is stored: ROM writes [0..8] through a base register and [9..14] by absolute %hi/%lo; ours uses absolute addresses for some of [0..8], which reschedules the nearby constant stores.",
+  "detail": "Reg-normalized, reloc-masked diff is 46 insns in 5 places of 2024: first block 0x8003567C-0x800356C8 (ROM sw [2]/[8] via $a0, ours lui $at + %lo(gSceneLights+8/+0x20)), default case 0x8003750C-0x80037538 (same, $a0 still &gSceneLights from 0x80035664), two cases at ROM +0xB24 and +0xC6C (constants 180/199/200 and 219 kept in different registers, gSceneLights[0..8] absolute vs base), and one `li $s0, 2` placement at +0x1840. Semantic compare of all 144 segments: same stores/calls/args; the only mismatch is the base-register form of the same addresses.",
+  "fix_hint": "The ROM addressing suggests [0..8] and [9..14] are separate objects in the original (e.g. a 9-word light block passed to Lights_Set and separate globals D_800BD6AC..D_800BD6C0, or a struct). Layout change: report only.",
+  "fix_tried": "",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": "Comment is right but incomplete: the same addressing difference appears in the default case and two other cases. Five spots, all from one cause, so B rather than C. baseline aligned_edits (1752) is inflated: with relocs masked the function is nearly identical."
+ },
+ {
+  "file": "src/game/world/level.c",
+  "func": "func_80037CFC",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "sched-store-order",
+   "sched-delay-slot"
+  ],
+  "summary": "ROM computes unk_88-1 in the beqz delay slot and stores it before the compare; ours stores it in the bc1f delay slot and leaves a nop in the beqz slot.",
+  "detail": "ROM 0x80037D00-0x80037D08: beqz $v0; addiu $v0,-1 (slot); sw $v0,0x88; then loads unk_7C/worldPos[1]. Ours moves the decrement past c.lt.s and into the bc1f slot (1 insn shorter, all later rows shifted). The rest is identical. Semantic compare: 0 differences.",
+  "fix_hint": "Something must keep the store before the compare: e.g. the decrement as its own statement before the `if` on the old value, or a sequence point gcc does not schedule across.",
+  "fix_tried": "`s32 t = obj->unk_88; if (t != 0) { obj->unk_88 = t - 1; ...`: no change (106 diff).",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/world/level.c",
+  "func": "func_80039FD4",
+  "tier": "C",
+  "equivalence": "equivalent",
+  "tags": [
+   "insn-select",
+   "block-order",
+   "branch-invert"
+  ],
+  "summary": "ROM computes the three-block test without branches ((b1==2) & -(b2==0) & -(b3==2)) and puts the else block first; ours short-circuits with three branches and puts the then block first.",
+  "detail": "ROM 0x80039FD4-0x8003A030: all three unk_94 loads happen unconditionally, xori/sltiu/negu/and, then `bnez $v1` jumps to the 'all set' block at 0x8003A0E0; the 'remove effects' block falls through. Ours: bne/bnez/bne chain, then-block first. The extra unconditional loads have no side effects; calls, args and stores are the same in both blocks (semantic compare matches once block order is ignored).",
+  "fix_hint": "The negu form looks like each test turned into 0/-1 (e.g. a value already 0/1 negated, or a bitfield); maybe the result in a variable before the `if`, with the branches written inverted (`if (!x) {...} else {...}`).",
+  "fix_tried": "`(a == 2) & (b == 0) & (c == 2)`: 110 diff (branchless but no negu, wrong block order); `(a == 2) & -(b == 0) & -(c == 2)`: 101 diff, size 0x1AC vs 0x1C0.",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/world/mojo.c",
+  "func": "Mojo_LoadLevel",
+  "tier": "C",
+  "equivalence": "likely-equivalent",
+  "tags": [
+   "cross-jump",
+   "switch-lowering",
+   "loop-shape",
+   "frame",
+   "reg-extra-sreg",
+   "reload",
+   "block-order",
+   "cascade"
+  ],
+  "summary": "Structural differences: ours cross-jumps the ~50 per-case `gMojoObjectSlot = &X` stores into one (the symref gap), its chunk switch table is shorter (types 1..83 vs 1..101), the loop is rotated, and several flags live in saved registers where the ROM uses stack slots.",
+  "detail": "The symref gap: the ROM keeps `lui; sw %lo(gMojoObjectSlot); j .L80060458` in every case of the per-area switches (e.g. gGrypStatue1 at .L800600E8) and shares the `*gMojoObjectSlot = obj` tail at 0x80060458 between chunks 0x12 and 0x24 (so area 0xB's D_801517D8 slot is computed once, at 0x8005F58C). Ours merges the identical store tails into one store after the join and computes D_801517D8 slots twice. Checked case by case: every per-area jump table maps case to the same symbol (Traycus, Forest, Astr, Gryp, Olympus, Gos, D_801517D8, gAresLairObjects). Other differences: ROM chunk table jtbl_80004458 covers types 1..101 (84..101 go to the loop end), ours 1..83, same behavior. ROM tests `type == 0xFFFF` at the loop top and jumps back, ours rotates the loop. ROM frame 0x260 vs ours 0x248: loadedSlot3C/3D/3F, inObjects and slotIndex are in stack slots (two zeroed at entry) and $fp holds 1. ROM shares the `type = 0x48/3; collision = 1` tail of chunks 0x10 and 0x20, tests !loadedSlot3D before unk_44 == 2, and reloads name[0]. Semantic compare of all 318 segments (stores, calls with int and float args, branch conditions): no difference beyond these.",
+  "fix_hint": "`while (TRUE) { if (chunk->type == 0xFFFF) break; ... }`; empty `case 0x65:` (any value 84..101) for the chunk table range; the per-case slot stores are separate in the ROM (not cross-jumped), so each case probably differs in its tail in the original (unknown).",
+  "fix_tried": "",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": "The comment (reg alloc, block layout, constant 1 and chunk pointer in saved registers, larger frame) is right but leaves out the cross-jump, the table range and the loop shape. likely-equivalent and not equivalent only because block-level paths were compared per segment, not traced as a whole."
+ },
+ {
+  "file": "src/game/world/object.c",
+  "func": "Obj_Create",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "cse",
+   "sched-store-order",
+   "const-materialize"
+  ],
+  "summary": "ROM keeps the redundant second store of draw (0x170, 0x16C, 0x16C) and loads Obj_NoOp into $a0 early; ours drops the duplicate and stores update/draw later.",
+  "detail": "ROM 0x800181AC: lui/addiu $a0 = Obj_NoOp before Obj_Free; stores at 0x800181E8-0x800181F0 are sw $a0 0x170, 0x16C, 0x16C. Ours: one sw to 0x16C (gcc CSE removes the identical store) so the function is 1 insn shorter and the store block is rescheduled. The extra ROM store writes the same value to the same field: no behavioral effect.",
+  "fix_hint": "The duplicate store must survive CSE: write it through an lvalue gcc does not see as identical (another struct type or union alias at 0x16C, or a store via a different pointer expression); this would also restore the early $a0 load.",
+  "fix_tried": "`obj->draw = obj->update = Obj_NoOp; obj->draw = Obj_NoOp;`, `*(void **)&obj->draw = (void *)Obj_NoOp;` and `obj->draw = obj->draw = obj->update = Obj_NoOp;`: all unchanged (38 diff, duplicate still removed).",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/world/object.c",
+  "func": "Obj_FindTypeRange",
+  "tier": "C",
+  "equivalence": "equivalent",
+  "tags": [
+   "loop-shape",
+   "block-order",
+   "insn-select",
+   "addr-calc",
+   "cse"
+  ],
+  "summary": "ROM tests `flag` at the top of each iteration and has two copies of the type tests; wildcard test is (lo==999999)|(hi==999999); range tests are separate slti; ours shares the tests and folds ranges into unsigned compares.",
+  "detail": "ROM 0x80018758-0x80018768: any = (lo==999999)|(hi==999999) via xor/sltiu/or, loop `beqz $a3` at 0x80018774 picks a flag path (0x8001877C) or a no-flag path (0x800187D8), each repeating lo/hi and 0x14/0x21 tests with slti; ours computes (lo!=X)&(hi!=X), tests flag after the range check and folds 0x14..0x20 into addiu -0x14; sltiu 0xD and 0x1F..0x23 into addiu -0x1F; sltiu 5. Loop pointer: ROM obj+0x4C (alpha at -0x34, lhu unk_4E at +2), ours obj+0x4E. Checked by reading both: same returns/continues for every type/flag/lo/hi case; only loads, no stores.",
+  "fix_hint": "Split the body by `if (flag) {...} else {...}` repeating the tests; write the ranges as separate compares (IN_RANGE / nested ifs) so they are not folded; keep the wildcard as a positive `||` test.",
+  "fix_tried": "Body split into `if (flag) { tests; 0x1F..0x23 skip; <0x14 return; >=0x21 return } else { tests; <0x14 return; >=0x21 return }` + shared alpha/unk_4E check: 57 -> 51 diff, size 0xD8 -> 0x108 (ROM 0x128); flag test now at the loop top like the ROM. Writing the wildcard as `!(lo == 999999 || hi == 999999)`: no change (gcc rewrites it with De Morgan).",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/world/setup.c",
+  "func": "func_800269B8",
+  "tier": "A",
+  "equivalence": "equivalent",
+  "tags": [
+   "sched-store-order"
+  ],
+  "summary": "Only the position of the gFogEnabled = 1 store differs: ROM puts it after the four zero stores, ours before them.",
+  "detail": "ROM 0x80026A20-0x80026A40: sw $zero gFrameCount, D_800BCA30, gFogR, gFogG, then sw $v1(=1) gFogEnabled. Ours stores gFogEnabled first, then the four zeros. Same values to the same globals, all independent stores (compare_func masks relocs, so the swap shows only as 2 $v1/$zero rows). Semantic segment compare: 0 differences.",
+  "fix_hint": "Store scheduling of independent globals: try declaring gFogEnabled (or the fog globals) as array elements / members of one struct, which changes how gcc orders them (docs/compiler.md notes array-element globals keep their place among stores).",
+  "fix_tried": "Moved `gFogEnabled = 1;` after gCurrentArea, gFrameCount, D_800BCA30 and gFogR (4 positions): all worse (2 -> 26 insns); the constant 1 is no longer CSE'd into $v1 with D_800BCC88 and gets materialized separately.",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": "The memset c=-1 remark in the comment is about how it was written, not a remaining difference."
+ }
+]

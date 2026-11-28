@@ -90,6 +90,8 @@ with open(input_filename, mode="r") as input_file:
     mfhilo_delay_count: int = 0
     mfhilo_delay_location: int = 0
     prev_mul: bool = False
+    # prev_mul as it was before the most recent branch (for a mul hoisted out of its delay slot)
+    mul_before_branch: bool = False
     comm_symbols: List[Tuple] = []
     lcomm_symbols: List[Tuple] = []
     # Holds the branch target string if the current instruction is a delay slot
@@ -333,9 +335,10 @@ with open(input_filename, mode="r") as input_file:
             elif identifier in ["mul.s", "mul.d"]:
                 # SN64 reorders delay slot mul.s/mul.d instructions in noreorder
                 if delay_slot and not is_reorder and mfhilo_delay_count <= 0:
-                    preprocessed.insert(len(preprocessed) - 1, line)
+                    # hoisted above the branch: its hazard is with what preceded the branch
+                    preprocessed.insert(len(preprocessed) - 1, ("\tnop\n" if mul_before_branch else "") + line)
                     line = "\tnop\n"
-                if prev_mul:
+                elif prev_mul:
                     line = "\tnop\n" + line
                 new_prev_mul = True
 
@@ -343,6 +346,8 @@ with open(input_filename, mode="r") as input_file:
             if mfhilo_delay_count > 0:
                 mfhilo_delay_count -= 1
             
+            if is_branch:
+                mul_before_branch = prev_mul
             prev_mul = new_prev_mul
             delay_slot = is_branch
             prev_instruction_index = line_index

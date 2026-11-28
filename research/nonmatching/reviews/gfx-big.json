@@ -1,0 +1,161 @@
+[
+ {
+  "file": "src/game/gfx/model.c",
+  "func": "ModelActor_AnimSetFraction",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "cse",
+   "float-conv",
+   "reg-float",
+   "cascade"
+  ],
+  "summary": "ROM converts keyCount-1 to float twice (mul and compare); ours CSEs one cvt.s.w, shifting everything after by 2 insns.",
+  "detail": "ROM 8003FB9C..8003FBA8: mul.s f0=(f32)last*t, then mtc1/cvt.s.w again for the compare and the clamp argument; ours reuses f0. Same compare (last < frame), same calls ska_anim_set_time(anim, last|frame), same animTime store and return values.",
+  "fix_hint": "Find a C form that defeats CSE of the int->float conversion (e.g. the compare/clamp value obtained through a different expression or an f32 temp assigned in another statement).",
+  "fix_tried": "Re-expanding `anim->data->keyCount - 1` in the mul, the compare and the clamp (no `last` variable): unchanged (int CSE'd, conversion still shared).",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": "Same pattern as ModelActor_AnimSetRange."
+ },
+ {
+  "file": "src/game/gfx/model.c",
+  "func": "ModelActor_AnimSetRange",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "cse",
+   "float-conv",
+   "block-order",
+   "branch-invert",
+   "reg-float"
+  ],
+  "summary": "Same double int->float conversion as AnimSetFraction, plus the value clamp is laid out differently (ROM clamps into the `hi` register).",
+  "detail": "ROM 8003FC1C..8003FC3C: if (value<lo) a3=lo; else if (!(hi<value)) a3=value (beql likely slot) else a3=hi; then v0=a3-lo. Ours clamps `value` in a1 with beqz/bnel. Same result. ROM 8003FC70..: (f32)last computed twice (mul, compare/clamp) where ours shares it. Clamp to [0,last], ska_anim_set_time and animTime store identical.",
+  "fix_hint": "Clamp written as an assignment to a new variable / reuse hi (e.g. `if (value < lo) hi = lo; else if (value <= hi) hi = value;` then use hi - lo), plus whatever fixes the conversion CSE in AnimSetFraction.",
+  "fix_tried": "Re-expanding keyCount - 1 (see AnimSetFraction): unchanged.",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": "Comment mentions only the conversion; the clamp layout difference is not mentioned."
+ },
+ {
+  "file": "src/game/gfx/model.c",
+  "func": "ModelActor_Draw",
+  "tier": "E",
+  "equivalence": "different",
+  "tags": [
+   "wrong-constant",
+   "cross-jump",
+   "block-order",
+   "switch-lowering",
+   "reload",
+   "cascade"
+  ],
+  "summary": "Translucent render mode is G_RM_ZB_XLU_SURF (0x504A50) where ROM uses 0x504B50 (G_RM_ZB_CLD_SURF); otherwise ROM keeps duplicated source blocks that our C shares via goto.",
+  "detail": "BEHAVIOR: ROM 8003ECF8/8003ECFC and 8003ED60/8003ED64 build gDPSetRenderMode w1 = 0x00504B50 = RM_ZB_CLD_SURF(1)|RM_ZB_CLD_SURF(2) (CVG_DST_SAVE); ours emits 0x00504A50 = G_RM_ZB_XLU_SURF/2 (CVG_DST_FULL) in both translucent paths (alpha != -1 and obj->alpha < 0xFF). Replacing with G_RM_ZB_CLD_SURF, G_RM_ZB_CLD_SURF2 makes the immediate multiset match except for the duplicated-block constants below. STRUCTURE (equivalent, checked statement by statement with m2c of the ROM): the baseline's ROM-only symrefs (Obj_OutsideCameraBox, Obj_Distance, gCamera, gPlayerInvulnTimer x2, gPlayerInvulnBlink, gFrameCount, gFallTimer) are one complete second copy of the player block (cull box 10000, invuln blink, gFallTimer==-50 distance fade 5000/8000) inlined in case 3/4; case 1/2 and case 5 share the other copy. ROM case 21 is a separate case body (sheath/weapon = -1, DISTANCE_FADE(2200), solid) instead of being merged with 23..32 (extra gActorSheathMtx/gActorWeaponMtx stores, slti 0x899/0xDAD). ROM does not cross-jump the per-case SOLID_WITH_SHADOW tails (extra li 2/0xFF, c.eq.s, bc1t). Ours reloads rot_num in the EXPORT_NODE copies (5 extra rot_num refs). All distance thresholds (3000/5000/unk_64/2200/2400/1600/6500, +1300), node indices (2,1,0,28,8,9,1), shadow limit (>50), hit-flash colors (unk_30 == -1 is tested against the -1 already in s5), combiner words and Model_BuildNodeMatrices args (NULL, &nodes[count*gDisplayListIndex]) agree.",
+  "fix_hint": "Use G_RM_ZB_CLD_SURF, G_RM_ZB_CLD_SURF2 in both translucent branches (behavior fix). For matching: inline the player block in case 3/4 (and case 1/2, letting case 5 cross-jump), give case 21 its own body, and avoid shared goto targets for the solid/shadow tails.",
+  "fix_tried": "Replaced the render mode with G_RM_ZB_CLD_SURF/2 in a copy: constants 0x504B50 now match; size unchanged (structural duplication remains).",
+  "fix_found": "",
+  "comment_accurate": null,
+  "notes": "No NON_MATCHING-specific comment, only a behaviour description. The constant fix is a real bug in the C, independent of matching. DrawTrailEffect (objdraw) legitimately uses 0x504A50, so the issue is local."
+ },
+ {
+  "file": "src/game/gfx/model.c",
+  "func": "ModelActor_DrawAttached",
+  "tier": "A",
+  "equivalence": "equivalent",
+  "tags": [
+   "sched-store-order",
+   "reg-temp"
+  ],
+  "summary": "Only the order of the two stores gActorSheathMtx / rot_num differs (twice, one per export case); registers a1/a3 swap at those stores.",
+  "detail": "ROM 8003F68C/8003F694 and 8003F780/8003F788: ROM stores gActorSheathMtx (old rot_num, a3) then rot_num (a1 = rot_num+1); ours stores rot_num first. Same values, same addresses. All other 284 instructions are identical, immediates identical.",
+  "fix_hint": "Something that makes the gActorSheathMtx store come first while keeping the single rot_num load, e.g. a temp: `s32 r = rot_num; ... gActorSheathMtx = r; rot_num = r + 1;` with the copy before or after.",
+  "fix_tried": "1) `gActorSheathMtx = rot_num; rot_num++;` -> 12 diffs (worse). 2) `gActorSheathMtx = rot_num; *(gRotMats[++rot_num] + ...) = ...` -> 12 diffs. 3) temp `i = rot_num; gActorSheathMtx = i; rot_num = i + 1;` -> 32 diffs.",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/gfx/model.c",
+  "func": "Model_Convert",
+  "tier": "C",
+  "equivalence": "likely-equivalent",
+  "tags": [
+   "type-signedness",
+   "insn-select",
+   "frame",
+   "reg-s-perm",
+   "reg-extra-sreg",
+   "switch-lowering",
+   "cascade"
+  ],
+  "summary": "Same commands/constants; ROM uses signed shifts (sra) and keeps the &0xFF/&0xFE00 GBI masks in the triangle packing, spills more (frame 0xE0 vs 0xC8), tests slot range with two slti; everything cascades.",
+  "detail": "Checked with m2c of ROM vs our C, command by command: header relocation, bounds min/max init (0x7FFFFFFF / -0x7FFFFFFF), node/texture relocation with TexBank_Get and the -1 fatal, prelude (E2001E01/1, F9000000/0, func_80042004(dl,-1), pipe sync), cmd 0 (DA380003, seg1 + idx<<6), cmd 1 (n=cmd[1]&0x3F, gSPVertex, cn[3]=0x80, cmd[1] reloaded), cmd 2/3 (0x0210/0x0214 modify vertex, slot!=0x85), cmd 4/5 (F3DEX2 flag switch on a/d, vtxBase=0, tri count), cmd 6 (pipe sync, CI4/CI8/RGBA16/RGBA32 LoadTextureBlock words, TLUT pal16/pal256, TEXTLUT words, 0x6A<=slot<0x72 skip, func_80042004(dl, data[1]&2)), 0xFF end and gModelSlotTriCount store all agree. Immediate-multiset diff: ours srl 10 x3 vs ROM sra 10 x3 (w is u32 in ours, int in ROM; values <= 0xFFFF so equal), ours srl 2 vs ROM sra 2 for cmt (from a byte), ROM keeps andi 0xFF x10 / 0xFE00 x4 masks that ours folds (sll 17 instead of sll 1 + andi + sll 16; operands <= 31 so equal), ours range test addiu -0x6A + sltiu 8 vs ROM slti 0x72 / slti 0x6A. No symref differences.",
+  "fix_hint": "Make w (and the cmd[4] flags) signed int temporaries so shifts become sra and the masks survive; keep slot in a stack-resident form (ROM spills slot at sp+0x54) and write the slot range test so it is not folded into an unsigned compare.",
+  "fix_tried": "Changed `u32 w` to `s32 w`: no change in size or diff count.",
+  "fix_found": "",
+  "comment_accurate": null,
+  "notes": "No NON_MATCHING-specific comment."
+ },
+ {
+  "file": "src/game/gfx/model.c",
+  "func": "Model_ConvertMode2",
+  "tier": "C",
+  "equivalence": "likely-equivalent",
+  "tags": [
+   "type-signedness",
+   "insn-select",
+   "frame",
+   "reg-s-perm",
+   "addr-calc",
+   "cascade"
+  ],
+  "summary": "Same output words as ROM; ROM keeps GBI masks, uses sra, tracks the display-list pointer in two registers (dl and dl+4), reloads textures[idx].data per case; big cascade.",
+  "detail": "Checked with m2c of ROM: header/bounds/nodes/textures identical; prelude is just a pipe sync; cmd 0..5 as in Model_Convert but n=cmd[1] unmasked and no slot exceptions; cmd 6 per format: CI4 (FD500000 texels+((data[4]+4)&~3)*2, F5500000 load tile, LoadBlock lrs ((w*h+3)>>2)-1 clamp 0x7FF dxt 0x800, F5400000 render tile, pal16 TLUT 0x0703C000, E3001001/0x8000), CI8 (line (w+7)>>3, lrs ((w*h+1)>>1)-1, dxt from w/8, pal256 0x073FC000), RGBA16 (0x07014050 load tile, lrs w*(h*(D_800B5AB0+1))-1, dxt from w/4, render tile line (2w+7)>>3 / 0x14050), RGBA32 (0x073FF080, F5181000/0x14050); 0xFF end. Immediate differences are the same kind as Model_Convert (srl vs sra 10, folded &0xFF/&0xFE00 masks -> sll 17, plus ROM sllv/addu for dl+offset addressing). No symref differences.",
+  "fix_hint": "Same as Model_Convert (signed w, keep masks); ROM addresses the display list through a second pointer offset by 4 (stores at -4/0), suggesting dl was advanced before the stores (e.g. written as `dl++; dl[-1].words.w0 = ...`) or a different GBI macro form.",
+  "fix_tried": "`s32 w` (same experiment as Model_Convert): no change.",
+  "fix_found": "",
+  "comment_accurate": null,
+  "notes": "No NON_MATCHING-specific comment."
+ },
+ {
+  "file": "src/game/gfx/ska.c",
+  "func": "Shadow_Draw",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "sched-store-order",
+   "sched-delay-slot",
+   "reload",
+   "reg-temp"
+  ],
+  "summary": "Two local spots: display-list store scheduling around the rsc_get_data call, and rel.y reloaded from the stack for `top` where ROM keeps it in $f4.",
+  "detail": "ROM 800451C0..80045248: ROM writes the SetCombine/AlphaCompare/BlendColor words, then the gDisplayListHead updates, then loads D_800BCEF4 and calls rsc_get_data with a nop delay slot; ours loads D_800BCEF4 earlier and fills the delay slot with a store (same stores, same values). ROM 80045384..800453F8: rel.y kept in f4 and converted for top = rel.y + 5.7; ours re-reads rel.y from 0x34(sp) (the extra lwc1 balances ROM's extra nop, hence same size). Rows 355..751 are identical; the only later diff is a branch offset.",
+  "fix_hint": "Keep rel.y in a temp: `rel.y = dy = pos[1] - obj->worldPos[1]; ... top = dy + 5.7;` (fixes the loop spot); the rsc_get_data scheduling still needs work (e.g. fetch the texture pointer into a temp at a different point).",
+  "fix_tried": "Temp f32 for rel.y used in `top`: the loop's first-object setup now matches except one lui/swc1 order swap (rows 331-333); the rsc_get_data region still differs by one instruction (size 0xC70 vs 0xC74).",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": "The rel.y temp is a partial fix worth applying."
+ },
+ {
+  "file": "src/game/gfx/ska.c",
+  "func": "ska_decode_key",
+  "tier": "C",
+  "equivalence": "likely-equivalent",
+  "tags": [
+   "inline",
+   "switch-lowering",
+   "const-materialize",
+   "insn-select",
+   "cascade"
+  ],
+  "summary": "ROM's multi-bit reader has a switch on the residual width (1..7) with a constant mask/threshold per case, inlined 9 times; ours uses a generic variable-width SKA_BITS, so ROM is 655 insns longer.",
+  "detail": "Checked the m2c of the ROM against our macros statement by statement: header widths (4 bits, 15 -> 17, scale only with flags&1), per node scale gate (flags&1, hasScale@0 != 0, scaleBits != 0), 1-bit presence, three SKA_READ_SIGNED with whole bytes first (bit==0 fast path, &0xFF), residual switch case n: `bit < 9-n ? (p[0]>>bit)&mask : ((p[0]>>bit)|(p[1]<<(8-bit)))&mask` (case 1 without straddle, case 2 straddle as (p[0]>>7)|(p[1]<<1)), sign extension with -(1<<n) precomputed (sp1C/sp24), rotation gate rotBits>0, n=min(rotBits, chans.rotBits@8), 3-bit axis mask, `+ ((~x)>>31)` = increment when >= 0, translation gate hasTrans@4; delta set (key<2) or accumulate, value += delta, out pose formulas (scaleRange[0] + v*scaleRange[1]; (f64)(f32)v*2pi/(f64)(f32)(1<<rotShift); v*transScale); bits/bitPos/key writeback and ska_rewind at keyCount. Field order of delta/value (scale 0..8, rot C..14, trans 18..20) matches. ROM keeps p+1 in a second register. Zero-width rotation (n=0) shifts by n-1 = -1 in both. No symref differences.",
+  "fix_hint": "Replace the residual `SKA_BITS(byte_, left_)` in SKA_READ by `switch (left_) { case 1: SKA_BITS(byte_, 1); break; ... case 7: SKA_BITS(byte_, 7); break; }` (constant widths) so each case gets its own mask and threshold.",
+  "fix_tried": "",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": "Comment's 0xA00 estimate matches (655 insns = 0xA3C bytes)."
+ }
+]

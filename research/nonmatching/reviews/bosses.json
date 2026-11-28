@@ -1,0 +1,269 @@
+[
+ {
+  "file": "src/game/actors/ares.c",
+  "func": "Ares_Split",
+  "tier": "A",
+  "equivalence": "equivalent",
+  "tags": [
+   "reg-s-perm",
+   "sched-store-order",
+   "sched-load-order"
+  ],
+  "summary": "Constants 40/0x16/-1 sit in different $s registers, and the copies' field stores (and the sAresCopy2 store) are scheduled in a different order.",
+  "detail": "Same size. ROM keeps 40/0x16/-1 in $s2/$s0/$s1, ours in $s1/$s2/$s0. After each func_8004B80C call (80051244, 800512D4) the ROM loads obj->rotY before `move $t0, $v0`; unk_9C/unk_B8 and unk_84/unk_98 vs unk_44 stores swap; for copy 2 the ROM stores sAresCopy2 after the unk_44 store, ours before (relocation-masked; global vs field through a pointer, no behavior change). Same set of loads and stores.",
+  "fix_hint": "Statement order of the copy-2 block (sAresCopy2 after unk_44 vs before) and of the -1 stores; declaration of the constant holders.",
+  "fix_tried": "",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/actors/ares.c",
+  "func": "func_8004B80C",
+  "tier": "A",
+  "equivalence": "equivalent",
+  "tags": [
+   "sched-other",
+   "sched-store-order"
+  ],
+  "summary": "The int-to-float conversions of x/y/z and the early field stores are interleaved differently (15 rows, same instructions).",
+  "detail": "Only 8004B8C4-8004B8FC differ: the ROM converts the coordinates (mtc1/cvt.s.w) right after the priority store and stores worldPos[0] before the alpha/unk_2C/unk_44 stores; ours puts the conversions after them. Same instructions, operands and addresses; the rest of the 280 instructions are identical.",
+  "fix_hint": "Store order around worldPos[0]/alpha: the ROM's order looks like worldPos[0] being written after alpha, with the y/z conversions hoisted.",
+  "fix_tried": "1) Move `obj->worldPos[0] = x;` after `obj->alpha = 0xFF;`: diff 15 -> 11 rows (x conversion now in place, z/y conversions still later). 2) Move it before `obj->priority = 2;`: worse (19).",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": "Same pattern as Braxis_Create: ROM hoists all int->float conversions of the create coordinates above the int field stores."
+ },
+ {
+  "file": "src/game/actors/ares.c",
+  "func": "func_8004BFD8",
+  "tier": "A",
+  "equivalence": "equivalent",
+  "tags": [
+   "reg-s-perm",
+   "sched-load-order"
+  ],
+  "summary": "obj/radius swap $s0/$s1 and walkTimer/turnTimer swap $s3/$s4; the unk_78/unk_7C loads at 8004C038 come in the opposite order.",
+  "detail": "After masking register names the only differences are the prologue save order (8004BFE4/8004BFEC) and the two loads at 8004C038/8004C03C (ROM loads 0x7C first). Every other row is the same instruction with permuted callee-saved registers.",
+  "fix_hint": "Declaration/first-use order of walkTimer/turnTimer and of the unk_7C/unk_78 unpacking statements.",
+  "fix_tried": "",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/actors/ares.c",
+  "func": "func_8004C5A8",
+  "tier": "C",
+  "equivalence": "equivalent",
+  "tags": [
+   "reg-s-perm",
+   "cross-jump",
+   "block-order",
+   "cascade"
+  ],
+  "summary": "Register permutation (fwd $s0/$s1, timer/move $s6/$s5) plus different tail sharing: the ROM merges the RandRange calls of move 0 and the MulCos/Obj_ApplyVelocity and AngleApproach tails across cases differently.",
+  "detail": "Checked against m2c of the ROM at statement level: same guards (dist > 900, > 265, move < 6 jump table, move in {3,4,5}), same calls and constants (RandRange 10/20, 0/3, 5/15, 5/10, 8/16; speed*256/460/1000/3/15/10/8; viewAngle < 0xA80; sfx 0x30/0x50 %4 bank 2 6000, 0x4B %3 bank 1 4000; anims unk_88+0xC2/BA/BB/BC/BD/BE/BF/C4/C5/D3/D4), same unk_98 repack and RestartAnim vs SetAnim on lunge. Divergence starts at 8004C698 ($s0 vs $s1 for fwd) and becomes structural from 8004C720 (case 0: ROM computes RandRange(5, n) after choosing n, ours shares different tails), then cascades.",
+  "fix_hint": "Write case 0's three RandRange(5, ...) as the ROM does (one call per path with the limit chosen first) and repeat the MulCos/ApplyVelocity tail per case; tier C, not attempted.",
+  "fix_tried": "",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/actors/ares.c",
+  "func": "func_8004E72C",
+  "tier": "C",
+  "equivalence": "equivalent",
+  "tags": [
+   "cross-jump",
+   "block-order",
+   "reg-s-perm",
+   "cascade"
+  ],
+  "summary": "Ours tail-merges whole identical hit blocks (0xC0/0xD1/0xDB-style: 25 damage, cooldown 5), the ROM keeps one sfx/ParticleGen block per case and shares only the Obj_TakeDamage tails; it also sets the size limit ($s2 = 200) in the delay slot of every switch exit. That is why the ROM has 3 more guRandom/Audio_PlaySfxAt/ParticleGen_Create calls.",
+  "detail": "ROM (0x12B0) vs ours (0x1074). Checked against m2c of the ROM per statement: early-outs (lhu 0x4E > 0, health <= 0, Ares_SummonWaves), shielded tests by other->vid, all seven hit cases (windows 3-11, 5-11, 15-21|22-28 / 14-19|26-33 by unk_88+0xD1/D2, 13-19, 8-14|23-28 / 12-17|19-25, 8-18, 12-19 as double compares; Obj_CanHit 0x6000/265, 0x3000/265, 0x3900/530; damage 25,35,25,25,25,38,41 << isAres; cooldown 5,4,5,5,5,5,5; weapon vid 0x5D/0x5E -> %3+0x82 bank 1 else %2+0x72 bank 0; unk_98 = 0 for 0xD3/0xD4), the pushOther=0 case list, fabsf size tests 200/200/500 vs range[0]/[2]/[1], Obj_Distance vs 200/maxDist, unk_78/unk_7C clear, pushOther overrides (ROM folds the three update tests into the Obj_PushOut decision, same result), canHurt, block via func_8004FCC8, gTriggers[unk_8C].done, the knockDown split around Obj_TakeDamage, the angle/abs/unk_68 >> 11, Obj_InView, unk_58 == -5 || >= 0 hurt path. Obj_TakeDamage (5) and Obj_CanHit (7) counts are equal; only the per-case sfx/particle blocks differ in count because ours cross-jumps identical cases.",
+  "fix_hint": "Try setting sizeX/sizeY/sizeZ/minDist inside each case (as Cyclops_Collide does) so the case tails are no longer identical and each exit carries its own size store; tier C, not attempted.",
+  "fix_tried": "",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": "The comment's 'ROM sets the size limits on each exit path' is right (17 delay-slot `addiu $s2, 0xC8`); it does not mention the cross-jumped hit blocks, which explain the call-count difference."
+ },
+ {
+  "file": "src/game/actors/ares.c",
+  "func": "func_8004FCC8",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "reg-s-perm",
+   "reg-temp",
+   "cse"
+  ],
+  "summary": "obj/blocked swap $s0/$s1, and ours keeps the guRandom remainder in $s0 and returns a constant 0 in the beql slot where the ROM returns $s1 (= 0 there).",
+  "detail": "8004FD90-8004FDC0: ROM computes the %3 / &3 remainder in $v0 and only `sltiu $s1, $v0, 1` at the join; ours carries the remainder in $s0. At 8004FDC0 the beql delay slot is `move $v0, $zero` (ours) vs `move $v0, $s1` (ROM) on the path where $s1 == 0, so the return value is the same. 8004FE20 likewise returns $s0 vs $s1 (the same blocked value).",
+  "fix_hint": "Compute the remainder into a temp in both branches, then `blocked = r == 0;`.",
+  "fix_tried": "1) `r = guRandom() % 3;` / `r = guRandom() & 3;` then `blocked = r == 0;`: 25 -> 7 rows, obj now in $s0 like the ROM; what remains is `sltiu $v0` + `move $s1` vs `sltiu $s1` directly and temp registers in the %3. 2) `blocked = !r;`: same 7. 3) `if (blocked == 0)`: same 7.",
+  "fix_found": "",
+  "comment_accurate": false,
+  "notes": "Comment says 'obj and the result swap $s0/$s1'; the remainder temp kept in an $s register and the constant-0 return in the beql slot are also part of it."
+ },
+ {
+  "file": "src/game/actors/ares.c",
+  "func": "func_8004FE40",
+  "tier": "C",
+  "equivalence": "equivalent",
+  "tags": [
+   "cross-jump",
+   "block-order"
+  ],
+  "summary": "Different tail merging: the ROM shares the taunt SetAnim and the shout Audio_PlaySfxAt calls across branches differently from ours (ours has one more guRandom and ModelActor_SetAnim, the ROM one more Audio_PlaySfxAt).",
+  "detail": "Checked against m2c of the ROM: same vid range test (>= 0xE && (< 0x13 || 0x17..0x20)), same random choices (&3, %5 with case 0/2/3/default, %7, %100, %3, %5 >= 3, &1), same anims (unk_88+0xD1/C0/C1/BF/C4/C5, 0xDA*300, 0xD9*256, 0xD1/0xDB, 0xC0/0xC1, anim+1), same speed scales, same circling result (RandRange(10,20) << 16 | (rand&1 ? 4 : 5), unk_60 = 1, return 1) and same shouts (0x30/0x50 %4 bank 2 6000, 0x4B %3 bank 1 4000). The symref differences are call counts from cross-jumping, not different targets.",
+  "fix_hint": "Rewrite the shout as the ROM's shared tails (one Audio_PlaySfxAt per bank with the sfx chosen first) and duplicate the taunt SetAnim where the ROM keeps separate calls; tier C, not attempted.",
+  "fix_tried": "",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/actors/ares.c",
+  "func": "func_8005075C",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "extra-move",
+   "sched-other",
+   "insn-select"
+  ],
+  "summary": "Ours copies the WrapAngleS16 result before the in-place abs, and associates the SetAnim argument as (unk_88 + 0xD7) + rand%2 where the ROM does unk_88 + (rand%2 + 0xD7); the ROM also loads the Obj_InView arguments before the abs.",
+  "detail": "8005078C-800507C0 differ only in branch offsets (one extra instruction later). 80050860: ours `move $v1, $v0` then abs on $v1; ROM abs in place on $v0 with a0/a1(gPlayer)/a2 set up first. 800508FC-8005090C: ROM `addiu $v0, $v0, 0xD7; addu $a1, $a1, $v0`, ours `addiu $a1, $a1, 0xD7; addu $a1, $v0, $a1` (same sum). Everything else is shifted by one instruction.",
+  "fix_hint": "The ROM's shape suggests the abs expressions inline in the store and args already loaded; try `obj->unk_68 = ABS(0x4000 - ABS(angle)) >> 11` style.",
+  "fix_tried": "1) Both ifs -> `x = ABS(x)`: unchanged (57). 2) plus `obj->unk_88 + (guRandom() % 2 + 0xD7)`: 58. 3) reusing `angle` for diff: abs becomes bgez/move/negu, still 57.",
+  "fix_found": "",
+  "comment_accurate": false,
+  "notes": "Comment mentions only the extra move; the SetAnim argument association differs too."
+ },
+ {
+  "file": "src/game/actors/braxis.c",
+  "func": "Braxis_Create",
+  "tier": "B",
+  "equivalence": "equivalent",
+  "tags": [
+   "reg-s-perm",
+   "reg-extra-sreg",
+   "frame",
+   "sched-store-order",
+   "sched-other"
+  ],
+  "summary": "The ROM keeps 0xFF in a fifth saved register ($s4, live from the alpha store to child->unk_2C) and x/z in $s1/$s2; ours reuses y's $s3 for 0xFF and uses a 4-register frame layout; the early stores and conversions are scheduled differently.",
+  "detail": "Same stores to the same fields (worldPos, priority 8, unk_74 3, update, alpha 0xFF, unk_6C x, unk_70 z, floorY y, unk_68/28 = 0, renderState, health/maxHealth 10000, type 0x13, scale 32, SetAnim 0x36, height/radius 300, shadowSize 2000, child setup); ROM is 2 instructions longer only for saving/restoring $s4.",
+  "fix_hint": "Store order worldPos[0], priority, unk_74, update, alpha, unk_6C, worldPos[1], unk_70, worldPos[2], floorY (the ROM's order) fixes the register allocation.",
+  "fix_tried": "1) Reorder the first stores to: worldPos[0] = x; priority; unk_74; update; alpha; unk_6C = x; worldPos[1] = y; unk_70 = z; worldPos[2] = z; floorY = y: 91 -> 14 rows, frame and all $s registers now match; only the hoisting of the three int->float conversions above the priority/unk_74/update stores remains. 2) Plus priority before worldPos[0]: 13 rows. 3) Plus obj declared then assigned: 14.",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": "Remaining diff is the same conversion-hoisting pattern as func_8004B80C."
+ },
+ {
+  "file": "src/game/actors/cyclops.c",
+  "func": "Cyclops_Collide",
+  "tier": "E",
+  "equivalence": "different",
+  "tags": [
+   "implicit-decl",
+   "wrong-args",
+   "float-conv",
+   "cross-jump",
+   "block-order",
+   "cascade"
+  ],
+  "summary": "cyclops.c never includes src/game/math/vecmath.h, so fabsf is implicitly declared: ours passes a double in $f12/$f13 and reads an int from $v0; the ROM passes a float and compares $f0. On top of that the layout differs (ours cross-jumps the five HIT_OTHER tails; the ROM duplicates the Obj_TakeDamage path per knockDown).",
+  "detail": "cc1n64 -Wimplicit: 'implicit declaration of function fabsf' at the first fabsf in Cyclops_Collide. Ours: `cvt.d.s $f20; mov.d $f12, $f20; jal fabsf; slt $v0, sizeX, $v0` (6 calls); ROM (8004B19C...8004B288): `mov.s $f12, $fs0; jal fabsf; mtc1 size; cvt.s.w; c.lt.s size, $f0`, and `lwc1 range[i]; cvt.s.w; c.lt.s`. So ours gives fabsf a garbage float and uses a garbage int result for all six size/range tests (push/early-return decisions). With `#include \"src/game/math/vecmath.h\"` added the fabsf calls compile like the ROM (5 cvt.d.s left, the animTime compares, as in the ROM). Everything else checked against the ROM asm: same switch/jump table (0xA7..0xB8), windows, Obj_InView/Obj_CanHit/Obj_Distance args, damage 50/100/50/50/45, size sets (s3=sizeX, s7=sizeY, s2=sizeZ, s4=minDist), ScreenShake(10), pushOther handling, D_8015075C == 2 tests, TryBlock path, damage/knock-down/hurt logic. The ROM keeps all five attack Obj_TakeDamage calls and sets each case's sizes after its hit block; ours merges them (3 Obj_TakeDamage vs 7). The ROM also tests knockDown before Obj_TakeDamage and has two copies of the TakeDamage/PlayHitSounds/Defeated sequence (8004B410, 8004B440), and computes `hittable &= -(update != Cyclops_KnockedDown)` branch-free on a stack slot; both are behaviorally the same as ours.",
+  "fix_hint": "Add `#include \"src/game/math/vecmath.h\"` to cyclops.c (fixes behavior). For layout: assign the sizes after the HIT_OTHER block in each case (the ROM sets them at each case's end), and write the damage path as `if (!knockDown) { if (TakeDamage) {...; return result | 1;} } else if (TakeDamage) {...}` to get the ROM's duplicated sequence.",
+  "fix_tried": "Added the vecmath.h include in a copy: fabsf calls now float in/float out as in the ROM; size 0x730 -> 0x760 (ROM 0x860), still structurally different. Layout not attempted.",
+  "fix_found": "",
+  "comment_accurate": false,
+  "notes": "New tag implicit-decl (missing prototype -> int f(double) calling convention). Only cyclops.c among all src/*.c uses fabsf without vecmath.h; cc1n64 -Wimplicit on ares/minotaur/braxis/mnem reports nothing. Suggest running `cc1n64 -Wimplicit` over every TU as a cheap check. The source comment ('written after the ROM's logic, not its code layout') misses this real bug."
+ },
+ {
+  "file": "src/game/actors/cyclops.c",
+  "func": "Cyclops_Fight",
+  "tier": "A",
+  "equivalence": "equivalent",
+  "tags": [
+   "reg-float"
+  ],
+  "summary": "In the run branch obj->worldPos[0]/[2] are loaded into $f2/$f4 and subtracted into $f22/$f20 (ROM) instead of loading straight into $f22/$f20 (ours).",
+  "detail": "Only 80049E28-80049E40 (4 rows): same loads and subtractions, different float registers.",
+  "fix_hint": "Something that makes obj->worldPos a separate pseudo (e.g. a Vec3f/f32 * local or a different expression shape for dx/dz).",
+  "fix_tried": "1) dx/dz declared inside the if block: unchanged. 2) `dx = obj->worldPos[0]; dz = ...; dx -= gPlayer...;`: unchanged. 3) facing = atan2s(...); facing &= 0xFFFF as separate statements: unchanged.",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/actors/cyclops.c",
+  "func": "Cyclops_Footsteps",
+  "tier": "A",
+  "equivalence": "equivalent",
+  "tags": [
+   "reg-s-perm"
+  ],
+  "summary": "obj and fx swap $s0/$s1; nothing else differs.",
+  "detail": "All 20 differing rows are $s0/$s1 swaps (prologue saves included); same instructions and offsets.",
+  "fix_hint": "Copy timing of sfx into fx or using the parameter directly.",
+  "fix_tried": "1) `s32 fx = sfx;` at declaration: much worse (118 rows, size changes). 2) declare fx before bank: unchanged (20).",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/actors/cyclops.c",
+  "func": "Cyclops_Wander",
+  "tier": "A",
+  "equivalence": "equivalent",
+  "tags": [
+   "reg-s-perm"
+  ],
+  "summary": "walkTimer/facing swap $s1/$s2 and homeX/state swap $s4/$s5; nothing else differs.",
+  "detail": "All 25 differing rows are the same instruction with permuted callee-saved registers (prologue save order included).",
+  "fix_hint": "Declaration or first-assignment order of the unpacked locals.",
+  "fix_tried": "1) Unpack `state` first: unchanged (25). 2) Declare facing/turnTimer/hi48/walkTimer in reverse: unchanged (25).",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ },
+ {
+  "file": "src/game/actors/minotaur.c",
+  "func": "Minotaur_Collide",
+  "tier": "C",
+  "equivalence": "equivalent",
+  "tags": [
+   "reg-s-perm",
+   "cross-jump",
+   "block-order",
+   "cascade"
+  ],
+  "summary": "Argument/limit register allocation differs (range/damage/pushOther in $s7/$s6/$s5 in the ROM vs $s6/$s5/$s7), the abs is in-place bltzl/negu in ours vs bgez/move/negu in the ROM, and the ROM cross-jumps case 0x96's hit tail into case 0x98's (ours keeps a separate Obj_TakeDamage, hence the ours-only call).",
+  "detail": "Checked against the ROM asm statement by statement: early-outs (lhu 0x4E > 0, health <= 0), shielded by vid 1/2 (unk_7C), 3/4 (unk_50), 5, gDialogActive; switch on anim 0x96..0xA4 (jump table: 0x98 -> hit, 0x96 -> hit, 0xA1 -> hit + pushOther=0, 0x99/9B/9F/A0/A2/A3/A4 -> pushOther=0); windows 15-20 / 21-33|36-41 as float compares; Obj_CanHit 0x3900/900, 0x7000/400, 0x8000/300; (cooldown == 0) & !shielded; sfx %3+0x82 bank 1 / 0x3C bank 0 at 4000; cooldown 4/9/8; ParticleGen args (6, other->worldPos, 0, 16, 16, 0, 11, height-50, 300, 150, -1300, 15, 1); damage 85/40/95; 0xA1 clears pushOther in the bnez delay slot even when invulnerable (same as ours via fallthrough); size tests 200/200/500 vs range[0]/[2]/[1] on trunc'd int diffs; Obj_Distance vs 200/maxDist; PushOut order by pushOther; damage/InHitArc(arg7, 0x8000)/TryBlock; unk_28 0xC4, unk_30 arg5, unk_48/44 = 0, unk_74 |= 3; TakeDamage -> health = 1, unk_68 <= 0 -> DazeFx_Spawn, unk_68 = 260, KnockedDown; else unk_68 <= 0 -> unk_58 += damage, Hurt; result |= 1.",
+  "fix_hint": "Write the abs as a ternary into a separate variable (not `d = ABS(d)`), and let case 0x96 share 0x98's hit code (e.g. a goto into it) for the cross-jump.",
+  "fix_tried": "Abs via `t = diff; d = ABS(t);` for the three axes: unchanged (399 rows), the compiler still produced the in-place form.",
+  "fix_found": "",
+  "comment_accurate": false,
+  "notes": "Comment covers register allocation and the abs shape but not the cross-jumped 0x96 -> 0x98 hit tail, which is the source of the extra Obj_TakeDamage call in ours."
+ },
+ {
+  "file": "src/game/actors/mnem.c",
+  "func": "Mnem_Update",
+  "tier": "A",
+  "equivalence": "equivalent",
+  "tags": [
+   "sched-store-order"
+  ],
+  "summary": "Scheduling of the picked-up rock's setup stores: unk_4C/attachMtx order and the unk_2C = 4000 store come out in a different order (10 rows).",
+  "detail": "Only 80046294-800462BC: ROM stores rock->unk_4C before attachMtx and delays `unk_2C = 4000` until after the a0/a1 setup for Obj_PickUp; same instructions otherwise.",
+  "fix_hint": "Statement order among obj->unk_50 = 0, rock->unk_4C.w = 0, attachMtx and unk_2C.",
+  "fix_tried": "1) unk_2C after height: 16 rows. 2) unk_2C after floorY: 16. 3) rock->unk_4C.w = 0 before obj->unk_50 = 0: 10 rows (the unk_4C/0x50 pair now swaps instead).",
+  "fix_found": "",
+  "comment_accurate": true,
+  "notes": ""
+ }
+]
