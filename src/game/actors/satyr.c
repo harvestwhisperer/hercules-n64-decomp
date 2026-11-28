@@ -535,10 +535,8 @@ void Satyr_Hurt(Object *obj) {
 /* Knocked down, by damageTaken: -1/-2 slides along throwHeading (faster while the player plays
  * 0x14F) for downTimer frames, -3 falls (0x12D/0x12E; dies here at 0 health), -4 gets up
  * (0x129/0x12A), -5 stays down for 70 frames unless knocked down by a blow (skipDaze). */
-#ifdef NON_MATCHING
-/* Register allocation: obj and the speed/done locals swap $s0/$s1. */
 void Satyr_KnockedDown(Object *obj) {
-    s32 speed = 0;
+    s16 speed = 0;
     s32 done;
 
     if (obj->update != Satyr_KnockedDown) {
@@ -622,9 +620,6 @@ void Satyr_KnockedDown(Object *obj) {
         obj->update = Satyr_Update;
     }
 }
-#else
-INCLUDE_ASM("src/game/actors/satyr", Satyr_KnockedDown);
-#endif
 
 /* Collision with `other` (NULL for an arrow hit): pushes the two apart within 200; when
  * `damage` hits it (Obj_InHitArc; while knocked down only in phase -5): dies at 0 health

@@ -419,14 +419,12 @@ void Pause_OpenMap(Object *obj) {
 }
 
 /* Fills gInventoryPage with the owned items of inventory page `invRow` (rows of 4). */
-/* NON_MATCHING: the two constants before the first loop are scheduled in the other order. */
-#ifdef NON_MATCHING
 void Inventory_FillPage(Object *obj) {
     s32 i;
     s32 owned;
     s32 slot;
 
-    for (i = INV_SLOTS - 1; i >= 0; i--) {
+    for (i = 0; i < INV_SLOTS; i++) {
         gInventoryPage[i] = -1;
     }
     owned = 0;
@@ -444,9 +442,6 @@ void Inventory_FillPage(Object *obj) {
         }
     }
 }
-#else
-INCLUDE_ASM("src/game/ui/pause", Inventory_FillPage);
-#endif
 
 /* Opens the inventory screen. */
 void Pause_OpenInventory(Object *obj) {

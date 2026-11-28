@@ -32,29 +32,32 @@ s32 Rand(void) {
 #ifdef NON_MATCHING
 /* Arctangent (radians) by its Taylor series: |x| >= 1 uses atan(x) = pi/2 - atan(1/x), and
  * |x| > 0.5 is halved first with atan(x) = 2 * atan(x / (1 + sqrt(1 + x * x))).
- * Float register allocation differs. */
+ * Float registers of the halved series results and of pi / 2 differ. */
 f32 atanf(f32 x) {
     f32 x2;
+    f32 r;
 
     if (x >= 1.0 || x < -1.0) {
         x = 1.0f / x;
         if (x > 0.5 || x <= -0.5) {
             x = (sqrtf(x * x + 1.0f) - 1.0) / x;
             x2 = x * x;
-            return sPi / 2.0f -
-                   2.0f * (x - x * x2 / 3.0f + x * x2 * x2 / 5.0f - x * x2 * x2 * x2 / 7.0f +
-                           x * x2 * x2 * x2 * x2 / 9.0f - x * x2 * x2 * x2 * x2 * x2 / 11.0f);
+            r = x - x * x2 / 3.0f + x * x2 * x2 / 5.0f - x * x2 * x2 * x2 / 7.0f +
+                x * x2 * x2 * x2 * x2 / 9.0f - x * x2 * x2 * x2 * x2 * x2 / 11.0f;
+            return sPi / 2.0f - 2.0f * r;
         }
         x2 = x * x;
-        return sPi / 2.0f -
-               (x - x * x2 / 3.0f + x * x2 * x2 / 5.0f - x * x2 * x2 * x2 / 7.0f +
-                x * x2 * x2 * x2 * x2 / 9.0f - x * x2 * x2 * x2 * x2 * x2 / 11.0f);
+        r = sPi / 2.0f;
+        x = x - x * x2 / 3.0f + x * x2 * x2 / 5.0f - x * x2 * x2 * x2 / 7.0f +
+            x * x2 * x2 * x2 * x2 / 9.0f - x * x2 * x2 * x2 * x2 * x2 / 11.0f;
+        return r - x;
     }
     if (x > 0.5 || x <= -0.5) {
         x = (sqrtf(x * x + 1.0f) - 1.0) / x;
         x2 = x * x;
-        return 2.0f * (x - x * x2 / 3.0f + x * x2 * x2 / 5.0f - x * x2 * x2 * x2 / 7.0f +
-                       x * x2 * x2 * x2 * x2 / 9.0f - x * x2 * x2 * x2 * x2 * x2 / 11.0f);
+        r = x - x * x2 / 3.0f + x * x2 * x2 / 5.0f - x * x2 * x2 * x2 / 7.0f +
+            x * x2 * x2 * x2 * x2 / 9.0f - x * x2 * x2 * x2 * x2 * x2 / 11.0f;
+        return 2.0f * r;
     }
     x2 = x * x;
     return x - x * x2 / 3.0f + x * x2 * x2 / 5.0f - x * x2 * x2 * x2 / 7.0f +
@@ -240,10 +243,8 @@ s32 MulSin(s32 v, s32 angle) {
     return (v * sins(angle)) >> 15;
 }
 
-#ifdef NON_MATCHING
 /* Arctangent of t / 0x7FFF (|t| <= 0x7FFF) as a 16-bit angle, by binary search in the tangent
- * table (one entry per 0x80, pi / 256). Register allocation differs (i and the table address
- * are swapped). */
+ * table (one entry per 0x80, pi / 256). */
 s32 iatan(s32 t) {
     s32 unit = 0x80;
     s32 i;
@@ -253,30 +254,29 @@ s32 iatan(s32 t) {
         t = -t;
         unit = -0x80;
     }
-    if (t < sTanTable[1]) {
-        return 0;
-    }
-    if (t > sTanTable[63]) {
-        return unit * 64;
-    }
-    step = 16;
-    i = 32;
-loop:
-    if (t < sTanTable[i]) {
-        i -= step;
-        step >>= 1;
-        goto loop;
-    }
-    if (t > sTanTable[i + 1]) {
-        i += step;
-        step >>= 1;
-        goto loop;
-    }
+    do {
+        if (t < sTanTable[1]) {
+            return 0;
+        }
+        if (t > sTanTable[63]) {
+            return unit * 64;
+        }
+        step = 16;
+        i = 32;
+    loop:
+        if (t < sTanTable[i]) {
+            i -= step;
+            step >>= 1;
+            goto loop;
+        }
+        if (t > sTanTable[i + 1]) {
+            i += step;
+            step >>= 1;
+            goto loop;
+        }
+    } while (0);
     return i * unit;
 }
-#else
-INCLUDE_ASM("src/game/math/mathutil", iatan);
-#endif
 
 /* Angle of (x, y) as a 16-bit angle (0x10000 = full turn), in integer arithmetic. */
 s32 iatan2(s32 y, s32 x) {

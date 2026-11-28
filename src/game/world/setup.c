@@ -92,20 +92,17 @@ void Game_ResetProgress(void) {
 
 /* Resets the fog (on, color (0, 0, 0x40), from 992) and other level state, then clears
  * gDialogVars. */
-#ifdef NON_MATCHING
-/* The store to gFogEnabled is scheduled before the four zero stores; memset's `c` needs to
- * be an s32 (the ROM passes -1, not 0xFF). */
 void Game_InitGlobals(void) {
+    gFrameCount = 0;
+    D_800BCA30 = 0;
     gFogNear = 992;
+    gFogR = 0;
+    gFogG = 0;
     gFogB = 0x40;
     gFogEnabled = 1;
     gFarPlane = 25000;
     D_800BCCB0 = 50;
     gCurrentArea = 44;
-    gFrameCount = 0;
-    D_800BCA30 = 0;
-    gFogR = 0;
-    gFogG = 0;
     gDialogActive = 0;
     D_800BDD58 = 0;
     D_800BCC88 = 1;
@@ -138,6 +135,3 @@ void Game_InitGlobals(void) {
 #endif
     Game_ResetProgress();
 }
-#else
-INCLUDE_ASM("src/game/world/setup", Game_InitGlobals);
-#endif

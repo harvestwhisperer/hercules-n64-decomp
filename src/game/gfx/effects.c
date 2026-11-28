@@ -921,8 +921,6 @@ void FireSpell_Update(Object *obj) {
 
 /* Creates the weather object (type 0x53): snow (kind 0) or rain streaks (kind 1), its drift,
  * and the 15 x 15 grid of cells around the camera with random heights. */
-#ifdef NON_MATCHING
-/* Matches except for the scheduling of the stores after the object is created. */
 void Weather_Create(s32 state, f32 *vel, s32 kind, s32 intensity) {
     f32 (*cell)[3];
     s32 i;
@@ -970,24 +968,28 @@ void Weather_Create(s32 state, f32 *vel, s32 kind, s32 intensity) {
     obj->rotX = 0;
     obj->rotZ = 0;
     obj->vars.weather.fadeStep = 0;
+    obj->vars.weather.kind = kind;
     obj->vars.weather.targetIntensity = gSectorWeather;
     obj->vars.weather.settleFrames = 2;
-    obj->vars.weather.kind = kind;
     if (kind == 0) {
         obj->image = Resource_Load(RES(0x68A, 0x66B));
         obj->vars.weather.r = opaque;
         obj->vars.weather.g = opaque;
+        obj->vars.weather.b = opaque;
         scale = 2.0f * gSectorWeather / 255.0f;
+        obj->scale[0] = scale;
+        obj->scale[1] = scale;
+        obj->scale[2] = scale;
     } else {
         obj->image = Resource_Load(RES(0x689, 0x66A));
-        scale = 1.5f;
         obj->vars.weather.r = 0xC4;
         obj->vars.weather.g = 0xC4;
+        obj->vars.weather.b = opaque;
+        scale = 1.5f;
+        obj->scale[0] = scale;
+        obj->scale[1] = scale;
+        obj->scale[2] = scale;
     }
-    obj->vars.weather.b = opaque;
-    obj->scale[0] = scale;
-    obj->scale[1] = scale;
-    obj->scale[2] = scale;
     obj->vars.weather.fadeTicks = 10;
     obj->timer = 10;
     buf = malloc(0x7080);
@@ -1005,9 +1007,6 @@ void Weather_Create(s32 state, f32 *vel, s32 kind, s32 intensity) {
             break;
     }
 }
-#else
-INCLUDE_ASM("src/game/gfx/effects", Weather_Create);
-#endif
 
 /* Sets the weather state (3 keeps it) and, when vel is given, the drift velocity. */
 void Weather_SetState(s32 state, f32 *vel) {
@@ -1958,34 +1957,33 @@ Object *ParticleGen_Create(s32 type, f32 *pos, s32 *rot, s32 count, s32 arg4, s3
 /* Generator state machine (state): 0 allocates the particles and their vertices, 1 and 3 run the
  * type's updater (1 counts spawnTotal down to 3 first), 2 hides the generator and frees it after
  * freeDelay frames. */
-#ifdef NON_MATCHING
-/* Matches except that the object and size registers ($s1/$s2) are swapped. */
 void ParticleGen_Update(Object *obj) {
     s32 state = obj->vars.pgen.state;
     s32 type = obj->vars.pgen.pgenType;
     s32 count = obj->vars.pgen.maxCount;
     s32 size;
-    void *buf;
+    void *particles;
+    void *vtx;
 
     switch (state) {
         case 0:
             size = count * sizeof(Particle);
-            if (size < (s32)Heap_GetLargestFree()) {
-                buf = malloc(size);
-                memset(buf, 0, size);
-                obj->vars.pgen.particles = buf;
-                size = count * 4 * 2 * sizeof(Vtx);
-                if (size < (s32)Heap_GetLargestFree()) {
-                    buf = malloc(size);
-                    memset(buf, 0, size);
-                    obj->vars.pgen.vtxBuf = buf;
-                    state = 1;
-                } else {
-                    state = 2;
-                }
-            } else {
+            if (size >= (s32)Heap_GetLargestFree()) {
                 state = 2;
+                break;
             }
+            particles = malloc(size);
+            memset(particles, 0, size);
+            obj->vars.pgen.particles = particles;
+            size = count * 4 * 2 * sizeof(Vtx);
+            if (size >= (s32)Heap_GetLargestFree()) {
+                state = 2;
+                break;
+            }
+            vtx = malloc(size);
+            memset(vtx, 0, size);
+            obj->vars.pgen.vtxBuf = vtx;
+            state = 1;
             break;
         case 1:
             if (obj->vars.pgen.spawnTotal > 0) {
@@ -1996,11 +1994,7 @@ void ParticleGen_Update(Object *obj) {
             }
             /* fallthrough */
         case 3:
-            if (obj->vars.pgen.particles == NULL) {
-                state = 2;
-            } else if (obj->vars.pgen.vtxBuf == NULL) {
-                state = 2;
-            } else {
+            if (obj->vars.pgen.particles != NULL && obj->vars.pgen.vtxBuf != NULL) {
                 switch (type) {
                     case 0x4E:
                         state = ParticleGen_UpdateRise(obj);
@@ -2039,6 +2033,8 @@ void ParticleGen_Update(Object *obj) {
                         fatal_error("Unknown pgen type(b):(%d)\n", type);
                         break;
                 }
+            } else {
+                state = 2;
             }
             break;
         case 2:
@@ -2056,9 +2052,6 @@ void ParticleGen_Update(Object *obj) {
     }
     obj->vars.pgen.state = state;
 }
-#else
-INCLUDE_ASM("src/game/gfx/effects", ParticleGen_Update);
-#endif
 
 /* Type 0x4E: particles rise from the generator, drifting randomly; colour channels selected by
  * fadeMask fade out with height, and each dies after rising riseHeight. */
@@ -2985,8 +2978,6 @@ s32 ParticleGen_UpdateBurst(Object *obj) {
 /* Draw callback of a particle generator: each live particle is a camera-facing textured quad
  * (texture textures[tex], RGBA16 or RGBA32 image resource) at its view-space position,
  * scaled by scaleX/scaleY and rolled by angle; vertices go to this frame's half of vtxBuf. */
-#ifdef NON_MATCHING
-/* Matches except for register allocation (vertex pointer and texture width swap $s2/$s3, corner temporaries). */
 void ParticleGen_Draw(Object *obj) {
     f32 v[3];
     f32 out[3];
@@ -2994,7 +2985,7 @@ void ParticleGen_Draw(Object *obj) {
     f32 rot[3][3];
     s16 corner[4][2];
     s32 count = obj->vars.pgen.maxCount;
-    Vtx *vtx = obj->vars.pgen.vtxBuf + count * (gFrameCount & 1) * 4;
+    Vtx *vtx = obj->vars.pgen.vtxBuf;
     s32 i = 0;
     Particle *particles = obj->vars.pgen.particles;
     Particle *p;
@@ -3018,6 +3009,7 @@ void ParticleGen_Draw(Object *obj) {
     s16 cy;
     Vtx *start;
 
+    vtx += count * (gFrameCount & 1) * 4;
     Obj_SetDrawState(obj);
     Mtx3_Identity(m);
     v[0] = v[1] = v[2] = 0.0f;
@@ -3092,12 +3084,12 @@ void ParticleGen_Draw(Object *obj) {
             cx = halfW * p->scaleX;
             cy = halfH * p->scaleY;
             corner[0][0] = cx;
-            corner[1][0] = -cx;
-            corner[2][0] = -cx;
-            corner[3][0] = cx;
             corner[0][1] = cy;
+            corner[1][0] = -cx;
             corner[1][1] = cy;
+            corner[2][0] = -cx;
             corner[2][1] = -cy;
+            corner[3][0] = cx;
             corner[3][1] = -cy;
         }
         start = vtx;
@@ -3146,9 +3138,6 @@ void ParticleGen_Draw(Object *obj) {
     }
     TexState_Set(-1);
 }
-#else
-INCLUDE_ASM("src/game/gfx/effects", ParticleGen_Draw);
-#endif
 
 /* Hit effect of a melee blow by obj on target: rumble, a hit sound chosen by the target's kind,
  * then a spark burst (HitSpark_Create) or particle type 0xB. Only one at a time (gHitEffect). */

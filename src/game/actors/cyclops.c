@@ -131,7 +131,7 @@ void Cyclops_Defeated(Object *obj) {
 /* Wanders around (homeX, homeZ): walks (0xA5) with random turns while within `radius`, heads
  * back home when outside it; faces the player instead (0xAD) while dist <= 5000 and the
  * player's stickSpeed > 30. Not matching:
- * register allocation differs: walkTimer/facing and homeX/state swap $s registers. */
+ * register allocation differs: homeX and state swap $s4/$s5. */
 #ifdef NON_MATCHING
 void Cyclops_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
     s32 walkTimer;
@@ -157,7 +157,9 @@ void Cyclops_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
         return;
     }
     if (walkTimer > 0) {
-        walkTimer--;
+        do {
+            walkTimer--;
+        } while (0);
         if (state == 4) {
             ModelActor_SetAnim(obj, 0xA5, 0xA0);
         } else {
@@ -218,9 +220,7 @@ INCLUDE_ASM("src/game/actors/cyclops", Cyclops_Wander);
 
 /* Fights the player at distance `dist`: runs at them (0xA8) beyond 550; otherwise, unless
  * recovering (attackDelay frames), attacks while the player's viewAngle < 0x800 (0xA7) or < 0x3800
- * (0xB7); else turns towards them (0xAD). Not matching:
- * the run branch loads the positions into different float registers. */
-#ifdef NON_MATCHING
+ * (0xB7); else turns towards them (0xAD). */
 void Cyclops_Fight(Object *obj, s32 dist) {
     s32 walkTimer;
     s32 turnTimer;
@@ -251,7 +251,9 @@ void Cyclops_Fight(Object *obj, s32 dist) {
         ModelActor_SetAnim(obj, 0xB7, 0x180);
         obj->vars.cyclops.attackDelay = RandRange(20, 38);
     } else {
-        facing = atan2s(obj->worldPos[0] - gPlayer->worldPos[0], obj->worldPos[2] - gPlayer->worldPos[2]) & 0xFFFF;
+        dx = obj->worldPos[0] - gPlayer->worldPos[0];
+        dz = obj->worldPos[2] - gPlayer->worldPos[2];
+        facing = atan2s(dx, dz) & 0xFFFF;
         obj->rotY = AngleApproach((facing + 0x8000) & 0xFFFF, obj->rotY & 0xFFFF, 10);
         if (obj->anim != 0xAD && (guRandom() & 1)) {
             Audio_PlaySfxAt(0xA, 1, 5000.0f, obj->worldPos, 0);
@@ -264,9 +266,6 @@ void Cyclops_Fight(Object *obj, s32 dist) {
     obj->vars.cyclops.wanderHeading = (hi48 << 16) | facing;
     obj->vars.cyclops.wanderTimers = (walkTimer << 16) | turnTimer;
 }
-#else
-INCLUDE_ASM("src/game/actors/cyclops", Cyclops_Fight);
-#endif
 
 /* Player out of reach: stands turning towards the player (0xAD; state 2 for 40 frames, then
  * 1); from other states goes back to wandering (state 4, Cyclops_Wander). */
@@ -827,9 +826,7 @@ INCLUDE_ASM("src/game/actors/cyclops", Cyclops_Collide);
 
 /* Footsteps: plays `sfx` (-1: gFootstepSfx) at the two step frames of 0xA8 and 0xAD (0x10 and
  * 0x11 in bank 1 for 0xB1); 0xA5 sets no first step, so it is silent. unk_D8 = step 2 played
- * << 16 | step 1 played. Not matching:
- * obj and fx swap $s0/$s1. */
-#ifdef NON_MATCHING
+ * << 16 | step 1 played. */
 void Cyclops_Footsteps(Object *obj, s32 sfx) {
     s32 bank = 0;
     s32 fx;
@@ -874,13 +871,12 @@ void Cyclops_Footsteps(Object *obj, s32 sfx) {
             Audio_PlaySfxAt(fx, bank, 5000.0f, obj->worldPos, 0);
         }
         if ((obj->animTime >= step2 || obj->animTime < step1) && second == 0) {
-            first = 0;
-            second = 1;
-            Audio_PlaySfxAt(fx + (fx == 0x10), bank, 5000.0f, obj->worldPos, 0);
+            do {
+                first = 0;
+                second = 1;
+                Audio_PlaySfxAt(fx + (fx == 0x10), bank, 5000.0f, obj->worldPos, 0);
+            } while (0);
         }
         obj->unk_D8 = (second << 16) | first;
     }
 }
-#else
-INCLUDE_ASM("src/game/actors/cyclops", Cyclops_Footsteps);
-#endif

@@ -204,7 +204,8 @@ restart:
 }
 
 #ifdef NON_MATCHING
-/* Merges each run of adjacent free blocks into one. Register allocation differs. */
+/* Merges each run of adjacent free blocks into one. Register allocation differs: the ROM keeps
+ * word in $a0 and block in $a2 and sums ((run[0] & ~1) + 8) + (word & ~1) in that order. */
 void Heap_Coalesce(void) {
     s32 *run = NULL;
     s32 *block = sHeapStart;
@@ -218,8 +219,8 @@ void Heap_Coalesce(void) {
         }
         if (word & HEAP_FREE) {
             if (run != NULL) {
-                block = run;
                 size = (run[0] & ~HEAP_FREE) + 8 + (word & ~HEAP_FREE);
+                block = run;
                 run[0] = size | HEAP_FREE;
                 word = size;
             } else {
@@ -237,19 +238,22 @@ INCLUDE_ASM("src/game/core/heap", Heap_Coalesce);
 
 #ifdef NON_MATCHING
 /* Shrinks the allocation at `ptr` to `size` bytes and frees the rest; returns `ptr`.
- * The ROM keeps the header pointer in its own register; scheduling differs. */
+ * The ROM stores the header through `block`; ours addresses it from `ptr`, so the $s registers
+ * differ. */
 void *Heap_Shrink(void *ptr, u32 size) {
     s32 *block = (s32 *)ptr - 2;
     u32 oldSize = block[0];
+    u32 n;
     s32 *tail;
 
     if (oldSize < size) {
         fatal_error("OLD LENGTH TOO SMALL");
     }
+    n = size + 8;
     block[0] = size;
     block[1] = gAllocTag;
-    tail = (s32 *)((u8 *)block + size + 8);
-    tail[0] = (oldSize - (size + 8)) | HEAP_FREE;
+    tail = (s32 *)((u8 *)block + n);
+    tail[0] = (oldSize - n) | HEAP_FREE;
     tail[1] = 0;
     free(tail + 2);
     return ptr;

@@ -232,8 +232,7 @@ void Wolf_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
  * path; within 500 leaps at them (0x119, upward speed 1900, cry) unless blocked. Faces them
  * while they are busy (viewAngle >= 0xA80). */
 #ifdef NON_MATCHING
-/* anim = 0x11A lands in the delay slot of the Obj_TakeAttackSlot call instead of the branch after it,
- * and the 4000.0f argument of the leap cry is loaded earlier. */
+/* anim = 0x11A lands in the delay slot of the Obj_TakeAttackSlot call instead of the branch after it. */
 void Wolf_Fight(Object *obj, s32 dist) {
     s32 hi48;
     s32 lo48;
@@ -285,8 +284,8 @@ void Wolf_Fight(Object *obj, s32 dist) {
             anim = 0x118;
             speed = 0x100;
         } else {
-            anim = 0x119;
             Audio_PlaySfxAt(guRandom() % 2 + 0x74, 1, 4000.0f, obj->worldPos, 0);
+            anim = 0x119;
             speed = 0x100;
             leap = TRUE;
             obj->vel[1] = 1900.0f;

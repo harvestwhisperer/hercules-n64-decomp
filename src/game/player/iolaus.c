@@ -610,9 +610,6 @@ s32 Iolaus_ComboNext(Object *obj) {
  * (attackChoice 2) starts the attack 0x93; with D_801460FC set, B either starts the 130-health special
  * 0x8A (during a jump) or the first attack 0x85 of the combo. Returns whether the player is busy
  * (an attack started, or not on the ground and not jumping). */
-#ifdef NON_MATCHING
-/* NON_MATCHING: the final groundState != 1 test becomes a set-on-condition instead of the ROM's
- * branch-likely (11 instructions). */
 s32 Iolaus_Attack(Object *obj) {
     Object *target;
 
@@ -665,11 +662,8 @@ s32 Iolaus_Attack(Object *obj) {
     if (obj->vars.iolaus.groundState == 1) {
         return FALSE;
     }
-    return TRUE;
+    /* other ground states return no value ($v0 keeps the 1 of the test above, as in the ROM) */
 }
-#else
-INCLUDE_ASM("src/game/player/iolaus", Iolaus_Attack);
-#endif
 
 /* Actions from the controls: C-down (not jumping or swimming) guards (0x8D) or, with the stick
  * pushed, dodges back/left/right (0x8E-0x90); then attacks (Iolaus_Attack); A in front of a vine
@@ -1893,18 +1887,18 @@ void Iolaus_LockedUpdate(Object *obj) {
 /* Walks the scripted path move.path (gIolausPaths), point pathPoint, with the controls locked; after its
  * last point (one early in a demo, which then ends with gDemoEnded) hands control back to
  * Iolaus_Update and the follow camera. */
-#ifdef NON_MATCHING
-/* NON_MATCHING: float registers of dx/dz and the order of the camera call arguments (as
- * Serena_WalkPath). */
 void Iolaus_WalkPath(Object *obj) {
     f32 dx;
     f32 dz;
     s32 demo;
     s32 skip;
+    f32 px, pz;
 
     Obj_SavePos(obj);
-    dx = obj->worldPos[0] - gIolausPaths[obj->vars.iolaus.move.path].pts[obj->vars.iolaus.pathPoint].x;
-    dz = obj->worldPos[2] - gIolausPaths[obj->vars.iolaus.move.path].pts[obj->vars.iolaus.pathPoint].z;
+    px = gIolausPaths[obj->vars.iolaus.move.path].pts[obj->vars.iolaus.pathPoint].x;
+    pz = gIolausPaths[obj->vars.iolaus.move.path].pts[obj->vars.iolaus.pathPoint].z;
+    dx = obj->worldPos[0] - px;
+    dz = obj->worldPos[2] - pz;
     if (sqrtf(dx * dx + dz * dz) < 100.0f) {
         obj->vars.iolaus.pathPoint++;
         demo = gDemoPlaying;
@@ -1913,8 +1907,8 @@ void Iolaus_WalkPath(Object *obj) {
             if (demo != 0) {
                 gDemoEnded = 1;
             } else {
-                obj->update = Iolaus_Update;
                 gSectorCamera = NULL;
+                obj->update = Iolaus_Update;
                 obj->vars.iolaus.pathPoint = 0;
                 gCamera->unk_28 = -1;
                 Camera_SetMode(gCamera, 2, 0);
@@ -1937,9 +1931,6 @@ void Iolaus_WalkPath(Object *obj) {
         Iolaus_Footsteps(obj, gFootstepSfx, 0);
     }
 }
-#else
-INCLUDE_ASM("src/game/player/iolaus", Iolaus_WalkPath);
-#endif
 
 /* Scripted walk paths: area 0x2E (paths 0-2 share points) and area 0x3C (14 points). */
 static const Vec3f D_80005564 = { -3510.0f, 0.0f, -2720.0f };

@@ -850,16 +850,16 @@ s32 Save_WriteSlot(s32 slot) {
 INCLUDE_ASM("src/game/ui/save", Save_WriteSlot);
 #endif
 
-/* Reads the save file from the Controller Pak (or clears it) and takes the language from it.
- * Only the return-value copy is scheduled earlier than in the ROM. */
-#ifdef NON_MATCHING
+static const char D_800018CC[] = "HERCULES";
+
+/* Reads the save file from the Controller Pak (or clears it) and takes the language from it. */
 s32 Save_ReadFile(void) {
     char unused[0x100];
     s32 ok;
     s32 i;
 
     if (Pak_IsPlugged(0)) {
-        if (Pak_ReadFile("HERCULES", gSaveFile, sizeof(gSaveFile))) {
+        if (Pak_ReadFile((char *)D_800018CC, gSaveFile, sizeof(gSaveFile))) {
             ok = TRUE;
             sSaveFileRead = ok;
             for (i = 0; i < 3; i++) {
@@ -874,7 +874,7 @@ s32 Save_ReadFile(void) {
                     gLanguage = gSaveFile[i].language;
                 }
             }
-            return ok;
+            goto end;
         }
         ok = FALSE;
         sSaveFileRead = FALSE;
@@ -886,13 +886,9 @@ s32 Save_ReadFile(void) {
     }
     gSaveFile[0].language = gSaveFile[1].language = gSaveFile[2].language = 0;
     gLanguage = 0;
+end:
     return ok;
 }
-#else
-INCLUDE_ASM("src/game/ui/save", Save_ReadFile);
-#endif
-
-static const char D_800018CC[] = "HERCULES";
 
 INCLUDE_RODATA("src/game/ui/save", jtbl_800018D8);
 

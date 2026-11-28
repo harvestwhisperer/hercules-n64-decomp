@@ -331,8 +331,6 @@ void WarriorTrail_Update(Object *trail) {
 /* Wanders around (homeX, homeZ) within `radius` (and its sector, if any): walks with
  * random turns, heads back when outside; faces the player instead while within fadeDist and
  * the player's stickSpeed > 30. */
-#ifdef NON_MATCHING
-/* Callee-saved register allocation differs (obj/radius and the two timers swap $s registers). */
 void Warrior_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
     f32 speed = obj->vars.warrior.speed / 130.0f;
     s32 walkTimer;
@@ -348,10 +346,10 @@ void Warrior_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
     s32 fwd;
 
     Obj_ReleaseAttackSlot(obj);
-    walkTimer = (u32)obj->vars.warrior.mode.wander.timers >> 16;
-    turnTimer = obj->vars.warrior.mode.wander.timers & 0xFFFF;
     facing = obj->vars.warrior.mode.wander.heading & 0xFFFF;
     hi7C = (u32)obj->vars.warrior.mode.wander.heading >> 16;
+    walkTimer = (u32)obj->vars.warrior.mode.wander.timers >> 16;
+    turnTimer = obj->vars.warrior.mode.wander.timers & 0xFFFF;
     state = obj->vars.warrior.state & 0xFFFF;
     animSpeed = 0;
 
@@ -363,8 +361,10 @@ void Warrior_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
         return;
     }
     if (walkTimer > 0) {
-        anim = obj->anim;
-        walkTimer--;
+        do {
+            anim = obj->anim;
+            walkTimer--;
+        } while (0);
         if (state == 4) {
             anim = obj->vars.warrior.animBase + 0xB9;
             animSpeed = speed * 160.0f;
@@ -386,9 +386,8 @@ void Warrior_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
                 obj->rotY = AngleApproach((facing + 0x8000) & 0xFFFF, obj->rotY & 0xFFFF, speed * 15.0f);
             }
             if (obj->vars.warrior.sector >= 0) {
-                fwd = speed * 120.0f;
-                obj->vel[0] = MulSin(fwd, obj->rotY) * 2;
-                obj->vel[2] = MulCos(fwd, obj->rotY) * 2;
+                obj->vel[0] = MulSin(speed * 120.0f, obj->rotY) * 2;
+                obj->vel[2] = MulCos(speed * 120.0f, obj->rotY) * 2;
                 Obj_ApplyVelocity(obj);
                 if (!ObjectisInSector(obj, obj->vars.warrior.sector)
                     && !PointInCone(obj->worldPos[0], obj->worldPos[2], (facing + 0x8000) & 0xFFFF, homeX, homeZ,
@@ -397,8 +396,8 @@ void Warrior_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
                     facing = atan2s(dx, dz) & 0xFFFF;
                     obj->rotY = AngleApproach((facing + 0x8000) & 0xFFFF, obj->rotY & 0xFFFF, speed * 10.0f);
                     Obj_RestorePos(obj);
-                    obj->vel[0] = MulSin(fwd, obj->rotY) * 2;
-                    obj->vel[2] = MulCos(fwd, obj->rotY) * 2;
+                    obj->vel[0] = MulSin(speed * 120.0f, obj->rotY) * 2;
+                    obj->vel[2] = MulCos(speed * 120.0f, obj->rotY) * 2;
                     Obj_ApplyVelocity(obj);
                 }
             } else {
@@ -446,9 +445,6 @@ void Warrior_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
     obj->vars.warrior.mode.wander.heading = (hi7C << 16) | facing;
     obj->vars.warrior.mode.wander.timers = (walkTimer << 16) | turnTimer;
 }
-#else
-INCLUDE_ASM("src/game/actors/ares", Warrior_Wander);
-#endif
 
 /* Fights the player at distance `dist`: runs at them beyond 900; between 265 and 900
  * approaches, circles (moves 3/4/5: back, left, right) or lunges (0xD3/0xD4) while the
@@ -1723,9 +1719,10 @@ void Warrior_WaitDialog(Object *obj) {
  * always blocks; dazed, stunned (Warrior_SpellHitUpdate), flashStep == -1, spellHit or hurt never; otherwise
  * one time in three (models 0x14, Ares) or four blocks, with a spark and a clang. */
 #ifdef NON_MATCHING
-/* obj and the result swap $s0/$s1. */
+/* roll lands in $a0 (ROM: $v0, the guRandom result) and blocked is set in $v0 and copied to $s1. */
 s32 Warrior_TryBlock(Object *obj) {
     s32 blocked;
+    s32 roll;
 
     if (obj->anim == obj->vars.warrior.animBase + 0xD0) {
         return 1;
@@ -1736,15 +1733,15 @@ s32 Warrior_TryBlock(Object *obj) {
     if (obj->vars.warrior.damageTaken != -5 && obj->vars.warrior.flashStep != -1 && obj->update != Warrior_SpellHitUpdate && obj->spellHit == 0
         && (obj->anim < obj->vars.warrior.animBase + 0xC7 || obj->anim >= obj->vars.warrior.animBase + 0xCA)) {
         if (obj->vid == 0x14 || obj->vid == 0x16) {
-            blocked = guRandom() % 3 == 0;
+            roll = guRandom() % 3;
         } else {
-            blocked = (guRandom() & 3) == 0;
+            roll = guRandom() & 3;
         }
-        if (!blocked) {
-            return blocked;
+        blocked = roll == 0;
+        if (blocked) {
+            Spark_Create(obj->worldPos[0], obj->worldPos[1] + obj->height - 50.0f, obj->worldPos[2]);
+            Audio_PlaySfxAt(guRandom() % 2 + 0x86, 0, 4000.0f, obj->worldPos, 0);
         }
-        Spark_Create(obj->worldPos[0], obj->worldPos[1] + obj->height - 50.0f, obj->worldPos[2]);
-        Audio_PlaySfxAt(guRandom() % 2 + 0x86, 0, 4000.0f, obj->worldPos, 0);
         return blocked;
     }
     return 0;

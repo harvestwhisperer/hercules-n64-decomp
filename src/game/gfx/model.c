@@ -723,8 +723,7 @@ s32 ModelActor_AnimOnce(Object *obj) {
 }
 
 /* Sets the animation to fraction `t` of its length (clamped to the last frame); returns 1 at
- * the end. The ROM converts the frame count to float twice; this C converts it once. */
-#ifdef NON_MATCHING
+ * the end. */
 s32 ModelActor_AnimSetFraction(Object *obj, f32 t) {
     SkaAnim *anim = obj->skaAnim;
     s32 last;
@@ -734,7 +733,8 @@ s32 ModelActor_AnimSetFraction(Object *obj, f32 t) {
         return 1;
     }
     last = anim->data->keyCount - 1;
-    frame = last * t;
+    frame = last;
+    frame *= t;
     if (frame > last) {
         ska_anim_set_time(anim, last);
         obj->animTime = anim->time;
@@ -745,13 +745,8 @@ s32 ModelActor_AnimSetFraction(Object *obj, f32 t) {
         return 0;
     }
 }
-#else
-INCLUDE_ASM("src/game/gfx/model", ModelActor_AnimSetFraction);
-#endif
 
-/* Sets the animation to the position of `value` in [lo, hi] (clamped). The ROM converts the
- * frame count to float twice; this C converts it once. */
-#ifdef NON_MATCHING
+/* Sets the animation to the position of `value` in [lo, hi] (clamped). */
 s32 ModelActor_AnimSetRange(Object *obj, s32 value, s32 lo, s32 hi) {
     SkaAnim *anim = obj->skaAnim;
     s32 range = hi - lo;
@@ -759,17 +754,14 @@ s32 ModelActor_AnimSetRange(Object *obj, s32 value, s32 lo, s32 hi) {
     f32 t;
     f32 frame;
 
-    if (value < lo) {
-        value = lo;
-    } else if (value > hi) {
-        value = hi;
-    }
+    value = (value < lo) ? lo : (value > hi) ? hi : value;
     t = (f32)(value - lo) / (f32)range;
     if (anim == NULL) {
         return 0;
     }
     last = anim->data->keyCount - 1;
-    frame = last * t;
+    frame = last;
+    frame *= t;
     if (frame > last) {
         frame = last;
     } else if (frame <= 0.0f) {
@@ -779,9 +771,6 @@ s32 ModelActor_AnimSetRange(Object *obj, s32 value, s32 lo, s32 hi) {
     obj->animTime = anim->time;
     return 0;
 }
-#else
-INCLUDE_ASM("src/game/gfx/model", ModelActor_AnimSetRange);
-#endif
 
 /* Starts animation `anim` (ska slot) at `speed` unless it is already playing; the actor's own
  * animation (`animBase + 0xC0`) plays at double speed, and model 9 blends over 8 frames. */

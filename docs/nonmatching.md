@@ -46,6 +46,29 @@ Statement-level probes for big functions are in `research/nonmatching/probes/`:
 - `m2c_ours.py` runs m2c on our object (from `compare_func.py --keep`).
 - `ndiff.py` diffs two m2c outputs with temporaries and labels normalized.
 
+### Permuter
+
+```
+tools/permuter_setup.py src/game/math/mathutil.c iatan us      # -> build/permuter/iatan-us/
+timeout 600 python3 $PERMUTER_DIR/permuter.py build/permuter/iatan-us -j4 --best-only --stop-on-zero
+```
+
+`permuter_setup.py` preprocesses the TU with `-DNON_MATCHING -DPERMUTER` (which empties
+`INCLUDE_ASM`), prunes it to the function and what it uses (`base.c`), assembles the ROM's
+`asm/<ver>/nonmatchings/<tu>/<func>.s` as `target.o`, and writes a `compile.sh` running the build's
+SN cc1n64 + modern-asn64 path. The score includes relocation symbols, so unlike `compare_func.py`
+it sees wrong globals and the order of stores to different globals. Results go to
+`output-<score>-<n>/` (`diff.txt` against `base.c`). Port a score-0 candidate back only if it does
+what the original C does and reads like written code: no `volatile`, value-changing casts, dummy
+statements or `if (1)`.
+
+Both the permuter score and `compare_func.py` mask the target of a `j` inside the function, so a
+score-0 candidate can jump to the wrong label (seen in `Save_ReadFile`); `make` catches it, or
+`objdump -dr` both objects and compare. `cc1n64 -dl -dg` (in `compile.sh`, on `base.c`) writes
+`.lreg`/`.greg` dumps with each pseudo's references, live length and allocation order: they tell
+an `$s` swap from a local-vs-global allocation split (`PointInCone`: the `angle` copy lives in one
+block and is allocated first) from a near-tie in priority (`Solid_Contact`: 0.4231 vs 0.4225).
+
 ## Tiers
 
 | tier | meaning |
@@ -61,34 +84,34 @@ Statement-level probes for big functions are in `research/nonmatching/probes/`:
 `suspect` or `different`. `fix` is `match` (a C change gives a full `.text` match, tested on a
 copy), `partial`, or `tool` (fixed in the toolchain emulation).
 
-### Snapshot (2026-11-28, 118 functions)
+### Snapshot (2026-11-28, 92 functions)
 
 | tier | count |
 |---|---|
 | T0 | 1 |
-| A | 32 |
-| B | 41 |
+| A | 15 |
+| B | 32 |
 | C | 44 |
 | D | 0 |
 | E | 0 |
 
-The review covered 167 functions. 49 of them now match with the fixes below, and the 8
+The review covered 167 functions. 75 of them now match with the fixes below, and the 8
 behaviour differences are fixed in the C; those six functions that still don't match are tier C.
 
 The most common tags are:
 
 | tag | functions |
 |---|---|
-| `cascade` | 40 |
-| `reg-s-perm` | 38 |
+| `cascade` | 39 |
 | `frame` | 30 |
-| `cross-jump` | 24 |
-| `block-order` | 22 |
-| `reg-temp` | 22 |
-| `sched-store-order` | 19 |
+| `reg-s-perm` | 28 |
+| `cross-jump` | 23 |
+| `block-order` | 20 |
 | `reg-extra-sreg` | 18 |
-| `sched-other` | 17 |
-| `reg-float` | 17 |
+| `reg-temp` | 17 |
+| `sched-store-order` | 15 |
+| `insn-select` | 14 |
+| `const-materialize` | 14 |
 
 Many existing `NON_MATCHING` comments were incomplete or wrong (`comment_accurate: false` in the
 reviews); refresh them when the function is next touched.
@@ -140,6 +163,27 @@ Checks that find this kind of bug:
 | `Hercules_CreateNpc`, `Serena_CreateNpc`, `Serena_InitNpc` | `floorY = y` right after `worldPos[2] = z` |
 | `Iolaus_CreateNpc`, `Iolaus_InitNpc` | `worldPos[0..2]` and `floorY` right after `renderState` |
 | `EarthSpell_Create` | both loops store `kind, priority, alpha, update, floorY` in that order |
+| `iatan`, `Hercules_Footsteps`, `Cyclops_Footsteps` | one block wrapped in `do { ... } while (0);` (permuter): the search after the sign flip; `step2 = 30.0f; bank = 2;` in `case 0x176`; the second-step `if` body |
+| `Warrior_Wander` | `do { anim = obj->anim; walkTimer--; } while (0);`, the heading fields read before the timers, `MulSin/MulCos(speed * 120.0f, ...)` passed directly in the sector branch |
+| `Satyr_KnockedDown` | `s16 speed = 0;` (permuter; the values are 0..1700) |
+| `Bird_Update` | the `% 4` result through a temporary: `pick = (...) % 4; next = pick; switch (next)` |
+| `Serena_WalkPath`, `Iolaus_WalkPath`, `Hercules_WalkPath` | the path point read into `px`/`pz` before `dx = worldPos[0] - px`; `gSectorCamera = NULL;` before `obj->update = ...` (the object's store order is the ROM's) |
+| `Iolaus_Attack` | no final `return TRUE;`: `$v0` keeps the 1 of the `groundState == 1` test, as `Hercules_Attack` |
+| `Cyclops_Fight` | the else branch computes `dx`/`dz` into the run branch's locals before `atan2s(dx, dz)` |
+| `ModelActor_AnimSetFraction`, `ModelActor_AnimSetRange` | `frame = last; frame *= t;` (the ROM's second `cvt.s.w`); the clamp as `value = (value < lo) ? lo : (value > hi) ? hi : value;` |
+| `Weather_Create` | each branch sets its own `b` and `scale[0..2]` (the compiler merges the tails as the ROM); `kind` right after `fadeStep` |
+| `ParticleGen_Draw` | `vtx = vtxBuf; vtx += count * (gFrameCount & 1) * 4;`; the no-rotation corners stored x then y per corner |
+| `ParticleGen_Update` | separate `particles`/`vtx` variables instead of reusing `buf`; early `state = 2; break;` exits |
+| `Obj_FindNearestInCone` | tail `if (orBehind) { return best != NULL ? best : bestBehind; } return best;` |
+| `Solid_Contact` | `if (damage) { if (dist <= maxDist) push = FALSE; else return result; } else return result;` |
+| `Mnem_Update` | rock setup stores in the order floorY, radius, height, collision, weight, kind |
+| `Pak_ReadFile` | `ret = osPfsFindFile(...); if (ret == PFS_ERR_INVALID)` instead of the call in the test |
+| `Mempak_SaveCheckpoint` | `if (gPakDamaged) return 8;` first; then `if (sPakChanged \|\| sPakNoSaveFile \|\| gPakDamaged) return 8; return 17;` |
+| `Pak_DecodeName` | `i = 0` before the memset, `for (p = src, dst = sPakNameBuf; i < len; i++) { c = *p++; ...`, a `char ch` temporary |
+| `Inventory_FillPage` | the clear loop counts up |
+| `Game_InitGlobals` | `gFrameCount`, `D_800BCA30`, the fog globals and `gFogEnabled = 1` first (stores to different globals: only the permuter and `make` see this) |
+| `Save_ReadFile` | success path `goto end;` to the `return ok;`; the shared `"HERCULES"` (`D_800018CC`, also used by `Save_WriteSlot`, still asm) defined before it and passed instead of a literal |
+| `RotMat_LoadObjF` | `sx = obj->scale[0]; sx /= 256.0;` per axis |
 | `Obj_Distance` | none needed: `modern-asn64.py` now puts a `nop` between a mul and a `mul.s` hoisted out of the next branch's delay slot, as asn64 does |
 
 `FrontEnd_LanguageMenuUpdate` (T0) matches `.text`, but its `{255,255,255,255}` initializer is
@@ -174,6 +218,27 @@ So:
    needed a small search here.
 4. A temporary holding a call result changes the order of the next call's arguments against a
    float load. Store the result into its field and read it back from there (`Iolaus_Create`).
+
+**`do { ... } while (0)` around one statement or block.** The permuter's most frequent score-0
+change, and the first thing to try on an `$s` swap: it matched `iatan`, `Hercules_Footsteps`,
+`Cyclops_Footsteps` and `Warrior_Wander`, and fixed one of the two swaps in `Cyclops_Wander`.
+Probably gcc 2.7's register priority counts references inside a loop at double weight, so the
+variable used inside the (one-iteration) loop wins the lower register. The original code likely
+had macros of this shape. `tools/nm_wrapscan.py <file.c> <func>` tries the wrap around every
+statement and pair of statements and lists the variants that lower the diff.
+
+**Assign, then modify.** `v = load; v /= k;` or `frame = last; frame *= t;` instead of one
+expression: the second form keeps the ROM's float registers (`RotMat_LoadObjF`) and stops the
+CSE of a repeated `cvt.s.w` (`ModelActor_AnimSetFraction`/`Range`). Reading a global or array
+operand into a local before the `sub.s` fixed swapped `sub.s` operands in the three `*_WalkPath`.
+
+**A call result tested inline.** `ret = f(); if (ret == X)` against `if (f() == X)`, and several
+early-return tests joined into one `if (a || b || c)`, matched two Controller Pak functions.
+
+**One variable per value.** A variable that holds two values, or a pointer offset after it is set,
+changes `$s` choice: split it (`ParticleGen_Update`) or initialize in two steps
+(`ParticleGen_Draw`). Grouping of a test's early returns (nesting vs `||`) changes the RTL
+instruction count and with it `$s` choice and `bnel` (`Solid_Contact`, `Obj_FindNearestInCone`).
 
 **`$s` register swaps.** Give the variable that should get the lower-numbered register one more
 reference: a chained assignment (`obj->rotY = angle = f()`) or an assignment inside a condition

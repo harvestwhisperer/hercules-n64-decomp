@@ -174,8 +174,7 @@ s32 RotMat_LoadObj(Object *obj, s32 rot[3][3], s32 arg2) {
     return rot_num - 1;
 }
 
-#ifdef NON_MATCHING
-/* Float version of RotMat_LoadObj. Matches except for float register allocation. */
+/* Float version of RotMat_LoadObj. */
 s32 RotMat_LoadObjF(Object *obj, f32 rot[3][3], s32 arg2) {
     f32 tmp[3][3];
     f32 mf[4][4];
@@ -196,9 +195,12 @@ s32 RotMat_LoadObjF(Object *obj, f32 rot[3][3], s32 arg2) {
     } else {
         m = rot;
     }
-    sx = obj->scale[0] / 256.0;
-    sy = obj->scale[1] / 256.0;
-    sz = obj->scale[2] / 256.0;
+    sx = obj->scale[0];
+    sx /= 256.0;
+    sy = obj->scale[1];
+    sy /= 256.0;
+    sz = obj->scale[2];
+    sz /= 256.0;
     mf[0][0] = sx * m[0][0];
     mf[0][1] = sx * m[1][0];
     mf[0][2] = sx * m[2][0];
@@ -226,9 +228,6 @@ s32 RotMat_LoadObjF(Object *obj, f32 rot[3][3], s32 arg2) {
     }
     return rot_num - 1;
 }
-#else
-INCLUDE_ASM("src/game/math/matrix", RotMat_LoadObjF);
-#endif
 
 /* Writes a fixed-point matrix (Q15 rotation, translation `pos`) to `mtx` without loading it. */
 void RotMat_Build(s16 *p, s32 rot[3][3], s32 arg2, f32 *pos) {

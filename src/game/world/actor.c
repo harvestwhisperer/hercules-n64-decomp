@@ -747,8 +747,6 @@ s32 Obj_FacingEachOther(Object *obj, Object *target, s32 angle) {
     return TRUE;
 }
 
-/* Saved-register allocation differs (obj, best, bestBehindDist). */
-#ifdef NON_MATCHING
 /* Nearest object of type lo..hi within `range` (horizontal) inside obj's cone of width `angle`;
  * when there is none and `orBehind`, the nearest one within `range` outside the cone. */
 Object *Obj_FindNearestInCone(Object *obj, s32 lo, s32 hi, s32 range, s32 angle, s32 orBehind) {
@@ -775,15 +773,10 @@ Object *Obj_FindNearestInCone(Object *obj, s32 lo, s32 hi, s32 range, s32 angle,
         }
     }
     if (orBehind) {
-        if (best == NULL) {
-            return bestBehind;
-        }
+        return best != NULL ? best : bestBehind;
     }
     return best;
 }
-#else
-INCLUDE_ASM("src/game/world/actor", Obj_FindNearestInCone);
-#endif
 
 /* Nearest object of type lo..hi within `range` (horizontal) of `obj`; Obj_FindTypeRange's
  * flag is `arg4`; with `checkLine`, only objects not hidden behind a wall. */
@@ -2213,8 +2206,6 @@ void Obj_FallToFloor(Object *obj) {
  * hit (Obj_TakeDamage) when facing the object. Outside the extents but within `range` (x, y,
  * z) and `maxDist` it is not pushed. Returns 1 when a hit was dealt; bails out (no value)
  * while the object is inactive (draw Obj_NoOp). */
-/* Register allocation differs: the y extent and the distance limit swap $s2/$s3. */
-#ifdef NON_MATCHING
 s32 Solid_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damage) {
     s32 result = 0;
     s32 push = TRUE;
@@ -2319,13 +2310,15 @@ s32 Solid_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
     }
     dist = Obj_Distance(other, obj, 1, 0);
     if (dist > size) {
-        if (!damage) {
+        if (damage) {
+            if (dist <= maxDist) {
+                push = FALSE;
+            } else {
+                return result;
+            }
+        } else {
             return result;
         }
-        if (dist > maxDist) {
-            return result;
-        }
-        push = FALSE;
     }
     if (push) {
         Obj_PushOut(other, obj, size, dist);
@@ -2344,9 +2337,6 @@ s32 Solid_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
     }
     return result;
 }
-#else
-INCLUDE_ASM("src/game/world/actor", Solid_Contact);
-#endif
 
 /* Plays the sound of a hit with weapon/effect kind `kind` at the object (default 0x43). */
 void Actor_PlayFootstep(Object *obj, s32 kind) {

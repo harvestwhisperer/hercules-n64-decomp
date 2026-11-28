@@ -1275,16 +1275,16 @@ Object *Bird_Create(s32 x, s32 y, s32 z) {
 }
 
 /* Roaming animal: on arrival (arrived) picks one of the other three points (pointIndex),
- * copies it to target and walks there (Obj_MoveTowards).
- * NON_MATCHING: one temporary of the `% 4` in $a1 instead of $v0. */
-#ifdef NON_MATCHING
+ * copies it to target and walks there (Obj_MoveTowards). */
 void Bird_Update(Object *obj) {
+    s32 pick;
     s32 next;
 
     Obj_Distance(obj, gPlayer, 1, 1);
     Obj_SavePos(obj);
     if (obj->vars.roamer.arrived == 1) {
-        next = (obj->vars.roamer.pointIndex + guRandom() % 3 + 1) % 4;
+        pick = (obj->vars.roamer.pointIndex + guRandom() % 3 + 1) % 4;
+        next = pick;
         switch (next) {
             case 0:
                 obj->vars.roamer.arrived = 0;
@@ -1323,9 +1323,6 @@ void Bird_Update(Object *obj) {
         obj->vars.roamer.arrived = 1;
     }
 }
-#else
-INCLUDE_ASM("src/game/actors/npc", Bird_Update);
-#endif
 
 /* Creates a hopping animal (model 0x32, type 0x3B) at (x, y, z), home (home). */
 Object *Frog_Create(s32 x, s32 y, s32 z) {

@@ -2807,21 +2807,21 @@ void Hercules_LockedUpdate(Object *obj) {
 
 /* Walks the scripted path move.walk.path (gHerculesPaths), point move.walk.point, with the controls locked; after its
  * last point (one earlier during a demo, which then sets gDemoEnded) gives control back. */
-#ifdef NON_MATCHING
-/* NON_MATCHING: float registers of dx/dz and the order of the camera call arguments (as in
- * Serena_WalkPath). */
 void Hercules_WalkPath(Object *obj) {
     f32 dx;
     f32 dz;
     s32 demo;
     s32 skip;
+    f32 px, pz;
 
     Obj_SavePos(obj);
     if (obj->vars.hercules.hold.carried != NULL) {
         Obj_PutDown(obj, 1);
     }
-    dx = obj->worldPos[0] - gHerculesPaths[obj->vars.hercules.move.walk.path].pts[obj->vars.hercules.move.walk.point].x;
-    dz = obj->worldPos[2] - gHerculesPaths[obj->vars.hercules.move.walk.path].pts[obj->vars.hercules.move.walk.point].z;
+    px = gHerculesPaths[obj->vars.hercules.move.walk.path].pts[obj->vars.hercules.move.walk.point].x;
+    pz = gHerculesPaths[obj->vars.hercules.move.walk.path].pts[obj->vars.hercules.move.walk.point].z;
+    dx = obj->worldPos[0] - px;
+    dz = obj->worldPos[2] - pz;
     if (sqrtf(dx * dx + dz * dz) < 100.0f) {
         obj->vars.hercules.move.walk.point++;
         demo = gDemoPlaying;
@@ -2830,8 +2830,8 @@ void Hercules_WalkPath(Object *obj) {
             if (demo != 0) {
                 gDemoEnded = 1;
             } else {
-                obj->update = Hercules_Update;
                 gSectorCamera = NULL;
+                obj->update = Hercules_Update;
                 obj->vars.hercules.move.walk.point = 0;
                 gCamera->unk_28 = -1;
                 Camera_SetMode(gCamera, 2, 0);
@@ -2854,9 +2854,6 @@ void Hercules_WalkPath(Object *obj) {
         Hercules_Footsteps(obj, gFootstepSfx, 0);
     }
 }
-#else
-INCLUDE_ASM("src/game/player/hercules", Hercules_WalkPath);
-#endif
 
 /* Scripted walk paths. */
 static const Vec3f D_8000602C = { 5205.0f, 0.0f, -4845.0f };
@@ -2982,8 +2979,6 @@ void Hercules_InitPaths(Object *obj) {
  * the walk/run animations and the next sound at the second; the swim animations 0x172/0x173
  * play a random splash of bank 2, 0x176 sound 0x5D. Surface 0x8B uses bank 1.
  * D_800B6AF8/D_800B6AFC: first/second step played. */
-#ifdef NON_MATCHING
-/* NON_MATCHING: $s1/$s2 swapped between `obj` and `bank`. */
 void Hercules_Footsteps(Object *obj, s32 surface, s32 bank) {
     s32 sfx = surface;
     f32 step1;
@@ -3022,8 +3017,10 @@ void Hercules_Footsteps(Object *obj, s32 surface, s32 bank) {
             break;
         case 0x176:
             sfx = 0x5D;
-            step2 = 30.0f;
-            bank = 2;
+            do {
+                step2 = 30.0f;
+                bank = 2;
+            } while (0);
             break;
         case 0x173:
             bank = 2;
@@ -3063,6 +3060,3 @@ void Hercules_Footsteps(Object *obj, s32 surface, s32 bank) {
         }
     }
 }
-#else
-INCLUDE_ASM("src/game/player/hercules", Hercules_Footsteps);
-#endif

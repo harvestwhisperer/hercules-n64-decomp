@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+"""Try `do { ... } while (0)` around each statement of a NON_MATCHING function.
+
+    tools/nm_wrapscan.py [-v us] [--span 2] [-j 8] <file.c> <func> [func ...]
+
+For every run of 1..span consecutive single-line statements in the function's C (under
+`#ifdef NON_MATCHING`), the run is wrapped in `do { ... } while (0);` and compiled with
+tools/compare_func.py -D NON_MATCHING; each variant that lowers the count of differing
+instructions is printed, best first, and MATCH variants are flagged. The wrap does not change what
+the code does; lines with `break`/`continue` (which the wrap would capture), declarations, labels and
+`case`s are skipped. Matches still need checking in the other versions and with `make`, because
+compare_func masks relocated fields.
+"""
+import argparse, re, subprocess, sys, tempfile
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DECL = re.compile(r"^(static\s+|const\s+|volatile\s+|register\s+|unsigned\s+|signed\s+)*"
+                  r"(void|char|short|int|long|float|double|[su](8|16|32|64)|f32|f64|[A-Z]\w*)\b[\s\*]*\w+\s*(\[[^\]]*\]\s*)*(=.*)?;$")
+
+
+def func_lines(lines: list[str], func: str) -> tuple[int, int]:
+    pat = re.compile(r"^\w[^;]*\b%s\s*\(" % re.escape(func))
+    for i, l in enumerate(lines):
+        if pat.match(l) and l.rstrip().endswith("{"):
+            for j in range(i + 1, len(lines)):
+                if lines[j] == "}":
+                    return i, j
+    sys.exit(f"{func}: definition not found")
+
+
+def wrappable(l: str) -> bool:
+    s = l.strip()
+    if not s.endswith(";") or s.count("(") != s.count(")") or s.count("{") or s.count("}"):
+        return False
+    if re.search(r"\b(break|continue|case|default)\b", s) or DECL.match(s) or s.startswith("#"):
+        return False
+    return True
+
+
+def score(src: str, ver: str, func: str, tmpdir: Path, k: int) -> tuple[str, int]:
+    f = tmpdir / f"v{k}.c"
+    f.write_text(src)
+    r = subprocess.run([sys.executable, str(ROOT / "tools/compare_func.py"), "-v", ver, "-D", "NON_MATCHING",
+                        "--opt=-O2 -fno-builtin", str(f), func], cwd=ROOT, capture_output=True, text=True)
+    first = (r.stdout + r.stderr).splitlines()[:1]
+    line = first[0] if first else "?"
+    if ": MATCH" in line:
+        return line, 0
+    m = re.search(r"DIFF \((\d+) insn", line)
+    return line, int(m.group(1)) if m else 10**6
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("-v", "--version", default="us")
+    ap.add_argument("--span", type=int, default=2, help="wrap runs of 1..SPAN statements (default 2)")
+    ap.add_argument("-j", type=int, default=8)
+    ap.add_argument("c_file", type=Path)
+    ap.add_argument("funcs", nargs="+")
+    a = ap.parse_args()
+    text = (ROOT / a.c_file).read_text()
+    lines = text.split("\n")
+    (ROOT / "build/wrapscan").mkdir(parents=True, exist_ok=True)
+    for func in a.funcs:
+        start, end = func_lines(lines, func)
+        ok = [i for i in range(start + 1, end) if wrappable(lines[i])]
+        variants = []
+        for i in ok:
+            for n in range(1, a.span + 1):
+                run = list(range(i, i + n))
+                if any(j not in ok for j in run):
+                    break
+                ind = lines[i][:len(lines[i]) - len(lines[i].lstrip())]
+                new = lines[:i] + [ind + "do {"] + ["    " + lines[j] for j in run] + [ind + "} while (0);"] + lines[i + n:]
+                variants.append((i + 1, n, "\n".join(new)))
+        with tempfile.TemporaryDirectory(dir=ROOT / "build/wrapscan") as td:
+            base_line, base = score(text, a.version, func, Path(td), -1)
+            with ThreadPoolExecutor(a.j) as ex:
+                res = list(ex.map(lambda kv: score(kv[1][2], a.version, func, Path(td), kv[0]), enumerate(variants)))
+        print(f"{func}: base {base} differing ({len(variants)} variants)")
+        better = sorted((r[1], v[0], v[1]) for v, r in zip(variants, res) if r[1] < base)
+        for d, ln, n in better[:15]:
+            tag = "MATCH" if d == 0 else f"{d} differ"
+            print(f"  {tag:10} line {ln}{'-%d' % (ln + n - 1) if n > 1 else ''}: {lines[ln - 1].strip()[:80]}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

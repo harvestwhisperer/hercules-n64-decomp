@@ -112,8 +112,6 @@ void Mnem_Defeated(Object *obj) {
 }
 
 /* Main update: dies when out of health, faces the player and runs the state. */
-#ifdef NON_MATCHING
-/* Scheduling of the stores that set up the picked-up rock differs (10 instructions). */
 void Mnem_Update(Object *obj) {
     Object *rock;
     Object *child;
@@ -222,11 +220,11 @@ void Mnem_Update(Object *obj) {
                 obj->vars.mnem.unk_50 = 0;
                 rock->vars.mnemRock.hold.w = 0;
                 rock->attachMtx = &gMnemPalmMtx;
-                rock->vars.mnemRock.weight = 4000;
                 rock->floorY = obj->worldPos[1];
                 rock->radius = 120.0f;
                 rock->height = 250.0f;
                 rock->collision = 0;
+                rock->vars.mnemRock.weight = 4000;
                 rock->vars.mnemRock.kind = 1;
                 rock->vars.mnemRock.alpha = 0;
                 rock->unk_28 = 0;
@@ -302,9 +300,6 @@ void Mnem_Update(Object *obj) {
             break;
     }
 }
-#else
-INCLUDE_ASM("src/game/actors/mnem", Mnem_Update);
-#endif
 
 /* Hurt: hides the glow, after 12 frames plays a hurt cry, releases what it holds. */
 void Mnem_Hurt(Object *obj) {

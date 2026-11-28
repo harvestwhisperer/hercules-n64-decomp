@@ -1429,17 +1429,18 @@ void Serena_LockedUpdate(Object *obj) {
 
 /* Walks the scripted path `path` (gSerenaPath), point pathPoint, with the controls locked; after its
  * last point (one earlier during a demo, which then sets gDemoEnded) gives control back. */
-#ifdef NON_MATCHING
-/* NON_MATCHING: float registers of dx/dz and the order of the camera call arguments. */
 void Serena_WalkPath(Object *obj) {
     f32 dx;
     f32 dz;
     s32 demo;
     s32 skip;
+    f32 px, pz;
 
     Obj_SavePos(obj);
-    dx = obj->worldPos[0] - gSerenaPath[obj->vars.serena.path].pts[obj->vars.serena.pathPoint].x;
-    dz = obj->worldPos[2] - gSerenaPath[obj->vars.serena.path].pts[obj->vars.serena.pathPoint].z;
+    px = gSerenaPath[obj->vars.serena.path].pts[obj->vars.serena.pathPoint].x;
+    pz = gSerenaPath[obj->vars.serena.path].pts[obj->vars.serena.pathPoint].z;
+    dx = obj->worldPos[0] - px;
+    dz = obj->worldPos[2] - pz;
     if (sqrtf(dx * dx + dz * dz) < 100.0f) {
         obj->vars.serena.pathPoint++;
         demo = gDemoPlaying;
@@ -1448,8 +1449,8 @@ void Serena_WalkPath(Object *obj) {
             if (demo != 0) {
                 gDemoEnded = 1;
             } else {
-                obj->update = Serena_Update;
                 gSectorCamera = NULL;
+                obj->update = Serena_Update;
                 obj->vars.serena.pathPoint = 0;
                 gCamera->unk_28 = -1;
                 Camera_SetMode(gCamera, 2, 0);
@@ -1472,9 +1473,6 @@ void Serena_WalkPath(Object *obj) {
         Serena_Footsteps(obj, gFootstepSfx, 0);
     }
 }
-#else
-INCLUDE_ASM("src/game/player/serena", Serena_WalkPath);
-#endif
 
 /* Scripted walk paths of areas 0x14 and 0x3D. */
 static const Vec3f D_80006764[1] = {

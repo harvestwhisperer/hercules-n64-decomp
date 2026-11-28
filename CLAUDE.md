@@ -79,6 +79,9 @@ root, untracked.
 - Non-matching functions: `tools/nm_inventory.py` measures all of them per version; tiers, behaviour
   differences and fix recipes are in `research/nonmatching/tiers.csv` and `docs/nonmatching.md`
   (add a tier row when a function goes under `NON_MATCHING`, drop it when it matches).
+  `tools/permuter_setup.py <file.c> <func> [ver]` prepares a decomp-permuter directory
+  (`build/permuter/<func>-<ver>/`) for one of them; `tools/nm_wrapscan.py <file.c> <func>` tries
+  `do { } while (0)` around each statement (a common fix for `$s` register swaps).
 - Research tools: `tools/version_map.py <ver> [--apply]` (cross-version function mapping into the
   atlas), `tools/data_map.py [--apply]` (same for data/rodata/bss labels; run after functions are
   mapped and all versions are built), `tools/tu_scan.py` / `tools/tu_evidence.py` /

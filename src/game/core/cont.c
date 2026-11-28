@@ -358,15 +358,14 @@ s32 Pak_DeleteNote(s32 fileNo) {
 
 /* Reads `size` bytes of the file `name` from the Controller Pak of port 0 (`buf` is filled
  * with '*' first); returns the bytes read, 0 on failure. */
-#ifdef NON_MATCHING
-/* The result is computed in $s0 instead of $v0. */
 s32 Pak_ReadFile(char *name, void *buf, s32 size) {
     s32 fileNo;
     s32 ret;
 
     Pak_Lock();
-    if (osPfsFindFile(&gPfs[0], PAK_COMPANY_CODE, PAK_GAME_CODE, (u8 *)Pak_EncodeName(name), (u8 *)D_800014C0,
-                      &fileNo) == PFS_ERR_INVALID) {
+    ret = osPfsFindFile(&gPfs[0], PAK_COMPANY_CODE, PAK_GAME_CODE, (u8 *)Pak_EncodeName(name), (u8 *)D_800014C0,
+                        &fileNo);
+    if (ret == PFS_ERR_INVALID) {
         Pak_Unlock();
         return 0;
     }
@@ -375,9 +374,6 @@ s32 Pak_ReadFile(char *name, void *buf, s32 size) {
     Pak_Unlock();
     return ret == 0 ? size : 0;
 }
-#else
-INCLUDE_ASM("src/game/core/cont", Pak_ReadFile);
-#endif
 
 /* Looks for the "HERCULES" file and sets the pak changed / file missing / inconsistent flags. */
 s32 Pak_FindSaveFile(void) {
@@ -473,27 +469,26 @@ char *Pak_EncodeName(char *src) {
 }
 
 /* Converts up to `len` Controller Pak characters to ASCII in sPakNameBuf. */
-#ifdef NON_MATCHING
-/* Register allocation of the source pointer and the counter differ. */
 char *Pak_DecodeName(u8 *src, s32 len) {
-    char *dst = sPakNameBuf;
+    char *dst;
+    char ch;
     s32 i;
     u8 c;
+    u8 *p;
 
+    i = 0;
     memset(sPakNameBuf, 0, sizeof(sPakNameBuf));
-    for (i = 0; i < len; i++) {
-        c = *src++;
+    for (p = src, dst = sPakNameBuf; i < len; i++) {
+        c = *p++;
         if (c == 0) {
             break;
         }
-        *dst++ = (c >= 15 && c < 15 + 51) ? gPakCharTable[c - 15] : 0;
+        ch = (c >= 15 && c < 15 + 51) ? gPakCharTable[c - 15] : 0;
+        *dst++ = ch;
         *dst = '\0';
     }
     return sPakNameBuf;
 }
-#else
-INCLUDE_ASM("src/game/core/cont", Pak_DecodeName);
-#endif
 
 /* Free bytes on the Controller Pak of port 0. */
 s32 Pak_GetFreeBytes(void) {
@@ -523,30 +518,20 @@ s32 Mempak_CheckPak(void) {
 
 /* Mempak command 3: saves checkpoint gSaveSlot and checks the save file; 17 if all is well,
  * else 8. */
-#ifdef NON_MATCHING
-/* The final test of gPakDamaged branches the other way round. */
 s32 Mempak_SaveCheckpoint(void) {
-    if (!gPakDamaged) {
-        Save_WriteSlot(gSaveSlot);
-        Pak_Lock();
-        Pak_Scan(TRUE);
-        Pak_Unlock();
-        Pak_FindSaveFile();
-        if (sPakChanged) {
-            return 8;
-        }
-        if (sPakNoSaveFile) {
-            return 8;
-        }
-        if (!gPakDamaged) {
-            return 17;
-        }
+    if (gPakDamaged) {
+        return 8;
     }
-    return 8;
+    Save_WriteSlot(gSaveSlot);
+    Pak_Lock();
+    Pak_Scan(TRUE);
+    Pak_Unlock();
+    Pak_FindSaveFile();
+    if (sPakChanged || sPakNoSaveFile || gPakDamaged) {
+        return 8;
+    }
+    return 17;
 }
-#else
-INCLUDE_ASM("src/game/core/cont", Mempak_SaveCheckpoint);
-#endif
 
 /* Mempak command 5: checks port 0 for a usable Controller Pak and the save file. */
 s32 Mempak_CheckSave(void) {
