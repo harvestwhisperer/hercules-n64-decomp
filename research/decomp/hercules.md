@@ -58,6 +58,26 @@ area), `sMagicWindup`..`D_800B6AF0` (the running spell: wind-up, started, damage
 duration, range, mode flags), `D_800B6AF8`/`D_800B6AFC` (footstep flags); `.bss` `gHerculesPaths`
 (8 walk paths, `WalkPath[8]`, 0x380 bytes up to Serena's `gSerenaPath`).
 
+## Object views (ObjectVars)
+
+`include/types/vars_player.h`: `vars.hercules` (`HerculesVars`, the player form), `vars.herculesNpc`
+(`HerculesNpcVars`, type 0x27 from `Hercules_CreateNpc`/`Hercules_InitNpc`) and `vars.rockPiece`
+(`RockPieceVars`, the falling-rocks spell pieces of `func_8007059C`). Old → new: `unk_2C`
+attackChoice, `unk_30` flashStep, `unk_34` interactIcon, `unk_38` heldActor, `unk_3C` magicMode,
+`unk_40` actionState, `unk_44` stickSpeed, `unk_48` groundState, `unk_4C.w` hold.carried, `unk_50`
+carryState (`PlayerVars.busy`), `unk_54` lockTarget, `unk_5C`/`unk_60` move.climb.height/top or
+move.walk.point/path, `unk_68` knockdownDamage, `unk_70` comboBlocked, `unk_7C` guarding, `unk_80`
+sector, `unk_84` knockedDown, `unk_88` stickMag, `unk_8C` spellFrames, `unk_90` attackerSlots,
+`unk_9C` landing.fell / landing.climbSurface (both meanings used: the climb copies the climbable's
+`unk_30` there and the next landing then plays the hard-landing sound). NPC form: `unk_54` range,
+`unk_6C` trigger, `unk_80` landed (0 only for a new `ModelActor_Create` object). Evidence: the field
+list in the summary above and the code. Generic actor words use the shared views (`vars.actor`
+weight, downTimer, hold, range, flashStep, floorKind; `vars.prop.flashStep` on type 0x40;
+`vars.sprite.hitAnim` on `gHitEffect`). Still on `vars.raw`: other groups' types (liftable 0x20,
+climbable 0x22, push block 0x23, spawner 0x40, readables 3/0x48, gen-obj and follow cameras,
+markers, `gSkyObject`, coloured ground `D_800BDCE0`, the shatter actor's host, Quadruped `unk_58`,
+the grab markers `unk_58`/`unk_60` == -5).
+
 ## Functions
 
 | Function | What | Callers | Status | Proposed name |

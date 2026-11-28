@@ -55,6 +55,20 @@ Data owned: `.rodata` the three `DLIOLAS_*` strings, float pools, jump tables, `
 `gIolausDialogs` (dialog per area), `D_800B69C4`/`D_800B69C8` (footstep flags); `.bss` `gIolausPaths`
 (three walk paths, `WalkPath[3]`).
 
+## Object views (ObjectVars)
+
+`include/types/vars_player.h`: `vars.iolaus` (`IolausVars`, the player form) and `vars.iolausNpc`
+(`IolausNpcVars`, type 0x2A). Old → new: `unk_2C` attackChoice, `unk_30` flashStep, `unk_34`
+interactIcon, `unk_3C` magicMode (only cleared), `unk_40` actionState (the `(s32)` casts are gone),
+`unk_44` stickSpeed, `unk_48` groundState, `unk_50` guarding (`PlayerVars.busy`), `unk_54`
+lockTarget, `unk_58` comboBlocked, `unk_5C` move.climb.height or move.path, `unk_60`
+move.climb.top, `unk_68` knockdownDamage, `unk_70` knockedDown, `unk_78`/`unk_7C`/`unk_84`
+trailBase/trailTip/trailFull, `unk_80` sector, `unk_88` stickMag, `unk_8C` pathPoint, `unk_90`
+attackerSlots, `unk_9C` landing.fell / landing.climbSurface. NPC form: `unk_54` range, `unk_6C`
+trigger, `unk_80` landed. Evidence: the field list in the summary above and the code. Still on
+`vars.raw`: the trail effects' state `unk_50` (game.c `TrailEffect_Create`), push block 0x23,
+climbable 0x22, readables, cameras, markers, coloured ground, Cyclops `unk_5C`.
+
 ## Functions
 
 | Function | What | Callers | Status | Proposed name |
