@@ -2378,8 +2378,6 @@ s32 ParticleGen_UpdateSmoke(Object *obj) {
 /* Type 3: one dust particle per frame thrown out along the generator's heading; all share the
  * generator's dust alpha, which drops by 3 per particle update. Returns 2 (finished) once the
  * alpha is gone, the last particle has died and all maxCount have been spawned. */
-#ifdef NON_MATCHING
-/* Matches except for register allocation (count and the 1/100 multiplier swap $s6/$s7, float temporaries). */
 s32 ParticleGen_UpdateDust(Object *obj) {
     Particle *particles = obj->vars.pgen.particles;
     s32 state = obj->vars.pgen.state;
@@ -2409,6 +2407,7 @@ s32 ParticleGen_UpdateDust(Object *obj) {
             offset = RandRange(-90, 90);
             p->pos[0] = obj->worldPos[0] + MulSin(offset, obj->rotY);
             p->pos[2] = obj->worldPos[2] + MulCos(offset, obj->rotY);
+            p->pos[1] = obj->worldPos[1];
             spawned++;
             p->angle = 0;
             p->scaleX = size;
@@ -2416,7 +2415,6 @@ s32 ParticleGen_UpdateDust(Object *obj) {
             p->accel[0] = 0.0f;
             p->accel[1] = 0.0f;
             p->accel[2] = 0.0f;
-            p->pos[1] = obj->worldPos[1];
             speed = (f32)size * 30.0f / 3.0f + 40.0f;
             p->vel[0] = RandRange(-speed, speed);
             p->vel[1] = 100.0f;
@@ -2430,11 +2428,11 @@ s32 ParticleGen_UpdateDust(Object *obj) {
             p->unk_3E = RandRange(-0x500, 0x500);
         }
         if (p->active != 0) {
-            p->scaleY += 0.4f;
             p->pos[0] += (s32)p->vel[0] * gDeltaTicks / 100;
             p->pos[1] += p->vel[1] * gDeltaTicks / 100.0f;
             p->pos[2] += (s32)p->vel[2] * gDeltaTicks / 100;
             p->scaleX += 0.4f;
+            p->scaleY += 0.4f;
             p->color[3] = obj->vars.pgen.cfg.dust.alpha;
             obj->vars.pgen.cfg.dust.alpha -= 3;
             if (obj->vars.pgen.cfg.dust.alpha < 0) {
@@ -2442,18 +2440,17 @@ s32 ParticleGen_UpdateDust(Object *obj) {
             }
             if (obj->vars.pgen.cfg.dust.alpha == 0) {
                 p->active = 0;
-                if (--obj->vars.pgen.liveCount == 0 && obj->vars.pgen.spawn.dustCount == count) {
-                    return 2;
-                }
+                do {
+                    if (--obj->vars.pgen.liveCount == 0 && obj->vars.pgen.spawn.dustCount == count) {
+                        return 2;
+                    }
+                } while (0);
             }
             p->angle += p->unk_3E;
         }
     }
     return state;
 }
-#else
-INCLUDE_ASM("src/game/gfx/effects", ParticleGen_UpdateDust);
-#endif
 
 /* Type 4: sparks thrown up with random horizontal speed, spinning and fading as they fall back
  * under gravity; each dies on reaching the generator's height. With oneShot set the
@@ -2659,10 +2656,10 @@ s32 ParticleGen_UpdateOwnerBurst(Object *obj) {
  * spinning sprite (active 3). Spawns only in state 1; in state 3 the generator finishes (state 2)
  * once none is alive. */
 #ifdef NON_MATCHING
-/* Matches except for the stack slots of count/toSpawn/state and one float register. */
+/* Matches except for one float register pair in case 7: the ROM loads the 3.0f literal into $f0
+ * and converts the RandRange result into $f2 (ours the other way round). */
 s32 ParticleGen_UpdateShots(Object *obj) {
     Object *target = obj->vars.pgen.cfg.shots.target;
-    s32 state = obj->vars.pgen.state;
     s32 count = obj->vars.pgen.maxCount;
     Particle *particles = obj->vars.pgen.particles;
     Object *owner = obj->vars.pgen.cfg.shots.owner;
@@ -2672,6 +2669,7 @@ s32 ParticleGen_UpdateShots(Object *obj) {
     f32 from[3];
     s32 spawned;
     s32 toSpawn;
+    s32 state;
     s32 i;
     Particle *p;
     f32 dist;
@@ -2685,6 +2683,7 @@ s32 ParticleGen_UpdateShots(Object *obj) {
     s32 damage;
     s32 health;
 
+    state = obj->vars.pgen.state;
     aim[0] = target->worldPos[0];
     aim[1] = target->worldPos[1] + obj->vars.pgen.cfg.shots.aimHeight;
     aim[2] = target->worldPos[2];
@@ -3607,7 +3606,8 @@ void AmbientParticle_Circle(AmbientParticle *p) {
 }
 
 #ifdef NON_MATCHING
-/* Float register allocation differs (one more callee-saved register). */
+/* Float registers differ: the ROM converts unk_3C before the first sinf call and keeps dir in the
+ * 32768.0f literal's register. */
 /* Ambient particle that falls and sways (types 4 and 0x10, leaves): unk_3C sway amplitude,
  * unk_3E sway direction, unk_40/unk_42 phase and speed. */
 void AmbientParticle_Fall(AmbientParticle *p) {
@@ -3625,8 +3625,7 @@ void AmbientParticle_Fall(AmbientParticle *p) {
             break;
         case 1:
             p->pos[1] += p->vel[1] * gDeltaTicks / 100.0f;
-            sway = p->unk_3C;
-            sway = sway * sinf(((gFrameCount + p->unk_40) << p->unk_42) * 3.1415927f / 32768.0f) *
+            sway = p->unk_3C * sinf(((gFrameCount + p->unk_40) << p->unk_42) * 3.1415927f / 32768.0f) *
                    gDeltaTicks / 100.0f;
             dir = p->unk_3E * 3.1415927f / 32768.0f;
             p->pos[0] += sway * sinf(dir);

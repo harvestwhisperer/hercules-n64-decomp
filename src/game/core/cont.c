@@ -312,35 +312,32 @@ static const char sPakExtName[] = "";
 
 /* Writes slot `slot` (`size` bytes) of the file `name` on the Controller Pak of port 0,
  * creating it with room for three slots; returns the bytes written, 0 on failure. */
-#ifdef NON_MATCHING
-/* Register allocation of the first osPfsFindFile result and the constant 5 differ. */
 s32 Pak_WriteFile(char *name, void *buf, s32 size, s32 slot) {
     s32 fileNo;
     s32 ret;
+    s32 offset;
 
     Pak_Lock();
     Pak_Scan(TRUE);
     ret = osPfsFindFile(&gPfs[CONTROLLER_1], PAK_COMPANY_CODE, PAK_GAME_CODE, (u8 *)Pak_EncodeName(name), (u8 *)sPakExtName,
                         &fileNo);
-    slot *= size;
+    offset = slot * size;
     if (ret == PFS_ERR_INVALID) {
         if (osPfsAllocateFile(&gPfs[CONTROLLER_1], PAK_COMPANY_CODE, PAK_GAME_CODE, (u8 *)Pak_EncodeName(name),
                               (u8 *)sPakExtName, size * 3, &fileNo) == PFS_ERR_EXIST) {
             fatal_error("file exists");
         }
-        if (osPfsFindFile(&gPfs[CONTROLLER_1], PAK_COMPANY_CODE, PAK_GAME_CODE, (u8 *)Pak_EncodeName(name), (u8 *)sPakExtName,
-                          &fileNo) == PFS_ERR_INVALID) {
+        ret = osPfsFindFile(&gPfs[CONTROLLER_1], PAK_COMPANY_CODE, PAK_GAME_CODE, (u8 *)Pak_EncodeName(name), (u8 *)sPakExtName,
+                            &fileNo);
+        if (ret == PFS_ERR_INVALID) {
             Pak_Unlock();
             return 0;
         }
     }
-    ret = osPfsReadWriteFile(&gPfs[CONTROLLER_1], fileNo, PFS_WRITE, slot, size, buf);
+    ret = osPfsReadWriteFile(&gPfs[CONTROLLER_1], fileNo, PFS_WRITE, offset, size, buf);
     Pak_Unlock();
     return ret == 0 ? size : 0;
 }
-#else
-INCLUDE_ASM("src/game/core/cont", Pak_WriteFile);
-#endif
 
 /* Deletes note `fileNo` of the Controller Pak of port 0 and refreshes its state. */
 s32 Pak_DeleteNote(s32 fileNo) {

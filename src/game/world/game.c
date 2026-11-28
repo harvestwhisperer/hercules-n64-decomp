@@ -2118,8 +2118,6 @@ void Chest_Update(Object *obj) {
 /* Builds the dialog names of an area: gNpcDialogNames[i] "DLROOM_<room>_<i>" in the inside areas
  * (rooms numbered from AREA_ROOM1), else "DLV<first 4 letters of the area name>_<i>", and
  * gChestDialogNames[i] "DLCHEST_<area name>_<i>", for i 0..15. */
-/* NON_MATCHING: the ROM keeps area * 20 and the name table in separate registers */
-#ifdef NON_MATCHING
 void Area_MakeDialogNames(s32 area) {
     char prefix[16];
     s32 i;
@@ -2129,9 +2127,10 @@ void Area_MakeDialogNames(s32 area) {
         if ((area >= AREA_ROOM1 && area <= AREA_ROOM20) || (area >= AREA_ROOM21 && area <= AREA_ROOM25)) {
             sprintf(gNpcDialogNames[i], "DLROOM_%d_%d", area - (AREA_ROOM1 - 1), i);
         } else {
-            n = 4;
             if ((u32)strlen(gLevelTable[area].name) < 5) {
                 n = strlen(gLevelTable[area].name);
+            } else {
+                n = 4;
             }
             strncpy(prefix, strupr(gLevelTable[area].name), n);
             sprintf(gNpcDialogNames[i], "DLV%s_%d", prefix, i);
@@ -2141,9 +2140,6 @@ void Area_MakeDialogNames(s32 area) {
         sprintf(gChestDialogNames[i], "DLCHEST_%s_%d", strupr(gLevelTable[area].name), i);
     }
 }
-#else
-INCLUDE_ASM("src/game/world/game", Area_MakeDialogNames);
-#endif
 
 /* Crushes the player (sound SFX1_HERCULES_HURT + 0..2 at most every 8 frames, a hurt animation). */
 #define CRUSH_PLAYER()                                                                         \
@@ -2166,8 +2162,6 @@ INCLUDE_ASM("src/game/world/game", Area_MakeDialogNames);
  * moves only in the player's `sector`). It carries the player standing on it, pushes the player out
  * of its box, and with damage > 0 crushes the player on its leading side (`crushSides`) for
  * `damage`. sound is its sound emitter. */
-/* NON_MATCHING: the moved distance is made absolute before moved/distance are loaded */
-#ifdef NON_MATCHING
 void MovingTrap_Update(Object *obj) {
     f32 *pos;
     f32 *vel;
@@ -2178,7 +2172,6 @@ void MovingTrap_Update(Object *obj) {
     s32 contact = obj->vars.movingTrap.carrySides;
     s32 side = obj->vars.movingTrap.crushSides;
     s32 prev;
-    s32 moved;
     s32 delay;
     f32 x, y, z;
 
@@ -2250,11 +2243,7 @@ void MovingTrap_Update(Object *obj) {
             prev = *pos;
             *vel = obj->vars.movingTrap.speedOut * 10.0f;
             Obj_ApplyVelocity(obj);
-            moved = prev - *pos;
-            if (moved < 0) {
-                moved = -moved;
-            }
-            obj->vars.movingTrap.moved += moved;
+            obj->vars.movingTrap.moved += ABS((s32)(prev - *pos));
             if (obj->vars.movingTrap.moved >= obj->vars.movingTrap.distance || obj->vars.movingTrap.distance - obj->vars.movingTrap.moved <= 2.0f * gPlayer->radius) {
                 snap = 2;
                 if (obj->vars.movingTrap.speedOut < 0) {
@@ -2296,11 +2285,7 @@ void MovingTrap_Update(Object *obj) {
             prev = *pos;
             *vel = obj->vars.movingTrap.speedBack * 10.0f;
             Obj_ApplyVelocity(obj);
-            moved = prev - *pos;
-            if (moved < 0) {
-                moved = -moved;
-            }
-            obj->vars.movingTrap.moved += moved;
+            obj->vars.movingTrap.moved += ABS((s32)(prev - *pos));
             if (obj->vars.movingTrap.moved >= obj->vars.movingTrap.distance || obj->vars.movingTrap.distance - obj->vars.movingTrap.moved <= 2.0f * gPlayer->radius) {
                 snap = 4;
                 if (obj->vars.movingTrap.speedBack < 0) {
@@ -2366,9 +2351,6 @@ void MovingTrap_Update(Object *obj) {
         obj->update = Obj_NoOp;
     }
 }
-#else
-INCLUDE_ASM("src/game/world/game", MovingTrap_Update);
-#endif
 
 /* Leaves the current area: frees its resources and those of the players and effects. */
 void Area_Leave(void) {

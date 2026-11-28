@@ -203,9 +203,7 @@ restart:
     return -1;
 }
 
-#ifdef NON_MATCHING
-/* Merges each run of adjacent free blocks into one. Register allocation differs: the ROM keeps
- * word in $a0 and block in $a2 and sums ((run[0] & ~1) + 8) + (word & ~1) in that order. */
+/* Merges each run of adjacent free blocks into one. */
 void Heap_Coalesce(void) {
     s32 *run = NULL;
     s32 *block = sHeapStart;
@@ -219,9 +217,10 @@ void Heap_Coalesce(void) {
         }
         if (word & HEAP_FREE) {
             if (run != NULL) {
-                size = (run[0] & ~HEAP_FREE) + 8 + (word & ~HEAP_FREE);
-                block = run;
+                size = run[0] & ~HEAP_FREE;
+                size += (word & ~HEAP_FREE) + 8;
                 run[0] = size | HEAP_FREE;
+                block = run;
                 word = size;
             } else {
                 run = block;
@@ -232,9 +231,6 @@ void Heap_Coalesce(void) {
         block = (s32 *)((u8 *)block + ((word & ~HEAP_FREE) + 8));
     }
 }
-#else
-INCLUDE_ASM("src/game/core/heap", Heap_Coalesce);
-#endif
 
 #ifdef NON_MATCHING
 /* Shrinks the allocation at `ptr` to `size` bytes and frees the rest; returns `ptr`.

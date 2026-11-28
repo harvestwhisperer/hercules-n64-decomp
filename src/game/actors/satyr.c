@@ -936,8 +936,8 @@ Object *Arrow_Create(Object *shooter, Object *target) {
  * character takes the damage directly. Removed 60 frames after sticking in the ground, 80 after
  * firing or once the stuck-in target dies. */
 #ifdef NON_MATCHING
-/* Scheduling of the stores after a hit (velocity cleared before the position) and the gAimGaugePitch
- * store. */
+/* After a hit: the worldPos[2] store is scheduled before the velocity clear (ROM: after `stuck`), and
+ * gAimGaugePitch = 0.0f is stored from $f2 (ROM: $zero). */
 void Arrow_Update(Object *arrow) {
     f32 step[3];
     f32 toTarget[3];
@@ -1051,9 +1051,9 @@ void Arrow_Update(Object *arrow) {
                     }
                     arrow->worldPos[0] = x + along * step[0] / stepLen;
                     arrow->worldPos[1] = y + along * step[1] / stepLen;
+                    arrow->worldPos[2] = z + along * step[2] / stepLen;
                     arrow->vel[0] = arrow->vel[1] = arrow->vel[2] = 0.0f;
                     arrow->vars.arrow.stuck = 1;
-                    arrow->worldPos[2] = z + along * step[2] / stepLen;
                     arrow->vars.arrow.rotYAtHit = arrow->rotY;
                     arrow->vars.arrow.fireFrame = 0;
                     arrow->vars.arrow.targetRotY = target->rotY;

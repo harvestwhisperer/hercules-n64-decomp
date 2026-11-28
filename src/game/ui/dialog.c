@@ -684,17 +684,17 @@ INCLUDE_RODATA("src/game/ui/dialog", jtbl_80004E18);
 INCLUDE_RODATA("src/game/ui/dialog", D_80004E2C);
 
 /* Expands the %CURRINV% / %CURRNAME% tokens of `str` and word-wraps it into `lines` of at most
- * 26 characters, aligned on `x` by `align` (1 right, 2 centre, 4 left). Returns the line count.
- * Differs from the ROM only in the prologue: one register copy of gDialogText is missing. */
+ * 26 characters, aligned on `x` by `align` (1 right, 2 centre, 4 left). Returns the line count. */
 #ifdef NON_MATCHING
+/* NON_MATCHING: prologue order only: `tok` ($s3) is set before the gDialogTextTmp address ($s6)
+ * instead of after it (5 instructions). */
 s32 Dialog_LayoutText(char *str, s32 x, s32 align, DialogLine *lines, s32 maxLines) {
     char token[16];
-    char *tok = token;
-    char *out = gDialogText;
-    char *tmp = gDialogTextTmp;
     s32 numLines = 0;
     s32 expanded = FALSE;
     char *src = str;
+    char *tok = token;
+    char *out;
     char *pct;
     char *end;
     char *text;
@@ -702,15 +702,15 @@ s32 Dialog_LayoutText(char *str, s32 x, s32 align, DialogLine *lines, s32 maxLin
     char *textEnd;
     char *search;
     char *cut;
-    s32 fits;
 
-    out[0] = D_80004E2C[0];
+    gDialogText[0] = D_80004E2C[0];
+    out = gDialogText;
     while ((pct = strchr(src, '%')) != NULL) {
         expanded = TRUE;
         memset(token, 0, sizeof(token));
-        memset(tmp, 0, 256);
-        memcpy(tmp, src, pct - src);
-        strcat(out, tmp);
+        memset(gDialogTextTmp, 0, 256);
+        memcpy(gDialogTextTmp, src, pct - src);
+        strcat(out, gDialogTextTmp);
         end = strchr(pct + 1, '%');
         memcpy(tok, pct, end - pct);
         if (strcmp(tok, "%CURRINV") == 0) {
@@ -722,22 +722,22 @@ s32 Dialog_LayoutText(char *str, s32 x, s32 align, DialogLine *lines, s32 maxLin
         }
         src = end + 1;
     }
-    text = str;
     if (expanded) {
         strcat(gDialogText, src);
         text = gDialogText;
+    } else {
+        text = str;
     }
     start = text;
     textEnd = start + strlen(start);
-    cut = start;
     while (start < textEnd) {
-        fits = textEnd - start < 27;
+        cut = start;
         do {
             search = cut;
             if ((cut = strchr(search, ' ')) == NULL || cut > textEnd) {
                 if (search == text && (u32)strlen(text) >= 28) {
                     fatal_error("Bad dialog string:%s\n", text);
-                } else if (fits) {
+                } else if (textEnd - start < 27) {
                     search = textEnd;
                 }
                 break;
@@ -762,7 +762,6 @@ s32 Dialog_LayoutText(char *str, s32 x, s32 align, DialogLine *lines, s32 maxLin
         if (numLines >= maxLines) {
             fatal_error("Must shorten text:%s\n", text);
         }
-        cut = start;
     }
     return numLines;
 }

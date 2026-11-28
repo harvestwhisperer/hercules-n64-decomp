@@ -677,52 +677,39 @@ s32 Obj_SideOf(Object *obj, Object *other) {
  * stored in target->viewAngle) and, if `checkSight`, nothing blocks the line between their heads
  * (positions raised by height). A target with max health but none left only counts as
  * OBJ_TYPE_CYCLOPS. */
-/* The absolute angle is kept in another register; the cone test branches the other way. */
-#ifdef NON_MATCHING
 s32 Obj_InView(Object *obj, Object *target, s32 fov, s32 checkSight) {
     s32 angle;
 
-    if (target->maxHealth <= 0 || target->type == OBJ_TYPE_CYCLOPS || target->health > 0) {
-        angle = WrapAngleS16(atan2s(target->worldPos[0] - obj->worldPos[0], target->worldPos[2] - obj->worldPos[2]) -
-                             obj->rotY);
-        angle = ABS(angle);
-        target->viewAngle = angle;
-        if (fov >> 1 < angle) {
-            return 0;
-        }
-        if (checkSight) {
-            obj->worldPos[1] += obj->height;
-            target->worldPos[1] += target->height;
-            if (Collision_SegmentBlocked((Vec3f *)obj->worldPos, (Vec3f *)target->worldPos)) {
-                obj->worldPos[1] -= obj->height;
-                target->worldPos[1] -= target->height;
-                return 0;
-            }
+    if (target->maxHealth > 0 && target->type != OBJ_TYPE_CYCLOPS && target->health <= 0) {
+        return 0;
+    }
+    angle = WrapAngleS16(atan2s(target->worldPos[0] - obj->worldPos[0], target->worldPos[2] - obj->worldPos[2]) -
+                         obj->rotY);
+    target->viewAngle = ABS(angle);
+    if (target->viewAngle > fov >> 1) {
+        return 0;
+    }
+    if (checkSight) {
+        obj->worldPos[1] += obj->height;
+        target->worldPos[1] += target->height;
+        if (Collision_SegmentBlocked((Vec3f *)obj->worldPos, (Vec3f *)target->worldPos)) {
             obj->worldPos[1] -= obj->height;
             target->worldPos[1] -= target->height;
+            return 0;
         }
-        return 1;
+        obj->worldPos[1] -= obj->height;
+        target->worldPos[1] -= target->height;
     }
-    return 0;
+    return 1;
 }
-#else
-INCLUDE_ASM("src/game/world/actor", Obj_InView);
-#endif
 
-/* $s0/$s1 allocation of angle and range differs. */
-#ifdef NON_MATCHING
 /* Whether (targetX, targetZ) lies within the cone of width `range` (16-bit angle) around
  * `angle` as seen from (x, z). */
 s32 PointInCone(f32 x, f32 z, s32 angle, f32 targetX, f32 targetZ, s32 range) {
-    angle = WrapAngleS16(atan2s(targetX - x, targetZ - z) - angle);
-    if (angle < 0) {
-        angle = -angle;
-    }
-    return (range >> 1) >= angle;
+    s32 diff = WrapAngleS16(atan2s(targetX - x, targetZ - z) - angle);
+
+    return ABS(diff) <= (range >> 1);
 }
-#else
-INCLUDE_ASM("src/game/world/actor", PointInCone);
-#endif
 
 /* Whether `target` is alive, within `dist` (3D) of `obj` and inside the cone of width `angle`
  * around obj's heading. */
@@ -1481,7 +1468,8 @@ void Obj_UpdateSector(Object *obj, s32 x, s32 z) {
 
 /* Moves a bouncing pickup: gravity plus `bounce` / 4 upward, horizontal velocity, landing; on
  * landing it bounces again at 3/4 of `bounce`. Returns the new bounce speed. */
-/* NON_MATCHING: the ROM stores vel[1] and reloads it, and allocates obj/bounce to $s1/$s0. */
+/* NON_MATCHING: obj/bounce are allocated to $s0/$s1 (ROM $s1/$s0) and the float registers
+ * differ; the ROM also stores gFloorY after worldPos[1]. */
 #ifdef NON_MATCHING
 s32 Pickup_Bounce(Object *obj, s32 bounce) {
     f32 ticks;
@@ -1494,10 +1482,10 @@ s32 Pickup_Bounce(Object *obj, s32 bounce) {
     dx = obj->vel[0] * ticks / 100.0f;
     dz = obj->vel[2] * ticks / 100.0f;
     obj->vel[1] = obj->vel[1] + (f32)(bounce >> 2) * gDeltaTime - gDeltaTime * 11500.0f;
+    gFloorY = obj->floorY;
     obj->worldPos[1] += obj->vel[1] * gDeltaTime;
     obj->worldPos[0] += dx;
     obj->worldPos[2] += dz;
-    gFloorY = obj->floorY;
     landed = Obj_MoveAndLand(obj, 0);
     obj->floorY = gFloorY;
     if (landed) {

@@ -1961,14 +1961,41 @@ void OlympusBlock_Update(Object *obj) {
 
 /* While the three push blocks are at 2, 0, 2: a sound and four effect objects (once), then
  * Warp_Update each frame; otherwise removes the effects with another sound. */
-/* NON_MATCHING: the ROM evaluates the three tests without branches, as
- * (a == 2) & -(b == 0) & -(c == 2). */
-#ifdef NON_MATCHING
 void OlympusBlockWarp_Update(Object *obj) {
     s32 volume;
     Object *effect;
+    s32 open;
 
-    if (gOlympusBlock1->vars.pushBlock.olympus.zone == 2 && gOlympusBlock2->vars.pushBlock.olympus.zone == 0 && gOlympusBlock3->vars.pushBlock.olympus.zone == 2) {
+    open = TRUE;
+    if (gOlympusBlock1->vars.pushBlock.olympus.zone != 2) {
+        open = FALSE;
+    }
+    if (gOlympusBlock2->vars.pushBlock.olympus.zone != 0) {
+        open = FALSE;
+    }
+    if (gOlympusBlock3->vars.pushBlock.olympus.zone != 2) {
+        open = FALSE;
+    }
+    if (!open) {
+        if (obj->vars.warp.effects[0] != NULL) {
+            volume = Audio_GetSfxVolume(1, SFX1_UNK_134);
+            Audio_SetSfxVolume(1, SFX1_UNK_134, 225);
+            Audio_PlaySfxAt(SFX1_UNK_134, 1, 0.0f, NULL, 0);
+            Audio_SetSfxVolume(1, SFX1_UNK_134, volume);
+            effect = obj->vars.warp.effects[0];
+            obj->vars.warp.effects[0] = NULL;
+            effect->destroy(effect);
+            effect = obj->vars.warp.effects[1];
+            obj->vars.warp.effects[1] = NULL;
+            effect->destroy(effect);
+            effect = obj->vars.warp.effects[2];
+            obj->vars.warp.effects[2] = NULL;
+            effect->destroy(effect);
+            effect = obj->vars.warp.effects[3];
+            obj->vars.warp.effects[3] = NULL;
+            effect->destroy(effect);
+        }
+    } else {
         if (obj->vars.warp.effects[0] == NULL) {
             volume = Audio_GetSfxVolume(0, SFX0_UNK_94);
             Audio_SetSfxVolume(0, SFX0_UNK_94, 225);
@@ -1980,28 +2007,8 @@ void OlympusBlockWarp_Update(Object *obj) {
             obj->vars.warp.effects[3] = WarpFx_CreateLayer(obj->worldPos, MSLOT_WARP_LAYER3);
         }
         Warp_Update(obj);
-    } else if (obj->vars.warp.effects[0] != NULL) {
-        volume = Audio_GetSfxVolume(1, SFX1_UNK_134);
-        Audio_SetSfxVolume(1, SFX1_UNK_134, 225);
-        Audio_PlaySfxAt(SFX1_UNK_134, 1, 0.0f, NULL, 0);
-        Audio_SetSfxVolume(1, SFX1_UNK_134, volume);
-        effect = obj->vars.warp.effects[0];
-        obj->vars.warp.effects[0] = NULL;
-        effect->destroy(effect);
-        effect = obj->vars.warp.effects[1];
-        obj->vars.warp.effects[1] = NULL;
-        effect->destroy(effect);
-        effect = obj->vars.warp.effects[2];
-        obj->vars.warp.effects[2] = NULL;
-        effect->destroy(effect);
-        effect = obj->vars.warp.effects[3];
-        obj->vars.warp.effects[3] = NULL;
-        effect->destroy(effect);
     }
 }
-#else
-INCLUDE_ASM("src/game/world/level", OlympusBlockWarp_Update);
-#endif
 
 /* chasm trigger callback, by step sChasmStep (restarted when gChasmRestart > 0): 0 swaps in the
  * object and hides its `link`; 1 waits for D_800BDA98[0] and [1]; 2 tilts it (rotX) at
@@ -2867,9 +2874,6 @@ INCLUDE_ASM("src/game/world/level", FrontEnd_LanguageMenuUpdate);
  * controller (FrontEnd_Update, drawn by FrontEnd_Draw) with its logo (FrontEnd_LogoUpdate), "press
  * start" (FrontEnd_PressStartUpdate), main menu (FrontEnd_MenuUpdate) and language menu (FrontEnd_LanguageMenuUpdate) objects.
  * When gFrontEndSkipIntro is set (returning to the front end) the intro is skipped. */
-/* NON_MATCHING: the ROM reloads gFrontEndSkipIntro for each test (6 instructions more) and orders
- * the stores differently. */
-#ifdef NON_MATCHING
 void FrontEnd_Init(void) {
     Object *controller;
     Object *logo;
@@ -2926,9 +2930,15 @@ void FrontEnd_Init(void) {
     logo->vars.frontEndLogo.controller = controller;
     logo->alpha = 255;
     logo->vars.frontEndLogo.startFrame = gFrameCount;
-    logo->worldPos[0] = 0.0f;
-    logo->worldPos[1] = gFrontEndSkipIntro == 0 ? -384.0f : 640.0f;
-    logo->worldPos[2] = -3456.0f;
+    if (gFrontEndSkipIntro == 0) {
+        logo->worldPos[0] = 0.0f;
+        logo->worldPos[1] = -384.0f;
+        logo->worldPos[2] = -3456.0f;
+    } else {
+        logo->worldPos[0] = 0.0f;
+        logo->worldPos[1] = 640.0f;
+        logo->worldPos[2] = -3456.0f;
+    }
     logo->scale[0] = 170.0f;
     logo->scale[1] = 170.0f;
     logo->scale[2] = 170.0f;
@@ -2970,9 +2980,6 @@ void FrontEnd_Init(void) {
     languageMenu->vars.frontEndMenu.delay = 6;
     languageMenu->vars.frontEndMenu.sel = gLanguage;
 }
-#else
-INCLUDE_ASM("src/game/world/level", FrontEnd_Init);
-#endif
 
 /* Attract-mode demo, by step sDemoState: 0 waits 6 frames and fades out; 1 waits for black;
  * 2 loads the next of the three demo areas (demo1, demo2, demo3 with player types 2, 3, 5) and

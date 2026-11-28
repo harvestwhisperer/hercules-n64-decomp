@@ -84,34 +84,34 @@ block and is allocated first) from a near-tie in priority (`Solid_Contact`: 0.42
 `suspect` or `different`. `fix` is `match` (a C change gives a full `.text` match, tested on a
 copy), `partial`, or `tool` (fixed in the toolchain emulation).
 
-### Snapshot (2026-11-28, 91 functions)
+### Snapshot (2026-11-28, 75 functions)
 
 | tier | count |
 |---|---|
 | T0 | 1 |
-| A | 15 |
-| B | 31 |
-| C | 44 |
+| A | 10 |
+| B | 21 |
+| C | 43 |
 | D | 0 |
 | E | 0 |
 
-The review covered 167 functions. 76 of them now match with the fixes below, and the 8
+The review covered 167 functions. 92 of them now match with the fixes below, and the 8
 behaviour differences are fixed in the C; those six functions that still don't match are tier C.
 
 The most common tags are:
 
 | tag | functions |
 |---|---|
-| `cascade` | 39 |
-| `frame` | 30 |
-| `reg-s-perm` | 28 |
+| `cascade` | 32 |
+| `frame` | 28 |
 | `cross-jump` | 23 |
-| `block-order` | 20 |
-| `reg-extra-sreg` | 18 |
-| `reg-temp` | 17 |
-| `sched-store-order` | 15 |
-| `insn-select` | 14 |
-| `const-materialize` | 14 |
+| `reg-s-perm` | 21 |
+| `block-order` | 17 |
+| `reg-extra-sreg` | 16 |
+| `reg-temp` | 13 |
+| `const-materialize` | 12 |
+| `sched-other` | 11 |
+| `addr-calc` | 11 |
 
 Many existing `NON_MATCHING` comments were incomplete or wrong (`comment_accurate: false` in the
 reviews); refresh them when the function is next touched.
@@ -184,6 +184,22 @@ Checks that find this kind of bug:
 | `Game_InitGlobals` | `gFrameCount`, `gSystemStringsLoaded`, the fog globals and `gFogEnabled = 1` first (stores to different globals: only the permuter and `make` see this) |
 | `Save_ReadFile` | success path `goto end;` to the `return ok;`; the shared `"HERCULES"` (`sSaveFileName`, also used by `Save_WriteSlot`, still asm) defined before it and passed instead of a literal |
 | `RotMat_LoadObjF` | `sx = obj->scale[0]; sx /= 256.0;` per axis |
+| `PointInCone` | a fresh `diff` for the `WrapAngleS16` result and `return ABS(diff) <= (range >> 1);` (the `Obj_CanHit` shape) |
+| `Obj_InView` | early `return 0` for the health guard instead of wrapping the body; `target->viewAngle = ABS(angle); if (target->viewAngle > fov >> 1) return 0;` |
+| `Warrior_SpellHit` | `diff = 0x4000 - ABS(angle); downTimer = ABS(diff) >> 11;`; the anim argument written `animBase + 0xD7 + guRandom() % 2` |
+| `Chiron_Wander` | `do { walkTimer--; } while (0);` and `do { turnTimer = 0; } while (0);` (the first lifts walkTimer over heading, the second keeps turnTimer above walkTimer) |
+| `Collision_SegmentBlocked` | the `switch (pass)` inside two nested `do { } while (0)` (each adds a loop depth to `pass`'s references: 19 → 23 weighted refs against `&hit`'s 20) |
+| `MovingTrap_Update` | `moved += ABS((s32)(prev - *pos));` in both movement states, no `moved` local |
+| `Obj_Create` | stores `update`, `draw`, `destroy`, `draw` after `worldPos`: the `destroy` store between the two `draw` stores keeps cse from dropping the second (the ROM stores `draw` twice) |
+| `Area_MakeDialogNames` | `n` assigned in both arms of an if/else instead of a default overridden by the if |
+| `FrontEnd_Init` | the logo position as an if/else on `gFrontEndSkipIntro` with all three stores in each arm (cross-jumping merges the tails) instead of a ternary |
+| `OlympusBlockWarp_Update` | `open = TRUE; if (b1 != 2) open = FALSE; ...` for the three blocks (jump.c makes the ROM's branch-free `& -(...)`), then `if (!open) {...} else {...}` |
+| `Heap_Coalesce` | `size = run[0] & ~1; size += (word & ~1) + 8; run[0] = size \| 1; block = run; word = size;` |
+| `Pak_WriteFile` | the second `osPfsFindFile` result through `ret`; `offset = slot * size` as a new local instead of `slot *= size` |
+| `Player_FindAimTarget` | `gAimTarget.obj = NULL; aim = &gAimTarget;`; nested ifs for `dist < bestDist` / `depth <= bestDepth`; `aim->dist` stored right after `aim->obj`; `return gAimTarget.obj;` |
+| `DrawScreenGourQuad` | early `if (base == -1) { DebugPrintf(...); return FALSE; }`, then the body and `return TRUE;`, no `ret` |
+| `ParticleGen_UpdateDust` | `pos[1]` stored after `pos[2]` when spawning; `scaleY += 0.4f` after `scaleX`; `do { if (--liveCount == 0 && dustCount == count) return 2; } while (0);` |
+| `Sky_Draw` | `RotMat_LoadObj` in each branch (no `rot` local); `if (!(<first 8 tests>)) restored = 0; else restored = sTintB >= 255;`; `flash` as a ternary |
 | `Obj_Distance` | none needed: `modern-asn64.py` now puts a `nop` between a mul and a `mul.s` hoisted out of the next branch's delay slot, as asn64 does |
 
 `FrontEnd_LanguageMenuUpdate` (T0) matches `.text`, but its `{255,255,255,255}` initializer is
@@ -221,9 +237,11 @@ So:
 
 **`do { ... } while (0)` around one statement or block.** The permuter's most frequent score-0
 change, and the first thing to try on an `$s` swap: it matched `iatan`, `Hercules_Footsteps`,
-`Cyclops_Footsteps` and `Warrior_Wander`, and fixed one of the two swaps in `Cyclops_Wander`.
-Probably gcc 2.7's register priority counts references inside a loop at double weight, so the
-variable used inside the (one-iteration) loop wins the lower register. The original code likely
+`Cyclops_Footsteps`, `Warrior_Wander`, `Chiron_Wander` (two wraps), `ParticleGen_UpdateDust` and
+`Collision_SegmentBlocked` (two nested wraps), and fixed one of the two swaps in `Cyclops_Wander`.
+gcc 2.7's global allocation ranks pseudos by `floor_log2(refs) * refs / live_length` and counts
+a reference inside a loop at loop-depth weight, so the variable used inside the (one-iteration)
+loop wins the lower register; each nested wrap adds one more level. The original code likely
 had macros of this shape. `tools/nm_wrapscan.py <file.c> <func>` tries the wrap around every
 statement and pair of statements and lists the variants that lower the diff.
 
@@ -249,6 +267,56 @@ declaration order does decide spill-slot order (`ParticleGen_UpdateShots`).
 **Early constant returns.** The ROM returns a constant straight from an early test, and a
 fall-through without a `return` hands back whatever is in `$v0` (TakeHit family). Mirror the
 early `return`, and leave a path without a return where the ROM has none.
+
+**Guard with an early return instead of wrapping the body.** When the ROM's last block is the
+`return 1` falling into the epilogue and every `return 0` is a `j` to the epilogue with `v0 = 0`
+in its delay slot, the guard was an early return: `if (!(...)) return 0; ...; return 1;`. Wrapping
+the body in `if (...) { ...; return 1; } return 0;` puts a shared `v0 = 0` block at the end
+instead (`Obj_InView`).
+
+**Early return instead of a result variable.** The "no more vtxs" draw helpers return `FALSE` early
+after the `DebugPrintf`; a `ret` set in both branches leaves the value in `$a0` and adds a copy
+(`DrawScreenGourQuad`).
+
+**`&&` chains and nested ifs.** `x = a && ... && z` ends in a store-flag; when the ROM sets the
+zero in each test's delay slot, write `if (!(a && ... && y)) x = 0; else x = z;` (`Sky_Draw`).
+When the ROM branches where ours computes a store-flag `and`, split `if (a && b)` into nested ifs
+(`Player_FindAimTarget`). Nested ifs also avoid gcc folding two tests of one operand into an
+unsigned range check (`Obj_FindTypeRange`). `x = TRUE; if (c1) x = FALSE; if (c2) x = FALSE;`
+compiles to the branch-free `& -(...)` form (`OlympusBlockWarp_Update`).
+
+**If/else arms instead of a default.** An if/else that assigns in both arms, in place of a
+default overridden by an `if` (`Area_MakeDialogNames`), and identical stores written in both arms
+so that cross-jumping merges them (`FrontEnd_Init`, where a ternary gave a select).
+
+**Duplicate stores.** A store repeated in the ROM (`draw` twice in `Obj_Create`) survives cse when
+a store to another field sits between the two.
+
+**A global's address taken after a store through it.** `g.x = 0; p = &g;` gives the ROM's
+address built in `$v0` and copied to an `$s` register (`Player_FindAimTarget`).
+
+**`ABS()` where the value is used, not `x = ABS(x)`.** `x = ABS(x)` copies the call result to
+another register before the `bgez`/`negu`; the ROM negates in place in `$v0` with
+`bltzl`/`negu`. Write the macro in the store or the comparison: `target->viewAngle = ABS(angle);
+if (target->viewAngle > fov >> 1)` (`Obj_InView`), `return ABS(diff) <= (range >> 1);` with a
+fresh `diff` instead of reassigning the parameter (`PointInCone`, the same shape as `Obj_CanHit`),
+`moved += ABS((s32)(prev - *pos))` (`MovingTrap_Update`), `ABS(diff) >> 11` (`Warrior_SpellHit`).
+
+**Delay slots, loop notes and reorg.** Notes on the `Obj_TakeAttackSlot` delay slot
+(`Thief_Approach`, `Wolf_Fight`), from the `-dS -dR -dd` dumps and gcc 2.8.1's `reorg.c`:
+
+- The scheduler moves an insn that sets a call-saved register freely within a block, across calls
+  too, and sinks constant loads with no consumer to the bottom of the block (next to the `jal`).
+- The first insn after a `NOTE_INSN_LOOP_BEG/END` (from a `do { } while (0)`) depends on everything
+  before it. So the insn just after the loop stays at the top of its block, as does the one just
+  inside it.
+- `reorg` fills a `jal` slot from the insn just before it, else from the insns after the call up to
+  the next jump. It fills a conditional branch's slot backward first, then (`fill_eager`) from
+  the first eligible insns of the fall-through thread when they are dead at the branch target.
+- The ROM's pattern is `jal; nop; beqz; li s2, anim` with `li s1, speed` in the next `jal`'s slot.
+  That needs `li s2` at the top of the taken block and `li s1` free to sink. No source shape tried
+  so far gives both: `speed = X; anim = Y;` inside the branch gives the same 2 instructions with
+  the two `li`s exchanged, and `anim; speed` adds an instruction (the beqz slot stays empty).
 
 **A variable where our C has a literal or folded value.** The ROM keeps a value in a register
 that our C lets the compiler fold. Signs of this are an extra `addu` copy, an add against a
@@ -321,7 +389,8 @@ because one solution would apply to several functions.
   in `$s` registers and some flags in stack slots, where ours uses constants and `.rodata`
   (Satyr, Wolf, Thief, Harpy, Witch).
 - **Delay-slot choice after `Obj_TakeAttackSlot`.** `Wolf_Fight` and `Thief_Approach` fill it
-  with the `anim` store; the ROM uses the next branch's slot.
+  with the `anim` store; the ROM uses the next branch's slot (see "Delay slots, loop notes and
+  reorg" above).
 - **Strength reduction.** Ours makes pointer induction variables where the ROM indexes with
   `i*4` / `i*0x20` (`NoteMenu_Draw`, `Save_WriteSlot`, `Sector_Load`).
 - **A `mult` by a constant held in a register** (`Dialog_Update`: `145 + (i+1)*10`). The

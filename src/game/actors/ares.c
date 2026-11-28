@@ -1954,8 +1954,6 @@ void Warrior_AttackMove(Object *obj) {
 /* Hit by a spell (Hercules_Spells): frozen in Warrior_SpellHitUpdate (damage `damage`, 1 for Ares)
  * until mode.stun.spellStun is cleared, facing away from or towards the player; `arg3` != -1
  * plays a struggle animation (ANIM_WARRIOR_STRUGGLE1/ANIM_WARRIOR_STRUGGLE2). */
-#ifdef NON_MATCHING
-/* One extra register move in the angle computation. */
 void Warrior_SpellHit(Object *obj, s32 damage, s32 arg2, s32 arg3) {
     s32 angle;
     s32 diff;
@@ -1979,14 +1977,8 @@ void Warrior_SpellHit(Object *obj, s32 damage, s32 arg2, s32 arg3) {
         obj->vars.warrior.mode.stun.spellStun = arg2;
         obj->vars.warrior.flashStep = arg3;
         angle = WrapAngleS16(gPlayer->rotY - obj->rotY);
-        if (angle < 0) {
-            angle = -angle;
-        }
-        diff = 0x4000 - angle;
-        if (diff < 0) {
-            diff = -diff;
-        }
-        obj->vars.warrior.downTimer = diff >> 11;
+        diff = 0x4000 - ABS(angle);
+        obj->vars.warrior.downTimer = ABS(diff) >> 11;
         if (Obj_InView(obj, gPlayer, 0x8000, 0)) {
             obj->vars.warrior.damageTaken = -2;
             obj->vars.warrior.throwHeading = (obj->rotY + 0x8000) & 0xFFFF;
@@ -1995,14 +1987,11 @@ void Warrior_SpellHit(Object *obj, s32 damage, s32 arg2, s32 arg3) {
             obj->vars.warrior.throwHeading = obj->rotY;
         }
         if (arg3 != -1) {
-            ModelActor_SetAnim(obj, guRandom() % 2 + ANIM_WARRIOR_STRUGGLE1 + obj->vars.warrior.animBase, 256);
+            ModelActor_SetAnim(obj, obj->vars.warrior.animBase + ANIM_WARRIOR_STRUGGLE1 + guRandom() % 2, 256);
         }
         Warrior_SpellHitUpdate(obj);
     }
 }
-#else
-INCLUDE_ASM("src/game/actors/ares", Warrior_SpellHit);
-#endif
 
 /* Spell-stunned: flashes (unk_28) and animates while flashStep != -1; once released
  * (mode.stun.spellStun == 0) takes mode.stun.damage: dies (Warrior_Defeated) or is knocked down

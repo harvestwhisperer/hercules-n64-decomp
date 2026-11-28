@@ -281,9 +281,7 @@ void Chiron_WalkPath(Object *obj) {
 }
 
 /* Chiron wanders around (homeX, homeZ): walks with random turns, heads home when farther than
- * `radius`. wanderTimers = walk timer << 16 | turn timer, wanderHeading low half = heading.
- * NON_MATCHING: walk timer and heading swap $s2/$s3. */
-#ifdef NON_MATCHING
+ * `radius`. wanderTimers = walk timer << 16 | turn timer, wanderHeading low half = heading. */
 void Chiron_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
     s32 walkTimer;
     s32 turnTimer;
@@ -298,7 +296,9 @@ void Chiron_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
     turnTimer = obj->vars.chiron.wanderTimers & 0xFFFF;
     hi48 = (u32)obj->vars.chiron.wanderHeading >> 16;
     if (walkTimer > 0) {
-        walkTimer--;
+        do {
+            walkTimer--;
+        } while (0);
         if (obj->anim == ANIM_CHIRON_WALK) {
             dx = obj->worldPos[0] - homeX;
             dz = obj->worldPos[2] - homeZ;
@@ -327,7 +327,9 @@ void Chiron_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
             ModelActor_SetAnim(obj, ANIM_CHIRON_WALK, 160);
         } else {
             ModelActor_SetAnim(obj, ANIM_UNK_309, 256);
-            turnTimer = 0;
+            do {
+                turnTimer = 0;
+            } while (0);
         }
         walkTimer = RandRange(20, 70);
     }
@@ -335,9 +337,6 @@ void Chiron_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
     obj->vars.chiron.wanderTimers = (walkTimer << 16) | turnTimer;
     ModelActor_AnimLoop(obj);
 }
-#else
-INCLUDE_ASM("src/game/actors/npc", Chiron_Wander);
-#endif
 
 /* Creates Aphrodite (model slot MSLOT_APHRODITE, type OBJ_TYPE_APHRODITE) at (x, y, z); trigger
  * "DLAPHRO_FIRSTCONTACT". */

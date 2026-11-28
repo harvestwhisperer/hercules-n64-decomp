@@ -339,9 +339,7 @@ s32 Obj_MoveAndLand(Object *obj, s32 fallOnly) {
 
 /* Tests the segment a-b against the triangles of the solid objects (collision > 0) near it,
  * from b to a, and also from a to b when gFallTimer is -50. On a hit, keeps the object in
- * gSegmentHitObject and the point in sSegmentHit and returns 1. Not matching: `pass` and &hit swap
- * registers ($s1/$s2). */
-#ifdef NON_MATCHING
+ * gSegmentHitObject and the point in sSegmentHit and returns 1. */
 s32 Collision_SegmentBlocked(Vec3f *a, Vec3f *b) {
     Vec3f dir[2];
     Vec3f tmp;
@@ -396,16 +394,20 @@ s32 Collision_SegmentBlocked(Vec3f *a, Vec3f *b) {
         Vec3_TriNormal(&n.x, &v0.x, &v1.x, &v2.x);
 
         for (pass = 0; pass < passes; pass++) {
-            switch (pass) {
-                case 0:
-                    start = *b;
-                    end = *a;
-                    break;
-                case 1:
-                    start = *a;
-                    end = *b;
-                    break;
-            }
+            do {
+                do {
+                    switch (pass) {
+                        case 0:
+                            start = *b;
+                            end = *a;
+                            break;
+                        case 1:
+                            start = *a;
+                            end = *b;
+                            break;
+                    }
+                } while (0);
+            } while (0);
             /* the segment must cross the plane from the front */
             d0 = Vec3_Dot(&n.x, Vec3_Sub(&tmp.x, &start.x, &v0.x));
             d1 = Vec3_Dot(&n.x, Vec3_Sub(&tmp.x, &end.x, &v0.x));
@@ -440,9 +442,6 @@ s32 Collision_SegmentBlocked(Vec3f *a, Vec3f *b) {
     }
     return 0;
 }
-#else
-INCLUDE_ASM("src/game/world/collision", Collision_SegmentBlocked);
-#endif
 
 /* Pushes obj out of the bounding box of solid object `other`'s model: onto its top when obj
  * came from above, else back out of the side it came from (by its previous position). Returns

@@ -1509,10 +1509,8 @@ void Serena_InitPath(Object *obj) {
  * of each one's two aim boxes (gAimBoxes: head, body) to the screen and picks the nearest box
  * that covers the screen centre into gAimTarget; returns its object or NULL. The depth sum is
  * not reset per box. */
-#ifdef NON_MATCHING
-/* NON_MATCHING: the aim pointer is built in $v0 and copied to $s7; record store scheduling. */
 Object *Player_FindAimTarget(Object *viewer, s32 lo, s32 hi) {
-    AimTarget *aim = &gAimTarget;
+    AimTarget *aim;
     Object *obj = NULL;
     f32 bestDepth = 32000.0f;
     s32 bestDist = 0xFFFF;
@@ -1532,7 +1530,8 @@ Object *Player_FindAimTarget(Object *viewer, s32 lo, s32 hi) {
     s32 maxY;
     s32 dist;
 
-    aim->obj = NULL;
+    gAimTarget.obj = NULL;
+    aim = &gAimTarget;
     while ((obj = Obj_FindTypeRange(lo, hi, obj, 0)) != NULL) {
         if (!Obj_InView(viewer, obj, 0x100, 1)) {
             continue;
@@ -1575,26 +1574,25 @@ Object *Player_FindAimTarget(Object *viewer, s32 lo, s32 hi) {
             depth = fabsf(depth / 8.0f);
             if (minX < 160 && maxX > 160 && minY < 120 && maxY > 120) {
                 dist = Obj_Distance(obj, viewer, 0, 1);
-                if (dist < bestDist && depth <= bestDepth) {
-                    bestDist = dist;
-                    aim->obj = obj;
-                    bestDepth = depth;
-                    aim->box = box;
-                    aim->unk_0C = 0;
-                    aim->x0 = minX;
-                    aim->y0 = minY;
-                    aim->x1 = maxX;
-                    aim->y1 = maxY;
-                    aim->dist = bestDist;
+                if (dist < bestDist) {
+                    if (depth <= bestDepth) {
+                        bestDist = dist;
+                        aim->obj = obj;
+                        aim->dist = bestDist;
+                        bestDepth = depth;
+                        aim->box = box;
+                        aim->unk_0C = 0;
+                        aim->x0 = minX;
+                        aim->y0 = minY;
+                        aim->x1 = maxX;
+                        aim->y1 = maxY;
+                    }
                 }
             }
         }
     }
-    return aim->obj;
+    return gAimTarget.obj;
 }
-#else
-INCLUDE_ASM("src/game/player/serena", Player_FindAimTarget);
-#endif
 
 /* Footsteps: `surface` is the floor's sound (-1: gFootstepSfx); five surfaces have their own
  * step sounds (others for the run, animation 0x61). Plays the step at the first step frame of

@@ -521,8 +521,6 @@ void SceneLights_Save(Object *obj) {
     obj->vars.sky.lightMode = 0;
 }
 
-#ifdef NON_MATCHING
-/* The lights-restored test keeps its result in $a0 instead of $v0. */
 /* Draws the object centred on the camera horizontally, opaque, spun about Y by spin plus a
  * random amount each frame, and runs a scene lighting effect, mode lightMode:
  * 0 brings the lights back up to the colors saved by SceneLights_Save, 1 dims them, 2 flickers
@@ -531,7 +529,6 @@ void SceneLights_Save(Object *obj) {
 s32 Sky_Draw(Object *obj) {
     s32 rotA[3][3];
     s32 rotB[3][3];
-    s32 (*rot)[3];
     s32 flash;
 
     Obj_SetDrawState(obj);
@@ -540,10 +537,14 @@ s32 Sky_Draw(Object *obj) {
             s32 restored;
 
             sLightningActive = 0;
-            restored = gSceneLights[0] >= sSavedAmbient[0] && gSceneLights[1] >= sSavedAmbient[1] &&
-                       gSceneLights[2] >= sSavedAmbient[2] && gSceneLights[6] >= sSavedLight1Color[0] &&
-                       gSceneLights[7] >= sSavedLight1Color[1] && gSceneLights[8] >= sSavedLight1Color[2] &&
-                       sTintR >= 255 && sTintG >= 255 && sTintB >= 255;
+            if (!(gSceneLights[0] >= sSavedAmbient[0] && gSceneLights[1] >= sSavedAmbient[1] &&
+                gSceneLights[2] >= sSavedAmbient[2] && gSceneLights[6] >= sSavedLight1Color[0] &&
+                gSceneLights[7] >= sSavedLight1Color[1] && gSceneLights[8] >= sSavedLight1Color[2] &&
+                sTintR >= 255 && sTintG >= 255)) {
+                restored = 0;
+            } else {
+                restored = sTintB >= 255;
+            }
             if (!restored) {
                 gSceneLights[0] += 0x20;
                 gSceneLights[1] += 0x20;
@@ -687,11 +688,7 @@ s32 Sky_Draw(Object *obj) {
             sTintR -= 0x10;
             sTintG -= 0x10;
             sTintB -= 0x10;
-            if (guRandom() & 3) {
-                flash = 0x30;
-            } else {
-                flash = guRandom() % 94 + 160;
-            }
+            flash = (guRandom() & 3) ? 0x30 : guRandom() % 94 + 160;
             if (gSceneLights[0] < 0x30 || sLightningActive != 0) {
                 sLightningActive = 1;
                 gSceneLights[0] = flash;
@@ -751,19 +748,15 @@ s32 Sky_Draw(Object *obj) {
         }
         Mtx3i_Identity(rotA);
         Mtx3i_RotateY(rotB, rotA, obj->rotY);
-        rot = rotB;
+        RotMat_LoadObj(obj, rotB, 1);
     } else {
         Mtx3i_Identity(rotA);
-        rot = rotA;
+        RotMat_LoadObj(obj, rotA, 1);
     }
-    RotMat_LoadObj(obj, rot, 1);
     gDPSetRenderMode(gDisplayListHead++, G_RM_OPA_SURF, G_RM_OPA_SURF2);
     gSPDisplayList(gDisplayListHead++, obj->dl);
     return TRUE;
 }
-#else
-INCLUDE_ASM("src/game/gfx/objdraw", Sky_Draw);
-#endif
 
 /* Builds the view rotation from the camera object's angles: gViewRoti (fixed point) and
  * gViewRot (float) rotate the world into view space, gViewRotInv back again. */
@@ -917,74 +910,66 @@ s32 Obj_DrawModelTile32(Object *obj) {
     return TRUE;
 }
 
-#ifdef NON_MATCHING
-/* The return value is built in $a0 instead of $v0. */
 /* Draws a screen-space quad from (x0, y0) to (x1, y1) with Gouraud-shaded corner colors c0..c3
  * (clockwise from top left) at depth `depth`. */
 s32 DrawScreenGourQuad(s32 x0, s32 y0, s32 x1, s32 y1, u8 *c0, u8 *c1, u8 *c2, u8 *c3, s32 depth) {
     s32 base;
     s32 i;
-    s32 ret;
 
     base = i = DynVtx_Begin(4);
-    if (base != -1) {
-        gDPSetPrimDepth(gDisplayListHead++, depth * 8, 0);
-        gDPSetDepthSource(gDisplayListHead++, G_ZS_PRIM);
-        TexState_Set(-1);
-        TexState_Set(0x57);
-        RenderState_Set(RenderState_Pack(0, 1, 1, 1, 0, 0, 1, 0));
-        x0 -= 160;
-        gDPSetPrimColor(gDisplayListHead++, 0, 0, c0[0], c0[1], c0[2], c0[3]);
-        RotMat_LoadIdentity();
-        y0 = 120 - y0;
-        gDynVtx[i].v.ob[0] = x0;
-        gDynVtx[i].v.ob[1] = y0;
-        gDynVtx[i].v.ob[2] = 290;
-        gDynVtx[i].v.cn[0] = c0[0];
-        gDynVtx[i].v.cn[1] = c0[1];
-        gDynVtx[i].v.cn[2] = c0[2];
-        gDynVtx[i].v.cn[3] = c0[3];
-        x1 -= 160;
-        i++;
-        gDynVtx[i].v.ob[0] = x1;
-        gDynVtx[i].v.ob[1] = y0;
-        gDynVtx[i].v.ob[2] = 290;
-        gDynVtx[i].v.cn[0] = c1[0];
-        gDynVtx[i].v.cn[1] = c1[1];
-        gDynVtx[i].v.cn[2] = c1[2];
-        gDynVtx[i].v.cn[3] = c1[3];
-        y1 = 120 - y1;
-        i++;
-        gDynVtx[i].v.ob[0] = x1;
-        gDynVtx[i].v.ob[1] = y1;
-        gDynVtx[i].v.ob[2] = 290;
-        gDynVtx[i].v.cn[0] = c2[0];
-        gDynVtx[i].v.cn[1] = c2[1];
-        gDynVtx[i].v.cn[2] = c2[2];
-        gDynVtx[i].v.cn[3] = c2[3];
-        i++;
-        gDynVtx[i].v.ob[0] = x0;
-        gDynVtx[i].v.ob[1] = y1;
-        gDynVtx[i].v.ob[2] = 290;
-        gDynVtx[i].v.cn[0] = c3[0];
-        gDynVtx[i].v.cn[1] = c3[1];
-        gDynVtx[i].v.cn[2] = c3[2];
-        gDynVtx[i].v.cn[3] = c3[3];
-        gSPVertex(gDisplayListHead++, &gDynVtx[base], 4, 0);
-        gSP1Quadrangle(gDisplayListHead++, 0, 1, 2, 3, 0);
-        DynVtx_Commit(4);
-        gDPPipeSync(gDisplayListHead++);
-        gDPSetDepthSource(gDisplayListHead++, G_ZS_PIXEL);
-        ret = TRUE;
-    } else {
+    if (base == -1) {
         DebugPrintf("DrawScreenGourQuad() no more vtxs. Used:(%d)\n", gDynVtxTop - gDynVtxFrameBase);
-        ret = FALSE;
+        return FALSE;
     }
-    return ret;
+    gDPSetPrimDepth(gDisplayListHead++, depth * 8, 0);
+    gDPSetDepthSource(gDisplayListHead++, G_ZS_PRIM);
+    TexState_Set(-1);
+    TexState_Set(0x57);
+    RenderState_Set(RenderState_Pack(0, 1, 1, 1, 0, 0, 1, 0));
+    x0 -= 160;
+    gDPSetPrimColor(gDisplayListHead++, 0, 0, c0[0], c0[1], c0[2], c0[3]);
+    RotMat_LoadIdentity();
+    y0 = 120 - y0;
+    gDynVtx[i].v.ob[0] = x0;
+    gDynVtx[i].v.ob[1] = y0;
+    gDynVtx[i].v.ob[2] = 290;
+    gDynVtx[i].v.cn[0] = c0[0];
+    gDynVtx[i].v.cn[1] = c0[1];
+    gDynVtx[i].v.cn[2] = c0[2];
+    gDynVtx[i].v.cn[3] = c0[3];
+    x1 -= 160;
+    i++;
+    gDynVtx[i].v.ob[0] = x1;
+    gDynVtx[i].v.ob[1] = y0;
+    gDynVtx[i].v.ob[2] = 290;
+    gDynVtx[i].v.cn[0] = c1[0];
+    gDynVtx[i].v.cn[1] = c1[1];
+    gDynVtx[i].v.cn[2] = c1[2];
+    gDynVtx[i].v.cn[3] = c1[3];
+    y1 = 120 - y1;
+    i++;
+    gDynVtx[i].v.ob[0] = x1;
+    gDynVtx[i].v.ob[1] = y1;
+    gDynVtx[i].v.ob[2] = 290;
+    gDynVtx[i].v.cn[0] = c2[0];
+    gDynVtx[i].v.cn[1] = c2[1];
+    gDynVtx[i].v.cn[2] = c2[2];
+    gDynVtx[i].v.cn[3] = c2[3];
+    i++;
+    gDynVtx[i].v.ob[0] = x0;
+    gDynVtx[i].v.ob[1] = y1;
+    gDynVtx[i].v.ob[2] = 290;
+    gDynVtx[i].v.cn[0] = c3[0];
+    gDynVtx[i].v.cn[1] = c3[1];
+    gDynVtx[i].v.cn[2] = c3[2];
+    gDynVtx[i].v.cn[3] = c3[3];
+    gSPVertex(gDisplayListHead++, &gDynVtx[base], 4, 0);
+    gSP1Quadrangle(gDisplayListHead++, 0, 1, 2, 3, 0);
+    DynVtx_Commit(4);
+    gDPPipeSync(gDisplayListHead++);
+    gDPSetDepthSource(gDisplayListHead++, G_ZS_PIXEL);
+    return TRUE;
 }
-#else
-INCLUDE_ASM("src/game/gfx/objdraw", DrawScreenGourQuad);
-#endif
 
 /* Fills the screen rectangle (x0, y0)-(x1, y1) with RGBA color `color` at depth `depth`. */
 void DrawScreenRect(s32 x0, s32 y0, s32 x1, s32 y1, s32 depth, u8 *color) {
@@ -1120,7 +1105,8 @@ INCLUDE_ASM("src/game/gfx/objdraw", Draw3DSprite);
 #endif
 
 #ifdef NON_MATCHING
-/* Register allocation of the vertex pointers differs. */
+/* Saved registers are permuted: the ROM gives angle $s0, the second store pointer $s1, vtx $s2,
+ * v $s5 and n $s6. */
 /* Draws a flat disc (DiscVars) of `segments` segments (radius 50, scaled by obj->scale, turned
  * by rotZ) with center color r/g/b and alpha fading to black at the rim, at the object's position
  * or at model matrix *attachMtx of the object parent. Vertices go to the double-buffered array
@@ -1147,7 +1133,7 @@ void Obj_DrawDisc(Object *obj) {
     }
     n = obj->vars.disc.segments;
     count = n + 1;
-    vtx = obj->vars.disc.vtxBuf + count * (gFrameCount & 1);
+    v = obj->vars.disc.vtxBuf + count * (gFrameCount & 1);
     parent = obj->vars.disc.parent;
     if (parent != NULL) {
         if (obj->attachMtx != NULL) {
@@ -1186,6 +1172,7 @@ void Obj_DrawDisc(Object *obj) {
     angle = step & 0xFFFF;
     sn = MulSin(50, angle);
     cs = MulCos(50, angle);
+    vtx = v;
     vtx[0].v.ob[0] = 0;
     vtx[0].v.ob[1] = 0;
     vtx[0].v.ob[2] = 0;
@@ -1238,7 +1225,7 @@ INCLUDE_ASM("src/game/gfx/objdraw", Obj_DrawDisc);
 #endif
 
 #ifdef NON_MATCHING
-/* Register allocation and vertex store scheduling differ. */
+/* `a` and the vertex offset of the first loop swap $s0/$s1. */
 /* Draws a camera-facing disc of n segments (radius 50 * scale, turned by `angle`) at world
  * position `pos`, with center color `color` fading to black at the rim; skipped beyond 12000 of
  * the camera. */
@@ -1256,6 +1243,7 @@ void DrawGourBall(f32 *pos, u8 *color, s32 n, s32 angle, f32 scale) {
     s32 cs;
     s32 i;
     s32 k;
+    s32 v;
 
     k = n;
     count = k + 1;
@@ -1297,42 +1285,45 @@ void DrawGourBall(f32 *pos, u8 *color, s32 n, s32 angle, f32 scale) {
     gDynVtx[base].v.cn[1] = color[1];
     gDynVtx[base].v.cn[2] = color[2];
     gDynVtx[base].v.cn[3] = color[3];
-    gDynVtx[base + 1].v.ob[0] = 0;
-    gDynVtx[base + 1].v.ob[1] = 50;
-    gDynVtx[base + 1].v.ob[2] = 0;
-    gDynVtx[base + 1].v.cn[0] = 0;
-    gDynVtx[base + 1].v.cn[1] = 0;
-    gDynVtx[base + 1].v.cn[2] = 0;
-    gDynVtx[base + 1].v.cn[3] = 0;
-    gDynVtx[base + 2].v.ob[0] = sn;
-    gDynVtx[base + 2].v.ob[1] = cs;
-    gDynVtx[base + 2].v.ob[2] = 0;
-    gDynVtx[base + 2].v.cn[0] = 0;
-    gDynVtx[base + 2].v.cn[1] = 0;
-    gDynVtx[base + 2].v.cn[2] = 0;
-    gDynVtx[base + 2].v.cn[3] = 0;
     a = 0;
-    i = base + 3;
+    v = base + 1;
+    gDynVtx[v].v.ob[0] = 0;
+    gDynVtx[v].v.ob[1] = 50;
+    gDynVtx[v].v.ob[2] = 0;
+    gDynVtx[v].v.cn[0] = 0;
+    gDynVtx[v].v.cn[1] = 0;
+    gDynVtx[v].v.cn[2] = 0;
+    gDynVtx[v].v.cn[3] = 0;
+    v = base + 2;
+    gDynVtx[v].v.ob[0] = sn;
+    gDynVtx[v].v.ob[1] = cs;
+    gDynVtx[v].v.ob[2] = 0;
+    gDynVtx[v].v.cn[0] = 0;
+    gDynVtx[v].v.cn[1] = 0;
+    gDynVtx[v].v.cn[2] = 0;
+    gDynVtx[v].v.cn[3] = 0;
+    v = base + 3;
     for (; k >= 3; k--) {
         a = (a + step) & 0xFFFF;
         sn = MulSin(50, a);
         cs = MulCos(50, a);
-        gDynVtx[i].v.ob[0] = sn;
-        gDynVtx[i].v.ob[1] = cs;
-        gDynVtx[i].v.ob[2] = 0;
-        gDynVtx[i].v.cn[0] = 0;
-        gDynVtx[i].v.cn[1] = 0;
-        gDynVtx[i].v.cn[2] = 0;
-        gDynVtx[i].v.cn[3] = 0;
-        i++;
+        gDynVtx[v].v.ob[0] = sn;
+        gDynVtx[v].v.ob[1] = cs;
+        gDynVtx[v].v.ob[2] = 0;
+        gDynVtx[v].v.cn[0] = 0;
+        gDynVtx[v].v.cn[1] = 0;
+        gDynVtx[v].v.cn[2] = 0;
+        gDynVtx[v].v.cn[3] = 0;
+        v++;
     }
+    k = n;
     gSPVertex(gDisplayListHead++, &gDynVtx[base], count, 0);
-    for (i = 0; i < n - 1; i++) {
+    for (i = 0; i < k - 1; i++) {
         gSP1Triangle(gDisplayListHead++, 0, i + 1, i + 2, 0);
         gSP1Triangle(gDisplayListHead++, i + 2, i + 1, 0, 0);
     }
-    gSP1Triangle(gDisplayListHead++, 0, n, 1, 0);
-    gSP1Triangle(gDisplayListHead++, 1, n, 0, 0);
+    gSP1Triangle(gDisplayListHead++, 0, k, 1, 0);
+    gSP1Triangle(gDisplayListHead++, 1, k, 0, 0);
     DynVtx_Commit(count);
     gDPPipeSync(gDisplayListHead++);
     TexState_Set(-1);

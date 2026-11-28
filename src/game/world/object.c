@@ -96,9 +96,6 @@ Object *find_hole_after(Object *start) {
 }
 
 /* Creates an object of `type` at (x, y, z) in a free slot, with no-op callbacks. */
-#ifdef NON_MATCHING
-/* The ROM stores draw twice (0x170, 0x16C, 0x16C); here the second store is dropped and the
- * stores are scheduled differently. */
 Object *Obj_Create(s32 type, s32 x, s32 y, s32 z) {
     Object *obj = find_hole();
 
@@ -108,13 +105,13 @@ Object *Obj_Create(s32 type, s32 x, s32 y, s32 z) {
     obj->worldPos[0] = x;
     obj->worldPos[1] = y;
     obj->worldPos[2] = z;
+    obj->update = Obj_NoOp;
+    obj->draw = Obj_NoOp;
     obj->destroy = Obj_Free;
+    obj->draw = Obj_NoOp;
     obj->animSpeed = 0x100;
     obj->priority = 2;
     obj->dist = 0xFFFF;
-    obj->update = Obj_NoOp;
-    obj->draw = Obj_NoOp;
-    obj->draw = Obj_NoOp;
     obj->collision = 0;
     obj->visible = 0;
     obj->alerted = 0;
@@ -128,9 +125,6 @@ Object *Obj_Create(s32 type, s32 x, s32 y, s32 z) {
     obj->scale[2] = 256.0f;
     return obj;
 }
-#else
-INCLUDE_ASM("src/game/world/object", Obj_Create);
-#endif
 
 /* Runs every object's draw in priority order 0..15 (OBJ_TYPE_HUD not while paused), then
  * Shadow_Draw for gPlayer and the gShadowObjects list. */
@@ -258,11 +252,12 @@ Object *Obj_FindType(s32 type, Object *prev) {
  * either is 999999). Types 20..32 also need alpha > 0 and hold state (hold.h[1]) < 2; with `flag`,
  * types 31..35 are skipped. */
 #ifdef NON_MATCHING
-/* The ROM repeats the type tests in each branch, and its loop pointer for alpha/hold.h[1] is
- * obj + 0x4C. */
+/* Ours cross-jumps the else branch's 20/32 tests into the flag branch's (the ROM keeps both
+ * copies), and its loop pointer for alpha/hold.h[1] is obj + 0x4E (ROM obj + 0x4C). */
 Object *Obj_FindTypeRange(s32 lo, s32 hi, Object *prev, s32 flag) {
     Object *obj;
     s32 count;
+    s32 wild;
 
     if (prev == NULL) {
         prev = gObjPoolStart;
@@ -270,16 +265,32 @@ Object *Obj_FindTypeRange(s32 lo, s32 hi, Object *prev, s32 flag) {
         prev++;
     }
     for (obj = prev; obj < gObjPoolEnd; obj++) {
-        if ((obj->type < lo || obj->type >= hi) && lo != 999999 && hi != 999999) {
-            continue;
-        }
-        if (flag && obj->type >= 31) {
-            if (obj->type < 36) {
+        wild = lo == 999999 || hi == 999999;
+        if (flag) {
+            if ((obj->type < lo || obj->type >= hi) && !wild) {
                 continue;
             }
-        }
-        if (obj->type < 20 || obj->type > 32) {
-            return obj;
+            if (obj->type >= 31) {
+                if (obj->type < 36) {
+                    continue;
+                }
+            }
+            if (obj->type < 20) {
+                return obj;
+            }
+            if (obj->type > 32) {
+                return obj;
+            }
+        } else {
+            if ((obj->type < lo || obj->type >= hi) && !wild) {
+                continue;
+            }
+            if (obj->type < 20) {
+                return obj;
+            }
+            if (obj->type > 32) {
+                return obj;
+            }
         }
         if (obj->alpha > 0) {
             count = obj->vars.actor.hold.h[1];
