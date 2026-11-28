@@ -63,12 +63,12 @@ void Witch_Update(Object *obj) {
     s32 done;
 
     if (obj->unk_B4 <= 0) {
-        func_8003390C(obj);
+        Obj_ReleaseAttackSlot(obj);
         obj->unk_170 = Witch_Defeated;
         Witch_Defeated(obj);
         return;
     }
-    func_8000B6C8(obj);
+    Obj_SavePos(obj);
     obj->unk_E0 = 0;
     if (obj->unk_58 > 0) {
         obj->unk_58 -= 2;
@@ -79,7 +79,7 @@ void Witch_Update(Object *obj) {
 
     if (obj->unk_A4 == 0x21) {
         /* Attacking. */
-        func_80031F44(obj, D_800BD2D0, 4);
+        Obj_TurnToward(obj, D_800BD2D0, 4);
         done = ModelActor_AnimOnce(obj);
         if (obj->unk_DC == 0 && !(obj->unk_124 < 22.0f) && obj->unk_124 < 25.0f) {
             Audio_PlaySfxAt(guRandom() % 2 + 0x76, 0, 4000.0f, obj->unk_FC, 0);
@@ -105,7 +105,7 @@ void Witch_Update(Object *obj) {
                 func_8007DA5C(obj, color);
             }
         }
-        func_80031AB0(obj, 100, 100, 100, 100, 0);
+        Obj_BumpActors(obj, 100, 100, 100, 100, 0);
         if (obj->unk_FC[1] > obj->unk_68) {
             func_8000B75C(obj);
             obj->unk_FC[1] = obj->unk_68;
@@ -121,16 +121,16 @@ void Witch_Update(Object *obj) {
     }
 
     /* A dead player counts as at least 3100 away. */
-    if (D_800BD2D0->unk_B4 <= 0 && func_8002F8C0(obj, D_800BD2D0, 1, 1) < 3100) {
+    if (D_800BD2D0->unk_B4 <= 0 && Obj_Distance(obj, D_800BD2D0, 1, 1) < 3100) {
         dist = 3100;
     } else {
-        dist = func_8002F8C0(obj, D_800BD2D0, 1, 1);
+        dist = Obj_Distance(obj, D_800BD2D0, 1, 1);
     }
-    if (func_80033D74(obj, dist, 3000)) {
-        func_8003390C(obj);
+    if (Actor_OutOfRange(obj, dist, 3000)) {
+        Obj_ReleaseAttackSlot(obj);
         return;
     }
-    func_80031F44(obj, D_800BD2D0, 4);
+    Obj_TurnToward(obj, D_800BD2D0, 4);
 
     if (dist <= 320) {
         if (obj->unk_60 != 0) {
@@ -145,7 +145,7 @@ void Witch_Update(Object *obj) {
         }
     } else {
         if (dist <= 1400) {
-            if (func_800338C0(obj)) {
+            if (Obj_TakeAttackSlot(obj)) {
                 moving = TRUE;
                 Witch_Rise(obj, 16);
             }
@@ -181,7 +181,7 @@ void Witch_Update(Object *obj) {
             }
         }
     }
-    func_80031AB0(obj, 100, 100, 100, 100, 0);
+    Obj_BumpActors(obj, 100, 100, 100, 100, 0);
     if (obj->unk_FC[1] > obj->unk_68) {
         func_8000B75C(obj);
         obj->unk_FC[1] = obj->unk_68;
@@ -213,7 +213,7 @@ void Witch_Hurt(Object *obj) {
         func_800845C8(obj);
         obj->unk_170 = Witch_Hurt;
         obj->unk_7C = 0;
-        func_8007E248(6, (s32)obj->unk_FC, 0, 16, 16, 0, (Object *)11,
+        ParticleGen_Create(6, (s32)obj->unk_FC, 0, 16, 16, 0, (Object *)11,
                       (Object *)(s32)(obj->unk_12C - 50.0f), 300, 150, -1300, (void *)15, 1);
     }
 
@@ -229,10 +229,10 @@ void Witch_Hurt(Object *obj) {
         case 1:
             ModelActor_AnimLoop(obj);
             if (obj->unk_74 != 0) {
-                func_8000B6C8(obj);
+                Obj_SavePos(obj);
                 Witch_Sink(obj, 32);
                 obj->unk_74--;
-                func_80031F44(obj, D_800BD2D0, 4);
+                Obj_TurnToward(obj, D_800BD2D0, 4);
                 if (!(D_800BDE08 & 0xF) && guRandom() % 3 == 0) {
                     Audio_PlaySfxAt(0x5D, 2, 4000.0f, obj->unk_FC, 0);
                 }
@@ -253,7 +253,7 @@ void Witch_Hurt(Object *obj) {
                         func_8007DA5C(obj, color);
                     }
                 }
-                func_80031AB0(obj, 100, 100, 100, 100, 0);
+                Obj_BumpActors(obj, 100, 100, 100, 100, 0);
                 if (obj->unk_FC[1] > obj->unk_68) {
                     func_8000B75C(obj);
                     obj->unk_FC[1] = obj->unk_68;
@@ -307,8 +307,8 @@ void Witch_Defeated(Object *obj) {
 }
 
 /* Contact between the witch and `other` (a player character, or NULL). During its attack
- * animation the witch's attack hits `other` (func_80031770 with 95). Within 200 (x, z),
- * 600 (y) and distance 200 the pair goes to func_8002FAD4, in the order chosen by `push`;
+ * animation the witch's attack hits `other` (Obj_TakeDamage with 95). Within 200 (x, z),
+ * 600 (y) and distance 200 the pair goes to Obj_PushOut, in the order chosen by `push`;
  * `range` (x, y, z) and `maxDist` extend those limits when `damage` is given. When risen and
  * not retreating the witch then takes `damage` from `other`: defeated, or hurt.
  * Returns bit 0 when the witch was hit, bit 1 when its attack hit `other`. */
@@ -353,17 +353,17 @@ s32 Witch_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
                 case 0x21:
                     /* The attack lands between animation times 25 and 33. */
                     if (!(obj->unk_124 < 25.0) && obj->unk_124 < 33.0 && D_800C818C == 0 &&
-                        func_800310FC(obj, other, 0x6000, 320)) {
+                        Obj_CanHit(obj, other, 0x6000, 320)) {
                         if (obj->unk_DC == 0 && !busy) {
                             Audio_PlaySfxAt(guRandom() % 2 + 0x72, 0, 4000.0f, obj->unk_FC, 0);
                             obj->unk_DC = 4;
-                            func_8007E248(6, (s32)other->unk_FC, 0, 16, 16, 0, (Object *)11,
+                            ParticleGen_Create(6, (s32)other->unk_FC, 0, 16, 16, 0, (Object *)11,
                                           (Object *)(s32)(other->unk_12C - 50.0f), 300, 150,
                                           -1300, (void *)15, 1);
                         }
                         other->unk_28 = 0xAA;
                         other->unk_30 = 40;
-                        if (func_80031770(obj, other, 95) == 0) {
+                        if (Obj_TakeDamage(obj, other, 95) == 0) {
                             result |= 2;
                         } else {
                             other->unk_28 = 0;
@@ -404,7 +404,7 @@ s32 Witch_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
             }
             inRange = FALSE;
         }
-        dist = func_8002F8C0(other, obj, 0, 0);
+        dist = Obj_Distance(other, obj, 0, 0);
         if (dist > rangeDist) {
             if (damage == 0 || dist > maxDist) {
                 return result;
@@ -414,9 +414,9 @@ s32 Witch_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
         if (inRange) {
             /* Called with three arguments: $a3 is left as it is. */
             if (push) {
-                ((void (*)())func_8002FAD4)(obj, other, rangeDist);
+                ((void (*)())Obj_PushOut)(obj, other, rangeDist);
             } else {
-                ((void (*)())func_8002FAD4)(other, obj, rangeDist);
+                ((void (*)())Obj_PushOut)(other, obj, rangeDist);
             }
         }
     }
@@ -430,8 +430,8 @@ s32 Witch_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
     if (damage != 0 && canHit && func_8003382C(other, obj, arg7, 0xA000)) {
         obj->unk_28 = 0xC4;
         obj->unk_30 = arg5;
-        func_8003390C(obj);
-        if (func_80031770(other, obj, damage)) {
+        Obj_ReleaseAttackSlot(obj);
+        if (Obj_TakeDamage(other, obj, damage)) {
             obj->unk_28 = 0;
             obj->unk_170 = Witch_Defeated;
             func_800845C8(obj);

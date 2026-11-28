@@ -70,11 +70,11 @@ the level texture bank, and loads level sectors from `#` models.
 | `rsc_get_data` | data pointer; fatal `NULL guid` if `id < 0` or not loaded | many | matching | `Resource_GetData` (named: RESOURCE.c string) — optional |
 | `Resource_GetSize` | size of a resource | `TexBank_Set` | matching | `Resource_GetSize` (tentative) |
 | `func_8001AFE0` | `D_800ADEB8[i][1] & 7` | `func_80012080` | matching | — |
-| `ModelSlot_GetDL` | display list of a model slot | `func_8000B8E8`, `func_80026748`, `ModelActor_Create` (store at object `+0x17C`) | matching | `ModelSlot_GetDL` (tentative) |
+| `ModelSlot_GetDL` | display list of a model slot | `TargetMarker_Update`, `func_80026748`, `ModelActor_Create` (store at object `+0x17C`) | matching | `ModelSlot_GetDL` (tentative) |
 | `func_8001B010` | empty | `func_8000F0D8` | matching | — |
 | `func_8001B018` | `func_8001B828(slot, id, a2, a3, 0)` | 16 | matching | — |
 | `func_8001B038` | `rsc_get_data(D_800ADEB8[i][0])` | `func_8001176C`, `func_80011B6C`, `func_80012080` | matching | — |
-| `func_8001B068` | model slot load with display-list compaction and optional `D_800F8240`/`D_800F6F00` buffers (6th arg) | `Mojo_LoadLevel`, `func_800099A8`, `func_8000D298`, `Mnem_Create` | NON_MATCHING: the `gModelSlotDL[slot] = model + size` value is in `$v0` instead of `$a2` (4 insns) | — |
+| `func_8001B068` | model slot load with display-list compaction and optional `D_800F8240`/`D_800F6F00` buffers (6th arg) | `Mojo_LoadLevel`, `Game_LoadSharedResources`, `func_8000D298`, `Mnem_Create` | NON_MATCHING: the `gModelSlotDL[slot] = model + size` value is in `$v0` instead of `$a2` (4 insns) | — |
 | `Sector_Translate` | translates sector points by (dx, dz) | `Mojo_LoadLevel` | matching | `Sector_Translate` (tentative) |
 | `Sector_Load` | loads a sector polygon from a `#` model | `Mojo_LoadLevel` | NON_MATCHING: inner loop keeps the vertex pointer in one register where the ROM keeps a copy (`v1 = a1`) and increments at the loop end | `Sector_Load` (tentative) |
 | `func_8001B828` | model slot load (convert, shrink); returns early if the slot already holds `id` | `Resource_LoadModel`, `func_8001B018` | NON_MATCHING: same register difference as `func_8001B068` (4 insns) | — |

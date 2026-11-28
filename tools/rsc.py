@@ -202,7 +202,7 @@ def names(ver: str, ents: list[dict]) -> dict[int, str]:
             if mojo >= 0:
                 out.setdefault(mojo, f"level {nm}")
                 out.setdefault(bank, f"level {nm} textures")
-    dp = atlas_addr("D_800B5D10", ver)
+    dp = atlas_addr("gDialogFileRsc", ver)
     if dp is not None:
         o = vram_to_rom(dp) + 4
         pre = []
@@ -218,11 +218,11 @@ def names(ver: str, ents: list[dict]) -> dict[int, str]:
         for rid, nm in pre:
             for k, lang in enumerate(LANGS[:stride]):
                 out.setdefault(rid + k, f"dialog {nm} {lang}")
-    sp = atlas_addr("D_800B5A00", ver)  # story pictures, indexed by the dialog-set picture number
+    sp = atlas_addr("gStoryPictureIds", ver)  # story pictures, indexed by the dialog-set picture number
     if sp is not None:
         for k, rid in enumerate(struct.unpack_from(">41i", rom, vram_to_rom(sp))):
             out.setdefault(rid, f"story picture {k}")
-    fi, ft = atlas_addr("D_800B5EAC", ver), atlas_addr("D_800B5F24", ver)  # dialog faces and TLUTs
+    fi, ft = atlas_addr("gDialogFaceIds", ver), atlas_addr("gDialogFaceTlutIds", ver)  # dialog faces and TLUTs
     if fi is not None and ft is not None:
         for k, (rid, tid) in enumerate(zip(struct.unpack_from(">30i", rom, vram_to_rom(fi)),
                                            struct.unpack_from(">30i", rom, vram_to_rom(ft)))):

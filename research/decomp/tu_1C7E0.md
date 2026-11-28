@@ -34,8 +34,8 @@ Evidence:
 | Function | What it does | Callers | Status | Proposed name |
 |---|---|---|---|---|
 | `sign` | -1/0/1 by sign of `x` | `PushBlock_Update`, `Serena_Update` | matching | (keep) |
-| `RandRange` | `guRandom() % (max - min) + min`, random int in [min(a,b), max(a,b)); divides by zero when a == b | 58 game functions (AI/effects: `func_8000F40C`, `func_800145A8`, …) | matching | `RandRange` (tentative) |
-| `Rand` | `return guRandom();` | `func_80039528`, `func_80039BCC`, `func_8007BC94`, `func_8007C344`, `func_800820A4`, `func_8008302C` | matching | `Rand` (tentative, low) |
+| `RandRange` | `guRandom() % (max - min) + min`, random int in [min(a,b), max(a,b)); divides by zero when a == b | 58 game functions (AI/effects: `MnemTarget_Update`, `func_800145A8`, …) | matching | `RandRange` (tentative) |
+| `Rand` | `return guRandom();` | `func_80039528`, `func_80039BCC`, `func_8007BC94`, `func_8007C344`, `Ambient_Create`, `Ambient_Draw` | matching | `Rand` (tentative, low) |
 | `atanf` | `atanf`: Taylor series to x^11; \|x\| >= 1 via pi/2 - atan(1/x); \|x\| > 0.5 halved with atan(x) = 2 atan(x / (1 + sqrt(1 + x^2))) | `atan2f`, `arccos` (`src/game/quat`) | NON_MATCHING: float register allocation only (x in $f14 vs $f16, x^2 in $f4 vs $f14); instruction sequence and rodata identical | `atanf` (tentative; fits `tanf`/`atan2f`) |
 | `atan2f` | atan2(y, x) in radians, range [0, 2 pi) (not the C library's (-pi, pi]); quadrant switch around `atanf(|y|/|x|)` | `atan2s` only | matching | (keep) |
 | `atan2s` | `(u16)(atan2f(y, x) * 65536 / (2 pi))`: atan2 as 16-bit angle | 57 game functions | matching | `atan2s` (tentative; sins/coss-style angle) |
@@ -44,7 +44,7 @@ Evidence:
 | `Mtx3i_RotateX` | `out = in * Rx(angle)`, 1.15 fixed point | `Draw3DSprite`, `ModelActor_Draw`, `func_80012AB8`, `func_800143B4`, `Camera_SetViewRotation`, `func_80015190`, `func_80015450` | matching | `Mtx3i_RotateX` (tentative) |
 | `func_8001C280` | `x >> shift`, rounding toward +inf (`x > 0 ? -(-x >> s) : x >> s`) | `func_80029FE0` | matching | — |
 | `func_8001C2A0` | `x >> shift`, rounding toward zero (like division by 2^s) | `func_8002A230` | matching | — |
-| `isqrt` | `(s32)sqrtf(x)`, negative x treated as 0x7FFFFFFF | `func_80009850`, `func_8000FFB4` | matching | `isqrt` (tentative) |
+| `isqrt` | `(s32)sqrtf(x)`, negative x treated as 0x7FFFFFFF | `DelayLoop`, `Player_Slide` | matching | `isqrt` (tentative) |
 | `Mtx3i_RotateY` | `out = in * Ry(angle)` | as `Mtx3i_RotateX` plus `func_800145A8` | matching | `Mtx3i_RotateY` (tentative) |
 | `Mtx3i_RotateZ` | `out = in * Rz(angle)` | as `Mtx3i_RotateX` | matching | `Mtx3i_RotateZ` (tentative) |
 | `Mtx3i_Mul` | `out = a * b`, each element `>> 15` | `func_8001751C`, `func_80017CFC` (`matrix.c`), the three rotations | matching | `Mtx3i_Mul` (tentative) |
@@ -54,7 +54,7 @@ Evidence:
 | `func_8001C6E4` | `(v * coss(angle)) >> 15` | 65 game functions | matching | `MulCos` (tentative) |
 | `func_8001C724` | `(v * sins(angle)) >> 15` | 64 game functions | matching | `MulSin` (tentative) |
 | `iatan` | arctan of t/0x7FFF (\|t\| <= 0x7FFF) as 16-bit angle: binary search in `sTanTable`, 0x80 per entry, result ±0..0x2000 | `iatan2` only | NON_MATCHING: `i` and the table address swap registers ($v1/$a2); everything else (incl. the 8-byte frame) matches with the `goto` loop | `atans` (tentative) |
-| `iatan2` | integer atan2(y, x) as 16-bit angle 0..0x10000 via `iatan` of the smaller/larger ratio and a quadrant switch | `func_8000FFB4`, `func_800680BC`, `func_8006DAAC`, `Serena_Update` | matching | `atan2i` (tentative) |
+| `iatan2` | integer atan2(y, x) as 16-bit angle 0..0x10000 via `iatan` of the smaller/larger ratio and a quadrant switch | `Player_Slide`, `Iolaus_Update`, `Hercules_Update`, `Serena_Update` | matching | `atan2i` (tentative) |
 
 ## Proposed renames
 

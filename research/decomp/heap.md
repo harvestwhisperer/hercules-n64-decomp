@@ -18,7 +18,7 @@ The game's heap: a first-fit allocator with 8-byte block headers over `main_BSS_
   in the reserved hole is not established here (0xE1000 = 6 × 320×240×16bpp, or 3 × 640×480×16bpp
   / 2 — a frame-buffer area is plausible but unproven).
 - Callers: `malloc` from ~20 game functions (incl. `func_80011120` in MEMORY.c), `free` from ~18,
-  `calloc` from zlib `zcalloc`, `free` from zlib `zcfree`; `Heap_GetLargestFree` from `func_8007E55C`;
+  `calloc` from zlib `zcalloc`, `free` from zlib `zcfree`; `Heap_GetLargestFree` from `ParticleGen_Update`;
   `Heap_Shrink` from `func_8001B068`/`func_8001B828` (resource loader, shrink to used length);
   `Heap_FreeTag` from `Resource_FreeTag`. `Heap_GetFreeTotal` and `Heap_Check` have no callers
   (debug statistics).
@@ -36,7 +36,7 @@ The game's heap: a first-fit allocator with 8-byte block headers over `main_BSS_
 |---|---|---|---|---|
 | `free` | NULL-safe; marks the block free, updates the counters, then coalesces (`Heap_Coalesce`) | many, zlib `zcfree` | matching | (keep) |
 | `Heap_GetFreeTotal` | sum of the sizes of free blocks | none | matching | `Heap_GetFreeTotal` (tentative) |
-| `Heap_GetLargestFree` | size of the largest free block (unsigned) | `func_8007E55C` (checks room before two mallocs) | matching | `Heap_GetLargestFree` (tentative) |
+| `Heap_GetLargestFree` | size of the largest free block (unsigned) | `ParticleGen_Update` (checks room before two mallocs) | matching | `Heap_GetLargestFree` (tentative) |
 | `calloc` | `Heap_Alloc(n*size)`, alignment/NULL checks, `memset` 0 | zlib `zcalloc` | matching | (keep) |
 | `malloc` | `Heap_Alloc(size)`, alignment/NULL checks | many | matching | (keep) |
 | `Heap_Alloc` | core first-fit allocator: lazy heap init, round to 8, exact fit or split (needs size+8), tags the block; "OUT OF MEMORY !!!" and NULL at the end marker | `malloc`, `calloc` | matching | `Heap_Alloc` (tentative) |

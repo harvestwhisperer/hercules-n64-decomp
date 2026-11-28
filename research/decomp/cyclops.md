@@ -17,9 +17,9 @@ same code with other animations, sizes and sounds. Evidence for "Cyclops":
 - Unlike the Minotaur it is not destroyed when beaten: `Cyclops_Defeated` plays the fall (0xA9),
   then on its end `DLCYKE_DEFEATED`, health restored, back to the main state. It starts asleep
   (0xB1) until the player (with `D_800BDD44` set, within `unk_54`, facing it,
-  `func_800311B4`) wakes it; it then talks (`unk_5C` 2: `func_80031F44`, sets
+  `Obj_FacingEachOther`) wakes it; it then talks (`unk_5C` 2: `Obj_TurnToward`, sets
   `gTriggers[unk_6C].unk_C`) and its behaviour follows `D_8015075C` (dialog `.bss`, set to 3 by
-  `Cyclops_Defeated`): 0 stands, 1 `func_80031F44(obj, player, 8)`, 2 fights, 3 plays 0xB5.
+  `Cyclops_Defeated`): 0 stands, 1 `Obj_TurnToward(obj, player, 8)`, 2 fights, 3 plays 0xB5.
 - Create: model 0xD, `unk_B4 = unk_B8 = 1` (health 1), scale 16, sizes `unk_128/12C/130 = 175/700/400`,
   `RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0)`, home `unk_60`/`unk_70`/`unk_138`, priority 2.
   Also stored in `D_800BCA6C` and `D_80145F90` (camera `.bss`), both written as array
@@ -44,16 +44,16 @@ strings, float constants, jump tables `jtbl_80003140` (main state) and `jtbl_800
 | Function | What | Callers | Status | Proposed name |
 |---|---|---|---|---|
 | `Cyclops_Create` | create at (x, y, z), trigger DLCYKE_AWAKEN, returns obj | `actor_spawn` (actor 1, → `gBoss`) | matching | `Cyclops_Create` (tentative) |
-| `Cyclops_Defeated` | defeated: fall back 0xA9 (slide back frames 17–35, thud 0x36, shake 38–47), area song; 0xB6 + `func_8000E3A4(player)` when `D_800BDD44` and in range; 0xB5; then DLCYKE_DEFEATED, health restored, back to main | `Cyclops_Update`, `Cyclops_Collide`, itself (`unk_170`) | matching | `Cyclops_Defeated` (tentative) |
+| `Cyclops_Defeated` | defeated: fall back 0xA9 (slide back frames 17–35, thud 0x36, shake 38–47), area song; 0xB6 + `Player_TakeControl(player)` when `D_800BDD44` and in range; 0xB5; then DLCYKE_DEFEATED, health restored, back to main | `Cyclops_Update`, `Cyclops_Collide`, itself (`unk_170`) | matching | `Cyclops_Defeated` (tentative) |
 | `Cyclops_Wander` | wander around home within radius (walk 230 ×2), face the player when close | `Cyclops_Update`, `Cyclops_TurnToPlayer` | NON_MATCHING: `$s` register swaps (walkTimer/facing, homeX/state) | `Cyclops_Wander` (tentative) |
 | `Cyclops_Fight` | fight: run beyond 550, attack 0xA7 (player `unk_C4 < 0x800`) or 0xB7 (`< 0x3800`) unless recovering `unk_78`, else face (sound 0xA) | `Cyclops_Update` | NON_MATCHING: 4 insns, float load registers in the run branch | `Cyclops_Fight` (tentative) |
 | `Cyclops_TurnToPlayer` | turn to the player (state 2, 40 frames), else back to wandering (state 4) | `Cyclops_Update` | matching | `Cyclops_TurnToPlayer` (tentative) |
 | `Cyclops_PlayHitSounds` | hit sounds: player cry by type, 1/3 Cyclops grunt 7–9 | `Cyclops_Hurt`, `Cyclops_KnockedDown`, `Cyclops_Collide` | matching | `Cyclops_PlayHitSounds` (tentative) |
 | `Cyclops_Hurt` | hurt 0xAB, back to main when done | `Cyclops_TryBlock`(compared), `Cyclops_Collide` | matching | `Cyclops_Hurt` (tentative) |
-| `Cyclops_Update` | main state (see summary) | `Cyclops_Create` / `Cyclops_Defeated` / `Cyclops_Hurt` / `Cyclops_KnockedDown` / `Cyclops_Collide` (as `unk_170`); tu_304C0 `func_80030468`, `func_80034F4C` | matching | `Cyclops_Update` (tentative) |
+| `Cyclops_Update` | main state (see summary) | `Cyclops_Create` / `Cyclops_Defeated` / `Cyclops_Hurt` / `Cyclops_KnockedDown` / `Cyclops_Collide` (as `unk_170`); tu_304C0 `Obj_Release`, `func_80034F4C` | matching | `Cyclops_Update` (tentative) |
 | `Cyclops_KnockedDown` | knocked back: slide 1200 (+500 while player anim 0x14F) along `unk_50` for `unk_68` frames, fall 0xAE, get up 0xB3 (effect `func_80083C58(0x6C)` at its position) | `Cyclops_Collide` | matching | `Cyclops_KnockedBack` (tentative) |
 | `Cyclops_TryBlock` | block check: 0xB8 ignores, blocks while player `unk_C4 < 0xB00` (effect `func_8007D724`, sound 0x86/0x87) | `Cyclops_Collide` | matching | `Cyclops_TryBlock` (tentative) |
-| `Cyclops_Collide` | collide with `other` (9 args; same role as `Minotaur_Collide` plus `knockDown`, `arg8` angle for `func_8003382C`) | tu_304C0 `func_80031AB0`, `func_80034F4C`; `Arrow_Update`, `func_80069990`, `func_8006F578`, `func_80070848`, `Serena_Actions`, `Serena_ScanContacts` | NON_MATCHING: readable logic, ROM layout not reproduced (0x730 vs 0x860) | `Cyclops_Collide` (tentative) |
+| `Cyclops_Collide` | collide with `other` (9 args; same role as `Minotaur_Collide` plus `knockDown`, `arg8` angle for `func_8003382C`) | tu_304C0 `Obj_BumpActors`, `func_80034F4C`; `Arrow_Update`, `Iolaus_ScanContacts`, `Hercules_ScanContacts`, `Hercules_Spells`, `Serena_Actions`, `Serena_ScanContacts` | NON_MATCHING: readable logic, ROM layout not reproduced (0x730 vs 0x860) | `Cyclops_Collide` (tentative) |
 | `Cyclops_Footsteps` | footsteps (0xA8, 0xAD; 0xB1 sfx 0x10/0x11 bank 1; 0xA5 has no first step frame, so silent — original bug) | `Cyclops_Update` (sfx 0x3C when on a floor object) | NON_MATCHING: obj/fx `$s0`/`$s1` swap | `Cyclops_Footsteps` (tentative) |
 
 ## Proposed renames
@@ -80,7 +80,7 @@ strings, float constants, jump tables `jtbl_80003140` (main state) and `jtbl_800
   (`MEM_IN_STRUCT` scheduling) and the field stores followed `Minotaur_Create`'s order.
 - `Cyclops_Update`: the ground snap (`gFloorY = unk_138; Obj_MoveAndLand(obj, 1); ...`) is
   written in every branch; gcc cross-jumps the copies into the ROM's shape. The distance uses
-  `func_8002F8C0(player, obj, 1, 1)` while the player is alive and `(obj, player)` otherwise.
+  `Obj_Distance(player, obj, 1, 1)` while the player is alive and `(obj, player)` otherwise.
 - `Cyclops_KnockedDown`: an if/else chain with `unk_58 >= -2 && unk_58 < 0` (folded into the ROM's
   unsigned range test); a `switch` gives a different tree.
 - `Cyclops_Hurt` needs the `done` temporary (store of `unk_68` after the call).

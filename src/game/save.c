@@ -519,7 +519,7 @@ void SaveMenu_End(Object *obj) {
         obj->entered = FALSE;
         obj->unk_50 = 0;
         obj->update = Obj_NoOp;
-        func_8000A418();
+        Game_Start();
     }
 }
 

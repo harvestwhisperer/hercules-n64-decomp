@@ -13,7 +13,7 @@
 #include "src/game/harpy.h"
 
 /* Braxis (model 9, object type 0x13). unk_74 is the state: 1 face the player and attack,
- * 2 close by, 3/4 turn left/right; unk_68 is the attack object from func_8007E248, unk_90 a
+ * 2 close by, 3/4 turn left/right; unk_68 is the attack object from ParticleGen_Create, unk_90 a
  * child object from func_80081F48 shown while attacking. */
 
 /* Creates Braxis at (x, y, z). */
@@ -78,7 +78,7 @@ void Braxis_Defeated(Object *obj) {
             child->destroy(child);
         }
     }
-    func_8000B6C8(obj);
+    Obj_SavePos(obj);
     obj->vel[0] = obj->vel[2] = 0.0f;
     if (obj->unk_A4 == 0x3C) {
         done = ModelActor_AnimOnce(obj);
@@ -140,9 +140,9 @@ void Braxis_Update(Object *obj) {
         Braxis_Defeated(obj);
         return;
     }
-    func_8000B6C8(obj);
+    Obj_SavePos(obj);
     ModelActor_AnimLoop(obj);
-    dist = func_8002F8C0(obj, D_800BD2D0, 0, 1);
+    dist = Obj_Distance(obj, D_800BD2D0, 0, 1);
     obj->vel[0] = func_8001C724(0xC1C, obj->unk_8);
     obj->vel[1] = 0.0f;
     obj->vel[2] = func_8001C6E4(0xC1C, obj->unk_8);
@@ -150,7 +150,7 @@ void Braxis_Update(Object *obj) {
 
     switch (obj->unk_74) {
         case 1:
-            func_80031F44(obj, D_800BD2D0, 4);
+            Obj_TurnToward(obj, D_800BD2D0, 4);
             if (dist < 1000) {
                 obj->unk_74 = 2;
                 ModelActor_SetAnim(obj, 0x36, 0x100);
@@ -159,7 +159,7 @@ void Braxis_Update(Object *obj) {
                 ModelActor_SetAnim(obj, 0x39, 0x100);
                 if (obj->unk_68 == 0 && obj->unk_124 > 6.0f) {
                     Audio_PlaySfxAt(0x3C, 2, 16000.0f, obj->unk_FC, 0);
-                    obj->unk_68 = (s32)func_8007E248(7, 0, 0, 250, 6, 0, gBoss, D_800BD2D0, 3600, 36,
+                    obj->unk_68 = (s32)ParticleGen_Create(7, 0, 0, 250, 6, 0, gBoss, D_800BD2D0, 3600, 36,
                                                      D_800BD2D0->unk_12C - 100.0f, &D_800C81AC, 48);
                     ((Object *)obj->unk_90)->unk_18 = 0xFF;
                 }
@@ -205,7 +205,7 @@ void Braxis_Update(Object *obj) {
             } else {
                 obj->unk_8 = (obj->unk_8 - 0x180) & 0xFFFF;
             }
-            if (func_80030F68(obj, D_800BD2D0, 0x2000, 0)) {
+            if (Obj_InView(obj, D_800BD2D0, 0x2000, 0)) {
                 obj->unk_74 = 1;
                 ModelActor_SetAnim(obj, 0x3A, 0x100);
             }
@@ -224,7 +224,7 @@ void Braxis_Update(Object *obj) {
             } else {
                 obj->unk_8 = (obj->unk_8 + 0x180) & 0xFFFF;
             }
-            if (func_80030F68(obj, D_800BD2D0, 0x2000, 0)) {
+            if (Obj_InView(obj, D_800BD2D0, 0x2000, 0)) {
                 obj->unk_74 = 1;
                 ModelActor_SetAnim(obj, 0x3A, 0x100);
             }

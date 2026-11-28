@@ -123,11 +123,11 @@ void boot(void *arg) {
 #endif
 
 #if defined(VERSION_PAL)
-    func_80009850();
-    func_80009850();
-    func_80009850();
-    func_80009850();
-    func_80009850();
+    DelayLoop();
+    DelayLoop();
+    DelayLoop();
+    DelayLoop();
+    DelayLoop();
     osInitialize();
 #else
     osInitialize();
@@ -151,8 +151,8 @@ void idle(void *arg) {
     osSetEventMesg(OS_EVENT_PRENMI, &D_800EF350, (OSMesg)SC_PRE_NMI_MSG);
     osCreateThread(&D_800EEDA0, 25, prenmi_proc, NULL, D_800EEF50 + ARRAY_COUNT(D_800EEF50), 127);
     osStartThread(&D_800EEDA0);
-    func_80009850();
-    func_80009850();
+    DelayLoop();
+    DelayLoop();
     osCreatePiManager(OS_PRIORITY_PIMGR, &D_800EED80, D_800EED60, ARRAY_COUNT(D_800EED60));
     osCreateThread(&D_800ECBB0, 3, mainproc, arg, D_800ECD60 + ARRAY_COUNT(D_800ECD60), 14);
     osStartThread(&D_800ECBB0);
@@ -199,7 +199,7 @@ void prenmi_proc(void *arg) {
         }
         Audio_MuteSfxNow();
         Audio_StopSongNow();
-        func_80009850();
+        DelayLoop();
         __osSpSetPc(0);
 #else
         osRecvMesg(&D_800EF350, &msg, OS_MESG_BLOCK);
@@ -350,7 +350,7 @@ void Game_Update(void) {
         Story_Command(gDialogVars.unk_B4);
     }
     if (D_800BDDC8) {
-        func_8000C1B4(NULL, NULL, 0, D_800BDDC8);
+        Player_Switch(NULL, NULL, 0, D_800BDDC8);
     }
     if (gDialogVars.unk_C0 >= 0) {
         func_80019684(gDialogVars.unk_C0);
@@ -416,7 +416,7 @@ void Checkpoint_Restore(void) {
     D_800BD450[2] = gSaveFile[slot].unk_18[2];
     D_800BD2D0 = NULL;
     D_800BCCB8 = gDialogVars.unk_68;
-    func_80009F54(gSaveFile[slot].unk_10, 1);
+    Area_Enter(gSaveFile[slot].unk_10, 1);
     switch (D_800BD2D0->unk_10) {
         case 1:
         case 2:
@@ -472,11 +472,11 @@ void Checkpoint_Restore(void) {
 /* Loads an area (keeping the state saved in gDialogVars.unk_B8 if set) and fades in. */
 void func_80019598(s32 area) {
     if (gDialogVars.unk_B8 >= 0) {
-        func_80009F54(area, 0);
-        func_80010AC0(gDialogVars.unk_B8);
+        Area_Enter(area, 0);
+        Player_WarpTo(gDialogVars.unk_B8);
         gDialogVars.unk_B8 = -1;
     } else {
-        func_80009F54(area, 1);
+        Area_Enter(area, 1);
     }
     if (AREA_IN_RANGES(area)) {
         gFadeState = 7;
@@ -486,7 +486,7 @@ void func_80019598(s32 area) {
         Fade_Start(0, 0);
     }
     D_800BCC78 = 0;
-    func_8000E2E8(D_800BD2D0);
+    Player_GiveControl(D_800BD2D0);
     gDialogVars.unk_AC = -1;
 }
 
@@ -502,7 +502,7 @@ void func_80019684(s32 area) {
             } else {
                 Fade_Start(1, 0);
             }
-            func_8000E3A4(D_800BD2D0);
+            Player_TakeControl(D_800BD2D0);
             D_800A954C = 1;
             break;
         case 1:
@@ -513,12 +513,12 @@ void func_80019684(s32 area) {
                 } else if (AREA_IN_RANGES(D_800BCC58)) {
                     resetCamera = TRUE;
                 }
-                func_80009E74(area, D_800BD2D0->unk_10);
+                Area_SelectPlayerType(area, D_800BD2D0->unk_10);
                 if (gDialogVars.unk_BC >= 0) {
-                    func_80009F54(area, 0);
-                    func_80010AC0(gDialogVars.unk_BC);
+                    Area_Enter(area, 0);
+                    Player_WarpTo(gDialogVars.unk_BC);
                 } else {
-                    func_80009F54(area, 1);
+                    Area_Enter(area, 1);
                 }
                 if (resetCamera) {
                     Camera_Restore();
@@ -536,7 +536,7 @@ void func_80019684(s32 area) {
         case 2:
             if (gFadeState == 0) {
                 D_800BCC78 = 0;
-                func_8000E2E8(D_800BD2D0);
+                Player_GiveControl(D_800BD2D0);
                 gDialogVars.unk_BC = -1;
                 gDialogVars.unk_C0 = -1;
                 D_800A954C = 0;

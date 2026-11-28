@@ -6,7 +6,7 @@ the other order).
 
 ## Summary
 
-The pause object is the type-8 object created by `tu_0A450/func_8000A418`, which stores
+The pause object is the type-8 object created by `tu_0A450/Game_Start`, which stores
 `Pause_Update` in its `unk_170` (run every frame before the updates), sets `unk_20 = 18` and
 clears `gPauseScreen`. `Pause_Update` reads controller 0 (`gContPressed[0]`, `gContStickX/Y`,
 `Obj_TickTimer` for key repeat) and switches on `gPauseScreen`, the screen shown:
@@ -24,13 +24,13 @@ Evidence for the screens: the debug menu table `gPauseMenu` (us `.data`, count 6
 lists "Level Select 1/2/3" → `Pause_LevelSelect1`/`Pause_LevelSelect2`/`Pause_LevelSelect3`, "Inventory" →
 `Pause_OpenInventory`, "Map" → `Pause_OpenMap`, "Vital Statistics" → `Pause_OpenStats`. The three level
 select tables list areas by name ("Farm", "Forest Path", "Traycus", … "Room 25") with the area
-number in each entry; the entries run `LevelSelect_Go`, which calls `func_80009E74(area, -1)` and
-`func_80009F54(area, 1)`. Menu layout (`Unk_800B7810`, 0x248 bytes): `s32 count; char title[0x14];
+number in each entry; the entries run `LevelSelect_Go`, which calls `Area_SelectPlayerType(area, -1)` and
+`Area_Enter(area, 1)`. Menu layout (`Unk_800B7810`, 0x248 bytes): `s32 count; char title[0x14];
 { char name[0x14]; s32 arg; void (*func)(Object *); } items[20]`.
 
 Retail opens the Vital Statistics screen on START (not in area 0x2C, not during a dialog/demo:
 `D_800BDE10`, `D_800BDDD0`, `D_800BCCD0` all 0, and only while the player object's `unk_170` is
-the function for its type `unk_10`: `func_8006DAAC` for 1–2, `func_800680BC` for 3–4,
+the function for its type `unk_10`: `Hercules_Update` for 1–2, `Iolaus_Update` for 3–4,
 `Serena_Update` for 5). Retail never references `gPauseMenu`, so the debug menu is
 unreachable there; p2000 opens it on START instead (and with L in area 0x2C).
 
@@ -40,22 +40,22 @@ Z → Inventory; Stats: R → Inventory, Z → Map); START resumes. The input ha
 switching, 0x100 when opening/resuming) and `D_80152564` (1: draw a black quad behind the screen
 while switching). The draw function of the current screen fades `obj->unk_18` (alpha) in to 255,
 or out to 0 and then frees its resources (`func_800778E0`/`func_800784AC`/`func_8007888C`:
-`Resource_FreeTag(3)` + `func_80009850`) and opens the next screen. While held, R and Z show a
+`Resource_FreeTag(3)` + `DelayLoop`) and opens the next screen. While held, R and Z show a
 64×36 tab image (resource us 1540/1542).
 
 Opening a screen (`Pause_OpenMap`, `Pause_OpenInventory`, `Pause_OpenStats`): `Resource_FreeTag(3)`,
-`func_80009850()`, `free(D_801525A4)`, saves the field of view `gCameraFov` (as an integer in
+`DelayLoop()`, `free(D_801525A4)`, saves the field of view `gCameraFov` (as an integer in
 `gPauseSavedFov`) and sets it to 45, then loads the screen's images with alloc tag 3 into slots of
 `gIconTable` (an image's resource ID, then its TLUT's; `Tlut_ClearAlphaAt`/`Tlut_SetAlphaAll` fix the
 TLUT alpha). `Pause_Close` undoes it: `func_8000CAC8()` (reloads the common resources:
 `gIconTable[0..]`), `D_801525A4 = malloc(0x1D9C0)` (PAL 0x208B0), restores the field of view,
-clears `gIconTable[13]` (the HUD's current-item icon, reloaded by `func_8000AA30` when 0) and
+clears `gIconTable[13]` (the HUD's current-item icon, reloaded by `Hud_Update` when 0) and
 sends audio command 0x16 (0x15 is sent on opening).
 
 Screens:
 - **Vital Statistics** (`Pause_DrawStats`): background (us 2157, 320×240), the player portrait by
   player type (us 1177/1450/1206 + TLUT, 128×82), health "%d / %d" (`D_800BD2D0->unk_B4/unk_B8`)
-  with the bar `func_8000A570(96, 146, health / max, 0, alpha)`, the count of item 1 ("%d"), and the
+  with the bar `Hud_DrawHealthBar(96, 146, health / max, 0, alpha)`, the count of item 1 ("%d"), and the
   icons of the items the player has: the six medallions (items 12–17, "Medallion of Athena" …
   "Zeus"), the six rings (36–41) and the four boss hearts (9–11 "Heart of Asterius/Gryphus/
   Mnemosyne", 55 "Heart of Gigantus"); names from item-name resource us 1322.
@@ -86,7 +86,7 @@ item's icon into it.
 
 | function | what it does | callers | status | proposed name |
 |---|---|---|---|---|
-| `Pause_Update` | per-frame input of the pause object (table above) | `unk_170` set by `func_8000A418` | matching (all 4) | `Pause_Update` (tentative) |
+| `Pause_Update` | per-frame input of the pause object (table above) | `unk_170` set by `Game_Start` | matching (all 4) | `Pause_Update` (tentative) |
 | `Pause_Close` | leave the pause screens (restore FOV, malloc `D_801525A4`, priority -1) | draw functions (resume) | matching | `Pause_Close` (tentative) |
 | `Pause_OpenMap` | open the Map screen | `gPauseMenu` "Map", stats/inventory draws | matching | `Pause_OpenMap` (named: menu string) |
 | `Inventory_FillPage` | fill `gInventoryPage` with the inventory page | `Pause_Update`, `Pause_OpenInventory` | NON_MATCHING: `li $a1,-1` / `li $v1,11` before the first loop come out swapped | `Inventory_FillPage` (tentative) |
@@ -145,11 +145,11 @@ item's icon into it.
 - `.bss`: `gInventoryPage` is `s32[12]` (size 0x30); `D_8015259C` is its element 11, not a symbol.
   `D_801525A4` (size 0xC in the bss piece) is a `void *` (the rest is padding).
 - `gItems` (dialog.h): word 3 = listed in the inventory, word 5 = icon slot in `gIconTable`.
-- Prototypes added: `func_8000A570(s32 x, s32 y, f32 fraction, s32 arg3, s32 alpha)` (health
+- Prototypes added: `Hud_DrawHealthBar(s32 x, s32 y, f32 fraction, s32 arg3, s32 alpha)` (health
   bar), `func_8000CAC8(void)`, `Item_LoadIcon(s32 slot, s32 item)` in `tu_0A450.h`;
   `DrawImageCI8` (signature from `docs/resources.md`) and `DrawImage(image, x, y, ?, ?, ?, ?, u8
   *color)` in `tu_1FCA0.h`; new headers `tu_66C50.h`, `tu_6BA50.h`, `tu_72FD0.h` with
-  `func_800680BC`/`func_8006DAAC`/`Serena_Update` (`void (Object *)`, the player's `unk_170`).
+  `Iolaus_Update`/`Hercules_Update`/`Serena_Update` (`void (Object *)`, the player's `unk_170`).
 - PAL-only bss `D_pal_800BD5E0`/`D_pal_800BD5E4` have a blank `tu`: they are `gIconTable[78..79]`
   (tu_0A450).
 

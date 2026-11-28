@@ -52,7 +52,7 @@ Evidence:
   one per effect bank, entry counts = `number_of_effects` of bank2/3/4 (`docs/resources.md`).
 - **Sound emitters**: `SoundEmitter_Create` creates a game object (type 0x5B, `Obj_Create`) with
   per-frame `SoundEmitter_Update` and removal `SoundEmitter_Remove`; level/mojo/npc code creates them
-  (`Mojo_LoadLevel` 4×, `func_80037EA4` 6×). Volume and reverb fall off linearly from 500 units
+  (`Mojo_LoadLevel` 4×, `GrypLair_InitScripts` 6×). Volume and reverb fall off linearly from 500 units
   to `range`, pan from `sins` of the angle between the view angle `D_800BD350[2]` and the
   direction (`atan2s`) to `D_800BD36C`'s position.
 - **Volume fades**: music volume `D_800BD464` / ceiling `D_800BDA1C` / step `D_800BDA2C`;

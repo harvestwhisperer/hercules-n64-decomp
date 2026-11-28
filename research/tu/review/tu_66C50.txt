@@ -1,25 +1,25 @@
-# src/game/tu_66C50  us 66C50-6BA50  23 functions
+# src/game/iolaus  us 66C50-6BA50  23 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
-START | func_80066050 | 80066050 | 0x6C | - | func_800660BC func_800665D4 | - | - | - | 0 | -
-no | func_800660BC | 800660BC | 0x30 | - | func_800668BC func_80066B1C | - | func_80066050 | tu_3E260 | 0 | -
-no | func_800660EC | 800660EC | 0x278 | - | - | tu_0A450:2 | - | resource tu_3E260 | 0 | -
-no | func_80066364 | 80066364 | 0x90 | - | - | level:2 | - | resource tu_3E260 | 0 | -
-no | func_800663F4 | 800663F4 | 0x1E0 | - | - | level:2 | func_800667B8 | tu_17620 tu_3E260 tu_66480 | 6 | -
-no | func_800665D4 | 800665D4 | 0x1E4 | - | - | tu_0A450:1 | func_80066050 func_800667B8 | tu_17620 tu_3E260 tu_66480 | 6 | -
-no | func_800667B8 | 800667B8 | 0x104 | - | func_800663F4 func_800665D4 | - | - | collision tu_0A450 tu_304C0 tu_3E260 | 1 | -
-no | func_800668BC | 800668BC | 0x260 | - | - | tu_0A450:1 | func_800660BC func_800680BC func_8006A7E8 | tu_0A450 tu_17620 tu_3E260 | 7 | -
-no | func_80066B1C | 80066B1C | 0x258 | - | - | tu_0A450:1 | func_800660BC func_800680BC func_8006A7E8 | tu_0A450 tu_17620 tu_3E260 | 7 | -
-no | func_80066D74 | 80066D74 | 0x1D8 | - | func_800680BC | - | - | audio camera resource tu_0A450 tu_18AA0 tu_304C0 tu_3E260 | 2 | -
-no | func_80066F4C | 80066F4C | 0x6A4 | - | func_800680BC | - | - | tu_1C7E0 tu_26510 tu_3E260 | 32 | -
-open ro ALIGN us | func_800675F0 | 800675F0 | 0xF4 | - | func_800680BC | - | - | tu_304C0 tu_3E260 | 0 | -
-no | func_800676E4 | 800676E4 | 0x2F0 | - | func_800679D4 | - | - | audio random tu_0A450 tu_18AA0 tu_304C0 tu_3E260 | 0 | -
-no | func_800679D4 | 800679D4 | 0x568 | - | func_800680BC | tu_0A450:1 | func_800676E4 | audio camera random tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 2 | -
-no | func_80067F3C | 80067F3C | 0x180 | - | func_800680BC | tu_0A450:1 | - | audio tu_3E260 | 4 | -
-no | func_800680BC | 800680BC | 0x167C | - | func_800668BC func_80066B1C func_8006A5E0 | pause:1 tu_0A450:2 | func_80066D74 func_80066F4C func_800675F0 func_800679D4 func_80067F3C func_80069738 func_80069990 func_8006AB78 | audio camera collision dialog random sprintf sqrtf string tu_0A450 tu_19450 tu_1C7E0 tu_26130 tu_26510 tu_304C0 tu_3E260 tu_66480 tu_7A8B0 | 40 | DLOBJ_%s_%d
-no | func_80069738 | 80069738 | 0x258 | - | func_800680BC | - | func_8006A5E0 | camera tu_19450 tu_304C0 | 1 | Camera index: %d referes to invalid path.\n
-open ro ALIGN us | func_80069990 | 80069990 | 0xAB0 | - | func_800680BC | - | func_8006A440 | ares audio minotaur npc random tu_18AA0 tu_304C0 tu_4A0E0 tu_525B0 tu_54760 tu_56610 tu_7A8B0 tu_84A90 tu_85C10 | 19 | -
-open ro ALIGN p2000 | func_8006A440 | 8006A440 | 0xE0 | - | func_80069990 | tu_0A450:1 tu_56610:1 tu_7A8B0:1 | - | tu_304C0 tu_3E260 | 0 | -
+START | Iolaus_DestroyTrails | 80066050 | 0x6C | - | Iolaus_Destroy Iolaus_InitNpc | - | - | - | 0 | -
+no | Iolaus_Destroy | 800660BC | 0x30 | - | Iolaus_Create Iolaus_Init | - | Iolaus_DestroyTrails | tu_3E260 | 0 | -
+no | Iolaus_LoadPlayer | 800660EC | 0x278 | - | - | tu_0A450:2 | - | resource tu_3E260 | 0 | -
+no | Iolaus_LoadModel | 80066364 | 0x90 | - | - | level:2 | - | resource tu_3E260 | 0 | -
+no | Iolaus_CreateNpc | 800663F4 | 0x1E0 | - | - | level:2 | Iolaus_NpcUpdate | tu_17620 tu_3E260 tu_66480 | 6 | -
+no | Iolaus_InitNpc | 800665D4 | 0x1E4 | - | - | tu_0A450:1 | Iolaus_DestroyTrails Iolaus_NpcUpdate | tu_17620 tu_3E260 tu_66480 | 6 | -
+no | Iolaus_NpcUpdate | 800667B8 | 0x104 | - | Iolaus_CreateNpc Iolaus_InitNpc | - | - | collision tu_0A450 tu_304C0 tu_3E260 | 1 | -
+no | Iolaus_Create | 800668BC | 0x260 | - | - | tu_0A450:1 | Iolaus_Destroy Iolaus_Update Iolaus_InitPath | tu_0A450 tu_17620 tu_3E260 | 7 | -
+no | Iolaus_Init | 80066B1C | 0x258 | - | - | tu_0A450:1 | Iolaus_Destroy Iolaus_Update Iolaus_InitPath | tu_0A450 tu_17620 tu_3E260 | 7 | -
+no | Iolaus_Die | 80066D74 | 0x1D8 | - | Iolaus_Update | - | - | audio camera resource tu_0A450 tu_18AA0 tu_304C0 tu_3E260 | 2 | -
+no | Iolaus_AnimMove | 80066F4C | 0x6A4 | - | Iolaus_Update | - | - | tu_1C7E0 tu_26510 tu_3E260 | 32 | -
+open ro ALIGN us | Iolaus_ComboNext | 800675F0 | 0xF4 | - | Iolaus_Update | - | - | tu_304C0 tu_3E260 | 0 | -
+no | Iolaus_Attack | 800676E4 | 0x2F0 | - | Iolaus_Actions | - | - | audio random tu_0A450 tu_18AA0 tu_304C0 tu_3E260 | 0 | -
+no | Iolaus_Actions | 800679D4 | 0x568 | - | Iolaus_Update | tu_0A450:1 | Iolaus_Attack | audio camera random tu_0A450 tu_1C7E0 tu_26510 tu_304C0 tu_3E260 | 2 | -
+no | Iolaus_Jump | 80067F3C | 0x180 | - | Iolaus_Update | tu_0A450:1 | - | audio tu_3E260 | 4 | -
+no | Iolaus_Update | 800680BC | 0x167C | - | Iolaus_Create Iolaus_Init Iolaus_WalkPath | pause:1 tu_0A450:2 | Iolaus_Die Iolaus_AnimMove Iolaus_ComboNext Iolaus_Actions Iolaus_Jump Iolaus_UpdateSector Iolaus_ScanContacts Iolaus_Footsteps | audio camera collision dialog random sprintf sqrtf string tu_0A450 tu_19450 tu_1C7E0 tu_26130 tu_26510 tu_304C0 tu_3E260 tu_66480 tu_7A8B0 | 40 | DLOBJ_%s_%d
+no | Iolaus_UpdateSector | 80069738 | 0x258 | - | Iolaus_Update | - | Iolaus_WalkPath | camera tu_19450 tu_304C0 | 1 | Camera index: %d referes to invalid path.\n
+open ro ALIGN us | Iolaus_ScanContacts | 80069990 | 0xAB0 | - | Iolaus_Update | - | Iolaus_TakeHit | ares audio minotaur npc random tu_18AA0 tu_304C0 tu_4A0E0 tu_525B0 tu_54760 tu_56610 tu_7A8B0 tu_84A90 tu_85C10 | 19 | -
+open ro ALIGN p2000 | Iolaus_TakeHit | 8006A440 | 0xE0 | - | Iolaus_ScanContacts | tu_0A450:1 tu_56610:1 tu_7A8B0:1 | - | tu_304C0 tu_3E260 | 0 | -
 open ro ALIGN p2000 | func_8006A520 | 8006A520 | 0xC0 | - | - | tu_0A450:1 | - | collision tu_3E260 | 0 | -
-open ro ALIGN p2000 | func_8006A5E0 | 8006A5E0 | 0x208 | - | func_80069738 func_8006A7E8 | tu_0A450:4 | func_800680BC func_8006AB78 | camera collision sqrtf tu_0A450 tu_1C7E0 tu_26510 tu_3E260 | 1 | -
-no | func_8006A7E8 | 8006A7E8 | 0x390 | - | func_800668BC func_80066B1C | - | func_8006A5E0 | - | 19 | -
-no | func_8006AB78 | 8006AB78 | 0x2D8 | - | func_800680BC func_8006A5E0 | - | - | audio random | 16 | -
+open ro ALIGN p2000 | Iolaus_WalkPath | 8006A5E0 | 0x208 | - | Iolaus_UpdateSector Iolaus_InitPath | tu_0A450:4 | Iolaus_Update Iolaus_Footsteps | camera collision sqrtf tu_0A450 tu_1C7E0 tu_26510 tu_3E260 | 1 | -
+no | Iolaus_InitPath | 8006A7E8 | 0x390 | - | Iolaus_Create Iolaus_Init | - | Iolaus_WalkPath | - | 19 | -
+no | Iolaus_Footsteps | 8006AB78 | 0x2D8 | - | Iolaus_Update Iolaus_WalkPath | - | - | audio random | 16 | -

@@ -72,12 +72,12 @@ No candidates.
 src/game/tu_66480 Trigger_Update candidate pad; level trigger list (add/poll/reset)
 ```
 
-## src/game/tu_66C50, src/game/tu_6BA50, src/game/serena — three level modules from one template
+## src/game/iolaus, src/game/hercules, src/game/serena — three level modules from one template
 
 These three TUs are per-level "stage" modules with the same function layout. All three have the
 `DLOBJ_%s_%d` and `Camera index: %d referes to invalid path.\n` strings. Each starts with a
 resource-load function (`Resource_LoadModel(level, archive)`): tu_66C50 loads levels 3/4, tu_6BA50
-levels 1/2, tu_72FD0 level 5. tu_0A450's `func_80009F54`/`func_8000C1B4` dispatch to the three
+levels 1/2, tu_72FD0 level 5. tu_0A450's `Area_Enter`/`Player_Switch` dispatch to the three
 init functions side by side. Matched functions (opcode similarity in parentheses):
 
 | role | tu_66C50 | tu_6BA50 | tu_72FD0 |
@@ -102,35 +102,35 @@ least one of the other two modules. Each module's .data block also starts 16-ali
 its TU (800B68C0, 800B69D0, 800B6B00) and is used only by that TU. Reading: three objects, one per
 level module, no internal cuts.
 
-### src/game/tu_66C50
+### src/game/iolaus
 
 Level module for levels 3/4.
 
 ```
-src/game/tu_66C50 func_80066050 candidate pad; level module (levels 3/4), same template as tu_6BA50/tu_72FD0
+src/game/iolaus Iolaus_DestroyTrails candidate pad; level module (levels 3/4), same template as tu_6BA50/tu_72FD0
 ```
 
 Rejected:
-- `func_80069990`: static of main func_800680BC (its only caller). It calls 8006A440 next, and its
+- `Iolaus_ScanContacts`: static of main Iolaus_Update (its only caller). It calls 8006A440 next, and its
   6BA50 counterpart 8006F578 is `no`. High confidence it is not a cut.
-- `func_8006A440`: only in-TU caller is 80069990, just before it. The 6BA50 counterpart 8007155C
+- `Iolaus_TakeHit`: only in-TU caller is 80069990, just before it. The 6BA50 counterpart 8007155C
   is `no`. Not a cut.
 - `func_8006A520`: counterpart 80071684 is `no`. Not a cut.
-- `func_8006A5E0`: it calls main 800680BC, is called by 80069738 and 8006A7E8 on both sides, and
+- `Iolaus_WalkPath`: it calls main 800680BC, is called by 80069738 and 8006A7E8 on both sides, and
   its counterpart 80071720 is `no`. Not a cut.
 
-### src/game/tu_6BA50
+### src/game/hercules
 
 Level module for levels 1/2.
 
 ```
-src/game/tu_6BA50 func_8006AE50 candidate pad; level module (levels 1/2), same template as tu_66C50/tu_72FD0
+src/game/hercules Hercules_LoadModel candidate pad; level module (levels 1/2), same template as tu_66C50/tu_72FD0
 ```
 
 Rejected:
-- `func_8006AEC0`: init. Its 66C50 counterpart 800660EC is `no`, and the load/init pair stays
+- `Hercules_LoadPlayer`: init. Its 66C50 counterpart 800660EC is `no`, and the load/init pair stays
   together in all three modules. Not a cut.
-- `func_8006B460`: spawn pair. Its 66C50 counterpart 800663F4 is `no`. Not a cut.
+- `Hercules_CreateNpc`: spawn pair. Its 66C50 counterpart 800663F4 is `no`. Not a cut.
 
 ### src/game/serena
 
@@ -220,9 +220,9 @@ src/game/tu_7A5D0 func_800799D0 candidate pad; gfx task submit (scheduler client
 
 Purpose: special effects. Effect-object spawners that set an update callback at `+0x170`, with
 the callbacks next to their spawners. The `pgen`/`ptmgr` particle generator dispatches 9 generator
-types through func_8007E248 → func_8007E55C (strings `Unknown pgen type(a)/(b)`,
-`Unknown ptmgr state`), and func_8007E248 is called from 15 TUs. Ambient effects at
-func_800820A4 (`Invalid amb type:%d\n`). Small level hooks are at the end.
+types through ParticleGen_Create → ParticleGen_Update (strings `Unknown pgen type(a)/(b)`,
+`Unknown ptmgr state`), and ParticleGen_Create is called from 15 TUs. Ambient effects at
+Ambient_Create (`Invalid amb type:%d\n`). Small level hooks are at the end.
 
 ```
 src/game/tu_7A8B0 func_80079CB0 candidate pad; effects: spawners + pgen/ptmgr particles + ambient
@@ -238,8 +238,8 @@ Rejected:
   +0x154 scale, +0x170/+0x174 callbacks) and the `D_800A9528` frame-time scaling. Not a cut (high).
 
 Evidence that this is one object even though its parts look different: the last function
-func_80083D6C (called from tu_0A450) is the only caller of both func_8007BC94 (early effects part)
-and func_800820A4 (ambient part), and func_80083C58 is the only caller of func_8007B798. The
+Ambient_InitArea (called from tu_0A450) is the only caller of both func_8007BC94 (early effects part)
+and Ambient_Create (ambient part), and func_80083C58 is the only caller of func_8007B798. The
 part boundaries 8007E248, 80081BA8 and 800820A4 are all `no` in .text anyway. Its .data
 800B8160–800B8194 starts 16-aligned.
 

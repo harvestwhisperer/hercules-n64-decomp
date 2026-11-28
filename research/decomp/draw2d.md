@@ -20,7 +20,7 @@ Evidence:
   and drawn with `gSPTextureRectangle` in the prim color (`(PRIM - 0) * TEXEL0`). Cursor
   `gTextX/68`, glyph widths `gGlyphWidths[256]`, current font `gFontId` (`.bss` of another
   TU; `tu_272F0` resets it to -1). Callers: dialog, save menus, pause, front end, HUD
-  (`tu_0A450/func_8000AA30`), credits.
+  (`tu_0A450/Hud_Update`), credits.
 - Images (resources in `docs/resources.md`): CI8 + 256-color TLUT (`gDPLoadTLUT_pal256`,
   `G_TT_RGBA16`) drawn in strips that fit TMEM (2048 texels for CI8 and RGBA16, 1024 for RGBA32),
   at a prim depth (`RenderState_SetPrimDepth`), render mode `G_RM_ZB_XLU_SURF`. `RscImage`
@@ -41,7 +41,7 @@ part; the 3D sprite is the odd one out).
 
 | function | what | callers | status | proposed name |
 |---|---|---|---|---|
-| `Text_SetFont` | selects font 0/1 (descriptor copied to the current-font globals), measures glyph widths; `fatal_error` otherwise | dialog, level `func_8003A6F4`, main, pause, save, tu_0A450, tu_272F0 | matching (PAL `#if`) | (already `Text_SetFont`) |
+| `Text_SetFont` | selects font 0/1 (descriptor copied to the current-font globals), measures glyph widths; `fatal_error` otherwise | dialog, level `FrontEnd_Draw`, main, pause, save, tu_0A450, tu_272F0 | matching (PAL `#if`) | (already `Text_SetFont`) |
 | `Text_Puts` | `gTextCharFunc` for each char | dialog, level, main, save, tu_0A450 | matching | — |
 | `SetPrimColor` | `gDPSetPrimColor(0, 0, r, g, b, a)` | dialog, level, save, tu_13540, tu_3E260, this TU | matching | `SetPrimColor` (tentative) |
 | `Text_SetColor` | text color r, g, b (globals `gTextR/E4/E0`) + prim color, alpha 255 | pause, save | matching | `Text_SetColor` (tentative) |
@@ -58,15 +58,15 @@ part; the 3D sprite is the odd one out).
 | `Dissolve_Update` | dissolve: cmd 1 start, 0 step + draw, 2 draw, 3 reset; returns 1/2 when done | fade | NON_MATCHING: register allocation (ROM spills the result to the stack, keeps 0x04000400 in `$fp`) | `Dissolve_Update` (tentative) |
 | `Tlut_SetAlphaAll` | sets the alpha bit of all 256 TLUT colors | level, pause, save, tu_0A450 | matching | `Tlut_SetAlphaAll` (tentative) |
 | `Tlut_ClearAlphaAt` | clears the alpha bit of one color, sets it on the others | dialog, pause, tu_0A450, tu_6BA50, tu_72FD0 | matching | `Tlut_ClearAlphaAt` (tentative) |
-| `Tlut_SetAlphaOnly` | sets the alpha bit of one color, clears it on the others | level `func_8003C0FC` | matching | `Tlut_SetAlphaOnly` (tentative) |
+| `Tlut_SetAlphaOnly` | sets the alpha bit of one color, clears it on the others | level `FrontEnd_LanguageMenuUpdate` | matching | `Tlut_SetAlphaOnly` (tentative) |
 | `Tlut_ClearAlphaAll` | clears all alpha bits; colors 0x0000/0x0001 become 0 | none found (unreferenced) | matching | `Tlut_ClearAlphaAll` (tentative) |
 | `DrawImageCI8Plain` | CI8 image, rows `firstRow..+rows`, at prim depth `depth*8`; returns width | dialog, save, tu_0A450 | matching | `DrawImageCI8Plain` (tentative) |
-| `DrawImageCI8Scaled` | same at scale 0.5/1/2 (texture steps 2/1/0.5); returns width | tu_0A450 `func_8000AA30` | NON_MATCHING: two stack-argument loads (width, scale) swapped in the prologue | `DrawImageCI8Scaled` (tentative) |
+| `DrawImageCI8Scaled` | same at scale 0.5/1/2 (texture steps 2/1/0.5); returns width | tu_0A450 `Hud_Update` | NON_MATCHING: two stack-argument loads (width, scale) swapped in the prologue | `DrawImageCI8Scaled` (tentative) |
 | `DrawImageCI8` | `DrawImageCI8Plain` with `u8 color[4]`: alpha < 255 sets prim color and texel alpha x prim alpha; returns width | level, pause | NON_MATCHING: two stack-argument loads (width, color) swapped in the prologue | (already named) |
 | `DrawImagePlain` | RGBA16/32 `RscImage`, rows, prim depth z (not scaled), zoom 0/1; returns width | dialog, tu_0A450 | matching | `DrawImagePlain` (tentative) |
 | `DrawImage` | same, texels x prim color `color[4]` (always) | level, pause, tu_0A450 | matching | (already named) |
 | `Draw3DSpriteTex32x32x32Max` | double-sided textured quad (CI4 + TLUT, RGBA16, RGBA32) turned by the object's angles; see code comment for fields | tu_7A8B0 (6) | matching | (named) |
-| `DrawScrollingPanorama` | 512x152 CI8 title panorama in 38 strips of 4 rows, s scroll +2 per frame (`D_800B43EC`) | level `func_8003A6F4` | NON_MATCHING: the ROM hoists the 0x04000400 texture-rectangle word out of the loop | (already named) |
+| `DrawScrollingPanorama` | 512x152 CI8 title panorama in 38 strips of 4 rows, s scroll +2 per frame (`D_800B43EC`) | level `FrontEnd_Draw` | NON_MATCHING: the ROM hoists the 0x04000400 texture-rectangle word out of the loop | (already named) |
 
 Object fields used by `Draw3DSpriteTex32x32x32Max` (no changes made to `Object`): `unk_18` alpha
 override / visibility (> 0), `unk_1C` image resource, `unk_2C/30/34` color r/g/b (low byte),

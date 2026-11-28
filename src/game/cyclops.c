@@ -78,7 +78,7 @@ Object *Cyclops_Create(s32 x, s32 y, s32 z) {
 
 /* Defeated: falls back (0xA9, sliding back during frames 17-35, a thud and a screen shake),
  * restores the area song; then, if D_800BDD44 is set and the player is within unk_54, 0xB6
- * and func_8000E3A4 on the player; after 0xB6 plays 0xB5; after 0xB5 starts DLCYKE_DEFEATED,
+ * and Player_TakeControl on the player; after 0xB6 plays 0xB5; after 0xB5 starts DLCYKE_DEFEATED,
  * restores its health and returns to Cyclops_Update. */
 void Cyclops_Defeated(Object *obj) {
     if (obj->unk_170 != Cyclops_Defeated) {
@@ -112,9 +112,9 @@ void Cyclops_Defeated(Object *obj) {
         }
         switch (obj->unk_A4) {
             case 0xA9:
-                if (D_800BDD44 != 0 && obj->unk_54 >= func_8002F8C0(D_800BD2D0, obj, 0, 1)) {
+                if (D_800BDD44 != 0 && obj->unk_54 >= Obj_Distance(D_800BD2D0, obj, 0, 1)) {
                     ModelActor_SetAnim(obj, 0xB6, 0x100);
-                    func_8000E3A4(D_800BD2D0);
+                    Player_TakeControl(D_800BD2D0);
                 }
                 break;
             case 0xB6:
@@ -351,7 +351,7 @@ void Cyclops_Hurt(Object *obj) {
 /* Main state. Finishes attack sounds (0xA7, 0xB7); celebrates (0xAA) when the player dies
  * during an attack. Asleep (0xB1) until the player, close enough, wakes it (unk_5C 1: 0xB2,
  * 0xAF), then talks (unk_5C 2, sets its trigger's unk_C); afterwards acts by D_8015075C:
- * 0 stands, 1 func_80031F44(8), 2 fights (battle song 8; wanders beyond 5000, fights when
+ * 0 stands, 1 Obj_TurnToward(8), 2 fights (battle song 8; wanders beyond 5000, fights when
  * facing the player, else turns to them), 3 plays 0xB5. */
 void Cyclops_Update(Object *obj) {
     s32 dist;
@@ -360,7 +360,7 @@ void Cyclops_Update(Object *obj) {
         Cyclops_Defeated(obj);
         return;
     }
-    func_8000B6C8(obj);
+    Obj_SavePos(obj);
     obj->unk_68 = 0;
     obj->unk_E0 = 0;
     if (obj->unk_A0 == 1) {
@@ -408,13 +408,13 @@ void Cyclops_Update(Object *obj) {
         obj->unk_78--;
     }
     if (D_800BD2D0->unk_B4 > 0) {
-        dist = func_8002F8C0(D_800BD2D0, obj, 1, 1);
-    } else if (func_8002F8C0(obj, D_800BD2D0, 1, 1) < 5100) {
+        dist = Obj_Distance(D_800BD2D0, obj, 1, 1);
+    } else if (Obj_Distance(obj, D_800BD2D0, 1, 1) < 5100) {
         dist = 5100;
     } else {
-        dist = func_8002F8C0(obj, D_800BD2D0, 1, 1);
+        dist = Obj_Distance(obj, D_800BD2D0, 1, 1);
     }
-    if (func_80033D74(obj, dist, 5000)) {
+    if (Actor_OutOfRange(obj, dist, 5000)) {
         return;
     }
 
@@ -437,17 +437,17 @@ void Cyclops_Update(Object *obj) {
         obj->unk_FC[1] = obj->unk_138 = gFloorY;
     } else if (obj->unk_A4 == 0xB1) {
         /* asleep */
-        if (D_800BDD44 != 0 && obj->unk_54 >= func_8002F8C0(D_800BD2D0, obj, 0, 1) &&
-            func_800311B4(D_800BD2D0, obj, 0x5000)) {
+        if (D_800BDD44 != 0 && obj->unk_54 >= Obj_Distance(D_800BD2D0, obj, 0, 1) &&
+            Obj_FacingEachOther(D_800BD2D0, obj, 0x5000)) {
             obj->unk_5C = 1;
-            func_8000E3A4(D_800BD2D0);
+            Player_TakeControl(D_800BD2D0);
             Audio_PlaySfxAt(4, 1, 6000.0f, obj->unk_FC, 0);
         }
         gFloorY = obj->unk_138;
         Obj_MoveAndLand(obj, 1);
         obj->unk_FC[1] = obj->unk_138 = gFloorY;
     } else if (obj->unk_5C == 2) {
-        func_80031F44(obj, D_800BD2D0, 1);
+        Obj_TurnToward(obj, D_800BD2D0, 1);
         obj->unk_A0 = 0;
         obj->unk_5C = 3;
         gTriggers[obj->unk_6C].unk_C = 1;
@@ -463,7 +463,7 @@ void Cyclops_Update(Object *obj) {
                 obj->unk_FC[1] = obj->unk_138 = gFloorY;
                 break;
             case 1:
-                func_80031F44(obj, D_800BD2D0, 8);
+                Obj_TurnToward(obj, D_800BD2D0, 8);
                 obj->unk_A0 = 0;
                 gFloorY = obj->unk_138;
                 Obj_MoveAndLand(obj, 1);
@@ -478,7 +478,7 @@ void Cyclops_Update(Object *obj) {
                 if (dist > 5000 || D_800BD2D0->unk_B4 <= 0) {
                     Cyclops_Wander(obj, obj->unk_40, obj->unk_60, obj->unk_70);
                     obj->unk_78 = 0;
-                } else if (func_80030F68(obj, D_800BD2D0, 0x5000, 1)) {
+                } else if (Obj_InView(obj, D_800BD2D0, 0x5000, 1)) {
                     obj->unk_44 = obj->unk_48 = 0;
                     obj->unk_74 = (obj->unk_74 & 0xFFFF0000) | 3;
                     Cyclops_Fight(obj, dist);
@@ -492,7 +492,7 @@ void Cyclops_Update(Object *obj) {
                 if (gWallObject != 0) {
                     obj->unk_44 &= 0xFFFF0000;
                 }
-                func_80031AB0(obj, 200, 500, 200, 200, 0);
+                Obj_BumpActors(obj, 200, 500, 200, 200, 0);
                 break;
             case 3:
                 ModelActor_SetAnim(obj, 0xB5, 0x100);
@@ -518,7 +518,7 @@ void Cyclops_KnockedDown(Object *obj) {
         obj->unk_170 = Cyclops_KnockedDown;
         Cyclops_PlayHitSounds(obj);
     }
-    func_8000B6C8(obj);
+    Obj_SavePos(obj);
     if (obj->unk_58 >= -2 && obj->unk_58 < 0) {
         /* sliding */
         if (D_800BD2D0->unk_A4 == 0x14F) {
@@ -609,7 +609,7 @@ s32 Cyclops_TryBlock(Object *obj) {
 #define HIT_OTHER(dmg)                          \
     other->unk_28 = 0xAA;                       \
     other->unk_30 = 40;                         \
-    if (!func_80031770(obj, other, dmg)) {      \
+    if (!Obj_TakeDamage(obj, other, dmg)) {      \
         result |= 2;                            \
     } else {                                    \
         other->unk_28 = 0;                      \
@@ -663,7 +663,7 @@ s32 Cyclops_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 dam
                     sizeZ = 525;
                     minDist = 525;
                     if (!(obj->unk_124 < 26.0) && obj->unk_124 < 51.0 && D_800C818C == 0 &&
-                        !func_80030F68(obj, other, 0x8000, 0) && func_8002F8C0(other, obj, 0, 0) < 951) {
+                        !Obj_InView(obj, other, 0x8000, 0) && Obj_Distance(other, obj, 0, 0) < 951) {
                         HIT_OTHER(50);
                     }
                     pushOther = FALSE;
@@ -674,7 +674,7 @@ s32 Cyclops_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 dam
                     sizeZ = 300;
                     minDist = 300;
                     if (!(obj->unk_124 < 5.0) && obj->unk_124 < 16.0 && D_800C818C == 0 &&
-                        func_800310FC(obj, other, 0x1000, 550)) {
+                        Obj_CanHit(obj, other, 0x1000, 550)) {
                         HIT_OTHER(100);
                     }
                     pushOther = FALSE;
@@ -688,7 +688,7 @@ s32 Cyclops_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 dam
                         sizeX = 500;
                         sizeZ = 500;
                         minDist = 500;
-                        if (func_800310FC(obj, other, 0x7000, 550)) {
+                        if (Obj_CanHit(obj, other, 0x7000, 550)) {
                             HIT_OTHER(50);
                         }
                     }
@@ -711,7 +711,7 @@ s32 Cyclops_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 dam
                         sizeZ = 500;
                         ScreenShake(10);
                         minDist = 500;
-                        if (other->unk_48 != 1 && func_8002F8C0(obj, other, 0, 0) < 1300) {
+                        if (other->unk_48 != 1 && Obj_Distance(obj, other, 0, 0) < 1300) {
                             HIT_OTHER(50);
                         }
                     }
@@ -723,7 +723,7 @@ s32 Cyclops_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 dam
                     sizeZ = 500;
                     minDist = 500;
                     if (!(obj->unk_124 < 36.0) && obj->unk_124 < 44.0 && D_800C818C == 0 &&
-                        func_800310FC(obj, other, 0x8000, 550)) {
+                        Obj_CanHit(obj, other, 0x8000, 550)) {
                         HIT_OTHER(45);
                     }
                     pushOther = FALSE;
@@ -763,7 +763,7 @@ s32 Cyclops_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 dam
             }
             push = FALSE;
         }
-        dist = func_8002F8C0(other, obj, 0, 0);
+        dist = Obj_Distance(other, obj, 0, 0);
         if (dist > minDist) {
             if (damage == 0 || dist > maxDist) {
                 return result;
@@ -772,9 +772,9 @@ s32 Cyclops_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 dam
         }
         if (push) {
             if (pushOther && D_8015075C == 2) {
-                func_8002FAD4(obj, other, minDist, dist);
+                Obj_PushOut(obj, other, minDist, dist);
             } else {
-                func_8002FAD4(other, obj, minDist, dist);
+                Obj_PushOut(other, obj, minDist, dist);
             }
         }
     }
@@ -800,7 +800,7 @@ s32 Cyclops_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 dam
     obj->unk_30 = arg5;
     obj->unk_44 = obj->unk_48 = 0;
     obj->unk_74 = (obj->unk_74 & 0xFFFF0000) | 3;
-    if (func_80031770(other, obj, damage)) {
+    if (Obj_TakeDamage(other, obj, damage)) {
         obj->unk_28 = 0;
         Cyclops_PlayHitSounds(obj);
         Cyclops_Defeated(obj);

@@ -23,10 +23,10 @@
 extern Object *D_800BCA38[];  /* object of each model slot */
 extern Object *D_80145F70[];  /* dialog camera targets */
 extern char *gChironDialogs[64];  /* Chiron's trigger dialog, by area */
-extern s32 D_800B5C40[3];     /* where the cat runs to (x, y, z) */
+extern f32 D_800B5C40[3];     /* where the cat runs to (x, y, z) */
 extern s32 D_800B5C4C;        /* first footstep of the cycle played */
 extern s32 D_800B5C50;        /* second footstep of the cycle played */
-extern s32 D_801465A0[3];     /* cat home position (x, y, z) */
+extern f32 D_801465A0[3];     /* cat home position (x, y, z) */
 extern s32 D_801465B0[3];     /* cat home to target (x, y unused, z) */
 extern Unk_801465C0 gChironPaths[2];
 extern s32 D_801466A0;        /* cat home heading */
@@ -126,9 +126,9 @@ void Npc_PushOut(Object *npc, Object *other) {
     if (d > rangeY) {
         return;
     }
-    dist = func_8002F8C0(other, npc, 0, 0);
+    dist = Obj_Distance(other, npc, 0, 0);
     if (dist <= radius) {
-        func_8002FAD4(other, npc, radius, dist);
+        Obj_PushOut(other, npc, radius, dist);
     }
 }
 #else
@@ -169,10 +169,10 @@ INCLUDE_ASM("src/game/npc", Salmoneus_Create);
 
 /* Salmoneus: idle animation, facing the player. */
 void Salmoneus_Update(Object *obj) {
-    if (func_80033D74(obj, func_8002F8C0(obj, D_800BD2D0, 1, 1), 2200) == 0) {
-        func_8000B6C8(obj);
+    if (Actor_OutOfRange(obj, Obj_Distance(obj, D_800BD2D0, 1, 1), 2200) == 0) {
+        Obj_SavePos(obj);
         gTriggers[obj->unk_6C].range = obj->unk_54;
-        func_80031F44(obj, D_800BD2D0, 6);
+        Obj_TurnToward(obj, D_800BD2D0, 6);
         if (obj->unk_A0 == 1) {
             obj->unk_A0 = 0;
         } else {
@@ -275,18 +275,18 @@ INCLUDE_ASM("src/game/npc", Chiron_Create);
 /* Chiron: walks the path selected by dialog variable 0 (> 0), wanders around home (< 0) or
  * stands facing the player (0); plays his steps for the ground below him. */
 void Chiron_Update(Object *obj) {
-    if (func_80033D74(obj, func_8002F8C0(obj, D_800BD2D0, 1, 1), 2200) == 0) {
-        func_8000B6C8(obj);
+    if (Actor_OutOfRange(obj, Obj_Distance(obj, D_800BD2D0, 1, 1), 2200) == 0) {
+        Obj_SavePos(obj);
         gTriggers[obj->unk_6C].range = obj->unk_54;
         if (obj->unk_A0 == 1) {
-            func_80031F44(obj, D_800BD2D0, 6);
+            Obj_TurnToward(obj, D_800BD2D0, 6);
             obj->unk_A0 = 0;
         } else if (gDialogVars.unk_0 > 0) {
             Chiron_WalkPath(obj);
         } else if (gDialogVars.unk_0 < 0) {
             Chiron_Wander(obj, obj->unk_40, obj->unk_60, obj->unk_3C);
         } else {
-            func_80031F44(obj, D_800BD2D0, 4);
+            Obj_TurnToward(obj, D_800BD2D0, 4);
             ModelActor_SetAnim(obj, 0x135, 0x100);
             ModelActor_AnimLoop(obj);
         }
@@ -560,7 +560,7 @@ void Cat_Update(Object *obj) {
     }
     switch (state) {
         case 0:
-            if (func_8002F8C0(obj, D_800BD2D0, 0, 1) < 500) {
+            if (Obj_Distance(obj, D_800BD2D0, 0, 1) < 500) {
                 if (gDialogVars.unk_5C == 0) {
                     D_801465A0[0] = obj->unk_FC[0];
                     D_801465A0[1] = obj->unk_FC[1];
@@ -584,14 +584,14 @@ void Cat_Update(Object *obj) {
             obj->vel[1] = 0.0f;
             obj->vel[2] = func_8001C6E4(1100, obj->unk_8);
             Obj_ApplyVelocity(obj);
-            if (func_8002F98C(obj, D_800B5C40[0], D_800B5C40[2]) < 100) {
+            if (Obj_DistanceXZ(obj, D_800B5C40[0], D_800B5C40[2]) < 100) {
                 ModelActor_SetAnim(obj, 0x53, 0x100);
                 state = 2;
             }
             break;
         case 2:
             obj->unk_8 = atan2s(D_800BD2D0->unk_FC[0] - obj->unk_FC[0], D_800BD2D0->unk_FC[2] - obj->unk_FC[2]);
-            if (func_8002F8C0(obj, D_800BD2D0, 0, 1) > 2500) {
+            if (Obj_Distance(obj, D_800BD2D0, 0, 1) > 2500) {
                 state = 3;
                 obj->unk_8 = atan2s(-D_801465B0[0], -D_801465B0[2]);
                 ModelActor_SetAnim(obj, 0x54, 0x200);
@@ -604,10 +604,10 @@ void Cat_Update(Object *obj) {
             obj->vel[1] = 0.0f;
             obj->vel[2] = func_8001C6E4(1100, obj->unk_8);
             Obj_ApplyVelocity(obj);
-            if (func_8002F8C0(obj, D_800BD2D0, 0, 1) < 500) {
+            if (Obj_Distance(obj, D_800BD2D0, 0, 1) < 500) {
                 state = 1;
                 obj->unk_8 = atan2s(D_801465B0[0], D_801465B0[2]);
-            } else if (func_8002F98C(obj, D_801465A0[0], D_801465A0[2]) < 100) {
+            } else if (Obj_DistanceXZ(obj, D_801465A0[0], D_801465A0[2]) < 100) {
                 state = 0;
                 obj->unk_FC[0] = D_801465A0[0];
                 obj->unk_FC[1] = D_801465A0[1];
@@ -621,7 +621,7 @@ void Cat_Update(Object *obj) {
         case 4:
             break;
         case 5:
-            if (func_8002F8C0(obj, D_800BD2D0, 0, 1) < 300) {
+            if (Obj_Distance(obj, D_800BD2D0, 0, 1) < 300) {
                 gDialogVars.unk_60 = 0;
                 state = 6;
             }
@@ -669,7 +669,7 @@ INCLUDE_ASM("src/game/npc", func_80059EBC);
 /* An attack by `attacker` (NULL: the player) on townsperson `obj`: pushes the attacker out of
  * a 150-unit radius; with `damage`, a hit within `range` (x, y, z) and `maxDist` that lands
  * from the front (func_8003382C, `angle`) sets unk_88 = `arg5`, plays the hit sound and, if
- * it hurts (func_80031770), knocks the townsperson over (Townsperson_KnockOver). Returns whether it
+ * it hurts (Obj_TakeDamage), knocks the townsperson over (Townsperson_KnockOver). Returns whether it
  * was hit.
  * NON_MATCHING: block layout of the early returns, register allocation. */
 #ifdef NON_MATCHING
@@ -717,7 +717,7 @@ s32 Townsperson_Hit(Object *obj, Object *attacker, s32 *range, s32 maxDist, s32 
             }
             push = FALSE;
         }
-        dist = func_8002F8C0(attacker, obj, 0, 0);
+        dist = Obj_Distance(attacker, obj, 0, 0);
         if (dist > radiusX) {
             if (!damage || dist > maxDist) {
                 return hit;
@@ -725,7 +725,7 @@ s32 Townsperson_Hit(Object *obj, Object *attacker, s32 *range, s32 maxDist, s32 
             push = FALSE;
         }
         if (push) {
-            func_8002FAD4(attacker, obj, radiusX, dist);
+            Obj_PushOut(attacker, obj, radiusX, dist);
         }
     } else {
         source = D_800BD2D0;
@@ -743,7 +743,7 @@ s32 Townsperson_Hit(Object *obj, Object *attacker, s32 *range, s32 maxDist, s32 
             obj->unk_DC = 4;
             Audio_PlaySfxAt(0x78, 0, 4000.0f, obj->unk_FC, 0);
         }
-        if (func_80031770(attacker, obj, damage) && (obj->unk_60 == -5 || obj->unk_60 == 0)) {
+        if (Obj_TakeDamage(attacker, obj, damage) && (obj->unk_60 == -5 || obj->unk_60 == 0)) {
             diff = WrapAngleS16(source->unk_8 - obj->unk_8);
             if (diff < 0) {
                 diff = -diff;
@@ -753,7 +753,7 @@ s32 Townsperson_Hit(Object *obj, Object *attacker, s32 *range, s32 maxDist, s32 
                 diff = -diff;
             }
             obj->unk_68 = diff >> 11;
-            if (func_80030F68(obj, source, 0x8000, 0)) {
+            if (Obj_InView(obj, source, 0x8000, 0)) {
                 obj->unk_60 = -2;
                 obj->unk_50 = (obj->unk_8 + 0x8000) & 0xFFFF;
             } else {
@@ -779,7 +779,7 @@ void Townsperson_KnockOver(Object *obj) {
     if (obj->unk_170 != Townsperson_KnockOver) {
         obj->unk_170 = Townsperson_KnockOver;
     }
-    func_8000B6C8(obj);
+    Obj_SavePos(obj);
     if (obj->unk_60 == -1 || obj->unk_60 == -2) {
         if (D_800BD2D0->unk_A4 == 0x14F) {
             boost = 700;
@@ -917,10 +917,10 @@ INCLUDE_ASM("src/game/npc", func_8005A724);
 /* The "DLLG" NPC: animation 0x52 with an occasional sound 0x1D while dialog variable 0x18 is
  * 0, else animation 0x4F. */
 void func_8005A884(Object *obj) {
-    if (func_80033D74(obj, func_8002F8C0(obj, D_800BD2D0, 1, 1), 2200) == 0) {
-        func_8000B6C8(obj);
+    if (Actor_OutOfRange(obj, Obj_Distance(obj, D_800BD2D0, 1, 1), 2200) == 0) {
+        Obj_SavePos(obj);
         gTriggers[obj->unk_6C].range = obj->unk_54;
-        func_80031F44(obj, D_800BD2D0, 6);
+        Obj_TurnToward(obj, D_800BD2D0, 6);
         if (obj->unk_A0 == 1) {
             obj->unk_A0 = 0;
             return;
@@ -1032,12 +1032,12 @@ void Npc_Update(Object *obj) {
         }
     }
     if (D_800BCC58 != 0x31) {
-        if (func_80033D74(obj, func_8002F8C0(obj, D_800BD2D0, 1, 1), 2200) != 0) {
+        if (Actor_OutOfRange(obj, Obj_Distance(obj, D_800BD2D0, 1, 1), 2200) != 0) {
             return;
         }
-        func_80031F44(obj, D_800BD2D0, 6);
+        Obj_TurnToward(obj, D_800BD2D0, 6);
     }
-    func_8000B6C8(obj);
+    Obj_SavePos(obj);
     gTriggers[obj->unk_6C].range = obj->unk_54;
     if (obj->unk_A0 == 1) {
         obj->unk_A0 = 0;
@@ -1086,7 +1086,7 @@ void Hephaestus_Update(Object *obj) {
     if (obj->unk_88 == -100000) {
         obj->unk_88 = obj->unk_8;
     }
-    if (func_80033D74(obj, func_8002F8C0(obj, D_800BD2D0, 1, 1), 2200) == 0) {
+    if (Actor_OutOfRange(obj, Obj_Distance(obj, D_800BD2D0, 1, 1), 2200) == 0) {
         gTriggers[obj->unk_6C].range = obj->unk_54;
         switch (obj->unk_A4) {
             case 0x43:
@@ -1146,7 +1146,7 @@ void Hephaestus_Talk(Object *obj) {
             return;
         }
         obj->unk_170 = Hephaestus_Talk;
-        func_8000E3A4(D_800BD2D0);
+        Player_TakeControl(D_800BD2D0);
         ModelActor_SetAnim(obj, 0x40, 0x100);
     }
     dx = obj->unk_FC[0] - D_800BD2D0->unk_FC[0];
@@ -1156,7 +1156,7 @@ void Hephaestus_Talk(Object *obj) {
         obj->unk_8 = AngleApproach(((atan2s(dx, dz) & 0xFFFF) + 0xC000) & 0xFFFF, obj->unk_8, 1);
         obj->unk_170 = Hephaestus_Update;
         if (Dialog_LoadByName("DLHEPH_START") == 0) {
-            func_8000E2E8(D_800BD2D0);
+            Player_GiveControl(D_800BD2D0);
         }
     }
 }
@@ -1387,14 +1387,14 @@ INCLUDE_ASM("src/game/npc", func_8005B994);
 #endif
 
 /* Roaming animal: on arrival (unk_5C) picks one of the other three points (unk_60 = index),
- * copies it to unk_64..unk_6C and walks there (func_80034D7C).
+ * copies it to unk_64..unk_6C and walks there (Obj_MoveTowards).
  * NON_MATCHING: one temporary of the `% 4` in $a1 instead of $v0. */
 #ifdef NON_MATCHING
 void func_8005BACC(Object *obj) {
     s32 next;
 
-    func_8002F8C0(obj, D_800BD2D0, 1, 1);
-    func_8000B6C8(obj);
+    Obj_Distance(obj, D_800BD2D0, 1, 1);
+    Obj_SavePos(obj);
     if (obj->unk_5C == 1) {
         next = (obj->unk_60 + guRandom() % 3 + 1) % 4;
         switch (next) {
@@ -1431,7 +1431,7 @@ void func_8005BACC(Object *obj) {
     if (ModelActor_AnimOnce(obj) != 0 && !(guRandom() & 1)) {
         ModelActor_RestartAnim(obj, 0x1F, 0x100);
     }
-    if (func_80034D7C(obj, obj->unk_64, obj->unk_68, obj->unk_6C, 600, 900, 24)) {
+    if (Obj_MoveTowards(obj, obj->unk_64, obj->unk_68, obj->unk_6C, 600, 900, 24)) {
         obj->unk_5C = 1;
     }
 }
@@ -1480,13 +1480,13 @@ INCLUDE_ASM("src/game/npc", func_8005BC8C);
  * always with the player within 300: away from the player when near, back home when farther
  * than 1000 from it, else in a random direction. */
 void func_8005BDD0(Object *obj) {
-    s32 dist = func_8002F8C0(obj, D_800BD2D0, 1, 1);
+    s32 dist = Obj_Distance(obj, D_800BD2D0, 1, 1);
     s32 done;
     f32 dx;
     f32 dz;
 
-    if (func_80033D74(obj, dist, 2200) == 0) {
-        func_8000B6C8(obj);
+    if (Actor_OutOfRange(obj, dist, 2200) == 0) {
+        Obj_SavePos(obj);
         done = ModelActor_AnimOnce(obj);
         if (done == 1 && obj->unk_7C == 0) {
             obj->vel[0] = func_8001C724(1100, obj->unk_8);
@@ -1548,12 +1548,12 @@ INCLUDE_ASM("src/game/npc", func_8005C028);
 /* Small animal: runs home when farther than 600 from it, away from the player within 300,
  * else every 20..60 frames picks a random heading and walks (1 in 3) or stands. */
 void func_8005C128(Object *obj) {
-    s32 dist = func_8002F8C0(obj, D_800BD2D0, 1, 1);
+    s32 dist = Obj_Distance(obj, D_800BD2D0, 1, 1);
     f32 dx;
     f32 dz;
 
-    if (func_80033D74(obj, dist, 2200) == 0) {
-        func_8000B6C8(obj);
+    if (Actor_OutOfRange(obj, dist, 2200) == 0) {
+        Obj_SavePos(obj);
         if (obj->unk_64 != 0) {
             obj->unk_64--;
         }

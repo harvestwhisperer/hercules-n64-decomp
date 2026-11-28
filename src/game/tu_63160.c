@@ -18,7 +18,7 @@ void PushBlock_Update(Object *obj) {
     f32 velX;
     f32 velZ;
 
-    func_8000B6C8(obj);
+    Obj_SavePos(obj);
     if (obj->unk_30 != 0 && obj->unk_60 > 0) {
         obj->unk_60--;
     }
@@ -98,7 +98,7 @@ void PushBlock_Update(Object *obj) {
         Obj_MoveAndLand(obj, 0);
         if (D_800BCC58 == 0x12 && (obj == D_80151EF0 || obj == D_80151EF8 || obj == D_80151EFC) &&
             obj->unk_98 < obj->unk_FC[1]) {
-            func_8000B6FC(obj);
+            Obj_RestorePos(obj);
         }
         obj->unk_138 = gFloorY;
         if (obj->unk_FC[1] < gFloorY) {

@@ -53,7 +53,7 @@ void func_800266F0(void) {
 void func_80026718(void) {
     SaveMenu_Create();
     func_8000BE98();
-    func_8000BEC4();
+    Camera_Create();
 }
 
 /* Creates a type-1 object that draws the model in slot `slot`. */

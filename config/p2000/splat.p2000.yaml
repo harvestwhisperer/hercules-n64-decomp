@@ -112,8 +112,8 @@ segments:
       - [0x57C0, .rodata, src/game/quat]
       - [0x5850, .rodata, src/game/dialog]
       - [0x5BB0, .rodata, src/game/tu_66480]
-      - [0x5BC0, .rodata, src/game/tu_66C50]
-      - [0x6360, .rodata, src/game/tu_6BA50]
+      - [0x5BC0, .rodata, src/game/iolaus]
+      - [0x62E0, .rodata, src/game/hercules]
       - [0x6FD0, .rodata, src/game/serena]
       - [0x7490, .rodata, src/game/pause]
       - [0x7670, .rodata, src/game/tu_7A8B0]
@@ -198,8 +198,8 @@ segments:
       - [0x636A0, c, src/game/quat]
       - [0x63E80, c, src/game/dialog]
       - [0x66490, c, src/game/tu_66480]
-      - [0x66C60, c, src/game/tu_66C50]
-      - [0x6BAB0, c, src/game/tu_6BA50]
+      - [0x66C60, c, src/game/iolaus]
+      - [0x6BAB0, c, src/game/hercules]
       - [0x73090, c, src/game/serena]
       - [0x77260, c, src/game/pause]
       - [0x7A050, c, src/game/sched]
@@ -426,8 +426,8 @@ segments:
       - [0xB69A0, data, src/game/geometry]
       - [0xB6A30, data, src/game/mojo]
       - [0xB6A50, data, src/game/dialog]
-      - [0xB7600, data, src/game/tu_66C50]
-      - [0xB7710, data, src/game/tu_6BA50]
+      - [0xB7600, data, src/game/iolaus]
+      - [0xB7710, data, src/game/hercules]
       - [0xB7840, data, src/game/serena]
       - [0xB8790, data, src/game/pause]
       - [0xB8E70, data, src/game/sched]
@@ -499,8 +499,8 @@ segments:
       - { start: 0xBCD00, type: bss, vram: 0x80150110, name: src/game/mojo }
       - { start: 0xBCD00, type: bss, vram: 0x80150200, name: src/game/dialog }
       - { start: 0xBCD00, type: bss, vram: 0x80151900, name: src/game/tu_66480 }
-      - { start: 0xBCD00, type: bss, vram: 0x80152080, name: src/game/tu_66C50 }
-      - { start: 0xBCD00, type: bss, vram: 0x801522B0, name: src/game/tu_6BA50 }
+      - { start: 0xBCD00, type: bss, vram: 0x80152080, name: src/game/iolaus }
+      - { start: 0xBCD00, type: bss, vram: 0x801522B0, name: src/game/hercules }
       - { start: 0xBCD00, type: bss, vram: 0x80152630, name: src/game/serena }
       - { start: 0xBCD00, type: bss, vram: 0x801526A0, name: src/game/pause }
       - { start: 0xBCD00, type: bss, vram: 0x801526F0, name: src/game/sched }

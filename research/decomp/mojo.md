@@ -10,9 +10,9 @@ Evidence:
 - `fatal_error("Undefined type in mojo!\n")` in `Mojo_SetProperty` (the property handler);
   `Mojo_LoadLevel`'s own errors: `Too many warpin points.  Max %d.` (20), `Too many GENOBJ
   cameras:%d` (10), `Too many shadows. Max %d` (50).
-- Only caller of `Mojo_LoadLevel`: `tu_0A450/func_80009F54` (level start) with
+- Only caller of `Mojo_LoadLevel`: `tu_0A450/Area_Enter` (level start) with
   `gLevelTable[area].mojo_id`, `.texbank_id` and 0. `actor_type_load` is also called from
-  `level/Level_SetupEnvironment` and `level/func_80037BE0` (6 types); `actor_spawn` +
+  `level/Level_SetupEnvironment` and `level/AresLair_InitScripts` (6 types); `actor_spawn` +
   `Actor_SetParams` from `ares/Ares_SummonWaves` (5 times); `Obj_CopyProps` from
   `level/func_8003D5F8` (clones an object into a new model object).
 - All 54 `mojo` resources of the us archive parse with the layout below (checked with a script on
@@ -42,7 +42,7 @@ by `Obj_CopyProps`.
 | type | body | action |
 |---|---|---|
 | 0x01 | — | new object: reset the template, type 0x48 (3 after chunk 0x20), draw class 0, `unk_C0 = 1`, current object = NULL |
-| 0x02 | s32 x, y, z (degrees) | rotation of the current object (`unk_4/8/C` = -x, -y, z × 65535 / 360); for `func_8007E248` spawners: call it with the last position and this rotation |
+| 0x02 | s32 x, y, z (degrees) | rotation of the current object (`unk_4/8/C` = -x, -y, z × 65535 / 360); for `ParticleGen_Create` spawners: call it with the last position and this rotation |
 | 0x03 | s32 key, value | property (`Mojo_SetProperty`, table below) |
 | 0x04 | s32 class | draw class (`Mojo_SetDrawClass`, table below) |
 | 0x10 | — | start of the scenery section: reset, opaque, type 0x48 |
@@ -55,7 +55,7 @@ by `Obj_CopyProps`.
 | 0x31 | s32 actor type | `actor_type_load(type)`; remembered for 0x33 |
 | 0x33 | s32 x, y, z | `actor_spawn(type, x, y, z)`, `Actor_SetParams` (parameters from the template), shadow list `gShadowObjects` |
 | 0x51 | 8 bytes | unless `noPlayerStart`: the current object is the player (`D_800BD2D0`) |
-| 0x52 | s32 value | `func_80026748(0x4D)` with `unk_170 = func_8000B780`, `unk_38 = value` |
+| 0x52 | s32 value | `func_80026748(0x4D)` with `unk_170 = AreaExit_Update`, `unk_38 = value` |
 | 0x53 | s32 x, y, z | unless `noPlayerStart`: player position, `unk_138 = y - 50` |
 
 Section order in the levels: 0x50 0x01 0x51 0x53 0x5F (player), 0x10 ... 0x1F (scenery:
@@ -89,15 +89,15 @@ Object kinds (key 4), with the MOJO object names that use them:
 | 0x43 / 0x44 | CAWATR*, FOWATR*, -C)LVINE / -C)DVINE, )TRBOLDR | type 0 (not created) unless / while `D_8015075C` |
 | 0x45 | — | type 0x3C: `func_8005C028(x, y, z)` (npc TU) |
 | 0x46 | SOUND, -OBJECT | sound emitter (`SoundEmitter_Create(p2, p6, p3)`, p0..p3 copied, start delay `unk_8C` from p1, p4, p5, p7) |
-| 0x47 | MNGWATR1-6 | type 0x5A, `func_8000FCA0`, drawn by `func_80012E64` |
-| 0x48 | MNDOOR1-4 | type 0x59, `func_8000F908`, own sound emitter (0x1D, bank 2, range 5000) |
-| 0x49 | MNSPOUT1-4 | type 0x1D, `func_8000F72C` |
-| 0x4A | MNTARGT1-6 | type 0x1C, `func_8000F40C` |
-| 0x4B-0x4E | MIST, -OBJECT | marker `func_8007E248`: a spawner called at chunk 0x02 with the parameters; `unk_5C` = kind |
-| 0x4F / 0x52 | )CHEST | type 0x39 with model slot 0x3B / 0x3A (`ModelActor_Create`), `func_8000E54C`, `ModelActor_Draw`; `Trigger_Add(obj, 7, 1, p10 + 100, 0, D_800BCD08[p7])` |
-| 0x50 | LBBLADE*, LBSLAB*, LBSPIK* | marker `func_8000E750`: `func_80032B9C`, own sound emitter (range 2000) |
+| 0x47 | MNGWATR1-6 | type 0x5A, `MnemWater_Update`, drawn by `func_80012E64` |
+| 0x48 | MNDOOR1-4 | type 0x59, `MnemDoor_Update`, own sound emitter (0x1D, bank 2, range 5000) |
+| 0x49 | MNSPOUT1-4 | type 0x1D, `MnemSpout_Update` |
+| 0x4A | MNTARGT1-6 | type 0x1C, `MnemTarget_Update` |
+| 0x4B-0x4E | MIST, -OBJECT | marker `ParticleGen_Create`: a spawner called at chunk 0x02 with the parameters; `unk_5C` = kind |
+| 0x4F / 0x52 | )CHEST | type 0x39 with model slot 0x3B / 0x3A (`ModelActor_Create`), `Chest_Update`, `ModelActor_Draw`; `Trigger_Add(obj, 7, 1, p10 + 100, 0, gChestDialogNames[p7])` |
+| 0x50 | LBBLADE*, LBSLAB*, LBSPIK* | marker `MovingTrap_Update`: `Obj_UpdateSector`, own sound emitter (range 2000) |
 | 0x51 | FIRE, -OBJECT | marker `func_8007D2B8`: creates the object itself from x, y, z and p0..p4 |
-| 0x53 | WARP, CUBE | type 0x4C (`func_800267EC`), `func_8000DCF0`; p9 0x5C..0x63 store it in `D_80151854`..`D_80151F20` |
+| 0x53 | WARP, CUBE | type 0x4C (`func_800267EC`), `Warp_Update`; p9 0x5C..0x63 store it in `D_80151854`..`D_80151F20` |
 | 0x54 | WARP, CUBE | type 0x4B: warp-in point (`gWarpInPoints`, max 20) |
 | 0x55 | — | in area 0xB: store the object in `D_801517D8[p3]` |
 | 0x56 | — | `unk_170 = func_8000D170` |
@@ -105,11 +105,11 @@ Object kinds (key 4), with the MOJO object names that use them:
 | 0x59 | — | `D_800BDD58 = 1` |
 | 0x5A | GOSPDSTL, GRSTATUE, OLKEY1, OLBLOCK, OLPED1/2 | store the object in a story-script global chosen by area and p1 (tables in `Mojo_LoadLevel`) |
 | 0x5B, 0x5C | CRCKWAL1/2, )ROCKWAL | type 0x40, health = p5; p6 = 1/2 load model slot 0x3C/0x3D (0x6EA/0x6EC) with ska 9/10 |
-| 0x5D | )FOTENT1/2 | type 0x40, `func_80031FB0`; loads actor type p9 and model slot 0x3F (ID 0x813) with ska 12..15 |
+| 0x5D | )FOTENT1/2 | type 0x40, `Spawner_Update`; loads actor type p9 and model slot 0x3F (ID 0x813) with ska 12..15 |
 | 0x5E-0x60 | FADUMMY | `func_80059EBC` (npc TU), `unk_6C` = kind |
 | 0x61 | CRATE, OLSTATUE, OLBLOCK | `PushBlock_Init` |
 | 0x62 | VINECLIM | type 0x22 |
-| 0x63 | BARREL, MILKCAN, STONE1-3 | `func_8002FC2C`, health 200, p0 = 500 |
+| 0x63 | BARREL, MILKCAN, STONE1-3 | `Throwable_Init`, health 200, p0 = 500 |
 
 (p0..p10 = `unk_2C`..`unk_54`, keys 11..21.)
 
@@ -162,7 +162,7 @@ default 100/100/0/100/1/0/300; p7 (`unk_48`) is copied only for types 0x13, 0x1C
 | `Mojo_SetDrawClass` | template draw class: update function, `RenderState_Pack`, priority, scroll, `D_8014FFD0` | `Mojo_LoadLevel` (chunks 0x04, 0x01, names with `)`) | matching | `Mojo_SetDrawClass` (tentative) |
 | `Obj_CopyProps` | copy an object's properties into another (42 fields), or reset them when the source is NULL | `Mojo_LoadLevel`, `level/func_8003D5F8` | matching | `Obj_CopyProps` (tentative) |
 | `Mojo_SetProperty` | apply a MOJO property (key, value) to the template | `Mojo_LoadLevel` (chunk 0x03) | matching | `Mojo_SetProperty` (tentative; "mojo" string) |
-| `Mojo_LoadLevel` | parse a MOJO level and create its objects | `tu_0A450/func_80009F54` | NON_MATCHING: register allocation / block layout (ROM keeps the constant 1 in `$fp`, a second chunk pointer in `$s3`, frame 0x260 vs 0x248, 0x174 bytes longer) | — (keep) |
+| `Mojo_LoadLevel` | parse a MOJO level and create its objects | `tu_0A450/Area_Enter` | NON_MATCHING: register allocation / block layout (ROM keeps the constant 1 in `$fp`, a second chunk pointer in `$s3`, frame 0x260 vs 0x248, 0x174 bytes longer) | — (keep) |
 | `actor_type_load` | load an actor type's model and animations once per level | `Mojo_LoadLevel`, level | matching (all versions) | `Actor_LoadType` (tentative, optional) |
 | `actor_spawn` | create an actor of a type at x, y, z; bosses also in `gBoss` | `Mojo_LoadLevel`, ares | matching | `Actor_Spawn` (tentative, optional) |
 | `Actor_SetParams` | set an actor's parameters from the template or the type's defaults | `Mojo_LoadLevel`, ares | matching | `Actor_SetParams` (tentative) |
@@ -194,7 +194,7 @@ project's style; their current names are already tentative.
   `s32 params[11]` (the sound emitter's and other per-type names would then be comments).
   `unk_B4`/`unk_B8` are health / max health (template key 12 → `unk_30` → health).
   `unk_40` is declared `u32` but compared `> 0` signed in `Actor_SetParams` (cast in the C).
-- `func_8007E248` (tu_7A8B0.h): args 1 and 2 are `f32 *pos` and `s32 *rot` (now `s32`, cast).
+- `ParticleGen_Create` (tu_7A8B0.h): args 1 and 2 are `f32 *pos` and `s32 *rot` (now `s32`, cast).
 - `tu_66480.h` declares the story-script object slots (`D_801517C8`..`D_80151F30`,
   `D_80151F08`, `D_801517D8` arrays) as `s32`; they hold `Object *` (`D_80151F08`, `D_801517D8`
   are arrays indexed by a counter / `unk_38`). `Mojo_LoadLevel` casts through `SLOT()`.
@@ -202,10 +202,10 @@ project's style; their current names are already tentative.
 - Sizes: `gActorTypeLoaded` 0xD4 (0x35 words; `D_801500B0` is its last element), `gWarpInPoints` 0x50,
   `gGenObjCameras` 0x28, `gShadowObjects` 0xC8.
 - New prototypes added: `ares.h` (new: `func_8004B80C`, `func_8005154C`, `func_8005175C`),
-  `tu_56610.h` (new: `func_8005676C`), `tu_0A450.h` (`func_8000B780`, `func_8000C058`,
-  `func_8000C0A0`, `func_8000D170`, `func_8000D298`, `func_8000DCF0`, `func_8000E54C`,
-  `func_8000E750`, `func_8000F40C`, `func_8000F72C`, `func_8000F908`, `func_8000FCA0`),
-  `tu_304C0.h` (`PushBlock_Init`, `func_8002FC2C`, `func_80031FB0`, `func_80032B9C`),
+  `tu_56610.h` (new: `func_8005676C`), `tu_0A450.h` (`AreaExit_Update`, `func_8000C058`,
+  `func_8000C0A0`, `func_8000D170`, `func_8000D298`, `Warp_Update`, `Chest_Update`,
+  `MovingTrap_Update`, `MnemTarget_Update`, `MnemSpout_Update`, `MnemDoor_Update`, `MnemWater_Update`),
+  `tu_304C0.h` (`PushBlock_Init`, `Throwable_Init`, `Spawner_Update`, `Obj_UpdateSector`),
   `tu_3E260.h` (`func_8003F874`, sets `D_800B5AB0`), `tu_7A8B0.h` (`func_8007CFC8`,
   `func_8007D2B8`).
 

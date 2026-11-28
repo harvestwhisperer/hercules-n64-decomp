@@ -10,16 +10,16 @@ functions installed in `Object.unk_170`, plus the update of the rocks it throws.
   (`"DLSTR04_BRAXIS_DEFEATED"`). `mojo/actor_spawn` creates it with `Mnem_Create(x, y, z,
   model)` (model slot 6, 7 or 8) and stores it in `gBoss`, the shared boss pointer.
 - **States** (`unk_68`): 0 wait until `gDialogVars.unk_94` (label `D_80150784`) reaches 7 —
-  tu_0A450 `func_8000F72C` increments it and sets `gBoss->unk_170 = Mnem_Resume`;
+  tu_0A450 `MnemSpout_Update` increments it and sets `gBoss->unk_170 = Mnem_Resume`;
   1 rise from 1450 units below (`unk_6C` = resting height) with screen shake, a looping sound
   emitter (`unk_190`) and a music change (`Audio_SendCmd(4, 0)`, `(3, 14)`) at the end;
   2 choose an attack at random; 3 pick up a rock (`func_80026748(0x65)`, type 0x20, child model
   0x4C type 0x45) and throw it at the player (`Mnem_RockUpdate` update, heading/pitch from
-  `atan2s`); 4 and 5 projectile attacks with `func_8007E248(7, …, gBoss, player, 3100, 20,
+  `atan2s`); 4 and 5 projectile attacks with `ParticleGen_Create(7, …, gBoss, player, 3100, 20,
   player height - 100, &D_800BD460 / &D_800BDAC0, 32 / 26)`.
 - Animations: 0x2C at creation, 0x2D hurt, 0x2E rise, 0x2F/0x30/0x32 attacks, 0x31 death;
   0x2E–0x30 and 0x32 play once (`ModelActor_AnimOnce`), the others loop (`ModelActor_AnimLoop`).
-- Hurt (`Mnem_Hurt`): called by tu_0A450 `func_8000F40C`; 12-frame countdown `sMnemHurtTimer`
+- Hurt (`Mnem_Hurt`): called by tu_0A450 `MnemTarget_Update`; 12-frame countdown `sMnemHurtTimer`
   (this TU's `.bss`) to the hurt cry; releases the held rock/projectile.
 - Resources: `func_8001B068(0x65, 0x6E8)` and `Resource_LoadModel(0x4C, 0x6E9)` (both models;
   PAL `0x6C9`/`0x6CA`, the same entries — identical sha1 in the archive index).
@@ -31,8 +31,8 @@ functions installed in `Object.unk_170`, plus the update of the rocks it throws.
 | `Mnem_Create` | create at (x, y, z) with a model slot; glow child; stores into `D_800BCA38[model]` | `actor_spawn` | matching (us, pal) | `Mnem_Create` (tentative) |
 | `Mnem_Defeated` | defeated: death anim, cries, stop music; at the end free, reset camera, dialog | `Mnem_Update` | matching | `Mnem_Defeated` (tentative) |
 | `Mnem_Update` | main update / state machine | `unk_170` (from `Mnem_Create`, `Mnem_Resume`) | NON_MATCHING: scheduling of the rock set-up stores (10 insns) | `Mnem_Update` (tentative) |
-| `Mnem_Hurt` | hurt | tu_0A450 `func_8000F40C` | matching | `Mnem_Hurt` (tentative) |
-| `Mnem_Resume` | state 2, back to `Mnem_Update` | tu_0A450 `func_8000F72C` (as `unk_170`) | matching | `Mnem_Resume` (tentative) |
+| `Mnem_Hurt` | hurt | tu_0A450 `MnemTarget_Update` | matching | `Mnem_Hurt` (tentative) |
+| `Mnem_Resume` | state 2, back to `Mnem_Update` | tu_0A450 `MnemSpout_Update` (as `unk_170`) | matching | `Mnem_Resume` (tentative) |
 | `Mnem_RockUpdate` | thrown rock: spin, fly, floor; on collision impact sound and free | `unk_170` of the rock | matching | `Mnem_RockUpdate` (tentative) |
 
 ## Proposed renames
@@ -54,7 +54,7 @@ functions installed in `Object.unk_170`, plus the update of the rocks it throws.
   (1 when the looping animation wraps, like `ModelActor_AnimOnce`), `Obj_MoveAndLand` `void` → `s32`
   (non-zero on collision).
 - New prototypes: `func_8003FD98`, `ModelActor_RestartAnim` (tu_3E260, `(Object *, s32 anim, s32 speed)`),
-  `func_800303AC`, `func_80033D74` (tu_304C0), `Obj_GetMtxWorldPos`, `func_80014044` (tu_13540),
+  `Obj_PickUp`, `Actor_OutOfRange` (tu_304C0), `Obj_GetMtxWorldPos`, `func_80014044` (tu_13540),
   `func_80010800` (tu_0A450). Signatures are from these call sites only.
 - `D_800BCA38`: `Object *[]` indexed by model slot (written here); no owner in the atlas.
 - `D_800BD460`, `D_800BDAC0`, `D_800BDD54`: passed by address as effect parameters
@@ -73,6 +73,6 @@ Line for `docs/version_diffs.md` (PAL immediates): `Mnem_Create` loads resources
 - `Mnem_Defeated`: one `Object *` local for the child and the held object; `Mnem_RockUpdate`
   reassigns `obj = obj->unk_88` before freeing the child (the ROM keeps both in `$s1`).
 - `Mnem_Update`: the animation test is a `switch` with `case 0x2E..0x30, 0x32` (an `||`
-  of comparisons is folded into `or`); the distance argument of `func_80033D74` is a ternary in
+  of comparisons is folded into `or`); the distance argument of `Actor_OutOfRange` is a ternary in
   the call; the rock's delta vector is an `f32[3]` on the stack (separate locals take
   `$f20`–`$f26`).

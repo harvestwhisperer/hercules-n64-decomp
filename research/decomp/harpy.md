@@ -19,7 +19,7 @@ Evidence:
 - `Harpy_Create`: `ModelActor_Create(0x22, x, y, z)`, type 0x11, priority 2, health 10000,
   scale 16, `unk_128 = 110`, `unk_12C = 350`, `RenderState_Pack(1, 1, 2, 3, 0, 0, 1, 0)`,
   home `unk_68/6C/70 = x/y/z`, `unk_84 = -1`; stored in `gHarpy` (written only).
-- It flies: `func_80034D7C(obj, x, y, z, a, b, 0)` (returns nonzero on arrival) moves it
+- It flies: `Obj_MoveTowards(obj, x, y, z, a, b, 0)` (returns nonzero on arrival) moves it
   toward a point; the swoop aims at the player's position plus `unk_12C` in y.
 - Animations: 0x23 hover, 0x24 lying dead, 0x25 attack, 0x26 swoop start, 0x27 swoop,
   0x28 death, 0x29 falling, 0x2A fly back, 0x2B hurt.
@@ -28,9 +28,9 @@ Evidence:
   0x2A, 0x8C/0x8D for 0x25). `func_800858B4` is `func_800845C8` with range 6000.
 
 States (`unk_74`): 0 hover: 1 in 40 frames (within 5800 of the player) swoop if
-`func_800338C0`, else 1 in 16 wander; otherwise 1 in 56 wander. 1 fly to the wander point
+`Obj_TakeAttackSlot`, else 1 in 16 wander; otherwise 1 in 56 wander. 1 fly to the wander point
 (`unk_78/7C/80`, from `Harpy_PickWanderPoint`), back to 0 on arrival. 2 swoop: animation 0x26 until
-`func_80034D7C` reaches the player (550, 1400), then 0x27 counting `unk_88`; on arrival
+`Obj_MoveTowards` reaches the player (550, 1400), then 0x27 counting `unk_88`; on arrival
 attack (state 3, animation 0x25, screech); after 29 frames give up (state 4). 3 attack:
 keep following the player; when the animation ends, new wander point, state 4. 4 fly back to
 the wander point with animation 0x2A, then state 0. `unk_D4 != 0` forces a swoop (cleared when
@@ -41,9 +41,9 @@ the swoop starts); while `D_800BCCD0` is set it only hovers.
 | Function | What | Callers | Status | Proposed name |
 |---|---|---|---|---|
 | `Harpy_Create` | create at (x, y, z) (above); state `Harpy_Update`, animation 0x23 | `actor_spawn` (type 35) | NON_MATCHING: scheduling of the first stores, as `Witch_Create` / `Braxis_Create` | `Harpy_Create` (tentative) |
-| `Harpy_Defeated` | defeated: death sound once, count in `D_800BDD5C[unk_34]`; sub-state `unk_8C` 0 death animation, 1 fall at -600 until `Obj_MoveAndLand(obj, 1)` reports the floor (or `gFloorObject`), set y to floor + 75 and `func_80034CD4(obj, 0x4D / gFloorObject->unk_D8 / D_800BCCCC)`; 2 lying animation, fade `unk_18` by 6, then `func_80032E68` and destroy | `Harpy_Update`, `Harpy_Contact` (also as `unk_170`) | matching | `Harpy_Defeated` (tentative) |
+| `Harpy_Defeated` | defeated: death sound once, count in `D_800BDD5C[unk_34]`; sub-state `unk_8C` 0 death animation, 1 fall at -600 until `Obj_MoveAndLand(obj, 1)` reports the floor (or `gFloorObject`), set y to floor + 75 and `Actor_PlayFootstep(obj, 0x4D / gFloorObject->unk_D8 / D_800BCCCC)`; 2 lying animation, fade `unk_18` by 6, then `Obj_DropItem` and destroy | `Harpy_Update`, `Harpy_Contact` (also as `unk_170`) | matching | `Harpy_Defeated` (tentative) |
 | `Harpy_PickWanderPoint` | wander point: home + `RandRange(-1000, 1000)` per axis into `unk_78/7C/80` | `Harpy_Update` | matching | `Harpy_PickWanderPoint` (tentative) |
-| `Harpy_Update` | main state machine (above); `func_80033D74(obj, dist, 5800)` → `func_8003390C` unless `unk_D4`; dist at least 5900 when the player is dead | `unk_170` (from `Harpy_Create`, `Harpy_Hurt`, `tu_304C0/func_80034F4C`) | matching | `Harpy_Update` (tentative) |
+| `Harpy_Update` | main state machine (above); `Actor_OutOfRange(obj, dist, 5800)` → `Obj_ReleaseAttackSlot` unless `unk_D4`; dist at least 5900 when the player is dead | `unk_170` (from `Harpy_Create`, `Harpy_Hurt`, `tu_304C0/func_80034F4C`) | matching | `Harpy_Update` (tentative) |
 | `func_800858B4` | impact sound by player character type, range 6000 | `Harpy_Hurt`, `Harpy_Contact` | matching | — |
 | `Harpy_Hurt` | hurt: cry, animation 0x2B, impact sound, hit effect at itself; back to `Harpy_Update` when the animation ends | `Harpy_Contact` | matching | `Harpy_Hurt` (tentative) |
 | `Harpy_Contact` | contact with `other`, same arguments and result bits as `Witch_Contact`; attack in animation 0x25 hits with 26; limits all 100; no `canHit` condition | same nine call sites as `Witch_Contact` | NON_MATCHING: register allocation (the four limits in separate saved registers in the ROM) | `Harpy_Contact` (tentative) |
@@ -71,7 +71,7 @@ the swoop starts); while `D_800BCCD0` is set it only hovers.
 - `Object.unk_D8`: two halfword flags of `Obj_PlayAnimCycleSfx` (`u32` use; -1 = uninitialised);
   `Object.unk_D4`: swoop request; `Object.unk_88`: swoop frame count (comment says "sound
   emitter: effect bank 0-2"; per-type reuse).
-- New data types (file-local): `D_800BCCCC` `s32` (default argument of `func_80034CD4` on
+- New data types (file-local): `D_800BCCCC` `s32` (default argument of `Actor_PlayFootstep` on
   landing), `gHarpy` `Object *`.
 
 ## Toolchain / matching notes

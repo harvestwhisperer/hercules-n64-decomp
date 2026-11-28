@@ -80,7 +80,7 @@ void Harpy_Defeated(Object *obj) {
         case 1:
             ModelActor_SetAnim(obj, 0x29, 0x100);
             ModelActor_AnimLoop(obj);
-            func_8000B6C8(obj);
+            Obj_SavePos(obj);
             obj->vel[0] = obj->vel[2] = 0.0f;
             obj->vel[1] = -600.0f;
             Obj_ApplyVelocity(obj);
@@ -91,11 +91,11 @@ void Harpy_Defeated(Object *obj) {
                 obj->unk_8C = 2;
                 obj->unk_FC[1] = gFloorY + 75.0f;
                 if (D_800BDCE0 != NULL) {
-                    func_80034CD4(obj, 0x4D);
+                    Actor_PlayFootstep(obj, 0x4D);
                 } else if (gFloorObject != NULL) {
-                    func_80034CD4(obj, gFloorObject->unk_D8);
+                    Actor_PlayFootstep(obj, gFloorObject->unk_D8);
                 } else {
-                    func_80034CD4(obj, D_800BCCCC);
+                    Actor_PlayFootstep(obj, D_800BCCCC);
                 }
             }
             break;
@@ -107,7 +107,7 @@ void Harpy_Defeated(Object *obj) {
                 obj->unk_18 -= 6;
                 if (obj->unk_18 <= 0) {
                     obj->unk_18 = done;
-                    func_80032E68(obj);
+                    Obj_DropItem(obj);
                     obj->destroy(obj);
                 }
             }
@@ -128,11 +128,11 @@ void Harpy_Update(Object *obj) {
     s32 done;
 
     if (obj->unk_B4 <= 0) {
-        func_8003390C(obj);
+        Obj_ReleaseAttackSlot(obj);
         Harpy_Defeated(obj);
         return;
     }
-    func_8000B6C8(obj);
+    Obj_SavePos(obj);
     obj->unk_E0 = 0;
     if (obj->unk_A4 < 0x28 ? obj->unk_A4 >= 0x25 : FALSE) {
         done = ModelActor_AnimOnce(obj);
@@ -141,17 +141,17 @@ void Harpy_Update(Object *obj) {
     }
 
     /* A dead player counts as at least 5900 away. */
-    if (D_800BD2D0->unk_B4 <= 0 && func_8002F8C0(obj, D_800BD2D0, 1, 1) < 5900) {
+    if (D_800BD2D0->unk_B4 <= 0 && Obj_Distance(obj, D_800BD2D0, 1, 1) < 5900) {
         dist = 5900;
     } else {
-        dist = func_8002F8C0(obj, D_800BD2D0, 1, 1);
+        dist = Obj_Distance(obj, D_800BD2D0, 1, 1);
     }
-    if (obj->unk_D4 == 0 && func_80033D74(obj, dist, 5800)) {
-        func_8003390C(obj);
+    if (obj->unk_D4 == 0 && Actor_OutOfRange(obj, dist, 5800)) {
+        Obj_ReleaseAttackSlot(obj);
         return;
     }
     Obj_PlayAnimCycleSfx(obj);
-    func_80031F44(obj, D_800BD2D0, 4);
+    Obj_TurnToward(obj, D_800BD2D0, 4);
     if (D_800BCCD0 != 0) {
         ModelActor_SetAnim(obj, 0x23, 0x100);
         return;
@@ -166,7 +166,7 @@ void Harpy_Update(Object *obj) {
             ModelActor_SetAnim(obj, 0x23, 0x100);
             if (dist < 5800) {
                 if (guRandom() % 40 == 0) {
-                    if (func_800338C0(obj)) {
+                    if (Obj_TakeAttackSlot(obj)) {
                         func_8003FD98(obj, 0x26, 0x100);
                         obj->unk_74 = 2;
                     } else if (!(guRandom() & 0xF)) {
@@ -182,14 +182,14 @@ void Harpy_Update(Object *obj) {
 
         case 1:
             ModelActor_SetAnim(obj, 0x23, 0x100);
-            if (func_80034D7C(obj, obj->unk_78, obj->unk_7C, obj->unk_80, 200, 500, 0)) {
+            if (Obj_MoveTowards(obj, obj->unk_78, obj->unk_7C, obj->unk_80, 200, 500, 0)) {
                 obj->unk_74 = 0;
             }
             break;
 
         case 2:
             if (obj->unk_A4 == 0x26) {
-                if (func_80034D7C(obj, D_800BD2D0->unk_FC[0],
+                if (Obj_MoveTowards(obj, D_800BD2D0->unk_FC[0],
                                   D_800BD2D0->unk_FC[1] + D_800BD2D0->unk_12C,
                                   D_800BD2D0->unk_FC[2], 550, 1400, 0)) {
                     func_8003FD98(obj, 0x27, 0x100);
@@ -198,14 +198,14 @@ void Harpy_Update(Object *obj) {
                 }
             } else if (obj->unk_A4 == 0x27) {
                 obj->unk_88++;
-                if (func_80034D7C(obj, D_800BD2D0->unk_FC[0],
+                if (Obj_MoveTowards(obj, D_800BD2D0->unk_FC[0],
                                   D_800BD2D0->unk_FC[1] + D_800BD2D0->unk_12C,
                                   D_800BD2D0->unk_FC[2], 150, 1100, 0)) {
                     func_8003FD98(obj, 0x25, 0x100);
                     obj->unk_74 = 3;
                     Audio_PlaySfxAt(guRandom() % 2 + 0x1F, 1, 4000.0f, obj->unk_FC, 0);
                 } else if (obj->unk_88 >= 29) {
-                    func_8003390C(obj);
+                    Obj_ReleaseAttackSlot(obj);
                     Harpy_PickWanderPoint(obj);
                     obj->unk_74 = 4;
                 }
@@ -215,10 +215,10 @@ void Harpy_Update(Object *obj) {
             break;
 
         case 3:
-            func_80034D7C(obj, D_800BD2D0->unk_FC[0], D_800BD2D0->unk_FC[1] + D_800BD2D0->unk_12C,
+            Obj_MoveTowards(obj, D_800BD2D0->unk_FC[0], D_800BD2D0->unk_FC[1] + D_800BD2D0->unk_12C,
                           D_800BD2D0->unk_FC[2], 150, 500, 0);
             if (done == 1) {
-                func_8003390C(obj);
+                Obj_ReleaseAttackSlot(obj);
                 Harpy_PickWanderPoint(obj);
                 obj->unk_74 = 4;
             }
@@ -226,12 +226,12 @@ void Harpy_Update(Object *obj) {
 
         case 4:
             ModelActor_SetAnim(obj, 0x2A, 0x100);
-            if (func_80034D7C(obj, obj->unk_78, obj->unk_7C, obj->unk_80, 200, 700, 0)) {
+            if (Obj_MoveTowards(obj, obj->unk_78, obj->unk_7C, obj->unk_80, 200, 700, 0)) {
                 obj->unk_74 = 0;
             }
             break;
     }
-    func_80031AB0(obj, 100, 100, 100, 100, 0);
+    Obj_BumpActors(obj, 100, 100, 100, 100, 0);
 }
 
 /* Plays an impact sound that depends on the player character (types 1-2 and 3-4). */
@@ -253,7 +253,7 @@ void Harpy_Hurt(Object *obj) {
         func_8003FD98(obj, 0x2B, 0x100);
         func_800858B4(obj);
         obj->unk_170 = Harpy_Hurt;
-        func_8007E248(6, (s32)obj->unk_FC, 0, 16, 16, 0, (Object *)11,
+        ParticleGen_Create(6, (s32)obj->unk_FC, 0, 16, 16, 0, (Object *)11,
                       (Object *)(s32)(obj->unk_12C - 50.0f), 300, 150, -1300, (void *)15, 1);
     }
     if (ModelActor_AnimOnce(obj) == 1) {
@@ -300,17 +300,17 @@ s32 Harpy_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
         }
 
         if (obj->unk_170 != func_80034F4C && obj->unk_A4 == 0x25 && D_800C818C == 0 &&
-            func_800310FC(obj, other, 0x6000, 320)) {
+            Obj_CanHit(obj, other, 0x6000, 320)) {
             if (obj->unk_DC == 0 && !busy) {
                 Audio_PlaySfxAt(guRandom() % 2 + 0x72, 0, 4000.0f, obj->unk_FC, 0);
                 obj->unk_DC = 4;
-                func_8007E248(6, (s32)other->unk_FC, 0, 16, 16, 0, (Object *)11,
+                ParticleGen_Create(6, (s32)other->unk_FC, 0, 16, 16, 0, (Object *)11,
                               (Object *)(s32)(other->unk_12C - 50.0f), 300, 150, -1300, (void *)15,
                               1);
             }
             other->unk_28 = 0xAA;
             other->unk_30 = 40;
-            if (func_80031770(obj, other, 26) == 0) {
+            if (Obj_TakeDamage(obj, other, 26) == 0) {
                 result |= 2;
             } else {
                 other->unk_28 = 0;
@@ -342,7 +342,7 @@ s32 Harpy_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
             }
             inRange = FALSE;
         }
-        dist = func_8002F8C0(other, obj, 0, 0);
+        dist = Obj_Distance(other, obj, 0, 0);
         if (dist > rangeDist) {
             if (damage == 0 || dist > maxDist) {
                 return result;
@@ -352,9 +352,9 @@ s32 Harpy_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
         if (inRange) {
             /* Called with three arguments: $a3 is left as it is. */
             if (push) {
-                ((void (*)())func_8002FAD4)(obj, other, rangeDist);
+                ((void (*)())Obj_PushOut)(obj, other, rangeDist);
             } else {
-                ((void (*)())func_8002FAD4)(other, obj, rangeDist);
+                ((void (*)())Obj_PushOut)(other, obj, rangeDist);
             }
         }
     }
@@ -362,8 +362,8 @@ s32 Harpy_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
     if (damage != 0 && func_8003382C(other, obj, arg7, 0xA000)) {
         obj->unk_28 = 0xC4;
         obj->unk_30 = arg5;
-        func_8003390C(obj);
-        if (func_80031770(other, obj, damage)) {
+        Obj_ReleaseAttackSlot(obj);
+        if (Obj_TakeDamage(other, obj, damage)) {
             obj->unk_28 = 0;
             func_800858B4(obj);
             Harpy_Defeated(obj);

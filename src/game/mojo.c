@@ -53,7 +53,7 @@ extern s32 gActorTypeLoaded[0x35]; /* actor types whose resources are loaded */
 extern s32 D_800BCC8C;          /* entries in D_800BDCF0 */
 extern s32 D_800BCCAC;          /* shared ska slots 0xB9/0xBF loaded */
 extern s32 D_800BCCB4;          /* ska slots 0x117..0x123 loaded */
-extern char D_800BCD08[][0x18]; /* dialog names, by object unk_48 */
+extern char gChestDialogNames[][0x18]; /* dialog names, by object unk_48 */
 extern s32 D_800BD2D8;
 extern s32 D_800BD2EC;          /* ska slots 0xDD..0xE0 loaded */
 extern s32 D_800BD364;          /* ska slots 0x2C..0x2E loaded */
@@ -295,7 +295,7 @@ void Mojo_SetProperty(Object *tmpl, MojoChunk *chunk) {
             }
             switch (value) {
                 case 0x63: /* BARREL, MILKCAN, STONE* */
-                    func_8002FC2C(tmpl);
+                    Throwable_Init(tmpl);
                     tmpl->unk_B4 = tmpl->unk_B8 = 200;
                     tmpl->unk_2C = 500;
                     tmpl->unk_C0 = 1;
@@ -323,7 +323,7 @@ void Mojo_SetProperty(Object *tmpl, MojoChunk *chunk) {
                     tmpl->unk_6C = value;
                     break;
                 case 0x5D: /* FOTENT*: spawns the actor type in unk_50 */
-                    tmpl->unk_170 = func_80031FB0;
+                    tmpl->unk_170 = Spawner_Update;
                     tmpl->unk_C0 = 1;
                     tmpl->type = 0x40;
                     break;
@@ -367,7 +367,7 @@ void Mojo_SetProperty(Object *tmpl, MojoChunk *chunk) {
                     break;
                 case 0x53: /* WARP */
                     tmpl->type = 0x4C;
-                    tmpl->unk_170 = func_8000DCF0;
+                    tmpl->unk_170 = Warp_Update;
                     tmpl->update = Obj_NoOp;
                     tmpl->unk_C0 = 0;
                     tmpl->unk_7C = 0;
@@ -377,7 +377,7 @@ void Mojo_SetProperty(Object *tmpl, MojoChunk *chunk) {
                 case 0x52: /* CHEST */
                     D_800B5CF4 = 0x3A;
                     tmpl->type = 0x39;
-                    tmpl->unk_170 = func_8000E54C;
+                    tmpl->unk_170 = Chest_Update;
                     tmpl->update = ModelActor_Draw;
                     break;
                 case 0x51: /* FIRE */
@@ -385,37 +385,37 @@ void Mojo_SetProperty(Object *tmpl, MojoChunk *chunk) {
                     tmpl->unk_170 = (void *)func_8007D2B8;
                     break;
                 case 0x50: /* LBBLADE*, LBSLAB*, LBSPIK* */
-                    tmpl->unk_170 = func_8000E750;
+                    tmpl->unk_170 = MovingTrap_Update;
                     break;
                 case 0x4F: /* CHEST */
                     D_800B5CF4 = 0x3B;
                     tmpl->type = 0x39;
-                    tmpl->unk_170 = func_8000E54C;
+                    tmpl->unk_170 = Chest_Update;
                     tmpl->update = ModelActor_Draw;
                     break;
                 case 0x4E:
-                    tmpl->unk_170 = (void *)func_8007E248;
+                    tmpl->unk_170 = (void *)ParticleGen_Create;
                     tmpl->type = 0;
                     tmpl->unk_5C = 0x4E;
                     break;
                 case 0x4D:
-                    tmpl->unk_170 = (void *)func_8007E248;
+                    tmpl->unk_170 = (void *)ParticleGen_Create;
                     tmpl->type = 0;
                     tmpl->unk_5C = 0x4D;
                     break;
                 case 0x4C:
-                    tmpl->unk_170 = (void *)func_8007E248;
+                    tmpl->unk_170 = (void *)ParticleGen_Create;
                     tmpl->type = 0;
                     tmpl->unk_5C = 0x4C;
                     break;
                 case 0x4B: /* MIST */
-                    tmpl->unk_170 = (void *)func_8007E248;
+                    tmpl->unk_170 = (void *)ParticleGen_Create;
                     tmpl->type = 0;
                     tmpl->unk_5C = 0x4B;
                     break;
                 case 0x4A: /* MNTARGT* */
                     tmpl->type = 0x1C;
-                    tmpl->unk_170 = func_8000F40C;
+                    tmpl->unk_170 = MnemTarget_Update;
                     tmpl->update = (void *)func_80012E64;
                     tmpl->unk_7C = 0x95;
                     tmpl->unk_B4 = 0x95;
@@ -425,7 +425,7 @@ void Mojo_SetProperty(Object *tmpl, MojoChunk *chunk) {
                     break;
                 case 0x49: /* MNSPOUT* */
                     tmpl->type = 0x1D;
-                    tmpl->unk_170 = func_8000F72C;
+                    tmpl->unk_170 = MnemSpout_Update;
                     tmpl->update = (void *)func_80012E64;
                     tmpl->unk_7C = 0x95;
                     tmpl->unk_B4 = 0x95;
@@ -435,7 +435,7 @@ void Mojo_SetProperty(Object *tmpl, MojoChunk *chunk) {
                     break;
                 case 0x48: /* MNDOOR* */
                     tmpl->type = 0x59;
-                    tmpl->unk_170 = func_8000F908;
+                    tmpl->unk_170 = MnemDoor_Update;
                     tmpl->update = (void *)func_80012E64;
                     tmpl->unk_30 = 0;
                     sfx = SoundEmitter_Create(0x1D, 2, 5000);
@@ -444,7 +444,7 @@ void Mojo_SetProperty(Object *tmpl, MojoChunk *chunk) {
                     break;
                 case 0x47: /* MNGWATR* */
                     tmpl->type = 0x5A;
-                    tmpl->unk_170 = func_8000FCA0;
+                    tmpl->unk_170 = MnemWater_Update;
                     tmpl->update = (void *)func_80012E64;
                     tmpl->unk_30 = 0;
                     tmpl->unk_34 = 0;
@@ -662,7 +662,7 @@ void Mojo_SetProperty(Object *tmpl, MojoChunk *chunk) {
  * and has a larger frame). */
 void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
     Object tmpl;        /* the object being built */
-    f32 spawnPos[3];    /* func_8007E248 spawners: position (0x24), then rotation (0x02) */
+    f32 spawnPos[3];    /* ParticleGen_Create spawners: position (0x24), then rotation (0x02) */
     s32 spawnRot[3];
     MojoChunk *chunk;
     Object *obj;        /* last object created or selected */
@@ -728,7 +728,7 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                     tmpl.unk_138 = chunk->u.vec[1];
                     obj = func_80026748(slot);
                     Obj_CopyProps(obj, &tmpl);
-                    if (obj->unk_170 == func_80031FB0) {
+                    if (obj->unk_170 == Spawner_Update) {
                         actor_type_load(obj->unk_50);
                         if (obj->unk_40 != 0) {
                             obj->unk_B4 = obj->unk_B8 = obj->unk_40;
@@ -758,9 +758,9 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                                       tmpl.unk_34, tmpl.unk_38, tmpl.unk_3C);
                     }
                 }
-                if (tmpl.unk_170 == func_8000E750) {
+                if (tmpl.unk_170 == MovingTrap_Update) {
                     obj->unk_80 = -1;
-                    func_80032B9C(obj, obj->unk_FC[0], obj->unk_FC[2]);
+                    Obj_UpdateSector(obj, obj->unk_FC[0], obj->unk_FC[2]);
                     sfx = SoundEmitter_Create(0x1D, 2, 2000);
                     obj->unk_190 = (s32)sfx;
                     sfx->unk_90 = 0;
@@ -877,14 +877,14 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                         obj->unk_8C = (obj->unk_30 + extra) * 100;
                     }
                 }
-                if (tmpl.unk_170 == (void *)func_8007E248) {
+                if (tmpl.unk_170 == (void *)ParticleGen_Create) {
                     spawnPos[0] = chunk->u.vec[0];
                     spawnPos[1] = chunk->u.vec[1];
                     spawnPos[2] = chunk->u.vec[2];
                 }
-                if (tmpl.unk_170 == func_8000E750) {
+                if (tmpl.unk_170 == MovingTrap_Update) {
                     obj->unk_80 = -1;
-                    func_80032B9C(obj, obj->unk_FC[0], obj->unk_FC[2]);
+                    Obj_UpdateSector(obj, obj->unk_FC[0], obj->unk_FC[2]);
                     sfx = SoundEmitter_Create(0x1D, 2, 2000);
                     obj->unk_190 = (s32)sfx;
                     sfx->unk_90 = 0;
@@ -900,10 +900,10 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                         D_80151874++;
                     } else if (obj->unk_6C == 0x5F) {
                         D_80151870++;
-                        func_800318C4(obj);
+                        DazeFx_Spawn(obj);
                     }
                 }
-                if (tmpl.unk_170 == func_80031FB0) {
+                if (tmpl.unk_170 == Spawner_Update) {
                     actor_type_load(obj->unk_50);
                     if (obj->unk_40 != 0) {
                         obj->unk_B4 = obj->unk_B8 = obj->unk_40;
@@ -937,7 +937,7 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                     }
                 }
                 if (tmpl.type == 0x39) {
-                    Trigger_Add(obj, 7, 1, obj->unk_54 + 100, 0, D_800BCD08[obj->unk_48], NULL);
+                    Trigger_Add(obj, 7, 1, obj->unk_54 + 100, 0, gChestDialogNames[obj->unk_48], NULL);
                 }
                 if (tmpl.type == 0x3F) {
                     if (gGenObjCameraCount >= 10) {
@@ -1061,11 +1061,11 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                 break;
             case 0x02:
                 /* rotation in degrees, x and y negated, to 16-bit angles */
-                if (tmpl.unk_170 == (void *)func_8007E248) {
+                if (tmpl.unk_170 == (void *)ParticleGen_Create) {
                     spawnRot[0] = chunk->u.vec[0] * -0xFFFF / 360;
                     spawnRot[1] = chunk->u.vec[1] * -0xFFFF / 360;
                     spawnRot[2] = chunk->u.vec[2] * 0xFFFF / 360;
-                    func_8007E248(tmpl.unk_5C, (s32)spawnPos, (s32)spawnRot, tmpl.unk_2C, tmpl.unk_30,
+                    ParticleGen_Create(tmpl.unk_5C, (s32)spawnPos, (s32)spawnRot, tmpl.unk_2C, tmpl.unk_30,
                                   tmpl.unk_34, (Object *)tmpl.unk_38, (Object *)tmpl.unk_3C, tmpl.unk_40,
                                   tmpl.unk_44, tmpl.unk_48, (void *)tmpl.unk_4C.w, tmpl.unk_50);
                 } else if (obj != NULL) {
@@ -1147,7 +1147,7 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                 break;
             case 0x52:
                 obj = func_80026748(0x4D);
-                obj->unk_170 = func_8000B780;
+                obj->unk_170 = AreaExit_Update;
                 obj->unk_38 = chunk->u.value;
                 break;
             case 0x03:
@@ -1162,7 +1162,7 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                 if (actor != NULL) {
                     Actor_SetParams(actor, &tmpl, actorType);
                     actor->unk_80 = -1;
-                    func_80032B9C(actor, chunk->u.vec[0], chunk->u.vec[2]);
+                    Obj_UpdateSector(actor, chunk->u.vec[0], chunk->u.vec[2]);
                     D_800BDD58 = 0;
                     obj = actor;
                     if (D_800BCC58 == 0xC && actor->unk_48 == 1) {

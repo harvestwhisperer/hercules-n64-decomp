@@ -64,14 +64,14 @@ No version differences (all 23 functions `same` in p1999, p2000, PAL).
 | `CheckRdramAddr` | fatal error unless the address is in RDRAM `0x80000000..0x80400000` (`below 0x%x` / `above 0x%x`) | `ModelActor_Draw`, `func_8003F3F4` (model data) | matching | `CheckRdramAddr` (tentative) |
 | `SkaAnim_Create` | malloc 0x60 + `ska_anim_init(anim, model)` | `ModelActor_Create` | matching | `SkaAnim_Create` (tentative) |
 | `ModelActor_Draw` | model actor update/draw (above) | `ModelActor_Create` (as `update`); also stored as `update` by creators (npc, tu_54760, …) | NON_MATCHING: written with macros for the 30 per-slot fade cases; the ROM repeats the code per case (C 0x14B8 bytes vs 0x1808) | (keep) |
-| `func_8003EF08` | draw an object's model at its matrix ×16; type 0x20 with `unk_34 == 0` draws its owner's (`unk_88` or `D_800BDA38[unk_30]`) skeleton re-posed at `D_800BD354` | `func_800303AC`, `func_8004B750`, `func_8004B7D8` | matching | `Obj_DrawModel` (tentative) |
-| `func_8003F3F4` | skinned draw with held-item nodes 0/1 (slots 14-18, 20-22, 29-32) or 8/9 (23-28) exported to `D_800BCC80`/`D_800BDCE4` | `func_800303AC`, `func_80034158`, `func_8004B7D8` | NON_MATCHING: store order of `D_800BCC80` and `rot_num` (4 insns) | `ModelActor_DrawSkinned` (tentative) |
-| `func_8003F874` | sets `D_800B5AB0` (RGBA16 texture repeat count − 1 for mode-2 conversion) | `Mojo_LoadLevel`, `actor_type_load`, `func_800099A8`, `func_8000CBF8` and 7 more | matching | — |
-| `ModelActor_Destroy` | destroy: free node matrices, `ska_anim_free`, free anim, `Obj_Free` | `ModelActor_Create` (as `destroy`), `func_800660BC` | matching | `ModelActor_Destroy` (tentative) |
+| `func_8003EF08` | draw an object's model at its matrix ×16; type 0x20 with `unk_34 == 0` draws its owner's (`unk_88` or `gItemModelActors[unk_30]`) skeleton re-posed at `D_800BD354` | `Obj_PickUp`, `func_8004B750`, `func_8004B7D8` | matching | `Obj_DrawModel` (tentative) |
+| `func_8003F3F4` | skinned draw with held-item nodes 0/1 (slots 14-18, 20-22, 29-32) or 8/9 (23-28) exported to `D_800BCC80`/`D_800BDCE4` | `Obj_PickUp`, `Actor_Grabbed`, `func_8004B7D8` | NON_MATCHING: store order of `D_800BCC80` and `rot_num` (4 insns) | `ModelActor_DrawSkinned` (tentative) |
+| `func_8003F874` | sets `D_800B5AB0` (RGBA16 texture repeat count − 1 for mode-2 conversion) | `Mojo_LoadLevel`, `actor_type_load`, `Game_LoadSharedResources`, `func_8000CBF8` and 7 more | matching | — |
+| `ModelActor_Destroy` | destroy: free node matrices, `ska_anim_free`, free anim, `Obj_Free` | `ModelActor_Create` (as `destroy`), `Iolaus_Destroy` | matching | `ModelActor_Destroy` (tentative) |
 | `ModelActor_Create` | create a model actor for model slot at (x, y, z) | about 45 (creators, `Mojo_LoadLevel`) | matching | `ModelActor_Create` (tentative) |
 | `ModelActor_AnimLoop` | advance looping animation; 1 on wrap | about 60 | matching | `ModelActor_AnimLoop` (tentative) |
 | `ModelActor_AnimOnce` | advance one-shot animation, stop on last frame; 1 at end | about 60 | matching | `ModelActor_AnimOnce` (tentative) |
-| `func_8003FB64` | set animation to fraction `t` of its length | `func_8006DAAC` | NON_MATCHING: ROM converts the frame count to float twice | `ModelActor_AnimSetFraction` (tentative) |
+| `func_8003FB64` | set animation to fraction `t` of its length | `Hercules_Update` | NON_MATCHING: ROM converts the frame count to float twice | `ModelActor_AnimSetFraction` (tentative) |
 | `func_8003FC00` | set animation to `value`'s position in `[lo, hi]` | `Serena_Update` | NON_MATCHING: same double conversion, clamp branch layout | — |
 | `ModelActor_SetAnim` | start animation unless playing (double speed for `unk_88 + 0xC0`, model 9 blends 8 frames) | about 140 | matching | `ModelActor_SetAnim` (tentative) |
 | `func_8003FD98` | start animation from 0 without blend unless playing | 36 | matching | — |
@@ -88,7 +88,7 @@ No version differences (all 23 functions `same` in p1999, p2000, PAL).
 `ModelActor_Draw` per model slot (`unk_10`), fade between `near` and `near + 1300` of camera
 distance `unk_B0` (alpha `unk_18`; first a frame in update pass 3), cull beyond (frees node
 matrices): 1-5 3000 (the player instead: `Obj_OutsideCameraBox(10000)`, blink with `D_800C818C`, fade by
-`func_8002F8C0` distance 5000..8000 when `D_800BDB2C == -50`), 10-13 5000, 14-19 `unk_64`
+`Obj_Distance` distance 5000..8000 when `D_800BDB2C == -50`), 10-13 5000, 14-19 `unk_64`
 (19: no fade during animation 0x113), 20 3000, 21/23-32 2200, 22 none, 33 3000, 35/37 2400, 36
 1600, 38 6500, 39-48 2200 (42 only when `unk_78`; 39 casts no shadow), 9/51/default: box cull
 30000 / 26000 / 20000, 121 none. Exported node indices (model matrix table): player 1/2 nodes
@@ -142,7 +142,7 @@ nodes `D_800BD368`/`D_800C8198` to `D_800BD300`/`D_800C8130`.
   (vertices; `src/game/resource.c` declares it `s32`, collision.c and this TU `Vtx *`).
 - Globals declared locally here that other TUs also use (candidates for `tu_0A450.h` or the
   owner's header): `D_800BCC80`, `D_800BDCE4` (held-item node matrix indices), `D_800BD354`,
-  `D_800BC9E8` (`Mtx`), `D_800BDA38` (`Object *[]`), `gShadowObjects` (`Object *[]`, shadow
+  `D_800BC9E8` (`Mtx`), `gItemModelActors` (`Object *[]`), `gShadowObjects` (`Object *[]`, shadow
   queue), `D_800BD9DC`, `D_800BDB2C`, `D_800BCD04`, `D_800BD2E8`, `D_800BD460`, `D_800BDAC0`,
   `D_800BDD54`.
 - `docs/resources.md` "model": command 6 format and texture formats as in the summary.

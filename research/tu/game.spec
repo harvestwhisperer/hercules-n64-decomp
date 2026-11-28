@@ -40,8 +40,8 @@ src/game/tu_63160 func_80062560 candidate pad
 src/game/quat func_80062A90 candidate pad
 src/game/dialog func_80063270 candidate pad
 src/game/tu_66480 func_80065880 candidate pad
-src/game/tu_66C50 func_80066050 candidate pad
-src/game/tu_6BA50 func_8006AE50 candidate pad
+src/game/iolaus func_80066050 candidate pad
+src/game/hercules func_8006AE50 candidate pad
 src/game/serena func_800723D0 candidate pad
 src/game/pause func_80076550 candidate pad
 src/game/sched func_80079310 candidate pad

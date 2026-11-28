@@ -27,11 +27,11 @@ The trailing zero word of `jtbl_80002780`, before `0x800027A0`, is likewise unex
 
 ```
 src/game/collision SwapF32 candidate world collision (AABB helpers + sweep tests)
-src/game/tu_304C0 func_8002F8C0 candidate rodata pad at 0x80001BDC; distance helpers + object interaction
-src/game/level Level_SetupEnvironment candidate data pad after s16 D_800B5480; level table/setup/scripts/FE/demo/story
+src/game/tu_304C0 Obj_Distance candidate rodata pad at 0x80001BDC; distance helpers + object interaction
+src/game/level Level_SetupEnvironment candidate data pad after s16 sLockOnIndex; level table/setup/scripts/FE/demo/story
 ```
 
-### Cut 1: `func_8002F8C0` → `src/game/tu_304C0`
+### Cut 1: `Obj_Distance` → `src/game/tu_304C0`
 
 There is high confidence that a cut lies at `8002F8C0` or `8002F9F0`, and medium confidence that it is exactly `8002F8C0`.
 
@@ -42,8 +42,8 @@ There is high confidence that a cut lies at `8002F8C0` or `8002F9F0`, and medium
 
 ### Cut 2: `Level_SetupEnvironment` → `src/game/level` (high confidence)
 
-- **.data.** `D_800B5480` is the function-static `s16` round-robin counter of `func_80031474`; it is accessed only by `lh`/`sh`. Bytes `0x800B5482`–`0x800B548F` are zero, which is padding to 16. A new `.data` piece starts at `0x800B5490`. From there, `.data` runs with no 16-aligned break to `0x800B5AB0` (`tu_3E260`), in source order:
-  - `D_800B5490/94/98` (story text state, used only by `8003CE94`/`8003D298`);
+- **.data.** `sLockOnIndex` is the function-static `s16` round-robin counter of `LockOn_Next`; it is accessed only by `lh`/`sh`. Bytes `0x800B5482`–`0x800B548F` are zero, which is padding to 16. A new `.data` piece starts at `0x800B5490`. From there, `.data` runs with no 16-aligned break to `0x800B5AB0` (`tu_3E260`), in source order:
+  - `gCreditsStringsId/94/98` (story text state, used only by `8003CE94`/`8003D298`);
   - the level table at `549C` (64 × 0x14 = 0x500 bytes, exactly up to `599C`);
   - `599C`/`59B4`/`59CC` (level scripts `80038BC8`, `80039528`/`800397A4`, `8003A194`);
   - `59D0-D4` (FE `8003B684`) and `59D6/D8` (demo `8003C820`);
@@ -68,7 +68,7 @@ There is high confidence that a cut lies at `8002F8C0` or `8002F9F0`, and medium
   - `800319B4` installs `&func_80034248`.
   - `800323E4` calls `80033B34`.
 
-  Each candidate also has 12–39 crossing calls. The `.data` of the middle group is a single piece (`D_800B5410`? and `D_800B5480`).
+  Each candidate also has 12–39 crossing calls. The `.data` of the middle group is a single piece (`D_800B5410`? and `sLockOnIndex`).
   - `80031720`: its only caller is `80031624`, just before it (a sort helper).
   - `800349A0`/`80034F30`: they would separate `8003541C`/`8003547C`/`80035550` (object utilities used all over the middle group) from their callers.
 - `80035330`: reject. It is `8002FC2C`'s callback, and `8003541C`/`8003547C`/`80035550` after it are object utilities, not level code.
@@ -77,7 +77,7 @@ There is high confidence that a cut lies at `8002F8C0` or `8002F9F0`, and medium
 - `8003A580` (FE start): reject (low-medium); it is the only plausible further cut. In favour: FE `.data` begins at the 16-aligned `D_800B59D0`, and the "Unknown FE state" string is there. Against:
   - `80038520`/`8003A34C` (level scripts) call the static-like `8003D5F8` at the TU end.
   - `80035610` calls `8003C4CC`.
-  - The story's own variables `D_800B5490-98` sit in the level-table piece, so story code (after `8003A580`) would reference another object's data.
+  - The story's own variables `gCreditsStringsId-98` sit in the level-table piece, so story code (after `8003A580`) would reference another object's data.
 
 **Other notes.**
 - `func_8003D4CC`/`func_8003D5F8` at the end of the level module are level helpers (kill flagged objects, spawn replacement). `8003D4CC` is public (`tu_5EF90`, `tu_63E70`).
@@ -118,7 +118,7 @@ src/game/model CheckRdramAddr candidate model actors: shadows/animation helpers/
 | `Story_Command` | `Story_Command` (tentative) | "Bad story command:%d\n"; commands 1–7 |
 | `ModelActor_Draw` | `ModelActor_Draw` (tentative) | installed as `+0x16C` by `8003F8D4`; "Too many shadows. Max %d\n" |
 | `Model_Convert` / `Model_ConvertMode2` | DL interpreter 2 / 3 (tentative) | "BAD RSP COMMAND2" / "BAD RSP COMMAND3", "VTXLOAD num=%d…", "TRI %d,%d,%d" |
-| `func_8002F8C0`, `func_8002F98C`, `func_8002F9F0`, `Vec3_Distance` | obj–obj distance, obj–point 2D, obj–point 3D, vec3 distance | m2c: sqrtf of the position deltas at `+0xFC/+0x100/+0x104` |
+| `Obj_Distance`, `Obj_DistanceXZ`, `Obj_DistanceTo`, `Vec3_Distance` | obj–obj distance, obj–point 2D, obj–point 3D, vec3 distance | m2c: sqrtf of the position deltas at `+0xFC/+0x100/+0x104` |
 
 TU file names (suggestions only, no `__FILE__` strings found):
 - `tu_2E080` → `collision`;

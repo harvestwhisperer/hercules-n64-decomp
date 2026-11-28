@@ -52,27 +52,27 @@ These names need libsn source/header confirmation before `atlas.py rename`. Use 
 ## src/game/tu_0A450 (us A450-11C70)
 
 **Purpose.** Game-session/level manager, about 30 KB:
-- player setup: `func_80009F54` "Unknown player type:%d"; `func_8000C1B4` "Unknown player idx free/set:%d"
-- game init: `func_8000A418`
-- in-game HUD: `func_8000AA30` "Time Left: ", registered as a task callback by `func_8000B684`; bar helpers `A570`/`A724`/`A8E8`
-- level display-list naming: `func_8000E5E8` builds "DLROOM_%d_%d", "DLV%s_%d", "DLCHEST_%s_%d"
+- player setup: `Area_Enter` "Unknown player type:%d"; `Player_Switch` "Unknown player idx free/set:%d"
+- game init: `Game_Start`
+- in-game HUD: `Hud_Update` "Time Left: ", registered as a task callback by `Hud_Create`; bar helpers `A570`/`A724`/`A8E8`
+- level display-list naming: `Area_MakeDialogNames` builds "DLROOM_%d_%d", "DLV%s_%d", "DLCHEST_%s_%d"
 - object position save/restore helpers: `B6C8`/`B6FC`/`B75C`, used by about 20 TUs
 
 ```
-src/game/tu_0A450 func_80009850 candidate pad; no cut
+src/game/tu_0A450 DelayLoop candidate pad; no cut
 ```
 
 **Cuts.** None (medium-high confidence). Only 2 of 68 functions are aligned in all versions.
-- `func_8000AA30`: reject. Its helpers `A724` and `A8E8` (`no` cuts, so they share an object with `A570`) are called only by `AA30`. They are textbook static helpers placed before their caller, so they belong to `AA30`'s file.
-- `func_8000A570`: reject. The code before and after it is cross-linked by single-caller helpers:
-  - `func_8000B684` is called only by `A418`.
-  - `func_8000E5E8`, `F0D8`, `F208` and `F264` are called only by `9F54`.
+- `Hud_Update`: reject. Its helpers `A724` and `A8E8` (`no` cuts, so they share an object with `A570`) are called only by `AA30`. They are textbook static helpers placed before their caller, so they belong to `AA30`'s file.
+- `Hud_DrawHealthBar`: reject. The code before and after it is cross-linked by single-caller helpers:
+  - `Hud_Create` is called only by `A418`.
+  - `Area_MakeDialogNames`, `F0D8`, `F208` and `F264` are called only by `9F54`.
   - `func_8000CBF8` is called only by `99A8`; `CAC8` is called by `99A8`/`10938`.
-  - `func_80009850` is called by `C1B4`/`DB3C`/`F0D8`/`10938`.
+  - `DelayLoop` is called by `C1B4`/`DB3C`/`F0D8`/`10938`.
 
   A cut would force all of these to be cross-file globals.
 
-**Names** (suggestions): keep placeholders. The strings give only partial roles (player setup, HUD); none names a function. Possible notes: `func_8000AA30` "HUD draw (Time Left)"; `func_8000E5E8` "build DLROOM/DLV/DLCHEST names".
+**Names** (suggestions): keep placeholders. The strings give only partial roles (player setup, HUD); none names a function. Possible notes: `Hud_Update` "HUD draw (Time Left)"; `Area_MakeDialogNames` "build DLROOM/DLV/DLCHEST names".
 
 ## src/game/memory (us 11C70-11E80, MEMORY.c)
 

@@ -32,8 +32,8 @@ void Trigger_Update(s32 kind) {
                 fire = gTriggers[i].unk_C != 0;
             }
             if (gTriggers[i].kind == 3) {
-                if (func_8002F8C0(D_800BD2D0, gTriggers[i].obj, 1, 1) <= gTriggers[i].range &&
-                    func_80030F68(D_800BD2D0, gTriggers[i].obj, 0x5000, 0)) {
+                if (Obj_Distance(D_800BD2D0, gTriggers[i].obj, 1, 1) <= gTriggers[i].range &&
+                    Obj_InView(D_800BD2D0, gTriggers[i].obj, 0x5000, 0)) {
                     fire = TRUE;
                 }
                 if ((D_800BD2D0->unk_10 == 1 || D_800BD2D0->unk_10 == 2) &&
@@ -42,7 +42,7 @@ void Trigger_Update(s32 kind) {
                 }
             }
             if (gTriggers[i].kind == 4) {
-                if (func_8002F98C(D_800BD2D0, gTriggers[i].unk_14, gTriggers[i].unk_1C) <=
+                if (Obj_DistanceXZ(D_800BD2D0, gTriggers[i].x, gTriggers[i].z) <=
                     gTriggers[i].range) {
                     fire = TRUE;
                 }
@@ -52,8 +52,8 @@ void Trigger_Update(s32 kind) {
                 }
             }
             if (gTriggers[i].kind == 5) {
-                if (func_8002F9F0(D_800BD2D0, gTriggers[i].unk_14, gTriggers[i].unk_18,
-                                  gTriggers[i].unk_1C) <= gTriggers[i].range) {
+                if (Obj_DistanceTo(D_800BD2D0, gTriggers[i].x, gTriggers[i].y,
+                                  gTriggers[i].z) <= gTriggers[i].range) {
                     fire = TRUE;
                 }
                 if ((D_800BD2D0->unk_10 == 1 || D_800BD2D0->unk_10 == 2) &&
@@ -65,11 +65,11 @@ void Trigger_Update(s32 kind) {
                 fire = TRUE;
             }
             if (gTriggers[i].kind == 6) {
-                if (D_8014606C != 0 && func_80030F68(D_800BD2D0, gTriggers[i].obj, 0x5000, 0)) {
+                if (D_8014606C != 0 && Obj_InView(D_800BD2D0, gTriggers[i].obj, 0x5000, 0)) {
                     if (gTriggers[i].obj->type == 0x18 && gTriggers[i].obj->unk_130 == 0.0f) {
-                        dist = func_8002F8C0(D_800BD2D0, gTriggers[i].obj, 0, 1);
+                        dist = Obj_Distance(D_800BD2D0, gTriggers[i].obj, 0, 1);
                     } else {
-                        dist = func_8002F8C0(D_800BD2D0, gTriggers[i].obj, 1, 1);
+                        dist = Obj_Distance(D_800BD2D0, gTriggers[i].obj, 1, 1);
                     }
                     if (dist <= gTriggers[i].range) {
                         gTriggers[i].unk_C = 1;
@@ -83,8 +83,8 @@ void Trigger_Update(s32 kind) {
             }
             if (gTriggers[i].kind == 7) {
                 if (D_8014606C != 0 &&
-                    func_8002F8C0(D_800BD2D0, gTriggers[i].obj, 1, 1) <= gTriggers[i].range &&
-                    func_800311B4(D_800BD2D0, gTriggers[i].obj, 0x5000)) {
+                    Obj_Distance(D_800BD2D0, gTriggers[i].obj, 1, 1) <= gTriggers[i].range &&
+                    Obj_FacingEachOther(D_800BD2D0, gTriggers[i].obj, 0x5000)) {
                     gTriggers[i].unk_C = 1;
                     fire = TRUE;
                 }

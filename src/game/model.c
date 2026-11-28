@@ -29,7 +29,7 @@ extern s32 D_800BCC80;              /* matrix index of the first held-item node 
 extern s32 D_800BDCE4;              /* matrix index of the second held-item node (-1: none) */
 extern s32 D_800BD354;              /* model matrix index that type 0x20 objects attach to */
 extern Mtx D_800BC9E8;              /* copy of that model matrix */
-extern Object *D_800BDA38[];
+extern Object *gItemModelActors[];
 extern Object *gShadowObjects[];        /* objects that cast a shadow this frame */
 extern s32 D_800BD9DC;              /* blink while D_800C818C counts down */
 extern s32 D_800BDB2C;
@@ -290,7 +290,7 @@ player:
         }
     }
     if (D_800BDB2C == -50) {
-        dist = func_8002F8C0(obj, gCamera, 1, 1);
+        dist = Obj_Distance(obj, gCamera, 1, 1);
         if (dist > 8000) {
             goto cull;
         }
@@ -474,7 +474,7 @@ INCLUDE_ASM("src/game/model", ModelActor_Draw);
 /*
  * Draws an object with its model display list at its model matrix (scaled by 16), with
  * TEXEL0 * primitive alpha blending when it is translucent. A type 0x20 object with unk_34 == 0
- * instead draws the skinned model of its owner (unk_88, or D_800BDA38[unk_30]) re-posed
+ * instead draws the skinned model of its owner (unk_88, or gItemModelActors[unk_30]) re-posed
  * around the model matrix D_800BD354.
  */
 void func_8003EF08(Object *obj) {
@@ -507,7 +507,7 @@ void func_8003EF08(Object *obj) {
     guScale(&scale, 16.0f, 16.0f, 16.0f);
     if (obj->type == 0x20 && obj->unk_34 == 0) {
         D_800BC9E8 = *(D_800BDEA8[D_800BD354] + gDisplayListIndex);
-        owner = obj->unk_88 != 0 ? (Object *)obj->unk_88 : D_800BDA38[obj->unk_30];
+        owner = obj->unk_88 != 0 ? (Object *)obj->unk_88 : gItemModelActors[obj->unk_30];
         model = rsc_get_data(gModelSlotRsc[owner->unk_10]);
         nodes = owner->unk_188;
         count = model->nodeCount;
@@ -675,7 +675,7 @@ Object *ModelActor_Create(s32 model, s32 x, s32 y, s32 z) {
     obj->unk_17C = ModelSlot_GetDL(model);
     obj->unk_178 = SkaAnim_Create(rsc_get_data(gModelSlotRsc[obj->unk_10]));
     obj->unk_18 = 0xFF;
-    func_8000B6C8(obj);
+    Obj_SavePos(obj);
     return obj;
 }
 

@@ -39,7 +39,7 @@ changes):
 | 11 | `func_800288EC` | — | pulsing red clear color until A/START; skipped when `D_800B4BBC` is 0, which nothing writes (rumble `.data`, 0): never shown |
 | 12 | `Legal_State` | `Legal_Draw` | legal screen with picture 2116 (96×107), object type 1 drawing `func_80027340` |
 | 13 | `DevScreen_State` | `DevScreen_Draw` | developer screen with picture 1672 (96×162), then fade out (`Fade_Start(1, 1)`, waits for `gFadeState == 5`) |
-| 14 | `SaveMenu_End` | `Obj_NoOp` | end: frees the 40 resource IDs (`func_8000A418`) |
+| 14 | `SaveMenu_End` | `Obj_NoOp` | end: frees the 40 resource IDs (`Game_Start`) |
 
 Save file: `gSaveFile`, 3 slots of 0x520 bytes (0xF60, read whole by `Pak_ReadFile("HERCULES", …)`
 in `Save_ReadFile`, one slot written by `Pak_WriteFile("HERCULES", &slot, 0x520, slot)` in
@@ -49,7 +49,7 @@ words +0x3C/+0x40 and language 0; the language (`gLanguage`) is stored in each s
 taken from the last non-empty slot when the file is read.
 
 Other data: `gMenuResIds` (tu_0A450 `.bss`) is an array of 40 resource IDs (freed in a loop by
-`func_8000A418`, cleared by `SaveMenu_Create`); this TU uses [0]/[1] (menu background 875 + TLUT 874),
+`Game_Start`, cleared by `SaveMenu_Create`); this TU uses [0]/[1] (menu background 875 + TLUT 874),
 [20]/[21] (legal picture + TLUT 874), [22]/[23] (developer picture + TLUT 874).
 `sMenuTextColor[4]` is the menu text color (0x4A, 0x23, 0x0F, 0xC8, the credits shadow color).
 
@@ -82,7 +82,7 @@ Controller/Pak globals used (tu_1DEA0): `gContHeld` held buttons, `gContPressed`
 | `PakFull_State` | state 7 | table | matching | `PakFull_State` (tentative) |
 | `PakFull_Draw` | draw: Pak full | update | matching | `PakFull_Draw` (tentative) |
 | `SaveMenu_DrawBackground` | draw: background only | update | matching | `SaveMenu_DrawBackground` (tentative) |
-| `Strings_Get(table, n)` | n-th NUL-terminated string | `func_8003A6F4`, `Items_LoadNames`, `Story_Command`, this TU | matching | (keep) |
+| `Strings_Get(table, n)` | n-th NUL-terminated string | `FrontEnd_Draw`, `Items_LoadNames`, `Story_Command`, this TU | matching | (keep) |
 | `NoteMenu_State` | state 8 | table | matching (with `gContPressed[4]`) | `NoteMenu_State` (tentative) |
 | `func_800288EC` | state 11 (never reached) | table | matching | — |
 | `SaveMenu_End` | state 14 | table | matching | `SaveMenu_End` (tentative) |
@@ -96,7 +96,7 @@ Controller/Pak globals used (tu_1DEA0): `gContHeld` held buttons, `gContPressed`
 | `Menu_SetItemColor(obj, item)` | text color red (175,0,0) if selected, else grey (80,80,80) (`Text_SetColor`) | draw functions | matching | `Menu_SetItemColor` (tentative) |
 | `PakNotice_Draw` | draw: Rumble/Controller Pak notice | update | matching | `PakNotice_Draw` (tentative) |
 | `NoteMenu_Draw` | note manager: draws the 16 notes (number, name, ext, pages), pages free; A asks to delete a used note, B confirms (`Pak_DeleteNote`) | update | NON_MATCHING: loop induction variables | `NoteMenu_Draw` (tentative) |
-| `Save_WriteSlot(slot)` | fills save slot `slot` (magic, area, player type/state, position, item words of `gItems`, `gDialogVars`, `D_800BDB38`, 13 more globals, language) and writes it if a pak is in | `func_8003B684`, `Mempak_SaveCheckpoint` | NON_MATCHING: one register (`$s2`) | `Save_WriteSlot` (tentative) |
+| `Save_WriteSlot(slot)` | fills save slot `slot` (magic, area, player type/state, position, item words of `gItems`, `gDialogVars`, `D_800BDB38`, 13 more globals, language) and writes it if a pak is in | `FrontEnd_MenuUpdate`, `Mempak_SaveCheckpoint` | NON_MATCHING: one register (`$s2`) | `Save_WriteSlot` (tentative) |
 | `Save_ReadFile` | reads the save file (or clears it), fixes empty slots, takes the language | `PakCheck_State` | NON_MATCHING: return copy scheduled earlier | `Save_ReadFile` (tentative) |
 | `RegionLockout_Draw` (PAL) | "This game is not designed / for use on this system." | update | matching | (keep) |
 | `RegionCheck_State` (PAL) | state 0: clears the fog color; non-PAL TV (`osTvType != OS_TV_PAL`) → lockout screen, else +1 | table | matching | (keep) |
@@ -123,7 +123,7 @@ Controller/Pak globals used (tu_1DEA0): `gContHeld` held buttons, `gContPressed`
 | `sFirstPakCheck` | `sFirstPakCheck` | tentative | START held at the first check opens the note manager |
 | `sNoteDeleteAsked` / `sNoteToDelete` | `sNoteDeleteAsked` / `sNoteToDelete` | tentative | note manager |
 | `gSaveFile` | `gSaveFile` | tentative | read/written whole as the pak file |
-| `gMenuResIds` | `gMenuResIds` | tentative | 40 resource IDs freed by `func_8000A418` |
+| `gMenuResIds` | `gMenuResIds` | tentative | 40 resource IDs freed by `Game_Start` |
 | `gLanguage` | `gLanguage` | tentative | `1954 + gLanguage` system strings, 7 languages (`docs/resources.md`), saved per slot |
 
 TU id: keep `src/game/save` (it also holds the boot legal/developer screens; no file-name string).
@@ -154,7 +154,7 @@ TU id: keep `src/game/save` (it also holds the boot legal/developer screens; no 
 - `sSaveMenuStates` is declared `void *[]` (lint rejects a function-pointer array extern in `src/`).
 
 Headers touched outside this TU: `tu_1DEA0.h` (14 prototypes), `tu_1FCA0.h` (8 prototypes),
-`tu_0A450.h` (`func_8000A418`), `types/object.h` (`unk_1C`), `types/unknown.h` (`Unk_80150860`).
+`tu_0A450.h` (`Game_Start`), `types/object.h` (`unk_1C`), `types/unknown.h` (`Unk_80150860`).
 
 ## Version differences (for `docs/version_diffs.md`)
 

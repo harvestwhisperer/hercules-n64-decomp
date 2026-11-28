@@ -55,7 +55,7 @@ extern Object *D_800BDD20;
 extern s32 D_800BD2D4;
 extern s32 D_800BDB24;
 extern Object *D_800BCA34;
-extern Object *D_800BCC90;
+extern Object *gTargetMarker;
 extern Object *D_800BD348;
 extern s32 D_800BD214;              /* HUD images loaded by Serena_LoadPlayer */
 extern s32 D_800BD218;
@@ -81,7 +81,7 @@ extern s32 D_80146064;
 extern s32 D_80146068;
 extern s32 D_80146070;              /* stick angle */
 extern s32 D_80146074;              /* stick angle in the world */
-extern Unk_80146078 D_80146078[10]; /* lock-on candidates */
+extern Unk_80146078 gLockOnList[10]; /* lock-on candidates */
 extern Object *D_801460CC;          /* readable object in front of the player */
 extern s32 D_801460D0;              /* frames Z has been held */
 extern s32 D_801460D8;
@@ -225,13 +225,13 @@ Object *Serena_InitNpc(Object *obj, s32 x, s32 y, s32 z) {
 INCLUDE_ASM("src/game/serena", Serena_InitNpc);
 #endif
 
-/* Idle form, per frame, unless culled by distance (func_80033D74, range 3000): lands once on the
+/* Idle form, per frame, unless culled by distance (Actor_OutOfRange, range 3000): lands once on the
  * floor, faces the player and plays animation 0x62 unless a dialog animates it. */
 void Serena_NpcUpdate(Object *obj) {
     f32 vy;
 
-    if (func_80033D74(obj, func_8002F8C0(obj, D_800BD2D0, 1, 1), 3000) == 0) {
-        func_8000B6C8(obj);
+    if (Actor_OutOfRange(obj, Obj_Distance(obj, D_800BD2D0, 1, 1), 3000) == 0) {
+        Obj_SavePos(obj);
         if (obj->unk_80 == 0) {
             vy = obj->vel[1] - gDeltaTime * 11500.0f;
             gFloorY = obj->unk_138;
@@ -242,7 +242,7 @@ void Serena_NpcUpdate(Object *obj) {
             obj->unk_138 = gFloorY;
             obj->unk_FC[1] = gFloorY;
         }
-        func_80031F44(obj, D_800BD2D0, 6);
+        Obj_TurnToward(obj, D_800BD2D0, 6);
         if (obj->unk_A0 == 1) {
             obj->unk_A0 = 0;
         } else {
@@ -336,7 +336,7 @@ Object *Serena_Init(Object *obj) {
 }
 
 /* Player death (update after health reaches 0): falls to the floor, then fades out sound,
- * music and the model; at the end frees the character's resources and calls func_80010938. */
+ * music and the model; at the end frees the character's resources and calls GameOver_Update. */
 void Serena_Die(Object *obj) {
     f32 vy;
     f32 y;
@@ -361,13 +361,13 @@ void Serena_Die(Object *obj) {
         obj->priority = 8;
         obj->unk_18 -= 6;
     }
-    func_8000B6C8(obj);
+    Obj_SavePos(obj);
     if (obj->unk_18 < 2) {
         obj->unk_18 = 0;
         Resource_FreeTag(9);
-        func_80009850();
+        DelayLoop();
         obj->update = Obj_NoOp;
-        func_80010938(obj);
+        GameOver_Update(obj);
     }
 }
 
@@ -481,7 +481,7 @@ void Serena_Update(Object *obj) {
     if (gPauseScreen != 0) {
         return;
     }
-    func_8000B6C8(obj);
+    Obj_SavePos(obj);
     if (obj->unk_90 == 1) {
         D_801460E8++;
     } else {
@@ -491,7 +491,7 @@ void Serena_Update(Object *obj) {
         D_801460E8 = 0;
     }
     if (gCamera->unk_28 == 0x13) {
-        if (D_800BDEA0 != 0 && func_80030F68(gCamera, (Object *)D_800BDEA0, 0x800, 0)) {
+        if (D_800BDEA0 != 0 && Obj_InView(gCamera, (Object *)D_800BDEA0, 0x800, 0)) {
             obj->unk_54 = D_800BDEA0;
         } else {
             obj->unk_54 = 0;
@@ -628,7 +628,7 @@ void Serena_Update(Object *obj) {
             obj->vel[2] = func_8001C6E4(obj->unk_44, D_80146070);
         } else {
             obj->unk_54 = 0;
-            D_800BCC90->unk_54 = 0;
+            gTargetMarker->unk_54 = 0;
         }
     } else if (!busy) {
         if (!(gCamera->unk_28 == 3 || gCamera->unk_28 == 4)) {
@@ -714,10 +714,10 @@ void Serena_Update(Object *obj) {
                     Obj_MoveAndLand(obj, 0);
                     obj->unk_138 = gFloorY;
                     if (gWallObject != 0 && ((Object *)gWallObject)->unk_8C == -999) {
-                        func_80031770(NULL, obj, 99999);
+                        Obj_TakeDamage(NULL, obj, 99999);
                     }
                     if (gFloorObject != NULL && gFloorObject->unk_8C == -999) {
-                        func_80031770(NULL, obj, 99999);
+                        Obj_TakeDamage(NULL, obj, 99999);
                     }
                     D_800B6B00 = 1;
                     return;
@@ -758,7 +758,7 @@ void Serena_Update(Object *obj) {
     obj->unk_138 = gFloorY;
     D_800BCC7C = gWallObject;
     if (gWallObject != 0 && ((Object *)gWallObject)->unk_8C == -999) {
-        func_80031770(NULL, obj, 99999);
+        Obj_TakeDamage(NULL, obj, 99999);
     }
     if (D_800BDA10 != NULL) {
         Rumble_SendCmd(3, 0);
@@ -768,11 +768,11 @@ void Serena_Update(Object *obj) {
     if (landed && obj->unk_48 == 1) {
         if (D_800BDB2C != -50) {
             if (D_800BDCE0 != NULL) {
-                func_80034CD4(obj, 0x4D);
+                Actor_PlayFootstep(obj, 0x4D);
             } else if (gFloorObject != NULL) {
-                func_80034CD4(obj, gFloorObject->unk_D8);
+                Actor_PlayFootstep(obj, gFloorObject->unk_D8);
             } else {
-                func_80034CD4(obj, D_800BCCCC);
+                Actor_PlayFootstep(obj, D_800BCCCC);
             }
         }
         Rumble_SendCmd(3, 0);
@@ -798,7 +798,7 @@ void Serena_Update(Object *obj) {
     if (gFloorObject != NULL) {
         if (gFloorObject->unk_8C == -999) {
             obj->unk_48 = 0;
-            func_80031770(NULL, obj, 99999);
+            Obj_TakeDamage(NULL, obj, 99999);
         } else if (gFloorObject->unk_8C == -998) {
             if (obj->unk_48 != -2 && obj->unk_48 == 1) {
                 Rumble_SendCmd(3, 0);
@@ -825,7 +825,7 @@ void Serena_Update(Object *obj) {
         if (obj->unk_13C[1] < 0.8) {
             /* too steep: slide */
             obj->unk_48 = 1;
-            func_8000FFB4(obj);
+            Player_Slide(obj);
             obj->vel[0] = 0.0f;
             obj->vel[1] = 0.0f;
             obj->vel[2] = 0.0f;
@@ -918,7 +918,7 @@ void Serena_Update(Object *obj) {
     }
     if (obj->unk_B4 <= 0) {
         obj->unk_B4 = 0;
-        func_8000B6C8(obj);
+        Obj_SavePos(obj);
         obj->priority = 8;
         if (gCamera->unk_28 != 0xC) {
             Audio_PlaySfxAt(guRandom() % 2 + 0x39, 1, 4000.0f, obj->unk_FC, 0);
@@ -952,7 +952,7 @@ void Serena_UpdateSector(Object *obj) {
     s32 i;
     Object *cam;
 
-    func_80032B9C(obj, obj->unk_FC[0], obj->unk_FC[2]);
+    Obj_UpdateSector(obj, obj->unk_FC[0], obj->unk_FC[2]);
     if (prev == obj->unk_80) {
         return;
     }
@@ -1018,7 +1018,7 @@ void Serena_Actions(Object *obj, s32 animDone) {
     s32 quadrant;
     s32 turn;
 
-    func_8000C7F8(obj, (Object *)obj->unk_54);
+    Player_ChooseAttack(obj, (Object *)obj->unk_54);
     if (obj->unk_48 == 1) {
         if (animDone) {
             func_8003FD98(obj, 0x62, 0x100);
@@ -1089,10 +1089,10 @@ void Serena_Actions(Object *obj, s32 animDone) {
                 return;
             }
             if (target->type < 0x1E ? target->type >= 0x1C : FALSE) {
-                func_8007E248(5, (s32)target->unk_FC, 0, 30, 30, 0, (Object *)0x23, (Object *)force,
+                ParticleGen_Create(5, (s32)target->unk_FC, 0, 30, 30, 0, (Object *)0x23, (Object *)force,
                               700, 300, -1300, (void *)0xC, 2);
             } else {
-                func_8007E248(6, (s32)target->unk_FC, 0, 30, 30, 0, (Object *)0xC, (Object *)force,
+                ParticleGen_Create(6, (s32)target->unk_FC, 0, 30, 30, 0, (Object *)0xC, (Object *)force,
                               700, 300, -1300, (void *)0xF, 2);
             }
             switch (target->type) {
@@ -1132,7 +1132,7 @@ void Serena_Actions(Object *obj, s32 animDone) {
                     D_800BD348->unk_60 = target->unk_B8;
                     break;
                 case 0x13:
-                    func_80031770(NULL, target, damage);
+                    Obj_TakeDamage(NULL, target, damage);
                     Braxis_Hurt(target);
                     target->unk_28 = 0xAA;
                     target->unk_30 = 40;
@@ -1148,14 +1148,14 @@ void Serena_Actions(Object *obj, s32 animDone) {
 
     found = NULL;
     if (obj->unk_54 == 0 && !(D_800BDE08 & 7)) {
-        found = func_80031380(obj, 0xE, 0x1F, 5000, 1, 0);
+        found = Obj_FindNearest(obj, 0xE, 0x1F, 5000, 1, 0);
         if (found != NULL) {
             D_800BCA34->unk_54 = (s32)found;
         }
     }
     if (60 / D_800A9554 < D_801460D0) {
         obj->unk_54 = 0;
-        D_800BCC90->unk_54 = 0;
+        gTargetMarker->unk_54 = 0;
         obj->unk_40 = 0;
         if (func_8002CD58(gCamera->unk_28)) {
             Camera_SetMode(gCamera, 2, 0);
@@ -1164,36 +1164,36 @@ void Serena_Actions(Object *obj, s32 animDone) {
         if (func_8002CD58(gCamera->unk_28)) {
             if (obj->unk_54 == 0) {
                 if (found == NULL) {
-                    found = func_80031380(obj, 0xE, 0x1F, 5000, 1, 0);
+                    found = Obj_FindNearest(obj, 0xE, 0x1F, 5000, 1, 0);
                 }
                 if (found != NULL) {
                     Camera_SetMode(gCamera, 1, 0);
-                    D_80146078[0].obj = found;
-                    D_80146078[0].dist = func_8002F8C0(found, obj, 0, 0);
+                    gLockOnList[0].obj = found;
+                    gLockOnList[0].dist = Obj_Distance(found, obj, 0, 0);
                     for (i = 1; i < 10; i++) {
-                        D_80146078[i].obj = NULL;
-                        D_80146078[i].dist = 5001;
+                        gLockOnList[i].obj = NULL;
+                        gLockOnList[i].dist = 5001;
                     }
                     obj->unk_54 = (s32)found;
-                    D_800BCC90->unk_54 = (s32)found;
+                    gTargetMarker->unk_54 = (s32)found;
                     D_800BCA34->unk_54 = 0;
                     ModelActor_SetAnim(obj, 0x62, 0x100);
                     obj->unk_40 = 0;
                     return;
                 }
                 obj->unk_54 = 0;
-                D_800BCC90->unk_54 = 0;
+                gTargetMarker->unk_54 = 0;
                 D_800BCA34->unk_54 = 0;
                 obj->unk_40 = 0;
             } else {
-                found = func_80031474(obj, (Object *)obj->unk_54, 0xE, 0x38, 5000, 1);
+                found = LockOn_Next(obj, (Object *)obj->unk_54, 0xE, 0x38, 5000, 1);
                 if (found != NULL) {
                     obj->unk_54 = (s32)found;
-                    D_800BCC90->unk_54 = (s32)found;
+                    gTargetMarker->unk_54 = (s32)found;
                     D_800BCA34->unk_54 = 0;
                 } else {
                     obj->unk_54 = 0;
-                    D_800BCC90->unk_54 = 0;
+                    gTargetMarker->unk_54 = 0;
                     obj->unk_40 = 0;
                     Camera_SetMode(gCamera, 2, 0);
                 }
@@ -1306,13 +1306,13 @@ s32 Serena_ScanContacts(Object *obj) {
                     hit = func_80057144(o, obj, range, reach, damage, arg5, 0, 0, flag);
                     break;
                 case 0x40:
-                    hit = func_8003249C(o, obj, damage, arg5, flag);
+                    hit = Spawner_Contact(o, obj, damage, arg5, flag);
                     break;
                 case 0x41:
                     hit = func_8003266C(o, obj, damage, arg5, flag);
                     break;
                 case 0x46:
-                    hit = func_80032FB8(o, obj);
+                    hit = Pickup_Contact(o, obj);
                     break;
                 case 0x39:
                     hit = func_80033938(o, obj);
@@ -1350,18 +1350,18 @@ s32 Serena_ScanContacts(Object *obj) {
             }
             if (o->type >= 0x14 && o->type < 0x3A) {
                 if (o->type == 0x39) {
-                    dist = func_8002F8C0(obj, o, 1, 0);
+                    dist = Obj_Distance(obj, o, 1, 0);
                     bonus = 100;
                     if ((dist < o->unk_54 + 100) & (dist < best)) {
-                        if (func_800311B4(obj, o, 0x5000)) {
+                        if (Obj_FacingEachOther(obj, o, 0x5000)) {
                             best = dist;
                             sel = o;
                         }
                     }
                 } else if (o->type != 0x22) {
-                    dist = func_8002F8C0(obj, o, 1, 0);
+                    dist = Obj_Distance(obj, o, 1, 0);
                     if ((dist < o->unk_54 + bonus) & (dist < best)) {
-                        if (func_80030F68(obj, o, 0x5000, 0)) {
+                        if (Obj_InView(obj, o, 0x5000, 0)) {
                             best = dist;
                             sel = o;
                         }
@@ -1370,7 +1370,7 @@ s32 Serena_ScanContacts(Object *obj) {
             } else if ((o->type == 0x48 || o->type == 3) && o->unk_40 > 0 && o->unk_50 > 0) {
                 dist = Vec3_Distance(obj->unk_FC, o->unk_FC);
                 if ((dist <= o->unk_50) & (dist <= best)) {
-                    if (o->unk_4C.w != 0 || func_80030F68(obj, o, 0x5000, 0)) {
+                    if (o->unk_4C.w != 0 || Obj_InView(obj, o, 0x5000, 0)) {
                         best = dist;
                         sel = o;
                     }
@@ -1475,7 +1475,7 @@ void Serena_WalkPath(Object *obj) {
     s32 demo;
     s32 skip;
 
-    func_8000B6C8(obj);
+    Obj_SavePos(obj);
     dx = obj->unk_FC[0] - gSerenaPath[obj->unk_5C].pts[obj->unk_8C].x;
     dz = obj->unk_FC[2] - gSerenaPath[obj->unk_5C].pts[obj->unk_8C].z;
     if (sqrtf(dx * dx + dz * dz) < 100.0f) {
@@ -1588,7 +1588,7 @@ Object *Player_FindAimTarget(Object *viewer, s32 lo, s32 hi) {
 
     aim->obj = NULL;
     while ((obj = Obj_FindTypeRange(lo, hi, obj, 0)) != NULL) {
-        if (!func_80030F68(viewer, obj, 0x100, 1)) {
+        if (!Obj_InView(viewer, obj, 0x100, 1)) {
             continue;
         }
         mtxf_rotate_y(m, (obj->unk_8 & 0xFFFF) * 3.1415927f / 32768.0f);
@@ -1628,7 +1628,7 @@ Object *Player_FindAimTarget(Object *viewer, s32 lo, s32 hi) {
             }
             depth = fabsf(depth / 8.0f);
             if (minX < 160 && maxX > 160 && minY < 120 && maxY > 120) {
-                dist = func_8002F8C0(obj, viewer, 0, 1);
+                dist = Obj_Distance(obj, viewer, 0, 1);
                 if (dist < bestDist && depth <= bestDepth) {
                     bestDist = dist;
                     aim->obj = obj;

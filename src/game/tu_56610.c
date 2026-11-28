@@ -18,8 +18,8 @@
 #include "src/game/model.h"
 #include "src/game/tu_54760.h"
 #include "src/game/tu_56610.h"
-#include "src/game/tu_66C50.h"
-#include "src/game/tu_6BA50.h"
+#include "src/game/iolaus.h"
+#include "src/game/hercules.h"
 #include "src/game/serena.h"
 #include "src/game/tu_7A8B0.h"
 #include "src/game/vecmath.h"
@@ -87,13 +87,13 @@ s32 func_80055B04(Object *obj) {
 
     ModelActor_SetAnim(obj, 0x134, 0x100);
     ModelActor_AnimLoop(obj);
-    next = func_80055A50(func_8002F8C0(obj, D_800BD2D0, 1, 1));
+    next = func_80055A50(Obj_Distance(obj, D_800BD2D0, 1, 1));
     if (next == 1) {
         obj->vel[0] = func_8001C724(350, obj->unk_8);
         obj->vel[2] = func_8001C6E4(350, obj->unk_8);
         Obj_ApplyVelocity(obj);
         if (!ObjectisInSector(obj, obj->unk_80)) {
-            func_8000B6FC(obj);
+            Obj_RestorePos(obj);
             if (!ObjectisInSector(obj, obj->unk_80)) {
                 next = 11;
             } else {
@@ -116,7 +116,7 @@ s32 func_80055C60(Object *obj) {
 
     ModelActor_SetAnim(obj, 0x12B, 0x100);
     ModelActor_AnimLoop(obj);
-    next = func_80055A50(func_8002F8C0(obj, D_800BD2D0, 1, 1));
+    next = func_80055A50(Obj_Distance(obj, D_800BD2D0, 1, 1));
     if (next == 2) {
         obj->unk_8 = atan2s(D_800BD2D0->unk_FC[0] - obj->unk_FC[0],
                             D_800BD2D0->unk_FC[2] - obj->unk_FC[2]);
@@ -134,7 +134,7 @@ s32 func_80055CFC(Object *obj) {
 
     ModelActor_SetAnim(obj, 0x131, 0x100);
     ModelActor_AnimLoop(obj);
-    next = func_80055A50(func_8002F8C0(obj, D_800BD2D0, 1, 1));
+    next = func_80055A50(Obj_Distance(obj, D_800BD2D0, 1, 1));
     if (next == 3) {
         angle = atan2s(D_800BD2D0->unk_FC[0] - obj->unk_FC[0],
                        D_800BD2D0->unk_FC[2] - obj->unk_FC[2]);
@@ -143,7 +143,7 @@ s32 func_80055CFC(Object *obj) {
         obj->vel[2] = func_8001C6E4(500, obj->unk_8);
         Obj_ApplyVelocity(obj);
         if (!ObjectisInSector(obj, obj->unk_80)) {
-            func_8000B6FC(obj);
+            Obj_RestorePos(obj);
             if (!ObjectisInSector(obj, obj->unk_80)) {
                 next = 11;
             } else {
@@ -166,7 +166,7 @@ s32 func_80055E18(Object *obj) {
     s32 next;
     s32 dist;
 
-    dist = D_800BD2D0->unk_B4 > 0 ? func_8002F8C0(obj, D_800BD2D0, 1, 1) : 99999;
+    dist = D_800BD2D0->unk_B4 > 0 ? Obj_Distance(obj, D_800BD2D0, 1, 1) : 99999;
     next = func_80055A50(dist);
     if (next == 4 || next == D_8014658C) {
         if (obj->unk_A4 == 0x126 || obj->unk_A4 != 0x127) {
@@ -205,14 +205,14 @@ s32 func_80056038(Object *obj) {
 
     ModelActor_SetAnim(obj, 0x131, 0x100);
     ModelActor_AnimLoop(obj);
-    next = func_80055A50(func_8002F8C0(obj, D_800BD2D0, 1, 1));
+    next = func_80055A50(Obj_Distance(obj, D_800BD2D0, 1, 1));
     if (next == 5) {
         obj->unk_8 = angle = D_800BD2D0->unk_8;
         obj->vel[0] = func_8001C724(500, angle);
         obj->vel[2] = func_8001C6E4(500, obj->unk_8);
         Obj_ApplyVelocity(obj);
         if (!ObjectisInSector(obj, obj->unk_80)) {
-            func_8000B6FC(obj);
+            Obj_RestorePos(obj);
             if (!ObjectisInSector(obj, obj->unk_80)) {
                 next = 11;
             } else {
@@ -232,7 +232,7 @@ s32 func_80056138(Object *obj) {
     s32 done;
     s32 dist;
 
-    dist = D_800BD2D0->unk_B4 > 0 ? func_8002F8C0(obj, D_800BD2D0, 1, 1) : 99999;
+    dist = D_800BD2D0->unk_B4 > 0 ? Obj_Distance(obj, D_800BD2D0, 1, 1) : 99999;
     next = func_80055A50(dist);
     if (next == 5) {
         next = 10;
@@ -271,7 +271,7 @@ s32 func_80056348(Object *obj) {
 
     ModelActor_SetAnim(obj, 0x12B, 0x100);
     ModelActor_AnimLoop(obj);
-    next = func_80055A50(func_8002F8C0(obj, D_800BD2D0, 1, 1));
+    next = func_80055A50(Obj_Distance(obj, D_800BD2D0, 1, 1));
     if (next == 3) {
         angle = atan2s(D_800BD2D0->unk_FC[0] - obj->unk_FC[0],
                        D_800BD2D0->unk_FC[2] - obj->unk_FC[2]);
@@ -280,7 +280,7 @@ s32 func_80056348(Object *obj) {
         obj->vel[2] = func_8001C6E4(500, obj->unk_8);
         Obj_ApplyVelocity(obj);
         if (!ObjectisInSector(obj, obj->unk_80)) {
-            func_8000B6FC(obj);
+            Obj_RestorePos(obj);
             if (!ObjectisInSector(obj, obj->unk_80)) {
                 next = 11;
             } else {
@@ -303,11 +303,11 @@ s32 func_80056464(Object *obj) {
     s32 dist;
     s32 done;
 
-    dist = D_800BD2D0->unk_B4 > 0 ? func_8002F8C0(obj, D_800BD2D0, 1, 1) : 99999;
+    dist = D_800BD2D0->unk_B4 > 0 ? Obj_Distance(obj, D_800BD2D0, 1, 1) : 99999;
     if (dist > D_80146588) {
         ModelActor_SetAnim(obj, 0x12B, 0x100);
         ModelActor_AnimLoop(obj);
-        func_8002F8C0(obj, D_800BD2D0, 1, 1);
+        Obj_Distance(obj, D_800BD2D0, 1, 1);
     } else if (obj->unk_A4 == 0x126 || obj->unk_A4 != 0x127) {
         if (obj->unk_A4 != 0x126) {
             ModelActor_SetAnim(obj, 0x126, RandRange(0x80, 0xC0));
@@ -409,7 +409,7 @@ INCLUDE_ASM("src/game/tu_56610", func_8005676C);
 #endif
 
 /* Main update: runs the current AI state (unk_3C) unless a dialog is active or the player is
- * out of range (func_80033D74), then ground snap, collision and footsteps; defeated at 0
+ * out of range (Actor_OutOfRange), then ground snap, collision and footsteps; defeated at 0
  * health. */
 void func_800568DC(Object *obj) {
     s32 state;
@@ -425,15 +425,15 @@ void func_800568DC(Object *obj) {
         return;
     }
     state = obj->unk_3C;
-    func_8000B6C8(obj);
+    Obj_SavePos(obj);
     obj->unk_E0 = 0;
     /* a dead player counts as at least 6600 away */
     if (D_800BD2D0->unk_B4 > 0) {
-        dist = func_8002F8C0(obj, D_800BD2D0, 1, 1);
+        dist = Obj_Distance(obj, D_800BD2D0, 1, 1);
     } else {
-        dist = func_8002F8C0(obj, D_800BD2D0, 1, 1) < 6600 ? 6600 : func_8002F8C0(obj, D_800BD2D0, 1, 1);
+        dist = Obj_Distance(obj, D_800BD2D0, 1, 1) < 6600 ? 6600 : Obj_Distance(obj, D_800BD2D0, 1, 1);
     }
-    if (func_80033D74(obj, dist, 6500)) {
+    if (Actor_OutOfRange(obj, dist, 6500)) {
         return;
     }
     switch (state) {
@@ -481,7 +481,7 @@ void func_800568DC(Object *obj) {
     gFloorY = obj->unk_138;
     Obj_MoveAndLand(obj, 1);
     obj->unk_FC[1] = obj->unk_138 = gFloorY;
-    func_80031AB0(obj, 100, 100, 100, 100, 0);
+    Obj_BumpActors(obj, 100, 100, 100, 100, 0);
     if (gFloorObject != NULL) {
         func_80058634(obj, gFloorObject->unk_D8);
     } else {
@@ -489,7 +489,7 @@ void func_800568DC(Object *obj) {
     }
 }
 
-/* Defeated: death animation (0x12D or 0x12E by func_8003547C/func_80035550 with 7 in 8
+/* Defeated: death animation (0x12D or 0x12E by Obj_CanMoveBack/Obj_CanMoveForward with 7 in 8
  * chance, else 0x124) unless already falling; thud in frames 18..23; marks D_800BDA94[unk_C8]
  * 1; fades out once the animation ends, then counts it in D_800BDD5C[unk_34], marks
  * D_800BDA94[unk_C8] 2 and destroys itself. */
@@ -501,9 +501,9 @@ void func_80056B28(Object *obj) {
         if (!(obj->unk_A4 == 0x12D || obj->unk_A4 == 0x12E) && obj->unk_A4 != 0x124) {
             if (RandRange(-1, 7) == 0) {
                 ModelActor_SetAnim(obj, 0x124, 0x100);
-            } else if (func_8003547C(obj)) {
+            } else if (Obj_CanMoveBack(obj)) {
                 ModelActor_SetAnim(obj, 0x12D, 0x12C);
-            } else if (func_80035550(obj)) {
+            } else if (Obj_CanMoveForward(obj)) {
                 ModelActor_SetAnim(obj, 0x12E, 0x12C);
             } else {
                 ModelActor_SetAnim(obj, 0x124, 0x100);
@@ -512,7 +512,7 @@ void func_80056B28(Object *obj) {
     }
     done = ModelActor_AnimOnce(obj);
     if (obj->unk_DC == 0 && !(obj->unk_124 < 18.0f) && obj->unk_124 < 23.0f) {
-        func_80034CD4(obj, D_800BCCCC);
+        Actor_PlayFootstep(obj, D_800BCCCC);
         obj->unk_DC = 5;
     }
     if (obj->unk_C8 > 0) {
@@ -529,7 +529,7 @@ void func_80056B28(Object *obj) {
             if (obj->unk_C8 > 0) {
                 D_800BDA94[obj->unk_C8] = 2;
             }
-            func_80032E68(obj);
+            Obj_DropItem(obj);
             obj->destroy(obj);
         }
     }
@@ -552,7 +552,7 @@ void func_80056D8C(Object *obj) {
         ModelActor_SetAnim(obj, 0x128, 0x180);
         func_80056CDC(obj);
         obj->unk_170 = func_80056D8C;
-        func_8007E248(6, (s32)obj->unk_FC, 0, 16, 16, 0, (Object *)11,
+        ParticleGen_Create(6, (s32)obj->unk_FC, 0, 16, 16, 0, (Object *)11,
                       (Object *)(s32)(obj->unk_12C - 50.0f), 300, 150, -1300, (void *)15, 1);
     }
     done = ModelActor_AnimOnce(obj);
@@ -575,7 +575,7 @@ void func_80056E68(Object *obj) {
         obj->unk_170 = func_80056E68;
         func_80056CDC(obj);
     }
-    func_8000B6C8(obj);
+    Obj_SavePos(obj);
     if (obj->unk_58 == -1 || obj->unk_58 == -2) {
         if (D_800BD2D0->unk_A4 == 0x14F) {
             speed = 500;
@@ -600,12 +600,12 @@ void func_80056E68(Object *obj) {
             }
         }
         if (obj->unk_58 == -1) {
-            if (func_8003547C(obj)) {
+            if (Obj_CanMoveBack(obj)) {
                 ModelActor_SetAnim(obj, 0x12D, 0x12C);
             } else {
                 ModelActor_SetAnim(obj, 0x12E, 0x12C);
             }
-        } else if (func_80035550(obj)) {
+        } else if (Obj_CanMoveForward(obj)) {
             ModelActor_SetAnim(obj, 0x12E, 0x12C);
         } else {
             ModelActor_SetAnim(obj, 0x12D, 0x12C);
@@ -614,7 +614,7 @@ void func_80056E68(Object *obj) {
     } else if (obj->unk_58 == -3) {
         done = ModelActor_AnimOnce(obj);
         if (obj->unk_DC == 0 && !(obj->unk_124 < 17.0f) && obj->unk_124 < 22.0f) {
-            func_80034CD4(obj, D_800BCCCC);
+            Actor_PlayFootstep(obj, D_800BCCCC);
             obj->unk_DC = 5;
         }
         if (done == 1) {
@@ -638,7 +638,7 @@ void func_80056E68(Object *obj) {
             } else {
                 obj->unk_58 = -5;
                 obj->unk_68 = 70;
-                func_800318C4(obj);
+                DazeFx_Spawn(obj);
             }
         }
     } else if (obj->unk_58 == -5) {
@@ -715,9 +715,9 @@ s32 func_80057144(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
         }
         if (push) {
             if (pushOther) {
-                func_8002FAD4(obj, other, minDist, dist);
+                Obj_PushOut(obj, other, minDist, dist);
             } else {
-                func_8002FAD4(other, obj, minDist, dist);
+                Obj_PushOut(other, obj, minDist, dist);
             }
         }
     } else {
@@ -730,17 +730,17 @@ s32 func_80057144(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
     if (damage != 0 && hittable && func_8003382C(other, obj, arg8, 0x8000)) {
         obj->unk_28 = 0xC4;
         obj->unk_30 = arg5;
-        if (!knockDown && func_80031770(other, obj, damage)) {
+        if (!knockDown && Obj_TakeDamage(other, obj, damage)) {
             obj->unk_28 = 0;
             func_80056CDC(obj);
             func_80056B28(obj);
         } else {
             if (knockDown) {
-                func_80031770(other, obj, damage);
+                Obj_TakeDamage(other, obj, damage);
             }
             if (obj->unk_58 >= obj->unk_38 || knockDown) {
                 obj->unk_68 = 0;
-                if (func_80030F68(obj, hitter, 0x8000, 0)) {
+                if (Obj_InView(obj, hitter, 0x8000, 0)) {
                     obj->unk_58 = -2;
                     obj->unk_50 = (obj->unk_8 + 0x8000) & 0xFFFF;
                 } else {
@@ -842,7 +842,7 @@ aimed:
     arrow->unk_6C = 0;
     arrow->unk_74 = (s32)shooter;
     arrow->unk_60 = D_800BDE08;
-    arrow->unk_78 = (s32)func_8007E248(12, 0, 0, 81, 4, 0, arrow, NULL, 100, 10, -1000, (void *)8, 20);
+    arrow->unk_78 = (s32)ParticleGen_Create(12, 0, 0, 81, 4, 0, arrow, NULL, 100, 10, -1000, (void *)8, 20);
     if (target == NULL) {
         tx = shooter->unk_FC[0] + func_8001C724(500, shooter->unk_8);
         ty = shooter->unk_FC[1] + func_8001C724(500, shooter->unk_4);
@@ -959,8 +959,8 @@ Object *Arrow_Create(Object *shooter, Object *target) {
 }
 
 /* Arrow update: flies (gravity only while it has no target) towards `unk_64`, or homes on
- * the first object found by func_80031380; sticks where it lands or hits a wall (wall object
- * type 0x40 gets func_8003249C). Within 400 of the target and passing within unk_68 of its
+ * the first object found by Obj_FindNearest; sticks where it lands or hits a wall (wall object
+ * type 0x40 gets Spawner_Contact). Within 400 of the target and passing within unk_68 of its
  * aim point, it hits: sound and hit effect, sticks into the target (following its position
  * and turning with it) and calls the target type's collision handler with damage 50; the
  * player character takes the damage directly. Removed 60 frames after sticking in the
@@ -987,7 +987,7 @@ void Arrow_Update(Object *arrow) {
     f32 along;
     s32 life;
 
-    func_8000B6C8(arrow);
+    Obj_SavePos(arrow);
     if (arrow->unk_5C == 0) {
         gFloorY = arrow->unk_8C;
         landed = Obj_MoveAndLand(arrow, 0);
@@ -1000,7 +1000,7 @@ void Arrow_Update(Object *arrow) {
         arrow->unk_5C = 1;
         arrow->vel[0] = arrow->vel[1] = arrow->vel[2] = 0.0f;
         if (gWallObject != 0 && ((Object *)gWallObject)->type == 0x40) {
-            func_8003249C((Object *)gWallObject, arrow, 50, 20, 1);
+            Spawner_Contact((Object *)gWallObject, arrow, 50, 20, 1);
         }
         if (D_800BDE08 - arrow->unk_60 > 60) {
             arrow->destroy(arrow);
@@ -1010,7 +1010,7 @@ void Arrow_Update(Object *arrow) {
 
     target = (Object *)arrow->unk_64;
     if (target == NULL) {
-        target = func_80031380(arrow, 14, 30, 1000, 1, 0);
+        target = Obj_FindNearest(arrow, 14, 30, 1000, 1, 0);
         if (target == NULL || target == gBoss) {
             arrow->unk_58 = 0;
             Obj_ApplyAccel(arrow);
@@ -1071,11 +1071,11 @@ void Arrow_Update(Object *arrow) {
                     Audio_PlaySfxAt(guRandom() % 2 + 0x2B, 0, 9000.0f, targetPos, 0);
                     if (target->type < 0x1E ? target->type < 0x1C : TRUE) {
                         life = 15;
-                        func_8007E248(6, (s32)targetPos, 0, 22, 22, 0, (Object *)11,
+                        ParticleGen_Create(6, (s32)targetPos, 0, 22, 22, 0, (Object *)11,
                                       (Object *)arrow->unk_58, 300, 150, -1300, (void *)life, 1);
                     } else {
                         life = 10;
-                        func_8007E248(5, (s32)targetPos, 0, 100, 100, 0, (Object *)40,
+                        ParticleGen_Create(5, (s32)targetPos, 0, 100, 100, 0, (Object *)40,
                                       (Object *)arrow->unk_58, 700, 300, -1100, (void *)life, 3);
                     }
                     arrow->unk_FC[0] = x + along * step[0] / stepLen;
@@ -1119,19 +1119,19 @@ void Arrow_Update(Object *arrow) {
                             break;
                         case 0x0D:
                             health = target->unk_B4;
-                            if (func_80031770(arrow, target, 50)) {
+                            if (Obj_TakeDamage(arrow, target, 50)) {
                                 arrow->unk_28 = 0;
                             } else {
                                 switch (target->unk_10) {
                                     case 1:
                                     case 2:
-                                        if (func_8007155C(arrow, target, health)) {
+                                        if (Hercules_TakeHit(arrow, target, health)) {
                                             arrow->destroy(arrow);
                                         }
                                         break;
                                     case 3:
                                     case 4:
-                                        if (func_8006A440(arrow, target, health)) {
+                                        if (Iolaus_TakeHit(arrow, target, health)) {
                                             arrow->destroy(arrow);
                                         }
                                         break;

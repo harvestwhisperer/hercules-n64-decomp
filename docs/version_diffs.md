@@ -20,8 +20,8 @@ libultra's `spsetpc` at a different position (see below).
 ## Resource IDs (p1999, p2000 → us)
 
 The same 16 functions load resource IDs that are 2 lower in both prototypes (e.g. `0x808` → `0x80A`),
-matching the two extra entries in the retail resource archive: `func_800099A8`, `func_8000CAC8`,
-`func_8000CBF8`, `NoController_State`, `Level_SetupEnvironment`, `func_80037EA4`, `func_8003B684`,
+matching the two extra entries in the retail resource archive: `Game_LoadSharedResources`, `func_8000CAC8`,
+`func_8000CBF8`, `NoController_State`, `Level_SetupEnvironment`, `GrypLair_InitScripts`, `FrontEnd_MenuUpdate`,
 `FrontEnd_Init`, `Mojo_LoadLevel`, `actor_type_load`, `Pause_OpenStats`, `func_8007A19C`,
 `func_8007A510`, `func_8007CE1C`, `func_8007DA5C`, `func_8007DBE4`.
 
@@ -47,11 +47,11 @@ carries `audio/p1999_extra` (nine further banks, 12.7 MB).
 
 ## Code present only in p2000
 
-- `func_80067F3C`, `func_8006D908`, `Serena_Jump` (+20, +23, +20 insns): the same block in each —
+- `Iolaus_Jump`, `Hercules_Jump`, `Serena_Jump` (+20, +23, +20 insns): the same block in each —
   test bit `0x20` of a global flag word, clear it and set a global mode variable to 2; later, when
   that mode is 2, store a different float into field `0x10C` of the object. Retail stores one
-  constant unconditionally. In `Serena_Jump` (player type 5) L sets the flag, and a jump started
-  with it gets vertical speed 7600 instead of 2700.
+  constant unconditionally. In each, L sets the flag, and a jump started with it gets vertical
+  speed 7600 instead of 3800 (Hercules, Iolaus) or 2700 (Serena).
 - `Pause_Update` (+12 insns): START (or L in area 0x2C, then without the player-state check)
   opens the debug menu "PAUSED" `gPauseMenu` as screen 1 (`priority` 13, `unk_84` = the table,
   `unk_48` = 0, `update` = `PauseMenu_Draw`); retail opens Vital Statistics (`Pause_OpenStats`) and
@@ -78,9 +78,9 @@ Reproduce with `tools/version_map.py pal` (`research/version_map/us_pal.tsv`) an
   a region-lockout screen) and `RegionCheck_State`. Both are appended to the end of `src/game/save`
   (no padding before the first; it is not 16-aligned), so PAL adds code to an existing TU.
 - Changed (22): boot path `boot`, `idle`, `prenmi_proc`, `mainproc`;
-  `func_8000AA30`, `func_800269B8`, `Legal_State`, `FrontEnd_Update`, `func_8003A6F4`,
-  `func_8003B684`, `Hephaestus_Talk`, `Dialog_LoadByName`, `DisplayDialog`, `Dialog_CanStart`,
-  `func_8006F578`; a cluster `Pause_OpenMap`–`Gfx_WaitFrame` (7 functions, mostly larger in PAL).
+  `Hud_Update`, `func_800269B8`, `Legal_State`, `FrontEnd_Update`, `FrontEnd_Draw`,
+  `FrontEnd_MenuUpdate`, `Hephaestus_Talk`, `Dialog_LoadByName`, `DisplayDialog`, `Dialog_CanStart`,
+  `Hercules_ScanContacts`; a cluster `Pause_OpenMap`–`Gfx_WaitFrame` (7 functions, mostly larger in PAL).
   Characterized so far (written as `#if defined(VERSION_PAL)` in C):
   - Pause screens `Pause_OpenMap` (Map), `Pause_OpenInventory` (Inventory), `Pause_OpenStats` (Vital
     Statistics): besides renumbered resources, each loads a localized 128×17 CI8 title (by
@@ -89,7 +89,7 @@ Reproduce with `tools/version_map.py pal` (`research/version_map/us_pal.tsv`) an
     (95, 16) when `gLanguage != 0` (map: (99, 206)). `Pause_Close` (immediates only) allocates
     0x208B0 bytes for the screen's pictures (us 0x1D9C0).
   - `boot` drops the 16-word read of cart `0xFFB000` and instead calls the delay loop
-    `func_80009850` five times before `osInitialize`; idle thread priority 10 (us 0).
+    `DelayLoop` five times before `osInitialize`; idle thread priority 10 (us 0).
   - `idle` creates the pre-NMI thread first (priority 127, us 125), then the PI manager and the
     main thread.
   - `mainproc` has no region check (us shows a black screen forever on a PAL console): it always
@@ -101,16 +101,25 @@ Reproduce with `tools/version_map.py pal` (`research/version_map/us_pal.tsv`) an
   - `Gfx_WaitFrame` spins forever on the scheduler's pre-NMI message, and after each wait also
     while `gPreNmi` is set: PAL sends no graphics task once reset is pressed.
   - `func_800269B8` also clears `D_pal_800BE008`, a PAL-only dialog flag in `tu_0A450`'s `.bss`
-    that PAL's `Dialog_LoadByName`, `DisplayDialog` and `func_8000AA30` set and read.
+    that PAL's `Dialog_LoadByName`, `DisplayDialog` and `Hud_Update` set and read.
   - `Legal_State` shows the legal screen for 300 ticks and then waits for A/START; us shows it
     for 500 ticks, goes on by itself, and accepts A/START after the first 100 ticks.
   - `RegionCheck_State` (PAL-only) is state 0 of the save menu, before `NoController_State`: it
     clears the fog colour and, on a non-PAL TV, shows `RegionLockout_Draw` forever (the region check
     us does in `mainproc`).
   - `Dialog_CanStart(s32 delay)` takes a frame delay subtracted from the time since the last
-    dialog (`Dialog_LoadByName` and `Hephaestus_Talk` pass 0, the PAL-only call in `func_8000AA30`
+    dialog (`Dialog_LoadByName` and `Hephaestus_Talk` pass 0, the PAL-only call in `Hud_Update`
     passes -2); us has no argument. `Dialog_LoadByName` sets and `DisplayDialog` clears
     `D_pal_800BE008`.
+  - `Hud_Update` sets `D_pal_800BE008` when `Dialog_CanStart(-2)` and draws the current-item
+    icon only while it is set.
+  - `FrontEnd_Update` state 3 starts the language menu (flag 4) instead of the main menu;
+    `FrontEnd_Draw` draws language entry 4 128 wide at (103, 149); `FrontEnd_MenuUpdate` state
+    100 does not fade the music in and also frees the language menu's resources
+    (`gMenuResIds[24..37]`); `FrontEnd_LanguageMenuUpdate` language IDs +2.
+  - `Hercules_ScanContacts`: the push icon for a type-0x20 object checks `gThrownObject` (a
+    type-0x20 object of the same `unk_30` group) instead of `D_800BDA58[unk_30]` / `D_800BDA54`
+    having `update == Obj_NoOp`.
 - Immediates only (57): mostly resource IDs that moved with the archive changes. Characterized:
   `Fade_Start` and `Fade_ResetDissolve` (dissolve pattern and TLUT `0x68C`/`0x68B` → `0x66D`/`0x66C`),
   `Fade_DrawEmblem` ("H" emblem `0x5D1` → `0x5B2`); the resources are identical, PAL's archive is
@@ -126,6 +135,13 @@ Reproduce with `tools/version_map.py pal` (`research/version_map/us_pal.tsv`) an
   `Serena_LoadPlayer` and the ares animation loaders `func_8005154C`, `func_8005175C` (30 lower);
   written once with `RES(us, pal)` / `SKA(id)` macros. `Text_SetFont` (draw2d) measures 109
   glyphs of font 0 (us 108).
+- Also resource IDs (`RES(us, pal)`): the player TUs `hercules`, `iolaus` (loaders: animations
+  and models −0x1E, slots −0x1F, images +2/−0x1E/−0x1F/−0x20); `level` (sky, cloud and gos
+  models, area scripts, front end, story pictures); `tu_0A450` (`Game_LoadSharedResources`,
+  `Item_ShowPickup`, `GameOver_Update`, `Item_LoadIcon`, ...; the game-over picture is
+  `gIconTable[84]` in PAL, 82 elsewhere; `Area_Enter` allocates 0x208B0 for the pause screens,
+  us 0x1D9C0); the effects TU `tu_7A8B0` (17 functions, including `ParticleGen_Create`,
+  `Ambient_Create`, `func_80083B1C`; six of them also move `gIconTable` slots up by 2).
 - Link order: libultra `spsetpc.o` sits before `sptask.o` (us: after `spsetstat.o`).
 - Data: PAL-only strings `D_pal_800018EC`/`D_pal_80001908` (lockout message), jump tables and
   floats of the changed `0x80076CC8` cluster (`jtbl_pal_800068E8`…), bss `D_pal_800BD5E0`,

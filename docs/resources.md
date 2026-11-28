@@ -5,7 +5,8 @@ animation, texture, level and dialog file. A **resource ID is the archive entry 
 contents are big-endian (only the archive index is little-endian). `tools/rsc.py types -v <ver>`
 classifies every entry from its own layout and names the entries that the level table, the dialog
 prefix table, the story picture and dialog face tables and MOJO objects point at:
-`research/assets/<ver>_rsc_types.tsv`.
+`research/assets/<ver>_rsc_types.tsv`. `tools/assets/extract.py` writes the images (as PNG) and
+the audio banks (as AIFC/WAV) of a version: `docs/assets.md`.
 
 | type | us | pal | what | confidence |
 |---|---|---|---|---|
@@ -41,7 +42,7 @@ dialog prefix and per `strings` set (no second English), 3 more models and 1 mor
   per slot); `Resource_GetSka(slot)` returns its data for `ska_load`.
 
 Every `Resource_LoadModel` call site passes a `model` ID and every `Resource_LoadSka` call site a `ska`
-ID (constant arguments in `actor_type_load`, `func_800099A8`, `func_8000CBF8`, `Mojo_LoadLevel`…).
+ID (constant arguments in `actor_type_load`, `Game_LoadSharedResources`, `func_8000CBF8`, `Mojo_LoadLevel`…).
 
 ## `model` (RSP model, version `0x0103`)
 
@@ -117,8 +118,10 @@ entry: u8 format; u8 (flags?); u8 log2 width; u8 log2 height; u8 tlut colors - 1
 ```
 
 `TexBank_Set` keeps the bank (`gTexBank`); `TexBank_Get(i)` returns entry `i`. Entry
-format, from sizes (all fit): 3 = CI8 with a TLUT of `byte4 + 1` colors, 4 = RGBA16,
-5 = RGBA32; 1 = an 8-bit format without TLUT (unconfirmed). One bank (`titlelev`) is empty
+format (high: the model converters' texture command in `src/game/model`, sizes all fit):
+1 = CI4 and 3 = CI8, each with a TLUT of `byte4 + 1` colors at +8 and the texels after it
+padded to a multiple of 4 colors (`+8 + ((byte4 + 4) & ~3) * 2`); 4 = RGBA16, 5 = RGBA32,
+texels at +8. Byte 1 bit 1 is passed to `func_80042004`. One bank (`titlelev`) is empty
 (`count = 0`).
 
 ## `dialog`
@@ -156,22 +159,22 @@ the draw calls' `width`/`height` arguments and match every size exactly (us IDs)
 
 | size | W×H | IDs | drawn by / use |
 |---|---|---|---|
-| `0x13380` | 328×240 | 456, 875, 1464, 1671 | `FrontEnd_Init`/`func_8003A6F4`, `StoryPicture_Draw`, save screens: full-screen backgrounds |
+| `0x13380` | 328×240 | 456, 875, 1464, 1671 | `FrontEnd_Init`/`FrontEnd_Draw`, `StoryPicture_Draw`, save screens: full-screen backgrounds |
 | `0x12C00` | 320×240 | 1385, 2157 | pause screens (`Pause_DrawStats`, `Pause_DrawInventory`) |
 | `0x126B0` | 328×230 | 1500 | pause screen `Pause_DrawMap` |
 | `0x13000` | 512×152 | 2114 | `DrawScrollingPanorama`: title panorama, 38 strips of 4 rows, texels from +0x10, S scrolled by 2 per frame (`D_800B43EC`) |
 | `0x99C0` | 328×120 | 1897–1936 | story pictures (below) |
 | `0x5300` | 256×83 | 1993 | dialog box (`Dialog_Update`) |
 | `0x3CC0`, `0x2820` | 96×162, 96×107 | 1672, 2116 | save menus (`DevScreen_Draw`, `Legal_Draw`) |
-| `0x2B58` | 152×73 | 522 | front end (`func_8003A6F4`) |
+| `0x2B58` | 152×73 | 522 | front end (`FrontEnd_Draw`) |
 | `0x2900` | 128×82 | 1177, 1206, 1450 | pause (`Pause_DrawStats`) |
-| `0x26C0` | 320×31 | 1069 | HUD bar (`func_8000AA30`) |
-| `0x21C0` | 96×90 | 1884–1896 (even), 2030–2036 | save slot pictures: one per level (`func_8003B684` switch on the slot's level), `2030 + language` for an empty slot ("Start A New Game"); TLUTs 1883… and 2029 |
-| `0x1000` | 64×64 | 483, 795, 906, 1260, 1496 | HUD, top right (`func_8000AA30`) |
+| `0x26C0` | 320×31 | 1069 | HUD bar (`Hud_Update`) |
+| `0x21C0` | 96×90 | 1884–1896 (even), 2030–2036 | save slot pictures: one per level (`FrontEnd_MenuUpdate` switch on the slot's level), `2030 + language` for an empty slot ("Start A New Game"); TLUTs 1883… and 2029 |
+| `0x1000` | 64×64 | 483, 795, 906, 1260, 1496 | HUD, top right (`Hud_Update`) |
 | `0xC30` | 48×65 | 803–853 (odd) | dialog faces (below) |
-| `0xB40` | 96×30 | 432, 434, 439, 441, 450, 473 | front-end menu (`func_8003C0FC` loads, `func_8003A6F4` draws) |
+| `0xB40` | 96×30 | 432, 434, 439, 441, 450, 473 | front-end menu (`FrontEnd_LanguageMenuUpdate` loads, `FrontEnd_Draw` draws) |
 | `0xF00` | 128×30 | pal 434 | PAL only: the fifth front-end menu item, drawn wider |
-| `0xA20` | 144×18 | 1945–1951 | `1945 + language`: "PLEASE SELECT A FILE" title (`func_8003A6F4`) |
+| `0xA20` | 144×18 | 1945–1951 | `1945 + language`: "PLEASE SELECT A FILE" title (`FrontEnd_Draw`) |
 | `0x900` | 64×36 | 1540, 1542 | pause tabs |
 | `0x880` | 128×17 | 1298–1304, 1502–1510, 1727–1733 (even) | localized pause titles, PAL only (below) |
 | `0x800` | 64×32 | 1676 | `Dissolve_Update`: fade dissolve; the TLUT's alpha bits are switched one color per step |
@@ -184,13 +187,13 @@ TLUT. `Item_LoadIcon(k)` loads item icons (immediate IDs in a switch), `func_800
 `Pause_OpenStats` the rest; the pause screens draw `gIconTable[icon]` with `gIconTable[icon + 1]` at
 32×32, 32×19 or 16×16. The item table `gItemTable` (91 × 0x18 bytes) holds the name pointer at +0
 and the icon index at +4. Indices 15–21 (us 367–374 without 372) share TLUT 372 at index 22 and
-are drawn 32×32 by `func_8000AA30` as `gIconTable[D_800BD2D0->unk34]`. us 1330 and 1399 are
+are drawn 32×32 by `Hud_Update` as `gIconTable[D_800BD2D0->unk34]`. us 1330 and 1399 are
 32×32 icons that no code loads (inferred from size and content).
 
 Story pictures (high): `gStoryPictureIds` holds 41 IDs: us 456, then 1897–1936. `StoryPicture_Update` (an
 actor set up by `StoryPicture_Init`, which loads frame 875 and TLUTs 874 and 528) loads
 `gStoryPictureIds[n]` when a dialog script sets the picture number `n` (`D_801507A0`; the dialogs are
-`D_800B59E0`, `DLSTR00_START`…`DLSTR07_START`; the writer of `D_801507A0` is not traced) and
+`gStoryDialogs`, `DLSTR00_START`…`DLSTR07_START`; the writer of `D_801507A0` is not traced) and
 cross-fades from the previous one. `StoryPicture_Draw` draws 120 rows of frame 875 from row 121 at y = 120,
 then the picture at the top with TLUT 874: 328×120, or 328×240 for picture 0 (numbers ≥ 41, past
 the table, would use TLUT 528 at full height). The 39 `0x99C0`
@@ -213,7 +216,7 @@ background) into `D_pal_800BD5E0`/`D_pal_800BD5E4`; the pause draw functions dra
 the same entries but never load them.
 
 `i8` (high): two entries are drawn as `G_IM_FMT_I` 8-bit textures without TLUT: us 1952
-(`0x100`, 16×16, loaded by `func_800099A8` into `D_800BCEF4`, textured triangles in
+(`0x100`, 16×16, loaded by `Game_LoadSharedResources` into `D_800BCEF4`, textured triangles in
 `Shadow_Draw`) and us 1489 (`0x1000`, 64×64, loaded and drawn with `DrawI8Mask` by
 `Fade_DrawEmblem` in `src/game/fade`). `rsc.py` recognises them by content hash.
 
@@ -222,9 +225,9 @@ the same entries but never load them.
 NUL-separated string tables, one entry per language (`base + gLanguage`; 7 in us/p1999/p2000,
 6 in PAL). `Strings_Get(table, n)` returns the `n`-th string.
 
-- Credits, us 529–535 (high): `Story_Command(5)` loads `529 + language` (`D_800B5490`/
-  `D_800B5494`); each `Story_Command(6)` takes the next of its 13 groups, whose first string
-  starts with the line count (`4Programming`), into `D_80146118[]`/`D_800B5498`;
+- Credits, us 529–535 (high): `Story_Command(5)` loads `529 + language` (`gCreditsStringsId`/
+  `gCreditsStrings`); each `Story_Command(6)` takes the next of its 13 groups, whose first string
+  starts with the line count (`4Programming`), into `gCreditsLines[]`/`gCreditsLineCount`;
   `Story_Command(7)` clears it.
   `StoryPicture_Draw` draws the group over the story picture with `Credits_Draw`: centered lines
   10 px apart, a dark shadow (`0x4A, 0x23, 0x0F`) then white.
@@ -234,12 +237,12 @@ NUL-separated string tables, one entry per language (`base + gLanguage`; 7 in us
   padding (inferred).
 - System messages, us 1954–1960 (high): not only the legal screen. `gSystemStringsId`/`gSystemStrings`
   hold the ID and data; `NoController_State` loads the English 1954 once at boot,
-  `PakCheck_State` and `func_8003B684` load `1954 + language`. 55 strings (51 in the seventh,
+  `PakCheck_State` and `FrontEnd_MenuUpdate` load `1954 + language`. 55 strings (51 in the seventh,
   English set 1960): the warning and
   licence text, missing-controller, Controller Pak and Rumble Pak messages, the note manager and
   file select (`Select File`, `Delete File`, `Cancel` = 52–54); read by the `src/game/save`
   screens (`PakDamaged_Draw`, `NoController_Draw`, `Legal_Draw`, `DevScreen_Draw`, …) and the file
-  select `func_8003A6F4`.
+  select `FrontEnd_Draw`.
 
 ## Leftovers
 
@@ -287,5 +290,5 @@ NUL-separated string tables, one entry per language (`base + gLanguage`; 7 in us
     "Loop forever" is loop start 16, end = last sample, count `0xFFFFFFFF`. Six ~1.5-minute
     endless loops are the shape of streamed background music, i.e. an abandoned approach to
     music beside the sequenced bank1 (inferred: the playback rate is not known, so 22.05 kHz is
-    an assumption). `tools/rsc.py` does not extract them; decoded with hm64-decomp's VADPCM decoder
-    (`tools/libhm64/audio/wavetable`).
+    an assumption). `tools/assets/extract.py -v p1999 audio` extracts and decodes them
+    (`docs/assets.md`).

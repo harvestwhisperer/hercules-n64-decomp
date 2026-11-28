@@ -318,13 +318,16 @@ with open(input_filename, mode="r") as input_file:
                     preprocessed.insert(len(preprocessed) - 1, line)
                     line = "\tnop\n"
                 # Insert nops if there was a mflo/mfhi recently right after it
+                nop_before = False
                 while mfhilo_delay_count > 0:
                     if delay_slot:
                         preprocessed.insert(mfhilo_delay_location, "\tnop\n")
                     else:
                         preprocessed.append("\tnop\n")
+                        nop_before = True
                     mfhilo_delay_count -= 1
-                if prev_mul:
+                # A nop just placed before the mult also covers a preceding mul.s/mul.d
+                if prev_mul and not nop_before:
                     line = "\tnop\n" + line
                 new_prev_mul = True
             elif identifier in ["mul.s", "mul.d"]:

@@ -38,8 +38,8 @@ Data owned: `gFadeState` (`.data` 0x800B4BC0, label 0xC bytes, only the first wo
 
 | function | what | callers | status | proposed name |
 |---|---|---|---|---|
-| `Fade_Start(out, kind)` | starts/ends a fade of kind 0/1/2 (table above) | `Demo_Update`, `StoryPicture_Update`, `Story_Command`, `func_8000DCF0`, `Checkpoint_Restore`, `func_80019598`, `func_80019684`, `DevScreen_State`, `func_8003B684` | matching | `Fade_Start` (tentative) |
-| `Fade_ResetDissolve` | resets the dissolve (`Dissolve_Update(pattern, tlut, 1, 48, 3)`), state 0 | `func_8003B250` | matching | `Fade_ResetDissolve` (tentative) |
+| `Fade_Start(out, kind)` | starts/ends a fade of kind 0/1/2 (table above) | `Demo_Update`, `StoryPicture_Update`, `Story_Command`, `Warp_Update`, `Checkpoint_Restore`, `func_80019598`, `func_80019684`, `DevScreen_State`, `FrontEnd_MenuUpdate` | matching | `Fade_Start` (tentative) |
+| `Fade_ResetDissolve` | resets the dissolve (`Dissolve_Update(pattern, tlut, 1, 48, 3)`), state 0 | `FrontEnd_LogoUpdate` | matching | `Fade_ResetDissolve` (tentative) |
 | `Fade_DrawBlack` | black full-screen rectangle at the fade level | `Fade_Update` | matching | `Fade_DrawBlack` (tentative) |
 | `Fade_Stop` | level 0, state 0 | `fatal_error` | matching | `Fade_Stop` (tentative) |
 | `Fade_Update` | per-frame fade update and draw | `Gfx_EndFrame` | matching | `Fade_Update` (tentative) |

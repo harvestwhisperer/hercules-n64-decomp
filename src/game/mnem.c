@@ -21,7 +21,7 @@
 /* Boss of the "DLHIND_MNEM" dialogs (object type 0x12, stored in gBoss by actor_spawn). It rises
  * from below once gDialogVars.unk_94 reaches 7, then picks one of three attacks. unk_68 is the
  * state: 0 waiting, 1 rising, 2 choose an attack, 3 throw a rock (type 0x20 object held in
- * unk_4C until thrown), 4 and 5 two projectile attacks (func_8007E248, also held in unk_4C).
+ * unk_4C until thrown), 4 and 5 two projectile attacks (ParticleGen_Create, also held in unk_4C).
  * unk_78 is a glow child object, unk_190 a sound emitter while rising. */
 
 extern Object *D_800BCA38[]; /* object of each model slot */
@@ -127,7 +127,7 @@ void Mnem_Update(Object *obj) {
         Mnem_Defeated(obj);
         return;
     }
-    func_8000B6C8(obj);
+    Obj_SavePos(obj);
     /* Animations 0x2E..0x30 and 0x32 play once, the others loop. */
     switch (obj->unk_A4) {
         case 0x2E:
@@ -140,14 +140,14 @@ void Mnem_Update(Object *obj) {
             done = ModelActor_AnimLoop(obj);
             break;
     }
-    if (func_80033D74(obj,
-                      (D_800BD2D0->unk_B4 <= 0 && func_8002F8C0(obj, D_800BD2D0, 1, 1) < 3000)
+    if (Actor_OutOfRange(obj,
+                      (D_800BD2D0->unk_B4 <= 0 && Obj_Distance(obj, D_800BD2D0, 1, 1) < 3000)
                           ? 3000
-                          : func_8002F8C0(obj, D_800BD2D0, 1, 1),
+                          : Obj_Distance(obj, D_800BD2D0, 1, 1),
                       10000)) {
         return;
     }
-    func_80031F44(obj, D_800BD2D0, 4);
+    Obj_TurnToward(obj, D_800BD2D0, 4);
 
     switch (obj->unk_68) {
         case 0:
@@ -233,7 +233,7 @@ void Mnem_Update(Object *obj) {
                 rock->unk_54 = 0;
                 rock->unk_28 = 0;
                 rock->unk_18 = 0xFF;
-                func_800303AC(rock, obj);
+                Obj_PickUp(rock, obj);
                 child = ModelActor_Create(0x4C, 0, 0, 0);
                 child->unk_14 = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
                 child->unk_170 = Obj_NoOp;
@@ -277,7 +277,7 @@ void Mnem_Update(Object *obj) {
             if (obj->unk_4C.w == 0 && obj->unk_124 >= 58.0f) {
                 Audio_PlaySfxAt(0x13, 1, 7000.0f, obj->unk_FC, 0);
                 Audio_PlaySfxAt(0xC, 2, 7000.0f, obj->unk_FC, 0);
-                obj->unk_4C.w = (s32)func_8007E248(7, 0, 0, 640, 30, 0, gBoss, D_800BD2D0, 3100, 20,
+                obj->unk_4C.w = (s32)ParticleGen_Create(7, 0, 0, 640, 30, 0, gBoss, D_800BD2D0, 3100, 20,
                                                    D_800BD2D0->unk_12C - 100.0f, &D_800BD460, 32);
                 ((Object *)obj->unk_78)->unk_18 = 0xFF;
             } else if (obj->unk_124 >= 130.0f) {
@@ -296,7 +296,7 @@ void Mnem_Update(Object *obj) {
             if (obj->unk_4C.w == 0 && obj->unk_124 >= 28.0f) {
                 Audio_PlaySfxAt(0x14, 1, 7000.0f, obj->unk_FC, 0);
                 Audio_PlaySfxAt(0xD, 2, 7000.0f, obj->unk_FC, 0);
-                obj->unk_4C.w = (s32)func_8007E248(7, 0, 0, 640, 30, 0, gBoss, D_800BD2D0, 3100, 20,
+                obj->unk_4C.w = (s32)ParticleGen_Create(7, 0, 0, 640, 30, 0, gBoss, D_800BD2D0, 3100, 20,
                                                    D_800BD2D0->unk_12C - 100.0f, &D_800BDAC0, 26);
             } else if (obj->unk_124 >= 68.0f && obj->unk_4C.w != 0) {
                 ((Object *)obj->unk_4C.w)->unk_68 = 3;
@@ -348,7 +348,7 @@ void Mnem_Resume(Object *obj) {
 void Mnem_RockUpdate(Object *obj) {
     s32 hit;
 
-    func_8000B6C8(obj);
+    Obj_SavePos(obj);
     obj->unk_C += obj->unk_80;
     obj->vel[0] = func_8001C724(obj->unk_50, obj->unk_8);
     obj->vel[1] = func_8001C724(obj->unk_50, obj->unk_4);

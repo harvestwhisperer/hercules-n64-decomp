@@ -5,7 +5,7 @@
 #include "types/object.h"
 #include "types/unknown.h"
 
-extern s32 gItems[][6];    /* items, 0x18 bytes each: [0] count, [1] a rise calls func_8000D78C, [2] count may change; word 0 saved in checkpoints */
+extern s32 gItems[][6];    /* items, 0x18 bytes each: [0] count, [1] a rise calls Item_ShowPickup, [2] count may change; word 0 saved in checkpoints */
 extern char *gItemTable[][6];  /* item names: word 4 of each gItems row */
 extern s32 gDialogFaceRsc[29];     /* dialog face resources, -1 = not loaded; filled with 0xFF by func_800269B8 */
 extern Unk_801506F0 gDialogVars; /* 0x170-byte state block, reset by func_80026940; dialog variables 0..0x5B */

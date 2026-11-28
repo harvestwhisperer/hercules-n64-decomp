@@ -1,7 +1,7 @@
 # src/game/tu_7A8B0  us 7A8B0-84A90  66 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
 START | func_80079CB0 | 80079CB0 | 0x118 | - | - | tu_6BA50:1 | func_80079DC8 func_8007A740 func_8007A8AC | audio tu_13540 tu_272F0 | 0 | -
-no | func_80079DC8 | 80079DC8 | 0x3D4 | - | func_80079CB0 | - | func_8007A19C func_8007A510 func_8007E248 func_80081F48 | resource | 2 | -
+no | func_80079DC8 | 80079DC8 | 0x3D4 | - | func_80079CB0 | - | func_8007A19C func_8007A510 ParticleGen_Create func_80081F48 | resource | 2 | -
 no | func_8007A19C | 8007A19C | 0x1D0 | - | func_80079DC8 | level:2 | func_8007A36C | resource tu_13540 tu_17620 tu_1C7E0 tu_272F0 | 2 | -
 no | func_8007A36C | 8007A36C | 0x1A4 | - | func_8007A19C | - | - | sinf tu_1C7E0 tu_26510 | 5 | -
 open ro ALIGN us | func_8007A510 | 8007A510 | 0x158 | - | func_80079DC8 func_8007AC8C | - | func_8007A668 | resource tu_13540 tu_17620 tu_272F0 | 1 | -
@@ -11,7 +11,7 @@ no | func_8007A8AC | 8007A8AC | 0x110 | - | func_80079CB0 | level:2 | - | tu_304
 no | func_8007A9BC | 8007A9BC | 0x148 | - | func_8007B848 | - | func_8007AB04 | tu_13540 tu_17620 tu_272F0 | 1 | -
 no | func_8007AB04 | 8007AB04 | 0xB4 | - | func_8007A9BC | - | - | resource | 0 | -
 no | func_8007ABB8 | 8007ABB8 | 0xD4 | - | - | tu_6BA50:1 | func_8007A740 func_8007AC8C | audio tu_13540 tu_272F0 | 0 | -
-no | func_8007AC8C | 8007AC8C | 0x31C | - | func_8007ABB8 | - | func_8007A510 func_8007AFA8 func_8007B208 func_8007E248 | resource | 1 | -
+no | func_8007AC8C | 8007AC8C | 0x31C | - | func_8007ABB8 | - | func_8007A510 func_8007AFA8 func_8007B208 ParticleGen_Create | resource | 1 | -
 no | func_8007AFA8 | 8007AFA8 | 0x124 | - | func_8007AC8C | - | func_8007B0CC | resource tu_13540 tu_17620 tu_1C7E0 tu_272F0 | 1 | -
 no | func_8007B0CC | 8007B0CC | 0x13C | - | func_8007AFA8 | - | - | audio tu_18AA0 | 0 | -
 no | func_8007B208 | 8007B208 | 0x1A8 | - | func_8007AC8C | - | func_8007B3B0 | resource tu_13540 tu_17620 tu_272F0 | 2 | -
@@ -21,7 +21,7 @@ no | func_8007B6B8 | 8007B6B8 | 0xE0 | - | func_8007B4B8 | - | - | tu_19450 | 2 
 no | func_8007B798 | 8007B798 | 0xB0 | - | func_80083C58 | - | - | - | 2 | -
 no | func_8007B848 | 8007B848 | 0x288 | - | - | tu_6BA50:1 | func_8007A9BC func_8007BAD0 | audio resource tu_13540 tu_17620 tu_272F0 | 2 | -
 open ro ok | func_8007BAD0 | 8007BAD0 | 0x1C4 | - | func_8007B848 | - | - | resource | 2 | -
-no | func_8007BC94 | 8007BC94 | 0x2D0 | - | func_80083D6C | - | func_8007BFAC | resource string tu_17620 tu_18AA0 tu_1C7E0 tu_1D580 tu_272F0 | 2 | -
+no | func_8007BC94 | 8007BC94 | 0x2D0 | - | Ambient_InitArea | - | func_8007BFAC | resource string tu_17620 tu_18AA0 tu_1C7E0 tu_1D580 tu_272F0 | 2 | -
 no | func_8007BF64 | 8007BF64 | 0x48 | - | func_8007BFAC | - | - | - | 0 | -
 no | func_8007BFAC | 8007BFAC | 0x398 | - | func_8007BC94 | - | func_8007BF64 func_8007C344 | cosf sinf tu_0A450 tu_18AA0 tu_26510 | 13 | -
 no | func_8007C344 | 8007C344 | 0xAD8 | - | func_8007BFAC | - | - | cosf matrix resource sinf tu_13540 tu_1C7E0 tu_23C40 tu_26510 vecmath | 10 | -
@@ -41,28 +41,28 @@ open ro ok | func_8007DE30 | 8007DE30 | 0xD0 | - | func_8007DF00 | - | func_8007
 open ro ALIGN us | func_8007DF00 | 8007DF00 | 0x21C | - | - | tu_304C0:1 tu_66C50:1 tu_6BA50:1 tu_72FD0:1 | func_8007DE30 | resource tu_17620 tu_1C7E0 tu_1FCA0 tu_272F0 | 6 | -
 no | func_8007E11C | 8007E11C | 0xA4 | - | func_8007DA5C | - | - | - | 2 | -
 open ro ALIGN us | func_8007E1C0 | 8007E1C0 | 0x88 | - | func_8007D2B8 func_8007D66C func_8007DBE4 func_8007DE30 | tu_0A450:1 | - | tu_26510 | 0 | -
-no | func_8007E248 | 8007E248 | 0x314 | - | func_80079DC8 func_8007AC8C func_80081BA8 | ares:2 braxis:1 level:2 minotaur:2 mojo:2 tu_0A450:2 tu_304C0:2 tu_46700:1 tu_525B0:2 tu_54760:2 tu_56610:3 tu_72FD0:1 tu_84A90:2 tu_85C10:2 | func_8007E55C | resource tu_17620 tu_18AA0 tu_19450 tu_272F0 | 5 | Unknown pgen type(a):(%d)\n
-no | func_8007E55C | 8007E55C | 0x258 | - | func_8007E248 | - | func_8007E7B4 func_8007ECC8 func_8007F070 func_8007F4BC func_8007F948 func_8007FD20 func_800800E4 func_800805C4 func_80080EF0 | string tu_18AA0 tu_19450 tu_1D580 | 3 | Unknown pgen type(b):(%d)\n || Unknown ptmgr state:(%d)\n
-no | func_8007E7B4 | 8007E7B4 | 0x514 | - | func_8007E55C | - | func_8008131C | tu_18AA0 tu_1C7E0 tu_304C0 | 7 | -
-no | func_8007ECC8 | 8007ECC8 | 0x3A8 | - | func_8007E55C | - | func_8008131C | tu_18AA0 tu_1C7E0 tu_304C0 | 4 | -
-open ro ALIGN us | func_8007F070 | 8007F070 | 0x44C | - | func_8007E55C | - | func_8008131C | cosf sinf tu_18AA0 tu_304C0 | 12 | -
-no | func_8007F4BC | 8007F4BC | 0x48C | - | func_8007E55C | - | func_8008131C | tu_18AA0 tu_1C7E0 tu_304C0 | 8 | -
-no | func_8007F948 | 8007F948 | 0x3D8 | - | func_8007E55C | - | func_8008131C | tu_18AA0 tu_1C7E0 tu_304C0 | 8 | -
-open ro ALIGN us | func_8007FD20 | 8007FD20 | 0x3C4 | - | func_8007E55C | - | func_8008131C | tu_18AA0 tu_1C7E0 tu_304C0 | 5 | -
-no | func_800800E4 | 800800E4 | 0x4E0 | - | func_8007E55C | - | func_8008131C | tu_1C7E0 | 9 | -
-no | func_800805C4 | 800805C4 | 0x92C | - | func_8007E55C | - | func_8008131C | sqrtf tu_13540 tu_1C7E0 tu_304C0 tu_66C50 tu_6BA50 tu_72FD0 | 16 | -
-open ro ALIGN us | func_80080EF0 | 80080EF0 | 0x42C | - | func_8007E55C | - | func_8008131C | tu_1C7E0 | 4 | -
-no | func_8008131C | 8008131C | 0x88C | - | func_8007E7B4 func_8007ECC8 func_8007F070 func_8007F4BC func_8007F948 func_8007FD20 func_800800E4 func_800805C4 func_80080EF0 | - | - | matrix resource tu_13540 tu_23C40 vecmath | 4 | -
-no | func_80081BA8 | 80081BA8 | 0x368 | - | - | tu_304C0:1 tu_66C50:1 tu_6BA50:1 | func_8007D8E0 func_8007E248 | audio random tu_1C7E0 tu_26130 tu_304C0 | 3 | -
+no | ParticleGen_Create | 8007E248 | 0x314 | - | func_80079DC8 func_8007AC8C func_80081BA8 | ares:2 braxis:1 level:2 minotaur:2 mojo:2 tu_0A450:2 tu_304C0:2 tu_46700:1 tu_525B0:2 tu_54760:2 tu_56610:3 tu_72FD0:1 tu_84A90:2 tu_85C10:2 | ParticleGen_Update | resource tu_17620 tu_18AA0 tu_19450 tu_272F0 | 5 | Unknown pgen type(a):(%d)\n
+no | ParticleGen_Update | 8007E55C | 0x258 | - | ParticleGen_Create | - | func_8007E7B4 func_8007ECC8 func_8007F070 func_8007F4BC func_8007F948 func_8007FD20 func_800800E4 func_800805C4 func_80080EF0 | string tu_18AA0 tu_19450 tu_1D580 | 3 | Unknown pgen type(b):(%d)\n || Unknown ptmgr state:(%d)\n
+no | func_8007E7B4 | 8007E7B4 | 0x514 | - | ParticleGen_Update | - | ParticleGen_Draw | tu_18AA0 tu_1C7E0 tu_304C0 | 7 | -
+no | func_8007ECC8 | 8007ECC8 | 0x3A8 | - | ParticleGen_Update | - | ParticleGen_Draw | tu_18AA0 tu_1C7E0 tu_304C0 | 4 | -
+open ro ALIGN us | func_8007F070 | 8007F070 | 0x44C | - | ParticleGen_Update | - | ParticleGen_Draw | cosf sinf tu_18AA0 tu_304C0 | 12 | -
+no | func_8007F4BC | 8007F4BC | 0x48C | - | ParticleGen_Update | - | ParticleGen_Draw | tu_18AA0 tu_1C7E0 tu_304C0 | 8 | -
+no | func_8007F948 | 8007F948 | 0x3D8 | - | ParticleGen_Update | - | ParticleGen_Draw | tu_18AA0 tu_1C7E0 tu_304C0 | 8 | -
+open ro ALIGN us | func_8007FD20 | 8007FD20 | 0x3C4 | - | ParticleGen_Update | - | ParticleGen_Draw | tu_18AA0 tu_1C7E0 tu_304C0 | 5 | -
+no | func_800800E4 | 800800E4 | 0x4E0 | - | ParticleGen_Update | - | ParticleGen_Draw | tu_1C7E0 | 9 | -
+no | func_800805C4 | 800805C4 | 0x92C | - | ParticleGen_Update | - | ParticleGen_Draw | sqrtf tu_13540 tu_1C7E0 tu_304C0 tu_66C50 tu_6BA50 tu_72FD0 | 16 | -
+open ro ALIGN us | func_80080EF0 | 80080EF0 | 0x42C | - | ParticleGen_Update | - | ParticleGen_Draw | tu_1C7E0 | 4 | -
+no | ParticleGen_Draw | 8008131C | 0x88C | - | func_8007E7B4 func_8007ECC8 func_8007F070 func_8007F4BC func_8007F948 func_8007FD20 func_800800E4 func_800805C4 func_80080EF0 | - | - | matrix resource tu_13540 tu_23C40 vecmath | 4 | -
+no | func_80081BA8 | 80081BA8 | 0x368 | - | - | tu_304C0:1 tu_66C50:1 tu_6BA50:1 | func_8007D8E0 ParticleGen_Create | audio random tu_1C7E0 tu_26130 tu_304C0 | 3 | -
 open ro ALIGN us | func_80081F10 | 80081F10 | 0x38 | - | func_80081F48 | - | - | tu_18AA0 tu_1D580 | 0 | -
 no | func_80081F48 | 80081F48 | 0x15C | - | func_80079DC8 | braxis:1 level:3 npc:1 tu_46700:1 | func_80081F10 | string tu_13540 tu_17620 tu_1D580 tu_272F0 | 0 | -
-no | func_800820A4 | 800820A4 | 0x75C | - | func_80083D6C | - | func_80082840 func_80082A7C func_80082C58 func_80082E50 func_8008302C | pigetstat resource string tu_17620 tu_19450 tu_1C7E0 tu_1D580 tu_272F0 | 5 | Invalid amb type:%d\n
-open ro ALIGN us | func_80082800 | 80082800 | 0x40 | - | func_80082840 | - | - | - | 0 | -
-open ro ALIGN us | func_80082840 | 80082840 | 0x23C | - | func_800820A4 | - | func_80082800 func_8008302C | cosf sinf tu_0A450 tu_18AA0 tu_26510 | 4 | -
-no | func_80082A7C | 80082A7C | 0x1DC | - | func_800820A4 | - | - | tu_1C7E0 | 1 | -
-no | func_80082C58 | 80082C58 | 0x1F8 | - | func_800820A4 | - | - | cosf sinf tu_1C7E0 | 3 | -
-open ro ALIGN us | func_80082E50 | 80082E50 | 0x1DC | - | func_800820A4 | - | - | cosf sinf tu_1C7E0 | 3 | -
-no | func_8008302C | 8008302C | 0xAF0 | - | func_800820A4 func_80082840 | - | - | cosf matrix resource sinf tu_13540 tu_1C7E0 tu_23C40 vecmath | 7 | -
+no | Ambient_Create | 800820A4 | 0x75C | - | Ambient_InitArea | - | Ambient_Update func_80082A7C func_80082C58 func_80082E50 Ambient_Draw | pigetstat resource string tu_17620 tu_19450 tu_1C7E0 tu_1D580 tu_272F0 | 5 | Invalid amb type:%d\n
+open ro ALIGN us | func_80082800 | 80082800 | 0x40 | - | Ambient_Update | - | - | - | 0 | -
+open ro ALIGN us | Ambient_Update | 80082840 | 0x23C | - | Ambient_Create | - | func_80082800 Ambient_Draw | cosf sinf tu_0A450 tu_18AA0 tu_26510 | 4 | -
+no | func_80082A7C | 80082A7C | 0x1DC | - | Ambient_Create | - | - | tu_1C7E0 | 1 | -
+no | func_80082C58 | 80082C58 | 0x1F8 | - | Ambient_Create | - | - | cosf sinf tu_1C7E0 | 3 | -
+open ro ALIGN us | func_80082E50 | 80082E50 | 0x1DC | - | Ambient_Create | - | - | cosf sinf tu_1C7E0 | 3 | -
+no | Ambient_Draw | 8008302C | 0xAF0 | - | Ambient_Create Ambient_Update | - | - | cosf matrix resource sinf tu_13540 tu_1C7E0 tu_23C40 vecmath | 7 | -
 no | func_80083B1C | 80083B1C | 0x13C | - | - | npc:1 | - | resource tu_13540 tu_17620 tu_272F0 | 1 | -
 no | func_80083C58 | 80083C58 | 0x114 | - | - | tu_4A0E0:1 | func_8007B798 | audio tu_13540 tu_17620 tu_272F0 | 1 | -
-no | func_80083D6C | 80083D6C | 0x124 | - | - | tu_0A450:1 | func_8007BC94 func_800820A4 | - | 3 | -
+no | Ambient_InitArea | 80083D6C | 0x124 | - | - | tu_0A450:1 | func_8007BC94 Ambient_Create | - | 3 | -

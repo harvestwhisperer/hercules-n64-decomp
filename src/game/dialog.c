@@ -235,14 +235,14 @@ void Dialog_End(void) {
     if (D_800BCCB8 != gDialogVars.unk_68) {
         changed = TRUE;
         D_800BDDC8 = 1;
-        func_8000C1B4(D_800BCA38[D_800BCCB8], D_801500C0, gDialogVars.unk_68, 1);
+        Player_Switch(D_800BCA38[D_800BCCB8], D_801500C0, gDialogVars.unk_68, 1);
         gDialogVars.unk_68 = D_800BCCB8;
     }
     if (gDialogObj->unk_34 != 0) {
         gCamera->unk_2C = gDialogObj->unk_34;
     }
     if (gDialogVars.unk_B4 == 0 && !changed) {
-        func_8000E2E8(D_800BD2D0);
+        Player_GiveControl(D_800BD2D0);
     }
     if (gCamera->unk_28 == 13) {
         D_800BDB20 = 1;
@@ -333,7 +333,7 @@ void Dialog_Update(Object *obj) {
                         }
                         op->mul = 99;
                         if (old < gItems[op->idx][0] && gItems[op->idx][1] != 0) {
-                            func_8000D78C();
+                            Item_ShowPickup();
                         }
                         if (gItems[op->idx][0] < old && gItems[op->idx][0] == -1 &&
                             gDialogVars.unk_C8 == op->idx) {
@@ -413,7 +413,7 @@ void Dialog_Update(Object *obj) {
             gDialogObj->unk_34 = gCamera->unk_2C;
             target = D_80145F70[cams[i].obj];
             if (target->type != 0x33) {
-                func_80031F44(target, D_800BD2D0, 1);
+                Obj_TurnToward(target, D_800BD2D0, 1);
             }
             gCamera->unk_80 = 0;
             if (IN_RANGE(cams[i].obj2, 0, 19)) {
@@ -440,7 +440,7 @@ void Dialog_Update(Object *obj) {
         obj->unk_30 = cur;
         return;
     }
-    func_8000E3A4(D_800BD2D0);
+    Player_TakeControl(D_800BD2D0);
     if (dlg->sfx > 0) {
         Audio_PlaySfxAt(dlg->sfx, dlg->sfxBank, 0, NULL, 0);
         dlg->sfx = -dlg->sfx;
@@ -545,7 +545,7 @@ void Dialog_Update(Object *obj) {
                                     }
                                     op->mul = 99;
                                     if (old < gItems[op->idx][0] && gItems[op->idx][1] != 0) {
-                                        func_8000D78C();
+                                        Item_ShowPickup();
                                     }
                                     if (gItems[op->idx][0] < old && gItems[op->idx][0] == -1 &&
                                         gDialogVars.unk_C8 == op->idx) {
@@ -654,7 +654,7 @@ void Dialog_Update(Object *obj) {
                             gItems[op->idx][0] = old * op->mul + op->add;
                         }
                         if (old < gItems[op->idx][0] && gItems[op->idx][1] != 0) {
-                            func_8000D78C();
+                            Item_ShowPickup();
                         }
                         if (gItems[op->idx][0] < old && gItems[op->idx][0] == -1 &&
                             gDialogVars.unk_C8 == op->idx) {

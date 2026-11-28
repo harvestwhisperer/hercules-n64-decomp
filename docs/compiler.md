@@ -89,6 +89,18 @@ inline wherever a prototype is visible. Yet all 45 `sqrtf` calls are the builtin
   not;
 - a local `debug = 0` before a loop keeps in-loop `DebugPrintf` calls as dead code while prints
   before the loop are folded away (their strings stay unreferenced in `.rodata`).
+- `bltzl $v; negu $v, $v` in place is gcc's `abssi2`, scheduled as one unit: write `x = ABS(x)`;
+  `if (x < 0) x = -x` is a real branch (`Carried_Update`);
+- a non-void function that falls off its end keeps `$v0` live at the exit, which stops a
+  `li $v0` from filling a delay slot (`Iolaus_Actions` is `s32` with no return);
+- gcc does not rebalance a two-node case list (`case 1 ... 10:` / `case 11:`): the range becomes
+  the root; the ROM's `< 11`, `> 0`, `== 11` tree needed explicit gotos (`Iolaus_Update`);
+- `if (a == 0 && b == 0 && c == 0) {...} else { x = 0; }` gives three `bnel` with the store in each
+  delay slot; nested `if`s give branches where `&&` gives set-on-condition;
+- identical local array initializers are pooled once per file: a function in C whose partner is
+  still `INCLUDE_ASM` grows `.rodata` by the duplicate (`FrontEnd_LanguageMenuUpdate`);
+- `a = b = 0.0f` gives `mtc1 $zero` and two `swc1`; a load stored before a function-pointer
+  store is scheduled first.
 - `compare_func.py` adds `-fno-builtin` only for files under `src/`: scratch copies elsewhere need
   `--opt="-O2 -fno-builtin"`.
 
@@ -183,6 +195,10 @@ reciprocal multiply).
 When cc1n64 puts a label between a float compare and its `bc1*` (no `#nop` comment, the branch
 opening a `.set noreorder` block), asn64 still emits the hazard `nop` before the branch, after
 the label; `modern-asn64.py` does the same (`Obj_CollideWalls`).
+
+In `mfhi; mul.s; mult`, the one `nop` that asn64 puts before the `mult` covers both the HI/LO
+hazard and the `mul.s`/`mult` separation (`mfhi; mul.s; nop; mult`); `modern-asn64.py` no longer
+adds a second one (`func_8007F4BC`).
 
 **`.bss`**: cc1n64 emits a global without initializer as `.comm` and a static as `.lcomm`.
 `modern-asn64.py` turns both into the object's `.bss`: the statics in order (local symbols), then

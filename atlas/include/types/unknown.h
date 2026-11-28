@@ -86,9 +86,9 @@ typedef struct Trigger {
     /* 0x08 */ s32 done;           /* fired (and not repeating) */
     /* 0x0C */ s32 unk_C;          /* kind 1 fires while set; kinds 6/7 set it when they fire */
     /* 0x10 */ s32 range;          /* fires within this distance of the player */
-    /* 0x14 */ s32 unk_14;
-    /* 0x18 */ s32 unk_18;
-    /* 0x1C */ s32 unk_1C;
+    /* 0x14 */ f32 x;              /* position kinds 2 (x, z) and 3 (x, y, z) are tested against */
+    /* 0x18 */ f32 y;
+    /* 0x1C */ f32 z;
     /* 0x20 */ struct Object *obj;
     /* 0x24 */ char dialog[0x14];  /* name for Dialog_LoadByName; empty for none */
     /* 0x38 */ void (*callback)(struct Object *obj);
@@ -131,22 +131,29 @@ SIZE_ASSERT(Unk_800B507C, 0x14);
 typedef struct Unk_801506F0 {
     /* 0x000 */ s32 unk_0;      /* Chiron's path (1, 2), 0 = stand, < 0 = wander */
     /* 0x004 */ s32 unk_4;      /* D_801506F4: advanced when Chiron ends a path */
-    /* 0x008 */ u8 pad_8[0x54];
+    /* 0x008 */ s32 unk_8;      /* D_801506F8: 1 while the timer of trigger D_80151818 runs */
+    /* 0x00C */ s32 unk_C[20];  /* cleared on entering an area (func_8000F264) */
     /* 0x05C */ s32 unk_5C;     /* D_8015074C: the cat stays put when set */
     /* 0x060 */ s32 unk_60;     /* D_80150750: cleared when the player reaches the cat */
     /* 0x064 */ u8 pad_64[0x4];
     /* 0x068 */ s32 unk_68;     /* D_80150758 */
     /* 0x06C */ s32 unk_6C;
-    /* 0x070 */ u8 pad_70[0x1C];
+    /* 0x070 */ s32 unk_70;     /* D_80150760: -1 on entering an area */
+    /* 0x074 */ s32 unk_74;     /* D_80150764: chest (unk_48) to play animation 7 */
+    /* 0x078 */ s32 unk_78;     /* D_80150768: chest (unk_48) to play animation 8 */
+    /* 0x07C */ s32 unk_7C;     /* D_8015076C: 0 on entering an area; carried objects dropped while unk_4 is 1 or 2 (area 0) */
+    /* 0x080 */ u8 pad_80[0x4];
+    /* 0x084 */ s32 unk_84;     /* D_80150774 */
+    /* 0x088 */ s32 unk_88;     /* D_80150778 */
     /* 0x08C */ s32 unk_8C;     /* D_8015077C */
     /* 0x090 */ s32 unk_90;     /* D_80150780 */
     /* 0x094 */ s32 unk_94;     /* D_80150784 */
-    /* 0x098 */ u8 pad_98[0x4];
+    /* 0x098 */ s32 unk_98;     /* D_80150788: pillars raised in the Mnemosyne fight */
     /* 0x09C */ s32 unk_9C;     /* D_8015078C: pending mempak command */
     /* 0x0A0 */ s32 unk_A0;     /* D_80150790: result of the last mempak command */
     /* 0x0A4 */ u8 pad_A4[0x8];
     /* 0x0AC */ s32 unk_AC;     /* D_8015079C */
-    /* 0x0B0 */ u8 pad_B0[0x4];
+    /* 0x0B0 */ s32 unk_B0;     /* D_801507A0: story picture number */
     /* 0x0B4 */ s32 unk_B4;     /* D_801507A4: pending story command */
     /* 0x0B8 */ s32 unk_B8;     /* D_801507A8 */
     /* 0x0BC */ s32 unk_BC;     /* D_801507AC */
@@ -155,9 +162,10 @@ typedef struct Unk_801506F0 {
     /* 0x0C8 */ s32 unk_C8;     /* D_801507B8: current item (%CURRINV in dialog text) */
     /* 0x0CC */ s32 unk_CC;     /* D_801507BC: the mayor's glow fades at 1 (absent when set at creation) */
     /* 0x0D0 */ s32 unk_D0;     /* D_801507C0: Chiron starts at (-2826, 67, 3098) */
-    /* 0x0D4 */ u8 pad_D4[0x4];
-    /* 0x0D8 */ s32 unk_D8;
-    /* 0x0DC */ u8 pad_DC[0x94];
+    /* 0x0D4 */ s32 unk_D4;     /* D_801507C4 */
+    /* 0x0D8 */ s32 unk_D8;     /* D_801507C8 */
+    /* 0x0DC */ s32 unk_DC;     /* D_801507CC */
+    /* 0x0E0 */ u8 pad_E0[0x90];
 } Unk_801506F0;
 SIZE_ASSERT(Unk_801506F0, 0x170);
 /* Save-file slot (gSaveFile[3], the file written to the Controller Pak by Save_WriteSlot and
@@ -471,7 +479,7 @@ SIZE_ASSERT(Unk_80040184, 0xC);
 /* Aim target of the first-person view (gAimTarget, chosen by Player_FindAimTarget in src/game/serena). */
 typedef struct Unk_800BDD28 {
     /* 0x00 */ Object *obj;
-    /* 0x04 */ s32 dist;   /* func_8002F8C0 distance to the viewer */
+    /* 0x04 */ s32 dist;   /* Obj_Distance distance to the viewer */
     /* 0x08 */ s32 box;    /* aim box of the object hit: 0 head, 1 body */
     /* 0x0C */ s32 unk_0C;
     /* 0x10 */ s16 x0;     /* screen rectangle of the box */
@@ -481,7 +489,7 @@ typedef struct Unk_800BDD28 {
 } Unk_800BDD28;
 SIZE_ASSERT(Unk_800BDD28, 0x18);
 
-/* Lock-on candidate (D_80146078[10]). */
+/* Lock-on candidate (gLockOnList[10]). */
 typedef struct Unk_80146078 {
     /* 0x0 */ Object *obj;
     /* 0x4 */ s16 dist;
@@ -495,5 +503,48 @@ typedef struct Unk_800B549C {
     /* 0x08 */ char name[12];
 } Unk_800B549C;
 SIZE_ASSERT(Unk_800B549C, 0x14);
+/* Particle of a particle generator (pgen object, type 0x56): ParticleGen_Update allocates obj->unk_2C
+ * of them at obj->unk_74; the per-type updaters spawn and move them, ParticleGen_Draw draws each as a
+ * textured quad (4 Vtx, double-buffered at obj->unk_78). */
+typedef struct Unk_8007E55C {
+    /* 0x00 */ s32 active;
+    /* 0x04 */ f32 pos[3];
+    /* 0x10 */ s32 angle;     /* roll of the quad, 16-bit angle; 0 = axis-aligned */
+    /* 0x14 */ f32 scaleX;    /* times half the texture width */
+    /* 0x18 */ f32 scaleY;    /* times half the texture height */
+    /* 0x1C */ f32 accel[3];  /* per 100 ticks, added to vel */
+    /* 0x28 */ f32 vel[3];    /* per 100 ticks, added to pos */
+    /* 0x34 */ u8 color[4];   /* RGBA */
+    /* 0x38 */ s32 birth;     /* frame counter (D_800BDE08) at spawn */
+    /* 0x3C */ s16 tex;       /* index into the generator's textures (obj->unk_80, unk_84) */
+    /* 0x3E */ s16 unk_3E;    /* per type: roll speed, bounce speed, or growth per frame */
+    /* 0x40 */ s16 unk_40;    /* roll speed of a type 7/8 burst sprite */
+    /* 0x42 */ s16 unk_42;    /* type 1: angle around the generator */
+} Unk_8007E55C;
+SIZE_ASSERT(Unk_8007E55C, 0x44);
+
+/* Ambient particle (src/game/tu_7A8B0 Ambient_Create: arrays of 0x44 bytes, one per grid cell;
+ * moved by its update (func_80082A7C / func_80082C58 / func_80082E50), drawn by Ambient_Draw). */
+typedef struct Unk_80082A7C {
+    /* 0x00 */ s16 type;        /* 1, 2, 4, 8 or 0x10 (D_800B8164) */
+    /* 0x02 */ s16 state;       /* 0 = set up by the update on its first call, 1 = moving */
+    /* 0x04 */ f32 pos[3];
+    /* 0x10 */ s32 rot;         /* 16-bit angle of the sprite */
+    /* 0x14 */ f32 unk_14;      /* sprite width scale */
+    /* 0x18 */ f32 unk_18;      /* sprite height scale */
+    /* 0x1C */ f32 vel[3];      /* per 100 ticks */
+    /* 0x28 */ u8 color[4];
+    /* 0x2C */ void (*update)(struct Unk_80082A7C *p);
+    /* 0x30 */ s32 *frames;     /* texture resources of the animation */
+    /* 0x34 */ s16 frameCount;
+    /* 0x36 */ s16 frame;
+    /* 0x38 */ s16 timer;       /* ticks left on the current frame */
+    /* 0x3A */ s16 frameTime;
+    /* 0x3C */ s16 unk_3C;
+    /* 0x3E */ s16 unk_3E;
+    /* 0x40 */ s16 unk_40;
+    /* 0x42 */ s16 unk_42;
+} Unk_80082A7C;
+SIZE_ASSERT(Unk_80082A7C, 0x44);
 
 #endif

@@ -70,7 +70,9 @@ typedef struct Object {
     /* 0x0E4 */ s32 unk_E4;        /* camera mode 0: player position x, set by Camera_SetMode */
     /* 0x0E8 */ s32 unk_E8;        /* camera mode 0: player position y */
     /* 0x0EC */ s32 unk_EC;        /* camera mode 0: player position z */
-    /* 0x0F0 */ u8 pad_F0[0xC];
+    /* 0x0F0 */ s32 unk_F0;        /* unk_4..unk_C saved with the position (Obj_SavePos) */
+    /* 0x0F4 */ s32 unk_F4;
+    /* 0x0F8 */ s32 unk_F8;
     /* 0x0FC */ f32 unk_FC[3];     /* world position (set at creation; sound distance, shadow) */
     /* 0x108 */ f32 vel[3];        /* per 100 ticks; added to unk_FC by Obj_ApplyVelocity */
     /* 0x114 */ f32 accel[3];      /* per 100 ticks; added to vel by Obj_ApplyAccel */

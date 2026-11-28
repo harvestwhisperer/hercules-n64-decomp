@@ -34,7 +34,7 @@ first-frame flag; `unk_E4/E8/EC` (mode 0) player position as ints.
 Data of the TU: `gCameraModes` mode table; `D_800B5050` (Vec3f) point the camera looks at while
 `D_800B53F8` is set (also read by tu_0A450 and tu_72FD0), `D_800B5074` its frame countdown;
 `D_800B505C/60` preset thresholds; `D_800B5064` blocked-frame count; `D_800B5068`; `D_800B506C`
-mode to return to; `D_800B5078` (player hidden by `func_8000E3A4` in modes 7/8);
+mode to return to; `D_800B5078` (player hidden by `Player_TakeControl` in modes 7/8);
 `gCameraPresets[10]` presets; `D_800B5144`, `D_800B5204`, `D_800B52C4` (f32[16][3] camera offsets);
 `D_800B5384` current offsets; `D_800B5388` (f32[9][3] ray offsets); `D_800B53FC`.
 `.bss`: `D_80145F10` (f32[3] smoothed target, `func_8002BD70`), `D_80145FC0..CC` (four
@@ -58,13 +58,13 @@ distances by player speed), `D_80145FD0` (f32[3] clear camera position for mode 
 | `func_8002C6B4` | mode 11 fn: moves to `D_80145FD0`, then back to the previous mode (9 with button 0x2000) | table | matching | — |
 | `func_8002CB28` | mode fn: camera at `unk_80` looking at `unk_2C`; area 18 stops the blocking object | table | matching | — |
 | `func_8002CD58` | FALSE for modes 3,4,5,8,12,18 | `Serena_Actions` | matching | — |
-| `Camera_Save` | save camera object + globals to the checkpoint copies | `func_8000DCF0`, `func_80019684`, `func_8002CFDC` | matching | `Camera_Save` (tentative) |
-| `Camera_Restore` | restore them | `Game_Update`, `func_8000DCF0`, `func_80019684` | matching | `Camera_Restore` (tentative) |
+| `Camera_Save` | save camera object + globals to the checkpoint copies | `Warp_Update`, `func_80019684`, `func_8002CFDC` | matching | `Camera_Save` (tentative) |
+| `Camera_Restore` | restore them | `Game_Update`, `Warp_Update`, `func_80019684` | matching | `Camera_Restore` (tentative) |
 | `func_8002CFDC` | save, then switch to the area camera object (`gGenObjCameras[]`) with `unk_2C == id` (not in area 44) | `Game_Update` | matching | — |
 | `func_8002D0CC` | fixed-camera fn: views from the object turned around | `func_8002CFDC`, `FrontEnd_Update`, `StoryPicture_Init` | matching | — |
-| `Camera_SetSectorPreset` | find sector by id in `gSectors`, `ModifyCamera(sector.unk_10)` | player TUs: `func_80069738` (tu_66C50), `func_8006F320` (tu_6BA50), `Serena_UpdateSector` | matching | `Camera_SetSectorPreset` (tentative) |
-| `ModifyCamera` | apply preset 0-9 to the mode table (entries 2, 7, 9) and the camera | `Camera_SetSectorPreset`, `func_80009F54`, the same three player functions | matching | (named) |
-| `func_8002D430` | mode 2, fov 45 | `func_800679D4` (tu_66C50), `func_8006CCA8` (tu_6BA50) | matching | — |
+| `Camera_SetSectorPreset` | find sector by id in `gSectors`, `ModifyCamera(sector.unk_10)` | player TUs: `Iolaus_UpdateSector` (tu_66C50), `Hercules_UpdateSector` (tu_6BA50), `Serena_UpdateSector` | matching | `Camera_SetSectorPreset` (tentative) |
+| `ModifyCamera` | apply preset 0-9 to the mode table (entries 2, 7, 9) and the camera | `Camera_SetSectorPreset`, `Area_Enter`, the same three player functions | matching | (named) |
+| `func_8002D430` | mode 2, fov 45 | `Iolaus_Actions` (tu_66C50), `Hercules_Actions` (tu_6BA50) | matching | — |
 
 ## Proposed renames
 

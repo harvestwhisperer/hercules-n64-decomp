@@ -13,7 +13,7 @@
 
 /* Minotaur (object type 0x15). Packed state words: unk_44 = walk timer << 16 | turn timer,
  * unk_74 = state timer << 16 | state, unk_48 low half = angle from the player.
- * unk_7C is the trail effect object from func_8000BC04, unk_58 the damage taken recently. */
+ * unk_7C is the trail effect object from TrailEffect_Create, unk_58 the damage taken recently. */
 
 extern s32 D_800B5B00;
 extern s32 D_800B5B04;
@@ -61,7 +61,7 @@ Object *Minotaur_Create(s32 x, s32 y, s32 z, s32 model) {
     end[1] = 10000.0f;
     end[2] = 0.0f;
     color[2] = 0;
-    trail = func_8000BC04(&D_800BDCE8, start, end, color, 4);
+    trail = TrailEffect_Create(&D_800BDCE8, start, end, color, 4);
     obj->unk_7C = (s32)trail;
     trail->priority = 8;
     ModelActor_SetAnim(obj, 0x95, 0xA0);
@@ -91,7 +91,7 @@ void Minotaur_Defeated(Object *obj) {
             obj->unk_9C = 0;
         }
         obj->unk_18 = 1;
-        func_80032E68(obj);
+        Obj_DropItem(obj);
         ((Object *)obj->unk_7C)->destroy((Object *)obj->unk_7C);
         obj->destroy(obj);
         if (D_800BD2D0->unk_B4 > 0) {
@@ -162,7 +162,7 @@ void Minotaur_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
             obj->vel[0] = func_8001C724(120, obj->unk_8) * 2;
             obj->vel[2] = func_8001C6E4(120, obj->unk_8) * 2;
             Obj_ApplyVelocity(obj);
-            if (func_80032960(obj, 4)) {
+            if (Obj_InSectorKind(obj, 4)) {
                 func_8000B730(obj);
             }
         }
@@ -225,7 +225,7 @@ void Minotaur_Fight(Object *obj, s32 dist) {
         obj->vel[0] = func_8001C724(800, obj->unk_8);
         obj->vel[2] = func_8001C6E4(800, obj->unk_8);
         Obj_ApplyVelocity(obj);
-        if (func_80032960(obj, 4)) {
+        if (Obj_InSectorKind(obj, 4)) {
             func_8000B730(obj);
         }
     } else if (dist > 400) {
@@ -236,7 +236,7 @@ void Minotaur_Fight(Object *obj, s32 dist) {
             func_8003FD98(obj, 0x98, 0x100);
             Audio_PlaySfxAt(guRandom() % 2 + 0x66, 1, 5000.0f, obj->unk_FC, 0);
             ((Object *)obj->unk_7C)->unk_50 = -40;
-            if (func_80032960(obj, 4)) {
+            if (Obj_InSectorKind(obj, 4)) {
                 func_8000B730(obj);
             }
         } else {
@@ -285,10 +285,10 @@ void Minotaur_Hurt(Object *obj) {
         ModelActor_SetAnim(obj, guRandom() % 2 + 0x9C, 0x100);
         Minotaur_PlayHitSounds(obj);
         obj->unk_170 = Minotaur_Hurt;
-        func_8007E248(6, (s32)obj->unk_FC, 0, 16, 16, 0, (Object *)11,
+        ParticleGen_Create(6, (s32)obj->unk_FC, 0, 16, 16, 0, (Object *)11,
                       (Object *)(s32)(D_800BD2D0->unk_12C - 50.0f), 300, 150, -1300, (void *)15, 1);
     }
-    func_8000B6C8(obj);
+    Obj_SavePos(obj);
     done = ModelActor_AnimOnce(obj);
     obj->unk_68 = 0;
     if (done == 1) {
@@ -303,7 +303,7 @@ void Minotaur_KnockedDown(Object *obj) {
         obj->unk_170 = Minotaur_KnockedDown;
         Minotaur_PlayHitSounds(obj);
     }
-    func_8000B6C8(obj);
+    Obj_SavePos(obj);
     ModelActor_AnimLoop(obj);
     ModelActor_SetAnim(obj, 0x9E, 0x190);
     obj->unk_58 = 0;
@@ -375,7 +375,7 @@ void Minotaur_Update(Object *obj) {
         Minotaur_Defeated(obj);
         return;
     }
-    func_8000B6C8(obj);
+    Obj_SavePos(obj);
     obj->unk_68 = 0;
     obj->unk_E0 = 0;
     if (obj->unk_58 != 0) {
@@ -433,21 +433,21 @@ void Minotaur_Update(Object *obj) {
                 obj->vel[0] = func_8001C724(700, obj->unk_8);
                 obj->vel[2] = func_8001C6E4(700, obj->unk_8);
                 Obj_ApplyVelocity(obj);
-                if (func_80032960(obj, 4)) {
+                if (Obj_InSectorKind(obj, 4)) {
                     func_8000B730(obj);
                 }
                 gFloorY = obj->unk_138;
                 Obj_MoveAndLand(obj, 0);
                 obj->unk_FC[1] = obj->unk_138 = gFloorY;
-                func_8003541C(obj);
-                func_80031AB0(obj, 150, 300, 150, 150, 0);
+                Actor_FloorHazard(obj);
+                Obj_BumpActors(obj, 150, 300, 150, 150, 0);
                 if (obj->unk_124 >= 17.0f && obj->unk_124 < 20.0f) {
                     if (D_800BDCE0 != 0) {
-                        func_80034CD4(obj, 0x4D);
+                        Actor_PlayFootstep(obj, 0x4D);
                     } else if (gFloorObject != NULL) {
-                        func_80034CD4(obj, gFloorObject->unk_D8);
+                        Actor_PlayFootstep(obj, gFloorObject->unk_D8);
                     } else {
-                        func_80034CD4(obj, D_800BCCCC);
+                        Actor_PlayFootstep(obj, D_800BCCCC);
                     }
                 }
                 return;
@@ -486,14 +486,14 @@ void Minotaur_Update(Object *obj) {
         obj->vel[0] = func_8001C724(800, obj->unk_8);
         obj->vel[2] = func_8001C6E4(800, obj->unk_8);
         Obj_ApplyVelocity(obj);
-        if (func_80032960(obj, 4)) {
+        if (Obj_InSectorKind(obj, 4)) {
             func_8000B730(obj);
         }
         gFloorY = obj->unk_138;
         Obj_MoveAndLand(obj, 0);
         obj->unk_FC[1] = obj->unk_138 = gFloorY;
-        func_8003541C(obj);
-        func_80031AB0(obj, 200, 500, 200, 200, 0);
+        Actor_FloorHazard(obj);
+        Obj_BumpActors(obj, 200, 500, 200, 200, 0);
         if (gFloorObject != NULL) {
             Minotaur_Footsteps(obj, gFloorObject->unk_D8);
         } else {
@@ -507,12 +507,12 @@ void Minotaur_Update(Object *obj) {
         return;
     }
 
-    if (D_800BD2D0->unk_B4 <= 0 && func_8002F8C0(obj, D_800BD2D0, 1, 1) < 5100) {
+    if (D_800BD2D0->unk_B4 <= 0 && Obj_Distance(obj, D_800BD2D0, 1, 1) < 5100) {
         dist = 5100;
     } else {
-        dist = func_8002F8C0(obj, D_800BD2D0, 1, 1);
+        dist = Obj_Distance(obj, D_800BD2D0, 1, 1);
     }
-    if (func_80033D74(obj, dist, 5000)) {
+    if (Actor_OutOfRange(obj, dist, 5000)) {
         return;
     }
     if (dist > 5000) {
@@ -520,7 +520,7 @@ void Minotaur_Update(Object *obj) {
         gFloorY = obj->unk_138;
         Obj_MoveAndLand(obj, 1);
     } else {
-        if (func_80030F68(obj, D_800BD2D0, 0x5000, 1)) {
+        if (Obj_InView(obj, D_800BD2D0, 0x5000, 1)) {
             if (obj->unk_9C == 0) {
                 obj->unk_9C = 1;
                 Audio_SendCmd(4, 0);
@@ -536,17 +536,17 @@ void Minotaur_Update(Object *obj) {
         Obj_MoveAndLand(obj, 0);
     }
     obj->unk_FC[1] = obj->unk_138 = gFloorY;
-    func_8003541C(obj);
+    Actor_FloorHazard(obj);
     if (gWallObject != 0) {
         obj->unk_44 &= 0xFFFF0000;
     }
-    func_80031AB0(obj, 150, 300, 150, 150, 0);
+    Obj_BumpActors(obj, 150, 300, 150, 150, 0);
     if (gFloorObject != NULL) {
         Minotaur_Footsteps(obj, gFloorObject->unk_D8);
         if (gFloorObject->unk_8C == -999) {
             obj->unk_48 = 0;
             if (D_800BD2D0->unk_B4 > 0) {
-                func_80031770(NULL, obj, 99999);
+                Obj_TakeDamage(NULL, obj, 99999);
             }
         }
     } else {
@@ -595,17 +595,17 @@ s32 Minotaur_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 da
             switch (obj->unk_A4) {
                 case 0x98:
                     if (!(obj->unk_124 < 15.0f) && obj->unk_124 < 20.0f && D_800C818C == 0) {
-                        if (func_800310FC(obj, other, 0x3900, 900)) {
+                        if (Obj_CanHit(obj, other, 0x3900, 900)) {
                             if ((obj->unk_DC == 0) & !shielded) {
                                 Audio_PlaySfxAt(guRandom() % 3 + 0x82, 1, 4000.0f, obj->unk_FC, 0);
                                 obj->unk_DC = 4;
-                                func_8007E248(6, (s32)other->unk_FC, 0, 16, 16, 0, (Object *)11,
+                                ParticleGen_Create(6, (s32)other->unk_FC, 0, 16, 16, 0, (Object *)11,
                                               (Object *)(s32)(other->unk_12C - 50.0f), 300, 150, -1300,
                                               (void *)15, 1);
                             }
                             other->unk_28 = 0xAA;
                             other->unk_30 = 40;
-                            if (!func_80031770(obj, other, 85)) {
+                            if (!Obj_TakeDamage(obj, other, 85)) {
                                 result |= 2;
                             } else {
                                 other->unk_28 = 0;
@@ -620,17 +620,17 @@ s32 Minotaur_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 da
                     if (((!(obj->unk_124 < 21.0f) && obj->unk_124 < 33.0f)
                          || (!(obj->unk_124 < 36.0f) && obj->unk_124 < 41.0f))
                         && D_800C818C == 0) {
-                        if (func_800310FC(obj, other, 0x7000, 400)) {
+                        if (Obj_CanHit(obj, other, 0x7000, 400)) {
                             if ((obj->unk_DC == 0) & !shielded) {
                                 Audio_PlaySfxAt(guRandom() % 3 + 0x82, 1, 4000.0f, obj->unk_FC, 0);
                                 obj->unk_DC = 9;
-                                func_8007E248(6, (s32)other->unk_FC, 0, 16, 16, 0, (Object *)11,
+                                ParticleGen_Create(6, (s32)other->unk_FC, 0, 16, 16, 0, (Object *)11,
                                               (Object *)(s32)(other->unk_12C - 50.0f), 300, 150, -1300,
                                               (void *)15, 1);
                             }
                             other->unk_28 = 0xAA;
                             other->unk_30 = 40;
-                            if (!func_80031770(obj, other, 40)) {
+                            if (!Obj_TakeDamage(obj, other, 40)) {
                                 result |= 2;
                             } else {
                                 other->unk_28 = 0;
@@ -644,17 +644,17 @@ s32 Minotaur_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 da
                 case 0xA1:
                     if (D_800C818C == 0) {
                         pushOther = FALSE;
-                        if (func_800310FC(obj, other, 0x8000, 300)) {
+                        if (Obj_CanHit(obj, other, 0x8000, 300)) {
                             if ((obj->unk_DC == 0) & !shielded) {
                                 Audio_PlaySfxAt(0x3C, 0, 4000.0f, obj->unk_FC, 0);
                                 obj->unk_DC = 8;
-                                func_8007E248(6, (s32)other->unk_FC, 0, 16, 16, 0, (Object *)11,
+                                ParticleGen_Create(6, (s32)other->unk_FC, 0, 16, 16, 0, (Object *)11,
                                               (Object *)(s32)(other->unk_12C - 50.0f), 300, 150, -1300,
                                               (void *)15, 1);
                             }
                             other->unk_28 = 0xAA;
                             other->unk_30 = 40;
-                            if (!func_80031770(obj, other, 95)) {
+                            if (!Obj_TakeDamage(obj, other, 95)) {
                                 result |= 2;
                             } else {
                                 other->unk_28 = 0;
@@ -705,7 +705,7 @@ s32 Minotaur_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 da
             }
             push = FALSE;
         }
-        dist = func_8002F8C0(other, obj, 0, 0);
+        dist = Obj_Distance(other, obj, 0, 0);
         if (dist > minDist) {
             if (damage == 0 || dist > maxDist) {
                 return result;
@@ -714,9 +714,9 @@ s32 Minotaur_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 da
         }
         if (push) {
             if (pushOther) {
-                func_8002FAD4(obj, other, minDist, dist);
+                Obj_PushOut(obj, other, minDist, dist);
             } else {
-                func_8002FAD4(other, obj, minDist, dist);
+                Obj_PushOut(other, obj, minDist, dist);
             }
         }
     }
@@ -734,10 +734,10 @@ s32 Minotaur_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 da
     obj->unk_30 = arg5;
     obj->unk_44 = obj->unk_48 = 0;
     obj->unk_74 = (obj->unk_74 & 0xFFFF0000) | 3;
-    if (func_80031770(other, obj, damage)) {
+    if (Obj_TakeDamage(other, obj, damage)) {
         obj->unk_B4 = 1;
         if (obj->unk_68 <= 0) {
-            func_800318C4(obj);
+            DazeFx_Spawn(obj);
             obj->unk_68 = 260;
             Minotaur_KnockedDown(obj);
         }

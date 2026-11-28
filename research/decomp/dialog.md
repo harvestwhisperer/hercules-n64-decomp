@@ -16,7 +16,7 @@ table terminator `POOPY`.
 
 - **Dialog object** `gDialogObj` (in `tu_0A450`'s `.bss`): created by `Dialog_CreateObject` (type 10,
   priority 13, `update = Obj_NoOp`, `unk_170 = DisplayDialog`), called once by
-  `tu_0A450/func_8000A418`. Fields: `unk_2C` state (0 idle, 1 run, 2 close), `unk_30` current
+  `tu_0A450/Game_Start`. Fields: `unk_2C` state (0 idle, 1 run, 2 close), `unk_30` current
   dialog index (-1 none), `unk_34` camera target saved by a dialog camera cut, `unk_38` camera mode
   to restore, `unk_20` choice-input repeat timer (`Obj_TickTimer`), `unk_7C` frame (`D_800BDE08`)
   when the last dialog closed.
@@ -35,7 +35,7 @@ table terminator `POOPY`.
   per `unk_4 + 28` into `D_800BDDC4`, tag 11) and the face (left at x 52 / text x 184, or right at
   x 225 / text x 136; face 28 = the player's, by `D_800BD2D0->unk_10`: 1-2 → 0, 3-4 → 2, 5 → 15);
   does the first camera cut (`D_80145F70[obj]`, `Camera_SetMode`); on a dialog change chains to it;
-  else stops the player (`func_8000E3A4`), plays the sound once, runs the animations
+  else stops the player (`Player_TakeControl`), plays the sound once, runs the animations
   (`D_800BCA38[obj]`, `ModelActor_SetAnim`/`ModelActor_AnimOnce`/`ModelActor_RestartAnim`), then either
   - shows the current page, typed out one character per frame (`gDialogTypeLine` line, `gDialogTypeChars`
     characters; A (bit 0x8000 of `gContPressed`) shows it all, then advances), with a "more" or
@@ -45,14 +45,14 @@ table terminator `POOPY`.
     (`gContStickY` ±31) / D-pad (0x800 up, 0x400 down) move the selection; A applies the choice's
     changes and conditions and chains to its `next` or closes.
   State 2 calls `Dialog_End` (restore camera target `unk_34`, camera mode `unk_38` or the
-  `D_800BCCA4` mode-10 cut, player visible, `func_8000E2E8(player)` unless `gDialogVars.unk_B4`,
-  re-target `D_800BCA38[D_800BCCB8]` via `func_8000C1B4` when `D_800BCCB8` changed).
+  `D_800BCCA4` mode-10 cut, player visible, `Player_GiveControl(player)` unless `gDialogVars.unk_B4`,
+  re-target `D_800BCA38[D_800BCCB8]` via `Player_Switch` when `D_800BCCB8` changed).
 - **Dialog variables**: `gDialogVars` is indexed as `s32[0x5C]` ("dialogtrigger"): `var = var * mul
   + add`. A dialog's own changes are applied once (`mul` lowered by 5000, below -998 = applied;
   `Dialog_Rearm` restores it when the dialog is left). Known words: `unk_68` (0x1A),
   `unk_B4` (0x2D) pending story command, `unk_C8` (0x32) current item (`%CURRINV`).
 - **Items**: `gItems[91]`, 0x18 bytes: `[0]` count, `[1]` nonzero = a rise calls
-  `func_8000D78C`, `[2]` nonzero = count may change, `[4]` name (`gItemTable` is this word; set by
+  `Item_ShowPickup`, `[2]` nonzero = count may change, `[4]` name (`gItemTable` is this word; set by
   `Items_LoadNames` from strings resource `1322 + language`), `[5]` icon (per atlas note). Item 2 is
   not counted: changes go to the player's `unk_B4`. A count dropping to -1 for the current item
   clears `D_800BCEBC` and `unk_C8`. `Items_Reset` resets all counts, then item 0 = 1,
@@ -68,7 +68,7 @@ table terminator `POOPY`.
 | Function | What | Callers | Status | Proposed name |
 |---|---|---|---|---|
 | `Items_LoadNames` | item names from strings rsc 1322 + language (PAL 1292) | `level/Level_SetupEnvironment` | matching (all) | keep (tentative) |
-| `Dialog_CreateObject` | create the dialog object, return it | `tu_0A450/func_8000A418` (→ `gDialogObj`) | matching | `Dialog_CreateObject` (tentative) |
+| `Dialog_CreateObject` | create the dialog object, return it | `tu_0A450/Game_Start` (→ `gDialogObj`) | matching | `Dialog_CreateObject` (tentative) |
 | `Dialog_LoadFace` | load face i + TLUT (alpha except index 0xFF) if not loaded | `Dialog_Update` | matching | keep |
 | `Dialog_LoadByName` | start a dialog by name (above) | 12 call sites | matching (us, PAL) | keep |
 | `ChainDialog` | switch to dialog idx of the file | `Dialog_Update` | matching | named (string) |
@@ -80,8 +80,8 @@ table terminator `POOPY`.
 | `Dialog_EvalIf` | evaluate a "dialogif" condition → next dialog or -1 | `Dialog_Update` | matching | `Dialog_EvalIf` (tentative) |
 | `Dialog_Rearm` | re-arm a dialog's one-shot parts | `Dialog_Update` | matching | `Dialog_Rearm` (tentative) |
 | `Dialog_Relocate` | offsets → addresses in a dialog file | `Dialog_LoadByName` | matching | keep |
-| `Items_Reset` | reset item counts | `level/func_8003B684`, `tu_0A450/func_8000A418`, `tu_0A450/func_80010938` | matching | `Items_Reset` (tentative) |
-| `Dialog_CanStart` | whether a dialog may start | `Dialog_LoadByName`, `npc/Hephaestus_Talk` (PAL also `tu_0A450/func_8000AA30` with -2) | matching (us, PAL) | `Dialog_CanStart` (tentative) |
+| `Items_Reset` | reset item counts | `level/FrontEnd_MenuUpdate`, `tu_0A450/Game_Start`, `tu_0A450/GameOver_Update` | matching | `Items_Reset` (tentative) |
+| `Dialog_CanStart` | whether a dialog may start | `Dialog_LoadByName`, `npc/Hephaestus_Talk` (PAL also `tu_0A450/Hud_Update` with -2) | matching (us, PAL) | `Dialog_CanStart` (tentative) |
 
 Totals: 15 functions, 13 matching, 2 NON_MATCHING. p1999/p2000 are identical to us.
 
@@ -148,12 +148,12 @@ Quirks kept as in the ROM:
   box image, "more", "end", choice markers).
 - Prototypes added to other headers: `tu_1FCA0.h` (`SetPrimColor`, `Text_GetWidth`,
   `Tlut_ClearAlphaAt`, `DrawImageCI8Plain`, `DrawImagePlain`), `save.h` (`Strings_Get`), `tu_3E260.h`
-  (`ModelActor_RestartAnim`), `level.h` (`func_8003D4CC`), `tu_0A450.h` (`func_8000D78C`).
+  (`ModelActor_RestartAnim`), `level.h` (`func_8003D4CC`), `tu_0A450.h` (`Item_ShowPickup`).
 
 ## Version differences (line for `docs/version_diffs.md`)
 
 - PAL: `Dialog_CanStart(s32 delay)` subtracts a frame delay from the time since the last dialog
-  (`Dialog_LoadByName` and `npc/Hephaestus_Talk` pass 0, PAL-only call in `func_8000AA30` passes -2);
+  (`Dialog_LoadByName` and `npc/Hephaestus_Talk` pass 0, PAL-only call in `Hud_Update` passes -2);
   `Dialog_LoadByName` sets and `DisplayDialog` clears `D_pal_800BE008`; dialog UI resources
   0x7C5–0x7CA → 0x7A5–0x7AA (`Dialog_LoadByName`, `Dialog_Update`); item names 1322 → 1292
   (`Items_LoadNames`).

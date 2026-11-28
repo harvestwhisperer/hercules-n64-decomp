@@ -14,7 +14,7 @@ Evidence for the actor family:
   0x42F-0x433, 0x14 = 0x7C3, 0x15 = 0x7AB, 0x16 = 0x199, 0x1D-0x20 = 0x648-0x64B. All of
   them are 23-node `Bip01` rigs with nodes named `Sheath` and `Weapon`.
 - Each actor carries a weapon object (`unk_5C`, from `func_8000BB28(weaponModel)`) drawn
-  by `func_8004B750` / `func_8004B7D8`, with a trail effect (`func_8000BC04`, stored in
+  by `func_8004B750` / `func_8004B7D8`, with a trail effect (`TrailEffect_Create`, stored in
   `weapon->unk_50`, updated by `func_8004BF44`, drawn by `DrawTrailEffect`). The hit sound
   depends on the weapon model (0x5D/0x5E: bank 1 fx 0x82-0x84, else 0x72/0x73; 0x5E swings
   with fx 0x2F).
@@ -62,10 +62,10 @@ first word used: Ares wave state 0-6); `.bss` `sAresCopy1`, `sAresCopy2` (Ares c
 
 | Function | What | Callers | Status | Proposed name |
 |---|---|---|---|---|
-| `func_8004B750` | draw: `ModelActor_Draw`, then the weapon (`func_8003EF08`) and its trail unless a town person is still waiting | `update` (set by the creator); tu_304C0 `func_8003067C`, `func_80030468` | matching | `Warrior_Draw` (tentative) |
-| `func_8004B7D8` | draw via `func_8003F3F4` plus the weapon | tu_304C0 `func_800303AC`, `func_80034158` | matching | — |
+| `func_8004B750` | draw: `ModelActor_Draw`, then the weapon (`func_8003EF08`) and its trail unless a town person is still waiting | `update` (set by the creator); tu_304C0 `Obj_Throw`, `Obj_Release` | matching | `Warrior_Draw` (tentative) |
+| `func_8004B7D8` | draw via `func_8003F3F4` plus the weapon | tu_304C0 `Obj_PickUp`, `Actor_Grabbed` | matching | — |
 | `func_8004B80C` | create (x, y, z, weapon model, model slot): type 0x18, health 1, scale 16, sizes 200/300/125, weapon + trail (colour and detection range by model; 20000 in area 0x2D), anim base+0xBF | `actor_spawn` (actor 39 → `gBoss`), `Ares_Split` | NON_MATCHING: int→float conversion scheduling (known creator issue) | `Warrior_Create` (tentative) |
-| `func_8004BC6C` | defeated: fall anim (on back/front by `func_8003547C`/`func_80035550`, else 0xC3), fade by 6, free self and weapon; counts the kill; Ares: copies vanish, `DLSTR06_ARES_DEFEATED` | `func_8004D368`, `func_8004DA10`, `func_8004E72C`, `func_80050934`, itself | matching | `Warrior_Defeated` (tentative) |
+| `func_8004BC6C` | defeated: fall anim (on back/front by `Obj_CanMoveBack`/`Obj_CanMoveForward`, else 0xC3), fade by 6, free self and weapon; counts the kill; Ares: copies vanish, `DLSTR06_ARES_DEFEATED` | `func_8004D368`, `func_8004DA10`, `func_8004E72C`, `func_80050934`, itself | matching | `Warrior_Defeated` (tentative) |
 | `func_8004BF44` | trail update: freed with the owner; drawn during attack anims | trail `unk_170` | matching | `WarriorTrail_Update` (tentative) |
 | `func_8004BFD8` | wander around home within radius / sector (like `Minotaur_Wander`) | `func_8004D82C`, `func_8004DA10` | NON_MATCHING: `$s` register swaps | `Warrior_Wander` (tentative) |
 | `func_8004C5A8` | fight: run beyond 900, approach/circle/lunge 265-900, close: attack (`func_8004FE40`) or face | `func_8004DA10` | NON_MATCHING: registers and RandRange tail sharing | `Warrior_Fight` (tentative) |
@@ -74,15 +74,15 @@ first word used: Ares wave state 0-6); `.bss` `sAresCopy1`, `sAresCopy2` (Ares c
 | `func_8004D368` | knocked down: slide, fall, get up, dazed 70 frames; dies if out of health | `func_8004E72C`, `func_80050934`, itself | matching | `Warrior_KnockedDown` (tentative) |
 | `func_8004D82C` | turn to the player (state 2, 40 frames) or back to wandering (like `Minotaur_TurnToPlayer`) | `func_8004DA10` | matching | `Warrior_TurnToPlayer` (tentative) |
 | `func_8004DA10` | main state (see C comment) | creator / many states as `unk_170` | matching | `Warrior_Update` (tentative) |
-| `func_8004E72C` | collide with `other` (10 args; like `Cyclops_Collide` plus block chance) | tu_304C0 `func_80031AB0`; `Arrow_Update`, `func_80069990`, `func_8006F578`, `Serena_Actions`, `Serena_ScanContacts` | NON_MATCHING: block layout (0x1074 vs 0x12B0) | `Warrior_Collide` (tentative) |
+| `func_8004E72C` | collide with `other` (10 args; like `Cyclops_Collide` plus block chance) | tu_304C0 `Obj_BumpActors`; `Arrow_Update`, `Iolaus_ScanContacts`, `Hercules_ScanContacts`, `Serena_Actions`, `Serena_ScanContacts` | NON_MATCHING: block layout (0x1074 vs 0x12B0) | `Warrior_Collide` (tentative) |
 | `func_8004F9DC` | town person waiting for its dialog | creator (`unk_170`) | matching | `Warrior_WaitDialog` (tentative) |
 | `func_8004FCC8` | block check (1 in 3 for 0x14/Ares, else 1 in 4; spark `func_8007D724` + clang 0x86/0x87) | `func_8004E72C` | NON_MATCHING: obj/result `$s0`/`$s1` swap | `Warrior_TryBlock` (tentative) |
 | `func_8004FE40` | choose an attack when close; returns 1 when it starts circling | `func_8004C5A8` | NON_MATCHING: block layout / tail merging | `Warrior_ChooseAttack` (tentative) |
 | `func_80050528` | forward movement during the attack animations | `func_8004DA10` | matching | — |
-| `func_8005075C` | grabbed by the player: held state `func_80050934` | tu_6BA50 `func_80070848` (x2) | NON_MATCHING: one register move in the angle code | `Warrior_Grabbed` (tentative) |
+| `func_8005075C` | grabbed by the player: held state `func_80050934` | tu_6BA50 `Hercules_Spells` (x2) | NON_MATCHING: one register move in the angle code | `Warrior_Grabbed` (tentative) |
 | `func_80050934` | held; on release takes damage `unk_7C` (dies or knocked down) | `func_8005075C`, `unk_170` | matching | — |
 | `func_80050A0C` | footsteps (like `Minotaur_Footsteps`, 4000 range) | `func_8004DA10`, `func_8004F9DC` | matching | `Warrior_Footsteps` (tentative) |
-| `Ares_SummonWaves` | Ares summons four waves, then splits | `func_8004D178`, `func_8004D368`, `func_8004DA10`, `unk_170`; tu_304C0 `func_80030468`, `func_80030824` | matching | `Ares_SummonWaves` (tentative) |
+| `Ares_SummonWaves` | Ares summons four waves, then splits | `func_8004D178`, `func_8004D368`, `func_8004DA10`, `unk_170`; tu_304C0 `Obj_Release`, `Carried_Update` | matching | `Ares_SummonWaves` (tentative) |
 | `Ares_Split` | Ares splits into three (copies walk off sideways 40 frames) | `Ares_SummonWaves`, `unk_170` | NON_MATCHING: constant registers / copy store order | `Ares_Split` (tentative) |
 | `Ares_CopyVanish` | Ares copy vanishing (fade, free with weapon) | `unk_170` (set by `func_8004BC6C`) | matching | `Ares_CopyVanish` (tentative) |
 | `func_8005154C` | load animation set 0xE2-0x100 once (`D_800BDD18`) | `func_8004F9DC`, `actor_type_load` | matching (all versions) | `Warrior_LoadAnims2` (tentative) |
@@ -125,7 +125,7 @@ evidence above.
   (`gTriggers` + 8 / + 0x10); those two rows could be dropped or noted as fields.
 - Added prototypes (headers of other TUs): `func_8000BB28` (`Object *(s32 model)`,
   weapon object), `D_800BD2D8`, `D_800BDD18` (tu_0A450.h); `func_8003EF08`, `func_8003F3F4`
-  (tu_3E260.h); `func_80033DE4(obj, walkAnim, standAnim, homeX, homeZ)` (tu_304C0.h);
+  (tu_3E260.h); `Actor_Wander(obj, walkAnim, standAnim, homeX, homeZ)` (tu_304C0.h);
   new `mojo.h` with `actor_spawn(actor, x, y, z)` and `Actor_SetParams(obj, arg1, actor)`.
 
 ## Version differences
@@ -150,7 +150,7 @@ evidence above.
 - `D_80145FA0` and `D_80150760` as array elements (`[0]`) keep their stores in place
   (`func_8004F9DC`).
 - Repeating the floor snap in each branch (`Obj_MoveAndLand(obj, 1)` / `(obj, 0)`) instead of
-  a `fallOnly` variable, and `obj->unk_64 + 100 > func_8002F8C0(...)` operand order, fixed
+  a `fallOnly` variable, and `obj->unk_64 + 100 > Obj_Distance(...)` operand order, fixed
   the `$s0`/`$s1` allocation of the whole `func_8004DA10`.
 - `func_8004D368`: the `unk_58` dispatch is an `if` chain (-1/-2 range test, -3, -4, -5),
   not a switch.

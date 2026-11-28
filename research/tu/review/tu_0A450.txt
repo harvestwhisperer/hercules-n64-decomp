@@ -1,70 +1,70 @@
 # src/game/tu_0A450  us A450-11C70  68 functions
 # cut | func | us vram | size | absent | callers in TU | callers elsewhere | callees in TU | callees elsewhere | ro labels | strings
-START | func_80009850 | 80009850 | 0x4C | - | func_8000C1B4 func_8000DB3C func_8000F0D8 func_80010938 | level:1 pause:6 tu_66C50:1 tu_6BA50:1 tu_72FD0:1 | - | tu_1C7E0 | 0 | -
+START | DelayLoop | 80009850 | 0x4C | - | Player_Switch func_8000DB3C func_8000F0D8 GameOver_Update | level:1 pause:6 tu_66C50:1 tu_6BA50:1 tu_72FD0:1 | - | tu_1C7E0 | 0 | -
 no | func_8000989C | 8000989C | 0x90 | - | func_8000992C | - | - | audio tu_7A8B0 | 0 | -
-no | func_8000992C | 8000992C | 0x7C | - | func_800099A8 | - | func_8000989C | tu_18AA0 tu_272F0 | 0 | -
-no | func_800099A8 | 800099A8 | 0x4CC | - | func_8000A418 | - | func_8000992C func_8000CAC8 func_8000CBF8 | resource tu_3E260 | 0 | -
-no | func_80009E74 | 80009E74 | 0xE0 | - | func_8000B780 func_8000DCF0 | pause:1 tu_19450:1 | - | - | 1 | -
-no | func_80009F54 | 80009F54 | 0x4C4 | - | func_8000A418 func_8000B780 func_8000DCF0 func_80010938 | level:2 pause:1 tu_19450:3 | func_8000E5E8 func_8000F0D8 func_8000F208 func_8000F264 | audio camera level mojo resource tu_19450 tu_1D580 tu_1DEA0 tu_26130 tu_56610 tu_66C50 tu_6BA50 tu_72FD0 tu_7A8B0 | 4 | Unknown player type:%d\n
-no | func_8000A418 | 8000A418 | 0x130 | - | - | save:1 | func_800099A8 func_80009F54 func_8000B684 | dialog pause resource tu_18AA0 | 0 | -
+no | func_8000992C | 8000992C | 0x7C | - | Game_LoadSharedResources | - | func_8000989C | tu_18AA0 tu_272F0 | 0 | -
+no | Game_LoadSharedResources | 800099A8 | 0x4CC | - | Game_Start | - | func_8000992C func_8000CAC8 func_8000CBF8 | resource tu_3E260 | 0 | -
+no | Area_SelectPlayerType | 80009E74 | 0xE0 | - | AreaExit_Update Warp_Update | pause:1 tu_19450:1 | - | - | 1 | -
+no | Area_Enter | 80009F54 | 0x4C4 | - | Game_Start AreaExit_Update Warp_Update GameOver_Update | level:2 pause:1 tu_19450:3 | Area_MakeDialogNames func_8000F0D8 func_8000F208 func_8000F264 | audio camera level mojo resource tu_19450 tu_1D580 tu_1DEA0 tu_26130 tu_56610 tu_66C50 tu_6BA50 tu_72FD0 tu_7A8B0 | 4 | Unknown player type:%d\n
+no | Game_Start | 8000A418 | 0x130 | - | - | save:1 | Game_LoadSharedResources Area_Enter Hud_Create | dialog pause resource tu_18AA0 | 0 | -
 no | func_8000A548 | 8000A548 | 0x28 | - | - | - | - | resource tu_18AA0 | 0 | -
-open ro ok | func_8000A570 | 8000A570 | 0x144 | - | func_8000AA30 | pause:1 | - | resource tu_13540 tu_1FCA0 | 0 | -
-no | func_8000A6B4 | 8000A6B4 | 0x70 | - | - | level:1 | - | tu_18AA0 | 0 | -
-no | func_8000A724 | 8000A724 | 0x1C4 | - | func_8000AA30 | - | - | resource tu_13540 tu_1FCA0 | 3 | -
-no | func_8000A8E8 | 8000A8E8 | 0x148 | - | func_8000AA30 | - | - | resource tu_13540 tu_1FCA0 | 3 | -
-open ro ok | func_8000AA30 | 8000AA30 | 0xC54 | - | func_8000B684 | - | func_8000A570 func_8000A724 func_8000A8E8 Item_LoadIcon | resource sprintf tu_13540 tu_1FCA0 | 5 | Time Left: 
-no | func_8000B684 | 8000B684 | 0x44 | - | func_8000A418 | - | func_8000AA30 | tu_18AA0 | 0 | -
-no | func_8000B6C8 | 8000B6C8 | 0x34 | - | func_8000FFB4 | ares:6 braxis:2 camera:9 minotaur:3 npc:8 tu_304C0:5 tu_3E260:1 tu_46700:2 tu_4A0E0:2 tu_525B0:2 tu_54760:3 tu_56610:3 tu_63160:1 tu_66C50:5 tu_6BA50:6 tu_72FD0:4 tu_7A8B0:2 tu_84A90:2 tu_85C10:2 | - | - | 0 | -
-no | func_8000B6FC | 8000B6FC | 0x34 | - | - | ares:1 camera:1 tu_304C0:1 tu_525B0:1 tu_56610:4 tu_63160:1 | - | - | 0 | -
+open ro ok | Hud_DrawHealthBar | 8000A570 | 0x144 | - | Hud_Update | pause:1 | - | resource tu_13540 tu_1FCA0 | 0 | -
+no | EnemyHealthBar_Create | 8000A6B4 | 0x70 | - | - | level:1 | - | tu_18AA0 | 0 | -
+no | func_8000A724 | 8000A724 | 0x1C4 | - | Hud_Update | - | - | resource tu_13540 tu_1FCA0 | 3 | -
+no | func_8000A8E8 | 8000A8E8 | 0x148 | - | Hud_Update | - | - | resource tu_13540 tu_1FCA0 | 3 | -
+open ro ok | Hud_Update | 8000AA30 | 0xC54 | - | Hud_Create | - | Hud_DrawHealthBar func_8000A724 func_8000A8E8 Item_LoadIcon | resource sprintf tu_13540 tu_1FCA0 | 5 | Time Left: 
+no | Hud_Create | 8000B684 | 0x44 | - | Game_Start | - | Hud_Update | tu_18AA0 | 0 | -
+no | Obj_SavePos | 8000B6C8 | 0x34 | - | Player_Slide | ares:6 braxis:2 camera:9 minotaur:3 npc:8 tu_304C0:5 tu_3E260:1 tu_46700:2 tu_4A0E0:2 tu_525B0:2 tu_54760:3 tu_56610:3 tu_63160:1 tu_66C50:5 tu_6BA50:6 tu_72FD0:4 tu_7A8B0:2 tu_84A90:2 tu_85C10:2 | - | - | 0 | -
+no | Obj_RestorePos | 8000B6FC | 0x34 | - | - | ares:1 camera:1 tu_304C0:1 tu_525B0:1 tu_56610:4 tu_63160:1 | - | - | 0 | -
 no | func_8000B730 | 8000B730 | 0x2C | - | - | ares:5 minotaur:3 tu_304C0:1 tu_525B0:4 tu_54760:3 | - | - | 0 | -
-no | func_8000B75C | 8000B75C | 0x1C | - | func_8000E750 | ares:1 tu_304C0:1 tu_54760:1 tu_72FD0:1 tu_84A90:2 | - | - | 0 | -
-no | func_8000B778 | 8000B778 | 0x8 | - | func_8000B780 | - | - | - | 0 | -
-no | func_8000B780 | 8000B780 | 0x168 | - | - | mojo:1 | func_80009E74 func_80009F54 func_8000B778 | tu_18AA0 vecmath | 2 | -
-no | func_8000B8E8 | 8000B8E8 | 0x240 | - | func_8000BD38 func_8000BDE8 | - | func_8000C764 | ares resource tu_13540 tu_18AA0 | 1 | -
+no | func_8000B75C | 8000B75C | 0x1C | - | MovingTrap_Update | ares:1 tu_304C0:1 tu_54760:1 tu_72FD0:1 tu_84A90:2 | - | - | 0 | -
+no | func_8000B778 | 8000B778 | 0x8 | - | AreaExit_Update | - | - | - | 0 | -
+no | AreaExit_Update | 8000B780 | 0x168 | - | - | mojo:1 | Area_SelectPlayerType Area_Enter func_8000B778 | tu_18AA0 vecmath | 2 | -
+no | TargetMarker_Update | 8000B8E8 | 0x240 | - | func_8000BD38 func_8000BDE8 | - | func_8000C764 | ares resource tu_13540 tu_18AA0 | 1 | -
 no | func_8000BB28 | 8000BB28 | 0x98 | - | - | ares:1 | - | tu_17620 tu_18AA0 tu_272F0 | 1 | -
-no | func_8000BBC0 | 8000BBC0 | 0x44 | - | func_8000BC04 | - | - | tu_18AA0 tu_1D580 | 0 | -
-no | func_8000BC04 | 8000BC04 | 0x134 | - | - | ares:1 minotaur:1 tu_66C50:2 | func_8000BBC0 | tu_13540 tu_1D580 tu_272F0 | 0 | -
-no | func_8000BD38 | 8000BD38 | 0xB0 | - | - | level:1 | func_8000B8E8 | tu_17620 tu_272F0 | 1 | -
-no | func_8000BDE8 | 8000BDE8 | 0xB0 | - | - | level:1 | func_8000B8E8 | tu_17620 tu_272F0 | 1 | -
+no | func_8000BBC0 | 8000BBC0 | 0x44 | - | TrailEffect_Create | - | - | tu_18AA0 tu_1D580 | 0 | -
+no | TrailEffect_Create | 8000BC04 | 0x134 | - | - | ares:1 minotaur:1 tu_66C50:2 | func_8000BBC0 | tu_13540 tu_1D580 tu_272F0 | 0 | -
+no | func_8000BD38 | 8000BD38 | 0xB0 | - | - | level:1 | TargetMarker_Update | tu_17620 tu_272F0 | 1 | -
+no | func_8000BDE8 | 8000BDE8 | 0xB0 | - | - | level:1 | TargetMarker_Update | tu_17620 tu_272F0 | 1 | -
 no | func_8000BE98 | 8000BE98 | 0x2C | - | - | tu_272F0:1 | - | tu_18AA0 | 0 | -
-no | func_8000BEC4 | 8000BEC4 | 0x40 | - | - | tu_272F0:1 | - | tu_13540 tu_18AA0 | 0 | -
+no | Camera_Create | 8000BEC4 | 0x40 | - | - | tu_272F0:1 | - | tu_13540 tu_18AA0 | 0 | -
 no | func_8000BF04 | 8000BF04 | 0x74 | - | - | tu_66C50:1 tu_6BA50:1 tu_72FD0:1 | - | tu_66C50 tu_6BA50 | 0 | -
 no | func_8000BF78 | 8000BF78 | 0xE0 | - | - | tu_6BA50:1 | - | - | 0 | -
 no | func_8000C058 | 8000C058 | 0x48 | - | - | mojo:1 | - | - | 0 | -
 no | func_8000C0A0 | 8000C0A0 | 0x114 | - | - | mojo:1 | - | - | 0 | -
-no | func_8000C1B4 | 8000C1B4 | 0x5B0 | - | - | dialog:1 tu_19450:1 | func_80009850 func_8000E2E8 | camera resource tu_19450 tu_3E260 tu_66C50 tu_6BA50 tu_72FD0 | 6 | Unknown player idx free:%d\n || Unknown player idx set:%d\n
-no | func_8000C764 | 8000C764 | 0x94 | - | func_8000B8E8 | tu_72FD0:1 | - | tu_3E260 | 1 | -
-no | func_8000C7F8 | 8000C7F8 | 0x2D0 | - | - | tu_66C50:2 tu_6BA50:2 tu_72FD0:1 | - | tu_1C7E0 tu_26510 tu_304C0 | 0 | -
-no | func_8000CAC8 | 8000CAC8 | 0x130 | - | func_800099A8 func_80010938 | pause:1 | - | resource tu_1FCA0 | 0 | -
-no | func_8000CBF8 | 8000CBF8 | 0x578 | - | func_800099A8 | - | - | resource tu_17620 tu_18AA0 tu_3E260 | 1 | -
+no | Player_Switch | 8000C1B4 | 0x5B0 | - | - | dialog:1 tu_19450:1 | DelayLoop Player_GiveControl | camera resource tu_19450 tu_3E260 tu_66C50 tu_6BA50 tu_72FD0 | 6 | Unknown player idx free:%d\n || Unknown player idx set:%d\n
+no | func_8000C764 | 8000C764 | 0x94 | - | TargetMarker_Update | tu_72FD0:1 | - | tu_3E260 | 1 | -
+no | Player_ChooseAttack | 8000C7F8 | 0x2D0 | - | - | tu_66C50:2 tu_6BA50:2 tu_72FD0:1 | - | tu_1C7E0 tu_26510 tu_304C0 | 0 | -
+no | func_8000CAC8 | 8000CAC8 | 0x130 | - | Game_LoadSharedResources GameOver_Update | pause:1 | - | resource tu_1FCA0 | 0 | -
+no | func_8000CBF8 | 8000CBF8 | 0x578 | - | Game_LoadSharedResources | - | - | resource tu_17620 tu_18AA0 tu_3E260 | 1 | -
 no | func_8000D170 | 8000D170 | 0x128 | - | - | mojo:1 | - | audio tu_18AA0 tu_19450 tu_304C0 | 0 | -
 no | func_8000D298 | 8000D298 | 0x1C4 | - | - | mojo:1 | func_8000D45C | resource tu_17620 tu_18AA0 tu_272F0 tu_3E260 | 1 | -
 no | func_8000D45C | 8000D45C | 0xF4 | - | func_8000D298 | - | func_8000D5E0 | audio tu_13540 tu_18AA0 tu_304C0 tu_3E260 | 0 | -
 no | func_8000D550 | 8000D550 | 0x90 | - | func_8000D5E0 | - | - | - | 0 | -
 no | func_8000D5E0 | 8000D5E0 | 0x18 | - | func_8000D45C | tu_304C0:1 tu_6BA50:1 | func_8000D550 | - | 0 | -
 no | func_8000D5F8 | 8000D5F8 | 0x194 | - | func_8000DB80 | - | - | tu_18AA0 tu_1C7E0 | 0 | -
-no | func_8000D78C | 8000D78C | 0x3B0 | - | - | dialog:1 | func_8000DB80 | resource tu_17620 | 1 | -
-no | func_8000DB3C | 8000DB3C | 0x44 | - | func_8000DB80 | - | func_80009850 | resource tu_18AA0 | 0 | -
-no | func_8000DB80 | 8000DB80 | 0x170 | - | func_8000D78C | - | func_8000D5F8 func_8000DB3C | tu_13540 tu_17620 tu_1C7E0 tu_272F0 | 0 | -
-no | func_8000DCF0 | 8000DCF0 | 0x5F8 | - | - | level:4 mojo:1 | func_80009E74 func_80009F54 func_8000E2E8 func_8000E3A4 | audio camera fade tu_304C0 tu_66C50 tu_6BA50 tu_72FD0 | 1 | -
-no | func_8000E2E8 | 8000E2E8 | 0xBC | - | func_8000C1B4 func_8000DCF0 func_80010AC0 | camera:3 dialog:1 level:4 npc:1 tu_19450:2 | - | tu_66C50 tu_6BA50 tu_72FD0 | 1 | -
-no | func_8000E3A4 | 8000E3A4 | 0x94 | - | func_8000DCF0 | camera:1 dialog:1 level:5 npc:1 tu_19450:1 tu_4A0E0:2 | - | tu_18AA0 tu_66C50 tu_6BA50 tu_72FD0 | 1 | -
+no | Item_ShowPickup | 8000D78C | 0x3B0 | - | - | dialog:1 | func_8000DB80 | resource tu_17620 | 1 | -
+no | func_8000DB3C | 8000DB3C | 0x44 | - | func_8000DB80 | - | DelayLoop | resource tu_18AA0 | 0 | -
+no | func_8000DB80 | 8000DB80 | 0x170 | - | Item_ShowPickup | - | func_8000D5F8 func_8000DB3C | tu_13540 tu_17620 tu_1C7E0 tu_272F0 | 0 | -
+no | Warp_Update | 8000DCF0 | 0x5F8 | - | - | level:4 mojo:1 | Area_SelectPlayerType Area_Enter Player_GiveControl Player_TakeControl | audio camera fade tu_304C0 tu_66C50 tu_6BA50 tu_72FD0 | 1 | -
+no | Player_GiveControl | 8000E2E8 | 0xBC | - | Player_Switch Warp_Update Player_WarpTo | camera:3 dialog:1 level:4 npc:1 tu_19450:2 | - | tu_66C50 tu_6BA50 tu_72FD0 | 1 | -
+no | Player_TakeControl | 8000E3A4 | 0x94 | - | Warp_Update | camera:1 dialog:1 level:5 npc:1 tu_19450:1 tu_4A0E0:2 | - | tu_18AA0 tu_66C50 tu_6BA50 tu_72FD0 | 1 | -
 no | func_8000E438 | 8000E438 | 0x114 | - | - | tu_304C0:2 tu_6BA50:1 | - | tu_18AA0 tu_304C0 tu_3E260 | 0 | -
-no | func_8000E54C | 8000E54C | 0x9C | - | - | mojo:1 | - | tu_3E260 | 0 | -
-no | func_8000E5E8 | 8000E5E8 | 0x168 | - | func_80009F54 | - | - | sprintf string | 3 | DLROOM_%d_%d || DLV%s_%d || DLCHEST_%s_%d
-no | func_8000E750 | 8000E750 | 0x988 | - | - | mojo:2 | func_8000B75C | audio collision random tu_18AA0 tu_26510 tu_304C0 tu_3E260 | 8 | -
-no | func_8000F0D8 | 8000F0D8 | 0x130 | - | func_80009F54 | - | func_80009850 | level resource | 0 | -
-no | func_8000F208 | 8000F208 | 0x5C | - | func_80009F54 | - | - | tu_18AA0 | 0 | -
-no | func_8000F264 | 8000F264 | 0x1A8 | - | func_80009F54 | - | - | string tu_66480 | 1 | -
-no | func_8000F40C | 8000F40C | 0x2C4 | - | - | mojo:1 | func_8000F6D0 | tu_1C7E0 tu_26510 tu_304C0 tu_46700 | 7 | -
-no | func_8000F6D0 | 8000F6D0 | 0x5C | - | func_8000F40C | - | - | tu_304C0 | 1 | -
-no | func_8000F72C | 8000F72C | 0x1DC | - | - | mojo:1 | - | audio tu_18AA0 tu_304C0 tu_46700 tu_7A8B0 | 0 | -
-no | func_8000F908 | 8000F908 | 0x398 | - | - | mojo:1 | - | audio tu_18AA0 tu_7A8B0 | 9 | -
-no | func_8000FCA0 | 8000FCA0 | 0x2F8 | - | - | mojo:1 | - | audio tu_18AA0 | 4 | -
+no | Chest_Update | 8000E54C | 0x9C | - | - | mojo:1 | - | tu_3E260 | 0 | -
+no | Area_MakeDialogNames | 8000E5E8 | 0x168 | - | Area_Enter | - | - | sprintf string | 3 | DLROOM_%d_%d || DLV%s_%d || DLCHEST_%s_%d
+no | MovingTrap_Update | 8000E750 | 0x988 | - | - | mojo:2 | func_8000B75C | audio collision random tu_18AA0 tu_26510 tu_304C0 tu_3E260 | 8 | -
+no | func_8000F0D8 | 8000F0D8 | 0x130 | - | Area_Enter | - | DelayLoop | level resource | 0 | -
+no | func_8000F208 | 8000F208 | 0x5C | - | Area_Enter | - | - | tu_18AA0 | 0 | -
+no | func_8000F264 | 8000F264 | 0x1A8 | - | Area_Enter | - | - | string tu_66480 | 1 | -
+no | MnemTarget_Update | 8000F40C | 0x2C4 | - | - | mojo:1 | func_8000F6D0 | tu_1C7E0 tu_26510 tu_304C0 tu_46700 | 7 | -
+no | func_8000F6D0 | 8000F6D0 | 0x5C | - | MnemTarget_Update | - | - | tu_304C0 | 1 | -
+no | MnemSpout_Update | 8000F72C | 0x1DC | - | - | mojo:1 | - | audio tu_18AA0 tu_304C0 tu_46700 tu_7A8B0 | 0 | -
+no | MnemDoor_Update | 8000F908 | 0x398 | - | - | mojo:1 | - | audio tu_18AA0 tu_7A8B0 | 9 | -
+no | MnemWater_Update | 8000FCA0 | 0x2F8 | - | - | mojo:1 | - | audio tu_18AA0 | 4 | -
 no | func_8000FF98 | 8000FF98 | 0x1C | - | - | tu_56610:1 tu_72FD0:1 | - | - | 0 | -
-no | func_8000FFB4 | 8000FFB4 | 0x84C | - | - | tu_66C50:1 tu_6BA50:1 tu_72FD0:1 | func_8000B6C8 | collision tu_1C7E0 tu_26510 tu_3E260 tu_66C50 tu_6BA50 tu_72FD0 vecmath | 7 | -
+no | Player_Slide | 8000FFB4 | 0x84C | - | - | tu_66C50:1 tu_6BA50:1 tu_72FD0:1 | Obj_SavePos | collision tu_1C7E0 tu_26510 tu_3E260 tu_66C50 tu_6BA50 tu_72FD0 vecmath | 7 | -
 no | func_80010800 | 80010800 | 0x138 | - | - | tu_46700:1 | - | audio tu_304C0 tu_66C50 tu_6BA50 tu_72FD0 | 1 | -
-no | func_80010938 | 80010938 | 0x180 | - | - | tu_66C50:1 tu_6BA50:1 tu_72FD0:1 | func_80009850 func_80009F54 func_8000CAC8 | audio dialog resource tu_19450 tu_1D580 tu_1FCA0 tu_26130 tu_272F0 | 1 | -
+no | GameOver_Update | 80010938 | 0x180 | - | - | tu_66C50:1 tu_6BA50:1 tu_72FD0:1 | DelayLoop Area_Enter func_8000CAC8 | audio dialog resource tu_19450 tu_1D580 tu_1FCA0 tu_26130 tu_272F0 | 1 | -
 no | func_80010AB8 | 80010AB8 | 0x8 | - | - | - | - | - | 0 | -
-no | func_80010AC0 | 80010AC0 | 0x22C | - | - | tu_19450:2 | func_8000E2E8 | camera tu_66C50 tu_6BA50 tu_72FD0 | 1 | -
-no | Item_LoadIcon | 80010CEC | 0x384 | - | func_8000AA30 | pause:1 | - | resource tu_1FCA0 | 1 | -
+no | Player_WarpTo | 80010AC0 | 0x22C | - | - | tu_19450:2 | Player_GiveControl | camera tu_66C50 tu_6BA50 tu_72FD0 | 1 | -
+no | Item_LoadIcon | 80010CEC | 0x384 | - | Hud_Update | pause:1 | - | resource tu_1FCA0 | 1 | -

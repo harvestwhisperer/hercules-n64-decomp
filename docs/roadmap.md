@@ -64,7 +64,7 @@ Tools: `tools/tu_scan.py` (per-gap evidence, `research/tu/<block>_text.tsv`),
   (`research/tu/review.spec`). `MATRIX.c` is now `src/game/matrix`. Of the two `.rodata`-forced
   pairs, `boot` (boot) and `Mtx3_RotateX` (vector math) start TUs.
   Medium confidence: `src/game/renderstate` (render state), `src/game/zlib_hook` (zlib yield
-  hook), and the exact start of `src/game/tu_304C0` (`func_8002F8C0`, or `func_8002F9F0`).
+  hook), and the exact start of `src/game/tu_304C0` (`Obj_Distance`, or `Obj_DistanceTo`).
   New evidence used: `.data` object padding (a lone word, then zeros to a 16-aligned start)
   and `.bss` gaps before a 16-aligned static; jump tables within one object are only
   8-aligned, so a 4-byte `.rodata` pad is no boundary but an 8-byte one is.
@@ -175,10 +175,10 @@ from the `ultralib` submodule (headers only); a TU's exported prototypes and glo
     `src/game/harpy` 6/8
   - `src/game/geometry` 4/5: collision triangles from model commands, segment/triangle tests
 - [ ] open from that pass: `D_800BDD5C` is the effects volume to `audio` (scalar) and the base of
-  kill counters indexed by `Object.unk_34` to the enemies; `func_8007E248`'s arguments depend on
+  kill counters indexed by `Object.unk_34` to the enemies; `ParticleGen_Create`'s arguments depend on
   the effect type; `Object` fields are reused per object type (`unk_40`, `unk_7C`, `unk_80`, `unk_88`
   hold different things), which may want per-type unions; the harpy and witch call
-  `func_8002FAD4` with three of its four arguments (no prototype in their original source);
+  `Obj_PushOut` with three of its four arguments (no prototype in their original source);
   the resource TU's model tables (`D_800F8240`, `D_800F6F00`, `D_800F95B0`, ...) deserve typed
   declarations in `resource.h` (`src/game/geometry` casts)
 - [x] fourth pass, six workers, 8 TUs, 136 functions: 92 match in every version, 44 are C under
@@ -197,7 +197,7 @@ from the `ultralib` submodule (headers only); a TU's exported prototypes and glo
   harpy, Braxis) while `Minotaur_Create` matches; arrays the atlas splits into labels
   (`gIconTable`, `gSceneLights`, `gFloorNormal`, `gWallNormal`, `gMessageColor`,
   `gInventoryPage`, ...; element rows carry a note) until auto labels get a version prefix (below);
-  `func_8002F98C`/`func_8002F9F0` take floats, which needs `Trigger.unk_14`..`unk_1C` as `f32`;
+  `Obj_DistanceXZ`/`Obj_DistanceTo` take floats, which needs `Trigger.unk_14`..`unk_1C` as `f32`;
   npc's `.rodata` starts at us `0x80003EF0` (two "DLCHER_" strings now in `tu_56610`'s
   `D_80003EE8`); draw callbacks stored in `Object.update` return `s32`; `func_8001A64C` is called
   with three arguments by `Camera_SetViewRotation`
@@ -226,6 +226,31 @@ from the `ultralib` submodule (headers only); a TU's exported prototypes and glo
   `textures` → `Unk_80040184 *`, display-list count, skeleton scale, root node); the resource TU's
   model tables still want typed declarations in `resource.h`; `ModelActor_Draw` is written with
   macros where the ROM repeats ~30 fade cases
+- [x] sixth pass, six workers, 7 TUs, 306 functions: 253 match in every version, 53 are C under
+  `NON_MATCHING`:
+  - player characters: `src/game/hercules` (was `tu_6BA50`) 16/24, `src/game/iolaus` (was
+    `tu_66C50`) 16/23 ("Hercules" types 1–2, "Iolaus" types 3–4 in the `%CURRNAME` table;
+    `DLHERC_*` / `DLIOLAS_*` dialogs); hercules' `.rodata` now starts at us `0x800056E0`
+  - `src/game/level` 44/51: per-area scripts (`*_InitScripts`), front end, demo, story pictures,
+    credits
+  - `tu_304C0` 60/69: the shared actor toolkit (distances, view cones, lock-on, damage, carrying
+    and throwing, spawners, pickups, sector tests)
+  - `tu_0A450` 59/68: area entry, player switching, HUD, warps, chests, traps, Mnemosyne objects,
+    game over; `tu_7A8B0` 53/66: visual effects (particle generator, ambient particles, weather,
+    special-attack effects); `tu_11E80` 5/5: an unused display-list builder (no caller in any ROM)
+  - `Trigger` position fields are `f32` (five functions match with it); `modern-asn64.py` shares
+    one `nop` between an `mfhi` hazard and a following `mul.s`/`mult`
+  - `tools/assets/extract.py`: images (PNG, indexed PNG with the TLUT), texture banks, libmus
+    samples (AIFC + WAV), effects and songs (raw), for every version (`docs/assets.md`)
+- [ ] open from that pass: `D_800BDD5C` is the effects volume in `audio.c` but a per-group kill
+  counter array (`[unk_34]++`) in the enemy TUs; `tu_66480.h` level-object slots and
+  `gWallObject` declared `s32` hold `Object *`; `Object.unk_190` is an `Object *`;
+  `gSceneLights` and `gMenuResIds` are declared locally in two files each;
+  `func_8007E248`'s position/rotation parameters (`f32 *`, `s32 *`) are passed through casts;
+  `Item_ShowPickup` takes the item (dialog.c calls it without); no internal TU boundary was found
+  in `tu_304C0`, `tu_0A450` or `tu_7A8B0` (two unproven candidates in `tu_0A450`); assets: models,
+  ska, mojo, dialog and strings are not extracted, songs not converted, p1999's headerless VADPCM
+  has no codebook
 - [ ] splat names its automatic labels from each version's own address, so a deleted row or a new
   size can make a version's auto label collide with an atlas name from another version (seen in
   p2000 and PAL); keep such rows until splat's auto names get a version prefix

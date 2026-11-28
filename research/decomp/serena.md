@@ -18,7 +18,7 @@ The playable character of player type 5 and her idle (NPC) form. Proposed TU nam
   `DLHIND_FORGE`, `DLHIND_OLYMPUS`, `DLHIND_SEAPATH`). "Hind" = the Golden Hind, Serena's
   identity in the series (Mnem's TU also starts `DLHIND_MNEM_DEFEATED`).
 - **Player type 5**: `Pause_Update` accepts START only while the player object's `unk_170` is
-  `Serena_Update` for type 5 (`func_8006DAAC` 1–2, `func_800680BC` 3–4).
+  `Serena_Update` for type 5 (`Hercules_Update` 1–2, `Iolaus_Update` 3–4).
 - **Bow**: B draws the bow (animation 0x67) and, held, aims (0x68, pitch from the stick through
   `func_8003FC00`); release fires `tu_56610/Arrow_CreatePlayer` (creates a projectile object with an
   effect and a sound). In the first-person camera (mode 4) B shoots straight at the aim target
@@ -31,8 +31,8 @@ main update `Serena_Update` (the player object's `unk_170`) with its helpers (se
 actions, collision scan, hit taken), the locked-control and scripted-walk updates, walk-path
 setup, the first-person aim selection (also called by the camera's first-person mode) and
 footsteps. The layout follows the other player TUs (`tu_66C50`, `tu_6BA50`): the same call
-sequence (`Trigger_Update`, `iatan2`, `func_8000BF04`, rumble) appears in `func_800680BC` and
-`func_8006DAAC`.
+sequence (`Trigger_Update`, `iatan2`, `func_8000BF04`, rumble) appears in `Iolaus_Update` and
+`Hercules_Update`.
 
 Player object fields used here: `unk_40` action state (7 busy: stagger/shot/death, 9 → 7 when hit,
 10 hold pose), `unk_44` stick speed 0..82, `unk_48` ground state (0 ground, 1 jumping/falling,
@@ -57,23 +57,23 @@ from 0xF, two boxes (head, body) of 8 corners), `D_800B7808`/`D_800B780C` (foots
 
 | Function | What | Callers | Status | Proposed name |
 |---|---|---|---|---|
-| `Serena_LoadModel` | alloc tag 1: model slot 5 (0x4B7), animations 0x5F, 0x62 | `level/func_8003843C`, `level/func_80039054` | matching | `Serena_LoadModel` (tentative) |
-| `Serena_LoadPlayer` | alloc tag 9: 18 player animations, HUD images `D_800BD214..D_800BD228` (two TLUTs through `Tlut_ClearAlphaAt`), then the same as `Serena_LoadModel` (inlined by hand) | `tu_0A450/func_80009F54`, `func_8000C1B4` | matching (PAL IDs with `RES()`) | `Serena_LoadPlayer` (tentative) |
-| `Serena_CreateNpc` | create the idle form (type 0x31) at (x, y, z) with the area's `gSerenaDialogs` dialog trigger; slot `D_800BCA38[5]`, dialog camera `D_80145F70[11]` | `level/func_8003843C`, `level/func_80039054` (when the player is another character) | NON_MATCHING: int→float conversion scheduling (8 insns) | `Serena_CreateNpc` (tentative) |
-| `Serena_InitNpc` | the same on an existing object (`D_800BCA38[obj->unk_10]`) | `tu_0A450/func_8000C1B4` | NON_MATCHING: same (8 insns) | `Serena_InitNpc` (tentative) |
+| `Serena_LoadModel` | alloc tag 1: model slot 5 (0x4B7), animations 0x5F, 0x62 | `level/func_8003843C`, `level/Olympus_InitScripts` | matching | `Serena_LoadModel` (tentative) |
+| `Serena_LoadPlayer` | alloc tag 9: 18 player animations, HUD images `D_800BD214..D_800BD228` (two TLUTs through `Tlut_ClearAlphaAt`), then the same as `Serena_LoadModel` (inlined by hand) | `tu_0A450/Area_Enter`, `Player_Switch` | matching (PAL IDs with `RES()`) | `Serena_LoadPlayer` (tentative) |
+| `Serena_CreateNpc` | create the idle form (type 0x31) at (x, y, z) with the area's `gSerenaDialogs` dialog trigger; slot `D_800BCA38[5]`, dialog camera `D_80145F70[11]` | `level/func_8003843C`, `level/Olympus_InitScripts` (when the player is another character) | NON_MATCHING: int→float conversion scheduling (8 insns) | `Serena_CreateNpc` (tentative) |
+| `Serena_InitNpc` | the same on an existing object (`D_800BCA38[obj->unk_10]`) | `tu_0A450/Player_Switch` | NON_MATCHING: same (8 insns) | `Serena_InitNpc` (tentative) |
 | `Serena_NpcUpdate` | idle update: distance cull, land once, face the player, animation 0x62 unless a dialog animates | `unk_170` of the two above | matching | `Serena_NpcUpdate` (tentative) |
-| `Serena_Create` | create the player form (type 0xD, `unk_170 = Serena_Update`, health 1500), set up the walk path | `tu_0A450/func_80009F54` | NON_MATCHING: `-1` constant and slot stores scheduled differently (14 insns) | `Serena_Create` (tentative) |
-| `Serena_Init` | the same on an existing object | `tu_0A450/func_8000C1B4` | matching | `Serena_Init` (tentative) |
-| `Serena_Die` | death: fall, fade sfx/music/model, then free tag 9 and `func_80010938` (sets `D_800BDE10`; the game-over sequence, unconfirmed) | `unk_170` from `Serena_Update` | matching | `Serena_Die` (tentative) |
+| `Serena_Create` | create the player form (type 0xD, `unk_170 = Serena_Update`, health 1500), set up the walk path | `tu_0A450/Area_Enter` | NON_MATCHING: `-1` constant and slot stores scheduled differently (14 insns) | `Serena_Create` (tentative) |
+| `Serena_Init` | the same on an existing object | `tu_0A450/Player_Switch` | matching | `Serena_Init` (tentative) |
+| `Serena_Die` | death: fall, fade sfx/music/model, then free tag 9 and `GameOver_Update` (sets `D_800BDE10`; the game-over sequence, unconfirmed) | `unk_170` from `Serena_Update` | matching | `Serena_Die` (tentative) |
 | `Serena_AimPitch` | pitch (+0x2000) from her eye (275; others 200) to a target's head (player types 1–4: 225, 5: 165, types 0x1C/0x1D: 0, else 230) | `Serena_Update` | NON_MATCHING: `head` in `$v1` not `$v0` (8 insns) | `Serena_AimPitch` (tentative) |
-| `Serena_Jump` | jump: R (`gContPressed & 0x10`) outside areas 0x18–0x2B/0x37–0x3B; vel 2700, gravity 11500 − 475 while jumping, 5750 otherwise. p2000: L (0x20) high jump 7600 | `Serena_Update`, `tu_0A450/func_8000FFB4` | matching (us, p2000) | `Serena_Jump` (tentative) |
-| `Serena_Update` | main player update (see the code comment) | `unk_170`; tested by `Pause_Update`, `tu_0A450/func_8000FFB4`, `func_8000E2E8` | NON_MATCHING: register allocation / layout (0x1448 vs 0x1430) | `Serena_Update` (tentative) |
+| `Serena_Jump` | jump: R (`gContPressed & 0x10`) outside areas 0x18–0x2B/0x37–0x3B; vel 2700, gravity 11500 − 475 while jumping, 5750 otherwise. p2000: L (0x20) high jump 7600 | `Serena_Update`, `tu_0A450/Player_Slide` | matching (us, p2000) | `Serena_Jump` (tentative) |
+| `Serena_Update` | main player update (see the code comment) | `unk_170`; tested by `Pause_Update`, `tu_0A450/Player_Slide`, `Player_GiveControl` | NON_MATCHING: register allocation / layout (0x1448 vs 0x1430) | `Serena_Update` (tentative) |
 | `Serena_UpdateSector` | sector change: camera-path sectors (kind 1: walk path / fixed camera), kind 3 sets `D_800BD2D4`, `Camera_SetSectorPreset`; leaving all sectors restores the follow camera. String `"Camera index: %d referes to invalid path.\n"` | `Serena_Update` | matching | `Serena_UpdateSector` (tentative) |
-| `Serena_Actions` | actions: bow (aim/shoot), first-person shot with damage per target type, Z lock-on (`func_80031380` nearest, `func_80031474` next, held 1 s releases), movement animation | `Serena_Update` | NON_MATCHING: layout; `Thief_Contact` arity (below) | `Serena_Actions` (tentative) |
+| `Serena_Actions` | actions: bow (aim/shoot), first-person shot with damage per target type, Z lock-on (`Obj_FindNearest` nearest, `LockOn_Next` next, held 1 s releases), movement animation | `Serena_Update` | NON_MATCHING: layout; `Thief_Contact` arity (below) | `Serena_Actions` (tentative) |
 | `Serena_ScanContacts` | collision scan over the object pool: enemy contact handlers, hurt sound + `Serena_TakeHit`, interaction target icon (`unk_34`: 0x10 townsperson, 0x12 type 0x39, 0x15 readable 3/0x48 → `D_801460CC`) | `Serena_Update` | NON_MATCHING: registers; `Thief_Contact` arity | `Serena_ScanContacts` (tentative) |
 | `Serena_TakeHit` | hit taken: stagger 0x6B and accumulate damage; at 300 knocked down (0x6C front / 0x6D, `func_80030EF0`) | `Serena_ScanContacts`, `tu_56610/Arrow_Update`, `tu_0A450/func_80010800`, `tu_7A8B0/func_800805C4` | NON_MATCHING: return value register (30 insns) | `Serena_TakeHit` (tentative) |
-| `func_80075940` | update with the controls locked: idle animation, stay on the floor | `tu_0A450/func_8000E3A4` (as `unk_170`) | matching | — |
-| `Serena_WalkPath` | walk the scripted path (speed 0x616, run anim 0x61); at the end hand control back (one point early in a demo, then `D_800BDB24 = 1`) | `unk_170` from `Serena_UpdateSector`, `Serena_InitPath`; `tu_0A450/func_80009F54`, `func_80010AC0`, `func_8000E2E8`, `func_8000DCF0` | NON_MATCHING: float regs, call-arg order (11 insns) | `Serena_WalkPath` (tentative) |
+| `func_80075940` | update with the controls locked: idle animation, stay on the floor | `tu_0A450/Player_TakeControl` (as `unk_170`) | matching | — |
+| `Serena_WalkPath` | walk the scripted path (speed 0x616, run anim 0x61); at the end hand control back (one point early in a demo, then `D_800BDB24 = 1`) | `unk_170` from `Serena_UpdateSector`, `Serena_InitPath`; `tu_0A450/Area_Enter`, `Player_WarpTo`, `Player_GiveControl`, `Warp_Update` | NON_MATCHING: float regs, call-arg order (11 insns) | `Serena_WalkPath` (tentative) |
 | `Serena_InitPath` | walk path per area (0x14: 1 point; 0x3D: 11 points, starts walking) | `Serena_Create`, `Serena_Init` | matching | `Serena_InitPath` (tentative) |
 | `Player_FindAimTarget` | first-person aim target: project each object's two aim boxes, keep the nearest box covering the screen centre in `gAimTarget`; returns the object | `camera/func_80029FE0` (types 14..29) | NON_MATCHING: aim pointer copy + store scheduling (layout and frame match) | `Player_FindAimTarget` (tentative) |
 | `Serena_Footsteps` | footsteps by surface and animation (5000 range), swim splashes | `Serena_Update`, `Serena_WalkPath` | matching | `Serena_Footsteps` (tentative) |
@@ -104,7 +104,7 @@ Totals: 20 functions, 10 matching, 10 NON_MATCHING (readable C for all).
 | `Serena_InitPath` | `Serena_InitPath` | tentative | path per area |
 | `Player_FindAimTarget` | `Player_FindAimTarget` | tentative | first-person aim (camera calls it) |
 | `Serena_Footsteps` | `Serena_Footsteps` | tentative | as `Thief_Footsteps` etc. |
-| `gAimTarget` | `gAimTarget` | tentative | written by `Player_FindAimTarget`, read by `Serena_Actions` (+ HUD `func_8000AA30`) |
+| `gAimTarget` | `gAimTarget` | tentative | written by `Player_FindAimTarget`, read by `Serena_Actions` (+ HUD `Hud_Update`) |
 | `gSerenaDialogs` | `gSerenaDialogs` | tentative | per-area `DLHIND_*` names (as `gChironDialogs`) |
 | `gAimBoxes` | `gAimBoxes` | tentative | read only by `Player_FindAimTarget` |
 | `gSerenaPath` | `gSerenaPath` | tentative | walked by `Serena_WalkPath` |
@@ -139,12 +139,12 @@ is Iolaus.
 - `Object`: split pads `unk_A8` (previous animation), `unk_120` (f32, scan reach), `unk_178`
   (`void *`, animation state `Unk_80074730`: `u16 *unk_0` header with the frame count at [1],
   `f32 unk_1C` current frame). New types in `unknown.h`: `Unk_800BDD28`, `Unk_80074730`,
-  `Unk_80146078` (lock-on candidate `{Object *obj; s16 dist;}`, `D_80146078[10]`),
+  `Unk_80146078` (lock-on candidate `{Object *obj; s16 dist;}`, `gLockOnList[10]`),
   `Unk_800B549C` (`gLevelTable` entry `{mojoId, texBankId, char name[12]}`; `D_800B54A4` is
   `gLevelTable[0].name`).
 - **`Thief_Contact` arity**: every call site (all 9: `tu_56610/Arrow_Update`,
-  `tu_66C50/func_80069990`, `tu_304C0/func_80031AB0`, `func_80034F4C`, `tu_6BA50/func_8006F578`,
-  `func_80070848` x2, and here `Serena_ScanContacts` (`…, 0, 0, flag`), `Serena_Actions` (`…, 0, 0, 1`))
+  `tu_66C50/Iolaus_ScanContacts`, `tu_304C0/Obj_BumpActors`, `func_80034F4C`, `tu_6BA50/Hercules_ScanContacts`,
+  `Hercules_Spells` x2, and here `Serena_ScanContacts` (`…, 0, 0, flag`), `Serena_Actions` (`…, 0, 0, 1`))
   stores a ninth argument at `0x20($sp)`, the shape of `Cyclops_Collide`'s 9 parameters. The
   `thief.h` prototype has 8; proposed: add the ninth parameter. Until then the two calls here
   are written with 8 under `NON_MATCHING`.
@@ -155,10 +155,10 @@ is Iolaus.
 
 Prototypes added to other headers (signatures from the callees' argument use):
 `tu_0A450.h` `func_8000BF04(Object *, f32 floorY)`, `func_8000C764(Object *)`,
-`func_8000C7F8(Object *, Object *target)`, `func_8000FF98(Object *, s32 damage)` (health -=, clamp
-0), `func_8000FFB4(Object *)`, `func_80010938(Object *)`; `tu_304C0.h` `func_80030EF0`,
-`func_80031380`, `func_80031474`, `func_8003249C`, `func_8003266C`, `func_80032B9C(obj, x, z)`
-(finds the sector, sets `unk_80`), `func_80032FB8`, `func_80033938`, `func_80033A1C`,
+`Player_ChooseAttack(Object *, Object *target)`, `func_8000FF98(Object *, s32 damage)` (health -=, clamp
+0), `Player_Slide(Object *)`, `GameOver_Update(Object *)`; `tu_304C0.h` `func_80030EF0`,
+`Obj_FindNearest`, `LockOn_Next`, `Spawner_Contact`, `func_8003266C`, `Obj_UpdateSector(obj, x, z)`
+(finds the sector, sets `unk_80`), `Pickup_Contact`, `func_80033938`, `func_80033A1C`,
 `func_800349A0`; `tu_3E260.h` `func_8003F874(s32)`, `func_8003FC00(obj, value, min, max)`,
 `func_80040014(obj, anim, speed, s32, f32)`; `tu_7A8B0.h` `func_8007DBB8(void)`,
 `func_8007DBE4(obj, u8 *color)`, `func_8007DF00(obj, u8 *color, s32)`; new `ares.h`

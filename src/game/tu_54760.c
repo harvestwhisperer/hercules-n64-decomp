@@ -90,7 +90,7 @@ void func_80053CEC(Object *obj) {
         gFloorY = obj->unk_138;
         Obj_MoveAndLand(obj, 0);
         obj->unk_138 = gFloorY;
-        func_80031AB0(obj, 100, 50, 100, 100, 0);
+        Obj_BumpActors(obj, 100, 50, 100, 100, 0);
     }
     if (done == 1) {
         if (obj->unk_34 > 0) {
@@ -104,7 +104,7 @@ void func_80053CEC(Object *obj) {
     }
     if (obj->unk_18 <= 0) {
         obj->unk_18 = 1;
-        func_80032E68(obj);
+        Obj_DropItem(obj);
         obj->destroy(obj);
     }
 }
@@ -123,7 +123,7 @@ void func_80053F14(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
     f32 dz;
     s32 dist;
 
-    func_8003390C(obj);
+    Obj_ReleaseAttackSlot(obj);
     hi48 = (u32)obj->unk_48 >> 16;
     facing = obj->unk_48 & 0xFFFF;
     walkTimer = (u32)obj->unk_44 >> 16;
@@ -172,9 +172,9 @@ void func_80053F14(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
             obj->vel[0] = func_8001C724(180, obj->unk_8) * 2;
             obj->vel[2] = func_8001C6E4(180, obj->unk_8) * 2;
             Obj_ApplyVelocity(obj);
-            if (func_80032960(obj, 4)) {
+            if (Obj_InSectorKind(obj, 4)) {
                 func_8000B730(obj);
-                func_80031F44(obj, D_800BD2D0, 4);
+                Obj_TurnToward(obj, D_800BD2D0, 4);
                 ModelActor_SetAnim(obj, 0x118, 0x100);
             }
         }
@@ -242,7 +242,7 @@ void func_80053F14(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
  * path; within 500 leaps at them (0x119, upward speed 1900, cry) unless blocked. Faces them
  * while they are busy (unk_C4 >= 0xA80). */
 #ifdef NON_MATCHING
-/* anim = 0x11A lands in the delay slot of the func_800338C0 call instead of the branch after it,
+/* anim = 0x11A lands in the delay slot of the Obj_TakeAttackSlot call instead of the branch after it,
  * and the 4000.0f argument of the leap cry is loaded earlier. */
 void func_800544E0(Object *obj, s32 dist) {
     s32 hi48;
@@ -261,16 +261,16 @@ void func_800544E0(Object *obj, s32 dist) {
 
     if (dist > 500) {
         anim = 0x11A;
-        if (func_800338C0(obj)) {
+        if (Obj_TakeAttackSlot(obj)) {
             speed = 0x180;
             angle = atan2s(obj->unk_FC[0] - D_800BD2D0->unk_FC[0], obj->unk_FC[2] - D_800BD2D0->unk_FC[2]) & 0xFFFF;
             obj->unk_8 = AngleApproach((angle + 0x8000) & 0xFFFF, obj->unk_8 & 0xFFFF, 3);
             obj->vel[0] = func_8001C724(1200, obj->unk_8);
             obj->vel[2] = func_8001C6E4(1200, obj->unk_8);
             Obj_ApplyVelocity(obj);
-            if (func_80032960(obj, 4)) {
+            if (Obj_InSectorKind(obj, 4)) {
                 func_8000B730(obj);
-                func_80031F44(obj, D_800BD2D0, 4);
+                Obj_TurnToward(obj, D_800BD2D0, 4);
                 anim = 0x118;
                 speed = 0x100;
             }
@@ -286,12 +286,12 @@ void func_800544E0(Object *obj, s32 dist) {
             }
         }
     } else if (D_800BD2D0->unk_C4 < 0xA80) {
-        func_8000B6C8(obj);
+        Obj_SavePos(obj);
         obj->vel[0] = func_8001C724(1200, obj->unk_8);
         obj->vel[2] = func_8001C6E4(1200, obj->unk_8);
         Obj_ApplyVelocity(obj);
-        if (func_80032960(obj, 4)) {
-            func_80031F44(obj, D_800BD2D0, 4);
+        if (Obj_InSectorKind(obj, 4)) {
+            Obj_TurnToward(obj, D_800BD2D0, 4);
             anim = 0x118;
             speed = 0x100;
         } else {
@@ -336,17 +336,17 @@ void func_800547BC(Object *obj) {
 }
 
 /* Hurt: cry and hit effect; while knocked back (0x11D) is thrown backwards between animation
- * times 7 and 21 and lands (func_80034CD4) at 19..24; then recovers (0x11E) and returns to
+ * times 7 and 21 and lands (Actor_PlayFootstep) at 19..24; then recovers (0x11E) and returns to
  * func_80054D70. */
 void func_80054890(Object *obj) {
     s32 done;
 
-    func_8000B6C8(obj);
-    func_8003390C(obj);
+    Obj_SavePos(obj);
+    Obj_ReleaseAttackSlot(obj);
     if (obj->unk_170 != func_80054890) {
         func_800547BC(obj);
         obj->unk_170 = func_80054890;
-        func_8007E248(6, (s32)obj->unk_FC, 0, 16, 16, 0, (Object *)11,
+        ParticleGen_Create(6, (s32)obj->unk_FC, 0, 16, 16, 0, (Object *)11,
                       (Object *)(s32)(obj->unk_12C - 50.0f), 300, 150, -1300, (void *)15, 1);
     }
     done = ModelActor_AnimOnce(obj);
@@ -361,11 +361,11 @@ void func_80054890(Object *obj) {
             gFloorY = obj->unk_138;
             Obj_MoveAndLand(obj, 0);
             obj->unk_138 = gFloorY;
-            func_8003541C(obj);
-            func_80031AB0(obj, 100, 50, 100, 100, 0);
+            Actor_FloorHazard(obj);
+            Obj_BumpActors(obj, 100, 50, 100, 100, 0);
         }
         if (obj->unk_DC == 0 && !(obj->unk_124 < 19.0f) && obj->unk_124 < 24.0f) {
-            func_80034CD4(obj, -1);
+            Actor_PlayFootstep(obj, -1);
             obj->unk_DC = 5;
         }
     }
@@ -393,7 +393,7 @@ void func_80054B8C(Object *obj) {
     s32 hi44;
     s32 heading;
 
-    func_8003390C(obj);
+    Obj_ReleaseAttackSlot(obj);
     toPlayer = obj->unk_48 & 0xFFFF;
     turnTimer = obj->unk_44 & 0xFFFF;
     state = obj->unk_74 & 0xFFFF;
@@ -453,11 +453,11 @@ void func_80054D70(Object *obj) {
     s32 dist;
 
     if (obj->unk_B4 <= 0) {
-        func_8003390C(obj);
+        Obj_ReleaseAttackSlot(obj);
         func_80053CEC(obj);
         return;
     }
-    func_8000B6C8(obj);
+    Obj_SavePos(obj);
     obj->unk_E0 = 0;
     if (!ModelActor_AnimLoop(obj)) {
         switch (obj->unk_A4) {
@@ -470,17 +470,17 @@ void func_80054D70(Object *obj) {
                     obj->vel[1] -= gDeltaTime * 11500.0f;
                     obj->unk_FC[1] += obj->vel[1] * gDeltaTime;
                     obj->unk_FC[2] += obj->vel[2] * D_800A9528 / 100.0f;
-                    if (func_80032960(obj, 4)) {
+                    if (Obj_InSectorKind(obj, 4)) {
                         func_8000B730(obj);
                     }
                     gFloorY = obj->unk_138;
                     Obj_MoveAndLand(obj, 0);
                     obj->unk_138 = gFloorY;
-                    func_8003541C(obj);
-                    func_80031AB0(obj, 100, 50, 100, 100, 0);
+                    Actor_FloorHazard(obj);
+                    Obj_BumpActors(obj, 100, 50, 100, 100, 0);
                 }
                 if (obj->unk_DC == 0 && !(obj->unk_124 < 24.0f) && obj->unk_124 < 29.0f) {
-                    func_80034CD4(obj, -1);
+                    Actor_PlayFootstep(obj, -1);
                     obj->unk_DC = 5;
                 }
                 return;
@@ -501,13 +501,13 @@ void func_80054D70(Object *obj) {
     if (obj->unk_10 == 0x24) {
         range = 1600;
     }
-    if (D_800BD2D0->unk_B4 <= 0 && range + 100 > func_8002F8C0(obj, D_800BD2D0, 1, 1)) {
+    if (D_800BD2D0->unk_B4 <= 0 && range + 100 > Obj_Distance(obj, D_800BD2D0, 1, 1)) {
         dist = range + 100;
     } else {
-        dist = func_8002F8C0(obj, D_800BD2D0, 1, 1);
+        dist = Obj_Distance(obj, D_800BD2D0, 1, 1);
     }
-    if (func_80033D74(obj, dist, range)) {
-        func_8003390C(obj);
+    if (Actor_OutOfRange(obj, dist, range)) {
+        Obj_ReleaseAttackSlot(obj);
         return;
     }
     if (D_800BCCD0 != 0) {
@@ -522,7 +522,7 @@ void func_80054D70(Object *obj) {
         gFloorY = obj->unk_138;
         Obj_MoveAndLand(obj, 1);
     } else {
-        if (obj->unk_D4 != 0 || func_80030F68(obj, D_800BD2D0, 0x5000, 1)) {
+        if (obj->unk_D4 != 0 || Obj_InView(obj, D_800BD2D0, 0x5000, 1)) {
             if (!(guRandom() & 0xFF)) {
                 Audio_PlaySfxAt(guRandom() % 3 + 0x7B, 1, 4000.0f, obj->unk_FC, 0);
             }
@@ -539,11 +539,11 @@ void func_80054D70(Object *obj) {
         Obj_MoveAndLand(obj, 0);
     }
     obj->unk_FC[1] = obj->unk_138 = gFloorY;
-    func_8003541C(obj);
+    Actor_FloorHazard(obj);
     if (gWallObject != 0) {
         obj->unk_44 &= 0xFFFF0000;
     }
-    func_80031AB0(obj, 100, 50, 100, 100, 0);
+    Obj_BumpActors(obj, 100, 50, 100, 100, 0);
     if (gFloorObject != NULL) {
         func_80055848(obj, gFloorObject->unk_D8);
     } else {
@@ -594,17 +594,17 @@ s32 func_80055308(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
             switch (obj->unk_A4) {
                 case 0x119:
                     if (!(obj->unk_124 < 8.0) && obj->unk_124 < 19.0 && D_800C818C == 0 &&
-                        func_800310FC(obj, other, 0x6000, 500)) {
+                        Obj_CanHit(obj, other, 0x6000, 500)) {
                         if ((obj->unk_DC == 0) & !shielded) {
                             Audio_PlaySfxAt(guRandom() % 2 + 0x72, 0, 4000.0f, obj->unk_FC, 0);
                             obj->unk_DC = 8;
-                            func_8007E248(6, (s32)other->unk_FC, 0, 16, 16, 0, (Object *)11,
+                            ParticleGen_Create(6, (s32)other->unk_FC, 0, 16, 16, 0, (Object *)11,
                                           (Object *)(s32)(other->unk_12C - 50.0f), 300, 150, -1300,
                                           (void *)15, 1);
                         }
                         other->unk_28 = 0xAA;
                         other->unk_30 = 40;
-                        if (!func_80031770(obj, other, 14)) {
+                        if (!Obj_TakeDamage(obj, other, 14)) {
                             result |= 2;
                         } else {
                             other->unk_28 = 0;
@@ -646,7 +646,7 @@ s32 func_80055308(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
             }
             push = FALSE;
         }
-        dist = func_8002F8C0(other, obj, 0, 0);
+        dist = Obj_Distance(other, obj, 0, 0);
         if (dist > minDist) {
             if (damage == 0 || dist > maxDist) {
                 return result;
@@ -655,9 +655,9 @@ s32 func_80055308(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
         }
         if (push) {
             if (pushOther) {
-                func_8002FAD4(obj, other, minDist, dist);
+                Obj_PushOut(obj, other, minDist, dist);
             } else {
-                func_8002FAD4(other, obj, minDist, dist);
+                Obj_PushOut(other, obj, minDist, dist);
             }
         }
     }
@@ -667,15 +667,15 @@ s32 func_80055308(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
         obj->unk_30 = arg5;
         obj->unk_44 = obj->unk_48 = 0;
         obj->unk_74 = (obj->unk_74 & 0xFFFF0000) | 3;
-        if (func_80031770(other, obj, damage)) {
-            func_8003390C(obj);
+        if (Obj_TakeDamage(other, obj, damage)) {
+            Obj_ReleaseAttackSlot(obj);
             obj->unk_28 = 0;
             func_800547BC(obj);
             func_80053CEC(obj);
         } else {
             if (obj->unk_A4 == 0x119) {
                 func_800400D8(obj, 0x11D, 0x100, 11.0f, 0);
-            } else if (func_80030F68(obj, D_800BD2D0, 0x5000, 0)) {
+            } else if (Obj_InView(obj, D_800BD2D0, 0x5000, 0)) {
                 func_8003FD98(obj, 0x123, 0x100);
             } else {
                 func_8003FD98(obj, 0x122, 0x100);

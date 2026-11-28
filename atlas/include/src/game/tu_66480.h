@@ -37,6 +37,7 @@ extern s32 D_80151E84;
 extern s32 D_80151E88;
 extern s32 D_80151E8C;
 extern s32 D_80151E90;
+extern s32 D_801517C4;           /* gTriggers index */
 extern s32 D_80151E94;
 extern s32 D_80151E98;
 extern s32 D_80151E9C;
@@ -45,6 +46,8 @@ extern s32 D_80151EA8;
 extern s32 D_80151EAC;
 extern s32 D_80151EB0;
 extern s32 D_80151EB4;
+extern s32 D_80151EC4;           /* gTriggers index */
+extern s32 D_80151ECC;           /* gTriggers index (set by Farm_InitScripts) */
 extern s32 D_80151ED0;
 extern s32 D_80151ED4;
 extern s32 D_80151ED8;

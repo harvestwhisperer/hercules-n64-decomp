@@ -39,7 +39,7 @@ Evidence:
 
 | Function | What | Callers | Status | Proposed name |
 |---|---|---|---|---|
-| `Npc_PushOut` | push `other` out of an NPC's box/radius (per-type sizes) | `tu_66C50/func_80069990`, `func_8006F578`, `Serena_ScanContacts` | NON_MATCHING: abs temp in `$v1` instead of `$v0` | `Npc_PushOut` (tentative) |
+| `Npc_PushOut` | push `other` out of an NPC's box/radius (per-type sizes) | `tu_66C50/Iolaus_ScanContacts`, `Hercules_ScanContacts`, `Serena_ScanContacts` | NON_MATCHING: abs temp in `$v1` instead of `$v0` | `Npc_PushOut` (tentative) |
 | `Salmoneus_Create` | create Salmoneus (model 0x28, type 0x29), "DLSALMO_SHOPPING" | `actor_spawn` | NON_MATCHING: store scheduling | `Salmoneus_Create` (tentative) |
 | `Salmoneus_Update` | Salmoneus update | object `unk_170` | matching | `Salmoneus_Update` (tentative) |
 | `Chiron_Create` | create Chiron (model 0x27, type 0x28), his paths, `update = ModelActor_Draw` | `actor_spawn` | NON_MATCHING: store scheduling (paths and rest match) | `Chiron_Create` (tentative) |
@@ -52,8 +52,8 @@ Evidence:
 | `Cat_Create` | create the cat (model 0x2C, type 0x2E) | `actor_spawn` | NON_MATCHING: store scheduling | `Cat_Create` (tentative) |
 | `Cat_Update` | cat state machine (runs off when approached) | object `unk_170` | NON_MATCHING: frame 0x10 smaller, registers | `Cat_Update` (tentative) |
 | `func_80059EBC` | init a townsperson object (type 0x1E) | `mojo/Mojo_SetProperty` | NON_MATCHING: store scheduling | — |
-| `Townsperson_Hit` | attack on a townsperson: push out, hit test, knock over | `tu_304C0/func_80031AB0`, `Arrow_Update`, `func_80069990`, `func_8006F578`, `func_80070848`, `Serena_Actions`, `Serena_ScanContacts` | NON_MATCHING: block layout of the early returns, registers | `Townsperson_Hit` (tentative) |
-| `Townsperson_KnockOver` | knocked over: slide, tip over, count for the 0x5E/0x5F trigger groups, fade | `Townsperson_Hit`, `tu_304C0/func_80030824`, `func_80034248` | matching | `Townsperson_KnockOver` (tentative) |
+| `Townsperson_Hit` | attack on a townsperson: push out, hit test, knock over | `tu_304C0/Obj_BumpActors`, `Arrow_Update`, `Iolaus_ScanContacts`, `Hercules_ScanContacts`, `Hercules_Spells`, `Serena_Actions`, `Serena_ScanContacts` | NON_MATCHING: block layout of the early returns, registers | `Townsperson_Hit` (tentative) |
+| `Townsperson_KnockOver` | knocked over: slide, tip over, count for the 0x5E/0x5F trigger groups, fade | `Townsperson_Hit`, `tu_304C0/Carried_Update`, `func_80034248` | matching | `Townsperson_KnockOver` (tentative) |
 | `Obj_FadeOut` | fade out and destroy | `Townsperson_KnockOver` | matching | `Obj_FadeOut` (tentative) |
 | `func_8005A608` | create NPC model 0x2D, type 0x2F (no behaviour) | `actor_spawn` | NON_MATCHING: store scheduling | — |
 | `func_8005A724` | create NPC model 0x2E, type 0x30, "DLLG_START" | `actor_spawn` | NON_MATCHING: store scheduling | — |
@@ -69,7 +69,7 @@ Evidence:
 | `Farmer_Create` | create the farmer (model 0x36, type 0x36) | `actor_spawn` | NON_MATCHING: store scheduling | `Farmer_Create` (tentative) |
 | `func_8005B854` | create NPC model 0x37, type 0x37 (trigger `D_800C7FA8[unk_48]` later) | `actor_spawn` | NON_MATCHING: store scheduling | — |
 | `func_8005B994` | create roaming animal (model 0x33, type 0x3D) | `actor_spawn` | NON_MATCHING: store scheduling | — |
-| `func_8005BACC` | roaming animal: pick one of 4 points, walk (`func_80034D7C`) | object `unk_170` | NON_MATCHING: `% 4` temp register (2 insns) | — |
+| `func_8005BACC` | roaming animal: pick one of 4 points, walk (`Obj_MoveTowards`) | object `unk_170` | NON_MATCHING: `% 4` temp register (2 insns) | — |
 | `func_8005BC8C` | create hopping animal (model 0x32, type 0x3B) | `actor_spawn` | NON_MATCHING: store scheduling | — |
 | `func_8005BDD0` | hopping animal | object `unk_170` | matching | — |
 | `func_8005C028` | create small animal (slot 0x34 via `func_80026748`, type 0x3C) | `Mojo_LoadLevel` | NON_MATCHING: store scheduling | — |
@@ -102,8 +102,8 @@ in `Hephaestus_Talk` (`Dialog_CanStart(0)`).
 | `Zeus_Create` | `Zeus_Create` | tentative | "DLZEUS_START" |
 | `Farmer_Create` | `Farmer_Create` | tentative | "DLFARMR_START" |
 | `Npc_Update` | `Npc_Update` | tentative | shared `unk_170` of 8 NPCs |
-| `Npc_PushOut` | `Npc_PushOut` | tentative | per-NPC-type box, `func_8002FAD4` |
-| `Townsperson_Hit` | `Townsperson_Hit` | tentative | hit sound, `func_80031770`, knock-over |
+| `Npc_PushOut` | `Npc_PushOut` | tentative | per-NPC-type box, `Obj_PushOut` |
+| `Townsperson_Hit` | `Townsperson_Hit` | tentative | hit sound, `Obj_TakeDamage`, knock-over |
 | `Townsperson_KnockOver` | `Townsperson_KnockOver` | tentative | slides and tips `unk_4` to ±0x4000 |
 | `Obj_FadeOut` | `Obj_FadeOut` | tentative | `unk_18 -= 6`, then `destroy` |
 | `Npc_Footsteps` | `Npc_Footsteps` | tentative | step sounds at frames 8/24 |
@@ -121,17 +121,17 @@ in `Hephaestus_Talk` (`Dialog_CanStart(0)`).
   (atlas has `D_801465A8`/`D_801465B8` as separate labels: remove or keep as interior).
 - `D_800B5C40` is `s32[3]` (0xC; atlas `D_800B5C48` is its `[2]`).
 - `D_800B6088` is `gItems[4][0]` (interior label of `gItems`).
-- `func_8002F98C` takes `(Object *obj, f32 x, f32 z)` (asm moves `$a1`/`$a2` to FPRs), not
+- `Obj_DistanceXZ` takes `(Object *obj, f32 x, f32 z)` (asm moves `$a1`/`$a2` to FPRs), not
   `s32`. Not changed here: `tu_66480/Trigger_Update` (C, matching) passes `Trigger.unk_14`/`unk_1C`
   unconverted, so those fields are `f32` (kind 4/5 trigger point); fix the prototype and the
-  `Trigger` field types together (and `func_8002F9F0` likewise with `unk_14/18/1C`). The cat's
+  `Trigger` field types together (and `Obj_DistanceTo` likewise with `unk_14/18/1C`). The cat's
   C (`Cat_Update`, NON_MATCHING) calls it with ints until then.
 - `.rodata` of `src/game/npc` starts at 0x80003EF0 (US; others shifted alike): the two "DLCHER_"
   strings of `gChironDialogs` belong to this TU (currently inside `tu_56610`'s `D_80003EE8`).
 - `D_80151818`, `D_8015181C`, `D_8015186C`, `D_80151870`, `D_80151874`, `D_80151E68`,
   `D_80151E70`, `D_80151EE8`, `D_80151F00`: trigger indices and counters of the knock-over
-  groups (also used by `Level_SetupEnvironment`, `Mojo_LoadLevel`, `func_80037714`,
-  `func_8000AA30`); owner unknown, declared `extern` in `npc.c` for now.
+  groups (also used by `Level_SetupEnvironment`, `Mojo_LoadLevel`, `Farm_InitScripts`,
+  `Hud_Update`); owner unknown, declared `extern` in `npc.c` for now.
 - `D_800BCA38` (`Object *[]`, by model slot) and `D_80145F70` (`Object *[]`, dialog camera
   targets) have no owner header yet; declared in `npc.c` like `dialog.c`/`mnem.c` do.
 

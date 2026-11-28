@@ -1071,3 +1071,172 @@ date,old,new,reason
 2026-11-27,src/game/tu_3E260,src/game/model,"model actor TU: RSP model converters (""wrong rsp vers"", MTXLOAD/VTXLOAD/TRI), model actor create/draw/animation API"
 2026-11-27,src/game/tu_1FCA0,src/game/draw2d,"2D drawing: bitmap font text (""Bad fontid""), image blits, dissolve, TLUT alpha helpers"
 2026-11-27,src/game/tu_72FD0,src/game/serena,"player type 5, ""Serena"" in the %CURRNAME table D_800B5F98; DLHIND_* dialogs (the Golden Hind)"
+2026-11-27,func_8006AE50,Hercules_LoadModel,"player types 1-2 = ""Hercules"" in the %CURRNAME table; loads models 0x49A/0x49B"
+2026-11-27,func_8006AEC0,Hercules_LoadPlayer,as Serena_LoadPlayer
+2026-11-27,func_8006B460,Hercules_CreateNpc,idle form with the area's DLHERC_* dialog trigger
+2026-11-27,func_8006B5F0,Hercules_InitNpc,idle form on an existing object
+2026-11-27,func_8006B780,Hercules_NpcUpdate,idle form update
+2026-11-27,func_8006B884,Hercules_Create,player object creator for types 1-2
+2026-11-27,func_8006B9EC,Hercules_Init,player init on an existing object
+2026-11-27,func_8006BB44,Hercules_Die,death update
+2026-11-27,func_8006BD88,Hercules_AnimMove,velocity per animation frame
+2026-11-27,func_8006C868,Hercules_Attack,attack buttons
+2026-11-27,func_8006CCA8,Hercules_Actions,as Serena_Actions; func_8000BF04 calls it for types 1-2
+2026-11-27,func_8006D908,Hercules_Jump,as Serena_Jump (p2000 flag block)
+2026-11-27,func_8006DAAC,Hercules_Update,player update tested by Pause_Update for types 1-2
+2026-11-27,func_8006F320,Hercules_UpdateSector,as Serena_UpdateSector
+2026-11-27,func_8006F578,Hercules_ScanContacts,as Serena_ScanContacts
+2026-11-27,func_80070848,Hercules_Spells,magic items on the C buttons (behaviour)
+2026-11-27,func_8007155C,Hercules_TakeHit,as Serena_TakeHit
+2026-11-27,func_80071720,Hercules_WalkPath,as Serena_WalkPath
+2026-11-27,func_8007193C,Hercules_InitPaths,sets up gHerculesPaths per area
+2026-11-27,func_800720E8,Hercules_Footsteps,as Serena_Footsteps
+2026-11-27,D_800B69D0,gHerculesDialogs,per-area DLHERC_* dialog names
+2026-11-27,D_80152170,gHerculesPaths,walk paths of Hercules_WalkPath
+2026-11-27,func_80066050,Iolaus_DestroyTrails,destroys the staff trail objects unk_78/7C/84
+2026-11-27,func_800660BC,Iolaus_Destroy,player object's destroy
+2026-11-27,func_800660EC,Iolaus_LoadPlayer,"player types 3-4 = ""Iolaus"" in the %CURRNAME table; as Serena_LoadPlayer"
+2026-11-27,func_80066364,Iolaus_LoadModel,loads models 0x5AB/0x5AC (io* textures)
+2026-11-27,func_800663F4,Iolaus_CreateNpc,idle form (type 0x2A) with its dialog trigger
+2026-11-27,func_800665D4,Iolaus_InitNpc,idle form on an existing object
+2026-11-27,func_800667B8,Iolaus_NpcUpdate,idle form update
+2026-11-27,func_800668BC,Iolaus_Create,player object creator (type 0xD)
+2026-11-27,func_80066B1C,Iolaus_Init,player init on an existing object
+2026-11-27,func_80066D74,Iolaus_Die,death update
+2026-11-27,func_80066F4C,Iolaus_AnimMove,velocity per animation frame
+2026-11-27,func_800675F0,Iolaus_ComboNext,starts the next staff combo hit
+2026-11-27,func_800676E4,Iolaus_Attack,attack buttons
+2026-11-27,func_800679D4,Iolaus_Actions,as Serena_Actions
+2026-11-27,func_80067F3C,Iolaus_Jump,as Serena_Jump (p2000 flag block)
+2026-11-27,func_800680BC,Iolaus_Update,player update tested by Pause_Update for types 3-4
+2026-11-27,func_80069738,Iolaus_UpdateSector,as Serena_UpdateSector
+2026-11-27,func_80069990,Iolaus_ScanContacts,as Serena_ScanContacts
+2026-11-27,func_8006A440,Iolaus_TakeHit,as Serena_TakeHit
+2026-11-27,func_8006A5E0,Iolaus_WalkPath,as Serena_WalkPath
+2026-11-27,func_8006A7E8,Iolaus_InitPath,as Serena_InitPath
+2026-11-27,func_8006AB78,Iolaus_Footsteps,as Serena_Footsteps
+2026-11-27,D_800B68C0,gIolausDialogs,per-area DLIOLAS_* dialog names
+2026-11-27,D_80151F40,gIolausPaths,walk paths of Iolaus_WalkPath
+2026-11-27,func_80037714,Farm_InitScripts,"area 0 ""farm"": DLCHER_* triggers"
+2026-11-27,func_80037BE0,AresLair_InitScripts,"area 0x2D ""areslair"""
+2026-11-27,func_80037C64,AstrLair_InitScripts,"area 0x17 ""astrlair"""
+2026-11-27,func_80037EA4,GrypLair_InitScripts,"area 0x36 ""gryplair"""
+2026-11-27,func_80038504,Traycus_InitScripts,"area 2 ""traycus"""
+2026-11-27,func_80038520,Forest_InitScripts,"area 1, ""DLFORES_SWITCH*"""
+2026-11-27,func_80038774,Cave_InitScripts,"area 0x2E ""cave"""
+2026-11-27,func_800387F8,Thrace_InitScripts,"area 7 ""thrace"""
+2026-11-27,func_80038880,Chasm_InitScripts,"area 5 ""chasm"""
+2026-11-27,func_800388F4,MnemLair_InitScripts,"area 0x14, ""DLHIND_MNEMLAIR_READ"""
+2026-11-27,func_80038A60,Gos_InitScripts,"area 0x32 ""gos"""
+2026-11-27,func_80039054,Olympus_InitScripts,"area 0x12 ""olympus"""
+2026-11-27,func_8003A6F4,FrontEnd_Draw,"update of the front-end controller, draws the front-end screens"
+2026-11-27,func_8003B250,FrontEnd_LogoUpdate,logo model object of FrontEnd_Init
+2026-11-27,func_8003B550,FrontEnd_PressStartUpdate,"press-start picture, starts the demo"
+2026-11-27,func_8003B684,FrontEnd_MenuUpdate,"""unknown level (%d) in gamefile[%d]""; save slots and volumes"
+2026-11-27,func_8003C0FC,FrontEnd_LanguageMenuUpdate,sets gLanguage
+2026-11-27,D_800BD9CC,gSkyObject,sky object of every area
+2026-11-27,D_800B59D6,sDemoState,"""unknown demo state"""
+2026-11-27,D_800B59D8,sDemoTimer,Demo_Update timer
+2026-11-27,D_800B59DA,sDemoIndex,Demo_Update demo index
+2026-11-27,D_800B59E0,gStoryDialogs,"char *[8] to ""DLSTR00_START""..""DLSTR07_START"""
+2026-11-27,D_800BDD48,gStoryPictureObj,story-picture actor
+2026-11-27,D_800B5490,gCreditsStringsId,Story_Command 5
+2026-11-27,D_800B5494,gCreditsStrings,Story_Command 6
+2026-11-27,D_800B5498,gCreditsLineCount,Story_Command 7
+2026-11-27,D_80146110,gCreditsNext,"Story_Command(6), Credits_Draw"
+2026-11-27,D_80146118,gCreditsLines,Credits_Draw
+2026-11-27,func_8002F8C0,Obj_Distance,distance between two objects
+2026-11-27,func_8002F98C,Obj_DistanceXZ,"horizontal distance from an object to (x, z)"
+2026-11-27,func_8002F9F0,Obj_DistanceTo,"distance from an object to (x, y, z)"
+2026-11-27,func_8002FAD4,Obj_PushOut,pushes two overlapping objects apart
+2026-11-27,func_8002FC2C,Throwable_Init,"barrels, milk cans and stones (MOJO kind 0x63)"
+2026-11-27,func_8002FC8C,Throwable_Fly,thrown object flight
+2026-11-27,func_800303AC,Obj_PickUp,picks up a throwable
+2026-11-27,func_80030468,Obj_Release,lets go of the carried object
+2026-11-27,func_80030588,Obj_PutDown,puts the carried object down or throws it
+2026-11-27,func_8003067C,Obj_Throw,throws the carried object
+2026-11-27,func_80030824,Carried_Update,carried object follows its carrier
+2026-11-27,func_80030F68,Obj_InView,view-cone and range test
+2026-11-27,func_8003109C,PointInCone,point inside a view cone
+2026-11-27,func_800310FC,Obj_CanHit,hit test against a target
+2026-11-27,func_800311B4,Obj_FacingEachOther,two objects face each other
+2026-11-27,func_80031380,Obj_FindNearest,nearest object of a type range in range
+2026-11-27,func_80031474,LockOn_Next,next lock-on target from gLockOnList
+2026-11-27,func_80031624,LockOn_Sort,sorts gLockOnList by distance
+2026-11-27,func_80031720,LockOn_Swap,swaps two lock-on entries
+2026-11-27,func_80031770,Obj_TakeDamage,applies damage to an object
+2026-11-27,func_800318C4,DazeFx_Spawn,dazed effect over a stunned actor
+2026-11-27,func_800319B4,DazeFx_Update,dazed effect update
+2026-11-27,func_80031AB0,Obj_BumpActors,push-out against nearby actors
+2026-11-27,func_80031F44,Obj_TurnToward,turns toward a point
+2026-11-27,func_80031FB0,Spawner_Update,enemy spawner ()FOTENT* objects)
+2026-11-27,func_8003249C,Spawner_Contact,spawner collision handler
+2026-11-27,func_80032960,Obj_InSectorKind,sector kind under an object
+2026-11-27,func_80032AB8,PointInSector,point in sector polygon (ObjectisInSector)
+2026-11-27,func_80032B9C,Obj_UpdateSector,tracks the object's sector
+2026-11-27,func_80032DC8,Pickup_Update,item pickup object
+2026-11-27,func_80032E68,Obj_DropItem,"drops an item (""+100 Health"", potions)"
+2026-11-27,func_80032FB8,Pickup_Contact,pickup collected on contact
+2026-11-27,func_800338C0,Obj_TakeAttackSlot,claims one of the attack slots around the player
+2026-11-27,func_8003390C,Obj_ReleaseAttackSlot,releases it
+2026-11-27,func_80033CD0,Obj_UpdateVisible,visibility by distance
+2026-11-27,func_80033D74,Actor_OutOfRange,enemy left its home range
+2026-11-27,func_80033DE4,Actor_Wander,enemy wanders around its home
+2026-11-27,func_80034158,Actor_Grabbed,actor held by the player
+2026-11-27,func_80034604,Actor_HeldHit,held actor is hit
+2026-11-27,func_800347D4,Actor_Release,held actor let go
+2026-11-27,func_80034CD4,Actor_PlayFootstep,footstep sound by surface
+2026-11-27,func_80034D7C,Obj_MoveTowards,"moves toward (x, y, z) until within minDist"
+2026-11-27,func_8003541C,Actor_FloorHazard,damaging floor under an actor
+2026-11-27,func_8003547C,Obj_CanMoveBack,free space behind
+2026-11-27,func_80035550,Obj_CanMoveForward,free space ahead
+2026-11-27,D_80146078,gLockOnList,"lock-on candidates, Unk_80146078[10]"
+2026-11-27,D_800B5480,sLockOnIndex,current lock-on entry
+2026-11-27,D_801460E0,sThrowSpeed,throw speed
+2026-11-27,D_80146060,sThrowStrength,throw strength
+2026-11-27,D_801460E4,gThrownObject,object thrown last (Obj_Throw)
+2026-11-27,func_80009850,DelayLoop,100000 isqrt calls only; PAL boot calls it 5 times
+2026-11-27,func_800099A8,Game_LoadSharedResources,"loads the whole-game models, skas and pictures"
+2026-11-27,func_80009E74,Area_SelectPlayerType,sets the player type per area
+2026-11-27,func_80009F54,Area_Enter,Mojo_LoadLevel + Level_InitScripts + creates the player
+2026-11-27,func_8000A418,Game_Start,"pause object and HUD, enters area 0x2C"
+2026-11-27,func_8000A570,Hud_DrawHealthBar,"player bar (18,12), enemy bar (18,23)"
+2026-11-27,func_8000A6B4,EnemyHealthBar_Create,creates the enemy health bar object
+2026-11-27,func_8000AA30,Hud_Update,"draws the HUD; ""Time Left: """
+2026-11-27,func_8000B684,Hud_Create,object with update Hud_Update
+2026-11-27,func_8000B6C8,Obj_SavePos,copies position and rotation aside
+2026-11-27,func_8000B6FC,Obj_RestorePos,restores them
+2026-11-27,func_8000B780,AreaExit_Update,MOJO kind 0x52 area exit
+2026-11-27,func_8000B8E8,TargetMarker_Update,follows the lock-on target
+2026-11-27,func_8000BC04,TrailEffect_Create,update is DrawTrailEffect
+2026-11-27,func_8000BEC4,Camera_Create,creates the camera object gCamera
+2026-11-27,func_8000C1B4,Player_Switch,"""Unknown player idx free/set"""
+2026-11-27,func_8000C7F8,Player_ChooseAttack,sets the attack kind
+2026-11-27,func_8000D78C,Item_ShowPickup,shows an item when its count rises
+2026-11-27,func_8000DCF0,Warp_Update,MOJO kind 0x53 WARP
+2026-11-27,func_8000E2E8,Player_GiveControl,sets the player type's update
+2026-11-27,func_8000E3A4,Player_TakeControl,clears it
+2026-11-27,func_8000E54C,Chest_Update,MOJO )CHEST objects
+2026-11-27,func_8000E5E8,Area_MakeDialogNames,"""DLROOM_%d_%d"", ""DLV%s_%d"", ""DLCHEST_%s_%d"""
+2026-11-27,func_8000E750,MovingTrap_Update,MOJO kind 0x50 LBBLADE/LBSLAB/LBSPIK
+2026-11-27,func_8000F40C,MnemTarget_Update,model MNTARGT
+2026-11-27,func_8000F72C,MnemSpout_Update,model MNSPOUT
+2026-11-27,func_8000F908,MnemDoor_Update,model MNDOOR
+2026-11-27,func_8000FCA0,MnemWater_Update,model MNGWATR
+2026-11-27,func_8000FFB4,Player_Slide,"slope push, then walk/run animations"
+2026-11-27,func_80010938,GameOver_Update,"game-over picture, restart at area 0x2C"
+2026-11-27,func_80010AC0,Player_WarpTo,places the player like warp state 3
+2026-11-27,D_800BCC90,gTargetMarker,lock-on target marker object
+2026-11-27,D_800BDA38,gItemModelActors,11 item model actors
+2026-11-27,D_800BCD08,gChestDialogNames,"""DLCHEST_%s_%d"" names"
+2026-11-27,D_800C7EA8,gLevelBoundsMin,level bounds (min)
+2026-11-27,D_800C7EB8,gLevelBoundsMax,level bounds (max)
+2026-11-27,func_8007E248,ParticleGen_Create,"""Unknown pgen type(a)""; generator object type 0x56"
+2026-11-27,func_8007E55C,ParticleGen_Update,"""Unknown pgen type(b)"", ""Unknown ptmgr state"""
+2026-11-27,func_8008131C,ParticleGen_Draw,draws the pgen particles
+2026-11-27,func_800820A4,Ambient_Create,"""Invalid amb type:%d"""
+2026-11-27,func_80082840,Ambient_Update,ambient particle object update
+2026-11-27,func_8008302C,Ambient_Draw,ambient particle draw
+2026-11-27,func_80083D6C,Ambient_InitArea,per-area weather or ambient particles (from Area_Enter)
+2026-11-27,src/game/tu_6BA50,src/game/hercules,"player types 1-2, ""Hercules"" in the %CURRNAME table; DLHERC_* dialogs; models 0x49A/0x49B"
+2026-11-27,src/game/tu_66C50,src/game/iolaus,"player types 3-4, ""Iolaus"" in the %CURRNAME table; DLIOLAS_* dialogs; io* textures"

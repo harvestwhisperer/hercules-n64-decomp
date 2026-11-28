@@ -61,7 +61,7 @@ void func_80029FE0(Object *cam) {
     s32 mag;
     f32 fov;
 
-    func_8000B6C8(cam);
+    Obj_SavePos(cam);
     stick = gContStickX[0];
     fov = 27.0f;
     mag = ABS(stick);
@@ -96,7 +96,7 @@ void func_80029FE0(Object *cam) {
 /* Per-frame function: the stick turns the player (pitch -7000..9000); the camera sits at the
  * player's head and eases to its angles. */
 void func_8002A230(Object *cam) {
-    func_8000B6C8(cam);
+    Obj_SavePos(cam);
     gCameraFov = 40.0f;
     D_800BD2D0->unk_8 += func_8001C2A0(gContStickX[0], 3) * 80;
     D_800BD2D0->unk_4 -= func_8001C2A0(gContStickY[0], 3) * 80;
@@ -163,7 +163,7 @@ void Camera_UpdateFollow(Object *cam) {
     f32 tPitch;
 
     speed = Vec3_Distance(D_800BD2D0->unk_160, D_800BD2D0->unk_FC);
-    func_8000B6C8(cam);
+    Obj_SavePos(cam);
     if (60 / D_800A9554 * 2 < D_801460D0 && !D_800BDDD0 && !cam->unk_58) {
         Camera_SetMode(gCamera, 9, 0);
     }
@@ -381,7 +381,7 @@ void Camera_UpdateFollow(Object *cam) {
     cam->unk_FC[1] = out[1] + aim[1];
     cam->unk_FC[2] = out[2] + aim[2];
     if (!D_800BCCD0 && func_8002B1D8(gCamera->unk_FC, aim, speed) >= 2) {
-        func_8000B6FC(cam);
+        Obj_RestorePos(cam);
         out[0] = cam->unk_FC[0] - aim[0];
         out[1] = cam->unk_FC[1] - aim[1];
         out[2] = cam->unk_FC[2] - aim[2];
@@ -486,7 +486,7 @@ s32 func_8002B1D8(f32 *from, f32 *to, s32 dist) {
         gCamera->unk_28 = -1;
         Camera_SetMode(gCamera, 2, 1);
         if (!D_800C8174) {
-            func_8000E2E8(D_800BD2D0);
+            Player_GiveControl(D_800BD2D0);
         }
     }
     return result;
@@ -650,11 +650,11 @@ void Camera_SetMode(Object *cam, s32 mode, s32 arg2) {
             }
             cam->unk_58 = arg2;
             if (D_800B5078) {
-                func_8000E2E8(D_800BD2D0);
+                Player_GiveControl(D_800BD2D0);
                 D_800B5078 = 0;
             }
             if (mode == 7 || mode == 8) {
-                func_8000E3A4(D_800BD2D0);
+                Player_TakeControl(D_800BD2D0);
                 D_800B5078 = 1;
                 D_800B53F8 = 1;
                 D_800B53FC = 0;
@@ -696,7 +696,7 @@ void func_8002BD70(Object *cam) {
     f32 dist;
     f32 dx, dy, dz;
 
-    func_8000B6C8(cam);
+    Obj_SavePos(cam);
     if (D_800BDB20) {
         D_800BDB20 = 0;
         D_800BD2D0->unk_18 = 0xFF;
@@ -745,7 +745,7 @@ void func_8002BFF4(Object *cam) {
     s32 angle;
     s32 r;
 
-    func_8000B6C8(cam);
+    Obj_SavePos(cam);
     boss = gBoss;
     player = D_800BD2D0;
     lookY = 800;
@@ -785,7 +785,7 @@ void func_8002C1C8(Object *cam) {
     f32 dx, dy, dz;
     s32 angle;
 
-    func_8000B6C8(cam);
+    Obj_SavePos(cam);
     if (D_800BDB20) {
         D_800BDB20 = 0;
         D_800BD2D0->unk_18 = 0xFF;
@@ -884,7 +884,7 @@ void func_8002C6B4(Object *cam) {
     f32 dx, dy, dz;
     f32 dist;
 
-    func_8000B6C8(cam);
+    Obj_SavePos(cam);
     if (D_800BDB20) {
         D_800BDB20 = 0;
         D_800BD2D0->unk_18 = 0xFF;
@@ -935,7 +935,7 @@ void func_8002C6B4(Object *cam) {
             Camera_SetMode(cam, D_800B506C, 0);
         }
         if (!D_800C8174) {
-            func_8000E2E8(D_800BD2D0);
+            Player_GiveControl(D_800BD2D0);
         }
     }
     dx = cam->unk_FC[0] - target->unk_FC[0] - cam->unk_30;
@@ -956,7 +956,7 @@ void func_8002CB28(Object *cam) {
     f32 dist;
     f32 dx, dy, dz;
 
-    func_8000B6C8(cam);
+    Obj_SavePos(cam);
     if (D_800BDB20) {
         D_800BDB20 = 0;
         D_800BD2D0->unk_18 = 0xFF;
@@ -1063,7 +1063,7 @@ void func_8002CFDC(s32 id) {
 void func_8002D0CC(Object *obj) {
     Object view;
 
-    func_8000B6C8(obj);
+    Obj_SavePos(obj);
     if (D_800BDB20) {
         D_800BDB20 = 0;
         D_800BD2D0->unk_18 = 0xFF;

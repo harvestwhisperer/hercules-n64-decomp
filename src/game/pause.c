@@ -13,8 +13,8 @@
 #include "src/game/tu_1C7E0.h"
 #include "src/game/draw2d.h"
 #include "src/game/tu_26510.h"
-#include "src/game/tu_66C50.h"
-#include "src/game/tu_6BA50.h"
+#include "src/game/iolaus.h"
+#include "src/game/hercules.h"
 #include "src/game/serena.h"
 #include "src/game/pause.h"
 #include "types/unknown.h"
@@ -126,13 +126,13 @@ void Pause_Update(Object *obj) {
                 switch (D_800BD2D0->unk_10) {
                     case 1:
                     case 2:
-                        if (D_800BD2D0->unk_170 != func_8006DAAC) {
+                        if (D_800BD2D0->unk_170 != Hercules_Update) {
                             ok = FALSE;
                         }
                         break;
                     case 3:
                     case 4:
-                        if (D_800BD2D0->unk_170 != func_800680BC) {
+                        if (D_800BD2D0->unk_170 != Iolaus_Update) {
                             ok = FALSE;
                         }
                         break;
@@ -350,7 +350,7 @@ void Pause_OpenMap(Object *obj) {
 #endif
 
     Resource_FreeTag(3);
-    func_80009850();
+    DelayLoop();
     free(D_801525A4);
     gPauseSavedFov = gCameraFov;
     gCameraFov = 45.0f;
@@ -458,7 +458,7 @@ void Pause_OpenInventory(Object *obj) {
 #endif
 
     Resource_FreeTag(3);
-    func_80009850();
+    DelayLoop();
     free(D_801525A4);
     gPauseSavedFov = gCameraFov;
     gCameraFov = 45.0f;
@@ -534,7 +534,7 @@ void Pause_OpenStats(Object *obj) {
 #endif
 
     Resource_FreeTag(3);
-    func_80009850();
+    DelayLoop();
     free(D_801525A4);
     gPauseSavedFov = gCameraFov;
     gCameraFov = 45.0f;
@@ -659,8 +659,8 @@ void LevelSelect_Go(Object *obj) {
     s32 area = ((Unk_800B7810 *)obj->unk_84)->items[obj->unk_48].arg;
 
     D_800BDA30 = 1;
-    func_80009E74(area, -1);
-    func_80009F54(area, 1);
+    Area_SelectPlayerType(area, -1);
+    Area_Enter(area, 1);
     obj->priority = -1;
     D_800BDA30 = 0;
     gPauseScreen = PAUSE_NONE;
@@ -723,7 +723,7 @@ void PauseMenu_Draw(Object *obj) {
 /* Frees the resources of the Vital Statistics screen. */
 void func_800778E0(Object *obj) {
     Resource_FreeTag(3);
-    func_80009850();
+    DelayLoop();
 }
 
 /* Draws the icon of item (w x h, slot gItems[item][5]) at (x, y) when the player has it. */
@@ -787,7 +787,7 @@ void Pause_DrawStats(Object *obj) {
         func_8001F28C(196, 196, 0, obj->unk_18);
         Text_SetPos(140, 139);
         Text_PutsCentered(buf);
-        func_8000A570(96, 146, (f32)D_800BD2D0->unk_B4 / (f32)D_800BD2D0->unk_B8, 0, obj->unk_18);
+        Hud_DrawHealthBar(96, 146, (f32)D_800BD2D0->unk_B4 / (f32)D_800BD2D0->unk_B8, 0, obj->unk_18);
         sprintf(buf, "%d", gItems[1][0]);
         func_8001F28C(0, 0, 0, obj->unk_18);
         Text_SetPos(172, 164);
@@ -838,7 +838,7 @@ void Pause_DrawStats(Object *obj) {
 /* Frees the resources of the map screen. */
 void func_800784AC(void) {
     Resource_FreeTag(3);
-    func_80009850();
+    DelayLoop();
 }
 
 /* Map screen update: draws the map with the player's marker and fades to the next screen. */
@@ -1015,7 +1015,7 @@ void Pause_DrawMap(Object *obj) {
 /* Frees the resources of the inventory screen. */
 void func_8007888C(Object *obj) {
     Resource_FreeTag(3);
-    func_80009850();
+    DelayLoop();
 }
 
 /* Screen position of inventory slot 0-11 (4 columns, 3 rows). */

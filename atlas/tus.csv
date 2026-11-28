@@ -2,9 +2,9 @@ tu,category,us,p1999,p2000,pal,status,notes
 boot/entry,boot,1000-1040,1000-1040,1000-1040,1000-1040,split,SN startup stub
 lib/libsn/src/host_io,lib,8C90-9BD0,8C90-9BD0,8CA0-9BE0,8D10-9C50,lib,SN libsn host I/O (C)
 lib/libsn/src/tu_09BD0,lib,9BD0-A450,9BD0-A450,9BE0-A460,9C50-A4D0,lib,SN libsn hand-written asm
-src/game/tu_0A450,game,A450-11C70,A450-11C70,A460-11C80,A4D0-11D10,candidate,pad
+src/game/tu_0A450,game,A450-11C70,A450-11C70,A460-11C80,A4D0-11D10,candidate,"pad; area entry, player switching, HUD, warps, chests, traps, Mnemosyne objects, game over"
 src/game/memory,game,11C70-11E80,11C70-11E80,11C80-11E90,11D10-11F20,candidate,pad MEMORY.c __FILE__ string (func_800110C4)
-src/game/tu_11E80,game,11E80-13540,11E80-13540,11E90-13550,11F20-135E0,candidate,pad
+src/game/tu_11E80,game,11E80-13540,11E80-13540,11E90-13550,11F20-135E0,candidate,"pad; display-list builder from s16 command streams, unused (no caller in any version)"
 src/game/tu_13540,game,13540-17620,13540-17620,13550-17630,135E0-176C0,candidate,pad; object draw callbacks and immediate-mode draw helpers
 src/game/renderstate,game,17620-17D20,17620-17D20,17630-17D30,176C0-17DC0,candidate,"semantic review (medium): tentative: render-state API, packed mode word to GBI state, with its own .data tables"
 src/game/matrix,game,17D20-18AA0,17D20-18AA0,17D30-18AB0,17DC0-18B40,candidate,MATRIX.c __FILE__ (func_80017128 func_8001727C func_8001751C func_80017A50); .rodata starts 16-aligned at D_80000F60
@@ -31,7 +31,7 @@ src/game/zlib_hook,game,27EE0-27F10,27EE0-27F10,27EF0-27F20,27FA0-27FD0,candidat
 src/game/save,game,27F10-2ABE0,27F10-2ABE0,27F20-2ABF0,27FD0-2AD60,candidate,tentative: save / Controller Pak state machine; pad pal appends func_pal_8002A08C/8002A0F8 at its end
 src/game/camera,game,2ABE0-2E080,2ABE0-2E080,2ABF0-2E090,2AD60-2E200,candidate,tentative: camera modes; ModifyCamera string; pad
 src/game/collision,game,2E080-304C0,2E080-304C0,2E090-304D0,2E200-30640,candidate,"tentative: world collision (AABB helpers, sweep tests); pad; world collision"
-src/game/tu_304C0,game,304C0-36210,304C0-36210,304D0-36220,30640-36390,candidate,.rodata zero word at 0x80001BDC (cut is here or at func_8002F9F0); distance helpers and object interaction
+src/game/tu_304C0,game,304C0-36210,304C0-36210,304D0-36220,30640-36390,candidate,".rodata zero word at 0x80001BDC (cut is here or at Obj_DistanceTo); shared actor toolkit: distances, view cones, lock-on, damage, carrying and throwing, spawners, pickups, sector tests"
 src/game/level,game,36210-3E260,36210-3E260,36220-3E270,36390-3E4E0,candidate,"tentative: level table, per-level setup, scripts, front end, demo, story; .data pad after D_800B5480; level table/setup/scripts/front end/demo/story"
 src/game/model,game,3E260-42CF0,3E260-42CF0,3E270-42D00,3E4E0-42F70,candidate,"tentative: model converters (wrong rsp vers; MTXLOAD/VTXLOAD/TRI), model actor and animation API; pad"
 src/game/ska,game,42CF0-46700,42CF0-46700,42D00-46710,42F70-46980,candidate,"tentative: SKA animation player (ska strings), node matrices, drop shadow; pad"
@@ -46,18 +46,18 @@ src/game/tu_56610,game,56610-593F0,56610-593F0,56620-59400,56890-59670,candidate
 src/game/npc,game,593F0-5CF90,593F0-5CF90,59400-5CFA0,59670-5D210,candidate,"tentative: town NPCs (dialog keys, Chiron); .bss pad before 0x801465A0; NPCs (Chiron dialog)"
 src/game/geometry,game,5CF90-5E9E0,5CF90-5E9E0,5CFA0-5E9F0,5D210-5EC60,candidate,"tentative: geometry/intersection buffers (Subset buffer overflow, intersections array overflow); .rodata D_80004170 and .data D_800B5C60 16-aligned; geometry/collision buffers"
 src/game/mtxf,game,5E9E0-5EF90,5E9E0-5EF90,5E9F0-5EFA0,5EC60-5F210,candidate,pad; tentative: the five mtxf_* 4x4 float matrix helpers
-src/game/mojo,game,5EF90-63160,5EF90-63160,5EFA0-63170,5F210-633E0,candidate,"tentative: MOJO level loader (Undefined type in mojo!); actor types to creators and resources; pad"
+src/game/mojo,game,5EF90-63160,5EF90-63160,5EFA0-63170,5F210-633E0,candidate,tentative: MOJO level loader (Undefined type in mojo!); actor types to creators and resources; pad
 src/game/tu_63160,game,63160-63690,63160-63690,63170-636A0,633E0-63910,candidate,pad; push-block object update
 src/game/quat,game,63690-63E70,63690-63E70,636A0-63E80,63910-640F0,candidate,"tentative: quaternion math (eulertoquat, arccos; the rest follow Graphics Gems); pad"
 src/game/dialog,game,63E70-66480,63E70-66480,63E80-66490,640F0-66710,candidate,"tentative: dialog system (ChainDialog, DisplayDialog); pad"
 src/game/tu_66480,game,66480-66C50,66480-66C50,66490-66C60,66710-66EE0,candidate,pad; event trigger table (25 entries) that starts dialogs
-src/game/tu_66C50,game,66C50-6BA50,66C50-6BA50,66C60-6BAB0,66EE0-6BCE0,candidate,pad
-src/game/tu_6BA50,game,6BA50-72FD0,6BA50-72FD0,6BAB0-73090,6BCE0-73290,candidate,pad
-src/game/serena,game,72FD0-77150,72FD0-77150,73090-77260,73290-77410,candidate,"tentative: player type 5 (Serena in the %CURRNAME table; DLHIND_* dialogs); pad"
+src/game/iolaus,game,66C50-6BA50,66C50-6BA50,66C60-6BAB0,66EE0-6BCE0,candidate,tentative: player types 3-4 (Iolaus in the %CURRNAME table; DLIOLAS_* dialogs; io* textures); pad
+src/game/hercules,game,6BA50-72FD0,6BA50-72FD0,6BAB0-73090,6BCE0-73290,candidate,tentative: player types 1-2 (Hercules in the %CURRNAME table; DLHERC_* dialogs); pad
+src/game/serena,game,72FD0-77150,72FD0-77150,73090-77260,73290-77410,candidate,tentative: player type 5 (Serena in the %CURRNAME table; DLHIND_* dialogs); pad
 src/game/pause,game,77150-79F10,77150-79F10,77260-7A050,77410-7A4E0,candidate,"tentative: pause menu (PAUSED, Level Select, Inventory, Map strings); pad"
 src/game/sched,game,79F10-7A5D0,79F10-7A5D0,7A050-7A710,7A4E0-7ABA0,candidate,tentative: game scheduler with NuSystem nusched.c structure and SGI sched.c client API/messages; the SGI scheduler itself is lib/libultra/src/sched/sched; pad
 src/game/tu_7A5D0,game,7A5D0-7A8B0,7A5D0-7A8B0,7A710-7A9F0,7ABA0-7AED0,candidate,"pad; graphics task sender (scheduler client, F3DEX2 fifo task)"
-src/game/tu_7A8B0,game,7A8B0-84A90,7A8B0-84A90,7A9F0-84BD0,7AED0-850B0,candidate,pad
+src/game/tu_7A8B0,game,7A8B0-84A90,7A8B0-84A90,7A9F0-84BD0,7AED0-850B0,candidate,"pad; visual effects: particle generator (Unknown pgen type), ambient particles (Invalid amb type), weather, special-attack effects"
 src/game/witch,game,84A90-85C10,84A90-85C10,84BD0-85D50,850B0-86230,candidate,rodata
 src/game/harpy,game,85C10-86CD0,85C10-86CD0,85D50-86E10,86230-872F0,candidate,pad
 rsp/rspboot,rsp,86CD0-86DA0,86CD0-86DA0,86E10-86EE0,872F0-873C0,split,rspboot text (0xD0)

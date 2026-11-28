@@ -43,7 +43,7 @@ stays `INCLUDE_ASM` for PAL only (readable PAL C under `NON_MATCHING`).
   15,16,20 call `tu_1DEA0` functions, 100 restores a checkpoint (`Checkpoint_Restore`), 101
   `Rumble_Reinit(0)`.
 - **Areas / checkpoints**: `func_80019684` changes area over three steps (fade out; load with
-  `func_80009F54`, camera reset for areas 0x18..0x2B / 0x37..0x3B; fade in), `func_80019598`
+  `Area_Enter`, camera reset for areas 0x18..0x2B / 0x37..0x3B; fade in), `func_80019598`
   loads directly, `Checkpoint_Restore` restores a 0x520-byte checkpoint `gSaveFile[D_800C8190]` (save slot, `Unk_80150860`)
   (player state, 91 words of `gItems`, the 0x170-byte progress block `gDialogVars`, a full
   `Object` copy into `D_800BDB38`, misc globals).
@@ -139,12 +139,12 @@ TUs, `func_8001A64C` from tu_13540, `func_80019598` from level; the frame functi
   `tu_1DB90.h`, `tu_1DEA0.h`, `tu_1FCA0.h`, `tu_26130.h`, `tu_272F0.h`, `tu_7A5D0.h`,
   `lib/libultra/src/io/pirawread.h` (`osPiRawReadIo` is not in the 2.0I public headers);
   additions to `resource.h`, `tu_0A450.h`. `func_8001F28C` takes 4 args (callers pass r,g,b,a;
-  body uses 3); `func_8000C1B4` takes 4 (the 4th is `D_800BDDC8`).
+  body uses 3); `Player_Switch` takes 4 (the 4th is `D_800BDDC8`).
 
 ## Version differences (line for `docs/version_diffs.md`, PAL section)
 
 - PAL boot path: `boot` drops the 16-word read of cart 0xFFB000 and instead calls the delay loop
-  `func_80009850` (100000 `isqrt` calls) five times before `osInitialize`; idle thread priority
+  `DelayLoop` (100000 `isqrt` calls) five times before `osInitialize`; idle thread priority
   10 (us 0). `idle` creates the pre-NMI thread first (priority 127, us 125), waits twice, then
   starts the PI manager and main thread. `mainproc` has no region check: it always uses
   `OS_VI_PAL_LPN1`, after saving that mode's vStart/yScale and setting vStart 0x003B0258 and
