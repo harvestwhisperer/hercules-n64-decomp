@@ -16,32 +16,25 @@ extern s32 sRscCount;        /* number of index entries (the last one is the ter
 extern RscEntry *sRscIndex;  /* archive index */
 
 /* Swaps the byte order of a 32-bit word in place and returns it. */
-#ifdef NON_MATCHING
-/* The two shifts of v are scheduled in the opposite order. */
 u32 Rsc_Swap32(u32 *word) {
     s32 unused[2];
     u32 v = *word;
     u32 byte2 = ((u8 *)word)[2];
+    u32 mid = v >> 8;
 
-    v = (v >> 24) | ((v >> 8) & 0xFF00) | (byte2 << 16) | (v << 24);
+    v = (v >> 24) | (mid & 0xFF00) | (byte2 << 16) | (v << 24);
     *word = v;
     return v;
 }
-#else
-INCLUDE_ASM("src/game/core/rsc", Rsc_Swap32);
-#endif
 
 /* Swaps the byte order of a 16-bit value in place. */
-#ifdef NON_MATCHING
-/* The ROM keeps the signed load and masks both bytes; cc1n64 folds this into lhu and shifts. */
 void Rsc_Swap16(s16 *half) {
-    s32 v = *half;
+    u32 v = *half;
+    u32 lo = v & 0xFF;
+    u32 hi = (v >> 8) & 0xFF;
 
-    *half = ((v >> 8) & 0xFF) | ((v & 0xFF) << 8);
+    *half = hi | (lo << 8);
 }
-#else
-INCLUDE_ASM("src/game/core/rsc", Rsc_Swap16);
-#endif
 
 /* Loads the archive index once: entry count, then the entries, swapped to big-endian with offsets
  * turned into cartridge addresses. */
