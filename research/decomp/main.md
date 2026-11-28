@@ -204,3 +204,8 @@ Functions: `ViMode_RestorePal`, `Area_Load`, `Area_ChangeStep`, `Gfx_LoadProject
 block (0x2E0), `ScTask[2]` (0xB0), the two static display lists and the TLUT (0x200).
 Unexplained: `D_800F0A10`, `D_800F1DB8`, `D_800F1EC8` (set to 0xFF each frame, never read here),
 the 0x1020 bytes after `sPreNmiMesgBuf`, `ViewMatrices.pad_100` (0xC0, room for three `Mtx`, unused).
+
+## Object views
+
+Game_Update uses `player.groundState`; the player's 0x3C and 0x64 and `gSavedCamera` 0x2C stay on
+`vars.raw` (PlayerVars / the camera type do not name them yet).

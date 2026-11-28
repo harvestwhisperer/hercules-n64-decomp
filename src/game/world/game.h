@@ -37,7 +37,7 @@ extern s32 gShadowCount;           /* entries in gShadowObjects */
 extern s32 D_800BD2EC;
 extern s32 gMessageColor[3];        /* on-screen message colour (R, G, B) */
 extern s32 gSectorMax;           /* last sector index */
-extern Object *gEnemyHealthBar;       /* enemy health bar: unk_58 enemy, unk_5C/unk_60 health/max, unk_64 frames left */
+extern Object *gEnemyHealthBar;       /* enemy health bar (EnemyHealthBarVars) */
 extern s32 *D_800BD350;          /* [2]: view angle used for panning */
 extern s32 D_800BD364;
 extern Object *D_800BD36C;       /* object sounds are heard from */
@@ -58,9 +58,9 @@ extern Object *gBreakableActors[11];   /* hidden model actors of the breakable o
 extern f32 gViewRot[3][3];     /* float rotation */
 extern s32 D_800BDA98[10];       /* cleared on entering an area (Area_ResetState); [0] read by level func_8003A194 */
 extern Object *gBoss;
-extern Object *gWarpInPoints[];  /* warp-in points of the area (door destinations, unk_30 id) */
+extern Object *gWarpInPoints[];  /* warp-in points of the area (door destinations, WarpInPointVars.id) */
 extern s32 gFallTimer;           /* fall timer; -50 after the fall scream */
-extern s32 gDefaultDrawRange;           /* default draw range of the area (mojo objects' unk_58) */
+extern s32 gDefaultDrawRange;           /* default draw range of the area (PropVars.cullRange of mojo objects) */
 extern Object *gWadeRipple;       /* wading ripple (Sprite_Animate) */
 extern Object *D_800BDCE0;       /* object under the actor, set by the collision code */
 extern s32 gMinotaurAxeMtx;

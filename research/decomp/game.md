@@ -277,3 +277,16 @@ not built here).
 Sizes: a size whose end is not a label makes splat emit a pad label named from each version's own
 address, which can collide with an atlas name of another version (PAL `gIconTable+0x124` with
 `sSwitchOldPos` sized 0xC); such sizes were left blank.
+
+## Object views (ObjectVars, `include/types/vars_world.h`)
+
+- `enemyHealthBar`, `areaExit`, `targetMarker` (target and candidate markers), `fallingBlock`
+  (func_8000D170), `breakOnApproach` (func_8000D298/func_8000D45C; its piece uses `prop.cullRange`),
+  `fade` (Obj_StartFadeOut/Obj_FadeOutUpdate on any object), `pickupItem`, `warp`, `warpInPoint`,
+  `breakAnim` (func_8000E438), `movingTrap`, `mnemTarget`, `mnemSpout`, `mnemDoor`, `mnemWater`;
+  the dinar effect uses `sprite` for its animation words; player code uses `player`.
+- Left on `vars.raw`: the dinar effect's 0x7C/0x80 and the trail effect (effects' layouts), the
+  ares weapon 0x44 (func_8000BB28, enemies), the chest 0x48 and GENOBJ cameras (toolkit), camera
+  and sound-emitter words, particle generators, player words that PlayerVars does not name yet
+  (0x3C, 0x5C, 0x60, 0x8C), the carried object's 0x3C (throwable), the health bar's 0x54 (cleared,
+  never read).

@@ -304,7 +304,7 @@ void Game_Update(void) {
                 mode = 666;
             }
         } else {
-            if (gPlayer->vars.raw.unk_48 == -1) {
+            if (gPlayer->vars.player.groundState == -1) {
                 mode = 666;
             }
             if ((type == 1 || type == 2) && gPlayer->vars.raw.unk_3C != 0) {

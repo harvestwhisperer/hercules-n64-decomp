@@ -101,13 +101,13 @@ void DelayLoop(void) {
 /* Per-frame function of the dinar effect: while unk_7C coins are left to drop, plays sound
  * unk_80 each time Sprite_Animate moves it out of state 0x17. */
 void DinarEffect_Update(Object *obj) {
-    s32 state = obj->vars.raw.unk_3C;
+    s32 state = obj->vars.sprite.frame;
 
     if (state != 0x17) {
         Sprite_Animate(obj);
     } else if (obj->vars.raw.unk_7C != 0) {
         Sprite_Animate(obj);
-        if (obj->vars.raw.unk_3C != state) {
+        if (obj->vars.sprite.frame != state) {
             obj->vars.raw.unk_7C--;
             Audio_PlaySfxAt(obj->vars.raw.unk_80, 0, 5000.0f, obj->worldPos, 0);
         }
@@ -123,12 +123,12 @@ void DinarEffect_Create(void) {
     obj->update = DinarEffect_Update;
     obj->draw = Obj_NoOp;
     obj->image = gIconTable[23];
-    obj->vars.raw.unk_3C = 0x17;
-    obj->vars.raw.unk_40 = 0x17;
-    obj->vars.raw.unk_44 = 0x1A;
+    obj->vars.sprite.frame = 0x17;
+    obj->vars.sprite.firstFrame = 0x17;
+    obj->vars.sprite.lastFrame = 0x1A;
     gDinarEffect = obj;
-    obj->vars.raw.unk_48 = 0;
-    obj->vars.raw.unk_4C.w = 1;
+    obj->vars.sprite.oneShot = 0;
+    obj->vars.sprite.frameTicks = 1;
     obj->vars.raw.unk_7C = 0;
 }
 
@@ -485,17 +485,17 @@ void EnemyHealthBar_Create(void) {
     obj->update = Obj_NoOp;
     obj->image = gIconTable[1];
     obj->vars.raw.unk_54 = 0;
-    obj->vars.raw.unk_58 = 0;
-    obj->vars.raw.unk_5C = 0;
-    obj->vars.raw.unk_60 = 0;
-    obj->vars.raw.unk_64 = 0;
+    obj->vars.enemyHealthBar.target = NULL;
+    obj->vars.enemyHealthBar.health = 0;
+    obj->vars.enemyHealthBar.maxHealth = 0;
+    obj->vars.enemyHealthBar.timer = 0;
     gEnemyHealthBar = obj;
 }
 
 INCLUDE_RODATA("src/game/world/game", D_80000594);
 
 /* Draws a vertical bar filled to `fraction` inside the frame gIconTable[2]: green while the
- * player charges (animation 0x15E/0x15F with unk_50 == 1), else blue; orange behind it in
+ * player charges (animation 0x15E/0x15F with busy == 1), else blue; orange behind it in
  * animation 0x15D. */
 void Hud_DrawLiftGauge(s32 x, s32 y, f32 fraction) {
     u8 blue[4] = { 0x00, 0x64, 0xC8, 0xFF };
@@ -509,7 +509,7 @@ void Hud_DrawLiftGauge(s32 x, s32 y, f32 fraction) {
     if (gPlayer->anim == 0x15D) {
         DrawScreenRect(x + 2, y + 2, x + 9, y + 75, 3, orange);
     }
-    if ((gPlayer->anim == 0x15E || gPlayer->anim == 0x15F) && gPlayer->vars.raw.unk_50 == 1) {
+    if ((gPlayer->anim == 0x15E || gPlayer->anim == 0x15F) && gPlayer->vars.player.busy == 1) {
         DrawScreenRect(x + 2, y - (s32)(fraction * height) + 79, x + 9, y + 75, 3, green);
     } else {
         DrawScreenRect(x + borderX, y + height - (s32)(height * fraction) + borderY, x + width - borderX,
@@ -592,15 +592,15 @@ void Hud_Update(Object *obj) {
     }
     obj->alpha = 0;
     Hud_DrawHealthBar(18, 12, (f32)gPlayer->health / (f32)gPlayer->maxHealth, 0, 255);
-    if (gEnemyHealthBar->vars.raw.unk_64 != 0) {
-        gEnemyHealthBar->vars.raw.unk_64--;
-        if (gEnemyHealthBar->vars.raw.unk_5C <= 0) {
-            gEnemyHealthBar->vars.raw.unk_64 = 0;
+    if (gEnemyHealthBar->vars.enemyHealthBar.timer != 0) {
+        gEnemyHealthBar->vars.enemyHealthBar.timer--;
+        if (gEnemyHealthBar->vars.enemyHealthBar.health <= 0) {
+            gEnemyHealthBar->vars.enemyHealthBar.timer = 0;
         }
-        Hud_DrawHealthBar(18, 23, (f32)gEnemyHealthBar->vars.raw.unk_5C / (f32)gEnemyHealthBar->vars.raw.unk_60, 1, 255);
+        Hud_DrawHealthBar(18, 23, (f32)gEnemyHealthBar->vars.enemyHealthBar.health / (f32)gEnemyHealthBar->vars.enemyHealthBar.maxHealth, 1, 255);
         y = 32;
     } else {
-        gEnemyHealthBar->vars.raw.unk_58 = 0;
+        gEnemyHealthBar->vars.enemyHealthBar.target = NULL;
         y = 23;
     }
     if (gIconTable[SLOT_HUD_ITEM] == 0) {
@@ -646,7 +646,7 @@ void Hud_Update(Object *obj) {
         } else {
             DrawImagePlain(rsc_get_data(gIconTable[ICON(0xE4)]), 264, 77, 0, 0, 0, 0);
         }
-    } else if (gPlayer->vars.raw.unk_4C.w != 0 && ((Object *)gPlayer->vars.raw.unk_4C.w)->vars.raw.unk_3C == -99) {
+    } else if (gPlayer->vars.player.hold.carried != NULL && gPlayer->vars.player.hold.carried->vars.raw.unk_3C == -99) {
         Hud_DrawLiftGauge(275, 113, (f32)gLiftGauge / 100000.0f);
     }
 #if defined(VERSION_PAL)
@@ -654,15 +654,15 @@ void Hud_Update(Object *obj) {
         D_pal_800BE008 = 1;
     }
 #endif
-    if (gPlayer->vars.raw.unk_34 != -1 && gDialogActive == 0
+    if (gPlayer->vars.player.interactIcon != -1 && gDialogActive == 0
 #if defined(VERSION_PAL)
         && D_pal_800BE008 != 0
 #endif
     ) {
-        if (gPlayer->vars.raw.unk_48 == -1) {
-            gPlayer->vars.raw.unk_34 = 19;
+        if (gPlayer->vars.player.groundState == -1) {
+            gPlayer->vars.player.interactIcon = 19;
         }
-        DrawImageCI8Plain(rsc_get_data(gIconTable[gPlayer->vars.raw.unk_34]), rsc_get_data(gIconTable[22]), 265, 194,
+        DrawImageCI8Plain(rsc_get_data(gIconTable[gPlayer->vars.player.interactIcon]), rsc_get_data(gIconTable[22]), 265, 194,
                           0, 0, 0, 32, 32);
     }
     DrawImagePlain(rsc_get_data(gDinarEffect->image), 42, y + 2, 0, 0, 0, 0);
@@ -754,7 +754,7 @@ void func_8000B75C(Object *obj) {
 void func_8000B778(Object *obj) {
 }
 
-/* Update of an area exit (mojo kind 0x52, model slot 0x4D; unk_38: area): within 700 of the
+/* Update of an area exit (mojo kind 0x52, model slot 0x4D; `area`: area entered): within 700 of the
  * player in every axis it stops updating; within 350 it enters the area. */
 void AreaExit_Update(Object *obj) {
     f32 dx = obj->worldPos[0] - gPlayer->worldPos[0];
@@ -766,39 +766,39 @@ void AreaExit_Update(Object *obj) {
         obj->priority = 7;
     }
     if (fabsf(dx) < 350.0 && fabsf(dy) < 350.0 && fabsf(dz) < 350.0) {
-        Area_SelectPlayerType(obj->vars.raw.unk_38, -1);
-        Area_Enter(obj->vars.raw.unk_38, 1);
+        Area_SelectPlayerType(obj->vars.areaExit.area, -1);
+        Area_Enter(obj->vars.areaExit.area, 1);
     } else {
         obj->draw = Obj_NoOp;
     }
 }
 
-/* Per-frame function of the target marker (types 0x43/0x44): follows the object in unk_54 above
+/* Per-frame function of the target marker (types 0x43/0x44): follows the object `target` above
  * its head, spinning, with the model showing whether it can be locked on; drops the target
  * once it is dead, hidden or held, or the player is dead. */
 void TargetMarker_Update(Object *obj) {
-    Object *target = (Object *)obj->vars.raw.unk_54;
+    Object *target = obj->vars.targetMarker.target;
     s32 lockable;
     s32 height;
 
     if (target != NULL) {
-        if (target->health <= 0 || gPlayer->vars.raw.unk_4C.w == (s32)target || target->draw == Obj_NoOp ||
+        if (target->health <= 0 || gPlayer->vars.player.hold.carried == target || target->draw == Obj_NoOp ||
             target->alpha == 0) {
-            if (obj->type != 0x43 && gPlayer->vars.raw.unk_54 != 0) {
+            if (obj->type != 0x43 && gPlayer->vars.player.lockTarget != NULL) {
                 Player_DropLockOn(gPlayer);
             }
-            obj->vars.raw.unk_54 = 0;
+            obj->vars.targetMarker.target = NULL;
         } else if (target->anim == 0x113) {
-            obj->vars.raw.unk_54 = 0;
+            obj->vars.targetMarker.target = NULL;
         }
     }
     if (gPlayer->health <= 0) {
-        if (obj->type != 0x43 && gPlayer->vars.raw.unk_54 != 0) {
+        if (obj->type != 0x43 && gPlayer->vars.player.lockTarget != NULL) {
             Player_DropLockOn(gPlayer);
         }
-        obj->vars.raw.unk_54 = 0;
+        obj->vars.targetMarker.target = NULL;
     }
-    if (obj->vars.raw.unk_54 != 0) {
+    if (obj->vars.targetMarker.target != NULL) {
         obj->draw = (void (*)(Object *))Obj_DrawModel;
         height = 400;
         switch (target->type) {
@@ -925,7 +925,7 @@ Object *TargetMarker_Create(void) {
     obj->update = TargetMarker_Update;
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
     obj->type = 0x44;
-    obj->vars.raw.unk_54 = 0;
+    obj->vars.targetMarker.target = NULL;
     obj->alpha = 255;
     gTargetMarker = obj;
     obj->scale[0] += 128.0f;
@@ -941,7 +941,7 @@ Object *CandidateMarker_Create(void) {
     obj->update = TargetMarker_Update;
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
     obj->type = 0x43;
-    obj->vars.raw.unk_54 = 0;
+    obj->vars.targetMarker.target = NULL;
     obj->alpha = 255;
     gCandidateMarker = obj;
     obj->scale[0] += 128.0f;
@@ -964,11 +964,11 @@ void Camera_Create(void) {
 }
 
 /* Lands an object on the floor at `floorY`: stops its fall and, for a player that was falling
- * (unk_48 > 0), runs the landing of its player type. */
+ * (groundState > 0), runs the landing of its player type. */
 void func_8000BF04(Object *obj, f32 floorY) {
     obj->worldPos[1] = floorY;
     obj->vel[1] = 0.0f;
-    if (obj->vars.raw.unk_48 > 0) {
+    if (obj->vars.player.groundState > 0) {
         if (obj->vid > 0) {
             if (obj->vid < 3) {
                 Hercules_Actions(obj, 0);
@@ -976,8 +976,8 @@ void func_8000BF04(Object *obj, f32 floorY) {
                 Iolaus_Actions(obj, 0);
             }
         }
-        if (obj->vars.raw.unk_48 > 0) {
-            obj->vars.raw.unk_48 = 0;
+        if (obj->vars.player.groundState > 0) {
+            obj->vars.player.groundState = 0;
         }
     }
 }
@@ -1204,7 +1204,7 @@ void Player_Switch(Object *player, Object *other, s32 newType, s32 state) {
             D_800B5050.y = gPlayer->worldPos[1];
             D_800B53F8 = 1;
             D_800B5050.z = gPlayer->worldPos[2];
-            gCandidateMarker->vars.raw.unk_54 = 0;
+            gCandidateMarker->vars.targetMarker.target = NULL;
             Player_GiveControl(gPlayer);
             state = 0;
             gPlayer->vel[1] = 0.0f;
@@ -1218,7 +1218,7 @@ INCLUDE_ASM("src/game/world/game", Player_Switch);
 #endif
 
 /* Drops the player's lock-on: plays the type's lock animation while alive and clears the
- * target (unk_54) and the marker gTargetMarker's target. */
+ * target (lockTarget) and the marker gTargetMarker's target. */
 void Player_DropLockOn(Object *obj) {
     if (obj->health > 0) {
         switch (obj->vid) {
@@ -1234,16 +1234,16 @@ void Player_DropLockOn(Object *obj) {
                 ModelActor_SetAnim(obj, 0x62, 0x100);
                 break;
         }
-        obj->vars.raw.unk_40 = 0;
+        obj->vars.player.actionState = 0;
     }
-    obj->vars.raw.unk_54 = 0;
-    gTargetMarker->vars.raw.unk_54 = 0;
+    obj->vars.player.lockTarget = NULL;
+    gTargetMarker->vars.targetMarker.target = NULL;
 }
 
-/* Chooses the player's attack (unk_2C) against `target`: 2 when the target can be finished
- * (unk_54 >= dist) and is in reach; while locked on (unk_54) and moving (unk_44 > 20), 4 (5
- * within 10 frames of a back attack) toward the target or 3 away from it; else 1 when moving,
- * 0 standing. Also keeps a 10-frame timer per stick quadrant (sStickQuadrantTimers) while moving. */
+/* Chooses the player's attack (attackChoice) against `target`: 2 when the target can be finished
+ * (its range >= dist) and is in reach; while locked on (lockTarget) and moving (stickSpeed > 20), 4
+ * (5 within 10 frames of a back attack) toward the target or 3 away from it; else 1 when moving, 0
+ * standing. Also keeps a 10-frame timer per stick quadrant (sStickQuadrantTimers) while moving. */
 /* NON_MATCHING: `target` is copied to $s1 at entry, in the ROM only before its first use */
 #ifdef NON_MATCHING
 void Player_ChooseAttack(Object *obj, Object *target) {
@@ -1253,13 +1253,13 @@ void Player_ChooseAttack(Object *obj, Object *target) {
     s32 diff;
     s32 moving;
 
-    if (obj->vars.raw.unk_50 == 0) {
+    if (obj->vars.player.busy == 0) {
         for (i = 0; i < 4; i++) {
             if (sStickQuadrantTimers[i] > 0) {
                 sStickQuadrantTimers[i]--;
             }
         }
-        if (obj->vars.raw.unk_44 > 20) {
+        if (obj->vars.player.stickSpeed > 20) {
             if (IN_RANGE(gStickAngle, 0, 0x4000)) {
                 sStickQuadrantTimers[0] = 10;
             } else if (IN_RANGE(gStickAngle, 0x4000, 0x8000)) {
@@ -1273,7 +1273,7 @@ void Player_ChooseAttack(Object *obj, Object *target) {
         if (sBackAttackTimer != 0) {
             sBackAttackTimer--;
         }
-        if (obj->vars.raw.unk_54 != 0) {
+        if (obj->vars.player.lockTarget != NULL) {
             diff = WrapAngleS16(gStickAngle + gCamera->rotY -
                                 atan2s(target->worldPos[0] - obj->worldPos[0], target->worldPos[2] - obj->worldPos[2]));
             diff = ABS(diff);
@@ -1293,35 +1293,35 @@ void Player_ChooseAttack(Object *obj, Object *target) {
             }
             dir = 1;
         }
-        moving = obj->vars.raw.unk_44 > 20;
+        moving = obj->vars.player.stickSpeed > 20;
         if (target != NULL) {
-            if (target->dist <= target->vars.raw.unk_54 && inReach) {
-                obj->vars.raw.unk_2C = 2;
+            if (target->dist <= target->vars.actor.range && inReach) {
+                obj->vars.player.attackChoice = 2;
                 return;
             }
-            if (obj->vars.raw.unk_54 != 0) {
+            if (obj->vars.player.lockTarget != NULL) {
                 if (dir == 1 && moving) {
                     if (sBackAttackTimer != 0) {
-                        obj->vars.raw.unk_2C = 5;
+                        obj->vars.player.attackChoice = 5;
                     } else {
-                        obj->vars.raw.unk_2C = 4;
+                        obj->vars.player.attackChoice = 4;
                     }
                     return;
                 }
                 if (dir == -1 && moving) {
-                    obj->vars.raw.unk_2C = 3;
+                    obj->vars.player.attackChoice = 3;
                     sBackAttackTimer = 10;
                     return;
                 }
             }
         }
         if (moving) {
-            obj->vars.raw.unk_2C = 1;
+            obj->vars.player.attackChoice = 1;
         } else {
-            obj->vars.raw.unk_2C = 0;
+            obj->vars.player.attackChoice = 0;
         }
     } else {
-        obj->vars.raw.unk_2C = 0;
+        obj->vars.player.attackChoice = 0;
     }
 }
 #else
@@ -1485,33 +1485,33 @@ void Breakables_LoadModels(void) {
     gBreakableActors[10] = obj;
 }
 
-/* Per-frame function set by mojo kind 0x56 (a falling block): once the player is within unk_54 (or at
- * once when unk_54 <= 0) it shakes the screen and starts the rumble sound; after unk_3C
- * frames it moves by unk_34 per frame for unk_30 frames while shaking; then it stops the
- * sound and, with unk_40 > 0, becomes a breakable object (type 0x40) of that health. */
+/* Per-frame function set by mojo kind 0x56 (a falling block): once the player is within range (or at
+ * once when range <= 0) it shakes the screen and starts the rumble sound; after delay
+ * frames it moves by step per frame for moveFrames frames while shaking; then it stops the
+ * sound and, with breakHealth > 0, becomes a breakable object (type 0x40) of that health. */
 void func_8000D170(Object *obj) {
     if (obj->update == Obj_NoOp) {
         obj->update = func_8000D170;
     }
-    if (obj->vars.raw.unk_8C != 0) {
-        if (obj->vars.raw.unk_8C >= 3) {
-            obj->vars.raw.unk_8C--;
-        } else if (obj->vars.raw.unk_30 > 0) {
-            obj->vars.raw.unk_30--;
-            obj->worldPos[1] += obj->vars.raw.unk_34;
-            ScreenShake(obj->vars.raw.unk_2C);
+    if (obj->vars.fallingBlock.countdown != 0) {
+        if (obj->vars.fallingBlock.countdown >= 3) {
+            obj->vars.fallingBlock.countdown--;
+        } else if (obj->vars.fallingBlock.moveFrames > 0) {
+            obj->vars.fallingBlock.moveFrames--;
+            obj->worldPos[1] += obj->vars.fallingBlock.step;
+            ScreenShake(obj->vars.fallingBlock.shake);
         } else {
             obj->update = Obj_NoOp;
             obj->sound->destroy(obj->sound);
-            if ((s32)obj->vars.raw.unk_40 > 0) {
+            if (obj->vars.fallingBlock.breakHealth > 0) {
                 obj->type = 0x40;
-                obj->vars.raw.unk_30 = 0;
-                obj->health = obj->maxHealth = obj->vars.raw.unk_40;
+                obj->vars.fallingBlock.moveFrames = 0;
+                obj->health = obj->maxHealth = obj->vars.fallingBlock.breakHealth;
             }
         }
-    } else if (obj->vars.raw.unk_54 <= 0 || obj->vars.raw.unk_54 >= Obj_Distance(gPlayer, obj, 0, 1)) {
-        ScreenShake(obj->vars.raw.unk_2C);
-        obj->vars.raw.unk_8C = obj->vars.raw.unk_3C + 1;
+    } else if (obj->vars.fallingBlock.range <= 0 || obj->vars.fallingBlock.range >= Obj_Distance(gPlayer, obj, 0, 1)) {
+        ScreenShake(obj->vars.fallingBlock.shake);
+        obj->vars.fallingBlock.countdown = obj->vars.fallingBlock.delay + 1;
         obj->sound = SoundEmitter_Create(0x15, 0, 0);
     }
 }
@@ -1532,7 +1532,7 @@ Object *func_8000D298(s32 x, s32 y, s32 z, s32 model) {
     obj->worldPos[1] = fy;
     obj->worldPos[2] = fz;
     obj->floorY = fy;
-    obj->vars.raw.unk_8C = 0;
+    obj->vars.breakOnApproach.started = 0;
     obj->unk_28 = 0;
     obj->update = Obj_NoOp;
     obj->renderState = RenderState_Pack(0, 1, 0, 3, 1, 0, 1, 0);
@@ -1547,20 +1547,20 @@ Object *func_8000D298(s32 x, s32 y, s32 z, s32 model) {
         piece = Obj_CreateModel(0x39);
         piece->draw = Obj_NoOp;
         piece->update = Obj_NoOp;
-        piece->vars.raw.unk_58 = gDefaultDrawRange;
+        piece->vars.prop.cullRange = gDefaultDrawRange;
         piece->renderState = RenderState_Pack(0, 1, 0, 3, gFogEnabled, 0, 1, 0);
         piece->type = 3;
         piece->collision = 0;
         piece->worldPos[0] = fx;
         piece->worldPos[1] = fy;
         piece->worldPos[2] = fz;
-        obj->vars.raw.unk_88 = (s32)piece;
+        obj->vars.breakOnApproach.piece = piece;
     }
     return obj;
 }
 
-/* Per-frame function of model 0x38 (func_8000D298): when the player comes within unk_54 it
- * plays its animation once with sound 0x39; at the end it is replaced by its piece (unk_88),
+/* Per-frame function of model 0x38 (func_8000D298): when the player comes within range it
+ * plays its animation once with sound 0x39; at the end it is replaced by its `piece`,
  * which fades out (Obj_StartFadeOut). */
 /* NON_MATCHING: the ROM stores the piece's collision from a copy of the return value, not 1 */
 #ifdef NON_MATCHING
@@ -1568,10 +1568,10 @@ void func_8000D45C(Object *obj) {
     Object *piece;
     s32 done;
 
-    if (obj->vars.raw.unk_8C == 1) {
+    if (obj->vars.breakOnApproach.started == 1) {
         done = ModelActor_AnimOnce(obj);
         if (done == 1) {
-            piece = (Object *)obj->vars.raw.unk_88;
+            piece = obj->vars.breakOnApproach.piece;
             piece->draw = (void (*)(Object *))func_80014044;
             piece->collision = done;
             piece->rotX = obj->rotX;
@@ -1582,9 +1582,9 @@ void func_8000D45C(Object *obj) {
             obj->draw = Obj_NoOp;
             obj->destroy(obj);
         }
-    } else if (obj->vars.raw.unk_54 >= Obj_Distance(gPlayer, obj, 0, 1)) {
+    } else if (obj->vars.breakOnApproach.range >= Obj_Distance(gPlayer, obj, 0, 1)) {
         Audio_PlaySfxAt(0x39, 0, 5000.0f, obj->worldPos, 0);
-        obj->vars.raw.unk_8C = 1;
+        obj->vars.breakOnApproach.started = 1;
         ModelActor_AnimOnce(obj);
     }
 }
@@ -1592,40 +1592,40 @@ void func_8000D45C(Object *obj) {
 INCLUDE_ASM("src/game/world/game", func_8000D45C);
 #endif
 
-/* Fade-out (set by Obj_StartFadeOut): waits unk_8C frames, then lowers the alpha by unk_88
+/* Fade-out (set by Obj_StartFadeOut): waits fadeDelay frames, then lowers the alpha by fadeStep
  * per frame and destroys the object at 0. */
 void Obj_FadeOutUpdate(Object *obj) {
-    if (obj->vars.raw.unk_8C == 1) {
-        obj->alpha -= obj->vars.raw.unk_88;
+    if (obj->vars.fade.fadeDelay == 1) {
+        obj->alpha -= obj->vars.fade.fadeStep;
         if (obj->alpha <= 0) {
             obj->alpha = 0;
             obj->destroy(obj);
         }
     } else {
-        obj->vars.raw.unk_8C--;
-        if (obj->vars.raw.unk_8C <= 0) {
+        obj->vars.fade.fadeDelay--;
+        if (obj->vars.fade.fadeDelay <= 0) {
             obj->collision = 0;
             obj->priority = 7;
-            obj->alpha -= obj->vars.raw.unk_88;
+            obj->alpha -= obj->vars.fade.fadeStep;
             if (obj->alpha <= 0) {
                 obj->alpha = 0;
                 obj->destroy(obj);
                 return;
             }
-            obj->vars.raw.unk_8C = 1;
+            obj->vars.fade.fadeDelay = 1;
         }
     }
 }
 
 /* Makes an object fade out by `step` per frame after `delay` frames (Obj_FadeOutUpdate). */
 void Obj_StartFadeOut(Object *obj, s32 delay, s32 step) {
-    obj->vars.raw.unk_88 = step;
-    obj->vars.raw.unk_8C = delay;
+    obj->vars.fade.fadeStep = step;
+    obj->vars.fade.fadeDelay = delay;
     obj->update = Obj_FadeOutUpdate;
 }
 
 /* Per-frame function of the item shown on pickup (PickupItem_Create): stays 250 units in front of
- * the camera, spinning; after unk_8C frames (at once while gDialogActive is clear) it fades out
+ * the camera, spinning; after showTimer frames (at once while gDialogActive is clear) it fades out
  * and, for model slot 0x69, destroys itself. */
 void PickupItem_Update(Object *obj) {
     s32 pitch = (gCamera->rotX + 0x260) & 0xFFFF;
@@ -1635,9 +1635,9 @@ void PickupItem_Update(Object *obj) {
     obj->worldPos[1] = gCamera->worldPos[1] + MulSin(250, pitch);
     obj->worldPos[2] = gCamera->worldPos[2] + MulCos(MulCos(250, pitch), yaw);
     if (gDialogActive == 0) {
-        obj->vars.raw.unk_8C = 0;
+        obj->vars.pickupItem.showTimer = 0;
     }
-    if (obj->vars.raw.unk_8C == 0 || --obj->vars.raw.unk_8C == 0) {
+    if (obj->vars.pickupItem.showTimer == 0 || --obj->vars.pickupItem.showTimer == 0) {
         if (obj->alpha < 6) {
             obj->draw = Obj_NoOp;
             obj->alpha--;
@@ -1837,7 +1837,7 @@ void Item_ShowPickup(s32 item) {
         obj->renderState = renderState;
     }
     if (sPickupItem != NULL) {
-        sPickupItem->vars.raw.unk_8C = 0;
+        sPickupItem->vars.pickupItem.showTimer = 0;
     }
     sPickupItem = obj;
     SetAllocTag(tag);
@@ -1866,7 +1866,7 @@ Object *PickupItem_Create(s32 slot) {
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
     obj->alpha = 255;
     obj->type = 8;
-    obj->vars.raw.unk_8C = 240;
+    obj->vars.pickupItem.showTimer = 240;
     obj->rotY = gCamera->rotY;
     obj->rotX = gCamera->rotX;
     obj->rotZ = gCamera->rotZ;
@@ -1885,70 +1885,71 @@ Object *PickupItem_Create(s32 slot) {
     (IN_RANGE(a, 0x18, 0x2C) || IN_RANGE(b, 0x18, 0x2C) ||              \
      IN_RANGE(a, 0x37, 0x3C) || IN_RANGE(b, 0x37, 0x3C))
 
-/* Per-frame function of a warp (mojo kind 0x53, "WARP"/"CUBE"; unk_2C: area it leads to,
- * unk_30: warp-in point id, unk_34 == 1: the player fades out first). State unk_7C: 0 waits for
- * the player within unk_54; 1 starts the fade; 2 waits for it (fade state sWarpFadeState); 3 changes
- * the area if needed, puts the player at the warp-in point sWarpInPointId with its path and camera. */
+/* Per-frame function of a warp (mojo kind 0x53, "WARP"/"CUBE"; `area`: area it leads to,
+ * `warpInId`: warp-in point id, `fadePlayer` == 1: the player fades out first). By `state`: 0 waits
+ * for the player within `range`; 1 starts the fade; 2 waits for it (fade state sWarpFadeState); 3
+ * changes the area if needed, puts the player at the warp-in point sWarpInPointId with its path and
+ * camera. */
 void Warp_Update(Object *obj) {
     Object *point = NULL;
     s32 wasInside = FALSE;
     s32 i;
     Object *cam;
 
-    switch (obj->vars.raw.unk_7C) {
+    switch (obj->vars.warp.state) {
         case 0:
-            if (gPlayer->vars.raw.unk_48 == 0 && obj->vars.raw.unk_54 >= Obj_Distance(gPlayer, obj, 1, 1)) {
-                sWarpInPointId = obj->vars.raw.unk_30;
+            if (gPlayer->vars.player.groundState == 0 && obj->vars.warp.range >= Obj_Distance(gPlayer, obj, 1, 1)) {
+                sWarpInPointId = obj->vars.warp.warpInId;
                 Player_TakeControl(gPlayer);
-                if (gCurrentArea == obj->vars.raw.unk_2C) {
+                if (gCurrentArea == obj->vars.warp.area) {
                     Audio_PlaySfxAt(0x63, 0, 5000.0f, gPlayer->worldPos, 0);
                 }
                 D_800C8174 = 1;
-                obj->vars.raw.unk_7C = 1;
+                obj->vars.warp.state = 1;
             }
             break;
         case 1:
-            if (obj->vars.raw.unk_34 == 1) {
+            if (obj->vars.warp.fadePlayer == 1) {
                 if (gPlayer->alpha >= 0) {
                     gPlayer->priority = 8;
                     gPlayer->alpha -= 16;
                     if (gPlayer->alpha <= 0) {
                         gPlayer->alpha = 0;
-                        if (gCurrentArea != obj->vars.raw.unk_2C) {
-                            if (AREA_CROSSES_INSIDE(obj->vars.raw.unk_2C, gCurrentArea)) {
+                        if (gCurrentArea != obj->vars.warp.area) {
+                            if (AREA_CROSSES_INSIDE(obj->vars.warp.area, gCurrentArea)) {
                                 sWarpFadeState = 7;
                                 Fade_Start(1, 2);
-                                obj->vars.raw.unk_7C = 2;
+                                obj->vars.warp.state = 2;
                             } else {
                                 sWarpFadeState = 2;
                                 Fade_Start(1, 0);
-                                obj->vars.raw.unk_7C = 2;
+                                obj->vars.warp.state = 2;
                             }
                         } else {
-                            obj->vars.raw.unk_7C = 3;
+                            obj->vars.warp.state = 3;
                         }
                     }
                 }
             } else {
-                if (gCurrentArea != obj->vars.raw.unk_2C) {
-                    if (AREA_CROSSES_INSIDE(obj->vars.raw.unk_2C, gCurrentArea)) {
+                if (gCurrentArea != obj->vars.warp.area) {
+                    if (AREA_CROSSES_INSIDE(obj->vars.warp.area, gCurrentArea)) {
                         sWarpFadeState = 7;
                         Fade_Start(1, 2);
-                        obj->vars.raw.unk_7C = 2;
+                        obj->vars.warp.state = 2;
                     } else {
                         sWarpFadeState = 2;
                         Fade_Start(1, 0);
-                        obj->vars.raw.unk_7C = 2;
+                        obj->vars.warp.state = 2;
                     }
                 } else {
-                    obj->vars.raw.unk_7C = 3;
+                    obj->vars.warp.state = 3;
                 }
             }
             break;
         case 2:
             if (gFadeState == sWarpFadeState) {
-                obj->vars.raw.unk_7C = 3;
-                if (AREA_IS_INSIDE(obj->vars.raw.unk_2C)) {
+                obj->vars.warp.state = 3;
+                if (AREA_IS_INSIDE(obj->vars.warp.area)) {
                     gCamera->type = 7;
                     Camera_Save();
                 }
@@ -1958,13 +1959,13 @@ void Warp_Update(Object *obj) {
             if (AREA_IS_INSIDE(gCurrentArea)) {
                 wasInside = TRUE;
             }
-            if (gCurrentArea != obj->vars.raw.unk_2C) {
-                Area_SelectPlayerType(obj->vars.raw.unk_2C, gPlayer->vid);
+            if (gCurrentArea != obj->vars.warp.area) {
+                Area_SelectPlayerType(obj->vars.warp.area, gPlayer->vid);
                 if (sWarpFadeState == 7) {
-                    Area_Enter(obj->vars.raw.unk_2C, 0);
+                    Area_Enter(obj->vars.warp.area, 0);
                     Fade_Start(0, 2);
                 } else {
-                    Area_Enter(obj->vars.raw.unk_2C, 0);
+                    Area_Enter(obj->vars.warp.area, 0);
                     Fade_Start(0, 0);
                 }
             }
@@ -1972,29 +1973,29 @@ void Warp_Update(Object *obj) {
             gPlayer->priority = 2;
             for (i = 0; i < gWarpInCount; i++) {
                 point = gWarpInPoints[i];
-                if (point->vars.raw.unk_30 == sWarpInPointId) {
+                if (point->vars.warpInPoint.id == sWarpInPointId) {
                     gPlayer->worldPos[0] = point->worldPos[0];
                     gPlayer->worldPos[1] = point->worldPos[1];
                     gPlayer->worldPos[2] = point->worldPos[2];
                     gPlayer->floorY = point->worldPos[1];
                     gPlayer->rotY = point->rotY;
-                    if (point->vars.raw.unk_38 > 0) {
+                    if (point->vars.warpInPoint.path > 0) {
                         switch (gPlayer->vid) {
                             case 1:
                             case 2:
                                 gPlayer->vars.raw.unk_5C = 0;
-                                gPlayer->vars.raw.unk_60 = point->vars.raw.unk_38 - 1;
+                                gPlayer->vars.raw.unk_60 = point->vars.warpInPoint.path - 1;
                                 gPlayer->update = Hercules_WalkPath;
                                 break;
                             case 3:
                             case 4:
                                 gPlayer->vars.raw.unk_8C = 0;
-                                gPlayer->vars.raw.unk_5C = point->vars.raw.unk_38 - 1;
+                                gPlayer->vars.raw.unk_5C = point->vars.warpInPoint.path - 1;
                                 gPlayer->update = Iolaus_WalkPath;
                                 break;
                             case 5:
                                 gPlayer->vars.raw.unk_8C = 0;
-                                gPlayer->vars.raw.unk_5C = point->vars.raw.unk_38 - 1;
+                                gPlayer->vars.raw.unk_5C = point->vars.warpInPoint.path - 1;
                                 gPlayer->update = Serena_WalkPath;
                                 break;
                         }
@@ -2006,7 +2007,7 @@ void Warp_Update(Object *obj) {
                 gSectorCamera = NULL;
                 for (i = 0; i < gGenObjCameraCount; i++) {
                     cam = gGenObjCameras[i];
-                    if (point->vars.raw.unk_30 == cam->vars.raw.unk_2C) {
+                    if (point->vars.warpInPoint.id == cam->vars.raw.unk_2C) {
                         switch (cam->vars.raw.unk_30) {
                             case 0:
                                 Camera_SetMode(gCamera, 12, 0);
@@ -2039,7 +2040,7 @@ void Warp_Update(Object *obj) {
                 D_800BDD50 = 0;
             }
             D_800C8174 = 0;
-            obj->vars.raw.unk_7C = 0;
+            obj->vars.warp.state = 0;
             Player_GiveControl(gPlayer);
             break;
     }
@@ -2071,11 +2072,11 @@ void Player_GiveControl(Object *obj) {
     }
 }
 
-/* Takes control from the player: clears its unk_48 (kept at -1, and at -2 in area 0xC) and
+/* Takes control from the player: clears its groundState (kept at -1, and at -2 in area 0xC) and
  * sets the idle per-frame function of its type. */
 void Player_TakeControl(Object *obj) {
-    if (obj->vars.raw.unk_48 != -1 && (obj->vars.raw.unk_48 != -2 || gCurrentArea != 0xC)) {
-        obj->vars.raw.unk_48 = 0;
+    if (obj->vars.player.groundState != -1 && (obj->vars.player.groundState != -2 || gCurrentArea != 0xC)) {
+        obj->vars.player.groundState = 0;
     }
     switch (obj->vid) {
         case 1:
@@ -2095,13 +2096,13 @@ void Player_TakeControl(Object *obj) {
     }
 }
 
-/* Update of an object playing a one-shot animation on the object unk_2C (copying its position
+/* Update of an object playing a one-shot animation on the object `host` (copying its position
  * and rotation): at the end it fades out by 10 per frame, then destroys both. */
 void func_8000E438(Object *obj) {
     Object *host = NULL;
 
-    if ((Object *)obj->vars.raw.unk_2C != NULL) {
-        host = (Object *)obj->vars.raw.unk_2C;
+    if (obj->vars.breakAnim.host != NULL) {
+        host = obj->vars.breakAnim.host;
         obj->worldPos[0] = host->worldPos[0];
         obj->worldPos[1] = host->worldPos[1];
         obj->worldPos[2] = host->worldPos[2];
@@ -2124,7 +2125,7 @@ void func_8000E438(Object *obj) {
             obj->alpha = 0;
             obj->draw = Obj_NoOp;
             obj->update = Obj_NoOp;
-            obj->vars.raw.unk_2C = 0;
+            obj->vars.breakAnim.host = NULL;
             gThrownObject = 0;
             if (host != NULL) {
                 host->destroy(host);
@@ -2194,15 +2195,15 @@ INCLUDE_ASM("src/game/world/game", Area_MakeDialogNames);
     }                                                                                          \
     gPlayerInvulnTimer = 50;                                                                           \
     gPlayerInvulnBlink = 1;                                                                            \
-    gPlayer->vars.raw.unk_40 = 7
+    gPlayer->vars.player.actionState = 7
 
-/* Per-frame function of a moving trap (mojo kind 0x50: "LBBLADE", "LBSLAB", "LBSPIK") along
- * axis unk_2C, unk_34 units from its start (unk_74..unk_7C) at speed unk_40 out and unk_44 back,
- * waiting unk_3C / unk_38 ticks at the ends (state unk_84; first start after unk_50; unk_80 links
- * it to the player's unk_80). It carries the player standing on it, pushes the player out of its
- * box, and with unk_30 > 0 crushes the player on its leading side (unk_4C) for unk_30 damage.
- * sound is its sound emitter. */
-/* NON_MATCHING: the moved distance is made absolute before unk_70/unk_34 are loaded */
+/* Per-frame function of a moving trap (mojo kind 0x50: "LBBLADE", "LBSLAB", "LBSPIK") along `axis`,
+ * `distance` units from its start (startX..startZ) at speed `speedOut` out and `speedBack` back,
+ * waiting `waitStart` / `waitFar` ticks at the ends (by `state`; first start after `startDelay`;
+ * moves only in the player's `sector`). It carries the player standing on it, pushes the player out
+ * of its box, and with damage > 0 crushes the player on its leading side (`crushSides`) for
+ * `damage`. sound is its sound emitter. */
+/* NON_MATCHING: the moved distance is made absolute before moved/distance are loaded */
 #ifdef NON_MATCHING
 void MovingTrap_Update(Object *obj) {
     f32 *pos;
@@ -2211,31 +2212,31 @@ void MovingTrap_Update(Object *obj) {
     s32 carries = FALSE;
     s32 crushes = FALSE;
     s32 snap = 0;
-    s32 contact = obj->vars.raw.unk_48;
-    s32 side = obj->vars.raw.unk_4C.w;
+    s32 contact = obj->vars.movingTrap.carrySides;
+    s32 side = obj->vars.movingTrap.crushSides;
     s32 prev;
     s32 moved;
     s32 delay;
     f32 x, y, z;
 
-    switch (obj->vars.raw.unk_2C) {
+    switch (obj->vars.movingTrap.axis) {
         case 0:
             vel = &obj->vel[0];
-            start = obj->vars.raw.unk_74;
+            start = obj->vars.movingTrap.startX;
             pos = &obj->worldPos[0];
             break;
         case 1:
             vel = &obj->vel[1];
-            start = obj->vars.raw.unk_78;
+            start = obj->vars.movingTrap.startY;
             pos = &obj->worldPos[1];
             break;
         case 2:
             vel = &obj->vel[2];
             pos = &obj->worldPos[2];
-            start = obj->vars.raw.unk_7C;
+            start = obj->vars.movingTrap.startZ;
             break;
     }
-    switch (obj->vars.raw.unk_84) {
+    switch (obj->vars.movingTrap.state) {
         case 0:
             obj->vel[0] = 0.0f;
             obj->vel[1] = 0.0f;
@@ -2243,68 +2244,68 @@ void MovingTrap_Update(Object *obj) {
             obj->sound->worldPos[0] = obj->worldPos[0];
             obj->sound->worldPos[1] = obj->worldPos[1];
             obj->sound->worldPos[2] = obj->worldPos[2];
-            delay = obj->vars.raw.unk_50;
-            obj->vars.raw.unk_88 = 0;
+            delay = obj->vars.movingTrap.startDelay;
+            obj->vars.movingTrap.waitTicks = 0;
             obj->collision = 1;
-            obj->vars.raw.unk_74 = obj->worldPos[0];
-            obj->vars.raw.unk_78 = obj->worldPos[1];
-            obj->vars.raw.unk_7C = obj->worldPos[2];
-            obj->vars.raw.unk_38 = obj->vars.raw.unk_38 / 15.0f * 100.0f;
-            obj->vars.raw.unk_3C = obj->vars.raw.unk_3C / 15.0f * 100.0f;
+            obj->vars.movingTrap.startX = obj->worldPos[0];
+            obj->vars.movingTrap.startY = obj->worldPos[1];
+            obj->vars.movingTrap.startZ = obj->worldPos[2];
+            obj->vars.movingTrap.waitFar = obj->vars.movingTrap.waitFar / 15.0f * 100.0f;
+            obj->vars.movingTrap.waitStart = obj->vars.movingTrap.waitStart / 15.0f * 100.0f;
             if (delay > 0) {
-                obj->vars.raw.unk_84 = 1;
-                obj->vars.raw.unk_50 = delay / 15.0f * 100.0f;
+                obj->vars.movingTrap.state = 1;
+                obj->vars.movingTrap.startDelay = delay / 15.0f * 100.0f;
             } else {
-                obj->vars.raw.unk_84 = 2;
+                obj->vars.movingTrap.state = 2;
             }
             break;
         case 1:
-            if (obj->vars.raw.unk_50 > 0) {
-                obj->vars.raw.unk_50 -= gDeltaTicks;
+            if (obj->vars.movingTrap.startDelay > 0) {
+                obj->vars.movingTrap.startDelay -= gDeltaTicks;
             } else {
-                obj->vars.raw.unk_84 = 2;
+                obj->vars.movingTrap.state = 2;
             }
             break;
         case 2:
-            if (obj->vars.raw.unk_30 > 0 && (side == 0 || side == -2 || side == -3)) {
+            if (obj->vars.movingTrap.damage > 0 && (side == 0 || side == -2 || side == -3)) {
                 crushes = TRUE;
             }
-            obj->vars.raw.unk_88 += gDeltaTicks;
-            if (obj->vars.raw.unk_88 >= obj->vars.raw.unk_3C && (obj->vars.raw.unk_80 == gPlayer->vars.raw.unk_80 || obj->vars.raw.unk_80 == -1)) {
-                obj->vars.raw.unk_84 = 3;
-                obj->vars.raw.unk_70 = 0;
+            obj->vars.movingTrap.waitTicks += gDeltaTicks;
+            if (obj->vars.movingTrap.waitTicks >= obj->vars.movingTrap.waitStart && (obj->vars.movingTrap.sector == gPlayer->vars.player.sector || obj->vars.movingTrap.sector == -1)) {
+                obj->vars.movingTrap.state = 3;
+                obj->vars.movingTrap.moved = 0;
                 obj->sound->vars.raw.unk_90 = 1;
             }
             break;
         case 3:
-            if (obj->vars.raw.unk_30 > 0 && (side == 0 || side == 1 || side == 2 || side == -2)) {
+            if (obj->vars.movingTrap.damage > 0 && (side == 0 || side == 1 || side == 2 || side == -2)) {
                 crushes = TRUE;
             }
             if (contact == 0 || contact == 1) {
                 carries = TRUE;
             }
             prev = *pos;
-            *vel = (s32)obj->vars.raw.unk_40 * 10.0f;
+            *vel = obj->vars.movingTrap.speedOut * 10.0f;
             Obj_ApplyVelocity(obj);
             moved = prev - *pos;
             if (moved < 0) {
                 moved = -moved;
             }
-            obj->vars.raw.unk_70 += moved;
-            if (obj->vars.raw.unk_70 >= obj->vars.raw.unk_34 || obj->vars.raw.unk_34 - obj->vars.raw.unk_70 <= 2.0f * gPlayer->radius) {
+            obj->vars.movingTrap.moved += moved;
+            if (obj->vars.movingTrap.moved >= obj->vars.movingTrap.distance || obj->vars.movingTrap.distance - obj->vars.movingTrap.moved <= 2.0f * gPlayer->radius) {
                 snap = 2;
-                if ((s32)obj->vars.raw.unk_40 < 0) {
+                if (obj->vars.movingTrap.speedOut < 0) {
                     snap = 1;
                 }
             }
-            if (obj->vars.raw.unk_70 >= obj->vars.raw.unk_34) {
-                if ((s32)obj->vars.raw.unk_40 < 0) {
-                    *pos = start - obj->vars.raw.unk_34;
+            if (obj->vars.movingTrap.moved >= obj->vars.movingTrap.distance) {
+                if (obj->vars.movingTrap.speedOut < 0) {
+                    *pos = start - obj->vars.movingTrap.distance;
                 } else {
-                    *pos = start + obj->vars.raw.unk_34;
+                    *pos = start + obj->vars.movingTrap.distance;
                 }
-                obj->vars.raw.unk_84 = 4;
-                obj->vars.raw.unk_88 = 0;
+                obj->vars.movingTrap.state = 4;
+                obj->vars.movingTrap.waitTicks = 0;
                 obj->sound->vars.raw.unk_90 = 0;
             }
             obj->sound->worldPos[0] = obj->worldPos[0];
@@ -2312,41 +2313,41 @@ void MovingTrap_Update(Object *obj) {
             obj->sound->worldPos[2] = obj->worldPos[2];
             break;
         case 4:
-            if (obj->vars.raw.unk_30 > 0 && (side == 0 || side == -2 || side == -3)) {
+            if (obj->vars.movingTrap.damage > 0 && (side == 0 || side == -2 || side == -3)) {
                 crushes = TRUE;
             }
-            obj->vars.raw.unk_88 += gDeltaTicks;
-            if (obj->vars.raw.unk_88 >= obj->vars.raw.unk_38) {
-                obj->vars.raw.unk_84 = 5;
-                obj->vars.raw.unk_70 = 0;
+            obj->vars.movingTrap.waitTicks += gDeltaTicks;
+            if (obj->vars.movingTrap.waitTicks >= obj->vars.movingTrap.waitFar) {
+                obj->vars.movingTrap.state = 5;
+                obj->vars.movingTrap.moved = 0;
                 obj->sound->vars.raw.unk_90 = 1;
             }
             break;
         case 5:
-            if (obj->vars.raw.unk_30 > 0 && (side == 0 || side == 1 || side == 3 || side == -3)) {
+            if (obj->vars.movingTrap.damage > 0 && (side == 0 || side == 1 || side == 3 || side == -3)) {
                 crushes = TRUE;
             }
             if (contact == 0 || contact == 2) {
                 carries = TRUE;
             }
             prev = *pos;
-            *vel = obj->vars.raw.unk_44 * 10.0f;
+            *vel = obj->vars.movingTrap.speedBack * 10.0f;
             Obj_ApplyVelocity(obj);
             moved = prev - *pos;
             if (moved < 0) {
                 moved = -moved;
             }
-            obj->vars.raw.unk_70 += moved;
-            if (obj->vars.raw.unk_70 >= obj->vars.raw.unk_34 || obj->vars.raw.unk_34 - obj->vars.raw.unk_70 <= 2.0f * gPlayer->radius) {
+            obj->vars.movingTrap.moved += moved;
+            if (obj->vars.movingTrap.moved >= obj->vars.movingTrap.distance || obj->vars.movingTrap.distance - obj->vars.movingTrap.moved <= 2.0f * gPlayer->radius) {
                 snap = 4;
-                if (obj->vars.raw.unk_44 < 0) {
+                if (obj->vars.movingTrap.speedBack < 0) {
                     snap = 3;
                 }
             }
-            if (obj->vars.raw.unk_70 >= obj->vars.raw.unk_34) {
+            if (obj->vars.movingTrap.moved >= obj->vars.movingTrap.distance) {
                 *pos = start;
-                obj->vars.raw.unk_84 = 2;
-                obj->vars.raw.unk_88 = 0;
+                obj->vars.movingTrap.state = 2;
+                obj->vars.movingTrap.waitTicks = 0;
                 obj->sound->vars.raw.unk_90 = 0;
             }
             obj->sound->worldPos[0] = obj->worldPos[0];
@@ -2360,15 +2361,15 @@ void MovingTrap_Update(Object *obj) {
         z = gPlayer->worldPos[2];
         func_8000B75C(gPlayer);
         if (Obj_PushOutOfBox(gPlayer, obj)) {
-            if (crushes && gPlayerInvulnTimer == 0 && !Obj_TakeDamage(NULL, gPlayer, obj->vars.raw.unk_30)) {
+            if (crushes && gPlayerInvulnTimer == 0 && !Obj_TakeDamage(NULL, gPlayer, obj->vars.movingTrap.damage)) {
                 CRUSH_PLAYER();
             }
             switch (snap) {
                 case 1:
-                    *pos = (start - obj->vars.raw.unk_34) + 2.0f * gPlayer->radius;
+                    *pos = (start - obj->vars.movingTrap.distance) + 2.0f * gPlayer->radius;
                     break;
                 case 2:
-                    *pos = (start + obj->vars.raw.unk_34) - 2.0f * gPlayer->radius;
+                    *pos = (start + obj->vars.movingTrap.distance) - 2.0f * gPlayer->radius;
                     break;
                 case 3:
                     *pos = start + 2.0f * gPlayer->radius;
@@ -2378,7 +2379,7 @@ void MovingTrap_Update(Object *obj) {
                     break;
             }
             if (carries) {
-                switch (obj->vars.raw.unk_2C) {
+                switch (obj->vars.movingTrap.axis) {
                     case 0:
                         gPlayer->worldPos[0] += *vel * gDeltaTicks / 100.0f;
                         break;
@@ -2395,7 +2396,7 @@ void MovingTrap_Update(Object *obj) {
         gPlayer->worldPos[1] = y;
         gPlayer->worldPos[2] = z;
     }
-    if (D_800BCC74 == (s32)obj && crushes && gPlayerInvulnTimer == 0 && !Obj_TakeDamage(NULL, gPlayer, obj->vars.raw.unk_30)) {
+    if (D_800BCC74 == (s32)obj && crushes && gPlayerInvulnTimer == 0 && !Obj_TakeDamage(NULL, gPlayer, obj->vars.movingTrap.damage)) {
         CRUSH_PLAYER();
     }
     if (gPlayer->health <= 0) {
@@ -2498,7 +2499,7 @@ void Area_ResetState(void) {
     D_800B5410 = -1500;
 }
 
-/* Per-frame function of a target in the Mnemosyne fight (mojo kind 0x4A, "MNTARGT1-6"; unk_2C:
+/* Per-frame function of a target in the Mnemosyne fight (mojo kind 0x4A, "MNTARGT1-6"; `number`:
  * its number): when broken it advances gDialogVars.mnemStep (at steps 9, 12, 15 and 18 the boss is
  * hurt) and falls with a random spin, bouncing on the floor at -900; it is the aim target
  * gMnemAimTarget while the fight is at its step. */
@@ -2508,7 +2509,7 @@ void MnemTarget_Update(Object *obj) {
     f32 bounce;
 
     obj->dist = Vec3_Distance(obj->worldPos, gPlayer->worldPos);
-    if (obj->vars.raw.unk_7C != obj->health && obj->health <= 0) {
+    if (obj->vars.mnemTarget.lastHealth != obj->health && obj->health <= 0) {
         gDialogVars.mnemStep++;
         switch (gDialogVars.mnemStep) {
             case 9:
@@ -2525,45 +2526,45 @@ void MnemTarget_Update(Object *obj) {
                 break;
         }
     }
-    obj->vars.raw.unk_7C = obj->health;
+    obj->vars.mnemTarget.lastHealth = obj->health;
     switch (gDialogVars.mnemStep) {
         case 7:
-            if (obj->vars.raw.unk_2C == 1) {
+            if (obj->vars.mnemTarget.number == 1) {
                 gMnemAimTarget = obj;
             }
             break;
         case 8:
-            if (obj->vars.raw.unk_2C == 2) {
+            if (obj->vars.mnemTarget.number == 2) {
                 gMnemAimTarget = obj;
             }
             break;
         case 10:
-            if (obj->vars.raw.unk_2C == 3) {
+            if (obj->vars.mnemTarget.number == 3) {
                 gMnemAimTarget = obj;
             }
             break;
         case 11:
-            if (obj->vars.raw.unk_2C == 4) {
+            if (obj->vars.mnemTarget.number == 4) {
                 gMnemAimTarget = obj;
             }
             break;
         case 13:
-            if (obj->vars.raw.unk_2C == 5) {
+            if (obj->vars.mnemTarget.number == 5) {
                 gMnemAimTarget = obj;
             }
             break;
         case 14:
-            if (obj->vars.raw.unk_2C == 6) {
+            if (obj->vars.mnemTarget.number == 6) {
                 gMnemAimTarget = obj;
             }
             break;
         case 16:
-            if (obj->vars.raw.unk_2C == 7) {
+            if (obj->vars.mnemTarget.number == 7) {
                 gMnemAimTarget = obj;
             }
             break;
         case 17:
-            if (obj->vars.raw.unk_2C == 8) {
+            if (obj->vars.mnemTarget.number == 8) {
                 gMnemAimTarget = obj;
             }
             break;
@@ -2572,20 +2573,20 @@ void MnemTarget_Update(Object *obj) {
             gMnemAimTarget = NULL;
             break;
     }
-    switch (obj->vars.raw.unk_30) {
+    switch (obj->vars.mnemTarget.state) {
         case 0:
             if (falling) {
-                obj->vars.raw.unk_30 = 1;
-                obj->vars.raw.unk_34 = RandRange(-0x400, 0x400);
-                obj->vars.raw.unk_38 = obj->vars.raw.unk_34 >> 1;
+                obj->vars.mnemTarget.state = 1;
+                obj->vars.mnemTarget.spinX = RandRange(-0x400, 0x400);
+                obj->vars.mnemTarget.spinY = obj->vars.mnemTarget.spinX >> 1;
                 obj->accel[1] = -1500.0f;
             }
             break;
         case 1:
             Obj_ApplyAccel(obj);
             Obj_ApplyVelocity(obj);
-            obj->rotX += obj->vars.raw.unk_34;
-            obj->rotY += obj->vars.raw.unk_38;
+            obj->rotX += obj->vars.mnemTarget.spinX;
+            obj->rotY += obj->vars.mnemTarget.spinY;
             if (obj->worldPos[1] <= -900.0f) {
                 bounce = -(obj->vel[1] / 2.0f);
                 obj->worldPos[1] = -899.0f;
@@ -2596,11 +2597,11 @@ void MnemTarget_Update(Object *obj) {
                 }
                 spin = obj->vel[1] * 5.0f;
                 if (spin > 0) {
-                    obj->vars.raw.unk_34 = RandRange(-spin, spin);
-                    obj->vars.raw.unk_38 = obj->vars.raw.unk_34 >> 2;
+                    obj->vars.mnemTarget.spinX = RandRange(-spin, spin);
+                    obj->vars.mnemTarget.spinY = obj->vars.mnemTarget.spinX >> 2;
                 } else {
-                    obj->vars.raw.unk_34 = 0;
-                    obj->vars.raw.unk_38 = 0;
+                    obj->vars.mnemTarget.spinX = 0;
+                    obj->vars.mnemTarget.spinY = 0;
                 }
             }
             break;
@@ -2616,7 +2617,7 @@ void MnemTarget_FallenUpdate(Object *obj) {
     }
 }
 
-/* Per-frame function of a spout in the Mnemosyne fight (mojo kind 0x49, "MNSPOUT1-4"; unk_2C:
+/* Per-frame function of a spout in the Mnemosyne fight (mojo kind 0x49, "MNSPOUT1-4"; `number`:
  * its number): fires at the boss when gDialogVars.mnemStep reaches 9, 12, 15 or 18 (spouts 1-4),
  * then after 80 frames advances the fight and lets the boss resume. */
 void MnemSpout_Update(Object *obj) {
@@ -2625,36 +2626,36 @@ void MnemSpout_Update(Object *obj) {
     obj->dist = Vec3_Distance(obj->worldPos, gPlayer->worldPos);
     switch (gDialogVars.mnemStep) {
         case 9:
-            if (obj->vars.raw.unk_2C == 1 && obj->vars.raw.unk_30 == 0) {
-                obj->vars.raw.unk_30 = 1;
+            if (obj->vars.mnemSpout.number == 1 && obj->vars.mnemSpout.state == 0) {
+                obj->vars.mnemSpout.state = 1;
             }
             break;
         case 12:
-            if (obj->vars.raw.unk_2C == 2 && obj->vars.raw.unk_30 == 0) {
-                obj->vars.raw.unk_30 = 1;
+            if (obj->vars.mnemSpout.number == 2 && obj->vars.mnemSpout.state == 0) {
+                obj->vars.mnemSpout.state = 1;
             }
             break;
         case 15:
-            if (obj->vars.raw.unk_2C == 3 && obj->vars.raw.unk_30 == 0) {
-                obj->vars.raw.unk_30 = 1;
+            if (obj->vars.mnemSpout.number == 3 && obj->vars.mnemSpout.state == 0) {
+                obj->vars.mnemSpout.state = 1;
             }
             break;
         case 18:
-            if (obj->vars.raw.unk_2C == 4 && obj->vars.raw.unk_30 == 0) {
-                obj->vars.raw.unk_30 = 1;
+            if (obj->vars.mnemSpout.number == 4 && obj->vars.mnemSpout.state == 0) {
+                obj->vars.mnemSpout.state = 1;
             }
             break;
     }
-    switch (obj->vars.raw.unk_30) {
+    switch (obj->vars.mnemSpout.state) {
         case 0:
             break;
         case 1:
-            obj->vars.raw.unk_34 = (s32)ParticleGen_Create(8, 0, 0, 150, 3, 0, obj, gBoss, 3500, 50, 1000, NULL, 30);
+            obj->vars.mnemSpout.shot = ParticleGen_Create(8, 0, 0, 150, 3, 0, obj, gBoss, 3500, 50, 1000, NULL, 30);
             Audio_PlaySfxAt(0xE, 2, 7000.0f, obj->worldPos, 0);
-            obj->vars.raw.unk_30 = 2;
+            obj->vars.mnemSpout.state = 2;
             break;
         case 2:
-            shot = (Object *)obj->vars.raw.unk_34;
+            shot = obj->vars.mnemSpout.shot;
             if (gFrameCount - shot->vars.raw.unk_64 > 80) {
                 shot->vars.raw.unk_68 = 3;
                 gDialogVars.mnemStep++;
@@ -2665,51 +2666,51 @@ void MnemSpout_Update(Object *obj) {
     }
 }
 
-/* Per-frame function of a door of the Mnemosyne arena (mojo kind 0x48, "MNDOOR1-4"; unk_2C: 1-4,
+/* Per-frame function of a door of the Mnemosyne arena (mojo kind 0x48, "MNDOOR1-4"; `number`: 1-4,
  * sound: its sound emitter): once gDialogVars.mnemStep reaches 3 it waits 30 frames, then (door 1
- * starting the effect in unk_38) slides outwards 2300 units, advancing the fight; once mnemStep
- * reaches 20 it snaps back to its end position with sound 0x5C. */
+ * starting the particle generator `effect`) slides outwards 2300 units, advancing the fight; once
+ * mnemStep reaches 20 it snaps back to its end position with sound 0x5C. */
 void MnemDoor_Update(Object *obj) {
     f32 offset[3] = { -14.0f, -1263.0f, -23.0f };
-    s32 state = obj->vars.raw.unk_30;
+    s32 state = obj->vars.mnemDoor.state;
 
     switch (state) {
         case 0:
             if (gDialogVars.mnemStep >= 3) {
                 Audio_PlaySfxAt(0x1A, 1, 7000.0f, gBoss->worldPos, 0);
                 state = 1;
-                obj->vars.raw.unk_34 = gFrameCount;
+                obj->vars.mnemDoor.counter = gFrameCount;
             }
             break;
         case 1:
             if (gDialogVars.mnemStep >= 20) {
-                if (obj->vars.raw.unk_2C == 1) {
-                    obj->vars.raw.unk_38 = (s32)ParticleGen_Create(0x4E, offset, 0, 150, 10, 2, (Object *)0x47E, NULL,
+                if (obj->vars.mnemDoor.number == 1) {
+                    obj->vars.mnemDoor.effect = ParticleGen_Create(0x4E, offset, 0, 150, 10, 2, (Object *)0x47E, NULL,
                                                      300, 200, 1000, (void *)8, 4);
                 }
                 state = 3;
-            } else if (gFrameCount - obj->vars.raw.unk_34 > 30) {
-                if (obj->vars.raw.unk_2C == 1) {
-                    obj->vars.raw.unk_38 = (s32)ParticleGen_Create(0x4E, offset, 0, 150, 10, 2, NULL, NULL, 300, 200,
+            } else if (gFrameCount - obj->vars.mnemDoor.counter > 30) {
+                if (obj->vars.mnemDoor.number == 1) {
+                    obj->vars.mnemDoor.effect = ParticleGen_Create(0x4E, offset, 0, 150, 10, 2, NULL, NULL, 300, 200,
                                                      1000, (void *)8, 4);
                 }
-                obj->vars.raw.unk_34 = 0;
+                obj->vars.mnemDoor.counter = 0;
                 state = 2;
             }
             break;
         case 2:
-            obj->vars.raw.unk_34 += 20;
-            if (obj->vars.raw.unk_34 > 2300) {
+            obj->vars.mnemDoor.counter += 20;
+            if (obj->vars.mnemDoor.counter > 2300) {
                 state = 4;
                 gDialogVars.mnemStep++;
             }
             if (obj->sound != NULL) {
                 obj->sound->vars.raw.unk_90 = 1;
             }
-            if (obj->vars.raw.unk_2C == 1) {
-                ((Object *)obj->vars.raw.unk_38)->vars.raw.unk_38 += 10;
+            if (obj->vars.mnemDoor.number == 1) {
+                obj->vars.mnemDoor.effect->vars.raw.unk_38 += 10;
             }
-            switch (obj->vars.raw.unk_2C) {
+            switch (obj->vars.mnemDoor.number) {
                 case 1:
                     obj->worldPos[0] -= 20.0f;
                     break;
@@ -2725,7 +2726,7 @@ void MnemDoor_Update(Object *obj) {
             }
             break;
         case 3:
-            switch (obj->vars.raw.unk_2C) {
+            switch (obj->vars.mnemDoor.number) {
                 case 1:
                     obj->worldPos[0] = -2300.0f;
                     break;
@@ -2747,11 +2748,11 @@ void MnemDoor_Update(Object *obj) {
             Audio_PlaySfxAt(0x5C, 2, 7000.0f, obj->worldPos, 0);
             break;
     }
-    obj->vars.raw.unk_30 = state;
+    obj->vars.mnemDoor.state = state;
 }
 
 /* Per-frame function of a water column in the Mnemosyne fight (mojo kind 0x47, "MNGWATR1-6";
- * unk_2C: 1-14): at fight steps 8, 9, 11, 12, 14, 15 and 17 the next two columns start in turn
+ * `number`: 1-14): at fight steps 8, 9, 11, 12, 14, 15 and 17 the next two columns start in turn
  * (gDialogVars.mnemPillars counts the started ones), each growing to 26880 in x scale over 26 frames
  * with sound 0x15. */
 /* NON_MATCHING: cross-jumping of the sound calls differs (step 8 keeps its own call) */
@@ -2759,52 +2760,52 @@ void MnemDoor_Update(Object *obj) {
 void MnemWater_Update(Object *obj) {
     switch (gDialogVars.mnemStep) {
         case 8:
-            if ((obj->vars.raw.unk_2C == 1 && gDialogVars.mnemPillars == 0) || (obj->vars.raw.unk_2C == 2 && gDialogVars.mnemPillars == 1)) {
+            if ((obj->vars.mnemWater.number == 1 && gDialogVars.mnemPillars == 0) || (obj->vars.mnemWater.number == 2 && gDialogVars.mnemPillars == 1)) {
                 Audio_PlaySfxAt(0x15, 2, 7000.0f, obj->worldPos, 0);
-                obj->vars.raw.unk_30 = 1;
+                obj->vars.mnemWater.growing = 1;
             }
             break;
         case 9:
-            if ((obj->vars.raw.unk_2C == 3 && gDialogVars.mnemPillars == 2) || (obj->vars.raw.unk_2C == 4 && gDialogVars.mnemPillars == 3)) {
+            if ((obj->vars.mnemWater.number == 3 && gDialogVars.mnemPillars == 2) || (obj->vars.mnemWater.number == 4 && gDialogVars.mnemPillars == 3)) {
                 Audio_PlaySfxAt(0x15, 2, 7000.0f, obj->worldPos, 0);
-                obj->vars.raw.unk_30 = 1;
+                obj->vars.mnemWater.growing = 1;
             }
             break;
         case 11:
-            if ((obj->vars.raw.unk_2C == 5 && gDialogVars.mnemPillars == 4) || (obj->vars.raw.unk_2C == 6 && gDialogVars.mnemPillars == 5)) {
+            if ((obj->vars.mnemWater.number == 5 && gDialogVars.mnemPillars == 4) || (obj->vars.mnemWater.number == 6 && gDialogVars.mnemPillars == 5)) {
                 Audio_PlaySfxAt(0x15, 2, 7000.0f, obj->worldPos, 0);
-                obj->vars.raw.unk_30 = 1;
+                obj->vars.mnemWater.growing = 1;
             }
             break;
         case 12:
-            if ((obj->vars.raw.unk_2C == 7 && gDialogVars.mnemPillars == 6) || (obj->vars.raw.unk_2C == 8 && gDialogVars.mnemPillars == 7)) {
+            if ((obj->vars.mnemWater.number == 7 && gDialogVars.mnemPillars == 6) || (obj->vars.mnemWater.number == 8 && gDialogVars.mnemPillars == 7)) {
                 Audio_PlaySfxAt(0x15, 2, 7000.0f, obj->worldPos, 0);
-                obj->vars.raw.unk_30 = 1;
+                obj->vars.mnemWater.growing = 1;
             }
             break;
         case 14:
-            if ((obj->vars.raw.unk_2C == 9 && gDialogVars.mnemPillars == 8) || (obj->vars.raw.unk_2C == 10 && gDialogVars.mnemPillars == 9)) {
+            if ((obj->vars.mnemWater.number == 9 && gDialogVars.mnemPillars == 8) || (obj->vars.mnemWater.number == 10 && gDialogVars.mnemPillars == 9)) {
                 Audio_PlaySfxAt(0x15, 2, 7000.0f, obj->worldPos, 0);
-                obj->vars.raw.unk_30 = 1;
+                obj->vars.mnemWater.growing = 1;
             }
             break;
         case 15:
-            if ((obj->vars.raw.unk_2C == 11 && gDialogVars.mnemPillars == 10) ||
-                (obj->vars.raw.unk_2C == 12 && gDialogVars.mnemPillars == 11)) {
+            if ((obj->vars.mnemWater.number == 11 && gDialogVars.mnemPillars == 10) ||
+                (obj->vars.mnemWater.number == 12 && gDialogVars.mnemPillars == 11)) {
                 Audio_PlaySfxAt(0x15, 2, 7000.0f, obj->worldPos, 0);
-                obj->vars.raw.unk_30 = 1;
+                obj->vars.mnemWater.growing = 1;
             }
             break;
         case 17:
-            if ((obj->vars.raw.unk_2C == 13 && gDialogVars.mnemPillars == 12) ||
-                (obj->vars.raw.unk_2C == 14 && gDialogVars.mnemPillars == 13)) {
+            if ((obj->vars.mnemWater.number == 13 && gDialogVars.mnemPillars == 12) ||
+                (obj->vars.mnemWater.number == 14 && gDialogVars.mnemPillars == 13)) {
                 Audio_PlaySfxAt(0x15, 2, 7000.0f, obj->worldPos, 0);
-                obj->vars.raw.unk_30 = 1;
+                obj->vars.mnemWater.growing = 1;
             }
             break;
     }
-    if (obj->vars.raw.unk_30 == 1) {
-        switch (obj->vars.raw.unk_2C) {
+    if (obj->vars.mnemWater.growing == 1) {
+        switch (obj->vars.mnemWater.number) {
             case 1:
             case 2:
             case 3:
@@ -2822,8 +2823,8 @@ void MnemWater_Update(Object *obj) {
         }
         obj->scale[0] += 1024.0f;
         if (obj->scale[0] > 26880.0f) {
-            obj->vars.raw.unk_34++;
-            if (obj->vars.raw.unk_34 > 25) {
+            obj->vars.mnemWater.fullFrames++;
+            if (obj->vars.mnemWater.fullFrames > 25) {
                 obj->scale[0] = 26880.0f;
                 gDialogVars.mnemPillars++;
                 obj->update = Obj_NoOp;
@@ -2878,13 +2879,13 @@ void Player_Slide(Object *obj) {
         sSlideStickAngle = iatan2(gContStickX[0], gContStickY[0]);
         sSlideStickMoved = 0;
         sSlideOnFlat = 0;
-        sSlideStickStrength = obj->vars.raw.unk_44;
+        sSlideStickStrength = obj->vars.player.stickSpeed;
         STICK_QUADRANT(sSlideStickQuadrant, sSlideStickAngle);
         return;
     }
     if (sSlideStickMoved == 0) {
-        obj->vars.raw.unk_44 = isqrt(gContStickX[0] * gContStickX[0] + gContStickY[0] * gContStickY[0]);
-        if (obj->vars.raw.unk_44 > 20) {
+        obj->vars.player.stickSpeed = isqrt(gContStickX[0] * gContStickX[0] + gContStickY[0] * gContStickY[0]);
+        if (obj->vars.player.stickSpeed > 20) {
             angle = iatan2(gContStickX[0], gContStickY[0]);
             STICK_QUADRANT(quadrant, angle);
             if (quadrant != sSlideStickQuadrant) {
@@ -2903,11 +2904,11 @@ void Player_Slide(Object *obj) {
                 if (cancel) {
                     obj->vel[0] = obj->vel[2] = 0.0f;
                     Obj_ApplyVelocityDt(obj);
-                    obj->vars.raw.unk_40 = 0;
+                    obj->vars.player.actionState = 0;
                     obj->update = Hercules_Update;
                     return;
                 }
-                speed = obj->vars.raw.unk_44;
+                speed = obj->vars.player.stickSpeed;
                 if (speed >= 6) {
                     if (speed > 60) {
                         ModelActor_SwitchAnim(obj, 0x159, speed * 4);
@@ -2918,12 +2919,12 @@ void Player_Slide(Object *obj) {
                             ModelActor_SwitchAnim(obj, 0x158, speed * 8);
                         }
                     } else if (obj->lastAnim == 0x156) {
-                        if (obj->vars.raw.unk_48 == -4) {
+                        if (obj->vars.player.groundState == -4) {
                             ModelActor_RestartAnim(obj, 0x176, speed * 13);
                         } else {
                             ModelActor_RestartAnim(obj, 0x157, speed * 13);
                         }
-                    } else if (obj->vars.raw.unk_48 == -4) {
+                    } else if (obj->vars.player.groundState == -4) {
                         ModelActor_SwitchAnim(obj, 0x176, speed * 13);
                     } else {
                         ModelActor_SwitchAnim(obj, 0x157, speed * 13);
@@ -2933,7 +2934,7 @@ void Player_Slide(Object *obj) {
                 }
                 ModelActor_AnimLoop(obj);
                 if (sSlideStickMoved != 0 || cancel) {
-                    obj->vars.raw.unk_40 = 0;
+                    obj->vars.player.actionState = 0;
                     obj->update = Hercules_Update;
                 }
                 break;
@@ -2943,11 +2944,11 @@ void Player_Slide(Object *obj) {
                 if (cancel) {
                     obj->vel[0] = obj->vel[2] = 0.0f;
                     Obj_ApplyVelocityDt(obj);
-                    obj->vars.raw.unk_40 = 0;
+                    obj->vars.player.actionState = 0;
                     obj->update = Iolaus_Update;
                     return;
                 }
-                speed = obj->vars.raw.unk_44;
+                speed = obj->vars.player.stickSpeed;
                 if (speed >= 6) {
                     if (speed > 60) {
                         ModelActor_SwitchAnim(obj, 0x7C, speed * 4);
@@ -2967,7 +2968,7 @@ void Player_Slide(Object *obj) {
                 }
                 ModelActor_AnimLoop(obj);
                 if (sSlideStickMoved != 0) {
-                    obj->vars.raw.unk_40 = 0;
+                    obj->vars.player.actionState = 0;
                     obj->update = Iolaus_Update;
                 }
                 break;
@@ -2976,11 +2977,11 @@ void Player_Slide(Object *obj) {
                 if (cancel) {
                     obj->vel[0] = obj->vel[2] = 0.0f;
                     Obj_ApplyVelocityDt(obj);
-                    obj->vars.raw.unk_40 = 0;
+                    obj->vars.player.actionState = 0;
                     obj->update = Serena_Update;
                     return;
                 }
-                speed = obj->vars.raw.unk_44;
+                speed = obj->vars.player.stickSpeed;
                 if (speed >= 6) {
                     if (speed > 50) {
                         ModelActor_SwitchAnim(obj, 0x61, speed * 8);
@@ -3000,7 +3001,7 @@ void Player_Slide(Object *obj) {
                 }
                 ModelActor_AnimLoop(obj);
                 if (sSlideStickMoved != 0) {
-                    obj->vars.raw.unk_40 = 0;
+                    obj->vars.player.actionState = 0;
                     obj->update = Serena_Update;
                 }
                 break;
@@ -3060,7 +3061,7 @@ void func_80010800(Object *obj, Object *target) {
     if (target->health > 0 && gPlayerInvulnTimer == 0 && Obj_Distance(obj, target, 1, 0) < 450) {
         health = target->health;
         target->unk_28 = 170;
-        target->vars.raw.unk_30 = 30;
+        target->vars.player.flashStep = 30;
         if (Obj_TakeDamage(obj, target, 360)) {
             target->unk_28 = 0;
             return;
@@ -3136,30 +3137,30 @@ void Player_WarpTo(s32 id) {
     Player_GiveControl(gPlayer);
     for (i = 0; i < gWarpInCount; i++) {
         point = gWarpInPoints[i];
-        if (point->vars.raw.unk_30 == id) {
+        if (point->vars.warpInPoint.id == id) {
             gPlayer->worldPos[0] = point->worldPos[0];
             gPlayer->worldPos[1] = point->worldPos[1];
             gPlayer->worldPos[2] = point->worldPos[2];
             gPlayer->floorY = point->worldPos[1];
             gPlayer->rotY = point->rotY;
             gPlayer->vel[1] = 0.0f;
-            if (point->vars.raw.unk_38 > 0) {
+            if (point->vars.warpInPoint.path > 0) {
                 switch (gPlayer->vid) {
                     case 1:
                     case 2:
                         gPlayer->vars.raw.unk_5C = 0;
-                        gPlayer->vars.raw.unk_60 = point->vars.raw.unk_38 - 1;
+                        gPlayer->vars.raw.unk_60 = point->vars.warpInPoint.path - 1;
                         gPlayer->update = Hercules_WalkPath;
                         break;
                     case 3:
                     case 4:
                         gPlayer->vars.raw.unk_8C = 0;
-                        gPlayer->vars.raw.unk_5C = point->vars.raw.unk_38 - 1;
+                        gPlayer->vars.raw.unk_5C = point->vars.warpInPoint.path - 1;
                         gPlayer->update = Iolaus_WalkPath;
                         break;
                     case 5:
                         gPlayer->vars.raw.unk_8C = 0;
-                        gPlayer->vars.raw.unk_5C = point->vars.raw.unk_38 - 1;
+                        gPlayer->vars.raw.unk_5C = point->vars.warpInPoint.path - 1;
                         gPlayer->update = Serena_WalkPath;
                         break;
                 }
