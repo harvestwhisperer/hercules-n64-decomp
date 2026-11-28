@@ -28,6 +28,9 @@ make all-versions                # split + build + verify every version
 
 Single version: `make split VERSION=us && make -j VERSION=us` (`us`, `pal`, `p1999`, `p2000`).
 
+Progress: `make progress VERSION=us` reports matched code for one version; `tools/progress.py`
+reports all four. Both need `make split` first.
+
 Layout: game code in `src/`, libraries in `lib/<lib>/src/` (libultra, libmus, zlib, gcc);
 `asm/<version>/` is generated per version and pulled in by `INCLUDE_ASM`.
 

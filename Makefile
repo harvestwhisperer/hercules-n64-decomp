@@ -69,7 +69,7 @@ C_ASFLAGS := -EB -march=vr4300 -mtune=vr4300 -G0 -I. -Iinclude
 # Every object the splat-generated linker script links (asm, bins in any subdirectory).
 O_FILES := $(sort $(shell grep -oE '$(BUILD_DIR)/[^ ()]+\.o' $(LD_SCRIPT) 2>/dev/null))
 
-.PHONY: all split verify clean distclean all-versions atlas lint
+.PHONY: all split verify progress print-cpp clean distclean all-versions atlas lint
 .DEFAULT_GOAL := all
 
 all: verify
@@ -109,6 +109,14 @@ verify: $(ROM)
 
 all-versions:
 	@set -e; for v in $(VERSIONS); do $(MAKE) --no-print-directory split VERSION=$$v; $(MAKE) --no-print-directory VERSION=$$v; done
+
+# matched-code report for VERSION (tools/progress.py builds and verifies it first)
+progress:
+	@$(PYTHON) tools/progress.py $(VERSION)
+
+# the C preprocessor command of this VERSION, for tools
+print-cpp:
+	@echo $(CPP) $(CPPFLAGS)
 
 atlas:
 	$(PYTHON) tools/atlas/atlas.py gen

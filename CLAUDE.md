@@ -30,6 +30,7 @@ pip install --user -r tools/requirements.txt   # splat 0.50.1 etc. (Debian: add 
 tools/setup/setup_sn.sh                         # SN toolchains into tools/sn/ (gitignored)
 make split VERSION=us && make VERSION=us        # also p1999, p2000, pal
 make all-versions                               # split + build + verify all four
+make progress VERSION=us                        # matched-code report; tools/progress.py = all four
 ```
 
 ROMs (`baserom.z64`, `baserom-pal.z64`, `prototype-1999.z64`, `prototype-2000.z64`) sit in the repo
