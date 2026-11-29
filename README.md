@@ -3,9 +3,11 @@
 A research decompilation of *Hercules: The Legendary Journeys* for the Nintendo 64, covering
 the US and European releases and two prototype builds from one codebase.
 
-**Status:** all four versions rebuild byte-identically from one shared source tree: C files of
-`INCLUDE_ASM` stubs (no decompiled functions yet) plus hand-written `.s`.
-See `docs/roadmap.md`.
+**Status:** all four versions rebuild byte-identically from one shared source tree. All game code
+is C, split into 58 translation units; over 90% of game functions match, and the rest is readable
+C under `NON_MATCHING` (the build uses the ROM's asm for those). libmus and zlib are their original
+sources plus small patches, libgcc and libsn's host I/O are matching C, and libultra is linked
+from ultralib. Current numbers: `make progress`; plan and status: `docs/roadmap.md`.
 
 | Version | ROM file (not included) | sha1 |
 |---|---|---|
@@ -42,7 +44,13 @@ version and pulled in by `INCLUDE_ASM`.
 
 - `CLAUDE.md` — project rules and workflow
 - `atlas/README.md` — symbol/type/TU registry and how to change it
+- `docs/engine.md` — how the engine works: runtime, objects, levels, rendering, audio, formats
+- `docs/resources.md` — resource archive entry formats
+- `docs/assets.md` — asset extraction and converted formats
 - `docs/compiler.md` — toolchain identification and evidence
 - `docs/rom_layout.md` — ROM map
 - `docs/versions.md` — how the four builds relate
+- `docs/version_diffs.md` — code differences between versions
+- `docs/nonmatching.md` — non-matching functions: tiers, recipes, permuter workflow
+- `docs/game_bugs.md` — bugs in the original game code
 - `docs/roadmap.md` — plan and status

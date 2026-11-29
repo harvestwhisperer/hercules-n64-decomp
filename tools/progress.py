@@ -14,7 +14,8 @@ code falls in one class (RSP microcode is not counted):
     ultralib linked from the ultralib submodule's libgultra archive (libultra, built from its source)
 
 "done" is matched + ultralib: code built from source rather than from disassembly.
-Function totals come from the atlas.
+Function totals come from the atlas; each TU is reported under its atlas/tus.csv category
+(game, boot, lib/<library>).
 """
 from __future__ import annotations
 
@@ -117,9 +118,17 @@ def measure(ver: str) -> Tus:
     return tus
 
 
+CATEGORY = {r["tu"]: r["category"] for r in atlas.read_csv(atlas.TUS, atlas.TU_FIELDS)}
+
+
 def area(tu: str) -> str:
+    """Report row of a TU, from its atlas/tus.csv category: game, boot, or lib/<library>
+    (lib/other for a library object kept outside lib/)."""
+    category = CATEGORY.get(tu) or sys.exit(f"{tu} is not in atlas/tus.csv")
+    if category != "lib":
+        return category
     parts = tu.split("/")
-    return {"src": "game", "lib": "/".join(parts[:2])}.get(parts[0], parts[0])
+    return "/".join(parts[:2]) if parts[0] == "lib" else "lib/other"
 
 
 def total(tus: Tus, areas: str | None = None) -> tuple[Counter, Counter]:

@@ -26,7 +26,7 @@ all `.rodata`, then all `.text`, then all `.data`, then `.bss`. The configs cut 
 | Range (us) | Section | Contents | p2000 |
 |---|---|---|---|
 | `0x1040–0x8C90` | `.rodata` | game TUs, libmus, zlib, libgcc, libultra (owners: `research/tu/owners.tsv`) | `0x1040–0x8CA0` |
-| `0x8C90–0x86CD0` | `.text` | libsn (`lib/libsn/*`), then the game: 60 TUs `src/game/*` | `0x8CA0–0x86E10` |
+| `0x8C90–0x86CD0` | `.text` | libsn (`lib/libsn/*`), then the game: 58 TUs `src/game/*` | `0x8CA0–0x86E10` |
 | `0x86CD0–0x86DA0` | `.text` | rspboot | +0x140 |
 | `0x86DA0–0x8DA70` | `.text` | RSP microcode text, six objects (table below) | +0x140 |
 | `0x8DA70–0x95A60` | `.text` | `src/tu_8DA70` (1 function), libmus 3.14-era objects `lib/libmus/src/{player,player_fx,aud_dma,aud_sched,aud_thread,aud_samples,lib_memory}` (`jumptable` at `.data` `0xBACB0`), then zlib 1.0.8 `lib/zlib/*` from `0x924B0` | +0x140 |
