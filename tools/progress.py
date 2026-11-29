@@ -145,29 +145,37 @@ def total(tus: Tus, areas: str | None = None) -> tuple[Counter, Counter]:
 def percent(size: Counter, *kinds: str) -> str:
     """Share of `size` in the given classes (default: matched)."""
     part = sum(size[k] for k in kinds or ["matched"])
-    return f"{100 * part / sum(size.values()):.1f}%"
+    return f"{100 * part / (sum(size.values()) or 1):.1f}%"
 
 
 def done(count: Counter) -> int:
     return sum(count[k] for k in DONE)
 
 
+def fraction(count: Counter, *kinds: str) -> str:
+    """`part / total (share)` of functions in the given classes (default: matched)."""
+    part = sum(count[k] for k in kinds or ["matched"])
+    return f"{part} / {sum(count.values())} ({percent(count, *kinds)})"
+
+
 def report(ver: str, tus: Tus) -> None:
     print(f"\n== {ver}")
-    print(f"{'':14}{'code':>8}{'share of code bytes':>40} |{'functions':>39}")
-    heads = "".join(f"{k:>9}" if k == "ultralib" else f"{k:>8}" for k in CLASSES)
-    print(f"{'area':14}{'bytes':>8}{heads} |{''.join(f'{k:>8}' for k in CLASSES[:3])}{'hand':>6}{'ultralib':>9}"
-          f"{'total':>7}")
     names = sorted({area(tu) for tu in tus}, key=lambda a: (a != "game", not a.startswith("lib/"), a))
+    heads = "".join(f"{k:>9}" for k in [*CLASSES, "done"])
+    print(f"{'code bytes':14}{'total':>8}{heads}")
     for name in [*names, None]:
-        size, count = total(tus, name)
-        shares = "".join(f"{percent(size, k):>9}" if k == "ultralib" else f"{percent(size, k):>8}" for k in CLASSES)
-        numbers = "".join(f"{count[k]:8}" for k in CLASSES[:3])
-        print(f"{name or 'total':14}{sum(size.values()):8}{shares} |{numbers}{count['hand']:6}{count['ultralib']:9}"
-              f"{sum(count.values()):7}")
+        size, _ = total(tus, name)
+        shares = "".join(f"{percent(size, k):>9}" for k in CLASSES)
+        print(f"{name or 'total':14}{sum(size.values()):8}{shares}{percent(size, *DONE):>9}")
+    heads = "".join(f"{k:>13}" for k in [*CLASSES, "done"])
+    print(f"\n{'functions':14}{'total':>8}{heads}")
+    for name in [*names, None]:
+        _, count = total(tus, name)
+        cells = "".join(f"{count[k]:6}{percent(count, k):>7}" for k in CLASSES)
+        print(f"{name or 'total':14}{sum(count.values()):8}{cells}{done(count):6}{percent(count, *DONE):>7}")
     size, count = total(tus)
     print(f"\ndone (matched + hand + ultralib): {percent(size, *DONE)} of code bytes, "
-          f"{done(count)} / {sum(count.values())} functions")
+          f"{fraction(count, *DONE)} of functions")
 
     game = {tu: v for tu, v in tus.items() if area(tu) == "game" and not v[1]["hand"]}
     states = Counter()
@@ -200,14 +208,13 @@ def main() -> int:
         report(ver, results[ver])
 
     if len(results) > 1:
-        print(f"\n{'version':10}{'matched':>9}{'done':>8}{'game':>8}{'functions matched':>20}"
-              f"{'functions done':>17}")
+        print(f"\n{'':10}{'code bytes':^27}   {'functions':^66}".rstrip())
+        print(f"{'version':10}{'matched':>9}{'done':>9}{'game':>9}   {'matched':<22}{'done':<22}game")
         for ver, tus in results.items():
             size, count = total(tus)
-            n = sum(count.values())
-            matched, finished = f"{count['matched']} / {n}", f"{done(count)} / {n}"
-            print(f"{ver:10}{percent(size):>9}{percent(size, *DONE):>8}"
-                  f"{percent(total(tus, 'game')[0]):>8}{matched:>20}{finished:>17}")
+            game_size, game_count = total(tus, "game")
+            print(f"{ver:10}{percent(size):>9}{percent(size, *DONE):>9}{percent(game_size):>9}   "
+                  f"{fraction(count):<22}{fraction(count, *DONE):<22}{fraction(game_count)}")
     return 0
 
 
