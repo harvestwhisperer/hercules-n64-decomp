@@ -33,8 +33,8 @@ make all-versions                # split + build + verify every version
 Single version: `make split VERSION=us && make -j VERSION=us` (`us`, `pal`, `p1999`, `p2000`).
 
 Progress: `make progress VERSION=us` reports matched code for one version; `tools/progress.py`
-reports all four. Both need `make split` first. "done" counts matched C plus libultra (linked from
-ultralib's source); "matched" counts C only.
+reports all four. Both need `make split` first. "done" counts matched C, hand-written asm (the boot stub and libsn's
+exception layer) and libultra (linked from ultralib's source); "matched" counts C only.
 
 Layout: game code in `src/`, libraries in `lib/<lib>/src/` (libmus, zlib, gcc, libsn); libultra is
 linked from the `ultralib` submodule's libgultra 2.0I archive; `asm/<version>/` is generated per

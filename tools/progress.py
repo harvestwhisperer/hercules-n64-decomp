@@ -13,7 +13,8 @@ code falls in one class (RSP microcode is not counted):
     hand     hand-written asm source (a committed .s)
     ultralib linked from the ultralib submodule's libgultra archive (libultra, built from its source)
 
-"done" is matched + ultralib: code built from source rather than from disassembly.
+"done" is matched + hand + ultralib: code built from source rather than from disassembly (a
+hand-written .s is the final source of code that was written in asm).
 Function totals come from the atlas; each TU is reported under its atlas/tus.csv category
 (game, boot, lib/<library>).
 """
@@ -35,7 +36,7 @@ sys.path.insert(0, str(ROOT / "tools/atlas"))
 import atlas  # noqa: E402
 
 CLASSES = ["matched", "draft", "asm", "hand", "ultralib"]
-DONE = ["matched", "ultralib"]
+DONE = ["matched", "hand", "ultralib"]
 ASM_INCLUDE = re.compile(r'\.include "(asm/\w+/nonmatchings/[^"]+\.s)"')
 C_STUB = re.compile(r'INCLUDE_ASM\(\s*"[^"]+"\s*,\s*(\w+)\s*\)')
 ASM_WORD = re.compile(r"\s*/\* [0-9A-F]+ [0-9A-F]{8} [0-9A-F]{8} \*/")
@@ -165,7 +166,7 @@ def report(ver: str, tus: Tus) -> None:
         print(f"{name or 'total':14}{sum(size.values()):8}{shares} |{numbers}{count['hand']:6}{count['ultralib']:9}"
               f"{sum(count.values()):7}")
     size, count = total(tus)
-    print(f"\ndone (matched + ultralib): {percent(size, *DONE)} of code bytes, "
+    print(f"\ndone (matched + hand + ultralib): {percent(size, *DONE)} of code bytes, "
           f"{done(count)} / {sum(count.values())} functions")
 
     game = {tu: v for tu, v in tus.items() if area(tu) == "game" and not v[1]["hand"]}
