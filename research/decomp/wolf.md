@@ -29,7 +29,7 @@ Evidence:
 - No `.data`/`.bss`; all `.rodata` belongs to single functions (the TU's last piece ends with
   12 bytes of zero padding after `Wolf_Footsteps`'s floats).
 
-Creation: `ModelActor_Create(model, x, y, z)`, priority 2, `unk_18` 0xFF, health 1/1, type 0xF,
+Creation: `ModelActor_Create(model, x, y, z)`, priority 2, `unk_18` 0xFF, health 1/1 (replaced for level-spawned actors by `Actor_SetParams`: MOJO p1, else the type default in `research/decomp/mojo.md`), type 0xF,
 `update = ModelActor_Draw`, scale 16, sizes `unk_128/12C/130 = 200/150/200`, `unk_84 = -1`,
 animation 0x118.
 

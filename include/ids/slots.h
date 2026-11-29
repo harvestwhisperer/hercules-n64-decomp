@@ -471,8 +471,8 @@
 #define ANIM_HERCULES_LUNGE          336 /* tentative: Hercules_Attack, B + R */
 #define ANIM_HERCULES_PUSH           337 /* tentative: Hercules_Actions, pushes a block */
 #define ANIM_HERCULES_PUNCH_1        339 /* tentative: Hercules_Attack, B combo */
-#define ANIM_HERCULES_PUNCH_2        340 /* tentative: Hercules_EndLift, B combo */
-#define ANIM_HERCULES_PUNCH_3        341 /* tentative: Hercules_EndLift, B combo */
+#define ANIM_HERCULES_PUNCH_2        340 /* tentative: Hercules_ComboNext, B combo */
+#define ANIM_HERCULES_PUNCH_3        341 /* tentative: Hercules_ComboNext, B combo */
 #define ANIM_HERCULES_IDLE           342 /* tentative: Hercules_LoadModel, Hercules_NpcUpdate, Hercules_Actions */
 #define ANIM_HERCULES_WALK           343 /* tentative: Hercules_Actions */
 #define ANIM_HERCULES_RUN            344 /* tentative: Hercules_Actions */

@@ -616,9 +616,10 @@ void Hercules_AnimMove(Object *obj) {
     }
 }
 
-/* Ends a lift (actionState 2: animation 0x154, 4: 0x155) at the current frame; with D_801460C8 set,
- * turns to the nearest enemy in range. Returns 1 if a lift was ended. */
-s32 Hercules_EndLift(Object *obj) {
+/* Starts the next punch of the B combo at the current animation time (actionState 2: PUNCH_2, then
+ * state 3; 4: PUNCH_3, then state 7); with D_801460C8 set, turns to the nearest enemy in range.
+ * Returns 1 if a punch was started. */
+s32 Hercules_ComboNext(Object *obj) {
     Object *target;
 
     if (obj->vars.hercules.actionState == 2) {
@@ -1523,7 +1524,7 @@ void Hercules_Update(Object *obj) {
                 break;
             case 2:
             case 4:
-                Hercules_EndLift(obj);
+                Hercules_ComboNext(obj);
                 break;
             case 11:
                 /* lifting: A mashed fills gLiftGauge up to 100000 */

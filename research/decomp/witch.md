@@ -15,7 +15,7 @@ Evidence:
   layout). The name "witch" comes only from those texture names; the legless model fits the
   behaviour of rising out of the ground and sinking back.
 - `Witch_Create` creates it with `ModelActor_Create(0x21, x, y, z)`: type 0x10, priority 2,
-  health `unk_B4 = unk_B8 = 10000`, scale 16, `unk_128 = 110`, `unk_12C = 350` (how far it
+  health `unk_B4 = unk_B8 = 10000` (replaced for level-spawned actors by `Actor_SetParams`: MOJO p1, else the type default in `research/decomp/mojo.md`), scale 16, `unk_128 = 110`, `unk_12C = 350` (how far it
   sinks below its spawn height), `RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0)`. It starts 350
   below its spawn height (`unk_68 = y`, `unk_6C = x`, `unk_70 = z`) and stores itself in
   `gModelSlotObj[0x21]` (its model slot), which nothing reads.

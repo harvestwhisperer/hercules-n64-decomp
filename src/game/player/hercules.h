@@ -15,7 +15,7 @@ Object *Hercules_Create(s32 slot);
 Object *Hercules_Init(Object *obj);
 void Hercules_Die(Object *obj);
 void Hercules_AnimMove(Object *obj);
-s32 Hercules_EndLift(Object *obj);
+s32 Hercules_ComboNext(Object *obj);
 s32 Hercules_Attack(Object *obj);
 void Hercules_Actions(Object *obj, s32 animDone);
 void Hercules_Jump(Object *obj);

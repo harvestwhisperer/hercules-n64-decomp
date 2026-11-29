@@ -16,7 +16,7 @@ Evidence:
   textures `hpchest`, `hpback`, `hpneck`, `hpface`, `hphair1/2`, `hptail`, `feathers`,
   `hpwngin1..3`, `hpwngot1..3` (wing inside/outside). "hp" + feathers + wings + bird legs
   reads as harpy; the name is an inference from those texture names.
-- `Harpy_Create`: `ModelActor_Create(0x22, x, y, z)`, type 0x11, priority 2, health 10000,
+- `Harpy_Create`: `ModelActor_Create(0x22, x, y, z)`, type 0x11, priority 2, health 10000 (replaced for level-spawned actors by `Actor_SetParams`: MOJO p1, else the type default in `research/decomp/mojo.md`),
   scale 16, `unk_128 = 110`, `unk_12C = 350`, `RenderState_Pack(1, 1, 2, 3, 0, 0, 1, 0)`,
   home `unk_68/6C/70 = x/y/z`, `unk_84 = -1`; stored in `gModelSlotObj[0x22]` (its model slot; written only).
 - It flies: `Obj_MoveTowards(obj, x, y, z, a, b, 0)` (returns nonzero on arrival) moves it

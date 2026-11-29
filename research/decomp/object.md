@@ -4,7 +4,7 @@
 
 The game's object pool: a fixed array of 300 objects of 0x198 bytes, slot allocation
 (`find_hole`, `find_hole_after`), creation with defaults, the two per-frame passes over all
-live objects (callback at +0x170, then the update at +0x16C by priority 0..15), destroy-by-type
+live objects (`update` at +0x170, then `draw` at +0x16C by priority 0..15), destroy-by-type
 helpers and searches by type. 15 functions, identical code in all four versions.
 
 Evidence:
@@ -22,9 +22,9 @@ Evidence:
   | `gObjPoolEnd` | `&sObjPool` | high-water mark: one past the last slot ever used (also tu_6BA50, tu_7A8B0) |
   | `sObjPoolLast` | `&sObjPool+0x1DC88` (slot 299) | cap for the high-water mark ("last object used") |
 - Slot free ⇔ `type == 0`. Type 999999 (0xF423F) is a wildcard in the searches.
-- Callbacks per object: +0x16C update (by priority), +0x170 per-frame callback (runs before the
-  updates; while paused, `gPauseScreen != 0`, only for type 8), +0x174 destroy (default
-  `Obj_Free`, which frees the slot). Default for +0x16C/+0x170 is the empty `Obj_NoOp`.
+- Callbacks per object: +0x16C `draw` (by priority), +0x170 `update` (runs before the draws;
+  while paused, `gPauseScreen != 0`, only for type 8), +0x174 `destroy` (default `Obj_Free`,
+  which frees the slot). Default for `draw`/`update` is the empty `Obj_NoOp`.
 - Main loop `Game_Update` (tu_19450) calls `Obj_RunUpdates` then `Obj_DrawAll` each frame; the
   reset path `Game_Reset` calls `Obj_DestroyAll` then `Obj_ResetPool`.
 - The struct is the same as `Unk_8001751C` (matrix.c): `scale[3]` at 0x154 with 256 = 1.0
@@ -41,8 +41,8 @@ Evidence:
 | find_hole | first free slot; past the mark raises it (capped at `sObjPoolLast`, prints "last object used."); fatal if mark ≥ limit; count++ | Obj_Create | matching | (named already) |
 | find_hole_after | the same, starting at the given slot, no debug print | none in code (unused) | matching | (named already) |
 | Obj_Create | create: find_hole, memset 0x198, type (+0x10 copy), position (+0xFC, from ints), priority 2, scale 256, default callbacks, misc defaults | save, tu_3E260, tu_0A450, tu_272F0, audio (12 sites) | NON_MATCHING: ROM stores +0x16C twice (0x170,0x16C,0x16C) and holds Obj_NoOp in $a0; cc1n64 drops the duplicate or orders 0x16C,0x170,0x16C; store scheduling differs | obj_create (tentative) |
-| Obj_DrawAll | update pass: priorities 0..15, live objects of that priority call +0x16C (type 9 skipped while paused); then, unless paused or `gDialogActive`, `Shadow_Draw(&o->unk_FC, o->unk_130, 0)` for `gPlayer` (if `unk_18 == 0xFF`) and for each of the `gShadowCount` objects in `gShadowObjects` (if `unk_18 > 0x40`, and `gGameOver == 0`); clears `gShadowCount` | tu_19450 Game_Update | matching | obj_update_all (tentative) |
-| Obj_RunUpdates | per-frame pass: paused → +0x170 of type 8 only; else for live objects +0x170, `unk_DC` countdown, clear `unk_BC` once `unk_CC ≥ 3`, `unk_CC++` | tu_19450 Game_Update | matching | — |
+| Obj_DrawAll | draw pass: priorities 0..15, live objects of that priority call `draw` (+0x16C) (type 9 skipped while paused); then, unless paused or `gDialogActive`, `Shadow_Draw(&o->unk_FC, o->unk_130, 0)` for `gPlayer` (if `unk_18 == 0xFF`) and for each of the `gShadowCount` objects in `gShadowObjects` (if `unk_18 > 0x40`, and `gGameOver == 0`); clears `gShadowCount` | tu_19450 Game_Update | matching | obj_update_all (tentative) |
+| Obj_RunUpdates | per-frame pass: paused → `update` (+0x170) of type 8 only; else for live objects `update`, `unk_DC` countdown, clear `unk_BC` once `unk_CC ≥ 3`, `unk_CC++` | tu_19450 Game_Update | matching | — |
 | Obj_DestroyType | destroy all objects of a type (+0x174, then type = 0) | save, tu_0A450 | matching | obj_destroy_type (tentative) |
 | Obj_DestroyOutsideRange | call +0x174 on every slot whose type is outside [lo, hi] (free slots too when lo > 0) | level Level_DestroyObjects | matching | obj_destroy_outside (tentative) |
 | Obj_DestroyAll | destroy all live objects | tu_19450 Game_Reset | matching | obj_destroy_all (tentative) |
@@ -63,7 +63,7 @@ and is moved to an FPR; it writes the display list), probably the object shadow;
 | Obj_End | obj_end | tentative | returns the high-water mark for the iteration loops |
 | Obj_ResetPool | obj_reset_pool | tentative | clears all slots, count, mark |
 | Obj_Create | obj_create | tentative | find_hole + defaults |
-| Obj_DrawAll | obj_update_all | tentative | calls +0x16C by priority every frame |
+| Obj_DrawAll | obj_update_all | tentative | calls `draw` (+0x16C) by priority every frame |
 | Obj_DestroyType | obj_destroy_type | tentative | behaviour |
 | Obj_DestroyOutsideRange | obj_destroy_outside | tentative | behaviour |
 | Obj_DestroyAll | obj_destroy_all | tentative | behaviour |
@@ -114,8 +114,8 @@ and is moved to an FPR; it writes the display list), probably the object shadow;
   `flag` branch) gets within 42 instructions; the remaining difference is the giv base
   (ROM obj+0x4C, ours obj+0x4E), which hints at a sub-struct/array at 0x4C.
 - Obj_Create: register order of the args (`type` in `$s1`) needs the `type` stores first in
-  the source. The duplicate +0x16C store is the open problem: `update = unk_170 = f; update = f`
-  drops the second store; `unk_170 = update = f; update = f` keeps three stores but in the order
+  the source. The duplicate +0x16C store is the open problem: `draw = update = f; draw = f`
+  drops the second store; `update = draw = f; draw = f` keeps three stores but in the order
   0x16C,0x170,0x16C.
 
 ## Identification pass (Object fields, pool data)

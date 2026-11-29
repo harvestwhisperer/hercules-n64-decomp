@@ -93,7 +93,7 @@ GENOBJ cameras `vars.genObjCamera`, floor surface `vars.surface.color[]`, the sp
 | `Hercules_Init` | the same on an existing object | `tu_0A450/Player_Switch` | matching | `Hercules_Init` (tentative) |
 | `Hercules_Die` | death: first call drops the held object, scream 0x26/0x27, death animation, music fade, clears the spell (`sMagicWindup/4`); then fall, fade, free tag 5, `GameOver_Update` | `unk_170` from `Hercules_Update` | matching | `Hercules_Die` (tentative) |
 | `Hercules_AnimMove` | movement step of the current animation: punch lunges and swing sounds 0x76/0x77, climbing (±128·dt), climb over, charged-B move, kicks, dodges 0x178–0x17A | `Hercules_Update` | matching | `Hercules_AnimMove` (tentative) |
-| `Hercules_EndLift` | ends a combo step (state 2: 0x154 → 3, 4: 0x155 → 7) at the current frame, turns to the nearest enemy when `D_801460C8` | `Hercules_Update` | matching | — |
+| `Hercules_ComboNext` | starts the next B-combo punch at the current animation time (state 2: `ANIM_HERCULES_PUNCH_2` 0x154 → state 3, 4: `ANIM_HERCULES_PUNCH_3` 0x155 → state 7), turns to the nearest enemy when `D_801460C8`; same role as `Iolaus_ComboNext` | `Hercules_Update` | matching | `Hercules_ComboNext` (tentative) |
 | `Hercules_Attack` | attack input: throw the held object (0x174), C-left 0x170, charged B 0x14C/0x14D, B+R specials 0x171/0x150, plain punch 0x153, grab attack 0x175 (`Actor_Grabbed`); returns 1 when an action starts | `Hercules_Actions` | matching | `Hercules_Attack` (tentative) |
 | `Hercules_Actions` | actions after the animation step: C-down dodges, attacks, A: throw/lift/raise/grab enemies/pick up (0x20)/climb (0x22)/push (0x23), grab timeout, lock-on candidate, movement animations | `Hercules_Update`, `tu_0A450/Player_Land` (types 1–2) | NON_MATCHING: `$v1`/`$a0` swapped, scheduling (size 0xC44 vs 0xC60) | `Hercules_Actions` (tentative) |
 | `Hercules_Jump` | jump: R (not in areas 0x18–0x2B/0x37–0x3B, nothing in hand, not dodging), vel 3800, sound 0x2D, animation 0x13C; gravity 11500 (−475 while jumping, none while climbing). p2000: L high jump 7600 | `Hercules_Update`, `tu_0A450/Player_Slide` | matching (us, p2000) | `Hercules_Jump` (tentative) |
@@ -186,7 +186,7 @@ Totals: 24 functions, 16 matching, 8 NON_MATCHING (readable C for all).
 
 ## Toolchain / matching notes
 
-- `Hercules_EndLift`: the shared tail (`D_801460C8` test, `Obj_FindNearestInCone`) is written in both
+- `Hercules_ComboNext`: the shared tail (`D_801460C8` test, `Obj_FindNearestInCone`) is written in both
   branches; one shared tail with a state variable is laid out differently.
 - `RockPiece_Update`: `landed = Obj_MoveAndLand(); obj->unk_138 = gFloorY; if (landed)` (m2c
   moves the store before the call).
@@ -214,7 +214,7 @@ Totals: 24 functions, 16 matching, 8 NON_MATCHING (readable C for all).
 - `sMagicWindup`..`sMagicFlashStep` (`.data`): the armed magic item of `Hercules_Spells` (wind-up frames,
   started, damage, effect function `sMagicEffect`, duration, range, hit-all flag, state/unk_30 values).
 - `Hercules_LockedUpdate` is the update `Player_TakeControl` sets for types 1/2 (controls locked);
-  `Hercules_EndLift` ends a lift.
+  `Hercules_ComboNext` continues the punch combo (not a lift: its animations are `PUNCH_2`/`PUNCH_3`).
 - `D_801460xx` input state shared by the three player TUs: `gStickAngle` stick angle, `gStickWorldAngle`
   in the world, `gJumpRequest` jump request, `gZPressed` Z pressed, `gZHeldFrames`/`gBHeldFrames` frames
   Z/B held, `gZPressFrame`/`gZPrevPressFrame` frames of the last two Z presses.

@@ -55,7 +55,7 @@ damage taken, -1/-2 sliding (knock-down away from / with the hitter's facing), -
 -4 getting up, -5 lying; `unk_68` frames; `unk_50` slide heading; `unk_70` knocked down by a
 blow (`Satyr_Collide`'s `knockDown`); `unk_38` damage threshold for a knock-down; `unk_A0` set
 by a dialog (skips one update); `unk_C8` index into `D_800BDA94` (1 dying, 2 dead); `unk_34`
-counter index into `gSfxVolume`; health `unk_B4 = unk_B8 = 1` (one hit). When `gSpawnAsDialogTarget > 0`
+counter index into `gSfxVolume`; health `unk_B4 = unk_B8 = 1` (replaced for level-spawned actors by `Actor_SetParams`: MOJO p1, else the type default in `research/decomp/mojo.md`). When `gSpawnAsDialogTarget > 0`
 (set by `mojo/Mojo_SetProperty`, cleared by `Mojo_LoadLevel`) the creator stores the archer in
 `D_800BCAD0` and `gDialogCamTargets+0x28` (no other users).
 

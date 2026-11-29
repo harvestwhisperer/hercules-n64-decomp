@@ -2251,3 +2251,4 @@ date,old,new,reason
 2026-11-28,int_mask_set,host_set_sr,"mtc0 $a0, $12: sets the COP0 Status register"
 2026-11-28,lib/libsn/src/tu_09BD0,lib/libsn/src/host_exc,"SN monitor exception layer: vector hooks, host_exc_handler, context save/restore (tentative, from behaviour)"
 2026-11-28,D_800BC148,host_saved_sr,"host_context+0x178: upper half of the saved COP0 Status (host_context.cop0[C0_SR].w[0]); MON_HALT clears its bit 0, which the handler never restores (mtc0 takes the low half)"
+2026-11-28,Hercules_EndLift,Hercules_ComboNext,"starts the next punch combo hit (state 2 -> PUNCH_2, 4 -> PUNCH_3), like Iolaus_ComboNext"

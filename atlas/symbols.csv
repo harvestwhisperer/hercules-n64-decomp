@@ -2826,7 +2826,7 @@ Hercules_Create,func,8006B884,8006B884,8006B8E4,8006BB14,,src/game/player/hercul
 Hercules_Init,func,8006B9EC,8006B9EC,8006BA4C,8006BC7C,,src/game/player/hercules,,tentative,
 Hercules_Die,func,8006BB44,8006BB44,8006BBA4,8006BDD4,,src/game/player/hercules,,tentative,
 Hercules_AnimMove,func,8006BD88,8006BD88,8006BDE8,8006C018,,src/game/player/hercules,,tentative,
-Hercules_EndLift,func,8006C794,8006C794,8006C7F4,8006CA24,,src/game/player/hercules,,tentative,
+Hercules_ComboNext,func,8006C794,8006C794,8006C7F4,8006CA24,,src/game/player/hercules,,tentative,
 Hercules_Attack,func,8006C868,8006C868,8006C8C8,8006CAF8,,src/game/player/hercules,,tentative,
 Hercules_Actions,func,8006CCA8,8006CCA8,8006CD08,8006CF38,,src/game/player/hercules,,tentative,
 Hercules_Jump,func,8006D908,8006D908,8006D968,8006DB98,,src/game/player/hercules,,tentative,

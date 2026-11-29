@@ -15,7 +15,7 @@ typedef struct Trigger {
     /* 0x08 */ s32 done;           /* fired (and not repeating) */
     /* 0x0C */ s32 activated;          /* kind 1 fires while set; kinds 6/7 set it when they fire */
     /* 0x10 */ s32 range;          /* fires within this distance of the player */
-    /* 0x14 */ f32 x;              /* position kinds 2 (x, z) and 3 (x, y, z) are tested against */
+    /* 0x14 */ f32 x;              /* position kinds 4 (x, z) and 5 (x, y, z) are tested against */
     /* 0x18 */ f32 y;
     /* 0x1C */ f32 z;
     /* 0x20 */ struct Object *obj;

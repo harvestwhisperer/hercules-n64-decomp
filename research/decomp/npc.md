@@ -8,8 +8,8 @@ NPCs without a named dialog, and three kinds of small animal; plus the shared co
 the player out of an NPC and knocks a townsperson over when hit.
 
 Evidence:
-- Dialog names in the TU's `.rodata`, each passed to `Trigger_Add` (kind 6 = proximity, 400
-  units) by one creator: `DLSALMO_SHOPPING`, `DLAPHRO_FIRSTCONTACT`, `DLSCRIB_FIRST` /
+- Dialog names in the TU's `.rodata`, each passed to `Trigger_Add` (kind 6 = talk: A pressed, the NPC in
+  view and within 400 units) by one creator: `DLSALMO_SHOPPING`, `DLAPHRO_FIRSTCONTACT`, `DLSCRIB_FIRST` /
   `DLSCRIB_SAVE`, `DLCAT_START` (kind 3), `DLLG_START`, `DLMAYOR_START`, `DLBAKER_START`,
   `DLZEUS_START`, `DLFARMR_START`; `DLHEPH_START` is started by Hephaestus' trigger callback
   (`Dialog_LoadByName`). Chiron's trigger dialog comes from the TU's `.data` table

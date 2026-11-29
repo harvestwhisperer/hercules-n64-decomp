@@ -20,7 +20,7 @@ same code with other animations, sizes and sounds. Evidence for "Cyclops":
   `Obj_FacingEachOther`) wakes it; it then talks (`unk_5C` 2: `Obj_TurnToward`, sets
   `gTriggers[unk_6C].unk_C`) and its behaviour follows `gDialogVars+0x6C` (dialog `.bss`, set to 3 by
   `Cyclops_Defeated`): 0 stands, 1 `Obj_TurnToward(obj, player, 8)`, 2 fights, 3 plays 0xB5.
-- Create: model 0xD, `unk_B4 = unk_B8 = 1` (health 1), scale 16, sizes `unk_128/12C/130 = 175/700/400`,
+- Create: model 0xD, `unk_B4 = unk_B8 = 1` (health 1;replaced for level-spawned actors by `Actor_SetParams`: MOJO p1, else the type default in `research/decomp/mojo.md`), scale 16, sizes `unk_128/12C/130 = 175/700/400`,
   `RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0)`, home `unk_60`/`unk_70`/`unk_138`, priority 2.
   Also stored in `gModelSlotObj+0x34` and `gDialogCamTargets+0x20` (camera `.bss`), both written as array
   elements (`[0]`) to match the scheduling.

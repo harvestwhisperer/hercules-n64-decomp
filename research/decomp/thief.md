@@ -34,7 +34,7 @@ Evidence:
   `tu_6BA50/Hercules_ScanContacts`, `tu_6BA50/Hercules_Spells` x2, `tu_72FD0/Serena_Actions`).
 - No `.data`/`.bss`; all `.rodata` belongs to single functions.
 
-Creation: `ModelActor_Create(0x13, x, y, z)`, priority 2, `unk_18` 0xFF, health `unk_B4 = unk_B8 = 1`,
+Creation: `ModelActor_Create(0x13, x, y, z)`, priority 2, `unk_18` 0xFF, health `unk_B4 = unk_B8 = 1` (replaced for level-spawned actors by `Actor_SetParams`: MOJO p1, else the type default in `research/decomp/mojo.md`),
 scale 16, sizes `unk_128/12C/130 = 200/300/120`, `RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0)`,
 `unk_AC = &gHercGrabRootMtx`, `unk_80 = unk_84 = -1`, animation 0x105 via `ModelActor_RestartAnim`.
 

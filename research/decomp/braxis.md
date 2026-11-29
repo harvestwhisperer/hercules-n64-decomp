@@ -12,7 +12,7 @@ Evidence:
   `Braxis_Update` passes `gBoss` as the owner of the attack object it spawns.
 - `Braxis_Create` creates the object with `ModelActor_Create(9, ...)` (model-actor create:
   `rsc_get_data(gModelSlotRsc[model])`, `Obj_Create`, `ModelActor_Draw` as update), health
-  `unk_B4 = unk_B8 = 10000`, scale 32.0 (`scale` is 256 = 1.0), collision sizes
+  `unk_B4 = unk_B8 = 10000` (replaced for level-spawned actors by `Actor_SetParams`: MOJO p1, else the type default in `research/decomp/mojo.md`), scale 32.0 (`scale` is 256 = 1.0), collision sizes
   `unk_128/12C = 300`, `unk_130 = 2000`. `ModelActor_SetAnim` has a special case for model 9.
 - Animations (via `ModelActor_SetAnim(obj, anim, 0x100)`): 0x36 at creation and in state 2,
   0x37/0x38 states 3/4 (turning), 0x39 attacking, 0x3A state 1 out of range, 0x3B hurt,
