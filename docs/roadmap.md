@@ -164,8 +164,10 @@ from the `ultralib` submodule (its headers; libultra itself is linked from its a
   - `src/game/world/object` 13/15: the object pool, 300 `Object`s of 0x198 bytes (`types/object.h`)
   - `src/game/core/audio` 24/25: audio command thread, songs, effect banks and sound emitters over libmus
     (`lib/libmus/src/libmus.h`)
-- [ ] open from that pass: what lives in the heap's permanently reserved `0x801B5000..0x80296000`;
-  the audio thread's stack inside `gAudioThread` (thread 0x1B0 + stack 0x800) has no label
+- [x] open from that pass: what lives in the heap's permanently reserved `0x801B5000..0x80296000`;
+  the audio thread's stack inside `gAudioThread` (thread 0x1B0 + stack 0x800) has no label.
+  Closed: the reserved range is six 320×240 16-bit buffers (Z buffer, both framebuffers, three
+  unused) and the stack is `sAudioStack` (below).
 - [x] second pass, six workers, 15 TUs, 110 functions: 103 match in every version, 7 are C under
   `NON_MATCHING` (PAL `mainproc` stays asm in PAL only). First C with version differences: PAL's
   `boot`, `idle`, `prenmi_proc`, `Gfx_WaitFrame`, `Game_InitGlobals`, the fade resource IDs
@@ -188,13 +190,17 @@ from the `ultralib` submodule (its headers; libultra itself is linked from its a
   - bosses and enemies: `src/game/actors/minotaur` 11/12, `src/game/actors/mnem` 5/6, `src/game/actors/witch` 6/8,
     `src/game/actors/harpy` 6/8
   - `src/game/world/geometry` 4/5: collision triangles from model commands, segment/triangle tests
-- [ ] open from that pass: `gSfxVolume` is the effects volume to `audio` (scalar) and the base of
+- [x] open from that pass: `gSfxVolume` is the effects volume to `audio` (scalar) and the base of
   kill counters indexed by `Object.unk_34` to the enemies; `ParticleGen_Create`'s arguments depend on
   the effect type; `Object` fields are reused per object type (`unk_40`, `unk_7C`, `unk_80`, `unk_88`
   hold different things), which may want per-type unions; the harpy and witch call
   `Obj_PushOut` with three of its four arguments (no prototype in their original source);
   the resource TU's model tables (`gModelSlotTriBounds`, `gModelSlotTris`, `gModelSlotVtx`, ...) deserve typed
-  declarations in `resource.h` (`src/game/world/geometry` casts)
+  declarations in `resource.h` (`src/game/world/geometry` casts).
+  Closed: `gSfxVolume` is only the effects volume, beside `gSpawnGroupKills[8]`; per-type words
+  are the `ObjectVars` views; the model tables are declared in `resource.h`; the 3-argument
+  `Obj_PushOut` calls and `ParticleGen_Create`'s per-type arguments stay as casts, as the original
+  calls them (below).
 - [x] fourth pass, six workers, 8 TUs, 136 functions: 92 match in every version, 44 are C under
   `NON_MATCHING`:
   - `src/game/ui/pause` 19/20: pause screens (Vital Statistics, Inventory, Map), the "PAUSED" debug
@@ -207,14 +213,18 @@ from the `ultralib` submodule (its headers; libultra itself is linked from its a
   - `src/game/actors/npc` 12/35: town NPCs and their dialog triggers; its 17 creators differ only in
     where the int → float conversions are scheduled among the field stores
   - `modern-asn64.py`: hazard `nop` between a compare and its `bc1*` across a label
-- [ ] open from that pass: the creators' conversion scheduling (npc, thief, `tu_54760`, witch,
+- [x] open from that pass: the creators' conversion scheduling (npc, thief, `tu_54760`, witch,
   harpy, Braxis) while `Minotaur_Create` matches; arrays the atlas splits into labels
   (`gIconTable`, `gSceneLights`, `gFloorNormal`, `gWallNormal`, `gMessageColor`,
   `gInventoryPage`, ...; element rows carry a note) until auto labels get a version prefix (below);
   `Obj_DistanceXZ`/`Obj_DistanceTo` take floats, which needs `Trigger.unk_14`..`unk_1C` as `f32`;
   npc's `.rodata` starts at us `0x80003EF0` (two "DLCHER_" strings now in `tu_56610`'s
   `D_80003EE8`); draw callbacks stored in `Object.update` return `s32`; `Gfx_SetupView` is called
-  with three arguments by `Camera_SetViewRotation`
+  with three arguments by `Camera_SetViewRotation`.
+  Closed: every creator listed matches now (none is left in `research/nonmatching/tiers.csv`);
+  arrays and structs are one atlas row each; `Obj_DistanceXZ`/`Obj_DistanceTo` take `f32`; npc's
+  `.rodata` start is fixed; the `s32` draw callbacks and the 3-argument `Gfx_SetupView` call stay,
+  as in the original (below).
 - [x] fifth pass, six workers, 7 TUs, 137 functions: 97 match in every version, 40 are C under
   `NON_MATCHING`:
   - `src/game/world/mojo` 6/7: the MOJO level loader (`Mojo_LoadLevel`, chunk table in
@@ -230,7 +240,7 @@ from the `ultralib` submodule (its headers; libultra itself is linked from its a
   - `src/game/actors/ares` 17/25: the shared armed humanoid enemy (type 0x18, about 20 model slots) and
     Ares (slot 0x16, `gBoss`): waves, split into three; `src/game/actors/satyr` 17/26: a bow-carrying
     enemy (actor 13, type 0x1B, model 1882 with `sy*` parts) and the shared arrow object
-- [ ] open from that pass: names for the type-0x18 enemy family (ares) and the tu_56610 archer
+- [x] open from that pass: names for the type-0x18 enemy family (ares) and the tu_56610 archer
   (no string names them; its `sy*` parts share Serena's prefix); `tu_6BA50` is Hercules and
   `tu_66C50` Iolaus (models, textures); `Object` fields used through casts (`unk_2C`..`unk_54`
   eleven MOJO parameters, `unk_B4`/`unk_B8` health, `unk_AC` an `s32 *`, `unk_5C` weapon object);
@@ -239,7 +249,12 @@ from the `ultralib` submodule (its headers; libultra itself is linked from its a
   or the pause/serena `.bss` cut is later); `ModelHeader` fields (`nodes` → `ModelNode *`,
   `textures` → `ModelTexture *`, display-list count, skeleton scale, root node); the resource TU's
   model tables still want typed declarations in `resource.h`; `ModelActor_Draw` is written with
-  macros where the ROM repeats ~30 fade cases
+  macros where the ROM repeats ~30 fade cases.
+  Closed: `Warrior_*` and `satyr` (tentative), `hercules`/`iolaus`; the `Object` words are named
+  fields (`health`, `maxHealth`, `attachMtx`, ...) or `ObjectVars` views; the pedestal and lair
+  slots are `Object *`; `gSerenaPath` is 0x70 bytes and the 11-point path overruns it
+  (`docs/game_bugs.md`); `ModelHeader` is typed and the model tables declared in `resource.h`.
+  `ModelActor_Draw`'s repeated fade cases are a matching question, tier C in `tiers.csv` (step 7).
 - [x] sixth pass, six workers, 7 TUs, 306 functions: 253 match in every version, 53 are C under
   `NON_MATCHING`:
   - player characters: `src/game/player/hercules` (was `tu_6BA50`) 16/24, `src/game/player/iolaus` (was
@@ -256,7 +271,7 @@ from the `ultralib` submodule (its headers; libultra itself is linked from its a
     one `nop` between an `mfhi` hazard and a following `mul.s`/`mult`
   - `tools/assets/extract.py`: images (PNG, indexed PNG with the TLUT), texture banks, libmus
     samples (AIFC + WAV), effects and songs (raw), for every version (`docs/assets.md`)
-- [ ] open from that pass: `gSfxVolume` is the effects volume in `audio.c` but a per-group kill
+- [x] open from that pass: `gSfxVolume` is the effects volume in `audio.c` but a per-group kill
   counter array (`[unk_34]++`) in the enemy TUs; `tu_66480.h` level-object slots and
   `gWallObject` declared `s32` hold `Object *`; `Object.unk_190` is an `Object *`;
   `gSceneLights` and `gMenuResIds` are declared locally in two files each;
@@ -264,7 +279,11 @@ from the `ultralib` submodule (its headers; libultra itself is linked from its a
   `Item_ShowPickup` takes the item (dialog.c calls it without); no internal TU boundary was found
   in `tu_304C0`, `tu_0A450` or `tu_7A8B0` (two unproven candidates in `tu_0A450`); assets: models,
   ska, mojo, dialog and strings are not extracted, songs not converted, p1999's headerless VADPCM
-  has no codebook
+  has no codebook.
+  Closed: the declarations in the seventh pass (below); `actor`, `game` and `effects` stay one TU
+  each (no section evidence for a cut: `research/decomp/actor.md`, `game.md`, `effects.md`); every
+  asset family is extracted, songs as MIDI, and p1999's headerless VADPCM decodes with a codebook
+  estimated from the data (`tools/assets/vadpcm_estimate.py`, `docs/assets.md`).
 - [x] seventh pass (identification), six workers by subsystem: every game function is C;
   596 symbol renames (tentative unless noted), 31 types named (`ModelHeader`, `ModelNode`,
   `Ska*`, `CameraMode`, `Sector`, `SaveSlot`, `DialogVars`, `Particle`, `Item`, ...), 114 fields
@@ -288,7 +307,9 @@ from the `ultralib` submodule (its headers; libultra itself is linked from its a
   functions named (all tentative; evidence in each TU's `research/decomp/<tu>.md`, "Naming
   pass"), 8 kept with their partial evidence in the atlas notes (empty hooks, the unknown type-6
   object, two unused NPC creators); 4 data labels named with them (`gWarriorAnimSet1Loaded`,
-  `gWarriorAnimSet2Loaded`, `gTexList`, `gModelRgba16Repeat`). Library placeholders not done yet
+  `gWarriorAnimSet2Loaded`, `gTexList`, `gModelRgba16Repeat`). Library functions all carry their
+  library names now (libultra, libmus, zlib, libsn, libgcc); the 127 library `.rodata` labels left
+  `auto` are compiler-generated literal pools and jump tables, which have no source names
 - [x] source layout: headers beside their sources (`src/game/<group>/<tu>.h`), types in
   `include/types/`; game TUs grouped into `core`, `math`, `gfx`, `world`, `ui`, `player`, `actors`
   for navigation only (the three `__FILE__` strings are `D:/Dev/Hercules/<NAME>.c`: the original

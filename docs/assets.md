@@ -76,7 +76,14 @@ Formats: `docs/resources.md` ("Audio banks"), `vadpcm.py` docstring.
 - p1999 only, `p1999_extra/`: the nine single-sample banks found by their magics, paired with the
   WaveTables block their sample fills (`bank_<ptr rom>/`, same files as above), and the data with
   no bank header, raw: `unbanked_10E0000.bin` (headerless VADPCM and a small table) and
-  `unbanked_1920630.bin` (3 MB after the last extra sample, not identified).
+  `unbanked_1920630.bin` (3 MB after the last extra sample, not identified). The headerless
+  VADPCM is also decoded to `unbanked_10E0000.wav` with an **estimated** codebook (its pointer
+  bank is gone): `tools/assets/vadpcm_estimate.py` searches the order-2 predictors for which the
+  predictor in each frame header is the one that best fits the decoded frame, as it nearly always is
+  with the true codebook (the encoder picks each frame's predictor by its error). The estimate agrees in 99.3% of the 84,435 frames (the best
+  codebook borrowed from any bank: 94.5%). Over four independent runs the coefficients of
+  predictors 1–3 vary by less than 0.1; predictor 0's first one (8% of the frames) by up to 1,
+  so those frames may sound coloured. The coefficients are in `ESTIMATED_BOOKS` (`tools/assets/audio.py`).
 - `banks.tsv`: ROM offset and size of every bank's pieces.
 
 Playback rate: libmus samples carry no rate; a sample plays at the synthesizer output rate at
@@ -270,7 +277,8 @@ the pose) relative to its parent's; between samples the glTF interpolates the qu
 - Not extracted by this tool: the leftovers (`tools/rsc.py extract` writes every resource raw).
 - 31 animations have no known model: JSON only, relative to the bind pose (above).
 - Songs: the MIDI files leave out the libmus envelopes (above).
-- The headerless VADPCM in `p1999_extra/unbanked_10E0000.bin` is not decoded (no codebook).
+- The headerless VADPCM in `p1999_extra/unbanked_10E0000.bin` decodes only with an estimated
+  codebook (above), so its WAV is approximate.
 - No font was identified among the archive images; fonts elsewhere in the ROM are not extracted.
 - Sound effects are extracted per sample; the effect scripts (`fxdata`) that play them are not
   interpreted.

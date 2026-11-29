@@ -20,6 +20,14 @@ import vadpcm
 # the same synthesizer.
 RATE = 22050
 
+# Headerless VADPCM (no pointer bank, so no codebook) decoded with an estimated order-2 codebook:
+# (c1, c2) per predictor from tools/assets/vadpcm_estimate.py (p1999 10E0000 119986B: the header's
+# predictor fits the decoded frame best in 99.3% of the frames; predictor 0, 8% of the frames,
+# is the least certain). Key (version, ROM start): (ROM end of the VADPCM frames, predictors).
+ESTIMATED_BOOKS = {
+    ("p1999", 0x10E0000): (0x119986B, [(-0.4179, -0.6158), (0.6271, 0.2473), (0.2334, 0.3337), (1.4104, -0.4675)]),
+}
+
 
 def write_samples(samples: list[vadpcm.Sample], outdir: Path, rate: int) -> tuple[int, list[str]]:
     sdir = outdir / "samples"
@@ -110,6 +118,11 @@ def extra_banks(ver: str, out: Path, stats: dict) -> None:
     lead = len(d[:marks[0]]) - len(d[:marks[0]].lstrip(b"\xFF"))
     if marks[0] > lead:
         (edir / f"unbanked_{start + lead:X}.bin").write_bytes(d[lead:marks[0]])
+        est = ESTIMATED_BOOKS.get((ver, start + lead))
+        if est:
+            pcm = vadpcm.decode(d[lead:est[0] - start], vadpcm.book_from_predictors(est[1]))
+            vadpcm.write_wav(edir / f"unbanked_{start + lead:X}.wav", pcm, RATE)
+            stats["wav"] += 1
     cands = []
     for o in ptrs:
         cnt, _, _, wl = struct.unpack_from(">4I", d, o + 0x20)

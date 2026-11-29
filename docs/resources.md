@@ -373,8 +373,11 @@ font's end. The Spanish credits spell "Dise o" (the ñ was lost before the ROM).
   The `0xFF` run ending exactly at `0x10E0000` suggests the data beyond it was left over
   from an earlier, larger image (inferred).
   - `0x10E0000–0x119986B`: headerless VADPCM (a valid frame header every 9 bytes, one phase
-    throughout), ~61 s at 22.05 kHz. Its bank header is missing, so it decodes only with a
-    borrowed codebook. A small unparsed table follows it, up to the first "N64 WaveTables".
+    throughout, predictors 0–3: an order-2, 4-predictor codebook like the nine banks below),
+    ~61 s at 22.05 kHz. Its pointer bank is missing; no codebook in any version's banks fits it
+    (at best 94.5% of the frame headers name the predictor that fits the decoded frame best), so
+    the extractor decodes it with a codebook estimated from the data itself (99.3%;
+    `docs/assets.md`). A small unparsed table follows it, up to the first "N64 WaveTables".
   - From `0x11998A0`: nine single-sample banks, each an "N64 WaveTables" block followed by its
     "N64 PtrTablesV2" (count 1, order-2 codebook with 4 predictors):
 

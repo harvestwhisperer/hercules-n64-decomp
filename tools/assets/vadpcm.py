@@ -96,6 +96,19 @@ def parse_bank(ptr: bytes, wave_bank: bytes) -> list[Sample]:
     return out
 
 
+def book_from_predictors(preds: list[tuple[float, float]]) -> Codebook:
+    """Order-2 codebook from each predictor's coefficients (c1, c2) of x[n] = c1*x[n-1] + c2*x[n-2]:
+    rows k = 0 (state x[-2]) and k = 1 (state x[-1]) are the filter's responses over the next 8
+    samples, times 2048. SDK books built by tabledesign agree within a few units."""
+    coefs: list[int] = []
+    for c1, c2 in preds:
+        for xm2, xm1 in ((1.0, 0.0), (0.0, 1.0)):
+            for _ in range(8):
+                xm2, xm1 = xm1, c1 * xm1 + c2 * xm2
+                coefs.append(max(-32768, min(32767, round(xm1 * 2048))))
+    return Codebook(2, len(preds), coefs)
+
+
 def _matrices(book: Codebook) -> list[list[list[int]]]:
     """Per predictor, 8 rows over [last `order` samples..., 8 scaled residuals]; output i =
     clip(row_i . inputs >> 11). Row i: book[p][k][i] for the state, 2048 for residual i and
