@@ -309,8 +309,13 @@ declaration order does decide spill-slot order (`ParticleGen_UpdateShots`).
 **Reading the priorities off the dumps.** The `.lreg` dump prints each pseudo as `Register N
 used R times across L insns`; global-alloc hands out saved registers in descending
 `floor_log2(R) * R / L` order (truncated to an integer after `* 10000`). `L` counts the insns
-of the RTL before combine, and only where the pseudo is live: a return path where it is dead
-adds nothing. That leaves levers that change no output instruction:
+where the pseudo is live, and only those: a return path where it is dead adds nothing. flow
+counts it after combine, then sched1 recounts it in its own order and writes that back, so
+moving a statement only matters if sched1 keeps the move. sched1 sinks an insn that sets a
+register set nowhere else to its first use (`state = ...` loaded first in `Cyclops_Wander`
+adds one insn, not seven), and, scheduling backward with latencies, places a 1-cycle
+predecessor (`cvt.s.w`) next to its consumer and a load further up. That leaves levers that
+change no output instruction:
 - Each `return v;` is a reference. Splitting `if (a || b) return result;` into
   `if (a) return result; if (b) return result;` gives `result` one more reference per split.
 - A value assigned later in the same block lives one insn less (`sizeZ` set after `minDist`).
