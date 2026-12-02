@@ -233,7 +233,9 @@ void Heap_Coalesce(void) {
 }
 
 /* Shrinks the allocation at `block` to `size` bytes and frees the rest; returns the allocation.
- * `block` steps back to the allocation's 8-byte header (size, alloc tag). */
+ * `block` steps back to the allocation's 8-byte header (size, alloc tag).
+ * Declaring the parameter `s32 *block` also matches and drops the casts below, but the
+ * heap.h prototype would change and the callers in resource.c would need (s32 *) casts. */
 void *Heap_Shrink(void *block, u32 size) {
     void *ptr = block;
     u32 oldSize;
