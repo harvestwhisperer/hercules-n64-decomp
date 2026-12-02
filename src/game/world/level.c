@@ -125,9 +125,6 @@ extern char *gCreditsLines[];       /* lines of the current credits group */
 /* Sets up the area's environment: sky object, fog, draw range, far plane, scene lights, clear
  * color and default footstep sound; also resets the objects of TargetMarker_Create/CandidateMarker_Create/
  * EnemyHealthBar_Create when arg1 is 0. */
-/* NON_MATCHING: the base register of gSceneLights is used for different elements in the first
- * block. */
-#ifdef NON_MATCHING
 void Level_SetupEnvironment(s32 area, s32 arg1) {
     Object *sky;
     Object *clouds;
@@ -144,18 +141,18 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
     gSceneLights[0] = 196;
     gSceneLights[1] = 170;
     gSceneLights[2] = 196;
-    gSceneLights[3] = 0;
-    gSceneLights[4] = 600;
-    gSceneLights[5] = 0;
     gSceneLights[6] = 196;
     gSceneLights[7] = 196;
     gSceneLights[8] = 156;
-    gSceneLights[9] = 0;
-    gSceneLights[10] = 600;
-    gSceneLights[11] = 0;
     gSceneLights[12] = 196;
     gSceneLights[13] = 196;
     gSceneLights[14] = 156;
+    gSceneLights[3] = 0;
+    gSceneLights[4] = 600;
+    gSceneLights[5] = 0;
+    gSceneLights[9] = 0;
+    gSceneLights[10] = 600;
+    gSceneLights[11] = 0;
 
     switch (area) {
         case AREA_FARM:
@@ -405,12 +402,12 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             sky->draw = (void *)Sky_Draw;
             sky->vars.sky.spin = 4;
             gFogNear = 977;
-            gDefaultDrawRange = 32000;
-            gFarPlane = 32000;
             sky->priority = 0;
             gFogR = 180;
             gFogG = 199;
             gFogB = 200;
+            gDefaultDrawRange = 32000;
+            gFarPlane = 32000;
             sky->viewPos[1] = -3000.0f;
             gSceneLights[0] = 180;
             gSceneLights[2] = 199;
@@ -435,18 +432,18 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             sky->draw = (void *)Sky_Draw;
             sky->vars.sky.spin = 4;
             gFogNear = 985;
+            sky->priority = 0;
             gFogR = 180;
             gFogG = 199;
-            gDefaultDrawRange = 20000;
-            sky->priority = 0;
             gFogB = 200;
+            gDefaultDrawRange = 20000;
             sky->viewPos[1] = -3000.0f;
             gSceneLights[0] = 200;
-            gSceneLights[1] = 220;
-            gSceneLights[8] = 220;
             gSceneLights[2] = 219;
+            gSceneLights[1] = 220;
             gSceneLights[6] = 200;
             gSceneLights[7] = 219;
+            gSceneLights[8] = 220;
             gSceneLights[3] = 0;
             gSceneLights[4] = 600;
             gSceneLights[5] = 0;
@@ -728,14 +725,14 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             sky->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
             sky->type = OBJ_TYPE_SKY;
             sky->draw = (void *)Sky_Draw;
+            sky->priority = 0;
+            sky->vars.sky.spin = 2;
             gFogNear = 992;
             gFogR = 88;
             gFogG = 88;
             gFogB = 98;
             gDefaultDrawRange = 20000;
             gFarPlane = 24000;
-            sky->priority = 0;
-            sky->vars.sky.spin = 2;
             sky->viewPos[1] = -3000.0f;
             gSceneLights[0] = 136;
             gSceneLights[1] = 110;
@@ -881,9 +878,9 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
         case AREA_ROOM21 ... AREA_ROOM25:
             gSceneLights[0] = 126;
             gSceneLights[1] = 126;
+            gSceneLights[2] = 100;
             gSceneLights[6] = 126;
             gSceneLights[7] = 126;
-            gSceneLights[2] = 100;
             gSceneLights[8] = 86;
             gSceneLights[3] = 0;
             gSceneLights[4] = 0;
@@ -894,10 +891,10 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             gFogR = 88;
             gFogG = 88;
             gFogB = 98;
+            gSceneLights[0] = 126;
             gSceneLights[2] = 100;
             gSceneLights[8] = 86;
             gDefaultDrawRange = 8000;
-            gSceneLights[0] = 126;
             gSceneLights[1] = 126;
             gSceneLights[6] = 126;
             gSceneLights[7] = 126;
@@ -914,9 +911,6 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
         SceneLights_Save(gSkyObject);
     }
 }
-#else
-INCLUDE_ASM("src/game/world/level", Level_SetupEnvironment);
-#endif
 
 /* Sets up the area's scripted objects and dialog triggers after the level is loaded. */
 void Level_InitScripts(s32 area) {

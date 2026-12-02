@@ -84,34 +84,34 @@ block and is allocated first) from a near-tie in priority (`Solid_Contact`: 0.42
 `suspect` or `different`. `fix` is `match` (a C change gives a full `.text` match, tested on a
 copy), `partial`, or `tool` (fixed in the toolchain emulation).
 
-### Snapshot (2026-12-02, 42 functions)
+### Snapshot (2026-12-02, 41 functions)
 
 | tier | count |
 |---|---|
 | T0 | 1 |
 | A | 6 |
-| B | 6 |
+| B | 5 |
 | C | 29 |
 | D | 0 |
 | E | 0 |
 
-The review covered 167 functions. 125 of them now match with the fixes below, and the 8
+The review covered 167 functions. 126 of them now match with the fixes below, and the 8
 behaviour differences are fixed in the C; those six functions that still don't match are tier C.
 
 The most common tags are:
 
 | tag | functions |
 |---|---|
-| `cascade` | 22 |
+| `cascade` | 21 |
 | `frame` | 20 |
 | `cross-jump` | 13 |
 | `reg-s-perm` | 14 |
 | `block-order` | 10 |
 | `reg-extra-sreg` | 10 |
 | `reg-temp` | 6 |
-| `const-materialize` | 6 |
+| `const-materialize` | 5 |
 | `sched-other` | 9 |
-| `addr-calc` | 9 |
+| `addr-calc` | 8 |
 
 Many existing `NON_MATCHING` comments were incomplete or wrong (`comment_accurate: false` in the
 reviews); refresh them when the function is next touched.
@@ -162,6 +162,7 @@ Checks that find this kind of bug:
 | `DrawGourBall`, `Obj_DrawDisc` | the loop angle is a new value each pass, `a = (prev + step) & 0xFFFF;`, copied back with `prev = a;` after the two calls; `prev = 0;` before `step` is computed; `Obj_DrawDisc` adds the buffer offset in place (`v = vtxBuf; v += ...;`) (see "A saved register taken through a copy") |
 | `Pickup_Bounce` | the result is a local copied from `bounce` after `Obj_MoveAndLand` (`ret = bounce;`, then `ret = ret * 0.75;`, `return ret;`); no `dx`/`dz` locals: `worldPos[0]` is updated right after `vel[1]`, before the `gFloorY` store, and `worldPos[2]` last (found by the permuter) |
 | `Ares_Split` | each copy's fields in the order `rotY`, `update`, `health`, `maxHealth`, `weight`, `phase`, the three copied stats, `range`, `dropItem`, `split`, then `sAresCopyN = copy;` (see "A load above a store through another pointer") |
+| `Level_SetupEnvironment` | the `default:` case stores `gSceneLights[0]` before `[2]`/`[8]`; the default lights grouped `[0..2]`, `[6..8]`, `[12..14]`, then `[3..5]`, `[9..11]`; per-area store orders found by brute force (see "Array stores through cse's path into another block") |
 | `Camera_UpdateFollow` | both turn rates converted through one float local, `rate = turnRate; tYaw = rate / 32768.0f; rate = gCameraModes[...].turnRate; tPitch = rate / 32768.0f;` (see "One float local for two conversions") |
 | `Harpy_Create`, `Witch_Create` | the Create store order, `shadowSize` before `priority`, and the slot store written `gModelSlotObj[0x22]` / `[0x21]` |
 | `Hercules_Create`, `Serena_Create`, `Iolaus_Create` | `priority = 1; anim = -1;` right after the `gDialogCamTargets[]` store; Iolaus writes each trail into its field and reads it back (`obj->vars.iolaus.trailX = TrailEffect_Create(...); obj->vars.iolaus.trailX->priority = 8;`), no temporary |
@@ -513,6 +514,21 @@ skips the twice-set local, so the constant takes `$f0` and global-alloc places t
 `tYaw` division sank to the end of the block (`tPitch` is set twice, by the `gCameraHold` copy),
 and the conversions took `$f0` ahead of the constant. A ternary for the slerp's pitch fraction
 (so that `tPitch` is set once) fixed only the order (7 rows).
+
+**Array stores through cse's path into another block.** Constant-index stores to a global
+array (`gSceneLights[k] = v;`) each expand to an address pseudo `sym+k`; cse rewrites them as
+`base + k` from the first one. A pseudo survives cse1 only if a later store reuses it, and cse
+follows the switch's out-of-range branch into the `default:` case, so the default case's stores
+decide which first-block addresses stay base-relative: cse2 then turns `base + k` with no
+surviving pseudo into an absolute `%hi/%lo` store. `Level_SetupEnvironment` (1734 rows and 4
+extra insns → match) needed the default case to store `[0]` before `[2]` and `[8]` (with `[2]`
+first, the default case computed `[2]` and `[8]` from the base instead of reusing the
+first block's pseudos). Within each case the remaining differences were where sched1 left
+constant loads; a 0.5-second compare makes brute force over a case's statement orders cheap
+(720 orders of six stores in six minutes): the fog colours before the draw range in two cases,
+`sky->priority`/`spin` before the fog stores in a third, and the ROM's `$s0` placement followed.
+Stores through the object pointer move relative to stores to globals, so the ROM's order of a
+case is not its source order.
 
 **An if/else that ends cse's block.** cse follows a path past an `if` without `else` (it skips
 the block) and into an `else` arm, but stops at the label where an if/else joins, and its

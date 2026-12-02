@@ -48,7 +48,7 @@ indices) plus the front end, the attract demo and the story pictures/credits. Ev
 
 | function | what | callers | status | proposed name |
 |---|---|---|---|---|
-| `Level_SetupEnvironment` | per-area sky, fog, ranges, lights, clear colour, footstep sound (above) | `tu_0A450/Area_Enter` | NON_MATCHING: base register of `gSceneLights` in the first block | (keep) |
+| `Level_SetupEnvironment` | per-area sky, fog, ranges, lights, clear colour, footstep sound (above) | `tu_0A450/Area_Enter` | matching | (keep) |
 | `Level_InitScripts` | per-area script setup dispatch (after `SwitchObj_RemovePressed`) | `tu_0A450/Area_Enter` | matching | (keep) |
 | `Level_DestroyObjects` | `Obj_DestroyOutsideRange(4, 12)`; gets the area | `tu_0A450/Area_Leave` (area exit) | matching | — |
 | `Farm_InitScripts` | farm (0): Chiron's DLCHER_* triggers (START once, dialog variable 0x34), positions for POINT5/6/8 | `Level_InitScripts` | NON_MATCHING: needs `Trigger.unk_14..1C` as f32 | `Farm_InitScripts` (tentative) |
@@ -199,9 +199,10 @@ Counts: 51 functions, 42 matching (all four versions build), 9 `NON_MATCHING`.
 - `AstrFire_Update`: `if (x) { x--; ...}` is scheduled with the store after the first compare; the
   ROM stores right after the branch (delay slot `addiu`); `x-- != 0` gives the ROM's slot but
   also stores when 0. Not solved.
-- `Level_SetupEnvironment`: everything but the first block (default lights) matches; the ROM
-  addresses `gSceneLights[0..8]` through one base register there and `[9..14]` absolutely.
-  Separate scalars for `[9..14]`, statement orders and a pointer local did not reproduce it.
+- `Level_SetupEnvironment` matches: the first block's `gSceneLights` addresses stay
+  base-relative where the `default:` case reuses them (it stores `[0]` before `[2]`/`[8]`), and
+  four cases needed their statement order (docs/nonmatching.md, "Array stores through cse's
+  path into another block").
 
 ## Identification pass (data)
 
