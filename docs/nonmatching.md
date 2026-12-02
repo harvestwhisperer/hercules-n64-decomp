@@ -84,18 +84,18 @@ block and is allocated first) from a near-tie in priority (`Solid_Contact`: 0.42
 `suspect` or `different`. `fix` is `match` (a C change gives a full `.text` match, tested on a
 copy), `partial`, or `tool` (fixed in the toolchain emulation).
 
-### Snapshot (2026-12-01, 71 functions)
+### Snapshot (2026-12-01, 70 functions)
 
 | tier | count |
 |---|---|
 | T0 | 1 |
 | A | 9 |
-| B | 18 |
+| B | 17 |
 | C | 43 |
 | D | 0 |
 | E | 0 |
 
-The review covered 167 functions. 96 of them now match with the fixes below, and the 8
+The review covered 167 functions. 97 of them now match with the fixes below, and the 8
 behaviour differences are fixed in the C; those six functions that still don't match are tier C.
 
 The most common tags are:
@@ -204,6 +204,7 @@ Checks that find this kind of bug:
 | `Serena_AimPitch` | the type test as a nested `switch (target->type) { default: head = 230; break; case OBJ_TYPE_MNEM_TARGET: case OBJ_TYPE_MNEM_SPOUT: head = 0; break; }` |
 | `IceSpell_Update` | `effect = gSpellEffects[count++] = IceBeam_Create(...)` (no copy of the result); the closing `switch` cases in `LightningSpell_Update`'s order (beam, pgen, glow, block); the glow and pgen lines in one `do { } while (0)` (`count` 26 → 32 weighted refs, above `i`) |
 | `Shadow_Draw` | `top = rel.y + 5.7` before the `gSPMatrix` display-list store, not after it (a store through `gDisplayListHead` may alias the stack `rel`, so `rel.y` was reloaded) |
+| `AmbientParticle_Fall` | `dir` first holds the integer phase, `amp = p->unk_3C` before the `sinf` call, `sway = amp * sinf(...); sway = sway * gDeltaTicks / 100.0f;` |
 | `Obj_Distance` | none needed: `modern-asn64.py` now puts a `nop` between a mul and a `mul.s` hoisted out of the next branch's delay slot, as asn64 does |
 
 `FrontEnd_LanguageMenuUpdate` (T0) matches `.text`, but its `{255,255,255,255}` initializer is
@@ -308,6 +309,15 @@ case 28: case 29: x = 0; break; }`. Listing `default:` first matters (with it la
 `(u16)hold.w`, not `hold.h[1]`. loop.c builds the giv from the word address, and combine narrows
 the load afterwards (`Obj_FindTypeRange`).
 
+**Float locals reused for intermediates.** When saved `$f` registers are shared in turn by an
+intermediate and a later value (a temporary and a literal, or the amplitude and the result), the
+source reused its locals. `AmbientParticle_Fall`: `dir = (gFrameCount + p->unk_40) << p->unk_42;`
+(the integer phase in the float that later holds the angle), `amp = p->unk_3C;` before the call
+(gcc expands a call inside an expression first, so `p->unk_3C * sinf(...)` converts after it), then
+`sway = amp * sinf(dir * ...); sway = sway * gDeltaTicks / 100.0f;` in two statements, and
+`sway * cosf(dir)` (not `cosf(dir) * sway`). Each piece changes the allocation priorities, so try
+them together: 22 → 21 → 6 → 3 → match.
+
 **If/else arms instead of a default.** An if/else that assigns in both arms, in place of a
 default overridden by an `if` (`Area_MakeDialogNames`), and identical stores written in both arms
 so that cross-jumping merges them (`FrontEnd_Init`, where a ternary gave a select).
@@ -401,11 +411,13 @@ the source used `int` temporaries; `u32`/`u8` lets gcc use `srl` and drop the ma
 These are recurring differences without a recipe yet. They are the most valuable targets,
 because one solution would apply to several functions.
 
-- **Float register reuse.** The ROM reuses a dead literal's `$f` register (`AmbientParticle_Fall`,
-  `Fire_Create`, `ParticleGen_UpdateShots`). In `Satyr_Stranded` the closing
-  `obj->rotY = atan2s(gPlayer->worldPos[0] - obj->worldPos[0], ...)` compiles to the ROM's
-  `$f2` in the five other satyr.c functions that have it, and only this function's ROM reuses
-  `$f0`; locals `dx`/`dz` (either order), a `player` local, an `angle` local: no change.
+- **Float register reuse.** The ROM reuses a dead literal's `$f` register (`Fire_Create`,
+  `ParticleGen_UpdateShots`). In `AmbientParticle_Fall` this came from reused local variables
+  (see "Float locals reused for intermediates" above); try the same in these two. In
+  `Satyr_Stranded` the closing `obj->rotY = atan2s(gPlayer->worldPos[0] - obj->worldPos[0], ...)`
+  compiles to the ROM's `$f2` in the five other satyr.c functions that have it, and only this
+  function's ROM reuses `$f0`; locals `dx`/`dz` (either order), a `player` local, an `angle`
+  local: no change.
 - **A copy the compiler should have propagated.** `CollapsingHut_Update` and `Spawner_Contact`
   keep a value in one register and a copy in another (the test on one, the uses on the other),
   where ours propagates a single register (and in `CollapsingHut_Update` the constant 1 from the

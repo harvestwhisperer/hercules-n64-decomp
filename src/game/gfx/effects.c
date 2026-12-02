@@ -3601,14 +3601,12 @@ void AmbientParticle_Circle(AmbientParticle *p) {
     }
 }
 
-#ifdef NON_MATCHING
-/* Float registers differ: the ROM converts unk_3C before the first sinf call and keeps dir in the
- * 32768.0f literal's register. */
 /* Ambient particle that falls and sways (types 4 and 0x10, leaves): unk_3C sway amplitude,
  * unk_3E sway direction, unk_40/unk_42 phase and speed. */
 void AmbientParticle_Fall(AmbientParticle *p) {
     f32 sway;
     f32 dir;
+    f32 amp;
 
     switch (p->state) {
         case 0:
@@ -3621,8 +3619,10 @@ void AmbientParticle_Fall(AmbientParticle *p) {
             break;
         case 1:
             p->pos[1] += p->vel[1] * gDeltaTicks / 100.0f;
-            sway = p->unk_3C * sinf(((gFrameCount + p->unk_40) << p->unk_42) * 3.1415927f / 32768.0f) *
-                   gDeltaTicks / 100.0f;
+            dir = (gFrameCount + p->unk_40) << p->unk_42;
+            amp = p->unk_3C;
+            sway = amp * sinf(dir * 3.1415927f / 32768.0f);
+            sway = sway * gDeltaTicks / 100.0f;
             dir = p->unk_3E * 3.1415927f / 32768.0f;
             p->pos[0] += sway * sinf(dir);
             p->pos[0] += sway * cosf(dir);
@@ -3636,9 +3636,6 @@ void AmbientParticle_Fall(AmbientParticle *p) {
             break;
     }
 }
-#else
-INCLUDE_ASM("src/game/gfx/effects", AmbientParticle_Fall);
-#endif
 
 #ifdef NON_MATCHING
 /* Register allocation and scheduling differ. */

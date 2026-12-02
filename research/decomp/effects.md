@@ -113,7 +113,7 @@ No internal TU boundary is supported:
 | `Ambient_Update(obj)` | ambient pre-update: area 9 wind (`sAmbientWindAngle`), fade by mode, each particle's update, switches `update` between `Obj_NoOp` and the draw | (pre-update) | matching | `Ambient_Update` (tentative) |
 | `AmbientParticle_Drift(p)` | mover: drift at a random speed | `Ambient_Update` | matching | — |
 | `AmbientParticle_Circle(p)` | mover: sinusoidal circling | `Ambient_Update` | matching | — |
-| `AmbientParticle_Fall(p)` | mover: falling and swaying (leaves); adds both the sin and cos terms to `pos[0]` (pos[2] probably meant) | `Ambient_Update` | NON_MATCHING: float register allocation | — |
+| `AmbientParticle_Fall(p)` | mover: falling and swaying (leaves); adds both the sin and cos terms to `pos[0]` (pos[2] probably meant) | `Ambient_Update` | matches: `dir` reused for the integer phase, `amp` local before the `sinf` call, `sway` in two statements | — |
 | `Ambient_Draw(obj)` | ambient draw: `G_RM_XLU_SURF`, textures cached by (frame, kind), camera-space quads wrapping around the camera; returns 1 | (draw) | NON_MATCHING: register allocation and scheduling | `Ambient_Draw` (tentative) |
 | `MayorGlow_Create(slot)` | model object type 0x51 (model 0x5DA, image 0x3A3 in `sMayorGlowImages`) | npc | matching (`RES()`) | — |
 | `CyclopsShockwave_Create(slot)` | model object type 0x4E, pre-update `CyclopsShockwave_Update`, sound emitter 0x15, image `gCyclopsShockwaveImage` (loaded by `Mojo_LoadLevel`) | tu_4A0E0 | matching | — |
