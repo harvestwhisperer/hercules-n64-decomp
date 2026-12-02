@@ -84,18 +84,18 @@ block and is allocated first) from a near-tie in priority (`Solid_Contact`: 0.42
 `suspect` or `different`. `fix` is `match` (a C change gives a full `.text` match, tested on a
 copy), `partial`, or `tool` (fixed in the toolchain emulation).
 
-### Snapshot (2026-12-02, 48 functions)
+### Snapshot (2026-12-02, 47 functions)
 
 | tier | count |
 |---|---|
 | T0 | 1 |
-| A | 9 |
+| A | 8 |
 | B | 8 |
 | C | 30 |
 | D | 0 |
 | E | 0 |
 
-The review covered 167 functions. 119 of them now match with the fixes below, and the 8
+The review covered 167 functions. 120 of them now match with the fixes below, and the 8
 behaviour differences are fixed in the C; those six functions that still don't match are tier C.
 
 The most common tags are:
@@ -105,7 +105,7 @@ The most common tags are:
 | `cascade` | 22 |
 | `frame` | 20 |
 | `cross-jump` | 13 |
-| `reg-s-perm` | 19 |
+| `reg-s-perm` | 18 |
 | `block-order` | 10 |
 | `reg-extra-sreg` | 10 |
 | `reg-temp` | 6 |
@@ -158,6 +158,7 @@ Checks that find this kind of bug:
 | `Pak_EncodeName` | `do { c = *src++; if (c == 0) break; ... } while (c != 0);`, the output code stored through `p` |
 | `Warrior_Create`, `Braxis_Create`, `Satyr_Create`, `Wolf_Create`, `Thief_Create` | the Create store order (below); `floorY` placed to give each converted value the ROM's `$f` register |
 | `Satyr_Collide` | each `if (damage == 0 \|\| fabsf(d) > range[i]) return result;` split into two returns; the limits' if/else tests `obj->update == Actor_SpellHitUpdate \|\| obj->spellHit != 0` (see "Reading the priorities off the dumps") |
+| `Minotaur_Collide` | `pushOther` is a local copy of the parameter, declared after `shielded`; the rush case clears it in both arms of its `gPlayerInvulnTimer` test and ends with its own limits and `break` (see "A stack argument loaded at its first use") |
 | `Harpy_Create`, `Witch_Create` | the Create store order, `shadowSize` before `priority`, and the slot store written `gModelSlotObj[0x22]` / `[0x21]` |
 | `Hercules_Create`, `Serena_Create`, `Iolaus_Create` | `priority = 1; anim = -1;` right after the `gDialogCamTargets[]` store; Iolaus writes each trail into its field and reads it back (`obj->vars.iolaus.trailX = TrailEffect_Create(...); obj->vars.iolaus.trailX->priority = 8;`), no temporary |
 | `Iolaus_Init` | the same trail form, no temporary |
@@ -454,6 +455,17 @@ argument loads, and combine merges the load into it, so the argument is loaded l
 `DrawImageCI8` and `DrawImageCI8Scaled` (4 rows each → match). Its sibling `DrawImageCI8Plain`
 has no argument after `width` and needs no copy.
 
+**A stack argument loaded at its first use.** sched1 gives an insn that sets a register set
+nowhere else the top priority, which moves a stack argument's load down to the block's first use
+of it. An argument the source assigns somewhere keeps its load at the top of the block (ours:
+`lw $s7, 0x78($sp)` before every save). When the ROM loads such an argument late, the source
+assigned a local copy instead: `s32 pushOther = pushOtherArg;`. The copy's place among the
+declarations' initializers is where combine puts the load: `Minotaur_Collide` (31 rows → match)
+needs it after `push`, `result` and `shielded` are set. Its `$s` order came from
+`pushOther`'s references ("Reading the priorities off the dumps" above): the rush case clears it
+on both paths of its own test, three sets that stay live, instead of falling through to the
+group's single set.
+
 **An if/else that ends cse's block.** cse follows a path past an `if` without `else` (it skips
 the block) and into an `else` arm, but stops at the label where an if/else joins, and its
 table starts empty after it. So a constant the ROM loads again after an `if` (`li $v0, 1` where
@@ -664,13 +676,10 @@ because one solution would apply to several functions.
   into a block-local register, and in `Satyr_Stranded` from a copy of the closing statement in
   one arm (both in "Identical arms that jump2 merges" above).
 - **Saved-register limits in the Contact/Collide family.** Solved ("Constants assigned on
-  every path" above): `Witch_Contact`, `Harpy_Contact`, `Wolf_Contact` and `Satyr_Collide` match;
-  `Cyclops_Collide` is a `$s` swap and one select (tiers.csv). Two leftovers are
-  shared and open:
-  - **ParticleGen's argument 15 in `$v1`.** In the functions with several hit blocks
-    (`Thief_Contact`, `Minotaur_Collide`, `Warrior_Collide`) the ROM loads 15 into `$v1` right
-    after each `Audio_PlaySfxAt` call; ours loads it into `$v0` next to its stack store (the single
-    hit-block siblings match). Cooldown-first order and `(void *)0xF` change nothing.
+  every path" above): `Witch_Contact`, `Harpy_Contact`, `Wolf_Contact`, `Satyr_Collide` and
+  `Minotaur_Collide` match; `Cyclops_Collide` is a `$s` swap and one select (tiers.csv).
+  ParticleGen's argument 15 in `$v1` is solved ("A constant argument stored late"). One
+  leftover is shared and open:
   - **The knock-back `abs()`.** `Thief_Contact`, `Cyclops_Collide` and `Warrior_Collide` compute
     `WrapAngleS16(...)`, its absolute value, `0x4000 -` that, and its absolute value. The ROM has
     the one-instruction `abssi2` form in place on `$v0` (`bltzl $v0; negu $v0`), with

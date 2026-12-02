@@ -556,15 +556,13 @@ void Minotaur_Update(Object *obj) {
  * effect, damage, knock-back); pushes the two apart when within range; when `damage` is non-zero
  * and `other` hits it, takes the damage (Minotaur_Hurt), or is knocked down (Minotaur_KnockedDown)
  * when it would die. Returns bit 0 = took a hit, bit 1 = hit `other`. */
-#ifdef NON_MATCHING
-/* NON_MATCHING: register allocation only: range/damage/pushOther take $s7/$s6/$s5 (ours
- * $s6/$s5/$s7). */
 s32 Minotaur_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damage, s32 arg5,
-                  s32 pushOther, s32 arg7) {
+                  s32 pushOtherArg, s32 arg7) {
     s32 arg11;
     s32 push = TRUE;
     s32 result = 0;
     s32 shielded = FALSE;
+    s32 pushOther = pushOtherArg;
     s32 sizeX;
     s32 sizeY;
     s32 sizeZ;
@@ -652,7 +650,6 @@ s32 Minotaur_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 da
                     break;
                 case ANIM_MINOTAUR_RUSH:
                     if (gPlayerInvulnTimer == 0) {
-                        pushOther = FALSE;
                         if (Obj_CanHit(obj, other, 0x8000, 300)) {
                             if ((obj->cooldown == 0) & !shielded) {
                                 Audio_PlaySfxAt(SFX0_UNK_60, 0, 4000.0f, obj->worldPos, 0);
@@ -673,8 +670,15 @@ s32 Minotaur_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 da
                                 result |= 2;
                             }
                         }
+                        pushOther = FALSE;
+                    } else {
+                        pushOther = FALSE;
                     }
-                    /* fallthrough */
+                    sizeX = 200;
+                    sizeY = 500;
+                    sizeZ = 200;
+                    minDist = 200;
+                    break;
                 case ANIM_MINOTAUR_DEATH:
                 case ANIM_UNK_155:
                 case ANIM_UNK_159:
@@ -759,9 +763,6 @@ s32 Minotaur_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 da
     }
     return result;
 }
-#else
-INCLUDE_ASM("src/game/actors/minotaur", Minotaur_Collide);
-#endif
 
 /* Footsteps: plays `sfx` (-1: gFootstepSfx) and `sfx + 1` at the two step frames of the walk
  * (ANIM_MINOTAUR_WALK), run (ANIM_MINOTAUR_RUN) and rush (ANIM_MINOTAUR_RUSH) animations; unk_D8 = step 2 played <<
