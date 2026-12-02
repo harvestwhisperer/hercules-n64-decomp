@@ -89,9 +89,9 @@ copy), `partial`, or `tool` (fixed in the toolchain emulation).
 | tier | count |
 |---|---|
 | T0 | 1 |
-| A | 9 |
+| A | 10 |
 | B | 18 |
-| C | 39 |
+| C | 38 |
 | D | 0 |
 | E | 0 |
 
@@ -102,14 +102,14 @@ The most common tags are:
 
 | tag | functions |
 |---|---|
-| `cascade` | 29 |
-| `frame` | 24 |
+| `cascade` | 28 |
+| `frame` | 23 |
 | `cross-jump` | 22 |
-| `reg-s-perm` | 20 |
+| `reg-s-perm` | 21 |
 | `block-order` | 18 |
-| `reg-extra-sreg` | 12 |
+| `reg-extra-sreg` | 11 |
 | `reg-temp` | 9 |
-| `const-materialize` | 10 |
+| `const-materialize` | 9 |
 | `sched-other` | 12 |
 | `addr-calc` | 10 |
 
@@ -417,7 +417,11 @@ lives longest, and a single-assignment constant that gets no register is remater
 its own block, the variables are set more than once (a spilled one gets a stack slot, as in
 `Satyr_Collide`), and jump2 cross-jumps the identical copies into the single block the ROM
 shows. Witch_Contact: the attack case, a `default:` that the move case falls into, and the
-`else` of `if (obj->update != Actor_SpellHitUpdate)`.
+`else` of `if (obj->update != Actor_SpellHitUpdate)`. `Satyr_Collide` has no attack case left,
+only `if (obj->update != Actor_SpellHitUpdate) { limits } else { limits }`: jump2 merges the two
+identical arms, the test then jumps to the next instruction and is deleted with its loads, so the
+ROM shows no trace of it, except that cse (which stops at the join label) no longer knows that
+`result` is still 0 and the returns read `$s3` instead of loading 0.
 
 **A parameter copied to a stack slot at entry.** `lw $t0, <incoming arg>; sw $t0, <slot>` in
 the prologue is a local initialised from the parameter (`s32 pushOther = push;`) and modified
@@ -454,7 +458,7 @@ because one solution would apply to several functions.
   flag branch's `if (t <= 32) goto check; return` shape (notes in `research/decomp/object.md`).
 - **Saved-register limits in the Contact/Collide family.** Solved for `Witch_Contact`,
   `Harpy_Contact` and `Wolf_Contact` ("Constants assigned on every path" above); `Thief_Contact`
-  is down to two local spots (tiers.csv), `Satyr_Collide` is next.
+  is down to two local spots and `Satyr_Collide` to a `$s` permutation (tiers.csv).
 - **Delay-slot choice after `Obj_TakeAttackSlot`.** `Wolf_Fight` and `Thief_Approach` fill it
   with the `anim` store; the ROM uses the next branch's slot (see "Delay slots, loop notes and
   reorg" above).

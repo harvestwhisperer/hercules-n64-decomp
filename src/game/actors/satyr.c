@@ -630,17 +630,17 @@ void Satyr_KnockedDown(Object *obj) {
  * `knockDown` (sliding away from or along the hitter's facing), else is hurt. Returns 1 when
  * hit. */
 #ifdef NON_MATCHING
-/* Register allocation: the ROM keeps the size limits and flags in separate saved registers and
- * stack slots (as Cyclops_Collide). */
+/* NON_MATCHING: register allocation only: the ROM gives `result` and `push` the saved registers
+ * before `minDist`, and `sizeZ` before `range` (ours: `range` $s6, `sizeZ` $s7, ...). */
 s32 Satyr_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damage, s32 arg5,
                   s32 pushOther, s32 knockDown, s32 arg8) {
-    s32 push = TRUE;
-    s32 hittable = TRUE;
-    s32 result = 0;
     s32 sizeX;
     s32 sizeY;
     s32 sizeZ;
     s32 minDist;
+    s32 push = TRUE;
+    s32 hittable = TRUE;
+    s32 result = 0;
     s32 dist;
     Object *hitter;
     f32 d;
@@ -650,37 +650,48 @@ s32 Satyr_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
     }
     if (other != NULL) {
         hitter = other;
-        sizeY = 500;
-        sizeX = 200;
-        sizeZ = 200;
-        minDist = 200;
+        if (obj->update != Actor_SpellHitUpdate) {
+            sizeX = 200;
+            sizeY = 500;
+            sizeZ = 200;
+            minDist = 200;
+        } else {
+            sizeX = 200;
+            sizeY = 500;
+            sizeZ = 200;
+            minDist = 200;
+        }
         d = other->worldPos[0] - obj->worldPos[0];
-        if (sizeX < fabsf(d)) {
-            if (damage == 0 || range[0] < fabsf(d)) {
+        if (fabsf(d) > sizeX) {
+            if (damage == 0 || fabsf(d) > range[0]) {
                 return result;
             }
             push = FALSE;
         }
         d = other->worldPos[2] - obj->worldPos[2];
-        if (sizeZ < fabsf(d)) {
-            if (damage == 0 || range[2] < fabsf(d)) {
+        if (fabsf(d) > sizeZ) {
+            if (damage == 0 || fabsf(d) > range[2]) {
                 return result;
             }
             push = FALSE;
         }
         d = other->worldPos[1] - obj->worldPos[1];
-        if (sizeY < fabsf(d)) {
-            if (damage == 0 || range[1] < fabsf(d)) {
+        if (fabsf(d) > sizeY) {
+            if (damage == 0 || fabsf(d) > range[1]) {
                 return result;
             }
             push = FALSE;
         }
         dist = Vec3_Distance(other->worldPos, obj->worldPos);
         if (dist > minDist) {
-            if (damage == 0 || dist > maxDist) {
+            if (damage != 0) {
+                if (dist > maxDist) {
+                    return result;
+                }
+                push = FALSE;
+            } else {
                 return result;
             }
-            push = FALSE;
         }
         if (push) {
             if (pushOther) {
