@@ -89,8 +89,8 @@ copy), `partial`, or `tool` (fixed in the toolchain emulation).
 | tier | count |
 |---|---|
 | T0 | 1 |
-| A | 10 |
-| B | 18 |
+| A | 13 |
+| B | 15 |
 | C | 31 |
 | D | 0 |
 | E | 0 |
@@ -106,9 +106,9 @@ The most common tags are:
 | `frame` | 23 |
 | `cross-jump` | 14 |
 | `reg-s-perm` | 20 |
-| `block-order` | 13 |
+| `block-order` | 12 |
 | `reg-extra-sreg` | 11 |
-| `reg-temp` | 8 |
+| `reg-temp` | 7 |
 | `const-materialize` | 8 |
 | `sched-other` | 13 |
 | `addr-calc` | 10 |
@@ -460,7 +460,15 @@ form. `lo <= x && x < hi` and its `||` form are always merged.
 **A constant argument stored late.** When the ROM loads a constant stack argument into its own
 register at the top of the call setup and stores it last, the source passed a variable
 (`arg11 = 0xF; f(..., arg11, ...)`): cse cannot put a constant into a store, so the pseudo lives
-from its assignment and gets a register of its own (`Serena_Actions`).
+from its assignment and gets a register of its own (`Serena_Actions`). The same `arg11 = 15;` before
+each `ParticleGen_Create` hit effect is the `$v1` load right after `Audio_PlaySfxAt` in
+`Thief_Contact`, `Minotaur_Collide` and `Warrior_Collide` (90 → 10, 97 → 31 and 249 → 32 rows).
+
+**An in-place `abs`.** The ROM's `bltzl $v0; negu $v0` is `abssi2` with the same input and output
+register: `absAngle = ABS(angle); angle = 0x4000 - absAngle; angle = ABS(angle);` after
+`angle = WrapAngleS16(...)` gives `$v0` in place, then `$v1` for the difference and its abs. Two
+`if (x < 0) x = -x;` split the block, and `ABS()` into one variable gives `bgez`/`move`/`negu` into
+another register (`Thief_Contact`, `Warrior_Collide`).
 
 **An `||` of two `&&` tests and an `else if`.** `if ((A && B) || (C && D))` lets cse follow the
 jump from `A` into the `C` test (its label has one use), so values loaded for `A`/`B` are reused.

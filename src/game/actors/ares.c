@@ -1251,11 +1251,13 @@ void Warrior_Update(Object *obj) {
  * (Warrior_KnockedDown) once the damage taken reaches knockdownDamage or when `knockDown` is set,
  * else is hurt (Warrior_Hurt). Returns bit 0 = took a hit, bit 1 = hit `other`. */
 #ifdef NON_MATCHING
-/* NON_MATCHING: the ROM loads ParticleGen's argument 15 into $v1 right after each
- * Audio_PlaySfxAt call (ours: $v0, late), and its knock-back abs() is the in-place $v0 form with
- * the Obj_InView arguments set before it (ours copies the angle to $v1; one instruction longer). */
+/* NON_MATCHING: scheduling: the prologue saves and the pushOther load are ordered differently,
+ * and the ROM sets the Obj_InView arguments before the knock-back abs() chain (as in
+ * Thief_Contact). */
 s32 Warrior_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damage, s32 arg5,
                   s32 pushOther, s32 knockDown, s32 arg8, s32 canBlock) {
+    s32 arg11;
+    s32 absAngle;
     s32 result = 0;
     s32 push = TRUE;
     s32 inHitFrames = FALSE;
@@ -1309,8 +1311,9 @@ s32 Warrior_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 dam
                                 Audio_PlaySfxAt(guRandom() % 2 + SFX0_UNK_114, 0, 4000.0f, obj->worldPos, 0);
                             }
                             obj->cooldown = 5;
+                            arg11 = 15;
                             ParticleGen_Create(6, other->worldPos, 0, 16, 16, 0, (Object *)11,
-                                          (Object *)(s32)(other->height - 50.0f), 300, 150, -1300, (void *)15, 1);
+                                          (Object *)(s32)(other->height - 50.0f), 300, 150, -1300, (void *)arg11, 1);
                         }
                         if (Obj_TakeDamage(obj, other, 25 << isAres)) {
                             other->unk_28 = 0;
@@ -1340,8 +1343,9 @@ s32 Warrior_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 dam
                                 Audio_PlaySfxAt(guRandom() % 2 + SFX0_UNK_114, 0, 4000.0f, obj->worldPos, 0);
                             }
                             obj->cooldown = 4;
+                            arg11 = 15;
                             ParticleGen_Create(6, other->worldPos, 0, 16, 16, 0, (Object *)11,
-                                          (Object *)(s32)(other->height - 50.0f), 300, 150, -1300, (void *)15, 1);
+                                          (Object *)(s32)(other->height - 50.0f), 300, 150, -1300, (void *)arg11, 1);
                         }
                         if (Obj_TakeDamage(obj, other, 35 << isAres)) {
                             other->unk_28 = 0;
@@ -1385,8 +1389,9 @@ s32 Warrior_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 dam
                                 Audio_PlaySfxAt(guRandom() % 2 + SFX0_UNK_114, 0, 4000.0f, obj->worldPos, 0);
                             }
                             obj->cooldown = 5;
+                            arg11 = 15;
                             ParticleGen_Create(6, other->worldPos, 0, 16, 16, 0, (Object *)11,
-                                          (Object *)(s32)(other->height - 50.0f), 300, 150, -1300, (void *)15, 1);
+                                          (Object *)(s32)(other->height - 50.0f), 300, 150, -1300, (void *)arg11, 1);
                         }
                         if (Obj_TakeDamage(obj, other, 25 << isAres)) {
                             other->unk_28 = 0;
@@ -1411,8 +1416,9 @@ s32 Warrior_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 dam
                         if ((obj->cooldown == 0) & !shielded) {
                             Audio_PlaySfxAt(guRandom() % 2 + SFX0_UNK_114, 0, 4000.0f, obj->worldPos, 0);
                             obj->cooldown = 5;
+                            arg11 = 15;
                             ParticleGen_Create(6, other->worldPos, 0, 16, 16, 0, (Object *)11,
-                                          (Object *)(s32)(other->height - 50.0f), 300, 150, -1300, (void *)15, 1);
+                                          (Object *)(s32)(other->height - 50.0f), 300, 150, -1300, (void *)arg11, 1);
                         }
                         if (Obj_TakeDamage(obj, other, 25 << isAres)) {
                             other->unk_28 = 0;
@@ -1454,8 +1460,9 @@ s32 Warrior_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 dam
                                 Audio_PlaySfxAt(guRandom() % 2 + SFX0_UNK_114, 0, 4000.0f, obj->worldPos, 0);
                             }
                             obj->cooldown = 5;
+                            arg11 = 15;
                             ParticleGen_Create(6, other->worldPos, 0, 16, 16, 0, (Object *)11,
-                                          (Object *)(s32)(other->height - 50.0f), 300, 150, -1300, (void *)15, 1);
+                                          (Object *)(s32)(other->height - 50.0f), 300, 150, -1300, (void *)arg11, 1);
                         }
                         if (Obj_TakeDamage(obj, other, 25 << isAres)) {
                             other->unk_28 = 0;
@@ -1485,8 +1492,9 @@ s32 Warrior_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 dam
                                 Audio_PlaySfxAt(guRandom() % 2 + SFX0_UNK_114, 0, 4000.0f, obj->worldPos, 0);
                             }
                             obj->cooldown = 5;
+                            arg11 = 15;
                             ParticleGen_Create(6, other->worldPos, 0, 16, 16, 0, (Object *)11,
-                                          (Object *)(s32)(other->height - 50.0f), 300, 150, -1300, (void *)15, 1);
+                                          (Object *)(s32)(other->height - 50.0f), 300, 150, -1300, (void *)arg11, 1);
                         }
                         if (Obj_TakeDamage(obj, other, 38 << isAres)) {
                             other->unk_28 = 0;
@@ -1517,8 +1525,9 @@ s32 Warrior_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 dam
                                 Audio_PlaySfxAt(guRandom() % 2 + SFX0_UNK_114, 0, 4000.0f, obj->worldPos, 0);
                             }
                             obj->cooldown = 5;
+                            arg11 = 15;
                             ParticleGen_Create(6, other->worldPos, 0, 16, 16, 0, (Object *)11,
-                                          (Object *)(s32)(other->height - 50.0f), 300, 150, -1300, (void *)15, 1);
+                                          (Object *)(s32)(other->height - 50.0f), 300, 150, -1300, (void *)arg11, 1);
                         }
                         if (Obj_TakeDamage(obj, other, 41 << isAres)) {
                             other->unk_28 = 0;
@@ -1657,13 +1666,9 @@ s32 Warrior_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 dam
         }
         if (obj->vars.warrior.damageTaken >= obj->vars.warrior.knockdownDamage || knockDown) {
             angle = WrapAngleS16(attacker->rotY - obj->rotY);
-            if (angle < 0) {
-                angle = -angle;
-            }
-            angle = 0x4000 - angle;
-            if (angle < 0) {
-                angle = -angle;
-            }
+            absAngle = ABS(angle);
+            angle = 0x4000 - absAngle;
+            angle = ABS(angle);
             obj->vars.warrior.downTimer = angle >> 11;
             if (Obj_InView(obj, attacker, 0x8000, 0)) {
                 obj->vars.warrior.damageTaken = -2;

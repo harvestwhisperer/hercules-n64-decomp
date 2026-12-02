@@ -557,11 +557,11 @@ void Minotaur_Update(Object *obj) {
  * and `other` hits it, takes the damage (Minotaur_Hurt), or is knocked down (Minotaur_KnockedDown)
  * when it would die. Returns bit 0 = took a hit, bit 1 = hit `other`. */
 #ifdef NON_MATCHING
-/* NON_MATCHING: the ROM loads ParticleGen's argument 15 into $v1 right after each
- * Audio_PlaySfxAt call (ours: $v0, late, as in Thief_Contact), and range/damage/pushOther take
- * $s7/$s6/$s5 (ours $s6/$s5/$s7). */
+/* NON_MATCHING: register allocation only: range/damage/pushOther take $s7/$s6/$s5 (ours
+ * $s6/$s5/$s7). */
 s32 Minotaur_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damage, s32 arg5,
                   s32 pushOther, s32 arg7) {
+    s32 arg11;
     s32 push = TRUE;
     s32 result = 0;
     s32 shielded = FALSE;
@@ -598,9 +598,10 @@ s32 Minotaur_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 da
                             if ((obj->cooldown == 0) & !shielded) {
                                 Audio_PlaySfxAt(guRandom() % 3 + SFX1_UNK_130, 1, 4000.0f, obj->worldPos, 0);
                                 obj->cooldown = 4;
+                                arg11 = 15;
                                 ParticleGen_Create(6, other->worldPos, 0, 16, 16, 0, (Object *)11,
                                               (Object *)(s32)(other->height - 50.0f), 300, 150, -1300,
-                                              (void *)15, 1);
+                                              (void *)arg11, 1);
                             }
                             other->unk_28 = 0xAA;
                             other->vars.actor.flashStep = 40;
@@ -627,9 +628,10 @@ s32 Minotaur_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 da
                             if ((obj->cooldown == 0) & !shielded) {
                                 Audio_PlaySfxAt(guRandom() % 3 + SFX1_UNK_130, 1, 4000.0f, obj->worldPos, 0);
                                 obj->cooldown = 9;
+                                arg11 = 15;
                                 ParticleGen_Create(6, other->worldPos, 0, 16, 16, 0, (Object *)11,
                                               (Object *)(s32)(other->height - 50.0f), 300, 150, -1300,
-                                              (void *)15, 1);
+                                              (void *)arg11, 1);
                             }
                             other->unk_28 = 0xAA;
                             other->vars.actor.flashStep = 40;
@@ -655,9 +657,10 @@ s32 Minotaur_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 da
                             if ((obj->cooldown == 0) & !shielded) {
                                 Audio_PlaySfxAt(SFX0_UNK_60, 0, 4000.0f, obj->worldPos, 0);
                                 obj->cooldown = 8;
+                                arg11 = 15;
                                 ParticleGen_Create(6, other->worldPos, 0, 16, 16, 0, (Object *)11,
                                               (Object *)(s32)(other->height - 50.0f), 300, 150, -1300,
-                                              (void *)15, 1);
+                                              (void *)arg11, 1);
                             }
                             other->unk_28 = 0xAA;
                             other->vars.actor.flashStep = 40;

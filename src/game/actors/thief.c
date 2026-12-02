@@ -633,11 +633,12 @@ void Thief_Update(Object *obj) {
  * (Thief_KnockedDown) once the damage taken reaches knockdownDamage, or is hurt (Thief_Hurt).
  * Returns bit 0 = took a hit, bit 1 = hit `other`. */
 #ifdef NON_MATCHING
-/* NON_MATCHING: the ROM loads the ParticleGen argument 15 into $v1 right after the
- * Audio_PlaySfxAt call (ours: $v0, late), and lays out the FALL1/FALL2 choice with one more
- * instruction (separate `a0 = obj` copies). */
+/* NON_MATCHING: scheduling only: the ROM sets the Obj_InView arguments before the knock-back
+ * abs() chain, ours between the second abs() and the shift. */
 s32 Thief_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damage, s32 arg5,
                   s32 push, s32 arg7, s32 arg8) {
+    s32 arg11;
+    s32 absAngle;
     s32 canHit = TRUE;
     s32 pushOther = push;
     s32 inRange = TRUE;
@@ -685,9 +686,10 @@ s32 Thief_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
                         if ((obj->cooldown == 0) & !shielded) {
                             Audio_PlaySfxAt(guRandom() % 2 + SFX0_UNK_114, 0, 4000.0f, obj->worldPos, 0);
                             obj->cooldown = 4;
+                            arg11 = 15;
                             ParticleGen_Create(6, other->worldPos, 0, 16, 16, 0, (Object *)11,
                                           (Object *)(s32)(other->height - 50.0f), 300, 150, -1300,
-                                          (void *)15, 1);
+                                          (void *)arg11, 1);
                         }
                         other->unk_28 = 0xAA;
                         other->vars.actor.flashStep = 40;
@@ -711,9 +713,10 @@ s32 Thief_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
                         if ((obj->cooldown == 0) & !shielded) {
                             Audio_PlaySfxAt(guRandom() % 2 + SFX0_UNK_114, 0, 4000.0f, obj->worldPos, 0);
                             obj->cooldown = 4;
+                            arg11 = 15;
                             ParticleGen_Create(6, other->worldPos, 0, 16, 16, 0, (Object *)11,
                                           (Object *)(s32)(other->height - 50.0f), 300, 150, -1300,
-                                          (void *)15, 1);
+                                          (void *)arg11, 1);
                         }
                         other->unk_28 = 0xAA;
                         other->vars.actor.flashStep = 40;
@@ -809,7 +812,13 @@ s32 Thief_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
                 Obj_ReleaseAttackSlot(obj);
                 obj->unk_28 = 0;
                 obj->update = Thief_Defeated;
-                if (Obj_InView(obj, target, 0x8000, 0) ? !Obj_CanMoveBack(obj) : Obj_CanMoveForward(obj)) {
+                if (Obj_InView(obj, target, 0x8000, 0)) {
+                    if (!Obj_CanMoveBack(obj)) {
+                        ModelActor_SetAnim(obj, ANIM_THIEF_FALL2, 384);
+                    } else {
+                        ModelActor_SetAnim(obj, ANIM_THIEF_FALL1, 384);
+                    }
+                } else if (Obj_CanMoveForward(obj)) {
                     ModelActor_SetAnim(obj, ANIM_THIEF_FALL2, 384);
                 } else {
                     ModelActor_SetAnim(obj, ANIM_THIEF_FALL1, 384);
@@ -824,13 +833,9 @@ s32 Thief_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
         }
         if (obj->vars.thief.damageTaken >= obj->vars.thief.knockdownDamage || blocked) {
             angle = WrapAngleS16(target->rotY - obj->rotY);
-            if (angle < 0) {
-                angle = -angle;
-            }
-            angle = 0x4000 - angle;
-            if (angle < 0) {
-                angle = -angle;
-            }
+            absAngle = ABS(angle);
+            angle = 0x4000 - absAngle;
+            angle = ABS(angle);
             obj->vars.thief.downTimer = angle >> 11;
             if (Obj_InView(obj, target, 0x8000, 0)) {
                 obj->vars.thief.damageTaken = -2;
