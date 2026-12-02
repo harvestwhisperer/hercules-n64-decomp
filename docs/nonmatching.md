@@ -84,32 +84,32 @@ block and is allocated first) from a near-tie in priority (`Solid_Contact`: 0.42
 `suspect` or `different`. `fix` is `match` (a C change gives a full `.text` match, tested on a
 copy), `partial`, or `tool` (fixed in the toolchain emulation).
 
-### Snapshot (2026-12-02, 57 functions)
+### Snapshot (2026-12-02, 56 functions)
 
 | tier | count |
 |---|---|
 | T0 | 1 |
 | A | 13 |
-| B | 13 |
+| B | 12 |
 | C | 30 |
 | D | 0 |
 | E | 0 |
 
-The review covered 167 functions. 110 of them now match with the fixes below, and the 8
+The review covered 167 functions. 111 of them now match with the fixes below, and the 8
 behaviour differences are fixed in the C; those six functions that still don't match are tier C.
 
 The most common tags are:
 
 | tag | functions |
 |---|---|
-| `cascade` | 24 |
-| `frame` | 23 |
+| `cascade` | 23 |
+| `frame` | 22 |
 | `cross-jump` | 13 |
 | `reg-s-perm` | 20 |
 | `block-order` | 11 |
-| `reg-extra-sreg` | 11 |
+| `reg-extra-sreg` | 10 |
 | `reg-temp` | 6 |
-| `const-materialize` | 8 |
+| `const-materialize` | 7 |
 | `sched-other` | 12 |
 | `addr-calc` | 10 |
 
@@ -215,6 +215,7 @@ Checks that find this kind of bug:
 | `Area_SelectPlayerType` | both globals stored in every case (`gPlayerType = gDialogVars.playerType = K;`), no `type` variable and no `else return;` (see "Jumps to a new label are never cross-jumped" below) |
 | `CollapsingHut_Update` | `done = ModelActor_AnimOnce(obj);` in the else branch too (see "A variable that outlives its block" below); the piece's stores in the order rotX, rotY, rotZ, alpha |
 | `Spawner_Contact` | one function-scope `model`, set after `if (obj->vars.breakable.damageModel != NULL)` in the first branch instead of inside the test (see "A variable that outlives its block" below) |
+| `SpellGlow_Create` | the image as two calls, `if (kind == OBJ_TYPE_LIGHTNING_BOLT) gSpellGlowImage = Resource_Load(A); else gSpellGlowImage = Resource_Load(B);`, and the alpha stored in both arms, no `id`/`alpha` locals (see "An if/else that ends cse's block" below) |
 | `Obj_Distance` | none needed: `modern-asn64.py` now puts a `nop` between a mul and a `mul.s` hoisted out of the next branch's delay slot, as asn64 does |
 
 `FrontEnd_LanguageMenuUpdate` (T0) matches `.text`, but its `{255,255,255,255}` initializer is
@@ -391,7 +392,21 @@ use past the other register's. The extra set is dead, and flow deletes it.
 - `Spawner_Contact` (59 rows → match): one function-scope `Object *model;` set in both branches,
   and in the first `if (obj->vars.breakable.damageModel != NULL) { model = obj->vars.breakable.damageModel; ...`.
   With `if ((model = ...) != NULL)` the load goes straight into `model` and there is no copy.
-- `SpellGlow_Create`'s `id = 1; frameCount = id;` (open problems below) looks like the same rule.
+
+**An if/else that ends cse's block.** cse follows a path past an `if` without `else` (it skips
+the block) and into an `else` arm, but stops at the label where an if/else joins, and its
+table starts empty after it. So a constant the ROM loads again after an `if` (`li $v0, 1` where
+ours keeps an earlier 1 in a saved register across calls) points to an if/else in the source.
+An if/else whose arms only set one register does not help: jump1 turns it back into
+`x = b; if (c) x = a;`. The arms must store or call, and jump2 then merges their identical tails
+into one store or call, with the value selected in a delay slot (`bne` over `li $a0`, or
+`li $v0, 0x50; beql; li $v0, 0x80`).
+`SpellGlow_Create` (74 rows → match):
+`if (kind == OBJ_TYPE_LIGHTNING_BOLT) gSpellGlowImage = Resource_Load(A); else gSpellGlowImage = Resource_Load(B);`
+and `if (kind == ...) obj->alpha = 0x80; else obj->alpha = 0x50;`. The first join stops the
+`kind == 0x50` constant from reaching the second test. The second stops the `RenderState_Pack`
+stack argument's 1 from reaching the `frameCount = 1` store. With the alpha in a variable, the
+return-value copy also took over the alpha store's base register.
 
 **Chained stores to avoid an aliasing reload.** `a = b = x` loads `x` once, where two statements
 reload it after the first store. Used in `Player_Switch` and `Player_Slide`.
@@ -567,17 +582,9 @@ because one solution would apply to several functions.
   compiles to the ROM's `$f2` in the five other satyr.c functions that have it, and only this
   function's ROM reuses `$f0`; locals `dx`/`dz` (either order), a `player` local, an `angle`
   local: no change.
-- **A constant reloaded at each use.** The ROM loads 1 again at each use across an `if`, where ours
-  keeps one register (`SpellGlow_Create`); `Dummy_Init` keeps 100 in `$v1` where ours reuses `$v0`.
-  In `SpellGlow_Create`, cse1 follows the path around `if (kind == ...) alpha = 0x80;` (its join
-  label has one use) and replaces the `frameCount = 1` store's pseudo with the one holding the 1
-  of the `RenderState_Pack` stack argument, which then lives across calls in `$s2`. Loop notes
-  do not stop it (cse2 repeats the merge), nor do a `switch`, an if/else or a ternary. Assigning the 1
-  to a variable that is already set elsewhere (`id = 1; frameCount = id;`) does (74 → 18 rows),
-  but no plain form found does. The other 18 rows are the alpha store: local-alloc's
-  `optimize_reg_copy_1` rewrites every use of `obj` in the last block to `$v0` (the return
-  copy), back to the block's label; the ROM's alpha store is not rewritten, so something
-  (a label or a loop note) stood between it and the `frameCount` store.
+- **A constant kept in another register.** `Dummy_Init` keeps 100 in `$v1` where ours reuses
+  `$v0`. (`SpellGlow_Create`'s constants reloaded after an `if` were an if/else in the source;
+  see "An if/else that ends cse's block" above.)
 - **Saved-register limits in the Contact/Collide family.** Solved ("Constants assigned on
   every path" above): `Witch_Contact`, `Harpy_Contact`, `Wolf_Contact` match; `Satyr_Collide` is
   a `$s` permutation, `Cyclops_Collide` a `$s` swap and one select (tiers.csv). Two leftovers are

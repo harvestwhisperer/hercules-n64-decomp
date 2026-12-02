@@ -5,7 +5,7 @@
 Visual effects: the player's attack effects (beams, glows, shock wave, column), the weather
 (snow/rain) object, flame and spark sprites, water ripples and splashes, the particle generator
 ("pgen") with its particle manager ("ptmgr"), hit effects, and the ambient particle field
-("amb"). All 66 functions are written in C: 52 match in all four versions, 14 are `NON_MATCHING`
+("amb"). All 66 functions are written in C: 61 match in all four versions, 5 are `NON_MATCHING`
 (readable C, ROM asm in the `#else`). The full build matches in us, pal, p1999 and p2000.
 
 Evidence:
@@ -56,7 +56,7 @@ No internal TU boundary is supported:
 | `LightningSpell_Update(obj)` | its `unk_170`: state 0 waits for `unk_34`; 1 creates per target a beam (`LightningBolt_Create`), a pgen (type 2) and a `GlowDisc_Create` burst at the target, plus a glow (`SpellGlow_Create(0x50)`) and a pgen on itself, all listed in `gSpellEffects` (at most 15 + 2); 2 lasts while the player (`gPlayer`) plays animation 0x16D and its `unk_124` < 64; 3 ends every listed effect by type (0x47 destroy, 0x50 / 0x52 `unk_44` = 2 / 1, 0x56 `unk_68` = 3), clears `unk_78` of enemy types 0xF..0x40 targets, frees alloc tag 0xD after `unk_3C` frames | (update) | matching | — |
 | `LightningBolt_Create(owner, target)` | beam object: loads model slot 0x6E (res 0x31F) and two images (`sLightningBoltImages[2]`, res 0x804/0x805) under alloc tag 0xD; type 0x50, draw `Obj_DrawModelAnimTex`; `unk_74`/`unk_78` = owner/target, `unk_7C` = aim height by target type (100/75/220/150/50) | `LightningSpell_Update`, `level/GosPedestal_Update`, `level/OlympusKey_Update` | matching (all four; `RES()`) | — |
 | `LightningBolt_Update(obj)` | beam update: `Vec3_AimAngles` from owner to the target's aim point gives the angles (`unk_4`, `unk_8`) and length (`scale[2]` = dist / 750 * 256); random roll / width / frame delay every 16..35 frames; red tint pulses with `sinf(frame)`; state 2 destroys | (update) | matching | — |
-| `SpellGlow_Create(kind)` | glow object at `gPlayerNodePos` (type 0x52, slot 0x71, res 0x7CB; image 0x6BC for kind 0x50 else 0x885 in `gSpellGlowImage`); alpha 0x80/0x50 | `LightningSpell_Update`, `IceSpell_Update` | NON_MATCHING: constant 1 kept in `$s2` (all versions identical otherwise) | — |
+| `SpellGlow_Create(kind)` | glow object at `gPlayerNodePos` (type 0x52, slot 0x71, res 0x7CB; image 0x6BC for kind 0x50 else 0x885 in `gSpellGlowImage`); alpha 0x80/0x50 | `LightningSpell_Update`, `IceSpell_Update` | matching: the image as two `Resource_Load` calls and the alpha stored in both arms of an if/else | — |
 | `SpellGlow_Update(obj)` | glow update: follows `gPlayerNodePos`; kind 0x50 pulses red; state 1 destroys | (update) | matching | — |
 | `Spell_FindEnemies(self, range, angle, arg3)` | clears `gSpellTargets[5]` and fills it with live enemies (type 0xE..0x1E or 0x40, `unk_B4` > 0, `unk_4C.h[1]` < 2 unless 0x40, `unk_170` not `Warrior_WaitDialog`) with `Obj_Distance` < range and `Obj_InView(self, obj, angle, arg3)`; returns the count | `LightningSpell_Create`, `IceSpell_Create` | matching (the limit 2 is a variable: `slti` on an `lhu`) | — |
 | `Spell_AddObjects(self, range, angle, arg3, count)` | appends type 3 / 0x48 objects to `gSpellTargets` after `count` | `LightningSpell_Create`, `level/GosPedestal_Update`, `level/OlympusKey_Update` | matching | — |

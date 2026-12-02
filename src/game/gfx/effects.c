@@ -277,21 +277,17 @@ void LightningBolt_Update(Object *obj) {
 
 /* Glow object (OBJ_TYPE_SPELL_GLOW, MSLOT_SPELL_GLOW) at gPlayerNodePos; kind OBJ_TYPE_LIGHTNING_BOLT selects the image and a
  * pulsing tint. */
-#ifdef NON_MATCHING
-/* The constant 1 stays in $s2 across the calls. */
 Object *SpellGlow_Create(s32 kind) {
     s32 tag = GetAllocTag();
     Object *obj;
-    s32 id;
-    s32 alpha;
 
     SetAllocTag(13);
     Resource_LoadModelMode0(MSLOT_SPELL_GLOW, MODEL_UNK_1995, 0, 0);
-    id = IMAGE_UNK_2181;
     if (kind == OBJ_TYPE_LIGHTNING_BOLT) {
-        id = IMAGE_UNK_1724;
+        gSpellGlowImage = Resource_Load(IMAGE_UNK_1724);
+    } else {
+        gSpellGlowImage = Resource_Load(IMAGE_UNK_2181);
     }
-    gSpellGlowImage = Resource_Load(id);
     SetAllocTag(tag);
     obj = Obj_CreateModel(MSLOT_SPELL_GLOW);
     obj->update = SpellGlow_Update;
@@ -299,11 +295,11 @@ Object *SpellGlow_Create(s32 kind) {
     obj->type = OBJ_TYPE_SPELL_GLOW;
     obj->draw = (void (*)(Object *))Obj_DrawModelAnimTex;
     obj->priority = 7;
-    alpha = 0x50;
     if (kind == OBJ_TYPE_LIGHTNING_BOLT) {
-        alpha = 0x80;
+        obj->alpha = 0x80;
+    } else {
+        obj->alpha = 0x50;
     }
-    obj->alpha = alpha;
     obj->vars.spellGlow.frameCount = 1;
     obj->timer = obj->vars.spellGlow.frameTicks = 0;
     obj->vars.spellGlow.frame = 0;
@@ -324,9 +320,6 @@ Object *SpellGlow_Create(s32 kind) {
     obj->scale[2] = 512.0f;
     return obj;
 }
-#else
-INCLUDE_ASM("src/game/gfx/effects", SpellGlow_Create);
-#endif
 
 /* Glow update: follows gPlayerNodePos; state 1 destroys it. */
 void SpellGlow_Update(Object *obj) {
