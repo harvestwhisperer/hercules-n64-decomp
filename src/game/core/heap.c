@@ -232,31 +232,28 @@ void Heap_Coalesce(void) {
     }
 }
 
-#ifdef NON_MATCHING
-/* Shrinks the allocation at `ptr` to `size` bytes and frees the rest; returns `ptr`.
- * The ROM stores the header through `block`; ours addresses it from `ptr`, so the $s registers
- * differ. */
-void *Heap_Shrink(void *ptr, u32 size) {
-    s32 *block = (s32 *)ptr - 2;
-    u32 oldSize = block[0];
+/* Shrinks the allocation at `block` to `size` bytes and frees the rest; returns the allocation.
+ * `block` steps back to the allocation's 8-byte header (size, alloc tag). */
+void *Heap_Shrink(void *block, u32 size) {
+    void *ptr = block;
+    u32 oldSize;
     u32 n;
     s32 *tail;
 
+    block = (s32 *)block - 2;
+    oldSize = ((s32 *)block)[0];
     if (oldSize < size) {
         fatal_error("OLD LENGTH TOO SMALL");
     }
     n = size + 8;
-    block[0] = size;
-    block[1] = gAllocTag;
+    ((s32 *)block)[0] = size;
+    ((s32 *)block)[1] = gAllocTag;
     tail = (s32 *)((u8 *)block + n);
     tail[0] = (oldSize - n) | HEAP_FREE;
     tail[1] = 0;
     free(tail + 2);
     return ptr;
 }
-#else
-INCLUDE_ASM("src/game/core/heap", Heap_Shrink);
-#endif
 
 /* Counts the blocks and records the largest header word in sHeapLargestBlock; returns the count, or -1
  * if the list end is corrupt. */

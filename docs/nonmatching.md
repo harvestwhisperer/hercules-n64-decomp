@@ -84,18 +84,18 @@ block and is allocated first) from a near-tie in priority (`Solid_Contact`: 0.42
 `suspect` or `different`. `fix` is `match` (a C change gives a full `.text` match, tested on a
 copy), `partial`, or `tool` (fixed in the toolchain emulation).
 
-### Snapshot (2026-12-02, 55 functions)
+### Snapshot (2026-12-02, 54 functions)
 
 | tier | count |
 |---|---|
 | T0 | 1 |
 | A | 13 |
-| B | 11 |
+| B | 10 |
 | C | 30 |
 | D | 0 |
 | E | 0 |
 
-The review covered 167 functions. 112 of them now match with the fixes below, and the 8
+The review covered 167 functions. 113 of them now match with the fixes below, and the 8
 behaviour differences are fixed in the C; those six functions that still don't match are tier C.
 
 The most common tags are:
@@ -111,7 +111,7 @@ The most common tags are:
 | `reg-temp` | 6 |
 | `const-materialize` | 6 |
 | `sched-other` | 11 |
-| `addr-calc` | 10 |
+| `addr-calc` | 9 |
 
 Many existing `NON_MATCHING` comments were incomplete or wrong (`comment_accurate: false` in the
 reviews); refresh them when the function is next touched.
@@ -217,6 +217,7 @@ Checks that find this kind of bug:
 | `Spawner_Contact` | one function-scope `model`, set after `if (obj->vars.breakable.damageModel != NULL)` in the first branch instead of inside the test (see "A variable that outlives its block" below) |
 | `SpellGlow_Create` | the image as two calls, `if (kind == OBJ_TYPE_LIGHTNING_BOLT) gSpellGlowImage = Resource_Load(A); else gSpellGlowImage = Resource_Load(B);`, and the alpha stored in both arms, no `id`/`alpha` locals (see "An if/else that ends cse's block" below) |
 | `Dummy_Init` | `type`, the three zero stores (`throwHeading`, `hold.w`, `attachMtx = NULL`), `health = maxHealth = 100`, then `collision`, `priority`, `alpha`, `knockdownDamage`, `weight = 100` (as `PushBlock_Init`) |
+| `Heap_Shrink` | the parameter stepped back to the header in place, `void *ptr = block; block = (s32 *)block - 2;`, and `ptr` returned (see "A pointer stepped back in place" below) |
 | `Obj_Distance` | none needed: `modern-asn64.py` now puts a `nop` between a mul and a `mul.s` hoisted out of the next branch's delay slot, as asn64 does |
 
 `FrontEnd_LanguageMenuUpdate` (T0) matches `.text`, but its `{255,255,255,255}` initializer is
@@ -397,6 +398,18 @@ use past the other register's. The extra set is dead, and flow deletes it.
 - `Spawner_Contact` (59 rows → match): one function-scope `Object *model;` set in both branches,
   and in the first `if (obj->vars.breakable.damageModel != NULL) { model = obj->vars.breakable.damageModel; ...`.
   With `if ((model = ...) != NULL)` the load goes straight into `model` and there is no copy.
+
+**A pointer stepped back in place.** When the ROM loads through `-8($ptr)` but stores through a
+separate register set to `ptr - 8`, the source modified the parameter itself. With
+`block = (s32 *)ptr - 2` (or `block = ptr; block -= 2;`), cse records `block` as `ptr - 8`. Every
+address through `block` then becomes an offset from `ptr` (`find_best_addr` prefers the
+`plus` form at equal address cost), and `block + n` can fold into `ptr + size`. When the
+parameter is the register being changed, `block = (s32 *)block - 2` has its own old value as
+the source, so cse records nothing for the new value. Stores keep `block`, and a copy taken
+before the change (`void *ptr = block;`) is what gets returned. `Heap_Shrink` (13 rows → match):
+`void *Heap_Shrink(void *block, u32 size) { void *ptr = block; ... block = (s32 *)block - 2;`. The
+reverse, a local copy that is stepped back while the parameter is returned, still folds: the
+parameter stays the canonical register (see "A variable that outlives its block" above).
 
 **An if/else that ends cse's block.** cse follows a path past an `if` without `else` (it skips
 the block) and into an `else` arm, but stops at the label where an if/else joins, and its

@@ -47,7 +47,7 @@ The game's heap: a first-fit allocator with 8-byte block headers over `main_BSS_
 | `Heap_Reserve` | carve a fixed allocated block at `ptr` (size bytes) out of the first free block (no tag written) | `Heap_Init` | matching (needs an unused 8-byte local for the frame) | `Heap_Reserve` (tentative) |
 | `Heap_FreeTag` | free all allocated blocks with a tag; restarts the walk after each free; returns count or -1 if the list does not end in -2 | `Resource_FreeTag` | matching | `Heap_FreeTag` (tentative) |
 | `Heap_Coalesce` | coalesce runs of adjacent free blocks | `free` | NON_MATCHING: register allocation (block/word in a0/a2 swapped) | `Heap_Coalesce` (tentative) |
-| `Heap_Shrink` | shrink an allocation to `size` bytes (fatal "OLD LENGTH TOO SMALL" if larger), re-tags it, frees the tail | `ModelSlot_LoadWithGeom`, `ModelSlot_Load` | NON_MATCHING: ROM keeps the header pointer in its own register; ours folds it into `ptr-8` | `Heap_Shrink` (tentative; it is a shrinking `realloc`) |
+| `Heap_Shrink` | shrink an allocation to `size` bytes (fatal "OLD LENGTH TOO SMALL" if larger), re-tags it, frees the tail | `ModelSlot_LoadWithGeom`, `ModelSlot_Load` | matching: the parameter is stepped back to the header in place (`block = (s32 *)block - 2`) and a copy is returned, so cse does not fold the header stores into `ptr-8` | `Heap_Shrink` (tentative; it is a shrinking `realloc`) |
 | `Heap_Check` | walk all blocks, count them, record the largest raw header word in `sHeapLargestBlock`; -1 if corrupt | none | matching | `Heap_Check` (tentative) |
 
 ## Proposed renames
