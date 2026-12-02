@@ -754,18 +754,13 @@ s32 Hercules_Attack(Object *obj) {
  * input (Hercules_Attack), dropping a held object, A to grab an enemy, pick up a type 0x20 object,
  * climb a type 0x22 object or push a type 0x23 block, lift and throw what is held (0x15A-0x16B in
  * three sets by object size), the lock-on candidate and the movement animation (walk 0x157/0x176,
- * run 0x158, sprint 0x159, idle 0x156). */
-#ifdef NON_MATCHING
-/* NON_MATCHING: register allocation ($v1/$a0 swapped from the first switch on) and scheduling. */
-void Hercules_Actions(Object *obj, s32 animDone) {
+ * run 0x158, sprint 0x159, idle 0x156). Declared s32 but returns no value (as in the ROM). */
+s32 Hercules_Actions(Object *obj, s32 animDone) {
     s32 holding;
     s32 step;
-    s32 carrying;
-    s32 starting;
-    s32 anim;
+    s32 animFlag;
     s32 turn;
     s32 blocked;
-    s32 sfx;
     Object *target;
     Object *found;
 
@@ -773,23 +768,24 @@ void Hercules_Actions(Object *obj, s32 animDone) {
     if (obj->vars.hercules.spellFrames != 0) {
         return;
     }
-    carrying = FALSE;
+    /* animFlag: the current animation is a carry animation */
+    animFlag = FALSE;
     step = 0;
     switch (obj->anim) {
         case ANIM_HERCULES_CARRY_WALK_2:
         case ANIM_HERCULES_CARRY_IDLE_2:
-            carrying = TRUE;
+            animFlag = TRUE;
             step = 6;
             break;
         case ANIM_HERCULES_CARRY_WALK:
         case ANIM_HERCULES_CARRY_IDLE:
         case ANIM_HERCULES_CARRY_WALK_3:
         case ANIM_HERCULES_CARRY_IDLE_3:
-            carrying = TRUE;
+            animFlag = TRUE;
             step = 12;
             break;
     }
-    if (obj->vars.hercules.hold.carried != NULL && carrying) {
+    if (obj->vars.hercules.hold.carried != NULL && animFlag) {
         if (obj->vars.hercules.carryState >= 2) {
             obj->vars.hercules.carryState--;
         }
@@ -859,19 +855,20 @@ void Hercules_Actions(Object *obj, s32 animDone) {
     if (obj->vars.hercules.hold.carried != NULL && obj->vars.hercules.hold.carried->vars.throwable.liftKind != -99) {
         holding = TRUE;
     }
-    starting = FALSE;
+    /* animFlag: the lift animation is a grab */
+    animFlag = FALSE;
     switch (gLiftAnim) {
         case ANIM_HERCULES_GRAB:
-            starting = TRUE;
+            animFlag = TRUE;
             break;
         case ANIM_HERCULES_GRAB_2:
-            starting = TRUE;
+            animFlag = TRUE;
         case ANIM_HERCULES_PICK_UP_2:
         case ANIM_HERCULES_LIFT_2:
             step = 6;
             break;
         case ANIM_HERCULES_GRAB_3:
-            starting = TRUE;
+            animFlag = TRUE;
         case ANIM_HERCULES_PICK_UP_3:
         case ANIM_HERCULES_LIFT_3:
             step = 12;
@@ -879,17 +876,17 @@ void Hercules_Actions(Object *obj, s32 animDone) {
     }
 
     /* A: grab, lift and throw */
-    if ((gContHeld[CONTROLLER_1] & A_BUTTON) || starting || holding) {
+    if ((gContHeld[CONTROLLER_1] & A_BUTTON) || animFlag || holding) {
         if (gAPressed != 0 && obj->vars.hercules.carryState == 1) {
             /* throw */
             ModelActor_SetAnim(obj, step + ANIM_HERCULES_THROW, 512);
             target = obj->vars.hercules.hold.carried;
             obj->vars.hercules.actionState = 7;
-            sfx = SFX1_HERCULES_THROW;
             if (target != NULL && target->vars.actor.weight > 1000) {
-                sfx = SFX1_HERCULES_THROW_HEAVY;
+                Audio_PlaySfxAt(SFX1_HERCULES_THROW_HEAVY, 1, 4000.0f, obj->worldPos, 0);
+            } else {
+                Audio_PlaySfxAt(SFX1_HERCULES_THROW, 1, 4000.0f, obj->worldPos, 0);
             }
-            Audio_PlaySfxAt(sfx, 1, 4000.0f, obj->worldPos, 0);
             return;
         }
         if (obj->vars.hercules.carryState == 0) {
@@ -926,11 +923,10 @@ void Hercules_Actions(Object *obj, s32 animDone) {
                         gLiftAnim = -1;
                         break;
                     }
-                    anim = step + ANIM_HERCULES_PICK_UP;
-                    ModelActor_SetAnim(obj, anim, 512);
+                    ModelActor_SetAnim(obj, step + ANIM_HERCULES_PICK_UP, 512);
                     obj->vars.hercules.actionState = 7;
                     Obj_PickUp(target, obj);
-                    gLiftAnim = anim;
+                    gLiftAnim = step + ANIM_HERCULES_PICK_UP;
                     gLiftAnimTimer = 4;
                     return;
                 case ANIM_HERCULES_PICK_UP:
@@ -940,11 +936,10 @@ void Hercules_Actions(Object *obj, s32 animDone) {
                         break;
                     }
                     Obj_PickUp(target, obj);
-                    anim = step + ANIM_HERCULES_LIFT;
-                    ModelActor_StartAnim(obj, anim, 768);
+                    ModelActor_StartAnim(obj, step + ANIM_HERCULES_LIFT, 768);
                     obj->vars.hercules.actionState = 11;
                     gLiftGauge = 25000;
-                    gLiftAnim = anim;
+                    gLiftAnim = step + ANIM_HERCULES_LIFT;
                     gLiftAnimTimer = 4;
                     if (target->vars.actor.weight > 1000) {
                         Audio_PlaySfxAt(guRandom() % 2 + SFX1_HERCULES_LIFT_HEAVY, 1, 4000.0f, obj->worldPos, 0);
@@ -985,8 +980,8 @@ void Hercules_Actions(Object *obj, s32 animDone) {
                         obj->vel[2] = 0.0f;
                         obj->vars.hercules.move.climb.height = gDeltaTime * 128.0f;
                         obj->worldPos[1] += gDeltaTime * 128.0f;
-                        obj->vars.hercules.groundState = -1;
                         obj->vars.hercules.move.climb.top = target->vars.climbable.height - 150;
+                        obj->vars.hercules.groundState = -1;
                         gClimbStepDone = 0;
                         obj->vars.hercules.landing.climbSurface = target->vars.climbable.surface;
                         Obj_SavePos(obj);
@@ -1013,8 +1008,9 @@ void Hercules_Actions(Object *obj, s32 animDone) {
                         blocked = FALSE;
                         if (target->type == OBJ_TYPE_THROWABLE && (target->vars.throwable.kind < 3 || target->vars.throwable.kind == 7) &&
                             gThrownObject != NULL && gThrownObject->type == target->type) {
-                            if ((target->vars.throwable.kind < 3 && gThrownObject->vars.throwable.kind < 3) ||
-                                (target->vars.throwable.kind == 7 && gThrownObject->vars.throwable.kind == target->vars.throwable.kind)) {
+                            if (target->vars.throwable.kind < 3 && gThrownObject->vars.throwable.kind < 3) {
+                                blocked = TRUE;
+                            } else if (target->vars.throwable.kind == 7 && gThrownObject->vars.throwable.kind == target->vars.throwable.kind) {
                                 blocked = TRUE;
                             }
                         }
@@ -1029,19 +1025,18 @@ void Hercules_Actions(Object *obj, s32 animDone) {
                                 step = 12;
                             }
                         }
-                        anim = step + ANIM_HERCULES_GRAB;
-                        ModelActor_SwitchAnim(obj, anim, 300);
+                        ModelActor_SwitchAnim(obj, step + ANIM_HERCULES_GRAB, 300);
                         obj->vars.hercules.actionState = 7;
                         obj->vars.hercules.hold.carried = target;
-                        gLiftAnim = anim;
+                        gLiftAnim = step + ANIM_HERCULES_GRAB;
                         gLiftAnimTimer = 4;
                         return;
                     }
                     if (target->type == OBJ_TYPE_PUSH_BLOCK && obj->vars.hercules.attackChoice == 2) {
                         /* push a block */
                         target->vars.pushBlock.pushRequested = 1;
-                        target->vars.pushBlock.pushDelay = 5;
                         target->vars.pushBlock.pushHeading = obj->rotY;
+                        target->vars.pushBlock.pushDelay = 5;
                         ModelActor_StartAnim(obj, ANIM_HERCULES_PUSH, 256);
                         obj->vars.hercules.actionState = 7;
                         return;
@@ -1097,8 +1092,6 @@ void Hercules_Actions(Object *obj, s32 animDone) {
             }
             ModelActor_SwitchAnim(obj, ANIM_HERCULES_RUN, obj->vars.hercules.stickSpeed * 8);
         } else {
-            s32 walk;
-
             if (obj->lastAnim == ANIM_HERCULES_IDLE) {
                 if (obj->vars.hercules.groundState == -4) {
                     ModelActor_RestartAnim(obj, ANIM_HERCULES_WADE, obj->vars.hercules.stickSpeed * 13);
@@ -1108,14 +1101,14 @@ void Hercules_Actions(Object *obj, s32 animDone) {
                 obj->vars.hercules.actionState = 0;
                 return;
             }
-            /* walk: 0x176 (bank-2 splash steps) while groundState is -4 */
             if (obj->vars.hercules.groundState == -4) {
-                walk = ANIM_HERCULES_WADE;
+                ModelActor_SwitchAnim(obj, ANIM_HERCULES_WADE, obj->vars.hercules.stickSpeed * 13);
             } else {
-                walk = ANIM_HERCULES_WALK;
+                ModelActor_SwitchAnim(obj, ANIM_HERCULES_WALK, obj->vars.hercules.stickSpeed * 13);
             }
-            ModelActor_SwitchAnim(obj, walk, obj->vars.hercules.stickSpeed * 13);
         }
+        obj->vars.hercules.actionState = 0;
+        return;
     } else {
         if (obj->vars.hercules.carryState != 0) {
             target = obj->vars.hercules.hold.carried;
@@ -1140,9 +1133,6 @@ void Hercules_Actions(Object *obj, s32 animDone) {
     }
     obj->vars.hercules.actionState = 0;
 }
-#else
-INCLUDE_ASM("src/game/player/hercules", Hercules_Actions);
-#endif
 
 /* Jump: R (outside areas 0x18-0x2B and 0x37-0x3B, holding nothing and not dodging) starts a jump
  * from the ground (groundState 0 or -3) with animation 0x13C and sound 0x2D, unless lifting or holding

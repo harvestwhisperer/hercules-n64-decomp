@@ -17,7 +17,7 @@ void Hercules_Die(Object *obj);
 void Hercules_AnimMove(Object *obj);
 s32 Hercules_ComboNext(Object *obj);
 s32 Hercules_Attack(Object *obj);
-void Hercules_Actions(Object *obj, s32 animDone);
+s32 Hercules_Actions(Object *obj, s32 animDone);
 void Hercules_Jump(Object *obj);
 void Hercules_Update(Object *obj);
 void Hercules_UpdateSector(Object *obj);

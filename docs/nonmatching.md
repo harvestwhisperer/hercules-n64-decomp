@@ -84,31 +84,31 @@ block and is allocated first) from a near-tie in priority (`Solid_Contact`: 0.42
 `suspect` or `different`. `fix` is `match` (a C change gives a full `.text` match, tested on a
 copy), `partial`, or `tool` (fixed in the toolchain emulation).
 
-### Snapshot (2026-12-01, 62 functions)
+### Snapshot (2026-12-01, 61 functions)
 
 | tier | count |
 |---|---|
 | T0 | 1 |
 | A | 10 |
 | B | 18 |
-| C | 33 |
+| C | 32 |
 | D | 0 |
 | E | 0 |
 
-The review covered 167 functions. 105 of them now match with the fixes below, and the 8
+The review covered 167 functions. 106 of them now match with the fixes below, and the 8
 behaviour differences are fixed in the C; those six functions that still don't match are tier C.
 
 The most common tags are:
 
 | tag | functions |
 |---|---|
-| `cascade` | 26 |
+| `cascade` | 25 |
 | `frame` | 23 |
-| `cross-jump` | 16 |
+| `cross-jump` | 15 |
 | `reg-s-perm` | 21 |
-| `block-order` | 15 |
+| `block-order` | 14 |
 | `reg-extra-sreg` | 11 |
-| `reg-temp` | 9 |
+| `reg-temp` | 8 |
 | `const-materialize` | 8 |
 | `sched-other` | 14 |
 | `addr-calc` | 10 |
@@ -210,6 +210,7 @@ Checks that find this kind of bug:
 | `Obj_FindTypeRange` | both `flag` branches end `if (t < 20) goto ret; if (t <= 32) ...`: the flag branch `goto check; goto ret;`, the else branch `{ check: if (alpha <= 0) continue; ...; if (count >= 2) continue; } ret: return obj;` (see "Returns moved out of a loop" below) |
 | `Thief_Approach`, `Wolf_Fight` | `anim` set only where it differs: the run anim first inside `if (Obj_TakeAttackSlot(obj))`, the stand anim in the inner `else` next to `speed = 256` (see "Delay slots, loop notes and reorg" below) |
 | `Cat_Update` | the cases that set an anim end with `break` to the common `obj->vars.cat.state = state;` instead of storing the state and returning; case 0's then/else as if/else; `gCatHomeHeading` stored before the `gCatHome[]` stores and both `gCatHomeToTarget[]` after them; case 3's `state = 0;` after its `ModelActor_SetAnim` call (see "Store-and-return copies of the code after a switch" below) |
+| `Hercules_Actions` | declared `s32` with bare `return;` (see "Empty delay slots before a return" below); one flag for both `switch`es (carry anim, then grab anim); `step + ANIM_...` passed straight to the anim call and stored again in `gLiftAnim`, no `anim` temp; the throw sfx and the walk/wade anim as two calls in an if/else, not a selected variable; the `gThrownObject` test as `if (A && B) blocked = TRUE; else if (C && D) blocked = TRUE;` (the ROM reloads `kind` and `gThrownObject` for the second test); `actionState = 0; return;` at the end of the moving branch; push-block stores requested, heading, delay; climb `groundState = -1` after `climb.top` |
 | `Obj_Distance` | none needed: `modern-asn64.py` now puts a `nop` between a mul and a `mul.s` hoisted out of the next branch's delay slot, as asn64 does |
 
 `FrontEnd_LanguageMenuUpdate` (T0) matches `.text`, but its `{255,255,255,255}` initializer is
@@ -434,6 +435,18 @@ label newest first, so the earlier cases merge into the last case's tail, as in 
 (it takes the store from the target and jumps past it), not a `return` in the source.
 `Cat_Update` (195 rows → match); its case 3 also sets `state = 0;` after the `ModelActor_SetAnim`
 call: sched2 moves the `$s1` set across the call, to where the ROM has it.
+
+**Empty delay slots before a return.** When the ROM leaves a `nop` in the slot of a branch to the
+epilogue where ours puts an insn that sets `$v0`, the function was declared non-void and returns
+no value. reorg counts the return-value register as live at the end of a function that has one
+(`end_of_function_needs`), so a `$v0` set from the fall-through path cannot go into that slot.
+`Hercules_Actions` is `s32` with bare `return;`, as `Hercules_Attack` falls off
+its end.
+
+**An `||` of two `&&` tests and an `else if`.** `if ((A && B) || (C && D))` lets cse follow the
+jump from `A` into the `C` test (its label has one use), so values loaded for `A`/`B` are reused.
+`if (A && B) x = 1; else if (C && D) x = 1;` gives the else label two jumps and the ROM's reloads
+(`Hercules_Actions`).
 
 **Switch lowering.**
 
