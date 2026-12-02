@@ -84,33 +84,33 @@ block and is allocated first) from a near-tie in priority (`Solid_Contact`: 0.42
 `suspect` or `different`. `fix` is `match` (a C change gives a full `.text` match, tested on a
 copy), `partial`, or `tool` (fixed in the toolchain emulation).
 
-### Snapshot (2026-12-02, 52 functions)
+### Snapshot (2026-12-02, 51 functions)
 
 | tier | count |
 |---|---|
 | T0 | 1 |
 | A | 11 |
-| B | 10 |
+| B | 9 |
 | C | 30 |
 | D | 0 |
 | E | 0 |
 
-The review covered 167 functions. 115 of them now match with the fixes below, and the 8
+The review covered 167 functions. 116 of them now match with the fixes below, and the 8
 behaviour differences are fixed in the C; those six functions that still don't match are tier C.
 
 The most common tags are:
 
 | tag | functions |
 |---|---|
-| `cascade` | 23 |
+| `cascade` | 22 |
 | `frame` | 20 |
 | `cross-jump` | 13 |
 | `reg-s-perm` | 20 |
-| `block-order` | 11 |
+| `block-order` | 10 |
 | `reg-extra-sreg` | 10 |
 | `reg-temp` | 6 |
 | `const-materialize` | 6 |
-| `sched-other` | 11 |
+| `sched-other` | 10 |
 | `addr-calc` | 9 |
 
 Many existing `NON_MATCHING` comments were incomplete or wrong (`comment_accurate: false` in the
@@ -219,6 +219,7 @@ Checks that find this kind of bug:
 | `Dummy_Init` | `type`, the three zero stores (`throwHeading`, `hold.w`, `attachMtx = NULL`), `health = maxHealth = 100`, then `collision`, `priority`, `alpha`, `knockdownDamage`, `weight = 100` (as `PushBlock_Init`) |
 | `Heap_Shrink` | the parameter stepped back to the header in place, `void *ptr = block; block = (s32 *)block - 2;`, and `ptr` returned (see "A pointer stepped back in place" below) |
 | `DrawImageCI8`, `DrawImageCI8Scaled` | the `width` parameter renamed `w` and copied to a local, `s32 width = w;` (see "A stack argument loaded last" below) |
+| `Fire_Create` | the scale and hurt-zone stores in each arm of `if (big)` with the constants written in (`fw / 15.0f * 80.0f`, `fh / 12.0f * 150.0f`), and the `cullRange` select as an if/else of stores (see "Identical arms that jump2 merges" below) |
 | `Obj_Distance` | none needed: `modern-asn64.py` now puts a `nop` between a mul and a `mul.s` hoisted out of the next branch's delay slot, as asn64 does |
 
 `FrontEnd_LanguageMenuUpdate` (T0) matches `.text`, but its `{255,255,255,255}` initializer is
@@ -435,6 +436,20 @@ and `if (kind == ...) obj->alpha = 0x80; else obj->alpha = 0x50;`. The first joi
 stack argument's 1 from reaching the `frameCount = 1` store. With the alpha in a variable, the
 return-value copy also took over the alpha store's base register.
 
+**Identical arms that jump2 merges.** When one arm of an if/else ends in `j` into the middle of
+the other arm's code, and the stores after that point are not mixed with the following
+statements, the source repeated the tail in both arms and jump2 cross-jumped it. In
+`Fire_Create` the ROM's `if (big)` sets `fw`/`fh` and two divisors, then `j` into a shared
+`div`, two `mul`, and the scale and hurt-zone stores. With the tail after the if/else, sched1
+moved the hurt-zone stores below the colour and position stores that follow. Each arm keeps
+its own block until jump2, so writing the tail in both arms keeps its stores in source
+order. Locals set in both arms (`a = fw / 15.0f; b = 12.0f;` declared at function scope) are
+global registers that land in `$f6`/`$f0`. Constants written into the expressions (or locals
+declared inside each arm) are block-local, and local-alloc gives each quotient its dying
+divisor's register (`$f4`, `$f2`), as in the ROM. The `cullRange` select that follows then
+needed the if/else-of-stores form ("An if/else that ends cse's block" above), which had failed
+while the stores before it were scheduled differently. 78 rows → match.
+
 **Chained stores to avoid an aliasing reload.** `a = b = x` loads `x` once, where two statements
 reload it after the first store. Used in `Player_Switch` and `Player_Slide`.
 
@@ -602,9 +617,10 @@ later. A modified parameter itself stays in its incoming slot.
 These are recurring differences without a recipe yet. They are the most valuable targets,
 because one solution would apply to several functions.
 
-- **Float register reuse.** The ROM reuses a dead literal's `$f` register (`Fire_Create`,
-  `ParticleGen_UpdateShots`). In `AmbientParticle_Fall` this came from reused local variables
-  (see "Float locals reused for intermediates" above); try the same in these two. In
+- **Float register reuse.** The ROM reuses a dead literal's `$f` register
+  (`ParticleGen_UpdateShots`). In `AmbientParticle_Fall` this came from reused local variables
+  (see "Float locals reused for intermediates" above); in `Fire_Create` from a quotient computed
+  into a block-local register (see "Identical arms that jump2 merges" above). In
   `Satyr_Stranded` the closing `obj->rotY = atan2s(gPlayer->worldPos[0] - obj->worldPos[0], ...)`
   compiles to the ROM's `$f2` in the five other satyr.c functions that have it, and only this
   function's ROM reuses `$f0`; locals `dx`/`dz` (either order), a `player` local, an `angle`

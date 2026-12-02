@@ -1415,14 +1415,10 @@ void Sprite_DrawGlow(Object *obj) {
 
 /* Creates a flame sprite at (x, y, z), width w and height h (100 when below 1); big flames use
  * frames 0x38C..0x393 in ICON_FIRE_BIG_0..7, small ones 0x394..0x39B in ICON_FIRE_0..7. */
-#ifdef NON_MATCHING
-/* Float scheduling of the size computations differs (as in the actor creators). */
 Object *Fire_Create(f32 x, f32 y, f32 z, s32 w, s32 h, s32 arg5, s32 arg6, s32 big) {
     Object *obj;
     f32 fw;
     f32 fh;
-    f32 a;
-    f32 b;
 
     fw = w;
     fh = h;
@@ -1466,18 +1462,18 @@ Object *Fire_Create(f32 x, f32 y, f32 z, s32 w, s32 h, s32 arg5, s32 arg6, s32 b
     if (big) {
         fw /= 10.0f;
         fh /= 10.0f;
-        a = fw / 15.0f;
-        b = 12.0f;
+        obj->scale[0] = fw;
+        obj->scale[1] = fh;
+        obj->vars.fire.hurtRadius = fw / 15.0f * 80.0f;
+        obj->vars.fire.hurtHeight = fh / 12.0f * 150.0f;
     } else {
         fw /= 20.0f;
         fh /= 20.0f;
-        a = fw / 7.5f;
-        b = 6.0f;
+        obj->scale[0] = fw;
+        obj->scale[1] = fh;
+        obj->vars.fire.hurtRadius = fw / 7.5f * 80.0f;
+        obj->vars.fire.hurtHeight = fh / 6.0f * 150.0f;
     }
-    obj->scale[0] = fw;
-    obj->scale[1] = fh;
-    obj->vars.fire.hurtRadius = a * 80.0f;
-    obj->vars.fire.hurtHeight = fh / b * 150.0f;
     obj->vars.fire.r = 0xFF;
     obj->vars.fire.g = 0xFF;
     obj->vars.fire.b = 0xFF;
@@ -1486,7 +1482,11 @@ Object *Fire_Create(f32 x, f32 y, f32 z, s32 w, s32 h, s32 arg5, s32 arg6, s32 b
     obj->worldPos[1] = y;
     obj->worldPos[2] = z;
     obj->scale[2] = 1.0f;
-    obj->vars.fire.cullRange = (gCurrentArea == AREA_PORTICUS) ? 20000 : 12000;
+    if (gCurrentArea == AREA_PORTICUS) {
+        obj->vars.fire.cullRange = 20000;
+    } else {
+        obj->vars.fire.cullRange = 12000;
+    }
     obj->vars.fire.bottomOrigin = 1;
     obj->vars.fire.worldAligned = arg6;
     if (big) {
@@ -1506,9 +1506,6 @@ Object *Fire_Create(f32 x, f32 y, f32 z, s32 w, s32 h, s32 arg5, s32 arg6, s32 b
     }
     return obj;
 }
-#else
-INCLUDE_ASM("src/game/gfx/effects", Fire_Create);
-#endif
 
 /* Animates the sprite and grows it by unk_134 per frame. */
 void Spark_Update(Object *obj) {

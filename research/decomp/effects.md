@@ -5,7 +5,7 @@
 Visual effects: the player's attack effects (beams, glows, shock wave, column), the weather
 (snow/rain) object, flame and spark sprites, water ripples and splashes, the particle generator
 ("pgen") with its particle manager ("ptmgr"), hit effects, and the ambient particle field
-("amb"). All 66 functions are written in C: 61 match in all four versions, 5 are `NON_MATCHING`
+("amb"). All 66 functions are written in C: 62 match in all four versions, 4 are `NON_MATCHING`
 (readable C, ROM asm in the `#else`). The full build matches in us, pal, p1999 and p2000.
 
 Evidence:
@@ -81,7 +81,7 @@ No internal TU boundary is supported:
 | `WarpFx_Create(pos)` | creates the four layers | `mojo` | matching | — |
 | `WarpFx_Update(obj)` | layer update: faces the camera, pulses alpha, rotates the model's texture coordinates | (update) | matching | — |
 | `Sprite_DrawGlow(obj)` | draw: sprite plus orange glow (`Draw3DSpriteTex32x32x32Max`, `DrawGourBall`) | (draw) | matching | — |
-| `Fire_Create(x, y, z, w, h, arg5, arg6, big)` | flame sprite object (type 0x3E) | `mojo` | NON_MATCHING: int→float scheduling (creator issue) | — |
+| `Fire_Create(x, y, z, w, h, arg5, arg6, big)` | flame sprite object (type 0x3E) | `mojo` | matching (the scale/hurt-zone tail repeated in both arms of `if (big)`) | — |
 | `Spark_Update(obj)` | animates (`Sprite_Animate`) and grows a sprite | (update) | matching | — |
 | `Spark_Draw(obj)` | draw: sprite plus pale glow | (draw) | matching | — |
 | `Spark_Create(x, y, z)` | growing sprite, icon frames 0x509..0x510; returns the object | ares, minotaur, tu_4A0E0, tu_66C50, tu_6BA50 | matching (`RES()`, `ICON()`) | — |
