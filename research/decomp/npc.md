@@ -50,7 +50,7 @@ Evidence:
 | `Scribe_Create` | create the scribe (model 0x2A, type 0x2C) | `actor_spawn` | NON_MATCHING: store scheduling | `Scribe_Create` (tentative) |
 | `func_800597B4` | create NPC model 0x2B, type 0x2D (no trigger) | `actor_spawn` | NON_MATCHING: store scheduling | — |
 | `Cat_Create` | create the cat (model 0x2C, type 0x2E) | `actor_spawn` | NON_MATCHING: store scheduling | `Cat_Create` (tentative) |
-| `Cat_Update` | cat state machine (runs off when approached) | object `unk_170` | NON_MATCHING: frame 0x10 smaller, registers | `Cat_Update` (tentative) |
+| `Cat_Update` | cat state machine (runs off when approached) | object `unk_170` | matching | `Cat_Update` (tentative) |
 | `Dummy_Init` | init a townsperson object (type 0x1E) | `mojo/Mojo_SetProperty` | NON_MATCHING: store scheduling | — |
 | `Dummy_Hit` | attack on a townsperson: push out, hit test, knock over | `tu_304C0/Obj_BumpActors`, `Arrow_Update`, `Iolaus_ScanContacts`, `Hercules_ScanContacts`, `Hercules_Spells`, `Serena_Actions`, `Serena_ScanContacts` | NON_MATCHING: block layout of the early returns, registers | `Dummy_Hit` (tentative) |
 | `Dummy_KnockOver` | knocked over: slide, tip over, count for the 0x5E/0x5F trigger groups, fade | `Dummy_Hit`, `tu_304C0/Carried_Update`, `Actor_HeldUpdate` | matching | `Dummy_KnockOver` (tentative) |
@@ -125,7 +125,7 @@ in `Hephaestus_Talk` (`Dialog_CanStart(0)`).
   `s32`. Not changed here: `tu_66480/Trigger_Update` (C, matching) passes `Trigger.unk_14`/`unk_1C`
   unconverted, so those fields are `f32` (kind 4/5 trigger point); fix the prototype and the
   `Trigger` field types together (and `Obj_DistanceTo` likewise with `unk_14/18/1C`). The cat's
-  C (`Cat_Update`, NON_MATCHING) calls it with ints until then.
+  C (`Cat_Update`) calls it with ints until then.
 - `.rodata` of `src/game/actors/npc` starts at 0x80003EF0 (US; others shifted alike): the two "DLCHER_"
   strings of `gChironDialogs` belong to this TU (currently inside `tu_56610`'s `D_80003EE8`).
 - `gTrigChironPoint8`, `gTrigChironFail`, `gTrigChironSucceed`, `gDummyThrowCount`, `gDummyRunCount`, `gDummyThrowDown`,

@@ -84,18 +84,18 @@ block and is allocated first) from a near-tie in priority (`Solid_Contact`: 0.42
 `suspect` or `different`. `fix` is `match` (a C change gives a full `.text` match, tested on a
 copy), `partial`, or `tool` (fixed in the toolchain emulation).
 
-### Snapshot (2026-12-01, 63 functions)
+### Snapshot (2026-12-01, 62 functions)
 
 | tier | count |
 |---|---|
 | T0 | 1 |
 | A | 10 |
 | B | 18 |
-| C | 34 |
+| C | 33 |
 | D | 0 |
 | E | 0 |
 
-The review covered 167 functions. 104 of them now match with the fixes below, and the 8
+The review covered 167 functions. 105 of them now match with the fixes below, and the 8
 behaviour differences are fixed in the C; those six functions that still don't match are tier C.
 
 The most common tags are:
@@ -104,11 +104,11 @@ The most common tags are:
 |---|---|
 | `cascade` | 26 |
 | `frame` | 23 |
-| `cross-jump` | 17 |
+| `cross-jump` | 16 |
 | `reg-s-perm` | 21 |
 | `block-order` | 15 |
 | `reg-extra-sreg` | 11 |
-| `reg-temp` | 10 |
+| `reg-temp` | 9 |
 | `const-materialize` | 8 |
 | `sched-other` | 14 |
 | `addr-calc` | 10 |
@@ -209,6 +209,7 @@ Checks that find this kind of bug:
 | `Iolaus_ScanContacts` | the readable branch as `if (anyAngle != 0) { best = dist; sel = o; } else if (Obj_InView(...)) { best = dist; sel = o; }` (see "Jumps to a new label are never cross-jumped" below); a `default: sel = NULL; break;` after the last case (see "An output reload at the end of a block" below) |
 | `Obj_FindTypeRange` | both `flag` branches end `if (t < 20) goto ret; if (t <= 32) ...`: the flag branch `goto check; goto ret;`, the else branch `{ check: if (alpha <= 0) continue; ...; if (count >= 2) continue; } ret: return obj;` (see "Returns moved out of a loop" below) |
 | `Thief_Approach`, `Wolf_Fight` | `anim` set only where it differs: the run anim first inside `if (Obj_TakeAttackSlot(obj))`, the stand anim in the inner `else` next to `speed = 256` (see "Delay slots, loop notes and reorg" below) |
+| `Cat_Update` | the cases that set an anim end with `break` to the common `obj->vars.cat.state = state;` instead of storing the state and returning; case 0's then/else as if/else; `gCatHomeHeading` stored before the `gCatHome[]` stores and both `gCatHomeToTarget[]` after them; case 3's `state = 0;` after its `ModelActor_SetAnim` call (see "Store-and-return copies of the code after a switch" below) |
 | `Obj_Distance` | none needed: `modern-asn64.py` now puts a `nop` between a mul and a `mul.s` hoisted out of the next branch's delay slot, as asn64 does |
 
 `FrontEnd_LanguageMenuUpdate` (T0) matches `.text`, but its `{255,255,255,255}` initializer is
@@ -421,6 +422,18 @@ or keeps an inline `j epilogue` after a test, the source sent its tests to one l
 `if (t <= 32) { check: if (alpha <= 0) continue; ...; if (count >= 2) continue; } ret: return obj;`.
 Written as `return obj;` at each test, the hold check's return leaves the loop and jump2 merges
 the else branch's 20/32 tests into the flag branch's.
+
+**Store-and-return copies of the code after a switch.** When a `switch` is followed only by a
+store of a variable the cases set (`obj->vars.cat.state = state;`), a case written
+`state = K; ...; obj->vars.cat.state = state; return;` lets cse store the constant
+(`sw $zero`), so that case's tail differs from the others and jump2 merges the wrong tails. With
+`break` instead, every such case ends `...; call; j end` and keeps `state` in its register (the
+ROM's `addu $s1, $zero, $zero`). jump2 then compares a jump with the other jumps to the same
+label newest first, so the earlier cases merge into the last case's tail, as in the ROM. A
+`return;` that the ROM shows as `j epilogue` with the store in its delay slot is reorg's doing
+(it takes the store from the target and jumps past it), not a `return` in the source.
+`Cat_Update` (195 rows → match); its case 3 also sets `state = 0;` after the `ModelActor_SetAnim`
+call: sched2 moves the `$s1` set across the call, to where the ROM has it.
 
 **Switch lowering.**
 

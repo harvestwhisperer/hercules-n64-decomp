@@ -471,10 +471,7 @@ Object *Cat_Create(s32 x, s32 y, s32 z) {
 /* The cat (state): 0 sits at home; when the player comes near it runs to gCatTarget
  * (1), waits there until the player is far (2), runs home (3; back to 1 if the player comes
  * near). With dialog variable 23 set it stays (5) until the player comes near, then clears
- * variable 24 (6). Once item 4 is owned it is parked out of the way.
- * NON_MATCHING: cross-jumping differs: ours merges the atan2s/SetAnim tails of cases 0 and 2,
- * the ROM merges the SetAnim tail with case 3's return home; delay slots, registers. */
-#ifdef NON_MATCHING
+ * variable 24 (6). Once item 4 is owned it is parked out of the way. */
 void Cat_Update(Object *obj) {
     u32 state = obj->vars.cat.state;
     s32 unused[4];
@@ -501,20 +498,19 @@ void Cat_Update(Object *obj) {
         case 0:
             if (Obj_Distance(obj, gPlayer, 0, 1) < 500) {
                 if (gDialogVars.catSearch == 0) {
+                    gCatHomeHeading = obj->rotY;
                     gCatHome[0] = obj->worldPos[0];
                     gCatHome[1] = obj->worldPos[1];
-                    gCatHomeHeading = obj->rotY;
-                    gCatHomeToTarget[0] = gCatTarget[0] - gCatHome[0];
                     gCatHome[2] = obj->worldPos[2];
+                    gCatHomeToTarget[0] = gCatTarget[0] - gCatHome[0];
                     gCatHomeToTarget[2] = gCatTarget[2] - gCatHome[2];
                     state = 1;
                     obj->rotY = atan2s(gCatHomeToTarget[0], gCatHomeToTarget[2]);
                     ModelActor_SetAnim(obj, ANIM_UNK_84, 512);
-                    obj->vars.cat.state = state;
-                    return;
+                } else {
+                    gTriggers[obj->vars.cat.triggerIndex].done = 0;
+                    state = 5;
                 }
-                gTriggers[obj->vars.cat.triggerIndex].done = 0;
-                state = 5;
             }
             break;
         case 1:
@@ -534,8 +530,6 @@ void Cat_Update(Object *obj) {
                 state = 3;
                 obj->rotY = atan2s(-gCatHomeToTarget[0], -gCatHomeToTarget[2]);
                 ModelActor_SetAnim(obj, ANIM_UNK_84, 512);
-                obj->vars.cat.state = state;
-                return;
             }
             break;
         case 3:
@@ -547,14 +541,12 @@ void Cat_Update(Object *obj) {
                 state = 1;
                 obj->rotY = atan2s(gCatHomeToTarget[0], gCatHomeToTarget[2]);
             } else if (Obj_DistanceXZ(obj, gCatHome[0], gCatHome[2]) < 100) {
-                state = 0;
                 obj->worldPos[0] = gCatHome[0];
                 obj->worldPos[1] = gCatHome[1];
                 obj->worldPos[2] = gCatHome[2];
                 obj->rotY = gCatHomeHeading;
                 ModelActor_SetAnim(obj, ANIM_UNK_83, 256);
-                obj->vars.cat.state = state;
-                return;
+                state = 0;
             }
             break;
         case 4:
@@ -570,9 +562,6 @@ void Cat_Update(Object *obj) {
     }
     obj->vars.cat.state = state;
 }
-#else
-INCLUDE_ASM("src/game/actors/npc", Cat_Update);
-#endif
 
 /* Sets up a townsperson object (type OBJ_TYPE_DUMMY).
  * NON_MATCHING: the ROM loads 100 into $v1 first and keeps the zero stores before the 100
