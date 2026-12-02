@@ -17,6 +17,7 @@
 /config/*/undefined_funcs_auto.txt
 /config/*/undefined_syms_auto.txt
 /research/splat/*.log
+/research/game_guides
 
 # Proprietary toolchain binaries (SN ccn64/asn64 etc.); fetched/copied by setup
 /tools/sn
