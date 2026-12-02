@@ -90,8 +90,8 @@ copy), `partial`, or `tool` (fixed in the toolchain emulation).
 |---|---|
 | T0 | 1 |
 | A | 10 |
-| B | 19 |
-| C | 37 |
+| B | 20 |
+| C | 36 |
 | D | 0 |
 | E | 0 |
 
@@ -102,15 +102,15 @@ The most common tags are:
 
 | tag | functions |
 |---|---|
-| `cascade` | 28 |
+| `cascade` | 27 |
 | `frame` | 23 |
-| `cross-jump` | 21 |
+| `cross-jump` | 20 |
 | `reg-s-perm` | 22 |
-| `block-order` | 17 |
+| `block-order` | 16 |
 | `reg-extra-sreg` | 11 |
 | `reg-temp` | 9 |
 | `const-materialize` | 9 |
-| `sched-other` | 13 |
+| `sched-other` | 14 |
 | `addr-calc` | 10 |
 
 Many existing `NON_MATCHING` comments were incomplete or wrong (`comment_accurate: false` in the
@@ -465,8 +465,10 @@ because one solution would apply to several functions.
   flag branch's `if (t <= 32) goto check; return` shape (notes in `research/decomp/object.md`).
 - **Saved-register limits in the Contact/Collide family.** Solved for `Witch_Contact`,
   `Harpy_Contact` and `Wolf_Contact` ("Constants assigned on every path" above); `Thief_Contact`
-  is down to two local spots, `Satyr_Collide` to a `$s` permutation, and `Cyclops_Collide`
-  (which already set its limits per case) to a `$s` swap and one select (tiers.csv).
+  and `Minotaur_Collide` share one leftover (ParticleGen's argument 15 loaded into `$v1` early,
+  in the two functions with several hit blocks), `Satyr_Collide` is a `$s` permutation, and
+  `Cyclops_Collide` (which already set its limits per case) a `$s` swap and one select
+  (tiers.csv).
 - **Delay-slot choice after `Obj_TakeAttackSlot`.** `Wolf_Fight` and `Thief_Approach` fill it
   with the `anim` store; the ROM uses the next branch's slot (see "Delay slots, loop notes and
   reorg" above).

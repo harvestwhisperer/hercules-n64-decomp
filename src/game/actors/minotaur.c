@@ -557,8 +557,9 @@ void Minotaur_Update(Object *obj) {
  * and `other` hits it, takes the damage (Minotaur_Hurt), or is knocked down (Minotaur_KnockedDown)
  * when it would die. Returns bit 0 = took a hit, bit 1 = hit `other`. */
 #ifdef NON_MATCHING
-/* Register allocation of the arguments and of the size limits differs (the ROM keeps the
- * three limits in separate registers), as does the abs() branch shape. */
+/* NON_MATCHING: the ROM loads ParticleGen's argument 15 into $v1 right after each
+ * Audio_PlaySfxAt call (ours: $v0, late, as in Thief_Contact), and range/damage/pushOther take
+ * $s7/$s6/$s5 (ours $s6/$s5/$s7). */
 s32 Minotaur_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damage, s32 arg5,
                   s32 pushOther, s32 arg7) {
     s32 push = TRUE;
@@ -603,16 +604,20 @@ s32 Minotaur_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 da
                             }
                             other->unk_28 = 0xAA;
                             other->vars.actor.flashStep = 40;
-                            if (!Obj_TakeDamage(obj, other, 85)) {
-                                result |= 2;
-                            } else {
+                            if (Obj_TakeDamage(obj, other, 85)) {
                                 other->unk_28 = 0;
                                 obj->vars.minotaur.state = 0;
                                 obj->vars.minotaur.wanderTimers = 0;
                                 obj->vars.minotaur.wanderHeading = 0;
+                            } else {
+                                result |= 2;
                             }
                         }
                     }
+                    sizeX = 200;
+                    sizeY = 500;
+                    sizeZ = 200;
+                    minDist = 200;
                     break;
                 case ANIM_MINOTAUR_SWING:
                     if (((!(obj->animTime < 21.0f) && obj->animTime < 33.0f)
@@ -628,16 +633,20 @@ s32 Minotaur_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 da
                             }
                             other->unk_28 = 0xAA;
                             other->vars.actor.flashStep = 40;
-                            if (!Obj_TakeDamage(obj, other, 40)) {
-                                result |= 2;
-                            } else {
+                            if (Obj_TakeDamage(obj, other, 40)) {
                                 other->unk_28 = 0;
                                 obj->vars.minotaur.state = 0;
                                 obj->vars.minotaur.wanderTimers = 0;
                                 obj->vars.minotaur.wanderHeading = 0;
+                            } else {
+                                result |= 2;
                             }
                         }
                     }
+                    sizeX = 200;
+                    sizeY = 500;
+                    sizeZ = 200;
+                    minDist = 200;
                     break;
                 case ANIM_MINOTAUR_RUSH:
                     if (gPlayerInvulnTimer == 0) {
@@ -652,13 +661,13 @@ s32 Minotaur_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 da
                             }
                             other->unk_28 = 0xAA;
                             other->vars.actor.flashStep = 40;
-                            if (!Obj_TakeDamage(obj, other, 95)) {
-                                result |= 2;
-                            } else {
+                            if (Obj_TakeDamage(obj, other, 95)) {
                                 other->unk_28 = 0;
                                 obj->vars.minotaur.state = 0;
                                 obj->vars.minotaur.wanderTimers = 0;
                                 obj->vars.minotaur.wanderHeading = 0;
+                            } else {
+                                result |= 2;
                             }
                         }
                     }
@@ -671,32 +680,36 @@ s32 Minotaur_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 da
                 case ANIM_UNK_163:
                 case ANIM_MINOTAUR_BLOCK:
                     pushOther = FALSE;
+                    /* fallthrough */
+                default:
+                    sizeX = 200;
+                    sizeY = 500;
+                    sizeZ = 200;
+                    minDist = 200;
                     break;
             }
+        } else {
+            sizeX = 200;
+            sizeY = 500;
+            sizeZ = 200;
+            minDist = 200;
         }
 
-        sizeX = 200;
-        sizeY = 500;
-        sizeZ = 200;
-        minDist = 200;
-        d = other->worldPos[0] - obj->worldPos[0];
-        d = ABS(d);
+        d = ABS((s32)(other->worldPos[0] - obj->worldPos[0]));
         if (d > sizeX) {
             if (damage == 0 || d > range[0]) {
                 return result;
             }
             push = FALSE;
         }
-        d = other->worldPos[2] - obj->worldPos[2];
-        d = ABS(d);
+        d = ABS((s32)(other->worldPos[2] - obj->worldPos[2]));
         if (d > sizeZ) {
             if (damage == 0 || d > range[2]) {
                 return result;
             }
             push = FALSE;
         }
-        d = other->worldPos[1] - obj->worldPos[1];
-        d = ABS(d);
+        d = ABS((s32)(other->worldPos[1] - obj->worldPos[1]));
         if (d > sizeY) {
             if (damage == 0 || d > range[1]) {
                 return result;
@@ -705,10 +718,14 @@ s32 Minotaur_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 da
         }
         dist = Obj_Distance(other, obj, 0, 0);
         if (dist > minDist) {
-            if (damage == 0 || dist > maxDist) {
+            if (damage != 0) {
+                if (dist > maxDist) {
+                    return result;
+                }
+                push = FALSE;
+            } else {
                 return result;
             }
-            push = FALSE;
         }
         if (push) {
             if (pushOther) {
@@ -719,31 +736,24 @@ s32 Minotaur_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 da
         }
     }
 
-    if (damage == 0) {
-        return result;
-    }
-    if (!Obj_InHitArc(other, obj, arg7, 0x8000)) {
-        return result;
-    }
-    if (Minotaur_TryBlock(obj)) {
-        return result;
-    }
-    obj->unk_28 = 0xC4;
-    obj->vars.minotaur.flashStep = arg5;
-    obj->vars.minotaur.wanderTimers = obj->vars.minotaur.wanderHeading = 0;
-    obj->vars.minotaur.state = (obj->vars.minotaur.state & 0xFFFF0000) | 3;
-    if (Obj_TakeDamage(other, obj, damage)) {
-        obj->health = 1;
-        if (obj->vars.minotaur.downTimer <= 0) {
-            DazeFx_Spawn(obj);
-            obj->vars.minotaur.downTimer = 260;
-            Minotaur_KnockedDown(obj);
+    if (damage != 0 && Obj_InHitArc(other, obj, arg7, 0x8000) && !Minotaur_TryBlock(obj)) {
+        obj->unk_28 = 0xC4;
+        obj->vars.minotaur.flashStep = arg5;
+        obj->vars.minotaur.wanderTimers = obj->vars.minotaur.wanderHeading = 0;
+        obj->vars.minotaur.state = (obj->vars.minotaur.state & 0xFFFF0000) | 3;
+        if (Obj_TakeDamage(other, obj, damage)) {
+            obj->health = 1;
+            if (obj->vars.minotaur.downTimer <= 0) {
+                DazeFx_Spawn(obj);
+                obj->vars.minotaur.downTimer = 260;
+                Minotaur_KnockedDown(obj);
+            }
+        } else if (obj->vars.minotaur.downTimer <= 0) {
+            obj->vars.minotaur.damageTaken += damage;
+            Minotaur_Hurt(obj);
         }
-    } else if (obj->vars.minotaur.downTimer <= 0) {
-        obj->vars.minotaur.damageTaken += damage;
-        Minotaur_Hurt(obj);
+        result |= 1;
     }
-    result |= 1;
     return result;
 }
 #else
