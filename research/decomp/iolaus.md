@@ -78,28 +78,27 @@ cameras `vars.genObjCamera`, floor surface `vars.surface.color[]`, Cyclops `vars
 | `Iolaus_Destroy` | destroy handler: trails, then `ModelActor_Destroy` | `destroy` of the player form | matching | `Iolaus_Destroy` (tentative) |
 | `Iolaus_LoadPlayer` | alloc tag 7: 30 player animations, then as `Iolaus_LoadModel` | `tu_0A450/Area_Enter`, `Player_Switch` | matching (us, PAL `RES()`) | `Iolaus_LoadPlayer` (tentative) |
 | `Iolaus_LoadModel` | alloc tag 1: model 0x5AB (slot 3) or 0x5AC (slot 4), animations 0x73, 0x92, 0x7E | `level/Cave_InitScripts`, `Thrace_InitScripts` | matching (us, PAL) | `Iolaus_LoadModel` (tentative) |
-| `Iolaus_CreateNpc` | create the idle form (type 0x2A) in slot `slot` with the area's dialog trigger; dialog camera `gDialogCamTargets[1]` | `level/Cave_InitScripts`, `Thrace_InitScripts` | NON_MATCHING: int→float conversions (actor-creator issue) | `Iolaus_CreateNpc` (tentative) |
-| `Iolaus_InitNpc` | the same on an existing object (trails destroyed first) | `tu_0A450/Player_Switch` | NON_MATCHING: same | `Iolaus_InitNpc` (tentative) |
+| `Iolaus_CreateNpc` | create the idle form (type 0x2A) in slot `slot` with the area's dialog trigger; dialog camera `gDialogCamTargets[1]` | `level/Cave_InitScripts`, `Thrace_InitScripts` | matching | `Iolaus_CreateNpc` (tentative) |
+| `Iolaus_InitNpc` | the same on an existing object (trails destroyed first) | `tu_0A450/Player_Switch` | matching | `Iolaus_InitNpc` (tentative) |
 | `Iolaus_NpcUpdate` | idle update: distance cull, land once, face the player, animation 0x92 | `unk_170` of the two above | matching | `Iolaus_NpcUpdate` (tentative) |
-| `Iolaus_Create` | create the player form (type 0xD, `unk_170 = Iolaus_Update`, health 1500, trails, paths) | `tu_0A450/Area_Enter` | NON_MATCHING: −1 constant / slot stores scheduled differently (as `Serena_Create`) | `Iolaus_Create` (tentative) |
-| `Iolaus_Init` | the same on an existing object | `tu_0A450/Player_Switch` | NON_MATCHING: one float load scheduled earlier (3 insns) | `Iolaus_Init` (tentative) |
+| `Iolaus_Create` | create the player form (type 0xD, `unk_170 = Iolaus_Update`, health 1500, trails, paths) | `tu_0A450/Area_Enter` | matching | `Iolaus_Create` (tentative) |
+| `Iolaus_Init` | the same on an existing object | `tu_0A450/Player_Switch` | matching | `Iolaus_Init` (tentative) |
 | `Iolaus_Die` | death: animation 0x74/0x77, fall, fade sfx/music/model, free tag 7, trails, `GameOver_Update` | `Iolaus_Update` | matching | `Iolaus_Die` (tentative) |
 | `Iolaus_AnimMove` | movement driven by animation frame: combo steps/turn/hop, ledge climb, vine climb by stick, dodges | `Iolaus_Update` | matching | `Iolaus_AnimMove` (tentative) |
 | `Iolaus_ComboNext` | combo continuation (state 2/4/6 → next hit, face nearest enemy) | `Iolaus_Update` | matching | `Iolaus_ComboNext` (tentative) |
-| `Iolaus_Attack` | attack input (spin, dash, jump attack, first combo hit); returns busy | `Iolaus_Actions` | NON_MATCHING: final `unk_48 != 1` test (11 insns) | `Iolaus_Attack` (tentative) |
+| `Iolaus_Attack` | attack input (spin, dash, jump attack, first combo hit); returns busy | `Iolaus_Actions` | matching | `Iolaus_Attack` (tentative) |
 | `Iolaus_Actions` | actions: guard/dodge, attacks, grab vine / use type 0x23, lock-on mark, movement animations | `Iolaus_Update`, `tu_0A450/Player_Land` | matching | `Iolaus_Actions` (tentative) |
 | `Iolaus_Jump` | jump: R, vel 3800, gravity 11500 − 475 while jumping, none climbing; p2000 L high jump 7600 | `Iolaus_Update`, `tu_0A450/Player_Slide` | matching (us, p2000) | `Iolaus_Jump` (tentative) |
 | `Iolaus_Update` | main player update (see the code comment) | `unk_170` (Create/Init/WalkPath); `tu_0A450/Player_GiveControl`, `Player_Slide`; tested by `Pause_Update` | matching | `Iolaus_Update` (tentative) |
 | `Iolaus_UpdateSector` | sector change (as `Serena_UpdateSector`; `ModifyCamera(0)`) | `Iolaus_Update` | matching | `Iolaus_UpdateSector` (tentative) |
-| `Iolaus_ScanContacts` | collision scan: staff hit boxes per attack frame window, contact handlers, guard, interaction icon (0x10/0x11 vine/0x12/0x15) | `Iolaus_Update` | NON_MATCHING: 2 constant loads + 2 range tests not cross-jumped | `Iolaus_ScanContacts` (tentative) |
+| `Iolaus_ScanContacts` | collision scan: staff hit boxes per attack frame window, contact handlers, guard, interaction icon (0x10/0x11 vine/0x12/0x15) | `Iolaus_Update` | matching | `Iolaus_ScanContacts` (tentative) |
 | `Iolaus_TakeHit` | hit taken: stagger 0x78 / knocked down at 175 (0x76/0x77) | `Iolaus_ScanContacts`, `tu_56610/Arrow_Update`, `tu_0A450/Obj_HitPlayerInRange`, `tu_7A8B0/ParticleGen_UpdateShots` | matching | `Iolaus_TakeHit` (tentative) |
 | `Iolaus_LockedUpdate` | update with the controls locked (trails fade, idle, floor) | `tu_0A450/Player_TakeControl` (as `unk_170`) | matching | — |
-| `Iolaus_WalkPath` | walk the scripted path (anim 0x7C, speed 0x668) | `Iolaus_UpdateSector`, `Iolaus_InitPath`; `tu_0A450/Area_Enter`, `Player_WarpTo`, `Player_GiveControl`, `Warp_Update` | NON_MATCHING: float regs, camera-call arg order (as `Serena_WalkPath`) | `Iolaus_WalkPath` (tentative) |
+| `Iolaus_WalkPath` | walk the scripted path (anim 0x7C, speed 0x668) | `Iolaus_UpdateSector`, `Iolaus_InitPath`; `tu_0A450/Area_Enter`, `Player_WarpTo`, `Player_GiveControl`, `Warp_Update` | matching | `Iolaus_WalkPath` (tentative) |
 | `Iolaus_InitPath` | walk paths per area (0x2E: 3 paths; 0x3C: 14 points, starts walking) | `Iolaus_Create`, `Iolaus_Init` | matching | `Iolaus_InitPath` (tentative) |
-| `Iolaus_Footsteps` | footsteps by surface and animation (5000), vine (0x24/0x31), swim splashes | `Iolaus_Update`, `Iolaus_WalkPath` | C matches; kept `INCLUDE_ASM` (see the .rodata boundary below) | `Iolaus_Footsteps` (tentative) |
+| `Iolaus_Footsteps` | footsteps by surface and animation (5000), vine (0x24/0x31), swim splashes | `Iolaus_Update`, `Iolaus_WalkPath` | matching | `Iolaus_Footsteps` (tentative) |
 
-Totals: 23 functions, 15 matching, 8 under `NON_MATCHING` (one of them, `Iolaus_Footsteps`, matches
-but cannot be enabled until the `.rodata` boundary moves). Readable C for all.
+Totals: 23 functions, all matching.
 
 ## Proposed renames
 

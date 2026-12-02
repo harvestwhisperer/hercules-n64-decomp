@@ -1508,9 +1508,6 @@ void Iolaus_UpdateSector(Object *obj) {
  * vine 0x22 (0x11), 0x23 (0x12), 0x39 (0x15, with a larger range for every object after it) or a
  * readable object of type 3/0x48 (0x15, gReadableObject). Sets the icon in interactIcon. Nothing while
  * knocked down or climbing a ledge. */
-#ifdef NON_MATCHING
-/* NON_MATCHING: the -1 load for arg8 in case 0x89 is scheduled one slot later, and the range
- * tests of the 0x22 and default branches are not cross-jumped into one (8 instructions). */
 s32 Iolaus_ScanContacts(Object *obj) {
     Object *end;
     s32 best = 9999;
@@ -1630,6 +1627,9 @@ s32 Iolaus_ScanContacts(Object *obj) {
             pushOther = 1;
             knockDown = 0;
             arg8 = -1;
+            break;
+        default:
+            sel = NULL;
             break;
     }
     sel = NULL;
@@ -1757,7 +1757,10 @@ s32 Iolaus_ScanContacts(Object *obj) {
         } else if ((o->type == OBJ_TYPE_SCENERY || o->type == OBJ_TYPE_UNK_3) && o->vars.readable.dialog > 0 && o->vars.readable.range > 0) {
             dist = Vec3_Distance(obj->worldPos, o->worldPos);
             if ((dist <= o->vars.readable.range) & (dist <= best)) {
-                if (o->vars.readable.anyAngle != 0 || Obj_InView(obj, o, 0x5000, 0)) {
+                if (o->vars.readable.anyAngle != 0) {
+                    best = dist;
+                    sel = o;
+                } else if (Obj_InView(obj, o, 0x5000, 0)) {
                     best = dist;
                     sel = o;
                 }
@@ -1812,9 +1815,6 @@ s32 Iolaus_ScanContacts(Object *obj) {
     }
     return 0;
 }
-#else
-INCLUDE_ASM("src/game/player/iolaus", Iolaus_ScanContacts);
-#endif
 
 /* Hit taken by `obj` from `attacker` (`health`: health before the hit): staggers (0x78) and
  * accumulates the damage; from 175 on it is knocked down (0x76 or 0x77 by the side hit and the

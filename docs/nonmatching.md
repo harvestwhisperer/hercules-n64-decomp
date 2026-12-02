@@ -84,18 +84,18 @@ block and is allocated first) from a near-tie in priority (`Solid_Contact`: 0.42
 `suspect` or `different`. `fix` is `match` (a C change gives a full `.text` match, tested on a
 copy), `partial`, or `tool` (fixed in the toolchain emulation).
 
-### Snapshot (2026-12-01, 67 functions)
+### Snapshot (2026-12-01, 66 functions)
 
 | tier | count |
 |---|---|
 | T0 | 1 |
 | A | 10 |
-| B | 21 |
+| B | 20 |
 | C | 35 |
 | D | 0 |
 | E | 0 |
 
-The review covered 167 functions. 100 of them now match with the fixes below, and the 8
+The review covered 167 functions. 101 of them now match with the fixes below, and the 8
 behaviour differences are fixed in the C; those six functions that still don't match are tier C.
 
 The most common tags are:
@@ -104,13 +104,13 @@ The most common tags are:
 |---|---|
 | `cascade` | 26 |
 | `frame` | 23 |
-| `cross-jump` | 19 |
+| `cross-jump` | 18 |
 | `reg-s-perm` | 21 |
 | `block-order` | 15 |
 | `reg-extra-sreg` | 11 |
 | `reg-temp` | 10 |
-| `const-materialize` | 9 |
-| `sched-other` | 15 |
+| `const-materialize` | 8 |
+| `sched-other` | 14 |
 | `addr-calc` | 10 |
 
 Many existing `NON_MATCHING` comments were incomplete or wrong (`comment_accurate: false` in the
@@ -206,6 +206,7 @@ Checks that find this kind of bug:
 | `Shadow_Draw` | `top = rel.y + 5.7` before the `gSPMatrix` display-list store, not after it (a store through `gDisplayListHead` may alias the stack `rel`, so `rel.y` was reloaded) |
 | `AmbientParticle_Fall` | `dir` first holds the integer phase, `amp = p->unk_3C` before the `sinf` call, `sway = amp * sinf(...); sway = sway * gDeltaTicks / 100.0f;` |
 | `Witch_Contact`, `Harpy_Contact`, `Wolf_Contact` | range limits assigned on every path into the range tests (see "Constants assigned on every path" below); `s32 pushOther = push;` modified instead of the parameter; `if (damage != 0) { if (dist > maxDist) return result; inRange = FALSE; } else return result;`; the hit tests' if/else in the ROM's block order. Harpy: an always-TRUE `canHit` in the final test, `result |= 2` in `do { } while (0)` |
+| `Iolaus_ScanContacts` | the readable branch as `if (anyAngle != 0) { best = dist; sel = o; } else if (Obj_InView(...)) { best = dist; sel = o; }` (see "Jumps to a new label are never cross-jumped" below); a `default: sel = NULL; break;` after the last case (see "An output reload at the end of a block" below) |
 | `Obj_Distance` | none needed: `modern-asn64.py` now puts a `nop` between a mul and a `mul.s` hoisted out of the next branch's delay slot, as asn64 does |
 
 `FrontEnd_LanguageMenuUpdate` (T0) matches `.text`, but its `{255,255,255,255}` initializer is
@@ -381,6 +382,29 @@ block, invert the condition (`Player_Slide`).
   Write the identical tail in both branches. For a call whose argument differs by branch, write
   the call once per branch (`docs/compiler.md`); `Sky_Draw` went from 46 to 11 rows.
 
+**Jumps to a new label are never cross-jumped with each other.** jump2 compares an unconditional
+jump's tail with the code that falls into its label, then with the other jumps to that label, but
+the second search uses the jump chains built when the pass starts, so it skips a label that
+cross-jumping created (`get_label_before` reuses a label only if one is already there). When the
+ROM has two branches that share a tail through a `j` into one of them, and both also jump into a
+third branch's code, a label must already stand at that point in the third branch.
+`Iolaus_ScanContacts` (115 rows → match): its climbable and default branches end in the same
+range test and `Obj_InView` call as the readable branch. With
+`if (anyAngle != 0 || Obj_InView(...)) {...}` both jump to a new label before the readable
+branch's call and keep their own range tests. With
+`if (anyAngle != 0) {...} else if (Obj_InView(...)) {...}`, the `else` label stands before the
+call, so the default branch's test is merged into the climbable branch's.
+
+**An output reload at the end of a block.** A spilled variable set to a constant other than 0
+becomes `li $t0, k` with the store `sw $t0, slot` emitted after it by reload, which does not
+update the block's end. When that set is the last instruction of its block, sched2 never sees the
+store, and the other instructions of the block stay before the `li`. When the ROM has the store
+after other stores of the block (`li $t0, -1; sw $zero, knockDown; sw $t0, arg8` against our
+`sw $zero, knockDown; li $t0, -1; sw $t0, arg8`), the block ended with a jump when flow ran: the
+`break` of a `switch` case followed by another case whose body flow deletes, so jump2 removes the
+jump only after the block ends were recorded. `Iolaus_ScanContacts`: a `default: sel = NULL;
+break;` (dead: `sel` is set again after the switch) after the spin-attack case, the last one.
+
 **Switch lowering.**
 
 - An empty `case 999: break;` for a sentinel value turns a 101-entry jump table into the ROM's
@@ -454,9 +478,6 @@ because one solution would apply to several functions.
   one-case `switch`.
 - **A constant reloaded at each use.** The ROM loads 1 again at each use across an `if`, where ours
   keeps one register (`SpellGlow_Create`); `Dummy_Init` keeps 100 in `$v1` where ours reuses `$v0`.
-- **Unmerged tails in `Iolaus_ScanContacts`.** gcc's jump pass cross-jumps both branches into the
-  readable branch's `Obj_InView` call through a new label, and never compares jumps to that new
-  label with each other. A `goto test;` variant that shares the range check gets to 10 rows.
 - **Returns moved out of a loop.** loop.c's `find_and_verify_loops` moves every `return x;`
   block that a conditional jump skips to before the loop; jump2 then merges those blocks and
   cross-jumps the tails that lead to them. In `Obj_FindTypeRange` the ROM keeps the last check's
