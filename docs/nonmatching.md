@@ -508,6 +508,15 @@ because one solution would apply to several functions.
   one-case `switch`.
 - **A constant reloaded at each use.** The ROM loads 1 again at each use across an `if`, where ours
   keeps one register (`SpellGlow_Create`); `Dummy_Init` keeps 100 in `$v1` where ours reuses `$v0`.
+  In `SpellGlow_Create`, cse1 follows the path around `if (kind == ...) alpha = 0x80;` (its join
+  label has one use) and replaces the `frameCount = 1` store's pseudo with the one holding the 1
+  of the `RenderState_Pack` stack argument, which then lives across calls in `$s2`. Loop notes
+  do not stop it (cse2 repeats the merge), nor do a `switch`, an if/else or a ternary. Assigning the 1
+  to a variable that is already set elsewhere (`id = 1; frameCount = id;`) does (74 → 18 rows),
+  but no plain form found does. The other 18 rows are the alpha store: local-alloc's
+  `optimize_reg_copy_1` rewrites every use of `obj` in the last block to `$v0` (the return
+  copy), back to the block's label; the ROM's alpha store is not rewritten, so something
+  (a label or a loop note) stood between it and the `frameCount` store.
 - **Saved-register limits in the Contact/Collide family.** Solved ("Constants assigned on
   every path" above): `Witch_Contact`, `Harpy_Contact`, `Wolf_Contact` match; `Satyr_Collide` is
   a `$s` permutation, `Cyclops_Collide` a `$s` swap and one select (tiers.csv). Two leftovers are
