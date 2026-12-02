@@ -479,8 +479,6 @@ Object *IceSpell_Create(Object *caster) {
 /* State machine of IceSpell_Create: 1 links a beam (IceBeam_Create), a pgen and a IceBlock_Create
  * object to every target, 2 runs while the player plays ANIM_HERCULES_CAST_ICE (until animTime reaches
  * 95), 3 ends the effects and waits for the IceBlock_Create objects (liveBlocks) to finish. */
-#ifdef NON_MATCHING
-/* count and i get swapped saved registers. */
 void IceSpell_Update(Object *obj) {
     s32 state = obj->vars.spell.state;
     s32 count = obj->vars.spell.effectCount;
@@ -499,8 +497,7 @@ void IceSpell_Update(Object *obj) {
             if (gSpellTargetCount != 0) {
                 for (i = 0; i < gSpellTargetCount; i++) {
                     if (count < 15) {
-                        effect = IceBeam_Create(obj, gSpellTargets[i]);
-                        gSpellEffects[count++] = effect;
+                        effect = gSpellEffects[count++] = IceBeam_Create(obj, gSpellTargets[i]);
                         gSpellEffects[count++] =
                             ParticleGen_Create(10, 0, 0, 70, 5, 0, gSpellTargets[i], (Object *)effect->vars.beam.aimHeight, 300,
                                           100, -300, (void *)8, 12);
@@ -512,8 +509,10 @@ void IceSpell_Update(Object *obj) {
                     }
                 }
             }
-            gSpellEffects[count++] = SpellGlow_Create(OBJ_TYPE_ICE_BEAM);
-            gSpellEffects[count++] = ParticleGen_Create(10, 0, 0, 70, 5, 0, obj, NULL, 300, 100, -300, (void *)8, 12);
+            do {
+                gSpellEffects[count++] = SpellGlow_Create(OBJ_TYPE_ICE_BEAM);
+                gSpellEffects[count++] = ParticleGen_Create(10, 0, 0, 70, 5, 0, obj, NULL, 300, 100, -300, (void *)8, 12);
+            } while (0);
             state = 2;
             break;
         case 2:
@@ -527,14 +526,14 @@ void IceSpell_Update(Object *obj) {
                 for (i = 0; i < count; i++) {
                     effect = gSpellEffects[i];
                     switch (effect->type) {
-                        case OBJ_TYPE_SPELL_GLOW:
-                            effect->vars.spellGlow.state = 1;
-                            break;
                         case OBJ_TYPE_ICE_BEAM:
                             effect->vars.beam.state = 2;
                             break;
                         case OBJ_TYPE_PARTICLE_GEN:
                             effect->vars.pgen.state = 3;
+                            break;
+                        case OBJ_TYPE_SPELL_GLOW:
+                            effect->vars.spellGlow.state = 1;
                             break;
                         case OBJ_TYPE_ICE_BLOCK:
                             effect->vars.iceBlock.state = 2;
@@ -551,9 +550,6 @@ void IceSpell_Update(Object *obj) {
     obj->vars.spell.state = state;
     obj->vars.spell.effectCount = count;
 }
-#else
-INCLUDE_ASM("src/game/gfx/effects", IceSpell_Update);
-#endif
 
 /* Object (OBJ_TYPE_ICE_BLOCK, MSLOT_ICE_BLOCK) that fades in on the target. */
 Object *IceBlock_Create(Object *target, Object *owner) {

@@ -84,18 +84,18 @@ block and is allocated first) from a near-tie in priority (`Solid_Contact`: 0.42
 `suspect` or `different`. `fix` is `match` (a C change gives a full `.text` match, tested on a
 copy), `partial`, or `tool` (fixed in the toolchain emulation).
 
-### Snapshot (2026-12-01, 73 functions)
+### Snapshot (2026-12-01, 72 functions)
 
 | tier | count |
 |---|---|
 | T0 | 1 |
 | A | 9 |
-| B | 20 |
+| B | 19 |
 | C | 43 |
 | D | 0 |
 | E | 0 |
 
-The review covered 167 functions. 94 of them now match with the fixes below, and the 8
+The review covered 167 functions. 95 of them now match with the fixes below, and the 8
 behaviour differences are fixed in the C; those six functions that still don't match are tier C.
 
 The most common tags are:
@@ -202,6 +202,7 @@ Checks that find this kind of bug:
 | `Sky_Draw` | `RotMat_LoadObj` in each branch (no `rot` local); `if (!(<first 8 tests>)) restored = 0; else restored = sTintB >= 255;`; `flash` as a ternary |
 | `Warrior_TryBlock` | per branch `if (guRandom() % 3 == 0) blocked = TRUE; else blocked = FALSE;` (and `& 3`), no `roll` local |
 | `Serena_AimPitch` | the type test as a nested `switch (target->type) { default: head = 230; break; case OBJ_TYPE_MNEM_TARGET: case OBJ_TYPE_MNEM_SPOUT: head = 0; break; }` |
+| `IceSpell_Update` | `effect = gSpellEffects[count++] = IceBeam_Create(...)` (no copy of the result); the closing `switch` cases in `LightningSpell_Update`'s order (beam, pgen, glow, block); the glow and pgen lines in one `do { } while (0)` (`count` 26 → 32 weighted refs, above `i`) |
 | `Obj_Distance` | none needed: `modern-asn64.py` now puts a `nop` between a mul and a `mul.s` hoisted out of the next branch's delay slot, as asn64 does |
 
 `FrontEnd_LanguageMenuUpdate` (T0) matches `.text`, but its `{255,255,255,255}` initializer is
@@ -240,7 +241,7 @@ So:
 **`do { ... } while (0)` around one statement or block.** The permuter's most frequent score-0
 change, and the first thing to try on an `$s` swap: it matched `iatan`, `Hercules_Footsteps`,
 `Cyclops_Footsteps`, `Warrior_Wander`, `Chiron_Wander` (two wraps), `ParticleGen_UpdateDust` and
-`Collision_SegmentBlocked` (two nested wraps), and fixed one of the two swaps in `Cyclops_Wander`.
+`Collision_SegmentBlocked` (two nested wraps) and `IceSpell_Update`, and fixed one of the two swaps in `Cyclops_Wander`.
 gcc 2.7's global allocation ranks pseudos by `floor_log2(refs) * refs / live_length` and counts
 a reference inside a loop at loop-depth weight, so the variable used inside the (one-iteration)
 loop wins the lower register; each nested wrap adds one more level. The original code likely
