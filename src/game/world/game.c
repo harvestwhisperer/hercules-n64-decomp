@@ -183,33 +183,30 @@ void Game_LoadSharedResources(void) {
     Breakables_LoadModels();
 }
 
-/* Picks the player type for an area: playerType -1 gives the area's default; otherwise
- * smpass, alpsius, forge and room19 turn type 1/3 into 2/4, the others turn 2/4 into 1/3. */
-/* NON_MATCHING: the cases share fewer blocks than in the ROM (cross-jumping) */
-#ifdef NON_MATCHING
+/* Sets gPlayerType (and gDialogVars.playerType) for an area: playerType -1 gives the area's
+ * default; otherwise smpass, alpsius, forge and room19 turn type 1/3 into 2/4, the others turn 2/4
+ * into 1/3, and any other type leaves both unchanged. */
 void Area_SelectPlayerType(s32 area, s32 playerType) {
-    s32 type;
-
     if (playerType == -1) {
         switch (area) {
             case AREA_MNEMLAIR:
             case AREA_BRAXLAIR:
-                type = 5;
+                gPlayerType = gDialogVars.playerType = 5;
                 break;
             case AREA_ALPSIUS:
             case AREA_FORGE:
             case AREA_ROOM19:
-                type = 2;
+                gPlayerType = gDialogVars.playerType = 2;
                 break;
             case AREA_SMPASS:
-                type = 4;
+                gPlayerType = gDialogVars.playerType = 4;
                 break;
             default:
-                type = 1;
+                gPlayerType = gDialogVars.playerType = 1;
                 break;
             case AREA_RUINS:
             case AREA_NESPA:
-                type = 3;
+                gPlayerType = gDialogVars.playerType = 3;
                 break;
         }
     } else {
@@ -219,30 +216,21 @@ void Area_SelectPlayerType(s32 area, s32 playerType) {
             case AREA_FORGE:
             case AREA_ROOM19:
                 if (playerType == 1) {
-                    type = 2;
+                    gPlayerType = gDialogVars.playerType = 2;
                 } else if (playerType == 3) {
-                    type = 4;
-                } else {
-                    return;
+                    gPlayerType = gDialogVars.playerType = 4;
                 }
                 break;
             default:
                 if (playerType == 2) {
-                    type = 1;
+                    gPlayerType = gDialogVars.playerType = 1;
                 } else if (playerType == 4) {
-                    type = 3;
-                } else {
-                    return;
+                    gPlayerType = gDialogVars.playerType = 3;
                 }
                 break;
         }
     }
-    gDialogVars.playerType = type;
-    gPlayerType = type;
 }
-#else
-INCLUDE_ASM("src/game/world/game", Area_SelectPlayerType);
-#endif
 
 /* Enters an area: keeps the current player's health by player type, frees the menu resources,
  * creates the player of type gPlayerType, loads the level and its scripts, and with `atStart`

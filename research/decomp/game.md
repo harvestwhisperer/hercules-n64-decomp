@@ -5,7 +5,7 @@
 A large game TU (68 functions, us `A450-11C70`) that ties the game together: game start and area
 changes, the HUD, object helpers used by every actor, player switching and lock-on, and the
 per-frame functions of several level objects (warps, chests, moving traps, area exits, the
-Mnemosyne arena). All 68 functions are written in C: **59 match in every version**, 9 are
+Mnemosyne arena). All 68 functions are written in C: **64 match in every version**, 4 are
 `NON_MATCHING` (readable C kept under `#ifdef NON_MATCHING`).
 
 Evidence for the parts:
@@ -57,7 +57,7 @@ Callers: inside the TU / other TUs (from the us asm).
 | `DinarEffect_Update` | Per-frame function of the dinar effect: while unk_7C coins are left to drop, plays sound unk_80 each time Sprite_Animate moves it out of state 0x17. | DinarEffect_Create | - | matching |
 | `DinarEffect_Create` | Creates the dinar effect object gDinarEffect. | Game_LoadSharedResources | - | matching |
 | `Game_LoadSharedResources` | Loads the resources kept for the whole game: shared models and images, the HUD pictures, and creates the dinar effect. | Game_Start | - | matching |
-| `Area_SelectPlayerType` | Picks the player type for an area: playerType -1 gives the area's default; otherwise areas 8, 9, 0x15 and 0x2A turn type 1/3 into 2/4, the others turn 2/4 into 1/3. | AreaExit_Update Warp_Update | main pause | NON_MATCHING: the cases share fewer blocks than in the ROM (cross-jumping) |
+| `Area_SelectPlayerType` | Sets gPlayerType and gDialogVars.playerType for an area: playerType -1 gives the area's default; otherwise areas 8, 9, 0x15 and 0x2A turn type 1/3 into 2/4, the others turn 2/4 into 1/3. Each case stores both globals; jump2 merges the stores behind a label it creates, so the cases keep their own `li $v0, K; j end` blocks. | AreaExit_Update Warp_Update | main pause | matching |
 | `Area_Enter` | Enters an area: keeps the current player's health by player type, frees the menu resources, creates the player of type gPlayerType, loads the level and its scripts, and with `atStart` puts the player on the start camera's path. | Game_Start AreaExit_Update Warp_Update GameOver_Update | level main pause | matching |
 | `Game_Start` | Starts a new game: frees the menu resources, creates the pause object, loads the shared resources, resets items and collision state, and enters area 0x2C as player type 1. | - | save | matching |
 | `Game_FreeSharedResources` | Destroys every object of type 0 and frees the resources of tag 0. | - | - | matching |

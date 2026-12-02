@@ -84,18 +84,18 @@ block and is allocated first) from a near-tie in priority (`Solid_Contact`: 0.42
 `suspect` or `different`. `fix` is `match` (a C change gives a full `.text` match, tested on a
 copy), `partial`, or `tool` (fixed in the toolchain emulation).
 
-### Snapshot (2026-12-01, 60 functions)
+### Snapshot (2026-12-02, 59 functions)
 
 | tier | count |
 |---|---|
 | T0 | 1 |
 | A | 13 |
 | B | 15 |
-| C | 31 |
+| C | 30 |
 | D | 0 |
 | E | 0 |
 
-The review covered 167 functions. 107 of them now match with the fixes below, and the 8
+The review covered 167 functions. 108 of them now match with the fixes below, and the 8
 behaviour differences are fixed in the C; those six functions that still don't match are tier C.
 
 The most common tags are:
@@ -104,13 +104,13 @@ The most common tags are:
 |---|---|
 | `cascade` | 24 |
 | `frame` | 23 |
-| `cross-jump` | 14 |
+| `cross-jump` | 13 |
 | `reg-s-perm` | 20 |
-| `block-order` | 12 |
+| `block-order` | 11 |
 | `reg-extra-sreg` | 11 |
 | `reg-temp` | 7 |
 | `const-materialize` | 8 |
-| `sched-other` | 13 |
+| `sched-other` | 12 |
 | `addr-calc` | 10 |
 
 Many existing `NON_MATCHING` comments were incomplete or wrong (`comment_accurate: false` in the
@@ -212,6 +212,7 @@ Checks that find this kind of bug:
 | `Cat_Update` | the cases that set an anim end with `break` to the common `obj->vars.cat.state = state;` instead of storing the state and returning; case 0's then/else as if/else; `gCatHomeHeading` stored before the `gCatHome[]` stores and both `gCatHomeToTarget[]` after them; case 3's `state = 0;` after its `ModelActor_SetAnim` call (see "Store-and-return copies of the code after a switch" below) |
 | `Hercules_Actions` | declared `s32` with bare `return;` (see "Empty delay slots before a return" below); one flag for both `switch`es (carry anim, then grab anim); `step + ANIM_...` passed straight to the anim call and stored again in `gLiftAnim`, no `anim` temp; the throw sfx and the walk/wade anim as two calls in an if/else, not a selected variable; the `gThrownObject` test as `if (A && B) blocked = TRUE; else if (C && D) blocked = TRUE;` (the ROM reloads `kind` and `gThrownObject` for the second test); `actionState = 0; return;` at the end of the moving branch; push-block stores requested, heading, delay; climb `groundState = -1` after `climb.top` |
 | `Serena_Actions` | declared `s32` with bare `return;`; `Player_ChooseAttack` and `Arrow_CreatePlayer` as two calls, `if (lockTarget != NULL) f(obj, lockTarget); else f(obj, NULL);` (see "A select that is two calls" below); `gAimTarget.` directly, no `aim` pointer; the no-target sfx as the `else` of `if (target != NULL) {...}`; the harpy/braxis/default damage tests as `switch`es; the effect test as `target->type < 30 ? target->type < 28 : TRUE` with the type-6 call first and its last argument through a local (`arg11 = 0xF;`); health-bar stores target, health, maxHealth, timer; `IN_RANGE` / `!IN_RANGE` for the strafe tests; `actionState = 0; return;` closing the lock-on and the moving branches |
+| `Area_SelectPlayerType` | both globals stored in every case (`gPlayerType = gDialogVars.playerType = K;`), no `type` variable and no `else return;` (see "Jumps to a new label are never cross-jumped" below) |
 | `Obj_Distance` | none needed: `modern-asn64.py` now puts a `nop` between a mul and a `mul.s` hoisted out of the next branch's delay slot, as asn64 does |
 
 `FrontEnd_LanguageMenuUpdate` (T0) matches `.text`, but its `{255,255,255,255}` initializer is
@@ -402,6 +403,12 @@ range test and `Obj_InView` call as the readable branch. With
 branch's call and keep their own range tests. With
 `if (anyAngle != 0) {...} else if (Obj_InView(...)) {...}`, the `else` label stands before the
 call, so the default branch's test is merged into the climbable branch's.
+`Area_SelectPlayerType` (44 rows → match): each case stores both globals
+(`gPlayerType = gDialogVars.playerType = K;`). jump2 merges every store pair into the last one
+behind a new label, so the cases keep their own `li $v0, K; j end` blocks even where `K` repeats,
+and only the case equal to the code that falls into that label (`li $v0, 3`) joins it. With one
+store pair after both `switch`es, the label is the if/else's own, and the cases with equal
+constants merge.
 
 **An output reload at the end of a block.** A spilled variable set to a constant other than 0
 becomes `li $t0, k` with the store `sw $t0, slot` emitted after it by reload, which does not
