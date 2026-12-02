@@ -2288,8 +2288,6 @@ void Ares_SummonWaves(Object *obj) {
 /* Ares splits: on entry restores its health and creates two copies (sAresCopy1 phase.ares -1,
  * sAresCopy2 -2) that walk off sideways for 40 frames; then all fight (the original goes to
  * its last stand, phase.ares 3). */
-#ifdef NON_MATCHING
-/* Callee-saved registers of the constants and the copy store order differ. */
 void Ares_Split(Object *obj) {
     Object *copy;
 
@@ -2301,35 +2299,35 @@ void Ares_Split(Object *obj) {
 
         copy = Warrior_Create(obj->worldPos[0], obj->worldPos[1], obj->worldPos[2], MSLOT_WARRIOR_WEAPON_0,
                               MSLOT_ARES);
-        copy->update = Ares_Split;
         copy->rotY = obj->rotY;
+        copy->update = Ares_Split;
         copy->health = obj->health;
         copy->maxHealth = obj->maxHealth;
-        copy->vars.warrior.phase.ares = -1;
         copy->vars.warrior.weight = obj->vars.warrior.weight;
+        copy->vars.warrior.phase.ares = -1;
         copy->vars.warrior.knockdownDamage = obj->vars.warrior.knockdownDamage;
         copy->vars.warrior.wanderRadius = obj->vars.warrior.wanderRadius;
         copy->vars.warrior.speed = obj->vars.warrior.speed;
+        copy->vars.warrior.range = obj->vars.warrior.range;
         copy->vars.warrior.dropItem = -1;
         copy->vars.warrior.fight.split = 40;
-        copy->vars.warrior.range = obj->vars.warrior.range;
         sAresCopy1 = copy;
 
         copy = Warrior_Create(obj->worldPos[0], obj->worldPos[1], obj->worldPos[2], MSLOT_WARRIOR_WEAPON_0,
                               MSLOT_ARES);
-        copy->update = Ares_Split;
         copy->rotY = obj->rotY;
+        copy->update = Ares_Split;
         copy->health = obj->health;
         copy->maxHealth = obj->maxHealth;
-        copy->vars.warrior.phase.ares = -2;
         copy->vars.warrior.weight = obj->vars.warrior.weight;
+        copy->vars.warrior.phase.ares = -2;
         copy->vars.warrior.knockdownDamage = obj->vars.warrior.knockdownDamage;
         copy->vars.warrior.wanderRadius = obj->vars.warrior.wanderRadius;
         copy->vars.warrior.speed = obj->vars.warrior.speed;
-        sAresCopy2 = copy;
+        copy->vars.warrior.range = obj->vars.warrior.range;
         copy->vars.warrior.dropItem = -1;
         copy->vars.warrior.fight.split = 40;
-        copy->vars.warrior.range = obj->vars.warrior.range;
+        sAresCopy2 = copy;
 
         Audio_PlaySfxAt(SFX2_UNK_59, 2, 8000.0f, obj->worldPos, 0);
         Audio_PlaySfxAt(SFX0_UNK_100, 0, 6000.0f, obj->worldPos, 0);
@@ -2363,9 +2361,6 @@ void Ares_Split(Object *obj) {
         obj->worldPos[1] = obj->floorY = gFloorY;
     }
 }
-#else
-INCLUDE_ASM("src/game/actors/ares", Ares_Split);
-#endif
 
 /* Ares copy (or all three after Ares is defeated) vanishing: fades out with its weapon,
  * then frees both. */

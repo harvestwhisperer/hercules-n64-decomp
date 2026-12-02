@@ -83,7 +83,7 @@ first word used: Ares wave state 0-6); `.bss` `sAresCopy1`, `sAresCopy2` (Ares c
 | `Warrior_SpellHitUpdate` | spell-stunned (its `Actor_SpellHitUpdate`); once `mode.stun.spellStun` is cleared takes `mode.stun.damage` (dies or knocked down) | `Warrior_SpellHit`, `unk_170` | matching | `Warrior_SpellHitUpdate` (tentative) |
 | `Warrior_Footsteps` | footsteps (like `Minotaur_Footsteps`, 4000 range) | `Warrior_Update`, `Warrior_WaitDialog` | matching | `Warrior_Footsteps` (tentative) |
 | `Ares_SummonWaves` | Ares summons four waves, then splits | `Warrior_Hurt`, `Warrior_KnockedDown`, `Warrior_Update`, `unk_170`; tu_304C0 `Obj_Release`, `Carried_Update` | matching | `Ares_SummonWaves` (tentative) |
-| `Ares_Split` | Ares splits into three (copies walk off sideways 40 frames) | `Ares_SummonWaves`, `unk_170` | NON_MATCHING: constant registers / copy store order | `Ares_Split` (tentative) |
+| `Ares_Split` | Ares splits into three (copies walk off sideways 40 frames) | `Ares_SummonWaves`, `unk_170` | matching | `Ares_Split` (tentative) |
 | `Ares_CopyVanish` | Ares copy vanishing (fade, free with weapon) | `unk_170` (set by `Warrior_Defeated`) | matching | `Ares_CopyVanish` (tentative) |
 | `Warrior_LoadAnimSet2` | load animation set 0xE2-0x100 once (`gWarriorAnimSet2Loaded`) | `Warrior_WaitDialog`, `actor_type_load` | matching (all versions) | `Warrior_LoadAnims2` (tentative) |
 | `Warrior_LoadAnimSet1` | load animation set 0xBA-0xDC once (`gWarriorAnimSet1Loaded`) | `Warrior_WaitDialog`, `actor_type_load` | matching (all versions) | `Warrior_LoadAnims1` (tentative) |
