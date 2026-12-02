@@ -94,7 +94,7 @@ Reproduce with `tools/version_map.py pal` (`research/version_map/us_pal.tsv`) an
     main thread.
   - `mainproc` has no region check (us shows a black screen forever on a PAL console): it always
     uses `OS_VI_PAL_LPN1`, with vStart `0x003B0258` and yScale `0x380` in both fields, stretching
-    the 240-line framebuffer over the PAL picture. PAL's `mainproc` is still asm (`NON_MATCHING`).
+    the 240-line framebuffer over the PAL picture.
   - `prenmi_proc` restores the VI mode and blanks the screen first, sets `gPreNmi`, stops the
     rumble motors, mutes effects and stops the song once (us: three times each), and ends with
     `__osSpSetPc(0)`.

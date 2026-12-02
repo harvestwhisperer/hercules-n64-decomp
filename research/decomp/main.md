@@ -3,8 +3,7 @@
 ## Summary
 
 The game's startup, main loop and frame (display list / graphics task) management. All 26
-functions are C; all match in us, p1999 and p2000; in PAL all match except `mainproc`, which
-stays `INCLUDE_ASM` for PAL only (readable PAL C under `NON_MATCHING`).
+functions are C and match in all four versions.
 
 - **Threads** (libultra calls): `boot` (after the SN startup stub) runs `osInitialize` and starts
   the idle thread (id 1); `idle` starts the PI manager (`OS_PRIORITY_PIMGR`, 8 messages), the
@@ -64,7 +63,7 @@ TUs, `Gfx_SetupView` from tu_13540, `Area_Load` from level; the frame functions 
 | 800188EC | `idle` | PI manager, main thread, pre-NMI thread, idle | thread | matching (all 4) | keep |
 | 800189EC | `ViMode_RestorePal` | writes `sPalVStart0..A8` back into PAL LPN1 vStart/yScale | prenmi_proc | matching | `ViMode_RestorePal` (tentative) |
 | 80018A34 | `prenmi_proc` | on PRE_NMI: stop audio, restore VI mode, yscale 1, black | thread | matching (all 4) | keep |
-| 80018ADC | `mainproc` | init + main loop (above) | thread | matching us/p1999/p2000; PAL `INCLUDE_ASM` (NON_MATCHING C) | keep |
+| 80018ADC | `mainproc` | init + main loop (above) | thread | matching | keep |
 | 80018C98 | `Game_Update` | one game frame: camera mode button (`gContPressed[0] & 1`) cycles `gCamera->unk_28`, perspective scale `gProjScale = 120/tan(fov)`, pending camera/mempak/story/dialog commands, area change, objects, frame end | mainproc | matching | `Game_Update` (tentative) |
 | 80018F80 | `Mempak_RunCommand` | mempak command dispatcher | Game_Update | matching | `Mempak_RunCommand` (named: own error string) |
 | 800190BC | `Checkpoint_Restore` | restores checkpoint `gSaveFile[gSaveSlot]`, fades in | Mempak_RunCommand | matching | `Checkpoint_Restore` (tentative) |

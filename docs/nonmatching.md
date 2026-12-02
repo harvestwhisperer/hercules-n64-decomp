@@ -84,18 +84,18 @@ block and is allocated first) from a near-tie in priority (`Solid_Contact`: 0.42
 `suspect` or `different`. `fix` is `match` (a C change gives a full `.text` match, tested on a
 copy), `partial`, or `tool` (fixed in the toolchain emulation).
 
-### Snapshot (2026-12-02, 41 functions)
+### Snapshot (2026-12-02, 40 functions)
 
 | tier | count |
 |---|---|
 | T0 | 1 |
 | A | 6 |
-| B | 5 |
+| B | 4 |
 | C | 29 |
 | D | 0 |
 | E | 0 |
 
-The review covered 167 functions. 126 of them now match with the fixes below, and the 8
+The review covered 167 functions. 127 of them now match with the fixes below, and the 8
 behaviour differences are fixed in the C; those six functions that still don't match are tier C.
 
 The most common tags are:
@@ -103,15 +103,15 @@ The most common tags are:
 | tag | functions |
 |---|---|
 | `cascade` | 21 |
-| `frame` | 20 |
+| `frame` | 19 |
 | `cross-jump` | 13 |
 | `reg-s-perm` | 14 |
 | `block-order` | 10 |
-| `reg-extra-sreg` | 10 |
+| `reg-extra-sreg` | 9 |
 | `reg-temp` | 6 |
 | `const-materialize` | 5 |
 | `sched-other` | 9 |
-| `addr-calc` | 8 |
+| `addr-calc` | 7 |
 
 Many existing `NON_MATCHING` comments were incomplete or wrong (`comment_accurate: false` in the
 reviews); refresh them when the function is next touched.
@@ -163,6 +163,7 @@ Checks that find this kind of bug:
 | `Pickup_Bounce` | the result is a local copied from `bounce` after `Obj_MoveAndLand` (`ret = bounce;`, then `ret = ret * 0.75;`, `return ret;`); no `dx`/`dz` locals: `worldPos[0]` is updated right after `vel[1]`, before the `gFloorY` store, and `worldPos[2]` last (found by the permuter) |
 | `Ares_Split` | each copy's fields in the order `rotY`, `update`, `health`, `maxHealth`, `weight`, `phase`, the three copied stats, `range`, `dropItem`, `split`, then `sAresCopyN = copy;` (see "A load above a store through another pointer") |
 | `Level_SetupEnvironment` | the `default:` case stores `gSceneLights[0]` before `[2]`/`[8]`; the default lights grouped `[0..2]`, `[6..8]`, `[12..14]`, then `[3..5]`, `[9..11]`; per-area store orders found by brute force (see "Array stores through cse's path into another block") |
+| `mainproc` (PAL) | `tvType = OS_TV_PAL;`, an `if (tvType != OS_TV_PAL)` black-screen loop before the mode edits, and the edits plus `scCreate` in `if (tvType == OS_TV_PAL) { ... } else { black-screen loop }` (see "Loop-end notes that split cse's blocks") |
 | `Camera_UpdateFollow` | both turn rates converted through one float local, `rate = turnRate; tYaw = rate / 32768.0f; rate = gCameraModes[...].turnRate; tPitch = rate / 32768.0f;` (see "One float local for two conversions") |
 | `Harpy_Create`, `Witch_Create` | the Create store order, `shadowSize` before `priority`, and the slot store written `gModelSlotObj[0x22]` / `[0x21]` |
 | `Hercules_Create`, `Serena_Create`, `Iolaus_Create` | `priority = 1; anim = -1;` right after the `gDialogCamTargets[]` store; Iolaus writes each trail into its field and reads it back (`obj->vars.iolaus.trailX = TrailEffect_Create(...); obj->vars.iolaus.trailX->priority = 8;`), no temporary |
@@ -529,6 +530,21 @@ constant loads; a 0.5-second compare makes brute force over a case's statement o
 `sky->priority`/`spin` before the fog stores in a third, and the ROM's `$s0` placement followed.
 Stores through the object pointer move relative to stores to globals, so the ROM's order of a
 case is not its source order.
+
+**Loop-end notes that split cse's blocks.** cse1 ends its block at a code label and also at a
+`NOTE_INSN_LOOP_END` (before loop.c runs), and with them its table: values computed before are
+no longer shared after it, and constant addresses are no longer rewritten from an earlier base.
+A branch that cse itself folds leaves no trace in the ROM but still splits cse1's blocks, as
+long as the jump pass before cse cannot remove it: a test of a local set to a constant
+(`tv = OS_TV_PAL; if (tv != OS_TV_PAL) { while (TRUE) { ... } }`) qualifies, a test of a
+literal constant or a `switch` on one does not (their labels are gone before cse). Signs: the
+ROM loads an address twice where ours keeps it in an `$s` register across calls, or it builds a
+fresh base register for a group of constant addresses that ours addresses from an earlier one.
+PAL `mainproc` (63 rows → match) needed both: the infinite black-screen loop before the mode
+edits gives `fldRegs[0].vStart` its own base (the load and the store share it), and the edits
+inside `if (tvType == OS_TV_PAL) { ... } else { while (TRUE) ... }` end with a join after which
+`&gSched` is built again for `Gfx_InitClient` instead of living in `$s0`. A `do { } while (0)`
+also leaves the notes but lets loop.c hoist out of it, which changes more than it fixes.
 
 **An if/else that ends cse's block.** cse follows a path past an `if` without `else` (it skips
 the block) and into an `else` arm, but stops at the label where an if/else joins, and its

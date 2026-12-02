@@ -221,13 +221,12 @@ void prenmi_proc(void *arg) {
     }
 }
 
-#if defined(VERSION_PAL) && !defined(NON_MATCHING)
-/* PAL: register use differs around the video mode edits (ours keeps &gSched in $s0 and
- * addresses fldRegs[0].vStart directly). */
-INCLUDE_ASM("src/game/core/main", mainproc);
-#else
 /* Main thread: initializes the game, then runs frames; restarts when sRestartRequested is set. */
 void mainproc(void *arg) {
+#if defined(VERSION_PAL)
+    s32 tvType;
+#endif
+
     SetAllocTag(16);
     gFramebuffers[0] = (u16 *)FRAMEBUFFER0;
     gFramebuffers[1] = (u16 *)FRAMEBUFFER1;
@@ -236,15 +235,28 @@ void mainproc(void *arg) {
     sNtscYScale = osViModeTable[OS_VI_NTSC_LPN1].fldRegs[0].yScale;
     Viewport_Reset(FALSE);
 #if defined(VERSION_PAL)
-    sPalVStart0 = osViModeTable[OS_VI_PAL_LPN1].fldRegs[0].vStart;
-    sPalVStart1 = osViModeTable[OS_VI_PAL_LPN1].fldRegs[1].vStart;
-    sPalYScale0 = osViModeTable[OS_VI_PAL_LPN1].fldRegs[0].yScale;
-    sPalYScale1 = osViModeTable[OS_VI_PAL_LPN1].fldRegs[1].yScale;
-    osViModeTable[OS_VI_PAL_LPN1].fldRegs[0].vStart = 0x3B0258;
-    osViModeTable[OS_VI_PAL_LPN1].fldRegs[1].vStart = 0x3B0258;
-    osViModeTable[OS_VI_PAL_LPN1].fldRegs[0].yScale = 0x380;
-    osViModeTable[OS_VI_PAL_LPN1].fldRegs[1].yScale = 0x380;
-    scCreate(&gSched, OS_VI_PAL_LPN1, 1);
+    /* The TV type is fixed to PAL; any other type blanks the screen forever. */
+    tvType = OS_TV_PAL;
+    if (tvType != OS_TV_PAL) {
+        while (TRUE) {
+            osViBlack(TRUE);
+        }
+    }
+    if (tvType == OS_TV_PAL) {
+        sPalVStart0 = osViModeTable[OS_VI_PAL_LPN1].fldRegs[0].vStart;
+        sPalVStart1 = osViModeTable[OS_VI_PAL_LPN1].fldRegs[1].vStart;
+        sPalYScale0 = osViModeTable[OS_VI_PAL_LPN1].fldRegs[0].yScale;
+        sPalYScale1 = osViModeTable[OS_VI_PAL_LPN1].fldRegs[1].yScale;
+        osViModeTable[OS_VI_PAL_LPN1].fldRegs[0].vStart = 0x3B0258;
+        osViModeTable[OS_VI_PAL_LPN1].fldRegs[1].vStart = 0x3B0258;
+        osViModeTable[OS_VI_PAL_LPN1].fldRegs[0].yScale = 0x380;
+        osViModeTable[OS_VI_PAL_LPN1].fldRegs[1].yScale = 0x380;
+        scCreate(&gSched, OS_VI_PAL_LPN1, 1);
+    } else {
+        while (TRUE) {
+            osViBlack(TRUE);
+        }
+    }
 #else
     if (osTvType == OS_TV_MPAL) {
         scCreate(&gSched, OS_VI_MPAL_LPN1, 1);
@@ -281,7 +293,6 @@ void mainproc(void *arg) {
         Game_Reinit();
     }
 }
-#endif
 
 /* One game frame: camera mode button, pending commands, object updates, then the frame swap. */
 void Game_Update(void) {
