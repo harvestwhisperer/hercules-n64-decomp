@@ -563,20 +563,17 @@ void Cat_Update(Object *obj) {
     obj->vars.cat.state = state;
 }
 
-/* Sets up a townsperson object (type OBJ_TYPE_DUMMY).
- * NON_MATCHING: the ROM loads 100 into $v1 first and keeps the zero stores before the 100
- * stores; ours reuses $v0 for 100, which moves the 100 stores ahead of them. */
-#ifdef NON_MATCHING
+/* Sets up a townsperson object (type OBJ_TYPE_DUMMY). */
 void Dummy_Init(Object *obj) {
     obj->type = OBJ_TYPE_DUMMY;
-    obj->collision = 1;
-    obj->priority = 2;
-    obj->alpha = 0xFF;
-    obj->vars.dummy.knockdownDamage = 50;
     obj->vars.dummy.throwHeading = 0;
     obj->vars.dummy.hold.w = 0;
     obj->attachMtx = NULL;
     obj->health = obj->maxHealth = 100;
+    obj->collision = 1;
+    obj->priority = 2;
+    obj->alpha = 0xFF;
+    obj->vars.dummy.knockdownDamage = 50;
     obj->vars.dummy.weight = 100;
     obj->vars.dummy.variant = 0;
     obj->vars.dummy.speed = 0;
@@ -591,9 +588,6 @@ void Dummy_Init(Object *obj) {
     obj->height = 300.0f;
     obj->shadowSize = 120.0f;
 }
-#else
-INCLUDE_ASM("src/game/actors/npc", Dummy_Init);
-#endif
 
 /* An attack by `attacker` (NULL: the player) on townsperson `obj`: pushes the attacker out of
  * a 150-unit radius; with `damage`, a hit within `range` (x, y, z) and `maxDist` that lands

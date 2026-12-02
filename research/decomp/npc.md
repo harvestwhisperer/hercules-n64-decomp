@@ -39,43 +39,43 @@ Evidence:
 
 | Function | What | Callers | Status | Proposed name |
 |---|---|---|---|---|
-| `Npc_PushOut` | push `other` out of an NPC's box/radius (per-type sizes) | `tu_66C50/Iolaus_ScanContacts`, `Hercules_ScanContacts`, `Serena_ScanContacts` | NON_MATCHING: abs temp in `$v1` instead of `$v0` | `Npc_PushOut` (tentative) |
-| `Salmoneus_Create` | create Salmoneus (model 0x28, type 0x29), "DLSALMO_SHOPPING" | `actor_spawn` | NON_MATCHING: store scheduling | `Salmoneus_Create` (tentative) |
+| `Npc_PushOut` | push `other` out of an NPC's box/radius (per-type sizes) | `tu_66C50/Iolaus_ScanContacts`, `Hercules_ScanContacts`, `Serena_ScanContacts` | matching | `Npc_PushOut` (tentative) |
+| `Salmoneus_Create` | create Salmoneus (model 0x28, type 0x29), "DLSALMO_SHOPPING" | `actor_spawn` | matching | `Salmoneus_Create` (tentative) |
 | `Salmoneus_Update` | Salmoneus update | object `unk_170` | matching | `Salmoneus_Update` (tentative) |
-| `Chiron_Create` | create Chiron (model 0x27, type 0x28), his paths, `update = ModelActor_Draw` | `actor_spawn` | NON_MATCHING: store scheduling (paths and rest match) | `Chiron_Create` (tentative) |
+| `Chiron_Create` | create Chiron (model 0x27, type 0x28), his paths, `update = ModelActor_Draw` | `actor_spawn` | matching | `Chiron_Create` (tentative) |
 | `Chiron_Update` | Chiron update: path / wander / stand; footsteps | object `unk_170` | matching | `Chiron_Update` (tentative) |
 | `Chiron_WalkPath` | Chiron walks his path | `Chiron_Update` | matching | `Chiron_WalkPath` (tentative) |
-| `Chiron_Wander` | Chiron wanders around home | `Chiron_Update` | NON_MATCHING: `$s2`/`$s3` swapped (walk timer / heading) | `Chiron_Wander` (tentative) |
-| `Aphrodite_Create` | create Aphrodite (model 0x29, type 0x2B) | `actor_spawn` | NON_MATCHING: store scheduling | `Aphrodite_Create` (tentative) |
-| `Scribe_Create` | create the scribe (model 0x2A, type 0x2C) | `actor_spawn` | NON_MATCHING: store scheduling | `Scribe_Create` (tentative) |
-| `func_800597B4` | create NPC model 0x2B, type 0x2D (no trigger) | `actor_spawn` | NON_MATCHING: store scheduling | — |
-| `Cat_Create` | create the cat (model 0x2C, type 0x2E) | `actor_spawn` | NON_MATCHING: store scheduling | `Cat_Create` (tentative) |
+| `Chiron_Wander` | Chiron wanders around home | `Chiron_Update` | matching | `Chiron_Wander` (tentative) |
+| `Aphrodite_Create` | create Aphrodite (model 0x29, type 0x2B) | `actor_spawn` | matching | `Aphrodite_Create` (tentative) |
+| `Scribe_Create` | create the scribe (model 0x2A, type 0x2C) | `actor_spawn` | matching | `Scribe_Create` (tentative) |
+| `func_800597B4` | create NPC model 0x2B, type 0x2D (no trigger) | `actor_spawn` | matching | — |
+| `Cat_Create` | create the cat (model 0x2C, type 0x2E) | `actor_spawn` | matching | `Cat_Create` (tentative) |
 | `Cat_Update` | cat state machine (runs off when approached) | object `unk_170` | matching | `Cat_Update` (tentative) |
-| `Dummy_Init` | init a townsperson object (type 0x1E) | `mojo/Mojo_SetProperty` | NON_MATCHING: store scheduling | — |
+| `Dummy_Init` | init a townsperson object (type 0x1E) | `mojo/Mojo_SetProperty` | matching | — |
 | `Dummy_Hit` | attack on a townsperson: push out, hit test, knock over | `tu_304C0/Obj_BumpActors`, `Arrow_Update`, `Iolaus_ScanContacts`, `Hercules_ScanContacts`, `Hercules_Spells`, `Serena_Actions`, `Serena_ScanContacts` | NON_MATCHING: block layout of the early returns, registers | `Dummy_Hit` (tentative) |
 | `Dummy_KnockOver` | knocked over: slide, tip over, count for the 0x5E/0x5F trigger groups, fade | `Dummy_Hit`, `tu_304C0/Carried_Update`, `Actor_HeldUpdate` | matching | `Dummy_KnockOver` (tentative) |
 | `Obj_FadeOut` | fade out and destroy | `Dummy_KnockOver` | matching | `Obj_FadeOut` (tentative) |
-| `func_8005A608` | create NPC model 0x2D, type 0x2F (no behaviour) | `actor_spawn` | NON_MATCHING: store scheduling | — |
-| `LittleGirl_Create` | create NPC model 0x2E, type 0x30, "DLLG_START" | `actor_spawn` | NON_MATCHING: store scheduling | — |
+| `func_8005A608` | create NPC model 0x2D, type 0x2F (no behaviour) | `actor_spawn` | matching | — |
+| `LittleGirl_Create` | create NPC model 0x2E, type 0x30, "DLLG_START" | `actor_spawn` | matching | — |
 | `LittleGirl_Update` | "DLLG" NPC update | object `unk_170` | matching | — |
-| `Mayor_Create` | create the mayor (model 0x2F, type 0x32) with glow, light, sound | `actor_spawn` | NON_MATCHING: store scheduling | `Mayor_Create` (tentative) |
+| `Mayor_Create` | create the mayor (model 0x2F, type 0x32) with glow, light, sound | `actor_spawn` | matching | `Mayor_Create` (tentative) |
 | `Npc_Update` | shared talking-NPC update (late trigger, mayor glow fade, idle anim) | object `unk_170` | matching | `Npc_Update` (tentative) |
-| `Hephaestus_Create` | create Hephaestus (model 0x30, type 0x33) | `actor_spawn` | NON_MATCHING: store scheduling | `Hephaestus_Create` (tentative) |
+| `Hephaestus_Create` | create Hephaestus (model 0x30, type 0x33) | `actor_spawn` | matching | `Hephaestus_Create` (tentative) |
 | `Hephaestus_Update` | Hephaestus at the anvil | object `unk_170` | matching | `Hephaestus_Update` (tentative) |
 | `Hephaestus_Talk` | Hephaestus' trigger callback → "DLHEPH_START" | `Trigger` callback | matching (us, pal) | `Hephaestus_Talk` (tentative) |
 | `Npc_Footsteps` | footstep sounds by ground type | `Chiron_Update` | matching | `Npc_Footsteps` (tentative) |
-| `Baker_Create` | create the baker (model 0x31, type 0x34) | `actor_spawn` | NON_MATCHING: store scheduling | `Baker_Create` (tentative) |
-| `Zeus_Create` | create Zeus (model 0x35, type 0x35) | `actor_spawn` | NON_MATCHING: store scheduling | `Zeus_Create` (tentative) |
-| `Farmer_Create` | create the farmer (model 0x36, type 0x36) | `actor_spawn` | NON_MATCHING: store scheduling | `Farmer_Create` (tentative) |
-| `Tailor_Create` | create NPC model 0x37, type 0x37 (trigger `gNpcDialogNames[unk_48]` later) | `actor_spawn` | NON_MATCHING: store scheduling | — |
-| `Bird_Create` | create roaming animal (model 0x33, type 0x3D) | `actor_spawn` | NON_MATCHING: store scheduling | — |
-| `Bird_Update` | roaming animal: pick one of 4 points, walk (`Obj_MoveTowards`) | object `unk_170` | NON_MATCHING: `% 4` temp register (2 insns) | — |
-| `Frog_Create` | create hopping animal (model 0x32, type 0x3B) | `actor_spawn` | NON_MATCHING: store scheduling | — |
+| `Baker_Create` | create the baker (model 0x31, type 0x34) | `actor_spawn` | matching | `Baker_Create` (tentative) |
+| `Zeus_Create` | create Zeus (model 0x35, type 0x35) | `actor_spawn` | matching | `Zeus_Create` (tentative) |
+| `Farmer_Create` | create the farmer (model 0x36, type 0x36) | `actor_spawn` | matching | `Farmer_Create` (tentative) |
+| `Tailor_Create` | create NPC model 0x37, type 0x37 (trigger `gNpcDialogNames[unk_48]` later) | `actor_spawn` | matching | — |
+| `Bird_Create` | create roaming animal (model 0x33, type 0x3D) | `actor_spawn` | matching | — |
+| `Bird_Update` | roaming animal: pick one of 4 points, walk (`Obj_MoveTowards`) | object `unk_170` | matching | — |
+| `Frog_Create` | create hopping animal (model 0x32, type 0x3B) | `actor_spawn` | matching | — |
 | `Frog_Update` | hopping animal | object `unk_170` | matching | — |
-| `Critter_Create` | create small animal (slot 0x34 via `Obj_CreateModel`, type 0x3C) | `Mojo_LoadLevel` | NON_MATCHING: store scheduling | — |
+| `Critter_Create` | create small animal (slot 0x34 via `Obj_CreateModel`, type 0x3C) | `Mojo_LoadLevel` | matching | — |
 | `Critter_Update` | small animal: home / flee / random walk | object `unk_170` | matching | — |
 
-Totals: 35 functions, 12 matching, 23 NON_MATCHING (C kept under `NON_MATCHING`).
+Totals: 35 functions, 34 matching, 1 NON_MATCHING (C kept under `NON_MATCHING`).
 
 The TU is 35 functions in `.text` 0x593F0-0x5CF90 (US); p1999/p2000 identical, PAL differs only
 in `Hephaestus_Talk` (`Dialog_CanStart(0)`).

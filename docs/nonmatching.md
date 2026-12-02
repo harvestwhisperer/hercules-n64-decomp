@@ -84,18 +84,18 @@ block and is allocated first) from a near-tie in priority (`Solid_Contact`: 0.42
 `suspect` or `different`. `fix` is `match` (a C change gives a full `.text` match, tested on a
 copy), `partial`, or `tool` (fixed in the toolchain emulation).
 
-### Snapshot (2026-12-02, 56 functions)
+### Snapshot (2026-12-02, 55 functions)
 
 | tier | count |
 |---|---|
 | T0 | 1 |
 | A | 13 |
-| B | 12 |
+| B | 11 |
 | C | 30 |
 | D | 0 |
 | E | 0 |
 
-The review covered 167 functions. 111 of them now match with the fixes below, and the 8
+The review covered 167 functions. 112 of them now match with the fixes below, and the 8
 behaviour differences are fixed in the C; those six functions that still don't match are tier C.
 
 The most common tags are:
@@ -109,8 +109,8 @@ The most common tags are:
 | `block-order` | 11 |
 | `reg-extra-sreg` | 10 |
 | `reg-temp` | 6 |
-| `const-materialize` | 7 |
-| `sched-other` | 12 |
+| `const-materialize` | 6 |
+| `sched-other` | 11 |
 | `addr-calc` | 10 |
 
 Many existing `NON_MATCHING` comments were incomplete or wrong (`comment_accurate: false` in the
@@ -216,6 +216,7 @@ Checks that find this kind of bug:
 | `CollapsingHut_Update` | `done = ModelActor_AnimOnce(obj);` in the else branch too (see "A variable that outlives its block" below); the piece's stores in the order rotX, rotY, rotZ, alpha |
 | `Spawner_Contact` | one function-scope `model`, set after `if (obj->vars.breakable.damageModel != NULL)` in the first branch instead of inside the test (see "A variable that outlives its block" below) |
 | `SpellGlow_Create` | the image as two calls, `if (kind == OBJ_TYPE_LIGHTNING_BOLT) gSpellGlowImage = Resource_Load(A); else gSpellGlowImage = Resource_Load(B);`, and the alpha stored in both arms, no `id`/`alpha` locals (see "An if/else that ends cse's block" below) |
+| `Dummy_Init` | `type`, the three zero stores (`throwHeading`, `hold.w`, `attachMtx = NULL`), `health = maxHealth = 100`, then `collision`, `priority`, `alpha`, `knockdownDamage`, `weight = 100` (as `PushBlock_Init`) |
 | `Obj_Distance` | none needed: `modern-asn64.py` now puts a `nop` between a mul and a `mul.s` hoisted out of the next branch's delay slot, as asn64 does |
 
 `FrontEnd_LanguageMenuUpdate` (T0) matches `.text`, but its `{255,255,255,255}` initializer is
@@ -250,6 +251,10 @@ So:
    needed a small search here.
 4. A temporary holding a call result changes the order of the next call's arguments against a
    float load. Store the result into its field and read it back from there (`Iolaus_Create`).
+5. A constant shared by several stores and loaded into `$v1` at the top was stored early in the
+   source: its register then lives across the other constants'. `Dummy_Init`: the 100 of
+   `health = maxHealth = 100` goes to `$v1` only when that line comes right after `type` and the
+   three zero stores; its stores still land in source order, after the zero stores.
 
 **`do { ... } while (0)` around one statement or block.** The permuter's most frequent score-0
 change, and the first thing to try on an `$s` swap: it matched `iatan`, `Hercules_Footsteps`,
@@ -582,9 +587,6 @@ because one solution would apply to several functions.
   compiles to the ROM's `$f2` in the five other satyr.c functions that have it, and only this
   function's ROM reuses `$f0`; locals `dx`/`dz` (either order), a `player` local, an `angle`
   local: no change.
-- **A constant kept in another register.** `Dummy_Init` keeps 100 in `$v1` where ours reuses
-  `$v0`. (`SpellGlow_Create`'s constants reloaded after an `if` were an if/else in the source;
-  see "An if/else that ends cse's block" above.)
 - **Saved-register limits in the Contact/Collide family.** Solved ("Constants assigned on
   every path" above): `Witch_Contact`, `Harpy_Contact`, `Wolf_Contact` match; `Satyr_Collide` is
   a `$s` permutation, `Cyclops_Collide` a `$s` swap and one select (tiers.csv). Two leftovers are
