@@ -47,8 +47,8 @@ Object draw routines and a few immediate-mode drawing helpers. Evidence:
 | `DrawScreenGourQuad` | screen quad with four Gouraud corner colors at a prim depth | dialog, fade, pause, tu_0A450 | NON_MATCHING: return value built in `$a0` | named (string) |
 | `DrawScreenRect` | `gDPFillRectangle` in one prim color at a prim depth | `Hud_DrawHealthBar/A724/A8E8` | matching | `DrawScreenRect` (tentative) |
 | `Draw3DSprite` | textured square sprite (image resource `unk_1C`), billboard mode `unk_3C` 0..4 | no direct reference found | NON_MATCHING: color bytes via `lbu`, reg alloc | named (string) |
-| `Obj_DrawDisc` | flat disc (triangle fan, `unk_38` segments) at an object or a parent's model matrix, double-buffered vertices at `unk_78` | update ptr (tu_7A8B0) | NON_MATCHING: reg alloc of vertex pointers | — |
-| `DrawGourBall` | camera-facing Gouraud disc on the dynamic vertex stack (args pos, rgba, segments, angle, scale) | `Sprite_DrawGlow`, `Spark_Draw` | NON_MATCHING: reg alloc, store schedule | named (string) |
+| `Obj_DrawDisc` | flat disc (triangle fan, `unk_38` segments) at an object or a parent's model matrix, double-buffered vertices at `unk_78` | update ptr (tu_7A8B0) | matching | — |
+| `DrawGourBall` | camera-facing Gouraud disc on the dynamic vertex stack (args pos, rgba, segments, angle, scale) | `Sprite_DrawGlow`, `Spark_Draw` | matching | named (string) |
 
 ## Proposed renames
 

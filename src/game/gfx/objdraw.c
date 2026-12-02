@@ -1104,9 +1104,6 @@ s32 Draw3DSprite(Object *obj) {
 INCLUDE_ASM("src/game/gfx/objdraw", Draw3DSprite);
 #endif
 
-#ifdef NON_MATCHING
-/* Saved registers are permuted: the ROM gives angle $s0, the second store pointer $s1, vtx $s2,
- * v $s5 and n $s6. */
 /* Draws a flat disc (DiscVars) of `segments` segments (radius 50, scaled by obj->scale, turned
  * by rotZ) with center color r/g/b and alpha fading to black at the rim, at the object's position
  * or at model matrix *attachMtx of the object parent. Vertices go to the double-buffered array
@@ -1123,6 +1120,7 @@ void Obj_DrawDisc(Object *obj) {
     s32 n;
     s32 count;
     s32 step;
+    s32 prev;
     s32 angle;
     s32 sn;
     s32 cs;
@@ -1133,7 +1131,8 @@ void Obj_DrawDisc(Object *obj) {
     }
     n = obj->vars.disc.segments;
     count = n + 1;
-    v = obj->vars.disc.vtxBuf + count * (gFrameCount & 1);
+    v = obj->vars.disc.vtxBuf;
+    v += count * (gFrameCount & 1);
     parent = obj->vars.disc.parent;
     if (parent != NULL) {
         if (obj->attachMtx != NULL) {
@@ -1168,6 +1167,7 @@ void Obj_DrawDisc(Object *obj) {
     Mtx3_Identity(rotA);
     Mtx3_RotateZ(rotB, rotA, (u16)obj->rotZ * 3.1415927f / 32768.0f);
     RotMat_Load(view, rotB, 0, obj->scale);
+    prev = 0;
     step = 0xFFFF / n;
     sn = MulSin(50, step & 0xFFFF);
     cs = MulCos(50, step & 0xFFFF);
@@ -1193,12 +1193,12 @@ void Obj_DrawDisc(Object *obj) {
     vtx[2].v.cn[1] = 0;
     vtx[2].v.cn[2] = 0;
     vtx[2].v.cn[3] = 0;
-    angle = 0;
     v = &vtx[3];
     for (; n >= 3; n--) {
-        angle = (angle + step) & 0xFFFF;
+        angle = (prev + step) & 0xFFFF;
         sn = MulSin(50, angle);
         cs = MulCos(50, angle);
+        prev = angle;
         v->v.ob[0] = sn;
         v->v.ob[1] = cs;
         v->v.ob[2] = 0;
@@ -1219,12 +1219,7 @@ void Obj_DrawDisc(Object *obj) {
     gDPPipeSync(gDisplayListHead++);
     TexState_Set(-1);
 }
-#else
-INCLUDE_ASM("src/game/gfx/objdraw", Obj_DrawDisc);
-#endif
 
-#ifdef NON_MATCHING
-/* `a` and the vertex offset of the loop swap $s0/$s1. */
 /* Draws a camera-facing disc of n segments (radius 50 * scale, turned by `angle`) at world
  * position `pos`, with center color `color` fading to black at the rim; skipped beyond 12000 of
  * the camera. */
@@ -1237,6 +1232,7 @@ void DrawGourBall(f32 *pos, u8 *color, s32 n, s32 angle, f32 scale) {
     s32 count;
     s32 base;
     s32 step;
+    s32 prev;
     s32 a;
     s32 sn;
     s32 cs;
@@ -1273,6 +1269,7 @@ void DrawGourBall(f32 *pos, u8 *color, s32 n, s32 angle, f32 scale) {
     scl[1] = scale;
     scl[2] = scale;
     RotMat_Load(view, rotB, 0, scl);
+    prev = 0;
     step = 0xFFFF / k;
     sn = MulSin(50, step & 0xFFFF);
     cs = MulCos(50, step & 0xFFFF);
@@ -1283,7 +1280,6 @@ void DrawGourBall(f32 *pos, u8 *color, s32 n, s32 angle, f32 scale) {
     gDynVtx[base].v.cn[1] = color[1];
     gDynVtx[base].v.cn[2] = color[2];
     gDynVtx[base].v.cn[3] = color[3];
-    a = 0;
     v = base + 1;
     gDynVtx[v].v.ob[0] = 0;
     gDynVtx[v].v.ob[1] = 50;
@@ -1302,9 +1298,10 @@ void DrawGourBall(f32 *pos, u8 *color, s32 n, s32 angle, f32 scale) {
     gDynVtx[v].v.cn[3] = 0;
     v = base + 3;
     for (; k >= 3; k--) {
-        a = (a + step) & 0xFFFF;
+        a = (prev + step) & 0xFFFF;
         sn = MulSin(50, a);
         cs = MulCos(50, a);
+        prev = a;
         gDynVtx[v].v.ob[0] = sn;
         gDynVtx[v].v.ob[1] = cs;
         gDynVtx[v].v.ob[2] = 0;
@@ -1326,6 +1323,3 @@ void DrawGourBall(f32 *pos, u8 *color, s32 n, s32 angle, f32 scale) {
     gDPPipeSync(gDisplayListHead++);
     TexState_Set(-1);
 }
-#else
-INCLUDE_ASM("src/game/gfx/objdraw", DrawGourBall);
-#endif
