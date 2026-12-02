@@ -84,18 +84,18 @@ block and is allocated first) from a near-tie in priority (`Solid_Contact`: 0.42
 `suspect` or `different`. `fix` is `match` (a C change gives a full `.text` match, tested on a
 copy), `partial`, or `tool` (fixed in the toolchain emulation).
 
-### Snapshot (2026-12-02, 50 functions)
+### Snapshot (2026-12-02, 49 functions)
 
 | tier | count |
 |---|---|
 | T0 | 1 |
-| A | 11 |
+| A | 10 |
 | B | 8 |
 | C | 30 |
 | D | 0 |
 | E | 0 |
 
-The review covered 167 functions. 117 of them now match with the fixes below, and the 8
+The review covered 167 functions. 118 of them now match with the fixes below, and the 8
 behaviour differences are fixed in the C; those six functions that still don't match are tier C.
 
 The most common tags are:
@@ -217,6 +217,7 @@ Checks that find this kind of bug:
 | `Spawner_Contact` | one function-scope `model`, set after `if (obj->vars.breakable.damageModel != NULL)` in the first branch instead of inside the test (see "A variable that outlives its block" below) |
 | `SpellGlow_Create` | the image as two calls, `if (kind == OBJ_TYPE_LIGHTNING_BOLT) gSpellGlowImage = Resource_Load(A); else gSpellGlowImage = Resource_Load(B);`, and the alpha stored in both arms, no `id`/`alpha` locals (see "An if/else that ends cse's block" below) |
 | `Arrow_Update` | after a hit, `gAimGaugePitch = 0.0f; gAimPitch = -0x2000;` before the velocity clear, and the field stores in the order `stuck`, `targetRotY`, `rotYAtHit`, `fireFrame` (see "A float zero stored from `$zero`" below) |
+| `Satyr_Stranded` | the out-of-range arm faces the player and returns 11 itself; the other arms reach the same closing `obj->rotY = atan2s(...)` (see "Identical arms that jump2 merges" below) |
 | `Dummy_Init` | `type`, the three zero stores (`throwHeading`, `hold.w`, `attachMtx = NULL`), `health = maxHealth = 100`, then `collision`, `priority`, `alpha`, `knockdownDamage`, `weight = 100` (as `PushBlock_Init`) |
 | `Heap_Shrink` | the parameter stepped back to the header in place, `void *ptr = block; block = (s32 *)block - 2;`, and `ptr` returned (see "A pointer stepped back in place" below) |
 | `DrawImageCI8`, `DrawImageCI8Scaled` | the `width` parameter renamed `w` and copied to a local, `s32 width = w;` (see "A stack argument loaded last" below) |
@@ -463,6 +464,13 @@ divisor's register (`$f4`, `$f2`), as in the ROM. The `cullRange` select that fo
 needed the if/else-of-stores form ("An if/else that ends cse's block" above), which had failed
 while the stores before it were scheduled differently. 78 rows → match.
 
+The same holds for a statement that ends a function after an if/else chain. In
+`Satyr_Stranded` (2 rows → match) the closing `obj->rotY = atan2s(gPlayer->worldPos[0] - ...)`
+loaded `gPlayer->worldPos[2]` into `$f2` where the ROM reuses `$f0`. The ROM has a copy of that
+statement (and `return 11`) at the end of the out-of-range arm as well; jump2 merged it with the
+shared one, so the code shows one copy, now with the ROM's registers. Any one arm with its own
+copy matches, and so does a copy in every arm.
+
 **Chained stores to avoid an aliasing reload.** `a = b = x` loads `x` once, where two statements
 reload it after the first store. Used in `Player_Switch` and `Player_Slide`.
 
@@ -633,11 +641,8 @@ because one solution would apply to several functions.
 - **Float register reuse.** The ROM reuses a dead literal's `$f` register
   (`ParticleGen_UpdateShots`). In `AmbientParticle_Fall` this came from reused local variables
   (see "Float locals reused for intermediates" above); in `Fire_Create` from a quotient computed
-  into a block-local register (see "Identical arms that jump2 merges" above). In
-  `Satyr_Stranded` the closing `obj->rotY = atan2s(gPlayer->worldPos[0] - obj->worldPos[0], ...)`
-  compiles to the ROM's `$f2` in the five other satyr.c functions that have it, and only this
-  function's ROM reuses `$f0`; locals `dx`/`dz` (either order), a `player` local, an `angle`
-  local: no change.
+  into a block-local register, and in `Satyr_Stranded` from a copy of the closing statement in
+  one arm (both in "Identical arms that jump2 merges" above).
 - **Saved-register limits in the Contact/Collide family.** Solved ("Constants assigned on
   every path" above): `Witch_Contact`, `Harpy_Contact`, `Wolf_Contact` match; `Satyr_Collide` is
   a `$s` permutation, `Cyclops_Collide` a `$s` swap and one select (tiers.csv). Two leftovers are

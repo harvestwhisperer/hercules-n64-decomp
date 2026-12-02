@@ -272,8 +272,6 @@ s32 Satyr_ChargeBlocked(Object *obj) {
 
 /* State 11 (left its sector): shoots at the player (as state 4) while within sSatyrApproachRange,
  * else stands; always faces the player and stays in state 11. */
-#ifdef NON_MATCHING
-/* One float register differs in the atan2s arguments. */
 s32 Satyr_Stranded(Object *obj) {
     s32 dist;
     s32 done;
@@ -283,7 +281,11 @@ s32 Satyr_Stranded(Object *obj) {
         ModelActor_SetAnim(obj, ANIM_SATYR_STAND, 256);
         ModelActor_AnimLoop(obj);
         Obj_Distance(obj, gPlayer, 1, 1);
-    } else if (obj->anim == ANIM_SATYR_DRAW || obj->anim != ANIM_SATYR_SHOOT) {
+        obj->rotY = atan2s(gPlayer->worldPos[0] - obj->worldPos[0],
+                           gPlayer->worldPos[2] - obj->worldPos[2]);
+        return 11;
+    }
+    if (obj->anim == ANIM_SATYR_DRAW || obj->anim != ANIM_SATYR_SHOOT) {
         if (obj->anim != ANIM_SATYR_DRAW) {
             ModelActor_SetAnim(obj, ANIM_SATYR_DRAW, RandRange(128, 192));
         }
@@ -304,9 +306,6 @@ s32 Satyr_Stranded(Object *obj) {
                         gPlayer->worldPos[2] - obj->worldPos[2]);
     return 11;
 }
-#else
-INCLUDE_ASM("src/game/actors/satyr", Satyr_Stranded);
-#endif
 
 /* State 7: walks on the spot. */
 s32 Satyr_WalkInPlace(Object *obj) {

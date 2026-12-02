@@ -4,7 +4,7 @@
 
 An archer enemy (object type 0x1B) driven by a small state machine, and the arrow projectile
 (object type 0x4A) that both this enemy and the player's archer character (player type 5,
-`tu_72FD0`) shoot. All 26 functions are in C; 24 match, 2 are `NON_MATCHING`.
+`tu_72FD0`) shoot. All 26 functions are in C; 25 match, 1 is `NON_MATCHING`.
 
 Evidence:
 - `mojo/actor_spawn` actor id 13 (`jtbl_800049E0[13]`) calls `Satyr_Create(x, y, z)`;
@@ -86,7 +86,7 @@ stuck-in target dies (`unk_B4 <= 0`, or player `unk_84` / `unk_70` set). A hit s
 | `Satyr_BackOff` | state 5, back off | `Satyr_Update` | matching | — |
 | `Satyr_ShootClose` | state 10, shoot when close | `Satyr_Update` | matching | — |
 | `Satyr_ChargeBlocked` | state 6 | `Satyr_Update` | matching | — |
-| `Satyr_Stranded` | state 11, shoot or stand | `Satyr_Update` | NON_MATCHING: one FP register in the atan2s arguments | — |
+| `Satyr_Stranded` | state 11, shoot or stand | `Satyr_Update` | matching (the out-of-range arm has its own facing update and return) | — |
 | `Satyr_WalkInPlace` | state 7 | `Satyr_Update` | matching | — |
 | `Satyr_Turn` | state 8, turn | `Satyr_Update` | matching | — |
 | `Satyr_Freeze` | state 9 | `Satyr_Update` | matching | — |
