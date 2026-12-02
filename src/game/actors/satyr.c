@@ -946,9 +946,6 @@ Object *Arrow_Create(Object *shooter, Object *target) {
  * and turning with it) and calls the target type's collision handler with damage 50; the player
  * character takes the damage directly. Removed 60 frames after sticking in the ground, 80 after
  * firing or once the stuck-in target dies. */
-#ifdef NON_MATCHING
-/* After a hit: the worldPos[2] store is scheduled before the velocity clear (ROM: after `stuck`), and
- * gAimGaugePitch = 0.0f is stored from $f2 (ROM: $zero). */
 void Arrow_Update(Object *arrow) {
     f32 step[3];
     f32 toTarget[3];
@@ -1063,13 +1060,13 @@ void Arrow_Update(Object *arrow) {
                     arrow->worldPos[0] = x + along * step[0] / stepLen;
                     arrow->worldPos[1] = y + along * step[1] / stepLen;
                     arrow->worldPos[2] = z + along * step[2] / stepLen;
-                    arrow->vel[0] = arrow->vel[1] = arrow->vel[2] = 0.0f;
-                    arrow->vars.arrow.stuck = 1;
-                    arrow->vars.arrow.rotYAtHit = arrow->rotY;
-                    arrow->vars.arrow.fireFrame = 0;
-                    arrow->vars.arrow.targetRotY = target->rotY;
                     gAimGaugePitch = 0.0f;
                     gAimPitch = -0x2000;
+                    arrow->vel[0] = arrow->vel[1] = arrow->vel[2] = 0.0f;
+                    arrow->vars.arrow.stuck = 1;
+                    arrow->vars.arrow.targetRotY = target->rotY;
+                    arrow->vars.arrow.rotYAtHit = arrow->rotY;
+                    arrow->vars.arrow.fireFrame = 0;
                     target->alerted = 1;
                     switch (target->type) {
                         case OBJ_TYPE_MINOTAUR:
@@ -1185,9 +1182,6 @@ void Arrow_Update(Object *arrow) {
         arrow->destroy(arrow);
     }
 }
-#else
-INCLUDE_ASM("src/game/actors/satyr", Arrow_Update);
-#endif
 
 /* Footsteps: plays `sfx` (-1: gFootstepSfx; bank 1 for SFX0_UNK_139) and `sfx + 1` at the two step
  * frames of the walk (ANIM_UNK_304/ANIM_SATYR_WALK: 13 and 28) and run (ANIM_SATYR_RUN: 6 and 18)

@@ -4,7 +4,7 @@
 
 An archer enemy (object type 0x1B) driven by a small state machine, and the arrow projectile
 (object type 0x4A) that both this enemy and the player's archer character (player type 5,
-`tu_72FD0`) shoot. All 26 functions are in C; 17 match, 9 are `NON_MATCHING`.
+`tu_72FD0`) shoot. All 26 functions are in C; 24 match, 2 are `NON_MATCHING`.
 
 Evidence:
 - `mojo/actor_spawn` actor id 13 (`jtbl_800049E0[13]`) calls `Satyr_Create(x, y, z)`;
@@ -81,26 +81,26 @@ stuck-in target dies (`unk_B4 <= 0`, or player `unk_84` / `unk_70` set). A hit s
 | `Satyr_Stand` | state 0 | `Satyr_Update` | matching | — |
 | `Satyr_Walk` | state 1, walk/turn back | `Satyr_Update` | matching | — |
 | `Satyr_FacePlayer` | state 2, face player | `Satyr_Update` | matching | — |
-| `Satyr_Charge` | state 3, run at player | `Satyr_Update` | NON_MATCHING: class and heading swap `$s1`/`$s2` | — |
-| `Satyr_Shoot` | state 4, shoot | `Satyr_Update` | NON_MATCHING: class and done flag swap `$s1`/`$s2` | `Satyr_Shoot` (tentative) |
+| `Satyr_Charge` | state 3, run at player | `Satyr_Update` | matching | — |
+| `Satyr_Shoot` | state 4, shoot | `Satyr_Update` | matching | `Satyr_Shoot` (tentative) |
 | `Satyr_BackOff` | state 5, back off | `Satyr_Update` | matching | — |
-| `Satyr_ShootClose` | state 10, shoot when close | `Satyr_Update` | NON_MATCHING: as `Satyr_Shoot` | — |
-| `Satyr_ChargeBlocked` | state 6 | `Satyr_Update` | NON_MATCHING: as `Satyr_Charge` | — |
+| `Satyr_ShootClose` | state 10, shoot when close | `Satyr_Update` | matching | — |
+| `Satyr_ChargeBlocked` | state 6 | `Satyr_Update` | matching | — |
 | `Satyr_Stranded` | state 11, shoot or stand | `Satyr_Update` | NON_MATCHING: one FP register in the atan2s arguments | — |
 | `Satyr_WalkInPlace` | state 7 | `Satyr_Update` | matching | — |
 | `Satyr_Turn` | state 8, turn | `Satyr_Update` | matching | — |
 | `Satyr_Freeze` | state 9 | `Satyr_Update` | matching | — |
-| `Satyr_Create` | create at (x, y, z): model slot 0x26, type 0x1B, priority 1, health 1, sizes 200/300/125, scale 16, `RenderState_Pack(1,1,0,3,0,0,1,0)`, state 1 | `mojo/actor_spawn` (id 13) | NON_MATCHING: int→float conversion scheduling (known creator issue) | `Satyr_Create` (tentative) |
+| `Satyr_Create` | create at (x, y, z): model slot 0x26, type 0x1B, priority 1, health 1, sizes 200/300/125, scale 16, `RenderState_Pack(1,1,0,3,0,0,1,0)`, state 1 | `mojo/actor_spawn` (id 13) | matching | `Satyr_Create` (tentative) |
 | `Satyr_Update` | main update (`unk_170`): dialog/defeat checks, `Actor_OutOfRange` range check (dead player ≥ 6600), state dispatch, ground snap, `Obj_BumpActors(obj,100,100,100,100,0)`, footsteps | itself via `unk_170`; `tu_304C0` `Obj_Release`, `Carried_Update`, `Actor_SpellHitUpdate`; this TU | matching | `Satyr_Update` (tentative) |
 | `Satyr_Defeated` | defeated: death animation (0x12D/0x12E if `Obj_CanMoveBack`/`Obj_CanMoveForward`, 7 in 8, else 0x124), thud (`Actor_PlayFootstep`) frames 18–23, fade, counters, destroy | `Satyr_Update`, `Satyr_KnockedDown`, `Satyr_Collide` | matching | `Satyr_Defeated` (tentative) |
 | `Satyr_PlayHitSounds` | hit cry by player type (as `Minotaur_PlayHitSounds`) | `Satyr_Hurt`, `Satyr_KnockedDown`, `Satyr_Collide` | matching | `Satyr_PlayHitSounds` (tentative) |
 | `Satyr_Hurt` | hurt (0x128) with hit effect, back to `Satyr_Update` | `Satyr_Collide` | matching | `Satyr_Hurt` (tentative) |
-| `Satyr_KnockedDown` | knocked down: slide 0x12F/0x132 at 1200 (+500 vs player anim 0x14F), fall 0x12D/0x12E, get up 0x129/0x12A, lie 0x125 70 frames | `Satyr_Collide` | NON_MATCHING: obj and speed/done swap `$s0`/`$s1` | `Satyr_KnockedDown` (tentative) |
+| `Satyr_KnockedDown` | knocked down: slide 0x12F/0x132 at 1200 (+500 vs player anim 0x14F), fall 0x12D/0x12E, get up 0x129/0x12A, lie 0x125 70 frames | `Satyr_Collide` | matching | `Satyr_KnockedDown` (tentative) |
 | `Satyr_Collide` | collision handler `(obj, other, range, maxDist, damage, arg5, pushOther, knockDown, arg8)`: push apart within 200/500/200 and 200 (`Vec3_Distance`), takes hits (`Obj_InHitArc(other, obj, arg8, 0x8000)`), dies / knock-down (`unk_58 >= unk_38` or `knockDown`) / hurt; returns 1 when hit | `tu_304C0` `Obj_BumpActors`, `Actor_SpellHitUpdate`; `Arrow_Update`; `tu_66C50/Iolaus_ScanContacts`, `tu_6BA50` `Hercules_ScanContacts`, `Hercules_Spells`, `tu_72FD0` `Serena_Actions`, `Serena_ScanContacts` | NON_MATCHING (6 edits, `$s` registers only): limits assigned in both arms of `if (obj->update != Actor_SpellHitUpdate)` (merged by jump2, the test deleted), declared first; nested distance test | `Satyr_Collide` (tentative) |
 | `Arrow_Destroy` | arrow destroy callback: ends its trail, frees the slot like `Obj_Free` | `Arrow_CreatePlayer`, `Arrow_Create` (as `destroy`) | matching | `Arrow_Destroy` (tentative) |
 | `Arrow_CreatePlayer` | player's arrow `(shooter, target, aim)` (returns it) | `tu_72FD0` `Serena_Update`, `Serena_Actions` | matching | `Arrow_CreatePlayer` (tentative) |
 | `Arrow_Create` | enemy arrow `(shooter, target)` (returns it) | states 4, 10, 11 | matching | `Arrow_Create` (tentative) |
-| `Arrow_Update` | arrow update (above) | arrows' `unk_170` | NON_MATCHING: store scheduling after a hit, `gAimGaugePitch` stored with `sw $zero` | `Arrow_Update` (tentative) |
+| `Arrow_Update` | arrow update (above) | arrows' `unk_170` | matching | `Arrow_Update` (tentative) |
 | `Satyr_Footsteps` | footsteps: walk 0x130/0x134 frames 13/28, run 0x131 frames 6/18, range 3000 | `Satyr_Update` | matching | `Satyr_Footsteps` (tentative) |
 
 ## Proposed renames

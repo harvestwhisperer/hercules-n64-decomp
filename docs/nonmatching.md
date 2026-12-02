@@ -84,18 +84,18 @@ block and is allocated first) from a near-tie in priority (`Solid_Contact`: 0.42
 `suspect` or `different`. `fix` is `match` (a C change gives a full `.text` match, tested on a
 copy), `partial`, or `tool` (fixed in the toolchain emulation).
 
-### Snapshot (2026-12-02, 51 functions)
+### Snapshot (2026-12-02, 50 functions)
 
 | tier | count |
 |---|---|
 | T0 | 1 |
 | A | 11 |
-| B | 9 |
+| B | 8 |
 | C | 30 |
 | D | 0 |
 | E | 0 |
 
-The review covered 167 functions. 116 of them now match with the fixes below, and the 8
+The review covered 167 functions. 117 of them now match with the fixes below, and the 8
 behaviour differences are fixed in the C; those six functions that still don't match are tier C.
 
 The most common tags are:
@@ -216,6 +216,7 @@ Checks that find this kind of bug:
 | `CollapsingHut_Update` | `done = ModelActor_AnimOnce(obj);` in the else branch too (see "A variable that outlives its block" below); the piece's stores in the order rotX, rotY, rotZ, alpha |
 | `Spawner_Contact` | one function-scope `model`, set after `if (obj->vars.breakable.damageModel != NULL)` in the first branch instead of inside the test (see "A variable that outlives its block" below) |
 | `SpellGlow_Create` | the image as two calls, `if (kind == OBJ_TYPE_LIGHTNING_BOLT) gSpellGlowImage = Resource_Load(A); else gSpellGlowImage = Resource_Load(B);`, and the alpha stored in both arms, no `id`/`alpha` locals (see "An if/else that ends cse's block" below) |
+| `Arrow_Update` | after a hit, `gAimGaugePitch = 0.0f; gAimPitch = -0x2000;` before the velocity clear, and the field stores in the order `stuck`, `targetRotY`, `rotYAtHit`, `fireFrame` (see "A float zero stored from `$zero`" below) |
 | `Dummy_Init` | `type`, the three zero stores (`throwHeading`, `hold.w`, `attachMtx = NULL`), `health = maxHealth = 100`, then `collision`, `priority`, `alpha`, `knockdownDamage`, `weight = 100` (as `PushBlock_Init`) |
 | `Heap_Shrink` | the parameter stepped back to the header in place, `void *ptr = block; block = (s32 *)block - 2;`, and `ptr` returned (see "A pointer stepped back in place" below) |
 | `DrawImageCI8`, `DrawImageCI8Scaled` | the `width` parameter renamed `w` and copied to a local, `s32 width = w;` (see "A stack argument loaded last" below) |
@@ -258,6 +259,18 @@ So:
    source: its register then lives across the other constants'. `Dummy_Init`: the 100 of
    `health = maxHealth = 100` goes to `$v1` only when that line comes right after `type` and the
    three zero stores; its stores still land in source order, after the zero stores.
+
+**A float zero stored from `$zero`.** After `a = b = c = 0.0f;` the chain's zero register is in
+cse's table, so a later `g = 0.0f;` in the same block becomes `swc1 $fN` instead of
+`sw $zero`. When the ROM stores `$zero` for `g` after such a chain, the source assigned `g`
+before the chain. sched1 is free to move a store to a global below stores through a struct
+pointer, so in the ROM `g`'s store can still land after them. In `Arrow_Update` (9 rows → match)
+the two aim globals go before the velocity clear. The field stores after it also had to be
+reordered: the ROM loads `target->rotY` before storing `rotYAtHit`, which needs `targetRotY`
+assigned first (`stuck`, `targetRotY`, `rotYAtHit`, `fireFrame`). That order was found by trying
+all 24, after the permuter showed that an early `target->rotY` load fixed the schedule. cse1 has
+no 1000-insn table flush in this compiler: 1100 dead statements between the chain and the store
+change nothing.
 
 **`do { ... } while (0)` around one statement or block.** The permuter's most frequent score-0
 change, and the first thing to try on an `$s` swap: it matched `iatan`, `Hercules_Footsteps`,
