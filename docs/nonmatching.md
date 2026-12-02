@@ -84,18 +84,18 @@ block and is allocated first) from a near-tie in priority (`Solid_Contact`: 0.42
 `suspect` or `different`. `fix` is `match` (a C change gives a full `.text` match, tested on a
 copy), `partial`, or `tool` (fixed in the toolchain emulation).
 
-### Snapshot (2026-12-02, 54 functions)
+### Snapshot (2026-12-02, 52 functions)
 
 | tier | count |
 |---|---|
 | T0 | 1 |
-| A | 13 |
+| A | 11 |
 | B | 10 |
 | C | 30 |
 | D | 0 |
 | E | 0 |
 
-The review covered 167 functions. 113 of them now match with the fixes below, and the 8
+The review covered 167 functions. 115 of them now match with the fixes below, and the 8
 behaviour differences are fixed in the C; those six functions that still don't match are tier C.
 
 The most common tags are:
@@ -103,7 +103,7 @@ The most common tags are:
 | tag | functions |
 |---|---|
 | `cascade` | 23 |
-| `frame` | 22 |
+| `frame` | 20 |
 | `cross-jump` | 13 |
 | `reg-s-perm` | 20 |
 | `block-order` | 11 |
@@ -218,6 +218,7 @@ Checks that find this kind of bug:
 | `SpellGlow_Create` | the image as two calls, `if (kind == OBJ_TYPE_LIGHTNING_BOLT) gSpellGlowImage = Resource_Load(A); else gSpellGlowImage = Resource_Load(B);`, and the alpha stored in both arms, no `id`/`alpha` locals (see "An if/else that ends cse's block" below) |
 | `Dummy_Init` | `type`, the three zero stores (`throwHeading`, `hold.w`, `attachMtx = NULL`), `health = maxHealth = 100`, then `collision`, `priority`, `alpha`, `knockdownDamage`, `weight = 100` (as `PushBlock_Init`) |
 | `Heap_Shrink` | the parameter stepped back to the header in place, `void *ptr = block; block = (s32 *)block - 2;`, and `ptr` returned (see "A pointer stepped back in place" below) |
+| `DrawImageCI8`, `DrawImageCI8Scaled` | the `width` parameter renamed `w` and copied to a local, `s32 width = w;` (see "A stack argument loaded last" below) |
 | `Obj_Distance` | none needed: `modern-asn64.py` now puts a `nop` between a mul and a `mul.s` hoisted out of the next branch's delay slot, as asn64 does |
 
 `FrontEnd_LanguageMenuUpdate` (T0) matches `.text`, but its `{255,255,255,255}` initializer is
@@ -410,6 +411,14 @@ before the change (`void *ptr = block;`) is what gets returned. `Heap_Shrink` (1
 `void *Heap_Shrink(void *block, u32 size) { void *ptr = block; ... block = (s32 *)block - 2;`. The
 reverse, a local copy that is stepped back while the parameter is returned, still folds: the
 parameter stays the canonical register (see "A variable that outlives its block" above).
+
+**A stack argument loaded last.** Each stack argument's load is emitted at the function's
+entry, in parameter order, and sched1 keeps that order. When the ROM loads one argument after a
+later one (`lw $s4, 0x6C($sp)` before `lw $s0, 0x64($sp)`), the source copied that argument
+into a local: rename the parameter and declare `s32 width = w;`. The copy comes after all the
+argument loads, and combine merges the load into it, so the argument is loaded last.
+`DrawImageCI8` and `DrawImageCI8Scaled` (4 rows each → match). Its sibling `DrawImageCI8Plain`
+has no argument after `width` and needs no copy.
 
 **An if/else that ends cse's block.** cse follows a path past an `if` without `else` (it skips
 the block) and into an `else` arm, but stops at the label where an if/else joins, and its

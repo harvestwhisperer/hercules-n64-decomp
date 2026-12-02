@@ -5,7 +5,7 @@
 2D drawing: bitmap-font text, screen-space image blits (texture rectangles), the dissolve fade,
 TLUT alpha helpers and one camera-facing 3D sprite. Everything writes F3DEX2 commands to
 `gDisplayListHead` with ultralib's `gbi.h` macros and goes through `RenderState_Set` /
-`TexState_Set` (`renderstate`, `tu_23C40`). 22 of 26 functions match; 4 are `NON_MATCHING`
+`TexState_Set` (`renderstate`, `tu_23C40`). 24 of 26 functions match; 2 are `NON_MATCHING`
 (differences in register allocation or scheduling only).
 
 Evidence:
@@ -61,8 +61,8 @@ part; the 3D sprite is the odd one out).
 | `Tlut_SetAlphaOnly` | sets the alpha bit of one color, clears it on the others | level `FrontEnd_LanguageMenuUpdate` | matching | `Tlut_SetAlphaOnly` (tentative) |
 | `Tlut_ClearAlphaAll` | clears all alpha bits; colors 0x0000/0x0001 become 0 | none found (unreferenced) | matching | `Tlut_ClearAlphaAll` (tentative) |
 | `DrawImageCI8Plain` | CI8 image, rows `firstRow..+rows`, at prim depth `depth*8`; returns width | dialog, save, tu_0A450 | matching | `DrawImageCI8Plain` (tentative) |
-| `DrawImageCI8Scaled` | same at scale 0.5/1/2 (texture steps 2/1/0.5); returns width | tu_0A450 `Hud_Update` | NON_MATCHING: two stack-argument loads (width, scale) swapped in the prologue | `DrawImageCI8Scaled` (tentative) |
-| `DrawImageCI8` | `DrawImageCI8Plain` with `u8 color[4]`: alpha < 255 sets prim color and texel alpha x prim alpha; returns width | level, pause | NON_MATCHING: two stack-argument loads (width, color) swapped in the prologue | (already named) |
+| `DrawImageCI8Scaled` | same at scale 0.5/1/2 (texture steps 2/1/0.5); returns width | tu_0A450 `Hud_Update` | matching (`width` is a local copy of the parameter `w`) | `DrawImageCI8Scaled` (tentative) |
+| `DrawImageCI8` | `DrawImageCI8Plain` with `u8 color[4]`: alpha < 255 sets prim color and texel alpha x prim alpha; returns width | level, pause | matching (`width` is a local copy of the parameter `w`) | (already named) |
 | `DrawImagePlain` | RGBA16/32 `RscImage`, rows, prim depth z (not scaled), zoom 0/1; returns width | dialog, tu_0A450 | matching | `DrawImagePlain` (tentative) |
 | `DrawImage` | same, texels x prim color `color[4]` (always) | level, pause, tu_0A450 | matching | (already named) |
 | `Draw3DSpriteTex32x32x32Max` | double-sided textured quad (CI4 + TLUT, RGBA16, RGBA32) turned by the object's angles; see code comment for fields | tu_7A8B0 (6) | matching | (named) |
@@ -128,8 +128,8 @@ Findings worth a look elsewhere:
 - `gFontHeight` is a 0xC label: only its first word (font height) is read; the next two words
   (4, 10) and `D_800B43C0`'s trailing words (0, 0, 0xFF, 0xFF, 0.25f) are unreferenced.
 - `.rodata` now emitted by the compiler (no labels in the build): `D_80001510` ("Bad fontid"),
-  `D_80001528` (sprite string), `D_80001560/64/68` (-99.0f, pi, 32768.0f + pad). `D_80001520/24`
-  (0.5f, 2.0f) stay in `DrawImageCI8Scaled`'s asm while it is `INCLUDE_ASM`.
+  `D_80001520/24` (0.5f, 2.0f), `D_80001528` (sprite string), `D_80001560/64/68` (-99.0f, pi,
+  32768.0f + pad).
 - `gFontId` is declared `extern` locally in both `tu_272F0.c` and here; it would belong in
   its owner's header once that `.bss` owner is known.
 - `Tlut_ClearAlphaAll` has no reference anywhere in us (dead code).
@@ -156,8 +156,9 @@ Findings worth a look elsewhere:
 - `(y + (h - 1)) << 2` vs `(y - 1 + h)`: only the first matches the ROM's operand order.
 - Offsets in bytes: `width * (lines << 1)` gives the ROM's `sll` then `mult` order.
 - Draw functions returning `width` show up as `addu $v0, $s0, $zero` before the epilogue.
-- The prologue swap in `DrawImageCI8` / `DrawImageCI8Scaled` (last stack argument loaded before
-  `width`) did not change with K&R definitions or local copies.
+- `DrawImageCI8` / `DrawImageCI8Scaled` load the last stack argument before `width`: the parameter
+  is `w` and `s32 width = w;` is a local copy, whose load combine places after the other
+  argument loads.
 
 ## Identification pass (data)
 

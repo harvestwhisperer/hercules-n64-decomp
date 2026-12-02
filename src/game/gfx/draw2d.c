@@ -527,11 +527,10 @@ s32 DrawImageCI8Plain(u8 *texels, u16 *tlut, s32 x, s32 y, s32 depth, s32 firstR
 }
 
 /* DrawImageCI8Plain drawn at scale 0.5, 1 or 2 (texture rectangle steps of 2, 1 or 0.5 texels).
- * Returns width. Two loads of stack arguments (width, scale) are scheduled in the other order in
- * the ROM. */
-#ifdef NON_MATCHING
+ * Returns width. */
 s32 DrawImageCI8Scaled(u8 *texels, u16 *tlut, s32 x, s32 y, s32 depth, s32 firstRow, s32 rows,
-                  s32 width, s32 height, f32 scale) {
+                       s32 w, s32 height, f32 scale) {
+    s32 width = w;
     s32 offset;
     s32 lines;
     s32 shift;
@@ -572,15 +571,12 @@ s32 DrawImageCI8Scaled(u8 *texels, u16 *tlut, s32 x, s32 y, s32 depth, s32 first
     RenderState_ClearPrimDepth();
     return width;
 }
-#else
-INCLUDE_ASM("src/game/gfx/draw2d", DrawImageCI8Scaled);
-#endif
 
 /* DrawImageCI8Plain with color = {r, g, b, a}: alpha below 255 multiplies the texel alpha by it.
- * Two loads of stack arguments (width, color) are scheduled in the other order in the ROM. */
-#ifdef NON_MATCHING
+ * Returns width. */
 s32 DrawImageCI8(u8 *texels, u16 *tlut, s32 x, s32 y, s32 depth, s32 firstRow, s32 rows,
-                 s32 width, s32 height, u8 *color) {
+                 s32 w, s32 height, u8 *color) {
+    s32 width = w;
     s32 offset;
     s32 lines;
 
@@ -617,9 +613,6 @@ s32 DrawImageCI8(u8 *texels, u16 *tlut, s32 x, s32 y, s32 depth, s32 firstRow, s
     RenderState_ClearPrimDepth();
     return width;
 }
-#else
-INCLUDE_ASM("src/game/gfx/draw2d", DrawImageCI8);
-#endif
 
 /* Draws rows [firstRow, firstRow + rows) (all if rows is 0) of an RGBA16/RGBA32 image resource at
  * (x, y) and prim depth z, magnified by 1 << zoom (0 or 1), in strips that fit TMEM.
