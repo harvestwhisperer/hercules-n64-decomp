@@ -110,9 +110,18 @@ and is moved to an FPR; it writes the display list), probably the object shadow;
 - Obj_FindTypeRange: range tests written as one `&&`/`||` expression are folded into
   `addiu/sltiu` range checks; the ROM has separate `slti`s, so the source used nested ifs.
   `lhu` + `slti` for `unk_4E < 2` comes from first copying the `u16` into an `s32` local
-  (a direct compare gives `sltiu`). The nested-if version (two copies of the tests, one per
-  `flag` branch) gets within 42 instructions; the remaining difference is the giv base
-  (ROM obj+0x4C, ours obj+0x4E), which hints at a sub-struct/array at 0x4C.
+  (a direct compare gives `sltiu`). The ROM's loop pointer is obj+0x4C with `lhu 2(...)`: the
+  source reads the word, `count = (u16)obj->vars.actor.hold.w`. loop.c picks the giv from the
+  SImode address and combine narrows the load to the low half afterwards (`hold.h[1]` gives
+  obj+0x4E). With that, 39 differing instructions.
+- Obj_FindTypeRange control flow: loop.c (`find_and_verify_loops`) moves each `return obj` block
+  that a conditional jump skips to before the loop. The ROM keeps the hold check's return in
+  place, and jump2 then cannot merge the two branches' 20/32 tests. A label in front of that
+  return keeps it there. In the else branch, `if (t < 20) return obj; if (t <= 32) { if (alpha <= 0)
+  continue; count = ...; if (count >= 2) continue; } return obj;` gives exactly the ROM's else
+  branch and check. But the flag branch then jumps to the check after `if (t > 32) return`, where
+  the ROM has `if (t <= 32) goto check; return`; that is 41 instructions. The same
+  form in both branches is cross-jumped whole (43).
 - Obj_Create: register order of the args (`type` in `$s1`) needs the `type` stores first in
   the source. The duplicate +0x16C store is the open problem: `draw = update = f; draw = f`
   drops the second store; `update = draw = f; draw = f` keeps three stores but in the order
@@ -150,4 +159,4 @@ Field uses were collected by compiling every game C file with the members of `Ob
 
 ## Object vars views
 
-Obj_FindTypeRange reads the hold state as `vars.actor.hold.h[1]`.
+Obj_FindTypeRange reads the hold state as `(u16)vars.actor.hold.w` (the low half, `h[1]`).

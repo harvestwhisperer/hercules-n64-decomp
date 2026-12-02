@@ -249,11 +249,11 @@ Object *Obj_FindType(s32 type, Object *prev) {
 }
 
 /* Next object after `prev` (from the start if NULL) with lo <= type < hi (any type if
- * either is 999999). Types 20..32 also need alpha > 0 and hold state (hold.h[1]) < 2; with `flag`,
+ * either is 999999). Types 20..32 also need alpha > 0 and hold state (low half of hold.w) < 2; with `flag`,
  * types 31..35 are skipped. */
 #ifdef NON_MATCHING
-/* Ours cross-jumps the else branch's 20/32 tests into the flag branch's (the ROM keeps both
- * copies), and its loop pointer for alpha/hold.h[1] is obj + 0x4E (ROM obj + 0x4C). */
+/* Ours moves the hold check's `return obj` out of the loop (the ROM keeps it in place) and then
+ * merges the else branch's 20/32 tests into the flag branch's (the ROM keeps both copies). */
 Object *Obj_FindTypeRange(s32 lo, s32 hi, Object *prev, s32 flag) {
     Object *obj;
     s32 count;
@@ -293,7 +293,7 @@ Object *Obj_FindTypeRange(s32 lo, s32 hi, Object *prev, s32 flag) {
             }
         }
         if (obj->alpha > 0) {
-            count = obj->vars.actor.hold.h[1];
+            count = (u16)obj->vars.actor.hold.w;
             if (count < 2) {
                 return obj;
             }

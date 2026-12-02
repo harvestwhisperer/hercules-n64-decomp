@@ -301,6 +301,11 @@ case 28: case 29: x = 0; break; }`. Listing `default:` first matters (with it la
 `slti`/`negu`/`andi`, and `x = 0` before the second test keeps `x` live across it
 (`Serena_AimPitch`).
 
+**A half-word read as a cast word.** A loop pointer at the word's address with `lhu 2(...)`
+(ROM obj+0x4C, ours obj+0x4E) means the source read the whole word and truncated it:
+`(u16)hold.w`, not `hold.h[1]`. loop.c builds the giv from the word address, and combine narrows
+the load afterwards (`Obj_FindTypeRange`).
+
 **If/else arms instead of a default.** An if/else that assigns in both arms, in place of a
 default overridden by an `if` (`Area_MakeDialogNames`), and identical stores written in both arms
 so that cross-jumping merges them (`FrontEnd_Init`, where a ternary gave a select).
@@ -410,6 +415,12 @@ because one solution would apply to several functions.
 - **Unmerged tails in `Iolaus_ScanContacts`.** gcc's jump pass cross-jumps both branches into the
   readable branch's `Obj_InView` call through a new label, and never compares jumps to that new
   label with each other. A `goto test;` variant that shares the range check gets to 10 rows.
+- **Returns moved out of a loop.** loop.c's `find_and_verify_loops` moves every `return x;`
+  block that a conditional jump skips to before the loop; jump2 then merges those blocks and
+  cross-jumps the tails that lead to them. In `Obj_FindTypeRange` the ROM keeps the last check's
+  return inline, so both `flag` branches keep their own type tests. A label in front of the
+  return (the target of another test) keeps it inline, but no form found so far also keeps the
+  flag branch's `if (t <= 32) goto check; return` shape (notes in `research/decomp/object.md`).
 - **Saved-register limits in the Contact/Collide family.** The ROM keeps the 200/500 size limits
   in `$s` registers and some flags in stack slots, where ours uses constants and `.rodata`
   (Satyr, Wolf, Thief, Harpy, Witch).
