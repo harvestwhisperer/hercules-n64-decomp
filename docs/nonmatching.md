@@ -84,18 +84,18 @@ block and is allocated first) from a near-tie in priority (`Solid_Contact`: 0.42
 `suspect` or `different`. `fix` is `match` (a C change gives a full `.text` match, tested on a
 copy), `partial`, or `tool` (fixed in the toolchain emulation).
 
-### Snapshot (2026-12-02, 45 functions)
+### Snapshot (2026-12-02, 44 functions)
 
 | tier | count |
 |---|---|
 | T0 | 1 |
 | A | 8 |
 | B | 6 |
-| C | 30 |
+| C | 29 |
 | D | 0 |
 | E | 0 |
 
-The review covered 167 functions. 122 of them now match with the fixes below, and the 8
+The review covered 167 functions. 123 of them now match with the fixes below, and the 8
 behaviour differences are fixed in the C; those six functions that still don't match are tier C.
 
 The most common tags are:
@@ -105,7 +105,7 @@ The most common tags are:
 | `cascade` | 22 |
 | `frame` | 20 |
 | `cross-jump` | 13 |
-| `reg-s-perm` | 16 |
+| `reg-s-perm` | 15 |
 | `block-order` | 10 |
 | `reg-extra-sreg` | 10 |
 | `reg-temp` | 6 |
@@ -160,6 +160,7 @@ Checks that find this kind of bug:
 | `Satyr_Collide` | each `if (damage == 0 \|\| fabsf(d) > range[i]) return result;` split into two returns; the limits' if/else tests `obj->update == Actor_SpellHitUpdate \|\| obj->spellHit != 0` (see "Reading the priorities off the dumps") |
 | `Minotaur_Collide` | `pushOther` is a local copy of the parameter, declared after `shielded`; the rush case clears it in both arms of its `gPlayerInvulnTimer` test and ends with its own limits and `break` (see "A stack argument loaded at its first use") |
 | `DrawGourBall`, `Obj_DrawDisc` | the loop angle is a new value each pass, `a = (prev + step) & 0xFFFF;`, copied back with `prev = a;` after the two calls; `prev = 0;` before `step` is computed; `Obj_DrawDisc` adds the buffer offset in place (`v = vtxBuf; v += ...;`) (see "A saved register taken through a copy") |
+| `Pickup_Bounce` | the result is a local copied from `bounce` after `Obj_MoveAndLand` (`ret = bounce;`, then `ret = ret * 0.75;`, `return ret;`); no `dx`/`dz` locals: `worldPos[0]` is updated right after `vel[1]`, before the `gFloorY` store, and `worldPos[2]` last (found by the permuter) |
 | `Harpy_Create`, `Witch_Create` | the Create store order, `shadowSize` before `priority`, and the slot store written `gModelSlotObj[0x22]` / `[0x21]` |
 | `Hercules_Create`, `Serena_Create`, `Iolaus_Create` | `priority = 1; anim = -1;` right after the `gDialogCamTargets[]` store; Iolaus writes each trail into its field and reads it back (`obj->vars.iolaus.trailX = TrailEffect_Create(...); obj->vars.iolaus.trailX->priority = 8;`), no temporary |
 | `Iolaus_Init` | the same trail form, no temporary |
@@ -481,6 +482,10 @@ and gets `$s0` from local-alloc, which also ties the sum to it (the ROM's in-pla
 offset steps aside to `$s1`, and the copy itself disappears. Because `a` is set only once, sched1
 also sinks its `andi` below the `li $a0, 50` as in the ROM. Signs: a loop variable updated in
 place in the same `$s` register that a block-local value held just before the loop.
+The same works for a parameter: `Pickup_Bounce` (40 rows → 20) needed `bounce` in `$s0` below
+`obj` (18 references against 6). With the result in a local copied from `bounce` before the
+`if (landed)`, the parameter dies in the first block, local-alloc gives it `$s0`, `obj` (live
+across that block) cannot take `$s0`, and the result takes it through the copy.
 
 **An if/else that ends cse's block.** cse follows a path past an `if` without `else` (it skips
 the block) and into an `else` arm, but stops at the label where an if/else joins, and its

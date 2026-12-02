@@ -125,9 +125,7 @@ sectors, AI helpers) but call each other across all of them (e.g. `Obj_PushOut` 
   Hercules_UpdateSector. matching. Proposed: Obj_UpdateSector (tentative).
 - Pickup_Bounce — bouncing pickup motion: Obj_SavePos, vel[1] += (bounce >> 2) * dt - 11500 * dt,
   y += vel[1] * dt, x/z += vel * ticks / 100, Obj_MoveAndLand; on landing y = floor + 1 and bounce =
-  bounce * 0.75 (double), vel[1] = bounce. Returns bounce. Callers: Pickup_Update. NON_MATCHING: the
-  ROM stores vel[1] and reloads it before `y += vel[1] * dt`, computes the x/z steps first and
-  allocates obj/bounce to $s1/$s0 (3 forms tried). —
+  bounce * 0.75 (double), vel[1] = bounce. Returns bounce. Callers: Pickup_Update. matching. —
 - Pickup_Update — pickup update (unk_170 of type 0x46): heading += 0x300; lifetime unk_54 > 0 counts
   down, at 0 Obj_StartFadeOut(obj, 0, 0x20); unk_54 == 0 (taken) → update = Obj_NoOp,
   Obj_StartFadeOut(obj, 0, 0x100); bounces (Pickup_Bounce) while (s32)unk_40 > 100. Callers:

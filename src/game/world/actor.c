@@ -1461,36 +1461,28 @@ void Obj_UpdateSector(Object *obj, s32 x, s32 z) {
 
 /* Moves a bouncing pickup: gravity plus `bounce` / 4 upward, horizontal velocity, landing; on
  * landing it bounces again at 3/4 of `bounce`. Returns the new bounce speed. */
-/* NON_MATCHING: obj/bounce are allocated to $s0/$s1 (ROM $s1/$s0) and the float registers
- * differ; the ROM also stores gFloorY after worldPos[1]. */
-#ifdef NON_MATCHING
 s32 Pickup_Bounce(Object *obj, s32 bounce) {
     f32 ticks;
-    f32 dx;
-    f32 dz;
     s32 landed;
+    s32 ret;
 
     Obj_SavePos(obj);
     ticks = gDeltaTicks;
-    dx = obj->vel[0] * ticks / 100.0f;
-    dz = obj->vel[2] * ticks / 100.0f;
     obj->vel[1] = obj->vel[1] + (f32)(bounce >> 2) * gDeltaTime - gDeltaTime * 11500.0f;
+    obj->worldPos[0] += obj->vel[0] * ticks / 100.0f;
     gFloorY = obj->floorY;
     obj->worldPos[1] += obj->vel[1] * gDeltaTime;
-    obj->worldPos[0] += dx;
-    obj->worldPos[2] += dz;
+    obj->worldPos[2] += obj->vel[2] * ticks / 100.0f;
     landed = Obj_MoveAndLand(obj, 0);
     obj->floorY = gFloorY;
+    ret = bounce;
     if (landed) {
         obj->worldPos[1] = gFloorY + 1.0f;
-        bounce = bounce * 0.75;
-        obj->vel[1] = bounce;
+        ret = ret * 0.75;
+        obj->vel[1] = ret;
     }
-    return bounce;
+    return ret;
 }
-#else
-INCLUDE_ASM("src/game/world/actor", Pickup_Bounce);
-#endif
 
 /* Pickup update: spins; counts down its lifetime (> 0) and fades out at 0; a pickup with
  * lifetime 0 is taken (Obj_StartFadeOut); bounces while bounce > 100. */
