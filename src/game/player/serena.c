@@ -328,9 +328,8 @@ void Serena_Die(Object *obj) {
     }
 }
 
-/* Pitch angle (+0x2000) from the eye of `obj` to the head of `target`. */
-#ifdef NON_MATCHING
-/* NON_MATCHING: `head` is kept in $v1 instead of $v0 (8 instructions). */
+/* Pitch angle (+0x2000) from the eye of `obj` to the head of `target` (Mnem targets and spouts:
+ * their origin). */
 s32 Serena_AimPitch(Object *obj, Object *target) {
     f32 d[3];
     s32 eye = 200;
@@ -350,13 +349,15 @@ s32 Serena_AimPitch(Object *obj, Object *target) {
             head = 165;
             break;
         default:
-            if (target->type < 30) {
-                head = 0;
-                if (target->type >= 28) {
+            switch (target->type) {
+                default:
+                    head = 230;
                     break;
-                }
+                case OBJ_TYPE_MNEM_TARGET:
+                case OBJ_TYPE_MNEM_SPOUT:
+                    head = 0;
+                    break;
             }
-            head = 230;
             break;
     }
     d[0] = target->worldPos[0] - obj->worldPos[0];
@@ -364,9 +365,6 @@ s32 Serena_AimPitch(Object *obj, Object *target) {
     d[2] = target->worldPos[2] - obj->worldPos[2];
     return WrapAngleS16(atan2s(d[1], sqrtf(d[0] * d[0] + d[2] * d[2]))) + 0x2000;
 }
-#else
-INCLUDE_ASM("src/game/player/serena", Serena_AimPitch);
-#endif
 
 /* Jump: R (outside areas 0x18-0x2B and 0x37-0x3B) starts a jump from the ground (groundState 0 or
  * -3) with animation 0x72; then applies gravity, weaker while the jump (groundState 1) lasts. */

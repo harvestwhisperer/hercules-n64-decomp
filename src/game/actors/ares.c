@@ -1724,11 +1724,8 @@ void Warrior_WaitDialog(Object *obj) {
  * splitting always blocks; dazed, stunned (Warrior_SpellHitUpdate), flashStep == -1, spellHit or
  * hurt never; otherwise one time in three (MSLOT_UNK_20, Ares) or four blocks, with a spark and a
  * clang. */
-#ifdef NON_MATCHING
-/* roll lands in $a0 (ROM: $v0, the guRandom result) and blocked is set in $v0 and copied to $s1. */
 s32 Warrior_TryBlock(Object *obj) {
     s32 blocked;
-    s32 roll;
 
     if (obj->anim == obj->vars.warrior.animBase + ANIM_WARRIOR_BLOCK) {
         return 1;
@@ -1740,11 +1737,18 @@ s32 Warrior_TryBlock(Object *obj) {
         && (obj->anim < obj->vars.warrior.animBase + ANIM_WARRIOR_HURT1
             || obj->anim >= obj->vars.warrior.animBase + ANIM_WARRIOR_DAZED)) {
         if (obj->vid == MSLOT_UNK_20 || obj->vid == MSLOT_ARES) {
-            roll = guRandom() % 3;
+            if (guRandom() % 3 == 0) {
+                blocked = TRUE;
+            } else {
+                blocked = FALSE;
+            }
         } else {
-            roll = guRandom() & 3;
+            if ((guRandom() & 3) == 0) {
+                blocked = TRUE;
+            } else {
+                blocked = FALSE;
+            }
         }
-        blocked = roll == 0;
         if (blocked) {
             Spark_Create(obj->worldPos[0], obj->worldPos[1] + obj->height - 50.0f, obj->worldPos[2]);
             Audio_PlaySfxAt(guRandom() % 2 + SFX0_UNK_134, 0, 4000.0f, obj->worldPos, 0);
@@ -1753,9 +1757,6 @@ s32 Warrior_TryBlock(Object *obj) {
     }
     return 0;
 }
-#else
-INCLUDE_ASM("src/game/actors/ares", Warrior_TryBlock);
-#endif
 
 /* Picks an attack when close to the player. Models
  * MSLOT_UNK_14-MSLOT_UNK_18/MSLOT_UNK_23-MSLOT_UNK_32: lunge ANIM_WARRIOR_LUNGE1, swings

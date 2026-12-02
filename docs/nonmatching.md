@@ -84,18 +84,18 @@ block and is allocated first) from a near-tie in priority (`Solid_Contact`: 0.42
 `suspect` or `different`. `fix` is `match` (a C change gives a full `.text` match, tested on a
 copy), `partial`, or `tool` (fixed in the toolchain emulation).
 
-### Snapshot (2026-11-28, 75 functions)
+### Snapshot (2026-12-01, 73 functions)
 
 | tier | count |
 |---|---|
 | T0 | 1 |
-| A | 10 |
-| B | 21 |
+| A | 9 |
+| B | 20 |
 | C | 43 |
 | D | 0 |
 | E | 0 |
 
-The review covered 167 functions. 92 of them now match with the fixes below, and the 8
+The review covered 167 functions. 94 of them now match with the fixes below, and the 8
 behaviour differences are fixed in the C; those six functions that still don't match are tier C.
 
 The most common tags are:
@@ -200,6 +200,8 @@ Checks that find this kind of bug:
 | `DrawScreenGourQuad` | early `if (base == -1) { DebugPrintf(...); return FALSE; }`, then the body and `return TRUE;`, no `ret` |
 | `ParticleGen_UpdateDust` | `pos[1]` stored after `pos[2]` when spawning; `scaleY += 0.4f` after `scaleX`; `do { if (--liveCount == 0 && dustCount == count) return 2; } while (0);` |
 | `Sky_Draw` | `RotMat_LoadObj` in each branch (no `rot` local); `if (!(<first 8 tests>)) restored = 0; else restored = sTintB >= 255;`; `flash` as a ternary |
+| `Warrior_TryBlock` | per branch `if (guRandom() % 3 == 0) blocked = TRUE; else blocked = FALSE;` (and `& 3`), no `roll` local |
+| `Serena_AimPitch` | the type test as a nested `switch (target->type) { default: head = 230; break; case OBJ_TYPE_MNEM_TARGET: case OBJ_TYPE_MNEM_SPOUT: head = 0; break; }` |
 | `Obj_Distance` | none needed: `modern-asn64.py` now puts a `nop` between a mul and a `mul.s` hoisted out of the next branch's delay slot, as asn64 does |
 
 `FrontEnd_LanguageMenuUpdate` (T0) matches `.text`, but its `{255,255,255,255}` initializer is
@@ -284,6 +286,20 @@ When the ROM branches where ours computes a store-flag `and`, split `if (a && b)
 (`Player_FindAimTarget`). Nested ifs also avoid gcc folding two tests of one operand into an
 unsigned range check (`Obj_FindTypeRange`). `x = TRUE; if (c1) x = FALSE; if (c2) x = FALSE;`
 compiles to the branch-free `& -(...)` form (`OlympusBlockWarp_Update`).
+
+**A comparison stored as if/else, not as a value.** `b = x % 3 == 0;` hands `b` to the `%`
+expansion as its target, so quotient and remainder reuse `b`'s pseudo (11 references instead of
+4), and `b` takes `$s0` from `obj`. With `r = x % 3; b = r == 0;` the quotient reuses `r` and `r`
+cannot get `$v0`. `if (x % 3 == 0) b = TRUE; else b = FALSE;` expands the `%` into fresh
+temporaries and jump.c turns the if/else into the store-flag `sltiu` straight into `b`, as the ROM
+has it (`Warrior_TryBlock`).
+
+**A two-value range as a nested `switch`.** Two `slti` tests on one field, with the zero
+assignment in the second branch's delay slot, came from `switch (t) { default: x = 230; break;
+case 28: case 29: x = 0; break; }`. Listing `default:` first matters (with it last: 11 rows).
+`if (28 <= t && t < 30) x = 0; else x = 230;` and its variants become the branch-free
+`slti`/`negu`/`andi`, and `x = 0` before the second test keeps `x` live across it
+(`Serena_AimPitch`).
 
 **If/else arms instead of a default.** An if/else that assigns in both arms, in place of a
 default overridden by an `if` (`Area_MakeDialogNames`), and identical stores written in both arms
@@ -379,7 +395,16 @@ These are recurring differences without a recipe yet. They are the most valuable
 because one solution would apply to several functions.
 
 - **Float register reuse.** The ROM reuses a dead literal's `$f` register (`AmbientParticle_Fall`,
-  `Fire_Create`, `ParticleGen_UpdateShots`).
+  `Fire_Create`, `ParticleGen_UpdateShots`). In `Satyr_Stranded` the closing
+  `obj->rotY = atan2s(gPlayer->worldPos[0] - obj->worldPos[0], ...)` compiles to the ROM's
+  `$f2` in the five other satyr.c functions that have it, and only this function's ROM reuses
+  `$f0`; locals `dx`/`dz` (either order), a `player` local, an `angle` local: no change.
+- **A copy the compiler should have propagated.** `CollapsingHut_Update` and `Spawner_Contact`
+  keep a value in one register and a copy in another (the test on one, the uses on the other),
+  where ours propagates a single register (and in `CollapsingHut_Update` the constant 1 from the
+  `done == 1` test). Every source form tried gives identical code: assignment in the test, before
+  it or after it, block-scoped or function-scoped variable, `if (x != 1) return;`, `u32`, a
+  one-case `switch`.
 - **A constant reloaded at each use.** The ROM loads 1 again at each use across an `if`, where ours
   keeps one register (`SpellGlow_Create`); `Dummy_Init` keeps 100 in `$v1` where ours reuses `$v0`.
 - **Unmerged tails in `Iolaus_ScanContacts`.** gcc's jump pass cross-jumps both branches into the

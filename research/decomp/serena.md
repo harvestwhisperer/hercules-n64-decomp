@@ -76,7 +76,7 @@ readables `vars.readable`, GENOBJ cameras `vars.genObjCamera`, floor surface `va
 | `Serena_Create` | create the player form (type 0xD, `unk_170 = Serena_Update`, health 1500), set up the walk path | `tu_0A450/Area_Enter` | NON_MATCHING: `-1` constant and slot stores scheduled differently (14 insns) | `Serena_Create` (tentative) |
 | `Serena_Init` | the same on an existing object | `tu_0A450/Player_Switch` | matching | `Serena_Init` (tentative) |
 | `Serena_Die` | death: fall, fade sfx/music/model, then free tag 9 and `GameOver_Update` (sets `gGameOver`; the game-over sequence, unconfirmed) | `unk_170` from `Serena_Update` | matching | `Serena_Die` (tentative) |
-| `Serena_AimPitch` | pitch (+0x2000) from her eye (275; others 200) to a target's head (player types 1–4: 225, 5: 165, types 0x1C/0x1D: 0, else 230) | `Serena_Update` | NON_MATCHING: `head` in `$v1` not `$v0` (8 insns) | `Serena_AimPitch` (tentative) |
+| `Serena_AimPitch` | pitch (+0x2000) from her eye (275; others 200) to a target's head (player types 1–4: 225, 5: 165, Mnem targets/spouts (types 0x1C/0x1D): 0, else 230) | `Serena_Update` | matches: the type test is a nested `switch` with `default:` first | `Serena_AimPitch` (tentative) |
 | `Serena_Jump` | jump: R (`gContPressed & 0x10`) outside areas 0x18–0x2B/0x37–0x3B; vel 2700, gravity 11500 − 475 while jumping, 5750 otherwise. p2000: L (0x20) high jump 7600 | `Serena_Update`, `tu_0A450/Player_Slide` | matching (us, p2000) | `Serena_Jump` (tentative) |
 | `Serena_Update` | main player update (see the code comment) | `unk_170`; tested by `Pause_Update`, `tu_0A450/Player_Slide`, `Player_GiveControl` | NON_MATCHING: register allocation / layout (0x1448 vs 0x1430) | `Serena_Update` (tentative) |
 | `Serena_UpdateSector` | sector change: camera-path sectors (kind 1: walk path / fixed camera), kind 3 sets `gSectorWeather`, `Camera_SetSectorPreset`; leaving all sectors restores the follow camera. String `"Camera index: %d referes to invalid path.\n"` | `Serena_Update` | matching | `Serena_UpdateSector` (tentative) |
@@ -192,8 +192,9 @@ target, s32)` fires the arrow).
   needs the comparison in its own variable first (`skip = demo != 0; ... count - skip`),
   `Serena_WalkPath`.
 - A `switch` with case lists (`case 1: case 2: case 3: case 4:`, `case 5:`) reproduces the
-  `blez`/`slti`/`bnel` tree of `Serena_AimPitch`; the nested type test needed
-  `if (t < 0x1E) { head = 0; if (t >= 0x1C) break; } head = 230;` for its branch shape.
+  `blez`/`slti`/`bnel` tree of `Serena_AimPitch`; the nested type test is a second `switch`
+  with `default:` listed before `case 0x1C: case 0x1D:` (the range gives the two `slti` tests;
+  an if/else on the range becomes branch-free `negu`/`andi`).
 - `Serena_Footsteps` matched only after copying the surface parameter into a local
   (`s32 sfx = surface;`), which fixes the prologue save order.
 - `Player_FindAimTarget`'s 0x18-byte gap below its locals is an unused `f32 unused[6]` declared before
