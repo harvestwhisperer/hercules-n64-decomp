@@ -959,11 +959,9 @@ void Serena_UpdateSector(Object *obj) {
  * the first-person view (camera mode 4) shoots the aim target directly: head 99999 or body 50
  * damage (Braxis 100/5) with a hit effect. Z locks on to the nearest enemy, again cycles the
  * target, held for a second releases it. Then picks the movement animation: walk 0x60, run
- * 0x61, idle 0x62, or 0x63-0x66 by direction while locked on. */
-#ifdef NON_MATCHING
-/* NON_MATCHING: register allocation and block layout. */
-void Serena_Actions(Object *obj, s32 animDone) {
-    AimTarget *aim = &gAimTarget;
+ * 0x61, idle 0x62, or 0x63-0x66 by direction while locked on. Declared s32 but returns no value
+ * (as in the ROM). */
+s32 Serena_Actions(Object *obj, s32 animDone) {
     SkaAnim *anim = obj->skaAnim;
     s32 damage = 0;
     s32 force = 0;
@@ -972,8 +970,13 @@ void Serena_Actions(Object *obj, s32 animDone) {
     s32 i;
     s32 quadrant;
     s32 turn;
+    s32 arg11;
 
-    Player_ChooseAttack(obj, obj->vars.serena.lockTarget);
+    if (obj->vars.serena.lockTarget != NULL) {
+        Player_ChooseAttack(obj, obj->vars.serena.lockTarget);
+    } else {
+        Player_ChooseAttack(obj, NULL);
+    }
     if (obj->vars.serena.groundState == 1) {
         if (animDone) {
             ModelActor_StartAnim(obj, ANIM_SERENA_IDLE, 256);
@@ -989,7 +992,11 @@ void Serena_Actions(Object *obj, s32 animDone) {
                 gAimGaugePitch = (anim->time + 1.0f) / anim->data->keyCount;
                 gAimPitch = (s32)(gAimGaugePitch * 16384.0f) - 0x2000;
             }
-            Arrow_CreatePlayer(obj, obj->vars.serena.lockTarget, 0);
+            if (obj->vars.serena.lockTarget != NULL) {
+                Arrow_CreatePlayer(obj, obj->vars.serena.lockTarget, 0);
+            } else {
+                Arrow_CreatePlayer(obj, NULL, 0);
+            }
             Rumble_SendCmd(3, 0);
             Rumble_SendCmd(2, 5);
             Rumble_SendCmd(4, 0);
@@ -1012,86 +1019,96 @@ void Serena_Actions(Object *obj, s32 animDone) {
             Rumble_SendCmd(3, 0);
             Rumble_SendCmd(2, 5);
             Rumble_SendCmd(4, 0);
-            target = aim->obj;
-            if (target == NULL) {
-                Audio_PlaySfxAt(guRandom() % 2 + SFX0_UNK_40, 0, 5000.0f, obj->worldPos, 0);
-                return;
-            }
-            Audio_PlaySfxAt(SFX0_UNK_43, 0, 5000.0f, obj->worldPos, 0);
-            target->alerted = 1;
-            if (aim->box == 0) {
-                damage = 99999;
-                if (target->type == OBJ_TYPE_HARPY) {
-                    force = 40;
-                } else if (target->type == OBJ_TYPE_BRAXIS) {
-                    damage = 100;
-                } else {
-                    force = target->height - 40.0f;
-                    force = force < 0 ? 0 : force;
+            target = gAimTarget.obj;
+            if (target != NULL) {
+                Audio_PlaySfxAt(SFX0_UNK_43, 0, 5000.0f, obj->worldPos, 0);
+                target->alerted = 1;
+                if (gAimTarget.box == 0) {
+                    damage = 99999;
+                    switch (target->type) {
+                        case OBJ_TYPE_HARPY:
+                            force = 40;
+                            break;
+                        case OBJ_TYPE_BRAXIS:
+                            damage = 100;
+                            break;
+                        default:
+                            force = target->height - 40.0f;
+                            force = force < 0 ? 0 : force;
+                            break;
+                    }
+                } else if (gAimTarget.box == 1) {
+                    damage = 50;
+                    switch (target->type) {
+                        case OBJ_TYPE_HARPY:
+                            force = 0;
+                            break;
+                        case OBJ_TYPE_BRAXIS:
+                            damage = 5;
+                            break;
+                        default:
+                            force = target->height - 100.0f;
+                            force = force < 0 ? 0 : force;
+                            break;
+                    }
                 }
-            } else if (aim->box == 1) {
-                damage = 50;
-                if (target->type == OBJ_TYPE_HARPY) {
-                    force = 0;
-                } else if (target->type == OBJ_TYPE_BRAXIS) {
-                    damage = 5;
-                } else {
-                    force = target->height - 100.0f;
-                    force = force < 0 ? 0 : force;
+                if (damage == 0) {
+                    return;
                 }
-            }
-            if (damage == 0) {
-                return;
-            }
-            if (target->type < 30 ? target->type >= 28 : FALSE) {
-                ParticleGen_Create(5, target->worldPos, 0, 30, 30, 0, (Object *)0x23, (Object *)force,
-                              700, 300, -1300, (void *)0xC, 2);
+                if (target->type < 30 ? target->type < 28 : TRUE) {
+                    arg11 = 0xF;
+                    ParticleGen_Create(6, target->worldPos, 0, 30, 30, 0, (Object *)0xC, (Object *)force,
+                                  700, 300, -1300, (void *)arg11, 2);
+                } else {
+                    arg11 = 0xC;
+                    ParticleGen_Create(5, target->worldPos, 0, 30, 30, 0, (Object *)0x23, (Object *)force,
+                                  700, 300, -1300, (void *)arg11, 2);
+                }
+                switch (target->type) {
+                    case OBJ_TYPE_MINOTAUR:
+                        Minotaur_Collide(target, NULL, NULL, 0, damage, 20, 0, 1);
+                        break;
+                    case OBJ_TYPE_CYCLOPS:
+                        Cyclops_Collide(target, NULL, NULL, 0, damage, 20, 0, 0, 1);
+                        break;
+                    case OBJ_TYPE_WARRIOR:
+                        Warrior_Collide(target, NULL, NULL, 0, damage, 20, 0, 0, 1, 1);
+                        break;
+                    case OBJ_TYPE_THIEF:
+                        Thief_Contact(target, NULL, NULL, 0, damage, 20, 0, 0, 1);
+                        break;
+                    case OBJ_TYPE_WOLF:
+                        Wolf_Contact(target, NULL, NULL, 0, damage, 20, 0, 1);
+                        break;
+                    case OBJ_TYPE_DUMMY:
+                        Dummy_Hit(target, NULL, NULL, 0, damage, 20, 0, 1);
+                        break;
+                    case OBJ_TYPE_SATYR:
+                        Satyr_Collide(target, NULL, NULL, 0, damage, 20, 0, 0, 1);
+                        break;
+                    case OBJ_TYPE_WITCH:
+                        Witch_Contact(target, NULL, NULL, 0, damage, 20, 0, 1);
+                        break;
+                    case OBJ_TYPE_HARPY:
+                        Harpy_Contact(target, NULL, NULL, 0, damage, 20, 0, 1);
+                        break;
+                    case OBJ_TYPE_MNEM_TARGET:
+                    case OBJ_TYPE_MNEM_SPOUT:
+                        Obj_SubtractHealth(target, 50);
+                        gEnemyHealthBar->vars.enemyHealthBar.target = target;
+                        gEnemyHealthBar->vars.enemyHealthBar.health = target->health;
+                        gEnemyHealthBar->vars.enemyHealthBar.maxHealth = target->maxHealth;
+                        gEnemyHealthBar->vars.enemyHealthBar.timer = 160;
+                        break;
+                    case OBJ_TYPE_BRAXIS:
+                        Obj_TakeDamage(NULL, target, damage);
+                        Braxis_Hurt(target);
+                        target->unk_28 = 170;
+                        target->vars.actor.flashStep = 40;
+                        break;
+                }
             } else {
-                ParticleGen_Create(6, target->worldPos, 0, 30, 30, 0, (Object *)0xC, (Object *)force,
-                              700, 300, -1300, (void *)0xF, 2);
-            }
-            switch (target->type) {
-                case OBJ_TYPE_MINOTAUR:
-                    Minotaur_Collide(target, NULL, NULL, 0, damage, 20, 0, 1);
-                    break;
-                case OBJ_TYPE_CYCLOPS:
-                    Cyclops_Collide(target, NULL, NULL, 0, damage, 20, 0, 0, 1);
-                    break;
-                case OBJ_TYPE_WARRIOR:
-                    Warrior_Collide(target, NULL, NULL, 0, damage, 20, 0, 0, 1, 1);
-                    break;
-                case OBJ_TYPE_THIEF:
-                    Thief_Contact(target, NULL, NULL, 0, damage, 20, 0, 0, 1);
-                    break;
-                case OBJ_TYPE_WOLF:
-                    Wolf_Contact(target, NULL, NULL, 0, damage, 20, 0, 1);
-                    break;
-                case OBJ_TYPE_DUMMY:
-                    Dummy_Hit(target, NULL, NULL, 0, damage, 20, 0, 1);
-                    break;
-                case OBJ_TYPE_SATYR:
-                    Satyr_Collide(target, NULL, NULL, 0, damage, 20, 0, 0, 1);
-                    break;
-                case OBJ_TYPE_WITCH:
-                    Witch_Contact(target, NULL, NULL, 0, damage, 20, 0, 1);
-                    break;
-                case OBJ_TYPE_HARPY:
-                    Harpy_Contact(target, NULL, NULL, 0, damage, 20, 0, 1);
-                    break;
-                case OBJ_TYPE_MNEM_TARGET:
-                case OBJ_TYPE_MNEM_SPOUT:
-                    Obj_SubtractHealth(target, 50);
-                    gEnemyHealthBar->vars.enemyHealthBar.target = target;
-                    gEnemyHealthBar->vars.enemyHealthBar.health = target->health;
-                    gEnemyHealthBar->vars.enemyHealthBar.timer = 160;
-                    gEnemyHealthBar->vars.enemyHealthBar.maxHealth = target->maxHealth;
-                    break;
-                case OBJ_TYPE_BRAXIS:
-                    Obj_TakeDamage(NULL, target, damage);
-                    Braxis_Hurt(target);
-                    target->unk_28 = 170;
-                    target->vars.actor.flashStep = 40;
-                    break;
+                Audio_PlaySfxAt(guRandom() % 2 + SFX0_UNK_40, 0, 5000.0f, obj->worldPos, 0);
             }
         } else {
             Audio_PlaySfxAt(guRandom() % 2 + SFX0_UNK_45, 0, 5000.0f, obj->worldPos, 0);
@@ -1162,9 +1179,9 @@ void Serena_Actions(Object *obj, s32 animDone) {
         if (obj->vars.serena.lockTarget != NULL) {
             quadrant = (gStickAngle >> 14) & 3;
             turn = WrapAngleS16(gCamera->rotY + gStickAngle - obj->rotY);
-            if (turn >= -0x2000 && turn < 0x2000) {
+            if (IN_RANGE(turn, -0x2000, 0x2000)) {
                 ModelActor_SwitchAnim(obj, ANIM_SERENA_STRAFE_FORWARD, obj->vars.serena.stickSpeed * 8);
-            } else if (turn < -0x6000 || turn >= 0x6000) {
+            } else if (!IN_RANGE(turn, -0x6000, 0x6000)) {
                 ModelActor_SwitchAnim(obj, ANIM_SERENA_STRAFE_BACK, obj->vars.serena.stickSpeed * 8);
             } else {
                 if (quadrant & 2) {
@@ -1172,9 +1189,9 @@ void Serena_Actions(Object *obj, s32 animDone) {
                 } else {
                     ModelActor_SetAnim(obj, ANIM_SERENA_STRAFE_SIDE_2, obj->vars.serena.stickSpeed * 8);
                 }
-                obj->vars.serena.actionState = 0;
-                return;
             }
+            obj->vars.serena.actionState = 0;
+            return;
         } else if (obj->vars.serena.stickSpeed >= 51) {
             ModelActor_SwitchAnim(obj, ANIM_SERENA_RUN, obj->vars.serena.stickSpeed * 8);
         } else if (obj->vars.serena.stickSpeed >= 21) {
@@ -1192,14 +1209,13 @@ void Serena_Actions(Object *obj, s32 animDone) {
             }
             ModelActor_SwitchAnim(obj, ANIM_SERENA_WALK, obj->vars.serena.stickSpeed * 26);
         }
+        obj->vars.serena.actionState = 0;
+        return;
     } else {
         ModelActor_SwitchAnim(obj, ANIM_SERENA_IDLE, 256);
     }
     obj->vars.serena.actionState = 0;
 }
-#else
-INCLUDE_ASM("src/game/player/serena", Serena_Actions);
-#endif
 
 /* Collision scan of the player against every object: contact handlers of the enemies and
  * townspeople (hit taken: hurt sound, Serena_TakeHit), then the nearest object to interact with

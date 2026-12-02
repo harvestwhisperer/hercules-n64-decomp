@@ -84,33 +84,33 @@ block and is allocated first) from a near-tie in priority (`Solid_Contact`: 0.42
 `suspect` or `different`. `fix` is `match` (a C change gives a full `.text` match, tested on a
 copy), `partial`, or `tool` (fixed in the toolchain emulation).
 
-### Snapshot (2026-12-01, 61 functions)
+### Snapshot (2026-12-01, 60 functions)
 
 | tier | count |
 |---|---|
 | T0 | 1 |
 | A | 10 |
 | B | 18 |
-| C | 32 |
+| C | 31 |
 | D | 0 |
 | E | 0 |
 
-The review covered 167 functions. 106 of them now match with the fixes below, and the 8
+The review covered 167 functions. 107 of them now match with the fixes below, and the 8
 behaviour differences are fixed in the C; those six functions that still don't match are tier C.
 
 The most common tags are:
 
 | tag | functions |
 |---|---|
-| `cascade` | 25 |
+| `cascade` | 24 |
 | `frame` | 23 |
-| `cross-jump` | 15 |
-| `reg-s-perm` | 21 |
-| `block-order` | 14 |
+| `cross-jump` | 14 |
+| `reg-s-perm` | 20 |
+| `block-order` | 13 |
 | `reg-extra-sreg` | 11 |
 | `reg-temp` | 8 |
 | `const-materialize` | 8 |
-| `sched-other` | 14 |
+| `sched-other` | 13 |
 | `addr-calc` | 10 |
 
 Many existing `NON_MATCHING` comments were incomplete or wrong (`comment_accurate: false` in the
@@ -211,6 +211,7 @@ Checks that find this kind of bug:
 | `Thief_Approach`, `Wolf_Fight` | `anim` set only where it differs: the run anim first inside `if (Obj_TakeAttackSlot(obj))`, the stand anim in the inner `else` next to `speed = 256` (see "Delay slots, loop notes and reorg" below) |
 | `Cat_Update` | the cases that set an anim end with `break` to the common `obj->vars.cat.state = state;` instead of storing the state and returning; case 0's then/else as if/else; `gCatHomeHeading` stored before the `gCatHome[]` stores and both `gCatHomeToTarget[]` after them; case 3's `state = 0;` after its `ModelActor_SetAnim` call (see "Store-and-return copies of the code after a switch" below) |
 | `Hercules_Actions` | declared `s32` with bare `return;` (see "Empty delay slots before a return" below); one flag for both `switch`es (carry anim, then grab anim); `step + ANIM_...` passed straight to the anim call and stored again in `gLiftAnim`, no `anim` temp; the throw sfx and the walk/wade anim as two calls in an if/else, not a selected variable; the `gThrownObject` test as `if (A && B) blocked = TRUE; else if (C && D) blocked = TRUE;` (the ROM reloads `kind` and `gThrownObject` for the second test); `actionState = 0; return;` at the end of the moving branch; push-block stores requested, heading, delay; climb `groundState = -1` after `climb.top` |
+| `Serena_Actions` | declared `s32` with bare `return;`; `Player_ChooseAttack` and `Arrow_CreatePlayer` as two calls, `if (lockTarget != NULL) f(obj, lockTarget); else f(obj, NULL);` (see "A select that is two calls" below); `gAimTarget.` directly, no `aim` pointer; the no-target sfx as the `else` of `if (target != NULL) {...}`; the harpy/braxis/default damage tests as `switch`es; the effect test as `target->type < 30 ? target->type < 28 : TRUE` with the type-6 call first and its last argument through a local (`arg11 = 0xF;`); health-bar stores target, health, maxHealth, timer; `IN_RANGE` / `!IN_RANGE` for the strafe tests; `actionState = 0; return;` closing the lock-on and the moving branches |
 | `Obj_Distance` | none needed: `modern-asn64.py` now puts a `nop` between a mul and a `mul.s` hoisted out of the next branch's delay slot, as asn64 does |
 
 `FrontEnd_LanguageMenuUpdate` (T0) matches `.text`, but its `{255,255,255,255}` initializer is
@@ -443,6 +444,24 @@ no value. reorg counts the return-value register as live at the end of a functio
 `Hercules_Actions` is `s32` with bare `return;`, as `Hercules_Attack` falls off
 its end.
 
+**A select that is two calls.** When the ROM loads a field into `$a1`, then
+`bnez $a1, call` over `a0 = obj; a1 = 0`, the source called the function twice:
+`if (p != NULL) f(obj, p); else f(obj, NULL);`. jump2 merges the `jal`s, and cse deletes the taken
+path's `a0 = obj` because `$a0` still holds the argument. Neither `p ? p : NULL` nor `p ?: NULL`
+works (fold turns both into `p`), and `x = NULL; if (p) x = p;` or an if/else assigning a variable
+becomes jump.c's branch-free `sltu/negu/and`. The branch also ends cse's path, so constants set
+before it (`$s5 = 1`, `force = 0`) are no longer known further down, and the ROM sets them again
+(`Serena_Actions`).
+
+**Range tests that stay two branches.** `IN_RANGE(x, lo, hi)` is `x >= lo ? x < hi : FALSE`, which
+fold does not merge into one unsigned compare; write `!IN_RANGE(...)` for the `x < lo || x >= hi`
+form. `lo <= x && x < hi` and its `||` form are always merged.
+
+**A constant argument stored late.** When the ROM loads a constant stack argument into its own
+register at the top of the call setup and stores it last, the source passed a variable
+(`arg11 = 0xF; f(..., arg11, ...)`): cse cannot put a constant into a store, so the pseudo lives
+from its assignment and gets a register of its own (`Serena_Actions`).
+
 **An `||` of two `&&` tests and an `else if`.** `if ((A && B) || (C && D))` lets cse follow the
 jump from `A` into the `C` test (its label has one use), so values loaded for `A`/`B` are reused.
 `if (A && B) x = 1; else if (C && D) x = 1;` gives the else label two jumps and the ROM's reloads
@@ -548,8 +567,8 @@ because one solution would apply to several functions.
 - **A `mult` by a constant held in a register** (`Dialog_Update`: `145 + (i+1)*10`). The
   multiplier was probably a variable.
 - **Two vertex pointers per quad** (`vtx`, `vtx + 0xA`) in `Weather_Draw` and `Ambient_Draw`.
-- **An unfoldable select:** the ROM passes the field at 0x54 through `x ? x : 0` (`Serena_Actions`,
-  `Serena_Update`).
+- **An unfoldable select:** the ROM passes the field at 0x54 through `x ? x : 0` (`Serena_Update`);
+  in `Serena_Actions` this was two calls (see "A select that is two calls").
 - **`ska_decode_key`:** the ROM's bit reader switches on the leftover bit count (1..7), with a
   constant mask per case, inlined 9 times. It probably needs the original macro.
 - **The `Model_Convert` slot range test and frame size.**
