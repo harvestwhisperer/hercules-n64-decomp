@@ -1251,7 +1251,9 @@ void Warrior_Update(Object *obj) {
  * (Warrior_KnockedDown) once the damage taken reaches knockdownDamage or when `knockDown` is set,
  * else is hurt (Warrior_Hurt). Returns bit 0 = took a hit, bit 1 = hit `other`. */
 #ifdef NON_MATCHING
-/* Block layout differs (the ROM sets the size limits on each exit path; 0x1074 vs 0x12B0). */
+/* NON_MATCHING: the ROM loads ParticleGen's argument 15 into $v1 right after each
+ * Audio_PlaySfxAt call (ours: $v0, late), and its knock-back abs() is the in-place $v0 form with
+ * the Obj_InView arguments set before it (ours copies the angle to $v1; one instruction longer). */
 s32 Warrior_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damage, s32 arg5,
                   s32 pushOther, s32 knockDown, s32 arg8, s32 canBlock) {
     s32 result = 0;
@@ -1310,15 +1312,19 @@ s32 Warrior_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 dam
                             ParticleGen_Create(6, other->worldPos, 0, 16, 16, 0, (Object *)11,
                                           (Object *)(s32)(other->height - 50.0f), 300, 150, -1300, (void *)15, 1);
                         }
-                        if (!Obj_TakeDamage(obj, other, 25 << isAres)) {
-                            result |= 2;
-                        } else {
+                        if (Obj_TakeDamage(obj, other, 25 << isAres)) {
                             other->unk_28 = 0;
                             obj->vars.warrior.state = 0;
                             obj->vars.warrior.mode.wander.timers = 0;
                             obj->vars.warrior.mode.wander.heading = 0;
+                        } else {
+                            result |= 2;
                         }
                     }
+                    sizeX = 200;
+                    sizeY = 500;
+                    sizeZ = 200;
+                    minDist = 200;
                     break;
                 case ANIM_WARRIOR_SWING2:
                 case ANIM_UNK_233:
@@ -1337,15 +1343,19 @@ s32 Warrior_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 dam
                             ParticleGen_Create(6, other->worldPos, 0, 16, 16, 0, (Object *)11,
                                           (Object *)(s32)(other->height - 50.0f), 300, 150, -1300, (void *)15, 1);
                         }
-                        if (!Obj_TakeDamage(obj, other, 35 << isAres)) {
-                            result |= 2;
-                        } else {
+                        if (Obj_TakeDamage(obj, other, 35 << isAres)) {
                             other->unk_28 = 0;
                             obj->vars.warrior.state = 0;
                             obj->vars.warrior.mode.wander.timers = 0;
                             obj->vars.warrior.mode.wander.heading = 0;
+                        } else {
+                            result |= 2;
                         }
                     }
+                    sizeX = 200;
+                    sizeY = 500;
+                    sizeZ = 200;
+                    minDist = 200;
                     break;
                 case ANIM_WARRIOR_LUNGE1:
                 case ANIM_WARRIOR_LUNGE2:
@@ -1378,15 +1388,19 @@ s32 Warrior_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 dam
                             ParticleGen_Create(6, other->worldPos, 0, 16, 16, 0, (Object *)11,
                                           (Object *)(s32)(other->height - 50.0f), 300, 150, -1300, (void *)15, 1);
                         }
-                        if (!Obj_TakeDamage(obj, other, 25 << isAres)) {
-                            result |= 2;
-                        } else {
+                        if (Obj_TakeDamage(obj, other, 25 << isAres)) {
                             other->unk_28 = 0;
                             obj->vars.warrior.state = 0;
                             obj->vars.warrior.mode.wander.timers = 0;
                             obj->vars.warrior.mode.wander.heading = 0;
+                        } else {
+                            result |= 2;
                         }
                     }
+                    sizeX = 200;
+                    sizeY = 500;
+                    sizeZ = 200;
+                    minDist = 200;
                     break;
                 case ANIM_WARRIOR_SPECIAL1:
                 case ANIM_WARRIOR_SPECIAL2:
@@ -1400,32 +1414,33 @@ s32 Warrior_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 dam
                             ParticleGen_Create(6, other->worldPos, 0, 16, 16, 0, (Object *)11,
                                           (Object *)(s32)(other->height - 50.0f), 300, 150, -1300, (void *)15, 1);
                         }
-                        if (!Obj_TakeDamage(obj, other, 25 << isAres)) {
-                            result |= 2;
-                        } else {
+                        if (Obj_TakeDamage(obj, other, 25 << isAres)) {
                             other->unk_28 = 0;
                             obj->vars.warrior.state = 0;
                             obj->vars.warrior.mode.wander.timers = 0;
                             obj->vars.warrior.mode.wander.heading = 0;
+                        } else {
+                            result |= 2;
                         }
                     }
+                    sizeX = 200;
+                    sizeY = 500;
+                    sizeZ = 200;
+                    minDist = 200;
                     break;
                 case ANIM_WARRIOR_LUNGE3:
                 case ANIM_UNK_220:
                     if (gPlayerInvulnTimer == 0) {
-                        switch (obj->anim) {
-                            case ANIM_WARRIOR_LUNGE3:
-                                if ((!(obj->animTime < 8.0) && obj->animTime < 14.0)
-                                    || (!(obj->animTime < 23.0) && obj->animTime < 28.0)) {
-                                    inHitFrames = TRUE;
-                                }
-                                break;
-                            case ANIM_UNK_220:
-                                if ((!(obj->animTime < 12.0) && obj->animTime < 17.0)
-                                    || (!(obj->animTime < 19.0) && obj->animTime < 25.0)) {
-                                    inHitFrames = TRUE;
-                                }
-                                break;
+                        if (obj->anim == ANIM_WARRIOR_LUNGE3) {
+                            if ((!(obj->animTime < 8.0) && obj->animTime < 14.0)
+                                || (!(obj->animTime < 23.0) && obj->animTime < 28.0)) {
+                                inHitFrames = TRUE;
+                            }
+                        } else if (obj->anim == ANIM_UNK_220) {
+                            if ((!(obj->animTime < 12.0) && obj->animTime < 17.0)
+                                || (!(obj->animTime < 19.0) && obj->animTime < 25.0)) {
+                                inHitFrames = TRUE;
+                            }
                         }
                     }
                     if (inHitFrames == TRUE && Obj_CanHit(obj, other, 0x6000, 265)) {
@@ -1442,15 +1457,19 @@ s32 Warrior_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 dam
                             ParticleGen_Create(6, other->worldPos, 0, 16, 16, 0, (Object *)11,
                                           (Object *)(s32)(other->height - 50.0f), 300, 150, -1300, (void *)15, 1);
                         }
-                        if (!Obj_TakeDamage(obj, other, 25 << isAres)) {
-                            result |= 2;
-                        } else {
+                        if (Obj_TakeDamage(obj, other, 25 << isAres)) {
                             other->unk_28 = 0;
                             obj->vars.warrior.state = 0;
                             obj->vars.warrior.mode.wander.timers = 0;
                             obj->vars.warrior.mode.wander.heading = 0;
+                        } else {
+                            result |= 2;
                         }
                     }
+                    sizeX = 200;
+                    sizeY = 500;
+                    sizeZ = 200;
+                    minDist = 200;
                     break;
                 case ANIM_WARRIOR_DASH1:
                 case ANIM_UNK_251:
@@ -1469,16 +1488,20 @@ s32 Warrior_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 dam
                             ParticleGen_Create(6, other->worldPos, 0, 16, 16, 0, (Object *)11,
                                           (Object *)(s32)(other->height - 50.0f), 300, 150, -1300, (void *)15, 1);
                         }
-                        if (!Obj_TakeDamage(obj, other, 38 << isAres)) {
-                            result |= 2;
-                        } else {
+                        if (Obj_TakeDamage(obj, other, 38 << isAres)) {
                             other->unk_28 = 0;
                             obj->vars.warrior.state = 0;
                             obj->vars.warrior.mode.wander.timers = 0;
                             obj->vars.warrior.mode.wander.heading = 0;
                             obj->vars.warrior.fight.move = 0;
+                        } else {
+                            result |= 2;
                         }
                     }
+                    sizeX = 200;
+                    sizeY = 500;
+                    sizeZ = 200;
+                    minDist = 200;
                     break;
                 case ANIM_WARRIOR_DASH2:
                 case ANIM_UNK_252:
@@ -1497,16 +1520,20 @@ s32 Warrior_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 dam
                             ParticleGen_Create(6, other->worldPos, 0, 16, 16, 0, (Object *)11,
                                           (Object *)(s32)(other->height - 50.0f), 300, 150, -1300, (void *)15, 1);
                         }
-                        if (!Obj_TakeDamage(obj, other, 41 << isAres)) {
-                            result |= 2;
-                        } else {
+                        if (Obj_TakeDamage(obj, other, 41 << isAres)) {
                             other->unk_28 = 0;
                             obj->vars.warrior.state = 0;
                             obj->vars.warrior.mode.wander.timers = 0;
                             obj->vars.warrior.mode.wander.heading = 0;
                             obj->vars.warrior.fight.move = 0;
+                        } else {
+                            result |= 2;
                         }
                     }
+                    sizeX = 200;
+                    sizeY = 500;
+                    sizeZ = 200;
+                    minDist = 200;
                     break;
                 case ANIM_WARRIOR_DEATH:
                 case ANIM_UNK_198:
@@ -1523,14 +1550,21 @@ s32 Warrior_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 dam
                 case ANIM_UNK_246:
                 case ANIM_UNK_247:
                     pushOther = FALSE;
+                    /* fallthrough */
+                default:
+                    sizeX = 200;
+                    sizeY = 500;
+                    sizeZ = 200;
+                    minDist = 200;
                     break;
             }
+        } else {
+            sizeX = 200;
+            sizeY = 500;
+            sizeZ = 200;
+            minDist = 200;
         }
 
-        sizeX = 200;
-        sizeY = 500;
-        sizeZ = 200;
-        minDist = 200;
         d = other->worldPos[0] - obj->worldPos[0];
         if (fabsf(d) > sizeX) {
             if (damage == 0 || fabsf(d) > range[0]) {
@@ -1554,10 +1588,14 @@ s32 Warrior_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 dam
         }
         dist = Obj_Distance(other, obj, 0, 0);
         if (dist > minDist) {
-            if (damage == 0 || dist > maxDist) {
+            if (damage != 0) {
+                if (dist > maxDist) {
+                    return result;
+                }
+                push = FALSE;
+            } else {
                 return result;
             }
-            push = FALSE;
         }
         if (obj->update != Warrior_SpellHitUpdate && obj->anim != ANIM_UNK_221 && obj->anim != ANIM_UNK_257) {
             obj->vars.warrior.mode.wander.timers = 0;

@@ -90,8 +90,8 @@ copy), `partial`, or `tool` (fixed in the toolchain emulation).
 |---|---|
 | T0 | 1 |
 | A | 10 |
-| B | 20 |
-| C | 36 |
+| B | 21 |
+| C | 35 |
 | D | 0 |
 | E | 0 |
 
@@ -102,15 +102,15 @@ The most common tags are:
 
 | tag | functions |
 |---|---|
-| `cascade` | 27 |
+| `cascade` | 26 |
 | `frame` | 23 |
-| `cross-jump` | 20 |
-| `reg-s-perm` | 22 |
-| `block-order` | 16 |
+| `cross-jump` | 19 |
+| `reg-s-perm` | 21 |
+| `block-order` | 15 |
 | `reg-extra-sreg` | 11 |
-| `reg-temp` | 9 |
+| `reg-temp` | 10 |
 | `const-materialize` | 9 |
-| `sched-other` | 14 |
+| `sched-other` | 15 |
 | `addr-calc` | 10 |
 
 Many existing `NON_MATCHING` comments were incomplete or wrong (`comment_accurate: false` in the
@@ -463,12 +463,19 @@ because one solution would apply to several functions.
   return inline, so both `flag` branches keep their own type tests. A label in front of the
   return (the target of another test) keeps it inline, but no form found so far also keeps the
   flag branch's `if (t <= 32) goto check; return` shape (notes in `research/decomp/object.md`).
-- **Saved-register limits in the Contact/Collide family.** Solved for `Witch_Contact`,
-  `Harpy_Contact` and `Wolf_Contact` ("Constants assigned on every path" above); `Thief_Contact`
-  and `Minotaur_Collide` share one leftover (ParticleGen's argument 15 loaded into `$v1` early,
-  in the two functions with several hit blocks), `Satyr_Collide` is a `$s` permutation, and
-  `Cyclops_Collide` (which already set its limits per case) a `$s` swap and one select
-  (tiers.csv).
+- **Saved-register limits in the Contact/Collide family.** Solved ("Constants assigned on
+  every path" above): `Witch_Contact`, `Harpy_Contact`, `Wolf_Contact` match; `Satyr_Collide` is
+  a `$s` permutation, `Cyclops_Collide` a `$s` swap and one select (tiers.csv). Two leftovers are
+  shared and open:
+  - **ParticleGen's argument 15 in `$v1`.** In the functions with several hit blocks
+    (`Thief_Contact`, `Minotaur_Collide`, `Warrior_Collide`) the ROM loads 15 into `$v1` right
+    after each `Audio_PlaySfxAt` call; ours loads it into `$v0` next to its stack store (the single
+    hit-block siblings match). Cooldown-first order and `(void *)0xF` change nothing.
+  - **The knock-back `abs()`.** `Thief_Contact`, `Cyclops_Collide` and `Warrior_Collide` compute
+    `WrapAngleS16(...)`, its absolute value, `0x4000 -` that, and its absolute value. The ROM has
+    the one-instruction `abssi2` form in place on `$v0` (`bltzl $v0; negu $v0`), with
+    `Obj_InView`'s arguments scheduled before it; `ABS()` gives `bgez`/`move`/`negu` into `$v1`
+    (combine folds the copy from `$v0` into the abs), and `if (x < 0) x = -x;` splits the block.
 - **Delay-slot choice after `Obj_TakeAttackSlot`.** `Wolf_Fight` and `Thief_Approach` fill it
   with the `anim` store; the ROM uses the next branch's slot (see "Delay slots, loop notes and
   reorg" above).
