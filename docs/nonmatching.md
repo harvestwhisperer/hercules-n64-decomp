@@ -84,18 +84,18 @@ block and is allocated first) from a near-tie in priority (`Solid_Contact`: 0.42
 `suspect` or `different`. `fix` is `match` (a C change gives a full `.text` match, tested on a
 copy), `partial`, or `tool` (fixed in the toolchain emulation).
 
-### Snapshot (2026-12-01, 66 functions)
+### Snapshot (2026-12-01, 65 functions)
 
 | tier | count |
 |---|---|
 | T0 | 1 |
 | A | 10 |
 | B | 20 |
-| C | 35 |
+| C | 34 |
 | D | 0 |
 | E | 0 |
 
-The review covered 167 functions. 101 of them now match with the fixes below, and the 8
+The review covered 167 functions. 102 of them now match with the fixes below, and the 8
 behaviour differences are fixed in the C; those six functions that still don't match are tier C.
 
 The most common tags are:
@@ -104,7 +104,7 @@ The most common tags are:
 |---|---|
 | `cascade` | 26 |
 | `frame` | 23 |
-| `cross-jump` | 18 |
+| `cross-jump` | 17 |
 | `reg-s-perm` | 21 |
 | `block-order` | 15 |
 | `reg-extra-sreg` | 11 |
@@ -207,6 +207,7 @@ Checks that find this kind of bug:
 | `AmbientParticle_Fall` | `dir` first holds the integer phase, `amp = p->unk_3C` before the `sinf` call, `sway = amp * sinf(...); sway = sway * gDeltaTicks / 100.0f;` |
 | `Witch_Contact`, `Harpy_Contact`, `Wolf_Contact` | range limits assigned on every path into the range tests (see "Constants assigned on every path" below); `s32 pushOther = push;` modified instead of the parameter; `if (damage != 0) { if (dist > maxDist) return result; inRange = FALSE; } else return result;`; the hit tests' if/else in the ROM's block order. Harpy: an always-TRUE `canHit` in the final test, `result |= 2` in `do { } while (0)` |
 | `Iolaus_ScanContacts` | the readable branch as `if (anyAngle != 0) { best = dist; sel = o; } else if (Obj_InView(...)) { best = dist; sel = o; }` (see "Jumps to a new label are never cross-jumped" below); a `default: sel = NULL; break;` after the last case (see "An output reload at the end of a block" below) |
+| `Obj_FindTypeRange` | both `flag` branches end `if (t < 20) goto ret; if (t <= 32) ...`: the flag branch `goto check; goto ret;`, the else branch `{ check: if (alpha <= 0) continue; ...; if (count >= 2) continue; } ret: return obj;` (see "Returns moved out of a loop" below) |
 | `Obj_Distance` | none needed: `modern-asn64.py` now puts a `nop` between a mul and a `mul.s` hoisted out of the next branch's delay slot, as asn64 does |
 
 `FrontEnd_LanguageMenuUpdate` (T0) matches `.text`, but its `{255,255,255,255}` initializer is
@@ -405,6 +406,18 @@ after other stores of the block (`li $t0, -1; sw $zero, knockDown; sw $t0, arg8`
 jump only after the block ends were recorded. `Iolaus_ScanContacts`: a `default: sel = NULL;
 break;` (dead: `sel` is set again after the switch) after the spin-attack case, the last one.
 
+**Returns moved out of a loop.** loop.c's `find_and_verify_loops` moves a `return x;` block that a
+conditional jump skips over to before the loop, where jump2 merges it with other identical return
+blocks and cross-jumps the code that leads to them. A return block with a label in front (the
+target of another jump) stays where it is. So when the ROM returns from inside a loop through a
+conditional branch with `move $v0, x` in its delay slot (the slot filled from the return block),
+or keeps an inline `j epilogue` after a test, the source sent its tests to one labelled
+`return`. `Obj_FindTypeRange` (39 rows → match): each `flag` branch ends
+`if (t < 20) goto ret;`; the flag branch then `if (t <= 32) goto check; goto ret;`; the else branch
+`if (t <= 32) { check: if (alpha <= 0) continue; ...; if (count >= 2) continue; } ret: return obj;`.
+Written as `return obj;` at each test, the hold check's return leaves the loop and jump2 merges
+the else branch's 20/32 tests into the flag branch's.
+
 **Switch lowering.**
 
 - An empty `case 999: break;` for a sentinel value turns a 101-entry jump table into the ROM's
@@ -478,12 +491,6 @@ because one solution would apply to several functions.
   one-case `switch`.
 - **A constant reloaded at each use.** The ROM loads 1 again at each use across an `if`, where ours
   keeps one register (`SpellGlow_Create`); `Dummy_Init` keeps 100 in `$v1` where ours reuses `$v0`.
-- **Returns moved out of a loop.** loop.c's `find_and_verify_loops` moves every `return x;`
-  block that a conditional jump skips to before the loop; jump2 then merges those blocks and
-  cross-jumps the tails that lead to them. In `Obj_FindTypeRange` the ROM keeps the last check's
-  return inline, so both `flag` branches keep their own type tests. A label in front of the
-  return (the target of another test) keeps it inline, but no form found so far also keeps the
-  flag branch's `if (t <= 32) goto check; return` shape (notes in `research/decomp/object.md`).
 - **Saved-register limits in the Contact/Collide family.** Solved ("Constants assigned on
   every path" above): `Witch_Contact`, `Harpy_Contact`, `Wolf_Contact` match; `Satyr_Collide` is
   a `$s` permutation, `Cyclops_Collide` a `$s` swap and one select (tiers.csv). Two leftovers are

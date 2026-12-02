@@ -40,7 +40,7 @@ Evidence:
 | Obj_ResetPool | clears type of every slot up to the mark, count = 0, mark = start | tu_19450 Game_Reset | matching | obj_reset_pool (tentative) |
 | find_hole | first free slot; past the mark raises it (capped at `sObjPoolLast`, prints "last object used."); fatal if mark ≥ limit; count++ | Obj_Create | matching | (named already) |
 | find_hole_after | the same, starting at the given slot, no debug print | none in code (unused) | matching | (named already) |
-| Obj_Create | create: find_hole, memset 0x198, type (+0x10 copy), position (+0xFC, from ints), priority 2, scale 256, default callbacks, misc defaults | save, tu_3E260, tu_0A450, tu_272F0, audio (12 sites) | NON_MATCHING: ROM stores +0x16C twice (0x170,0x16C,0x16C) and holds Obj_NoOp in $a0; cc1n64 drops the duplicate or orders 0x16C,0x170,0x16C; store scheduling differs | obj_create (tentative) |
+| Obj_Create | create: find_hole, memset 0x198, type (+0x10 copy), position (+0xFC, from ints), priority 2, scale 256, default callbacks, misc defaults | save, tu_3E260, tu_0A450, tu_272F0, audio (12 sites) | matching (the ROM stores +0x16C twice: `update`, `draw`, `destroy`, `draw`) | obj_create (tentative) |
 | Obj_DrawAll | draw pass: priorities 0..15, live objects of that priority call `draw` (+0x16C) (type 9 skipped while paused); then, unless paused or `gDialogActive`, `Shadow_Draw(&o->unk_FC, o->unk_130, 0)` for `gPlayer` (if `unk_18 == 0xFF`) and for each of the `gShadowCount` objects in `gShadowObjects` (if `unk_18 > 0x40`, and `gGameOver == 0`); clears `gShadowCount` | tu_19450 Game_Update | matching | obj_update_all (tentative) |
 | Obj_RunUpdates | per-frame pass: paused → `update` (+0x170) of type 8 only; else for live objects `update`, `unk_DC` countdown, clear `unk_BC` once `unk_CC ≥ 3`, `unk_CC++` | tu_19450 Game_Update | matching | — |
 | Obj_DestroyType | destroy all objects of a type (+0x174, then type = 0) | save, tu_0A450 | matching | obj_destroy_type (tentative) |
@@ -48,7 +48,7 @@ Evidence:
 | Obj_DestroyAll | destroy all live objects | tu_19450 Game_Reset | matching | obj_destroy_all (tentative) |
 | Obj_Free | default destroy: if live, callbacks back to defaults and count--; type = 0 | stored by Obj_Create; called directly by tu_56610, audio, tu_3E260, tu_0A450, tu_7A8B0, tu_19450 | matching | obj_free (tentative) |
 | Obj_FindType | next object after `prev` (or from the start) whose type equals `type` (999999 = any slot) | tu_0A450, camera | matching | obj_find_type (tentative) |
-| Obj_FindTypeRange | next object after `prev` with lo ≤ type < hi (999999 in either = any); types 0x14..0x20 also need `unk_18 > 0 && unk_4E < 2`; with `flag`, types 0x1F..0x23 skipped | tu_304C0 (3), tu_72FD0 | NON_MATCHING: ROM duplicates the type tests per `flag` branch and bases the loop pointer for 0x18/0x4E at obj+0x4C | obj_find_range (tentative) |
+| Obj_FindTypeRange | next object after `prev` with lo ≤ type < hi (999999 in either = any); types 0x14..0x20 also need `unk_18 > 0 && unk_4E < 2`; with `flag`, types 0x1F..0x23 skipped | tu_304C0 (3), tu_72FD0 | matching | obj_find_range (tentative) |
 
 `Shadow_Draw` (ska) draws something at a position with a float size (its arg1 arrives in a GPR
 and is moved to an FPR; it writes the display list), probably the object shadow; not named here.
@@ -114,14 +114,11 @@ and is moved to an FPR; it writes the display list), probably the object shadow;
   source reads the word, `count = (u16)obj->vars.actor.hold.w`. loop.c picks the giv from the
   SImode address and combine narrows the load to the low half afterwards (`hold.h[1]` gives
   obj+0x4E). With that, 39 differing instructions.
-- Obj_FindTypeRange control flow: loop.c (`find_and_verify_loops`) moves each `return obj` block
-  that a conditional jump skips to before the loop. The ROM keeps the hold check's return in
-  place, and jump2 then cannot merge the two branches' 20/32 tests. A label in front of that
-  return keeps it there. In the else branch, `if (t < 20) return obj; if (t <= 32) { if (alpha <= 0)
-  continue; count = ...; if (count >= 2) continue; } return obj;` gives exactly the ROM's else
-  branch and check. But the flag branch then jumps to the check after `if (t > 32) return`, where
-  the ROM has `if (t <= 32) goto check; return`; that is 41 instructions. The same
-  form in both branches is cross-jumped whole (43).
+- Obj_FindTypeRange control flow: each `flag` branch sends `t < 20` to one labelled
+  `ret: return obj;` and `t <= 32` to the hold check (`goto check;` from the flag branch, a
+  `check:` label inside the else branch's `if (t <= 32) {...}`), whose failures `continue`. Written
+  as `return obj;` at each test, loop.c (`find_and_verify_loops`) moves the returns out of the loop
+  and jump2 merges the two branches' 20/32 tests (39 differing instructions).
 - Obj_Create: register order of the args (`type` in `$s1`) needs the `type` stores first in
   the source. The duplicate +0x16C store is the open problem: `draw = update = f; draw = f`
   drops the second store; `update = draw = f; draw = f` keeps three stores but in the order
