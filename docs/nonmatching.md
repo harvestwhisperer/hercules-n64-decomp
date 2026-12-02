@@ -84,18 +84,18 @@ block and is allocated first) from a near-tie in priority (`Solid_Contact`: 0.42
 `suspect` or `different`. `fix` is `match` (a C change gives a full `.text` match, tested on a
 copy), `partial`, or `tool` (fixed in the toolchain emulation).
 
-### Snapshot (2026-12-02, 43 functions)
+### Snapshot (2026-12-02, 42 functions)
 
 | tier | count |
 |---|---|
 | T0 | 1 |
-| A | 7 |
+| A | 6 |
 | B | 6 |
 | C | 29 |
 | D | 0 |
 | E | 0 |
 
-The review covered 167 functions. 124 of them now match with the fixes below, and the 8
+The review covered 167 functions. 125 of them now match with the fixes below, and the 8
 behaviour differences are fixed in the C; those six functions that still don't match are tier C.
 
 The most common tags are:
@@ -110,7 +110,7 @@ The most common tags are:
 | `reg-extra-sreg` | 10 |
 | `reg-temp` | 6 |
 | `const-materialize` | 6 |
-| `sched-other` | 10 |
+| `sched-other` | 9 |
 | `addr-calc` | 9 |
 
 Many existing `NON_MATCHING` comments were incomplete or wrong (`comment_accurate: false` in the
@@ -162,6 +162,7 @@ Checks that find this kind of bug:
 | `DrawGourBall`, `Obj_DrawDisc` | the loop angle is a new value each pass, `a = (prev + step) & 0xFFFF;`, copied back with `prev = a;` after the two calls; `prev = 0;` before `step` is computed; `Obj_DrawDisc` adds the buffer offset in place (`v = vtxBuf; v += ...;`) (see "A saved register taken through a copy") |
 | `Pickup_Bounce` | the result is a local copied from `bounce` after `Obj_MoveAndLand` (`ret = bounce;`, then `ret = ret * 0.75;`, `return ret;`); no `dx`/`dz` locals: `worldPos[0]` is updated right after `vel[1]`, before the `gFloorY` store, and `worldPos[2]` last (found by the permuter) |
 | `Ares_Split` | each copy's fields in the order `rotY`, `update`, `health`, `maxHealth`, `weight`, `phase`, the three copied stats, `range`, `dropItem`, `split`, then `sAresCopyN = copy;` (see "A load above a store through another pointer") |
+| `Camera_UpdateFollow` | both turn rates converted through one float local, `rate = turnRate; tYaw = rate / 32768.0f; rate = gCameraModes[...].turnRate; tPitch = rate / 32768.0f;` (see "One float local for two conversions") |
 | `Harpy_Create`, `Witch_Create` | the Create store order, `shadowSize` before `priority`, and the slot store written `gModelSlotObj[0x22]` / `[0x21]` |
 | `Hercules_Create`, `Serena_Create`, `Iolaus_Create` | `priority = 1; anim = -1;` right after the `gDialogCamTargets[]` store; Iolaus writes each trail into its field and reads it back (`obj->vars.iolaus.trailX = TrailEffect_Create(...); obj->vars.iolaus.trailX->priority = 8;`), no temporary |
 | `Iolaus_Init` | the same trail form, no temporary |
@@ -501,6 +502,17 @@ the load's delay. `Ares_Split` (36 rows → match) copied the fields as `rotY` b
 `weight` before `phase`, `range` before `dropItem`/`split`. The new order also fixed which `$s`
 registers the constants 0x16, -1 and 40 get, because sched1's order sets their local-alloc
 priorities.
+
+**One float local for two conversions.** When two `x / k` with converted ints come out in source
+order around an unrelated chain, with `k` in `$f0` and both conversions in one higher register
+(`$f4`) that nothing else nearby uses, the source converted both into one float local set twice.
+A pseudo set twice is not birthing, so sched1 has no reason to sink the first division, and the
+second conversion cannot rise above the first division (it overwrites the operand). local-alloc
+skips the twice-set local, so the constant takes `$f0` and global-alloc places the local.
+`Camera_UpdateFollow` (17 rows → match): with each division its own expression, the set-once
+`tYaw` division sank to the end of the block (`tPitch` is set twice, by the `gCameraHold` copy),
+and the conversions took `$f0` ahead of the constant. A ternary for the slerp's pitch fraction
+(so that `tPitch` is set once) fixed only the order (7 rows).
 
 **An if/else that ends cse's block.** cse follows a path past an `if` without `else` (it skips
 the block) and into an `else` arm, but stops at the label where an if/else joins, and its

@@ -130,9 +130,7 @@ s32 Camera_BehindPlayerClear(void) {
  * turn rate from the mode and the player's speed, handles the mode changes (look-behind 7/8, free
  * 9, the C-button view), orbits around the target with quaternion slerps towards the wanted pitch
  * (pitch) and yaw (yaw + target heading), and pulls in when Camera_ResolveBlockedView finds the
- * view blocked.
- * NON_MATCHING: the two turn-rate divisions are scheduled in the other order (17 instructions). */
-#ifdef NON_MATCHING
+ * view blocked. */
 void Camera_UpdateFollow(Object *cam) {
     f32 ofs[3];
     f32 out[3];
@@ -159,6 +157,7 @@ void Camera_UpdateFollow(Object *cam) {
     f32 dist;
     f32 tYaw;
     f32 tPitch;
+    f32 rate;
 
     speed = Vec3_Distance(gPlayer->prevPos, gPlayer->worldPos);
     Obj_SavePos(cam);
@@ -347,8 +346,10 @@ void Camera_UpdateFollow(Object *cam) {
         dir[1] = cam->vars.camera.offsetY;
         dir[2] = cam->vars.camera.offsetZ;
     }
-    tYaw = cam->vars.camera.turnRate / 32768.0f;
-    tPitch = gCameraModes[cam->unk_28].turnRate / 32768.0f;
+    rate = cam->vars.camera.turnRate;
+    tYaw = rate / 32768.0f;
+    rate = gCameraModes[cam->unk_28].turnRate;
+    tPitch = rate / 32768.0f;
     dist = sqrtf(dir[0] * dir[0] + dir[2] * dir[2]);
     dirPitch = atan2s(dir[1], dist);
     dirYaw = atan2s(dir[0], dir[2]);
@@ -395,9 +396,6 @@ void Camera_UpdateFollow(Object *cam) {
     cam->vars.camera.offsetY = out[1];
     cam->vars.camera.offsetZ = out[2];
 }
-#else
-INCLUDE_ASM("src/game/gfx/camera", Camera_UpdateFollow);
-#endif
 
 /* Checks the view from `from` to `to` (Camera_RaysBlocked) and counts blocked frames in sCameraBlockedFrames.
  * While blocked, tries the 16 camera offsets of sCameraOffsets (sCameraOffsetsBehind when the camera faces away
