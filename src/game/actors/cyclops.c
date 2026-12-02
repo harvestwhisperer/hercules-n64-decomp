@@ -604,14 +604,14 @@ s32 Cyclops_TryBlock(Object *obj) {
 /* Hits `other` when the attack frames of the current animation reach it. */
 #define HIT_OTHER(dmg)                          \
     other->unk_28 = 0xAA;                       \
-    other->vars.actor.flashStep = 40;                         \
-    if (!Obj_TakeDamage(obj, other, dmg)) {      \
-        result |= 2;                            \
-    } else {                                    \
+    other->vars.actor.flashStep = 40;           \
+    if (Obj_TakeDamage(obj, other, dmg)) {      \
         other->unk_28 = 0;                      \
-        obj->vars.cyclops.state = 0;                        \
-        obj->vars.cyclops.wanderTimers = 0;                        \
-        obj->vars.cyclops.wanderHeading = 0;                        \
+        obj->vars.cyclops.state = 0;            \
+        obj->vars.cyclops.wanderTimers = 0;     \
+        obj->vars.cyclops.wanderHeading = 0;    \
+    } else {                                    \
+        result |= 2;                            \
     }
 
 /* Collision with `other` (called from tu_304C0 and other actor TUs): during attack animations hits
@@ -620,9 +620,9 @@ s32 Cyclops_TryBlock(Object *obj) {
  * (gDialogVars.cyclopsState 2) and when `other` hits it with `damage`, blocks (Cyclops_TryBlock,
  * ANIM_CYCLOPS_BLOCK), dies (Cyclops_Defeated), is knocked back (Cyclops_KnockedDown, when its
  * damageTaken reaches knockdownDamage or with `knockDown`) or is hurt (Cyclops_Hurt). Returns bit 0
- * = took a hit, bit 1 = hit `other`. NON_MATCHING: layout only; ours merges the five attack-hit
- * tails into shared Obj_TakeDamage calls, the ROM sets each case's sizes after its hit block and
- * repeats the TakeDamage/PlayHitSounds/Defeated sequence for each knockDown branch. */
+ * = took a hit, bit 1 = hit `other`. NON_MATCHING: `result` and `pushOther` swap $s5/$s6, and
+ * the ROM loads obj->rotY in each arm of the knock-back `other != NULL` select (ours after the
+ * join). */
 #ifdef NON_MATCHING
 s32 Cyclops_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damage, s32 arg5,
                   s32 pushOther, s32 knockDown, s32 arg8) {
@@ -656,25 +656,25 @@ s32 Cyclops_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 dam
         } else {
             switch (obj->anim) {
                 case ANIM_CYCLOPS_DEATH:
-                    sizeX = 525;
-                    sizeY = 300;
-                    sizeZ = 525;
-                    minDist = 525;
                     if (!(obj->animTime < 26.0) && obj->animTime < 51.0 && gPlayerInvulnTimer == 0 &&
                         !Obj_InView(obj, other, 0x8000, 0) && Obj_Distance(other, obj, 0, 0) < 951) {
                         HIT_OTHER(50);
                     }
+                    sizeX = 525;
+                    sizeY = 300;
+                    sizeZ = 525;
+                    minDist = 525;
                     pushOther = FALSE;
                     break;
                 case ANIM_CYCLOPS_ATTACK1:
-                    sizeX = 300;
-                    sizeY = 700;
-                    sizeZ = 300;
-                    minDist = 300;
                     if (!(obj->animTime < 5.0) && obj->animTime < 16.0 && gPlayerInvulnTimer == 0 &&
                         Obj_CanHit(obj, other, 0x1000, 550)) {
                         HIT_OTHER(100);
                     }
+                    sizeX = 300;
+                    sizeY = 700;
+                    sizeZ = 300;
+                    minDist = 300;
                     pushOther = FALSE;
                     break;
                 case ANIM_CYCLOPS_ATTACK2:
@@ -716,14 +716,14 @@ s32 Cyclops_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 dam
                     pushOther = FALSE;
                     break;
                 case ANIM_CYCLOPS_BLOCK:
-                    sizeX = 500;
-                    sizeY = 700;
-                    sizeZ = 500;
-                    minDist = 500;
                     if (!(obj->animTime < 36.0) && obj->animTime < 44.0 && gPlayerInvulnTimer == 0 &&
                         Obj_CanHit(obj, other, 0x8000, 550)) {
                         HIT_OTHER(45);
                     }
+                    sizeX = 500;
+                    sizeY = 700;
+                    sizeZ = 500;
+                    minDist = 500;
                     pushOther = FALSE;
                     break;
                 case ANIM_CYCLOPS_HURT:
@@ -741,32 +741,36 @@ s32 Cyclops_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 dam
         }
 
         dx = other->worldPos[0] - obj->worldPos[0];
-        if (sizeX < fabsf(dx)) {
-            if (damage == 0 || range[0] < fabsf(dx)) {
+        if (fabsf(dx) > sizeX) {
+            if (damage == 0 || fabsf(dx) > range[0]) {
                 return result;
             }
             push = FALSE;
         }
         dz = other->worldPos[2] - obj->worldPos[2];
-        if (sizeZ < fabsf(dz)) {
-            if (damage == 0 || range[2] < fabsf(dz)) {
+        if (fabsf(dz) > sizeZ) {
+            if (damage == 0 || fabsf(dz) > range[2]) {
                 return result;
             }
             push = FALSE;
         }
         dy = other->worldPos[1] - obj->worldPos[1];
-        if (sizeY < fabsf(dy)) {
-            if (damage == 0 || range[1] < fabsf(dy)) {
+        if (fabsf(dy) > sizeY) {
+            if (damage == 0 || fabsf(dy) > range[1]) {
                 return result;
             }
             push = FALSE;
         }
         dist = Obj_Distance(other, obj, 0, 0);
         if (dist > minDist) {
-            if (damage == 0 || dist > maxDist) {
+            if (damage != 0) {
+                if (dist > maxDist) {
+                    return result;
+                }
+                push = FALSE;
+            } else {
                 return result;
             }
-            push = FALSE;
         }
         if (push) {
             if (pushOther && gDialogVars.cyclopsState == 2) {
@@ -783,42 +787,50 @@ s32 Cyclops_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 dam
     if (obj->update == Cyclops_KnockedDown) {
         hittable = FALSE;
     }
-    if (damage == 0 || !hittable || gDialogVars.cyclopsState != 2) {
-        return result;
+    if (damage != 0 && hittable && gDialogVars.cyclopsState == 2 &&
+        Obj_InHitArc(other, obj, arg8, 0x8000)) {
+        if (Cyclops_TryBlock(obj)) {
+            ModelActor_SetAnim(obj, ANIM_CYCLOPS_BLOCK, 256);
+            obj->update = Cyclops_Update;
+        } else {
+            obj->unk_28 = 0xC4;
+            obj->vars.cyclops.flashStep = arg5;
+            obj->vars.cyclops.wanderTimers = obj->vars.cyclops.wanderHeading = 0;
+            obj->vars.cyclops.state = (obj->vars.cyclops.state & 0xFFFF0000) | 3;
+            if (!knockDown && Obj_TakeDamage(other, obj, damage)) {
+                obj->unk_28 = 0;
+                Cyclops_PlayHitSounds(obj);
+                Cyclops_Defeated(obj);
+                result |= 1;
+            } else if (knockDown && Obj_TakeDamage(other, obj, damage)) {
+                obj->unk_28 = 0;
+                Cyclops_PlayHitSounds(obj);
+                Cyclops_Defeated(obj);
+                return result | 1;
+            } else {
+                if (obj->vars.cyclops.damageTaken >= obj->vars.cyclops.knockdownDamage || knockDown) {
+                    /* knocked back along its heading, for longer the more side-on the hit */
+                    angle = WrapAngleS16((other != NULL ? other->rotY : gPlayer->rotY) - obj->rotY);
+                    if (angle < 0) {
+                        angle = -angle;
+                    }
+                    d = 0x4000 - angle;
+                    if (d < 0) {
+                        d = -d;
+                    }
+                    obj->vars.cyclops.downTimer = d >> 13;
+                    obj->vars.cyclops.damageTaken = -1;
+                    obj->vars.cyclops.throwHeading = obj->rotY;
+                    Cyclops_KnockedDown(obj);
+                } else if (obj->vars.cyclops.damageTaken >= 0) {
+                    obj->vars.cyclops.damageTaken += damage;
+                    Cyclops_Hurt(obj);
+                }
+                result |= 1;
+            }
+        }
     }
-    if (!Obj_InHitArc(other, obj, arg8, 0x8000)) {
-        return result;
-    }
-    if (Cyclops_TryBlock(obj)) {
-        ModelActor_SetAnim(obj, ANIM_CYCLOPS_BLOCK, 256);
-        obj->update = Cyclops_Update;
-        return result;
-    }
-    obj->unk_28 = 0xC4;
-    obj->vars.cyclops.flashStep = arg5;
-    obj->vars.cyclops.wanderTimers = obj->vars.cyclops.wanderHeading = 0;
-    obj->vars.cyclops.state = (obj->vars.cyclops.state & 0xFFFF0000) | 3;
-    if (Obj_TakeDamage(other, obj, damage)) {
-        obj->unk_28 = 0;
-        Cyclops_PlayHitSounds(obj);
-        Cyclops_Defeated(obj);
-        return result | 1;
-    }
-    if (obj->vars.cyclops.damageTaken >= obj->vars.cyclops.knockdownDamage || knockDown) {
-        /* knocked back along its heading, for longer the more side-on the hit */
-        angle = WrapAngleS16((other != NULL ? other->rotY : gPlayer->rotY) - obj->rotY);
-        angle = ABS(angle);
-        d = 0x4000 - angle;
-        d = ABS(d);
-        obj->vars.cyclops.downTimer = d >> 13;
-        obj->vars.cyclops.damageTaken = -1;
-        obj->vars.cyclops.throwHeading = obj->rotY;
-        Cyclops_KnockedDown(obj);
-    } else if (obj->vars.cyclops.damageTaken >= 0) {
-        obj->vars.cyclops.damageTaken += damage;
-        Cyclops_Hurt(obj);
-    }
-    return result | 1;
+    return result;
 }
 #else
 INCLUDE_ASM("src/game/actors/cyclops", Cyclops_Collide);

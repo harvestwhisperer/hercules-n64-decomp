@@ -90,8 +90,8 @@ copy), `partial`, or `tool` (fixed in the toolchain emulation).
 |---|---|
 | T0 | 1 |
 | A | 10 |
-| B | 18 |
-| C | 38 |
+| B | 19 |
+| C | 37 |
 | D | 0 |
 | E | 0 |
 
@@ -104,13 +104,13 @@ The most common tags are:
 |---|---|
 | `cascade` | 28 |
 | `frame` | 23 |
-| `cross-jump` | 22 |
-| `reg-s-perm` | 21 |
-| `block-order` | 18 |
+| `cross-jump` | 21 |
+| `reg-s-perm` | 22 |
+| `block-order` | 17 |
 | `reg-extra-sreg` | 11 |
 | `reg-temp` | 9 |
 | `const-materialize` | 9 |
-| `sched-other` | 12 |
+| `sched-other` | 13 |
 | `addr-calc` | 10 |
 
 Many existing `NON_MATCHING` comments were incomplete or wrong (`comment_accurate: false` in the
@@ -423,6 +423,13 @@ identical arms, the test then jumps to the next instruction and is deleted with 
 ROM shows no trace of it, except that cse (which stops at the join label) no longer knows that
 `result` is still 0 and the returns read `$s3` instead of loading 0.
 
+**`result |= 1; return result;` after a join label.** When the ROM ends with
+`ori $s5, $s5, 1; addu $v0, $s5, $zero` and some paths jump to the `addu` with the `ori` in
+the delay slot, the source ends `if (...) { ...; result |= 1; } return result;`: the label
+keeps combine from fusing the two into `v0 = result | 1`. Written as an early
+`return result | 1;` instead, all such tails become identical and jump2 merges whole branches
+(`Cyclops_Collide`, `Thief_Contact`).
+
 **A parameter copied to a stack slot at entry.** `lw $t0, <incoming arg>; sw $t0, <slot>` in
 the prologue is a local initialised from the parameter (`s32 pushOther = push;`) and modified
 later. A modified parameter itself stays in its incoming slot.
@@ -458,7 +465,8 @@ because one solution would apply to several functions.
   flag branch's `if (t <= 32) goto check; return` shape (notes in `research/decomp/object.md`).
 - **Saved-register limits in the Contact/Collide family.** Solved for `Witch_Contact`,
   `Harpy_Contact` and `Wolf_Contact` ("Constants assigned on every path" above); `Thief_Contact`
-  is down to two local spots and `Satyr_Collide` to a `$s` permutation (tiers.csv).
+  is down to two local spots, `Satyr_Collide` to a `$s` permutation, and `Cyclops_Collide`
+  (which already set its limits per case) to a `$s` swap and one select (tiers.csv).
 - **Delay-slot choice after `Obj_TakeAttackSlot`.** `Wolf_Fight` and `Thief_Approach` fill it
   with the `anim` store; the ROM uses the next branch's slot (see "Delay slots, loop notes and
   reorg" above).
