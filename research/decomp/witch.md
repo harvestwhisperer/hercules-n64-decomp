@@ -53,7 +53,7 @@ times (written out each time; the ROM has three copies).
 | `Witch_Rise` | rise by `step` up to `unk_68`; copy to `unk_138` | `Witch_Update` | matching | `Witch_Rise` (tentative) |
 | `Witch_Sink` | sink by `step` down to `unk_68 - unk_12C`; copy to `unk_138` | `Witch_Update`, `Witch_Hurt`, `Witch_Defeated` | matching | `Witch_Sink` (tentative) |
 | `Witch_Defeated` | defeated: count it in `gSfxVolume[unk_34]`, animation 0x22; then sink 16 per frame and destroy itself at the bottom | `Witch_Update`, `Witch_Contact` (also as `unk_170`) | matching | `Witch_Defeated` (tentative) |
-| `Witch_Contact` | contact with `other` (player character or NULL), args `(obj, other, s32 range[3], maxDist, damage, arg5, push, arg7)`: attack hit on `other` (animation 0x21, time 25..33, `Obj_CanHit(obj, other, 0x6000, 320)`, not while `gPlayerInvulnTimer`; `other->unk_28 = 0xAA`, `unk_30 = 40`, `Obj_TakeDamage(obj, other, 95)`), range limits 200/600/200 and distance 200 → `Obj_PushOut`; then, if risen and `unk_74 == 0` and `Obj_InHitArc(other, obj, arg7, 0xA000)`: `unk_28 = 0xC4`, `unk_30 = arg5`, `Obj_TakeDamage(other, obj, damage)` → defeated or hurt. Returns bit 0 hit taken, bit 1 attack landed | `tu_304C0/Obj_BumpActors`, `tu_304C0/Actor_SpellHitUpdate`, `tu_56610/Arrow_Update`, `tu_66C50/Iolaus_ScanContacts`, `tu_6BA50/Hercules_ScanContacts`, `tu_6BA50/Hercules_Spells` (x2), `tu_72FD0/Serena_Actions`, `tu_72FD0/Serena_ScanContacts` | NON_MATCHING: register allocation (ROM: the four limits 200/600/200/200 each in its own saved register, `range`/`maxDist`/`push`/`canHit` spilled; ours: constants merged or rematerialised, frame 0x70 instead of 0x88) | `Witch_Contact` (tentative) |
+| `Witch_Contact` | contact with `other` (player character or NULL), args `(obj, other, s32 range[3], maxDist, damage, arg5, push, arg7)`: attack hit on `other` (animation 0x21, time 25..33, `Obj_CanHit(obj, other, 0x6000, 320)`, not while `gPlayerInvulnTimer`; `other->unk_28 = 0xAA`, `unk_30 = 40`, `Obj_TakeDamage(obj, other, 95)`), range limits 200/600/200 and distance 200 → `Obj_PushOut`; then, if risen and `unk_74 == 0` and `Obj_InHitArc(other, obj, arg7, 0xA000)`: `unk_28 = 0xC4`, `unk_30 = arg5`, `Obj_TakeDamage(other, obj, damage)` → defeated or hurt. Returns bit 0 hit taken, bit 1 attack landed | `tu_304C0/Obj_BumpActors`, `tu_304C0/Actor_SpellHitUpdate`, `tu_56610/Arrow_Update`, `tu_66C50/Iolaus_ScanContacts`, `tu_6BA50/Hercules_ScanContacts`, `tu_6BA50/Hercules_Spells` (x2), `tu_72FD0/Serena_Actions`, `tu_72FD0/Serena_ScanContacts` | matching: the range limits are assigned on every path into the range tests (attack case, `default` that the move case falls into, the `else` of the spell-hit test), `push` is copied to a local, the distance test is `if (damage != 0) { if (dist > maxDist) return; inRange = FALSE; } else return;` | `Witch_Contact` (tentative) |
 
 `busy` in the contact handlers: `other->unk_10` 1-2 with `unk_7C != 0`, 3-4 with `unk_50 != 0`,
 or (1-5) `gDialogActive != 0` suppresses only the hit sound and effect, not the hit itself.
@@ -104,8 +104,10 @@ or (1-5) `gDialogActive != 0` suppresses only the hit sound and effect, not the 
 - `switch (obj->unk_A4) { case 0x21: ...; case 0x20: ... }` gives the ROM's compare order
   (0x20 first) with the 0x21 body first; if/else-if does not.
 - `if (x) var = 0;` on a flag compiles to `slt/negu/and` (the ROM's `push`/`canHit` updates).
-- `Witch_Contact`: tried range locals initialised at declaration, every order of the four
-  assignments, and `s16`/`u16`/`s8`/`u8`/`u32`/`f64` types; none keeps four registers.
+- `Witch_Contact`: the four range limits stay in four saved registers only when they are
+  assigned on every path into the range tests. Assigned once after the switch, cse2 makes
+  `rangeX` an alias of `rangeDist` (same constant, longer life) and the 600 limit is rematerialized
+  from `.rodata`; jump2 later cross-jumps the per-path copies into the ROM's single block.
 
 ## Object vars view
 

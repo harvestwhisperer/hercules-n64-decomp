@@ -23,10 +23,16 @@ DECL = re.compile(r"^(static\s+|const\s+|volatile\s+|register\s+|unsigned\s+|sig
 def func_lines(lines: list[str], func: str) -> tuple[int, int]:
     pat = re.compile(r"^\w[^;]*\b%s\s*\(" % re.escape(func))
     for i, l in enumerate(lines):
-        if pat.match(l) and l.rstrip().endswith("{"):
-            for j in range(i + 1, len(lines)):
+        if not pat.match(l):
+            continue
+        # The signature may continue over several lines; the body opens where one ends in "{".
+        k = i
+        while k < len(lines) and not lines[k].rstrip().endswith("{") and ";" not in lines[k]:
+            k += 1
+        if k < len(lines) and lines[k].rstrip().endswith("{"):
+            for j in range(k + 1, len(lines)):
                 if lines[j] == "}":
-                    return i, j
+                    return k, j
     sys.exit(f"{func}: definition not found")
 
 

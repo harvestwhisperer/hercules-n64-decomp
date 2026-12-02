@@ -84,34 +84,34 @@ block and is allocated first) from a near-tie in priority (`Solid_Contact`: 0.42
 `suspect` or `different`. `fix` is `match` (a C change gives a full `.text` match, tested on a
 copy), `partial`, or `tool` (fixed in the toolchain emulation).
 
-### Snapshot (2026-12-01, 70 functions)
+### Snapshot (2026-12-01, 68 functions)
 
 | tier | count |
 |---|---|
 | T0 | 1 |
 | A | 9 |
 | B | 17 |
-| C | 43 |
+| C | 41 |
 | D | 0 |
 | E | 0 |
 
-The review covered 167 functions. 97 of them now match with the fixes below, and the 8
+The review covered 167 functions. 99 of them now match with the fixes below, and the 8
 behaviour differences are fixed in the C; those six functions that still don't match are tier C.
 
 The most common tags are:
 
 | tag | functions |
 |---|---|
-| `cascade` | 32 |
-| `frame` | 28 |
+| `cascade` | 31 |
+| `frame` | 26 |
 | `cross-jump` | 23 |
-| `reg-s-perm` | 21 |
+| `reg-s-perm` | 20 |
 | `block-order` | 17 |
-| `reg-extra-sreg` | 16 |
-| `reg-temp` | 13 |
+| `reg-extra-sreg` | 14 |
+| `reg-temp` | 9 |
 | `const-materialize` | 12 |
 | `sched-other` | 11 |
-| `addr-calc` | 11 |
+| `addr-calc` | 10 |
 
 Many existing `NON_MATCHING` comments were incomplete or wrong (`comment_accurate: false` in the
 reviews); refresh them when the function is next touched.
@@ -205,6 +205,7 @@ Checks that find this kind of bug:
 | `IceSpell_Update` | `effect = gSpellEffects[count++] = IceBeam_Create(...)` (no copy of the result); the closing `switch` cases in `LightningSpell_Update`'s order (beam, pgen, glow, block); the glow and pgen lines in one `do { } while (0)` (`count` 26 → 32 weighted refs, above `i`) |
 | `Shadow_Draw` | `top = rel.y + 5.7` before the `gSPMatrix` display-list store, not after it (a store through `gDisplayListHead` may alias the stack `rel`, so `rel.y` was reloaded) |
 | `AmbientParticle_Fall` | `dir` first holds the integer phase, `amp = p->unk_3C` before the `sinf` call, `sway = amp * sinf(...); sway = sway * gDeltaTicks / 100.0f;` |
+| `Witch_Contact`, `Harpy_Contact` | range limits assigned on every path into the range tests (see "Constants assigned on every path" below); `s32 pushOther = push;` modified instead of the parameter; `if (damage != 0) { if (dist > maxDist) return result; inRange = FALSE; } else return result;`; the hit tests' if/else in the ROM's block order. Harpy: an always-TRUE `canHit` in the final test, `result |= 2` in `do { } while (0)` |
 | `Obj_Distance` | none needed: `modern-asn64.py` now puts a `nop` between a mul and a `mul.s` hoisted out of the next branch's delay slot, as asn64 does |
 
 `FrontEnd_LanguageMenuUpdate` (T0) matches `.text`, but its `{255,255,255,255}` initializer is
@@ -406,6 +407,22 @@ the ROM's stack copy (`Wolf_Contact`, 333 → 275 rows), and `s32 unused[4]` giv
 the source used `int` temporaries; `u32`/`u8` lets gcc use `srl` and drop the masks
 (`Model_Convert`, `Model_ConvertMode2`).
 
+**Constants assigned on every path.** When the ROM keeps several equal constants (the Contact
+family's 200/200/200 range limits) in separate saved registers, sets them together in one block
+and also copies the first set into the delay slots of every jump to that block, the source
+assigned them on each path into the block. Assigned once, cse2 (which ignores loop notes, so a
+`do { } while (0)` does not help) makes each equal-valued variable an alias of the one that
+lives longest, and a single-assignment constant that gets no register is rematerialized from
+`.rodata` instead of spilled. With an assignment in each case and branch, cse sees each copy in
+its own block, the variables are set more than once (a spilled one gets a stack slot, as in
+`Satyr_Collide`), and jump2 cross-jumps the identical copies into the single block the ROM
+shows. Witch_Contact: the attack case, a `default:` that the move case falls into, and the
+`else` of `if (obj->update != Actor_SpellHitUpdate)`.
+
+**A parameter copied to a stack slot at entry.** `lw $t0, <incoming arg>; sw $t0, <slot>` in
+the prologue is a local initialised from the parameter (`s32 pushOther = push;`) and modified
+later. A modified parameter itself stays in its incoming slot.
+
 ## Open problems
 
 These are recurring differences without a recipe yet. They are the most valuable targets,
@@ -435,9 +452,9 @@ because one solution would apply to several functions.
   return inline, so both `flag` branches keep their own type tests. A label in front of the
   return (the target of another test) keeps it inline, but no form found so far also keeps the
   flag branch's `if (t <= 32) goto check; return` shape (notes in `research/decomp/object.md`).
-- **Saved-register limits in the Contact/Collide family.** The ROM keeps the 200/500 size limits
-  in `$s` registers and some flags in stack slots, where ours uses constants and `.rodata`
-  (Satyr, Wolf, Thief, Harpy, Witch).
+- **Saved-register limits in the Contact/Collide family.** Solved for `Witch_Contact` and
+  `Harpy_Contact` ("Constants assigned on every path" above); Satyr, Wolf and Thief have the
+  same limit blocks and are next.
 - **Delay-slot choice after `Obj_TakeAttackSlot`.** `Wolf_Fight` and `Thief_Approach` fill it
   with the `anim` store; the ROM uses the next branch's slot (see "Delay slots, loop notes and
   reorg" above).

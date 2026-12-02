@@ -302,12 +302,10 @@ void Witch_Defeated(Object *obj) {
  * `range` (x, y, z) and `maxDist` extend those limits when `damage` is given. When risen and
  * not retreating the witch then takes `damage` from `other`: defeated, or hurt.
  * Returns bit 0 when the witch was hit, bit 1 when its attack hit `other`. */
-#ifdef NON_MATCHING
-/* NON_MATCHING: the ROM branches where ours uses sltu/or for `damage == 0 || x > lim`,
- * keeps the range limits in separate saved registers and spills arguments. */
 s32 Witch_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damage, s32 arg5,
                   s32 push, s32 arg7) {
     s32 canHit = TRUE;
+    s32 pushOther = push;
     s32 inRange = TRUE;
     s32 result = 0;
     s32 busy = FALSE;
@@ -353,26 +351,37 @@ s32 Witch_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
                         }
                         other->unk_28 = 0xAA;
                         other->vars.actor.flashStep = 40;
-                        if (Obj_TakeDamage(obj, other, 95) == 0) {
-                            result |= 2;
-                        } else {
+                        if (Obj_TakeDamage(obj, other, 95) != 0) {
                             other->unk_28 = 0;
+                        } else {
+                            result |= 2;
                         }
                     }
+                    rangeX = 200;
+                    rangeY = 600;
+                    rangeZ = 200;
+                    rangeDist = 200;
                     break;
 
                 case ANIM_WITCH_MOVE:
                     if (obj->health <= 0) {
-                        push = FALSE;
+                        pushOther = FALSE;
                     }
+                    /* fallthrough */
+                default:
+                    rangeX = 200;
+                    rangeY = 600;
+                    rangeZ = 200;
+                    rangeDist = 200;
                     break;
             }
+        } else {
+            rangeX = 200;
+            rangeY = 600;
+            rangeZ = 200;
+            rangeDist = 200;
         }
 
-        rangeX = 200;
-        rangeY = 600;
-        rangeZ = 200;
-        rangeDist = 200;
         d = other->worldPos[0] - obj->worldPos[0];
         if (fabsf(d) > rangeX) {
             if (damage == 0 || fabsf(d) > range[0]) {
@@ -396,13 +405,17 @@ s32 Witch_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
         }
         dist = Obj_Distance(other, obj, 0, 0);
         if (dist > rangeDist) {
-            if (damage == 0 || dist > maxDist) {
+            if (damage != 0) {
+                if (dist > maxDist) {
+                    return result;
+                }
+                inRange = FALSE;
+            } else {
                 return result;
             }
-            inRange = FALSE;
         }
         if (inRange) {
-            if (push) {
+            if (pushOther) {
                 Obj_PushOut(obj, other, rangeDist, dist);
             } else {
                 Obj_PushOut(other, obj, rangeDist, dist);
@@ -427,10 +440,10 @@ s32 Witch_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
             Witch_Defeated(obj);
         } else {
             obj->vars.witch.damageTaken += damage;
-            if (obj->vars.witch.damageTaken < 60) {
-                obj->vars.witch.retreatFrames = 0;
-            } else {
+            if (obj->vars.witch.damageTaken >= 60) {
                 obj->vars.witch.retreatFrames = RandRange(30, 90);
+            } else {
+                obj->vars.witch.retreatFrames = 0;
             }
             Witch_Hurt(obj);
         }
@@ -438,6 +451,3 @@ s32 Witch_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
     }
     return result;
 }
-#else
-INCLUDE_ASM("src/game/actors/witch", Witch_Contact);
-#endif
