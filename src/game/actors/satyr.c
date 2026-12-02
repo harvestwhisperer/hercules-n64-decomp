@@ -628,9 +628,6 @@ void Satyr_KnockedDown(Object *obj) {
  * unless `knockDown`, is knocked down once its damageTaken reaches knockdownDamage or with
  * `knockDown` (sliding away from or along the hitter's facing), else is hurt. Returns 1 when
  * hit. */
-#ifdef NON_MATCHING
-/* NON_MATCHING: register allocation only: the ROM gives `result` and `push` the saved registers
- * before `minDist`, and `sizeZ` before `range` (ours: `range` $s6, `sizeZ` $s7, ...). */
 s32 Satyr_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damage, s32 arg5,
                   s32 pushOther, s32 knockDown, s32 arg8) {
     s32 sizeX;
@@ -649,7 +646,8 @@ s32 Satyr_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
     }
     if (other != NULL) {
         hitter = other;
-        if (obj->update != Actor_SpellHitUpdate) {
+        /* The same limits whether or not a spell hit it. */
+        if (obj->update == Actor_SpellHitUpdate || obj->spellHit != 0) {
             sizeX = 200;
             sizeY = 500;
             sizeZ = 200;
@@ -662,21 +660,30 @@ s32 Satyr_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
         }
         d = other->worldPos[0] - obj->worldPos[0];
         if (fabsf(d) > sizeX) {
-            if (damage == 0 || fabsf(d) > range[0]) {
+            if (damage == 0) {
+                return result;
+            }
+            if (fabsf(d) > range[0]) {
                 return result;
             }
             push = FALSE;
         }
         d = other->worldPos[2] - obj->worldPos[2];
         if (fabsf(d) > sizeZ) {
-            if (damage == 0 || fabsf(d) > range[2]) {
+            if (damage == 0) {
+                return result;
+            }
+            if (fabsf(d) > range[2]) {
                 return result;
             }
             push = FALSE;
         }
         d = other->worldPos[1] - obj->worldPos[1];
         if (fabsf(d) > sizeY) {
-            if (damage == 0 || fabsf(d) > range[1]) {
+            if (damage == 0) {
+                return result;
+            }
+            if (fabsf(d) > range[1]) {
                 return result;
             }
             push = FALSE;
@@ -737,9 +744,6 @@ s32 Satyr_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
     }
     return result;
 }
-#else
-INCLUDE_ASM("src/game/actors/satyr", Satyr_Collide);
-#endif
 
 /* Destroy callback of the arrow: flags its trail effect to end, then frees the
  * slot as Obj_Free does. */

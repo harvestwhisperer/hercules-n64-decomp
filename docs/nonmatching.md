@@ -84,18 +84,18 @@ block and is allocated first) from a near-tie in priority (`Solid_Contact`: 0.42
 `suspect` or `different`. `fix` is `match` (a C change gives a full `.text` match, tested on a
 copy), `partial`, or `tool` (fixed in the toolchain emulation).
 
-### Snapshot (2026-12-02, 49 functions)
+### Snapshot (2026-12-02, 48 functions)
 
 | tier | count |
 |---|---|
 | T0 | 1 |
-| A | 10 |
+| A | 9 |
 | B | 8 |
 | C | 30 |
 | D | 0 |
 | E | 0 |
 
-The review covered 167 functions. 118 of them now match with the fixes below, and the 8
+The review covered 167 functions. 119 of them now match with the fixes below, and the 8
 behaviour differences are fixed in the C; those six functions that still don't match are tier C.
 
 The most common tags are:
@@ -105,7 +105,7 @@ The most common tags are:
 | `cascade` | 22 |
 | `frame` | 20 |
 | `cross-jump` | 13 |
-| `reg-s-perm` | 20 |
+| `reg-s-perm` | 19 |
 | `block-order` | 10 |
 | `reg-extra-sreg` | 10 |
 | `reg-temp` | 6 |
@@ -157,6 +157,7 @@ Checks that find this kind of bug:
 | `Serena_ScanContacts` | signed readable test, `IN_RANGE` for both type ranges, Iolaus' declaration order with a `first` variable, `bonus = 100` before the `Obj_Distance` call |
 | `Pak_EncodeName` | `do { c = *src++; if (c == 0) break; ... } while (c != 0);`, the output code stored through `p` |
 | `Warrior_Create`, `Braxis_Create`, `Satyr_Create`, `Wolf_Create`, `Thief_Create` | the Create store order (below); `floorY` placed to give each converted value the ROM's `$f` register |
+| `Satyr_Collide` | each `if (damage == 0 \|\| fabsf(d) > range[i]) return result;` split into two returns; the limits' if/else tests `obj->update == Actor_SpellHitUpdate \|\| obj->spellHit != 0` (see "Reading the priorities off the dumps") |
 | `Harpy_Create`, `Witch_Create` | the Create store order, `shadowSize` before `priority`, and the slot store written `gModelSlotObj[0x22]` / `[0x21]` |
 | `Hercules_Create`, `Serena_Create`, `Iolaus_Create` | `priority = 1; anim = -1;` right after the `gDialogCamTargets[]` store; Iolaus writes each trail into its field and reads it back (`obj->vars.iolaus.trailX = TrailEffect_Create(...); obj->vars.iolaus.trailX->priority = 8;`), no temporary |
 | `Iolaus_Init` | the same trail form, no temporary |
@@ -301,6 +302,24 @@ reference: a chained assignment (`obj->rotY = angle = f()`) or an assignment ins
 (`(done = f()) == 1`). This fixed four satyr functions and `Obj_FindNearestInCone`'s order.
 Reordering declarations did not change `$s` assignment (`Chiron_Wander`: 96 orderings tried), but
 declaration order does decide spill-slot order (`ParticleGen_UpdateShots`).
+
+**Reading the priorities off the dumps.** The `.lreg` dump prints each pseudo as `Register N
+used R times across L insns`; global-alloc hands out saved registers in descending
+`floor_log2(R) * R / L` order (truncated to an integer after `* 10000`). `L` counts the insns
+of the RTL before combine, and only where the pseudo is live: a return path where it is dead
+adds nothing. That leaves levers that change no output instruction:
+- Each `return v;` is a reference. Splitting `if (a || b) return result;` into
+  `if (a) return result; if (b) return result;` gives `result` one more reference per split.
+- A value assigned later in the same block lives one insn less (`sizeZ` set after `minDist`).
+- Insns that a later pass deletes still count. The test of an if/else whose identical arms
+  jump2 merges disappears from the ROM, so its condition is unknown, and a condition with
+  more RTL lengthens everything live across it.
+
+`Satyr_Collide` (32 rows → match) used all three: split returns for `result` (9 → 12 refs, above
+`push`), and for `sizeZ` against `range` a two-part condition, `obj->update ==
+Actor_SpellHitUpdate || obj->spellHit != 0` (the test `Cyclops_Collide` uses), whose extra insns
+lengthen `range` and not `sizeZ`. Reordering `sizeZ` in both arms also fixes the allocation,
+but sched1 then emits it after `minDist` (equal-priority insns keep source order).
 
 **Early constant returns.** The ROM returns a constant straight from an early test, and a
 fall-through without a `return` hands back whatever is in `$v0` (TakeHit family). Mirror the
@@ -617,7 +636,8 @@ its own block, the variables are set more than once (a spilled one gets a stack 
 `Satyr_Collide`), and jump2 cross-jumps the identical copies into the single block the ROM
 shows. Witch_Contact: the attack case, a `default:` that the move case falls into, and the
 `else` of `if (obj->update != Actor_SpellHitUpdate)`. `Satyr_Collide` has no attack case left,
-only `if (obj->update != Actor_SpellHitUpdate) { limits } else { limits }`: jump2 merges the two
+only `if (obj->update == Actor_SpellHitUpdate || obj->spellHit != 0) { limits } else { limits }`
+(the condition is chosen by its RTL length, see "Reading the priorities off the dumps"): jump2 merges the two
 identical arms, the test then jumps to the next instruction and is deleted with its loads, so the
 ROM shows no trace of it, except that cse (which stops at the join label) no longer knows that
 `result` is still 0 and the returns read `$s3` instead of loading 0.
@@ -644,8 +664,8 @@ because one solution would apply to several functions.
   into a block-local register, and in `Satyr_Stranded` from a copy of the closing statement in
   one arm (both in "Identical arms that jump2 merges" above).
 - **Saved-register limits in the Contact/Collide family.** Solved ("Constants assigned on
-  every path" above): `Witch_Contact`, `Harpy_Contact`, `Wolf_Contact` match; `Satyr_Collide` is
-  a `$s` permutation, `Cyclops_Collide` a `$s` swap and one select (tiers.csv). Two leftovers are
+  every path" above): `Witch_Contact`, `Harpy_Contact`, `Wolf_Contact` and `Satyr_Collide` match;
+  `Cyclops_Collide` is a `$s` swap and one select (tiers.csv). Two leftovers are
   shared and open:
   - **ParticleGen's argument 15 in `$v1`.** In the functions with several hit blocks
     (`Thief_Contact`, `Minotaur_Collide`, `Warrior_Collide`) the ROM loads 15 into `$v1` right

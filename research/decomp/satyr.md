@@ -4,7 +4,7 @@
 
 An archer enemy (object type 0x1B) driven by a small state machine, and the arrow projectile
 (object type 0x4A) that both this enemy and the player's archer character (player type 5,
-`tu_72FD0`) shoot. All 26 functions are in C; 25 match, 1 is `NON_MATCHING`.
+`tu_72FD0`) shoot. All 26 functions are in C and match.
 
 Evidence:
 - `mojo/actor_spawn` actor id 13 (`jtbl_800049E0[13]`) calls `Satyr_Create(x, y, z)`;
@@ -96,7 +96,7 @@ stuck-in target dies (`unk_B4 <= 0`, or player `unk_84` / `unk_70` set). A hit s
 | `Satyr_PlayHitSounds` | hit cry by player type (as `Minotaur_PlayHitSounds`) | `Satyr_Hurt`, `Satyr_KnockedDown`, `Satyr_Collide` | matching | `Satyr_PlayHitSounds` (tentative) |
 | `Satyr_Hurt` | hurt (0x128) with hit effect, back to `Satyr_Update` | `Satyr_Collide` | matching | `Satyr_Hurt` (tentative) |
 | `Satyr_KnockedDown` | knocked down: slide 0x12F/0x132 at 1200 (+500 vs player anim 0x14F), fall 0x12D/0x12E, get up 0x129/0x12A, lie 0x125 70 frames | `Satyr_Collide` | matching | `Satyr_KnockedDown` (tentative) |
-| `Satyr_Collide` | collision handler `(obj, other, range, maxDist, damage, arg5, pushOther, knockDown, arg8)`: push apart within 200/500/200 and 200 (`Vec3_Distance`), takes hits (`Obj_InHitArc(other, obj, arg8, 0x8000)`), dies / knock-down (`unk_58 >= unk_38` or `knockDown`) / hurt; returns 1 when hit | `tu_304C0` `Obj_BumpActors`, `Actor_SpellHitUpdate`; `Arrow_Update`; `tu_66C50/Iolaus_ScanContacts`, `tu_6BA50` `Hercules_ScanContacts`, `Hercules_Spells`, `tu_72FD0` `Serena_Actions`, `Serena_ScanContacts` | NON_MATCHING (6 edits, `$s` registers only): limits assigned in both arms of `if (obj->update != Actor_SpellHitUpdate)` (merged by jump2, the test deleted), declared first; nested distance test | `Satyr_Collide` (tentative) |
+| `Satyr_Collide` | collision handler `(obj, other, range, maxDist, damage, arg5, pushOther, knockDown, arg8)`: push apart within 200/500/200 and 200 (`Vec3_Distance`), takes hits (`Obj_InHitArc(other, obj, arg8, 0x8000)`), dies / knock-down (`unk_58 >= unk_38` or `knockDown`) / hurt; returns 1 when hit | `tu_304C0` `Obj_BumpActors`, `Actor_SpellHitUpdate`; `Arrow_Update`; `tu_66C50/Iolaus_ScanContacts`, `tu_6BA50` `Hercules_ScanContacts`, `Hercules_Spells`, `tu_72FD0` `Serena_Actions`, `Serena_ScanContacts` | matching: limits assigned in both arms of `if (obj->update == Actor_SpellHitUpdate || obj->spellHit != 0)` (merged by jump2, the test deleted), declared first; nested distance test; each `damage == 0 || fabsf(d) > range[i]` return split in two | `Satyr_Collide` (tentative) |
 | `Arrow_Destroy` | arrow destroy callback: ends its trail, frees the slot like `Obj_Free` | `Arrow_CreatePlayer`, `Arrow_Create` (as `destroy`) | matching | `Arrow_Destroy` (tentative) |
 | `Arrow_CreatePlayer` | player's arrow `(shooter, target, aim)` (returns it) | `tu_72FD0` `Serena_Update`, `Serena_Actions` | matching | `Arrow_CreatePlayer` (tentative) |
 | `Arrow_Create` | enemy arrow `(shooter, target)` (returns it) | states 4, 10, 11 | matching | `Arrow_Create` (tentative) |
