@@ -1513,8 +1513,6 @@ Object *CollapsingHut_Create(s32 x, s32 y, s32 z, s32 model) {
 /* Per-frame function of MSLOT_COLLAPSING_HUT (CollapsingHut_Create): when the player comes within range it
  * plays its animation once with sound SFX0_UNK_57; at the end it is replaced by its `piece`,
  * which fades out (Obj_StartFadeOut). */
-/* NON_MATCHING: the ROM stores the piece's collision from a copy of the return value, not 1 */
-#ifdef NON_MATCHING
 void CollapsingHut_Update(Object *obj) {
     Object *piece;
     s32 done;
@@ -1527,8 +1525,8 @@ void CollapsingHut_Update(Object *obj) {
             piece->collision = done;
             piece->rotX = obj->rotX;
             piece->rotY = obj->rotY;
-            piece->alpha = 255;
             piece->rotZ = obj->rotZ;
+            piece->alpha = 255;
             Obj_StartFadeOut(piece, 10, 6);
             obj->draw = Obj_NoOp;
             obj->destroy(obj);
@@ -1536,12 +1534,9 @@ void CollapsingHut_Update(Object *obj) {
     } else if (obj->vars.breakOnApproach.range >= Obj_Distance(gPlayer, obj, 0, 1)) {
         Audio_PlaySfxAt(SFX0_UNK_57, 0, 5000.0f, obj->worldPos, 0);
         obj->vars.breakOnApproach.started = 1;
-        ModelActor_AnimOnce(obj);
+        done = ModelActor_AnimOnce(obj);
     }
 }
-#else
-INCLUDE_ASM("src/game/world/game", CollapsingHut_Update);
-#endif
 
 /* Fade-out (set by Obj_StartFadeOut): waits fadeDelay frames, then lowers the alpha by fadeStep
  * per frame and destroys the object at 0. */

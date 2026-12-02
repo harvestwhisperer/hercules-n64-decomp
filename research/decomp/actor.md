@@ -1,7 +1,7 @@
 # src/game/world/actor — shared actor helpers
 
-69 functions (plus 12 `.rodata` stubs that are now compiler output), all in C: 57 match, 12 are
-`NON_MATCHING` (3 of those match once `Obj_DistanceXZ`/`Obj_DistanceTo` take `f32`, see below).
+69 functions (plus 12 `.rodata` stubs that are now compiler output), all in C: 67 match, 2 are
+`NON_MATCHING`.
 All four versions build OK. No version differences (`research/version_map/us_*.tsv`: every function
 `same`).
 
@@ -100,8 +100,9 @@ sectors, AI helpers) but call each other across all of them (e.g. `Obj_PushOut` 
   unk_170 = Spawner_Destroyed; else model hurt (unk_28 0x94, unk_B4 copied). Returns 1 when a hit was
   processed; no return value (garbage) when not (the ROM sets no $v0 on that path). arg4 unused.
   Callers: Serena_ScanContacts, tu_56610 Arrow_Update, Breakable_SpellHitUpdate, Iolaus_ScanContacts, Hercules_ScanContacts,
-  Hercules_Spells. NON_MATCHING: in the first branch the ROM loads unk_8C into $v0 and copies it to $v1
-  (one extra move; 4 forms tried). Proposed: Spawner_Contact (tentative).
+  Hercules_Spells. Matching: `model` is one function-scope variable, set from `damageModel` after
+  the `!= NULL` test in both branches (the ROM tests the loaded value and copies it to `model`).
+  Proposed: Spawner_Contact (tentative).
 - ScriptObj_Contact — contact handler type 0x41: needs damage, gWallObject == obj and
   Obj_InHitArc(other, obj, arg4, 0xA000). If obj is one of gAstrGong0/ED4/ED8: flinch (unk_28 0xC4,
   unk_88 = arg3, sfx 0x16 bank 2, cooldown 9) and gAstrFire->unk_88 = 600. If one of

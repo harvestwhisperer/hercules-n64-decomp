@@ -84,18 +84,18 @@ block and is allocated first) from a near-tie in priority (`Solid_Contact`: 0.42
 `suspect` or `different`. `fix` is `match` (a C change gives a full `.text` match, tested on a
 copy), `partial`, or `tool` (fixed in the toolchain emulation).
 
-### Snapshot (2026-12-02, 59 functions)
+### Snapshot (2026-12-02, 57 functions)
 
 | tier | count |
 |---|---|
 | T0 | 1 |
 | A | 13 |
-| B | 15 |
+| B | 13 |
 | C | 30 |
 | D | 0 |
 | E | 0 |
 
-The review covered 167 functions. 108 of them now match with the fixes below, and the 8
+The review covered 167 functions. 110 of them now match with the fixes below, and the 8
 behaviour differences are fixed in the C; those six functions that still don't match are tier C.
 
 The most common tags are:
@@ -108,7 +108,7 @@ The most common tags are:
 | `reg-s-perm` | 20 |
 | `block-order` | 11 |
 | `reg-extra-sreg` | 11 |
-| `reg-temp` | 7 |
+| `reg-temp` | 6 |
 | `const-materialize` | 8 |
 | `sched-other` | 12 |
 | `addr-calc` | 10 |
@@ -213,6 +213,8 @@ Checks that find this kind of bug:
 | `Hercules_Actions` | declared `s32` with bare `return;` (see "Empty delay slots before a return" below); one flag for both `switch`es (carry anim, then grab anim); `step + ANIM_...` passed straight to the anim call and stored again in `gLiftAnim`, no `anim` temp; the throw sfx and the walk/wade anim as two calls in an if/else, not a selected variable; the `gThrownObject` test as `if (A && B) blocked = TRUE; else if (C && D) blocked = TRUE;` (the ROM reloads `kind` and `gThrownObject` for the second test); `actionState = 0; return;` at the end of the moving branch; push-block stores requested, heading, delay; climb `groundState = -1` after `climb.top` |
 | `Serena_Actions` | declared `s32` with bare `return;`; `Player_ChooseAttack` and `Arrow_CreatePlayer` as two calls, `if (lockTarget != NULL) f(obj, lockTarget); else f(obj, NULL);` (see "A select that is two calls" below); `gAimTarget.` directly, no `aim` pointer; the no-target sfx as the `else` of `if (target != NULL) {...}`; the harpy/braxis/default damage tests as `switch`es; the effect test as `target->type < 30 ? target->type < 28 : TRUE` with the type-6 call first and its last argument through a local (`arg11 = 0xF;`); health-bar stores target, health, maxHealth, timer; `IN_RANGE` / `!IN_RANGE` for the strafe tests; `actionState = 0; return;` closing the lock-on and the moving branches |
 | `Area_SelectPlayerType` | both globals stored in every case (`gPlayerType = gDialogVars.playerType = K;`), no `type` variable and no `else return;` (see "Jumps to a new label are never cross-jumped" below) |
+| `CollapsingHut_Update` | `done = ModelActor_AnimOnce(obj);` in the else branch too (see "A variable that outlives its block" below); the piece's stores in the order rotX, rotY, rotZ, alpha |
+| `Spawner_Contact` | one function-scope `model`, set after `if (obj->vars.breakable.damageModel != NULL)` in the first branch instead of inside the test (see "A variable that outlives its block" below) |
 | `Obj_Distance` | none needed: `modern-asn64.py` now puts a `nop` between a mul and a `mul.s` hoisted out of the next branch's delay slot, as asn64 does |
 
 `FrontEnd_LanguageMenuUpdate` (T0) matches `.text`, but its `{255,255,255,255}` initializer is
@@ -372,6 +374,24 @@ Examples:
   instructions then match).
 - `DrawGourBall`: `k = n` after a loop.
 - `Obj_DrawDisc`: `vtx = v` just before the stores.
+
+**A variable that outlives its block.** When the ROM tests a value in one register and uses a
+copy in another (`lw $v0; beqz $v0; addu $v1, $v0, $zero`), or stores a variable where ours stores
+the register of the constant it was just compared with, the variable was cse's canonical
+register. cse gives registers with the same value (a copy, or `x == 1` against the register
+holding 1) one canonical register and rewrites the uses to it. A new member takes over only if it
+is used outside the current extended block and its last use comes later in the function. So a
+variable whose uses all sit in one block loses to the value it copies, or to a constant register
+that lives on into a later branch. Setting the variable again in a later branch moves its last
+use past the other register's. The extra set is dead, and flow deletes it.
+
+- `CollapsingHut_Update` (51 rows → match): `done = ModelActor_AnimOnce(obj);` in the else branch
+  too (its result is unused there). The `collision` store after `if (done == 1)` then keeps
+  `done` (`$v1`) instead of the `$s1` that holds 1 for the else branch's `started = 1`.
+- `Spawner_Contact` (59 rows → match): one function-scope `Object *model;` set in both branches,
+  and in the first `if (obj->vars.breakable.damageModel != NULL) { model = obj->vars.breakable.damageModel; ...`.
+  With `if ((model = ...) != NULL)` the load goes straight into `model` and there is no copy.
+- `SpellGlow_Create`'s `id = 1; frameCount = id;` (open problems below) looks like the same rule.
 
 **Chained stores to avoid an aliasing reload.** `a = b = x` loads `x` once, where two statements
 reload it after the first store. Used in `Player_Switch` and `Player_Slide`.
@@ -547,12 +567,6 @@ because one solution would apply to several functions.
   compiles to the ROM's `$f2` in the five other satyr.c functions that have it, and only this
   function's ROM reuses `$f0`; locals `dx`/`dz` (either order), a `player` local, an `angle`
   local: no change.
-- **A copy the compiler should have propagated.** `CollapsingHut_Update` and `Spawner_Contact`
-  keep a value in one register and a copy in another (the test on one, the uses on the other),
-  where ours propagates a single register (and in `CollapsingHut_Update` the constant 1 from the
-  `done == 1` test). Every source form tried gives identical code: assignment in the test, before
-  it or after it, block-scoped or function-scoped variable, `if (x != 1) return;`, `u32`, a
-  one-case `switch`.
 - **A constant reloaded at each use.** The ROM loads 1 again at each use across an `if`, where ours
   keeps one register (`SpellGlow_Create`); `Dummy_Init` keeps 100 in `$v1` where ours reuses `$v0`.
   In `SpellGlow_Create`, cse1 follows the path around `if (kind == ...) alpha = 0x80;` (its join

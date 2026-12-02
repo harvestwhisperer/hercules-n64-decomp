@@ -5,7 +5,7 @@
 A large game TU (68 functions, us `A450-11C70`) that ties the game together: game start and area
 changes, the HUD, object helpers used by every actor, player switching and lock-on, and the
 per-frame functions of several level objects (warps, chests, moving traps, area exits, the
-Mnemosyne arena). All 68 functions are written in C: **64 match in every version**, 4 are
+Mnemosyne arena). All 68 functions are written in C: **65 match in every version**, 3 are
 `NON_MATCHING` (readable C kept under `#ifdef NON_MATCHING`).
 
 Evidence for the parts:
@@ -92,7 +92,7 @@ Callers: inside the TU / other TUs (from the us asm).
 | `Breakables_LoadModels` | Loads the shared item models and creates one hidden model actor (type 0xB, 1/16 scale) for each, in gBreakableActors[0]..gBreakableActors[10]. | Game_LoadSharedResources | - | matching |
 | `FallingBlock_Update` | Per-frame function set by mojo kind 0x56 (a falling block): once the player is within unk_54 (or at once when unk_54 <= 0) it shakes the screen and starts the rumble sound; after unk_3C frames it moves by unk_34 per frame for unk_30 frames while shaking; then it stops the sound and, with unk_40 > 0, becomes a breakable object (type 0x40) of that health. | - | mojo | matching |
 | `CollapsingHut_Create` | Creates a model actor (type 0x48) of model slot `model` at (x, y, z). Model 0x38 also gets its breaking piece (model slot 0x39) and breaks when the player comes near (CollapsingHut_Update). | - | mojo | matching |
-| `CollapsingHut_Update` | Per-frame function of model 0x38 (CollapsingHut_Create): when the player comes within unk_54 it plays its animation once with sound 0x39; at the end it is replaced by its piece (unk_88), which fades out (Obj_StartFadeOut). | CollapsingHut_Create | - | NON_MATCHING: the ROM stores the piece's unk_C0 from a copy of the return value, not 1 |
+| `CollapsingHut_Update` | Per-frame function of model 0x38 (CollapsingHut_Create): when the player comes within unk_54 it plays its animation once with sound 0x39; at the end it is replaced by its piece (unk_88), which fades out (Obj_StartFadeOut). `done` is assigned in both branches, so cse2 keeps it for the piece's collision store instead of the register holding 1. | CollapsingHut_Create | - | matching |
 | `Obj_FadeOutUpdate` | Fade-out (set by Obj_StartFadeOut): waits unk_8C frames, then lowers the alpha unk_18 by unk_88 per frame and destroys the object at 0. | Obj_StartFadeOut | - | matching |
 | `Obj_StartFadeOut` | Makes an object fade out by `step` per frame after `delay` frames (Obj_FadeOutUpdate). | CollapsingHut_Update | tu_304C0 tu_6BA50 | matching |
 | `PickupItem_Update` | Per-frame function of the item shown on pickup (PickupItem_Create): stays 250 units in front of the camera, spinning; after unk_8C frames (at once while gDialogActive is clear) it fades out and, for model slot 0x69, destroys itself. | PickupItem_Create | - | matching |

@@ -1248,10 +1248,9 @@ void Spawner_Destroyed(Object *obj) {
 
 /* Hit handler of the spawner (Spawner_Update): creates its damage model on the first hit, takes
  * `damage` from `other`; destroyed → Spawner_Destroyed, else the model plays its hurt animation. */
-/* NON_MATCHING: the ROM loads damageModel into $v0 and copies it to $v1 in the first branch. */
-#ifdef NON_MATCHING
 s32 Spawner_Contact(Object *obj, Object *other, s32 damage, s32 arg3, s32 arg4) {
     s32 result = 0;
+    Object *model;
 
     if (damage != 0 && (other == NULL || gWallObject == obj)) {
         obj->unk_28 = 0xC4;
@@ -1261,13 +1260,12 @@ s32 Spawner_Contact(Object *obj, Object *other, s32 damage, s32 arg3, s32 arg4) 
             obj->vars.breakable.damageModel = Spawner_CreateModel(obj);
         }
         if (Obj_TakeDamage(other, obj, damage)) {
-            Object *model;
-
             if (obj->cooldown == 0) {
                 Audio_PlaySfxAt(guRandom() % 2 + 128, 1, 5000.0f, obj->worldPos, 0);
                 obj->cooldown = 5;
             }
-            if ((model = obj->vars.breakable.damageModel) != NULL) {
+            if (obj->vars.breakable.damageModel != NULL) {
+                model = obj->vars.breakable.damageModel;
                 model->unk_28 = 0;
                 model->vars.damageModel.flashStep = arg3;
                 model->vars.damageModel.hitPending = 1;
@@ -1277,8 +1275,6 @@ s32 Spawner_Contact(Object *obj, Object *other, s32 damage, s32 arg3, s32 arg4) 
             obj->update = Spawner_Destroyed;
             Spawner_Destroyed(obj);
         } else if (obj->vars.breakable.damageModel != NULL) {
-            Object *model;
-
             if (obj->cooldown == 0) {
                 Audio_PlaySfxAt(guRandom() % 2 + 128, 1, 5000.0f, obj->worldPos, 0);
                 obj->cooldown = 5;
@@ -1293,9 +1289,6 @@ s32 Spawner_Contact(Object *obj, Object *other, s32 damage, s32 arg3, s32 arg4) 
         return result;
     }
 }
-#else
-INCLUDE_ASM("src/game/world/actor", Spawner_Contact);
-#endif
 
 /* Hit handler of the level objects held in gAstrGong0..gAstrGong2 (only flinch, set
  * gAstrFire's rise timer to 600) and gGrypStatue0..gGrypStatue3 (take damage; when destroyed call
