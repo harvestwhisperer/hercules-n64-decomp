@@ -1169,9 +1169,8 @@ void Obj_DrawDisc(Object *obj) {
     Mtx3_RotateZ(rotB, rotA, (u16)obj->rotZ * 3.1415927f / 32768.0f);
     RotMat_Load(view, rotB, 0, obj->scale);
     step = 0xFFFF / n;
-    angle = step & 0xFFFF;
-    sn = MulSin(50, angle);
-    cs = MulCos(50, angle);
+    sn = MulSin(50, step & 0xFFFF);
+    cs = MulCos(50, step & 0xFFFF);
     vtx = v;
     vtx[0].v.ob[0] = 0;
     vtx[0].v.ob[1] = 0;
@@ -1225,7 +1224,7 @@ INCLUDE_ASM("src/game/gfx/objdraw", Obj_DrawDisc);
 #endif
 
 #ifdef NON_MATCHING
-/* `a` and the vertex offset of the first loop swap $s0/$s1. */
+/* `a` and the vertex offset of the loop swap $s0/$s1. */
 /* Draws a camera-facing disc of n segments (radius 50 * scale, turned by `angle`) at world
  * position `pos`, with center color `color` fading to black at the rim; skipped beyond 12000 of
  * the camera. */
@@ -1275,9 +1274,8 @@ void DrawGourBall(f32 *pos, u8 *color, s32 n, s32 angle, f32 scale) {
     scl[2] = scale;
     RotMat_Load(view, rotB, 0, scl);
     step = 0xFFFF / k;
-    a = step & 0xFFFF;
-    sn = MulSin(50, a);
-    cs = MulCos(50, a);
+    sn = MulSin(50, step & 0xFFFF);
+    cs = MulCos(50, step & 0xFFFF);
     gDynVtx[base].v.ob[0] = 0;
     gDynVtx[base].v.ob[1] = 0;
     gDynVtx[base].v.ob[2] = 0;
