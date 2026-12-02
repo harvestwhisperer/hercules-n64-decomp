@@ -63,10 +63,10 @@ cooldown; `unk_D8` footstep flags; `unk_34` index into the counters `gSfxVolume`
 
 | Function | What | Callers | Status | Proposed name |
 |---|---|---|---|---|
-| `Thief_Create` | create at (x, y, z) (above); state `Thief_Update` | `actor_spawn` (id 8) | NON_MATCHING: scheduling of the first stores (as `Witch_Create`, `Harpy_Create`) | `Thief_Create` (tentative) |
+| `Thief_Create` | create at (x, y, z) (above); state `Thief_Update` | `actor_spawn` (id 8) | matching | `Thief_Create` (tentative) |
 | `Thief_Defeated` | defeated: when the animation ends count in `gSfxVolume[unk_34]`, priority 8, fade by 6; at 0 `Obj_DropItem`, destroy, `gAresWaveKills++` in area 0x2D | `Thief_Update`, `Thief_KnockedDown`, `Thief_Contact` (also as `unk_170`) | matching | `Thief_Defeated` (tentative) |
 | `Thief_Wander` | wander around (homeX, homeZ) within radius: walk 0x104 at 110*2 with random turns, head home when outside the radius or out of sector `unk_80` (`PointInCone` cone test, `Obj_RestorePos` undo); faces the player while within `unk_64` and `player->unk_44 > 30` | `Thief_Update`, `Thief_TurnToPlayer` | matching | `Thief_Wander` (tentative) |
-| `Thief_Approach` | approach the player at `dist`: beyond 800 run (0x107) at 800 when `Obj_TakeAttackSlot`; 230..800 run or (1/37) lunge 0x108; within 230 attack 0x106 or (1/7, not area 0x2D) steal 0x114; faces the player (0x112) while `player->unk_C4 >= 0xA80` | `Thief_Update` | NON_MATCHING: `anim = 0x107` lands in the call's delay slot instead of the branch's | `Thief_Approach` (tentative) |
+| `Thief_Approach` | approach the player at `dist`: beyond 800 run (0x107) at 800 when `Obj_TakeAttackSlot`; 230..800 run or (1/37) lunge 0x108; within 230 attack 0x106 or (1/7, not area 0x2D) steal 0x114; faces the player (0x112) while `player->unk_C4 >= 0xA80` | `Thief_Update` | matching | `Thief_Approach` (tentative) |
 | `Thief_PlayHitSounds` | hit sound by player type (1-2: 0x72/0x73 bank 0; 3-4: 0x7E..0x81 bank 1) | `Thief_Hurt`, `Thief_KnockedDown`, `Thief_Contact` | matching | — |
 | `Thief_Hurt` | hurt: 0x10B, hit sound, hit effect (`ParticleGen_Create(6, ...)`); back to `Thief_Update` (state 3) when it ends | `Thief_Contact` (also as `unk_170`) | matching | `Thief_Hurt` (tentative) |
 | `Thief_KnockedDown` | knocked down: sub-states -1/-2 slide along `unk_50` for `unk_68` frames then fall (-3), get up (-4) or die (`Thief_Defeated`), dazed 70 frames (-5, `DazeFx_Spawn`) unless `unk_70`; then back to `Thief_Update` | `Thief_Contact`, `tu_304C0/Actor_HeldUpdate` (also as `unk_170`) | matching | `Thief_KnockedDown` (tentative) |
@@ -128,9 +128,9 @@ cooldown; `unk_D8` footstep flags; `unk_34` index into the counters `gSfxVolume`
   rather than one call with a flag variable.
 - `Thief_TurnToPlayer`: reading all six halves (`unk_7C`, `unk_44`, `unk_74`) at the top keeps the
   high halves in `$s3`/`$s4` as in the ROM.
-- `Thief_Approach`: with `anim = 0x107` before `if (Obj_TakeAttackSlot(obj))` everything matches except
-  that the constant fills the call's delay slot (ROM: the branch's). Inside the `if` (either order
-  with `speed`) the scheduler moves it next to `atan2s`.
+- `Thief_Approach`: `anim` is set only where it differs: `anim = 0x107` first inside
+  `if (Obj_TakeAttackSlot(obj))`, `anim = 0x105` in the inner `else` with `speed = 256` (no default
+  before either test). See "Delay slots, loop notes and reorg" in `docs/nonmatching.md`.
 - `Thief_Create`: best order (priority, `unk_18`, x, y, ...) leaves 8 instructions scheduled
   differently.
 

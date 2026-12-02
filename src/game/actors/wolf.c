@@ -233,9 +233,6 @@ void Wolf_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
 /* Fights the player at distance `dist`: beyond 500 runs at them (ANIM_WOLF_RUN) when there is a
  * free path; within 500 leaps at them (ANIM_WOLF_LEAP, upward speed 1900, cry) unless blocked.
  * Faces them while they are busy (viewAngle >= 0xA80). */
-#ifdef NON_MATCHING
-/* anim = ANIM_WOLF_RUN lands in the delay slot of the Obj_TakeAttackSlot call instead of the branch
- * after it. */
 void Wolf_Fight(Object *obj, s32 dist) {
     s32 hi48;
     s32 lo48;
@@ -252,8 +249,8 @@ void Wolf_Fight(Object *obj, s32 dist) {
     turnTimer = obj->vars.wolf.wanderTimers & 0xFFFF;
 
     if (dist > 500) {
-        anim = ANIM_WOLF_RUN;
         if (Obj_TakeAttackSlot(obj)) {
+            anim = ANIM_WOLF_RUN;
             speed = 384;
             angle = atan2s(obj->worldPos[0] - gPlayer->worldPos[0], obj->worldPos[2] - gPlayer->worldPos[2]) & 0xFFFF;
             obj->rotY = AngleApproach((angle + 0x8000) & 0xFFFF, obj->rotY & 0xFFFF, 3);
@@ -267,13 +264,13 @@ void Wolf_Fight(Object *obj, s32 dist) {
                 speed = 256;
             }
         } else {
-            anim = ANIM_WOLF_STAND;
             if (gPlayer->viewAngle >= 0xA80) {
                 anim = ANIM_WOLF_WALK1;
                 speed = 140;
                 angle = atan2s(obj->worldPos[0] - gPlayer->worldPos[0], obj->worldPos[2] - gPlayer->worldPos[2]) & 0xFFFF;
                 obj->rotY = AngleApproach((angle + 0x8000) & 0xFFFF, obj->rotY & 0xFFFF, 10);
             } else {
+                anim = ANIM_WOLF_STAND;
                 speed = 256;
             }
         }
@@ -310,9 +307,6 @@ void Wolf_Fight(Object *obj, s32 dist) {
     obj->vars.wolf.wanderHeading = (hi48 << 16) | lo48;
     obj->vars.wolf.wanderTimers = (walkTimer << 16) | turnTimer;
 }
-#else
-INCLUDE_ASM("src/game/actors/wolf", Wolf_Fight);
-#endif
 
 /* Hurt cry (SFX1_WOLF_HURT) and the player's impact sound, by player character type (3-4, 1-2). */
 void Wolf_PlayHitSounds(Object *obj) {

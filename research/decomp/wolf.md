@@ -58,10 +58,10 @@ model slot.
 
 | Function | What | Callers | Status | Proposed name |
 |---|---|---|---|---|
-| `Wolf_Create` | create with `model` at (x, y, z) (above); returns it | `actor_spawn` (ids 3, 17, 46) | NON_MATCHING: scheduling of the first stores (as `Witch_Create`) | — |
+| `Wolf_Create` | create with `model` at (x, y, z) (above); returns it | `actor_spawn` (ids 3, 17, 46) | matching | — |
 | `Wolf_Defeated` | defeated: 0x11B and cry 0x76 once; thrown backwards with gravity; when the animation ends count in `gSfxVolume[unk_34]` and (when `unk_58` has run out) fade by 6; at 0 `Obj_DropItem` and destroy | `Wolf_Update`, `Wolf_Contact` (also as `unk_170`) | matching | — |
 | `Wolf_Wander` | wander around (homeX, homeZ) within radius with random walk animations, speed 180*2; faces the player within 2400/1600 when `player->unk_44 > 30` | `Wolf_Update`, `Wolf_TurnToPlayer` | matching | — |
-| `Wolf_Fight` | fight at `dist`: beyond 500 run (0x11A) at 1200 when `Obj_TakeAttackSlot`; within 500 leap (0x119) unless blocked (`Obj_InSectorKind` → `Obj_TurnToward`); faces the player (0x117, speed 0x8C) while `player->unk_C4 >= 0xA80` | `Wolf_Update` | NON_MATCHING: `anim = 0x11A` in the call's delay slot instead of the branch's (same as the thief's `Thief_Approach`), and the `4000.0f` argument of the leap cry is loaded earlier | — |
+| `Wolf_Fight` | fight at `dist`: beyond 500 run (0x11A) at 1200 when `Obj_TakeAttackSlot`; within 500 leap (0x119) unless blocked (`Obj_InSectorKind` → `Obj_TurnToward`); faces the player (0x117, speed 0x8C) while `player->unk_C4 >= 0xA80` | `Wolf_Update` | matching | — |
 | `Wolf_PlayHitSounds` | hurt cry 0x76 plus impact sound by player type (3-4: 0x7E..0x81 bank 1; 1-2: 0x72/0x73 bank 0) | `Wolf_Hurt`, `Wolf_Contact` | matching | — |
 | `Wolf_Hurt` | hurt: cry, hit effect; during 0x11D thrown back and lands; when the animation ends repeats (`unk_58`), recovers (0x11E, sound 0x79/0x7A) or returns to `Wolf_Update` (0x118) | `Wolf_Contact` (also as `unk_170`) | matching | — |
 | `Wolf_TurnToPlayer` | player out of reach: turn to the player (state 2 for 40 frames, then 1) with a random walk animation, else wander (state 4) | `Wolf_Update` | matching | — |

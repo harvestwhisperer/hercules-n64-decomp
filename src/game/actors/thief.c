@@ -186,9 +186,6 @@ void Thief_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
  * path, now and then lunging (ANIM_THIEF_LUNGE); close by either attacks (ANIM_THIEF_ATTACK) or,
  * outside AREA_ARESLAIR, one time in seven tries to steal (ANIM_THIEF_STEAL). Faces them while they
  * are busy (viewAngle >= 0xA80). */
-#ifdef NON_MATCHING
-/* anim = ANIM_THIEF_RUN lands in the delay slot of the Obj_TakeAttackSlot call instead of the
- * branch after it. */
 void Thief_Approach(Object *obj, s32 dist) {
     s32 walkTimer;
     s32 turnTimer;
@@ -205,8 +202,8 @@ void Thief_Approach(Object *obj, s32 dist) {
     turnTimer = obj->vars.thief.wanderTimers & 0xFFFF;
 
     if (dist > 800) {
-        anim = ANIM_THIEF_RUN;
         if (Obj_TakeAttackSlot(obj)) {
+            anim = ANIM_THIEF_RUN;
             speed = 256;
             angle = atan2s(obj->worldPos[0] - gPlayer->worldPos[0], obj->worldPos[2] - gPlayer->worldPos[2]) & 0xFFFF;
             obj->rotY = AngleApproach((angle + 0x8000) & 0xFFFF, obj->rotY & 0xFFFF, 3);
@@ -219,7 +216,6 @@ void Thief_Approach(Object *obj, s32 dist) {
                 anim = ANIM_THIEF_STAND;
             }
         } else {
-            anim = ANIM_THIEF_STAND;
             if (gPlayer->viewAngle >= 0xA80) {
                 if (obj->vars.thief.cooldown.attack == 0) {
                     obj->vars.thief.cooldown.attack = RandRange(7, 15);
@@ -229,6 +225,7 @@ void Thief_Approach(Object *obj, s32 dist) {
                 angle = atan2s(obj->worldPos[0] - gPlayer->worldPos[0], obj->worldPos[2] - gPlayer->worldPos[2]) & 0xFFFF;
                 obj->rotY = AngleApproach((angle + 0x8000) & 0xFFFF, obj->rotY & 0xFFFF, 15);
             } else {
+                anim = ANIM_THIEF_STAND;
                 speed = 256;
             }
         }
@@ -295,9 +292,6 @@ void Thief_Approach(Object *obj, s32 dist) {
     obj->vars.thief.wanderHeading = (hi48 << 16) | lo48;
     obj->vars.thief.wanderTimers = (walkTimer << 16) | turnTimer;
 }
-#else
-INCLUDE_ASM("src/game/actors/thief", Thief_Approach);
-#endif
 
 /* Plays the player's hurt cry, by player character type (1-2 and 3-4). */
 void Thief_PlayHitSounds(Object *obj) {

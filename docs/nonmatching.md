@@ -84,18 +84,18 @@ block and is allocated first) from a near-tie in priority (`Solid_Contact`: 0.42
 `suspect` or `different`. `fix` is `match` (a C change gives a full `.text` match, tested on a
 copy), `partial`, or `tool` (fixed in the toolchain emulation).
 
-### Snapshot (2026-12-01, 65 functions)
+### Snapshot (2026-12-01, 63 functions)
 
 | tier | count |
 |---|---|
 | T0 | 1 |
 | A | 10 |
-| B | 20 |
+| B | 18 |
 | C | 34 |
 | D | 0 |
 | E | 0 |
 
-The review covered 167 functions. 102 of them now match with the fixes below, and the 8
+The review covered 167 functions. 104 of them now match with the fixes below, and the 8
 behaviour differences are fixed in the C; those six functions that still don't match are tier C.
 
 The most common tags are:
@@ -208,6 +208,7 @@ Checks that find this kind of bug:
 | `Witch_Contact`, `Harpy_Contact`, `Wolf_Contact` | range limits assigned on every path into the range tests (see "Constants assigned on every path" below); `s32 pushOther = push;` modified instead of the parameter; `if (damage != 0) { if (dist > maxDist) return result; inRange = FALSE; } else return result;`; the hit tests' if/else in the ROM's block order. Harpy: an always-TRUE `canHit` in the final test, `result |= 2` in `do { } while (0)` |
 | `Iolaus_ScanContacts` | the readable branch as `if (anyAngle != 0) { best = dist; sel = o; } else if (Obj_InView(...)) { best = dist; sel = o; }` (see "Jumps to a new label are never cross-jumped" below); a `default: sel = NULL; break;` after the last case (see "An output reload at the end of a block" below) |
 | `Obj_FindTypeRange` | both `flag` branches end `if (t < 20) goto ret; if (t <= 32) ...`: the flag branch `goto check; goto ret;`, the else branch `{ check: if (alpha <= 0) continue; ...; if (count >= 2) continue; } ret: return obj;` (see "Returns moved out of a loop" below) |
+| `Thief_Approach`, `Wolf_Fight` | `anim` set only where it differs: the run anim first inside `if (Obj_TakeAttackSlot(obj))`, the stand anim in the inner `else` next to `speed = 256` (see "Delay slots, loop notes and reorg" below) |
 | `Obj_Distance` | none needed: `modern-asn64.py` now puts a `nop` between a mul and a `mul.s` hoisted out of the next branch's delay slot, as asn64 does |
 
 `FrontEnd_LanguageMenuUpdate` (T0) matches `.text`, but its `{255,255,255,255}` initializer is
@@ -350,9 +351,12 @@ fresh `diff` instead of reassigning the parameter (`PointInCone`, the same shape
   the next jump. It fills a conditional branch's slot backward first, then (`fill_eager`) from
   the first eligible insns of the fall-through thread when they are dead at the branch target.
 - The ROM's pattern is `jal; nop; beqz; li s2, anim` with `li s1, speed` in the next `jal`'s slot.
-  That needs `li s2` at the top of the taken block and `li s1` free to sink. No source shape tried
-  so far gives both: `speed = X; anim = Y;` inside the branch gives the same 2 instructions with
-  the two `li`s exchanged, and `anim; speed` adds an instruction (the beqz slot stays empty).
+  The source sets `anim` only on the paths where it differs: `anim = RUN; speed = X;` first inside
+  `if (Obj_TakeAttackSlot(obj))`, and in the else branch `if (viewAngle >= 0xA80) {...} else
+  { anim = STAND; speed = 256; }` with no `anim = STAND;` before the test. Both `li`s sink to the
+  `atan2s` call, which takes the `li s1`, and reorg's eager pass moves `li s2` into the `beqz`
+  slot. With a default `anim = STAND;` before the inner test (where it lands in that test's slot),
+  the `beqz` slot stays empty (`Thief_Approach`, `Wolf_Fight`: match).
 
 **A variable where our C has a literal or folded value.** The ROM keeps a value in a register
 that our C lets the compiler fold. Signs of this are an extra `addu` copy, an add against a
@@ -504,9 +508,6 @@ because one solution would apply to several functions.
     the one-instruction `abssi2` form in place on `$v0` (`bltzl $v0; negu $v0`), with
     `Obj_InView`'s arguments scheduled before it; `ABS()` gives `bgez`/`move`/`negu` into `$v1`
     (combine folds the copy from `$v0` into the abs), and `if (x < 0) x = -x;` splits the block.
-- **Delay-slot choice after `Obj_TakeAttackSlot`.** `Wolf_Fight` and `Thief_Approach` fill it
-  with the `anim` store; the ROM uses the next branch's slot (see "Delay slots, loop notes and
-  reorg" above).
 - **Strength reduction.** Ours makes pointer induction variables where the ROM indexes with
   `i*4` / `i*0x20` (`NoteMenu_Draw`, `Save_WriteSlot`, `Sector_Load`).
 - **A `mult` by a constant held in a register** (`Dialog_Update`: `145 + (i+1)*10`). The
