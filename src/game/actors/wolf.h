@@ -13,7 +13,7 @@ void Wolf_Hurt(Object *obj);
 void Wolf_TurnToPlayer(Object *obj);
 void Wolf_Update(Object *obj);
 s32 Wolf_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damage, s32 arg5,
-                  s32 pushOther, s32 arg7);
+                  s32 push, s32 arg7);
 void Wolf_Footsteps(Object *obj, s32 sfx);
 
 #endif

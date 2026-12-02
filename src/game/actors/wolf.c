@@ -549,11 +549,10 @@ void Wolf_Update(Object *obj) {
  * (Wolf_Defeated) or is hurt (Wolf_Hurt): knocked back (ANIM_WOLF_KNOCKED_BACK, from frame 11)
  * during a leap, else ANIM_WOLF_HURT1/ANIM_WOLF_HURT2 by whether the player is in front. Returns
  * bit 0 = took a hit, bit 1 = hit `other`. */
-#ifdef NON_MATCHING
-/* Register allocation differs, as in Witch_Contact. */
 s32 Wolf_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damage, s32 arg5,
-                  s32 pushOther, s32 arg7) {
-    s32 push = TRUE;
+                  s32 push, s32 arg7) {
+    s32 pushOther = push;
+    s32 inRange = TRUE;
     s32 result = 0;
     s32 shielded = FALSE;
     s32 type;
@@ -597,56 +596,71 @@ s32 Wolf_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damage
                         }
                         other->unk_28 = 0xAA;
                         other->vars.actor.flashStep = 40;
-                        if (!Obj_TakeDamage(obj, other, 14)) {
-                            result |= 2;
-                        } else {
+                        if (Obj_TakeDamage(obj, other, 14)) {
                             other->unk_28 = 0;
                             obj->vars.wolf.state = 0;
                             obj->vars.wolf.wanderTimers = 0;
                             obj->vars.wolf.wanderHeading = 0;
+                        } else {
+                            result |= 2;
                         }
                     }
+                    sizeX = 200;
+                    sizeY = 500;
+                    sizeZ = 200;
+                    minDist = 200;
                     break;
                 case ANIM_WOLF_DEATH:
                 case ANIM_WOLF_RECOVER:
                     pushOther = FALSE;
+                    /* fallthrough */
+                default:
+                    sizeX = 200;
+                    sizeY = 500;
+                    sizeZ = 200;
+                    minDist = 200;
                     break;
             }
+        } else {
+            sizeX = 200;
+            sizeY = 500;
+            sizeZ = 200;
+            minDist = 200;
         }
 
-        sizeX = 200;
-        sizeY = 500;
-        sizeZ = 200;
-        minDist = 200;
         d = other->worldPos[0] - obj->worldPos[0];
         if (fabsf(d) > sizeX) {
             if (damage == 0 || fabsf(d) > range[0]) {
                 return result;
             }
-            push = FALSE;
+            inRange = FALSE;
         }
         d = other->worldPos[2] - obj->worldPos[2];
         if (fabsf(d) > sizeZ) {
             if (damage == 0 || fabsf(d) > range[2]) {
                 return result;
             }
-            push = FALSE;
+            inRange = FALSE;
         }
         d = other->worldPos[1] - obj->worldPos[1];
         if (fabsf(d) > sizeY) {
             if (damage == 0 || fabsf(d) > range[1]) {
                 return result;
             }
-            push = FALSE;
+            inRange = FALSE;
         }
         dist = Obj_Distance(other, obj, 0, 0);
         if (dist > minDist) {
-            if (damage == 0 || dist > maxDist) {
+            if (damage != 0) {
+                if (dist > maxDist) {
+                    return result;
+                }
+                inRange = FALSE;
+            } else {
                 return result;
             }
-            push = FALSE;
         }
-        if (push) {
+        if (inRange) {
             if (pushOther) {
                 Obj_PushOut(obj, other, minDist, dist);
             } else {
@@ -679,9 +693,6 @@ s32 Wolf_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damage
     }
     return result;
 }
-#else
-INCLUDE_ASM("src/game/actors/wolf", Wolf_Contact);
-#endif
 
 /* Footsteps: plays `sfx` (-1: gFootstepSfx) and `sfx + 1` at the two step frames of the walk
  * (ANIM_WOLF_WALK1, ANIM_WOLF_WALK2, ANIM_WOLF_WALK3) and run (ANIM_WOLF_RUN) animations; unk_D8 =

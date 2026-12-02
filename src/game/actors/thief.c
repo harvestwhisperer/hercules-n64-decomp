@@ -639,12 +639,14 @@ void Thief_Update(Object *obj) {
  * (Thief_KnockedDown) once the damage taken reaches knockdownDamage, or is hurt (Thief_Hurt).
  * Returns bit 0 = took a hit, bit 1 = hit `other`. */
 #ifdef NON_MATCHING
-/* Register allocation differs (the ROM keeps canHit and pushOther on the stack), as in
- * Witch_Contact. */
+/* NON_MATCHING: the ROM loads the ParticleGen argument 15 into $v1 right after the
+ * Audio_PlaySfxAt call (ours: $v0, late), and lays out the FALL1/FALL2 choice with one more
+ * instruction (separate `a0 = obj` copies). */
 s32 Thief_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damage, s32 arg5,
-                  s32 pushOther, s32 arg7, s32 arg8) {
+                  s32 push, s32 arg7, s32 arg8) {
     s32 canHit = TRUE;
-    s32 push = TRUE;
+    s32 pushOther = push;
+    s32 inRange = TRUE;
     s32 result = 0;
     s32 shielded = FALSE;
     s32 blocked = FALSE;
@@ -695,15 +697,19 @@ s32 Thief_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
                         }
                         other->unk_28 = 0xAA;
                         other->vars.actor.flashStep = 40;
-                        if (!Obj_TakeDamage(obj, other, 30)) {
-                            result |= 2;
-                        } else {
+                        if (Obj_TakeDamage(obj, other, 30)) {
                             other->unk_28 = 0;
                             obj->vars.thief.state = 0;
                             obj->vars.thief.wanderTimers = 0;
                             obj->vars.thief.wanderHeading = 0;
+                        } else {
+                            result |= 2;
                         }
                     }
+                    sizeX = 200;
+                    sizeY = 500;
+                    sizeZ = 200;
+                    minDist = 200;
                     break;
                 case ANIM_THIEF_ATTACK:
                     if (!(obj->animTime < 23.0) && obj->animTime < 32.0 && gPlayerInvulnTimer == 0 &&
@@ -717,15 +723,19 @@ s32 Thief_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
                         }
                         other->unk_28 = 0xAA;
                         other->vars.actor.flashStep = 40;
-                        if (!Obj_TakeDamage(obj, other, 20)) {
-                            result |= 2;
-                        } else {
+                        if (Obj_TakeDamage(obj, other, 20)) {
                             other->unk_28 = 0;
                             obj->vars.thief.state = 0;
                             obj->vars.thief.wanderTimers = 0;
                             obj->vars.thief.wanderHeading = 0;
+                        } else {
+                            result |= 2;
                         }
                     }
+                    sizeX = 200;
+                    sizeY = 500;
+                    sizeZ = 200;
+                    minDist = 200;
                     break;
                 case ANIM_THIEF_KNOCKED_BACK:
                 case ANIM_THIEF_KNOCKED_FORWARD:
@@ -734,43 +744,54 @@ s32 Thief_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
                 case ANIM_THIEF_GET_UP1:
                 case ANIM_THIEF_GET_UP2:
                     pushOther = FALSE;
+                    /* fallthrough */
+                default:
+                    sizeX = 200;
+                    sizeY = 500;
+                    sizeZ = 200;
+                    minDist = 200;
                     break;
             }
+        } else {
+            sizeX = 200;
+            sizeY = 500;
+            sizeZ = 200;
+            minDist = 200;
         }
 
-        sizeX = 200;
-        sizeY = 500;
-        sizeZ = 200;
-        minDist = 200;
         d = other->worldPos[0] - obj->worldPos[0];
         if (fabsf(d) > sizeX) {
             if (damage == 0 || fabsf(d) > range[0]) {
                 return result;
             }
-            push = FALSE;
+            inRange = FALSE;
         }
         d = other->worldPos[2] - obj->worldPos[2];
         if (fabsf(d) > sizeZ) {
             if (damage == 0 || fabsf(d) > range[2]) {
                 return result;
             }
-            push = FALSE;
+            inRange = FALSE;
         }
         d = other->worldPos[1] - obj->worldPos[1];
         if (fabsf(d) > sizeY) {
             if (damage == 0 || fabsf(d) > range[1]) {
                 return result;
             }
-            push = FALSE;
+            inRange = FALSE;
         }
         dist = Obj_Distance(other, obj, 0, 0);
         if (dist > minDist) {
-            if (damage == 0 || dist > maxDist) {
+            if (damage != 0) {
+                if (dist > maxDist) {
+                    return result;
+                }
+                inRange = FALSE;
+            } else {
                 return result;
             }
-            push = FALSE;
         }
-        if (push) {
+        if (inRange) {
             if (pushOther) {
                 Obj_PushOut(obj, other, minDist, dist);
             } else {
@@ -802,17 +823,21 @@ s32 Thief_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
                 obj->shadowSize = 0.0f;
                 Thief_PlayHitSounds(obj);
                 Thief_Defeated(obj);
-                result |= 1;
-                return result;
+                goto hit;
             }
         } else {
             Obj_TakeDamage(other, obj, damage);
         }
         if (obj->vars.thief.damageTaken >= obj->vars.thief.knockdownDamage || blocked) {
             angle = WrapAngleS16(target->rotY - obj->rotY);
-            angle = ABS(angle);
+            if (angle < 0) {
+                angle = -angle;
+            }
             angle = 0x4000 - angle;
-            obj->vars.thief.downTimer = ABS(angle) >> 11;
+            if (angle < 0) {
+                angle = -angle;
+            }
+            obj->vars.thief.downTimer = angle >> 11;
             if (Obj_InView(obj, target, 0x8000, 0)) {
                 obj->vars.thief.damageTaken = -2;
                 obj->vars.thief.throwHeading = (obj->rotY + 0x8000) & 0xFFFF;
@@ -826,6 +851,7 @@ s32 Thief_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
             obj->vars.thief.damageTaken += damage;
             Thief_Hurt(obj);
         }
+    hit:
         result |= 1;
     }
     return result;

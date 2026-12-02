@@ -66,7 +66,7 @@ model slot.
 | `Wolf_Hurt` | hurt: cry, hit effect; during 0x11D thrown back and lands; when the animation ends repeats (`unk_58`), recovers (0x11E, sound 0x79/0x7A) or returns to `Wolf_Update` (0x118) | `Wolf_Contact` (also as `unk_170`) | matching | — |
 | `Wolf_TurnToPlayer` | player out of reach: turn to the player (state 2 for 40 frames, then 1) with a random walk animation, else wander (state 4) | `Wolf_Update` | matching | — |
 | `Wolf_Update` | main state (above): death, leap follow-through, after-kill cheer, stand still while `gDialogActive`, then wander / fight / turn with random sounds, floor, collisions (`Obj_BumpActors(obj, 100, 50, 100, 100, 0)`), footsteps | `unk_170` (create, hurt; `tu_304C0/Actor_SpellHitUpdate`) | matching | — |
-| `Wolf_Contact` | contact handler, same arguments and result bits as `Thief_Contact` (thief): the leap hits for 14 (`Obj_CanHit(obj, other, 0x6000, 500)`), `other` is not pushed during 0x11B/0x11E; when hit `unk_28 = 0x80`, dies or is hurt (0x11D from frame 11 during a leap, else 0x122/0x123) | nine call sites above | NON_MATCHING: register allocation (as `Witch_Contact`) | — |
+| `Wolf_Contact` | contact handler, same arguments and result bits as `Thief_Contact` (thief): the leap hits for 14 (`Obj_CanHit(obj, other, 0x6000, 500)`), `other` is not pushed during 0x11B/0x11E; when hit `unk_28 = 0x80`, dies or is hurt (0x11D from frame 11 during a leap, else 0x122/0x123) | nine call sites above | matching: written as `Witch_Contact` (limits on every path, `push` copied to a local, nested distance test, hit if/else in ROM block order) | — |
 | `Wolf_Footsteps` | footsteps for the walk (28/58) and run (14/24) animations | `Wolf_Update` | matching | — |
 
 ## Proposed renames

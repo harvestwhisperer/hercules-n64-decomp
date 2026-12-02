@@ -84,33 +84,33 @@ block and is allocated first) from a near-tie in priority (`Solid_Contact`: 0.42
 `suspect` or `different`. `fix` is `match` (a C change gives a full `.text` match, tested on a
 copy), `partial`, or `tool` (fixed in the toolchain emulation).
 
-### Snapshot (2026-12-01, 68 functions)
+### Snapshot (2026-12-01, 67 functions)
 
 | tier | count |
 |---|---|
 | T0 | 1 |
 | A | 9 |
-| B | 17 |
-| C | 41 |
+| B | 18 |
+| C | 39 |
 | D | 0 |
 | E | 0 |
 
-The review covered 167 functions. 99 of them now match with the fixes below, and the 8
+The review covered 167 functions. 100 of them now match with the fixes below, and the 8
 behaviour differences are fixed in the C; those six functions that still don't match are tier C.
 
 The most common tags are:
 
 | tag | functions |
 |---|---|
-| `cascade` | 31 |
-| `frame` | 26 |
-| `cross-jump` | 23 |
+| `cascade` | 29 |
+| `frame` | 24 |
+| `cross-jump` | 22 |
 | `reg-s-perm` | 20 |
-| `block-order` | 17 |
-| `reg-extra-sreg` | 14 |
+| `block-order` | 18 |
+| `reg-extra-sreg` | 12 |
 | `reg-temp` | 9 |
-| `const-materialize` | 12 |
-| `sched-other` | 11 |
+| `const-materialize` | 10 |
+| `sched-other` | 12 |
 | `addr-calc` | 10 |
 
 Many existing `NON_MATCHING` comments were incomplete or wrong (`comment_accurate: false` in the
@@ -205,7 +205,7 @@ Checks that find this kind of bug:
 | `IceSpell_Update` | `effect = gSpellEffects[count++] = IceBeam_Create(...)` (no copy of the result); the closing `switch` cases in `LightningSpell_Update`'s order (beam, pgen, glow, block); the glow and pgen lines in one `do { } while (0)` (`count` 26 → 32 weighted refs, above `i`) |
 | `Shadow_Draw` | `top = rel.y + 5.7` before the `gSPMatrix` display-list store, not after it (a store through `gDisplayListHead` may alias the stack `rel`, so `rel.y` was reloaded) |
 | `AmbientParticle_Fall` | `dir` first holds the integer phase, `amp = p->unk_3C` before the `sinf` call, `sway = amp * sinf(...); sway = sway * gDeltaTicks / 100.0f;` |
-| `Witch_Contact`, `Harpy_Contact` | range limits assigned on every path into the range tests (see "Constants assigned on every path" below); `s32 pushOther = push;` modified instead of the parameter; `if (damage != 0) { if (dist > maxDist) return result; inRange = FALSE; } else return result;`; the hit tests' if/else in the ROM's block order. Harpy: an always-TRUE `canHit` in the final test, `result |= 2` in `do { } while (0)` |
+| `Witch_Contact`, `Harpy_Contact`, `Wolf_Contact` | range limits assigned on every path into the range tests (see "Constants assigned on every path" below); `s32 pushOther = push;` modified instead of the parameter; `if (damage != 0) { if (dist > maxDist) return result; inRange = FALSE; } else return result;`; the hit tests' if/else in the ROM's block order. Harpy: an always-TRUE `canHit` in the final test, `result |= 2` in `do { } while (0)` |
 | `Obj_Distance` | none needed: `modern-asn64.py` now puts a `nop` between a mul and a `mul.s` hoisted out of the next branch's delay slot, as asn64 does |
 
 `FrontEnd_LanguageMenuUpdate` (T0) matches `.text`, but its `{255,255,255,255}` initializer is
@@ -452,9 +452,9 @@ because one solution would apply to several functions.
   return inline, so both `flag` branches keep their own type tests. A label in front of the
   return (the target of another test) keeps it inline, but no form found so far also keeps the
   flag branch's `if (t <= 32) goto check; return` shape (notes in `research/decomp/object.md`).
-- **Saved-register limits in the Contact/Collide family.** Solved for `Witch_Contact` and
-  `Harpy_Contact` ("Constants assigned on every path" above); Satyr, Wolf and Thief have the
-  same limit blocks and are next.
+- **Saved-register limits in the Contact/Collide family.** Solved for `Witch_Contact`,
+  `Harpy_Contact` and `Wolf_Contact` ("Constants assigned on every path" above); `Thief_Contact`
+  is down to two local spots (tiers.csv), `Satyr_Collide` is next.
 - **Delay-slot choice after `Obj_TakeAttackSlot`.** `Wolf_Fight` and `Thief_Approach` fill it
   with the `anim` store; the ROM uses the next branch's slot (see "Delay slots, loop notes and
   reorg" above).
