@@ -590,8 +590,6 @@ void Model_BuildNodeMatrices(ModelHeader *model, SkaPose *pose, s32 node, SkaPos
  * within `size` and 1000 below, Geom_CastDown for the ground height), fading with the height
  * above the ground (not with `flags` bit 1) and with each vertex's depth; fog on with bit 0.
  * At most 9 triangles per frame (sShadowVtxCount vertices of sShadowVtx[gDisplayListIndex]). */
-#ifdef NON_MATCHING
-/* Scheduling of the display list stores around the rsc_get_data call and of the first-object setup in the loop. */
 void Shadow_Draw(f32 *pos, f32 size, s32 flags) {
     Vec3f a;
     Vec3f b;
@@ -680,9 +678,9 @@ void Shadow_Draw(f32 *pos, f32 size, s32 flags) {
             rel.x = pos[0] - obj->worldPos[0];
             rel.y = pos[1] - obj->worldPos[1];
             rel.z = pos[2] - obj->worldPos[2];
+            top = rel.y + 5.7;
             verts = gModelSlotVtx[obj->vid];
             gSPMatrix(gDisplayListHead++, OS_K0_TO_PHYSICAL(obj->mtx), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
-            top = rel.y + 5.7;
         }
         tri = &gModelSlotTris[obj->vid][gGeomSubset[i].tri];
         a.x = verts[tri->v[1]].v.ob[0] - verts[tri->v[0]].v.ob[0];
@@ -754,6 +752,3 @@ void Shadow_Draw(f32 *pos, f32 size, s32 flags) {
     gDPSetCycleType(gDisplayListHead++, G_CYC_1CYCLE);
     gSPTexture(gDisplayListHead++, 0x8000, 0x8000, 0, G_TX_RENDERTILE, G_ON);
 }
-#else
-INCLUDE_ASM("src/game/gfx/ska", Shadow_Draw);
-#endif

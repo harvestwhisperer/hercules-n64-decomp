@@ -74,7 +74,7 @@ the node offset rotated by the parent's R and scaled by the parent's scale; one 
 | `ska_rewind` | rewind the stream; values = bind pose in stream units | `ska_load`, `ska_anim_set_time`, `ska_decode_key` | matching | `ska_rewind` (tentative) |
 | `ska_decode_key` | decode the next key (format above) into `value[]`, optionally into a pose | `ska_anim_set_time` | NON_MATCHING: generic bit-reader macros; the ROM's reader has a `switch` per residual width (1–7, nine jump tables `jtbl_80002CF0`…`jtbl_80002DF0`), ~0xA00 bytes larger | `ska_decode_key` (tentative) |
 | `Model_BuildNodeMatrices` | node matrices, recursive (above) | `tu_3E260` `ModelActor_Draw`, `Obj_DrawAttached`, `ModelActor_DrawAttached`; itself | matching | `Model_BuildNodeMatrices` (tentative) |
-| `Shadow_Draw` | drop shadow `(pos, size, flags)`: 16×16 I8 texture `gIconTable+0x6C`, up to 9 upward triangles per frame within `size`, alpha from height above the ground (`gGeomHits[0].pos.y`, not with flags bit 1) and depth, fog with bit 0 | `object/Obj_DrawAll` | NON_MATCHING: display-list store scheduling around `rsc_get_data` and in the per-object setup | `Shadow_Draw` (tentative) |
+| `Shadow_Draw` | drop shadow `(pos, size, flags)`: 16×16 I8 texture `gIconTable+0x6C`, up to 9 upward triangles per frame within `size`, alpha from height above the ground (`gGeomHits[0].pos.y`, not with flags bit 1) and depth, fog with bit 0 | `object/Obj_DrawAll` | matches: `top = rel.y + 5.7` before the `gSPMatrix` store | `Shadow_Draw` (tentative) |
 
 ## Proposed renames
 
@@ -120,7 +120,8 @@ the node offset rotated by the parent's R and scaled by the parent's scale; one 
   three `+=` reproduce the ROM's schedule; a structure copy `cur = *parent` gives the 4-word
   copy loop.
 - `Shadow_Draw`: half the size is an `f64`; the GBI order is combine before alpha compare;
-  the triangle is `gSP1Triangle(…, 0, 2, 1, 0)`.
+  the triangle is `gSP1Triangle(…, 0, 2, 1, 0)`; `top = rel.y + 5.7` comes before the
+  `gSPMatrix` store (after it, the store may alias `rel.y`, which is reloaded from the stack).
 
 Version diffs: none (all 10 functions `same` in p1999, p2000 and PAL).
 

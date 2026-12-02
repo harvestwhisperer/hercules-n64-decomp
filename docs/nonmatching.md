@@ -84,18 +84,18 @@ block and is allocated first) from a near-tie in priority (`Solid_Contact`: 0.42
 `suspect` or `different`. `fix` is `match` (a C change gives a full `.text` match, tested on a
 copy), `partial`, or `tool` (fixed in the toolchain emulation).
 
-### Snapshot (2026-12-01, 72 functions)
+### Snapshot (2026-12-01, 71 functions)
 
 | tier | count |
 |---|---|
 | T0 | 1 |
 | A | 9 |
-| B | 19 |
+| B | 18 |
 | C | 43 |
 | D | 0 |
 | E | 0 |
 
-The review covered 167 functions. 95 of them now match with the fixes below, and the 8
+The review covered 167 functions. 96 of them now match with the fixes below, and the 8
 behaviour differences are fixed in the C; those six functions that still don't match are tier C.
 
 The most common tags are:
@@ -203,6 +203,7 @@ Checks that find this kind of bug:
 | `Warrior_TryBlock` | per branch `if (guRandom() % 3 == 0) blocked = TRUE; else blocked = FALSE;` (and `& 3`), no `roll` local |
 | `Serena_AimPitch` | the type test as a nested `switch (target->type) { default: head = 230; break; case OBJ_TYPE_MNEM_TARGET: case OBJ_TYPE_MNEM_SPOUT: head = 0; break; }` |
 | `IceSpell_Update` | `effect = gSpellEffects[count++] = IceBeam_Create(...)` (no copy of the result); the closing `switch` cases in `LightningSpell_Update`'s order (beam, pgen, glow, block); the glow and pgen lines in one `do { } while (0)` (`count` 26 → 32 weighted refs, above `i`) |
+| `Shadow_Draw` | `top = rel.y + 5.7` before the `gSPMatrix` display-list store, not after it (a store through `gDisplayListHead` may alias the stack `rel`, so `rel.y` was reloaded) |
 | `Obj_Distance` | none needed: `modern-asn64.py` now puts a `nop` between a mul and a `mul.s` hoisted out of the next branch's delay slot, as asn64 does |
 
 `FrontEnd_LanguageMenuUpdate` (T0) matches `.text`, but its `{255,255,255,255}` initializer is
