@@ -125,10 +125,10 @@ void Game_LoadSharedResources(void) {
     ModelSlot_LoadWithGeom(MSLOT_STONE2, MODEL_STONE2, 0, 0, 0, 1);
     Resource_LoadModelMode0(MSLOT_CUBE, MODEL_CUBE, 0, 0);
     Resource_LoadModelMode0(MSLOT_DINARS, MODEL_UNK_1723, 0, 0);
-    Resource_LoadModelMode0(MSLOT_HEALTH_450, MODEL_UNK_1725, 0, 0);
-    Resource_LoadModelMode0(MSLOT_HEALTH_100, MODEL_UNK_1721, 0, 0);
-    Resource_LoadModelMode0(MSLOT_HEALTH_300, MODEL_UNK_1722, 0, 0);
-    Resource_LoadModelMode0(MSLOT_HEALTH_200, MODEL_UNK_1720, 0, 0);
+    Resource_LoadModelMode0(MSLOT_TURKEY, MODEL_TURKEY, 0, 0);
+    Resource_LoadModelMode0(MSLOT_APPLE, MODEL_APPLE, 0, 0);
+    Resource_LoadModelMode0(MSLOT_BREAD, MODEL_BREAD, 0, 0);
+    Resource_LoadModelMode0(MSLOT_ALE, MODEL_ALE, 0, 0);
     Resource_LoadModelMode0(MSLOT_SILVER_KEY, MODEL_UNK_1460, 0, 0);
     gIconTable[ICON_RIPPLE] = Resource_Load(IMAGE_UNK_2174);
     gIconTable[ICON_WADE_RIPPLE_0] = Resource_Load(IMAGE_UNK_2166);
@@ -618,7 +618,7 @@ void Hud_Update(Object *obj) {
     }
     DrawImagePlain(rsc_get_data(gDinarEffect->image), 42, y + 2, 0, 0, 0, 0);
     Text_SetFont(1);
-    sprintf(buf, "%d", gItems[1].count);
+    sprintf(buf, "%d", gItems[ITEM_DINARS].count);
     Text_SetColorRGBA(0, 0, 0, 255);
     Text_SetPos(69, y + 5);
     Text_PutsCentered(buf);
@@ -1630,22 +1630,22 @@ void Item_ShowPickup(s32 item) {
             Resource_LoadModelMode0(MSLOT_PICKUP_ITEM, MODEL_UNK_1441, 0, 0);
             break;
         case 12:
-            Resource_LoadModelMode0(MSLOT_PICKUP_ITEM, MODEL_GOS_SHRINE0, 0, 0);
+            Resource_LoadModelMode0(MSLOT_PICKUP_ITEM, MODEL_MEDALLION_ATHENA, 0, 0);
             break;
         case 13:
-            Resource_LoadModelMode0(MSLOT_PICKUP_ITEM, MODEL_GOS_SHRINE1, 0, 0);
+            Resource_LoadModelMode0(MSLOT_PICKUP_ITEM, MODEL_MEDALLION_PERSEPHONE, 0, 0);
             break;
         case 14:
-            Resource_LoadModelMode0(MSLOT_PICKUP_ITEM, MODEL_GOS_SHRINE2, 0, 0);
+            Resource_LoadModelMode0(MSLOT_PICKUP_ITEM, MODEL_MEDALLION_ARTEMIS, 0, 0);
             break;
         case 15:
-            Resource_LoadModelMode0(MSLOT_PICKUP_ITEM, MODEL_GOS_SHRINE3, 0, 0);
+            Resource_LoadModelMode0(MSLOT_PICKUP_ITEM, MODEL_MEDALLION_DEMETER, 0, 0);
             break;
         case 16:
-            Resource_LoadModelMode0(MSLOT_PICKUP_ITEM, MODEL_GOS_SHRINE4, 0, 0);
+            Resource_LoadModelMode0(MSLOT_PICKUP_ITEM, MODEL_MEDALLION_APOLLO, 0, 0);
             break;
         case 17:
-            Resource_LoadModelMode0(MSLOT_PICKUP_ITEM, MODEL_GOS_SHRINE5, 0, 0);
+            Resource_LoadModelMode0(MSLOT_PICKUP_ITEM, MODEL_MEDALLION_ZEUS, 0, 0);
             break;
         case 18:
             Resource_LoadModelMode0(MSLOT_PICKUP_ITEM, MODEL_UNK_1353, 0, 0);

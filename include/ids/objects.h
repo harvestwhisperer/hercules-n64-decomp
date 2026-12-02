@@ -26,7 +26,7 @@
 #define OBJ_TYPE_WARRIOR          24 /* tentative: Warrior_Create */
 #define OBJ_TYPE_THIEF            25 /* tentative: Thief_Create */
 #define OBJ_TYPE_SATYR            27 /* tentative: Satyr_Create */
-#define OBJ_TYPE_MNEM_TARGET      28 /* MOJO MNTARGT1-6 (MnemTarget_Update) */
+#define OBJ_TYPE_MNEM_TARGET      28 /* MOJO MNTARGT1-8 in us (MnemTarget_Update) */
 #define OBJ_TYPE_MNEM_SPOUT       29 /* MOJO MNSPOUT1-4 (MnemSpout_Update) */
 #define OBJ_TYPE_DUMMY            30 /* tentative: Dummy_Init */
 #define OBJ_TYPE_THROWABLE        32 /* tentative: Throwable_Init */
@@ -79,7 +79,7 @@
 #define OBJ_TYPE_PARTICLE_GEN     86 /* tentative: ParticleGen_Create */
 #define OBJ_TYPE_SPELL            88 /* tentative: LightningSpell_Create, IceSpell_Create */
 #define OBJ_TYPE_MNEM_DOOR        89 /* MOJO MNDOOR1-4 (MnemDoor_Update) */
-#define OBJ_TYPE_MNEM_WATER       90 /* MOJO MNGWATR1-6 (MnemWater_Update) */
+#define OBJ_TYPE_MNEM_WATER       90 /* MOJO MNGWATR1-9, A-E in us (MnemWater_Update) */
 #define OBJ_TYPE_SOUND_EMITTER    91 /* SoundEmitter_Create */
 #define OBJ_TYPE_AMBIENT          92 /* tentative: Ambient_Create */
 #define OBJ_TYPE_ICE_BLOCK        93 /* tentative: IceBlock_Create */
@@ -88,14 +88,14 @@
  * (research/decomp/mojo.md). */
 #define MOJO_KIND_UNK_65        65 /* -OBJECT: sound emitter, only once gDialogVars.cyclopsState is set */
 #define MOJO_KIND_SWITCH        66 /* tentative: BUTTNOUT, RDLEVRUP (SwitchObj_RemovePressed) */
-#define MOJO_KIND_UNK_67        67 /* CAWATR*, FOWATR*, -C)LVINE: not created until gDialogVars.cyclopsState is set */
-#define MOJO_KIND_UNK_68        68 /* -C)DVINE, )TRBOLDR: not created once gDialogVars.cyclopsState is set */
+#define MOJO_KIND_AFTER_CYCLOPS 67 /* tentative: CAWATR*, FOWATR*, TRWATR3*, -TRGRAIN, -C)LVINE: not created until gDialogVars.cyclopsState is set */
+#define MOJO_KIND_BEFORE_CYCLOPS 68 /* tentative: -C)DVINE, )TRBOLDR: not created once gDialogVars.cyclopsState is set */
 #define MOJO_KIND_CRITTER       69 /* tentative: Critter_Create */
 #define MOJO_KIND_SOUND         70 /* SOUND, -OBJECT: sound emitter */
-#define MOJO_KIND_MNEM_WATER    71 /* MNGWATR1-6 */
+#define MOJO_KIND_MNEM_WATER    71 /* MNGWATR1-9, A-E in us */
 #define MOJO_KIND_MNEM_DOOR     72 /* MNDOOR1-4 */
 #define MOJO_KIND_MNEM_SPOUT    73 /* MNSPOUT1-4 */
-#define MOJO_KIND_MNEM_TARGET   74 /* MNTARGT1-6 */
+#define MOJO_KIND_MNEM_TARGET   74 /* MNTARGT1-8 in us */
 #define MOJO_KIND_MIST          75 /* MIST: ParticleGen_Create spawner */
 #define MOJO_KIND_UNK_76        76 /* ParticleGen_Create spawner */
 #define MOJO_KIND_UNK_77        77 /* ParticleGen_Create spawner */
@@ -122,7 +122,7 @@
 #define MOJO_KIND_THROWABLE     99 /* tentative: BARREL, MILKCAN, STONE1-3 (Throwable_Init) */
 
 /* Actor types: actor_type_load / actor_spawn (the MOJO spawner's p9). */
-#define ACTOR_UNK_0          0  /* Minotaur_Create, model slot 10, gBoss */
+#define ACTOR_GIGANTUS       0  /* tentative: Minotaur_Create, model slot 10, gBoss; placed in gigalair */
 #define ACTOR_CYCLOPS        1  /* tentative: actor_spawn Cyclops_Create, gBoss */
 #define ACTOR_UNK_2          2  /* Warrior_Create, model slot 14 */
 #define ACTOR_UNK_3          3  /* Wolf_Create, model slot 35 */
@@ -136,7 +136,7 @@
 #define ACTOR_CAT            12 /* tentative: actor_spawn Cat_Create */
 #define ACTOR_SATYR          13 /* tentative: actor_spawn Satyr_Create */
 #define ACTOR_UNK_14         14 /* func_8005A608 */
-#define ACTOR_UNK_15         15 /* Warrior_Create, model slot 21 */
+#define ACTOR_SKELETON       15 /* tentative: Warrior_Create, model slot 21; placed in gigamaze, astrmaze, labrinth */
 #define ACTOR_LITTLE_GIRL    16 /* tentative: actor_spawn LittleGirl_Create */
 #define ACTOR_UNK_17         17 /* Wolf_Create, model slot 36 */
 #define ACTOR_UNK_19         19 /* Warrior_Create, model slot 23 */
@@ -163,11 +163,11 @@
 #define ACTOR_FARMER         41 /* tentative: actor_spawn Farmer_Create */
 #define ACTOR_UNK_42         42 /* Warrior_Create, model slot 32 */
 #define ACTOR_UNK_43         43 /* Warrior_Create, model slot 24 */
-#define ACTOR_UNK_44         44 /* Warrior_Create, model slot 26 */
+#define ACTOR_MORRIGAN       44 /* tentative: Warrior_Create, model slot 26; placed in room17 (DLROOM_17 "Morrigan!") */
 #define ACTOR_UNK_45         45 /* Warrior_Create, model slot 27 */
 #define ACTOR_UNK_46         46 /* Wolf_Create, model slot 37 */
-#define ACTOR_UNK_47         47 /* Minotaur_Create, model slot 11, gBoss */
-#define ACTOR_UNK_48         48 /* Minotaur_Create, model slot 12, gBoss */
+#define ACTOR_ASTERIUS       47 /* tentative: Minotaur_Create, model slot 11, gBoss; placed in astrlair */
+#define ACTOR_GRYPHUS        48 /* tentative: Minotaur_Create, model slot 12, gBoss; placed in gryplair */
 #define ACTOR_TAILOR         49 /* tentative: actor_spawn Tailor_Create */
 #define ACTOR_UNK_50         50 /* Warrior_Create, model slot 18 */
 #define ACTOR_UNK_51         51 /* Warrior_Create, model slot 28 */

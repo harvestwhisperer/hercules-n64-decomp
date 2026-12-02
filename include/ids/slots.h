@@ -16,9 +16,9 @@
 #define MSLOT_UNK_7                    7   /* Mnem_Create, actor type 26 */
 #define MSLOT_UNK_8                    8   /* Mnem_Create, actor type 27 */
 #define MSLOT_BRAXIS                   9   /* tentative: Braxis_Create */
-#define MSLOT_MINOTAUR_1               10  /* tentative: Minotaur_Create, actor type 0 */
-#define MSLOT_MINOTAUR_2               11  /* tentative: Minotaur_Create, actor type 47 */
-#define MSLOT_MINOTAUR_3               12  /* tentative: Minotaur_Create, actor type 48 */
+#define MSLOT_GIGANTUS                 10  /* tentative: Minotaur_Create, actor type 0 (gigalair); Heart of Gigantus */
+#define MSLOT_ASTERIUS                 11  /* tentative: Minotaur_Create, actor type 47 (astrlair); Heart of Asterius */
+#define MSLOT_GRYPHUS                  12  /* tentative: Minotaur_Create, actor type 48 (gryplair); Heart of Gryphus */
 #define MSLOT_CYCLOPS                  13  /* tentative: Cyclops_Create */
 #define MSLOT_UNK_14                   14  /* Warrior_Create, actor type 2 */
 #define MSLOT_UNK_15                   15  /* Warrior_Create, actor type 32 */
@@ -27,12 +27,12 @@
 #define MSLOT_UNK_18                   18  /* Warrior_Create, actor type 50 */
 #define MSLOT_THIEF                    19  /* tentative: Thief_Create */
 #define MSLOT_UNK_20                   20  /* Warrior_Create, actor type 7 */
-#define MSLOT_UNK_21                   21  /* Warrior_Create, actor type 15 */
+#define MSLOT_SKELETON                 21  /* tentative: Warrior_Create, actor type 15; textures sbone/sribs/sspine */
 #define MSLOT_ARES                     22  /* Warrior_Create, actor type 39; DLSTR06_ARES_DEFEATED */
 #define MSLOT_UNK_23                   23  /* Warrior_Create, actor type 19 (town person) */
 #define MSLOT_UNK_24                   24  /* Warrior_Create, actor type 43 (town person) */
 #define MSLOT_UNK_25                   25  /* Warrior_Create, actor type 52 (town person) */
-#define MSLOT_UNK_26                   26  /* Warrior_Create, actor type 44 (town person) */
+#define MSLOT_MORRIGAN                 26  /* tentative: Warrior_Create, actor type 44 (room17); textures mor*, DLROOM_17 */
 #define MSLOT_UNK_27                   27  /* Warrior_Create, actor type 45 (town person) */
 #define MSLOT_UNK_28                   28  /* Warrior_Create, actor type 51 (town person) */
 #define MSLOT_UNK_29                   29  /* Warrior_Create, actor type 28 (town person) */
@@ -89,10 +89,10 @@
 #define MSLOT_CANDIDATE_MARKER_NO_LOCK 81  /* tentative: TargetMarker_Update, target that cannot be locked on */
 #define MSLOT_DAZE_FX                  82  /* tentative: DazeFx_Spawn */
 #define MSLOT_DINARS                   83  /* Pickup_Contact "%d Dinars" */
-#define MSLOT_HEALTH_450               84  /* Pickup_Contact "+450 Health" */
-#define MSLOT_HEALTH_100               85  /* Pickup_Contact "+100 Health" */
-#define MSLOT_HEALTH_300               86  /* Pickup_Contact "+300 Health" */
-#define MSLOT_HEALTH_200               87  /* Pickup_Contact "+200 Health" */
+#define MSLOT_TURKEY                   84  /* tentative: Pickup_Contact "+450 Health"; textures turkskin/turkplat */
+#define MSLOT_APPLE                    85  /* tentative: Pickup_Contact "+100 Health"; texture apple */
+#define MSLOT_BREAD                    86  /* tentative: Pickup_Contact "+300 Health"; textures bread/bread2 */
+#define MSLOT_ALE                      87  /* tentative: Pickup_Contact "+200 Health"; textures aleside/aletop/alehand */
 #define MSLOT_SILVER_KEY               88  /* Pickup_Contact "Silver Key" */
 #define MSLOT_EARTH_POTION             89  /* Pickup_Contact "Earth Potion" */
 #define MSLOT_FIRE_POTION              90  /* Pickup_Contact "Fire Potion" */
@@ -126,16 +126,16 @@
 #define MSLOT_SKY                      119 /* tentative: Level_SetupEnvironment, gSkyObject */
 #define MSLOT_CLOUDS                   120 /* tentative: Level_SetupEnvironment cloud layer of olympus, braxlair */
 #define MSLOT_UNK_121                  121 /* ModelActor_Draw: two node matrices copied out (D_800BD300, D_800C8130) */
-#define MSLOT_GOS_SHRINE0              123 /* tentative: GosPedestal_Update, slot + shrine index */
-#define MSLOT_GOS_SHRINE1              124 /* tentative: GosPedestal_Update */
-#define MSLOT_GOS_SHRINE2              125 /* tentative: GosPedestal_Update */
-#define MSLOT_GOS_SHRINE3              126 /* tentative: GosPedestal_Update */
-#define MSLOT_GOS_SHRINE4              127 /* tentative: GosPedestal_Update */
-#define MSLOT_GOS_SHRINE5              128 /* tentative: GosPedestal_Update */
-#define MSLOT_OLYMPUS_KEY0             129 /* tentative: Olympus_InitScripts, model of gOlympusKey0 */
-#define MSLOT_OLYMPUS_KEY1             130 /* tentative: Olympus_InitScripts */
-#define MSLOT_OLYMPUS_KEY2             131 /* tentative: Olympus_InitScripts */
-#define MSLOT_OLYMPUS_KEY3             132 /* tentative: Olympus_InitScripts */
+#define MSLOT_MEDALLION_ATHENA         123 /* tentative: GosPedestal_Update, slot + gosPedestals bit (DLOBJ_GOS_1..6) */
+#define MSLOT_MEDALLION_APOLLO         124 /* tentative: GosPedestal_Update */
+#define MSLOT_MEDALLION_ARTEMIS        125 /* tentative: GosPedestal_Update */
+#define MSLOT_MEDALLION_DEMETER        126 /* tentative: GosPedestal_Update */
+#define MSLOT_MEDALLION_PERSEPHONE     127 /* tentative: GosPedestal_Update */
+#define MSLOT_MEDALLION_ZEUS           128 /* tentative: GosPedestal_Update */
+#define MSLOT_GEM_AMBER                129 /* tentative: Olympus_InitScripts, olympusGems bit 0, yellow glow and texture */
+#define MSLOT_GEM_SAPPHIRE             130 /* tentative: Olympus_InitScripts, bit 1, blue */
+#define MSLOT_GEM_EMERALD              131 /* tentative: Olympus_InitScripts, bit 2, green */
+#define MSLOT_GEM_RUBY                 132 /* tentative: Olympus_InitScripts, bit 3, red */
 #define MSLOT_FRONTEND_LOGO            133 /* tentative: FrontEnd_Init */
 #define MSLOT_LEVEL_MODELS             134 /* tentative: Mojo_LoadLevel, first slot of the level's models */
 

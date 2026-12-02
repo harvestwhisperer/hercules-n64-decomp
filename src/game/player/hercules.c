@@ -2626,9 +2626,9 @@ void Hercules_Spells(Object *obj) {
     if (Obj_TickTimer(obj) && obj->vars.hercules.heldActor == NULL && (obj->vars.hercules.groundState == 0 || obj->vars.hercules.groundState == -3 || obj->vars.hercules.groundState == -4) &&
         obj->vars.hercules.hold.carried == NULL && obj->vars.hercules.magicMode != 0 && obj->anim != ANIM_HERCULES_SPECIAL) {
         if (gContPressed[CONTROLLER_1] & U_CBUTTONS) {
-            if (gItems[60].count > 0) {
+            if (gItems[ITEM_FIRE_POTION].count > 0) {
                 gActiveSpell = 8;
-                gItems[60].count--;
+                gItems[ITEM_FIRE_POTION].count--;
                 sMagicDuration = 100;
                 sMagicDamage = 45;
                 sMagicWindup = 15;
@@ -2652,9 +2652,9 @@ void Hercules_Spells(Object *obj) {
             }
             Audio_PlaySfxAt(SFX1_UNK_128, 1, 0.0f, NULL, 0);
         } else if (gContPressed[CONTROLLER_1] & D_CBUTTONS) {
-            if (gItems[62].count > 0) {
+            if (gItems[ITEM_ICE_POTION].count > 0) {
                 gActiveSpell = 4;
-                gItems[62].count--;
+                gItems[ITEM_ICE_POTION].count--;
                 sMagicDuration = 25;
                 sMagicDamage = 120;
                 sMagicWindup = 6;
@@ -2678,9 +2678,9 @@ void Hercules_Spells(Object *obj) {
             }
             Audio_PlaySfxAt(SFX1_UNK_128, 1, 0.0f, NULL, 0);
         } else if (gContPressed[CONTROLLER_1] & L_CBUTTONS) {
-            if (gItems[59].count > 0) {
+            if (gItems[ITEM_EARTH_POTION].count > 0) {
                 gActiveSpell = 2;
-                gItems[59].count--;
+                gItems[ITEM_EARTH_POTION].count--;
                 sMagicDuration = 45;
                 sMagicDamage = 90;
                 sMagicWindup = 9;
@@ -2704,9 +2704,9 @@ void Hercules_Spells(Object *obj) {
             }
             Audio_PlaySfxAt(SFX1_UNK_128, 1, 0.0f, NULL, 0);
         } else if (gContPressed[CONTROLLER_1] & R_CBUTTONS) {
-            if (gItems[61].count > 0) {
+            if (gItems[ITEM_LIGHTNING_POTION].count > 0) {
                 gActiveSpell = 1;
-                gItems[61].count--;
+                gItems[ITEM_LIGHTNING_POTION].count--;
                 sMagicDuration = 32;
                 sMagicDamage = 300;
                 sMagicWindup = 4;

@@ -65,7 +65,7 @@
 #define SFX0_UNK_99       99  /* Warp_Update */
 #define SFX0_UNK_100      100 /* Ares_Split, Ares_SummonWaves */
 #define SFX0_UNK_101      101 /* GosPedestal_Update, OlympusKey_Update */
-#define SFX0_UNK_102      102 /* Warrior_PlayHitSounds, model MSLOT_UNK_21 */
+#define SFX0_UNK_102      102 /* Warrior_PlayHitSounds, model MSLOT_SKELETON */
 #define SFX0_UNK_103      103 /* Npc_Footsteps on SFX0_UNK_61 ground (103-104) */
 #define SFX0_UNK_105      105 /* Npc_Footsteps on SFX0_UNK_65 ground (105-106) */
 #define SFX0_UNK_107      107 /* Npc_Footsteps on SFX0_UNK_71 ground (107-108) */
@@ -193,11 +193,11 @@
 #define SFX2_UNK_64        64 /* SpawnerModel_Update */
 #define SFX2_UNK_65        65 /* Braxis_Update, close to the player (65-66) */
 #define SFX2_BRAXIS_HURT   67 /* tentative: Braxis_Hurt (67-69) */
-#define SFX2_UNK_80        80 /* Warrior_ChooseAttack, Warrior_Fight for MSLOT_UNK_21 (80-83) */
-#define SFX2_UNK_84        84 /* Warrior_Defeated for MSLOT_UNK_21 */
-#define SFX2_UNK_85        85 /* Warrior_Update, Warrior_KnockedDown for MSLOT_UNK_21 (85-86) */
-#define SFX2_UNK_87        87 /* Warrior_PlayHitSounds for MSLOT_UNK_21 (87-89) */
-#define SFX2_UNK_90        90 /* Warrior_Footsteps for MSLOT_UNK_21 (90-91) */
+#define SFX2_UNK_80        80 /* Warrior_ChooseAttack, Warrior_Fight for MSLOT_SKELETON (80-83) */
+#define SFX2_UNK_84        84 /* Warrior_Defeated for MSLOT_SKELETON */
+#define SFX2_UNK_85        85 /* Warrior_Update, Warrior_KnockedDown for MSLOT_SKELETON (85-86) */
+#define SFX2_UNK_87        87 /* Warrior_PlayHitSounds for MSLOT_SKELETON (87-89) */
+#define SFX2_UNK_90        90 /* Warrior_Footsteps for MSLOT_SKELETON (90-91) */
 #define SFX2_UNK_92        92 /* MnemDoor_Update */
 #define SFX2_UNK_93        93 /* Witch_Update, Witch_Hurt: at random while moving */
 

@@ -410,12 +410,12 @@ void Mojo_SetProperty(Object *tmpl, MojoChunk *chunk) {
                 case MOJO_KIND_CRITTER:
                     tmpl->type = OBJ_TYPE_CRITTER;
                     break;
-                case MOJO_KIND_UNK_68: /* removed while the cyclops state is set */
+                case MOJO_KIND_BEFORE_CYCLOPS: /* removed while the cyclops state is set */
                     if (gDialogVars.cyclopsState != 0) {
                         tmpl->type = OBJ_TYPE_NONE;
                     }
                     break;
-                case MOJO_KIND_UNK_67: /* removed until the cyclops state is set */
+                case MOJO_KIND_AFTER_CYCLOPS: /* removed until the cyclops state is set */
                     if (gDialogVars.cyclopsState == 0) {
                         tmpl->type = OBJ_TYPE_NONE;
                     }
@@ -1153,19 +1153,19 @@ void actor_type_load(s32 type) {
     }
     gActorTypeLoaded[type] = 1;
     switch (type) {
-        case ACTOR_UNK_0:
-        case ACTOR_UNK_47:
-        case ACTOR_UNK_48: /* Minotaur */
+        case ACTOR_GIGANTUS:
+        case ACTOR_ASTERIUS:
+        case ACTOR_GRYPHUS: /* Minotaur */
             Model_SetRgba16Repeat(0);
             switch (type) {
-                case ACTOR_UNK_0:
-                    Resource_LoadModel(MSLOT_MINOTAUR_1, MODEL_UNK_1552);
+                case ACTOR_GIGANTUS:
+                    Resource_LoadModel(MSLOT_GIGANTUS, MODEL_UNK_1552);
                     break;
-                case ACTOR_UNK_47:
-                    Resource_LoadModel(MSLOT_MINOTAUR_2, MODEL_UNK_1553);
+                case ACTOR_ASTERIUS:
+                    Resource_LoadModel(MSLOT_ASTERIUS, MODEL_UNK_1553);
                     break;
-                case ACTOR_UNK_48:
-                    Resource_LoadModel(MSLOT_MINOTAUR_3, MODEL_UNK_1554);
+                case ACTOR_GRYPHUS:
+                    Resource_LoadModel(MSLOT_GRYPHUS, MODEL_UNK_1554);
                     break;
             }
             Model_SetRgba16Repeat(1);
@@ -1216,7 +1216,7 @@ void actor_type_load(s32 type) {
             break;
         case ACTOR_UNK_2:
         case ACTOR_UNK_7:
-        case ACTOR_UNK_15:
+        case ACTOR_SKELETON:
         case ACTOR_UNK_32:
         case ACTOR_UNK_33:
         case ACTOR_UNK_34:
@@ -1248,8 +1248,8 @@ void actor_type_load(s32 type) {
                 case ACTOR_UNK_7:
                     Resource_LoadModel(MSLOT_UNK_20, MODEL_UNK_1987);
                     break;
-                case ACTOR_UNK_15:
-                    Resource_LoadModel(MSLOT_UNK_21, MODEL_UNK_1963);
+                case ACTOR_SKELETON:
+                    Resource_LoadModel(MSLOT_SKELETON, MODEL_SKELETON);
                     break;
                 case ACTOR_UNK_28:
                     Resource_LoadModel(MSLOT_UNK_29, MODEL_UNK_1608);
@@ -1459,7 +1459,7 @@ void actor_type_load(s32 type) {
             break;
         case ACTOR_UNK_19:
         case ACTOR_UNK_43:
-        case ACTOR_UNK_44:
+        case ACTOR_MORRIGAN:
         case ACTOR_UNK_45:
         case ACTOR_UNK_51:
         case ACTOR_UNK_52:
@@ -1474,8 +1474,8 @@ void actor_type_load(s32 type) {
                 case ACTOR_UNK_52:
                     Resource_LoadModel(MSLOT_UNK_25, MODEL_UNK_1009);
                     break;
-                case ACTOR_UNK_44:
-                    Resource_LoadModel(MSLOT_UNK_26, MODEL_UNK_1601);
+                case ACTOR_MORRIGAN:
+                    Resource_LoadModel(MSLOT_MORRIGAN, MODEL_MORRIGAN);
                     break;
                 case ACTOR_UNK_45:
                     Resource_LoadModel(MSLOT_UNK_27, MODEL_UNK_1613);
@@ -1607,16 +1607,16 @@ Object *actor_spawn(s32 type, s32 x, s32 y, s32 z) {
     Object *obj;
 
     switch (type) {
-        case ACTOR_UNK_0:
-            obj = Minotaur_Create(x, y, z, MSLOT_MINOTAUR_1);
+        case ACTOR_GIGANTUS:
+            obj = Minotaur_Create(x, y, z, MSLOT_GIGANTUS);
             gBoss = obj;
             break;
-        case ACTOR_UNK_47:
-            obj = Minotaur_Create(x, y, z, MSLOT_MINOTAUR_2);
+        case ACTOR_ASTERIUS:
+            obj = Minotaur_Create(x, y, z, MSLOT_ASTERIUS);
             gBoss = obj;
             break;
-        case ACTOR_UNK_48:
-            obj = Minotaur_Create(x, y, z, MSLOT_MINOTAUR_3);
+        case ACTOR_GRYPHUS:
+            obj = Minotaur_Create(x, y, z, MSLOT_GRYPHUS);
             gBoss = obj;
             break;
         case ACTOR_CYCLOPS:
@@ -1641,8 +1641,8 @@ Object *actor_spawn(s32 type, s32 x, s32 y, s32 z) {
         case ACTOR_UNK_7:
             obj = Warrior_Create(x, y, z, guRandom() % 3 + MSLOT_WARRIOR_WEAPON_0, MSLOT_UNK_20);
             break;
-        case ACTOR_UNK_15:
-            obj = Warrior_Create(x, y, z, guRandom() % 3 + MSLOT_WARRIOR_WEAPON_0, MSLOT_UNK_21);
+        case ACTOR_SKELETON:
+            obj = Warrior_Create(x, y, z, guRandom() % 3 + MSLOT_WARRIOR_WEAPON_0, MSLOT_SKELETON);
             break;
         case ACTOR_UNK_39:
             obj = Warrior_Create(x, y, z, MSLOT_WARRIOR_WEAPON_0, MSLOT_ARES);
@@ -1705,8 +1705,8 @@ Object *actor_spawn(s32 type, s32 x, s32 y, s32 z) {
         case ACTOR_UNK_52:
             obj = Warrior_Create(x, y, z, guRandom() % 5 + MSLOT_WARRIOR_WEAPON_0, MSLOT_UNK_25);
             break;
-        case ACTOR_UNK_44:
-            obj = Warrior_Create(x, y, z, guRandom() % 3 + MSLOT_WARRIOR_WEAPON_0, MSLOT_UNK_26);
+        case ACTOR_MORRIGAN:
+            obj = Warrior_Create(x, y, z, guRandom() % 3 + MSLOT_WARRIOR_WEAPON_0, MSLOT_MORRIGAN);
             break;
         case ACTOR_UNK_45:
             obj = Warrior_Create(x, y, z, guRandom() % 3 + MSLOT_WARRIOR_WEAPON_0, MSLOT_UNK_27);
@@ -1813,7 +1813,7 @@ void Actor_SetParams(Object *obj, Object *tmpl, s32 type) {
             break;
         case ACTOR_UNK_19:
         case ACTOR_UNK_43:
-        case ACTOR_UNK_44:
+        case ACTOR_MORRIGAN:
         case ACTOR_UNK_45:
         case ACTOR_UNK_52:
             p2C = 200, health = 300, p34 = 0, p38 = 100, p40 = 300, p44 = 120, p54 = 300;
@@ -1824,11 +1824,11 @@ void Actor_SetParams(Object *obj, Object *tmpl, s32 type) {
         case ACTOR_UNK_7:
             p2C = 300, health = 500, p34 = 0, p38 = 150, p40 = 300, p44 = 135, p54 = 300;
             break;
-        case ACTOR_UNK_15:
+        case ACTOR_SKELETON:
         case ACTOR_UNK_39:
             p2C = 250, health = 600, p34 = 0, p38 = 200, p40 = 300, p44 = 150, p54 = 300;
             break;
-        case ACTOR_UNK_0:
+        case ACTOR_GIGANTUS:
             p2C = 1000, health = 2000, p34 = 0, p38 = 300, p40 = 50, p44 = 0, p54 = 300;
             break;
         case ACTOR_UNK_3:
@@ -1886,7 +1886,7 @@ void Actor_SetParams(Object *obj, Object *tmpl, s32 type) {
         } else {
             obj->vars.actor.speed = p44;
         }
-        if (type == ACTOR_UNK_19 || type == ACTOR_UNK_43 || type == ACTOR_UNK_52 || type == ACTOR_UNK_44 || type == ACTOR_UNK_45 ||
+        if (type == ACTOR_UNK_19 || type == ACTOR_UNK_43 || type == ACTOR_UNK_52 || type == ACTOR_MORRIGAN || type == ACTOR_UNK_45 ||
             type == ACTOR_UNK_51 || type == ACTOR_UNK_28 || type == ACTOR_UNK_29 || type == ACTOR_UNK_30 || type == ACTOR_UNK_42) {
             obj->vars.actor.variant = tmpl->vars.mojo.p[7];
         }

@@ -18,7 +18,7 @@
 #include "src/game/math/vecmath.h"
 
 /* Armed humanoid enemies (object type OBJ_TYPE_WARRIOR) built from one model slot `vid`:
- * MSLOT_UNK_14-MSLOT_UNK_18, MSLOT_UNK_20, MSLOT_UNK_21, MSLOT_ARES (Ares, the boss) and
+ * MSLOT_UNK_14-MSLOT_UNK_18, MSLOT_UNK_20, MSLOT_SKELETON, MSLOT_ARES (Ares, the boss) and
  * MSLOT_UNK_23-MSLOT_UNK_32 (town people that turn hostile through a dialog); fields in
  * vars.warrior (WarriorVars). Each carries a weapon object with a trail effect (the weapon's
  * vars.weapon.trail). Ares (vars.warrior.phase.ares) splits into three: itself and the two copies
@@ -102,7 +102,7 @@ Object *Warrior_Create(s32 x, s32 y, s32 z, s32 weaponModel, s32 model) {
         obj->update = Warrior_Update;
     }
     obj->unk_28 = 0;
-    if (model == MSLOT_UNK_21 || model == MSLOT_UNK_32 || model == MSLOT_UNK_14 || model == MSLOT_UNK_25) {
+    if (model == MSLOT_SKELETON || model == MSLOT_UNK_32 || model == MSLOT_UNK_14 || model == MSLOT_UNK_25) {
         obj->renderState = RenderState_Pack(1, 1, 2, 3, 0, 0, 1, 0);
     } else {
         obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
@@ -161,7 +161,7 @@ Object *Warrior_Create(s32 x, s32 y, s32 z, s32 weaponModel, s32 model) {
         case MSLOT_UNK_23:
         case MSLOT_UNK_24:
         case MSLOT_UNK_25:
-        case MSLOT_UNK_26:
+        case MSLOT_MORRIGAN:
         case MSLOT_UNK_27:
         case MSLOT_UNK_28:
         case MSLOT_UNK_29:
@@ -179,7 +179,7 @@ Object *Warrior_Create(s32 x, s32 y, s32 z, s32 weaponModel, s32 model) {
             color[2] = 140;
             obj->vars.warrior.fadeDist = 3000;
             break;
-        case MSLOT_UNK_21:
+        case MSLOT_SKELETON:
             color[0] = 150;
             color[1] = 150;
             color[2] = 210;
@@ -228,7 +228,7 @@ void Warrior_Defeated(Object *obj) {
             }
         } else if (obj->update != Warrior_Defeated) {
             obj->update = Warrior_Defeated;
-            if (obj->vid == MSLOT_UNK_21) {
+            if (obj->vid == MSLOT_SKELETON) {
                 Audio_PlaySfxAt(SFX2_UNK_84, 2, 5000.0f, obj->worldPos, 0);
             }
         }
@@ -530,7 +530,7 @@ void Warrior_Fight(Object *obj, s32 dist) {
                     move = 0;
                     if (obj->vid == MSLOT_ARES) {
                         Audio_PlaySfxAt(guRandom() % 4 + SFX2_ARES_ATTACK, 2, 6000.0f, obj->worldPos, 0);
-                    } else if (obj->vid == MSLOT_UNK_21) {
+                    } else if (obj->vid == MSLOT_SKELETON) {
                         Audio_PlaySfxAt(guRandom() % 4 + SFX2_UNK_80, 2, 6000.0f, obj->worldPos, 0);
                     } else {
                         Audio_PlaySfxAt(guRandom() % 3 + SFX1_UNK_75, 1, 4000.0f, obj->worldPos, 0);
@@ -652,7 +652,7 @@ void Warrior_Fight(Object *obj, s32 dist) {
 INCLUDE_ASM("src/game/actors/ares", Warrior_Fight);
 #endif
 
-/* Hit sounds: the player's cry (by player type; fixed for models MSLOT_UNK_20/MSLOT_UNK_21) and the
+/* Hit sounds: the player's cry (by player type; fixed for models MSLOT_UNK_20/MSLOT_SKELETON) and the
  * actor's own cry by model. */
 void Warrior_PlayHitSounds(Object *obj) {
     s32 fx;
@@ -665,7 +665,7 @@ void Warrior_PlayHitSounds(Object *obj) {
                 fx = SFX0_UNK_129;
             }
             break;
-        case MSLOT_UNK_21:
+        case MSLOT_SKELETON:
             fx = SFX0_UNK_102;
             break;
         default:
@@ -682,7 +682,7 @@ void Warrior_PlayHitSounds(Object *obj) {
         Audio_PlaySfxAt(guRandom() % 3 + SFX1_UNK_113, 1, 4000.0f, obj->worldPos, 0);
     } else if (obj->vid == MSLOT_ARES) {
         Audio_PlaySfxAt(guRandom() % 3 + SFX2_ARES_HURT, 2, 6000.0f, obj->worldPos, 0);
-    } else if (obj->vid == MSLOT_UNK_21) {
+    } else if (obj->vid == MSLOT_SKELETON) {
         Audio_PlaySfxAt(guRandom() % 3 + SFX2_UNK_87, 2, 4000.0f, obj->worldPos, 0);
     } else {
         Audio_PlaySfxAt(guRandom() % 9 + SFX1_UNK_85, 1, 4000.0f, obj->worldPos, 0);
@@ -836,7 +836,7 @@ void Warrior_KnockedDown(Object *obj) {
         }
     }
     if (obj->worldPos[1] - obj->floorY > 1300.0f) {
-        if (obj->vid == MSLOT_UNK_21) {
+        if (obj->vid == MSLOT_SKELETON) {
             Audio_PlaySfxAt(guRandom() % 2 + SFX2_UNK_85, 2, 6000.0f, obj->worldPos, 0);
         } else if (guRandom() & 1) {
             Audio_PlaySfxAt(guRandom() % 2 + SFX1_UNK_78, 1, 5000.0f, obj->worldPos, 0);
@@ -990,7 +990,7 @@ void Warrior_Update(Object *obj) {
                 Obj_BumpActors(obj, 150, 300, 150, 150, 0);
                 if (obj->vid == MSLOT_UNK_20) {
                     Warrior_Footsteps(obj, SFX0_UNK_73, 0);
-                } else if (obj->vid == MSLOT_UNK_21) {
+                } else if (obj->vid == MSLOT_SKELETON) {
                     Warrior_Footsteps(obj, SFX2_UNK_90, 2);
                 } else if (gFloorObject != NULL) {
                     Warrior_Footsteps(obj, gFloorObject->unk_D8, 0);
@@ -1008,7 +1008,7 @@ void Warrior_Update(Object *obj) {
                     obj->cooldown = 3;
                 }
                 if (obj->worldPos[1] - obj->floorY > 1300.0f) {
-                    if (obj->vid == MSLOT_UNK_21) {
+                    if (obj->vid == MSLOT_SKELETON) {
                         Audio_PlaySfxAt(guRandom() % 2 + SFX2_UNK_85, 2, 6000.0f, obj->worldPos, 0);
                     } else {
                         Audio_PlaySfxAt(guRandom() % 2 + SFX1_UNK_78, 1, 5000.0f, obj->worldPos, 0);
@@ -1023,7 +1023,7 @@ void Warrior_Update(Object *obj) {
                 Obj_BumpActors(obj, 150, 300, 150, 150, 0);
                 if (obj->vid == MSLOT_UNK_20) {
                     Warrior_Footsteps(obj, SFX0_UNK_73, 0);
-                } else if (obj->vid == MSLOT_UNK_21) {
+                } else if (obj->vid == MSLOT_SKELETON) {
                     Warrior_Footsteps(obj, SFX2_UNK_90, 2);
                 } else if (gFloorObject != NULL) {
                     Warrior_Footsteps(obj, gFloorObject->unk_D8, 0);
@@ -1041,7 +1041,7 @@ void Warrior_Update(Object *obj) {
                     obj->cooldown = 4;
                 }
                 if (obj->worldPos[1] - obj->floorY > 1300.0f) {
-                    if (obj->vid == MSLOT_UNK_21) {
+                    if (obj->vid == MSLOT_SKELETON) {
                         Audio_PlaySfxAt(guRandom() % 2 + SFX2_UNK_85, 2, 6000.0f, obj->worldPos, 0);
                     } else {
                         Audio_PlaySfxAt(guRandom() % 2 + SFX1_UNK_78, 1, 5000.0f, obj->worldPos, 0);
@@ -1071,7 +1071,7 @@ void Warrior_Update(Object *obj) {
                 Obj_BumpActors(obj, 150, 300, 150, 150, 0);
                 if (obj->vid == MSLOT_UNK_20) {
                     Warrior_Footsteps(obj, SFX0_UNK_73, 0);
-                } else if (obj->vid == MSLOT_UNK_21) {
+                } else if (obj->vid == MSLOT_SKELETON) {
                     Warrior_Footsteps(obj, SFX2_UNK_90, 2);
                 } else if (gFloorObject != NULL) {
                     Warrior_Footsteps(obj, gFloorObject->unk_D8, 0);
@@ -1098,7 +1098,7 @@ void Warrior_Update(Object *obj) {
                     }
                 }
                 if (obj->worldPos[1] - obj->floorY > 1300.0f) {
-                    if (obj->vid == MSLOT_UNK_21) {
+                    if (obj->vid == MSLOT_SKELETON) {
                         Audio_PlaySfxAt(guRandom() % 2 + SFX2_UNK_85, 2, 6000.0f, obj->worldPos, 0);
                     } else {
                         Audio_PlaySfxAt(guRandom() % 2 + SFX1_UNK_78, 1, 5000.0f, obj->worldPos, 0);
@@ -1203,7 +1203,7 @@ void Warrior_Update(Object *obj) {
                         Audio_PlaySfxAt(guRandom() % 4 + SFX1_UNK_109, 1, 4500.0f, obj->worldPos, 0);
                     } else if (obj->vid == MSLOT_ARES) {
                         Audio_PlaySfxAt(SFX2_UNK_58, 2, 8000.0f, obj->worldPos, 0);
-                    } else if (obj->vid != MSLOT_UNK_21) {
+                    } else if (obj->vid != MSLOT_SKELETON) {
                         Audio_PlaySfxAt(guRandom() % 5 + SFX1_UNK_80, 1, 4500.0f, obj->worldPos, 0);
                     }
                 }
@@ -1228,7 +1228,7 @@ void Warrior_Update(Object *obj) {
     Obj_BumpActors(obj, 100, 100, 100, 100, 0);
     if (obj->vid == MSLOT_UNK_20) {
         Warrior_Footsteps(obj, SFX0_UNK_73, 0);
-    } else if (obj->vid == MSLOT_UNK_21) {
+    } else if (obj->vid == MSLOT_SKELETON) {
         Warrior_Footsteps(obj, SFX2_UNK_90, 2);
     } else if (gFloorObject != NULL) {
         Warrior_Footsteps(obj, gFloorObject->unk_D8, 0);
@@ -1236,7 +1236,7 @@ void Warrior_Update(Object *obj) {
         Warrior_Footsteps(obj, gFootstepSfx, 0);
     }
     if (obj->worldPos[1] - obj->floorY > 1300.0f) {
-        if (obj->vid == MSLOT_UNK_21) {
+        if (obj->vid == MSLOT_SKELETON) {
             Audio_PlaySfxAt(guRandom() % 2 + SFX2_UNK_85, 2, 6000.0f, obj->worldPos, 0);
         } else {
             Audio_PlaySfxAt(guRandom() % 2 + SFX1_UNK_78, 1, 5000.0f, obj->worldPos, 0);
@@ -1746,7 +1746,7 @@ void Warrior_WaitDialog(Object *obj) {
                          obj->vars.warrior.homeZ);
             if (obj->vid == MSLOT_UNK_20) {
                 Warrior_Footsteps(obj, SFX0_UNK_73, 0);
-            } else if (obj->vid == MSLOT_UNK_21) {
+            } else if (obj->vid == MSLOT_SKELETON) {
                 Warrior_Footsteps(obj, SFX2_UNK_90, 2);
             } else if (gFloorObject != NULL) {
                 Warrior_Footsteps(obj, gFloorObject->unk_D8, 0);
@@ -1878,7 +1878,7 @@ s32 Warrior_ChooseAttack(Object *obj, f32 speed) {
             }
             if (obj->vid == MSLOT_ARES) {
                 Audio_PlaySfxAt(guRandom() % 4 + SFX2_ARES_ATTACK, 2, 6000.0f, obj->worldPos, 0);
-            } else if (obj->vid == MSLOT_UNK_21) {
+            } else if (obj->vid == MSLOT_SKELETON) {
                 Audio_PlaySfxAt(guRandom() % 4 + SFX2_UNK_80, 2, 6000.0f, obj->worldPos, 0);
             } else {
                 Audio_PlaySfxAt(guRandom() % 3 + SFX1_UNK_75, 1, 4000.0f, obj->worldPos, 0);
@@ -1912,7 +1912,7 @@ s32 Warrior_ChooseAttack(Object *obj, f32 speed) {
         }
         if (obj->vid == MSLOT_ARES) {
             Audio_PlaySfxAt(guRandom() % 4 + SFX2_ARES_ATTACK, 2, 6000.0f, obj->worldPos, 0);
-        } else if (obj->vid == MSLOT_UNK_21) {
+        } else if (obj->vid == MSLOT_SKELETON) {
             Audio_PlaySfxAt(guRandom() % 4 + SFX2_UNK_80, 2, 6000.0f, obj->worldPos, 0);
         } else {
             Audio_PlaySfxAt(guRandom() % 3 + SFX1_UNK_75, 1, 4000.0f, obj->worldPos, 0);

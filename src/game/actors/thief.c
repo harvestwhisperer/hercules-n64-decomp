@@ -541,7 +541,7 @@ void Thief_Update(Object *obj) {
                     obj->rotY &= 0x8000;
                     ModelActor_SetAnim(obj, ANIM_THIEF_FLEE, 256);
                     obj->vars.thief.cooldown.fade = 0x80;
-                    gItems[1].count -= 5;
+                    gItems[ITEM_DINARS].count -= 5;
                     gDinarEffect->vars.dinar.sfx = SFX0_UNK_133;
                     gDinarEffect->vars.dinar.coinsLeft += 5;
                     gDinarEffect->worldPos[0] = gPlayer->worldPos[0];
@@ -552,8 +552,8 @@ void Thief_Update(Object *obj) {
                     gMessageColor[0] = 0xFF;
                     gMessageColor[1] = 0x30;
                     gMessageColor[2] = 0x30;
-                    if (gItems[1].count < 0) {
-                        gItems[1].count = 0;
+                    if (gItems[ITEM_DINARS].count < 0) {
+                        gItems[ITEM_DINARS].count = 0;
                     }
                 }
                 break;

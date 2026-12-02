@@ -471,13 +471,13 @@ Object *Cat_Create(s32 x, s32 y, s32 z) {
 /* The cat (state): 0 sits at home; when the player comes near it runs to gCatTarget
  * (1), waits there until the player is far (2), runs home (3; back to 1 if the player comes
  * near). With dialog variable 23 set it stays (5) until the player comes near, then clears
- * variable 24 (6). Once item 4 is owned it is parked out of the way. */
+ * variable 24 (6). Once the player has ITEM_LUCY_THE_CAT it is parked out of the way. */
 void Cat_Update(Object *obj) {
     u32 state = obj->vars.cat.state;
     s32 unused[4];
 
     ModelActor_AnimLoop(obj);
-    if (gItems[4].count != 0) {
+    if (gItems[ITEM_LUCY_THE_CAT].count != 0) {
         obj->draw = Obj_NoOp;
         obj->worldPos[1] = 0.0f;
         obj->worldPos[0] = -10078.0f;

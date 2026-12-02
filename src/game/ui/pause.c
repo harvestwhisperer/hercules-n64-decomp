@@ -31,7 +31,6 @@
 #define NEXT_INVENTORY 4
 #define NEXT_MAP 5
 
-#define ITEM_COUNT 91
 #define INV_SLOTS 12 /* 4 columns x 3 rows */
 
 extern s32 gPauseSavedFov;            /* field of view of the game, restored when the pause screens close */
@@ -728,7 +727,7 @@ void Pause_DrawStats(Object *obj) {
         Text_SetPos(140, 139);
         Text_PutsCentered(buf);
         Hud_DrawHealthBar(96, 146, (f32)gPlayer->health / (f32)gPlayer->maxHealth, 0, obj->alpha);
-        sprintf(buf, "%d", gItems[1].count);
+        sprintf(buf, "%d", gItems[ITEM_DINARS].count);
         Text_SetColorRGBA(0, 0, 0, obj->alpha);
         Text_SetPos(172, 164);
         Text_PutsCentered(buf);

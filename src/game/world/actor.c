@@ -420,7 +420,7 @@ void Obj_Throw(Object *carrier) {
                     case MSLOT_UNK_23:
                     case MSLOT_UNK_24:
                     case MSLOT_UNK_25:
-                    case MSLOT_UNK_26:
+                    case MSLOT_MORRIGAN:
                     case MSLOT_UNK_27:
                     case MSLOT_UNK_28:
                     case MSLOT_UNK_29:
@@ -432,7 +432,7 @@ void Obj_Throw(Object *carrier) {
                     case MSLOT_UNK_20:
                         Obj_TakeDamage(carrier, held, 400);
                         break;
-                    case MSLOT_UNK_21:
+                    case MSLOT_SKELETON:
                         Obj_TakeDamage(carrier, held, 500);
                         break;
                 }
@@ -498,7 +498,7 @@ void Carried_Update(Object *obj) {
                         case MSLOT_UNK_23:
                         case MSLOT_UNK_24:
                         case MSLOT_UNK_25:
-                        case MSLOT_UNK_26:
+                        case MSLOT_MORRIGAN:
                         case MSLOT_UNK_27:
                         case MSLOT_UNK_28:
                         case MSLOT_UNK_29:
@@ -508,7 +508,7 @@ void Carried_Update(Object *obj) {
                             damage = 500;
                             break;
                         case MSLOT_UNK_20:
-                        case MSLOT_UNK_21:
+                        case MSLOT_SKELETON:
                             damage = 800;
                             break;
                     }
@@ -1573,7 +1573,7 @@ s32 Pickup_Contact(Object *obj, Object *other) {
     }
     switch (obj->vid) {
         case MSLOT_DINARS:
-            gItems[1].count += obj->vars.pickup.amount;
+            gItems[ITEM_DINARS].count += obj->vars.pickup.amount;
             gDinarEffect->vars.dinar.sfx = SFX0_UNK_91;
             gDinarEffect->vars.dinar.coinsLeft += 5;
             gDinarEffect->worldPos[0] = other->worldPos[0];
@@ -1586,7 +1586,7 @@ s32 Pickup_Contact(Object *obj, Object *other) {
             gMessageColor[2] = 0xFF;
             obj->vars.pickup.lifetime = 0;
             break;
-        case MSLOT_HEALTH_100:
+        case MSLOT_APPLE:
             gMessageColor[0] = 0x30;
             gMessageColor[1] = 0xFF;
             gMessageColor[2] = 0x30;
@@ -1601,7 +1601,7 @@ s32 Pickup_Contact(Object *obj, Object *other) {
             obj->vars.pickup.lifetime = 0;
             Audio_PlaySfxAt(SFX0_UNK_93, 0, 4000.0f, other->worldPos, 0);
             break;
-        case MSLOT_HEALTH_200:
+        case MSLOT_ALE:
             gMessageColor[0] = 0x30;
             gMessageColor[1] = 0xFF;
             gMessageColor[2] = 0x30;
@@ -1616,7 +1616,7 @@ s32 Pickup_Contact(Object *obj, Object *other) {
             obj->vars.pickup.lifetime = 0;
             Audio_PlaySfxAt(SFX0_UNK_92, 0, 4000.0f, other->worldPos, 0);
             break;
-        case MSLOT_HEALTH_300:
+        case MSLOT_BREAD:
             gMessageColor[0] = 0x30;
             gMessageColor[1] = 0xFF;
             gMessageColor[2] = 0x30;
@@ -1631,7 +1631,7 @@ s32 Pickup_Contact(Object *obj, Object *other) {
             obj->vars.pickup.lifetime = 0;
             Audio_PlaySfxAt(guRandom() % 2 + SFX1_UNK_136, 1, 4000.0f, other->worldPos, 0);
             break;
-        case MSLOT_HEALTH_450:
+        case MSLOT_TURKEY:
             gMessageColor[0] = 0x30;
             gMessageColor[1] = 0xFF;
             gMessageColor[2] = 0x30;
@@ -1664,7 +1664,7 @@ s32 Pickup_Contact(Object *obj, Object *other) {
             gMessageColor[2] = 0xC4;
             obj->vars.pickup.lifetime = 0;
             gMessageTimer = 45;
-            gItems[59].count++;
+            gItems[ITEM_EARTH_POTION].count++;
             Audio_PlaySfxAt(SFX0_UNK_94, 0, 4000.0f, other->worldPos, 0);
             break;
         case MSLOT_FIRE_POTION:
@@ -1674,7 +1674,7 @@ s32 Pickup_Contact(Object *obj, Object *other) {
             gMessageColor[2] = 0xC4;
             obj->vars.pickup.lifetime = 0;
             gMessageTimer = 45;
-            gItems[60].count++;
+            gItems[ITEM_FIRE_POTION].count++;
             Audio_PlaySfxAt(SFX0_UNK_94, 0, 4000.0f, other->worldPos, 0);
             break;
         case MSLOT_LIGHTNING_POTION:
@@ -1684,7 +1684,7 @@ s32 Pickup_Contact(Object *obj, Object *other) {
             gMessageColor[2] = 0xC4;
             obj->vars.pickup.lifetime = 0;
             gMessageTimer = 45;
-            gItems[61].count++;
+            gItems[ITEM_LIGHTNING_POTION].count++;
             Audio_PlaySfxAt(SFX0_UNK_94, 0, 4000.0f, other->worldPos, 0);
             break;
         case MSLOT_ICE_POTION:
@@ -1694,7 +1694,7 @@ s32 Pickup_Contact(Object *obj, Object *other) {
             gMessageColor[2] = 0xC4;
             obj->vars.pickup.lifetime = 0;
             gMessageTimer = 45;
-            gItems[62].count++;
+            gItems[ITEM_ICE_POTION].count++;
             Audio_PlaySfxAt(SFX0_UNK_94, 0, 4000.0f, other->worldPos, 0);
             break;
     }

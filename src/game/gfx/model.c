@@ -157,9 +157,9 @@ void ModelActor_Draw(Object *obj) {
             }
             DISTANCE_FADE(3000);
             SOLID_WITH_SHADOW();
-        case MSLOT_MINOTAUR_1:
-        case MSLOT_MINOTAUR_2:
-        case MSLOT_MINOTAUR_3:
+        case MSLOT_GIGANTUS:
+        case MSLOT_ASTERIUS:
+        case MSLOT_GRYPHUS:
             gMinotaurAxeMtx = -1;
             DISTANCE_FADE(5000);
             SOLID_WITH_SHADOW();
@@ -198,11 +198,11 @@ void ModelActor_Draw(Object *obj) {
             gActorSheathMtx = gActorWeaponMtx = -1;
             DISTANCE_FADE(3000);
             SOLID_WITH_SHADOW();
-        case MSLOT_UNK_21:
+        case MSLOT_SKELETON:
         case MSLOT_UNK_23:
         case MSLOT_UNK_24:
         case MSLOT_UNK_25:
-        case MSLOT_UNK_26:
+        case MSLOT_MORRIGAN:
         case MSLOT_UNK_27:
         case MSLOT_UNK_28:
         case MSLOT_UNK_29:
@@ -381,9 +381,9 @@ draw:
         case MSLOT_MNEM:
             EXPORT_NODE(1, gMnemPalmMtx);
             break;
-        case MSLOT_MINOTAUR_1:
-        case MSLOT_MINOTAUR_2:
-        case MSLOT_MINOTAUR_3:
+        case MSLOT_GIGANTUS:
+        case MSLOT_ASTERIUS:
+        case MSLOT_GRYPHUS:
             EXPORT_NODE(0, gMinotaurAxeMtx);
             break;
         case MSLOT_UNK_14:
@@ -392,7 +392,7 @@ draw:
         case MSLOT_UNK_17:
         case MSLOT_UNK_18:
         case MSLOT_UNK_20:
-        case MSLOT_UNK_21:
+        case MSLOT_SKELETON:
         case MSLOT_ARES:
         case MSLOT_UNK_29:
         case MSLOT_UNK_30:
@@ -404,7 +404,7 @@ draw:
         case MSLOT_UNK_23:
         case MSLOT_UNK_24:
         case MSLOT_UNK_25:
-        case MSLOT_UNK_26:
+        case MSLOT_MORRIGAN:
         case MSLOT_UNK_27:
         case MSLOT_UNK_28:
             EXPORT_NODE(8, gActorSheathMtx);
@@ -610,7 +610,7 @@ void ModelActor_DrawAttached(Object *obj) {
         case MSLOT_UNK_17:
         case MSLOT_UNK_18:
         case MSLOT_UNK_20:
-        case MSLOT_UNK_21:
+        case MSLOT_SKELETON:
         case MSLOT_ARES:
         case MSLOT_UNK_29:
         case MSLOT_UNK_30:
@@ -625,7 +625,7 @@ void ModelActor_DrawAttached(Object *obj) {
         case MSLOT_UNK_23:
         case MSLOT_UNK_24:
         case MSLOT_UNK_25:
-        case MSLOT_UNK_26:
+        case MSLOT_MORRIGAN:
         case MSLOT_UNK_27:
         case MSLOT_UNK_28:
             *(gRotMats[rot_num] + gDisplayListIndex) = nodes[count * gDisplayListIndex + 8];

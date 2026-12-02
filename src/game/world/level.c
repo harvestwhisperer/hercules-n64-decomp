@@ -651,10 +651,10 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             SetClearColor(0, 0, 0);
             break;
         case AREA_OLYMPUS:
-            Resource_LoadModelMode0(MSLOT_OLYMPUS_KEY0, MODEL_OLYMPUS_KEY3, 0, 0);
-            Resource_LoadModelMode0(MSLOT_OLYMPUS_KEY1, MODEL_OLYMPUS_KEY0, 0, 0);
-            Resource_LoadModelMode0(MSLOT_OLYMPUS_KEY2, MODEL_OLYMPUS_KEY1, 0, 0);
-            Resource_LoadModelMode0(MSLOT_OLYMPUS_KEY3, MODEL_OLYMPUS_KEY2, 0, 0);
+            Resource_LoadModelMode0(MSLOT_GEM_AMBER, MODEL_GEM_AMBER, 0, 0);
+            Resource_LoadModelMode0(MSLOT_GEM_SAPPHIRE, MODEL_GEM_SAPPHIRE, 0, 0);
+            Resource_LoadModelMode0(MSLOT_GEM_EMERALD, MODEL_GEM_EMERALD, 0, 0);
+            Resource_LoadModelMode0(MSLOT_GEM_RUBY, MODEL_GEM_RUBY, 0, 0);
             gPlayer->vars.player.attackerSlots = 3;
             /* fallthrough */
         case AREA_BRAXLAIR:
@@ -870,12 +870,12 @@ void Level_SetupEnvironment(s32 area, s32 arg1) {
             Lights_Set(gSceneLights);
             gFootstepSfx = SFX0_UNK_65;
             SetClearColor(57, 123, 198);
-            Resource_LoadModelMode0(MSLOT_GOS_SHRINE0, MODEL_GOS_SHRINE0, 0, 0);
-            Resource_LoadModelMode0(MSLOT_GOS_SHRINE1, MODEL_GOS_SHRINE4, 0, 0);
-            Resource_LoadModelMode0(MSLOT_GOS_SHRINE2, MODEL_GOS_SHRINE2, 0, 0);
-            Resource_LoadModelMode0(MSLOT_GOS_SHRINE3, MODEL_GOS_SHRINE3, 0, 0);
-            Resource_LoadModelMode0(MSLOT_GOS_SHRINE4, MODEL_GOS_SHRINE1, 0, 0);
-            Resource_LoadModelMode0(MSLOT_GOS_SHRINE5, MODEL_GOS_SHRINE5, 0, 0);
+            Resource_LoadModelMode0(MSLOT_MEDALLION_ATHENA, MODEL_MEDALLION_ATHENA, 0, 0);
+            Resource_LoadModelMode0(MSLOT_MEDALLION_APOLLO, MODEL_MEDALLION_APOLLO, 0, 0);
+            Resource_LoadModelMode0(MSLOT_MEDALLION_ARTEMIS, MODEL_MEDALLION_ARTEMIS, 0, 0);
+            Resource_LoadModelMode0(MSLOT_MEDALLION_DEMETER, MODEL_MEDALLION_DEMETER, 0, 0);
+            Resource_LoadModelMode0(MSLOT_MEDALLION_PERSEPHONE, MODEL_MEDALLION_PERSEPHONE, 0, 0);
+            Resource_LoadModelMode0(MSLOT_MEDALLION_ZEUS, MODEL_MEDALLION_ZEUS, 0, 0);
             break;
         case AREA_ROOM1 ... AREA_ROOM20:
         case AREA_ROOM21 ... AREA_ROOM25:
@@ -1468,7 +1468,7 @@ void GosWarp_Update(Object *obj) {
     }
 }
 
-/* gos shrine (update), by `state`: 0 creates its model (slot MSLOT_GOS_SHRINE0 + `index`) below it, or,
+/* gos shrine (update), by `state`: 0 creates its model (slot MSLOT_MEDALLION_ATHENA + `index`) below it, or,
  * when bit `index` of dialog variable 53 is already set, raised with its glow (state 10);
  * 1 waits for that bit, then raises the model, adds the glow, spawns up to four objects
  * (LightningBolt_Create) and an attack (ParticleGen_Create) and plays two sounds; 2 grows the glow to 6x,
@@ -1484,7 +1484,7 @@ void GosPedestal_Update(Object *obj) {
 
     switch (state) {
         case 0:
-            model = Obj_CreateModel(index + MSLOT_GOS_SHRINE0);
+            model = Obj_CreateModel(index + MSLOT_MEDALLION_ATHENA);
             obj->vars.shrine.model = model;
             model->update = Obj_NoOp;
             model->renderState = RenderState_Pack(0, 1, 0, 3, 0, 0, 1, 0);
@@ -1580,7 +1580,7 @@ void GosPedestal_Update(Object *obj) {
 
 /* olympus: an NPC for player types 5 and 1, the three push blocks (OlympusBlock_Update), and the
  * objects of the statue puzzle: four pedestals (OlympusPedestal_Update) and four statues (OlympusKey_Update)
- * sharing a model each (slots MSLOT_OLYMPUS_KEY0..3), their four watchers (OlympusPedWarp_Update), and the objects
+ * sharing a model each (slots MSLOT_GEM_AMBER..3), their four watchers (OlympusPedWarp_Update), and the objects
  * of OlympusBlockWarp_Update, OlympusKeyWarp_Update and OlympusBraxWarp_Update. */
 void Olympus_InitScripts(void) {
     Object *model;
@@ -1620,7 +1620,7 @@ void Olympus_InitScripts(void) {
     gOlympusKey3->update = OlympusKey_Update;
 
     for (i = 0; i < 4; i++) {
-        model = Obj_CreateModel(i + MSLOT_OLYMPUS_KEY0);
+        model = Obj_CreateModel(i + MSLOT_GEM_AMBER);
         switch (i) {
             case 0:
                 gOlympusKey0->vars.shrine.model = model;

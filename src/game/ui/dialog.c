@@ -22,7 +22,6 @@
 /* Dialog variables: the words of gDialogVars. */
 #define DIALOG_VARS ((s32 *)&gDialogVars)
 #define DIALOG_VAR_COUNT 92
-#define ITEM_COUNT 91
 
 extern s32 gDialogFileRsc;              /* resource of the loaded dialog file, -1 = none */
 extern DialogPrefix gDialogPrefixes[];   /* dialog name prefixes, ended by "POOPY" */
@@ -306,7 +305,7 @@ void Dialog_Update(Object *obj) {
             op = &dlg->itemOps[i];
             if (IN_RANGE(op->idx, 0, ITEM_COUNT)) {
                 if (op->mul != 99) {
-                    if (op->idx == 2) {
+                    if (op->idx == ITEM_HEALTH) {
                         gPlayer->health += op->add;
                     } else {
                         old = gItems[op->idx].count;
@@ -513,7 +512,7 @@ void Dialog_Update(Object *obj) {
                         op = &dlg->itemOps[i];
                         if (IN_RANGE(op->idx, 0, ITEM_COUNT)) {
                             if (op->mul != 99) {
-                                if (op->idx == 2) {
+                                if (op->idx == ITEM_HEALTH) {
                                     gPlayer->health += op->add;
                                 } else {
                                     old = gItems[op->idx].count;
@@ -623,7 +622,7 @@ void Dialog_Update(Object *obj) {
             for (i = 0; i < choice->numItemOps; i++) {
                 op = &choice->itemOps[i];
                 if (IN_RANGE(op->idx, 0, ITEM_COUNT)) {
-                    if (op->idx == 2) {
+                    if (op->idx == ITEM_HEALTH) {
                         gPlayer->health += op->add;
                     } else {
                         old = gItems[op->idx].count;
@@ -990,8 +989,8 @@ void Items_Reset(void) {
     for (i = 0; i < ITEM_COUNT; i++) {
         gItems[i].count = 0;
     }
-    gItems[0].count = 1;
-    gItems[1].count = 100;
+    gItems[ITEM_WORLD_MAP].count = 1;
+    gItems[ITEM_DINARS].count = 100;
 }
 
 /* Whether a dialog may start: none is loaded, and a second has passed since the last one closed. */
