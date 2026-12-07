@@ -89,34 +89,35 @@ block and is allocated first) from a near-tie in priority (`Solid_Contact`: 0.42
 `suspect` or `different`. `fix` is `match` (a C change gives a full `.text` match, tested on a
 copy), `partial`, or `tool` (fixed in the toolchain emulation).
 
-### Snapshot (2026-12-02, 40 functions)
+### Snapshot (2026-12-07, 13 functions)
 
 | tier | count |
 |---|---|
-| T0 | 1 |
-| A | 6 |
+| T0 | 0 |
+| A | 5 |
 | B | 4 |
-| C | 29 |
+| C | 4 |
 | D | 0 |
 | E | 0 |
 
-The review covered 167 functions. 127 of them now match with the fixes below, and the 8
-behaviour differences are fixed in the C; those six functions that still don't match are tier C.
+The review covered 167 functions; 154 of them now match. Of the 13 left, `Mojo_LoadLevel` differs
+only in its frame, five (tier A) by one register swap or a load order, and `NoteMenu_Draw` matches
+on a copy when `gPakNoteErr`'s element is a struct, which conflicts with `Pak_Scan`.
 
 The most common tags are:
 
 | tag | functions |
 |---|---|
-| `cascade` | 21 |
-| `frame` | 19 |
-| `cross-jump` | 13 |
-| `reg-s-perm` | 14 |
-| `block-order` | 10 |
-| `reg-extra-sreg` | 9 |
-| `reg-temp` | 6 |
-| `const-materialize` | 5 |
-| `sched-other` | 9 |
-| `addr-calc` | 7 |
+| `frame` | 5 |
+| `cascade` | 4 |
+| `insn-select` | 3 |
+| `reg-s-perm` | 3 |
+| `reg-extra-sreg` | 3 |
+| `addr-calc` | 3 |
+| `sched-delay-slot` | 2 |
+| `branch-likely` | 2 |
+| `cross-jump` | 2 |
+| `reg-temp` | 2 |
 
 Many existing `NON_MATCHING` comments were incomplete or wrong (`comment_accurate: false` in the
 reviews); refresh them when the function is next touched.
@@ -127,6 +128,7 @@ These were bugs in our C, not codegen differences, real in every version. All ar
 
 | function | our C had | ROM |
 |---|---|---|
+| `ModelActor_Draw` (model.c) | `gHercSheathMtxLocal` exported from node 1 | node 0 (`nodes[count * dli + 0]`) |
 | `ModelActor_Draw` (model.c) | translucent render mode `G_RM_ZB_XLU_SURF` (0x504A50) | `G_RM_ZB_CLD_SURF` (0x504B50) |
 | `Cyclops_Collide` (cyclops.c) | `fabsf` implicitly declared: passes a double, reads an int from `$v0` | float in, `$f0` out (`vecmath.h` was not included) |
 | `Cat_Update` (npc.c) | `gCatTarget`, `gCatHome` declared `f32[3]` | `s32[3]`: the data is ints, stores use `trunc.w.s`, loads `cvt.s.w` |
