@@ -74,6 +74,9 @@ score-0 candidate can jump to the wrong label (seen in `Save_ReadFile`); `make` 
 an `$s` swap from a local-vs-global allocation split (`PointInCone`: the `angle` copy lives in one
 block and is allocated first) from a near-tie in priority (`Solid_Contact`: 0.4231 vs 0.4225).
 
+`permuter.py --stack-diffs` also scores `$sp` offsets, so the permuter can search a frame-size
+difference (`Mojo_LoadLevel`).
+
 ## Tiers
 
 | tier | meaning |
@@ -89,30 +92,20 @@ block and is allocated first) from a near-tie in priority (`Solid_Contact`: 0.42
 `suspect` or `different`. `fix` is `match` (a C change gives a full `.text` match, tested on a
 copy), `partial`, or `tool` (fixed in the toolchain emulation).
 
-### Snapshot (2026-12-07, 3 functions)
+### Snapshot (2026-12-07, 1 function)
 
 | tier | count |
 |---|---|
 | T0 | 0 |
 | A | 0 |
-| B | 3 |
+| B | 1 |
 | C | 0 |
 | D | 0 |
 | E | 0 |
 
-The review covered 167 functions; 164 of them now match. Of the 3 left, `Mojo_LoadLevel` differs
-only in its frame (an unused stack slot), `Dummy_Hit` in two delay slots and `DrawTrailEffect` in
-one `$s` register swap.
-
-The tags are:
-
-| tag | functions |
-|---|---|
-| `sched-delay-slot` | 1 |
-| `branch-likely` | 1 |
-| `cross-jump` | 1 |
-| `reg-s-perm` | 1 |
-| `frame` | 1 |
+The review covered 167 functions; 166 of them now match. `Mojo_LoadLevel` is left: code,
+registers and relocations match, and only its frame is 8 bytes smaller than the ROM's (an unused
+stack slot).
 
 Many existing `NON_MATCHING` comments were incomplete or wrong (`comment_accurate: false` in the
 reviews); refresh them when the function is next touched.
@@ -265,6 +258,8 @@ Checks that find this kind of bug:
 | `Dialog_Update` | `playerFace = 28;` set before the box drawing calls and tested as `dlg->face == playerFace` inside `IN_RANGE(dlg->face, 0, 29)` (see "A constant in an `$s` register set before calls") |
 | `Save_WriteSlot` | the `dialogVars` and `camera` copies as `__builtin_memcpy(&gSaveFile[slot].x, &src, sizeof(src))`; tail `if (!Pak_IsPlugged(CONTROLLER_1)) return 0; return Pak_WriteFile("HERCULES", ...);`; `"HERCULES"` a literal in both save functions (see "Struct copies through `__builtin_memcpy`") |
 | `Model_Convert`, `Model_ConvertMode2` | `s32 unused[8]` before `min` for the frame; per-case pointer copies set in one case (`args`, `stCmd`, `triCmd`) for the negative-offset reads; the chained triangle unpack; case 2/3 bytes in shared `b0..b3`, case 2's `cmd += 6` after `gSPModifyVertex`; case 6 `flags = cmd[4]` (s32), `texels += 8` and `palCount += 3; palCount &= 0xFFFC;` in place, `func_80042004` before `cmd += 8`; the parameter `rsp` copied into a local `model` after `dl` (research/decomp/model.md, "codegen notes") |
+| `DrawTrailEffect` | each clear branch loads `points = obj->vars.trail.points;` before its `memset` (see "Raising a variable's priority with references in other blocks") |
+| `Dummy_Hit` | the hit code inside `if (group != 94 \|\| gTriggers[gTrigChironPoint8].done != 0) { if (...) {...} return hit; }` with no return after it (see "A missing final return") |
 | `Obj_Distance` | none needed: `modern-asn64.py` now puts a `nop` between a mul and a `mul.s` hoisted out of the next branch's delay slot, as asn64 does |
 
 `FrontEnd_LanguageMenuUpdate` and `FrontEnd_MenuUpdate` share a pooled `{255,255,255,255}`
@@ -1073,11 +1068,35 @@ priority ties by LUID (`Model_Convert`, `Model_ConvertMode2`).
 shortening another variable's live range can change which of two swapped variables is placed
 first (`Model_ConvertMode2`: `stCmd` two insns shorter fixed `arg`/`args`).
 
+**Raising a variable's priority with references in other blocks.** global-alloc's priority is
+`floor_log2(refs) * refs / live_length`, so crossing a power of two in refs can flip an order the
+live lengths cannot. References in blocks where the pseudo is otherwise dead (a branch that sets
+the variable and uses it at once) add refs and almost no live length (`DrawTrailEffect`: the two
+clear branches load `points` for their `memset`, 9 refs over 140 insns against `step`'s 4 over
+43; one branch alone gives 7 refs and no change).
+
+**A missing final return.** When a path branches straight to the epilogue with a `nop` in the
+slot and `$v0` holds a value just loaded and tested against 0, the original fell off the end of
+the function there. No C `return` gives that: cse folds the tested value to the constant, and
+jump2 merges the result with another `return 0` stub (`Dummy_Hit`, like `Serena_TakeHit` and
+`Obj_BumpActors`). Document the path in the function comment.
+
+**local-alloc with three quantities in a block.** The sort for exactly three quantities compares
+quantity numbers instead of sorted positions (`qty_compare (1, 2)`), so adding or removing one
+block-local pseudo can swap a `$v0`/`$v1` choice that two quantities would settle by priority
+(`Dummy_Hit`).
+
 ## Open problems
 
 These are recurring differences without a recipe yet. They are the most valuable targets,
 because one solution would apply to several functions.
 
+- **An unused 8-byte stack slot (`Mojo_LoadLevel`).** combine leaves one through
+  `(use (reg P))` when a 3-insn combine must keep the symbol register live after an indexed
+  store ("An unused 8-byte stack slot from combine"): a second store to the same array in the
+  block gives the ROM's 0x260 frame, but the ROM has no such store. Untested: a stale
+  `reg_n_calls_crossed` after sched1 (sched.c's comment) giving an unneeded caller-save area,
+  and dead setters deleted by combine without dropping their refs.
 - **Float register reuse.** The ROM reuses a dead literal's `$f` register. In `AmbientParticle_Fall` this came from reused local variables
   (see "Float locals reused for intermediates" above); in `Fire_Create` from a quotient computed
   into a block-local register, and in `Satyr_Stranded` from a copy of the closing statement in

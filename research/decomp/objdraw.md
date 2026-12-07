@@ -36,7 +36,7 @@ Object draw routines and a few immediate-mode drawing helpers. Evidence:
 | `Obj_GetMtxWorldPos` | world position of a model matrix's translation (`Mtx *` or index into `gRotMats`), turned by the object's heading | `Mnem_Update`, tu_304C0, tu_7A8B0, here | matching | `Obj_GetMtxWorldPos` (tentative) |
 | `Obj_DrawModelF` | model draw, float rotation, 16000 range | update ptr (level, mojo) | matching | `Obj_DrawModelF` (tentative) |
 | `Obj_DrawModelAnimTex` | model draw with animated RGBA16/32 image texture (`unk_40` list of resource ids, `unk_2C` frame, `unk_30` count, `unk_48` delay), texture scroll `unk_54/58` by `unk_5C/60`, tint `unk_68..70` | update ptr (tu_7A8B0) | matching | — |
-| `DrawTrailEffect` | ribbon trail behind two points in a model matrix: ring buffer of positions, double-sided quads, fading alpha; `unk_50` commands -50/0xFFFF/-60 | `Warrior_Draw` (ares), `TrailEffect_Create` | NON_MATCHING: `points` and `step` swap `$s5`/`$s6` (8 rows) | named (string) |
+| `DrawTrailEffect` | ribbon trail behind two points in a model matrix: ring buffer of positions, double-sided quads, fading alpha; `unk_50` commands -50/0xFFFF/-60 | `Warrior_Draw` (ares), `TrailEffect_Create` | matches | named (string) |
 | `Obj_DrawModelProp` | model draw, float rotation, range `unk_58`; alpha `unk_54` when `unk_C8 == -1`, else shade fade `unk_28` by `unk_88`; queues type 0x1E in `gShadowObjects` | update ptr (level, mojo, mnem, tu_0A450, tu_304C0) | matching | — |
 | `Obj_DrawModelPulse` | model draw (fixed point) with pulsing grey prim color (`MulCos(127, gTimeTicks * 400)`) | update ptr (mojo) | matching | — |
 | `SceneLights_Save` | saves ambient/light 1 colors of `gSceneLights` into `sSavedAmbient/AC`, resets tint to 255, clears `unk_90` | `Level_SetupEnvironment` | matching | `SceneLights_Save` (tentative) |
@@ -111,9 +111,10 @@ Object draw routines and a few immediate-mode drawing helpers. Evidence:
   reused for the base, `k` the ring index), `(j - i) % 2 == 0` (sltiu; `& 1` gives xori), the
   colour reset reads `alpha = (u8)baseAlpha` first, the fade is `a = alpha = a >> 1;`, `points`
   is loaded between `mtx` and `ends`, and `side = i % 2` selects the end. `r`, `g`, `b`, `a` are
-  `u8` (QImode, not promoted: `r` is spilled as a byte at sp+0x47). Left: `points` (5 refs over
-  140 insns, priority 0.071) loses `$s5` to `step` (4 refs over 43 insns, 0.186); the ROM gives
-  `points` `$s5` and `step`/`&v[2]` `$s6`.
+  `u8` (QImode, not promoted: `r` is spilled as a byte at sp+0x47). Both clear branches load
+  `points = obj->vars.trail.points;` and pass it to `memset`: the four extra references raise
+  `points` to 9 refs over 140 insns (global-alloc priority 0.193, above `step`'s 4 over 43,
+  0.186), so `points` takes `$s5` before `step`, which with `&v[2]` takes `$s6` as in the ROM.
 
 ## Identification pass (data)
 

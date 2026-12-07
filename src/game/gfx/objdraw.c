@@ -275,8 +275,6 @@ s32 Obj_DrawModelAnimTex(Object *obj) {
     return TRUE;
 }
 
-#ifdef NON_MATCHING
-/* points and step swap $s5/$s6. */
 /* Draws a ribbon trail behind two points (ends, offsets in model matrix *mtxIndex) as a strip
  * of double-sided quads, in vertex color `color` fading out along the trail (TrailVars). Ring
  * buffer of pointCount positions at points, written at sampleCount. command: -50 clears the trail
@@ -310,7 +308,8 @@ s32 DrawTrailEffect(Object *obj) {
             obj->vars.trail.sampleCount = 0;
             obj->vars.trail.fading = 0;
             obj->vars.trail.color = (obj->vars.trail.color & ~0xFF) | alpha;
-            memset((char *)obj->vars.trail.points, 0, n * sizeof(f32[3]));
+            points = obj->vars.trail.points;
+            memset((char *)points, 0, n * sizeof(f32[3]));
             return FALSE;
         }
         return FALSE;
@@ -321,7 +320,8 @@ s32 DrawTrailEffect(Object *obj) {
         obj->vars.trail.sampleCount = 0;
         obj->vars.trail.fading = 0;
         obj->vars.trail.color = (obj->vars.trail.color & ~0xFF) | alpha;
-        memset((char *)obj->vars.trail.points, 0, n * sizeof(f32[3]));
+        points = obj->vars.trail.points;
+        memset((char *)points, 0, n * sizeof(f32[3]));
     } else if (obj->vars.trail.command == -60) {
         obj->vars.trail.fading = 1;
     }
@@ -403,9 +403,6 @@ s32 DrawTrailEffect(Object *obj) {
     DynVtx_Commit(n);
     return TRUE;
 }
-#else
-INCLUDE_ASM("src/game/gfx/objdraw", DrawTrailEffect);
-#endif
 
 /* Draws the object's display list (float rotation) when within cullRange (1..32000, else 32000)
  * of the camera (PropVars): translucent when alpha < 255 or with vars alpha when unk_C8 is -1,

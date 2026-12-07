@@ -593,10 +593,8 @@ void Dummy_Init(Object *obj) {
  * a 150-unit radius; with `damage`, a hit within `range` (x, y, z) and `maxDist` that lands
  * from the front (Obj_InHitArc, `angle`) sets flashStep = `arg5`, plays the hit sound and, if
  * it hurts (Obj_TakeDamage), knocks the townsperson over (Dummy_KnockOver). Returns whether it
- * was hit.
- * NON_MATCHING: two delay slots: the ROM's trigger test branches to the shared `return FALSE`
- * (delay slot nop), and the distance test's branch is not a branch-likely. */
-#ifdef NON_MATCHING
+ * was hit. The Chiron training dummies (group 94) before trigger gTrigChironPoint8 is done
+ * reach the end without a return: the caller gets the trigger's done value (0) left in $v0. */
 s32 Dummy_Hit(Object *obj, Object *attacker, s32 *range, s32 maxDist, s32 damage, s32 arg5,
                   s32 arg6, s32 angle) {
     s32 push = TRUE;
@@ -658,34 +656,33 @@ s32 Dummy_Hit(Object *obj, Object *attacker, s32 *range, s32 maxDist, s32 damage
     } else {
         source = gPlayer;
     }
-    if ((obj->vars.dummy.group != 94 || gTriggers[gTrigChironPoint8].done != 0) && damage
-        && obj->update != Dummy_KnockOver && Obj_InHitArc(attacker, obj, angle, 0x8000)) {
-        obj->unk_28 = 0xC4;
-        obj->vars.dummy.flashStep = arg5;
-        if (obj->cooldown == 0) {
-            obj->cooldown = 4;
-            Audio_PlaySfxAt(SFX0_UNK_120, 0, 4000.0f, obj->worldPos, 0);
-        }
-        if (Obj_TakeDamage(attacker, obj, damage) && (obj->vars.dummy.knockState == -5 || obj->vars.dummy.knockState == 0)) {
-            diff = WrapAngleS16(source->rotY - obj->rotY);
-            diff = 0x4000 - ABS(diff);
-            obj->vars.dummy.slideFrames = ABS(diff) >> 11;
-            if (Obj_InView(obj, source, 0x8000, 0)) {
-                obj->vars.dummy.knockState = -2;
-                obj->vars.dummy.throwHeading = (obj->rotY + 0x8000) & 0xFFFF;
-            } else {
-                obj->vars.dummy.knockState = -1;
-                obj->vars.dummy.throwHeading = obj->rotY;
+    if (obj->vars.dummy.group != 94 || gTriggers[gTrigChironPoint8].done != 0) {
+        if (damage && obj->update != Dummy_KnockOver && Obj_InHitArc(attacker, obj, angle, 0x8000)) {
+            obj->unk_28 = 0xC4;
+            obj->vars.dummy.flashStep = arg5;
+            if (obj->cooldown == 0) {
+                obj->cooldown = 4;
+                Audio_PlaySfxAt(SFX0_UNK_120, 0, 4000.0f, obj->worldPos, 0);
             }
-            Dummy_KnockOver(obj);
+            if (Obj_TakeDamage(attacker, obj, damage)
+                && (obj->vars.dummy.knockState == -5 || obj->vars.dummy.knockState == 0)) {
+                diff = WrapAngleS16(source->rotY - obj->rotY);
+                diff = 0x4000 - ABS(diff);
+                obj->vars.dummy.slideFrames = ABS(diff) >> 11;
+                if (Obj_InView(obj, source, 0x8000, 0)) {
+                    obj->vars.dummy.knockState = -2;
+                    obj->vars.dummy.throwHeading = (obj->rotY + 0x8000) & 0xFFFF;
+                } else {
+                    obj->vars.dummy.knockState = -1;
+                    obj->vars.dummy.throwHeading = obj->rotY;
+                }
+                Dummy_KnockOver(obj);
+            }
+            hit |= TRUE;
         }
-        hit |= TRUE;
+        return hit;
     }
-    return hit;
 }
-#else
-INCLUDE_ASM("src/game/actors/npc", Dummy_Hit);
-#endif
 
 /* Knocked over (knockState): slides along throwHeading for slideFrames frames while tipping rotX to
  * +-0x4000 (-1 backwards, -2 forwards), finishes tipping (-3, -4), then (-6) counts towards

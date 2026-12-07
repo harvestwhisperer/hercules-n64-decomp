@@ -152,7 +152,13 @@ Version diff line (for `docs/version_diffs.md`): `Hephaestus_Talk` — PAL passe
 - `Chiron_WalkPath`: index the global path array directly (`gChironPaths[path].pts[i]`), not through
   a pointer.
 - `Dummy_Hit`: the 150/150/500 limits are `s32` variables (500 is loaded as an int from
-  `.rodata` and converted); `(w & 0xFFFF) > 0` gives `lhu` + `bgtz`.
+  `.rodata` and converted); `(w & 0xFFFF) > 0` gives `lhu` + `bgtz`. The original has no
+  `return` on the path where a group-94 dummy's trigger (gTrigChironPoint8) is not done: the hit
+  code sits in `if (group != 94 || done) { ...; return hit; }` and the function then falls off its
+  end with the tested done value (0) in `$v0`. That one change gives both delay slots: the
+  trigger branch goes straight to the epilogue (nop), the done load stays a block-local pseudo
+  (local-alloc's 3-quantity ordering gives the index `$v0`), and the distance test keeps its
+  `REG_DEAD $v0` so its branch is not a branch-likely.
 
 ## Identification pass (data)
 
