@@ -9,7 +9,8 @@ from the repo root as `PYTHONPATH=tools python3 -m libherc.<tool>`.
 
 `make split` (splat, with the segment types in `tools/splat_ext/`) writes each asset as files
 under `assets/<ver>/` (generated, gitignored), and the build packs them back into the bytes the
-spec links. Every version rebuilds byte-identical from them, and an edited file changes the ROM.
+spec links. On `master` every version rebuilds byte-identical from them; on `dev` the padding
+is zeros (below), so the assets differ from the ROM's in it. An edited file changes the ROM.
 
 | ROM data | splat segment | files in `assets/<ver>/` | packed by |
 |---|---|---|---|
@@ -36,8 +37,8 @@ resource, in the format of its type (`codecs.py`):
 | leftovers (`text_c`, `ska_le`, `tab_le`) | `.bin`, the inflated resource |
 
 `rsc.json` lists every resource in ID order (ID, type, file, codec parameters). The split keeps
-the `.bin` of any resource whose file does not encode back to the same bytes (`raw_because`; none
-in any version). The packer encodes each file, compresses it with **zlib 1.0.8** deflate at
+the `.bin` of any resource whose file, encoded, does not decode back to the same file
+(`raw_because`; none in any version). The packer encodes each file, compresses it with **zlib 1.0.8** deflate at
 level 6 and writes the archive (`docs/rom_layout.md`), padded to 32 bytes; an entry whose files,
 manifest row and encoders are unchanged is reused from `build/<ver>/rsc_cache/`. A split of one
 version takes about 20 s (each converted file is checked by encoding it back), a full pack about
@@ -51,9 +52,13 @@ Wave banks (`libherc.banks`): every sample as an AIFC (VADPCM unchanged, codeboo
 exported below) and `bank.json` (header fields; per sample its file, type, base note, detune).
 Every bank of every version has one layout, which the packer writes: the module docstring.
 
-Some dialog files and models hold leftover bytes in their padding; the JSON keeps them (`pads`,
-`recpad`, `gaps`) so the file rebuilds as it was. Every resource but the three leftovers is
-converted (2194 of 2197 in us). Not yet converted (packed as `.bin`): the sound effect tables and
+Some dialog files and models hold leftover bytes of the original tools in their padding (struct
+padding, the alignment between blocks, longer gaps in models), which the game never reads. On
+`dev` the formats write zeros there: 369 resources in us pack to other bytes than the ROM's (the
+split reports them as `with zero padding`), and the archive shrinks by 0x11DA0 bytes, so the
+audio after it moves. `tools/verify_code.py` checks such a ROM: everything before the assets must
+match, apart from the code's references to the moved segments and the header CRCs. Every
+resource but the three leftovers is converted (2194 of 2197 in us). Not yet converted (packed as `.bin`): the sound effect tables and
 the songs. The export modules below decode all of them; a codec needs
 an encoder that writes the same bytes back.
 

@@ -5,7 +5,8 @@
 
 The ROM is padded with 0xFF up to `--size` (default: the next multiple of 4 MiB, at least the
 retail 16 MiB) and CRC1/CRC2 at 0x10 are recomputed for its IPL3 (ipl3checksum detects the CIC).
-A matching build needs neither: the original header and the `rom_pad` segment are linked in.
+The default build links the original header and `rom_pad`; its assets are rebuilt, so its
+checksums are recomputed too.
 """
 from __future__ import annotations
 

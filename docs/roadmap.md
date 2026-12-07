@@ -412,10 +412,15 @@ the packed assets.
 
 - [x] `make SHIFTABLE=1`: the same objects linked without the original layout's helpers
   (libultra label addresses, `rom_pad`), into `build/<ver>/shift/`; the ROM is padded and its
-  CRCs recomputed (`tools/romfix.py`). Unshifted it reproduces the retail ROM.
+  CRCs recomputed (`tools/romfix.py`). Unshifted, its header, boot code, code and data are the
+  retail ROM's.
   `config/bounds.ld` asserts the 1 MiB IPL3 load window and the heap's reserved buffers
 - [x] `make shift-check`: links with 0x10 bytes inserted at the start of each section class
   (`pad` in `spec`) and checks every word of the main segment against the matching build
   (`tools/shift_check.py`): 0 problems in all four versions (it does flag a planted hard-coded
   pointer)
+- [x] assets without the padding leftovers: dialog files and models are written with zeros
+  where the ROM's hold leftover bytes (`docs/assets.md`); `make` checks the ROM up to the end of
+  the code (`tools/verify_code.py`: the code's references to the moved audio segments and the
+  header CRCs may differ)
 - [ ] boot the shifted ROM in an emulator (no emulator on the build machine)

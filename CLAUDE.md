@@ -42,16 +42,18 @@ make shift-check VERSION=us                     # shifted link + tools/shift_che
 
 ROMs (`baserom.z64`, `baserom-pal.z64`, `prototype-1999.z64`, `prototype-2000.z64`) sit in the repo
 root, untracked.
-`make` ends with `OK ... matches` or a list of differing ranges. Splat only splits (asm, assets,
-its own reference linker script in `build/<ver>/splat/`); the link comes from `spec`. A
-`SHIFTABLE=1` ROM is padded and gets new header CRCs (`tools/romfix.py`); unshifted it equals
-the retail ROM.
+`make` ends with `OK ...` or a list of differences: on `dev` the assets are rebuilt with zero
+padding, so it checks the ROM up to the end of the code (`tools/verify_code.py`). Splat only
+splits (asm, assets, its own reference linker script in `build/<ver>/splat/`); the link comes from
+`spec`. Every ROM is padded and gets new header CRCs (`tools/romfix.py`).
 
 ## Branches
 
 - `master`: the matching builds. Every commit rebuilds all four ROMs byte-identical.
 - `dev`: `master` plus the shiftable build (`make SHIFTABLE=1`, `make shift-check`): code and
-  data free to move, for modding.
+  data free to move, for modding. The assets are written without the leftover bytes some of the
+  ROM's padding holds (zeros instead), so `make` checks the header, boot code, code and data
+  against the ROM and the assets after them are rebuilt.
 - `dev-qol`: `dev` plus changes to the game: bug fixes, readable rewrites of fake matches,
   quality-of-life and feature changes. Its ROM does not match; it must build, and shift-check
   does not apply.

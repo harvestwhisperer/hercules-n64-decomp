@@ -22,4 +22,5 @@ class N64SegRsc(CommonSegBin):
         out = options.opts.asset_path / "rsc"
         ver = options.opts.asset_path.name
         s = rsc_split.split(ver, rom_bytes[self.rom_start:self.rom_end], out)
-        self.log(f"Wrote {s['entries']} resources ({s['converted']} converted) to {out}")
+        self.log(f"Wrote {s['entries']} resources ({s['converted']} converted, {s['padding_only']} of them "
+                 f"with zero padding) to {out}")

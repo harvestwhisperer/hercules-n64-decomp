@@ -1,7 +1,8 @@
 # Hercules: The Legendary Journeys (N64) decompilation
 #
 #   make split   [VERSION=us|p1999|p2000|pal]   regenerate asm/ + assets/ with splat
-#   make         [VERSION=...]                  build and verify against the original ROM
+#   make         [VERSION=...]                  build and check the code against the original ROM
+#                                               (assets rebuilt with zero padding: tools/verify_code.py)
 #   make SHIFTABLE=1 [SHIFT_PAD=0x10]           build that does not need the original layout:
 #                                               build/<ver>/shift/, header CRC recomputed, no
 #                                               ROM compare; SHIFT_PAD moves everything (test)
@@ -73,10 +74,9 @@ SPLAT   ?= splat
 ASFLAGS := -G0 -EB -march=vr4300 -mabi=32 -mips3 -Iinclude -I.
 LDFLAGS := -T $(LD_SCRIPT) -T config/n64_fixed_syms.ld -T config/bounds.ld -T $(CONFIG)/alias_syms.txt -Map $(LD_MAP) --no-check-sections \
            --no-warn-rwx-segments
-ifeq ($(SHIFTABLE),1)
-# keep the relocations in the ELF for tools/shift_check.py
+# keep the relocations in the ELF for tools/verify_code.py and tools/shift_check.py
 LDFLAGS += --emit-relocs
-else
+ifneq ($(SHIFTABLE),1)
 # the atlas names of libultra's local labels, at their ROM addresses (symbols for the tools only)
 LDFLAGS += -T $(BUILD_DIR)/lib/libultra/labels.ld
 endif
@@ -218,12 +218,10 @@ $(ELF): $(O_FILES) $(LD_SCRIPT) $(ULTRALIB_STAMP) $(CONFIG)/alias_syms.txt confi
 
 $(ROM): $(ELF)
 	$(OBJCOPY) -O binary $< $@
-ifeq ($(SHIFTABLE),1)
 	$(PYTHON) tools/romfix.py $@
-endif
 
 verify: $(ROM)
-	@$(PYTHON) tools/verify_rom.py $(ROM) $(BASEROM)
+	@$(PYTHON) tools/verify_code.py $(ROM) $(ELF) $(BASEROM)
 
 all-versions:
 	@set -e; for v in $(VERSIONS); do $(MAKE) --no-print-directory split VERSION=$$v; $(MAKE) --no-print-directory VERSION=$$v; done

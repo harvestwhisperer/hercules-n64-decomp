@@ -3,7 +3,7 @@
 
     tools/shift_check.py VERSION
 
-Compares the matching build (build/<ver>/hercules.<ver>.elf, `make`) with a shifted one
+Compares the default build (build/<ver>/hercules.<ver>.elf, `make`) with a shifted one
 (build/<ver>/shift/, `make SHIFTABLE=1 SHIFT_PAD=0x10`: 0x10 bytes inserted at the start of each
 section class of the main segment, so .rodata, .text, .data and .bss each move by a different
 amount, and every later ROM segment moves too). The shifted ELF keeps its relocations
@@ -12,7 +12,7 @@ amount, and every later ROM segment moves too). The shifted ELF keeps its reloca
 1. every word that differs between the builds has a relocation in the shifted build (anything
    else changed for a reason other than the move);
 2. every relocated word of .data/.rodata now points where its target moved to: the target's
-   input section, found in the matching build, moved by the same amount in the shifted one;
+   input section, found in the default build, moved by the same amount in the shifted one;
 3. no word of .data/.rodata without a relocation holds the address of a symbol of the main
    segment, and no `lui` without a %hi relocation builds one (with the instruction that
    completes it) or an address inside a data object: such a value would not have moved.

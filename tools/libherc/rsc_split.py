@@ -9,8 +9,9 @@ command line does the same from the ROM. Output, default assets/<ver>/rsc/:
     NNNN_<type>[_<name>]/         or as a directory of files (texture banks)
     rsc.json                      every entry in archive order: id, type, file, codec parameters
 
-An entry whose file does not encode back to the same bytes is written as `.bin` instead (the
-manifest says why), so the archive `rsc_pack` builds from a split is the ROM's.
+An entry whose file does not decode back to the same files once encoded is written as `.bin`
+instead (the manifest says why). The bytes encoded may differ from the ROM's: the formats write
+their padding as zeros where some of the ROM's files hold leftover bytes (`padding_only`).
 """
 from __future__ import annotations
 
@@ -56,7 +57,7 @@ def split(ver: str, blob: bytes, out: Path) -> dict:
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
-    manifest, kept_raw = [], 0
+    manifest, kept_raw, padding_only = [], 0, 0
     for i, (t, d) in enumerate(zip(types, datas)):
         c = codecs.codec(t)
         name = names.get(i, "").removeprefix(f"{t} ")
@@ -66,7 +67,9 @@ def split(ver: str, blob: bytes, out: Path) -> dict:
             fbytes, params = c.decode(d, ctx[i])
             back = c.encode(fbytes.__getitem__, params) if c.ext == "/" else c.encode(fbytes, params)
             if back != d:
-                raise ValueError("does not encode back to the same bytes")
+                if c.decode(back, ctx[i])[0] != fbytes:
+                    raise ValueError("does not decode back to the same files")
+                padding_only += 1
         except (ValueError, KeyError) as exc:
             if c is not codecs.RAW:
                 row["raw_because"] = str(exc)
@@ -83,7 +86,7 @@ def split(ver: str, blob: bytes, out: Path) -> dict:
         manifest.append(row)
     (out / "rsc.json").write_text(json.dumps({"version": ver, "entries": manifest}, indent=1) + "\n")
     return {"entries": len(datas), "converted": sum(1 for r in manifest if not r["file"].endswith(".bin")),
-            "kept_raw": kept_raw}
+            "kept_raw": kept_raw, "padding_only": padding_only}
 
 
 def main() -> int:
@@ -93,7 +96,8 @@ def main() -> int:
     a = ap.parse_args()
     out = a.out or romdata.ROOT / "assets" / a.version / "rsc"
     s = split(a.version, romdata.segment(a.version, "rsc"), out)
-    print(f"{a.version}: {s['entries']} resources, {s['converted']} converted, {s['kept_raw']} kept raw")
+    print(f"{a.version}: {s['entries']} resources, {s['converted']} converted ({s['padding_only']} with zero padding), "
+          f"{s['kept_raw']} kept raw")
     return 0
 
 

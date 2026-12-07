@@ -245,10 +245,7 @@ class Dialog:
                 else:
                     j[k] = v
             dialogs.append(j)
-        out = {"unk2": f["unk2"], "dialogs": dialogs}
-        if f["pads"]:
-            out["pads"] = f["pads"]
-        return dump_json(out), {}
+        return dump_json({"unk2": f["unk2"], "dialogs": dialogs}), {}
 
     def encode(self, blob, params):
         j = json.loads(blob)
@@ -270,7 +267,7 @@ class Dialog:
                 else:
                     d[k] = v
             dialogs.append(d)
-        return dialogfile.build({"unk2": j["unk2"], "dialogs": dialogs, "pads": j.get("pads", {})})
+        return dialogfile.build({"unk2": j["unk2"], "dialogs": dialogs})
 
 
 class Mojo:
@@ -600,8 +597,7 @@ class TexBank:
 
 class Model:
     """RSP model (modelfile.py) as a directory: `model.json` (header fields, nodes, texture table,
-    vertices `[x, y, z, flag, s, t, c0, c1, c2, c3]`, display lists as one hex string per command,
-    and the gap bytes some models hold) and a PNG per texture of its own (`tex_NN_<format>.png`,
+    vertices `[x, y, z, flag, s, t, c0, c1, c2, c3]`, display lists as one hex string per command) and a PNG per texture of its own (`tex_NN_<format>.png`,
     as in texture banks; a texture that does not convert stays hex in `data`)."""
     ext = "/"
 
@@ -628,9 +624,6 @@ class Model:
         j["textures"] = texs
         j["vertices"] = m["vertices"]
         j["dls"] = [[c.hex() for c in cmds] for cmds in m["dls"]]
-        for k in ("gaps", "offsets"):
-            if m.get(k):
-                j[k] = m[k]
         files["model.json"] = dump_json(j)
         return files, {}
 
@@ -651,9 +644,6 @@ class Model:
         m["textures"] = texs
         m["vertices"] = j["vertices"]
         m["dls"] = [[bytes.fromhex(c) for c in cmds] for cmds in j["dls"]]
-        m["gaps"] = j.get("gaps", {})
-        if "offsets" in j:
-            m["offsets"] = j["offsets"]
         return modelfile.build(m)
 
 

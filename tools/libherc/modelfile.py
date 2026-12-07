@@ -11,10 +11,8 @@ lays them out in the order every model of every version has them:
     vertices (16-aligned), display lists (command streams, each ending with 0xFF, up to the end;
     `dl_count` is the header's +08 count, the "#dls" of the debug print, not their number)
 
-Each block starts at the next aligned position after the previous one, the padding zero. Where a
-model differs (a longer gap, or nonzero bytes in it), `gaps` keeps that gap's bytes by block
-number, so the model rebuilds as it was; `offsets` keeps the table offset of an empty table that
-does not point where the builder would.
+Each block starts at the next aligned position after the previous one, the padding zero (some of
+the ROM's models have longer gaps, or leftover bytes in them, which the game never reads).
 """
 from __future__ import annotations
 
@@ -42,7 +40,6 @@ def parse(d: bytes) -> dict:
     (version, flags, nv, ndl, nn, root, nt, u12, ono, ote, ovt, ocm) = struct.unpack_from(">HHiihhhHIIII", d, 0)
     scale = struct.unpack_from(">f", d, 0x24)[0]
     m = {"version": version, "flags": flags, "dl_count": ndl, "root": root, "u12": u12, "scale": scale}
-    blocks = []  # (offset, size, align) in layout order
     nodes = []
     for k in range(nn):
         o = ono + k * NODE
@@ -55,10 +52,6 @@ def parse(d: bytes) -> dict:
             node["w0C"] = w0c
         nodes.append((node, name, choff))
     m["nodes"] = [n for n, _, _ in nodes]
-    if nn:
-        blocks.append((ono, nn * NODE, 4))
-        blocks += [(name, len(n["name"]) + 1, 1) for n, name, _ in nodes]
-        blocks += [(choff, 2 * len(n["children"]), 2) for n, _, choff in nodes]
     texs = []
     for k in range(nt):
         name, tex, idx, w0a = struct.unpack_from(">IIhH", d, ote + k * TEXTAB)
@@ -66,12 +59,7 @@ def parse(d: bytes) -> dict:
              "texture": d[tex:tex + texture_size(d[tex:])] if tex else None}
         texs.append((t, name, tex))
     m["textures"] = [t for t, _, _ in texs]
-    if nt:
-        blocks.append((ote, nt * TEXTAB, 4))
-        blocks += [(name, len(t["name"]) + 1, 1) for t, name, _ in texs if name]
-        blocks += [(tex, len(t["texture"]), 8) for t, _, tex in texs if tex]
     m["vertices"] = [list(struct.unpack_from(">3hH2h4B", d, ovt + k * VTX)) for k in range(nv)]
-    blocks.append((ovt, nv * VTX, 16))
     dls, p = [], ocm
     while p < len(d):
         cmds = []
@@ -82,51 +70,27 @@ def parse(d: bytes) -> dict:
         p += 1
         dls.append(cmds)
     m["dls"] = dls
-    blocks.append((ocm, p - ocm, 1))
-    first = blocks[0][0]
+    first = ono if nn else ote if nt else ovt
     if first < HEADER:
         raise ValueError("a table starts inside the header")
     m["ext"] = d[HEADER:first]
-    gaps, pos = {}, first
-    for k, (off, size, align) in enumerate(blocks):
-        if k:
-            gap = d[pos:off]
-            if off < pos:
-                raise ValueError(f"block {k} at 0x{off:X} overlaps the one before (ends 0x{pos:X})")
-            if gap != bytes(-pos % align):
-                gaps[str(k)] = gap.hex()
-        pos = off + size
-    m["gaps"] = gaps
-    b_ono, b_ote = struct.unpack_from(">II", build(m), 0x14)
-    offsets = {}
-    if not nn and ono != b_ono:
-        offsets["nodes"] = ono
-    if not nt and ote != b_ote:
-        offsets["textures"] = ote
-    if offsets:
-        m["offsets"] = offsets
-    if build(m) != d:
-        raise ValueError("does not rebuild to the same bytes")
     return m
 
 
 def build(m: dict) -> bytes:
     out = bytearray(HEADER) + m["ext"]
-    gaps = m.get("gaps", {})
     count = [0]
 
     def put(b: bytes, align: int) -> int:
-        k = str(count[0])
         count[0] += 1
         if count[0] > 1:
-            out.extend(bytes.fromhex(gaps[k]) if k in gaps else bytes(-len(out) % align))
+            out.extend(bytes(-len(out) % align))
         pos = len(out)
         out.extend(b)
         return pos
 
     nodes, texs = m["nodes"], m["textures"]
-    offsets = m.get("offsets", {})
-    ono = offsets.get("nodes", 0)
+    ono = 0
     if nodes:
         ono = put(bytes(NODE * len(nodes)), 4)
         names = [put(n["name"] + b"\0", 1) for n in nodes]
@@ -135,7 +99,7 @@ def build(m: dict) -> bytes:
             rec = struct.pack(">IhhII3f3f", names[k], n["parent"], len(n["children"]), childs[k],
                               n.get("w0C", 0), *n["trans"], *n["rot"])
             out[ono + k * NODE:ono + (k + 1) * NODE] = rec
-    ote = offsets.get("textures", len(out))
+    ote = len(out)
     if texs:
         ote = put(bytes(TEXTAB * len(texs)), 4)
         names = [put(t["name"] + b"\0", 1) if t["name"] is not None else 0 for t in texs]
