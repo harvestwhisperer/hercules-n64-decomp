@@ -838,6 +838,18 @@ register only in a later block, the source assigned the parameter to a local the
 allocator and is copied out of `$v0`; per-case locals (`herc`, `iolaus`, `serena`) stay in `$v0`,
 and jump2 merges the identical tails (`Player_Switch`).
 
+**One variable for two values.** Two values in the same saved register across a call (a
+texture data offset, then a bank index) were one source variable; separate variables push one
+to a caller-saved register and shift every `$s` assignment (`Model_Convert`).
+
+**Bit-field unpacking that keeps the GBI masks.** The masks survive only when each operand is
+set twice (`b = x >> 5; b &= 0x1F;`), and a mix of `srl`/`sra` comes from `(u32)c >> 5` next to
+an in-place `c >>= 10` (`Model_Convert`).
+
+**A parse pointer copied, then advanced.** `args = cmd; cmd += n;` then `args[k]` reproduces a
+copy of the old pointer with reads relative to it; per-case reloads of a field mean it was read
+inside each case (`Model_Convert`, `Model_ConvertMode2`).
+
 **A parameter loaded late in the prologue.** When the ROM loads a stack argument after the first
 body load, the source copied it into a local declared last (`s32 pushOther = pushArg;`,
 `Warrior_Collide`).
