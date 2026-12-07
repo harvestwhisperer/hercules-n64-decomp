@@ -35,7 +35,7 @@ resource, in the format of its type (`codecs.py`):
 | `dialog` | JSON: per dialog its name, box, face, `next`, sound, var/item ops `{idx, mul, add}`, conditions (operator by name), animations, cameras, pages, question and choices (`libherc/dialogfile.py` has the layout) |
 | `mojo` | JSON: the level's chunks in order, `t` the chunk type, its fields by type (`position`, `rotation`, `key`/`value`, `name`/`model`, ...; research/decomp/mojo.md) |
 | `ska` | JSON: header fields and, per key and node, the offset from the bind pose in stream units (`r` rotation, `t` translation, `s` scale); the encoder derives every width and presence bit as the original tool did (`Ska` docstring) |
-| `model` | directory `NNNN_model_<name>/`: `model.json` (header fields, nodes, texture table, vertices `[x, y, z, flag, s, t, c0..c3]`, display lists as one hex string per command; `libherc/modelfile.py` has the layout) and a PNG per texture of its own (`tex_NN_<format>.png`) |
+| `model` | directory `NNNN_model_<name>/`: `model.json` (header fields, nodes, texture table, vertices `[x, y, z, flag, s, t, c0..c3]`; `libherc/modelfile.py` has the layout), `commands.txt` (the command stream, one command per line: `mtx`, `vtx`, `rgba`, `st`, `tri`, `tri2`, `tex`, `end`; node and texture names in comments; `libherc/modelcmd.py` has the syntax) and a PNG per texture of its own (`tex_NN_<format>.png`) |
 | `text_c` | `.h`: the C source as it is (CRLF lines) |
 | `ska_le` | JSON as `ska` (its header words are little-endian, the stream is the same) |
 | `tab_le` | JSON: magic, version, GUID, header words, records |
@@ -121,8 +121,9 @@ Modules: `romdata.py` (ROM, splat segments, atlas lookups; the archive through `
 `images.py`, `audio.py`, `vadpcm.py` (bank parser, VADPCM decoder, AIFC/WAV writers, ported from
 hm64-decomp's `tools/libhm64/audio/wavetable`), `songs.py`, `mojo.py`, `dialog.py`,
 `strings.py` (also the font's text decoding, shared with `dialog.py`), `models.py` (model
-replay, node matrices, glTF writer, which code loads which model), `ska.py` (animation decoder,
-which model an animation plays on).
+replay, node matrices, glTF writer, which code loads which model), `gfx.py` (the F3DEX2 display
+list `Model_Convert` builds, as gbi macros), `ska.py` (animation decoder, which model an
+animation plays on).
 
 ## Images (`assets/extract/<ver>/images/`)
 
@@ -313,6 +314,16 @@ glTF primitive per (texture, S/T clamp-mirror) pair.
   placed model in the archive (inferred, `texbank_evidence` says so).
 - `index.tsv`: ROM offset, size, name, loading functions, flags, shading, vertex, triangle, node
   and texture counts, texture bank and its evidence, notes.
+- `.gfx.c`: the F3DEX2 display list `Model_Convert` builds from the model, as gbi macros
+  (`libherc/gfx.py`, which encodes the words as the game does and disassembles them with pygfxd,
+  the library form of gfxdis). Pointers are named: `&node_mtx[n]` (segment 1), `&vtx[k]`,
+  `tex_NN` and `tex_NN_tlut` (bank textures resolved as for the glTF). For one model:
+  `PYTHONPATH=tools python3 -m libherc.gfx assets/us/rsc/0404_model/` (a split directory or a
+  `.bin`).
+
+To view a model in Blender: File > Import > glTF 2.0 on its `.glb`, or on
+`ska/<model>_model_anims.glb` for the model with its animations (one glTF animation each). The
+skin is imported as an armature.
 
 Not reproduced: vertex alpha (`Model_Convert` sets it to `0x80`), the per-object render state
 (translucency, fog, scrolling textures), mode 2's 32×32 wrap of RGBA textures

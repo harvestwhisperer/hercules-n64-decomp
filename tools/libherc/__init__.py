@@ -9,12 +9,14 @@ Build (split and pack; docs/assets.md "Build"):
     rsc_split   writes assets/<ver>/rsc/ (called by the splat `rsc` segment, tools/splat_ext/rsc.py)
     rsc_pack    builds the archive from assets/<ver>/rsc/ (Makefile)
     dialogfile, modelfile, ska   resource layouts the codecs use
+    modelcmd    model command streams as text and back (commands.txt)
     banks       wave banks as AIFC + bank.json and back (splat `audiobank`)
     mus         libmus songs and sound effect banks as text and back (splat `song`, `fxbank`)
 
 Export (views for research, not read back; docs/assets.md):
     extract     all kinds below into assets/extract/<ver>/
     images, audio, vadpcm, songs, mojo, dialog, strings, models, ska
+    gfx         the F3DEX2 display list the game builds from a model, as gbi macros
 
 Shared: romdata (ROM, splat segments, atlas addresses), code_inc (image data in the C).
 """
