@@ -52,7 +52,7 @@ Evidence:
 | `Cat_Create` | create the cat (model 0x2C, type 0x2E) | `actor_spawn` | matching | `Cat_Create` (tentative) |
 | `Cat_Update` | cat state machine (runs off when approached) | object `unk_170` | matching | `Cat_Update` (tentative) |
 | `Dummy_Init` | init a townsperson object (type 0x1E) | `mojo/Mojo_SetProperty` | matching | — |
-| `Dummy_Hit` | attack on a townsperson: push out, hit test, knock over | `tu_304C0/Obj_BumpActors`, `Arrow_Update`, `Iolaus_ScanContacts`, `Hercules_ScanContacts`, `Hercules_Spells`, `Serena_Actions`, `Serena_ScanContacts` | NON_MATCHING: block layout of the early returns, registers | `Dummy_Hit` (tentative) |
+| `Dummy_Hit` | attack on a townsperson: push out, hit test, knock over | `tu_304C0/Obj_BumpActors`, `Arrow_Update`, `Iolaus_ScanContacts`, `Hercules_ScanContacts`, `Hercules_Spells`, `Serena_Actions`, `Serena_ScanContacts` | NON_MATCHING (2 rows): x test as if/else (`return FALSE` in the else, which the other `return FALSE`s merge into), radius assignments in the order y, z, x (register allocation), trigger test folded into the hit condition; left: two delay slots (trigger branch fills `v0 = hit` where the ROM has a nop after merging into the `return FALSE` stub; distance test branch-likely) | `Dummy_Hit` (tentative) |
 | `Dummy_KnockOver` | knocked over: slide, tip over, count for the 0x5E/0x5F trigger groups, fade | `Dummy_Hit`, `tu_304C0/Carried_Update`, `Actor_HeldUpdate` | matching | `Dummy_KnockOver` (tentative) |
 | `Obj_FadeOut` | fade out and destroy | `Dummy_KnockOver` | matching | `Obj_FadeOut` (tentative) |
 | `func_8005A608` | create NPC model 0x2D, type 0x2F (no behaviour) | `actor_spawn` | matching | — |

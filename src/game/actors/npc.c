@@ -594,7 +594,8 @@ void Dummy_Init(Object *obj) {
  * from the front (Obj_InHitArc, `angle`) sets flashStep = `arg5`, plays the hit sound and, if
  * it hurts (Obj_TakeDamage), knocks the townsperson over (Dummy_KnockOver). Returns whether it
  * was hit.
- * NON_MATCHING: block layout of the early returns, register allocation. */
+ * NON_MATCHING: two delay slots: the ROM's trigger test branches to the shared `return FALSE`
+ * (delay slot nop), and the distance test's branch is not a branch-likely. */
 #ifdef NON_MATCHING
 s32 Dummy_Hit(Object *obj, Object *attacker, s32 *range, s32 maxDist, s32 damage, s32 arg5,
                   s32 arg6, s32 angle) {
@@ -614,17 +615,18 @@ s32 Dummy_Hit(Object *obj, Object *attacker, s32 *range, s32 maxDist, s32 damage
     if (obj->health <= 0) {
         return FALSE;
     }
-    source = attacker;
     if (attacker != NULL) {
-        radiusX = 150;
-        radiusZ = 150;
+        source = attacker;
         radiusY = 500;
+        radiusZ = 150;
+        radiusX = 150;
         d = source->worldPos[0] - obj->worldPos[0];
         if (fabsf(d) > radiusX) {
-            if (!damage || fabsf(d) > range[0]) {
+            if (damage && !(fabsf(d) > range[0])) {
+                push = FALSE;
+            } else {
                 return FALSE;
             }
-            push = FALSE;
         }
         d = attacker->worldPos[2] - obj->worldPos[2];
         if (fabsf(d) > radiusZ) {
@@ -642,7 +644,10 @@ s32 Dummy_Hit(Object *obj, Object *attacker, s32 *range, s32 maxDist, s32 damage
         }
         dist = Obj_Distance(attacker, obj, 0, 0);
         if (dist > radiusX) {
-            if (!damage || dist > maxDist) {
+            if (!damage) {
+                return hit;
+            }
+            if (dist > maxDist) {
                 return hit;
             }
             push = FALSE;
@@ -653,13 +658,8 @@ s32 Dummy_Hit(Object *obj, Object *attacker, s32 *range, s32 maxDist, s32 damage
     } else {
         source = gPlayer;
     }
-    if (obj->vars.dummy.group == 94 && gTriggers[gTrigChironPoint8].done == 0) {
-        return hit;
-    }
-    if (!damage) {
-        return hit;
-    }
-    if (obj->update != Dummy_KnockOver && Obj_InHitArc(attacker, obj, angle, 0x8000)) {
+    if ((obj->vars.dummy.group != 94 || gTriggers[gTrigChironPoint8].done != 0) && damage
+        && obj->update != Dummy_KnockOver && Obj_InHitArc(attacker, obj, angle, 0x8000)) {
         obj->unk_28 = 0xC4;
         obj->vars.dummy.flashStep = arg5;
         if (obj->cooldown == 0) {
@@ -668,14 +668,8 @@ s32 Dummy_Hit(Object *obj, Object *attacker, s32 *range, s32 maxDist, s32 damage
         }
         if (Obj_TakeDamage(attacker, obj, damage) && (obj->vars.dummy.knockState == -5 || obj->vars.dummy.knockState == 0)) {
             diff = WrapAngleS16(source->rotY - obj->rotY);
-            if (diff < 0) {
-                diff = -diff;
-            }
-            diff = 0x4000 - diff;
-            if (diff < 0) {
-                diff = -diff;
-            }
-            obj->vars.dummy.slideFrames = diff >> 11;
+            diff = 0x4000 - ABS(diff);
+            obj->vars.dummy.slideFrames = ABS(diff) >> 11;
             if (Obj_InView(obj, source, 0x8000, 0)) {
                 obj->vars.dummy.knockState = -2;
                 obj->vars.dummy.throwHeading = (obj->rotY + 0x8000) & 0xFFFF;

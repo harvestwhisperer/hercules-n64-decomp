@@ -181,6 +181,7 @@ Checks that find this kind of bug:
 | `Dialog_LayoutText` | `char *tmp = gDialogTextTmp;` declared after `tok`, `tok = token;` just before the loop |
 | `Audio_ThreadMain` | case 3 with a `MusStartSong`/`MusHandleSetTempo` call in each arm (keeps `&gSongBuffer` in the case); cases 17 and 18 with their own volume/pan and stop code (no shared `set_volume`/`stop` labels); an unused `s32 unused[2]` in a block on `AUDIO_CMD_EMITTER_PLAY` for the frame |
 | `Sector_Load` | `if (i == 0) ... else if (i == 1)` instead of a two-case `switch`; `if (!found) fatal_error(...); else found = FALSE;` |
+| `Thief_Contact` | the knock-back `angle = 0x4000 - ABS(angle); downTimer = ABS(angle) >> 11;` with no temporary |
 | `Satyr_Collide` | each `if (damage == 0 \|\| fabsf(d) > range[i]) return result;` split into two returns; the limits' if/else tests `obj->update == Actor_SpellHitUpdate \|\| obj->spellHit != 0` (see "Reading the priorities off the dumps") |
 | `Minotaur_Collide` | `pushOther` is a local copy of the parameter, declared after `shielded`; the rush case clears it in both arms of its `gPlayerInvulnTimer` test and ends with its own limits and `break` (see "A stack argument loaded at its first use") |
 | `DrawGourBall`, `Obj_DrawDisc` | the loop angle is a new value each pass, `a = (prev + step) & 0xFFFF;`, copied back with `prev = a;` after the two calls; `prev = 0;` before `step` is computed; `Obj_DrawDisc` adds the buffer offset in place (`v = vtxBuf; v += ...;`) (see "A saved register taken through a copy") |
@@ -711,9 +712,10 @@ each `ParticleGen_Create` hit effect is the `$v1` load right after `Audio_PlaySf
 register: `absAngle = ABS(angle); angle = 0x4000 - absAngle; angle = ABS(angle);` after
 `angle = WrapAngleS16(...)` gives `$v0` in place, then `$v1` for the difference and its abs. Two
 `if (x < 0) x = -x;` split the block, and `ABS()` into one variable gives `bgez`/`move`/`negu` into
-another register (`Thief_Contact`). Written without the temporary,
+another register. Written without the temporary,
 `angle = 0x4000 - ABS(angle); y = ABS(angle) >> 11;`, the chain stays one block and the scheduler
-puts the next call's `$a0`-`$a3` setup before it, as in the ROM (`Warrior_Collide`, matched).
+puts the next call's `$a0`-`$a3` setup before it, as in the ROM (`Warrior_Collide`,
+`Thief_Contact`, `Dummy_Hit`).
 
 **An `||` of two `&&` tests and an `else if`.** `if ((A && B) || (C && D))` lets cse follow the
 jump from `A` into the `C` test (its label has one use), so values loaded for `A`/`B` are reused.
@@ -910,6 +912,15 @@ scalar lower, declare the array in a block opened after that use (`Audio_ThreadM
 **A two-case `switch` or an if/else-if.** They lay out differently, down to a loop's pointer
 registers (`Sector_Load`).
 
+**The order of constant assignments decides `$s` registers.** When two pseudos tie for
+`$s7`/`$fp`, reordering the assignment statements can fix it where shuffling the declarations
+does not (`Dummy_Hit`: `radiusY = 500; radiusZ = 150; radiusX = 150;`).
+
+**Which `return` stub cross-jumping keeps.** jump2 merges identical `return X` stubs into the
+latest one, and deletes an earlier stub only if it follows a code label
+(`find_cross_jump(insn, target, 2, ...)` in jump.c). An else-branch `return` is mergeable; an
+inline `if (c) return X;` after a conditional branch is not, though it can be the one kept.
+
 **A parameter loaded late in the prologue.** When the ROM loads a stack argument after the first
 body load, the source copied it into a local declared last (`s32 pushOther = pushArg;`,
 `Warrior_Collide`).
@@ -930,14 +941,9 @@ because one solution would apply to several functions.
 - **Saved-register limits in the Contact/Collide family.** Solved ("Constants assigned on
   every path" above): `Witch_Contact`, `Harpy_Contact`, `Wolf_Contact`, `Satyr_Collide` and
   `Minotaur_Collide` match, and `Cyclops_Collide` with the two recipes below.
-  ParticleGen's argument 15 in `$v1` is solved ("A constant argument stored late"). One
-  leftover is shared and open:
-  - **The knock-back `abs()`.** Solved for `Warrior_Collide` ("An in-place `abs`") and
-    `Cyclops_Collide` ("A select whose value is used in place"); `Thief_Contact` computes
-    `WrapAngleS16(...)`, its absolute value, `0x4000 -` that, and its absolute value. The ROM has
-    the one-instruction `abssi2` form in place on `$v0` (`bltzl $v0; negu $v0`), with
-    `Obj_InView`'s arguments scheduled before it; `ABS()` gives `bgez`/`move`/`negu` into `$v1`
-    (combine folds the copy from `$v0` into the abs), and `if (x < 0) x = -x;` splits the block.
+  ParticleGen's argument 15 in `$v1` is solved ("A constant argument stored late"), and so is
+  the knock-back `abs()` ("An in-place `abs`"): `Thief_Contact`, `Warrior_Collide` and
+  `Cyclops_Collide` match.
 - **Strength reduction.** Ours makes pointer induction variables where the ROM indexes with
   `i*4` / `i*0x20` (`NoteMenu_Draw`, `Save_WriteSlot`).
 - **An unfoldable select:** the ROM passes the field at 0x54 through `x ? x : 0` (`Serena_Update`);

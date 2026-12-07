@@ -632,13 +632,9 @@ void Thief_Update(Object *obj) {
  * down); when `damage` is non-zero and `other` hits it: dies (Thief_Defeated), is knocked down
  * (Thief_KnockedDown) once the damage taken reaches knockdownDamage, or is hurt (Thief_Hurt).
  * Returns bit 0 = took a hit, bit 1 = hit `other`. */
-#ifdef NON_MATCHING
-/* NON_MATCHING: scheduling only: the ROM sets the Obj_InView arguments before the knock-back
- * abs() chain, ours between the second abs() and the shift. */
 s32 Thief_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damage, s32 arg5,
                   s32 push, s32 arg7, s32 arg8) {
     s32 arg11;
-    s32 absAngle;
     s32 canHit = TRUE;
     s32 pushOther = push;
     s32 inRange = TRUE;
@@ -833,10 +829,8 @@ s32 Thief_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
         }
         if (obj->vars.thief.damageTaken >= obj->vars.thief.knockdownDamage || blocked) {
             angle = WrapAngleS16(target->rotY - obj->rotY);
-            absAngle = ABS(angle);
-            angle = 0x4000 - absAngle;
-            angle = ABS(angle);
-            obj->vars.thief.downTimer = angle >> 11;
+            angle = 0x4000 - ABS(angle);
+            obj->vars.thief.downTimer = ABS(angle) >> 11;
             if (Obj_InView(obj, target, 0x8000, 0)) {
                 obj->vars.thief.damageTaken = -2;
                 obj->vars.thief.throwHeading = (obj->rotY + 0x8000) & 0xFFFF;
@@ -855,9 +849,6 @@ s32 Thief_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
     }
     return result;
 }
-#else
-INCLUDE_ASM("src/game/actors/thief", Thief_Contact);
-#endif
 
 /* Footsteps: plays `sfx` (-1: gFootstepSfx) and `sfx + 1` at the two step frames of the walk
  * (ANIM_THIEF_WALK), run (ANIM_THIEF_RUN, ANIM_THIEF_FLEE) and turn (ANIM_THIEF_TURN) animations;
