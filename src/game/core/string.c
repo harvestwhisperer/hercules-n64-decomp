@@ -15,7 +15,7 @@ s32 strcmp(char *a, char *b) {
     return strcmp(a + 1, b + 1);
 }
 
-s32 strlen(char *s) {
+u32 strlen(char *s) {
     s32 n = 0;
 loop:
     if (*s++ == '\0') {

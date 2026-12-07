@@ -44,7 +44,7 @@ char *sprintf(char *buf, char *fmt, ...) {
                     width = 0;
                 print_d:
                     itoa(va_arg(ap, s32), p, 10);
-                    while ((u32)strlen(p) <= width) {
+                    while (strlen(p) <= width) {
                         memmove(p + 1, p, strlen(p) + 1);
                         *p = ' ';
                     }

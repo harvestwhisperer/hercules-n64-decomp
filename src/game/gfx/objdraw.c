@@ -1028,11 +1028,10 @@ s32 Draw3DSprite(Object *obj) {
     }
     sMax = 0x7C0;
     tMax = 0x7C0;
-    /* Passes a fourth argument, which LoadSpriteTex32 ignores. */
     if (obj->vars.sprite3D.rawTexels == 0 && img->depth == 32) {
-        ((void (*)(s32, void *, void *, s32))LoadSpriteTex32)(32, texels, NULL, 0);
+        LoadSpriteTex32(32, texels, NULL, 0);
     } else {
-        ((void (*)(s32, void *, void *, s32))LoadSpriteTex32)(16, texels, NULL, 0);
+        LoadSpriteTex32(16, texels, NULL, 0);
     }
     switch (obj->vars.sprite3D.rotMode) {
         case 0:

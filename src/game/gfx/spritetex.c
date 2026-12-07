@@ -4,8 +4,9 @@
 #include "src/game/gfx/texstate.h"
 
 /* Loads a 32x32 texture of `depth` bits per texel (4 and 8: colour-indexed with its palette
- * `tlut`; 8 without a palette: an 8x8 I8 texture; 16 and 32: RGBA) into the render tile. */
-void LoadSpriteTex32(s32 depth, void *tex, void *tlut) {
+ * `tlut`; 8 without a palette: an 8x8 I8 texture; 16 and 32: RGBA) into the render tile.
+ * `unused` is never read (Draw3DSprite passes 0). */
+void LoadSpriteTex32(s32 depth, void *tex, void *tlut, s32 unused) {
     s32 mask = 5;
     s32 cm = G_TX_WRAP;
 

@@ -5,7 +5,7 @@
 
 /* The game's own string and ctype helpers (not libultra's). */
 s32 strcmp(char *a, char *b);
-s32 strlen(char *s);
+u32 strlen(char *s);
 char *memcpy(char *dst, char *src, s32 n);
 char *strchr(char *s, char c);
 char *memmove(char *dst, char *src, s32 n);
