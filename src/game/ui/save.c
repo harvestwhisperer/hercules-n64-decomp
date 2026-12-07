@@ -26,18 +26,6 @@
 
 #define MENU_BUTTONS (A_BUTTON | START_BUTTON)
 
-/* .data */
-extern s32 sSavePakFilesUsed;          /* Pak_GetFilesUsed() */
-extern u8 sMenuTextColor[4];        /* menu text color */
-extern s32 sSaveFileRead;          /* the save file was read */
-extern s32 sPakStatus;          /* Controller Pak status (Pak_Identify) */
-extern s32 sFirstPakCheck;
-extern void *sSaveMenuStates[]; /* state functions, NULL-terminated */
-extern s32 sDevScreenFading;          /* fade-out started */
-extern s32 D_800B4C30;
-extern s32 sNoteDeleteAsked;          /* note manager: deletion asked */
-extern s32 sNoteToDelete;          /* note manager: note to delete; -1 = none */
-
 /* Globals of other objects */
 extern s32 D_800B4BBC;
 extern s32 gSystemStringsLoaded;          /* system strings loaded */
@@ -88,6 +76,33 @@ extern s32 gFogB;
 #define MENU_ITEM(obj, item, y, n) \
     Menu_SetItemColor(obj, item);      \
     MENU_LINE(y, n)
+
+static s32 sSavePakFilesUsed = 0; /* Pak_GetFilesUsed() */
+static u8 sMenuTextColor[4] = { 0x4A, 0x23, 0xF, 0xC8 }; /* menu text color */
+s32 gSystemStringsId = -1; /* resource ID of gSystemStrings */
+char *gSystemStrings = NULL; /* system messages of the current language */
+static s32 sSaveFileRead = 1; /* the save file was read */
+static s32 sPakStatus = 0; /* Controller Pak status (Pak_Identify) */
+static s32 sFirstPakCheck = 1;
+#if defined(VERSION_US) || defined(VERSION_P1999) || defined(VERSION_P2000)
+static void *sSaveMenuStates[15] = {
+    NoController_State, PakCheck_State, NoPak_State, PakDamaged_State, PakRepairAsk_State,
+    PakRepairOk_State, PakRepairFailed_State, PakFull_State, NoteMenu_State, PakNotice_State,
+    RumbleInsert_State, WaitButton_State, Legal_State, DevScreen_State, SaveMenu_End,
+}; /* state functions, NULL-terminated */
+#elif defined(VERSION_PAL)
+static void *sSaveMenuStates[16] = {
+    RegionCheck_State, NoController_State, PakCheck_State, NoPak_State, PakDamaged_State,
+    PakRepairAsk_State, PakRepairOk_State, PakRepairFailed_State, PakFull_State, NoteMenu_State,
+    PakNotice_State, RumbleInsert_State, WaitButton_State, Legal_State, DevScreen_State,
+    SaveMenu_End,
+}; /* state functions, NULL-terminated */
+#endif
+static u32 D_800B4C28 = 0;
+static s32 sDevScreenFading = 0; /* fade-out started */
+static s32 D_800B4C30 = 0;
+static s32 sNoteDeleteAsked = 0; /* note manager: deletion asked */
+static s32 sNoteToDelete = -1; /* note manager: note to delete; -1 = none */
 
 /* Moves `step` states on and enters that state. */
 void SaveMenu_Step(Object *obj, s32 step) {

@@ -1,4 +1,33 @@
 #include "common.h"
+#include "ultra64.h"
+#include "types/audio.h"
+
+/* .bss in link order, ahead of the headers: cc1n64 emits commons in order of first declaration. */
+static OSMesg sMotorMesgBuf[4]; /* motor command queue buffer */
+static OSThread sMotorThread; /* motor thread */
+static u8 sMotorStack[0x2000]; /* motor thread stack */
+static OSContStatus sContStatus[MAXCONTROLLERS];
+static OSMesg sSiLockMesgBuf[4];
+s32 gContHeld[4]; /* buttons held */
+u8 sPakPlugged; /* Controller Pak plugged, bit per port */
+OSMesgQueue gSiMesgQueue; /* SI events */
+u32 sContPrevButtons[4]; /* buttons held last frame */
+s32 gContPressed[4]; /* buttons pressed this frame ([0]: controller 0) */
+char sPakNameBuf[0x100]; /* file name conversion buffer */
+s32 gPakNoteErr[16];
+u8 sContConnected; /* controller connected, bit per port */
+OSMesgQueue sSiLockQueue; /* SI lock (one message = free) */
+OSPfs gPfs[MAXCONTROLLERS];
+s32 gContStickX[4]; /* stick x ([0]: controller 0) */
+s32 gContStickY[4]; /* stick y ([0]: controller 0) */
+OSPfsState gPakNotes[16];
+MotorCmd sMotorCmd; /* motor command */
+s32 D_801038F8;
+OSMesg sSiMesgBuf;
+OSMesgQueue sMotorQueue; /* motor commands */
+s32 gRumbleMotorOn[MAXCONTROLLERS]; /* per controller: rumble motor running */
+OSContPad sContPads[MAXCONTROLLERS];
+
 #include "src/game/core/cont.h"
 #include "src/game/ui/dialog.h"
 #include "src/game/core/main.h"
@@ -15,39 +44,24 @@
 #define PAK_GAME_CODE 0x4E484345
 #endif
 
-extern s32 sRumblePakFound[MAXCONTROLLERS]; /* rumble pak found, per port */
-extern s32 D_800AE014[MAXCONTROLLERS];
-extern s32 gPakDamaged;      /* Controller Pak damaged or inconsistent */
-extern s32 gPakReady;      /* Controller Pak initialised */
-extern s32 sSiLockCreated;      /* SI lock queue created */
-extern s32 sRumbleProbeFrame;      /* frame of the last rumble pak probe */
-extern s32 sPakFilesUsed;      /* Controller Pak: files used */
-extern s32 gPakFreeBytes;      /* Controller Pak: free bytes */
-extern s32 sPakChanged;      /* Controller Pak changed */
-extern s32 sPakNoSaveFile;      /* save file not found */
-extern s32 sPakLockHeld;      /* SI lock held by the Controller Pak functions */
-extern char gPakCharTable[];   /* Controller Pak characters from code 15 on */
-extern s32 sPakRepairTried;
-
-extern OSMesg sMotorMesgBuf[];       /* motor command queue buffer */
-extern OSThread sMotorThread;       /* motor thread */
-extern u8 sMotorStack[0x2000];     /* motor thread stack */
-extern OSContStatus sContStatus[MAXCONTROLLERS];
-extern OSMesg sSiLockMesgBuf[4];
-extern u8 sPakPlugged;             /* Controller Pak plugged, bit per port */
-extern OSMesgQueue gSiMesgQueue;    /* SI events */
-extern u32 sContPrevButtons[4];            /* buttons held last frame */
-extern char sPakNameBuf[0x100];    /* file name conversion buffer */
-extern u8 sContConnected;             /* controller connected, bit per port */
-extern OSMesgQueue sSiLockQueue;    /* SI lock (one message = free) */
-extern OSPfs gPfs[MAXCONTROLLERS];
-extern MotorCmd sMotorCmd;   /* motor command */
-extern OSMesg sSiMesgBuf;
-extern OSMesgQueue sMotorQueue;    /* motor commands */
-extern OSContPad sContPads[MAXCONTROLLERS];
-
 extern s32 gSaveSlot;            /* checkpoint slot */
 extern s32 gZLatch;
+
+static u32 D_800AE000 = 0;
+static s32 sRumblePakFound[MAXCONTROLLERS] = { 0, 0, 0, 0 }; /* rumble pak found, per port */
+static s32 D_800AE014[MAXCONTROLLERS] = { 0, 0, 0, 0 };
+s32 gPakDamaged = 0; /* Controller Pak damaged or inconsistent */
+s32 gPakReady = 0; /* Controller Pak initialised */
+static s32 sSiLockCreated = 0; /* SI lock queue created */
+static s32 sRumbleProbeFrame = 0; /* frame of the last rumble pak probe */
+static u32 D_800AE034[2] = { 0, 0xFFFFFFFF };
+static s32 sPakFilesUsed = -1; /* Controller Pak: files used */
+s32 gPakFreeBytes = -1; /* Controller Pak: free bytes */
+static s32 sPakChanged = 0; /* Controller Pak changed */
+static s32 sPakNoSaveFile = 0; /* save file not found */
+static s32 sPakLockHeld = 0; /* SI lock held by the Controller Pak functions */
+static char gPakCharTable[52] = " 0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ!\"#'*+,-./:=?@"; /* Controller Pak characters from code 15 on */
+static s32 sPakRepairTried = 0;
 
 /* Creates the SI lock queue, free. */
 void SiLock_Init(void) {

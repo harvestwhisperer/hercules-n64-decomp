@@ -1,4 +1,22 @@
 #include "common.h"
+#include "ultra64.h"
+
+/* .bss in link order, ahead of the headers: cc1n64 emits commons in order of first declaration. */
+static s32 sLightningActive; /* lightning flash running */
+static s32 sTexScrollS; /* texture scroll s of the last Obj_DrawModelScroll */
+static s32 sTexScrollT; /* texture scroll t of the last Obj_DrawModelScroll */
+static s32 D_800CD99C;
+static s32 D_800CD9A0[2];
+static u8 sSavedAmbient[3]; /* saved ambient color */
+static u8 D_800CD9AB;
+static u8 sSavedLight1Color[3]; /* saved light 1 color */
+static u8 D_800CD9AF;
+static s32 sTintR; /* tint r, g, b (255 = none) */
+static s32 sTintG;
+static s32 sTintB;
+static s32 D_800CD9BC;
+static s32 D_800CD9C0[129];
+
 #include "src/game/gfx/objdraw.h"
 #include "src/game/core/main.h"
 #include "src/game/math/matrix.h"
@@ -20,15 +38,7 @@
 #include "src/game/math/vecmath.h"
 
 extern f32 gPlayerNodePos[3];
-extern s32 sLightningActive;     /* lightning flash running */
-extern s32 sTexScrollS;     /* texture scroll s of the last Obj_DrawModelScroll */
-extern s32 sTexScrollT;     /* texture scroll t of the last Obj_DrawModelScroll */
 extern f32 gViewRotInv[3][3]; /* inverse view rotation */
-extern u8 sSavedAmbient[3];  /* saved ambient color */
-extern u8 sSavedLight1Color[3];  /* saved light 1 color */
-extern s32 sTintR;     /* tint r, g, b (255 = none) */
-extern s32 sTintG;
-extern s32 sTintB;
 
 /* Whether the object is within `range` of the camera on every world axis and every view axis
  * (view-space position left in obj->viewPos). */

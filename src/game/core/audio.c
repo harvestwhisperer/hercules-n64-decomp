@@ -1,5 +1,44 @@
 #include "common.h"
 #include "PR/ucode.h"
+#include "ultra64.h"
+#include "lib/libmus/src/libmus.h"
+#include "types/audio.h"
+#include "types/sched.h"
+
+static s32 D_80103A70;
+static s32 sSfxNextVolume; /* volume of the next AUDIO_CMD_PLAY_SFX effect */
+static s32 sSfxNextPan; /* pan of the next AUDIO_CMD_PLAY_SFX(0_VOL) effect */
+static musHandle sSfxHandle; /* effect started by AUDIO_CMD_START_HELD_SFX0 */
+static musHandle gSongHandle; /* playing song */
+static s32 gCurSong; /* loaded song, -1 = none */
+static s32 gSongTempo; /* song tempo */
+static OSThread gAudioThread; /* audio thread, followed by its 0x800-byte stack */
+static s32 sAudioStack[512];
+static ThreadCmd gAudioCmdRing[16]; /* command ring; its address is the stack top */
+static s32 sAudioCmdNext; /* next command slot */
+static s32 D_801044C4;
+static s32 D_801044C8;
+static ScClient sAudioSchedClient;
+static s32 D_801044D8[2];
+static OSMesgQueue sAudioRetraceQueue; /* scheduler messages */
+static s32 D_801044F8[2];
+static OSMesgQueue sAudioTaskDoneQueue; /* audio task done */
+static s32 D_80104518[2];
+static OSMesg sAudioRetraceMesgBuf[4];
+static OSMesg sAudioTaskDoneMesgBuf[4];
+static u8 sSfxBank0[4048]; /* effect bank 0 (bank2_tbl) */
+static u8 sSfxBank1[4200]; /* effect bank 1 (bank3_tbl) */
+static u8 sSfxBank2[2704]; /* effect bank 2 (bank4_tbl) */
+static u8 sSfxPtrBank0[25800]; /* bank2 pointer table */
+static u8 sSfxPtrBank1[25304]; /* bank3 pointer table */
+static u8 sSfxPtrBank2[16000]; /* bank4 pointer table */
+static u8 gSongBuffer[18600]; /* loaded song */
+static u8 gAudioHeap[131104]; /* libmus heap */
+static OSMesgQueue gAudioCmdQueue; /* commands for the audio thread */
+static u8 gMusicPtrBank[38000]; /* bank1 (music) pointer table */
+static OSMesg sAudioCmdMesgBuf[16];
+static s32 D_801453B8[3];
+
 #include "src/game/core/audio.h"
 #include "types/audio.h"
 #include "src/game/core/sched.h"
@@ -107,34 +146,6 @@ SongEntry gSongTable[SONG_COUNT] = {
 musSched gMusSchedCallbacks = { Audio_SchedInstall, Audio_SchedWaitFrame, Audio_SchedDoTask };
 
 static s32 sSfxNextReverb = 0; /* reverb of the next AUDIO_CMD_PLAY_SFX effect */
-
-extern s32 sSfxNextVolume;              /* volume of the next AUDIO_CMD_PLAY_SFX effect */
-extern s32 sSfxNextPan;              /* pan of the next AUDIO_CMD_PLAY_SFX(0_VOL) effect */
-extern musHandle sSfxHandle;        /* effect started by AUDIO_CMD_START_HELD_SFX0 */
-extern musHandle gSongHandle;        /* playing song */
-extern s32 gCurSong;              /* loaded song, -1 = none */
-extern s32 gSongTempo;              /* song tempo */
-extern OSThread gAudioThread;         /* audio thread, followed by its 0x800-byte stack */
-extern ThreadCmd gAudioCmdRing[16]; /* command ring; its address is the stack top */
-extern s32 sAudioCmdNext;              /* next command slot */
-extern s32 D_801044C4;
-extern s32 D_801044C8;
-extern ScClient sAudioSchedClient;
-extern OSMesgQueue sAudioRetraceQueue; /* scheduler messages */
-extern OSMesgQueue sAudioTaskDoneQueue; /* audio task done */
-extern OSMesg sAudioRetraceMesgBuf[4];
-extern OSMesg sAudioTaskDoneMesgBuf[4];
-extern u8 sSfxBank0[];        /* effect bank 0 (bank2_tbl) */
-extern u8 sSfxBank1[];        /* effect bank 1 (bank3_tbl) */
-extern u8 sSfxBank2[];        /* effect bank 2 (bank4_tbl) */
-extern u8 sSfxPtrBank0[];        /* bank2 pointer table */
-extern u8 sSfxPtrBank1[];        /* bank3 pointer table */
-extern u8 sSfxPtrBank2[];        /* bank4 pointer table */
-extern u8 gSongBuffer[];        /* loaded song */
-extern u8 gAudioHeap[];        /* libmus heap */
-extern OSMesgQueue gAudioCmdQueue; /* commands for the audio thread */
-extern u8 gMusicPtrBank[];        /* bank1 (music) pointer table */
-extern OSMesg sAudioCmdMesgBuf[16];
 
 extern s32 gMusicFadeStep; /* music volume change per frame */
 extern s32 gSfxVolume; /* effects volume */

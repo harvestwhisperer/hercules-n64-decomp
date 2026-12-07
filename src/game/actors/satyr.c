@@ -1,4 +1,13 @@
 #include "common.h"
+#include "ultra64.h"
+
+/* .bss in link order, ahead of the headers: cc1n64 emits commons in order of first declaration. */
+static s32 sSatyrShootRange;
+static s32 sSatyrFaceRange;
+static s32 sSatyrApproachRange;
+static s32 sSatyrShootNearRange;
+static s32 sSatyrTooCloseRange;
+
 #include "src/game/actors/ares.h"
 #include "src/game/core/audio.h"
 #include "src/game/world/collision.h"
@@ -31,11 +40,6 @@
  * function (state in vars.satyr.aiState) returns the next state. Fields in vars.satyr (SatyrVars)
  * and vars.arrow (ArrowVars). */
 
-extern s32 sSatyrShootRange;
-extern s32 sSatyrFaceRange;
-extern s32 sSatyrApproachRange;
-extern s32 sSatyrShootNearRange;
-extern s32 sSatyrTooCloseRange;
 extern s32 gSpawnAsDialogTarget;
 extern s32 D_800BDA94[];
 extern s32 gAimPitch; /* aiming pitch (16-bit angle) */

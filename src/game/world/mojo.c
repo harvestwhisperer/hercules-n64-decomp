@@ -1,4 +1,13 @@
 #include "common.h"
+#include "ultra64.h"
+#include "types/object.h"
+
+/* .bss in link order, ahead of the headers: cc1n64 emits commons in order of first declaration. */
+static s32 sMojoModelMode; /* mode passed to ModelSlot_LoadWithGeom for the template's model */
+static Object **gMojoObjectSlot; /* where the next object created is stored */
+static s32 D_8014FFD8[2];
+static s32 gActorTypeLoaded[53]; /* actor types whose resources are loaded */
+
 #include "src/game/actors/ares.h"
 #include "src/game/core/audio.h"
 #include "src/game/actors/braxis.h"
@@ -32,17 +41,14 @@
  * 0x11/0x21/0x22 load its model; every position chunk (0x12, 0x24) then creates one object as a
  * copy of the template. Chunks 0x31/0x33 load and place actors (enemies, bosses, NPCs). */
 
-extern s32 sMojoStoreNextObject;       /* the next object created is stored through gMojoObjectSlot */
-extern s32 sMojoChestModelSlot;       /* model slot of the next object (ModelActor_Create), -1 = none */
-extern s32 D_800B5CF8;
-extern s32 D_800B5CFC;
-extern s32 D_800B5D00;
-extern s32 sMojoModelMode;       /* mode passed to ModelSlot_LoadWithGeom for the template's model */
-extern Object **gMojoObjectSlot;  /* where the next object created is stored */
-extern s32 gActorTypeLoaded[53]; /* actor types whose resources are loaded */
-
 extern Object *gSwitchObjects[];
 extern s32 gSpawnAsDialogTarget;
+
+static s32 sMojoStoreNextObject = 0; /* the next object created is stored through gMojoObjectSlot */
+static s32 sMojoChestModelSlot = -1; /* model slot of the next object (ModelActor_Create), -1 = none */
+static s32 D_800B5CF8 = 0;
+static s32 D_800B5CFC = 0;
+static s32 D_800B5D00 = 0;
 
 /* Sets the template's draw class (chunk 0x04, also property 3): update (draw) function, render
  * state, priority. Render-state modes: 0 opaque, 1 translucent, 2 cut-out, 4 cloud. */

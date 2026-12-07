@@ -97,6 +97,12 @@ root, untracked.
 - Field renames: `tools/field_rename.py MAP.tsv` (`Struct old new why` lines; renames the member in
   its header and fixes only the accesses the compiler reports, all versions, with and without
   `NON_MATCHING`). Comments that mention the old name are not updated.
+- Data in C: `tools/data_c.py <tu> [--write] [--blob SYM]` writes a TU's `.data`/`.bss` from the
+  ROM, typed by its declarations, checks the object against the ROM and switches the config
+  lines (every game TU is done; use it for a TU whose data is re-cut). `.bss` order rules and
+  string placement: `docs/compiler.md`. Image data inside the C is
+  `#include "assets/code/<sym>.inc.c"`, generated from the ROM by `tools/assets/code_inc.py`.
+  A label code reaches inside another variable is `FIELD_SYMBOL(name, base, off)` (`macros.h`).
 - Asset extraction: `tools/assets/extract.py [-v ver|all] [images|audio|all]` (ROM assets →
   `assets/extract/<ver>/`: original bytes plus PNG / AIFC + WAV where a standard format exists;
   `docs/assets.md`).
@@ -119,7 +125,8 @@ root, untracked.
    ROM-checked definition (type from the atlas `extern`, or `--type` for file-local data). Hand-written objects are `hasm` TUs with a committed `<tu>.s` holding all
    their sections (no address comments, labels instead of literal addresses, so every version
    assembles it). A TU's `.data`/`.bss` stays a generated `data`/`bss` piece until it is written in
-   C; then switch that config line to `.data`/`.bss` (`sect_split.py` keeps it).
+   C (`tools/data_c.py`); then the config line is `.data`/`.bss` (`sect_split.py` keeps it). Every
+   TU is now C, stub-free and data-complete.
 2. Boundaries: confirm in `atlas/tus.csv` for every version where the TU exists; keep all
    splat configs using the same subsegment name for the same TU. `atlas.py tus` checks
    `tus.csv` against the configs (lint runs it too). Object order can differ per version

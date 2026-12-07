@@ -4,15 +4,51 @@
 #include "src/game/gfx/renderstate.h"
 #include "src/game/core/main.h"
 
-extern Gfx gCombineModes[];   /* combine modes, 1-cycle */
-extern Gfx gCombineModesFog[];   /* combine modes, 2-cycle (fog) */
-extern s32 D_800A8810;
-extern s32 D_800A8814;
-extern s32 D_800A8818;
-extern Gfx gRenderModes[];   /* render modes, 1-cycle */
-extern Gfx gRenderModesFog[];   /* render modes, 2-cycle (fog) */
-extern s32 D_800A8870;
-extern u16 sTexGenScale;     /* texture scale for texture mode 1 */
+static u32 D_800A8790[2] = { 0 };
+/* combine modes, 1-cycle */
+static Gfx gCombineModes[7] = {
+    gsDPSetCombineMode(G_CC_PRIMITIVE, G_CC_PRIMITIVE),
+    gsDPSetCombineMode(G_CC_SHADE, G_CC_SHADE),
+    gsDPSetCombineMode(G_CC_DECALRGBA, G_CC_DECALRGBA),
+    gsDPSetCombineMode(G_CC_MODULATEIA, G_CC_MODULATEIA),
+    gsDPSetCombineMode(G_CC_HILITERGBDECALA, G_CC_HILITERGBDECALA),
+    gsDPSetCombineLERP(PRIMITIVE, 0, TEXEL0, 0, PRIMITIVE, 0, TEXEL0, 0, PRIMITIVE, 0, TEXEL0, 0, PRIMITIVE, 0, TEXEL0, 0),
+    gsDPSetCombineMode(G_CC_MODULATEIA_PRIM, G_CC_MODULATEIA_PRIM),
+};
+/* combine modes, 2-cycle (fog) */
+static Gfx gCombineModesFog[8] = {
+    gsDPSetCombineMode(G_CC_PRIMITIVE, G_CC_PASS2),
+    gsDPSetCombineMode(G_CC_SHADE, G_CC_PASS2),
+    gsDPSetCombineMode(G_CC_DECALRGB, G_CC_PASS2),
+    gsDPSetCombineMode(G_CC_MODULATEI, G_CC_PASS2),
+    gsDPSetCombineMode(G_CC_HILITERGBDECALA, G_CC_PASS2),
+    gsDPSetRenderMode(G_RM_XLU_SURF, G_RM_XLU_SURF2),
+    gsDPSetCombineLERP(PRIMITIVE, 0, TEXEL0, 0, PRIMITIVE, 0, TEXEL0, 0, PRIMITIVE, 0, TEXEL0, 0, PRIMITIVE, 0, TEXEL0, 0),
+    gsDPSetCombineMode(G_CC_SHADE, G_CC_SHADE),
+};
+static s32 D_800A8810 = -1;
+static s32 D_800A8814 = -1;
+static s32 D_800A8818 = 0;
+/* render modes, 1-cycle */
+static Gfx gRenderModes[5] = {
+    gsDPSetRenderMode(G_RM_AA_ZB_OPA_SURF, G_RM_AA_ZB_OPA_SURF2),
+    gsDPSetRenderMode(G_RM_ZB_XLU_SURF, G_RM_ZB_XLU_SURF2),
+    gsDPSetRenderMode(G_RM_AA_ZB_TEX_EDGE, G_RM_AA_ZB_TEX_EDGE2),
+    gsDPSetRenderMode(G_RM_ZB_PCL_SURF, G_RM_ZB_PCL_SURF2),
+    gsDPSetRenderMode(G_RM_ZB_CLD_SURF, G_RM_ZB_CLD_SURF2),
+};
+/* render modes, 2-cycle (fog) */
+static Gfx gRenderModesFog[5] = {
+    gsDPSetRenderMode(G_RM_FOG_SHADE_A, G_RM_AA_ZB_OPA_SURF2),
+    gsDPSetRenderMode(G_RM_FOG_SHADE_A, G_RM_ZB_XLU_SURF2),
+    gsDPSetRenderMode(G_RM_FOG_SHADE_A, G_RM_AA_ZB_TEX_EDGE2),
+    gsDPSetRenderMode(G_RM_FOG_SHADE_A, G_RM_ZB_PCL_SURF2),
+    gsDPSetRenderMode(G_RM_FOG_SHADE_A, G_RM_ZB_CLD_SURF2),
+};
+static s32 D_800A8870 = -1;
+static s16 D_800A8874 = 0;
+static u16 sTexGenScale = 0x7C0; /* texture scale for texture mode 1 */
+static u32 D_800A8878[4] = { 0, 0, 0x00000280, 64 };
 
 /* Emits a render state: pipe sync, all geometry mode bits cleared, cycle type, combine mode,
  * render mode, then the new geometry mode. */

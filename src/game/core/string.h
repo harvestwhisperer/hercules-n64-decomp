@@ -3,6 +3,9 @@
 
 #include "PR/ultratypes.h"
 
+/* Glyph bitmaps of font 0 (gFont0). */
+extern u8 gFont0Glyphs[];
+
 /* The game's own string and ctype helpers (not libultra's). */
 s32 strcmp(char *a, char *b);
 u32 strlen(char *s);

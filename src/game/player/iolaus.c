@@ -1,4 +1,11 @@
 #include "common.h"
+#include "ultra64.h"
+#include "types/actor.h"
+
+/* .bss in link order, ahead of the headers: cc1n64 emits commons in order of first declaration. */
+static WalkPath gIolausPaths[3]; /* scripted walk paths; area 0x3C's 14 points run past path 0 */
+static s32 D_80152090[53];
+
 #include "src/game/actors/ares.h"
 #include "src/game/core/audio.h"
 #include "src/game/gfx/camera.h"
@@ -61,11 +68,17 @@ extern s32 gClimbStepDone;
 extern s32 gJumpRequest;              /* jump requested */
 extern s32 gBPressed;
 
-/* This object's .data and .bss */
-extern char *gIolausDialogs[];          /* dialog of the idle form's trigger, per area */
-extern s32 sIolausStepAPlayed;              /* footsteps: first step played */
-extern s32 sIolausStepBPlayed;              /* footsteps: second step played */
-extern WalkPath gIolausPaths[3];  /* scripted walk paths; area 0x3C's 14 points run past path 0 */
+/* dialog of the idle form's trigger, per area */
+static char *gIolausDialogs[65] = {
+    "DLIOLAS_NOVINES", "DLIOLAS_VINES", "DLIOLAS_NOVINES", "DLIOLAS_NOVINES", "DLIOLAS_NOVINES",
+    "DLIOLAS_NOVINES", "DLIOLAS_NOVINES", "DLIOLAS_THRACE", NULL, NULL, NULL, NULL, NULL, NULL,
+    NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
+    NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
+    NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
+    NULL, NULL, NULL,
+};
+static s32 sIolausStepAPlayed = 0; /* footsteps: first step played */
+static s32 sIolausStepBPlayed = 0; /* footsteps: second step played */
 
 /* Destroys the three objects attached to `obj` (trailBase, trailTip, trailFull). */
 void Iolaus_DestroyTrails(Object *obj) {
@@ -153,12 +166,6 @@ void Iolaus_LoadModel(s32 type) {
     Resource_LoadSka(ANIM_UNK_126, SKA_UNK_1457, 0);
 }
 
-const char D_80004FC0[] = "DLIOLAS_THRACE";
-
-const char D_80004FD0[] = "DLIOLAS_VINES";
-
-const char D_80004FE0[] = "DLIOLAS_NOVINES";
-
 /* Creates the idle form in model slot `slot` at (x, y, z), with the area's dialog trigger. */
 Object *Iolaus_CreateNpc(s32 slot, s32 x, s32 y, s32 z) {
     Object *obj = ModelActor_Create(slot, x, y, z);
@@ -182,9 +189,9 @@ Object *Iolaus_CreateNpc(s32 slot, s32 x, s32 y, s32 z) {
     obj->scale[2] = 16.0f;
     if (gCurrentArea == AREA_CAVE) {
         if (gDialogVars.cyclopsState == 3) {
-            obj->vars.iolausNpc.trigger = Trigger_Add(obj, 6, 1, 400, 1, (char *)D_80004FD0, NULL);
+            obj->vars.iolausNpc.trigger = Trigger_Add(obj, 6, 1, 400, 1, "DLIOLAS_VINES", NULL);
         } else {
-            obj->vars.iolausNpc.trigger = Trigger_Add(obj, 6, 1, 400, 1, (char *)D_80004FE0, NULL);
+            obj->vars.iolausNpc.trigger = Trigger_Add(obj, 6, 1, 400, 1, "DLIOLAS_NOVINES", NULL);
         }
     } else {
         obj->vars.iolausNpc.trigger = Trigger_Add(obj, 6, 1, 400, 1, gIolausDialogs[gCurrentArea], NULL);
@@ -218,9 +225,9 @@ Object *Iolaus_InitNpc(Object *obj, s32 x, s32 y, s32 z) {
     obj->scale[2] = 16.0f;
     if (gCurrentArea == AREA_CAVE) {
         if (gDialogVars.cyclopsState == 3) {
-            obj->vars.iolausNpc.trigger = Trigger_Add(obj, 6, 1, 400, 1, (char *)D_80004FD0, NULL);
+            obj->vars.iolausNpc.trigger = Trigger_Add(obj, 6, 1, 400, 1, "DLIOLAS_VINES", NULL);
         } else {
-            obj->vars.iolausNpc.trigger = Trigger_Add(obj, 6, 1, 400, 1, (char *)D_80004FE0, NULL);
+            obj->vars.iolausNpc.trigger = Trigger_Add(obj, 6, 1, 400, 1, "DLIOLAS_NOVINES", NULL);
         }
     } else {
         obj->vars.iolausNpc.trigger = Trigger_Add(obj, 6, 1, 400, 1, gIolausDialogs[gCurrentArea], NULL);

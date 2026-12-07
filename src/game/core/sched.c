@@ -1,11 +1,15 @@
 #include "common.h"
+#include "ultra64.h"
+
+static u64 sScGfxStack[0x400]; /* graphics thread stack */
+static u64 sScAudioStack[0x400]; /* audio thread stack */
+static u64 sScEventStack[0x400]; /* event thread stack */
+
 #include "src/game/core/sched.h"
 
-extern u32 gScRetraceCount;        /* retrace counter */
 extern OSViMode osViModeTable[]; /* VI mode table */
-extern u64 sScGfxStack[0x400]; /* graphics thread stack */
-extern u64 sScAudioStack[0x400]; /* audio thread stack */
-extern u64 sScEventStack[0x400]; /* event thread stack */
+
+static u32 gScRetraceCount = 0; /* retrace counter */
 
 /* Sets up the queues, the VI manager and events (screen blanked), and starts the three threads. */
 void scCreate(Sched *sc, u8 viMode, u8 numFields) {

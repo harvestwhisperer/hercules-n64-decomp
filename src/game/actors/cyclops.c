@@ -17,7 +17,7 @@
 /* Cyclops boss (object type OBJ_TYPE_CYCLOPS), laid out like src/game/actors/minotaur. Fields in
  * vars.cyclops (CyclopsVars). */
 
-extern s32 sCyclopsDeathDone;
+static s32 sCyclopsDeathDone = 0;
 
 /* Creates the Cyclops (model slot MSLOT_CYCLOPS) at (x, y, z), with the DLCYKE_AWAKEN trigger. */
 Object *Cyclops_Create(s32 x, s32 y, s32 z) {

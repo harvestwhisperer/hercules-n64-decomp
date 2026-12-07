@@ -1,4 +1,9 @@
 #include "common.h"
+#include "ultra64.h"
+#include "types/actor.h"
+
+static WalkPath gSerenaPath[1]; /* scripted walk path; area 0x3D's 11 points run past its end */
+
 #include "src/game/actors/ares.h"
 #include "src/game/core/audio.h"
 #include "src/game/actors/braxis.h"
@@ -66,13 +71,7 @@ extern s32 gBHeldFrames;              /* frames B has been held */
 extern s32 gLastShotFrame;              /* frame of the last shot */
 extern s32 gLiftAnimTimer;
 
-/* This object's .data and .bss */
-extern s32 sSerenaStickLock;              /* stick locked to vertical until moved sideways */
-extern char *gSerenaDialogs[];          /* dialog of the idle form's trigger, per area */
-extern f32 gAimBoxes[][2][8][3];   /* aim boxes (head, body) of object types 0xF.., 8 corners */
-extern s32 sSerenaStepAPlayed;              /* footsteps: first step played */
-extern s32 sSerenaStepBPlayed;              /* footsteps: second step played */
-extern WalkPath gSerenaPath[1];  /* scripted walk path; area 0x3D's 11 points run past its end */
+static s32 sSerenaStickLock = 0; /* stick locked to vertical until moved sideways */
 
 /* Loads the model and the two animations shared by both forms. */
 void Serena_LoadModel(void) {
@@ -121,9 +120,371 @@ void Serena_LoadPlayer(void) {
     Resource_LoadSka(ANIM_SERENA_IDLE, SKA_UNK_1155, 0);
 }
 
-INCLUDE_RODATA("src/game/player/serena", D_800063C0);
-
-INCLUDE_RODATA("src/game/player/serena", D_80006400);
+static char *gSerenaDialogs[59] = {
+    NULL, NULL, NULL, NULL, NULL, "DLHIND_SAVE", NULL, NULL, NULL, NULL, NULL, "DLHIND_SEAPATH",
+    NULL, NULL, NULL, NULL, NULL, NULL, "DLHIND_OLYMPUS", NULL, NULL, "DLHIND_FORGE", NULL, NULL,
+    NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
+    NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
+    NULL, NULL, "DLHIND_ROOM24",
+}; /* dialog of the idle form's trigger, per area */
+static u32 D_800B6BF0[5] = { 0 };
+static f32 gAimBoxes[16][2][8][3] = {
+    {
+        {
+            { -27.65f, 207.45f, 169.7f },
+            { 29.55f, 207.45f, 169.7f },
+            { 29.55f, 207.45f, 105.0f },
+            { -27.65f, 207.45f, 105.0f },
+            { -27.65f, 146.45f, 169.7f },
+            { 29.55f, 146.45f, 169.7f },
+            { 29.55f, 146.45f, 105.0f },
+            { -27.65f, 146.45f, 105.0f },
+        },
+        {
+            { -30.1f, 179.85f, 83.65f },
+            { 30.7f, 179.85f, 83.65f },
+            { 30.7f, 179.85f, -109.85f },
+            { -30.1f, 179.85f, -109.85f },
+            { -30.1f, 97.9f, 83.65f },
+            { 30.7f, 97.9f, 83.65f },
+            { 30.7f, 97.9f, -109.85f },
+            { -30.1f, 97.9f, -109.85f },
+        },
+    },
+    {
+        {
+            { -20.1f, 205.7f, 84.65f },
+            { 20.15f, 205.7f, 84.65f },
+            { 20.15f, 205.7f, 49.547f },
+            { -20.1f, 205.7f, 49.547f },
+            { -20.1f, 135.2f, 84.65f },
+            { 20.15f, 135.2f, 84.65f },
+            { 20.15f, 135.2f, 49.547f },
+            { -20.1f, 135.2f, 49.547f },
+        },
+        {
+            { -51.85f, 134.9f, 44.35f },
+            { 55.95f, 134.9f, 44.35f },
+            { 55.95f, 134.9f, -46.1f },
+            { -51.85f, 134.9f, -46.1f },
+            { -51.85f, -1.65f, 44.35f },
+            { 55.95f, -1.65f, 44.35f },
+            { 55.95f, -1.65f, -46.1f },
+            { -51.85f, -1.65f, -46.1f },
+        },
+    },
+    {
+        {
+            { -34.6f, 69.7f, -5.9f },
+            { -34.6f, 69.7f, 45.55f },
+            { 34.75f, 69.7f, 45.55f },
+            { 34.75f, 69.7f, -5.9f },
+            { -34.6f, 3.45f, -5.9f },
+            { -34.6f, 3.45f, 45.55f },
+            { 34.75f, 3.45f, 45.55f },
+            { 34.75f, 3.45f, -5.9f },
+        },
+        {
+            { -42.4f, -5.05f, -56.95f },
+            { -42.4f, -5.05f, 15.6f },
+            { 41.4f, -5.05f, 15.6f },
+            { 41.4f, -5.05f, -56.95f },
+            { -42.4f, -93.55f, -56.95f },
+            { -42.4f, -93.55f, 15.6f },
+            { 41.4f, -93.55f, 15.6f },
+            { 41.4f, -93.55f, -56.95f },
+        },
+    },
+    {
+        {
+            { -5e+01f, 1e+02f, -5e+01f },
+            { -5e+01f, 1e+02f, 5e+01f },
+            { 5e+01f, 1e+02f, 5e+01f },
+            { 5e+01f, 1e+02f, -5e+01f },
+            { -5e+01f, 5e+01f, -5e+01f },
+            { -5e+01f, 5e+01f, 5e+01f },
+            { 5e+01f, 5e+01f, 5e+01f },
+            { 5e+01f, 5e+01f, -5e+01f },
+        },
+        {
+            { -5e+01f, 4e+01f, -5e+01f },
+            { -5e+01f, 4e+01f, 5e+01f },
+            { 5e+01f, 4e+01f, 5e+01f },
+            { 5e+01f, 4e+01f, -5e+01f },
+            { -5e+01f, -1.0f, -5e+01f },
+            { -5e+01f, -1.0f, 5e+01f },
+            { 5e+01f, -1.0f, 5e+01f },
+            { 5e+01f, -1.0f, -5e+01f },
+        },
+    },
+    {
+        {
+            { -72.65f, 537.15f, 1043.05f },
+            { -72.65f, 537.15f, 523.85f },
+            { 72.65f, 537.15f, 523.85f },
+            { 72.65f, 537.15f, 1043.05f },
+            { -72.65f, 354.95f, 1043.05f },
+            { -72.65f, 354.95f, 523.85f },
+            { 72.65f, 354.95f, 523.85f },
+            { 72.65f, 354.95f, 1043.05f },
+        },
+        {
+            { -179.05f, 497.7f, 420.15f },
+            { -179.05f, 497.7f, -171.35f },
+            { 179.05f, 497.7f, -171.35f },
+            { 179.05f, 497.7f, 420.15f },
+            { -179.05f, 116.65f, 420.15f },
+            { -179.05f, 116.65f, -171.35f },
+            { 179.05f, 116.65f, -171.35f },
+            { 179.05f, 116.65f, 420.15f },
+        },
+    },
+    {
+        {
+            { -5e+01f, 1e+02f, -5e+01f },
+            { -5e+01f, 1e+02f, 5e+01f },
+            { 5e+01f, 1e+02f, 5e+01f },
+            { 5e+01f, 1e+02f, -5e+01f },
+            { -5e+01f, 5e+01f, -5e+01f },
+            { -5e+01f, 5e+01f, 5e+01f },
+            { 5e+01f, 5e+01f, 5e+01f },
+            { 5e+01f, 5e+01f, -5e+01f },
+        },
+        {
+            { -5e+01f, 4e+01f, -5e+01f },
+            { -5e+01f, 4e+01f, 5e+01f },
+            { 5e+01f, 4e+01f, 5e+01f },
+            { 5e+01f, 4e+01f, -5e+01f },
+            { -5e+01f, -1.0f, -5e+01f },
+            { -5e+01f, -1.0f, 5e+01f },
+            { 5e+01f, -1.0f, 5e+01f },
+            { 5e+01f, -1.0f, -5e+01f },
+        },
+    },
+    {
+        {
+            { -5e+01f, 1e+02f, -5e+01f },
+            { -5e+01f, 1e+02f, 5e+01f },
+            { 5e+01f, 1e+02f, 5e+01f },
+            { 5e+01f, 1e+02f, -5e+01f },
+            { -5e+01f, 5e+01f, -5e+01f },
+            { -5e+01f, 5e+01f, 5e+01f },
+            { 5e+01f, 5e+01f, 5e+01f },
+            { 5e+01f, 5e+01f, -5e+01f },
+        },
+        {
+            { -5e+01f, 4e+01f, -5e+01f },
+            { -5e+01f, 4e+01f, 5e+01f },
+            { 5e+01f, 4e+01f, 5e+01f },
+            { 5e+01f, 4e+01f, -5e+01f },
+            { -5e+01f, -1.0f, -5e+01f },
+            { -5e+01f, -1.0f, 5e+01f },
+            { 5e+01f, -1.0f, 5e+01f },
+            { 5e+01f, -1.0f, -5e+01f },
+        },
+    },
+    {
+        {
+            { -5e+01f, 1e+02f, -5e+01f },
+            { -5e+01f, 1e+02f, 5e+01f },
+            { 5e+01f, 1e+02f, 5e+01f },
+            { 5e+01f, 1e+02f, -5e+01f },
+            { -5e+01f, 5e+01f, -5e+01f },
+            { -5e+01f, 5e+01f, 5e+01f },
+            { 5e+01f, 5e+01f, 5e+01f },
+            { 5e+01f, 5e+01f, -5e+01f },
+        },
+        {
+            { -5e+01f, 4e+01f, -5e+01f },
+            { -5e+01f, 4e+01f, 5e+01f },
+            { 5e+01f, 4e+01f, 5e+01f },
+            { 5e+01f, 4e+01f, -5e+01f },
+            { -5e+01f, -1.0f, -5e+01f },
+            { -5e+01f, -1.0f, 5e+01f },
+            { 5e+01f, -1.0f, 5e+01f },
+            { 5e+01f, -1.0f, -5e+01f },
+        },
+    },
+    {
+        {
+            { -5e+01f, 1e+02f, -5e+01f },
+            { -5e+01f, 1e+02f, 5e+01f },
+            { 5e+01f, 1e+02f, 5e+01f },
+            { 5e+01f, 1e+02f, -5e+01f },
+            { -5e+01f, 5e+01f, -5e+01f },
+            { -5e+01f, 5e+01f, 5e+01f },
+            { 5e+01f, 5e+01f, 5e+01f },
+            { 5e+01f, 5e+01f, -5e+01f },
+        },
+        {
+            { -5e+01f, 4e+01f, -5e+01f },
+            { -5e+01f, 4e+01f, 5e+01f },
+            { 5e+01f, 4e+01f, 5e+01f },
+            { 5e+01f, 4e+01f, -5e+01f },
+            { -5e+01f, -1.0f, -5e+01f },
+            { -5e+01f, -1.0f, 5e+01f },
+            { 5e+01f, -1.0f, 5e+01f },
+            { 5e+01f, -1.0f, -5e+01f },
+        },
+    },
+    {
+        {
+            { -14.35f, 311.0f, 21.75f },
+            { 13.95f, 311.0f, 21.75f },
+            { 13.95f, 311.0f, -8.5f },
+            { -14.35f, 311.0f, -8.5f },
+            { -14.35f, 265.85f, 21.75f },
+            { 13.95f, 265.85f, 21.75f },
+            { 13.95f, 265.85f, -8.5f },
+            { -14.35f, 265.85f, -8.5f },
+        },
+        {
+            { -36.65f, 258.15f, 38.95f },
+            { 36.45f, 258.15f, 38.95f },
+            { 36.45f, 258.15f, -17.0f },
+            { -36.65f, 258.15f, -17.0f },
+            { -36.65f, 110.8f, 38.95f },
+            { 36.45f, 110.8f, 38.95f },
+            { 36.45f, 110.8f, -17.0f },
+            { -36.65f, 110.8f, -17.0f },
+        },
+    },
+    {
+        {
+            { -24.2f, 325.45f, -38.45f },
+            { -24.2f, 325.45f, 25.05f },
+            { 22.5f, 325.45f, 25.05f },
+            { 22.5f, 325.45f, -38.45f },
+            { -24.2f, 254.6f, -38.45f },
+            { -24.2f, 254.6f, 25.05f },
+            { 22.5f, 254.6f, 25.05f },
+            { 22.5f, 254.6f, -38.45f },
+        },
+        {
+            { -25.4f, 251.85f, -39.25f },
+            { -25.4f, 251.85f, 24.5f },
+            { 23.6f, 251.85f, 24.5f },
+            { 23.6f, 251.85f, -39.25f },
+            { -25.4f, -1.15f, -39.25f },
+            { -25.4f, -1.15f, 24.5f },
+            { 23.6f, -1.15f, 24.5f },
+            { 23.6f, -1.15f, -39.25f },
+        },
+    },
+    {
+        {
+            { -5e+01f, 1e+02f, -5e+01f },
+            { -5e+01f, 1e+02f, 5e+01f },
+            { 5e+01f, 1e+02f, 5e+01f },
+            { 5e+01f, 1e+02f, -5e+01f },
+            { -5e+01f, 5e+01f, -5e+01f },
+            { -5e+01f, 5e+01f, 5e+01f },
+            { 5e+01f, 5e+01f, 5e+01f },
+            { 5e+01f, 5e+01f, -5e+01f },
+        },
+        {
+            { -5e+01f, 4e+01f, -5e+01f },
+            { -5e+01f, 4e+01f, 5e+01f },
+            { 5e+01f, 4e+01f, 5e+01f },
+            { 5e+01f, 4e+01f, -5e+01f },
+            { -5e+01f, -1.0f, -5e+01f },
+            { -5e+01f, -1.0f, 5e+01f },
+            { 5e+01f, -1.0f, 5e+01f },
+            { 5e+01f, -1.0f, -5e+01f },
+        },
+    },
+    {
+        {
+            { -16.5f, 299.0f, 18.6f },
+            { 15.7f, 299.0f, 18.6f },
+            { 15.7f, 299.0f, -18.7f },
+            { -16.5f, 299.0f, -18.7f },
+            { -16.5f, 251.9f, 18.6f },
+            { 15.7f, 251.9f, 18.6f },
+            { 15.7f, 251.9f, -18.7f },
+            { -16.5f, 251.9f, -18.7f },
+        },
+        {
+            { -23.8f, 255.7f, 40.5f },
+            { 33.4f, 255.7f, 40.5f },
+            { 33.4f, 255.7f, -28.75f },
+            { -23.8f, 255.7f, -28.75f },
+            { -23.8f, 115.1f, 40.5f },
+            { 33.4f, 115.1f, 40.5f },
+            { 33.4f, 115.1f, -28.75f },
+            { -23.8f, 115.1f, -28.75f },
+        },
+    },
+    {
+        {
+            { -5e+01f, 1e+02f, -5e+01f },
+            { -5e+01f, 1e+02f, 5e+01f },
+            { 5e+01f, 1e+02f, 5e+01f },
+            { 5e+01f, 1e+02f, -5e+01f },
+            { -5e+01f, 5e+01f, -5e+01f },
+            { -5e+01f, 5e+01f, 5e+01f },
+            { 5e+01f, 5e+01f, 5e+01f },
+            { 5e+01f, 5e+01f, -5e+01f },
+        },
+        {
+            { -5e+01f, 4e+01f, -5e+01f },
+            { -5e+01f, 4e+01f, 5e+01f },
+            { 5e+01f, 4e+01f, 5e+01f },
+            { 5e+01f, 4e+01f, -5e+01f },
+            { -5e+01f, -1.0f, -5e+01f },
+            { -5e+01f, -1.0f, 5e+01f },
+            { 5e+01f, -1.0f, 5e+01f },
+            { 5e+01f, -1.0f, -5e+01f },
+        },
+    },
+    {
+        {
+            { -5e+01f, 1e+02f, -5e+01f },
+            { -5e+01f, 1e+02f, 5e+01f },
+            { 5e+01f, 1e+02f, 5e+01f },
+            { 5e+01f, 1e+02f, -5e+01f },
+            { -5e+01f, 5e+01f, -5e+01f },
+            { -5e+01f, 5e+01f, 5e+01f },
+            { 5e+01f, 5e+01f, 5e+01f },
+            { 5e+01f, 5e+01f, -5e+01f },
+        },
+        {
+            { -5e+01f, 4e+01f, -5e+01f },
+            { -5e+01f, 4e+01f, 5e+01f },
+            { 5e+01f, 4e+01f, 5e+01f },
+            { 5e+01f, 4e+01f, -5e+01f },
+            { -5e+01f, -1.0f, -5e+01f },
+            { -5e+01f, -1.0f, 5e+01f },
+            { 5e+01f, -1.0f, 5e+01f },
+            { 5e+01f, -1.0f, -5e+01f },
+        },
+    },
+    {
+        {
+            { -19.8f, 334.3f, 25.85f },
+            { 18.75f, 334.3f, 25.85f },
+            { 18.75f, 334.3f, -19.4f },
+            { -19.8f, 334.3f, -19.4f },
+            { -19.8f, 277.0f, 25.85f },
+            { 18.75f, 277.0f, 25.85f },
+            { 18.75f, 277.0f, -19.4f },
+            { -19.8f, 277.0f, -19.4f },
+        },
+        {
+            { -37.45f, 275.85f, 27.75f },
+            { 28.45f, 275.85f, 27.75f },
+            { 28.45f, 275.85f, -20.3f },
+            { -37.45f, 275.85f, -20.3f },
+            { -37.45f, 127.8f, 27.75f },
+            { 28.45f, 127.8f, 27.75f },
+            { 28.45f, 127.8f, -20.3f },
+            { -37.45f, 127.8f, -20.3f },
+        },
+    },
+}; /* aim boxes (head, body) of object types 0xF.., 8 corners */
+static u32 D_800B7804 = 0;
+static s32 sSerenaStepAPlayed = 0; /* footsteps: first step played */
+static s32 sSerenaStepBPlayed = 0; /* footsteps: second step played */
 
 /* Creates the idle form at (x, y, z), with the area's dialog trigger. */
 Object *Serena_CreateNpc(s32 x, s32 y, s32 z) {

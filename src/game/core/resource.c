@@ -2,6 +2,32 @@
 #include "types/geometry.h"
 #include "types/model.h"
 #include "types/resource.h"
+#include "ultra64.h"
+
+#define RSC_SLOT_COUNT 2230  /* resource slots, indexed by resource ID */
+#define MODEL_SLOT_COUNT 615   /* model slots */
+
+/* .bss in link order, ahead of the headers: cc1n64 emits commons in order of first declaration. */
+s32 gModelSlotBoundsMax[0x267][3]; /* bounding box maximum */
+s32 gModelSlotBoundsMin[0x267][3]; /* bounding box minimum */
+s32 D_800F68BC;
+s32 D_800F68C0[400];
+GeomTri *gModelSlotTris[0x267]; /* collision triangles */
+s32 *gTexBank; /* current level texture bank */
+s32 gModelSlotTriCount[0x267]; /* triangle count */
+s8 (*gModelSlotTriBounds[0x267])[4]; /* per triangle: x min, x max, z min, z max, in units of 128 */
+Gfx *gModelSlotDL[MODEL_SLOT_COUNT]; /* model display list (after the model file) */
+s32 D_800F957C;
+s32 D_800F9580[4];
+s32 gTexBankBytes[4]; /* bytes of texture banks loaded */
+s32 gModelBytes[1]; /* bytes of model slot buffers kept */
+s32 gModelTriCount; /* triangles emitted by the current model conversion */
+s32 D_800F95A8[2];
+Vtx *gModelSlotVtx[0x267]; /* vertices */
+s32 gModelSlotRsc[0x267]; /* resource ID loaded in each model slot */
+ResourceSlot gResources[RSC_SLOT_COUNT]; /* loaded resources, by resource ID */
+FIELD_SYMBOL(D_800F3ED0, gModelSlotBoundsMax, 0xFC0);
+
 #include "src/game/core/resource.h"
 #include "src/game/world/geometry.h"
 #include "src/game/core/heap.h"
@@ -11,20 +37,16 @@
 #include "src/game/core/rsc.h"
 #include "src/game/gfx/model.h"
 
-#define RSC_SLOT_COUNT 2230  /* resource slots, indexed by resource ID */
-#define MODEL_SLOT_COUNT 615   /* model slots */
-
 /* Rounds a byte count or address up to a multiple of n (a power of two). */
 #define ROUND_UP(x, n) (((x) & ((n) - 1)) ? ((x) & ~((n) - 1)) + (n) : (x))
 
-extern s32 gSkaSlots[][4];     /* animation slots: [0] ska resource ID, [3] Resource_LoadSka arg2 */
-extern s32 gTexList[][2];     /* [0] resource ID, [1] flags (low 3 bits read) */
-
-extern s32 *gTexBank;                    /* current level texture bank */
-extern Gfx *gModelSlotDL[MODEL_SLOT_COUNT];  /* model display list (after the model file) */
-extern s32 gTexBankBytes[4];                  /* bytes of texture banks loaded */
-extern s32 gModelBytes[1];                  /* bytes of model slot buffers kept */
-extern ResourceSlot gResources[RSC_SLOT_COUNT]; /* loaded resources, by resource ID */
+static u32 D_800AC6F0[2] = { 0 };
+/* animation slots: [0] ska resource ID, [3] Resource_LoadSka arg2 */
+static s32 gSkaSlots[380][4] = {
+    { 0, 0, 0, 0 },
+};
+static s32 gTexList[1][2] = { { 0, 0 } }; /* [0] resource ID, [1] flags (low 3 bits read) */
+s32 gAllocTag = 0; /* tag stored in each new heap block */
 
 /* Clears the model slot tables. */
 void ModelSlots_Clear(void) {

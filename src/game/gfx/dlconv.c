@@ -2,8 +2,14 @@
 #include "src/game/gfx/dlconv.h"
 #include "src/game/core/resource.h"
 
+static u32 D_800A86F0[2] = { 255, 0xFFFFFFFF };
 /* Light 1 colors (r, g, b) selected by command 0x7012 in DlConv_LightColor. */
-extern s32 sDlConvLightColors[4][3];
+static s32 sDlConvLightColors[4][3] = { { 200, 0, 0 }, { 200, 0, 0 }, { 200, 0, 0 }, { 200, 0, 0 } };
+static u32 D_800A8728[25] = {
+    0, 0, 0, 0, 0x00008000, 0x00008000, 0, 0, 1, 0, 0, 0x00002000, 0x00008000, 0, 0, 0x00080000,
+    0xFCFFFFFF, 0xFFFCF279, 0xE200001C, 0x005049D8, 0xFCFFFFFF, 0xFFFCF279, 0xE200001C, 0x005049D8,
+    0x00220005,
+};
 
 /*
  * Converts the command stream `cmd` (u16 opcodes 0x7000 + n with operands) into an F3DEX2

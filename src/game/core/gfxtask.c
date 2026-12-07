@@ -1,4 +1,32 @@
 #include "common.h"
+#include "ultra64.h"
+#include "types/sched.h"
+
+/* .bss in link order, ahead of the headers: cc1n64 emits commons in order of first declaration. */
+static u64 gRdpFifoBuffer[0x20000 / 8]; /* RDP output buffer */
+static s32 D_801785B0[16];
+static ScClient sGfxClient;
+static s16 sGfxDoneMsg[2]; /* GFX_DONE_MSG, one per frame buffer */
+static OSMesg sGfxClientMsgs[8];
+static OSMesgQueue *gGfxTaskQ; /* scheduler graphics task queue */
+static s32 D_80178624;
+static s32 D_80178628[13];
+static s16 sGfxSwapDoneMsg[2]; /* GFX_DONE_SWAP_MSG, one per frame buffer */
+static s32 sGfxTaskCount; /* tasks sent, modulo 8 */
+static OSMesgQueue gGfxClientQ; /* retrace and task-done messages */
+#if defined(VERSION_US) || defined(VERSION_P1999) || defined(VERSION_P2000)
+static s32 D_80178680[2157];
+#endif
+#if defined(VERSION_PAL)
+s32 gPreNmi; /* set by prenmi_proc after blanking the screen */
+#endif
+#if defined(VERSION_PAL)
+s32 D_pal_80178CA4;
+#endif
+#if defined(VERSION_PAL)
+s32 D_pal_80178CA8[2155];
+#endif
+
 #include "src/game/core/sched.h"
 #include "src/game/core/main.h"
 #include "src/game/core/gfxtask.h"
@@ -8,19 +36,13 @@
 #define GFX_DONE_SWAP_MSG 2
 #define GFX_DONE_MSG 4
 
-extern GfxUcode gGfxUcodes[]; /* microcodes: [0] = F3DEX2 fifo */
-extern s32 sSwapParity;            /* toggled at every frame buffer swap */
-extern s32 D_800B814C;
 extern u64 gDramStack[SP_DRAM_STACK_SIZE64]; /* RSP DRAM stack */
 extern u64 gYieldBuffer[OS_YIELD_DATA_SIZE / 8]; /* RSP yield buffer */
-extern u64 gRdpFifoBuffer[0x20000 / 8]; /* RDP output buffer */
-extern ScClient sGfxClient;
-extern s16 sGfxDoneMsg[2];        /* GFX_DONE_MSG, one per frame buffer */
-extern OSMesg sGfxClientMsgs[8];
-extern OSMesgQueue *gGfxTaskQ;  /* scheduler graphics task queue */
-extern s16 sGfxSwapDoneMsg[2];        /* GFX_DONE_SWAP_MSG, one per frame buffer */
-extern s32 sGfxTaskCount;           /* tasks sent, modulo 8 */
-extern OSMesgQueue gGfxClientQ;   /* retrace and task-done messages */
+
+static GfxUcode gGfxUcodes[1] = { { gspF3DEX2_fifoTextStart, gspF3DEX2_fifoDataStart } }; /* microcodes: [0] = F3DEX2 fifo */
+static s32 sSwapParity = 0; /* toggled at every frame buffer swap */
+static s32 D_800B814C = -1;
+static u32 D_800B8150 = 0;
 
 void Gfx_InitTaskMsgs(s32 arg0) {
     sGfxSwapDoneMsg[0] = GFX_DONE_SWAP_MSG;

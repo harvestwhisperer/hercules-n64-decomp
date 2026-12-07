@@ -1,4 +1,11 @@
 #include "common.h"
+#include "ultra64.h"
+
+/* .bss in link order, ahead of the headers: cc1n64 emits commons in order of first declaration. */
+static s32 gFadeLevel; /* fade level: 0 (clear) .. 255 (opaque) */
+static s32 D_80145E44;
+static s32 D_80145E48[11];
+
 #include "src/game/core/audio.h"
 #include "src/game/gfx/fade.h"
 #include "src/game/core/resource.h"
@@ -28,8 +35,10 @@
 #define FADE_QUAD_IN 8
 
 extern s32 gDemoEnded;
-extern s32 gFadeLevel; /* fade level: 0 (clear) .. 255 (opaque) */
-extern f32 sFadeEmblemAngle; /* emblem rotation angle */
+
+s32 gFadeState = 0; /* 0 = none; 1-3 to/at/from black; 4-5 dissolve; 6-8 full-screen quad */
+static u32 D_800B4BC4[2] = { 0 };
+static f32 sFadeEmblemAngle = 0.0f; /* emblem rotation angle */
 
 /* Starts a fade. kind 0: to black (out != 0) or back from it; kind 1: dissolve, out of the
  * scene (out != 0) or into it, fading the music; kind 2: as kind 0 with a full-screen quad. */

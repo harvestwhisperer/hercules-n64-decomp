@@ -1,4 +1,13 @@
 #include "common.h"
+#include "ultra64.h"
+#include "types/object.h"
+
+/* .bss in link order, ahead of the headers: cc1n64 emits commons in order of first declaration. */
+static Object *sObjAltFirst;
+static s32 D_800CDBD4;
+static s32 sObjPool[30600];
+static Object *sObjAltEnd;
+
 #include "src/game/ui/pause.h"
 #include "src/game/gfx/ska.h"
 #include "src/game/core/string.h"
@@ -6,10 +15,11 @@
 #include "src/game/world/object.h"
 #include "src/game/core/main.h"
 
-extern Object *sObjPoolLimit; /* last slot: in-use limit */
-extern Object *sObjPoolLast; /* last slot: high-water cap */
-extern Object *sObjAltFirst;
-extern Object *sObjAltEnd;
+static Object *sObjPoolLimit = (void *)((u8 *)&sObjPool + 0x1DC88); /* last slot: in-use limit */
+s32 gObjCount = 0; /* objects in use */
+Object *gObjPoolStart = &sObjPool; /* first slot */
+Object *gObjPoolEnd = &sObjPool; /* one past the last slot in use */
+static Object *sObjPoolLast = (void *)((u8 *)&sObjPool + 0x1DC88); /* last slot: high-water cap */
 
 /* Default object callback: does nothing. */
 void Obj_NoOp(Object *obj) {

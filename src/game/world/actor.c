@@ -1,4 +1,33 @@
 #include "common.h"
+#include "ultra64.h"
+#include "types/actor.h"
+#include "types/object.h"
+
+/* .bss in link order, ahead of the headers: cc1n64 emits commons in order of first declaration. */
+static f32 sThrowStrength;
+s32 gZLatch;
+s32 gClimbAnimSpeed; /* climbing animation speed */
+s32 gInteractPressed;
+s32 gStickAngle; /* stick angle */
+s32 gStickWorldAngle; /* stick angle in the world */
+LockOnEntry gLockOnList[10]; /* lock-on candidates, nearest first (LockOn_Next) */
+s32 D_801460C8; /* 0: hit arcs are halved (Obj_InHitArc) */
+Object *gReadableObject; /* readable object in front of the player */
+s32 gZHeldFrames;
+s32 gActiveSpell; /* spell cast: 1 C-right, 2 C-left, 4 C-down, 8 C-up */
+s32 gLiftAnim;
+s32 gJumpRequest; /* jump requested */
+f32 sThrowSpeed;
+Object *gThrownObject; /* object thrown last (Obj_Throw) */
+s32 gNoAttackerFrames;
+s32 gZPressed; /* Z pressed this frame */
+s32 gBHeldFrames; /* frames B has been held */
+s32 D_801460F4;
+s32 gClimbStepDone;
+s32 gBPressed;
+s32 gLastShotFrame; /* frame of the last shot */
+s32 gLiftAnimTimer;
+
 #include "src/game/actors/ares.h"
 #include "src/game/core/audio.h"
 #include "src/game/world/collision.h"
@@ -32,10 +61,9 @@
 #include "types/geometry.h"
 #include "types/math.h"
 
-extern s16 sLockOnIndex;
 extern Mtx gCarryMtx;
-extern f32 sThrowStrength;
-extern f32 sThrowSpeed;
+
+static s16 sLockOnIndex = 0;
 
 /* Distance between two objects' positions, horizontal only unless `with3d`; stored in both
  * objects' dist when `store`. */

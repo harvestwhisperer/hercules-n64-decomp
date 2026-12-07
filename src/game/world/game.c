@@ -1,4 +1,212 @@
 #include "common.h"
+#include "ultra64.h"
+#include "types/object.h"
+#include "types/geometry.h"
+#include "types/actor.h"
+
+/* .bss in link order, ahead of the headers: cc1n64 emits commons in order of first declaration. */
+static Object *sSwitchOldPlayer; /* player switch (Player_Switch): old player, */
+static Object *sSwitchNewPlayer; /* new player, */
+static s32 D_800BC978[2];
+static f32 sSwitchOldPos[3]; /* their positions, */
+static f32 sSwitchNewPos[3];
+static s32 sSwitchOldType; /* their types */
+static s32 sSwitchNewType;
+static s32 sSwitchOldHeading; /* and headings */
+static s32 sSwitchNewHeading;
+static s32 sSlideStickQuadrant; /* slide: stick quadrant at the start */
+static Object *sPickupItem; /* item shown on pickup (PickupItem_Create) */
+static s32 D_800BC9B4;
+static s32 D_800BC9B8[2];
+f32 gViewRotInv[3][3]; /* inverse view rotation */
+s32 gStickIdleFrames;
+Mtx gCarryMtx; /* copy of that model matrix */
+s32 D_800BCA28[2];
+s32 gSystemStringsLoaded; /* system strings loaded */
+Object *gCandidateMarker; /* second target marker (type 0x43, CandidateMarker_Create) */
+Object *gModelSlotObj[0x38]; /* object of each model slot */
+s32 D_800BCB18[79];
+s32 gHercSheathMtx;
+s32 gCurrentArea; /* current area (gLevelTable index) */
+Object *gSpellTargets[5]; /* enemies in view, gSpellTargetCount of them (filled by level GosPedestal_Update) */
+Object *gHerculesWallObject; /* object the player is pushed by (crushes it, MovingTrap_Update); wall object hit by the current attack */
+s32 gDialogPaused;
+Object *gSerenaWallObject;
+s32 gActorSheathMtx; /* matrix index of the first held-item node (-1: none) */
+f32 gFloorY;
+s32 D_800BCC88;
+s32 gSwitchObjectCount;
+Object *gTargetMarker; /* target marker of the player (type 0x44, TargetMarker_Create) */
+f32 gWallNormal[3]; /* wall normal from Obj_CollideWalls */
+Object *gSectorCamera; /* camera object (gGenObjCameras) of the sector the player is in */
+f32 gAimGaugeTargetPitch; /* |pitch| to the locked target, 0..1 (second HUD gauge) */
+s32 gWarriorBaseAnimsLoaded;
+s32 gNearPlane; /* near plane */
+s32 gWolfAnimsLoaded;
+s32 gPlayerType; /* player type (1-2 Hercules, 3-4 Iolaus, 5 Serena) */
+f32 gReflectAt[3]; /* reflection look-at point */
+s32 gFootstepSfx;
+s16 gDialogActive; /* a dialog is loaded (Dialog_LoadByName .. DisplayDialog close) */
+f32 gReflectUp[3]; /* reflection up vector */
+Object *gCamera; /* camera object (position at worldPos) */
+Object *gDinarEffect; /* dinar effect at the player (DinarVars: sfx 0x5B pickup, 0x85 theft) */
+Object *gWallObject; /* owner of the wall triangle hit by Obj_MoveAndLand, NULL if none */
+f32 gProjScale; /* projection scale (focal length in pixels) */
+f32 gCameraFov; /* field of view (degrees) */
+s32 D_800BCCF8[3];
+s32 gHercWeaponMtxLocal;
+char gChestDialogNames[16][0x18]; /* chest dialog names "DLCHEST_<area>_<i>" (Area_MakeDialogNames) */
+s32 gIconTable[274]; /* resource IDs of images and their TLUTs; [gItems[i].icon], [+1]: item i's icon */
+#if defined(VERSION_PAL)
+s32 D_pal_800BD8F0[2];
+#endif
+Object *gPlayer; /* player object */
+s32 gSectorWeather; /* weather intensity of the current sector (0..255) */
+s32 gWarriorAnimSet1Loaded; /* animation set of Warrior_LoadAnimSet1 loaded */
+s32 gFogNear; /* fog start (the fog ends at 1000) */
+s32 gSavedCameraRecenterBlocked;
+s32 gShadowCount; /* entries in gShadowObjects */
+s32 gIolausStaffMtx;
+s32 D_800BD2EC;
+s32 gMessageColor[3]; /* on-screen message colour (R, G, B) */
+Mtx D_800BD300;
+s32 D_800BD340;
+s32 gSectorMax; /* last sector index */
+Object *gEnemyHealthBar; /* enemy health bar (EnemyHealthBarVars) */
+s32 D_800BD34C;
+s32 *gSfxListenerAngles; /* [2]: view angle used for panning */
+s32 gHercSheathMtxLocal; /* model matrix index that OBJ_TYPE_THROWABLE objects attach to */
+f32 gPlayerNodePos[3];
+s32 gMnemAnimsLoaded;
+s32 D_800BD368;
+Object *gSfxListener; /* object sounds are heard from */
+s32 gViewRoti[3][3]; /* fixed-point (Q15) rotation */
+s32 gMenuResIds[40]; /* resource IDs of the front end and the menus */
+char gMessageText[24]; /* on-screen message text ("%d Dinars", "5 Dinars stolen!") */
+s32 gPlayerHealthByType[3]; /* by player type: 1-2, 3-4, 5 */
+s32 gDialogBoxShown; /* a dialog box is shown */
+s32 gMnemPalmMtxLocal;
+s32 gMusicVolume; /* music volume */
+s32 gWarpInCount; /* entries in gWarpInPoints */
+f32 gReflectEye[3]; /* reflection eye */
+s32 D_800BD47C;
+s32 D_800BD480[128];
+s32 gAmbientMode; /* ambient fade: 0 off, 1 on, 2 fading out, 3 fading in */
+s32 gSceneLights[15];
+Sector gSectors[32]; /* sectors */
+u16 gZPressFrame;
+s16 D_800BD9CA;
+Object *gSkyObject; /* sky object (SkyVars): lightMode set by the spells */
+s32 D_800BD9D0;
+Object *gSegmentHitObject; /* object hit by Collision_SegmentBlocked */
+s32 gWeatherState; /* weather state: 0 off, 1 steady, 2 fading */
+s32 gPlayerInvulnBlink; /* player blinks while gPlayerInvulnTimer counts down */
+#if defined(VERSION_US) || defined(VERSION_P1999) || defined(VERSION_P2000)
+s32 D_800BD9E0[2];
+#endif
+#if defined(VERSION_PAL)
+s32 gInteractIconReady; /* dialog shown (set by Dialog_LoadByName, cleared by DisplayDialog) */
+#endif
+char gDialogNameBuf[24]; /* dialog name buffer */
+Object *gFloorObject;
+s32 gLockTargetPitch; /* pitch to the locked target, -1 for none */
+s32 gSpellTargetCount;
+s32 gCameraPreset;
+Object *gScrollWallObject; /* wall object touched in Obj_CollideWalls (rumble) */
+s32 gSavedCameraAutoTurn;
+s32 rot_num; /* model matrices used this frame */
+s32 gMusicVolumeMax; /* music volume ceiling */
+s32 gFontId; /* current font (Text_SetFont), -1 = none */
+s32 D_800BDA24;
+Object *gIolausWallObject; /* wall object touched this frame */
+s32 gMusicFadeStep; /* music volume change per frame */
+s32 gLevelSelectWarp;
+f32 gAimGaugePitch; /* camera pitch, 0 (-7000) to 1 (9000) */
+Object *gBreakableActors[11]; /* hidden model actors of the breakable objects (Breakables_LoadModels): [kind] for kinds 0..7, [8 + kind] break pieces of kinds 0..2 ([7] is kind 7's) */
+f32 gViewRot[3][3]; /* float rotation */
+s32 gSavedCameraSnap;
+s32 gSpellGlowImage;
+s32 D_800BDA94[1];
+s32 D_800BDA98[10]; /* cleared on entering an area (Area_ResetState); [0] read by level Chasm_TriggerUpdate */
+s32 gMnemHeadMtxLocal;
+u16 gZPrevPressFrame;
+s16 D_800BDAC6;
+Object *gBoss;
+Object *gWarpInPoints[20]; /* warp-in points of the area (door destinations, WarpInPointVars.id) */
+s32 gRestorePlayerAlpha;
+s32 gDemoEnded;
+s32 gHercWeaponMtx;
+s32 gFallTimer; /* fall timer; -50 after the fall scream */
+s32 gDefaultDrawRange; /* default draw range of the area (PropVars.cullRange of mojo objects) */
+Object gSavedCamera;
+s32 D_800BDCD0[2];
+s32 gSavedCameraBlockedFrames;
+Object *gWadeRipple; /* wading ripple (Sprite_Animate) */
+Object *gSurfaceObject; /* object under the actor, set by the collision code */
+s32 gActorWeaponMtx;
+s32 gMinotaurAxeMtx;
+Object *gSwitchObjects[10]; /* switch objects (SwitchObj_RemovePressed) */
+s32 gWarriorAnimSet2Loaded; /* animation set of Warrior_LoadAnimSet2 loaded */
+s32 gMessageTimer; /* message frames left */
+Object *gSectorCameraTarget; /* player the sector camera gSectorCamera follows */
+AimTarget gAimTarget; /* first-person aim target (Player_FindAimTarget) */
+s32 gHercGrabRootMtx;
+s32 gAPressed; /* A pressed this frame (player updates) */
+Object *gStoryPictureObj; /* story-picture actor */
+s32 D_800BDD4C;
+s32 gCameraSnap;
+s32 gMnemPalmMtx;
+s32 gSpawnAsDialogTarget;
+s32 gSfxVolume; /* effects volume */
+s32 gSpawnGroupKills[8]; /* kills per spawn group 1..8 ([group - 1]; Spawner_Update replaces them) */
+s32 D_800BDD80[12];
+s32 gCameraRestorePending;
+f32 gSavedCameraHoldPos[3];
+s32 gDialogBoxLoaded; /* dialog box loaded for this unk_4 + 28; -1 = none */
+s32 gPlayerSwitchState; /* Player_Switch state */
+s32 gSavedCameraDist0;
+s32 gDemoPlaying; /* demo playing */
+s32 gSavedCameraDist1;
+s32 gSavedCameraDist2;
+s32 gSavedCameraDist3;
+s32 D_800BDDE0[10];
+s32 gFrameCount; /* frame counter */
+s32 gFogB;
+s32 gGameOver; /* game over: the HUD fades to black */
+s32 gFogG;
+s32 D_800BDE18[4];
+Object *gGenObjCameras[10]; /* camera objects of the area */
+Object *gLastFloorObject; /* floor object found by Obj_MoveAndLand */
+s32 gFogEnabled; /* fog on (1) */
+s32 gLanguage; /* language */
+s32 gFogR; /* fog color */
+Object *gSpellEffects[15];
+s32 gUseReflectLookAt; /* use the reflection look-at */
+Object *gMnemAimTarget; /* Mnemosyne fight: target the player aims at (MnemTarget_Update) */
+s32 gGenObjCameraCount; /* entries in gGenObjCameras */
+Mtx gRotMats[0x140][2]; /* model matrices, [index][frame buffer] */
+s32 gLevelBoundsMin[3]; /* level bounding box minimum */
+s32 gSavedStickIdleFrames;
+s32 gLevelBoundsMax[3]; /* level bounding box maximum */
+f32 gFloorNormal[3]; /* normal of the floor found by Obj_MoveAndLand */
+Object *gShadowObjects[50];
+s32 gSfxVolumeMax; /* effects volume ceiling */
+char gNpcDialogNames[16][0x18]; /* dialog names, by town person (WarriorVars.variant, NpcVars.dialogIndex) */
+s32 gSfxFadeStep; /* effects volume change per frame */
+Mtx D_800C8130;
+s32 gAimPitch; /* aiming pitch (16-bit angle) */
+s32 gWarpActive;
+s32 gFarPlane; /* far plane */
+s32 gLiftGauge; /* lift gauge, 0..100000: A mashed while lifting (Hercules) */
+f32 gAmbientDrift[3]; /* ambient drift velocity */
+s32 gPlayerInvulnTimer; /* player invulnerability frames (Obj_TakeDamage; counted down by ModelActor_Draw) */
+s32 gSaveSlot; /* checkpoint slot */
+s32 gSavedCameraHold;
+s32 D_800C8198;
+f32 gWeatherDrift[3]; /* weather drift velocity */
+s32 gBraxisJawMtxLocal;
+Object *gDialogObj; /* dialog object (Dialog_CreateObject) */
+
 #include "src/game/actors/ares.h"
 #include "src/game/core/audio.h"
 #include "src/game/gfx/camera.h"
@@ -38,30 +246,22 @@ extern s32 gLevelLowestY;                /* lowest point of the level (LevelBoun
 extern s32 gActiveSpell;                /* hides the elemental item counts in the HUD */
 extern s32 gBHeldFrames;
 extern s32 gLastShotFrame;
-extern s32 sGaugeDrainStep;                /* gauge drain step (LiftGauge_Step) */
-extern s32 gLevelBoundsMin[3];             /* level bounding box minimum */
-extern s32 gLevelBoundsMax[3];             /* level bounding box maximum */
-extern Object *sSwitchOldPlayer;            /* player switch (Player_Switch): old player, */
-extern Object *sSwitchNewPlayer;            /* new player, */
-extern f32 sSwitchOldPos[3];             /* their positions, */
-extern f32 sSwitchNewPos[3];
-extern s32 sSwitchOldType;                /* their types */
-extern s32 sSwitchNewType;
-extern s32 sSwitchOldHeading;                /* and headings */
-extern s32 sSwitchNewHeading;
 extern s32 gStickAngle;                /* stick angle */
-extern s32 sBackAttackTimer;                /* frames since a back attack */
-extern s32 sStickQuadrantTimers[4];             /* frames since the stick was in each quadrant */
-extern Object *sPickupItem;            /* item shown on pickup (PickupItem_Create) */
-extern s32 sWarpInPointId;                /* warp-in point of the door being used */
-extern s32 sWarpFadeState;                /* fade state the door waits for */
 extern s32 D_80145EEC;
-extern s32 sSlideOnFlat;                /* slide reached flat ground (Player_Slide) */
-extern s32 sSlideStickMoved;                /* slide: stick left its quadrant */
-extern s32 sSlideStickAngle;                /* slide: stick angle at the start */
-extern s32 sSlideStickStrength;                /* slide: stick strength at the start */
-extern s32 sSlideStickQuadrant;                /* slide: stick quadrant at the start */
-extern s32 sGameOverTimer;                /* game over frames */
+
+s32 gFrontEndSkipIntro = 0; /* back at the front end: FrontEnd_Init skips its intro */
+s32 gChasmRestart = 0; /* restarts the chasm sequence of level Chasm_TriggerUpdate when > 0 */
+static u32 D_800A8688 = 0;
+static s32 sGaugeDrainStep = 0; /* gauge drain step (LiftGauge_Step) */
+static s32 sBackAttackTimer = 0; /* frames since a back attack */
+static s32 sStickQuadrantTimers[4] = { 0, 0, 0, 0 }; /* frames since the stick was in each quadrant */
+static s32 sWarpInPointId = 0; /* warp-in point of the door being used */
+static s32 sWarpFadeState = 2; /* fade state the door waits for */
+static s32 sSlideOnFlat = 0; /* slide reached flat ground (Player_Slide) */
+static s32 sSlideStickMoved = 0; /* slide: stick left its quadrant */
+static s32 sSlideStickAngle = 0; /* slide: stick angle at the start */
+static s32 sSlideStickStrength = 0; /* slide: stick strength at the start */
+static s32 sGameOverTimer = 0; /* game over frames */
 
 /* Busy-waits by computing 100000 integer square roots. */
 void DelayLoop(void) {
@@ -454,7 +654,7 @@ void EnemyHealthBar_Create(void) {
     gEnemyHealthBar = obj;
 }
 
-INCLUDE_RODATA("src/game/world/game", sGameFilePadMsg);
+static const char sGameFilePadMsg[] = "_gamefile_ size:%d  Must add (%d) bytes to pad[]\n";
 
 /* Draws a vertical bar filled to `fraction` inside the frame ICON_HUD_GAUGE_FRAME: green while the
  * player charges (ANIM_HERCULES_CARRY_WALK/_IDLE with busy == 1), else blue; orange behind it in

@@ -407,43 +407,43 @@ segments:
       - [0xA8D10, c, lib/gcc/src/libgcc]
       # .data per TU (tools/sect_split.py)
       - [0xA9370, .data, lib/libsn/src/host_io]
-      - [0xA93C0, data, src/game/world/game]
-      - [0xA9400, data, src/game/core/memory]
-      - [0xA9430, data, src/game/gfx/dlconv]
-      - [0xA94D0, data, src/game/gfx/renderstate]
-      - [0xA95D0, data, src/game/world/object]
-      - [0xA95F0, data, src/game/core/main]
-      - [0xAD430, data, src/game/core/resource]
-      - [0xAEC10, data, src/game/math/mathutil]
-      - [0xAED20, data, src/game/core/heap]
-      - [0xAED30, data, src/game/core/rsc]
-      - [0xAED40, data, src/game/core/cont]
-      - [0xAEDD0, data, src/game/core/string]
-      - [0xB4C70, data, src/game/gfx/draw2d]
-      - [0xB5140, data, src/game/gfx/texstate]
+      - [0xA93C0, .data, src/game/world/game]
+      - [0xA9400, .data, src/game/core/memory]
+      - [0xA9430, .data, src/game/gfx/dlconv]
+      - [0xA94D0, .data, src/game/gfx/renderstate]
+      - [0xA95D0, .data, src/game/world/object]
+      - [0xA95F0, .data, src/game/core/main]
+      - [0xAD430, .data, src/game/core/resource]
+      - [0xAEC10, .data, src/game/math/mathutil]
+      - [0xAED20, .data, src/game/core/heap]
+      - [0xAED30, .data, src/game/core/rsc]
+      - [0xAED40, .data, src/game/core/cont]
+      - [0xAEDD0, .data, src/game/core/string]
+      - [0xB4C70, .data, src/game/gfx/draw2d]
+      - [0xB5140, .data, src/game/gfx/texstate]
       - [0xB5180, .data, src/game/core/audio]
-      - [0xB5880, data, src/game/core/rumble]
-      - [0xB5900, data, src/game/gfx/fade]
-      - [0xB5910, data, src/game/ui/save]
-      - [0xB5980, data, src/game/gfx/camera]
-      - [0xB61C0, data, src/game/world/actor]
-      - [0xB61D0, data, src/game/world/level]
-      - [0xB67F0, data, src/game/gfx/model]
-      - [0xB6800, data, src/game/gfx/ska]
-      - [0xB6840, data, src/game/actors/minotaur]
-      - [0xB6850, data, src/game/actors/cyclops]
-      - [0xB6860, data, src/game/actors/ares]
-      - [0xB6880, data, src/game/actors/npc]
-      - [0xB69A0, data, src/game/world/geometry]
-      - [0xB6A30, data, src/game/world/mojo]
-      - [0xB6A50, data, src/game/ui/dialog]
-      - [0xB7600, data, src/game/player/iolaus]
-      - [0xB7710, data, src/game/player/hercules]
-      - [0xB7840, data, src/game/player/serena]
-      - [0xB8550, data, src/game/ui/pause]
-      - [0xB8E70, data, src/game/core/sched]
-      - [0xB8E80, data, src/game/core/gfxtask]
-      - [0xB8EA0, data, src/game/gfx/effects]
+      - [0xB5880, .data, src/game/core/rumble]
+      - [0xB5900, .data, src/game/gfx/fade]
+      - [0xB5910, .data, src/game/ui/save]
+      - [0xB5980, .data, src/game/gfx/camera]
+      - [0xB61C0, .data, src/game/world/actor]
+      - [0xB61D0, .data, src/game/world/level]
+      - [0xB67F0, .data, src/game/gfx/model]
+      - [0xB6800, .data, src/game/gfx/ska]
+      - [0xB6840, .data, src/game/actors/minotaur]
+      - [0xB6850, .data, src/game/actors/cyclops]
+      - [0xB6860, .data, src/game/actors/ares]
+      - [0xB6880, .data, src/game/actors/npc]
+      - [0xB69A0, .data, src/game/world/geometry]
+      - [0xB6A30, .data, src/game/world/mojo]
+      - [0xB6A50, .data, src/game/ui/dialog]
+      - [0xB7600, .data, src/game/player/iolaus]
+      - [0xB7710, .data, src/game/player/hercules]
+      - [0xB7840, .data, src/game/player/serena]
+      - [0xB8550, .data, src/game/ui/pause]
+      - [0xB8E70, .data, src/game/core/sched]
+      - [0xB8E80, .data, src/game/core/gfxtask]
+      - [0xB8EA0, .data, src/game/gfx/effects]
       - [0xB8EF0, databin, rsp/gspF3DEX_fifo]
       - [0xB96E0, databin, rsp/gspF3DEX2_Rej_fifo]
       - [0xB9AF0, databin, rsp/gspF3DEX2_fifo]
@@ -485,43 +485,43 @@ segments:
       - [0xBCC00, .data, lib/libultra/src/rmon/rmoncmds]
       - [0xBCCE0, .data, lib/libultra/src/rmon/rmonmain]
       - [0xBCCF0, .data, lib/libultra/src/sched/sched]
-      - { start: 0xBCD00, type: bss, vram: 0x800BC100, name: lib/libsn/src/host_io }
-      - { start: 0xBCD00, type: bss, vram: 0x800BCAB0, name: src/game/world/game }
-      - { start: 0xBCD00, type: bss, vram: 0x800C8300, name: src/game/core/memory }
-      - { start: 0xBCD00, type: bss, vram: 0x800CDAD0, name: src/game/gfx/objdraw }
-      - { start: 0xBCD00, type: bss, vram: 0x800CDD10, name: src/game/world/object }
-      - { start: 0xBCD00, type: bss, vram: 0x800EBB40, name: src/game/core/main }
-      - { start: 0xBCD00, type: bss, vram: 0x800F3050, name: src/game/core/resource }
-      - { start: 0xBCD00, type: bss, vram: 0x801012C0, name: src/game/core/heap }
-      - { start: 0xBCD00, type: bss, vram: 0x801012D0, name: src/game/core/rsc }
-      - { start: 0xBCD00, type: bss, vram: 0x801012E0, name: src/game/core/cont }
-      - { start: 0xBCD00, type: bss, vram: 0x80103A80, name: src/game/gfx/draw2d }
-      - { start: 0xBCD00, type: bss, vram: 0x80103BB0, name: src/game/core/audio }
-      - { start: 0xBCD00, type: bss, vram: 0x80145510, name: src/game/core/rumble }
-      - { start: 0xBCD00, type: bss, vram: 0x80145F80, name: src/game/gfx/fade }
-      - { start: 0xBCD00, type: bss, vram: 0x80145FC0, name: src/game/core/zlib_hook }
-      - { start: 0xBCD00, type: bss, vram: 0x80146050, name: src/game/gfx/camera }
-      - { start: 0xBCD00, type: bss, vram: 0x80146170, name: src/game/world/collision }
-      - { start: 0xBCD00, type: bss, vram: 0x801461A0, name: src/game/world/actor }
-      - { start: 0xBCD00, type: bss, vram: 0x80146250, name: src/game/world/level }
-      - { start: 0xBCD00, type: bss, vram: 0x801462C0, name: src/game/gfx/ska }
-      - { start: 0xBCD00, type: bss, vram: 0x80146690, name: src/game/actors/mnem }
-      - { start: 0xBCD00, type: bss, vram: 0x801466A0, name: src/game/actors/minotaur }
-      - { start: 0xBCD00, type: bss, vram: 0x801466B0, name: src/game/actors/ares }
-      - { start: 0xBCD00, type: bss, vram: 0x801466C0, name: src/game/actors/satyr }
-      - { start: 0xBCD00, type: bss, vram: 0x801466E0, name: src/game/actors/npc }
-      - { start: 0xBCD00, type: bss, vram: 0x801467F0, name: src/game/world/geometry }
-      - { start: 0xBCD00, type: bss, vram: 0x80150110, name: src/game/world/mojo }
-      - { start: 0xBCD00, type: bss, vram: 0x80150200, name: src/game/ui/dialog }
-      - { start: 0xBCD00, type: bss, vram: 0x80151900, name: src/game/world/trigger }
-      - { start: 0xBCD00, type: bss, vram: 0x80152080, name: src/game/player/iolaus }
-      - { start: 0xBCD00, type: bss, vram: 0x801522B0, name: src/game/player/hercules }
-      - { start: 0xBCD00, type: bss, vram: 0x80152630, name: src/game/player/serena }
-      - { start: 0xBCD00, type: bss, vram: 0x801526A0, name: src/game/ui/pause }
-      - { start: 0xBCD00, type: bss, vram: 0x801526F0, name: src/game/core/sched }
-      - { start: 0xBCD00, type: bss, vram: 0x801586F0, name: src/game/core/gfxtask }
-      - { start: 0xBCD00, type: bss, vram: 0x8017A980, name: src/game/gfx/effects }
-      - { start: 0xBCD00, type: bss, vram: 0x8017AA30, name: src/tu_8DA70 }
+      - { start: 0xBCD00, type: .bss, vram: 0x800BC100, name: lib/libsn/src/host_io }
+      - { start: 0xBCD00, type: .bss, vram: 0x800BCAB0, name: src/game/world/game }
+      - { start: 0xBCD00, type: .bss, vram: 0x800C8300, name: src/game/core/memory }
+      - { start: 0xBCD00, type: .bss, vram: 0x800CDAD0, name: src/game/gfx/objdraw }
+      - { start: 0xBCD00, type: .bss, vram: 0x800CDD10, name: src/game/world/object }
+      - { start: 0xBCD00, type: .bss, vram: 0x800EBB40, name: src/game/core/main }
+      - { start: 0xBCD00, type: .bss, vram: 0x800F3050, name: src/game/core/resource }
+      - { start: 0xBCD00, type: .bss, vram: 0x801012C0, name: src/game/core/heap }
+      - { start: 0xBCD00, type: .bss, vram: 0x801012D0, name: src/game/core/rsc }
+      - { start: 0xBCD00, type: .bss, vram: 0x801012E0, name: src/game/core/cont }
+      - { start: 0xBCD00, type: .bss, vram: 0x80103A80, name: src/game/gfx/draw2d }
+      - { start: 0xBCD00, type: .bss, vram: 0x80103BB0, name: src/game/core/audio }
+      - { start: 0xBCD00, type: .bss, vram: 0x80145510, name: src/game/core/rumble }
+      - { start: 0xBCD00, type: .bss, vram: 0x80145F80, name: src/game/gfx/fade }
+      - { start: 0xBCD00, type: .bss, vram: 0x80145FC0, name: src/game/core/zlib_hook }
+      - { start: 0xBCD00, type: .bss, vram: 0x80146050, name: src/game/gfx/camera }
+      - { start: 0xBCD00, type: .bss, vram: 0x80146170, name: src/game/world/collision }
+      - { start: 0xBCD00, type: .bss, vram: 0x801461A0, name: src/game/world/actor }
+      - { start: 0xBCD00, type: .bss, vram: 0x80146250, name: src/game/world/level }
+      - { start: 0xBCD00, type: .bss, vram: 0x801462C0, name: src/game/gfx/ska }
+      - { start: 0xBCD00, type: .bss, vram: 0x80146690, name: src/game/actors/mnem }
+      - { start: 0xBCD00, type: .bss, vram: 0x801466A0, name: src/game/actors/minotaur }
+      - { start: 0xBCD00, type: .bss, vram: 0x801466B0, name: src/game/actors/ares }
+      - { start: 0xBCD00, type: .bss, vram: 0x801466C0, name: src/game/actors/satyr }
+      - { start: 0xBCD00, type: .bss, vram: 0x801466E0, name: src/game/actors/npc }
+      - { start: 0xBCD00, type: .bss, vram: 0x801467F0, name: src/game/world/geometry }
+      - { start: 0xBCD00, type: .bss, vram: 0x80150110, name: src/game/world/mojo }
+      - { start: 0xBCD00, type: .bss, vram: 0x80150200, name: src/game/ui/dialog }
+      - { start: 0xBCD00, type: .bss, vram: 0x80151900, name: src/game/world/trigger }
+      - { start: 0xBCD00, type: .bss, vram: 0x80152080, name: src/game/player/iolaus }
+      - { start: 0xBCD00, type: .bss, vram: 0x801522B0, name: src/game/player/hercules }
+      - { start: 0xBCD00, type: .bss, vram: 0x80152630, name: src/game/player/serena }
+      - { start: 0xBCD00, type: .bss, vram: 0x801526A0, name: src/game/ui/pause }
+      - { start: 0xBCD00, type: .bss, vram: 0x801526F0, name: src/game/core/sched }
+      - { start: 0xBCD00, type: .bss, vram: 0x801586F0, name: src/game/core/gfxtask }
+      - { start: 0xBCD00, type: .bss, vram: 0x8017A980, name: src/game/gfx/effects }
+      - { start: 0xBCD00, type: .bss, vram: 0x8017AA30, name: src/tu_8DA70 }
       - { start: 0xBCD00, type: .bss, vram: 0x8017AA40, name: lib/libmus/src/player }
       - { start: 0xBCD00, type: .bss, vram: 0x8017AAB0, name: lib/libmus/src/player_fx }
       - { start: 0xBCD00, type: .bss, vram: 0x8017AAE0, name: lib/libmus/src/aud_dma }

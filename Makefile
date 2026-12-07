@@ -64,7 +64,7 @@ ASN64   := $(PYTHON) tools/modern-asn64/modern-asn64.py
 CPPFLAGS := -nostdinc -undef -P -D__GNUC__=2 -D__OPTIMIZE__ -Dmips -D__mips__ -D__mips \
             -D_MIPS_SZINT=32 -D_MIPS_SZLONG=32 -D_LANGUAGE_C -D_MIPSEB -D__CHAR_UNSIGNED__ \
             -D$(VERSION_DEFINE_$(VERSION)) -DBUILD_VERSION=VERSION_I -DF3DEX_GBI_2 -Iinclude -I. \
-            -Iultralib/include
+            -Iultralib/include -I$(BUILD_DIR)/include
 CFLAGS  := -quiet -G0 -O2
 # game code: no builtins (fabsf is always called, never abs.s); sqrtf -> __builtin_sqrtf in common.h
 $(BUILD_DIR)/src/%.o: CFLAGS += -fno-builtin
@@ -94,9 +94,16 @@ split:
 $(LD_SCRIPT):
 	@echo "Missing $(LD_SCRIPT); run 'make split VERSION=$(VERSION)' first" && false
 
+# image data in the C (`#include "assets/code/<sym>.inc.c"`), written from the ROM
+CODE_INC_STAMP := $(BUILD_DIR)/include/assets/code.stamp
+$(CODE_INC_STAMP): $(BASEROM) atlas/symbols.csv tools/assets/code_inc.py $(shell grep -rl 'assets/code/' src 2>/dev/null)
+	@mkdir -p $(dir $@)
+	$(PYTHON) tools/assets/code_inc.py $(VERSION)
+	@touch $@
+
 .SECONDEXPANSION:
 # C file -> preprocessed -> cc1n64 asm -> object; also rebuilt when its INCLUDE_ASM'd asm changes.
-$(BUILD_DIR)/%.o: %.c $$(wildcard $(ASM_DIR)/nonmatchings/$$*/*.s)
+$(BUILD_DIR)/%.o: %.c $$(wildcard $(ASM_DIR)/nonmatchings/$$*/*.s) | $(CODE_INC_STAMP)
 	@mkdir -p $(dir $@)
 	$(CPP) $(CPPFLAGS) -MMD -MP -MT $@ -MF $(@:.o=.d) -o $(@:.o=.i) $<
 	$(CC1) $(CFLAGS) $(@:.o=.i) -o $(@:.o=.cc.s)

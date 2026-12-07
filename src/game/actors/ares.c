@@ -1,4 +1,11 @@
 #include "common.h"
+#include "ultra64.h"
+#include "types/object.h"
+
+/* .bss in link order, ahead of the headers: cc1n64 emits commons in order of first declaration. */
+static Object *sAresCopy1; /* Ares copies */
+static Object *sAresCopy2;
+
 #include "src/game/actors/ares.h"
 #include "src/game/core/audio.h"
 #include "src/game/world/collision.h"
@@ -24,11 +31,11 @@
  * vars.weapon.trail). Ares (vars.warrior.phase.ares) splits into three: itself and the two copies
  * sAresCopy1 / sAresCopy2. */
 
-extern s32 gAresWave;          /* Ares wave state */
-extern Object *sAresCopy1;      /* Ares copies */
-extern Object *sAresCopy2;
 extern s32 gActorWeaponMtx;
 extern s32 gAresWaveKills;          /* enemies of the current wave defeated */
+
+static s32 gAresWave = 0; /* Ares wave state */
+static u32 D_800B5B24[4] = { 0 };
 
 /* Draws the actor, then its weapon (and the weapon's trail while alive); town people still
  * waiting for their dialog draw no weapon. */

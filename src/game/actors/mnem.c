@@ -1,4 +1,8 @@
 #include "common.h"
+#include "ultra64.h"
+
+static s32 sMnemHurtTimer; /* countdown to the hurt cry */
+
 #include "src/game/actors/mnem.h"
 #include "src/game/core/audio.h"
 #include "src/game/gfx/camera.h"
@@ -26,7 +30,6 @@
 extern s32 gMnemPalmMtxLocal;
 extern s32 gMnemHeadMtxLocal;
 extern s32 gMnemPalmMtx;
-extern s32 sMnemHurtTimer; /* countdown to the hurt cry */
 
 /* Creates the boss at (x, y, z) with model `model`, 1450 units below its resting height. */
 Object *Mnem_Create(s32 x, s32 y, s32 z, s32 model) {

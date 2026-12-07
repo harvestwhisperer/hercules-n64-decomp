@@ -1,4 +1,15 @@
 #include "common.h"
+#include "ultra64.h"
+
+#define INV_SLOTS 12 /* 4 columns x 3 rows */
+
+static s32 gPauseSavedFov; /* field of view of the game, restored when the pause screens close */
+static s32 sPauseDrawBlack; /* draw black behind the pause screen (set when switching screens) */
+static s32 sPauseFadeStep; /* fade step of the pause screen */
+static s32 gInventoryPage[INV_SLOTS]; /* item in each inventory slot, -1 = empty */
+s32 gPauseScreen; /* pause screen shown: 0 none, 1-4 debug menus, 5 inventory, 6 map, 7 Vital Statistics */
+void *gPauseHeapReserve; /* buffer freed while a pause screen is shown (malloc'd again on leaving) */
+
 #include "src/game/core/audio.h"
 #include "src/game/core/cont.h"
 #include "src/game/ui/dialog.h"
@@ -31,19 +42,92 @@
 #define NEXT_INVENTORY 4
 #define NEXT_MAP 5
 
-#define INV_SLOTS 12 /* 4 columns x 3 rows */
-
-extern s32 gPauseSavedFov;            /* field of view of the game, restored when the pause screens close */
-extern s32 sPauseDrawBlack;            /* draw black behind the pause screen (set when switching screens) */
-extern s32 sPauseFadeStep;            /* fade step of the pause screen */
-extern s32 gInventoryPage[INV_SLOTS]; /* item in each inventory slot, -1 = empty */
-
 extern s32 gLanguage; /* language */
 
-extern PauseMenu gPauseMenu; /* PAUSED */
-extern PauseMenu gLevelSelect1; /* LEVEL SELECT 1 */
-extern PauseMenu gLevelSelect2; /* LEVEL SELECT 2 */
-extern PauseMenu gLevelSelect3; /* LEVEL SELECT 3 */
+/* PAUSED */
+static PauseMenu gPauseMenu = {
+    6,
+    "PAUSED",
+    {
+        { "Level Select 1", 0, Pause_LevelSelect1 },
+        { "Level Select 2", 0, Pause_LevelSelect2 },
+        { "Level Select 3", 0, Pause_LevelSelect3 },
+        { "Inventory", 0, Pause_OpenInventory },
+        { "Map", 0, Pause_OpenMap },
+        { "Vital Statistics", 0, Pause_OpenStats },
+    },
+};
+/* LEVEL SELECT 1 */
+static PauseMenu gLevelSelect1 = {
+    17,
+    "LEVEL SELECT 1",
+    {
+        { "Farm", 0, LevelSelect_Go },
+        { "Forest Path", 1, LevelSelect_Go },
+        { "Traycus", 2, LevelSelect_Go },
+        { "Ruins Path", 3, LevelSelect_Go },
+        { "Nespa", 4, LevelSelect_Go },
+        { "Road To Thrace", 6, LevelSelect_Go },
+        { "Thrace", 7, LevelSelect_Go },
+        { "Snowy Mountain Pass", 8, LevelSelect_Go },
+        { "Alpsius", 9, LevelSelect_Go },
+        { "Seaside Path", 11, LevelSelect_Go },
+        { "San Tomanicus", 12, LevelSelect_Go },
+        { "Mount Olympus", 18, LevelSelect_Go },
+        { "Labyrinth", 19, LevelSelect_Go },
+        { "Mnemosyne's Lair", 20, LevelSelect_Go },
+        { "Hephaestus' Forge", 21, LevelSelect_Go },
+        { "Gigantus' Lair", 22, LevelSelect_Go },
+        { "Asterius' Lair", 23, LevelSelect_Go },
+    },
+};
+/* LEVEL SELECT 2 */
+static PauseMenu gLevelSelect2 = {
+    13,
+    "LEVEL SELECT 2",
+    {
+        { "Ares' Lair", 45, LevelSelect_Go },
+        { "Cave", 46, LevelSelect_Go },
+        { "Cyclops Lair", 47, LevelSelect_Go },
+        { "Garden of Shrines", 50, LevelSelect_Go },
+        { "Braxis' Lair", 51, LevelSelect_Go },
+        { "Asterius' Maze", 52, LevelSelect_Go },
+        { "Gigantus' Maze", 53, LevelSelect_Go },
+        { "Gryphus' Lair", 54, LevelSelect_Go },
+        { "Room 21", 55, LevelSelect_Go },
+        { "Room 22", 56, LevelSelect_Go },
+        { "Room 23", 57, LevelSelect_Go },
+        { "Room 24", 58, LevelSelect_Go },
+        { "Room 25", 59, LevelSelect_Go },
+    },
+};
+/* LEVEL SELECT 3 */
+static PauseMenu gLevelSelect3 = {
+    20,
+    "LEVEL SELECT 3",
+    {
+        { "Room 1", 24, LevelSelect_Go },
+        { "Room 2", 25, LevelSelect_Go },
+        { "Room 3", 26, LevelSelect_Go },
+        { "Room 4", 27, LevelSelect_Go },
+        { "Room 5", 28, LevelSelect_Go },
+        { "Room 6", 29, LevelSelect_Go },
+        { "Room 7", 30, LevelSelect_Go },
+        { "Room 8", 31, LevelSelect_Go },
+        { "Room 9", 32, LevelSelect_Go },
+        { "Room 10", 33, LevelSelect_Go },
+        { "Room 11", 34, LevelSelect_Go },
+        { "Room 12", 35, LevelSelect_Go },
+        { "Room 13", 36, LevelSelect_Go },
+        { "Room 14", 37, LevelSelect_Go },
+        { "Room 15", 38, LevelSelect_Go },
+        { "Room 16", 39, LevelSelect_Go },
+        { "Room 17", 40, LevelSelect_Go },
+        { "Room 18", 41, LevelSelect_Go },
+        { "Room 19", 42, LevelSelect_Go },
+        { "Room 20", 43, LevelSelect_Go },
+    },
+};
 
 /* Per-frame function (update) of the pause object: opens the pause screens on START and handles
  * their input. */

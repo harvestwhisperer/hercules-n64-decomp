@@ -1138,7 +1138,6 @@ D_80004C30,rodata,80004C30,80004C30,80004C30,80004C60,,src/game/math/quat,,auto,
 D_80004C34,rodata,80004C34,80004C34,80004C34,80004C64,,src/game/math/quat,,auto,
 D_80004C38,rodata,80004C38,80004C38,80004C38,80004C68,,src/game/math/quat,,auto,
 D_80004C40,rodata,80004C40,80004C40,80004C40,80004C70,,src/game/math/quat,,auto,
-D_80004C48,rodata,80004C48,80004C48,80004C48,80004C78,,src/game/math/quat,,auto,
 D_80004C50,rodata,80004C50,80004C50,80004C50,80004C80,,src/game/ui/dialog,,auto,"character-name strings, referenced only from pointers in dialog .data; object start"
 D_80004CC0,rodata,80004CC0,80004CC0,80004CC0,80004CF0,,src/game/ui/dialog,,auto,object start before the first referenced label
 D_80004CC4,rodata,80004CC4,80004CC4,80004CC4,80004CF4,,src/game/ui/dialog,,auto,
@@ -1154,7 +1153,6 @@ D_80004DCC,rodata,80004DCC,80004DCC,80004DCC,80004DFC,,src/game/ui/dialog,,auto,
 D_80004DEC,rodata,80004DEC,80004DEC,80004DEC,80004E1C,,src/game/ui/dialog,,auto,
 D_80004E10,rodata,80004E10,80004E10,80004E10,80004E40,,src/game/ui/dialog,,auto,
 jtbl_80004E18,rodata,80004E18,80004E18,80004E18,80004E48,,src/game/ui/dialog,,auto,
-D_80004E2C,rodata,80004E2C,80004E2C,80004E2C,80004E5C,,src/game/ui/dialog,,auto,
 D_80004E30,rodata,80004E30,80004E30,80004E30,80004E60,,src/game/ui/dialog,,auto,
 D_80004E3C,rodata,80004E3C,80004E3C,80004E3C,80004E6C,,src/game/ui/dialog,,auto,
 D_80004E48,rodata,80004E48,80004E48,80004E48,80004E78,,src/game/ui/dialog,,auto,
@@ -1168,7 +1166,7 @@ D_80004F08,rodata,80004F08,80004F08,80004F08,80004F38,,src/game/ui/dialog,,auto,
 D_80004F2C,rodata,80004F2C,80004F2C,80004F2C,80004F5C,,src/game/ui/dialog,,auto,
 D_80004F54,rodata,80004F54,80004F54,80004F54,80004F84,,src/game/ui/dialog,,auto,
 jtbl_80004F80,rodata,80004F80,80004F80,80004F80,80004FB0,,src/game/ui/dialog,,auto,
-D_80004FB0,rodata,80004FB0,80004FB0,80004FB0,80004FE0,,src/game/world/trigger,,auto,
+D_80004FB0,rodata,80004FB0,80004FB0,80004FB0,80004FE0,0x10,src/game/world/trigger,,auto,
 D_80004FC0,rodata,80004FC0,80004FC0,80004FC0,80004FF0,0xF,src/game/player/iolaus,,auto,"""DLIOLAS_THRACE"", referenced only from tu_66C50 .data; object start"
 D_80004FD0,rodata,80004FD0,80004FD0,80004FD0,80005000,0xE,src/game/player/iolaus,,auto,
 D_80004FE0,rodata,80004FE0,80004FE0,80004FE0,80005010,0x10,src/game/player/iolaus,,auto,
@@ -3504,7 +3502,7 @@ gObjPoolStart,data,800A8898,800A8898,800A89D8,800A8EB8,0x4,src/game/world/object
 gObjPoolEnd,data,800A889C,800A889C,800A89DC,800A8EBC,0x4,src/game/world/object,,tentative,
 sObjPoolLast,data,800A88A0,800A88A0,800A89E0,800A8EC0,0x4,src/game/world/object,,tentative,
 D_800A88B0,data,800A88B0,800A88B0,800A89F0,800A8ED0,,src/game/core/main,,auto,object start (end display list)
-gTexGenTexture,data,800A88B8,800A88B8,800A89F8,800A8ED8,,,,tentative,
+gTexGenTexture,data,800A88B8,800A88B8,800A89F8,800A8ED8,0x200,,,tentative,
 D_800A8D48,data,800A8D48,800A8D48,800A8E88,800A9368,,src/game/core/main,,auto,
 D_800A8DD0,data,800A8DD0,800A8DD0,800A8F10,800A93F0,,src/game/core/main,,auto,
 D_800A8E50,data,800A8E50,800A8E50,800A8F90,800A9470,,src/game/core/main,,auto,object start before the first referenced label
@@ -3519,7 +3517,7 @@ D_800A91C0,data,800A91C0,800A91C0,800A9300,800A97E0,,src/game/core/main,,auto,
 D_800A91C8,data,800A91C8,800A91C8,800A9308,800A97E8,,src/game/core/main,,auto,
 D_800A91D8,data,800A91D8,800A91D8,800A9318,800A97F8,,src/game/core/main,,auto,
 sRspInitDL,data,800A9200,800A9200,800A9340,800A9820,0x40,src/game/core/main,,tentative,RSP init display list
-sRdpInitDL,data,800A9240,800A9240,800A9380,800A9860,0xD0,src/game/core/main,,tentative,RDP init display list
+sRdpInitDL,data,800A9240,800A9240,800A9380,800A9860,0xA0,src/game/core/main,,tentative,RDP init display list
 gClearFramebuffer,data,800A9310,800A9310,800A9450,800A9930,0x4,src/game/core/main,,tentative,
 sFrameTlut,data,800A9314,800A9314,800A9454,800A9934,0x200,src/game/core/main,,tentative,u16[256] TLUT loaded every frame
 sFrameMs,data,800A9518,800A9518,800A9658,800A9B38,0x4,src/game/core/main,,tentative,
@@ -3563,7 +3561,7 @@ sPakLockHeld,data,800AE04C,800AE04C,800AE18C,800AE66C,0x4,src/game/core/cont,,te
 gPakCharTable,data,800AE050,800AE050,800AE190,800AE670,,src/game/core/cont,,tentative,
 sPakRepairTried,data,800AE084,800AE084,800AE1C4,800AE6A4,0x4,src/game/core/cont,,tentative,
 sDigitChars,data,800AE090,800AE090,800AE1D0,800AE6B0,,src/game/core/string,,tentative,
-gFont0Glyphs,data,800AE0B0,800AE0B0,800AE1F0,800AE6D0,,,,tentative,
+gFont0Glyphs,data,800AE0B0,800AE0B0,800AE1F0,800AE6D0,0x5E80,,,tentative,
 gFontDigitsGlyphs,data,800B3F30,800B3F30,800B4070,800B4550,0x460,src/game/gfx/draw2d,,tentative,
 gFont0,data,800B4390,800B4390,800B44D0,800B49B0,0x10,src/game/gfx/draw2d,,tentative,
 gFontDigits,data,800B43A0,800B43A0,800B44E0,800B49C0,0x10,src/game/gfx/draw2d,,tentative,
@@ -3776,24 +3774,24 @@ sched_count,data,800BBFB0,800BBFB0,800BC0F0,800BC5D0,0x4,lib/libultra/src/sched/
 dp_busy,data,800BBFB4,800BBFB4,800BC0F4,800BC5D4,0x4,lib/libultra/src/sched/sched,static,lib,
 dpCount,data,800BBFB8,800BBFB8,800BC0F8,800BC5D8,0x4,lib/libultra/src/sched/sched,static,lib,
 sched_firsttime,data,800BBFBC,800BBFBC,800BC0FC,800BC5DC,0x4,lib/libultra/src/sched/sched,static,lib,
-spin_count,bss,800BBFC0,800BBFC0,800BC100,800BC5E0,0x4,lib/libsn/src/host_io,global,tentative,
+spin_count,bss,800BBFC0,800BBFC0,800BC100,800BC5E0,0x4,lib/libsn/src/host_io,static,tentative,
 host_context,bss,800BBFD0,800BBFD0,800BC110,800BC5F0,,,global,tentative,"HostContext (include/types/libsn.h, 0x340): CPU context of the SN monitor; host_saved_sr, host_monitor_running/armed and host_exc_mask are aliases of fields the code reaches by symbol"
-host_saved_sr,bss,800BC148,800BC148,800BC288,800BC768,,lib/libsn/src/host_io,,tentative,"host_context+0x178 = cop0[C0_SR].w[0], the upper half of the saved Status; MON_HALT clears its bit 0, which has no effect (the handler restores Status with ld/mtc0, which takes the low half)"
-host_monitor_running,bss,800BC2F0,800BC2F0,800BC430,800BC910,,lib/libsn/src/host_io,,tentative,"u8 monitor flag: 1 at host_iface_init, 0 on MON_HALT/MON_CLEAR; status bits 16-23"
-host_monitor_armed,bss,800BC2F2,800BC2F2,800BC432,800BC912,,lib/libsn/src/host_io,,tentative,"u8 monitor armed: 0xFF at init/MON_ARM, 0 on MON_DISARM/HALT/CLEAR; host_monitor_service returns only when set"
+host_saved_sr,bss,800BC148,800BC148,800BC288,800BC768,,lib/libsn/src/host_io,global,tentative,"host_context+0x178 = cop0[C0_SR].w[0], the upper half of the saved Status; MON_HALT clears its bit 0, which has no effect (the handler restores Status with ld/mtc0, which takes the low half)"
+host_monitor_running,bss,800BC2F0,800BC2F0,800BC430,800BC910,,lib/libsn/src/host_io,global,tentative,"u8 monitor flag: 1 at host_iface_init, 0 on MON_HALT/MON_CLEAR; status bits 16-23"
+host_monitor_armed,bss,800BC2F2,800BC2F2,800BC432,800BC912,,lib/libsn/src/host_io,global,tentative,"u8 monitor armed: 0xFF at init/MON_ARM, 0 on MON_DISARM/HALT/CLEAR; host_monitor_service returns only when set"
 host_exc_mask,bss,800BC308,800BC308,800BC448,800BC928,,,global,tentative,
-host_monitor_stack,bss,800BC310,800BC310,800BC450,800BC930,0x640,lib/libsn/src/host_io,,tentative,"stack of the SN monitor: host_exc_handler sets $sp to its end (D_800BC950, the start of game.c .bss) before calling host_monitor_service"
+host_monitor_stack,bss,800BC310,800BC310,800BC450,800BC930,0x640,lib/libsn/src/host_io,global,tentative,"stack of the SN monitor: host_exc_handler sets $sp to its end (D_800BC950, the start of game.c .bss) before calling host_monitor_service"
 D_800BC950,bss,800BC950,800BC950,800BCA90,800BCF70,,,global,auto,
-sSwitchOldPlayer,bss,800BC970,800BC970,800BCAB0,800BCF90,0x4,src/game/world/game,,tentative,
-sSwitchNewPlayer,bss,800BC974,800BC974,800BCAB4,800BCF94,0x4,src/game/world/game,,tentative,
-sSwitchOldPos,bss,800BC980,800BC980,800BCAC0,800BCFA0,0xC,src/game/world/game,,tentative,
-sSwitchNewPos,bss,800BC990,800BC990,800BCAD0,800BCFB0,0xC,src/game/world/game,,tentative,
-sSwitchOldType,bss,800BC99C,800BC99C,800BCADC,800BCFBC,0x4,src/game/world/game,,tentative,
-sSwitchNewType,bss,800BC9A0,800BC9A0,800BCAE0,800BCFC0,0x4,src/game/world/game,,tentative,
-sSwitchOldHeading,bss,800BC9A4,800BC9A4,800BCAE4,800BCFC4,0x4,src/game/world/game,,tentative,
-sSwitchNewHeading,bss,800BC9A8,800BC9A8,800BCAE8,800BCFC8,0x4,src/game/world/game,,tentative,
-sSlideStickQuadrant,bss,800BC9AC,800BC9AC,800BCAEC,800BCFCC,0x4,src/game/world/game,,tentative,
-sPickupItem,bss,800BC9B0,800BC9B0,800BCAF0,800BCFD0,0x4,src/game/world/game,,tentative,
+sSwitchOldPlayer,bss,800BC970,800BC970,800BCAB0,800BCF90,0x4,src/game/world/game,static,tentative,
+sSwitchNewPlayer,bss,800BC974,800BC974,800BCAB4,800BCF94,0x4,src/game/world/game,static,tentative,
+sSwitchOldPos,bss,800BC980,800BC980,800BCAC0,800BCFA0,0xC,src/game/world/game,static,tentative,
+sSwitchNewPos,bss,800BC990,800BC990,800BCAD0,800BCFB0,0xC,src/game/world/game,static,tentative,
+sSwitchOldType,bss,800BC99C,800BC99C,800BCADC,800BCFBC,0x4,src/game/world/game,static,tentative,
+sSwitchNewType,bss,800BC9A0,800BC9A0,800BCAE0,800BCFC0,0x4,src/game/world/game,static,tentative,
+sSwitchOldHeading,bss,800BC9A4,800BC9A4,800BCAE4,800BCFC4,0x4,src/game/world/game,static,tentative,
+sSwitchNewHeading,bss,800BC9A8,800BC9A8,800BCAE8,800BCFC8,0x4,src/game/world/game,static,tentative,
+sSlideStickQuadrant,bss,800BC9AC,800BC9AC,800BCAEC,800BCFCC,0x4,src/game/world/game,static,tentative,
+sPickupItem,bss,800BC9B0,800BC9B0,800BCAF0,800BCFD0,0x4,src/game/world/game,static,tentative,
 gViewRotInv,bss,800BC9C0,800BC9C0,800BCB00,800BCFE0,0x24,,global,tentative,
 gStickIdleFrames,bss,800BC9E4,800BC9E4,800BCB24,800BD004,0x4,,global,tentative,
 gCarryMtx,bss,800BC9E8,800BC9E8,800BCB28,800BD008,0x40,,global,tentative,
@@ -3913,7 +3911,7 @@ gCameraSnap,bss,800BDD50,800BDD50,800BDE90,800BE378,0x4,src/game/world/game,glob
 gMnemPalmMtx,bss,800BDD54,800BDD54,800BDE94,800BE37C,0x4,,global,tentative,
 gSpawnAsDialogTarget,bss,800BDD58,800BDD58,800BDE98,800BE380,0x4,,global,tentative,
 gSfxVolume,bss,800BDD5C,800BDD5C,800BDE9C,800BE384,0x4,,global,tentative,effects volume (audio fades); the kill counters D_800BDD60 follow it
-gSpawnGroupKills,bss,800BDD60,800BDD60,800BDEA0,800BE388,0x20,src/game/world/game,,tentative,s32[8] kills per spawn group 1..8 (Object.unk_34 - 1)
+gSpawnGroupKills,bss,800BDD60,800BDD60,800BDEA0,800BE388,0x20,src/game/world/game,global,tentative,s32[8] kills per spawn group 1..8 (Object.unk_34 - 1)
 gCameraRestorePending,bss,800BDDB0,800BDDB0,800BDEF0,800BE3D8,0x4,src/game/world/game,global,tentative,
 gSavedCameraHoldPos,bss,800BDDB8,800BDDB8,800BDEF8,800BE3E0,0xC,,global,tentative,
 gDialogBoxLoaded,bss,800BDDC4,800BDDC4,800BDF04,800BE3EC,0x4,,global,tentative,
@@ -3938,9 +3936,9 @@ gMnemAimTarget,bss,800BDEA0,800BDEA0,800BDFE0,800BE4C8,0x4,src/game/world/game,g
 gGenObjCameraCount,bss,800BDEA4,800BDEA4,800BDFE4,800BE4CC,0x4,src/game/world/game,global,tentative,
 gRotMats,bss,800BDEA8,800BDEA8,800BDFE8,800BE4D0,0xA000,,global,named,
 gInteractIconReady,bss,,,,800BE008,,,,tentative,
-gLevelBoundsMin,bss,800C7EA8,800C7EA8,800C7FE8,800C84D0,0xC,src/game/world/game,,tentative,
+gLevelBoundsMin,bss,800C7EA8,800C7EA8,800C7FE8,800C84D0,0xC,src/game/world/game,global,tentative,
 gSavedStickIdleFrames,bss,800C7EB4,800C7EB4,800C7FF4,800C84DC,0x4,,global,tentative,
-gLevelBoundsMax,bss,800C7EB8,800C7EB8,800C7FF8,800C84E0,0xC,src/game/world/game,,tentative,
+gLevelBoundsMax,bss,800C7EB8,800C7EB8,800C7FF8,800C84E0,0xC,src/game/world/game,global,tentative,
 gFloorNormal,bss,800C7EC8,800C7EC8,800C8008,800C84F0,0xC,src/game/world/game,global,tentative,
 gShadowObjects,bss,800C7ED8,800C7ED8,800C8018,800C8500,0xC8,,global,tentative,
 gSfxVolumeMax,bss,800C7FA0,800C7FA0,800C80E0,800C85C8,0x4,src/game/world/game,global,tentative,
@@ -3959,186 +3957,186 @@ D_800C8198,bss,800C8198,800C8198,800C82D8,800C87C0,0x4,,global,auto,
 gWeatherDrift,bss,800C81A0,800C81A0,800C82E0,800C87C8,0xC,,global,tentative,weather drift velocity
 gBraxisJawMtxLocal,bss,800C81AC,800C81AC,800C82EC,800C87D4,0x4,,global,tentative,
 gDialogObj,bss,800C81B0,800C81B0,800C82F0,800C87D8,0x4,src/game/world/game,global,tentative,
-D_800C81C0,bss,800C81C0,800C81C0,800C8300,800C87E0,0x4,src/game/core/memory,,auto,
-D_800C81C4,bss,800C81C4,800C81C4,800C8304,800C87E4,0x4,src/game/core/memory,,auto,
+D_800C81C0,bss,800C81C0,800C81C0,800C8300,800C87E0,0x4,src/game/core/memory,static,auto,
+D_800C81C4,bss,800C81C4,800C81C4,800C8304,800C87E4,0x4,src/game/core/memory,static,auto,
 gDynVtxTop,bss,800C81C8,800C81C8,800C8308,800C87E8,0x4,src/game/core/memory,global,tentative,dynamic vertex stack top (MEMORY.c message)
 gDynVtx,bss,800C81D0,800C81D0,800C8310,800C87F0,0x4000,,global,tentative,dynamic vertex stack: Vtx[0x400]
 gDisplayListLimits,bss,800CC1D0,800CC1D0,800CC310,800CC7F0,0x8,src/game/core/memory,global,tentative,ends of D_800CC1E0's buffers less 1000 bytes
 gDisplayListBuffers,bss,800CC1E0,800CC1E0,800CC320,800CC800,0x8,src/game/core/memory,global,tentative,two 0x18000-byte malloc buffers (func_80011120)
 gDynVtxFrameBase,bss,800CC1E8,800CC1E8,800CC328,800CC808,0x4,src/game/core/memory,global,tentative,
-D_800CC1EC,bss,800CC1EC,800CC1EC,800CC32C,800CC80C,0x4,src/game/core/memory,,auto,
-D_800CC1F0,bss,800CC1F0,800CC1F0,800CC330,800CC810,0x4,src/game/core/memory,,auto,
-D_800CC1F4,bss,800CC1F4,800CC1F4,800CC334,800CC814,0x4,src/game/core/memory,,auto,
-D_800CCB70,bss,800CCB70,800CCB70,800CCCB0,800CD190,0x4,src/game/core/memory,,auto,
-D_800CCB74,bss,800CCB74,800CCB74,800CCCB4,800CD194,0x4,src/game/core/memory,,auto,
-D_800CCB78,bss,800CCB78,800CCB78,800CCCB8,800CD198,,src/game/core/memory,,auto,
-sLightningActive,bss,800CD990,800CD990,800CDAD0,800CDFB0,0x4,src/game/gfx/objdraw,,tentative,
-sTexScrollS,bss,800CD994,800CD994,800CDAD4,800CDFB4,0x4,src/game/gfx/objdraw,,tentative,
-sTexScrollT,bss,800CD998,800CD998,800CDAD8,800CDFB8,0x4,src/game/gfx/objdraw,,tentative,
-sSavedAmbient,bss,800CD9A8,800CD9A8,800CDAE8,800CDFC8,0x3,src/game/gfx/objdraw,,tentative,
-sSavedLight1Color,bss,800CD9AC,800CD9AC,800CDAEC,800CDFCC,0x3,src/game/gfx/objdraw,,tentative,
-sTintR,bss,800CD9B0,800CD9B0,800CDAF0,800CDFD0,0x4,src/game/gfx/objdraw,,tentative,
-sTintG,bss,800CD9B4,800CD9B4,800CDAF4,800CDFD4,0x4,src/game/gfx/objdraw,,tentative,
-sTintB,bss,800CD9B8,800CD9B8,800CDAF8,800CDFD8,0x4,src/game/gfx/objdraw,,tentative,
+D_800CC1EC,bss,800CC1EC,800CC1EC,800CC32C,800CC80C,0x4,src/game/core/memory,global,auto,
+D_800CC1F0,bss,800CC1F0,800CC1F0,800CC330,800CC810,0x4,src/game/core/memory,global,auto,
+D_800CC1F4,bss,800CC1F4,800CC1F4,800CC334,800CC814,0x4,src/game/core/memory,global,auto,
+D_800CCB70,bss,800CCB70,800CCB70,800CCCB0,800CD190,0x4,src/game/core/memory,global,auto,
+D_800CCB74,bss,800CCB74,800CCB74,800CCCB4,800CD194,0x4,src/game/core/memory,global,auto,
+D_800CCB78,bss,800CCB78,800CCB78,800CCCB8,800CD198,,src/game/core/memory,global,auto,
+sLightningActive,bss,800CD990,800CD990,800CDAD0,800CDFB0,0x4,src/game/gfx/objdraw,static,tentative,
+sTexScrollS,bss,800CD994,800CD994,800CDAD4,800CDFB4,0x4,src/game/gfx/objdraw,static,tentative,
+sTexScrollT,bss,800CD998,800CD998,800CDAD8,800CDFB8,0x4,src/game/gfx/objdraw,static,tentative,
+sSavedAmbient,bss,800CD9A8,800CD9A8,800CDAE8,800CDFC8,0x3,src/game/gfx/objdraw,static,tentative,
+sSavedLight1Color,bss,800CD9AC,800CD9AC,800CDAEC,800CDFCC,0x3,src/game/gfx/objdraw,static,tentative,
+sTintR,bss,800CD9B0,800CD9B0,800CDAF0,800CDFD0,0x4,src/game/gfx/objdraw,static,tentative,
+sTintG,bss,800CD9B4,800CD9B4,800CDAF4,800CDFD4,0x4,src/game/gfx/objdraw,static,tentative,
+sTintB,bss,800CD9B8,800CD9B8,800CDAF8,800CDFD8,0x4,src/game/gfx/objdraw,static,tentative,
 sObjAltFirst,bss,800CDBD0,800CDBD0,800CDD10,800CE1F0,0x4,src/game/world/object,static,tentative,
-sObjPool,bss,800CDBD8,800CDBD8,800CDD18,800CE1F8,0x1DE20,src/game/world/object,,tentative,
+sObjPool,bss,800CDBD8,800CDBD8,800CDD18,800CE1F8,0x1DE20,src/game/world/object,static,tentative,
 sObjAltEnd,bss,800EB9F8,800EB9F8,800EBB38,800EC018,0x4,src/game/world/object,static,tentative,
-sIdleThread,bss,800EBA00,800EBA00,800EBB40,800EC020,0x1B0,src/game/core/main,,tentative,idle thread
-sIdleStack,bss,800EBBB0,800EBBB0,800EBCF0,800EC1D0,0x1000,src/game/core/main,,tentative,idle thread stack
-sMainThread,bss,800ECBB0,800ECBB0,800ECCF0,800ED1D0,0x1B0,src/game/core/main,,tentative,main thread
-sMainStack,bss,800ECD60,800ECD60,800ECEA0,800ED380,0x2000,src/game/core/main,,tentative,main thread stack
-sPiMesgBuf,bss,800EED60,800EED60,800EEEA0,800EF380,0x20,src/game/core/main,,tentative,PI manager OSMesg[8]
-sPiMesgQueue,bss,800EED80,800EED80,800EEEC0,800EF3A0,0x18,src/game/core/main,,tentative,PI manager queue
-sPreNmiThread,bss,800EEDA0,800EEDA0,800EEEE0,800EF3C0,0x1B0,src/game/core/main,,tentative,pre-NMI thread
-sPreNmiStack,bss,800EEF50,800EEF50,800EF090,800EF570,0x400,src/game/core/main,,tentative,pre-NMI thread stack
-sPreNmiQueue,bss,800EF350,800EF350,800EF490,800EF970,0x18,src/game/core/main,,tentative,pre-NMI event queue
-sPreNmiMesgBuf,bss,800EF368,800EF368,800EF4A8,800EF988,0x4,src/game/core/main,,tentative,
-sDisplayListLimit,bss,800F0388,800F0388,800F04C8,800F09A8,0x4,src/game/core/main,,tentative,
+sIdleThread,bss,800EBA00,800EBA00,800EBB40,800EC020,0x1B0,src/game/core/main,static,tentative,idle thread
+sIdleStack,bss,800EBBB0,800EBBB0,800EBCF0,800EC1D0,0x1000,src/game/core/main,static,tentative,idle thread stack
+sMainThread,bss,800ECBB0,800ECBB0,800ECCF0,800ED1D0,0x1B0,src/game/core/main,static,tentative,main thread
+sMainStack,bss,800ECD60,800ECD60,800ECEA0,800ED380,0x2000,src/game/core/main,static,tentative,main thread stack
+sPiMesgBuf,bss,800EED60,800EED60,800EEEA0,800EF380,0x20,src/game/core/main,static,tentative,PI manager OSMesg[8]
+sPiMesgQueue,bss,800EED80,800EED80,800EEEC0,800EF3A0,0x18,src/game/core/main,static,tentative,PI manager queue
+sPreNmiThread,bss,800EEDA0,800EEDA0,800EEEE0,800EF3C0,0x1B0,src/game/core/main,static,tentative,pre-NMI thread
+sPreNmiStack,bss,800EEF50,800EEF50,800EF090,800EF570,0x400,src/game/core/main,static,tentative,pre-NMI thread stack
+sPreNmiQueue,bss,800EF350,800EF350,800EF490,800EF970,0x18,src/game/core/main,static,tentative,pre-NMI event queue
+sPreNmiMesgBuf,bss,800EF368,800EF368,800EF4A8,800EF988,0x4,src/game/core/main,static,tentative,
+sDisplayListLimit,bss,800F0388,800F0388,800F04C8,800F09A8,0x4,src/game/core/main,static,tentative,
 gSched,bss,800F0390,800F0390,800F04D0,800F09B0,0x680,src/game/core/main,global,tentative,
-D_800F0A10,bss,800F0A10,800F0A10,800F0B50,800F1030,0x4,src/game/core/main,,auto,
+D_800F0A10,bss,800F0A10,800F0A10,800F0B50,800F1030,0x4,src/game/core/main,global,auto,
 gDramStack,bss,800F0A18,800F0A18,800F0B58,800F1038,0x400,,global,tentative,
-sNtscXScale,bss,800F0E18,800F0E18,800F0F58,800F1438,0x4,src/game/core/main,,tentative,
-sNtscYScale,bss,800F0E1C,800F0E1C,800F0F5C,800F143C,0x4,src/game/core/main,,tentative,
-sClearFillColor,bss,800F0E20,800F0E20,800F0F60,800F1440,0x4,src/game/core/main,,tentative,
-sPerspNorm,bss,800F0E24,800F0E24,800F0F64,800F1444,0x2,src/game/core/main,,tentative,
-sShakeAmplitude,bss,800F0E28,800F0E28,800F0F68,800F1448,0x4,src/game/core/main,,tentative,
+sNtscXScale,bss,800F0E18,800F0E18,800F0F58,800F1438,0x4,src/game/core/main,global,tentative,
+sNtscYScale,bss,800F0E1C,800F0E1C,800F0F5C,800F143C,0x4,src/game/core/main,global,tentative,
+sClearFillColor,bss,800F0E20,800F0E20,800F0F60,800F1440,0x4,src/game/core/main,global,tentative,
+sPerspNorm,bss,800F0E24,800F0E24,800F0F64,800F1444,0x2,src/game/core/main,global,tentative,
+sShakeAmplitude,bss,800F0E28,800F0E28,800F0F68,800F1448,0x4,src/game/core/main,global,tentative,
 gDmaMesgQueue,bss,800F0E30,800F0E30,800F0F70,800F1450,0x18,src/game/core/main,global,tentative,PI DMA queue (PiDmaRead)
-sLastFrameTime,bss,800F0E48,800F0E48,800F0F88,800F1468,0x8,src/game/core/main,,tentative,
+sLastFrameTime,bss,800F0E48,800F0E48,800F0F88,800F1468,0x8,src/game/core/main,global,tentative,
 gYieldBuffer,bss,800F0E50,800F0E50,800F0F90,800F1470,0xC00,,global,tentative,
 gDisplayListHead,bss,800F1A80,800F1A80,800F1BC0,800F20A0,0x4,src/game/core/main,global,tentative,
-sViewMatrices,bss,800F1A98,800F1A98,800F1BD8,800F20B8,0x2E0,src/game/core/main,,tentative,double-buffered projection/view matrices
-sDisplayListSize,bss,800F1D78,800F1D78,800F1EB8,800F2398,0x4,src/game/core/main,,tentative,
-gDisplayListStart,bss,800F1D84,800F1D84,800F1EC4,800F23A4,0x4,src/game/core/main,,tentative,
-sDmaMesgBuf,bss,800F1D90,800F1D90,800F1ED0,800F23B0,0x4,src/game/core/main,,tentative,
-D_800F1DB8,bss,800F1DB8,800F1DB8,800F1EF8,800F23D8,0x4,src/game/core/main,,auto,
-sGfxTasks,bss,800F1DC0,800F1DC0,800F1F00,800F23E0,0xB0,src/game/core/main,,tentative,ScTask[2] graphics tasks
+sViewMatrices,bss,800F1A98,800F1A98,800F1BD8,800F20B8,0x2E0,src/game/core/main,global,tentative,double-buffered projection/view matrices
+sDisplayListSize,bss,800F1D78,800F1D78,800F1EB8,800F2398,0x4,src/game/core/main,global,tentative,
+gDisplayListStart,bss,800F1D84,800F1D84,800F1EC4,800F23A4,0x4,src/game/core/main,global,tentative,
+sDmaMesgBuf,bss,800F1D90,800F1D90,800F1ED0,800F23B0,0x4,src/game/core/main,global,tentative,
+D_800F1DB8,bss,800F1DB8,800F1DB8,800F1EF8,800F23D8,0x4,src/game/core/main,global,auto,
+sGfxTasks,bss,800F1DC0,800F1DC0,800F1F00,800F23E0,0xB0,src/game/core/main,global,tentative,ScTask[2] graphics tasks
 gFramebuffers,bss,800F1E70,800F1E70,800F1FB0,800F2490,0x8,src/game/core/main,global,tentative,
-sCurViewMatrices,bss,800F1E78,800F1E78,800F1FB8,800F2498,0x4,src/game/core/main,,tentative,
-sSegment1Base,bss,800F1E80,800F1E80,800F1FC0,800F24A0,0x4,src/game/core/main,static,tentative,
-sFrameDoneMs,bss,800F1E90,800F1E90,800F1FD0,800F24B0,0x4,src/game/core/main,,tentative,
-sPrevSendMs,bss,800F1E94,800F1E94,800F1FD4,800F24B4,0x4,src/game/core/main,,tentative,
-sSendMs,bss,800F1E98,800F1E98,800F1FD8,800F24B8,0x4,src/game/core/main,,tentative,
-sPalVStart0,bss,800F1E9C,800F1E9C,800F1FDC,800F24BC,0x4,src/game/core/main,,tentative,
-sPalVStart1,bss,800F1EA0,800F1EA0,800F1FE0,800F24C0,0x4,src/game/core/main,,tentative,
-sPalYScale0,bss,800F1EA4,800F1EA4,800F1FE4,800F24C4,0x4,src/game/core/main,,tentative,
-sPalYScale1,bss,800F1EA8,800F1EA8,800F1FE8,800F24C8,0x4,src/game/core/main,,tentative,
-sFrameBuildMs,bss,800F1EAC,800F1EAC,800F1FEC,800F24CC,0x4,src/game/core/main,,tentative,
-sFps,bss,800F1EB0,800F1EB0,800F1FF0,800F24D0,0x4,src/game/core/main,,tentative,
-sFrameIntervalMs,bss,800F1EB4,800F1EB4,800F1FF4,800F24D4,0x4,src/game/core/main,,tentative,
-sFrameWaitMs,bss,800F1EB8,800F1EB8,800F1FF8,800F24D8,0x4,src/game/core/main,,tentative,
-sPrevFrameTime,bss,800F1EC0,800F1EC0,800F2000,800F24E0,0x8,src/game/core/main,,tentative,
-D_800F1EC8,bss,800F1EC8,800F1EC8,800F2008,800F24E8,0x4,src/game/core/main,,auto,
-sLastShakeAmplitude,bss,800F2EE8,800F2EE8,800F3028,800F3508,0x4,src/game/core/main,,tentative,
+sCurViewMatrices,bss,800F1E78,800F1E78,800F1FB8,800F2498,0x4,src/game/core/main,global,tentative,
+sSegment1Base,bss,800F1E80,800F1E80,800F1FC0,800F24A0,0x4,src/game/core/main,global,tentative,
+sFrameDoneMs,bss,800F1E90,800F1E90,800F1FD0,800F24B0,0x4,src/game/core/main,global,tentative,
+sPrevSendMs,bss,800F1E94,800F1E94,800F1FD4,800F24B4,0x4,src/game/core/main,global,tentative,
+sSendMs,bss,800F1E98,800F1E98,800F1FD8,800F24B8,0x4,src/game/core/main,global,tentative,
+sPalVStart0,bss,800F1E9C,800F1E9C,800F1FDC,800F24BC,0x4,src/game/core/main,global,tentative,
+sPalVStart1,bss,800F1EA0,800F1EA0,800F1FE0,800F24C0,0x4,src/game/core/main,global,tentative,
+sPalYScale0,bss,800F1EA4,800F1EA4,800F1FE4,800F24C4,0x4,src/game/core/main,global,tentative,
+sPalYScale1,bss,800F1EA8,800F1EA8,800F1FE8,800F24C8,0x4,src/game/core/main,global,tentative,
+sFrameBuildMs,bss,800F1EAC,800F1EAC,800F1FEC,800F24CC,0x4,src/game/core/main,global,tentative,
+sFps,bss,800F1EB0,800F1EB0,800F1FF0,800F24D0,0x4,src/game/core/main,global,tentative,
+sFrameIntervalMs,bss,800F1EB4,800F1EB4,800F1FF4,800F24D4,0x4,src/game/core/main,global,tentative,
+sFrameWaitMs,bss,800F1EB8,800F1EB8,800F1FF8,800F24D8,0x4,src/game/core/main,global,tentative,
+sPrevFrameTime,bss,800F1EC0,800F1EC0,800F2000,800F24E0,0x8,src/game/core/main,global,tentative,
+D_800F1EC8,bss,800F1EC8,800F1EC8,800F2008,800F24E8,0x4,src/game/core/main,global,auto,
+sLastShakeAmplitude,bss,800F2EE8,800F2EE8,800F3028,800F3508,0x4,src/game/core/main,global,tentative,
 gAmbientColor,bss,800F2EEC,800F2EEC,800F302C,800F350C,0x4,src/game/core/main,global,tentative,
 gModelSlotBoundsMax,bss,800F2F10,800F2F10,800F3050,800F3530,0x1CD4,src/game/core/resource,global,tentative,
 D_800F3ED0,bss,800F3ED0,800F3ED0,800F4010,800F44F0,,,global,auto,
 gModelSlotBoundsMin,bss,800F4BE8,800F4BE8,800F4D28,800F5208,0x1CD4,src/game/core/resource,global,tentative,
 gModelSlotTris,bss,800F6F00,800F6F00,800F7040,800F7520,0x99C,src/game/core/resource,global,tentative,
-gTexBank,bss,800F789C,800F789C,800F79DC,800F7EBC,0x4,src/game/core/resource,,tentative,
+gTexBank,bss,800F789C,800F789C,800F79DC,800F7EBC,0x4,src/game/core/resource,global,tentative,
 gModelSlotTriCount,bss,800F78A0,800F78A0,800F79E0,800F7EC0,0x99C,src/game/core/resource,global,tentative,
 gModelSlotTriBounds,bss,800F8240,800F8240,800F8380,800F8860,0x99C,src/game/core/resource,global,tentative,
-gModelSlotDL,bss,800F8BE0,800F8BE0,800F8D20,800F9200,0x99C,src/game/core/resource,,tentative,
-gTexBankBytes,bss,800F9590,800F9590,800F96D0,800F9BB0,0x10,src/game/core/resource,,tentative,
-gModelBytes,bss,800F95A0,800F95A0,800F96E0,800F9BC0,0x4,src/game/core/resource,,tentative,
+gModelSlotDL,bss,800F8BE0,800F8BE0,800F8D20,800F9200,0x99C,src/game/core/resource,global,tentative,
+gTexBankBytes,bss,800F9590,800F9590,800F96D0,800F9BB0,0x10,src/game/core/resource,global,tentative,
+gModelBytes,bss,800F95A0,800F95A0,800F96E0,800F9BC0,0x4,src/game/core/resource,global,tentative,
 gModelTriCount,bss,800F95A4,800F95A4,800F96E4,800F9BC4,0x4,,global,tentative,
 gModelSlotVtx,bss,800F95B0,800F95B0,800F96F0,800F9BD0,0x99C,src/game/core/resource,global,tentative,
 gModelSlotRsc,bss,800F9F50,800F9F50,800FA090,800FA570,0x99C,src/game/core/resource,global,tentative,
-gResources,bss,800FA8F0,800FA8F0,800FAA30,800FAF10,0x6888,src/game/core/resource,,tentative,
-sHeapEnd,bss,80101180,80101180,801012C0,801017A0,0x4,src/game/core/heap,,tentative,
-sHeapBytesFree,bss,80101184,80101184,801012C4,801017A4,0x4,src/game/core/heap,,tentative,
-sHeapStart,bss,80101188,80101188,801012C8,801017A8,0x4,src/game/core/heap,,tentative,
-sHeapLargestBlock,bss,8010118C,8010118C,801012CC,801017AC,0x4,src/game/core/heap,,tentative,
-sRscCount,bss,80101190,80101190,801012D0,801017B0,0x4,src/game/core/rsc,,tentative,
-sRscIndex,bss,80101194,80101194,801012D4,801017B4,0x4,src/game/core/rsc,,tentative,
-sMotorMesgBuf,bss,801011A0,801011A0,801012E0,801017C0,0x4,src/game/core/cont,,tentative,
-sMotorThread,bss,801011B0,801011B0,801012F0,801017D0,0x1B0,src/game/core/cont,,tentative,motor thread
-sMotorStack,bss,80101360,80101360,801014A0,80101980,0x2000,src/game/core/cont,,tentative,motor thread stack
-sContStatus,bss,80103360,80103360,801034A0,80103980,0x10,src/game/core/cont,,tentative,OSContStatus[4]
-sSiLockMesgBuf,bss,80103370,80103370,801034B0,80103990,0x10,src/game/core/cont,,tentative,
+gResources,bss,800FA8F0,800FA8F0,800FAA30,800FAF10,0x6888,src/game/core/resource,global,tentative,
+sHeapEnd,bss,80101180,80101180,801012C0,801017A0,0x4,src/game/core/heap,static,tentative,
+sHeapBytesFree,bss,80101184,80101184,801012C4,801017A4,0x4,src/game/core/heap,static,tentative,
+sHeapStart,bss,80101188,80101188,801012C8,801017A8,0x4,src/game/core/heap,static,tentative,
+sHeapLargestBlock,bss,8010118C,8010118C,801012CC,801017AC,0x4,src/game/core/heap,static,tentative,
+sRscCount,bss,80101190,80101190,801012D0,801017B0,0x4,src/game/core/rsc,static,tentative,
+sRscIndex,bss,80101194,80101194,801012D4,801017B4,0x4,src/game/core/rsc,static,tentative,
+sMotorMesgBuf,bss,801011A0,801011A0,801012E0,801017C0,0x4,src/game/core/cont,static,tentative,
+sMotorThread,bss,801011B0,801011B0,801012F0,801017D0,0x1B0,src/game/core/cont,static,tentative,motor thread
+sMotorStack,bss,80101360,80101360,801014A0,80101980,0x2000,src/game/core/cont,static,tentative,motor thread stack
+sContStatus,bss,80103360,80103360,801034A0,80103980,0x10,src/game/core/cont,static,tentative,OSContStatus[4]
+sSiLockMesgBuf,bss,80103370,80103370,801034B0,80103990,0x10,src/game/core/cont,static,tentative,
 gContHeld,bss,80103380,80103380,801034C0,801039A0,0x10,src/game/core/cont,global,tentative,
-sPakPlugged,bss,80103390,80103390,801034D0,801039B0,0x1,src/game/core/cont,,tentative,
-gSiMesgQueue,bss,80103398,80103398,801034D8,801039B8,0x18,src/game/core/cont,,tentative,
-sContPrevButtons,bss,801033B0,801033B0,801034F0,801039D0,0x10,src/game/core/cont,,tentative,
+sPakPlugged,bss,80103390,80103390,801034D0,801039B0,0x1,src/game/core/cont,global,tentative,
+gSiMesgQueue,bss,80103398,80103398,801034D8,801039B8,0x18,src/game/core/cont,global,tentative,
+sContPrevButtons,bss,801033B0,801033B0,801034F0,801039D0,0x10,src/game/core/cont,global,tentative,
 gContPressed,bss,801033C0,801033C0,80103500,801039E0,0x10,src/game/core/cont,global,tentative,
-sPakNameBuf,bss,801033D0,801033D0,80103510,801039F0,0x100,src/game/core/cont,,tentative,
+sPakNameBuf,bss,801033D0,801033D0,80103510,801039F0,0x100,src/game/core/cont,global,tentative,
 gPakNoteErr,bss,801034D0,801034D0,80103610,80103AF0,0x40,src/game/core/cont,global,tentative,
 gPakNoteErrRecs,alias,801034D0,801034D0,80103610,80103AF0,0x40,src/game/ui/save,global,tentative,gPakNoteErr as 4-byte records: save.c view
-sContConnected,bss,80103510,80103510,80103650,80103B30,0x1,src/game/core/cont,,tentative,
-sSiLockQueue,bss,80103518,80103518,80103658,80103B38,0x18,src/game/core/cont,,tentative,SI lock queue
-gPfs,bss,80103530,80103530,80103670,80103B50,0x1A0,src/game/core/cont,,tentative,
+sContConnected,bss,80103510,80103510,80103650,80103B30,0x1,src/game/core/cont,global,tentative,
+sSiLockQueue,bss,80103518,80103518,80103658,80103B38,0x18,src/game/core/cont,global,tentative,SI lock queue
+gPfs,bss,80103530,80103530,80103670,80103B50,0x1A0,src/game/core/cont,global,tentative,
 gContStickX,bss,801036D0,801036D0,80103810,80103CF0,0x10,src/game/core/cont,global,tentative,
 gContStickY,bss,801036E0,801036E0,80103820,80103D00,0x10,src/game/core/cont,global,tentative,
 gPakNotes,bss,801036F0,801036F0,80103830,80103D10,0x200,src/game/core/cont,global,tentative,
-sMotorCmd,bss,801038F0,801038F0,80103A30,80103F10,0x8,src/game/core/cont,,tentative,
-sSiMesgBuf,bss,801038FC,801038FC,80103A3C,80103F1C,0x4,src/game/core/cont,,tentative,
-sMotorQueue,bss,80103900,80103900,80103A40,80103F20,0x18,src/game/core/cont,,tentative,motor command queue
+sMotorCmd,bss,801038F0,801038F0,80103A30,80103F10,0x8,src/game/core/cont,global,tentative,
+sSiMesgBuf,bss,801038FC,801038FC,80103A3C,80103F1C,0x4,src/game/core/cont,global,tentative,
+sMotorQueue,bss,80103900,80103900,80103A40,80103F20,0x18,src/game/core/cont,global,tentative,motor command queue
 gRumbleMotorOn,bss,80103918,80103918,80103A58,80103F38,0x10,src/game/core/cont,global,tentative,
-sContPads,bss,80103928,80103928,80103A68,80103F48,0x18,src/game/core/cont,,tentative,
-sDissolveStep,bss,80103940,80103940,80103A80,80103F60,0x4,src/game/gfx/draw2d,,tentative,
-sDissolveImage,bss,80103944,80103944,80103A84,80103F64,0x4,src/game/gfx/draw2d,,tentative,
-sDissolveTlut,bss,80103948,80103948,80103A88,80103F68,0x4,src/game/gfx/draw2d,,tentative,
-sDissolveDir,bss,8010394C,8010394C,80103A8C,80103F6C,0x4,src/game/gfx/draw2d,,tentative,
-sDissolveSpeed,bss,80103950,80103950,80103A90,80103F70,0x4,src/game/gfx/draw2d,,tentative,
-sTileScrollS,bss,80103954,80103954,80103A94,80103F74,0x4,src/game/gfx/draw2d,,tentative,
-sTileScrollT,bss,80103958,80103958,80103A98,80103F78,0x4,src/game/gfx/draw2d,,tentative,
-gGlyphWidths,bss,80103960,80103960,80103AA0,80103F80,0x100,src/game/gfx/draw2d,,tentative,
-gFontGlyphs,bss,80103A60,80103A60,80103BA0,80104080,0x4,src/game/gfx/draw2d,,tentative,
-gTextX,bss,80103A64,80103A64,80103BA4,80104084,0x4,src/game/gfx/draw2d,,tentative,
-gTextY,bss,80103A68,80103A68,80103BA8,80104088,0x4,src/game/gfx/draw2d,,tentative,
-D_80103A70,bss,80103A70,80103A70,80103BB0,80104090,,src/game/core/audio,,auto,object start before the first referenced label
-sSfxNextVolume,bss,80103A74,80103A74,80103BB4,80104094,0x4,src/game/core/audio,,tentative,
-sSfxNextPan,bss,80103A78,80103A78,80103BB8,80104098,0x4,src/game/core/audio,,tentative,
-sSfxHandle,bss,80103A7C,80103A7C,80103BBC,8010409C,0x4,src/game/core/audio,,tentative,
-gSongHandle,bss,80103A80,80103A80,80103BC0,801040A0,0x4,src/game/core/audio,,tentative,
-gCurSong,bss,80103A84,80103A84,80103BC4,801040A4,0x4,src/game/core/audio,,tentative,
-gSongTempo,bss,80103A88,80103A88,80103BC8,801040A8,0x4,src/game/core/audio,,tentative,
-gAudioThread,bss,80103A90,80103A90,80103BD0,801040B0,0x1B0,src/game/core/audio,,tentative,
-sAudioStack,bss,80103C40,80103C40,80103D80,80104260,0x800,src/game/core/audio,,tentative,audio thread stack
-gAudioCmdRing,bss,80104440,80104440,80104580,80104A60,0x80,src/game/core/audio,,tentative,
-sAudioCmdNext,bss,801044C0,801044C0,80104600,80104AE0,0x4,src/game/core/audio,,tentative,
-D_801044C4,bss,801044C4,801044C4,80104604,80104AE4,0x4,src/game/core/audio,,auto,
-D_801044C8,bss,801044C8,801044C8,80104608,80104AE8,0x4,src/game/core/audio,,auto,
-sAudioSchedClient,bss,801044D0,801044D0,80104610,80104AF0,0x8,src/game/core/audio,,tentative,scheduler client
-sAudioRetraceQueue,bss,801044E0,801044E0,80104620,80104B00,0x18,src/game/core/audio,,tentative,scheduler retrace queue
-sAudioTaskDoneQueue,bss,80104500,80104500,80104640,80104B20,0x18,src/game/core/audio,,tentative,audio task done queue
-sAudioRetraceMesgBuf,bss,80104520,80104520,80104660,80104B40,0x10,src/game/core/audio,,tentative,
-sAudioTaskDoneMesgBuf,bss,80104530,80104530,80104670,80104B50,0x10,src/game/core/audio,,tentative,
-sSfxBank0,bss,80104540,80104540,80104680,80104B60,,src/game/core/audio,,tentative,
-sSfxBank1,bss,80105510,80105510,80105650,80105B30,,src/game/core/audio,,tentative,
-sSfxBank2,bss,80106578,80106578,801066B8,80106B98,,src/game/core/audio,,tentative,
-sSfxPtrBank0,bss,80107008,80107008,80107148,80107628,,src/game/core/audio,,tentative,
-sSfxPtrBank1,bss,8010D4D0,8010D4D0,8010D610,8010DAF0,,src/game/core/audio,,tentative,
-sSfxPtrBank2,bss,801137A8,801137A8,801138E8,80113DC8,,src/game/core/audio,,tentative,
-gSongBuffer,bss,80117628,80117628,80117768,80117C48,,src/game/core/audio,,tentative,
-gAudioHeap,bss,8011BED0,8011BED0,8011C010,8011C4F0,,src/game/core/audio,,tentative,
-gAudioCmdQueue,bss,8013BEF0,8013BEF0,8013C030,8013C510,0x18,src/game/core/audio,,tentative,
-gMusicPtrBank,bss,8013BF08,8013BF08,8013C048,8013C528,,src/game/core/audio,,tentative,
-sAudioCmdMesgBuf,bss,80145378,80145378,801454B8,80145998,0x40,src/game/core/audio,,tentative,OSMesg[16] audio command buffer
-sRumbleThread,bss,801453D0,801453D0,80145510,801459F0,0x1B0,src/game/core/rumble,,tentative,rumble thread
-sRumbleStack,bss,80145580,80145580,801456C0,80145BA0,0x800,src/game/core/rumble,,tentative,rumble thread stack
-sRumbleCmdRing,bss,80145D80,80145D80,80145EC0,801463A0,0x20,src/game/core/rumble,,tentative,
-sRumbleCmdNext,bss,80145DA0,80145DA0,80145EE0,801463C0,0x4,src/game/core/rumble,,tentative,
-D_80145DA4,bss,80145DA4,80145DA4,80145EE4,801463C4,0x4,src/game/core/rumble,,auto,
-sRumbleTickMsg,bss,80145DA8,80145DA8,80145EE8,801463C8,0x8,src/game/core/rumble,,tentative,
-sRumblePort,bss,80145DB0,80145DB0,80145EF0,801463D0,0x4,src/game/core/rumble,,tentative,
-sRumbleMesgBuf,bss,80145DB8,80145DB8,80145EF8,801463D8,0x10,src/game/core/rumble,,tentative,
-sRumbleTimer,bss,80145DC8,80145DC8,80145F08,801463E8,0x20,src/game/core/rumble,,tentative,
-gRumbleQueue,bss,80145DE8,80145DE8,80145F28,80146408,0x18,src/game/core/rumble,,tentative,
-gFadeLevel,bss,80145E40,80145E40,80145F80,80146460,0x4,src/game/gfx/fade,,tentative,
-D_80145E80,bss,80145E80,80145E80,80145FC0,801464A0,,src/game/core/zlib_hook,,auto,object start before the first referenced label
-gZlibYield,bss,80145E88,80145E88,80145FC8,801464A8,0x4,src/game/core/zlib_hook,,tentative,
+sContPads,bss,80103928,80103928,80103A68,80103F48,0x18,src/game/core/cont,global,tentative,
+sDissolveStep,bss,80103940,80103940,80103A80,80103F60,0x4,src/game/gfx/draw2d,static,tentative,
+sDissolveImage,bss,80103944,80103944,80103A84,80103F64,0x4,src/game/gfx/draw2d,static,tentative,
+sDissolveTlut,bss,80103948,80103948,80103A88,80103F68,0x4,src/game/gfx/draw2d,static,tentative,
+sDissolveDir,bss,8010394C,8010394C,80103A8C,80103F6C,0x4,src/game/gfx/draw2d,static,tentative,
+sDissolveSpeed,bss,80103950,80103950,80103A90,80103F70,0x4,src/game/gfx/draw2d,static,tentative,
+sTileScrollS,bss,80103954,80103954,80103A94,80103F74,0x4,src/game/gfx/draw2d,static,tentative,
+sTileScrollT,bss,80103958,80103958,80103A98,80103F78,0x4,src/game/gfx/draw2d,static,tentative,
+gGlyphWidths,bss,80103960,80103960,80103AA0,80103F80,0x100,src/game/gfx/draw2d,static,tentative,
+gFontGlyphs,bss,80103A60,80103A60,80103BA0,80104080,0x4,src/game/gfx/draw2d,static,tentative,
+gTextX,bss,80103A64,80103A64,80103BA4,80104084,0x4,src/game/gfx/draw2d,static,tentative,
+gTextY,bss,80103A68,80103A68,80103BA8,80104088,0x4,src/game/gfx/draw2d,static,tentative,
+D_80103A70,bss,80103A70,80103A70,80103BB0,80104090,,src/game/core/audio,static,auto,object start before the first referenced label
+sSfxNextVolume,bss,80103A74,80103A74,80103BB4,80104094,0x4,src/game/core/audio,static,tentative,
+sSfxNextPan,bss,80103A78,80103A78,80103BB8,80104098,0x4,src/game/core/audio,static,tentative,
+sSfxHandle,bss,80103A7C,80103A7C,80103BBC,8010409C,0x4,src/game/core/audio,static,tentative,
+gSongHandle,bss,80103A80,80103A80,80103BC0,801040A0,0x4,src/game/core/audio,static,tentative,
+gCurSong,bss,80103A84,80103A84,80103BC4,801040A4,0x4,src/game/core/audio,static,tentative,
+gSongTempo,bss,80103A88,80103A88,80103BC8,801040A8,0x4,src/game/core/audio,static,tentative,
+gAudioThread,bss,80103A90,80103A90,80103BD0,801040B0,0x1B0,src/game/core/audio,static,tentative,
+sAudioStack,bss,80103C40,80103C40,80103D80,80104260,0x800,src/game/core/audio,static,tentative,audio thread stack
+gAudioCmdRing,bss,80104440,80104440,80104580,80104A60,0x80,src/game/core/audio,static,tentative,
+sAudioCmdNext,bss,801044C0,801044C0,80104600,80104AE0,0x4,src/game/core/audio,static,tentative,
+D_801044C4,bss,801044C4,801044C4,80104604,80104AE4,0x4,src/game/core/audio,static,auto,
+D_801044C8,bss,801044C8,801044C8,80104608,80104AE8,0x4,src/game/core/audio,static,auto,
+sAudioSchedClient,bss,801044D0,801044D0,80104610,80104AF0,0x8,src/game/core/audio,static,tentative,scheduler client
+sAudioRetraceQueue,bss,801044E0,801044E0,80104620,80104B00,0x18,src/game/core/audio,static,tentative,scheduler retrace queue
+sAudioTaskDoneQueue,bss,80104500,80104500,80104640,80104B20,0x18,src/game/core/audio,static,tentative,audio task done queue
+sAudioRetraceMesgBuf,bss,80104520,80104520,80104660,80104B40,0x10,src/game/core/audio,static,tentative,
+sAudioTaskDoneMesgBuf,bss,80104530,80104530,80104670,80104B50,0x10,src/game/core/audio,static,tentative,
+sSfxBank0,bss,80104540,80104540,80104680,80104B60,,src/game/core/audio,static,tentative,
+sSfxBank1,bss,80105510,80105510,80105650,80105B30,,src/game/core/audio,static,tentative,
+sSfxBank2,bss,80106578,80106578,801066B8,80106B98,,src/game/core/audio,static,tentative,
+sSfxPtrBank0,bss,80107008,80107008,80107148,80107628,,src/game/core/audio,static,tentative,
+sSfxPtrBank1,bss,8010D4D0,8010D4D0,8010D610,8010DAF0,,src/game/core/audio,static,tentative,
+sSfxPtrBank2,bss,801137A8,801137A8,801138E8,80113DC8,,src/game/core/audio,static,tentative,
+gSongBuffer,bss,80117628,80117628,80117768,80117C48,,src/game/core/audio,static,tentative,
+gAudioHeap,bss,8011BED0,8011BED0,8011C010,8011C4F0,,src/game/core/audio,static,tentative,
+gAudioCmdQueue,bss,8013BEF0,8013BEF0,8013C030,8013C510,0x18,src/game/core/audio,static,tentative,
+gMusicPtrBank,bss,8013BF08,8013BF08,8013C048,8013C528,,src/game/core/audio,static,tentative,
+sAudioCmdMesgBuf,bss,80145378,80145378,801454B8,80145998,0x40,src/game/core/audio,static,tentative,OSMesg[16] audio command buffer
+sRumbleThread,bss,801453D0,801453D0,80145510,801459F0,0x1B0,src/game/core/rumble,static,tentative,rumble thread
+sRumbleStack,bss,80145580,80145580,801456C0,80145BA0,0x800,src/game/core/rumble,static,tentative,rumble thread stack
+sRumbleCmdRing,bss,80145D80,80145D80,80145EC0,801463A0,0x20,src/game/core/rumble,static,tentative,
+sRumbleCmdNext,bss,80145DA0,80145DA0,80145EE0,801463C0,0x4,src/game/core/rumble,static,tentative,
+D_80145DA4,bss,80145DA4,80145DA4,80145EE4,801463C4,0x4,src/game/core/rumble,static,auto,
+sRumbleTickMsg,bss,80145DA8,80145DA8,80145EE8,801463C8,0x8,src/game/core/rumble,static,tentative,
+sRumblePort,bss,80145DB0,80145DB0,80145EF0,801463D0,0x4,src/game/core/rumble,static,tentative,
+sRumbleMesgBuf,bss,80145DB8,80145DB8,80145EF8,801463D8,0x10,src/game/core/rumble,static,tentative,
+sRumbleTimer,bss,80145DC8,80145DC8,80145F08,801463E8,0x20,src/game/core/rumble,static,tentative,
+gRumbleQueue,bss,80145DE8,80145DE8,80145F28,80146408,0x18,src/game/core/rumble,static,tentative,
+gFadeLevel,bss,80145E40,80145E40,80145F80,80146460,0x4,src/game/gfx/fade,static,tentative,
+D_80145E80,bss,80145E80,80145E80,80145FC0,801464A0,,src/game/core/zlib_hook,static,auto,object start before the first referenced label
+gZlibYield,bss,80145E88,80145E88,80145FC8,801464A8,0x4,src/game/core/zlib_hook,static,tentative,
 D_80145EEC,bss,80145EEC,80145EEC,8014602C,8014650C,0x4,,global,auto,
-sCameraSmoothTarget,bss,80145F10,80145F10,80146050,80146530,0xC,src/game/gfx/camera,,tentative,
+sCameraSmoothTarget,bss,80145F10,80145F10,80146050,80146530,0xC,src/game/gfx/camera,static,tentative,
 gDialogCamTargets,bss,80145F70,80145F70,801460B0,80146590,0x4C,,global,tentative,dialog camera targets (DialogCam.obj)
-sCameraDist0,bss,80145FC0,80145FC0,80146100,801465E0,0x4,src/game/gfx/camera,static,tentative,
-sCameraDist1,bss,80145FC4,80145FC4,80146104,801465E4,0x4,src/game/gfx/camera,static,tentative,
-sCameraDist2,bss,80145FC8,80145FC8,80146108,801465E8,0x4,src/game/gfx/camera,static,tentative,
-sCameraDist3,bss,80145FCC,80145FCC,8014610C,801465EC,0x4,src/game/gfx/camera,static,tentative,
-sCameraClearPos,bss,80145FD0,80145FD0,80146110,801465F0,0xC,src/game/gfx/camera,,tentative,
-D_80146030,bss,80146030,80146030,80146170,80146650,0x8,src/game/world/collision,,auto,object start before the first referenced label
+sCameraDist0,bss,80145FC0,80145FC0,80146100,801465E0,0x4,src/game/gfx/camera,global,tentative,
+sCameraDist1,bss,80145FC4,80145FC4,80146104,801465E4,0x4,src/game/gfx/camera,global,tentative,
+sCameraDist2,bss,80145FC8,80145FC8,80146108,801465E8,0x4,src/game/gfx/camera,global,tentative,
+sCameraDist3,bss,80145FCC,80145FCC,8014610C,801465EC,0x4,src/game/gfx/camera,global,tentative,
+sCameraClearPos,bss,80145FD0,80145FD0,80146110,801465F0,0xC,src/game/gfx/camera,global,tentative,
+D_80146030,bss,80146030,80146030,80146170,80146650,0x8,src/game/world/collision,static,auto,object start before the first referenced label
 sPlayerWallRadius,bss,80146038,80146038,80146178,80146658,0x4,src/game/world/collision,static,tentative,
-sSegmentHit,bss,80146050,80146050,80146190,80146670,0xC,src/game/world/collision,,tentative,
-sThrowStrength,bss,80146060,80146060,801461A0,80146680,0x4,src/game/world/actor,,tentative,
+sSegmentHit,bss,80146050,80146050,80146190,80146670,0xC,src/game/world/collision,static,tentative,
+sThrowStrength,bss,80146060,80146060,801461A0,80146680,0x4,src/game/world/actor,static,tentative,
 gZLatch,bss,80146064,80146064,801461A4,80146684,0x4,,global,tentative,
 gClimbAnimSpeed,bss,80146068,80146068,801461A8,80146688,0x4,,global,tentative,
 gInteractPressed,bss,8014606C,8014606C,801461AC,8014668C,0x4,,global,tentative,
@@ -4151,7 +4149,7 @@ gZHeldFrames,bss,801460D0,801460D0,80146210,801466F0,0x4,,global,tentative,
 gActiveSpell,bss,801460D4,801460D4,80146214,801466F4,0x4,,global,tentative,
 gLiftAnim,bss,801460D8,801460D8,80146218,801466F8,0x4,,global,tentative,
 gJumpRequest,bss,801460DC,801460DC,8014621C,801466FC,0x4,,global,tentative,
-sThrowSpeed,bss,801460E0,801460E0,80146220,80146700,0x4,src/game/world/actor,,tentative,
+sThrowSpeed,bss,801460E0,801460E0,80146220,80146700,0x4,src/game/world/actor,global,tentative,
 gThrownObject,bss,801460E4,801460E4,80146224,80146704,0x4,src/game/world/actor,global,tentative,
 gNoAttackerFrames,bss,801460E8,801460E8,80146228,80146708,0x4,src/game/world/actor,global,tentative,
 gZPressed,bss,801460EC,801460EC,8014622C,8014670C,0x4,,global,tentative,
@@ -4160,41 +4158,41 @@ gClimbStepDone,bss,801460F8,801460F8,80146238,80146718,0x4,,global,tentative,
 gBPressed,bss,801460FC,801460FC,8014623C,8014671C,0x4,,global,tentative,
 gLastShotFrame,bss,80146100,80146100,80146240,80146720,0x4,,global,tentative,
 gLiftAnimTimer,bss,80146104,80146104,80146244,80146724,0x4,,global,tentative,
-gCreditsNext,bss,80146110,80146110,80146250,80146730,0x4,src/game/world/level,,tentative,
-gCreditsLines,bss,80146118,80146118,80146258,80146738,,src/game/world/level,,tentative,
-sShadowVtxCount,bss,80146180,80146180,801462C0,801467A0,0x4,src/game/gfx/ska,,tentative,
-sShadowVtx,bss,80146190,80146190,801462D0,801467B0,0x3C0,src/game/gfx/ska,,tentative,
-sMnemHurtTimer,bss,80146550,80146550,80146690,80146B70,0x4,src/game/actors/mnem,,tentative,
+gCreditsNext,bss,80146110,80146110,80146250,80146730,0x4,src/game/world/level,static,tentative,
+gCreditsLines,bss,80146118,80146118,80146258,80146738,,src/game/world/level,static,tentative,
+sShadowVtxCount,bss,80146180,80146180,801462C0,801467A0,0x4,src/game/gfx/ska,static,tentative,
+sShadowVtx,bss,80146190,80146190,801462D0,801467B0,0x3C0,src/game/gfx/ska,static,tentative,
+sMnemHurtTimer,bss,80146550,80146550,80146690,80146B70,0x4,src/game/actors/mnem,static,tentative,
 sMinotaurWanderDir,bss,80146560,80146560,801466A0,80146B80,0x4,src/game/actors/minotaur,static,tentative,minotaur: wander direction (16-bit angle) of Minotaur_Wander
-sAresCopy1,bss,80146570,80146570,801466B0,80146B90,0x4,src/game/actors/ares,,tentative,
-sAresCopy2,bss,80146574,80146574,801466B4,80146B94,0x4,src/game/actors/ares,,tentative,
+sAresCopy1,bss,80146570,80146570,801466B0,80146B90,0x4,src/game/actors/ares,static,tentative,
+sAresCopy2,bss,80146574,80146574,801466B4,80146B94,0x4,src/game/actors/ares,static,tentative,
 sSatyrShootRange,bss,80146580,80146580,801466C0,80146BA0,0x4,src/game/actors/satyr,static,tentative,tu_56610 distance-class limit 5000 (class 4 below)
 sSatyrFaceRange,bss,80146584,80146584,801466C4,80146BA4,0x4,src/game/actors/satyr,static,tentative,tu_56610 distance-class limit 6000 (class 2 below)
 sSatyrApproachRange,bss,80146588,80146588,801466C8,80146BA8,0x4,src/game/actors/satyr,static,tentative,tu_56610 distance-class limit 6000 (class 3 below; state 11 shooting range)
 sSatyrShootNearRange,bss,8014658C,8014658C,801466CC,80146BAC,0x4,src/game/actors/satyr,static,tentative,tu_56610 distance-class limit 1000 (class 4 below)
 sSatyrTooCloseRange,bss,80146590,80146590,801466D0,80146BB0,0x4,src/game/actors/satyr,static,tentative,tu_56610 distance-class limit 1700 (class 5 below)
-gCatHome,bss,801465A0,801465A0,801466E0,80146BC0,0xC,src/game/actors/npc,,tentative,
-gCatHomeToTarget,bss,801465B0,801465B0,801466F0,80146BD0,0xC,src/game/actors/npc,,tentative,
-gChironPaths,bss,801465C0,801465C0,80146700,80146BE0,0xE0,src/game/actors/npc,,tentative,
-gCatHomeHeading,bss,801466A0,801466A0,801467E0,80146CC0,0x4,src/game/actors/npc,,tentative,
+gCatHome,bss,801465A0,801465A0,801466E0,80146BC0,0xC,src/game/actors/npc,static,tentative,
+gCatHomeToTarget,bss,801465B0,801465B0,801466F0,80146BD0,0xC,src/game/actors/npc,static,tentative,
+gChironPaths,bss,801465C0,801465C0,80146700,80146BE0,0xE0,src/game/actors/npc,static,tentative,
+gCatHomeHeading,bss,801466A0,801466A0,801467E0,80146CC0,0x4,src/game/actors/npc,static,tentative,
 gGeomSubset,bss,801466B0,801466B0,801467F0,80146CD0,0x7D00,src/game/world/geometry,global,tentative,
 gGeomHits,bss,8014E3B0,8014E3B0,8014E4F0,8014E9D0,0x1C00,src/game/world/geometry,global,tentative,
-gGeomSubsetMin,bss,8014FFB0,8014FFB0,801500F0,801505D0,0xC,src/game/world/geometry,,tentative,
-gGeomSubsetMax,bss,8014FFC0,8014FFC0,80150100,801505E0,0xC,src/game/world/geometry,,tentative,
-sMojoModelMode,bss,8014FFD0,8014FFD0,80150110,801505F0,0x4,src/game/world/mojo,,tentative,
-gMojoObjectSlot,bss,8014FFD4,8014FFD4,80150114,801505F4,0x4,src/game/world/mojo,,tentative,
-gActorTypeLoaded,bss,8014FFE0,8014FFE0,80150120,80150600,0xD4,src/game/world/mojo,,tentative,
-gDialogAnimObj,bss,801500C0,801500C0,80150200,801506E0,0x4,src/game/ui/dialog,,tentative,
+gGeomSubsetMin,bss,8014FFB0,8014FFB0,801500F0,801505D0,0xC,src/game/world/geometry,global,tentative,
+gGeomSubsetMax,bss,8014FFC0,8014FFC0,80150100,801505E0,0xC,src/game/world/geometry,global,tentative,
+sMojoModelMode,bss,8014FFD0,8014FFD0,80150110,801505F0,0x4,src/game/world/mojo,static,tentative,
+gMojoObjectSlot,bss,8014FFD4,8014FFD4,80150114,801505F4,0x4,src/game/world/mojo,static,tentative,
+gActorTypeLoaded,bss,8014FFE0,8014FFE0,80150120,80150600,0xD4,src/game/world/mojo,static,tentative,
+gDialogAnimObj,bss,801500C0,801500C0,80150200,801506E0,0x4,src/game/ui/dialog,static,tentative,
 gDialogFaceRsc,bss,801500C8,801500C8,80150208,801506E8,0x74,src/game/ui/dialog,global,tentative,
-gDialogFile,bss,8015013C,8015013C,8015027C,8015075C,0x4,src/game/ui/dialog,,tentative,
-gDialogText,bss,80150140,80150140,80150280,80150760,0x100,src/game/ui/dialog,,tentative,
-gDialogTextTmp,bss,80150240,80150240,80150380,80150860,0x100,src/game/ui/dialog,,tentative,
-gDialogLines,bss,80150340,80150340,80150480,80150960,0x334,src/game/ui/dialog,,tentative,
-gDialogs,bss,80150674,80150674,801507B4,80150C94,0x4,src/game/ui/dialog,,tentative,
-gDialogFaceTlutRsc,bss,80150678,80150678,801507B8,80150C98,0x74,src/game/ui/dialog,,tentative,
+gDialogFile,bss,8015013C,8015013C,8015027C,8015075C,0x4,src/game/ui/dialog,global,tentative,
+gDialogText,bss,80150140,80150140,80150280,80150760,0x100,src/game/ui/dialog,global,tentative,
+gDialogTextTmp,bss,80150240,80150240,80150380,80150860,0x100,src/game/ui/dialog,global,tentative,
+gDialogLines,bss,80150340,80150340,80150480,80150960,0x334,src/game/ui/dialog,global,tentative,
+gDialogs,bss,80150674,80150674,801507B4,80150C94,0x4,src/game/ui/dialog,global,tentative,
+gDialogFaceTlutRsc,bss,80150678,80150678,801507B8,80150C98,0x74,src/game/ui/dialog,global,tentative,
 gDialogVars,bss,801506F0,801506F0,80150830,80150D10,0x170,src/game/ui/dialog,global,tentative,
 gSaveFile,bss,80150860,80150860,801509A0,80150E80,0xF60,,global,tentative,
-D_801517C0,bss,801517C0,801517C0,80151900,80151DE0,,src/game/world/trigger,,auto,object start before the first referenced label
+D_801517C0,bss,801517C0,801517C0,80151900,80151DE0,,src/game/world/trigger,static,auto,object start before the first referenced label
 gTrigChironThrow,bss,801517C4,801517C4,80151904,80151DE4,0x4,,global,tentative,gTriggers index: DLCHER_THROW
 gGosPedestal0,bss,801517C8,801517C8,80151908,80151DE8,0x4,src/game/world/trigger,global,tentative,story object: gos GOSPDSTL p1 0
 gMill1,bss,801517CC,801517CC,8015190C,80151DEC,0x4,src/game/world/trigger,global,tentative,story object: room3 MILL1
@@ -4292,46 +4290,46 @@ gGosPedestal4,bss,80151F30,80151F30,80152070,80152550,0x4,src/game/world/trigger
 gTrigChironKick,bss,80151F34,80151F34,80152074,80152554,0x4,,global,tentative,gTriggers index: DLCHER_KICK
 gOlympusPedestal0,bss,80151F38,80151F38,80152078,80152558,0x4,,global,tentative,story object: olympus OLPED1 p1 5 (gem bit 0)
 gAresWaveKills,bss,80151F3C,80151F3C,8015207C,8015255C,0x4,,global,tentative,
-gIolausPaths,bss,80151F40,80151F40,80152080,80152560,0x150,src/game/player/iolaus,,tentative,
-gHerculesPaths,bss,80152170,80152170,801522B0,80152790,0x380,src/game/player/hercules,,tentative,
-gSerenaPath,bss,801524F0,801524F0,80152630,80152B10,0x70,src/game/player/serena,,tentative,"WalkPath (0x70, 9 points); Serena_InitPath's 11-point path of area 0x3D writes 0x18 bytes past it (gPauseSavedFov..gInventoryPage[1])"
-gPauseSavedFov,bss,80152560,80152560,801526A0,80152B80,0x4,src/game/ui/pause,global,tentative,
+gIolausPaths,bss,80151F40,80151F40,80152080,80152560,0x150,src/game/player/iolaus,static,tentative,
+gHerculesPaths,bss,80152170,80152170,801522B0,80152790,0x380,src/game/player/hercules,static,tentative,
+gSerenaPath,bss,801524F0,801524F0,80152630,80152B10,0x70,src/game/player/serena,static,tentative,"WalkPath (0x70, 9 points); Serena_InitPath's 11-point path of area 0x3D writes 0x18 bytes past it (gPauseSavedFov..gInventoryPage[1])"
+gPauseSavedFov,bss,80152560,80152560,801526A0,80152B80,0x4,src/game/ui/pause,static,tentative,
 sPauseDrawBlack,bss,80152564,80152564,801526A4,80152B84,0x4,src/game/ui/pause,static,tentative,
 sPauseFadeStep,bss,80152568,80152568,801526A8,80152B88,0x4,src/game/ui/pause,static,tentative,
 D_8015256C,bss,8015256C,8015256C,801526AC,80152B8C,,,global,auto,
-gInventoryPage,bss,80152570,80152570,801526B0,80152B90,0x30,src/game/ui/pause,,tentative,
+gInventoryPage,bss,80152570,80152570,801526B0,80152B90,0x30,src/game/ui/pause,static,tentative,
 gPauseScreen,bss,801525A0,801525A0,801526E0,80152BC0,0x4,src/game/ui/pause,global,tentative,
 gPauseHeapReserve,bss,801525A4,801525A4,801526E4,80152BC4,0x4,src/game/ui/pause,global,tentative,
-sScGfxStack,bss,801525B0,801525B0,801526F0,80152BD0,0x2000,src/game/core/sched,,tentative,graphics thread stack (0x2000); object start
-sScAudioStack,bss,801545B0,801545B0,801546F0,80154BD0,0x2000,src/game/core/sched,,tentative,audio thread stack (0x2000)
-sScEventStack,bss,801565B0,801565B0,801566F0,80156BD0,0x2000,src/game/core/sched,,tentative,event thread stack (0x2000)
-gRdpFifoBuffer,bss,801585B0,801585B0,801586F0,80158BD0,0x20000,src/game/core/gfxtask,global,tentative,
-sGfxClient,bss,801785F0,801785F0,80178730,80178C10,0x8,src/game/core/gfxtask,,tentative,
-sGfxDoneMsg,bss,801785F8,801785F8,80178738,80178C18,0x4,src/game/core/gfxtask,,tentative,
-sGfxClientMsgs,bss,80178600,80178600,80178740,80178C20,0x20,src/game/core/gfxtask,,tentative,
-gGfxTaskQ,bss,80178620,80178620,80178760,80178C40,0x4,src/game/core/gfxtask,,tentative,
-sGfxSwapDoneMsg,bss,8017865C,8017865C,8017879C,80178C7C,0x4,src/game/core/gfxtask,,tentative,
-sGfxTaskCount,bss,80178660,80178660,801787A0,80178C80,0x4,src/game/core/gfxtask,,tentative,
-gGfxClientQ,bss,80178668,80178668,801787A8,80178C88,0x18,src/game/core/gfxtask,,tentative,
+sScGfxStack,bss,801525B0,801525B0,801526F0,80152BD0,0x2000,src/game/core/sched,static,tentative,graphics thread stack (0x2000); object start
+sScAudioStack,bss,801545B0,801545B0,801546F0,80154BD0,0x2000,src/game/core/sched,static,tentative,audio thread stack (0x2000)
+sScEventStack,bss,801565B0,801565B0,801566F0,80156BD0,0x2000,src/game/core/sched,static,tentative,event thread stack (0x2000)
+gRdpFifoBuffer,bss,801585B0,801585B0,801586F0,80158BD0,0x20000,src/game/core/gfxtask,static,tentative,
+sGfxClient,bss,801785F0,801785F0,80178730,80178C10,0x8,src/game/core/gfxtask,static,tentative,
+sGfxDoneMsg,bss,801785F8,801785F8,80178738,80178C18,0x4,src/game/core/gfxtask,static,tentative,
+sGfxClientMsgs,bss,80178600,80178600,80178740,80178C20,0x20,src/game/core/gfxtask,static,tentative,
+gGfxTaskQ,bss,80178620,80178620,80178760,80178C40,0x4,src/game/core/gfxtask,static,tentative,
+sGfxSwapDoneMsg,bss,8017865C,8017865C,8017879C,80178C7C,0x4,src/game/core/gfxtask,static,tentative,
+sGfxTaskCount,bss,80178660,80178660,801787A0,80178C80,0x4,src/game/core/gfxtask,static,tentative,
+gGfxClientQ,bss,80178668,80178668,801787A8,80178C88,0x18,src/game/core/gfxtask,static,tentative,
 gPreNmi,bss,,,,80178CA0,,,,tentative,
-sAmbientKind4Frames,bss,8017A840,8017A840,8017A980,8017AE60,0x10,src/game/gfx/effects,,tentative,s32[4] ambient kind 4 texture frames
-sFireSpellRingImage,bss,8017A850,8017A850,8017A990,8017AE70,0x4,src/game/gfx/effects,,tentative,image (res 0x3A3) of the func_8007A9BC ring
+sAmbientKind4Frames,bss,8017A840,8017A840,8017A980,8017AE60,0x10,src/game/gfx/effects,static,tentative,s32[4] ambient kind 4 texture frames
+sFireSpellRingImage,bss,8017A850,8017A850,8017A990,8017AE70,0x4,src/game/gfx/effects,static,tentative,image (res 0x3A3) of the func_8007A9BC ring
 sMayorGlowImages,bss,8017A854,8017A854,8017A994,8017AE74,0x4,src/game/gfx/effects,static,tentative,s32[1] image (res 0x3A3) of the func_80083B1C object
 gCyclopsShockwaveImage,bss,8017A858,8017A858,8017A998,8017AE78,0x4,src/game/gfx/effects,global,tentative,"s32 image (res 0x31D) of the func_80083C58 shock wave, loaded by actor_type_load (Cyclops)"
-sAmbientKind8Frames,bss,8017A860,8017A860,8017A9A0,8017AE80,0x10,src/game/gfx/effects,,tentative,s32[4] ambient kind 8 texture frames
-sAmbientKind10Frames,bss,8017A870,8017A870,8017A9B0,8017AE90,0x10,src/game/gfx/effects,,tentative,s32[4] ambient kind 0x10 texture frames
-sAmbientParticles,bss,8017A880,8017A880,8017A9C0,8017AEA0,0x4,src/game/gfx/effects,,tentative,AmbientParticle * ambient particles
-sAmbientKind1Frames,bss,8017A888,8017A888,8017A9C8,8017AEA8,0x14,src/game/gfx/effects,,tentative,s32[5] ambient kind 1 texture frames
-sWeatherCells,bss,8017A89C,8017A89C,8017A9DC,8017AEBC,0x4,src/game/gfx/effects,,tentative,f32 (*)[3] weather cell offsets (15 x 15)
+sAmbientKind8Frames,bss,8017A860,8017A860,8017A9A0,8017AE80,0x10,src/game/gfx/effects,global,tentative,s32[4] ambient kind 8 texture frames
+sAmbientKind10Frames,bss,8017A870,8017A870,8017A9B0,8017AE90,0x10,src/game/gfx/effects,global,tentative,s32[4] ambient kind 0x10 texture frames
+sAmbientParticles,bss,8017A880,8017A880,8017A9C0,8017AEA0,0x4,src/game/gfx/effects,global,tentative,AmbientParticle * ambient particles
+sAmbientKind1Frames,bss,8017A888,8017A888,8017A9C8,8017AEA8,0x14,src/game/gfx/effects,global,tentative,s32[5] ambient kind 1 texture frames
+sWeatherCells,bss,8017A89C,8017A89C,8017A9DC,8017AEBC,0x4,src/game/gfx/effects,global,tentative,f32 (*)[3] weather cell offsets (15 x 15)
 gSpellEffectCount,bss,8017A8A0,8017A8A0,8017A9E0,8017AEC0,0x4,src/game/gfx/effects,global,tentative,"s32 live spell effect objects (ring, column, shock wave); alloc tag 0xD freed at 0"
-sFireSpellImages,bss,8017A8A8,8017A8A8,8017A9E8,8017AEC8,0x14,src/game/gfx/effects,,tentative,s32[5] images (res 0x406..0x40A) of the func_8007B848 column
-sShockwaveImage,bss,8017A8BC,8017A8BC,8017A9FC,8017AEDC,0x4,src/game/gfx/effects,,tentative,s32[1] image (res 0x31D) of the func_8007B4B8 shock wave
-sIceBeamImage,bss,8017A8C0,8017A8C0,8017AA00,8017AEE0,0x4,src/game/gfx/effects,,tentative,s32[1] image (res 0x4ED) of the func_8007B208 beam
-sAmbientKind2Frames,bss,8017A8C8,8017A8C8,8017AA08,8017AEE8,0x18,src/game/gfx/effects,,tentative,s32[6] ambient kind 2 texture frames
+sFireSpellImages,bss,8017A8A8,8017A8A8,8017A9E8,8017AEC8,0x14,src/game/gfx/effects,global,tentative,s32[5] images (res 0x406..0x40A) of the func_8007B848 column
+sShockwaveImage,bss,8017A8BC,8017A8BC,8017A9FC,8017AEDC,0x4,src/game/gfx/effects,global,tentative,s32[1] image (res 0x31D) of the func_8007B4B8 shock wave
+sIceBeamImage,bss,8017A8C0,8017A8C0,8017AA00,8017AEE0,0x4,src/game/gfx/effects,global,tentative,s32[1] image (res 0x4ED) of the func_8007B208 beam
+sAmbientKind2Frames,bss,8017A8C8,8017A8C8,8017AA08,8017AEE8,0x18,src/game/gfx/effects,global,tentative,s32[6] ambient kind 2 texture frames
 gHitEffect,bss,8017A8E0,8017A8E0,8017AA20,8017AF00,0x4,src/game/gfx/effects,global,tentative,Object * current hit effect of func_80081BA8
-sLightningBoltImages,bss,8017A8E8,8017A8E8,8017AA28,8017AF08,0x8,src/game/gfx/effects,,tentative,s32[2] images (res 0x804/0x805) of the func_8007A19C beam
-D_8017A8F0,bss,8017A8F0,8017A8F0,8017AA30,8017AF10,,src/tu_8DA70,,auto,object start before the first referenced label
-D_8017A8F4,bss,8017A8F4,8017A8F4,8017AA34,8017AF14,0x4,src/tu_8DA70,,auto,
+sLightningBoltImages,bss,8017A8E8,8017A8E8,8017AA28,8017AF08,0x8,src/game/gfx/effects,global,tentative,s32[2] images (res 0x804/0x805) of the func_8007A19C beam
+D_8017A8F0,bss,8017A8F0,8017A8F0,8017AA30,8017AF10,,src/tu_8DA70,static,auto,object start before the first referenced label
+D_8017A8F4,bss,8017A8F4,8017A8F4,8017AA34,8017AF14,0x4,src/tu_8DA70,static,auto,
 plr_player,bss,8017A900,8017A900,8017AA40,8017AF20,0x14,lib/libmus/src/player,static,lib,
 max_channels,bss,8017A914,8017A914,8017AA54,8017AF34,0x4,lib/libmus/src/player,static,lib,
 mus_voices,bss,8017A918,8017A918,8017AA58,8017AF38,0x4,lib/libmus/src/player,static,lib,
@@ -4466,3 +4464,123 @@ cmdinptr,bss,80184FA0,80184FA0,801850E0,801855C0,0x1,lib/libultra/src/rmon/rmonm
 cmdoutptr,bss,80184FA1,80184FA1,801850E1,801855C1,0x1,lib/libultra/src/rmon/rmonmain,static,lib,
 state,bss,80184FA4,80184FA4,801850E4,801855C4,0x4,lib/libultra/src/rmon/rmonmain,static,lib,
 inPointer,bss,80184FA8,80184FA8,801850E8,801855C8,0x4,lib/libultra/src/rmon/rmonmain,static,lib,
+D_800A8688,data,800A8688,800A8688,800A87C8,800A8CA8,0x4,src/game/world/game,static,auto,unreferenced
+D_800BC978,bss,800BC978,800BC978,800BCAB8,800BCF98,0x8,src/game/world/game,static,auto,unreferenced
+D_800BC9B4,bss,800BC9B4,800BC9B4,800BCAF4,800BCFD4,0x4,src/game/world/game,static,auto,unreferenced
+D_800BC9B8,bss,800BC9B8,800BC9B8,800BCAF8,800BCFD8,0x8,src/game/world/game,static,auto,unreferenced
+D_800BCA28,bss,800BCA28,800BCA28,800BCB68,800BD048,0x8,src/game/world/game,global,auto,unreferenced
+D_800BCB18,bss,800BCB18,800BCB18,800BCC58,800BD138,0x13C,src/game/world/game,global,auto,unreferenced
+D_800BCCF8,bss,800BCCF8,800BCCF8,800BCE38,800BD318,0xC,src/game/world/game,global,auto,unreferenced
+D_pal_800BD8F0,bss,,,,800BD8F0,0x8,src/game/world/game,,auto,unreferenced
+D_800BD340,bss,800BD340,800BD340,800BD480,800BD968,0x4,src/game/world/game,global,auto,unreferenced
+D_800BD34C,bss,800BD34C,800BD34C,800BD48C,800BD974,0x4,src/game/world/game,global,auto,unreferenced
+D_800BD47C,bss,800BD47C,800BD47C,800BD5BC,800BDAA4,0x4,src/game/world/game,global,auto,unreferenced
+D_800BD480,bss,800BD480,800BD480,800BD5C0,800BDAA8,0x200,src/game/world/game,global,auto,unreferenced
+D_800BD9CA,bss,800BD9CA,800BD9CA,800BDB0A,800BDFF2,0x2,src/game/world/game,global,auto,unreferenced
+D_800BD9D0,bss,800BD9D0,800BD9D0,800BDB10,800BDFF8,0x4,src/game/world/game,global,auto,unreferenced
+D_800BD9E0,bss,800BD9E0,800BD9E0,800BDB20,,0x8,src/game/world/game,global,auto,unreferenced
+D_800BDA24,bss,800BDA24,800BDA24,800BDB64,800BE04C,0x4,src/game/world/game,global,auto,unreferenced
+D_800BDAC6,bss,800BDAC6,800BDAC6,800BDC06,800BE0EE,0x2,src/game/world/game,global,auto,unreferenced
+D_800BDCD0,bss,800BDCD0,800BDCD0,800BDE10,800BE2F8,0x8,src/game/world/game,global,auto,unreferenced
+D_800BDD80,bss,800BDD80,800BDD80,800BDEC0,800BE3A8,0x30,src/game/world/game,global,auto,unreferenced
+D_800BDDE0,bss,800BDDE0,800BDDE0,800BDF20,800BE408,0x28,src/game/world/game,global,auto,unreferenced
+D_800BDE18,bss,800BDE18,800BDE18,800BDF58,800BE440,0x10,src/game/world/game,global,auto,unreferenced
+D_800B5B24,data,800B5B24,800B5B24,800B5C64,800B6144,0x10,src/game/actors/ares,static,auto,unreferenced
+D_80145E8C,bss,80145E8C,80145E8C,80145FCC,801464AC,0x4,src/game/core/zlib_hook,static,auto,unreferenced
+D_80145E90,bss,80145E90,80145E90,80145FD0,801464B0,0x5C,src/game/core/zlib_hook,static,auto,unreferenced
+D_80145EF0,bss,80145EF0,80145EF0,80146030,80146510,0x14,src/game/core/zlib_hook,global,auto,unreferenced
+D_800B4BC4,data,800B4BC4,800B4BC4,800B4D04,800B51E4,0x8,src/game/gfx/fade,static,auto,unreferenced
+D_80145E44,bss,80145E44,80145E44,80145F84,80146464,0x4,src/game/gfx/fade,static,auto,unreferenced
+D_80145E48,bss,80145E48,80145E48,80145F88,80146468,0x2C,src/game/gfx/fade,static,auto,unreferenced
+D_800CD99C,bss,800CD99C,800CD99C,800CDADC,800CDFBC,0x4,src/game/gfx/objdraw,static,auto,unreferenced
+D_800CD9A0,bss,800CD9A0,800CD9A0,800CDAE0,800CDFC0,0x8,src/game/gfx/objdraw,static,auto,unreferenced
+D_800CD9AB,bss,800CD9AB,800CD9AB,800CDAEB,800CDFCB,0x1,src/game/gfx/objdraw,static,auto,unreferenced
+D_800CD9AF,bss,800CD9AF,800CD9AF,800CDAEF,800CDFCF,0x1,src/game/gfx/objdraw,static,auto,unreferenced
+D_800CD9BC,bss,800CD9BC,800CD9BC,800CDAFC,800CDFDC,0x4,src/game/gfx/objdraw,static,auto,unreferenced
+D_800CD9C0,bss,800CD9C0,800CD9C0,800CDB00,800CDFE0,0x204,src/game/gfx/objdraw,static,auto,unreferenced
+D_800B5AEC,data,800B5AEC,800B5AEC,800B5C2C,800B610C,0xC,src/game/gfx/ska,static,auto,unreferenced
+D_80146184,bss,80146184,80146184,801462C4,801467A4,0x4,src/game/gfx/ska,static,auto,unreferenced
+D_80146188,bss,80146188,80146188,801462C8,801467A8,0x8,src/game/gfx/ska,static,auto,unreferenced
+D_800B6BF0,data,800B6BF0,800B6BF0,800B6D30,800B7210,0x14,src/game/player/serena,static,auto,unreferenced
+D_800B7804,data,800B7804,800B7804,800B7944,800B7E24,0x4,src/game/player/serena,static,auto,unreferenced
+D_800B4C28,data,800B4C28,800B4C28,800B4D68,800B524C,0x4,src/game/ui/save,static,auto,unreferenced
+D_801460F4,bss,801460F4,801460F4,80146234,80146714,0x4,src/game/world/actor,global,auto,unreferenced
+D_8014603C,bss,8014603C,8014603C,8014617C,8014665C,0x4,src/game/world/collision,static,auto,unreferenced
+D_80146040,bss,80146040,80146040,80146180,80146660,0x10,src/game/world/collision,static,auto,unreferenced
+D_800B59C4,data,800B59C4,800B59C4,800B5B04,800B5FE4,0x8,src/game/world/level,static,auto,unreferenced
+D_8014FFD8,bss,8014FFD8,8014FFD8,80150118,801505F8,0x8,src/game/world/mojo,static,auto,unreferenced
+D_800CDBD4,bss,800CDBD4,800CDBD4,800CDD14,800CE1F4,0x4,src/game/world/object,static,auto,unreferenced
+D_800B8150,data,800B8150,800B8150,800B8290,800B8770,0x4,src/game/core/gfxtask,static,auto,unreferenced
+D_801785B0,bss,801785B0,801785B0,801786F0,80178BD0,0x40,src/game/core/gfxtask,static,auto,unreferenced
+D_80178624,bss,80178624,80178624,80178764,80178C44,0x4,src/game/core/gfxtask,static,auto,unreferenced
+D_80178628,bss,80178628,80178628,80178768,80178C48,0x34,src/game/core/gfxtask,static,auto,unreferenced
+D_80178680,bss,80178680,80178680,801787C0,,0x21B4,src/game/core/gfxtask,static,auto,unreferenced
+D_pal_80178CA4,bss,,,,80178CA4,0x4,src/game/core/gfxtask,,auto,unreferenced
+D_pal_80178CA8,bss,,,,80178CA8,0x21AC,src/game/core/gfxtask,,auto,unreferenced
+D_800BBFC4,bss,800BBFC4,800BBFC4,800BC104,800BC5E4,0x4,lib/libsn/src/host_io,static,auto,unreferenced
+D_800BBFC8,bss,800BBFC8,800BBFC8,800BC108,800BC5E8,0x8,lib/libsn/src/host_io,static,auto,unreferenced
+D_800AE034,data,800AE034,800AE034,800AE174,800AE654,0x8,src/game/core/cont,static,auto,unreferenced
+D_801038F8,bss,801038F8,801038F8,80103A38,80103F18,0x4,src/game/core/cont,global,auto,unreferenced
+D_800B4BA8,data,800B4BA8,800B4BA8,800B4CE8,800B51C8,0x14,src/game/core/rumble,static,auto,unreferenced
+D_80145E00,bss,80145E00,80145E00,80145F40,80146420,0x34,src/game/core/rumble,static,auto,unreferenced
+D_800B5C6C,data,800B5C6C,800B5C6C,800B5DAC,800B628C,0x78,src/game/world/geometry,static,auto,unreferenced
+D_800A86C4,data,800A86C4,800A86C4,800A8804,800A8CE4,0x1C,src/game/core/memory,static,auto,unreferenced
+D_800A86E4,data,800A86E4,800A86E4,800A8824,800A8D04,0xC,src/game/core/memory,static,auto,unreferenced
+D_800CC1D8,bss,800CC1D8,800CC1D8,800CC318,800CC7F8,0x8,src/game/core/memory,global,auto,unreferenced
+D_800CC1F8,bss,800CC1F8,800CC1F8,800CC338,800CC818,0x978,src/game/core/memory,global,auto,unreferenced
+D_800B5070,data,800B5070,800B5070,800B51B0,800B5690,0x4,src/game/gfx/camera,static,auto,unreferenced
+D_800B53F4,data,800B53F4,800B53F4,800B5534,800B5A14,0x4,src/game/gfx/camera,static,auto,unreferenced
+D_800B5400,data,800B5400,800B5400,800B5540,800B5A20,0x10,src/game/gfx/camera,static,auto,unreferenced
+D_800B5414,data,800B5414,800B5414,800B5554,800B5A34,0x64,src/game/gfx/camera,static,auto,unreferenced
+D_80145F1C,bss,80145F1C,80145F1C,8014605C,8014653C,0x4,src/game/gfx/camera,static,auto,unreferenced
+D_80145F20,bss,80145F20,80145F20,80146060,80146540,0x50,src/game/gfx/camera,static,auto,unreferenced
+D_80145FBC,bss,80145FBC,80145FBC,801460FC,801465DC,0x4,src/game/gfx/camera,global,auto,unreferenced
+D_80145FDC,bss,80145FDC,80145FDC,8014611C,801465FC,0x4,src/game/gfx/camera,global,auto,unreferenced
+D_80145FE0,bss,80145FE0,80145FE0,80146120,80146600,0x44,src/game/gfx/camera,global,auto,unreferenced
+D_800A8728,data,800A8728,800A8728,800A8868,800A8D48,0x64,src/game/gfx/dlconv,static,auto,unreferenced
+D_800B8198,data,800B8198,800B8198,800B82D8,800B87B8,0x18,src/game/gfx/effects,static,auto,unreferenced
+D_800A8874,data,800A8874,800A8874,800A89B4,800A8E94,0x2,src/game/gfx/renderstate,static,auto,unreferenced
+D_800A8878,data,800A8878,800A8878,800A89B8,800A8E98,0x10,src/game/gfx/renderstate,static,auto,unreferenced
+D_800B6AF4,data,800B6AF4,800B6AF4,800B6C34,800B7114,0x4,src/game/player/hercules,static,auto,unreferenced
+D_80152090,bss,80152090,80152090,801521D0,801526B0,0xD4,src/game/player/iolaus,static,auto,unreferenced
+D_800F68BC,bss,800F68BC,800F68BC,800F69FC,800F6EDC,0x4,src/game/core/resource,global,auto,unreferenced
+D_800F68C0,bss,800F68C0,800F68C0,800F6A00,800F6EE0,0x640,src/game/core/resource,global,auto,unreferenced
+D_800F957C,bss,800F957C,800F957C,800F96BC,800F9B9C,0x4,src/game/core/resource,global,auto,unreferenced
+D_800F9580,bss,800F9580,800F9580,800F96C0,800F9BA0,0x10,src/game/core/resource,global,auto,unreferenced
+D_800F95A8,bss,800F95A8,800F95A8,800F96E8,800F9BC8,0x8,src/game/core/resource,global,auto,unreferenced
+D_800B43B8,data,800B43B8,800B43B8,800B44F8,800B49D8,0x8,src/game/gfx/draw2d,static,auto,unreferenced
+D_800B43C4,data,800B43C4,800B43C4,800B4504,800B49E4,0x14,src/game/gfx/draw2d,static,auto,unreferenced
+D_801044D8,bss,801044D8,801044D8,80104618,80104AF8,0x8,src/game/core/audio,static,auto,unreferenced
+D_801044F8,bss,801044F8,801044F8,80104638,80104B18,0x8,src/game/core/audio,static,auto,unreferenced
+D_80104518,bss,80104518,80104518,80104658,80104B38,0x8,src/game/core/audio,static,auto,unreferenced
+D_801453B8,bss,801453B8,801453B8,801454F8,801459D8,0xC,src/game/core/audio,static,auto,unreferenced
+D_800A8AB8,data,800A8AB8,800A8AB8,800A8BF8,800A90D8,,src/game/core/main,,auto,unreferenced display lists after gTexGenTexture
+D_800A91A0,data,800A91A0,800A91A0,800A92E0,800A97C0,,src/game/core/main,,auto,unreferenced Vp[2]
+D_800A91E8,data,800A91E8,800A91E8,800A9328,800A9808,,src/game/core/main,,auto,unreferenced Lights1
+D_800A92E0,data,800A92E0,800A92E0,800A9420,800A9900,,src/game/core/main,,auto,unreferenced table of the display lists above
+D_800A9304,data,800A9304,800A9304,800A9444,800A9924,0xC,src/game/core/main,static,auto,unreferenced
+D_800A9514,data,800A9514,800A9514,800A9654,800A9B34,0x4,src/game/core/main,static,auto,unreferenced
+D_800A951C,data,800A951C,800A951C,800A965C,800A9B3C,0x4,src/game/core/main,static,auto,unreferenced
+D_800A9524,data,800A9524,800A9524,800A9664,800A9B44,0x4,src/game/core/main,static,auto,unreferenced
+D_800A9530,data,800A9530,800A9530,800A9670,800A9B50,0x10,src/game/core/main,static,auto,unreferenced
+D_800A9588,data,800A9588,800A9588,800A96C8,800A9BA8,0x10,src/game/core/main,static,auto,unreferenced
+D_800A95D8,data,800A95D8,800A95D8,800A9718,800A9BF8,0x114,src/game/core/main,static,auto,unreferenced
+D_800A96EC,data,800A96EC,800A96EC,800A982C,800A9D0C,0x2FF8,src/game/core/main,static,auto,unreferenced
+D_800EED98,bss,800EED98,800EED98,800EEED8,800EF3B8,0x8,src/game/core/main,static,auto,unreferenced
+D_800EF36C,bss,800EF36C,800EF36C,800EF4AC,800EF98C,0x4,src/game/core/main,static,auto,unreferenced
+D_800EF370,bss,800EF370,800EF370,800EF4B0,800EF990,0x1018,src/game/core/main,static,auto,unreferenced
+D_800F0E26,bss,800F0E26,800F0E26,800F0F66,800F1446,0x2,src/game/core/main,global,auto,unreferenced
+D_800F1A50,bss,800F1A50,800F1A50,800F1B90,800F2070,0x30,src/game/core/main,global,auto,unreferenced
+D_800F1A84,bss,800F1A84,800F1A84,800F1BC4,800F20A4,0x4,src/game/core/main,global,auto,unreferenced
+D_800F1A88,bss,800F1A88,800F1A88,800F1BC8,800F20A8,0x10,src/game/core/main,global,auto,unreferenced
+D_800F1D7C,bss,800F1D7C,800F1D7C,800F1EBC,800F239C,0x4,src/game/core/main,global,auto,unreferenced
+D_800F1D80,bss,800F1D80,800F1D80,800F1EC0,800F23A0,0x4,src/game/core/main,global,auto,unreferenced
+D_800F1D88,bss,800F1D88,800F1D88,800F1EC8,800F23A8,0x8,src/game/core/main,global,auto,unreferenced
+D_800F1D94,bss,800F1D94,800F1D94,800F1ED4,800F23B4,0x4,src/game/core/main,global,auto,unreferenced
+D_800F1D98,bss,800F1D98,800F1D98,800F1ED8,800F23B8,0x20,src/game/core/main,global,auto,unreferenced
+D_800F1E7C,bss,800F1E7C,800F1E7C,800F1FBC,800F249C,0x4,src/game/core/main,global,auto,unreferenced
+D_800F1E84,bss,800F1E84,800F1E84,800F1FC4,800F24A4,0x4,src/game/core/main,global,auto,unreferenced
+D_800F1E88,bss,800F1E88,800F1E88,800F1FC8,800F24A8,0x8,src/game/core/main,global,auto,unreferenced
+D_800F1ECC,bss,800F1ECC,800F1ECC,800F200C,800F24EC,0x4,src/game/core/main,global,auto,unreferenced
+D_800F1ED0,bss,800F1ED0,800F1ED0,800F2010,800F24F0,0x1018,src/game/core/main,global,auto,unreferenced
+D_800F2EF0,bss,800F2EF0,800F2EF0,800F3030,800F3510,0x14,src/game/core/main,global,auto,unreferenced

@@ -1,6 +1,15 @@
 #include "common.h"
 #include "types/geometry.h"
 #include "types/math.h"
+#include "ultra64.h"
+
+/* .bss in link order, ahead of the headers: cc1n64 emits commons in order of first declaration. */
+static s32 D_80146030[2];
+static f32 sPlayerWallRadius; /* player radius matching Obj_CollideWalls's radiusSq (written only) */
+static s32 D_8014603C;
+static s32 D_80146040[4];
+static Vec3f sSegmentHit; /* point hit by Collision_SegmentBlocked */
+
 #include "src/game/world/collision.h"
 #include "src/game/world/geometry.h"
 #include "src/game/world/game.h"
@@ -13,8 +22,6 @@
 extern Object *gLastFloorObject; /* floor object found by Obj_MoveAndLand */
 extern Object *gScrollWallObject; /* wall object drawn by Obj_DrawModelScroll touched in Obj_CollideWalls */
 extern Object *gSegmentHitObject; /* object hit by Collision_SegmentBlocked */
-extern Vec3f sSegmentHit;   /* point hit by Collision_SegmentBlocked */
-extern f32 sPlayerWallRadius;     /* player radius matching Obj_CollideWalls's radiusSq (written only) */
 
 /* Swaps two floats. */
 void SwapF32(f32 *a, f32 *b) {

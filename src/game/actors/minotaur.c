@@ -1,4 +1,9 @@
 #include "common.h"
+#include "ultra64.h"
+
+/* .bss in link order, ahead of the headers: cc1n64 emits commons in order of first declaration. */
+static s32 sMinotaurWanderDir;
+
 #include "src/game/core/audio.h"
 #include "src/game/world/collision.h"
 #include "src/game/ui/dialog.h"
@@ -13,9 +18,8 @@
 
 /* Minotaur (object type OBJ_TYPE_MINOTAUR). Fields in vars.minotaur (MinotaurVars). */
 
-extern s32 sMinotaurDeathDone;
-extern s32 sMinotaurPlayerAngle;
-extern s32 sMinotaurWanderDir;
+static s32 sMinotaurDeathDone = 0;
+static s32 sMinotaurPlayerAngle = 0;
 
 /* Creates the Minotaur with model `model` at (x, y, z). */
 Object *Minotaur_Create(s32 x, s32 y, s32 z, s32 model) {

@@ -1,4 +1,13 @@
 #include "common.h"
+#include "ultra64.h"
+#include "types/actor.h"
+
+/* .bss in link order, ahead of the headers: cc1n64 emits commons in order of first declaration. */
+static s32 gCatHome[3]; /* cat home position (x, y, z) */
+static s32 gCatHomeToTarget[3]; /* cat home to target (x, y unused, z) */
+static WalkPath gChironPaths[2];
+static s32 gCatHomeHeading; /* cat home heading */
+
 #include "src/game/core/audio.h"
 #include "src/game/world/collision.h"
 #include "src/game/ui/dialog.h"
@@ -22,18 +31,16 @@
  * proximity trigger (Trigger_Add kind 6) that starts their dialog and keep its range at
  * range. */
 
-extern char *gChironDialogs[64];  /* Chiron's trigger dialog, by area */
-extern s32 gCatTarget[3];     /* where the cat runs to (x, y, z) */
-extern s32 gNpcStepAPlayed;        /* first footstep of the cycle played */
-extern s32 gNpcStepBPlayed;        /* second footstep of the cycle played */
-extern s32 gCatHome[3];     /* cat home position (x, y, z) */
-extern s32 gCatHomeToTarget[3];     /* cat home to target (x, y unused, z) */
-extern WalkPath gChironPaths[2];
-extern s32 gCatHomeHeading;        /* cat home heading */
-
-INCLUDE_RODATA("src/game/actors/npc", D_80003EF0);
-
-INCLUDE_RODATA("src/game/actors/npc", D_80003F00);
+static char *gChironDialogs[64] = {
+    "DLCHER_DIALOG", NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
+    "DLCHER_ALPSIUS", NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
+    NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
+    NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
+    NULL, NULL, NULL, NULL, NULL, NULL,
+}; /* Chiron's trigger dialog, by area */
+static s32 gCatTarget[3] = { -7800, 1800, 1600 }; /* where the cat runs to (x, y, z) */
+static s32 gNpcStepAPlayed = 0; /* first footstep of the cycle played */
+static s32 gNpcStepBPlayed = 0; /* second footstep of the cycle played */
 
 /* Keeps `other` out of `npc`: when within the NPC's box (x, z, then y) and radius, pushes it
  * out to the radius. */

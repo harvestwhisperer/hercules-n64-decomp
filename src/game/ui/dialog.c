@@ -1,4 +1,21 @@
 #include "common.h"
+#include "ultra64.h"
+#include "types/object.h"
+#include "types/dialog.h"
+#include "types/save.h"
+
+/* .bss in link order, ahead of the headers: cc1n64 emits commons in order of first declaration. */
+static Object *gDialogAnimObj; /* object being animated by the dialog */
+s32 gDialogFaceRsc[29]; /* dialog face resources, -1 = not loaded; filled with 0xFF by Game_InitGlobals */
+DialogFile *gDialogFile; /* loaded dialog file */
+char gDialogText[256]; /* text with its %TOKENS% expanded */
+char gDialogTextTmp[256];
+DialogLine gDialogLines[10]; /* laid-out text lines */
+Dialog *gDialogs; /* dialogs of the loaded file */
+s32 gDialogFaceTlutRsc[29]; /* dialog face TLUT resources, -1 = not loaded */
+DialogVars gDialogVars; /* 0x170-byte state block, reset by Game_ResetProgress; dialog variables 0..0x5B */
+SaveSlot gSaveFile[3];
+
 #include "src/game/core/audio.h"
 #include "src/game/gfx/camera.h"
 #include "src/game/ui/dialog.h"
@@ -23,21 +40,6 @@
 #define DIALOG_VARS ((s32 *)&gDialogVars)
 #define DIALOG_VAR_COUNT 92
 
-extern s32 gDialogFileRsc;              /* resource of the loaded dialog file, -1 = none */
-extern DialogPrefix gDialogPrefixes[];   /* dialog name prefixes, ended by "POOPY" */
-extern s32 gDialogFaceIds[];        /* face image resource, by face */
-extern s32 gDialogFaceTlutIds[];    /* face TLUT resource, by face */
-extern char *gPlayerNames[35];         /* %CURRNAME: player name at [language * 5 + player type (1-5) - 1] */
-extern s16 gDialogTypeChars;              /* characters shown of the line being typed out */
-extern s16 gDialogTypeLine;              /* line being typed out */
-extern Object *gDialogAnimObj;          /* object being animated by the dialog */
-extern DialogFile *gDialogFile;      /* loaded dialog file */
-extern char gDialogText[256];      /* text with its %TOKENS% expanded */
-extern char gDialogTextTmp[256];
-extern DialogLine gDialogLines[10];   /* laid-out text lines */
-extern Dialog *gDialogs;          /* dialogs of the loaded file */
-extern s32 gDialogFaceTlutRsc[29];          /* dialog face TLUT resources, -1 = not loaded */
-extern char D_80004E2C[];           /* "" */
 
 extern s32 gDialogPaused;
 extern s32 gDialogBoxShown;              /* a dialog box is shown */
@@ -45,6 +47,111 @@ extern s32 gRestorePlayerAlpha;
 extern s32 gDialogBoxLoaded;              /* dialog box loaded for this unk_4 + 28; -1 = none */
 extern s32 gLanguage;              /* language */
 #if defined(VERSION_PAL)
+#endif
+
+static s32 gDialogFileRsc = -1; /* resource of the loaded dialog file, -1 = none */
+#if defined(VERSION_US) || defined(VERSION_P1999) || defined(VERSION_P2000)
+/* dialog name prefixes, ended by "POOPY" */
+static DialogPrefix gDialogPrefixes[34] = {
+    { 632, "DLIOLAS" },
+    { 562, "DLAPHRO" },
+    { 682, "DLSALMO" },
+    { 689, "DLSCRIB" },
+    { 576, "DLCHER" },
+    { 590, "DLCYKE" },
+    { 646, "DLLG" },
+    { 625, "DLHIND" },
+    { 653, "DLMAYOR" },
+    { 618, "DLHERC" },
+    { 569, "DLCAT" },
+    { 611, "DLHEPH" },
+    { 583, "DLCHEST" },
+    { 639, "DLKEY" },
+    { 604, "DLFORES" },
+    { 597, "DLFARMR" },
+    { 660, "DLMINO" },
+    { 667, "DLOBJ" },
+    { 787, "DLVTRAY" },
+    { 766, "DLVNESP" },
+    { 780, "DLVTHRA" },
+    { 752, "DLVALPS" },
+    { 773, "DLVPORT" },
+    { 759, "DLVGOS" },
+    { 675, "DLROOM" },
+    { 696, "DLSTR00" },
+    { 703, "DLSTR01" },
+    { 710, "DLSTR02" },
+    { 717, "DLSTR03" },
+    { 724, "DLSTR04" },
+    { 731, "DLSTR05" },
+    { 738, "DLSTR06" },
+    { 745, "DLSTR07" },
+    { -1, "POOPY" },
+};
+#elif defined(VERSION_PAL)
+/* dialog name prefixes, ended by "POOPY" */
+static DialogPrefix gDialogPrefixes[34] = {
+    { 623, "DLIOLAS" },
+    { 563, "DLAPHRO" },
+    { 666, "DLSALMO" },
+    { 672, "DLSCRIB" },
+    { 575, "DLCHER" },
+    { 587, "DLCYKE" },
+    { 635, "DLLG" },
+    { 617, "DLHIND" },
+    { 641, "DLMAYOR" },
+    { 611, "DLHERC" },
+    { 569, "DLCAT" },
+    { 605, "DLHEPH" },
+    { 581, "DLCHEST" },
+    { 629, "DLKEY" },
+    { 599, "DLFORES" },
+    { 593, "DLFARMR" },
+    { 647, "DLMINO" },
+    { 653, "DLOBJ" },
+    { 756, "DLVTRAY" },
+    { 738, "DLVNESP" },
+    { 750, "DLVTHRA" },
+    { 726, "DLVALPS" },
+    { 744, "DLVPORT" },
+    { 732, "DLVGOS" },
+    { 660, "DLROOM" },
+    { 678, "DLSTR00" },
+    { 684, "DLSTR01" },
+    { 690, "DLSTR02" },
+    { 696, "DLSTR03" },
+    { 702, "DLSTR04" },
+    { 708, "DLSTR05" },
+    { 714, "DLSTR06" },
+    { 720, "DLSTR07" },
+    { -1, "POOPY" },
+};
+#endif
+#if defined(VERSION_US) || defined(VERSION_P1999) || defined(VERSION_P2000)
+/* face image resource, by face */
+static s32 gDialogFaceIds[30] = {
+    821, 809, 825, 817, 815, 851, 835, 845, 837, 839, 841, 843, 803, 811, 831, 823, 849, 847, 851,
+    851, 829, 819, 805, 807, 827, 833, 853, 813, 827, 851,
+};
+#elif defined(VERSION_PAL)
+/* face image resource, by face */
+static s32 gDialogFaceIds[30] = {
+    791, 779, 795, 787, 785, 821, 805, 815, 807, 809, 811, 813, 773, 781, 801, 793, 819, 817, 821,
+    821, 799, 789, 775, 777, 797, 803, 823, 783, 797, 821,
+};
+#endif
+#if defined(VERSION_US) || defined(VERSION_P1999) || defined(VERSION_P2000)
+/* face TLUT resource, by face */
+static s32 gDialogFaceTlutIds[30] = {
+    820, 808, 824, 816, 814, 850, 834, 844, 836, 838, 840, 842, 802, 810, 830, 822, 848, 846, 850,
+    850, 828, 818, 804, 806, 826, 832, 852, 812, 826, 850,
+};
+#elif defined(VERSION_PAL)
+/* face TLUT resource, by face */
+static s32 gDialogFaceTlutIds[30] = {
+    790, 778, 794, 786, 784, 820, 804, 814, 806, 808, 810, 812, 772, 780, 800, 792, 818, 816, 820,
+    820, 798, 788, 774, 776, 796, 802, 822, 782, 796, 820,
+};
 #endif
 
 /* Sets the item names from the string table of the current language. */
@@ -89,9 +196,205 @@ s32 Dialog_LoadFace(s32 face) {
     return TRUE;
 }
 
-INCLUDE_RODATA("src/game/ui/dialog", D_80004C50);
-
-INCLUDE_RODATA("src/game/ui/dialog", D_80004CC0);
+/* %CURRNAME: player name at [language * 5 + player type (1-5) - 1] */
+static char *gPlayerNames[35] = {
+    "Hercules", "Hercules", "Iolaus", "Iolaus", "Serena", "Hercule", "Hercule", "Iolaus", "Iolaus",
+    "Serena", "Hercules", "Hercules", "Iolaus", "Iolaus", "Serena", "Ercole", "Ercole", "Iolao",
+    "Iolao", "Serena", "Hercules", "Hercules", "Iola\203s", "Iola\203s", "Serena", "H&rcules",
+    "H&rcules", "Iolus", "Iolus", "Serena", "KaHercules", "KaHercules", "KaIolaus", "KaIolaus",
+    "KaSerena",
+};
+#if defined(VERSION_US) || defined(VERSION_P1999) || defined(VERSION_P2000)
+Item gItems[91] = {
+    { 1, 0, 1, 1, NULL, 92 },
+    { 100, 0, 1, 0, NULL, 86 },
+    { 0, 0, 1, 0, NULL, 86 },
+    { 0, 1, 0, 0, NULL, 86 },
+    { 0, 1, 1, 1, NULL, 86 },
+    { 0, 1, 1, 1, NULL, 88 },
+    { 0, 1, 1, 1, NULL, 94 },
+    { 0, 1, 1, 1, NULL, 90 },
+    { 0, 0, 1, 0, NULL, 96 },
+    { 0, 0, 1, 0, NULL, 69 },
+    { 0, 0, 1, 0, NULL, 71 },
+    { 0, 0, 1, 0, NULL, 73 },
+    { 0, 1, 1, 0, NULL, 45 },
+    { 0, 1, 1, 0, NULL, 47 },
+    { 0, 1, 1, 0, NULL, 49 },
+    { 0, 1, 1, 0, NULL, 51 },
+    { 0, 1, 1, 0, NULL, 53 },
+    { 0, 1, 1, 0, NULL, 55 },
+    { 0, 1, 1, 1, NULL, 142 },
+    { 0, 1, 1, 1, NULL, 138 },
+    { 0, 0, 1, 1, NULL, 152 },
+    { 0, 1, 1, 1, NULL, 154 },
+    { 0, 1, 1, 1, NULL, 156 },
+    { 0, 1, 1, 1, NULL, 158 },
+    { 0, 1, 1, 1, NULL, 160 },
+    { 0, 1, 1, 1, NULL, 162 },
+    { 0, 1, 1, 1, NULL, 164 },
+    { 0, 1, 1, 1, NULL, 166 },
+    { 0, 1, 1, 1, NULL, 104 },
+    { 0, 1, 1, 1, NULL, 102 },
+    { 0, 1, 1, 1, NULL, 98 },
+    { 0, 1, 1, 1, NULL, 100 },
+    { 0, 1, 1, 1, NULL, 110 },
+    { 0, 1, 1, 1, NULL, 108 },
+    { 0, 1, 1, 1, NULL, 106 },
+    { 0, 1, 1, 1, NULL, 114 },
+    { 0, 1, 1, 0, NULL, 57 },
+    { 0, 1, 1, 0, NULL, 59 },
+    { 0, 1, 1, 0, NULL, 61 },
+    { 0, 1, 1, 0, NULL, 63 },
+    { 0, 1, 1, 0, NULL, 65 },
+    { 0, 1, 1, 0, NULL, 67 },
+    { 0, 1, 1, 1, NULL, 130 },
+    { 0, 1, 1, 1, NULL, 132 },
+    { 0, 1, 1, 1, NULL, 134 },
+    { 0, 1, 1, 1, NULL, 136 },
+    { 0, 1, 1, 1, NULL, 112 },
+    { 0, 1, 1, 1, NULL, 116 },
+    { 0, 1, 1, 1, NULL, 118 },
+    { 0, 1, 1, 1, NULL, 122 },
+    { 0, 1, 1, 1, NULL, 124 },
+    { 0, 1, 1, 1, NULL, 126 },
+    { 0, 1, 1, 1, NULL, 128 },
+    { 0, 0, 1, 1, NULL, 144 },
+    { 0, 0, 1, 1, NULL, 146 },
+    { 0, 0, 1, 0, NULL, 148 },
+    { 0, 1, 1, 1, NULL, 120 },
+    { 0, 1, 1, 1, NULL, 140 },
+    { 0, 0, 1, 1, NULL, 150 },
+    { 0, 1, 1, 0, NULL, 90 },
+    { 0, 1, 1, 0, NULL, 90 },
+    { 0, 1, 1, 0, NULL, 90 },
+    { 0, 1, 1, 0, NULL, 90 },
+    { 0, 1, 1, 1, NULL, 168 },
+    { 0, 1, 1, 1, NULL, 170 },
+    { 0, 1, 1, 1, NULL, 172 },
+    { 0, 1, 1, 1, NULL, 174 },
+    { 0, 1, 1, 1, NULL, 176 },
+    { 0, 1, 1, 1, NULL, 178 },
+    { 0, 1, 1, 1, NULL, 180 },
+    { 0, 1, 1, 1, NULL, 182 },
+    { 0, 0, 1, 1, NULL, 184 },
+    { 0, 0, 1, 1, NULL, 186 },
+    { 0, 0, 1, 1, NULL, 188 },
+    { 0, 0, 1, 1, NULL, 190 },
+    { 0, 0, 1, 1, NULL, 192 },
+    { 0, 0, 1, 1, NULL, 194 },
+    { 0, 0, 1, 1, NULL, 196 },
+    { 0, 0, 1, 1, NULL, 198 },
+    { 0, 0, 1, 1, NULL, 200 },
+    { 0, 0, 1, 1, NULL, 202 },
+    { 0, 0, 1, 1, NULL, 204 },
+    { 0, 0, 1, 1, NULL, 206 },
+    { 0, 0, 1, 1, NULL, 208 },
+    { 0, 0, 1, 1, NULL, 210 },
+    { 0, 0, 1, 1, NULL, 212 },
+    { 0, 0, 1, 1, NULL, 214 },
+    { 0, 0, 1, 1, NULL, 216 },
+    { 0, 0, 1, 1, NULL, 218 },
+    { 0, 0, 1, 1, NULL, 220 },
+    { 0, 0, 1, 1, NULL, 222 },
+};
+#elif defined(VERSION_PAL)
+Item gItems[91] = {
+    { 1, 0, 1, 1, NULL, 94 },
+    { 100, 0, 1, 0, NULL, 88 },
+    { 0, 0, 1, 0, NULL, 88 },
+    { 0, 1, 0, 0, NULL, 88 },
+    { 0, 1, 1, 1, NULL, 88 },
+    { 0, 1, 1, 1, NULL, 90 },
+    { 0, 1, 1, 1, NULL, 96 },
+    { 0, 1, 1, 1, NULL, 92 },
+    { 0, 0, 1, 0, NULL, 98 },
+    { 0, 0, 1, 0, NULL, 69 },
+    { 0, 0, 1, 0, NULL, 71 },
+    { 0, 0, 1, 0, NULL, 73 },
+    { 0, 1, 1, 0, NULL, 45 },
+    { 0, 1, 1, 0, NULL, 47 },
+    { 0, 1, 1, 0, NULL, 49 },
+    { 0, 1, 1, 0, NULL, 51 },
+    { 0, 1, 1, 0, NULL, 53 },
+    { 0, 1, 1, 0, NULL, 55 },
+    { 0, 1, 1, 1, NULL, 144 },
+    { 0, 1, 1, 1, NULL, 140 },
+    { 0, 0, 1, 1, NULL, 154 },
+    { 0, 1, 1, 1, NULL, 156 },
+    { 0, 1, 1, 1, NULL, 158 },
+    { 0, 1, 1, 1, NULL, 160 },
+    { 0, 1, 1, 1, NULL, 162 },
+    { 0, 1, 1, 1, NULL, 164 },
+    { 0, 1, 1, 1, NULL, 166 },
+    { 0, 1, 1, 1, NULL, 168 },
+    { 0, 1, 1, 1, NULL, 106 },
+    { 0, 1, 1, 1, NULL, 104 },
+    { 0, 1, 1, 1, NULL, 100 },
+    { 0, 1, 1, 1, NULL, 102 },
+    { 0, 1, 1, 1, NULL, 112 },
+    { 0, 1, 1, 1, NULL, 110 },
+    { 0, 1, 1, 1, NULL, 108 },
+    { 0, 1, 1, 1, NULL, 116 },
+    { 0, 1, 1, 0, NULL, 57 },
+    { 0, 1, 1, 0, NULL, 59 },
+    { 0, 1, 1, 0, NULL, 61 },
+    { 0, 1, 1, 0, NULL, 63 },
+    { 0, 1, 1, 0, NULL, 65 },
+    { 0, 1, 1, 0, NULL, 67 },
+    { 0, 1, 1, 1, NULL, 132 },
+    { 0, 1, 1, 1, NULL, 134 },
+    { 0, 1, 1, 1, NULL, 136 },
+    { 0, 1, 1, 1, NULL, 138 },
+    { 0, 1, 1, 1, NULL, 114 },
+    { 0, 1, 1, 1, NULL, 118 },
+    { 0, 1, 1, 1, NULL, 120 },
+    { 0, 1, 1, 1, NULL, 124 },
+    { 0, 1, 1, 1, NULL, 126 },
+    { 0, 1, 1, 1, NULL, 128 },
+    { 0, 1, 1, 1, NULL, 130 },
+    { 0, 0, 1, 1, NULL, 146 },
+    { 0, 0, 1, 1, NULL, 148 },
+    { 0, 0, 1, 0, NULL, 150 },
+    { 0, 1, 1, 1, NULL, 122 },
+    { 0, 1, 1, 1, NULL, 142 },
+    { 0, 0, 1, 1, NULL, 152 },
+    { 0, 1, 1, 0, NULL, 92 },
+    { 0, 1, 1, 0, NULL, 92 },
+    { 0, 1, 1, 0, NULL, 92 },
+    { 0, 1, 1, 0, NULL, 92 },
+    { 0, 1, 1, 1, NULL, 170 },
+    { 0, 1, 1, 1, NULL, 172 },
+    { 0, 1, 1, 1, NULL, 174 },
+    { 0, 1, 1, 1, NULL, 176 },
+    { 0, 1, 1, 1, NULL, 178 },
+    { 0, 1, 1, 1, NULL, 180 },
+    { 0, 1, 1, 1, NULL, 182 },
+    { 0, 1, 1, 1, NULL, 184 },
+    { 0, 0, 1, 1, NULL, 186 },
+    { 0, 0, 1, 1, NULL, 188 },
+    { 0, 0, 1, 1, NULL, 190 },
+    { 0, 0, 1, 1, NULL, 192 },
+    { 0, 0, 1, 1, NULL, 194 },
+    { 0, 0, 1, 1, NULL, 196 },
+    { 0, 0, 1, 1, NULL, 198 },
+    { 0, 0, 1, 1, NULL, 200 },
+    { 0, 0, 1, 1, NULL, 202 },
+    { 0, 0, 1, 1, NULL, 204 },
+    { 0, 0, 1, 1, NULL, 206 },
+    { 0, 0, 1, 1, NULL, 208 },
+    { 0, 0, 1, 1, NULL, 210 },
+    { 0, 0, 1, 1, NULL, 212 },
+    { 0, 0, 1, 1, NULL, 214 },
+    { 0, 0, 1, 1, NULL, 216 },
+    { 0, 0, 1, 1, NULL, 218 },
+    { 0, 0, 1, 1, NULL, 220 },
+    { 0, 0, 1, 1, NULL, 222 },
+    { 0, 0, 1, 1, NULL, 224 },
+};
+#endif
+static s16 gDialogTypeChars = 1; /* characters shown of the line being typed out */
+static s16 gDialogTypeLine = 0; /* line being typed out */
 
 /* Starts dialog `name`: loads the dialog file of its prefix and opens the dialog. Returns FALSE
  * when no dialog can start yet. */
@@ -667,8 +970,6 @@ void Dialog_Update(Object *obj) {
     obj->vars.dialog.current = cur;
 }
 
-INCLUDE_RODATA("src/game/ui/dialog", D_80004E2C);
-
 /* Expands the %CURRINV% / %CURRNAME% tokens of `str` and word-wraps it into `lines` of at most
  * 26 characters, aligned on `x` by `align` (1 right, 2 centre, 4 left). Returns the line count. */
 s32 Dialog_LayoutText(char *str, s32 x, s32 align, DialogLine *lines, s32 maxLines) {
@@ -687,7 +988,7 @@ s32 Dialog_LayoutText(char *str, s32 x, s32 align, DialogLine *lines, s32 maxLin
     char *search;
     char *cut;
 
-    gDialogText[0] = D_80004E2C[0];
+    gDialogText[0] = ""[numLines]; /* empty: "" read through numLines (0), a load as in the ROM */
     out = gDialogText;
     tok = token;
     while ((pct = strchr(src, '%')) != NULL) {

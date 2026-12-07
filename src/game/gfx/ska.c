@@ -1,4 +1,12 @@
 #include "common.h"
+#include "ultra64.h"
+
+/* .bss in link order, ahead of the headers: cc1n64 emits commons in order of first declaration. */
+static s32 sShadowVtxCount;
+static s32 D_80146184;
+static s32 D_80146188[2];
+static Vtx sShadowVtx[2][30];
+
 #include "src/game/core/heap.h"
 #include "src/game/world/geometry.h"
 #include "src/game/core/main.h"
@@ -15,15 +23,14 @@
  * (docs/resources.md) into node poses for a model, interpolates between keys and blends from
  * the previous animation; builds the node matrices; draws the drop shadow. */
 
-extern f32 sSkaDefaultScaleRange[2];
-extern f32 sIdentity3[3][3];
-extern s32 sShadowFrame;
-extern s32 sShadowVtxCount;
-extern Vtx sShadowVtx[2][30];
-
 /* Node `i` of a model, and of the animated model. */
 #define MODEL_NODE(model, i) ((model)->nodes[i])
 #define SKA_NODE(anim, i) MODEL_NODE((anim)->model, i)
+
+static f32 sSkaDefaultScaleRange[2] = { 1.0f, 0.0f };
+static f32 sIdentity3[3][3] = { { 1.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f }, { 0.0f, 0.0f, 1.0f } };
+static u32 D_800B5AEC[3] = { 0 };
+static s32 sShadowFrame = -1;
 
 /* Reports a SKA error (forwards to fatal_error). */
 void ska_error(char *fmt, ...) {
@@ -384,7 +391,6 @@ void ska_rewind(SkaAnim *anim) {
             dst |= -(1 << (n));                                                           \
         }                                                                                 \
     }
-
 
 /* Decodes the next key into value[] (and `out` as a pose when not NULL); rewinds after the last
  * key. Per key: 4-bit widths (15 meaning 17) for scale (only with header flag bit 0), rotation

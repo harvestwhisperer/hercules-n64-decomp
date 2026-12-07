@@ -18,4 +18,7 @@
 /* Cartridge address of a ROM offset (PI domain 1 through KSEG1), e.g. CART(<segment>_ROM_START). */
 #define CART(rom) ((u32)(rom) + 0xB0000000)
 
+/* Global symbol `name` at `base` + `off`: a field the code reaches through a symbol of its own. */
+#define FIELD_SYMBOL(name, base, off) __asm__(".globl " #name "\n" #name " = " #base " + " #off "\n")
+
 #endif

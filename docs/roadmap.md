@@ -356,3 +356,19 @@ Readable rewrites on top of a compiling m2c baseline; non-matching allowed (kept
 
 `tools/compare_func.py` per function; grow the matching set until every TU compiles byte-exact
 in all versions.
+
+## 8. Data in C — done
+
+- [x] every game and libsn `.data`/`.bss` piece is C (`tools/data_c.py`): definitions in address
+  order, typed by the TU's own declarations, values from each version's ROM, pointers as atlas
+  symbols (strings an INCLUDE_RODATA stub held become literals, which cc1n64 emits after their
+  variable in reverse order of first use), display lists as gbi macros (pygfxd). Unreferenced
+  gaps are `D_<vram>` variables (atlas rows, `unreferenced`); a label inside a variable that code
+  reaches by name is `FIELD_SYMBOL(name, base, off)`. The configs have no generated `data`/`bss`
+  piece left; the last four INCLUDE_RODATA stubs are typed C or literals. Image data in the C
+  (fonts, the texgen texture, the frame TLUT) is generated from the ROM at build time
+  (`tools/assets/code_inc.py`, `#include "assets/code/<sym>.inc.c"`), like the other assets
+- [x] `.bss` order: cc1n64 emits `.lcomm`/`.comm` at the end of the file in order of first
+  declaration, and modern-asn64 puts the statics first. Labels before the first one another TU
+  uses are `static`, the rest commons; the TU's `.bss` definitions come before the TU headers
+  that declare some of them (`docs/compiler.md`)

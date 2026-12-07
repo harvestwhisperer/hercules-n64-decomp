@@ -1,4 +1,21 @@
 #include "common.h"
+#include "ultra64.h"
+#include "types/object.h"
+
+/* .bss in link order, ahead of the headers: cc1n64 emits commons in order of first declaration. */
+static f32 sCameraSmoothTarget[3];
+static s32 D_80145F1C;
+static s32 D_80145F20[20];
+Object *gDialogCamTargets[19]; /* dialog camera targets (DialogCam.obj, .obj2), set by their creators */
+s32 D_80145FBC;
+s32 sCameraDist0;
+s32 sCameraDist1;
+s32 sCameraDist2;
+s32 sCameraDist3;
+f32 sCameraClearPos[3];
+s32 D_80145FDC;
+s32 D_80145FE0[17];
+
 #include "src/game/gfx/camera.h"
 #include "src/game/core/main.h"
 #include "src/game/math/mtxf.h"
@@ -35,22 +52,150 @@ extern Object *gSegmentHitObject; /* object hit by Collision_SegmentBlocked */
 extern s32 gAimPitch;
 extern s32 gZHeldFrames;
 
-extern s32 sCameraTurnMinSpeed;
-extern s32 sCameraTurnIdleFrames;
-extern s32 sCameraBlockedFrames;
-extern s32 sCameraRecenterBlocked;
-extern s32 sCameraReturnMode;
-extern s32 sCameraTookControl;
-extern CameraPreset gCameraPresets[10];
-extern f32 sCameraOffsetsDefault[16][3]; /* camera offsets, default */
-extern f32 sCameraOffsetsAlt[16][3]; /* camera offsets, presets 1 and 6 */
-extern f32 sCameraOffsetsBehind[16][3]; /* camera offsets when facing away from the player */
-extern f32 (*sCameraOffsets)[3];  /* current camera offsets (sCameraOffsetsDefault or sCameraOffsetsAlt) */
-extern f32 sCameraRayOffsets[9][3]; /* ray offsets of Camera_RaysBlocked */
-extern s32 sCameraAutoTurn;
-extern f32 sCameraSmoothTarget[3];
-extern s32 sCameraDist0, sCameraDist1, sCameraDist2, sCameraDist3;
-extern f32 sCameraClearPos[3];
+CameraMode gCameraModes[20] = {
+    { Camera_UpdateFollow, 0, 0, 0, 0, { 0, 0, 0, 0 }, 0, 0, 0, 0 },
+    { Camera_UpdateFollow, 13, 0, 300, 0, { 800, 800, 800, 800 }, 1024, 32768, 4915, 24576 },
+    { Camera_UpdateFollow, 13, 0, 300, 0, { 0, 0, 0, 0 }, 0, 32768, 1638, 21504 },
+    { Camera_UpdateFirstPerson, 0, 0, 300, 0, { 0, 0, 0, 0 }, 0, 0, 0, 0 },
+    { Camera_UpdateAim, 0, 0, 300, 0, { 0, 0, 0, 0 }, 0, 0, 0, 0 },
+    {
+        Camera_UpdateFollow,
+        13,
+        0,
+        300,
+        0,
+        { 1800, 1800, 1800, 1800 },
+        11520,
+        32768,
+        3276,
+        21504,
+    },
+    { Camera_UpdateFollow, 13, 0, 300, 0, { 800, 800, 800, 800 }, 2184, 2457, 0, 12288 },
+    { Camera_UpdateFollow, 13, 0, 300, 0, { 0, 0, 0, 0 }, 0, 32768, 21299, 21504 },
+    {
+        Camera_UpdateFollow,
+        13,
+        0,
+        300,
+        0,
+        { 1600, 1400, 1200, 1000 },
+        11008,
+        32768,
+        21299,
+        21504,
+    },
+    { Camera_UpdateFollow, 13, 0, 300, 0, { 0, 0, 0, 0 }, 5461, 2457, 4915, 21504 },
+    { Camera_UpdateFromEyeSmooth, -1, 0, 300, 0, { 0, 0, 0, 0 }, 2184, 2457, 0, 0 },
+    { Camera_UpdateMoveToClear, -1, 0, 300, 0, { 0, 0, 0, 0 }, 1638, 1911, 0, 0 },
+    { Camera_UpdateFromEye, -1, 0, 300, 0, { 0, 0, 0, 0 }, 1092, 1365, 0, 0 },
+    { Camera_UpdateFollow, -1, 0, 180, 0, { 380, 380, 380, 380 }, 2816, 0, 27852, 0 },
+    { Camera_UpdateFollow, -1, 0, 180, 0, { 800, 800, 800, 800 }, 2816, 12288, 27852, 0 },
+    { Camera_UpdateFollow, -1, 0, 300, 0, { 380, 380, 380, 380 }, 2816, 0, 27852, 0 },
+    { Camera_UpdateFollow, -1, 0, 349, 0, { 1640, 1640, 1640, 1640 }, 4544, 0, 27852, 0 },
+    { Camera_UpdateFollow, -1, 0, 250, 0, { 400, 400, 400, 400 }, -2048, 0, 27852, 0 },
+    { Camera_UpdateApproach, -1, 0, 300, 0, { 0, 0, 0, 0 }, 2184, 2457, 0, 0 },
+    { Camera_UpdateBoss, -1, 0, 300, 0, { 0, 0, 0, 0 }, 2184, 2457, 0, 0 },
+};
+Vec3f gCameraHoldPos = { 0.0f, 0.0f, 0.0f }; /* point the camera looks at */
+static s32 sCameraTurnMinSpeed = 30;
+static s32 sCameraTurnIdleFrames = 13;
+static s32 sCameraBlockedFrames = 0;
+static s32 sCameraRecenterBlocked = 0;
+static s32 sCameraReturnMode = -1;
+static u32 D_800B5070 = 0;
+s32 gCameraHoldFrames = -1; /* frames left of the look-at point gCameraHoldPos, -1 = none */
+static s32 sCameraTookControl = 0;
+static CameraPreset gCameraPresets[10] = {
+    { { 880, 860, 840, 820 }, 1088, -32768, 2785, 21504, 30, 10 },
+    { { 710, 710, 710, 710 }, 2000, -32768, 3276, 21504, 1, 0 },
+    { { 1313, 1313, 1313, 1313 }, 5312, -32768, 2785, 21504, 30, 10 },
+    { { 1313, 1313, 1313, 1313 }, 7232, -32768, 2785, 21504, 30, 10 },
+    { { 790, 790, 790, 790 }, -64, -32768, 2785, 21504, 30, 10 },
+    { { 850, 850, 850, 850 }, 1000, -32768, 2785, 21504, 30, 10 },
+    { { 500, 500, 500, 500 }, 0, -32768, 3276, 21504, 1, 0 },
+    { { 880, 860, 840, 820 }, 6584, -32768, 3276, 21504, 30, 10 },
+    { { 880, 860, 840, 820 }, 1088, -32768, 4096, 21504, 1, 0 },
+    { { 710, 710, 710, 710 }, 2000, -32768, 3276, 21504, 1, 0 },
+};
+/* camera offsets, default */
+static f32 sCameraOffsetsDefault[16][3] = {
+    { 9e+02f, 0.0f, 0.0f },
+    { -9e+02f, 0.0f, 0.0f },
+    { 6.5e+02f, 0.0f, 0.0f },
+    { -6.5e+02f, 0.0f, 0.0f },
+    { 3.5e+02f, 0.0f, 0.0f },
+    { -3.5e+02f, 0.0f, 0.0f },
+    { 0.0f, 2e+02f, 0.0f },
+    { 0.0f, -2e+02f, 0.0f },
+    { 0.0f, 4.5e+02f, 0.0f },
+    { 0.0f, -4.5e+02f, 0.0f },
+    { 0.0f, 0.0f, 5e+02f },
+    { 0.0f, 0.0f, 1e+03f },
+    { 3e+02f, 3e+02f, 3e+02f },
+    { -3e+02f, 3e+02f, 3e+02f },
+    { 8e+02f, 8e+02f, 8e+02f },
+    { -8e+02f, 8e+02f, 8e+02f },
+};
+/* camera offsets, presets 1 and 6 */
+static f32 sCameraOffsetsAlt[16][3] = {
+    { 3e+02f, 0.0f, 0.0f },
+    { -3e+02f, 0.0f, 0.0f },
+    { 6e+02f, 0.0f, 0.0f },
+    { -6e+02f, 0.0f, 0.0f },
+    { 1e+03f, 0.0f, 0.0f },
+    { -1e+03f, 0.0f, 0.0f },
+    { 0.0f, 2e+02f, 0.0f },
+    { 0.0f, 4.5e+02f, 0.0f },
+    { 0.0f, 7e+02f, 0.0f },
+    { 0.0f, -2e+02f, 0.0f },
+    { 0.0f, 0.0f, 5e+02f },
+    { 0.0f, 0.0f, 1e+03f },
+    { 3e+02f, 3e+02f, 3e+02f },
+    { -3e+02f, 3e+02f, 3e+02f },
+    { 8e+02f, 8e+02f, 8e+02f },
+    { -8e+02f, 8e+02f, 8e+02f },
+};
+/* camera offsets when facing away from the player */
+static f32 sCameraOffsetsBehind[16][3] = {
+    { 0.0f, 2e+02f, 0.0f },
+    { 0.0f, 4e+02f, 0.0f },
+    { 0.0f, 6e+02f, 0.0f },
+    { 0.0f, 8e+02f, 0.0f },
+    { 1e+02f, 0.0f, 0.0f },
+    { -1e+02f, 0.0f, 0.0f },
+    { 3e+02f, 0.0f, 0.0f },
+    { -3e+02f, 0.0f, 0.0f },
+    { 6.5e+02f, 0.0f, 0.0f },
+    { -6.5e+02f, 0.0f, 0.0f },
+    { 8e+02f, 0.0f, 0.0f },
+    { -8e+02f, 0.0f, 0.0f },
+    { 3e+02f, 3e+02f, 3e+02f },
+    { -3e+02f, 3e+02f, 3e+02f },
+    { 8e+02f, 8e+02f, 8e+02f },
+    { -8e+02f, 8e+02f, 8e+02f },
+};
+static f32 (*sCameraOffsets)[3] = sCameraOffsetsDefault; /* current camera offsets (sCameraOffsetsDefault or sCameraOffsetsAlt) */
+/* ray offsets of Camera_RaysBlocked */
+static f32 sCameraRayOffsets[9][3] = {
+    { 0.0f, 0.0f, 0.0f },
+    { 4e+01f, 4e+01f, 4e+01f },
+    { 4e+01f, 4e+01f, -4e+01f },
+    { -4e+01f, 4e+01f, -4e+01f },
+    { -4e+01f, 4e+01f, 4e+01f },
+    { 4e+01f, -4e+01f, 4e+01f },
+    { 4e+01f, -4e+01f, -4e+01f },
+    { -4e+01f, -4e+01f, -4e+01f },
+    { -4e+01f, -4e+01f, 4e+01f },
+};
+static u32 D_800B53F4 = 1;
+s32 gCameraHold = 0; /* look at gCameraHoldPos */
+static s32 sCameraAutoTurn = 0;
+static u32 D_800B5400[4] = { 0, 0x3F800000, 0, 0 };
+s32 gLevelLowestY = -3000; /* lowest point of the level (LevelBounds_AddModel) */
+static u32 D_800B5414[25] = {
+    0, 0, 0, 0, 0, 0, 0, 0, 0x3F800000, 0, 0, 0xBF800000, 0, 0x3F800000, 0, 0, 0xBF800000, 0, 0, 0,
+    0, 0x3F800000, 0, 0, 0xBF800000,
+};
 
 /* Per-frame function: the stick turns the player (pitch -7000..9000); the camera moves to the
  * player's head (y + 300) and eases to its angles. */

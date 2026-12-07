@@ -1,5 +1,11 @@
 #include "common.h"
 #include "PRinternal/piint.h"
+#include "ultra64.h"
+#include "types/rsc.h"
+
+static s32 sRscCount; /* number of index entries (the last one is the terminator) */
+static RscEntry *sRscIndex; /* archive index */
+
 #include "lib/zlib/src/uncompr.h"
 #include "types/rsc.h"
 #include "src/game/core/audio.h"
@@ -11,9 +17,7 @@
 /* Resource archive in the ROM (splat segment symbol). */
 extern u8 rsc_ROM_START[];
 
-extern s32 sRscIndexLoaded;        /* archive index loaded */
-extern s32 sRscCount;        /* number of index entries (the last one is the terminator) */
-extern RscEntry *sRscIndex;  /* archive index */
+static s32 sRscIndexLoaded = 0; /* archive index loaded */
 
 /* Swaps the byte order of a 32-bit word in place and returns it. */
 u32 Rsc_Swap32(u32 *word) {

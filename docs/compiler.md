@@ -224,6 +224,21 @@ the commons, each 8-aligned when larger than 4 bytes. That is the ROM's layout p
 all seven objects' `.bss` fit exactly), so a C TU can take its `.bss` from its own object. A common
 declared in several C files would be defined in each; declare it `extern` outside its owner.
 
+Order: cc1n64 writes the `.lcomm`/`.comm` lines at the end of the file, in order of each
+variable's **first declaration** (an `extern` in a header counts), not of its definition. So a
+TU's `.bss` definitions go before the TU headers that declare some of them (`tools/data_c.py`
+puts them there with a one-line comment). Statics come first in the object whatever the order,
+so a label after the first common in the ROM cannot be static. An unused static tentative
+definition is still emitted.
+
+Initialized data is emitted at its definition, in file order; `= 0` stays in `.data`. Strings
+in an initializer are deferred until after the variable and come out in reverse order of first
+use (identical ones merged): a variable whose strings sit at a given place in `.rodata` must be
+defined there, between the functions around it. An unused `static const` is still emitted at its
+definition. A read of a `const` array element whose initializer is visible is folded to the
+constant, so data read by code with a load is not visible at that point (`trigger.c`'s forward
+`static const char D_80004FB0[16];`). Arrays, structs and unions are at least word-aligned.
+
 cc1n64's `.rdata` (read-only data, including pooled float constants) is emitted as `.rodata`:
 GNU as allocates only that name.
 

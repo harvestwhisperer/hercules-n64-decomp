@@ -20,7 +20,6 @@
 
 #define MODEL_VERSION 0x103
 
-extern s32 gModelRgba16Repeat;              /* multiplies the RGBA16 texture load size by gModelRgba16Repeat + 1 */
 extern s32 gModelTriCount;              /* triangles emitted by the current model conversion */
 extern s32 gActorSheathMtx;              /* matrix index of the first held-item node (-1: none) */
 extern s32 gActorWeaponMtx;              /* matrix index of the second held-item node (-1: none) */
@@ -39,6 +38,8 @@ extern s32 D_800BD368;
 extern Mtx D_800BD300;
 extern s32 D_800C8198;
 extern Mtx D_800C8130;
+
+static s32 gModelRgba16Repeat = 1; /* multiplies the RGBA16 texture load size by gModelRgba16Repeat + 1 */
 
 /* Stops with a fatal error unless `addr` lies in RDRAM (0x80000000..0x80400000). */
 void CheckRdramAddr(s32 addr) {

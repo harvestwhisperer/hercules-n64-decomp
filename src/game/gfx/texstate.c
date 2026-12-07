@@ -2,13 +2,13 @@
 #include "src/game/gfx/texstate.h"
 #include "src/game/core/main.h"
 
-/* Current texture state, indexed like the local copy in TexState_Set. */
-extern s32 gTexState[16];
-
 #define TEXSTATE_TEXTURE 2
 #define TEXSTATE_FILTER 11
 #define TEXSTATE_TLUT 12
 #define TEXSTATE_PERSP 15
+
+/* Current texture state, indexed like the local copy in TexState_Set. */
+static s32 gTexState[16] = { 0, 0, 0, 32768, 32768, 0, 0, 1, 0, 0, 8192, 32768, 0, 0, 524288, 0 };
 
 /* Sets the default texture state and forgets the cached one. */
 void TexState_Reset(void) {

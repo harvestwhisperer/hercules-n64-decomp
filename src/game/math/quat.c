@@ -155,4 +155,3 @@ void quatslerp(f32 a[4], f32 b[4], f32 t, f32 out[4]) {
     out[0] = scale0 * a[0] + scale1 * to[3];
 }
 
-INCLUDE_RODATA("src/game/math/quat", D_80004C48);

@@ -2,7 +2,10 @@
 #include "src/game/core/string.h"
 #include "src/game/world/motion.h"
 
-extern char sDigitChars[]; /* "0123456789ABCDEF" */
+static char sDigitChars[32] = "0123456789ABCDEF"; /* "0123456789ABCDEF" */
+u8 gFont0Glyphs[24192] = {
+#include "assets/code/gFont0Glyphs.inc.c"
+};
 
 /* Like the C library's, unless noted. */
 s32 strcmp(char *a, char *b) {

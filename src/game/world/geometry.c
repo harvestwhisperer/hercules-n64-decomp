@@ -2,6 +2,14 @@
 #include "types/geometry.h"
 #include "types/math.h"
 #include "types/model.h"
+#include "ultra64.h"
+
+/* .bss in link order, ahead of the headers: cc1n64 emits commons in order of first declaration. */
+GeomCandidate gGeomSubset[4000];
+GeomHit gGeomHits[128];
+f32 gGeomSubsetMin[3]; /* bounding box of the last Geom_GatherSubset segment: minimum */
+f32 gGeomSubsetMax[3]; /* maximum */
+
 #include "src/game/world/geometry.h"
 #include "src/game/world/object.h"
 #include "src/game/core/main.h"
@@ -11,11 +19,13 @@
 /* Collision data of each model slot (src/game/core/resource). */
 extern s8 (*gModelSlotTriBounds[])[4];        /* per triangle: x min, x max, z min, z max, in units of 128 */
 
-extern s32 gGeomHitCount; /* intersections found by the last Geom_IntersectSegment */
-extern s32 gGeomMarkedCount; /* triangles marked as hit (flag 2) */
-
-extern f32 gGeomSubsetMin[3]; /* bounding box of the last Geom_GatherSubset segment: minimum */
-extern f32 gGeomSubsetMax[3]; /* maximum */
+s32 gGeomSubsetCount = 0; /* count */
+static s32 gGeomHitCount = 0; /* intersections found by the last Geom_IntersectSegment */
+static s32 gGeomMarkedCount = 0; /* triangles marked as hit (flag 2) */
+static u32 D_800B5C6C[30] = {
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x3F800000, 0, 0, 0, 0, 0x3F800000, 0, 0, 0, 0,
+    0x3F800000, 0, 0, 0, 0, 0x3F800000, 0,
+};
 
 /* Collects the collision triangles of solid objects whose xz bounds overlap the box spanned by
  * a and b (in gGeomSubset), and keeps that box. */

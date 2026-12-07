@@ -1,4 +1,9 @@
 #include "common.h"
+#include "ultra64.h"
+
+static s32 gCreditsNext; /* next credits string */
+static char *gCreditsLines[26]; /* lines of the current credits group */
+
 #include "src/game/core/audio.h"
 #include "src/game/gfx/camera.h"
 #include "src/game/core/cont.h"
@@ -59,9 +64,6 @@ extern f32 gReflectEye[3];        /* reflection eye */
 /* Shrines, statues and switches */
 extern s32 gSpellTargetCount;           /* objects spawned by GosPedestal_Update, at most 4 */
 extern Object *gSpellEffects[15];   /* objects spawned by GosPedestal_Update */
-extern u8 sGosPedestalGlowColors[][4];       /* glow colors of the gos shrines */
-extern u8 sOlympusGlowColors[][4];       /* glow colors of the olympus pedestals and statues */
-extern s32 sChasmStep;           /* step of Chasm_TriggerUpdate */
 extern Object *gSwitchObjects[];     /* switch objects (SwitchObj_RemovePressed) */
 
 /* Front end */
@@ -70,9 +72,6 @@ extern SaveSlot gSaveFile[3];
 extern s32 gSaveSlot;           /* save slot to start from */
 extern s32 gPakReady;
 extern s32 gSfxVolume;           /* effects volume */
-extern s16 sSfxLevelChanged;           /* effects volume changed (with a test sound) */
-extern s16 sSfxLevelLoaded;           /* effects volume changed */
-extern s16 sMusicLevelChanged;           /* music volume changed */
 
 /* Data of a front-end resource */
 #define MENU_RSC(slot) rsc_get_data(gMenuResIds[slot])
@@ -104,23 +103,241 @@ extern s16 sMusicLevelChanged;           /* music volume changed */
 #define RSLOT_TITLE_TLUT 39
 
 /* Demo */
-extern s16 sDemoState;           /* demo step (Demo_Update) */
-extern s16 sDemoTimer;           /* demo: frames to wait */
-extern s16 sDemoIndex;           /* demo: current demo */
 extern s32 gDemoEnded;           /* demo interrupted */
 
 /* Story pictures and credits */
-extern s32 gCreditsStringsId;           /* credits strings resource */
-extern char *gCreditsStrings;         /* credits strings */
-extern s32 gCreditsLineCount;           /* lines of the current credits group */
-extern s32 sCurrentStory;           /* story sequence being shown */
-extern char *gStoryDialogs[];       /* dialog of each story sequence ("DLSTR00_START"...) */
-extern s32 gStoryPictureIds[41];
 extern s32 gDialogPaused;
 extern Object *gStoryPictureObj;       /* story-picture actor */
 extern s32 gDialogBoxShown;
-extern s32 gCreditsNext;           /* next credits string */
-extern char *gCreditsLines[];       /* lines of the current credits group */
+
+static s32 gCreditsStringsId = -1; /* credits strings resource */
+static char *gCreditsStrings = NULL; /* credits strings */
+static s32 gCreditsLineCount = 0; /* lines of the current credits group */
+#if defined(VERSION_US)
+LevelInfo gLevelTable[64] = {
+    { 865, 866, "farm\000\000\000\000\000\000\000" },
+    { 953, 954, "forest\000\000\000\000\000" },
+    { 2117, 2118, "traycus\000\000\000\000" },
+    { 1848, 1849, "ruins\000\000\000\000\000\000" },
+    { 1614, 1615, "nespa\000\000\000\000\000\000" },
+    { -1, -1, "chasm\000\000\000\000\000\000" },
+    { 1754, 1755, "rdthrace\000\000\000" },
+    { 2083, 2084, "thrace\000\000\000\000\000" },
+    { 1965, 1966, "smpass\000\000\000\000\000" },
+    { 385, 386, "alpsius\000\000\000\000" },
+    { -1, -1, "graves\000\000\000\000\000" },
+    { 1942, 1943, "seapath\000\000\000\000" },
+    { 1677, 1678, "porticus\000\000\000" },
+    { -1, -1, "tantalus\000\000\000" },
+    { -1, -1, "tavern1\000\000\000\000" },
+    { -1, -1, "tavern2\000\000\000\000" },
+    { -1, -1, "tavern3\000\000\000\000" },
+    { -1, -1, "tavern4\000\000\000\000" },
+    { 1668, 1669, "olympus\000\000\000\000" },
+    { 1461, 1462, "labrinth\000\000\000" },
+    { 1560, 1562, "mnemlair\000\000\000" },
+    { 965, 966, "forge\000\000\000\000\000\000" },
+    { 1061, 1062, "gigalair\000\000\000" },
+    { 415, 416, "astrlair\000\000\000" },
+    { 1774, 1775, "room1\000\000\000\000\000\000" },
+    { 1796, 1797, "room2\000\000\000\000\000\000" },
+    { 1811, 1813, "room3\000\000\000\000\000\000" },
+    { 1814, 1815, "room4\000\000\000\000\000\000" },
+    { 1816, 1817, "room5\000\000\000\000\000\000" },
+    { 1818, 1819, "room6\000\000\000\000\000\000" },
+    { 1820, 1821, "room7\000\000\000\000\000\000" },
+    { 1822, 1823, "room8\000\000\000\000\000\000" },
+    { 1824, 1825, "room9\000\000\000\000\000\000" },
+    { 1776, 1777, "room10\000\000\000\000\000" },
+    { 1778, 1779, "room11\000\000\000\000\000" },
+    { 1780, 1781, "room12\000\000\000\000\000" },
+    { 1782, 1783, "room13\000\000\000\000\000" },
+    { 1784, 1785, "room14\000\000\000\000\000" },
+    { 1786, 1787, "room15\000\000\000\000\000" },
+    { 1788, 1789, "room16\000\000\000\000\000" },
+    { 1790, 1791, "room17\000\000\000\000\000" },
+    { 1792, 1793, "room18\000\000\000\000\000" },
+    { 1794, 1795, "room19\000\000\000\000\000" },
+    { 1798, 1799, "room20\000\000\000\000\000" },
+    { 2111, 2112, "titlelev\000\000\000" },
+    { 410, 411, "areslair\000\000\000" },
+    { 499, 500, "cave\000\000\000\000\000\000\000" },
+    { 553, 2118, "cykelair\000\000\000" },
+    { 554, 954, "demo1\000\000\000\000\000\000" },
+    { 2111, 2112, "titlelev\000\000\000" },
+    { 1076, 1077, "gos\000\000\000\000\000\000\000\000" },
+    { 465, 466, "braxlair\000\000\000" },
+    { 418, 419, "astrmaze\000\000\000" },
+    { 1063, 1064, "gigamaze\000\000\000" },
+    { 1087, 1088, "gryplair\000\000\000" },
+    { 1800, 1801, "room21\000\000\000\000\000" },
+    { 1802, 1803, "room22\000\000\000\000\000" },
+    { 1804, 1805, "room23\000\000\000\000\000" },
+    { 1806, 1808, "room24\000\000\000\000\000" },
+    { 1809, 1810, "room25\000\000\000\000\000" },
+    { 555, 1849, "demo2\000\000\000\000\000\000" },
+    { 556, 1943, "demo3\000\000\000\000\000\000" },
+    { 554, 954, "demo4\000\000\000\000\000\000" },
+    { 554, 954, "demo5\000\000\000\000\000\000" },
+}; /* by area */
+#elif defined(VERSION_P1999) || defined(VERSION_P2000)
+LevelInfo gLevelTable[64] = {
+    { 865, 866, "farm\000\000\000\000\000\000\000" },
+    { 953, 954, "forest\000\000\000\000\000" },
+    { 2115, 2116, "traycus\000\000\000\000" },
+    { 1848, 1849, "ruins\000\000\000\000\000\000" },
+    { 1614, 1615, "nespa\000\000\000\000\000\000" },
+    { -1, -1, "chasm\000\000\000\000\000\000" },
+    { 1754, 1755, "rdthrace\000\000\000" },
+    { 2081, 2082, "thrace\000\000\000\000\000" },
+    { 1965, 1966, "smpass\000\000\000\000\000" },
+    { 385, 386, "alpsius\000\000\000\000" },
+    { -1, -1, "graves\000\000\000\000\000" },
+    { 1942, 1943, "seapath\000\000\000\000" },
+    { 1677, 1678, "porticus\000\000\000" },
+    { -1, -1, "tantalus\000\000\000" },
+    { -1, -1, "tavern1\000\000\000\000" },
+    { -1, -1, "tavern2\000\000\000\000" },
+    { -1, -1, "tavern3\000\000\000\000" },
+    { -1, -1, "tavern4\000\000\000\000" },
+    { 1668, 1669, "olympus\000\000\000\000" },
+    { 1461, 1462, "labrinth\000\000\000" },
+    { 1560, 1562, "mnemlair\000\000\000" },
+    { 965, 966, "forge\000\000\000\000\000\000" },
+    { 1061, 1062, "gigalair\000\000\000" },
+    { 415, 416, "astrlair\000\000\000" },
+    { 1774, 1775, "room1\000\000\000\000\000\000" },
+    { 1796, 1797, "room2\000\000\000\000\000\000" },
+    { 1811, 1813, "room3\000\000\000\000\000\000" },
+    { 1814, 1815, "room4\000\000\000\000\000\000" },
+    { 1816, 1817, "room5\000\000\000\000\000\000" },
+    { 1818, 1819, "room6\000\000\000\000\000\000" },
+    { 1820, 1821, "room7\000\000\000\000\000\000" },
+    { 1822, 1823, "room8\000\000\000\000\000\000" },
+    { 1824, 1825, "room9\000\000\000\000\000\000" },
+    { 1776, 1777, "room10\000\000\000\000\000" },
+    { 1778, 1779, "room11\000\000\000\000\000" },
+    { 1780, 1781, "room12\000\000\000\000\000" },
+    { 1782, 1783, "room13\000\000\000\000\000" },
+    { 1784, 1785, "room14\000\000\000\000\000" },
+    { 1786, 1787, "room15\000\000\000\000\000" },
+    { 1788, 1789, "room16\000\000\000\000\000" },
+    { 1790, 1791, "room17\000\000\000\000\000" },
+    { 1792, 1793, "room18\000\000\000\000\000" },
+    { 1794, 1795, "room19\000\000\000\000\000" },
+    { 1798, 1799, "room20\000\000\000\000\000" },
+    { 2109, 2110, "titlelev\000\000\000" },
+    { 410, 411, "areslair\000\000\000" },
+    { 499, 500, "cave\000\000\000\000\000\000\000" },
+    { 553, 2116, "cykelair\000\000\000" },
+    { 554, 954, "demo1\000\000\000\000\000\000" },
+    { 2109, 2110, "titlelev\000\000\000" },
+    { 1076, 1077, "gos\000\000\000\000\000\000\000\000" },
+    { 465, 466, "braxlair\000\000\000" },
+    { 418, 419, "astrmaze\000\000\000" },
+    { 1063, 1064, "gigamaze\000\000\000" },
+    { 1087, 1088, "gryplair\000\000\000" },
+    { 1800, 1801, "room21\000\000\000\000\000" },
+    { 1802, 1803, "room22\000\000\000\000\000" },
+    { 1804, 1805, "room23\000\000\000\000\000" },
+    { 1806, 1808, "room24\000\000\000\000\000" },
+    { 1809, 1810, "room25\000\000\000\000\000" },
+    { 555, 1849, "demo2\000\000\000\000\000\000" },
+    { 556, 1943, "demo3\000\000\000\000\000\000" },
+    { 554, 954, "demo4\000\000\000\000\000\000" },
+    { 554, 954, "demo5\000\000\000\000\000\000" },
+}; /* by area */
+#elif defined(VERSION_PAL)
+LevelInfo gLevelTable[64] = {
+    { 835, 836, "farm\000\000\000\000\000\000\000" },
+    { 923, 924, "forest\000\000\000\000\000" },
+    { 2085, 2086, "traycus\000\000\000\000" },
+    { 1817, 1818, "ruins\000\000\000\000\000\000" },
+    { 1583, 1584, "nespa\000\000\000\000\000\000" },
+    { -1, -1, "chasm\000\000\000\000\000\000" },
+    { 1723, 1724, "rdthrace\000\000\000" },
+    { 2051, 2052, "thrace\000\000\000\000\000" },
+    { 1933, 1934, "smpass\000\000\000\000\000" },
+    { 387, 388, "alpsius\000\000\000\000" },
+    { -1, -1, "graves\000\000\000\000\000" },
+    { 1911, 1912, "seapath\000\000\000\000" },
+    { 1646, 1647, "porticus\000\000\000" },
+    { -1, -1, "tantalus\000\000\000" },
+    { -1, -1, "tavern1\000\000\000\000" },
+    { -1, -1, "tavern2\000\000\000\000" },
+    { -1, -1, "tavern3\000\000\000\000" },
+    { -1, -1, "tavern4\000\000\000\000" },
+    { 1637, 1638, "olympus\000\000\000\000" },
+    { 1430, 1431, "labrinth\000\000\000" },
+    { 1529, 1531, "mnemlair\000\000\000" },
+    { 935, 936, "forge\000\000\000\000\000\000" },
+    { 1031, 1032, "gigalair\000\000\000" },
+    { 417, 418, "astrlair\000\000\000" },
+    { 1743, 1744, "room1\000\000\000\000\000\000" },
+    { 1765, 1766, "room2\000\000\000\000\000\000" },
+    { 1780, 1782, "room3\000\000\000\000\000\000" },
+    { 1783, 1784, "room4\000\000\000\000\000\000" },
+    { 1785, 1786, "room5\000\000\000\000\000\000" },
+    { 1787, 1788, "room6\000\000\000\000\000\000" },
+    { 1789, 1790, "room7\000\000\000\000\000\000" },
+    { 1791, 1792, "room8\000\000\000\000\000\000" },
+    { 1793, 1794, "room9\000\000\000\000\000\000" },
+    { 1745, 1746, "room10\000\000\000\000\000" },
+    { 1747, 1748, "room11\000\000\000\000\000" },
+    { 1749, 1750, "room12\000\000\000\000\000" },
+    { 1751, 1752, "room13\000\000\000\000\000" },
+    { 1753, 1754, "room14\000\000\000\000\000" },
+    { 1755, 1756, "room15\000\000\000\000\000" },
+    { 1757, 1758, "room16\000\000\000\000\000" },
+    { 1759, 1760, "room17\000\000\000\000\000" },
+    { 1761, 1762, "room18\000\000\000\000\000" },
+    { 1763, 1764, "room19\000\000\000\000\000" },
+    { 1767, 1768, "room20\000\000\000\000\000" },
+    { 2079, 2080, "titlelev\000\000\000" },
+    { 412, 413, "areslair\000\000\000" },
+    { 501, 502, "cave\000\000\000\000\000\000\000" },
+    { 554, 2086, "cykelair\000\000\000" },
+    { 555, 924, "demo1\000\000\000\000\000\000" },
+    { 2079, 2080, "titlelev\000\000\000" },
+    { 1046, 1047, "gos\000\000\000\000\000\000\000\000" },
+    { 467, 468, "braxlair\000\000\000" },
+    { 420, 421, "astrmaze\000\000\000" },
+    { 1033, 1034, "gigamaze\000\000\000" },
+    { 1057, 1058, "gryplair\000\000\000" },
+    { 1769, 1770, "room21\000\000\000\000\000" },
+    { 1771, 1772, "room22\000\000\000\000\000" },
+    { 1773, 1774, "room23\000\000\000\000\000" },
+    { 1775, 1777, "room24\000\000\000\000\000" },
+    { 1778, 1779, "room25\000\000\000\000\000" },
+    { 556, 1818, "demo2\000\000\000\000\000\000" },
+    { 557, 1912, "demo3\000\000\000\000\000\000" },
+    { 555, 924, "demo4\000\000\000\000\000\000" },
+    { 555, 924, "demo5\000\000\000\000\000\000" },
+}; /* by area */
+#endif
+static u8 sGosPedestalGlowColors[6][4] = {
+    { 0, 0, 0, 0xDC },
+    { 0, 0xC8, 0, 0x96 },
+    { 0xC8, 0, 0, 0x96 },
+    { 0, 0, 0xC8, 0x96 },
+    { 0xB4, 0xB4, 0xB4, 0x96 },
+    { 0xC8, 0xC8, 0, 0x96 },
+}; /* glow colors of the gos shrines */
+static u8 sOlympusGlowColors[4][4] = {
+    { 0xDC, 0xDC, 0, 0x78 },
+    { 0, 0, 0xC8, 0x78 },
+    { 0, 0xC8, 0, 0x78 },
+    { 0xC8, 0, 0xC8, 0x78 },
+}; /* glow colors of the olympus pedestals and statues */
+static u32 D_800B59C4[2] = { 0 };
+static s32 sChasmStep = 0; /* step of Chasm_TriggerUpdate */
+static s16 sSfxLevelChanged = 0; /* effects volume changed (with a test sound) */
+static s16 sSfxLevelLoaded = 0; /* effects volume changed */
+static s16 sMusicLevelChanged = 0; /* music volume changed */
+static s16 sDemoState = 0; /* demo step (Demo_Update) */
+static s16 sDemoTimer = 6; /* demo: frames to wait */
+static s16 sDemoIndex = 2; /* demo: current demo */
+static s32 sCurrentStory = -1; /* story sequence being shown */
 
 /* Sets up the area's environment: sky object, fog, draw range, far plane, scene lights, clear
  * color and default footstep sound; also resets the objects of TargetMarker_Create/CandidateMarker_Create/
@@ -3027,7 +3244,23 @@ void Demo_Update(void) {
     }
 }
 
-INCLUDE_RODATA("src/game/world/level", D_800026DC);
+static char *gStoryDialogs[8] = {
+    "DLSTR00_START", "DLSTR01_START", "DLSTR02_START", "DLSTR03_START", "DLSTR04_START",
+    "DLSTR05_START", "DLSTR06_START", "DLSTR07_START",
+}; /* dialog of each story sequence ("DLSTR00_START"...) */
+#if defined(VERSION_US) || defined(VERSION_P1999) || defined(VERSION_P2000)
+static s32 gStoryPictureIds[41] = {
+    456, 1897, 1898, 1899, 1900, 1901, 1902, 1903, 1904, 1905, 1906, 1907, 1908, 1909, 1910, 1911,
+    1912, 1913, 1914, 1915, 1916, 1917, 1918, 1919, 1920, 1921, 1922, 1923, 1924, 1925, 1926, 1927,
+    1928, 1929, 1930, 1931, 1932, 1933, 1934, 1935, 1936,
+};
+#elif defined(VERSION_PAL)
+static s32 gStoryPictureIds[41] = {
+    458, 1866, 1867, 1868, 1869, 1870, 1871, 1872, 1873, 1874, 1875, 1876, 1877, 1878, 1879, 1880,
+    1881, 1882, 1883, 1884, 1885, 1886, 1887, 1888, 1889, 1890, 1891, 1892, 1893, 1894, 1895, 1896,
+    1897, 1898, 1899, 1900, 1901, 1902, 1903, 1904, 1905,
+};
+#endif
 
 /* Starts story sequence `story` (its dialog is gStoryDialogs[story]): loads the titlelev area, and
  * creates the story-picture actor (StoryPicture_Update) with the frame picture 875 and TLUTs

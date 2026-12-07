@@ -1,6 +1,21 @@
 /* SN Systems libsn: development-host I/O (file access through the dev cartridge) and the debug
  * monitor's command loop. */
 #include "common.h"
+#include "ultra64.h"
+#include "types/libsn.h"
+
+/* .bss in link order, ahead of the headers: cc1n64 emits commons in order of first declaration. */
+static volatile s32 spin_count;
+static s32 D_800BBFC4;
+static s32 D_800BBFC8[2];
+HostContext host_context;
+s32 host_monitor_stack[400];
+s32 D_800BC950[5];
+FIELD_SYMBOL(host_saved_sr, host_context, 0x178);
+FIELD_SYMBOL(host_monitor_running, host_context, 0x320);
+FIELD_SYMBOL(host_monitor_armed, host_context, 0x322);
+FIELD_SYMBOL(host_exc_mask, host_context, 0x338);
+
 #include "lib/libsn/src/host_io.h"
 #include "lib/libsn/src/host_exc.h"
 
@@ -53,7 +68,6 @@
 
 #define SR_IE 1 /* CP0 Status interrupt enable */
 
-extern volatile s32 spin_count;
 /* Fields of host_context the code reaches through their own symbols (as the ROM's code does):
  * the upper half of cop0[C0_SR] (so clearing its IE bit leaves the restored Status unchanged),
  * running and armed. */

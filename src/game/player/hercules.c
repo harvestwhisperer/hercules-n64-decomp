@@ -1,4 +1,9 @@
 #include "common.h"
+#include "ultra64.h"
+#include "types/actor.h"
+
+static WalkPath gHerculesPaths[8]; /* scripted walk paths */
+
 #include "src/game/actors/ares.h"
 #include "src/game/core/audio.h"
 #include "src/game/actors/braxis.h"
@@ -65,20 +70,6 @@ extern s32 gZLatch;
 extern Object *gReadableObject;          /* readable object in front of the player */
 extern s32 gZHeldFrames;              /* frames Z has been held */
 extern s32 gActiveSpell;              /* spell cast: 1 C-right, 2 C-left, 4 C-down, 8 C-up */
-
-/* This object's .data and .bss */
-extern char *gHerculesDialogs[];          /* dialog of the idle form's trigger, per area */
-extern s32 sMagicWindup;              /* spell: wind-up frames left */
-extern s32 sMagicStarted;              /* spell: started */
-extern s32 sMagicDamage;              /* spell: damage */
-extern s32 sMagicDuration;              /* spell: duration (spellFrames) */
-extern s32 sMagicRange;              /* spell: range around the player */
-extern s32 sMagicHitAll;              /* spell: hits every enemy in range each frame (else those in view, once) */
-extern s32 sMagicStun;              /* spell: Actor_SpellHit state instead of a hit */
-extern s32 sMagicFlashStep;              /* spell: value stored in the enemy's flashStep (ActorVars; PropVars for type 0x40) */
-extern s32 sHerculesStepAPlayed;              /* footsteps: first step played */
-extern s32 sHerculesStepBPlayed;              /* footsteps: second step played */
-extern WalkPath gHerculesPaths[8];  /* scripted walk paths */
 
 /* Loads the model of player type `type` (1: slot 1, else slot 2) and the idle animation. */
 void Hercules_LoadModel(s32 type) {
@@ -187,9 +178,27 @@ void Hercules_LoadPlayer(s32 type) {
     Resource_LoadSka(ANIM_HERCULES_IDLE, SKA_UNK_1240, 0);
 }
 
-INCLUDE_RODATA("src/game/player/hercules", D_800056E0);
-
-INCLUDE_RODATA("src/game/player/hercules", D_80005760);
+/* dialog of the idle form's trigger, per area */
+static char *gHerculesDialogs[64] = {
+    NULL, "DLHERC_FOREST", NULL, "DLHERC_RUINS", NULL, "DLHERC_CHASM", "DLHERC_RDTHRACE",
+    "DLHERC_THRACE", NULL, NULL, NULL, "DLHERC_SEAPATH", "DLHERC_PORTICUS", NULL, NULL, NULL, NULL,
+    NULL, "DLHERC_OLYMPUS", NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
+    NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
+    "DLHERC_CAVE", NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
+    "DLHERC_SEAPATH", NULL, NULL, NULL, NULL, NULL,
+};
+static s32 sMagicWindup = 0; /* spell: wind-up frames left */
+static s32 sMagicStarted = 1; /* spell: started */
+static s32 sMagicDamage = 0; /* spell: damage */
+void (*sMagicEffect)(Object *obj) = NULL; /* spell: effect started after the wind-up (Hercules_Spells) */
+static s32 sMagicDuration = 0; /* spell: duration (spellFrames) */
+static s32 sMagicRange = 1800; /* spell: range around the player */
+static s32 sMagicHitAll = 1; /* spell: hits every enemy in range each frame (else those in view, once) */
+static s32 sMagicStun = 0; /* spell: Actor_SpellHit state instead of a hit */
+static s32 sMagicFlashStep = 0; /* spell: value stored in the enemy's flashStep (ActorVars; PropVars for type 0x40) */
+static u32 D_800B6AF4 = 0;
+static s32 sHerculesStepAPlayed = 0; /* footsteps: first step played */
+static s32 sHerculesStepBPlayed = 0; /* footsteps: second step played */
 
 /* Creates the idle form in model slot `slot` at (x, y, z), with the area's dialog trigger. */
 Object *Hercules_CreateNpc(s32 slot, s32 x, s32 y, s32 z) {

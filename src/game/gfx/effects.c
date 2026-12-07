@@ -1,4 +1,26 @@
 #include "common.h"
+#include "ultra64.h"
+#include "types/effects.h"
+#include "types/object.h"
+
+/* .bss in link order, ahead of the headers: cc1n64 emits commons in order of first declaration. */
+static s32 sAmbientKind4Frames[4]; /* kind 4 animation frames (texture resources) */
+static s32 sFireSpellRingImage;
+static s32 sMayorGlowImages[1]; /* texture list of the MayorGlow_Create object */
+s32 gCyclopsShockwaveImage; /* texture of the CyclopsShockwave_Create object, loaded by Mojo_LoadLevel */
+s32 sAmbientKind8Frames[4]; /* kind 8 animation frames */
+s32 sAmbientKind10Frames[4]; /* kind 0x10 animation frames */
+AmbientParticle *sAmbientParticles; /* ambient particles */
+s32 sAmbientKind1Frames[5]; /* kind 1 animation frames */
+f32 (*sWeatherCells)[3]; /* 15 x 15 grid of weather cell offsets */
+s32 gSpellEffectCount; /* live spell effect objects (ring, column, shock wave); frees alloc tag 0xD at 0 */
+s32 sFireSpellImages[5];
+s32 sShockwaveImage[1];
+s32 sIceBeamImage[1];
+s32 sAmbientKind2Frames[6]; /* kind 2 animation frames */
+Object *gHitEffect; /* current hit effect of HitEffect_Create */
+s32 sLightningBoltImages[2];
+
 #include "src/game/actors/ares.h"
 #include "src/game/core/audio.h"
 #include "src/game/gfx/draw2d.h"
@@ -32,29 +54,22 @@
 extern s32 gHercWeaponMtxLocal;
 extern s32 gSpellTargetCount;
 extern Object *gSpellEffects[];
-extern s32 sLightningBoltImages[2];
 extern s32 gSpellGlowImage;
 extern f32 gPlayerNodePos[3];
-extern s32 sFireSpellRingImage;
-extern s32 sIceBeamImage[1];
-extern s32 sShockwaveImage[1];
-extern s32 sFireSpellImages[5];
 extern s32 gSectorWeather;     /* weather intensity of the current sector (0..255) */
 extern s32 gWeatherState;     /* weather state: 0 off, 1 steady, 2 fading */
-extern s32 sWeatherWindAngle;     /* weather wind angle */
-extern f32 (*sWeatherCells)[3]; /* 15 x 15 grid of weather cell offsets */
 extern s32 gAmbientMode;       /* ambient fade: 0 off, 1 on, 2 fading out, 3 fading in */
 extern f32 gAmbientDrift[3];    /* ambient drift velocity */
-extern s32 sAmbientWindAngle;       /* area 9 wind direction, 16-bit angle */
-extern AmbientParticle *sAmbientParticles; /* ambient particles */
-extern u8 sAmbientKinds[32];     /* particle kinds, indexed by a random number masked with the kinds wanted */
-extern u8 sAmbientKind8Colors[16];     /* four rgba colours for kind 8 */
-extern s32 sAmbientKind4Frames[4];     /* kind 4 animation frames (texture resources) */
-extern s32 sAmbientKind8Frames[4];     /* kind 8 animation frames */
-extern s32 sAmbientKind10Frames[4];     /* kind 0x10 animation frames */
-extern s32 sAmbientKind1Frames[5];     /* kind 1 animation frames */
-extern s32 sAmbientKind2Frames[6];     /* kind 2 animation frames */
-extern s32 sMayorGlowImages[1];    /* texture list of the MayorGlow_Create object */
+
+static s32 sWeatherWindAngle = 0; /* weather wind angle */
+/* particle kinds, indexed by a random number masked with the kinds wanted */
+static u8 sAmbientKinds[32] = {
+    0, 1, 2, 1, 4, 4, 2, 4, 8, 8, 2, 1, 8, 8, 2, 1, 0x10, 1, 2, 1, 0x10, 4, 2, 4, 0x10, 8, 2, 0x10,
+    8, 8, 0x10, 1,
+};
+static u8 sAmbientKind8Colors[16] = { 0xEB, 0, 0, 0xFF, 0xB1, 0, 0xEB, 0xFF, 0xB, 0x9B, 0, 0xFF, 0xED, 0xE5, 1, 0xFF }; /* four rgba colours for kind 8 */
+static s32 sAmbientWindAngle = 0; /* area 9 wind direction, 16-bit angle */
+static u32 D_800B8198[6] = { 0, 0, 0, 0x0F7F1080, 0x00000F80, 0x00871000 };
 
 /* Player effect (OBJ_TYPE_SPELL, update LightningSpell_Update): collects up to five targets, enemies within
  * 2400 of the player, then objects of type OBJ_TYPE_UNK_3/OBJ_TYPE_SCENERY within 10000, and plays two sounds. */
@@ -1351,7 +1366,6 @@ void WarpFx_Create(f32 *pos) {
     WarpFx_CreateLayer(pos, MSLOT_WARP_LAYER2);
     WarpFx_CreateLayer(pos, MSLOT_WARP_LAYER3);
 }
-
 
 /* Faces the camera, pulses its alpha by pulseShift, and turns the texture coordinates of its
  * model by angle texTurn around the texture centre, once per frame whenever its timer fires. */

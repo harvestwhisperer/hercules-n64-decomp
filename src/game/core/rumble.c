@@ -1,25 +1,33 @@
 #include "common.h"
+#include "ultra64.h"
+#include "types/audio.h"
+
+/* .bss in link order, ahead of the headers: cc1n64 emits commons in order of first declaration. */
+static OSThread sRumbleThread; /* thread, followed by its 0x800-byte stack */
+static s32 sRumbleStack[512];
+static ThreadCmd sRumbleCmdRing[4]; /* command ring; its address is the stack top */
+static s32 sRumbleCmdNext; /* next command slot */
+static s32 D_80145DA4;
+static ThreadCmd sRumbleTickMsg; /* timer tick message (command 0) */
+static s32 sRumblePort; /* controller port */
+static OSMesg sRumbleMesgBuf[4];
+static OSTimer sRumbleTimer;
+static OSMesgQueue gRumbleQueue; /* commands and timer ticks */
+static s32 D_80145E00[13];
+
 #include "src/game/core/rumble.h"
 #include "src/game/core/cont.h"
 #include "types/audio.h"
 
-extern s32 sRumbleOffTicks;        /* pulse: ticks the motor stays off */
-extern s32 sRumbleOnTicks;        /* pulse: ticks the motor stays on */
-extern s32 gRumblePulseTimes[2][10]; /* off and on ticks per pulse strength 0..9 */
-extern s32 sRumblePhaseTicks;        /* pulse: ticks left in the current phase */
-extern s32 sRumbleActive;        /* rumble running */
-extern s32 sRumbleTicksLeft;        /* ticks left */
-extern s32 sRumblePulsed;        /* pulsed (otherwise continuous) */
-
-extern OSThread sRumbleThread;         /* thread, followed by its 0x800-byte stack */
-extern ThreadCmd sRumbleCmdRing[4];  /* command ring; its address is the stack top */
-extern s32 sRumbleCmdNext;              /* next command slot */
-extern s32 D_80145DA4;
-extern ThreadCmd sRumbleTickMsg;     /* timer tick message (command 0) */
-extern s32 sRumblePort;              /* controller port */
-extern OSMesg sRumbleMesgBuf[4];
-extern OSTimer sRumbleTimer;
-extern OSMesgQueue gRumbleQueue;      /* commands and timer ticks */
+static s32 sRumbleOffTicks = 0; /* pulse: ticks the motor stays off */
+static s32 sRumbleOnTicks = 0; /* pulse: ticks the motor stays on */
+static s32 gRumblePulseTimes[2][10] = { { 11, 5, 3, 0, 1, 0, 1, 1, 0, 0 }, { 0, 0, 0, 0, 0, 1, 1, 5, 15, 19 } }; /* off and on ticks per pulse strength 0..9 */
+static s32 sRumblePhaseTicks = 0; /* pulse: ticks left in the current phase */
+static s32 sRumbleActive = 0; /* rumble running */
+static s32 sRumbleTicksLeft = 0; /* ticks left */
+static s32 sRumblePulsed = 0; /* pulsed (otherwise continuous) */
+static u32 D_800B4BA8[5] = { 0, 0, 0, 0, 1 };
+s32 D_800B4BBC = 0;
 
 /* Starts the thread and its 25 ms tick. */
 void Rumble_Init(void) {

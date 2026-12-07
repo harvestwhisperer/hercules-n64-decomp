@@ -1,4 +1,18 @@
 #include "common.h"
+#include "ultra64.h"
+
+static s32 sDissolveStep; /* dissolve: TLUT entries stepped so far (0..255) */
+static s32 sDissolveImage; /* dissolve: pattern image resource id */
+static s32 sDissolveTlut; /* dissolve: TLUT resource id */
+static s32 sDissolveDir; /* dissolve: direction (1 show entries, 0 hide them) */
+static s32 sDissolveSpeed; /* dissolve: TLUT entries per 10 ms */
+static s32 sTileScrollS; /* background scroll s */
+static s32 sTileScrollT; /* background scroll t */
+static u8 gGlyphWidths[256]; /* current font: glyph widths */
+static u8 *gFontGlyphs; /* current font: glyph cells */
+static s32 gTextX; /* text cursor x */
+static s32 gTextY; /* text cursor y */
+
 #include "src/game/core/main.h"
 #include "src/game/math/matrix.h"
 #include "src/game/core/memory.h"
@@ -13,6 +27,7 @@
 #include "src/game/math/vecmath.h"
 #include "types/rsc.h"
 #include "types/gfx.h"
+#include "src/game/core/string.h"
 
 #if defined(VERSION_PAL)
 #define FONT0_GLYPHS 109
@@ -20,29 +35,24 @@
 #define FONT0_GLYPHS 108
 #endif
 
-extern Font gFont0;   /* font 0: 16x12 glyphs from ' ' */
-extern Font gFontDigits;   /* font 1: 8x10 digits " +-./0-9" */
-extern s32 gFontWidth;            /* current font: cell width */
-extern s32 gFontHeight;            /* current font: cell height */
-extern s32 D_800B43C0;            /* current font: unk_4 */
-extern s32 gTextR;            /* text color red */
-extern s32 gTextB;            /* text color blue */
-extern s32 gTextG;            /* text color green */
-extern s16 sDissolveOfsS;            /* dissolve: random s offset of the current tile */
-extern s16 sDissolveOfsT;            /* dissolve: random t offset of the current tile */
-extern s32 sPanoramaScrollS;            /* panorama: texture s scroll */
-extern s32 sPanoramaScrollT;            /* panorama: texture t scroll */
-extern s32 sDissolveStep;            /* dissolve: TLUT entries stepped so far (0..255) */
-extern s32 sDissolveImage;            /* dissolve: pattern image resource id */
-extern s32 sDissolveTlut;            /* dissolve: TLUT resource id */
-extern s32 sDissolveDir;            /* dissolve: direction (1 show entries, 0 hide them) */
-extern s32 sDissolveSpeed;            /* dissolve: TLUT entries per 10 ms */
-extern s32 sTileScrollS;            /* background scroll s */
-extern s32 sTileScrollT;            /* background scroll t */
-extern u8 gGlyphWidths[256];        /* current font: glyph widths */
-extern u8 *gFontGlyphs;            /* current font: glyph cells */
-extern s32 gTextX;            /* text cursor x */
-extern s32 gTextY;            /* text cursor y */
+static u8 gFontDigitsGlyphs[0x460] = {
+#include "assets/code/gFontDigitsGlyphs.inc.c"
+};
+static Font gFont0 = { 16, 12, 10, gFont0Glyphs, Text_PutChar }; /* font 0: 16x12 glyphs from ' ' */
+static Font gFontDigits = { 8, 10, 99, gFontDigitsGlyphs, Text_PutChar }; /* font 1: 8x10 digits " +-./0-9" */
+static s32 gFontWidth = 8; /* current font: cell width */
+static s32 gFontHeight = 5; /* current font: cell height */
+static u32 D_800B43B8[2] = { 4, 10 };
+static s32 D_800B43C0 = 10; /* current font: unk_4 */
+static u32 D_800B43C4[5] = { 0, 0, 255, 255, 0x3E800000 };
+void (*gTextCharFunc)(u8 c) = Text_PutChar; /* draws one character of the current font (Text_PutChar) */
+static s32 gTextR = 255; /* text color red */
+static s32 gTextB = 255; /* text color blue */
+static s32 gTextG = 255; /* text color green */
+static s16 sDissolveOfsS = 0; /* dissolve: random s offset of the current tile */
+static s16 sDissolveOfsT = 0; /* dissolve: random t offset of the current tile */
+static s32 sPanoramaScrollS = 0; /* panorama: texture s scroll */
+static s32 sPanoramaScrollT = 0; /* panorama: texture t scroll */
 
 /* Selects font 0 or 1 and measures its glyph widths. */
 void Text_SetFont(s32 font) {

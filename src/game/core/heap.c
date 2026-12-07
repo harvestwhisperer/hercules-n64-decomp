@@ -1,4 +1,11 @@
 #include "common.h"
+#include "ultra64.h"
+
+static s32 sHeapEnd; /* heap end */
+static s32 sHeapBytesFree; /* bytes free */
+static s32 *sHeapStart; /* first block header */
+static s32 sHeapLargestBlock; /* largest header word, set by Heap_Check */
+
 #include "src/game/core/resource.h"
 #include "src/game/core/string.h"
 #include "src/game/core/main.h"
@@ -11,16 +18,13 @@
  * The list ends with a header word of -2.
  */
 
-extern s32 sHeapInitialized;   /* heap initialised */
-extern s32 sHeapBytesUsed;   /* bytes allocated */
-extern s32 sHeapEnd;   /* heap end */
-extern s32 sHeapBytesFree;   /* bytes free */
-extern s32 *sHeapStart;  /* first block header */
-extern s32 sHeapLargestBlock;   /* largest header word, set by Heap_Check */
 extern u8 main_BSS_END[]; /* linker: end of .bss */
 
 #define HEAP_FREE 1
 #define HEAP_END -2
+
+static s32 sHeapInitialized = 0; /* heap initialised */
+static s32 sHeapBytesUsed = 0; /* bytes allocated */
 
 void free(void *ptr) {
     s32 *block;
