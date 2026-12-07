@@ -29,10 +29,13 @@ s32 Rand(void) {
     return guRandom();
 }
 
-#ifdef NON_MATCHING
+/* Taylor series of atan(x) to the x^11 term; x2 = x * x. */
+#define ATAN_SERIES(x, x2)                                                                       \
+    (x - x * x2 / 3.0f + x * x2 * x2 / 5.0f - x * x2 * x2 * x2 / 7.0f +                        \
+     x * x2 * x2 * x2 * x2 / 9.0f - x * x2 * x2 * x2 * x2 * x2 / 11.0f)
+
 /* Arctangent (radians) by its Taylor series: |x| >= 1 uses atan(x) = pi/2 - atan(1/x), and
- * |x| > 0.5 is halved first with atan(x) = 2 * atan(x / (1 + sqrt(1 + x * x))).
- * Float registers of the halved series results and of pi / 2 differ. */
+ * |x| > 0.5 is halved first with atan(x) = 2 * atan(x / (1 + sqrt(1 + x * x))). */
 f32 atanf(f32 x) {
     f32 x2;
     f32 r;
@@ -42,30 +45,24 @@ f32 atanf(f32 x) {
         if (x > 0.5 || x <= -0.5) {
             x = (sqrtf(x * x + 1.0f) - 1.0) / x;
             x2 = x * x;
-            r = x - x * x2 / 3.0f + x * x2 * x2 / 5.0f - x * x2 * x2 * x2 / 7.0f +
-                x * x2 * x2 * x2 * x2 / 9.0f - x * x2 * x2 * x2 * x2 * x2 / 11.0f;
-            return sPi / 2.0f - 2.0f * r;
+            r = ATAN_SERIES(x, x2);
+            r = sPi / 2.0f - 2.0f * r;
+        } else {
+            x2 = x * x;
+            r = ATAN_SERIES(x, x2);
+            r = sPi / 2.0f - r;
         }
-        x2 = x * x;
-        r = sPi / 2.0f;
-        x = x - x * x2 / 3.0f + x * x2 * x2 / 5.0f - x * x2 * x2 * x2 / 7.0f +
-            x * x2 * x2 * x2 * x2 / 9.0f - x * x2 * x2 * x2 * x2 * x2 / 11.0f;
-        return r - x;
-    }
-    if (x > 0.5 || x <= -0.5) {
+    } else if (x > 0.5 || x <= -0.5) {
         x = (sqrtf(x * x + 1.0f) - 1.0) / x;
         x2 = x * x;
-        r = x - x * x2 / 3.0f + x * x2 * x2 / 5.0f - x * x2 * x2 * x2 / 7.0f +
-            x * x2 * x2 * x2 * x2 / 9.0f - x * x2 * x2 * x2 * x2 * x2 / 11.0f;
-        return 2.0f * r;
+        r = ATAN_SERIES(x, x2);
+        r = 2.0f * r;
+    } else {
+        x2 = x * x;
+        r = ATAN_SERIES(x, x2);
     }
-    x2 = x * x;
-    return x - x * x2 / 3.0f + x * x2 * x2 / 5.0f - x * x2 * x2 * x2 / 7.0f +
-           x * x2 * x2 * x2 * x2 / 9.0f - x * x2 * x2 * x2 * x2 * x2 / 11.0f;
+    return r;
 }
-#else
-INCLUDE_ASM("src/game/math/mathutil", atanf);
-#endif
 
 /* Angle of (x, y) in radians, 0 to 2 pi. */
 f32 atan2f(f32 y, f32 x) {

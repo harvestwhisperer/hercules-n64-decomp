@@ -36,7 +36,7 @@ Evidence:
 | `sign` | -1/0/1 by sign of `x` | `PushBlock_Update`, `Serena_Update` | matching | (keep) |
 | `RandRange` | `guRandom() % (max - min) + min`, random int in [min(a,b), max(a,b)); divides by zero when a == b | 58 game functions (AI/effects: `MnemTarget_Update`, `Sky_Draw`, …) | matching | `RandRange` (tentative) |
 | `Rand` | `return guRandom();` | `OlympusPedestal_Update`, `OlympusKeyWarp_Update`, `Weather_Create`, `Weather_Draw`, `Ambient_Create`, `Ambient_Draw` | matching | `Rand` (tentative, low) |
-| `atanf` | `atanf`: Taylor series to x^11; \|x\| >= 1 via pi/2 - atan(1/x); \|x\| > 0.5 halved with atan(x) = 2 atan(x / (1 + sqrt(1 + x^2))) | `atan2f`, `arccos` (`src/game/math/quat`) | NON_MATCHING: float register allocation only (x in $f14 vs $f16, x^2 in $f4 vs $f14); instruction sequence and rodata identical | `atanf` (tentative; fits `tanf`/`atan2f`) |
+| `atanf` | `atanf`: Taylor series to x^11; \|x\| >= 1 via pi/2 - atan(1/x); \|x\| > 0.5 halved with atan(x) = 2 atan(x / (1 + sqrt(1 + x^2))) | `atan2f`, `arccos` (`src/game/math/quat`) | matching | `atanf` (tentative; fits `tanf`/`atan2f`) |
 | `atan2f` | atan2(y, x) in radians, range [0, 2 pi) (not the C library's (-pi, pi]); quadrant switch around `atanf(|y|/|x|)` | `atan2s` only | matching | (keep) |
 | `atan2s` | `(u16)(atan2f(y, x) * 65536 / (2 pi))`: atan2 as 16-bit angle | 57 game functions | matching | `atan2s` (tentative; sins/coss-style angle) |
 | `abs` | integer absolute value | `iatan2` | matching | (keep) |
@@ -105,11 +105,13 @@ but `vecmath` already holds the float side; no strong proposal.
   each pass and has an 8-byte empty frame, both reproduced by a `goto` loop. Remaining diff is
   only `$v1`/`$a2` swapped between `i` and the table address; declaration/assignment order,
   `step` type (`u32` needed for `srl`), and index spelling did not change it.
-- `atanf`: tried block-scoped temporaries, a `SERIES` macro, powers as named locals,
-  a running power variable, and an `arg` copy; the closest is the plain expression with one `x2`
-  local (pure FP register allocation diff). The series written with `x * x2 * ...` (left
-  associative) is required for the ROM's incremental power `mul.s`; `2.0f * s` folds to
-  `add.s s, s` as in the ROM.
+- `atanf`: matches with one if/else chain into a single `return r;`: each branch computes the
+  series (`ATAN_SERIES(x, x2)`, a file-local macro) into the function-scope `r`, then applies its
+  identity in place (`r = sPi / 2.0f - 2.0f * r;`, `r = 2.0f * r;`). `r` is then a global
+  pseudo set by the last subtraction of every series and gets `$f0`; pi / 2 is a block-local
+  temporary (`$f6`). Returning from each branch, or keeping pi / 2 in `r` across the series,
+  gives `r` `$f2`. The series written with `x * x2 * ...` (left associative) is required for
+  the ROM's incremental power `mul.s`; `2.0f * r` folds to `add.s r, r` as in the ROM.
 
 ## Identification pass
 

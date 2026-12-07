@@ -182,6 +182,7 @@ Checks that find this kind of bug:
 | `Audio_ThreadMain` | case 3 with a `MusStartSong`/`MusHandleSetTempo` call in each arm (keeps `&gSongBuffer` in the case); cases 17 and 18 with their own volume/pan and stop code (no shared `set_volume`/`stop` labels); an unused `s32 unused[2]` in a block on `AUDIO_CMD_EMITTER_PLAY` for the frame |
 | `Sector_Load` | `if (i == 0) ... else if (i == 1)` instead of a two-case `switch`; `if (!found) fatal_error(...); else found = FALSE;` |
 | `Thief_Contact` | the knock-back `angle = 0x4000 - ABS(angle); downTimer = ABS(angle) >> 11;` with no temporary |
+| `atanf` | one if/else-if chain ending in a single `return r;`, each branch computing the series into `r` and applying its identity in place (`r = sPi / 2.0f - r;`) |
 | `Satyr_Collide` | each `if (damage == 0 \|\| fabsf(d) > range[i]) return result;` split into two returns; the limits' if/else tests `obj->update == Actor_SpellHitUpdate \|\| obj->spellHit != 0` (see "Reading the priorities off the dumps") |
 | `Minotaur_Collide` | `pushOther` is a local copy of the parameter, declared after `shielded`; the rush case clears it in both arms of its `gPlayerInvulnTimer` test and ends with its own limits and `break` (see "A stack argument loaded at its first use") |
 | `DrawGourBall`, `Obj_DrawDisc` | the loop angle is a new value each pass, `a = (prev + step) & 0xFFFF;`, copied back with `prev = a;` after the two calls; `prev = 0;` before `step` is computed; `Obj_DrawDisc` adds the buffer offset in place (`v = vtxBuf; v += ...;`) (see "A saved register taken through a copy") |
@@ -921,6 +922,19 @@ latest one, and deletes an earlier stub only if it follows a code label
 (`find_cross_jump(insn, target, 2, ...)` in jump.c). An else-branch `return` is mergeable; an
 inline `if (c) return X;` after a conditional branch is not, though it can be the one kept.
 
+**A float result in `$f0` across branches.** Compute into one function-scope variable, apply the
+last step in place (`r = K - r;`) and return once: the variable is then a global pseudo set by
+the last operation of each branch and gets `$f0`, and a constant used in the step stays
+block-local. Returning from each branch, or keeping a constant in the variable across the
+computation, moves it to `$f2` (`atanf`).
+
+**Per-axis results in scalars.** gcc 2.7 never keeps a local array in registers: `s32 v[3]` adds
+stack loads and stores where the ROM has registers (`ska_decode_key`: about 1300 rows).
+
+**A variable-width bit reader with a jump table.** A macro with `switch (n)` and a constant mask
+per case folds to one case for a constant width and gives a jump table, inline at each use, for
+a variable one (`ska_decode_key`'s nine tables).
+
 **A parameter loaded late in the prologue.** When the ROM loads a stack argument after the first
 body load, the source copied it into a local declared last (`s32 pushOther = pushArg;`,
 `Warrior_Collide`).
@@ -956,7 +970,5 @@ because one solution would apply to several functions.
   at +N), where direct `a[i].f` stores fold the constant (`Save_WriteSlot`).
 - **An unfoldable select:** the ROM passes the field at 0x54 through `x ? x : 0` (`Serena_Update`);
   in `Serena_Actions` this was two calls (see "A select that is two calls").
-- **`ska_decode_key`:** the ROM's bit reader switches on the leftover bit count (1..7), with a
-  constant mask per case, inlined 9 times. It probably needs the original macro.
 - **The `Model_Convert` slot range test and frame size.**
 

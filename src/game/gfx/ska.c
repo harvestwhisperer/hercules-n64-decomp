@@ -307,50 +307,85 @@ void ska_rewind(SkaAnim *anim) {
 }
 
 /* Key stream reader: `p` is the current byte, `bit` the next bit in it (least significant
- * first). SKA_BITS reads 1..8 bits, SKA_READ up to 17 (whole bytes first), SKA_READ_SIGNED a
- * two's complement value of `n` bits. */
-#define SKA_BITS(dst, n)                                                          \
-    {                                                                             \
-        if (bit <= 8 - (n)) {                                                     \
-            dst = (p[0] >> bit) & ((1 << (n)) - 1);                               \
-        } else {                                                                  \
-            dst = ((p[0] >> bit) | (p[1] << (8 - bit))) & ((1 << (n)) - 1);       \
-        }                                                                         \
-        bit += (n);                                                               \
-        if (bit >= 8) {                                                           \
-            bit -= 8;                                                             \
-            p++;                                                                  \
-        }                                                                         \
+ * first). SKA_PEEK ORs the next `n` (1..7) bits, shifted left by `shift`, into `dst` (a switch on
+ * `n` with a constant mask per width); SKA_SKIP moves past `n` bits. SKA_BITS reads 1..7 bits,
+ * SKA_READ up to 17 (whole bytes first), SKA_READ_SIGNED a two's complement value of `n` bits. */
+#define SKA_PEEK_N(dst, n, shift)                                                         \
+    if (bit <= 8 - (n)) {                                                                 \
+        dst |= ((p[0] >> bit) & ((1 << (n)) - 1)) << (shift);                             \
+    } else {                                                                              \
+        dst |= (((p[0] >> bit) | (p[1] << (8 - bit))) & ((1 << (n)) - 1)) << (shift);     \
     }
-#define SKA_READ(dst, n)                                                          \
-    {                                                                             \
-        s32 left_ = (n);                                                          \
-        s32 shift_ = 0;                                                           \
-        s32 byte_;                                                                \
-        dst = 0;                                                                  \
-        while (left_ >= 8) {                                                      \
-            if (bit == 0) {                                                       \
-                byte_ = p[0];                                                     \
-            } else {                                                              \
-                byte_ = ((p[0] >> bit) | (p[1] << (8 - bit))) & 0xFF;             \
-            }                                                                     \
-            dst |= byte_ << shift_;                                               \
-            p++;                                                                  \
-            left_ -= 8;                                                           \
-            shift_ += 8;                                                          \
-        }                                                                         \
-        if (left_ > 0) {                                                          \
-            SKA_BITS(byte_, left_);                                               \
-            dst |= byte_ << shift_;                                               \
-        }                                                                         \
+#define SKA_PEEK(dst, n, shift)                                                           \
+    switch (n) {                                                                          \
+        case 1:                                                                           \
+            dst |= ((p[0] >> bit) & 1) << (shift);                                        \
+            break;                                                                        \
+        case 2:                                                                           \
+            if (bit < 7) {                                                                \
+                dst |= ((p[0] >> bit) & 3) << (shift);                                    \
+            } else {                                                                      \
+                dst |= (((p[0] >> 7) | (p[1] << 1)) & 3) << (shift);                      \
+            }                                                                             \
+            break;                                                                        \
+        case 3:                                                                           \
+            SKA_PEEK_N(dst, 3, shift);                                                    \
+            break;                                                                        \
+        case 4:                                                                           \
+            SKA_PEEK_N(dst, 4, shift);                                                    \
+            break;                                                                        \
+        case 5:                                                                           \
+            SKA_PEEK_N(dst, 5, shift);                                                    \
+            break;                                                                        \
+        case 6:                                                                           \
+            SKA_PEEK_N(dst, 6, shift);                                                    \
+            break;                                                                        \
+        case 7:                                                                           \
+            SKA_PEEK_N(dst, 7, shift);                                                    \
+            break;                                                                        \
     }
-#define SKA_READ_SIGNED(dst, n)                                                   \
-    {                                                                             \
-        SKA_READ(dst, n);                                                         \
-        if ((dst >> ((n) - 1)) & 1) {                                             \
-            dst |= -(1 << (n));                                                   \
-        }                                                                         \
+#define SKA_SKIP(n)                                                                       \
+    bit += (n);                                                                           \
+    if (bit >= 8) {                                                                       \
+        bit -= 8;                                                                         \
+        p++;                                                                              \
     }
+#define SKA_BITS(dst, n)                                                                  \
+    {                                                                                     \
+        dst = 0;                                                                          \
+        SKA_PEEK(dst, n, 0);                                                              \
+        SKA_SKIP(n);                                                                      \
+    }
+#define SKA_READ(dst, n)                                                                  \
+    {                                                                                     \
+        s32 left_;                                                                        \
+        s32 shift_;                                                                       \
+        left_ = (n);                                                                      \
+        dst = 0;                                                                          \
+        shift_ = 0;                                                                       \
+        while (left_ >= 8) {                                                              \
+            if (bit == 0) {                                                               \
+                dst |= p[0] << shift_;                                                    \
+            } else {                                                                      \
+                dst |= (((p[0] >> bit) | (p[1] << (8 - bit))) & 0xFF) << shift_;          \
+            }                                                                             \
+            p++;                                                                          \
+            left_ -= 8;                                                                   \
+            shift_ += 8;                                                                  \
+        }                                                                                 \
+        if (left_ > 0) {                                                                  \
+            SKA_PEEK(dst, left_, shift_);                                                 \
+            SKA_SKIP(left_);                                                              \
+        }                                                                                 \
+    }
+#define SKA_READ_SIGNED(dst, n)                                                           \
+    {                                                                                     \
+        SKA_READ(dst, n);                                                                 \
+        if ((dst >> ((n) - 1)) & 1) {                                                     \
+            dst |= -(1 << (n));                                                           \
+        }                                                                                 \
+    }
+
 
 /* Decodes the next key into value[] (and `out` as a pose when not NULL); rewinds after the last
  * key. Per key: 4-bit widths (15 meaning 17) for scale (only with header flag bit 0), rotation
@@ -359,7 +394,8 @@ void ska_rewind(SkaAnim *anim) {
  * wide). Keys 0 and 1 set the per-node delta, later keys add to it; the delta is then added to
  * the values. */
 #ifdef NON_MATCHING
-/* Written with generic bit-reading macros: the ROM's reader has a switch per residual width (1..7) with its own masks, so the code is about 0xA00 bytes longer. */
+/* Same instructions as the ROM; the register allocation differs (p, the trans values and the
+ * reader temporaries get other registers, scaleBits and transBits are swapped). */
 void ska_decode_key(SkaAnim *anim, SkaPose *out) {
     u8 *p;
     s32 bit;
@@ -369,13 +405,14 @@ void ska_decode_key(SkaAnim *anim, SkaPose *out) {
     s32 n;
     s32 i;
     s32 flag;
-    s32 scale[3];
-    s32 rot[3];
-    s32 trans[3];
+    s32 axes;
+    s32 scaleX, scaleY, scaleZ;
+    s32 rotX, rotY, rotZ;
+    s32 transX, transY, transZ;
 
+    scaleBits = 0;
     p = anim->bits;
     bit = anim->bitPos;
-    scaleBits = 0;
     if (anim->data->flags & 1) {
         SKA_BITS(scaleBits, 4);
         if (scaleBits == 15) {
@@ -392,73 +429,73 @@ void ska_decode_key(SkaAnim *anim, SkaPose *out) {
     }
 
     for (i = 0; i < anim->nodeCount; i++) {
-        scale[0] = scale[1] = scale[2] = 0;
+        scaleX = scaleY = scaleZ = 0;
         if ((anim->data->flags & 1) && anim->chans[i].hasScale && scaleBits != 0) {
             SKA_BITS(flag, 1);
             if (flag) {
-                SKA_READ_SIGNED(scale[0], scaleBits);
-                SKA_READ_SIGNED(scale[1], scaleBits);
-                SKA_READ_SIGNED(scale[2], scaleBits);
+                SKA_READ_SIGNED(scaleX, scaleBits);
+                SKA_READ_SIGNED(scaleY, scaleBits);
+                SKA_READ_SIGNED(scaleZ, scaleBits);
             }
         }
 
-        rot[0] = rot[1] = rot[2] = 0;
+        rotX = rotY = rotZ = 0;
         if (rotBits > 0) {
             n = anim->chans[i].rotBits;
             if (rotBits < n) {
                 n = rotBits;
             }
-            SKA_BITS(flag, 3);
-            if (flag & 1) {
-                SKA_READ_SIGNED(rot[0], n);
-                if (rot[0] >= 0) {
-                    rot[0]++;
+            SKA_BITS(axes, 3);
+            if (axes & 1) {
+                SKA_READ_SIGNED(rotX, n);
+                if (rotX >= 0) {
+                    rotX++;
                 }
             }
-            if (flag & 2) {
-                SKA_READ_SIGNED(rot[1], n);
-                if (rot[1] >= 0) {
-                    rot[1]++;
+            if (axes & 2) {
+                SKA_READ_SIGNED(rotY, n);
+                if (rotY >= 0) {
+                    rotY++;
                 }
             }
-            if (flag & 4) {
-                SKA_READ_SIGNED(rot[2], n);
-                if (rot[2] >= 0) {
-                    rot[2]++;
+            if (axes & 4) {
+                SKA_READ_SIGNED(rotZ, n);
+                if (rotZ >= 0) {
+                    rotZ++;
                 }
             }
         }
 
-        trans[0] = trans[1] = trans[2] = 0;
+        transX = transY = transZ = 0;
         if (anim->chans[i].hasTrans && transBits != 0) {
             SKA_BITS(flag, 1);
             if (flag) {
-                SKA_READ_SIGNED(trans[0], transBits);
-                SKA_READ_SIGNED(trans[1], transBits);
-                SKA_READ_SIGNED(trans[2], transBits);
+                SKA_READ_SIGNED(transX, transBits);
+                SKA_READ_SIGNED(transY, transBits);
+                SKA_READ_SIGNED(transZ, transBits);
             }
         }
 
         if (anim->key < 2) {
-            anim->delta[i].scale[0] = scale[0];
-            anim->delta[i].scale[1] = scale[1];
-            anim->delta[i].scale[2] = scale[2];
-            anim->delta[i].rot[0] = rot[0];
-            anim->delta[i].rot[1] = rot[1];
-            anim->delta[i].rot[2] = rot[2];
-            anim->delta[i].trans[0] = trans[0];
-            anim->delta[i].trans[1] = trans[1];
-            anim->delta[i].trans[2] = trans[2];
+            anim->delta[i].scale[0] = scaleX;
+            anim->delta[i].scale[1] = scaleY;
+            anim->delta[i].scale[2] = scaleZ;
+            anim->delta[i].rot[0] = rotX;
+            anim->delta[i].rot[1] = rotY;
+            anim->delta[i].rot[2] = rotZ;
+            anim->delta[i].trans[0] = transX;
+            anim->delta[i].trans[1] = transY;
+            anim->delta[i].trans[2] = transZ;
         } else {
-            anim->delta[i].scale[0] += scale[0];
-            anim->delta[i].scale[1] += scale[1];
-            anim->delta[i].scale[2] += scale[2];
-            anim->delta[i].rot[0] += rot[0];
-            anim->delta[i].rot[1] += rot[1];
-            anim->delta[i].rot[2] += rot[2];
-            anim->delta[i].trans[0] += trans[0];
-            anim->delta[i].trans[1] += trans[1];
-            anim->delta[i].trans[2] += trans[2];
+            anim->delta[i].scale[0] += scaleX;
+            anim->delta[i].scale[1] += scaleY;
+            anim->delta[i].scale[2] += scaleZ;
+            anim->delta[i].rot[0] += rotX;
+            anim->delta[i].rot[1] += rotY;
+            anim->delta[i].rot[2] += rotZ;
+            anim->delta[i].trans[0] += transX;
+            anim->delta[i].trans[1] += transY;
+            anim->delta[i].trans[2] += transZ;
         }
         anim->value[i].scale[0] += anim->delta[i].scale[0];
         anim->value[i].scale[1] += anim->delta[i].scale[1];
@@ -489,6 +526,7 @@ void ska_decode_key(SkaAnim *anim, SkaPose *out) {
         ska_rewind(anim);
     }
 }
+
 #else
 INCLUDE_ASM("src/game/gfx/ska", ska_decode_key);
 #endif
