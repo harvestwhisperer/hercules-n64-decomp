@@ -198,8 +198,14 @@ $(BUILD_DIR)/$(ASSET_DIR)/audio/bank%_ptr.bin $(BUILD_DIR)/$(ASSET_DIR)/audio/ba
 	$(LIBHERC).banks pack $(ASSET_DIR)/audio/bank$* $(BUILD_DIR)/$(ASSET_DIR)/audio/bank$*_ptr.bin \
 		$(BUILD_DIR)/$(ASSET_DIR)/audio/bank$*_wave.bin --override $(OVERRIDE_DIR)/audio/bank$*
 
+# libmus songs and sound effect banks: assets/<ver>/audio/seq_NN.mus, bankN_tbl.mus -> .bin
+$(BUILD_DIR)/$(ASSET_DIR)/%.bin: $$(firstword $$(wildcard $(OVERRIDE_DIR)/$$*.mus) $(ASSET_DIR)/$$*.mus) $(OVERRIDE_LIST) \
+		tools/libherc/mus.py
+	$(LIBHERC).mus pack $< $@
+
 # packed assets are kept (make would delete them as intermediate files)
-.PRECIOUS: $(BUILD_DIR)/$(ASSET_DIR)/audio/bank%_ptr.bin $(BUILD_DIR)/$(ASSET_DIR)/audio/bank%_wave.bin
+.PRECIOUS: $(BUILD_DIR)/$(ASSET_DIR)/audio/bank%_ptr.bin $(BUILD_DIR)/$(ASSET_DIR)/audio/bank%_wave.bin \
+	$(BUILD_DIR)/$(ASSET_DIR)/%.bin
 
 # an asset the build packed (above) -> object
 $(BUILD_DIR)/$(ASSET_DIR)/%.o: $(BUILD_DIR)/$(ASSET_DIR)/%.bin

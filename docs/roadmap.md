@@ -397,8 +397,11 @@ the packed assets.
 - [x] codecs for texture banks (index + PNG per entry), dialog files (JSON; `dialogfile.py`
   rebuilds every file of every version, with the leftover padding bytes some hold) and levels
   (`mojo`, JSON per chunk): 795 of 2197 resources in us
-- [ ] codecs for the sound effect tables and the songs: the export modules decode them; each
-  needs an encoder that writes the same bytes
+- [x] songs and sound effect banks: splat segments `song`/`fxbank` write libmus text (`.mus`:
+  commands and notes by name, volume streams as runs; `libherc/mus.py`), assembled back by the
+  build; all 21 files of every version rebuild exactly
+- [x] the three leftover resources: `text_c` as `.h`, `ska_le` and `tab_le` as JSON; 2197 of 2197
+  resources in us converted. p1999's extra audio stays `.bin` (unreferenced, no bank layout)
 - [ ] a script form of dialog files (names for variables and items, as the exporter's `.txt`)
 - [x] animations (`ska`: JSON of offsets from the bind pose; the encoder reproduces the original
   bit widths) and models (`model.json` + PNG textures; `modelfile.py`): 2194 of 2197 resources in

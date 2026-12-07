@@ -134,10 +134,10 @@ the assets it changes go in `overrides/<ver>/`, at the path the split gives them
   `#include "assets/code/<sym>.inc.c"`, generated from the ROM by `tools/libherc/code_inc.py`.
   A label code reaches inside another variable is `FIELD_SYMBOL(name, base, off)` (`macros.h`).
 - Assets (`tools/libherc/`, `docs/assets.md`): `make split` writes the resource archive as one
-  file per resource (`assets/<ver>/rsc/`: PNG for images and TLUTs, text for string tables,
-  `.bin` for the rest, `rsc.json`) and the wave banks as AIFC samples (`assets/<ver>/audio/bankN/`);
-  the build packs them back (`libherc.rsc_pack` with zlib 1.0.8, `tools/deflate108/`;
-  `libherc.banks`). A new codec goes in `libherc/codecs.py` and must encode back to the same
+  file per resource (`assets/<ver>/rsc/`: PNG, text, JSON, directories; `rsc.json`), the wave
+  banks as AIFC samples (`assets/<ver>/audio/bankN/`) and the songs and sound effect banks as
+  libmus text (`audio/*.mus`); the build packs them back (`libherc.rsc_pack` with zlib 1.0.8,
+  `tools/deflate108/`; `libherc.banks`; `libherc.mus`). A new codec goes in `libherc/codecs.py` and must encode back to the same
   bytes (the split keeps `.bin` otherwise). Research export:
   `PYTHONPATH=tools python3 -m libherc.extract [-v ver|all] [KIND ...]` (`assets/extract/<ver>/`:
   PNG, AIFC + WAV, MIDI, glTF, JSON).

@@ -647,7 +647,58 @@ class Model:
         return modelfile.build(m)
 
 
-CODECS = {"tlut": Tlut(), "ci8": Ci8(), "i8": I8(), "image": Image(), "strings": Strings(), "texbank": TexBank(), "dialog": Dialog(), "mojo": Mojo(), "ska": Ska(), "model": Model()}
+class SkaLE(Ska):
+    """`ska` whose header words are little-endian (the stream is the same): as `ska`."""
+
+    @staticmethod
+    def _swap(data: bytes, src: str, dst: str) -> bytes:
+        return struct.pack(dst + "HHHBB", *struct.unpack_from(src + "HHHBB", data, 0)) + data[8:]
+
+    def decode(self, data, ctx):
+        return super().decode(self._swap(data, "<", ">"), ctx)
+
+    def encode(self, blob, params):
+        return self._swap(super().encode(blob, params), ">", "<")
+
+
+class CHeader:
+    """A C source file packed as a resource (the dialog label enum): its text as it is (CRLF)."""
+    ext = ".h"
+
+    def decode(self, data, ctx):
+        data.decode("ascii")
+        return data, {}
+
+    def encode(self, blob, params):
+        return blob
+
+
+class TabLE:
+    """Little-endian table from the PC tools (docs/resources.md "Leftovers") as JSON: magic,
+    version, GUID, three header words, records of four words."""
+    ext = ".json"
+
+    def decode(self, data, ctx):
+        import uuid
+        magic, version = struct.unpack_from("<HH", data, 0)
+        words = list(struct.unpack_from("<3I", data, 0x14))
+        if (len(data) - 0x20) % 16:
+            raise ValueError("records are 16 bytes")
+        recs = [list(struct.unpack_from("<4I", data, o)) for o in range(0x20, len(data), 16)]
+        guid = "{" + str(uuid.UUID(bytes_le=data[4:0x14])).upper() + "}"
+        return dump_json({"magic": magic, "version": version, "guid": guid, "words": words, "records": recs}), {}
+
+    def encode(self, blob, params):
+        import uuid
+        j = json.loads(blob)
+        out = struct.pack("<HH", j["magic"], j["version"]) + uuid.UUID(j["guid"]).bytes_le
+        out += struct.pack("<3I", *j["words"])
+        return out + b"".join(struct.pack("<4I", *r) for r in j["records"])
+
+
+CODECS = {"tlut": Tlut(), "ci8": Ci8(), "i8": I8(), "image": Image(), "strings": Strings(), "texbank": TexBank(),
+          "dialog": Dialog(), "mojo": Mojo(), "ska": Ska(), "model": Model(), "ska_le": SkaLE(),
+          "text_c": CHeader(), "tab_le": TabLE()}
 RAW = Raw()
 
 
