@@ -167,6 +167,8 @@ Checks that find this kind of bug:
 | `Cyclops_Collide` | the stack argument copied into a local `pushOther` declared last; the range returns split; the knock-back chain written in both arms of `other != NULL`, ending `d >>= 13; downTimer = d;` |
 | `DrawScrollingPanorama` | `step = 1 << 10;` passed as both texrect steps |
 | `Dissolve_Update` | `step = 1 << 10;` just before the row loop; a block-local `color` in each TLUT loop; texrect y written `(row * height) << 2`, no `y0`/`y1` |
+| `Obj_DrawModelScroll` | one mask variable per axis (`maskS`, `maskT`) instead of a shared `mask` |
+| `Draw3DSprite` | the colour bytes extracted with the shift and `&= 0xFF` as separate statements; `sMax`/`tMax` = 0x7C0 as two variables set before the depth test; an unused `f32 d[3]` for the ROM's frame; one `LoadSpriteTex32` call per depth arm, through a 4-argument function-pointer cast (the ROM passes `$a3 = 0`) |
 | `Satyr_Collide` | each `if (damage == 0 \|\| fabsf(d) > range[i]) return result;` split into two returns; the limits' if/else tests `obj->update == Actor_SpellHitUpdate \|\| obj->spellHit != 0` (see "Reading the priorities off the dumps") |
 | `Minotaur_Collide` | `pushOther` is a local copy of the parameter, declared after `shielded`; the rush case clears it in both arms of its `gPlayerInvulnTimer` test and ends with its own limits and `break` (see "A stack argument loaded at its first use") |
 | `DrawGourBall`, `Obj_DrawDisc` | the loop angle is a new value each pass, `a = (prev + step) & 0xFFFF;`, copied back with `prev = a;` after the two calls; `prev = 0;` before `step` is computed; `Obj_DrawDisc` adds the buffer offset in place (`v = vtxBuf; v += ...;`) (see "A saved register taken through a copy") |
@@ -800,6 +802,27 @@ is a chain of invariant operations that loop.c hoists and cse2 folds in the preh
 constant come from strength reduction of `row * height`, not from hand-written `y0 += height`.
 A temporary used in several separate loops was block-local in each (`Dissolve_Update`).
 
+**A byte extracted from a loaded word.** When the ROM shifts and masks a loaded word
+(`sra`/`andi`) where ours emits one `lbu` per byte, combine is folding the load into each
+`(x >> n) & 0xFF`; the source shifted and masked in separate statements on a variable
+(`Draw3DSprite`).
+
+**One variable per use.** A variable reused for two independent computations can tie a value to
+its input: in `Obj_DrawModelScroll` a shared `mask` gave `speed` its register, so `ABS` ran in
+place and jump2 merged the two scroll adds that the ROM keeps apart (`maskS`, `maskT` match).
+
+**A constant reloaded at each use.** `li $t1, 0x7C0` at each use while another copy sits in `$fp`
+is a variable that got no hard register: reload rematerializes it from its constant
+(`Draw3DSprite`'s `tMax`). A frame 8 bytes short with the right spills can be an unused local
+array that sibling functions also have (`f32 d[3]` in `Draw3DSprite`).
+
+**A constant argument in a branch delay slot.** `li $a0, K` in a delay slot followed by a `beql`
+that sets `$a0` to another value comes from one call per branch, merged by jump2
+(`Draw3DSprite`).
+
+**`u8` locals are not widened.** This compiler keeps them in QImode: an add needs no `andi`, the
+mask appears at each use, and a spilled one gets a byte stack slot (`sb`/`lbu`).
+
 **A parameter loaded late in the prologue.** When the ROM loads a stack argument after the first
 body load, the source copied it into a local declared last (`s32 pushOther = pushArg;`,
 `Warrior_Collide`).
@@ -837,5 +860,4 @@ because one solution would apply to several functions.
 - **`ska_decode_key`:** the ROM's bit reader switches on the leftover bit count (1..7), with a
   constant mask per case, inlined 9 times. It probably needs the original macro.
 - **The `Model_Convert` slot range test and frame size.**
-- **`Draw3DSprite`:** the ROM calls the 3-parameter `LoadSpriteTex32` with a 4th argument
-  (`a3 = 0`), so the original call had an extra argument.
+

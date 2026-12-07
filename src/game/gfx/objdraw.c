@@ -276,7 +276,7 @@ s32 Obj_DrawModelAnimTex(Object *obj) {
 }
 
 #ifdef NON_MATCHING
-/* Register allocation and scheduling differ. */
+/* points and step swap $s5/$s6. */
 /* Draws a ribbon trail behind two points (ends, offsets in model matrix *mtxIndex) as a strip
  * of double-sided quads, in vertex color `color` fading out along the trail (TrailVars). Ring
  * buffer of pointCount positions at points, written at sampleCount. command: -50 clears the trail
@@ -284,6 +284,7 @@ s32 Obj_DrawModelAnimTex(Object *obj) {
  * (fading). */
 s32 DrawTrailEffect(Object *obj) {
     f32 v[3];
+    s32 side;
     Mtx *mtx;
     f32 (*ends)[3];
     f32 (*points)[3];
@@ -291,11 +292,12 @@ s32 DrawTrailEffect(Object *obj) {
     s32 j;
     s32 i;
     s32 n;
-    s32 base;
+    s32 k;
     s32 state;
     u32 color;
     u8 r, g, b, a;
-    u8 step;
+    s32 step;
+    s32 alpha;
 
     if (DynVtx_Begin(obj->vars.trail.pointCount) == -1) {
         DebugPrintf("DrawTrailEffect() no more vtxs. Used:(%d)\n", gDynVtxTop - gDynVtxFrameBase);
@@ -303,28 +305,30 @@ s32 DrawTrailEffect(Object *obj) {
     }
     if (obj->vars.trail.command == -50) {
         if (obj->vars.trail.sampleCount != 0) {
+            alpha = (u8)obj->vars.trail.baseAlpha;
             n = obj->vars.trail.pointCount;
             obj->vars.trail.sampleCount = 0;
             obj->vars.trail.fading = 0;
-            obj->vars.trail.color = (obj->vars.trail.color & ~0xFF) | (u8)obj->vars.trail.baseAlpha;
+            obj->vars.trail.color = (obj->vars.trail.color & ~0xFF) | alpha;
             memset((char *)obj->vars.trail.points, 0, n * sizeof(f32[3]));
             return FALSE;
         }
         return FALSE;
     } else if (obj->vars.trail.command == 0xFFFF) {
+        alpha = (u8)obj->vars.trail.baseAlpha;
         n = obj->vars.trail.pointCount;
         obj->vars.trail.command = -40;
         obj->vars.trail.sampleCount = 0;
         obj->vars.trail.fading = 0;
-        obj->vars.trail.color = (obj->vars.trail.color & ~0xFF) | (u8)obj->vars.trail.baseAlpha;
+        obj->vars.trail.color = (obj->vars.trail.color & ~0xFF) | alpha;
         memset((char *)obj->vars.trail.points, 0, n * sizeof(f32[3]));
     } else if (obj->vars.trail.command == -60) {
         obj->vars.trail.fading = 1;
     }
     n = obj->vars.trail.pointCount;
     mtx = &gRotMats[*obj->vars.trail.mtxIndex][gDisplayListIndex];
-    ends = obj->vars.trail.ends;
     points = obj->vars.trail.points;
+    ends = obj->vars.trail.ends;
     RotMat_LoadIdentity();
     if (obj->vars.trail.fading == 0) {
         count = 2;
@@ -333,7 +337,8 @@ s32 DrawTrailEffect(Object *obj) {
         }
         for (i = 0; i < count; i++) {
             j = obj->vars.trail.sampleCount % n;
-            guMtxXFML(mtx, ends[i % 2][0], ends[i % 2][1], ends[i % 2][2], &v[0], &v[1], &v[2]);
+            side = i % 2;
+            guMtxXFML(mtx, ends[side][0], ends[side][1], ends[side][2], &v[0], &v[1], &v[2]);
             points[j][0] = (s32)v[0];
             points[j][1] = (s32)v[1];
             points[j][2] = (s32)v[2];
@@ -350,27 +355,27 @@ s32 DrawTrailEffect(Object *obj) {
     b = color >> 8;
     a = color;
     if (obj->vars.trail.fading != 0) {
-        a >>= 1;
-        obj->vars.trail.color = (color & ~0xFF) | a;
+        a = alpha = a >> 1;
+        obj->vars.trail.color = (color & ~0xFF) | alpha;
     }
     step = (a / n) * 2;
     a = step;
-    base = DynVtx_Begin(n);
-    j = obj->vars.trail.sampleCount % n;
-    for (i = base; i < base + n; i++) {
-        gDynVtx[i].v.ob[0] = points[j][0];
-        gDynVtx[i].v.ob[1] = points[j][1];
-        gDynVtx[i].v.cn[1] = g;
-        gDynVtx[i].v.cn[2] = b;
-        gDynVtx[i].v.cn[3] = a;
-        gDynVtx[i].v.ob[2] = points[j][2];
-        gDynVtx[i].v.cn[0] = r;
-        if (((i - base) & 1) == 0 && i != base) {
+    i = DynVtx_Begin(n);
+    k = obj->vars.trail.sampleCount % n;
+    for (j = i; j < i + n; j++) {
+        gDynVtx[j].v.ob[0] = points[k][0];
+        gDynVtx[j].v.ob[1] = points[k][1];
+        gDynVtx[j].v.ob[2] = points[k][2];
+        gDynVtx[j].v.cn[0] = r;
+        gDynVtx[j].v.cn[1] = g;
+        gDynVtx[j].v.cn[2] = b;
+        gDynVtx[j].v.cn[3] = a;
+        if ((j - i) % 2 == 0 && j != i) {
             a += step;
         }
-        j = (j + 1) % n;
+        k = (k + 1) % n;
     }
-    gSPVertex(gDisplayListHead++, &gDynVtx[base], n, 0);
+    gSPVertex(gDisplayListHead++, &gDynVtx[i], n, 0);
     switch ((n - 2) >> 1) {
         case 7:
             gSP1Quadrangle(gDisplayListHead++, 12, 13, 15, 14, 0);
@@ -794,8 +799,6 @@ void Camera_SetViewRotation(Object *cam) {
     ((void (*)(s32, s32, s32))Gfx_SetupView)(cam->worldPos[0], cam->worldPos[1], cam->worldPos[2]);
 }
 
-#ifdef NON_MATCHING
-/* The two texture scroll adds are merged into one block; the ROM keeps them apart. */
 /* Draws the object's display list (fixed-point rotation) with vars alpha (PropVars, clamped to
  * 0..255) and its texture scrolled to (texS, texT); within cullRange (1..32000, else 32000) of the
  * camera. Scroll speeds scrollS/scrollT: n > 0 moves n per frame, n < 0 moves every -n frames. */
@@ -807,7 +810,8 @@ s32 Obj_DrawModelScroll(Object *obj) {
     s32 alpha;
     s32 s;
     s32 t;
-    s32 mask;
+    s32 maskS;
+    s32 maskT;
     s32 speed;
 
     range = obj->vars.prop.cullRange;
@@ -842,18 +846,18 @@ s32 Obj_DrawModelScroll(Object *obj) {
     if (gPauseScreen == 0) {
         speed = obj->vars.prop.scrollS;
         if (speed < 0) {
-            mask = ABS(speed) - 1;
-            if ((gFrameCount & mask) == mask) {
-                obj->vars.prop.texS += mask;
+            maskS = ABS(speed) - 1;
+            if ((gFrameCount & maskS) == maskS) {
+                obj->vars.prop.texS += maskS;
             }
         } else {
             obj->vars.prop.texS += speed;
         }
         speed = obj->vars.prop.scrollT;
         if (speed < 0) {
-            mask = ABS(speed) - 1;
-            if ((gFrameCount & mask) == mask) {
-                obj->vars.prop.texT += mask;
+            maskT = ABS(speed) - 1;
+            if ((gFrameCount & maskT) == maskT) {
+                obj->vars.prop.texT += maskT;
             }
         } else {
             obj->vars.prop.texT += speed;
@@ -864,9 +868,6 @@ s32 Obj_DrawModelScroll(Object *obj) {
     TexState_Set(-1);
     return TRUE;
 }
-#else
-INCLUDE_ASM("src/game/gfx/objdraw", Obj_DrawModelScroll);
-#endif
 
 /* Draws the object's display list (fixed-point rotation) with vars alpha (PropVars, clamped to
  * 0..255) and a 32x32 render tile; within cullRange (1..32000, else 32000) of the camera. */
@@ -983,9 +984,6 @@ void DrawScreenRect(s32 x0, s32 y0, s32 x1, s32 y1, s32 depth, u8 *color) {
     RenderState_ClearPrimDepth();
 }
 
-#ifdef NON_MATCHING
-/* The color bytes are loaded with lbu instead of shifted out of one word; register allocation
- * differs. */
 /* Draws a square sprite of half size halfSize from the object's image (raw RGBA16 texels when
  * rawTexels is set), raised by halfSize * raise, with vertex color `color` (0xBBGGRR) and
  * alpha (Sprite3DVars). rotMode picks the rotation: 0 the object's full rotation, 1 none (faces the camera),
@@ -993,6 +991,7 @@ void DrawScreenRect(s32 x0, s32 y0, s32 x1, s32 y1, s32 depth, u8 *color) {
 s32 Draw3DSprite(Object *obj) {
     s32 rotA[3][3];
     s32 rotB[3][3];
+    f32 d[3]; /* unused */
     s32 size;
     s32 raise;
     s32 base;
@@ -1001,7 +1000,8 @@ s32 Draw3DSprite(Object *obj) {
     s32 r, g, b;
     RscImage *img;
     void *texels;
-    s32 depth;
+    s32 sMax;
+    s32 tMax;
 
     size = obj->vars.sprite3D.halfSize;
     raise = obj->vars.sprite3D.raise;
@@ -1010,9 +1010,12 @@ s32 Draw3DSprite(Object *obj) {
         DebugPrintf("Draw3DSprite() no more vtxs. Used:(%d)\n", gDynVtxTop - gDynVtxFrameBase);
         return FALSE;
     }
-    color = obj->vars.sprite3D.color;
-    g = (color >> 8) & 0xFF;
-    b = (color >> 16) & 0xFF;
+    b = obj->vars.sprite3D.color;
+    color = b;
+    g = b >> 8;
+    b = b >> 16;
+    g &= 0xFF;
+    b &= 0xFF;
     r = color & 0xFF;
     if (!Obj_InViewRange(obj, 100000) || obj->viewPos[2] < -obj->vars.sprite3D.halfSize) {
         return FALSE;
@@ -1023,11 +1026,14 @@ s32 Draw3DSprite(Object *obj) {
     if (obj->vars.sprite3D.rawTexels == 0) {
         texels = img->texels;
     }
-    depth = 16;
+    sMax = 0x7C0;
+    tMax = 0x7C0;
+    /* Passes a fourth argument, which LoadSpriteTex32 ignores. */
     if (obj->vars.sprite3D.rawTexels == 0 && img->depth == 32) {
-        depth = 32;
+        ((void (*)(s32, void *, void *, s32))LoadSpriteTex32)(32, texels, NULL, 0);
+    } else {
+        ((void (*)(s32, void *, void *, s32))LoadSpriteTex32)(16, texels, NULL, 0);
     }
-    LoadSpriteTex32(depth, texels, NULL);
     switch (obj->vars.sprite3D.rotMode) {
         case 0:
             Mtx3i_Identity(rotA);
@@ -1072,7 +1078,7 @@ s32 Draw3DSprite(Object *obj) {
     gDynVtx[i].v.cn[1] = g;
     gDynVtx[i].v.cn[2] = b;
     gDynVtx[i].v.cn[3] = obj->alpha;
-    gDynVtx[i].v.tc[0] = 0x7C0;
+    gDynVtx[i].v.tc[0] = sMax;
     gDynVtx[i].v.tc[1] = 0;
     i++;
     gDynVtx[i].v.ob[0] = -size;
@@ -1082,8 +1088,8 @@ s32 Draw3DSprite(Object *obj) {
     gDynVtx[i].v.cn[1] = g;
     gDynVtx[i].v.cn[2] = b;
     gDynVtx[i].v.cn[3] = obj->alpha;
-    gDynVtx[i].v.tc[0] = 0x7C0;
-    gDynVtx[i].v.tc[1] = 0x7C0;
+    gDynVtx[i].v.tc[0] = sMax;
+    gDynVtx[i].v.tc[1] = tMax;
     i++;
     gDynVtx[i].v.ob[0] = -size;
     gDynVtx[i].v.ob[1] = size + size * raise;
@@ -1093,16 +1099,13 @@ s32 Draw3DSprite(Object *obj) {
     gDynVtx[i].v.cn[2] = b;
     gDynVtx[i].v.cn[3] = obj->alpha;
     gDynVtx[i].v.tc[0] = 0;
-    gDynVtx[i].v.tc[1] = 0x7C0;
+    gDynVtx[i].v.tc[1] = tMax;
     i++;
     gSPVertex(gDisplayListHead++, &gDynVtx[i - 4], 4, 0);
     gSP1Quadrangle(gDisplayListHead++, 0, 1, 2, 3, 0);
     DynVtx_Commit(i - base);
     return TRUE;
 }
-#else
-INCLUDE_ASM("src/game/gfx/objdraw", Draw3DSprite);
-#endif
 
 /* Draws a flat disc (DiscVars) of `segments` segments (radius 50, scaled by obj->scale, turned
  * by rotZ) with center color r/g/b and alpha fading to black at the rim, at the object's position
