@@ -5,6 +5,6 @@
 
 /* Returns `buf` (libultra's os_libc.h declares an int-returning sprintf; this file and
  * PR/os_libc.h are not included together). */
-char *sprintf(char *buf, const char *fmt, ...);
+char *sprintf(char *buf, char *fmt, ...);
 
 #endif

@@ -8,6 +8,11 @@ is in `research/nonmatching/reviews/<group>.json`. Matching patterns that were a
 
 ## Measuring
 
+`compare_func.py` masks relocated fields (`%hi`/`%lo`, `jal` targets), so it reports MATCH when
+loads or stores go to the wrong globals (two global stores swapped).
+Check the symbol sequence against the asm file, or rely on the full build, before calling a
+function matched.
+
 ```
 tools/nm_inventory.py [-v us] [--json out.json] [src/game/actors/npc.c ...]
 tools/compare_func.py -D NON_MATCHING src/game/actors/npc.c Cat_Create
@@ -171,6 +176,8 @@ Checks that find this kind of bug:
 | `Draw3DSprite` | the colour bytes extracted with the shift and `&= 0xFF` as separate statements; `sMax`/`tMax` = 0x7C0 as two variables set before the depth test; an unused `f32 d[3]` for the ROM's frame; one `LoadSpriteTex32` call per depth arm, through a 4-argument function-pointer cast (the ROM passes `$a3 = 0`) |
 | `MnemWater_Update` | one call per condition pair; the second switch with a body per case (see Switches) |
 | `FrontEnd_MenuUpdate` | `case 999: break;` (compare tree); each arm of the volume test stores both globals; the stick and `L_JPAD` tests as one `\|\|`; one `state =` per case, after its if/else |
+| `Camera_SetMode` | the mode 9 and 13 tests as `switch (mode)` with `case 2: case 7: default:`; the mode 9 stores as one chain written innermost-first (`wantedDist = sCameraDist3 = ... = sCameraDist0 = ...`) |
+| `sprintf` | `fmt` declared `char *`, not `const char *`; `if (*fmt == '%') { fmt++; switch (*fmt) ... } else *p++ = *fmt++;`; each `%Nd` case `width = N; fmt++; goto print_d;`; `(u32)strlen(p) <= width` |
 | `Satyr_Collide` | each `if (damage == 0 \|\| fabsf(d) > range[i]) return result;` split into two returns; the limits' if/else tests `obj->update == Actor_SpellHitUpdate \|\| obj->spellHit != 0` (see "Reading the priorities off the dumps") |
 | `Minotaur_Collide` | `pushOther` is a local copy of the parameter, declared after `shielded`; the rush case clears it in both arms of its `gPlayerInvulnTimer` test and ends with its own limits and `break` (see "A stack argument loaded at its first use") |
 | `DrawGourBall`, `Obj_DrawDisc` | the loop angle is a new value each pass, `a = (prev + step) & 0xFFFF;`, copied back with `prev = a;` after the two calls; `prev = 0;` before `step` is computed; `Obj_DrawDisc` adds the buffer offset in place (`v = vtxBuf; v += ...;`) (see "A saved register taken through a copy") |
@@ -714,7 +721,10 @@ jump from `A` into the `C` test (its label has one use), so values loaded for `A
 
 - An empty `case 999: break;` for a sentinel value turns a 101-entry jump table into the ROM's
   compare tree (`FrontEnd_MenuUpdate`, matched).
-- An explicit `case 7:` next to `default:` reshapes trees (`Camera_SetMode`).
+- A `== 7, < 8, == N` tree is a three-node switch with 7 in the middle: `case N:` and
+  `case X: case 7: default:` sharing one body, with any X below 7. `balance_case_nodes` puts 7 at
+  the root, and the `== X` test, which jumps to the default label, is deleted by jump.c. A bare
+  `case 7:` next to `default:` gives only `== 7, == N` (`Camera_SetMode`, matched).
 - `== 7, < 8, == N` trees come from a `switch`, and an if-chain can be one (`DazeFx_Spawn`).
 - The ROM keeps even an empty `switch` as a jump table (`MnemWater_Update`, matched): each case
   has its own body setting the same locals used after the switch (`maxScale = 26880.0f;
@@ -859,6 +869,14 @@ reloads `A`. A shared temporary never reloads (`FrontEnd_MenuUpdate`).
 **A state assignment once after the if/else.** With `state = N;` in each arm, cse turns an equal
 constant into `state`'s register (an extra `$s`/`$fp`), and sched1 moves the store above the
 others; the ROM has it in the `j` delay slot after all the stores (`FrontEnd_MenuUpdate`).
+
+**`const` on a pointer read through.** It marks the reads unchanging, so cse keeps a loaded
+char across a store to the pointer's own stack slot (address taken by `va_start`) and sched
+hoists the load above it. When the ROM re-reads after the store, the pointer was not `const`
+(`sprintf`).
+
+**Chained stores go innermost first.** `a = b = c = d = x;` stores `d`, `c`, `b`, `a` in that
+order (`Camera_SetMode`).
 
 **A parameter loaded late in the prologue.** When the ROM loads a stack argument after the first
 body load, the source copied it into a local declared last (`s32 pushOther = pushArg;`,

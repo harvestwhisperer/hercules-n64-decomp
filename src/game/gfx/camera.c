@@ -548,10 +548,7 @@ s32 Camera_RaysBlocked(f32 *from, f32 *to, MtxF *mtxOut, f32 *firstOut, f32 *alt
     return blocked;
 }
 
-/* Switches the camera to a mode of the camera table; arg2 == 1 also resets dist.
- * NON_MATCHING: the ROM tests mode against 7, then < 8, before testing 9 and 13 (a switch
- * compare tree). */
-#ifdef NON_MATCHING
+/* Switches the camera to a mode of the camera table; arg2 == 1 also resets dist. */
 void Camera_SetMode(Object *cam, s32 mode, s32 arg2) {
     s32 prev = cam->unk_28;
 
@@ -655,33 +652,40 @@ void Camera_SetMode(Object *cam, s32 mode, s32 arg2) {
                 gCameraHold = 1;
                 sCameraAutoTurn = 0;
             }
-            if (mode == 9) {
-                sCameraDist0 = sCameraDist1 = sCameraDist2 = sCameraDist3 = gCameraModes[9].dist[0] - 100;
-                cam->vars.camera.wantedDist = sCameraDist3;
-            } else {
-                sCameraDist0 = gCameraModes[mode].dist[0];
-                sCameraDist1 = gCameraModes[mode].dist[1];
-                sCameraDist2 = gCameraModes[mode].dist[2];
-                sCameraDist3 = gCameraModes[mode].dist[3];
-                cam->vars.camera.wantedDist = gCameraModes[mode].dist[0];
+            switch (mode) {
+                case 9:
+                    cam->vars.camera.wantedDist = sCameraDist3 = sCameraDist2 = sCameraDist1 = sCameraDist0 =
+                        gCameraModes[9].dist[0] - 100;
+                    break;
+                case 2:
+                case 7:
+                default:
+                    sCameraDist0 = gCameraModes[mode].dist[0];
+                    sCameraDist1 = gCameraModes[mode].dist[1];
+                    sCameraDist2 = gCameraModes[mode].dist[2];
+                    sCameraDist3 = gCameraModes[mode].dist[3];
+                    cam->vars.camera.wantedDist = gCameraModes[mode].dist[0];
+                    break;
             }
-            if (mode == 13) {
-                cam->vars.camera.pitch = gCameraModes[13].pitch;
-                if (cam->vars.camera.target->vid == MSLOT_HEPHAESTUS) {
-                    cam->vars.camera.yaw = 0xC000;
-                } else {
-                    cam->vars.camera.yaw = gCameraModes[13].yaw;
-                }
-            } else {
-                cam->vars.camera.pitch = gCameraModes[mode].pitch;
-                cam->vars.camera.yaw = gCameraModes[mode].yaw;
+            switch (mode) {
+                case 13:
+                    cam->vars.camera.pitch = gCameraModes[13].pitch;
+                    if (cam->vars.camera.target->vid == MSLOT_HEPHAESTUS) {
+                        cam->vars.camera.yaw = 0xC000;
+                    } else {
+                        cam->vars.camera.yaw = gCameraModes[13].yaw;
+                    }
+                    break;
+                case 2:
+                case 7:
+                default:
+                    cam->vars.camera.pitch = gCameraModes[mode].pitch;
+                    cam->vars.camera.yaw = gCameraModes[mode].yaw;
+                    break;
             }
             break;
     }
 }
-#else
-INCLUDE_ASM("src/game/gfx/camera", Camera_SetMode);
-#endif
 
 /* Per-frame function: camera at the object eye, looking at a smoothed position of target. */
 void Camera_UpdateFromEyeSmooth(Object *cam) {

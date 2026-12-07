@@ -3,10 +3,8 @@
 #include "src/game/core/sprintf.h"
 #include "src/game/core/string.h"
 
-#ifdef NON_MATCHING
-/* Differs in scheduling and register use (fmt lives on the stack: va_start takes its address). */
 /* Formats %c/%C, %s, %d, %x and %2d..%5d (right-aligned in at least width + 1 columns). */
-char *sprintf(char *buf, const char *fmt, ...) {
+char *sprintf(char *buf, char *fmt, ...) {
     va_list ap;
     char *p = buf;
     char *s;
@@ -14,7 +12,8 @@ char *sprintf(char *buf, const char *fmt, ...) {
 
     va_start(ap, fmt);
     while (*fmt != '\0') {
-        if (*fmt++ == '%') {
+        if (*fmt == '%') {
+            fmt++;
             switch (*fmt) {
                 case 'C':
                 case 'c':
@@ -27,23 +26,25 @@ char *sprintf(char *buf, const char *fmt, ...) {
                     break;
                 case '2':
                     width = 2;
-                    goto skip_width;
+                    fmt++;
+                    goto print_d;
                 case '3':
                     width = 3;
-                    goto skip_width;
+                    fmt++;
+                    goto print_d;
                 case '4':
                     width = 4;
-                    goto skip_width;
+                    fmt++;
+                    goto print_d;
                 case '5':
                     width = 5;
-                skip_width:
                     fmt++;
                     goto print_d;
                 case 'd':
                     width = 0;
                 print_d:
                     itoa(va_arg(ap, s32), p, 10);
-                    while (strlen(p) <= width) {
+                    while ((u32)strlen(p) <= width) {
                         memmove(p + 1, p, strlen(p) + 1);
                         *p = ' ';
                     }
@@ -56,12 +57,9 @@ char *sprintf(char *buf, const char *fmt, ...) {
             }
             fmt++;
         } else {
-            *p++ = fmt[-1];
+            *p++ = *fmt++;
         }
     }
     *p = '\0';
     return buf;
 }
-#else
-INCLUDE_ASM("src/game/core/sprintf", sprintf);
-#endif
