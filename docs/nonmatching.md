@@ -185,6 +185,8 @@ Checks that find this kind of bug:
 | `atanf` | one if/else-if chain ending in a single `return r;`, each branch computing the series into `r` and applying its identity in place (`r = sPi / 2.0f - r;`) |
 | `Hercules_ScanContacts` | `range[0..2]` stored before `reach` in each attack case; the readable branch as two arms (`if (anyAngle) {...} else if (Obj_InView(...)) {...}`); a `bonus` variable (0, or 100 in the chest arm) added in both tests; the Warrior icon case after the Minotaur/Thief/Satyr case with its `damageTaken == -5` test repeated |
 | `Serena_Update` | the `WrapAngleS16` result in a temp; the pitch int→float→int through a float local; `Arrow_CreatePlayer` as two calls; the `actionState` tests as switches (`case 7: ... case 0: default:`); `ABS(stickY)` first; three `AngleApproach` calls; `stickSpeed * 16 + stickSpeed * 3`; `vel[0] = vel[2] = 0.0f`; `s32 unused[4]` for the frame; one float `x` reused for the stick speed and the boss dx; plus the `modern-asn64.py` hazard count fix (`docs/compiler.md`) |
+| `Geom_BuildModelTris` | the `goto` loop behind an early-return guard (see Loops); `u8 op`, `u16 packed` |
+| `Obj_BumpActors` | `fabsf(a - b) > box` comparisons; `first = Obj_First(0)` as its own variable; the box-size switch wrapped in `do { } while (0)` with `goto next` for the default case; `radius = dist; radius += 200;`; no return value on odd frames (the ROM returns what `$v0` holds) |
 | `Satyr_Collide` | each `if (damage == 0 \|\| fabsf(d) > range[i]) return result;` split into two returns; the limits' if/else tests `obj->update == Actor_SpellHitUpdate \|\| obj->spellHit != 0` (see "Reading the priorities off the dumps") |
 | `Minotaur_Collide` | `pushOther` is a local copy of the parameter, declared after `shielded`; the rush case clears it in both arms of its `gPlayerInvulnTimer` test and ends with its own limits and `break` (see "A stack argument loaded at its first use") |
 | `DrawGourBall`, `Obj_DrawDisc` | the loop angle is a new value each pass, `a = (prev + step) & 0xFFFF;`, copied back with `prev = a;` after the two calls; `prev = 0;` before `step` is computed; `Obj_DrawDisc` adds the buffer offset in place (`v = vtxBuf; v += ...;`) (see "A saved register taken through a copy") |
@@ -745,8 +747,15 @@ jump from `A` into the `C` test (its label has one use), so values loaded for `A
 
 - `do { c = *src++; if (!c) break; ... } while (c);` gives the ROM's redundant bottom test
   (`Pak_EncodeName`).
-- `goto test; loop: ... test: if (...) goto loop;` gives a test-at-bottom loop
-  (`Geom_BuildModelTris`).
+- A loop entered by `lbu x; j <bottom compare>`, with the reload just above the compare and
+  nothing hoisted, is a `goto` loop behind an early-exit guard:
+  `x = *p; if (x == END) return; top: ...; x = *p; if (x != END) goto top;`. Without loop notes
+  loop.c leaves it alone (no hoisted jump-table base, no extra induction pointer), and jump2
+  cross-jumps the guard into the `j`. `goto test; loop: ... test:` loses the preload to
+  cross-jumping, and `while`/`for`/`do` loops are rotated (`Geom_BuildModelTris`).
+- Loop depth weights global-alloc's reference counts: when the ROM gives `$s` registers to values
+  used in one block (a `switch`) and spills a pointer used everywhere, the block was wrapped in
+  `do { } while (0)`, with `goto` for its `continue`s (`Obj_BumpActors`).
 
 **Macros that evaluate a call twice.** `ABS(WrapAngleS16(...))` emits the call three times; the
 ROM calls it once. Put the result in a temp first (`Serena_Update`).

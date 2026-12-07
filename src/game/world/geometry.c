@@ -129,79 +129,78 @@ s32 Geom_CastDown(Vec3f *pos, s32 flags) {
 }
 
 /* Builds a model's collision triangles (bounds, and records for gModelSlotTris) from the
- * triangle commands of its command stream. Not matching: the ROM's command loop jumps to its
- * test at the bottom. */
-#ifdef NON_MATCHING
-void Geom_BuildModelTris(ModelHeader *model, u8 *arg1, u8 *arg2) {
+ * triangle commands of its command stream (opcodes up to the 0xFF end marker). */
+void Geom_BuildModelTris(ModelHeader *model, s8 (*bounds)[4], GeomTri *tris) {
     s32 idx[3];
     u8 *cmd;
     s32 base;
     s32 count;
-    u32 packed;
-    s8 (*bounds)[4];
-    GeomTri *tris;
+    u16 packed;
+    u8 op;
 
-    bounds = (s8 (*)[4])arg1;
-    tris = (GeomTri *)arg2;
     cmd = model->commands;
     base = 0;
+    op = *cmd;
     count = 0;
-    while (*cmd != 0xFF) {
-        switch (*cmd) {
-            case 0:
-                cmd += 3;
-                break;
-            case 1:
-                /* vertex load: the next triangles index the vertices after the last load */
-                base += count;
-                count = cmd[1] & 0x3F;
-                cmd += 2;
-                break;
-            case 2:
-            case 3:
-                cmd += 6;
-                break;
-            case 4:
-                /* one triangle: three 5-bit vertex indices */
-                packed = cmd[2] | (cmd[1] << 8);
-                idx[0] = (packed & 0x1F) + base;
-                packed >>= 5;
-                idx[1] = (packed & 0x1F) + base;
-                packed >>= 5;
-                idx[2] = (packed & 0x1F) + base;
-                Geom_InitTri(model->vertices, idx, *bounds++, tris++);
-                cmd += 3;
-                break;
-            case 5:
-                /* two triangles */
-                packed = cmd[2] | (cmd[1] << 8);
-                idx[0] = (packed & 0x1F) + base;
-                packed >>= 5;
-                idx[1] = (packed & 0x1F) + base;
-                packed >>= 5;
-                idx[2] = (packed & 0x1F) + base;
-                Geom_InitTri(model->vertices, idx, *bounds++, tris++);
-                packed = cmd[4] | (cmd[3] << 8);
-                idx[0] = (packed & 0x1F) + base;
-                packed >>= 5;
-                idx[1] = (packed & 0x1F) + base;
-                packed >>= 5;
-                idx[2] = (packed & 0x1F) + base;
-                Geom_InitTri(model->vertices, idx, *bounds++, tris++);
-                cmd += 5;
-                break;
-            case 6:
-                cmd += 8;
-                break;
-            default:
-                fatal_error("RSP decode error");
-                break;
-        }
+    if (op == 0xFF) {
+        return;
+    }
+next:
+    switch (op) {
+        case 0:
+            cmd += 3;
+            break;
+        case 1:
+            /* vertex load: the next triangles index the vertices after the last load */
+            base += count;
+            count = cmd[1] & 0x3F;
+            cmd += 2;
+            break;
+        case 2:
+        case 3:
+            cmd += 6;
+            break;
+        case 4:
+            /* one triangle: three 5-bit vertex indices */
+            packed = cmd[2] | (cmd[1] << 8);
+            idx[0] = (packed & 0x1F) + base;
+            packed >>= 5;
+            idx[1] = (packed & 0x1F) + base;
+            packed >>= 5;
+            idx[2] = (packed & 0x1F) + base;
+            Geom_InitTri(model->vertices, idx, *bounds++, tris++);
+            cmd += 3;
+            break;
+        case 5:
+            /* two triangles */
+            packed = cmd[2] | (cmd[1] << 8);
+            idx[0] = (packed & 0x1F) + base;
+            packed >>= 5;
+            idx[1] = (packed & 0x1F) + base;
+            packed >>= 5;
+            idx[2] = (packed & 0x1F) + base;
+            Geom_InitTri(model->vertices, idx, *bounds++, tris++);
+            packed = cmd[4] | (cmd[3] << 8);
+            idx[0] = (packed & 0x1F) + base;
+            packed >>= 5;
+            idx[1] = (packed & 0x1F) + base;
+            packed >>= 5;
+            idx[2] = (packed & 0x1F) + base;
+            Geom_InitTri(model->vertices, idx, *bounds++, tris++);
+            cmd += 5;
+            break;
+        case 6:
+            cmd += 8;
+            break;
+        default:
+            fatal_error("RSP decode error");
+            break;
+    }
+    op = *cmd;
+    if (op != 0xFF) {
+        goto next;
     }
 }
-#else
-INCLUDE_ASM("src/game/world/geometry", Geom_BuildModelTris);
-#endif
 
 /* Intersects the segment from start to end with the candidate triangles of the last
  * Geom_GatherSubset and returns the number of hits. The hits go to gGeomHits, or with flag 1 only

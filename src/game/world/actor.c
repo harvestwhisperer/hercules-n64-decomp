@@ -966,14 +966,14 @@ void DazeFx_Update(Object *obj) {
     }
 }
 
-/* Register allocation differs: the ROM walks &other->worldPos[1] and keeps TRUE in $t0. */
-#ifdef NON_MATCHING
 /* Every other frame, finds the first actor (types OBJ_TYPE_WOLF..OBJ_TYPE_DUMMY, 38..55, OBJ_TYPE_FIRE) other than `obj`
  * whose position is within obj's box (half sizes `rangeX`, `rangeY`, `rangeZ`) and horizontal
  * distance `dist`, each widened by the actor's size; pushes it out of obj and applies the
- * actor's contact handler with `damage` (OBJ_TYPE_FIRE instead hurts obj). Returns that actor. */
+ * actor's contact handler with `damage` (OBJ_TYPE_FIRE instead hurts obj). Returns that actor,
+ * NULL if none; on the skipped frames it returns no value. */
 Object *Obj_BumpActors(Object *obj, s32 rangeX, s32 rangeY, s32 rangeZ, s32 dist, s32 damage) {
     Object *other;
+    Object *first;
     Object *end;
     s32 boxX;
     s32 boxY;
@@ -981,116 +981,116 @@ Object *Obj_BumpActors(Object *obj, s32 rangeX, s32 rangeY, s32 rangeZ, s32 dist
     s32 radius;
     s32 d;
 
-    if (gFrameCount & 1) {
+    if (!(gFrameCount & 1)) {
+        first = Obj_First(0);
+        end = Obj_End(0);
+        for (other = first; other <= end; other++) {
+            if (other == obj) {
+                continue;
+            }
+            do {
+                switch (other->type) {
+                    case OBJ_TYPE_CYCLOPS:
+                        boxX = rangeX + 250;
+                        boxY = rangeY + 250;
+                        boxZ = rangeZ + 250;
+                        radius = dist + 250;
+                        break;
+                    case OBJ_TYPE_MINOTAUR:
+                    case OBJ_TYPE_THIEF:
+                        boxX = rangeX + 150;
+                        boxY = rangeY + 150;
+                        boxZ = rangeZ + 150;
+                        radius = dist + 150;
+                        break;
+                    case OBJ_TYPE_WOLF:
+                        boxX = rangeX + 100;
+                        boxY = rangeY + 50;
+                        boxZ = rangeZ + 100;
+                        radius = dist + 100;
+                        break;
+                    case OBJ_TYPE_WITCH:
+                    case OBJ_TYPE_HARPY:
+                    case OBJ_TYPE_WARRIOR:
+                    case OBJ_TYPE_SATYR:
+                    case OBJ_TYPE_DUMMY:
+                        boxX = rangeX + 100;
+                        boxY = rangeY + 100;
+                        boxZ = rangeZ + 100;
+                        radius = dist + 100;
+                        break;
+                    case OBJ_TYPE_FIRE:
+                        boxX = rangeX;
+                        boxY = rangeY;
+                        radius = dist;
+                        boxZ = rangeZ;
+                        break;
+                    default:
+                        if (!IN_RANGE(other->type, 38, 56)) {
+                            goto next;
+                        }
+                        boxX = rangeX + 200;
+                        boxY = rangeY + 200;
+                        boxZ = rangeZ + 200;
+                        radius = dist;
+                        radius += 200;
+                        break;
+                }
+            } while (0);
+            if (fabsf(obj->worldPos[0] - other->worldPos[0]) > boxX) {
+                continue;
+            }
+            if (fabsf(obj->worldPos[2] - other->worldPos[2]) > boxZ) {
+                continue;
+            }
+            if (fabsf(obj->worldPos[1] - other->worldPos[1]) > boxY) {
+                continue;
+            }
+            d = Obj_Distance(obj, other, 0, 0);
+            if (radius < d) {
+                continue;
+            }
+            Obj_PushOut(other, obj, radius, d);
+            switch (other->type) {
+                case OBJ_TYPE_MINOTAUR:
+                    Minotaur_Collide(other, NULL, NULL, 0, damage, 35, 0, TRUE);
+                    break;
+                case OBJ_TYPE_CYCLOPS:
+                    Cyclops_Collide(other, NULL, NULL, 0, damage, 35, 0, TRUE, TRUE);
+                    break;
+                case OBJ_TYPE_WARRIOR:
+                    Warrior_Collide(other, NULL, NULL, 0, damage, 35, 0, TRUE, TRUE, 0);
+                    break;
+                case OBJ_TYPE_THIEF:
+                    Thief_Contact(other, NULL, NULL, 0, damage, 35, 0, TRUE, TRUE);
+                    break;
+                case OBJ_TYPE_WOLF:
+                    Wolf_Contact(other, NULL, NULL, 0, damage, 35, 0, TRUE);
+                    break;
+                case OBJ_TYPE_DUMMY:
+                    Dummy_Hit(other, NULL, NULL, 0, damage, 35, 0, TRUE);
+                    break;
+                case OBJ_TYPE_SATYR:
+                    Satyr_Collide(other, NULL, NULL, 0, damage, 35, 0, TRUE, TRUE);
+                    break;
+                case OBJ_TYPE_WITCH:
+                    Witch_Contact(other, NULL, NULL, 0, damage, 35, 0, TRUE);
+                    break;
+                case OBJ_TYPE_HARPY:
+                    Harpy_Contact(other, NULL, NULL, 0, damage, 35, 0, TRUE);
+                    break;
+                case OBJ_TYPE_FIRE:
+                    if (Obj_TakeDamage(other, obj, 25)) {
+                        obj->unk_28 = 0;
+                    }
+                    break;
+            }
+            return other;
+        next:;
+        }
         return NULL;
     }
-    other = Obj_First(0);
-    end = Obj_End(0);
-    for (; other <= end; other++) {
-        if (other == obj) {
-            continue;
-        }
-        switch (other->type) {
-            case OBJ_TYPE_CYCLOPS:
-                boxX = rangeX + 250;
-                boxY = rangeY + 250;
-                boxZ = rangeZ + 250;
-                radius = dist + 250;
-                break;
-            case OBJ_TYPE_MINOTAUR:
-            case OBJ_TYPE_THIEF:
-                boxX = rangeX + 150;
-                boxY = rangeY + 150;
-                boxZ = rangeZ + 150;
-                radius = dist + 150;
-                break;
-            case OBJ_TYPE_WOLF:
-                boxX = rangeX + 100;
-                boxY = rangeY + 50;
-                boxZ = rangeZ + 100;
-                radius = dist + 100;
-                break;
-            case OBJ_TYPE_WITCH:
-            case OBJ_TYPE_HARPY:
-            case OBJ_TYPE_WARRIOR:
-            case OBJ_TYPE_SATYR:
-            case OBJ_TYPE_DUMMY:
-                boxX = rangeX + 100;
-                boxY = rangeY + 100;
-                boxZ = rangeZ + 100;
-                radius = dist + 100;
-                break;
-            case OBJ_TYPE_FIRE:
-                boxX = rangeX;
-                boxY = rangeY;
-                radius = dist;
-                boxZ = rangeZ;
-                break;
-            default:
-                if (!IN_RANGE(other->type, 38, 56)) {
-                    continue;
-                }
-                boxX = rangeX + 200;
-                boxY = rangeY + 200;
-                boxZ = rangeZ + 200;
-                radius = dist + 200;
-                break;
-        }
-        if ((f32)boxX < fabsf(obj->worldPos[0] - other->worldPos[0])) {
-            continue;
-        }
-        if ((f32)boxZ < fabsf(obj->worldPos[2] - other->worldPos[2])) {
-            continue;
-        }
-        if ((f32)boxY < fabsf(obj->worldPos[1] - other->worldPos[1])) {
-            continue;
-        }
-        d = Obj_Distance(obj, other, 0, 0);
-        if (radius < d) {
-            continue;
-        }
-        Obj_PushOut(other, obj, radius, d);
-        switch (other->type) {
-            case OBJ_TYPE_MINOTAUR:
-                Minotaur_Collide(other, NULL, NULL, 0, damage, 35, 0, TRUE);
-                break;
-            case OBJ_TYPE_CYCLOPS:
-                Cyclops_Collide(other, NULL, NULL, 0, damage, 35, 0, TRUE, TRUE);
-                break;
-            case OBJ_TYPE_WARRIOR:
-                Warrior_Collide(other, NULL, NULL, 0, damage, 35, 0, TRUE, TRUE, 0);
-                break;
-            case OBJ_TYPE_THIEF:
-                Thief_Contact(other, NULL, NULL, 0, damage, 35, 0, TRUE, TRUE);
-                break;
-            case OBJ_TYPE_WOLF:
-                Wolf_Contact(other, NULL, NULL, 0, damage, 35, 0, TRUE);
-                break;
-            case OBJ_TYPE_DUMMY:
-                Dummy_Hit(other, NULL, NULL, 0, damage, 35, 0, TRUE);
-                break;
-            case OBJ_TYPE_SATYR:
-                Satyr_Collide(other, NULL, NULL, 0, damage, 35, 0, TRUE, TRUE);
-                break;
-            case OBJ_TYPE_WITCH:
-                Witch_Contact(other, NULL, NULL, 0, damage, 35, 0, TRUE);
-                break;
-            case OBJ_TYPE_HARPY:
-                Harpy_Contact(other, NULL, NULL, 0, damage, 35, 0, TRUE);
-                break;
-            case OBJ_TYPE_FIRE:
-                if (Obj_TakeDamage(other, obj, 25)) {
-                    obj->unk_28 = 0;
-                }
-                break;
-        }
-        return other;
-    }
-    return NULL;
 }
-#else
-INCLUDE_ASM("src/game/world/actor", Obj_BumpActors);
-#endif
 
 /* Turns obj's heading toward `target` by AngleApproach steps of `speed`. */
 void Obj_TurnToward(Object *obj, Object *target, s32 speed) {

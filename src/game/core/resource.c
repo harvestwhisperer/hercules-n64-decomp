@@ -250,7 +250,7 @@ s32 ModelSlot_LoadWithGeom(s32 slot, s32 id, s32 arg2, s32 arg3, s32 mode, s32 w
         end += gModelSlotTriCount[slot] * 4;
         gModelSlotTris[slot] = (void *)end;
         end += gModelSlotTriCount[slot] * 8;
-        Geom_BuildModelTris(model, (u8 *)gModelSlotTriBounds[slot], (u8 *)gModelSlotTris[slot]);
+        Geom_BuildModelTris(model, gModelSlotTriBounds[slot], gModelSlotTris[slot]);
     } else {
         gModelSlotTriBounds[slot] = NULL;
         gModelSlotTris[slot] = NULL;

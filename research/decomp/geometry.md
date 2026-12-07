@@ -55,7 +55,7 @@ objects near a segment into a "subset" buffer, and intersects a segment with tha
 |---|---|---|---|---|
 | `Geom_GatherSubset` | gather subset triangles of solid objects near segment a-b; keep its box | collision `Obj_MoveAndLand`, `Collision_SegmentBlocked`, `Obj_CollideWalls`; ska `Shadow_Draw` | matching | `Geom_GatherSubset` (tentative) |
 | `Geom_CastDown` | segment from pos 100000 units straight down, Geom_IntersectSegment | ska `Shadow_Draw` | matching | `Geom_CastDown` (tentative) |
-| `Geom_BuildModelTris` | decode a model's command stream into collision triangles + bounds | resource `ModelSlot_LoadWithGeom` | NON_MATCHING: command loop layout (ROM jumps to a bottom test; ours tests at the top) | `Geom_BuildModelTris` (tentative) |
+| `Geom_BuildModelTris` | decode a model's command stream into collision triangles + bounds | resource `ModelSlot_LoadWithGeom` | matching | `Geom_BuildModelTris` (tentative) |
 | `Geom_IntersectSegment` | segment-triangle intersection over the subset, hit records | `Geom_CastDown` | matching | `Geom_IntersectSegment` (tentative) |
 | `Geom_InitTri` | fill one collision triangle: bounds, lowest-first order, floor/wall flags | `Geom_BuildModelTris` | matching | `Geom_InitTri` (tentative) |
 
@@ -111,23 +111,25 @@ objects near a segment into a "subset" buffer, and intersects a segment with tha
   loop indexes `bounds[i][k]` from a `s8 (*)[4]`; `first = Obj_First(0)` is a separate variable.
 - Geom_IntersectSegment's unused box test is an empty `if` with eight comparisons; the ROM keeps the first
   four branches and the loads of the fifth.
-- Geom_BuildModelTris (not matched): the ROM loads the opcode before the loop, jumps to the test at the
-  bottom, and reloads it after the switch; every `while`/`for` form tried gets its exit test
-  duplicated at the top (gcc's loop rotation), and a `goto`-into-`do`/`while` form gets the
-  preloop load cross-jumped into the bottom one (4 instructions differ). The empty string after
-  "RSP decode error" in `.rodata` is not referenced by the code; it may come from a call that was
-  compiled out. Typed parameters (`s8 (*)[4]`, `GeomTri *` with `*bounds++, tris++` as call
-  arguments) give the ROM's register allocation and argument order.
-- decomp-permuter (about 25 minutes on Geom_BuildModelTris, from the typed `while ((op = *cmd) != 0xFF)`
-  form) got the ROM's loop layout only through changes that alter what the code does
-  (`op = cmd[1] << 8` truncated to a `u8`, an inline helper returning a truncated byte,
-  `volatile` temporaries). It points to the loop not being treated as a loop by gcc (no hoisting
-  of the jump-table address in the ROM, as in a `goto` loop). No valid match found.
+- Geom_BuildModelTris (matched): the command loop is a `goto` loop behind an early return,
+  `op = *cmd; if (op == 0xFF) return; next: switch (op) {...} op = *cmd; if (op != 0xFF) goto next;`.
+  How the ROM's `lbu; j test` entry arises: without loop notes loop.c leaves the loop alone (no
+  hoisted jump-table base, no `cmd` induction register); cse does not follow the bottom branch
+  into `next:` (the label is not preceded by a barrier), so `op` stays live into the switch and
+  gets `$a0`; sched2 puts `count = 0` between the preload and the guard's compare (load delay),
+  and jump2 cross-jumps the guard (`beq` to the exit, which follows the opposing `bne next`) into
+  `j` to the bottom compare, keeping the preload (see docs/nonmatching.md, "Loops"). `while` /
+  `for` / `do`-`while` forms are optimised by loop.c, a `goto test` entry gets the preload
+  cross-jumped into the bottom load. `u16 packed` (not `u32`) gives the in-place shifts in `$v1`
+  with each index stored as computed. Typed parameters (`s8 (*)[4]`, `GeomTri *`, now in
+  geometry.h) give the ROM's `$s2`/`$s3`. The empty string after "RSP decode error" in `.rodata`
+  is the jump table's 8-byte alignment padding, not a string.
 
 ## Identification pass (data)
 
 - Type names proposed: `GeomTri` (`GeomTri`), `GeomCandidate` (`GeomCandidate`), `GeomHit`
   (`GeomHit`). Sizes: `gGeomSubset` 0x7D00, `gGeomHits` 0x1C00, `gGeomSubsetMin/Max` 0xC.
-- `Geom_BuildModelTris` keeps `u8 *` parameters until `src/game/core/resource` declares its model
+- `Geom_BuildModelTris` takes typed parameters (`s8 (*bounds)[4]`, `GeomTri *tris`); resource.c
+  still passes `(u8 *)` casts (an incompatible-pointer warning only) until it declares its model
   tables typed (`gModelSlotTriBounds` `s8 (*[])[4]`, `gModelSlotTris` `GeomTri *[]`, `gModelSlotVtx`
   `Vtx *[]`; reported to the resource owner).

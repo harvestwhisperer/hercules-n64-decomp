@@ -15,7 +15,7 @@ extern GeomHit gGeomHits[128];
 
 void Geom_GatherSubset(Vec3f *a, Vec3f *b, s32 arg2);
 s32 Geom_CastDown(Vec3f *pos, s32 flags);
-void Geom_BuildModelTris(ModelHeader *model, u8 *arg1, u8 *arg2);
+void Geom_BuildModelTris(ModelHeader *model, s8 (*bounds)[4], GeomTri *tris);
 s32 Geom_IntersectSegment(Vec3f *start, Vec3f *end, s32 flags);
 void Geom_InitTri(Vtx *vtx, s32 *idx, s8 *bounds, GeomTri *tri);
 
