@@ -10,8 +10,8 @@ import csv
 import functools
 from pathlib import Path
 
-import romdata
-from romdata import rsc
+from . import romdata
+from .romdata import rsc
 
 # Font 0 (gFont0Glyphs, 16x12 I8 cells from ' ') draws byte c with glyph c - 0x20 (Text_PutChar).
 # The cells are ASCII except for the accented letters below, read from the glyph images; 0x8C is

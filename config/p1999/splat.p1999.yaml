@@ -556,21 +556,21 @@ segments:
 
   # Little-endian resource archive: u32 count, u32 count, then count x (u32 offset, u32 size); zlib entries
   - name: rsc
-    type: bin
+    type: rsc
     start: 0xBCBC0
 
   # libmus banks (offsets built in code, func_8002461C/func_8002474C): ptr table ("N64 PtrTablesV2"),
   # wave data ("N64 WaveTables"), then for banks 2-4 a libmus sound-effect bank (fx_header_t)
-  - [0x77EE00, bin, audio/bank1_ptr]
-  - [0x788220, bin, audio/bank1_wave]
-  - [0x9B77C0, bin, audio/bank2_ptr]
-  - [0x9BDC60, bin, audio/bank2_wave]
+  - [0x77EE00, audiobank, audio/bank1_ptr]
+  - [0x788220, audiobankwave, audio/bank1_wave]
+  - [0x9B77C0, audiobank, audio/bank2_ptr]
+  - [0x9BDC60, audiobankwave, audio/bank2_wave]
   - [0xBA57C0, bin, audio/bank2_tbl]
-  - [0xBA6780, bin, audio/bank3_ptr]
-  - [0xBACA40, bin, audio/bank3_wave]
+  - [0xBA6780, audiobank, audio/bank3_ptr]
+  - [0xBACA40, audiobankwave, audio/bank3_wave]
   - [0xD9C620, bin, audio/bank3_tbl]
-  - [0xD9D640, bin, audio/bank4_ptr]
-  - [0xDA14C0, bin, audio/bank4_wave]
+  - [0xD9D640, audiobank, audio/bank4_ptr]
+  - [0xDA14C0, audiobankwave, audio/bank4_wave]
   - [0xFD4980, bin, audio/bank4_tbl]
   # 18 songs (gSongTable in src/game/core/audio.c)
   - [0xFD53C0, bin, audio/seq_00]

@@ -14,8 +14,8 @@ from pathlib import Path
 import png
 from n64img import image as n64
 
-import romdata
-from romdata import rsc
+from . import romdata
+from .romdata import rsc
 
 
 # --- which TLUT goes with which CI8 -----------------------------------------------------------

@@ -23,9 +23,9 @@ import struct
 from dataclasses import dataclass, field
 from pathlib import Path
 
-import romdata
-import vadpcm
-from audio import RATE
+from . import romdata
+from . import vadpcm
+from .audio import RATE
 
 PPQ = 48         # 120 bpm = 96 ticks per second (Ftempo: tempo * 256 * 96 / 120 per second / 256)
 REST = 96        # "c8 = rest"

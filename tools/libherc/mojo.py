@@ -16,8 +16,8 @@ import re
 import struct
 from pathlib import Path
 
-import romdata
-from romdata import rsc
+from . import romdata
+from .romdata import rsc
 
 # Section markers: chunk -> section (Mojo_LoadLevel resets the template at 0x10 and 0x20).
 SECTIONS = {0x50: "player", 0x10: "scenery", 0x20: "objects", 0x30: "actors"}

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Extract assets from a ROM: the original bytes, plus a converted file where a standard format exists.
 
-    python3 tools/assets/extract.py [-v us|pal|p1999|p2000|all] [KIND ...|all] [-o DIR]
+    PYTHONPATH=tools python3 -m libherc.extract [-v us|pal|p1999|p2000|all] [KIND ...|all] [-o DIR]
 
 Kinds: images, audio, songs, mojo, dialog, strings, models, ska (default all).
 
@@ -27,16 +27,15 @@ import sys
 import time
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import audio  # noqa: E402
-import dialog  # noqa: E402
-import images  # noqa: E402
-import mojo  # noqa: E402
-import models  # noqa: E402
-import romdata  # noqa: E402
-import ska  # noqa: E402
-import songs  # noqa: E402
-import strings  # noqa: E402
+from . import audio
+from . import dialog
+from . import images
+from . import mojo
+from . import models
+from . import romdata
+from . import ska
+from . import songs
+from . import strings
 
 KINDS = ("images", "audio", "songs", "mojo", "dialog", "strings", "models", "ska")
 

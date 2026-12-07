@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
-"""Resource archive (`rsc` segment) index, extraction and cross-version comparison.
+"""Resource archive (`rsc` segment) index, types, IDs and cross-version comparison.
 
     tools/rsc.py index   [-v us]          -> research/assets/<ver>_rsc_index.tsv
-    tools/rsc.py extract [-v us]          -> assets/<ver>/rsc/NNNN.bin (inflated; gitignored)
     tools/rsc.py diff    <verA> <verB>    align resources by content, report inserted/removed/changed
     tools/rsc.py types   [-v us]          -> research/assets/<ver>_rsc_types.tsv (type of every entry)
     tools/rsc.py ids     [--check]        -> include/ids/rsc.h (a macro per resource ID, all versions)
@@ -65,15 +64,6 @@ def cmd_index(ver: str) -> None:
             w.writerow([e["index"], f"{e['rom']:X}", f"{e['size']:X}", f"{e['zsize']:X}", head(e["data"]),
                         e["sha1"][:12]])
     print(f"{ver}: {len(ents)} resources; wrote {out.relative_to(ROOT)}")
-
-
-def cmd_extract(ver: str) -> None:
-    d = ROOT / "assets" / ver / "rsc"
-    d.mkdir(parents=True, exist_ok=True)
-    ents = load(ver)
-    for e in ents:
-        (d / f"{e['index']:04d}.bin").write_bytes(e["data"])
-    print(f"{ver}: extracted {len(ents)} resources to {d.relative_to(ROOT)}")
 
 
 def cmd_diff(a: str, b: str) -> None:
@@ -419,7 +409,7 @@ def cmd_ids(check: bool) -> int:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for c in ("index", "extract", "types"):
+    for c in ("index", "types"):
         p = sub.add_parser(c)
         p.add_argument("-v", "--version", default="us", choices=list(ROMS))
     p = sub.add_parser("ids")
@@ -430,8 +420,6 @@ def main() -> int:
     args = ap.parse_args()
     if args.cmd == "index":
         cmd_index(args.version)
-    elif args.cmd == "extract":
-        cmd_extract(args.version)
     elif args.cmd == "types":
         cmd_types(args.version)
     elif args.cmd == "ids":

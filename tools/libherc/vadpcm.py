@@ -195,6 +195,10 @@ def _chunk(tag: bytes, payload: bytes) -> bytes:
 
 
 def write_aifc(path: Path, s: Sample, rate: int) -> None:
+    path.write_bytes(aifc_bytes(s, rate))
+
+
+def aifc_bytes(s: Sample, rate: int) -> bytes:
     """The sample's VADPCM bytes unchanged, with its codebook and loop, as an SDK-style AIFC."""
     frames = len(s.adpcm) // 9
     comm = struct.pack(">hIh", 1, frames * 16, 16) + _ext80(float(rate)) + b"VAPC" + _pstr("VADPCM ~4-1")
@@ -205,4 +209,30 @@ def write_aifc(path: Path, s: Sample, rate: int) -> None:
         lp = struct.pack(">hh3I16h", 1, 1, s.loop.start, s.loop.end, s.loop.count, *s.loop.state)
         chunks.append(_chunk(b"APPL", b"stoc" + _pstr("VADPCMLOOPS") + lp))
     chunks.append(_chunk(b"SSND", struct.pack(">II", 0, 0) + s.adpcm))
-    path.write_bytes(_chunk(b"FORM", b"AIFC" + b"".join(chunks)))
+    return _chunk(b"FORM", b"AIFC" + b"".join(chunks))
+
+
+def read_aifc(blob: bytes) -> tuple[bytes, Codebook, Loop | None]:
+    """VADPCM bytes, codebook and loop of an AIFC as `write_aifc` writes it."""
+    if blob[:4] != b"FORM" or blob[8:12] != b"AIFC":
+        raise ValueError("not an AIFC file")
+    o, adpcm, book, loop = 12, None, None, None
+    while o + 8 <= len(blob):
+        tag, n = blob[o:o + 4], struct.unpack_from(">I", blob, o + 4)[0]
+        body = blob[o + 8:o + 8 + n]
+        if tag == b"SSND":
+            off = struct.unpack_from(">I", body, 0)[0]
+            adpcm = body[8 + off:]
+        elif tag == b"APPL" and body[:4] == b"stoc":
+            name = body[5:5 + body[4]].decode()
+            rest = body[5 + body[4] + (1 - body[4] % 2):]  # Pascal string padded to even
+            if name == "VADPCMCODES":
+                _, order, npred = struct.unpack_from(">hhh", rest, 0)
+                book = Codebook(order, npred, list(struct.unpack_from(f">{order * npred * 8}h", rest, 6)))
+            elif name == "VADPCMLOOPS":
+                start, end, count = struct.unpack_from(">3I", rest, 4)
+                loop = Loop(start, end, count, list(struct.unpack_from(">16h", rest, 16)))
+        o += 8 + n + (n & 1)
+    if adpcm is None or book is None:
+        raise ValueError("AIFC without SSND or VADPCMCODES")
+    return adpcm, book, loop

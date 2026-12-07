@@ -269,7 +269,7 @@ from the `ultralib` submodule (its headers; libultra itself is linked from its a
     special-attack effects); `tu_11E80` 5/5: an unused display-list builder (no caller in any ROM)
   - `Trigger` position fields are `f32` (five functions match with it); `modern-asn64.py` shares
     one `nop` between an `mfhi` hazard and a following `mul.s`/`mult`
-  - `tools/assets/extract.py`: images (PNG, indexed PNG with the TLUT), texture banks, libmus
+  - `tools/libherc/extract.py`: images (PNG, indexed PNG with the TLUT), texture banks, libmus
     samples (AIFC + WAV), effects and songs (raw), for every version (`docs/assets.md`)
 - [x] open from that pass: `gSfxVolume` is the effects volume in `audio.c` but a per-group kill
   counter array (`[unk_34]++`) in the enemy TUs; `tu_66480.h` level-object slots and
@@ -283,7 +283,7 @@ from the `ultralib` submodule (its headers; libultra itself is linked from its a
   Closed: the declarations in the seventh pass (below); `actor`, `game` and `effects` stay one TU
   each (no section evidence for a cut: `research/decomp/actor.md`, `game.md`, `effects.md`); every
   asset family is extracted, songs as MIDI, and p1999's headerless VADPCM decodes with a codebook
-  estimated from the data (`tools/assets/vadpcm_estimate.py`, `docs/assets.md`).
+  estimated from the data (`tools/libherc/vadpcm_estimate.py`, `docs/assets.md`).
 - [x] seventh pass (identification), six workers by subsystem: every game function is C;
   596 symbol renames (tentative unless noted), 31 types named (`ModelHeader`, `ModelNode`,
   `Ska*`, `CameraMode`, `Sector`, `SaveSlot`, `DialogVars`, `Particle`, `Item`, ...), 114 fields
@@ -367,7 +367,7 @@ in all versions.
   reaches by name is `FIELD_SYMBOL(name, base, off)`. The configs have no generated `data`/`bss`
   piece left; the last four INCLUDE_RODATA stubs are typed C or literals. Image data in the C
   (fonts, the texgen texture, the frame TLUT) is generated from the ROM at build time
-  (`tools/assets/code_inc.py`, `#include "assets/code/<sym>.inc.c"`), like the other assets
+  (`tools/libherc/code_inc.py`, `#include "assets/code/<sym>.inc.c"`), like the other assets
 - [x] `.bss` order: cc1n64 emits `.lcomm`/`.comm` at the end of the file in order of first
   declaration, and modern-asn64 puts the statics first. Labels before the first one another TU
   uses are `static`, the rest commons; the TU's `.bss` definitions come before the TU headers
@@ -378,7 +378,30 @@ in all versions.
   (`gPakNoteErrRecs = gPakNoteErr`) and the TLB vector in `host_exc.s` is a named constant, so
   splat's undefined-symbol files are no longer linked
 
-## 9. Shiftable build (`dev`) — done
+## 9. Asset build
+
+Every asset is split by splat into editable files under `assets/<ver>/` and packed back by the
+build (`tools/libherc/`; `docs/assets.md` "Build"). All four ROMs match from
+the packed assets.
+
+- [x] `tools/libherc/`: the asset modules (former `tools/assets/`) as one package, with the build
+  modules beside the export ones
+- [x] resource archive: splat segment `rsc` writes one file per resource + `rsc.json`;
+  `libherc.rsc_pack` rebuilds it with zlib 1.0.8's deflate (`tools/deflate108/`, host tool), which
+  reproduces every stream of every version (modern zlib misses 56 per version: 1.0.8 ends blocks
+  early in `_tr_tally`)
+- [x] codecs: TLUTs, CI8, I8 and RGBA16/32 images as PNG, string tables as text (460 of 2197
+  resources in us); every one encodes back to the same bytes
+- [x] wave banks 1–4: splat segments `audiobank`/`audiobankwave` write AIFC samples + `bank.json`;
+  `libherc.banks` rebuilds pointer and wave bank (one layout in every bank of every version)
+- [ ] codecs for dialog scripts (text), levels (`mojo`, JSON), texture banks (PNG per entry), the
+  sound effect tables and the songs: the export modules decode them; each needs an encoder that
+  writes the same bytes
+- [ ] models and animations: a lossless editable form (the glTF export is a view)
+- [ ] `dev-qol`: where edited assets live (`make split` rewrites `assets/<ver>/`, and ROM-derived
+  files are not committed): e.g. committed overrides or patches applied after the split
+
+## 10. Shiftable build (`dev`) — done
 
 - [x] `make SHIFTABLE=1`: the same objects linked without the original layout's helpers
   (libultra label addresses, `rom_pad`), into `build/<ver>/shift/`; the ROM is padded and its

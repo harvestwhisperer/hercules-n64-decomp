@@ -134,9 +134,9 @@ $(LD_SCRIPT): $(SPEC_PROCESSED) tools/mkldscript.py
 
 # image data in the C (`#include "assets/code/<sym>.inc.c"`), written from the ROM
 CODE_INC_STAMP := $(BUILD_DIR)/include/assets/code.stamp
-$(CODE_INC_STAMP): $(BASEROM) atlas/symbols.csv tools/assets/code_inc.py $(shell grep -rl 'assets/code/' src 2>/dev/null)
+$(CODE_INC_STAMP): $(BASEROM) atlas/symbols.csv tools/libherc/code_inc.py $(shell grep -rl 'assets/code/' src 2>/dev/null)
 	@mkdir -p $(dir $@)
-	$(PYTHON) tools/assets/code_inc.py $(VERSION)
+	$(PYTHON) tools/libherc/code_inc.py $(VERSION)
 	@touch $@
 
 .SECONDEXPANSION:
@@ -168,6 +168,40 @@ $(BUILD_DIR)/lib/libultra/src/%.o: $(ULTRALIB_STAMP)
 
 $(BUILD_DIR)/$(ASSET_DIR)/%.o: $(ASSET_DIR)/%.bin
 	@mkdir -p $(dir $@)
+	$(OBJCOPY) -I binary -O elf32-tradbigmips -B mips $< $@
+
+# ---------------------------------------------------------------- assets (tools/libherc)
+# Splat writes each asset as editable files under assets/<ver>/; these rules build them back.
+LIBHERC := PYTHONPATH=tools $(PYTHON) -m libherc
+HOSTCC  ?= cc
+
+# zlib 1.0.8 deflate, which the resource archive was compressed with (libherc/deflate.py)
+DEFLATE108 := build/tools/deflate108
+$(DEFLATE108): $(wildcard tools/deflate108/*.c tools/deflate108/*.h)
+	@mkdir -p $(dir $@)
+	$(HOSTCC) -O2 -w -Itools/deflate108 -o $@ $(filter %.c,$^)
+
+# resource archive: assets/<ver>/rsc/ (one file per resource + rsc.json) -> rsc.bin
+RSC_SRC := $(ASSET_DIR)/rsc
+RSC_BIN := $(BUILD_DIR)/$(ASSET_DIR)/rsc.bin
+$(RSC_BIN): $(RSC_SRC)/rsc.json $(wildcard $(RSC_SRC)/*) $(DEFLATE108) $(wildcard tools/libherc/*.py)
+	$(LIBHERC).rsc_pack $(RSC_SRC) $@ --cache $(BUILD_DIR)/rsc_cache
+
+$(RSC_SRC)/rsc.json:
+	@echo "Missing $@; run 'make split VERSION=$(VERSION)' first" && false
+
+# libmus wave banks: assets/<ver>/audio/bankN/ (bank.json + samples/*.aifc) -> bankN_ptr.bin, bankN_wave.bin
+$(BUILD_DIR)/$(ASSET_DIR)/audio/bank%_ptr.bin $(BUILD_DIR)/$(ASSET_DIR)/audio/bank%_wave.bin: \
+		$(ASSET_DIR)/audio/bank%/bank.json $$(wildcard $(ASSET_DIR)/audio/bank$$*/samples/*.aifc) \
+		tools/libherc/banks.py tools/libherc/vadpcm.py
+	$(LIBHERC).banks pack $(ASSET_DIR)/audio/bank$* $(BUILD_DIR)/$(ASSET_DIR)/audio/bank$*_ptr.bin \
+		$(BUILD_DIR)/$(ASSET_DIR)/audio/bank$*_wave.bin
+
+# packed assets are kept (make would delete them as intermediate files)
+.PRECIOUS: $(BUILD_DIR)/$(ASSET_DIR)/%.bin
+
+# an asset the build packed (above) -> object
+$(BUILD_DIR)/$(ASSET_DIR)/%.o: $(BUILD_DIR)/$(ASSET_DIR)/%.bin
 	$(OBJCOPY) -I binary -O elf32-tradbigmips -B mips $< $@
 
 $(ELF): $(O_FILES) $(LD_SCRIPT) $(ULTRALIB_STAMP) $(CONFIG)/alias_syms.txt config/bounds.ld

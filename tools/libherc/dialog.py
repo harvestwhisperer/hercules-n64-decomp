@@ -14,9 +14,9 @@ import re
 import struct
 from pathlib import Path
 
-import romdata
-import strings
-from romdata import rsc
+from . import romdata
+from . import strings
+from .romdata import rsc
 
 VAR_COUNT = 0x5C   # gDialogVars words ("dialogtrigger ... out of range")
 ITEM_COUNT = 91    # gItems ("dialoginventory ... out of range")

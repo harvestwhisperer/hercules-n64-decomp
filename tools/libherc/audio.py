@@ -12,8 +12,8 @@ import re
 import struct
 from pathlib import Path
 
-import romdata
-import vadpcm
+from . import romdata
+from . import vadpcm
 
 # libmus has no per-sample rate: a sample plays at the synthesizer's output rate at its base
 # note. Audio_InitMusic sets musConfig.syn_output_rate = 22050, and the effect banks play through
@@ -21,7 +21,7 @@ import vadpcm
 RATE = 22050
 
 # Headerless VADPCM (no pointer bank, so no codebook) decoded with an estimated order-2 codebook:
-# (c1, c2) per predictor from tools/assets/vadpcm_estimate.py (p1999 10E0000 119986B: the header's
+# (c1, c2) per predictor from tools/libherc/vadpcm_estimate.py (p1999 10E0000 119986B: the header's
 # predictor fits the decoded frame best in 99.3% of the frames; predictor 0, 8% of the frames,
 # is the least certain). Key (version, ROM start): (ROM end of the VADPCM frames, predictors).
 ESTIMATED_BOOKS = {
