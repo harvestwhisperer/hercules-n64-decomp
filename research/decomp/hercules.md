@@ -99,7 +99,7 @@ GENOBJ cameras `vars.genObjCamera`, floor surface `vars.surface.color[]`, the sp
 | `Hercules_Jump` | jump: R (not in areas 0x18–0x2B/0x37–0x3B, nothing in hand, not dodging), vel 3800, sound 0x2D, animation 0x13C; gravity 11500 (−475 while jumping, none while climbing). p2000: L high jump 7600 | `Hercules_Update`, `tu_0A450/Player_Slide` | matching (us, p2000) | `Hercules_Jump` (tentative) |
 | `Hercules_Update` | main player update (see the code comment): buttons, stick, busy states, contacts, jump, turning, climbing, combo windows, lifting (A mashed via `LiftGauge_Step`), getting up, floor handling, death, triggers, sectors, `DLOBJ_%s_%d` | `unk_170`; tested by `Pause_Update`, `tu_0A450/Player_Slide`, `Player_GiveControl` | matching | `Hercules_Update` (tentative) |
 | `Hercules_UpdateSector` | sector change (camera paths: `unk_60` path, `unk_5C` point; `ModifyCamera(0)`), string `"Camera index: %d referes to invalid path.\n"` | `Hercules_Update` | matching | `Hercules_UpdateSector` (tentative) |
-| `Hercules_ScanContacts` | collision scan with the attack of the current animation (damage/reach per punch, kick, special, swing of the held object), contact handlers, hit sounds, guarded hits (10 chip damage), `Hercules_TakeHit`, then the interaction icon in `unk_34` (grab 0xF/0x14, townsperson/Cyclops 0x10, climb 0x11, push 0x12, read 0x15 → `gReadableObject`); area-0 triggers | `Hercules_Update` | NON_MATCHING: register allocation only (`sel` vs `reach`) | `Hercules_ScanContacts` (tentative) |
+| `Hercules_ScanContacts` | collision scan with the attack of the current animation (damage/reach per punch, kick, special, swing of the held object), contact handlers, hit sounds, guarded hits (10 chip damage), `Hercules_TakeHit`, then the interaction icon in `unk_34` (grab 0xF/0x14, townsperson/Cyclops 0x10, climb 0x11, push 0x12, read 0x15 → `gReadableObject`); area-0 triggers | `Hercules_Update` | matches: `range[]` stored before `reach` in each attack case (cse otherwise makes the range stores reuse `reach`, adding 14 references that win it a register), the readable test split into two arms that each set `best`/`sel`, a per-object `bonus = 0` (100 for a chest) added to the range, and the Warrior icon case written after the Minotaur/Thief/Satyr case with that case's test repeated (cross-jumped into it) | `Hercules_ScanContacts` (tentative) |
 | `RockPiece_Update` | update of a falling piece: falls; on landing either becomes a model actor (slot `unk_30*2 + 0x41`, animation `unk_30 + 3`, update `BreakAnim_Update`) or rests (`Obj_StartFadeOut(obj, 30, 10)`) | `unk_170` from `EarthSpell_Create` | matching | — |
 | `EarthSpell_Create` | falling rocks: `Shockwave_Create` effect, 6 pieces of slot 0x64 and 8 of 0x63 (type 0x45) dropped above the camera around `obj`, sound 0x17 bank 2 | `Hercules_Spells` (C-left spell) | matching | — |
 | `Hercules_Spells` | magic items on the C buttons in magic mode (`unk_3C`): C-up item 60 (0x16E, `FireSpell_Create`), C-down 62 (0x16F, `IceSpell_Create`), C-left 59 (0x16C, `EarthSpell_Create`), C-right 61 (0x16D, `LightningSpell_Create`); wind-up, duration, damage and range in `sMagicWindup..sMagicFlashStep`; hits enemies in range or in view (`gSpellTargets`) once; no charge: sound 0x80 | `Hercules_Update` | matching (all versions) | `Hercules_Spells` (tentative, behaviour only) |
@@ -109,7 +109,7 @@ GENOBJ cameras `vars.genObjCamera`, floor surface `vars.surface.color[]`, the sp
 | `Hercules_InitPaths` | walk paths per area (0: 2 paths, 0x2E: 3, 0xC: 2, 1: 6, 2: 2, 0x30: 1 path of 9 points, starts walking) | `Hercules_Create`, `Hercules_Init` | matching | `Hercules_InitPaths` (tentative) |
 | `Hercules_Footsteps` | footsteps by animation (walk/run/sprint/climb frames), swim splashes 0x172/0x173 (bank 2), wade 0x176 sound 0x5D; surface 0x8B uses bank 1 | `Hercules_Update`, `Hercules_WalkPath` | matching | `Hercules_Footsteps` (tentative) |
 
-Totals: 24 functions, 23 matching, 1 NON_MATCHING (readable C for all).
+Totals: 24 functions, all matching.
 
 ## Proposed renames
 
@@ -179,8 +179,7 @@ Totals: 24 functions, 23 matching, 1 NON_MATCHING (readable C for all).
 - `Hercules_ScanContacts` (PAL +10 insns, `#if defined(VERSION_PAL)`): proposed line: "`Hercules_ScanContacts`
   (Hercules' collision scan): the push icon for a type-0x20 object checks `gThrownObject` (a
   type-0x20 object of the same `unk_30` group: 0–2, or 7) instead of `gBreakableActors+0x20[unk_30]` /
-  `gBreakableActors+0x1C` having `update == Obj_NoOp`". The function is NON_MATCHING in every version
-  (register allocation); the PAL block compiles to the ROM's instructions.
+  `gBreakableActors+0x1C` having `update == Obj_NoOp`". The function matches in every version.
 - `Hercules_LoadModel`, `Hercules_LoadPlayer`: PAL resource IDs (`RES(us, pal)`): animations and models
   −0x1E, `Resource_LoadModelMode0` slots −0x1F, images +2/−0x1E/−0x1F/−0x20.
 

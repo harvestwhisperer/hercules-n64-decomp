@@ -214,6 +214,10 @@ In `mfhi; mul.s; mult`, the one `nop` that asn64 puts before the `mult` covers b
 hazard and the `mul.s`/`mult` separation (`mfhi; mul.s; nop; mult`); `modern-asn64.py` no longer
 adds a second one (`ParticleGen_UpdateSmoke`).
 
+A load or store of a symbol (`lw $2,gContStickY`) expands to `lui` + the access, so it counts as
+two instructions in the HI/LO hazard countdown after `mflo`/`mfhi`; counting it as one, as
+`modern-asn64.py` did, inserted a `nop` that asn64 does not (`Serena_Update`).
+
 **`.bss`**: cc1n64 emits a global without initializer as `.comm` and a static as `.lcomm`.
 `modern-asn64.py` turns both into the object's `.bss`: the statics in order (local symbols), then
 the commons, each 8-aligned when larger than 4 bytes. That is the ROM's layout per object (libmus:

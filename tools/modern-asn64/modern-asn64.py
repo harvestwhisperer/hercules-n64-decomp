@@ -345,6 +345,10 @@ with open(input_filename, mode="r") as input_file:
             # This isn't great as it doesn't account for macros correctly, but it should be fine for the subset of inputs actually used
             if mfhilo_delay_count > 0:
                 mfhilo_delay_count -= 1
+                # a load/store of a symbol expands to lui + the access
+                if (mfhilo_delay_count > 0 and identifier in ("lw", "sw", "lh", "lhu", "lb", "lbu", "sh", "sb", "lwc1", "swc1")
+                        and len(tokens) > 1 and "(" not in tokens[1] and "$" not in tokens[1].split(",")[-1]):
+                    mfhilo_delay_count -= 1
             
             if is_branch:
                 mul_before_branch = prev_mul

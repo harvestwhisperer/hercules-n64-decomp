@@ -1900,9 +1900,6 @@ void Hercules_UpdateSector(Object *obj) {
  * (frames of the punches 0x153-0x155, kicks 0x14F/0x150, 0x170/0x171, the swing of a held object
  * 0x174): enemy contact handlers (hit sound, hit taken: Hercules_TakeHit, or a guarded hit while
  * guarding), then the nearest object to interact with in front and its icon in interactIcon. */
-#ifdef NON_MATCHING
-/* NON_MATCHING: register allocation: `sel` is spilled to the stack instead of `reach`, which
- * changes the frame layout and block arrangement throughout (0x18 bytes shorter). */
 s32 Hercules_ScanContacts(Object *obj) {
     s32 range[3];
     Object *first;
@@ -1921,6 +1918,7 @@ s32 Hercules_ScanContacts(Object *obj) {
     s32 hit;
     s32 sfx;
     s32 dist;
+    s32 bonus;
 
     best = 9999;
     knockDown = 0;
@@ -1947,10 +1945,10 @@ s32 Hercules_ScanContacts(Object *obj) {
             if (!(obj->animTime < 23.0) && obj->animTime < 30.0) {
                 damage = 21;
                 force = 35;
-                reach = 300;
                 range[0] = 300;
                 range[1] = 525;
                 range[2] = 300;
+                reach = 300;
                 HitEffect_Create(obj, gHerculesWallObject);
             }
             /* fallthrough */
@@ -1958,10 +1956,10 @@ s32 Hercules_ScanContacts(Object *obj) {
             if (!(obj->animTime < 14.0) && obj->animTime < 18.0) {
                 damage = 14;
                 force = 35;
-                reach = 300;
                 range[0] = 300;
                 range[1] = 500;
                 range[2] = 300;
+                reach = 300;
                 if (gHerculesWallObject != NULL) {
                     if (gHitEffect != NULL && gHitEffect->vars.sprite.hitAnim != ANIM_HERCULES_PUNCH_2) {
                         gHitEffect = NULL;
@@ -1974,10 +1972,10 @@ s32 Hercules_ScanContacts(Object *obj) {
             if (!(obj->animTime < 6.0) && obj->animTime < 10.0) {
                 damage = 14;
                 force = 35;
-                reach = 300;
                 range[0] = 300;
                 range[1] = 500;
                 range[2] = 300;
+                reach = 300;
                 HitEffect_Create(obj, gHerculesWallObject);
             }
             push = 1;
@@ -1986,10 +1984,10 @@ s32 Hercules_ScanContacts(Object *obj) {
             if (!(obj->animTime < 9.0) && obj->animTime < 25.0) {
                 damage = 50;
                 force = 25;
-                reach = 325;
                 range[0] = 325;
                 range[1] = 500;
                 range[2] = 325;
+                reach = 325;
                 HitEffect_Create(obj, gHerculesWallObject);
             }
             push = 1;
@@ -1999,10 +1997,10 @@ s32 Hercules_ScanContacts(Object *obj) {
             if (!(obj->animTime < 4.0) && obj->animTime < 12.0) {
                 damage = 100;
                 force = 25;
-                reach = 325;
                 range[0] = 325;
                 range[1] = 500;
                 range[2] = 325;
+                reach = 325;
                 HitEffect_Create(obj, gHerculesWallObject);
             }
             push = 1;
@@ -2012,10 +2010,10 @@ s32 Hercules_ScanContacts(Object *obj) {
             if (!(obj->animTime < 20.0) && obj->animTime < 71.0) {
                 damage = 75;
                 force = 35;
-                reach = 375;
                 range[0] = 375;
                 range[1] = 500;
                 range[2] = 375;
+                reach = 375;
                 HitEffect_Create(obj, gHerculesWallObject);
             }
             push = 1;
@@ -2027,10 +2025,10 @@ s32 Hercules_ScanContacts(Object *obj) {
             if (!(obj->animTime < 4.0) && obj->animTime < 16.0) {
                 damage = 18;
                 force = 20;
-                reach = 375;
                 range[0] = 375;
                 range[1] = 500;
                 range[2] = 375;
+                reach = 375;
                 HitEffect_Create(obj, gHerculesWallObject);
             }
             push = 1;
@@ -2154,9 +2152,11 @@ s32 Hercules_ScanContacts(Object *obj) {
             continue;
         }
         if (IN_RANGE(o->type, 20, 58)) {
+            bonus = 0;
             if (o->type == OBJ_TYPE_CHEST) {
+                bonus = 100;
                 dist = Obj_Distance(obj, o, 1, 1);
-                if ((dist <= o->vars.actor.range + 100) & (dist < best)) {
+                if ((dist <= o->vars.actor.range + bonus) & (dist < best)) {
                     if (Obj_FacingEachOther(obj, o, 0x5000)) {
                         best = dist;
                         sel = o;
@@ -2178,7 +2178,7 @@ s32 Hercules_ScanContacts(Object *obj) {
                 } else {
                     dist = Obj_Distance(obj, o, 1, 1);
                 }
-                if ((dist <= o->vars.actor.range) & (dist < best)) {
+                if ((dist <= o->vars.actor.range + bonus) & (dist < best)) {
                     if (Obj_InView(obj, o, 0x5000, 0)) {
                         best = dist;
                         sel = o;
@@ -2189,7 +2189,10 @@ s32 Hercules_ScanContacts(Object *obj) {
             if (o->vars.readable.dialog > 0 && o->vars.readable.range > 0) {
                 dist = Vec3_Distance(obj->worldPos, o->worldPos);
                 if ((dist <= o->vars.readable.range) & (dist <= best)) {
-                    if (o->vars.readable.anyAngle != 0 || Obj_InView(obj, o, 0x5000, 0)) {
+                    if (o->vars.readable.anyAngle != 0) {
+                        best = dist;
+                        sel = o;
+                    } else if (Obj_InView(obj, o, 0x5000, 0)) {
                         best = dist;
                         sel = o;
                     }
@@ -2214,16 +2217,21 @@ s32 Hercules_ScanContacts(Object *obj) {
         return 0;
     }
     switch (sel->type) {
-        case OBJ_TYPE_WARRIOR:
-            if (sel->update == Warrior_WaitDialog) {
-                obj->vars.hercules.interactIcon = 16;
-                break;
-            }
-            /* fallthrough */
         case OBJ_TYPE_MINOTAUR:
         case OBJ_TYPE_THIEF:
         case OBJ_TYPE_SATYR:
             if (sel->vars.actor.damageTaken == -5) {
+                if (obj->vars.hercules.carryState != 0) {
+                    obj->vars.hercules.interactIcon = 20;
+                } else {
+                    obj->vars.hercules.interactIcon = 15;
+                }
+            }
+            break;
+        case OBJ_TYPE_WARRIOR:
+            if (sel->update == Warrior_WaitDialog) {
+                obj->vars.hercules.interactIcon = 16;
+            } else if (sel->vars.actor.damageTaken == -5) {
                 if (obj->vars.hercules.carryState != 0) {
                     obj->vars.hercules.interactIcon = 20;
                 } else {
@@ -2328,9 +2336,6 @@ s32 Hercules_ScanContacts(Object *obj) {
     }
     return 0;
 }
-#else
-INCLUDE_ASM("src/game/player/hercules", Hercules_ScanContacts);
-#endif
 
 /* Update of a falling piece (EarthSpell_Create): falls; on landing either turns into a model actor
  * (slot kind * 2 + 65, animation kind + 3, update BreakAnim_Update) or rests (Obj_StartFadeOut). */

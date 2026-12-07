@@ -416,22 +416,23 @@ void Serena_Jump(Object *obj) {
  * water (groundState -2), coloured ground (-3, gSurfaceObject) with footprints and dust, steep slopes,
  * landing and falls (scream from 4000), the collision scan, death, triggers, sectors and the
  * A-button dialog of a readable object ("DLOBJ_<area>_<n>"). */
-#ifdef NON_MATCHING
-/* NON_MATCHING: register allocation and block layout. */
 void Serena_Update(Object *obj) {
     Object *target;
     s32 busy;
     s32 animDone;
     s32 landed;
     s32 angle;
-    s32 rate;
+    s32 aim;
+    s32 turn;
     s32 speed;
+    s32 side;
     s32 every;
     f32 mag;
-    f32 dx;
-    f32 dz;
+    f32 x;
     f32 height;
+    f32 pitch;
     u8 color[3];
+    s32 unused[4];
 
     if (gPauseScreen != 0) {
         return;
@@ -461,9 +462,10 @@ void Serena_Update(Object *obj) {
         obj->alpha = 0xFF;
     }
     if (obj->vars.serena.lockTarget != NULL) {
-        angle = Serena_AimPitch(obj, obj->vars.serena.lockTarget);
-        gLockTargetPitch = angle;
-        gAimGaugeTargetPitch = ABS(angle) / 16384.0f;
+        aim = Serena_AimPitch(obj, obj->vars.serena.lockTarget);
+        gLockTargetPitch = aim;
+        pitch = aim;
+        gAimGaugeTargetPitch = ABS((s32)pitch) / 16384.0f;
         if (gAimGaugeTargetPitch > 1.0f) {
             gAimGaugeTargetPitch = 1.0f;
         } else if (gAimGaugeTargetPitch < 0.0f) {
@@ -514,7 +516,9 @@ void Serena_Update(Object *obj) {
         if (mag > 5.0f && obj->vars.serena.stickSpeed < 6) {
             obj->vars.serena.stickSpeed = 5;
         }
-        obj->vars.serena.stickSpeed = obj->vars.serena.stickSpeed + (mag - obj->vars.serena.stickSpeed) * gDeltaTime / 0.34f;
+        x = obj->vars.serena.stickSpeed;
+        x += (mag - x) * gDeltaTime / 0.34f;
+        obj->vars.serena.stickSpeed = x;
         if (obj->vars.serena.stickSpeed > 82) {
             obj->vars.serena.stickSpeed = 82;
         }
@@ -523,7 +527,7 @@ void Serena_Update(Object *obj) {
         }
     }
     if (sSerenaStickLock != 0) {
-        if (ABS(gContStickX[CONTROLLER_1]) < ABS(gContStickY[CONTROLLER_1])) {
+        if (ABS(gContStickY[CONTROLLER_1]) > ABS(gContStickX[CONTROLLER_1])) {
             obj->vars.serena.stickSpeed = 0;
         } else {
             sSerenaStickLock = 0;
@@ -552,20 +556,25 @@ void Serena_Update(Object *obj) {
             obj->vars.serena.knockdownDamage = 0;
         }
     }
-    if (obj->vars.serena.actionState == 7) {
-        busy = TRUE;
-        obj->vel[0] = 0.0f;
-        obj->vel[2] = 0.0f;
-        gInteractPressed = 0;
-    } else if (IN_RANGE(obj->anim, ANIM_SERENA_DRAW_BOW, ANIM_SERENA_AIM + 1)) {
-        gInteractPressed = 0;
-        busy = TRUE;
-    } else {
-        busy = FALSE;
+    switch (obj->vars.serena.actionState) {
+        case 7:
+            busy = TRUE;
+            obj->vel[0] = 0.0f;
+            obj->vel[2] = 0.0f;
+            gInteractPressed = 0;
+            break;
+        case 0:
+        default:
+            if (obj->anim <= ANIM_SERENA_AIM ? obj->anim >= ANIM_SERENA_DRAW_BOW : FALSE) {
+                gInteractPressed = 0;
+                busy = TRUE;
+            } else {
+                busy = FALSE;
+            }
+            break;
     }
     Serena_Jump(obj);
-    target = obj->vars.serena.lockTarget;
-    if (target != NULL && target->health <= 0) {
+    if (obj->vars.serena.lockTarget != NULL && obj->vars.serena.lockTarget->health <= 0) {
         Player_DropLockOn(obj);
     }
 
@@ -576,9 +585,9 @@ void Serena_Update(Object *obj) {
                 obj->worldPos[0] += MulSin(obj->vars.serena.stickSpeed >> 1, gStickWorldAngle);
                 obj->worldPos[2] += MulCos(obj->vars.serena.stickSpeed >> 1, gStickWorldAngle);
             }
-            target = obj->vars.serena.lockTarget;
-            obj->rotY = AngleApproach(
-                atan2s(target->worldPos[0] - obj->worldPos[0], target->worldPos[2] - obj->worldPos[2]), obj->rotY, 2);
+            obj->rotY = AngleApproach(atan2s(obj->vars.serena.lockTarget->worldPos[0] - obj->worldPos[0],
+                                             obj->vars.serena.lockTarget->worldPos[2] - obj->worldPos[2]),
+                                      obj->rotY, 2);
             obj->vel[0] = MulSin(obj->vars.serena.stickSpeed, gStickAngle);
             obj->vel[2] = MulCos(obj->vars.serena.stickSpeed, gStickAngle);
         } else {
@@ -590,32 +599,35 @@ void Serena_Update(Object *obj) {
             if (obj->vars.serena.stickSpeed >= 6) {
                 if (obj->vars.serena.groundState == 0 || obj->vars.serena.groundState == -2 || obj->vars.serena.groundState == -3) {
                     if (obj->vars.serena.stickSpeed >= 21) {
-                        rate = 3;
+                        obj->rotY = AngleApproach(gStickWorldAngle, obj->rotY, 3);
                     } else if (obj->vars.serena.stickSpeed >= 16) {
-                        rate = 6;
+                        obj->rotY = AngleApproach(gStickWorldAngle, obj->rotY, 6);
                     } else {
-                        rate = 2;
+                        obj->rotY = AngleApproach(gStickWorldAngle, obj->rotY, 2);
                     }
-                    obj->rotY = AngleApproach(gStickWorldAngle, obj->rotY, rate);
-                } else if (ABS(WrapAngleS16(gStickWorldAngle - obj->rotY)) < 0x4000) {
-                    obj->rotY = AngleApproach(gStickWorldAngle, obj->rotY, 12);
                 } else {
-                    obj->vars.serena.stickSpeed = 0;
+                    turn = WrapAngleS16(gStickWorldAngle - obj->rotY);
+                    if (ABS(turn) < 0x4000) {
+                        obj->rotY = AngleApproach(gStickWorldAngle, obj->rotY, 12);
+                    } else {
+                        obj->vars.serena.stickSpeed = 0;
+                    }
                 }
             }
         } else {
             obj->vars.serena.stickSpeed = 0;
         }
-        Obj_SetForwardSpeed(obj, obj->vars.serena.stickSpeed * 19);
+        Obj_SetForwardSpeed(obj, obj->vars.serena.stickSpeed * 16 + obj->vars.serena.stickSpeed * 3);
     }
     Obj_ApplyVelocityDt(obj);
     if (gCamera->unk_28 == 19) {
-        dx = obj->worldPos[0] - gBoss->worldPos[0];
-        dz = obj->worldPos[2] - gBoss->worldPos[2];
-        if (sqrtf(dx * dx + dz * dz) > 4000.0f) {
+        /* x, mag: distance to the boss on x and z */
+        x = obj->worldPos[0] - gBoss->worldPos[0];
+        mag = obj->worldPos[2] - gBoss->worldPos[2];
+        if (sqrtf(x * x + mag * mag) > 4000.0f) {
             Obj_RestorePosKeepRot(obj);
-            speed = MulSin(obj->vars.serena.stickSpeed * 19, gStickAngle);
-            speed = ABS(speed);
+            side = MulSin(obj->vars.serena.stickSpeed * 16 + obj->vars.serena.stickSpeed * 3, gStickAngle);
+            speed = ABS(side);
             angle = gCamera->rotY + sign(gContStickX[CONTROLLER_1]) * 0x3E00;
             obj->vel[0] = MulSin(speed, angle);
             obj->vel[2] = MulCos(speed, angle);
@@ -626,31 +638,46 @@ void Serena_Update(Object *obj) {
         }
     }
 
-    if (obj->vars.serena.actionState == 7 || obj->vars.serena.actionState == 10) {
-        animDone = ModelActor_AnimOnce(obj);
-    } else if (obj->anim == ANIM_SERENA_AIM) {
-        animDone = ModelActor_AnimSetRange(obj, -gContStickY[CONTROLLER_1], -50, 50);
-    } else if (obj->anim == ANIM_SERENA_JUMP) {
-        animDone = ModelActor_AnimOnce(obj);
-    } else {
-        animDone = ModelActor_AnimLoop(obj);
+    switch (obj->vars.serena.actionState) {
+        case 7:
+        case 10:
+            animDone = ModelActor_AnimOnce(obj);
+            break;
+        case 0:
+        default:
+            if (obj->anim == ANIM_SERENA_AIM) {
+                animDone = ModelActor_AnimSetRange(obj, -gContStickY[CONTROLLER_1], -50, 50);
+            } else if (obj->anim == ANIM_SERENA_JUMP) {
+                animDone = ModelActor_AnimOnce(obj);
+            } else {
+                animDone = ModelActor_AnimLoop(obj);
+            }
+            break;
     }
     if (!animDone) {
-        if (obj->vars.serena.actionState == 10 && obj->vars.serena.groundState == 0) {
-            if (obj->vars.serena.stickSpeed >= 6) {
-                Serena_Actions(obj, animDone);
-            } else {
-                /* hold the pose at frame 32 */
-                if (obj->animTime < 32.0f) {
-                    ModelActor_SetAnimAt(obj, obj->anim, 384, 32.0f, 1.0f);
+        switch (obj->vars.serena.actionState) {
+            case 7:
+                break;
+            case 10:
+                if (obj->vars.serena.groundState == 0) {
+                    if (obj->vars.serena.stickSpeed >= 6) {
+                        Serena_Actions(obj, animDone);
+                    } else {
+                        /* hold the pose at frame 32 */
+                        if (obj->animTime < 32.0f) {
+                            ModelActor_SetAnimAt(obj, obj->anim, 384, 32.0f, 1.0f);
+                        }
+                        obj->vel[0] = obj->vel[1] = obj->vel[2] = 0.0f;
+                        obj->worldPos[0] = obj->prevPos[0];
+                        obj->worldPos[1] = obj->prevPos[1];
+                        obj->worldPos[2] = obj->prevPos[2];
+                    }
                 }
-                obj->vel[0] = obj->vel[1] = obj->vel[2] = 0.0f;
-                obj->worldPos[0] = obj->prevPos[0];
-                obj->worldPos[1] = obj->prevPos[1];
-                obj->worldPos[2] = obj->prevPos[2];
-            }
-        } else if (obj->vars.serena.actionState != 7 && obj->vars.serena.actionState != 10) {
-            Serena_Actions(obj, animDone);
+                break;
+            case 0:
+            default:
+                Serena_Actions(obj, animDone);
+                break;
         }
     } else {
         switch (obj->anim) {
@@ -677,7 +704,11 @@ void Serena_Update(Object *obj) {
                     sSerenaStickLock = 1;
                     return;
                 }
-                Arrow_CreatePlayer(obj, obj->vars.serena.lockTarget, -2);
+                if (obj->vars.serena.lockTarget != NULL) {
+                    Arrow_CreatePlayer(obj, obj->vars.serena.lockTarget, -2);
+                } else {
+                    Arrow_CreatePlayer(obj, NULL, -2);
+                }
                 Rumble_SendCmd(3, 0);
                 Rumble_SendCmd(2, 5);
                 Rumble_SendCmd(4, 0);
@@ -685,7 +716,11 @@ void Serena_Update(Object *obj) {
                 obj->vars.serena.actionState = 0;
                 break;
             case ANIM_SERENA_AIM:
-                Arrow_CreatePlayer(obj, obj->vars.serena.lockTarget, 0);
+                if (obj->vars.serena.lockTarget != NULL) {
+                    Arrow_CreatePlayer(obj, obj->vars.serena.lockTarget, 0);
+                } else {
+                    Arrow_CreatePlayer(obj, NULL, 0);
+                }
                 Rumble_SendCmd(3, 0);
                 Rumble_SendCmd(2, 5);
                 Rumble_SendCmd(4, 0);
@@ -743,12 +778,12 @@ void Serena_Update(Object *obj) {
         color[1] = gSurfaceObject->vars.surface.color[1];
         color[2] = gSurfaceObject->vars.surface.color[2];
     }
-    if (color[0] != 0 || color[1] != 0 || color[2] != 0) {
-        obj->shadowSize = 0.0f;
-    } else {
+    if (color[0] == 0 && color[1] == 0 && color[2] == 0) {
         color[0] = 0xFF;
         color[1] = 0xFF;
         color[2] = 0xFF;
+    } else {
+        obj->shadowSize = 0.0f;
     }
     if (gFloorObject != NULL) {
         if (gFloorObject->vars.actor.floorKind == -999) {
@@ -888,16 +923,13 @@ void Serena_Update(Object *obj) {
         Trigger_Update(0);
         Serena_UpdateSector(obj);
         if (gInteractPressed != 0 && gReadableObject != NULL && obj->health != 0) {
-            obj->vel[2] = obj->vel[0] = 0.0f;
+            obj->vel[0] = obj->vel[2] = 0.0f;
             sprintf(gDialogNameBuf, "DLOBJ_%s_%d", strupr(gLevelTable[gCurrentArea].name), gReadableObject->vars.readable.dialog);
             Dialog_LoadByName(gDialogNameBuf);
             gReadableObject = NULL;
         }
     }
 }
-#else
-INCLUDE_ASM("src/game/player/serena", Serena_Update);
-#endif
 
 /* Sector change: finds the sector the character stands in (sector); entering a camera sector
  * (kind 1) starts its camera path (kind 0: walk the path `path` under Serena_WalkPath) or fixed

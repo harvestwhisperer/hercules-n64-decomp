@@ -183,6 +183,8 @@ Checks that find this kind of bug:
 | `Sector_Load` | `if (i == 0) ... else if (i == 1)` instead of a two-case `switch`; `if (!found) fatal_error(...); else found = FALSE;` |
 | `Thief_Contact` | the knock-back `angle = 0x4000 - ABS(angle); downTimer = ABS(angle) >> 11;` with no temporary |
 | `atanf` | one if/else-if chain ending in a single `return r;`, each branch computing the series into `r` and applying its identity in place (`r = sPi / 2.0f - r;`) |
+| `Hercules_ScanContacts` | `range[0..2]` stored before `reach` in each attack case; the readable branch as two arms (`if (anyAngle) {...} else if (Obj_InView(...)) {...}`); a `bonus` variable (0, or 100 in the chest arm) added in both tests; the Warrior icon case after the Minotaur/Thief/Satyr case with its `damageTaken == -5` test repeated |
+| `Serena_Update` | the `WrapAngleS16` result in a temp; the pitch int→float→int through a float local; `Arrow_CreatePlayer` as two calls; the `actionState` tests as switches (`case 7: ... case 0: default:`); `ABS(stickY)` first; three `AngleApproach` calls; `stickSpeed * 16 + stickSpeed * 3`; `vel[0] = vel[2] = 0.0f`; `s32 unused[4]` for the frame; one float `x` reused for the stick speed and the boss dx; plus the `modern-asn64.py` hazard count fix (`docs/compiler.md`) |
 | `Satyr_Collide` | each `if (damage == 0 \|\| fabsf(d) > range[i]) return result;` split into two returns; the limits' if/else tests `obj->update == Actor_SpellHitUpdate \|\| obj->spellHit != 0` (see "Reading the priorities off the dumps") |
 | `Minotaur_Collide` | `pushOther` is a local copy of the parameter, declared after `shielded`; the rush case clears it in both arms of its `gPlayerInvulnTimer` test and ends with its own limits and `break` (see "A stack argument loaded at its first use") |
 | `DrawGourBall`, `Obj_DrawDisc` | the loop angle is a new value each pass, `a = (prev + step) & 0xFFFF;`, copied back with `prev = a;` after the two calls; `prev = 0;` before `step` is computed; `Obj_DrawDisc` adds the buffer offset in place (`v = vtxBuf; v += ...;`) (see "A saved register taken through a copy") |
@@ -935,6 +937,17 @@ stack loads and stores where the ROM has registers (`ska_decode_key`: about 1300
 per case folds to one case for a constant width and gives a jump table, inline at each use, for
 a variable one (`ska_decode_key`'s nine tables).
 
+**cse substitutes a variable for an equal constant.** After `reach = 300;`, stores of 300 use
+`reach`'s register and add references that can win it a saved register. Writing the stores first
+keeps them on their own constant; a sign is the ROM loading the same constant into two registers
+(`Hercules_ScanContacts`).
+
+**A float variable used in another block.** When the ROM's operation writes a register different
+from its dying input (`sub.s $f4, $f2, $f0` where ours ties into `$f2`), the source variable was
+global: reusing a function-scope float from elsewhere stops local-alloc tying it (`Serena_Update`).
+
+**`x * 19` as `(x << 4) + ((x << 1) + x)`** is the source `x * 16 + x * 3` (`Serena_Update`).
+
 **A parameter loaded late in the prologue.** When the ROM loads a stack argument after the first
 body load, the source copied it into a local declared last (`s32 pushOther = pushArg;`,
 `Warrior_Collide`).
@@ -968,7 +981,5 @@ because one solution would apply to several functions.
   copies combine. A ROM `addiu $aX, $sY, -N` deriving a symbol from `sym+N` is cse's related-value
   rewrite: some access in the block put `sym+N` in a register (an address taken through a member
   at +N), where direct `a[i].f` stores fold the constant (`Save_WriteSlot`).
-- **An unfoldable select:** the ROM passes the field at 0x54 through `x ? x : 0` (`Serena_Update`);
-  in `Serena_Actions` this was two calls (see "A select that is two calls").
 - **The `Model_Convert` slot range test and frame size.**
 
