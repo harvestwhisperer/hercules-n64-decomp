@@ -945,7 +945,15 @@ because one solution would apply to several functions.
   the knock-back `abs()` ("An in-place `abs`"): `Thief_Contact`, `Warrior_Collide` and
   `Cyclops_Collide` match.
 - **Strength reduction.** Ours makes pointer induction variables where the ROM indexes with
-  `i*4` / `i*0x20` (`NoteMenu_Draw`, `Save_WriteSlot`).
+  `i*4` / `i*0x20` (`NoteMenu_Draw`, `Save_WriteSlot`). Lead from `NoteMenu_Draw` (matches on a
+  copy): a scalar global array indexed by a variable expands as `*(&a + i*4)`, so the symbol is
+  hoisted and `&a[i]` becomes a pointer register; a struct field of an element (`a[i].f`) goes
+  through `get_inner_reference` and keeps `%lo(sym)` with `i*4` as an offset register
+  (`lui $at; addu $at, $at, $s3; lw %lo(sym)($at)`). An offset register that ours recomputes was
+  computed twice in the source behind a label cse does not cross (an if/else join), and the two
+  copies combine. A ROM `addiu $aX, $sY, -N` deriving a symbol from `sym+N` is cse's related-value
+  rewrite: some access in the block put `sym+N` in a register (an address taken through a member
+  at +N), where direct `a[i].f` stores fold the constant (`Save_WriteSlot`).
 - **An unfoldable select:** the ROM passes the field at 0x54 through `x ? x : 0` (`Serena_Update`);
   in `Serena_Actions` this was two calls (see "A select that is two calls").
 - **`ska_decode_key`:** the ROM's bit reader switches on the leftover bit count (1..7), with a

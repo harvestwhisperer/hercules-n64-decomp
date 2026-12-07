@@ -659,7 +659,8 @@ void PakNotice_Draw(Object *obj) {
 
 /* Note manager: draws the 16 notes of the Controller Pak and deletes one with A then B.
  * The ROM indexes the arrays in the loop with i * 4 and i * 0x20 (one register each); this
- * version makes pointer induction variables and needs two more saved registers. */
+ * version makes pointer induction variables. The ROM's loop needs gPakNoteErr read as a struct
+ * field (research/decomp/save.md). */
 #ifdef NON_MATCHING
 void NoteMenu_Draw(Object *obj) {
     s32 i;
@@ -752,14 +753,14 @@ INCLUDE_ASM("src/game/ui/save", NoteMenu_Draw);
 #endif
 
 /* Saves the game state into slot `slot` and writes it to the Controller Pak.
- * The ROM keeps &gSaveFile[0].camera in $s2 and derives the file pointer from it;
- * otherwise the same code. */
+ * The ROM keeps &gSaveFile[0].camera in $s2 and derives the file pointer from it, and loads
+ * the dialogVars destination before computing slot * 0x520. */
 #ifdef NON_MATCHING
 s32 Save_WriteSlot(s32 slot) {
     s32 i;
+    s32 ret;
 
     __builtin_memcpy(&gSaveFile[slot], "hercdatafile44", 15);
-    i = 0;
     if (gCurrentArea != AREA_TITLELEV) {
         gSaveFile[slot].area = gCurrentArea;
         gSaveFile[slot].playerType = gPlayer->vid;
@@ -785,9 +786,8 @@ s32 Save_WriteSlot(s32 slot) {
         gSaveFile[slot].unk_30 = gPlayer->rotX;
         gSaveFile[slot].heading = gPlayer->rotY;
         gSaveFile[slot].unk_38 = gPlayer->rotZ;
-        i = 0;
     }
-    for (; i < 91; i++) {
+    for (i = 0; i < 91; i++) {
         gSaveFile[slot].itemCounts[i] = gItems[i].count;
     }
     gSaveFile[slot].dialogVars = gDialogVars;
@@ -806,10 +806,11 @@ s32 Save_WriteSlot(s32 slot) {
     gSaveFile[slot].unk_4E4 = gSavedCameraSnap;
     gSaveFile[slot].unk_4E8 = gSavedCameraBlockedFrames;
     gSaveFile[slot].language = gLanguage;
+    ret = 0;
     if (Pak_IsPlugged(CONTROLLER_1)) {
-        return Pak_WriteFile("HERCULES", &gSaveFile[slot], sizeof(SaveSlot), slot);
+        ret = Pak_WriteFile("HERCULES", &gSaveFile[slot], sizeof(SaveSlot), slot);
     }
-    return 0;
+    return ret;
 }
 #else
 INCLUDE_ASM("src/game/ui/save", Save_WriteSlot);

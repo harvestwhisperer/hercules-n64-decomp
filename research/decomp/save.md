@@ -205,3 +205,85 @@ globals of camera.c, +0x4EC language, 0x30 bytes unused.
   `D_800B4BBC` is set (nothing writes it, `.data` 0: never shown); otherwise pulses the clear colour
   red (`MulCos(64, gTimeTicks * 800) + 128`) and goes on at A/START (`SFX_SELECT`). Draws nothing
   itself; purpose unknown (a debug pause?), so the name only states the behaviour.
+
+## Matching notes: NoteMenu_Draw and Save_WriteSlot
+
+### NoteMenu_Draw: matches with gPakNoteErr read as an array of 4-byte structs
+
+The loop matches in all four versions (tested on a scratch copy, `.text` identical) with:
+
+```c
+    for (i = 0; i < 16; i++) {
+        y = i * 10 + 40;
+        Menu_SetItemColor(obj, i);
+        Text_SetPos(33, y);
+        Text_PutInt(i + 1);
+        if (gPakNoteErr[i].err == 0) {          /* element type struct { s32 err; } */
+            Text_SetPos(50, y);
+            name = Pak_DecodeName(gPakNotes[i].game_name, 16);
+            if (name[0] == '\0') {
+                Text_Puts("********");
+            } else {
+                Text_Puts(name);
+            }
+            Text_SetPos(230, y);
+            Text_Puts(Pak_DecodeName(gPakNotes[i].ext_name, 1));
+            Text_SetPos(245, y);
+            Text_PutInt(gPakNotes[i].file_size >> 8);
+        } else {
+            Text_SetPos(50, y);
+            Text_Puts(Strings_Get(gSystemStrings, 46)); /* EMPTY NOTE */
+        }
+    }
+```
+
+and `gPakNoteErr[obj->vars.saveMenu.cursor].err == 0` in the A-button test (the scalar form matches
+there too). Three pieces, each needed:
+
+- **`gPakNoteErr` element is a struct (or `s32 [16][1]`).** A scalar global array indexed by a
+  variable expands through `*(&array + i * 4)`: the symbol is loaded into its own pseudo, loop.c
+  hoists it and reduces `&gPakNoteErr[i]` to a pointer register. A struct field of an array element
+  (`a[i].f`, or `a[i][0]`) expands through `get_inner_reference` to `(mem (plus (reg i*4)
+  (symbol_ref)))`; that address giv combines with the `i * 4` giv (`express_from`), which then has
+  enough benefit to be reduced as an offset register, and the symbol stays in the address
+  (`lui at / addu at, at, $s3 / lw %lo(gPakNoteErr)(at)`). `gPakNotes[i].file_size` already
+  takes this path, which is why it matched. A cast (`((T *)gPakNoteErr)->e[i]`) or a struct
+  wrapping an `s32 e[16]` (`s.e[i]`) does not help: the outer ARRAY_REF with a variable index
+  takes the pointer path again.
+- **The name printed by if/else (two `Text_Puts` calls, merged by cross-jumping).** With
+  `if (name[0] == '\0') name = "********";` cse carries `i << 5` and `gPakNotes + 0xE` past the
+  test into the ext_name address (`gPakNotes + 0xA` derived as `-4`), the `+0xE` constant is
+  hoisted and the `i * 32` giv is not worth reducing. The if/else's join label stops cse, so
+  `i << 5` is computed twice; the two identical givs combine and `i * 32` is reduced to an offset
+  register, and the `la gPakNotes+0xE` / `+0xA` loads stay in the loop.
+- **`y = i * 10 + 40` (a giv of `i`), not a second counter.** A hand-written `y += 10` puts
+  `y = 40` and its increment in the wrong places among the reduced givs (2 rows).
+
+Conflict: `Pak_Scan` (cont.c, matching) stores `gPakNoteErr[i] = osPfsFileState(...)` through a
+pointer giv, which needs the scalar declaration: with the struct element type it gets the offset
+form (34 rows; a temporary for the call result does not change it). `Pak_DeleteNote` matches with
+either type. So the original save.c probably declared `gPakNoteErr` with its own (different)
+extern; making the match needs a project decision (a second view of the same address, or
+`Pak_Scan` rewritten).
+
+### Save_WriteSlot
+
+- The item loop: `for (i = 0; i < 91; i++)` after the area block (not `i = 0` in both paths), so
+  jump.c drops the loop pre-test and the givs start from constants; the loop then matches.
+- The file pointer: the ROM loads `&gSaveFile[0].camera` (`gSaveFile + 0x320`) into `$s2` in the
+  block after the camera copy and passes `$s2 - 0x320 + slot * 0x520`. This is cse's related-value
+  substitution: the `gSaveFile` constant of `&gSaveFile[slot]` is rewritten from a register holding
+  `gSaveFile + 0x320` in the same extended block. Confirmed with a probe: any one store after the
+  camera copy written through `((T *)&gSaveFile[slot].camera)->field` (T = the Object followed by
+  the 13 camera words) gives exactly the ROM's `addiu a1, s2, -0x320` (50 rows, from the frame and
+  a `$s1`/`$s2` swap). Direct field stores fold the constant into the addresses and create no such
+  register. So in the original the 0x320 region is reached at least once through the camera
+  member's address (a camera-save struct at 0x320 written through a pointer or cast, or the
+  member typed as a buffer); not settled.
+- The tail: with the register above, the ROM's `beqz` skips the write and its delay slot holds
+  `addiu a1, s2, -0x320`, i.e. `if (Pak_IsPlugged(0)) return Pak_WriteFile(...); return 0;`. The C
+  now keeps the result in `ret` (`ret = 0; if (...) ret = Pak_WriteFile(...); return ret;`), which
+  gets the write path as fallthrough and the ROM's frame (252 -> 59 rows) but not the ROM's code.
+- Still different: the ROM loads the `dialogVars` destination constant (`gSaveFile + 0x1B0`)
+  before computing `slot * 0x520`; ours computes the product first (the camera copy has the
+  product first in both). Not explained.
