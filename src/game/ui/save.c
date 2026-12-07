@@ -658,10 +658,7 @@ void PakNotice_Draw(Object *obj) {
 }
 
 /* Note manager: draws the 16 notes of the Controller Pak and deletes one with A then B.
- * The ROM indexes the arrays in the loop with i * 4 and i * 0x20 (one register each); this
- * version makes pointer induction variables. The ROM's loop needs gPakNoteErr read as a struct
- * field (research/decomp/save.md). */
-#ifdef NON_MATCHING
+ * The note states are read through gPakNoteErrRecs (save.h). */
 void NoteMenu_Draw(Object *obj) {
     s32 i;
     s32 y;
@@ -697,17 +694,19 @@ void NoteMenu_Draw(Object *obj) {
         Text_PutsCentered(Strings_Get(gSystemStrings, 45)); /* Press B Button to confirm deletion */
     }
     Text_SetColor(255, 255, 255);
-    for (i = 0, y = 40; i < 16; i++, y += 10) {
+    for (i = 0; i < 16; i++) {
+        y = i * 10 + 40;
         Menu_SetItemColor(obj, i);
         Text_SetPos(33, y);
         Text_PutInt(i + 1);
-        if (gPakNoteErr[i] == 0) {
+        if (gPakNoteErrRecs[i].err == 0) {
             Text_SetPos(50, y);
             name = Pak_DecodeName(gPakNotes[i].game_name, 16);
             if (name[0] == '\0') {
-                name = "********";
+                Text_Puts("********");
+            } else {
+                Text_Puts(name);
             }
-            Text_Puts(name);
             Text_SetPos(230, y);
             Text_Puts(Pak_DecodeName(gPakNotes[i].ext_name, 1));
             Text_SetPos(245, y);
@@ -723,7 +722,7 @@ void NoteMenu_Draw(Object *obj) {
 
     Menu_MoveCursor(obj, 17);
     if (gContPressed[CONTROLLER_1] & A_BUTTON) {
-        if (obj->vars.saveMenu.cursor < 16 && gPakNoteErr[obj->vars.saveMenu.cursor] == 0) {
+        if (obj->vars.saveMenu.cursor < 16 && gPakNoteErrRecs[obj->vars.saveMenu.cursor].err == 0) {
             Audio_PlaySfxAt(SFX0_UNK_136, 0, 0.0f, NULL, 0);
             sNoteDeleteAsked = TRUE;
             sNoteToDelete = obj->vars.saveMenu.cursor;
@@ -748,9 +747,6 @@ void NoteMenu_Draw(Object *obj) {
         sNoteDeleteAsked = FALSE;
     }
 }
-#else
-INCLUDE_ASM("src/game/ui/save", NoteMenu_Draw);
-#endif
 
 /* Saves the game state into slot `slot` and writes it to the Controller Pak.
  * The ROM keeps &gSaveFile[0].camera in $s2 and derives the file pointer from it, and loads

@@ -4062,6 +4062,7 @@ sContPrevButtons,bss,801033B0,801033B0,801034F0,801039D0,0x10,src/game/core/cont
 gContPressed,bss,801033C0,801033C0,80103500,801039E0,0x10,src/game/core/cont,global,tentative,
 sPakNameBuf,bss,801033D0,801033D0,80103510,801039F0,0x100,src/game/core/cont,,tentative,
 gPakNoteErr,bss,801034D0,801034D0,80103610,80103AF0,0x40,src/game/core/cont,global,tentative,
+gPakNoteErrRecs,alias,801034D0,801034D0,80103610,80103AF0,0x40,src/game/ui/save,global,tentative,gPakNoteErr as 4-byte records: save.c view
 sContConnected,bss,80103510,80103510,80103650,80103B30,0x1,src/game/core/cont,,tentative,
 sSiLockQueue,bss,80103518,80103518,80103658,80103B38,0x18,src/game/core/cont,,tentative,SI lock queue
 gPfs,bss,80103530,80103530,80103670,80103B50,0x1A0,src/game/core/cont,,tentative,

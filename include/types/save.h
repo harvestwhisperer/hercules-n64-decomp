@@ -8,6 +8,11 @@
 #include "types/dialog.h"
 #include "types/object.h"
 
+/* One Controller Pak note's osPfsFileState result, as save.c reads gPakNoteErr (gPakNoteErrRecs). */
+typedef struct PakNoteErrRec {
+    /* 0x0 */ s32 err;  /* 0: the note exists */
+} PakNoteErrRec;
+
 /* Save-file slot (gSaveFile[3], the file written to the Controller Pak by Save_WriteSlot and
  * restored by Checkpoint_Restore): a 16-byte header, then the game state. */
 typedef struct SaveSlot {

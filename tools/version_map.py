@@ -194,7 +194,7 @@ def placeholder(f: Func, ref: str) -> str:
 
 def apply(rows_map, ref: str, other: str, paired_only: bool = False) -> None:
     rows = atlas.read_csv(atlas.SYMBOLS, atlas.SYM_FIELDS)
-    by_addr = {(v, int(r[v], 16)): r for r in rows for v in atlas.VERSIONS if r[v]}
+    by_addr = {(v, int(r[v], 16)): r for r in rows for v in atlas.VERSIONS if r[v] and r["kind"] != "alias"}
     added = filled = conflicts = 0
     for a, b, kind, _ in rows_map:
         if paired_only and kind not in ("same", "imm", "moved"):

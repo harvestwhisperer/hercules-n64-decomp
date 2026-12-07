@@ -3,10 +3,17 @@
 
 #include "ultra64.h"
 #include "types/object.h"
+#include "types/save.h"
 
 /* Boot screens and Controller Pak menus: one object (type 5) steps through sSaveMenuStates. */
 extern s32 gSystemStringsId;         /* resource ID of gSystemStrings */
 extern char *gSystemStrings;   /* system messages of the current language */
+/* gPakNoteErr (cont.h, s32[16]) seen as 4-byte records: the same 16 osPfsFileState results.
+ * cont.c and save.c declared this array with different types: Pak_Scan only matches when it
+ * stores through an s32 element, and NoteMenu_Draw only when it reads a struct field
+ * (gPakNoteErrRecs[i].err keeps %lo(sym) with i * 4 as an offset register, where s32
+ * elements become a pointer induction variable). */
+extern PakNoteErrRec gPakNoteErrRecs[16];
 
 void SaveMenu_Step(Object *obj, s32 step);
 void ScrollingBackdrop_Draw(Object *obj);

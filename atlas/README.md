@@ -39,7 +39,12 @@ Columns: `name,kind,us,p1999,p2000,pal,size,tu,scope,status,notes`
 - **kind** — `func`, `text` (a non-function label in `.text`: the start of an RSP microcode
   `textbin`), `data`, `rodata`, `bss`, or `const`: an address that code builds with
   `%hi/%lo` but uses as a plain number (e.g. a cache-loop bound). `gen` emits it with
-  `ignore:true`, so splat never makes a label there. Name: `addr_<vram>`.
+  `ignore:true`, so splat never makes a label there. Name: `addr_<vram>`. Or `alias`: a second
+  name for another row's address, for a TU that declares that global with a different type
+  (the original sources disagreed; the code only matches with each TU's own view). Lint requires
+  the address to belong to a symbol in every version given. `gen` leaves aliases out of
+  `symbol_addrs.txt` (splat rejects two names at one address) and writes them to
+  `config/<ver>/alias_syms.txt`, which the link reads.
 - **us / p1999 / p2000 / pal** — vram in hex without `0x`; blank = absent in that version (dropped or added).
 - **size** — optional hex (`0x40`); emitted as splat `size:`.
 - **tu** — id from `tus.csv`. Functions: the TU whose range holds them. `.rodata`: the TU that

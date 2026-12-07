@@ -402,7 +402,7 @@ def typed(name: str, type_arg: str | None, dry_run: bool) -> int:
             if any(tail):
                 raise TypeError_(f"{v}: 0x{ext - size:X} bytes after the type's 0x{size:X} are not all zero "
                                  f"(more data under this label: give it a larger type, or atlas rows)")
-            names = {int(r[v], 16): (r["name"], r["kind"]) for r in rows if r[v]}
+            names = {int(r[v], 16): (r["name"], r["kind"]) for r in rows if r[v] and r["kind"] != "alias"}
             rendered[v] = (Decoder(layout, rom, v, names).value(base, d, addrs[v]), d)
             sizes[v] = size
     except TypeError_ as e:

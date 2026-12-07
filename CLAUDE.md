@@ -10,7 +10,7 @@ identification; then readable C; then byte-matching C. Roadmap and status: `docs
 |---|---|---|
 | `atlas/` | **source of truth** for names and addresses: `symbols.csv`, `tus.csv`, `renames.csv` | yes, per `atlas/README.md` |
 | `config/<ver>/splat.<ver>.yaml` | ROM splits per version | yes |
-| `config/<ver>/symbol_addrs.txt` | generated from the atlas | **no** (`atlas.py gen`) |
+| `config/<ver>/symbol_addrs.txt`, `alias_syms.txt` | generated from the atlas | **no** (`atlas.py gen`) |
 | `config/n64_fixed_syms.ld` | hardware regs / libultra fixed addresses | rarely |
 | `src/` | game code: one `.c` (or hand-written `.s`) per TU, shared by all versions, and its `<tu>.h` (prototypes, exported globals); `src/game/<group>/` folders (`core`, `math`, `gfx`, `world`, `ui`, `player`, `actors`) are our grouping: the ROM's `__FILE__` strings (`D:/Dev/Hercules/MEMORY.c`, ...) show a flat original | yes |
 | `lib/<lib>/src/` | library code (libmus, zlib, gcc, libsn) and headers, same rules; `lib/zlib` and `lib/libmus` are the patched original sources (they keep their own headers; libmus is gitignored, `tools/setup/setup_libmus.py` installs it) | yes |

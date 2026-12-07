@@ -95,7 +95,7 @@ Controller/Pak globals used (tu_1DEA0): `gContHeld` held buttons, `gContPressed`
 | `Menu_MoveCursor(obj, count)` | cursor up/down (D-pad or stick ±30) with wrap, sound 0x2B, 25-tick repeat; centred stick allows the next move at once | menu states, `NoteMenu_Draw` | matching (with `gContPressed[4]`) | `Menu_MoveCursor` (tentative) |
 | `Menu_SetItemColor(obj, item)` | text color red (175,0,0) if selected, else grey (80,80,80) (`Text_SetColor`) | draw functions | matching | `Menu_SetItemColor` (tentative) |
 | `PakNotice_Draw` | draw: Rumble/Controller Pak notice | update | matching | `PakNotice_Draw` (tentative) |
-| `NoteMenu_Draw` | note manager: draws the 16 notes (number, name, ext, pages), pages free; A asks to delete a used note, B confirms (`Pak_DeleteNote`) | update | NON_MATCHING: loop induction variables | `NoteMenu_Draw` (tentative) |
+| `NoteMenu_Draw` | note manager: draws the 16 notes (number, name, ext, pages), pages free; A asks to delete a used note, B confirms (`Pak_DeleteNote`) | update | matching (all versions), through the `gPakNoteErrRecs` alias | `NoteMenu_Draw` (tentative) |
 | `Save_WriteSlot(slot)` | fills save slot `slot` (magic, area, player type/state, position, item words of `gItems`, `gDialogVars`, `gSavedCamera`, 13 more globals, language) and writes it if a pak is in | `FrontEnd_MenuUpdate`, `Mempak_SaveCheckpoint` | NON_MATCHING: one register (`$s2`) | `Save_WriteSlot` (tentative) |
 | `Save_ReadFile` | reads the save file (or clears it), fixes empty slots, takes the language | `PakCheck_State` | NON_MATCHING: return copy scheduled earlier | `Save_ReadFile` (tentative) |
 | `RegionLockout_Draw` (PAL) | "This game is not designed / for use on this system." | update | matching | (keep) |
@@ -210,7 +210,9 @@ globals of camera.c, +0x4EC language, 0x30 bytes unused.
 
 ### NoteMenu_Draw: matches with gPakNoteErr read as an array of 4-byte structs
 
-The loop matches in all four versions (tested on a scratch copy, `.text` identical) with:
+Applied: save.c reads the array through `gPakNoteErrRecs` (`PakNoteErrRec[16]`, save.h), an atlas
+`alias` row at `gPakNoteErr`'s address in every version, while cont.c keeps `s32 gPakNoteErr[16]`.
+The loop matches in all four versions with:
 
 ```c
     for (i = 0; i < 16; i++) {

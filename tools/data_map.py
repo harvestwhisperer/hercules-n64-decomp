@@ -350,7 +350,7 @@ def placeholder(lab: Label, ver: str) -> str:
 
 def apply(ref: Version, others: dict[str, tuple[Version, dict[int, int]]]) -> None:
     rows = atlas.read_csv(atlas.SYMBOLS, atlas.SYM_FIELDS)
-    by_addr = {(v, int(r[v], 16)): r for r in rows for v in atlas.VERSIONS if r[v]}
+    by_addr = {(v, int(r[v], 16)): r for r in rows for v in atlas.VERSIONS if r[v] and r["kind"] != "alias"}
     added = filled = conflicts = 0
 
     def new_row(lab: Label, ver: str) -> dict:

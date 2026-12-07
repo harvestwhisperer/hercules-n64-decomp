@@ -53,7 +53,7 @@ PYTHON  ?= python3
 SPLAT   ?= splat
 
 ASFLAGS := -G0 -EB -march=vr4300 -mabi=32 -mips3 -Iinclude -I.
-LDFLAGS := -T $(LD_SCRIPT) -T config/n64_fixed_syms.ld -T $(CONFIG)/undefined_syms_auto.txt -T $(CONFIG)/undefined_funcs_auto.txt \
+LDFLAGS := -T $(LD_SCRIPT) -T config/n64_fixed_syms.ld -T $(CONFIG)/undefined_syms_auto.txt -T $(CONFIG)/alias_syms.txt -T $(CONFIG)/undefined_funcs_auto.txt \
            -T $(BUILD_DIR)/lib/libultra/labels.ld -Map $(LD_MAP) --no-check-sections
 
 # C: SN cc1n64 (GCC 2.7.2 Build 0001) -O2 -G0; asn64 syntax via modern-asn64 + GNU as (docs/compiler.md)

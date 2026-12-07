@@ -89,20 +89,19 @@ block and is allocated first) from a near-tie in priority (`Solid_Contact`: 0.42
 `suspect` or `different`. `fix` is `match` (a C change gives a full `.text` match, tested on a
 copy), `partial`, or `tool` (fixed in the toolchain emulation).
 
-### Snapshot (2026-12-07, 13 functions)
+### Snapshot (2026-12-07, 12 functions)
 
 | tier | count |
 |---|---|
 | T0 | 0 |
 | A | 5 |
 | B | 4 |
-| C | 4 |
+| C | 3 |
 | D | 0 |
 | E | 0 |
 
-The review covered 167 functions; 154 of them now match. Of the 13 left, `Mojo_LoadLevel` differs
-only in its frame, five (tier A) by one register swap or a load order, and `NoteMenu_Draw` matches
-on a copy when `gPakNoteErr`'s element is a struct, which conflicts with `Pak_Scan`.
+The review covered 167 functions; 155 of them now match. Of the 12 left, `Mojo_LoadLevel` differs
+only in its frame, and five (tier A) by one register swap or a load order.
 
 The most common tags are:
 
@@ -189,6 +188,7 @@ Checks that find this kind of bug:
 | `Serena_Update` | the `WrapAngleS16` result in a temp; the pitch int→float→int through a float local; `Arrow_CreatePlayer` as two calls; the `actionState` tests as switches (`case 7: ... case 0: default:`); `ABS(stickY)` first; three `AngleApproach` calls; `stickSpeed * 16 + stickSpeed * 3`; `vel[0] = vel[2] = 0.0f`; `s32 unused[4]` for the frame; one float `x` reused for the stick speed and the boss dx; plus the `modern-asn64.py` hazard count fix (`docs/compiler.md`) |
 | `Geom_BuildModelTris` | the `goto` loop behind an early-return guard (see Loops); `u8 op`, `u16 packed` |
 | `Obj_BumpActors` | `fabsf(a - b) > box` comparisons; `first = Obj_First(0)` as its own variable; the box-size switch wrapped in `do { } while (0)` with `goto next` for the default case; `radius = dist; radius += 200;`; no return value on odd frames (the ROM returns what `$v0` holds) |
+| `NoteMenu_Draw` | the note states read as `gPakNoteErrRecs[i].err`, an atlas alias of `gPakNoteErr` typed as 4-byte records (cont.c's `Pak_Scan` needs the `s32` elements); the empty-name case as `if (name[0] == '\0') Text_Puts("********"); else Text_Puts(name);`; `y = i * 10 + 40` |
 | `Satyr_Collide` | each `if (damage == 0 \|\| fabsf(d) > range[i]) return result;` split into two returns; the limits' if/else tests `obj->update == Actor_SpellHitUpdate \|\| obj->spellHit != 0` (see "Reading the priorities off the dumps") |
 | `Minotaur_Collide` | `pushOther` is a local copy of the parameter, declared after `shielded`; the rush case clears it in both arms of its `gPlayerInvulnTimer` test and ends with its own limits and `break` (see "A stack argument loaded at its first use") |
 | `DrawGourBall`, `Obj_DrawDisc` | the loop angle is a new value each pass, `a = (prev + step) & 0xFFFF;`, copied back with `prev = a;` after the two calls; `prev = 0;` before `step` is computed; `Obj_DrawDisc` adds the buffer offset in place (`v = vtxBuf; v += ...;`) (see "A saved register taken through a copy") |
@@ -1003,8 +1003,7 @@ because one solution would apply to several functions.
   the knock-back `abs()` ("An in-place `abs`"): `Thief_Contact`, `Warrior_Collide` and
   `Cyclops_Collide` match.
 - **Strength reduction.** Ours makes pointer induction variables where the ROM indexes with
-  `i*4` / `i*0x20` (`NoteMenu_Draw`, `Save_WriteSlot`). Lead from `NoteMenu_Draw` (matches on a
-  copy): a scalar global array indexed by a variable expands as `*(&a + i*4)`, so the symbol is
+  `i*4` / `i*0x20` (`Save_WriteSlot`). Solved for `NoteMenu_Draw`: a scalar global array indexed by a variable expands as `*(&a + i*4)`, so the symbol is
   hoisted and `&a[i]` becomes a pointer register; a struct field of an element (`a[i].f`) goes
   through `get_inner_reference` and keeps `%lo(sym)` with `i*4` as an offset register
   (`lui $at; addu $at, $at, $s3; lw %lo(sym)($at)`). An offset register that ours recomputes was
