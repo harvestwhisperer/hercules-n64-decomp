@@ -63,37 +63,78 @@ SkaAnim *SkaAnim_Create(ModelHeader *model) {
 
 /* Beyond `near` + FADE_LENGTH from the camera (dist) the actor is not drawn and its node
  * matrices are freed; beyond `near` it fades out (one frame in draw pass 3 first). */
-#define DISTANCE_FADE(near)                                                                       \
-    if (fade) {                                                                                   \
-        if (obj->dist > (near) + FADE_LENGTH) {                                                 \
-            goto cull;                                                                            \
-        }                                                                                         \
-        if (obj->dist > (near)) {                                                               \
-            if (obj->priority == 2) {                                                             \
-                obj->priority = 3;                                                                \
-                return;                                                                           \
-            }                                                                                     \
-            obj->alpha = 255 - (s32)((f32)(obj->dist - (near)) / FADE_LENGTH * 255.0f);        \
-            goto draw;                                                                            \
-        }                                                                                         \
+#define DISTANCE_FADE(near)                                                             \
+    if (fade) {                                                                         \
+        if (obj->dist > (near) + FADE_LENGTH) {                                         \
+            goto cull;                                                                  \
+        }                                                                               \
+        if (obj->dist > (near)) {                                                       \
+            if (obj->priority == 2) {                                                   \
+                obj->priority = 3;                                                      \
+                return;                                                                 \
+            }                                                                           \
+            obj->alpha = 255 - (s32)((f32)(obj->dist - (near)) / FADE_LENGTH * 255.0f); \
+            goto draw;                                                                  \
+        }                                                                               \
+    }
+
+/* Queues the actor for the shadow pass. */
+#define QUEUE_SHADOW()                                          \
+    gShadowObjects[gShadowCount] = obj;                         \
+    gShadowCount++;                                             \
+    if (gShadowCount > MAX_SHADOWS) {                           \
+        fatal_error("Too many shadows. Max %d\n", MAX_SHADOWS); \
     }
 
 /* Fully visible, in draw pass 2, with a shadow when it has a shadow size (shadowSize). */
-#define SOLID_WITH_SHADOW()          \
-    if (obj->health > 0) {           \
-        obj->alpha = 0xFF;          \
-    }                                \
-    obj->priority = 2;               \
-    if (obj->shadowSize != 0.0f) {      \
-        goto shadow;                 \
-    }                                \
+#define SOLID_WITH_SHADOW()        \
+    if (obj->health > 0) {         \
+        obj->alpha = 0xFF;         \
+    }                              \
+    obj->priority = 2;             \
+    if (obj->shadowSize != 0.0f) { \
+        QUEUE_SHADOW();            \
+    }                              \
+    goto draw
+
+/* The player: culled outside a 10000 box, blinks while invulnerable; while falling out of the
+ * level (gFallTimer -50) it fades by camera distance like the actors. */
+#define PLAYER_FADE()                                                \
+    if (Obj_OutsideCameraBox(obj, 10000.0f)) {                       \
+        goto cull;                                                   \
+    }                                                                \
+    if (gPlayerInvulnTimer > 0) {                                    \
+        gPlayerInvulnTimer--;                                        \
+        if (gPlayerInvulnBlink && (gFrameCount & 1)) {               \
+            hidden = TRUE;                                           \
+        }                                                            \
+    }                                                                \
+    if (gFallTimer == -50) {                                         \
+        i = Obj_Distance(obj, gCamera, 1, 1);                        \
+        if (i > 8000) {                                              \
+            goto cull;                                               \
+        }                                                            \
+        if (i > 5000) {                                              \
+            if (obj->priority == 2) {                                \
+                obj->priority = 3;                                   \
+                return;                                              \
+            }                                                        \
+            alpha = 255 - (s32)((f32)(i - 5000) / 3000.0f * 255.0f); \
+        } else {                                                     \
+            if (obj->health > 0) {                                   \
+                obj->alpha = 0xFF;                                   \
+            }                                                        \
+            obj->priority = 2;                                       \
+        }                                                            \
+    }                                                                \
     goto draw
 
 /* Copies node `node` of this frame's node matrices into the next model matrix table entry and
  * keeps its index in `index`. */
-#define EXPORT_NODE(node, index)                                                        \
+#define EXPORT_NODE(node, index)                                                          \
     *(gRotMats[rot_num] + gDisplayListIndex) = nodes[count * gDisplayListIndex + (node)]; \
-    index = rot_num++
+    index = rot_num;                                                                      \
+    rot_num++
 
 #ifdef NON_MATCHING
 /*
@@ -103,8 +144,8 @@ SkaAnim *SkaAnim_Create(ModelHeader *model) {
  * translucent when fading or flashing (unk_28) when hit. The player (gPlayer) blinks while
  * gPlayerInvulnTimer counts down and is hidden in camera modes 3 and 4.
  */
-/* NON_MATCHING: the ROM has separate copies of blocks this C shares via goto (the player block in
- * cases 3/4, case 21's body, the solid/shadow tails). */
+/* NON_MATCHING: in the node matrix exports after the first, &gRotMats and rot_num + 1 take $a1 and
+ * $a2 the other way round (local-alloc order, as in ModelActor_DrawAttached). */
 void ModelActor_Draw(Object *obj) {
     s32 rotA[3][3];
     s32 rotB[3][3];
@@ -118,12 +159,12 @@ void ModelActor_Draw(Object *obj) {
     s32 alpha = -1;
     ModelHeader *model;
     s32 count;
-    s32 dist;
-    s32 i;
-    s32 r, g, b;
+    s32 i; /* the player's camera distance, an actor's fade distance, then the node counter */
 
     if (gPlayer == obj) {
-        hidden = gCamera->unk_28 == 3 || gCamera->unk_28 == 4;
+        if (gCamera->unk_28 == 3 || gCamera->unk_28 == 4) {
+            hidden = TRUE;
+        }
     }
     if (gCamera->unk_28 == 4 && obj->visible != 0) {
         fade = FALSE;
@@ -138,8 +179,8 @@ void ModelActor_Draw(Object *obj) {
         case MSLOT_HERCULES_1:
         case MSLOT_HERCULES_2:
             if (gPlayer == obj) {
-                gHercWeaponMtxLocal = gHercWeaponMtx = gHercSheathMtx = gHercGrabRootMtx = -1;
-                goto player;
+                gHercGrabRootMtx = gHercSheathMtx = gHercWeaponMtx = gHercWeaponMtxLocal = -1;
+                PLAYER_FADE();
             }
             DISTANCE_FADE(3000);
             SOLID_WITH_SHADOW();
@@ -147,13 +188,13 @@ void ModelActor_Draw(Object *obj) {
         case MSLOT_IOLAUS_2:
             if (gPlayer == obj) {
                 gIolausStaffMtx = -1;
-                goto player;
+                PLAYER_FADE();
             }
             DISTANCE_FADE(3000);
             SOLID_WITH_SHADOW();
         case MSLOT_SERENA:
             if (gPlayer == obj) {
-                goto player;
+                PLAYER_FADE();
             }
             DISTANCE_FADE(3000);
             SOLID_WITH_SHADOW();
@@ -163,42 +204,15 @@ void ModelActor_Draw(Object *obj) {
             gMinotaurAxeMtx = -1;
             DISTANCE_FADE(5000);
             SOLID_WITH_SHADOW();
-        case MSLOT_CYCLOPS:
-            DISTANCE_FADE(5000);
-            SOLID_WITH_SHADOW();
         case MSLOT_UNK_14:
         case MSLOT_UNK_15:
         case MSLOT_UNK_16:
         case MSLOT_UNK_17:
         case MSLOT_UNK_18:
-            gActorSheathMtx = gActorWeaponMtx = -1;
-            DISTANCE_FADE(obj->vars.actor.fadeDist);
+            i = obj->vars.actor.fadeDist;
+            gActorWeaponMtx = gActorSheathMtx = -1;
+            DISTANCE_FADE(i);
             SOLID_WITH_SHADOW();
-        case MSLOT_THIEF:
-            if (fade && obj->dist > obj->vars.actor.fadeDist + FADE_LENGTH) {
-                goto cull;
-            }
-            if (obj->anim == ANIM_THIEF_FLEE) {
-                obj->priority = 2;
-                if (obj->shadowSize != 0.0f) {
-                    goto shadow;
-                }
-                goto draw;
-            }
-            if (fade && obj->dist > obj->vars.actor.fadeDist) {
-                if (obj->priority == 2) {
-                    obj->priority = 3;
-                    return;
-                }
-                obj->alpha = 255 - (s32)((f32)(obj->dist - obj->vars.actor.fadeDist) / FADE_LENGTH * 255.0f);
-                goto draw;
-            }
-            SOLID_WITH_SHADOW();
-        case MSLOT_UNK_20:
-            gActorSheathMtx = gActorWeaponMtx = -1;
-            DISTANCE_FADE(3000);
-            SOLID_WITH_SHADOW();
-        case MSLOT_SKELETON:
         case MSLOT_UNK_23:
         case MSLOT_UNK_24:
         case MSLOT_UNK_25:
@@ -209,17 +223,25 @@ void ModelActor_Draw(Object *obj) {
         case MSLOT_UNK_30:
         case MSLOT_UNK_31:
         case MSLOT_UNK_32:
-            gActorSheathMtx = gActorWeaponMtx = -1;
+            gActorWeaponMtx = gActorSheathMtx = -1;
+            DISTANCE_FADE(2200);
+            SOLID_WITH_SHADOW();
+        case MSLOT_UNK_20:
+            gActorWeaponMtx = gActorSheathMtx = -1;
+            DISTANCE_FADE(3000);
+            SOLID_WITH_SHADOW();
+        case MSLOT_SKELETON:
+            gActorWeaponMtx = gActorSheathMtx = -1;
             DISTANCE_FADE(2200);
             SOLID_WITH_SHADOW();
         case MSLOT_ARES:
-            gActorSheathMtx = gActorWeaponMtx = -1;
+            gActorWeaponMtx = gActorSheathMtx = -1;
             if (obj->shadowSize != 0.0f) {
-                goto shadow;
+                QUEUE_SHADOW();
             }
             goto draw;
-        case MSLOT_WITCH:
-            DISTANCE_FADE(3000);
+        case MSLOT_CYCLOPS:
+            DISTANCE_FADE(5000);
             SOLID_WITH_SHADOW();
         case MSLOT_WOLF_BROWN:
         case MSLOT_WOLF_GREY:
@@ -228,8 +250,32 @@ void ModelActor_Draw(Object *obj) {
         case MSLOT_WOLF_SKELETON:
             DISTANCE_FADE(1600);
             SOLID_WITH_SHADOW();
+        case MSLOT_THIEF:
+            i = obj->vars.actor.fadeDist;
+            if (fade && obj->dist > i + FADE_LENGTH) {
+                goto cull;
+            }
+            if (obj->anim == ANIM_THIEF_FLEE) {
+                obj->priority = 2;
+                if (obj->shadowSize != 0.0f) {
+                    QUEUE_SHADOW();
+                }
+                goto draw;
+            }
+            if (fade && obj->dist > i) {
+                if (obj->priority == 2) {
+                    obj->priority = 3;
+                    return;
+                }
+                obj->alpha = 255 - (s32)((f32)(obj->dist - i) / FADE_LENGTH * 255.0f);
+                goto draw;
+            }
+            SOLID_WITH_SHADOW();
         case MSLOT_SATYR:
             DISTANCE_FADE(6500);
+            SOLID_WITH_SHADOW();
+        case MSLOT_WITCH:
+            DISTANCE_FADE(3000);
             SOLID_WITH_SHADOW();
         case MSLOT_SCRIBE:
             if (obj->vars.npc.distanceFade == 0) {
@@ -252,7 +298,7 @@ void ModelActor_Draw(Object *obj) {
             }
             obj->priority = 2;
             if (obj->vid != MSLOT_CHIRON && obj->shadowSize != 0.0f) {
-                goto shadow;
+                QUEUE_SHADOW();
             }
             goto draw;
         case MSLOT_BIRD:
@@ -264,52 +310,16 @@ void ModelActor_Draw(Object *obj) {
             if (Obj_OutsideCameraBox(obj, 30000.0f)) {
                 goto cull;
             }
-            goto shadow;
+            QUEUE_SHADOW();
+            goto draw;
         case MSLOT_UNK_121:
             goto draw;
         default:
             if (Obj_OutsideCameraBox(obj, 20000.0f)) {
                 goto cull;
             }
-            goto draw;
+            break;
     }
-
-player:
-    if (Obj_OutsideCameraBox(obj, 10000.0f)) {
-        goto cull;
-    }
-    if (gPlayerInvulnTimer > 0) {
-        gPlayerInvulnTimer--;
-        if (gPlayerInvulnBlink && (gFrameCount & 1)) {
-            hidden = TRUE;
-        }
-    }
-    if (gFallTimer == -50) {
-        dist = Obj_Distance(obj, gCamera, 1, 1);
-        if (dist > 8000) {
-            goto cull;
-        }
-        if (dist > 5000) {
-            if (obj->priority == 2) {
-                obj->priority = 3;
-                return;
-            }
-            alpha = 255 - (s32)((f32)(dist - 5000) / 3000.0f * 255.0f);
-        } else {
-            if (obj->health > 0) {
-                obj->alpha = 0xFF;
-            }
-            obj->priority = 2;
-        }
-    }
-    goto draw;
-
-shadow:
-    gShadowObjects[gShadowCount++] = obj;
-    if (gShadowCount > MAX_SHADOWS) {
-        fatal_error("Too many shadows. Max %d\n", MAX_SHADOWS);
-    }
-
 draw:
     d[0] = obj->worldPos[0] - gCamera->worldPos[0];
     d[1] = obj->worldPos[1] - gCamera->worldPos[1];
@@ -350,7 +360,7 @@ draw:
     }
     if (gPlayer == obj && (obj->vid == MSLOT_HERCULES_1 || obj->vid == MSLOT_HERCULES_2)) {
         EXPORT_NODE(2, gHercWeaponMtxLocal);
-        EXPORT_NODE(1, gHercSheathMtxLocal);
+        EXPORT_NODE(0, gHercSheathMtxLocal);
     } else if (obj->vid == MSLOT_MNEM) {
         EXPORT_NODE(1, gMnemPalmMtxLocal);
         EXPORT_NODE(2, gMnemHeadMtxLocal);
@@ -377,9 +387,6 @@ draw:
             if (gPlayer == obj) {
                 EXPORT_NODE(28, gIolausStaffMtx);
             }
-            break;
-        case MSLOT_MNEM:
-            EXPORT_NODE(1, gMnemPalmMtx);
             break;
         case MSLOT_GIGANTUS:
         case MSLOT_ASTERIUS:
@@ -410,9 +417,12 @@ draw:
             EXPORT_NODE(8, gActorSheathMtx);
             EXPORT_NODE(9, gActorWeaponMtx);
             break;
+        case MSLOT_MNEM:
+            EXPORT_NODE(1, gMnemPalmMtx);
+            break;
     }
 
-    if (hidden || alpha == 0 || obj->alpha == 0) {
+    if (hidden || (obj->alpha == 0 || alpha == 0)) {
         return;
     }
     Obj_SetDrawState(obj);
@@ -429,25 +439,18 @@ draw:
     } else if (obj->unk_28 != 0) {
         /* hit flash: blend towards the primitive color by unk_28, fading by flashStep per frame */
         if (obj->vars.actor.flashStep == -1) {
-            r = 0;
-            g = 0xAA;
-            b = 0xAA;
+            SetPrimColor(0, 0xAA, 0xAA, obj->unk_28);
         } else {
             obj->unk_28 -= obj->vars.actor.flashStep;
             if (obj->unk_28 <= 0) {
                 obj->unk_28 = 0;
             }
             if (obj->vid == MSLOT_ARES && obj->vars.warrior.phase.ares < 0) {
-                r = 0xFF;
-                g = 0x30;
-                b = 0x30;
+                SetPrimColor(0xFF, 0x30, 0x30, obj->unk_28);
             } else {
-                r = 0xFF;
-                g = 0xFF;
-                b = 0xFF;
+                SetPrimColor(0xFF, 0xFF, 0xFF, obj->unk_28);
             }
         }
-        SetPrimColor(r, g, b, obj->unk_28);
         gDPSetCombineLERP(gDisplayListHead++, PRIMITIVE, TEXEL0, PRIMITIVE_ALPHA, TEXEL0, SHADE, 0, TEXEL0, 0,
                           PRIMITIVE, TEXEL0, PRIMITIVE_ALPHA, TEXEL0, SHADE, 0, TEXEL0, 0);
     }

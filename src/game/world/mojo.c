@@ -615,26 +615,28 @@ void Mojo_SetProperty(Object *tmpl, MojoChunk *chunk) {
 #define SLOT(sym) ((Object **)&(sym))
 
 /* Loads a MOJO level: resource `mojoId`, texture bank `texBankId`. Unless `noPlayerStart`,
- * chunks 0x51/0x53 place the player at the level's start. Register allocation and block layout
- * differ from the ROM (which keeps the constant 1 and a second chunk pointer in saved registers
- * and has a larger frame). */
+ * chunks 0x51/0x53 place the player at the level's start. */
+/* NON_MATCHING: only the frame size differs (the ROM's is 8 bytes larger: one more, unused, spill
+ * slot), which moves the saved registers. */
 void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
     Object tmpl;        /* the object being built */
     f32 spawnPos[3];    /* ParticleGen_Create spawners: position (0x24), then rotation (0x02) */
     s32 spawnRot[3];
     MojoChunk *chunk;
+    MojoChunk *cur;     /* the chunk of a position or model record */
     Object *obj;        /* last object created or selected */
     Object *actor;
     Object *sfx;
-    s32 flags = 0;      /* from the object name: 1 '%' no update, 2 '$', 4 sector, 9 '~' */
-    s32 nextSlot = 0;   /* next level model slot, from 0x86 on */
+    s32 nextSlot = 0;   /* next level model slot, from slotBase on */
     s32 slot = 0;       /* model slot of the template */
+    s32 flags = 0;      /* from the object name: 1 '%' no update, 2 '$', 4 sector, 9 '~' */
     s32 actorType;      /* chunk 0x31 */
     s32 inObjects = FALSE; /* after chunk 0x20 */
     s32 loadedSlot3C = FALSE;
     s32 loadedSlot3D = FALSE;
     s32 loadedSlot3F = FALSE;
     s32 slotIndex = 0;
+    s32 slotBase = MSLOT_LEVEL_MODELS; /* first level model slot */
     s32 extra;
     s32 r;
     s32 i;
@@ -649,7 +651,10 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
     /* skip the "MOJO" magic */
     chunk = (MojoChunk *)((u8 *)rsc_get_data(Resource_Load(mojoId)) + 4);
 
-    while (chunk->type != 0xFFFF) {
+    for (;;) {
+        if (chunk->type == 0xFFFF) {
+            return;
+        }
         switch (chunk->type) {
             case 0x13:
                 TexBank_Set(Resource_Load(texBankId));
@@ -668,22 +673,23 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                 break;
             case 0x12:
                 /* position: one more copy of the template (or a sector point list) */
+                cur = chunk;
                 if (flags & 4) {
-                    Sector_Translate(gSectorMax, chunk->u.vec[0], chunk->u.vec[2]);
+                    Sector_Translate(gSectorMax, cur->u.vec[0], cur->u.vec[2]);
                     gSectorMax++;
                 } else if (flags & 1) {
-                    tmpl.worldPos[0] = chunk->u.vec[0];
-                    tmpl.worldPos[1] = chunk->u.vec[1];
-                    tmpl.worldPos[2] = chunk->u.vec[2];
+                    tmpl.worldPos[0] = cur->u.vec[0];
+                    tmpl.worldPos[1] = cur->u.vec[1];
+                    tmpl.worldPos[2] = cur->u.vec[2];
                     obj = Obj_CreateModel(slot);
                     Obj_CopyProps(obj, &tmpl);
                     obj->update = obj->draw = Obj_NoOp;
                 } else if (tmpl.type != OBJ_TYPE_NONE) {
-                    LevelBounds_AddModel(slot, chunk->u.vec[0], chunk->u.vec[1], chunk->u.vec[2]);
-                    tmpl.worldPos[0] = chunk->u.vec[0];
-                    tmpl.worldPos[1] = chunk->u.vec[1];
-                    tmpl.worldPos[2] = chunk->u.vec[2];
-                    tmpl.floorY = chunk->u.vec[1];
+                    LevelBounds_AddModel(slot, cur->u.vec[0], cur->u.vec[1], cur->u.vec[2]);
+                    tmpl.worldPos[0] = cur->u.vec[0];
+                    tmpl.worldPos[1] = cur->u.vec[1];
+                    tmpl.worldPos[2] = cur->u.vec[2];
+                    tmpl.floorY = tmpl.worldPos[1];
                     obj = Obj_CreateModel(slot);
                     Obj_CopyProps(obj, &tmpl);
                     if (obj->update == Spawner_Update) {
@@ -708,11 +714,11 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                 }
                 if (tmpl.update == (void *)Fire_Create) {
                     if (tmpl.vars.mojo.p[3] != 0) {
-                        obj = Fire_Create(chunk->u.vec[0], chunk->u.vec[1], chunk->u.vec[2], tmpl.vars.mojo.p[0],
+                        obj = Fire_Create(cur->u.vec[0], cur->u.vec[1], cur->u.vec[2], tmpl.vars.mojo.p[0],
                                             tmpl.vars.mojo.p[1], tmpl.vars.mojo.p[2], tmpl.vars.mojo.p[3], tmpl.vars.mojo.p[4]);
                     } else {
                         obj = NULL;
-                        Fire_Create(chunk->u.vec[0], chunk->u.vec[1], chunk->u.vec[2], tmpl.vars.mojo.p[0], tmpl.vars.mojo.p[1],
+                        Fire_Create(cur->u.vec[0], cur->u.vec[1], cur->u.vec[2], tmpl.vars.mojo.p[0], tmpl.vars.mojo.p[1],
                                       tmpl.vars.mojo.p[2], tmpl.vars.mojo.p[3], tmpl.vars.mojo.p[4]);
                     }
                 }
@@ -725,7 +731,8 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                 }
                 if (tmpl.update == (void *)SwitchObj_RemovePressed) {
                     obj->update = Obj_NoOp;
-                    gSwitchObjects[gSwitchObjectCount++] = obj;
+                    gSwitchObjects[gSwitchObjectCount] = obj;
+                    gSwitchObjectCount++;
                     Resource_LoadModelMode0(MSLOT_SWITCH_PRESSED0, MODEL_UNK_1742, 0, 0);
                     Resource_LoadModelMode0(MSLOT_SWITCH_PRESSED1, MODEL_UNK_480, 0, 0);
                 }
@@ -744,33 +751,35 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
             case 0x20:
                 /* start of the interactive objects */
                 Obj_CopyProps(&tmpl, NULL);
-                inObjects = TRUE;
                 tmpl.draw = (void *)Obj_DrawModelProp;
                 tmpl.vars.mojo.cullRange = gDefaultDrawRange;
                 tmpl.renderState = RenderState_Pack(0, 1, 0, 3, gFogEnabled, 0, 1, 0);
                 tmpl.type = OBJ_TYPE_UNK_3;
                 tmpl.collision = 1;
+                inObjects = TRUE;
                 break;
             case 0x24:
                 /* position: create an object of the template's kind */
-                tmpl.worldPos[0] = chunk->u.vec[0];
-                tmpl.worldPos[1] = chunk->u.vec[1];
-                tmpl.worldPos[2] = chunk->u.vec[2];
-                tmpl.floorY = chunk->u.vec[1];
+                cur = chunk;
+                tmpl.worldPos[0] = cur->u.vec[0];
+                tmpl.worldPos[1] = cur->u.vec[1];
+                tmpl.worldPos[2] = cur->u.vec[2];
+                tmpl.floorY = tmpl.worldPos[1];
                 if (tmpl.type == OBJ_TYPE_WARP_IN) {
                     obj = Obj_CreateGeneric();
-                    gWarpInPoints[gWarpInCount++] = obj;
+                    gWarpInPoints[gWarpInCount] = obj;
+                    gWarpInCount++;
                     if (gWarpInCount > 20) {
                         fatal_error("Too many warpin points.  Max %d.\n", 20);
                     }
-                    obj->worldPos[0] = chunk->u.vec[0];
-                    obj->worldPos[1] = chunk->u.vec[1];
-                    obj->worldPos[2] = chunk->u.vec[2];
+                    obj->worldPos[0] = cur->u.vec[0];
+                    obj->worldPos[1] = cur->u.vec[1];
+                    obj->worldPos[2] = cur->u.vec[2];
                 } else if (tmpl.type == OBJ_TYPE_WARP) {
                     obj = Obj_CreateGeneric();
-                    obj->worldPos[0] = chunk->u.vec[0];
-                    obj->worldPos[1] = chunk->u.vec[1];
-                    obj->worldPos[2] = chunk->u.vec[2];
+                    obj->worldPos[0] = cur->u.vec[0];
+                    obj->worldPos[1] = cur->u.vec[1];
+                    obj->worldPos[2] = cur->u.vec[2];
                     if (tmpl.vars.mojo.p[9] == 99) {
                         gOlympusBlockWarp = obj;
                     } else if (tmpl.vars.mojo.p[9] == 98) {
@@ -791,7 +800,7 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                         WarpFx_Create(obj->worldPos);
                     }
                 } else if (tmpl.type == OBJ_TYPE_CRITTER) {
-                    obj = Critter_Create(chunk->u.vec[0], chunk->u.vec[1], chunk->u.vec[2]);
+                    obj = Critter_Create(cur->u.vec[0], cur->u.vec[1], cur->u.vec[2]);
                 } else if (sMojoChestModelSlot >= 0) {
                     obj = ModelActor_Create(sMojoChestModelSlot, 0, 0, 0);
                     sMojoChestModelSlot = -1;
@@ -803,19 +812,19 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                 }
                 if (tmpl.update == (void *)Fire_Create) {
                     if (tmpl.vars.mojo.p[3] != 0) {
-                        obj = Fire_Create(chunk->u.vec[0], chunk->u.vec[1], chunk->u.vec[2], tmpl.vars.mojo.p[0],
+                        obj = Fire_Create(cur->u.vec[0], cur->u.vec[1], cur->u.vec[2], tmpl.vars.mojo.p[0],
                                             tmpl.vars.mojo.p[1], tmpl.vars.mojo.p[2], tmpl.vars.mojo.p[3], tmpl.vars.mojo.p[4]);
                     } else {
                         obj = NULL;
-                        Fire_Create(chunk->u.vec[0], chunk->u.vec[1], chunk->u.vec[2], tmpl.vars.mojo.p[0], tmpl.vars.mojo.p[1],
+                        Fire_Create(cur->u.vec[0], cur->u.vec[1], cur->u.vec[2], tmpl.vars.mojo.p[0], tmpl.vars.mojo.p[1],
                                       tmpl.vars.mojo.p[2], tmpl.vars.mojo.p[3], tmpl.vars.mojo.p[4]);
                     }
                 }
                 if (tmpl.update == (void *)SoundEmitter_Create) {
                     obj = SoundEmitter_Create(tmpl.vars.mojo.p[2], tmpl.vars.mojo.p[6], tmpl.vars.mojo.p[3]);
-                    obj->worldPos[0] = chunk->u.vec[0];
-                    obj->worldPos[1] = chunk->u.vec[1];
-                    obj->worldPos[2] = chunk->u.vec[2];
+                    obj->worldPos[0] = cur->u.vec[0];
+                    obj->worldPos[1] = cur->u.vec[1];
+                    obj->worldPos[2] = cur->u.vec[2];
                     obj->vars.soundEmitter.reverbMax = tmpl.vars.mojo.p[0];
                     obj->vars.soundEmitter.repeatDelay = tmpl.vars.mojo.p[1];
                     obj->vars.soundEmitter.fx = tmpl.vars.mojo.p[2];
@@ -825,20 +834,22 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                     extra = 0;
                     if (obj->vars.soundEmitter.randomRepeat != 0 || obj->vars.soundEmitter.randomRange != 0) {
                         r = guRandom();
-                        extra = r % obj->vars.soundEmitter.randomRange + (guRandom() % obj->vars.soundEmitter.randomRange + obj->vars.soundEmitter.randomRange * 2 + 1);
+                        extra = r % obj->vars.soundEmitter.randomRange + 1 + (guRandom() % obj->vars.soundEmitter.randomRange + obj->vars.soundEmitter.randomRange * 2);
                     }
-                    if (obj->vars.soundEmitter.repeatDelay == 0) {
-                        obj->vars.soundEmitter.startDelay = 0;
-                    } else if (tmpl.vars.mojo.p[7] != 0) {
-                        obj->vars.soundEmitter.startDelay = tmpl.vars.mojo.p[7] * 100;
+                    if (obj->vars.soundEmitter.repeatDelay != 0) {
+                        if (tmpl.vars.mojo.p[7] != 0) {
+                            obj->vars.soundEmitter.startDelay = tmpl.vars.mojo.p[7] * 100;
+                        } else {
+                            obj->vars.soundEmitter.startDelay = (obj->vars.soundEmitter.repeatDelay + extra) * 100;
+                        }
                     } else {
-                        obj->vars.soundEmitter.startDelay = (obj->vars.soundEmitter.repeatDelay + extra) * 100;
+                        obj->vars.soundEmitter.startDelay = 0;
                     }
                 }
                 if (tmpl.update == (void *)ParticleGen_Create) {
-                    spawnPos[0] = chunk->u.vec[0];
-                    spawnPos[1] = chunk->u.vec[1];
-                    spawnPos[2] = chunk->u.vec[2];
+                    spawnPos[0] = cur->u.vec[0];
+                    spawnPos[1] = cur->u.vec[1];
+                    spawnPos[2] = cur->u.vec[2];
                 }
                 if (tmpl.update == MovingTrap_Update) {
                     obj->vars.actor.sector = -1;
@@ -849,16 +860,20 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                 }
                 if (tmpl.update == (void *)SwitchObj_RemovePressed) {
                     obj->update = Obj_NoOp;
-                    gSwitchObjects[gSwitchObjectCount++] = obj;
+                    gSwitchObjects[gSwitchObjectCount] = obj;
+                    gSwitchObjectCount++;
                     Resource_LoadModelMode0(MSLOT_SWITCH_PRESSED0, MODEL_UNK_1742, 0, 0);
                     Resource_LoadModelMode0(MSLOT_SWITCH_PRESSED1, MODEL_UNK_480, 0, 0);
                 }
                 if (tmpl.type == OBJ_TYPE_DUMMY) {
-                    if (obj->vars.dummy.group == MOJO_KIND_DUMMY_RUN) {
-                        gDummyRunCount++;
-                    } else if (obj->vars.dummy.group == MOJO_KIND_DUMMY_THROW) {
-                        gDummyThrowCount++;
-                        DazeFx_Spawn(obj);
+                    switch (obj->vars.dummy.group) {
+                        case MOJO_KIND_DUMMY_THROW:
+                            gDummyThrowCount++;
+                            DazeFx_Spawn(obj);
+                            break;
+                        case MOJO_KIND_DUMMY_RUN:
+                            gDummyRunCount++;
+                            break;
                     }
                 }
                 if (tmpl.update == Spawner_Update) {
@@ -886,12 +901,14 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                             Model_SetRgba16Repeat(1);
                             Resource_LoadSka(ANIM_UNK_9, SKA_UNK_1771, 0);
                         }
-                    } else if (obj->vars.breakable.debrisKind == 2 && !loadedSlot3D) {
-                        loadedSlot3D = TRUE;
-                        Model_SetRgba16Repeat(0);
-                        Resource_LoadModel(MSLOT_UNK_61, MODEL_UNK_1772);
-                        Model_SetRgba16Repeat(1);
-                        Resource_LoadSka(ANIM_UNK_10, SKA_UNK_1773, 0);
+                    } else if (obj->vars.breakable.debrisKind == 2) {
+                        if (!loadedSlot3D) {
+                            loadedSlot3D = TRUE;
+                            Model_SetRgba16Repeat(0);
+                            Resource_LoadModel(MSLOT_UNK_61, MODEL_UNK_1772);
+                            Model_SetRgba16Repeat(1);
+                            Resource_LoadSka(ANIM_UNK_10, SKA_UNK_1773, 0);
+                        }
                     }
                 }
                 if (tmpl.type == OBJ_TYPE_CHEST) {
@@ -901,12 +918,12 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                     if (gGenObjCameraCount >= 10) {
                         fatal_error("Too many GENOBJ cameras:%d\n", gGenObjCameraCount + 1);
                     }
-                    gGenObjCameras[gGenObjCameraCount++] = obj;
+                    gGenObjCameras[gGenObjCameraCount] = obj;
+                    gGenObjCameraCount++;
                 }
                 if (flags & 2) {
                     obj->vars.prop.floorKind = -999;
                 }
-                flags = 0;
                 if (sMojoStoreNextObject != 0) {
                     /* named objects of the story scripts, by area and parameter 1 */
                     switch (gCurrentArea) {
@@ -998,15 +1015,16 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                                 case 5: gMojoObjectSlot = SLOT(gGosPedestal5); break;
                             }
                             break;
-                        case AREA_ARESLAIR:
-                            gMojoObjectSlot = SLOT(gAresLairObjects) + slotIndex++;
-                            break;
                         case AREA_SEAPATH:
                             gMojoObjectSlot = SLOT(gSeapathObjects) + obj->vars.mojo.p[3];
+                            break;
+                        case AREA_ARESLAIR:
+                            gMojoObjectSlot = SLOT(gAresLairObjects) + slotIndex++;
                             break;
                     }
                     *gMojoObjectSlot = obj;
                 }
+                flags = 0;
                 break;
             case 0x01:
                 /* new object: reset the template */
@@ -1036,56 +1054,61 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
             case 0x21:
             case 0x22:
                 /* object model: the name's first and third characters choose the handling */
-                if (chunk->u.object.name[0] == ')') {
+                cur = chunk;
+                if (cur->u.object.name[0] == ')') {
                     Mojo_SetDrawClass(&tmpl, 7);
                 }
-                if (chunk->u.object.name[2] == ')') {
+                if (cur->u.object.name[2] == ')') {
                     Mojo_SetDrawClass(&tmpl, 7);
                 }
-                if (chunk->u.object.name[0] == '-') {
+                if (cur->u.object.name[0] == '-') {
                     tmpl.collision = 0;
                 }
-                if (chunk->u.object.name[2] == '_') {
+                if (cur->u.object.name[2] == '_') {
                     tmpl.unk_D8 = SFX0_UNK_61;
                 }
-                if (chunk->u.object.name[2] == '{') {
+                if (cur->u.object.name[2] == '{') {
                     tmpl.unk_D8 = SFX0_UNK_65;
                 }
-                if (chunk->u.object.name[2] == '}') {
+                if (cur->u.object.name[2] == '}') {
                     tmpl.unk_D8 = SFX0_UNK_71;
                 }
-                if (chunk->u.object.name[2] == '[') {
+                if (cur->u.object.name[2] == '[') {
                     tmpl.unk_D8 = SFX0_UNK_139;
                 }
-                if (chunk->u.object.name[2] == ']') {
+                if (cur->u.object.name[2] == ']') {
                     tmpl.unk_D8 = SFX0_UNK_75;
                 }
-                if (chunk->u.object.name[0] == '%') {
+                if (cur->u.object.name[0] == '%') {
                     flags = 1;
-                    slot = ModelSlot_LoadWithGeom(MSLOT_LEVEL_MODELS + nextSlot++, chunk->u.object.resId, 0, 0, sMojoModelMode, tmpl.collision);
-                } else if (chunk->u.object.name[0] == '~') {
+                    slot = ModelSlot_LoadWithGeom(slotBase + nextSlot, chunk->u.object.resId, 0, 0, sMojoModelMode, tmpl.collision);
+                    nextSlot++;
+                } else if (cur->u.object.name[0] == '~') {
                     flags = 9;
-                    slot = ModelSlot_LoadWithGeom(MSLOT_LEVEL_MODELS + nextSlot++, chunk->u.object.resId, 0, 0, sMojoModelMode, tmpl.collision);
-                } else if (chunk->u.object.name[0] == '$') {
+                    slot = ModelSlot_LoadWithGeom(slotBase + nextSlot, chunk->u.object.resId, 0, 0, sMojoModelMode, tmpl.collision);
+                    nextSlot++;
+                } else if (cur->u.object.name[0] == '$') {
                     flags = 2;
-                    slot = ModelSlot_LoadWithGeom(MSLOT_LEVEL_MODELS + nextSlot++, chunk->u.object.resId, 0, 0, sMojoModelMode, tmpl.collision);
-                } else if (chunk->u.object.name[0] == '#') {
+                    slot = ModelSlot_LoadWithGeom(slotBase + nextSlot, chunk->u.object.resId, 0, 0, sMojoModelMode, tmpl.collision);
+                    nextSlot++;
+                } else if (cur->u.object.name[0] == '#') {
                     flags = 4;
                     Sector_Load(gSectorMax, chunk->u.object.resId, 0);
-                } else if (chunk->u.object.name[0] == '(') {
+                } else if (cur->u.object.name[0] == '(') {
                     flags = 4;
                     Sector_Load(gSectorMax, chunk->u.object.resId, 2);
-                } else if (chunk->u.object.name[0] == '@') {
+                } else if (cur->u.object.name[0] == '@') {
                     flags = 4;
                     Sector_Load(gSectorMax, chunk->u.object.resId, 1);
-                } else if (chunk->u.object.name[0] == '\'') {
+                } else if (cur->u.object.name[0] == '\'') {
                     flags = 4;
                     Sector_Load(gSectorMax, chunk->u.object.resId, 3);
-                } else if (chunk->u.object.name[2] == '\'') {
+                } else if (cur->u.object.name[2] == '\'') {
                     flags = 4;
                     Sector_Load(gSectorMax, chunk->u.object.resId, 4);
                 } else if (sMojoChestModelSlot == -1) {
-                    slot = ModelSlot_LoadWithGeom(MSLOT_LEVEL_MODELS + nextSlot++, chunk->u.object.resId, 0, 0, sMojoModelMode, tmpl.collision);
+                    slot = ModelSlot_LoadWithGeom(slotBase + nextSlot, chunk->u.object.resId, 0, 0, sMojoModelMode, tmpl.collision);
+                    nextSlot++;
                 }
                 break;
             case 0x51:
@@ -1126,12 +1149,21 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                     if (gCurrentArea == AREA_PORTICUS && actor->vars.actor.variant == 1) {
                         actor->shadowSize = 0.0f;
                     } else {
-                        gShadowObjects[gShadowCount++] = actor;
+                        gShadowObjects[gShadowCount] = actor;
+                        gShadowCount++;
                         if (gShadowCount > 50) {
                             fatal_error("Too many shadows. Max %d\n", 50);
                         }
                     }
                 }
+                break;
+            case 0x1F:
+            case 0x2F:
+            case 0x30:
+            case 0x3F:
+            case 0x50:
+            case 0x5F:
+            case 0x65:
                 break;
         }
         chunk = (MojoChunk *)((u8 *)chunk + (chunk->size & ~1));

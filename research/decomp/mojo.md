@@ -162,7 +162,7 @@ default 100/100/0/100/1/0/300; p7 (`unk_48`) is copied only for types 0x13, 0x1C
 | `Mojo_SetDrawClass` | template draw class: update function, `RenderState_Pack`, priority, scroll, `sMojoModelMode` | `Mojo_LoadLevel` (chunks 0x04, 0x01, names with `)`) | matching | `Mojo_SetDrawClass` (tentative) |
 | `Obj_CopyProps` | copy an object's properties into another (42 fields), or reset them when the source is NULL | `Mojo_LoadLevel`, `level/Obj_ReplaceModel` | matching | `Obj_CopyProps` (tentative) |
 | `Mojo_SetProperty` | apply a MOJO property (key, value) to the template | `Mojo_LoadLevel` (chunk 0x03) | matching | `Mojo_SetProperty` (tentative; "mojo" string) |
-| `Mojo_LoadLevel` | parse a MOJO level and create its objects | `tu_0A450/Area_Enter` | NON_MATCHING: register allocation / block layout (ROM keeps the constant 1 in `$fp`, a second chunk pointer in `$s3`, frame 0x260 vs 0x248, 0x174 bytes longer) | — (keep) |
+| `Mojo_LoadLevel` | parse a MOJO level and create its objects | `tu_0A450/Area_Enter` | NON_MATCHING: 22 rows, frame 0x258 vs 0x260 only (below) | — (keep) |
 | `actor_type_load` | load an actor type's model and animations once per level | `Mojo_LoadLevel`, level | matching (all versions) | `Actor_LoadType` (tentative, optional) |
 | `actor_spawn` | create an actor of a type at x, y, z; bosses also in `gBoss` | `Mojo_LoadLevel`, ares | matching | `Actor_Spawn` (tentative, optional) |
 | `Actor_SetParams` | set an actor's parameters from the template or the type's defaults | `Mojo_LoadLevel`, ares | matching | `Actor_SetParams` (tentative) |
@@ -227,9 +227,34 @@ Line for docs/version_diffs.md (PAL section):
   `type >= 0x1C && type < 0x2B` here.
 - `Actor_SetParams`: `Object.unk_40` is `u32`; `> 0` needs a cast to `s32` (else `beql` instead of
   `blezl`). Every case sets the unused-looking `p34 = 0`, as the ROM keeps it in `$v0`.
-- `Mojo_LoadLevel`: the ROM's jump table covers chunk types 1..0x65 (ours stops at 0x53); the chunk
-  loop is not rotated. Tried: `while (TRUE) { if (type == 0xFFFF) break; ...}` and an empty
-  `case 0x65` — still ~1540 instructions differ.
+- `Mojo_LoadLevel` (1540 -> 22 rows, all versions; code, registers and relocations match, only the
+  frame is 8 bytes smaller: the ROM has a ninth 8-byte spill slot at 0x230 that no instruction uses,
+  so every saved-register offset differs):
+  - loop not rotated: `for (;;) { if (chunk->type == 0xFFFF) return; switch ... }`. A `break` to
+    the loop end is a qualified exit test that stmt.c rolls to the bottom (jump.c then duplicates
+    it before the loop); a `return` jumps to the function's return label, so nothing is rolled.
+  - jump table 1..0x65: the ignored section types as empty cases (`0x1F, 0x2F, 0x30, 0x3F, 0x50,
+    0x5F, 0x65: break;`).
+  - per-case `gMojoObjectSlot = &X` stores kept apart: the AREA_SEAPATH case before AREA_ARESLAIR,
+    so the code falling into `*gMojoObjectSlot = obj` ends with ARESLAIR's `slotIndex` stack store
+    (not a slot store: no cross-jump), and the SEAPATH case cross-jumps into chunk 0x12's copy; 0x24
+    clears `flags` after the store block, like 0x12, so the two tails merge.
+  - the ROM's second chunk pointer (`$s3`): a `cur = chunk;` at the top of chunks 0x11, 0x12, 0x24,
+    used for the positions there and the name characters of 0x11 (resId through `chunk`); cse
+    replaces it by `chunk` until its path ends, as in the ROM.
+  - constant 1 in `$fp` (hoisted by loop.c): 0x20 sets `inObjects = TRUE` at its end, after
+    `tmpl.collision = 1` (before, `collision` and the RenderState_Pack argument used the `inObjects`
+    register and the hoisted 1 lost `$fp` to `loadedSlot3F`).
+  - level slot base 0x86 in `$t1` (`addiu $t1, $zero, 0x86; addu $a0, $t1, $s5`): a local
+    `slotBase = MSLOT_LEVEL_MODELS` set before the loop (cse does not carry the constant into the
+    loop; the pseudo gets no register and reload rematerialises it); `nextSlot++` as a statement
+    after each `ModelSlot_LoadWithGeom` call; locals declared `nextSlot, slot, flags` (init order).
+  - split `a[n++] = x` into `a[n] = x; n++;` (switch objects, warp-in points, GENOBJ cameras,
+    shadows); `tmpl.floorY = tmpl.worldPos[1]`; debris kind 2 as a nested if; the dummy groups as
+    a switch, THROW case first; `startDelay` as `if (repeatDelay != 0) {...} else startDelay = 0;`
+    (beql); the random extra as `r % R + 1 + (guRandom() % R + R * 2)`.
+  - left: the unused ninth spill slot. Not from the slot base (declared anywhere: no change) nor
+    caller-saves (`-fno-caller-saves`: no change).
 
 ## Identification pass (data)
 

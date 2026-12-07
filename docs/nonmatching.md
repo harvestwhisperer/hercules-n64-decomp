@@ -622,8 +622,9 @@ block, invert the condition (`Player_Slide`).
 **Cross-jumping, both ways.**
 
 - The ROM keeps blocks apart that our C shares through `goto` or identical case bodies:
-  `ModelActor_Draw` (a second inlined player block),
-  `Mojo_LoadLevel` (about 50 per-case `gMojoObjectSlot` stores), `MnemWater_Update` (matched: a
+  `ModelActor_Draw` (a second inlined player block; solved with per-case macro copies, see below),
+  `Mojo_LoadLevel` (about 50 per-case `gMojoObjectSlot` stores; solved by moving the case whose
+  tail fell into the shared store so that it ends with its own stack store), `MnemWater_Update` (matched: a
   call per condition pair, `if (A) { call; growing = 1; } else if (B) { call; growing = 1; }`).
   Write the bodies out per case, and set per-case values at the end of each case so the tails
   differ.
@@ -956,6 +957,25 @@ from its dying input (`sub.s $f4, $f2, $f0` where ours ties into `$f2`), the sou
 global: reusing a function-scope float from elsewhere stops local-alloc tying it (`Serena_Update`).
 
 **`x * 19` as `(x << 4) + ((x << 1) + x)`** is the source `x * 16 + x * 3` (`Serena_Update`).
+
+**Per-case copies that jump2 merges behind a new label.** When the ROM keeps identical per-case
+tails apart but shares one block among them, put the shared code inline in each case (a macro
+such as `QUEUE_SHADOW()`): jump2 merges the copies behind a new label, and jumps to a new label
+are not cross-jumped with each other, so the code before them stays one per case
+(`ModelActor_Draw`). The case order in the source follows the ROM's block order.
+
+**A loop the ROM does not rotate.** When nothing follows the loop, the source was
+`for (;;) { if (end) return; ... }`: a `break` (or a `while` condition) is a loop exit that
+stmt.c rolls to the bottom and jump.c copies in front of the loop; a `return` is not
+(`Mojo_LoadLevel`).
+
+**One `$s` register for unrelated values.** A camera distance, a fade distance and a loop counter
+in the same `$s0` were one source variable (`ModelActor_Draw`'s `i`).
+
+**A constant rematerialized inside a loop.** `addiu $t1, $zero, K; addu $a0, $t1, $sN` in a loop
+is a local set to `K` before the loop: cse does not carry it in, the pseudo gets no register, and
+reload rematerializes it (`Mojo_LoadLevel`'s `slotBase`). A second `$s` register holding a copy
+of a pointer, used only after some joins, is a `p = ptr;` copy at the start of the case.
 
 **A parameter loaded late in the prologue.** When the ROM loads a stack argument after the first
 body load, the source copied it into a local declared last (`s32 pushOther = pushArg;`,

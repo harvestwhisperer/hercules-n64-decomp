@@ -63,7 +63,7 @@ No version differences (all 23 functions `same` in p1999, p2000, PAL).
 |---|---|---|---|---|
 | `CheckRdramAddr` | fatal error unless the address is in RDRAM `0x80000000..0x80400000` (`below 0x%x` / `above 0x%x`) | `ModelActor_Draw`, `ModelActor_DrawAttached` (model data) | matching | `CheckRdramAddr` (tentative) |
 | `SkaAnim_Create` | malloc 0x60 + `ska_anim_init(anim, model)` | `ModelActor_Create` | matching | `SkaAnim_Create` (tentative) |
-| `ModelActor_Draw` | model actor update/draw (above) | `ModelActor_Create` (as `update`); also stored as `update` by creators (npc, tu_54760, …) | NON_MATCHING: written with macros for the 30 per-slot fade cases; the ROM repeats the code per case (C 0x14B8 bytes vs 0x1808) | (keep) |
+| `ModelActor_Draw` | model actor update/draw (above) | `ModelActor_Create` (as `update`); also stored as `update` by creators (npc, tu_54760, …) | NON_MATCHING: 36 rows, only the `$a1`/`$a2` swap of the node matrix exports (as in `ModelActor_DrawAttached`); per-case code via macros, below | (keep) |
 | `Obj_DrawAttached` | draw an object's model at its matrix ×16; type 0x20 with `unk_34 == 0` draws its owner's (`unk_88` or `gBreakableActors[unk_30]`) skeleton re-posed at `gHercSheathMtxLocal` | `Obj_PickUp`, `Warrior_Draw`, `Warrior_DrawHeld` | matching | `Obj_DrawModel` (tentative) |
 | `ModelActor_DrawAttached` | skinned draw with held-item nodes 0/1 (slots 14-18, 20-22, 29-32) or 8/9 (23-28) exported to `gActorSheathMtx`/`gActorWeaponMtx` | `Obj_PickUp`, `Actor_Grabbed`, `Warrior_DrawHeld` | NON_MATCHING: store order of `gActorSheathMtx` and `rot_num` (4 insns) | `ModelActor_DrawSkinned` (tentative) |
 | `Model_SetRgba16Repeat` | sets `gModelRgba16Repeat` (RGBA16 texture repeat count − 1 for mode-2 conversion) | `Mojo_LoadLevel`, `actor_type_load`, `Game_LoadSharedResources`, `Breakables_LoadModels` and 7 more | matching | — |
@@ -212,3 +212,25 @@ Model slot 0x2A (the scribe) tests `vars.npc.distanceFade` (0x78); `Obj_DrawAtta
   texture byte 1 bit 1 (`textures[idx].data[1] & 2`) after each texture load command;
   `Model_ConvertMode2` does not call it. Probably a per-texture render-mode hook whose body was
   compiled out; nothing says what the flag meant.
+
+## ModelActor_Draw matching notes
+
+1467 -> 36 rows (all versions), relocations in ROM order:
+- Each case has its own copy of the code: the player block (`PLAYER_FADE`, in the Hercules, Iolaus
+  and Serena cases), the solid tail and the shadow push (`QUEUE_SHADOW` inside
+  `SOLID_WITH_SHADOW`, in ARES, the fleeing thief, the NPC group and BRAXIS). jump2 merges each
+  case's shadow push into BRAXIS's (falling into `draw`) behind a new label, and jumps to a new
+  label are not cross-jumped with each other, so the solid tails stay one per case as in the ROM.
+- Case order as the ROM's blocks: ... actors 14-18, 23-32, 20, SKELETON (own case), ARES, CYCLOPS,
+  wolves, THIEF, SATYR, WITCH, SCRIBE, NPCs, BIRD, BRAXIS, 121, default (`break` into `draw`);
+  in the export switch MNEM last.
+- One variable (`i`) for the player's camera distance, the actor fade distance (thief and actors
+  14-18) and the node loop counter: the ROM keeps all three in `$s0`.
+- `gHercGrabRootMtx = gHercSheathMtx = gHercWeaponMtx = gHercWeaponMtxLocal = -1` and
+  `gActorWeaponMtx = gActorSheathMtx = -1` (innermost stored first); `gHercSheathMtxLocal` is node 0
+  (the C had node 1).
+- `hidden` set by `if (mode == 3 || mode == 4) hidden = TRUE;`; return test
+  `hidden || (obj->alpha == 0 || alpha == 0)`; one `SetPrimColor` call per hit-flash colour.
+- Left: in each export after the first of a block, local-alloc gives `&gRotMats` `$a1` and
+  `rot_num + 1` `$a2` (ROM the other way). `index = rot_num++` gives the ROM's registers but stores
+  `rot_num` before `index`.
