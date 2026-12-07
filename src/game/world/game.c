@@ -1013,66 +1013,69 @@ void LevelBounds_AddModel(s32 slot, s32 x, s32 y, s32 z) {
  * and points the camera at the player; returns state 2. State 2: turns the player into an NPC
  * at its saved place and the NPC `other` into the player of type `newType`, frees the old
  * player's resources (tag 5/7/9) and restores the camera. The state is kept in gPlayerSwitchState. */
-/* NON_MATCHING: the ROM reloads the player type after clearing gNoAttackerFrames */
+/* NON_MATCHING: the ROM reads the player type for oldType before the gTriggers store, ours after it */
 #ifdef NON_MATCHING
 void Player_Switch(Object *player, Object *other, s32 newType, s32 state) {
     Object *obj;
+    Object *herc;
+    Object *iolaus;
+    Object *serena;
     s32 oldType;
 
     switch (state) {
         case 1:
             gNoAttackerFrames = 0;
-            if (player->vid == newType) {
+            if (player->vid != newType) {
+                gTriggers[other->vars.npc.triggerIndex].done = state;
+                oldType = player->vid;
+                sSwitchOldPos[0] = player->worldPos[0];
+                sSwitchOldPos[1] = player->worldPos[1];
+                sSwitchOldPos[2] = player->worldPos[2];
+                sSwitchOldHeading = player->rotY;
+                sSwitchNewPos[0] = other->worldPos[0];
+                sSwitchNewPos[1] = other->worldPos[1];
+                sSwitchNewPos[2] = other->worldPos[2];
+                sSwitchOldPlayer = player;
+                sSwitchNewPlayer = other;
+                sSwitchNewType = newType;
+                sSwitchOldType = oldType;
+                sSwitchNewHeading = other->rotY;
+                switch (oldType) {
+                    case 1:
+                    case 2:
+                        ModelActor_SetAnim(sSwitchOldPlayer, ANIM_HERCULES_IDLE, 0x100);
+                        gPlayerHealthByType[0] = sSwitchOldPlayer->health;
+                        break;
+                    case 3:
+                    case 4:
+                        ModelActor_SetAnim(sSwitchOldPlayer, ANIM_IOLAUS_IDLE, 0x100);
+                        gPlayerHealthByType[1] = sSwitchOldPlayer->health;
+                        break;
+                    case 5:
+                        ModelActor_SetAnim(sSwitchOldPlayer, ANIM_SERENA_IDLE, 0x100);
+                        gPlayerHealthByType[2] = sSwitchOldPlayer->health;
+                        break;
+                }
+                switch (sSwitchNewType) {
+                    case 1:
+                    case 2:
+                        ModelActor_SetAnim(sSwitchNewPlayer, ANIM_HERCULES_IDLE, 0x100);
+                        break;
+                    case 3:
+                    case 4:
+                        ModelActor_SetAnim(sSwitchNewPlayer, ANIM_IOLAUS_IDLE, 0x100);
+                        break;
+                    case 5:
+                        ModelActor_SetAnim(sSwitchNewPlayer, ANIM_SERENA_IDLE, 0x100);
+                        break;
+                }
+                gCamera->vars.camera.target = sSwitchOldPlayer;
+                gCamera->unk_28 = -1;
+                Camera_SetMode(gCamera, 2, 1);
+                state = 2;
+            } else {
                 state = 0;
-                break;
             }
-            oldType = player->vid;
-            gTriggers[other->vars.npc.triggerIndex].done = state;
-            sSwitchOldPos[0] = player->worldPos[0];
-            sSwitchOldPos[1] = player->worldPos[1];
-            sSwitchOldPos[2] = player->worldPos[2];
-            sSwitchNewPos[0] = other->worldPos[0];
-            sSwitchNewPos[1] = other->worldPos[1];
-            sSwitchNewPos[2] = other->worldPos[2];
-            sSwitchOldPlayer = player;
-            sSwitchNewPlayer = other;
-            sSwitchNewType = newType;
-            sSwitchOldType = oldType;
-            sSwitchOldHeading = player->rotY;
-            sSwitchNewHeading = other->rotY;
-            switch (oldType) {
-                case 1:
-                case 2:
-                    ModelActor_SetAnim(sSwitchOldPlayer, ANIM_HERCULES_IDLE, 0x100);
-                    gPlayerHealthByType[0] = sSwitchOldPlayer->health;
-                    break;
-                case 3:
-                case 4:
-                    ModelActor_SetAnim(sSwitchOldPlayer, ANIM_IOLAUS_IDLE, 0x100);
-                    gPlayerHealthByType[1] = sSwitchOldPlayer->health;
-                    break;
-                case 5:
-                    ModelActor_SetAnim(sSwitchOldPlayer, ANIM_SERENA_IDLE, 0x100);
-                    gPlayerHealthByType[2] = sSwitchOldPlayer->health;
-                    break;
-            }
-            switch (sSwitchNewType) {
-                case 1:
-                case 2:
-                    ModelActor_SetAnim(sSwitchNewPlayer, ANIM_HERCULES_IDLE, 0x100);
-                    break;
-                case 3:
-                case 4:
-                    ModelActor_SetAnim(sSwitchNewPlayer, ANIM_IOLAUS_IDLE, 0x100);
-                    break;
-                case 5:
-                    ModelActor_SetAnim(sSwitchNewPlayer, ANIM_SERENA_IDLE, 0x100);
-                    break;
-            }
-            gCamera->vars.camera.target = sSwitchOldPlayer;
-            gCamera->unk_28 = -1;
-            Camera_SetMode(gCamera, 2, 1);
-            state = 2;
             break;
         case 2:
             switch (sSwitchOldType) {
@@ -1106,41 +1109,38 @@ void Player_Switch(Object *player, Object *other, s32 newType, s32 state) {
                     Hercules_LoadPlayer(sSwitchNewType);
                     DelayLoop();
                     DelayLoop();
-                    obj = Hercules_Init(sSwitchNewPlayer);
-                    obj->worldPos[0] = sSwitchNewPos[0];
-                    obj->floorY = sSwitchNewPos[1];
-                    obj->worldPos[1] = sSwitchNewPos[1];
-                    obj->rotY = sSwitchNewHeading;
-                    obj->worldPos[2] = sSwitchNewPos[2];
-                    gPlayer = obj;
-                    obj->health = gPlayerHealthByType[0];
+                    herc = Hercules_Init(sSwitchNewPlayer);
+                    herc->worldPos[0] = sSwitchNewPos[0];
+                    herc->worldPos[1] = herc->floorY = sSwitchNewPos[1];
+                    herc->worldPos[2] = sSwitchNewPos[2];
+                    herc->rotY = sSwitchNewHeading;
+                    gPlayer = herc;
+                    herc->health = gPlayerHealthByType[0];
                     break;
                 case 3:
                 case 4:
                     Iolaus_LoadPlayer(sSwitchNewType);
                     DelayLoop();
                     DelayLoop();
-                    obj = Iolaus_Init(sSwitchNewPlayer);
-                    obj->worldPos[0] = sSwitchNewPos[0];
-                    obj->floorY = sSwitchNewPos[1];
-                    obj->worldPos[1] = sSwitchNewPos[1];
-                    obj->rotY = sSwitchNewHeading;
-                    obj->worldPos[2] = sSwitchNewPos[2];
-                    gPlayer = obj;
-                    obj->health = gPlayerHealthByType[1];
+                    iolaus = Iolaus_Init(sSwitchNewPlayer);
+                    iolaus->worldPos[0] = sSwitchNewPos[0];
+                    iolaus->worldPos[1] = iolaus->floorY = sSwitchNewPos[1];
+                    iolaus->worldPos[2] = sSwitchNewPos[2];
+                    iolaus->rotY = sSwitchNewHeading;
+                    gPlayer = iolaus;
+                    iolaus->health = gPlayerHealthByType[1];
                     break;
                 case 5:
                     Serena_LoadPlayer();
                     DelayLoop();
                     DelayLoop();
-                    obj = Serena_Init(sSwitchNewPlayer);
-                    obj->worldPos[0] = sSwitchNewPos[0];
-                    obj->floorY = sSwitchNewPos[1];
-                    obj->worldPos[1] = sSwitchNewPos[1];
-                    obj->rotY = sSwitchNewHeading;
-                    obj->worldPos[2] = sSwitchNewPos[2];
-                    gPlayer = obj;
-                    obj->health = gPlayerHealthByType[2];
+                    serena = Serena_Init(sSwitchNewPlayer);
+                    serena->worldPos[0] = sSwitchNewPos[0];
+                    serena->worldPos[1] = serena->floorY = sSwitchNewPos[1];
+                    serena->worldPos[2] = sSwitchNewPos[2];
+                    serena->rotY = sSwitchNewHeading;
+                    gPlayer = serena;
+                    serena->health = gPlayerHealthByType[2];
                     break;
                 default:
                     fatal_error("Unknown player idx set:%d\n", sSwitchNewType);
@@ -1195,15 +1195,18 @@ void Player_DropLockOn(Object *obj) {
  * (its range >= dist) and is in reach; while locked on (lockTarget) and moving (stickSpeed > 20), 4
  * (5 within 10 frames of a back attack) toward the target or 3 away from it; else 1 when moving, 0
  * standing. Also keeps a 10-frame timer per stick quadrant (sStickQuadrantTimers) while moving. */
-/* NON_MATCHING: `target` is copied to $s1 at entry, in the ROM only before its first use */
+/* NON_MATCHING: the branch on target type 30 is a branch-likely in ours (bnel), a plain bne in the ROM */
 #ifdef NON_MATCHING
-void Player_ChooseAttack(Object *obj, Object *target) {
-    s32 inReach = FALSE;
-    s32 dir = 0;
+void Player_ChooseAttack(Object *obj, Object *targetArg) {
+    Object *target;
+    s32 inReach;
+    s32 dir;
     s32 i;
     s32 diff;
     s32 moving;
 
+    inReach = FALSE;
+    dir = 0;
     if (obj->vars.player.busy == 0) {
         for (i = 0; i < 4; i++) {
             if (sStickQuadrantTimers[i] > 0) {
@@ -1224,47 +1227,64 @@ void Player_ChooseAttack(Object *obj, Object *target) {
         if (sBackAttackTimer != 0) {
             sBackAttackTimer--;
         }
+        target = targetArg;
         if (obj->vars.player.lockTarget != NULL) {
             diff = WrapAngleS16(gStickAngle + gCamera->rotY -
                                 atan2s(target->worldPos[0] - obj->worldPos[0], target->worldPos[2] - obj->worldPos[2]));
             diff = ABS(diff);
-            dir = 1;
-            if (diff >= 0x3000) {
+            if (diff < 0x3000) {
+                dir = 1;
+            } else {
                 dir = -(diff > 0x5000);
             }
-            inReach = TRUE;
+            do {
+                inReach = TRUE;
+            } while (0);
         } else if (target != NULL) {
-            if (IN_RANGE(target->type, 31, 36)) {
+            if (IN_RANGE(target->type, 31, 36) || target->type == OBJ_TYPE_DUMMY) {
                 inReach = Obj_InView(obj, target, 0x5000, 0);
             } else {
                 inReach = TRUE;
-                if (target->type == OBJ_TYPE_DUMMY) {
-                    inReach = Obj_InView(obj, target, 0x5000, 0);
-                }
             }
             dir = 1;
         }
-        moving = obj->vars.player.stickSpeed > 20;
-        if (target != NULL) {
-            if (target->dist <= target->vars.actor.range && inReach) {
-                obj->vars.player.attackChoice = 2;
-                return;
+        if (obj->vars.player.stickSpeed > 20) {
+            moving = TRUE;
+        } else {
+            moving = FALSE;
+        }
+        if (target == NULL) {
+            if (moving) {
+                obj->vars.player.attackChoice = 1;
+            } else {
+                obj->vars.player.attackChoice = 0;
             }
-            if (obj->vars.player.lockTarget != NULL) {
-                if (dir == 1 && moving) {
-                    if (sBackAttackTimer != 0) {
-                        obj->vars.player.attackChoice = 5;
-                    } else {
-                        obj->vars.player.attackChoice = 4;
-                    }
-                    return;
-                }
-                if (dir == -1 && moving) {
-                    obj->vars.player.attackChoice = 3;
-                    sBackAttackTimer = 10;
-                    return;
-                }
+            return;
+        }
+        if (target->dist <= target->vars.actor.range && inReach) {
+            obj->vars.player.attackChoice = 2;
+            return;
+        }
+        if (obj->vars.player.lockTarget == NULL) {
+            if (moving) {
+                obj->vars.player.attackChoice = 1;
+            } else {
+                obj->vars.player.attackChoice = 0;
             }
+            return;
+        }
+        if (dir == 1 && moving) {
+            if (sBackAttackTimer != 0) {
+                obj->vars.player.attackChoice = 5;
+            } else {
+                obj->vars.player.attackChoice = 4;
+            }
+            return;
+        }
+        if (dir == -1 && moving) {
+            obj->vars.player.attackChoice = 3;
+            sBackAttackTimer = 10;
+            return;
         }
         if (moving) {
             obj->vars.player.attackChoice = 1;
@@ -2683,86 +2703,146 @@ void MnemDoor_Update(Object *obj) {
  * `number`: 1-14): at fight steps 8, 9, 11, 12, 14, 15 and 17 the next two columns start in turn
  * (gDialogVars.mnemPillars counts the started ones), each growing to 26880 in x scale over 26 frames
  * with sound SFX2_UNK_21. */
-/* NON_MATCHING: cross-jumping of the sound calls differs (step 8 keeps its own call) */
-#ifdef NON_MATCHING
 void MnemWater_Update(Object *obj) {
+    f32 maxScale;
+    f32 growStep;
+
     switch (gDialogVars.mnemStep) {
         case 8:
-            if ((obj->vars.mnemWater.number == 1 && gDialogVars.mnemPillars == 0) || (obj->vars.mnemWater.number == 2 && gDialogVars.mnemPillars == 1)) {
+            if (obj->vars.mnemWater.number == 1 && gDialogVars.mnemPillars == 0) {
+                Audio_PlaySfxAt(SFX2_UNK_21, 2, 7000.0f, obj->worldPos, 0);
+                obj->vars.mnemWater.growing = 1;
+            } else if (obj->vars.mnemWater.number == 2 && gDialogVars.mnemPillars == 1) {
                 Audio_PlaySfxAt(SFX2_UNK_21, 2, 7000.0f, obj->worldPos, 0);
                 obj->vars.mnemWater.growing = 1;
             }
             break;
         case 9:
-            if ((obj->vars.mnemWater.number == 3 && gDialogVars.mnemPillars == 2) || (obj->vars.mnemWater.number == 4 && gDialogVars.mnemPillars == 3)) {
+            if (obj->vars.mnemWater.number == 3 && gDialogVars.mnemPillars == 2) {
+                Audio_PlaySfxAt(SFX2_UNK_21, 2, 7000.0f, obj->worldPos, 0);
+                obj->vars.mnemWater.growing = 1;
+            } else if (obj->vars.mnemWater.number == 4 && gDialogVars.mnemPillars == 3) {
                 Audio_PlaySfxAt(SFX2_UNK_21, 2, 7000.0f, obj->worldPos, 0);
                 obj->vars.mnemWater.growing = 1;
             }
             break;
         case 11:
-            if ((obj->vars.mnemWater.number == 5 && gDialogVars.mnemPillars == 4) || (obj->vars.mnemWater.number == 6 && gDialogVars.mnemPillars == 5)) {
+            if (obj->vars.mnemWater.number == 5 && gDialogVars.mnemPillars == 4) {
+                Audio_PlaySfxAt(SFX2_UNK_21, 2, 7000.0f, obj->worldPos, 0);
+                obj->vars.mnemWater.growing = 1;
+            } else if (obj->vars.mnemWater.number == 6 && gDialogVars.mnemPillars == 5) {
                 Audio_PlaySfxAt(SFX2_UNK_21, 2, 7000.0f, obj->worldPos, 0);
                 obj->vars.mnemWater.growing = 1;
             }
             break;
         case 12:
-            if ((obj->vars.mnemWater.number == 7 && gDialogVars.mnemPillars == 6) || (obj->vars.mnemWater.number == 8 && gDialogVars.mnemPillars == 7)) {
+            if (obj->vars.mnemWater.number == 7 && gDialogVars.mnemPillars == 6) {
+                Audio_PlaySfxAt(SFX2_UNK_21, 2, 7000.0f, obj->worldPos, 0);
+                obj->vars.mnemWater.growing = 1;
+            } else if (obj->vars.mnemWater.number == 8 && gDialogVars.mnemPillars == 7) {
                 Audio_PlaySfxAt(SFX2_UNK_21, 2, 7000.0f, obj->worldPos, 0);
                 obj->vars.mnemWater.growing = 1;
             }
             break;
         case 14:
-            if ((obj->vars.mnemWater.number == 9 && gDialogVars.mnemPillars == 8) || (obj->vars.mnemWater.number == 10 && gDialogVars.mnemPillars == 9)) {
+            if (obj->vars.mnemWater.number == 9 && gDialogVars.mnemPillars == 8) {
+                Audio_PlaySfxAt(SFX2_UNK_21, 2, 7000.0f, obj->worldPos, 0);
+                obj->vars.mnemWater.growing = 1;
+            } else if (obj->vars.mnemWater.number == 10 && gDialogVars.mnemPillars == 9) {
                 Audio_PlaySfxAt(SFX2_UNK_21, 2, 7000.0f, obj->worldPos, 0);
                 obj->vars.mnemWater.growing = 1;
             }
             break;
         case 15:
-            if ((obj->vars.mnemWater.number == 11 && gDialogVars.mnemPillars == 10) ||
-                (obj->vars.mnemWater.number == 12 && gDialogVars.mnemPillars == 11)) {
+            if (obj->vars.mnemWater.number == 11 && gDialogVars.mnemPillars == 10) {
+                Audio_PlaySfxAt(SFX2_UNK_21, 2, 7000.0f, obj->worldPos, 0);
+                obj->vars.mnemWater.growing = 1;
+            } else if (obj->vars.mnemWater.number == 12 && gDialogVars.mnemPillars == 11) {
                 Audio_PlaySfxAt(SFX2_UNK_21, 2, 7000.0f, obj->worldPos, 0);
                 obj->vars.mnemWater.growing = 1;
             }
             break;
         case 17:
-            if ((obj->vars.mnemWater.number == 13 && gDialogVars.mnemPillars == 12) ||
-                (obj->vars.mnemWater.number == 14 && gDialogVars.mnemPillars == 13)) {
+            if (obj->vars.mnemWater.number == 13 && gDialogVars.mnemPillars == 12) {
+                Audio_PlaySfxAt(SFX2_UNK_21, 2, 7000.0f, obj->worldPos, 0);
+                obj->vars.mnemWater.growing = 1;
+            } else if (obj->vars.mnemWater.number == 14 && gDialogVars.mnemPillars == 13) {
                 Audio_PlaySfxAt(SFX2_UNK_21, 2, 7000.0f, obj->worldPos, 0);
                 obj->vars.mnemWater.growing = 1;
             }
             break;
     }
     if (obj->vars.mnemWater.growing == 1) {
+        /* Final x scale and growth per frame of each column (the same for all). */
         switch (obj->vars.mnemWater.number) {
             case 1:
+                maxScale = 26880.0f;
+                growStep = 1024.0f;
+                break;
             case 2:
+                maxScale = 26880.0f;
+                growStep = 1024.0f;
+                break;
             case 3:
+                maxScale = 26880.0f;
+                growStep = 1024.0f;
+                break;
             case 4:
+                maxScale = 26880.0f;
+                growStep = 1024.0f;
+                break;
             case 5:
+                maxScale = 26880.0f;
+                growStep = 1024.0f;
+                break;
             case 6:
+                maxScale = 26880.0f;
+                growStep = 1024.0f;
+                break;
             case 7:
+                maxScale = 26880.0f;
+                growStep = 1024.0f;
+                break;
             case 8:
+                maxScale = 26880.0f;
+                growStep = 1024.0f;
+                break;
             case 9:
+                maxScale = 26880.0f;
+                growStep = 1024.0f;
+                break;
             case 10:
+                maxScale = 26880.0f;
+                growStep = 1024.0f;
+                break;
             case 11:
+                maxScale = 26880.0f;
+                growStep = 1024.0f;
+                break;
             case 12:
+                maxScale = 26880.0f;
+                growStep = 1024.0f;
+                break;
             case 13:
+                maxScale = 26880.0f;
+                growStep = 1024.0f;
+                break;
+            default:
+                maxScale = 26880.0f;
+                growStep = 1024.0f;
                 break;
         }
-        obj->scale[0] += 1024.0f;
-        if (obj->scale[0] > 26880.0f) {
+        obj->scale[0] += growStep;
+        if (obj->scale[0] > maxScale) {
             obj->vars.mnemWater.fullFrames++;
             if (obj->vars.mnemWater.fullFrames > 25) {
-                obj->scale[0] = 26880.0f;
+                obj->scale[0] = maxScale;
                 gDialogVars.mnemPillars++;
                 obj->update = Obj_NoOp;
             }
         }
     }
 }
-#else
-INCLUDE_ASM("src/game/world/game", MnemWater_Update);
-#endif
 
 /* Subtracts `damage` from the health, down to 0. */
 void Obj_SubtractHealth(Object *obj, s32 damage) {

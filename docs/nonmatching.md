@@ -169,6 +169,7 @@ Checks that find this kind of bug:
 | `Dissolve_Update` | `step = 1 << 10;` just before the row loop; a block-local `color` in each TLUT loop; texrect y written `(row * height) << 2`, no `y0`/`y1` |
 | `Obj_DrawModelScroll` | one mask variable per axis (`maskS`, `maskT`) instead of a shared `mask` |
 | `Draw3DSprite` | the colour bytes extracted with the shift and `&= 0xFF` as separate statements; `sMax`/`tMax` = 0x7C0 as two variables set before the depth test; an unused `f32 d[3]` for the ROM's frame; one `LoadSpriteTex32` call per depth arm, through a 4-argument function-pointer cast (the ROM passes `$a3 = 0`) |
+| `MnemWater_Update` | one call per condition pair; the second switch with a body per case (see Switches) |
 | `Satyr_Collide` | each `if (damage == 0 \|\| fabsf(d) > range[i]) return result;` split into two returns; the limits' if/else tests `obj->update == Actor_SpellHitUpdate \|\| obj->spellHit != 0` (see "Reading the priorities off the dumps") |
 | `Minotaur_Collide` | `pushOther` is a local copy of the parameter, declared after `shielded`; the rush case clears it in both arms of its `gPlayerInvulnTimer` test and ends with its own limits and `break` (see "A stack argument loaded at its first use") |
 | `DrawGourBall`, `Obj_DrawDisc` | the loop angle is a new value each pass, `a = (prev + step) & 0xFFFF;`, copied back with `prev = a;` after the two calls; `prev = 0;` before `step` is computed; `Obj_DrawDisc` adds the buffer offset in place (`v = vtxBuf; v += ...;`) (see "A saved register taken through a copy") |
@@ -605,7 +606,8 @@ block, invert the condition (`Player_Slide`).
 
 - The ROM keeps blocks apart that our C shares through `goto` or identical case bodies:
   `ModelActor_Draw` (a second inlined player block),
-  `Mojo_LoadLevel` (about 50 per-case `gMojoObjectSlot` stores), `MnemWater_Update`.
+  `Mojo_LoadLevel` (about 50 per-case `gMojoObjectSlot` stores), `MnemWater_Update` (matched: a
+  call per condition pair, `if (A) { call; growing = 1; } else if (B) { call; growing = 1; }`).
   Write the bodies out per case, and set per-case values at the end of each case so the tails
   differ.
 - The ROM merges tails that ours keeps apart: `Thief_Contact`, `Minotaur_Collide`,
@@ -713,7 +715,12 @@ jump from `A` into the `C` test (its label has one use), so values loaded for `A
   compare tree (`FrontEnd_MenuUpdate`, 86 → 41 rows).
 - An explicit `case 7:` next to `default:` reshapes trees (`Camera_SetMode`).
 - `== 7, < 8, == N` trees come from a `switch`, and an if-chain can be one (`DazeFx_Spawn`).
-- The ROM keeps even an empty `switch` as a jump table (`MnemWater_Update`).
+- The ROM keeps even an empty `switch` as a jump table (`MnemWater_Update`, matched): each case
+  has its own body setting the same locals used after the switch (`maxScale = 26880.0f;
+  growStep = 1024.0f;`). Consecutive cases with identical bodies are grouped into one range at
+  expand time and become a compare tree; cases that only `break` have their table turned into a
+  `j` by jump.c (all entries equal); separate bodies that jump2 merges keep the `jr` with every
+  entry at the same address.
 
 **Loops.**
 
@@ -822,6 +829,14 @@ that sets `$a0` to another value comes from one call per branch, merged by jump2
 
 **`u8` locals are not widened.** This compiler keeps them in QImode: an add needs no `andi`, the
 mask appears at each use, and a spilled one gets a byte stack slot (`sb`/`lbu`).
+
+**A parameter copied to `$s` at its first use.** When the ROM copies an argument to a saved
+register only in a later block, the source assigned the parameter to a local there
+(`target = targetArg;` just before the lock-on test, `Player_ChooseAttack`).
+
+**One variable per switch case for a call result.** A local reused across cases is global to the
+allocator and is copied out of `$v0`; per-case locals (`herc`, `iolaus`, `serena`) stay in `$v0`,
+and jump2 merges the identical tails (`Player_Switch`).
 
 **A parameter loaded late in the prologue.** When the ROM loads a stack argument after the first
 body load, the source copied it into a local declared last (`s32 pushOther = pushArg;`,
