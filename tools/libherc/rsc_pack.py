@@ -1,8 +1,10 @@
 """Build the resource archive from assets/<ver>/rsc/ (the files and manifest `rsc_split` wrote).
 
-    PYTHONPATH=tools python3 -m libherc.rsc_pack SRC_DIR OUT.bin [--cache DIR]
+    PYTHONPATH=tools python3 -m libherc.rsc_pack SRC_DIR OUT.bin [--override DIR] [--cache DIR]
 
 Each entry is encoded from its file (codecs.py) and compressed with zlib 1.0.8 (deflate.py).
+A file (or `rsc.json`) present in the override directory is read instead of the one in SRC_DIR:
+a mod commits only the files it changes (overrides/<ver>/rsc/, docs/assets.md).
 The cache directory keeps every entry's data and stream, so an unchanged entry is not
 compressed again.
 """
@@ -16,18 +18,21 @@ from pathlib import Path
 from . import archive, codecs, deflate
 
 
-def pack(src: Path, out: Path, cache: Path) -> int:
-    manifest = json.loads((src / "rsc.json").read_text())["entries"]
+def pack(src: Path, out: Path, cache: Path, override: Path | None = None) -> int:
+    def path(name: str) -> Path:
+        return override / name if override and (override / name).exists() else src / name
+
+    manifest = json.loads(path("rsc.json").read_text())["entries"]
     cache.mkdir(parents=True, exist_ok=True)
     sizes, todo, streams = [], [], {}
     for k, row in enumerate(manifest):
         if row["id"] != k:
-            sys.exit(f"{src}/rsc.json: entry {k} has id {row['id']}")
+            sys.exit(f"{path('rsc.json')}: entry {k} has id {row['id']}")
         rtype = codecs.RAW if row["file"].endswith(".bin") else codecs.codec(row["type"])
         try:
-            data = rtype.encode((src / row["file"]).read_bytes(), row)
+            data = rtype.encode(path(row["file"]).read_bytes(), row)
         except ValueError as exc:
-            sys.exit(f"{src / row['file']}: {exc}")
+            sys.exit(f"{path(row['file'])}: {exc}")
         sizes.append(len(data))
         raw = archive.padded(data)
         cbin, cz = cache / f"{k:04d}.bin", cache / f"{k:04d}.z"
@@ -50,9 +55,10 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("src", type=Path)
     ap.add_argument("out", type=Path)
+    ap.add_argument("--override", type=Path, help="files here replace those in SRC_DIR")
     ap.add_argument("--cache", type=Path, help="default: OUT's directory / rsc_cache")
     a = ap.parse_args()
-    return pack(a.src, a.out, a.cache or a.out.parent / "rsc_cache")
+    return pack(a.src, a.out, a.cache or a.out.parent / "rsc_cache", a.override)
 
 
 if __name__ == "__main__":

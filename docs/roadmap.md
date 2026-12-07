@@ -398,5 +398,6 @@ the packed assets.
   sound effect tables and the songs: the export modules decode them; each needs an encoder that
   writes the same bytes
 - [ ] models and animations: a lossless editable form (the glTF export is a view)
-- [ ] `dev-qol`: where edited assets live (`make split` rewrites `assets/<ver>/`, and ROM-derived
-  files are not committed): e.g. committed overrides or patches applied after the split
+- [x] mods: `overrides/<ver>/` replaces split files at the same path when the build packs; a mod
+  branch (from `dev-qol` or `dev`) commits only the files it changes (`docs/assets.md`)
+- [x] string tables named by set and language (`0529_strings_credits_en.txt`)

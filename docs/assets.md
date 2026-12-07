@@ -48,6 +48,23 @@ Not yet converted (packed as `.bin`): models, animations, dialog scripts, levels
 the sound effect tables and the songs. The export modules below decode all of them; a codec needs
 an encoder that writes the same bytes back.
 
+## Overrides (mods)
+
+A file under `overrides/<ver>/` replaces the file at the same path under `assets/<ver>/` when the
+build packs (`make split` never touches `overrides/`). A mod branch commits only the files it
+changes there; `master` and `dev` have none.
+
+- Resources: `overrides/<ver>/rsc/<file>` with the name the split writes
+  (`overrides/us/rsc/0529_strings_credits_en.txt`). To add or retype resources, also put a full
+  `rsc.json` there (it replaces the split's; new entries go at the end, with the next IDs).
+- Wave banks: `overrides/<ver>/audio/bankN/samples/NNN.aifc`, and `bank.json` to add samples or
+  change their parameters.
+- Raw segments: `overrides/<ver>/audio/seq_NN.bin`, `audio/bankN_tbl.bin`, ...
+- A size change moves what follows in ROM, so it needs the shiftable build (`dev`).
+
+The build lists the override files in `build/<ver>/overrides.list`, so adding or removing one
+rebuilds what it packs into.
+
 ## Export
 
 `PYTHONPATH=tools python3 -m libherc.extract` reads a ROM and writes each asset's original bytes, plus a converted

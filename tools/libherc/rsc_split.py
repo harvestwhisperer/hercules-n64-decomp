@@ -21,7 +21,7 @@ import re
 import shutil
 from pathlib import Path
 
-from . import archive, codecs, images, romdata
+from . import archive, codecs, images, romdata, strings
 from .romdata import rsc
 
 
@@ -42,7 +42,11 @@ def contexts(ver: str, datas: list[bytes]) -> tuple[list[str], dict[int, dict], 
             ctx[i]["dims"] = (side, side)
     for ci, (tl, _) in images.tlut_pairs(ver, ents, types).items():
         ctx[ci].update(tlut=tl, tlut_data=datas[tl])
-    return types, ctx, images.names(ver, ents)
+    names = images.names(ver, ents)
+    for set_name, ids in strings.sets(ver, ents).items():
+        for lang, rid in enumerate(ids):
+            names[rid] = f"{set_name} {rsc.LANGS[lang]}"
+    return types, ctx, names
 
 
 def split(ver: str, blob: bytes, out: Path) -> dict:
