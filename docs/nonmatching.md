@@ -160,6 +160,9 @@ Checks that find this kind of bug:
 | `Warrior_Collide` | `goto hit` from the defeated path; knock-back `angle = 0x4000 - ABS(angle); downTimer = ABS(angle) >> 11;` (no temporary); the parameter renamed `pushArg` and copied into a local `pushOther` declared last; locals declared `push, result, canHurt, inHitFrames, shielded, isAres` |
 | `Warrior_ChooseAttack` | one if/else-if chain with a single `return circling;` (no early returns); case 3 as `if (!IN_RANGE(...)) SPECIAL1 else SWING2` like case 2; `if (!(guRandom() & 1)) LUNGE1 else LUNGE3`; `attack = guRandom() % 5; switch (attack)` |
 | `Warrior_Fight` | `move = 1` set inside each arm of case 0; each lunge arm sets `animSpeed`; `timer` declared before `move`; block-local `{ s32 fwd = speed * K; ... }` in 9 places; one `AngleApproach` call per arm after `heading = obj->rotY & 0xFFFF;` |
+| `ParticleGen_UpdateShots` | `rnd = RandRange(...); size = rnd + 3.0f;` in both case-7 arms, `rnd` a function-scope float |
+| `ParticleGen_UpdateRise` | the `pos[1]` update written first, then `pos[0]`, `pos[2]` |
+| `Weather_Draw`, `Ambient_Draw` | the per-vertex fill (below); `s16` coordinate locals with corner-major quad stores; image `texels`/`depth` read into locals before `gDPPipeSync`; `width << 6` written in the loop; `baseY = 0.0f`; a separate counter `j` for the corner loop; the setup order `vtx` before `p` (Ambient) |
 | `Satyr_Collide` | each `if (damage == 0 \|\| fabsf(d) > range[i]) return result;` split into two returns; the limits' if/else tests `obj->update == Actor_SpellHitUpdate \|\| obj->spellHit != 0` (see "Reading the priorities off the dumps") |
 | `Minotaur_Collide` | `pushOther` is a local copy of the parameter, declared after `shielded`; the rush case clears it in both arms of its `gPlayerInvulnTimer` test and ends with its own limits and `break` (see "A stack argument loaded at its first use") |
 | `DrawGourBall`, `Obj_DrawDisc` | the loop angle is a new value each pass, `a = (prev + step) & 0xFFFF;`, copied back with `prev = a;` after the two calls; `prev = 0;` before `step` is computed; `Obj_DrawDisc` adds the buffer offset in place (`v = vtxBuf; v += ...;`) (see "A saved register taken through a copy") |
@@ -428,7 +431,7 @@ Examples:
 
 - `Credits_Draw`: `i = 168; y = i - count * 5`.
 - `Weather_Draw`: `f32 baseY = 0.0f`, as `Ambient_Draw` already has (657 → 590 rows; the float
-  instructions then match).
+  instructions then match; matched with "A per-vertex fill" below).
 - `DrawGourBall`: `k = n` after a loop.
 - `Obj_DrawDisc`: `vtx = v` just before the stores.
 
@@ -758,6 +761,21 @@ declaring the variable inside a `{ }` block around its uses makes it local, and 
 the ROM has `trunc.w.s $f2, $f0` in a shared tail, the source converted in each arm (one call per
 arm) and cross-jumping merged them (`Warrior_Fight`'s `AngleApproach`).
 
+**A conversion through a variable set in two arms.** When the ROM's `x = (f32)call() + K` gives
+the literal `K` the lower `$f` register and the conversion the higher one, the call result went
+through a function-scope float set in both arms (`rnd = RandRange(0, 7); size = rnd + 3.0f;`).
+It is then a global pseudo, and local-alloc gives the constant its register first
+(`ParticleGen_UpdateShots`).
+
+**A per-vertex fill.** When the vertex pointer advances by 16 per vertex, a copy
+(`move $a2, vtx`) is made just before the first increment for `gSPVertex`, and a second
+induction pointer sits at the offset of the last field stored (+0xA is `tc[1]`), the source was
+`start = vtx;` then four blocks of `vtx->v.ob[..]`, `vtx->v.cn[..]`, `vtx->v.tc[..]`, `vtx++;`,
+then `gSPVertex(..., start, 4, 0)`. Vertex and corner coordinates in `s16` locals keep a
+truncated value in one register and its negation in another (`Weather_Draw` 285 → 0 rows from
+that alone), and image fields loaded above the display-list stores were read into locals first
+(`Weather_Draw`, `Ambient_Draw`).
+
 **A parameter loaded late in the prologue.** When the ROM loads a stack argument after the first
 body load, the source copied it into a local declared last (`s32 pushOther = pushArg;`,
 `Warrior_Collide`).
@@ -771,8 +789,7 @@ later. A modified parameter itself stays in its incoming slot.
 These are recurring differences without a recipe yet. They are the most valuable targets,
 because one solution would apply to several functions.
 
-- **Float register reuse.** The ROM reuses a dead literal's `$f` register
-  (`ParticleGen_UpdateShots`). In `AmbientParticle_Fall` this came from reused local variables
+- **Float register reuse.** The ROM reuses a dead literal's `$f` register. In `AmbientParticle_Fall` this came from reused local variables
   (see "Float locals reused for intermediates" above); in `Fire_Create` from a quotient computed
   into a block-local register, and in `Satyr_Stranded` from a copy of the closing statement in
   one arm (both in "Identical arms that jump2 merges" above).
@@ -791,7 +808,6 @@ because one solution would apply to several functions.
   `i*4` / `i*0x20` (`NoteMenu_Draw`, `Save_WriteSlot`, `Sector_Load`).
 - **A `mult` by a constant held in a register** (`Dialog_Update`: `145 + (i+1)*10`). The
   multiplier was probably a variable.
-- **Two vertex pointers per quad** (`vtx`, `vtx + 0xA`) in `Weather_Draw` and `Ambient_Draw`.
 - **An unfoldable select:** the ROM passes the field at 0x54 through `x ? x : 0` (`Serena_Update`);
   in `Serena_Actions` this was two calls (see "A select that is two calls").
 - **`ska_decode_key`:** the ROM's bit reader switches on the leftover bit count (1..7), with a

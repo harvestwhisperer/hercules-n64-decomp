@@ -5,8 +5,8 @@
 Visual effects: the player's attack effects (beams, glows, shock wave, column), the weather
 (snow/rain) object, flame and spark sprites, water ripples and splashes, the particle generator
 ("pgen") with its particle manager ("ptmgr"), hit effects, and the ambient particle field
-("amb"). All 66 functions are written in C: 62 match in all four versions, 4 are `NON_MATCHING`
-(readable C, ROM asm in the `#else`). The full build matches in us, pal, p1999 and p2000.
+("amb"). All 66 functions are written in C and match in all four versions (no `NON_MATCHING`
+left). The full build matches in us, pal, p1999 and p2000.
 
 Evidence:
 - Strings: "Unknown pgen type(a):(%d)\n" (`ParticleGen_Create`), "Unknown pgen type(b):(%d)\n" and
@@ -73,10 +73,10 @@ No internal TU boundary is supported:
 | `CyclopsShockwave_Update(obj)` | the same without the screen shake and `gSpellEffectCount` | `CyclopsShockwave_Create` | matching | — |
 | `FireSpell_Create(caster)` | column (type 0x4D, slot 0x6A, res 0x3A2, five images `sFireSpellImages[5]` 0x406..0x40A) at the caster, plus the ring (`FireSpellRing_Create`, slot 0x6F res 0x5DA, image `sFireSpellRingImage` res 0x3A3), sound 0x18 | `tu_6BA50/Hercules_Spells` | matching (`RES()`) | — |
 | `FireSpell_Update(obj)` | column update: widens by 3 until `unk_3C`, holds 50 frames, shrinks height by 2 to `unk_50`, then destroys itself and frees tag 0xD when `gSpellEffectCount` reaches 0; spins `unk_8 += 0x500` | (update) | matching | — |
-| `Weather_Create(state, vel, kind, intensity)` | creates the weather object (type 0x53): snow (kind 0) or rain streaks (kind 1), its drift, a 15x15 grid of cells (`sWeatherCells`) around the camera with random heights, a double-buffered vertex buffer | `Ambient_InitArea` | NON_MATCHING: store scheduling after the object is created (the creator issue) | — |
+| `Weather_Create(state, vel, kind, intensity)` | creates the weather object (type 0x53): snow (kind 0) or rain streaks (kind 1), its drift, a 15x15 grid of cells (`sWeatherCells`) around the camera with random heights, a double-buffered vertex buffer | `Ambient_InitArea` | matching | — |
 | `Weather_SetState(state, vel)` | sets the weather state `gWeatherState` and drift `gWeatherDrift` | `Weather_Update` | matching | — |
 | `Weather_Update(obj)` | weather update: rotating wind in areas 8/9, intensity fades toward the sector's `gSectorWeather` | (update) | matching | — |
-| `Weather_Draw(obj)` | weather draw: one textured quad per visible cell, cells wrap around the camera; returns 1 | (draw) | NON_MATCHING: register allocation | — |
+| `Weather_Draw(obj)` | weather draw: one textured quad per visible cell, cells wrap around the camera; returns 1 | (draw) | matching | — |
 | `WarpFx_CreateLayer(pos, slot)` | creates one model layer object (slots 0x73..0x76) at pos | `WarpFx_Create`, `level` | matching (`RES()`) | — |
 | `WarpFx_Create(pos)` | creates the four layers | `mojo` | matching | — |
 | `WarpFx_Update(obj)` | layer update: faces the camera, pulses alpha, rotates the model's texture coordinates | (update) | matching | — |
@@ -90,21 +90,21 @@ No internal TU boundary is supported:
 | `WadeRipple_Hide()` | hides the wading ripple `gWadeRipple` | tu_66C50, tu_6BA50, tu_72FD0 | matching | — |
 | `WadeRipple_Show(obj, color)` | persistent wading ripple (`gWadeRipple`) | tu_66C50, tu_6BA50, tu_72FD0 | matching (`RES()`, `ICON()`) | — |
 | `Splash_Update(obj)` | splash update | (update) | matching | — |
-| `Splash_Create(obj, color, high)` | water splash | tu_304C0, tu_66C50, tu_6BA50, tu_72FD0 | NON_MATCHING: allocation of the constant 1 in the final stores | — |
+| `Splash_Create(obj, color, high)` | water splash | tu_304C0, tu_66C50, tu_6BA50, tu_72FD0 | matching | — |
 | `Ripple_Update(obj)` | ripple update | (update) | matching | — |
 | `Sprite_Animate(obj)` | sprite frame animator over `gIconTable` | `Fire_Create`, `Spark_Update`, `WadeRipple_Show`, `Splash_Update`, tu_0A450 | matching | — |
 | `ParticleGen_Create(type, pos, rot, ...)` | particle generator ("pgen", type 0x56, `unk_170 = ParticleGen_Update`, priority 8): copies pos (3 floats) and rot (3 ints), keeps its parameters in `unk_2C..unk_50`, loads 1-2 textures by type into `unk_80`/`unk_84`; unknown types → "Unknown pgen type(a)" | ~30 (see summary) | matching (`RES()`) | `ParticleGen_Create` (tentative) |
-| `ParticleGen_Update(obj)` | its state machine ("ptmgr"): 0 allocates `unk_2C` × 0x44-byte particles (`unk_74`) and × 0x80 bytes of Vtx (`unk_78`), 1/3 run the updater of the type, 2 waits `unk_60` frames, frees both and destroys the object | (pre-update) | NON_MATCHING: `$s1`/`$s2` swapped | `ParticleGen_Update` (tentative) |
-| `ParticleGen_UpdateRise(obj)` | type 0x4E: rising particles with random drift, masked colour channels fade with height | `ParticleGen_Update` | NON_MATCHING: scheduling in the position update | — |
+| `ParticleGen_Update(obj)` | its state machine ("ptmgr"): 0 allocates `unk_2C` × 0x44-byte particles (`unk_74`) and × 0x80 bytes of Vtx (`unk_78`), 1/3 run the updater of the type, 2 waits `unk_60` frames, frees both and destroys the object | (pre-update) | matching | `ParticleGen_Update` (tentative) |
+| `ParticleGen_UpdateRise(obj)` | type 0x4E: rising particles with random drift, masked colour channels fade with height | `ParticleGen_Update` | matching | — |
 | `ParticleGen_UpdateBounce(obj)` | type 0x4D: thrown particles under gravity, bounce losing 1/4 of their speed | `ParticleGen_Update` | matching | — |
 | `ParticleGen_UpdateRing(obj)` | type 1: ring circling at radius `unk_38`, rising, growing, fading | `ParticleGen_Update` | matching | — |
-| `ParticleGen_UpdateSmoke(obj)` | types 0x4B/0x4C: smoke along the heading, rises, spins, grows, fades | `ParticleGen_Update` | NON_MATCHING: only a `modern-asn64` hazard-nop difference (see toolchain) | — |
-| `ParticleGen_UpdateDust(obj)` | type 3: one dust particle per frame with a shared fading alpha (`unk_44`); returns 2 when done | `ParticleGen_Update` | NON_MATCHING: `$s6`/`$s7` swapped | — |
+| `ParticleGen_UpdateSmoke(obj)` | types 0x4B/0x4C: smoke along the heading, rises, spins, grows, fades | `ParticleGen_Update` | matching | — |
+| `ParticleGen_UpdateDust(obj)` | type 3: one dust particle per frame with a shared fading alpha (`unk_44`); returns 2 when done | `ParticleGen_Update` | matching | — |
 | `ParticleGen_UpdateSparks(obj)` | type 4: falling, spinning sparks; with `unk_50` returns 2 after the last of `unk_2C` dies | `ParticleGen_Update` | matching | — |
 | `ParticleGen_UpdateOwnerBurst(obj)` | types 2/10/12: burst at the owner (`unk_38` an object, -999 a fixed spot, 0 `gPlayerNodePos`), fades over `unk_50` frames | `ParticleGen_Update` | matching | — |
-| `ParticleGen_UpdateShots(obj)` | types 7/8: boss shots from the owner (from node `*unk_4C` via `Obj_GetMtxWorldPos` for types 6/9) at the target; hitting the player within 100 (200 when `gBoss->unk_10 == 9`) calls `Obj_TakeDamage`, then per character `Hercules_TakeHit` / `Iolaus_TakeHit` / `Serena_TakeHit`; near a type 18 target turns into a spinning burst; `gPlayerInvulnTimer` disables the damage | `ParticleGen_Update` | NON_MATCHING: stack slots of three locals, one float register | — |
+| `ParticleGen_UpdateShots(obj)` | types 7/8: boss shots from the owner (from node `*unk_4C` via `Obj_GetMtxWorldPos` for types 6/9) at the target; hitting the player within 100 (200 when `gBoss->unk_10 == 9`) calls `Obj_TakeDamage`, then per character `Hercules_TakeHit` / `Iolaus_TakeHit` / `Serena_TakeHit`; near a type 18 target turns into a spinning burst; `gPlayerInvulnTimer` disables the damage | `ParticleGen_Update` | matching | — |
 | `ParticleGen_UpdateBurst(obj)` | types 5/6/11: burst at the generator, fades over `unk_38` frames; returns 2 when none is alive | `ParticleGen_Update` | matching | — |
-| `ParticleGen_Draw(obj)` | pgen draw: per live particle a view-space cull, RGBA16/32 texture load, 4 Vtx rolled by `Mtx3_RotateZ`, `gSP1Quadrangle(0, 3, 2, 1)` | (draw) | NON_MATCHING: register allocation | `ParticleGen_Draw` (tentative) |
+| `ParticleGen_Draw(obj)` | pgen draw: per live particle a view-space cull, RGBA16/32 texture load, 4 Vtx rolled by `Mtx3_RotateZ`, `gSP1Quadrangle(0, 3, 2, 1)` | (draw) | matching | `ParticleGen_Draw` (tentative) |
 | `HitEffect_Create(obj, target)` | melee hit effect: rumble, hit sound by target type, then a spark burst (`HitSpark_Create`) or pgen type 0xB, kept in `gHitEffect` (one at a time) | tu_304C0, tu_66C50, tu_6BA50 | matching | — |
 | `GlowDisc_Destroy(obj)` | destroy of the `GlowDisc_Create` object: frees `unk_78`, `Obj_Free` | (destroy) | matching | — |
 | `GlowDisc_Create(pos, color, count, scale)` | type 0x47 object drawn by `Obj_DrawDisc`: colour (default white), scale, zeroed buffer of (count + 1) × 32 bytes | `LightningSpell_Update`, braxis, level, npc, tu_46700 | matching | — |
@@ -114,7 +114,7 @@ No internal TU boundary is supported:
 | `AmbientParticle_Drift(p)` | mover: drift at a random speed | `Ambient_Update` | matching | — |
 | `AmbientParticle_Circle(p)` | mover: sinusoidal circling | `Ambient_Update` | matching | — |
 | `AmbientParticle_Fall(p)` | mover: falling and swaying (leaves); adds both the sin and cos terms to `pos[0]` (pos[2] probably meant) | `Ambient_Update` | matches: `dir` reused for the integer phase, `amp` local before the `sinf` call, `sway` in two statements | — |
-| `Ambient_Draw(obj)` | ambient draw: `G_RM_XLU_SURF`, textures cached by (frame, kind), camera-space quads wrapping around the camera; returns 1 | (draw) | NON_MATCHING: register allocation and scheduling | `Ambient_Draw` (tentative) |
+| `Ambient_Draw(obj)` | ambient draw: `G_RM_XLU_SURF`, textures cached by (frame, kind), camera-space quads wrapping around the camera; returns 1 | (draw) | matching | `Ambient_Draw` (tentative) |
 | `MayorGlow_Create(slot)` | model object type 0x51 (model 0x5DA, image 0x3A3 in `sMayorGlowImages`) | npc | matching (`RES()`) | — |
 | `CyclopsShockwave_Create(slot)` | model object type 0x4E, pre-update `CyclopsShockwave_Update`, sound emitter 0x15, image `gCyclopsShockwaveImage` (loaded by `Mojo_LoadLevel`) | tu_4A0E0 | matching | — |
 | `Ambient_InitArea(area)` | per-area ambient start: areas 8/9 weather (`Weather_Create`), others `Ambient_Create(1, kinds, grid)` | `tu_0A450/Area_Enter` | matching | `Ambient_InitArea` (tentative) |

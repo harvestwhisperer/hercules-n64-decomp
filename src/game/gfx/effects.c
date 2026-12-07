@@ -1091,8 +1091,6 @@ void Weather_Update(Object *obj) {
 
 /* Draws the weather: a textured quad for each of the 225 cells in front of the camera, the
  * cells drifting with the object's velocity and the camera and wrapping around it. */
-#ifdef NON_MATCHING
-/* Register allocation differs (the vertex pointer and cell loop). */
 s32 Weather_Draw(Object *obj) {
     f32 rot[3][3];
     f32 rotZ[3][3];
@@ -1107,29 +1105,33 @@ s32 Weather_Draw(Object *obj) {
     u8 g;
     u8 b;
     u8 a;
-    s32 sMax;
-    s32 tMax;
     Vtx *vtx;
+    Vtx *start;
     RscImage *image;
+    u8 *texels;
     s32 width;
     s32 height;
+    s32 depth;
     f32 (*cell)[3];
     f32 cx;
     f32 cz;
     f32 halfW;
     f32 halfH;
     s32 i;
-    s32 x;
-    s32 y;
-    s32 z;
+    s32 j;
+    s16 x;
+    s16 y;
+    s16 z;
+    f32 baseY;
 
-    vtx = obj->vars.weather.vtxBuf + (gFrameCount & 1) * 900;
+    vtx = obj->vars.weather.vtxBuf;
+    vtx += (gFrameCount & 1) * 900;
     Obj_SetDrawState(obj);
     r = obj->vars.weather.r;
     g = obj->vars.weather.g;
     b = obj->vars.weather.b;
-    camDelta[0] = camDelta[1] = camDelta[2] = 0.0f;
     a = obj->vars.weather.intensity;
+    camDelta[0] = camDelta[1] = camDelta[2] = 0.0f;
     if (obj->vars.weather.settleFrames != 0) {
         obj->vars.weather.settleFrames--;
     } else if (gPauseScreen == 0) {
@@ -1145,16 +1147,18 @@ s32 Weather_Draw(Object *obj) {
     image = rsc_get_data(obj->image);
     width = image->width;
     height = image->height;
+    texels = image->texels;
+    depth = image->depth;
     gDPPipeSync(gDisplayListHead++);
-    switch (image->depth) {
+    switch (depth) {
         case 16:
-            gDPLoadTextureBlock(gDisplayListHead++, image->texels, G_IM_FMT_RGBA, G_IM_SIZ_16b,
+            gDPLoadTextureBlock(gDisplayListHead++, texels, G_IM_FMT_RGBA, G_IM_SIZ_16b,
                                 width, height, 0, G_TX_CLAMP, G_TX_CLAMP, G_TX_NOMASK,
                                 G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             gDPSetTextureLUT(gDisplayListHead++, G_TT_NONE);
             break;
         case 32:
-            gDPLoadTextureBlock(gDisplayListHead++, image->texels, G_IM_FMT_RGBA, G_IM_SIZ_32b,
+            gDPLoadTextureBlock(gDisplayListHead++, texels, G_IM_FMT_RGBA, G_IM_SIZ_32b,
                                 width, height, 0, G_TX_CLAMP, G_TX_CLAMP, G_TX_NOMASK,
                                 G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             gDPSetTextureLUT(gDisplayListHead++, G_TT_NONE);
@@ -1163,6 +1167,7 @@ s32 Weather_Draw(Object *obj) {
 
     cx = sinf(gCamera->rotY * 3.1415927f / 32768.0f) * 1000.0f;
     cz = cosf(gCamera->rotY * 3.1415927f / 32768.0f) * 1000.0f;
+    baseY = 0.0f;
     if (obj->vars.weather.kind == 1) {
         /* streaks: turn the quad along the on-screen direction of motion */
         world[0] = obj->worldPos[0] + gCamera->worldPos[0];
@@ -1181,11 +1186,11 @@ s32 Weather_Draw(Object *obj) {
     if (obj->rotZ != 0) {
         v[0] = halfW * obj->scale[0];
         v[1] = halfH * obj->scale[1];
-        v[2] = 0.0f;
+        v[2] = baseY;
         Mtx3_Identity(rot);
         Mtx3_RotateZ(rotZ, rot, obj->rotZ * 3.1415927f / 32768.0f);
-        for (i = 0; i < 4; i++) {
-            switch (i) {
+        for (j = 0; j < 4; j++) {
+            switch (j) {
                 case 2:
                     v[1] = -v[1];
                     break;
@@ -1194,26 +1199,24 @@ s32 Weather_Draw(Object *obj) {
                     v[0] = -v[0];
                     break;
             }
-            quad[i][0] = v[0] * rotZ[0][0] + v[1] * rotZ[0][1];
-            quad[i][1] = v[0] * rotZ[1][0] + v[1] * rotZ[1][1];
+            quad[j][0] = v[0] * rotZ[0][0] + v[1] * rotZ[0][1];
+            quad[j][1] = v[0] * rotZ[1][0] + v[1] * rotZ[1][1];
         }
     } else {
         x = halfW * obj->scale[0];
         y = halfH * obj->scale[1];
         quad[0][0] = x;
-        quad[1][0] = -x;
-        quad[2][0] = -x;
-        quad[3][0] = x;
         quad[0][1] = y;
+        quad[1][0] = -x;
         quad[1][1] = y;
+        quad[2][0] = -x;
         quad[2][1] = -y;
+        quad[3][0] = x;
         quad[3][1] = -y;
     }
 
     cell = sWeatherCells;
-    sMax = width << 6;
-    tMax = height << 6;
-    for (i = 0; i < 15 * 15; i++, cell++) {
+    for (i = 0; i < 15 * 15; i++) {
         (*cell)[0] += camDelta[0] + obj->worldPos[0];
         (*cell)[1] += camDelta[1] + obj->worldPos[1];
         (*cell)[2] += camDelta[2] + obj->worldPos[2];
@@ -1228,56 +1231,61 @@ s32 Weather_Draw(Object *obj) {
         } else if ((*cell)[2] > cz + 1005.0f) {
             (*cell)[2] -= 2010.0f;
         }
-        if ((*cell)[1] < 0.0f + -400.0f) {
-            (*cell)[1] = (s32)((Rand() & 0x1FF) + 800) + 0.0f;
-        } else if ((*cell)[1] > 0.0f + 1312.0f) {
-            (*cell)[1] = (s32)((Rand() & 0x1FF) - 400) + 0.0f;
+        if ((*cell)[1] < baseY + -400.0f) {
+            (*cell)[1] = (s32)((Rand() & 0x1FF) + 800) + baseY;
+        } else if ((*cell)[1] > baseY + 1312.0f) {
+            (*cell)[1] = (s32)((Rand() & 0x1FF) - 400) + baseY;
         }
         z = v[2];
         x = v[0];
         y = v[1];
+        cell++;
         if (v[2] < fabsf(v[0]) || v[2] < fabsf(v[1]) || v[2] < 32.0f) {
             continue;
         }
-        vtx[0].v.ob[0] = quad[2][0] + x;
-        vtx[0].v.ob[1] = quad[2][1] + y;
-        vtx[0].v.ob[2] = z;
-        vtx[0].v.tc[0] = 0;
-        vtx[0].v.tc[1] = 0;
-        vtx[0].v.cn[0] = r;
-        vtx[0].v.cn[1] = g;
-        vtx[0].v.cn[2] = b;
-        vtx[0].v.cn[3] = a;
-        vtx[1].v.ob[0] = quad[3][0] + x;
-        vtx[1].v.ob[1] = quad[3][1] + y;
-        vtx[1].v.ob[2] = z;
-        vtx[1].v.tc[0] = sMax;
-        vtx[1].v.tc[1] = 0;
-        vtx[1].v.cn[0] = r;
-        vtx[1].v.cn[1] = g;
-        vtx[1].v.cn[2] = b;
-        vtx[1].v.cn[3] = a;
-        vtx[2].v.ob[0] = quad[0][0] + x;
-        vtx[2].v.ob[1] = quad[0][1] + y;
-        vtx[2].v.ob[2] = z;
-        vtx[2].v.tc[0] = sMax;
-        vtx[2].v.tc[1] = tMax;
-        vtx[2].v.cn[0] = r;
-        vtx[2].v.cn[1] = g;
-        vtx[2].v.cn[2] = b;
-        vtx[2].v.cn[3] = a;
-        vtx[3].v.ob[0] = quad[1][0] + x;
-        vtx[3].v.ob[1] = quad[1][1] + y;
-        vtx[3].v.ob[2] = z;
-        vtx[3].v.tc[0] = 0;
-        vtx[3].v.tc[1] = tMax;
-        vtx[3].v.cn[0] = r;
-        vtx[3].v.cn[1] = g;
-        vtx[3].v.cn[2] = b;
-        vtx[3].v.cn[3] = a;
-        gSPVertex(gDisplayListHead++, vtx, 4, 0);
+        start = vtx;
+        vtx->v.ob[0] = quad[2][0] + x;
+        vtx->v.ob[1] = quad[2][1] + y;
+        vtx->v.ob[2] = z;
+        vtx->v.cn[0] = r;
+        vtx->v.cn[1] = g;
+        vtx->v.cn[2] = b;
+        vtx->v.cn[3] = a;
+        vtx->v.tc[0] = 0;
+        vtx->v.tc[1] = 0;
+        vtx++;
+        vtx->v.ob[0] = quad[3][0] + x;
+        vtx->v.ob[1] = quad[3][1] + y;
+        vtx->v.ob[2] = z;
+        vtx->v.cn[0] = r;
+        vtx->v.cn[1] = g;
+        vtx->v.cn[2] = b;
+        vtx->v.cn[3] = a;
+        vtx->v.tc[0] = width << 6;
+        vtx->v.tc[1] = 0;
+        vtx++;
+        vtx->v.ob[0] = quad[0][0] + x;
+        vtx->v.ob[1] = quad[0][1] + y;
+        vtx->v.ob[2] = z;
+        vtx->v.cn[0] = r;
+        vtx->v.cn[1] = g;
+        vtx->v.cn[2] = b;
+        vtx->v.cn[3] = a;
+        vtx->v.tc[0] = width << 6;
+        vtx->v.tc[1] = height << 6;
+        vtx++;
+        vtx->v.ob[0] = quad[1][0] + x;
+        vtx->v.ob[1] = quad[1][1] + y;
+        vtx->v.ob[2] = z;
+        vtx->v.cn[0] = r;
+        vtx->v.cn[1] = g;
+        vtx->v.cn[2] = b;
+        vtx->v.cn[3] = a;
+        vtx->v.tc[0] = 0;
+        vtx->v.tc[1] = height << 6;
+        vtx++;
+        gSPVertex(gDisplayListHead++, start, 4, 0);
         gSP1Quadrangle(gDisplayListHead++, 0, 3, 2, 1, 0);
-        vtx += 4;
     }
     obj->worldPos[0] = 0.0f;
     obj->worldPos[1] = 0.0f;
@@ -1285,9 +1293,6 @@ s32 Weather_Draw(Object *obj) {
     TexState_Set(-1);
     return TRUE;
 }
-#else
-INCLUDE_ASM("src/game/gfx/effects", Weather_Draw);
-#endif
 
 /* Creates model layer slot (MSLOT_WARP_LAYER0..3) 200 above pos; its alpha pulses at its own rate. */
 Object *WarpFx_CreateLayer(f32 *pos, s32 slot) {
@@ -2024,8 +2029,6 @@ void ParticleGen_Update(Object *obj) {
 
 /* Type 78: particles rise from the generator, drifting randomly; colour channels selected by
  * fadeMask fade out with height, and each dies after rising riseHeight. */
-#ifdef NON_MATCHING
-/* Matches except for the scheduling of the position update (the x step is multiplied before z is truncated). */
 s32 ParticleGen_UpdateRise(Object *obj) {
     s32 count = obj->vars.pgen.maxCount;
     Particle *particles = obj->vars.pgen.particles;
@@ -2088,9 +2091,9 @@ s32 ParticleGen_UpdateRise(Object *obj) {
             if (p->active != 0) {
                 dx = p->vel[0] + RandRange(-120, 120);
                 dz = p->vel[2] + RandRange(-120, 120);
-                p->pos[2] += dz * gDeltaTicks / 100;
-                p->pos[0] += dx * gDeltaTicks / 100;
                 p->pos[1] += p->vel[1] * gDeltaTicks / 100.0f;
+                p->pos[0] += dx * gDeltaTicks / 100;
+                p->pos[2] += dz * gDeltaTicks / 100;
                 t = (p->pos[1] - (obj->worldPos[1] + obj->vars.pgen.cfg.rise.yOffset)) / obj->vars.pgen.cfg.rise.riseHeight;
                 if (obj->vars.pgen.cfg.rise.fadeMask & 1) {
                     p->color[0] = 0xFF - (u32)(t * 254.0f);
@@ -2114,9 +2117,6 @@ s32 ParticleGen_UpdateRise(Object *obj) {
     }
     return state;
 }
-#else
-INCLUDE_ASM("src/game/gfx/effects", ParticleGen_UpdateRise);
-#endif
 
 /* Type 77: particles thrown up with random horizontal speed fall back under gravity
  * and bounce on the generator's height, losing a quarter of their speed each time until it is
@@ -2641,9 +2641,6 @@ s32 ParticleGen_UpdateOwnerBurst(Object *obj) {
  * damages it and falls away (active 2); one near a type 18 target bursts into a large fading
  * spinning sprite (active 3). Spawns only in state 1; in state 3 the generator finishes (state 2)
  * once none is alive. */
-#ifdef NON_MATCHING
-/* Matches except for one float register pair in case 7: the ROM loads the 3.0f literal into $f0
- * and converts the RandRange result into $f2 (ours the other way round). */
 s32 ParticleGen_UpdateShots(Object *obj) {
     Object *target = obj->vars.pgen.cfg.shots.target;
     s32 count = obj->vars.pgen.maxCount;
@@ -2661,6 +2658,7 @@ s32 ParticleGen_UpdateShots(Object *obj) {
     f32 dist;
     f32 speed;
     f32 size;
+    f32 rnd;
     f32 range;
     f32 t;
     f32 dx;
@@ -2723,12 +2721,14 @@ s32 ParticleGen_UpdateShots(Object *obj) {
             switch (obj->vars.pgen.pgenType) {
                 case 7:
                     if (owner->vid == MSLOT_MNEM) {
-                        size = RandRange(0, 7) + 3.0f;
+                        rnd = RandRange(0, 7);
+                        size = rnd + 3.0f;
                         p->unk_3E = 0;
                         p->scaleX = size;
                         p->scaleY = size;
                     } else if (owner->vid == MSLOT_BRAXIS) {
-                        size = RandRange(2, 5) + 3.0f;
+                        rnd = RandRange(2, 5);
+                        size = rnd + 3.0f;
                         p->unk_3E = 0;
                         p->scaleX = size;
                         p->scaleY = size;
@@ -2850,9 +2850,6 @@ s32 ParticleGen_UpdateShots(Object *obj) {
     obj->vars.pgen.state = state;
     return state;
 }
-#else
-INCLUDE_ASM("src/game/gfx/effects", ParticleGen_UpdateShots);
-#endif
 
 /* Types 5, 6 and 11: a burst at the generator thrown out in random directions at speed
  * under gravity; colour channels selected by fadeMask fade over fadeFrames frames. Dead
@@ -3627,8 +3624,6 @@ void AmbientParticle_Fall(AmbientParticle *p) {
     }
 }
 
-#ifdef NON_MATCHING
-/* Register allocation and scheduling differ. */
 /* Draws the ambient particles as camera-facing textured quads (render mode XLU, no z-buffer);
  * the field moves with the camera and particles that leave it wrap around. Returns 1. */
 s32 Ambient_Draw(Object *obj) {
@@ -3643,9 +3638,11 @@ s32 Ambient_Draw(Object *obj) {
     u8 *texels;
     s32 width;
     s32 height;
+    s32 depth;
     s32 i;
     s32 j;
     Vtx *vtx;
+    Vtx *start;
     s32 lastFrame;
     AmbientParticle *p;
     s32 lastType;
@@ -3655,12 +3652,12 @@ s32 Ambient_Draw(Object *obj) {
     f32 aheadZ;
     f32 hw;
     f32 hh;
-    s32 sx;
-    s32 sy;
+    s16 sx;
+    s16 sy;
     s32 lo;
-    s32 x;
-    s32 y;
-    s32 z;
+    s16 x;
+    s16 y;
+    s16 z;
     u8 r;
     u8 g;
     u8 b;
@@ -3669,8 +3666,9 @@ s32 Ambient_Draw(Object *obj) {
 
     lastFrame = -1;
     lastType = -1;
+    vtx = obj->vars.ambient.vtxBuf;
+    vtx += obj->vars.ambient.particleCount * (gFrameCount & 1) * 4;
     p = sAmbientParticles;
-    vtx = &obj->vars.ambient.vtxBuf[obj->vars.ambient.particleCount * (gFrameCount & 1) * 4];
     halfW = obj->vars.ambient.halfWidth;
     fieldH = obj->vars.ambient.fieldHeight;
     Obj_SetDrawState(obj);
@@ -3683,13 +3681,13 @@ s32 Ambient_Draw(Object *obj) {
         camDelta[2] = -(gCamera->worldPos[2] - gCamera->prevPos[2]);
     }
     Mtx3_Identity(rot0);
-    baseY = 0.0f;
-    v[0] = v[1] = v[2] = baseY;
+    v[0] = v[1] = v[2] = 0.0f;
     scale[0] = scale[1] = scale[2] = 1.0f;
     RotMat_Load(v, rot0, 0, scale);
     aheadX = sinf(gCamera->rotY * 3.1415927f / 32768.0f) * 1000.0f;
     i = 0;
     aheadZ = cosf(gCamera->rotY * 3.1415927f / 32768.0f) * 1000.0f;
+    baseY = 0.0f;
     for (; i < obj->vars.ambient.particleCount; i++) {
         if (p->frame != lastFrame || p->type != lastType) {
             lastFrame = p->frame;
@@ -3698,8 +3696,9 @@ s32 Ambient_Draw(Object *obj) {
             width = img->width;
             texels = img->texels;
             height = img->height;
+            depth = img->depth;
             gDPPipeSync(gDisplayListHead++);
-            switch (img->depth) {
+            switch (depth) {
                 case 16:
                     gDPLoadTextureBlock(gDisplayListHead++, texels, G_IM_FMT_RGBA, G_IM_SIZ_16b, width,
                                         height, 0, G_TX_CLAMP, G_TX_CLAMP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD,
@@ -3739,12 +3738,12 @@ s32 Ambient_Draw(Object *obj) {
             sx = hw * p->scaleX;
             sy = hh * p->scaleY;
             corners[0][0] = sx;
-            corners[1][0] = -sx;
-            corners[2][0] = -sx;
-            corners[3][0] = sx;
             corners[0][1] = sy;
+            corners[1][0] = -sx;
             corners[1][1] = sy;
+            corners[2][0] = -sx;
             corners[2][1] = -sy;
+            corners[3][0] = sx;
             corners[3][1] = -sy;
         }
         p->pos[0] += camDelta[0] + obj->worldPos[0];
@@ -3767,54 +3766,58 @@ s32 Ambient_Draw(Object *obj) {
         } else if (fieldH + 0x200 + baseY < p->pos[1]) {
             p->pos[1] = lo + (Rand() & 0x1FF) + baseY;
         }
+        z = v[2];
+        x = v[0];
+        y = v[1];
         r = p->color[0];
         g = p->color[1];
         b = p->color[2];
         a = p->color[3];
-        z = v[2];
-        x = v[0];
-        y = v[1];
         p++;
         if (!(v[2] < fabsf(v[0])) && !(v[2] < fabsf(v[1])) && !(v[2] < 32.0f)) {
-            vtx[0].v.ob[0] = corners[2][0] + x;
-            vtx[0].v.ob[1] = corners[2][1] + y;
-            vtx[0].v.ob[2] = z;
-            vtx[0].v.tc[0] = 0;
-            vtx[0].v.tc[1] = 0;
-            vtx[0].v.cn[0] = r;
-            vtx[0].v.cn[1] = g;
-            vtx[0].v.cn[2] = b;
-            vtx[0].v.cn[3] = a;
-            vtx[1].v.ob[0] = corners[3][0] + x;
-            vtx[1].v.ob[1] = corners[3][1] + y;
-            vtx[1].v.ob[2] = z;
-            vtx[1].v.tc[0] = width << 6;
-            vtx[1].v.tc[1] = 0;
-            vtx[1].v.cn[0] = r;
-            vtx[1].v.cn[1] = g;
-            vtx[1].v.cn[2] = b;
-            vtx[1].v.cn[3] = a;
-            vtx[2].v.ob[0] = corners[0][0] + x;
-            vtx[2].v.ob[1] = corners[0][1] + y;
-            vtx[2].v.ob[2] = z;
-            vtx[2].v.tc[0] = width << 6;
-            vtx[2].v.tc[1] = height << 6;
-            vtx[2].v.cn[0] = r;
-            vtx[2].v.cn[1] = g;
-            vtx[2].v.cn[2] = b;
-            vtx[2].v.cn[3] = a;
-            vtx[3].v.ob[0] = corners[1][0] + x;
-            vtx[3].v.ob[1] = corners[1][1] + y;
-            vtx[3].v.ob[2] = z;
-            vtx[3].v.tc[0] = 0;
-            vtx[3].v.tc[1] = height << 6;
-            vtx[3].v.cn[0] = r;
-            vtx[3].v.cn[1] = g;
-            vtx[3].v.cn[2] = b;
-            vtx[3].v.cn[3] = a;
-            gSPVertex(gDisplayListHead++, vtx, 4, 0);
+            start = vtx;
+            vtx->v.ob[0] = corners[2][0] + x;
+            vtx->v.ob[1] = corners[2][1] + y;
+            vtx->v.ob[2] = z;
+            vtx->v.cn[0] = r;
+            vtx->v.cn[1] = g;
+            vtx->v.cn[2] = b;
+            vtx->v.cn[3] = a;
+            vtx->v.tc[0] = 0;
+            vtx->v.tc[1] = 0;
+            vtx++;
+            vtx->v.ob[0] = corners[3][0] + x;
+            vtx->v.ob[1] = corners[3][1] + y;
+            vtx->v.ob[2] = z;
+            vtx->v.cn[0] = r;
+            vtx->v.cn[1] = g;
+            vtx->v.cn[2] = b;
+            vtx->v.cn[3] = a;
+            vtx->v.tc[0] = width << 6;
+            vtx->v.tc[1] = 0;
+            vtx++;
+            vtx->v.ob[0] = corners[0][0] + x;
+            vtx->v.ob[1] = corners[0][1] + y;
+            vtx->v.ob[2] = z;
+            vtx->v.cn[0] = r;
+            vtx->v.cn[1] = g;
+            vtx->v.cn[2] = b;
+            vtx->v.cn[3] = a;
+            vtx->v.tc[0] = width << 6;
+            vtx->v.tc[1] = height << 6;
+            vtx++;
+            vtx->v.ob[0] = corners[1][0] + x;
+            vtx->v.ob[1] = corners[1][1] + y;
+            vtx->v.ob[2] = z;
+            vtx->v.cn[0] = r;
+            vtx->v.cn[1] = g;
+            vtx->v.cn[2] = b;
+            vtx->v.cn[3] = a;
+            vtx->v.tc[0] = 0;
+            vtx->v.tc[1] = height << 6;
+            vtx++;
+            gSPVertex(gDisplayListHead++, start, 4, 0);
             gSP1Quadrangle(gDisplayListHead++, 0, 3, 2, 1, 0);
-            vtx += 4;
         }
     }
     obj->worldPos[0] = 0.0f;
@@ -3823,9 +3826,6 @@ s32 Ambient_Draw(Object *obj) {
     TexState_Set(-1);
     return 1;
 }
-#else
-INCLUDE_ASM("src/game/gfx/effects", Ambient_Draw);
-#endif
 
 /* Creates the slot's model object (resource 0x5DA) drawn by Obj_DrawModelAnimTex, with texture
  * resource 0x3A3; OBJ_TYPE_UNK_81. */
