@@ -36,16 +36,18 @@ tools/setup/setup_libmus.py                     # libmus source (proprietary, gi
 make split VERSION=us && make VERSION=us        # also p1999, p2000, pal (needs a host cc for tools/deflate108)
 make all-versions                               # split + build + verify all four
 make progress VERSION=us                        # matched-code report; tools/progress.py = all four
-make SHIFTABLE=1 VERSION=us                     # build/us/shift/: same objects, layout free to move
-make shift-check VERSION=us                     # shifted link + tools/shift_check.py
+make verify VERSION=us                          # code and data vs the ROM (tools/verify_code.py)
+make shift-check VERSION=us                     # link with SHIFT_PAD=0x10 + tools/shift_check.py
 ```
 
 ROMs (`baserom.z64`, `baserom-pal.z64`, `prototype-1999.z64`, `prototype-2000.z64`) sit in the repo
 root, untracked.
-`make` ends with `OK ...` or a list of differences: on `dev` the assets are rebuilt with zero
-padding, so it checks the ROM up to the end of the code (`tools/verify_code.py`). Splat only
-splits (asm, assets, its own reference linker script in `build/<ver>/splat/`); the link comes from
-`spec`. Every ROM is padded and gets new header CRCs (`tools/romfix.py`).
+On `dev` every build is shiftable: `make` links the ROM without the original layout's fixed
+pieces (`rom_pad`, libultra label addresses), pads it and recomputes the header CRCs
+(`tools/romfix.py`). `make verify` ends with `OK ...` or a list of differences: the assets are
+rebuilt with zero padding, so it checks the ROM up to the end of the code
+(`tools/verify_code.py`). Splat only splits (asm, assets, its own reference linker script in
+`build/<ver>/splat/`); the link comes from `spec`.
 
 ## Branches
 

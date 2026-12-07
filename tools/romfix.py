@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""Finish a shiftable ROM: pad it and write the header checksums.
+"""Finish a ROM: pad it and write the header checksums.
 
     tools/romfix.py ROM [--size BYTES]
 
 The ROM is padded with 0xFF up to `--size` (default: the next multiple of 4 MiB, at least the
 retail 16 MiB) and CRC1/CRC2 at 0x10 are recomputed for its IPL3 (ipl3checksum detects the CIC).
-The default build links the original header and `rom_pad`; its assets are rebuilt, so its
-checksums are recomputed too.
+The build links the original header, whose checksums no longer hold once anything moved.
 """
 from __future__ import annotations
 

@@ -4,7 +4,7 @@
     tools/shift_check.py VERSION
 
 Compares the default build (build/<ver>/hercules.<ver>.elf, `make`) with a shifted one
-(build/<ver>/shift/, `make SHIFTABLE=1 SHIFT_PAD=0x10`: 0x10 bytes inserted at the start of each
+(build/<ver>/shift/, `make SHIFT_PAD=0x10`: 0x10 bytes inserted at the start of each
 section class of the main segment, so .rodata, .text, .data and .bss each move by a different
 amount, and every later ROM segment moves too). The shifted ELF keeps its relocations
 (--emit-relocs). For every input section the two builds have:

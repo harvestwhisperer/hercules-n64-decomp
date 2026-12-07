@@ -5,8 +5,8 @@ is shifted (see the last column); `pal` has `.rodata` +0x80, game `.text` growin
 and everything from rspboot on at exactly +0x620 (`.bss` at vram `0x800BC5E0`, same size;
 resource archive at `0xBD1E0`; audio at us −0xE220). The authoritative split is `config/<ver>/splat.<ver>.yaml`;
 per-TU ranges live in `atlas/tus.csv`. The link follows `spec` (object order, section classes),
-which `tools/mkldscript.py` turns into the linker script; it reproduces this layout, and a
-`SHIFTABLE=1` build (branch `dev`) lets it move (`docs/roadmap.md` step 10).
+which `tools/mkldscript.py` turns into the linker script; it reproduces this layout, and the
+build of branch `dev` lets it move (`docs/roadmap.md` step 10).
 
 ## Boot
 

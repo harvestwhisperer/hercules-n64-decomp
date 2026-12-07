@@ -1,11 +1,12 @@
 # Hercules: The Legendary Journeys (N64) decompilation
 #
 #   make split   [VERSION=us|p1999|p2000|pal]   regenerate asm/ + assets/ with splat
-#   make         [VERSION=...]                  build and check the code against the original ROM
-#                                               (assets rebuilt with zero padding: tools/verify_code.py)
-#   make SHIFTABLE=1 [SHIFT_PAD=0x10]           build that does not need the original layout:
-#                                               build/<ver>/shift/, header CRC recomputed, no
-#                                               ROM compare; SHIFT_PAD moves everything (test)
+#   make         [VERSION=...]                  build the ROM: shiftable (code, data and assets
+#                                               free to move), padded, header CRC recomputed
+#   make verify  [VERSION=...]                  check the code against the original ROM (the assets
+#                                               are rebuilt with zero padding: tools/verify_code.py)
+#   make SHIFT_PAD=0x10                         link with that many bytes inserted at the start of
+#                                               each section class, into build/<ver>/shift/ (test)
 #   make shift-check [VERSION=...]              link with SHIFT_PAD and check every address moved
 #   make all-versions                       split + build + verify every version
 #   make clean / distclean
@@ -47,11 +48,10 @@ CONFIG    := config/$(VERSION)
 SPLAT_YAML:= $(CONFIG)/splat.$(VERSION).yaml
 
 # The ROM layout is `spec`: cpp with the version macro, then tools/mkldscript.py writes the
-# linker script. SHIFTABLE=1 links the same objects into build/<ver>/shift/ (spec: -DSHIFTABLE).
-SHIFTABLE ?= 0
-ifeq ($(SHIFTABLE),1)
+# linker script. SHIFT_PAD links the same objects into build/<ver>/shift/ (spec: -DSHIFT_PAD).
+ifdef SHIFT_PAD
 OUT_DIR := $(BUILD_DIR)/shift
-SPEC_DEFINES := -DSHIFTABLE $(if $(SHIFT_PAD),-DSHIFT_PAD=$(SHIFT_PAD))
+SPEC_DEFINES := -DSHIFT_PAD=$(SHIFT_PAD)
 else
 OUT_DIR := $(BUILD_DIR)
 SPEC_DEFINES :=
@@ -76,10 +76,6 @@ LDFLAGS := -T $(LD_SCRIPT) -T config/n64_fixed_syms.ld -T config/bounds.ld -T $(
            --no-warn-rwx-segments
 # keep the relocations in the ELF for tools/verify_code.py and tools/shift_check.py
 LDFLAGS += --emit-relocs
-ifneq ($(SHIFTABLE),1)
-# the atlas names of libultra's local labels, at their ROM addresses (symbols for the tools only)
-LDFLAGS += -T $(BUILD_DIR)/lib/libultra/labels.ld
-endif
 
 # C: SN cc1n64 (GCC 2.7.2 Build 0001) -O2 -G0; asn64 syntax via modern-asn64 + GNU as (docs/compiler.md)
 CPP     := $(CROSS)cpp
@@ -112,11 +108,7 @@ O_FILES := $(sort $(shell $(SPEC_CPP) $(SPEC) 2>/dev/null | $(SPEC_SUBST) | \
 .PHONY: all split verify progress print-cpp clean distclean all-versions atlas lint shift-check FORCE
 .DEFAULT_GOAL := all
 
-ifeq ($(SHIFTABLE),1)
 all: $(ROM)
-else
-all: verify
-endif
 
 split:
 	$(PYTHON) tools/atlas/atlas.py gen
@@ -224,11 +216,12 @@ verify: $(ROM)
 	@$(PYTHON) tools/verify_code.py $(ROM) $(ELF) $(BASEROM)
 
 all-versions:
-	@set -e; for v in $(VERSIONS); do $(MAKE) --no-print-directory split VERSION=$$v; $(MAKE) --no-print-directory VERSION=$$v; done
+	@set -e; for v in $(VERSIONS); do $(MAKE) --no-print-directory split VERSION=$$v; $(MAKE) --no-print-directory VERSION=$$v verify; done
 
 # link with SHIFT_PAD (every section class moves) and check that every address in the ROM moved
 shift-check:
-	$(MAKE) --no-print-directory VERSION=$(VERSION) SHIFTABLE=1 SHIFT_PAD=0x10
+	$(MAKE) --no-print-directory VERSION=$(VERSION)
+	$(MAKE) --no-print-directory VERSION=$(VERSION) SHIFT_PAD=0x10
 	$(PYTHON) tools/shift_check.py $(VERSION)
 
 # matched-code report for VERSION (tools/progress.py builds and verifies it first)

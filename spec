@@ -444,11 +444,3 @@ beginseg
     include "$(BUILD_DIR)/assets/$(VERSION)/audio/p1999_extra.o"
 endseg
 #endif
-
-/* Filler up to the cartridge size; a shiftable build pads the ROM itself (tools/romfix.py). */
-#if !defined(SHIFTABLE)
-beginseg
-    name "rom_pad"
-    include "$(BUILD_DIR)/assets/$(VERSION)/rom_pad.o"
-endseg
-#endif
