@@ -2,7 +2,7 @@
 
 ## Summary
 
-Screen fades. One state variable `gFadeState` (`.data`, 0..8) and one level `gFadeLevel`
+Screen fades. One state variable `gFadeState` (`.data`, 0..8) and one level `sFadeLevel`
 (`.bss`, 0 = clear .. 255 = opaque). All 6 functions are C and byte-match in all four versions.
 
 Three kinds of fade, started by `Fade_Start(out, kind)` and advanced/drawn once per frame by
@@ -30,7 +30,7 @@ step; kind 1 also fades the music (`Audio_SetMusicFade(-(music volume / 14 or / 
 `Audio_FadeOut(23)` when fading out.
 
 Data owned: `gFadeState` (`.data` 0x800B4BC0, label 0xC bytes, only the first word used here),
-`sFadeEmblemAngle` (f32, set to 0 and fed to 8 unused `sinf`/`cosf` calls), `gFadeLevel` (`.bss`,
+`sFadeEmblemAngle` (f32, set to 0 and fed to 8 unused `sinf`/`cosf` calls), `sFadeLevel` (`.bss`,
 0x40-byte piece, one s32 used). `.rodata`: the 4-byte zero initializer of `Fade_Update`'s
 `u8 color[4]` (+4 pad) and its jump table; both now emitted by the compiler.
 
@@ -67,14 +67,14 @@ In C: one `#if defined(VERSION_PAL)` block of `RES_FADE_*` defines at the top of
 | `Fade_Stop` | `Fade_Stop` | tentative | level 0, state 0 (called by `fatal_error`) |
 | `Fade_Update` | `Fade_Update` | tentative | state machine above, once per frame |
 | `Fade_DrawEmblem` | `Fade_DrawEmblem` | tentative | draws the 64x64 "H" image |
-| `gFadeLevel` | `gFadeLevel` | tentative | 0..255, alpha of every fade draw (scope: only fade uses it) |
+| `sFadeLevel` | `sFadeLevel` | tentative | 0..255, alpha of every fade draw (scope: only fade uses it) |
 | `sFadeEmblemAngle` | `sFadeEmblemAngle` | tentative | sin/cos argument, only fade uses it |
 
 ## Proposed atlas changes
 
 - `gFadeState` (`.data` 0x800B4BC0): only the first word is used by this TU; size 4 (the next
   two words are unreferenced zero words).
-- `gFadeLevel`: s32, size 4 (`.bss` piece is 0x40).
+- `sFadeLevel`: s32, size 4 (`.bss` piece is 0x40).
 - `sFadeEmblemAngle`: f32, scope static.
 - Local macros in `fade.c`: `RES_FADE_*` (resource IDs per version), `DISSOLVE_*` (commands of
   `Dissolve_Update`'s 5th argument: 0 step, 1 start, 2 draw, 3 reset) and `FADE_*` state values.

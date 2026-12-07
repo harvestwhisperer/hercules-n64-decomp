@@ -2,7 +2,7 @@
 #include "ultra64.h"
 #include "types/actor.h"
 
-static WalkPath gSerenaPath[1]; /* scripted walk path; area 0x3D's 11 points run past its end */
+static WalkPath sSerenaPath[1]; /* scripted walk path; area 0x3D's 11 points run past its end */
 
 #include "src/game/actors/ares.h"
 #include "src/game/core/audio.h"
@@ -1820,7 +1820,7 @@ void Serena_LockedUpdate(Object *obj) {
     obj->worldPos[1] = gFloorY;
 }
 
-/* Walks the scripted path `path` (gSerenaPath), point pathPoint, with the controls locked; after its
+/* Walks the scripted path `path` (sSerenaPath), point pathPoint, with the controls locked; after its
  * last point (one earlier during a demo, which then sets gDemoEnded) gives control back. */
 void Serena_WalkPath(Object *obj) {
     f32 dx;
@@ -1830,15 +1830,15 @@ void Serena_WalkPath(Object *obj) {
     f32 px, pz;
 
     Obj_SavePos(obj);
-    px = gSerenaPath[obj->vars.serena.path].pts[obj->vars.serena.pathPoint].x;
-    pz = gSerenaPath[obj->vars.serena.path].pts[obj->vars.serena.pathPoint].z;
+    px = sSerenaPath[obj->vars.serena.path].pts[obj->vars.serena.pathPoint].x;
+    pz = sSerenaPath[obj->vars.serena.path].pts[obj->vars.serena.pathPoint].z;
     dx = obj->worldPos[0] - px;
     dz = obj->worldPos[2] - pz;
     if (sqrtf(dx * dx + dz * dz) < 100.0f) {
         obj->vars.serena.pathPoint++;
         demo = gDemoPlaying;
         skip = demo != 0;
-        if (obj->vars.serena.pathPoint >= gSerenaPath[obj->vars.serena.path].count - skip) {
+        if (obj->vars.serena.pathPoint >= sSerenaPath[obj->vars.serena.path].count - skip) {
             if (demo != 0) {
                 gDemoEnded = 1;
             } else {
@@ -1889,22 +1889,22 @@ static const Vec3f sSerenaDemo3Path[11] = {
 void Serena_InitPath(Object *obj) {
     switch (gCurrentArea) {
         case AREA_MNEMLAIR:
-            gSerenaPath[0].count = 1;
-            gSerenaPath[0].pts[0] = sSerenaMnemlairPath[0];
+            sSerenaPath[0].count = 1;
+            sSerenaPath[0].pts[0] = sSerenaMnemlairPath[0];
             break;
         case AREA_DEMO3:
-            gSerenaPath[0].count = 11;
-            gSerenaPath[0].pts[0] = sSerenaDemo3Path[0];
-            gSerenaPath[0].pts[1] = sSerenaDemo3Path[1];
-            gSerenaPath[0].pts[2] = sSerenaDemo3Path[2];
-            gSerenaPath[0].pts[3] = sSerenaDemo3Path[3];
-            gSerenaPath[0].pts[4] = sSerenaDemo3Path[4];
-            gSerenaPath[0].pts[5] = sSerenaDemo3Path[5];
-            gSerenaPath[0].pts[6] = sSerenaDemo3Path[6];
-            gSerenaPath[0].pts[7] = sSerenaDemo3Path[7];
-            gSerenaPath[0].pts[8] = sSerenaDemo3Path[8];
-            gSerenaPath[0].pts[9] = sSerenaDemo3Path[9];
-            gSerenaPath[0].pts[10] = sSerenaDemo3Path[10];
+            sSerenaPath[0].count = 11;
+            sSerenaPath[0].pts[0] = sSerenaDemo3Path[0];
+            sSerenaPath[0].pts[1] = sSerenaDemo3Path[1];
+            sSerenaPath[0].pts[2] = sSerenaDemo3Path[2];
+            sSerenaPath[0].pts[3] = sSerenaDemo3Path[3];
+            sSerenaPath[0].pts[4] = sSerenaDemo3Path[4];
+            sSerenaPath[0].pts[5] = sSerenaDemo3Path[5];
+            sSerenaPath[0].pts[6] = sSerenaDemo3Path[6];
+            sSerenaPath[0].pts[7] = sSerenaDemo3Path[7];
+            sSerenaPath[0].pts[8] = sSerenaDemo3Path[8];
+            sSerenaPath[0].pts[9] = sSerenaDemo3Path[9];
+            sSerenaPath[0].pts[10] = sSerenaDemo3Path[10];
             obj->vars.serena.path = 0;
             obj->vars.serena.pathPoint = 0;
             obj->update = Serena_WalkPath;

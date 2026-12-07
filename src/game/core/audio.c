@@ -9,12 +9,12 @@ static s32 D_80103A70;
 static s32 sSfxNextVolume; /* volume of the next AUDIO_CMD_PLAY_SFX effect */
 static s32 sSfxNextPan; /* pan of the next AUDIO_CMD_PLAY_SFX(0_VOL) effect */
 static musHandle sSfxHandle; /* effect started by AUDIO_CMD_START_HELD_SFX0 */
-static musHandle gSongHandle; /* playing song */
-static s32 gCurSong; /* loaded song, -1 = none */
-static s32 gSongTempo; /* song tempo */
-static OSThread gAudioThread; /* audio thread, followed by its 0x800-byte stack */
+static musHandle sSongHandle; /* playing song */
+static s32 sCurSong; /* loaded song, -1 = none */
+static s32 sSongTempo; /* song tempo */
+static OSThread sAudioThread; /* audio thread, followed by its 0x800-byte stack */
 static s32 sAudioStack[512];
-static ThreadCmd gAudioCmdRing[16]; /* command ring; its address is the stack top */
+static ThreadCmd sAudioCmdRing[16]; /* command ring; its address is the stack top */
 static s32 sAudioCmdNext; /* next command slot */
 static s32 D_801044C4;
 static s32 D_801044C8;
@@ -32,10 +32,10 @@ static u8 sSfxBank2[2704]; /* effect bank 2 (bank4_tbl) */
 static u8 sSfxPtrBank0[25800]; /* bank2 pointer table */
 static u8 sSfxPtrBank1[25304]; /* bank3 pointer table */
 static u8 sSfxPtrBank2[16000]; /* bank4 pointer table */
-static u8 gSongBuffer[18600]; /* loaded song */
-static u8 gAudioHeap[131104]; /* libmus heap */
-static OSMesgQueue gAudioCmdQueue; /* commands for the audio thread */
-static u8 gMusicPtrBank[38000]; /* bank1 (music) pointer table */
+static u8 sSongBuffer[18600]; /* loaded song */
+static u8 sAudioHeap[131104]; /* libmus heap */
+static OSMesgQueue sAudioCmdQueue; /* commands for the audio thread */
+static u8 sMusicPtrBank[38000]; /* bank1 (music) pointer table */
 static OSMesg sAudioCmdMesgBuf[16];
 static s32 D_801453B8[3];
 
@@ -155,16 +155,16 @@ extern s32 gSfxFadeStep; /* effects volume change per frame */
 void Audio_Init(void) {
     D_801044C4 = 0;
     sAudioCmdNext = 0;
-    osCreateMesgQueue(&gAudioCmdQueue, sAudioCmdMesgBuf, 16);
-    osCreateThread(&gAudioThread, 4, Audio_ThreadMain, NULL, gAudioCmdRing, 15);
-    osStartThread(&gAudioThread);
+    osCreateMesgQueue(&sAudioCmdQueue, sAudioCmdMesgBuf, 16);
+    osCreateThread(&sAudioThread, 4, Audio_ThreadMain, NULL, sAudioCmdRing, 15);
+    osStartThread(&sAudioThread);
 }
 
 /* Posts a command to the audio thread. */
 void Audio_SendCmd(s32 cmd, s32 arg) {
-    gAudioCmdRing[sAudioCmdNext].arg = arg;
-    gAudioCmdRing[sAudioCmdNext].cmd = cmd;
-    osSendMesg(&gAudioCmdQueue, &gAudioCmdRing[sAudioCmdNext], OS_MESG_BLOCK);
+    sAudioCmdRing[sAudioCmdNext].arg = arg;
+    sAudioCmdRing[sAudioCmdNext].cmd = cmd;
+    osSendMesg(&sAudioCmdQueue, &sAudioCmdRing[sAudioCmdNext], OS_MESG_BLOCK);
     sAudioCmdNext++;
     if (sAudioCmdNext == 16) {
         sAudioCmdNext = 0;
@@ -180,12 +180,12 @@ void Audio_ThreadMain(void *arg) {
 
     Audio_InitMusic();
     Audio_LoadFxBanks();
-    gCurSong = -1;
-    gSongHandle = 0;
+    sCurSong = -1;
+    sSongHandle = 0;
     D_801044C8 = 0;
-    gSongTempo = 128;
+    sSongTempo = 128;
     while (TRUE) {
-        osRecvMesg(&gAudioCmdQueue, (OSMesg *)&msg, OS_MESG_BLOCK);
+        osRecvMesg(&sAudioCmdQueue, (OSMesg *)&msg, OS_MESG_BLOCK);
         cmd = msg->cmd;
         val = msg->arg;
         switch (cmd) {
@@ -199,29 +199,29 @@ void Audio_ThreadMain(void *arg) {
                 MusSetMasterVolume(MUSFLAG_SONGS | MUSFLAG_EFFECTS, val);
                 break;
             case AUDIO_CMD_PLAY_SONG: /* play a song (restart it if it is the loaded one and has ended) */
-                if (val == gCurSong) {
-                    if (gSongHandle != 0) {
+                if (val == sCurSong) {
+                    if (sSongHandle != 0) {
                         break;
                     }
-                    gSongHandle = MusStartSong(gSongBuffer);
-                    MusHandleSetTempo(gSongHandle, gSongTempo);
+                    sSongHandle = MusStartSong(sSongBuffer);
+                    MusHandleSetTempo(sSongHandle, sSongTempo);
                 } else {
-                    if (gSongHandle != 0) {
-                        MusHandleStop(gSongHandle, 0);
-                        gSongHandle = 0;
+                    if (sSongHandle != 0) {
+                        MusHandleStop(sSongHandle, 0);
+                        sSongHandle = 0;
                     }
-                    Audio_LoadSong(val, gSongBuffer);
-                    gCurSong = val;
-                    gSongHandle = MusStartSong(gSongBuffer);
-                    MusHandleSetTempo(gSongHandle, gSongTempo);
+                    Audio_LoadSong(val, sSongBuffer);
+                    sCurSong = val;
+                    sSongHandle = MusStartSong(sSongBuffer);
+                    MusHandleSetTempo(sSongHandle, sSongTempo);
                 }
                 break;
             case AUDIO_CMD_STOP_SONG: /* stop the song */
-                if (gSongHandle != 0) {
-                    MusHandleStop(gSongHandle, 0);
-                    gSongHandle = 0;
-                    gCurSong = -1;
-                    gSongTempo = 128;
+                if (sSongHandle != 0) {
+                    MusHandleStop(sSongHandle, 0);
+                    sSongHandle = 0;
+                    sCurSong = -1;
+                    sSongTempo = 128;
                 }
                 break;
             case AUDIO_CMD_PLAY_SFX0:
@@ -257,19 +257,19 @@ void Audio_ThreadMain(void *arg) {
                 sSfxNextReverb = val;
                 break;
             case AUDIO_CMD_SONG_TEMPO:
-                gSongTempo = val;
-                if (gSongHandle != 0) {
-                    MusHandleSetTempo(gSongHandle, val);
+                sSongTempo = val;
+                if (sSongHandle != 0) {
+                    MusHandleSetTempo(sSongHandle, val);
                 }
                 break;
             case AUDIO_CMD_SONG_VOLUME:
-                if (gSongHandle != 0) {
-                    MusHandleSetVolume(gSongHandle, val);
+                if (sSongHandle != 0) {
+                    MusHandleSetVolume(sSongHandle, val);
                 }
                 break;
             case AUDIO_CMD_SONG_PAN:
-                if (gSongHandle != 0) {
-                    MusHandleSetPan(gSongHandle, val);
+                if (sSongHandle != 0) {
+                    MusHandleSetPan(sSongHandle, val);
                 }
                 break;
             case AUDIO_CMD_EMITTER_PLAY: { /* start, repeat or update a sound emitter's effect */
@@ -673,15 +673,15 @@ void Audio_InitMusic(void) {
     }
     while (osPiGetStatus() != 0) {
     }
-    PiDmaRead(CART(audio_bank1_ptr_ROM_START), gMusicPtrBank,
+    PiDmaRead(CART(audio_bank1_ptr_ROM_START), sMusicPtrBank,
               CART(audio_bank1_ptr_ROM_END) - CART(audio_bank1_ptr_ROM_START), 1);
     config.control_flag = 0;
     config.channels = 24;
     config.sched = &gSched;
     config.thread_priority = 119;
-    config.heap = gAudioHeap;
+    config.heap = sAudioHeap;
     config.heap_length = 0x20020;
-    config.ptr = gMusicPtrBank;
+    config.ptr = sMusicPtrBank;
     config.default_fxbank = NULL;
     config.fifo_length = 128;
     config.wbk = (u8 *)CART(audio_bank1_wave_ROM_START);
@@ -857,11 +857,11 @@ void Audio_RestoreSfxVolumeNow(void) {
 
 /* Stops the song at once (not through the audio thread). */
 void Audio_StopSongNow(void) {
-    if (gSongHandle != 0) {
-        MusHandleStop(gSongHandle, 0);
-        gCurSong = -1;
-        gSongHandle = 0;
-        gSongTempo = 128;
+    if (sSongHandle != 0) {
+        MusHandleStop(sSongHandle, 0);
+        sCurSong = -1;
+        sSongHandle = 0;
+        sSongTempo = 128;
     }
 }
 

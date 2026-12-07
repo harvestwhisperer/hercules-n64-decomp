@@ -7,8 +7,8 @@ keeps it as is (it matches the ROM). Names are the current atlas names and `Obje
 ## Memory overruns
 
 - The lightning spell writes 17 entries into the 15-entry `gSpellEffects`.
-- Area 0x3D's walk path has 11 points; `gSerenaPath` (`WalkPath`) holds 9, so the last two run
-  0x18 bytes into pause's `gPauseSavedFov`.
+- Area 0x3D's walk path has 11 points; `sSerenaPath` (`WalkPath`) holds 9, so the last two run
+  0x18 bytes into pause's `sPauseSavedFov`.
 
 ## Words shared by generic and per-type code
 

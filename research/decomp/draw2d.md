@@ -17,7 +17,7 @@ Evidence:
   each cell marks the glyph width (`Font_MeasureGlyphs` stores one past the first set pixel). The
   glyph cell is loaded with `gDPLoadTextureBlock` (`G_IM_FMT_I`, 8-bit), skipping that marker row,
   and drawn with `gSPTextureRectangle` in the prim color (`(PRIM - 0) * TEXEL0`). Cursor
-  `gTextX/68`, glyph widths `gGlyphWidths[256]`, current font `gFontId` (`.bss` of another
+  `sTextX/68`, glyph widths `sGlyphWidths[256]`, current font `gFontId` (`.bss` of another
   TU; `tu_272F0` resets it to -1). Callers: dialog, save menus, pause, front end, HUD
   (`tu_0A450/Hud_Update`), credits.
 - Images (resources in `docs/resources.md`): CI8 + 256-color TLUT (`gDPLoadTLUT_pal256`,
@@ -109,9 +109,9 @@ Findings worth a look elsewhere:
 | `gFontDigits` | `gFontDigits` | tentative | font descriptor (8x10 digits) |
 | `gFontDigitsGlyphs` | `gFontDigitsGlyphs` | tentative | 14 8x10 I8 cells, pointed to by `gFontDigits` |
 | `gFont0Glyphs` | `gFont0Glyphs` | tentative | pointed to by `gFont0` |
-| `gGlyphWidths` | `gGlyphWidths` | tentative | 256 bytes, filled by `Font_MeasureGlyphs` |
-| `gFontGlyphs` | `gFontGlyphs` | tentative | current font cells |
-| `gTextX` / `gTextY` | `gTextX` / `gTextY` | tentative | cursor |
+| `sGlyphWidths` | `sGlyphWidths` | tentative | 256 bytes, filled by `Font_MeasureGlyphs` |
+| `sFontGlyphs` | `sFontGlyphs` | tentative | current font cells |
+| `sTextX` / `sTextY` | `sTextX` / `sTextY` | tentative | cursor |
 | `gFontWidth` / `gFontHeight` | `gFontWidth` / `gFontHeight` | tentative | current cell size |
 | `gTextR` / `gTextG` / `gTextB` | `gTextR` / `gTextG` / `gTextB` | tentative | text color setters |
 | `Font` | `Font` | tentative | "Bad fontid" + layout |
@@ -123,7 +123,7 @@ Findings worth a look elsewhere:
   `gFont0+0x2`, `gFont0+0x4`, `gFont0+0x8`, `gFont0+0xC`, `gFontDigits+0x2`, `gFontDigits+0x4`,
   `gFontDigits+0x8`, `gFontDigits+0xC` (the C reads them as struct members; they stay as labels in the
   generated `.data` only).
-- `gFontDigitsGlyphs`: size 0x460 (`u8[14][10][8]`). `gGlyphWidths`: `u8[256]`.
+- `gFontDigitsGlyphs`: size 0x460 (`u8[14][10][8]`). `sGlyphWidths`: `u8[256]`.
 - `gFontHeight` is a 0xC label: only its first word (font height) is read; the next two words
   (4, 10) and `D_800B43C0`'s trailing words (0, 0, 0xFF, 0xFF, 0.25f) are unreferenced.
 - `.rodata` now emitted by the compiler (no labels in the build): `D_80001510` ("Bad fontid"),
@@ -145,7 +145,7 @@ Findings worth a look elsewhere:
   height = 256;` before a `switch` (`DrawScrollingTile`), `width + 1` as a divisor gives the ROM's
   `div` instead of a reciprocal multiply (`DrawI8Mask`), `width`, `lines`, `count` set at the
   top of `DrawScrollingPanorama`.
-- A load + store of a global with no visible change (`gTextY`) is `y += dy` with a local
+- A load + store of a global with no visible change (`sTextY`) is `y += dy` with a local
   `dy = 0`; gcc drops `D = D` and `D += 0`.
 - `Font_MeasureGlyphs`: inner `while` (not `for`) so the "found" branch is not predicted taken
   (`beqz` with the fall-through filling the delay slot); `&glyphs[i * size]` instead of a second
@@ -162,7 +162,7 @@ Findings worth a look elsewhere:
 ## Identification pass (data)
 
 - `gFont0`/`gFontDigits` 0x10 each (`Font` → `Font`), `gFontDigitsGlyphs` 0x460,
-  `gGlyphWidths` 0x100. `Font.unk_4` (10 for font 0, 99 for the digits) is copied to `D_800B43C0`
+  `sGlyphWidths` 0x100. `Font.unk_4` (10 for font 0, 99 for the digits) is copied to `D_800B43C0`
   and never read.
 - `gFontId` is declared once, in `draw2d.h` (`tu_272F0` resets it to -1).
 - Statics named in the rename map: dissolve state `sDissolveStep/Image/Tlut/Dir/Speed`

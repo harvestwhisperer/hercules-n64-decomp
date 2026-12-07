@@ -1,14 +1,18 @@
 """Build the resource archive from assets/<ver>/rsc/ (the files and manifest `rsc_split` wrote).
 
-    PYTHONPATH=tools python3 -m libherc.rsc_pack SRC_DIR OUT.bin [--cache DIR]
+    PYTHONPATH=tools python3 -m libherc.rsc_pack SRC_DIR OUT.bin [--override DIR] [--cache DIR]
 
 Each entry is encoded from its file (codecs.py) and compressed with zlib 1.0.8 (deflate.py).
-The cache directory keeps every entry's data and stream, so an unchanged entry is not
-compressed again.
+A file (or `rsc.json`) present in the override directory is read instead of the one in SRC_DIR:
+a mod commits only the files it changes (overrides/<ver>/rsc/, docs/assets.md).
+The cache directory keeps every entry's stream with a hash of what it was encoded from (its
+manifest row and files, and the libherc modules), so an unchanged entry is neither encoded
+nor compressed again.
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -16,33 +20,56 @@ from pathlib import Path
 from . import archive, codecs, deflate
 
 
-def pack(src: Path, out: Path, cache: Path) -> int:
-    manifest = json.loads((src / "rsc.json").read_text())["entries"]
+def pack(src: Path, out: Path, cache: Path, override: Path | None = None) -> int:
+    def path(name: str) -> Path:
+        return override / name if override and (override / name).exists() else src / name
+
+    # the encoders: a change to any libherc module invalidates the cache
+    tools = hashlib.sha1(b"".join(p.read_bytes() for p in sorted(Path(__file__).parent.glob("*.py")))).digest()
+
+    def inputs(row: dict) -> bytes:
+        """Everything the entry is encoded from: the encoders, its manifest row and its file(s)."""
+        h = hashlib.sha1(tools + json.dumps(row, sort_keys=True).encode())
+        f = row["file"]
+        names = [""]
+        if f.endswith("/"):
+            names = sorted({p.name for d in (src, override) if d and (d / f).is_dir() for p in (d / f).iterdir()})
+        for n in names:
+            h.update(n.encode() + b"\0" + path(f + n).read_bytes())
+        return h.digest()
+
+    manifest = json.loads(path("rsc.json").read_text())["entries"]
     cache.mkdir(parents=True, exist_ok=True)
-    sizes, todo, streams = [], [], {}
+    sizes, todo, streams, encoded = [], [], {}, 0
     for k, row in enumerate(manifest):
         if row["id"] != k:
-            sys.exit(f"{src}/rsc.json: entry {k} has id {row['id']}")
+            sys.exit(f"{path('rsc.json')}: entry {k} has id {row['id']}")
+        key = inputs(row)
+        ckey, cbin, cz = (cache / f"{k:04d}{x}" for x in (".key", ".bin", ".z"))
+        if ckey.exists() and cz.exists() and cbin.exists() and ckey.read_bytes() == key:
+            sizes.append(int.from_bytes(cbin.read_bytes()[-4:], "big"))
+            streams[k] = cz.read_bytes()
+            continue
         rtype = codecs.RAW if row["file"].endswith(".bin") else codecs.codec(row["type"])
         try:
-            data = rtype.encode((src / row["file"]).read_bytes(), row)
-        except ValueError as exc:
-            sys.exit(f"{src / row['file']}: {exc}")
+            if row["file"].endswith("/"):
+                data = rtype.encode(lambda name: path(row["file"] + name).read_bytes(), row)
+            else:
+                data = rtype.encode(path(row["file"]).read_bytes(), row)
+        except (ValueError, KeyError) as exc:
+            sys.exit(f"{path(row['file'])}: {exc!r}")
+        encoded += 1
         sizes.append(len(data))
-        raw = archive.padded(data)
-        cbin, cz = cache / f"{k:04d}.bin", cache / f"{k:04d}.z"
-        if cz.exists() and cbin.exists() and cbin.read_bytes() == raw:
-            streams[k] = cz.read_bytes()
-        else:
-            todo.append((k, raw))
-    for (k, raw), z in zip(todo, deflate.compress_many([raw for _, raw in todo])):
-        (cache / f"{k:04d}.bin").write_bytes(raw)
+        todo.append((k, key, archive.padded(data), len(data)))
+    for (k, key, raw, size), z in zip(todo, deflate.compress_many([t[2] for t in todo])):
+        (cache / f"{k:04d}.bin").write_bytes(raw + size.to_bytes(4, "big"))
         (cache / f"{k:04d}.z").write_bytes(z)
+        (cache / f"{k:04d}.key").write_bytes(key)
         streams[k] = z
     blob = archive.pack(sizes, [streams[k] for k in range(len(manifest))])
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_bytes(blob)
-    print(f"{out}: {len(manifest)} resources, {len(todo)} compressed")
+    print(f"{out}: {len(manifest)} resources, {encoded} encoded and compressed")
     return 0
 
 
@@ -50,9 +77,10 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("src", type=Path)
     ap.add_argument("out", type=Path)
+    ap.add_argument("--override", type=Path, help="files here replace those in SRC_DIR")
     ap.add_argument("--cache", type=Path, help="default: OUT's directory / rsc_cache")
     a = ap.parse_args()
-    return pack(a.src, a.out, a.cache or a.out.parent / "rsc_cache")
+    return pack(a.src, a.out, a.cache or a.out.parent / "rsc_cache", a.override)
 
 
 if __name__ == "__main__":

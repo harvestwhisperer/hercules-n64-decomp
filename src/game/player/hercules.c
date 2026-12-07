@@ -2,7 +2,7 @@
 #include "ultra64.h"
 #include "types/actor.h"
 
-static WalkPath gHerculesPaths[8]; /* scripted walk paths */
+static WalkPath sHerculesPaths[8]; /* scripted walk paths */
 
 #include "src/game/actors/ares.h"
 #include "src/game/core/audio.h"
@@ -2803,7 +2803,7 @@ void Hercules_LockedUpdate(Object *obj) {
     }
 }
 
-/* Walks the scripted path move.walk.path (gHerculesPaths), point move.walk.point, with the controls locked; after its
+/* Walks the scripted path move.walk.path (sHerculesPaths), point move.walk.point, with the controls locked; after its
  * last point (one earlier during a demo, which then sets gDemoEnded) gives control back. */
 void Hercules_WalkPath(Object *obj) {
     f32 dx;
@@ -2816,15 +2816,15 @@ void Hercules_WalkPath(Object *obj) {
     if (obj->vars.hercules.hold.carried != NULL) {
         Obj_PutDown(obj, 1);
     }
-    px = gHerculesPaths[obj->vars.hercules.move.walk.path].pts[obj->vars.hercules.move.walk.point].x;
-    pz = gHerculesPaths[obj->vars.hercules.move.walk.path].pts[obj->vars.hercules.move.walk.point].z;
+    px = sHerculesPaths[obj->vars.hercules.move.walk.path].pts[obj->vars.hercules.move.walk.point].x;
+    pz = sHerculesPaths[obj->vars.hercules.move.walk.path].pts[obj->vars.hercules.move.walk.point].z;
     dx = obj->worldPos[0] - px;
     dz = obj->worldPos[2] - pz;
     if (sqrtf(dx * dx + dz * dz) < 100.0f) {
         obj->vars.hercules.move.walk.point++;
         demo = gDemoPlaying;
         skip = demo != 0;
-        if (obj->vars.hercules.move.walk.point >= gHerculesPaths[obj->vars.hercules.move.walk.path].count - skip) {
+        if (obj->vars.hercules.move.walk.point >= sHerculesPaths[obj->vars.hercules.move.walk.path].count - skip) {
             if (demo != 0) {
                 gDemoEnded = 1;
             } else {
@@ -2897,75 +2897,75 @@ static const Vec3f D_800061E8 = { 5250.0f, 0.0f, 5540.0f };
 void Hercules_InitPaths(Object *obj) {
     switch (gCurrentArea) {
         case AREA_FARM:
-            gHerculesPaths[0].count = 3;
-            gHerculesPaths[0].pts[0] = D_8000602C;
-            gHerculesPaths[0].pts[1] = D_80006038;
-            gHerculesPaths[0].pts[2] = D_80006044;
-            gHerculesPaths[1].count = 4;
-            gHerculesPaths[1].pts[0] = D_80006038;
-            gHerculesPaths[1].pts[1] = D_8000602C;
-            gHerculesPaths[1].pts[2] = D_80006050;
-            gHerculesPaths[1].pts[3] = D_8000605C;
+            sHerculesPaths[0].count = 3;
+            sHerculesPaths[0].pts[0] = D_8000602C;
+            sHerculesPaths[0].pts[1] = D_80006038;
+            sHerculesPaths[0].pts[2] = D_80006044;
+            sHerculesPaths[1].count = 4;
+            sHerculesPaths[1].pts[0] = D_80006038;
+            sHerculesPaths[1].pts[1] = D_8000602C;
+            sHerculesPaths[1].pts[2] = D_80006050;
+            sHerculesPaths[1].pts[3] = D_8000605C;
             break;
         case AREA_CAVE:
-            gHerculesPaths[0].count = 1;
-            gHerculesPaths[0].pts[0] = D_80006068;
-            gHerculesPaths[1].count = 2;
-            gHerculesPaths[1].pts[0] = D_80006074;
-            gHerculesPaths[1].pts[1] = D_80006080;
-            gHerculesPaths[2].count = 3;
-            gHerculesPaths[2].pts[0] = D_80006074;
-            gHerculesPaths[2].pts[1] = D_8000608C;
-            gHerculesPaths[2].pts[2] = D_80006098;
+            sHerculesPaths[0].count = 1;
+            sHerculesPaths[0].pts[0] = D_80006068;
+            sHerculesPaths[1].count = 2;
+            sHerculesPaths[1].pts[0] = D_80006074;
+            sHerculesPaths[1].pts[1] = D_80006080;
+            sHerculesPaths[2].count = 3;
+            sHerculesPaths[2].pts[0] = D_80006074;
+            sHerculesPaths[2].pts[1] = D_8000608C;
+            sHerculesPaths[2].pts[2] = D_80006098;
             break;
         case AREA_PORTICUS:
-            gHerculesPaths[0].count = 4;
-            gHerculesPaths[0].pts[0] = D_800060A4;
-            gHerculesPaths[0].pts[1] = D_800060B0;
-            gHerculesPaths[0].pts[2] = D_800060BC;
-            gHerculesPaths[0].pts[3] = D_800060C8;
-            gHerculesPaths[1].count = 4;
-            gHerculesPaths[1].pts[0] = D_800060D4;
-            gHerculesPaths[1].pts[1] = D_800060E0;
-            gHerculesPaths[1].pts[2] = D_800060EC;
-            gHerculesPaths[1].pts[3] = D_800060F8;
+            sHerculesPaths[0].count = 4;
+            sHerculesPaths[0].pts[0] = D_800060A4;
+            sHerculesPaths[0].pts[1] = D_800060B0;
+            sHerculesPaths[0].pts[2] = D_800060BC;
+            sHerculesPaths[0].pts[3] = D_800060C8;
+            sHerculesPaths[1].count = 4;
+            sHerculesPaths[1].pts[0] = D_800060D4;
+            sHerculesPaths[1].pts[1] = D_800060E0;
+            sHerculesPaths[1].pts[2] = D_800060EC;
+            sHerculesPaths[1].pts[3] = D_800060F8;
             break;
         case AREA_FOREST:
-            gHerculesPaths[0].count = 3;
-            gHerculesPaths[0].pts[0] = D_80006104;
-            gHerculesPaths[0].pts[1] = D_80006110;
-            gHerculesPaths[0].pts[2] = D_8000611C;
-            gHerculesPaths[1].count = 1;
-            gHerculesPaths[1].pts[0] = D_80006128;
-            gHerculesPaths[2].count = 1;
-            gHerculesPaths[2].pts[0] = D_80006134;
-            gHerculesPaths[3].count = 4;
-            gHerculesPaths[3].pts[0] = D_80006110;
-            gHerculesPaths[3].pts[1] = D_80006104;
-            gHerculesPaths[3].pts[2] = D_80006140;
-            gHerculesPaths[3].pts[3] = D_8000614C;
-            gHerculesPaths[4].count = 1;
-            gHerculesPaths[4].pts[0] = D_80006158;
-            gHerculesPaths[5].count = 1;
-            gHerculesPaths[5].pts[0] = D_80006164;
+            sHerculesPaths[0].count = 3;
+            sHerculesPaths[0].pts[0] = D_80006104;
+            sHerculesPaths[0].pts[1] = D_80006110;
+            sHerculesPaths[0].pts[2] = D_8000611C;
+            sHerculesPaths[1].count = 1;
+            sHerculesPaths[1].pts[0] = D_80006128;
+            sHerculesPaths[2].count = 1;
+            sHerculesPaths[2].pts[0] = D_80006134;
+            sHerculesPaths[3].count = 4;
+            sHerculesPaths[3].pts[0] = D_80006110;
+            sHerculesPaths[3].pts[1] = D_80006104;
+            sHerculesPaths[3].pts[2] = D_80006140;
+            sHerculesPaths[3].pts[3] = D_8000614C;
+            sHerculesPaths[4].count = 1;
+            sHerculesPaths[4].pts[0] = D_80006158;
+            sHerculesPaths[5].count = 1;
+            sHerculesPaths[5].pts[0] = D_80006164;
             break;
         case AREA_TRAYCUS:
-            gHerculesPaths[0].count = 1;
-            gHerculesPaths[0].pts[0] = D_80006170;
-            gHerculesPaths[1].count = 1;
-            gHerculesPaths[1].pts[0] = D_8000617C;
+            sHerculesPaths[0].count = 1;
+            sHerculesPaths[0].pts[0] = D_80006170;
+            sHerculesPaths[1].count = 1;
+            sHerculesPaths[1].pts[0] = D_8000617C;
             break;
         case AREA_DEMO1:
-            gHerculesPaths[0].count = 9;
-            gHerculesPaths[0].pts[0] = D_80006188;
-            gHerculesPaths[0].pts[1] = D_80006194;
-            gHerculesPaths[0].pts[2] = D_800061A0;
-            gHerculesPaths[0].pts[3] = D_800061AC;
-            gHerculesPaths[0].pts[4] = D_800061B8;
-            gHerculesPaths[0].pts[5] = D_800061C4;
-            gHerculesPaths[0].pts[6] = D_800061D0;
-            gHerculesPaths[0].pts[7] = D_800061DC;
-            gHerculesPaths[0].pts[8] = D_800061E8;
+            sHerculesPaths[0].count = 9;
+            sHerculesPaths[0].pts[0] = D_80006188;
+            sHerculesPaths[0].pts[1] = D_80006194;
+            sHerculesPaths[0].pts[2] = D_800061A0;
+            sHerculesPaths[0].pts[3] = D_800061AC;
+            sHerculesPaths[0].pts[4] = D_800061B8;
+            sHerculesPaths[0].pts[5] = D_800061C4;
+            sHerculesPaths[0].pts[6] = D_800061D0;
+            sHerculesPaths[0].pts[7] = D_800061DC;
+            sHerculesPaths[0].pts[8] = D_800061E8;
             obj->vars.hercules.move.walk.point = 0;
             obj->vars.hercules.move.walk.path = 0;
             obj->update = Hercules_WalkPath;

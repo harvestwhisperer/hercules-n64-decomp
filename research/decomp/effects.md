@@ -27,7 +27,7 @@ Evidence:
 
 Data owned: `.data` `sWeatherWindAngle` (weather wind angle), `sAmbientKinds` (32-byte table of ambient
 particle kinds), `sAmbientKind8Colors` (four RGBA colours for ambient kind 8; `sAmbientKind8Colors+0x1..87` are bytes
-inside it), `sAmbientWindAngle` (area 9 ambient wind angle). `.bss` `sAmbientKind4Frames..sLightningBoltImages+0x4`: image
+inside it), `sAmbientWindAngle` (area 9 ambient wind angle). `.bss` `sAmbientKind4Frames..gLightningBoltImages+0x4`: image
 lists of the effect objects (see the per-function table) and the ambient frame lists; globals
 `gCyclopsShockwaveImage`, `gSpellEffectCount` (count of live column/shock-wave/ring objects; also read by
 `tu_272F0/Game_InitGlobals`), `gHitEffect` (current hit effect, read by tu_66C50, tu_0A450,
@@ -54,7 +54,7 @@ No internal TU boundary is supported:
 |---|---|---|---|---|
 | `LightningSpell_Create(caster)` | player effect object (type 0x58, `unk_170 = LightningSpell_Update`, draw `Obj_FollowPlayerNode`, `unk_AC = &gHercWeaponMtxLocal`); gathers targets into `gSpellTargets` (`Spell_FindEnemies` range 2400, then `Spell_AddObjects` range 10000), sounds 0x65/0x19 at the caster | `tu_6BA50/Hercules_Spells` (player state handler) | matching | — |
 | `LightningSpell_Update(obj)` | its `unk_170`: state 0 waits for `unk_34`; 1 creates per target a beam (`LightningBolt_Create`), a pgen (type 2) and a `GlowDisc_Create` burst at the target, plus a glow (`SpellGlow_Create(0x50)`) and a pgen on itself, all listed in `gSpellEffects` (at most 15 + 2); 2 lasts while the player (`gPlayer`) plays animation 0x16D and its `unk_124` < 64; 3 ends every listed effect by type (0x47 destroy, 0x50 / 0x52 `unk_44` = 2 / 1, 0x56 `unk_68` = 3), clears `unk_78` of enemy types 0xF..0x40 targets, frees alloc tag 0xD after `unk_3C` frames | (update) | matching | — |
-| `LightningBolt_Create(owner, target)` | beam object: loads model slot 0x6E (res 0x31F) and two images (`sLightningBoltImages[2]`, res 0x804/0x805) under alloc tag 0xD; type 0x50, draw `Obj_DrawModelAnimTex`; `unk_74`/`unk_78` = owner/target, `unk_7C` = aim height by target type (100/75/220/150/50) | `LightningSpell_Update`, `level/GosPedestal_Update`, `level/OlympusKey_Update` | matching (all four; `RES()`) | — |
+| `LightningBolt_Create(owner, target)` | beam object: loads model slot 0x6E (res 0x31F) and two images (`gLightningBoltImages[2]`, res 0x804/0x805) under alloc tag 0xD; type 0x50, draw `Obj_DrawModelAnimTex`; `unk_74`/`unk_78` = owner/target, `unk_7C` = aim height by target type (100/75/220/150/50) | `LightningSpell_Update`, `level/GosPedestal_Update`, `level/OlympusKey_Update` | matching (all four; `RES()`) | — |
 | `LightningBolt_Update(obj)` | beam update: `Vec3_AimAngles` from owner to the target's aim point gives the angles (`unk_4`, `unk_8`) and length (`scale[2]` = dist / 750 * 256); random roll / width / frame delay every 16..35 frames; red tint pulses with `sinf(frame)`; state 2 destroys | (update) | matching | — |
 | `SpellGlow_Create(kind)` | glow object at `gPlayerNodePos` (type 0x52, slot 0x71, res 0x7CB; image 0x6BC for kind 0x50 else 0x885 in `gSpellGlowImage`); alpha 0x80/0x50 | `LightningSpell_Update`, `IceSpell_Update` | matching: the image as two `Resource_Load` calls and the alpha stored in both arms of an if/else | — |
 | `SpellGlow_Update(obj)` | glow update: follows `gPlayerNodePos`; kind 0x50 pulses red; state 1 destroys | (update) | matching | — |
@@ -66,14 +66,14 @@ No internal TU boundary is supported:
 | `IceSpell_Update(obj)` | its `unk_170`: per target a beam (`IceBeam_Create`), a pgen (type 10) and a `IceBlock_Create` object (counted in `unk_44`); a glow `SpellGlow_Create(0x4F)` and a pgen on itself; state 2 while the player plays animation 0x16F and `unk_124` < 95; state 3 ends them (0x52/0x4F/0x56/0x5D) and destroys itself when `unk_44` reaches 0 and `unk_3C` runs out | (update) | matches: chained `effect = gSpellEffects[count++] = ...`, cases in the lightning order, glow/pgen in `do { } while (0)` | — |
 | `IceBlock_Create(target, owner)` | object on the target (type 0x5D, slot 0x72, res 0x4EE), random heading, fade-in step 8, `unk_54` = 140 | `IceSpell_Update` | matching (`RES()`) | — |
 | `IceBlock_Update(obj)` | state 1 follows the target and raises alpha (max 254), setting the target's `unk_28` to min(alpha, 170); state 2 counts `unk_54` down, then (sound 0x8D, owner `unk_DC` = 9 if set) decrements the owner's `unk_44`, clears the target's `unk_78`, destroys itself; sets the player's `unk_20` = 15 every frame | (update) | matching | — |
-| `IceBeam_Create(owner, target)` | beam like `LightningBolt_Create` (type 0x4F, slot 0x6D, res 0x4EF, image `sIceBeamImage[1]` res 0x4ED) | `IceSpell_Update` | matching (`RES()`; `sIceBeamImage` is an array: its address stays in `$s1`) | — |
+| `IceBeam_Create(owner, target)` | beam like `LightningBolt_Create` (type 0x4F, slot 0x6D, res 0x4EF, image `gIceBeamImage[1]` res 0x4ED) | `IceSpell_Update` | matching (`RES()`; `gIceBeamImage` is an array: its address stays in `$s1`) | — |
 | `IceBeam_Update(obj)` | its update, like `LightningBolt_Update` without the random roll | (update) | matching | — |
-| `Shockwave_Create(caster)` | shock wave (type 0x4E, slot 0x6B, res 0x31C, image `sShockwaveImage` res 0x31D) 50 above the caster with a sound emitter (fx 0x15) in `unk_190`; counted in `gSpellEffectCount` | `tu_6BA50/EarthSpell_Create` | matching (`RES()`) | — |
+| `Shockwave_Create(caster)` | shock wave (type 0x4E, slot 0x6B, res 0x31C, image `gShockwaveImage` res 0x31D) 50 above the caster with a sound emitter (fx 0x15) in `unk_190`; counted in `gSpellEffectCount` | `tu_6BA50/EarthSpell_Create` | matching (`RES()`) | — |
 | `Shockwave_Update(obj)` | shock-wave update: grows x by 5.2, y by 2, `ScreenShake(10)`, alpha falls with size; at size `unk_3C` destroys itself and its emitter | (update) | matching | — |
 | `CyclopsShockwave_Update(obj)` | the same without the screen shake and `gSpellEffectCount` | `CyclopsShockwave_Create` | matching | — |
-| `FireSpell_Create(caster)` | column (type 0x4D, slot 0x6A, res 0x3A2, five images `sFireSpellImages[5]` 0x406..0x40A) at the caster, plus the ring (`FireSpellRing_Create`, slot 0x6F res 0x5DA, image `sFireSpellRingImage` res 0x3A3), sound 0x18 | `tu_6BA50/Hercules_Spells` | matching (`RES()`) | — |
+| `FireSpell_Create(caster)` | column (type 0x4D, slot 0x6A, res 0x3A2, five images `gFireSpellImages[5]` 0x406..0x40A) at the caster, plus the ring (`FireSpellRing_Create`, slot 0x6F res 0x5DA, image `sFireSpellRingImage` res 0x3A3), sound 0x18 | `tu_6BA50/Hercules_Spells` | matching (`RES()`) | — |
 | `FireSpell_Update(obj)` | column update: widens by 3 until `unk_3C`, holds 50 frames, shrinks height by 2 to `unk_50`, then destroys itself and frees tag 0xD when `gSpellEffectCount` reaches 0; spins `unk_8 += 0x500` | (update) | matching | — |
-| `Weather_Create(state, vel, kind, intensity)` | creates the weather object (type 0x53): snow (kind 0) or rain streaks (kind 1), its drift, a 15x15 grid of cells (`sWeatherCells`) around the camera with random heights, a double-buffered vertex buffer | `Ambient_InitArea` | matching | — |
+| `Weather_Create(state, vel, kind, intensity)` | creates the weather object (type 0x53): snow (kind 0) or rain streaks (kind 1), its drift, a 15x15 grid of cells (`gWeatherCells`) around the camera with random heights, a double-buffered vertex buffer | `Ambient_InitArea` | matching | — |
 | `Weather_SetState(state, vel)` | sets the weather state `gWeatherState` and drift `gWeatherDrift` | `Weather_Update` | matching | — |
 | `Weather_Update(obj)` | weather update: rotating wind in areas 8/9, intensity fades toward the sector's `gSectorWeather` | (update) | matching | — |
 | `Weather_Draw(obj)` | weather draw: one textured quad per visible cell, cells wrap around the camera; returns 1 | (draw) | matching | — |
@@ -155,17 +155,17 @@ The TU itself has no name evidence (`effects`/`fx` would be descriptive only).
 
 ## Proposed atlas changes
 
-- Sizes: `gSpellTargets` 0x14 (`Object *[5]`, effect targets), `sLightningBoltImages` 0x8 (`s32[2]`, so
-  `sLightningBoltImages+0x4` is its element 1, not a symbol), `sFireSpellImages` 0x14 (`s32[5]`), `sIceBeamImage`,
-  `sShockwaveImage`, `sMayorGlowImages` `s32[1]` (their addresses stay in saved registers), the ambient
-  frame lists `sAmbientKind4Frames[4]`, `sAmbientKind8Frames[4]`, `sAmbientKind10Frames[4]`, `sAmbientKind1Frames[5]`,
-  `sAmbientKind2Frames[6]`; `sAmbientKinds` 0x20 (`u8[32]`), `sAmbientKind8Colors` 0x10 (`u8[16]`; `sAmbientKind8Colors+0x1..87` are
+- Sizes: `gSpellTargets` 0x14 (`Object *[5]`, effect targets), `gLightningBoltImages` 0x8 (`s32[2]`, so
+  `gLightningBoltImages+0x4` is its element 1, not a symbol), `gFireSpellImages` 0x14 (`s32[5]`), `gIceBeamImage`,
+  `gShockwaveImage`, `sMayorGlowImages` `s32[1]` (their addresses stay in saved registers), the ambient
+  frame lists `sAmbientKind4Frames[4]`, `gAmbientKind8Frames[4]`, `gAmbientKind10Frames[4]`, `gAmbientKind1Frames[5]`,
+  `gAmbientKind2Frames[6]`; `sAmbientKinds` 0x20 (`u8[32]`), `sAmbientKind8Colors` 0x10 (`u8[16]`; `sAmbientKind8Colors+0x1..87` are
   bytes inside it).
 - `gIconTable+0x3A4`, `gIconTable+0x3C4`, `gIconTable+0x3D4`, `gIconTable+0x3F4`, `gIconTable+0x414`, `gIconTable+0x434`,
   `gIconTable+0x438` are `gIconTable[0xE9]`, `[0xF1]`, `[0xF5]`, `[0xFD]`, `[0x105]`, `[0x10D]`,
   `[0x10E]` (PAL index + 2); the C indexes `gIconTable` instead.
 - Notes: `gSectorWeather` weather intensity of the sector, `gWeatherState` weather state (0 off,
-  1 steady, 2 changing), `gWeatherDrift` weather drift (`f32[3]`), `sWeatherCells` weather cell grid,
+  1 steady, 2 changing), `gWeatherDrift` weather drift (`f32[3]`), `gWeatherCells` weather cell grid,
   `gWadeRipple` wading-ripple object, `gAmbientMode` ambient fade mode, `gAmbientDrift` ambient drift
   (`f32[3]`), `gPlayerInvulnTimer` flag that blocks pgen type 7/8 shot damage, `gSpellEffectCount` live effect
   count, `gHitEffect` current hit effect, `gCyclopsShockwaveImage` image of the `CyclopsShockwave_Create` object (also
@@ -182,7 +182,7 @@ The TU itself has no name evidence (`effects`/`fx` would be descriptive only).
   one nop serve both (ROM `mfhi; mul.s; nop; mult`). This is the only difference left in
   `ParticleGen_UpdateSmoke`. Fix belongs in the `mult` branch (skip the `prev_mul` nop right after hazard
   nops); not changed here.
-- A global image list whose address stays in a saved register is an array (`sIceBeamImage[1]`).
+- A global image list whose address stays in a saved register is an array (`gIceBeamImage[1]`).
 - `lhu` + `slti` (not `sltiu`) on a `u16` field: the limit was a variable (`Spell_FindEnemies`).
 - `gSpellEffects[count++] = ...` repeated (strength-reduced to a pointer) reproduces the ROM's
   effect lists; a local pointer `p++` does not.
@@ -211,10 +211,10 @@ Potion" → 60, `0x5B` "Lightning Potion" → 61, `0x5C` "Ice Potion" → 62). S
 Globals (atlas notes/sizes set): `gSpellTargets` `Object *[5]` spell targets, `gSpellTargetCount` their
 count, `gSpellEffects` `Object *[15]` spell effects (the lightning spell with five targets writes 17
 entries, two past the end into `gUseReflectLookAt`/`gMnemAimTarget`), `gSpellGlowImage` glow image,
-`gWadeRipple` wading ripple, `gWeatherState`/`gWeatherDrift`/`gSectorWeather`/`sWeatherWindAngle`/`sWeatherCells`
+`gWadeRipple` wading ripple, `gWeatherState`/`gWeatherDrift`/`gSectorWeather`/`sWeatherWindAngle`/`gWeatherCells`
 weather state/drift/sector intensity/wind/cells, `gAmbientMode`/`gAmbientDrift`/`sAmbientWindAngle`/
-`sAmbientParticles`/`sAmbientKinds`/`sAmbientKind8Colors` ambient mode/drift/wind/particles/kinds/colours, the
-image lists `sAmbientKind4Frames..sLightningBoltImages+0x4` (inner labels noted as elements).
+`gAmbientParticles`/`sAmbientKinds`/`sAmbientKind8Colors` ambient mode/drift/wind/particles/kinds/colours, the
+image lists `sAmbientKind4Frames..gLightningBoltImages+0x4` (inner labels noted as elements).
 
 `ParticleGen_Create` now takes `f32 *pos, s32 *rot, s32 count` (callers lost their `(s32)` casts).
 `Particle` → `Particle`, `AmbientParticle` → `AmbientParticle` proposed; their `scaleX/Y`,

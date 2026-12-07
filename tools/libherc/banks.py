@@ -1,7 +1,7 @@
 """libmus wave banks (a "N64 PtrTablesV2" pointer bank + its "N64 WaveTables") as a directory of
 AIFC samples plus `bank.json`, and back.
 
-    PYTHONPATH=tools python3 -m libherc.banks pack DIR PTR.bin WAVE.bin
+    PYTHONPATH=tools python3 -m libherc.banks pack DIR PTR.bin WAVE.bin [--override DIR]
 
 Every bank of every version has the layout the packer writes (vadpcm.py has the structures):
 
@@ -98,9 +98,13 @@ def split(ptr: bytes, wave: bytes, out: Path) -> bool:
     return True
 
 
-def pack_dir(src: Path) -> tuple[bytes, bytes]:
-    meta = json.loads((src / "bank.json").read_text())
-    return pack(meta, [vadpcm.read_aifc((src / r["file"]).read_bytes()) for r in meta["samples"]])
+def pack_dir(src: Path, override: Path | None = None) -> tuple[bytes, bytes]:
+    """Packs `src`; a file (or bank.json) present in `override` is read instead."""
+    def read(name: str) -> bytes:
+        return (override / name if override and (override / name).exists() else src / name).read_bytes()
+
+    meta = json.loads(read("bank.json"))
+    return pack(meta, [vadpcm.read_aifc(read(r["file"])) for r in meta["samples"]])
 
 
 def main() -> int:
@@ -110,8 +114,9 @@ def main() -> int:
     p.add_argument("src", type=Path)
     p.add_argument("ptr", type=Path)
     p.add_argument("wave", type=Path)
+    p.add_argument("--override", type=Path)
     a = ap.parse_args()
-    ptr, wave = pack_dir(a.src)
+    ptr, wave = pack_dir(a.src, a.override)
     for path, b in ((a.ptr, ptr), (a.wave, wave)):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(b)

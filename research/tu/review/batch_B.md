@@ -197,7 +197,7 @@ Purpose: two objects.
    `Rsc_Swap16` bswap16), reads the entry count at cart `0xB00BCBC0` (`Too many files in .RSC`),
    loads one resource with PI DMA plus `uncompress` (`Rsc_Read`) and returns a resource size
    (`Rsc_GetSize`). `.bss` `sRscCount/94`, `.data` flag `sRscIndexLoaded`.
-2. Controllers and Controller Pak: the SI access mutex (`SiLock_Init`/`sSiLockQueue`), the
+2. Controllers and Controller Pak: the SI access mutex (`SiLock_Init`/`gSiLockQueue`), the
    controller read thread, Rumble Pak (`osMotor*`), Controller Pak file I/O (`osPfs*`, the file
    name "HERCULES", `file exists`, `Bad KillPak command`) and the pak status queries used by
    tu_18AA0's main loop and tu_27F10.

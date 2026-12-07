@@ -40,6 +40,8 @@ BASENAME  := hercules.$(VERSION)
 BUILD_DIR := build/$(VERSION)
 ASM_DIR   := asm/$(VERSION)
 ASSET_DIR := assets/$(VERSION)
+OVERRIDE_DIR := overrides/$(VERSION)
+OVERRIDE_LIST := $(BUILD_DIR)/overrides.list
 CONFIG    := config/$(VERSION)
 SPLAT_YAML:= $(CONFIG)/splat.$(VERSION).yaml
 
@@ -166,13 +168,19 @@ $(ULTRALIB_STAMP): $(ULTRALIB_A) atlas/symbols.csv $(SPLAT_YAML) tools/ultralib.
 $(BUILD_DIR)/lib/libultra/src/%.o: $(ULTRALIB_STAMP)
 	@:
 
-$(BUILD_DIR)/$(ASSET_DIR)/%.o: $(ASSET_DIR)/%.bin
+$(BUILD_DIR)/$(ASSET_DIR)/%.o: $$(firstword $$(wildcard $(OVERRIDE_DIR)/$$*.bin) $(ASSET_DIR)/$$*.bin) $(OVERRIDE_LIST)
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -I binary -O elf32-tradbigmips -B mips $< $@
 
 # ---------------------------------------------------------------- assets (tools/libherc)
 # Splat writes each asset as editable files under assets/<ver>/; these rules build them back.
+# A file under overrides/<ver>/ (same path) is used instead: a mod commits only what it changes.
 LIBHERC := PYTHONPATH=tools $(PYTHON) -m libherc
+
+# the override files, rewritten only when the set changes (a removed override is no prerequisite)
+$(OVERRIDE_LIST): FORCE
+	@mkdir -p $(dir $@)
+	@find $(OVERRIDE_DIR) -type f 2>/dev/null | sort > $@.tmp; cmp -s $@.tmp $@ && rm $@.tmp || mv $@.tmp $@
 HOSTCC  ?= cc
 
 # zlib 1.0.8 deflate, which the resource archive was compressed with (libherc/deflate.py)
@@ -184,8 +192,8 @@ $(DEFLATE108): $(wildcard tools/deflate108/*.c tools/deflate108/*.h)
 # resource archive: assets/<ver>/rsc/ (one file per resource + rsc.json) -> rsc.bin
 RSC_SRC := $(ASSET_DIR)/rsc
 RSC_BIN := $(BUILD_DIR)/$(ASSET_DIR)/rsc.bin
-$(RSC_BIN): $(RSC_SRC)/rsc.json $(wildcard $(RSC_SRC)/*) $(DEFLATE108) $(wildcard tools/libherc/*.py)
-	$(LIBHERC).rsc_pack $(RSC_SRC) $@ --cache $(BUILD_DIR)/rsc_cache
+$(RSC_BIN): $(RSC_SRC)/rsc.json $(wildcard $(RSC_SRC)/* $(RSC_SRC)/*/* $(OVERRIDE_DIR)/rsc/* $(OVERRIDE_DIR)/rsc/*/*) $(OVERRIDE_LIST) $(DEFLATE108) $(wildcard tools/libherc/*.py)
+	$(LIBHERC).rsc_pack $(RSC_SRC) $@ --override $(OVERRIDE_DIR)/rsc --cache $(BUILD_DIR)/rsc_cache
 
 $(RSC_SRC)/rsc.json:
 	@echo "Missing $@; run 'make split VERSION=$(VERSION)' first" && false
@@ -193,9 +201,10 @@ $(RSC_SRC)/rsc.json:
 # libmus wave banks: assets/<ver>/audio/bankN/ (bank.json + samples/*.aifc) -> bankN_ptr.bin, bankN_wave.bin
 $(BUILD_DIR)/$(ASSET_DIR)/audio/bank%_ptr.bin $(BUILD_DIR)/$(ASSET_DIR)/audio/bank%_wave.bin: \
 		$(ASSET_DIR)/audio/bank%/bank.json $$(wildcard $(ASSET_DIR)/audio/bank$$*/samples/*.aifc) \
+		$$(wildcard $(OVERRIDE_DIR)/audio/bank$$*/*.json $(OVERRIDE_DIR)/audio/bank$$*/samples/*.aifc) $(OVERRIDE_LIST) \
 		tools/libherc/banks.py tools/libherc/vadpcm.py
 	$(LIBHERC).banks pack $(ASSET_DIR)/audio/bank$* $(BUILD_DIR)/$(ASSET_DIR)/audio/bank$*_ptr.bin \
-		$(BUILD_DIR)/$(ASSET_DIR)/audio/bank$*_wave.bin
+		$(BUILD_DIR)/$(ASSET_DIR)/audio/bank$*_wave.bin --override $(OVERRIDE_DIR)/audio/bank$*
 
 # packed assets are kept (make would delete them as intermediate files)
 .PRECIOUS: $(BUILD_DIR)/$(ASSET_DIR)/%.bin

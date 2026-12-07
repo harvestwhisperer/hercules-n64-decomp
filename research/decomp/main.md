@@ -20,7 +20,7 @@ functions are C and match in all four versions.
   `Game_Reset` (destroy objects, free level resources) + `Game_Reinit`.
 - **Frame**: `Game_Update` (one game frame) ends with `Frame_Advance`: `Gfx_EndFrame` ends the
   display list (`gDPFullSync`/`gSPEndDisplayList`), writes back the cache, waits for the previous
-  task (`Gfx_WaitFrame`, from the 2nd frame) and sends `ScTask sGfxTasks[fb]` with
+  task (`Gfx_WaitFrame`, from the 2nd frame) and sends `ScTask gGfxTasks[fb]` with
   `SC_SWAPBUFFER`; `Gfx_BeginFrame` starts the next list (segments 0/1, pipeline mode, viewport,
   two static DLs `sRdpInitDL`/`sRspInitDL`, 2 lights + ambient, clip ratio, scissor 320x240,
   Z-buffer geometry mode, 256-colour TLUT `sFrameTlut`, Z clear of 0x801DA800, colour clear
@@ -28,10 +28,10 @@ functions are C and match in all four versions.
   perspective (`guPerspective`, aspect -4/3, near/far from `gNearPlane`/`gFarPlane`) and the
   view matrix. Timing via `osGetTime` (`Time_ElapsedMs`: ms since the last call, or absolute ms):
   `sFrameMs` ms per frame, `gDeltaTime` seconds clamped to 0.01..0.2 (26 users), FPS in
-  `sFps`, `gDeltaTicks` in 10 ms units (max 10), `gFrameCount` frame counter.
+  `gFps`, `gDeltaTicks` in 10 ms units (max 10), `gFrameCount` frame counter.
 - **View**: `Gfx_SetupView` builds `guPerspective` + `guLookAtHilite` (light 1 direction, 32x32
   highlight) or `guLookAtReflect` (eye `gReflectEye[3]`, at `gReflectAt[3]`, up `gReflectUp[3]`)
-  into the double-buffered block `sViewMatrices` (`ViewMatrices`), `Gfx_SetHiliteTile` emits
+  into the double-buffered block `gViewMatrices` (`ViewMatrices`), `Gfx_SetHiliteTile` emits
   `gDPSetHilite1Tile`.
 - **fatal_error**: formats `%c %C %s %d %x` (unknown specifiers skip an argument; newlines become
   spaces) into a 256-byte buffer, passes it to the no-op debug print `DebugPrintf("\n\n%s\n\n")`,
@@ -48,7 +48,7 @@ functions are C and match in all four versions.
   `Object` copy into `gSavedCamera`, misc globals).
 - **Screen shake**: `ScreenShake` jitters the viewport translation by ±amplitude and sends
   worker commands (3,0),(2,2),(4,0); `ScreenShake_End` (every frame) resets it and keeps the
-  amplitude in `sLastShakeAmplitude` (`ScreenShake_GetLast`). The second viewport `sViewports[1]` gets a ±6
+  amplitude in `gLastShakeAmplitude` (`ScreenShake_GetLast`). The second viewport `sViewports[1]` gets a ±6
   jitter every frame in `Gfx_BeginFrame`.
 
 Callers into the TU (one level): `fatal_error` from many TUs (matrix, heap, object, ...);
@@ -61,7 +61,7 @@ TUs, `Gfx_SetupView` from tu_13540, `Area_Load` from level; the frame functions 
 |---|---|---|---|---|---|
 | 80018850 | `boot` | osInitialize, (us) reads 16 words of cart 0xFFB000 into an unused buffer, starts idle thread | entry stub | matching (all 4) | keep |
 | 800188EC | `idle` | PI manager, main thread, pre-NMI thread, idle | thread | matching (all 4) | keep |
-| 800189EC | `ViMode_RestorePal` | writes `sPalVStart0..A8` back into PAL LPN1 vStart/yScale | prenmi_proc | matching | `ViMode_RestorePal` (tentative) |
+| 800189EC | `ViMode_RestorePal` | writes `gPalVStart0..A8` back into PAL LPN1 vStart/yScale | prenmi_proc | matching | `ViMode_RestorePal` (tentative) |
 | 80018A34 | `prenmi_proc` | on PRE_NMI: stop audio, restore VI mode, yscale 1, black | thread | matching (all 4) | keep |
 | 80018ADC | `mainproc` | init + main loop (above) | thread | matching | keep |
 | 80018C98 | `Game_Update` | one game frame: camera mode button (`gContPressed[0] & 1`) cycles `gCamera->unk_28`, perspective scale `gProjScale = 120/tan(fov)`, pending camera/mempak/story/dialog commands, area change, objects, frame end | mainproc | matching | `Game_Update` (tentative) |
@@ -130,7 +130,7 @@ TUs, `Gfx_SetupView` from tu_13540, `Area_Load` from level; the frame functions 
 - Data of this TU (still generated pieces): `sViewports` is `Vp[2]` (`sViewports+0x2`, `sViewports+0x8`,
   `sViewports+0xA`, `sViewports+0x18`, `sViewports+0x1A` are fields); `gLight1`/`gLight2` are `Light[2]`
   (`gLight1+0x1`.. are byte fields); `sRspInitDL`/`sRdpInitDL` are `Gfx[]`; `sFrameTlut` is
-  `u16[256]` palette; `sGfxTasks` is `ScTask[2]`; `sViewMatrices` is `ViewMatrices`.
+  `u16[256]` palette; `gGfxTasks` is `ScTask[2]`; `gViewMatrices` is `ViewMatrices`.
 - libultra data labels `D_800BB060`, `D_800BB06C`, `D_800BB4CC`, `D_800BB4D0`, `D_800BB4E0`,
   `D_800BB4E4` are `osViModeTable[0].comRegs.xScale`, `[0].fldRegs[0].yScale`,
   `[14].fldRegs[0].yScale/.vStart`, `[14].fldRegs[1].yScale/.vStart`.
@@ -152,7 +152,7 @@ TUs, `Gfx_SetupView` from tu_13540, `Area_Load` from level; the frame functions 
   (which makes `Gfx_WaitFrame` hang, so no further graphics task is sent), stops the four
   `Rumble_StopNow` channels, mutes effects and stops the song once (us: three times each), waits,
   and sets the RSP PC to 0 (`__osSpSetPc(0)`). In us/p1999/p2000 `ViMode_RestorePal` writes the
-  never-saved (zero) `sPalVStart0..A8` into the unused PAL mode.
+  never-saved (zero) `gPalVStart0..A8` into the unused PAL mode.
 
 ## Toolchain / matching notes
 
@@ -194,8 +194,8 @@ Names proposed in the coordinator's map (all tentative, from the code here): thr
 `gDeltaFrames` (`gDeltaFrames`, 16 ms units); `gClearFramebuffer` (`gClearFramebuffer`), clear colour
 `sClearRed/Green/Blue`, `sViewports` (`Vp[2]`), `gLight1`/`gLight2` (`Light[2]`), `gAmbientColor`,
 `sRspInitDL`/`sRdpInitDL` (`sRspInitDL`/`sRdpInitDL`: G_GEOMETRYMODE/MoveMem resp. othermode/scissor
-lists, the SGI `rspinit_dl`/`rdpinit_dl` pattern), `sGfxTasks` (`ScTask[2]`), `gDisplayListStart`,
-`gDmaMesgQueue` (`gDmaMesgQueue`, PiDmaRead), `sViewMatrices` (`sViewMatrices`; type `ViewMatrices` →
+lists, the SGI `rspinit_dl`/`rdpinit_dl` pattern), `gGfxTasks` (`ScTask[2]`), `gDisplayListStart`,
+`gDmaMesgQueue` (`gDmaMesgQueue`, PiDmaRead), `gViewMatrices` (`gViewMatrices`; type `ViewMatrices` →
 `ViewMatrices`), `gSaveSlot` (`gSaveSlot`), `gSavedCamera` (`gSavedCamera`, Camera_Save copy).
 Functions: `ViMode_RestorePal`, `Area_Load`, `Area_ChangeStep`, `Gfx_LoadProjection`,
 `Gfx_SetupView`, `Gfx_SetHiliteTile`, `Game_Reset`, `Viewport_Reset`, `ScreenShake_End`,

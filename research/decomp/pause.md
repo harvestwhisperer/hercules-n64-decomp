@@ -45,7 +45,7 @@ or out to 0 and then frees its resources (`Pause_FreeStats`/`Pause_FreeMap`/`Pau
 
 Opening a screen (`Pause_OpenMap`, `Pause_OpenInventory`, `Pause_OpenStats`): `Resource_FreeTag(3)`,
 `DelayLoop()`, `free(gPauseHeapReserve)`, saves the field of view `gCameraFov` (as an integer in
-`gPauseSavedFov`) and sets it to 45, then loads the screen's images with alloc tag 3 into slots of
+`sPauseSavedFov`) and sets it to 45, then loads the screen's images with alloc tag 3 into slots of
 `gIconTable` (an image's resource ID, then its TLUT's; `Tlut_ClearAlphaAt`/`Tlut_SetAlphaAll` fix the
 TLUT alpha). `Pause_Close` undoes it: `Hud_LoadPictures()` (reloads the common resources:
 `gIconTable[0..]`), `gPauseHeapReserve = malloc(0x1D9C0)` (PAL 0x208B0), restores the field of view,
@@ -64,7 +64,7 @@ Screens:
   area `gCurrentArea` (a 0x3C-entry switch), its alpha pulsing with `MulCos(0x7F,
   gTimeTicks * 0x300)`.
 - **Inventory** (`Pause_DrawInventory`): background (us 1385, 320×240), a page of 12 slots (4×3,
-  positions from `Inventory_SlotPos`) filled by `Inventory_FillPage` into `gInventoryPage[12]` (item numbers,
+  positions from `Inventory_SlotPos`) filled by `Inventory_FillPage` into `sInventoryPage[12]` (item numbers,
   -1 empty) from the items with `gItems[i][3] != 0` and `gItems[i][0] > 0`, skipping
   `obj->unk_94 * 4` of them (`unk_94` = first row shown, `unk_90` = items owned, counted by
   `Pause_OpenInventory`, which also loads every listed item's icon with `Item_LoadIcon(gItems[i][5], i)`).
@@ -89,7 +89,7 @@ item's icon into it.
 | `Pause_Update` | per-frame input of the pause object (table above) | `unk_170` set by `Game_Start` | matching (all 4) | `Pause_Update` (tentative) |
 | `Pause_Close` | leave the pause screens (restore FOV, malloc `gPauseHeapReserve`, priority -1) | draw functions (resume) | matching | `Pause_Close` (tentative) |
 | `Pause_OpenMap` | open the Map screen | `gPauseMenu` "Map", stats/inventory draws | matching | `Pause_OpenMap` (named: menu string) |
-| `Inventory_FillPage` | fill `gInventoryPage` with the inventory page | `Pause_Update`, `Pause_OpenInventory` | NON_MATCHING: `li $a1,-1` / `li $v1,11` before the first loop come out swapped | `Inventory_FillPage` (tentative) |
+| `Inventory_FillPage` | fill `sInventoryPage` with the inventory page | `Pause_Update`, `Pause_OpenInventory` | NON_MATCHING: `li $a1,-1` / `li $v1,11` before the first loop come out swapped | `Inventory_FillPage` (tentative) |
 | `Pause_OpenInventory` | open the Inventory screen | `gPauseMenu` "Inventory", stats/map draws | matching | `Pause_OpenInventory` (named: menu string) |
 | `Pause_OpenStats` | open the Vital Statistics screen | `Pause_Update`, `gPauseMenu` "Vital Statistics", map/inventory draws | matching | `Pause_OpenStats` (named: menu string) |
 | `LevelSelect_Go` | level select entry: go to its area | level select tables | matching | `LevelSelect_Go` (tentative) |
@@ -126,8 +126,8 @@ item's icon into it.
 | `gPauseMenu` | `gPauseMenu` | named | title "PAUSED" |
 | `gLevelSelect1` / `gLevelSelect2` / `gLevelSelect3` | `gLevelSelect1/2/3` | named | titles "LEVEL SELECT 1/2/3" |
 | `gPauseScreen` | `gPauseScreen` | tentative | screen state, tested by `Obj_DrawAll` etc. |
-| `gInventoryPage` | `gInventoryPage` | tentative | 12 item numbers of the shown page |
-| `gPauseSavedFov` | `gPauseSavedFov` | tentative | `gCameraFov` saved/restored |
+| `sInventoryPage` | `sInventoryPage` | tentative | 12 item numbers of the shown page |
+| `sPauseSavedFov` | `sPauseSavedFov` | tentative | `gCameraFov` saved/restored |
 | `Item_LoadIcon` | `Item_LoadIcon` | tentative | `(slot, item)`: loads item's icon pair into `gIconTable[slot]` |
 
 ## Proposed atlas changes
@@ -142,7 +142,7 @@ item's icon into it.
   ("object start before the first referenced label") is its last 8 bytes, not an object start, so
   pause's `.data` starts at `gPauseMenu`. Sizes: `gPauseMenu`, `gLevelSelect1`, `gLevelSelect2`,
   `gLevelSelect3` 0x248 each.
-- `.bss`: `gInventoryPage` is `s32[12]` (size 0x30); `gInventoryPage+0x2C` is its element 11, not a symbol.
+- `.bss`: `sInventoryPage` is `s32[12]` (size 0x30); `sInventoryPage+0x2C` is its element 11, not a symbol.
   `gPauseHeapReserve` (size 0xC in the bss piece) is a `void *` (the rest is padding).
 - `gItems` (dialog.h): word 3 = listed in the inventory, word 5 = icon slot in `gIconTable`.
 - Prototypes added: `Hud_DrawHealthBar(s32 x, s32 y, f32 fraction, s32 arg3, s32 alpha)` (health

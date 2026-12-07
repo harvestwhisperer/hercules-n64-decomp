@@ -56,8 +56,8 @@ typedef struct HerculesVars {
             s32 top; /* height where the climb ends (climbable's height - 150) */
         } climb; /* groundState -1 */
         struct {
-            s32 point; /* point index in gHerculesPaths[path] */
-            s32 path; /* index in gHerculesPaths (walk-path sector id - 1) */
+            s32 point; /* point index in sHerculesPaths[path] */
+            s32 path; /* index in sHerculesPaths (walk-path sector id - 1) */
         } walk; /* scripted walk (Hercules_WalkPath) */
     } move; /* climbing or the scripted walk, never both at once */
     /* 0x064 */ u8 pad_64[0x4];
@@ -127,7 +127,7 @@ typedef struct IolausVars {
             s32 height; /* height climbed */
             s32 top; /* height where the climb ends (vine's height - 150) */
         } climb; /* groundState -1 */
-        s32 path; /* scripted walk: index in gIolausPaths (walk-path sector id - 1) */
+        s32 path; /* scripted walk: index in sIolausPaths (walk-path sector id - 1) */
     } move; /* climbing or the scripted walk, never both at once */
     /* 0x064 */ u8 pad_64[0x4];
     /* 0x068 */ s32 knockdownDamage; /* damage accumulated toward a knock-down (175), -2 per frame */
@@ -139,7 +139,7 @@ typedef struct IolausVars {
     /* 0x080 */ s32 sector; /* ActorVars.sector */
     /* 0x084 */ struct Object *trailFull; /* staff trail effect, 1..5000 */
     /* 0x088 */ s32 stickMag; /* raw stick magnitude 0..82 */
-    /* 0x08C */ s32 pathPoint; /* scripted walk: point index in gIolausPaths[move.path] */
+    /* 0x08C */ s32 pathPoint; /* scripted walk: point index in sIolausPaths[move.path] */
     /* 0x090 */ s32 attackerSlots; /* free attacker slots (enemies take one) */
     /* 0x094 */ u8 pad_94[0x8];
     /* 0x09C */ union {
@@ -175,7 +175,7 @@ typedef struct SerenaVars {
     /* 0x050 */ s32 busy; /* PlayerVars.busy; never set for Serena */
     /* 0x054 */ struct Object *lockTarget; /* locked-on or aimed-at target */
     /* 0x058 */ s32 unk_58; /* -1 at creation, not read here */
-    /* 0x05C */ s32 path; /* scripted walk: index in gSerenaPath (walk-path sector id - 1) */
+    /* 0x05C */ s32 path; /* scripted walk: index in sSerenaPath (walk-path sector id - 1) */
     /* 0x060 */ u8 pad_60[0x8];
     /* 0x068 */ s32 knockdownDamage; /* damage accumulated toward a knock-down (300), -2 per frame */
     /* 0x06C */ u8 pad_6C[0x4];
@@ -183,7 +183,7 @@ typedef struct SerenaVars {
     /* 0x074 */ u8 pad_74[0xC];
     /* 0x080 */ s32 sector; /* ActorVars.sector */
     /* 0x084 */ u8 pad_84[0x8];
-    /* 0x08C */ s32 pathPoint; /* scripted walk: point index in gSerenaPath[path] */
+    /* 0x08C */ s32 pathPoint; /* scripted walk: point index in sSerenaPath[path] */
     /* 0x090 */ s32 attackerSlots; /* free attacker slots (enemies take one) */
     /* 0x094 */ u8 pad_94[0x8];
     /* 0x09C */ s32 fell; /* fell from a height: the next landing is a hard one */

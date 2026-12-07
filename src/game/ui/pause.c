@@ -3,10 +3,10 @@
 
 #define INV_SLOTS 12 /* 4 columns x 3 rows */
 
-static s32 gPauseSavedFov; /* field of view of the game, restored when the pause screens close */
+static s32 sPauseSavedFov; /* field of view of the game, restored when the pause screens close */
 static s32 sPauseDrawBlack; /* draw black behind the pause screen (set when switching screens) */
 static s32 sPauseFadeStep; /* fade step of the pause screen */
-static s32 gInventoryPage[INV_SLOTS]; /* item in each inventory slot, -1 = empty */
+static s32 sInventoryPage[INV_SLOTS]; /* item in each inventory slot, -1 = empty */
 s32 gPauseScreen; /* pause screen shown: 0 none, 1-4 debug menus, 5 inventory, 6 map, 7 Vital Statistics */
 void *gPauseHeapReserve; /* buffer freed while a pause screen is shown (malloc'd again on leaving) */
 
@@ -273,9 +273,9 @@ void Pause_Update(Object *obj) {
                     }
                     obj->timer = 18;
                 } else if (gContPressed[CONTROLLER_1] & A_BUTTON) {
-                    if (gInventoryPage[obj->vars.pause.invSel] != -1) {
+                    if (sInventoryPage[obj->vars.pause.invSel] != -1) {
                         gIconTable[ICON_HUD_ITEM] = 0;
-                        gDialogVars.currentItem = gInventoryPage[obj->vars.pause.invSel];
+                        gDialogVars.currentItem = sInventoryPage[obj->vars.pause.invSel];
                         Audio_PlaySfxAt(SFX0_UNK_134, 0, 0.0f, NULL, 0);
                     } else {
                         Audio_PlaySfxAt(SFX0_UNK_136, 0, 0.0f, NULL, 0);
@@ -365,7 +365,7 @@ void Pause_Close(Object *obj) {
     obj->draw = Obj_NoOp;
     gPauseScreen = PAUSE_NONE;
     obj->priority = -1;
-    gCameraFov = gPauseSavedFov;
+    gCameraFov = sPauseSavedFov;
     gIconTable[ICON_HUD_ITEM] = 0;
     Audio_SendCmd(AUDIO_CMD_NOP_22, 0);
 }
@@ -380,7 +380,7 @@ void Pause_OpenMap(Object *obj) {
     Resource_FreeTag(3);
     DelayLoop();
     free(gPauseHeapReserve);
-    gPauseSavedFov = gCameraFov;
+    sPauseSavedFov = gCameraFov;
     gCameraFov = 45.0f;
     SetAllocTag(3);
     gIconTable[ICON_TAB_R] = Resource_Load(CI8_UNK_1540);
@@ -447,14 +447,14 @@ void Pause_OpenMap(Object *obj) {
     obj->alpha = 0;
 }
 
-/* Fills gInventoryPage with the owned items of inventory page `invRow` (rows of 4). */
+/* Fills sInventoryPage with the owned items of inventory page `invRow` (rows of 4). */
 void Inventory_FillPage(Object *obj) {
     s32 i;
     s32 owned;
     s32 slot;
 
     for (i = 0; i < INV_SLOTS; i++) {
-        gInventoryPage[i] = -1;
+        sInventoryPage[i] = -1;
     }
     owned = 0;
     slot = 0;
@@ -462,7 +462,7 @@ void Inventory_FillPage(Object *obj) {
         if (gItems[i].inInventory != 0 && gItems[i].count > 0) {
             owned++;
             if (obj->vars.pause.invRow * 4 < owned) {
-                gInventoryPage[slot] = i;
+                sInventoryPage[slot] = i;
                 slot++;
                 if (slot >= INV_SLOTS) {
                     break;
@@ -483,7 +483,7 @@ void Pause_OpenInventory(Object *obj) {
     Resource_FreeTag(3);
     DelayLoop();
     free(gPauseHeapReserve);
-    gPauseSavedFov = gCameraFov;
+    sPauseSavedFov = gCameraFov;
     gCameraFov = 45.0f;
     SetAllocTag(3);
     gIconTable[ICON_TAB_R] = Resource_Load(CI8_UNK_1540);
@@ -559,7 +559,7 @@ void Pause_OpenStats(Object *obj) {
     Resource_FreeTag(3);
     DelayLoop();
     free(gPauseHeapReserve);
-    gPauseSavedFov = gCameraFov;
+    sPauseSavedFov = gCameraFov;
     gCameraFov = 45.0f;
     SetAllocTag(3);
     gIconTable[ICON_TAB_R] = Resource_Load(CI8_UNK_1540);
@@ -1130,20 +1130,20 @@ void Pause_DrawInventory(Object *obj) {
             DrawImageCI8(rsc_get_data(gIconTable[ICON_ARROW_DOWN]), rsc_get_data(gIconTable[ICON_ARROW_TLUT]), 152, 180, 0, 0, 0, 16, 16, color);
         }
         for (i = 0; i < INV_SLOTS; i++) {
-            if (gInventoryPage[i] != -1) {
+            if (sInventoryPage[i] != -1) {
                 Inventory_SlotPos(i, &x, &y);
-                DrawImageCI8(rsc_get_data(gIconTable[gItems[gInventoryPage[i]].icon]),
-                             rsc_get_data(gIconTable[gItems[gInventoryPage[i]].icon + 1]), x, y, 0, 0, 0, 32, 32, color);
+                DrawImageCI8(rsc_get_data(gIconTable[gItems[sInventoryPage[i]].icon]),
+                             rsc_get_data(gIconTable[gItems[sInventoryPage[i]].icon + 1]), x, y, 0, 0, 0, 32, 32, color);
                 if (i == obj->vars.pause.invSel) {
                     Text_SetFont(0);
                     Text_SetColorRGBA(0, 0, 0, obj->alpha);
                     Text_SetPos(161, 209);
-                    Text_PutsCentered(gItems[gInventoryPage[obj->vars.pause.invSel]].name);
+                    Text_PutsCentered(gItems[sInventoryPage[obj->vars.pause.invSel]].name);
                     Text_SetColorRGBA(0, 255, 128, obj->alpha);
                     Text_SetPos(160, 208);
-                    Text_PutsCentered(gItems[gInventoryPage[obj->vars.pause.invSel]].name);
+                    Text_PutsCentered(gItems[sInventoryPage[obj->vars.pause.invSel]].name);
                 }
-                if (gDialogVars.currentItem == gInventoryPage[i]) {
+                if (gDialogVars.currentItem == sInventoryPage[i]) {
                     Inventory_DrawCurrentMark(x + 2, y + 2, obj->alpha);
                 }
             }

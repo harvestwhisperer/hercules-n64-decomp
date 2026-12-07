@@ -282,10 +282,10 @@ typedef struct CameraVars {
     /* 0x050 */ s32 offsetY;
     /* 0x054 */ s32 offsetZ;
     /* 0x058 */ s32 snap; /* jump to the wanted distance and angles once (Camera_SetMode arg2) */
-    /* 0x05C */ s32 wantedDist; /* by the player's speed (sCameraDist0..CC) */
+    /* 0x05C */ s32 wantedDist; /* by the player's speed (gCameraDist0..CC) */
     /* 0x060 */ s32 turnAngle; /* heading difference before it turns behind the player */
     /* 0x064 */ s32 prevMode;
-    /* 0x068 */ s32 jumpToClear; /* mode 11: move to sCameraClearPos at once (Camera_FindClearBehind result, always 0) */
+    /* 0x068 */ s32 jumpToClear; /* mode 11: move to gCameraClearPos at once (Camera_FindClearBehind result, always 0) */
     /* 0x06C */ s32 pitchSettled; /* mode 18: pitch within 12 */
     /* 0x070 */ s32 yawSettled; /* mode 18: yaw within 12 */
     /* 0x074 */ u8 pad_74[0x4];
@@ -400,7 +400,7 @@ typedef struct CatVars {
     /* 0x05C */ u8 pad_5C[0x10];
     /* 0x06C */ s32 triggerIndex; /* trigger "DLCAT_START" */
     /* 0x070 */ u8 pad_70[0xC];
-    /* 0x07C */ s32 homeSaved; /* gCatHome has been taken from its position */
+    /* 0x07C */ s32 homeSaved; /* sCatHome has been taken from its position */
     /* 0x080 */ s32 sector; /* -1 */
     /* 0x084 */ u8 pad_84[0x1C];
 } CatVars;

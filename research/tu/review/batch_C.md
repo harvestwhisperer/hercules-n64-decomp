@@ -96,7 +96,7 @@ src/game/core/audio Audio_Init candidate pad; audio thread/driver over libmus; n
 - `Audio_FadeOut`, `Audio_RestoreSfxVolumeNow`: reject (medium).
   - `80024DF4`/`80024E68` at the TU end are get/set accessors for `gSfxVolumes0`/`gSfxVolumes1`/`gSfxVolumes2`, which are the first .data of
     the TU and are also used by `80023774`/`80023D48`/`80024020`.
-  - `80024DA8` shares `.bss` `gSongHandle..88`, referenced only in this TU, with `80023774`.
+  - `80024DA8` shares `.bss` `sSongHandle..88`, referenced only in this TU, with `80023774`.
   - Same subsystem: every function is a wrapper around the `800236F4` command queue.
 
 ## src/game/gfx/spritetex (us 25AE0-26130)
@@ -119,7 +119,7 @@ src/game/core/rumble Rumble_Init candidate pad; timer/worker thread; no cut
 ```
 
 **Cuts.** None (high). `Rumble_ThreadMain` is referenced only by `80025530`, which takes its address as the thread entry, so it is a static entry
-function. Both candidates would separate it from its creator. All three functions share `.bss` `sRumbleCmdRing`…`gRumbleQueue`.
+function. Both candidates would separate it from its creator. All three functions share `.bss` `sRumbleCmdRing`…`sRumbleQueue`.
 
 ## src/game/world/motion (us 26510-27150)
 
@@ -201,11 +201,11 @@ src/game/core/zlib_hook zlib_YieldHook candidate zlib yield hook: called only fr
 **Cut at `zlib_YieldHook`: medium confidence.**
 - **Call graph.** Its only callers are four zlib objects (`infblock`, `infcodes`, `inflate`, `inftrees`). No game code calls it, and it
   calls nothing in the fade code.
-- **Purpose.** `if (gZlibYield) osYieldThread();`. This is a library hook added to zlib, unrelated to the fade state machine.
-- **Data.** Its own `.bss` flag `gZlibYield` is touched by nothing else. It is never written by direct reference, so it is effectively
+- **Purpose.** `if (sZlibYield) osYieldThread();`. This is a library hook added to zlib, unrelated to the fade state machine.
+- **Data.** Its own `.bss` flag `sZlibYield` is touched by nothing else. It is never written by direct reference, so it is effectively
   always 0.
 - **Caveat.** The developers could have put the hook at the end of the fade file (a fade during loading is a plausible
-  reason to yield in inflate). .bss gives no strong order evidence (the `gFadeLevel`/`gZlibYield` pair is contiguous, and
+  reason to yield in inflate). .bss gives no strong order evidence (the `sFadeLevel`/`sZlibYield` pair is contiguous, and
   bss pieces are not shown to be 16-aligned). So this is not high confidence.
 
 Rejected `Fade_DrawBlack` (medium). It is drawn only by `80026EFC`, and `80026EFC`/`800271D4` drive the same `gFadeState` states that

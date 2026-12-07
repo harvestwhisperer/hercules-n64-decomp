@@ -205,7 +205,7 @@ variable listed by dialog name) and from the C users:
 - `gDialogCamTargets` = `Object *[19]` dialog camera targets (DialogCam.obj/obj2 0..18), filled by the NPC
   and player creators; cyclops/tu_56610/ares store through interior labels `gDialogCamTargets+0x20` [8],
   `gDialogCamTargets+0x28` [10], `gDialogCamTargets+0x30` [12]. No atlas size: 0x4C makes p2000's auto label collide.
-- `gDialogAnimObj` the object a `DialogAnim` animates; `gDialogTextTmp` char[0x100] scratch of
+- `sDialogAnimObj` the object a `DialogAnim` animates; `gDialogTextTmp` char[0x100] scratch of
   `Dialog_LayoutText`; `gPlayerNames` `%CURRNAME` table (label 4 bytes early); `gDialogBoxLoaded` box loaded.
 
 ## Object view

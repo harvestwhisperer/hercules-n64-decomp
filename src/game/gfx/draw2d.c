@@ -8,10 +8,10 @@ static s32 sDissolveDir; /* dissolve: direction (1 show entries, 0 hide them) */
 static s32 sDissolveSpeed; /* dissolve: TLUT entries per 10 ms */
 static s32 sTileScrollS; /* background scroll s */
 static s32 sTileScrollT; /* background scroll t */
-static u8 gGlyphWidths[256]; /* current font: glyph widths */
-static u8 *gFontGlyphs; /* current font: glyph cells */
-static s32 gTextX; /* text cursor x */
-static s32 gTextY; /* text cursor y */
+static u8 sGlyphWidths[256]; /* current font: glyph widths */
+static u8 *sFontGlyphs; /* current font: glyph cells */
+static s32 sTextX; /* text cursor x */
+static s32 sTextY; /* text cursor y */
 
 #include "src/game/core/main.h"
 #include "src/game/math/matrix.h"
@@ -76,7 +76,7 @@ void Text_SetFont(s32 font) {
             gFontWidth = width;
             gFontHeight = height;
             D_800B43C0 = unk_4;
-            gFontGlyphs = glyphs;
+            sFontGlyphs = glyphs;
             gTextCharFunc = putChar;
             Font_MeasureGlyphs(glyphs, width, height, FONT0_GLYPHS);
             break;
@@ -89,7 +89,7 @@ void Text_SetFont(s32 font) {
             gFontWidth = width;
             gFontHeight = height;
             D_800B43C0 = unk_4;
-            gFontGlyphs = glyphs;
+            sFontGlyphs = glyphs;
             gTextCharFunc = putChar;
             Font_MeasureGlyphs(glyphs, width, height, 14);
             break;
@@ -152,7 +152,7 @@ s32 Text_GetWidth(char *s) {
             break;
         }
         if ((u8)(c - ' ') < 95) {
-            width += gGlyphWidths[(c - ' ') & 0xFF];
+            width += sGlyphWidths[(c - ' ') & 0xFF];
         }
     }
     return width;
@@ -170,7 +170,7 @@ void Font_MeasureGlyphs(u8 *glyphs, s32 width, s32 height, s32 count) {
         x = 0;
         while (x < width) {
             if (*p != 0) {
-                gGlyphWidths[i] = x + 1;
+                sGlyphWidths[i] = x + 1;
                 break;
             }
             x++;
@@ -183,7 +183,7 @@ void Font_MeasureGlyphs(u8 *glyphs, s32 width, s32 height, s32 count) {
 void Text_PutsCentered(char *s) {
     u8 c;
 
-    gTextX -= Text_GetWidth(s) / 2;
+    sTextX -= Text_GetWidth(s) / 2;
     while (TRUE) {
         c = *s++;
         if (c == 0) {
@@ -195,8 +195,8 @@ void Text_PutsCentered(char *s) {
 
 /* Moves the text cursor. */
 void Text_SetPos(s32 x, s32 y) {
-    gTextX = x;
-    gTextY = y;
+    sTextX = x;
+    sTextY = y;
 }
 
 /* Draws one character of the current font at the text cursor (an I8 texture rectangle in the
@@ -233,20 +233,20 @@ void Text_PutChar(u8 c) {
     }
     gDPPipeSync(gDisplayListHead++);
     gDPLoadTextureBlock(gDisplayListHead++,
-                        (u32)&gFontGlyphs[gFontWidth * gFontHeight * glyph + gFontWidth] & ~7,
+                        (u32)&sFontGlyphs[gFontWidth * gFontHeight * glyph + gFontWidth] & ~7,
                         G_IM_FMT_I, G_IM_SIZ_8b, gFontWidth, gFontHeight - 1, 0,
                         G_TX_CLAMP, G_TX_CLAMP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
     TexState_Set(0x59);
     dy = 0;
-    gTextY += dy;
+    sTextY += dy;
     RenderState_Set(RenderState_Pack(0, 0, 1, 2, 0, 0, 1, 1));
     gDPSetCombineLERP(gDisplayListHead++, PRIMITIVE, 0, TEXEL0, 0, PRIMITIVE, 0, TEXEL0, 0,
                       PRIMITIVE, 0, TEXEL0, 0, PRIMITIVE, 0, TEXEL0, 0);
-    gSPTextureRectangle(gDisplayListHead++, gTextX << 2, gTextY << 2,
-                        (gTextX + gFontWidth) << 2, (gTextY + (gFontHeight - 1)) << 2,
+    gSPTextureRectangle(gDisplayListHead++, sTextX << 2, sTextY << 2,
+                        (sTextX + gFontWidth) << 2, (sTextY + (gFontHeight - 1)) << 2,
                         G_TX_RENDERTILE, 0, 0, 1 << 10, 1 << 10);
-    gTextY += dy;
-    gTextX += gGlyphWidths[glyph];
+    sTextY += dy;
+    sTextX += sGlyphWidths[glyph];
 }
 
 /* Draws a decimal number at the text cursor. */

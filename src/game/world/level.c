@@ -1,8 +1,8 @@
 #include "common.h"
 #include "ultra64.h"
 
-static s32 gCreditsNext; /* next credits string */
-static char *gCreditsLines[26]; /* lines of the current credits group */
+static s32 sCreditsNext; /* next credits string */
+static char *sCreditsLines[26]; /* lines of the current credits group */
 
 #include "src/game/core/audio.h"
 #include "src/game/gfx/camera.h"
@@ -3433,7 +3433,7 @@ void StoryPicture_Draw(Object *obj) {
     }
 }
 
-/* Draws the `count` credits lines of gCreditsLines centered, 10 pixels apart around y = 168, first
+/* Draws the `count` credits lines of sCreditsLines centered, 10 pixels apart around y = 168, first
  * as a dark shadow one pixel down-right, then in white; alpha from color[3]. */
 void Credits_Draw(s32 count, u8 *color) {
     s32 y;
@@ -3444,14 +3444,14 @@ void Credits_Draw(s32 count, u8 *color) {
     y = i - count * 5;
     SetPrimColor(74, 35, 15, color[3]);
     for (i = 0; i < count; i++) {
-        x = 160 - (Text_GetWidth(gCreditsLines[i]) >> 1);
+        x = 160 - (Text_GetWidth(sCreditsLines[i]) >> 1);
         Text_SetPos(x + 1, y + i * 10 + 1);
-        Text_Puts(gCreditsLines[i]);
+        Text_Puts(sCreditsLines[i]);
     }
     SetPrimColor(255, 255, 255, color[3]);
     for (i = 0; i < count; i++) {
-        Text_SetPos(160 - (Text_GetWidth(gCreditsLines[i]) >> 1), y + i * 10);
-        Text_Puts(gCreditsLines[i]);
+        Text_SetPos(160 - (Text_GetWidth(sCreditsLines[i]) >> 1), y + i * 10);
+        Text_Puts(sCreditsLines[i]);
     }
 }
 
@@ -3490,21 +3490,21 @@ void Story_Command(s32 cmd) {
             gCreditsStringsId = Resource_Load(STRINGS_CREDITS + gLanguage);
             gCreditsStrings = rsc_get_data(gCreditsStringsId);
             gDialogVars.storyCommand = 6;
-            gCreditsNext = 0;
+            sCreditsNext = 0;
             gDialogBoxShown = 0;
             break;
         case 6:
-            s = Strings_Get(gCreditsStrings, gCreditsNext);
+            s = Strings_Get(gCreditsStrings, sCreditsNext);
             gCreditsLineCount = *s++ - '0';
-            gCreditsLines[0] = s;
+            sCreditsLines[0] = s;
             for (i = 1; i < gCreditsLineCount; i++) {
-                gCreditsLines[i] = Strings_Get(gCreditsStrings, gCreditsNext + i);
+                sCreditsLines[i] = Strings_Get(gCreditsStrings, sCreditsNext + i);
             }
-            gCreditsNext += gCreditsLineCount;
+            sCreditsNext += gCreditsLineCount;
             break;
         case 7:
-            memset((char *)gCreditsLines, 0, 4);
-            gCreditsNext = 0;
+            memset((char *)sCreditsLines, 0, 4);
+            sCreditsNext = 0;
             gCreditsStrings = NULL;
             gCreditsLineCount = 0;
             break;

@@ -330,7 +330,7 @@ font's end. The Spanish credits spell "Dise o" (the ñ was lost before the ROM).
 
 - Credits, us 529–535 (high): `Story_Command(5)` loads `529 + language` (`gCreditsStringsId`/
   `gCreditsStrings`); each `Story_Command(6)` takes the next of its 13 groups, whose first string
-  starts with the line count (`4Programming`), into `gCreditsLines[]`/`gCreditsLineCount`;
+  starts with the line count (`4Programming`), into `sCreditsLines[]`/`gCreditsLineCount`;
   `Story_Command(7)` clears it.
   `StoryPicture_Draw` draws the group over the story picture with `Credits_Draw`: centered lines
   10 px apart, a dark shadow (`0x4A, 0x23, 0x0F`) then white.

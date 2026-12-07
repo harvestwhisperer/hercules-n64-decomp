@@ -57,7 +57,9 @@ the retail ROM.
   does not apply.
 
 Work flows forward only: matching work lands on `master` and is merged into `dev`, then `dev`
-into `dev-qol`. Never merge `dev-qol` or `dev` back.
+into `dev-qol`. Never merge `dev-qol` or `dev` back. A mod is a branch from `dev-qol` (or `dev`);
+the assets it changes go in `overrides/<ver>/`, at the path the split gives them under
+`assets/<ver>/` (`docs/assets.md` "Overrides").
 
 ## Hard rules
 
@@ -82,7 +84,9 @@ into `dev-qol`. Never merge `dev-qol` or `dev` back.
 8. **Comments in code say what a thing does**, concisely. No history, no "previously split",
    no version narratives — version differences go in `docs/version_diffs.md`, research in `docs/`.
 9. **`symbol_addrs.txt` and splat configs carry no prose**; brief TU/segment comments only.
-10. Never commit ROMs, extracted assets, or toolchain binaries (`tools/sn/`).
+10. Never commit ROMs, extracted assets (`assets/`), or toolchain binaries (`tools/sn/`). The
+    one exception: a mod's changed assets in `overrides/<ver>/`, on `dev-qol` and the mod branches
+    made from it, never on `master` or `dev`.
 
 ## Toolchain facts
 

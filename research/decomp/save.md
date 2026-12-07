@@ -132,8 +132,8 @@ TU id: keep `src/game/ui/save` (it also holds the boot legal/developer screens; 
 
 - Applied at merge: `gContPressed` is `s32[4]` and every user reads `[0]`; `Unk_80150870` is gone and `Checkpoint_Restore` uses `gSaveFile[slot]`.
 - **`gContPressed` (tu_1DEA0) is an array**: `extern s32 gContPressed[4];` (pressed buttons; probably per
-  controller, with `gContHeld`/`sContPrevButtons` the same shape: `sPakPlugged`, the 0x18-byte queue
-  `gSiMesgQueue` and `sPakNameBuf` fit between them). With that declaration and `gContPressed[0]` in
+  controller, with `gContHeld`/`gContPrevButtons` the same shape: `gPakPlugged`, the 0x18-byte queue
+  `gSiMesgQueue` and `gPakNameBuf` fit between them). With that declaration and `gContPressed[0]` in
   this file, `PakNotice_State`, `PakRepairOk_State`, `NoteMenu_State` and `Menu_MoveCursor` match (tested:
   the ROM keeps the address in `$s1` across a call and does not move the load above stores through
   object pointers). `main.c` uses `gContPressed & 1` and would need `[0]`.

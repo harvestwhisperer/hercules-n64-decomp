@@ -205,7 +205,7 @@ create-scheduler. Using the SDK names would claim identity with sched.c. Safer: 
 
 ## src/game/core/gfxtask
 
-Purpose: graphics-task client of the tu_79F10 scheduler. Gfx_InitClient creates queue `gGfxClientQ`,
+Purpose: graphics-task client of the tu_79F10 scheduler. Gfx_InitClient creates queue `sGfxClientQ`,
 registers it with scAddClient and caches the task queue via scGetGfxTaskQ. Gfx_SendTask fills an
 OSTask (rspboot `D_800860D0..D_800861A0`, ucode pairs from the `gGfxUcodes` table, buffers
 `gDramStack`/`gYieldBuffer`, framebuffer `gFramebuffers[gFramebufferIndex]`) and sends it; with flag 0x40 it
