@@ -45,16 +45,16 @@ strings, float constants, jump tables `jtbl_80003140` (main state) and `jtbl_800
 |---|---|---|---|---|
 | `Cyclops_Create` | create at (x, y, z), trigger DLCYKE_AWAKEN, returns obj | `actor_spawn` (actor 1, → `gBoss`) | matching | `Cyclops_Create` (tentative) |
 | `Cyclops_Defeated` | defeated: fall back 0xA9 (slide back frames 17–35, thud 0x36, shake 38–47), area song; 0xB6 + `Player_TakeControl(player)` when `gAPressed` and in range; 0xB5; then DLCYKE_DEFEATED, health restored, back to main | `Cyclops_Update`, `Cyclops_Collide`, itself (`unk_170`) | matching | `Cyclops_Defeated` (tentative) |
-| `Cyclops_Wander` | wander around home within radius (walk 230 ×2), face the player when close | `Cyclops_Update`, `Cyclops_TurnToPlayer` | NON_MATCHING: `$s` register swaps (walkTimer/facing, homeX/state) | `Cyclops_Wander` (tentative) |
-| `Cyclops_Fight` | fight: run beyond 550, attack 0xA7 (player `unk_C4 < 0x800`) or 0xB7 (`< 0x3800`) unless recovering `unk_78`, else face (sound 0xA) | `Cyclops_Update` | NON_MATCHING: 4 insns, float load registers in the run branch | `Cyclops_Fight` (tentative) |
+| `Cyclops_Wander` | wander around home within radius (walk 230 ×2), face the player when close | `Cyclops_Update`, `Cyclops_TurnToPlayer` | matching (`do { } while (0)` around `walkTimer--` and around the `worldPos[0]`/`homeX` reads before `dx`) | `Cyclops_Wander` (tentative) |
+| `Cyclops_Fight` | fight: run beyond 550, attack 0xA7 (player `unk_C4 < 0x800`) or 0xB7 (`< 0x3800`) unless recovering `unk_78`, else face (sound 0xA) | `Cyclops_Update` | matching (the else branch computes `dx`/`dz` into the run branch's locals) | `Cyclops_Fight` (tentative) |
 | `Cyclops_TurnToPlayer` | turn to the player (state 2, 40 frames), else back to wandering (state 4) | `Cyclops_Update` | matching | `Cyclops_TurnToPlayer` (tentative) |
 | `Cyclops_PlayHitSounds` | hit sounds: player cry by type, 1/3 Cyclops grunt 7–9 | `Cyclops_Hurt`, `Cyclops_KnockedDown`, `Cyclops_Collide` | matching | `Cyclops_PlayHitSounds` (tentative) |
 | `Cyclops_Hurt` | hurt 0xAB, back to main when done | `Cyclops_TryBlock`(compared), `Cyclops_Collide` | matching | `Cyclops_Hurt` (tentative) |
 | `Cyclops_Update` | main state (see summary) | `Cyclops_Create` / `Cyclops_Defeated` / `Cyclops_Hurt` / `Cyclops_KnockedDown` / `Cyclops_Collide` (as `unk_170`); tu_304C0 `Obj_Release`, `Actor_SpellHitUpdate` | matching | `Cyclops_Update` (tentative) |
 | `Cyclops_KnockedDown` | knocked back: slide 1200 (+500 while player anim 0x14F) along `unk_50` for `unk_68` frames, fall 0xAE, get up 0xB3 (effect `CyclopsShockwave_Create(0x6C)` at its position) | `Cyclops_Collide` | matching | `Cyclops_KnockedBack` (tentative) |
 | `Cyclops_TryBlock` | block check: 0xB8 ignores, blocks while player `unk_C4 < 0xB00` (effect `Spark_Create`, sound 0x86/0x87) | `Cyclops_Collide` | matching | `Cyclops_TryBlock` (tentative) |
-| `Cyclops_Collide` | collide with `other` (9 args; same role as `Minotaur_Collide` plus `knockDown`, `arg8` angle for `Obj_InHitArc`) | tu_304C0 `Obj_BumpActors`, `Actor_SpellHitUpdate`; `Arrow_Update`, `Iolaus_ScanContacts`, `Hercules_ScanContacts`, `Hercules_Spells`, `Serena_Actions`, `Serena_ScanContacts` | NON_MATCHING (37 edits, ROM size): DEATH/ATTACK1/BLOCK set their sizes after the hit block, the hit macro tests `Obj_TakeDamage` true first, nested distance test, `fabsf(d) > size` order, and the hit section is one `if (damage && hittable && state == 2 && Obj_InHitArc)` block ending `result |= 1;` before the single `return result;` (`!knockDown && Obj_TakeDamage` / `knockDown && Obj_TakeDamage` give the ROM's two defeat sequences); left: `result`/`pushOther` $s5/$s6 and the knock-back select's `obj->rotY` loads | `Cyclops_Collide` (tentative) |
-| `Cyclops_Footsteps` | footsteps (0xA8, 0xAD; 0xB1 sfx 0x10/0x11 bank 1; 0xA5 has no first step frame, so silent — original bug) | `Cyclops_Update` (sfx 0x3C when on a floor object) | NON_MATCHING: obj/fx `$s0`/`$s1` swap | `Cyclops_Footsteps` (tentative) |
+| `Cyclops_Collide` | collide with `other` (9 args; same role as `Minotaur_Collide` plus `knockDown`, `arg8` angle for `Obj_InHitArc`) | tu_304C0 `Obj_BumpActors`, `Actor_SpellHitUpdate`; `Arrow_Update`, `Iolaus_ScanContacts`, `Hercules_ScanContacts`, `Hercules_Spells`, `Serena_Actions`, `Serena_ScanContacts` | matching: DEATH/ATTACK1/BLOCK set their sizes after the hit block, the hit macro tests `Obj_TakeDamage` true first, nested distance test, `fabsf(d) > size`, the hit section one if-block ending `result |= 1;`, `pushOther` a local copy of the stack argument declared last, the `damage == 0` and `fabsf(d) > range[i]` returns split, and the knock-back angle computed in each arm of `if (other != NULL)` (`d = 0x4000 - ABS(angle); if (d < 0) d = -d; d >>= 13;`) | `Cyclops_Collide` (tentative) |
+| `Cyclops_Footsteps` | footsteps (0xA8, 0xAD; 0xB1 sfx 0x10/0x11 bank 1; 0xA5 has no first step frame, so silent — original bug) | `Cyclops_Update` (sfx 0x3C when on a floor object) | matching (`do { } while (0)` around the second-step `if` body) | `Cyclops_Footsteps` (tentative) |
 
 ## Proposed renames
 
@@ -78,6 +78,15 @@ strings, float constants, jump tables `jtbl_80003140` (main state) and `jtbl_800
 
 - The create function only matched once its two global stores were array elements
   (`MEM_IN_STRUCT` scheduling) and the field stores followed `Minotaur_Create`'s order.
+- `Cyclops_Wander`: homeX/state took $s5/$s4 the wrong way round (priorities 0.0625 vs 0.0633).
+  `do { x = obj->worldPos[0]; hx = homeX; } while (0); dx = x - hx;` gives homeX a loop-weighted
+  third reference (it wins $s4), and with the load first in that block the `cvt.s.w` keeps `$f0`.
+- `Cyclops_Collide`: the ROM's knock-back select is two `WrapAngleS16` calls cross-jumped by
+  jump2. A call per arm with the code after it in the join makes `angle` a two-set global (copied
+  into `$v1`); repeating the whole chain in each arm keeps the call result in `$v0`. `d >>= 13`
+  in place (no separate shift result, which local-alloc put in `$v0`) leaves `d` only `$v1`'s
+  preference. Splitting two of the three `damage == 0 || fabsf(d) > range[i]` returns gives
+  `result` the references to win $s5 over `pushOther` (24 refs / 430 insns against 8 / 108).
 - `Cyclops_Update`: the ground snap (`gFloorY = unk_138; Obj_MoveAndLand(obj, 1); ...`) is
   written in every branch; gcc cross-jumps the copies into the ROM's shape. The distance uses
   `Obj_Distance(player, obj, 1, 1)` while the player is alive and `(obj, player)` otherwise.

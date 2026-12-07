@@ -5,8 +5,7 @@
 2D drawing: bitmap-font text, screen-space image blits (texture rectangles), the dissolve fade,
 TLUT alpha helpers and one camera-facing 3D sprite. Everything writes F3DEX2 commands to
 `gDisplayListHead` with ultralib's `gbi.h` macros and goes through `RenderState_Set` /
-`TexState_Set` (`renderstate`, `tu_23C40`). 24 of 26 functions match; 2 are `NON_MATCHING`
-(differences in register allocation or scheduling only).
+`TexState_Set` (`renderstate`, `tu_23C40`). All 26 functions match.
 
 Evidence:
 
@@ -55,7 +54,7 @@ part; the 3D sprite is the odd one out).
 | `Text_PutInt` | decimal number, `'-'` first when negative | save, tu_0A450 | matching | — |
 | `DrawScrollingTile` | full-screen 320x256 rectangle of a 32x32 RGBA16/32 image, wrapped, scrolled (+3, -2 per call, `sTileScrollS/58`) | save (`0x400, 0x400, 0x7FFF`; 4th arg unused) | matching | `DrawScrollingTile` (tentative) |
 | `DrawI8Mask` | 64x64 I8 image window (x0,y0)-(x1,y1) stretched over 320x240, black where intensity passes alpha 100 | fade (`Fade_DrawEmblem`) | matching | `DrawI8Mask` (tentative) |
-| `Dissolve_Update` | dissolve: cmd 1 start, 0 step + draw, 2 draw, 3 reset; returns 1/2 when done | fade | NON_MATCHING: register allocation (ROM spills the result to the stack, keeps 0x04000400 in `$fp`) | `Dissolve_Update` (tentative) |
+| `Dissolve_Update` | dissolve: cmd 1 start, 0 step + draw, 2 draw, 3 reset; returns 1/2 when done | fade | matching (texture step `1 << 10` in a local `step` set before the loops; y from `row * height`, strength-reduced by the compiler; block-local `color` temporaries) | `Dissolve_Update` (tentative) |
 | `Tlut_SetAlphaAll` | sets the alpha bit of all 256 TLUT colors | level, pause, save, tu_0A450 | matching | `Tlut_SetAlphaAll` (tentative) |
 | `Tlut_ClearAlphaAt` | clears the alpha bit of one color, sets it on the others | dialog, pause, tu_0A450, tu_6BA50, tu_72FD0 | matching | `Tlut_ClearAlphaAt` (tentative) |
 | `Tlut_SetAlphaOnly` | sets the alpha bit of one color, clears it on the others | level `FrontEnd_LanguageMenuUpdate` | matching | `Tlut_SetAlphaOnly` (tentative) |
@@ -66,7 +65,7 @@ part; the 3D sprite is the odd one out).
 | `DrawImagePlain` | RGBA16/32 `RscImage`, rows, prim depth z (not scaled), zoom 0/1; returns width | dialog, tu_0A450 | matching | `DrawImagePlain` (tentative) |
 | `DrawImage` | same, texels x prim color `color[4]` (always) | level, pause, tu_0A450 | matching | (already named) |
 | `Draw3DSpriteTex32x32x32Max` | double-sided textured quad (CI4 + TLUT, RGBA16, RGBA32) turned by the object's angles; see code comment for fields | tu_7A8B0 (6) | matching | (named) |
-| `DrawScrollingPanorama` | 512x152 CI8 title panorama in 38 strips of 4 rows, s scroll +2 per frame (`sPanoramaScrollS`) | level `FrontEnd_Draw` | NON_MATCHING: the ROM hoists the 0x04000400 texture-rectangle word out of the loop | (already named) |
+| `DrawScrollingPanorama` | 512x152 CI8 title panorama in 38 strips of 4 rows, s scroll +2 per frame (`sPanoramaScrollS`) | level `FrontEnd_Draw` | matching (texture step `1 << 10` in a local `step`) | (already named) |
 
 Object fields used by `Draw3DSpriteTex32x32x32Max` (no changes made to `Object`): `unk_18` alpha
 override / visibility (> 0), `unk_1C` image resource, `unk_2C/30/34` color r/g/b (low byte),

@@ -130,9 +130,7 @@ void Cyclops_Defeated(Object *obj) {
 
 /* Wanders around (homeX, homeZ): walks (ANIM_CYCLOPS_WALK) with random turns while within `radius`,
  * heads back home when outside it; faces the player instead (ANIM_CYCLOPS_TURN) while dist <= 5000 and
- * the player's stickSpeed > 30. Not matching: register allocation differs: homeX and state swap
- * $s4/$s5. */
-#ifdef NON_MATCHING
+ * the player's stickSpeed > 30. */
 void Cyclops_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
     s32 walkTimer;
     s32 turnTimer;
@@ -142,6 +140,8 @@ void Cyclops_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
     f32 dx;
     f32 dz;
     s32 dist;
+    f32 hx;
+    f32 x;
 
     walkTimer = (u32)obj->vars.cyclops.wanderTimers >> 16;
     turnTimer = obj->vars.cyclops.wanderTimers & 0xFFFF;
@@ -166,7 +166,11 @@ void Cyclops_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
             ModelActor_SetAnim(obj, obj->anim, 160);
         }
         if (obj->anim == ANIM_CYCLOPS_WALK) {
-            dx = obj->worldPos[0] - homeX;
+            do {
+                x = obj->worldPos[0];
+                hx = homeX;
+            } while (0);
+            dx = x - hx;
             dz = obj->worldPos[2] - homeZ;
             dist = sqrtf(dx * dx + dz * dz);
             if (turnTimer != 0) {
@@ -214,9 +218,6 @@ void Cyclops_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
     obj->vars.cyclops.wanderHeading = (hi48 << 16) | facing;
     obj->vars.cyclops.wanderTimers = (walkTimer << 16) | turnTimer;
 }
-#else
-INCLUDE_ASM("src/game/actors/cyclops", Cyclops_Wander);
-#endif
 
 /* Fights the player at distance `dist`: runs at them (ANIM_CYCLOPS_RUN) beyond 550; otherwise, unless
  * recovering (attackDelay frames), attacks while the player's viewAngle < 0x800 (ANIM_CYCLOPS_ATTACK1) or <
@@ -620,12 +621,9 @@ s32 Cyclops_TryBlock(Object *obj) {
  * (gDialogVars.cyclopsState 2) and when `other` hits it with `damage`, blocks (Cyclops_TryBlock,
  * ANIM_CYCLOPS_BLOCK), dies (Cyclops_Defeated), is knocked back (Cyclops_KnockedDown, when its
  * damageTaken reaches knockdownDamage or with `knockDown`) or is hurt (Cyclops_Hurt). Returns bit 0
- * = took a hit, bit 1 = hit `other`. NON_MATCHING: `result` and `pushOther` swap $s5/$s6, and
- * the ROM loads obj->rotY in each arm of the knock-back `other != NULL` select (ours after the
- * join). */
-#ifdef NON_MATCHING
+ * = took a hit, bit 1 = hit `other`. */
 s32 Cyclops_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damage, s32 arg5,
-                  s32 pushOther, s32 knockDown, s32 arg8) {
+                  s32 pushArg, s32 knockDown, s32 arg8) {
     s32 push = TRUE;
     s32 hittable = TRUE;
     s32 result = 0;
@@ -639,6 +637,7 @@ s32 Cyclops_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 dam
     f32 dx;
     f32 dy;
     f32 dz;
+    s32 pushOther = pushArg;
 
     if ((obj->vars.cyclops.hold.w & 0xFFFF) > 0) {
         return 0;
@@ -742,21 +741,30 @@ s32 Cyclops_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 dam
 
         dx = other->worldPos[0] - obj->worldPos[0];
         if (fabsf(dx) > sizeX) {
-            if (damage == 0 || fabsf(dx) > range[0]) {
+            if (damage == 0) {
+                return result;
+            }
+            if (fabsf(dx) > range[0]) {
                 return result;
             }
             push = FALSE;
         }
         dz = other->worldPos[2] - obj->worldPos[2];
         if (fabsf(dz) > sizeZ) {
-            if (damage == 0 || fabsf(dz) > range[2]) {
+            if (damage == 0) {
+                return result;
+            }
+            if (fabsf(dz) > range[2]) {
                 return result;
             }
             push = FALSE;
         }
         dy = other->worldPos[1] - obj->worldPos[1];
         if (fabsf(dy) > sizeY) {
-            if (damage == 0 || fabsf(dy) > range[1]) {
+            if (damage == 0) {
+                return result;
+            }
+            if (fabsf(dy) > range[1]) {
                 return result;
             }
             push = FALSE;
@@ -809,16 +817,24 @@ s32 Cyclops_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 dam
                 return result | 1;
             } else {
                 if (obj->vars.cyclops.damageTaken >= obj->vars.cyclops.knockdownDamage || knockDown) {
-                    /* knocked back along its heading, for longer the more side-on the hit */
-                    angle = WrapAngleS16((other != NULL ? other->rotY : gPlayer->rotY) - obj->rotY);
-                    if (angle < 0) {
-                        angle = -angle;
+                    /* knocked back along its heading, longer the closer the hit is to head-on or from behind */
+                    if (other != NULL) {
+                        angle = WrapAngleS16(other->rotY - obj->rotY);
+                        d = 0x4000 - ABS(angle);
+                        if (d < 0) {
+                            d = -d;
+                        }
+                        d >>= 13;
+                        obj->vars.cyclops.downTimer = d;
+                    } else {
+                        angle = WrapAngleS16(gPlayer->rotY - obj->rotY);
+                        d = 0x4000 - ABS(angle);
+                        if (d < 0) {
+                            d = -d;
+                        }
+                        d >>= 13;
+                        obj->vars.cyclops.downTimer = d;
                     }
-                    d = 0x4000 - angle;
-                    if (d < 0) {
-                        d = -d;
-                    }
-                    obj->vars.cyclops.downTimer = d >> 13;
                     obj->vars.cyclops.damageTaken = -1;
                     obj->vars.cyclops.throwHeading = obj->rotY;
                     Cyclops_KnockedDown(obj);
@@ -832,9 +848,6 @@ s32 Cyclops_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 dam
     }
     return result;
 }
-#else
-INCLUDE_ASM("src/game/actors/cyclops", Cyclops_Collide);
-#endif
 
 /* Footsteps: plays `sfx` (-1: gFootstepSfx) at the two step frames of ANIM_CYCLOPS_RUN and ANIM_CYCLOPS_TURN
  * (SFX1_UNK_16 and SFX1_UNK_16 + 1 in bank 1 for ANIM_CYCLOPS_ASLEEP); ANIM_CYCLOPS_WALK sets no first step, so

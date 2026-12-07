@@ -328,9 +328,7 @@ void DrawI8Mask(s32 id, s32 x0, s32 y0, s32 x1, s32 y1) {
  * TLUT entries are shown or hidden one by one through their alpha bit.
  * cmd 1 starts (dir 1: from all hidden, entries shown in turn; 0: entries hidden in turn),
  * 0 steps by sDissolveSpeed entries per 10 ms and draws, 2 only draws, 3 hides all entries.
- * Returns 1 once all entries are shown, 2 once all are hidden, else 0.
- * Register allocation differs: the ROM keeps the result on the stack and 0x04000400 in $fp. */
-#ifdef NON_MATCHING
+ * Returns 1 once all entries are shown, 2 once all are hidden, else 0. */
 s32 Dissolve_Update(s32 imageId, s32 tlutId, s32 dir, s32 speed, s32 cmd) {
     u8 *texels;
     u16 *tlut;
@@ -341,9 +339,7 @@ s32 Dissolve_Update(s32 imageId, s32 tlutId, s32 dir, s32 speed, s32 cmd) {
     s32 i;
     s32 row;
     s32 col;
-    s32 y0;
-    s32 y1;
-    s32 color;
+    s32 step;
 
     if (cmd == 1) {
         sDissolveStep = 0;
@@ -354,7 +350,7 @@ s32 Dissolve_Update(s32 imageId, s32 tlutId, s32 dir, s32 speed, s32 cmd) {
         if (dir == 1) {
             tlut = rsc_get_data(tlutId);
             for (i = 0; i < 255; i++) {
-                color = tlut[i] & ~1;
+                s32 color = tlut[i] & ~1;
                 tlut[i] = color;
             }
         }
@@ -362,7 +358,7 @@ s32 Dissolve_Update(s32 imageId, s32 tlutId, s32 dir, s32 speed, s32 cmd) {
         sDissolveStep = 0;
         tlut = rsc_get_data(sDissolveTlut);
         for (i = 0; i < 255; i++) {
-            color = tlut[i] & ~1;
+            s32 color = tlut[i] & ~1;
             tlut[i] = color;
         }
         return;
@@ -387,7 +383,7 @@ s32 Dissolve_Update(s32 imageId, s32 tlutId, s32 dir, s32 speed, s32 cmd) {
             if (sDissolveDir == 1) {
                 tlut[sDissolveStep] |= 1;
             } else if (sDissolveDir == 0) {
-                color = tlut[255 - sDissolveStep] & ~1;
+                s32 color = tlut[255 - sDissolveStep] & ~1;
                 tlut[255 - sDissolveStep] = color;
             }
         }
@@ -414,26 +410,20 @@ s32 Dissolve_Update(s32 imageId, s32 tlutId, s32 dir, s32 speed, s32 cmd) {
     TexState_Set(0x6B);
     gDPSetCombineLERP(gDisplayListHead++, 0, 0, 0, TEXEL0, 0, 0, 0, TEXEL0, 0, 0, 0, TEXEL0, 0, 0, 0,
                       TEXEL0);
-    y0 = 0;
-    y1 = height;
+    step = 1 << 10;
     for (row = 0; row < 8; row++) {
         for (col = 0; col < 5; col++) {
             sDissolveOfsS = RandRange(-63, 63);
             sDissolveOfsT = RandRange(-31, 31);
             gDPSetTileSize(gDisplayListHead++, G_TX_RENDERTILE, sDissolveOfsS, sDissolveOfsT,
                            sDissolveOfsS + width, sDissolveOfsT + height);
-            gSPTextureRectangle(gDisplayListHead++, (col * width) << 2, y0 << 2,
-                                ((col + 1) * width) << 2, y1 << 2, G_TX_RENDERTILE, 0, 0,
-                                1 << 10, 1 << 10);
+            gSPTextureRectangle(gDisplayListHead++, (col * width) << 2, (row * height) << 2,
+                                ((col + 1) * width) << 2, ((row + 1) * height) << 2,
+                                G_TX_RENDERTILE, 0, 0, step, step);
         }
-        y0 += height;
-        y1 += height;
     }
     return result;
 }
-#else
-INCLUDE_ASM("src/game/gfx/draw2d", Dissolve_Update);
-#endif
 
 /* Sets the alpha bit of all 256 TLUT colors (all shown). */
 void Tlut_SetAlphaAll(u16 *tlut) {
@@ -885,15 +875,14 @@ void Draw3DSpriteTex32x32x32Max(Object *obj) {
 }
 
 /* Draws the 512x152 CI8 panorama (texels after a 16-byte header) at row y in 38 strips of 4 rows,
- * its texture s scrolled by 2 every frame.
- * The ROM hoists the texture rectangle's 0x04000400 step word out of the loop. */
-#ifdef NON_MATCHING
+ * its texture s scrolled by 2 every frame. */
 void DrawScrollingPanorama(u8 *image, u16 *tlut, s32 y) {
     s32 width = 512;
     s32 lines = 4;
     s32 count = 38;
     u8 *texels = image + 16;
     s32 strip;
+    s32 step = 1 << 10;
 
     RenderState_Set(RenderState_Pack(0, 0, 0, 2, 0, 0, 1, 1));
     gDPSetCombineMode(gDisplayListHead++, G_CC_DECALRGBA, G_CC_DECALRGBA);
@@ -917,9 +906,6 @@ void DrawScrollingPanorama(u8 *image, u16 *tlut, s32 y) {
                    0, G_TX_RENDERTILE, 0, G_TX_WRAP, 2, G_TX_NOLOD, G_TX_WRAP, 9, G_TX_NOLOD);
         texels += width * lines;
         gSPTextureRectangle(gDisplayListHead++, 0, (y + strip * lines) << 2, width << 2,
-                            (y + (strip + 1) * lines) << 2, G_TX_RENDERTILE, 0, 0, 1 << 10, 1 << 10);
+                            (y + (strip + 1) * lines) << 2, G_TX_RENDERTILE, 0, 0, step, step);
     }
 }
-#else
-INCLUDE_ASM("src/game/gfx/draw2d", DrawScrollingPanorama);
-#endif

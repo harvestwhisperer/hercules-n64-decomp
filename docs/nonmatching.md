@@ -163,6 +163,10 @@ Checks that find this kind of bug:
 | `ParticleGen_UpdateShots` | `rnd = RandRange(...); size = rnd + 3.0f;` in both case-7 arms, `rnd` a function-scope float |
 | `ParticleGen_UpdateRise` | the `pos[1]` update written first, then `pos[0]`, `pos[2]` |
 | `Weather_Draw`, `Ambient_Draw` | the per-vertex fill (below); `s16` coordinate locals with corner-major quad stores; image `texels`/`depth` read into locals before `gDPPipeSync`; `width << 6` written in the loop; `baseY = 0.0f`; a separate counter `j` for the corner loop; the setup order `vtx` before `p` (Ambient) |
+| `Cyclops_Wander` | `do { x = obj->worldPos[0]; hx = homeX; } while (0); dx = x - hx;` |
+| `Cyclops_Collide` | the stack argument copied into a local `pushOther` declared last; the range returns split; the knock-back chain written in both arms of `other != NULL`, ending `d >>= 13; downTimer = d;` |
+| `DrawScrollingPanorama` | `step = 1 << 10;` passed as both texrect steps |
+| `Dissolve_Update` | `step = 1 << 10;` just before the row loop; a block-local `color` in each TLUT loop; texrect y written `(row * height) << 2`, no `y0`/`y1` |
 | `Satyr_Collide` | each `if (damage == 0 \|\| fabsf(d) > range[i]) return result;` split into two returns; the limits' if/else tests `obj->update == Actor_SpellHitUpdate \|\| obj->spellHit != 0` (see "Reading the priorities off the dumps") |
 | `Minotaur_Collide` | `pushOther` is a local copy of the parameter, declared after `shielded`; the rush case clears it in both arms of its `gPlayerInvulnTimer` test and ends with its own limits and `break` (see "A stack argument loaded at its first use") |
 | `DrawGourBall`, `Obj_DrawDisc` | the loop angle is a new value each pass, `a = (prev + step) & 0xFFFF;`, copied back with `prev = a;` after the two calls; `prev = 0;` before `step` is computed; `Obj_DrawDisc` adds the buffer offset in place (`v = vtxBuf; v += ...;`) (see "A saved register taken through a copy") |
@@ -290,7 +294,8 @@ change nothing.
 **`do { ... } while (0)` around one statement or block.** The permuter's most frequent score-0
 change, and the first thing to try on an `$s` swap: it matched `iatan`, `Hercules_Footsteps`,
 `Cyclops_Footsteps`, `Warrior_Wander`, `Chiron_Wander` (two wraps), `ParticleGen_UpdateDust` and
-`Collision_SegmentBlocked` (two nested wraps) and `IceSpell_Update`, and fixed one of the two swaps in `Cyclops_Wander`.
+`Collision_SegmentBlocked` (two nested wraps) and `IceSpell_Update`, and `Cyclops_Wander` (`do { x = obj->worldPos[0]; hx = homeX; } while (0); dx = x - hx;`: the
+wrap gives `homeX` a loop-weighted extra reference, and the load first keeps the `cvt`'s register).
 gcc 2.7's global allocation ranks pseudos by `floor_log2(refs) * refs / live_length` and counts
 a reference inside a loop at loop-depth weight, so the variable used inside the (one-iteration)
 loop wins the lower register; each nested wrap adds one more level. The original code likely
@@ -597,7 +602,7 @@ block, invert the condition (`Player_Slide`).
 **Cross-jumping, both ways.**
 
 - The ROM keeps blocks apart that our C shares through `goto` or identical case bodies:
-  `ModelActor_Draw` (a second inlined player block), `Cyclops_Collide`,
+  `ModelActor_Draw` (a second inlined player block),
   `Mojo_LoadLevel` (about 50 per-case `gMojoObjectSlot` stores), `MnemWater_Update`.
   Write the bodies out per case, and set per-case values at the end of each case so the tails
   differ.
@@ -776,6 +781,25 @@ truncated value in one register and its negation in another (`Weather_Draw` 285 
 that alone), and image fields loaded above the display-list stores were read into locals first
 (`Weather_Draw`, `Ambient_Draw`).
 
+**A select whose value is used in place.** When the ROM's two arms each call (here
+`WrapAngleS16(x->rotY - obj->rotY)`, loading both fields per arm), jump2 merges them, and the
+result is then used in place in `$v0`, the source repeated the whole following chain in each arm,
+not just the call: repeating only the call makes the variable a two-set global copied to `$v1`.
+To keep the chain on one register, shift in place (`d >>= 13; downTimer = d;`): a separate
+result pseudo gets `$v0` from local-alloc and becomes the variable's preferred register
+(`Cyclops_Collide`, which also split its `if (damage == 0 || fabsf(d) > range) return result;`
+tests into two returns: the extra references let `result` win `$s5` over `pushOther`).
+
+**A constant hoisted out of a loop through a variable.** When the ROM keeps a constant such as
+the texrect step word 0x04000400 in a register outside a loop and ours rebuilds it inside, the
+source passed a variable set in the block just before the loop (`step = 1 << 10;` and
+`gSPTextureRectangle(..., step, step)`), not at the top of the function. `move_movables` rejects
+a lone constant load as not worth hoisting (`cc1n64 -dL`: "not desirable"); `(step << 16) | step`
+is a chain of invariant operations that loop.c hoists and cse2 folds in the preheader
+(`DrawScrollingPanorama`, `Dissolve_Update`). Induction registers initialised after the hoisted
+constant come from strength reduction of `row * height`, not from hand-written `y0 += height`.
+A temporary used in several separate loops was block-local in each (`Dissolve_Update`).
+
 **A parameter loaded late in the prologue.** When the ROM loads a stack argument after the first
 body load, the source copied it into a local declared last (`s32 pushOther = pushArg;`,
 `Warrior_Collide`).
@@ -795,11 +819,11 @@ because one solution would apply to several functions.
   one arm (both in "Identical arms that jump2 merges" above).
 - **Saved-register limits in the Contact/Collide family.** Solved ("Constants assigned on
   every path" above): `Witch_Contact`, `Harpy_Contact`, `Wolf_Contact`, `Satyr_Collide` and
-  `Minotaur_Collide` match; `Cyclops_Collide` is a `$s` swap and one select (tiers.csv).
+  `Minotaur_Collide` match, and `Cyclops_Collide` with the two recipes below.
   ParticleGen's argument 15 in `$v1` is solved ("A constant argument stored late"). One
   leftover is shared and open:
-  - **The knock-back `abs()`.** Solved for `Warrior_Collide` ("An in-place `abs`"); `Thief_Contact`
-    and `Cyclops_Collide` compute
+  - **The knock-back `abs()`.** Solved for `Warrior_Collide` ("An in-place `abs`") and
+    `Cyclops_Collide` ("A select whose value is used in place"); `Thief_Contact` computes
     `WrapAngleS16(...)`, its absolute value, `0x4000 -` that, and its absolute value. The ROM has
     the one-instruction `abssi2` form in place on `$v0` (`bltzl $v0; negu $v0`), with
     `Obj_InView`'s arguments scheduled before it; `ABS()` gives `bgez`/`move`/`negu` into `$v1`
