@@ -170,6 +170,7 @@ Checks that find this kind of bug:
 | `Obj_DrawModelScroll` | one mask variable per axis (`maskS`, `maskT`) instead of a shared `mask` |
 | `Draw3DSprite` | the colour bytes extracted with the shift and `&= 0xFF` as separate statements; `sMax`/`tMax` = 0x7C0 as two variables set before the depth test; an unused `f32 d[3]` for the ROM's frame; one `LoadSpriteTex32` call per depth arm, through a 4-argument function-pointer cast (the ROM passes `$a3 = 0`) |
 | `MnemWater_Update` | one call per condition pair; the second switch with a body per case (see Switches) |
+| `FrontEnd_MenuUpdate` | `case 999: break;` (compare tree); each arm of the volume test stores both globals; the stick and `L_JPAD` tests as one `\|\|`; one `state =` per case, after its if/else |
 | `Satyr_Collide` | each `if (damage == 0 \|\| fabsf(d) > range[i]) return result;` split into two returns; the limits' if/else tests `obj->update == Actor_SpellHitUpdate \|\| obj->spellHit != 0` (see "Reading the priorities off the dumps") |
 | `Minotaur_Collide` | `pushOther` is a local copy of the parameter, declared after `shielded`; the rush case clears it in both arms of its `gPlayerInvulnTimer` test and ends with its own limits and `break` (see "A stack argument loaded at its first use") |
 | `DrawGourBall`, `Obj_DrawDisc` | the loop angle is a new value each pass, `a = (prev + step) & 0xFFFF;`, copied back with `prev = a;` after the two calls; `prev = 0;` before `step` is computed; `Obj_DrawDisc` adds the buffer offset in place (`v = vtxBuf; v += ...;`) (see "A saved register taken through a copy") |
@@ -245,9 +246,9 @@ Checks that find this kind of bug:
 | `Fire_Create` | the scale and hurt-zone stores in each arm of `if (big)` with the constants written in (`fw / 15.0f * 80.0f`, `fh / 12.0f * 150.0f`), and the `cullRange` select as an if/else of stores (see "Identical arms that jump2 merges" below) |
 | `Obj_Distance` | none needed: `modern-asn64.py` now puts a `nop` between a mul and a `mul.s` hoisted out of the next branch's delay slot, as asn64 does |
 
-`FrontEnd_LanguageMenuUpdate` (T0) matches `.text`, but its `{255,255,255,255}` initializer is
-rodata pooled with `FrontEnd_MenuUpdate` (still asm), so both must be C before either drops
-`NON_MATCHING`. `Iolaus_ScanContacts` has the same `bonus = 100` scheduling leftover as
+`FrontEnd_LanguageMenuUpdate` and `FrontEnd_MenuUpdate` share a pooled `{255,255,255,255}`
+initializer, so they left `NON_MATCHING` together; cc1n64 then emits it once, before the
+string that follows it. `Iolaus_ScanContacts` has the same `bonus = 100` scheduling leftover as
 `Serena_ScanContacts` had.
 
 ## Recipes
@@ -712,7 +713,7 @@ jump from `A` into the `C` test (its label has one use), so values loaded for `A
 **Switch lowering.**
 
 - An empty `case 999: break;` for a sentinel value turns a 101-entry jump table into the ROM's
-  compare tree (`FrontEnd_MenuUpdate`, 86 → 41 rows).
+  compare tree (`FrontEnd_MenuUpdate`, matched).
 - An explicit `case 7:` next to `default:` reshapes trees (`Camera_SetMode`).
 - `== 7, < 8, == N` trees come from a `switch`, and an if-chain can be one (`DazeFx_Spawn`).
 - The ROM keeps even an empty `switch` as a jump table (`MnemWater_Update`, matched): each case
@@ -849,6 +850,15 @@ an in-place `c >>= 10` (`Model_Convert`).
 **A parse pointer copied, then advanced.** `args = cmd; cmd += n;` then `args[k]` reproduces a
 copy of the old pointer with reads relative to it; per-case reloads of a field mean it was read
 inside each case (`Model_Convert`, `Model_ConvertMode2`).
+
+**A global reloaded right after its store.** `sw $v0, A; sw $v0, B; lw $a1, A` comes from
+assigning the globals in each arm of an if/else (`A = K; B = K;` / `A = x; B = x;`): jump2
+merges the identical store tails, and the use after the join starts a new cse block and
+reloads `A`. A shared temporary never reloads (`FrontEnd_MenuUpdate`).
+
+**A state assignment once after the if/else.** With `state = N;` in each arm, cse turns an equal
+constant into `state`'s register (an extra `$s`/`$fp`), and sched1 moves the store above the
+others; the ROM has it in the `j` delay slot after all the stores (`FrontEnd_MenuUpdate`).
 
 **A parameter loaded late in the prologue.** When the ROM loads a stack argument after the first
 body load, the source copied it into a local declared last (`s32 pushOther = pushArg;`,

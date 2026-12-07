@@ -88,8 +88,8 @@ indices) plus the front end, the attract demo and the story pictures/credits. Ev
 | `FrontEnd_Draw` | front-end drawing (panorama, press start, main menu, language menu) | `FrontEnd_Init` (`update`) | matching (us, pal) | `FrontEnd_Draw` (tentative) |
 | `FrontEnd_LogoUpdate` | logo model flight, reflection vectors `gReflectEye`/`gReflectAt`/`gReflectUp` | `FrontEnd_Init` | matching | `FrontEnd_LogoUpdate` (tentative) |
 | `FrontEnd_PressStartUpdate` | "press start" picture; starts the demo after 1571 frames (`gDemoPlaying`) | `FrontEnd_Init` | matching | `FrontEnd_PressStartUpdate` (tentative) |
-| `FrontEnd_MenuUpdate` | main menu: save slots, volumes, erase/start | `FrontEnd_Init` | NON_MATCHING: register allocation | `FrontEnd_MenuUpdate` (tentative) |
-| `FrontEnd_LanguageMenuUpdate` | language menu (6 languages) | `FrontEnd_Init` | NON_MATCHING (matches; shares the initializer `D_800025FC` with `FrontEnd_MenuUpdate`) | `FrontEnd_LanguageMenuUpdate` (tentative) |
+| `FrontEnd_MenuUpdate` | main menu: save slots, volumes, erase/start | `FrontEnd_Init` | matching (all versions) | `FrontEnd_MenuUpdate` (tentative) |
+| `FrontEnd_LanguageMenuUpdate` | language menu (6 languages) | `FrontEnd_Init` | matching (all versions) | `FrontEnd_LanguageMenuUpdate` (tentative) |
 | `FrontEnd_Init` | creates the front end | `Level_SetupEnvironment` (titlelev 0x2C) | NON_MATCHING: reloads of `gFrontEndSkipIntro`, store order | (keep) |
 | `Demo_Update` | attract demo | `main.c` | matching | (keep) |
 | `StoryPicture_Init` | story sequence start (titlelev 0x31, actor, pictures 875/874/528) | `Story_Command(2)` | matching | (keep) |
@@ -185,8 +185,15 @@ Counts: 51 functions, 42 matching (all four versions build), 9 `NON_MATCHING`.
 - Unused `u8 color[4] = {255, 255, 255, 255};` locals (lwl/lwr copy at the top of
   `FrontEnd_MenuUpdate`, `FrontEnd_LanguageMenuUpdate`) come from initializers that cc1n64 pools once per file:
   `D_800025FC` is shared by both functions, so one of them in C with the other `INCLUDE_ASM`
-  duplicates the constant (the full build fails by 0x10 bytes). `FrontEnd_LanguageMenuUpdate` therefore stays
-  `NON_MATCHING` until `FrontEnd_MenuUpdate` matches.
+  duplicates the constant (the full build fails by 0x10 bytes). Both are C, so the compiler emits
+  the constant once, before `FrontEnd_MenuUpdate`'s string (no `INCLUDE_RODATA` stub).
+- `FrontEnd_MenuUpdate`: `case 999: break;` gives the ROM's compare tree; each volume branch
+  stores both globals itself (`gMusicVolume = 32767; gMusicVolumeMax = 32767;` / `= level * 1424`)
+  and jump2 merges the stores, so the following `Audio_SendCmd(.., gMusicVolume)` starts a new
+  block and reloads the global; the stick/L test as one `||`; `state = 999;` after case 7's
+  if/else and `state = 1;` after case 8's `Pak_Identify` test (one assignment, not one per arm:
+  otherwise cse reuses state's register for the constant 1 and sched1 hoists the `storyArg` store
+  above the 999).
 - State machines: an explicit `case 999: break;` (or the other "done" value) is needed for the
   compare tree's pivot (`FrontEnd_LogoUpdate`, `FrontEnd_PressStartUpdate`, `FrontEnd_LanguageMenuUpdate`).
 - `controller->unk_2C = 3; state = 3;` (store first) keeps two separate constants as in the ROM.

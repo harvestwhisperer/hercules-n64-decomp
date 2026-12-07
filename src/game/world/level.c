@@ -2447,8 +2447,6 @@ void FrontEnd_PressStartUpdate(Object *obj) {
     obj->vars.pressStart.state = state;
 }
 
-INCLUDE_RODATA("src/game/world/level", D_800025FC);
-
 /* Front-end main menu (update of the controller's `menu`), by `state`: 0 fades it in; 100 frees the
  * title resources (PAL: also the language menu's), loads the menu's and each save slot's picture
  * (by its area; empty slots get the "new game" picture) and fades the music in; 1 reads the stick
@@ -2458,9 +2456,6 @@ INCLUDE_RODATA("src/game/world/level", D_800025FC);
  * A/START (erasing writes an empty slot to the Controller Pak) or cancel with B; 5 fades out and
  * 6/7 start the game from the slot (new game or checkpoint). The music and effects volumes are
  * applied when changed. */
-/* NON_MATCHING: register allocation differs (the ROM keeps the state in $s0 and needs one
- * saved register less). */
-#ifdef NON_MATCHING
 void FrontEnd_MenuUpdate(Object *obj) {
     u8 color[4] = { 255, 255, 255, 255 };
     s32 state = obj->vars.frontEndMenu.state;
@@ -2471,27 +2466,26 @@ void FrontEnd_MenuUpdate(Object *obj) {
     s32 musicLevel = obj->vars.frontEndMenu.musicLevel;
     Object *controller = obj->vars.frontEndMenu.controller;
     s32 i;
-    s32 volume;
 
     if (sMusicLevelChanged != 0) {
         sMusicLevelChanged = 0;
         if (musicLevel == 22) {
-            volume = 32767;
+            gMusicVolume = 32767;
+            gMusicVolumeMax = 32767;
         } else {
-            volume = musicLevel * 1424;
+            gMusicVolume = musicLevel * 1424;
+            gMusicVolumeMax = musicLevel * 1424;
         }
-        gMusicVolume = volume;
-        gMusicVolumeMax = volume;
         Audio_SendCmd(AUDIO_CMD_MUSIC_VOLUME, gMusicVolume);
     }
     if (sSfxLevelChanged != 0 || sSfxLevelLoaded != 0) {
         if (sfxLevel == 22) {
-            volume = 32767;
+            gSfxVolume = 32767;
+            gSfxVolumeMax = 32767;
         } else {
-            volume = sfxLevel * 1424;
+            gSfxVolume = sfxLevel * 1424;
+            gSfxVolumeMax = sfxLevel * 1424;
         }
-        gSfxVolume = volume;
-        gSfxVolumeMax = volume;
         Audio_SendCmd(AUDIO_CMD_SFX_VOLUME, gSfxVolumeMax);
         if (sSfxLevelChanged != 0) {
             Audio_PlaySfxAt(SFX0_UNK_114, 0, 0.0f, NULL, 0);
@@ -2607,10 +2601,7 @@ void FrontEnd_MenuUpdate(Object *obj) {
         case 1:
             if (Obj_TickTimer(obj)) {
                 obj->timer = 0;
-                if (gContStickX[CONTROLLER_1] < -30) {
-                    dx = -1;
-                    obj->timer = 9;
-                } else if (gContHeld[CONTROLLER_1] & L_JPAD) {
+                if (gContStickX[CONTROLLER_1] < -30 || (gContHeld[CONTROLLER_1] & L_JPAD)) {
                     dx = -1;
                     obj->timer = 9;
                 } else if (gContStickX[CONTROLLER_1] > 30 || (gContHeld[CONTROLLER_1] & R_JPAD)) {
@@ -2718,11 +2709,10 @@ void FrontEnd_MenuUpdate(Object *obj) {
                 gPlayerType = 1;
                 gDialogVars.storyArg = state;
                 gDialogVars.storyCommand = 1;
-                state = 999;
             } else {
                 gDialogVars.mempakCommand = 100;
-                state = 999;
             }
+            state = 999;
             break;
         case 8:
             if (gContPressed[CONTROLLER_1] & (A_BUTTON | START_BUTTON)) {
@@ -2730,7 +2720,6 @@ void FrontEnd_MenuUpdate(Object *obj) {
                 Mempak_ClearDamaged();
                 Pak_PollPlugged(CONTROLLER_1);
                 gPakReady = 0;
-                state = 1;
                 if (Pak_Identify() == 1) {
                     memset((char *)&gSaveFile[sel], 0, sizeof(SaveSlot));
                     gSaveFile[sel].sfxLevel = 13;
@@ -2740,12 +2729,14 @@ void FrontEnd_MenuUpdate(Object *obj) {
                     gMenuResIds[RSLOT_SLOT_PIC + sel] =
                         Resource_Load(CI8_UNK_2030 + gLanguage);
                     gMenuResIds[RSLOT_SLOT_TLUT + sel] = Resource_Load(TLUT_UNK_2029);
-                    state = 1;
                 }
+                state = 1;
             } else if (gContPressed[CONTROLLER_1] & B_BUTTON) {
                 Audio_PlaySfxAt(SFX0_UNK_137, 0, 0.0f, NULL, 0);
                 state = 1;
             }
+            break;
+        case 999:
             break;
     }
     obj->vars.frontEndMenu.state = state;
@@ -2755,17 +2746,11 @@ void FrontEnd_MenuUpdate(Object *obj) {
     obj->vars.frontEndMenu.sfxLevel = sfxLevel;
     obj->vars.frontEndMenu.musicLevel = musicLevel;
 }
-#else
-INCLUDE_ASM("src/game/world/level", FrontEnd_MenuUpdate);
-#endif
 
 /* Front-end language menu (update of the controller's `languageMenu`), by `state`: 0 fades it in;
  * 100 loads the six language names and their TLUTs and fades the music in; 1 moves the selection
  * `sel` with the stick or d-pad (state 3) or takes it with A/START (state 4, starts the main menu);
  * 4 fades out and sets gLanguage. */
-/* NON_MATCHING: matches, but its initializer {255, 255, 255, 255} is shared with FrontEnd_MenuUpdate
- * (D_800025FC), so it can only be C together with that function. */
-#ifdef NON_MATCHING
 void FrontEnd_LanguageMenuUpdate(Object *obj) {
     u8 color[4] = { 255, 255, 255, 255 };
     s32 state = obj->vars.frontEndMenu.state;
@@ -2860,9 +2845,6 @@ void FrontEnd_LanguageMenuUpdate(Object *obj) {
     obj->vars.frontEndMenu.sel = sel;
     obj->vars.frontEndMenu.dy = dy;
 }
-#else
-INCLUDE_ASM("src/game/world/level", FrontEnd_LanguageMenuUpdate);
-#endif
 
 /* Creates the front end: loads its pictures and the logo model (slot MSLOT_FRONTEND_LOGO), and creates the
  * controller (FrontEnd_Update, drawn by FrontEnd_Draw) with its logo (FrontEnd_LogoUpdate), "press
