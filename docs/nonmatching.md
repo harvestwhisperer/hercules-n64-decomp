@@ -92,20 +92,18 @@ difference (`Mojo_LoadLevel`).
 `suspect` or `different`. `fix` is `match` (a C change gives a full `.text` match, tested on a
 copy), `partial`, or `tool` (fixed in the toolchain emulation).
 
-### Snapshot (2026-12-07, 1 function)
+### Snapshot (2026-12-07, 0 functions)
 
 | tier | count |
 |---|---|
 | T0 | 0 |
 | A | 0 |
-| B | 1 |
+| B | 0 |
 | C | 0 |
 | D | 0 |
 | E | 0 |
 
-The review covered 167 functions; 166 of them now match. `Mojo_LoadLevel` is left: code,
-registers and relocations match, and only its frame is 8 bytes smaller than the ROM's (an unused
-stack slot).
+The review covered 167 functions; all of them now match.
 
 Many existing `NON_MATCHING` comments were incomplete or wrong (`comment_accurate: false` in the
 reviews); refresh them when the function is next touched.
@@ -261,6 +259,7 @@ Checks that find this kind of bug:
 | `DrawTrailEffect` | each clear branch loads `points = obj->vars.trail.points;` before its `memset` (see "Raising a variable's priority with references in other blocks") |
 | `Dummy_Hit` | the hit code inside `if (group != 94 \|\| gTriggers[gTrigChironPoint8].done != 0) { if (...) {...} return hit; }` with no return after it (see "A missing final return") |
 | `Obj_Distance` | none needed: `modern-asn64.py` now puts a `nop` between a mul and a `mul.s` hoisted out of the next branch's delay slot, as asn64 does |
+| `Mojo_LoadLevel` | `actorType` declared right after `tmpl`; a never-assigned `u8 unset` declared last and read as `gSpawnAsDialogTarget = unset >> 8;` gives the ROM's unused ninth spill slot ("An unused 8-byte stack slot") |
 
 `FrontEnd_LanguageMenuUpdate` and `FrontEnd_MenuUpdate` share a pooled `{255,255,255,255}`
 initializer, so they left `NON_MATCHING` together; cc1n64 then emits it once, before the
@@ -1044,14 +1043,20 @@ untouched slot after the used spill slots is a pseudo that kept its reference co
 deleted all its insns. regclass sees no costs and prints "ST_REGS or none" in the `-dl` dump,
 global cannot allocate it, and reload gives it a slot; slots go in pseudo order, so it lands
 after the used ones. combine leaves one when a 3-insn combine re-emits its first insn as
-`newi2pat` (the refs are only zeroed when i2 is eliminated, `combine.c` ~2306), or when a dead
-note finds no home and becomes `(use (reg P))`. Producers seen on this compiler:
+`newi2pat` (the refs are only zeroed when i2 is eliminated, `combine.c` ~2306), when a dead
+note finds no home and becomes `(use (reg P))`, or when it deletes the last read of a register
+that is live at the function's start (read before any set): it never zeroes the refs of those
+(`combine.c` ~2311). Producers seen on this compiler:
 - a `for (i = 0; i < n; i++)` with a variable `n`: the copied entry test, `i = 0` and the branch
   fold into `blez n`, and the `slt` temp is orphaned;
 - partial assignment of a 2-byte union (a `Swap16` byte swap): unions keep HImode where
   `u16`/`s16` locals are promoted to SImode, and the extension temps are orphaned;
 - an `(s16)` view of a halfword load whose register is reused (also turns `lhu` into `lh`);
-- two indexed stores to one array symbol in a block (the symbol register gets the USE).
+- two indexed stores to one array symbol in a block (the symbol register gets the USE);
+- a never-assigned narrow local read once in a value combine proves constant: `u8 unset;` ...
+  `x = unset >> 8;` (`Mojo_LoadLevel`). Declare it after the spilled locals so its slot comes
+  last. A plain uninitialised read also gives the frame but loads the slot; `u & 0` folds before
+  flow and does nothing.
 
 **String literals and `.rodata` order.** cc1n64 emits a literal used by two functions once, at
 its first use; a `static const char[]` is emitted at its definition, after any jump table of an
@@ -1099,10 +1104,6 @@ block-local pseudo can swap a `$v0`/`$v1` choice that two quantities would settl
 These are recurring differences without a recipe yet. They are the most valuable targets,
 because one solution would apply to several functions.
 
-- **An unused 8-byte stack slot (`Mojo_LoadLevel`).** An orphan pseudo ("An unused 8-byte stack
-  slot: an orphan pseudo"): a second store to the same array, or an `s16` view of `chunk->type`,
-  gives the ROM's 0x260 frame but changes the code, and the ROM has no `lh`/`lb` in the function.
-  The original construct is not found (tiers.csv lists what was tried).
 - **Float register reuse.** The ROM reuses a dead literal's `$f` register. In `AmbientParticle_Fall` this came from reused local variables
   (see "Float locals reused for intermediates" above); in `Fire_Create` from a quotient computed
   into a block-local register, and in `Satyr_Stranded` from a copy of the closing statement in

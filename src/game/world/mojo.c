@@ -610,16 +610,14 @@ void Mojo_SetProperty(Object *tmpl, MojoChunk *chunk) {
     }
 }
 
-#ifdef NON_MATCHING
 /* Global object pointer that the next object created is stored in (gMojoObjectSlot). */
 #define SLOT(sym) ((Object **)&(sym))
 
 /* Loads a MOJO level: resource `mojoId`, texture bank `texBankId`. Unless `noPlayerStart`,
  * chunks 0x51/0x53 place the player at the level's start. */
-/* NON_MATCHING: only the frame size differs (the ROM's is 8 bytes larger: one more, unused, spill
- * slot), which moves the saved registers. */
 void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
     Object tmpl;        /* the object being built */
+    s32 actorType;      /* chunk 0x31 */
     f32 spawnPos[3];    /* ParticleGen_Create spawners: position (0x24), then rotation (0x02) */
     s32 spawnRot[3];
     MojoChunk *chunk;
@@ -630,7 +628,6 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
     s32 nextSlot = 0;   /* next level model slot, from slotBase on */
     s32 slot = 0;       /* model slot of the template */
     s32 flags = 0;      /* from the object name: 1 '%' no update, 2 '$', 4 sector, 9 '~' */
-    s32 actorType;      /* chunk 0x31 */
     s32 inObjects = FALSE; /* after chunk 0x20 */
     s32 loadedSlot3C = FALSE;
     s32 loadedSlot3D = FALSE;
@@ -640,6 +637,7 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
     s32 extra;
     s32 r;
     s32 i;
+    u8 unset; /* never assigned; read once below, in a value that is always 0 */
 
     for (i = 52; i >= 0; i--) {
         gActorTypeLoaded[i] = 0;
@@ -1144,7 +1142,7 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                     Actor_SetParams(actor, &tmpl, actorType);
                     actor->vars.actor.sector = -1;
                     Obj_UpdateSector(actor, chunk->u.vec[0], chunk->u.vec[2]);
-                    gSpawnAsDialogTarget = 0;
+                    gSpawnAsDialogTarget = unset >> 8;
                     obj = actor;
                     if (gCurrentArea == AREA_PORTICUS && actor->vars.actor.variant == 1) {
                         actor->shadowSize = 0.0f;
@@ -1169,9 +1167,6 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
         chunk = (MojoChunk *)((u8 *)chunk + (chunk->size & ~1));
     }
 }
-#else
-INCLUDE_ASM("src/game/world/mojo", Mojo_LoadLevel);
-#endif
 
 /* Loads the models and animations of an actor type once per level (chunk 0x31). Each type has
  * a model slot and a range of animation slots; some animation sets are shared between types.

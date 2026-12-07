@@ -3,8 +3,8 @@
 ## Summary
 
 The level loader for `mojo` resources ("MOJO" chunk files, docs/resources.md), plus the
-per-actor-type resource loader and actor factory it calls. 7 functions, all C: 6 match in every
-version, `Mojo_LoadLevel` is `NON_MATCHING`.
+per-actor-type resource loader and actor factory it calls. 7 functions, all C, all matching in
+every version.
 
 Evidence:
 - `fatal_error("Undefined type in mojo!\n")` in `Mojo_SetProperty` (the property handler);
@@ -162,7 +162,7 @@ default 100/100/0/100/1/0/300; p7 (`unk_48`) is copied only for types 0x13, 0x1C
 | `Mojo_SetDrawClass` | template draw class: update function, `RenderState_Pack`, priority, scroll, `sMojoModelMode` | `Mojo_LoadLevel` (chunks 0x04, 0x01, names with `)`) | matching | `Mojo_SetDrawClass` (tentative) |
 | `Obj_CopyProps` | copy an object's properties into another (42 fields), or reset them when the source is NULL | `Mojo_LoadLevel`, `level/Obj_ReplaceModel` | matching | `Obj_CopyProps` (tentative) |
 | `Mojo_SetProperty` | apply a MOJO property (key, value) to the template | `Mojo_LoadLevel` (chunk 0x03) | matching | `Mojo_SetProperty` (tentative; "mojo" string) |
-| `Mojo_LoadLevel` | parse a MOJO level and create its objects | `tu_0A450/Area_Enter` | NON_MATCHING: 22 rows, frame 0x258 vs 0x260 only (below) | — (keep) |
+| `Mojo_LoadLevel` | parse a MOJO level and create its objects | `tu_0A450/Area_Enter` | matching (all versions) | — (keep) |
 | `actor_type_load` | load an actor type's model and animations once per level | `Mojo_LoadLevel`, level | matching (all versions) | `Actor_LoadType` (tentative, optional) |
 | `actor_spawn` | create an actor of a type at x, y, z; bosses also in `gBoss` | `Mojo_LoadLevel`, ares | matching | `Actor_Spawn` (tentative, optional) |
 | `Actor_SetParams` | set an actor's parameters from the template or the type's defaults | `Mojo_LoadLevel`, ares | matching | `Actor_SetParams` (tentative) |
@@ -227,9 +227,7 @@ Line for docs/version_diffs.md (PAL section):
   `type >= 0x1C && type < 0x2B` here.
 - `Actor_SetParams`: `Object.unk_40` is `u32`; `> 0` needs a cast to `s32` (else `beql` instead of
   `blezl`). Every case sets the unused-looking `p34 = 0`, as the ROM keeps it in `$v0`.
-- `Mojo_LoadLevel` (1540 -> 22 rows, all versions; code, registers and relocations match, only the
-  frame is 8 bytes smaller: the ROM has a ninth 8-byte spill slot at 0x230 that no instruction uses,
-  so every saved-register offset differs):
+- `Mojo_LoadLevel` (matches in all versions):
   - loop not rotated: `for (;;) { if (chunk->type == 0xFFFF) return; switch ... }`. A `break` to
     the loop end is a qualified exit test that stmt.c rolls to the bottom (jump.c then duplicates
     it before the loop); a `return` jumps to the function's return label, so nothing is rolled.
@@ -253,20 +251,16 @@ Line for docs/version_diffs.md (PAL section):
     shadows); `tmpl.floorY = tmpl.worldPos[1]`; debris kind 2 as a nested if; the dummy groups as
     a switch, THROW case first; `startDelay` as `if (repeatDelay != 0) {...} else startDelay = 0;`
     (beql); the random extra as `r % R + 1 + (guRandom() % R + R * 2)`.
-  - left: the unused ninth spill slot. Not from the slot base (declared anywhere: no change) nor
-    caller-saves (`-fno-caller-saves`: no change).
-    The slot is allocated by reload after the 8 used ones (pseudo order 73, 74, 83..88), so it
-    belongs to a pseudo numbered after `slotIndex` (or is made later in reload) and nothing
-    references it. One way to get exactly that, seen in `Save_WriteSlot`: combine folds a
-    one-use pointer (`P = X + R; *(P + off) = v`, with `R` a symbol constant still needed later)
-    and, finding no place for `P`'s death note before a label, emits `(use (reg P))`; `P` then
-    has refs but no constraint (`ST_REGS or none`), gets no register and a slot that stays unused.
-    No such `use` in our Mojo combine dump; the original statement is not found. Also no change
-    (frame or code): `-g`, `-fno-expensive-optimizations`, `-fno-rerun-cse-after-loop`,
-    `-f[no-]force-mem`; a `u16 type` for `chunk->type`; temporaries for `chunk->u.value`, the
-    particle kind, the random roll, the rotations; dead float/double locals;
-    `&gSeapathObjects[p3]`. `-fno-schedule-insns` drops a slot (sched1 order changes the
-    spills). The permuter cannot see it (base score 0: stack offsets are not scored).
+  - `actorType` declared second, right after `tmpl` (its pseudo number fixes the registers).
+  - the ninth 8-byte spill slot at 0x230, which no instruction uses: a `u8 unset` declared last and
+    never assigned, read once as `gSpawnAsDialogTarget = unset >> 8;` in chunk 0x33. Read before
+    any set, it is live at the function's start; combine proves `unset >> 8` is 0 and deletes the
+    read, but `combine.c` (~2311) only zeroes the reference count of a register that is not live at
+    the start, so the pseudo keeps refs with no insns, gets no register, and reload gives it a slot
+    (after the used ones, in pseudo order: declared before `slotIndex`, the slot lands among them).
+    Plain uninitialised reads (`r` without `r = guRandom()`) give the frame but load the slot;
+    `if (u) S else S` leaves reload's load after jump2 merges the arms; `u & 0` or `(u | 1) == 0`
+    fold before flow and change nothing.
 
 ## Identification pass (data)
 

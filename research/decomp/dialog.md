@@ -83,7 +83,7 @@ table terminator `POOPY`.
 | `Items_Reset` | reset item counts | `level/FrontEnd_MenuUpdate`, `tu_0A450/Game_Start`, `tu_0A450/GameOver_Update` | matching | `Items_Reset` (tentative) |
 | `Dialog_CanStart` | whether a dialog may start | `Dialog_LoadByName`, `npc/Hephaestus_Talk` (PAL also `tu_0A450/Hud_Update` with -2) | matching (us, PAL) | `Dialog_CanStart` (tentative) |
 
-Totals: 15 functions, 14 matching, 1 NON_MATCHING. p1999/p2000 are identical to us.
+Totals: 15 functions, all matching. p1999/p2000 are identical to us.
 
 Quirks kept as in the ROM:
 - `Dialog_EvalIf`: a right-hand "trigger" reference takes `ref & 0x4000` as the index (always

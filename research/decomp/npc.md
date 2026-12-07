@@ -75,7 +75,7 @@ Evidence:
 | `Critter_Create` | create small animal (slot 0x34 via `Obj_CreateModel`, type 0x3C) | `Mojo_LoadLevel` | matching | — |
 | `Critter_Update` | small animal: home / flee / random walk | object `unk_170` | matching | — |
 
-Totals: 35 functions, 34 matching, 1 NON_MATCHING (C kept under `NON_MATCHING`).
+Totals: 35 functions, all matching.
 
 The TU is 35 functions in `.text` 0x593F0-0x5CF90 (US); p1999/p2000 identical, PAL differs only
 in `Hephaestus_Talk` (`Dialog_CanStart(0)`).

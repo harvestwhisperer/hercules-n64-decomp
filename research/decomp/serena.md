@@ -89,7 +89,7 @@ readables `vars.readable`, GENOBJ cameras `vars.genObjCamera`, floor surface `va
 | `Player_FindAimTarget` | first-person aim target: project each object's two aim boxes, keep the nearest box covering the screen centre in `gAimTarget`; returns the object | `camera/Camera_UpdateAim` (types 14..29) | matching | `Player_FindAimTarget` (tentative) |
 | `Serena_Footsteps` | footsteps by surface and animation (5000 range), swim splashes | `Serena_Update`, `Serena_WalkPath` | matching | `Serena_Footsteps` (tentative) |
 
-Totals: 20 functions, 19 matching, 1 NON_MATCHING (readable C for all).
+Totals: 20 functions, all matching.
 
 ## Proposed renames
 
