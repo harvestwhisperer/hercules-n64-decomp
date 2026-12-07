@@ -394,9 +394,12 @@ the packed assets.
   resources in us); every one encodes back to the same bytes
 - [x] wave banks 1–4: splat segments `audiobank`/`audiobankwave` write AIFC samples + `bank.json`;
   `libherc.banks` rebuilds pointer and wave bank (one layout in every bank of every version)
-- [ ] codecs for dialog scripts (text), levels (`mojo`, JSON), texture banks (PNG per entry), the
-  sound effect tables and the songs: the export modules decode them; each needs an encoder that
-  writes the same bytes
+- [x] codecs for texture banks (index + PNG per entry), dialog files (JSON; `dialogfile.py`
+  rebuilds every file of every version, with the leftover padding bytes some hold) and levels
+  (`mojo`, JSON per chunk): 795 of 2197 resources in us
+- [ ] codecs for the sound effect tables and the songs: the export modules decode them; each
+  needs an encoder that writes the same bytes
+- [ ] a script form of dialog files (names for variables and items, as the exporter's `.txt`)
 - [ ] models and animations: a lossless editable form (the glTF export is a view)
 - [x] mods: `overrides/<ver>/` replaces split files at the same path when the build packs; a mod
   branch (from `dev-qol` or `dev`) commits only the files it changes (`docs/assets.md`)

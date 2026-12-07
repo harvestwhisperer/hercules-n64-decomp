@@ -6,6 +6,7 @@ The splat `rsc` segment (tools/splat_ext/rsc.py) calls `split` with the segment'
 command line does the same from the ROM. Output, default assets/<ver>/rsc/:
 
     NNNN_<type>[_<name>].<ext>    resource NNNN as its type's file (codecs.py), or `.bin`
+    NNNN_<type>[_<name>]/         or as a directory of files (texture banks)
     rsc.json                      every entry in archive order: id, type, file, codec parameters
 
 An entry whose file does not encode back to the same bytes is written as `.bin` instead (the
@@ -58,11 +59,13 @@ def split(ver: str, blob: bytes, out: Path) -> dict:
     manifest, kept_raw = [], 0
     for i, (t, d) in enumerate(zip(types, datas)):
         c = codecs.codec(t)
-        stem = f"{i:04d}_{t}" + (f"_{slug(names[i])}" if i in names else "")
+        name = names.get(i, "").removeprefix(f"{t} ")
+        stem = f"{i:04d}_{t}" + (f"_{slug(name)}" if name else "")
         row = {"id": i, "type": t}
         try:
             fbytes, params = c.decode(d, ctx[i])
-            if c.encode(fbytes, params) != d:
+            back = c.encode(fbytes.__getitem__, params) if c.ext == "/" else c.encode(fbytes, params)
+            if back != d:
                 raise ValueError("does not encode back to the same bytes")
         except (ValueError, KeyError) as exc:
             if c is not codecs.RAW:
@@ -71,7 +74,12 @@ def split(ver: str, blob: bytes, out: Path) -> dict:
             c, fbytes, params = codecs.RAW, d, {}
         row["file"] = stem + c.ext
         row.update(params)
-        (out / row["file"]).write_bytes(fbytes)
+        if c.ext == "/":
+            (out / stem).mkdir()
+            for name, b in fbytes.items():
+                (out / stem / name).write_bytes(b)
+        else:
+            (out / row["file"]).write_bytes(fbytes)
         manifest.append(row)
     (out / "rsc.json").write_text(json.dumps({"version": ver, "entries": manifest}, indent=1) + "\n")
     return {"entries": len(datas), "converted": sum(1 for r in manifest if not r["file"].endswith(".bin")),

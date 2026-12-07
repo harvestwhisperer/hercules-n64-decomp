@@ -28,7 +28,10 @@ resource, in the format of its type (`codecs.py`):
 | `i8` | greyscale PNG |
 | `image` | RGBA PNG; RGBA16 or RGBA32 (`bpp`) and the header's fourth word (`w3`) are in `rsc.json` |
 | `strings` | text, one `<n>\t<string>` line per string (`n` of `Strings_Get`), in the font's characters (`\xNN` for a byte without a glyph, `\\` for a backslash) |
-| `model`, `ska`, `dialog`, `mojo`, `texbank`, leftovers | `.bin`, the inflated resource |
+| `texbank` | directory `NNNN_texbank_<level>/`: `index.json` (per entry its PNG, format, flags, TLUT colors, padding) and a PNG per entry; a CI4/CI8 entry is an indexed PNG whose palette **is** its TLUT |
+| `dialog` | JSON: per dialog its name, box, face, `next`, sound, var/item ops `{idx, mul, add}`, conditions (operator by name), animations, cameras, pages, question and choices (`libherc/dialogfile.py` has the layout) |
+| `mojo` | JSON: the level's chunks in order, `t` the chunk type, its fields by type (`position`, `rotation`, `key`/`value`, `name`/`model`, ...; research/decomp/mojo.md) |
+| `model`, `ska`, leftovers | `.bin`, the inflated resource |
 
 `rsc.json` lists every resource in ID order (ID, type, file, codec parameters). The split keeps
 the `.bin` of any resource whose file does not encode back to the same bytes (`raw_because`; none
@@ -44,8 +47,9 @@ Wave banks (`libherc.banks`): every sample as an AIFC (VADPCM unchanged, codeboo
 exported below) and `bank.json` (header fields; per sample its file, type, base note, detune).
 Every bank of every version has one layout, which the packer writes: the module docstring.
 
-Not yet converted (packed as `.bin`): models, animations, dialog scripts, levels, texture banks,
-the sound effect tables and the songs. The export modules below decode all of them; a codec needs
+Some dialog files hold leftover bytes in their padding; the JSON keeps them (`pads`, `recpad`)
+so the file rebuilds as it was. Not yet converted (packed as `.bin`): models, animations, the sound
+effect tables and the songs. The export modules below decode all of them; a codec needs
 an encoder that writes the same bytes back.
 
 ## Overrides (mods)

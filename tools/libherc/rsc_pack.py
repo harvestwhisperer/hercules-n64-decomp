@@ -30,7 +30,10 @@ def pack(src: Path, out: Path, cache: Path, override: Path | None = None) -> int
             sys.exit(f"{path('rsc.json')}: entry {k} has id {row['id']}")
         rtype = codecs.RAW if row["file"].endswith(".bin") else codecs.codec(row["type"])
         try:
-            data = rtype.encode(path(row["file"]).read_bytes(), row)
+            if row["file"].endswith("/"):
+                data = rtype.encode(lambda name: path(row["file"] + name).read_bytes(), row)
+            else:
+                data = rtype.encode(path(row["file"]).read_bytes(), row)
         except ValueError as exc:
             sys.exit(f"{path(row['file'])}: {exc}")
         sizes.append(len(data))
