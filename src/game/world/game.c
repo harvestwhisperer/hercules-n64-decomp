@@ -1013,21 +1013,21 @@ void LevelBounds_AddModel(s32 slot, s32 x, s32 y, s32 z) {
  * and points the camera at the player; returns state 2. State 2: turns the player into an NPC
  * at its saved place and the NPC `other` into the player of type `newType`, frees the old
  * player's resources (tag 5/7/9) and restores the camera. The state is kept in gPlayerSwitchState. */
-/* NON_MATCHING: the ROM reads the player type for oldType before the gTriggers store, ours after it */
-#ifdef NON_MATCHING
 void Player_Switch(Object *player, Object *other, s32 newType, s32 state) {
     Object *obj;
     Object *herc;
     Object *iolaus;
     Object *serena;
-    s32 oldType;
 
     switch (state) {
         case 1:
             gNoAttackerFrames = 0;
             if (player->vid != newType) {
+                sSwitchOldPlayer = player;
+                sSwitchNewPlayer = other;
+                sSwitchNewType = newType;
+                sSwitchOldType = player->vid;
                 gTriggers[other->vars.npc.triggerIndex].done = state;
-                oldType = player->vid;
                 sSwitchOldPos[0] = player->worldPos[0];
                 sSwitchOldPos[1] = player->worldPos[1];
                 sSwitchOldPos[2] = player->worldPos[2];
@@ -1035,12 +1035,8 @@ void Player_Switch(Object *player, Object *other, s32 newType, s32 state) {
                 sSwitchNewPos[0] = other->worldPos[0];
                 sSwitchNewPos[1] = other->worldPos[1];
                 sSwitchNewPos[2] = other->worldPos[2];
-                sSwitchOldPlayer = player;
-                sSwitchNewPlayer = other;
-                sSwitchNewType = newType;
-                sSwitchOldType = oldType;
                 sSwitchNewHeading = other->rotY;
-                switch (oldType) {
+                switch (sSwitchOldType) {
                     case 1:
                     case 2:
                         ModelActor_SetAnim(sSwitchOldPlayer, ANIM_HERCULES_IDLE, 0x100);
@@ -1164,9 +1160,6 @@ void Player_Switch(Object *player, Object *other, s32 newType, s32 state) {
     gPlayerSwitchState = state;
     gSfxListener = gPlayer;
 }
-#else
-INCLUDE_ASM("src/game/world/game", Player_Switch);
-#endif
 
 /* Drops the player's lock-on: plays the type's lock animation while alive and clears the
  * target (lockTarget) and the marker gTargetMarker's target. */
@@ -1195,8 +1188,6 @@ void Player_DropLockOn(Object *obj) {
  * (its range >= dist) and is in reach; while locked on (lockTarget) and moving (stickSpeed > 20), 4
  * (5 within 10 frames of a back attack) toward the target or 3 away from it; else 1 when moving, 0
  * standing. Also keeps a 10-frame timer per stick quadrant (sStickQuadrantTimers) while moving. */
-/* NON_MATCHING: the branch on target type 30 is a branch-likely in ours (bnel), a plain bne in the ROM */
-#ifdef NON_MATCHING
 void Player_ChooseAttack(Object *obj, Object *targetArg) {
     Object *target;
     s32 inReach;
@@ -1241,10 +1232,10 @@ void Player_ChooseAttack(Object *obj, Object *targetArg) {
                 inReach = TRUE;
             } while (0);
         } else if (target != NULL) {
-            if (IN_RANGE(target->type, 31, 36) || target->type == OBJ_TYPE_DUMMY) {
-                inReach = Obj_InView(obj, target, 0x5000, 0);
-            } else {
+            if (!(IN_RANGE(target->type, 31, 36) || target->type == OBJ_TYPE_DUMMY)) {
                 inReach = TRUE;
+            } else {
+                inReach = Obj_InView(obj, target, 0x5000, 0);
             }
             dir = 1;
         }
@@ -1295,9 +1286,6 @@ void Player_ChooseAttack(Object *obj, Object *targetArg) {
         obj->vars.player.attackChoice = 0;
     }
 }
-#else
-INCLUDE_ASM("src/game/world/game", Player_ChooseAttack);
-#endif
 
 /* Loads the HUD pictures into their gIconTable slots (allocation tag 3). */
 void Hud_LoadPictures(void) {

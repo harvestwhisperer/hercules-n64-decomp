@@ -255,6 +255,18 @@ Line for docs/version_diffs.md (PAL section):
     (beql); the random extra as `r % R + 1 + (guRandom() % R + R * 2)`.
   - left: the unused ninth spill slot. Not from the slot base (declared anywhere: no change) nor
     caller-saves (`-fno-caller-saves`: no change).
+    The slot is allocated by reload after the 8 used ones (pseudo order 73, 74, 83..88), so it
+    belongs to a pseudo numbered after `slotIndex` (or is made later in reload) and nothing
+    references it. One way to get exactly that, seen in `Save_WriteSlot`: combine folds a
+    one-use pointer (`P = X + R; *(P + off) = v`, with `R` a symbol constant still needed later)
+    and, finding no place for `P`'s death note before a label, emits `(use (reg P))`; `P` then
+    has refs but no constraint (`ST_REGS or none`), gets no register and a slot that stays unused.
+    No such `use` in our Mojo combine dump; the original statement is not found. Also no change
+    (frame or code): `-g`, `-fno-expensive-optimizations`, `-fno-rerun-cse-after-loop`,
+    `-f[no-]force-mem`; a `u16 type` for `chunk->type`; temporaries for `chunk->u.value`, the
+    particle kind, the random roll, the rotations; dead float/double locals;
+    `&gSeapathObjects[p3]`. `-fno-schedule-insns` drops a slot (sched1 order changes the
+    spills). The permuter cannot see it (base score 0: stack offsets are not scored).
 
 ## Identification pass (data)
 

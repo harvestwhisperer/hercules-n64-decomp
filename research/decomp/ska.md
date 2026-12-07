@@ -7,7 +7,7 @@ allocated by `tu_3E260/SkaAnim_Create`), it decodes the key stream of a `ska` re
 poses for the object's model, interpolates between keys, blends from the previous animation,
 and builds the node matrices. The object also holds the drop shadow (`Shadow_Draw`), which
 shares the TU's `.data` run (`sSkaDefaultScaleRange/AC8/AF8`, see `research/tu/review/batch_E.md`).
-All 10 functions are in C; 8 match, 2 are `NON_MATCHING`.
+All 10 functions are in C and match.
 
 Evidence:
 - Strings `"SKA is version %d.%02d - expecting version %d.%02d"` and
@@ -72,7 +72,7 @@ the node offset rotated by the parent's R and scaled by the parent's scale; one 
 | `ska_load` | `(anim, data)`: checks, header, channel codes, rewind, pose at frame 0 | same seven | matching | (keep) |
 | `ska_anim_set_time` | `(anim, time)`: pose at a frame (bind pose without data), two-key cache, blend | `tu_3E260` `ModelActor_AnimLoop`, `ModelActor_AnimOnce`, `ModelActor_AnimSetFraction`, `ModelActor_AnimSetRange`, `ModelActor_RestartAnim`…`ModelActor_SetAnimAt`; `ska_load` | matching | `ska_anim_set_time` (tentative) |
 | `ska_rewind` | rewind the stream; values = bind pose in stream units | `ska_load`, `ska_anim_set_time`, `ska_decode_key` | matching | `ska_rewind` (tentative) |
-| `ska_decode_key` | decode the next key (format above) into `value[]`, optionally into a pose | `ska_anim_set_time` | NON_MATCHING: same instructions as the ROM (1710), register allocation differs (404 rows) | `ska_decode_key` (tentative) |
+| `ska_decode_key` | decode the next key (format above) into `value[]`, optionally into a pose | `ska_anim_set_time` | matching (`left`/`shift` of the reader are function-scope locals) | `ska_decode_key` (tentative) |
 | `Model_BuildNodeMatrices` | node matrices, recursive (above) | `tu_3E260` `ModelActor_Draw`, `Obj_DrawAttached`, `ModelActor_DrawAttached`; itself | matching | `Model_BuildNodeMatrices` (tentative) |
 | `Shadow_Draw` | drop shadow `(pos, size, flags)`: 16×16 I8 texture `gIconTable+0x6C`, up to 9 upward triangles per frame within `size`, alpha from height above the ground (`gGeomHits[0].pos.y`, not with flags bit 1) and depth, fog with bit 0 | `object/Obj_DrawAll` | matches: `top = rel.y + 5.7` before the `gSPMatrix` store | `Shadow_Draw` (tentative) |
 
@@ -122,17 +122,18 @@ the node offset rotated by the parent's R and scaled by the parent's scale; one 
 - `Shadow_Draw`: half the size is an `f64`; the GBI order is combine before alpha compare;
   the triangle is `gSP1Triangle(…, 0, 2, 1, 0)`; `top = rel.y + 5.7` comes before the
   `gSPMatrix` store (after it, the store may alias `rel.y`, which is reloaded from the stack).
-- `ska_decode_key` (NON_MATCHING, 404 rows, same 1710 instructions): the reader macro
+- `ska_decode_key` (matching): the reader macro
   `SKA_PEEK` is a `switch (n)` with a constant mask per width 1..7 (width 1 has no
   straddle test; width 2 straddles only at bit 7, `(p[0] >> 7 | p[1] << 1) & 3`); with a
   constant `n` it folds to one case, and the residual width of a multi-byte read gives the
   nine jump tables. The nine per-axis values are scalars (`scaleX`..`transZ`; arrays put them
   on the stack, 1704 rows). The byte loop ORs into `dst` in both arms of `if (bit == 0)`
-  (the `sllv` is duplicated in the ROM; 469 -> 408 rows). Remaining: global-alloc order. The
-  ROM allocates `shift_` ($a3) and `transZ`/`n` ($t0) before `p` ($t1); ours has priorities
-  `transZ` 1.89 > `p` 1.83 > `shift_` 1.70 (floor_log2(refs) * refs / live), so `p` takes
-  `$t0` and everything after it shifts by one register; `scaleBits`/`transBits` ($s5/$s4)
-  are swapped (0.0575 vs 0.0568). Declaration order has no effect (150 random orders).
+  (the `sllv` is duplicated in the ROM; 469 -> 408 rows). The byte counter `left` and bit
+  offset `shift` of `SKA_READ` are function-scope locals shared by all nine reads, not
+  block locals of the macro (404 rows -> match): one `shift` pseudo has 360 references over
+  1062 insns (priority 2.71, first) where each block-local copy had 40 over 118 (1.69, below
+  `transZ` 1.89 and `p` 1.83), so it takes `$a3` ahead of them; with `shift` alone at
+  function scope, `left` stays per-read and lands in `$t0` (218 rows).
 
 Version diffs: none (all 10 functions `same` in p1999, p2000 and PAL).
 

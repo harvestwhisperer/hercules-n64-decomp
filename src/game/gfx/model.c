@@ -130,13 +130,14 @@ SkaAnim *SkaAnim_Create(ModelHeader *model) {
     goto draw
 
 /* Copies node `node` of this frame's node matrices into the next model matrix table entry and
- * keeps its index in `index`. */
+ * keeps its index in `index`. `row` (the entry's table row) is never read; computing it before
+ * the increment makes the compiler load &gRotMats once, ahead of rot_num + 1, as in the ROM. */
 #define EXPORT_NODE(node, index)                                                          \
     *(gRotMats[rot_num] + gDisplayListIndex) = nodes[count * gDisplayListIndex + (node)]; \
     index = rot_num;                                                                      \
+    row = gRotMats[rot_num];                                                              \
     rot_num++
 
-#ifdef NON_MATCHING
 /*
  * Draw callback of a model actor (ModelActor_Create): fades and culls it by camera distance per
  * model slot (vid), queues its shadow, poses its skeleton from the animation, places it at its
@@ -144,8 +145,6 @@ SkaAnim *SkaAnim_Create(ModelHeader *model) {
  * translucent when fading or flashing (unk_28) when hit. The player (gPlayer) blinks while
  * gPlayerInvulnTimer counts down and is hidden in camera modes 3 and 4.
  */
-/* NON_MATCHING: in the node matrix exports after the first, &gRotMats and rot_num + 1 take $a1 and
- * $a2 the other way round (local-alloc order, as in ModelActor_DrawAttached). */
 void ModelActor_Draw(Object *obj) {
     s32 rotA[3][3];
     s32 rotB[3][3];
@@ -153,6 +152,7 @@ void ModelActor_Draw(Object *obj) {
     SkaPose xf;
     Mtx mtx;
     Mtx *nodes = obj->nodeMtx;
+    Mtx *row;
     s32 hidden = FALSE;
     s32 fade = TRUE;
     SkaAnim *anim = obj->skaAnim;
@@ -465,9 +465,6 @@ cull:
         obj->nodeMtx = NULL;
     }
 }
-#else
-INCLUDE_ASM("src/game/gfx/model", ModelActor_Draw);
-#endif
 
 /*
  * Draws an object with its model display list at its model matrix (scaled by 16), with
@@ -562,9 +559,7 @@ void Obj_DrawAttached(Object *obj) {
  * matrices (allocated on first use, one set per frame buffer), places them at the actor's matrix
  * and calls its display list with the matrices as segment 1. Some models also copy two node
  * matrices into the model matrix table for held items (gActorSheathMtx, gActorWeaponMtx).
- * The ROM stores gActorSheathMtx before rot_num.
  */
-#ifdef NON_MATCHING
 void ModelActor_DrawAttached(Object *obj) {
     Mtx scale;
     SkaPose xf;
@@ -572,6 +567,7 @@ void ModelActor_DrawAttached(Object *obj) {
     SkaAnim *anim = obj->skaAnim;
     ModelHeader *model;
     Mtx *mtx;
+    Mtx *row;
     s32 count;
     s32 i;
 
@@ -619,11 +615,8 @@ void ModelActor_DrawAttached(Object *obj) {
         case MSLOT_UNK_30:
         case MSLOT_UNK_31:
         case MSLOT_UNK_32:
-            *(gRotMats[rot_num] + gDisplayListIndex) = nodes[count * gDisplayListIndex + 0];
-            gActorSheathMtx = rot_num++;
-            *(gRotMats[rot_num] + gDisplayListIndex) = nodes[count * gDisplayListIndex + 1];
-            gActorWeaponMtx = rot_num;
-            rot_num++;
+            EXPORT_NODE(0, gActorSheathMtx);
+            EXPORT_NODE(1, gActorWeaponMtx);
             break;
         case MSLOT_UNK_23:
         case MSLOT_UNK_24:
@@ -631,20 +624,14 @@ void ModelActor_DrawAttached(Object *obj) {
         case MSLOT_MORRIGAN:
         case MSLOT_UNK_27:
         case MSLOT_UNK_28:
-            *(gRotMats[rot_num] + gDisplayListIndex) = nodes[count * gDisplayListIndex + 8];
-            gActorSheathMtx = rot_num++;
-            *(gRotMats[rot_num] + gDisplayListIndex) = nodes[count * gDisplayListIndex + 9];
-            gActorWeaponMtx = rot_num;
-            rot_num++;
+            EXPORT_NODE(8, gActorSheathMtx);
+            EXPORT_NODE(9, gActorWeaponMtx);
             break;
     }
     gSPSegment(gDisplayListHead++, 1, OS_K0_TO_PHYSICAL(&nodes[count * gDisplayListIndex]));
     gSPDisplayList(gDisplayListHead++, obj->dl);
     TexState_Set(-1);
 }
-#else
-INCLUDE_ASM("src/game/gfx/model", ModelActor_DrawAttached);
-#endif
 
 void Model_SetRgba16Repeat(s32 arg0) {
     gModelRgba16Repeat = arg0;
@@ -937,6 +924,7 @@ u8 *Model_Convert(s32 slot, ModelHeader *model, u8 *dlStart) {
     Gfx *dl = (Gfx *)dlStart;
     s32 debug = 0;
     u32 base = (u32)model;
+    s32 unused[8];
     s32 min[3];
     s32 max[3];
     s32 i;
@@ -944,9 +932,10 @@ u8 *Model_Convert(s32 slot, ModelHeader *model, u8 *dlStart) {
     Vtx *verts;
     ModelNode *node;
     ModelTexture *textures;
-    ModelTexture *tex;
     u8 *cmd;
     u8 *args;
+    u8 *stCmd;
+    u8 *triCmd;
     s32 vtxBase;
     s32 vtxIndex = 0;
     Vtx *vtx;
@@ -955,10 +944,11 @@ u8 *Model_Convert(s32 slot, ModelHeader *model, u8 *dlStart) {
     s32 a, b, c, d, e, f;
     s32 arg; /* the command's operand byte */
     s32 cms, cmt;
+    s32 flags;
     s32 masks, maskt;
+    u8 *tlut;
     s32 width, height;
     u8 *data;
-    u8 *tlut;
     s32 ref; /* texture data offset, or bank index when the offset is 0 */
     s32 palCount;
     u8 *texels;
@@ -1047,26 +1037,26 @@ u8 *Model_Convert(s32 slot, ModelHeader *model, u8 *dlStart) {
             case 2: /* vertex color */
                 arg = cmd[1];
                 w = (cmd[2] << 24) | (cmd[3] << 16) | (cmd[4] << 8) | cmd[5];
-                gSPModifyVertex(dl++, arg, G_MWO_POINT_RGBA, w);
                 cmd += 6;
+                gSPModifyVertex(dl++, arg, G_MWO_POINT_RGBA, w);
                 break;
 
             case 3: /* vertex texture coordinates */
-                if (slot == MSLOT_FRONTEND_LOGO) {
+                if (slot != MSLOT_FRONTEND_LOGO) {
+                    stCmd = cmd;
                     cmd += 6;
-                    break;
+                    arg = stCmd[1];
+                    w = (stCmd[2] << 24) | (stCmd[3] << 16) | (stCmd[4] << 8) | stCmd[5];
+                    gSPModifyVertex(dl++, arg, G_MWO_POINT_ST, w);
+                } else {
+                    cmd += 6;
                 }
-                arg = cmd[1];
-                w = (cmd[2] << 24) | (cmd[3] << 16) | (cmd[4] << 8) | cmd[5];
-                gSPModifyVertex(dl++, arg, G_MWO_POINT_ST, w);
-                cmd += 6;
                 break;
 
             case 4: /* one triangle, three 5-bit indices */
                 vtxBase = 0;
-                c = cmd[2] + (cmd[1] << 8);
-                b = (u32)c >> 5;
-                a = c;
+                a = b = c = cmd[2] + (cmd[1] << 8);
+                b = (u32)b >> 5;
                 c >>= 10;
                 a &= 0x1F;
                 b &= 0x1F;
@@ -1077,60 +1067,63 @@ u8 *Model_Convert(s32 slot, ModelHeader *model, u8 *dlStart) {
                 break;
 
             case 5: /* two triangles */
+                triCmd = cmd;
+                cmd += 5;
                 vtxBase = 0;
-                c = cmd[2] + (cmd[1] << 8);
-                b = c >> 5;
-                a = c & 0x1F;
+                a = b = c = triCmd[2] + (triCmd[1] << 8);
+                b = (u32)b >> 5;
                 c >>= 10;
+                a &= 0x1F;
                 b &= 0x1F;
                 c &= 0x1F;
-                f = cmd[4] + (cmd[3] << 8);
-                e = f >> 5;
-                d = f & 0x1F;
+                d = e = f = triCmd[4] + (triCmd[3] << 8);
+                e = (u32)e >> 5;
                 f >>= 10;
+                d &= 0x1F;
                 e &= 0x1F;
                 f &= 0x1F;
                 gSP2Triangles(dl++, a, b, c, a, d, e, f, d);
                 gModelTriCount += 2;
-                cmd += 5;
                 break;
 
             case 6: /* load texture cmd[2] with clamp/mirror flags cmd[4] */
                 arg = cmd[2];
-                tex = &textures[arg];
-                cms = cmd[4] & 3;
-                cmt = (cmd[4] >> 2) & 3;
-                tlut = tex->data + 8;
+                texels = textures[arg].data + 8;
+                flags = cmd[4];
+                cms = flags & 3;
+                cmt = (flags >> 2) & 3;
                 gDPPipeSync(dl++);
-                data = tex->data;
+                data = textures[arg].data;
                 palCount = data[4] + 1;
+                width = 1 << data[2];
+                height = 1 << data[3];
                 masks = data[2];
                 maskt = data[3];
-                width = 1 << masks;
-                height = 1 << maskt;
                 if (!(slot < MSLOT_ICE_BLOCK ? slot >= MSLOT_FIRE_SPELL : FALSE)) {
                     switch (data[0]) {
                         case 1: /* CI4, 16-color TLUT */
-                            texels = tlut + ((palCount + 3) & 0xFFFC) * 2;
+                            tlut = texels;
+                            texels += ((palCount + 3) & 0xFFFC) * 2;
                             gDPLoadTextureBlock(dl++, texels, G_IM_FMT_CI, G_IM_SIZ_4b, width, height,
                                                 0, cms, cmt, masks, maskt, G_TX_NOLOD, G_TX_NOLOD);
                             gDPLoadTLUT_pal16(dl++, 0, tlut);
                             gDPSetTextureLUT(dl++, G_TT_RGBA16);
                             break;
                         case 3: /* CI8, 256-color TLUT */
-                            texels = tlut + ((palCount + 3) & 0xFFFC) * 2;
+                            tlut = texels;
+                            texels += ((palCount + 3) & 0xFFFC) * 2;
                             gDPLoadTextureBlock(dl++, texels, G_IM_FMT_CI, G_IM_SIZ_8b, width, height,
                                                 0, cms, cmt, masks, maskt, G_TX_NOLOD, G_TX_NOLOD);
                             gDPLoadTLUT_pal256(dl++, tlut);
                             gDPSetTextureLUT(dl++, G_TT_RGBA16);
                             break;
                         case 4:
-                            gDPLoadTextureBlock(dl++, tlut, G_IM_FMT_RGBA, G_IM_SIZ_16b, width, height,
+                            gDPLoadTextureBlock(dl++, texels, G_IM_FMT_RGBA, G_IM_SIZ_16b, width, height,
                                                 0, cms, cmt, masks, maskt, G_TX_NOLOD, G_TX_NOLOD);
                             gDPSetTextureLUT(dl++, G_TT_NONE);
                             break;
                         case 5:
-                            gDPLoadTextureBlock(dl++, tlut, G_IM_FMT_RGBA, G_IM_SIZ_32b, width, height,
+                            gDPLoadTextureBlock(dl++, texels, G_IM_FMT_RGBA, G_IM_SIZ_32b, width, height,
                                                 0, cms, cmt, masks, maskt, G_TX_NOLOD, G_TX_NOLOD);
                             gDPSetTextureLUT(dl++, G_TT_NONE);
                             break;
@@ -1173,6 +1166,7 @@ u8 *Model_ConvertMode2(s32 slot, ModelHeader *model, u8 *dlStart) {
     Gfx *dl = (Gfx *)dlStart;
     s32 debug = 0;
     u32 base = (u32)model;
+    s32 unused[8];
     s32 min[3];
     s32 max[3];
     s32 i;
@@ -1183,21 +1177,24 @@ u8 *Model_ConvertMode2(s32 slot, ModelHeader *model, u8 *dlStart) {
     ModelTexture *textures;
     u8 *cmd;
     u8 *args;
+    u8 *stCmd;
+    u8 *triCmd;
     s32 vtxBase;
     s32 vtxIndex = 0;
+    s32 s, t; /* printed by the MDUV debug print, never set */
     Vtx *vtx;
     u32 mtx;
     u32 w;
     s32 a, b, c, d, e, f;
     s32 arg; /* the command's operand byte */
     s32 cms, cmt;
+    s32 flags;
     s32 masks, maskt;
     s32 width, height;
     u8 *data;
     u8 *texels;
     u8 *tlut;
     s32 ref; /* texture data offset, or bank index when the offset is 0 */
-    s32 s, t; /* printed by the MDUV debug print, never set */
 
     gModelTriCount = 0;
     if (model->version != MODEL_VERSION) {
@@ -1293,25 +1290,24 @@ u8 *Model_ConvertMode2(s32 slot, ModelHeader *model, u8 *dlStart) {
             case 2: /* vertex color */
                 arg = cmd[1];
                 w = (cmd[2] << 24) | (cmd[3] << 16) | (cmd[4] << 8) | cmd[5];
-                gSPModifyVertex(dl++, arg, G_MWO_POINT_RGBA, w);
                 cmd += 6;
+                gSPModifyVertex(dl++, arg, G_MWO_POINT_RGBA, w);
                 break;
 
             case 3: /* vertex texture coordinates */
-                args = cmd;
+                stCmd = cmd;
                 cmd += 6;
-                arg = args[1];
+                arg = stCmd[1];
                 if (debug) {
                     DebugPrintf("MDUV index=%d val=%d,%d\n", arg, s, t);
                 }
-                w = (args[2] << 24) | (args[3] << 16) | (args[4] << 8) | args[5];
+                w = (stCmd[2] << 24) | (stCmd[3] << 16) | (stCmd[4] << 8) | stCmd[5];
                 gSPModifyVertex(dl++, arg, G_MWO_POINT_ST, w);
                 break;
 
             case 4: /* one triangle, three 5-bit indices */
-                c = cmd[2] + (cmd[1] << 8);
-                b = (u32)c >> 5;
-                a = c;
+                a = b = c = cmd[2] + (cmd[1] << 8);
+                b = (u32)b >> 5;
                 c >>= 10;
                 a &= 0x1F;
                 b &= 0x1F;
@@ -1326,31 +1322,31 @@ u8 *Model_ConvertMode2(s32 slot, ModelHeader *model, u8 *dlStart) {
                 break;
 
             case 5: /* two triangles */
+                triCmd = cmd;
+                cmd += 5;
                 vtxBase = 0;
-                c = cmd[2] + (cmd[1] << 8);
-                b = (u32)c >> 5;
-                a = c;
+                a = b = c = triCmd[2] + (triCmd[1] << 8);
+                b = (u32)b >> 5;
                 c >>= 10;
                 a &= 0x1F;
                 b &= 0x1F;
                 c &= 0x1F;
-                f = cmd[4] + (cmd[3] << 8);
-                e = (u32)f >> 5;
-                d = f;
+                d = e = f = triCmd[4] + (triCmd[3] << 8);
+                e = (u32)e >> 5;
                 f >>= 10;
                 d &= 0x1F;
                 e &= 0x1F;
                 f &= 0x1F;
                 gSP2Triangles(dl++, a, b, c, a, d, e, f, d);
                 gModelTriCount += 2;
-                cmd += 5;
                 break;
 
             case 6: /* load texture cmd[2] with clamp/mirror flags cmd[4] */
                 arg = cmd[2];
                 texels = textures[arg].data + 8;
-                cms = cmd[4] & 3;
-                cmt = (cmd[4] >> 2) & 3;
+                flags = cmd[4];
+                cms = flags & 3;
+                cmt = (flags >> 2) & 3;
                 cmd += 8;
                 if (debug) {
                     DebugPrintf("TLOD %d %d 0x%x\n", arg, (u32)texels & 0xF, texels);

@@ -89,34 +89,33 @@ block and is allocated first) from a near-tie in priority (`Solid_Contact`: 0.42
 `suspect` or `different`. `fix` is `match` (a C change gives a full `.text` match, tested on a
 copy), `partial`, or `tool` (fixed in the toolchain emulation).
 
-### Snapshot (2026-12-07, 12 functions)
+### Snapshot (2026-12-07, 5 functions)
 
 | tier | count |
 |---|---|
 | T0 | 0 |
-| A | 5 |
+| A | 0 |
 | B | 4 |
-| C | 3 |
+| C | 1 |
 | D | 0 |
 | E | 0 |
 
-The review covered 167 functions; 155 of them now match. Of the 12 left, `Mojo_LoadLevel` differs
-only in its frame, and five (tier A) by one register swap or a load order.
+The review covered 167 functions; 162 of them now match. Of the 5 left, `Mojo_LoadLevel` differs
+only in its frame (an unused stack slot), `Dummy_Hit` in two delay slots, `DrawTrailEffect` in
+one `$s` register swap, and the two model converters (same size as the ROM) in register choice.
 
-The most common tags are:
+The tags are:
 
 | tag | functions |
 |---|---|
-| `frame` | 5 |
-| `cascade` | 4 |
-| `insn-select` | 3 |
-| `reg-s-perm` | 3 |
-| `reg-extra-sreg` | 3 |
-| `addr-calc` | 3 |
-| `sched-delay-slot` | 2 |
-| `branch-likely` | 2 |
-| `cross-jump` | 2 |
-| `reg-temp` | 2 |
+| `sched-load-order` | 2 |
+| `reg-s-perm` | 2 |
+| `sched-delay-slot` | 1 |
+| `branch-likely` | 1 |
+| `cross-jump` | 1 |
+| `reg-temp` | 1 |
+| `cascade` | 1 |
+| `frame` | 1 |
 
 Many existing `NON_MATCHING` comments were incomplete or wrong (`comment_accurate: false` in the
 reviews); refresh them when the function is next touched.
@@ -222,7 +221,7 @@ Checks that find this kind of bug:
 | `Pak_DecodeName` | `i = 0` before the memset, `for (p = src, dst = sPakNameBuf; i < len; i++) { c = *p++; ...`, a `char ch` temporary |
 | `Inventory_FillPage` | the clear loop counts up |
 | `Game_InitGlobals` | `gFrameCount`, `gSystemStringsLoaded`, the fog globals and `gFogEnabled = 1` first (stores to different globals: only the permuter and `make` see this) |
-| `Save_ReadFile` | success path `goto end;` to the `return ok;`; the shared `"HERCULES"` (`sSaveFileName`, also used by `Save_WriteSlot`, still asm) defined before it and passed instead of a literal |
+| `Save_ReadFile` | success path `goto end;` to the `return ok;`; `"HERCULES"` as a string literal, also used by `Save_WriteSlot` (cc1n64 emits one copy, at its first use; a `static const` array would be emitted after `Save_WriteSlot`'s jump table) |
 | `RotMat_LoadObjF` | `sx = obj->scale[0]; sx /= 256.0;` per axis |
 | `PointInCone` | a fresh `diff` for the `WrapAngleS16` result and `return ABS(diff) <= (range >> 1);` (the `Obj_CanHit` shape) |
 | `Obj_InView` | early `return 0` for the health guard instead of wrapping the body; `target->viewAngle = ABS(angle); if (target->viewAngle > fov >> 1) return 0;` |
@@ -262,6 +261,12 @@ Checks that find this kind of bug:
 | `Heap_Shrink` | the parameter stepped back to the header in place, `void *ptr = block; block = (s32 *)block - 2;`, and `ptr` returned (see "A pointer stepped back in place" below) |
 | `DrawImageCI8`, `DrawImageCI8Scaled` | the `width` parameter renamed `w` and copied to a local, `s32 width = w;` (see "A stack argument loaded last" below) |
 | `Fire_Create` | the scale and hurt-zone stores in each arm of `if (big)` with the constants written in (`fw / 15.0f * 80.0f`, `fh / 12.0f * 150.0f`), and the `cullRange` select as an if/else of stores (see "Identical arms that jump2 merges" below) |
+| `ska_decode_key` | the `SKA_READ` macro's `left`/`shift` as function-scope locals of the caller instead of block locals of each expansion (see "Temporaries of a repeated macro at function scope") |
+| `Player_ChooseAttack` | the type test negated with its arms swapped, `if (!(IN_RANGE(type, 31, 36) \|\| type == OBJ_TYPE_DUMMY)) inReach = TRUE; else inReach = Obj_InView(...);` (see "A test written the other way round for a plain branch") |
+| `Player_Switch` | `sSwitchOldType = player->vid;` read after the other `sSwitch*` stores and before the `gTriggers` store, no `oldType` local (see "A global store between two reads keeps the reload") |
+| `ModelActor_Draw`, `ModelActor_DrawAttached` | each node export `copy; index = rot_num; row = gRotMats[rot_num]; rot_num++;` with `row` never read; `ModelActor_DrawAttached` uses `EXPORT_NODE` too (see "A dead address computation that moves a symbol load") |
+| `Dialog_Update` | `playerFace = 28;` set before the box drawing calls and tested as `dlg->face == playerFace` inside `IN_RANGE(dlg->face, 0, 29)` (see "A constant in an `$s` register set before calls") |
+| `Save_WriteSlot` | the `dialogVars` and `camera` copies as `__builtin_memcpy(&gSaveFile[slot].x, &src, sizeof(src))`; tail `if (!Pak_IsPlugged(CONTROLLER_1)) return 0; return Pak_WriteFile("HERCULES", ...);`; `"HERCULES"` a literal in both save functions (see "Struct copies through `__builtin_memcpy`") |
 | `Obj_Distance` | none needed: `modern-asn64.py` now puts a `nop` between a mul and a `mul.s` hoisted out of the next branch's delay slot, as asn64 does |
 
 `FrontEnd_LanguageMenuUpdate` and `FrontEnd_MenuUpdate` share a pooled `{255,255,255,255}`
@@ -765,11 +770,14 @@ ROM calls it once. Put the result in a temp first (`Serena_Update`).
 
 **A frame bigger than ours.** A local that copies an argument (`s32 doPush = pushOther;`) gives
 the ROM's stack copy (`Wolf_Contact`, 333 → 275 rows), and `s32 unused[4]` gives the
-`Cat_Update` frame.
+`Cat_Update` frame. Before falling back to an unused array, check that no ROM instruction
+touches the gap (`Model_Convert`: sp+0x10..0x2F, `s32 unused[8]` before `min`). Spilled locals'
+stack slots follow declaration order: reorder declarations to fix swapped slots.
 
 **Signedness of bit-packing code.** Where the ROM uses `sra` and keeps `& 0xFF` / `& 0xFE00` masks,
 the source used `int` temporaries; `u32`/`u8` lets gcc use `srl` and drop the masks
-(`Model_Convert`, `Model_ConvertMode2`).
+(`Model_Convert`, `Model_ConvertMode2`). A byte shifted directly (`cmd[4] >> 2`) is narrowed by
+the front end to `srl`; load it into an `s32` first (`flags = cmd[4]; cmt = (flags >> 2) & 3;`).
 
 **Constants assigned on every path.** When the ROM keeps several equal constants (the Contact
 family's 200/200/200 range limits) in separate saved registers, sets them together in one block
@@ -875,11 +883,18 @@ to a caller-saved register and shift every `$s` assignment (`Model_Convert`).
 
 **Bit-field unpacking that keeps the GBI masks.** The masks survive only when each operand is
 set twice (`b = x >> 5; b &= 0x1F;`), and a mix of `srl`/`sra` comes from `(u32)c >> 5` next to
-an in-place `c >>= 10` (`Model_Convert`).
+an in-place `c >>= 10` (`Model_Convert`). The ROM's copy of the packed value before an in-place
+shift is a chain, `a = b = c = x; b = (u32)b >> 5; c >>= 10; a &= 0x1F; ...`: gcc then knows `a`
+fits in 5 bits and drops its later `0xFE00` mask while `b` and `c` keep theirs. Which variable
+keeps the value is decided by which one is used last (cse's `make_regs_eqv`), so test the form
+in the real function, not only in a small test file.
 
 **A parse pointer copied, then advanced.** `args = cmd; cmd += n;` then `args[k]` reproduces a
 copy of the old pointer with reads relative to it; per-case reloads of a field mean it was read
-inside each case (`Model_Convert`, `Model_ConvertMode2`).
+inside each case (`Model_Convert`, `Model_ConvertMode2`). Negative-offset reads after `cmd += n`
+need a copy set in exactly one place (`stCmd = cmd; cmd += 6; ... stCmd[1]`): a pointer shared
+with another case keeps its reads on the copy. An increment placed before a GBI macro can make
+two cases' ends identical so jump2 merges them (`Model_Convert` cases 2 and 3: the ROM size).
 
 **A global reloaded right after its store.** `sw $v0, A; sw $v0, B; lw $a1, A` comes from
 assigning the globals in each arm of an if/else (`A = K; B = K;` / `A = x; B = x;`): jump2
@@ -987,6 +1002,60 @@ body load, the source copied it into a local declared last (`s32 pushOther = pus
 the prologue is a local initialised from the parameter (`s32 pushOther = push;`) and modified
 later. A modified parameter itself stays in its incoming slot.
 
+**Temporaries of a repeated macro at function scope.** A macro expanded many times that declares
+its own block locals (a bit count, a shift) gives each expansion its own pseudo with a modest
+global-alloc priority. Declared once in the caller, the expansions share one pseudo: the refs add
+up, `floor_log2(refs)` jumps, and the variable is allocated ahead of long-lived values such as a
+stream pointer. `ska_decode_key`: `left`/`shift` of `SKA_READ`, 360 refs over 1062 insns (2.71)
+against 40 over 118 (1.69) per copy; both must be function-scope (only `shift`: 218 rows). Sign:
+every expansion's temporary sits in the same register in the ROM.
+
+**A test written the other way round for a plain branch.** reorg fills a branch's delay slot from
+the fall-through without annulling, and from the branch target with an annulled (`...l`)
+branch. When the ROM has `bne`/`beq` with a useful slot insn where ours has `bnel`/`beql`, negate
+the test and swap the arms, so the slot insn comes from the fall-through; reorg then also turns
+`beq` + `j` into the ROM's `bne` (`Player_ChooseAttack`).
+
+**A global store between two reads keeps the reload.** In this compiler's cse any store to memory
+invalidates every varying-address memory entry, so a store to a global scalar between two reads
+of `p->f` keeps a second `lw`. sched does not order a fixed-address scalar store against an
+in-struct load, so the store still sinks to its ROM place (`Player_Switch`: the `sSwitch*` stores
+before `sSwitchOldType = player->vid`).
+
+**A dead address computation that moves a symbol load.** When a global array's address
+(`lui`/`addiu`) and an `x + 1` that feeds both a store and the next index swap `$a` registers,
+and ours loads the array address right after the add, assign a pointer from the array
+(`row = arr[x];`, never read) before the increment. cse reuses that address register for the
+next access, flow deletes the rest of the dead statement, and the address is born earlier, so
+local-alloc ranks it lower. A bare unused `p = arr;` is deleted by the first jump pass and does
+nothing. Single-statement forms cannot do it: a struct copy's left side evaluates the index's
+side effects first and loads the array address last (`ModelActor_Draw`,
+`ModelActor_DrawAttached`, `EXPORT_NODE`).
+
+**A constant in an `$s` register set before calls.** When the ROM keeps a compare constant in an
+`$s` register set just before its test (often in a delay slot), assign it to a local before the
+calls of the same block. Flow counts the calls it crosses, so global-alloc gives it a callee-saved
+register, and sched1 moves the dependence-free `li` down to the test. Assigned at the test it
+gets an `$a`/`$v` register; a declaration initialiser leaves the `li` at entry or gets it
+rematerialized (`Dialog_Update`: `playerFace = 28;`).
+
+**Struct copies through `__builtin_memcpy`.** `__builtin_memcpy(&dst, &src, sizeof(src))`
+instead of `dst = src` computes the destination as a value: the constant part is loaded before an
+index product, and a `sym+off` left in a register after the copy loop serves cse's related-value
+rewrite of a later `&array[i]` (`addiu $aX, $sY, -off`). Worth trying wherever the TU already
+needs `__builtin_memcpy` (`Save_WriteSlot`: both copies needed; the camera one alone leaves 12
+rows).
+
+**An unused 8-byte stack slot from combine.** A one-use pointer `P = X + R; *(P + off) = v`, with
+R a symbol constant needed later, is folded by combine; when it finds no place for P's death note
+before a label it emits `(use (reg P))`. P then has references but no register class in the
+`.lreg` dump, gets no register, and takes a stack slot nothing touches: `vars=` is 8 larger with
+no stack access. Seen in a `Save_WriteSlot` variant; a candidate for `Mojo_LoadLevel`'s ninth slot.
+
+**String literals and `.rodata` order.** cc1n64 emits a literal used by two functions once, at
+its first use; a `static const char[]` is emitted at its definition, after any jump table of an
+earlier function (`Save_ReadFile`/`Save_WriteSlot`: "HERCULES" then the jump table).
+
 ## Open problems
 
 These are recurring differences without a recipe yet. They are the most valuable targets,
@@ -1003,13 +1072,15 @@ because one solution would apply to several functions.
   the knock-back `abs()` ("An in-place `abs`"): `Thief_Contact`, `Warrior_Collide` and
   `Cyclops_Collide` match.
 - **Strength reduction.** Ours makes pointer induction variables where the ROM indexes with
-  `i*4` / `i*0x20` (`Save_WriteSlot`). Solved for `NoteMenu_Draw`: a scalar global array indexed by a variable expands as `*(&a + i*4)`, so the symbol is
+  `i*4` / `i*0x20`. Solved for `NoteMenu_Draw`: a scalar global array indexed by a variable expands as `*(&a + i*4)`, so the symbol is
   hoisted and `&a[i]` becomes a pointer register; a struct field of an element (`a[i].f`) goes
   through `get_inner_reference` and keeps `%lo(sym)` with `i*4` as an offset register
   (`lui $at; addu $at, $at, $s3; lw %lo(sym)($at)`). An offset register that ours recomputes was
   computed twice in the source behind a label cse does not cross (an if/else join), and the two
   copies combine. A ROM `addiu $aX, $sY, -N` deriving a symbol from `sym+N` is cse's related-value
   rewrite: some access in the block put `sym+N` in a register (an address taken through a member
-  at +N), where direct `a[i].f` stores fold the constant (`Save_WriteSlot`).
-- **The `Model_Convert` slot range test and frame size.**
-
+  at +N), where direct `a[i].f` stores fold the constant; `Save_WriteSlot` got it from
+  `__builtin_memcpy` ("Struct copies through `__builtin_memcpy`").
+- **Argument registers in `Model_Convert`'s GBI cases.** Both converters now have the ROM's size
+  and frame; what is left is which `$a` register the display-list temp and the command words
+  get in cases 2/3 and 6, and loads kept apart from their shifts (tiers.csv).

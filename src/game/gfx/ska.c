@@ -309,7 +309,8 @@ void ska_rewind(SkaAnim *anim) {
 /* Key stream reader: `p` is the current byte, `bit` the next bit in it (least significant
  * first). SKA_PEEK ORs the next `n` (1..7) bits, shifted left by `shift`, into `dst` (a switch on
  * `n` with a constant mask per width); SKA_SKIP moves past `n` bits. SKA_BITS reads 1..7 bits,
- * SKA_READ up to 17 (whole bytes first), SKA_READ_SIGNED a two's complement value of `n` bits. */
+ * SKA_READ up to 17 (whole bytes first, counting in the caller's `left` and `shift`),
+ * SKA_READ_SIGNED a two's complement value of `n` bits. */
 #define SKA_PEEK_N(dst, n, shift)                                                         \
     if (bit <= 8 - (n)) {                                                                 \
         dst |= ((p[0] >> bit) & ((1 << (n)) - 1)) << (shift);                             \
@@ -358,24 +359,22 @@ void ska_rewind(SkaAnim *anim) {
     }
 #define SKA_READ(dst, n)                                                                  \
     {                                                                                     \
-        s32 left_;                                                                        \
-        s32 shift_;                                                                       \
-        left_ = (n);                                                                      \
+        left = (n);                                                                       \
         dst = 0;                                                                          \
-        shift_ = 0;                                                                       \
-        while (left_ >= 8) {                                                              \
+        shift = 0;                                                                        \
+        while (left >= 8) {                                                               \
             if (bit == 0) {                                                               \
-                dst |= p[0] << shift_;                                                    \
+                dst |= p[0] << shift;                                                     \
             } else {                                                                      \
-                dst |= (((p[0] >> bit) | (p[1] << (8 - bit))) & 0xFF) << shift_;          \
+                dst |= (((p[0] >> bit) | (p[1] << (8 - bit))) & 0xFF) << shift;           \
             }                                                                             \
             p++;                                                                          \
-            left_ -= 8;                                                                   \
-            shift_ += 8;                                                                  \
+            left -= 8;                                                                    \
+            shift += 8;                                                                   \
         }                                                                                 \
-        if (left_ > 0) {                                                                  \
-            SKA_PEEK(dst, left_, shift_);                                                 \
-            SKA_SKIP(left_);                                                              \
+        if (left > 0) {                                                                   \
+            SKA_PEEK(dst, left, shift);                                                   \
+            SKA_SKIP(left);                                                               \
         }                                                                                 \
     }
 #define SKA_READ_SIGNED(dst, n)                                                           \
@@ -393,9 +392,6 @@ void ska_rewind(SkaAnim *anim) {
  * rotation a 3-bit axis mask and a signed nonzero value per axis (at most chans[].rotBits
  * wide). Keys 0 and 1 set the per-node delta, later keys add to it; the delta is then added to
  * the values. */
-#ifdef NON_MATCHING
-/* Same instructions as the ROM; the register allocation differs (p, the trans values and the
- * reader temporaries get other registers, scaleBits and transBits are swapped). */
 void ska_decode_key(SkaAnim *anim, SkaPose *out) {
     u8 *p;
     s32 bit;
@@ -409,6 +405,8 @@ void ska_decode_key(SkaAnim *anim, SkaPose *out) {
     s32 scaleX, scaleY, scaleZ;
     s32 rotX, rotY, rotZ;
     s32 transX, transY, transZ;
+    s32 left;
+    s32 shift;
 
     scaleBits = 0;
     p = anim->bits;
@@ -526,10 +524,6 @@ void ska_decode_key(SkaAnim *anim, SkaPose *out) {
         ska_rewind(anim);
     }
 }
-
-#else
-INCLUDE_ASM("src/game/gfx/ska", ska_decode_key);
-#endif
 
 /* Builds the matrix of `node` (-1: the root, model->rootNode) and, recursively, of its children
  * into mtx[node]: scale, rotation and translation are those of `parent` (the parent node's

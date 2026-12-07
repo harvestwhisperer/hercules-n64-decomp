@@ -749,12 +749,9 @@ void NoteMenu_Draw(Object *obj) {
 }
 
 /* Saves the game state into slot `slot` and writes it to the Controller Pak.
- * The ROM keeps &gSaveFile[0].camera in $s2 and derives the file pointer from it, and loads
- * the dialogVars destination before computing slot * 0x520. */
-#ifdef NON_MATCHING
+ * Returns Pak_WriteFile's result, or 0 when no pak is plugged in. */
 s32 Save_WriteSlot(s32 slot) {
     s32 i;
-    s32 ret;
 
     __builtin_memcpy(&gSaveFile[slot], "hercdatafile44", 15);
     if (gCurrentArea != AREA_TITLELEV) {
@@ -786,8 +783,8 @@ s32 Save_WriteSlot(s32 slot) {
     for (i = 0; i < 91; i++) {
         gSaveFile[slot].itemCounts[i] = gItems[i].count;
     }
-    gSaveFile[slot].dialogVars = gDialogVars;
-    gSaveFile[slot].camera = gSavedCamera;
+    __builtin_memcpy(&gSaveFile[slot].dialogVars, &gDialogVars, sizeof(gDialogVars));
+    __builtin_memcpy(&gSaveFile[slot].camera, &gSavedCamera, sizeof(gSavedCamera));
     gSaveFile[slot].unk_4B8 = gSavedCameraHold;
     gSaveFile[slot].unk_4BC[0] = gSavedCameraHoldPos[0];
     gSaveFile[slot].unk_4BC[1] = gSavedCameraHoldPos[1];
@@ -802,17 +799,11 @@ s32 Save_WriteSlot(s32 slot) {
     gSaveFile[slot].unk_4E4 = gSavedCameraSnap;
     gSaveFile[slot].unk_4E8 = gSavedCameraBlockedFrames;
     gSaveFile[slot].language = gLanguage;
-    ret = 0;
-    if (Pak_IsPlugged(CONTROLLER_1)) {
-        ret = Pak_WriteFile("HERCULES", &gSaveFile[slot], sizeof(SaveSlot), slot);
+    if (!Pak_IsPlugged(CONTROLLER_1)) {
+        return 0;
     }
-    return ret;
+    return Pak_WriteFile("HERCULES", &gSaveFile[slot], sizeof(SaveSlot), slot);
 }
-#else
-INCLUDE_ASM("src/game/ui/save", Save_WriteSlot);
-#endif
-
-static const char sSaveFileName[] = "HERCULES";
 
 /* Reads the save file from the Controller Pak (or clears it) and takes the language from it. */
 s32 Save_ReadFile(void) {
@@ -821,7 +812,7 @@ s32 Save_ReadFile(void) {
     s32 i;
 
     if (Pak_IsPlugged(CONTROLLER_1)) {
-        if (Pak_ReadFile((char *)sSaveFileName, gSaveFile, sizeof(gSaveFile))) {
+        if (Pak_ReadFile("HERCULES", gSaveFile, sizeof(gSaveFile))) {
             ok = TRUE;
             sSaveFileRead = ok;
             for (i = 0; i < 3; i++) {
@@ -851,8 +842,6 @@ s32 Save_ReadFile(void) {
 end:
     return ok;
 }
-
-INCLUDE_RODATA("src/game/ui/save", jtbl_800018D8);
 
 #if defined(VERSION_PAL)
 /* Shown instead of the menus on a console that is not PAL. */

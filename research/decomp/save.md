@@ -96,7 +96,7 @@ Controller/Pak globals used (tu_1DEA0): `gContHeld` held buttons, `gContPressed`
 | `Menu_SetItemColor(obj, item)` | text color red (175,0,0) if selected, else grey (80,80,80) (`Text_SetColor`) | draw functions | matching | `Menu_SetItemColor` (tentative) |
 | `PakNotice_Draw` | draw: Rumble/Controller Pak notice | update | matching | `PakNotice_Draw` (tentative) |
 | `NoteMenu_Draw` | note manager: draws the 16 notes (number, name, ext, pages), pages free; A asks to delete a used note, B confirms (`Pak_DeleteNote`) | update | matching (all versions), through the `gPakNoteErrRecs` alias | `NoteMenu_Draw` (tentative) |
-| `Save_WriteSlot(slot)` | fills save slot `slot` (magic, area, player type/state, position, item words of `gItems`, `gDialogVars`, `gSavedCamera`, 13 more globals, language) and writes it if a pak is in | `FrontEnd_MenuUpdate`, `Mempak_SaveCheckpoint` | NON_MATCHING: one register (`$s2`) | `Save_WriteSlot` (tentative) |
+| `Save_WriteSlot(slot)` | fills save slot `slot` (magic, area, player type/state, position, item words of `gItems`, `gDialogVars`, `gSavedCamera`, 13 more globals, language) and writes it if a pak is in | `FrontEnd_MenuUpdate`, `Mempak_SaveCheckpoint` | matching (all versions) | `Save_WriteSlot` (tentative) |
 | `Save_ReadFile` | reads the save file (or clears it), fixes empty slots, takes the language | `PakCheck_State` | NON_MATCHING: return copy scheduled earlier | `Save_ReadFile` (tentative) |
 | `RegionLockout_Draw` (PAL) | "This game is not designed / for use on this system." | update | matching | (keep) |
 | `RegionCheck_State` (PAL) | state 0: clears the fog color; non-PAL TV (`osTvType != OS_TV_PAL`) → lockout screen, else +1 | table | matching | (keep) |
@@ -138,7 +138,7 @@ TU id: keep `src/game/ui/save` (it also holds the boot legal/developer screens; 
   the ROM keeps the address in `$s1` across a call and does not move the load above stores through
   object pointers). `main.c` uses `gContPressed & 1` and would need `[0]`.
 - **Save slot struct**: new `SaveSlot` (`include/types/save.h`, 0x520, header + all fields) is the
-  slot as the code addresses it: `Save_WriteSlot` derives the file pointer from `&slot.unk_320 − 0x320`,
+  slot as the code addresses it (`Save_WriteSlot`'s file pointer is `gSaveFile + 0x320` − 0x320 + `slot * 0x520`, from cse),
   so all accesses use one base symbol (`gSaveFile`). `Unk_80150870` (`gSaveFile+0x10[slot]`, main's
   `Checkpoint_Restore`) is the same data seen from +0x10 and its last 0x10 bytes are the next slot's
   magic. Proposal: drop `Unk_80150870`, use `SaveSlot gSaveFile[3]` in main.c
@@ -268,24 +268,27 @@ either type. So the original save.c probably declared `gPakNoteErr` with its own
 extern; making the match needs a project decision (a second view of the same address, or
 `Pak_Scan` rewritten).
 
-### Save_WriteSlot
+### Save_WriteSlot: matches (all versions) with memcpy for the two struct copies
 
 - The item loop: `for (i = 0; i < 91; i++)` after the area block (not `i = 0` in both paths), so
-  jump.c drops the loop pre-test and the givs start from constants; the loop then matches.
-- The file pointer: the ROM loads `&gSaveFile[0].camera` (`gSaveFile + 0x320`) into `$s2` in the
-  block after the camera copy and passes `$s2 - 0x320 + slot * 0x520`. This is cse's related-value
-  substitution: the `gSaveFile` constant of `&gSaveFile[slot]` is rewritten from a register holding
-  `gSaveFile + 0x320` in the same extended block. Confirmed with a probe: any one store after the
-  camera copy written through `((T *)&gSaveFile[slot].camera)->field` (T = the Object followed by
-  the 13 camera words) gives exactly the ROM's `addiu a1, s2, -0x320` (50 rows, from the frame and
-  a `$s1`/`$s2` swap). Direct field stores fold the constant into the addresses and create no such
-  register. So in the original the 0x320 region is reached at least once through the camera
-  member's address (a camera-save struct at 0x320 written through a pointer or cast, or the
-  member typed as a buffer); not settled.
-- The tail: with the register above, the ROM's `beqz` skips the write and its delay slot holds
-  `addiu a1, s2, -0x320`, i.e. `if (Pak_IsPlugged(0)) return Pak_WriteFile(...); return 0;`. The C
-  now keeps the result in `ret` (`ret = 0; if (...) ret = Pak_WriteFile(...); return ret;`), which
-  gets the write path as fallthrough and the ROM's frame (252 -> 59 rows) but not the ROM's code.
-- Still different: the ROM loads the `dialogVars` destination constant (`gSaveFile + 0x1B0`)
-  before computing `slot * 0x520`; ours computes the product first (the camera copy has the
-  product first in both). Not explained.
+  jump.c drops the loop pre-test and the givs start from constants.
+- The `dialogVars` and `camera` copies are `__builtin_memcpy(&gSaveFile[slot].dialogVars,
+  &gDialogVars, sizeof(gDialogVars))` and the same for `gSavedCamera`, like the magic copy (the
+  original probably used memcpy with the builtin enabled). The memcpy expands the destination
+  address as a value, so `gSaveFile + 0x1B0` is loaded before `slot * 0x520` (a struct assignment
+  computes the product first), and the camera copy leaves `gSaveFile + 0x320` in a register in the
+  block after the copy loop: cse rewrites the `gSaveFile` of `&gSaveFile[slot]` (Pak_WriteFile's
+  buffer) as that register − 0x320 (`$s2`, `addiu a1, s2, -0x320`). Both copies are needed: with
+  only the camera memcpy 12 rows remain, with only the dialogVars memcpy 258.
+- The tail is `if (!Pak_IsPlugged(0)) return 0; return Pak_WriteFile(...);` (`== 0`, if/else
+  with the negated test, and `if (plugged) ret = write; else ret = 0; return ret;` also match;
+  `if (plugged) return write; return 0;`, ternaries and `ret = 0; if (plugged) ret = write;` do
+  not).
+- `"HERCULES"` is a string literal in this function and in `Save_ReadFile` (gcc emits one copy, at
+  the first use): the ROM's `.rodata` order is "hercdatafile44", "HERCULES", then this function's
+  jump table, which a `static const` array defined after the function cannot give.
+- Ruled out before: `*&gSaveFile[slot].dialogVars = gDialogVars` fixes the 0x1B0 load order but
+  not the rest; one store through `(&gSaveFile[slot].camera)->field` (with a camera-save struct)
+  gives the `$s2` register but combine then leaves a `(use (reg))` after the copy loop's label for
+  the dead pointer, which gets a stack slot nobody uses (frame 0x28 instead of 0x20) and an
+  `$s1`/`$s2` swap.

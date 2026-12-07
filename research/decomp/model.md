@@ -63,9 +63,9 @@ No version differences (all 23 functions `same` in p1999, p2000, PAL).
 |---|---|---|---|---|
 | `CheckRdramAddr` | fatal error unless the address is in RDRAM `0x80000000..0x80400000` (`below 0x%x` / `above 0x%x`) | `ModelActor_Draw`, `ModelActor_DrawAttached` (model data) | matching | `CheckRdramAddr` (tentative) |
 | `SkaAnim_Create` | malloc 0x60 + `ska_anim_init(anim, model)` | `ModelActor_Create` | matching | `SkaAnim_Create` (tentative) |
-| `ModelActor_Draw` | model actor update/draw (above) | `ModelActor_Create` (as `update`); also stored as `update` by creators (npc, tu_54760, …) | NON_MATCHING: 36 rows, only the `$a1`/`$a2` swap of the node matrix exports (as in `ModelActor_DrawAttached`); per-case code via macros, below | (keep) |
+| `ModelActor_Draw` | model actor update/draw (above) | `ModelActor_Create` (as `update`); also stored as `update` by creators (npc, tu_54760, …) | matching (all versions); per-case code via macros, below | (keep) |
 | `Obj_DrawAttached` | draw an object's model at its matrix ×16; type 0x20 with `unk_34 == 0` draws its owner's (`unk_88` or `gBreakableActors[unk_30]`) skeleton re-posed at `gHercSheathMtxLocal` | `Obj_PickUp`, `Warrior_Draw`, `Warrior_DrawHeld` | matching | `Obj_DrawModel` (tentative) |
-| `ModelActor_DrawAttached` | skinned draw with held-item nodes 0/1 (slots 14-18, 20-22, 29-32) or 8/9 (23-28) exported to `gActorSheathMtx`/`gActorWeaponMtx` | `Obj_PickUp`, `Actor_Grabbed`, `Warrior_DrawHeld` | NON_MATCHING: store order of `gActorSheathMtx` and `rot_num` (4 insns) | `ModelActor_DrawSkinned` (tentative) |
+| `ModelActor_DrawAttached` | skinned draw with held-item nodes 0/1 (slots 14-18, 20-22, 29-32) or 8/9 (23-28) exported to `gActorSheathMtx`/`gActorWeaponMtx` | `Obj_PickUp`, `Actor_Grabbed`, `Warrior_DrawHeld` | matching (all versions; `EXPORT_NODE` as `ModelActor_Draw`) | `ModelActor_DrawSkinned` (tentative) |
 | `Model_SetRgba16Repeat` | sets `gModelRgba16Repeat` (RGBA16 texture repeat count − 1 for mode-2 conversion) | `Mojo_LoadLevel`, `actor_type_load`, `Game_LoadSharedResources`, `Breakables_LoadModels` and 7 more | matching | — |
 | `ModelActor_Destroy` | destroy: free node matrices, `ska_anim_free`, free anim, `Obj_Free` | `ModelActor_Create` (as `destroy`), `Iolaus_Destroy` | matching | `ModelActor_Destroy` (tentative) |
 | `ModelActor_Create` | create a model actor for model slot at (x, y, z) | about 45 (creators, `Mojo_LoadLevel`) | matching | `ModelActor_Create` (tentative) |
@@ -80,8 +80,8 @@ No version differences (all 23 functions `same` in p1999, p2000, PAL).
 | `ModelActor_SwitchAnim` | switch animation keeping the time | 13 | matching | — |
 | `ModelActor_SwitchAnimBlend` | switch animation at time + offset with blend | 5 | matching | — |
 | `ModelActor_SetAnimAt` | start animation at a time with blend | 8 | matching | — |
-| `Model_Convert` | RSP model → display list (modes 0/1) | `ModelSlot_LoadWithGeom`, `ModelSlot_Load` | NON_MATCHING: readable GBI-macro version (0xF98 vs 0x103C bytes) | `Model_Convert` (tentative) |
-| `Model_ConvertMode2` | RSP model → display list (mode 2) | same | NON_MATCHING (0xCF8 vs 0xE44 bytes) | `Model_ConvertMode2` (tentative) |
+| `Model_Convert` | RSP model → display list (modes 0/1) | `ModelSlot_LoadWithGeom`, `ModelSlot_Load` | NON_MATCHING: same size as the ROM (0x103C), 61 rows differ (register choice in cases 2/3 and the case-6 prelude, prologue copy order) | `Model_Convert` (tentative) |
+| `Model_ConvertMode2` | RSP model → display list (mode 2) | same | NON_MATCHING: same size as the ROM (0xE44), 163 rows differ (register choice) | `Model_ConvertMode2` (tentative) |
 | `func_80042004` | returns its display-list argument (empty hook called with texture flag bit 2) | `Model_Convert` | matching | — |
 | `Obj_OutsideCameraBox` | camera-space position into `obj->pos`; 1 when any coordinate is beyond `range` | `ModelActor_Draw` | matching | `Obj_OutsideCameraBox` (tentative) |
 
@@ -160,8 +160,9 @@ Line for `docs/version_diffs.md`: none (no differences).
   scaled in three statements (`step = step / 256.0; step = step * gDeltaTime; step = step /
   0.03;`) for the double/float conversions; `frame = anim->frame; frame = frame + step;` for the
   register choice; the `unk_124` store and `return` are written in both branches.
-- `ModelActor_DrawAttached`: `gActorSheathMtx = rot_num++;` gives the registers, but the ROM stores
-  `gActorSheathMtx` before `rot_num` (two statements store in that order but swap registers).
+- Node matrix exports (`EXPORT_NODE`, `ModelActor_Draw` and `ModelActor_DrawAttached`): `copy;
+  index = rot_num; row = gRotMats[rot_num]; rot_num++;` with `row` never read. See "Node matrix
+  exports" below.
 - `ModelActor_AnimSetFraction`/`ModelActor_AnimSetRange`: the ROM converts `frame count - 1` to float twice (once for
   the multiply, once for the compare); every C form tried is CSE'd into one conversion.
 - Segment 1 (`0xDB060004`), not 6: `gSPSegment(dl, 1, …)`.
@@ -215,7 +216,7 @@ Model slot 0x2A (the scribe) tests `vars.npc.distanceFade` (0x78); `Obj_DrawAtta
 
 ## ModelActor_Draw matching notes
 
-1467 -> 36 rows (all versions), relocations in ROM order:
+Matches in all versions (relocations and branch targets in ROM order):
 - Each case has its own copy of the code: the player block (`PLAYER_FADE`, in the Hercules, Iolaus
   and Serena cases), the solid tail and the shadow push (`QUEUE_SHADOW` inside
   `SOLID_WITH_SHADOW`, in ARES, the fleeing thief, the NPC group and BRAXIS). jump2 merges each
@@ -231,6 +232,48 @@ Model slot 0x2A (the scribe) tests `vars.npc.distanceFade` (0x78); `Obj_DrawAtta
   (the C had node 1).
 - `hidden` set by `if (mode == 3 || mode == 4) hidden = TRUE;`; return test
   `hidden || (obj->alpha == 0 || alpha == 0)`; one `SetPrimColor` call per hit-flash colour.
-- Left: in each export after the first of a block, local-alloc gives `&gRotMats` `$a1` and
-  `rot_num + 1` `$a2` (ROM the other way). `index = rot_num++` gives the ROM's registers but stores
-  `rot_num` before `index`.
+- The exports through `EXPORT_NODE` (below).
+
+## Node matrix exports
+
+Each export after the first in a block shares a basic block with the previous export's
+`index`/`rot_num` stores: load `rot_num` (`$a3`), `&gRotMats` (`$a2`), `rot_num + 1` (`$a1`), the
+next entry's address `((rot_num + 1) << 7) + (dli << 6) + &gRotMats`, then the stores `index` and
+`rot_num`.
+
+- `index = rot_num; rot_num++;` gives that store order, but sched1 places the `&gRotMats` load just
+  after the add (both are birthing insns at max priority, tie broken by LUID, and the add comes
+  first in the RTL). Local-alloc then ranks `&gRotMats` (2 refs over 4 insns, 0.5) above `rot_num + 1`
+  (3 refs over 7, the `index` store sits inside its life) and gives it `$a1`.
+- `index = rot_num++` gives the registers (`rot_num + 1` lives 6 insns: a tie, the earlier-born qty
+  wins) but expands the `rot_num` store before the `index` store (a postincrement of a MEM is not
+  queued on MIPS: the add has no MEM operands).
+- The address of a struct-copy LHS is expanded index-side-effects first, `&gRotMats` last
+  (`break_out_memory_refs`), so no single-statement form puts the `&gRotMats` load before the add.
+- Fix: `row = gRotMats[rot_num];` (never read) before `rot_num++`. cse reuses its `&gRotMats` register
+  for the next copy's address, flow deletes the dead shift/add, and the `&gRotMats` load now sits
+  before the add: it lives 5 insns (0.4), `rot_num + 1` 6 (0.5) and takes `$a1`. Also matching:
+  a block-local `Mtx *m = gRotMats[rot_num];`, or `Mtx *m = gRotMats[0];` followed by `m++`. Not
+  matching: an unused `Mtx (*m)[2] = gRotMats;` (deleted by the first jump pass, before cse), the
+  bare `mtx = gRotMats[0];` (124 rows), `mtx = &gRotMats[rot_num][dli]` (30).
+- Not this: a pointer local used in the address (`m[rot_num][dli]`, `*(m[rot_num] + dli)`) adds it
+  before `dli << 6`, `m[rot_num * 2 + dli]` shifts the sum; `rot_num + 1` in the index folds `+128`
+  into `&gRotMats`.
+
+## Model_Convert / Model_ConvertMode2 codegen notes
+
+- Frame: the ROM frames are 0x20 bytes larger than the C without a local at sp+0x10..0x2F. No
+  instruction in either function touches that range, so it is an unreferenced 25-32 byte local
+  declared before `min`; `s32 unused[8]` reproduces it.
+- Command pointer: `cmd` is a loop biv with a second register `cmd + 4` (strength-reduced giv).
+  Commands read after `cmd += n` (negative offsets) are written with a pointer copy that is set in
+  one case only (`args`, `stCmd`, `triCmd`); a copy shared by two cases is not a giv and its reads
+  stay on the copy.
+- Triangle unpack: `a = b = c = packed; b = (u32)b >> 5; c >>= 10; a &= 0x1F; ...`. The chained
+  assignment gives the ROM's copy of the packed value before the in-place `sra` and leaves `a`
+  (the flag) with known nonzero bits, so its GBI mask is dropped in the flag >= 2 path while b and
+  c keep theirs.
+- Case 6: `flags = cmd[4]` in an `s32` gives the ROM's `sra` for `flags >> 2`; `width`/`height`
+  computed from `data[2]`/`data[3]` before `masks`/`maskt` give the ROM's copies; `tlut` declared
+  before `width`/`height` gives the spill-slot order (0x7C, 0x84).
+

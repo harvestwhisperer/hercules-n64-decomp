@@ -244,10 +244,6 @@ void Dialog_End(void) {
 
 /* Runs the open dialog each frame: tests its conditions, applies its changes, draws its box, face
  * and text, and moves on once the text is read or a choice is picked. */
-#ifdef NON_MATCHING
-/* NON_MATCHING: the face range test (7 instructions): the ROM tests signed (`bltz`, `slti`) and
- * loads the 28 of the player-face test into $s0 before them; `&&` here folds to one unsigned test,
- * and IN_RANGE gives the ROM's tests but loads 28 after them (one instruction short). */
 void Dialog_Update(Object *obj) {
     char buf[80];
     u8 color[4];
@@ -270,6 +266,7 @@ void Dialog_Update(Object *obj) {
     s32 i;
     s32 baseY = 145;
     s32 lineH = 10;
+    s32 playerFace;
 
     if (gDialogPaused != 0) {
         return;
@@ -341,12 +338,13 @@ void Dialog_Update(Object *obj) {
             Tlut_ClearAlphaAt(rsc_get_data(gIconTable[ICON_DIALOG_BOX_TLUT]), 0xFF);
             SetAllocTag(tag);
         }
+        playerFace = 28;
         color[3] = 0x80;
         color[0] = color[1] = color[2] = 0;
         DrawScreenGourQuad(45, 138, 276, 214, color, color, color, color, 2);
         DrawImageCI8Plain(rsc_get_data(gIconTable[ICON_DIALOG_BOX]), rsc_get_data(gIconTable[ICON_DIALOG_BOX_TLUT]), 40, 135, 0, 0, 0, 256, 83);
-        if (dlg->face >= 0 && dlg->face < 29) {
-            if (dlg->face == 28) {
+        if (IN_RANGE(dlg->face, 0, 29)) {
+            if (dlg->face == playerFace) {
                 switch (gPlayer->vid) {
                     case 1:
                     case 2:
@@ -668,17 +666,6 @@ void Dialog_Update(Object *obj) {
     obj->vars.dialog.state = state;
     obj->vars.dialog.current = cur;
 }
-#else
-INCLUDE_ASM("src/game/ui/dialog", Dialog_Update);
-
-INCLUDE_RODATA("src/game/ui/dialog", D_80004DCC);
-
-INCLUDE_RODATA("src/game/ui/dialog", D_80004DEC);
-
-INCLUDE_RODATA("src/game/ui/dialog", D_80004E10);
-
-INCLUDE_RODATA("src/game/ui/dialog", jtbl_80004E18);
-#endif
 
 INCLUDE_RODATA("src/game/ui/dialog", D_80004E2C);
 

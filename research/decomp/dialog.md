@@ -74,7 +74,7 @@ table terminator `POOPY`.
 | `ChainDialog` | switch to dialog idx of the file | `Dialog_Update` | matching | named (string) |
 | `DisplayDialog` | dialog object state machine (start / close) | object `unk_170` | matching (us, PAL) | named (string) |
 | `Dialog_End` | restore camera/player when a dialog closes | `Dialog_Update` | matching | `Dialog_End` (tentative) |
-| `Dialog_Update` | per-frame dialog interpreter (above) | object `update` | NON_MATCHING: 7 instructions, the face range test (signed tests with 28 preloaded in `$s0` in the ROM) | `Dialog_Update` (tentative) |
+| `Dialog_Update` | per-frame dialog interpreter (above) | object `update` | matching (all): the player-face 28 is a local `playerFace` set before the box is drawn (sched moves its `li` past the calls; it crosses them, so `$s0`), the range test is `IN_RANGE` | `Dialog_Update` (tentative) |
 | `Dialog_LayoutText` | expand tokens, word-wrap into lines | `Dialog_Update` | matching (all) | `Dialog_LayoutText` (tentative) |
 | `Dialog_LayoutChoices` | lay out the choices | `Dialog_Update` | matching | `Dialog_LayoutChoices` (tentative) |
 | `Dialog_EvalIf` | evaluate a "dialogif" condition → next dialog or -1 | `Dialog_Update` | matching | `Dialog_EvalIf` (tentative) |
