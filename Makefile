@@ -187,7 +187,7 @@ $(BUILD_DIR)/$(ASSET_DIR)/audio/bank%_ptr.bin $(BUILD_DIR)/$(ASSET_DIR)/audio/ba
 		$(BUILD_DIR)/$(ASSET_DIR)/audio/bank$*_wave.bin --override $(OVERRIDE_DIR)/audio/bank$*
 
 # packed assets are kept (make would delete them as intermediate files)
-.PRECIOUS: $(BUILD_DIR)/$(ASSET_DIR)/%.bin
+.PRECIOUS: $(BUILD_DIR)/$(ASSET_DIR)/audio/bank%_ptr.bin $(BUILD_DIR)/$(ASSET_DIR)/audio/bank%_wave.bin
 
 # an asset the build packed (above) -> object
 $(BUILD_DIR)/$(ASSET_DIR)/%.o: $(BUILD_DIR)/$(ASSET_DIR)/%.bin
