@@ -15,7 +15,9 @@ spec links. Every version rebuilds byte-identical from them, and an edited file 
 |---|---|---|---|
 | resource archive | `rsc` (`rsc.py`) | `rsc/NNNN_<type>[_<name>].<ext>` + `rsc/rsc.json` | `libherc.rsc_pack` |
 | libmus wave banks 1–4 | `audiobank` + `audiobankwave` | `audio/bankN/bank.json` + `samples/NNN.aifc` | `libherc.banks pack` |
-| sound effect tables, songs, p1999 extra audio, header (p2000), IPL3, ROM padding | `bin` | `.bin` | (linked as is) |
+| libmus songs (`seq_00`..`seq_17`) | `song` (`song.py`) | `audio/seq_NN.mus` | `libherc.mus pack` |
+| libmus sound effect banks (`bank2_tbl`..`bank4_tbl`) | `fxbank` (`fxbank.py`) | `audio/bankN_tbl.mus` | `libherc.mus pack` |
+| p1999 extra audio, header (p2000), IPL3, ROM padding | `bin` | `.bin` | (linked as is) |
 | RSP microcode | `textbin`, `databin` | `asm/<ver>/data/rsp/` | (assembled as is) |
 
 Resource archive (`libherc.rsc_split`, `rsc_pack`, `archive`, `codecs`, `deflate`): one file per
@@ -33,7 +35,9 @@ resource, in the format of its type (`codecs.py`):
 | `mojo` | JSON: the level's chunks in order, `t` the chunk type, its fields by type (`position`, `rotation`, `key`/`value`, `name`/`model`, ...; research/decomp/mojo.md) |
 | `ska` | JSON: header fields and, per key and node, the offset from the bind pose in stream units (`r` rotation, `t` translation, `s` scale); the encoder derives every width and presence bit as the original tool did (`Ska` docstring) |
 | `model` | directory `NNNN_model_<name>/`: `model.json` (header fields, nodes, texture table, vertices `[x, y, z, flag, s, t, c0..c3]`, display lists as one hex string per command; `libherc/modelfile.py` has the layout) and a PNG per texture of its own (`tex_NN_<format>.png`) |
-| leftovers (`text_c`, `ska_le`, `tab_le`) | `.bin`, the inflated resource |
+| `text_c` | `.h`: the C source as it is (CRLF lines) |
+| `ska_le` | JSON as `ska` (its header words are little-endian, the stream is the same) |
+| `tab_le` | JSON: magic, version, GUID, header words, records |
 
 `rsc.json` lists every resource in ID order (ID, type, file, codec parameters). The split keeps
 the `.bin` of any resource whose file does not encode back to the same bytes (`raw_because`; none
@@ -51,11 +55,21 @@ Wave banks (`libherc.banks`): every sample as an AIFC (VADPCM unchanged, codeboo
 exported below) and `bank.json` (header fields; per sample its file, type, base note, detune).
 Every bank of every version has one layout, which the packer writes: the module docstring.
 
+Songs and sound effect banks (`libherc.mus`): libmus 3.14 command streams as text, one command
+or note per line (`wave 31`, `c4 v100 l48`), the volume streams as runs (`110x768`: 110 for 768
+ticks), the song's or bank's tables as keyword lines; song and effect macros of
+`include/ids/audio.h` are comments. The format, the layout the assembler writes (every song and
+bank of every version has it) and the player state it tracks (velocity mode, fixed length: a note
+written without the velocity or length the player reads is an error) are in the module docstring.
+Effects that call others (`startfx N`) and song markers keep their numbers.
+
 Some dialog files and models hold leftover bytes in their padding; the JSON keeps them (`pads`,
-`recpad`, `gaps`) so the file rebuilds as it was. Every resource but the three leftovers is
-converted (2194 of 2197 in us). Not yet converted (packed as `.bin`): the sound effect tables and
-the songs. The export modules below decode all of them; a codec needs
-an encoder that writes the same bytes back.
+`recpad`, `gaps`) so the file rebuilds as it was, and `pad` does the same in a `.mus` file
+(`seq_17` ends with `FF FF`, bank 3 has a `0x95` before its wave table). Every resource is
+converted (2197 of 2197 in us), and every song and sound effect bank. Still `.bin`: p1999's extra
+audio (unreferenced: wave banks, pointer banks and pieces of song data from the tools, none in
+the layout the bank packer writes; the export below takes its samples apart), and the header,
+IPL3 and ROM padding.
 
 ## Overrides (mods)
 
@@ -68,7 +82,8 @@ changes there; `master` and `dev` have none.
   `rsc.json` there (it replaces the split's; new entries go at the end, with the next IDs).
 - Wave banks: `overrides/<ver>/audio/bankN/samples/NNN.aifc`, and `bank.json` to add samples or
   change their parameters.
-- Raw segments: `overrides/<ver>/audio/seq_NN.bin`, `audio/bankN_tbl.bin`, ...
+- Songs and sound effect banks: `overrides/<ver>/audio/seq_NN.mus`, `audio/bankN_tbl.mus` (or a
+  `.bin` with the bytes).
 - A size change moves what follows in ROM, so it needs `dev` or a branch from it (always
   shiftable).
 
