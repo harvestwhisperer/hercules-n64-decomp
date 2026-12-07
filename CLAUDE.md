@@ -44,12 +44,13 @@ its own reference linker script in `build/<ver>/splat/`); the link comes from `s
 
 ## Branches
 
-- `master`: the matching builds. Every commit rebuilds all four ROMs byte-identical.
-- `dev`: `master` plus the shiftable build (`make SHIFTABLE=1`, `make shift-check`): code and
-  data free to move, for modding.
+- `master`: the matching builds, always in the original layout. Every commit rebuilds all four
+  ROMs byte-identical.
+- `dev`: `master` built shiftable, always (no option): code, data and assets free to move, for
+  modding; `make shift-check` tests it.
 - `dev-qol`: `dev` plus changes to the game: bug fixes, readable rewrites of fake matches,
-  quality-of-life and feature changes. Its ROM does not match; it must build, and shift-check
-  does not apply.
+  quality-of-life and feature changes. Its ROM does not match; it must build and pass
+  shift-check.
 
 Work flows forward only: matching work lands on `master` and is merged into `dev`, then `dev`
 into `dev-qol`. Never merge `dev-qol` or `dev` back. A mod is a branch from `dev-qol` (or `dev`);

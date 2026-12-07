@@ -69,7 +69,8 @@ changes there; `master` and `dev` have none.
 - Wave banks: `overrides/<ver>/audio/bankN/samples/NNN.aifc`, and `bank.json` to add samples or
   change their parameters.
 - Raw segments: `overrides/<ver>/audio/seq_NN.bin`, `audio/bankN_tbl.bin`, ...
-- A size change moves what follows in ROM, so it needs the shiftable build (`dev`).
+- A size change moves what follows in ROM, so it needs `dev` or a branch from it (always
+  shiftable).
 
 The build lists the override files in `build/<ver>/overrides.list`, so adding or removing one
 rebuilds what it packs into.
