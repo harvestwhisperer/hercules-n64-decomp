@@ -157,6 +157,9 @@ Checks that find this kind of bug:
 | `Serena_ScanContacts` | signed readable test, `IN_RANGE` for both type ranges, Iolaus' declaration order with a `first` variable, `bonus = 100` before the `Obj_Distance` call |
 | `Pak_EncodeName` | `do { c = *src++; if (c == 0) break; ... } while (c != 0);`, the output code stored through `p` |
 | `Warrior_Create`, `Braxis_Create`, `Satyr_Create`, `Wolf_Create`, `Thief_Create` | the Create store order (below); `floorY` placed to give each converted value the ROM's `$f` register |
+| `Warrior_Collide` | `goto hit` from the defeated path; knock-back `angle = 0x4000 - ABS(angle); downTimer = ABS(angle) >> 11;` (no temporary); the parameter renamed `pushArg` and copied into a local `pushOther` declared last; locals declared `push, result, canHurt, inHitFrames, shielded, isAres` |
+| `Warrior_ChooseAttack` | one if/else-if chain with a single `return circling;` (no early returns); case 3 as `if (!IN_RANGE(...)) SPECIAL1 else SWING2` like case 2; `if (!(guRandom() & 1)) LUNGE1 else LUNGE3`; `attack = guRandom() % 5; switch (attack)` |
+| `Warrior_Fight` | `move = 1` set inside each arm of case 0; each lunge arm sets `animSpeed`; `timer` declared before `move`; block-local `{ s32 fwd = speed * K; ... }` in 9 places; one `AngleApproach` call per arm after `heading = obj->rotY & 0xFFFF;` |
 | `Satyr_Collide` | each `if (damage == 0 \|\| fabsf(d) > range[i]) return result;` split into two returns; the limits' if/else tests `obj->update == Actor_SpellHitUpdate \|\| obj->spellHit != 0` (see "Reading the priorities off the dumps") |
 | `Minotaur_Collide` | `pushOther` is a local copy of the parameter, declared after `shielded`; the rush case clears it in both arms of its `gPlayerInvulnTimer` test and ends with its own limits and `break` (see "A stack argument loaded at its first use") |
 | `DrawGourBall`, `Obj_DrawDisc` | the loop angle is a new value each pass, `a = (prev + step) & 0xFFFF;`, copied back with `prev = a;` after the two calls; `prev = 0;` before `step` is computed; `Obj_DrawDisc` adds the buffer offset in place (`v = vtxBuf; v += ...;`) (see "A saved register taken through a copy") |
@@ -591,12 +594,13 @@ block, invert the condition (`Player_Slide`).
 **Cross-jumping, both ways.**
 
 - The ROM keeps blocks apart that our C shares through `goto` or identical case bodies:
-  `ModelActor_Draw` (a second inlined player block), `Cyclops_Collide`, `Warrior_Collide`,
+  `ModelActor_Draw` (a second inlined player block), `Cyclops_Collide`,
   `Mojo_LoadLevel` (about 50 per-case `gMojoObjectSlot` stores), `MnemWater_Update`.
   Write the bodies out per case, and set per-case values at the end of each case so the tails
   differ.
 - The ROM merges tails that ours keeps apart: `Thief_Contact`, `Minotaur_Collide`,
-  `Warrior_ChooseAttack`.
+  `Warrior_ChooseAttack` (matched: early `return 0`s turned into one if/else chain with a single
+  `return`, so jump2 shares the tails across all exits).
   Write the identical tail in both branches. For a call whose argument differs by branch, write
   the call once per branch (`docs/compiler.md`); `Sky_Draw` went from 46 to 11 rows.
 
@@ -684,7 +688,9 @@ each `ParticleGen_Create` hit effect is the `$v1` load right after `Audio_PlaySf
 register: `absAngle = ABS(angle); angle = 0x4000 - absAngle; angle = ABS(angle);` after
 `angle = WrapAngleS16(...)` gives `$v0` in place, then `$v1` for the difference and its abs. Two
 `if (x < 0) x = -x;` split the block, and `ABS()` into one variable gives `bgez`/`move`/`negu` into
-another register (`Thief_Contact`, `Warrior_Collide`).
+another register (`Thief_Contact`). Written without the temporary,
+`angle = 0x4000 - ABS(angle); y = ABS(angle) >> 11;`, the chain stays one block and the scheduler
+puts the next call's `$a0`-`$a3` setup before it, as in the ROM (`Warrior_Collide`, matched).
 
 **An `||` of two `&&` tests and an `else if`.** `if ((A && B) || (C && D))` lets cse follow the
 jump from `A` into the `C` test (its label has one use), so values loaded for `A`/`B` are reused.
@@ -741,6 +747,21 @@ keeps combine from fusing the two into `v0 = result | 1`. Written as an early
 `return result | 1;` instead, all such tails become identical and jump2 merges whole branches
 (`Cyclops_Collide`, `Thief_Contact`).
 
+**A block-local variable wins an `$s` register against a constant.** local-alloc assigns
+pseudos used in one block before global-alloc. A constant that cse keeps in a call-saved register
+(0x8000 used by both `MulSin` and `MulCos`) takes `$s0` ahead of a function-scope variable;
+declaring the variable inside a `{ }` block around its uses makes it local, and it wins
+(`Warrior_Fight`: `{ s32 fwd = speed * K; vel[0] = MulSin(...); vel[2] = MulCos(...); }`).
+
+**A float converted to int in a shared tail.** A float variable live across blocks into an
+`(s32)` conversion never gets `$f0`: `fix_truncsfsi2`'s scratch clobber is allocated first. When
+the ROM has `trunc.w.s $f2, $f0` in a shared tail, the source converted in each arm (one call per
+arm) and cross-jumping merged them (`Warrior_Fight`'s `AngleApproach`).
+
+**A parameter loaded late in the prologue.** When the ROM loads a stack argument after the first
+body load, the source copied it into a local declared last (`s32 pushOther = pushArg;`,
+`Warrior_Collide`).
+
 **A parameter copied to a stack slot at entry.** `lw $t0, <incoming arg>; sw $t0, <slot>` in
 the prologue is a local initialised from the parameter (`s32 pushOther = push;`) and modified
 later. A modified parameter itself stays in its incoming slot.
@@ -760,7 +781,8 @@ because one solution would apply to several functions.
   `Minotaur_Collide` match; `Cyclops_Collide` is a `$s` swap and one select (tiers.csv).
   ParticleGen's argument 15 in `$v1` is solved ("A constant argument stored late"). One
   leftover is shared and open:
-  - **The knock-back `abs()`.** `Thief_Contact`, `Cyclops_Collide` and `Warrior_Collide` compute
+  - **The knock-back `abs()`.** Solved for `Warrior_Collide` ("An in-place `abs`"); `Thief_Contact`
+    and `Cyclops_Collide` compute
     `WrapAngleS16(...)`, its absolute value, `0x4000 -` that, and its absolute value. The ROM has
     the one-instruction `abssi2` form in place on `$v0` (`bltzl $v0; negu $v0`), with
     `Obj_InView`'s arguments scheduled before it; `ABS()` gives `bgez`/`move`/`negu` into `$v1`

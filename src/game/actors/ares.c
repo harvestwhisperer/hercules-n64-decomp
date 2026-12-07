@@ -446,17 +446,15 @@ void Warrior_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
  * circles (moves 3/4/5: back, left, right) or lunges (ANIM_WARRIOR_DASH1/ANIM_WARRIOR_DASH2) while
  * the player's viewAngle < 0xA80; closer, attacks (Warrior_ChooseAttack) or turns towards the
  * player. */
-#ifdef NON_MATCHING
-/* Register allocation and the sharing of the RandRange tails in move 0 differ. */
 void Warrior_Fight(Object *obj, s32 dist) {
     s32 anim;
     s32 animSpeed = 0;
     s32 lunge = FALSE;
-    s32 move = obj->vars.warrior.fight.move & 0xFFFF;
     s32 timer = (u32)obj->vars.warrior.fight.move >> 16;
+    s32 move = obj->vars.warrior.fight.move & 0xFFFF;
     f32 speed = obj->vars.warrior.speed / 130.0f;
-    s32 fwd;
     s32 angle;
+    s32 heading;
 
     if (dist > 900) {
         anim = obj->vars.warrior.animBase + ANIM_UNK_194;
@@ -465,9 +463,12 @@ void Warrior_Fight(Object *obj, s32 dist) {
         angle = atan2s(obj->worldPos[0] - gPlayer->worldPos[0], obj->worldPos[2] - gPlayer->worldPos[2]) & 0xFFFF;
         obj->rotY = AngleApproach((angle + 0x8000) & 0xFFFF, obj->rotY & 0xFFFF, speed * 3.0f);
         move = 0;
-        fwd = speed * 1000.0f;
-        obj->vel[0] = MulSin(fwd, obj->rotY);
-        obj->vel[2] = MulCos(fwd, obj->rotY);
+        {
+            s32 fwd = speed * 1000.0f;
+
+            obj->vel[0] = MulSin(fwd, obj->rotY);
+            obj->vel[2] = MulCos(fwd, obj->rotY);
+        }
         Obj_ApplyVelocity(obj);
     } else if (dist > 265) {
         if (obj->vars.warrior.attackCooldown == 0) {
@@ -482,17 +483,20 @@ void Warrior_Fight(Object *obj, s32 dist) {
         switch (move) {
             case 0:
                 if (Obj_TakeAttackSlot(obj)) {
-                    move = 1;
                     if (RandRange(0, 3) != 0) {
+                        move = 1;
                         timer = RandRange(5, 15);
                     } else if (dist > 500) {
                         Obj_SavePos(obj);
-                        fwd = speed * 460.0f;
-                        obj->vel[0] = MulSin(fwd, obj->rotY);
-                        obj->vel[2] = MulCos(fwd, obj->rotY);
+                        {
+                            s32 fwd = speed * 460.0f;
+
+                            obj->vel[0] = MulSin(fwd, obj->rotY);
+                            obj->vel[2] = MulCos(fwd, obj->rotY);
+                        }
                         Obj_ApplyVelocity(obj);
-                        move = 1;
                         if (Obj_InSectorKind(obj, 4)) {
+                            move = 1;
                             timer = RandRange(5, 15);
                         } else {
                             move = 2;
@@ -500,6 +504,7 @@ void Warrior_Fight(Object *obj, s32 dist) {
                         }
                         Obj_RestorePosKeepRot(obj);
                     } else {
+                        move = 1;
                         timer = RandRange(5, 10);
                     }
                 } else {
@@ -511,18 +516,22 @@ void Warrior_Fight(Object *obj, s32 dist) {
                 Obj_TurnToward(obj, gPlayer, 4);
                 anim = obj->vars.warrior.animBase + ANIM_UNK_186;
                 animSpeed = speed * 256.0f;
-                fwd = speed * 460.0f;
-                obj->vel[0] = MulSin(fwd, obj->rotY);
-                obj->vel[2] = MulCos(fwd, obj->rotY);
+                {
+                    s32 fwd = speed * 460.0f;
+
+                    obj->vel[0] = MulSin(fwd, obj->rotY);
+                    obj->vel[2] = MulCos(fwd, obj->rotY);
+                }
                 Obj_ApplyVelocity(obj);
                 break;
             case 2:
                 if (gPlayer->viewAngle < 0xA80) {
-                    animSpeed = 256;
                     if (guRandom() & 1) {
+                        animSpeed = 256;
                         lunge = TRUE;
                         anim = obj->vars.warrior.animBase + ANIM_WARRIOR_DASH1;
                     } else {
+                        animSpeed = 256;
                         lunge = TRUE;
                         anim = obj->vars.warrior.animBase + ANIM_WARRIOR_DASH2;
                     }
@@ -537,10 +546,11 @@ void Warrior_Fight(Object *obj, s32 dist) {
                     }
                 } else {
                     angle = atan2s(obj->worldPos[0] - gPlayer->worldPos[0], obj->worldPos[2] - gPlayer->worldPos[2]) & 0xFFFF;
-                    if (obj->vid != MSLOT_ARES) {
-                        obj->rotY = AngleApproach((angle + 0x8000) & 0xFFFF, obj->rotY & 0xFFFF, speed * 15.0f);
+                    heading = obj->rotY & 0xFFFF;
+                    if (obj->vid == MSLOT_ARES) {
+                        obj->rotY = AngleApproach((angle + 0x8000) & 0xFFFF, heading, speed * 10.0f);
                     } else {
-                        obj->rotY = AngleApproach((angle + 0x8000) & 0xFFFF, obj->rotY & 0xFFFF, speed * 10.0f);
+                        obj->rotY = AngleApproach((angle + 0x8000) & 0xFFFF, heading, speed * 15.0f);
                     }
                     animSpeed = 160;
                     anim = obj->vars.warrior.animBase + ANIM_UNK_190;
@@ -550,27 +560,36 @@ void Warrior_Fight(Object *obj, s32 dist) {
                 anim = obj->vars.warrior.animBase + ANIM_UNK_187;
                 animSpeed = speed * 256.0f;
                 Obj_TurnToward(obj, gPlayer, 4);
-                fwd = speed * 460.0f;
-                obj->vel[0] = MulSin(fwd, (obj->rotY + 0x8000) & 0xFFFF);
-                obj->vel[2] = MulCos(fwd, (obj->rotY + 0x8000) & 0xFFFF);
+                {
+                    s32 fwd = speed * 460.0f;
+
+                    obj->vel[0] = MulSin(fwd, (obj->rotY + 0x8000) & 0xFFFF);
+                    obj->vel[2] = MulCos(fwd, (obj->rotY + 0x8000) & 0xFFFF);
+                }
                 Obj_ApplyVelocity(obj);
                 break;
             case 4:
                 anim = obj->vars.warrior.animBase + ANIM_UNK_188;
                 animSpeed = speed * 256.0f;
                 Obj_TurnToward(obj, gPlayer, 4);
-                fwd = speed * 460.0f;
-                obj->vel[0] = MulSin(fwd, (obj->rotY - 0x4000) & 0xFFFF);
-                obj->vel[2] = MulCos(fwd, (obj->rotY - 0x4000) & 0xFFFF);
+                {
+                    s32 fwd = speed * 460.0f;
+
+                    obj->vel[0] = MulSin(fwd, (obj->rotY - 0x4000) & 0xFFFF);
+                    obj->vel[2] = MulCos(fwd, (obj->rotY - 0x4000) & 0xFFFF);
+                }
                 Obj_ApplyVelocity(obj);
                 break;
             case 5:
                 anim = obj->vars.warrior.animBase + ANIM_UNK_189;
                 animSpeed = speed * 256.0f;
                 Obj_TurnToward(obj, gPlayer, 4);
-                fwd = speed * 460.0f;
-                obj->vel[0] = MulSin(fwd, (obj->rotY + 0x4000) & 0xFFFF);
-                obj->vel[2] = MulCos(fwd, (obj->rotY + 0x4000) & 0xFFFF);
+                {
+                    s32 fwd = speed * 460.0f;
+
+                    obj->vel[0] = MulSin(fwd, (obj->rotY + 0x4000) & 0xFFFF);
+                    obj->vel[2] = MulCos(fwd, (obj->rotY + 0x4000) & 0xFFFF);
+                }
                 Obj_ApplyVelocity(obj);
                 break;
         }
@@ -585,21 +604,30 @@ void Warrior_Fight(Object *obj, s32 dist) {
         if (move == 5) {
             anim = obj->vars.warrior.animBase + ANIM_UNK_189;
             animSpeed = speed * 256.0f;
-            fwd = speed * 460.0f;
-            obj->vel[0] = MulSin(fwd, (obj->rotY + 0x4000) & 0xFFFF);
-            obj->vel[2] = MulCos(fwd, (obj->rotY + 0x4000) & 0xFFFF);
+            {
+                s32 fwd = speed * 460.0f;
+
+                obj->vel[0] = MulSin(fwd, (obj->rotY + 0x4000) & 0xFFFF);
+                obj->vel[2] = MulCos(fwd, (obj->rotY + 0x4000) & 0xFFFF);
+            }
         } else if (move == 3) {
             anim = obj->vars.warrior.animBase + ANIM_UNK_187;
             animSpeed = speed * 256.0f;
-            fwd = speed * 460.0f;
-            obj->vel[0] = MulSin(fwd, (obj->rotY + 0x8000) & 0xFFFF);
-            obj->vel[2] = MulCos(fwd, (obj->rotY + 0x8000) & 0xFFFF);
+            {
+                s32 fwd = speed * 460.0f;
+
+                obj->vel[0] = MulSin(fwd, (obj->rotY + 0x8000) & 0xFFFF);
+                obj->vel[2] = MulCos(fwd, (obj->rotY + 0x8000) & 0xFFFF);
+            }
         } else {
             anim = obj->vars.warrior.animBase + ANIM_UNK_188;
             animSpeed = speed * 256.0f;
-            fwd = speed * 460.0f;
-            obj->vel[0] = MulSin(fwd, (obj->rotY - 0x4000) & 0xFFFF);
-            obj->vel[2] = MulCos(fwd, (obj->rotY - 0x4000) & 0xFFFF);
+            {
+                s32 fwd = speed * 460.0f;
+
+                obj->vel[0] = MulSin(fwd, (obj->rotY - 0x4000) & 0xFFFF);
+                obj->vel[2] = MulCos(fwd, (obj->rotY - 0x4000) & 0xFFFF);
+            }
         }
         Obj_ApplyVelocity(obj);
     } else {
@@ -615,10 +643,11 @@ void Warrior_Fight(Object *obj, s32 dist) {
                 obj->vars.warrior.attackCooldown = RandRange(8, 16);
             }
             angle = atan2s(obj->worldPos[0] - gPlayer->worldPos[0], obj->worldPos[2] - gPlayer->worldPos[2]) & 0xFFFF;
-            if (obj->vid != MSLOT_ARES) {
-                obj->rotY = AngleApproach((angle + 0x8000) & 0xFFFF, obj->rotY & 0xFFFF, speed * 10.0f);
+            heading = obj->rotY & 0xFFFF;
+            if (obj->vid == MSLOT_ARES) {
+                obj->rotY = AngleApproach((angle + 0x8000) & 0xFFFF, heading, speed * 8.0f);
             } else {
-                obj->rotY = AngleApproach((angle + 0x8000) & 0xFFFF, obj->rotY & 0xFFFF, speed * 8.0f);
+                obj->rotY = AngleApproach((angle + 0x8000) & 0xFFFF, heading, speed * 10.0f);
             }
             animSpeed = 160;
             anim = obj->vars.warrior.animBase + ANIM_UNK_190;
@@ -627,16 +656,16 @@ void Warrior_Fight(Object *obj, s32 dist) {
     if (Obj_InSectorKind(obj, 4)) {
         Obj_RestorePosKeepY(obj);
         Obj_TurnToward(obj, gPlayer, 4);
-        if (guRandom() % 100 != 0) {
-            animSpeed = 160;
-            anim = obj->vars.warrior.animBase + ANIM_WARRIOR_STAND;
-        } else {
+        if (guRandom() % 100 == 0) {
             if (guRandom() % 3 == 0) {
                 anim = obj->vars.warrior.animBase + ANIM_WARRIOR_TAUNT2;
             } else {
                 anim = obj->vars.warrior.animBase + ANIM_WARRIOR_TAUNT1;
             }
             animSpeed = 256;
+        } else {
+            animSpeed = 160;
+            anim = obj->vars.warrior.animBase + ANIM_WARRIOR_STAND;
         }
     }
     if (animSpeed != 0) {
@@ -648,9 +677,6 @@ void Warrior_Fight(Object *obj, s32 dist) {
     }
     obj->vars.warrior.fight.move = (timer << 16) | move;
 }
-#else
-INCLUDE_ASM("src/game/actors/ares", Warrior_Fight);
-#endif
 
 /* Hit sounds: the player's cry (by player type; fixed for models MSLOT_UNK_20/MSLOT_SKELETON) and the
  * actor's own cry by model. */
@@ -1250,20 +1276,16 @@ void Warrior_Update(Object *obj) {
  * Warrior_TryBlock), else takes the damage: dies (Warrior_Defeated), is knocked down
  * (Warrior_KnockedDown) once the damage taken reaches knockdownDamage or when `knockDown` is set,
  * else is hurt (Warrior_Hurt). Returns bit 0 = took a hit, bit 1 = hit `other`. */
-#ifdef NON_MATCHING
-/* NON_MATCHING: scheduling: the prologue saves and the pushOther load are ordered differently,
- * and the ROM sets the Obj_InView arguments before the knock-back abs() chain (as in
- * Thief_Contact). */
 s32 Warrior_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damage, s32 arg5,
-                  s32 pushOther, s32 knockDown, s32 arg8, s32 canBlock) {
+                  s32 pushArg, s32 knockDown, s32 arg8, s32 canBlock) {
     s32 arg11;
-    s32 absAngle;
-    s32 result = 0;
     s32 push = TRUE;
+    s32 result = 0;
+    s32 canHurt = TRUE;
     s32 inHitFrames = FALSE;
     s32 shielded = FALSE;
-    s32 canHurt = TRUE;
     s32 isAres = FALSE;
+    s32 pushOther = pushArg;
     Object *attacker;
     s32 sizeX;
     s32 sizeY;
@@ -1658,18 +1680,15 @@ s32 Warrior_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 dam
                 obj->unk_28 = 0;
                 Warrior_PlayHitSounds(obj);
                 Warrior_Defeated(obj);
-                result |= 1;
-                return result;
+                goto hit;
             }
         } else {
             Obj_TakeDamage(other, obj, damage);
         }
         if (obj->vars.warrior.damageTaken >= obj->vars.warrior.knockdownDamage || knockDown) {
             angle = WrapAngleS16(attacker->rotY - obj->rotY);
-            absAngle = ABS(angle);
-            angle = 0x4000 - absAngle;
-            angle = ABS(angle);
-            obj->vars.warrior.downTimer = angle >> 11;
+            angle = 0x4000 - ABS(angle);
+            obj->vars.warrior.downTimer = ABS(angle) >> 11;
             if (Obj_InView(obj, attacker, 0x8000, 0)) {
                 obj->vars.warrior.damageTaken = -2;
                 obj->vars.warrior.throwHeading = (obj->rotY + 0x8000) & 0xFFFF;
@@ -1683,13 +1702,11 @@ s32 Warrior_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 dam
             obj->vars.warrior.damageTaken += damage;
             Warrior_Hurt(obj);
         }
+    hit:
         result |= 1;
     }
     return result;
 }
-#else
-INCLUDE_ASM("src/game/actors/ares", Warrior_Collide);
-#endif
 
 /* Town person waiting for its dialog: adds its dialog trigger (name gNpcDialogNames[variant]) once,
  * stands (ANIM_UNK_221, ANIM_UNK_257 for MSLOT_UNK_23-MSLOT_UNK_28) or walks around home
@@ -1809,46 +1826,44 @@ s32 Warrior_TryBlock(Object *obj) {
  * ANIM_WARRIOR_TAUNT1/ANIM_WARRIOR_TAUNT2). Others: chain ANIM_WARRIOR_LUNGE1/ANIM_WARRIOR_LUNGE3
  * into their follow-up, lunge (ANIM_WARRIOR_LUNGE1/ANIM_WARRIOR_LUNGE3) or swing, with a shout by
  * model. */
-#ifdef NON_MATCHING
-/* Block layout and tail merging of the animation/shout calls differ. */
 s32 Warrior_ChooseAttack(Object *obj, f32 speed) {
     s32 circling = FALSE;
     s32 timer;
     s32 move;
+    s32 attack;
 
     if (obj->vid >= MSLOT_UNK_14
         && (obj->vid <= MSLOT_UNK_18 || (obj->vid <= MSLOT_UNK_32 ? obj->vid >= MSLOT_UNK_23 : FALSE))) {
         if (obj->vars.warrior.attackCooldown == 0) {
             if (!(guRandom() & 3)) {
                 ModelActor_StartAnim(obj, obj->vars.warrior.animBase + ANIM_WARRIOR_LUNGE1, speed * 196.0f);
-                return 0;
-            }
-            switch (guRandom() % 5) {
-                case 0:
-                    ModelActor_SetAnim(obj, obj->vars.warrior.animBase + ANIM_WARRIOR_SWING2, speed * 196.0f);
-                    break;
-                case 2:
-                    if (!IN_RANGE(obj->vid, MSLOT_UNK_23, MSLOT_UNK_29)) {
-                        ModelActor_SetAnim(obj, ANIM_WARRIOR_SPECIAL2, speed * 300.0f);
-                    } else {
-                        ModelActor_SetAnim(obj, obj->vars.warrior.animBase + ANIM_WARRIOR_SWING1, speed * 196.0f);
-                    }
-                    break;
-                case 3:
-                    if (IN_RANGE(obj->vid, MSLOT_UNK_23, MSLOT_UNK_29)) {
+            } else {
+                attack = guRandom() % 5;
+                switch (attack) {
+                    case 0:
                         ModelActor_SetAnim(obj, obj->vars.warrior.animBase + ANIM_WARRIOR_SWING2, speed * 196.0f);
-                    } else {
-                        ModelActor_SetAnim(obj, ANIM_WARRIOR_SPECIAL1, speed * 256.0f);
-                    }
-                    break;
-                default:
-                    ModelActor_SetAnim(obj, obj->vars.warrior.animBase + ANIM_WARRIOR_SWING1, speed * 196.0f);
-                    break;
+                        break;
+                    case 2:
+                        if (!IN_RANGE(obj->vid, MSLOT_UNK_23, MSLOT_UNK_29)) {
+                            ModelActor_SetAnim(obj, ANIM_WARRIOR_SPECIAL2, speed * 300.0f);
+                        } else {
+                            ModelActor_SetAnim(obj, obj->vars.warrior.animBase + ANIM_WARRIOR_SWING1, speed * 196.0f);
+                        }
+                        break;
+                    case 3:
+                        if (!IN_RANGE(obj->vid, MSLOT_UNK_23, MSLOT_UNK_29)) {
+                            ModelActor_SetAnim(obj, ANIM_WARRIOR_SPECIAL1, speed * 256.0f);
+                        } else {
+                            ModelActor_SetAnim(obj, obj->vars.warrior.animBase + ANIM_WARRIOR_SWING2, speed * 196.0f);
+                        }
+                        break;
+                    default:
+                        ModelActor_SetAnim(obj, obj->vars.warrior.animBase + ANIM_WARRIOR_SWING1, speed * 196.0f);
+                        break;
+                }
+                Audio_PlaySfxAt(guRandom() % 3 + SFX1_UNK_75, 1, 4000.0f, obj->worldPos, 0);
             }
-            Audio_PlaySfxAt(guRandom() % 3 + SFX1_UNK_75, 1, 4000.0f, obj->worldPos, 0);
-            return 0;
-        }
-        if (guRandom() % 7 == 0) {
+        } else if (guRandom() % 7 == 0) {
             timer = RandRange(10, 20);
             move = (guRandom() & 1) ? 4 : 5;
             circling = TRUE;
@@ -1863,14 +1878,10 @@ s32 Warrior_ChooseAttack(Object *obj, f32 speed) {
         } else {
             ModelActor_SetAnim(obj, obj->vars.warrior.animBase + ANIM_WARRIOR_STAND, 256);
         }
-        return circling;
-    }
-    if (obj->anim == ANIM_WARRIOR_LUNGE1 || obj->anim == ANIM_WARRIOR_LUNGE3) {
+    } else if (obj->anim == ANIM_WARRIOR_LUNGE1 || obj->anim == ANIM_WARRIOR_LUNGE3) {
         if (guRandom() % 5 >= 3) {
             ModelActor_SetAnim(obj, obj->anim + 1, speed * 196.0f);
-            return 0;
-        }
-        if (obj->vars.warrior.attackCooldown == 0) {
+        } else if (obj->vars.warrior.attackCooldown == 0) {
             if (guRandom() % 3 == 0) {
                 ModelActor_SetAnim(obj, ANIM_WARRIOR_SWING2, speed * 196.0f);
             } else {
@@ -1883,9 +1894,7 @@ s32 Warrior_ChooseAttack(Object *obj, f32 speed) {
             } else {
                 Audio_PlaySfxAt(guRandom() % 3 + SFX1_UNK_75, 1, 4000.0f, obj->worldPos, 0);
             }
-            return 0;
-        }
-        if (guRandom() % 100 == 0) {
+        } else if (guRandom() % 100 == 0) {
             if (guRandom() % 3 == 0) {
                 ModelActor_SetAnim(obj, obj->vars.warrior.animBase + ANIM_WARRIOR_TAUNT2, 256);
             } else {
@@ -1894,32 +1903,28 @@ s32 Warrior_ChooseAttack(Object *obj, f32 speed) {
         } else {
             ModelActor_SetAnim(obj, obj->vars.warrior.animBase + ANIM_WARRIOR_STAND, 256);
         }
-        return circling;
-    }
-    if (obj->vars.warrior.attackCooldown == 0) {
+    } else if (obj->vars.warrior.attackCooldown == 0) {
         if (guRandom() % 3 == 0) {
-            if (guRandom() & 1) {
-                ModelActor_StartAnim(obj, ANIM_WARRIOR_LUNGE3, speed * 196.0f);
-            } else {
+            if (!(guRandom() & 1)) {
                 ModelActor_StartAnim(obj, ANIM_WARRIOR_LUNGE1, speed * 196.0f);
+            } else {
+                ModelActor_StartAnim(obj, ANIM_WARRIOR_LUNGE3, speed * 196.0f);
             }
-            return 0;
-        }
-        if (guRandom() % 3 == 0) {
-            ModelActor_SetAnim(obj, obj->vars.warrior.animBase + ANIM_WARRIOR_SWING2, speed * 196.0f);
         } else {
-            ModelActor_SetAnim(obj, obj->vars.warrior.animBase + ANIM_WARRIOR_SWING1, speed * 196.0f);
+            if (guRandom() % 3 == 0) {
+                ModelActor_SetAnim(obj, obj->vars.warrior.animBase + ANIM_WARRIOR_SWING2, speed * 196.0f);
+            } else {
+                ModelActor_SetAnim(obj, obj->vars.warrior.animBase + ANIM_WARRIOR_SWING1, speed * 196.0f);
+            }
+            if (obj->vid == MSLOT_ARES) {
+                Audio_PlaySfxAt(guRandom() % 4 + SFX2_ARES_ATTACK, 2, 6000.0f, obj->worldPos, 0);
+            } else if (obj->vid == MSLOT_SKELETON) {
+                Audio_PlaySfxAt(guRandom() % 4 + SFX2_UNK_80, 2, 6000.0f, obj->worldPos, 0);
+            } else {
+                Audio_PlaySfxAt(guRandom() % 3 + SFX1_UNK_75, 1, 4000.0f, obj->worldPos, 0);
+            }
         }
-        if (obj->vid == MSLOT_ARES) {
-            Audio_PlaySfxAt(guRandom() % 4 + SFX2_ARES_ATTACK, 2, 6000.0f, obj->worldPos, 0);
-        } else if (obj->vid == MSLOT_SKELETON) {
-            Audio_PlaySfxAt(guRandom() % 4 + SFX2_UNK_80, 2, 6000.0f, obj->worldPos, 0);
-        } else {
-            Audio_PlaySfxAt(guRandom() % 3 + SFX1_UNK_75, 1, 4000.0f, obj->worldPos, 0);
-        }
-        return 0;
-    }
-    if (guRandom() % 100 == 0) {
+    } else if (guRandom() % 100 == 0) {
         if (guRandom() % 3 == 0) {
             ModelActor_SetAnim(obj, obj->vars.warrior.animBase + ANIM_WARRIOR_TAUNT2, 256);
         } else {
@@ -1930,9 +1935,6 @@ s32 Warrior_ChooseAttack(Object *obj, f32 speed) {
     }
     return circling;
 }
-#else
-INCLUDE_ASM("src/game/actors/ares", Warrior_ChooseAttack);
-#endif
 
 /* Moves forward during the attack animations (lunges ANIM_WARRIOR_LUNGE1/ANIM_WARRIOR_LUNGE3 early,
  * ANIM_WARRIOR_LUNGE2 late, the dashes ANIM_WARRIOR_DASH1/ANIM_WARRIOR_DASH2 at speed 2500 in their
