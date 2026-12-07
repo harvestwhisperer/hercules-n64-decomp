@@ -26,7 +26,7 @@ import struct
 
 import png
 
-from . import dialogfile, modelfile
+from . import dialogfile, modelcmd, modelfile
 from .strings import FONT0
 
 FONT0_BYTE = {ch: b for b, ch in FONT0.items()}
@@ -600,9 +600,11 @@ class TexBank:
 
 class Model:
     """RSP model (modelfile.py) as a directory: `model.json` (header fields, nodes, texture table,
-    vertices `[x, y, z, flag, s, t, c0, c1, c2, c3]`, display lists as one hex string per command,
-    and the gap bytes some models hold) and a PNG per texture of its own (`tex_NN_<format>.png`,
-    as in texture banks; a texture that does not convert stays hex in `data`)."""
+    vertices `[x, y, z, flag, s, t, c0, c1, c2, c3]`, and the gap bytes some models hold),
+    `commands.txt` (the command stream as text, modelcmd.py) and a PNG per texture of its own
+    (`tex_NN_<format>.png`, as in texture banks; a texture that does not convert stays hex in
+    `data`). A `dls` list in `model.json` (one hex string per command) is read instead of
+    `commands.txt` when it is there."""
     ext = "/"
 
     def decode(self, data, ctx):
@@ -627,7 +629,11 @@ class Model:
             texs.append(row)
         j["textures"] = texs
         j["vertices"] = m["vertices"]
-        j["dls"] = [[c.hex() for c in cmds] for cmds in m["dls"]]
+        notes = []
+        for t in texs:
+            where = t.get("file") or ("data" in t and "hex") or f"bank {t['index']}"
+            notes.append(f"{t['name']} ({where})" if t["name"] else where)
+        files["commands.txt"] = modelcmd.text(m["dls"], [n["name"] for n in j["nodes"]], notes).encode()
         for k in ("gaps", "offsets"):
             if m.get(k):
                 j[k] = m[k]
@@ -650,7 +656,10 @@ class Model:
             texs.append(t)
         m["textures"] = texs
         m["vertices"] = j["vertices"]
-        m["dls"] = [[bytes.fromhex(c) for c in cmds] for cmds in j["dls"]]
+        if "dls" in j:
+            m["dls"] = [[bytes.fromhex(c) for c in cmds] for cmds in j["dls"]]
+        else:
+            m["dls"] = modelcmd.build(read("commands.txt").decode(), len(m["vertices"]))
         m["gaps"] = j.get("gaps", {})
         if "offsets" in j:
             m["offsets"] = j["offsets"]

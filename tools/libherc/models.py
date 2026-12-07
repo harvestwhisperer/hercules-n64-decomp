@@ -21,6 +21,7 @@ from pathlib import Path
 import png
 from n64img import image as n64
 
+from . import gfx
 from . import images
 from . import romdata
 from .romdata import rsc
@@ -659,6 +660,8 @@ def extract(ver: str, out: Path) -> dict:
             tex, bank, ev = model_textures(ver, ents, types, banks, i, m)
             g, st = build(m, f"{i:04d}", tex)
             (mdir / f"{stem}.glb").write_bytes(g.glb())
+            bank_tex = {t["bank"]: e for t, e in zip(m["textures"], tex) if t["bank"] is not None and e}
+            (mdir / f"{stem}.gfx.c").write_text(gfx.listing(d, stem, bank_tex))
             glb, ntri, nimg = f"{stem}.glb", st["tris"], st["textures"]
             stats["glb"] += 1
             notes = st["notes"] + st["unresolved"]

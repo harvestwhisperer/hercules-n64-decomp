@@ -15,7 +15,8 @@ Output (default assets/extract/<ver>/, gitignored; not assets/<ver>/, which `mak
     mojo/    <id>_mojo_<level>.bin + .json (level layout: objects, actors, positions, parameters), index.tsv
     dialog/  <id>_dialog_<prefix>_<lang>.bin + .txt (dialog script), index.tsv
     strings/ <id>_strings_<set>_<lang>.bin + .txt (UTF-8, one string per line with its index), index.tsv
-    models/  model resources: <id>_model[_<name>].bin + .glb (glTF 2.0 with textures, node hierarchy, skin), index.tsv
+    models/  model resources: <id>_model[_<name>].bin + .glb (glTF 2.0 with textures, node hierarchy, skin),
+             .gfx.c (the F3DEX2 display list the game builds, as gbi macros; libherc/gfx.py), index.tsv
     ska/     animations: <id>_ska.bin + .json (per-frame node poses), <model>_model_anims.glb (the model with
              its animations), index.tsv (model each animation plays on, and the evidence)
 ROM offsets come from config/<ver>/splat.<ver>.yaml and atlas/symbols.csv. Details: docs/assets.md.

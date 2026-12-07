@@ -95,6 +95,16 @@ keeps it as is (it matches the ROM). Names are the current atlas names and `Obje
 - `Camera_UpdateBoss` places the camera around the world origin (y -700) without adding
   `gBoss->worldPos`: correct only while the boss stands at x = z = 0.
 
+## Graphics
+
+- 4-bit textures in models: `Model_Convert` loads CI4 textures with the generic
+  `gDPLoadTextureBlock` at `G_IM_SIZ_4b` (the SDK's 4-bit macro is `gDPLoadTextureBlock_4b`), so
+  the render tile gets a line width of 0 (`F5400000`, a constant in the code);
+  `Model_ConvertMode2` writes the same tile. The RDP would then read every row of the texture
+  from its first row. 135 models
+  in us use a CI4 texture (`assets/extract/<ver>/models/*.gfx.c`: the `gsDPSetTile` lines with
+  `G_IM_SIZ_4b, 0`); not checked on screen.
+
 ## Unused code
 
 - `Game_FreeSharedResources` (no callers) calls `Obj_DestroyType(0)`, which runs `destroy` on free

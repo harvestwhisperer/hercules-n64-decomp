@@ -406,7 +406,10 @@ the packed assets.
 - [x] animations (`ska`: JSON of offsets from the bind pose; the encoder reproduces the original
   bit widths) and models (`model.json` + PNG textures; `modelfile.py`): 2194 of 2197 resources in
   us converted, every one rebuilding exactly
-- [ ] model display lists as commands with names and fields (now one hex string per command)
+- [x] model command streams as text (`commands.txt`: commands by name, node and texture names in
+  comments; `libherc/modelcmd.py`), checked when the build reads them (buffer indices, vertex
+  loads); the F3DEX2 list the game builds from them, as gbi macros, in the export (`.gfx.c`,
+  `libherc/gfx.py`)
 - [x] mods: `overrides/<ver>/` replaces split files at the same path when the build packs; a mod
   branch (from `dev-qol` or `dev`) commits only the files it changes (`docs/assets.md`)
 - [x] string tables named by set and language (`0529_strings_credits_en.txt`)
