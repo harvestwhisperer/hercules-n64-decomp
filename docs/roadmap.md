@@ -400,7 +400,10 @@ the packed assets.
 - [ ] codecs for the sound effect tables and the songs: the export modules decode them; each
   needs an encoder that writes the same bytes
 - [ ] a script form of dialog files (names for variables and items, as the exporter's `.txt`)
-- [ ] models and animations: a lossless editable form (the glTF export is a view)
+- [x] animations (`ska`: JSON of offsets from the bind pose; the encoder reproduces the original
+  bit widths) and models (`model.json` + PNG textures; `modelfile.py`): 2194 of 2197 resources in
+  us converted, every one rebuilding exactly
+- [ ] model display lists as commands with names and fields (now one hex string per command)
 - [x] mods: `overrides/<ver>/` replaces split files at the same path when the build packs; a mod
   branch (from `dev-qol` or `dev`) commits only the files it changes (`docs/assets.md`)
 - [x] string tables named by set and language (`0529_strings_credits_en.txt`)

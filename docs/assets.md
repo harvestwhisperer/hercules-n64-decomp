@@ -31,13 +31,17 @@ resource, in the format of its type (`codecs.py`):
 | `texbank` | directory `NNNN_texbank_<level>/`: `index.json` (per entry its PNG, format, flags, TLUT colors, padding) and a PNG per entry; a CI4/CI8 entry is an indexed PNG whose palette **is** its TLUT |
 | `dialog` | JSON: per dialog its name, box, face, `next`, sound, var/item ops `{idx, mul, add}`, conditions (operator by name), animations, cameras, pages, question and choices (`libherc/dialogfile.py` has the layout) |
 | `mojo` | JSON: the level's chunks in order, `t` the chunk type, its fields by type (`position`, `rotation`, `key`/`value`, `name`/`model`, ...; research/decomp/mojo.md) |
-| `model`, `ska`, leftovers | `.bin`, the inflated resource |
+| `ska` | JSON: header fields and, per key and node, the offset from the bind pose in stream units (`r` rotation, `t` translation, `s` scale); the encoder derives every width and presence bit as the original tool did (`Ska` docstring) |
+| `model` | directory `NNNN_model_<name>/`: `model.json` (header fields, nodes, texture table, vertices `[x, y, z, flag, s, t, c0..c3]`, display lists as one hex string per command; `libherc/modelfile.py` has the layout) and a PNG per texture of its own (`tex_NN_<format>.png`) |
+| leftovers (`text_c`, `ska_le`, `tab_le`) | `.bin`, the inflated resource |
 
 `rsc.json` lists every resource in ID order (ID, type, file, codec parameters). The split keeps
 the `.bin` of any resource whose file does not encode back to the same bytes (`raw_because`; none
 in any version). The packer encodes each file, compresses it with **zlib 1.0.8** deflate at
-level 6 and writes the archive (`docs/rom_layout.md`), padded to 32 bytes; unchanged resources
-are reused from `build/<ver>/rsc_cache/`. zlib 1.0.8 is vendored in `tools/deflate108/` (its
+level 6 and writes the archive (`docs/rom_layout.md`), padded to 32 bytes; an entry whose files,
+manifest row and encoders are unchanged is reused from `build/<ver>/rsc_cache/`. A split of one
+version takes about 20 s (each converted file is checked by encoding it back), a full pack about
+10 s. zlib 1.0.8 is vendored in `tools/deflate108/` (its
 deflate side; the game links its inflate side, `lib/zlib`) and built as the host tool
 `build/tools/deflate108`: modern zlib produces the same streams for about 97% of the resources,
 but 1.0.8's `_tr_tally` also ends a block early when the block looks compressible, which later
@@ -47,9 +51,10 @@ Wave banks (`libherc.banks`): every sample as an AIFC (VADPCM unchanged, codeboo
 exported below) and `bank.json` (header fields; per sample its file, type, base note, detune).
 Every bank of every version has one layout, which the packer writes: the module docstring.
 
-Some dialog files hold leftover bytes in their padding; the JSON keeps them (`pads`, `recpad`)
-so the file rebuilds as it was. Not yet converted (packed as `.bin`): models, animations, the sound
-effect tables and the songs. The export modules below decode all of them; a codec needs
+Some dialog files and models hold leftover bytes in their padding; the JSON keeps them (`pads`,
+`recpad`, `gaps`) so the file rebuilds as it was. Every resource but the three leftovers is
+converted (2194 of 2197 in us). Not yet converted (packed as `.bin`): the sound effect tables and
+the songs. The export modules below decode all of them; a codec needs
 an encoder that writes the same bytes back.
 
 ## Overrides (mods)

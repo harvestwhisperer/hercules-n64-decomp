@@ -27,15 +27,13 @@ class Bits:
 
     def __init__(self, d: bytes, byte: int):
         self.d, self.pos = d, byte * 8
+        self.word = int.from_bytes(d, "little")
 
     def u(self, n: int) -> int:
-        v = 0
-        for k in range(n):
-            o = self.pos >> 3
-            if o >= len(self.d):
-                raise ValueError("bit stream past the end of the resource")
-            v |= ((self.d[o] >> (self.pos & 7)) & 1) << k
-            self.pos += 1
+        if self.pos + n > len(self.d) * 8:
+            raise ValueError("bit stream past the end of the resource")
+        v = (self.word >> self.pos) & ((1 << n) - 1)
+        self.pos += n
         return v
 
     def s(self, n: int) -> int:

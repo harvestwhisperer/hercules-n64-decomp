@@ -26,7 +26,7 @@ import struct
 
 import png
 
-from . import dialogfile
+from . import dialogfile, modelfile
 from .strings import FONT0
 
 FONT0_BYTE = {ch: b for b, ch in FONT0.items()}
@@ -351,25 +351,143 @@ class Mojo:
         return bytes(out)
 
 
+class Ska:
+    """Skeletal animation as JSON: the header fields and, per key and node, the offset from the
+    model's bind pose in stream units (`r` rotation in 2pi / 2^rot_shift, `t` translation x model
+    scale, `s` scale steps when flags bit 0; docs/resources.md "ska"). The encoder writes the
+    stream as the original tool did, which every animation of every version follows: values are
+    second differences of the offsets (keys 0 and 1 set the delta); each key's widths are the
+    least that hold its values (15 and 16 bits use the 17-bit code); a node's rotation width is
+    the least that holds its values, at least 1; its scale and translation channels exist iff it
+    has a nonzero value; a scale or translation triple is sent iff nonzero, a rotation axis iff
+    nonzero (stored as value - 1 when positive, in at least 1 bit)."""
+    ext = ".json"
+
+    def decode(self, data, ctx):
+        from . import ska
+        dec = ska.decode(data)
+        offs = [[[0, 0, 0], [0, 0, 0], [0, 0, 0]] for _ in range(dec["nodes"])]
+        delta = [[[0, 0, 0], [0, 0, 0], [0, 0, 0]] for _ in range(dec["nodes"])]
+        keys = []
+        for ki, key in enumerate(dec["changes"]):
+            row = []
+            for k, ch in enumerate(key):
+                for j in range(3):
+                    for a in range(3):
+                        delta[k][j][a] = ch[j][a] if ki < 2 else delta[k][j][a] + ch[j][a]
+                        offs[k][j][a] += delta[k][j][a]
+                node = {"r": list(offs[k][1]), "t": list(offs[k][2])}
+                if dec["flags"] & 1:
+                    node = {"s": list(offs[k][0]), **node}
+                row.append(node)
+            keys.append(row)
+        j = {"nodes": dec["nodes"], "key_step": dec["key_step"], "rot_shift": dec["rot_shift"],
+             "flags": dec["flags"], "scale_range": dec["scale_range"], "keys": keys}
+        return dump_json(j), {}
+
+    @staticmethod
+    def _need(v):
+        """Signed bits that hold v (0 for 0)."""
+        w = 0 if v == 0 else 1
+        while not -(1 << w >> 1) <= v < (1 << w >> 1) and v:
+            w += 1
+        return w
+
+    @staticmethod
+    def _code(w):
+        if w > 17:
+            raise ValueError(f"value needs {w} bits (at most 17)")
+        return 15 if w >= 15 else w
+
+    def encode(self, blob, params):
+        j = json.loads(blob)
+        n, flags = j["nodes"], j["flags"]
+        comps = ("s", "r", "t")
+        # changes[key][node][comp] from the offsets
+        offs = [[[node.get(c, [0, 0, 0]) for c in comps] for node in key] for key in j["keys"]]
+        changes = []
+        for ki, key in enumerate(offs):
+            row = []
+            for k in range(n):
+                cur = key[k]
+                if ki == 0:
+                    ch = [list(v) for v in cur]
+                else:
+                    prev = offs[ki - 1][k]
+                    ch = [[c - p for c, p in zip(cur[x], prev[x])] for x in range(3)]
+                    if ki >= 2:
+                        pp = offs[ki - 2][k]
+                        ch = [[d - (p - q) for d, p, q in zip(ch[x], prev[x], pp[x])] for x in range(3)]
+                row.append(ch)
+            changes.append(row)
+        stored = lambda v: v - 1 if v > 0 else v  # noqa: E731
+        chans = []
+        for k in range(n):
+            sc = any(any(key[k][0]) for key in changes)
+            tr = any(any(key[k][2]) for key in changes)
+            rbits = max([1] + [self._need(stored(v)) for key in changes for v in key[k][1] if v])
+            chans.append((sc, tr, 17 if rbits >= 15 else rbits))
+        acc, pos = 0, 0
+
+        def put(v, w):
+            nonlocal acc, pos
+            acc |= (v & ((1 << w) - 1)) << pos
+            pos += w
+
+        for sc, tr, rb in chans:
+            put(int(sc) << 5 | int(tr) << 4 | self._code(rb), 6)
+        for key in changes:
+            sw = max([0] + [self._need(v) for ch in key for v in ch[0]]) if flags & 1 else 0
+            rw = max([0] + [max(1, self._need(stored(v))) for ch in key for v in ch[1] if v])
+            tw = max([0] + [self._need(v) for ch in key for v in ch[2]])
+            sw, rw, tw = (17 if w >= 15 else w for w in (sw, rw, tw))
+            if flags & 1:
+                put(self._code(sw), 4)
+            put(self._code(rw), 4)
+            put(self._code(tw), 4)
+            for (sc, tr, rb), ch in zip(chans, key):
+                if flags & 1 and sc and sw:
+                    put(int(any(ch[0])), 1)
+                    if any(ch[0]):
+                        for v in ch[0]:
+                            put(v & ((1 << sw) - 1), sw)
+                if rw > 0:
+                    w = min(rw, rb)
+                    put(sum(1 << a for a in range(3) if ch[1][a]), 3)
+                    for v in ch[1]:
+                        if v:
+                            put(stored(v) & ((1 << w) - 1), w)
+                if tr and tw:
+                    put(int(any(ch[2])), 1)
+                    if any(ch[2]):
+                        for v in ch[2]:
+                            put(v & ((1 << tw) - 1), tw)
+        stream = acc.to_bytes((pos + 7) // 8, "little")
+        shifts = (j["rot_shift"] - 1) << 4 | (j["key_step"] - 1)
+        head = struct.pack(">HHHBB", 0x100, len(j["keys"]), n, shifts, flags)
+        if flags & 1:
+            head += struct.pack(">2f", *j["scale_range"])
+        return head + bytes(stream)
+
+
 def dump_json(obj) -> bytes:
     """JSON with one line per object or list of at most 100 characters that holds no object."""
     def flat(v):
         return not isinstance(v, (dict, list)) or (
             isinstance(v, list) and all(not isinstance(x, (dict, list)) for x in v))
 
-    def small(v):
-        if not isinstance(v, (dict, list)):
-            return True
-        items = v.values() if isinstance(v, dict) else v
-        return len(json.dumps(v, ensure_ascii=False)) <= 100 and all(flat(x) for x in items)
-
     def fmt(v, ind):
-        if small(v):
+        if not isinstance(v, (dict, list)):
             return json.dumps(v, ensure_ascii=False)
+        items = v.values() if isinstance(v, dict) else v
+        if all(flat(x) for x in items):
+            one = json.dumps(v, ensure_ascii=False)
+            if len(one) <= 100:
+                return one
         pad = " " * (ind + 1)
         if isinstance(v, dict):
-            items = [f"{pad}{json.dumps(k)}: {fmt(x, ind + 1)}" for k, x in v.items()]
-            return "{\n" + ",\n".join(items) + "\n" + " " * ind + "}"
+            body = ",\n".join(f"{pad}{json.dumps(k)}: {fmt(x, ind + 1)}" for k, x in v.items())
+            return "{\n" + body + "\n" + " " * ind + "}"
         return "[\n" + ",\n".join(pad + fmt(x, ind + 1) for x in v) + "\n" + " " * ind + "]"
 
     return (fmt(obj, 0) + "\n").encode()
@@ -389,14 +507,69 @@ def pack4(idx: bytes) -> bytes:
     return bytes(idx[i] << 4 | idx[i + 1] for i in range(0, len(idx), 2))
 
 
+def texture_size(ent: bytes) -> int:
+    """Bytes of a texture (texture bank entry layout, below) without padding."""
+    f, _, lw, lh, tc = ent[:5]
+    bits = TEXBANK_FMT[f][1]
+    tlut = 2 * ((tc + 1 + 3) & ~3) if f in (1, 3) else 0
+    return 8 + tlut + (1 << lw) * (1 << lh) * bits // 8
+
+
+def texture_decode(ent: bytes) -> tuple[bytes, dict]:
+    """A texture as (PNG, fields); a CI4/CI8 texture is an indexed PNG whose palette is its TLUT."""
+    f, flags, lw, lh, tc = ent[:5]
+    if ent[5:8] != bytes(3):
+        raise ValueError("texture header bytes 5-7 are not zero")
+    name, bits = TEXBANK_FMT[f]
+    w, h = 1 << lw, 1 << lh
+    row = {"format": name, "flags": flags}
+    if f in (1, 3):
+        colors = tc + 1
+        tex = 8 + 2 * ((colors + 3) & ~3)
+        if any(ent[8 + 2 * colors:tex]):
+            raise ValueError("TLUT padding is not zero")
+        texels = ent[tex:tex + w * h * bits // 8]
+        idx = unpack4(texels) if bits == 4 else texels
+        pal = [rgba16_to_rgba8(p) for p in struct.unpack_from(f">{colors}H", ent, 8)]
+        pal += [(0, 0, 0, 255)] * (max(idx) + 1 - len(pal))
+        row["tlut_colors"] = colors
+        return write_png(w, h, idx, palette=pal), row
+    if tc:
+        raise ValueError("TLUT size in an RGBA texture")
+    texels = ent[8:8 + w * h * bits // 8]
+    return write_png(w, h, rgba16_pixels(texels) if bits == 16 else texels, alpha=True), row
+
+
+def texture_encode(blob: bytes, row: dict) -> bytes:
+    f, bits = TEXBANK_CODE[row["format"]]
+    if f in (1, 3):
+        w, h, rows, info = png.Reader(bytes=blob).read()
+        if "palette" not in info:
+            raise ValueError("not an indexed PNG")
+        idx = b"".join(bytes(x) for x in rows)
+        colors = row["tlut_colors"]
+        tlut = b"".join(struct.pack(">H", rgba8_to_rgba16(*(c if len(c) == 4 else (*c, 255))))
+                        for c in info["palette"][:colors])
+        body = tlut + bytes(-len(tlut) % 8) + (pack4(idx) if bits == 4 else idx)
+        tc = colors - 1
+    else:
+        w, h, px = read_png(blob, "rgba")
+        body = rgba16_data(px) if bits == 16 else px
+        tc = 0
+    lw, lh = w.bit_length() - 1, h.bit_length() - 1
+    if 1 << lw != w or 1 << lh != h:
+        raise ValueError(f"{w}x{h} is not a power of two")
+    return bytes([f, row["flags"], lw, lh, tc, 0, 0, 0]) + body
+
+
 class TexBank:
     """Level texture bank: index.json (per entry its PNG, format, flags, TLUT size, padding) and
     one PNG per entry; CI4/CI8 entries are indexed PNGs whose palette is the entry's own TLUT.
 
-    Bank: u32 count, u32 offset[count], zeros to 8 bytes, the entries. Entry: u8 format (1 CI4,
-    3 CI8, 4 RGBA16, 5 RGBA32), u8 flags, u8 log2 width, u8 log2 height, u8 TLUT colors - 1 (CI
-    only), 3 zero bytes; CI: the TLUT (RGBA16) padded with zeros to 4 colors; the texels; `pad`
-    zero bytes."""
+    Bank: u32 count, u32 offset[count], zeros to 8 bytes, the entries. Entry (also a model's
+    texture): u8 format (1 CI4, 3 CI8, 4 RGBA16, 5 RGBA32), u8 flags, u8 log2 width, u8 log2
+    height, u8 TLUT colors - 1 (CI only), 3 zero bytes; CI: the TLUT (RGBA16) padded with zeros to
+    4 colors; the texels; `pad` zero bytes."""
     ext = "/"
 
     def decode(self, data, ctx):
@@ -405,64 +578,86 @@ class TexBank:
         files, index = {}, []
         for k in range(n):
             ent = data[offs[k]:offs[k + 1]]
-            f, flags, lw, lh, tc = ent[:5]
-            name, bits = TEXBANK_FMT[f]
-            w, h = 1 << lw, 1 << lh
-            row = {"file": f"{k:03d}_{name}.png", "format": name, "flags": flags}
-            if f in (1, 3):
-                colors = tc + 1
-                tex = 8 + 2 * ((colors + 3) & ~3)
-                texels = ent[tex:tex + w * h * bits // 8]
-                idx = unpack4(texels) if bits == 4 else texels
-                pal = [rgba16_to_rgba8(p) for p in struct.unpack_from(f">{colors}H", ent, 8)]
-                pal += [(0, 0, 0, 255)] * (max(idx) + 1 - len(pal))
-                files[row["file"]] = write_png(w, h, idx, palette=pal)
-                row["tlut_colors"] = colors
-                end = tex + len(texels)
-            else:
-                texels = ent[8:8 + w * h * bits // 8]
-                files[row["file"]] = write_png(w, h, rgba16_pixels(texels) if bits == 16 else texels, alpha=True)
-                end = 8 + len(texels)
-            row["pad"] = len(ent) - end
+            pngb, row = texture_decode(ent)
+            row = {"file": f"{k:03d}_{row['format']}.png", **row, "pad": len(ent) - texture_size(ent)}
+            files[row["file"]] = pngb
             index.append(row)
         files["index.json"] = (json.dumps({"entries": index}, indent=1) + "\n").encode()
         return files, {}
 
     def encode(self, read, params):
         index = json.loads(read("index.json"))["entries"]
-        ents = []
-        for row in index:
-            f, bits = TEXBANK_CODE[row["format"]]
-            blob = read(row["file"])
-            if f in (1, 3):
-                r = png.Reader(bytes=blob)
-                w, h, rows, info = r.read()
-                idx = b"".join(bytes(x) for x in rows)
-                colors = row["tlut_colors"]
-                pal = info["palette"][:colors]
-                tlut = b"".join(struct.pack(">H", rgba8_to_rgba16(*(c if len(c) == 4 else (*c, 255)))) for c in pal)
-                body = tlut + bytes(-len(tlut) % 8) + (pack4(idx) if bits == 4 else idx)
-                tc = colors - 1
-            else:
-                w, h, px = read_png(blob, "rgba")
-                body = rgba16_data(px) if bits == 16 else px
-                tc = 0
-            lw, lh = w.bit_length() - 1, h.bit_length() - 1
-            if 1 << lw != w or 1 << lh != h:
-                raise ValueError(f"{row['file']}: {w}x{h} is not a power of two")
-            ents.append(bytes([f, row["flags"], lw, lh, tc, 0, 0, 0]) + body + bytes(row["pad"]))
+        ents = [texture_encode(read(row["file"]), row) + bytes(row["pad"]) for row in index]
         n = len(ents)
-        head = struct.pack(">I", n)
         first = (4 + 4 * n + 7) & ~7 if n else 4
         offs, pos = [], first
         for e in ents:
             offs.append(pos)
             pos += len(e)
-        head += b"".join(struct.pack(">I", o) for o in offs)
+        head = struct.pack(">I", n) + b"".join(struct.pack(">I", o) for o in offs)
         return head + bytes(first - len(head)) + b"".join(ents)
 
 
-CODECS = {"tlut": Tlut(), "ci8": Ci8(), "i8": I8(), "image": Image(), "strings": Strings(), "texbank": TexBank(), "dialog": Dialog(), "mojo": Mojo()}
+class Model:
+    """RSP model (modelfile.py) as a directory: `model.json` (header fields, nodes, texture table,
+    vertices `[x, y, z, flag, s, t, c0, c1, c2, c3]`, display lists as one hex string per command,
+    and the gap bytes some models hold) and a PNG per texture of its own (`tex_NN_<format>.png`,
+    as in texture banks; a texture that does not convert stays hex in `data`)."""
+    ext = "/"
+
+    def decode(self, data, ctx):
+        m = modelfile.parse(data)
+        files = {}
+        j = {k: m[k] for k in ("version", "flags", "dl_count", "root", "u12", "scale")}
+        j["ext"] = m["ext"].hex()
+        j["nodes"] = [{**n, "name": ascii_decode(n["name"])} for n in m["nodes"]]
+        texs = []
+        for k, t in enumerate(m["textures"]):
+            row = {"name": None if t["name"] is None else ascii_decode(t["name"]), "index": t["index"], "w0A": t["w0A"]}
+            if t["texture"] is not None:
+                try:
+                    pngb, fields = texture_decode(t["texture"])
+                    if texture_encode(pngb, fields) != t["texture"]:
+                        raise ValueError
+                    row["file"] = f"tex_{k:02d}_{fields['format']}.png"
+                    row.update(fields)
+                    files[row["file"]] = pngb
+                except (ValueError, KeyError):
+                    row["data"] = t["texture"].hex()
+            texs.append(row)
+        j["textures"] = texs
+        j["vertices"] = m["vertices"]
+        j["dls"] = [[c.hex() for c in cmds] for cmds in m["dls"]]
+        for k in ("gaps", "offsets"):
+            if m.get(k):
+                j[k] = m[k]
+        files["model.json"] = dump_json(j)
+        return files, {}
+
+    def encode(self, read, params):
+        j = json.loads(read("model.json"))
+        m = {k: j[k] for k in ("version", "flags", "dl_count", "root", "u12", "scale")}
+        m["ext"] = bytes.fromhex(j["ext"])
+        m["nodes"] = [{**n, "name": ascii_encode(n["name"])} for n in j["nodes"]]
+        texs = []
+        for row in j["textures"]:
+            t = {"name": None if row["name"] is None else ascii_encode(row["name"]), "index": row["index"],
+                 "w0A": row["w0A"], "texture": None}
+            if "data" in row:
+                t["texture"] = bytes.fromhex(row["data"])
+            elif "file" in row:
+                t["texture"] = texture_encode(read(row["file"]), row)
+            texs.append(t)
+        m["textures"] = texs
+        m["vertices"] = j["vertices"]
+        m["dls"] = [[bytes.fromhex(c) for c in cmds] for cmds in j["dls"]]
+        m["gaps"] = j.get("gaps", {})
+        if "offsets" in j:
+            m["offsets"] = j["offsets"]
+        return modelfile.build(m)
+
+
+CODECS = {"tlut": Tlut(), "ci8": Ci8(), "i8": I8(), "image": Image(), "strings": Strings(), "texbank": TexBank(), "dialog": Dialog(), "mojo": Mojo(), "ska": Ska(), "model": Model()}
 RAW = Raw()
 
 
