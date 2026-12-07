@@ -89,32 +89,29 @@ block and is allocated first) from a near-tie in priority (`Solid_Contact`: 0.42
 `suspect` or `different`. `fix` is `match` (a C change gives a full `.text` match, tested on a
 copy), `partial`, or `tool` (fixed in the toolchain emulation).
 
-### Snapshot (2026-12-07, 5 functions)
+### Snapshot (2026-12-07, 3 functions)
 
 | tier | count |
 |---|---|
 | T0 | 0 |
 | A | 0 |
-| B | 4 |
-| C | 1 |
+| B | 3 |
+| C | 0 |
 | D | 0 |
 | E | 0 |
 
-The review covered 167 functions; 162 of them now match. Of the 5 left, `Mojo_LoadLevel` differs
-only in its frame (an unused stack slot), `Dummy_Hit` in two delay slots, `DrawTrailEffect` in
-one `$s` register swap, and the two model converters (same size as the ROM) in register choice.
+The review covered 167 functions; 164 of them now match. Of the 3 left, `Mojo_LoadLevel` differs
+only in its frame (an unused stack slot), `Dummy_Hit` in two delay slots and `DrawTrailEffect` in
+one `$s` register swap.
 
 The tags are:
 
 | tag | functions |
 |---|---|
-| `sched-load-order` | 2 |
-| `reg-s-perm` | 2 |
 | `sched-delay-slot` | 1 |
 | `branch-likely` | 1 |
 | `cross-jump` | 1 |
-| `reg-temp` | 1 |
-| `cascade` | 1 |
+| `reg-s-perm` | 1 |
 | `frame` | 1 |
 
 Many existing `NON_MATCHING` comments were incomplete or wrong (`comment_accurate: false` in the
@@ -267,6 +264,7 @@ Checks that find this kind of bug:
 | `ModelActor_Draw`, `ModelActor_DrawAttached` | each node export `copy; index = rot_num; row = gRotMats[rot_num]; rot_num++;` with `row` never read; `ModelActor_DrawAttached` uses `EXPORT_NODE` too (see "A dead address computation that moves a symbol load") |
 | `Dialog_Update` | `playerFace = 28;` set before the box drawing calls and tested as `dlg->face == playerFace` inside `IN_RANGE(dlg->face, 0, 29)` (see "A constant in an `$s` register set before calls") |
 | `Save_WriteSlot` | the `dialogVars` and `camera` copies as `__builtin_memcpy(&gSaveFile[slot].x, &src, sizeof(src))`; tail `if (!Pak_IsPlugged(CONTROLLER_1)) return 0; return Pak_WriteFile("HERCULES", ...);`; `"HERCULES"` a literal in both save functions (see "Struct copies through `__builtin_memcpy`") |
+| `Model_Convert`, `Model_ConvertMode2` | `s32 unused[8]` before `min` for the frame; per-case pointer copies set in one case (`args`, `stCmd`, `triCmd`) for the negative-offset reads; the chained triangle unpack; case 2/3 bytes in shared `b0..b3`, case 2's `cmd += 6` after `gSPModifyVertex`; case 6 `flags = cmd[4]` (s32), `texels += 8` and `palCount += 3; palCount &= 0xFFFC;` in place, `func_80042004` before `cmd += 8`; the parameter `rsp` copied into a local `model` after `dl` (research/decomp/model.md, "codegen notes") |
 | `Obj_Distance` | none needed: `modern-asn64.py` now puts a `nop` between a mul and a `mul.s` hoisted out of the next branch's delay slot, as asn64 does |
 
 `FrontEnd_LanguageMenuUpdate` and `FrontEnd_MenuUpdate` share a pooled `{255,255,255,255}`
@@ -1056,6 +1054,25 @@ no stack access. Seen in a `Save_WriteSlot` variant; a candidate for `Mojo_LoadL
 its first use; a `static const char[]` is emitted at its definition, after any jump table of an
 earlier function (`Save_ReadFile`/`Save_WriteSlot`: "HERCULES" then the jump table).
 
+**Bytes loaded apart from their shifts.** When the ROM loads packed bytes into their own
+registers and shifts them into others, the bytes were variables used in more than one block
+(here shared by two switch cases). local-alloc ties an output only to a dying input that is local
+to one block, and loads into pseudos set more than once lose sched's birthing priority, so they
+stay in statement order (`Model_Convert`, `Model_ConvertMode2`: `b0..b3`).
+
+**A parameter copied late in the prologue.** When the ROM copies a later parameter into its `$s`
+register before an earlier one, the earlier one is a local initialised from the parameter
+(`ModelHeader *model = rsp;`) after the other's initializer: sched2 breaks the prologue's
+priority ties by LUID (`Model_Convert`, `Model_ConvertMode2`).
+
+**A value rounded in its own register.** `addiu $a1, $a1, 3; andi $a1, $a1, 0xFFFC` is
+`v += 3; v &= 0xFFFC;` on the variable; `v = (v + 3) & 0xFFFC` computes into a temporary
+(`Model_Convert`).
+
+**A `$s` swap moved by a third variable.** global-alloc takes pseudos in priority order, so
+shortening another variable's live range can change which of two swapped variables is placed
+first (`Model_ConvertMode2`: `stCmd` two insns shorter fixed `arg`/`args`).
+
 ## Open problems
 
 These are recurring differences without a recipe yet. They are the most valuable targets,
@@ -1081,6 +1098,3 @@ because one solution would apply to several functions.
   rewrite: some access in the block put `sym+N` in a register (an address taken through a member
   at +N), where direct `a[i].f` stores fold the constant; `Save_WriteSlot` got it from
   `__builtin_memcpy` ("Struct copies through `__builtin_memcpy`").
-- **Argument registers in `Model_Convert`'s GBI cases.** Both converters now have the ROM's size
-  and frame; what is left is which `$a` register the display-list temp and the command words
-  get in cases 2/3 and 6, and loads kept apart from their shifts (tiers.csv).

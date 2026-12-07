@@ -906,22 +906,16 @@ void ModelActor_SetAnimAt(Object *obj, s32 anim, s32 speed, f32 frame, f32 blend
     }
 }
 
-INCLUDE_RODATA("src/game/gfx/model", D_80002B00);
-
-INCLUDE_RODATA("src/game/gfx/model", D_80002B20);
-
-INCLUDE_RODATA("src/game/gfx/model", D_80002B30);
-
-#ifdef NON_MATCHING
 /*
- * Converts the RSP model `model` of model slot `slot` into an F3DEX2 display list written at
+ * Converts the RSP model `rsp` of model slot `slot` into an F3DEX2 display list written at
  * `dlStart`: relocates the header offsets, records the bounding box, vertices and triangle
  * count of the slot, resolves the textures and translates the command stream. Model slots
  * MSLOT_FIRE_SPELL to 113 skip the texture loads, MSLOT_FRONTEND_LOGO skips the texture
  * coordinate edits. Returns the end of the display list.
  */
-u8 *Model_Convert(s32 slot, ModelHeader *model, u8 *dlStart) {
+u8 *Model_Convert(s32 slot, ModelHeader *rsp, u8 *dlStart) {
     Gfx *dl = (Gfx *)dlStart;
+    ModelHeader *model = rsp;
     s32 debug = 0;
     u32 base = (u32)model;
     s32 unused[8];
@@ -941,6 +935,7 @@ u8 *Model_Convert(s32 slot, ModelHeader *model, u8 *dlStart) {
     Vtx *vtx;
     u32 mtx;
     u32 w;
+    s32 b0, b1, b2, b3; /* the bytes of w, most significant first */
     s32 a, b, c, d, e, f;
     s32 arg; /* the command's operand byte */
     s32 cms, cmt;
@@ -1036,9 +1031,13 @@ u8 *Model_Convert(s32 slot, ModelHeader *model, u8 *dlStart) {
 
             case 2: /* vertex color */
                 arg = cmd[1];
-                w = (cmd[2] << 24) | (cmd[3] << 16) | (cmd[4] << 8) | cmd[5];
-                cmd += 6;
+                b0 = cmd[2];
+                b1 = cmd[3];
+                b2 = cmd[4];
+                b3 = cmd[5];
+                w = (b0 << 24) | (b1 << 16) | (b2 << 8) | b3;
                 gSPModifyVertex(dl++, arg, G_MWO_POINT_RGBA, w);
+                cmd += 6;
                 break;
 
             case 3: /* vertex texture coordinates */
@@ -1046,7 +1045,11 @@ u8 *Model_Convert(s32 slot, ModelHeader *model, u8 *dlStart) {
                     stCmd = cmd;
                     cmd += 6;
                     arg = stCmd[1];
-                    w = (stCmd[2] << 24) | (stCmd[3] << 16) | (stCmd[4] << 8) | stCmd[5];
+                    b0 = stCmd[2];
+                    b1 = stCmd[3];
+                    b2 = stCmd[4];
+                    b3 = stCmd[5];
+                    w = (b0 << 24) | (b1 << 16) | (b2 << 8) | b3;
                     gSPModifyVertex(dl++, arg, G_MWO_POINT_ST, w);
                 } else {
                     cmd += 6;
@@ -1088,22 +1091,25 @@ u8 *Model_Convert(s32 slot, ModelHeader *model, u8 *dlStart) {
 
             case 6: /* load texture cmd[2] with clamp/mirror flags cmd[4] */
                 arg = cmd[2];
-                texels = textures[arg].data + 8;
+                texels = textures[arg].data;
                 flags = cmd[4];
                 cms = flags & 3;
                 cmt = (flags >> 2) & 3;
                 gDPPipeSync(dl++);
                 data = textures[arg].data;
+                texels += 8;
                 palCount = data[4] + 1;
                 width = 1 << data[2];
-                height = 1 << data[3];
                 masks = data[2];
+                height = 1 << data[3];
                 maskt = data[3];
                 if (!(slot < MSLOT_ICE_BLOCK ? slot >= MSLOT_FIRE_SPELL : FALSE)) {
                     switch (data[0]) {
                         case 1: /* CI4, 16-color TLUT */
                             tlut = texels;
-                            texels += ((palCount + 3) & 0xFFFC) * 2;
+                            palCount += 3; /* TLUT rounded up to 4 colors */
+                            palCount &= 0xFFFC;
+                            texels += palCount * 2;
                             gDPLoadTextureBlock(dl++, texels, G_IM_FMT_CI, G_IM_SIZ_4b, width, height,
                                                 0, cms, cmt, masks, maskt, G_TX_NOLOD, G_TX_NOLOD);
                             gDPLoadTLUT_pal16(dl++, 0, tlut);
@@ -1111,7 +1117,9 @@ u8 *Model_Convert(s32 slot, ModelHeader *model, u8 *dlStart) {
                             break;
                         case 3: /* CI8, 256-color TLUT */
                             tlut = texels;
-                            texels += ((palCount + 3) & 0xFFFC) * 2;
+                            palCount += 3;
+                            palCount &= 0xFFFC;
+                            texels += palCount * 2;
                             gDPLoadTextureBlock(dl++, texels, G_IM_FMT_CI, G_IM_SIZ_8b, width, height,
                                                 0, cms, cmt, masks, maskt, G_TX_NOLOD, G_TX_NOLOD);
                             gDPLoadTLUT_pal256(dl++, tlut);
@@ -1133,8 +1141,8 @@ u8 *Model_Convert(s32 slot, ModelHeader *model, u8 *dlStart) {
                             break;
                     }
                 }
-                cmd += 8;
                 dl = func_80042004(dl, textures[arg].data[1] & 2);
+                cmd += 8;
                 break;
 
             case 0xFF:
@@ -1149,21 +1157,16 @@ u8 *Model_Convert(s32 slot, ModelHeader *model, u8 *dlStart) {
         }
     }
 }
-#else
-INCLUDE_ASM("src/game/gfx/model", Model_Convert);
-#endif
 
-INCLUDE_RODATA("src/game/gfx/model", D_80002B6C);
-
-#ifdef NON_MATCHING
 /*
  * Model conversion for model mode 2 (ModelSlot_LoadWithGeom): as Model_Convert, without the alpha compare
  * and blend color prelude, the per-slot exceptions and the texture tile sizes; RGBA16 textures
  * load gModelRgba16Repeat + 1 times their height and RGBA32 textures are 32x32, both with 32x32 wrap
  * masks. Debug prints (disabled) describe each command.
  */
-u8 *Model_ConvertMode2(s32 slot, ModelHeader *model, u8 *dlStart) {
+u8 *Model_ConvertMode2(s32 slot, ModelHeader *rsp, u8 *dlStart) {
     Gfx *dl = (Gfx *)dlStart;
+    ModelHeader *model = rsp;
     s32 debug = 0;
     u32 base = (u32)model;
     s32 unused[8];
@@ -1185,12 +1188,14 @@ u8 *Model_ConvertMode2(s32 slot, ModelHeader *model, u8 *dlStart) {
     Vtx *vtx;
     u32 mtx;
     u32 w;
+    s32 b0, b1, b2, b3;
     s32 a, b, c, d, e, f;
     s32 arg; /* the command's operand byte */
     s32 cms, cmt;
     s32 flags;
     s32 masks, maskt;
     s32 width, height;
+    s32 palCount;
     u8 *data;
     u8 *texels;
     u8 *tlut;
@@ -1289,9 +1294,13 @@ u8 *Model_ConvertMode2(s32 slot, ModelHeader *model, u8 *dlStart) {
 
             case 2: /* vertex color */
                 arg = cmd[1];
-                w = (cmd[2] << 24) | (cmd[3] << 16) | (cmd[4] << 8) | cmd[5];
-                cmd += 6;
+                b0 = cmd[2];
+                b1 = cmd[3];
+                b2 = cmd[4];
+                b3 = cmd[5];
+                w = (b0 << 24) | (b1 << 16) | (b2 << 8) | b3;
                 gSPModifyVertex(dl++, arg, G_MWO_POINT_RGBA, w);
+                cmd += 6;
                 break;
 
             case 3: /* vertex texture coordinates */
@@ -1301,7 +1310,11 @@ u8 *Model_ConvertMode2(s32 slot, ModelHeader *model, u8 *dlStart) {
                 if (debug) {
                     DebugPrintf("MDUV index=%d val=%d,%d\n", arg, s, t);
                 }
-                w = (stCmd[2] << 24) | (stCmd[3] << 16) | (stCmd[4] << 8) | stCmd[5];
+                b0 = stCmd[2];
+                b1 = stCmd[3];
+                b2 = stCmd[4];
+                b3 = stCmd[5];
+                w = (b0 << 24) | (b1 << 16) | (b2 << 8) | b3;
                 gSPModifyVertex(dl++, arg, G_MWO_POINT_ST, w);
                 break;
 
@@ -1343,10 +1356,11 @@ u8 *Model_ConvertMode2(s32 slot, ModelHeader *model, u8 *dlStart) {
 
             case 6: /* load texture cmd[2] with clamp/mirror flags cmd[4] */
                 arg = cmd[2];
-                texels = textures[arg].data + 8;
+                texels = textures[arg].data;
                 flags = cmd[4];
                 cms = flags & 3;
                 cmt = (flags >> 2) & 3;
+                texels += 8;
                 cmd += 8;
                 if (debug) {
                     DebugPrintf("TLOD %d %d 0x%x\n", arg, (u32)texels & 0xF, texels);
@@ -1356,11 +1370,14 @@ u8 *Model_ConvertMode2(s32 slot, ModelHeader *model, u8 *dlStart) {
                     case 1: /* CI4, 16-color TLUT before the texels */
                         tlut = texels;
                         data = textures[arg].data;
+                        palCount = data[4] + 1;
+                        width = 1 << data[2];
                         masks = data[2];
+                        height = 1 << data[3];
                         maskt = data[3];
-                        width = 1 << masks;
-                        height = 1 << maskt;
-                        texels += ((data[4] + 1 + 3) & 0xFFFC) * 2;
+                        palCount += 3;
+                        palCount &= 0xFFFC;
+                        texels += palCount * 2;
                         gDPSetTextureImage(dl++, G_IM_FMT_CI, G_IM_SIZ_16b, 1, texels);
                         gDPSetTile(dl++, G_IM_FMT_CI, G_IM_SIZ_16b, 0, 0, G_TX_LOADTILE, 0, cmt, maskt,
                                    G_TX_NOLOD, cms, masks, G_TX_NOLOD);
@@ -1376,11 +1393,14 @@ u8 *Model_ConvertMode2(s32 slot, ModelHeader *model, u8 *dlStart) {
                     case 3: /* CI8, 256-color TLUT before the texels */
                         tlut = texels;
                         data = textures[arg].data;
+                        palCount = data[4] + 1;
+                        width = 1 << data[2];
                         masks = data[2];
+                        height = 1 << data[3];
                         maskt = data[3];
-                        width = 1 << masks;
-                        height = 1 << maskt;
-                        texels += ((data[4] + 1 + 3) & 0xFFFC) * 2;
+                        palCount += 3;
+                        palCount &= 0xFFFC;
+                        texels += palCount * 2;
                         gDPSetTextureImage(dl++, G_IM_FMT_CI, G_IM_SIZ_16b, 1, texels);
                         gDPSetTile(dl++, G_IM_FMT_CI, G_IM_SIZ_16b, 0, 0, G_TX_LOADTILE, 0, cmt, maskt,
                                    G_TX_NOLOD, cms, masks, G_TX_NOLOD);
@@ -1394,11 +1414,8 @@ u8 *Model_ConvertMode2(s32 slot, ModelHeader *model, u8 *dlStart) {
                         gDPSetTextureLUT(dl++, G_TT_RGBA16);
                         break;
                     case 4: /* RGBA16, gModelRgba16Repeat + 1 images stacked */
-                        data = textures[arg].data;
-                        masks = data[2];
-                        maskt = data[3];
-                        width = 1 << masks;
-                        height = 1 << maskt;
+                        width = 1 << textures[arg].data[2];
+                        height = 1 << textures[arg].data[3];
                         gDPSetTextureImage(dl++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 1, texels);
                         gDPSetTile(dl++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 0, 0, G_TX_LOADTILE, 0, 0, 5,
                                    G_TX_NOLOD, 0, 5, G_TX_NOLOD);
@@ -1438,9 +1455,6 @@ u8 *Model_ConvertMode2(s32 slot, ModelHeader *model, u8 *dlStart) {
         }
     }
 }
-#else
-INCLUDE_ASM("src/game/gfx/model", Model_ConvertMode2);
-#endif
 
 /* Returns `dl` unchanged (an empty display-list hook of the model converter). */
 Gfx *func_80042004(Gfx *dl, s32 flags) {

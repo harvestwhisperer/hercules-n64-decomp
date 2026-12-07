@@ -24,7 +24,7 @@ The TU owns everything between a model resource and a drawn, animated actor:
    RGBA16 textures `gModelRgba16Repeat + 1` times as tall (set by `Model_SetRgba16Repeat` from `Mojo_LoadLevel`,
    `actor_type_load`, …) and RGBA32 as 32x32.
    The unreferenced strings `version=%x`, `flags=%d`, `#vtxs=%d`, `#dls=%d`, `#textures=%d`,
-   `#nodes=%d` (`D_80002B6C`, first in `Model_ConvertMode2`'s `.rodata`) are debug prints of the
+   `#nodes=%d` (`D_80002B6C`, first in `Model_ConvertMode2`'s `.rodata`; the C emits them from the dead calls) are debug prints of the
    header that the compiler folded away (a local `debug = 0` is known before the command loop
    but not inside it, so only the in-loop prints survive as dead calls).
 2. **Model actors** (`ModelActor_Create` create, `ModelActor_Destroy` destroy, `ModelActor_Draw` update):
@@ -80,8 +80,8 @@ No version differences (all 23 functions `same` in p1999, p2000, PAL).
 | `ModelActor_SwitchAnim` | switch animation keeping the time | 13 | matching | — |
 | `ModelActor_SwitchAnimBlend` | switch animation at time + offset with blend | 5 | matching | — |
 | `ModelActor_SetAnimAt` | start animation at a time with blend | 8 | matching | — |
-| `Model_Convert` | RSP model → display list (modes 0/1) | `ModelSlot_LoadWithGeom`, `ModelSlot_Load` | NON_MATCHING: same size as the ROM (0x103C), 61 rows differ (register choice in cases 2/3 and the case-6 prelude, prologue copy order) | `Model_Convert` (tentative) |
-| `Model_ConvertMode2` | RSP model → display list (mode 2) | same | NON_MATCHING: same size as the ROM (0xE44), 163 rows differ (register choice) | `Model_ConvertMode2` (tentative) |
+| `Model_Convert` | RSP model → display list (modes 0/1) | `ModelSlot_LoadWithGeom`, `ModelSlot_Load` | matching | `Model_Convert` (tentative) |
+| `Model_ConvertMode2` | RSP model → display list (mode 2) | same | matching | `Model_ConvertMode2` (tentative) |
 | `func_80042004` | returns its display-list argument (empty hook called with texture flag bit 2) | `Model_Convert` | matching | — |
 | `Obj_OutsideCameraBox` | camera-space position into `obj->pos`; 1 when any coordinate is beyond `range` | `ModelActor_Draw` | matching | `Obj_OutsideCameraBox` (tentative) |
 
@@ -276,4 +276,16 @@ next entry's address `((rot_num + 1) << 7) + (dli << 6) + &gRotMats`, then the s
 - Case 6: `flags = cmd[4]` in an `s32` gives the ROM's `sra` for `flags >> 2`; `width`/`height`
   computed from `data[2]`/`data[3]` before `masks`/`maskt` give the ROM's copies; `tlut` declared
   before `width`/`height` gives the spill-slot order (0x7C, 0x84).
-
+- Cases 2/3: the four command bytes in variables shared by both cases
+  (`b0 = cmd[2]; ...; w = (b0 << 24) | (b1 << 16) | (b2 << 8) | b3;`): local-alloc ties an output
+  only to a dying input local to one block, so the shared bytes keep their own registers and load
+  apart from their shifts as in the ROM. Case 2 advances `cmd` after `gSPModifyVertex`.
+- Prologue: the parameter is `rsp`, copied into `ModelHeader *model = rsp;` after
+  `Gfx *dl = (Gfx *)dlStart;`, which gives the ROM's copy order.
+- Case 6: `texels = textures[arg].data; ... texels += 8;`; the CI palette size rounded in place
+  (`palCount += 3; palCount &= 0xFFFC; texels += palCount * 2;`); `dl = func_80042004(dl, ...)`
+  before `cmd += 8`. Mode2's RGBA16 case computes `width`/`height` from `textures[arg].data`
+  directly, with no `data`/`masks`/`maskt`.
+- Mode2's arg/args `$s` swap came from a third variable: shortening `stCmd`'s live range by two
+  insns (the shared bytes) raised its global-alloc priority above `arg`'s, and the later
+  assignments followed.
