@@ -288,12 +288,10 @@ void Sector_Translate(s32 sector, s32 dx, s32 dz) {
     }
 }
 
-#ifdef NON_MATCHING
 /*
  * Loads sector `sector` from model resource `id`: vertex i of the polygon is the vertex whose
  * color byte 0 is i; (x, z) are kept and the polygon is closed by repeating the first point.
  * Vertex 0 gives the sector number and gSectors weather, vertex 1 cameraPreset (-1 for 0).
- * Differs in the inner loop's vertex pointer registers.
  */
 void Sector_Load(s32 sector, s32 id, s32 arg2) {
     s32 found = FALSE;
@@ -332,35 +330,29 @@ void Sector_Load(s32 sector, s32 id, s32 arg2) {
                 points[i][0] = vtx->ob[0];
                 points[i][1] = vtx->ob[2];
                 found = TRUE;
-                switch (i) {
-                    case 1:
-                        if (vtx->cn[1] != 0) {
-                            gSectors[sector].cameraPreset = vtx->cn[1];
-                        } else {
-                            gSectors[sector].cameraPreset = -1;
-                        }
-                        break;
-                    case 0:
-                        gSectors[sector].id = vtx->cn[1];
-                        gSectors[sector].weather = vtx->cn[2];
-                        break;
+                if (i == 0) {
+                    gSectors[sector].id = vtx->cn[1];
+                    gSectors[sector].weather = vtx->cn[2];
+                } else if (i == 1) {
+                    if (vtx->cn[1] != 0) {
+                        gSectors[sector].cameraPreset = vtx->cn[1];
+                    } else {
+                        gSectors[sector].cameraPreset = -1;
+                    }
                 }
                 break;
             }
         }
-        if (found) {
-            found = FALSE;
-        } else {
+        if (!found) {
             fatal_error("Sector[%d] pt %d not found!\n", gSectors[sector].id, i);
+        } else {
+            found = FALSE;
         }
     }
     points[count - 1][0] = points[0][0];
     points[count - 1][1] = points[0][1];
     free(model);
 }
-#else
-INCLUDE_ASM("src/game/core/resource", Sector_Load);
-#endif
 
 /* ModelSlot_LoadWithGeom without the extra buffers or the display list move; returns at once if the slot
  * already holds `id`. */

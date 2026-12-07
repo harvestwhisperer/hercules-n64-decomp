@@ -68,7 +68,7 @@ Evidence:
 |---|---|---|---|---|
 | `Audio_Init` | creates the command queue, starts the audio thread | `mainproc` | matching | keep |
 | `Audio_SendCmd` | posts `{cmd, arg}` to the thread | level, pause, save, minotaur, tu_0A450, tu_46700, tu_4A0E0 | matching | keep |
-| `Audio_ThreadMain` | thread: `Audio_InitMusic`, `Audio_LoadFxBanks`, command loop (table above) | (thread entry) | NON_MATCHING: case-3 song buffer hoisted out of the loop (extra `s4`), different block layout of cases 17/18 and the bank selection; ROM frame has 8 more bytes (an unused 8-byte local reproduces that) | keep |
+| `Audio_ThreadMain` | thread: `Audio_InitMusic`, `Audio_LoadFxBanks`, command loop (table above) | (thread entry) | matching | keep |
 | `Audio_PlaySfxAt` | positional one-shot effect `(fx, bank, range, pos, reverb)`: sends 12, 10, 11, 20, 6 | ~76 sites in 18 TUs | matching | `Audio_PlaySfxAt` (tentative) |
 | `SoundEmitter_Remove` | emitter removal: cmd 17 with `+0x54 = -1`, `Obj_Free` | object `+0x174` | matching | `SoundEmitter_Remove` (tentative) |
 | `SoundEmitter_Update` | emitter per-frame: start delay `+0x8C`, distance/pan, cmd 17; out of range: repeat delay `+0x20 = (+0x30 + rand % +0x60 + 1) * 100`, stop | object `+0x170` | matching (needs an unused `s32[2]` local for the frame size) | `SoundEmitter_Update` (tentative) |
@@ -92,7 +92,7 @@ Evidence:
 | `Audio_GetSfxVolume` | get effect volume `(bank, fx)` | level (5 functions) | matching | `Audio_GetSfxVolume` (tentative) |
 | `Audio_SetSfxVolume` | set effect volume `(bank, fx, vol)` | level (5 functions) | matching | `Audio_SetSfxVolume` (tentative) |
 
-24 of 25 functions match; `Audio_ThreadMain` is readable C under `NON_MATCHING`.
+All 25 functions match.
 
 ## Proposed renames
 
@@ -164,10 +164,16 @@ Evidence:
 - `Audio_PlaySfxAt`/`SoundEmitter_Update`: select the table value into its own variable, then multiply
   (`volume = base * scale`).
 - `SoundEmitter_Update` and `Audio_ThreadMain` both have 8 more bytes of frame than the obvious C;
-  an unused `s32[2]` local reproduces it (kept in `SoundEmitter_Update`).
-- `Audio_ThreadMain`: case 3 with two `MusStartSong` calls makes LICM hoist `gSongBuffer` into
-  `s4` (the ROM keeps it per case in `s0`); with one call the case-3 layout differs. The jump
-  table needs explicit `case 21: case 22:` (23 entries).
+  an unused `s32[2]` local reproduces it. In `Audio_ThreadMain` the array must be allocated after
+  `msg` (whose slot is assigned when `&msg` is expanded), so it sits in the `EMITTER_PLAY` case block.
+- `Audio_ThreadMain` is a set of per-path copies that jump2 cross-jumps: case 3 calls
+  `MusStartSong`/`MusHandleSetTempo` in both arms (one shared call after the if/else lets LICM hoist
+  `gSongBuffer` into `s4`); case 17's `MusHandleAsk` arm and case 18's `handle == 0` arm repeat
+  `SetVolume`/`SetPan` before `goto set_reverb`; case 17 has its own stop code, case 18 is
+  `if (playFx != -1) {...} else if (handle != 0) {stop}` (code reached by a goto from both cases
+  would use `obj`'s register `s0`; the ROM's copies use `val`'s `s1`, which cse substitutes inside
+  each case). `if (sSfxHandle != 0) {...} else handle = 0;` gives the `beql`. The jump table needs
+  explicit `case 21: case 22:` (23 entries).
 - `.rodata` order (jump tables, per-function `1.0f`/`500.0f`) comes out right from C; all four
   versions build OK.
 

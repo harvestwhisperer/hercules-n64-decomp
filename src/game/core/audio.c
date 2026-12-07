@@ -160,16 +160,12 @@ void Audio_SendCmd(s32 cmd, s32 arg) {
     }
 }
 
-/* Audio thread: initialises libmus and the banks, then runs posted commands.
- * Code layout and register allocation differ (the ROM keeps the song buffer address out of the
- * loop, reaches the shared emitter code by other paths and has 8 more bytes of frame). */
-#ifdef NON_MATCHING
+/* Audio thread: initialises libmus and the banks, then runs posted commands. */
 void Audio_ThreadMain(void *arg) {
     ThreadCmd *msg;
     Object *obj;
     s32 cmd;
     s32 val;
-    s32 extra;
 
     Audio_InitMusic();
     Audio_LoadFxBanks();
@@ -196,6 +192,8 @@ void Audio_ThreadMain(void *arg) {
                     if (gSongHandle != 0) {
                         break;
                     }
+                    gSongHandle = MusStartSong(gSongBuffer);
+                    MusHandleSetTempo(gSongHandle, gSongTempo);
                 } else {
                     if (gSongHandle != 0) {
                         MusHandleStop(gSongHandle, 0);
@@ -203,9 +201,9 @@ void Audio_ThreadMain(void *arg) {
                     }
                     Audio_LoadSong(val, gSongBuffer);
                     gCurSong = val;
+                    gSongHandle = MusStartSong(gSongBuffer);
+                    MusHandleSetTempo(gSongHandle, gSongTempo);
                 }
-                gSongHandle = MusStartSong(gSongBuffer);
-                MusHandleSetTempo(gSongHandle, gSongTempo);
                 break;
             case AUDIO_CMD_STOP_SONG: /* stop the song */
                 if (gSongHandle != 0) {
@@ -263,10 +261,17 @@ void Audio_ThreadMain(void *arg) {
                     MusHandleSetPan(gSongHandle, val);
                 }
                 break;
-            case AUDIO_CMD_EMITTER_PLAY: /* start, repeat or update a sound emitter's effect */
+            case AUDIO_CMD_EMITTER_PLAY: { /* start, repeat or update a sound emitter's effect */
+                s32 extra;
+                s32 unused[2]; /* never used; occupies 8 bytes of the stack frame */
+
                 obj = (Object *)val;
                 if (obj->vars.soundEmitter.playFx == -1) {
-                    goto stop;
+                    if (obj->vars.soundEmitter.handle != 0) {
+                        MusHandleStop(obj->vars.soundEmitter.handle, 0);
+                        obj->vars.soundEmitter.handle = 0;
+                    }
+                    break;
                 }
                 if (obj->vars.soundEmitter.handle == 0) {
                     if (obj->vars.soundEmitter.repeatDelay == 0) {
@@ -281,7 +286,9 @@ void Audio_ThreadMain(void *arg) {
                         goto set_reverb;
                     }
                 } else if (MusHandleAsk(obj->vars.soundEmitter.handle)) {
-                    goto set_volume;
+                    MusHandleSetVolume(obj->vars.soundEmitter.handle, obj->vars.soundEmitter.volume);
+                    MusHandleSetPan(obj->vars.soundEmitter.handle, obj->vars.soundEmitter.pan);
+                    goto set_reverb;
                 }
                 if (Obj_TickTimer(obj)) {
                     if (obj->vars.soundEmitter.bank == 0) {
@@ -303,29 +310,28 @@ void Audio_ThreadMain(void *arg) {
                     }
                 }
                 goto set_reverb;
+            }
             case AUDIO_CMD_EMITTER_UPDATE: /* update a sound emitter's effect */
                 obj = (Object *)val;
-                if (obj->vars.soundEmitter.playFx == -1) {
-                    goto stop;
-                }
-                if (obj->vars.soundEmitter.handle == 0) {
-                    obj->vars.soundEmitter.handle = 0;
-                } else {
-                    sSfxHandle = MusHandleAsk(obj->vars.soundEmitter.handle);
-                    if (sSfxHandle == 0) {
+                if (obj->vars.soundEmitter.playFx != -1) {
+                    if (obj->vars.soundEmitter.handle == 0) {
                         obj->vars.soundEmitter.handle = 0;
+                        MusHandleSetVolume(obj->vars.soundEmitter.handle, obj->vars.soundEmitter.volume);
+                        MusHandleSetPan(obj->vars.soundEmitter.handle, obj->vars.soundEmitter.pan);
                         goto set_reverb;
+                    } else {
+                        sSfxHandle = MusHandleAsk(obj->vars.soundEmitter.handle);
+                        if (sSfxHandle != 0) {
+                            MusHandleSetVolume(obj->vars.soundEmitter.handle, obj->vars.soundEmitter.volume);
+                            MusHandleSetPan(obj->vars.soundEmitter.handle, obj->vars.soundEmitter.pan);
+                        } else {
+                            obj->vars.soundEmitter.handle = 0;
+                        }
                     }
-                }
-            set_volume:
-                MusHandleSetVolume(obj->vars.soundEmitter.handle, obj->vars.soundEmitter.volume);
-                MusHandleSetPan(obj->vars.soundEmitter.handle, obj->vars.soundEmitter.pan);
-            set_reverb:
-                MusHandleSetReverb(obj->vars.soundEmitter.handle, obj->vars.soundEmitter.reverb);
-                MusHandleSetFreqOffset(obj->vars.soundEmitter.handle, obj->vars.soundEmitter.freqOffset / 10);
-                break;
-            stop:
-                if (obj->vars.soundEmitter.handle != 0) {
+                set_reverb:
+                    MusHandleSetReverb(obj->vars.soundEmitter.handle, obj->vars.soundEmitter.reverb);
+                    MusHandleSetFreqOffset(obj->vars.soundEmitter.handle, obj->vars.soundEmitter.freqOffset / 10);
+                } else if (obj->vars.soundEmitter.handle != 0) {
                     MusHandleStop(obj->vars.soundEmitter.handle, 0);
                     obj->vars.soundEmitter.handle = 0;
                 }
@@ -348,9 +354,6 @@ void Audio_ThreadMain(void *arg) {
         }
     }
 }
-#else
-INCLUDE_ASM("src/game/core/audio", Audio_ThreadMain);
-#endif
 
 /* Plays effect fx of a bank at pos: volume and reverb fall off with the distance from gSfxListener,
  * pan follows the direction; silent beyond range. range <= 0: full volume, centred. */

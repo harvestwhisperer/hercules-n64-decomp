@@ -179,6 +179,8 @@ Checks that find this kind of bug:
 | `Camera_SetMode` | the mode 9 and 13 tests as `switch (mode)` with `case 2: case 7: default:`; the mode 9 stores as one chain written innermost-first (`wantedDist = sCameraDist3 = ... = sCameraDist0 = ...`) |
 | `sprintf` | `fmt` declared `char *`, not `const char *`; `if (*fmt == '%') { fmt++; switch (*fmt) ... } else *p++ = *fmt++;`; each `%Nd` case `width = N; fmt++; goto print_d;`; `(u32)strlen(p) <= width` |
 | `Dialog_LayoutText` | `char *tmp = gDialogTextTmp;` declared after `tok`, `tok = token;` just before the loop |
+| `Audio_ThreadMain` | case 3 with a `MusStartSong`/`MusHandleSetTempo` call in each arm (keeps `&gSongBuffer` in the case); cases 17 and 18 with their own volume/pan and stop code (no shared `set_volume`/`stop` labels); an unused `s32 unused[2]` in a block on `AUDIO_CMD_EMITTER_PLAY` for the frame |
+| `Sector_Load` | `if (i == 0) ... else if (i == 1)` instead of a two-case `switch`; `if (!found) fatal_error(...); else found = FALSE;` |
 | `Satyr_Collide` | each `if (damage == 0 \|\| fabsf(d) > range[i]) return result;` split into two returns; the limits' if/else tests `obj->update == Actor_SpellHitUpdate \|\| obj->spellHit != 0` (see "Reading the priorities off the dumps") |
 | `Minotaur_Collide` | `pushOther` is a local copy of the parameter, declared after `shielded`; the rush case clears it in both arms of its `gPlayerInvulnTimer` test and ends with its own limits and `break` (see "A stack argument loaded at its first use") |
 | `DrawGourBall`, `Obj_DrawDisc` | the loop angle is a new value each pass, `a = (prev + step) & 0xFFFF;`, copied back with `prev = a;` after the two calls; `prev = 0;` before `step` is computed; `Obj_DrawDisc` adds the buffer offset in place (`v = vtxBuf; v += ...;`) (see "A saved register taken through a copy") |
@@ -892,6 +894,22 @@ in source order, except that loop.c inserts a hoisted global address at the end 
 block. Routing the global through a local (`char *tmp = gDialogTextTmp;`) makes it an ordinary
 set-once variable (`Dialog_LayoutText`).
 
+**`beql` with a store in its delay slot.** When the ROM has `beql x, $zero, L; sw ...` and ours
+`bnez; nop; j L; sw`, write `if (x != 0) { other code } else { store; }`: the other code falls
+through and reorg turns the else arm into the `beql` (`Audio_ThreadMain`, `Sector_Load`).
+
+**Shared code in another variable's register.** When code that ours shares through a `goto`
+uses one variable's register and the ROM's uses another's (cse substitutes `val` for
+`obj = (Object *)val` inside each case), the source had a copy per path, merged by jump2
+(`Audio_ThreadMain`).
+
+**A block-scope array's stack slot.** An unused array declared in a block gets its slot when the
+block is expanded, an addressed scalar (`&msg`) only at its first `&`. When the ROM puts the
+scalar lower, declare the array in a block opened after that use (`Audio_ThreadMain`).
+
+**A two-case `switch` or an if/else-if.** They lay out differently, down to a loop's pointer
+registers (`Sector_Load`).
+
 **A parameter loaded late in the prologue.** When the ROM loads a stack argument after the first
 body load, the source copied it into a local declared last (`s32 pushOther = pushArg;`,
 `Warrior_Collide`).
@@ -921,7 +939,7 @@ because one solution would apply to several functions.
     `Obj_InView`'s arguments scheduled before it; `ABS()` gives `bgez`/`move`/`negu` into `$v1`
     (combine folds the copy from `$v0` into the abs), and `if (x < 0) x = -x;` splits the block.
 - **Strength reduction.** Ours makes pointer induction variables where the ROM indexes with
-  `i*4` / `i*0x20` (`NoteMenu_Draw`, `Save_WriteSlot`, `Sector_Load`).
+  `i*4` / `i*0x20` (`NoteMenu_Draw`, `Save_WriteSlot`).
 - **An unfoldable select:** the ROM passes the field at 0x54 through `x ? x : 0` (`Serena_Update`);
   in `Serena_Actions` this was two calls (see "A select that is two calls").
 - **`ska_decode_key`:** the ROM's bit reader switches on the leftover bit count (1..7), with a

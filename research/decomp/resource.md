@@ -76,12 +76,12 @@ the level texture bank, and loads level sectors from `#` models.
 | `TexList_GetData` | `rsc_get_data(gTexList[i][0])` | `DlConv_TexRGBA32`, `DlConv_TexRGBA16`, `DlConv_TexRenderMode` | matching | — |
 | `ModelSlot_LoadWithGeom` | model slot load with display-list compaction and optional `gModelSlotTriBounds`/`gModelSlotTris` buffers (6th arg) | `Mojo_LoadLevel`, `Game_LoadSharedResources`, `CollapsingHut_Create`, `Mnem_Create` | matching (all 4) | `ModelSlot_LoadWithGeom` (tentative) |
 | `Sector_Translate` | translates sector points by (dx, dz) | `Mojo_LoadLevel` | matching | `Sector_Translate` (tentative) |
-| `Sector_Load` | loads a sector polygon from a `#` model | `Mojo_LoadLevel` | NON_MATCHING: inner loop keeps the vertex pointer in one register where the ROM keeps a copy (`v1 = a1`) and increments at the loop end | `Sector_Load` (tentative) |
+| `Sector_Load` | loads a sector polygon from a `#` model | `Mojo_LoadLevel` | matching: the vertex-0/1 handling is `if (i == 0) ... else if (i == 1)` (a `switch` lays the blocks out differently and loses the ROM's second pointer register), the found test `if (!found) error; else found = FALSE;` | `Sector_Load` (tentative) |
 | `ModelSlot_Load` | model slot load (convert, shrink); returns early if the slot already holds `id` | `Resource_LoadModel`, `Resource_LoadModelMode0` | matching (all 4) | `ModelSlot_Load` (tentative) |
 | `TexBank_Set` | current texture bank = resource data; adds its size to `gTexBankBytes` | `Mojo_LoadLevel` | matching | (keep) |
 | `TexBank_Get` | entry `i` of the bank | `Model_Convert`, `Model_ConvertMode2` | matching | (keep) |
 
-27 functions: 24 matching, 3 NON_MATCHING (C kept under `#ifdef NON_MATCHING`). All four versions
+All 27 functions match. All four versions
 build OK; no function of this TU differs between versions (`research/version_map/us_*.tsv`: all
 `same`), so no `#if` and no `docs/version_diffs.md` line.
 
