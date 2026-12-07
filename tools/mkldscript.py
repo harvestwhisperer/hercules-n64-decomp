@@ -14,6 +14,7 @@ specs as zeldaret's `mkldscript` reads them:
         romalign 16                   align the ROM position (and VMA) after the segment
         include "$(BUILD_DIR)/x.o"    every section of x.o, at its place in each class
         includesection .rodata "y.o"  only y.o's .rodata here; a later `include "y.o"` skips it
+        pad 0x10                      that many zero bytes here, in every class (shift tests)
     endseg
 
 A segment without `order` takes `.text .data .rodata`. A code segment's .bss (with COMMON) follows
@@ -44,13 +45,13 @@ class Segment:
     after: str | None = None
     romalign: int = 0
     order: list[str] = field(default_factory=lambda: list(LOADED))
-    items: list[tuple] = field(default_factory=list)  # ("include", path) | ("section", cls, path)
+    items: list[tuple] = field(default_factory=list)  # ("include", path) | ("section", cls, path) | ("pad", n)
 
     def objects(self) -> list[str]:
         out = []
         for it in self.items:
-            p = it[-1]
-            if p not in out:
+            p = it[-1] if it[0] != "pad" else None
+            if p and p not in out:
                 out.append(p)
         return out
 
@@ -94,6 +95,8 @@ def parse(text: str) -> list[Segment]:
             if args[0] not in LOADED + (".bss",):
                 sys.exit(f"spec:{n}: includesection takes a class of {LOADED + ('.bss',)}")
             cur.items.append(("section", args[0], args[1]))
+        elif kw == "pad":
+            cur.items.append(("pad", int(args[0], 0)))
         else:
             sys.exit(f"spec:{n}: unknown statement `{kw}`")
     if cur is not None:
@@ -110,7 +113,9 @@ def class_inputs(seg: Segment, cls: str) -> list[str]:
     pinned = {it[2] for it in seg.items if it[0] == "section" and it[1] == cls}
     out = []
     for it in seg.items:
-        if it[0] == "section" and it[1] == cls:
+        if it[0] == "pad":
+            out.append(f"        . += 0x{it[1]:X};")
+        elif it[0] == "section" and it[1] == cls:
             out.append(f"        {it[2]}({sections(cls)});")
         elif it[0] == "include" and it[1] not in pinned:
             out.append(f"        {it[1]}({sections(cls)});")

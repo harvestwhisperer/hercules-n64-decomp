@@ -377,3 +377,15 @@ in all versions.
   `.rodata`); splat only splits. All four ROMs match from it. Aliases are relative
   (`gPakNoteErrRecs = gPakNoteErr`) and the TLB vector in `host_exc.s` is a named constant, so
   splat's undefined-symbol files are no longer linked
+
+## 9. Shiftable build (`dev`) — done
+
+- [x] `make SHIFTABLE=1`: the same objects linked without the original layout's helpers
+  (libultra label addresses, `rom_pad`), into `build/<ver>/shift/`; the ROM is padded and its
+  CRCs recomputed (`tools/romfix.py`). Unshifted it reproduces the retail ROM.
+  `config/bounds.ld` asserts the 1 MiB IPL3 load window and the heap's reserved buffers
+- [x] `make shift-check`: links with 0x10 bytes inserted at the start of each section class
+  (`pad` in `spec`) and checks every word of the main segment against the matching build
+  (`tools/shift_check.py`): 0 problems in all four versions (it does flag a planted hard-coded
+  pointer)
+- [ ] boot the shifted ROM in an emulator (no emulator on the build machine)

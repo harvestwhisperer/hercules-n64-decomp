@@ -29,6 +29,9 @@ beginseg
     after "entry"
     order .rodata .text .data
     romalign 16
+#if defined(SHIFT_PAD)
+    pad SHIFT_PAD
+#endif
     include "$(BUILD_DIR)/lib/libsn/src/host_io.o"
     include "$(BUILD_DIR)/lib/libsn/src/host_exc.o"
     include "$(BUILD_DIR)/src/game/world/game.o"
@@ -442,8 +445,10 @@ beginseg
 endseg
 #endif
 
-/* Filler up to the cartridge size. */
+/* Filler up to the cartridge size; a shiftable build pads the ROM itself (tools/romfix.py). */
+#if !defined(SHIFTABLE)
 beginseg
     name "rom_pad"
     include "$(BUILD_DIR)/assets/$(VERSION)/rom_pad.o"
 endseg
+#endif

@@ -2,6 +2,10 @@
 #
 #   make split   [VERSION=us|p1999|p2000|pal]   regenerate asm/ + assets/ with splat
 #   make         [VERSION=...]                  build and verify against the original ROM
+#   make SHIFTABLE=1 [SHIFT_PAD=0x10]           build that does not need the original layout:
+#                                               build/<ver>/shift/, header CRC recomputed, no
+#                                               ROM compare; SHIFT_PAD moves everything (test)
+#   make shift-check [VERSION=...]              link with SHIFT_PAD and check every address moved
 #   make all-versions                       split + build + verify every version
 #   make clean / distclean
 #
@@ -40,9 +44,15 @@ CONFIG    := config/$(VERSION)
 SPLAT_YAML:= $(CONFIG)/splat.$(VERSION).yaml
 
 # The ROM layout is `spec`: cpp with the version macro, then tools/mkldscript.py writes the
-# linker script.
+# linker script. SHIFTABLE=1 links the same objects into build/<ver>/shift/ (spec: -DSHIFTABLE).
+SHIFTABLE ?= 0
+ifeq ($(SHIFTABLE),1)
+OUT_DIR := $(BUILD_DIR)/shift
+SPEC_DEFINES := -DSHIFTABLE $(if $(SHIFT_PAD),-DSHIFT_PAD=$(SHIFT_PAD))
+else
 OUT_DIR := $(BUILD_DIR)
 SPEC_DEFINES :=
+endif
 ROM := $(OUT_DIR)/$(BASENAME).z64
 ELF := $(OUT_DIR)/$(BASENAME).elf
 SPEC := spec
@@ -59,9 +69,15 @@ PYTHON  ?= python3
 SPLAT   ?= splat
 
 ASFLAGS := -G0 -EB -march=vr4300 -mabi=32 -mips3 -Iinclude -I.
-# labels.ld: the atlas names of libultra's local labels, at their ROM addresses (for the tools)
-LDFLAGS := -T $(LD_SCRIPT) -T config/n64_fixed_syms.ld -T $(CONFIG)/alias_syms.txt \
-           -T $(BUILD_DIR)/lib/libultra/labels.ld -Map $(LD_MAP) --no-check-sections --no-warn-rwx-segments
+LDFLAGS := -T $(LD_SCRIPT) -T config/n64_fixed_syms.ld -T config/bounds.ld -T $(CONFIG)/alias_syms.txt -Map $(LD_MAP) --no-check-sections \
+           --no-warn-rwx-segments
+ifeq ($(SHIFTABLE),1)
+# keep the relocations in the ELF for tools/shift_check.py
+LDFLAGS += --emit-relocs
+else
+# the atlas names of libultra's local labels, at their ROM addresses (symbols for the tools only)
+LDFLAGS += -T $(BUILD_DIR)/lib/libultra/labels.ld
+endif
 
 # C: SN cc1n64 (GCC 2.7.2 Build 0001) -O2 -G0; asn64 syntax via modern-asn64 + GNU as (docs/compiler.md)
 CPP     := $(CROSS)cpp
@@ -91,17 +107,21 @@ SPEC_SUBST := sed -e 's|$$(BUILD_DIR)|$(BUILD_DIR)|g' -e 's|$$(VERSION)|$(VERSIO
 O_FILES := $(sort $(shell $(SPEC_CPP) $(SPEC) 2>/dev/null | $(SPEC_SUBST) | \
              sed -n 's/^[[:space:]]*include\(section [^ ]*\)\{0,1\} "\(.*\.o\)".*/\2/p'))
 
-.PHONY: all split verify progress print-cpp clean distclean all-versions atlas lint FORCE
+.PHONY: all split verify progress print-cpp clean distclean all-versions atlas lint shift-check FORCE
 .DEFAULT_GOAL := all
 
+ifeq ($(SHIFTABLE),1)
+all: $(ROM)
+else
 all: verify
+endif
 
 split:
 	$(PYTHON) tools/atlas/atlas.py gen
 	rm -rf $(ASM_DIR) $(ASSET_DIR)
 	$(SPLAT) split $(SPLAT_YAML)
 
-# rewritten only when it changes
+# rewritten only when it changes (the defines, e.g. SHIFT_PAD, are not a file)
 $(SPEC_PROCESSED): $(SPEC) FORCE
 	@mkdir -p $(dir $@)
 	@$(SPEC_CPP) $(SPEC) | $(SPEC_SUBST) > $@.tmp
@@ -150,17 +170,25 @@ $(BUILD_DIR)/$(ASSET_DIR)/%.o: $(ASSET_DIR)/%.bin
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -I binary -O elf32-tradbigmips -B mips $< $@
 
-$(ELF): $(O_FILES) $(LD_SCRIPT) $(ULTRALIB_STAMP) $(CONFIG)/alias_syms.txt
+$(ELF): $(O_FILES) $(LD_SCRIPT) $(ULTRALIB_STAMP) $(CONFIG)/alias_syms.txt config/bounds.ld
 	$(LD) $(LDFLAGS) -o $@
 
 $(ROM): $(ELF)
 	$(OBJCOPY) -O binary $< $@
+ifeq ($(SHIFTABLE),1)
+	$(PYTHON) tools/romfix.py $@
+endif
 
 verify: $(ROM)
 	@$(PYTHON) tools/verify_rom.py $(ROM) $(BASEROM)
 
 all-versions:
 	@set -e; for v in $(VERSIONS); do $(MAKE) --no-print-directory split VERSION=$$v; $(MAKE) --no-print-directory VERSION=$$v; done
+
+# link with SHIFT_PAD (every section class moves) and check that every address in the ROM moved
+shift-check:
+	$(MAKE) --no-print-directory VERSION=$(VERSION) SHIFTABLE=1 SHIFT_PAD=0x10
+	$(PYTHON) tools/shift_check.py $(VERSION)
 
 # matched-code report for VERSION (tools/progress.py builds and verifies it first)
 progress:

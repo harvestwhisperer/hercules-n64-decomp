@@ -11,6 +11,7 @@ identification; then readable C; then byte-matching C. Roadmap and status: `docs
 | `atlas/` | **source of truth** for names and addresses: `symbols.csv`, `tus.csv`, `renames.csv` | yes, per `atlas/README.md` |
 | `spec` | ROM layout the build links (segments, object order, section classes), all versions (`#if`); `tools/mkldscript.py` writes the linker script | yes |
 | `config/<ver>/splat.<ver>.yaml` | ROM splits per version | yes |
+| `config/bounds.ld` | linker asserts a moved layout must keep (IPL3 load window, reserved buffers) | rarely |
 | `config/<ver>/symbol_addrs.txt`, `alias_syms.txt` | generated from the atlas | **no** (`atlas.py gen`) |
 | `config/n64_fixed_syms.ld` | hardware regs / libultra fixed addresses | rarely |
 | `src/` | game code: one `.c` (or hand-written `.s`) per TU, shared by all versions, and its `<tu>.h` (prototypes, exported globals); `src/game/<group>/` folders (`core`, `math`, `gfx`, `world`, `ui`, `player`, `actors`) are our grouping: the ROM's `__FILE__` strings (`D:/Dev/Hercules/MEMORY.c`, ...) show a flat original | yes |
@@ -34,17 +35,22 @@ tools/setup/setup_libmus.py                     # libmus source (proprietary, gi
 make split VERSION=us && make VERSION=us        # also p1999, p2000, pal
 make all-versions                               # split + build + verify all four
 make progress VERSION=us                        # matched-code report; tools/progress.py = all four
+make SHIFTABLE=1 VERSION=us                     # build/us/shift/: same objects, layout free to move
+make shift-check VERSION=us                     # shifted link + tools/shift_check.py
 ```
 
 ROMs (`baserom.z64`, `baserom-pal.z64`, `prototype-1999.z64`, `prototype-2000.z64`) sit in the repo
 root, untracked.
 `make` ends with `OK ... matches` or a list of differing ranges. Splat only splits (asm, assets,
-its own reference linker script in `build/<ver>/splat/`); the link comes from `spec`.
+its own reference linker script in `build/<ver>/splat/`); the link comes from `spec`. A
+`SHIFTABLE=1` ROM is padded and gets new header CRCs (`tools/romfix.py`); unshifted it equals
+the retail ROM.
 
 ## Hard rules
 
 1. **All four versions must still match** after any change to configs, asm handling, or
-   linking: run `make all-versions` before committing.
+   linking: run `make all-versions` before committing. After a change to linking, data or
+   addresses, `make shift-check` must also pass for every version.
 2. **The atlas is the only place** for symbol names and addresses; **headers** are the only place
    for struct/union/enum/typedef bodies (`include/types/`) and non-static prototypes (`<tu>.h`).
    Read `atlas/README.md` before naming or declaring anything; look up with
