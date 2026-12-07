@@ -34,7 +34,7 @@ for a number of ticks.
   `0x800B4BA8..0x800B4BBF` (`0,0,0,0,1` and `D_800B4BBC`, read by `WaitButton_State` in src/game/ui/save):
   probably the next object's data, not checked. `.bss` `0x801453D0..0x80145E00`: thread + stack
   (0x9B0), ring, index, counter, timer message, port, `OSMesg[4]`, `OSTimer`, `OSMesgQueue`
-  (`gRumbleQueue` is sized 0x58 by splat; the queue is 0x18, the rest is padding up to `fade`'s
+  (`sRumbleQueue` is sized 0x58 by splat; the queue is 0x18, the rest is padding up to `fade`'s
   `.bss` at `0x80145E40`). `.rodata`: the jump table `jtbl_80001800` (emitted by the C).
 
 ## Functions
@@ -56,14 +56,14 @@ for a number of ticks.
 | `Rumble_MotorOn` | `Rumble_MotorOn` | tentative | posts start=1 to the motor queue (tu_1DEA0; not analysed further) |
 | `Rumble_MotorOff` | `Rumble_MotorOff` | tentative | posts start=0 to the motor queue |
 | `gRumblePulseTimes` | `gRumblePulseTimes` | tentative | `[2][10]` off/on ticks per strength |
-| `gRumbleQueue` | `gRumbleQueue` | tentative | commands and ticks |
+| `sRumbleQueue` | `sRumbleQueue` | tentative | commands and ticks |
 
 ## Proposed atlas changes
 
 - Sizes/types: `gRumblePulseTimes` `s32[2][10]` (0x50); `sRumbleThread` `OSThread` + `u8[0x800]` stack (0x9B0,
   as splat has it; the stack has no label); `sRumbleCmdRing` `ThreadCmd[4]` (0x20; `sRumbleCmdRing+0x4` is
   `sRumbleCmdRing[0].arg`); `sRumbleTickMsg` `ThreadCmd` (0x8; `sRumbleTickMsg+0x4` is its `.arg`);
-  `sRumbleMesgBuf` `OSMesg[4]`; `sRumbleTimer` `OSTimer`; `gRumbleQueue` `OSMesgQueue` (0x18).
+  `sRumbleMesgBuf` `OSMesg[4]`; `sRumbleTimer` `OSTimer`; `sRumbleQueue` `OSMesgQueue` (0x18).
 - `ThreadCmd` (`include/types/audio.h`, "Audio thread command") is now also the rumble command:
   its comment could say so, or it could get a shared name (`{cmd, arg}` thread command).
 - New header `src/game/core/cont.h`: `gRumbleMotorOn[]`, `Rumble_MotorOn(s32 port)`,

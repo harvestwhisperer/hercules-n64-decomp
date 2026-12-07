@@ -51,7 +51,7 @@ Data owned: `.rodata` `"DLHIND_SAVE"`, float pools, jump tables, the two walk pa
 `sSerenaMnemlairPath` (1 point, area 0x14) / `sSerenaDemo3Path` (11 points, area 0x3D); `.data` `sSerenaStickLock`
 (stick lock flag), `gSerenaDialogs` (dialog per area), `gAimBoxes` (aim boxes: per object type
 from 0xF, two boxes (head, body) of 8 corners), `sSerenaStepAPlayed`/`sSerenaStepBPlayed` (footstep flags);
-`.bss` `gSerenaPath` (the scripted walk path, `WalkPath`).
+`.bss` `sSerenaPath` (the scripted walk path, `WalkPath`).
 
 ## Object views (ObjectVars)
 
@@ -118,7 +118,7 @@ Totals: 20 functions, all matching.
 | `gAimTarget` | `gAimTarget` | tentative | written by `Player_FindAimTarget`, read by `Serena_Actions` (+ HUD `Hud_Update`) |
 | `gSerenaDialogs` | `gSerenaDialogs` | tentative | per-area `DLHIND_*` names (as `gChironDialogs`) |
 | `gAimBoxes` | `gAimBoxes` | tentative | read only by `Player_FindAimTarget` |
-| `gSerenaPath` | `gSerenaPath` | tentative | walked by `Serena_WalkPath` |
+| `sSerenaPath` | `sSerenaPath` | tentative | walked by `Serena_WalkPath` |
 | `sSerenaMnemlairPath` / `sSerenaDemo3Path` | `sSerenaPath14` / `sSerenaPath3D` | tentative | path points of areas 0x14 / 0x3D |
 
 Side observation (not this TU): `tu_6BA50` (types 1–2, model 0x49B with `!Weapon`/`!Sheath`,
@@ -137,9 +137,9 @@ is Iolaus.
   `include/types/` (`obj`, `dist`, `box`, `unk_0C`, `x0/y0/x1/y1`); this TU reaches it through a
   cast. Proposed: `extern AimTarget gAimTarget;` (main.c's `gAimTarget = 0` becomes
   `gAimTarget.obj = NULL`); `gAimTarget+0x8` is its `box` field.
-- `gSerenaPath`: `WalkPath` (0x70; `.bss` size). Area 0x3D's path has 11 points, so
-  `Serena_InitPath` writes 0x18 bytes past it, over `gPauseSavedFov`, `sPauseDrawBlack`, `sPauseFadeStep`,
-  `D_8015256C`, `gInventoryPage`, `0x80152574` (pause `.bss`): either a real overflow (harmless,
+- `sSerenaPath`: `WalkPath` (0x70; `.bss` size). Area 0x3D's path has 11 points, so
+  `Serena_InitPath` writes 0x18 bytes past it, over `sPauseSavedFov`, `sPauseDrawBlack`, `sPauseFadeStep`,
+  `D_8015256C`, `sInventoryPage`, `0x80152574` (pause `.bss`): either a real overflow (harmless,
   the path is set up before any pause) or the boundary between this TU's and pause's `.bss` is
   later than 0x80152560 (pause's `.bss` is still a generated piece). Unresolved.
 - `gSerenaDialogs` size 0x100 (`char *[64]`); `gAimBoxes` `f32[][2][8][3]` (labels `D_800B6C08`,
@@ -207,8 +207,8 @@ target, s32)` fires the arrow).
 
 ## Identification pass
 
-`gSerenaPath` really is 0x70 bytes: pause's first `.bss` label `gPauseSavedFov` (0x80152560) is
+`sSerenaPath` really is 0x70 bytes: pause's first `.bss` label `sPauseSavedFov` (0x80152560) is
 referenced by pause itself, so the cut is right and the 11-point path of area 0x3D writes 0x18
-bytes into pause's `.bss` (`gPauseSavedFov`, `sPauseDrawBlack`, `sPauseFadeStep`, `D_8015256C`,
-`gInventoryPage[0..1]`; the same distance in every version). `gSerenaPath+0x4..gSerenaPath+0x64` are its
+bytes into pause's `.bss` (`sPauseSavedFov`, `sPauseDrawBlack`, `sPauseFadeStep`, `D_8015256C`,
+`sInventoryPage[0..1]`; the same distance in every version). `sSerenaPath+0x4..sSerenaPath+0x64` are its
 points (atlas notes). `Serena_LockedUpdate` is the locked-controls update set by `tu_0A450`.

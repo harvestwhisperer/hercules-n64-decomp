@@ -57,6 +57,8 @@ Columns: `name,kind,us,p1999,p2000,pal,size,tu,scope,status,notes`
 - **scope** — `static` (file-local) or `global`; blank until known. A global in `.bss` is a common
   (tentative definition): it lies in the `.bss` of the first object that declares it. `gen` groups
   `.bss` in `symbol_addrs.txt` by it.
+  A descriptive game name says it: `s<Name>` static, `g<Name>` global (`lint` checks it against
+  this column; library names keep their own style).
 - **status** — `lib` (library, name from SDK/source), `named` (descriptive name backed by direct
   evidence: the function's own message, a file-name string, library source), `tentative` (name from
   behaviour, an SDK pattern or another project; revisit when better evidence

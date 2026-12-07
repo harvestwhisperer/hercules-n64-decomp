@@ -36,8 +36,8 @@ Callers (one level): `mainproc` (`scCreate(&gSched, mode, 1)`, mode 0x1C if
 `osTvType == 2` (MPAL) else 0), `audio/Audio_SchedInstall` (adds the audio client),
 `audio/Audio_SchedDoTask` (builds an audio `ScTask` on the stack — confirms its 0x58 size — and sends
 it to `scGetAudioTaskQ`), `tu_7A5D0/Gfx_InitClient` (adds a client, stores `scGetGfxTaskQ`'s queue in
-`gGfxTaskQ`), `tu_7A5D0/Gfx_SendTask` (fills a graphics task: flags 0x40 swap, output buffer
-`gRdpFifoBuffer..D_801785B0`, then sends it to `gGfxTaskQ`).
+`sGfxTaskQ`), `tu_7A5D0/Gfx_SendTask` (fills a graphics task: flags 0x40 swap, output buffer
+`sRdpFifoBuffer..D_801785B0`, then sends it to `sGfxTaskQ`).
 
 ## Functions (ROM order)
 
@@ -82,9 +82,9 @@ it to `scGetAudioTaskQ`), `tu_7A5D0/Gfx_InitClient` (adds a client, stores `scGe
 - **sched `.bss` boundary looks wrong.** The labels are the *tops* of three 0x2000 stacks
   (`osCreateThread` gets the stack end): graphics stack 0x801525B0-0x801545B0 (label
   `sScAudioStack`), audio 0x801545B0-0x801565B0 (`sScEventStack`), event 0x801565B0-0x801585B0
-  (`gRdpFifoBuffer`). So sched's `.bss` most likely starts at 0x801525B0 (pause's last label is
+  (`sRdpFifoBuffer`). So sched's `.bss` most likely starts at 0x801525B0 (pause's last label is
   `gPauseHeapReserve`, 4 bytes), i.e. the `pause` bss piece currently swallows the graphics stack, and
-  sched's piece ends at 0x801585B0 (correct). `gRdpFifoBuffer` itself correctly belongs to
+  sched's piece ends at 0x801585B0 (correct). `sRdpFifoBuffer` itself correctly belongs to
   `tu_7A5D0` (RDP output buffer, 0x20000, `OSTask.output_buff`..`output_buff_size`), which
   coincides with the event stack's top. Rows to consider: a `sScGfxStack` bss row
   (tu `src/game/core/sched`, size 0x2000, graphics stack); sizes 0x2000 for `sScAudioStack`

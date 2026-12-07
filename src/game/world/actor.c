@@ -17,7 +17,7 @@ s32 gZHeldFrames;
 s32 gActiveSpell; /* spell cast: 1 C-right, 2 C-left, 4 C-down, 8 C-up */
 s32 gLiftAnim;
 s32 gJumpRequest; /* jump requested */
-f32 sThrowSpeed;
+f32 gThrowSpeed;
 Object *gThrownObject; /* object thrown last (Obj_Throw) */
 s32 gNoAttackerFrames;
 s32 gZPressed; /* Z pressed this frame */
@@ -172,7 +172,7 @@ s32 Throwable_Fly(Object *obj) {
         return 1;
     }
     Obj_SavePos(obj);
-    if (sThrowSpeed == -1.0) {
+    if (gThrowSpeed == -1.0) {
         s32 weight = obj->vars.actor.weight;
 
         if (weight < 200) {
@@ -180,12 +180,12 @@ s32 Throwable_Fly(Object *obj) {
         }
         weight -= 200;
         weight = weight / 9800.0f * 300.0f + 200.0f;
-        sThrowSpeed = 125.0f / weight;
+        gThrowSpeed = 125.0f / weight;
     }
     if (state == 2) {
         s32 vy;
 
-        vy = sThrowSpeed * 3800.0f;
+        vy = gThrowSpeed * 3800.0f;
         obj->floorY = obj->worldPos[1] = obj->worldPos[1] + 1.0f;
         if (vy < 0) {
             vy = 0;
@@ -201,8 +201,8 @@ s32 Throwable_Fly(Object *obj) {
         obj->vars.actor.hold.w = state;
     } else if (state == 3) {
         if (obj->vars.actor.throwHeading != -999999) {
-            obj->vel[0] = MulSin((sThrowStrength * 3000.0f + 1500.0f) * sThrowSpeed, obj->vars.actor.throwHeading);
-            obj->vel[2] = MulCos((sThrowStrength * 3000.0f + 1500.0f) * sThrowSpeed, obj->vars.actor.throwHeading);
+            obj->vel[0] = MulSin((sThrowStrength * 3000.0f + 1500.0f) * gThrowSpeed, obj->vars.actor.throwHeading);
+            obj->vel[2] = MulCos((sThrowStrength * 3000.0f + 1500.0f) * gThrowSpeed, obj->vars.actor.throwHeading);
             obj->worldPos[0] += obj->vel[0] * gDeltaTicks / 100.0f;
             obj->worldPos[2] += obj->vel[2] * gDeltaTicks / 100.0f;
         }
@@ -278,8 +278,8 @@ s32 Throwable_Fly(Object *obj) {
     } else if (state >= 4) {
         state--;
         if (obj->vars.actor.throwHeading != -999999) {
-            obj->vel[0] = MulSin((sThrowStrength * 3000.0f + 1800.0f) * sThrowSpeed, obj->vars.actor.throwHeading);
-            obj->vel[2] = MulCos((sThrowStrength * 3000.0f + 1800.0f) * sThrowSpeed, obj->vars.actor.throwHeading);
+            obj->vel[0] = MulSin((sThrowStrength * 3000.0f + 1800.0f) * gThrowSpeed, obj->vars.actor.throwHeading);
+            obj->vel[2] = MulCos((sThrowStrength * 3000.0f + 1800.0f) * gThrowSpeed, obj->vars.actor.throwHeading);
             obj->worldPos[0] += obj->vel[0] * gDeltaTicks / 100.0f;
             obj->worldPos[2] += obj->vel[2] * gDeltaTicks / 100.0f;
             gFloorY = obj->floorY;
@@ -319,7 +319,7 @@ void Obj_PickUp(Object *obj, Object *carrier) {
     obj->update = Carried_Update;
     obj->collision = 0;
     carrier->vars.actor.hold.carried = obj;
-    sThrowSpeed = -1.0f;
+    gThrowSpeed = -1.0f;
     switch (obj->type) {
         case OBJ_TYPE_DUMMY:
         case OBJ_TYPE_THROWABLE:

@@ -3,17 +3,17 @@
 #include "types/sched.h"
 
 /* .bss in link order, ahead of the headers: cc1n64 emits commons in order of first declaration. */
-static u64 gRdpFifoBuffer[0x20000 / 8]; /* RDP output buffer */
+static u64 sRdpFifoBuffer[0x20000 / 8]; /* RDP output buffer */
 static s32 D_801785B0[16];
 static ScClient sGfxClient;
 static s16 sGfxDoneMsg[2]; /* GFX_DONE_MSG, one per frame buffer */
 static OSMesg sGfxClientMsgs[8];
-static OSMesgQueue *gGfxTaskQ; /* scheduler graphics task queue */
+static OSMesgQueue *sGfxTaskQ; /* scheduler graphics task queue */
 static s32 D_80178624;
 static s32 D_80178628[13];
 static s16 sGfxSwapDoneMsg[2]; /* GFX_DONE_SWAP_MSG, one per frame buffer */
 static s32 sGfxTaskCount; /* tasks sent, modulo 8 */
-static OSMesgQueue gGfxClientQ; /* retrace and task-done messages */
+static OSMesgQueue sGfxClientQ; /* retrace and task-done messages */
 #if defined(VERSION_US) || defined(VERSION_P1999) || defined(VERSION_P2000)
 static s32 D_80178680[2157];
 #endif
@@ -56,9 +56,9 @@ void Gfx_InitTaskMsgs(s32 arg0) {
 /* Registers with the scheduler for retrace messages and gets its graphics task queue. */
 void Gfx_InitClient(Sched *sc) {
     Gfx_InitTaskMsgs(0);
-    osCreateMesgQueue(&gGfxClientQ, sGfxClientMsgs, ARRAY_COUNT(sGfxClientMsgs));
-    scAddClient(sc, &sGfxClient, &gGfxClientQ);
-    gGfxTaskQ = scGetGfxTaskQ(sc);
+    osCreateMesgQueue(&sGfxClientQ, sGfxClientMsgs, ARRAY_COUNT(sGfxClientMsgs));
+    scAddClient(sc, &sGfxClient, &sGfxClientQ);
+    sGfxTaskQ = scGetGfxTaskQ(sc);
 }
 
 /* Waits until a graphics task that swaps the frame buffer has finished, then for the next
@@ -69,7 +69,7 @@ void Gfx_WaitFrame(void) {
     s16 *msg = NULL;
 
     do {
-        osRecvMesg(&gGfxClientQ, (OSMesg *)&msg, OS_MESG_BLOCK);
+        osRecvMesg(&sGfxClientQ, (OSMesg *)&msg, OS_MESG_BLOCK);
         switch (*msg) {
             case SC_CLIENT_RETRACE_MSG:
                 if (swapped == TRUE) {
@@ -108,12 +108,12 @@ void Gfx_SendTask(ScTask *task, Gfx *dl, s32 size, s32 ucode, s32 flags) {
     task->list.t.ucode_data_size = SP_UCODE_DATA_SIZE;
     task->list.t.dram_stack = gDramStack;
     task->list.t.dram_stack_size = SP_DRAM_STACK_SIZE8;
-    task->list.t.output_buff = gRdpFifoBuffer;
-    task->list.t.output_buff_size = gRdpFifoBuffer + ARRAY_COUNT(gRdpFifoBuffer);
+    task->list.t.output_buff = sRdpFifoBuffer;
+    task->list.t.output_buff_size = sRdpFifoBuffer + ARRAY_COUNT(sRdpFifoBuffer);
     task->list.t.yield_data_ptr = gYieldBuffer;
     task->list.t.yield_data_size = OS_YIELD_DATA_SIZE;
     task->next = NULL;
-    task->msgQ = &gGfxClientQ;
+    task->msgQ = &sGfxClientQ;
     task->flags = flags;
     if (flags & SC_SWAPBUFFER) {
         task->msg = &sGfxSwapDoneMsg[gFramebufferIndex];
@@ -121,7 +121,7 @@ void Gfx_SendTask(ScTask *task, Gfx *dl, s32 size, s32 ucode, s32 flags) {
         task->msg = &sGfxDoneMsg[gFramebufferIndex];
     }
     task->framebuffer = gFramebuffers[gFramebufferIndex];
-    osSendMesg(gGfxTaskQ, task, OS_MESG_BLOCK);
+    osSendMesg(sGfxTaskQ, task, OS_MESG_BLOCK);
     if (flags & SC_SWAPBUFFER) {
         sSwapParity ^= 1;
         gFramebufferIndex ^= 1;

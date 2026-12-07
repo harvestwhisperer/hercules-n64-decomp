@@ -8,7 +8,7 @@
 #include "types/math.h"
 #include "types/object.h"
 
-/* Walking path (src/game/actors/npc gChironPaths[2], Chiron's paths, set by Chiron_Create). */
+/* Walking path (src/game/actors/npc sChironPaths[2], Chiron's paths, set by Chiron_Create). */
 typedef struct WalkPath {
     /* 0x00 */ s32 count;
     /* 0x04 */ Vec3f pts[9];

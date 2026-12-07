@@ -52,7 +52,7 @@ objects, `unk_88` raw stick magnitude (0..82), `unk_90` 2 (Serena 1), `unk_9C` f
 Data owned: `.rodata` the three `DLIOLAS_*` strings, float pools, jump tables, `"DLOBJ_%s_%d"`,
 `"Camera index: %d referes to invalid path.\n"`, the walk-path points of areas 0x2E
 (`D_80005564`..`D_80005594`, 5 points) and 0x3C (`sIolausDemo2Path`, 14 points); `.data`
-`gIolausDialogs` (dialog per area), `sIolausStepAPlayed`/`sIolausStepBPlayed` (footstep flags); `.bss` `gIolausPaths`
+`gIolausDialogs` (dialog per area), `sIolausStepAPlayed`/`sIolausStepBPlayed` (footstep flags); `.bss` `sIolausPaths`
 (three walk paths, `WalkPath[3]`).
 
 ## Object views (ObjectVars)
@@ -128,7 +128,7 @@ Totals: 23 functions, all matching.
 | `Iolaus_InitPath` | `Iolaus_InitPath` | tentative | as `Serena_InitPath` |
 | `Iolaus_Footsteps` | `Iolaus_Footsteps` | tentative | as `Serena_Footsteps` |
 | `gIolausDialogs` | `gIolausDialogs` | tentative | per-area `DLIOLAS_*` names (as `gSerenaDialogs`) |
-| `gIolausPaths` | `gIolausPaths` | tentative | walked by `Iolaus_WalkPath` |
+| `sIolausPaths` | `sIolausPaths` | tentative | walked by `Iolaus_WalkPath` |
 | `D_80005564`..`D_80005594` / `sIolausDemo2Path` | `sIolausPath2E_*` / `sIolausPath3C` | tentative | path points of areas 0x2E / 0x3C |
 
 ## Proposed atlas changes
@@ -143,7 +143,7 @@ Totals: 23 functions, all matching.
   literal replaces the stub).
 - `D_80004FE0` size 0x10 (done by `gen_c --typed`).
 - `gIolausDialogs`: `char *[]`, 0x104 bytes up to `sIolausStepAPlayed` (65 entries, or 64 + an unused word).
-- `gIolausPaths`: `WalkPath[3]` (0x150); labels `gIolausPaths+0x4`..`gIolausPaths+0xFC` are inside it.
+- `sIolausPaths`: `WalkPath[3]` (0x150); labels `sIolausPaths+0x4`..`sIolausPaths+0xFC` are inside it.
   Area 0x3C's 14 points run from path 0 into path 1 (inside the array, harmless).
 - `D_80005564`, `D_80005570`, `D_8000557C`, `D_80005588`, `D_80005594`: `Vec3f` (size 0xC each,
   static); `sIolausDemo2Path`: `Vec3f[14]` (0xA8; labels `sIolausDemo2Path+0xC`..`sIolausDemo2Path+0x9C` inside it, no longer

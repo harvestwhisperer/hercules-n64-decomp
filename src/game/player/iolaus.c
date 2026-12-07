@@ -3,7 +3,7 @@
 #include "types/actor.h"
 
 /* .bss in link order, ahead of the headers: cc1n64 emits commons in order of first declaration. */
-static WalkPath gIolausPaths[3]; /* scripted walk paths; area 0x3C's 14 points run past path 0 */
+static WalkPath sIolausPaths[3]; /* scripted walk paths; area 0x3C's 14 points run past path 0 */
 static s32 D_80152090[53];
 
 #include "src/game/actors/ares.h"
@@ -1884,7 +1884,7 @@ void Iolaus_LockedUpdate(Object *obj) {
     }
 }
 
-/* Walks the scripted path move.path (gIolausPaths), point pathPoint, with the controls locked; after its
+/* Walks the scripted path move.path (sIolausPaths), point pathPoint, with the controls locked; after its
  * last point (one early in a demo, which then ends with gDemoEnded) hands control back to
  * Iolaus_Update and the follow camera. */
 void Iolaus_WalkPath(Object *obj) {
@@ -1895,15 +1895,15 @@ void Iolaus_WalkPath(Object *obj) {
     f32 px, pz;
 
     Obj_SavePos(obj);
-    px = gIolausPaths[obj->vars.iolaus.move.path].pts[obj->vars.iolaus.pathPoint].x;
-    pz = gIolausPaths[obj->vars.iolaus.move.path].pts[obj->vars.iolaus.pathPoint].z;
+    px = sIolausPaths[obj->vars.iolaus.move.path].pts[obj->vars.iolaus.pathPoint].x;
+    pz = sIolausPaths[obj->vars.iolaus.move.path].pts[obj->vars.iolaus.pathPoint].z;
     dx = obj->worldPos[0] - px;
     dz = obj->worldPos[2] - pz;
     if (sqrtf(dx * dx + dz * dz) < 100.0f) {
         obj->vars.iolaus.pathPoint++;
         demo = gDemoPlaying;
         skip = demo != 0;
-        if (obj->vars.iolaus.pathPoint >= gIolausPaths[obj->vars.iolaus.move.path].count - skip) {
+        if (obj->vars.iolaus.pathPoint >= sIolausPaths[obj->vars.iolaus.move.path].count - skip) {
             if (demo != 0) {
                 gDemoEnded = 1;
             } else {
@@ -1959,32 +1959,32 @@ static const Vec3f sIolausDemo2Path[14] = {
 void Iolaus_InitPath(Object *obj) {
     switch (gCurrentArea) {
         case AREA_CAVE:
-            gIolausPaths[0].count = 1;
-            gIolausPaths[0].pts[0] = D_80005564;
-            gIolausPaths[1].count = 2;
-            gIolausPaths[1].pts[0] = D_80005570;
-            gIolausPaths[1].pts[1] = D_8000557C;
-            gIolausPaths[2].count = 3;
-            gIolausPaths[2].pts[0] = D_80005570;
-            gIolausPaths[2].pts[1] = D_80005588;
-            gIolausPaths[2].pts[2] = D_80005594;
+            sIolausPaths[0].count = 1;
+            sIolausPaths[0].pts[0] = D_80005564;
+            sIolausPaths[1].count = 2;
+            sIolausPaths[1].pts[0] = D_80005570;
+            sIolausPaths[1].pts[1] = D_8000557C;
+            sIolausPaths[2].count = 3;
+            sIolausPaths[2].pts[0] = D_80005570;
+            sIolausPaths[2].pts[1] = D_80005588;
+            sIolausPaths[2].pts[2] = D_80005594;
             break;
         case AREA_DEMO2:
-            gIolausPaths[0].count = 14;
-            gIolausPaths[0].pts[0] = sIolausDemo2Path[0];
-            gIolausPaths[0].pts[1] = sIolausDemo2Path[1];
-            gIolausPaths[0].pts[2] = sIolausDemo2Path[2];
-            gIolausPaths[0].pts[3] = sIolausDemo2Path[3];
-            gIolausPaths[0].pts[4] = sIolausDemo2Path[4];
-            gIolausPaths[0].pts[5] = sIolausDemo2Path[5];
-            gIolausPaths[0].pts[6] = sIolausDemo2Path[6];
-            gIolausPaths[0].pts[7] = sIolausDemo2Path[7];
-            gIolausPaths[0].pts[8] = sIolausDemo2Path[8];
-            gIolausPaths[0].pts[9] = sIolausDemo2Path[9];
-            gIolausPaths[0].pts[10] = sIolausDemo2Path[10];
-            gIolausPaths[0].pts[11] = sIolausDemo2Path[11];
-            gIolausPaths[0].pts[12] = sIolausDemo2Path[12];
-            gIolausPaths[0].pts[13] = sIolausDemo2Path[13];
+            sIolausPaths[0].count = 14;
+            sIolausPaths[0].pts[0] = sIolausDemo2Path[0];
+            sIolausPaths[0].pts[1] = sIolausDemo2Path[1];
+            sIolausPaths[0].pts[2] = sIolausDemo2Path[2];
+            sIolausPaths[0].pts[3] = sIolausDemo2Path[3];
+            sIolausPaths[0].pts[4] = sIolausDemo2Path[4];
+            sIolausPaths[0].pts[5] = sIolausDemo2Path[5];
+            sIolausPaths[0].pts[6] = sIolausDemo2Path[6];
+            sIolausPaths[0].pts[7] = sIolausDemo2Path[7];
+            sIolausPaths[0].pts[8] = sIolausDemo2Path[8];
+            sIolausPaths[0].pts[9] = sIolausDemo2Path[9];
+            sIolausPaths[0].pts[10] = sIolausDemo2Path[10];
+            sIolausPaths[0].pts[11] = sIolausDemo2Path[11];
+            sIolausPaths[0].pts[12] = sIolausDemo2Path[12];
+            sIolausPaths[0].pts[13] = sIolausDemo2Path[13];
             obj->vars.iolaus.move.path = 0;
             obj->vars.iolaus.pathPoint = 0;
             obj->update = Iolaus_WalkPath;

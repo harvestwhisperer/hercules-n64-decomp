@@ -37,8 +37,8 @@ Data of the TU: `gCameraModes` mode table; `gCameraHoldPos` (Vec3f) point the ca
 mode to return to; `sCameraTookControl` (player hidden by `Player_TakeControl` in modes 7/8);
 `gCameraPresets[10]` presets; `sCameraOffsetsDefault`, `sCameraOffsetsAlt`, `sCameraOffsetsBehind` (f32[16][3] camera offsets);
 `sCameraOffsets` current offsets; `sCameraRayOffsets` (f32[9][3] ray offsets); `sCameraAutoTurn`.
-`.bss`: `sCameraSmoothTarget` (f32[3] smoothed target, `Camera_UpdateFromEyeSmooth`), `sCameraDist0..CC` (four
-distances by player speed), `sCameraClearPos` (f32[3] clear camera position for mode 11).
+`.bss`: `sCameraSmoothTarget` (f32[3] smoothed target, `Camera_UpdateFromEyeSmooth`), `gCameraDist0..CC` (four
+distances by player speed), `gCameraClearPos` (f32[3] clear camera position for mode 11).
 
 ## Functions
 
@@ -50,12 +50,12 @@ distances by player speed), `sCameraClearPos` (f32[3] clear camera position for 
 | `Camera_UpdateFollow` | default follow mode fn: mode changes (7/8 look-behind, 9 free, C-button view via `Camera_FindClearBehind`), distance by player speed, quaternion slerp orbit, pull-in via `Camera_ResolveBlockedView` | table | matching (both turn rates converted through one float local, `rate`) | `Camera_UpdateFollow` (tentative) |
 | `Camera_ResolveBlockedView` | view test from camera to aim; when blocked tries 16 offsets, returns 0 clear / 1 none helps (mode 2) / 2 offset found (mode 11) / 3 | `Camera_UpdateFollow` | matching | — |
 | `Camera_RaysBlocked` | casts 9 rays (`sCameraRayOffsets`, rotated to the view) from `from` to `to` with `Collision_SegmentBlocked`; returns 0 or 1 + blocked ray; optional matrix and first ray start out | `Camera_ResolveBlockedView`, `Camera_FindClearBehind` | matching | — |
-| `Camera_SetMode` | switch camera mode: copies the table entry, sets `unk_170`, player target, distances | ~30 (main, dialog, braxis, mnem, level, tu_0A450, player TUs tu_6BA50/tu_66C50/serena) | matching (the mode 9 and mode 13 tests are `switch`es with `case 2: case 7: default:` sharing the default body: the three-node tree gives the ROM's `== 7`, `< 8`, `== N`; mode 9 stores `sCameraDist0..3` in that order via one chained assignment) | `Camera_SetMode` (tentative) |
+| `Camera_SetMode` | switch camera mode: copies the table entry, sets `unk_170`, player target, distances | ~30 (main, dialog, braxis, mnem, level, tu_0A450, player TUs tu_6BA50/tu_66C50/serena) | matching (the mode 9 and mode 13 tests are `switch`es with `case 2: case 7: default:` sharing the default body: the three-node tree gives the ROM's `== 7`, `< 8`, `== N`; mode 9 stores `gCameraDist0..3` in that order via one chained assignment) | `Camera_SetMode` (tentative) |
 | `Camera_UpdateFromEyeSmooth` | mode fn: camera at `unk_80`, looks at a 1/4-smoothed `unk_2C` | table | matching | — |
 | `Camera_UpdateBoss` | mode fn: camera beyond the player seen from `gBoss`, looks at the boss; fov 55 | table | matching | — |
 | `Camera_UpdateApproach` | mode fn (18): eases to the player, turning until each angle is within 12 | table | matching | — |
 | `Camera_FindClearBehind` | places the camera behind a target, pulling in until the view is clear; returns 0 | `Camera_UpdateFollow` | matching | — |
-| `Camera_UpdateMoveToClear` | mode 11 fn: moves to `sCameraClearPos`, then back to the previous mode (9 with button 0x2000) | table | matching | — |
+| `Camera_UpdateMoveToClear` | mode 11 fn: moves to `gCameraClearPos`, then back to the previous mode (9 with button 0x2000) | table | matching | — |
 | `Camera_UpdateFromEye` | mode fn: camera at `unk_80` looking at `unk_2C`; area 18 stops the blocking object | table | matching | — |
 | `Camera_CanLockOn` | FALSE for modes 3,4,5,8,12,18 | `Serena_Actions` | matching | — |
 | `Camera_Save` | save camera object + globals to the checkpoint copies | `Warp_Update`, `Area_ChangeStep`, `Camera_UseAreaCamera` | matching | `Camera_Save` (tentative) |
@@ -89,7 +89,7 @@ distances by player speed), `sCameraClearPos` (f32[3] clear camera position for 
 - Sizes: `gCameraModes` 0x410 (`CameraMode[20]`), `gCameraHoldPos` 0xC (`Vec3f`), `gCameraPresets` 0xC8
   (`CameraPreset[10]`), `sCameraOffsetsDefault`/`sCameraOffsetsAlt`/`sCameraOffsetsBehind` 0xC0 each (`f32[16][3]`),
   `sCameraRayOffsets` 0x6C (`f32[9][3]`; `sCameraRayOffsets+0x4`, `sCameraRayOffsets+0x8` are inside it), `sCameraSmoothTarget` 0xC
-  (`sCameraSmoothTarget+0x4`/`sCameraSmoothTarget+0x8` are its elements), `sCameraClearPos` 0xC.
+  (`sCameraSmoothTarget+0x4`/`sCameraSmoothTarget+0x8` are its elements), `gCameraClearPos` 0xC.
 - Made in this pass (pad splits/new types, layout unchanged): `CameraMode` fields in place of
   `pad_4`; new `CameraPreset`; `Object.unk_E4/E8/EC` (+ `pad_F0`) and `Object.unk_160[3]` (player's
   previous position: the camera uses `Vec3_Distance(unk_160, unk_FC)` as speed).
@@ -123,9 +123,9 @@ None (no camera function differs in `research/version_map/`); all four versions 
   Field names in the fields map (`CameraMode` → `CameraMode`, `CameraPreset` → `CameraPreset`).
 - Preset `unk_10`/`unk_12` (30/10 or 1/0) go to `sCameraTurnMinSpeed` (minimum player speed for turning)
   and `sCameraTurnIdleFrames` (frames of slow movement, counted in `gStickIdleFrames` by the player TUs).
-- `sCameraDist0..CC` stay four scalars: as an `s32[4]` five camera functions stop matching.
+- `gCameraDist0..CC` stay four scalars: as an `s32[4]` five camera functions stop matching.
 - Sizes: `gCameraModes` 0x410, `gCameraPresets` 0xC8, `gCameraHoldPos` 0xC, the three offset tables
-  0xC0, `sCameraRayOffsets` 0x6C, `sCameraSmoothTarget`/`sCameraClearPos` 0xC.
+  0xC0, `sCameraRayOffsets` 0x6C, `sCameraSmoothTarget`/`gCameraClearPos` 0xC.
 - `gCameraHold` (set by B for 80 frames, when blocked, in modes 7/8; holds the distance and
   the look point `gCameraHoldPos`) and `sCameraAutoTurn` are not named: their purpose is not clear enough.
 
@@ -154,13 +154,13 @@ button (`Game_Update`, `gContPressed & 1`) cycles 1 → 2 → 3 → 2 for Hercul
   (`DivPow2(stick, 3) * 80`), camera exactly at the player's head, fov 40, no aim target: the
   first-person look view.
 - `Camera_BehindPlayerClear` (tentative): TRUE when the segment from the point
-  `sCameraDist0` behind the player (+300 up) to the player is not blocked
+  `gCameraDist0` behind the player (+300 up) to the player is not blocked
   (`Collision_SegmentBlocked`). Only caller `Camera_UpdateFollow`, when switching to look-behind mode 7:
   if not clear, it goes to mode 11 via `Camera_FindClearBehind`.
 - `Camera_ResolveBlockedView` (tentative): tests the view from the camera to the
   aim point (`Camera_RaysBlocked`), counts blocked frames in `sCameraBlockedFrames`, and while blocked
   tries 16 offsets (`sCameraOffsets`/`sCameraOffsetsBehind`) for a clear spot: found → mode 11 with
-  `sCameraClearPos`; none → mode 2. Only caller `Camera_UpdateFollow`.
+  `gCameraClearPos`; none → mode 2. Only caller `Camera_UpdateFollow`.
 - `Camera_UpdateFromEyeSmooth` (tentative): mode 10, set for sector cameras
   (`gSectorCamera` as eye; game.c GENOBJ camera kind 1, dialog end) and by dialog camera scripts.
   Camera placed at `vars.camera.eye`, looking at a 1/4-per-frame smoothed `vars.camera.target`
@@ -174,12 +174,12 @@ button (`Game_Update`, `gContPressed & 1`) cycles 1 → 2 → 3 → 2 for Hercul
   (z `backZ` behind, y `lookHeight` up), turning to look at the player; once pitch/yaw is within 12
   of 0, that angle is held at 0 (facing +Z, level).
 - `Camera_FindClearBehind` (tentative): writes into `out` a position behind
-  `target` (aim point + `-dist` along its heading), starting at `sCameraDist0 - 100` and pulling in by
+  `target` (aim point + `-dist` along its heading), starting at `gCameraDist0 - 100` and pulling in by
   100 (down to 90) until `Camera_RaysBlocked(out, aim, …, alt = gCamera->worldPos)` is clear; at 90
   and still blocked, uses 20 behind / 200 up. Returns 0 always (stored in `jumpToClear`). Only caller
   `Camera_UpdateFollow` (look-behind with a blocked view), followed by mode 11.
 - `Camera_UpdateMoveToClear` (tentative): mode 11. Moves towards
-  `sCameraClearPos` (step 1 / 2/7 or 1/2 / 0.667), looking at the target; on arrival returns to
+  `gCameraClearPos` (step 1 / 2/7 or 1/2 / 0.667), looking at the target; on arrival returns to
   `sCameraReturnMode` (mode 9 while Z (0x2000) is held) and gives control back to the player.
 - `Camera_UpdateFromEye` (tentative): mode 12, set on player death
   (`Hercules_Die`, `Serena_Die`, Iolaus) and by GENOBJ cameras of kind 0 (`Camera_SetMode` case 12

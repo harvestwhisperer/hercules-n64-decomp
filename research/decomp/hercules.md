@@ -55,8 +55,8 @@ by object size, 0x16C–0x16F spell casts, 0x170/0x171 special attacks, 0x172/0x
 Data owned: `.rodata` float pools, jump tables and the scripted walk-path points `D_8000602C`..
 `D_800061E8` (38 `Vec3f`, now `static const` in C); `.data` `gHerculesDialogs` (idle-form dialog per
 area), `sMagicWindup`..`sMagicFlashStep` (the running spell: wind-up, started, damage, effect function,
-duration, range, mode flags), `sHerculesStepAPlayed`/`sHerculesStepBPlayed` (footstep flags); `.bss` `gHerculesPaths`
-(8 walk paths, `WalkPath[8]`, 0x380 bytes up to Serena's `gSerenaPath`).
+duration, range, mode flags), `sHerculesStepAPlayed`/`sHerculesStepBPlayed` (footstep flags); `.bss` `sHerculesPaths`
+(8 walk paths, `WalkPath[8]`, 0x380 bytes up to Serena's `sSerenaPath`).
 
 ## Object views (ObjectVars)
 
@@ -105,7 +105,7 @@ GENOBJ cameras `vars.genObjCamera`, floor surface `vars.surface.color[]`, the sp
 | `Hercules_Spells` | magic items on the C buttons in magic mode (`unk_3C`): C-up item 60 (0x16E, `FireSpell_Create`), C-down 62 (0x16F, `IceSpell_Create`), C-left 59 (0x16C, `EarthSpell_Create`), C-right 61 (0x16D, `LightningSpell_Create`); wind-up, duration, damage and range in `sMagicWindup..sMagicFlashStep`; hits enemies in range or in view (`gSpellTargets`) once; no charge: sound 0x80 | `Hercules_Update` | matching (all versions) | `Hercules_Spells` (tentative, behaviour only) |
 | `Hercules_TakeHit` | hit taken: drops/releases held objects, stagger 0x14A/0x14B adding damage to `unk_68`; at 200 knocked down 0x13E/0x13F (`unk_84`) | `Hercules_ScanContacts`, `tu_56610/Arrow_Update`, `tu_0A450/Obj_HitPlayerInRange`, `tu_7A8B0/ParticleGen_UpdateShots` | matching | `Hercules_TakeHit` (tentative) |
 | `Hercules_LockedUpdate` | update with the controls locked: idle 0x156, stay on the floor, `Trigger_Update(1)` | `tu_0A450/Player_TakeControl` (as `unk_170`) | matching | — |
-| `Hercules_WalkPath` | walk the scripted path `gHerculesPaths[unk_60]`, point `unk_5C` (run 0x159, speed 0x616); at the end give control back (one point early in a demo, then `gDemoEnded = 1`) | `unk_170` from `Hercules_UpdateSector`, `Hercules_InitPaths`; `tu_0A450/Area_Enter`, `Player_WarpTo`, `Player_GiveControl`, `Warp_Update` | matching | `Hercules_WalkPath` (tentative) |
+| `Hercules_WalkPath` | walk the scripted path `sHerculesPaths[unk_60]`, point `unk_5C` (run 0x159, speed 0x616); at the end give control back (one point early in a demo, then `gDemoEnded = 1`) | `unk_170` from `Hercules_UpdateSector`, `Hercules_InitPaths`; `tu_0A450/Area_Enter`, `Player_WarpTo`, `Player_GiveControl`, `Warp_Update` | matching | `Hercules_WalkPath` (tentative) |
 | `Hercules_InitPaths` | walk paths per area (0: 2 paths, 0x2E: 3, 0xC: 2, 1: 6, 2: 2, 0x30: 1 path of 9 points, starts walking) | `Hercules_Create`, `Hercules_Init` | matching | `Hercules_InitPaths` (tentative) |
 | `Hercules_Footsteps` | footsteps by animation (walk/run/sprint/climb frames), swim splashes 0x172/0x173 (bank 2), wade 0x176 sound 0x5D; surface 0x8B uses bank 1 | `Hercules_Update`, `Hercules_WalkPath` | matching | `Hercules_Footsteps` (tentative) |
 
@@ -137,7 +137,7 @@ Totals: 24 functions, all matching.
 | `Hercules_InitPaths` | `Hercules_InitPaths` | tentative | as `Serena_InitPath` (several paths) |
 | `Hercules_Footsteps` | `Hercules_Footsteps` | tentative | as `Serena_Footsteps` |
 | `gHerculesDialogs` | `gHerculesDialogs` | tentative | per-area `DLHERC_*` names (as `gSerenaDialogs`) |
-| `gHerculesPaths` | `gHerculesPaths` | tentative | walked by `Hercules_WalkPath` |
+| `sHerculesPaths` | `sHerculesPaths` | tentative | walked by `Hercules_WalkPath` |
 
 ## Proposed atlas changes
 
@@ -148,8 +148,8 @@ Totals: 24 functions, all matching.
   bytes later while the strings stay at 0x800056E0: the object boundary is at 0x800056E0. This
   TU's `.rodata` should start there (owner `tu_6BA50`; new labels per string, `D_80005760` goes).
   Then the strings can be written in C with `gHerculesDialogs`.
-- `gHerculesDialogs`: `char *[64]` (0x100); `gHerculesPaths`: `WalkPath[8]` (0x380; labels
-  `gHerculesPaths+0x4`..`gHerculesPaths+0x234` are inside it); `D_8000602C`..`D_800061E8`: `Vec3f` each (0xC),
+- `gHerculesDialogs`: `char *[64]` (0x100); `sHerculesPaths`: `WalkPath[8]` (0x380; labels
+  `sHerculesPaths+0x4`..`sHerculesPaths+0x234` are inside it); `D_8000602C`..`D_800061E8`: `Vec3f` each (0xC),
   now `static const` in C.
 - `sMagicEffect` (`void (*)(Object *)`) is declared in `tu_6BA50.h`: `atlas.py lint` reads a
   function-pointer `extern` in `src/` as a prototype.

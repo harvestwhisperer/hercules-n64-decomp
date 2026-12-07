@@ -8,18 +8,18 @@ static s32 sAmbientKind4Frames[4]; /* kind 4 animation frames (texture resources
 static s32 sFireSpellRingImage;
 static s32 sMayorGlowImages[1]; /* texture list of the MayorGlow_Create object */
 s32 gCyclopsShockwaveImage; /* texture of the CyclopsShockwave_Create object, loaded by Mojo_LoadLevel */
-s32 sAmbientKind8Frames[4]; /* kind 8 animation frames */
-s32 sAmbientKind10Frames[4]; /* kind 0x10 animation frames */
-AmbientParticle *sAmbientParticles; /* ambient particles */
-s32 sAmbientKind1Frames[5]; /* kind 1 animation frames */
-f32 (*sWeatherCells)[3]; /* 15 x 15 grid of weather cell offsets */
+s32 gAmbientKind8Frames[4]; /* kind 8 animation frames */
+s32 gAmbientKind10Frames[4]; /* kind 0x10 animation frames */
+AmbientParticle *gAmbientParticles; /* ambient particles */
+s32 gAmbientKind1Frames[5]; /* kind 1 animation frames */
+f32 (*gWeatherCells)[3]; /* 15 x 15 grid of weather cell offsets */
 s32 gSpellEffectCount; /* live spell effect objects (ring, column, shock wave); frees alloc tag 0xD at 0 */
-s32 sFireSpellImages[5];
-s32 sShockwaveImage[1];
-s32 sIceBeamImage[1];
-s32 sAmbientKind2Frames[6]; /* kind 2 animation frames */
+s32 gFireSpellImages[5];
+s32 gShockwaveImage[1];
+s32 gIceBeamImage[1];
+s32 gAmbientKind2Frames[6]; /* kind 2 animation frames */
 Object *gHitEffect; /* current hit effect of HitEffect_Create */
-s32 sLightningBoltImages[2];
+s32 gLightningBoltImages[2];
 
 #include "src/game/actors/ares.h"
 #include "src/game/core/audio.h"
@@ -195,8 +195,8 @@ Object *LightningBolt_Create(Object *owner, Object *target) {
 
     SetAllocTag(13);
     Resource_LoadModelMode0(MSLOT_LIGHTNING_BOLT, MODEL_UNK_799, 0, 0);
-    sLightningBoltImages[0] = Resource_Load(IMAGE_UNK_2052);
-    sLightningBoltImages[1] = Resource_Load(IMAGE_UNK_2053);
+    gLightningBoltImages[0] = Resource_Load(IMAGE_UNK_2052);
+    gLightningBoltImages[1] = Resource_Load(IMAGE_UNK_2053);
     SetAllocTag(tag);
     obj = Obj_CreateModel(MSLOT_LIGHTNING_BOLT);
     obj->update = LightningBolt_Update;
@@ -211,7 +211,7 @@ Object *LightningBolt_Create(Object *owner, Object *target) {
     obj->vars.beam.frameCount = 2;
     obj->vars.beam.frame = 0;
     obj->vars.beam.baseAlpha = 0xFF;
-    obj->vars.beam.imageList = sLightningBoltImages;
+    obj->vars.beam.imageList = gLightningBoltImages;
     obj->vars.beam.state = 1;
     obj->vars.beam.texS = 0;
     obj->vars.beam.texT = 0;
@@ -631,7 +631,7 @@ Object *IceBeam_Create(Object *owner, Object *target) {
 
     SetAllocTag(13);
     Resource_LoadModelMode0(MSLOT_ICE_BEAM, MODEL_UNK_1263, 0, 0);
-    sIceBeamImage[0] = Resource_Load(IMAGE_UNK_1261);
+    gIceBeamImage[0] = Resource_Load(IMAGE_UNK_1261);
     SetAllocTag(tag);
     obj = Obj_CreateModel(MSLOT_ICE_BEAM);
     obj->update = IceBeam_Update;
@@ -646,7 +646,7 @@ Object *IceBeam_Create(Object *owner, Object *target) {
     obj->vars.beam.frame = 0;
     obj->vars.beam.frameCount = 1;
     obj->vars.beam.baseAlpha = 0xFF;
-    obj->vars.beam.imageList = sIceBeamImage;
+    obj->vars.beam.imageList = gIceBeamImage;
     obj->vars.beam.state = 1;
     obj->vars.beam.texS = 0;
     obj->vars.beam.texT = 0;
@@ -733,7 +733,7 @@ Object *Shockwave_Create(Object *caster) {
         tag = GetAllocTag();
         SetAllocTag(13);
         Resource_LoadModelMode0(MSLOT_SHOCKWAVE, MODEL_UNK_796_COPY, 0, 0);
-        sShockwaveImage[0] = Resource_Load(IMAGE_UNK_797_COPY);
+        gShockwaveImage[0] = Resource_Load(IMAGE_UNK_797_COPY);
         SetAllocTag(tag);
         obj = Obj_CreateModel(MSLOT_SHOCKWAVE);
         obj->update = Shockwave_Update;
@@ -757,7 +757,7 @@ Object *Shockwave_Create(Object *caster) {
         obj->vars.shockwave.frame = 0;
         obj->vars.shockwave.frameCount = 1;
         obj->vars.shockwave.baseAlpha = 0xFF;
-        obj->vars.shockwave.imageList = sShockwaveImage;
+        obj->vars.shockwave.imageList = gShockwaveImage;
         obj->vars.shockwave.texS = 0;
         obj->vars.shockwave.texT = 0;
         obj->vars.shockwave.scrollS = 0;
@@ -822,11 +822,11 @@ Object *FireSpell_Create(Object *caster) {
         tag = GetAllocTag();
         SetAllocTag(13);
         Resource_LoadModelMode0(MSLOT_FIRE_SPELL, MODEL_UNK_930, 0, 0);
-        sFireSpellImages[0] = Resource_Load(IMAGE_UNK_1030);
-        sFireSpellImages[1] = Resource_Load(IMAGE_UNK_1031);
-        sFireSpellImages[2] = Resource_Load(IMAGE_UNK_1032);
-        sFireSpellImages[3] = Resource_Load(IMAGE_UNK_1033);
-        sFireSpellImages[4] = Resource_Load(IMAGE_UNK_1034);
+        gFireSpellImages[0] = Resource_Load(IMAGE_UNK_1030);
+        gFireSpellImages[1] = Resource_Load(IMAGE_UNK_1031);
+        gFireSpellImages[2] = Resource_Load(IMAGE_UNK_1032);
+        gFireSpellImages[3] = Resource_Load(IMAGE_UNK_1033);
+        gFireSpellImages[4] = Resource_Load(IMAGE_UNK_1034);
         Resource_LoadModelMode0(MSLOT_UNK_111, MODEL_UNK_1498, 0, 0);
         sFireSpellRingImage = Resource_Load(IMAGE_UNK_931);
         SetAllocTag(tag);
@@ -853,7 +853,7 @@ Object *FireSpell_Create(Object *caster) {
         obj->vars.fireSpell.frame = 0;
         obj->vars.fireSpell.frameCount = 5;
         obj->vars.fireSpell.baseAlpha = 0xFF;
-        obj->vars.fireSpell.imageList = sFireSpellImages;
+        obj->vars.fireSpell.imageList = gFireSpellImages;
         obj->vars.fireSpell.state = 0;
         obj->vars.fireSpell.stateFrame = gFrameCount;
         obj->vars.fireSpell.minHeight = 6;
@@ -920,7 +920,7 @@ void Weather_Create(s32 state, f32 *vel, s32 kind, s32 intensity) {
     f32 fx;
     s32 opaque;
 
-    cell = sWeatherCells = malloc(15 * 15 * sizeof(f32[3]));
+    cell = gWeatherCells = malloc(15 * 15 * sizeof(f32[3]));
     for (i = 0, x = -1005; i < 15; i++, x += 134) {
         for (j = 0, fx = x, z = -1005; j < 15; j++, z += 134) {
             s32 shift;
@@ -1230,7 +1230,7 @@ s32 Weather_Draw(Object *obj) {
         quad[3][1] = -y;
     }
 
-    cell = sWeatherCells;
+    cell = gWeatherCells;
     for (i = 0; i < 15 * 15; i++) {
         (*cell)[0] += camDelta[0] + obj->worldPos[0];
         (*cell)[1] += camDelta[1] + obj->worldPos[1];
@@ -3291,27 +3291,27 @@ void Ambient_Create(s32 mode, s32 kinds, s32 grid) {
             break;
     }
     p = malloc(obj->vars.ambient.particleCount * sizeof(AmbientParticle));
-    sAmbientParticles = p;
+    gAmbientParticles = p;
     if (kinds & 1) {
-        sAmbientKind1Frames[0] = Resource_Load(IMAGE_UNK_856);
-        sAmbientKind1Frames[1] = Resource_Load(IMAGE_UNK_857);
-        sAmbientKind1Frames[2] = Resource_Load(IMAGE_UNK_858);
-        sAmbientKind1Frames[3] = Resource_Load(IMAGE_UNK_859);
-        sAmbientKind1Frames[4] = Resource_Load(IMAGE_UNK_860);
+        gAmbientKind1Frames[0] = Resource_Load(IMAGE_UNK_856);
+        gAmbientKind1Frames[1] = Resource_Load(IMAGE_UNK_857);
+        gAmbientKind1Frames[2] = Resource_Load(IMAGE_UNK_858);
+        gAmbientKind1Frames[3] = Resource_Load(IMAGE_UNK_859);
+        gAmbientKind1Frames[4] = Resource_Load(IMAGE_UNK_860);
     }
     if (kinds & 2) {
-        sAmbientKind2Frames[0] = Resource_Load(IMAGE_UNK_924);
-        sAmbientKind2Frames[1] = Resource_Load(IMAGE_UNK_925);
-        sAmbientKind2Frames[2] = Resource_Load(IMAGE_UNK_926);
-        sAmbientKind2Frames[3] = Resource_Load(IMAGE_UNK_927);
-        sAmbientKind2Frames[4] = Resource_Load(IMAGE_UNK_928);
-        sAmbientKind2Frames[5] = Resource_Load(IMAGE_UNK_929);
+        gAmbientKind2Frames[0] = Resource_Load(IMAGE_UNK_924);
+        gAmbientKind2Frames[1] = Resource_Load(IMAGE_UNK_925);
+        gAmbientKind2Frames[2] = Resource_Load(IMAGE_UNK_926);
+        gAmbientKind2Frames[3] = Resource_Load(IMAGE_UNK_927);
+        gAmbientKind2Frames[4] = Resource_Load(IMAGE_UNK_928);
+        gAmbientKind2Frames[5] = Resource_Load(IMAGE_UNK_929);
     }
     if (kinds & 8) {
-        sAmbientKind8Frames[0] = Resource_Load(IMAGE_UNK_476);
-        sAmbientKind8Frames[1] = Resource_Load(IMAGE_UNK_477);
-        sAmbientKind8Frames[2] = Resource_Load(IMAGE_UNK_478);
-        sAmbientKind8Frames[3] = Resource_Load(IMAGE_UNK_479);
+        gAmbientKind8Frames[0] = Resource_Load(IMAGE_UNK_476);
+        gAmbientKind8Frames[1] = Resource_Load(IMAGE_UNK_477);
+        gAmbientKind8Frames[2] = Resource_Load(IMAGE_UNK_478);
+        gAmbientKind8Frames[3] = Resource_Load(IMAGE_UNK_479);
     }
     if (kinds & 4) {
         sAmbientKind4Frames[0] = Resource_Load(IMAGE_UNK_1480);
@@ -3320,10 +3320,10 @@ void Ambient_Create(s32 mode, s32 kinds, s32 grid) {
         sAmbientKind4Frames[3] = Resource_Load(IMAGE_UNK_1486);
     }
     if (kinds & 0x10) {
-        sAmbientKind10Frames[0] = Resource_Load(IMAGE_UNK_1481);
-        sAmbientKind10Frames[1] = Resource_Load(IMAGE_UNK_1483);
-        sAmbientKind10Frames[2] = Resource_Load(IMAGE_UNK_1485);
-        sAmbientKind10Frames[3] = Resource_Load(IMAGE_UNK_1487);
+        gAmbientKind10Frames[0] = Resource_Load(IMAGE_UNK_1481);
+        gAmbientKind10Frames[1] = Resource_Load(IMAGE_UNK_1483);
+        gAmbientKind10Frames[2] = Resource_Load(IMAGE_UNK_1485);
+        gAmbientKind10Frames[3] = Resource_Load(IMAGE_UNK_1487);
     }
     /* Waits for the PI to be idle; i is then 0. */
     while ((i = osPiGetStatus()) != 0) {
@@ -3356,7 +3356,7 @@ void Ambient_Create(s32 mode, s32 kinds, s32 grid) {
             switch (kind) {
                 case 1:
                     p->type = 1;
-                    p->frames = sAmbientKind1Frames;
+                    p->frames = gAmbientKind1Frames;
                     p->frameCount = 5;
                     p->frame = RandRange(0, 5);
                     p->timer = 4;
@@ -3370,7 +3370,7 @@ void Ambient_Create(s32 mode, s32 kinds, s32 grid) {
                     break;
                 case 2:
                     p->type = 2;
-                    p->frames = sAmbientKind2Frames;
+                    p->frames = gAmbientKind2Frames;
                     p->frameCount = 6;
                     p->frame = RandRange(0, 6);
                     p->timer = 10;
@@ -3398,7 +3398,7 @@ void Ambient_Create(s32 mode, s32 kinds, s32 grid) {
                     break;
                 case 0x10:
                     p->type = 0x10;
-                    p->frames = sAmbientKind10Frames;
+                    p->frames = gAmbientKind10Frames;
                     p->frameCount = 4;
                     p->frame = RandRange(0, 4);
                     p->timer = 5;
@@ -3412,7 +3412,7 @@ void Ambient_Create(s32 mode, s32 kinds, s32 grid) {
                     break;
                 case 8:
                     p->type = 8;
-                    p->frames = sAmbientKind8Frames;
+                    p->frames = gAmbientKind8Frames;
                     p->frameCount = 4;
                     p->frame = RandRange(0, 4);
                     p->timer = 3;
@@ -3462,7 +3462,7 @@ void Ambient_Update(Object *obj) {
         Ambient_SetMode(4, vel);
         sAmbientWindAngle = (sAmbientWindAngle + 10) & 0xFFFF;
     }
-    p = sAmbientParticles;
+    p = gAmbientParticles;
     obj->vel[0] = gAmbientDrift[0];
     obj->vel[1] = gAmbientDrift[1];
     obj->vel[2] = gAmbientDrift[2];
@@ -3682,7 +3682,7 @@ s32 Ambient_Draw(Object *obj) {
     lastType = -1;
     vtx = obj->vars.ambient.vtxBuf;
     vtx += obj->vars.ambient.particleCount * (gFrameCount & 1) * 4;
-    p = sAmbientParticles;
+    p = gAmbientParticles;
     halfW = obj->vars.ambient.halfWidth;
     fieldH = obj->vars.ambient.fieldHeight;
     Obj_SetDrawState(obj);

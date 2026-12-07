@@ -7,9 +7,9 @@ the bank/song loader, libmus scheduler callbacks for the game scheduler, sound-e
 objects, positional one-shot effects, and music/effect volume fades.
 
 Evidence:
-- **Audio thread + command queue**: `Audio_Init` creates `gAudioCmdQueue` (16 messages) and thread
-  `gAudioThread` (id 4, priority 15, entry `Audio_ThreadMain`). Its stack is the 0x800 bytes after
-  the `OSThread` (0x1B0); the stack top is the address of the command ring `gAudioCmdRing`.
+- **Audio thread + command queue**: `Audio_Init` creates `sAudioCmdQueue` (16 messages) and thread
+  `sAudioThread` (id 4, priority 15, entry `Audio_ThreadMain`). Its stack is the 0x800 bytes after
+  the `OSThread` (0x1B0); the stack top is the address of the command ring `sAudioCmdRing`.
   `Audio_SendCmd(cmd, arg)` writes `{cmd, arg}` into a 16-slot ring and posts it (called from
   7 other TUs).
 - **Commands** (jump table `jtbl_80001690`, 23 entries, each case one libmus call):
@@ -17,7 +17,7 @@ Evidence:
   | cmd | action |
   |---|---|
   | 0 / 1 / 2 | `MusSetMasterVolume(MUSFLAG_SONGS / EFFECTS / both, arg)` |
-  | 3 | play song `arg`: same song and still playing: nothing; same song ended: `MusStartSong` again; other song: stop, `Audio_LoadSong` (DMA into `gSongBuffer`), `MusStartSong`; then `MusHandleSetTempo(gSongTempo)` |
+  | 3 | play song `arg`: same song and still playing: nothing; same song ended: `MusStartSong` again; other song: stop, `Audio_LoadSong` (DMA into `sSongBuffer`), `MusStartSong`; then `MusHandleSetTempo(sSongTempo)` |
   | 4 | stop song (`MusHandleStop(h, 0)`), loaded song = -1, tempo = 0x80 |
   | 5 | effect bank 0, `MusStartEffect(arg)` |
   | 6 | `MusStartEffect2(arg, sSfxNextVolume, sSfxNextPan, 0, -1)` in the current bank, `MusHandleSetReverb(sSfxNextReverb)`, reverb reset |
@@ -31,9 +31,9 @@ Evidence:
   | 19 | `MusSetMarkerCallback(arg)` |
   | 20 | select effect bank 0/1/2 (`MusFxBankSetSingle`) |
 
-- **Banks** (`docs/rom_layout.md`): `Audio_InitMusic` DMAs bank1's pointer table to `gMusicPtrBank`
+- **Banks** (`docs/rom_layout.md`): `Audio_InitMusic` DMAs bank1's pointer table to `sMusicPtrBank`
   and calls `MusInitialize` with a `musConfig` on the stack: 24 channels, sched = game scheduler
-  `gSched`, thread priority 0x77, heap `gAudioHeap` (0x20020 bytes), ptr = `gMusicPtrBank`,
+  `gSched`, thread priority 0x77, heap `sAudioHeap` (0x20020 bytes), ptr = `sMusicPtrBank`,
   wbk = bank1 wave (cart address), fifo 0x80, 0x200 updates, 22050 Hz, 0x1000 RSP commands,
   retrace count 1, 0x60 DMA buffers of 0x100; `diskrom_handle` (+0x40) left unset. Hercules'
   `MusInitialize` reads `+0x40` (the 3.14 `diskrom_handle` field), so the config is 0x44 bytes,
@@ -117,23 +117,23 @@ All 25 functions match.
 | `gSfxVolumes0` / `gSfxVolumes1` / `gSfxVolumes2` | `gSfxVolumes0/1/2` | tentative | volume argument of `MusStartEffect2`; sizes = bank effect counts |
 | `gSongTable` | `gSongTable` | tentative | `{start, end, size}` ×18, DMA source of songs |
 | `gMusSchedCallbacks` | `gAudioSched` | tentative | `MusSetScheduler` argument |
-| `gSongHandle` / `gCurSong` / `gSongTempo` | `gSongHandle` / `gSongLoaded` / `gSongTempo` | tentative | cmds 3/4/13 |
-| `gAudioThread` | `gAudioThread` | tentative | `osCreateThread` |
-| `gAudioCmdQueue` / `gAudioCmdRing` | `gAudioCmdQueue` / `gAudioCmdRing` | tentative | `Audio_SendCmd` |
-| `gAudioHeap` | `gAudioHeap` | tentative | `musConfig.heap`, length 0x20020 = bss size |
-| `gSongBuffer` | `gSongBuffer` | tentative | `MusStartSong` argument |
-| `gMusicPtrBank` | `gMusicPtrBank` | tentative | `musConfig.ptr` (bank1 pointer table) |
+| `sSongHandle` / `sCurSong` / `sSongTempo` | `sSongHandle` / `gSongLoaded` / `sSongTempo` | tentative | cmds 3/4/13 |
+| `sAudioThread` | `sAudioThread` | tentative | `osCreateThread` |
+| `sAudioCmdQueue` / `sAudioCmdRing` | `sAudioCmdQueue` / `sAudioCmdRing` | tentative | `Audio_SendCmd` |
+| `sAudioHeap` | `sAudioHeap` | tentative | `musConfig.heap`, length 0x20020 = bss size |
+| `sSongBuffer` | `sSongBuffer` | tentative | `MusStartSong` argument |
+| `sMusicPtrBank` | `sMusicPtrBank` | tentative | `musConfig.ptr` (bank1 pointer table) |
 
 ## Proposed atlas changes
 
-- `gAudioThread` (`0x9B0`) is `OSThread` (0x1B0) + the 0x800-byte stack: add a `sAudioStack` stack
-  label (size 0x800) and size `gAudioThread` 0x1B0.
-- `gAudioCmdRing+0x4` is the `arg` field of the ring `gAudioCmdRing` (16 × 8 = 0x80; give `gAudioCmdRing`
+- `sAudioThread` (`0x9B0`) is `OSThread` (0x1B0) + the 0x800-byte stack: add a `sAudioStack` stack
+  label (size 0x800) and size `sAudioThread` 0x1B0.
+- `sAudioCmdRing+0x4` is the `arg` field of the ring `sAudioCmdRing` (16 × 8 = 0x80; give `sAudioCmdRing`
   size 0x80); `gSongTable+0x4`/`gSongTable+0x8` are fields of `gSongTable` (size 0xD8). Rows for the
   field labels could go once the data is in C.
 - Sizes: `gSfxVolumes0` 0x248, `gSfxVolumes1` 0x254, `gSfxVolumes2` 0x178, `gMusSchedCallbacks` 0xC,
   `sSfxNextReverb` 4 (`D_800B4B3C` padding), `sAudioSchedClient` 8 (`OSScClient`), `sAudioRetraceQueue`/`sAudioTaskDoneQueue`
-  0x18 (`OSMesgQueue`), `sAudioRetraceMesgBuf`/`sAudioTaskDoneMesgBuf` 0x10, `gAudioCmdQueue` 0x18, `sAudioCmdMesgBuf` 0x40
+  0x18 (`OSMesgQueue`), `sAudioRetraceMesgBuf`/`sAudioTaskDoneMesgBuf` 0x10, `sAudioCmdQueue` 0x18, `sAudioCmdMesgBuf` 0x40
   (16 `OSMesg`; the remaining 0x18 of the bss piece are unexplained).
 - Owners: `gMusicVolume`, `gMusicFadeStep`, `gSfxVolume`, `gSfxFadeStep` have no `tu`; they are written
   here (fades) and elsewhere; owner not determined.
@@ -168,7 +168,7 @@ All 25 functions match.
   `msg` (whose slot is assigned when `&msg` is expanded), so it sits in the `EMITTER_PLAY` case block.
 - `Audio_ThreadMain` is a set of per-path copies that jump2 cross-jumps: case 3 calls
   `MusStartSong`/`MusHandleSetTempo` in both arms (one shared call after the if/else lets LICM hoist
-  `gSongBuffer` into `s4`); case 17's `MusHandleAsk` arm and case 18's `handle == 0` arm repeat
+  `sSongBuffer` into `s4`); case 17's `MusHandleAsk` arm and case 18's `handle == 0` arm repeat
   `SetVolume`/`SetPan` before `goto set_reverb`; case 17 has its own stop code, case 18 is
   `if (playFx != -1) {...} else if (handle != 0) {stop}` (code reached by a goto from both cases
   would use `obj`'s register `s0`; the ROM's copies use `val`'s `s1`, which cse substitutes inside

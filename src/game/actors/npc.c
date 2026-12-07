@@ -3,10 +3,10 @@
 #include "types/actor.h"
 
 /* .bss in link order, ahead of the headers: cc1n64 emits commons in order of first declaration. */
-static s32 gCatHome[3]; /* cat home position (x, y, z) */
-static s32 gCatHomeToTarget[3]; /* cat home to target (x, y unused, z) */
-static WalkPath gChironPaths[2];
-static s32 gCatHomeHeading; /* cat home heading */
+static s32 sCatHome[3]; /* cat home position (x, y, z) */
+static s32 sCatHomeToTarget[3]; /* cat home to target (x, y unused, z) */
+static WalkPath sChironPaths[2];
+static s32 sCatHomeHeading; /* cat home heading */
 
 #include "src/game/core/audio.h"
 #include "src/game/world/collision.h"
@@ -210,17 +210,17 @@ Object *Chiron_Create(s32 x, s32 y, s32 z) {
     obj->scale[2] = 17.0f;
     ModelActor_SetAnim(obj, ANIM_UNK_309, 256);
     obj->vars.chiron.triggerIndex = Trigger_Add(obj, 6, 1, 400, 1, gChironDialogs[gCurrentArea], NULL);
-    gChironPaths[0].count = 5;
-    gChironPaths[0].pts[0] = sChironPath1[0];
-    gChironPaths[0].pts[1] = sChironPath1[1];
-    gChironPaths[0].pts[2] = sChironPath1[2];
-    gChironPaths[0].pts[3] = sChironPath1[3];
-    gChironPaths[0].pts[4] = sChironPath1[4];
-    gChironPaths[1].count = 4;
-    gChironPaths[1].pts[0] = sChironPath2[0];
-    gChironPaths[1].pts[1] = sChironPath2[1];
-    gChironPaths[1].pts[2] = sChironPath2[2];
-    gChironPaths[1].pts[3] = sChironPath2[3];
+    sChironPaths[0].count = 5;
+    sChironPaths[0].pts[0] = sChironPath1[0];
+    sChironPaths[0].pts[1] = sChironPath1[1];
+    sChironPaths[0].pts[2] = sChironPath1[2];
+    sChironPaths[0].pts[3] = sChironPath1[3];
+    sChironPaths[0].pts[4] = sChironPath1[4];
+    sChironPaths[1].count = 4;
+    sChironPaths[1].pts[0] = sChironPath2[0];
+    sChironPaths[1].pts[1] = sChironPath2[1];
+    sChironPaths[1].pts[2] = sChironPath2[2];
+    sChironPaths[1].pts[3] = sChironPath2[3];
     gDialogVars.chironPath = 0;
     if (gDialogVars.chironStarted != 0) {
         gDialogVars.chironStep = 4;
@@ -264,12 +264,12 @@ void Chiron_Update(Object *obj) {
  * the variable and advances dialog variable 1. */
 void Chiron_WalkPath(Object *obj) {
     s32 path = gDialogVars.chironPath - 1;
-    f32 dx = obj->worldPos[0] - (s32)gChironPaths[path].pts[obj->vars.chiron.pathPoint].x;
-    f32 dz = obj->worldPos[2] - (s32)gChironPaths[path].pts[obj->vars.chiron.pathPoint].z;
+    f32 dx = obj->worldPos[0] - (s32)sChironPaths[path].pts[obj->vars.chiron.pathPoint].x;
+    f32 dz = obj->worldPos[2] - (s32)sChironPaths[path].pts[obj->vars.chiron.pathPoint].z;
 
     if ((s32)sqrtf(dx * dx + dz * dz) < 100) {
         obj->vars.chiron.pathPoint++;
-        if (obj->vars.chiron.pathPoint >= gChironPaths[path].count) {
+        if (obj->vars.chiron.pathPoint >= sChironPaths[path].count) {
             obj->vars.chiron.pathPoint = 0;
             gDialogVars.chironPath = 0;
             gDialogVars.chironStep++;
@@ -493,9 +493,9 @@ void Cat_Update(Object *obj) {
     }
     if (obj->vars.cat.homeSaved == 0) {
         obj->vars.cat.homeSaved = 1;
-        gCatHome[0] = obj->worldPos[0];
-        gCatHome[1] = obj->worldPos[1];
-        gCatHome[2] = obj->worldPos[2];
+        sCatHome[0] = obj->worldPos[0];
+        sCatHome[1] = obj->worldPos[1];
+        sCatHome[2] = obj->worldPos[2];
     }
     if (obj->cooldown == 0) {
         Audio_PlaySfxAt(SFX0_UNK_48, 0, 4000.0f, obj->worldPos, 0);
@@ -505,14 +505,14 @@ void Cat_Update(Object *obj) {
         case 0:
             if (Obj_Distance(obj, gPlayer, 0, 1) < 500) {
                 if (gDialogVars.catSearch == 0) {
-                    gCatHomeHeading = obj->rotY;
-                    gCatHome[0] = obj->worldPos[0];
-                    gCatHome[1] = obj->worldPos[1];
-                    gCatHome[2] = obj->worldPos[2];
-                    gCatHomeToTarget[0] = gCatTarget[0] - gCatHome[0];
-                    gCatHomeToTarget[2] = gCatTarget[2] - gCatHome[2];
+                    sCatHomeHeading = obj->rotY;
+                    sCatHome[0] = obj->worldPos[0];
+                    sCatHome[1] = obj->worldPos[1];
+                    sCatHome[2] = obj->worldPos[2];
+                    sCatHomeToTarget[0] = gCatTarget[0] - sCatHome[0];
+                    sCatHomeToTarget[2] = gCatTarget[2] - sCatHome[2];
                     state = 1;
-                    obj->rotY = atan2s(gCatHomeToTarget[0], gCatHomeToTarget[2]);
+                    obj->rotY = atan2s(sCatHomeToTarget[0], sCatHomeToTarget[2]);
                     ModelActor_SetAnim(obj, ANIM_UNK_84, 512);
                 } else {
                     gTriggers[obj->vars.cat.triggerIndex].done = 0;
@@ -535,7 +535,7 @@ void Cat_Update(Object *obj) {
             obj->rotY = atan2s(gPlayer->worldPos[0] - obj->worldPos[0], gPlayer->worldPos[2] - obj->worldPos[2]);
             if (Obj_Distance(obj, gPlayer, 0, 1) > 2500) {
                 state = 3;
-                obj->rotY = atan2s(-gCatHomeToTarget[0], -gCatHomeToTarget[2]);
+                obj->rotY = atan2s(-sCatHomeToTarget[0], -sCatHomeToTarget[2]);
                 ModelActor_SetAnim(obj, ANIM_UNK_84, 512);
             }
             break;
@@ -546,12 +546,12 @@ void Cat_Update(Object *obj) {
             Obj_ApplyVelocity(obj);
             if (Obj_Distance(obj, gPlayer, 0, 1) < 500) {
                 state = 1;
-                obj->rotY = atan2s(gCatHomeToTarget[0], gCatHomeToTarget[2]);
-            } else if (Obj_DistanceXZ(obj, gCatHome[0], gCatHome[2]) < 100) {
-                obj->worldPos[0] = gCatHome[0];
-                obj->worldPos[1] = gCatHome[1];
-                obj->worldPos[2] = gCatHome[2];
-                obj->rotY = gCatHomeHeading;
+                obj->rotY = atan2s(sCatHomeToTarget[0], sCatHomeToTarget[2]);
+            } else if (Obj_DistanceXZ(obj, sCatHome[0], sCatHome[2]) < 100) {
+                obj->worldPos[0] = sCatHome[0];
+                obj->worldPos[1] = sCatHome[1];
+                obj->worldPos[2] = sCatHome[2];
+                obj->rotY = sCatHomeHeading;
                 ModelActor_SetAnim(obj, ANIM_UNK_83, 256);
                 state = 0;
             }

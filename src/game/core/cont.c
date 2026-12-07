@@ -9,24 +9,24 @@ static u8 sMotorStack[0x2000]; /* motor thread stack */
 static OSContStatus sContStatus[MAXCONTROLLERS];
 static OSMesg sSiLockMesgBuf[4];
 s32 gContHeld[4]; /* buttons held */
-u8 sPakPlugged; /* Controller Pak plugged, bit per port */
+u8 gPakPlugged; /* Controller Pak plugged, bit per port */
 OSMesgQueue gSiMesgQueue; /* SI events */
-u32 sContPrevButtons[4]; /* buttons held last frame */
+u32 gContPrevButtons[4]; /* buttons held last frame */
 s32 gContPressed[4]; /* buttons pressed this frame ([0]: controller 0) */
-char sPakNameBuf[0x100]; /* file name conversion buffer */
+char gPakNameBuf[0x100]; /* file name conversion buffer */
 s32 gPakNoteErr[16];
-u8 sContConnected; /* controller connected, bit per port */
-OSMesgQueue sSiLockQueue; /* SI lock (one message = free) */
+u8 gContConnected; /* controller connected, bit per port */
+OSMesgQueue gSiLockQueue; /* SI lock (one message = free) */
 OSPfs gPfs[MAXCONTROLLERS];
 s32 gContStickX[4]; /* stick x ([0]: controller 0) */
 s32 gContStickY[4]; /* stick y ([0]: controller 0) */
 OSPfsState gPakNotes[16];
-MotorCmd sMotorCmd; /* motor command */
+MotorCmd gMotorCmd; /* motor command */
 s32 D_801038F8;
-OSMesg sSiMesgBuf;
-OSMesgQueue sMotorQueue; /* motor commands */
+OSMesg gSiMesgBuf;
+OSMesgQueue gMotorQueue; /* motor commands */
 s32 gRumbleMotorOn[MAXCONTROLLERS]; /* per controller: rumble motor running */
-OSContPad sContPads[MAXCONTROLLERS];
+OSContPad gContPads[MAXCONTROLLERS];
 
 #include "src/game/core/cont.h"
 #include "src/game/ui/dialog.h"
@@ -66,8 +66,8 @@ static s32 sPakRepairTried = 0;
 /* Creates the SI lock queue, free. */
 void SiLock_Init(void) {
     sSiLockCreated = TRUE;
-    osCreateMesgQueue(&sSiLockQueue, sSiLockMesgBuf, 4);
-    osSendMesg(&sSiLockQueue, NULL, OS_MESG_NOBLOCK);
+    osCreateMesgQueue(&gSiLockQueue, sSiLockMesgBuf, 4);
+    osSendMesg(&gSiLockQueue, NULL, OS_MESG_NOBLOCK);
 }
 
 /* Takes the SI lock (blocking). */
@@ -77,12 +77,12 @@ void SiLock_Take(void) {
     if (!sSiLockCreated) {
         SiLock_Init();
     }
-    osRecvMesg(&sSiLockQueue, &msg, OS_MESG_BLOCK);
+    osRecvMesg(&gSiLockQueue, &msg, OS_MESG_BLOCK);
 }
 
 /* Releases the SI lock. */
 void SiLock_Release(void) {
-    osSendMesg(&sSiLockQueue, NULL, OS_MESG_NOBLOCK);
+    osSendMesg(&gSiLockQueue, NULL, OS_MESG_NOBLOCK);
 }
 
 /* Motor thread: starts or stops the rumble pak motor of a port on each command. */
@@ -92,7 +92,7 @@ void Rumble_MotorThread(void *arg) {
     s32 port;
 
     while (TRUE) {
-        osRecvMesg(&sMotorQueue, (OSMesg *)&msg, OS_MESG_BLOCK);
+        osRecvMesg(&gMotorQueue, (OSMesg *)&msg, OS_MESG_BLOCK);
         SiLock_Take();
         start = msg->start;
         port = msg->port;
@@ -126,17 +126,17 @@ void Rumble_MotorOn(s32 port) {
         }
     }
     if (sRumblePakFound[port] == 1) {
-        sMotorCmd.start = 1;
-        sMotorCmd.port = port;
-        osSendMesg(&sMotorQueue, &sMotorCmd, OS_MESG_BLOCK);
+        gMotorCmd.start = 1;
+        gMotorCmd.port = port;
+        osSendMesg(&gMotorQueue, &gMotorCmd, OS_MESG_BLOCK);
     }
 }
 
 /* Stops the motor of a port. */
 void Rumble_MotorOff(s32 port) {
-    sMotorCmd.start = 0;
-    sMotorCmd.port = port;
-    osSendMesg(&sMotorQueue, &sMotorCmd, OS_MESG_BLOCK);
+    gMotorCmd.start = 0;
+    gMotorCmd.port = port;
+    osSendMesg(&gMotorQueue, &gMotorCmd, OS_MESG_BLOCK);
 }
 
 /* Stops the motor of a port directly (pre-NMI). */
@@ -160,33 +160,33 @@ u8 Cont_Read(s32 port) {
     osContStartReadData(&gSiMesgQueue);
     osRecvMesg(&gSiMesgQueue, NULL, OS_MESG_BLOCK);
     SiLock_Release();
-    osContGetReadData(sContPads);
-    if (sContConnected & 1) {
+    osContGetReadData(gContPads);
+    if (gContConnected & 1) {
         u32 *prev;
 
-        buttons = sContPads[CONTROLLER_1].button;
-        prev = &sContPrevButtons[CONTROLLER_1];
+        buttons = gContPads[CONTROLLER_1].button;
+        prev = &gContPrevButtons[CONTROLLER_1];
         gContHeld[CONTROLLER_1] = buttons;
-        gContStickX[CONTROLLER_1] = sContPads[CONTROLLER_1].stick_x;
-        gContStickY[CONTROLLER_1] = sContPads[CONTROLLER_1].stick_y;
+        gContStickX[CONTROLLER_1] = gContPads[CONTROLLER_1].stick_x;
+        gContStickY[CONTROLLER_1] = gContPads[CONTROLLER_1].stick_y;
         gContPressed[CONTROLLER_1] = (buttons ^ *prev) & buttons;
         *prev = buttons;
     }
     if (gContPressed[CONTROLLER_1] & Z_TRIG) {
         gZLatch = TRUE;
     }
-    return sContConnected;
+    return gContConnected;
 }
 
 /* Initialises the controllers, the motor thread and the Controller Pak of port 0. */
 void Cont_Init(void) {
-    osCreateMesgQueue(&gSiMesgQueue, &sSiMesgBuf, 1);
+    osCreateMesgQueue(&gSiMesgQueue, &gSiMesgBuf, 1);
     osSetEventMesg(OS_EVENT_SI, &gSiMesgQueue, (OSMesg)1);
-    osCreateMesgQueue(&sMotorQueue, sMotorMesgBuf, 1);
+    osCreateMesgQueue(&gMotorQueue, sMotorMesgBuf, 1);
     osCreateThread(&sMotorThread, 8, Rumble_MotorThread, NULL, sMotorStack + sizeof(sMotorStack), 15);
     osStartThread(&sMotorThread);
-    osContInit(&gSiMesgQueue, &sContConnected, sContStatus);
-    osPfsIsPlug(&gSiMesgQueue, &sPakPlugged);
+    osContInit(&gSiMesgQueue, &gContConnected, sContStatus);
+    osPfsIsPlug(&gSiMesgQueue, &gPakPlugged);
     gPakReady = FALSE;
     Pak_Identify();
 }
@@ -200,7 +200,7 @@ s32 Pak_Identify(void) {
     sRumblePakFound[port] = FALSE;
     gRumbleMotorOn[port] = FALSE;
     D_800AE014[port] = 0;
-    if (sPakPlugged & (1 << port)) {
+    if (gPakPlugged & (1 << port)) {
         ret = osPfsInitPak(&gSiMesgQueue, &gPfs[port], port);
         if (ret == PFS_ERR_ID_FATAL || ret == PFS_ERR_DEVICE) {
             if (ret == PFS_ERR_ID_FATAL) {
@@ -209,7 +209,7 @@ s32 Pak_Identify(void) {
             } else {
                 gPakDamaged = FALSE;
             }
-            sPakPlugged &= ~(1 << port);
+            gPakPlugged &= ~(1 << port);
             if (osMotorInit(&gSiMesgQueue, &gPfs[port], port) == 0) {
                 result = 2;
                 Rumble_MotorOff(port);
@@ -231,12 +231,12 @@ s32 Pak_GetFilesUsed(s32 init) {
 
 /* Controller connected in a port. */
 s32 Cont_IsConnected(s32 port) {
-    return sContConnected & (1 << port);
+    return gContConnected & (1 << port);
 }
 
 /* Controller Pak plugged in a port. */
 s32 Pak_IsPlugged(s32 port) {
-    return sPakPlugged & (1 << port);
+    return gPakPlugged & (1 << port);
 }
 
 /* Rumble pak found in a port. */
@@ -247,7 +247,7 @@ s32 Rumble_IsPresent(s32 port) {
 /* Polls the pak bits and returns whether a pak is plugged in a port. */
 s32 Pak_PollPlugged(s32 port) {
     Pak_Lock();
-    osPfsIsPlug(&gSiMesgQueue, &sPakPlugged);
+    osPfsIsPlug(&gSiMesgQueue, &gPakPlugged);
     Pak_Unlock();
     return Pak_IsPlugged(port);
 }
@@ -255,13 +255,13 @@ s32 Pak_PollPlugged(s32 port) {
 /* Polls the pak bits and probes for a rumble pak in a port; returns whether one was found. */
 s32 Rumble_Probe(s32 port) {
     Pak_Lock();
-    osPfsIsPlug(&gSiMesgQueue, &sPakPlugged);
+    osPfsIsPlug(&gSiMesgQueue, &gPakPlugged);
     Pak_Unlock();
     if (osMotorInit(&gSiMesgQueue, &gPfs[port], port) == 0) {
         Rumble_MotorOff(port);
         sRumblePakFound[port] = TRUE;
         gPakDamaged = FALSE;
-        sPakPlugged &= ~(1 << port);
+        gPakPlugged &= ~(1 << port);
     } else {
         sRumblePakFound[port] = FALSE;
     }
@@ -270,7 +270,7 @@ s32 Rumble_Probe(s32 port) {
 
 /* Clears the pak bit of a port. */
 void Pak_ClearPlugged(s32 port) {
-    sPakPlugged &= ~(1 << port);
+    gPakPlugged &= ~(1 << port);
 }
 
 s32 Rumble_MotorInit(s32 port) {
@@ -421,7 +421,7 @@ s32 Pak_Scan(s32 init) {
     s32 i;
     s32 result;
 
-    osPfsIsPlug(&gSiMesgQueue, &sPakPlugged);
+    osPfsIsPlug(&gSiMesgQueue, &gPakPlugged);
     if (init) {
         gPakReady = FALSE;
         ret = osPfsInitPak(&gSiMesgQueue, &gPfs[CONTROLLER_1], CONTROLLER_1);
@@ -431,7 +431,7 @@ s32 Pak_Scan(s32 init) {
             } else {
                 gPakDamaged = FALSE;
             }
-            sPakPlugged &= ~1;
+            gPakPlugged &= ~1;
             return FALSE;
         }
         gPakDamaged = FALSE;
@@ -454,10 +454,10 @@ s32 Pak_Scan(s32 init) {
     return result;
 }
 
-/* Converts an ASCII name to Controller Pak characters in sPakNameBuf (lower case as upper
+/* Converts an ASCII name to Controller Pak characters in gPakNameBuf (lower case as upper
  * case, unknown characters as code 0x30). */
 char *Pak_EncodeName(char *src) {
-    char *dst = sPakNameBuf;
+    char *dst = gPakNameBuf;
     char *p;
     u8 c;
     u8 upper;
@@ -476,10 +476,10 @@ char *Pak_EncodeName(char *src) {
         p = (p != NULL) ? (char *)(p - gPakCharTable + 15) : (char *)0x30;
         *dst++ = (s32)p;
     } while (c != 0);
-    return sPakNameBuf;
+    return gPakNameBuf;
 }
 
-/* Converts up to `len` Controller Pak characters to ASCII in sPakNameBuf. */
+/* Converts up to `len` Controller Pak characters to ASCII in gPakNameBuf. */
 char *Pak_DecodeName(u8 *src, s32 len) {
     char *dst;
     char ch;
@@ -488,8 +488,8 @@ char *Pak_DecodeName(u8 *src, s32 len) {
     u8 *p;
 
     i = 0;
-    memset(sPakNameBuf, 0, sizeof(sPakNameBuf));
-    for (p = src, dst = sPakNameBuf; i < len; i++) {
+    memset(gPakNameBuf, 0, sizeof(gPakNameBuf));
+    for (p = src, dst = gPakNameBuf; i < len; i++) {
         c = *p++;
         if (c == 0) {
             break;
@@ -498,7 +498,7 @@ char *Pak_DecodeName(u8 *src, s32 len) {
         *dst++ = ch;
         *dst = '\0';
     }
-    return sPakNameBuf;
+    return gPakNameBuf;
 }
 
 /* Free bytes on the Controller Pak of port 0. */

@@ -2,7 +2,7 @@
 #include "ultra64.h"
 
 /* .bss in link order, ahead of the headers: cc1n64 emits commons in order of first declaration. */
-static s32 gFadeLevel; /* fade level: 0 (clear) .. 255 (opaque) */
+static s32 sFadeLevel; /* fade level: 0 (clear) .. 255 (opaque) */
 static s32 D_80145E44;
 static s32 D_80145E48[11];
 
@@ -118,7 +118,7 @@ void Fade_ResetDissolve(void) {
 void Fade_DrawBlack(void) {
     gDPPipeSync(gDisplayListHead++);
     gDPSetAlphaCompare(gDisplayListHead++, G_AC_NONE);
-    Text_SetColorAlpha(0, 0, 0, gFadeLevel);
+    Text_SetColorAlpha(0, 0, 0, sFadeLevel);
     gDPSetCombineMode(gDisplayListHead++, G_CC_PRIMITIVE, G_CC_PRIMITIVE);
     gDPSetRenderMode(gDisplayListHead++, G_RM_CLD_SURF, G_RM_CLD_SURF2);
     gDPFillRectangle(gDisplayListHead++, 0, 0, 319, 239);
@@ -126,7 +126,7 @@ void Fade_DrawBlack(void) {
 
 /* Ends any fade. */
 void Fade_Stop(void) {
-    gFadeLevel = 0;
+    sFadeLevel = 0;
     gFadeState = FADE_NONE;
 }
 
@@ -142,22 +142,22 @@ void Fade_Update(void) {
     switch (gFadeState) {
         case FADE_NONE:
         default:
-            gFadeLevel = 0;
+            sFadeLevel = 0;
             break;
         case FADE_TO_BLACK:
-            gFadeLevel += step * 4;
-            if (gFadeLevel >= 255) {
-                gFadeLevel = 255;
+            sFadeLevel += step * 4;
+            if (sFadeLevel >= 255) {
+                sFadeLevel = 255;
                 gFadeState = FADE_BLACK;
             }
             break;
         case FADE_BLACK:
-            gFadeLevel = 255;
+            sFadeLevel = 255;
             break;
         case FADE_FROM_BLACK:
-            gFadeLevel -= step * 4;
-            if (gFadeLevel < 0) {
-                gFadeLevel = 0;
+            sFadeLevel -= step * 4;
+            if (sFadeLevel < 0) {
+                sFadeLevel = 0;
                 gFadeState = FADE_NONE;
             }
             break;
@@ -172,26 +172,26 @@ void Fade_Update(void) {
             Dissolve_Update(0, 0, 0, 0, DISSOLVE_DRAW);
             break;
         case FADE_QUAD_OUT:
-            gFadeLevel += step * 4;
-            if (gFadeLevel >= 255) {
-                gFadeLevel = 255;
+            sFadeLevel += step * 4;
+            if (sFadeLevel >= 255) {
+                sFadeLevel = 255;
                 gFadeState = FADE_QUAD_HELD;
             }
-            color[3] = gFadeLevel;
+            color[3] = sFadeLevel;
             DrawScreenGourQuad(0, 0, 320, 240, color, color, color, color, 0);
             break;
         case FADE_QUAD_HELD:
-            gFadeLevel = 255;
-            color[3] = gFadeLevel;
+            sFadeLevel = 255;
+            color[3] = sFadeLevel;
             DrawScreenGourQuad(0, 0, 320, 240, color, color, color, color, 0);
             break;
         case FADE_QUAD_IN:
-            gFadeLevel -= step * 4;
-            if (gFadeLevel < 0) {
-                gFadeLevel = 0;
+            sFadeLevel -= step * 4;
+            if (sFadeLevel < 0) {
+                sFadeLevel = 0;
                 gFadeState = FADE_NONE;
             }
-            color[3] = gFadeLevel;
+            color[3] = sFadeLevel;
             DrawScreenGourQuad(0, 0, 320, 240, color, color, color, color, 0);
             break;
     }
@@ -199,13 +199,13 @@ void Fade_Update(void) {
     if (gFadeState < FADE_DISSOLVE) {
         if (gFadeState > FADE_NONE) {
             /* The emblem mask in between, plain black when nearly clear or opaque. */
-            level = gFadeLevel;
+            level = sFadeLevel;
             if (level != 255) {
                 if (level >= 10) {
                     if (level >= 246) {
-                        gFadeLevel = 255;
+                        sFadeLevel = 255;
                         Fade_DrawBlack();
-                        gFadeLevel = level;
+                        sFadeLevel = level;
                     } else {
                         Fade_DrawEmblem();
                     }
@@ -219,7 +219,7 @@ void Fade_Update(void) {
 
 /* Draws the "H" emblem mask at the fade level. */
 void Fade_DrawEmblem(void) {
-    s32 level = gFadeLevel;
+    s32 level = sFadeLevel;
     s32 id = Resource_Load(I8_FADE_EMBLEM);
     f32 lo;
     f32 hi;

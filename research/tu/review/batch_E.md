@@ -211,7 +211,7 @@ Two alignment facts that help with judging cuts:
 
    Cut at **Npc_PushOut: high** (between the AI block and the NPC block).
    - .bss: the AI block's statics `sSatyrShootRange..D_80146593` (Satyr_InitRanges/A50/E18/56464) are
-     followed by 12 bytes of padding, and the NPC statics start at `gCatHome`
+     followed by 12 bytes of padding, and the NPC statics start at `sCatHome`
      (Cat_Update, Chiron_Create, Chiron_WalkPath). That is a new 16-aligned piece between two
      4-byte variables, the same per-object pattern as tu_46700/tu_47E30/Ares just before. So an
      object boundary lies between Satyr_Stranded and Chiron_Create. Only Npc_PushOut and
@@ -277,7 +277,7 @@ Two alignment facts that help with judging cuts:
 1. MOJO level/object loader. Mojo_LoadLevel (called from tu_0A450) walks level objects ("Too
    many warpin points.  Max %d.", "Too many GENOBJ cameras:%d", "Too many shadows. Max %d").
    Mojo_SetProperty decodes MOJO entries ("Undefined type in mojo!"). Three switches on actor type
-   (< 0x35): actor_type_load loads per-type assets once (flag array `gActorTypeLoaded`), actor_spawn
+   (< 0x35): actor_type_load loads per-type assets once (flag array `sActorTypeLoaded`), actor_spawn
    spawns by type (calls every actor/NPC init in tu_46700..tu_56610, tu_84A90, tu_85C10), and
    Actor_SetParams sets per-type fields.
 

@@ -4,9 +4,9 @@
 
 /* .bss in link order, ahead of the headers: cc1n64 emits commons in order of first declaration. */
 static s32 sMojoModelMode; /* mode passed to ModelSlot_LoadWithGeom for the template's model */
-static Object **gMojoObjectSlot; /* where the next object created is stored */
+static Object **sMojoObjectSlot; /* where the next object created is stored */
 static s32 D_8014FFD8[2];
-static s32 gActorTypeLoaded[53]; /* actor types whose resources are loaded */
+static s32 sActorTypeLoaded[53]; /* actor types whose resources are loaded */
 
 #include "src/game/actors/ares.h"
 #include "src/game/core/audio.h"
@@ -44,7 +44,7 @@ static s32 gActorTypeLoaded[53]; /* actor types whose resources are loaded */
 extern Object *gSwitchObjects[];
 extern s32 gSpawnAsDialogTarget;
 
-static s32 sMojoStoreNextObject = 0; /* the next object created is stored through gMojoObjectSlot */
+static s32 sMojoStoreNextObject = 0; /* the next object created is stored through sMojoObjectSlot */
 static s32 sMojoChestModelSlot = -1; /* model slot of the next object (ModelActor_Create), -1 = none */
 static s32 D_800B5CF8 = 0;
 static s32 D_800B5CFC = 0;
@@ -300,7 +300,7 @@ void Mojo_SetProperty(Object *tmpl, MojoChunk *chunk) {
                     sMojoStoreNextObject = 1;
                     switch (gCurrentArea) {
                         case AREA_CHASM:
-                            gMojoObjectSlot = (Object **)&gChasmTiltObject;
+                            sMojoObjectSlot = (Object **)&gChasmTiltObject;
                             break;
                         case AREA_OLYMPUS:
                         case AREA_ASTRLAIR:
@@ -616,7 +616,7 @@ void Mojo_SetProperty(Object *tmpl, MojoChunk *chunk) {
     }
 }
 
-/* Global object pointer that the next object created is stored in (gMojoObjectSlot). */
+/* Global object pointer that the next object created is stored in (sMojoObjectSlot). */
 #define SLOT(sym) ((Object **)&(sym))
 
 /* Loads a MOJO level: resource `mojoId`, texture bank `texBankId`. Unless `noPlayerStart`,
@@ -646,7 +646,7 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
     u8 unset; /* never assigned; read once below, in a value that is always 0 */
 
     for (i = 52; i >= 0; i--) {
-        gActorTypeLoaded[i] = 0;
+        sActorTypeLoaded[i] = 0;
     }
     D_800B5CF8 = 0;
     D_800B5CFC = 0;
@@ -746,9 +746,9 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                 if (sMojoStoreNextObject != 0) {
                     sMojoStoreNextObject = 0;
                     if (gCurrentArea == AREA_SEAPATH) {
-                        gMojoObjectSlot = SLOT(gSeapathObjects) + obj->vars.mojo.p[3];
+                        sMojoObjectSlot = SLOT(gSeapathObjects) + obj->vars.mojo.p[3];
                     }
-                    *gMojoObjectSlot = obj;
+                    *sMojoObjectSlot = obj;
                 }
                 flags = 0;
                 break;
@@ -933,100 +933,100 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                     switch (gCurrentArea) {
                         case AREA_CHASM:
                             if (obj->vars.mojo.p[1] == 1) {
-                                gMojoObjectSlot = SLOT(gChasmEndObject);
+                                sMojoObjectSlot = SLOT(gChasmEndObject);
                             }
                             break;
                         case AREA_TRAYCUS:
                             switch (obj->vars.mojo.p[1]) {
-                                case 0: gMojoObjectSlot = SLOT(gTraycusGate0); break;
-                                case 1: gMojoObjectSlot = SLOT(gTraycusGate1); break;
-                                case 2: gMojoObjectSlot = SLOT(gTraycusGate2); break;
-                                case 3: gMojoObjectSlot = SLOT(gTraycusGate3); break;
-                                case 4: gMojoObjectSlot = SLOT(gTraycusWheel); break;
+                                case 0: sMojoObjectSlot = SLOT(gTraycusGate0); break;
+                                case 1: sMojoObjectSlot = SLOT(gTraycusGate1); break;
+                                case 2: sMojoObjectSlot = SLOT(gTraycusGate2); break;
+                                case 3: sMojoObjectSlot = SLOT(gTraycusGate3); break;
+                                case 4: sMojoObjectSlot = SLOT(gTraycusWheel); break;
                             }
                             break;
                         case AREA_ROOM3:
                             switch (obj->vars.mojo.p[1]) {
-                                case 5: gMojoObjectSlot = SLOT(gMill1); break;
-                                case 6: gMojoObjectSlot = SLOT(gMill2); break;
+                                case 5: sMojoObjectSlot = SLOT(gMill1); break;
+                                case 6: sMojoObjectSlot = SLOT(gMill2); break;
                             }
                             break;
                         case AREA_FOREST:
                             switch (obj->vars.mojo.p[1]) {
-                                case 0: gMojoObjectSlot = SLOT(gForestKeyhole); break;
-                                case 1: gMojoObjectSlot = SLOT(gForestDoor1L); break;
-                                case 2: gMojoObjectSlot = SLOT(gForestDoor1R); break;
-                                case 3: gMojoObjectSlot = SLOT(gForestDoor1LOpen); break;
-                                case 4: gMojoObjectSlot = SLOT(gForestDoor1ROpen); break;
-                                case 5: gMojoObjectSlot = SLOT(gForestLever); break;
-                                case 6: gMojoObjectSlot = SLOT(gForestDoor2L); break;
-                                case 7: gMojoObjectSlot = SLOT(gForestDoor2R); break;
-                                case 8: gMojoObjectSlot = SLOT(gForestDoor2LOpen); break;
-                                case 9: gMojoObjectSlot = SLOT(gForestDoor2ROpen); break;
+                                case 0: sMojoObjectSlot = SLOT(gForestKeyhole); break;
+                                case 1: sMojoObjectSlot = SLOT(gForestDoor1L); break;
+                                case 2: sMojoObjectSlot = SLOT(gForestDoor1R); break;
+                                case 3: sMojoObjectSlot = SLOT(gForestDoor1LOpen); break;
+                                case 4: sMojoObjectSlot = SLOT(gForestDoor1ROpen); break;
+                                case 5: sMojoObjectSlot = SLOT(gForestLever); break;
+                                case 6: sMojoObjectSlot = SLOT(gForestDoor2L); break;
+                                case 7: sMojoObjectSlot = SLOT(gForestDoor2R); break;
+                                case 8: sMojoObjectSlot = SLOT(gForestDoor2LOpen); break;
+                                case 9: sMojoObjectSlot = SLOT(gForestDoor2ROpen); break;
                             }
                             break;
                         case AREA_ASTRLAIR:
                             switch (obj->vars.mojo.p[1]) {
-                                case 0: gMojoObjectSlot = SLOT(gAstrGong0); break;
-                                case 1: gMojoObjectSlot = SLOT(gAstrGong1); break;
-                                case 2: gMojoObjectSlot = SLOT(gAstrGong2); break;
-                                case 3: gMojoObjectSlot = SLOT(gAstrDeath); break;
-                                case 4: gMojoObjectSlot = SLOT(gAstrFire); break;
+                                case 0: sMojoObjectSlot = SLOT(gAstrGong0); break;
+                                case 1: sMojoObjectSlot = SLOT(gAstrGong1); break;
+                                case 2: sMojoObjectSlot = SLOT(gAstrGong2); break;
+                                case 3: sMojoObjectSlot = SLOT(gAstrDeath); break;
+                                case 4: sMojoObjectSlot = SLOT(gAstrFire); break;
                             }
                             break;
                         case AREA_GRYPLAIR:
                             switch (obj->vars.mojo.p[1]) {
-                                case 0: gMojoObjectSlot = SLOT(gGrypStatue0); break;
-                                case 1: gMojoObjectSlot = SLOT(gGrypStatue1); break;
-                                case 2: gMojoObjectSlot = SLOT(gGrypStatue2); break;
-                                case 3: gMojoObjectSlot = SLOT(gGrypStatue3); break;
-                                case 4: gMojoObjectSlot = SLOT(gGrypLava1); break;
-                                case 5: gMojoObjectSlot = SLOT(gGrypLava2); break;
-                                case 6: gMojoObjectSlot = SLOT(gGrypLava3); break;
-                                case 7: gMojoObjectSlot = SLOT(gGrypLava4); break;
-                                case 8: gMojoObjectSlot = SLOT(gGrypLava); break;
-                                case 9: gMojoObjectSlot = SLOT(gGrypDeath); break;
-                                case 10: gMojoObjectSlot = SLOT(gGrypPlatform); break;
-                                case 11: gMojoObjectSlot = SLOT(gGrypHurt1); break;
-                                case 12: gMojoObjectSlot = SLOT(gGrypHurt2); break;
-                                case 13: gMojoObjectSlot = SLOT(gGrypHurt3); break;
-                                case 14: gMojoObjectSlot = SLOT(gGrypHurt4); break;
+                                case 0: sMojoObjectSlot = SLOT(gGrypStatue0); break;
+                                case 1: sMojoObjectSlot = SLOT(gGrypStatue1); break;
+                                case 2: sMojoObjectSlot = SLOT(gGrypStatue2); break;
+                                case 3: sMojoObjectSlot = SLOT(gGrypStatue3); break;
+                                case 4: sMojoObjectSlot = SLOT(gGrypLava1); break;
+                                case 5: sMojoObjectSlot = SLOT(gGrypLava2); break;
+                                case 6: sMojoObjectSlot = SLOT(gGrypLava3); break;
+                                case 7: sMojoObjectSlot = SLOT(gGrypLava4); break;
+                                case 8: sMojoObjectSlot = SLOT(gGrypLava); break;
+                                case 9: sMojoObjectSlot = SLOT(gGrypDeath); break;
+                                case 10: sMojoObjectSlot = SLOT(gGrypPlatform); break;
+                                case 11: sMojoObjectSlot = SLOT(gGrypHurt1); break;
+                                case 12: sMojoObjectSlot = SLOT(gGrypHurt2); break;
+                                case 13: sMojoObjectSlot = SLOT(gGrypHurt3); break;
+                                case 14: sMojoObjectSlot = SLOT(gGrypHurt4); break;
                             }
                             break;
                         case AREA_OLYMPUS:
                             switch (obj->vars.mojo.p[1]) {
-                                case 1: gMojoObjectSlot = SLOT(gOlympusBlock1); break;
-                                case 2: gMojoObjectSlot = SLOT(gOlympusBlock2); break;
-                                case 3: gMojoObjectSlot = SLOT(gOlympusBlock3); break;
-                                case 5: gMojoObjectSlot = SLOT(gOlympusPedestal0); break;
-                                case 6: gMojoObjectSlot = SLOT(gOlympusPedestal1); break;
-                                case 7: gMojoObjectSlot = SLOT(gOlympusPedestal2); break;
-                                case 8: gMojoObjectSlot = SLOT(gOlympusPedestal3); break;
-                                case 9: gMojoObjectSlot = SLOT(gOlympusKey0); break;
-                                case 10: gMojoObjectSlot = SLOT(gOlympusKey1); break;
-                                case 11: gMojoObjectSlot = SLOT(gOlympusKey2); break;
-                                case 12: gMojoObjectSlot = SLOT(gOlympusKey3); break;
-                                case 13: gMojoObjectSlot = SLOT(gOlympusWarp1); break;
+                                case 1: sMojoObjectSlot = SLOT(gOlympusBlock1); break;
+                                case 2: sMojoObjectSlot = SLOT(gOlympusBlock2); break;
+                                case 3: sMojoObjectSlot = SLOT(gOlympusBlock3); break;
+                                case 5: sMojoObjectSlot = SLOT(gOlympusPedestal0); break;
+                                case 6: sMojoObjectSlot = SLOT(gOlympusPedestal1); break;
+                                case 7: sMojoObjectSlot = SLOT(gOlympusPedestal2); break;
+                                case 8: sMojoObjectSlot = SLOT(gOlympusPedestal3); break;
+                                case 9: sMojoObjectSlot = SLOT(gOlympusKey0); break;
+                                case 10: sMojoObjectSlot = SLOT(gOlympusKey1); break;
+                                case 11: sMojoObjectSlot = SLOT(gOlympusKey2); break;
+                                case 12: sMojoObjectSlot = SLOT(gOlympusKey3); break;
+                                case 13: sMojoObjectSlot = SLOT(gOlympusWarp1); break;
                             }
                             break;
                         case AREA_GOS:
                             switch (obj->vars.mojo.p[1]) {
-                                case 0: gMojoObjectSlot = SLOT(gGosPedestal0); break;
-                                case 1: gMojoObjectSlot = SLOT(gGosPedestal1); break;
-                                case 2: gMojoObjectSlot = SLOT(gGosPedestal2); break;
-                                case 3: gMojoObjectSlot = SLOT(gGosPedestal3); break;
-                                case 4: gMojoObjectSlot = SLOT(gGosPedestal4); break;
-                                case 5: gMojoObjectSlot = SLOT(gGosPedestal5); break;
+                                case 0: sMojoObjectSlot = SLOT(gGosPedestal0); break;
+                                case 1: sMojoObjectSlot = SLOT(gGosPedestal1); break;
+                                case 2: sMojoObjectSlot = SLOT(gGosPedestal2); break;
+                                case 3: sMojoObjectSlot = SLOT(gGosPedestal3); break;
+                                case 4: sMojoObjectSlot = SLOT(gGosPedestal4); break;
+                                case 5: sMojoObjectSlot = SLOT(gGosPedestal5); break;
                             }
                             break;
                         case AREA_SEAPATH:
-                            gMojoObjectSlot = SLOT(gSeapathObjects) + obj->vars.mojo.p[3];
+                            sMojoObjectSlot = SLOT(gSeapathObjects) + obj->vars.mojo.p[3];
                             break;
                         case AREA_ARESLAIR:
-                            gMojoObjectSlot = SLOT(gAresLairObjects) + slotIndex++;
+                            sMojoObjectSlot = SLOT(gAresLairObjects) + slotIndex++;
                             break;
                     }
-                    *gMojoObjectSlot = obj;
+                    *sMojoObjectSlot = obj;
                 }
                 flags = 0;
                 break;
@@ -1181,10 +1181,10 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
 void actor_type_load(s32 type) {
     s32 needsExtra = FALSE;
 
-    if (gActorTypeLoaded[type] != 0) {
+    if (sActorTypeLoaded[type] != 0) {
         return;
     }
-    gActorTypeLoaded[type] = 1;
+    sActorTypeLoaded[type] = 1;
     switch (type) {
         case ACTOR_GIGANTUS:
         case ACTOR_ASTERIUS:

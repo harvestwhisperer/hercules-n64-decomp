@@ -30,9 +30,9 @@ Evidence:
   step sound pair and plays them at frames 8 and 24 of the walk animation 0x136.
 
 `.data` owned: `gChironDialogs` (Chiron dialog by area), `gCatTarget` (s32[3], the cat's target
--7800, 1800, 1600), `gNpcStepAPlayed`/`gNpcStepBPlayed` (footstep flags). `.bss` owned: `gCatHome`
-(s32[3] cat home), `gCatHomeToTarget` (s32[3] home → target, y unused), `gChironPaths` (two
-`WalkPath` paths of Chiron), `gCatHomeHeading` (cat home heading). The nine `Vec3f` constants
+-7800, 1800, 1600), `gNpcStepAPlayed`/`gNpcStepBPlayed` (footstep flags). `.bss` owned: `sCatHome`
+(s32[3] cat home), `sCatHomeToTarget` (s32[3] home → target, y unused), `sChironPaths` (two
+`WalkPath` paths of Chiron), `sCatHomeHeading` (cat home heading). The nine `Vec3f` constants
 `D_80003F84..D_80003FE4` are Chiron's path points (static const in `Chiron_Create`).
 
 ## Functions
@@ -88,7 +88,7 @@ in `Hephaestus_Talk` (`Dialog_CanStart(0)`).
 | `Salmoneus_Update` | `Salmoneus_Update` | tentative | its `unk_170` |
 | `Chiron_Create` | `Chiron_Create` | tentative | `gChironDialogs` dialogs "DLCHER_*" |
 | `Chiron_Update` | `Chiron_Update` | tentative | its `unk_170` |
-| `Chiron_WalkPath` | `Chiron_WalkPath` | tentative | walks `gChironPaths[var0 - 1]` |
+| `Chiron_WalkPath` | `Chiron_WalkPath` | tentative | walks `sChironPaths[var0 - 1]` |
 | `Chiron_Wander` | `Chiron_Wander` | tentative | same pattern as `Minotaur_Wander` |
 | `Aphrodite_Create` | `Aphrodite_Create` | tentative | "DLAPHRO_FIRSTCONTACT" |
 | `Scribe_Create` | `Scribe_Create` | tentative | "DLSCRIB_FIRST"/"DLSCRIB_SAVE" |
@@ -108,7 +108,7 @@ in `Hephaestus_Talk` (`Dialog_CanStart(0)`).
 | `Obj_FadeOut` | `Obj_FadeOut` | tentative | `unk_18 -= 6`, then `destroy` |
 | `Npc_Footsteps` | `Npc_Footsteps` | tentative | step sounds at frames 8/24 |
 | `gChironDialogs` | `gChironDialogs` | tentative | "DLCHER_*" by area |
-| `gChironPaths` | `gChironPaths` | tentative | read by `Chiron_WalkPath` |
+| `sChironPaths` | `sChironPaths` | tentative | read by `Chiron_WalkPath` |
 | `gNpcDialogNames` | — | | NPC dialog names `char[][0x18]` by `unk_48` (owner `tu_0A450`) |
 
 ## Proposed atlas changes
@@ -117,8 +117,8 @@ in `Hephaestus_Talk` (`Dialog_CanStart(0)`).
   (gDialogVars+0x5C), `unk_60` (gDialogVars+0x60), `unk_CC` (gDialogVars+0xCC), `unk_D0` (gDialogVars+0xD0); offsets and
   size unchanged (done here, in `include/types/`).
 - New `WalkPath` (path: `s32 count; Vec3f pts[9]`, 0x70) in `include/types/`;
-  `gChironPaths` is `WalkPath[2]` (size 0xE0); `gCatHome` / `gCatHomeToTarget` are `s32[3]`
-  (atlas has `gCatHome+0x8`/`gCatHomeToTarget+0x8` as separate labels: remove or keep as interior).
+  `sChironPaths` is `WalkPath[2]` (size 0xE0); `sCatHome` / `sCatHomeToTarget` are `s32[3]`
+  (atlas has `sCatHome+0x8`/`sCatHomeToTarget+0x8` as separate labels: remove or keep as interior).
 - `gCatTarget` is `s32[3]` (0xC; atlas `gCatTarget+0x8` is its `[2]`).
 - `gItems+0x60` is `gItems[4][0]` (interior label of `gItems`).
 - `Obj_DistanceXZ` takes `(Object *obj, f32 x, f32 z)` (asm moves `$a1`/`$a2` to FPRs), not
@@ -149,7 +149,7 @@ Version diff line (for `docs/version_diffs.md`): `Hephaestus_Talk` — PAL passe
 - `Npc_Footsteps` matched only with the parameter copied into a local (`fx = ground`).
 - `Dummy_KnockOver`: `obj->unk_60 == -1 || obj->unk_60 == -2` gives the ROM's unsigned range test;
   `boost + 1000` written in both calls (not `boost += 1000`) fixed the register choice.
-- `Chiron_WalkPath`: index the global path array directly (`gChironPaths[path].pts[i]`), not through
+- `Chiron_WalkPath`: index the global path array directly (`sChironPaths[path].pts[i]`), not through
   a pointer.
 - `Dummy_Hit`: the 150/150/500 limits are `s32` variables (500 is loaded as an int from
   `.rodata` and converted); `(w & 0xFFFF) > 0` gives `lhu` + `bgtz`. The original has no
@@ -168,9 +168,9 @@ Version diff line (for `docs/version_diffs.md`): `Hephaestus_Talk` — PAL passe
   (kinds 0x5E-0x60, the only type 0x1E objects). Group 0x5F dummies (`gDummyThrowCount` counted by
   `Mojo_LoadLevel`, `gDummyThrowDown` knocked over) fire DLCHER_DUMMY_THROW_DONE; group 0x5E
   (`gDummyRunCount`/`gDummyRunDown`) fire DLCHER_SUCCEED while `gDummyRunTimer` ("Time Left") runs.
-- Cat: `gCatTarget` target, `gCatHome` home, `gCatHomeToTarget` home→target, `gCatHomeHeading` home heading;
-  footsteps `gNpcStepAPlayed`/`gNpcStepBPlayed`. Sizes filled (`gChironDialogs` 0x100, `gChironPaths` 0xE0).
-- `WalkPath` is also `gSerenaPath`'s type: proposed `WalkPath`.
+- Cat: `gCatTarget` target, `sCatHome` home, `sCatHomeToTarget` home→target, `sCatHomeHeading` home heading;
+  footsteps `gNpcStepAPlayed`/`gNpcStepBPlayed`. Sizes filled (`gChironDialogs` 0x100, `sChironPaths` 0xE0).
+- `WalkPath` is also `sSerenaPath`'s type: proposed `WalkPath`.
 - No evidence names the creators of models 0x2B, 0x2D, 0x37 or the three animals (models
   without names in the archive); kept as placeholders.
 

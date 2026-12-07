@@ -12,7 +12,7 @@ static ThreadCmd sRumbleTickMsg; /* timer tick message (command 0) */
 static s32 sRumblePort; /* controller port */
 static OSMesg sRumbleMesgBuf[4];
 static OSTimer sRumbleTimer;
-static OSMesgQueue gRumbleQueue; /* commands and timer ticks */
+static OSMesgQueue sRumbleQueue; /* commands and timer ticks */
 static s32 D_80145E00[13];
 
 #include "src/game/core/rumble.h"
@@ -35,17 +35,17 @@ void Rumble_Init(void) {
     sRumbleCmdNext = 0;
     sRumbleTickMsg.cmd = 0;
     sRumbleTickMsg.arg = 0;
-    osCreateMesgQueue(&gRumbleQueue, sRumbleMesgBuf, 4);
+    osCreateMesgQueue(&sRumbleQueue, sRumbleMesgBuf, 4);
     osCreateThread(&sRumbleThread, 5, Rumble_ThreadMain, NULL, sRumbleCmdRing, 15);
     osStartThread(&sRumbleThread);
-    osSetTimer(&sRumbleTimer, OS_USEC_TO_CYCLES(25000), OS_USEC_TO_CYCLES(25000), &gRumbleQueue, &sRumbleTickMsg);
+    osSetTimer(&sRumbleTimer, OS_USEC_TO_CYCLES(25000), OS_USEC_TO_CYCLES(25000), &sRumbleQueue, &sRumbleTickMsg);
 }
 
 /* Posts a command: 1 = pulse strength, 2 = duration in ticks, 3 = pulsed, 4 = start, 5 = stop. */
 void Rumble_SendCmd(s32 cmd, s32 arg) {
     sRumbleCmdRing[sRumbleCmdNext].arg = arg;
     sRumbleCmdRing[sRumbleCmdNext].cmd = cmd;
-    osSendMesg(&gRumbleQueue, &sRumbleCmdRing[sRumbleCmdNext], OS_MESG_BLOCK);
+    osSendMesg(&sRumbleQueue, &sRumbleCmdRing[sRumbleCmdNext], OS_MESG_BLOCK);
     sRumbleCmdNext++;
     if (sRumbleCmdNext == 4) {
         sRumbleCmdNext = 0;
@@ -59,7 +59,7 @@ void Rumble_ThreadMain(void *arg) {
     s32 val;
 
     while (TRUE) {
-        osRecvMesg(&gRumbleQueue, (OSMesg *)&msg, OS_MESG_BLOCK);
+        osRecvMesg(&sRumbleQueue, (OSMesg *)&msg, OS_MESG_BLOCK);
         cmd = msg->cmd;
         sRumblePort = CONTROLLER_1;
         val = msg->arg;

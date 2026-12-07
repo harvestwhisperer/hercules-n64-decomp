@@ -117,7 +117,7 @@ These were bugs in our C, not codegen differences, real in every version. All ar
 | `ModelActor_Draw` (model.c) | `gHercSheathMtxLocal` exported from node 1 | node 0 (`nodes[count * dli + 0]`) |
 | `ModelActor_Draw` (model.c) | translucent render mode `G_RM_ZB_XLU_SURF` (0x504A50) | `G_RM_ZB_CLD_SURF` (0x504B50) |
 | `Cyclops_Collide` (cyclops.c) | `fabsf` implicitly declared: passes a double, reads an int from `$v0` | float in, `$f0` out (`vecmath.h` was not included) |
-| `Cat_Update` (npc.c) | `gCatTarget`, `gCatHome` declared `f32[3]` | `s32[3]`: the data is ints, stores use `trunc.w.s`, loads `cvt.s.w` |
+| `Cat_Update` (npc.c) | `gCatTarget`, `sCatHome` declared `f32[3]` | `s32[3]`: the data is ints, stores use `trunc.w.s`, loads `cvt.s.w` |
 | `Harpy_Contact`, `Witch_Contact` | `Obj_PushOut` cast to a 3-argument call, `$a3` left over from `Obj_Distance` | passes `dist` in `$a3` (the callee divides by it) |
 | `Hercules_ScanContacts`, `Serena_ScanContacts` | `readable.dialog > 0` on a `u32` field: `beqz` | signed `blez` (the field is now `s32`) |
 | `Serena_TakeHit` | returns an unset `$v1` when `health <= 0` | no return on that path: `$v0 = obj->health` |
@@ -164,10 +164,10 @@ Checks that find this kind of bug:
 | `Draw3DSprite` | the colour bytes extracted with the shift and `&= 0xFF` as separate statements; `sMax`/`tMax` = 0x7C0 as two variables set before the depth test; an unused `f32 d[3]` for the ROM's frame; one `LoadSpriteTex32` call per depth arm, through a 4-argument function-pointer cast (the ROM passes `$a3 = 0`) |
 | `MnemWater_Update` | one call per condition pair; the second switch with a body per case (see Switches) |
 | `FrontEnd_MenuUpdate` | `case 999: break;` (compare tree); each arm of the volume test stores both globals; the stick and `L_JPAD` tests as one `\|\|`; one `state =` per case, after its if/else |
-| `Camera_SetMode` | the mode 9 and 13 tests as `switch (mode)` with `case 2: case 7: default:`; the mode 9 stores as one chain written innermost-first (`wantedDist = sCameraDist3 = ... = sCameraDist0 = ...`) |
+| `Camera_SetMode` | the mode 9 and 13 tests as `switch (mode)` with `case 2: case 7: default:`; the mode 9 stores as one chain written innermost-first (`wantedDist = gCameraDist3 = ... = gCameraDist0 = ...`) |
 | `sprintf` | `fmt` declared `char *`, not `const char *`; `if (*fmt == '%') { fmt++; switch (*fmt) ... } else *p++ = *fmt++;`; each `%Nd` case `width = N; fmt++; goto print_d;`; `(u32)strlen(p) <= width` |
 | `Dialog_LayoutText` | `char *tmp = gDialogTextTmp;` declared after `tok`, `tok = token;` just before the loop |
-| `Audio_ThreadMain` | case 3 with a `MusStartSong`/`MusHandleSetTempo` call in each arm (keeps `&gSongBuffer` in the case); cases 17 and 18 with their own volume/pan and stop code (no shared `set_volume`/`stop` labels); an unused `s32 unused[2]` in a block on `AUDIO_CMD_EMITTER_PLAY` for the frame |
+| `Audio_ThreadMain` | case 3 with a `MusStartSong`/`MusHandleSetTempo` call in each arm (keeps `&sSongBuffer` in the case); cases 17 and 18 with their own volume/pan and stop code (no shared `set_volume`/`stop` labels); an unused `s32 unused[2]` in a block on `AUDIO_CMD_EMITTER_PLAY` for the frame |
 | `Sector_Load` | `if (i == 0) ... else if (i == 1)` instead of a two-case `switch`; `if (!found) fatal_error(...); else found = FALSE;` |
 | `Thief_Contact` | the knock-back `angle = 0x4000 - ABS(angle); downTimer = ABS(angle) >> 11;` with no temporary |
 | `atanf` | one if/else-if chain ending in a single `return r;`, each branch computing the series into `r` and applying its identity in place (`r = sPi / 2.0f - r;`) |
@@ -206,7 +206,7 @@ Checks that find this kind of bug:
 | `Mnem_Update` | rock setup stores in the order floorY, radius, height, collision, weight, kind |
 | `Pak_ReadFile` | `ret = osPfsFindFile(...); if (ret == PFS_ERR_INVALID)` instead of the call in the test |
 | `Mempak_SaveCheckpoint` | `if (gPakDamaged) return 8;` first; then `if (sPakChanged \|\| sPakNoSaveFile \|\| gPakDamaged) return 8; return 17;` |
-| `Pak_DecodeName` | `i = 0` before the memset, `for (p = src, dst = sPakNameBuf; i < len; i++) { c = *p++; ...`, a `char ch` temporary |
+| `Pak_DecodeName` | `i = 0` before the memset, `for (p = src, dst = gPakNameBuf; i < len; i++) { c = *p++; ...`, a `char ch` temporary |
 | `Inventory_FillPage` | the clear loop counts up |
 | `Game_InitGlobals` | `gFrameCount`, `gSystemStringsLoaded`, the fog globals and `gFogEnabled = 1` first (stores to different globals: only the permuter and `make` see this) |
 | `Save_ReadFile` | success path `goto end;` to the `return ok;`; `"HERCULES"` as a string literal, also used by `Save_WriteSlot` (cc1n64 emits one copy, at its first use; a `static const` array would be emitted after `Save_WriteSlot`'s jump table) |
@@ -236,7 +236,7 @@ Checks that find this kind of bug:
 | `Iolaus_ScanContacts` | the readable branch as `if (anyAngle != 0) { best = dist; sel = o; } else if (Obj_InView(...)) { best = dist; sel = o; }` (see "Jumps to a new label are never cross-jumped" below); a `default: sel = NULL; break;` after the last case (see "An output reload at the end of a block" below) |
 | `Obj_FindTypeRange` | both `flag` branches end `if (t < 20) goto ret; if (t <= 32) ...`: the flag branch `goto check; goto ret;`, the else branch `{ check: if (alpha <= 0) continue; ...; if (count >= 2) continue; } ret: return obj;` (see "Returns moved out of a loop" below) |
 | `Thief_Approach`, `Wolf_Fight` | `anim` set only where it differs: the run anim first inside `if (Obj_TakeAttackSlot(obj))`, the stand anim in the inner `else` next to `speed = 256` (see "Delay slots, loop notes and reorg" below) |
-| `Cat_Update` | the cases that set an anim end with `break` to the common `obj->vars.cat.state = state;` instead of storing the state and returning; case 0's then/else as if/else; `gCatHomeHeading` stored before the `gCatHome[]` stores and both `gCatHomeToTarget[]` after them; case 3's `state = 0;` after its `ModelActor_SetAnim` call (see "Store-and-return copies of the code after a switch" below) |
+| `Cat_Update` | the cases that set an anim end with `break` to the common `obj->vars.cat.state = state;` instead of storing the state and returning; case 0's then/else as if/else; `sCatHomeHeading` stored before the `sCatHome[]` stores and both `sCatHomeToTarget[]` after them; case 3's `state = 0;` after its `ModelActor_SetAnim` call (see "Store-and-return copies of the code after a switch" below) |
 | `Hercules_Actions` | declared `s32` with bare `return;` (see "Empty delay slots before a return" below); one flag for both `switch`es (carry anim, then grab anim); `step + ANIM_...` passed straight to the anim call and stored again in `gLiftAnim`, no `anim` temp; the throw sfx and the walk/wade anim as two calls in an if/else, not a selected variable; the `gThrownObject` test as `if (A && B) blocked = TRUE; else if (C && D) blocked = TRUE;` (the ROM reloads `kind` and `gThrownObject` for the second test); `actionState = 0; return;` at the end of the moving branch; push-block stores requested, heading, delay; climb `groundState = -1` after `climb.top` |
 | `Serena_Actions` | declared `s32` with bare `return;`; `Player_ChooseAttack` and `Arrow_CreatePlayer` as two calls, `if (lockTarget != NULL) f(obj, lockTarget); else f(obj, NULL);` (see "A select that is two calls" below); `gAimTarget.` directly, no `aim` pointer; the no-target sfx as the `else` of `if (target != NULL) {...}`; the harpy/braxis/default damage tests as `switch`es; the effect test as `target->type < 30 ? target->type < 28 : TRUE` with the type-6 call first and its last argument through a local (`arg11 = 0xF;`); health-bar stores target, health, maxHealth, timer; `IN_RANGE` / `!IN_RANGE` for the strafe tests; `actionState = 0; return;` closing the lock-on and the moving branches |
 | `Area_SelectPlayerType` | both globals stored in every case (`gPlayerType = gDialogVars.playerType = K;`), no `type` variable and no `else return;` (see "Jumps to a new label are never cross-jumped" below) |
@@ -622,7 +622,7 @@ block, invert the condition (`Player_Slide`).
 
 - The ROM keeps blocks apart that our C shares through `goto` or identical case bodies:
   `ModelActor_Draw` (a second inlined player block; solved with per-case macro copies, see below),
-  `Mojo_LoadLevel` (about 50 per-case `gMojoObjectSlot` stores; solved by moving the case whose
+  `Mojo_LoadLevel` (about 50 per-case `sMojoObjectSlot` stores; solved by moving the case whose
   tail fell into the shared store so that it ends with its own stack store), `MnemWater_Update` (matched: a
   call per condition pair, `if (A) { call; growing = 1; } else if (B) { call; growing = 1; }`).
   Write the bodies out per case, and set per-case values at the end of each case so the tails

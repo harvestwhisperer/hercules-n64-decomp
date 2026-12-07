@@ -165,7 +165,7 @@ from the `ultralib` submodule (its headers; libultra itself is linked from its a
   - `src/game/core/audio` 24/25: audio command thread, songs, effect banks and sound emitters over libmus
     (`lib/libmus/src/libmus.h`)
 - [x] open from that pass: what lives in the heap's permanently reserved `0x801B5000..0x80296000`;
-  the audio thread's stack inside `gAudioThread` (thread 0x1B0 + stack 0x800) has no label.
+  the audio thread's stack inside `sAudioThread` (thread 0x1B0 + stack 0x800) has no label.
   Closed: the reserved range is six 320×240 16-bit buffers (Z buffer, both framebuffers, three
   unused) and the stack is `sAudioStack` (below).
 - [x] second pass, six workers, 15 TUs, 110 functions: 103 match in every version, 7 are C under
@@ -216,7 +216,7 @@ from the `ultralib` submodule (its headers; libultra itself is linked from its a
 - [x] open from that pass: the creators' conversion scheduling (npc, thief, `tu_54760`, witch,
   harpy, Braxis) while `Minotaur_Create` matches; arrays the atlas splits into labels
   (`gIconTable`, `gSceneLights`, `gFloorNormal`, `gWallNormal`, `gMessageColor`,
-  `gInventoryPage`, ...; element rows carry a note) until auto labels get a version prefix (below);
+  `sInventoryPage`, ...; element rows carry a note) until auto labels get a version prefix (below);
   `Obj_DistanceXZ`/`Obj_DistanceTo` take floats, which needs `Trigger.unk_14`..`unk_1C` as `f32`;
   npc's `.rodata` starts at us `0x80003EF0` (two "DLCHER_" strings now in `tu_56610`'s
   `D_80003EE8`); draw callbacks stored in `Object.update` return `s32`; `Gfx_SetupView` is called
@@ -245,14 +245,14 @@ from the `ultralib` submodule (its headers; libultra itself is linked from its a
   `tu_66C50` Iolaus (models, textures); `Object` fields used through casts (`unk_2C`..`unk_54`
   eleven MOJO parameters, `unk_B4`/`unk_B8` health, `unk_AC` an `s32 *`, `unk_5C` weapon object);
   `tu_66480.h` story slots `gGosPedestal0`..`gGosPedestal4` (and `gAresLairObjects`) hold `Object *`;
-  `gSerenaPath` (0x70 bytes) gets 11 points in area 0x3D, 0x18 bytes past its end (a game bug,
+  `sSerenaPath` (0x70 bytes) gets 11 points in area 0x3D, 0x18 bytes past its end (a game bug,
   or the pause/serena `.bss` cut is later); `ModelHeader` fields (`nodes` → `ModelNode *`,
   `textures` → `ModelTexture *`, display-list count, skeleton scale, root node); the resource TU's
   model tables still want typed declarations in `resource.h`; `ModelActor_Draw` is written with
   macros where the ROM repeats ~30 fade cases.
   Closed: `Warrior_*` and `satyr` (tentative), `hercules`/`iolaus`; the `Object` words are named
   fields (`health`, `maxHealth`, `attachMtx`, ...) or `ObjectVars` views; the pedestal and lair
-  slots are `Object *`; `gSerenaPath` is 0x70 bytes and the 11-point path overruns it
+  slots are `Object *`; `sSerenaPath` is 0x70 bytes and the 11-point path overruns it
   (`docs/game_bugs.md`); `ModelHeader` is typed and the model tables declared in `resource.h`.
   `ModelActor_Draw`'s repeated fade cases are a matching question, tier C in `tiers.csv` (step 7).
 - [x] sixth pass, six workers, 7 TUs, 306 functions: 253 match in every version, 53 are C under
@@ -326,7 +326,7 @@ from the `ultralib` submodule (its headers; libultra itself is linked from its a
     the atlas splits a struct. `D_800F3ED0` stays: `entry.s` uses it as the boot stack top
   - `gPlayerNames` starts 4 bytes later (`0x800B5F9C`, `char *[35]`, indexed `[lang * 5 + type - 1]`):
     the old label was the last of 30 face TLUT IDs; `gPauseMenu` is pause's (its `.data` piece
-    starts at it); `gContHeld` and `sContPrevButtons` are `[4]` like `gContPressed`;
+    starts at it); `gContHeld` and `gContPrevButtons` are `[4]` like `gContPressed`;
     `gWeatherDrift` is one `f32[3]` (declared in `effects.h`)
   - npc's `.rodata` starts at us `0x80003EF0`: the `DLCHER_ALPSIUS`/`DLCHER_DIALOG` strings
     (`gChironDialogs`) have rows; satyr's 18.0f before them is C

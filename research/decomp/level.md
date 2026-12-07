@@ -22,7 +22,7 @@ indices) plus the front end, the attract demo and the story pictures/credits. Ev
 - `Level_InitScripts` dispatches per area to the script setup functions that follow it; those
   create dialog triggers (`Trigger_Add`, strings "DLCHER_*" for the farm, "DLFORES_SWITCH1/2",
   "DLHIND_MNEMLAIR_READ"), attach per-frame functions (`unk_170`) to the level objects the MOJO
-  loader stored in the `D_80151xxx` slots (`mojo.c` `gMojoObjectSlot`), and read/write dialog
+  loader stored in the `D_80151xxx` slots (`mojo.c` `sMojoObjectSlot`), and read/write dialog
   variables (`gDialogVars` words: dialog variable n is word n, `DIALOG_VARS[n]`).
 - Front end: `FrontEnd_Init` (strings none; creates the controller and four sub-objects),
   `FrontEnd_Update` ("Unknown FE state:%d\n"), the main menu `FrontEnd_MenuUpdate`
@@ -41,8 +41,8 @@ indices) plus the front end, the attract demo and the story pictures/credits. Ev
   by `Level_InitScripts`, `dialog.c` and used as a marker value by `mojo.c`.
 - Owned data: `.data` `gCreditsStringsId`..`gStoryPictureIds` (credits state, `gLevelTable`, `sGosPedestalGlowColors`/
   `sOlympusGlowColors` glow colours, front-end volume flags `sSfxLevelChanged/2/4`, demo state
-  `sDemoState/8/A`, `sCurrentStory`, `gStoryDialogs`, `gStoryPictureIds`); `.bss` `gCreditsNext`
-  (next credits string), `gCreditsLines` (lines of the current credits group).
+  `sDemoState/8/A`, `sCurrentStory`, `gStoryDialogs`, `gStoryPictureIds`); `.bss` `sCreditsNext`
+  (next credits string), `sCreditsLines` (lines of the current credits group).
 
 ## Functions (ROM order)
 
@@ -130,7 +130,7 @@ Counts: 51 functions, 42 matching (all four versions build), 9 `NON_MATCHING`.
 | `gStoryDialogs` | `gStoryDialogs` | tentative | `char *[8]` → "DLSTR00_START".. used by `StoryPicture_Update` |
 | `gStoryPictureObj` | `gStoryPictureObj` | tentative | `StoryPicture_Init`, `Story_Command(3)` |
 | `gCreditsStringsId` / `gCreditsStrings` / `gCreditsLineCount` | `gCreditsStringsId` / `gCreditsStrings` / `gCreditsLineCount` | tentative | `Story_Command(5/6/7)`, `StoryPicture_Draw` |
-| `gCreditsNext` / `gCreditsLines` | `gCreditsNext` / `gCreditsLines` | tentative | `Story_Command(6)`, `Credits_Draw` |
+| `sCreditsNext` / `sCreditsLines` | `sCreditsNext` / `sCreditsLines` | tentative | `Story_Command(6)`, `Credits_Draw` |
 
 ## Proposed atlas changes
 

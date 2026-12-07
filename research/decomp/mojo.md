@@ -19,13 +19,13 @@ Evidence:
   `tools/rsc.py extract` output; counts below are over all of them).
 
 Owned data (kept as generated pieces):
-- `.data`: `sMojoStoreNextObject` (store the next object through `gMojoObjectSlot`; set by object kinds 0x5A and
+- `.data`: `sMojoStoreNextObject` (store the next object through `sMojoObjectSlot`; set by object kinds 0x5A and
   0x55), `sMojoChestModelSlot` (= -1; model slot for the next 0x24 object, set by kinds 0x52/0x4F to
   0x3A/0x3B, used through `ModelActor_Create` and reset), `D_800B5CF8`, `D_800B5CFC`, `D_800B5D00`
   (+0xC bytes; only zeroed by `Mojo_LoadLevel`, nothing reads them).
-- `.bss`: `sMojoModelMode` (mode argument of `ModelSlot_LoadWithGeom`, set by the draw class), `gMojoObjectSlot`
-  (`Object **`, where the next object goes), `gActorTypeLoaded[0x35]` (actor type resources loaded;
-  `gActorTypeLoaded+0xD0` is only its element 0x34, the start pointer of the clearing loop).
+- `.bss`: `sMojoModelMode` (mode argument of `ModelSlot_LoadWithGeom`, set by the draw class), `sMojoObjectSlot`
+  (`Object **`, where the next object goes), `sActorTypeLoaded[0x35]` (actor type resources loaded;
+  `sActorTypeLoaded+0xD0` is only its element 0x34, the start pointer of the clearing loop).
 - `.rodata`: the jump tables and floats of the functions, the four strings.
 
 Note: research/decomp/camera.md lists "mojo" callers of `ModifyCamera`, `Camera_SetSectorPreset`,
@@ -175,8 +175,8 @@ default 100/100/0/100/1/0/300; p7 (`unk_48`) is copied only for types 0x13, 0x1C
 | `Obj_CopyProps` | `Obj_CopyProps` | tentative | copies 42 Object fields, or resets them (NULL source) |
 | `Mojo_SetProperty` | `Mojo_SetProperty` | tentative | "Undefined type in mojo!"; chunk 0x03 key/value |
 | `Actor_SetParams` | `Actor_SetParams` | tentative | per-actor-type defaults vs MOJO parameters |
-| `gActorTypeLoaded` | `gActorTypeLoaded` | tentative | set per type by `actor_type_load`, cleared per level |
-| `gMojoObjectSlot` | `gMojoObjectSlot` | tentative | `*gMojoObjectSlot = obj` for named objects |
+| `sActorTypeLoaded` | `sActorTypeLoaded` | tentative | set per type by `actor_type_load`, cleared per level |
+| `sMojoObjectSlot` | `sMojoObjectSlot` | tentative | `*sMojoObjectSlot = obj` for named objects |
 | `gWarpInPoints` | `gWarpInPoints` | tentative | "Too many warpin points.  Max %d." (20) |
 | `gWarpInCount` | `gWarpInCount` | tentative | same |
 | `gGenObjCameras` | `gGenObjCameras` | tentative | "Too many GENOBJ cameras:%d" (10) |
@@ -199,7 +199,7 @@ project's style; their current names are already tentative.
   `gAresLairObjects`, `gSeapathObjects` arrays) as `s32`; they hold `Object *` (`gAresLairObjects`, `gSeapathObjects`
   are arrays indexed by a counter / `unk_38`). `Mojo_LoadLevel` casts through `SLOT()`.
 - `SwitchObj_RemovePressed` (level.h, `void (void)`) is used only as an `unk_170` marker value here.
-- Sizes: `gActorTypeLoaded` 0xD4 (0x35 words; `gActorTypeLoaded+0xD0` is its last element), `gWarpInPoints` 0x50,
+- Sizes: `sActorTypeLoaded` 0xD4 (0x35 words; `sActorTypeLoaded+0xD0` is its last element), `gWarpInPoints` 0x50,
   `gGenObjCameras` 0x28, `gShadowObjects` 0xC8.
 - New prototypes added: `ares.h` (new: `Warrior_Create`, `Warrior_LoadAnimSet2`, `Warrior_LoadAnimSet1`),
   `tu_56610.h` (new: `Satyr_Create`), `tu_0A450.h` (`AreaExit_Update`, `LevelBounds_Reset`,
@@ -233,8 +233,8 @@ Line for docs/version_diffs.md (PAL section):
     it before the loop); a `return` jumps to the function's return label, so nothing is rolled.
   - jump table 1..0x65: the ignored section types as empty cases (`0x1F, 0x2F, 0x30, 0x3F, 0x50,
     0x5F, 0x65: break;`).
-  - per-case `gMojoObjectSlot = &X` stores kept apart: the AREA_SEAPATH case before AREA_ARESLAIR,
-    so the code falling into `*gMojoObjectSlot = obj` ends with ARESLAIR's `slotIndex` stack store
+  - per-case `sMojoObjectSlot = &X` stores kept apart: the AREA_SEAPATH case before AREA_ARESLAIR,
+    so the code falling into `*sMojoObjectSlot = obj` ends with ARESLAIR's `slotIndex` stack store
     (not a slot store: no cross-jump), and the SEAPATH case cross-jumps into chunk 0x12's copy; 0x24
     clears `flags` after the store block, like 0x12, so the two tails merge.
   - the ROM's second chunk pointer (`$s3`): a `cur = chunk;` at the top of chunks 0x11, 0x12, 0x24,

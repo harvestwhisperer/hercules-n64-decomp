@@ -173,6 +173,11 @@ def cmd_lint() -> int:
             addrs[(v, a)] = r["name"]
         if r["tu"] and r["tu"] not in tus:
             warns.append(f"{where}: tu {r['tu']!r} not in tus.csv")
+        # game naming: s<Name> is file-local, g<Name> global (library names keep their own style)
+        if r["status"] != "lib" and re.match(r"[sg][A-Z0-9]", r["name"]):
+            want = {"s": "static", "g": "global"}[r["name"][0]]
+            if r["scope"] and r["scope"] != want:
+                errs.append(f"{where}: {r['name']} is {r['scope']}; the prefix says {want}")
 
     # An alias names the address of another symbol, in every version where it has one.
     for i, r in enumerate(rows, start=2):

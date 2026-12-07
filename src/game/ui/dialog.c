@@ -5,7 +5,7 @@
 #include "types/save.h"
 
 /* .bss in link order, ahead of the headers: cc1n64 emits commons in order of first declaration. */
-static Object *gDialogAnimObj; /* object being animated by the dialog */
+static Object *sDialogAnimObj; /* object being animated by the dialog */
 s32 gDialogFaceRsc[29]; /* dialog face resources, -1 = not loaded; filled with 0xFF by Game_InitGlobals */
 DialogFile *gDialogFile; /* loaded dialog file */
 char gDialogText[256]; /* text with its %TOKENS% expanded */
@@ -519,7 +519,7 @@ void Dialog_End(void) {
     if (gPlayerType != gDialogVars.playerType) {
         changed = TRUE;
         gPlayerSwitchState = 1;
-        Player_Switch(gModelSlotObj[gPlayerType], gDialogAnimObj, gDialogVars.playerType, 1);
+        Player_Switch(gModelSlotObj[gPlayerType], sDialogAnimObj, gDialogVars.playerType, 1);
         gDialogVars.playerType = gPlayerType;
     }
     if (gDialogObj->vars.dialog.savedCamTarget != NULL) {
@@ -728,17 +728,17 @@ void Dialog_Update(Object *obj) {
         anim = dlg->anims;
         for (i = 0; i < dlg->numAnims; i++) {
             if (anim[i].speed >= 0) {
-                gDialogAnimObj = gModelSlotObj[anim[i].obj];
-                ModelActor_SetAnim(gDialogAnimObj, anim[i].anim, anim[i].speed);
-                gDialogAnimObj->dialogAnim = 1;
+                sDialogAnimObj = gModelSlotObj[anim[i].obj];
+                ModelActor_SetAnim(sDialogAnimObj, anim[i].anim, anim[i].speed);
+                sDialogAnimObj->dialogAnim = 1;
                 if (anim[i].loops == 99) {
-                    ModelActor_AnimLoop(gDialogAnimObj);
-                } else if (ModelActor_AnimOnce(gDialogAnimObj) == 1) {
+                    ModelActor_AnimLoop(sDialogAnimObj);
+                } else if (ModelActor_AnimOnce(sDialogAnimObj) == 1) {
                     if (--anim[i].count <= 0) {
-                        gDialogAnimObj->dialogAnim = 0;
+                        sDialogAnimObj->dialogAnim = 0;
                         anim[i].speed *= -1;
                     } else {
-                        ModelActor_RestartAnim(gDialogAnimObj, anim[i].anim, anim[i].speed);
+                        ModelActor_RestartAnim(sDialogAnimObj, anim[i].anim, anim[i].speed);
                     }
                 }
             }
