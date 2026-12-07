@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write the initializers of the image data that lives in the game's C (fonts, textures, TLUTs).
 
-    tools/assets/code_inc.py VERSION [--out DIR]
+    PYTHONPATH=tools python3 -m libherc.code_inc VERSION [--out DIR]
 
 Every `#include "assets/code/<NAME>.inc.c"` in src/ names a data symbol of the atlas. This writes
 `<out>/assets/code/<NAME>.inc.c` (default out: build/<VERSION>/include) with the symbol's bytes

@@ -1075,7 +1075,7 @@ def render_items(items: list[dict], all_vers: list[str], kind: str) -> list[tupl
 
 def build_obj(cpath: Path, ver: str, tmp: Path, tu: str) -> Path:
     i_file = tmp / f"{ver}.i"
-    subprocess.run([sys.executable, str(ROOT / "tools/assets/code_inc.py"), ver], check=True)
+    subprocess.run([sys.executable, str(ROOT / "tools/libherc/code_inc.py"), ver], check=True)
     i_file.write_text(cpp_lines(cpath, ver, ["-P", f"-I{ROOT / 'build' / ver / 'include'}"]))
     opt = ["-O2", "-fno-builtin"] if tu.startswith("src/") else ["-O2"]
     sub = tmp / ver
@@ -1351,7 +1351,7 @@ def main() -> int:
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--keep", action="store_true", help="with --write: keep the C even when it does not match")
     ap.add_argument("--blob", action="append", default=[], metavar="NAME",
-                    help="image data: initialize NAME from assets/code/NAME.inc.c (tools/assets/code_inc.py)")
+                    help="image data: initialize NAME from assets/code/NAME.inc.c (tools/libherc/code_inc.py)")
     a = ap.parse_args()
     for b in a.blob:
         BLOBS[b] = "u8"

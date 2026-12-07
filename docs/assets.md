@@ -1,12 +1,63 @@
-# Asset extraction
+# Assets
 
-`tools/assets/extract.py` reads a ROM and writes each asset's original bytes, plus a converted
+`tools/libherc/` is the asset library: one Python package that reads every asset format of the
+game, writes the editable files the build packs back (**build**, below), and writes the
+research views (**export**: PNG, WAV, MIDI, glTF, JSON, the rest of this page). Run its tools
+from the repo root as `PYTHONPATH=tools python3 -m libherc.<tool>`.
+
+## Build: split to editable files, pack back
+
+`make split` (splat, with the segment types in `tools/splat_ext/`) writes each asset as files
+under `assets/<ver>/` (generated, gitignored), and the build packs them back into the bytes the
+spec links. Every version rebuilds byte-identical from them, and an edited file changes the ROM.
+
+| ROM data | splat segment | files in `assets/<ver>/` | packed by |
+|---|---|---|---|
+| resource archive | `rsc` (`rsc.py`) | `rsc/NNNN_<type>[_<name>].<ext>` + `rsc/rsc.json` | `libherc.rsc_pack` |
+| libmus wave banks 1–4 | `audiobank` + `audiobankwave` | `audio/bankN/bank.json` + `samples/NNN.aifc` | `libherc.banks pack` |
+| sound effect tables, songs, p1999 extra audio, header (p2000), IPL3, ROM padding | `bin` | `.bin` | (linked as is) |
+| RSP microcode | `textbin`, `databin` | `asm/<ver>/data/rsp/` | (assembled as is) |
+
+Resource archive (`libherc.rsc_split`, `rsc_pack`, `archive`, `codecs`, `deflate`): one file per
+resource, in the format of its type (`codecs.py`):
+
+| type | file |
+|---|---|
+| `tlut` | 16x16 RGBA PNG, one pixel per color (RGBA16: 5 bits per channel, alpha bit = alpha ≥ 128) |
+| `ci8` | indexed PNG: the indices are the texels; the palette is the TLUT the game draws it with (images below), for viewing only |
+| `i8` | greyscale PNG |
+| `image` | RGBA PNG; RGBA16 or RGBA32 (`bpp`) and the header's fourth word (`w3`) are in `rsc.json` |
+| `strings` | text, one `<n>\t<string>` line per string (`n` of `Strings_Get`), in the font's characters (`\xNN` for a byte without a glyph, `\\` for a backslash) |
+| `model`, `ska`, `dialog`, `mojo`, `texbank`, leftovers | `.bin`, the inflated resource |
+
+`rsc.json` lists every resource in ID order (ID, type, file, codec parameters). The split keeps
+the `.bin` of any resource whose file does not encode back to the same bytes (`raw_because`; none
+in any version). The packer encodes each file, compresses it with **zlib 1.0.8** deflate at
+level 6 and writes the archive (`docs/rom_layout.md`), padded to 32 bytes; unchanged resources
+are reused from `build/<ver>/rsc_cache/`. zlib 1.0.8 is vendored in `tools/deflate108/` (its
+deflate side; the game links its inflate side, `lib/zlib`) and built as the host tool
+`build/tools/deflate108`: modern zlib produces the same streams for about 97% of the resources,
+but 1.0.8's `_tr_tally` also ends a block early when the block looks compressible, which later
+versions compile only with `TRUNCATE_BLOCK` (56 resources in us depend on it).
+
+Wave banks (`libherc.banks`): every sample as an AIFC (VADPCM unchanged, codebook, loop; as
+exported below) and `bank.json` (header fields; per sample its file, type, base note, detune).
+Every bank of every version has one layout, which the packer writes: the module docstring.
+
+Not yet converted (packed as `.bin`): models, animations, dialog scripts, levels, texture banks,
+the sound effect tables and the songs. The export modules below decode all of them; a codec needs
+an encoder that writes the same bytes back.
+
+## Export
+
+`PYTHONPATH=tools python3 -m libherc.extract` reads a ROM and writes each asset's original bytes, plus a converted
 file where a standard format exists. Output goes to `assets/extract/<ver>/` (gitignored,
 regenerated at will). It is not under `assets/<ver>/` because `make split` empties that folder
-(splat's `asset_path`) before writing its own `.bin` segments.
+(splat's `asset_path`) before writing its own files. The export formats are views: the build does
+not read them.
 
 ```
-python3 tools/assets/extract.py [-v us|pal|p1999|p2000|all] [KIND ...|all] [-o DIR]
+PYTHONPATH=tools python3 -m libherc.extract [-v us|pal|p1999|p2000|all] [KIND ...|all] [-o DIR]
 ```
 
 Kinds: `images`, `audio`, `songs`, `mojo`, `dialog`, `strings`, `models`, `ska`. Defaults: `-v us`,
@@ -78,12 +129,12 @@ Formats: `docs/resources.md` ("Audio banks"), `vadpcm.py` docstring.
   no bank header, raw: `unbanked_10E0000.bin` (headerless VADPCM and a small table) and
   `unbanked_1920630.bin` (3 MB after the last extra sample, not identified). The headerless
   VADPCM is also decoded to `unbanked_10E0000.wav` with an **estimated** codebook (its pointer
-  bank is gone): `tools/assets/vadpcm_estimate.py` searches the order-2 predictors for which the
+  bank is gone): `tools/libherc/vadpcm_estimate.py` searches the order-2 predictors for which the
   predictor in each frame header is the one that best fits the decoded frame, as it nearly always is
   with the true codebook (the encoder picks each frame's predictor by its error). The estimate agrees in 99.3% of the 84,435 frames (the best
   codebook borrowed from any bank: 94.5%). Over four independent runs the coefficients of
   predictors 1–3 vary by less than 0.1; predictor 0's first one (8% of the frames) by up to 1,
-  so those frames may sound coloured. The coefficients are in `ESTIMATED_BOOKS` (`tools/assets/audio.py`).
+  so those frames may sound coloured. The coefficients are in `ESTIMATED_BOOKS` (`tools/libherc/audio.py`).
 - `banks.tsv`: ROM offset and size of every bank's pieces.
 
 Playback rate: libmus samples carry no rate; a sample plays at the synthesizer output rate at
@@ -274,7 +325,7 @@ the pose) relative to its parent's; between samples the glTF interpolates the qu
 
 ## Raw only, and gaps
 
-- Not extracted by this tool: the leftovers (`tools/rsc.py extract` writes every resource raw).
+- Not extracted by this tool: the leftovers (`make split` writes every resource to `assets/<ver>/rsc/`).
 - 31 animations have no known model: JSON only, relative to the bind pose (above).
 - Songs: the MIDI files leave out the libmus envelopes (above).
 - The headerless VADPCM in `p1999_extra/unbanked_10E0000.bin` decodes only with an estimated

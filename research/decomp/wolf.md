@@ -73,7 +73,7 @@ model slot.
 
 Named wolf (TU `src/game/actors/wolf`, `Wolf_*`, view `WolfVars`/`vars.wolf`), status tentative:
 no string names the species. The rendered models (us 2184, 1986, 2056 through
-`tools/assets/extract.py models`) are dogs: pointed ears, long snout with fangs, bushy tail, paw
+`tools/libherc/extract.py models`) are dogs: pointed ears, long snout with fangs, bushy tail, paw
 pads; 2184 (slot 0x23, actor id 3) has brown fur, 1986 (slot 0x25, id 46) grey fur, 2056 (slot
 0x24, id 17) is a canine skeleton. Placement in us: id 3 only in `rdthrace` (13), id 46 only in
 `smpass` (9, a mountain pass), id 17 only in `astrmaze` (7). A wild, pack-placed canine that leaps

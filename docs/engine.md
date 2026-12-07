@@ -659,9 +659,9 @@ Object scale is 256 = 1.0.
 
 ## Data formats
 
-| Format | Container | Reader | Converted by `tools/assets/extract.py` to | Details |
+| Format | Container | Reader | Converted by `tools/libherc/extract.py` to | Details |
 |---|---|---|---|---|
-| `.RSC` archive | ROM, little-endian index + zlib streams | `Rsc_LoadIndex`, `Rsc_Read` | per-entry files (`tools/rsc.py extract`) | `docs/rom_layout.md` |
+| `.RSC` archive | ROM, little-endian index + zlib streams | `Rsc_LoadIndex`, `Rsc_Read` | per-resource files (`make split`, `assets/<ver>/rsc/`) | `docs/rom_layout.md` |
 | `model` (v0x0103) | archive | `Model_Convert`, `Sector_Load`, `Geom_BuildModelTris` | glTF | `docs/resources.md` |
 | `ska` (v1.00) | archive | `ska_load`, `ska_decode_key` | JSON, glTF animation | `docs/resources.md` |
 | `mojo` | archive | `Mojo_LoadLevel` | object lists | `docs/resources.md`, `research/decomp/mojo.md` |

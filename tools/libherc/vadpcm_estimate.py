@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Estimate the codebook of headerless VADPCM (order 2, one predictor per frame-header nibble).
 
-    tools/assets/vadpcm_estimate.py VER ROM_START ROM_END [--runs 4] [--frames 600] [--iters 45]
+    PYTHONPATH=tools python3 -m libherc.vadpcm_estimate VER ROM_START ROM_END [--runs 4] [--frames 600] [--iters 45]
 
 The VADPCM encoder gives each 16-sample frame the predictor whose prediction error over the
 frame is smallest. With the right codebook, the predictor that best fits the decoded signal of a
@@ -11,7 +11,7 @@ clipped samples: it starts from every order-2 codebook of the version's pointer 
 the best, and refines them by random perturbation over windows spread across the data. Each run
 uses other windows; the result is whichever of the runs' codebooks, their mean and their median
 scores best over the whole data, printed with the spread per coefficient between runs. Needs numpy. Used for p1999's `0x10E0000` audio
-(`tools/assets/audio.py`, docs/assets.md).
+(`tools/libherc/audio.py`, docs/assets.md).
 """
 from __future__ import annotations
 
@@ -22,8 +22,8 @@ import sys
 
 import numpy as np
 
-import romdata
-import vadpcm
+from . import romdata
+from . import vadpcm
 
 NIB = np.array([n - 16 if n >= 8 else n for n in range(16)])
 

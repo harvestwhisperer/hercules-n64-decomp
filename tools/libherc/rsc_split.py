@@ -1,0 +1,89 @@
+"""Write a version's resource archive as one file per resource plus a manifest (`make split`).
+
+    PYTHONPATH=tools python3 -m libherc.rsc_split VERSION [--out DIR]
+
+The splat `rsc` segment (tools/splat_ext/rsc.py) calls `split` with the segment's bytes; the
+command line does the same from the ROM. Output, default assets/<ver>/rsc/:
+
+    NNNN_<type>[_<name>].<ext>    resource NNNN as its type's file (codecs.py), or `.bin`
+    rsc.json                      every entry in archive order: id, type, file, codec parameters
+
+An entry whose file does not encode back to the same bytes is written as `.bin` instead (the
+manifest says why), so the archive `rsc_pack` builds from a split is the ROM's.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import math
+import re
+import shutil
+from pathlib import Path
+
+from . import archive, codecs, images, romdata
+from .romdata import rsc
+
+
+def slug(s: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "_", s.lower()).strip("_")
+
+
+def contexts(ver: str, datas: list[bytes]) -> tuple[list[str], dict[int, dict], dict[int, str]]:
+    """Types, per-entry codec context (dimensions, TLUT) and names of the entries."""
+    ents = [dict(index=i, data=d, sha1=hashlib.sha1(d).hexdigest()) for i, d in enumerate(datas)]
+    types = [rsc.classify(d)[0] for d in datas]
+    ctx: dict[int, dict] = {i: {} for i in range(len(datas))}
+    for i, (t, d) in enumerate(zip(types, datas)):
+        if t == "ci8":
+            ctx[i]["dims"] = rsc.CI8_SIZES[len(d)][:2]
+        elif t == "i8":
+            side = math.isqrt(len(d))
+            ctx[i]["dims"] = (side, side)
+    for ci, (tl, _) in images.tlut_pairs(ver, ents, types).items():
+        ctx[ci].update(tlut=tl, tlut_data=datas[tl])
+    return types, ctx, images.names(ver, ents)
+
+
+def split(ver: str, blob: bytes, out: Path) -> dict:
+    datas = archive.parse(blob)
+    types, ctx, names = contexts(ver, datas)
+    if out.exists():
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
+    manifest, kept_raw = [], 0
+    for i, (t, d) in enumerate(zip(types, datas)):
+        c = codecs.codec(t)
+        stem = f"{i:04d}_{t}" + (f"_{slug(names[i])}" if i in names else "")
+        row = {"id": i, "type": t}
+        try:
+            fbytes, params = c.decode(d, ctx[i])
+            if c.encode(fbytes, params) != d:
+                raise ValueError("does not encode back to the same bytes")
+        except (ValueError, KeyError) as exc:
+            if c is not codecs.RAW:
+                row["raw_because"] = str(exc)
+                kept_raw += 1
+            c, fbytes, params = codecs.RAW, d, {}
+        row["file"] = stem + c.ext
+        row.update(params)
+        (out / row["file"]).write_bytes(fbytes)
+        manifest.append(row)
+    (out / "rsc.json").write_text(json.dumps({"version": ver, "entries": manifest}, indent=1) + "\n")
+    return {"entries": len(datas), "converted": sum(1 for r in manifest if not r["file"].endswith(".bin")),
+            "kept_raw": kept_raw}
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("version", choices=romdata.VERSIONS)
+    ap.add_argument("--out", type=Path)
+    a = ap.parse_args()
+    out = a.out or romdata.ROOT / "assets" / a.version / "rsc"
+    s = split(a.version, romdata.segment(a.version, "rsc"), out)
+    print(f"{a.version}: {s['entries']} resources, {s['converted']} converted, {s['kept_raw']} kept raw")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

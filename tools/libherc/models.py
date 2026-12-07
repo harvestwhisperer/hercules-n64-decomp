@@ -21,9 +21,9 @@ from pathlib import Path
 import png
 from n64img import image as n64
 
-import images
-import romdata
-from romdata import rsc
+from . import images
+from . import romdata
+from .romdata import rsc
 
 MODEL_VERSION = 0x0103
 CMD_LEN = {0: 3, 1: 2, 2: 6, 3: 6, 4: 3, 5: 5, 6: 8}  # 0xFF ends the stream
@@ -274,7 +274,7 @@ class Gltf:
 
     def __init__(self):
         self.bin = bytearray()
-        self.j: dict = {"asset": {"version": "2.0", "generator": "hercules-decomp tools/assets/models.py"},
+        self.j: dict = {"asset": {"version": "2.0", "generator": "hercules-decomp tools/libherc/models.py"},
                         "scene": 0, "scenes": [{"nodes": []}], "nodes": [], "buffers": [{"byteLength": 0}],
                         "bufferViews": [], "accessors": []}
 

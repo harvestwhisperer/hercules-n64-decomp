@@ -15,9 +15,9 @@ import json
 import struct
 from pathlib import Path
 
-import models
-import romdata
-from romdata import rsc
+from . import models
+from . import romdata
+from .romdata import rsc
 
 TWO_PI = 6.283185307179586
 

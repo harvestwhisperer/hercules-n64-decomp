@@ -189,7 +189,7 @@ Matching notes:
 
 ## Identification pass (data)
 
-Evidence from the English dialog files (`tools/rsc.py extract`, every `DialogOp`/`DialogCond` on a
+Evidence from the English dialog files (`make split`: `assets/us/rsc/`, every `DialogOp`/`DialogCond` on a
 variable listed by dialog name) and from the C users:
 - `DialogVars` (`gDialogVars`) = the 0x5C dialog variables (0x170 bytes, all of the struct).
   Pads split into words; per-word evidence is in the struct comments (`include/types/`). Proposed
