@@ -1039,11 +1039,19 @@ rewrite of a later `&array[i]` (`addiu $aX, $sY, -off`). Worth trying wherever t
 needs `__builtin_memcpy` (`Save_WriteSlot`: both copies needed; the camera one alone leaves 12
 rows).
 
-**An unused 8-byte stack slot from combine.** A one-use pointer `P = X + R; *(P + off) = v`, with
-R a symbol constant needed later, is folded by combine; when it finds no place for P's death note
-before a label it emits `(use (reg P))`. P then has references but no register class in the
-`.lreg` dump, gets no register, and takes a stack slot nothing touches: `vars=` is 8 larger with
-no stack access. Seen in a `Save_WriteSlot` variant; a candidate for `Mojo_LoadLevel`'s ninth slot.
+**An unused 8-byte stack slot: an orphan pseudo.** A frame 8 bytes larger than ours with one
+untouched slot after the used spill slots is a pseudo that kept its reference count after combine
+deleted all its insns. regclass sees no costs and prints "ST_REGS or none" in the `-dl` dump,
+global cannot allocate it, and reload gives it a slot; slots go in pseudo order, so it lands
+after the used ones. combine leaves one when a 3-insn combine re-emits its first insn as
+`newi2pat` (the refs are only zeroed when i2 is eliminated, `combine.c` ~2306), or when a dead
+note finds no home and becomes `(use (reg P))`. Producers seen on this compiler:
+- a `for (i = 0; i < n; i++)` with a variable `n`: the copied entry test, `i = 0` and the branch
+  fold into `blez n`, and the `slt` temp is orphaned;
+- partial assignment of a 2-byte union (a `Swap16` byte swap): unions keep HImode where
+  `u16`/`s16` locals are promoted to SImode, and the extension temps are orphaned;
+- an `(s16)` view of a halfword load whose register is reused (also turns `lhu` into `lh`);
+- two indexed stores to one array symbol in a block (the symbol register gets the USE).
 
 **String literals and `.rodata` order.** cc1n64 emits a literal used by two functions once, at
 its first use; a `static const char[]` is emitted at its definition, after any jump table of an
@@ -1091,12 +1099,10 @@ block-local pseudo can swap a `$v0`/`$v1` choice that two quantities would settl
 These are recurring differences without a recipe yet. They are the most valuable targets,
 because one solution would apply to several functions.
 
-- **An unused 8-byte stack slot (`Mojo_LoadLevel`).** combine leaves one through
-  `(use (reg P))` when a 3-insn combine must keep the symbol register live after an indexed
-  store ("An unused 8-byte stack slot from combine"): a second store to the same array in the
-  block gives the ROM's 0x260 frame, but the ROM has no such store. Untested: a stale
-  `reg_n_calls_crossed` after sched1 (sched.c's comment) giving an unneeded caller-save area,
-  and dead setters deleted by combine without dropping their refs.
+- **An unused 8-byte stack slot (`Mojo_LoadLevel`).** An orphan pseudo ("An unused 8-byte stack
+  slot: an orphan pseudo"): a second store to the same array, or an `s16` view of `chunk->type`,
+  gives the ROM's 0x260 frame but changes the code, and the ROM has no `lh`/`lb` in the function.
+  The original construct is not found (tiers.csv lists what was tried).
 - **Float register reuse.** The ROM reuses a dead literal's `$f` register. In `AmbientParticle_Fall` this came from reused local variables
   (see "Float locals reused for intermediates" above); in `Fire_Create` from a quotient computed
   into a block-local register, and in `Satyr_Stranded` from a copy of the closing statement in
