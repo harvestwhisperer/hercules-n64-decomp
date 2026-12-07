@@ -19,8 +19,9 @@ options:
   hasm_in_src_path: True
   asset_path: assets/pal
   build_path: build/pal
-  ld_script_path: build/pal/hercules.pal.ld
-  ld_dependencies: True
+  # splat's own linker script, for reference: the build links with the one from `spec`
+  ld_script_path: build/pal/splat/hercules.pal.ld
+  ld_dependencies: False
   cache_path: build/pal/.splat_cache
 
   symbol_addrs_path:

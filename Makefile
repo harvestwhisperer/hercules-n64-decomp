@@ -39,10 +39,16 @@ ASSET_DIR := assets/$(VERSION)
 CONFIG    := config/$(VERSION)
 SPLAT_YAML:= $(CONFIG)/splat.$(VERSION).yaml
 
-ROM := $(BUILD_DIR)/$(BASENAME).z64
-ELF := $(BUILD_DIR)/$(BASENAME).elf
-LD_SCRIPT := $(BUILD_DIR)/$(BASENAME).ld
-LD_MAP := $(BUILD_DIR)/$(BASENAME).map
+# The ROM layout is `spec`: cpp with the version macro, then tools/mkldscript.py writes the
+# linker script.
+OUT_DIR := $(BUILD_DIR)
+SPEC_DEFINES :=
+ROM := $(OUT_DIR)/$(BASENAME).z64
+ELF := $(OUT_DIR)/$(BASENAME).elf
+SPEC := spec
+SPEC_PROCESSED := $(OUT_DIR)/spec
+LD_SCRIPT := $(OUT_DIR)/$(BASENAME).ld
+LD_MAP := $(OUT_DIR)/$(BASENAME).map
 
 # ---------------------------------------------------------------- toolchain
 CROSS   ?= mips-linux-gnu-
@@ -53,8 +59,9 @@ PYTHON  ?= python3
 SPLAT   ?= splat
 
 ASFLAGS := -G0 -EB -march=vr4300 -mabi=32 -mips3 -Iinclude -I.
-LDFLAGS := -T $(LD_SCRIPT) -T config/n64_fixed_syms.ld -T $(CONFIG)/undefined_syms_auto.txt -T $(CONFIG)/alias_syms.txt -T $(CONFIG)/undefined_funcs_auto.txt \
-           -T $(BUILD_DIR)/lib/libultra/labels.ld -Map $(LD_MAP) --no-check-sections
+# labels.ld: the atlas names of libultra's local labels, at their ROM addresses (for the tools)
+LDFLAGS := -T $(LD_SCRIPT) -T config/n64_fixed_syms.ld -T $(CONFIG)/alias_syms.txt \
+           -T $(BUILD_DIR)/lib/libultra/labels.ld -Map $(LD_MAP) --no-check-sections --no-warn-rwx-segments
 
 # C: SN cc1n64 (GCC 2.7.2 Build 0001) -O2 -G0; asn64 syntax via modern-asn64 + GNU as (docs/compiler.md)
 CPP     := $(CROSS)cpp
@@ -78,21 +85,32 @@ $(BUILD_DIR)/lib/gcc/src/%.o: CFLAGS += -fno-inline
 C_ASFLAGS := -EB -march=vr4300 -mtune=vr4300 -G0 -I. -Iinclude
 
 # ---------------------------------------------------------------- sources
-# Every object the splat-generated linker script links (asm, bins in any subdirectory).
-O_FILES := $(sort $(shell grep -oE '$(BUILD_DIR)/[^ ()]+\.o' $(LD_SCRIPT) 2>/dev/null))
+# Every object the spec includes (C, hand-written asm, splat's bins and microcode).
+SPEC_CPP := $(CPP) -P -undef -D$(VERSION_DEFINE_$(VERSION)) $(SPEC_DEFINES)
+SPEC_SUBST := sed -e 's|$$(BUILD_DIR)|$(BUILD_DIR)|g' -e 's|$$(VERSION)|$(VERSION)|g'
+O_FILES := $(sort $(shell $(SPEC_CPP) $(SPEC) 2>/dev/null | $(SPEC_SUBST) | \
+             sed -n 's/^[[:space:]]*include\(section [^ ]*\)\{0,1\} "\(.*\.o\)".*/\2/p'))
 
-.PHONY: all split verify progress print-cpp clean distclean all-versions atlas lint
+.PHONY: all split verify progress print-cpp clean distclean all-versions atlas lint FORCE
 .DEFAULT_GOAL := all
 
 all: verify
 
 split:
 	$(PYTHON) tools/atlas/atlas.py gen
-	rm -rf $(ASM_DIR) $(ASSET_DIR) $(LD_SCRIPT)
+	rm -rf $(ASM_DIR) $(ASSET_DIR)
 	$(SPLAT) split $(SPLAT_YAML)
 
-$(LD_SCRIPT):
-	@echo "Missing $(LD_SCRIPT); run 'make split VERSION=$(VERSION)' first" && false
+# rewritten only when it changes
+$(SPEC_PROCESSED): $(SPEC) FORCE
+	@mkdir -p $(dir $@)
+	@$(SPEC_CPP) $(SPEC) | $(SPEC_SUBST) > $@.tmp
+	@cmp -s $@.tmp $@ && rm $@.tmp || mv $@.tmp $@
+
+FORCE:
+
+$(LD_SCRIPT): $(SPEC_PROCESSED) tools/mkldscript.py
+	$(PYTHON) tools/mkldscript.py $< $@
 
 # image data in the C (`#include "assets/code/<sym>.inc.c"`), written from the ROM
 CODE_INC_STAMP := $(BUILD_DIR)/include/assets/code.stamp
@@ -132,7 +150,7 @@ $(BUILD_DIR)/$(ASSET_DIR)/%.o: $(ASSET_DIR)/%.bin
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -I binary -O elf32-tradbigmips -B mips $< $@
 
-$(ELF): $(O_FILES) $(LD_SCRIPT) $(ULTRALIB_STAMP)
+$(ELF): $(O_FILES) $(LD_SCRIPT) $(ULTRALIB_STAMP) $(CONFIG)/alias_syms.txt
 	$(LD) $(LDFLAGS) -o $@
 
 $(ROM): $(ELF)

@@ -19,8 +19,9 @@ options:
   hasm_in_src_path: True
   asset_path: assets/p2000
   build_path: build/p2000
-  ld_script_path: build/p2000/hercules.p2000.ld
-  ld_dependencies: True
+  # splat's own linker script, for reference: the build links with the one from `spec`
+  ld_script_path: build/p2000/splat/hercules.p2000.ld
+  ld_dependencies: False
   cache_path: build/p2000/.splat_cache
 
   symbol_addrs_path:

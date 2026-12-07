@@ -4,7 +4,8 @@ All offsets are ROM file offsets. `p1999` has the same main-segment layout as `u
 is shifted (see the last column); `pal` has `.rodata` +0x80, game `.text` growing to +0x620,
 and everything from rspboot on at exactly +0x620 (`.bss` at vram `0x800BC5E0`, same size;
 resource archive at `0xBD1E0`; audio at us −0xE220). The authoritative split is `config/<ver>/splat.<ver>.yaml`;
-per-TU ranges live in `atlas/tus.csv`.
+per-TU ranges live in `atlas/tus.csv`. The link follows `spec` (object order, section classes),
+which `tools/mkldscript.py` turns into the linker script; it reproduces this layout.
 
 ## Boot
 

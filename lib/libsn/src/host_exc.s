@@ -13,6 +13,8 @@
 .set noreorder
 .set gp=64
 
+.set UT_VEC, 0x80000000  # TLB refill exception vector (R4300.h)
+
 .section .text, "ax"
 
 # Vector stubs. The 5 words at +0x00 replace the general exception vector (0x80000180) and the
@@ -82,18 +84,18 @@ glabel host_install_vectors
     addiu      $t0, $t0, %lo(host_vector_stubs + 0x38)
     lui        $t1, %hi(D_8000901C)
     addiu      $t1, $t1, %lo(D_8000901C)
-    lui        $t2, %hi(D_80000000)
+    lui        $t2, %hi(UT_VEC)
     lui        $t3, %hi(D_8000901C)
     addiu      $t3, $t3, %lo(D_8000901C)
   .L800090A4:
-    lw         $t4, %lo(D_80000000)($t2)
+    lw         $t4, %lo(UT_VEC)($t2)
     lw         $t5, 0x0($t0)
     addiu      $t0, $t0, 0x4
     sw         $t4, 0x0($t1)
     addiu      $t1, $t1, 0x4
-    sw         $t5, %lo(D_80000000)($t2)
+    sw         $t5, %lo(UT_VEC)($t2)
     bne        $t0, $t3, .L800090A4
-    addiu     $t2, $t2, %lo(D_80000004)
+    addiu     $t2, $t2, 0x4
     jal        host_dcache_flush
     nop
     jal        host_icache_invalidate
@@ -412,15 +414,15 @@ glabel host_restore_vectors
     addi       $v1, $v1, 0x4
     bne        $v0, $a0, .L8000949C
     nop
-    lui        $v1, %hi(D_80000000)
+    lui        $v1, %hi(UT_VEC)
     lui        $v0, %hi(D_8000901C)
     addiu      $v0, $v0, %lo(D_8000901C)
     addi       $a0, $v0, 0x14
   .L800094C4:
     lw         $at, 0x0($v0)
     addi       $v0, $v0, 0x4
-    sw         $at, %lo(D_80000000)($v1)
-    addi       $v1, $v1, %lo(D_80000004)
+    sw         $at, %lo(UT_VEC)($v1)
+    addi       $v1, $v1, 0x4
     bne        $v0, $a0, .L800094C4
     nop
     jal        host_dcache_flush

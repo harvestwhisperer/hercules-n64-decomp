@@ -9,6 +9,7 @@ identification; then readable C; then byte-matching C. Roadmap and status: `docs
 | Path | What | Edit? |
 |---|---|---|
 | `atlas/` | **source of truth** for names and addresses: `symbols.csv`, `tus.csv`, `renames.csv` | yes, per `atlas/README.md` |
+| `spec` | ROM layout the build links (segments, object order, section classes), all versions (`#if`); `tools/mkldscript.py` writes the linker script | yes |
 | `config/<ver>/splat.<ver>.yaml` | ROM splits per version | yes |
 | `config/<ver>/symbol_addrs.txt`, `alias_syms.txt` | generated from the atlas | **no** (`atlas.py gen`) |
 | `config/n64_fixed_syms.ld` | hardware regs / libultra fixed addresses | rarely |
@@ -37,7 +38,8 @@ make progress VERSION=us                        # matched-code report; tools/pro
 
 ROMs (`baserom.z64`, `baserom-pal.z64`, `prototype-1999.z64`, `prototype-2000.z64`) sit in the repo
 root, untracked.
-`make` ends with `OK ... matches` or a list of differing ranges.
+`make` ends with `OK ... matches` or a list of differing ranges. Splat only splits (asm, assets,
+its own reference linker script in `build/<ver>/splat/`); the link comes from `spec`.
 
 ## Hard rules
 
@@ -110,7 +112,8 @@ root, untracked.
 - `vram = rom + 0x7FFFF400` for the whole main segment in every version (no overlays).
 - Sections are merged per class across objects: all `.rodata`, then `.text`, `.data`, `.bss`.
   A TU therefore appears as separate pieces in each section, in the same object order
-  (library objects are the known exception; see `docs/rom_layout.md`). The configs cut
+  (libgcc's `.rodata`, before libultra's, is the one exception: `includesection` in `spec`;
+  see `docs/rom_layout.md`). The configs cut
   `.rodata`/`.data`/`.bss` per TU from the atlas `tu` column: after changing owners or TU cuts run
   `tools/tu_owner.py --apply && tools/sect_split.py`, then `tools/gen_c.py` after a split.
 
@@ -126,7 +129,7 @@ root, untracked.
    their sections (no address comments, labels instead of literal addresses, so every version
    assembles it). A TU's `.data`/`.bss` stays a generated `data`/`bss` piece until it is written in
    C (`tools/data_c.py`); then the config line is `.data`/`.bss` (`sect_split.py` keeps it). Every
-   TU is now C, stub-free and data-complete.
+   TU is now C, stub-free and data-complete; a new object also needs its `include` in `spec`.
 2. Boundaries: confirm in `atlas/tus.csv` for every version where the TU exists; keep all
    splat configs using the same subsegment name for the same TU. `atlas.py tus` checks
    `tus.csv` against the configs (lint runs it too). Object order can differ per version

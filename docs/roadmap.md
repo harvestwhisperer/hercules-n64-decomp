@@ -357,7 +357,7 @@ Readable rewrites on top of a compiling m2c baseline; non-matching allowed (kept
 `tools/compare_func.py` per function; grow the matching set until every TU compiles byte-exact
 in all versions.
 
-## 8. Data in C — done
+## 8. Data in C and the spec link — done
 
 - [x] every game and libsn `.data`/`.bss` piece is C (`tools/data_c.py`): definitions in address
   order, typed by the TU's own declarations, values from each version's ROM, pointers as atlas
@@ -372,3 +372,8 @@ in all versions.
   declaration, and modern-asn64 puts the statics first. Labels before the first one another TU
   uses are `static`, the rest commons; the TU's `.bss` definitions come before the TU headers
   that declare some of them (`docs/compiler.md`)
+- [x] `spec` + `tools/mkldscript.py` write the linker script (makerom-style spec,
+  with `order` for this game's merged section classes and `includesection` for libgcc's
+  `.rodata`); splat only splits. All four ROMs match from it. Aliases are relative
+  (`gPakNoteErrRecs = gPakNoteErr`) and the TLB vector in `host_exc.s` is a named constant, so
+  splat's undefined-symbol files are no longer linked
