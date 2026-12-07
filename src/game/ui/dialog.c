@@ -243,14 +243,15 @@ void Dialog_End(void) {
 }
 
 /* Runs the open dialog each frame: tests its conditions, applies its changes, draws its box, face
- * and text, and moves on once the text is read or a choice is picked.
- * Register allocation differs from the ROM in places. */
+ * and text, and moves on once the text is read or a choice is picked. */
 #ifdef NON_MATCHING
+/* NON_MATCHING: the face range test (7 instructions): the ROM tests signed (`bltz`, `slti`) and
+ * loads the 28 of the player-face test into $s0 before them; `&&` here folds to one unsigned test,
+ * and IN_RANGE gives the ROM's tests but loads 28 after them (one instruction short). */
 void Dialog_Update(Object *obj) {
     char buf[80];
     u8 color[4];
     Dialog *dlg;
-    DialogOp *op;
     DialogCam *cams;
     DialogAnim *anim;
     DialogChoice *choice;
@@ -264,10 +265,11 @@ void Dialog_Update(Object *obj) {
     s32 next;
     s32 old;
     s32 tag;
-    s32 *buttons;
     s32 numLines;
     s32 y;
     s32 i;
+    s32 baseY = 145;
+    s32 lineH = 10;
 
     if (gDialogPaused != 0) {
         return;
@@ -291,7 +293,7 @@ void Dialog_Update(Object *obj) {
             cur = dlg->next;
         }
         for (i = 0; i < dlg->numVarOps; i++) {
-            op = &dlg->varOps[i];
+            DialogOp *op = &dlg->varOps[i];
             if (IN_RANGE(op->idx, 0, DIALOG_VAR_COUNT)) {
                 if (op->mul >= -998) {
                     DIALOG_VARS[op->idx] = DIALOG_VARS[op->idx] * op->mul + op->add;
@@ -302,7 +304,7 @@ void Dialog_Update(Object *obj) {
             }
         }
         for (i = 0; i < dlg->numItemOps; i++) {
-            op = &dlg->itemOps[i];
+            DialogOp *op = &dlg->itemOps[i];
             if (IN_RANGE(op->idx, 0, ITEM_COUNT)) {
                 if (op->mul != 99) {
                     if (op->idx == ITEM_HEALTH) {
@@ -343,7 +345,7 @@ void Dialog_Update(Object *obj) {
         color[0] = color[1] = color[2] = 0;
         DrawScreenGourQuad(45, 138, 276, 214, color, color, color, color, 2);
         DrawImageCI8Plain(rsc_get_data(gIconTable[ICON_DIALOG_BOX]), rsc_get_data(gIconTable[ICON_DIALOG_BOX_TLUT]), 40, 135, 0, 0, 0, 256, 83);
-        if (IN_RANGE(dlg->face, 0, 29)) {
+        if (dlg->face >= 0 && dlg->face < 29) {
             if (dlg->face == 28) {
                 switch (gPlayer->vid) {
                     case 1:
@@ -385,8 +387,8 @@ void Dialog_Update(Object *obj) {
             if (cams[i].mode < 0) {
                 continue;
             }
-            gDialogObj->vars.dialog.restoreCamMode = 2;
             gDialogObj->vars.dialog.savedCamTarget = gCamera->vars.camera.target;
+            gDialogObj->vars.dialog.restoreCamMode = 2;
             target = gDialogCamTargets[cams[i].obj];
             if (target->type != OBJ_TYPE_HEPHAESTUS) {
                 Obj_TurnToward(target, gPlayer, 1);
@@ -404,7 +406,7 @@ void Dialog_Update(Object *obj) {
             gCamera->vars.camera.target = target;
             gCamera->unk_28 = -1;
             Camera_SetMode(gCamera, cams->mode, 1);
-            cams[i].mode = -cams[i].mode;
+            cams[i].mode *= -1;
         }
     }
     if (cur != start) {
@@ -419,7 +421,7 @@ void Dialog_Update(Object *obj) {
     Player_TakeControl(gPlayer);
     if (dlg->sfx > 0) {
         Audio_PlaySfxAt(dlg->sfx, dlg->sfxBank, 0, NULL, 0);
-        dlg->sfx = -dlg->sfx;
+        dlg->sfx *= -1;
     }
     if (dlg->numAnims > 0) {
         anim = dlg->anims;
@@ -433,7 +435,7 @@ void Dialog_Update(Object *obj) {
                 } else if (ModelActor_AnimOnce(gDialogAnimObj) == 1) {
                     if (--anim[i].count <= 0) {
                         gDialogAnimObj->dialogAnim = 0;
-                        anim[i].speed = -anim[i].speed;
+                        anim[i].speed *= -1;
                     } else {
                         ModelActor_RestartAnim(gDialogAnimObj, anim[i].anim, anim[i].speed);
                     }
@@ -449,16 +451,15 @@ void Dialog_Update(Object *obj) {
             DrawImagePlain(rsc_get_data(gIconTable[ICON_DIALOG_MORE]), 153, 208, 0, 0, 0, 0);
         }
         numLines = Dialog_LayoutText(dlg->pages[dlg->page], textX, 2, gDialogLines, 10);
-        buttons = gContPressed;
-        if (*buttons & A_BUTTON) {
+        if (gContPressed[CONTROLLER_1] & A_BUTTON) {
             if (gDialogTypeLine != numLines) {
-                *buttons ^= A_BUTTON;
+                gContPressed[CONTROLLER_1] ^= A_BUTTON;
             }
             gDialogTypeLine = numLines;
         }
         SetPrimColor(30, 30, 30, 255);
-        for (i = 0, y = 145; i < numLines; i++, y += 10) {
-            Text_SetPos(gDialogLines[i].x + 2, y + 2);
+        for (i = 0; i < numLines; i++) {
+            Text_SetPos(gDialogLines[i].x + 2, baseY + i * lineH + 2);
             if (i < gDialogTypeLine) {
                 Text_Puts(gDialogLines[i].text);
             } else if (i == gDialogTypeLine) {
@@ -467,8 +468,8 @@ void Dialog_Update(Object *obj) {
             }
         }
         SetPrimColor(220, 220, 220, 255);
-        for (i = 0, y = 145; i < numLines; i++, y += 10) {
-            Text_SetPos(gDialogLines[i].x, y);
+        for (i = 0; i < numLines; i++) {
+            Text_SetPos(gDialogLines[i].x, baseY + i * lineH);
             if (i < gDialogTypeLine) {
                 Text_Puts(gDialogLines[i].text);
             } else if (i == gDialogTypeLine) {
@@ -498,7 +499,7 @@ void Dialog_Update(Object *obj) {
                 if (dlg->page >= dlg->numPages) {
                     dlg->page = 0;
                     for (i = 0; i < dlg->numVarOps; i++) {
-                        op = &dlg->varOps[i];
+                        DialogOp *op = &dlg->varOps[i];
                         if (IN_RANGE(op->idx, 0, DIALOG_VAR_COUNT)) {
                             if (op->mul >= -998) {
                                 DIALOG_VARS[op->idx] = DIALOG_VARS[op->idx] * op->mul + op->add;
@@ -509,7 +510,7 @@ void Dialog_Update(Object *obj) {
                         }
                     }
                     for (i = 0; i < dlg->numItemOps; i++) {
-                        op = &dlg->itemOps[i];
+                        DialogOp *op = &dlg->itemOps[i];
                         if (IN_RANGE(op->idx, 0, ITEM_COUNT)) {
                             if (op->mul != 99) {
                                 if (op->idx == ITEM_HEALTH) {
@@ -555,16 +556,15 @@ void Dialog_Update(Object *obj) {
             }
         }
         numLines = Dialog_LayoutText(dlg->question, textX, 2, gDialogLines, 10);
-        buttons = gContPressed;
-        if (*buttons & A_BUTTON) {
+        if (gContPressed[CONTROLLER_1] & A_BUTTON) {
             if (gDialogTypeLine != numLines) {
-                *buttons ^= A_BUTTON;
+                gContPressed[CONTROLLER_1] ^= A_BUTTON;
             }
             gDialogTypeLine = numLines;
         }
         SetPrimColor(30, 30, 30, 255);
-        for (i = 0, y = 145; i < numLines; i++, y += 10) {
-            Text_SetPos(gDialogLines[i].x + 2, y + 2);
+        for (i = 0; i < numLines; i++) {
+            Text_SetPos(gDialogLines[i].x + 2, baseY + i * lineH + 2);
             if (i < gDialogTypeLine) {
                 Text_Puts(gDialogLines[i].text);
             } else if (i == gDialogTypeLine) {
@@ -573,8 +573,8 @@ void Dialog_Update(Object *obj) {
             }
         }
         SetPrimColor(50, 220, 120, 255);
-        for (i = 0, y = 145; i < numLines; i++, y += 10) {
-            Text_SetPos(gDialogLines[i].x, y);
+        for (i = 0; i < numLines; i++) {
+            Text_SetPos(gDialogLines[i].x, baseY + i * lineH);
             if (i < gDialogTypeLine) {
                 Text_Puts(gDialogLines[i].text);
             } else if (i == gDialogTypeLine) {
@@ -589,11 +589,11 @@ void Dialog_Update(Object *obj) {
         }
         if (gDialogTypeLine == numLines) {
             showChoices = TRUE;
-            y = 145 + (i + 1) * 10;
+            y = baseY + lineH * (i + 1);
             numLines = Dialog_LayoutChoices(dlg, choiceX, 2, gDialogLines, 10);
             SetPrimColor(30, 30, 30, 255);
             for (i = 0; i < numLines; i++) {
-                Text_SetPos(gDialogLines[i].x + 2, y + i * 10 + 2);
+                Text_SetPos(gDialogLines[i].x + 2, y + i * lineH + 2);
                 Text_Puts(gDialogLines[i].text);
             }
             for (i = 0; i < numLines; i++) {
@@ -602,17 +602,17 @@ void Dialog_Update(Object *obj) {
                 } else {
                     SetPrimColor(90, 90, 90, 255);
                 }
-                Text_SetPos(gDialogLines[i].x, y + i * 10);
+                Text_SetPos(gDialogLines[i].x, y + i * lineH);
                 Text_Puts(gDialogLines[i].text);
             }
         }
-        if (((gContPressed[CONTROLLER_1] & A_BUTTON) != 0) & showChoices) {
+        if ((gContPressed[CONTROLLER_1] & A_BUTTON) && showChoices) {
             choice = &dlg->choices[dlg->choice];
             gDialogTypeLine = 0;
             state = 2;
             cur = choice->next;
             for (i = 0; i < choice->numVarOps; i++) {
-                op = &choice->varOps[i];
+                DialogOp *op = &choice->varOps[i];
                 if (IN_RANGE(op->idx, 0, DIALOG_VAR_COUNT)) {
                     DIALOG_VARS[op->idx] = DIALOG_VARS[op->idx] * op->mul + op->add;
                 } else {
@@ -620,7 +620,7 @@ void Dialog_Update(Object *obj) {
                 }
             }
             for (i = 0; i < choice->numItemOps; i++) {
-                op = &choice->itemOps[i];
+                DialogOp *op = &choice->itemOps[i];
                 if (IN_RANGE(op->idx, 0, ITEM_COUNT)) {
                     if (op->idx == ITEM_HEALTH) {
                         gPlayer->health += op->add;
@@ -684,15 +684,13 @@ INCLUDE_RODATA("src/game/ui/dialog", D_80004E2C);
 
 /* Expands the %CURRINV% / %CURRNAME% tokens of `str` and word-wraps it into `lines` of at most
  * 26 characters, aligned on `x` by `align` (1 right, 2 centre, 4 left). Returns the line count. */
-#ifdef NON_MATCHING
-/* NON_MATCHING: prologue order only: `tok` ($s3) is set before the gDialogTextTmp address ($s6)
- * instead of after it (5 instructions). */
 s32 Dialog_LayoutText(char *str, s32 x, s32 align, DialogLine *lines, s32 maxLines) {
     char token[16];
     s32 numLines = 0;
     s32 expanded = FALSE;
     char *src = str;
-    char *tok = token;
+    char *tok;
+    char *tmp = gDialogTextTmp;
     char *out;
     char *pct;
     char *end;
@@ -704,12 +702,13 @@ s32 Dialog_LayoutText(char *str, s32 x, s32 align, DialogLine *lines, s32 maxLin
 
     gDialogText[0] = D_80004E2C[0];
     out = gDialogText;
+    tok = token;
     while ((pct = strchr(src, '%')) != NULL) {
         expanded = TRUE;
         memset(token, 0, sizeof(token));
-        memset(gDialogTextTmp, 0, 256);
-        memcpy(gDialogTextTmp, src, pct - src);
-        strcat(out, gDialogTextTmp);
+        memset(tmp, 0, 256);
+        memcpy(tmp, src, pct - src);
+        strcat(out, tmp);
         end = strchr(pct + 1, '%');
         memcpy(tok, pct, end - pct);
         if (strcmp(tok, "%CURRINV") == 0) {
@@ -764,9 +763,6 @@ s32 Dialog_LayoutText(char *str, s32 x, s32 align, DialogLine *lines, s32 maxLin
     }
     return numLines;
 }
-#else
-INCLUDE_ASM("src/game/ui/dialog", Dialog_LayoutText);
-#endif
 
 /* Lays out the choices of `dlg` into `lines` like Dialog_LayoutText; returns their count. */
 s32 Dialog_LayoutChoices(Dialog *dlg, s32 x, s32 align, DialogLine *lines, s32 maxLines) {

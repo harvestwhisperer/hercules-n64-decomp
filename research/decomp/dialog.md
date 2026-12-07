@@ -74,8 +74,8 @@ table terminator `POOPY`.
 | `ChainDialog` | switch to dialog idx of the file | `Dialog_Update` | matching | named (string) |
 | `DisplayDialog` | dialog object state machine (start / close) | object `unk_170` | matching (us, PAL) | named (string) |
 | `Dialog_End` | restore camera/player when a dialog closes | `Dialog_Update` | matching | `Dialog_End` (tentative) |
-| `Dialog_Update` | per-frame dialog interpreter (above) | object `update` | NON_MATCHING: register allocation (size 0x1460 vs 0x1470) | `Dialog_Update` (tentative) |
-| `Dialog_LayoutText` | expand tokens, word-wrap into lines | `Dialog_Update` | NON_MATCHING: prologue lacks one register copy of `gDialogText` | `Dialog_LayoutText` (tentative) |
+| `Dialog_Update` | per-frame dialog interpreter (above) | object `update` | NON_MATCHING: 7 instructions, the face range test (signed tests with 28 preloaded in `$s0` in the ROM) | `Dialog_Update` (tentative) |
+| `Dialog_LayoutText` | expand tokens, word-wrap into lines | `Dialog_Update` | matching (all) | `Dialog_LayoutText` (tentative) |
 | `Dialog_LayoutChoices` | lay out the choices | `Dialog_Update` | matching | `Dialog_LayoutChoices` (tentative) |
 | `Dialog_EvalIf` | evaluate a "dialogif" condition → next dialog or -1 | `Dialog_Update` | matching | `Dialog_EvalIf` (tentative) |
 | `Dialog_Rearm` | re-arm a dialog's one-shot parts | `Dialog_Update` | matching | `Dialog_Rearm` (tentative) |
@@ -83,7 +83,7 @@ table terminator `POOPY`.
 | `Items_Reset` | reset item counts | `level/FrontEnd_MenuUpdate`, `tu_0A450/Game_Start`, `tu_0A450/GameOver_Update` | matching | `Items_Reset` (tentative) |
 | `Dialog_CanStart` | whether a dialog may start | `Dialog_LoadByName`, `npc/Hephaestus_Talk` (PAL also `tu_0A450/Hud_Update` with -2) | matching (us, PAL) | `Dialog_CanStart` (tentative) |
 
-Totals: 15 functions, 13 matching, 2 NON_MATCHING. p1999/p2000 are identical to us.
+Totals: 15 functions, 14 matching, 1 NON_MATCHING. p1999/p2000 are identical to us.
 
 Quirks kept as in the ROM:
 - `Dialog_EvalIf`: a right-hand "trigger" reference takes `ref & 0x4000` as the index (always
@@ -92,6 +92,15 @@ Quirks kept as in the ROM:
 - `Dialog_Update`: only the first camera entry is ever used (`for (i = 0; i < 1; i++)`), and the
   camera mode is read from entry 0.
 - The typed-out line is copied with `strncpy` into an uninitialised 80-byte buffer (no NUL).
+
+Matching notes:
+- `Dialog_LayoutText`: `gDialogTextTmp` goes through a local (`tmp`) declared after `tok`, and `tok = token`
+  is assigned after `out = gDialogText`: the two set-once registers then come out in the ROM's order.
+- `Dialog_Update`: the text rows are at `baseY + i * lineH` (function-scope `baseY = 145`, `lineH = 10`;
+  strength reduction makes the ROM's row registers, and the choice `y = baseY + lineH * (i + 1)` keeps
+  the ROM's `mult` by a register); one block-local `DialogOp *op` per loop; `x *= -1` for the
+  one-shot negations (`lh`, not `lhu`); the camera target read before `restoreCamMode = 2`;
+  `gContPressed[0]` used directly (no pointer local); the choice test `(pressed & A) && showChoices`.
 
 ## Proposed renames
 

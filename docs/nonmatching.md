@@ -178,6 +178,7 @@ Checks that find this kind of bug:
 | `FrontEnd_MenuUpdate` | `case 999: break;` (compare tree); each arm of the volume test stores both globals; the stick and `L_JPAD` tests as one `\|\|`; one `state =` per case, after its if/else |
 | `Camera_SetMode` | the mode 9 and 13 tests as `switch (mode)` with `case 2: case 7: default:`; the mode 9 stores as one chain written innermost-first (`wantedDist = sCameraDist3 = ... = sCameraDist0 = ...`) |
 | `sprintf` | `fmt` declared `char *`, not `const char *`; `if (*fmt == '%') { fmt++; switch (*fmt) ... } else *p++ = *fmt++;`; each `%Nd` case `width = N; fmt++; goto print_d;`; `(u32)strlen(p) <= width` |
+| `Dialog_LayoutText` | `char *tmp = gDialogTextTmp;` declared after `tok`, `tok = token;` just before the loop |
 | `Satyr_Collide` | each `if (damage == 0 \|\| fabsf(d) > range[i]) return result;` split into two returns; the limits' if/else tests `obj->update == Actor_SpellHitUpdate \|\| obj->spellHit != 0` (see "Reading the priorities off the dumps") |
 | `Minotaur_Collide` | `pushOther` is a local copy of the parameter, declared after `shielded`; the rush case clears it in both arms of its `gPlayerInvulnTimer` test and ends with its own limits and `break` (see "A stack argument loaded at its first use") |
 | `DrawGourBall`, `Obj_DrawDisc` | the loop angle is a new value each pass, `a = (prev + step) & 0xFFFF;`, copied back with `prev = a;` after the two calls; `prev = 0;` before `step` is computed; `Obj_DrawDisc` adds the buffer offset in place (`v = vtxBuf; v += ...;`) (see "A saved register taken through a copy") |
@@ -878,6 +879,19 @@ hoists the load above it. When the ROM re-reads after the store, the pointer was
 **Chained stores go innermost first.** `a = b = c = d = x;` stores `d`, `c`, `b`, `a` in that
 order (`Camera_SetMode`).
 
+**A `mult` or `addu` with a constant in a register.** The source used locals initialised in
+another block (function-scope `s32 baseY = 145; s32 lineH = 10;`): cse folds constants only within
+a block, so `mult`/`addu` keep a register, which reload rematerializes into `$t0`. Loops written
+`baseY + i * lineH` still strength-reduce into the ROM's row registers (`Dialog_Update`).
+
+**`x *= -1` on an `s16` field.** It gives the ROM's `lh`; `x = -x` narrows the negate to HImode
+and gives `lhu` (`Dialog_Update`).
+
+**A loop-hoisted global address in the wrong prologue order.** Two set-once `$s` values come out
+in source order, except that loop.c inserts a hoisted global address at the end of the entry
+block. Routing the global through a local (`char *tmp = gDialogTextTmp;`) makes it an ordinary
+set-once variable (`Dialog_LayoutText`).
+
 **A parameter loaded late in the prologue.** When the ROM loads a stack argument after the first
 body load, the source copied it into a local declared last (`s32 pushOther = pushArg;`,
 `Warrior_Collide`).
@@ -908,8 +922,6 @@ because one solution would apply to several functions.
     (combine folds the copy from `$v0` into the abs), and `if (x < 0) x = -x;` splits the block.
 - **Strength reduction.** Ours makes pointer induction variables where the ROM indexes with
   `i*4` / `i*0x20` (`NoteMenu_Draw`, `Save_WriteSlot`, `Sector_Load`).
-- **A `mult` by a constant held in a register** (`Dialog_Update`: `145 + (i+1)*10`). The
-  multiplier was probably a variable.
 - **An unfoldable select:** the ROM passes the field at 0x54 through `x ? x : 0` (`Serena_Update`);
   in `Serena_Actions` this was two calls (see "A select that is two calls").
 - **`ska_decode_key`:** the ROM's bit reader switches on the leftover bit count (1..7), with a
