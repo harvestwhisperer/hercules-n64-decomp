@@ -9,6 +9,8 @@ a mod commits only the files it changes (overrides/<ver>/rsc/, docs/assets.md).
 The cache directory keeps every entry's stream with a hash of what it was encoded from (its
 manifest row and files, and the libherc modules), so an unchanged entry is neither encoded
 nor compressed again.
+Then every model directory gets the listing of the model packed (`model.gfx.c`, gfx.py), when it
+changed; the listing is not an input.
 """
 from __future__ import annotations
 
@@ -18,7 +20,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import archive, codecs, deflate, dlgscript
+from . import archive, codecs, deflate, dlgscript, gfx
 
 
 def pack(src: Path, out: Path, cache: Path, override: Path | None = None) -> int:
@@ -35,7 +37,8 @@ def pack(src: Path, out: Path, cache: Path, override: Path | None = None) -> int
         f = row["file"]
         names = [""]
         if f.endswith("/"):
-            names = sorted({p.name for d in (src, override) if d and (d / f).is_dir() for p in (d / f).iterdir()})
+            names = sorted({p.name for d in (src, override) if d and (d / f).is_dir() for p in (d / f).iterdir()}
+                           - {gfx.VIEW})
         for n in names:
             h.update(n.encode() + b"\0" + path(f + n).read_bytes())
         if "logic" in row:
@@ -73,10 +76,18 @@ def pack(src: Path, out: Path, cache: Path, override: Path | None = None) -> int
         (cache / f"{k:04d}.z").write_bytes(z)
         (cache / f"{k:04d}.key").write_bytes(key)
         streams[k] = z
+
+    def data(k: int) -> bytes:
+        raw = (cache / f"{k:04d}.bin").read_bytes()
+        return raw[:int.from_bytes(raw[-4:], "big")]
+
+    views, problems = gfx.sync(src, manifest, data)
+    for problem in problems:
+        print(f"warning: {problem}")
     blob = archive.pack(sizes, [streams[k] for k in range(len(manifest))])
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_bytes(blob)
-    print(f"{out}: {len(manifest)} resources, {encoded} encoded and compressed")
+    print(f"{out}: {len(manifest)} resources, {encoded} encoded and compressed, {views} {gfx.VIEW} written")
     return 0
 
 
