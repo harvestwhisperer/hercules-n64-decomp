@@ -6,9 +6,13 @@ keeps it as is (it matches the ROM). Names are the current atlas names and `Obje
 
 ## Memory overruns
 
-- The lightning spell writes 17 entries into the 15-entry `gSpellEffects`.
+- The lightning and ice spells record three effects per target (up to five targets) and two more,
+  17 entries in the 15-entry `gSpellEffects`; the last two land in the next `.bss` variable and
+  are read back from there to end the spell.
 - Area 0x3D's walk path has 11 points; `sSerenaPath` (`WalkPath`) holds 9, so the last two run
   0x18 bytes into pause's `sPauseSavedFov`.
+- Iolaus' path 0 in area 0x3C has 14 points in a 9-point `WalkPath`: the last five run into his
+  next path.
 
 ## Words shared by generic and per-type code
 
@@ -71,13 +75,13 @@ keeps it as is (it matches the ROM). Names are the current atlas names and `Obje
   color[2] = 0xFF, color[0] = 0xFF` in a `u8 color[3]`; `GlowDisc_Create` reads `color[3]` as alpha
   from the stack. Probably meant blue with `color[3] = 0xFF`; the light is magenta.
 - Sound emitter: with `randomRepeat` set and `randomRange` 0, `guRandom() % randomRange` divides by
-  zero (`SoundEmitter_Update`, `Mojo_LoadLevel`).
-- `Iolaus_InitNpc` destroys the trails but leaves `trailBase`/`trailTip`/`trailFull` and `destroy`
-  set (stale pointers, possible double destroy); `Iolaus_Init` stores `trailBase` and `trailFull`
-  but not `trailTip`.
+  zero (`SoundEmitter_Update`, `Audio_ThreadMain`, `Mojo_LoadLevel`).
+- `SoundEmitter_Update`: away from the listener, a bank-1 emitter takes its volume from bank 2's
+  table (`gSfxVolumes2`, 94 entries; bank 1 has 149), so effects 94..148 read past it.
+- `Iolaus_InitNpc` destroys the trails but leaves `trailBase`/`trailTip`/`trailFull` and
+  `destroy = Iolaus_Destroy` set: destroying the NPC destroys the trails a second time.
 - An NPC form made by `*_InitNpc` keeps the player form's sector value at 0x80, so the drop to the
   floor in `*_NpcUpdate` (`landed == 0`) runs only for objects made by `*_CreateNpc`.
-- The arrow's `floorY` (0x8C) is never initialised by either creator.
 - `IceBeam` decrements `rollTimer` but never reads it (copied from the lightning bolt).
 - Particle generator types 1 (ring) and 4 (sparks) have no creator and are no MOJO kind: dead code.
 
