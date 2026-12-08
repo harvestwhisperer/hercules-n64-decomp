@@ -67,6 +67,19 @@ compare_mnemonics: Set[str] = {
     "c.lt.d", "c.le.d", "c.eq.d"
 }
 
+def comm_align(size: int) -> str:
+    """Alignment of a .comm/.lcomm variable from its size: 8 above 4 bytes, else 4 or 2 when the
+    size allows it. Without it a 4-byte variable after a 2-byte one would land on a 2-byte boundary
+    as soon as the layout moves."""
+    if size > 4:
+        return "\t.align 3\n"
+    if size % 4 == 0:
+        return "\t.align 2\n"
+    if size % 2 == 0:
+        return "\t.align 1\n"
+    return ""
+
+
 def get_line_tokens(line: str) -> List[str]:
     stripped: str = line.strip().split("#")[0].strip()
     return [s.strip() for s in stripped.split()]
@@ -362,15 +375,13 @@ with open(input_filename, mode="r") as input_file:
     if len(comm_symbols) > 0 or len(lcomm_symbols) > 0:
         preprocessed.append("\t.section\t.bss\n")
     for (symbol, size) in lcomm_symbols:  # statics stay local to the object
-        if int(size) > 4:
-            preprocessed.append("\t.align 3\n")
+        preprocessed.append(comm_align(int(size)))
         preprocessed.append(
             f"{symbol}:\n"
             f"\t.space {size}\n"
         )
     for (symbol, size) in comm_symbols:
-        if int(size) > 4:
-            preprocessed.append("\t.align 3\n")
+        preprocessed.append(comm_align(int(size)))
         preprocessed.append(
             f"\t.globl {symbol}\n"
             f"{symbol}:\n"

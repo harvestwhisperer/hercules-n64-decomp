@@ -220,9 +220,14 @@ two instructions in the HI/LO hazard countdown after `mflo`/`mfhi`; counting it 
 
 **`.bss`**: cc1n64 emits a global without initializer as `.comm` and a static as `.lcomm`.
 `modern-asn64.py` turns both into the object's `.bss`: the statics in order (local symbols), then
-the commons, each 8-aligned when larger than 4 bytes. That is the ROM's layout per object (libmus:
-all seven objects' `.bss` fit exactly), so a C TU can take its `.bss` from its own object. A common
-declared in several C files would be defined in each; declare it `extern` outside its owner.
+the commons, each aligned by its size: 8 when larger than 4 bytes, else 4 or 2 when the size is
+a multiple of it (`comm_align`). That is the ROM's layout per object (libmus: all seven objects'
+`.bss` fit exactly; every common of all four versions already sits at that alignment), so a C
+TU can take its `.bss` from its own object. The alignment matters once the layout moves (`dev`):
+a 4-byte common after a 2-byte one would otherwise land on a 2-byte boundary, and its `lw`/`sw`
+raises an address error on hardware (and in ares and Project64; mupen64plus's recompiler ignores
+it). A common declared in several C files would be defined in each; declare it `extern` outside
+its owner.
 
 Order: cc1n64 writes the `.lcomm`/`.comm` lines at the end of the file, in order of each
 variable's **first declaration** (an `extern` in a header counts), not of its definition. So a
