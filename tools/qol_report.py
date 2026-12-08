@@ -20,18 +20,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import same_code  # noqa: E402
 from same_code import ROOT, VERSIONS, base_tree, compile_c, git  # noqa: E402
 
-_flags = same_code.flags
-
-
-def _build_flags(rel: str, root: Path, ver: str, nm: bool) -> list[str]:
-    # the build's generated headers (image data as assets/code/<sym>.inc.c)
-    return _flags(rel, root, ver, nm) + [f"-I{ROOT}/build/{ver}/include"]
-
-
-same_code.flags = _build_flags
 VERSIONS = {v: d for v, d in VERSIONS.items() if v in ("us", "pal")}  # the versions dev-qol builds
 
 
