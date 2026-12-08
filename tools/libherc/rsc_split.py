@@ -7,7 +7,10 @@ command line does the same from the ROM. Output, default assets/<ver>/rsc/:
 
     NNNN_<type>[_<name>].<ext>    resource NNNN as its type's file (codecs.py), or `.bin`
     NNNN_<type>[_<name>]/         or as a directory of files (texture banks)
+    <prefix>[_<lang>].dlg         the logic of a dialog prefix's resources, whose files are their
+                                  texts (`NNNN_dialog_<prefix>_<lang>.txt`; dlgscript.py)
     rsc.json                      every entry in archive order: id, type, file, codec parameters
+                                  (and `logic`, the logic file of a dialog)
 
 An entry whose file does not decode back to the same files once encoded is written as `.bin`
 instead (the manifest says why). The bytes encoded may differ from the ROM's: the formats write
@@ -23,7 +26,7 @@ import re
 import shutil
 from pathlib import Path
 
-from . import archive, codecs, images, romdata, strings
+from . import archive, codecs, dlgscript, images, romdata, strings
 from .romdata import rsc
 
 
@@ -84,6 +87,21 @@ def split(ver: str, blob: bytes, out: Path) -> dict:
         else:
             (out / row["file"]).write_bytes(fbytes)
         manifest.append(row)
+    # dialogs: the resources of a prefix as one logic file and a text file per language; a
+    # resource the scripts do not rebuild keeps its own file
+    prefixes: dict[str, list] = {}
+    for row in manifest:
+        m = re.fullmatch(r"dialog (\S+) (\S+)", names.get(row["id"], ""))
+        if row["type"] == "dialog" and m and not row["file"].endswith(".bin"):
+            i = row["id"]
+            prefixes.setdefault(m.group(1), []).append((i, m.group(2), row["file"].rsplit(".", 1)[0], datas[i]))
+    for prefix, members in prefixes.items():
+        files, rows = dlgscript.split_prefix(slug(prefix), members)
+        for name, b in files.items():
+            (out / name).write_bytes(b)
+        for i, fields in rows.items():
+            (out / manifest[i]["file"]).unlink()
+            manifest[i].update(fields)
     (out / "rsc.json").write_text(json.dumps({"version": ver, "entries": manifest}, indent=1) + "\n")
     return {"entries": len(datas), "converted": sum(1 for r in manifest if not r["file"].endswith(".bin")),
             "kept_raw": kept_raw, "padding_only": padding_only}

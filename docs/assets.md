@@ -32,7 +32,7 @@ resource, in the format of its type (`codecs.py`):
 | `image` | RGBA PNG; RGBA16 or RGBA32 (`bpp`) and the header's fourth word (`w3`) are in `rsc.json` |
 | `strings` | text, one `<n>\t<string>` line per string (`n` of `Strings_Get`), in the font's characters (`\xNN` for a byte without a glyph, `\\` for a backslash) |
 | `texbank` | directory `NNNN_texbank_<level>/`: `index.json` (per entry its PNG, format, flags, TLUT colors, padding) and a PNG per entry; a CI4/CI8 entry is an indexed PNG whose palette **is** its TLUT |
-| `dialog` | JSON: per dialog its name, box, face, `next`, sound, var/item ops `{idx, mul, add}`, conditions (operator by name), animations, cameras, pages, question and choices (`libherc/dialogfile.py` has the layout) |
+| `dialog` | script text: the logic of a prefix's dialogs once, `<prefix>.dlg` (per dialog its face, conditions, camera, sound, animations, changes, `goto`, choices; variables by `DialogVars` field, items by `ITEM_*` macro), and per language `NNNN_dialog_<prefix>_<lang>.txt` (pages, question and choice texts, and the fields where that language differs). A language whose logic differs otherwise has its own logic file (`<prefix>_<lang>.dlg`: `en2` in us/p1999/p2000; PAL translations that add dialogs). `libherc/dlgscript.py` has the syntax, `dialogfile.py` the layout; a file the scripts do not rebuild would stay JSON (none does) |
 | `mojo` | JSON: the level's chunks in order, `t` the chunk type, its fields by type (`position`, `rotation`, `key`/`value`, `name`/`model`, ...; research/decomp/mojo.md) |
 | `ska` | JSON: header fields and, per key and node, the offset from the bind pose in stream units (`r` rotation, `t` translation, `s` scale); the encoder derives every width and presence bit as the original tool did (`Ska` docstring) |
 | `model` | directory `NNNN_model_<name>/`: `model.json` (header fields, nodes, texture table, vertices `[x, y, z, flag, s, t, c0..c3]`; `libherc/modelfile.py` has the layout), `commands.txt` (the command stream, one command per line: `mtx`, `vtx`, `rgba`, `st`, `tri`, `tri2`, `tex`, `end`; node and texture names in comments; `libherc/modelcmd.py` has the syntax) and a PNG per texture of its own (`tex_NN_<format>.png`) |
@@ -85,6 +85,9 @@ changes there; `master` and `dev` have none.
 - Resources: `overrides/<ver>/rsc/<file>` with the name the split writes
   (`overrides/us/rsc/0529_strings_credits_en.txt`). To add or retype resources, also put a full
   `rsc.json` there (it replaces the split's; new entries go at the end, with the next IDs).
+- Dialogs: `overrides/<ver>/rsc/<prefix>.dlg` changes the logic of every language that uses it
+  (a new dialog with text needs a `[NAME]` section in each language's `.txt`; one without is
+  silent there); `NNNN_dialog_<prefix>_<lang>.txt` changes one language's texts.
 - Wave banks: `overrides/<ver>/audio/bankN/samples/NNN.aifc`, and `bank.json` to add samples or
   change their parameters.
 - Songs and sound effect banks: `overrides/<ver>/audio/seq_NN.mus`, `audio/bankN_tbl.mus` (or a

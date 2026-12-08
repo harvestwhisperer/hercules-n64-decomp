@@ -3,6 +3,7 @@
     PYTHONPATH=tools python3 -m libherc.rsc_pack SRC_DIR OUT.bin [--override DIR] [--cache DIR]
 
 Each entry is encoded from its file (codecs.py) and compressed with zlib 1.0.8 (deflate.py).
+A dialog with a `logic` file is built from it and its text file (dlgscript.py).
 A file (or `rsc.json`) present in the override directory is read instead of the one in SRC_DIR:
 a mod commits only the files it changes (overrides/<ver>/rsc/, docs/assets.md).
 The cache directory keeps every entry's stream with a hash of what it was encoded from (its
@@ -17,15 +18,16 @@ import json
 import sys
 from pathlib import Path
 
-from . import archive, codecs, deflate
+from . import archive, codecs, deflate, dlgscript
 
 
 def pack(src: Path, out: Path, cache: Path, override: Path | None = None) -> int:
     def path(name: str) -> Path:
         return override / name if override and (override / name).exists() else src / name
 
-    # the encoders: a change to any libherc module invalidates the cache
-    tools = hashlib.sha1(b"".join(p.read_bytes() for p in sorted(Path(__file__).parent.glob("*.py")))).digest()
+    # the encoders, and the headers dialog scripts take names from: a change invalidates the cache
+    tools = hashlib.sha1(b"".join(p.read_bytes() for p in sorted(Path(__file__).parent.glob("*.py")))
+                         + b"".join((dlgscript.ROOT / h).read_bytes() for h in dlgscript.HEADERS)).digest()
 
     def inputs(row: dict) -> bytes:
         """Everything the entry is encoded from: the encoders, its manifest row and its file(s)."""
@@ -36,6 +38,8 @@ def pack(src: Path, out: Path, cache: Path, override: Path | None = None) -> int
             names = sorted({p.name for d in (src, override) if d and (d / f).is_dir() for p in (d / f).iterdir()})
         for n in names:
             h.update(n.encode() + b"\0" + path(f + n).read_bytes())
+        if "logic" in row:
+            h.update(path(row["logic"]).read_bytes())
         return h.digest()
 
     manifest = json.loads(path("rsc.json").read_text())["entries"]
@@ -52,7 +56,10 @@ def pack(src: Path, out: Path, cache: Path, override: Path | None = None) -> int
             continue
         rtype = codecs.RAW if row["file"].endswith(".bin") else codecs.codec(row["type"])
         try:
-            if row["file"].endswith("/"):
+            if "logic" in row:
+                data = dlgscript.build(path(row["logic"]).read_text(), path(row["file"]).read_text(),
+                                       (row["logic"], row["file"]))
+            elif row["file"].endswith("/"):
                 data = rtype.encode(lambda name: path(row["file"] + name).read_bytes(), row)
             else:
                 data = rtype.encode(path(row["file"]).read_bytes(), row)
