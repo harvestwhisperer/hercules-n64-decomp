@@ -1,0 +1,47 @@
+; dialog logic of DLFORES: 604 en, 605 fr, 606 de, 607 it, 608 nl, 609 es
+; syntax: tools/libherc/dlgscript.py
+
+dialog DLFORES_SWITCH1
+    face none
+    if forestGate1 == 1 goto 1_DONE
+    goto 1_NOT_DONE
+
+dialog 1_NOT_DONE
+    face none
+    if count(ITEM_MEDIUM_KEY) > 0 goto 1_GOT_KEY
+    goto 1_NO_KEY
+
+dialog 1_NO_KEY
+    face player
+    end
+
+dialog 1_GOT_KEY
+    face player
+    set cameraCut = 7
+    set forestGate1 = 1
+    set count(ITEM_MEDIUM_KEY) = -1
+    end
+
+dialog 1_DONE
+    face player
+    end
+
+dialog DLFORES_SWITCH2
+    face none
+    if forestGate2 == 1 goto 2_DONE
+    goto 2_NOT_DONE
+
+dialog 2_NOT_DONE
+    face player
+    goto 2_NOT_DONE_2
+
+dialog 2_NOT_DONE_2
+    face none
+    sound 27 bank 2
+    set cameraCut = 8
+    set forestGate2 = 1
+    end
+
+dialog 2_DONE
+    face player
+    end

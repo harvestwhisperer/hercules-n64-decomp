@@ -891,7 +891,7 @@ void Iolaus_Update(Object *obj) {
         stickX += RandRange(-jitter, jitter);
         stickY += RandRange(-jitter, jitter);
     }
-    mag = sqrtf(stickX * stickX + stickY * stickY) * 0.925f;
+    mag = sqrtf(stickX * stickX + stickY * stickY) * STICK_SPEED_SCALE;
     if (mag > 82.0f) {
         mag = 82.0f;
     }

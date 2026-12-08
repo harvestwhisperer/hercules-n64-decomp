@@ -764,13 +764,19 @@ void Arrow_Destroy(Object *obj) {
     obj->type = 0;
 }
 
+/* Largest pitch error (16-bit angle, about 8.4 degrees) a player's arrow at a target forgives. */
+#define ARROW_AIM_TOLERANCE 0x600
+
 /* Shoots an arrow (object type OBJ_TYPE_ARROW, model slot MSLOT_UNK_98) from `shooter` (the player)
  * at `target`, or straight ahead when NULL, with a trail effect. The pitch comes from `aim` (-1
  * down, -2 level, -3 up) or the camera (gAimPitch); the speed is 6500 with the 27 degree field of
  * view, else 4000. Types OBJ_TYPE_MNEM_TARGET/OBJ_TYPE_MNEM_SPOUT are aimed at their origin with a
- * 250 hit radius. */
+ * 250 hit radius. Outside the first-person view, a pitch within ARROW_AIM_TOLERANCE of the one
+ * that reaches the target's aim point is replaced by it (a targeted arrow flies straight). */
 Object *Arrow_CreatePlayer(Object *shooter, Object *target, s32 aim) {
     f32 dir[3];
+    s32 exact;
+    s32 diff;
     Object *arrow;
     s32 speed;
     s32 hspeed;
@@ -849,6 +855,13 @@ Object *Arrow_CreatePlayer(Object *shooter, Object *target, s32 aim) {
             default:
                 arrow->rotX = -gAimPitch;
                 break;
+        }
+        if (target != NULL) {
+            exact = -WrapAngleS16(atan2s(dir[1], sqrtf(dir[0] * dir[0] + dir[2] * dir[2])));
+            diff = WrapAngleS16(arrow->rotX - exact);
+            if (ABS(diff) <= ARROW_AIM_TOLERANCE) {
+                arrow->rotX = exact;
+            }
         }
     } else {
         arrow->rotX = gAimPitch;

@@ -7,9 +7,12 @@
 
 extern s32 gInteractPressed;
 extern LockOnEntry gLockOnList[10]; /* lock-on candidates, nearest first (LockOn_Next) */
-extern s32 D_801460C8;               /* 0: hit arcs are halved (Obj_InHitArc) */
+extern s32 D_801460C8;               /* 0: hit arcs are halved (Obj_InHitArc); 1: attacks turn to the nearest enemy */
 extern Object *gThrownObject;           /* object thrown last (Obj_Throw) */
 extern s32 gNoAttackerFrames;
+
+/* Stick magnitude to player speed (0..82): full speed at a raw magnitude of 72. */
+#define STICK_SPEED_SCALE (82.0f / 72.0f)
 
 s32 Obj_Distance(Object *a, Object *b, s32 arg2, s32 arg3);
 s32 Obj_DistanceXZ(Object *obj, f32 x, f32 z);

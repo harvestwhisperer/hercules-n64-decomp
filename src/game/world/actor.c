@@ -11,7 +11,7 @@ s32 gInteractPressed;
 s32 gStickAngle; /* stick angle */
 s32 gStickWorldAngle; /* stick angle in the world */
 LockOnEntry gLockOnList[10]; /* lock-on candidates, nearest first (LockOn_Next) */
-s32 D_801460C8; /* 0: hit arcs are halved (Obj_InHitArc) */
+s32 D_801460C8 = 1; /* 0: hit arcs are halved (Obj_InHitArc); 1: attacks turn to the nearest enemy */
 Object *gReadableObject; /* readable object in front of the player */
 s32 gZHeldFrames;
 s32 gActiveSpell; /* spell cast: 1 C-right, 2 C-left, 4 C-down, 8 C-up */

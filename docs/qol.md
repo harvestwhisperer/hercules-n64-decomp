@@ -131,3 +131,26 @@ seen on hardware or an emulator yet.
 - `Warrior_Collide`, `Warrior_SpellHit`: the town-person test `vid >= MSLOT_UNK_23 || vid <=
   MSLOT_UNK_32` was always true; it is `&&`, as the same range test in `Warrior_Draw`, so only town
   people mark their dialog trigger done when hit.
+
+### Gameplay: controls, aim and items (batch 1)
+
+Answers to review complaints; research and the items still open: `docs/qol_open.md`. Not yet
+tested in play.
+
+- Stick to speed: the three player updates scaled the stick magnitude by 0.925 (full speed, 82,
+  at a raw 89, beyond what most controllers give); they scale by `STICK_SPEED_SCALE`
+  (`actor.h`, 82/72: full speed at a raw 72). Running jumps reach their full length; walk, run
+  and sprint come at less tilt.
+- Melee aim: `D_801460C8`, never written in the ROM, is 1: the first punch and each combo
+  follow-up turn to the nearest enemy in front (Hercules and Iolaus), and hit arcs are not
+  halved (`Obj_InHitArc`). The stick no longer steers during punch animations.
+- Arrows at a target: `Arrow_CreatePlayer` takes the exact pitch to the target's aim point when
+  the pitch from the bow gauge (or a tapped shot's level pitch) is within `ARROW_AIM_TOLERANCE`
+  (0x600, about 8.4°) of it, outside the first-person view. Targeted arrows fly straight, so
+  such a shot hits unless something is in the way.
+- An item a dialog gives that the inventory lists becomes the current item
+  (`Item_SelectGained`, `dialog.c`, after each of the three item-change loops).
+- Keys, runes, gems and the torch work without being selected: overrides of `dlobj.dlg` (16),
+  `dlchest.dlg` (11) and `dlfores.dlg` (1) for `us` and `pal` test `count(ITEM_…) > 0` where
+  they tested `currentItem == ITEM_…`. Every unlock path sets the count to −1 or (the Thrace key,
+  which is kept) leads to the same question as the already-used branch.

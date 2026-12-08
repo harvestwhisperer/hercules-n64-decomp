@@ -1,0 +1,1927 @@
+; dialog logic of DLOBJ: 653 en, 654 fr, 655 de, 656 it, 657 nl, 658 es
+; syntax: tools/libherc/dlgscript.py
+
+dialog DLOBJ_NUL
+    face none
+    end
+
+dialog DLOBJ_FARM_1
+    face player
+    choice                      ; "Yes."
+        goto GO_FARM_SCRIBE
+    choice                      ; "No."
+        goto DLOBJ_NUL
+
+dialog GO_FARM_SCRIBE
+    face none
+    sound 9 bank 2
+    set warpPoint = 1
+    set warpArea = 59
+    end
+
+dialog DLOBJ_FOREST_1
+    face player
+    end
+
+dialog DLOBJ_FOREST_2
+    face player
+    end
+
+dialog DLOBJ_TRAYCUS_1
+    face none
+    if cyclopsState == 0 goto CYCLOPS_CHECK
+    goto CYCLOPS_DONE
+
+dialog CYCLOPS_CHECK
+    face none
+    if count(ITEM_CYCLOPS_FORT_KEY) > 0 goto CYCLOPS_ENTER
+    if count(ITEM_CYCLOPS_FORT_KEY) == -1 goto CYCLOPS_QUERY
+    goto NO_KEY_CYCLOPS
+
+dialog NO_KEY_CYCLOPS
+    face player
+    end
+
+dialog CYCLOPS_ENTER
+    face player
+    set count(ITEM_CYCLOPS_FORT_KEY) = -1
+    goto CYCLOPS_QUERY
+
+dialog CYCLOPS_QUERY
+    face player
+    choice                      ; "Yes."
+        goto CYCLOPS_WARP
+    choice                      ; "No."
+        goto DLOBJ_NUL
+
+dialog CYCLOPS_WARP
+    face player
+    sound 58 bank 0
+    set warpPoint = 0
+    set warpArea = 47
+    end
+
+dialog CYCLOPS_DONE
+    face player
+    end
+
+dialog DLOBJ_TRAYCUS_2
+    face none
+    if count(ITEM_THRACE_KEY) > 0 goto DOOR_THRACE_UNLOCK
+    if count(ITEM_THRACE_KEY) == -1 goto DOOR_THRACE_QUERY
+    goto DOOR_THRACE_NO_KEY
+
+dialog DOOR_THRACE_NO_KEY
+    face player
+    end
+
+dialog DOOR_THRACE_UNLOCK
+    face player
+    goto DOOR_THRACE_QUERY
+
+dialog DOOR_THRACE_QUERY
+    face player
+    choice                      ; "Yes."
+        goto DOOR_THRACE_WARP
+    choice                      ; "No."
+        goto DLOBJ_NUL
+
+dialog DOOR_THRACE_WARP
+    face player
+    sound 58 bank 0
+    set warpPoint = 1
+    set warpArea = 6
+    end
+
+dialog DLOBJ_TRAYCUS_3
+    face player
+    choice                      ; "Yes."
+        goto GO_TRAYCUS_ENTER
+    choice                      ; "No."
+        goto DLOBJ_NUL
+
+dialog GO_TRAYCUS_ENTER
+    face none
+    sound 9 bank 2
+    set warpPoint = 0
+    set warpArea = 24
+    end
+
+dialog DLOBJ_TRAYCUS_4
+    face player
+    choice                      ; "Yes."
+        goto TRAYCUS_4_ENTER
+    choice                      ; "No."
+        goto DLOBJ_NUL
+
+dialog TRAYCUS_4_ENTER
+    face none
+    sound 9 bank 2
+    set warpPoint = 0
+    set warpArea = 25
+    end
+
+dialog DLOBJ_TRAYCUS_5
+    face player
+    choice                      ; "Yes."
+        goto TRAYCUS_5_ENTER
+    choice                      ; "No."
+        goto DLOBJ_NUL
+
+dialog TRAYCUS_5_ENTER
+    face none
+    sound 9 bank 2
+    set warpPoint = 0
+    set warpArea = 26
+    end
+
+dialog DLOBJ_TRAYCUS_6
+    face player
+    choice                      ; "Yes."
+        goto TRAYCUS_6_ENTER
+    choice                      ; "No."
+        goto DLOBJ_NUL
+
+dialog TRAYCUS_6_ENTER
+    face none
+    sound 9 bank 2
+    set warpPoint = 0
+    set warpArea = 27
+    end
+
+dialog DLOBJ_TRAYCUS_7
+    face player
+    choice                      ; "Yes."
+        goto TRAYCUS_7_ENTER
+    choice                      ; "No."
+        goto DLOBJ_NUL
+
+dialog TRAYCUS_7_ENTER
+    face none
+    sound 9 bank 2
+    set warpPoint = 0
+    set warpArea = 28
+    end
+
+dialog DLOBJ_TRAYCUS_8
+    face player
+    choice                      ; "Yes."
+        goto TRAYCUS_8_ENTER
+    choice                      ; "No."
+        goto DLOBJ_NUL
+
+dialog TRAYCUS_8_ENTER
+    face none
+    sound 9 bank 2
+    set warpPoint = 0
+    set warpArea = 29
+    end
+
+dialog DLOBJ_TRAYCUS_9
+    face player
+    choice                      ; "Yes."
+        goto TRAYCUS_9_ENTER
+    choice                      ; "No."
+        goto DLOBJ_NUL
+
+dialog TRAYCUS_9_ENTER
+    face none
+    sound 9 bank 2
+    set warpPoint = 0
+    set warpArea = 30
+    end
+
+dialog DLOBJ_TRAYCUS_10
+    face player
+    choice                      ; "Yes."
+        goto TRAYCUS_10_ENTER
+    choice                      ; "No."
+        goto DLOBJ_NUL
+
+dialog TRAYCUS_10_ENTER
+    face none
+    sound 9 bank 2
+    set warpPoint = 1
+    set warpArea = 38
+    end
+
+dialog DLOBJ_TRAYCUS_11
+    face none
+    if cyclopsState > 0 goto TR_11_AFT
+    goto TR_11_B4
+
+dialog TR_11_B4
+    face player
+    goto TR_11_TIMER
+
+dialog TR_11_TIMER
+    face player
+    set counter = 0
+    goto TR_11_TIMER_A
+
+dialog TR_11_TIMER_A
+    face player
+    if counter > 15 goto TR_11_TIMER_DONE
+    set counter += 1
+    goto TR_11_TIMER_A_LOOP
+
+dialog TR_11_TIMER_A_LOOP
+    face player
+    goto TR_11_TIMER_A
+
+dialog TR_11_TIMER_DONE
+    face player
+    end
+
+dialog TR_11_AFT
+    face player
+    goto TR_11_AFT_TIMER
+
+dialog TR_11_AFT_TIMER
+    face player
+    set counter = 0
+    goto TR_11_AFT_TIMER_A
+
+dialog TR_11_AFT_TIMER_A
+    face player
+    if counter > 15 goto TR_11_AFT_TIMER_DONE
+    set counter += 1
+    goto TR_11_AFT_TIMER_A_LOOP
+
+dialog TR_11_AFT_TIMER_A_LOOP
+    face player
+    goto TR_11_AFT_TIMER_A
+
+dialog TR_11_AFT_TIMER_DONE
+    face player
+    end
+
+dialog DLOBJ_TRAYCUS_12
+    face player
+    sound 7 bank 2
+    end
+
+dialog DLOBJ_TRAYCUS_13
+    face 27 right
+    camera 16 mode 13
+    sound 7 bank 2
+    animate 54 anim 17 speed 256 loops 1
+    end
+
+dialog DLOBJ_TRAYCUS_14
+    face player
+    end
+
+dialog DLOBJ_NESPA_1
+    face none
+    if playerType == 1 goto DOOR_AST_HERC
+    if playerType == 3 goto DOOR_AST_IOLAUS
+    end
+
+dialog DOOR_AST_HERC
+    face none
+    if count(ITEM_HEART_OF_ASTERIUS) != 0 goto DOOR_AST_HERC_NO
+    goto DOOR_AST_HERC_CHECK
+
+dialog DOOR_AST_HERC_CHECK
+    face none
+    if count(ITEM_RUNE_OF_ASTERIUS) > 0 goto DOOR_AST_HERC_UNLOCK
+    if count(ITEM_RUNE_OF_ASTERIUS) == -1 goto DOOR_AST_HERC_CHOICE
+    goto DOOR_AST_HERC_NONE
+
+dialog DOOR_AST_HERC_UNLOCK
+    face player
+    set count(ITEM_RUNE_OF_ASTERIUS) = -1
+    goto DOOR_AST_HERC_CHOICE
+
+dialog DOOR_AST_HERC_NONE
+    face player
+    end
+
+dialog DOOR_AST_HERC_CHOICE
+    face player
+    choice                      ; "Yes."
+        goto DOOR_AST_WARP
+    choice                      ; "No."
+        goto DLOBJ_NUL
+
+dialog DOOR_AST_WARP
+    face player
+    set warpPoint = 1
+    set warpArea = 52
+    end
+
+dialog DOOR_AST_HERC_NO
+    face player
+    end
+
+dialog DOOR_AST_IOLAUS
+    face player
+    end
+
+dialog DLOBJ_NESPA_2
+    face none
+    if count(ITEM_CHEST_KEY_57) != 0 goto POOL_KEY_GOT
+    goto POOL_KEY
+
+dialog POOL_KEY
+    face player
+    set count(ITEM_CHEST_KEY_57) = 1
+    goto POOL_KEY_2
+
+dialog POOL_KEY_2
+    face player
+    end
+
+dialog POOL_KEY_GOT
+    face player
+    end
+
+dialog DLOBJ_NESPA_3
+    face none
+    if playerType == 3 goto NES_3_IOLAUS
+    goto HERC_LOCKED
+
+dialog NES_3_IOLAUS
+    face player
+    choice                      ; "Yes."
+        goto NES_3_ENTER
+    choice                      ; "No."
+        goto DLOBJ_NUL
+
+dialog NES_3_ENTER
+    face none
+    sound 9 bank 2
+    set warpPoint = 1
+    set warpArea = 36
+    end
+
+dialog HERC_LOCKED
+    face player
+    end
+
+dialog DLOBJ_NESPA_4
+    face player
+    choice                      ; "Yes."
+        goto NES_4_ENTER
+    choice                      ; "No."
+        goto DLOBJ_NUL
+
+dialog NES_4_ENTER
+    face none
+    set warpPoint = 0
+    set warpArea = 39
+    end
+
+dialog DLOBJ_NESPA_5
+    face player
+    choice                      ; "Yes."
+        goto NES_5_ENTER
+    choice                      ; "No."
+        goto DLOBJ_NUL
+
+dialog NES_5_ENTER
+    face none
+    sound 9 bank 2
+    set warpPoint = 0
+    set warpArea = 31
+    end
+
+dialog DLOBJ_NESPA_6
+    face none
+    if playerType == 3 goto NES_6_IOLAUS
+    goto HERC_LOCKED
+
+dialog NES_6_IOLAUS
+    face player
+    choice                      ; "Yes."
+        goto NES_6_ENTER
+    choice                      ; "No."
+        goto DLOBJ_NUL
+
+dialog NES_6_ENTER
+    face none
+    sound 9 bank 2
+    set warpPoint = 0
+    set warpArea = 32
+    end
+
+dialog DLOBJ_NESPA_7
+    face none
+    if playerType == 3 goto NES_7_IOLAUS
+    goto HERC_LOCKED
+
+dialog NES_7_IOLAUS
+    face player
+    choice                      ; "Yes."
+        goto NES_7_ENTER
+    choice                      ; "No."
+        goto DLOBJ_NUL
+
+dialog NES_7_ENTER
+    face none
+    sound 9 bank 2
+    set warpPoint = 0
+    set warpArea = 33
+    end
+
+dialog DLOBJ_NESPA_8
+    face none
+    if playerType == 3 goto NES_8_IOLAUS
+    goto HERC_LOCKED
+
+dialog NES_8_IOLAUS
+    face player
+    choice                      ; "Yes."
+        goto NES_8_ENTER
+    choice                      ; "No."
+        goto DLOBJ_NUL
+
+dialog NES_8_ENTER
+    face none
+    sound 9 bank 2
+    set warpPoint = 0
+    set warpArea = 34
+    end
+
+dialog DLOBJ_NESPA_9
+    face none
+    if playerType == 3 goto NES_9_IOLAUS
+    goto HERC_LOCKED
+
+dialog NES_9_IOLAUS
+    face player
+    choice                      ; "Yes."
+        goto NES_9_ENTER
+    choice                      ; "No."
+        goto DLOBJ_NUL
+
+dialog NES_9_ENTER
+    face none
+    sound 9 bank 2
+    set warpPoint = 0
+    set warpArea = 35
+    end
+
+dialog DLOBJ_NESPA_10
+    face player
+    choice                      ; "Yes."
+        goto NES_10_ENTER
+    choice                      ; "No."
+        goto DLOBJ_NUL
+
+dialog NES_10_ENTER
+    face none
+    sound 9 bank 2
+    set warpPoint = 0
+    set warpArea = 37
+    end
+
+dialog DLOBJ_THRACE_1
+    face none
+    if playerType == 1 goto SMPASS_HERC
+    if playerType == 3 goto SMPASS_IOL
+    end
+
+dialog SMPASS_HERC
+    face none
+    if count(ITEM_LARGE_LEATHER_COAT) != 0 goto SMPASS_H_LEATHER
+    goto SMPASS_H_NO_LEATHER
+
+dialog SMPASS_H_NO_LEATHER
+    face player
+    end
+
+dialog SMPASS_H_LEATHER
+    face player
+    choice                      ; "Yes."
+        goto SMPASS_H_LEATHER_WARP
+    choice                      ; "No."
+        goto DLOBJ_NUL
+
+dialog SMPASS_H_LEATHER_WARP
+    face player
+    set warpPoint = 1
+    set warpArea = 8
+    end
+
+dialog SMPASS_IOL
+    face none
+    if count(ITEM_SMALL_LEATHER_COAT) == 1 goto SMPASS_I_LEATHER
+    goto SMPASS_I_NO_LEATHER
+
+dialog SMPASS_I_NO_LEATHER
+    face player
+    end
+
+dialog SMPASS_I_LEATHER
+    face player
+    choice                      ; "Yes."
+        goto SMPASS_I_LEATHER_WARP
+    choice                      ; "No."
+        goto DLOBJ_NUL
+
+dialog SMPASS_I_LEATHER_WARP
+    face player
+    set warpPoint = 1
+    set warpArea = 8
+    end
+
+dialog DLOBJ_THRACE_2
+    face none
+    if playerType == 1 goto RDTHRACE_H
+    if playerType == 3 goto RDTHRACE_I
+    end
+
+dialog RDTHRACE_H
+    face player
+    choice                      ; "Yes."
+        goto RDTHRACE_H_YES
+    choice                      ; "No."
+        goto DLOBJ_NUL
+
+dialog RDTHRACE_H_YES
+    face none
+    set warpPoint = 2
+    set warpArea = 6
+    end
+
+dialog RDTHRACE_I
+    face player
+    end
+
+dialog DLOBJ_THRACE_3
+    face none
+    if playerType == 1 goto GIGAMAZE_H
+    if playerType == 3 goto GIGAMAZE_I
+    end
+
+dialog GIGAMAZE_H
+    face none
+    if count(ITEM_TORCH_OF_PROMETHEUS) > 0 goto GIGAMAZE_H_CHOICE
+    if count(ITEM_HEART_OF_GIGANTUS) != 0 goto GIGAMAZE_H_DONE
+    goto GIGAMAZE_H_NO_TORCH
+
+dialog GIGAMAZE_H_NO_TORCH
+    face player
+    end
+
+dialog GIGAMAZE_H_DONE
+    face player
+    end
+
+dialog GIGAMAZE_H_CHOICE
+    face player
+    choice                      ; "Yes."
+        goto GIGAMAZE_H_WARP
+    choice                      ; "No."
+        goto DLOBJ_NUL
+
+dialog GIGAMAZE_H_WARP
+    face none
+    set warpPoint = 1
+    set warpArea = 53
+    set count(ITEM_TORCH_OF_PROMETHEUS) = -1
+    end
+
+dialog GIGAMAZE_I
+    face player
+    end
+
+dialog DLOBJ_THRACE_4
+    face none
+    if playerType == 1 goto SEASIDE_H
+    if playerType == 3 goto SEASIDE_I
+    end
+
+dialog SEASIDE_H
+    face player
+    choice                      ; "Yes."
+        goto SEASIDE_H_WARP
+    choice                      ; "No."
+        goto DLOBJ_NUL
+
+dialog SEASIDE_H_WARP
+    face player
+    set warpPoint = 1
+    set warpArea = 11
+    end
+
+dialog SEASIDE_I
+    face player
+    end
+
+dialog DLOBJ_THRACE_5
+    face none
+    if playerType == 1 goto GOS_H
+    if playerType == 3 goto GOS_I
+    end
+
+dialog GOS_H
+    face player
+    choice                      ; "Yes."
+        goto GOS_H_ENTER
+    choice                      ; "No."
+        goto DLOBJ_NUL
+
+dialog GOS_H_ENTER
+    face none
+    set warpPoint = 1
+    set warpArea = 50
+    end
+
+dialog GOS_I
+    face player
+    end
+
+dialog DLOBJ_THRACE_6
+    face player
+    choice                      ; "Yes."
+        goto THR_6_ENTER
+    choice                      ; "No."
+        goto DLOBJ_NUL
+
+dialog THR_6_ENTER
+    face none
+    sound 9 bank 2
+    set warpPoint = 1
+    set warpArea = 41
+    end
+
+dialog DLOBJ_THRACE_7
+    face player
+    sound 7 bank 2
+    end
+
+dialog DLOBJ_THRACE_8
+    face player
+    end
+
+dialog DLOBJ_THRACE_9
+    face player
+    end
+
+dialog DLOBJ_THRACE_10
+    face player
+    end
+
+dialog DLOBJ_THRACE_11
+    face player
+    end
+
+dialog DLOBJ_THRACE_12
+    face player
+    end
+
+dialog DLOBJ_THRACE_13
+    face player
+    choice                      ; "Yes."
+        goto THR_13_ENTER
+    choice                      ; "No."
+        goto DLOBJ_NUL
+
+dialog THR_13_ENTER
+    face none
+    sound 9 bank 2
+    set warpPoint = 1
+    set warpArea = 57
+    end
+
+dialog DLOBJ_CYKELAIR_1
+    face none
+    if cyclopsState == 0 goto CYCLOPS_LEAVE
+    if cyclopsState == 3 goto CYCLOPS_END
+    goto DLOBJ_NUL
+
+dialog CYCLOPS_LEAVE
+    face player
+    set warpPoint = 10
+    set warpArea = 2
+    end
+
+dialog CYCLOPS_END
+    face player
+    end
+
+dialog DLOBJ_CAVE_1
+    face none
+    if playerType == 1 goto CAVE_WARP
+    if playerType == 3 goto CAVE_NO_WARP
+    end
+
+dialog CAVE_WARP
+    face none
+    set warpPoint = 3
+    set warpArea = 1
+    end
+
+dialog CAVE_NO_WARP
+    face player
+    end
+
+dialog DLOBJ_ALPSIUS_1
+    face none
+    if count(ITEM_SECRET_DOOR_KEY) > 0 goto ALP_1_GOT_KEY
+    if count(ITEM_SECRET_DOOR_KEY) == -1 goto ALP_1_CHOICE
+    goto ALP_1_NO_KEY
+
+dialog ALP_1_NO_KEY
+    face player
+    end
+
+dialog ALP_1_GOT_KEY
+    face player
+    set count(ITEM_SECRET_DOOR_KEY) = -1
+    goto ALP_1_CHOICE
+
+dialog ALP_1_CHOICE
+    face player
+    choice                      ; "Yes."
+        goto ALP_1_WARP
+    choice                      ; "No."
+        goto DLOBJ_NUL
+
+dialog ALP_1_WARP
+    face player
+    set warpPoint = 3
+    set warpArea = 3
+    end
+
+dialog DLOBJ_ALPSIUS_2
+    face player
+    end
+
+dialog DLOBJ_ALPSIUS_3
+    face player
+    sound 7 bank 2
+    end
+
+dialog DLOBJ_ALPSIUS_4
+    face player
+    choice                      ; "Yes."
+        goto ALP_4_ENTER
+    choice                      ; "No."
+        goto DLOBJ_NUL
+
+dialog ALP_4_ENTER
+    face none
+    set warpPoint = 1
+    set warpArea = 43
+    end
+
+dialog DLOBJ_ALPSIUS_5
+    face player
+    choice                      ; "Yes."
+        goto ALP_5_ENTER
+    choice                      ; "No."
+        goto DLOBJ_NUL
+
+dialog ALP_5_ENTER
+    face none
+    set warpPoint = 1
+    set warpArea = 42
+    end
+
+dialog DLOBJ_GOS_1
+    face none
+    if count(ITEM_MEDALLION_OF_ATHENA) != 0 goto GOS_1_GOT
+    goto GOS_1_NO
+
+dialog GOS_1_NO
+    face player
+    end
+
+dialog GOS_1_GOT
+    face none
+    if gosPedestals & 1 goto GOS_1_ACTIVATED
+    goto GOS_1_GOT_1
+
+dialog GOS_1_GOT_1
+    face player
+    set gosPedestals += 1
+    goto GOS_1_GOT_2
+
+dialog GOS_1_GOT_2
+    face player
+    end
+
+dialog GOS_1_ACTIVATED
+    face player
+    end
+
+dialog DLOBJ_GOS_2
+    face none
+    if count(ITEM_MEDALLION_OF_APOLLO) != 0 goto GOS_2_GOT
+    goto GOS_2_NO
+
+dialog GOS_2_NO
+    face player
+    end
+
+dialog GOS_2_GOT
+    face none
+    if gosPedestals & 2 goto GOS_2_ACTIVATED
+    goto GOS_2_GOT_1
+
+dialog GOS_2_GOT_1
+    face player
+    set gosPedestals += 2
+    goto GOS_2_GOT_2
+
+dialog GOS_2_GOT_2
+    face player
+    end
+
+dialog GOS_2_ACTIVATED
+    face player
+    end
+
+dialog DLOBJ_GOS_3
+    face none
+    if count(ITEM_MEDALLION_OF_ARTEMIS) != 0 goto GOS_3_GOT
+    goto GOS_3_NO
+
+dialog GOS_3_NO
+    face player
+    end
+
+dialog GOS_3_GOT
+    face none
+    if gosPedestals & 4 goto GOS_3_ACTIVATED
+    goto GOS_3_GOT_1
+
+dialog GOS_3_GOT_1
+    face player
+    set gosPedestals += 4
+    goto GOS_3_GOT_2
+
+dialog GOS_3_GOT_2
+    face player
+    end
+
+dialog GOS_3_ACTIVATED
+    face player
+    end
+
+dialog DLOBJ_GOS_4
+    face none
+    if count(ITEM_MEDALLION_OF_DEMETER) != 0 goto GOS_4_GOT
+    goto GOS_4_NO
+
+dialog GOS_4_NO
+    face player
+    end
+
+dialog GOS_4_GOT
+    face none
+    if gosPedestals & 8 goto GOS_4_ACTIVATED
+    goto GOS_4_GOT_1
+
+dialog GOS_4_GOT_1
+    face player
+    set gosPedestals += 8
+    goto GOS_4_GOT_2
+
+dialog GOS_4_GOT_2
+    face player
+    end
+
+dialog GOS_4_ACTIVATED
+    face player
+    end
+
+dialog DLOBJ_GOS_5
+    face none
+    if count(ITEM_MEDALLION_OF_PERSEPHONE) != 0 goto GOS_5_GOT
+    goto GOS_5_NO
+
+dialog GOS_5_NO
+    face player
+    end
+
+dialog GOS_5_GOT
+    face none
+    if gosPedestals & 16 goto GOS_5_ACTIVATED
+    goto GOS_5_GOT_1
+
+dialog GOS_5_GOT_1
+    face player
+    set gosPedestals += 16
+    goto GOS_5_GOT_2
+
+dialog GOS_5_GOT_2
+    face player
+    end
+
+dialog GOS_5_ACTIVATED
+    face player
+    end
+
+dialog DLOBJ_GOS_6
+    face none
+    if count(ITEM_MEDALLION_OF_ZEUS) != 0 goto GOS_6_GOT
+    goto GOS_6_NO
+
+dialog GOS_6_NO
+    face player
+    end
+
+dialog GOS_6_GOT
+    face none
+    if gosPedestals & 32 goto GOS_6_ACTIVATED
+    if gosPedestals == 31 goto GOS_6_GOT_OTHERS
+    goto GOS_6_OTHERS_NOT
+
+dialog GOS_6_OTHERS_NOT
+    face player
+    end
+
+dialog GOS_6_GOT_OTHERS
+    face player
+    set gosPedestals += 32
+    goto GOS_6_GOT_2
+
+dialog GOS_6_GOT_2
+    face player
+    end
+
+dialog GOS_6_ACTIVATED
+    face player
+    end
+
+dialog DLOBJ_PORTICUS_1
+    face none
+    if count(ITEM_HEART_OF_GRYPHUS) != 0 goto LABDOOR_NONEED
+    if unk_10C & 1 goto LABDOOR_CHECK
+    goto NO_SECONDARY_LOCK
+
+dialog LABDOOR_NONEED
+    face player
+    end
+
+dialog NO_SECONDARY_LOCK
+    face player
+    end
+
+dialog LABDOOR_CHECK
+    face none
+    if count(ITEM_RUNE_OF_GRYPHUS) > 0 goto GOT_GRYP_KEY
+    if count(ITEM_RUNE_OF_GRYPHUS) == -1 goto GRYP_CHOICE
+    goto NO_GRYP_KEY
+
+dialog GOT_GRYP_KEY
+    face player
+    set count(ITEM_RUNE_OF_GRYPHUS) = -1
+    goto GRYP_CHOICE
+
+dialog GRYP_CHOICE
+    face player
+    choice                      ; "Yes."
+        goto ENTER_LAB
+    choice                      ; "No."
+        goto DLOBJ_NUL
+
+dialog ENTER_LAB
+    face none
+    sound 9 bank 2
+    set warpPoint = 0
+    set warpArea = 19
+    end
+
+dialog NO_GRYP_KEY
+    face player
+    end
+
+dialog DLOBJ_PORTICUS_2
+    face none
+    if count(ITEM_SECONDARY_KEY) > 0 goto LABPED_UNLOCK
+    if count(ITEM_SECONDARY_KEY) == -1 goto LABPED_UNLOCKED
+    goto LABPED_NO_KEY
+
+dialog LABPED_UNLOCK
+    face player
+    set unk_10C += 1
+    set count(ITEM_SECONDARY_KEY) = -1
+    end
+
+dialog LABPED_UNLOCKED
+    face player
+    end
+
+dialog LABPED_NO_KEY
+    face player
+    end
+
+dialog DLOBJ_PORTICUS_3
+    face player
+    choice                      ; "Yes."
+        goto GO_PORTICUS_ENTER
+    choice                      ; "No."
+        goto DLOBJ_NUL
+
+dialog GO_PORTICUS_ENTER
+    face none
+    sound 9 bank 2
+    set warpPoint = 1
+    set warpArea = 55
+    end
+
+dialog DLOBJ_PORTICUS_4
+    face player
+    choice                      ; "Yes."
+        goto PORT_4_ENTER
+    choice                      ; "No."
+        goto DLOBJ_NUL
+
+dialog PORT_4_ENTER
+    face none
+    sound 9 bank 2
+    set warpPoint = 1
+    set warpArea = 40
+    end
+
+dialog DLOBJ_ROOM1_1
+    face none
+    if unk_F0 & 2 goto DLOBJ_ROOM1_1_HAVE_COOKBOOK
+    goto DLOBJ_ROOM1_1_NO_COOKBOOK
+
+dialog DLOBJ_ROOM1_1_NO_COOKBOOK
+    face player
+    goto DLOBJ_ROOM1_1_2
+
+dialog DLOBJ_ROOM1_1_2
+    face player
+    if unk_F0 & 1 goto DLOBJ_ROOM1_1_COOKBOOK_YES
+    goto DLOBJ_ROOM1_1_COOKBOOK_NO
+
+dialog DLOBJ_ROOM1_1_COOKBOOK_NO
+    face player
+    end
+
+dialog DLOBJ_ROOM1_1_COOKBOOK_YES
+    face player
+    set count(ITEM_COOKBOOK) = 1
+    goto DLOBJ_ROOM1_1_COOKBOOK_YES_2
+
+dialog DLOBJ_ROOM1_1_COOKBOOK_YES_2
+    face player
+    set unk_F0 += 2
+    end
+
+dialog DLOBJ_ROOM1_1_HAVE_COOKBOOK
+    face player
+    end
+
+dialog DLOBJ_ROOM2_1
+    face player
+    goto DLOBJ_ROOM2_1_2
+
+dialog DLOBJ_ROOM2_1_2
+    face 24 right
+    animate 55 anim 21 speed 192 loops 99
+    goto DLOBJ_ROOM2_1_3
+
+dialog DLOBJ_ROOM2_1_3
+    face player
+    end
+
+dialog DLOBJ_ROOM11_1
+    face none
+    if unk_E4 & 1 goto DLOBJ_ROOM11_1_WARP_OUT
+    goto DLOBJ_ROOM11_1_NO_WARP
+
+dialog DLOBJ_ROOM11_1_NO_WARP
+    face 3 right
+    camera 12 mode 13
+    animate 23 anim 258 speed 128 loops 99
+    end
+
+dialog DLOBJ_ROOM11_1_WARP_OUT
+    face player
+    set warpPoint = 10
+    set warpArea = 4
+    end
+
+dialog DLOBJ_LABRINTH_1
+    face none
+    if labyrinthSwitches == 127 goto LAB_1_WARP
+    goto LAB_1_NO_WARP
+
+dialog LAB_1_WARP
+    face player
+    set warpPoint = 1
+    set warpArea = 54
+    end
+
+dialog LAB_1_NO_WARP
+    face player
+    end
+
+dialog DLOBJ_LABRINTH_2
+    face none
+    if labyrinthSwitches & 1 goto LAB_2_UNLOCKED
+    goto LAB_2_CHECK
+
+dialog LAB_2_CHECK
+    face none
+    if count(ITEM_LARGE_KEY_70) > 0 goto LAB_2_GOT_KEY
+    goto LAB_2_NO_KEY
+
+dialog LAB_2_NO_KEY
+    face player
+    sound 1 bank 2
+    goto LAB_2_NO_KEY_2
+
+dialog LAB_2_NO_KEY_2
+    face player
+    end
+
+dialog LAB_2_GOT_KEY
+    face player
+    sound 1 bank 2
+    set count(ITEM_LARGE_KEY_70) = -1
+    goto LAB_2_GOT_KEY_2
+
+dialog LAB_2_GOT_KEY_2
+    face player
+    set labyrinthSwitches += 1
+    end
+
+dialog LAB_2_UNLOCKED
+    face player
+    end
+
+dialog DLOBJ_LABRINTH_3
+    face none
+    if labyrinthSwitches & 2 goto LAB_3_UNLOCKED
+    goto LAB_3_CHECK
+
+dialog LAB_3_CHECK
+    face none
+    if count(ITEM_LARGE_KEY_63) > 0 goto LAB_3_GOT_KEY
+    goto LAB_3_NO_KEY
+
+dialog LAB_3_NO_KEY
+    face player
+    sound 1 bank 2
+    goto LAB_3_NO_KEY_2
+
+dialog LAB_3_NO_KEY_2
+    face player
+    end
+
+dialog LAB_3_GOT_KEY
+    face player
+    sound 1 bank 2
+    set count(ITEM_LARGE_KEY_63) = -1
+    goto LAB_3_GOT_KEY_2
+
+dialog LAB_3_GOT_KEY_2
+    face player
+    set labyrinthSwitches += 2
+    end
+
+dialog LAB_3_UNLOCKED
+    face player
+    end
+
+dialog DLOBJ_LABRINTH_4
+    face none
+    if labyrinthSwitches & 4 goto LAB_4_UNLOCKED
+    goto LAB_4_CHECK
+
+dialog LAB_4_CHECK
+    face none
+    if count(ITEM_LARGE_KEY_64) > 0 goto LAB_4_GOT_KEY
+    goto LAB_4_NO_KEY
+
+dialog LAB_4_NO_KEY
+    face player
+    sound 1 bank 2
+    goto LAB_4_NO_KEY_2
+
+dialog LAB_4_NO_KEY_2
+    face player
+    end
+
+dialog LAB_4_GOT_KEY
+    face player
+    sound 1 bank 2
+    set count(ITEM_LARGE_KEY_64) = -1
+    goto LAB_4_GOT_KEY_2
+
+dialog LAB_4_GOT_KEY_2
+    face player
+    set labyrinthSwitches += 4
+    end
+
+dialog LAB_4_UNLOCKED
+    face player
+    end
+
+dialog DLOBJ_LABRINTH_5
+    face none
+    if labyrinthSwitches == 7 goto LAB_5_CHECK
+    goto LAB_5_NOT_SMALL_KEY
+
+dialog LAB_5_CHECK
+    face none
+    if labyrinthSwitches & 8 goto LAB_5_UNLOCKED
+    goto LAB_5_CHECK_KEY
+
+dialog LAB_5_CHECK_KEY
+    face none
+    if count(ITEM_HUGE_KEY) > 0 goto LAB_5_GOT_KEY
+    goto LAB_5_NO_KEY
+
+dialog LAB_5_NOT_SMALL_KEY
+    face player
+    sound 1 bank 2
+    goto LAB_5_NOT_SMALL_KEY_2
+
+dialog LAB_5_NOT_SMALL_KEY_2
+    face player
+    end
+
+dialog LAB_5_NO_KEY
+    face player
+    end
+
+dialog LAB_5_GOT_KEY
+    face player
+    sound 1 bank 2
+    set count(ITEM_HUGE_KEY) = -1
+    goto LAB_5_GOT_KEY_2
+
+dialog LAB_5_GOT_KEY_2
+    face player
+    set labyrinthSwitches += 8
+    end
+
+dialog LAB_5_UNLOCKED
+    face player
+    end
+
+dialog DLOBJ_LABRINTH_6
+    face none
+    if labyrinthSwitches & 16 goto LAB_6_SWITCHED
+    goto LAB_6_CHECK
+
+dialog LAB_6_CHECK
+    face none
+    if labyrinthSwitches & 8 goto LAB_6_UNLOCK
+    goto LAB_6_NOT_DONE
+
+dialog LAB_6_UNLOCK
+    face player
+    sound 1 bank 2
+    goto LAB_6_UNLOCK_2
+
+dialog LAB_6_UNLOCK_2
+    face player
+    set labyrinthSwitches += 16
+    end
+
+dialog LAB_6_NOT_DONE
+    face player
+    end
+
+dialog LAB_6_SWITCHED
+    face player
+    end
+
+dialog DLOBJ_LABRINTH_7
+    face none
+    if labyrinthSwitches & 32 goto LAB_7_SWITCHED
+    goto LAB_7_CHECK
+
+dialog LAB_7_CHECK
+    face none
+    if labyrinthSwitches & 8 goto LAB_7_UNLOCK
+    goto LAB_7_NOT_DONE
+
+dialog LAB_7_UNLOCK
+    face player
+    sound 1 bank 2
+    goto LAB_7_UNLOCK_2
+
+dialog LAB_7_UNLOCK_2
+    face player
+    set labyrinthSwitches += 32
+    end
+
+dialog LAB_7_NOT_DONE
+    face player
+    end
+
+dialog LAB_7_SWITCHED
+    face player
+    end
+
+dialog DLOBJ_LABRINTH_8
+    face none
+    if labyrinthSwitches & 64 goto LAB_8_SWITCHED
+    goto LAB_8_CHECK
+
+dialog LAB_8_CHECK
+    face none
+    if labyrinthSwitches & 8 goto LAB_8_UNLOCK
+    goto LAB_8_NOT_DONE
+
+dialog LAB_8_UNLOCK
+    face player
+    sound 1 bank 2
+    goto LAB_8_UNLOCK_2
+
+dialog LAB_8_UNLOCK_2
+    face player
+    set labyrinthSwitches += 64
+    end
+
+dialog LAB_8_NOT_DONE
+    face player
+    end
+
+dialog LAB_8_SWITCHED
+    face player
+    end
+
+dialog DLOBJ_ASTRMAZE_1
+    face none
+    if count(ITEM_LARGE_KEY_20) > 0 goto AST_1_OPEN
+    goto AST_1_NO_OPEN
+
+dialog AST_1_NO_OPEN
+    face player
+    end
+
+dialog AST_1_OPEN
+    face player
+    set warpPoint = 1
+    set warpArea = 23
+    set count(ITEM_LARGE_KEY_20) = -1
+    end
+
+dialog LABYRINTH_CHECK_GRYPHUS_KEY
+    face none
+    if count(ITEM_RUNE_OF_GRYPHUS) == 1 goto LABYRINTH_WARP_GOT_KEY
+    goto LABYRINTH_WARP_NO_KEY
+
+dialog LABYRINTH_CHECK_SECONDARY_KEY
+    face none
+    if count(ITEM_SECONDARY_KEY) == 1 goto LABYRINTH_LOCK_GOT_KEY
+    goto LABYRINTH_LOCK_NO_KEY
+
+dialog LABYRINTH_WARP_NO_KEY
+    face player
+    end
+
+dialog LABYRINTH_WARP_GOT_KEY
+    face player
+    set warpPoint = 1
+    set warpArea = 19
+    end
+
+dialog LABYRINTH_LOCK_NO_KEY
+    face player
+    end
+
+dialog LABYRINTH_LOCK_GOT_KEY
+    face player
+    set count(ITEM_SECONDARY_KEY) = 1
+    goto LABYRINTH_LOCK_GOT_KEY_2
+
+dialog LABYRINTH_LOCK_GOT_KEY_2
+    face player
+    set areaVars[19] = 1
+    end
+
+dialog DLOBJ_GIGAMAZE_1
+    face none
+    if gigamazeSwitches & 1 goto GIGA_1_ACT
+    goto GIGA_1_NOT
+
+dialog GIGA_1_NOT
+    face player
+    sound 127 bank 0
+    set gigamazeSwitches += 1
+    end
+
+dialog GIGA_1_ACT
+    face player
+    end
+
+dialog DLOBJ_GIGAMAZE_2
+    face none
+    if gigamazeSwitches & 2 goto GIGA_2_ACT
+    goto GIGA_2_NOT
+
+dialog GIGA_2_NOT
+    face none
+    if gigamazeSwitches & 1 goto GIGA_2_PUSH
+    goto GIGA_BOTH_NOT
+
+dialog GIGA_BOTH_NOT
+    face player
+    end
+
+dialog GIGA_2_PUSH
+    face player
+    sound 127 bank 0
+    set gigamazeSwitches += 2
+    end
+
+dialog GIGA_2_ACT
+    face player
+    end
+
+dialog DLOBJ_GIGAMAZE_3
+    face none
+    if gigamazeSwitches & 2 goto GIGA_3_PRESSED
+    goto GIGA_3_NOT
+
+dialog GIGA_3_NOT
+    face player
+    end
+
+dialog GIGA_3_PRESSED
+    face player
+    choice                      ; "Yes."
+        goto GIGA_3_WARP
+    choice                      ; "No."
+        goto DLOBJ_NUL
+
+dialog GIGA_3_WARP
+    face none
+    set warpPoint = 1
+    set warpArea = 22
+    end
+
+dialog DLOBJ_SMPASS_1
+    face none
+    if unk_100 != 0 goto SMPASS_ALPSIUS
+    goto SMPASS_NO_OPEN
+
+dialog SMPASS_NO_OPEN
+    face player
+    sound 7 bank 2
+    end
+
+dialog SMPASS_ALPSIUS
+    face none
+    set warpPoint = 0
+    set warpArea = 9
+    end
+
+dialog DLOBJ_SMPASS_2
+    face none
+    if unk_100 != 0 goto SMPASS_2_OPENED
+    goto SMPASS_2_SWITCH
+
+dialog SMPASS_2_OPENED
+    face player
+    end
+
+dialog SMPASS_2_SWITCH
+    face none
+    set unk_100 += 1
+    goto SMPASS_SND
+
+dialog SMPASS_SND
+    face none
+    sound 26 bank 2
+    end
+
+dialog DLOBJ_OLYMPUS_1
+    face none
+    if playerType == 1 goto BRAX_HERC
+    if playerType == 5 goto BRAX_HIND
+    end
+
+dialog BRAX_HERC
+    face none
+    if unk_110 & 1 goto BRAX_HERC_ARES
+    goto BRAX_HERC_NO_WARP
+
+dialog BRAX_HERC_NO_WARP
+    face player
+    end
+
+dialog BRAX_HERC_ARES
+    face none
+    if count(ITEM_AMBER_GEM) == -1 goto BRAX_HERC_CHECK2
+    goto BRAX_HERC_NO_GEMS
+
+dialog BRAX_HERC_CHECK2
+    face none
+    if count(ITEM_SAPPHIRE_GEM) == -1 goto BRAX_HERC_CHECK3
+    goto BRAX_HERC_NO_GEMS
+
+dialog BRAX_HERC_CHECK3
+    face none
+    if count(ITEM_EMERALD_GEM) == -1 goto BRAX_HERC_CHECK4
+    goto BRAX_HERC_NO_GEMS
+
+dialog BRAX_HERC_CHECK4
+    face none
+    if count(ITEM_RUBY_GEM) == -1 goto BRAX_HERC_WARP
+    goto BRAX_HERC_NO_GEMS
+
+dialog BRAX_HERC_WARP
+    face player
+    set warpPoint = 1
+    set warpArea = 45
+    end
+
+dialog BRAX_HERC_NO_GEMS
+    face player
+    end
+
+dialog BRAX_HIND
+    face none
+    if unk_110 & 1 goto BRAX_HIND_NO_WARP
+    goto BRAX_HIND_WARP
+
+dialog BRAX_HIND_WARP
+    face player
+    set warpPoint = 1
+    set warpArea = 51
+    end
+
+dialog BRAX_HIND_NO_WARP
+    face player
+    end
+
+dialog DLOBJ_OLYMPUS_2
+    face none
+    if olympusGems & 1 goto GOT_YEL_GEM
+    goto TAKE_YEL_GEM
+
+dialog GOT_YEL_GEM
+    face player
+    end
+
+dialog TAKE_YEL_GEM
+    face none
+    set count(ITEM_AMBER_GEM) = 1
+    goto TAKE_YEL_GEM_2
+
+dialog TAKE_YEL_GEM_2
+    face player
+    set olympusGems += 1
+    end
+
+dialog DLOBJ_OLYMPUS_3
+    face none
+    if olympusGems & 2 goto GOT_BLU_GEM
+    goto TAKE_BLU_GEM
+
+dialog GOT_BLU_GEM
+    face player
+    end
+
+dialog TAKE_BLU_GEM
+    face none
+    set count(ITEM_SAPPHIRE_GEM) = 1
+    goto TAKE_BLU_GEM_2
+
+dialog TAKE_BLU_GEM_2
+    face player
+    set olympusGems += 2
+    end
+
+dialog DLOBJ_OLYMPUS_4
+    face none
+    if olympusGems & 4 goto DLOBJ_NUL
+    goto TAKE_GRN_GEM
+
+dialog TAKE_GRN_GEM
+    face none
+    set count(ITEM_EMERALD_GEM) = 1
+    goto TAKE_GRN_GEM_2
+
+dialog TAKE_GRN_GEM_2
+    face player
+    set olympusGems += 4
+    end
+
+dialog DLOBJ_OLYMPUS_5
+    face none
+    if olympusGems & 8 goto GOT_RED_GEM
+    goto TAKE_RED_GEM
+
+dialog GOT_RED_GEM
+    face player
+    end
+
+dialog TAKE_RED_GEM
+    face none
+    set count(ITEM_RUBY_GEM) = 1
+    goto TAKE_RED_GEM_2
+
+dialog TAKE_RED_GEM_2
+    face player
+    set olympusGems += 8
+    end
+
+dialog DLOBJ_OLYMPUS_6
+    face none
+    if playerType == 1 goto OLY_6_YES
+    if playerType == 5 goto OLY_HIND_NO_PLACE
+    end
+
+dialog OLY_6_YES
+    face none
+    if olympusSwitch == 1 goto OLY_YEL_GEM_CHECK
+    goto OLY_BRAX_NOT_DEAD
+
+dialog OLY_YEL_GEM_CHECK
+    face none
+    if olympusGems & 16 goto PLACED_YEL_GEM
+    if count(ITEM_AMBER_GEM) > 0 goto ACT_YEL_GEM
+    goto OLY_NEED_GEM
+
+dialog OLY_NEED_GEM
+    face player
+    end
+
+dialog PLACED_YEL_GEM
+    face player
+    end
+
+dialog ACT_YEL_GEM
+    face player
+    set olympusGems += 16
+    set count(ITEM_AMBER_GEM) = -1
+    end
+
+dialog DLOBJ_OLYMPUS_7
+    face none
+    if playerType == 1 goto OLY_7_YES
+    if playerType == 5 goto OLY_HIND_NO_PLACE
+    end
+
+dialog OLY_7_YES
+    face none
+    if olympusSwitch == 1 goto OLY_BLU_GEM_CHECK
+    goto OLY_BRAX_NOT_DEAD
+
+dialog OLY_BLU_GEM_CHECK
+    face none
+    if olympusGems & 32 goto PLACED_BLU_GEM
+    if count(ITEM_SAPPHIRE_GEM) > 0 goto ACT_BLU_GEM
+    goto OLY_NEED_GEM
+
+dialog PLACED_BLU_GEM
+    face player
+    end
+
+dialog ACT_BLU_GEM
+    face player
+    set olympusGems += 32
+    set count(ITEM_SAPPHIRE_GEM) = -1
+    end
+
+dialog DLOBJ_OLYMPUS_8
+    face none
+    if playerType == 1 goto OLY_8_YES
+    if playerType == 5 goto OLY_HIND_NO_PLACE
+    end
+
+dialog OLY_8_YES
+    face none
+    if olympusSwitch == 1 goto OLY_GRN_GEM_CHECK
+    goto OLY_BRAX_NOT_DEAD
+
+dialog OLY_GRN_GEM_CHECK
+    face none
+    if olympusGems & 64 goto PLACED_GRN_GEM
+    if count(ITEM_EMERALD_GEM) > 0 goto ACT_GRN_GEM
+    goto OLY_NEED_GEM
+
+dialog PLACED_GRN_GEM
+    face player
+    end
+
+dialog ACT_GRN_GEM
+    face player
+    set olympusGems += 64
+    set count(ITEM_EMERALD_GEM) = -1
+    end
+
+dialog OLY_HIND_NO_PLACE
+    face player
+    end
+
+dialog DLOBJ_OLYMPUS_9
+    face none
+    if playerType == 1 goto OLY_9_YES
+    if playerType == 5 goto OLY_HIND_NO_PLACE
+    end
+
+dialog OLY_9_YES
+    face none
+    if olympusSwitch == 1 goto OLY_RED_GEM_CHECK
+    goto OLY_BRAX_NOT_DEAD
+
+dialog OLY_RED_GEM_CHECK
+    face none
+    if olympusGems & 128 goto PLACED_RED_GEM
+    if count(ITEM_RUBY_GEM) > 0 goto ACT_RED_GEM
+    goto OLY_NEED_GEM
+
+dialog PLACED_RED_GEM
+    face player
+    end
+
+dialog ACT_RED_GEM
+    face player
+    set olympusGems += 128
+    set count(ITEM_RUBY_GEM) = -1
+    end
+
+dialog OLY_BRAX_NOT_DEAD
+    face player
+    end
+
+dialog DLOBJ_OLYMPUS_10
+    face none
+    if playerType == 5 goto 10_HIND
+    goto 10_HERC
+
+dialog 10_HERC
+    face player
+    choice                      ; "Yes."
+        goto GO_OLYMPUS_10_ENTER
+    choice                      ; "No."
+        goto DLOBJ_NUL
+
+dialog 10_HIND
+    face player
+    end
+
+dialog GO_OLYMPUS_10_ENTER
+    face none
+    sound 9 bank 2
+    set warpPoint = 0
+    set warpArea = 56
+    end
+
+dialog DLOBJ_ROOM24_1
+    face none
+    if playerType == 1 goto SEAPATH_1_HERCULES
+    if playerType == 5 goto SEAPATH_1_HIND
+    end
+
+dialog SEAPATH_1_HERCULES
+    face none
+    set warpPoint = 4
+    set warpArea = 11
+    end
+
+dialog SEAPATH_1_HIND
+    face player
+    end
+
+dialog DLOBJ_ROOM24_2
+    face none
+    if playerType == 1 goto SEAPATH_2_HERCULES
+    if playerType == 5 goto SEAPATH_2_HIND
+    end
+
+dialog SEAPATH_2_HERCULES
+    face player
+    end
+
+dialog SEAPATH_2_HIND
+    face none
+    set warpPoint = 5
+    set warpArea = 11
+    end
+
+dialog DLOBJ_SEAPATH_1
+    face none
+    if count(ITEM_RUNE_OF_MNEMOSYNE) == -1 goto MNEMOSYNE_DONE
+    if count(ITEM_RUNE_OF_MNEMOSYNE) == 1 goto MNEMOSYNE_WARP
+    goto MNEMOSYNE_NO_WARP
+
+dialog MNEMOSYNE_WARP
+    face none
+    set warpPoint = 0
+    set warpArea = 20
+    set count(ITEM_RUNE_OF_MNEMOSYNE) = -1
+    end
+
+dialog MNEMOSYNE_DONE
+    face player
+    end
+
+dialog MNEMOSYNE_NO_WARP
+    face player
+    end
+
+dialog DLOBJ_RDTHRACE_1
+    face none
+    if rdthraceSwitches & 1 goto RD_DONE
+    goto RD_1_ACT
+
+dialog RD_1_ACT
+    face player
+    set rdthraceSwitches += 1
+    goto RD_SOUND
+
+dialog RD_SOUND
+    face none
+    sound 26 bank 2
+    end
+
+dialog RD_DONE
+    face player
+    end
+
+dialog DLOBJ_RDTHRACE_2
+    face none
+    if rdthraceSwitches & 2 goto RD_DONE
+    goto RD_2_CHECK
+
+dialog RD_2_CHECK
+    face none
+    if rdthraceSwitches & 1 goto RD_2_ACT
+    goto RD_CANT
+
+dialog RD_2_ACT
+    face player
+    set rdthraceSwitches += 2
+    goto RD_SOUND
+
+dialog RD_CANT
+    face player
+    end
+
+dialog DLOBJ_RDTHRACE_3
+    face none
+    if rdthraceSwitches & 4 goto RD_DONE
+    goto RD_3_CHECK
+
+dialog RD_3_CHECK
+    face none
+    if rdthraceSwitches & 2 goto RD_3_ACT
+    goto RD_CANT
+
+dialog RD_3_ACT
+    face player
+    set rdthraceSwitches += 4
+    goto RD_SOUND
+
+dialog DLOBJ_RDTHRACE_4
+    face none
+    if rdthraceSwitches & 8 goto RD_DONE
+    goto RD_4_CHECK
+
+dialog RD_4_CHECK
+    face none
+    if rdthraceSwitches & 4 goto RD_4_ACT
+    goto RD_CANT
+
+dialog RD_4_ACT
+    face player
+    set rdthraceSwitches += 8
+    goto RD_SOUND
+
+dialog DLOBJ_RDTHRACE_5
+    face none
+    if rdthraceSwitches & 16 goto RD_DONE
+    goto RD_CHECK
+
+dialog RD_CHECK
+    face none
+    if rdthraceSwitches & 8 goto RD_5_ACT
+    goto RD_CANT
+
+dialog RD_5_ACT
+    face player
+    set rdthraceSwitches += 16
+    goto RD_SOUND
+
+dialog DLOBJ_RDTHRACE_6
+    face none
+    if rdthraceSwitches & 16 goto RD_CHOICE
+    goto RD_NO_WARP
+
+dialog RD_CHOICE
+    face player
+    choice                      ; "Yes."
+        goto RD_WARP
+    choice                      ; "No."
+        goto DLOBJ_NUL
+
+dialog RD_WARP
+    face none
+    sound 9 bank 2
+    set warpPoint = 1
+    set warpArea = 7
+    end
+
+dialog RD_NO_WARP
+    face player
+    end

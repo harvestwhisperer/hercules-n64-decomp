@@ -542,6 +542,14 @@ void Dialog_End(void) {
     gDialogObj->vars.dialog.restoreCamMode = 0;
 }
 
+/* Makes `item` the current item when its count rose from `old` and the inventory lists it. */
+static void Item_SelectGained(s32 item, s32 old) {
+    if (old < gItems[item].count && gItems[item].count > 0 && gItems[item].inInventory != 0) {
+        gDialogVars.currentItem = item;
+        gIconTable[ICON_HUD_ITEM] = 0;
+    }
+}
+
 /* Runs the open dialog each frame: tests its conditions, applies its changes, draws its box, face
  * and text, and moves on once the text is read or a choice is picked. */
 void Dialog_Update(Object *obj) {
@@ -615,6 +623,7 @@ void Dialog_Update(Object *obj) {
                         if (old < gItems[op->idx].count && gItems[op->idx].showPickup != 0) {
                             Item_ShowPickup(op->idx);
                         }
+                        Item_SelectGained(op->idx, old);
                         if (gItems[op->idx].count < old && gItems[op->idx].count == -1 &&
                             gDialogVars.currentItem == op->idx) {
                             gIconTable[ICON_HUD_ITEM] = 0;
@@ -822,6 +831,7 @@ void Dialog_Update(Object *obj) {
                                     if (old < gItems[op->idx].count && gItems[op->idx].showPickup != 0) {
                                         Item_ShowPickup(op->idx);
                                     }
+                                    Item_SelectGained(op->idx, old);
                                     if (gItems[op->idx].count < old && gItems[op->idx].count == -1 &&
                                         gDialogVars.currentItem == op->idx) {
                                         gIconTable[ICON_HUD_ITEM] = 0;
@@ -930,6 +940,7 @@ void Dialog_Update(Object *obj) {
                         if (old < gItems[op->idx].count && gItems[op->idx].showPickup != 0) {
                             Item_ShowPickup(op->idx);
                         }
+                        Item_SelectGained(op->idx, old);
                         if (gItems[op->idx].count < old && gItems[op->idx].count == -1 &&
                             gDialogVars.currentItem == op->idx) {
                             gIconTable[ICON_HUD_ITEM] = 0;

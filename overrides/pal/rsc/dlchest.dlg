@@ -1,0 +1,976 @@
+; dialog logic of DLCHEST: 581 en, 582 fr, 583 de, 584 it, 585 nl, 586 es
+; syntax: tools/libherc/dlgscript.py
+
+dialog DLCHEST_FARM_0
+    face none
+    if areaVars[4] == 1 goto DLCHEST_FARM_0_OPENED
+    goto DLCHEST_FARM_0_START
+
+dialog DLCHEST_FARM_0_START
+    face player
+    set chestOpen = 0
+    goto DLCHEST_FARM_0_1
+
+dialog DLCHEST_FARM_0_1
+    face player
+    sound 6 bank 2
+    set chestClose = 0
+    goto DLCHEST_FARM_0_3
+
+dialog DLCHEST_FARM_0_3
+    face player
+    sound 5 bank 2
+    set areaVars[4] = 1
+    end
+
+dialog DLCHEST_FARM_0_OPENED
+    face player
+    end
+
+dialog DLCHEST_FOREST_1
+    face none
+    if count(ITEM_MEDIUM_KEY) != 0 goto FO_1_NO_OPEN
+    goto FO_1_OPEN
+
+dialog FO_1_OPEN
+    face none
+    set chestOpen = 1
+    goto FO_1_2
+
+dialog FO_1_2
+    face player
+    sound 6 bank 2
+    set count(ITEM_MEDIUM_KEY) = 1
+    goto FO_1_3
+
+dialog FO_1_3
+    face player
+    sound 5 bank 2
+    goto FO_1_4
+
+dialog FO_1_4
+    face none
+    set chestClose = 1
+    end
+
+dialog FO_1_NO_OPEN
+    face none
+    set chestOpen = 1
+    goto FO_1_NO_OPEN_2
+
+dialog FO_1_NO_OPEN_2
+    face player
+    sound 6 bank 2
+    set chestClose = 1
+    goto FO_1_NO_OPEN_3
+
+dialog FO_1_NO_OPEN_3
+    face none
+    sound 6 bank 2
+    end
+
+dialog DLCHEST_FOREST_2
+    face none
+    if forestChests & 1 goto DLCHEST_FOREST_2_NO_OPEN
+    goto DLCHEST_FOREST_2_OPEN
+
+dialog DLCHEST_FOREST_2_OPEN
+    face none
+    set chestOpen = 2
+    goto DLCHEST_FOREST_2_2
+
+dialog DLCHEST_FOREST_2_2
+    face player
+    sound 6 bank 2
+    set chestClose = 2
+    set forestChests += 1
+    set count(ITEM_DINARS) += 100
+    end
+
+dialog DLCHEST_FOREST_2_NO_OPEN
+    face none
+    sound 5 bank 2
+    set chestOpen = 2
+    goto DLCHEST_FOREST_2_NO_OPEN_2
+
+dialog DLCHEST_FOREST_2_NO_OPEN_2
+    face player
+    sound 6 bank 2
+    set chestClose = 2
+    end
+
+dialog DLCHEST_FOREST_3
+    face none
+    if forestChests & 2 goto DLCHEST_FOREST_3_NO_OPEN
+    goto DLCHEST_FOREST_3_OPEN
+
+dialog DLCHEST_FOREST_3_OPEN
+    face none
+    set chestOpen = 3
+    goto DLCHEST_FOREST_3_2
+
+dialog DLCHEST_FOREST_3_2
+    face player
+    sound 6 bank 2
+    set chestClose = 3
+    set forestChests += 2
+    set count(ITEM_DINARS) += 100
+    goto DLCHEST_FOREST_3_3
+
+dialog DLCHEST_FOREST_3_3
+    face player
+    sound 5 bank 2
+    end
+
+dialog DLCHEST_FOREST_3_NO_OPEN
+    face player
+    sound 6 bank 2
+    set chestClose = 3
+    goto DLCHEST_FOREST_3_NO_OPEN_2
+
+dialog DLCHEST_FOREST_3_NO_OPEN_2
+    face player
+    sound 5 bank 2
+    end
+
+dialog DLCHEST_FOREST_4
+    face none
+    if forestChests & 4 goto DLCHEST_FOREST_4_NO_OPEN
+    goto DLCHEST_FOREST_4_OPEN
+
+dialog DLCHEST_FOREST_4_OPEN
+    face none
+    set chestOpen = 4
+    goto DLCHEST_FOREST_4_2
+
+dialog DLCHEST_FOREST_4_2
+    face player
+    sound 6 bank 2
+    set chestClose = 4
+    set forestChests += 4
+    set count(ITEM_DINARS) += 100
+    end
+
+dialog DLCHEST_FOREST_4_NO_OPEN
+    face player
+    sound 5 bank 2
+    set chestClose = 4
+    goto DLCHEST_FOREST_4_NO_OPEN_2
+
+dialog DLCHEST_FOREST_4_NO_OPEN_2
+    face player
+    end
+
+dialog DLCHEST_TRAYCUS_0
+    face none
+    if count(ITEM_TEDDY_BEAR) != 0 goto TR_0_OPENED
+    goto TR_0_CLOSED
+
+dialog TR_0_CLOSED
+    face player
+    if count(ITEM_CHEST_KEY_31) > 0 goto TR_0_UNLOCK
+    if count(ITEM_CHEST_KEY_31) == -1 goto TR_0_UNLOCK
+    goto TR_0_NO_KEY
+
+dialog TR_0_NO_KEY
+    face player
+    end
+
+dialog TR_0_UNLOCK
+    face player
+    if unk_F0 & 8 goto TR_0_GET_BEAR
+    goto TR_0_UNKNOWN
+
+dialog TR_0_UNKNOWN
+    face none
+    set chestOpen = 0
+    set count(ITEM_CHEST_KEY_31) = -1
+    goto TR_0_UNKNOWN_2
+
+dialog TR_0_UNKNOWN_2
+    face player
+    sound 6 bank 2
+    goto TR_0_UNKNOWN_3
+
+dialog TR_0_UNKNOWN_3
+    face player
+    goto TR_0_UNKNOWN_4
+
+dialog TR_0_UNKNOWN_4
+    face none
+    sound 5 bank 2
+    set chestClose = 0
+    end
+
+dialog TR_0_GET_BEAR
+    face none
+    set chestOpen = 0
+    goto TR_0_GET_BEAR_2
+
+dialog TR_0_GET_BEAR_2
+    face player
+    sound 6 bank 2
+    set count(ITEM_TEDDY_BEAR) = 1
+    set count(ITEM_CHEST_KEY_31) = -1
+    goto TR_0_GET_BEAR_3
+
+dialog TR_0_GET_BEAR_3
+    face player
+    goto TR_0_GET_BEAR_4
+
+dialog TR_0_GET_BEAR_4
+    face player
+    goto TR_0_GET_BEAR_5
+
+dialog TR_0_GET_BEAR_5
+    face none
+    sound 5 bank 2
+    set chestClose = 0
+    end
+
+dialog TR_0_OPENED
+    face none
+    set chestOpen = 0
+    goto TR_0_OPENED_2
+
+dialog TR_0_OPENED_2
+    face player
+    sound 6 bank 2
+    set chestClose = 0
+    goto TR_0_OPENED_3
+
+dialog TR_0_OPENED_3
+    face player
+    sound 5 bank 2
+    end
+
+dialog DLCHEST_NESPA_0
+    face none
+    if count(ITEM_GEM_OF_DISPEL) != 0 goto NES_0_GOT_GEM
+    goto NES_0_NO_GEM
+
+dialog NES_0_NO_GEM
+    face none
+    if count(ITEM_CHEST_KEY_57) > 0 goto NES_0_GOT_KEY
+    goto NES_0_NO_KEY
+
+dialog NES_0_NO_KEY
+    face player
+    end
+
+dialog NES_0_GOT_KEY
+    face player
+    set chestOpen = 0
+    set count(ITEM_GEM_OF_DISPEL) = 1
+    set count(ITEM_CHEST_KEY_57) = -1
+    goto NES_0_1
+
+dialog NES_0_1
+    face player
+    sound 6 bank 2
+    set chestClose = 0
+    goto NES_0_2
+
+dialog NES_0_2
+    face player
+    sound 5 bank 2
+    end
+
+dialog NES_0_GOT_GEM
+    face none
+    set chestOpen = 0
+    goto NES_0_GOT_GEM_2
+
+dialog NES_0_GOT_GEM_2
+    face player
+    sound 6 bank 2
+    set chestClose = 0
+    goto NES_0_GOT_GEM_3
+
+dialog NES_0_GOT_GEM_3
+    face none
+    sound 5 bank 2
+    end
+
+dialog DLCHEST_ASTRMAZE_1
+    face none
+    if count(ITEM_CHEST_KEY_26) > 0 goto AST_1_OPEN
+    if count(ITEM_CHEST_KEY_26) == -1 goto AST_1_OPENED
+    goto AST_1_NO_OPEN
+
+dialog AST_1_NO_OPEN
+    face player
+    end
+
+dialog AST_1_OPEN
+    face none
+    set chestOpen = 1
+    goto AST_1_1
+
+dialog AST_1_1
+    face player
+    sound 6 bank 2
+    set count(ITEM_CHEST_KEY_26) = -1
+    set count(ITEM_LARGE_KEY_20) = 1
+    goto AST_1_2
+
+dialog AST_1_2
+    face player
+    set chestClose = 1
+    goto AST_1_3
+
+dialog AST_1_3
+    face player
+    sound 5 bank 2
+    end
+
+dialog AST_1_OPENED
+    face none
+    set chestOpen = 1
+    goto AST_1_OP_2
+
+dialog AST_1_OP_2
+    face player
+    sound 6 bank 2
+    set chestClose = 1
+    goto AST_1_OP_3
+
+dialog AST_1_OP_3
+    face player
+    sound 5 bank 2
+    end
+
+dialog DLCHEST_ASTRMAZE_2
+    face none
+    if count(ITEM_CHEST_KEY_22) != 0 goto AST_2_OPENED
+    goto AST_2_OPEN
+
+dialog AST_2_OPEN
+    face none
+    set chestOpen = 2
+    goto AST_2_1
+
+dialog AST_2_1
+    face player
+    sound 6 bank 2
+    set count(ITEM_CHEST_KEY_22) = 1
+    goto AST_2_2
+
+dialog AST_2_2
+    face player
+    sound 6 bank 2
+    set chestClose = 2
+    goto AST_2_3
+
+dialog AST_2_3
+    face player
+    sound 5 bank 2
+    end
+
+dialog AST_2_OPENED
+    face none
+    set chestOpen = 2
+    goto AST_2_OP_2
+
+dialog AST_2_OP_2
+    face player
+    sound 6 bank 2
+    set chestClose = 2
+    goto AST_2_OP_3
+
+dialog AST_2_OP_3
+    face player
+    sound 5 bank 2
+    end
+
+dialog DLCHEST_ASTRMAZE_3
+    face none
+    if count(ITEM_CHEST_KEY_24) > 0 goto AST_3_OPEN
+    if count(ITEM_CHEST_KEY_24) == -1 goto AST_3_OPENED
+    goto AST_3_NO_OPEN
+
+dialog AST_3_NO_OPEN
+    face player
+    end
+
+dialog AST_3_OPEN
+    face none
+    set chestOpen = 3
+    goto AST_3_1
+
+dialog AST_3_1
+    face player
+    sound 6 bank 2
+    set count(ITEM_CHEST_KEY_24) = -1
+    set count(ITEM_CHEST_KEY_23) = 1
+    goto AST_3_2
+
+dialog AST_3_2
+    face player
+    set chestClose = 3
+    goto AST_3_3
+
+dialog AST_3_3
+    face player
+    sound 5 bank 2
+    end
+
+dialog AST_3_OPENED
+    face none
+    set chestOpen = 3
+    goto AST_3_OP_2
+
+dialog AST_3_OP_2
+    face player
+    sound 6 bank 2
+    set chestClose = 3
+    goto AST_3_OP_3
+
+dialog AST_3_OP_3
+    face player
+    sound 5 bank 2
+    end
+
+dialog DLCHEST_ASTRMAZE_4
+    face none
+    if count(ITEM_CHEST_KEY_22) > 0 goto AST_4_OPEN
+    if count(ITEM_CHEST_KEY_22) == -1 goto AST_4_OPENED
+    goto AST_4_NO_OPEN
+
+dialog AST_4_NO_OPEN
+    face player
+    end
+
+dialog AST_4_OPEN
+    face none
+    set chestOpen = 4
+    goto AST_4_1
+
+dialog AST_4_1
+    face player
+    sound 6 bank 2
+    set count(ITEM_CHEST_KEY_22) = -1
+    set count(ITEM_CHEST_KEY_24) = 1
+    goto AST_4_2
+
+dialog AST_4_2
+    face player
+    set chestClose = 4
+    goto AST_4_3
+
+dialog AST_4_3
+    face player
+    sound 5 bank 2
+    end
+
+dialog AST_4_OPENED
+    face none
+    set chestOpen = 4
+    goto AST_4_OP_2
+
+dialog AST_4_OP_2
+    face player
+    sound 6 bank 2
+    set chestClose = 4
+    goto AST_4_OP_3
+
+dialog AST_4_OP_3
+    face player
+    sound 5 bank 2
+    end
+
+dialog DLCHEST_ASTRMAZE_5
+    face none
+    if count(ITEM_CHEST_KEY_23) > 0 goto AST_5_OPEN
+    if count(ITEM_CHEST_KEY_23) == -1 goto AST_5_OPENED
+    goto AST_5_NO_OPEN
+
+dialog AST_5_NO_OPEN
+    face player
+    end
+
+dialog AST_5_OPEN
+    face none
+    set chestOpen = 5
+    goto AST_5_1
+
+dialog AST_5_1
+    face player
+    sound 6 bank 2
+    set count(ITEM_CHEST_KEY_23) = -1
+    set count(ITEM_CHEST_KEY_25) = 1
+    goto AST_5_2
+
+dialog AST_5_2
+    face player
+    set chestClose = 5
+    goto AST_5_3
+
+dialog AST_5_3
+    face player
+    sound 5 bank 2
+    end
+
+dialog AST_5_OPENED
+    face none
+    set chestOpen = 5
+    goto AST_5_OP_2
+
+dialog AST_5_OP_2
+    face player
+    sound 6 bank 2
+    set chestClose = 5
+    goto AST_5_OP_3
+
+dialog AST_5_OP_3
+    face player
+    sound 5 bank 2
+    end
+
+dialog DLCHEST_ASTRMAZE_6
+    face none
+    if count(ITEM_CHEST_KEY_25) > 0 goto AST_6_OPEN
+    if count(ITEM_CHEST_KEY_25) == -1 goto AST_6_OPENED
+    goto AST_6_NO_OPEN
+
+dialog AST_6_NO_OPEN
+    face player
+    end
+
+dialog AST_6_OPEN
+    face none
+    set chestOpen = 6
+    goto AST_6_1
+
+dialog AST_6_1
+    face player
+    sound 6 bank 2
+    set count(ITEM_CHEST_KEY_25) = -1
+    set count(ITEM_CHEST_KEY_26) = 1
+    goto AST_6_2
+
+dialog AST_6_2
+    face player
+    set chestClose = 6
+    goto AST_6_3
+
+dialog AST_6_3
+    face player
+    sound 5 bank 2
+    end
+
+dialog AST_6_OPENED
+    face none
+    set chestOpen = 6
+    goto AST_6_OP_2
+
+dialog AST_6_OP_2
+    face player
+    sound 6 bank 2
+    set chestClose = 6
+    goto AST_6_OP_3
+
+dialog AST_6_OP_3
+    face player
+    sound 5 bank 2
+    end
+
+dialog DLCHEST_LABRINTH_0
+    face none
+    if count(ITEM_CHEST_KEY_67) != 0 goto LAB_0_GOT_KEY
+    goto LAB_0_NO_KEY
+
+dialog LAB_0_NO_KEY
+    face player
+    sound 1 bank 2
+    goto LAB_0_NO_KEY_2
+
+dialog LAB_0_NO_KEY_2
+    face player
+    end
+
+dialog LAB_0_GOT_KEY
+    face none
+    if count(ITEM_LARGE_KEY_70) != 0 goto LAB_0_OPENED
+    if count(ITEM_CHEST_KEY_67) > 0 goto LAB_0_UNOPENED
+    goto LAB_0_NO_KEY
+
+dialog LAB_0_UNOPENED
+    face none
+    set chestOpen = 0
+    goto LAB_0_1
+
+dialog LAB_0_1
+    face player
+    sound 6 bank 2
+    set count(ITEM_CHEST_KEY_67) = -1
+    set count(ITEM_LARGE_KEY_70) = 1
+    goto LAB_0_2
+
+dialog LAB_0_2
+    face player
+    set chestClose = 0
+    goto LAB_0_3
+
+dialog LAB_0_3
+    face player
+    sound 5 bank 2
+    end
+
+dialog LAB_0_OPENED
+    face none
+    set chestOpen = 0
+    goto LAB_0_OPENED_2
+
+dialog LAB_0_OPENED_2
+    face player
+    sound 6 bank 2
+    set chestClose = 0
+    goto LAB_0_OPENED_3
+
+dialog LAB_0_OPENED_3
+    face player
+    sound 5 bank 2
+    end
+
+dialog DLCHEST_LABRINTH_1
+    face none
+    if count(ITEM_CHEST_KEY_69) != 0 goto LAB_1_GOT_KEY
+    goto LAB_1_NO_KEY
+
+dialog LAB_1_NO_KEY
+    face player
+    sound 1 bank 2
+    goto LAB_1_NO_KEY_2
+
+dialog LAB_1_NO_KEY_2
+    face player
+    end
+
+dialog LAB_1_GOT_KEY
+    face none
+    if count(ITEM_LARGE_KEY_63) != 0 goto LAB_1_OPENED
+    if count(ITEM_CHEST_KEY_69) > 0 goto LAB_1_UNOPENED
+    goto LAB_1_NO_KEY
+
+dialog LAB_1_UNOPENED
+    face none
+    set chestOpen = 1
+    goto LAB_1_1
+
+dialog LAB_1_1
+    face player
+    sound 6 bank 2
+    goto LAB_1_2
+
+dialog LAB_1_2
+    face player
+    set chestClose = 1
+    set count(ITEM_CHEST_KEY_69) = -1
+    set count(ITEM_LARGE_KEY_63) = 1
+    goto LAB_1_3
+
+dialog LAB_1_3
+    face player
+    sound 5 bank 2
+    end
+
+dialog LAB_1_OPENED
+    face none
+    set chestOpen = 1
+    goto LAB_1_OPENED_2
+
+dialog LAB_1_OPENED_2
+    face player
+    sound 6 bank 2
+    set chestClose = 1
+    goto LAB_1_OPENED_3
+
+dialog LAB_1_OPENED_3
+    face player
+    sound 5 bank 2
+    end
+
+dialog DLCHEST_LABRINTH_2
+    face none
+    if count(ITEM_CHEST_KEY_65) != 0 goto LAB_2_GOT_KEY
+    goto LAB_2_NO_KEY
+
+dialog LAB_2_NO_KEY
+    face player
+    sound 1 bank 2
+    goto LAB_2_NO_KEY_2
+
+dialog LAB_2_NO_KEY_2
+    face player
+    end
+
+dialog LAB_2_GOT_KEY
+    face none
+    if count(ITEM_LARGE_KEY_64) != 0 goto LAB_2_OPENED
+    if count(ITEM_CHEST_KEY_65) > 0 goto LAB_2_UNOPENED
+    goto LAB_2_NO_KEY
+
+dialog LAB_2_UNOPENED
+    face none
+    set chestOpen = 2
+    goto LAB_2_1
+
+dialog LAB_2_1
+    face player
+    sound 6 bank 2
+    goto LAB_2_2
+
+dialog LAB_2_2
+    face player
+    set chestClose = 2
+    set count(ITEM_CHEST_KEY_65) = -1
+    set count(ITEM_LARGE_KEY_64) = 1
+    goto LAB_2_3
+
+dialog LAB_2_3
+    face player
+    sound 5 bank 2
+    end
+
+dialog LAB_2_OPENED
+    face none
+    set chestOpen = 2
+    goto LAB_2_OPENED_2
+
+dialog LAB_2_OPENED_2
+    face player
+    sound 6 bank 2
+    set chestClose = 2
+    goto LAB_2_OPENED_3
+
+dialog LAB_2_OPENED_3
+    face player
+    sound 5 bank 2
+    end
+
+dialog DLCHEST_LABRINTH_3
+    face none
+    if count(ITEM_CHEST_KEY_65) != 0 goto LAB_3_OPENED
+    goto LAB_3_1
+
+dialog LAB_3_1
+    face none
+    set chestOpen = 3
+    goto LAB_3_2
+
+dialog LAB_3_2
+    face player
+    sound 6 bank 2
+    set count(ITEM_CHEST_KEY_65) = 1
+    goto LAB_3_3
+
+dialog LAB_3_3
+    face player
+    set chestClose = 3
+    goto LAB_3_4
+
+dialog LAB_3_4
+    face player
+    sound 5 bank 2
+    end
+
+dialog LAB_3_OPENED
+    face none
+    set chestOpen = 3
+    goto LAB_3_OPENED_2
+
+dialog LAB_3_OPENED_2
+    face player
+    sound 6 bank 2
+    set chestClose = 3
+    goto LAB_3_OPENED_3
+
+dialog LAB_3_OPENED_3
+    face player
+    sound 5 bank 2
+    end
+
+dialog DLCHEST_LABRINTH_4
+    face none
+    if count(ITEM_CHEST_KEY_66) != 0 goto LAB_4_OPENED
+    goto LAB_4_1
+
+dialog LAB_4_1
+    face none
+    set chestOpen = 4
+    goto LAB_4_2
+
+dialog LAB_4_2
+    face player
+    sound 6 bank 2
+    set count(ITEM_CHEST_KEY_66) = 1
+    goto LAB_4_3
+
+dialog LAB_4_3
+    face player
+    set chestClose = 4
+    goto LAB_4_4
+
+dialog LAB_4_4
+    face player
+    sound 5 bank 2
+    end
+
+dialog LAB_4_OPENED
+    face none
+    set chestOpen = 4
+    goto LAB_4_OPENED_2
+
+dialog LAB_4_OPENED_2
+    face player
+    sound 6 bank 2
+    set chestClose = 4
+    goto LAB_4_OPENED_3
+
+dialog LAB_4_OPENED_3
+    face player
+    sound 5 bank 2
+    end
+
+dialog DLCHEST_LABRINTH_5
+    face none
+    if count(ITEM_CHEST_KEY_67) != 0 goto LAB_5_OPENED
+    goto LAB_5_1
+
+dialog LAB_5_1
+    face none
+    set chestOpen = 5
+    goto LAB_5_2
+
+dialog LAB_5_2
+    face player
+    sound 6 bank 2
+    set count(ITEM_CHEST_KEY_67) = 1
+    goto LAB_5_3
+
+dialog LAB_5_3
+    face player
+    set chestClose = 5
+    goto LAB_5_4
+
+dialog LAB_5_4
+    face player
+    sound 5 bank 2
+    end
+
+dialog LAB_5_OPENED
+    face none
+    set chestOpen = 5
+    goto LAB_5_OPENED_2
+
+dialog LAB_5_OPENED_2
+    face player
+    sound 6 bank 2
+    set chestClose = 5
+    goto LAB_5_OPENED_3
+
+dialog LAB_5_OPENED_3
+    face player
+    sound 5 bank 2
+    end
+
+dialog DLCHEST_LABRINTH_6
+    face none
+    if count(ITEM_CHEST_KEY_66) != 0 goto LAB_6_GOT_KEY
+    goto LAB_6_NO_KEY
+
+dialog LAB_6_NO_KEY
+    face player
+    sound 1 bank 2
+    goto LAB_6_NO_KEY_2
+
+dialog LAB_6_NO_KEY_2
+    face player
+    end
+
+dialog LAB_6_GOT_KEY
+    face none
+    if count(ITEM_HUGE_KEY) != 0 goto LAB_6_OPENED
+    if count(ITEM_CHEST_KEY_66) > 0 goto LAB_6_UNOPENED
+    goto LAB_6_NO_KEY
+
+dialog LAB_6_UNOPENED
+    face none
+    set chestOpen = 6
+    goto LAB_6_1
+
+dialog LAB_6_1
+    face player
+    sound 6 bank 2
+    set count(ITEM_CHEST_KEY_66) = -1
+    set count(ITEM_HUGE_KEY) = 1
+    goto LAB_6_2
+
+dialog LAB_6_2
+    face player
+    set chestClose = 6
+    goto LAB_6_3
+
+dialog LAB_6_3
+    face player
+    sound 5 bank 2
+    end
+
+dialog LAB_6_OPENED
+    face none
+    set chestOpen = 6
+    goto LAB_6_OPENED_2
+
+dialog LAB_6_OPENED_2
+    face player
+    sound 6 bank 2
+    set chestClose = 6
+    goto LAB_6_OPENED_3
+
+dialog LAB_6_OPENED_3
+    face player
+    sound 5 bank 2
+    end
+
+dialog DLCHEST_LABRINTH_7
+    face none
+    if count(ITEM_CHEST_KEY_69) != 0 goto LAB_7_OPENED
+    goto LAB_7_1
+
+dialog LAB_7_1
+    face none
+    set chestOpen = 7
+    goto LAB_7_2
+
+dialog LAB_7_2
+    face player
+    sound 6 bank 2
+    set count(ITEM_CHEST_KEY_69) = 1
+    goto LAB_7_3
+
+dialog LAB_7_3
+    face player
+    set chestClose = 7
+    goto LAB_7_4
+
+dialog LAB_7_4
+    face player
+    sound 5 bank 2
+    end
+
+dialog LAB_7_OPENED
+    face none
+    set chestOpen = 7
+    goto LAB_7_OPENED_2
+
+dialog LAB_7_OPENED_2
+    face player
+    sound 6 bank 2
+    set chestClose = 7
+    goto LAB_7_OPENED_3
+
+dialog LAB_7_OPENED_3
+    face player
+    sound 5 bank 2
+    end

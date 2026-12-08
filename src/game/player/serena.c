@@ -848,7 +848,7 @@ void Serena_Update(Object *obj) {
         gZHeldFrames = 0;
     }
 
-    mag = sqrtf(gContStickX[CONTROLLER_1] * gContStickX[CONTROLLER_1] + gContStickY[CONTROLLER_1] * gContStickY[CONTROLLER_1]) * 0.925f;
+    mag = sqrtf(gContStickX[CONTROLLER_1] * gContStickX[CONTROLLER_1] + gContStickY[CONTROLLER_1] * gContStickY[CONTROLLER_1]) * STICK_SPEED_SCALE;
     if (mag > 82.0f) {
         mag = 82.0f;
     }
