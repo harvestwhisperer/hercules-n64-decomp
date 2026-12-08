@@ -33,3 +33,6 @@ __pycache__/
 .idea/
 *.swp
 .DS_Store
+
+# Controller Pak saves emulators write next to a ROM
+*.pak
