@@ -1,6 +1,7 @@
 # Hercules: The Legendary Journeys (N64) decompilation
 #
-#   make split   [VERSION=us|p1999|p2000|pal]   regenerate asm/ + assets/ with splat
+#   make setup   [VERSION=us|p1999|p2000|pal]   split, then the research export (assets/extract/<ver>/)
+#   make split   [VERSION=...]                  regenerate asm/ + assets/ with splat
 #   make         [VERSION=...]                  build and verify against the original ROM
 #   make all-versions                       split + build + verify every version
 #   make clean / distclean
@@ -93,15 +94,23 @@ SPEC_SUBST := sed -e 's|$$(BUILD_DIR)|$(BUILD_DIR)|g' -e 's|$$(VERSION)|$(VERSIO
 O_FILES := $(sort $(shell $(SPEC_CPP) $(SPEC) 2>/dev/null | $(SPEC_SUBST) | \
              sed -n 's/^[[:space:]]*include\(section [^ ]*\)\{0,1\} "\(.*\.o\)".*/\2/p'))
 
-.PHONY: all split verify progress print-cpp clean distclean all-versions atlas lint FORCE
+.PHONY: all setup extract split verify progress print-cpp clean distclean all-versions atlas lint FORCE
 .DEFAULT_GOAL := all
 
 all: verify
+
+setup: split
+	$(MAKE) --no-print-directory extract VERSION=$(VERSION)
 
 split:
 	$(PYTHON) tools/atlas/atlas.py gen
 	rm -rf $(ASM_DIR) $(ASSET_DIR)
 	$(SPLAT) split $(SPLAT_YAML)
+	$(PYTHON) tools/libherc/code_inc.py $(VERSION) --split
+
+# every asset of the ROM in a standard format, for research (tools/libherc/extract.py)
+extract:
+	$(LIBHERC).extract -v $(VERSION)
 
 # rewritten only when it changes
 $(SPEC_PROCESSED): $(SPEC) FORCE
@@ -114,12 +123,19 @@ FORCE:
 $(LD_SCRIPT): $(SPEC_PROCESSED) tools/mkldscript.py
 	$(PYTHON) tools/mkldscript.py $< $@
 
-# image data in the C (`#include "assets/code/<sym>.inc.c"`), written from the ROM
+# image data in the C (`#include "assets/code/<sym>.inc.c"`), written from assets/<ver>/code/
+# (PNG or .bin, split from the ROM) or overrides/<ver>/code/
 CODE_INC_STAMP := $(BUILD_DIR)/include/assets/code.stamp
-$(CODE_INC_STAMP): $(BASEROM) atlas/symbols.csv tools/libherc/code_inc.py $(shell grep -rl 'assets/code/' src 2>/dev/null)
+$(CODE_INC_STAMP): $(wildcard $(ASSET_DIR)/code/* $(OVERRIDE_DIR)/code/*) $(OVERRIDE_LIST) atlas/symbols.csv \
+		tools/libherc/code_inc.py tools/libherc/codecs.py $(shell grep -rl 'assets/code/' src 2>/dev/null)
 	@mkdir -p $(dir $@)
 	$(PYTHON) tools/libherc/code_inc.py $(VERSION)
 	@touch $@
+
+# each initializer comes from the stamp's run (rewritten only when it changes), so an object
+# that includes one compares against its new time
+$(BUILD_DIR)/include/assets/code/%.inc.c: $(CODE_INC_STAMP)
+	@:
 
 .SECONDEXPANSION:
 # C file -> preprocessed -> cc1n64 asm -> object; also rebuilt when its INCLUDE_ASM'd asm changes.
@@ -169,10 +185,12 @@ $(DEFLATE108): $(wildcard tools/deflate108/*.c tools/deflate108/*.h)
 	@mkdir -p $(dir $@)
 	$(HOSTCC) -O2 -w -Itools/deflate108 -o $@ $(filter %.c,$^)
 
-# resource archive: assets/<ver>/rsc/ (one file per resource + rsc.json) -> rsc.bin
+# resource archive: assets/<ver>/rsc/ (one file per resource + rsc.json) -> rsc.bin; the packer
+# also rewrites each model's model.gfx.c, a view and not an input
 RSC_SRC := $(ASSET_DIR)/rsc
 RSC_BIN := $(BUILD_DIR)/$(ASSET_DIR)/rsc.bin
-$(RSC_BIN): $(RSC_SRC)/rsc.json $(wildcard $(RSC_SRC)/* $(RSC_SRC)/*/* $(OVERRIDE_DIR)/rsc/* $(OVERRIDE_DIR)/rsc/*/*) $(OVERRIDE_LIST) $(DEFLATE108) $(wildcard tools/libherc/*.py) \
+RSC_FILES := $(filter-out %.gfx.c,$(wildcard $(RSC_SRC)/* $(RSC_SRC)/*/* $(OVERRIDE_DIR)/rsc/* $(OVERRIDE_DIR)/rsc/*/*))
+$(RSC_BIN): $(RSC_SRC)/rsc.json $(RSC_FILES) $(OVERRIDE_LIST) $(DEFLATE108) $(wildcard tools/libherc/*.py) \
 		include/types/dialog.h include/ids/items.h
 	$(LIBHERC).rsc_pack $(RSC_SRC) $@ --override $(OVERRIDE_DIR)/rsc --cache $(BUILD_DIR)/rsc_cache
 

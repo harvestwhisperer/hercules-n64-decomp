@@ -13,11 +13,13 @@ Build (split and pack; docs/assets.md "Build"):
     dlgscript   dialog resources as a logic script per prefix and a text file per language
     banks       wave banks as AIFC + bank.json and back (splat `audiobank`)
     mus         libmus songs and sound effect banks as text and back (splat `song`, `fxbank`)
+    code_inc    image data in the C as PNG (assets/<ver>/code/) and back to `.inc.c`
 
 Export (views for research, not read back; docs/assets.md):
     extract     all kinds below into assets/extract/<ver>/
     images, audio, vadpcm, songs, mojo, dialog, strings, models, ska
-    gfx         the F3DEX2 display list the game builds from a model, as gbi macros
+    gfx         the F3DEX2 display list the game builds from a model, as gbi macros (also
+                each split model's model.gfx.c, which rsc_split and rsc_pack keep current)
 
-Shared: romdata (ROM, splat segments, atlas addresses), code_inc (image data in the C).
+Shared: romdata (ROM, splat segments, atlas addresses).
 """
