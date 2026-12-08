@@ -7,6 +7,10 @@ MODEL is a model resource (`.bin`, as `libherc.extract` writes them) or a split 
 (`assets/<ver>/rsc/NNNN_model.../`). Without `-o` the listing goes to stdout; with it, to
 `DIR/<name>.gfx.c`.
 
+`make split` and the build write the listing of every split model into its directory as
+`model.gfx.c` (`sync`), from what the build packs: a view, never read back. The bank textures come
+from the texture bank the manifest row names (`texbank`, chosen by the split from the levels).
+
 The game writes real pointers; the listing names what they point at: `&node_mtx[n]` (the node
 matrices, the game's segment 1), `&vtx[k]` (the model's vertex table), `tex_NN` and `tex_NN_tlut`
 (texels and palette of texture NN of the model's table, in the model or in the level texture
@@ -222,6 +226,43 @@ def listing(d: bytes, name: str, bank: dict[int, bytes] | None = None) -> str:
     head = [f"/* {name}: the F3DEX2 display list Model_Convert builds (tools/libherc/gfx.py)"]
     head += [f" * {n}" for n in dict.fromkeys(notes)]
     return "\n".join(head) + " */\n" + disassemble(words, names)
+
+
+VIEW = "model.gfx.c"
+
+
+def texbank_entries(bank: bytes) -> dict[int, bytes]:
+    """Entry index -> entry bytes of a level texture bank (codecs.TexBank)."""
+    n = struct.unpack_from(">I", bank, 0)[0]
+    offs = [struct.unpack_from(">I", bank, 4 + 4 * k)[0] for k in range(n)] + [len(bank)]
+    return {k: bank[offs[k]:offs[k + 1]] for k in range(n)}
+
+
+def sync(rsc: Path, rows: list[dict], data) -> tuple[int, list[str]]:
+    """Writes VIEW into the directory of every model of the manifest `rows` whose listing
+    changed; `data(k)` gives the bytes of resource k. Returns the count written and the models
+    that do not convert."""
+    written, problems, banks = 0, [], {}
+    for row in rows:
+        if row["type"] != "model" or not row["file"].endswith("/"):
+            continue
+        name = row["file"].rstrip("/")
+        try:
+            bank = None
+            if "texbank" in row:
+                if row["texbank"] not in banks:
+                    banks[row["texbank"]] = texbank_entries(data(row["texbank"]))
+                bank = banks[row["texbank"]]
+            text = listing(data(row["id"]), name, bank)
+        except (ValueError, IndexError, KeyError, struct.error) as exc:
+            problems.append(f"{name}: no {VIEW}: {exc!r}")
+            continue
+        p = rsc / row["file"] / VIEW
+        if not p.exists() or p.read_text() != text:
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(text)
+            written += 1
+    return written, problems
 
 
 def _model_bytes(p: Path) -> bytes:

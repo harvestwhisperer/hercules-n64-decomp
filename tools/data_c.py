@@ -1075,7 +1075,7 @@ def render_items(items: list[dict], all_vers: list[str], kind: str) -> list[tupl
 
 def build_obj(cpath: Path, ver: str, tmp: Path, tu: str) -> Path:
     i_file = tmp / f"{ver}.i"
-    subprocess.run([sys.executable, str(ROOT / "tools/libherc/code_inc.py"), ver], check=True)
+    subprocess.run([sys.executable, str(ROOT / "tools/libherc/code_inc.py"), ver, "--rom"], check=True)
     i_file.write_text(cpp_lines(cpath, ver, ["-P", f"-I{ROOT / 'build' / ver / 'include'}"]))
     opt = ["-O2", "-fno-builtin"] if tu.startswith("src/") else ["-O2"]
     sub = tmp / ver

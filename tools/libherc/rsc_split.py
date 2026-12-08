@@ -9,8 +9,11 @@ command line does the same from the ROM. Output, default assets/<ver>/rsc/:
     NNNN_<type>[_<name>]/         or as a directory of files (texture banks)
     <prefix>[_<lang>].dlg         the logic of a dialog prefix's resources, whose files are their
                                   texts (`NNNN_dialog_<prefix>_<lang>.txt`; dlgscript.py)
+    NNNN_model_<name>/model.gfx.c the display list the game builds from the model (gfx.py; a
+                                  view the build rewrites from what it packs, never read)
     rsc.json                      every entry in archive order: id, type, file, codec parameters
-                                  (and `logic`, the logic file of a dialog)
+                                  (and `logic`, the logic file of a dialog; `texbank`, the level
+                                  texture bank a model's view takes bank textures from)
 
 An entry whose file does not decode back to the same files once encoded is written as `.bin`
 instead (the manifest says why). The bytes encoded may differ from the ROM's: the formats write
@@ -24,9 +27,10 @@ import json
 import math
 import re
 import shutil
+import struct
 from pathlib import Path
 
-from . import archive, codecs, dlgscript, images, romdata, strings
+from . import archive, codecs, dlgscript, gfx, images, models, romdata, strings
 from .romdata import rsc
 
 
@@ -54,9 +58,27 @@ def contexts(ver: str, datas: list[bytes]) -> tuple[list[str], dict[int, dict], 
     return types, ctx, names
 
 
+def texbanks(ver: str, datas: list[bytes], types: list[str]) -> dict[int, int]:
+    """Model ID -> the level texture bank its bank textures come from (models.model_textures)."""
+    ents = [dict(index=i, data=d) for i, d in enumerate(datas)]
+    banks = models.model_banks(ver, ents)
+    out = {}
+    for i, t in enumerate(types):
+        if t != "model":
+            continue
+        try:
+            bank = models.model_textures(ver, ents, types, banks, i, models.parse(datas[i]))[1]
+        except (ValueError, IndexError, struct.error):
+            continue
+        if bank:
+            out[i] = int(bank)
+    return out
+
+
 def split(ver: str, blob: bytes, out: Path) -> dict:
     datas = archive.parse(blob)
     types, ctx, names = contexts(ver, datas)
+    banks = texbanks(ver, datas, types)
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
@@ -80,6 +102,8 @@ def split(ver: str, blob: bytes, out: Path) -> dict:
             c, fbytes, params = codecs.RAW, d, {}
         row["file"] = stem + c.ext
         row.update(params)
+        if i in banks and c.ext == "/":
+            row["texbank"] = banks[i]
         if c.ext == "/":
             (out / stem).mkdir()
             for name, b in fbytes.items():
@@ -102,6 +126,8 @@ def split(ver: str, blob: bytes, out: Path) -> dict:
         for i, fields in rows.items():
             (out / manifest[i]["file"]).unlink()
             manifest[i].update(fields)
+    for problem in gfx.sync(out, manifest, datas.__getitem__)[1]:
+        print(problem)
     (out / "rsc.json").write_text(json.dumps({"version": ver, "entries": manifest}, indent=1) + "\n")
     return {"entries": len(datas), "converted": sum(1 for r in manifest if not r["file"].endswith(".bin")),
             "kept_raw": kept_raw, "padding_only": padding_only}

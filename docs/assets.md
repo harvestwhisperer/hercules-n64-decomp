@@ -10,7 +10,11 @@ from the repo root as `PYTHONPATH=tools python3 -m libherc.<tool>`.
 `make split` (splat, with the segment types in `tools/splat_ext/`) writes each asset as files
 under `assets/<ver>/` (generated, gitignored), and the build packs them back into the bytes the
 spec links. On `master` every version rebuilds byte-identical from them; on `dev` the padding
-is zeros (below), so the assets differ from the ROM's in it. An edited file changes the ROM.
+is zeros (below), so the assets differ from the ROM's in it. An edited file changes the ROM:
+`make` sees the edit and packs again what holds it (on `master` the build then reports the ROM
+differs; on `dev` and `dev-qol` it is the ROM, and `make verify` reports an edit only in the image
+data in the C, which is before the end of the code). `make setup` is the whole extraction: `make
+split`, then the research export (**Export**, below; about a minute a version).
 
 | ROM data | splat segment | files in `assets/<ver>/` | packed by |
 |---|---|---|---|
@@ -18,6 +22,7 @@ is zeros (below), so the assets differ from the ROM's in it. An edited file chan
 | libmus wave banks 1–4 | `audiobank` + `audiobankwave` | `audio/bankN/bank.json` + `samples/NNN.aifc` | `libherc.banks pack` |
 | libmus songs (`seq_00`..`seq_17`) | `song` (`song.py`) | `audio/seq_NN.mus` | `libherc.mus pack` |
 | libmus sound effect banks (`bank2_tbl`..`bank4_tbl`) | `fxbank` (`fxbank.py`) | `audio/bankN_tbl.mus` | `libherc.mus pack` |
+| image data in the C (fonts, texgen texture, frame TLUT) | (`make split` runs `libherc/code_inc.py --split`) | `code/<sym>.<format>.png` | `code_inc.py` → `build/<ver>/include/assets/code/<sym>.inc.c` |
 | p1999 extra audio, header (p2000), IPL3, ROM padding | `bin` | `.bin` | (linked as is) |
 | RSP microcode | `textbin`, `databin` | `asm/<ver>/data/rsp/` | (assembled as is) |
 
@@ -35,7 +40,7 @@ resource, in the format of its type (`codecs.py`):
 | `dialog` | script text: the logic of a prefix's dialogs once, `<prefix>.dlg` (per dialog its face, conditions, camera, sound, animations, changes, `goto`, choices; variables by `DialogVars` field, items by `ITEM_*` macro), and per language `NNNN_dialog_<prefix>_<lang>.txt` (pages, question and choice texts, and the fields where that language differs). A language whose logic differs otherwise has its own logic file (`<prefix>_<lang>.dlg`: `en2` in us/p1999/p2000; PAL translations that add dialogs). `libherc/dlgscript.py` has the syntax, `dialogfile.py` the layout; a file the scripts do not rebuild would stay JSON (none does) |
 | `mojo` | JSON: the level's chunks in order, `t` the chunk type, its fields by type (`position`, `rotation`, `key`/`value`, `name`/`model`, ...; research/decomp/mojo.md) |
 | `ska` | JSON: header fields and, per key and node, the offset from the bind pose in stream units (`r` rotation, `t` translation, `s` scale); the encoder derives every width and presence bit as the original tool did (`Ska` docstring) |
-| `model` | directory `NNNN_model_<name>/`: `model.json` (header fields, nodes, texture table, vertices `[x, y, z, flag, s, t, c0..c3]`; `libherc/modelfile.py` has the layout), `commands.txt` (the command stream, one command per line: `mtx`, `vtx`, `rgba`, `st`, `tri`, `tri2`, `tex`, `end`; node and texture names in comments; `libherc/modelcmd.py` has the syntax) and a PNG per texture of its own (`tex_NN_<format>.png`) |
+| `model` | directory `NNNN_model_<name>/`: `model.json` (header fields, nodes, texture table, vertices `[x, y, z, flag, s, t, c0..c3]`; `libherc/modelfile.py` has the layout), `commands.txt` (the command stream, one command per line: `mtx`, `vtx`, `rgba`, `st`, `tri`, `tri2`, `tex`, `end`; node and texture names in comments; `libherc/modelcmd.py` has the syntax) and a PNG per texture of its own (`tex_NN_<format>.png`). Also `model.gfx.c`, the display list the game builds from it (**Models** below): a view, never read; the packer rewrites it whenever the model or its texture bank (`texbank` in `rsc.json`) changes |
 | `text_c` | `.h`: the C source as it is (CRLF lines) |
 | `ska_le` | JSON as `ska` (its header words are little-endian, the stream is the same) |
 | `tab_le` | JSON: magic, version, GUID, header words, records |
@@ -63,6 +68,13 @@ ticks), the song's or bank's tables as keyword lines; song and effect macros of
 bank of every version has it) and the player state it tracks (velocity mode, fixed length: a note
 written without the velocity or length the player reads is an error) are in the module docstring.
 Effects that call others (`startfx N`) and song markers keep their numbers.
+
+Image data in the C (`libherc/code_inc.py`): the arrays a `.c` fills with
+`#include "assets/code/<sym>.inc.c"`. `make split` writes each as a PNG in its texel format:
+`gFont0Glyphs.i8.png` (16 px wide, the 16x12 glyph cells one under the other from `' '`),
+`gFontDigitsGlyphs.i8.png` (8x10 cells `' ' + - /` then `0`–`9`), `gTexGenTexture.i4.png` (32x32,
+the 16 levels as multiples of 17), `sFrameTlut.rgba16.png` (16x16, a pixel per colour). The build
+writes the initializer from the PNG; its size must stay the array's.
 
 Some dialog files and models hold leftover bytes of the original tools in their padding (struct
 padding, the alignment between blocks, longer gaps in models), and so do two audio files
@@ -92,6 +104,7 @@ changes there; `master` and `dev` have none.
   change their parameters.
 - Songs and sound effect banks: `overrides/<ver>/audio/seq_NN.mus`, `audio/bankN_tbl.mus` (or a
   `.bin` with the bytes).
+- Image data in the C: `overrides/<ver>/code/<sym>.<format>.png`.
 - A size change moves what follows in ROM, so it needs `dev` or a branch from it (always
   shiftable).
 
@@ -100,11 +113,12 @@ rebuilds what it packs into.
 
 ## Export
 
-`PYTHONPATH=tools python3 -m libherc.extract` reads a ROM and writes each asset's original bytes, plus a converted
+`make extract` (part of `make setup`) or `PYTHONPATH=tools python3 -m libherc.extract` reads a ROM and writes each asset's original bytes, plus a converted
 file where a standard format exists. Output goes to `assets/extract/<ver>/` (gitignored,
 regenerated at will). It is not under `assets/<ver>/` because `make split` empties that folder
-(splat's `asset_path`) before writing its own files. The export formats are views: the build does
-not read them.
+(splat's `asset_path`) before writing its own files. The export formats are views of the ROM: the
+build does not read them, and an edit under `assets/<ver>/` does not change them (only each
+model's `model.gfx.c` there follows the edits).
 
 ```
 PYTHONPATH=tools python3 -m libherc.extract [-v us|pal|p1999|p2000|all] [KIND ...|all] [-o DIR]
@@ -320,7 +334,8 @@ glTF primitive per (texture, S/T clamp-mirror) pair.
 - `.gfx.c`: the F3DEX2 display list `Model_Convert` builds from the model, as gbi macros
   (`libherc/gfx.py`, which encodes the words as the game does and disassembles them with pygfxd,
   the library form of gfxdis). Pointers are named: `&node_mtx[n]` (segment 1), `&vtx[k]`,
-  `tex_NN` and `tex_NN_tlut` (bank textures resolved as for the glTF). For one model:
+  `tex_NN` and `tex_NN_tlut` (bank textures resolved as for the glTF). The same listing, of the
+  model as packed, is `model.gfx.c` in the model's split directory. For one model:
   `PYTHONPATH=tools python3 -m libherc.gfx assets/us/rsc/0404_model/` (a split directory or a
   `.bin`).
 
@@ -391,6 +406,7 @@ the pose) relative to its parent's; between samples the glTF interpolates the qu
 - Songs: the MIDI files leave out the libmus envelopes (above).
 - The headerless VADPCM in `p1999_extra/unbanked_10E0000.bin` decodes only with an estimated
   codebook (above), so its WAV is approximate.
-- No font was identified among the archive images; fonts elsewhere in the ROM are not extracted.
+- No font was identified among the archive images; the fonts are in the code (`gFont0Glyphs`,
+  `gFontDigitsGlyphs`): `assets/<ver>/code/` (above), not in this export.
 - Sound effects are extracted per sample; the effect scripts (`fxdata`) that play them are not
   interpreted.
