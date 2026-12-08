@@ -88,8 +88,6 @@ Object *gSkyObject; /* sky object (SkyVars): lightMode set by the spells */
 Object *gSegmentHitObject; /* object hit by Collision_SegmentBlocked */
 s32 gWeatherState; /* weather state: 0 off, 1 steady, 2 fading */
 s32 gPlayerInvulnBlink; /* player blinks while gPlayerInvulnTimer counts down */
-#if defined(VERSION_US) || defined(VERSION_P1999) || defined(VERSION_P2000)
-#endif
 #if defined(VERSION_PAL)
 s32 gInteractIconReady; /* dialog shown (set by Dialog_LoadByName, cleared by DisplayDialog) */
 #endif

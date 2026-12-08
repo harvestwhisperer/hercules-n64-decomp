@@ -735,31 +735,13 @@ void Serena_Jump(Object *obj) {
         (gContPressed[CONTROLLER_1] & R_TRIG)) {
         gJumpRequest = 1;
     }
-#if defined(VERSION_P2000)
-    /* L: high jump */
-    if (gContPressed[CONTROLLER_1] & L_TRIG) {
-        gContPressed[CONTROLLER_1] &= ~L_TRIG;
-        gJumpRequest = 2;
-    }
-#endif
     if (obj->vars.serena.actionState != 0) {
         gJumpRequest = 0;
     }
     if (gJumpRequest != 0 && (obj->vars.serena.groundState == 0 || obj->vars.serena.groundState == -3)) {
-#if defined(VERSION_P2000)
-        if (gJumpRequest == 2) {
-            gJumpRequest = 1;
-            obj->vel[1] = 7600.0f;
-        } else {
-            obj->vel[1] = 2700.0f;
-        }
-        obj->vars.serena.groundState = 1;
-        obj->worldPos[1] += 1.0f;
-#else
         obj->vars.serena.groundState = 1;
         obj->vel[1] = 2700.0f;
         obj->worldPos[1] += 1.0f;
-#endif
         ModelActor_StartAnim(obj, ANIM_SERENA_JUMP, 256);
         obj->vars.serena.actionState = 0;
     }

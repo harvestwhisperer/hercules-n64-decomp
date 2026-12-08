@@ -3,12 +3,7 @@
 
 beginseg
     name "header"
-#if defined(VERSION_P2000)
-    /* its internal name is blank, which splat's header segment cannot write: a bin */
-    include "$(BUILD_DIR)/assets/$(VERSION)/header.o"
-#else
     include "$(BUILD_DIR)/asm/$(VERSION)/header.o"
-#endif
 endseg
 
 beginseg
@@ -433,9 +428,3 @@ beginseg
     include "$(BUILD_DIR)/assets/$(VERSION)/audio/seq_17.o"
 endseg
 
-#if defined(VERSION_P1999)
-beginseg
-    name "audio_p1999_extra"
-    include "$(BUILD_DIR)/assets/$(VERSION)/audio/p1999_extra.o"
-endseg
-#endif

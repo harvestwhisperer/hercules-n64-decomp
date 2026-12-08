@@ -27,7 +27,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CROSS = "mips-linux-gnu-"
 VRAM_TO_ROM = 0x7FFFF400
-VERSIONS = ["us", "pal", "p1999", "p2000"]
+VERSIONS = ["us", "pal"]
 
 
 def sh(*cmd: str) -> str:

@@ -1,8 +1,8 @@
 #ifndef COMMON_H
 #define COMMON_H
 
-#if !defined(VERSION_US) && !defined(VERSION_PAL) && !defined(VERSION_P1999) && !defined(VERSION_P2000)
-#error "define one of VERSION_US, VERSION_PAL, VERSION_P1999, VERSION_P2000"
+#if !defined(VERSION_US) && !defined(VERSION_PAL)
+#error "define VERSION_US or VERSION_PAL"
 #endif
 
 #include "macros.h"

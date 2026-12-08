@@ -807,31 +807,13 @@ void Iolaus_Jump(Object *obj) {
         obj->vars.iolaus.guarding == 0 && (gContPressed[CONTROLLER_1] & R_TRIG)) {
         gJumpRequest = 1;
     }
-#if defined(VERSION_P2000)
-    /* L: high jump */
-    if (gContPressed[CONTROLLER_1] & L_TRIG) {
-        gContPressed[CONTROLLER_1] &= ~L_TRIG;
-        gJumpRequest = 2;
-    }
-#endif
     if (obj->vars.iolaus.actionState != 0) {
         gJumpRequest = 0;
     }
     if (gJumpRequest != 0 && (obj->vars.iolaus.groundState == 0 || obj->vars.iolaus.groundState == -3) && gBPressed == 0) {
-#if defined(VERSION_P2000)
-        if (gJumpRequest == 2) {
-            gJumpRequest = 1;
-            obj->vel[1] = 7600.0f;
-        } else {
-            obj->vel[1] = 3800.0f;
-        }
-        obj->vars.iolaus.groundState = 1;
-        obj->worldPos[1] += 1.0f;
-#else
         obj->vars.iolaus.groundState = 1;
         obj->worldPos[1] += 1.0f;
         obj->vel[1] = 3800.0f;
-#endif
         ModelActor_StartAnim(obj, ANIM_IOLAUS_JUMP, 256);
         obj->vars.iolaus.actionState = 0;
         Audio_PlaySfxAt(SFX1_IOLAUS_JUMP, 1, 4000.0f, obj->worldPos, 0);

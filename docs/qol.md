@@ -6,9 +6,11 @@ ROM does not match the retail one. Mods branch from it.
 
 ## Rules
 
-- All four versions (`us`, `pal`, `p1999`, `p2000`) keep building, and each passes
-  `make shift-check`: `make all-versions` runs split, build and shift-check for each. A change
-  applies to every version unless it touches a version difference.
+- It builds the retail versions only, `us` and `pal`; each must pass `make shift-check`
+  (`make all-versions` runs split, build and shift-check for both). A change applies to both
+  unless it touches a version difference. The prototypes (`p1999`, `p2000`) are not built here:
+  their `#if` branches are gone from the source and `spec`, but their splat configs and atlas
+  columns stay, as master generates them (deleting them would conflict with every merge).
 - Changes edit the code directly (no `BUGFIX`-style switches): the matching code is on `master`
   and `dev`. Comments describe the code as it is now (CLAUDE.md rule 8); what changed and why is
   logged here.
@@ -19,7 +21,7 @@ ROM does not match the retail one. Mods branch from it.
   call, and references the debugger, 64DD and other pieces the game never uses, so by archive
   rules (keep what a linked object references) only two tiny objects could go.
 - Every change is checked with `tools/qol_report.py`, which compiles each C file from `dev` and
-  from the working tree in all four versions and lists the functions and data each change
+  from the working tree in `us` and `pal` and lists the functions and data each change
   removed, added or changed: it must list exactly what the change meant to touch.
 
 ## Tools
@@ -33,7 +35,14 @@ ROM does not match the retail one. Mods branch from it.
 
 ## Log
 
-Each entry: what changed, where, and why. Versions are all four unless noted.
+Each entry: what changed, where, and why, in every version built unless noted.
+
+### Prototype builds dropped
+
+`p1999` and `p2000` are no longer built (`Makefile` `VERSIONS`): their branches of the version
+`#if`s are removed (their high jump on L, their own level table, the 1999 extra audio
+segment, the blank-name header), and `common.h` accepts `VERSION_US` or `VERSION_PAL`.
+`lib/libsn/src/host_exc` is split as `asm`, so the split does not write its source back.
 
 ### Dead code
 

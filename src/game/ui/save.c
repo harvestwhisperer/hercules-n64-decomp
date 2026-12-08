@@ -84,13 +84,13 @@ char *gSystemStrings = NULL; /* system messages of the current language */
 static s32 sSaveFileRead = 1; /* the save file was read */
 static s32 sPakStatus = 0; /* Controller Pak status (Pak_Identify) */
 static s32 sFirstPakCheck = 1;
-#if defined(VERSION_US) || defined(VERSION_P1999) || defined(VERSION_P2000)
+#if defined(VERSION_US)
 static void *sSaveMenuStates[15] = {
     NoController_State, PakCheck_State, NoPak_State, PakDamaged_State, PakRepairAsk_State,
     PakRepairOk_State, PakRepairFailed_State, PakFull_State, NoteMenu_State, PakNotice_State,
     RumbleInsert_State, WaitButton_State, Legal_State, DevScreen_State, SaveMenu_End,
 }; /* state functions, NULL-terminated */
-#elif defined(VERSION_PAL)
+#else
 static void *sSaveMenuStates[16] = {
     RegionCheck_State, NoController_State, PakCheck_State, NoPak_State, PakDamaged_State,
     PakRepairAsk_State, PakRepairOk_State, PakRepairFailed_State, PakFull_State, NoteMenu_State,

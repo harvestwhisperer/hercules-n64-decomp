@@ -138,19 +138,9 @@ void Pause_Update(Object *obj) {
 
     switch (gPauseScreen) {
         case PAUSE_NONE:
-#if defined(VERSION_P2000)
-            if (gGameOver == 0 && gDemoPlaying == 0 && gDialogActive == 0 &&
-                (((gContPressed[CONTROLLER_1] & L_TRIG) && gCurrentArea == AREA_TITLELEV) ||
-                 ((gContPressed[CONTROLLER_1] & START_BUTTON) && gCurrentArea != AREA_TITLELEV))) {
-#else
             if (gGameOver == 0 && gDemoPlaying == 0 && gDialogActive == 0 && (gContPressed[CONTROLLER_1] & START_BUTTON) &&
                 gCurrentArea != AREA_TITLELEV) {
-#endif
                 ok = TRUE;
-#if defined(VERSION_P2000)
-                /* AREA_TITLELEV: opened with L, whatever the player is doing */
-                if (gCurrentArea != AREA_TITLELEV)
-#endif
                 switch (gPlayer->vid) {
                     case MSLOT_HERCULES_1:
                     case MSLOT_HERCULES_2:
@@ -172,18 +162,10 @@ void Pause_Update(Object *obj) {
                 }
                 if (ok) {
                     Rumble_SendCmd(5, 0);
-#if defined(VERSION_P2000)
-                    obj->priority = 13;
-                    gPauseScreen = 1;
-                    obj->vars.pause.menu = &gPauseMenu;
-                    obj->vars.pause.menuSel = 0;
-                    obj->draw = PauseMenu_Draw;
-#else
                     Rumble_StopNow(CONTROLLER_1);
                     obj->vars.pause.menuSel = 0;
                     sPauseDrawBlack = 0;
                     Pause_OpenStats(obj);
-#endif
                     Audio_PlaySfxAt(SFX0_UNK_94, 0, 0.0f, NULL, 0);
                     Audio_SendCmd(AUDIO_CMD_NOP_21, 0);
                     sPauseFadeStep = 256;

@@ -46,11 +46,9 @@ extern s32 gDialogBoxShown;              /* a dialog box is shown */
 extern s32 gRestorePlayerAlpha;
 extern s32 gDialogBoxLoaded;              /* dialog box loaded for this unk_4 + 28; -1 = none */
 extern s32 gLanguage;              /* language */
-#if defined(VERSION_PAL)
-#endif
 
 static s32 gDialogFileRsc = -1; /* resource of the loaded dialog file, -1 = none */
-#if defined(VERSION_US) || defined(VERSION_P1999) || defined(VERSION_P2000)
+#if defined(VERSION_US)
 /* dialog name prefixes, ended by "POOPY" */
 static DialogPrefix gDialogPrefixes[34] = {
     { 632, "DLIOLAS" },
@@ -88,7 +86,7 @@ static DialogPrefix gDialogPrefixes[34] = {
     { 745, "DLSTR07" },
     { -1, "POOPY" },
 };
-#elif defined(VERSION_PAL)
+#else
 /* dialog name prefixes, ended by "POOPY" */
 static DialogPrefix gDialogPrefixes[34] = {
     { 623, "DLIOLAS" },
@@ -127,26 +125,26 @@ static DialogPrefix gDialogPrefixes[34] = {
     { -1, "POOPY" },
 };
 #endif
-#if defined(VERSION_US) || defined(VERSION_P1999) || defined(VERSION_P2000)
+#if defined(VERSION_US)
 /* face image resource, by face */
 static s32 gDialogFaceIds[30] = {
     821, 809, 825, 817, 815, 851, 835, 845, 837, 839, 841, 843, 803, 811, 831, 823, 849, 847, 851,
     851, 829, 819, 805, 807, 827, 833, 853, 813, 827, 851,
 };
-#elif defined(VERSION_PAL)
+#else
 /* face image resource, by face */
 static s32 gDialogFaceIds[30] = {
     791, 779, 795, 787, 785, 821, 805, 815, 807, 809, 811, 813, 773, 781, 801, 793, 819, 817, 821,
     821, 799, 789, 775, 777, 797, 803, 823, 783, 797, 821,
 };
 #endif
-#if defined(VERSION_US) || defined(VERSION_P1999) || defined(VERSION_P2000)
+#if defined(VERSION_US)
 /* face TLUT resource, by face */
 static s32 gDialogFaceTlutIds[30] = {
     820, 808, 824, 816, 814, 850, 834, 844, 836, 838, 840, 842, 802, 810, 830, 822, 848, 846, 850,
     850, 828, 818, 804, 806, 826, 832, 852, 812, 826, 850,
 };
-#elif defined(VERSION_PAL)
+#else
 /* face TLUT resource, by face */
 static s32 gDialogFaceTlutIds[30] = {
     790, 778, 794, 786, 784, 820, 804, 814, 806, 808, 810, 812, 772, 780, 800, 792, 818, 816, 820,
@@ -204,7 +202,7 @@ static char *gPlayerNames[35] = {
     "H&rcules", "Iolus", "Iolus", "Serena", "KaHercules", "KaHercules", "KaIolaus", "KaIolaus",
     "KaSerena",
 };
-#if defined(VERSION_US) || defined(VERSION_P1999) || defined(VERSION_P2000)
+#if defined(VERSION_US)
 Item gItems[91] = {
     { 1, 0, 1, 1, NULL, 92 },
     { 100, 0, 1, 0, NULL, 86 },
@@ -298,7 +296,7 @@ Item gItems[91] = {
     { 0, 0, 1, 1, NULL, 220 },
     { 0, 0, 1, 1, NULL, 222 },
 };
-#elif defined(VERSION_PAL)
+#else
 Item gItems[91] = {
     { 1, 0, 1, 1, NULL, 94 },
     { 100, 0, 1, 0, NULL, 88 },

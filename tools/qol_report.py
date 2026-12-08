@@ -4,7 +4,7 @@
     tools/qol_report.py [--base REV] [-j N] [file.c ...]
 
 For branch dev-qol, whose code differs from the matching build on purpose: every C file under
-src/ and lib/ (or the files given) is compiled to cc1n64 assembly in all four versions, from the
+src/ and lib/ (or the files given) is compiled to cc1n64 assembly in each version this branch builds (us, pal), from the
 base commit's tree (default `dev`) and from the working tree (tools/same_code.py's compile), and
 each function and data object is compared. Prints, per file, the symbols removed, added and
 changed (with their instruction counts), and the versions where each differs; files that exist
@@ -32,6 +32,7 @@ def _build_flags(rel: str, root: Path, ver: str, nm: bool) -> list[str]:
 
 
 same_code.flags = _build_flags
+VERSIONS = {v: d for v, d in VERSIONS.items() if v in ("us", "pal")}  # the versions dev-qol builds
 
 
 def insns(lines: list[str]) -> int:

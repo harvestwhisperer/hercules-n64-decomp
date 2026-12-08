@@ -14,7 +14,7 @@ static s32 D_80178628[13];
 static s16 sGfxSwapDoneMsg[2]; /* GFX_DONE_SWAP_MSG, one per frame buffer */
 static s32 sGfxTaskCount; /* tasks sent, modulo 8 */
 static OSMesgQueue sGfxClientQ; /* retrace and task-done messages */
-#if defined(VERSION_US) || defined(VERSION_P1999) || defined(VERSION_P2000)
+#if defined(VERSION_US)
 static s32 D_80178680[2157];
 #endif
 #if defined(VERSION_PAL)

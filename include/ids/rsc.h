@@ -4,13 +4,11 @@
 #ifndef IDS_RSC_H
 #define IDS_RSC_H
 
-/* An ID by its us and PAL numbers: the prototypes lack the two entries before us 2006. */
-#if defined(VERSION_PAL)
-#define RES(us, pal) (pal)
-#elif defined(VERSION_P1999) || defined(VERSION_P2000)
-#define RES(us, pal) ((us) >= 2006 ? (us) - 2 : (us))
-#else
+/* An ID by its us and PAL numbers. */
+#if defined(VERSION_US)
 #define RES(us, pal) (us)
+#else
+#define RES(us, pal) (pal)
 #endif
 
 #define MODEL_ALPSI10              RES(0, 0)

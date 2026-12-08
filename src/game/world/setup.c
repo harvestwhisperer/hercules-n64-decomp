@@ -35,8 +35,6 @@ extern s32 gSectorWeather;
 extern s32 gRestorePlayerAlpha;
 extern s32 gDialogBoxShown;
 extern s32 gCameraPreset;
-#if defined(VERSION_PAL)
-#endif
 
 void Game_Init(void) {
     Memory_Init();
