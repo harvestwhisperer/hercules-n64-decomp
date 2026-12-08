@@ -97,7 +97,8 @@ the assets it changes go in `overrides/<ver>/`, at the path the split gives them
   the link layout with the ROM, `apply` names the atlas rows from the objects.
 - Edits that must not change code (constants as macros or decimal, renames, formatting):
   `tools/same_code.py [files]` compiles each file in all four versions, with and without
-  `NON_MATCHING`, from HEAD and from the working tree, and requires identical assembly.
+  `NON_MATCHING`, from HEAD and from the working tree, and requires identical assembly (build
+  every version first: the C includes the generated `build/<ver>/include/assets/code/*.inc.c`).
 - Check C against the ROM: `tools/compare_func.py [-v us] file.c func...` (default `-t sn272`,
   build's assembler path). It compares `.text` only; the full build also checks strings and data.
   `-D NON_MATCHING` compiles the C under `#ifdef NON_MATCHING`.

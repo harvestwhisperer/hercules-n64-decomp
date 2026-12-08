@@ -51,7 +51,10 @@ def base_tree(rev: str) -> Path:
 
 
 def flags(rel: str, root: Path, ver: str, nm: bool) -> list[str]:
-    f = CPPFLAGS + [f"-D{VERSIONS[ver]}", f"-I{root}/include", f"-I{root}", f"-I{ROOT}/ultralib/include"]
+    # build/<ver>/include holds the generated assets/code/*.inc.c the C includes (make writes them)
+    f = CPPFLAGS + [f"-D{VERSIONS[ver]}", f"-I{root}/include", f"-I{root}", f"-I{ROOT}/ultralib/include",
+                    f"-I{ROOT}/build/{ver}/include",
+                    f"-I{ROOT}"]  # lib/libmus/src is untracked, so a base tree lacks it
     if rel.startswith("lib/zlib/"):
         f.append(f"-I{root}/lib/zlib/include")
     if rel.startswith("lib/libmus/"):
@@ -94,10 +97,12 @@ def check(rel: str, base: Path, ver: str, nm: bool) -> list[str]:
         return []
     a, b = compile_c(rel, base, ver, nm), compile_c(rel, ROOT, ver, nm)
     tag = f"{rel} [{ver}{' NON_MATCHING' if nm else ''}]"
+    if a.startswith("ERROR") and b.startswith("ERROR"):
+        if re.match(r"lib/libmus/src/player_\w+\.c$", rel):
+            return []  # not a TU on its own: libmus includes its player_*.c into player.c
+        return [f"{tag}: fails at base and now (build {ver} first?): {b[:600]}"]
     if a == b:
         return []
-    if a.startswith("ERROR") and b.startswith("ERROR"):
-        return []  # not a TU on its own (libmus includes its player_*.c into player.c)
     if b.startswith("ERROR"):
         return [f"{tag}: {b[:600]}"]
     if a.startswith("ERROR"):
