@@ -401,20 +401,16 @@ s32 Collision_SegmentBlocked(Vec3f *a, Vec3f *b) {
         Vec3_TriNormal(&n.x, &v0.x, &v1.x, &v2.x);
 
         for (pass = 0; pass < passes; pass++) {
-            do {
-                do {
-                    switch (pass) {
-                        case 0:
-                            start = *b;
-                            end = *a;
-                            break;
-                        case 1:
-                            start = *a;
-                            end = *b;
-                            break;
-                    }
-                } while (0);
-            } while (0);
+            switch (pass) {
+                case 0:
+                    start = *b;
+                    end = *a;
+                    break;
+                case 1:
+                    start = *a;
+                    end = *b;
+                    break;
+            }
             /* the segment must cross the plane from the front */
             d0 = Vec3_Dot(&n.x, Vec3_Sub(&tmp.x, &start.x, &v0.x));
             d1 = Vec3_Dot(&n.x, Vec3_Sub(&tmp.x, &end.x, &v0.x));

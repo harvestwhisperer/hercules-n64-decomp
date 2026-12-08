@@ -364,10 +364,8 @@ void Warrior_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
         return;
     }
     if (walkTimer > 0) {
-        do {
-            anim = obj->anim;
-            walkTimer--;
-        } while (0);
+        anim = obj->anim;
+        walkTimer--;
         if (state == 4) {
             anim = obj->vars.warrior.animBase + ANIM_WARRIOR_WALK;
             animSpeed = speed * 160.0f;

@@ -303,9 +303,7 @@ void Chiron_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
     turnTimer = obj->vars.chiron.wanderTimers & 0xFFFF;
     hi48 = (u32)obj->vars.chiron.wanderHeading >> 16;
     if (walkTimer > 0) {
-        do {
-            walkTimer--;
-        } while (0);
+        walkTimer--;
         if (obj->anim == ANIM_CHIRON_WALK) {
             dx = obj->worldPos[0] - homeX;
             dz = obj->worldPos[2] - homeZ;
@@ -334,9 +332,7 @@ void Chiron_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
             ModelActor_SetAnim(obj, ANIM_CHIRON_WALK, 160);
         } else {
             ModelActor_SetAnim(obj, ANIM_UNK_309, 256);
-            do {
-                turnTimer = 0;
-            } while (0);
+            turnTimer = 0;
         }
         walkTimer = RandRange(20, 70);
     }

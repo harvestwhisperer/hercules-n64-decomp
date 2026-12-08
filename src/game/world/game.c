@@ -1398,9 +1398,7 @@ void Player_ChooseAttack(Object *obj, Object *targetArg) {
             } else {
                 dir = -(diff > 0x5000);
             }
-            do {
-                inReach = TRUE;
-            } while (0);
+            inReach = TRUE;
         } else if (target != NULL) {
             if (!(IN_RANGE(target->type, 31, 36) || target->type == OBJ_TYPE_DUMMY)) {
                 inReach = TRUE;

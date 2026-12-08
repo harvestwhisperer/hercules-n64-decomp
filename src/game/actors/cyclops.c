@@ -157,19 +157,15 @@ void Cyclops_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
         return;
     }
     if (walkTimer > 0) {
-        do {
-            walkTimer--;
-        } while (0);
+        walkTimer--;
         if (state == 4) {
             ModelActor_SetAnim(obj, ANIM_CYCLOPS_WALK, 160);
         } else {
             ModelActor_SetAnim(obj, obj->anim, 160);
         }
         if (obj->anim == ANIM_CYCLOPS_WALK) {
-            do {
-                x = obj->worldPos[0];
-                hx = homeX;
-            } while (0);
+            x = obj->worldPos[0];
+            hx = homeX;
             dx = x - hx;
             dz = obj->worldPos[2] - homeZ;
             dist = sqrtf(dx * dx + dz * dz);
@@ -896,11 +892,9 @@ void Cyclops_Footsteps(Object *obj, s32 sfx) {
             Audio_PlaySfxAt(fx, bank, 5000.0f, obj->worldPos, 0);
         }
         if ((obj->animTime >= step2 || obj->animTime < step1) && second == 0) {
-            do {
-                first = 0;
-                second = 1;
-                Audio_PlaySfxAt(fx + (fx == SFX1_UNK_16), bank, 5000.0f, obj->worldPos, 0);
-            } while (0);
+            first = 0;
+            second = 1;
+            Audio_PlaySfxAt(fx + (fx == SFX1_UNK_16), bank, 5000.0f, obj->worldPos, 0);
         }
         obj->unk_D8 = (second << 16) | first;
     }

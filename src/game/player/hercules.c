@@ -2997,10 +2997,8 @@ void Hercules_Footsteps(Object *obj, s32 surface, s32 bank) {
             break;
         case ANIM_HERCULES_WADE:
             sfx = SFX2_UNK_93;
-            do {
-                step2 = 30.0f;
-                bank = 2;
-            } while (0);
+            step2 = 30.0f;
+            bank = 2;
             break;
         case ANIM_HERCULES_SWIM_IDLE:
             bank = 2;

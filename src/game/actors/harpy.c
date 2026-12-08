@@ -304,9 +304,7 @@ s32 Harpy_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
                         if (Obj_TakeDamage(obj, other, 26) != 0) {
                             other->unk_28 = 0;
                         } else {
-                            do {
-                                result |= 2;
-                            } while (0);
+                            result |= 2;
                         }
                     }
                     rangeX = 100;

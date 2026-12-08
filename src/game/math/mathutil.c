@@ -257,27 +257,25 @@ s32 iatan(s32 t) {
         t = -t;
         unit = -0x80;
     }
-    do {
-        if (t < sTanTable[1]) {
-            return 0;
-        }
-        if (t > sTanTable[63]) {
-            return unit * 64;
-        }
-        step = 16;
-        i = 32;
+    if (t < sTanTable[1]) {
+        return 0;
+    }
+    if (t > sTanTable[63]) {
+        return unit * 64;
+    }
+    step = 16;
+    i = 32;
     loop:
-        if (t < sTanTable[i]) {
-            i -= step;
-            step >>= 1;
-            goto loop;
-        }
-        if (t > sTanTable[i + 1]) {
-            i += step;
-            step >>= 1;
-            goto loop;
-        }
-    } while (0);
+    if (t < sTanTable[i]) {
+        i -= step;
+        step >>= 1;
+        goto loop;
+    }
+    if (t > sTanTable[i + 1]) {
+        i += step;
+        step >>= 1;
+        goto loop;
+    }
     return i * unit;
 }
 

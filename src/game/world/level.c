@@ -1197,9 +1197,7 @@ void AstrLair_InitScripts(void) {
  * sound plays while the first one moves. */
 void AstrFire_Update(Object *obj) {
     if (obj->vars.astrLift.riseTimer != 0) {
-        do {
-            obj->vars.astrLift.riseTimer--;
-        } while (0);
+        obj->vars.astrLift.riseTimer--;
         if (obj->worldPos[1] < obj->vars.astrLift.baseY + 200) {
             obj->worldPos[1] += 1.0f;
             if (obj->worldPos[1] > obj->vars.astrLift.baseY + 200) {

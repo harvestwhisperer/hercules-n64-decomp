@@ -1015,55 +1015,53 @@ Object *Obj_BumpActors(Object *obj, s32 rangeX, s32 rangeY, s32 rangeZ, s32 dist
             if (other == obj) {
                 continue;
             }
-            do {
-                switch (other->type) {
-                    case OBJ_TYPE_CYCLOPS:
-                        boxX = rangeX + 250;
-                        boxY = rangeY + 250;
-                        boxZ = rangeZ + 250;
-                        radius = dist + 250;
-                        break;
-                    case OBJ_TYPE_MINOTAUR:
-                    case OBJ_TYPE_THIEF:
-                        boxX = rangeX + 150;
-                        boxY = rangeY + 150;
-                        boxZ = rangeZ + 150;
-                        radius = dist + 150;
-                        break;
-                    case OBJ_TYPE_WOLF:
-                        boxX = rangeX + 100;
-                        boxY = rangeY + 50;
-                        boxZ = rangeZ + 100;
-                        radius = dist + 100;
-                        break;
-                    case OBJ_TYPE_WITCH:
-                    case OBJ_TYPE_HARPY:
-                    case OBJ_TYPE_WARRIOR:
-                    case OBJ_TYPE_SATYR:
-                    case OBJ_TYPE_DUMMY:
-                        boxX = rangeX + 100;
-                        boxY = rangeY + 100;
-                        boxZ = rangeZ + 100;
-                        radius = dist + 100;
-                        break;
-                    case OBJ_TYPE_FIRE:
-                        boxX = rangeX;
-                        boxY = rangeY;
-                        radius = dist;
-                        boxZ = rangeZ;
-                        break;
-                    default:
-                        if (!IN_RANGE(other->type, 38, 56)) {
-                            goto next;
-                        }
-                        boxX = rangeX + 200;
-                        boxY = rangeY + 200;
-                        boxZ = rangeZ + 200;
-                        radius = dist;
-                        radius += 200;
-                        break;
-                }
-            } while (0);
+            switch (other->type) {
+                case OBJ_TYPE_CYCLOPS:
+                    boxX = rangeX + 250;
+                    boxY = rangeY + 250;
+                    boxZ = rangeZ + 250;
+                    radius = dist + 250;
+                    break;
+                case OBJ_TYPE_MINOTAUR:
+                case OBJ_TYPE_THIEF:
+                    boxX = rangeX + 150;
+                    boxY = rangeY + 150;
+                    boxZ = rangeZ + 150;
+                    radius = dist + 150;
+                    break;
+                case OBJ_TYPE_WOLF:
+                    boxX = rangeX + 100;
+                    boxY = rangeY + 50;
+                    boxZ = rangeZ + 100;
+                    radius = dist + 100;
+                    break;
+                case OBJ_TYPE_WITCH:
+                case OBJ_TYPE_HARPY:
+                case OBJ_TYPE_WARRIOR:
+                case OBJ_TYPE_SATYR:
+                case OBJ_TYPE_DUMMY:
+                    boxX = rangeX + 100;
+                    boxY = rangeY + 100;
+                    boxZ = rangeZ + 100;
+                    radius = dist + 100;
+                    break;
+                case OBJ_TYPE_FIRE:
+                    boxX = rangeX;
+                    boxY = rangeY;
+                    radius = dist;
+                    boxZ = rangeZ;
+                    break;
+                default:
+                    if (!IN_RANGE(other->type, 38, 56)) {
+                        goto next;
+                    }
+                    boxX = rangeX + 200;
+                    boxY = rangeY + 200;
+                    boxZ = rangeZ + 200;
+                    radius = dist;
+                    radius += 200;
+                    break;
+            }
             if (fabsf(obj->worldPos[0] - other->worldPos[0]) > boxX) {
                 continue;
             }

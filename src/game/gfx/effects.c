@@ -516,10 +516,8 @@ void IceSpell_Update(Object *obj) {
                     }
                 }
             }
-            do {
-                gSpellEffects[count++] = SpellGlow_Create(OBJ_TYPE_ICE_BEAM);
-                gSpellEffects[count++] = ParticleGen_Create(10, 0, 0, 70, 5, 0, obj, NULL, 300, 100, -300, (void *)8, 12);
-            } while (0);
+            gSpellEffects[count++] = SpellGlow_Create(OBJ_TYPE_ICE_BEAM);
+            gSpellEffects[count++] = ParticleGen_Create(10, 0, 0, 70, 5, 0, obj, NULL, 300, 100, -300, (void *)8, 12);
             state = 2;
             break;
         case 2:
@@ -2427,11 +2425,9 @@ s32 ParticleGen_UpdateDust(Object *obj) {
             }
             if (obj->vars.pgen.cfg.dust.alpha == 0) {
                 p->active = 0;
-                do {
-                    if (--obj->vars.pgen.liveCount == 0 && obj->vars.pgen.spawn.dustCount == count) {
-                        return 2;
-                    }
-                } while (0);
+                if (--obj->vars.pgen.liveCount == 0 && obj->vars.pgen.spawn.dustCount == count) {
+                    return 2;
+                }
             }
             p->angle += p->unk_3E;
         }

@@ -66,7 +66,13 @@ libraries (`research/qol/dead_code.tsv` keeps the full list, libraries included)
 
 ### Fake matches rewritten
 
-(none yet)
+- `do { … } while (0)` wrappers around plain statements (they only steered register allocation
+  and scheduling to the ROM's): all 16 in the game code are unwrapped, in `Warrior_Wander`,
+  `Cyclops_Wander`, `Cyclops_Footsteps`, `Harpy_Contact`, `Chiron_Wander` (two),
+  `IceSpell_Update`, `ParticleGen_UpdateDust`, `iatan`, `Hercules_Footsteps`, `Obj_BumpActors`,
+  `Collision_SegmentBlocked` (two, nested), `Player_ChooseAttack` and `AstrFire_Update`. No body
+  had a `break` or `continue` of its own, so behaviour is unchanged. libgcc's macro wrappers
+  stay.
 
 ### Bug fixes
 
