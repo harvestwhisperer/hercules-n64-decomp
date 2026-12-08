@@ -12,8 +12,7 @@
 #   make clean / distclean
 #
 # One codebase builds every version; VERSION selects config/<ver>/ and the -DVERSION_* macro.
-# C: src/ (game) and lib/<lib>/src/ (libraries), shared by all versions; INCLUDE_ASM pulls
-# asm/<ver>/nonmatchings/<tu>/<func>.s. libultra is linked from the ultralib submodule's
+# C: src/ (game) and lib/<lib>/src/ (libraries), shared by all versions. libultra is linked from the ultralib submodule's
 # libgultra 2.0I archive (tools/setup/setup_ultralib.sh).
 
 # no built-in rules: splat's .d files -include a .d per object, which `%: %.o` would try to make
@@ -134,8 +133,8 @@ $(CODE_INC_STAMP): $(BASEROM) atlas/symbols.csv tools/libherc/code_inc.py $(shel
 	@touch $@
 
 .SECONDEXPANSION:
-# C file -> preprocessed -> cc1n64 asm -> object; also rebuilt when its INCLUDE_ASM'd asm changes.
-$(BUILD_DIR)/%.o: %.c $$(wildcard $(ASM_DIR)/nonmatchings/$$*/*.s) | $(CODE_INC_STAMP)
+# C file -> preprocessed -> cc1n64 asm -> object.
+$(BUILD_DIR)/%.o: %.c | $(CODE_INC_STAMP)
 	@mkdir -p $(dir $@)
 	$(CPP) $(CPPFLAGS) -MMD -MP -MT $@ -MF $(@:.o=.d) -o $(@:.o=.i) $<
 	$(CC1) $(CFLAGS) $(@:.o=.i) -o $(@:.o=.cc.s)

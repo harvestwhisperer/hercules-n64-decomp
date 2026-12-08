@@ -1,7 +1,10 @@
 #ifndef COMMON_H
 #define COMMON_H
 
-#include "include_asm.h"
+#if !defined(VERSION_US) && !defined(VERSION_PAL) && !defined(VERSION_P1999) && !defined(VERSION_P2000)
+#error "define one of VERSION_US, VERSION_PAL, VERSION_P1999, VERSION_P2000"
+#endif
+
 #include "macros.h"
 #include "ids.h"
 

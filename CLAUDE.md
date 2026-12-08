@@ -61,6 +61,8 @@ rebuilt with zero padding, so it checks the ROM up to the end of the code
   quality-of-life and feature changes. Its ROM does not match; it must build and pass
   shift-check (`make all-versions` runs both; hard rule 1 means this here). Its rules, tools
   (`tools/dead_code.py`, `tools/qol_report.py`) and the log of every change: `docs/qol.md`.
+  It has no `INCLUDE_ASM` (`include/include_asm.h` is gone; `common.h` checks the version
+  define): the stub and matching workflow below (`gen_c.py`, `progress.py`, `nm_*`) is master's.
 
 Work flows forward only: matching work lands on `master` and is merged into `dev`, then `dev`
 into `dev-qol`. Never merge `dev-qol` or `dev` back. A mod is a branch from `dev-qol` (or `dev`);
