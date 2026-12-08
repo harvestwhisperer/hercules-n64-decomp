@@ -10,6 +10,7 @@ Build (split and pack; docs/assets.md "Build"):
     rsc_pack    builds the archive from assets/<ver>/rsc/ (Makefile)
     dialogfile, modelfile, ska   resource layouts the codecs use
     modelcmd    model command streams as text and back (commands.txt)
+    dlgscript   dialog resources as a logic script per prefix and a text file per language
     banks       wave banks as AIFC + bank.json and back (splat `audiobank`)
     mus         libmus songs and sound effect banks as text and back (splat `song`, `fxbank`)
 
