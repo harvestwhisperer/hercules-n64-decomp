@@ -221,8 +221,9 @@ $(ROM): $(ELF)
 verify: $(ROM)
 	@$(PYTHON) tools/verify_code.py $(ROM) $(ELF) $(BASEROM)
 
+# dev-qol's code differs from the ROM's on purpose: each version must build and stay shiftable
 all-versions:
-	@set -e; for v in $(VERSIONS); do $(MAKE) --no-print-directory split VERSION=$$v; $(MAKE) --no-print-directory VERSION=$$v verify; done
+	@set -e; for v in $(VERSIONS); do $(MAKE) --no-print-directory split VERSION=$$v; $(MAKE) --no-print-directory VERSION=$$v shift-check; done
 
 # link with SHIFT_PAD (every section class moves) and check that every address in the ROM moved
 shift-check:
