@@ -666,7 +666,7 @@ s32 Iolaus_Attack(Object *obj) {
     if (obj->vars.iolaus.groundState == 1) {
         return FALSE;
     }
-    /* other ground states return no value ($v0 keeps the 1 of the test above, as in the ROM) */
+    return TRUE;
 }
 
 /* Actions from the controls: C-down (not jumping or swimming) guards (0x8D) or, with the stick
@@ -674,8 +674,8 @@ s32 Iolaus_Attack(Object *obj) {
  * (type 0x22) grabs it and starts climbing, A at a type 0x23 object uses it (0x93); every 8th frame
  * marks the nearest enemy for the lock-on, and plays the movement animation for the stick (idle
  * 0x73, walk 0x7D, jog 0x79, run 0x7C). `animDone`: the jump animation 0x75 restarts while
- * airborne. Declared int but returns nothing (as the ROM's register use shows). */
-s32 Iolaus_Actions(Object *obj, s32 animDone) {
+ * airborne. */
+void Iolaus_Actions(Object *obj, s32 animDone) {
     s32 angle;
     Object *target;
     Object *found;

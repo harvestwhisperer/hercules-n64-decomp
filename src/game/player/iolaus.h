@@ -17,7 +17,7 @@ void Iolaus_Die(Object *obj);
 void Iolaus_AnimMove(Object *obj);
 s32 Iolaus_ComboNext(Object *obj);
 s32 Iolaus_Attack(Object *obj);
-s32 Iolaus_Actions(Object *obj, s32 animDone);
+void Iolaus_Actions(Object *obj, s32 animDone);
 void Iolaus_Jump(Object *obj);
 void Iolaus_Update(Object *obj);
 void Iolaus_UpdateSector(Object *obj);

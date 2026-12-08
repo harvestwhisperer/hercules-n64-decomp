@@ -91,6 +91,13 @@ libraries (`research/qol/dead_code.tsv` keeps the full list, libraries included)
     the twice-written bank select and start);
   - `ModelActor_Draw`: the per-slot fade and cull switch is `ModelActor_Visibility`, whose
     macros return `VIS_DRAW`, `VIS_CULL` or `VIS_LATER` instead of jumping to `draw:`/`cull:`.
+- Missing return values: `Hercules_Attack` and `Iolaus_Attack` fell off their end in ground
+  states other than the ones they test, and their callers test the result; the ROM returned
+  what `$v0` held there (-4 and 1), both "busy", so they `return TRUE`. `Hercules_Actions`,
+  `Iolaus_Actions` and `Serena_Actions` returned nothing and no caller reads a result: they are
+  `void`.
+- `Dialog_LayoutText` cleared `gDialogText` with `""[numLines]` (a load from an empty string,
+  `numLines` being 0): it stores `'\0'`.
 
 ### Bug fixes
 

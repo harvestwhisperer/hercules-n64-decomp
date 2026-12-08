@@ -1333,9 +1333,8 @@ void Serena_UpdateSector(Object *obj) {
  * the first-person view (camera mode 4) shoots the aim target directly: head 99999 or body 50
  * damage (Braxis 100/5) with a hit effect. Z locks on to the nearest enemy, again cycles the
  * target, held for a second releases it. Then picks the movement animation: walk 0x60, run
- * 0x61, idle 0x62, or 0x63-0x66 by direction while locked on. Declared s32 but returns no value
- * (as in the ROM). */
-s32 Serena_Actions(Object *obj, s32 animDone) {
+ * 0x61, idle 0x62, or 0x63-0x66 by direction while locked on. */
+void Serena_Actions(Object *obj, s32 animDone) {
     SkaAnim *anim = obj->skaAnim;
     s32 damage = 0;
     s32 force = 0;

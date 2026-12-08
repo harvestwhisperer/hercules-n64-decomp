@@ -985,7 +985,7 @@ s32 Dialog_LayoutText(char *str, s32 x, s32 align, DialogLine *lines, s32 maxLin
     char *search;
     char *cut;
 
-    gDialogText[0] = ""[numLines]; /* empty: "" read through numLines (0), a load as in the ROM */
+    gDialogText[0] = '\0';
     out = gDialogText;
     tok = token;
     while ((pct = strchr(src, '%')) != NULL) {

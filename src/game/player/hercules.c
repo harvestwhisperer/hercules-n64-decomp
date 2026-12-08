@@ -658,7 +658,8 @@ s32 Hercules_ComboNext(Object *obj) {
  * set; on the ground (groundState 0, -3, -4) C-left does 0x170, B held 5+ frames (attackChoice 0) starts
  * 0x14C then 0x14D, and with gBPressed set B attacks: with R (gJumpRequest) by attackChoice (0: 0x171
  * costing 175 health; 1: 0x150 at the nearest enemy), else 0x153 (or 0x175 seizing a type
- * 0x17-0x19 enemy when attackChoice is 2). Returns 1 when an action started. */
+ * 0x17-0x19 enemy when attackChoice is 2). Returns nonzero when an action started, or in a
+ * ground state other than 0, -3, -4 and 1 (busy). */
 s32 Hercules_Attack(Object *obj) {
     Object *target;
 
@@ -754,15 +755,15 @@ s32 Hercules_Attack(Object *obj) {
     } else if (obj->vars.hercules.groundState == 1) {
         return 0;
     }
-    /* other ground states return no value (as in the ROM) */
+    return TRUE;
 }
 
 /* Actions after the animation step (`animDone`: it ended): C-down dodges (0x178-0x17B), the attack
  * input (Hercules_Attack), dropping a held object, A to grab an enemy, pick up a type 0x20 object,
  * climb a type 0x22 object or push a type 0x23 block, lift and throw what is held (0x15A-0x16B in
  * three sets by object size), the lock-on candidate and the movement animation (walk 0x157/0x176,
- * run 0x158, sprint 0x159, idle 0x156). Declared s32 but returns no value (as in the ROM). */
-s32 Hercules_Actions(Object *obj, s32 animDone) {
+ * run 0x158, sprint 0x159, idle 0x156). */
+void Hercules_Actions(Object *obj, s32 animDone) {
     s32 holding;
     s32 step;
     s32 animFlag;
