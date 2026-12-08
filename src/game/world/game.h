@@ -101,7 +101,6 @@ void Game_LoadSharedResources(void);
 void Area_SelectPlayerType(s32 area, s32 playerType);
 void Area_Enter(s32 area, s32 atStart);
 void Game_Start(void);
-void Game_FreeSharedResources(void);
 void Hud_DrawHealthBar(s32 x, s32 y, f32 fraction, s32 small, s32 alpha);
 void EnemyHealthBar_Create(void);
 void Hud_DrawLiftGauge(s32 x, s32 y, f32 fraction);
@@ -159,7 +158,6 @@ void Obj_SubtractHealth(Object *obj, s32 damage);
 void Player_Slide(Object *obj);
 void Obj_HitPlayerInRange(Object *obj, Object *target);
 void GameOver_Update(Object *obj);
-void func_80010AB8(void);
 void Player_WarpTo(s32 id);
 void Item_LoadIcon(s32 slot, s32 item);
 

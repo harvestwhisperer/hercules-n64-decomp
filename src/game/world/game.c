@@ -17,15 +17,12 @@ static s32 sSwitchNewHeading;
 static s32 sSlideStickQuadrant; /* slide: stick quadrant at the start */
 static Object *sPickupItem; /* item shown on pickup (PickupItem_Create) */
 static s32 D_800BC9B4;
-static s32 D_800BC9B8[2];
 f32 gViewRotInv[3][3]; /* inverse view rotation */
 s32 gStickIdleFrames;
 Mtx gCarryMtx; /* copy of that model matrix */
-s32 D_800BCA28[2];
 s32 gSystemStringsLoaded; /* system strings loaded */
 Object *gCandidateMarker; /* second target marker (type 0x43, CandidateMarker_Create) */
 Object *gModelSlotObj[0x38]; /* object of each model slot */
-s32 D_800BCB18[79];
 s32 gHercSheathMtx;
 s32 gCurrentArea; /* current area (gLevelTable index) */
 Object *gSpellTargets[5]; /* enemies in view, gSpellTargetCount of them (filled by level GosPedestal_Update) */
@@ -53,13 +50,9 @@ Object *gDinarEffect; /* dinar effect at the player (DinarVars: sfx 0x5B pickup,
 Object *gWallObject; /* owner of the wall triangle hit by Obj_MoveAndLand, NULL if none */
 f32 gProjScale; /* projection scale (focal length in pixels) */
 f32 gCameraFov; /* field of view (degrees) */
-s32 D_800BCCF8[3];
 s32 gHercWeaponMtxLocal;
 char gChestDialogNames[16][0x18]; /* chest dialog names "DLCHEST_<area>_<i>" (Area_MakeDialogNames) */
 s32 gIconTable[274]; /* resource IDs of images and their TLUTs; [gItems[i].icon], [+1]: item i's icon */
-#if defined(VERSION_PAL)
-s32 D_pal_800BD8F0[2];
-#endif
 Object *gPlayer; /* player object */
 s32 gSectorWeather; /* weather intensity of the current sector (0..255) */
 s32 gWarriorAnimSet1Loaded; /* animation set of Warrior_LoadAnimSet1 loaded */
@@ -70,10 +63,8 @@ s32 gIolausStaffMtx;
 s32 D_800BD2EC;
 s32 gMessageColor[3]; /* on-screen message colour (R, G, B) */
 Mtx D_800BD300;
-s32 D_800BD340;
 s32 gSectorMax; /* last sector index */
 Object *gEnemyHealthBar; /* enemy health bar (EnemyHealthBarVars) */
-s32 D_800BD34C;
 s32 *gSfxListenerAngles; /* [2]: view angle used for panning */
 s32 gHercSheathMtxLocal; /* model matrix index that OBJ_TYPE_THROWABLE objects attach to */
 f32 gPlayerNodePos[3];
@@ -89,20 +80,15 @@ s32 gMnemPalmMtxLocal;
 s32 gMusicVolume; /* music volume */
 s32 gWarpInCount; /* entries in gWarpInPoints */
 f32 gReflectEye[3]; /* reflection eye */
-s32 D_800BD47C;
-s32 D_800BD480[128];
 s32 gAmbientMode; /* ambient fade: 0 off, 1 on, 2 fading out, 3 fading in */
 s32 gSceneLights[15];
 Sector gSectors[32]; /* sectors */
 u16 gZPressFrame;
-s16 D_800BD9CA;
 Object *gSkyObject; /* sky object (SkyVars): lightMode set by the spells */
-s32 D_800BD9D0;
 Object *gSegmentHitObject; /* object hit by Collision_SegmentBlocked */
 s32 gWeatherState; /* weather state: 0 off, 1 steady, 2 fading */
 s32 gPlayerInvulnBlink; /* player blinks while gPlayerInvulnTimer counts down */
 #if defined(VERSION_US) || defined(VERSION_P1999) || defined(VERSION_P2000)
-s32 D_800BD9E0[2];
 #endif
 #if defined(VERSION_PAL)
 s32 gInteractIconReady; /* dialog shown (set by Dialog_LoadByName, cleared by DisplayDialog) */
@@ -117,7 +103,6 @@ s32 gSavedCameraAutoTurn;
 s32 rot_num; /* model matrices used this frame */
 s32 gMusicVolumeMax; /* music volume ceiling */
 s32 gFontId; /* current font (Text_SetFont), -1 = none */
-s32 D_800BDA24;
 Object *gIolausWallObject; /* wall object touched this frame */
 s32 gMusicFadeStep; /* music volume change per frame */
 s32 gLevelSelectWarp;
@@ -130,7 +115,6 @@ s32 D_800BDA94[1];
 s32 D_800BDA98[10]; /* cleared on entering an area (Area_ResetState); [0] read by level Chasm_TriggerUpdate */
 s32 gMnemHeadMtxLocal;
 u16 gZPrevPressFrame;
-s16 D_800BDAC6;
 Object *gBoss;
 Object *gWarpInPoints[20]; /* warp-in points of the area (door destinations, WarpInPointVars.id) */
 s32 gRestorePlayerAlpha;
@@ -139,7 +123,6 @@ s32 gHercWeaponMtx;
 s32 gFallTimer; /* fall timer; -50 after the fall scream */
 s32 gDefaultDrawRange; /* default draw range of the area (PropVars.cullRange of mojo objects) */
 Object gSavedCamera;
-s32 D_800BDCD0[2];
 s32 gSavedCameraBlockedFrames;
 Object *gWadeRipple; /* wading ripple (Sprite_Animate) */
 Object *gSurfaceObject; /* object under the actor, set by the collision code */
@@ -159,7 +142,6 @@ s32 gMnemPalmMtx;
 s32 gSpawnAsDialogTarget;
 s32 gSfxVolume; /* effects volume */
 s32 gSpawnGroupKills[8]; /* kills per spawn group 1..8 ([group - 1]; Spawner_Update replaces them) */
-s32 D_800BDD80[12];
 s32 gCameraRestorePending;
 f32 gSavedCameraHoldPos[3];
 s32 gDialogBoxLoaded; /* dialog box loaded for this unk_4 + 28; -1 = none */
@@ -169,12 +151,10 @@ s32 gDemoPlaying; /* demo playing */
 s32 gSavedCameraDist1;
 s32 gSavedCameraDist2;
 s32 gSavedCameraDist3;
-s32 D_800BDDE0[10];
 s32 gFrameCount; /* frame counter */
 s32 gFogB;
 s32 gGameOver; /* game over: the HUD fades to black */
 s32 gFogG;
-s32 D_800BDE18[4];
 Object *gGenObjCameras[10]; /* camera objects of the area */
 Object *gLastFloorObject; /* floor object found by Obj_MoveAndLand */
 s32 gFogEnabled; /* fog on (1) */
@@ -612,12 +592,6 @@ void Game_Start(void) {
     SetAllocTag(1);
 }
 
-/* Destroys every object of type 0 and frees the resources of tag 0. */
-void Game_FreeSharedResources(void) {
-    Obj_DestroyType(OBJ_TYPE_NONE);
-    Resource_FreeTag(0);
-}
-
 /* Draws a horizontal bar filled to `fraction` inside its frame image: the small red bar
  * (frame ICON_HUD_SMALL_BAR_FRAME) with `small`, else the green one (frame ICON_HUD_BAR_FRAME). */
 void Hud_DrawHealthBar(s32 x, s32 y, f32 fraction, s32 small, s32 alpha) {
@@ -653,8 +627,6 @@ void EnemyHealthBar_Create(void) {
     obj->vars.enemyHealthBar.timer = 0;
     gEnemyHealthBar = obj;
 }
-
-static const char sGameFilePadMsg[] = "_gamefile_ size:%d  Must add (%d) bytes to pad[]\n";
 
 /* Draws a vertical bar filled to `fraction` inside the frame ICON_HUD_GAUGE_FRAME: green while the
  * player charges (ANIM_HERCULES_CARRY_WALK/_IDLE with busy == 1), else blue; orange behind it in
@@ -3312,10 +3284,6 @@ void GameOver_Update(Object *obj) {
         gFrontEndSkipIntro = 1;
         Area_Enter(AREA_TITLELEV, 1);
     }
-}
-
-/* Does nothing. */
-void func_80010AB8(void) {
 }
 
 /* Puts the player at warp-in point `id` (with its path) and selects the camera of that point;

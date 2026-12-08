@@ -22,7 +22,6 @@ s32 gContStickX[4]; /* stick x ([0]: controller 0) */
 s32 gContStickY[4]; /* stick y ([0]: controller 0) */
 OSPfsState gPakNotes[16];
 MotorCmd gMotorCmd; /* motor command */
-s32 D_801038F8;
 OSMesg gSiMesgBuf;
 OSMesgQueue gMotorQueue; /* motor commands */
 s32 gRumbleMotorOn[MAXCONTROLLERS]; /* per controller: rumble motor running */
@@ -271,20 +270,6 @@ s32 Rumble_Probe(s32 port) {
 /* Clears the pak bit of a port. */
 void Pak_ClearPlugged(s32 port) {
     gPakPlugged &= ~(1 << port);
-}
-
-s32 Rumble_MotorInit(s32 port) {
-    return osMotorInit(&gSiMesgQueue, &gPfs[port], port);
-}
-
-/* Runs osPfsChecker on the pak of a port. */
-s32 Pak_Check(s32 port) {
-    s32 ret;
-
-    Pak_Lock();
-    ret = osPfsChecker(&gPfs[port]);
-    Pak_Unlock();
-    return ret;
 }
 
 /* Repairs the pak of a port, rescans it and looks for the save file again; returns whether

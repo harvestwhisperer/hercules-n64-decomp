@@ -10,19 +10,14 @@
 /* .bss in link order, ahead of the headers: cc1n64 emits commons in order of first declaration. */
 s32 gModelSlotBoundsMax[0x267][3]; /* bounding box maximum */
 s32 gModelSlotBoundsMin[0x267][3]; /* bounding box minimum */
-s32 D_800F68BC;
-s32 D_800F68C0[400];
 GeomTri *gModelSlotTris[0x267]; /* collision triangles */
 s32 *gTexBank; /* current level texture bank */
 s32 gModelSlotTriCount[0x267]; /* triangle count */
 s8 (*gModelSlotTriBounds[0x267])[4]; /* per triangle: x min, x max, z min, z max, in units of 128 */
 Gfx *gModelSlotDL[MODEL_SLOT_COUNT]; /* model display list (after the model file) */
-s32 D_800F957C;
-s32 D_800F9580[4];
 s32 gTexBankBytes[4]; /* bytes of texture banks loaded */
 s32 gModelBytes[1]; /* bytes of model slot buffers kept */
 s32 gModelTriCount; /* triangles emitted by the current model conversion */
-s32 D_800F95A8[2];
 Vtx *gModelSlotVtx[0x267]; /* vertices */
 s32 gModelSlotRsc[0x267]; /* resource ID loaded in each model slot */
 ResourceSlot gResources[RSC_SLOT_COUNT]; /* loaded resources, by resource ID */
@@ -45,7 +40,7 @@ static u32 D_800AC6F0[2] = { 0 };
 static s32 gSkaSlots[380][4] = {
     { 0, 0, 0, 0 },
 };
-static s32 gTexList[1][2] = { { 0, 0 } }; /* [0] resource ID, [1] flags (low 3 bits read) */
+ /* [0] resource ID, [1] flags (low 3 bits read) */
 s32 gAllocTag = 0; /* tag stored in each new heap block */
 
 /* Clears the model slot tables. */
@@ -173,10 +168,6 @@ s32 Resource_GetSize(s32 id) {
     return gResources[id].size;
 }
 
-s32 TexList_GetRenderClass(s32 i) {
-    return gTexList[i][1] & 7;
-}
-
 /* Returns the display list of model slot `slot`. */
 Gfx *ModelSlot_GetDL(s32 slot) {
     return gModelSlotDL[slot];
@@ -188,10 +179,6 @@ void func_8001B010(void) {
 /* Loads model resource `id` into model slot `slot`, converted with Model_Convert. */
 void Resource_LoadModelMode0(s32 slot, s32 id, s32 arg2, s32 arg3) {
     ModelSlot_Load(slot, id, arg2, arg3, 0);
-}
-
-void *TexList_GetData(s32 i) {
-    return rsc_get_data(gTexList[i][0]);
 }
 
 /* Copies model slot `from` into model slot `slot`. */

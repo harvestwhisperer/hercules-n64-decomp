@@ -69,18 +69,6 @@ s32 Obj_TickTimer(Object *obj) {
     return obj->timer <= 0;
 }
 
-/* base raised to exp (exp <= 0 gives 1). */
-s32 ipow(s32 base, s32 exp) {
-    s32 unused[1];
-    s32 result = 1;
-    s32 i;
-
-    for (i = 0; i < exp; i++) {
-        result *= base;
-    }
-    return result;
-}
-
 /* Projects a world point to the 320x240 screen: out = { x, y, depth }. */
 void WorldToScreen(f32 *pos, s32 *out) {
     f32 rel[3];

@@ -5,7 +5,6 @@
 static s32 D_80145E80[2];
 static s32 sZlibYield; /* yield in zlib's loops (never set) */
 static s32 D_80145E8C;
-static s32 D_80145E90[23];
 s32 D_80145EEC;
 s32 D_80145EF0[5];
 

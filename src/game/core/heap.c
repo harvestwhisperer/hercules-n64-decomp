@@ -4,7 +4,6 @@
 static s32 sHeapEnd; /* heap end */
 static s32 sHeapBytesFree; /* bytes free */
 static s32 *sHeapStart; /* first block header */
-static s32 sHeapLargestBlock; /* largest header word, set by Heap_Check */
 
 #include "src/game/core/resource.h"
 #include "src/game/core/string.h"
@@ -38,22 +37,6 @@ void free(void *ptr) {
         block[0] |= HEAP_FREE;
         Heap_Coalesce();
     }
-}
-
-/* Returns the total size of the free blocks. */
-s32 Heap_GetFreeTotal(void) {
-    s32 *block = sHeapStart;
-    s32 total = 0;
-    s32 word;
-
-    while ((word = block[0]) > 0) {
-        if (word & HEAP_FREE) {
-            total += word & ~HEAP_FREE;
-        }
-        word &= ~HEAP_FREE;
-        block += (word + 8) >> 2;
-    }
-    return total;
 }
 
 /* Returns the size of the largest free block. */
@@ -261,28 +244,3 @@ void *Heap_Shrink(void *block, u32 size) {
     return ptr;
 }
 
-/* Counts the blocks and records the largest header word in sHeapLargestBlock; returns the count, or -1
- * if the list end is corrupt. */
-s32 Heap_Check(void) {
-    s32 *block = sHeapStart;
-    s32 count = 0;
-    s32 word;
-
-    sHeapLargestBlock = 0;
-    while (TRUE) {
-        word = block[0];
-        if (word < 0) {
-            break;
-        }
-        if (sHeapLargestBlock < word) {
-            sHeapLargestBlock = word;
-        }
-        word >>= 2;
-        block = (s32 *)((u8 *)&block[word] + 8);
-        count++;
-    }
-    if (word == HEAP_END) {
-        return count;
-    }
-    return -1;
-}

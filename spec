@@ -32,11 +32,8 @@ beginseg
 #if defined(SHIFT_PAD)
     pad SHIFT_PAD
 #endif
-    include "$(BUILD_DIR)/lib/libsn/src/host_io.o"
-    include "$(BUILD_DIR)/lib/libsn/src/host_exc.o"
     include "$(BUILD_DIR)/src/game/world/game.o"
     include "$(BUILD_DIR)/src/game/core/memory.o"
-    include "$(BUILD_DIR)/src/game/gfx/dlconv.o"
     include "$(BUILD_DIR)/src/game/gfx/objdraw.o"
     include "$(BUILD_DIR)/src/game/gfx/renderstate.o"
     include "$(BUILD_DIR)/src/game/math/matrix.o"
@@ -52,7 +49,6 @@ beginseg
     include "$(BUILD_DIR)/src/game/gfx/texstate.o"
     include "$(BUILD_DIR)/src/game/core/sprintf.o"
     include "$(BUILD_DIR)/src/game/core/audio.o"
-    include "$(BUILD_DIR)/src/game/gfx/spritetex.o"
     include "$(BUILD_DIR)/src/game/core/rumble.o"
     include "$(BUILD_DIR)/src/game/world/motion.o"
     include "$(BUILD_DIR)/src/game/math/vecmath.o"
@@ -99,7 +95,6 @@ beginseg
     include "$(BUILD_DIR)/asm/$(VERSION)/data/rsp/gspF3DLX2_Rej_fifo.o"
     include "$(BUILD_DIR)/asm/$(VERSION)/data/rsp/aspMain.o"
     include "$(BUILD_DIR)/asm/$(VERSION)/data/rsp/gspF3DLP_Rej_fifo.o"
-    include "$(BUILD_DIR)/src/tu_8DA70.o"
     include "$(BUILD_DIR)/lib/libmus/src/player.o"
     include "$(BUILD_DIR)/lib/libmus/src/player_fx.o"
     include "$(BUILD_DIR)/lib/libmus/src/aud_dma.o"

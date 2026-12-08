@@ -80,7 +80,6 @@ typedef union ObjectVars {
     /* effects (types/vars_effect.h) */
     SpriteVars sprite;
     FireVars fire;
-    Sprite3DVars sprite3D;
     AnimTexVars animTex;
     SpellVars spell;
     BeamVars beam;

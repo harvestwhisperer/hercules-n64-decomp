@@ -5,17 +5,12 @@
 /* .bss in link order, ahead of the headers: cc1n64 emits commons in order of first declaration. */
 static f32 sCameraSmoothTarget[3];
 static s32 D_80145F1C;
-static s32 D_80145F20[20];
 Object *gDialogCamTargets[19]; /* dialog camera targets (DialogCam.obj, .obj2), set by their creators */
-s32 D_80145FBC;
 s32 gCameraDist0;
 s32 gCameraDist1;
 s32 gCameraDist2;
 s32 gCameraDist3;
 f32 gCameraClearPos[3];
-s32 D_80145FDC;
-s32 D_80145FE0[17];
-
 #include "src/game/gfx/camera.h"
 #include "src/game/core/main.h"
 #include "src/game/math/mtxf.h"
@@ -187,7 +182,6 @@ static f32 sCameraRayOffsets[9][3] = {
     { -4e+01f, -4e+01f, -4e+01f },
     { -4e+01f, -4e+01f, 4e+01f },
 };
-static u32 D_800B53F4 = 1;
 s32 gCameraHold = 0; /* look at gCameraHoldPos */
 static s32 sCameraAutoTurn = 0;
 static u32 D_800B5400[4] = { 0, 0x3F800000, 0, 0 };

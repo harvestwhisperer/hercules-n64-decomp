@@ -14,7 +14,6 @@ Object *Obj_First(s32 arg0);
 Object *Obj_End(s32 arg0);
 void Obj_ResetPool(void);
 Object *find_hole(void);
-Object *find_hole_after(Object *start);
 Object *Obj_Create(s32 type, s32 x, s32 y, s32 z);
 void Obj_DrawAll(void);
 void Obj_RunUpdates(void);

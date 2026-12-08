@@ -474,21 +474,6 @@ void Tlut_SetAlphaOnly(u16 *tlut, s32 idx) {
     }
 }
 
-/* Clears the alpha bit of all 256 TLUT colors, and black (0x0001) becomes 0. */
-void Tlut_ClearAlphaAll(s16 *tlut) {
-    s32 i;
-    s16 color;
-
-    for (i = 0; i < 256; i++) {
-        color = tlut[i];
-        if ((color & 0xFFFE) == 0) {
-            tlut[i] = 0;
-        } else {
-            tlut[i] = color & ~1;
-        }
-    }
-}
-
 /* Draws rows [firstRow, firstRow + rows) (all if rows is 0) of a width x height CI8 image with a
  * 256-color RGBA16 TLUT at (x, y), at prim depth depth * 8, in strips that fit TMEM.
  * Returns width. */

@@ -4,8 +4,6 @@
 /* .bss in link order, ahead of the headers: cc1n64 emits commons in order of first declaration. */
 static s32 sFadeLevel; /* fade level: 0 (clear) .. 255 (opaque) */
 static s32 D_80145E44;
-static s32 D_80145E48[11];
-
 #include "src/game/core/audio.h"
 #include "src/game/gfx/fade.h"
 #include "src/game/core/resource.h"

@@ -28,32 +28,20 @@ u32 gNtscXScale; /* NTSC LPN1 mode xScale at startup */
 u32 gNtscYScale; /* NTSC LPN1 mode yScale at startup */
 u32 gClearFillColor; /* fill color of the clear */
 u16 gPerspNorm; /* perspective normalization */
-s16 D_800F0E26;
 s32 gShakeAmplitude; /* screen shake amplitude */
 OSMesgQueue gDmaMesgQueue; /* PI DMA completion queue */
 OSTime gLastFrameTime; /* time of the previous frame (ns) */
 u64 gYieldBuffer[OS_YIELD_DATA_SIZE / 8]; /* RSP yield buffer */
-s32 D_800F1A50[12];
 Gfx *gDisplayListHead; /* display list write pointer */
-s32 D_800F1A84;
-s32 D_800F1A88[4];
 ViewMatrices gViewMatrices;
 s32 gDisplayListSize; /* display list size in bytes */
-s32 D_800F1D7C;
-s32 D_800F1D80;
 Gfx *gDisplayListStart; /* display list start */
-s32 D_800F1D88[2];
 OSMesg gDmaMesgBuf[1];
-s32 D_800F1D94;
-s32 D_800F1D98[8];
 u32 D_800F1DB8;
 ScTask gGfxTasks[2]; /* graphics tasks, by framebuffer */
 u16 *gFramebuffers[2]; /* framebuffers */
 ViewMatrices *gCurViewMatrices;
-s32 D_800F1E7C;
 void *gSegment1Base; /* base of segment 1 */
-s32 D_800F1E84;
-s32 D_800F1E88[2];
 s32 gFrameDoneMs; /* ms: frame finished */
 s32 gPrevSendMs; /* ms: previous frame sent */
 s32 gSendMs; /* ms: frame sent */
@@ -67,12 +55,8 @@ s32 gFrameIntervalMs; /* ms: between frames sent */
 s32 gFrameWaitMs; /* ms: waiting for the previous task */
 OSTime gPrevFrameTime;
 u32 D_800F1EC8;
-s32 D_800F1ECC;
-s32 D_800F1ED0[1030];
 s32 gLastShakeAmplitude; /* screen shake amplitude of the last shake */
 u32 gAmbientColor; /* ambient light color */
-s32 D_800F2EF0[5];
-
 #include "src/game/core/audio.h"
 #include "src/game/gfx/camera.h"
 #include "src/game/ui/dialog.h"
@@ -135,213 +119,6 @@ static Gfx D_800A88B0[1] = {
 u8 gTexGenTexture[0x200] = {
 #include "assets/code/gTexGenTexture.inc.c"
 };
-static Gfx D_800A8AB8[82] = {
-    gsDPPipeSync(),
-    gsDPSetCycleType(G_CYC_2CYCLE),
-    gsSPSetGeometryMode(G_ZBUFFER | G_SHADE | G_CULL_BACK | G_LIGHTING | G_SHADING_SMOOTH),
-    gsDPSetRenderMode(G_RM_PASS, G_RM_AA_ZB_OPA_SURF2),
-    gsDPSetCombineMode(G_CC_SHADE, G_CC_SHADE),
-    gsSPEndDisplayList(),
-    gsDPPipeSync(),
-    gsDPSetCycleType(G_CYC_2CYCLE),
-    gsSPSetGeometryMode(G_ZBUFFER | G_SHADE | G_CULL_BACK | G_FOG | G_LIGHTING | G_SHADING_SMOOTH),
-    gsDPSetRenderMode(G_RM_FOG_SHADE_A, G_RM_AA_ZB_OPA_SURF2),
-    gsDPSetCombineMode(G_CC_SHADE, G_CC_SHADE),
-    gsSPEndDisplayList(),
-    gsDPPipeSync(),
-    gsDPSetCycleType(G_CYC_1CYCLE),
-    gsSPSetGeometryMode(G_ZBUFFER | G_CULL_BACK),
-    gsDPSetRenderMode(G_RM_AA_ZB_OPA_SURF, G_RM_AA_ZB_OPA_SURF2),
-    gsDPSetCombineMode(G_CC_PRIMITIVE, G_CC_PRIMITIVE),
-    gsSPEndDisplayList(),
-    gsDPPipeSync(),
-    gsDPSetCycleType(G_CYC_1CYCLE),
-    gsDPSetTextureLOD(G_TL_TILE),
-    gsSPSetGeometryMode(G_ZBUFFER | G_CULL_BACK),
-    gsDPSetRenderMode(G_RM_AA_ZB_OPA_SURF, G_RM_AA_ZB_OPA_SURF2),
-    gsDPSetCombineMode(G_CC_DECALRGBA, G_CC_DECALRGBA),
-    gsSPEndDisplayList(),
-    gsDPPipeSync(),
-    gsDPSetCycleType(G_CYC_2CYCLE),
-    gsDPSetTextureLOD(G_TL_LOD),
-    gsSPSetGeometryMode(G_ZBUFFER | G_CULL_BACK),
-    gsDPSetRenderMode(G_RM_PASS, G_RM_AA_ZB_OPA_SURF2),
-    gsDPSetCombineMode(G_CC_TRILERP, G_CC_DECALRGB2),
-    gsSPEndDisplayList(),
-    gsDPPipeSync(),
-    gsDPSetCycleType(G_CYC_1CYCLE),
-    gsDPSetTextureLOD(G_TL_TILE),
-    gsSPSetGeometryMode(G_ZBUFFER | G_CULL_BACK),
-    gsDPSetRenderMode(G_RM_AA_ZB_OPA_SURF, G_RM_AA_ZB_OPA_SURF2),
-    gsDPSetCombineMode(G_CC_MODULATEI_PRIM, G_CC_MODULATEI_PRIM),
-    gsSPEndDisplayList(),
-    gsDPPipeSync(),
-    gsDPSetCycleType(G_CYC_2CYCLE),
-    gsDPSetTextureLOD(G_TL_LOD),
-    gsSPSetGeometryMode(G_ZBUFFER | G_CULL_BACK),
-    gsDPSetRenderMode(G_RM_PASS, G_RM_AA_ZB_OPA_SURF2),
-    gsDPSetCombineMode(G_CC_TRILERP, G_CC_MODULATEI_PRIM2),
-    gsSPEndDisplayList(),
-    gsDPPipeSync(),
-    gsDPSetCycleType(G_CYC_1CYCLE),
-    gsSPSetGeometryMode(G_ZBUFFER | G_SHADE | G_CULL_BACK | G_LIGHTING | G_SHADING_SMOOTH),
-    gsDPSetRenderMode(G_RM_AA_ZB_OPA_SURF, G_RM_AA_ZB_OPA_SURF2),
-    gsDPSetCombineMode(G_CC_SHADE, G_CC_SHADE),
-    gsSPEndDisplayList(),
-    gsDPPipeSync(),
-    gsDPSetCycleType(G_CYC_1CYCLE),
-    gsDPSetTextureLOD(G_TL_TILE),
-    gsSPSetGeometryMode(G_ZBUFFER | G_SHADE | G_CULL_BACK | G_LIGHTING | G_SHADING_SMOOTH),
-    gsDPSetRenderMode(G_RM_AA_ZB_OPA_SURF, G_RM_AA_ZB_OPA_SURF2),
-    gsDPSetCombineMode(G_CC_MODULATEI, G_CC_MODULATEI),
-    gsSPEndDisplayList(),
-    gsDPPipeSync(),
-    gsDPSetCycleType(G_CYC_2CYCLE),
-    gsDPSetTextureLOD(G_TL_LOD),
-    gsSPSetGeometryMode(G_ZBUFFER | G_SHADE | G_CULL_BACK | G_LIGHTING | G_SHADING_SMOOTH),
-    gsDPSetRenderMode(G_RM_PASS, G_RM_AA_ZB_OPA_SURF2),
-    gsDPSetCombineMode(G_CC_TRILERP, G_CC_MODULATEI2),
-    gsSPEndDisplayList(),
-    gsDPPipeSync(),
-    gsDPSetPrimColor(0, 0, 175, 175, 175, 18),
-    gsDPSetCycleType(G_CYC_1CYCLE),
-    gsDPSetTextureLOD(G_TL_TILE),
-    gsSPSetGeometryMode(G_ZBUFFER | G_CULL_BACK | G_LIGHTING | G_TEXTURE_GEN),
-    gsDPSetRenderMode(G_RM_AA_ZB_OPA_SURF, G_RM_AA_ZB_OPA_SURF2),
-    gsDPSetCombineMode(G_CC_HILITERGBDECALA, G_CC_HILITERGBDECALA),
-    gsSPTexture(0x07C0, 0x07C0, 0, G_TX_RENDERTILE, G_ON),
-    gsDPLoadTextureBlock_4b(gTexGenTexture, G_IM_FMT_I, 32, 32, 0, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, 5, 5, G_TX_NOLOD, G_TX_NOLOD),
-    gsSPEndDisplayList(),
-};
-static Gfx D_800A8D48[17] = {
-    gsDPPipeSync(),
-    gsDPSetPrimColor(0, 0, 175, 175, 175, 18),
-    gsDPSetCycleType(G_CYC_1CYCLE),
-    gsDPSetTextureLOD(G_TL_TILE),
-    gsSPClearGeometryMode(G_CULL_BOTH),
-    gsSPSetGeometryMode(G_ZBUFFER | G_SHADE | G_CULL_BACK | G_LIGHTING | G_TEXTURE_GEN | G_SHADING_SMOOTH),
-    gsDPSetRenderMode(G_RM_AA_ZB_OPA_SURF, G_RM_AA_ZB_OPA_SURF2),
-    gsDPSetCombineMode(G_CC_HILITERGBDECALA, G_CC_HILITERGBDECALA),
-    gsSPTexture(0x07C0, 0x07C0, 0, G_TX_RENDERTILE, G_ON),
-    gsDPLoadTextureBlock_4b(gTexGenTexture, G_IM_FMT_I, 32, 32, 0, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, 5, 5, G_TX_NOLOD, G_TX_NOLOD),
-    gsSPEndDisplayList(),
-};
-static Gfx D_800A8DD0[16] = {
-    gsDPPipeSync(),
-    gsDPSetPrimColor(0, 0, 255, 255, 255, 255),
-    gsDPSetCycleType(G_CYC_1CYCLE),
-    gsDPSetTextureLOD(G_TL_TILE),
-    gsSPClearGeometryMode(G_CULL_BOTH),
-    gsSPSetGeometryMode(G_ZBUFFER | G_SHADE | G_LIGHTING | G_TEXTURE_GEN | G_SHADING_SMOOTH),
-    gsDPSetRenderMode(G_RM_AA_ZB_XLU_SURF, G_RM_AA_ZB_XLU_SURF2),
-    gsDPSetCombineMode(G_CC_HILITERGBA, G_CC_HILITERGBA),
-    gsSPTexture(0x07C0, 0x07C0, 0, G_TX_RENDERTILE, G_ON),
-    gsDPLoadTextureBlock_4b(gTexGenTexture, G_IM_FMT_I, 32, 32, 0, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, 5, 5, G_TX_NOLOD, G_TX_NOLOD),
-};
-static Gfx D_800A8E50[1] = {
-    gsSPEndDisplayList(),
-};
-static Gfx D_800A8E58[32] = {
-    gsDPPipeSync(),
-    gsDPSetPrimColor(0, 0, 255, 255, 255, 255),
-    gsDPSetCycleType(G_CYC_1CYCLE),
-    gsDPSetTextureLOD(G_TL_TILE),
-    gsSPSetGeometryMode(G_ZBUFFER | G_CULL_BACK | G_LIGHTING | G_TEXTURE_GEN),
-    gsDPSetRenderMode(G_RM_AA_ZB_XLU_SURF, G_RM_AA_ZB_XLU_SURF2),
-    gsDPSetCombineMode(G_CC_HILITERGBDECALA, G_CC_HILITERGBDECALA),
-    gsSPTexture(0x07C0, 0x07C0, 0, G_TX_RENDERTILE, G_ON),
-    gsDPLoadTextureBlock_4b(gTexGenTexture, G_IM_FMT_I, 32, 32, 0, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, 5, 5, G_TX_NOLOD, G_TX_NOLOD),
-    gsSPEndDisplayList(),
-    gsDPPipeSync(),
-    gsDPSetPrimColor(0, 0, 255, 255, 255, 255),
-    gsDPSetCycleType(G_CYC_1CYCLE),
-    gsDPSetTextureLOD(G_TL_TILE),
-    gsSPSetGeometryMode(G_ZBUFFER | G_CULL_BACK | G_LIGHTING | G_TEXTURE_GEN),
-    gsDPSetRenderMode(G_RM_AA_ZB_XLU_SURF, G_RM_AA_ZB_XLU_SURF2),
-    gsDPSetCombineMode(G_CC_HILITERGB, G_CC_HILITERGB),
-    gsSPTexture(0x07C0, 0x07C0, 0, G_TX_RENDERTILE, G_ON),
-    gsDPLoadTextureBlock_4b(gTexGenTexture, G_IM_FMT_I, 32, 32, 0, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, 5, 5, G_TX_NOLOD, G_TX_NOLOD),
-    gsSPEndDisplayList(),
-};
-static Gfx D_800A8F58[14] = {
-    gsDPPipeSync(),
-    gsDPSetCycleType(G_CYC_1CYCLE),
-    gsDPSetTextureLOD(G_TL_TILE),
-    gsSPClearGeometryMode(G_FOG | G_TEXTURE_GEN | G_TEXTURE_GEN_LINEAR),
-    gsSPSetGeometryMode(G_ZBUFFER | G_SHADE | G_CULL_BACK | G_LIGHTING | G_TEXTURE_GEN | G_SHADING_SMOOTH),
-    gsDPSetCombineMode(G_CC_MODULATEIA, G_CC_MODULATEIA),
-    gsDPSetRenderMode(G_RM_AA_ZB_OPA_SURF, G_RM_AA_ZB_OPA_SURF2),
-    gsSPTexture(0x07C0, 0x07C0, 0, G_TX_RENDERTILE, G_ON),
-    gsDPSetTextureFilter(G_TF_BILERP),
-    gsDPSetTexturePersp(G_TP_PERSP),
-    gsDPSetTextureDetail(G_TD_CLAMP),
-    gsDPSetColorDither(G_CD_MAGICSQ),
-    gsDPSetTextureLUT(G_TT_NONE),
-    gsSPEndDisplayList(),
-};
-static Gfx D_800A8FC8[14] = {
-    gsDPPipeSync(),
-    gsDPSetCycleType(G_CYC_1CYCLE),
-    gsDPSetTextureLOD(G_TL_TILE),
-    gsSPClearGeometryMode(G_FOG | G_TEXTURE_GEN | G_TEXTURE_GEN_LINEAR),
-    gsSPSetGeometryMode(G_ZBUFFER | G_SHADE | G_CULL_BACK | G_LIGHTING | G_TEXTURE_GEN | G_SHADING_SMOOTH),
-    gsDPSetCombineMode(G_CC_MODULATEI, G_CC_MODULATEI),
-    gsDPSetRenderMode(G_RM_AA_ZB_XLU_SURF, G_RM_AA_ZB_XLU_SURF2),
-    gsSPTexture(0x07C0, 0x07C0, 0, G_TX_RENDERTILE, G_ON),
-    gsDPSetTextureFilter(G_TF_BILERP),
-    gsDPSetTexturePersp(G_TP_PERSP),
-    gsDPSetTextureDetail(G_TD_CLAMP),
-    gsDPSetColorDither(G_CD_MAGICSQ),
-    gsDPSetTextureLUT(G_TT_NONE),
-    gsSPEndDisplayList(),
-};
-static Gfx D_800A9038[9] = {
-    gsDPPipeSync(),
-    gsSPTexture(0x8000, 0x8000, 0, G_TX_RENDERTILE, G_ON),
-    gsSPClearGeometryMode(G_TEXTURE_GEN | G_TEXTURE_GEN_LINEAR),
-    gsSPSetGeometryMode(G_ZBUFFER | G_CULL_BACK | G_LIGHTING),
-    gsDPSetCycleType(G_CYC_1CYCLE),
-    gsDPSetTextureLOD(G_TL_TILE),
-    gsDPSetRenderMode(G_RM_AA_ZB_OPA_SURF, G_RM_AA_ZB_OPA_SURF2),
-    gsDPSetCombineMode(G_CC_MODULATEIA, G_CC_MODULATEIA),
-    gsSPEndDisplayList(),
-};
-static Gfx D_800A9080[8] = {
-    gsDPPipeSync(),
-    gsSPTexture(0x8000, 0x8000, 0, G_TX_RENDERTILE, G_ON),
-    gsSPClearGeometryMode(G_FOG | G_TEXTURE_GEN | G_TEXTURE_GEN_LINEAR),
-    gsDPSetCycleType(G_CYC_1CYCLE),
-    gsDPSetTextureLOD(G_TL_TILE),
-    gsDPSetRenderMode(G_RM_AA_ZB_XLU_SURF, G_RM_AA_ZB_XLU_SURF2),
-    gsDPSetCombineMode(G_CC_MODULATEIA, G_CC_MODULATEIA),
-    gsSPEndDisplayList(),
-};
-static Gfx D_800A90C0[6] = {
-    gsDPPipeSync(),
-    gsSPClearGeometryMode(G_TEXTURE_GEN | G_TEXTURE_GEN_LINEAR),
-    gsDPSetCycleType(G_CYC_1CYCLE),
-    gsDPSetRenderMode(G_RM_AA_ZB_TEX_EDGE, G_RM_AA_ZB_TEX_EDGE2),
-    gsDPSetCombineMode(G_CC_MODULATEIA, G_CC_MODULATEIA),
-    gsSPEndDisplayList(),
-};
-static Gfx D_800A90F0[22] = {
-    gsDPPipeSync(),
-    gsSPClearGeometryMode(G_TEXTURE_GEN | G_TEXTURE_GEN_LINEAR),
-    gsDPSetCycleType(G_CYC_1CYCLE),
-    gsDPSetRenderMode(G_RM_AA_ZB_XLU_SURF, G_RM_AA_ZB_XLU_SURF2),
-    gsDPSetCombineMode(G_CC_MODULATEIA, G_CC_MODULATEIA),
-    gsSPEndDisplayList(),
-    gsDPPipeSync(),
-    gsDPSetCycleType(G_CYC_2CYCLE),
-    gsDPSetTextureLOD(G_TL_TILE),
-    gsSPSetGeometryMode(G_ZBUFFER | G_CULL_BACK | G_LIGHTING | G_TEXTURE_GEN),
-    gsDPSetRenderMode(G_RM_PASS, G_RM_AA_ZB_OPA_SURF2),
-    gsDPSetCombineMode(G_CC_HILITERGBDECALA, G_CC_HILITERGBA2),
-    gsSPTexture(0x07C0, 0x07C0, 0, G_TX_RENDERTILE, G_ON),
-    gsDPLoadTextureBlock_4b(gTexGenTexture, G_IM_FMT_I, 32, 32, 0, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, 5, 5, G_TX_NOLOD, G_TX_NOLOD),
-    gsDPSetTile(G_IM_FMT_I, G_IM_SIZ_4b, 2, 0x0000, 1, 0, G_TX_NOMIRROR | G_TX_WRAP, 5, G_TX_NOLOD, G_TX_NOMIRROR | G_TX_WRAP, 5, G_TX_NOLOD),
-    gsSPEndDisplayList(),
-};
 static Vp D_800A91A0[2] = {
     { { { 640, 480, 511 }, { 640, 480, 511 } } },
     { { { 1920, 1440, 511 }, { 640, 480, 511 } } },
@@ -387,11 +164,6 @@ static Gfx sRdpInitDL[20] = {
     gsDPSetColorDither(G_CD_DISABLE),
     gsSPEndDisplayList(),
 };
-static Gfx *D_800A92E0[9] = {
-    D_800A9038, D_800A8F58, D_800A90C0, D_800A9080, D_800A8FC8, D_800A90F0, D_800A8D48, D_800A8DD0,
-    D_800A8E58,
-};
-static u32 D_800A9304[3] = { 0 };
 s32 gClearFramebuffer = 1; /* clear the whole framebuffer each frame */
 /* palette loaded every frame */
 static u16 sFrameTlut[256] = {
@@ -404,7 +176,6 @@ static s32 sGfxTaskSent = 0; /* a graphics task has been sent */
 static u32 D_800A9524 = 0;
 s32 gDeltaTicks = 0; /* time elapsed this frame (10 ms units, at most 10) */
 s32 gTimeTicks = 0; /* sum of gDeltaTicks */
-static u32 D_800A9530[4] = { 0, 0, 0x3F800000 };
 s32 gDisplayListIndex = 0; /* display list buffer index (0 or 1) */
 static s32 sRestartRequested = 0; /* restart requested */
 s32 gFramebufferIndex = 0; /* framebuffer index (0 or 1) */
@@ -431,13 +202,6 @@ Light gLight2[2] = {
     { { { 0xFF, 0xFF, 0xFF }, 0xFF, { 0xFF, 0xFF, 0xFF }, 0xFF, { 126 }, 0 } },
     { { { 0xFF, 0xFF, 0xFF }, 0xFF, { 0xFF, 0xFF, 0xFF }, 0xFF, { 126 }, 0 } },
 };
-static u32 D_800A95D8[69] = {
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 1,
-};
-static u32 D_800A96EC[3070] = { 0 };
-
 /* Starts the idle thread (entry point after the boot stub). */
 void boot(void *arg) {
     u32 buf[16];

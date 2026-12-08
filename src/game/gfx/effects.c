@@ -1420,18 +1420,6 @@ void WarpFx_Update(Object *obj) {
     }
 }
 
-/* Draws the sprite with a small orange glow. */
-void Sprite_DrawGlow(Object *obj) {
-    u8 color[4];
-
-    Draw3DSpriteTex32x32x32Max(obj);
-    color[0] = 0xFF;
-    color[1] = 0x10;
-    color[2] = 0;
-    color[3] = 0xFF;
-    DrawGourBall(obj->worldPos, color, 6, 0, 1.0f);
-}
-
 /* Creates a flame sprite at (x, y, z), width w and height h (100 when below 1); big flames use
  * frames 0x38C..0x393 in ICON_FIRE_BIG_0..7, small ones 0x394..0x39B in ICON_FIRE_0..7. */
 Object *Fire_Create(f32 x, f32 y, f32 z, s32 w, s32 h, s32 arg5, s32 arg6, s32 big) {

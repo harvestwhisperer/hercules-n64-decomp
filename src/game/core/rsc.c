@@ -31,15 +31,6 @@ u32 Rsc_Swap32(u32 *word) {
     return v;
 }
 
-/* Swaps the byte order of a 16-bit value in place. */
-void Rsc_Swap16(s16 *half) {
-    u32 v = *half;
-    u32 lo = v & 0xFF;
-    u32 hi = (v >> 8) & 0xFF;
-
-    *half = hi | (lo << 8);
-}
-
 /* Loads the archive index once: entry count, then the entries, swapped to big-endian with offsets
  * turned into cartridge addresses. */
 void Rsc_LoadIndex(void) {
@@ -64,17 +55,6 @@ void Rsc_LoadIndex(void) {
         }
         sRscIndexLoaded = 1;
         sRscCount = count;
-    }
-}
-
-/* Copies size bytes (rounded up to words) from the cartridge with PI register reads. */
-void Rsc_RawRead(u32 *dst, u32 devAddr, s32 size) {
-    s32 i;
-
-    for (i = 0; i < (size + 3) >> 2; i++) {
-        osPiRawReadIo(devAddr, dst);
-        devAddr += 4;
-        dst++;
     }
 }
 

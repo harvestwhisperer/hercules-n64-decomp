@@ -80,31 +80,6 @@ Object *find_hole(void) {
     return obj;
 }
 
-/* Returns the first free slot from `start` on, as find_hole does. */
-Object *find_hole_after(Object *start) {
-    Object *obj;
-    Object *end = gObjPoolEnd;
-
-    for (obj = start; obj <= end; obj++) {
-        if (obj->type == OBJ_TYPE_NONE) {
-            break;
-        }
-    }
-    if (obj >= gObjPoolEnd) {
-        gObjPoolEnd = obj + 1;
-        if (gObjPoolEnd > sObjPoolLast) {
-            gObjPoolEnd = sObjPoolLast;
-            gObjCount--;
-        }
-        gObjPoolEnd->type = OBJ_TYPE_NONE;
-    }
-    if (gObjPoolEnd >= sObjPoolLimit) {
-        fatal_error("find_hole_after:no more OBJECTS\n");
-    }
-    gObjCount++;
-    return obj;
-}
-
 /* Creates an object of `type` at (x, y, z) in a free slot, with no-op callbacks. */
 Object *Obj_Create(s32 type, s32 x, s32 y, s32 z) {
     Object *obj = find_hole();

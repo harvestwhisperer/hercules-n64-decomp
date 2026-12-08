@@ -38,8 +38,6 @@ s32 Rumble_IsPresent(s32 port);
 s32 Pak_PollPlugged(s32 port);
 s32 Rumble_Probe(s32 port);
 void Pak_ClearPlugged(s32 port);
-s32 Rumble_MotorInit(s32 port);
-s32 Pak_Check(s32 port);
 s32 Pak_Repair(s32 port);
 void Pak_Lock(void);
 void Pak_Unlock(void);

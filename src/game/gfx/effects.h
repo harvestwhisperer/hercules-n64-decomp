@@ -35,7 +35,6 @@ s32 Weather_Draw(Object *obj);
 Object *WarpFx_CreateLayer(f32 *pos, s32 slot);
 void WarpFx_Create(f32 *pos);
 void WarpFx_Update(Object *obj);
-void Sprite_DrawGlow(Object *obj);
 Object *Fire_Create(f32 x, f32 y, f32 z, s32 w, s32 h, s32 arg5, s32 arg6, s32 big);
 void Spark_Update(Object *obj);
 void Spark_Draw(Object *obj);

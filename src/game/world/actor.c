@@ -22,7 +22,6 @@ Object *gThrownObject; /* object thrown last (Obj_Throw) */
 s32 gNoAttackerFrames;
 s32 gZPressed; /* Z pressed this frame */
 s32 gBHeldFrames; /* frames B has been held */
-s32 D_801460F4;
 s32 gClimbStepDone;
 s32 gBPressed;
 s32 gLastShotFrame; /* frame of the last shot */

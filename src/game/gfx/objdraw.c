@@ -31,7 +31,6 @@ static s32 D_800CD9C0[129];
 #include "src/game/math/mathutil.h"
 #include "src/game/gfx/draw2d.h"
 #include "src/game/gfx/texstate.h"
-#include "src/game/gfx/spritetex.h"
 #include "src/game/world/motion.h"
 #include "src/game/gfx/lights.h"
 #include "types/rsc.h"
@@ -39,36 +38,6 @@ static s32 D_800CD9C0[129];
 
 extern f32 gPlayerNodePos[3];
 extern f32 gViewRotInv[3][3]; /* inverse view rotation */
-
-/* Whether the object is within `range` of the camera on every world axis and every view axis
- * (view-space position left in obj->viewPos). */
-s32 Obj_InViewRange(Object *obj, s32 range) {
-    f32 d[3];
-
-    d[0] = obj->worldPos[0] - gCamera->worldPos[0];
-    d[1] = obj->worldPos[1] - gCamera->worldPos[1];
-    d[2] = obj->worldPos[2] - gCamera->worldPos[2];
-    if (fabsf(d[0]) > range) {
-        return FALSE;
-    }
-    if (fabsf(d[1]) > range) {
-        return FALSE;
-    }
-    if (fabsf(d[2]) > range) {
-        return FALSE;
-    }
-    Mtx3_MulVec(obj->viewPos, gViewRot, d);
-    if (fabsf(obj->viewPos[0]) > range) {
-        return FALSE;
-    }
-    if (fabsf(obj->viewPos[1]) > range) {
-        return FALSE;
-    }
-    if (fabsf(obj->viewPos[2]) > range) {
-        return FALSE;
-    }
-    return TRUE;
-}
 
 /* Sets the default texture state and the object's render state. */
 void Obj_SetDrawState(Object *obj) {
@@ -989,128 +958,6 @@ void DrawScreenRect(s32 x0, s32 y0, s32 x1, s32 y1, s32 depth, u8 *color) {
     gDPSetCombineMode(gDisplayListHead++, G_CC_PRIMITIVE, G_CC_PRIMITIVE);
     gDPFillRectangle(gDisplayListHead++, x0, y0, x1, y1);
     RenderState_ClearPrimDepth();
-}
-
-/* Draws a square sprite of half size halfSize from the object's image (raw RGBA16 texels when
- * rawTexels is set), raised by halfSize * raise, with vertex color `color` (0xBBGGRR) and
- * alpha (Sprite3DVars). rotMode picks the rotation: 0 the object's full rotation, 1 none (faces the camera),
- * 2/3/4 only its Z/X/Y angle. */
-s32 Draw3DSprite(Object *obj) {
-    s32 rotA[3][3];
-    s32 rotB[3][3];
-    f32 d[3]; /* unused */
-    s32 size;
-    s32 raise;
-    s32 base;
-    s32 i;
-    s32 color;
-    s32 r, g, b;
-    RscImage *img;
-    void *texels;
-    s32 sMax;
-    s32 tMax;
-
-    size = obj->vars.sprite3D.halfSize;
-    raise = obj->vars.sprite3D.raise;
-    base = i = DynVtx_Begin(4);
-    if (base == -1) {
-        DebugPrintf("Draw3DSprite() no more vtxs. Used:(%d)\n", gDynVtxTop - gDynVtxFrameBase);
-        return FALSE;
-    }
-    b = obj->vars.sprite3D.color;
-    color = b;
-    g = b >> 8;
-    b = b >> 16;
-    g &= 0xFF;
-    b &= 0xFF;
-    r = color & 0xFF;
-    if (!Obj_InViewRange(obj, 100000) || obj->viewPos[2] < -obj->vars.sprite3D.halfSize) {
-        return FALSE;
-    }
-    Obj_SetDrawState(obj);
-    img = rsc_get_data(obj->image);
-    texels = img;
-    if (obj->vars.sprite3D.rawTexels == 0) {
-        texels = img->texels;
-    }
-    sMax = 0x7C0;
-    tMax = 0x7C0;
-    if (obj->vars.sprite3D.rawTexels == 0 && img->depth == 32) {
-        LoadSpriteTex32(32, texels, NULL, 0);
-    } else {
-        LoadSpriteTex32(16, texels, NULL, 0);
-    }
-    switch (obj->vars.sprite3D.rotMode) {
-        case 0:
-            Mtx3i_Identity(rotA);
-            Mtx3i_RotateY(rotB, rotA, obj->rotY);
-            Mtx3i_RotateX(rotA, rotB, obj->rotX);
-            Mtx3i_RotateZ(rotB, rotA, obj->rotZ);
-            RotMat_LoadObj(obj, rotB, 1);
-            break;
-        case 1:
-            RotMat_LoadIdentity();
-            break;
-        case 2:
-            Mtx3i_Identity(rotA);
-            Mtx3i_RotateZ(rotB, rotA, obj->rotZ);
-            RotMat_LoadObj(obj, rotB, 0);
-            break;
-        case 3:
-            Mtx3i_Identity(rotA);
-            Mtx3i_RotateX(rotB, rotA, obj->rotX);
-            RotMat_LoadObj(obj, rotB, 0);
-            break;
-        case 4:
-            Mtx3i_Identity(rotA);
-            Mtx3i_RotateY(rotB, rotA, obj->rotY);
-            RotMat_LoadObj(obj, rotB, 0);
-            break;
-    }
-    gDynVtx[i].v.ob[0] = size;
-    gDynVtx[i].v.ob[1] = size + size * raise;
-    gDynVtx[i].v.ob[2] = 0;
-    gDynVtx[i].v.cn[0] = r;
-    gDynVtx[i].v.cn[1] = g;
-    gDynVtx[i].v.cn[2] = b;
-    gDynVtx[i].v.cn[3] = obj->alpha;
-    gDynVtx[i].v.tc[0] = 0;
-    gDynVtx[i].v.tc[1] = 0;
-    i++;
-    gDynVtx[i].v.ob[0] = size;
-    gDynVtx[i].v.ob[1] = -size + size * raise;
-    gDynVtx[i].v.ob[2] = 0;
-    gDynVtx[i].v.cn[0] = r;
-    gDynVtx[i].v.cn[1] = g;
-    gDynVtx[i].v.cn[2] = b;
-    gDynVtx[i].v.cn[3] = obj->alpha;
-    gDynVtx[i].v.tc[0] = sMax;
-    gDynVtx[i].v.tc[1] = 0;
-    i++;
-    gDynVtx[i].v.ob[0] = -size;
-    gDynVtx[i].v.ob[1] = -size + size * raise;
-    gDynVtx[i].v.ob[2] = 0;
-    gDynVtx[i].v.cn[0] = r;
-    gDynVtx[i].v.cn[1] = g;
-    gDynVtx[i].v.cn[2] = b;
-    gDynVtx[i].v.cn[3] = obj->alpha;
-    gDynVtx[i].v.tc[0] = sMax;
-    gDynVtx[i].v.tc[1] = tMax;
-    i++;
-    gDynVtx[i].v.ob[0] = -size;
-    gDynVtx[i].v.ob[1] = size + size * raise;
-    gDynVtx[i].v.ob[2] = 0;
-    gDynVtx[i].v.cn[0] = r;
-    gDynVtx[i].v.cn[1] = g;
-    gDynVtx[i].v.cn[2] = b;
-    gDynVtx[i].v.cn[3] = obj->alpha;
-    gDynVtx[i].v.tc[0] = 0;
-    gDynVtx[i].v.tc[1] = tMax;
-    i++;
-    gSPVertex(gDisplayListHead++, &gDynVtx[i - 4], 4, 0);
-    gSP1Quadrangle(gDisplayListHead++, 0, 1, 2, 3, 0);
-    DynVtx_Commit(i - base);
-    return TRUE;
 }
 
 /* Draws a flat disc (DiscVars) of `segments` segments (radius 50, scaled by obj->scale, turned

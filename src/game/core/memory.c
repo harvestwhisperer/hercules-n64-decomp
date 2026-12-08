@@ -7,13 +7,11 @@ static s32 D_800C81C4;
 s32 gDynVtxTop; /* top (next free index) */
 Vtx gDynVtx[0x400];
 u8 *gDisplayListLimits[2];
-s32 D_800CC1D8[2];
 u8 *gDisplayListBuffers[2];
 s32 gDynVtxFrameBase; /* top at the start of the frame */
 s32 D_800CC1EC;
 s32 D_800CC1F0;
 s32 D_800CC1F4;
-s32 D_800CC1F8[606];
 s32 D_800CCB70;
 s32 D_800CCB74;
 s32 D_800CCB78[902];
@@ -27,8 +25,6 @@ s32 D_800CCB78[902];
 static s32 D_800A86C0 = -1;
 static u32 D_800A86C4[7] = { 0, 0, 0, 0, 0x000007C0, 0x07C007C0, 0x07C00000 };
 s32 gTexGenMode = 0; /* texture generation mode set by RenderState_Set (1, else 0) */
-static u32 D_800A86E4[3] = { 0x80000000, 255, 255 };
-
 /* Returns the vertex stack top if `count` more vertices fit in this frame's 512. */
 s32 DynVtx_Begin(s32 count) {
     s32 top = gDynVtxTop;

@@ -3,8 +3,6 @@
 #include "types/object.h"
 #include "types/dialog.h"
 
-/* .bss in link order, ahead of the headers: cc1n64 emits commons in order of first declaration. */
-static s32 D_801517C0;
 s32 gTrigChironThrow; /* DLCHER_THROW */
 Object *gGosPedestal0; /* gos GOSPDSTL p1 0 */
 Object *gMill1; /* room3 MILL1 */

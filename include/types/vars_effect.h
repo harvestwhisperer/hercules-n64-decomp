@@ -56,18 +56,6 @@ typedef struct FireVars {
 } FireVars;
 SIZE_ASSERT(FireVars, 0x74);
 
-/* Sprites drawn by Draw3DSprite (no creator found). */
-typedef struct Sprite3DVars {
-    /* 0x02C */ u8 pad_2C[0x4];
-    /* 0x030 */ s32 halfSize; /* half the square's size; also the near-cull margin */
-    /* 0x034 */ s32 rawTexels; /* image is raw RGBA16 texels without an RscImage header */
-    /* 0x038 */ s32 color; /* vertex colour 0xBBGGRR */
-    /* 0x03C */ s32 rotMode; /* 0 full rotation, 1 none (faces the camera), 2/3/4 only z/x/y */
-    /* 0x040 */ s32 raise; /* raised by halfSize * raise */
-    /* 0x044 */ u8 pad_44[0x5C];
-} Sprite3DVars;
-SIZE_ASSERT(Sprite3DVars, 0x74);
-
 /* Models drawn by Obj_DrawModelAnimTex with an animated, scrolling texture (spell effects, shock waves). */
 typedef struct AnimTexVars {
     /* 0x02C */ s32 frame; /* index into imageList */

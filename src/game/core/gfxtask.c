@@ -21,9 +21,6 @@ static s32 D_80178680[2157];
 s32 gPreNmi; /* set by prenmi_proc after blanking the screen */
 #endif
 #if defined(VERSION_PAL)
-s32 D_pal_80178CA4;
-#endif
-#if defined(VERSION_PAL)
 s32 D_pal_80178CA8[2155];
 #endif
 

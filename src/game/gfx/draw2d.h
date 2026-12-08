@@ -26,7 +26,6 @@ s32 Dissolve_Update(s32 imageId, s32 tlutId, s32 dir, s32 speed, s32 cmd);
 void Tlut_SetAlphaAll(u16 *tlut);
 void Tlut_ClearAlphaAt(u16 *tlut, s32 idx);
 void Tlut_SetAlphaOnly(u16 *tlut, s32 idx);
-void Tlut_ClearAlphaAll(s16 *tlut);
 s32 DrawImageCI8Plain(u8 *texels, u16 *tlut, s32 x, s32 y, s32 depth, s32 firstRow, s32 rows, s32 width, s32 height);
 s32 DrawImageCI8Scaled(u8 *texels, u16 *tlut, s32 x, s32 y, s32 depth, s32 firstRow, s32 rows, s32 width, s32 height, f32 scale);
 s32 DrawImageCI8(u8 *texels, u16 *tlut, s32 x, s32 y, s32 depth, s32 firstRow, s32 rows, s32 width, s32 height, u8 *color);
