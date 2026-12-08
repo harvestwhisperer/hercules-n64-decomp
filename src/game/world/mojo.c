@@ -836,7 +836,7 @@ void Mojo_LoadLevel(s32 mojoId, s32 texBankId, s32 noPlayerStart) {
                     obj->vars.soundEmitter.randomRepeat = tmpl.vars.mojo.p[4];
                     obj->vars.soundEmitter.randomRange = tmpl.vars.mojo.p[5];
                     extra = 0;
-                    if (obj->vars.soundEmitter.randomRepeat != 0 || obj->vars.soundEmitter.randomRange != 0) {
+                    if (obj->vars.soundEmitter.randomRange != 0) {
                         r = guRandom();
                         extra = r % obj->vars.soundEmitter.randomRange + 1 + (guRandom() % obj->vars.soundEmitter.randomRange + obj->vars.soundEmitter.randomRange * 2);
                     }

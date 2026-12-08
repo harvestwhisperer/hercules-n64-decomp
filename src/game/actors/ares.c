@@ -1670,8 +1670,8 @@ s32 Warrior_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 dam
             ModelActor_SetAnim(obj, obj->vars.warrior.animBase + ANIM_WARRIOR_BLOCK, 256);
             return result;
         }
-        /* Always true: town people's dialog triggers are marked done. */
-        if (obj->vid >= MSLOT_UNK_23 || obj->vid <= MSLOT_UNK_32) {
+        /* a town person's dialog trigger is marked done */
+        if (obj->vid >= MSLOT_UNK_23 && obj->vid <= MSLOT_UNK_32) {
             if (obj->vars.warrior.dialogTrigger != -1) {
                 gTriggers[obj->vars.warrior.dialogTrigger].done = 1;
             }
@@ -2014,8 +2014,8 @@ void Warrior_SpellHit(Object *obj, s32 damage, s32 arg2, s32 arg3) {
     Obj_ReleaseAttackSlot(obj);
     if (obj->health > 0 && obj->update != Ares_Split && obj->update != Ares_SummonWaves
         && obj->update != Ares_CopyVanish) {
-        /* Always true: town people's dialog triggers are marked done. */
-        if (obj->vid >= MSLOT_UNK_23 || obj->vid <= MSLOT_UNK_32) {
+        /* a town person's dialog trigger is marked done */
+        if (obj->vid >= MSLOT_UNK_23 && obj->vid <= MSLOT_UNK_32) {
             if (obj->vars.warrior.dialogTrigger != -1) {
                 gTriggers[obj->vars.warrior.dialogTrigger].done = 1;
             }

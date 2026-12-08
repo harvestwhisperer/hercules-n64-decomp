@@ -3,7 +3,7 @@
 #include "types/actor.h"
 
 /* .bss in link order, ahead of the headers: cc1n64 emits commons in order of first declaration. */
-static WalkPath sIolausPaths[3]; /* scripted walk paths; area 0x3C's 14 points run past path 0 */
+static WalkPath sIolausPaths[3]; /* scripted walk paths */
 static s32 D_80152090[53];
 
 #include "src/game/actors/ares.h"
@@ -206,6 +206,10 @@ Object *Iolaus_CreateNpc(s32 slot, s32 x, s32 y, s32 z) {
 /* Turns `obj` (created elsewhere in model slot obj->vid) into the idle form at (x, y, z). */
 Object *Iolaus_InitNpc(Object *obj, s32 x, s32 y, s32 z) {
     Iolaus_DestroyTrails(obj);
+    obj->vars.iolaus.trailBase = NULL;
+    obj->vars.iolaus.trailTip = NULL;
+    obj->vars.iolaus.trailFull = NULL;
+    obj->destroy = ModelActor_Destroy;
     gModelSlotObj[obj->vid] = obj;
     gDialogCamTargets[1] = obj;
     obj->draw = ModelActor_Draw;

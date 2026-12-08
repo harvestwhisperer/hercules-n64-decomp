@@ -61,4 +61,27 @@ libraries (`research/qol/dead_code.tsv` keeps the full list, libraries included)
 
 ### Bug fixes
 
-(none yet)
+From `docs/game_bugs.md` (which describes the retail code) and found on the way. None has been
+seen on hardware or an emulator yet.
+
+- Spell effects overrun: the lightning and ice spells record three effects per target (up to five)
+  and two more, 17 in all, in the 15-entry `gSpellEffects`; the last two went into the next
+  `.bss` variable and were read back from there to end the spell. `gSpellEffects` holds
+  `SPELL_EFFECTS_MAX` (17) entries (`game.h`).
+- Walk path overruns: Serena's path in area 0x3D has 11 points and Iolaus' path 0 in area 0x3C
+  14, in a `WalkPath` of 9 (Serena's ran into pause's `sPauseSavedFov`, Iolaus' into his next
+  path). `WalkPath` holds 14 points.
+- Sound emitters with a random repeat (`randomRepeat` set) and `randomRange` 0 divided by zero
+  (`SoundEmitter_Update`, `Audio_ThreadMain`, `Mojo_LoadLevel`): the random extra delay is
+  added only when `randomRange` is non-zero, which is every case the original defined.
+- `SoundEmitter_Update` took a bank-1 emitter's volume from bank 2's table when the listener is
+  away from it (bank 2's table has 94 entries, bank 1's 149, so effects 94..148 read past it);
+  it uses bank 1's table, as the emitter's own position does.
+- `Iolaus_InitNpc` destroyed the staff trails but kept the pointers and `destroy =
+  Iolaus_Destroy`, so destroying the NPC freed them again: it clears them and sets
+  `ModelActor_Destroy`, as `Iolaus_CreateNpc`'s objects have.
+- `GrypPlatform_Update`, state 0: the sound is turned on only while the platform still sinks
+  (the missing `else`), not through the 130-frame wait.
+- `Warrior_Collide`, `Warrior_SpellHit`: the town-person test `vid >= MSLOT_UNK_23 || vid <=
+  MSLOT_UNK_32` was always true; it is `&&`, as the same range test in `Warrior_Draw`, so only town
+  people mark their dialog trigger done when hit.

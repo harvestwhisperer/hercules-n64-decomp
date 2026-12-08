@@ -446,7 +446,7 @@ typedef struct SoundEmitterVars {
     /* 0x050 */ s32 volume;
     /* 0x054 */ s32 playFx; /* effect for the audio thread to start; -1 stop */
     /* 0x058 */ u8 pad_58[0x4];
-    /* 0x05C */ s32 randomRepeat; /* random repeat delay on (value unused) */
+    /* 0x05C */ s32 randomRepeat; /* set from MOJO, never read: randomRange alone adds the random delay */
     /* 0x060 */ s32 randomRange; /* random extra delay 1..n seconds */
     /* 0x064 */ u8 pad_64[0x24];
     /* 0x088 */ s32 bank; /* effect bank 0..2 */

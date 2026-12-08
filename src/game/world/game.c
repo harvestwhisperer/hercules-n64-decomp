@@ -160,7 +160,7 @@ Object *gLastFloorObject; /* floor object found by Obj_MoveAndLand */
 s32 gFogEnabled; /* fog on (1) */
 s32 gLanguage; /* language */
 s32 gFogR; /* fog color */
-Object *gSpellEffects[15];
+Object *gSpellEffects[5 * 3 + 2]; /* objects the current spell spawned (SPELL_EFFECTS_MAX) */
 s32 gUseReflectLookAt; /* use the reflection look-at */
 Object *gMnemAimTarget; /* Mnemosyne fight: target the player aims at (MnemTarget_Update) */
 s32 gGenObjCameraCount; /* entries in gGenObjCameras */

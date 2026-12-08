@@ -11,9 +11,9 @@
 /* Walking path (src/game/actors/npc sChironPaths[2], Chiron's paths, set by Chiron_Create). */
 typedef struct WalkPath {
     /* 0x00 */ s32 count;
-    /* 0x04 */ Vec3f pts[9];
+    /* 0x04 */ Vec3f pts[14]; /* the longest path, Iolaus' in area 0x3C, has 14 points */
 } WalkPath;
-SIZE_ASSERT(WalkPath, 0x70);
+SIZE_ASSERT(WalkPath, 0xAC);
 
 /* Aim target of the first-person view (gAimTarget, chosen by Player_FindAimTarget in src/game/player/serena). */
 typedef struct AimTarget {

@@ -311,7 +311,7 @@ void Audio_ThreadMain(void *arg) {
                     }
                     obj->vars.soundEmitter.handle = MusStartEffect2(obj->vars.soundEmitter.playFx, obj->vars.soundEmitter.volume, obj->vars.soundEmitter.pan, 0, -1);
                     extra = 0;
-                    if (obj->vars.soundEmitter.randomRepeat != 0 || obj->vars.soundEmitter.randomRange != 0) {
+                    if (obj->vars.soundEmitter.randomRange != 0) {
                         extra = guRandom() % obj->vars.soundEmitter.randomRange + 1;
                     }
                     if (obj->vars.soundEmitter.repeatDelay != 0) {
@@ -485,9 +485,10 @@ void SoundEmitter_Update(Object *obj) {
         } else {
             dist -= 500.0f;
             scale = (obj->vars.soundEmitter.range - dist) / obj->vars.soundEmitter.range;
-            /* bank 1 takes its volume from bank 2's table here */
             if (obj->vars.soundEmitter.bank == 0) {
                 base = gSfxVolumes0[obj->vars.soundEmitter.fx];
+            } else if (obj->vars.soundEmitter.bank == 1) {
+                base = gSfxVolumes1[obj->vars.soundEmitter.fx];
             } else {
                 base = gSfxVolumes2[obj->vars.soundEmitter.fx];
             }
@@ -509,7 +510,7 @@ void SoundEmitter_Update(Object *obj) {
         return;
     }
     extra = 0;
-    if (obj->vars.soundEmitter.randomRepeat != 0 || obj->vars.soundEmitter.randomRange != 0) {
+    if (obj->vars.soundEmitter.randomRange != 0) {
         extra = guRandom() % obj->vars.soundEmitter.randomRange + 1;
     }
     if (obj->vars.soundEmitter.repeatDelay != 0) {

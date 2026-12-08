@@ -53,7 +53,6 @@ s32 gLightningBoltImages[2];
 
 extern s32 gHercWeaponMtxLocal;
 extern s32 gSpellTargetCount;
-extern Object *gSpellEffects[];
 extern s32 gSpellGlowImage;
 extern f32 gPlayerNodePos[3];
 extern s32 gSectorWeather;     /* weather intensity of the current sector (0..255) */

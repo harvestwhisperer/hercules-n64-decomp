@@ -11,6 +11,9 @@ extern s32 gChasmRestart;           /* restarts the chasm sequence of level Chas
 extern Object *gCandidateMarker;       /* second target marker (type 0x43, CandidateMarker_Create) */
 extern s32 gCurrentArea;           /* current area (gLevelTable index) */
 extern Object *gHerculesWallObject;       /* object the player is pushed by (crushes it, MovingTrap_Update); wall object hit by the current attack */
+/* spell effects: three per target (at most five) and two for the caster */
+#define SPELL_EFFECTS_MAX (5 * 3 + 2)
+extern Object *gSpellEffects[SPELL_EFFECTS_MAX];
 extern Object *gSpellTargets[5];    /* enemies in view, gSpellTargetCount of them (filled by level GosPedestal_Update) */
 extern f32 gFloorY;
 extern s32 gSwitchObjectCount;

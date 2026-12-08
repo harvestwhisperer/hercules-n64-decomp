@@ -2,7 +2,7 @@
 #include "ultra64.h"
 #include "types/actor.h"
 
-static WalkPath sSerenaPath[1]; /* scripted walk path; area 0x3D's 11 points run past its end */
+static WalkPath sSerenaPath[1]; /* scripted walk path */
 
 #include "src/game/actors/ares.h"
 #include "src/game/core/audio.h"

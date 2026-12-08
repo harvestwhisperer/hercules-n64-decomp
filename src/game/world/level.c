@@ -63,7 +63,6 @@ extern f32 gReflectEye[3];        /* reflection eye */
 
 /* Shrines, statues and switches */
 extern s32 gSpellTargetCount;           /* objects spawned by GosPedestal_Update, at most 4 */
-extern Object *gSpellEffects[15];   /* objects spawned by GosPedestal_Update */
 extern Object *gSwitchObjects[];     /* switch objects (SwitchObj_RemovePressed) */
 
 /* Front end */
@@ -1464,8 +1463,9 @@ void GrypPlatform_Update(Object *obj) {
                     SOUND(obj)->vars.soundEmitter.enabled = 0;
                     obj->vars.grypRiser.state = 1;
                     obj->vars.grypRiser.counter = 130;
+                } else {
+                    SOUND(obj)->vars.soundEmitter.enabled = 1;
                 }
-                SOUND(obj)->vars.soundEmitter.enabled = 1;
                 break;
             case 1:
                 if (obj->vars.grypRiser.counter != 0) {
