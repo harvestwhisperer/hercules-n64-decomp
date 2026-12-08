@@ -402,7 +402,10 @@ the packed assets.
   build; all 21 files of every version rebuild exactly
 - [x] the three leftover resources: `text_c` as `.h`, `ska_le` and `tab_le` as JSON; 2197 of 2197
   resources in us converted. p1999's extra audio stays `.bin` (unreferenced, no bank layout)
-- [ ] a script form of dialog files (names for variables and items, as the exporter's `.txt`)
+- [x] dialog files as scripts (`libherc/dlgscript.py`): the logic of a prefix once (`<prefix>.dlg`:
+  conditions, changes, animations, camera, choices; `DialogVars` field names, `ITEM_*` macros,
+  dialogs by name), the texts per language (`NNNN_dialog_<prefix>_<lang>.txt`); all 231 (us) and
+  198 (PAL) files rebuild exactly, from 63 and 42 logic files
 - [x] animations (`ska`: JSON of offsets from the bind pose; the encoder reproduces the original
   bit widths) and models (`model.json` + PNG textures; `modelfile.py`): 2194 of 2197 resources in
   us converted, every one rebuilding exactly

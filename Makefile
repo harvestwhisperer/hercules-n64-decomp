@@ -184,7 +184,8 @@ $(DEFLATE108): $(wildcard tools/deflate108/*.c tools/deflate108/*.h)
 # resource archive: assets/<ver>/rsc/ (one file per resource + rsc.json) -> rsc.bin
 RSC_SRC := $(ASSET_DIR)/rsc
 RSC_BIN := $(BUILD_DIR)/$(ASSET_DIR)/rsc.bin
-$(RSC_BIN): $(RSC_SRC)/rsc.json $(wildcard $(RSC_SRC)/* $(RSC_SRC)/*/* $(OVERRIDE_DIR)/rsc/* $(OVERRIDE_DIR)/rsc/*/*) $(OVERRIDE_LIST) $(DEFLATE108) $(wildcard tools/libherc/*.py)
+$(RSC_BIN): $(RSC_SRC)/rsc.json $(wildcard $(RSC_SRC)/* $(RSC_SRC)/*/* $(OVERRIDE_DIR)/rsc/* $(OVERRIDE_DIR)/rsc/*/*) $(OVERRIDE_LIST) $(DEFLATE108) $(wildcard tools/libherc/*.py) \
+		include/types/dialog.h include/ids/items.h
 	$(LIBHERC).rsc_pack $(RSC_SRC) $@ --override $(OVERRIDE_DIR)/rsc --cache $(BUILD_DIR)/rsc_cache
 
 $(RSC_SRC)/rsc.json:
