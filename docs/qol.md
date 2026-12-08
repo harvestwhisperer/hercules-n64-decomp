@@ -63,6 +63,12 @@ libraries (`research/qol/dead_code.tsv` keeps the full list, libraries included)
 - Data nothing reads: 11 display lists in `main.c` and the table of pointers to them, a zeroed
   0x3004-byte array and other blobs there, `gTexList`, `sHeapLargestBlock`, and 50-odd unnamed
   `.bss`/`.data` placeholders (`D_…`) in main, game, camera, resource, memory and others.
+- Removing the placeholders broke booting on hardware-accurate emulators (black screen in ares
+  and Project64, fine in mupen64plus) until `master`'s `modern-asn64` aligned every common by
+  its size: two of them were 2-byte `s16`s (`D_800F0E26` after `gPerspNorm` in main,
+  `D_800BD9CA` after `gZPressFrame` in game), and without them the next 4-byte common landed on
+  a 2-byte boundary (`docs/compiler.md`, `.bss`). Found by bisecting in ares: per commit, per
+  file, per placeholder group.
 
 ### Fake matches rewritten
 
