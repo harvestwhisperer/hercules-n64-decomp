@@ -831,7 +831,6 @@ void Camera_UpdateFromEyeSmooth(Object *cam) {
     Object *target = cam->vars.camera.target;
     Object *eye = cam->vars.camera.eye;
     f32 d[3];
-    f32 unused[3];
     f32 dist;
     f32 dx, dy, dz;
 
@@ -919,7 +918,6 @@ void Camera_UpdateApproach(Object *cam) {
     s32 pitchSettled = cam->vars.camera.pitchSettled;
     s32 yawSettled = cam->vars.camera.yawSettled;
     f32 d[3];
-    f32 unused[3];
     f32 dist;
     f32 dx, dy, dz;
     s32 angle;
@@ -977,7 +975,6 @@ void Camera_UpdateApproach(Object *cam) {
  * 90) until Camera_RaysBlocked finds the view clear; if it is still blocked at 90, raises the camera
  * 200 instead. Always returns 0. */
 s32 Camera_FindClearBehind(f32 *alt, Object *target, f32 *out) {
-    f32 unused[3];
     f32 base[3];
     f32 dist;
     s32 blocked;

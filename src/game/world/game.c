@@ -557,7 +557,6 @@ void Area_Enter(s32 area, s32 atStart) {
 /* Starts a new game: frees the menu resources, creates the pause object, loads the shared
  * resources, resets items and collision state, and enters AREA_TITLELEV as player type 1. */
 void Game_Start(void) {
-    s32 unused[8];
     s32 i;
     Object *obj;
 
@@ -3356,7 +3355,6 @@ void Player_WarpTo(s32 id) {
 /* Loads the icon of `item` (an image and its TLUT) into gIconTable[slot] and [slot + 1] and
  * makes the TLUT opaque; items without an icon of their own share one. */
 void Item_LoadIcon(s32 slot, s32 item) {
-    s32 unused[2];
     s32 opaque = TRUE;
 
     switch (item) {

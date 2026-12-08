@@ -1685,7 +1685,7 @@ s32 Warrior_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 dam
                 obj->unk_28 = 0;
                 Warrior_PlayHitSounds(obj);
                 Warrior_Defeated(obj);
-                goto hit;
+                return result | 1;
             }
         } else {
             Obj_TakeDamage(other, obj, damage);
@@ -1707,7 +1707,6 @@ s32 Warrior_Collide(Object *obj, Object *other, s32 *range, s32 maxDist, s32 dam
             obj->vars.warrior.damageTaken += damage;
             Warrior_Hurt(obj);
         }
-    hit:
         result |= 1;
     }
     return result;

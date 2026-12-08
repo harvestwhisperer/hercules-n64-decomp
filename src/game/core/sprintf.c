@@ -25,24 +25,15 @@ char *sprintf(char *buf, char *fmt, ...) {
                     p += strlen(p);
                     break;
                 case '2':
-                    width = 2;
-                    fmt++;
-                    goto print_d;
                 case '3':
-                    width = 3;
-                    fmt++;
-                    goto print_d;
                 case '4':
-                    width = 4;
-                    fmt++;
-                    goto print_d;
                 case '5':
-                    width = 5;
-                    fmt++;
-                    goto print_d;
                 case 'd':
+                    /* %d, or %2d..%5d (the digit, then any character) padded with spaces */
                     width = 0;
-                print_d:
+                    if (*fmt != 'd') {
+                        width = *fmt++ - '0';
+                    }
                     itoa(va_arg(ap, s32), p, 10);
                     while (strlen(p) <= width) {
                         memmove(p + 1, p, strlen(p) + 1);

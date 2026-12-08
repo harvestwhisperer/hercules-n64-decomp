@@ -150,65 +150,58 @@ void Geom_BuildModelTris(ModelHeader *model, s8 (*bounds)[4], GeomTri *tris) {
 
     cmd = model->commands;
     base = 0;
-    op = *cmd;
     count = 0;
-    if (op == 0xFF) {
-        return;
-    }
-next:
-    switch (op) {
-        case 0:
-            cmd += 3;
-            break;
-        case 1:
-            /* vertex load: the next triangles index the vertices after the last load */
-            base += count;
-            count = cmd[1] & 0x3F;
-            cmd += 2;
-            break;
-        case 2:
-        case 3:
-            cmd += 6;
-            break;
-        case 4:
-            /* one triangle: three 5-bit vertex indices */
-            packed = cmd[2] | (cmd[1] << 8);
-            idx[0] = (packed & 0x1F) + base;
-            packed >>= 5;
-            idx[1] = (packed & 0x1F) + base;
-            packed >>= 5;
-            idx[2] = (packed & 0x1F) + base;
-            Geom_InitTri(model->vertices, idx, *bounds++, tris++);
-            cmd += 3;
-            break;
-        case 5:
-            /* two triangles */
-            packed = cmd[2] | (cmd[1] << 8);
-            idx[0] = (packed & 0x1F) + base;
-            packed >>= 5;
-            idx[1] = (packed & 0x1F) + base;
-            packed >>= 5;
-            idx[2] = (packed & 0x1F) + base;
-            Geom_InitTri(model->vertices, idx, *bounds++, tris++);
-            packed = cmd[4] | (cmd[3] << 8);
-            idx[0] = (packed & 0x1F) + base;
-            packed >>= 5;
-            idx[1] = (packed & 0x1F) + base;
-            packed >>= 5;
-            idx[2] = (packed & 0x1F) + base;
-            Geom_InitTri(model->vertices, idx, *bounds++, tris++);
-            cmd += 5;
-            break;
-        case 6:
-            cmd += 8;
-            break;
-        default:
-            fatal_error("RSP decode error");
-            break;
-    }
-    op = *cmd;
-    if (op != 0xFF) {
-        goto next;
+    while ((op = *cmd) != 0xFF) {
+        switch (op) {
+            case 0:
+                cmd += 3;
+                break;
+            case 1:
+                /* vertex load: the next triangles index the vertices after the last load */
+                base += count;
+                count = cmd[1] & 0x3F;
+                cmd += 2;
+                break;
+            case 2:
+            case 3:
+                cmd += 6;
+                break;
+            case 4:
+                /* one triangle: three 5-bit vertex indices */
+                packed = cmd[2] | (cmd[1] << 8);
+                idx[0] = (packed & 0x1F) + base;
+                packed >>= 5;
+                idx[1] = (packed & 0x1F) + base;
+                packed >>= 5;
+                idx[2] = (packed & 0x1F) + base;
+                Geom_InitTri(model->vertices, idx, *bounds++, tris++);
+                cmd += 3;
+                break;
+            case 5:
+                /* two triangles */
+                packed = cmd[2] | (cmd[1] << 8);
+                idx[0] = (packed & 0x1F) + base;
+                packed >>= 5;
+                idx[1] = (packed & 0x1F) + base;
+                packed >>= 5;
+                idx[2] = (packed & 0x1F) + base;
+                Geom_InitTri(model->vertices, idx, *bounds++, tris++);
+                packed = cmd[4] | (cmd[3] << 8);
+                idx[0] = (packed & 0x1F) + base;
+                packed >>= 5;
+                idx[1] = (packed & 0x1F) + base;
+                packed >>= 5;
+                idx[2] = (packed & 0x1F) + base;
+                Geom_InitTri(model->vertices, idx, *bounds++, tris++);
+                cmd += 5;
+                break;
+            case 6:
+                cmd += 8;
+                break;
+            default:
+                fatal_error("RSP decode error");
+                break;
+        }
     }
 }
 

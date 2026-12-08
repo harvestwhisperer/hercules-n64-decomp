@@ -202,7 +202,6 @@ void Resource_LoadModelMode0(s32 slot, s32 id, s32 arg2, s32 arg3) {
  * the heap block shrunk to fit. Returns `slot`.
  */
 s32 ModelSlot_LoadWithGeom(s32 slot, s32 id, s32 arg2, s32 arg3, s32 mode, s32 withBuffers) {
-    u8 unused[32];
     s32 from;
     s32 i;
     s32 size;
@@ -366,7 +365,6 @@ void Sector_Load(s32 sector, s32 id, s32 arg2) {
 /* ModelSlot_LoadWithGeom without the extra buffers or the display list move; returns at once if the slot
  * already holds `id`. */
 s32 ModelSlot_Load(s32 slot, s32 id, s32 arg2, s32 arg3, s32 mode) {
-    u8 unused[32];
     s32 from;
     s32 i;
     s32 size;

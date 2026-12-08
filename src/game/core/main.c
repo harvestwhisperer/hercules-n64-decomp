@@ -768,7 +768,6 @@ void Gfx_EndFrame(void) {
 
 /* Loads the projection: perspective, then the view matrix. */
 void Gfx_LoadProjection(ViewMatrices *m) {
-    s32 unused[10];
 
     guPerspective(&m->persp[gFramebufferIndex], &gPerspNorm, gCameraFov, -4.0f / 3.0f, gNearPlane, gFarPlane,
                   1.0f);
@@ -877,7 +876,6 @@ void fatal_error(char *fmt, ...) {
 /* Builds the frame's view (look-at with specular highlight, or the reflection look-at) and
  * projection matrices. */
 void Gfx_SetupView(void) {
-    s32 unused[10];
     f32 lx, ly, lz;
 
     lx = gLight1[gFramebufferIndex].l.dir[0];

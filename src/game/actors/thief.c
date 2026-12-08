@@ -129,23 +129,20 @@ void Thief_Wander(Object *obj, s32 radius, s32 homeX, s32 homeZ) {
                 facing = (obj->rotY + RandRange(0, 0xFFFF)) & 0xFFFF;
                 obj->rotY = AngleApproach((facing + 0x8000) & 0xFFFF, obj->rotY & 0xFFFF, 15);
             }
-            if (obj->vars.thief.sector >= 0) {
-                obj->vel[0] = MulSin(110, obj->rotY) * 2;
-                obj->vel[2] = MulCos(110, obj->rotY) * 2;
-                Obj_ApplyVelocity(obj);
-                if (ObjectisInSector(obj, obj->vars.thief.sector) ||
-                    PointInCone(obj->worldPos[0], obj->worldPos[2], (facing + 0x8000) & 0xFFFF, homeX, homeZ, 0x4000)) {
-                    goto moved;
-                }
+            obj->vel[0] = MulSin(110, obj->rotY) * 2;
+            obj->vel[2] = MulCos(110, obj->rotY) * 2;
+            Obj_ApplyVelocity(obj);
+            /* left its sector, away from home: turn home and take the step again */
+            if (obj->vars.thief.sector >= 0 && !ObjectisInSector(obj, obj->vars.thief.sector) &&
+                !PointInCone(obj->worldPos[0], obj->worldPos[2], (facing + 0x8000) & 0xFFFF, homeX, homeZ, 0x4000)) {
                 turnTimer = RandRange(100, 210);
                 facing = atan2s(dx, dz) & 0xFFFF;
                 obj->rotY = AngleApproach((facing + 0x8000) & 0xFFFF, obj->rotY & 0xFFFF, 15);
                 Obj_RestorePos(obj);
+                obj->vel[0] = MulSin(110, obj->rotY) * 2;
+                obj->vel[2] = MulCos(110, obj->rotY) * 2;
+                Obj_ApplyVelocity(obj);
             }
-            obj->vel[0] = MulSin(110, obj->rotY) * 2;
-            obj->vel[2] = MulCos(110, obj->rotY) * 2;
-            Obj_ApplyVelocity(obj);
-        moved:
             if (Obj_InSectorKind(obj, 4)) {
                 Obj_RestorePosKeepY(obj);
                 Obj_TurnToward(obj, gPlayer, 4);
@@ -531,12 +528,9 @@ void Thief_Update(Object *obj) {
                 }
                 /* Steals unless the player is protected (knockedDown: Hercules', else Iolaus' word,
                  * which is Serena's too). */
-                if (gPlayer->vid == MSLOT_HERCULES_1 || gPlayer->vid == MSLOT_HERCULES_2) {
-                    if (gPlayer->vars.hercules.knockedDown == 0) {
-                        goto steal;
-                    }
-                } else if (gPlayer->vars.iolaus.knockedDown == 0) {
-                steal:
+                if (gPlayer->vid == MSLOT_HERCULES_1 || gPlayer->vid == MSLOT_HERCULES_2
+                        ? gPlayer->vars.hercules.knockedDown == 0
+                        : gPlayer->vars.iolaus.knockedDown == 0) {
                     Obj_ReleaseAttackSlot(obj);
                     obj->rotY &= 0x8000;
                     ModelActor_SetAnim(obj, ANIM_THIEF_FLEE, 256);
@@ -822,7 +816,7 @@ s32 Thief_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
                 obj->shadowSize = 0.0f;
                 Thief_PlayHitSounds(obj);
                 Thief_Defeated(obj);
-                goto hit;
+                return result | 1;
             }
         } else {
             Obj_TakeDamage(other, obj, damage);
@@ -844,7 +838,6 @@ s32 Thief_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
             obj->vars.thief.damageTaken += damage;
             Thief_Hurt(obj);
         }
-    hit:
         result |= 1;
     }
     return result;

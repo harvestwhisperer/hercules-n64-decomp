@@ -21,7 +21,6 @@ static s32 sRscIndexLoaded = 0; /* archive index loaded */
 
 /* Swaps the byte order of a 32-bit word in place and returns it. */
 u32 Rsc_Swap32(u32 *word) {
-    s32 unused[2];
     u32 v = *word;
     u32 byte2 = ((u8 *)word)[2];
     u32 mid = v >> 8;

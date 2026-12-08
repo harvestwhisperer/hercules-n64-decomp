@@ -477,7 +477,6 @@ Object *Cat_Create(s32 x, s32 y, s32 z) {
  * variable 24 (6). Once the player has ITEM_LUCY_THE_CAT it is parked out of the way. */
 void Cat_Update(Object *obj) {
     u32 state = obj->vars.cat.state;
-    s32 unused[4];
 
     ModelActor_AnimLoop(obj);
     if (gItems[ITEM_LUCY_THE_CAT].count != 0) {

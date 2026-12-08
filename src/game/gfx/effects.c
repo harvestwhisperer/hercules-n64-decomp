@@ -492,7 +492,6 @@ void IceSpell_Update(Object *obj) {
     Object *effect;
     Object *spark;
     s32 i;
-    s32 unused[2];
 
     switch (state) {
         case 0:
@@ -3630,7 +3629,6 @@ s32 Ambient_Draw(Object *obj) {
     f32 scale[3];
     f32 camDelta[3];
     s16 corners[4][2];
-    s32 unused[8];
     RscImage *img;
     u8 *texels;
     s32 width;
@@ -3866,7 +3864,6 @@ Object *MayorGlow_Create(s32 slot) {
 /* Creates the slot's model object drawn by Obj_DrawModelAnimTex, pre-updated by CyclopsShockwave_Update, with
  * a looping sound emitter (SFX0_UNK_21); OBJ_TYPE_SHOCKWAVE. */
 Object *CyclopsShockwave_Create(s32 slot) {
-    s32 unused[4];
     Object *obj;
 
     obj = Obj_CreateModel(slot);

@@ -150,7 +150,6 @@ void Heap_Reserve(void *ptr, s32 size) {
     s32 *first;
     s32 firstWord;
     s32 offset;
-    s32 unused[2];
 
     sHeapBytesUsed += size + 16;
     sHeapBytesFree -= size + 16;
@@ -169,20 +168,16 @@ s32 Heap_FreeTag(s32 tag) {
     s32 count = 0;
     s32 word;
 
-restart:
     block = sHeapStart;
-    while (TRUE) {
-        word = block[0];
-        if (word < 0) {
-            break;
-        }
+    while ((word = block[0]) >= 0) {
         if (!(word & HEAP_FREE) && block[1] == tag) {
             free(block + 2);
             count++;
-            goto restart;
+            /* free merges the block with its free neighbours: walk again from the start */
+            block = sHeapStart;
+            continue;
         }
-        word >>= 2;
-        block = (s32 *)((u8 *)&block[word] + 8);
+        block = (s32 *)((u8 *)&block[word >> 2] + 8);
     }
     if (word == HEAP_END) {
         return count;

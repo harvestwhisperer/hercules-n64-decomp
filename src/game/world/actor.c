@@ -1053,7 +1053,7 @@ Object *Obj_BumpActors(Object *obj, s32 rangeX, s32 rangeY, s32 rangeZ, s32 dist
                     break;
                 default:
                     if (!IN_RANGE(other->type, 38, 56)) {
-                        goto next;
+                        continue;
                     }
                     boxX = rangeX + 200;
                     boxY = rangeY + 200;
@@ -1111,7 +1111,6 @@ Object *Obj_BumpActors(Object *obj, s32 rangeX, s32 rangeY, s32 rangeZ, s32 dist
                     break;
             }
             return other;
-        next:;
         }
         return NULL;
     }
@@ -1862,7 +1861,6 @@ void Debris_Update(Object *obj) {
  * from the camera to its top (worldPos + height up) is not blocked. */
 s32 Obj_UpdateVisible(Object *obj) {
     s32 screen[2];
-    s32 unused[2];
     f32 top[3];
     s32 visible;
 

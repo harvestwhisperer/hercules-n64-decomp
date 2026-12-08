@@ -297,7 +297,6 @@ void Hercules_NpcUpdate(Object *obj) {
 
 /* Creates the player form in model slot `slot` (object type 0xD, update Hercules_Update). */
 Object *Hercules_Create(s32 slot) {
-    s32 unused[2];
     Object *obj = ModelActor_Create(slot, 0, 1551, 0);
 
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);
@@ -341,7 +340,6 @@ Object *Hercules_Create(s32 slot) {
 
 /* Turns `obj` (created elsewhere in model slot obj->vid) into the player form. */
 Object *Hercules_Init(Object *obj) {
-    s32 unused[2];
 
     obj->draw = ModelActor_Draw;
     obj->renderState = RenderState_Pack(1, 1, 0, 3, 0, 0, 1, 0);

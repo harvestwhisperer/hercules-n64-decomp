@@ -232,7 +232,6 @@ s32 RotMat_LoadObjF(Object *obj, f32 rot[3][3], s32 arg2) {
 /* Writes a fixed-point matrix (Q15 rotation, translation `pos`) to `mtx` without loading it. */
 void RotMat_Build(s16 *p, s32 rot[3][3], s32 arg2, f32 *pos) {
     s32 tmp[3][3];
-    s32 unused[3][3];
     s32 t[3];
     s32 (*out)[3] = tmp;
 

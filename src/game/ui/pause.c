@@ -1080,7 +1080,6 @@ void Inventory_SlotPos(s32 slot, s32 *x, s32 *y) {
 /* Inventory screen update: draws the owned items of the page and fades to the next screen. */
 void Pause_DrawInventory(Object *obj) {
     u8 color[4];
-    char unused[32];
     s32 x;
     s32 y;
     s32 i;
@@ -1177,7 +1176,6 @@ void Pause_DrawInventory(Object *obj) {
 
 /* Draws the inventory cursor: a 3-pixel frame around the 32x32 slot at (x, y) in cycling colors. */
 void Inventory_DrawCursor(s32 x, s32 y, s32 alpha) {
-    s32 unused[2];
     u8 c0[4];
     u8 c1[4];
 

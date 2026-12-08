@@ -822,14 +822,11 @@ s32 Save_WriteSlot(s32 slot) {
 
 /* Reads the save file from the Controller Pak (or clears it) and takes the language from it. */
 s32 Save_ReadFile(void) {
-    char unused[256];
-    s32 ok;
     s32 i;
 
     if (Pak_IsPlugged(CONTROLLER_1)) {
         if (Pak_ReadFile("HERCULES", gSaveFile, sizeof(gSaveFile))) {
-            ok = TRUE;
-            sSaveFileRead = ok;
+            sSaveFileRead = TRUE;
             for (i = 0; i < 3; i++) {
                 if (gSaveFile[i].area <= 0) {
                     gSaveFile[i].sfxLevel = 13;
@@ -842,20 +839,13 @@ s32 Save_ReadFile(void) {
                     gLanguage = gSaveFile[i].language;
                 }
             }
-            goto end;
+            return TRUE;
         }
-        ok = FALSE;
         sSaveFileRead = FALSE;
-        SAVE_CLEAR();
-    } else {
-        ok = FALSE;
-        SAVE_CLEAR();
-        gSaveFile[0].language = gSaveFile[1].language = gSaveFile[2].language = 0;
     }
-    gSaveFile[0].language = gSaveFile[1].language = gSaveFile[2].language = 0;
+    SAVE_CLEAR();
     gLanguage = 0;
-end:
-    return ok;
+    return FALSE;
 }
 
 #if defined(VERSION_PAL)

@@ -248,42 +248,22 @@ Object *Obj_FindTypeRange(s32 lo, s32 hi, Object *prev, s32 flag) {
     }
     for (obj = prev; obj < gObjPoolEnd; obj++) {
         wild = lo == 999999 || hi == 999999;
-        if (flag) {
-            if ((obj->type < lo || obj->type >= hi) && !wild) {
-                continue;
-            }
-            if (obj->type >= 31) {
-                if (obj->type < 36) {
-                    continue;
-                }
-            }
-            if (obj->type < 20) {
-                goto ret;
-            }
-            if (obj->type <= 32) {
-                goto check;
-            }
-            goto ret;
-        } else {
-            if ((obj->type < lo || obj->type >= hi) && !wild) {
-                continue;
-            }
-            if (obj->type < 20) {
-                goto ret;
-            }
-            if (obj->type <= 32) {
-            check:
-                if (obj->alpha <= 0) {
-                    continue;
-                }
-                count = (u16)obj->vars.actor.hold.w;
-                if (count >= 2) {
-                    continue;
-                }
-            }
-        ret:
-            return obj;
+        if ((obj->type < lo || obj->type >= hi) && !wild) {
+            continue;
         }
+        if (flag && obj->type >= 31 && obj->type < 36) {
+            continue;
+        }
+        if (obj->type >= 20 && obj->type <= 32) {
+            if (obj->alpha <= 0) {
+                continue;
+            }
+            count = (u16)obj->vars.actor.hold.w;
+            if (count >= 2) {
+                continue;
+            }
+        }
+        return obj;
     }
     return NULL;
 }

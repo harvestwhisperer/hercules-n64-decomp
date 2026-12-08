@@ -76,7 +76,6 @@ s32 RenderState_Pack(s32 lighting, s32 smooth, s32 renderMode, s32 combine, s32 
  * fog (two-cycle), texture generation with its texture, color dither, combine and render mode. */
 void RenderState_Set(s32 mode) {
     RenderState state;
-    s32 unused[2];
     s32 lighting = mode & 1;
     s32 smooth = (mode >> 1) & 1;
     s32 renderModeBits = (mode >> 2) & 7;

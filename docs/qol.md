@@ -73,6 +73,24 @@ libraries (`research/qol/dead_code.tsv` keeps the full list, libraries included)
   `Collision_SegmentBlocked` (two, nested), `Player_ChooseAttack` and `AstrFire_Update`. No body
   had a `break` or `continue` of its own, so behaviour is unchanged. libgcc's macro wrappers
   stay.
+- Stack padding: all 36 never-used locals (`s32 unused[2]`, `u8 unused[96]`, ... that sized the
+  ROM's stack frames) are gone, with `Arrow_CreatePlayer`'s `unused = sqrtf(...)` (never read)
+  and `EXPORT_NODE`'s `row` (assigned, never read; it ordered a load).
+- Every `goto` in the game code is gone:
+  - loops: `Geom_BuildModelTris` (command stream), `Heap_FreeTag` (rescans from the start after
+    each free, as `free` merges blocks), `iatan` (binary search), `strlen`, `strchr`, `strupr`;
+  - jumps over code: `Obj_FindTypeRange` (one sequence of tests for both `flag` values),
+    `Save_ReadFile` (early return; the redundant language reset after `SAVE_CLEAR` dropped),
+    `Obj_BumpActors` (`continue`), `Warrior_Collide`, `Thief_Contact` (return), `Arrow_CreatePlayer`
+    (`else if` chain), `Thief_Wander` (move, and move again after turning only when it left its
+    sector), `Thief_Update` (one condition on the player's `knockedDown` word),
+    `Iolaus_Update` (lock-on and the animation step as `if`/`else`), `sprintf` (`%2d`..`%5d`
+    share the `%d` case);
+  - shared tails: `Audio_ThreadMain`'s `set_reverb` and `SoundEmitter_Update`'s `stop` are
+    static helpers (`SoundEmitter_SetReverb`, `SoundEmitter_Stop`, and `SoundEmitter_Start` for
+    the twice-written bank select and start);
+  - `ModelActor_Draw`: the per-slot fade and cull switch is `ModelActor_Visibility`, whose
+    macros return `VIS_DRAW`, `VIS_CULL` or `VIS_LATER` instead of jumping to `draw:`/`cull:`.
 
 ### Bug fixes
 

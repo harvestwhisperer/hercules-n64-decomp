@@ -465,7 +465,6 @@ s32 Obj_DrawModelProp(Object *obj) {
 s32 Obj_DrawModelPulse(Object *obj) {
     s32 rotA[3][3];
     s32 rotB[3][3];
-    s32 unused[3][3];
     f32 d[3];
     s32 c;
 
@@ -746,7 +745,6 @@ void Camera_SetViewRotation(Object *cam) {
     s32 rotB[3][3];
     f32 mA[3][3];
     f32 mB[3][3];
-    f32 unused[3][3];
     f32 yaw;
     f32 pitch;
     f32 roll;

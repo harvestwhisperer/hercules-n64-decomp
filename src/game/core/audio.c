@@ -171,6 +171,25 @@ void Audio_SendCmd(s32 cmd, s32 arg) {
     }
 }
 
+/* Starts a sound emitter's effect from its bank. */
+static void SoundEmitter_Start(Object *obj) {
+    if (obj->vars.soundEmitter.bank == 0) {
+        MusFxBankSetSingle(sSfxBank0);
+    } else if (obj->vars.soundEmitter.bank == 1) {
+        MusFxBankSetSingle(sSfxBank1);
+    } else {
+        MusFxBankSetSingle(sSfxBank2);
+    }
+    obj->vars.soundEmitter.handle = MusStartEffect2(obj->vars.soundEmitter.playFx, obj->vars.soundEmitter.volume,
+                                                    obj->vars.soundEmitter.pan, 0, -1);
+}
+
+/* Applies a sound emitter's reverb and pitch offset to its effect. */
+static void SoundEmitter_SetReverb(Object *obj) {
+    MusHandleSetReverb(obj->vars.soundEmitter.handle, obj->vars.soundEmitter.reverb);
+    MusHandleSetFreqOffset(obj->vars.soundEmitter.handle, obj->vars.soundEmitter.freqOffset / 10);
+}
+
 /* Audio thread: initialises libmus and the banks, then runs posted commands. */
 void Audio_ThreadMain(void *arg) {
     ThreadCmd *msg;
@@ -274,7 +293,6 @@ void Audio_ThreadMain(void *arg) {
                 break;
             case AUDIO_CMD_EMITTER_PLAY: { /* start, repeat or update a sound emitter's effect */
                 s32 extra;
-                s32 unused[2]; /* never used; occupies 8 bytes of the stack frame */
 
                 obj = (Object *)val;
                 if (obj->vars.soundEmitter.playFx == -1) {
@@ -284,32 +302,14 @@ void Audio_ThreadMain(void *arg) {
                     }
                     break;
                 }
-                if (obj->vars.soundEmitter.handle == 0) {
-                    if (obj->vars.soundEmitter.repeatDelay == 0) {
-                        if (obj->vars.soundEmitter.bank == 0) {
-                            MusFxBankSetSingle(sSfxBank0);
-                        } else if (obj->vars.soundEmitter.bank == 1) {
-                            MusFxBankSetSingle(sSfxBank1);
-                        } else {
-                            MusFxBankSetSingle(sSfxBank2);
-                        }
-                        obj->vars.soundEmitter.handle = MusStartEffect2(obj->vars.soundEmitter.playFx, obj->vars.soundEmitter.volume, obj->vars.soundEmitter.pan, 0, -1);
-                        goto set_reverb;
-                    }
-                } else if (MusHandleAsk(obj->vars.soundEmitter.handle)) {
+                if (obj->vars.soundEmitter.handle == 0 && obj->vars.soundEmitter.repeatDelay == 0) {
+                    SoundEmitter_Start(obj);
+                } else if (obj->vars.soundEmitter.handle != 0 && MusHandleAsk(obj->vars.soundEmitter.handle)) {
                     MusHandleSetVolume(obj->vars.soundEmitter.handle, obj->vars.soundEmitter.volume);
                     MusHandleSetPan(obj->vars.soundEmitter.handle, obj->vars.soundEmitter.pan);
-                    goto set_reverb;
-                }
-                if (Obj_TickTimer(obj)) {
-                    if (obj->vars.soundEmitter.bank == 0) {
-                        MusFxBankSetSingle(sSfxBank0);
-                    } else if (obj->vars.soundEmitter.bank == 1) {
-                        MusFxBankSetSingle(sSfxBank1);
-                    } else {
-                        MusFxBankSetSingle(sSfxBank2);
-                    }
-                    obj->vars.soundEmitter.handle = MusStartEffect2(obj->vars.soundEmitter.playFx, obj->vars.soundEmitter.volume, obj->vars.soundEmitter.pan, 0, -1);
+                } else if (Obj_TickTimer(obj)) {
+                    /* when the repeat timer runs out: start it again and set the next delay */
+                    SoundEmitter_Start(obj);
                     extra = 0;
                     if (obj->vars.soundEmitter.randomRange != 0) {
                         extra = guRandom() % obj->vars.soundEmitter.randomRange + 1;
@@ -320,16 +320,15 @@ void Audio_ThreadMain(void *arg) {
                         obj->timer = 0;
                     }
                 }
-                goto set_reverb;
+                SoundEmitter_SetReverb(obj);
+                break;
             }
             case AUDIO_CMD_EMITTER_UPDATE: /* update a sound emitter's effect */
                 obj = (Object *)val;
                 if (obj->vars.soundEmitter.playFx != -1) {
                     if (obj->vars.soundEmitter.handle == 0) {
-                        obj->vars.soundEmitter.handle = 0;
                         MusHandleSetVolume(obj->vars.soundEmitter.handle, obj->vars.soundEmitter.volume);
                         MusHandleSetPan(obj->vars.soundEmitter.handle, obj->vars.soundEmitter.pan);
-                        goto set_reverb;
                     } else {
                         sSfxHandle = MusHandleAsk(obj->vars.soundEmitter.handle);
                         if (sSfxHandle != 0) {
@@ -339,9 +338,7 @@ void Audio_ThreadMain(void *arg) {
                             obj->vars.soundEmitter.handle = 0;
                         }
                     }
-                set_reverb:
-                    MusHandleSetReverb(obj->vars.soundEmitter.handle, obj->vars.soundEmitter.reverb);
-                    MusHandleSetFreqOffset(obj->vars.soundEmitter.handle, obj->vars.soundEmitter.freqOffset / 10);
+                    SoundEmitter_SetReverb(obj);
                 } else if (obj->vars.soundEmitter.handle != 0) {
                     MusHandleStop(obj->vars.soundEmitter.handle, 0);
                     obj->vars.soundEmitter.handle = 0;
@@ -432,6 +429,13 @@ void SoundEmitter_Remove(Object *obj) {
     Obj_Free(obj);
 }
 
+/* Stops a sound emitter's effect; it is out of range until heard again. */
+static void SoundEmitter_Stop(Object *obj) {
+    obj->vars.soundEmitter.playFx = -1;
+    Audio_SendCmd(AUDIO_CMD_EMITTER_PLAY, (s32)obj);
+    obj->vars.soundEmitter.inRange = FALSE;
+}
+
 /* Per-frame callback of a sound emitter: while gSfxListener is in range, (re)plays its effect with
  * volume, pan and reverb by distance; on leaving the range, stops it and sets the repeat delay. */
 void SoundEmitter_Update(Object *obj) {
@@ -443,10 +447,10 @@ void SoundEmitter_Update(Object *obj) {
     s32 volume;
     s32 base;
     s32 extra;
-    s32 unused[2]; /* never used; occupies 8 bytes of the stack frame */
 
     if (obj->vars.soundEmitter.enabled == 0) {
-        goto stop;
+        SoundEmitter_Stop(obj);
+        return;
     }
     if (obj->vars.soundEmitter.startDelay != 0) {
         obj->vars.soundEmitter.startDelay -= gDeltaTicks;
@@ -518,10 +522,7 @@ void SoundEmitter_Update(Object *obj) {
     } else {
         obj->timer = 0;
     }
-stop:
-    obj->vars.soundEmitter.playFx = -1;
-    Audio_SendCmd(AUDIO_CMD_EMITTER_PLAY, (s32)obj);
-    obj->vars.soundEmitter.inRange = FALSE;
+    SoundEmitter_Stop(obj);
 }
 
 /* Creates a sound emitter object for effect fx of a bank, heard within range. */

@@ -203,7 +203,6 @@ void Text_SetPos(s32 x, s32 y) {
  * prim color) and advances the cursor by the glyph's width. Font 1 has glyphs for ' ', '+', '-',
  * '/' and '0'-'9' only. */
 void Text_PutChar(u8 c) {
-    s32 unused[14];
     u8 glyph;
     s32 dy;
 

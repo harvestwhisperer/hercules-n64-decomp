@@ -775,7 +775,6 @@ void Serena_Update(Object *obj) {
     f32 height;
     f32 pitch;
     u8 color[3];
-    s32 unused[4];
 
     if (gPauseScreen != 0) {
         return;
@@ -1903,7 +1902,6 @@ Object *Player_FindAimTarget(Object *viewer, s32 lo, s32 hi) {
     Object *obj = NULL;
     f32 bestDepth = 32000.0f;
     s32 bestDist = 0xFFFF;
-    f32 unused[6];
     f32 v[3];
     f32 p[3];
     f32 m[4][4];

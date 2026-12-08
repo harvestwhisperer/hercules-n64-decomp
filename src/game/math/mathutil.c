@@ -263,18 +263,16 @@ s32 iatan(s32 t) {
     if (t > sTanTable[63]) {
         return unit * 64;
     }
+    /* find i with sTanTable[i] <= t <= sTanTable[i + 1] */
     step = 16;
     i = 32;
-    loop:
-    if (t < sTanTable[i]) {
-        i -= step;
+    while (t < sTanTable[i] || t > sTanTable[i + 1]) {
+        if (t < sTanTable[i]) {
+            i -= step;
+        } else {
+            i += step;
+        }
         step >>= 1;
-        goto loop;
-    }
-    if (t > sTanTable[i + 1]) {
-        i += step;
-        step >>= 1;
-        goto loop;
     }
     return i * unit;
 }

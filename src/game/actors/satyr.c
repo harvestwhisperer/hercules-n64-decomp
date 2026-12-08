@@ -779,7 +779,6 @@ Object *Arrow_CreatePlayer(Object *shooter, Object *target, s32 aim) {
     s32 tx;
     s32 ty;
     s32 tz;
-    f32 unused;
 
     arrow = Obj_CreateModel(MSLOT_UNK_98);
     arrow->destroy = Arrow_Destroy;
@@ -805,25 +804,16 @@ Object *Arrow_CreatePlayer(Object *shooter, Object *target, s32 aim) {
     arrow->vars.arrow.hitRadius = 80;
     if (target == NULL) {
         aimY = 230;
+    } else if (target->vid > 0 && target->vid < MSLOT_SERENA) {
+        aimY = 225; /* Hercules or Iolaus */
+    } else if (target->vid == MSLOT_SERENA) {
+        aimY = 165;
+    } else if (target->type >= OBJ_TYPE_MNEM_TARGET && target->type < OBJ_TYPE_DUMMY) {
+        aimY = 0;
+        arrow->vars.arrow.hitRadius = 250;
     } else {
-        if (target->vid > 0) {
-            if (target->vid < MSLOT_SERENA) {
-                aimY = 225;
-                goto aimed;
-            }
-            if (target->vid == MSLOT_SERENA) {
-                aimY = 165;
-                goto aimed;
-            }
-        }
-        if (target->type < OBJ_TYPE_DUMMY ? target->type >= OBJ_TYPE_MNEM_TARGET : FALSE) {
-            aimY = 0;
-            arrow->vars.arrow.hitRadius = 250;
-        } else {
-            aimY = 230;
-        }
+        aimY = 230;
     }
-aimed:
     arrow->vars.arrow.aimHeight = aimY;
     arrow->vars.arrow.stuck = 0;
     arrow->vars.arrow.target = target;
@@ -843,7 +833,6 @@ aimed:
     dir[0] = tx - shooter->worldPos[0];
     dir[1] = (ty + aimY) - (shooter->worldPos[1] + launchY);
     dir[2] = tz - shooter->worldPos[2];
-    unused = sqrtf(dir[0] * dir[0] + dir[2] * dir[2]);
     arrow->rotY = atan2s(dir[0], dir[2]);
     arrow->rotZ = 0;
     if (gCamera->unk_28 != 3) {

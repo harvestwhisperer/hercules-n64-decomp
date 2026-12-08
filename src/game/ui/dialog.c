@@ -402,7 +402,6 @@ s32 Dialog_LoadByName(char *name) {
     s32 i;
     s32 tag;
     Dialog *dialogs;
-    s32 unused[2];
 
 #if defined(VERSION_PAL)
     if (!Dialog_CanStart(0)) {

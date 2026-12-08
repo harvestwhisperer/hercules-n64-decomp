@@ -727,10 +727,7 @@ s32 Iolaus_Actions(Object *obj, s32 animDone) {
         target = Obj_FindNearestInCone(obj, 14, 56, 1400, 0x5000, 1);
         Player_ChooseAttack(obj, target);
         if (target != NULL) {
-            if (gAPressed != 0 && target->type == OBJ_TYPE_CLIMBABLE) {
-                if (obj->vars.iolaus.attackChoice != 2) {
-                    goto lockon;
-                }
+            if (gAPressed != 0 && target->type == OBJ_TYPE_CLIMBABLE && obj->vars.iolaus.attackChoice == 2) {
                 if (obj->vars.iolaus.groundState != 1 && obj->vars.iolaus.groundState != -1) {
                     ModelActor_SetAnim(obj, ANIM_IOLAUS_VINE_HOLD, gClimbAnimSpeed);
                     obj->vars.iolaus.actionState = 9;
@@ -764,7 +761,6 @@ s32 Iolaus_Actions(Object *obj, s32 animDone) {
             }
         }
     }
-lockon:
     if (!(gFrameCount & 7)) {
         found = Obj_FindNearest(obj, 14, 56, 1400, 1, 0);
         if (found != NULL) {
@@ -848,7 +844,6 @@ void Iolaus_Update(Object *obj) {
     s32 angle;
     f32 mag;
     f32 height;
-    s32 unused[24];
     u8 color[3];
 
     if (gPauseScreen != 0) {
@@ -1098,88 +1093,74 @@ void Iolaus_Update(Object *obj) {
 
     /* animation step: once in action states 1-10 (vine climbing with steps), none in state 11,
      * looped otherwise (the jump 0x7A once) */
-    if (obj->vars.iolaus.actionState < 11) {
-        if (obj->vars.iolaus.actionState > 0) {
-            goto climb;
-        }
-        goto loop;
-    }
-    animDone = FALSE;
-    if (obj->vars.iolaus.actionState == 11) {
-        goto animated;
-    }
-    goto loop;
-
-climb:
-    if (obj->anim == ANIM_IOLAUS_VINE_UP) {
-        /* climbing up the vine */
-        if (obj->vars.iolaus.landing.climbSurface != 0) {
-            Iolaus_Footsteps(obj, SFX0_UNK_49, 0);
+    if (obj->vars.iolaus.actionState > 0 && obj->vars.iolaus.actionState < 11) {
+        if (obj->anim == ANIM_IOLAUS_VINE_UP) {
+            /* climbing up the vine */
+            if (obj->vars.iolaus.landing.climbSurface != 0) {
+                Iolaus_Footsteps(obj, SFX0_UNK_49, 0);
+            } else {
+                Iolaus_Footsteps(obj, SFX1_CLIMB, 1);
+            }
+            animDone = FALSE;
+            gClimbStepDone = ModelActor_AnimOnce(obj);
+            if (gAPressed != 0) {
+                animDone = TRUE;
+                gAPressed = 0;
+                gContPressed[CONTROLLER_1] ^= A_BUTTON;
+                obj->vars.iolaus.groundState = 0;
+            } else if (obj->vars.iolaus.move.climb.height >= obj->vars.iolaus.move.climb.top) {
+                ModelActor_SetAnim(obj, ANIM_IOLAUS_VINE_OVER, 512);
+            }
+        } else if (obj->anim == ANIM_IOLAUS_VINE_DOWN) {
+            /* climbing down the vine */
+            if (obj->vars.iolaus.landing.climbSurface != 0) {
+                Iolaus_Footsteps(obj, SFX0_UNK_49, 0);
+            } else {
+                Iolaus_Footsteps(obj, SFX1_CLIMB, 1);
+            }
+            animDone = FALSE;
+            gClimbStepDone = ModelActor_AnimOnce(obj);
+            if (gAPressed != 0) {
+                animDone = TRUE;
+                gAPressed = 0;
+                gContPressed[CONTROLLER_1] ^= A_BUTTON;
+                obj->vars.iolaus.groundState = 0;
+            } else if (obj->vars.iolaus.move.climb.height < 251) {
+                obj->vars.iolaus.groundState = 0;
+                animDone = TRUE;
+            }
+        } else if (obj->anim == ANIM_IOLAUS_VINE_HOLD) {
+            /* holding on to the vine */
+            ModelActor_AnimLoop(obj);
+            gClimbStepDone = 1;
+            animDone = FALSE;
+            if (gAPressed != 0) {
+                animDone = TRUE;
+                gAPressed = 0;
+                gContPressed[CONTROLLER_1] ^= A_BUTTON;
+                obj->vars.iolaus.groundState = 0;
+            }
+        } else if (obj->anim == ANIM_IOLAUS_VINE_OVER) {
+            /* climbing over the top */
+            if (obj->vars.iolaus.landing.climbSurface != 0) {
+                Iolaus_Footsteps(obj, SFX0_UNK_49, 0);
+            } else {
+                Iolaus_Footsteps(obj, SFX1_CLIMB, 1);
+            }
+            animDone = ModelActor_AnimOnce(obj);
+            if (animDone == TRUE) {
+                obj->vars.iolaus.groundState = 0;
+            }
         } else {
-            Iolaus_Footsteps(obj, SFX1_CLIMB, 1);
+            animDone = ModelActor_AnimOnce(obj);
         }
+    } else if (obj->vars.iolaus.actionState == 11) {
         animDone = FALSE;
-        gClimbStepDone = ModelActor_AnimOnce(obj);
-        if (gAPressed != 0) {
-            animDone = TRUE;
-            gAPressed = 0;
-            gContPressed[CONTROLLER_1] ^= A_BUTTON;
-            obj->vars.iolaus.groundState = 0;
-        } else if (obj->vars.iolaus.move.climb.height >= obj->vars.iolaus.move.climb.top) {
-            ModelActor_SetAnim(obj, ANIM_IOLAUS_VINE_OVER, 512);
-        }
-    } else if (obj->anim == ANIM_IOLAUS_VINE_DOWN) {
-        /* climbing down the vine */
-        if (obj->vars.iolaus.landing.climbSurface != 0) {
-            Iolaus_Footsteps(obj, SFX0_UNK_49, 0);
-        } else {
-            Iolaus_Footsteps(obj, SFX1_CLIMB, 1);
-        }
-        animDone = FALSE;
-        gClimbStepDone = ModelActor_AnimOnce(obj);
-        if (gAPressed != 0) {
-            animDone = TRUE;
-            gAPressed = 0;
-            gContPressed[CONTROLLER_1] ^= A_BUTTON;
-            obj->vars.iolaus.groundState = 0;
-        } else if (obj->vars.iolaus.move.climb.height < 251) {
-            obj->vars.iolaus.groundState = 0;
-            animDone = TRUE;
-        }
-    } else if (obj->anim == ANIM_IOLAUS_VINE_HOLD) {
-        /* holding on to the vine */
-        ModelActor_AnimLoop(obj);
-        gClimbStepDone = 1;
-        animDone = FALSE;
-        if (gAPressed != 0) {
-            animDone = TRUE;
-            gAPressed = 0;
-            gContPressed[CONTROLLER_1] ^= A_BUTTON;
-            obj->vars.iolaus.groundState = 0;
-        }
-    } else if (obj->anim == ANIM_IOLAUS_VINE_OVER) {
-        /* climbing over the top */
-        if (obj->vars.iolaus.landing.climbSurface != 0) {
-            Iolaus_Footsteps(obj, SFX0_UNK_49, 0);
-        } else {
-            Iolaus_Footsteps(obj, SFX1_CLIMB, 1);
-        }
-        animDone = ModelActor_AnimOnce(obj);
-        if (animDone == TRUE) {
-            obj->vars.iolaus.groundState = 0;
-        }
-    } else {
-        animDone = ModelActor_AnimOnce(obj);
-    }
-    goto animated;
-
-loop:
-    if (obj->anim == ANIM_IOLAUS_JUMP) {
+    } else if (obj->anim == ANIM_IOLAUS_JUMP) {
         animDone = ModelActor_AnimOnce(obj);
     } else {
         animDone = ModelActor_AnimLoop(obj);
     }
-animated:
     if (!animDone) {
         switch (obj->vars.iolaus.actionState) {
             case 1:

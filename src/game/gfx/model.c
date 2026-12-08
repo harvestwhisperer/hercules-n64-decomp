@@ -62,20 +62,25 @@ SkaAnim *SkaAnim_Create(ModelHeader *model) {
 #define MAX_SHADOWS 50
 #define FADE_LENGTH 1300 /* distance over which actors fade out */
 
+/* What ModelActor_Draw does with a model actor this frame (ModelActor_Visibility). */
+#define VIS_DRAW 0  /* draw it */
+#define VIS_CULL 1  /* skip it and free its node matrices */
+#define VIS_LATER 2 /* skip it this pass: it is drawn translucent in pass 3 */
+
 /* Beyond `near` + FADE_LENGTH from the camera (dist) the actor is not drawn and its node
  * matrices are freed; beyond `near` it fades out (one frame in draw pass 3 first). */
 #define DISTANCE_FADE(near)                                                             \
     if (fade) {                                                                         \
         if (obj->dist > (near) + FADE_LENGTH) {                                         \
-            goto cull;                                                                  \
+            return VIS_CULL;                                                            \
         }                                                                               \
         if (obj->dist > (near)) {                                                       \
             if (obj->priority == 2) {                                                   \
                 obj->priority = 3;                                                      \
-                return;                                                                 \
+                return VIS_LATER;                                                       \
             }                                                                           \
             obj->alpha = 255 - (s32)((f32)(obj->dist - (near)) / FADE_LENGTH * 255.0f); \
-            goto draw;                                                                  \
+            return VIS_DRAW;                                                            \
         }                                                                               \
     }
 
@@ -96,75 +101,57 @@ SkaAnim *SkaAnim_Create(ModelHeader *model) {
     if (obj->shadowSize != 0.0f) { \
         QUEUE_SHADOW();            \
     }                              \
-    goto draw
+    return VIS_DRAW
 
 /* The player: culled outside a 10000 box, blinks while invulnerable; while falling out of the
  * level (gFallTimer -50) it fades by camera distance like the actors. */
-#define PLAYER_FADE()                                                \
-    if (Obj_OutsideCameraBox(obj, 10000.0f)) {                       \
-        goto cull;                                                   \
-    }                                                                \
-    if (gPlayerInvulnTimer > 0) {                                    \
-        gPlayerInvulnTimer--;                                        \
-        if (gPlayerInvulnBlink && (gFrameCount & 1)) {               \
-            hidden = TRUE;                                           \
-        }                                                            \
-    }                                                                \
-    if (gFallTimer == -50) {                                         \
-        i = Obj_Distance(obj, gCamera, 1, 1);                        \
-        if (i > 8000) {                                              \
-            goto cull;                                               \
-        }                                                            \
-        if (i > 5000) {                                              \
-            if (obj->priority == 2) {                                \
-                obj->priority = 3;                                   \
-                return;                                              \
-            }                                                        \
-            alpha = 255 - (s32)((f32)(i - 5000) / 3000.0f * 255.0f); \
-        } else {                                                     \
-            if (obj->health > 0) {                                   \
-                obj->alpha = 0xFF;                                   \
-            }                                                        \
-            obj->priority = 2;                                       \
-        }                                                            \
-    }                                                                \
-    goto draw
+#define PLAYER_FADE()                                                    \
+    if (Obj_OutsideCameraBox(obj, 10000.0f)) {                           \
+        return VIS_CULL;                                                 \
+    }                                                                    \
+    if (gPlayerInvulnTimer > 0) {                                        \
+        gPlayerInvulnTimer--;                                            \
+        if (gPlayerInvulnBlink && (gFrameCount & 1)) {                   \
+            *hidden = TRUE;                                              \
+        }                                                                \
+    }                                                                    \
+    if (gFallTimer == -50) {                                             \
+        dist = Obj_Distance(obj, gCamera, 1, 1);                         \
+        if (dist > 8000) {                                               \
+            return VIS_CULL;                                             \
+        }                                                                \
+        if (dist > 5000) {                                               \
+            if (obj->priority == 2) {                                    \
+                obj->priority = 3;                                       \
+                return VIS_LATER;                                        \
+            }                                                            \
+            *alpha = 255 - (s32)((f32)(dist - 5000) / 3000.0f * 255.0f); \
+        } else {                                                         \
+            if (obj->health > 0) {                                       \
+                obj->alpha = 0xFF;                                       \
+            }                                                            \
+            obj->priority = 2;                                           \
+        }                                                                \
+    }                                                                    \
+    return VIS_DRAW
 
 /* Copies node `node` of this frame's node matrices into the next model matrix table entry and
- * keeps its index in `index`. `row` (the entry's table row) is never read; computing it before
- * the increment makes the compiler load &gRotMats once, ahead of rot_num + 1, as in the ROM. */
+ * keeps its index in `index`. */
 #define EXPORT_NODE(node, index)                                                          \
     *(gRotMats[rot_num] + gDisplayListIndex) = nodes[count * gDisplayListIndex + (node)]; \
     index = rot_num;                                                                      \
-    row = gRotMats[rot_num];                                                              \
     rot_num++
 
-/*
- * Draw callback of a model actor (ModelActor_Create): fades and culls it by camera distance per
- * model slot (vid), queues its shadow, poses its skeleton from the animation, places it at its
- * position and rotation, exports some node matrices (held items, attachment points) and draws it,
- * translucent when fading or flashing (unk_28) when hit. The player (gPlayer) blinks while
- * gPlayerInvulnTimer counts down and is hidden in camera modes 3 and 4.
- */
-void ModelActor_Draw(Object *obj) {
-    s32 rotA[3][3];
-    s32 rotB[3][3];
-    f32 d[3];
-    SkaPose xf;
-    Mtx mtx;
-    Mtx *nodes = obj->nodeMtx;
-    Mtx *row;
-    s32 hidden = FALSE;
+/* Decides how ModelActor_Draw treats `obj` this frame (VIS_*): fades and culls it by camera
+ * distance per model slot (vid) and queues its shadow. Sets *hidden for the player in camera
+ * modes 3 and 4 and while it blinks, and *alpha while the falling player fades. */
+static s32 ModelActor_Visibility(Object *obj, s32 *hidden, s32 *alpha) {
     s32 fade = TRUE;
-    SkaAnim *anim = obj->skaAnim;
-    s32 alpha = -1;
-    ModelHeader *model;
-    s32 count;
-    s32 i; /* the player's camera distance, an actor's fade distance, then the node counter */
+    s32 dist;
 
     if (gPlayer == obj) {
         if (gCamera->unk_28 == 3 || gCamera->unk_28 == 4) {
-            hidden = TRUE;
+            *hidden = TRUE;
         }
     }
     if (gCamera->unk_28 == 4 && obj->visible != 0) {
@@ -210,9 +197,9 @@ void ModelActor_Draw(Object *obj) {
         case MSLOT_UNK_16:
         case MSLOT_UNK_17:
         case MSLOT_UNK_18:
-            i = obj->vars.actor.fadeDist;
+            dist = obj->vars.actor.fadeDist;
             gActorWeaponMtx = gActorSheathMtx = -1;
-            DISTANCE_FADE(i);
+            DISTANCE_FADE(dist);
             SOLID_WITH_SHADOW();
         case MSLOT_UNK_23:
         case MSLOT_UNK_24:
@@ -240,7 +227,7 @@ void ModelActor_Draw(Object *obj) {
             if (obj->shadowSize != 0.0f) {
                 QUEUE_SHADOW();
             }
-            goto draw;
+            return VIS_DRAW;
         case MSLOT_CYCLOPS:
             DISTANCE_FADE(5000);
             SOLID_WITH_SHADOW();
@@ -252,24 +239,24 @@ void ModelActor_Draw(Object *obj) {
             DISTANCE_FADE(1600);
             SOLID_WITH_SHADOW();
         case MSLOT_THIEF:
-            i = obj->vars.actor.fadeDist;
-            if (fade && obj->dist > i + FADE_LENGTH) {
-                goto cull;
+            dist = obj->vars.actor.fadeDist;
+            if (fade && obj->dist > dist + FADE_LENGTH) {
+                return VIS_CULL;
             }
             if (obj->anim == ANIM_THIEF_FLEE) {
                 obj->priority = 2;
                 if (obj->shadowSize != 0.0f) {
                     QUEUE_SHADOW();
                 }
-                goto draw;
+                return VIS_DRAW;
             }
-            if (fade && obj->dist > i) {
+            if (fade && obj->dist > dist) {
                 if (obj->priority == 2) {
                     obj->priority = 3;
-                    return;
+                    return VIS_LATER;
                 }
-                obj->alpha = 255 - (s32)((f32)(obj->dist - i) / FADE_LENGTH * 255.0f);
-                goto draw;
+                obj->alpha = 255 - (s32)((f32)(obj->dist - dist) / FADE_LENGTH * 255.0f);
+                return VIS_DRAW;
             }
             SOLID_WITH_SHADOW();
         case MSLOT_SATYR:
@@ -280,7 +267,7 @@ void ModelActor_Draw(Object *obj) {
             SOLID_WITH_SHADOW();
         case MSLOT_SCRIBE:
             if (obj->vars.npc.distanceFade == 0) {
-                goto draw;
+                return VIS_DRAW;
             }
             DISTANCE_FADE(2200);
             SOLID_WITH_SHADOW();
@@ -301,27 +288,59 @@ void ModelActor_Draw(Object *obj) {
             if (obj->vid != MSLOT_CHIRON && obj->shadowSize != 0.0f) {
                 QUEUE_SHADOW();
             }
-            goto draw;
+            return VIS_DRAW;
         case MSLOT_BIRD:
             if (Obj_OutsideCameraBox(obj, 26000.0f)) {
-                goto cull;
+                return VIS_CULL;
             }
-            goto draw;
+            return VIS_DRAW;
         case MSLOT_BRAXIS:
             if (Obj_OutsideCameraBox(obj, 30000.0f)) {
-                goto cull;
+                return VIS_CULL;
             }
             QUEUE_SHADOW();
-            goto draw;
+            return VIS_DRAW;
         case MSLOT_UNK_121:
-            goto draw;
+            return VIS_DRAW;
         default:
             if (Obj_OutsideCameraBox(obj, 20000.0f)) {
-                goto cull;
+                return VIS_CULL;
             }
             break;
     }
-draw:
+    return VIS_DRAW;
+}
+
+/*
+ * Draw callback of a model actor (ModelActor_Create): fades and culls it (ModelActor_Visibility),
+ * poses its skeleton from the animation, places it at its position and rotation, exports some
+ * node matrices (held items, attachment points) and draws it, translucent when fading or flashing
+ * (unk_28) when hit.
+ */
+void ModelActor_Draw(Object *obj) {
+    s32 rotA[3][3];
+    s32 rotB[3][3];
+    f32 d[3];
+    SkaPose xf;
+    Mtx mtx;
+    Mtx *nodes = obj->nodeMtx;
+    s32 hidden = FALSE;
+    SkaAnim *anim = obj->skaAnim;
+    s32 alpha = -1;
+    ModelHeader *model;
+    s32 count;
+    s32 i;
+
+    switch (ModelActor_Visibility(obj, &hidden, &alpha)) {
+        case VIS_LATER:
+            return;
+        case VIS_CULL:
+            if (obj->nodeMtx != NULL) {
+                free(obj->nodeMtx);
+                obj->nodeMtx = NULL;
+            }
+            return;
+    }
     d[0] = obj->worldPos[0] - gCamera->worldPos[0];
     d[1] = obj->worldPos[1] - gCamera->worldPos[1];
     d[2] = obj->worldPos[2] - gCamera->worldPos[2];
@@ -458,13 +477,6 @@ draw:
     gSPSegment(gDisplayListHead++, 1, OS_K0_TO_PHYSICAL(&nodes[count * gDisplayListIndex]));
     gSPDisplayList(gDisplayListHead++, obj->dl);
     TexState_Set(-1);
-    return;
-
-cull:
-    if (obj->nodeMtx != NULL) {
-        free(obj->nodeMtx);
-        obj->nodeMtx = NULL;
-    }
 }
 
 /*
@@ -479,7 +491,6 @@ void Obj_DrawAttached(Object *obj) {
     Mtx root;
     Mtx ident;
     SkaPose xf;
-    u8 unused[96];
     f32 mf[4][4];
     f32 pos[3];
     Mtx *mtx;
@@ -568,7 +579,6 @@ void ModelActor_DrawAttached(Object *obj) {
     SkaAnim *anim = obj->skaAnim;
     ModelHeader *model;
     Mtx *mtx;
-    Mtx *row;
     s32 count;
     s32 i;
 
@@ -919,7 +929,6 @@ u8 *Model_Convert(s32 slot, ModelHeader *rsp, u8 *dlStart) {
     ModelHeader *model = rsp;
     s32 debug = 0;
     u32 base = (u32)model;
-    s32 unused[8];
     s32 min[3];
     s32 max[3];
     s32 i;
@@ -1170,7 +1179,6 @@ u8 *Model_ConvertMode2(s32 slot, ModelHeader *rsp, u8 *dlStart) {
     ModelHeader *model = rsp;
     s32 debug = 0;
     u32 base = (u32)model;
-    s32 unused[8];
     s32 min[3];
     s32 max[3];
     s32 i;

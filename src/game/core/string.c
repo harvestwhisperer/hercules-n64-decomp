@@ -20,12 +20,11 @@ s32 strcmp(char *a, char *b) {
 
 u32 strlen(char *s) {
     s32 n = 0;
-loop:
-    if (*s++ == '\0') {
-        return n;
+
+    while (*s++ != '\0') {
+        n++;
     }
-    n++;
-    goto loop;
+    return n;
 }
 
 /* Returns the end of `dst`. */
@@ -39,14 +38,10 @@ char *memcpy(char *dst, char *src, s32 n) {
 }
 
 char *strchr(char *s, char c) {
-    char ch;
-loop:
-    ch = *s++;
-    if (ch != '\0') {
-        if (ch != c) {
-            goto loop;
+    for (; *s != '\0'; s++) {
+        if (*s == c) {
+            return s;
         }
-        return s - 1;
     }
     return NULL;
 }
@@ -177,17 +172,12 @@ void itoa(s32 value, char *buf, s32 base) {
 }
 
 char *strupr(char *s) {
-    char *p = s;
-    s32 c;
+    char *p;
 
-loop:
-    c = *p++;
-    if (c != '\0') {
-        if (c >= 'a' && c <= 'z') {
-            c -= 'a' - 'A';
+    for (p = s; *p != '\0'; p++) {
+        if (*p >= 'a' && *p <= 'z') {
+            *p -= 'a' - 'A';
         }
-        p[-1] = c;
-        goto loop;
     }
     return s;
 }
