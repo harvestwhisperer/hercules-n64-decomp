@@ -1,6 +1,6 @@
 # Hercules: The Legendary Journeys (N64) decompilation
 
-A research decompilation of *Hercules: The Legendary Journeys* for the Nintendo 64, covering
+A matching decompilation of *Hercules: The Legendary Journeys* for the Nintendo 64, covering
 the US and European releases and two prototype builds from one codebase.
 
 **Status:** all four versions rebuild byte-identically from one shared source tree. All game code
