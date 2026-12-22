@@ -14,6 +14,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+from decimal import Decimal
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -207,6 +208,8 @@ def c_float(raw: bytes, fmt: str) -> str:
         s = f"{v:.{p}g}"
         if struct.pack(">" + fmt, float(s)) == raw:
             break
+    if "e" in s and 1e-4 <= abs(v) < 1e7:
+        s = f"{Decimal(s):f}"
     if not re.search(r"[.e]", s):
         s += ".0"
     return s + ("f" if fmt == "f" else "")
