@@ -11,8 +11,8 @@ from the repo root as `PYTHONPATH=tools python3 -m libherc.<tool>`.
 under `assets/<ver>/` (generated, gitignored), and the build packs them back into the bytes the
 spec links. Every version rebuilds byte-identical from them, and an edited file changes the ROM:
 `make` sees the edit and packs again what holds it (on `master` the build then reports the ROM
-differs; on `dev` and `dev-qol` it is the ROM). `make setup` is the whole extraction: `make
-split`, then the research export (**Export**, below; about a minute a version).
+differs; on `dev` and `dev-qol` it is the ROM). `make extract` writes the
+research export (**Export**, below; about a minute a version).
 
 | ROM data | splat segment | files in `assets/<ver>/` | packed by |
 |---|---|---|---|
@@ -107,7 +107,7 @@ rebuilds what it packs into.
 
 ## Export
 
-`make extract` (part of `make setup`) or `PYTHONPATH=tools python3 -m libherc.extract` reads a ROM and writes each asset's original bytes, plus a converted
+`make extract` or `PYTHONPATH=tools python3 -m libherc.extract` reads a ROM and writes each asset's original bytes, plus a converted
 file where a standard format exists. Output goes to `assets/extract/<ver>/` (gitignored,
 regenerated at will). It is not under `assets/<ver>/` because `make split` empties that folder
 (splat's `asset_path`) before writing its own files. The export formats are views of the ROM: the

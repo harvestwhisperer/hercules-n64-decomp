@@ -27,13 +27,13 @@ identification; then readable C; then byte-matching C. Roadmap and status: `docs
 ## Build
 
 ```
-git submodule update --init                     # ultralib (SDK headers, libultra source)
-pip install --user -r tools/requirements.txt   # splat 0.50.1 etc. (Debian: add --break-system-packages)
-tools/setup/setup_sn.sh                         # SN toolchains into tools/sn/ (gitignored)
-tools/setup/setup_ultralib.sh                   # libgultra 2.0I in ultralib/build/ (downloads its GCC)
-tools/setup/setup_libmus.py                     # libmus source (proprietary, gitignored)
+make setup VERSION=us                           # fresh clone: installs what is missing (below), then make split
+pip install --user -r tools/requirements.txt   #   splat 0.50.1 etc. (Debian: add --break-system-packages)
+tools/setup/setup_sn.sh                         #   SN toolchains into tools/sn/ (gitignored)
+tools/setup/setup_libmus.py                     #   libmus source (proprietary, gitignored)
+tools/setup/setup_ultralib.sh                   #   the ultralib submodule, libgultra 2.0I in its build/ (downloads its GCC)
 make split VERSION=us && make VERSION=us        # also p1999, p2000, pal (needs a host cc for tools/deflate108)
-make setup VERSION=us                           # split + every asset in standard formats (assets/extract/us/)
+make extract VERSION=us                         # every asset in standard formats (assets/extract/us/), after a split
 make all-versions                               # split + build + verify all four
 make progress VERSION=us                        # matched-code report; tools/progress.py = all four
 ```
@@ -134,8 +134,8 @@ the assets it changes go in `overrides/<ver>/`, at the path the split gives them
   banks as AIFC samples (`assets/<ver>/audio/bankN/`) and the songs and sound effect banks as
   libmus text (`audio/*.mus`); the build packs them back (`libherc.rsc_pack` with zlib 1.0.8,
   `tools/deflate108/`; `libherc.banks`; `libherc.mus`). A new codec goes in `libherc/codecs.py` and must encode back to the same
-  bytes (the split keeps `.bin` otherwise). `make` packs again whatever was edited. `make setup` = `make split` + the research export
-  (`make extract`, or `PYTHONPATH=tools python3 -m libherc.extract [-v ver|all] [KIND ...]`:
+  bytes (the split keeps `.bin` otherwise). `make` packs again whatever was edited. The research export is
+  `make extract` (or `PYTHONPATH=tools python3 -m libherc.extract [-v ver|all] [KIND ...]`:
   `assets/extract/<ver>/`, PNG, AIFC + WAV, MIDI, glTF, JSON).
 - Splat disassembles with its `GCC` preset on purpose (SN64 preset emits asn64-only syntax).
 - `vram = rom + 0x7FFFF400` for the whole main segment in every version (no overlays).
