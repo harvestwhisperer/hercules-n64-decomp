@@ -186,7 +186,7 @@ tools/compare_func.py -t sn272 research/compiler/probe_nonleaf.c Game_Init Model
 | `gcc-2.7.2-sn0001/` | `cc1n64.exe` 2.7.2.SN32.3.7 Build 0001, `asn64.exe` (Psy-Q ASN64 2.56) |
 | `gcc-2.8.1-sn/` | `cc1n64.exe` 2.8.1 SN32 BUILD 4.0.0010, `asn64.exe` (SN ASN64 2.78); comparison only |
 | `psyq-obj-parser` | SN object → ELF, for the real-asn64 path |
-| `tools/modern-asn64/` | asn64 emulator in front of GNU as (from paperboy-n64, public domain; committed and extended) |
+| `tools/modern-asn64/` | asn64 emulator in front of GNU as ([RocketRet/modern-asn64](https://github.com/RocketRet/modern-asn64), public domain, as adapted by [paperboy-n64](https://github.com/marijnvdwerf/paperboy-n64); committed and extended) |
 
 The `.exe` files run under `wibo`.
 
@@ -194,7 +194,7 @@ The `.exe` files run under `wibo`.
 
 `cpp` → `wibo cc1n64.exe -quiet -O2 -G0` → `modern-asn64.py mips-linux-gnu-as -EB -march=vr4300 -G0`.
 The real asn64 cannot read splat's GNU-syntax `INCLUDE_ASM` bodies, so mixed C/asm TUs must
-go through `modern-asn64.py` (paperboy-n64 does the same). `compare_func.py` uses the same path by
+go through `modern-asn64.py`. `compare_func.py` uses the same path by
 default; `--as asn64` runs the real Psy-Q ASN64 2.56, which is close but not the game's exact
 assembler: it splits `s.d $f20` (a callee-saved FP register pair) into two `swc1`, while the ROM
 has one `sdc1`, as GNU as emits (`src/game/math/matrix`).

@@ -75,7 +75,7 @@ Tools: `tools/tu_scan.py` (per-gap evidence, `research/tu/<block>_text.tsv`),
   and `.bss` gaps before a 16-aligned static; jump tables within one object are only
   8-aligned, so a 4-byte `.rodata` pad is no boundary but an 8-byte one is.
 - [x] libsn moved out of the game code: `lib/libsn/src/host_io` (C) and `lib/libsn/src/host_exc`
-  (hand-written) (`docs/compiler.md`)
+  (hand-written; `docs/compiler.md`)
 - [x] names from the review applied through the journal: 23 TU ids (one from `RESOURCE.c`, the
   rest `tentative`), 140 symbols (16 `named` from their own messages, the rest `tentative`)
 - [x] `.bss` layout understood: per object, statics then the commons it declares first, in object

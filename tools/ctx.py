@@ -7,14 +7,16 @@ Preprocesses the TU as the build does (version define, -DM2CTX to empty INCLUDE_
 -DNON_MATCHING unless --matching), prunes it with decomp-permuter to the types, prototypes and
 globals the function uses, and replaces the function's body with a prototype. Default output: build/ctx/<func>-<ver>.c.
 
-Needs decomp-permuter (PERMUTER_DIR, default external/decomp-permuter) for its C pruner. Its
+Needs decomp-permuter (its checkout in $PERMUTER_DIR) for its C pruner. Its
 pycparser pass leaves Vtx/Mtx/Gfx as incomplete unions: fine for pointers, not for values.
 """
 import argparse, importlib.util, os, re, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PERM = Path(os.environ.get("PERMUTER_DIR", ROOT / "external/decomp-permuter"))
+if "PERMUTER_DIR" not in os.environ:
+    sys.exit("set PERMUTER_DIR to a checkout of github.com/simonlindholm/decomp-permuter")
+PERM = Path(os.environ["PERMUTER_DIR"])
 VM = {"us": "VERSION_US", "p1999": "VERSION_P1999", "p2000": "VERSION_P2000", "pal": "VERSION_PAL"}
 
 
