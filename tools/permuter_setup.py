@@ -4,7 +4,7 @@
     tools/permuter_setup.py <file.c> <func> [ver] [outdir]     (default build/permuter/<func>-<ver>)
     python3 $PERMUTER_DIR/permuter.py build/permuter/<func>-<ver> -j4 --best-only
 
-PERMUTER_DIR defaults to external/decomp-permuter (github.com/simonlindholm/decomp-permuter).
+PERMUTER_DIR is a checkout of github.com/simonlindholm/decomp-permuter.
 
 base.c   : the TU preprocessed with -DNON_MATCHING -DPERMUTER, pruned to the function
 target.o : the ROM asm of the function (asm/<ver>/nonmatchings/<tu>/<func>.s) assembled by GNU as
@@ -14,7 +14,9 @@ import os, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PERM = Path(os.environ.get("PERMUTER_DIR", ROOT / "external/decomp-permuter"))
+if "PERMUTER_DIR" not in os.environ:
+    sys.exit("set PERMUTER_DIR to a checkout of github.com/simonlindholm/decomp-permuter")
+PERM = Path(os.environ["PERMUTER_DIR"])
 sys.path.insert(0, str(PERM))
 import importlib.util
 spec = importlib.util.spec_from_file_location("perm_import", PERM / "import.py")

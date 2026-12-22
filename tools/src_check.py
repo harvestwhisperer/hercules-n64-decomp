@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Compile a library's original source (plus our patch) like the game and compare it with the ROM.
 
-    tools/src_check.py libmus [--src DIR] [--include DIR]... [--no-patch]
-    tools/src_check.py zlib   [--src DIR] [--no-patch]
+    tools/src_check.py libmus --src DIR [--include DIR]... [--no-patch]
+    tools/src_check.py zlib   --src DIR [--no-patch]
 
 Same pipeline as the game's C: cpp -> wibo cc1n64 -O2 -G0 -> tools/modern-asn64 + GNU as. Each
 object's .text is compared word for word with its TU in the us ROM; words covered by a relocation
@@ -11,11 +11,10 @@ rounded up to 16, are compared with its pieces in config/us (tools/sect_split.py
 if anything differs.
 
 Sources (not in this repo):
-  libmus  libmus 3.14 lib-src, default external/libmus-3.14/lib-src, with ultralib
-          headers from external/ultralib/include (the patched copy is lib/libmus/src)
+  libmus  lib/libmus/src, where tools/setup/setup_libmus.py has already made our changes; headers
+          default to the ultralib submodule's
   zlib    zlib 1.0.8 (https://zlib.net/fossils/zlib-1.0.8.tar.gz, sha256
-          a2a6982e7564f7caccd5584fc36d58ea1f1225087fde4940506883ee648e4d9e), unpacked; default
-          ~/src/zlib-1.0.8 (the patched copy is lib/zlib/src). lib/zlib/include has the libc headers it needs.
+          a2a6982e7564f7caccd5584fc36d58ea1f1225087fde4940506883ee648e4d9e), unpacked (the patched copy is lib/zlib/src). lib/zlib/include has the libc headers it needs.
 Patch: research/zlib/hercules-vs-1.0.8.patch (what Hercules changed in the source).
 """
 from __future__ import annotations
@@ -31,17 +30,14 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-HOME = Path.home()
 LIBS = {
     "libmus": dict(
         objects=["player", "player_fx", "aud_dma", "aud_sched", "aud_thread", "aud_samples", "lib_memory"],
-        src=ROOT / "external/libmus-3.14/lib-src",
-        include=[ROOT / "external/ultralib/include", ROOT / "external/ultralib/include/PR"],
+        include=[ROOT / "ultralib/include", ROOT / "ultralib/include/PR"],
         patch=None,  # tools/setup/setup_libmus.py has made our changes
         tu="lib/libmus/src/"),
     "zlib": dict(
         objects=["uncompr", "inflate", "adler32", "infblock", "infcodes", "inftrees", "infutil", "inffast", "zutil"],
-        src=HOME / "src/zlib-1.0.8",
         include=[ROOT / "lib/zlib/include"],
         patch=ROOT / "research/zlib/hercules-vs-1.0.8.patch",
         tu="lib/zlib/src/"),
@@ -108,9 +104,8 @@ def build(lib: str, src_dir: Path, includes: list[Path], out: Path, patch: bool 
     return objs
 
 
-def source_args(lib: str, src: Path | None, include: list[Path] | None) -> tuple[Path, list[Path]]:
+def source_args(lib: str, src_dir: Path, include: list[Path] | None) -> tuple[Path, list[Path]]:
     cfg = LIBS[lib]
-    src_dir = src or cfg["src"]
     if not src_dir.is_dir():
         sys.exit(f"{src_dir} missing (see tools/src_check.py --help for where to get the source)")
     return src_dir, include or cfg["include"]
@@ -119,7 +114,7 @@ def source_args(lib: str, src: Path | None, include: list[Path] | None) -> tuple
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("lib", choices=sorted(LIBS))
-    ap.add_argument("--src", type=Path)
+    ap.add_argument("--src", type=Path, required=True)
     ap.add_argument("--include", type=Path, action="append")
     ap.add_argument("--no-patch", action="store_true")
     a = ap.parse_args()

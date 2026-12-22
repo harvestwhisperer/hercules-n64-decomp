@@ -37,7 +37,6 @@ from pathlib import Path
 import rabbitizer
 
 ROOT = Path(__file__).resolve().parents[1]
-HOME = Path.home()
 VRAM_TO_ROM = 0x7FFFF400  # main segment: rom = vram - 0x7FFFF400 (all versions)
 BASEROMS = {"us": "baserom.z64", "p1999": "prototype-1999.z64", "p2000": "prototype-2000.z64", "pal": "baserom-pal.z64"}
 VERSION_MACRO = {"us": "VERSION_US", "p1999": "VERSION_P1999", "p2000": "VERSION_P2000", "pal": "VERSION_PAL"}
@@ -45,8 +44,6 @@ VERSION_MACRO = {"us": "VERSION_US", "p1999": "VERSION_P1999", "p2000": "VERSION
 SN_KITS = {"sn272": ROOT / "tools/sn/gcc-2.7.2-sn0001", "sn281": ROOT / "tools/sn/gcc-2.8.1-sn"}
 SN_PARSER = ROOT / "tools/sn/psyq-obj-parser"
 MODERN_ASN64 = ROOT / "tools/modern-asn64/modern-asn64.py"
-KMC_DIR = Path(os.environ.get("KMC_DIR", ROOT / "external/toolchains/gcc-2.7.2"))
-EGCS_CC1 = Path(os.environ.get("EGCS_CC1", ROOT / "external/toolchains/gcc-egcs-1.1.1/cc1"))
 CROSS = os.environ.get("CROSS", "mips-linux-gnu-")
 
 DEFAULT_OPT = "-O2"
@@ -73,6 +70,12 @@ def preprocess(src: Path, ver: str, out: Path, defines: list[str] = ()) -> None:
           *(f"-D{d}" for d in defines), str(src), "-o", str(out)], "cpp")
 
 
+def env_path(name: str, what: str) -> Path:
+    if name not in os.environ:
+        sys.exit(f"set {name} to {what}")
+    return Path(os.environ[name])
+
+
 def compile_obj(tc: str, asm: str, opt: list[str], i_file: Path, tmp: Path) -> Path:
     s_file, o_file = tmp / "out.s", tmp / "out.o"
     if tc in SN_KITS:
@@ -86,11 +89,13 @@ def compile_obj(tc: str, asm: str, opt: list[str], i_file: Path, tmp: Path) -> P
             must([sys.executable, str(MODERN_ASN64), f"{CROSS}as", str(s_file), "-EB", "-march=vr4300",
                   "-mtune=vr4300", "-G0", "-o", str(o_file)], "modern-asn64")
     elif tc == "kmc":
-        must([str(KMC_DIR / "cc1"), "-quiet", *opt, "-G0", "-mips3", "-mgp32", "-mfp32", str(i_file),
+        kmc = env_path("KMC_DIR", "a folder with KMC GCC 2.7.2's cc1 and as")
+        must([str(kmc / "cc1"), "-quiet", *opt, "-G0", "-mips3", "-mgp32", "-mfp32", str(i_file),
               "-o", str(s_file)], "kmc cc1")
-        must([str(KMC_DIR / "as"), "-EB", "-G", "0", "-mips3", str(s_file), "-o", str(o_file)], "kmc as")
+        must([str(kmc / "as"), "-EB", "-G", "0", "-mips3", str(s_file), "-o", str(o_file)], "kmc as")
     elif tc == "egcs":
-        r = run([str(EGCS_CC1), "-meb", "-quiet", *opt, "-G0", "-mno-abicalls", "-mhard-float",
+        egcs = env_path("EGCS_CC1", "an egcs 1.1.1 cc1")
+        r = run([str(egcs), "-meb", "-quiet", *opt, "-G0", "-mno-abicalls", "-mhard-float",
                  "-mcpu=vr4300", "-mips3", str(i_file), "-o", str(s_file)])
         if not s_file.exists() or s_file.stat().st_size == 0:  # exits nonzero on a harmless -mcpu note
             sys.exit(f"egcs cc1 failed:\n{r.stderr}")
