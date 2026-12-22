@@ -3,11 +3,9 @@
 A matching decompilation of *Hercules: The Legendary Journeys* for the Nintendo 64, covering
 the US and European releases and two prototype builds from one codebase.
 
-**Status:** all four versions rebuild byte-identically from one shared source tree. All game code
-is C, split into 58 translation units; over 90% of game functions match, and the rest is readable
-C under `NON_MATCHING` (the build uses the ROM's asm for those). libmus and zlib are their original
-sources plus small patches, libgcc and libsn's host I/O are matching C, and libultra is linked
-from ultralib. Current numbers: `make progress`; plan and status: `docs/roadmap.md`.
+**Status:** all four versions rebuild byte-identically from from the C code with one shared source tree. 
+libmus and zlib are their original sources plus small patches, libgcc and libsn's host I/O are matching C, 
+and libultra is linked from ultralib.
 
 | Version | ROM file (not included) | sha1 |
 |---|---|---|
@@ -15,6 +13,10 @@ from ultralib. Current numbers: `make progress`; plan and status: `docs/roadmap.
 | Europe retail | `baserom-pal.z64` | `d2e26f4aecf488f87e1ab36395280385b060d229` |
 | Prototype ("1999") | `prototype-1999.z64` | `be4b9ea4c81b1555d1099fb4815409e56d09368e` |
 | Prototype ("2000") | `prototype-2000.z64` | `f00eca97139ba1df4b1ca97c69e2cd5c6960f4a3` |
+
+## AI Disclosure
+
+The game was 100% decompiled via Claude Opus with some human guidance and project scaffolding.
 
 ## Setup
 
@@ -39,6 +41,11 @@ exception layer) and libultra (linked from ultralib's source); "matched" counts 
 Layout: game code in `src/`, libraries in `lib/<lib>/src/` (libmus, zlib, gcc, libsn); libultra is
 linked from the `ultralib` submodule's libgultra 2.0I archive; `asm/<version>/` is generated per
 version and pulled in by `INCLUDE_ASM`.
+
+## Modding
+
+Modding is supported via the dev (basic shiftability with no code changes) and dev-qol (shiftability with some quality 
+of life fixes) branches.
 
 ## Documentation
 
