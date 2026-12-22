@@ -130,7 +130,7 @@ Dependencies: `n64img`, `pypng` and `PyYAML`, all installed with splat
 
 Modules: `romdata.py` (ROM, splat segments, atlas lookups; the archive through `tools/rsc.py`),
 `images.py`, `audio.py`, `vadpcm.py` (bank parser, VADPCM decoder, AIFC/WAV writers, ported from
-hm64-decomp's `tools/libhm64/audio/wavetable`), `songs.py`, `mojo.py`, `dialog.py`,
+[hm64-decomp](https://github.com/harvestwhisperer/hm64-decomp)'s `tools/libhm64/audio/wavetable`), `songs.py`, `mojo.py`, `dialog.py`,
 `strings.py` (also the font's text decoding, shared with `dialog.py`), `models.py` (model
 replay, node matrices, glTF writer, which code loads which model), `gfx.py` (the F3DEX2 display
 list `Model_Convert` builds, as gbi macros), `ska.py` (animation decoder, which model an

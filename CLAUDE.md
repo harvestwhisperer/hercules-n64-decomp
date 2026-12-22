@@ -88,7 +88,8 @@ the assets it changes go in `overrides/<ver>/`, at the path the split gives them
 
 - Game code: SN `cc1n64` 2.7.2 Build 0001, `-O2 -G0`, asn64 (`docs/compiler.md`). Mixed C +
   `INCLUDE_ASM` must assemble via `tools/modern-asn64/modern-asn64.py` + GNU as (committed,
-  public domain, from paperboy-n64; extended here where asn64's expansions differ).
+  public domain; from github.com/RocketRet/modern-asn64 via github.com/marijnvdwerf/paperboy-n64,
+  extended here where asn64's expansions differ).
 - Build: `make -j16 VERSION=<ver>`; C goes `cpp → wibo cc1n64 -O2 -G0 → modern-asn64 + GNU as`
   (`include/include_asm.h` sets `gp=64` around included asm so 64-bit `ld/sd` stay intact).
 - libultra is not compiled here: each object is an `ultralib` segment (`tools/splat_ext/ultralib.py`)
