@@ -1,6 +1,6 @@
 # Hercules: The Legendary Journeys (N64) decompilation
 #
-#   make setup   [VERSION=us|pal]               split, then the research export (assets/extract/<ver>/)
+#   make setup   [VERSION=us|pal]               prepare the first build: tools, libraries, split
 #   make split   [VERSION=...]                  regenerate asm/ + assets/ with splat
 #   make         [VERSION=...]                  build the ROM: shiftable (code, data and assets
 #                                               free to move), padded, header CRC recomputed
@@ -30,8 +30,8 @@ VERSION_DEFINE_pal   := VERSION_PAL
 ifeq ($(BASEROM),)
 $(error Unknown VERSION '$(VERSION)'; expected one of: $(VERSIONS))
 endif
-ifeq ($(wildcard lib/libmus/src/player.c),)
-$(error Missing lib/libmus/src; run tools/setup/setup_libmus.py)
+ifeq ($(filter setup clean distclean,$(MAKECMDGOALS))$(wildcard lib/libmus/src/player.c),)
+$(error Missing lib/libmus/src; run 'make setup')
 endif
 
 BASENAME  := hercules.$(VERSION)
@@ -106,8 +106,10 @@ O_FILES := $(sort $(shell $(SPEC_CPP) $(SPEC) 2>/dev/null | $(SPEC_SUBST) | \
 
 all: $(ROM)
 
-setup: split
-	$(MAKE) --no-print-directory extract VERSION=$(VERSION)
+# everything the first build needs: tools, library sources, libultra (whatever is missing), then the split
+setup:
+	@PYTHON="$(PYTHON)" tools/setup/setup.sh $(BASEROM)
+	@$(MAKE) --no-print-directory split VERSION=$(VERSION)
 
 split:
 	$(PYTHON) tools/atlas/atlas.py gen

@@ -20,19 +20,21 @@ The game was 100% decompiled via Claude Opus with some human guidance and projec
 
 ## Setup
 
-Requirements: `mips-linux-gnu-` binutils, Python 3, [wibo](https://github.com/decompals/wibo)
+Requirements: `mips-linux-gnu-` binutils and cpp, a host C compiler, curl, Python 3 with pip, [wibo](https://github.com/decompals/wibo)
 (for the SN toolchain).
 
 ```
-pip install --user -r tools/requirements.txt
-tools/setup/setup_sn.sh          # SN Systems toolchains (see the script for sources)
-tools/setup/setup_ultralib.sh    # libgultra 2.0I from the ultralib submodule (downloads its GCC)
-tools/setup/setup_libmus.py      # downloads the libmus source
 # place the ROMs in the repo root
+make setup                       # installs what is missing, then splits the us ROM
+make -j                          # build and verify us
 make all-versions                # split + build + verify every version
 ```
 
-Single version: `make split VERSION=us && make -j VERSION=us` (`us`, `pal`, `p1999`, `p2000`).
+`make setup` installs the Python packages (`tools/requirements.txt`) and runs the scripts in
+`tools/setup/`: `setup_sn.sh` downloads the SN Systems toolchains, `setup_libmus.py` the libmus
+source, and `setup_ultralib.sh` builds libgultra 2.0I from the ultralib submodule (it downloads its
+GCC). Another version: `make setup VERSION=pal && make -j VERSION=pal` (`us`, `pal`, `p1999`,
+`p2000`).
 
 Progress: `make progress VERSION=us` reports matched code for one version; `tools/progress.py`
 reports all four. Both need `make split` first. "done" counts matched C, hand-written asm (the boot stub and libsn's

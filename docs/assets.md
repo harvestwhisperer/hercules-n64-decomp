@@ -13,8 +13,8 @@ spec links. On `master` every version rebuilds byte-identical from them; on `dev
 is zeros (below), so the assets differ from the ROM's in it. An edited file changes the ROM:
 `make` sees the edit and packs again what holds it (on `master` the build then reports the ROM
 differs; on `dev` and `dev-qol` it is the ROM, and `make verify` reports an edit only in the image
-data in the C, which is before the end of the code). `make setup` is the whole extraction: `make
-split`, then the research export (**Export**, below; about a minute a version).
+data in the C, which is before the end of the code). `make extract` writes the research export
+(**Export**, below; about a minute a version).
 
 | ROM data | splat segment | files in `assets/<ver>/` | packed by |
 |---|---|---|---|
@@ -113,7 +113,7 @@ rebuilds what it packs into.
 
 ## Export
 
-`make extract` (part of `make setup`) or `PYTHONPATH=tools python3 -m libherc.extract` reads a ROM and writes each asset's original bytes, plus a converted
+`make extract` or `PYTHONPATH=tools python3 -m libherc.extract` reads a ROM and writes each asset's original bytes, plus a converted
 file where a standard format exists. Output goes to `assets/extract/<ver>/` (gitignored,
 regenerated at will). It is not under `assets/<ver>/` because `make split` empties that folder
 (splat's `asset_path`) before writing its own files. The export formats are views of the ROM: the
