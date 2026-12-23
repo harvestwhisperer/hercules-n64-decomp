@@ -25,6 +25,7 @@ static WalkPath sSerenaPath[1]; /* scripted walk path */
 #include "src/game/core/rumble.h"
 #include "src/game/core/string.h"
 #include "src/game/actors/thief.h"
+#include "src/game/world/collision.h"
 #include "src/game/world/game.h"
 #include "src/game/math/mathutil.h"
 #include "src/game/gfx/draw2d.h"
@@ -1757,7 +1758,7 @@ s32 Serena_ScanContacts(Object *obj) {
 
 /* Hit taken from `attacker` (health before the hit `health`): stagger (animation 0x6B), adding
  * the damage to knockdownDamage; from 300 accumulated, knocked down (0x6C from the front, else 0x6D).
- * Returns 1 when knocked down or already down; with no health left it has no return value. */
+ * Returns 1 when knocked down or already down, 0 otherwise. */
 s32 Serena_TakeHit(Object *attacker, Object *obj, s32 health) {
     s32 ret;
 
@@ -1788,6 +1789,7 @@ s32 Serena_TakeHit(Object *attacker, Object *obj, s32 health) {
         obj->vars.serena.actionState = 7;
         return ret;
     }
+    return 0;
 }
 
 /* Update while the controls are locked: plays animation 0x62 and stays on the floor. */

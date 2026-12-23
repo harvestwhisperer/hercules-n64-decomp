@@ -154,3 +154,17 @@ tested in play.
   `dlchest.dlg` (11) and `dlfores.dlg` (1) for `us` and `pal` test `count(ITEM_…) > 0` where
   they tested `currentItem == ITEM_…`. Every unlock path sets the count to −1 or (the Thrace key,
   which is kept) leads to the same question as the already-used branch.
+
+### Fade that never ended
+
+`Fade_Update` steps the dissolve twice a frame, but took "all shown" only from the first step and
+"all hidden" only from the second. At a steady 60 frames a second the last entry always came in the
+second step: after the logos the screen stayed black and the title never loaded (seen with the SN
+build of this branch in mupen64plus). It takes either result from either step.
+
+### PAL icon table overrun
+
+`gIconTable` had 274 entries in both versions, but PAL's extra pause title moves the later icons up
+by two, to slot 275. The last two were written over the variables after the table: in this branch's
+layout `gPlayer` and `gSectorWeather`, so the PAL build crashed in `Area_Enter` before the title. It
+has `ICON_COUNT` entries (`include/ids/slots.h`), 276 in PAL.

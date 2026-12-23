@@ -52,7 +52,7 @@ f32 gProjScale; /* projection scale (focal length in pixels) */
 f32 gCameraFov; /* field of view (degrees) */
 s32 gHercWeaponMtxLocal;
 char gChestDialogNames[16][0x18]; /* chest dialog names "DLCHEST_<area>_<i>" (Area_MakeDialogNames) */
-s32 gIconTable[274]; /* resource IDs of images and their TLUTs; [gItems[i].icon], [+1]: item i's icon */
+s32 gIconTable[ICON_COUNT]; /* resource IDs of images and their TLUTs; [gItems[i].icon], [+1]: item i's icon */
 Object *gPlayer; /* player object */
 s32 gSectorWeather; /* weather intensity of the current sector (0..255) */
 s32 gWarriorAnimSet1Loaded; /* animation set of Warrior_LoadAnimSet1 loaded */

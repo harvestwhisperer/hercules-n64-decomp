@@ -26,6 +26,7 @@ static WalkPath sHerculesPaths[8]; /* scripted walk paths */
 #include "src/game/core/rumble.h"
 #include "src/game/core/string.h"
 #include "src/game/actors/thief.h"
+#include "src/game/world/collision.h"
 #include "src/game/world/game.h"
 #include "src/game/math/mathutil.h"
 #include "src/game/world/motion.h"

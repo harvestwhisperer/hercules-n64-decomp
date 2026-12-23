@@ -370,7 +370,7 @@ s32 Dissolve_Update(s32 imageId, s32 tlutId, s32 dir, s32 speed, s32 cmd) {
             s32 color = tlut[i] & ~1;
             tlut[i] = color;
         }
-        return;
+        return 0;
     }
     width = 64;
     texels = rsc_get_data(sDissolveImage);

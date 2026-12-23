@@ -27,12 +27,12 @@ u32 strlen(char *s) {
     return n;
 }
 
-/* Returns the end of `dst`. */
 char *memcpy(char *dst, char *src, s32 n) {
+    char *d = dst;
     s32 i;
 
     for (i = 0; i < n; i++) {
-        *dst++ = *src++;
+        *d++ = *src++;
     }
     return dst;
 }
@@ -67,12 +67,12 @@ char *memmove(char *dst, char *src, s32 n) {
     return dst;
 }
 
-/* Returns the end of `dst`. */
 char *memset(char *dst, s32 c, s32 n) {
+    char *d = dst;
     s32 i;
 
     for (i = 0; i < n; i++) {
-        *dst++ = c;
+        *d++ = c;
     }
     return dst;
 }

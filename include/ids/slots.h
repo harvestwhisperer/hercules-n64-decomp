@@ -622,5 +622,6 @@
 #define ICON_SPLASH_1      ICON(271)
 #define ICON_SPLASH_2      ICON(272)
 #define ICON_SPLASH_3      ICON(273)
+#define ICON_COUNT         ICON(274)
 
 #endif

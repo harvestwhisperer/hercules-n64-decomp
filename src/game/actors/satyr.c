@@ -959,7 +959,7 @@ void Arrow_Update(Object *arrow) {
     f32 step[3];
     f32 toTarget[3];
     Object *target;
-    s32 landed;
+    s32 landed = TRUE; /* a stuck arrow stays landed */
     s32 dist;
     s32 health;
     f32 *pos;

@@ -133,6 +133,7 @@ void Fade_Update(void) {
     u8 color[4] = { 0, 0, 0, 0 };
     s32 step = gDeltaFrames;
     s32 level;
+    s32 done;
 
     if (step > 17) {
         step = 17;
@@ -160,9 +161,14 @@ void Fade_Update(void) {
             }
             break;
         case FADE_DISSOLVE:
-            if (Dissolve_Update(0, 0, 0, 0, DISSOLVE_STEP) == 1) {
+            /* Two steps a frame; either can be the last one. */
+            done = Dissolve_Update(0, 0, 0, 0, DISSOLVE_STEP);
+            if (done == 0) {
+                done = Dissolve_Update(0, 0, 0, 0, DISSOLVE_STEP);
+            }
+            if (done == 1) {
                 gFadeState = FADE_DISSOLVE_DONE;
-            } else if (Dissolve_Update(0, 0, 0, 0, DISSOLVE_STEP) == 2) {
+            } else if (done == 2) {
                 gFadeState = FADE_NONE;
             }
             break;

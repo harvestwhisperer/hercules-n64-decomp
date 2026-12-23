@@ -14,7 +14,7 @@ static s32 sCurSong; /* loaded song, -1 = none */
 static s32 sSongTempo; /* song tempo */
 static OSThread sAudioThread; /* audio thread, followed by its 0x800-byte stack */
 static s32 sAudioStack[512];
-static ThreadCmd sAudioCmdRing[16]; /* command ring; its address is the stack top */
+static ThreadCmd sAudioCmdRing[16]; /* command ring */
 static s32 sAudioCmdNext; /* next command slot */
 static s32 D_801044C4;
 static s32 D_801044C8;
@@ -156,7 +156,7 @@ void Audio_Init(void) {
     D_801044C4 = 0;
     sAudioCmdNext = 0;
     osCreateMesgQueue(&sAudioCmdQueue, sAudioCmdMesgBuf, 16);
-    osCreateThread(&sAudioThread, 4, Audio_ThreadMain, NULL, sAudioCmdRing, 15);
+    osCreateThread(&sAudioThread, 4, Audio_ThreadMain, NULL, sAudioStack + ARRAY_COUNT(sAudioStack), 15);
     osStartThread(&sAudioThread);
 }
 
@@ -877,6 +877,7 @@ s32 Audio_GetSfxVolume(s32 bank, s32 fx) {
         case 2:
             return gSfxVolumes2[fx];
     }
+    return 0;
 }
 
 /* Sets the volume of effect fx of a bank. */

@@ -5,7 +5,7 @@
 /* .bss in link order, ahead of the headers: cc1n64 emits commons in order of first declaration. */
 static OSThread sRumbleThread; /* thread, followed by its 0x800-byte stack */
 static s32 sRumbleStack[512];
-static ThreadCmd sRumbleCmdRing[4]; /* command ring; its address is the stack top */
+static ThreadCmd sRumbleCmdRing[4]; /* command ring */
 static s32 sRumbleCmdNext; /* next command slot */
 static s32 D_80145DA4;
 static ThreadCmd sRumbleTickMsg; /* timer tick message (command 0) */
@@ -36,7 +36,7 @@ void Rumble_Init(void) {
     sRumbleTickMsg.cmd = 0;
     sRumbleTickMsg.arg = 0;
     osCreateMesgQueue(&sRumbleQueue, sRumbleMesgBuf, 4);
-    osCreateThread(&sRumbleThread, 5, Rumble_ThreadMain, NULL, sRumbleCmdRing, 15);
+    osCreateThread(&sRumbleThread, 5, Rumble_ThreadMain, NULL, sRumbleStack + ARRAY_COUNT(sRumbleStack), 15);
     osStartThread(&sRumbleThread);
     osSetTimer(&sRumbleTimer, OS_USEC_TO_CYCLES(25000), OS_USEC_TO_CYCLES(25000), &sRumbleQueue, &sRumbleTickMsg);
 }

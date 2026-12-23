@@ -33,7 +33,7 @@ extern f32 gProjScale;           /* projection scale (focal length in pixels) */
 extern f32 gCameraFov;           /* field of view (degrees) */
 extern char gChestDialogNames[16][0x18]; /* chest dialog names "DLCHEST_<area>_<i>" (Area_MakeDialogNames) */
 extern Object *gModelSlotObj[0x38]; /* object of each model slot */
-extern s32 gIconTable[274];         /* resource IDs of images and their TLUTs; [gItems[i].icon], [+1]: item i's icon */
+extern s32 gIconTable[ICON_COUNT];  /* resource IDs of images and their TLUTs; [gItems[i].icon], [+1]: item i's icon */
 extern Object *gPlayer;       /* player object */
 extern s32 gWarriorAnimSet1Loaded;           /* animation set of Warrior_LoadAnimSet1 loaded */
 extern s32 gShadowCount;           /* entries in gShadowObjects */

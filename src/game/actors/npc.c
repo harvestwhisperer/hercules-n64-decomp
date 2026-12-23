@@ -684,6 +684,7 @@ s32 Dummy_Hit(Object *obj, Object *attacker, s32 *range, s32 maxDist, s32 damage
         }
         return hit;
     }
+    return 0;
 }
 
 /* Knocked over (knockState): slides along throwHeading for slideFrames frames while tipping rotX to

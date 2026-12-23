@@ -811,7 +811,6 @@ void fatal_error(char *fmt, ...) {
     for (i = 255; i >= 0; i--) {
         buf[i] = 0;
     }
-    /* ap steps through the 4-byte argument slots after fmt; a char sits in a slot's last byte. */
     va_start(ap, fmt);
     while (*fmt != '\0') {
         if (*fmt == '%') {
@@ -819,27 +818,23 @@ void fatal_error(char *fmt, ...) {
             switch (*fmt) {
                 case 'C':
                 case 'c':
-                    ap += 4;
-                    *out++ = ap[3];
+                    *out++ = va_arg(ap, s32);
                     break;
                 case 's':
-                    ap += 4;
-                    s = *(char **)ap;
+                    s = va_arg(ap, char *);
                     memcpy(out, s, strlen(s) + 1);
                     out += strlen(out);
                     break;
                 case 'd':
-                    ap += 4;
-                    itoa(*(s32 *)ap, out, 10);
+                    itoa(va_arg(ap, s32), out, 10);
                     out += strlen(out);
                     break;
                 case 'x':
-                    ap += 4;
-                    itoa(*(s32 *)ap, out, 16);
+                    itoa(va_arg(ap, s32), out, 16);
                     out += strlen(out);
                     break;
                 default:
-                    ap += 4;
+                    (void)va_arg(ap, s32);
                     break;
             }
             fmt++;
@@ -854,6 +849,7 @@ void fatal_error(char *fmt, ...) {
             *out++ = c;
         }
     }
+    va_end(ap);
     *out = '\0';
     DebugPrintf("\n\n%s\n\n", buf);
     gDisplayListIndex ^= 1;

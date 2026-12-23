@@ -17,7 +17,7 @@ char *sprintf(char *buf, char *fmt, ...) {
             switch (*fmt) {
                 case 'C':
                 case 'c':
-                    *p++ = va_arg(ap, char);
+                    *p++ = va_arg(ap, s32);
                     break;
                 case 's':
                     s = va_arg(ap, char *);

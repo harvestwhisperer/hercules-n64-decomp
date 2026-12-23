@@ -997,7 +997,7 @@ void DazeFx_Update(Object *obj) {
  * whose position is within obj's box (half sizes `rangeX`, `rangeY`, `rangeZ`) and horizontal
  * distance `dist`, each widened by the actor's size; pushes it out of obj and applies the
  * actor's contact handler with `damage` (OBJ_TYPE_FIRE instead hurts obj). Returns that actor,
- * NULL if none; on the skipped frames it returns no value. */
+ * NULL if none or on the skipped frames. */
 Object *Obj_BumpActors(Object *obj, s32 rangeX, s32 rangeY, s32 rangeZ, s32 dist, s32 damage) {
     Object *other;
     Object *first;
@@ -1114,6 +1114,7 @@ Object *Obj_BumpActors(Object *obj, s32 rangeX, s32 rangeY, s32 rangeZ, s32 dist
         }
         return NULL;
     }
+    return NULL;
 }
 
 /* Turns obj's heading toward `target` by AngleApproach steps of `speed`. */
@@ -1312,6 +1313,7 @@ s32 Spawner_Contact(Object *obj, Object *other, s32 damage, s32 arg3, s32 arg4) 
         result |= 1;
         return result;
     }
+    return 0;
 }
 
 /* Hit handler of the level objects held in gAstrGong0..gAstrGong2 (only flinch, set
@@ -1348,6 +1350,7 @@ s32 ScriptObj_Contact(Object *obj, Object *other, s32 damage, s32 arg3, s32 arg4
         }
         return result;
     }
+    return 0;
 }
 
 /* Whether the object's (x, z) lies inside sector number `sector` (even-odd test against the
@@ -1737,10 +1740,8 @@ s32 Obj_InHitArc(Object *a, Object *b, s32 dir, s32 angle) {
             a->rotY = heading;
             return result;
         }
-        /* dir 1 returns nothing; callers get the 1 left in $v0 */
-    } else {
-        return TRUE;
     }
+    return TRUE;
 }
 
 /* Takes one of the player's attacker slots (attackerSlots) unless the object holds one already
@@ -2200,8 +2201,8 @@ void Obj_FallToFloor(Object *obj) {
 /* Contact between `other` and this solid object: per size class kind, `other` is pushed out
  * when within the class's x/z/y extents and distance; with `damage` (kind 7 only) it is also
  * hit (Obj_TakeDamage) when facing the object. Outside the extents but within `range` (x, y,
- * z) and `maxDist` it is not pushed. Returns 1 when a hit was dealt; bails out (no value)
- * while the object is inactive (draw Obj_NoOp). */
+ * z) and `maxDist` it is not pushed. Returns 1 when a hit was dealt, 0 otherwise and while the
+ * object is inactive (draw Obj_NoOp). */
 s32 Solid_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damage) {
     s32 result = 0;
     s32 push = TRUE;
@@ -2216,7 +2217,7 @@ s32 Solid_Contact(Object *obj, Object *other, s32 *range, s32 maxDist, s32 damag
         return 0;
     }
     if (obj->draw == Obj_NoOp) {
-        return;
+        return 0;
     }
     switch (obj->vars.throwable.kind) {
         case 0:
