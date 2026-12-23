@@ -3,7 +3,7 @@
 #include "src/game/world/motion.h"
 
 static char sDigitChars[32] = "0123456789ABCDEF"; /* "0123456789ABCDEF" */
-u8 gFont0Glyphs[24192] = {
+u8 gFont0Glyphs[24192] ALIGNED(8) = {
 #include "assets/code/gFont0Glyphs.inc.c"
 };
 

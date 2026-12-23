@@ -35,7 +35,7 @@ static s32 sTextY; /* text cursor y */
 #define FONT0_GLYPHS 108
 #endif
 
-static u8 gFontDigitsGlyphs[0x460] = {
+static u8 gFontDigitsGlyphs[0x460] ALIGNED(8) = {
 #include "assets/code/gFontDigitsGlyphs.inc.c"
 };
 static Font gFont0 = { 16, 12, 10, gFont0Glyphs, Text_PutChar }; /* font 0: 16x12 glyphs from ' ' */

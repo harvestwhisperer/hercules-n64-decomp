@@ -13,7 +13,7 @@ static musHandle sSongHandle; /* playing song */
 static s32 sCurSong; /* loaded song, -1 = none */
 static s32 sSongTempo; /* song tempo */
 static OSThread sAudioThread; /* audio thread, followed by its 0x800-byte stack */
-static s32 sAudioStack[512];
+static s32 sAudioStack[512] ALIGNED(8);
 static ThreadCmd sAudioCmdRing[16]; /* command ring */
 static s32 sAudioCmdNext; /* next command slot */
 static s32 D_801044C4;
@@ -26,16 +26,16 @@ static OSMesgQueue sAudioTaskDoneQueue; /* audio task done */
 static s32 D_80104518[2];
 static OSMesg sAudioRetraceMesgBuf[4];
 static OSMesg sAudioTaskDoneMesgBuf[4];
-static u8 sSfxBank0[4048]; /* effect bank 0 (bank2_tbl) */
-static u8 sSfxBank1[4200]; /* effect bank 1 (bank3_tbl) */
-static u8 sSfxBank2[2704]; /* effect bank 2 (bank4_tbl) */
-static u8 sSfxPtrBank0[25800]; /* bank2 pointer table */
-static u8 sSfxPtrBank1[25304]; /* bank3 pointer table */
-static u8 sSfxPtrBank2[16000]; /* bank4 pointer table */
-static u8 sSongBuffer[18600]; /* loaded song */
-static u8 sAudioHeap[131104]; /* libmus heap */
+static u8 sSfxBank0[4048] ALIGNED(16); /* effect bank 0 (bank2_tbl) */
+static u8 sSfxBank1[4200] ALIGNED(16); /* effect bank 1 (bank3_tbl) */
+static u8 sSfxBank2[2704] ALIGNED(16); /* effect bank 2 (bank4_tbl) */
+static u8 sSfxPtrBank0[25800] ALIGNED(16); /* bank2 pointer table */
+static u8 sSfxPtrBank1[25304] ALIGNED(16); /* bank3 pointer table */
+static u8 sSfxPtrBank2[16000] ALIGNED(16); /* bank4 pointer table */
+static u8 sSongBuffer[18600] ALIGNED(16); /* loaded song */
+static u8 sAudioHeap[131104] ALIGNED(16); /* libmus heap */
 static OSMesgQueue sAudioCmdQueue; /* commands for the audio thread */
-static u8 sMusicPtrBank[38000]; /* bank1 (music) pointer table */
+static u8 sMusicPtrBank[38000] ALIGNED(16); /* bank1 (music) pointer table */
 static OSMesg sAudioCmdMesgBuf[16];
 static s32 D_801453B8[3];
 

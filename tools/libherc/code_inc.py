@@ -30,7 +30,7 @@ from libherc import codecs  # noqa: E402
 VRAM_TO_ROM = 0x7FFFF400
 BASEROMS = {"us": "baserom.z64", "p1999": "prototype-1999.z64", "p2000": "prototype-2000.z64",
             "pal": "baserom-pal.z64"}
-INC = re.compile(r'^\s*(?:static\s+)?(u8|u16|u32)\s+(\w+)\s*\[[^\]]*\]\s*=\s*\{\s*\n#include "assets/code/(\w+)\.inc\.c"',
+INC = re.compile(r'^\s*(?:static\s+)?(u8|u16|u32)\s+(\w+)\s*\[[^\]]*\](?:\s*ALIGNED\(\d+\))?\s*=\s*\{\s*\n#include "assets/code/(\w+)\.inc\.c"',
                  re.M)
 
 # symbol -> (texel format, image width); the height follows from the size. Fonts are their glyph

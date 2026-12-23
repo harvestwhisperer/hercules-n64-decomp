@@ -10,6 +10,8 @@
 #                                               each section class, into build/<ver>/shift/ (test)
 #   make shift-check [VERSION=...]              link with SHIFT_PAD and check every address moved
 #   make all-versions                           split + build + shift-check every version
+#   make MODERN_GCC=1 [...]                     the same with the system's mips-linux-gnu-gcc instead
+#                                               of SN's GCC 2.7.2, into build/<ver>-modern/
 #   make clean / distclean
 #
 # One codebase builds every version; VERSION selects config/<ver>/ and the -DVERSION_* macro.
@@ -35,7 +37,12 @@ $(error Missing lib/libmus/src; run 'make setup')
 endif
 
 BASENAME  := hercules.$(VERSION)
-BUILD_DIR := build/$(VERSION)
+# MODERN_GCC=1: a build folder of its own, so the two compilers' objects never mix
+MODERN_GCC ?= 0
+ifeq ($(filter 0 1,$(subst $() ,_,$(MODERN_GCC))),)
+$(error Unknown MODERN_GCC '$(MODERN_GCC)'; expected 0 or 1)
+endif
+BUILD_DIR := build/$(VERSION)$(if $(filter 1,$(MODERN_GCC)),-modern)
 ASM_DIR   := asm/$(VERSION)
 ASSET_DIR := assets/$(VERSION)
 OVERRIDE_DIR := overrides/$(VERSION)
@@ -94,6 +101,36 @@ $(BUILD_DIR)/lib/libmus/src/%.o: CPPFLAGS += -Iultralib/include/PR -D_OLD_AUDIO_
 $(BUILD_DIR)/lib/gcc/src/%.o: CFLAGS += -fno-inline
 C_ASFLAGS := -EB -march=vr4300 -mtune=vr4300 -G0 -I. -Iinclude
 
+# MODERN_GCC=1: the same sources with a current GCC, for the game and every library
+ifeq ($(MODERN_GCC),1)
+CC := $(CROSS)gcc
+# the SN compiler's own macros (-undef, __GNUC__=2) are left out: this GCC defines its own
+CPPFLAGS := -nostdinc -D_MIPS_SZINT=32 -D_MIPS_SZLONG=32 -D_LANGUAGE_C -D_MIPSEB -DMODERN_GCC \
+            -D$(VERSION_DEFINE_$(VERSION)) -DBUILD_VERSION=VERSION_I -DF3DEX_GBI_2 -Iinclude -I. \
+            -Iultralib/include -I$(BUILD_DIR)/include
+CFLAGS := -std=gnu89 -O2 -G0 -EB -march=vr4300 -mtune=vr4300 -mfix4300 -mabi=32 -mgp32 -mfp32 \
+          -mno-abicalls -fno-PIC -mno-shared -ffreestanding -fno-builtin -funsigned-char
+# The code was written for a 1996 compiler and depends on what later ones treat as undefined.
+CFLAGS += -fno-strict-aliasing -fwrapv -fno-aggressive-loop-optimizations -fno-delete-null-pointer-checks
+# Keep variables and functions in source order, as the SN compiler does
+CFLAGS += -fno-toplevel-reorder
+# Don't merge neighbouring 8/16-bit accesses into 32-bit ones: a cast to a stricter type can
+# make the merged address misaligned, which the console doesn't tolerate (emulators do)
+CFLAGS += -fno-store-merging
+# Don't turn the loops in memcpy/memset-style functions into calls to themselves
+CFLAGS += -fno-tree-loop-distribute-patterns
+# Give uninitialized locals a fixed value: the SN build relies on what registers happen to hold.
+# Falling off the end of a non-void function is the same problem, and an undeclared function's
+# arguments and result would be guessed.
+CFLAGS += -ftrivial-auto-var-init=zero -Werror=return-type -Werror=return-mismatch \
+          -Werror=implicit-function-declaration
+# Same division by zero check as the SN compiler (break instead of teq)
+CFLAGS += -mdivide-breaks
+# Keep strings in .rodata, the only read-only section the linker script takes
+CFLAGS += -fno-merge-constants
+CFLAGS += -Wall -Wno-unused-variable -Wno-unused-but-set-variable -Wno-parentheses -Wno-missing-braces
+endif
+
 # ---------------------------------------------------------------- sources
 # Every object the spec includes (C, hand-written asm, splat's bins and microcode).
 SPEC_CPP := $(CPP) -P -undef -D$(VERSION_DEFINE_$(VERSION)) $(SPEC_DEFINES)
@@ -138,7 +175,7 @@ CODE_INC_STAMP := $(BUILD_DIR)/include/assets/code.stamp
 $(CODE_INC_STAMP): $(wildcard $(ASSET_DIR)/code/* $(OVERRIDE_DIR)/code/*) $(OVERRIDE_LIST) atlas/symbols.csv \
 		tools/libherc/code_inc.py tools/libherc/codecs.py $(shell grep -rl 'assets/code/' src 2>/dev/null)
 	@mkdir -p $(dir $@)
-	$(PYTHON) tools/libherc/code_inc.py $(VERSION)
+	$(PYTHON) tools/libherc/code_inc.py $(VERSION) --out $(@D)/code
 	@touch $@
 
 # each initializer comes from the stamp's run (rewritten only when it changes), so an object
@@ -150,9 +187,13 @@ $(BUILD_DIR)/include/assets/code/%.inc.c: $(CODE_INC_STAMP)
 # C file -> preprocessed -> cc1n64 asm -> object.
 $(BUILD_DIR)/%.o: %.c | $(CODE_INC_STAMP)
 	@mkdir -p $(dir $@)
+ifeq ($(MODERN_GCC),1)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -MMD -MP -MT $@ -MF $(@:.o=.d) -c -o $@ $<
+else
 	$(CPP) $(CPPFLAGS) -MMD -MP -MT $@ -MF $(@:.o=.d) -o $(@:.o=.i) $<
 	$(CC1) $(CFLAGS) $(@:.o=.i) -o $(@:.o=.cc.s)
 	$(ASN64) $(AS) $(@:.o=.cc.s) $(C_ASFLAGS) -o $@
+endif
 
 $(BUILD_DIR)/%.o: %.s
 	@mkdir -p $(dir $@)
@@ -160,14 +201,26 @@ $(BUILD_DIR)/%.o: %.s
 
 # libultra (splat segment type `ultralib`): the archive members, each with the commons the
 # atlas places in it, and labels.ld (tools/ultralib.py); one run writes every object of the version.
+ifeq ($(MODERN_GCC),1)
+ULTRALIB_A := ultralib/build/modern/I/libgultra/libgultra.a
+ULTRALIB_OBJS := modern $(VERSION) $(BUILD_DIR)
+else
 ULTRALIB_A := ultralib/build/I/libgultra/libgultra.a
+ULTRALIB_OBJS := objs $(VERSION)
+endif
 ULTRALIB_STAMP := $(BUILD_DIR)/lib/libultra/objects.stamp
+ifeq ($(MODERN_GCC),1)
+$(ULTRALIB_A): tools/setup/setup_ultralib.sh
+	@env -u VERSION -u MAKEFLAGS -u MFLAGS -u MAKELEVEL CROSS=$(CROSS) tools/setup/setup_ultralib.sh modern
+	@touch $@
+else
 $(ULTRALIB_A):
 	@echo "Missing $(ULTRALIB_A); run tools/setup/setup_ultralib.sh" && false
+endif
 
 $(ULTRALIB_STAMP): $(ULTRALIB_A) atlas/symbols.csv $(SPLAT_YAML) tools/ultralib.py
 	@mkdir -p $(dir $@)
-	$(PYTHON) tools/ultralib.py objs $(VERSION)
+	$(PYTHON) tools/ultralib.py $(ULTRALIB_OBJS)
 	@touch $@
 
 $(BUILD_DIR)/lib/libultra/src/%.o: $(ULTRALIB_STAMP)
@@ -245,7 +298,7 @@ all-versions:
 shift-check:
 	$(MAKE) --no-print-directory VERSION=$(VERSION)
 	$(MAKE) --no-print-directory VERSION=$(VERSION) SHIFT_PAD=0x10
-	$(PYTHON) tools/shift_check.py $(VERSION)
+	$(PYTHON) tools/shift_check.py $(VERSION) $(BUILD_DIR)
 
 # matched-code report for VERSION (tools/progress.py builds and verifies it first)
 progress:

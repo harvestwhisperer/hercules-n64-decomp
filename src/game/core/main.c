@@ -23,7 +23,7 @@ static s32 D_800EF370[1030];
 static u8 *sDisplayListLimit; /* display list limit */
 Sched gSched; /* game scheduler */
 u32 D_800F0A10;
-u64 gDramStack[SP_DRAM_STACK_SIZE64]; /* RSP DRAM stack */
+u64 gDramStack[SP_DRAM_STACK_SIZE64] ALIGNED(16); /* RSP DRAM stack */
 u32 gNtscXScale; /* NTSC LPN1 mode xScale at startup */
 u32 gNtscYScale; /* NTSC LPN1 mode yScale at startup */
 u32 gClearFillColor; /* fill color of the clear */
@@ -31,7 +31,7 @@ u16 gPerspNorm; /* perspective normalization */
 s32 gShakeAmplitude; /* screen shake amplitude */
 OSMesgQueue gDmaMesgQueue; /* PI DMA completion queue */
 OSTime gLastFrameTime; /* time of the previous frame (ns) */
-u64 gYieldBuffer[OS_YIELD_DATA_SIZE / 8]; /* RSP yield buffer */
+u64 gYieldBuffer[OS_YIELD_DATA_SIZE / 8] ALIGNED(16); /* RSP yield buffer */
 Gfx *gDisplayListHead; /* display list write pointer */
 ViewMatrices gViewMatrices;
 s32 gDisplayListSize; /* display list size in bytes */
@@ -116,7 +116,7 @@ static Gfx D_800A88B0[1] = {
     gsSPEndDisplayList(),
 };
 /* texture for render-state texture generation */
-u8 gTexGenTexture[0x200] = {
+u8 gTexGenTexture[0x200] ALIGNED(8) = {
 #include "assets/code/gTexGenTexture.inc.c"
 };
 static Vp D_800A91A0[2] = {
@@ -166,7 +166,7 @@ static Gfx sRdpInitDL[20] = {
 };
 s32 gClearFramebuffer = 1; /* clear the whole framebuffer each frame */
 /* palette loaded every frame */
-static u16 sFrameTlut[256] = {
+static u16 sFrameTlut[256] ALIGNED(8) = {
 #include "assets/code/sFrameTlut.inc.c"
 };
 static u32 D_800A9514 = 0;

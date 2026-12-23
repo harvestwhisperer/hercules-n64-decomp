@@ -12,6 +12,14 @@
 #define ARRAY_COUNT(arr) (sizeof(arr) / sizeof((arr)[0]))
 #define ABS(x) ((x) >= 0 ? (x) : -(x))
 
+/* Alignment of a variable the hardware reads or writes (DMA, RSP, RDP) or a thread's stack: a
+ * current GCC only aligns by element type. The SN toolchain aligns every variable by its size. */
+#ifdef MODERN_GCC
+#define ALIGNED(n) __attribute__((aligned(n)))
+#else
+#define ALIGNED(n)
+#endif
+
 /* lo <= x < hi as two compares: cc1n64 folds `x >= lo && x < hi` into one unsigned test. */
 #define IN_RANGE(x, lo, hi) ((x) >= (lo) ? (x) < (hi) : FALSE)
 

@@ -5,7 +5,7 @@
 /* .bss in link order, ahead of the headers: cc1n64 emits commons in order of first declaration. */
 static OSMesg sMotorMesgBuf[4]; /* motor command queue buffer */
 static OSThread sMotorThread; /* motor thread */
-static u8 sMotorStack[0x2000]; /* motor thread stack */
+static u8 sMotorStack[0x2000] ALIGNED(8); /* motor thread stack */
 static OSContStatus sContStatus[MAXCONTROLLERS];
 static OSMesg sSiLockMesgBuf[4];
 s32 gContHeld[4]; /* buttons held */

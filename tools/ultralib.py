@@ -5,6 +5,8 @@
     tools/ultralib.py apply [--dry-run]     name the atlas rows of every object symbol (all versions)
     tools/ultralib.py objs VER              the objects the build links, build/VER/<tu>.o, and
                                             build/VER/lib/libultra/labels.ld (Makefile)
+    tools/ultralib.py modern VER OUT        the same objects from the archive modern GCC built
+                                            (make MODERN_GCC=1), as they are, into OUT/<tu>.o
 
 The archive is ultralib/build/I/libgultra/libgultra.a (tools/setup/setup_ultralib.sh). The configs
 list the objects as `ultralib` segments in link order (data-only objects as zero-length ones).
@@ -46,6 +48,7 @@ sys.path.insert(0, str(ROOT / "tools/atlas"))
 import atlas  # noqa: E402
 
 ARCHIVE = ROOT / "ultralib/build/I/libgultra/libgultra.a"
+MODERN_ARCHIVE = ROOT / "ultralib/build/modern/I/libgultra/libgultra.a"
 VRAM_OFF = 0x7FFFF400
 ROMS = {"us": "baserom.z64", "p1999": "prototype-1999.z64", "p2000": "prototype-2000.z64", "pal": "baserom-pal.z64"}
 CLASSES = (".rodata", ".data", ".bss")
@@ -128,9 +131,9 @@ def parse_elf(blob: bytes, member: str) -> Obj:
 
 
 @cache
-def members() -> dict[str, bytes]:
+def members(path: Path = ARCHIVE) -> dict[str, bytes]:
     """Archive member name -> its bytes."""
-    blob = ARCHIVE.read_bytes()
+    blob = path.read_bytes()
     pos, longnames, out = 8, b"", {}
     while pos < len(blob):
         name, size = blob[pos:pos + 16].decode().strip(), int(blob[pos + 48:pos + 58])
@@ -535,6 +538,22 @@ def build_objs(ver: str) -> int:
     return 0
 
 
+def build_modern(ver: str, out: Path) -> int:
+    """out/<tu>.o for every `ultralib` TU. These objects have no commons (-fno-common), so nothing
+    needs placing."""
+    written = 0
+    tus = [tu for tu, _ in config_order(ver)[0]]
+    for tu in tus:
+        o = out / f"{tu}.o"
+        blob = members(MODERN_ARCHIVE)[member(tu)]
+        if not o.exists() or o.read_bytes() != blob:
+            o.parent.mkdir(parents=True, exist_ok=True)
+            o.write_bytes(blob)
+            written += 1
+    print(f"{ver}: {len(tus)} libultra objects (modern GCC), {written} written")
+    return 0
+
+
 def build_obj(ver: str, tu: str) -> bytes:
     """The archive member, plus a .bss defining the commons this TU owns at their atlas addresses."""
     o = archive()[member(tu)]
@@ -580,12 +599,17 @@ def main() -> int:
     ap_.add_argument("--dry-run", action="store_true")
     b = sub.add_parser("objs")
     b.add_argument("ver")
+    m = sub.add_parser("modern")
+    m.add_argument("ver")
+    m.add_argument("out", type=Path)
     a = ap.parse_args()
     if a.cmd == "check":
         vers = atlas.VERSIONS if a.version == "all" else [a.version]
         return 1 if sum(check(v) for v in vers) else 0
     if a.cmd == "apply":
         return apply(a.dry_run)
+    if a.cmd == "modern":
+        return build_modern(a.ver, a.out)
     return build_objs(a.ver)
 
 

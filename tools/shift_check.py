@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check that a shifted build moved every address: no address in the code or data is hard-coded.
 
-    tools/shift_check.py VERSION
+    tools/shift_check.py VERSION [BUILD_DIR]
 
 Compares the default build (build/<ver>/hercules.<ver>.elf, `make`) with a shifted one
 (build/<ver>/shift/, `make SHIFT_PAD=0x10`: 0x10 bytes inserted at the start of each
@@ -18,6 +18,8 @@ amount, and every later ROM segment moves too). The shifted ELF keeps its reloca
    completes it) or an address inside a data object: such a value would not have moved.
    Numbers that only fall in the range (gsSPTexture scales 0x80008000, cache loop bounds)
    are not addresses of anything and pass.
+
+BUILD_DIR replaces build/<ver> (build/<ver>-modern: `make MODERN_GCC=1`).
 
 ROM segments after the main one (resource archive, audio) must hold the same bytes at their
 new ROM offsets. Exit status 1 when any check fails.
@@ -91,10 +93,11 @@ def relocations(elf: Path) -> dict[int, str]:
 
 
 def main() -> int:
-    if len(sys.argv) != 2:
+    if len(sys.argv) not in (2, 3):
         sys.exit(__doc__)
     ver = sys.argv[1]
-    base = ROOT / "build" / ver
+    build = sys.argv[2] if len(sys.argv) == 3 else f"build/{ver}"
+    base = ROOT / build
     m_elf, s_elf = base / f"hercules.{ver}.elf", base / "shift" / f"hercules.{ver}.elf"
     m_rom = (base / f"hercules.{ver}.z64").read_bytes()
     s_rom = (base / "shift" / f"hercules.{ver}.z64").read_bytes()
@@ -129,7 +132,7 @@ def main() -> int:
             continue
         sa = s_sec[(obj, sec)][0]
         mo, so = ma - MAIN_VRAM_TO_ROM, sa - MAIN_VRAM_TO_ROM
-        rel = obj.replace(f"build/{ver}/", "")
+        rel = obj.replace(f"{build}/", "")
         for k in range(0, n - n % 4, 4):
             mw = int.from_bytes(m_rom[mo + k:mo + k + 4], "big")
             sw = int.from_bytes(s_rom[so + k:so + k + 4], "big")

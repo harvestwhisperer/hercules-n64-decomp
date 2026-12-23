@@ -5,7 +5,7 @@
 /* .bss in link order, ahead of the headers: cc1n64 emits commons in order of first declaration. */
 static Object *sObjAltFirst;
 static s32 D_800CDBD4;
-static s32 sObjPool[30600];
+static s32 sObjPool[30600] ALIGNED(16);
 static Object *sObjAltEnd;
 
 #include "src/game/ui/pause.h"

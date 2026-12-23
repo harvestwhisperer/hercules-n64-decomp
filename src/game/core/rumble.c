@@ -4,7 +4,7 @@
 
 /* .bss in link order, ahead of the headers: cc1n64 emits commons in order of first declaration. */
 static OSThread sRumbleThread; /* thread, followed by its 0x800-byte stack */
-static s32 sRumbleStack[512];
+static s32 sRumbleStack[512] ALIGNED(8);
 static ThreadCmd sRumbleCmdRing[4]; /* command ring */
 static s32 sRumbleCmdNext; /* next command slot */
 static s32 D_80145DA4;

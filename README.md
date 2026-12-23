@@ -49,6 +49,13 @@ version and pulled in by `INCLUDE_ASM`.
 Modding is supported via the dev (basic shiftability with no code changes) and dev-qol (shiftability with some quality 
 of life fixes) branches.
 
+### Modern GCC
+
+On `dev-qol`, `make MODERN_GCC=1 [VERSION=pal]` compiles the game and every library, libultra too,
+with the system's `mips-linux-gnu-gcc` instead of the SN and KMC compilers. The ROM goes to
+`build/<version>-modern/`, next to the normal build. Run `make split` for the version first. Tested
+with GCC 14.2, in mupen64plus only: not on a console yet.
+
 ## Documentation
 
 - `CLAUDE.md` — project rules and workflow

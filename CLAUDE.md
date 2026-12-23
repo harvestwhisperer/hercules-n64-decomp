@@ -39,6 +39,7 @@ make all-versions                               # split + build + verify all fou
 make progress VERSION=us                        # matched-code report; tools/progress.py = all four
 make verify VERSION=us                          # code and data vs the ROM (tools/verify_code.py)
 make shift-check VERSION=us                     # link with SHIFT_PAD=0x10 + tools/shift_check.py
+make MODERN_GCC=1 VERSION=us                    # dev-qol: with $(CROSS)gcc, into build/us-modern/ (docs/qol.md)
 ```
 
 ROMs (`baserom.z64`, `baserom-pal.z64`, `prototype-1999.z64`, `prototype-2000.z64`) sit in the repo

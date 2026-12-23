@@ -3,7 +3,7 @@
 #include "types/sched.h"
 
 /* .bss in link order, ahead of the headers: cc1n64 emits commons in order of first declaration. */
-static u64 sRdpFifoBuffer[0x20000 / 8]; /* RDP output buffer */
+static u64 sRdpFifoBuffer[0x20000 / 8] ALIGNED(16); /* RDP output buffer */
 static s32 D_801785B0[16];
 static ScClient sGfxClient;
 static s16 sGfxDoneMsg[2]; /* GFX_DONE_MSG, one per frame buffer */

@@ -155,6 +155,28 @@ tested in play.
   they tested `currentItem == ITEM_…`. Every unlock path sets the count to −1 or (the Thrace key,
   which is kept) leads to the same question as the already-used branch.
 
+### Modern GCC build
+
+`make MODERN_GCC=1` builds everything with a current GCC, into `build/<ver>-modern/`; `shift-check`
+takes the variable too. The Makefile's comments give the reason for each flag, and
+`tools/setup/setup_ultralib.sh modern` builds the libultra archive. Tested with GCC 14.2 in
+mupen64plus (US: title, menus, a new game, the first area, pause; sound. PAL: up to the opening
+story), not on a console.
+
+What the source depended on in the SN compiler, corrected for both:
+
+- Functions that ended without their return value return what the ROM left in `$v0`:
+  `Obj_BumpActors`, `Spawner_Contact`, `ScriptObj_Contact`, `Solid_Contact`, `Obj_InHitArc`,
+  `Dummy_Hit`, `Audio_GetSfxVolume`, `Dissolve_Update`, `Serena_TakeHit`.
+- The rumble and audio threads' stack tops were the address of the variable after the stack; they
+  are the end of the stack itself.
+- `Arrow_Update` read `landed` uninitialized for an arrow that is already stuck: it starts `TRUE`.
+- `memcpy` and `memset` returned the end of the destination. They return its start, as a compiler
+  that calls them expects; nothing in the game reads the result.
+- `fatal_error` and `sprintf` read their arguments through `va_arg`.
+- `ALIGNED(n)` (`macros.h`) marks the variables that DMA, the RSP or the RDP use, and byte-array
+  thread stacks: the SN build aligns every variable by its size, a current GCC by its element type.
+
 ### Fade that never ended
 
 `Fade_Update` steps the dissolve twice a frame, but took "all shown" only from the first step and

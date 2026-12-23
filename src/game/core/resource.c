@@ -8,7 +8,7 @@
 #define MODEL_SLOT_COUNT 615   /* model slots */
 
 /* .bss in link order, ahead of the headers: cc1n64 emits commons in order of first declaration. */
-s32 gModelSlotBoundsMax[0x267][3]; /* bounding box maximum */
+s32 gModelSlotBoundsMax[0x267][3] ALIGNED(8); /* bounding box maximum */
 s32 gModelSlotBoundsMin[0x267][3]; /* bounding box minimum */
 GeomTri *gModelSlotTris[0x267]; /* collision triangles */
 s32 *gTexBank; /* current level texture bank */
